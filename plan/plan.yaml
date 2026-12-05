@@ -76537,6 +76537,70 @@ entries:
       flat (u u~ -> Z Z tree+loop over scratch 4.69 beyond band 1.98, finding 2026-12-03 01:26). Searched: results.tex ''smix'',
       ''virt_mixture'', ''mixture pool'', ''mixture-sampled'', ''retrain''; transfer_read.py ''parent seed'', ''T43''; decisions
       D760, D799, D818, D824, D825; prior is complete for the retrain itself.'
+  - at: '2026-12-05T04:53:42+00:00'
+    question: 'Step 34, D799 (Joaquin 2026-12-04: ''Regenerated yes, and when we find the optimal learning rate on the flat
+      samples we retrain only once, and that''s it'') with D818 (''1. 3 seeds please''): retrain every cell of the 2->2 one-loop
+      transfer study once on its mixture-sampled pool (_smix, step 33) at the HPs its flat-pool search found, seeds 42-44,
+      no new search, with the study''s parent-seed control (D760), and read the study''s comparisons on the _smix test set.
+      Revision 1 after the 04:42 FIX: (1) scratch configs pin data.diagram_skip_loop_lines false; (2) tree-seed-43 parent
+      control added, band rule written out; (3) pool-effect read dropped; (4) time from the flat cells'' own runs; (5) disk
+      per site.'
+    prior: '(1) Flat-pool cells (ltumk_shstd_, D746): 60 R searches at 8 trials, 45 V/B searches widened to 16 (step 32, data/vb_widened_bests.json
+      @5cf9f19e7), seed reruns and the T43 parent control read (transfer_read_shstd.npz; findings 2026-12-03 11:51, 2026-12-04
+      06:21; 57 rerunT43 dirs on Jean Zay). (2) _smix pools on CC, Jean Zay, lxplus (step 33, FA-ccin2p3-358bab02). (3) No
+      2->2 _smix run exists (grep ''smix'' in sweep/sweep_config_ltumk_*: only these configs; results.tex ''smix'' only catalog
+      pools). Search terms: results.tex ''smix'', ''virt_mixture'', ''mixture pool'', ''retrain''; transfer_read.py ''T43'',
+      ''parent seed''; decisions D760, D799, D818, D824, D825.'
+    measure: 'Per cell (6 arms x 3 targets x D_train 10^2..10^4, plus ftT from the tree seed-43 parent): test med|ln(|V_pred|/|V_true|)|
+      on the 5000 _smix test events (tools/eval_delta.py preds_test.npz, V/B arms x exact Born; transfer_read.measures), 3-seed
+      median [min,max]; wrong-sign share, median |V_pred-V_true|/B, MSE(ln|V|) beside it; collapse per run (best_step/T, kept/min
+      val mu-MSE). val_loss_no_reg is never compared across flat and _smix (scratch standardization is recomputed on the _smix
+      pool).'
+    check: 'The _smix test pools differ from the flat ones in what the measure averages over (Jean Zay read of the six test
+      pools, scratchpad flat_vs_smix.py, 2026-12-05 ~05:00 UTC): |t| < 0.05 s_hat share flat -> smix: u u~ -> Z Z 0.046 ->
+      0.098, g g -> t t~ 0.040 -> 0.077; std ln|V/B| 1.12 -> 1.18, 0.57 -> 0.72, 0.61 -> 0.82; u u~ -> d d~ 10% quantile of
+      sqrt(s_hat) 122 -> 58 GeV. The measure separates the arms on flat data (u u~ -> Z Z tree+loop over scratch 4.69 beyond
+      band 1.98, finding 2026-12-03 01:26). Launch path: each config is its flat cell''s config with data.processes_file ->
+      recipes/ltu_smix_<target>.yaml, the best trial''s lr and batch fixed, n_trials 1, search_space [], scratch arms data.diagram_skip_loop_lines
+      false, T43 configs fine_tune.pretrained_path -> ltu_pre_shstd_T/trial_0001_r1 (exists on Jean Zay); the recipe+pools
+      are a data change and search_space []/seed override untested on this path, so one CPU job per target through scripts/job_config_smoke.sh
+      (composition, parent load, forward/backward, 20 steps) before the batch (D395/D734): scr u u~ -> d d~ d4, ftTvb u u~
+      -> Z Z d4, ftTLvb g g -> t t~ d4; the --hp seed=S override after the config''s seed 42 is the D785 path (30/30 ran with
+      distinct seeds).'
+    fixed: 'Everything in each flat cell''s config (sweep/sweep_config_ltumk_shstd_<arm>[16k]_<target>_d<k>.yaml; all differ
+      only in processes_file, lr, batchsize, n_trials, search_space, sweep_name, lr_law, plus the mask pin on scratch and
+      the parent on T43): lgatr_slim 8 blocks, HETEROSC, sign head, MuonAdamW, cosine, L2, shared standardization, targets,
+      parents, layer decay 0.9, steps 2816/4576/8000/16000/16000 (D760), D_train prefixes 100..10000; loop-line masks pre-79c1f0257
+      in every arm (scratch pinned, fine-tunes from their parents). HPs per cell (analysis/loop_transfer_uudd/data/smix_retrain_cells.json
+      @8ee92a84b): V/B arms the best of the widened 16-trial search (step 32), R arms the best of the first 8, T43 control
+      the ftT cell''s HPs (as the flat control). Changed only: the pool.'
+    control: Within _smix, the arms against each other (same pool, D, steps, masks), as in the flat study; the T43 control
+      for the parent-seed factor of tree+loop over tree. No flat-against-_smix ratio is read (train pool and test events would
+      change together).
+    seeds: 42, 43, 44 (D818) per cell, T43 control included (trial_job.sh --detached --trial-idx S --hp-idx S --hp seed=S);
+      cell = 3-seed median [min,max].
+    outcome: 'Per target and comparison (ftTL over ftT, ftT and ftTL over scr and over scrvb, scrvb over scr, and the V/B
+      fine-tunes likewise), at each D: ratio r = loser median / winner median; band = max(larger arm''s 3-seed max/min on
+      _smix, the flat read''s search-to-search spread at that D (relmeasure; reused because D799 allows no search on _smix,
+      and it is a property of the search, not of the pool)), times the _smix parent-seed factor max(f, 1/f), f = ftT_T43 median
+      / ftT median, for tree+loop over tree; beyond for if r > band, beyond against if 1/r > band, else within; YES for a
+      comparison at >= 2 of 5 D beyond for, as transfer_read.py:19/289-305. A run that collapses (best_step/T < 0.43 and kept/min
+      mu-MSE > 1.77) is listed with its curve; no new search (D799). Cost (time from the same configs'' flat runs: Jean Zay
+      A100 seed reruns traintime_hours max 0.065/0.103/0.177/0.36/0.36 h at d4..d8, 15-18 runs each; V100-PCIE bound 0.1049
+      s/step at batch 5000, finding 2026-12-01 22:35, gives 0.08/0.13/0.23/0.47/0.47 h): need + 0.05 h per run -> 1.32 h (A100)
+      to 1.63 h (V100) per arm-target-seed; 7 arms x 3 targets x 3 seeds = 63 -> 83-103 GPU-h + eval_delta ~8 GPU-h. Placed
+      by site pick with --allow-jeanzay: Jean Zay has 200 free GPUs now (CC first start ~51 h), so it runs on free A100s,
+      ~91 GPU-h, under D824/D825 (<100 GPU-h per task or on GPUs free at submission). Wall limits 00:25/00:34/00:52/01:33/01:33
+      (>= 2x the V100 need incl. 0.05 h), one wave, target 1 h. Disk: flat trial dirs ~8 MB (finding 2026-12-02) -> 315 x
+      8 MB = 2.5 GB; --disk-gb 0.1 per job reserves 32 GB; Jean Zay 4.9 TB free; a share allotted to CC (11-16 GB free) fits
+      at 8 MB per run.'
+    sources: seed band <- each cell's own measured 3-seed max/min spread on _smix; search spread <- relmeasure's measured
+      search-to-search spread (flat read, transfer_read.py:19); parent-seed factor <- measured spread of the T43 control on
+      _smix (D760); YES at >= 2 of 5 D <- D746 (the rerun's outcome rule, transfer_read.py:19); 43% of T and 1.77x <- measured
+      spread of the 411 2->2 runs (q10/q90, sigma_check.json); 3 seeds <- D818; one retrain, no search <- D799; <100 GPU-h
+      or free GPUs <- D824, D825; 16000 steps at 10^3.5-10^4 <- D760
+    cells: 'arm: scr, scrvb, ftT, ftTL, ftTvb, ftTLvb, ftT_T43; target: uubar_ddbar_qcdborn_nlo, uubar_ZZ_nlo, gg_ttbar_nlo;
+      D_train: 1e2, 1e2.5, 1e3, 1e3.5, 1e4; seed: 42, 43, 44'
   step_waits:
     '28': step 31
     '34': step 32
