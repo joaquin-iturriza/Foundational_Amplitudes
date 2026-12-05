@@ -252,8 +252,10 @@ def plot(step):
                         if v:
                             recs.append({"arm": a, "x": float(np.log10(x)) if lg else x, "y": v[0], "yerr": v[1]})
                 if recs:
+                    xr = [r["x"] for r in recs]   # x_g ends at 1 on Z g: ticks inside the range keep '1.0' off the edge
+                    tk = {"xticks": [t for t in (0.2, 0.4, 0.6, 0.8) if min(xr) <= t < max(xr)]} if rn == "x_g" else {}
                     _draw({"kind": "metric", "records": recs, "arms": arms, "process": LAB[proc], "xlabel": lab,
-                           "ylabel": YLAB, "yscale": "log", "room": True}, f"m{step}_region_{proc}_{rn}_d{k}")
+                           "ylabel": YLAB, "yscale": "log", "room": True, **tk}, f"m{step}_region_{proc}_{rn}_d{k}")
         for k in (4, 8):
             ev = {}   # arm -> (V_true, V_pred, B, mom, pdg) pooled over seeds
             for a in st["arms"]:
