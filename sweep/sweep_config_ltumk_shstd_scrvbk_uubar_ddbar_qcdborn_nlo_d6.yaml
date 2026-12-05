@@ -1,4 +1,4 @@
-# loop_r step 2: the K arm's lr search, the same search as sweep_config_ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d6.yaml with target V/(BK) (loop_factor.py, forward term on), TF32 off (D829)
+# loop_r step 2: the K arm's lr search, sweep_config_ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d6.yaml copied with target V/(BK) (loop_factor.py, forward term on), TF32 off (D829)
 # Transfer pilot, scratch: uubar_ddbar_qcdborn_nlo on D = 10^3 events.
 # Written by sweep/gen_transfer_pilot.py.
 cluster:
@@ -21,6 +21,10 @@ fidelity_schedule:
   t_steps:
   - 8000
 fixed_params:
+  data.target_loop_factor: 'true'
+  data.target_loop_factor_forward: 'true'
+  data.diagram_skip_loop_lines: 'false'
+  training.allow_tf32: 'false'
   data.source: recipes
   data.require_cache: 'false'
   data.eval_subsample: 10000
@@ -76,10 +80,6 @@ fixed_params:
   fine_tune.layer_decay: 0.9
   data.target_physics_dim_ref: shat
   data.target_over_born: 'true'
-  data.target_loop_factor: 'true'
-  data.target_loop_factor_forward: 'true'
-  data.diagram_skip_loop_lines: 'false'
-  training.allow_tf32: 'false'
   data.processes_file: ${PROJECT_DIR}/recipes/transfer_probe_uubar_ddbar_qcdborn_nlo.yaml
   data.train_subsample: 1000
 range_extension:

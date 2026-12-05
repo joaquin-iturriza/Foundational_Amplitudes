@@ -53,6 +53,38 @@ def kfac_bests(only):
                     "lr": b["hp"]["training.lr"], "batchsize": b["hp"]["training.batchsize"]})
     return out
 
+def k_configs():
+    """Step 2's K-arm lr searches (feature rule: the same sweep, best against best): each cell's V/B baseline search
+    (vb_widened_bests.json's sweep: scrvb at d4-d6, the 16000-step scrvb16k at d7/d8, D760) copied whole, renamed
+    ltumk_shstd_scrvbk_<proc>_d<k>, with only the K flags, the loop-line masks the baselines ran with and TF32 off
+    (D829) added to fixed_params."""
+    add = ["  data.target_loop_factor: 'true'", "  data.target_loop_factor_forward: 'true'",
+           "  data.diagram_skip_loop_lines: 'false'", "  training.allow_tf32: 'false'"]
+    for b in json.load(open(BESTS)):
+        if b["arm"] != "scrvb" or b["target"] not in STEPS["2"][0]:
+            continue
+        src = os.path.join(ROOT, "sweep", "sweep_config_%s.yaml" % b["sweep"])
+        name = "ltumk_shstd_scrvbk_%s_d%d" % (b["target"], b["k"])
+        lines = open(src).read().splitlines()
+        assert sum(l.startswith("sweep_name:") for l in lines) == 1 and lines.count("fixed_params:") == 1, src
+        lines = [("sweep_name: " + name) if l.startswith("sweep_name:") else l for l in lines]
+        i = lines.index("fixed_params:") + 1
+        lines[i:i] = add
+        hdr = "# loop_r step 2: the K arm's lr search, %s copied with target V/(BK) (loop_factor.py, forward term on), TF32 off (D829)" % os.path.basename(src)
+        open(os.path.join(ROOT, "sweep", "sweep_config_%s.yaml" % name), "w").write("\n".join([hdr] + lines) + "\n")
+        c, d = yaml.safe_load(open(src)), yaml.safe_load(open(os.path.join(ROOT, "sweep", "sweep_config_%s.yaml" % name)))
+        d.pop("sweep_name"), c.pop("sweep_name")
+        for k in ("data.target_loop_factor", "data.target_loop_factor_forward", "training.allow_tf32", "data.diagram_skip_loop_lines"):
+            if k not in c["fixed_params"]:
+                d["fixed_params"].pop(k)
+        assert c == d, f"{name} differs from {b['sweep']} beyond the K flags"
+        print(name, "<-", b["sweep"])
+
+
+if __name__ == "__main__" and os.environ.get("KCONFIGS"):
+    k_configs()
+    raise SystemExit
+
 ap = argparse.ArgumentParser()
 ap.add_argument("--step", choices=STEPS, required=True)
 ap.add_argument("--out", required=True)
