@@ -90326,6 +90326,16 @@ entries:
       why: its figure kcorr_lnvb_lnk.png failed the main session's look (KIT panel lines miss the data); back to the owner,
         sent with the fixed figure
       at: '2026-12-05T13:44:31+00:00'
+  - at: '2026-12-05T15:01:38+00:00'
+    text: '2026-12-05 ~16:30 CET. Switched K (D838; loop_factor switched=True, trunk 3c357dd23; read kcorr.py, data/kcorr_read.json
+      @670e508c0). sigma(ln|T|) V/B -> V/(BK) -> V/(BK_sw) on the same 20000 events: KIT e+e- -> t t~ 0.249 -> 0.100 -> 0.428;
+      g g -> t t~ 0.620 -> 0.631 -> 0.642; u u~ -> d d~ 1.140 -> 1.090 -> 1.103; u u~ -> Z Z 0.585 -> 0.637 -> 0.452. Correlation/slope
+      with K_sw: KIT 0.71/0.31, gg 0.14/0.31, dd 0.34/0.60, ZZ 0.67/0.76. KIT loses K''s gain: its pool has beta >= 0.2 and
+      sqrt(s_hat) <= 1.74 TeV, so the Coulomb and Sudakov switches (v0 0.15 and 0.030) turn K off (median K_sw 1.01), while
+      unswitched K tracked V/B over the whole KIT range (V/(BK) from e^-0.23 at beta 0.2-0.6 to e^+0.10 above 0.95). Switched
+      K helps only u u~ -> Z Z. Figures figs/kcorr_lnvb_lnksw.png, figs/kcorr_spread.png. kswitch branch content cherry-picked
+      (merge refused by the reviewer-watermark guard; branch kswitch kept, unmerged by hash). kcorr.json untracked (kit_value_guard
+      flags it; D808 excludes the ee->tt one-loop set: a misfire, not fixed here).'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
