@@ -87651,6 +87651,26 @@ entries:
       16000 at d7, d8 <- D760; search, batch and widening <- fa-sweeps-and-hpo rules 2 and 5, D791; Part C <- CLAUDE.md feature
       rule; 100 GPU-h <- D824, D825; step rates <- FA-ccin2p3-bb95b195, FA-ccin2p3-6cc73834, FA-jeanzay-62f169e1, FA-jeanzay-1aba9cd6
       (tools/job_wall_split.py)'
+    passed_at: '2026-12-05T01:41:43+00:00'
+    reviewer: 'Re-check of the 01:39 step-3 soft-current design after the 01:15 FIX; all five points addressed. (1) Part C
+      added: the same 8-trial search for the K arm on each pool whose Part B read is level or worse, best against best, ordered
+      and capped at 100 GPU-h (D824, D825), with anything over going to Joaquin; A+B 71 GPU-h. (2) Trained evidence: results.tex
+      par:vob_now confirmed, V/B vs V on t t~, MSE log|V| 1.78/2.68/2.27e-10 vs 3.85/8.80/2130e-10, all three below all three,
+      median ratio 3.9. Target numbers confirmed in limits_soft.json: lowest equal-count x_g bin (median 0.226, n 5000 of
+      60000): V/B-U_dl median -1.33, 16-84 width 13.56; with w_0.7 S 11.42 and 0.88. xg_low bins have 388 events each, so
+      x_g<0.1 is too thin; the lowest twelfth (~417 test events) is used instead. (3) Outcome thresholds now come from the
+      seed spread alone: mean over D of r_D against mean over D of s_D, three-way, with no count rule. (4) Rates are named:
+      0.096/0.102 s/step on V100 (bb95b195, 6cc73834) and 0.074 on A100 (jeanzay 62f169e1). c c~ g assumed at 1.5x, 0.153
+      s/step. Limits in the working-tree configs are d4 00:15, d5 00:20, d6 00:30, d7/d8 00:55 against needs of 7, 12, 21
+      and 41 min plus about 1 min. A measured 5-leg V/B rate exists: u u~ -> d d~ g, FA-jeanzay-1fced238, 0.083 s/step at
+      batch 5000 on A100, which is 1.12x the 2->2 A100 rate, so the 1.5x is on the safe side. (5) Disk: 2.3 MB a trial, 0.7
+      GB in all; even at 0.1 GB a trial (loop_transfer_uudd figure) that is 27 GB, against 95 GB free on CC and 4.9 TB on
+      Jean Zay. Pools are already on both sites. Also passing: the arms differ only in data.target_loop_factor[_soft_x0];
+      HETEROSC; lr+batch search with 8 trials, 3 start-up, waves 3,3,2, as in the ltumk siblings; 3 seeds as in step 2; the
+      evaluation multiplies the factor back (experiment.py:4047-4053); CPU launch-path check before submission. Check 5 searched
+      results.tex, sweep/, sweeps_local and site decisions for Zg_nlo, ccxg, soft current, loop factor, target_loop_factor,
+      (V/B)/K, switched soft, kfac, loopr. The only ccxg hits are catalog claim lines (match_n.v4_epem_ccxg_nlo); there is
+      no V/B model on either pool.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
