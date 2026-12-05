@@ -204,7 +204,7 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
                                    "eps": eps.tolist(), "exceed": [float(np.mean(np.abs(v) > x)) for x in eps],
                                    "med_abs": float(np.median(np.abs(v)))} for a, v in d.items()]})
         if sfx == "_msesrch":   # linear P over the medians' decade, so arms whose medians differ by < 2x separate
-            specs[-1].update(eps_linear=True, eps_xlim=[0.01, 10])
+            specs[-1].update(eps_linear=True, eps_xlim=[0.01, 10], legend="upper right")   # empty above the tail
         km = {a: PC.measures(z[f"{t}/mom"].reshape(len(d[a]), -1)) for a, t in runs.items()}
         for key, xl in (("x_g", REG["x_g"]), ("dR_g", REG["dR_g"])):
             x0 = next(iter(km.values()))[key]
