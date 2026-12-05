@@ -61740,6 +61740,12 @@ entries:
     31: 'D792 Z+1g..3g widening read (driver detach zng123_lr_widen, configs @18d2acf14, design PASS): when the six searches
       reach 16 trials, per search: best lr bracketed (both neighbours > 1.51x best), on a new edge, or flat; then step 25''s
       scoring and redraws with the widened points'
+    32: 'Jean Zay WORK inode quota full (df -i /lustre/fswork 500000/500000, 2026-12-05 23:00): five slim Z+2g/Z+3g trials
+      (FA-jeanzay-b11b779f, -5925b607, -f384be84, -8dea0eac, -e97b28e6) failed with Errno 122 at ~75k steps, as did loop_r
+      and kit_benchmark jobs. Read detach jz_inode_scan (top inode holders under /lustre/fswork/projects/rech/itg/ulm49ia),
+      free our own cheap debris with tools/delete_debris.py --manifest (never results/checkpoints), then restart zng123_lr_widen2
+      with --retry-failed ''FA-jeanzay-(b11b779f|5925b607|f384be84|8dea0eac|e97b28e6)'' (a quota crash is not a property of
+      the lr); keep Jean Zay out of placement until inodes are free'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -62283,6 +62289,11 @@ entries:
       - 'bracketed: that best is final; score on the 5e5 uq2 test events and redraw zng_lr_search, curves and zng_collab'
       - 'best on c/10 or 10c: extend one decade on that side (designed then)'
       - 'flat within 1.51x over two decades: stated with the figure, lr does not matter there'
+    32:
+      feeds: which network and lr each Z+ng n carries (D771, D792)
+      if:
+      - 'inodes freed: requeue the five with --retry-failed'
+      - 'inodes held by others'' or costly files: ask Joaquin, and run the searches on CC/lxplus meanwhile'
   owner:
     agent: aa195854aaf4edf87
     state: working
