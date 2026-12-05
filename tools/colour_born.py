@@ -43,7 +43,7 @@ import nlo_virtual_pipeline as V  # noqa: E402
 
 TOL = 1e-10   # colour conservation and the Casimir, per event, relative to <M0|M0>
 # |M0|^2 here against the pool's Born sidecar (MadLoop's), relative: measured on CC (CPU job ccj_824330f36873, 200 rows
-# of 8 entries, 2->2 to 2->3, pure QCD, QCD+Z, QED<=3 with a Higgs, single top): at most 8.1e-15
+# of the 8 of its 9 entries that have a Born sidecar, 2->2 to 2->3, pure QCD, QCD+Z, QED<=3 with a Higgs, single top): at most 8.1e-15
 BORN_TOL = 1e-10
 
 
@@ -185,8 +185,13 @@ class Born:
             except (ZeroDivisionError, ValueError):
                 pass
             return None
-        r = self.ev.evaluate_matrix_element(self.me, p=p, output="jamp")
-        return r["m2"], np.array(r["jamp"], complex)
+        # the class the first call exec'd into process_checks; called directly, since evaluate_matrix_element's reuse
+        # path runs smatrix twice per point
+        if not hasattr(self, "mat"):
+            from madgraph.various import process_checks as pc
+            self.mat = vars(pc)["Matrix_%s" % self.me.get("processes")[0].shell_string()]()
+        m2 = self.mat.smatrix(p, self.ev.full_model)
+        return m2, np.array(self.mat.jamp, complex)
 
 
 def setup(entry):
