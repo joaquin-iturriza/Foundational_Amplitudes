@@ -25,6 +25,9 @@ STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step
            {"vb": ["training.dtype=float64", "training.allow_tf32=false"],
             "vbk": ["data.target_loop_factor=true", "data.target_loop_factor_forward=true", "training.dtype=float64",
                     "training.allow_tf32=false"]}),
+    # step 13 (step 5's NO branch): the threshold arm's own lr-search bests at 3 seeds; the input, TF32 off and the
+    # loop-line masks are in the search configs' fixed_params, so the arm adds no override
+    "13": (("uubar_ddbar_qcdborn_nlo",), {"vbthr": []}),
     "3": (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"),
           {"vb": [], "vbk": ["data.target_loop_factor=true"],
            "vbks": ["data.target_loop_factor=true", "data.target_loop_factor_soft_x0=0.7"]}),
@@ -34,11 +37,11 @@ STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step
 KONLY = {"2d": (8,)}   # steps run at some D_train only
 
 
-def kfac_bests(only):
+def kfac_bests(only, glob_="sweep_config_lr_kfac_scrvb*.yaml", tag="scrvb"):
     """The lr_kfac V/B searches' bests in vb_widened_bests.json's shape; a search not yet at its n_trials is skipped."""
     import glob
     out = []
-    for cfg in sorted(glob.glob(os.path.join(ROOT, "sweep", "sweep_config_lr_kfac_scrvb*.yaml"))):
+    for cfg in sorted(glob.glob(os.path.join(ROOT, "sweep", glob_))):
         sweep = os.path.basename(cfg)[len("sweep_config_"):-len(".yaml")]
         if only and sweep not in only:
             continue
@@ -48,7 +51,7 @@ def kfac_bests(only):
             print("skip", sweep, len(obs), "observed")
             continue
         b = min(obs, key=lambda t: t["val_loss"])
-        out.append({"arm": "scrvb", "target": sweep.split("scrvb16k_" if "scrvb16k_" in sweep else "scrvb_")[1].rsplit("_d", 1)[0],
+        out.append({"arm": "scrvb", "target": sweep.split("scrvb16k_" if "scrvb16k_" in sweep else tag + "_")[1].rsplit("_d", 1)[0],
                     "k": int(sweep.rsplit("_d", 1)[1]), "sweep": sweep,
                     "lr": b["hp"]["training.lr"], "batchsize": b["hp"]["training.batchsize"]})
     return out
@@ -96,7 +99,9 @@ a = ap.parse_args()
 procs, arms = STEPS[a.step]
 os.makedirs(a.out, exist_ok=True)
 n = 0
-for b in (kfac_bests(a.only) if a.step == "3" else json.load(open(BESTS))):
+BEST_SRC = {"3": lambda: kfac_bests(a.only),
+            "13": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbthr_*.yaml", "scrvbthr")}
+for b in (BEST_SRC[a.step]() if a.step in BEST_SRC else json.load(open(BESTS))):
     if b["arm"] != "scrvb" or b["target"] not in procs or (a.step in KONLY and b["k"] not in KONLY[a.step]):
         continue
     cfg = "sweep/sweep_config_%s.yaml" % b["sweep"]
@@ -105,7 +110,7 @@ for b in (kfac_bests(a.only) if a.step == "3" else json.load(open(BESTS))):
         for s in SEEDS:
             name = "lr_m%s_%s_%s_d%d_s%d" % (a.step, arm, b["target"], b["k"], s)
             hp = ["training.lr=%r" % b["lr"], "training.batchsize=%s" % b["batchsize"], "seed=%d" % s] \
-                + ([] if a.step == "3" else ["data.diagram_skip_loop_lines=false"]) + ovr
+                + ([] if a.step in BEST_SRC else ["data.diagram_skip_loop_lines=false"]) + ovr
             with open(os.path.join(a.out, name + ".txt"), "w") as f:
                 f.write(" ".join([cfg, name, str(steps)] + hp) + "\n")
             n += 1
