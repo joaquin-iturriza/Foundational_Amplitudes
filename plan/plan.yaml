@@ -71889,8 +71889,6 @@ entries:
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
-    '21': 'detach zng4_lr_widen: step 21 builds on the slim Z+4g search''s best trial, which the widened search (step 30,
-      16 trials) settles'
     '22': 'detach zng4_lr_widen: the redraw with the Z+4g searches'' final bests waits on the widened Z+4g searches (step
       30); the D749 runs'' figures were drawn (finding 2026-12-03T22:41)'
     '23': 'the main session sending them: figures and captions handed back by the owner 2026-12-04 (806866068)'
@@ -72255,7 +72253,6 @@ entries:
     at: '2026-12-04T15:45:07+00:00'
   step_waits_at:
     '20': '2026-12-03T01:53:58+00:00'
-    '21': '2026-12-04T16:38:38+00:00'
     '22': '2026-12-04T16:38:25+00:00'
     '23': '2026-12-03T22:42:14+00:00'
     '24': '2026-12-03T23:38:57+00:00'
