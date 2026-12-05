@@ -28655,12 +28655,6 @@ entries:
     29: 'Read the t t~ virtual 8-trial lr-only search (sweep kit_final_ttvirt, local drive.py state sweeps_local/kit_final_ttvirt):
       best clean trial (kit_curves sweep), KIT-scored (job_kit.sh KIT_SCORE_ONLY with KIT_SCORE_DIR), read with kit_zoom versus
       against the LLoCa asymptotic-factor model'
-    32: 'V/B arm 8-trial lr-only search on KIT t t~ one-loop, protocol A (step-26 design NO branch after step 30''s read):
-      launch-path check FA-ccin2p3-1e939717 (sweep/trial_job.sh with data.target_over_born, 2 steps, CC interactive); on its
-      clean end: tools/detach.py --entry kit_benchmark --name kit_final_ttvirt_vb -- .venv-driver/bin/python sweep/drive.py
-      --config sweep/sweep_config_kit_final_ttvirt_vb.yaml --item kit_benchmark --sites ccin2p3 lxplus --disk-gb 1 --hours
-      1 --yes; plan target --batch kit_final_ttvirt_vb --wall 0.6 --jobs 8; read like step 29 (best clean trial, KIT-scored,
-      kit_zoom versus).'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -31194,7 +31188,6 @@ entries:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '26': FA-ccin2p3-493cb709 FA-ccin2p3-b616464c FA-ccin2p3-a6afa204 FA-ccin2p3-26fa9c23 FA-ccin2p3-0b56298f FA-ccin2p3-c8db722f
     '29': detach kit_final_ttvirt (drive.py of sweep/sweep_config_kit_final_ttvirt.yaml)
-    '32': FA-ccin2p3-4265f55b
     '28': FA-jeanzay-1f7396ff FA-jeanzay-5239f946
   handoff:
     state: '2026-12-05 ~14:30 CET, owner a1c9c765f387e8c9b closing near 290k context (`python3 tools/plan.py show kit_benchmark`).
@@ -38385,11 +38378,6 @@ entries:
         the new A model (~1.6 GPU-h)'
       - 'still worse at threshold or Sudakov beyond b: report the shortfall with the setup difference it points to (R carries
         no Coulomb 1/beta or high-energy log terms) and design the next attempt'
-    32:
-      feeds: whether V/B at its own lr reaches the asymptotic-factor LLoCa at threshold and high energy
-      if:
-      - 'level or better beyond b: YES, V/B at searched lr is enough'
-      - 'still worse beyond b: the surviving Coulomb/Sudakov terms decide; Joaquin''s preprocessing question'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
