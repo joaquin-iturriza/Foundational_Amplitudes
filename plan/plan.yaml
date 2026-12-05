@@ -86557,10 +86557,6 @@ entries:
     10: 'Catalog extension (D828): once step 2''s matched test reads K better, train V/B/K (terms per process, switched soft,
       forward, colour-correlated Borns from step 8, threshold inputs where step 5''s read shows structure) on the catalog''s
       one-loop pools against plain V/B at the catalog''s HPs; designed after step 2''s read'
-    11: 'Forward and threshold figures redrawn for the cold reader (main session 2026-12-05): a y label on every panel; forward
-      adds V/B - C_F L^2 (u u~ -> Z Z) and V/B - U_dl - (7/6) L^2 (u u~ -> d d~, t side) with their least-squares lines b
-      L + c; threshold bin means with standard errors. Needs the eval-only re-read ccj_85dd72949ed7 (limits.py collect_fig
-      @f0a447d66, REREAD of ccj_17f1ee9dfc09), merged into data/limits.json only if every earlier key is reproduced'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -87275,12 +87271,6 @@ entries:
       if:
       - 'K better on the catalog: adopt it as the one-loop target'
       - 'not better: report per-process figures, keep V/B'
-    11:
-      feeds: 'D821 and the forward term of loop_factor: whether what is left after the universal double log is linear in L,
-        and whether V/B has a threshold kink'
-      if:
-      - 're-read reproduces the earlier keys: redraw both figures, captions through check_caption.py, hand back'
-      - 're-read differs: find why before any figure'
   step_waits:
     '2': loop_transfer_uudd step 32 (ltu_vb_widen_drive)
     '3': step 7 (detach loopr_soft)
