@@ -31101,8 +31101,9 @@ entries:
     '29': detach kit_final_ttvirt (drive.py of sweep/sweep_config_kit_final_ttvirt.yaml)
     '32': detach kit_final_ttvirt_vb (drive.py of sweep/sweep_config_kit_final_ttvirt_vb.yaml, pid 3569278); its CPU-free
       launch check ended clean
-    '28': FA-ccin2p3-7cabc2c6 (t t~ held-out parent + A_ft CPU check, 8 h) and FA-ccin2p3-c096c904 (q q~ g held-out parent
-      + A_ft CPU check)
+    '28': the t t~ fine-tune-only CPU check (site submit of scripts/job_kit_cpucheck.sh CHECK=tt started 07:34, run id in
+      site runs) and the q q~ g fine-tune-only CPU check (to submit, command in the hand-off); then the design revision (FIX
+      points 4-6)
   handoff:
     state: '2026-12-05 ~08:40 CET, owner a2acacfc5960e1649 closing near 260k context.
 
@@ -38388,7 +38389,7 @@ entries:
     '30': '2026-12-04T17:41:28+00:00'
     '31': '2026-12-04T17:55:25+00:00'
     '32': '2026-12-04T18:17:45+00:00'
-    '28': '2026-12-05T04:28:20+00:00'
+    '28': '2026-12-05T06:39:51+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
