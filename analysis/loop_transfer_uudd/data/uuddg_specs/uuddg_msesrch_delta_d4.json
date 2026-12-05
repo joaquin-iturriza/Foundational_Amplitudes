@@ -1046,5 +1046,11 @@
 ],
 "med_abs": 0.7217459671100706
 }
-]
+],
+"eps_linear": true,
+"eps_xlim": [
+0.01,
+300
+],
+"legend": "upper right"
 }
