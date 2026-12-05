@@ -166,10 +166,10 @@ def _spread():
         _, _, xm, _ = _arrays(D[k], "K_mix")
         for j, (a, v) in enumerate((("vb", y), ("vbk", y - x), ("vbksw", y - xs), ("vbkmix", y - xm))):
             recs.append({"panel": i, "arm": a, "x": float(j), "y": float(np.std(v))})
-    spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "kcorr_spread"), "records": recs, "arms": arms,
+    spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "kcorr_spread_mix"), "records": recs, "arms": arms,
             "panels": [{"label": PNAME[k], "xticks": []} for k in ORDER], "ncols": 4, "yscale": "log",
             "ylabel": r"$\sigma(\ln|T|)$", "legend": "lower left", "legend_panel": 0, "panel_loc": "upper right"}
-    _draw(spec, "kcorr_spread")
+    _draw(spec, "kcorr_spread_mix")   # kcorr_spread: the same without the mix arm, as sent (@670e508c0)
 
 
 def _draw(spec, tag):
