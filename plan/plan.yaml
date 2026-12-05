@@ -87308,6 +87308,56 @@ entries:
       window from 345.00000001725 > 344.99992). One CPU job required by D395/D734; no comparison, so no control or seed spread.
       Searched docs/results.tex for loop_threshold / ''threshold input'' / ''internal threshold'' (0 hits), the plan and D821/D828:
       no earlier input.'
+  - at: '2026-12-05T01:07:57+00:00'
+    question: 'Step 8 (D828, Joaquin 2026-12-05: ''Yes, that''s perfect, move on with that then'', covering ''colour-correlated
+      Borns for 4+ coloured legs''): write per event <M0|T_I.T_J|M0>/<M0|M0> for every pair of coloured legs on every one-loop
+      pool on CC whose Born loop_factor.colour_matrix refuses. Scope: the step text''s ''35 processes'' was the main session''s
+      estimate, never a list; the set D828''s words name (''4+ coloured legs'') is every catalog one-loop entry the closed
+      form refuses: of the 305 refused mg5_pipeline_final one-loop entries (loop-induced and EW excluded) 142 have pools on
+      CC, 346 pools, 3.86M rows (inventory CPU job ccj_9ee93f53cf2c: listdir of datagen.frozen_dir() and train_cache_dir(),
+      <entry>_<lo>-<hi>GeV_<role>*.npy). Top pairs are left out of the refusal set because loop_factor handles them without
+      a colour matrix; the only top-pair one-loop pools on CC are 2->2 (g g / u u~ / d d~ -> t t~, design reviewer''s listing),
+      so the exclusion drops no pool; the single-top u d~ -> t b~ (3 massless + top) is in and its top is a coloured leg of
+      the sidecar. Plus two controls with closed forms. CPU only (D824). Tool tools/colour_born.py at c63237d6f (branch wt-ccborn),
+      job scripts/job_cc_born.sh, 8 jobs x 6 CPUs.'
+    prior: 'None found on colour correlations: searched docs/results.tex, plan.yaml and site decisions for colour-correlated,
+      color-correlated, sborn_sf, cc_born, colour-linked (design reviewer also JAMP, remainder label, I-operator): only this
+      entry''s step 8, the withdrawn scope ask (plan.yaml 86598-86615), the 2026-11-04 two-loop question that a remainder
+      label would need colour-correlated Borns, and D828. Related: the Born sidecars <pool>.born.npy (nlo_virtual_pipeline.born_of_pool);
+      this job reuses their identity record (keyed_aug.pool_identity) and checks its Born against them.'
+    measure: 'Per pool, per event: cc[I,J] = sum_hel JAMP^+ <c_a|T_I.T_J|c_b> JAMP / sum_hel JAMP^+ <c_a|c_b> JAMP, JAMPs
+      from MadGraph''s Python export of the entry''s Born (its MadLoop generate string without [virt=QCD], same model, the
+      standalone''s param-card patches, aS 0.118 as GET_ME_FULL is called), colour basis tensors built explicitly in SU(3)
+      (3: t, 3bar: -t^T, 8: -i f). Written per pool: max over events of |sum_J cc[I,J]| (colour conservation), of |cc[I,I]
+      - C_I| (Casimir), |<c_a|c_b> - MadGraph colour matrix|, the spread of <M0|M0>/MadGraph m2, |m2/Born sidecar - 1| on
+      the 186 pools with one, |cc - closed form| on the controls; the sidecar is written only when all pass.'
+    check: 'Locally (tests/test_colour_born.py, 4 passed): u u~ -> d d~ equals loop_factor._UUDD to 6.7e-16, q q~ g (u u~
+      -> Z g, e+e- -> u u~ g) equals the closed form to 1.1e-15, g g -> g g g conserves colour to 2.4e-14. On CC (CPU job
+      ccj_824330f36873, tools/colour_born.py at 597a6c82e sent as a script, 200 rows of the val pool of 9 entries, write off):
+      Python Born against MadLoop''s Born sidecar |m2/B - 1| max 1.6e-15 (u u~ -> d d~), 1.0e-15 (u u~ -> Z g), 8.1e-15 (u
+      d -> d u Z, QCD+EW), 8.9e-16 (u u~ -> c c~ h QED<=3), 2.9e-15 (g g -> b b~ g), 2.3e-15 (u u~ -> d d~ g), 0.0 (u d~ ->
+      t b~), 1.4e-15 (b b -> b b); conservation and Casimir <= 5.2e-14 on all 9 incl. g g -> g g g; controls'' closed form
+      6.7e-16 and 1.3e-15. Time per event on CC: 2->2 1.0-3.2 ms, 2->3 1.6-16 ms, g g -> g g g 48 ms.'
+    fixed: 'MadGraph install of the site (mg.MG5_BIN), the entries'' generate strings and models (VIRT_PROCESSES), param-card
+      patches C.PARAM_CARD_PATCHES + param_card_patches, aS = 0.118, the pools (read only), row order (mg.row_to_slot_perm).
+      Sidecar: <pool>.cc_born.npy float64 (N, n_col, n_col), coloured legs (massive included) in row order; record <pool>.cc_born.npy.json
+      {pool_identity, n_rows, legs, pdg, process, checks}. Disk: at most 3.98M rows x 25 x 8 B = 0.8 GB, /sps/lpnhe 95 GB
+      free (design reviewer''s df).'
+    control: 'uubar_ddbar_qcdborn_nlo (_UUDD) and uubar_Zg_nlo (q q~ g closed form), all their pools, in the same batch: closed_form_max
+      < 1e-12; with their Born sidecars they also carry the m2 check on a pure-QCD and an EW Born.'
+    seeds: none (deterministic)
+    outcome: 'YES (sidecar written) per pool: conservation and Casimir < 1e-10, C0 vs MadGraph < 1e-12, <M0|M0>/m2 constant
+      to 1e-9, |m2/Born sidecar - 1| < 1e-10 where a sidecar exists, controls'' closed_form_max < 1e-12. The 56 entries with
+      no Born sidecar have no direct amplitude check: their sidecars are kept only if every pool that has one passes the Born
+      bar. NO: a pool failing a check gets no sidecar and its summary line says which; if any Born-checked pool fails the
+      Born bar, every cc_born sidecar of the batch is deleted (our own output, tools/delete_debris.py with a manifest) and
+      the mismatch traced (orders, card, width) and fixed before a rerun; a conservation or Casimir failure is a tool bug
+      fixed before any sidecar is used. Wall-time target 0.6 h per job (CC rates: 2->2 3.2 ms, 2->3 16 ms, g g -> g g g 48
+      ms per event; the largest entry u u~ -> d d~ g, 120k rows over its flat and mixture pools, 0.53 h; each job 1.65 CPU-h
+      on 6 CPUs), --time 02:00:00.'
+    sources: '1e-10 (Born) <- measured on CC: |m2/B - 1| at most 8.1e-15 over 9 entries x 200 rows (ccj_824330f36873), four
+      orders of room; 1e-10 (conservation, Casimir), 1e-12, 1e-9 <- measured noise: the same quantities are 1e-16 to 5.2e-14
+      locally and on CC (same job), two to four orders of room'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
