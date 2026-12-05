@@ -87802,3 +87802,7 @@ entries:
       closed form at most 2.2e-15 on 9 pools (bar 1e-12). Jobs 0.08-0.41 h submit to end against the 0.6 h target. Read by
       loop_factor(cc=) through experiment._cc_born_of_pool (85ec19819); independent re-read from the arrays, tools/colour_born.py
       --report, submitted as CC CPU job ccj_dbab941a39dc, not read yet.'
+  - at: '2026-12-05T01:49:43+00:00'
+    text: 'Step 8 re-read from the written arrays (tools/colour_born.py --report @85ec19819, CC CPU job ccj_dbab941a39dc):
+      355 pools, 144 processes, 4,042,000 rows; conservation max 4.4e-14, Casimir max 5.2e-14, |m2/Born - 1| max 3.1e-13 on
+      195 pools, closed form max 2.2e-15 on the 9 control pools: the same as the batch''s own checks.'
