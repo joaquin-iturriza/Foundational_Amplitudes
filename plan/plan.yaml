@@ -86544,6 +86544,13 @@ entries:
     7: 'Switch redesign: the same CPU read with x0 in {0.3, 0.5, 0.7} and power 4 (the flat range of the unswitched term ends
       near x_g 0.6), each scored on the soft-window coefficient bar and the x_g spread bar (<= 20.1) of the passed design;
       the best x0 then goes to the step-3 matched test'
+    8: 'Colour-correlated Borns for the 35 one-loop processes with four or more coloured legs (main session 2026-12-05: ''the
+      35 one-loop processes with four or more coloured legs get the factor too'', part of the preprocessing Joaquin approved,
+      CPU work under D824): a sidecar <pool>.cc_born.npy per pool holding <M0|T_I.T_J|M0>/|M0|^2 for every pair of coloured
+      legs per event (from MadGraph''s colour-linked Borns as in Catani-Seymour/MadFKS sborn_sf, or from MadGraph''s colour-flow
+      amplitudes JAMP and the colour algebra), checked by colour conservation sum_J T_I.T_J = -C_I per event and against the
+      closed-form matrices loop_factor.py has (u u~ -> d d~, q q~ g); then loop_factor.colour_matrix reads the sidecar instead
+      of refusing'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -87120,6 +87127,11 @@ entries:
       if:
       - 'an x0 passes both bars: adopt it for step 3'
       - 'none passes: keep the double-log factor, report'
+    8:
+      feeds: 'D805 extended: the factor on every one-loop pool'
+      if:
+      - 'sidecars built and checked: K on all 92 one-loop pools'
+      - 'a process MadGraph cannot give colour links for: listed, with why'
   step_waits:
     '2': loop_transfer_uudd step 32 (ltu_vb_widen_drive)
     '3': detach loopr_collect
