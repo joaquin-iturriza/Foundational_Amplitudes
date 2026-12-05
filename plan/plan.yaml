@@ -73019,9 +73019,9 @@ entries:
     decision: D840
   owner:
     agent: a54366d6adec147ec
-    state: working
+    state: stopped
     since: '2026-12-05T15:25:43.023000+00:00'
-    state_at: '2026-12-05T17:50:09.041000+00:00'
+    state_at: '2026-12-05T18:00:44.674000+00:00'
     context: 270353
     context_at: '2026-12-05T18:03:21+00:00'
   designs:
@@ -88334,9 +88334,9 @@ entries:
     decision: D838
   owner:
     agent: ae82e6b56c7921f7b
-    state: stopped
+    state: working
     since: '2026-12-05T16:36:02.522000+00:00'
-    state_at: '2026-12-05T17:14:30+00:00'
+    state_at: '2026-12-05T18:03:11.592000+00:00'
     context: 198714
     context_at: '2026-12-05T17:25:14+00:00'
   setup:
