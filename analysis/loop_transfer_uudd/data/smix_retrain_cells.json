@@ -1,5 +1,19 @@
 [
  {
+  "arm": "ftT_T43",
+  "target": "gg_ttbar_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_ftTT43_gg_ttbar_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_ftT_gg_ttbar_nlo_d4",
+  "source_trial": "trial_0112",
+  "hp": {
+   "training.lr": 0.004762430395540582,
+   "training.batchsize": 50
+  },
+  "source_val_loss": -4.765549898147583,
+  "t_steps": 2816
+ },
+ {
   "arm": "ftT",
   "target": "gg_ttbar_nlo",
   "k": 4,
@@ -12,6 +26,20 @@
   },
   "source_val_loss": -4.765549898147583,
   "t_steps": 2816
+ },
+ {
+  "arm": "ftT_T43",
+  "target": "gg_ttbar_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_ftTT43_gg_ttbar_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_ftT_gg_ttbar_nlo_d5",
+  "source_trial": "trial_0156",
+  "hp": {
+   "training.lr": 0.003262058840786723,
+   "training.batchsize": 9
+  },
+  "source_val_loss": -7.247888088226318,
+  "t_steps": 4576
  },
  {
   "arm": "ftT",
@@ -28,6 +56,20 @@
   "t_steps": 4576
  },
  {
+  "arm": "ftT_T43",
+  "target": "gg_ttbar_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_ftTT43_gg_ttbar_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_ftT_gg_ttbar_nlo_d6",
+  "source_trial": "trial_0189",
+  "hp": {
+   "training.lr": 0.007055017179786878,
+   "training.batchsize": 31
+  },
+  "source_val_loss": -7.980201721191406,
+  "t_steps": 8000
+ },
+ {
   "arm": "ftT",
   "target": "gg_ttbar_nlo",
   "k": 6,
@@ -42,6 +84,20 @@
   "t_steps": 8000
  },
  {
+  "arm": "ftT_T43",
+  "target": "gg_ttbar_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_ftTT43_gg_ttbar_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_ftT16k_gg_ttbar_nlo_d7",
+  "source_trial": "trial_0130",
+  "hp": {
+   "training.lr": 0.006453425396853739,
+   "training.batchsize": 395
+  },
+  "source_val_loss": -8.788527011871338,
+  "t_steps": 16000
+ },
+ {
   "arm": "ftT",
   "target": "gg_ttbar_nlo",
   "k": 7,
@@ -53,6 +109,20 @@
    "training.batchsize": 395
   },
   "source_val_loss": -8.788527011871338,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftT_T43",
+  "target": "gg_ttbar_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_ftTT43_gg_ttbar_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_ftT16k_gg_ttbar_nlo_d8",
+  "source_trial": "trial_0025",
+  "hp": {
+   "training.lr": 0.004885663319731468,
+   "training.batchsize": 5000
+  },
+  "source_val_loss": -9.116394519805908,
   "t_steps": 16000
  },
  {
@@ -70,6 +140,20 @@
   "t_steps": 16000
  },
  {
+  "arm": "ftT_T43",
+  "target": "uubar_ZZ_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_ftTT43_uubar_ZZ_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_ftT_uubar_ZZ_nlo_d4",
+  "source_trial": "trial_0030",
+  "hp": {
+   "training.lr": 0.004720763818068348,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -5.279379367828369,
+  "t_steps": 2816
+ },
+ {
   "arm": "ftT",
   "target": "uubar_ZZ_nlo",
   "k": 4,
@@ -82,6 +166,20 @@
   },
   "source_val_loss": -5.279379367828369,
   "t_steps": 2816
+ },
+ {
+  "arm": "ftT_T43",
+  "target": "uubar_ZZ_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_ftTT43_uubar_ZZ_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_ftT_uubar_ZZ_nlo_d5",
+  "source_trial": "trial_0167",
+  "hp": {
+   "training.lr": 0.009220626308660534,
+   "training.batchsize": 39
+  },
+  "source_val_loss": -4.612124443054199,
+  "t_steps": 4576
  },
  {
   "arm": "ftT",
@@ -98,6 +196,20 @@
   "t_steps": 4576
  },
  {
+  "arm": "ftT_T43",
+  "target": "uubar_ZZ_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_ftTT43_uubar_ZZ_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_ftT_uubar_ZZ_nlo_d6",
+  "source_trial": "trial_0033",
+  "hp": {
+   "training.lr": 0.0022683539138626516,
+   "training.batchsize": 31
+  },
+  "source_val_loss": -6.708447694778442,
+  "t_steps": 8000
+ },
+ {
   "arm": "ftT",
   "target": "uubar_ZZ_nlo",
   "k": 6,
@@ -112,6 +224,20 @@
   "t_steps": 8000
  },
  {
+  "arm": "ftT_T43",
+  "target": "uubar_ZZ_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_ftTT43_uubar_ZZ_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_ftT16k_uubar_ZZ_nlo_d7",
+  "source_trial": "trial_0138",
+  "hp": {
+   "training.lr": 0.0039582628200133035,
+   "training.batchsize": 24
+  },
+  "source_val_loss": -8.114557266235352,
+  "t_steps": 16000
+ },
+ {
   "arm": "ftT",
   "target": "uubar_ZZ_nlo",
   "k": 7,
@@ -123,6 +249,20 @@
    "training.batchsize": 24
   },
   "source_val_loss": -8.114557266235352,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftT_T43",
+  "target": "uubar_ZZ_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_ftTT43_uubar_ZZ_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_ftT16k_uubar_ZZ_nlo_d8",
+  "source_trial": "trial_0032",
+  "hp": {
+   "training.lr": 0.010951124157849537,
+   "training.batchsize": 78
+  },
+  "source_val_loss": -8.748343467712402,
   "t_steps": 16000
  },
  {
@@ -140,6 +280,20 @@
   "t_steps": 16000
  },
  {
+  "arm": "ftT_T43",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_ftTT43_uubar_ddbar_qcdborn_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4",
+  "source_trial": "trial_0091",
+  "hp": {
+   "training.lr": 0.002301053832188577,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -2.2827521562576294,
+  "t_steps": 2816
+ },
+ {
   "arm": "ftT",
   "target": "uubar_ddbar_qcdborn_nlo",
   "k": 4,
@@ -152,6 +306,20 @@
   },
   "source_val_loss": -2.2827521562576294,
   "t_steps": 2816
+ },
+ {
+  "arm": "ftT_T43",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_ftTT43_uubar_ddbar_qcdborn_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5",
+  "source_trial": "trial_0111",
+  "hp": {
+   "training.lr": 0.00803654070044952,
+   "training.batchsize": 39
+  },
+  "source_val_loss": -3.3996604681015015,
+  "t_steps": 4576
  },
  {
   "arm": "ftT",
@@ -168,6 +336,20 @@
   "t_steps": 4576
  },
  {
+  "arm": "ftT_T43",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_ftTT43_uubar_ddbar_qcdborn_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d6",
+  "source_trial": "trial_0128",
+  "hp": {
+   "training.lr": 0.0016468480754444896,
+   "training.batchsize": 125
+  },
+  "source_val_loss": -4.44897985458374,
+  "t_steps": 8000
+ },
+ {
   "arm": "ftT",
   "target": "uubar_ddbar_qcdborn_nlo",
   "k": 6,
@@ -182,6 +364,20 @@
   "t_steps": 8000
  },
  {
+  "arm": "ftT_T43",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_ftTT43_uubar_ddbar_qcdborn_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_ftT16k_uubar_ddbar_qcdborn_nlo_d7",
+  "source_trial": "trial_0042",
+  "hp": {
+   "training.lr": 0.00395066147880065,
+   "training.batchsize": 98
+  },
+  "source_val_loss": -6.640839099884033,
+  "t_steps": 16000
+ },
+ {
   "arm": "ftT",
   "target": "uubar_ddbar_qcdborn_nlo",
   "k": 7,
@@ -193,6 +389,20 @@
    "training.batchsize": 98
   },
   "source_val_loss": -6.640839099884033,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftT_T43",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_ftTT43_uubar_ddbar_qcdborn_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_ftT16k_uubar_ddbar_qcdborn_nlo_d8",
+  "source_trial": "trial_0036",
+  "hp": {
+   "training.lr": 0.009870972198605624,
+   "training.batchsize": 78
+  },
+  "source_val_loss": -7.7569966316223145,
   "t_steps": 16000
  },
  {

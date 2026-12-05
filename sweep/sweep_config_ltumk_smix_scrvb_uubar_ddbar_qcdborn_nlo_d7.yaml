@@ -78,6 +78,7 @@ fixed_params:
   data.processes_file: ${PROJECT_DIR}/recipes/ltu_smix_uubar_ddbar_qcdborn_nlo.yaml
   data.train_subsample: 3162
   training.lr: 0.004252501002030673
+  data.diagram_skip_loop_lines: false
 range_extension:
   enabled: false
 search_space: []

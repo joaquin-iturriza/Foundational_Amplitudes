@@ -77,6 +77,7 @@ fixed_params:
   data.processes_file: ${PROJECT_DIR}/recipes/ltu_smix_gg_ttbar_nlo.yaml
   data.train_subsample: 100
   training.lr: 0.005399371302786707
+  data.diagram_skip_loop_lines: false
 range_extension:
   enabled: false
 search_space: []
