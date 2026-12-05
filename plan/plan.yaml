@@ -31137,6 +31137,16 @@ entries:
       its login node (two 1500 s timeouts listing the 74k-file EOS dir, E18426/E18452). So the data sit complete only on CC:
       a setup gap, fixed by site copy CC -> JZ of the recipes'' pool files (train in SCRATCH/amp_data_cache, val/test in DATA_DIR,
       mixture default sources included) and the KIT files; listing on CC by CPU job ccj_f3fc80a47e6b (writes SCRATCH/zz_probe_ccpools.json).'
+  - at: '2026-12-05T12:31:36+00:00'
+    text: '2026-12-05 step 28 parents submitted on CC per site pick, not Jean Zay: every file of the three CC->JZ copies is
+      on JZ (listing of the 3 JZ dirs against rel_kit/rel_data/rel_cache: 7/1188/1002, 0 missing), but site pick FA --jobs
+      2 --hours 20 --mem 32G --allow-jeanzay now allots both to CC (done ~136.6 h, first start ~96.6 h, 13 of mine queued)
+      because Jean Zay holds 56 queued jobs of other entries (~163 h wait); JZ not marked AVOID. Q FA-ccin2p3-5a6f58e3 (finale
+      base=defaults recipe=recipes/transfer_finale_kit_heldout_qqg.yaml tag=kitqqg_final lr=0.00133, --time 20:00:00) and
+      T FA-ccin2p3-fc871ed6 (heldout base=defaults tag=kittt_final lr=0.004298 data.eval_subsample=200, --time 04:00:00),
+      both @39618f7917, submitted with --allow-dirty (loop_r''s uncommitted files; the stash route is refused by the plan
+      files guard). Step 28 waits on both; on their end the three A_ft fine-tunes (job_kit.sh A_ft, KIT_PARENT, KIT_SELECT=config,
+      lr 1.114e-2, --time 01:30:00).'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '26': FA-ccin2p3-493cb709 FA-ccin2p3-b616464c FA-ccin2p3-a6afa204 FA-ccin2p3-26fa9c23 FA-ccin2p3-0b56298f FA-ccin2p3-c8db722f
