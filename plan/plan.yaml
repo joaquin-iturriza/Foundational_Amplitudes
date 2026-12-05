@@ -87511,6 +87511,7 @@ entries:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
     '3': step 11 of loop_r (loop-line fix on trunk) and design reviewer ab5dae11154595455
+    '11': 'agent a0e749b7fd9108efa (step 5 worker, branch loopline a588b26a9: the key-gated fix)'
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '2': '2026-12-05T00:34:51+00:00'
@@ -87522,6 +87523,7 @@ entries:
     '8': '2026-12-05T00:44:10+00:00'
     '9': '2026-12-05T00:44:14+00:00'
     '10': '2026-12-05T00:44:17+00:00'
+    '11': '2026-12-05T01:14:51+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
