@@ -713,11 +713,14 @@ def versus(arms, ref, out_dir, tag):
 def spec(specs, out_dir, tag, name, p, recs, A, xlab, ylab, proc):
     """one tools/plot.py metric spec: the arms with records, in A's order"""
     xs = [q["x"] for q in recs]; ys = [q["y"] for q in recs]
+    # under a decade of x (the bulk's beta, 0.25-0.95) a log axis labels its minor ticks on top of each other: linear
+    lin = max(xs) < 10 * min(xs)
     specs.append({"kind": "metric", "out": os.path.join(out_dir, f"{tag}_{p}_{name}"), "records": recs,
-                  "arms": {a[0]: a[3] for a in A if any(q["arm"] == a[0] for q in recs)}, "xscale": "log",
+                  "arms": {a[0]: a[3] for a in A if any(q["arm"] == a[0] for q in recs)},
+                  "xscale": "linear" if lin else "log",
                   "yscale": "log", "xlabel": xlab, "ylabel": ylab, "process": proc, "process_loc": "lower left",
                   "legend": "upper left", "room": True, "ylim": [min(ys) / 2, max(ys) * 2],   # room grows it for the legend
-                  "xlim": [min(xs) / 2, max(xs) * 2]})
+                  "xlim": [0, 1.05 * max(xs)] if lin else [min(xs) / 2, max(xs) * 2]})
 
 
 def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
