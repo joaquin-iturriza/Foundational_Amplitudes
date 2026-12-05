@@ -86656,6 +86656,25 @@ entries:
       does not read it). U_dl''s forward coefficients (t side -7/3, u side -2/3 on c0) <- the colour matrix _UUDD. x0 = 0.1
       <- part 1''s soft-fit window. ''no larger spread'' <- Joaquin''s words: add the factor ''when it matters and not when
       it doesn''t''.'
+    fix_at: '2026-12-05T00:17:24+00:00'
+    fix: '(1) Outcome threshold, soft read (b): the yes bar is r_dlsw''s soft-window a ''within 3 std of 0 (as r_dls''s)'',
+      but part 1''s r_dls has a = -0.058 +- 0.012 (analysis/loop_r/data/limits.json, v4_epem_ccxg_nlo.soft_fit), 4.9 std from
+      0: the reference the bar cites fails it, so a switched term that works as well as the unswitched one would read as NO.
+      Set the bar against what the term must remove, with its source: e.g. |a(r_dlsw)| no further from 0 than r_dls''s a plus
+      3 combined std, or a stated fraction of r_dl''s -2.71 +- 0.64. (2) Outcome threshold, forward read (a): the yes branch
+      (a within 3 std of +C_F = 1.333, then U_R joins K) cites a reasoning chain (quark trajectory with C_A -> C_F, pole consistency),
+      not a source that gives the ln^2(s/|t|) coefficient of the finite part at mu^2 = s, and the design says that coefficient
+      is still being checked. Part 1''s own data already point elsewhere: Z Z c0 median 2.2 at cos theta* ~ 0 (L^2 ~ 0.5)
+      against 8.5 at |cos theta*| = 0.92 (L^2 ~ 10) gives a ~ 0.66, about C_F/2. Get the coefficient from a published explicit
+      one-loop q q~ -> gamma gamma (or V V) finite part before the run (a lookup, no GPU), cite it in sources, and state the
+      outcome against it; the job is cheap, the verdict is what needs the source. (3) Control: e+e- -> u u~ c0 is constant
+      to 1e-13 (limits.json ee_uu_nlo ymin q16/q84), so its bootstrap std is ~1e-14 and ''a = 0 within 3 std'' can fail on
+      rounding; give the control an absolute tolerance (e.g. |a| < 1e-6). (4) Measure names commit f1ea341b6; the owner now
+      says the job runs at 6e6860de2 (adds c0_R = c0 - C_F L^2 bins): name that commit. (5) Prior text: r_dl''s binned medians
+      against x_g run -1.33 to 18.80 (spread 20.1), not 1.33 to 18.8. Checks that hold: synthetic check run here reproduces
+      a = 1.333 on Z Z both sides and windows, a = 0 on constant c0, r_dl a = 2.34 / 0.69 on d d~ t / u sides, dlsw == loop_factor(soft_x0=0.1);
+      prior numbers 8.53 vs ~2.2, 5.46 vs 3.4, -2.71 +- 0.64, -0.058 +- 0.012 confirmed; searched results.tex, plan.yaml,
+      decisions for regge, reggei, forward, s/|t|, ln(s/, soft_x0, switched: no earlier forward-log or switched-soft read.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
