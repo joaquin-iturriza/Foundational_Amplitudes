@@ -612,7 +612,7 @@ OUT="$PROJECT_DIR/${OUT_FIXED:-runs/catalog_${CAT}_short/$ARM}"; PRED="$SCRATCH/
 [ -n "$SIGMA_FROM" ] && PRED="$SCRATCH/zz_v4_long_best_${LONG_BEST//\//_}"
 [ "$ARM" = catcase_read ] && PRED="$SCRATCH/zz_catcase_read_${CATCASE_RUN//\//_}"   # one folder per read run
 if [ -n "$EVAL_SMOKE" ]; then
-    [ -n "$XDAN" ] && [ "$MODE" = eval ] || { echo "EVAL_SMOKE only on dan_c_best, mode eval"; exit 1; }
+    [ -n "$XDAN$NOB" ] && [ "$MODE" = eval ] || { echo "EVAL_SMOKE only on dan_c_best or catcase_read, mode eval"; exit 1; }
     PRED="${PRED}_smoke"
 fi
 # an axis's recipe: the arm's catalog's held-out axis, or one of the cross reads
