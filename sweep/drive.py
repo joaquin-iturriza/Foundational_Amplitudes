@@ -155,6 +155,10 @@ def lock_dir(d, name):
 
 
 class Sweep:
+    # (recipe, seed, site) -> the prebuild record every sweep of this driver on that recipe shares: one prebuild per
+    # recipe and site, never one per sweep (four searches on one recipe raced on lxplus, FA-lxplus-0318f5c2)
+    PREBUILD = {}
+
     def __init__(self, config_path, a):
         self.config_rel = os.path.relpath(os.path.abspath(config_path), ROOT)
         with open(config_path) as f:
@@ -310,13 +314,19 @@ class Sweep:
         return min(room, self.n_trials - self.issued())
 
     # ---- data on a site
+    def save_prebuild(self, s, v):
+        self.st["prebuild"][s] = Sweep.PREBUILD[(self.spec, self.seed, s)] = v
+        self.save()
+
     def data_ready(self, s, a):
         """True when the recipe's pools exist on site s; submits the CPU prebuild once."""
         if not self.spec:
             return True
         if a.dry_run:
             log("[dry-run] pools of %s on %s not checked" % (self.spec, s)); return True
-        pb = self.st["prebuild"].get(s)
+        key = (self.spec, self.seed, s)
+        pb = self.st["prebuild"].get(s) or Sweep.PREBUILD.get(key)
+        self.st["prebuild"][s] = pb
         if pb == "ok":
             return True
         if isinstance(pb, dict):                       # a prebuild run is in progress
@@ -324,19 +334,19 @@ class Sweep:
             m = re.search(r"->\s+(\S+)", out)
             state = m.group(1) if m else "UNKNOWN"
             if state == "COMPLETED":
-                self.st["prebuild"][s] = "ok"; self.save()
+                self.save_prebuild(s, "ok")
                 log("%s: pools built on %s" % (self.name, s))
                 return True
             if state in FINAL:
                 log("%s: prebuild %s on %s ended %s; will retry" % (self.name, pb["rid"], s, state))
-                self.st["prebuild"][s] = None; self.save()
+                self.save_prebuild(s, None)
             return False
         chk = ("python -c \"import sys; sys.path.insert(0,'sweep'); from sweep_manager import _spec_fully_cached as c; "
                "print('CACHED' if c(%r, %d) else 'MISSING')\"" % (self.spec, self.seed))
         out = site("run", s, PROJECT, "--", chk, timeout=300, check=False)
         lines = set(out.split())                      # `site run` echoes the command, which holds both words
         if "CACHED" in lines:
-            self.st["prebuild"][s] = "ok"; self.save()
+            self.save_prebuild(s, "ok")
             return True
         if "MISSING" not in lines:
             log("%s: could not check pools on %s: %s" % (self.name, s, out.strip()[-160:]))
@@ -350,7 +360,7 @@ class Sweep:
         m = re.search(r"\brun\s+(\S+)", out)
         if not m:
             raise RuntimeError("prebuild submit gave no run id:\n" + out)
-        self.st["prebuild"][s] = {"rid": m.group(1), "ts": int(time.time())}; self.save()
+        self.save_prebuild(s, {"rid": m.group(1), "ts": int(time.time())})
         log("%s: pools missing on %s -> prebuild %s submitted (CPU job)" % (self.name, s, m.group(1)))
         return False
 
