@@ -3498,7 +3498,10 @@ def cmd_answer(a):
         # a no to a question that blocks only some steps drops those steps; the entry keeps running (the user, D401)
         part = blocked_steps(e) if a.kind in ("hold", "forbid") and open_question(e) else set()
         part = part if part < set(step_keys(e)) else set()
-        kind = "scope" if part else a.kind        # a hold/forbid decision would hold the whole item in the ledger
+        # a no to a question that blocks no step only closes it: nothing was held, so nothing is
+        closes_only = a.kind in ("hold", "forbid") and open_question(e) and not part \
+            and not blocked_steps(e) and not e.get("holds_all")
+        kind = "scope" if part or closes_only else a.kind        # a hold/forbid decision would hold the whole item in the ledger
         if a.kind == "release" and not item_exists(e["id"]):
             sys.exit("plan: %s has no site item to release; attach one first (plan item)" % e["id"])
         if kind in ("hold", "forbid") and not item_exists(e["id"]):
@@ -3551,6 +3554,9 @@ def cmd_answer(a):
                                                       "at": now().isoformat()})
                 (e.get("step_waits") or {}).pop(str(k), None)
             put_nexts(e, sorted(items.items()))
+            if e.get("status") == "waiting_user":
+                e["status"] = "running"
+        elif closes_only:
             if e.get("status") == "waiting_user":
                 e["status"] = "running"
         elif a.kind in ("hold", "forbid"):
