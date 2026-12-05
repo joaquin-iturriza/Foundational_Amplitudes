@@ -81113,8 +81113,7 @@ entries:
       - 'the other cells peak inside the window and the v4_qn curves at 0.00838 spike: keep the window, the edge best is the
         seed-42 run'
   step_waits:
-    '9': detach catcase_lr_fullT_drive19 placing a trial on Jean Zay (log ~/.local/share/ccorch/detached/20261204-181905_catcase_lr_fullT_drive19.log),
-      re-read 2026-12-06
+    '9': detach catcase_lr_fullT_drive20 placing a trial on Jean Zay (log ~/.local/share/ccorch/detached/20261205-031443_catcase_lr_fullT_drive20.log)
     '8': FA-lxplus-1259288c FA-lxplus-3825eb3c FA-lxplus-821973a3 FA-lxplus-16f907b4 FA-lxplus-94871563 FA-lxplus-9f970192
       FA-lxplus-33edd8bd
     '10': detach catcase_lr_fullT_drive20 (the v4 cells' extension trials, run ids in sweeps_local/catcase_v4_*_fullT/driver_state.json)
@@ -81283,7 +81282,7 @@ entries:
     at: '2026-12-05T02:14:42+00:00'
   step_waits_at:
     '7': '2026-12-03T04:34:34+00:00'
-    '9': '2026-12-05T02:12:35+00:00'
+    '9': '2026-12-05T02:15:01+00:00'
     '8': '2026-12-05T02:12:05+00:00'
     '10': '2026-12-05T02:14:59+00:00'
   brief_quotes:
