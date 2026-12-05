@@ -87481,12 +87481,6 @@ entries:
     10: 'Catalog extension (D828): once step 2''s matched test reads K better, train V/B/K (terms per process, switched soft,
       forward, colour-correlated Borns from step 8, threshold inputs where step 5''s read shows structure) on the catalog''s
       one-loop pools against plain V/B at the catalog''s HPs; designed after step 2''s read'
-    12: 'Step 5''s precondition (design reviewer''s FIX point 1 on the steps 2+5 batch): eval_delta on the 5 u u~ -> d d~
-      scratch V/B best trials of vb_widened_bests.json (REREAD, test split) and their med|ln(V_pred/V_true)| per sqrt(s_hat)
-      bin, 10 GeV bins around 345 GeV as limits.py''s shat_central and the 12 equal-count bins: is the trained V/B error raised
-      at 2 m_t against its neighbours? Cite the off-shellness-input result D821 refers to (results.tex ~l.14864). Then the
-      step-5 threshold-arm design (chunks lr_m5_* from analysis/loop_r/matched_runs.py --step 5 @0e94b03a6) in the bins that
-      show it'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -89026,11 +89020,6 @@ entries:
       if:
       - 'K better on the catalog: adopt it as the one-loop target'
       - 'not better: report per-process figures, keep V/B'
-    12:
-      feeds: 'D821: whether internal thresholds need an input'
-      if:
-      - 'raised error at 2 m_t: step-5 matched test in those bins'
-      - 'no raised error: report the read; the threshold arm reads only where the error shows'
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
@@ -89038,7 +89027,6 @@ entries:
       FA-jeanzay-5e4aad8a FA-jeanzay-2c30d354 FA-jeanzay-8d73ea1c FA-jeanzay-4ac09190 FA-jeanzay-554dd21d
     '2': detach m2_collect
     '5': detach m5_cpucheck
-    '12': step 2's runs (V/B arm, u u~ -> d d~) and their eval_delta job
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
