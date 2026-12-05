@@ -76448,6 +76448,7 @@ entries:
     '28': step 31
     '32': detach ltu_vb_widen_drive
     '34': step 32
+    '35': detach ltu_uuddg_hpo_drive (pid 466473, log ~/.local/share/ccorch/detached/20261205-013400_ltu_uuddg_hpo_drive.log)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -77727,6 +77728,7 @@ entries:
     '18': '2026-12-04T20:51:59+00:00'
     '31': '2026-12-04T20:44:47+00:00'
     '34': '2026-12-05T00:00:14+00:00'
+    '35': '2026-12-05T00:36:34+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
