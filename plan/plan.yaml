@@ -29023,7 +29023,7 @@ entries:
     decision: D806
   owner:
     agent: a1c9c765f387e8c9b
-    state: working
+    state: closed
     since: '2026-12-05T07:08:04+00:00'
     state_at: '2026-12-05T12:08:01.753000+00:00'
     context: 293383
@@ -31146,45 +31146,60 @@ entries:
     '28': detach kit_parent_cache_to_jz (the rest of the amp_data_cache train pools CC -> Jean Zay); then the hand-off's two
       parent submissions
   handoff:
-    state: '2026-12-05 ~08:40 CET, owner a2acacfc5960e1649 closing near 260k context.
+    state: '2026-12-05 ~14:30 CET, owner a1c9c765f387e8c9b closing near 290k context (`python3 tools/plan.py show kit_benchmark`).
 
-      Step 28 (protocol A fine-tunes at the final setup), revision after the reviewer FIX (`git show f255ddea9 -- plan/plan.yaml`).
-      Done: Maitre-setup references rescored and collected (analysis/kit_benchmark/data/rerun_final/kit_zoom_refs_maitre.json,
-      refs_maitre_runs.json @ff5588ea3); FIX point 2 read: Maitre held-out FT / scratch R in median |ln ratio| 60 and 36 at
-      the u u~ g deepest collinear and soft bins, 0.53-2.99 on u u~ g g (`python3 tools/plan.py show kit_benchmark`, finding
-      2026-12-05); t t~ Born dropped (D806); the t t~ FT reference hp1986 model is lost, its r5 parent (CC runs/data_saving/dsave_parent_heldout_r5/models/model_run0_best.pt.gz)
-      and config (~/.local/share/ccorch/artifacts/FA/FA-ccin2p3-e953ad7e/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/kit_hpo_tt_ft_r5/trial_1986/config.yaml)
-      exist, to be regenerated at 1831 steps. Open in the revision: parents'' GPU step rate (FIX point 6), disk and caches
-      (point 5), per-region b for t t~ (point 4) (FIX text: `git show f255ddea9 -- plan/plan.yaml`); then re-record the design
-      and launch the design-reviewer.
+      Step 28 design passed review 2026-12-05 after one FIX (`python3 tools/plan.py design kit_benchmark`).
 
-      CPU launch checks: both parents passed (t t~ cpucheck6 rc=0 in FA-ccin2p3-7cabc2c6, q q~ g cpucheck3 rc=0 in FA-ccin2p3-c096c904,
-      `site logs <run>`); both A_ft stages failed on target_stats=parent (''frozen stats were fitted on another process list''),
-      fixed @c1c3b4a3b (scripts/job_kit.sh A_ft: parent_shared). scripts/job_kit_cpucheck.sh reuses a passed parent (@6f2176817),
-      fresh fine-tune tags (@259d632a4). The t t~ fine-tune-only check: site submit started 07:34 (its run id in `site runs
-      --project FA`, not checked at close). The q q~ g fine-tune-only check is not submitted: `site pick FA --jobs 1 --gpus
-      0 --mem 16G --cpus 4 --hours 2 --only ccin2p3`, then `site submit ccin2p3 FA scripts/job_kit_cpucheck.sh --allow-dirty
-      --item kit_benchmark --est-gpu-hours 0 --disk-gb 1 --hdr=--gres= --hdr=--partition=htc --hdr=--mem=16G --hdr=--time=02:00:00
-      --env CHECK=qqg`. FA-ccin2p3-c096c904''s event, if any, is unacked (same cause as E17712).
+      t t~ is read against the Maitre fine-tune hp1986 only in its kept log-MSE, because its model is lost and target_stats=own
+      is refused by D746 (experiment.py:294; analysis/kit_benchmark/data/kit_fig_A_hpo_ftsearch.json:1), and the result message
+      to Joaquin says so (`python3 tools/plan.py design kit_benchmark`).
 
-      Laplacian PE: KIT u u~ g legacy LLoCa runs read DATA_DIR/lap_pe/kit_hardps_v100.npz (FA-ccin2p3-b5c38338; tools/rebuild_run.py
-      legacy_lap_pe; lap_pe_table.py --all @7b956917f).
+      Bars: log-MSE bulk 2.32 and hard 9.95 (`.venv-cpu/bin/python tools/kit_zoom.py spread --key mse` @0abf74c60); median
+      |ln ratio| core 1.23, bulk 1.22, hard 4.24 against trial_1790 and trial_1289 (analysis/kit_benchmark/data/rerun_final/refs_maitre_runs.json:1).
 
-      Repo review: blockers 2 and 3 PASS (fix e6db56791); watermark not advanced (stopped reviewer af6866df8b01322b4 holds
-      the lock).
+      Launch checks passed: FA-ccin2p3-7cabc2c6, FA-ccin2p3-c096c904 (parent stage), FA-ccin2p3-88297869, FA-ccin2p3-9d27d150
+      (fine-tune, parent_shared), FA-ccin2p3-794c06a8, FA-ccin2p3-513716a7 (scoring), FA-ccin2p3-c700a9c2 (parent script at
+      HEAD); submit_guard misfire fixed @ddfc91650.
 
-      Steps 29/32: lr searches kit_final_ttvirt (drive.py pid 3017469) and kit_final_ttvirt_vb (pid 3569278); step 26: final_B
-      6 runs; all in the CC queue at 2026-12-04 19:22 (not checked since).'
-    decisions: 'Joaquin''s: D786, D790, D800, D802, D803, D806 (no t t~ Born), D807, D808. Mine: (a) A_ft takes target_stats=parent_shared:
-      the KIT target is held out of the parent and D737''s shared standardization is carried to it (config/default.yaml:275).
-      (b) t t~ FT reference regenerated from hp1986''s saved config, horizon matched. (c) blow-up recovered = best validation
-      after the jump at or below the pre-jump minimum (docs/results.tex:2556). (d) CPU checks reuse a parent that passed.'
-    ruled_out: rescoring the t t~ Born references (D806)
-    running: kit_final_ttvirt and kit_final_ttvirt_vb drive.py; final_B FA-ccin2p3-493cb709 b616464c a6afa204 26fa9c23 0b56298f
-      c8db722f; the t t~ fine-tune-only CPU check (submit started 07:34)
-    files: scripts/job_kit.sh, scripts/job_kit_cpucheck.sh, scripts/job_kit_rescore.sh, tools/kit_zoom.py, tools/kit_curves.py,
-      tools/kit_vb_limits.py, analysis/kit_benchmark/data/rerun_final/refs_maitre_runs.json, analysis/kit_benchmark/data/rerun_final/kit_zoom_refs_maitre.json
-    written: '2026-12-05T06:39:20+00:00'
+      If submit_guard''s launch check refuses, rerun the CPU check once with `site run --job` (coordinator''s note, not checked
+      by me).
+
+      `site pick FA --jobs 2 --hours 20 --mem 32G --allow-jeanzay` gave Jean Zay ~20 h against CC ~130 h; pools were complete
+      only on CC (`python3 tools/plan.py show kit_benchmark` finding 2026-12-05 ~13:00).
+
+      Copy CC to JZ done: KIT files (7) and DATA_DIR pools in detach kit_parent_pools_to_jz rc=0 (`tail ~/.local/share/ccorch/detached/20261205-125654_kit_parent_pools_to_jz.log`),
+      cache train pools in detach kit_parent_cache_to_jz rc=0 after a broken pipe (`site events` E18466, E18474).
+
+      Unsent: `site pick FA --jobs 2 --hours 20 --mem 32G --allow-jeanzay`, then Q `site submit jeanzay FA scripts/job_datasaving_parent.sh
+      --allow-jeanzay --item kit_benchmark --est-gpu-hours 20 --disk-gb 1 --hdr=--time=20:00:00 -- finale base=defaults recipe=recipes/transfer_finale_kit_heldout_qqg.yaml
+      tag=kitqqg_final lr=0.00133` and T `site submit jeanzay FA scripts/job_datasaving_parent.sh --allow-jeanzay --item kit_benchmark
+      --est-gpu-hours 4 --disk-gb 1 --hdr=--time=04:00:00 -- heldout base=defaults tag=kittt_final lr=0.004298 data.eval_subsample=200`,
+      then plan run and plan wait 28 (batch target 4.3 h recorded, `python3 tools/plan.py show kit_benchmark`).
+
+      On each parent''s end the A_ft fine-tunes `bash scripts/job_kit.sh <dataset> 100000 1831 A_ft` with KIT_PARENT=runs/data_saving/<parent>,
+      KIT_SELECT=config, lr 1.114e-2, --time 01:30:00: u u~ g and u u~ g g from Q, t t~ virtual from T (scripts/job_kit_cpucheck.sh:27).
+
+      Whether an _smix train pool composed at run time on JZ reads sources beyond those copied: not checked (the parents''
+      first log lines show it); parents'' step rate: not checked.
+
+      Steps 29 and 32: drivers pid 3017469 and 3569278 alive at ~10:00 (`ps -p 3017469,3569278`).
+
+      Step 26: final_B, 6 runs pending on CC (`site runs --project FA`).
+
+      Step 27 waits on step 26, step 25 on steps 26-32 (`python3 tools/plan.py show kit_benchmark`).'
+    decisions: 'Joaquin''s: D786, D746, D806, D790, D800, D802. Mine: (a) t t~ against hp1986''s kept log-MSE with measured
+      log-MSE bars, because the model is lost and D746 forbids regenerating it (reviewer passed). (b) Parent time limits at
+      the worst-case data-bound rate (Q 20 h, T 4 h), targets from the nearest slim runs, because no slim run on these recipes
+      exists. (c) Parents on Jean Zay per site pick, after copying the pools CC to JZ (a setup gap).'
+    ruled_out: regenerating hp1986 at target_stats=own (D746); reading lxplus's EOS DATA_DIR from its login node (E18426/E18452
+      timeouts)
+    running: drive.py kit_final_ttvirt (pid 3017469) and kit_final_ttvirt_vb (pid 3569278); final_B FA-ccin2p3-493cb709 b616464c
+      a6afa204 26fa9c23 0b56298f c8db722f
+    files: scripts/job_datasaving_parent.sh, scripts/job_kit.sh, scripts/job_kit_cpucheck.sh, tools/kit_zoom.py, .claude/hooks/submit_guard.py,
+      analysis/kit_benchmark/data/kit_zoom_spread.json, analysis/kit_benchmark/data/kit_fig_A_hpo_ftsearch.json, analysis/kit_benchmark/data/rerun_final/kit_zoom_refs_maitre.json
+    unsent: the owner closes at the context limit on the coordinator's request; the fresh owner runs the pick and the two
+      Jean Zay parent submissions in the state
+    written: '2026-12-05T12:09:25+00:00'
   designs:
   - at: '2026-11-10T03:47:41+00:00'
     question: 'Protocol A from scratch and protocol B on the KIT hard phase-space benchmark (Bakar''s slides): how does the
