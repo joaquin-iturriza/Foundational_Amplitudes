@@ -72460,7 +72460,8 @@ entries:
   - D837
   - D840
   - D841
-  next: null
+  next: 'Write-up: the D837/D840 MSE search result for u u~ -> d d~ g (3-seed numbers at 10^2..10^3, uuddg_msesrch figures,
+    % src/% claim via uuddg_read.py claims) into docs/results.tex as a finished finding, committed'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -79300,6 +79301,14 @@ entries:
   ask_prior: D840 "The small training sets."; finding 2026-12-05 of loop_transfer_uudd
   blocks: an MSE search at D_train 10^3.5 and 10^4
   blocks_steps: *id001
+  step_why:
+    1:
+      feeds: whether MSE training replaces the heteroscedastic NLL for u u~ -> d d~ g at small D_train, and whether the search
+        is extended to 10^3.5 and 10^4
+      if:
+      - 'Joaquin says yes to the large-set search: design the MSE search at 10^3.5 and 10^4 (16000 steps), run it, add it
+        to the same write-up'
+      - 'Joaquin says no: the write-up stands as the finding for 10^2..10^3, nothing further on MSE'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
