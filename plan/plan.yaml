@@ -86327,6 +86327,8 @@ entries:
       for every term (arXiv ids verified on export.arxiv.org): Catani hep-ph/9802439; Catani-Seymour hep-ph/9605323; Catani-Grazzini
       hep-ph/0007142; Kosower hep-ph/9901201; Bern-Del Duca-Kilgore-Schmidt hep-ph/9903516; Catani-Dittmaier-Trocsanyi hep-ph/0011222
       (massive I-operator, Coulomb); Mitov-Moch hep-ph/0612149'
+    4: Check the high-energy forward (Regge) limit, logs of s/|t|, on our forward bins of u u~ -> Z Z and u u~ -> d d~ the
+      way the Coulomb and Sudakov terms were checked, with verified references (promised to Joaquin 2026-12-05)
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -86603,6 +86605,11 @@ entries:
       if:
       - 'the switched arm beats the double-log factor in the soft bins without losing elsewhere: adopt it'
       - 'no gain: keep the double-log factor'
+    4:
+      feeds: whether a fourth universal term joins the loop factor
+      if:
+      - 'V/B grows as ln(s/|t|) with the closed-form coefficient: add it to K'
+      - 'no such growth: K stays as proposed'
   step_waits:
     '2': 'loop_transfer_uudd step 32 (widened V/B lr searches, ltu_vb_widen_drive): the V/B baselines'' best HPs'
     '3': loop_transfer_uudd step 32 (the V/B lr law's widened searches) for the lr window of the Z g V/B baseline sweep
