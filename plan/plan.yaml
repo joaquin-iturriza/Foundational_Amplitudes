@@ -72135,6 +72135,9 @@ entries:
       ~19 GPU-h; on its end: edge check per search (best in 10% edge zone -> +8 trials over [c/10,10c]), then per final search
       the best HPs rerun at seeds 43, 44 (scripts/job_rerun_trial.sh), eval_delta, uuddg read and curves (best_step/T, kept/min
       mu-MSE) against the D785 fixed-lr cells'
+    36: 'D820 (c): the two 10^4 u u~ -> d d~ g searches (both arms, best at the lr window''s top: scratch lr 0.0308 in [7.4e-4,3.35e-2],
+      fine-tune 0.0123 in [1.5e-3,1.36e-2]) widened to [c/10,10c], 16 trials (sweep/sweep_config_ltumk_shstd_{scrvb,ftLvb}srch16k_uubar_ddbarg_qcdborn_nlo_d8.yaml
+      @5e90c1944), drive ltu_uuddg_d8_widen_drive; then seeds 43/44 of each best, eval_delta, into the read'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -77725,6 +77728,11 @@ entries:
       - 'a search''s best at the window edge: extend it +8 over [c/10,10c]'
       - 'all final: seed reruns, read, figures for Joaquin'
       - 'collapse persists (best before 43% of T and kept mu-MSE > 1.77x min): question to Joaquin with the curve figure (D62)'
+    36:
+      feeds: D820 at D_train 10^4
+      if:
+      - 'best inside the widened window: seed reruns and read'
+      - 'best still at the edge: note it in the read as unresolved'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
