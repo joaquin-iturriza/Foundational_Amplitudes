@@ -1,4 +1,4 @@
-# Transfer pilot, scratch: v4_epem_ccxg_nlo on D = 10^4 events.
+# Transfer pilot, scratch: uubar_Zg_nlo on D = 10^2.5 events.
 # Written by sweep/gen_transfer_pilot.py.
 cluster:
   scheduler: slurm
@@ -7,18 +7,18 @@ cluster:
   mem: 8G
   cpus_per_task: 4
   chain_width: 2
-  time: 00:31:00
+  time: 00:20:00
 paths: null
-sweep_name: loopr_scrvb16k_v4_epem_ccxg_nlo_d8
+sweep_name: lr_kfac_scrvb_uubar_Zg_nlo_d5
 n_trials: 8
 dyhpo:
   n_candidates: 2000
-  seed: 1501452756
+  seed: 1071114756
   n_startup: 3
   total_budget: 10000
 fidelity_schedule:
   t_steps:
-  - 16000
+  - 4576
 fixed_params:
   data.source: recipes
   data.require_cache: 'false'
@@ -75,19 +75,18 @@ fixed_params:
   fine_tune.layer_decay: 0.9
   data.target_physics_dim_ref: shat
   data.target_over_born: 'true'
-  data.processes_file: ${PROJECT_DIR}/recipes/transfer_probe_v4_epem_ccxg_nlo.yaml
-  data.train_subsample: 10000
+  data.processes_file: ${PROJECT_DIR}/recipes/transfer_probe_uubar_Zg_nlo.yaml
+  data.train_subsample: 316
 range_extension:
   enabled: false
 search_space:
 - name: training.lr
   type: float_log
-  low: 0.0007369
-  high: 0.03353
+  low: 0.0006202
+  high: 0.01704
 - name: training.batchsize
   type: categorical
   choices:
-  - '78'
-  - '312'
-  - '1250'
-  - '5000'
+  - '9'
+  - '39'
+  - '158'
