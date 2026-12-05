@@ -107,7 +107,13 @@ def _stats(y, x):
 
 
 def _arrays(r, key="K"):
-    """region variables, y = ln|V/B|, x = ln K (key "K", the step-2 factor, or "K_sw", every term switched, D838)"""
+    """region variables, y = ln|V/B|, x = ln K (key "K", the step-2 factor, "K_sw", every term switched, D838, or
+    "K_mix", the per-term mix)"""
+    if key == "K_mix":   # Coulomb and Sudakov unswitched, double log and forward switched (loop_factor switched=("dl", "fwd")):
+        # a top-pair pool carries only the Coulomb and Sudakov terms (loop_factor.py: no massless pair logs, no forward
+        # term with a top pair) and the other pools only the double-log and forward ones, so the mix is K on the first
+        # and K_sw on the second, exactly (tests/test_loop_factor.py test_switched_terms_follow_their_limits)
+        key = "K" if "beta" in r else "K_sw"
     vb, K = np.asarray(r["vb"]), np.asarray(r[key])
     ok = vb != 0
     return {k: np.asarray(r[k])[ok] for k in ("sqrt_shat", "L_fwd", "beta") if k in r}, np.log(np.abs(vb[ok])), np.log(K[ok]), float(np.mean(vb < 0))
@@ -117,8 +123,9 @@ def read():
     D = json.load(open(OUT))["runs"]
     res = {"src": "analysis/loop_r/kcorr.py read", "what": "y = ln|V/B|, x = ln K per event; slope of y on x (1 if K "
            "carries V/B's variation), sigma and (q84-q16)/2 of y and of y - x, unstandardised; regions: 8 equal-count bins"}
-    for k, r in [(k + sfx, r) for k, r in D.items() for key, sfx in (("K", ""), ("K_sw", "_sw")) if key in r]:
-        reg, y, x, neg = _arrays(r, "K_sw" if k.endswith("_sw") else "K")
+    for k, r in [(k + sfx, r) for k, r in D.items() for key, sfx in (("K", ""), ("K_sw", "_sw"), ("K_mix", "_mix"))
+                 if key in r or key == "K_mix" and "K_sw" in r]:
+        reg, y, x, neg = _arrays(r, {"_sw": "K_sw", "mix": "K_mix"}.get(k[-3:], "K"))
         o = {"all": _stats(y, x), "frac_negative_vb": neg, "n_total": r["n_total"], "K_q": np.percentile(np.exp(x), [0, 16, 50, 84, 100]).tolist()}
         for v, a in reg.items():
             e = np.unique(np.percentile(a, np.linspace(0, 100, 9)))
@@ -145,16 +152,19 @@ def plot():
 
 
 def _spread():
-    """figs/kcorr_spread: per process the spread sigma of ln|T| for T = V/B, V/(BK), V/(BK_sw), the same events"""
+    """figs/kcorr_spread: per process the spread sigma of ln|T| for T = V/B, V/(BK), V/(BK_sw), V/(BK_mix), the same
+    events"""
     D = json.load(open(OUT))["runs"]
     arms = {"vb": {"label": "$V/B$", "color": "blue", "marker": "o", "line": ""},
             "vbk": {"label": "$V/(BK)$", "color": "red", "marker": "s", "line": ""},
-            "vbksw": {"label": r"$V/(BK_{\rm sw})$", "color": "green", "marker": "D", "line": ""}}
+            "vbksw": {"label": r"$V/(BK_{\rm sw})$", "color": "green", "marker": "D", "line": ""},
+            "vbkmix": {"label": r"$V/(BK_{\rm mix})$", "color": "purple", "marker": "^", "line": ""}}
     recs = []
     for i, k in enumerate(ORDER):
         _, y, x, _ = _arrays(D[k], "K")
         _, _, xs, _ = _arrays(D[k], "K_sw")
-        for j, (a, v) in enumerate((("vb", y), ("vbk", y - x), ("vbksw", y - xs))):
+        _, _, xm, _ = _arrays(D[k], "K_mix")
+        for j, (a, v) in enumerate((("vb", y), ("vbk", y - x), ("vbksw", y - xs), ("vbkmix", y - xm))):
             recs.append({"panel": i, "arm": a, "x": float(j), "y": float(np.std(v))})
     spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "kcorr_spread"), "records": recs, "arms": arms,
             "panels": [{"label": PNAME[k], "xticks": []} for k in ORDER], "ncols": 4, "yscale": "log",

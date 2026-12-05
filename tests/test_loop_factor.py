@@ -204,3 +204,9 @@ def test_switched_terms_follow_their_limits():
     p = np.array([[E, 0, 0, E], [E, 0, 0, -E], [E, E, 0, 0], [E, -E, 0, 0]], float).reshape(1, -1)
     k = loop_factor(p, np.array([[2, -2, 1, -1]]), forward=True, switched=True)
     assert abs(k[0] - 1) < 0.05 and loop_factor(p, np.array([[2, -2, 1, -1]]), forward=True)[0] > 1.3
+    # the per-term mix (step 14): Coulomb and Sudakov unswitched, double log and forward switched
+    mix = ("dl", "fwd")
+    np.testing.assert_allclose(loop_factor(tt(0.5), pdg, switched=mix), loop_factor(tt(0.5), pdg), rtol=1e-12)
+    np.testing.assert_allclose(loop_factor(p, np.array([[2, -2, 1, -1]]), forward=True, switched=mix), k, rtol=1e-12)
+    np.testing.assert_allclose(loop_factor(tt(0.5), pdg, switched=("coul", "sud", "dl", "fwd")),
+                               loop_factor(tt(0.5), pdg, switched=True), rtol=1e-12)
