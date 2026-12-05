@@ -31184,6 +31184,12 @@ entries:
       Sudakov: the searched lr changes neither limit (threshold 7.48 vs 7.46). Step-26 design NO branch: the Coulomb 1/beta
       and Sudakov log terms V/B keeps decide; next is Joaquin''s preprocessing call (whether the target may carry those terms),
       with step 29''s R-target search read beside it.'
+  - at: '2026-12-05T20:23:18+00:00'
+    text: '2026-12-05 ~21:40 step 26 move: kit_finalA_to_jz rc=0 (E18959, 3 final A run dirs on JZ). CPU launch check of job_kit.sh
+      after 91093c5e6: FA-ccin2p3-866cd090 (CC htc, --est-gpu-hours 0, protocol B from runs/kit/kit_A_ee_uug_me2_n100000_t1831_final_slim,
+      2000 events, 2 steps, KIT_NO_SCORE=1, tag zz_cpucheck_B), step 26 waits on it. On its clean end: the 6 protocol-B runs
+      on Jean Zay per the hand-off''s commands, then scancel the CC six (slurm 65844837 65844858 65844862 65844863 65844868
+      65844920).'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '26': FA-ccin2p3-866cd090
