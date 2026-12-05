@@ -65,5 +65,34 @@ def test_born_of_pool():
             AmplitudeExperiment._born_of_pool(pool, 4)
 
 
+def test_cc_born_of_pool():
+    """plan loop_r step 8: the colour-correlated Born sidecar is read row-aligned, refused without its record, on
+    another pool or with another row count; a pool without one reads (None, None)"""
+    pytest.importorskip("torch")
+    import json
+    from experiment import AmplitudeExperiment
+    from keyed_aug import pool_identity
+    with tempfile.TemporaryDirectory() as d:
+        pool = os.path.join(d, "p_train_amplitudes.npy")
+        np.save(pool, np.zeros((4, 26)))
+        assert AmplitudeExperiment._cc_born_of_pool(pool, 4) == (None, None)
+        cc = np.arange(4 * 25, dtype=float).reshape(4, 5, 5)
+        np.save(pool[:-4] + ".cc_born.npy", cc)
+        with pytest.raises(AssertionError):          # no identity record
+            AmplitudeExperiment._cc_born_of_pool(pool, 4)
+        rec = {"pool_identity": pool_identity(pool), "n_rows": 4, "legs": [0, 1, 2, 3, 4]}
+        json.dump(rec, open(pool[:-4] + ".cc_born.npy.json", "w"))
+        legs, got = AmplitudeExperiment._cc_born_of_pool(pool, 3)
+        assert legs == [0, 1, 2, 3, 4] and np.array_equal(got, cc[:3])
+        np.save(pool[:-4] + ".cc_born.npy", cc[:3])   # a sidecar of another row count
+        with pytest.raises(AssertionError):
+            AmplitudeExperiment._cc_born_of_pool(pool, 3)
+        np.save(pool[:-4] + ".cc_born.npy", cc)
+        np.save(pool, np.ones((4, 26)))              # the pool regenerated under the sidecar
+        json.dump({**rec, "pool_identity": ["other", 1, "x"]}, open(pool[:-4] + ".cc_born.npy.json", "w"))
+        with pytest.raises(AssertionError):
+            AmplitudeExperiment._cc_born_of_pool(pool, 4)
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))

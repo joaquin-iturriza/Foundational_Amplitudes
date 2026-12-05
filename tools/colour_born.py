@@ -19,6 +19,7 @@ the coloured legs), pdg, process, checks}.
 
     python tools/colour_born.py <mg entry> [<pool.npy> ...]   (mg5_pipeline_final names, e.g. v4_uu_guu_qcdborn_nlo;
                                                                no pool: every pool of the entry on this site)
+    python tools/colour_born.py --report                       (every written sidecar re-read: its checks, one line)
 A sidecar is written only when every row passes every check (TOL, BORN_TOL; with --n, none is written).
 """
 import argparse
@@ -294,7 +295,57 @@ def cc_path(pool_file):
     return pool_file[:-len(".npy")] + ".cc_born.npy" if pool_file.endswith(".npy") else pool_file + ".cc_born.npy"
 
 
+def report():
+    """Every written sidecar on this site re-read from its array (not its record): per pool the largest
+    |sum_J cc[I,J]| and |cc[I,I] - C_I| over its events, |cc - loop_factor's closed form| where one exists, and the
+    record's |m2/Born sidecar - 1|; the totals over all pools. Printed as one CC_REPORT line."""
+    import datagen
+    import loop_factor as LF
+    rows = []
+    for d in dict.fromkeys([datagen.frozen_dir(), datagen.train_cache_dir()]):
+        for f in sorted(os.listdir(d)):
+            if not f.endswith(".cc_born.npy"):
+                continue
+            rec = json.load(open(os.path.join(d, f + ".json")))
+            cc = np.load(os.path.join(d, f), mmap_mode="r")
+            pdg = rec["pdg"]
+            cas = np.array([C.CA if abs(x) == 21 else C.CF for x in pdg])
+            r = {"pool": f[:-len(".cc_born.npy")], "process": rec["process"], "n": int(cc.shape[0]), "legs": rec["legs"],
+                 "conservation_max": 0.0, "casimir_max": 0.0, "born_rel_max": rec["checks"].get("born_rel_max"),
+                 "closed_form_max": None}
+            try:
+                full = np.load(os.path.join(d, f[:-len(".cc_born.npy")] + ".npy"), mmap_mode="r")
+                npart = (full.shape[1] - 1) // 5
+                pool_pdg = [int(x) for x in full[0, 4 * npart:5 * npart]]
+                col, M = LF.colour_matrix(pool_pdg)
+                if len(col) != len(rec["legs"]):   # a massive coloured leg: no closed form for the whole matrix
+                    col, M = None, None
+            except (ValueError, AssertionError):
+                col, M = None, None
+            for a in range(0, cc.shape[0], 20000):
+                x = np.asarray(cc[a:a + 20000])
+                r["conservation_max"] = max(r["conservation_max"], float(np.abs(x.sum(-1)).max()))
+                r["casimir_max"] = max(r["casimir_max"],
+                                       float(np.abs(np.diagonal(x, axis1=1, axis2=2) - cas).max()))
+                if M is not None:
+                    sel = [rec["legs"].index(i) for i in col]
+                    dev = float(np.abs(x[:, sel][:, :, sel] - M).max())
+                    r["closed_form_max"] = max(r["closed_form_max"] or 0.0, dev)
+            rows.append(r)
+    tot = {"pools": len(rows), "processes": len({r["process"] for r in rows}), "rows": sum(r["n"] for r in rows),
+           "conservation_max": max((r["conservation_max"] for r in rows), default=None),
+           "casimir_max": max((r["casimir_max"] for r in rows), default=None),
+           "pools_with_born_check": sum(r["born_rel_max"] is not None for r in rows),
+           "born_rel_max": max((r["born_rel_max"] for r in rows if r["born_rel_max"] is not None), default=None),
+           "closed_form_pools": [r["pool"] for r in rows if r["closed_form_max"] is not None],
+           "closed_form_max": max((r["closed_form_max"] for r in rows if r["closed_form_max"] is not None),
+                                  default=None)}
+    print("CC_REPORT " + json.dumps({"total": tot, "pools": rows}), flush=True)
+
+
 def main():
+    if sys.argv[1:] == ["--report"]:
+        return report()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("entry")
     ap.add_argument("pools", nargs="*", help="pool files; none: every pool of the entry on this site (pools_of)")

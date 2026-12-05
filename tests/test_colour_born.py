@@ -36,5 +36,26 @@ def test_colour_born(tmp_path, entry, closed):
     assert np.allclose(out, np.transpose(out, (0, 2, 1)))
 
 
+def test_written_sidecar_and_report(tmp_path, monkeypatch, capsys):
+    """a pool with momenta, PDG ids and target columns gets its sidecar and record; --report re-reads them"""
+    import json
+    import colour_born as CB
+    import nlo_virtual_pipeline as V
+    entry = "uubar_ddbar_qcdborn_nlo"
+    pdg = V.VIRT_PROCESSES[mg.PROCESSES[entry]["virt_base"]]["pdg_ids"]
+    mom = np.load(_pool(tmp_path, entry))[:, :-1]
+    f = str(tmp_path / f"{entry}_300-2000GeV_train_amplitudes.npy")
+    np.save(f, np.concatenate([mom, np.tile(pdg, (len(mom), 1)), np.ones((len(mom), 1))], 1))
+    s, out = CB.cc_of_pool(entry, f)
+    assert s["ok"] and s["sidecar"] == f[:-4] + ".cc_born.npy"
+    assert np.array_equal(np.load(s["sidecar"]), out) and json.load(open(s["sidecar"] + ".json"))["legs"] == [0, 1, 2, 3]
+    monkeypatch.setenv("AMP_FROZEN_DIR", str(tmp_path))
+    monkeypatch.setenv("AMP_TRAIN_CACHE_DIR", str(tmp_path))
+    CB.report()
+    rep = json.loads(capsys.readouterr().out.split("CC_REPORT ", 1)[1])
+    assert rep["total"]["pools"] == 1 and rep["total"]["conservation_max"] < 1e-12
+    assert rep["total"]["closed_form_max"] < 1e-12
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
