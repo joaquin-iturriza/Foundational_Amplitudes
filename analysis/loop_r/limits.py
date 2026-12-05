@@ -583,22 +583,31 @@ def plot():
 
 def plot_forward():
     """the forward (Regge) read: V/B and V/B less its candidate universal term against L = ln(s_hat/|t|) (resp. |u|),
-    one panel per process and side; the bin means (the fits are least squares) with the 16-84% band"""
+    one panel per process and side; the bin means (the fits are least squares) with the 16-84% band; on Z Z and the
+    d d~ t side also V/B less the double log alone, with its least-squares line b L + c over the fit window"""
     d = json.load(open(OUT))
     arms = {"c0": {"label": r"$V/B$", "color": "blue", "marker": "o"},
             "c0_R": {"label": r"$V/B-C_F(L^2-3L)$", "color": "vermillion", "marker": "s"},
-            "r_dl": {"label": r"$V/B-U_{\rm dl}$", "color": "green", "marker": "^"}}
+            "r_dl": {"label": r"$V/B-U_{\rm dl}$", "color": "green", "marker": "^"},
+            "c0_mCF": {"label": r"$V/B-C_FL^2$", "color": "purple", "marker": "D"},
+            "r_dl_m76": {"label": r"$V/B-U_{\rm dl}-\frac{7}{6}L^2$", "color": "purple", "marker": "D"},
+            "lin": {"label": r"$bL+c$", "color": "grey", "marker": None, "line": "--"}}
     panels, recs = [], []
-    for k, side, keys, xl in (("uubar_ZZ_nlo", "t", ("c0", "c0_R"), r"$L=\ln(\hat s/|t|)$"),
-                              ("uubar_ddbar_qcdborn_nlo", "t", ("c0", "r_dl"), r"$L=\ln(\hat s/|t|)$"),
-                              ("uubar_ddbar_qcdborn_nlo", "u", ("c0", "r_dl"), r"$L=\ln(\hat s/|u|)$")):
-        b = d.get(k, {}).get("forward", {}).get("L_bins_" + side)
+    for k, side, keys, lin, xl in (("uubar_ZZ_nlo", "t", ("c0", "c0_R", "c0_mCF"), "c0_mCF", r"$L=\ln(\hat s/|t|)$"),
+                                   ("uubar_ddbar_qcdborn_nlo", "t", ("c0", "r_dl", "r_dl_m76"), "r_dl_m76", r"$L=\ln(\hat s/|t|)$"),
+                                   ("uubar_ddbar_qcdborn_nlo", "u", ("c0", "r_dl"), None, r"$L=\ln(\hat s/|u|)$")):
+        f = d.get(k, {}).get("forward", {})
+        b = f.get("L_bins_" + side)
         if not b:
             continue
         for key in keys:
             recs += _recs(b, key, key, len(panels), stat="mean")   # the fits are least squares: means
-        panels.append({"label": PROC[k], "xlabel": xl})
-    _draw({"kind": "panels", "records": recs, "arms": arms, "panels": panels, "xlabel": r"$L$", "ylabel": r"$V/B$",
+        if lin:   # the straight line over the fit window L > ln(1/FWD_Y)
+            c = f["fit_" + side]["lin_" + lin]
+            recs += [{"arm": "lin", "panel": len(panels), "x": float(x), "y": float(np.polyval(c, x))}
+                     for x in np.linspace(np.log(1 / FWD_Y), max(b["x"]), 20)]
+        panels.append({"label": PROC[k], "xlabel": xl, "ylabel": r"$V/B-U$"})
+    _draw({"kind": "panels", "records": recs, "arms": arms, "panels": panels, "xlabel": r"$L$", "ylabel": r"$V/B-U$",
            "ncols": len(panels), "sharey": False, "room": True, "legend_each": True, "legend": "upper left"}, "forward")
 
 
@@ -621,13 +630,15 @@ def plot_threshold():
         i = len(panels)
         adj = "mean_adj" in b["fit_c0"]   # d d~: the angular logs' fitted part taken out, its own arm
         ym = b["fit_c0"]["mean_adj"] if adj else b["c0_mean"]
-        recs += [{"arm": "c0_adj" if adj else "c0", "panel": i, "x": x, "y": y} for x, y in zip(b["x"], ym) if x is not None]
+        se = b["fit_c0"]["sem_adj"] if adj else b["c0_sem"]   # the standard error of each bin mean
+        recs += [{"arm": "c0_adj" if adj else "c0", "panel": i, "x": x, "y": y, "yerr": e}
+                 for x, y, e in zip(b["x"], ym, se) if x is not None]
         c = b["fit_c0"]["coef"]
         for x in np.linspace(2 * MT - 99, 2 * MT + 99, 80):
             r = 4 * MT ** 2 / x ** 2 - 1
             y = c[0] + c[1] * (x - 2 * MT) + c[2] * (x - 2 * MT) ** 2 + c[3] * np.sqrt(max(r, 0)) + c[4] * np.sqrt(max(-r, 0))
             recs.append({"arm": "fit", "panel": i, "x": float(x), "y": float(y)})
-        panels.append({"label": PROC[k], "xlabel": xl})
+        panels.append({"label": PROC[k], "xlabel": xl, "ylabel": r"$V/B-f(\ell_t,\ell_u)$" if adj else r"$V/B$"})
     _draw({"kind": "panels", "records": recs, "arms": arms, "panels": panels, "xlabel": r"$\sqrt{s}$", "ylabel": r"$V/B$",
            "ncols": 2, "sharey": False, "room": True, "legend_each": True, "legend": "upper left"}, "threshold")
 
