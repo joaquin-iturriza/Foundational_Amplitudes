@@ -31143,8 +31143,7 @@ entries:
     '29': detach kit_final_ttvirt (drive.py of sweep/sweep_config_kit_final_ttvirt.yaml)
     '32': detach kit_final_ttvirt_vb (drive.py of sweep/sweep_config_kit_final_ttvirt_vb.yaml, pid 3569278); its CPU-free
       launch check ended clean
-    '28': detach kit_parent_cache_to_jz (the rest of the amp_data_cache train pools CC -> Jean Zay); then the hand-off's two
-      parent submissions
+    '28': FA-ccin2p3-5a6f58e3 FA-ccin2p3-fc871ed6
   handoff:
     state: '2026-12-05 ~14:30 CET, owner a1c9c765f387e8c9b closing near 290k context (`python3 tools/plan.py show kit_benchmark`).
 
@@ -38700,7 +38699,7 @@ entries:
     '30': '2026-12-04T17:41:28+00:00'
     '31': '2026-12-04T17:55:25+00:00'
     '32': '2026-12-04T18:17:45+00:00'
-    '28': '2026-12-05T12:01:01+00:00'
+    '28': '2026-12-05T12:31:06+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
