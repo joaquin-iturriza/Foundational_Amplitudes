@@ -15,11 +15,12 @@ from preprocessing import unresolved_amp_trafos
 def sigma_stage_cfg(cfg):
     """The config of the sigma-only stage that ends a HETEROSC run (training.heterosc_sigma_stage_steps, D70): the
     run's own config, warm-started from its best checkpoint, with the trunk and mu frozen (heterosc_sigma_only) and the
-    D69 sweep's best settings. None when the run is not a joint HETEROSC fit or the stage is off."""
+    D69 sweep's best settings. None when the run is not a HETEROSC run or the stage is off. A heterosc_mu_only run
+    (plain MSE on mu, sigma without gradient) gets the stage too: MSE training, then the sigma fit (D831)."""
     t = cfg.training
     steps = int(t.get("heterosc_sigma_stage_steps", 250))     # 250 also for a config written before the key (D70)
     if (str(t.get("loss")) != "HETEROSC" or steps <= 0 or t.get("heterosc_sigma_only", False)
-            or t.get("heterosc_mu_only", False) or not cfg.get("run_dir")):
+            or not cfg.get("run_dir")):
         return None
     s = OmegaConf.create(OmegaConf.to_container(cfg, resolve=False))
     with open_dict(s):
@@ -52,6 +53,7 @@ def sigma_stage_cfg(cfg):
         if "context_dropout" in s.model:
             s.model.context_dropout = 0.0          # mu frozen: every event keeps its trained c_p (D105)
         s.training.heterosc_sigma_only = True
+        s.training.heterosc_mu_only = False         # the stage fits sigma on the NLL, whatever the main run trained
         s.training.heterosc_select = "nll"          # mu is frozen here, so only the NLL can tell the steps apart
         s.training.lr = float(t.get("heterosc_sigma_stage_lr", 0.01) or 0.01)
         s.training.iterations = steps

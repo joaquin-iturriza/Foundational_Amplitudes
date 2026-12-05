@@ -46,3 +46,16 @@ def test_clear_start_only_on_a_struct_config_without_the_keys():
         clear_start_only(cfg.fine_tune)
     assert cfg.fine_tune.shrink_perturb is None and cfg.fine_tune.start_weights == "scored"
 
+
+
+def test_sigma_stage_after_mu_only_run():
+    """D831: a heterosc_mu_only run (MSE on mu) ends with the sigma stage, which fits sigma on the NLL"""
+    from run import sigma_stage_cfg
+    c = _cfg()
+    with open_dict(c):
+        c.training.heterosc_mu_only = True
+    s = sigma_stage_cfg(c)
+    assert s is not None and s.training.heterosc_sigma_only and not s.training.heterosc_mu_only
+    with open_dict(c):
+        c.training.loss = "MSE"
+    assert sigma_stage_cfg(c) is None
