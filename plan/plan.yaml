@@ -76338,6 +76338,28 @@ entries:
       20% of T and 1.2x mu-MSE <- measured spread: the 2->2 runs'' NLL-minimum position q10 43% (sigma_check.json) and the
       D785 scratch kept/min 1.02-1.46; 8 trials with 3 start-up <- D686, D687 (the template''s search, as the 2->2 cells);
       batch searched <- D649, D700; 3 seeds <- D818; <100 GPU-h <- D820, D824; 16000 steps at 10^3.5-10^4 <- D760'
+    fix_at: '2026-12-05T00:32:11+00:00'
+    fix: 'Three fixes; the rest holds (the matched control is the fixed-lr runs, configs differ from them only by n_trials,
+      DyHPO seed, lr removed and search_space lr+batch (diff read @ba294889d); the measure responds: 2->2 V/B first-8 val_loss_no_reg
+      span e.g. scrvb d8 -6.23..-3.35, ftTvb d4 -2.52..-0.33 against the u u~ -> d d~ g seed spread 0.03-0.53 nats (uuddg_curves.json);
+      the step rate is from FA-jeanzay-1fced238, same pool, batch 5000, float32; Jean Zay has 4.9 TB free). (1) Outcome thresholds
+      without a source that gives them (check 4): the collapse bar ''best checkpoint before 20% of T with kept mu-MSE above
+      1.2x its minimum'' cites the 2->2 NLL-minimum position q10 = 43% (sigma_check.json) and the fixed-lr scratch kept/min
+      1.02-1.46, neither of which is 20% or 1.2x. Fix: take the bar from the cited numbers themselves (e.g. NLL minimum before
+      the 2->2 runs'' q10 of 43% of T, and kept mu-MSE over its minimum above the 2->2 runs'' q90 of that ratio, read from
+      sigma_check.json), or cite a source that gives 20% and 1.2x. (2) Seed reruns can run before the search is final (Joaquin''s
+      decision of 2026-12-04 ''Of course if we are extending the searches, the reruns with other seeds are a bit pointless
+      for now'', D795; CLAUDE.md waiting rule): outcome (c) extends an edge-best search by 8 trials over [c/10,10c], but the
+      design sends seeds 43/44 of ''the best trial'' after the 8 trials without saying they wait for (c). Fix: a cell''s reruns
+      go out once its search is final (no edge best, or after its extension), and state the extension''s worst-case cost (all
+      10 searches extended: +~19 GPU-h, total ~43 GPU-h, still under D824''s 100) and wall time. (3) An inherited setting
+      that departs from a decision in force is not listed (check 18 / inherited settings): the configs carry dyhpo.n_candidates
+      200 (hardcoded in sweep/gen_transfer_pilot.py:280) while the template sets 2000 under Joaquin''s decision D246 (''using
+      way more candidates ... implemented as the default here as well''). Fix: set 2000 (fix the generator so later searches
+      pick it up), or list 200 with its reason (e.g. matching the 2->2 searches of this entry) in the design''s fixed field.
+      Searched for check 5: results.tex ''ddbarg'', ''uuddg'', ''d~ g'', ''collapse'', ''NLL rises'', ''sigma head'' (only
+      the tree ee_ddbarg claims at 17583, nothing on one-loop u u~ -> d d~ g or its search); the entry''s dead ends and evidence;
+      decisions D785, D795, D799, D801, D818, D820, D824: no earlier search of these cells.'
   step_waits:
     '28': step 31
     '32': detach ltu_vb_widen_drive
