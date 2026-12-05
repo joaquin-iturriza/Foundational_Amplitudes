@@ -72133,6 +72133,11 @@ entries:
     34: 'D799 single retrain with D818 (''1. 3 seeds please''): once a cell''s lr is final on the flat searches (V/B cells
       after step 32''s widened searches, R cells at their 8-trial bests), retrain that cell on its _smix pool at that lr and
       batch, seeds 42-44, no new search; read on the _smix test set; design and review before any run'
+    35: 'D820 u u~ -> d d~ g optimisation (design passed 00:32 UTC, configs sweep/sweep_config_ltumk_shstd_{scrvb,ftLvb}srch*_uubar_ddbarg_qcdborn_nlo_d*.yaml
+      @2188ef0a7): drive ltu_uuddg_hpo_drive (10 searches x 8 trials, lr+batch, waves 3,3,2, Jean Zay allowed), target 2 h,
+      ~19 GPU-h; on its end: edge check per search (best in 10% edge zone -> +8 trials over [c/10,10c]), then per final search
+      the best HPs rerun at seeds 43, 44 (scripts/job_rerun_trial.sh), eval_delta, uuddg read and curves (best_step/T, kept/min
+      mu-MSE) against the D785 fixed-lr cells'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -77698,6 +77703,13 @@ entries:
       if:
       - 'step 32 done: record the design, review, submit'
       - 'a cell''s lr not final: wait for its search'
+    35:
+      feeds: 'D820: whether optimised HPs fix the u u~ -> d d~ g cells, and the D782 comparison scratch V/B against fine-tune
+        V/B from one-loop 2->2'
+      if:
+      - 'a search''s best at the window edge: extend it +8 over [c/10,10c]'
+      - 'all final: seed reruns, read, figures for Joaquin'
+      - 'collapse persists (best before 43% of T and kept mu-MSE > 1.77x min): question to Joaquin with the curve figure (D62)'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
