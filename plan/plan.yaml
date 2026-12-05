@@ -77092,12 +77092,11 @@ entries:
       het loss, MSE vs, HETEROSC vs; decisions D52, D69-D71, D746, D824, D825, D829-D831.'
   step_waits:
     '28': step 31
-    '34': FA-jeanzay-1dcdde60 FA-jeanzay-285cd292 FA-jeanzay-2b096e97 FA-jeanzay-38f8e4d4 FA-jeanzay-4942be50 FA-jeanzay-5f383142
+    '34': 'FA-jeanzay-1dcdde60 FA-jeanzay-285cd292 FA-jeanzay-2b096e97 FA-jeanzay-38f8e4d4 FA-jeanzay-4942be50 FA-jeanzay-5f383142
       FA-jeanzay-6288e89b FA-jeanzay-66098d0a FA-jeanzay-737f944c FA-jeanzay-ae15bf21 FA-jeanzay-bfde2e62 FA-jeanzay-c3ac8d95
-      FA-jeanzay-c478131b FA-jeanzay-c8954181 FA-jeanzay-e8982ebd FA-jeanzay-ea7d0642 FA-jeanzay-eae4571a FA-jeanzay-f7a694b1
-      FA-jeanzay-50b7407f (18 eval_delta jobs over the 314 finished _smix retrains, chunks in scratchpad smixev_*; then eval_delta
-      of the moved ftTL g g -> t t~ 10^4 seed-43 retrain FA-jeanzay-50b7407f, then LTR_FAM=ltumk_smix_ LTR_SITE=jeanzay transfer_read.py
-      collect and read)
+      FA-jeanzay-c478131b FA-jeanzay-c8954181 FA-jeanzay-e8982ebd FA-jeanzay-ea7d0642 FA-jeanzay-eae4571a FA-jeanzay-f7a694b1  FA-jeanzay-858ca6fa
+      (19 eval_delta jobs: 18 chunks over the 314 _smix retrains, scratchpad smixev_*, and the moved ftTL g g -> t t~ 10^4
+      seed 43; then LTR_FAM=ltumk_smix_ LTR_SITE=jeanzay transfer_read.py collect and read)'
     '35': FA-jeanzay-053e7900 FA-jeanzay-66efd56e (10^4 fine-tune seed 43/44 reruns, moved from CC, each runs its own eval_delta).
       Then LTR_SITE=jeanzay uuddg_read.py collect, train_curves.py uuddg-collect, uuddg-collapse, uuddg_read.py read, uuddg-srch-draw,
       hand back figures
@@ -78467,7 +78466,7 @@ entries:
     '32': '2026-12-04T15:51:42+00:00'
     '18': '2026-12-04T20:51:59+00:00'
     '31': '2026-12-04T20:44:47+00:00'
-    '34': '2026-12-05T12:01:50+00:00'
+    '34': '2026-12-05T12:23:47+00:00'
     '35': '2026-12-05T11:50:28+00:00'
     '36': '2026-12-05T11:50:26+00:00'
     '37': '2026-12-05T11:50:24+00:00'
