@@ -88215,21 +88215,26 @@ entries:
     - FA-ccin2p3-0c70f240
     - FA-ccin2p3-4c4d0a55
     - FA-ccin2p3-6c8417e2
+    - FA-ccin2p3-741a32bb
+    - FA-ccin2p3-9a0ffb0c
     - FA-ccin2p3-c44be0d9
     - FA-ccin2p3-d15be633
     - FA-ccin2p3-e3c649c7
+    - FA-ccin2p3-e6d251de
     - FA-jeanzay-6da1c9f8
     - ccj_17f1ee9dfc09
     - ccj_451d9f893edb
     - ccj_85dd72949ed7
-    commit: a77fabaea
+    commit: 128e4f4d7
     paths:
     - analysis/loop_r/check_k_readout.py
     - analysis/loop_r/chunks_cc
+    - analysis/loop_r/curves.py
     - analysis/loop_r/data/kit_ladder_step12.json
     - analysis/loop_r/data/kit_zoom_vbk.json
     - analysis/loop_r/data/limits.json
     - analysis/loop_r/data/limits_soft.json
+    - analysis/loop_r/data/pairs_step2d.json
     - analysis/loop_r/figs/forward.png
     - analysis/loop_r/figs/m12_kitladder.png
     - analysis/loop_r/figs/soft_switch.png
