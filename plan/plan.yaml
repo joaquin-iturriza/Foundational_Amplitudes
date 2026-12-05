@@ -78354,6 +78354,10 @@ entries:
       optimizing
     said_at: 2026-12-05T00:14
     at: '2026-12-05T05:21:33+00:00'
+  - text: Looking at all the ddg runs, it really seems like something is off, could you then try once training on mse fully,
+      then doing the sigma refit at the end?
+    said_at: 2026-12-05T11:13
+    at: '2026-12-05T11:15:18+00:00'
   setup:
     lines:
     - text: 'Pretraining (ltu_pre_shstd_TL1, same shape for _T, _slim_, _maitre_): one trial at fixed HPs, 64000 steps, written
