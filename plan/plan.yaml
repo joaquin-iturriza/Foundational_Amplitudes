@@ -86440,7 +86440,7 @@ entries:
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
     their README, known limits and our own pools where they overlap, and what do their targets and kinematics look like?'
-  status: running
+  status: held
   quotes:
   - said_at: '2026-12-04T11:59:28.753000+00:00'
     text: Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?
@@ -86477,6 +86477,12 @@ entries:
     answers_after: '2026-12-04T17:19:07+00:00'
     covers:
     - kit_twoloop_data
+  - said_at: '2026-12-05T00:33:21.683000+00:00'
+    text: 3. Yes, just leave it out from now on
+    decision: D827
+    answers_after: '2026-12-04T23:58:05+00:00'
+    covers:
+    - kit_twoloop_data
   decisions:
   - D783
   - D796
@@ -86484,6 +86490,7 @@ entries:
   - D810
   - D812
   - D814
+  - D827
   done_when: null
   notes_ref: null
   match: kit_twoloop_*
@@ -86494,10 +86501,7 @@ entries:
     state_at: '2026-12-05T00:12:01.767000+00:00'
     context: 115100
     context_at: '2026-12-05T00:15:45+00:00'
-  waiting_since: '2026-12-04T23:58:05+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
-  blocks: nothing
-  blocks_steps: []
 - id: loop_r
   title: An R-like target for one-loop amplitudes
   question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov
