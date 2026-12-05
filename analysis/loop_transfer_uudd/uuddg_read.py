@@ -245,7 +245,10 @@ def claims():
             m = {"nll": c[f"{na}/d{k}"]["med_abs_ln"], "mse": c[f"{da}/d{k}"]["med_abs_ln"]}
             r = comp[f"{na}_over_{da}_median/d{k}"]
             out[f"{short}_d{k}"] = {**{f"{a}_{q}": m[a][q] for a in m for q in ("median", "min", "max")},
-                                    "ratio": r["ratio"], "band": r["band"]}
+                                    "ratio": r["ratio"], "band": r["band"],
+                                    "ratio_s42": comp[f"{na}_over_{da}_s42/d{k}"]["ratio"]}
+        for k in (7, 8):   # D831: the NLL search best rerun on MSE without a search (one seed), NLL 3-seed median / MSE
+            out[f"{short}_d831_d{k}"] = comp[f"{na}_over_{na[:-4]}mse/d{k}"]["ratio"]
     print(json.dumps(out))
 
 
