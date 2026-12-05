@@ -1,0 +1,5 @@
+{"ee_uug_me2": {"ft_heldout_maitre": ["runs/kit_refs_maitre/trial_1790"],
+                "scratch_maitre": ["runs/kit_refs_maitre/kit_A_ee_uug_me2_n100000_t1831_heldoutqqg_scra2"]},
+ "ee_uugg_me2": {"ft_heldout_maitre": ["runs/kit_refs_maitre/trial_1289"],
+                 "scratch_maitre": ["runs/kit_refs_maitre/kit_A_ee_uugg_me2_n100000_t1831_heldoutqqg_scra2"]},
+ "ee_tt_virt_finite": {"scratch_softpair_maitre": ["runs/kit_refs_maitre/kit_A_ee_tt_virt_finite_n100000_t1831_hpo_softpair"]}}
