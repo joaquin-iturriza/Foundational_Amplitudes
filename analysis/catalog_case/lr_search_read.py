@@ -20,7 +20,15 @@ MIRROR = os.path.expanduser("~/.local/share/ccorch/artifacts/FA")   # site fetch
 CELLS = {"v4_qn": "ours, QN", "v4_pid": "ours, pID", "dan_qn": "Daniel's, QN", "dan_pid": "Daniel's, pID"}
 COLORS = {"v4_qn": "blue", "v4_pid": "lightblue", "dan_qn": "red", "dan_pid": "orange"}
 SPIKE = 0.05   # in val_loss_no_reg units (NLL); the cells' start-up spread is 0.15-0.21
-WINDOW = (0.000964, 0.00868)   # the searched lr window [c, 9c] (D696), sweep/sweep_config_catcase_v4_qn.yaml
+
+
+def window():
+    """The searched lr window, read from the cells' sweep configs (training.lr low/high; widened to [c, 27c] by
+    0ac86b7a8), the widest over the four cells."""
+    import yaml
+    lr = [next(s for s in yaml.safe_load(open(f"{ROOT}/sweep/sweep_config_catcase_{c}.yaml"))["search_space"]
+               if s["name"] == "training.lr") for c in CELLS]
+    return min(float(s["low"]) for s in lr), max(float(s["high"]) for s in lr)
 
 
 def curve(rid):
@@ -59,7 +67,7 @@ def specs(rows):
             "records": [{"arm": r["cell"], "x": r["lr"], "y": r["best"]} for r in obs],
             "arms": {c: {"label": CELLS[c], "color": COLORS[c]} for c in CELLS if any(r["cell"] == c for r in obs)},
             "xlabel": r"$\eta$", "ylabel": r"$\min_t L_{\rm val}(t)$", "xscale": "log",
-            "xspan": {"lo": WINDOW[0], "hi": WINDOW[1], "label": "searched window"}, "legend": "upper right",
+            "xspan": dict(zip(("lo", "hi"), window()), label="searched window"), "legend": "upper right",
             "xticks": [1e-3, 3e-3, 1e-2]}
     lrs = sorted({round(r["lr"], 6) for r in obs})
     shade = ["lightblue", "blue", "darkblue", "purple"]
