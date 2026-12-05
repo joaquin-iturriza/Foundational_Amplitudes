@@ -90112,6 +90112,16 @@ entries:
     sources: 'Bar s: matched.py compare (step 2''s passed design). Feature rule: CLAUDE.md. TF32 off: D829. Wall per D: curves_step2.json
       (step 2''s d d~ V/B runs); eval time: FA-jeanzay-91ecc067 log. Waves: sweep/ordering.py wave_sizes. W and N windows:
       the threshold truth read''s passed design. 100 GPU-h: D824, D825. Held part (B): D838.'
+    passed_at: '2026-12-05T15:52:05+00:00'
+    reviewer: 'Step 5 rev 3: threshold-input arm vs TF32-off V/B control, 15 chunk pairs differ only in data.loop_threshold_inputs=true,
+      HPs = step 2''s lr_m2_vb per D; check 2: step-12 ln(med_W/med_N) 1.45 vs control window 0.04 (half-width 0.17), matched_step2.json;
+      check 3: W_2mt mean seed spread s 0.64 vs effect up to 1.45, 3 seeds as step 2; per-D train times confirmed in curves_step2.json
+      (d4 0.060-0.062, d5 0.096, d6 0.165-0.170, d7 0.329-0.337, d8 0.329-0.345 h) under targets 0.1/0.15/0.25/0.45/0.45 h;
+      eval_delta stage added (job_eval_delta.sh per run, afterok, 0.05 h from FA-jeanzay-91ecc067) and the CPU check now requires
+      preds_test.npz from eval_delta on the threshold-input run; NO-branch waves 3,7,6 match ordering.wave_sizes(16,3); note:
+      all five sibling scrvb/scrvb16k configs the chunks use have 16 trials, so the outcome''s ''d7, d8 at 8 trials'' clause
+      refers to the non-16k configs and must not be run. Searched results.tex for loop_threshold, threshold input, threshold
+      as input, internal threshold, 2 m_t; decisions for threshold: no prior threshold-input run.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
