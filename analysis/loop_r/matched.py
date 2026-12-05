@@ -28,6 +28,8 @@ STEPS = {"2": {"procs": ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nl
                "pairs": (("vbk", "vb"),)},
          "3": {"procs": ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), "arms": ("vb", "vbk", "vbks"),
                "pairs": (("vbk", "vb"), ("vbks", "vb"), ("vbks", "vbk"))},
+         "2d": {"procs": ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"), "arms": ("vb", "vbk"),
+                "pairs": (("vbk", "vb"),)},   # step 12: D_train 10^4 only, float64
          "5": {"procs": ("uubar_ddbar_qcdborn_nlo",), "arms": ("vb", "vbthr"), "pairs": (("vbthr", "vb"),)}}
 OUT = os.path.join(HERE, "data", "matched_step%s.json")
 W, N = (335.0, 355.0), ((295.0, 335.0), (355.0, 395.0))          # step 12: 2 m_t window and its neighbours (GeV)

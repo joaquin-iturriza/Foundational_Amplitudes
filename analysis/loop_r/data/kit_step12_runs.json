@@ -1,0 +1,44 @@
+{
+ "ee_tt_virt_finite": {
+  "f64_1e5_vb": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vb",
+   "runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vb_seed43",
+   "runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vb_seed44"
+  ],
+  "f64_1e5_vbk": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbk",
+   "runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbk_seed43",
+   "runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbk_seed44"
+  ],
+  "f32_1e5_vb": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_m12f32_vb_seed42",
+   "runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_m12f32_vb_seed43",
+   "runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_m12f32_vb_seed44"
+  ],
+  "f32_1e5_vbk": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_m12f32_vbk_seed42",
+   "runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_m12f32_vbk_seed43",
+   "runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_m12f32_vbk_seed44"
+  ],
+  "f32_1e4_vb": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t1831_m12f32_vb_seed42",
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t1831_m12f32_vb_seed43",
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t1831_m12f32_vb_seed44"
+  ],
+  "f32_1e4_vbk": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t1831_m12f32_vbk_seed42",
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t1831_m12f32_vbk_seed43",
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t1831_m12f32_vbk_seed44"
+  ],
+  "f32_1e4_in_vb": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t1831_m12f32in_vb_seed42",
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t1831_m12f32in_vb_seed43",
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t1831_m12f32in_vb_seed44"
+  ],
+  "f32_1e4_in_vbk": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t1831_m12f32in_vbk_seed42",
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t1831_m12f32in_vbk_seed43",
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t1831_m12f32in_vbk_seed44"
+  ]
+ }
+}

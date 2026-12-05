@@ -20,10 +20,18 @@ STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step
     "2t": (("uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vb": []}),
     # step 5's V/B control is rerun beside its arm: step 2's V/B runs trained with TF32 on, new runs go without (D829, D830)
     "5": (("uubar_ddbar_qcdborn_nlo",), {"vb": [], "vbthr": ["data.loop_threshold_inputs=true"]}),
+    # step 12 (Joaquin 2026-12-05 on KIT's gain): step 2's D_train 10^4 pairs at float64, TF32 off (D829), KIT's precision
+    "2d": (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"),
+           {"vb": ["training.dtype=float64", "training.allow_tf32=false"],
+            "vbk": ["data.target_loop_factor=true", "data.target_loop_factor_forward=true", "training.dtype=float64",
+                    "training.allow_tf32=false"]}),
     "3": (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"),
           {"vb": [], "vbk": ["data.target_loop_factor=true"],
            "vbks": ["data.target_loop_factor=true", "data.target_loop_factor_soft_x0=0.7"]}),
 }
+
+
+KONLY = {"2d": (8,)}   # steps run at some D_train only
 
 
 def kfac_bests(only):
@@ -54,7 +62,7 @@ procs, arms = STEPS[a.step]
 os.makedirs(a.out, exist_ok=True)
 n = 0
 for b in (kfac_bests(a.only) if a.step == "3" else json.load(open(BESTS))):
-    if b["arm"] != "scrvb" or b["target"] not in procs:
+    if b["arm"] != "scrvb" or b["target"] not in procs or (a.step in KONLY and b["k"] not in KONLY[a.step]):
         continue
     cfg = "sweep/sweep_config_%s.yaml" % b["sweep"]
     steps = yaml.safe_load(open(os.path.join(ROOT, cfg)))["fidelity_schedule"]["t_steps"][0]
