@@ -440,13 +440,13 @@ UG_ARMS = ("scrvb", "ftLvb", "scrvbsrch", "ftLvbsrch")
 
 
 def collect_uuddg():
-    """val_loss_no_reg (result file's val_curve) and the training loss of the 30 u u~ -> d d~ g runs on Jean Zay."""
+    """val_loss_no_reg (result file's val_curve) and the training loss of the u u~ -> d d~ g runs on Jean Zay (LTR_SITE=ccin2p3: the 10^4 fine-tune reruns run there)."""
     from analysis.common.readers import site_python
     want = [t for a in UG_ARMS for k in range(4, 9) for s in (42, 43, 44) if (t := ug_tag(a, k, s))]
     got = json.load(open(UG)) if os.path.exists(UG) else {}   # kept: a run read once does not change
     want = [t for t in want if t not in got]
     for i in range(0, len(want), 10):   # Jean Zay: 10 paths per call (long commands are cut)
-        got.update(site_python(UG_UP, want[i:i + 10], "UGCURVES", site="jeanzay", job=False))
+        got.update(site_python(UG_UP, want[i:i + 10], "UGCURVES", site=os.environ.get("LTR_SITE", "jeanzay"), job=False))
     json.dump(got, open(UG, "w"))
     print(f"{len(got)} runs with curves; {sum(t not in got for t in want)} of the {len(want)} asked now have none")
 
