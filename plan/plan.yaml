@@ -89021,6 +89021,24 @@ entries:
       D824/D825''s 100 GPU-h per task.'
     sources: 'Bar s: the measured seed spread, as step 2''s passed design and matched.py compare(). Window W and N: step 12''s
       passed design. 100 GPU-h: D824, D825. TF32 off: D829, D830. Threshold-input mechanism: D821, D828.'
+    fix_at: '2026-12-05T11:55:55+00:00'
+    fix: '1) Feature rule (checks 1 and 4): the NO branch ends the input (''no threshold input on these pools'') after one
+      run at the V/B baseline''s best HPs. CLAUDE.md: a feature is judged first at the baseline''s best HPs, done if better;
+      else the same sweep for the feature, best against best. Fix: NO at the baseline HPs leads to the same single-fidelity
+      DyHPO lr sweep (the ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d<k> configs with data.loop_threshold_inputs=true, about
+      8 trials, 3 start-up then 2 waves as the sibling sweeps) for the threshold arm at each D, best against best on med|ln(V_pred/V_true)|
+      in W and the bulk (val_loss_no_reg beside it); say how the baseline side is matched given its sweep ran with TF32 on
+      (D829/D830: TF32 off for new runs), its cost and that it stays under D824/D825''s 100 GPU-h. Only after that NO is the
+      input dropped for these pools. 2) Wall-time target and time limit not stated (CLAUDE.md batch rule, check 15): state
+      the per-job wall-time target (step 2''s rate, about 0.29 h a run; sec:tf32-a100 says these runs are data-bound, so TF32
+      off should change little, read on the first jobs) and the --hdr=--time it gives instead of job_seed_batch.sh''s 12 h
+      default; with site pick''s layout so all 30 go in one wave. 3) Disk (check 14): state the disk per run from step 2''s
+      lr_m2_vb_uubar_ddbar runs (run dir plus eval_delta output) times 30, against the chosen site''s free disk read at submission,
+      and whether loop_threshold_inputs builds any new cache. Everything else holds: the chunks differ only in data.loop_threshold_inputs=true
+      (diffed d6 s42 against step 2''s line); the launch-path commits since step 2''s 2765004383 are TF32 off (both arms),
+      K-range logging (K off here) and the sigma stage for heterosc_mu_only (unused), so the rerun control is the step-2 setup
+      at TF32 off; HETEROSC loss; numbers in matched_step2.json @3adaaf205 confirmed (step12 median ln rho 1.445 vs control
+      0.039, half-width 0.167; vbk_vs_vb W_2mt mean_s 0.639).'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
