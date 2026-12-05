@@ -49,14 +49,29 @@ jeanzay:
     - source /lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sites/activate.sh
   cluster:
     scheduler: slurm
-    # the A100 allocation (itg@a100, gpu_p5: 52 nodes x 8 A100-80GB), the user's call 2026-10-02: itg@v100 is in
-    # over-consumption (fair share 0.08) and its jobs waited ~6.5 h with GPUs free; itg@a100 is barely used.
-    # TF32 is off (training.allow_tf32=false, D829; docs/results.tex sec:tf32-eval). Every FA job fits easily.
+    # Two GPU placements, each with its own account, partition and constraint (`variants`): `site pick` probes both and
+    # shows both waits, `site submit` sends a job to the one SLURM starts sooner. Never one GPU model (CLAUDE.md), and
+    # why: itg@a100's fair share fell to 0 (2026-12-05: ~30 FA jobs pending on Priority, 0 idle A100 nodes) while
+    # itg@v100 is regular (0.532, ~4100 GPU-h left); on 2026-10-02 it was the other way round (itg@v100 over-consumed).
+    # An A100 only when the job asks for more than 16 GB of GPU memory (--hdr=--gpu-min-mem) or its header pins
+    # -C a100 / gpu_p5 / itg@a100; every FA job otherwise fits 16 GB (fine-tune ~2.3 GB, 64k pretraining ~7.4 GB).
+    # The top-level keys below are the a100 ones, for siteconf.slurm_header's in-script header only: the variant's
+    # flags go on the sbatch command line and beat it. TF32 is off (D829).
+    variants:
+      v100:                        # gpu_p2 (V100-32GB) and gpu_p13 (V100 16 or 32 GB): whichever frees first (probed 2026-10-02)
+        partition: gpu_p2,gpu_p13
+        account:   itg@v100
+        gpu_mem:   16G
+      a100:                        # gpu_p5: 52 nodes x 8 A100-80GB
+        partition: gpu_p5
+        account:   itg@a100
+        constraint: a100
+        gpu_mem:   80G
+        exclude: jean-zay-iam46    # CUDA illegal memory access in 3 unrelated jobs on its A100s (FA-jeanzay-531e84a0, -466c9bd6, -6a5a8fef, 2026-12-05) while their twins ran clean elsewhere; site submit adds it as --exclude on the a100 variant only; drop when the node is fixed
     partition: gpu_p5
     account:   itg@a100
     constraint: a100
     gpu_flag:  "--gres=gpu:{n}"
-    exclude: jean-zay-iam46        # CUDA illegal memory access in 3 unrelated jobs on its A100s (FA-jeanzay-531e84a0, -466c9bd6, -6a5a8fef, 2026-12-05) while their twins ran clean elsewhere; site submit and drive.py pass it as --exclude; drop when the node is fixed
     # no qos, no mem: Jean Zay rejects both. Host RAM scales with --cpus-per-task.
   cpu:
     partition: prepost               # weight 0: does not touch the GPU allocation

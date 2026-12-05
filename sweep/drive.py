@@ -755,7 +755,7 @@ def plan(k, sweeps, a, record=True):
     order = []
     for s, n in sorted(pl.items(), key=lambda kv: -kv[1]):
         order += [s] * n
-    return order, d.get("rows", [])
+    return order, [r for r in d.get("rows", []) if not r.get("shadow")]   # a site's other GPU variant (Jean Zay v100/a100) is shown by pick, never a second site
 
 
 def main():
