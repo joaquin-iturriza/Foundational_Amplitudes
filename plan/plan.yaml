@@ -79269,7 +79269,7 @@ entries:
     agent: abbbbe8b1223ea337
     state: working
     since: '2026-12-05T12:23:50.624000+00:00'
-    state_at: '2026-12-05T14:07:07.535000+00:00'
+    state_at: '2026-12-05T14:07:54.311000+00:00'
     context: 250038
     context_at: '2026-12-05T14:06:57+00:00'
   findings:
