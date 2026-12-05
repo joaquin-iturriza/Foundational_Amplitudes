@@ -89259,6 +89259,26 @@ entries:
     sources: 'Bar s: the measured seed spread (matched.py compare, step 2''s passed design). Feature rule (same sweep, best
       against best): CLAUDE.md. Precision-matched control at TF32 off: D829, D830, coordinator instruction 2026-12-05. W and
       N: step 12''s passed design. 100 GPU-h: D824, D825. Run time: Jean Zay logs of FA-jeanzay-a7148f76 and FA-jeanzay-aca955b8.'
+    fix_at: '2026-12-05T12:03:53+00:00'
+    fix: '1) Run time is misread (check 15; CLAUDE.md batch rule). The ~4 min holds for D_train=10^4 runs only (2816 steps;
+      FA-jeanzay-a7148f76: u u~ -> Z Z d4 trained 06:47:39-06:51:29, 3.98 min). The d7 and d8 chunks run 16000 steps (step
+      counts per D: 2816, 4576, 8000, 16000, 16000), and FA-jeanzay-aca955b8 (u u~ -> d d~ d8 s42) trained 07:15:56-07:36:49,
+      20.99 min = 0.35 h at 0.0772 s/iter, plus the sigma stage. The design''s 07:08:20-07:12:24 for that run is not in its
+      log. --hdr=--time=00:20:00 would time out every d7 and d8 rerun: 12 of step 5''s 30 runs, 18 V/B controls and 18 K reruns.
+      Fix: give the target per D from the logs (steps x the measured s/iter: about 0.07 h at d4, about 0.35 h at d7 and d8),
+      set --time per D with room (e.g. 00:45:00 for d7 and d8), and redo the cost per D. A rough estimate is ~50 GPU-h in
+      all, still under D824/D825''s 100 per task, but it must be stated. Check the search trials'' --hours against their own
+      t_steps too: 8000 steps is about 0.18 h at d8. 2) Search layout is self-contradictory (check 12). It says ''their 3,3,2
+      waves, with --parallel per cell''; drive.py''s --parallel turns the waves into a rolling search. The 16-trial searches
+      have no stated waves at all. Fix: lay each K search out as its V/B sibling ran (name that sibling''s waves; 3,3,2 for
+      8 trials, no --parallel), and state when the searches finish. Everything else holds: the 15 scrvbk configs differ from
+      their scrvb siblings only in sweep_name, data.target_loop_factor, _forward, diagram_skip_loop_lines=false and allow_tf32=false
+      (diffed all 15). The trial counts (16/8) and n_startup 3 match the siblings. The 45 lr_m2t_vb chunks equal step 2''s
+      lr_m2_vb lines except the run name (diffed all 45). Step 5''s NO branch now carries the feature rule''s sweep. Disk
+      ~4 MB a run is fine. The K-arm search at TF32 off against the V/B best HPs rerun at TF32 off is stated as the coordinator''s
+      D830 choice. Note, no fix needed: matched.py @3adaaf205 has no read step for the 2t/2k arms yet; add it before the read.
+      The searches run at t_steps 8000 while d7 and d8 reruns train 16000 steps; this is inherited from step 2 and the same
+      for both arms, so the pairing is unaffected.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
