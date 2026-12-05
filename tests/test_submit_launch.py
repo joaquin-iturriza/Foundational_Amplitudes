@@ -45,3 +45,12 @@ def test_failed_check_or_cpu_script_or_check_flag(tmp_path):
     assert run(tmp_path, [], cpu) == []
     assert run(tmp_path, [], CMD.replace("submit auto", "submit --check auto")) == []
     assert run(tmp_path, [], CMD.replace("--est-gpu-hours 1.5", "--est-gpu-hours 0")) == []   # the CPU check itself
+
+
+def test_passed_site_run_job_check_counts(tmp_path):
+    import json
+    rec = {"project": "FA", "exit": 0, "commit": "c90b4c05e", "command": "bash %s runs/zz - cpucheck" % SCRIPT}
+    (tmp_path / "ccj_checks.jsonl").write_text(json.dumps(rec) + "\n" + json.dumps(dict(rec, exit=1, commit="")) + "\n")
+    assert run(tmp_path, []) == []                                       # recorded, exit 0, descends from the change
+    (tmp_path / "ccj_checks.jsonl").write_text(json.dumps(dict(rec, exit=1)) + "\n")
+    assert len(run(tmp_path, [])) == 1                                   # a failed check does not count

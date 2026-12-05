@@ -519,6 +519,16 @@ def _git(*args):
     return r.returncode, r.stdout.strip()
 
 
+def _ccj_checks(project, rel):
+    """Commits of passed `site run --job` checks of this script (site appends them to ccj_checks.jsonl beside runs.db)."""
+    try:
+        recs = [json.loads(l) for l in open(os.path.join(os.path.dirname(RUNS_DB), "ccj_checks.jsonl")) if l.strip()]
+    except (OSError, ValueError):
+        return []
+    return [r["commit"] for r in recs if r.get("project") == project and r.get("exit") == 0 and r.get("commit")
+            and rel in r.get("command", "")]
+
+
 def launch_check(cmd, segs, rev="HEAD"):
     out = []
     for site, project, script, item, est, _ in site_submits(segs):
@@ -537,6 +547,7 @@ def launch_check(cmd, segs, rev="HEAD"):
             c.close()
         except sqlite3.Error:
             continue        # registry unreadable: not refused on a guess (as _registry)
+        shas += _ccj_checks(project, rel)
         if not any(_git("merge-base", "--is-ancestor", last, s)[0] == 0 for s in shas):
             out.append("launch: `site submit %s %s %s` goes to a GPU but the script changed in %s after its last completed "
                        "run (none recorded: a CPU run of it with --est-gpu-hours 0, or config composition, model build "
