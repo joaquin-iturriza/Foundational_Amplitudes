@@ -89054,6 +89054,16 @@ entries:
       cmd_poll keeps the recorded state and prints ''unread''; the supervisor''s caller already skips on an exception); tested
       on ''client_loop: ...'' (raises), COMPLETED, '''' (UNKNOWN), CANCELLED+, OUT_OF_MEMORY; backup of the old file in the
       session scratchpad site.bak. Step 2 eval_delta submitted (detach m2_eval_submit).'
+  - at: '2026-12-05T11:16:02+00:00'
+    text: '2026-12-05 ~12:25 CET. TF32 at evaluation (docs/results.tex sec:tf32-eval: score a model at the precision it trained
+      at; D830 keeps the TF32 runs): the step 2 and step 3 models trained with allow_tf32: true, the default then (config/default.yaml
+      at da41b23f6:145). tools/eval_delta.py:27 loads each run''s own config.yaml, so eval_delta scores them with TF32 on
+      without an override (base_experiment.py:700 reads cfg.training.allow_tf32). I did not pass --tf32 on, because it adds
+      a suffix to the output dir (eval_delta.py:165) and matched.py''s tags would then not find the outputs. Before reading:
+      the u u~ -> d d~ eval FA-jeanzay-91ecc067 (code cde07f248c, after 5465c2b5f) must print ''TF32 matmul=True''. The evals
+      FA-jeanzay-50d02ecc and FA-jeanzay-b73d2776 ran on da41b23f6, which logs no TF32 line, so for them I check allow_tf32
+      in their run dirs'' config.yaml. That read is not done yet: Jean Zay ssh dropped (client_loop broken pipe) on two short
+      reads at ~12:20.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
