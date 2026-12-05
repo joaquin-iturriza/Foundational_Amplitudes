@@ -962,6 +962,15 @@ for f in sys.argv[1:]:
 print("LTTOT " + json.dumps(out))
 '''
 TOTJ = os.path.join(HERE, "data", "totsel.json")
+TOTEV = r'''
+import glob, json, os
+out = {}
+for f in glob.glob(os.path.expandvars("$SCRATCH/zz_totsel/*/eval_delta.json")):
+    r = json.load(open(f))
+    out[os.path.basename(os.path.dirname(f))] = {k: r.get(k) for k in ("val_loss_rebuilt", "val_total_rebuilt", "gpu", "tf32")}
+print("LTTOTEV " + json.dumps(out))
+'''
+TOTEVJ = os.path.join(HERE, "data", "totsel_evals.json")
 
 
 def totsel():
@@ -985,7 +994,32 @@ def totsel():
                     if int(r["hp_idx"]) in first8:
                         files[r["result_path"]] = {"sweep": sw, "trial": os.path.basename(r["run_dir"].rstrip("/")),
                                                    "val_loss_driver": r.get("val_loss")}
+    site_of = lambda f: "jeanzay" if f.startswith("/lustre/") else "ccin2p3" if f.startswith("/sps/") else "lxplus"
+    if sys.argv[2] == "lists":   # step 28: one eval_delta run-dir list per search, for scripts/job_eval_delta.sh --list
+        os.makedirs(os.path.join(HERE, "data", "totsel_lists"), exist_ok=True)
+        # per search and site; argv[3:] = trials moved (sweep/trial=site) where the result file's site no longer runs them
+        moved = dict(a.split("=") for a in sys.argv[3:])
+        by = {}
+        for f, m in files.items():
+            rd = f"{m['sweep']}/{m['trial']}"
+            by.setdefault((m["sweep"], moved.get(rd, site_of(f))), []).append("runs/" + rd)
+        for (sw, st), rds in by.items():
+            open(os.path.join(HERE, "data", "totsel_lists", f"{sw}@{st}.txt"), "w").write("\n".join(sorted(rds)) + "\n")
+        return
+    if sys.argv[2] == "evals":   # step 28: val_total_rebuilt / val_loss_rebuilt of the eval-only re-read, on site argv[3]
+        ev = site_python(TOTEV, [], "LTTOTEV", site=sys.argv[3])
+        old = json.load(open(TOTEVJ)) if os.path.exists(TOTEVJ) else {}
+        old.update(ev)
+        json.dump(old, open(TOTEVJ, "w"), indent=0)
+        print(f"{sys.argv[3]}: {len(ev)} eval_delta.json read")
+        return
     if sys.argv[2] == "report":
+        if os.path.exists(TOTEVJ):   # the eval-only re-read (step 28) replaces the empty result-file fields
+            ev = json.load(open(TOTEVJ))
+            for f, m in files.items():
+                r = ev.get(f"{m['sweep']}__{m['trial']}")
+                if r:
+                    have[f] = {"val_loss": r["val_loss_rebuilt"], "val_total": r["val_total_rebuilt"]}
         by = {}
         for f, m in files.items():
             by.setdefault(m["sweep"], []).append(dict(m, **have.get(f, {})))
@@ -999,7 +1033,6 @@ def totsel():
             print(sw, out["searches"][sw])
         json.dump(out, open(os.path.join(HERE, "data", "totsel_report.json"), "w"), indent=1)
         return
-    site_of = lambda f: "jeanzay" if f.startswith("/lustre/") else "ccin2p3" if f.startswith("/sps/") else "lxplus"
     fs = sorted(f for f in files if site_of(f) == sys.argv[2])
     w = 20 if sys.argv[2] == "jeanzay" else max(len(fs), 1)   # Jean Zay's ssh path corrupts long commands
     for i in range(0, len(fs), w):

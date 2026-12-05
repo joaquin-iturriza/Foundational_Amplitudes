@@ -1,0 +1,3 @@
+runs/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4/trial_0024
+runs/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4/trial_0039
+runs/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4/trial_0048
