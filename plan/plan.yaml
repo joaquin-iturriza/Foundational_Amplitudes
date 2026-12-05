@@ -31088,10 +31088,10 @@ entries:
     '29': detach kit_final_ttvirt (drive.py of sweep/sweep_config_kit_final_ttvirt.yaml)
     '32': detach kit_final_ttvirt_vb (drive.py of sweep/sweep_config_kit_final_ttvirt_vb.yaml, pid 3569278); its CPU-free
       launch check ended clean
-    '28': FA-ccin2p3-060801d8 (t t~ held-out parent + A_ft CPU check, 2-step sigma stage) and FA-ccin2p3-609fc277 (rescore
-      of trial_1790 and uug scra2 with the new V100 table kit_hardps_v100.npz) and worker a18609cd05e5f5890, to be resumed
-      when CPU jobs ccj_c4a4c50f47d9 and ccj_06e0fef35bb0 (slurm 65911934/65911935, write_own_alphas; no event fires) end,
-      then load_alphas check and CHECK=qqg
+    '28': FA-ccin2p3-060801d8 (t t~ held-out parent + A_ft CPU check) and detach kit_zoom_refs_maitre (median |ln ratio| of
+      the Maitre held-out fine-tunes and scratch controls, analysis/kit_benchmark/data/rerun_final/kit_zoom_refs_maitre.json)
+      and worker a18609cd05e5f5890, to be resumed when CPU jobs ccj_c4a4c50f47d9 and ccj_06e0fef35bb0 (slurm 65911934/65911935;
+      no event fires) end, then load_alphas check and CHECK=qqg
   handoff:
     state: '2026-12-04 ~20:00 CET, owner a955bff37a4d9dd32 closing at 300k context.
 
@@ -38390,7 +38390,7 @@ entries:
     '30': '2026-12-04T17:41:28+00:00'
     '31': '2026-12-04T17:55:25+00:00'
     '32': '2026-12-04T18:17:45+00:00'
-    '28': '2026-12-04T23:53:54+00:00'
+    '28': '2026-12-05T00:28:37+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
