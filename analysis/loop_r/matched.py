@@ -296,7 +296,8 @@ def plot(step):
                         recs.append({"arm": f"d{k}", "x": x, "y": v[0], "yerr": v[1]})
             cols = ["#%02x%02x%02x" % tuple(int(255 * t) for t in __import__("matplotlib").cm.viridis(f)[:3])
                     for f in np.linspace(0.1, 0.88, len(KS))]
-            _draw({"kind": "metric", "records": recs, "process": LAB[proc],
+            # process label below: the shaded window's legend entry is too long to share the top edge with it
+            _draw({"kind": "metric", "records": recs, "process": LAB[proc], "process_loc": "lower right",
                    "arms": {f"d{k}": {"label": None, "color": cols[i], "marker": "o"} for i, k in enumerate(KS)},
                    "cbar": {"label": DLAB, "colors": cols, "ticklabels": [f"$10^{{{k / 2:g}}}$" for k in KS]},
                    "xspan": {"lo": W[0], "hi": W[1], "label": r"$|\sqrt{\hat s}-2m_t|<10$ GeV"},
