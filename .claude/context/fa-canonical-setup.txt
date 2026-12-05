@@ -23,7 +23,7 @@ run config disagrees with this table, the table wins.
 | target | **R** = the physics factor of the target, `data.target_physics_factor=true`, `target_physics_antenna=true`, `target_physics_dim_ref=shat`, `target_physics_dim_only=true`, `target_physics_orders=true`, `target_physics_iden=true` (`config/amplitudes.yaml`) | every new run [D706], except a V/B fine-tune (`fine_tune.target_switch=vb`, `data.target_over_born=true`) [D748]; the older `qperp` eikonal target (trial_1262) is legacy |
 | **`evaluation.batchsize`** | **`16384`** (eval forward-only → match train BS) | fixed |
 | `num_workers` | `2` | fixed |
-| `dtype` / `allow_tf32` / `fused_optimizer` | `float32` / `true` (no-op V100) / `true` | fixed |
+| `dtype` / `allow_tf32` / `fused_optimizer` | `float32` / `false` (TF32 off, D829) / `true` | fixed |
 | optimizer / betas / eps / weight_decay | `MuonAdamW` (`optim/muon.py`; Muon on μP hidden matrices, AdamW `[0.9,0.999]` / `1e-8` / `0` on the rest) for pretraining and fine-tuning, also the `config/default.yaml` default; a sweep config without `base_config` must still set `training.optimizer` (and `fine_tune.layer_decay` with a parent) in `fixed_params`, refused otherwise (`sweep/lr_law.py` `require_explicit_defaults`) [D155, D158, D685, D722]; `muon_weight_decay` `0.01` [D738] | fixed |
 | `scheduler` / `cosanneal_warmup_frac` / `cosanneal_eta_min` / `clip_grad_norm` | `CosineAnnealingLR` / `0.10` / `1e-8` / `5` | fixed [D685, D738] |
 | `regularization_lambda` | `1e-8` | fixed [D685] |

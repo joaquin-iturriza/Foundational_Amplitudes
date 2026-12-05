@@ -21,9 +21,8 @@ cmds: \bLLOCA_[A-Z_]+=, \bbench_workers_ab\.sh\b
   (`cpus-per-task=8`) and hangs. Profile with `LLOCA_PROFILE_STEP=1` (data-vs-compute
   split at the end of `train()`); bench with `bench_workers_ab.sh` (needs a GPU via
   sbatch). Numbers: `docs/results.tex` § throughput.
-- Compute knobs (default on, A/B via config): `training.allow_tf32` (default true) sets `matmul/cudnn.allow_tf32` in
-  `_init_backend`: a no-op on V100, faster matmul on A100 at ~1e-3 precision; A/B'd on A100, on and off agree within
-  the run-to-run spread, so it stays on. `training.fused_optimizer` (default true, CUDA only) passes `fused=True` to
+- Compute knobs (A/B via config): `training.allow_tf32` (default false, D829) sets `matmul/cudnn.allow_tf32` in
+  `_init_backend`: TF32 off (D829); see docs/results.tex sec:tf32-eval. `training.fused_optimizer` (default true, CUDA only) passes `fused=True` to
   Adam/AdamW, through `MuAdam/MuAdamW`.
 - **NOT done (deliberately):**
   - L2-reg → decoupled `weight_decay`: would remove a model-sized backward term, but

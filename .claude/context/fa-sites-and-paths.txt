@@ -17,7 +17,7 @@ cmds: \bsite\s+(submit|run|env|sync|copy)\b.*\bFA\b, \bscontrol\b
 - lxplus: HTCondor, code on EOS, submission from AFS; its ssh master needs a 2FA code only Joaquin can enter.
 - CC-IN2P3 (`sites/sites.yaml`): `account: lpnhe`, `partition: gpu_v100,gpu_h100` (whichever starts first), `qos: gpu`,
   one GPU through `--gpus=1`, template `mem: 32G`; CPU jobs go to `htc` with `--mem-per-cpu`. `gpu_h100` (3 nodes of 4
-  H100 NVL) runs FA; `allow_tf32` is a no-op on V100, active on H100.
+  H100 NVL) runs FA.
 
 Python asks `siteconf` for paths: `siteconf.PROJECT_DIR`, `siteconf.SWEEP_DIR`, `siteconf.DATA_DIR`;
 `siteconf.resolve(cfg)` fills the site-owned half of a sweep config (paths, `cluster` directives, `${PROJECT_DIR}` /
