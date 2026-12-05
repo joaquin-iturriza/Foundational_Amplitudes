@@ -31190,6 +31190,13 @@ entries:
       2000 events, 2 steps, KIT_NO_SCORE=1, tag zz_cpucheck_B), step 26 waits on it. On its clean end: the 6 protocol-B runs
       on Jean Zay per the hand-off''s commands, then scancel the CC six (slurm 65844837 65844858 65844862 65844863 65844868
       65844920).'
+  - at: '2026-12-05T21:24:22+00:00'
+    text: '2026-12-05 ~22:30 step 26: CPU launch check FA-ccin2p3-866cd090 (protocol B) failed at init: frozen-stats name
+      check refused kit_ee_uug__me2__hard against its A run''s kit_ee_uug__me2 (experiment.py:2870). The 6 final_B CC runs
+      would have failed the same way. Fixed @13e625e99 (KIT __hard/__valtest variants count as the base process; test case
+      in tests/test_parent_target_stats.py passes; its two V/B-switch tests fail before and after on a missing loop_switch
+      in the test''s exec namespace, loop_r''s change, not this one). Check rerun FA-ccin2p3-8f94498c; then the 6 to Jean
+      Zay, then scancel the CC six.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '26': FA-ccin2p3-8f94498c
