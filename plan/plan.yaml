@@ -87467,6 +87467,30 @@ entries:
     sources: 'Seed-spread bar <- the 3 measured seeds per arm (CLAUDE.md: beyond the seed spread). 3 of 5 D <- majority of
       the D grid. x0 = 0.7 <- step 7''s passed design. Horizon 16000 at d7, d8 <- D760. Search, batch and widening <- fa-sweeps-and-hpo
       rules 2 and 5, D791''s practice. Budget <- D824, D825. Regions <- part 1''s soft window and limits.py''s 12-bin reads.'
+    fix_at: '2026-12-05T01:15:55+00:00'
+    fix: '(1) Feature rule (checks 1 and 17): the K arms run at the plain V/B search''s best HPs, but the outcome reads NO
+      (K keeps U_dl alone; K worse than V/B) straight from that, with no follow-up. Per CLAUDE.md a feature judged at the
+      baseline''s HPs that is not better gets the same DyHPO search, best against best, before a NO is read; step 2''s own
+      text on this entry says so. Fix: add to both NO and level branches ''the same 8-trial search for V/B/K and V/B/K_soft
+      on the losing cells, best against best'', with its GPU-h inside the D824/D825 100 GPU-h. (2) Check 2: the check field
+      shows only that the TARGETS differ (soft-window coefficient -2.71 -> -0.064, Z g in-bin width 5.12 -> 0.71), not that
+      a TRAINED model''s med|ln(V_pred/V_true)| moved with a change of this kind. Cite the trained evidence that exists, e.g.
+      docs/results.tex par:vob_now (V/B against V on e+e- -> t t~, MSE of log|V| 3.9x lower over 3 seeds) or the R result
+      D805 cites, with its med|ln| numbers. Also give the number of test events with x_g < 0.1 in v4_epem_ccxg_nlo''s 5000-event
+      test set (the soft-bin read rests on them) and show the median over that count is not dominated by its own sampling
+      noise. (3) Check 4: the counting rules ''3 of 5 D'' (source given: ''majority of the D grid'') and ''not worse in the
+      bulk at any D'' cite no allowed source (Joaquin''s words, a decision, a measured spread, a cost). Cite one, or replace
+      them with a rule the measured seed spread alone sets (for example, the arms'' difference pooled over the 5 D against
+      the pooled seed spread). (4) Check 15: the 0.13 s/step behind Part A''s 18-minute limit and the 58 GPU-h names no run.
+      8000 steps x 0.13 s = 17.3 min, which leaves no room under 00:18:00. e+e- -> c c~ g is 2->3, so the 2->2 uubar_ZZ sibling''s
+      rate does not carry over. Name the runs whose step rate matches (batch 31-500, pool, multiplicity, float32), or size
+      the limits from the batch''s first jobs. (5) Check 14: there is no disk figure. Give disk per trial (an ltumk_shstd_scrvb
+      run directory plus the memmap caches of the two pools), the number of jobs at once, and each site''s free disk (site
+      run <site> FA -- df -h). Passing as written: one-axis arms (only data.target_loop_factor and data.target_loop_factor_soft_x0
+      differ, config/amplitudes.yaml), configs equal to ltumk_shstd_scrvb_uubar_ZZ_nlo_d6 apart from name, seed, recipe, n_trials
+      8, n_candidates 2000 and the unwidened window, HETEROSC loss, lr+batch search as its siblings, 3 seeds on every cell,
+      the precondition on step 11 named. Searched: Zg_nlo, ccxg, ''Z g'', ''loop factor'', soft current, switched, scrvb,
+      V/B in docs/results.tex, sweep/ and sweeps_local: no prior V/B model on either pool.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
