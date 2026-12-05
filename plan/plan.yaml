@@ -88381,3 +88381,20 @@ entries:
       places one top-pair cut (slots 2,3, sqrt threshold 345 GeV) on u u~ -> d d~ and u u~ -> Z g, none on u u~ -> Z Z and
       u u~ -> t t~ (no threshold inside their range), and reads 1 extra order column; offshell masks 4/4. The design''s YES:
       the switch goes to the matched-test design.'
+  - at: '2026-12-05T05:29:54+00:00'
+    text: '2026-12-05 ~07:30 CET. Step 2 check (i), the K readout: first read ccj_2e9779f8e603 (scripts/job_k_readout_cpu.sh
+      @12c8e80b2 on the Z g smoke runs 65935131 V/B and 65935133 V/B/K) gave KREAD_FAIL, max |ln(a/b)| 0.188 test / 0.183
+      val. Diagnosed on the same eval outputs (CC CPU jobs ccj_f0031603d516, then the KRB read): 30 of 2000 test and 25 of
+      2000 val events differ, all with |V/B| <= 0.089 (the pool''s 1% quantile of |V/B| is 0.081); every event above the 5%
+      quantile matches to 3.5e-7. Cause: the runs train with training.sign_head=true, so the target is abslog, log(max(|x|,
+      s)) with s the train pool''s 1% quantile of |x| (preprocessing.resolve_amp_trafos), per arm: |V/B| in one, |V/B/K| in
+      the other; events below the floor have the floor as their raw_truth, not V/B, so the two arms'' truths differ there
+      by construction. K itself is multiplied back exactly. check_k_readout.py @2957290b0 leaves out events at either run''s
+      floor (standardized truth at its minimum) and counts them; re-read ccj_2e4809ab6c5b: KREAD_OK, test 1970 matched + 30
+      floored, max |ln| 4.2e-7; val 1975 + 25, 4.3e-7; no sign mismatch. Consequence for the read: eval_delta''s raw_truth
+      is the floor for ~1% of events per arm, so matched.py takes V_true/B from the pool row (pool_row into the pool''s last
+      column over its Born sidecar), never raw_truth. Step 3 Part A ended (E17614): 10 lr_kfac searches, 8 trials each, 0
+      failed; only u u~ -> Z g d5''s best sits at the window edge (0.94 of the ln-lr window; edge_trials.window/pos), widened
+      x10 to [3.25e-4, 3.25e-2] with 16 trials (18752040f), drive detach lr_kfac_zg_d5_widen. Step 2''s 45 V/B runs submitted
+      on Jean Zay (site pick: 45 on jeanzay), the K-forward CPU smoke on u u~ -> d d~ passed (FA-ccin2p3-8de9bdb3 SMOKE_EXIT
+      0).'
