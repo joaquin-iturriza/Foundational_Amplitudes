@@ -35,6 +35,7 @@ CF, CA, TR, NF = 4.0 / 3.0, 3.0, 0.5, 5
 GAM = {"q": 1.5 * CF, "g": (11 * CA - 4 * TR * NF) / 6.0}
 KAP = {"q": (3.5 - np.pi ** 2 / 6) * CF, "g": (67.0 / 18 - np.pi ** 2 / 6) * CA - 10.0 / 9 * TR * NF}
 CAS = {"q": CF, "g": CA}
+SOFT_X0_SCAN = (0.3, 0.5, 0.7)   # the redesigned switch's scan: the flat range of the unswitched term ends near 0.6
 SOFT_X0 = 0.1   # data.target_loop_factor_soft_x0 as proposed: part 1's soft-fit window x_g < 0.1
 MT = 172.5      # the pools' top mass (tools/nlo_conventions.py MT)
 FWD_Y = 0.2     # forward window min(|t|,|u|)/s < 0.2 (L > 1.6): the lowest two of part 1's y_min bins on u u~ -> d d~ and up
@@ -123,6 +124,9 @@ def u_variants(p, pdg, s):
         # 2026-12-05: "Why wouldn't be able to add the factor when it matters and not when it doesn't?")
         xg = 2 * _dot(p[:, g], p[:, 0] + p[:, 1]) / s
         out["dlsw"] = dl + cross / (1 + (xg / SOFT_X0) ** 4)
+        # the switch scan (plan loop_r, dead end of x0 = 0.1): the unswitched term's V/B - U is flat to x_g ~ 0.6
+        for x0 in SOFT_X0_SCAN:
+            out[f"dlsw{int(round(10 * x0))}"] = dl + cross / (1 + (xg / x0) ** 4)
     return out
 
 
@@ -387,10 +391,12 @@ def collect_one(name, win, tag, kind):
     return out
 
 
-def site_collect():
+def site_collect(names=()):
     import traceback
     out = {}
     for name, win, tag, kind in POOLS:
+        if names and name not in names:
+            continue
         try:
             out[name + tag] = dict(collect_one(name, win, tag, kind), kind=kind)
         except Exception:   # one pool's failure never ends the read of the others; its traceback is the record
@@ -401,7 +407,7 @@ def site_collect():
 SITE = r'''
 import json, sys
 from analysis.loop_r.limits import site_collect
-print("LOOPR " + json.dumps(site_collect()))
+print("LOOPR " + json.dumps(site_collect(sys.argv[1:])))
 '''
 
 
@@ -412,6 +418,14 @@ def collect():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(d, open(OUT, "w"), indent=1)
     print(json.dumps(summary(d)))
+
+
+def collect_soft():
+    """the switch scan alone: e+e- -> c c~ g, written to data/limits_soft.json"""
+    sys.path.insert(0, ROOT)
+    from analysis.common.readers import site_python
+    d = site_python(SITE, ["v4_epem_ccxg_nlo"], "LOOPR", job=True, timeout=1500)
+    json.dump(d, open(os.path.join(HERE, "data", "limits_soft.json"), "w"), indent=1)
 
 
 def summary(d):
@@ -584,6 +598,8 @@ if __name__ == "__main__":
         print(json.dumps(summary(json.load(open(OUT)))))
     elif cmd == "plot":
         plot()
+    elif cmd == "collect_soft":
+        collect_soft()
     elif cmd == "plot_forward":
         plot_forward()
     elif cmd == "plot_threshold":
