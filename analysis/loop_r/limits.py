@@ -151,11 +151,13 @@ def _forward(p, s, ys, rs):
     return out
 
 
-def _threshold(x, ys, half=100.0, nboot=200, seed=0):
+def _threshold(x, ys, half=100.0, extra=None, nboot=200, seed=0):
     """the internal top-pair threshold (D821) in an invariant x = sqrt(s_prop): equal-width bins over 2m_t +- 100 GeV, and
     y = c + b d + a d^2 + B beta_- + A beta_+ fitted there, d = x - 2m_t, beta_-+ = sqrt(max(0, +-(4m_t^2/x^2 - 1))): a
     top loop in a gluon propagator gives Re Pi a square-root branch below threshold (B) and, to leading order in beta,
-    only an imaginary part above it (A ~ 0)"""
+    only an imaginary part above it (A ~ 0). extra (N, k): further regressors that soak up the angular spread of y at fixed
+    x (u u~ -> d d~: the forward logs), so B's std shrinks; "resolvable": 3 std(B) < pi, the closed-form size on d d~
+    (an injected pi beta_- moves B by exactly pi: the fit is linear)"""
     lo, hi = 2 * MT - half, 2 * MT + half
     nb = int(round(2 * half / 10))   # 10 GeV bins
     m = (x > lo) & (x < hi)
@@ -173,6 +175,8 @@ def _threshold(x, ys, half=100.0, nboot=200, seed=0):
     r = 4 * MT ** 2 / xm ** 2 - 1
     X = np.stack([np.ones_like(xm), xm - 2 * MT, (xm - 2 * MT) ** 2, np.sqrt(np.clip(r, 0, None)),
                   np.sqrt(np.clip(-r, 0, None))], 1)
+    if extra is not None:
+        X = np.concatenate([X, extra[m]], 1)
     rng = np.random.default_rng(seed)
     for k, y in ys.items():
         yy = y[m]
@@ -180,14 +184,18 @@ def _threshold(x, ys, half=100.0, nboot=200, seed=0):
         e = np.std([np.linalg.lstsq(X[j], yy[j], rcond=None)[0]
                     for j in (rng.integers(0, len(yy), len(yy)) for _ in range(nboot))], 0)
         out["fit_" + k] = {"B": float(c[3]), "B_err": float(e[3]), "A": float(c[4]), "A_err": float(e[4]),
-                           "coef": [float(v) for v in c], "what": "c, b, a, B, A"}
+                           "resolvable": bool(3 * e[3] < np.pi), "coef": [float(v) for v in c[:5]],
+                           "what": "c, b, a, B, A" + (" (+ the extra regressors' coefficients, not stored)" if extra is not None else "")}
+        if extra is not None:   # bin means of y less the extra regressors' part: what the drawn curve c..A describes
+            ya = yy - X[:, 5:] @ c[5:]
+            out["fit_" + k]["mean_adj"] = [float(np.mean(ya[idx == j])) if (idx == j).any() else None for j in range(nb)]
     return out
 
 
-def _thr3(x, ys):
+def _thr3(x, ys, extra=None):
     """the threshold read at 2m_t +- 100 GeV, and at +-60 and +-150 GeV as its window-stability check"""
-    out = _threshold(x, ys)
-    out["windows"] = {str(h): {k: v for k, v in _threshold(x, ys, half=h).items() if k.startswith("fit_") or k == "n"}
+    out = _threshold(x, ys, extra=extra)
+    out["windows"] = {str(h): {k: v for k, v in _threshold(x, ys, half=h, extra=extra).items() if k.startswith("fit_") or k == "n"}
                       for h in (60.0, 150.0)}
     return out
 
@@ -201,7 +209,10 @@ def _thresholds(p, pdg, s, ys, rs):
     if pdg == [2, -2, 1, -1]:
         cos = np.abs(1 - 2 * np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2])) / s)   # massless 2->2: |t| = s(1-cos)/2
         m = cos < 1 - 2 * FWD_Y   # outside the forward windows (|t|, |u| > FWD_Y s)
-        out["shat_central"] = _thr3(rs[m], {k: y[m] for k, y in ys.items()})
+        lt = np.log(np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2])) / s)
+        lu = np.log(np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3])) / s)
+        ang = np.stack([lt, lu, lt ** 2, lu ** 2, lt * lu], 1)   # the angular logs of the one-loop 2 -> 2 (hep-ph/0010212)
+        out["shat_central"] = _thr3(rs[m], {k: y[m] for k, y in ys.items()}, extra=ang[m])
     elif pdg == [2, -2, 1, -1, 21]:
         out["shat"] = _thr3(rs, ys)
         out["s_ddbar"] = _thr3(np.sqrt(np.abs(_dot(p[:, 2] + p[:, 3], p[:, 2] + p[:, 3]))), ys)
@@ -544,6 +555,7 @@ def plot_threshold():
              ("uubar_ddbarg_qcdborn_nlo_smix", "s_ddbar", r"$\sqrt{s_{d\bar d}}$ [GeV]"),
              ("uubar_Zg_nlo", "shat", r"$\sqrt{\hat s}$ [GeV]"))
     arms = {"c0": {"label": r"$V/B$", "color": "blue", "marker": "o", "line": None},
+            "c0_adj": {"label": r"$V/B-f(\ell_t,\ell_u)$", "color": "green", "marker": "^", "line": None},
             "fit": {"label": r"$c+b\delta+a\delta^2+B\beta_-+A\beta_+$", "color": "vermillion", "marker": None, "line": "-"}}
     panels, recs = [], []
     for k, key, xl in cases:
@@ -551,7 +563,9 @@ def plot_threshold():
         if "c0_mean" not in b:
             continue
         i = len(panels)
-        recs += [{"arm": "c0", "panel": i, "x": x, "y": y} for x, y in zip(b["x"], b["c0_mean"]) if x is not None]
+        adj = "mean_adj" in b["fit_c0"]   # d d~: the angular logs' fitted part taken out, its own arm
+        ym = b["fit_c0"]["mean_adj"] if adj else b["c0_mean"]
+        recs += [{"arm": "c0_adj" if adj else "c0", "panel": i, "x": x, "y": y} for x, y in zip(b["x"], ym) if x is not None]
         c = b["fit_c0"]["coef"]
         for x in np.linspace(2 * MT - 99, 2 * MT + 99, 80):
             r = 4 * MT ** 2 / x ** 2 - 1
