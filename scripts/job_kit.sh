@@ -94,7 +94,9 @@ print(f'{7.82114e-3 * (t / 17056) ** -0.55 * f:.6g}')") || exit 2
         PT=; for k in 9 8 7 6 5 4 3 2 1 0; do for f in "model_run${k}_best.pt" "model_run${k}_best.pt.gz"; do
             [ -z "$PT" ] && [ -e "$PROJECT_DIR/$PARENT/models/$f" ] && PT="$PROJECT_DIR/$PARENT/models/$f"; done; done
         [ -n "$PT" ] || { echo "A_ft: no model_run*_best.pt in $PARENT/models"; exit 2; }
-        FT=(fine_tune.pretrained_path="$PT" fine_tune.target_stats=parent fine_tune.offshell_stats=parent fine_tune.lr_scale=${KIT_LR_SCALE:-1.0})   # never own stats (D746)
+        # the KIT target is held out of the parent, so its stats are the parent's pooled mu/sigma over the target's own transform
+        # (parent_shared): `parent` needs the parent's process list and refuses a 1-process run (FA-ccin2p3-7cabc2c6); never own (D746)
+        FT=(fine_tune.pretrained_path="$PT" fine_tune.target_stats=${KIT_TARGET_STATS:-parent_shared} fine_tune.offshell_stats=parent fine_tune.lr_scale=${KIT_LR_SCALE:-1.0})
     fi
 fi
 echo "KIT dataset=$NAME n_train=$N steps=$T mode=$MODE base=$BASE args: ${ARGS[*]}"
