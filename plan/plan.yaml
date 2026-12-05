@@ -31143,8 +31143,8 @@ entries:
     '29': detach kit_final_ttvirt (drive.py of sweep/sweep_config_kit_final_ttvirt.yaml)
     '32': detach kit_final_ttvirt_vb (drive.py of sweep/sweep_config_kit_final_ttvirt_vb.yaml, pid 3569278); its CPU-free
       launch check ended clean
-    '28': detach kit_lxplus_pools2 (the parent recipes' train pools on lxplus, where site pick puts both parents); then submit
-      the two parents, or site copy the missing pools from CC first
+    '28': detach kit_cc_poollist (the CC listing of the two parent recipes' pool and KIT files, for site copy CC -> Jean Zay,
+      where site pick puts the parents at ~20 h against CC's ~130 h); then site copy, then the two parents on Jean Zay
   handoff:
     state: '2026-12-05 ~08:40 CET, owner a2acacfc5960e1649 closing near 260k context.
 
@@ -38685,7 +38685,7 @@ entries:
     '30': '2026-12-04T17:41:28+00:00'
     '31': '2026-12-04T17:55:25+00:00'
     '32': '2026-12-04T18:17:45+00:00'
-    '28': '2026-12-05T11:19:06+00:00'
+    '28': '2026-12-05T11:51:09+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
