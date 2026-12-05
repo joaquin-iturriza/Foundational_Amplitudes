@@ -90038,6 +90038,24 @@ entries:
     sources: 'Bar s: matched.py compare (step 2''s passed design). Feature rule: CLAUDE.md. TF32 off: D829. Wall per D: the
       reviewer''s FIX of ~14:00 and the logs of FA-jeanzay-aca955b8, FA-jeanzay-a7148f76. W and N windows: the threshold truth
       read''s passed design. 100 GPU-h: D824, D825. Held part (B): D838.'
+    fix_at: '2026-12-05T15:48:24+00:00'
+    fix: 'Step 5 revision 2. Arms, HPs, seeds, bar and outcome hold (chunks diffed: lr_m5_vbthr differs from lr_m5_vb only
+      in data.loop_threshold_inputs=true; lr_m5_vb equals step 2''s lr_m2_vb chunk per D except the name; W_2mt seed spread
+      mean s 0.64 and step 12''s ln(med_W/med_N) 1.45 confirmed in matched_step2.json). Three gaps. (1) The readout stage
+      is missing (checks 0 and 15). matched.py collect goes through transfer_read.collect, which reads $SCRATCH/zz_delta/<tag>/preds_test.npz,
+      the output of tools/eval_delta.py, a separate job (step 2 needed its own eval_delta submission, e.g. FA-jeanzay-91ecc067''s
+      EVAL_DELTA lines); the training job''s own preds_test.npz in the run dir is not what matched.py reads. The design names
+      no eval_delta jobs, their wall time, cost, or layout, and no eval_delta output has ever been written for a run with
+      data.loop_threshold_inputs=true (it must rebuild the threshold column with the frozen loop_threshold_stats, experiment.py:2087/:2737).
+      Fix: add the eval_delta stage for all 30 runs (script, list, --time from step 2''s eval logs, GPU-h in the cost, waiting
+      only on its own run''s model), and in the planned CPU job run eval_delta on the 2-step threshold-input smoke run and
+      show it lists preds_test.npz (EVAL_DELTA files line). (2) Step rate per D from the wrong runs (check 15). The d4 rate
+      is taken from FA-jeanzay-a7148f76, which is u u~ -> Z Z d4 (lr_m2_vb_uubar_ZZ_nlo_d4_s42), not d d~; d5-d7 (batch 39,
+      31, 24) use d8''s batch-78 rate. Step 2''s lr_m2_vb_uubar_ddbar d4-d8 runs ran the exact chunks; read each D''s step
+      time from one of them and set the targets and --time from those (TF32 off noted). (3) NO branch''s search (check 12,
+      the ~14:00 FIX point 2): name the 16-trial searches'' waves (the 8-trial ones are 3,3,2) and state when each search
+      ends against the run time per D. Disk, prior search, decisions D821/D828/D829/D838 and the HETEROSC loss (scrvb configs
+      line 56) are fine.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
