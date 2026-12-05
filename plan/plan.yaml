@@ -87421,6 +87421,52 @@ entries:
     sources: 'Seed-spread bar <- the 3 seeds measured per arm (CLAUDE.md: beyond the seed spread). 3 of 5 D <- majority of
       the D grid. x0 = 0.7 <- step 7''s passed design (largest passing x0). Search and widening <- fa-sweeps-and-hpo rules
       2 and 5, D791. Budget <- D824, D825. Regions <- part 1''s soft window x_g < 0.1 and the 12-bin reads of limits.py.'
+  - at: '2026-12-05T01:13:09+00:00'
+    question: 'Step 3, soft-current arm (Joaquin 2026-12-05: ''Why wouldn''t be able to add the factor when it matters and
+      not when it doesn''t?''; D828 matched test): on the two q q~ g Borns, u u~ -> Z g and e+e- -> c c~ g, does training
+      on T = (V/B)/K beat plain V/B on med|ln(V_pred/V_true)|, with K = sqrt(1+U^2) for U = U_dl (data.target_loop_factor)
+      and for U = U_dl + w S (the switched soft-current cross term, data.target_loop_factor_soft_x0 = 0.7 from step 7)? Part
+      A: V/B lr+batch searches on both pools (no V/B baseline exists there). Part B: the three arms at each cell''s best V/B
+      HPs. c c~ g is added to step 3''s Z g because Z g''s gluon is never soft (x_g >= 0.2), so Z g alone cannot show the
+      soft term''s gain. Precondition: step 11 (loop-line mask fix) on trunk before any job, as these configs keep the canonical
+      offshell_per_event on one-loop pools.'
+    prior: 'Step 7 scan (limits_soft.json @7b1841882, figs/soft_switch.png): on c c~ g the soft-window L^2 coefficient of
+      V/B - U is -2.71 +- 0.64 for U_dl, -0.064 +- 0.012 with w_0.7 S. Read here on u u~ -> Z g (limits.json @9cb2ad1a3, 12
+      sqrt(s_hat) bins): spread of the binned medians 2.37 (V/B), 2.26 (V/B - U_dl), 3.21 / 4.88 / 6.19 with w_0.3 / w_0.5
+      / w_0.7 S; median within-bin 16-84% width 5.12 (V/B) and 0.71 (V/B - U_dl). No model trained on either pool''s V/B (no
+      Zg_nlo or ccxg_nlo search in sweep/ or sweeps_local; results.tex has none). Step 2''s 2->2 V/B family (ltumk_shstd_scrvb)
+      needed 4 cells'' lr windows widened (D791).'
+    measure: 'Part A: drive.py over sweep/sweep_config_loopr_scrvb_{uubar_Zg_nlo,v4_epem_ccxg_nlo}_d{4,5,6}.yaml and sweep_config_loopr_scrvb16k_{...}_d{7,8}.yaml
+      (canonical setup, L-GATr slim, V/B target; lr from lr_law [c/3,3c] and batch searched (--batch-search, as the sibling
+      ltumk searches); 8 trials, waves 3,3,2; T = 2816/4576/8000 for d4-d6 and 16000 for d7, d8 (D760)); best trial per cell
+      by val_loss_no_reg; a best in the top or bottom 10% of the log lr window gets the window widened x10 and 8 more trials
+      (sweep/widen_lr.py). Part B: per cell V/B, V/B/K (U_dl), V/B/K_soft (U_dl + w_0.7 S) at the cell''s best V/B lr and
+      batch, seeds 42-44 (detached trials, --hp seed=S), each read by scripts/job_eval_delta.sh on test: med|ln(V_pred/V_true)|
+      over all test events (bulk) and per region (c c~ g: x_g < 0.1 and 12 equal-count x_g bins; Z g: 12 equal-count sqrt(s_hat)
+      bins), MSE(log) beside it. CPU launch-path check first (D734): scripts/job_config_smoke_cpu.sh on each pool''s d6 config
+      with each arm''s overrides (6 CPU jobs): composition, data load with K on, model build, forward and backward, evaluation.'
+    check: 'The targets differ on existing data: c c~ g soft-window coefficient -2.71 -> -0.064 with w_0.7 S; Z g in-bin spread
+      5.12 -> 0.71 with U_dl and its sqrt(s_hat) profile 2.26 -> 6.19 with w_0.7 S (limits.json @9cb2ad1a3, limits_soft.json
+      @7b1841882). The arms differ only in data.target_loop_factor and data.target_loop_factor_soft_x0 (config/amplitudes.yaml:65-66).
+      That eval_delta reports V with K multiplied back is checked by the CPU smoke''s evaluation stage.'
+    fixed: 'The generated configs'' canonical setup (diff against ltumk_shstd_scrvb{,16k}_uubar_ZZ_nlo: name, DyHPO seed,
+      recipe, n_trials 8, n_candidates 2000 (D246), unwidened window, wall limit); the existing uniform pools with Born sidecars
+      (uubar_Zg_nlo 96-1000 GeV, v4_epem_ccxg_nlo 30-6000 GeV, 50000/5000/5000; on CC and copied to Jean Zay); D grid k =
+      4..8; val and test fixed; x0 = 0.7, power 4.'
+    control: Plain V/B at the same cell, HPs, steps, data prefix and seeds controls both K arms; V/B/K (U_dl) controls V/B/K_soft
+      (the soft term alone).
+    seeds: 'Part A: one DyHPO search per cell. Part B: seeds 42, 43, 44 per arm and cell; each arm''s seed spread (max - min
+      of 3) is the noise bar.'
+    outcome: 'Per cell and region an arm is better when its 3-seed median of med|ln| is below the other''s by more than the
+      larger of the two seed spreads, worse symmetrically, else level. Soft arm YES (adopt w_0.7 S on q q~ g Borns): V/B/K_soft
+      better than V/B/K in the c c~ g soft bins (x_g < 0.1) at >= 3 of 5 D and not worse in the bulk at any D on either pool.
+      NO: worse in the bulk anywhere, or worse in the soft bins at >= 3 D: K keeps U_dl alone for q q~ g. Inconclusive (else):
+      report, keep U_dl. K (U_dl) against V/B, per pool: better in the bulk at >= 3 of 5 D reads YES (feeds steps 2 and 10),
+      worse at >= 3 reads NO, else level. Cost (0.13 s/step, the generator''s single-process cell rate; estimate): Part A
+      ~27 GPU-h, Part B ~31 GPU-h (90 runs), total ~58 GPU-h, under D824''s 100 GPU-h a task (D825).'
+    sources: 'Seed-spread bar <- the 3 measured seeds per arm (CLAUDE.md: beyond the seed spread). 3 of 5 D <- majority of
+      the D grid. x0 = 0.7 <- step 7''s passed design. Horizon 16000 at d7, d8 <- D760. Search, batch and widening <- fa-sweeps-and-hpo
+      rules 2 and 5, D791''s practice. Budget <- D824, D825. Regions <- part 1''s soft window and limits.py''s 12-bin reads.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
