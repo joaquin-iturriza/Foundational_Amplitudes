@@ -90624,6 +90624,17 @@ entries:
       only on pools whose target spread falls under K beyond the seed band. The S0 seed-42 pair was copied CC -> Jean Zay
       (site copy, E18738) so the ladder reads on one site. Figure figs/m12_kitladder.png. The float64 pairs on our pools (branch
       d) are not read yet: their eval_delta goes next (m12_eval.sh).'
+  - at: '2026-12-05T18:12:17+00:00'
+    text: '2026-12-05 ~20:40 CET (owner ae82e6b56c7921f7b). Step 5 read (matched.py read --step 5 -> analysis/loop_r/data/matched_step5.json
+      @66f7dfc75; 30 of 30 runs collected on Jean Zay, evals FA-jeanzay-* COMPLETED). u u~ -> d d~ one-loop, V/B against V/B
+      + input s_tt - 4 m_t^2 (data.loop_threshold_inputs=true), V/B baseline HPs per D, TF32 off, 3 seeds. 2 m_t window W
+      (335-355 GeV), 3-seed medians V/B -> threshold arm: d4 0.244 -> 0.171, d5 0.129 -> 0.106, d6 0.040 -> 0.019, d7 0.017
+      -> 0.0094, d8 0.0078 -> 0.0024; the input lowers W at every D, the factor growing with D to 3.3 at 10^4; pooled mean
+      r -0.62 against mean s 0.68: level by the passed bar (r < -s), missed by 0.06. Bulk: mean r +0.18 against s 0.73, level
+      (higher at d6 0.0049 vs 0.0027 and d7 0.0008 vs 0.0005, equal at d8 0.0003). No equal-count region worse. Outcome: NO
+      at the baseline HPs (W level), so the design''s next attempt runs: the same single-fidelity DyHPO lr search for the
+      threshold arm per D as its V/B sibling, best against best. Figures figs/m5_W2mt_vs_D, m5_shat10_d8 (and _d4), m5_med_vs_D,
+      m5_region_*, m5_truepred_* (_uubar_ddbar_qcdborn_nlo).'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
