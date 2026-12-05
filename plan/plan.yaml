@@ -81004,6 +81004,34 @@ entries:
     sources: D696 (a small lr search around 3x the law), D724 (step 6 approved), D769 (JZ GPU-h), CLAUDE.md budget rule (a
       decision naming the work, under 100 GPU-h), extend_sweep.py factor-3 precedent (results.tex fig:ladder_transfer_all),
       jump threshold 0.05 = a third of the smallest start-up spread
+    fix_at: '2026-12-05T02:12:29+00:00'
+    fix: 'Seeds against spread (check 3): the design has no measured spread of the measure it decides on (best-checkpoint
+      val_loss_no_reg). The number it cites, 0.034-0.099, is a spread of log10 median |log ratio|, a different quantity, as
+      the design itself says. The start-ups do move by 0.205 (v4 QN) and 0.177 (v4 pID) across the window (confirmed in lr_search_read.json),
+      but the step between lr 0.00419 and 0.00838 is only 0.050 and 0.046, and the curve flattens near an optimum. So both
+      outcome calls, ''a trial above the best is worse'' (interior) and ''best again at 27c'' (which triggers a second extension
+      of about 46 GPU-h), can be made by noise. Fix: get a run-to-run spread of val_loss_no_reg. The cheapest source is already
+      queued: hp757 (lr 0.00868, seed 42, 3.5 percent above the observed 0.00838) in both catalog_v4 cells is a near-replicate
+      of hp1333. Name it as the noise read, or cite an existing seed spread of val_loss_no_reg for a catalog_v4 pretraining.
+      Then word both calls against that spread: interior when the trials above the best are not better by more than the spread;
+      extend again only when the top trial beats the next lower one by more than the spread. | Thresholds and sources (check
+      4): the jump threshold 0.05 is sourced as ''a third of the smallest start-up spread'', but the start-up spreads are
+      0.177 and 0.205 over the window (a third is 0.059) or 0.046 and 0.050 between the top two (a third is about 0.016),
+      so the source does not give 0.05. Fix the arithmetic or cite the real source. The second extension to [c, 81c] also
+      gives no cost or budget line: state its GPU-h and the entry''s running total against D724''s ~135 GPU-h. The entry was
+      already at ~159 before this step''s ~46. | Smallest version (check 0): in the catalog_v4 cells, wave 2 spends one of
+      its two guided slots on hp757 at lr 0.00868. That trial is still IDLE on lxplus and tells nothing about the new range
+      [9c, 27c]. Either use it as the noise replicate above, or cancel it (unstarted, so nothing is lost) and let the surrogate
+      choose in the extended window. Say which. | Rate from the same setup (check 15): the wall time and the 8.7 h limit rest
+      on the CC V100 rate (0.138 s/step, FA-ccin2p3-a066b4ff), but the driver now places trials on lxplus (all queued trials
+      moved there at 01:55, drive19 log), and on Jean Zay at 60G, where the rate has not been read (at 40G it was 0.41 s/step,
+      about 15 h for T, beyond the limit). Fix: either restrict the extension''s trials to sites whose rate for this config
+      has been read, or state that the first lxplus and Jean Zay 60G trials'' rates are read before more trials go there,
+      with the reprice rule (above 0.15 s/step) as in step 8. | Finish time (check 12): the layout [3, 2, 1] adds two serial
+      waves of about 5.7 h each plus queue. State when the extended searches are expected to finish. Checks 1, 2, 5-11, 13,
+      14 and 16-19 hold: one change (lr high bound and trial count, identical across the four cells, git diff @0ac86b7a8);
+      D696 names the one-lr search; HETEROSC and the step-8 setup are kept; the extension precedents are in results.tex (fine-tune
+      batch 128, top raised 3x, old best kept; 31 scratch cells re-searched higher).'
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
