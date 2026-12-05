@@ -76616,8 +76616,59 @@ entries:
       the total toward the 103+8 bound, above 100 GPU-h.'
   step_waits:
     '28': step 31
-    '34': detach ltu_smix_submit (315 _smix retrain runs on Jean Zay, ids in ~/.local/share/ccorch/detached/20261205-060838_ltu_smix_submit.log);
-      then their run ids
+    '34': FA-jeanzay-059a3035 FA-jeanzay-fb127e6a FA-jeanzay-160766f8 FA-jeanzay-08fa52ea FA-jeanzay-7bc83bb6 FA-jeanzay-33838d7a
+      FA-jeanzay-da05d339 FA-jeanzay-cba0d2f3 FA-jeanzay-9f00e0f6 FA-jeanzay-33bf1988 FA-jeanzay-87a79b6a FA-jeanzay-40c5513c
+      FA-jeanzay-f7129ed9 FA-jeanzay-1fd8ca73 FA-jeanzay-e4bbb79c FA-jeanzay-2d192e69 FA-jeanzay-98bd88d7 FA-jeanzay-e610d335
+      FA-jeanzay-6798f90a FA-jeanzay-703fc745 FA-jeanzay-cec3ac0a FA-jeanzay-505be7bd FA-jeanzay-b59ea608 FA-jeanzay-5227f751
+      FA-jeanzay-c7c98de8 FA-jeanzay-b88c7b8f FA-jeanzay-70f4a18f FA-jeanzay-aad0fa43 FA-jeanzay-65fac33c FA-jeanzay-0aff858f
+      FA-jeanzay-7b833987 FA-jeanzay-37756260 FA-jeanzay-c8ca2d6a FA-jeanzay-e1517137 FA-jeanzay-71b2338f FA-jeanzay-69c2a678
+      FA-jeanzay-ad886929 FA-jeanzay-133e887f FA-jeanzay-d40f2825 FA-jeanzay-c4211a6d FA-jeanzay-91e24464 FA-jeanzay-cebc8163
+      FA-jeanzay-7988179a FA-jeanzay-1d4c699f FA-jeanzay-b8ce484e FA-jeanzay-b5018056 FA-jeanzay-3b5ce08a FA-jeanzay-fd1ba4d3
+      FA-jeanzay-ae4f5646 FA-jeanzay-31c70f81 FA-jeanzay-79396bd9 FA-jeanzay-7710b09b FA-jeanzay-5c94482e FA-jeanzay-464aa7fa
+      FA-jeanzay-be291a1f FA-jeanzay-e920ae47 FA-jeanzay-1d4163da FA-jeanzay-061a7b57 FA-jeanzay-87942ceb FA-jeanzay-517e317a
+      FA-jeanzay-ecd0bcf0 FA-jeanzay-faac9ad7 FA-jeanzay-9d009bab FA-jeanzay-8a5d0ae9 FA-jeanzay-d6be1841 FA-jeanzay-817e4931
+      FA-jeanzay-a851e2ee FA-jeanzay-262fd402 FA-jeanzay-44c63f40 FA-jeanzay-02eb3afc FA-jeanzay-fc19214a FA-jeanzay-c053053b
+      FA-jeanzay-1bd6a6f3 FA-jeanzay-b31f5d46 FA-jeanzay-362594de FA-jeanzay-58f6a33f FA-jeanzay-d79b3168 FA-jeanzay-55343603
+      FA-jeanzay-8da91489 FA-jeanzay-51a5a1df FA-jeanzay-9209ea6e FA-jeanzay-80c83f0e FA-jeanzay-5f460c1a FA-jeanzay-25ce669c
+      FA-jeanzay-f1fd466f FA-jeanzay-77fc1a30 FA-jeanzay-b7783774 FA-jeanzay-65334af4 FA-jeanzay-448ec4f4 FA-jeanzay-7f3bede8
+      FA-jeanzay-ca70f501 FA-jeanzay-df76699d FA-jeanzay-f7b379cb FA-jeanzay-bbd05c28 FA-jeanzay-20406bd1 FA-jeanzay-4503d250
+      FA-jeanzay-d3992592 FA-jeanzay-f5c2b8b3 FA-jeanzay-ed614866 FA-jeanzay-f959c216 FA-jeanzay-b2305203 FA-jeanzay-4aaa1607
+      FA-jeanzay-b2fc92ba FA-jeanzay-c1bf2a97 FA-jeanzay-be1c6bb7 FA-jeanzay-85ad8ab0 FA-jeanzay-0d12530f FA-jeanzay-19f3435b
+      FA-jeanzay-fd1ba7b3 FA-jeanzay-dbe8848a FA-jeanzay-a59d4f4c FA-jeanzay-30e39834 FA-jeanzay-60681524 FA-jeanzay-fd076f02
+      FA-jeanzay-dfa6e9ee FA-jeanzay-6926b767 FA-jeanzay-2ae65ed0 FA-jeanzay-9a30710f FA-jeanzay-38baedfb FA-jeanzay-3d458685
+      FA-jeanzay-ed3c495b FA-jeanzay-a1b6c8e9 FA-jeanzay-7d7d863e FA-jeanzay-0413e8a6 FA-jeanzay-9dbc0573 FA-jeanzay-f0b5298b
+      FA-jeanzay-fdb135fe FA-jeanzay-65c2e2dc FA-jeanzay-ca52fc3b FA-jeanzay-5ea0067a FA-jeanzay-cc6d1aa3 FA-jeanzay-e75bc538
+      FA-jeanzay-17e35d5b FA-jeanzay-1c7f441d FA-jeanzay-bff0307c FA-jeanzay-b92d2dec FA-jeanzay-b43a5ed9 FA-jeanzay-9e1102ed
+      FA-jeanzay-9192e937 FA-jeanzay-8848f95e FA-jeanzay-62a6218a FA-jeanzay-c2d38776 FA-jeanzay-76d022fc FA-jeanzay-3626804b
+      FA-jeanzay-d0a4b64b FA-jeanzay-5ceb6da7 FA-jeanzay-0bd24fd0 FA-jeanzay-df33bd77 FA-jeanzay-7f346190 FA-jeanzay-8ea07141
+      FA-jeanzay-bc52ec14 FA-jeanzay-ee31d875 FA-jeanzay-415504df FA-jeanzay-dd8f2fee FA-jeanzay-8e3cd315 FA-jeanzay-a121f913
+      FA-jeanzay-21231283 FA-jeanzay-3d865bd7 FA-jeanzay-7bb8b0d9 FA-jeanzay-0be23763 FA-jeanzay-bdb57e99 FA-jeanzay-224ec4d4
+      FA-jeanzay-ee1985ce FA-jeanzay-38e913a8 FA-jeanzay-e5bb2f1d FA-jeanzay-5968259c FA-jeanzay-0e88aaf9 FA-jeanzay-121e2402
+      FA-jeanzay-39b26260 FA-jeanzay-5d460348 FA-jeanzay-fd947659 FA-jeanzay-5f329bac FA-jeanzay-9d098fbe FA-jeanzay-b6aba687
+      FA-jeanzay-0e3d751f FA-jeanzay-ae4566c3 FA-jeanzay-a290100c FA-jeanzay-8d2ec16f FA-jeanzay-8ee7bce4 FA-jeanzay-a476b064
+      FA-jeanzay-2d18fef8 FA-jeanzay-e3749b48 FA-jeanzay-2bdd38cf FA-jeanzay-ab87f82a FA-jeanzay-60a48a5e FA-jeanzay-e977eebc
+      FA-jeanzay-c26516a6 FA-jeanzay-182cf026 FA-jeanzay-b49756eb FA-jeanzay-60eb3fba FA-jeanzay-91e07ca2 FA-jeanzay-5e251952
+      FA-jeanzay-8bcc947c FA-jeanzay-2c441bab FA-jeanzay-4bae24ea FA-jeanzay-70a4946f FA-jeanzay-e9697e25 FA-jeanzay-1645c3ad
+      FA-jeanzay-bbe9c9f1 FA-jeanzay-9e070654 FA-jeanzay-d4f4f7ea FA-jeanzay-bcabea59 FA-jeanzay-e3335ad6 FA-jeanzay-515854cf
+      FA-jeanzay-a78a0f02 FA-jeanzay-5c0e8b23 FA-jeanzay-c1d88c38 FA-jeanzay-e65add5f FA-jeanzay-950d2316 FA-jeanzay-8328d7ea
+      FA-jeanzay-20b25c54 FA-jeanzay-a0aac8fb FA-jeanzay-7d22b303 FA-jeanzay-e8aaf174 FA-jeanzay-337b8946 FA-jeanzay-2922c07b
+      FA-jeanzay-c2e50166 FA-jeanzay-fcf55bce FA-jeanzay-7d288423 FA-jeanzay-1a86a483 FA-jeanzay-868109c0 FA-jeanzay-4273fcab
+      FA-jeanzay-15593c4c FA-jeanzay-9b527bd8 FA-jeanzay-8fb48b37 FA-jeanzay-dbf12cd1 FA-jeanzay-ad30a77d FA-jeanzay-9c772948
+      FA-jeanzay-f572e928 FA-jeanzay-0177a8bf FA-jeanzay-fe5a473d FA-jeanzay-93b8d60b FA-jeanzay-fc33bd04 FA-jeanzay-37a9c426
+      FA-jeanzay-172e62aa FA-jeanzay-e24c3066 FA-jeanzay-a79e24aa FA-jeanzay-e4ed3d6c FA-jeanzay-1ec3247a FA-jeanzay-5ab863a4
+      FA-jeanzay-01ecd35d FA-jeanzay-49ef35e4 FA-jeanzay-fa51d6db FA-jeanzay-bb28e0e4 FA-jeanzay-331d9cf2 FA-jeanzay-4fffa480
+      FA-jeanzay-2a4a1dd0 FA-jeanzay-5f11d351 FA-jeanzay-947929d7 FA-jeanzay-d4cb63fc FA-jeanzay-47873924 FA-jeanzay-2657aad7
+      FA-jeanzay-0540c56b FA-jeanzay-e58b1b41 FA-jeanzay-2fc29e1c FA-jeanzay-83dff100 FA-jeanzay-1c581026 FA-jeanzay-87692928
+      FA-jeanzay-7adfc1ce FA-jeanzay-1a80994f FA-jeanzay-3a999e5a FA-jeanzay-06bf1fc6 FA-jeanzay-8752d0b4 FA-jeanzay-f9be418b
+      FA-jeanzay-06de490d FA-jeanzay-a718b13e FA-jeanzay-e990c27e FA-jeanzay-09b8d651 FA-jeanzay-fc48ed2f FA-jeanzay-19036498
+      FA-jeanzay-b8fd5974 FA-jeanzay-a704f0e9 FA-jeanzay-f599ca95 FA-jeanzay-bc30c72a FA-jeanzay-03e7c4a8 FA-jeanzay-c329d11e
+      FA-jeanzay-db5225a2 FA-jeanzay-151620a5 FA-jeanzay-5bb7eb98 FA-jeanzay-1708ac94 FA-jeanzay-03b2041c FA-jeanzay-137a5c7e
+      FA-jeanzay-94f31a0c FA-jeanzay-cae7555f FA-jeanzay-58a30bd8 FA-jeanzay-e76b7b09 FA-jeanzay-46e01b63 FA-jeanzay-4debf8a9
+      FA-jeanzay-7ae96213 FA-jeanzay-1ae6e1ab FA-jeanzay-945e4c07 FA-jeanzay-bc51d5cd FA-jeanzay-a0810b91 FA-jeanzay-323e2f44
+      FA-jeanzay-e625a043 FA-jeanzay-5faa46b3 FA-jeanzay-5f56e5b5 FA-jeanzay-dc64387c FA-jeanzay-a1ed255d FA-jeanzay-4a655e5a
+      FA-jeanzay-22e2b7d3 FA-jeanzay-66324055 FA-jeanzay-112aabd9 FA-jeanzay-b8d30095 FA-jeanzay-44742f50 FA-jeanzay-126db0c1
+      FA-jeanzay-f40e5c33 FA-jeanzay-8bed4454 FA-jeanzay-90758ed9 FA-jeanzay-ce86bd2a FA-jeanzay-4662ee89 FA-jeanzay-3c6d058f
+      FA-jeanzay-48af3aae FA-jeanzay-63725d7b FA-jeanzay-06a55a87
     '35': 'FA-ccin2p3-4729d41a FA-ccin2p3-cfc5ed38 FA-ccin2p3-0fecd543 (10^4 fine-tune best trial_1844_r1: seed 43/44 reruns
       and eval on CC; scratch 10^4 done on Jean Zay); then collect, read, redraw'
     '36': FA-ccin2p3-4729d41a FA-ccin2p3-cfc5ed38 FA-ccin2p3-0fecd543
@@ -77955,7 +78006,7 @@ entries:
     '32': '2026-12-04T15:51:42+00:00'
     '18': '2026-12-04T20:51:59+00:00'
     '31': '2026-12-04T20:44:47+00:00'
-    '34': '2026-12-05T05:09:08+00:00'
+    '34': '2026-12-05T06:01:19+00:00'
     '35': '2026-12-05T05:30:43+00:00'
     '36': '2026-12-05T05:30:45+00:00'
   brief_quotes:
