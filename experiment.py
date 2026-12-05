@@ -1136,7 +1136,7 @@ class AmplitudeExperiment(BaseExperiment):
             diagrams_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), diagrams_dir)
         slot_map = getattr(self, "_slot_pdgs_by_name", {})
         by_proc = []
-        for name in names:
+        for i, name in enumerate(names):
             path, slot_pdgs = self._resolve_diagram_path(diagrams_dir, name), slot_map.get(name)
             # the internal b of a catalog_v4 one-loop pool is massless (MadLoop's loop_sm-no_b_mass, marked on the entry by
             # beam_masses {}, the same set of virt entries); the table's b is 4.7
@@ -1155,7 +1155,11 @@ class AmplitudeExperiment(BaseExperiment):
                 f"data.loop_threshold_inputs: {name}'s sidecar {path} does not map onto its particle slots {slot_pdgs}"
             if not ok:      # a tree process has no loop to cut
                 by_proc.append(None); continue
-            mo = {5: 0.0} if ent.get("beam_masses") == {} else None
+            mo = {5: 0.0} if ent.get("beam_masses") == {} else {}
+            # a scanned internal mass (internal_mass_by_pid, as _setup_offshell_masks reads it) moves its threshold too
+            imp = getattr(self, "_internal_mass_by_proc", None)
+            if imp and i < len(imp) and imp[i]:
+                mo.update({int(p): float(m) for p, m in zip(self._internal_mass_pdgs or [], imp[i])})
             n_part = len(slot_pdgs)
             sel, seen = {}, set()
             for g in sub["diagrams"]:
@@ -1186,9 +1190,9 @@ class AmplitudeExperiment(BaseExperiment):
         out = {}
         for i, name in enumerate(names):
             sel = masks[i] or {}
-            pp = {r: phys(store[(r, name)]) for r in roles}
-            n_of = {r: pp[r].shape[0] for r in roles}
+            n_of = {r: len(store[(r, name)]["com"]) for r in roles}
             cols = {r: np.zeros((n_of[r], n_col)) for r in roles}
+            pp = {r: phys(store[(r, name)]) for r in roles} if sel else {}
             kept = []
             for c, cuts in sel.items():
                 offs = {r: [] for r in roles}
