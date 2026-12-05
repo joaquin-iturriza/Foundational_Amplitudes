@@ -86749,6 +86749,10 @@ entries:
     10: 'Catalog extension (D828): once step 2''s matched test reads K better, train V/B/K (terms per process, switched soft,
       forward, colour-correlated Borns from step 8, threshold inputs where step 5''s read shows structure) on the catalog''s
       one-loop pools against plain V/B at the catalog''s HPs; designed after step 2''s read'
+    11: 'KIT check of the factor (D805''s scope: ''checked on our one-loop pools and the KIT t t~ data first''): a V/B/K arm
+      (Coulomb + Sudakov, top pair) on the KIT e+e- -> t t~ one-loop data against kit_benchmark''s scratch V/B arm (D800)
+      at that arm''s HPs and seeds; read that arm''s config and HPs from kit_benchmark first, then design, review, CPU check,
+      submit (design reviewer''s FIX on the steps 2+5 batch, point 4)'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -88026,6 +88030,11 @@ entries:
       if:
       - 'K better on the catalog: adopt it as the one-loop target'
       - 'not better: report per-process figures, keep V/B'
+    11:
+      feeds: 'D805: the factor checked on the KIT t t~ data'
+      if:
+      - 'K better beyond the seed spread: report with per-region figures'
+      - 'not better: the same search for K, best against best'
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
