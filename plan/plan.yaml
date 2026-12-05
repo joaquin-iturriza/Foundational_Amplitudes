@@ -31147,6 +31147,12 @@ entries:
       both @39618f7917, submitted with --allow-dirty (loop_r''s uncommitted files; the stash route is refused by the plan
       files guard). Step 28 waits on both; on their end the three A_ft fine-tunes (job_kit.sh A_ft, KIT_PARENT, KIT_SELECT=config,
       lr 1.114e-2, --time 01:30:00).'
+  - at: '2026-12-05T12:45:59+00:00'
+    text: '2026-12-05 coordinator: --allow-dirty is refused (undermines oversight); never use it again. When site sync/submit
+      refuses for others'' uncommitted files, tell the coordinator and the file''s owner commits them. Parent placement stays
+      with site pick: on its next re-pick, move FA-ccin2p3-5a6f58e3/fc871ed6 to Jean Zay only if it offers a sooner start
+      than their CC queue. Queue priority is settled by D788 and D833 (catalog lr trials run after every other entry''s jobs),
+      not a question for Joaquin.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '26': FA-ccin2p3-493cb709 FA-ccin2p3-b616464c FA-ccin2p3-a6afa204 FA-ccin2p3-26fa9c23 FA-ccin2p3-0b56298f FA-ccin2p3-c8db722f
