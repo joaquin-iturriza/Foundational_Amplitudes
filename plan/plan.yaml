@@ -29023,7 +29023,7 @@ entries:
     decision: D806
   owner:
     agent: a2acacfc5960e1649
-    state: working
+    state: closed
     since: '2026-12-04T18:21:30+00:00'
     state_at: '2026-12-05T06:32:29.856000+00:00'
     context: 248064
@@ -31104,58 +31104,45 @@ entries:
     '28': FA-ccin2p3-7cabc2c6 (t t~ held-out parent + A_ft CPU check, 8 h) and FA-ccin2p3-c096c904 (q q~ g held-out parent
       + A_ft CPU check)
   handoff:
-    state: '2026-12-04 ~20:00 CET, owner a955bff37a4d9dd32 closing at 300k context.
+    state: '2026-12-05 ~08:40 CET, owner a2acacfc5960e1649 closing near 260k context.
 
-      Protocol B batch final_B, 6 runs, was PENDING at 18:02 (`site poll`); the CC batch queue waited ~23 h (`site pick FA
-      --jobs 1` at 18:10).
+      Step 28 (protocol A fine-tunes at the final setup), revision after the reviewer FIX (`git show f255ddea9 -- plan/plan.yaml`).
+      Done: Maitre-setup references rescored and collected (analysis/kit_benchmark/data/rerun_final/kit_zoom_refs_maitre.json,
+      refs_maitre_runs.json @ff5588ea3); FIX point 2 read: Maitre held-out FT / scratch R in median |ln ratio| 60 and 36 at
+      the u u~ g deepest collinear and soft bins, 0.53-2.99 on u u~ g g (`python3 tools/plan.py show kit_benchmark`, finding
+      2026-12-05); t t~ Born dropped (D806); the t t~ FT reference hp1986 model is lost, its r5 parent (CC runs/data_saving/dsave_parent_heldout_r5/models/model_run0_best.pt.gz)
+      and config (~/.local/share/ccorch/artifacts/FA/FA-ccin2p3-e953ad7e/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/kit_hpo_tt_ft_r5/trial_1986/config.yaml)
+      exist, to be regenerated at 1831 steps. Open in the revision: parents'' GPU step rate (FIX point 6), disk and caches
+      (point 5), per-region b for t t~ (point 4) (FIX text: `git show f255ddea9 -- plan/plan.yaml`); then re-record the design
+      and launch the design-reviewer.
 
-      The t t~ virtual lr search kit_final_ttvirt (step 29) runs as drive.py pid 3017469, wave 1 FA-ccin2p3-4f8d4f51, FA-ccin2p3-a34084cd,
-      FA-ccin2p3-46c92e5f (sweeps_local/kit_final_ttvirt/driver_state.json).
+      CPU launch checks: both parents passed (t t~ cpucheck6 rc=0 in FA-ccin2p3-7cabc2c6, q q~ g cpucheck3 rc=0 in FA-ccin2p3-c096c904,
+      `site logs <run>`); both A_ft stages failed on target_stats=parent (''frozen stats were fitted on another process list''),
+      fixed @c1c3b4a3b (scripts/job_kit.sh A_ft: parent_shared). scripts/job_kit_cpucheck.sh reuses a passed parent (@6f2176817),
+      fresh fine-tune tags (@259d632a4). The t t~ fine-tune-only check: site submit started 07:34 (its run id in `site runs
+      --project FA`, not checked at close). The q q~ g fine-tune-only check is not submitted: `site pick FA --jobs 1 --gpus
+      0 --mem 16G --cpus 4 --hours 2 --only ccin2p3`, then `site submit ccin2p3 FA scripts/job_kit_cpucheck.sh --allow-dirty
+      --item kit_benchmark --est-gpu-hours 0 --disk-gb 1 --hdr=--gres= --hdr=--partition=htc --hdr=--mem=16G --hdr=--time=02:00:00
+      --env CHECK=qqg`. FA-ccin2p3-c096c904''s event, if any, is unacked (same cause as E17712).
 
-      The step-26 design with the V/B arm and the new blow-up rule PASSED ~18:50 (`python3 tools/plan.py show kit_benchmark`).
+      Laplacian PE: KIT u u~ g legacy LLoCa runs read DATA_DIR/lap_pe/kit_hardps_v100.npz (FA-ccin2p3-b5c38338; tools/rebuild_run.py
+      legacy_lap_pe; lap_pe_table.py --all @7b956917f).
 
-      V/B arm (step 30): CPU launch check FA-ccin2p3-573248b6 (htc, job_kit.sh kit_ee_tt__virt_finite 2000 2 A data.target_over_born=true
-      tag=zz_cpucheck_vb); on its clean end the GPU run goes: job_kit.sh kit_ee_tt__virt_finite 100000 1831 A training.lr=0.0461
-      data.target_over_born=true tag=final_slim_vb, env KIT_PARENT=defaults KIT_SELECT=config, CC interactive, --time 01:00:00
-      (design fixed field, `python3 tools/plan.py show kit_benchmark`); then kit_zoom collect and redraw the t t~ one-loop
-      figures.
+      Repo review: blockers 2 and 3 PASS (fix e6db56791); watermark not advanced (stopped reviewer af6866df8b01322b4 holds
+      the lock).
 
-      t t~ Born controls rescore FA-ccin2p3-f2f3a956 after the worker''s legacy Laplacian fix @600eedb3f; the first, FA-ccin2p3-430829d2,
-      FAILED on lap_pe_basis (`site logs FA-ccin2p3-430829d2`).
-
-      Step 31 redraw: tools/kit_zoom.py versus @8116b2727, command in scratchpad kit4/allarms.sh, data analysis/kit_benchmark/data/rerun_final/finalA_all_arms.json
-      @4b9f35b4e; 7 u u~ g / u u~ g g figures sent to the main session; the t t~ one-loop (3) and Born (3) figures are HELD
-      until the V/B arm and the Born controls are in (`python3 tools/plan.py show kit_benchmark`, steps 30, 31).
-
-      Blow-up rule: tools/kit_curves.py blowup @802646b39, recovered redefined @4d91d7db4 (ends below its pre-jump minimum);
-      tests/test_kit_blowup.py passes (`.venv-cpu/bin/python tests/test_kit_blowup.py`); final_A''s flag retracted (`python3
-      tools/plan.py show kit_benchmark`, finding 2026-12-04 ~19:30).
-
-      The final_A curve re-read with training curves, ccj_72a9eb4dd695, is not read yet: rerun `kit_curves.py runs <the 4
-      final_slim dirs> --out analysis/kit_benchmark/data/kit_curves_final_A.json`, then `kit_curves.py jumps`.
-
-      V/B limits: Coulomb 1/beta and the high-energy double log both survive (`python3 tools/plan.py show kit_benchmark`,
-      finding ~19:20; `.venv-cpu/bin/python tools/kit_vb_limits.py summary`).
-
-      Repo-reviewer af6866df8b01322b4 blocker 1 DONE @4d91d7db4: KIT truth now only in gitignored backups/kit_2026-12-04/
-      (`git ls-files backups/` empty); truth values stay in history in 2286667ea and 4b9f35b4e (vb_limits specs), the history
-      is Joaquin''s call; other files of mine today hold model errors (not checked file by file).
-
-      Blockers 2 (fit ranges, now the KIT bulk edges 353-1739 GeV @4d91d7db4) and 3 (BACK removed @4d91d7db4) are OPEN until
-      the reviewer re-checks them (not checked against results.tex''s ''recovered'').
-
-      Step 28''s FIX revision is not done (`python3 tools/plan.py show kit_benchmark`, finding 2026-12-04T16:01).'
-    decisions: 'Joaquin''s: D786, D790, D315, D738, D746, D787, his 2026-12-04 words on V/B, the other models and the blow-up
-      flag. Mine: V/B arm at the R run''s lr (baseline HPs first); fixed arm slots in kit_zoom versus so colours stay put;
-      emis_m and sec:kit-deepest''s attempts left out of the redraw (not in the median collection); recovered = ends below
-      its pre-jump minimum.'
-    ruled_out: none
-    running: final_B (FA-ccin2p3-493cb709, b616464c, a6afa204, 26fa9c23, 0b56298f, c8db722f); kit_final_ttvirt (drive.py pid
-      3017469); FA-ccin2p3-573248b6; FA-ccin2p3-f2f3a956; ccj_72a9eb4dd695; ccj_cb6434792d19 (step-28 t t~ parent check);
-      ccj_51cd6463f7e6 (worker a18609cd05e5f5890)
-    files: tools/kit_zoom.py, tools/kit_curves.py, tools/kit_vb_limits.py, tests/test_kit_blowup.py, analysis/kit_benchmark/data/rerun_final/finalA_all_arms.json,
-      analysis/kit_benchmark/figs/rerun_final/all/, backups/kit_2026-12-04/, scratchpad kit4/
-    written: '2026-12-04T17:31:36+00:00'
+      Steps 29/32: lr searches kit_final_ttvirt (drive.py pid 3017469) and kit_final_ttvirt_vb (pid 3569278); step 26: final_B
+      6 runs; all in the CC queue at 2026-12-04 19:22 (not checked since).'
+    decisions: 'Joaquin''s: D786, D790, D800, D802, D803, D806 (no t t~ Born), D807, D808. Mine: (a) A_ft takes target_stats=parent_shared:
+      the KIT target is held out of the parent and D737''s shared standardization is carried to it (config/default.yaml:275).
+      (b) t t~ FT reference regenerated from hp1986''s saved config, horizon matched. (c) blow-up recovered = best validation
+      after the jump at or below the pre-jump minimum (docs/results.tex:2556). (d) CPU checks reuse a parent that passed.'
+    ruled_out: rescoring the t t~ Born references (D806)
+    running: kit_final_ttvirt and kit_final_ttvirt_vb drive.py; final_B FA-ccin2p3-493cb709 b616464c a6afa204 26fa9c23 0b56298f
+      c8db722f; the t t~ fine-tune-only CPU check (submit started 07:34)
+    files: scripts/job_kit.sh, scripts/job_kit_cpucheck.sh, scripts/job_kit_rescore.sh, tools/kit_zoom.py, tools/kit_curves.py,
+      tools/kit_vb_limits.py, analysis/kit_benchmark/data/rerun_final/refs_maitre_runs.json, analysis/kit_benchmark/data/rerun_final/kit_zoom_refs_maitre.json
+    written: '2026-12-05T06:39:20+00:00'
   designs:
   - at: '2026-11-10T03:47:41+00:00'
     question: 'Protocol A from scratch and protocol B on the KIT hard phase-space benchmark (Bakar''s slides): how does the
