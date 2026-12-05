@@ -1033,9 +1033,17 @@ def totsel():
                 sel = min(ok, key=lambda t: t["val_loss"])["trial"] if ok else None
                 tot = min(ok, key=lambda t: t["val_total"])["trial"] if ok else None
                 drv = min((t for t in ts if t.get("val_loss_driver") is not None), key=lambda t: t["val_loss_driver"])["trial"]
+                # models/ holds the model after the sigma fit (run.py:107-123), the driver's val_loss the checkpoint
+                # before it; the fit trains only the sigma rows (experiment.py _freeze_all_but_sigma_head zeroes the mu
+                # and sign rows' grads), so the sign BCE = val_total - val_loss carries over to the searched checkpoint
+                pre = [t for t in ok if t.get("val_loss_driver") is not None]
+                tpre = min(pre, key=lambda t: t["val_loss_driver"] + t["val_total"] - t["val_loss"])["trial"] if pre else None
                 out["searches"][f"{sw}/first{n}"] = {"read": len(ok), "of": len(ts), "selected": sel,
                                                      "driver_selected": drv, "val_total_selects": tot,
-                                                     "same": sel == tot if ok else None}
+                                                     "same": sel == tot if ok else None,
+                                                     "val_total_presigma_selects": tpre,
+                                                     "same_presigma": drv == tpre if pre else None,
+                                                     "bce": {t["trial"]: t["val_total"] - t["val_loss"] for t in ok}}
                 print(sw, n, out["searches"][f"{sw}/first{n}"])
         json.dump(out, open(os.path.join(HERE, "data", "totsel_report.json"), "w"), indent=1)
         return

@@ -7,7 +7,19 @@
    "selected": "trial_0068",
    "driver_selected": "trial_0030",
    "val_total_selects": "trial_0068",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0161",
+   "same_presigma": false,
+   "bce": {
+    "trial_0137": 0.1532745965905633,
+    "trial_0068": 0.1589180748869694,
+    "trial_0030": 0.1741992169590958,
+    "trial_0157": 0.15375260575365246,
+    "trial_0017": 0.16646619860330247,
+    "trial_0161": 0.08748057924640307,
+    "trial_0138": 0.18059206133602856,
+    "trial_0083": 0.22266048547953687
+   }
   },
   "ltumk_maitre_ftTL_uubar_ddbar_qcdborn_nlo_d5/first8": {
    "read": 8,
@@ -15,7 +27,19 @@
    "selected": "trial_0199",
    "driver_selected": "trial_0096",
    "val_total_selects": "trial_0199",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0096",
+   "same_presigma": true,
+   "bce": {
+    "trial_0096": 0.03090275615977589,
+    "trial_0151": 0.036719132598591386,
+    "trial_0124": 0.07089137103139365,
+    "trial_0075": 0.07054648517987516,
+    "trial_0056": 0.04030083350153291,
+    "trial_0066": 0.09494759834706201,
+    "trial_0174": 0.03488936917983665,
+    "trial_0199": 0.04352933817608573
+   }
   },
   "ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d4/first8": {
    "read": 8,
@@ -23,7 +47,19 @@
    "selected": "trial_0089",
    "driver_selected": "trial_0089",
    "val_total_selects": "trial_0089",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0089",
+   "same_presigma": true,
+   "bce": {
+    "trial_0137": 0.13174382351280656,
+    "trial_0145": 0.17424295896762487,
+    "trial_0105": 0.22285013602504478,
+    "trial_0086": 0.18359323829463392,
+    "trial_0023": 0.5425641364290641,
+    "trial_0085": 0.19959432312589342,
+    "trial_0089": 0.13406157803456153,
+    "trial_0199": 0.607327105780314
+   }
   },
   "ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d5/first8": {
    "read": 8,
@@ -31,7 +67,19 @@
    "selected": "trial_0173",
    "driver_selected": "trial_0173",
    "val_total_selects": "trial_0173",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0173",
+   "same_presigma": true,
+   "bce": {
+    "trial_0089": 0.055508267960249214,
+    "trial_0141": 0.03581294273499225,
+    "trial_0173": 0.03222837709290616,
+    "trial_0010": 0.05274712354912481,
+    "trial_0066": 0.03990853785126092,
+    "trial_0026": 0.04052791513458942,
+    "trial_0114": 0.04304774992124294,
+    "trial_0013": 0.033325383488772786
+   }
   },
   "ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d4/first8": {
    "read": 8,
@@ -39,7 +87,19 @@
    "selected": "trial_0082",
    "driver_selected": "trial_0153",
    "val_total_selects": "trial_0082",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0146",
+   "same_presigma": false,
+   "bce": {
+    "trial_0137": 0.17430475972105341,
+    "trial_0140": 0.17490713764436805,
+    "trial_0153": 0.28404769424105325,
+    "trial_0082": 0.18138193292543292,
+    "trial_0146": 0.16889444192111114,
+    "trial_0139": 0.20437372343440074,
+    "trial_0018": 0.15567136889694666,
+    "trial_0054": 0.1334749260386161
+   }
   },
   "ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d5/first8": {
    "read": 8,
@@ -47,7 +107,19 @@
    "selected": "trial_0132",
    "driver_selected": "trial_0132",
    "val_total_selects": "trial_0176",
-   "same": false
+   "same": false,
+   "val_total_presigma_selects": "trial_0132",
+   "same_presigma": true,
+   "bce": {
+    "trial_0110": 0.13263966938575322,
+    "trial_0046": 0.13492666180354718,
+    "trial_0058": 0.1131614255345994,
+    "trial_0052": 0.1702191270651383,
+    "trial_0061": 0.11394179547278327,
+    "trial_0132": 0.05587498358818266,
+    "trial_0176": 0.04850390930187132,
+    "trial_0077": 0.1120559634109668
+   }
   },
   "ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4/first8": {
    "read": 8,
@@ -55,7 +127,19 @@
    "selected": "trial_0158",
    "driver_selected": "trial_0126",
    "val_total_selects": "trial_0158",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0126",
+   "same_presigma": true,
+   "bce": {
+    "trial_0134": 0.4979950077704416,
+    "trial_0126": 0.14028691528801573,
+    "trial_0158": 0.14434158907715755,
+    "trial_0097": 0.25075604310222843,
+    "trial_0035": 0.18474756318300933,
+    "trial_0001": 0.13191386244307068,
+    "trial_0142": 0.26117355193491676,
+    "trial_0010": 0.23324320971005363
+   }
   },
   "ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5/first8": {
    "read": 8,
@@ -63,7 +147,19 @@
    "selected": "trial_0129_r1",
    "driver_selected": "trial_0129_r1",
    "val_total_selects": "trial_0129_r1",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0129_r1",
+   "same_presigma": true,
+   "bce": {
+    "trial_0181": 0.07407025954125857,
+    "trial_0155": 0.032650291529535025,
+    "trial_0107": 0.06973717168784788,
+    "trial_0196": 0.06525486371083389,
+    "trial_0129_r1": 0.10010946864258585,
+    "trial_0148": 0.07109627327099588,
+    "trial_0001": 0.048099804168487026,
+    "trial_0097": 0.06351950589578337
+   }
   },
   "ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d4/first8": {
    "read": 8,
@@ -71,7 +167,19 @@
    "selected": "trial_0032",
    "driver_selected": "trial_0007",
    "val_total_selects": "trial_0032",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0117",
+   "same_presigma": false,
+   "bce": {
+    "trial_0071": 0.18122589777158282,
+    "trial_0168": 0.19819044782434503,
+    "trial_0074": 0.13199628225629567,
+    "trial_0117": 0.0943249803276558,
+    "trial_0053": 0.13203113342206052,
+    "trial_0007": 0.20369943314744887,
+    "trial_0032": 0.16931552915775683,
+    "trial_0050": 0.17045082400363754
+   }
   },
   "ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d4/first16": {
    "read": 16,
@@ -79,7 +187,27 @@
    "selected": "trial_0578",
    "driver_selected": "trial_1133",
    "val_total_selects": "trial_0578",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_1133",
+   "same_presigma": true,
+   "bce": {
+    "trial_0817": 0.1495023205789039,
+    "trial_0071": 0.18122589777158282,
+    "trial_0168": 0.19819044782434503,
+    "trial_0578": 0.09294647167553194,
+    "trial_0353": 0.10402751003857702,
+    "trial_0074": 0.13199628225629567,
+    "trial_0117": 0.0943249803276558,
+    "trial_1133": 0.08823265673345304,
+    "trial_0053": 0.13203113342206052,
+    "trial_0188": 0.207279308599027,
+    "trial_0689": 0.1411172690350213,
+    "trial_0617": 0.0860388383443933,
+    "trial_0007": 0.20369943314744887,
+    "trial_0990": 0.1482089489727514,
+    "trial_0032": 0.16931552915775683,
+    "trial_0050": 0.17045082400363754
+   }
   },
   "ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d5/first8": {
    "read": 8,
@@ -87,7 +215,19 @@
    "selected": "trial_0067",
    "driver_selected": "trial_0067",
    "val_total_selects": "trial_0067",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0067",
+   "same_presigma": true,
+   "bce": {
+    "trial_0149": 0.1488141237778109,
+    "trial_0084": 0.055557059349666815,
+    "trial_0188": 0.07748043599895027,
+    "trial_0044": 0.08606908223191567,
+    "trial_0169": 0.10672108800099522,
+    "trial_0067": 0.07240847338107415,
+    "trial_0075": 0.06343131417997938,
+    "trial_0083": 0.07286402205863851
+   }
   },
   "ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d5/first16": {
    "read": 16,
@@ -95,7 +235,27 @@
    "selected": "trial_0000",
    "driver_selected": "trial_0000",
    "val_total_selects": "trial_0000",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0000",
+   "same_presigma": true,
+   "bce": {
+    "trial_0939": 0.08727946537692333,
+    "trial_0149": 0.1488141237778109,
+    "trial_0084": 0.055557059349666815,
+    "trial_0188": 0.07748043599895027,
+    "trial_0044": 0.08606908223191567,
+    "trial_0169": 0.10672108800099522,
+    "trial_0356": 0.09951966902735876,
+    "trial_0123": 0.023011284170934232,
+    "trial_0067": 0.07240847338107415,
+    "trial_0075": 0.06343131417997938,
+    "trial_0047": 0.06583881814913184,
+    "trial_1195": 0.040419743294478394,
+    "trial_1249": 0.16177021584462636,
+    "trial_0083": 0.07286402205863851,
+    "trial_0000": 0.026022072532214224,
+    "trial_0740": 0.07904588582459837
+   }
   },
   "ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4/first8": {
    "read": 8,
@@ -103,7 +263,19 @@
    "selected": "trial_0027",
    "driver_selected": "trial_0091",
    "val_total_selects": "trial_0172",
-   "same": false
+   "same": false,
+   "val_total_presigma_selects": "trial_0091",
+   "same_presigma": true,
+   "bce": {
+    "trial_0068": 0.14619952103475953,
+    "trial_0172": 0.1474528796325103,
+    "trial_0091": 0.14626427075018,
+    "trial_0027": 0.24603109110739751,
+    "trial_0185": 0.1609480203333078,
+    "trial_0018": 0.2731559954763725,
+    "trial_0148": 0.15372371581088373,
+    "trial_0059": 0.1480881383176893
+   }
   },
   "ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5/first8": {
    "read": 8,
@@ -111,7 +283,19 @@
    "selected": "trial_0047",
    "driver_selected": "trial_0111",
    "val_total_selects": "trial_0047",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0111",
+   "same_presigma": true,
+   "bce": {
+    "trial_0016": 0.032559529863647185,
+    "trial_0192": 0.030637088168077753,
+    "trial_0124": 0.05849210698852403,
+    "trial_0047": 0.037492211755306926,
+    "trial_0019": 0.052284422987213475,
+    "trial_0083": 0.03922709707785543,
+    "trial_0111": 0.037906641242443584,
+    "trial_0069": 0.06198042844062002
+   }
   },
   "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4/first8": {
    "read": 8,
@@ -119,7 +303,19 @@
    "selected": "trial_0150",
    "driver_selected": "trial_0150",
    "val_total_selects": "trial_0150",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0150",
+   "same_presigma": true,
+   "bce": {
+    "trial_0147": 0.1614341047461494,
+    "trial_0165": 0.1627576499586212,
+    "trial_0170": 0.12712035041840863,
+    "trial_0150": 0.10104202234833792,
+    "trial_0146": 0.10286584567165846,
+    "trial_0080": 0.6443854106091749,
+    "trial_0062": 0.16340292350832897,
+    "trial_0026": 0.12563754747316125
+   }
   },
   "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4/first16": {
    "read": 16,
@@ -127,7 +323,27 @@
    "selected": "trial_0150",
    "driver_selected": "trial_0150",
    "val_total_selects": "trial_0150",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0150",
+   "same_presigma": true,
+   "bce": {
+    "trial_0287": 0.10561427805077983,
+    "trial_2073": 0.5384437679740586,
+    "trial_0068": 0.2001137589904829,
+    "trial_0147": 0.1614341047461494,
+    "trial_0783": 0.17190404218126787,
+    "trial_0165": 0.1627576499586212,
+    "trial_1350": 0.6454137336259009,
+    "trial_0170": 0.12712035041840863,
+    "trial_0187": 0.15050088743191736,
+    "trial_0150": 0.10104202234833792,
+    "trial_0146": 0.10286584567165846,
+    "trial_0080": 0.6443854106091749,
+    "trial_0868": 0.13786266799434088,
+    "trial_0062": 0.16340292350832897,
+    "trial_1561": 0.5131769915024051,
+    "trial_0026": 0.12563754747316125
+   }
   },
   "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d5/first8": {
    "read": 8,
@@ -135,7 +351,19 @@
    "selected": "trial_0038",
    "driver_selected": "trial_0142",
    "val_total_selects": "trial_0038",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0142",
+   "same_presigma": true,
+   "bce": {
+    "trial_0158": 0.06823078197521681,
+    "trial_0038": 0.034739651940981275,
+    "trial_0153": 0.049888970106621855,
+    "trial_0081": 0.033034677973773796,
+    "trial_0177": 0.041682205297547625,
+    "trial_0142": 0.030630520657723537,
+    "trial_0036": 0.04007137041207898,
+    "trial_0017": 0.03250722837583453
+   }
   },
   "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d5/first16": {
    "read": 16,
@@ -143,7 +371,27 @@
    "selected": "trial_0030",
    "driver_selected": "trial_0126",
    "val_total_selects": "trial_0030",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0030",
+   "same_presigma": false,
+   "bce": {
+    "trial_0158": 0.06823078197521681,
+    "trial_0038": 0.034739651940981275,
+    "trial_0046": 0.0432057620400883,
+    "trial_0153": 0.049888970106621855,
+    "trial_0138": 0.04119138469104655,
+    "trial_0081": 0.033034677973773796,
+    "trial_0177": 0.041682205297547625,
+    "trial_0129": 0.023018193431198597,
+    "trial_0010": 0.02585007074958412,
+    "trial_0142": 0.030630520657723537,
+    "trial_0036": 0.04007137041207898,
+    "trial_0190": 0.03664690496043477,
+    "trial_0017": 0.03250722837583453,
+    "trial_0030": 0.031287110919947736,
+    "trial_0126": 0.03706824340952153,
+    "trial_0065": 0.031160411299424595
+   }
   },
   "ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4/first8": {
    "read": 8,
@@ -151,7 +399,19 @@
    "selected": "trial_0064",
    "driver_selected": "trial_0064",
    "val_total_selects": "trial_0064",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0007",
+   "same_presigma": false,
+   "bce": {
+    "trial_0024": 0.14591463165561436,
+    "trial_0167": 0.17462145966237586,
+    "trial_0039": 0.0956540369134018,
+    "trial_0064": 0.09775333112247608,
+    "trial_0035": 0.19675705947793176,
+    "trial_0176": 0.13171420564503933,
+    "trial_0007": 0.08099103670429031,
+    "trial_0048": 0.15716509518370003
+   }
   },
   "ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d5/first8": {
    "read": 8,
@@ -159,7 +419,19 @@
    "selected": "trial_0117",
    "driver_selected": "trial_0170",
    "val_total_selects": "trial_0026",
-   "same": false
+   "same": false,
+   "val_total_presigma_selects": "trial_0170",
+   "same_presigma": true,
+   "bce": {
+    "trial_0117": 0.1398759490230077,
+    "trial_0021": 0.11397802912233601,
+    "trial_0127": 0.13986858513726474,
+    "trial_0038": 0.10279866095788748,
+    "trial_0130": 0.10939527430673479,
+    "trial_0026": 0.09850572880895925,
+    "trial_0106": 0.13301441464591335,
+    "trial_0170": 0.0777119565218527
+   }
   },
   "ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4/first8": {
    "read": 8,
@@ -167,7 +439,19 @@
    "selected": "trial_0163",
    "driver_selected": "trial_0139",
    "val_total_selects": "trial_0163",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0139",
+   "same_presigma": true,
+   "bce": {
+    "trial_0123": 0.19224084243978723,
+    "trial_0197": 0.19139278934744652,
+    "trial_0139": 0.17810522359832248,
+    "trial_0003": 0.17207115772816906,
+    "trial_0028": 0.17047746967909916,
+    "trial_0163": 0.1626438109369701,
+    "trial_0015": 0.18868026170457597,
+    "trial_0173": 0.213802539585231
+   }
   },
   "ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4/first16": {
    "read": 16,
@@ -175,7 +459,27 @@
    "selected": "trial_0163",
    "driver_selected": "trial_0139",
    "val_total_selects": "trial_0163",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0139",
+   "same_presigma": true,
+   "bce": {
+    "trial_0043": 0.09710077085765079,
+    "trial_0011": 0.12574494194996078,
+    "trial_0718": 0.13685068478662288,
+    "trial_0123": 0.19224084243978723,
+    "trial_0197": 0.19139278934744652,
+    "trial_0107": 0.07841205300246656,
+    "trial_0139": 0.17810522359832248,
+    "trial_0213": 0.13789747792907292,
+    "trial_0731": 0.14139681256347103,
+    "trial_0003": 0.17207115772816906,
+    "trial_0028": 0.17047746967909916,
+    "trial_0163": 0.1626438109369701,
+    "trial_0491": 0.15570699766249163,
+    "trial_0015": 0.18868026170457597,
+    "trial_0386": 0.1245644061909843,
+    "trial_0173": 0.213802539585231
+   }
   },
   "ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5/first8": {
    "read": 8,
@@ -183,7 +487,19 @@
    "selected": "trial_0093",
    "driver_selected": "trial_0093",
    "val_total_selects": "trial_0093",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0093",
+   "same_presigma": true,
+   "bce": {
+    "trial_0093": 0.02668012379490392,
+    "trial_0177": 0.047856000093815965,
+    "trial_0059": 0.19189386972630018,
+    "trial_0058": 0.047375105212267954,
+    "trial_0174": 0.06982579636496666,
+    "trial_0114": 0.035391853919463756,
+    "trial_0199": 0.05526543793712335,
+    "trial_0144": 0.1192759791847493
+   }
   },
   "ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5/first16": {
    "read": 16,
@@ -191,7 +507,27 @@
    "selected": "trial_0098",
    "driver_selected": "trial_0093",
    "val_total_selects": "trial_0098",
-   "same": true
+   "same": true,
+   "val_total_presigma_selects": "trial_0093",
+   "same_presigma": true,
+   "bce": {
+    "trial_0014": 0.03213024443175527,
+    "trial_0093": 0.02668012379490392,
+    "trial_0177": 0.047856000093815965,
+    "trial_0059": 0.19189386972630018,
+    "trial_0045": 0.12355996985752427,
+    "trial_0058": 0.047375105212267954,
+    "trial_0142": 0.04798387769551482,
+    "trial_0098": 0.05732005256504635,
+    "trial_0066": 0.07063614076014346,
+    "trial_0174": 0.06982579636496666,
+    "trial_0073": 0.051449160260744975,
+    "trial_0114": 0.035391853919463756,
+    "trial_0199": 0.05526543793712335,
+    "trial_0034": 0.05236742339366174,
+    "trial_0144": 0.1192759791847493,
+    "trial_0178": 0.052482512700407824
+   }
   }
  }
 }
