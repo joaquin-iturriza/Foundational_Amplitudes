@@ -9,13 +9,14 @@ Per probe m = median |q - t| = median |log(|M|^2_pred/|M|^2_true)|.
 Groups, fixed by rule (design): interpolation = Daniel's relabels without b (analysis/catalog_daniel/heldout_twins.json,
 his 96 'interpolation' processes, D488); Daniel's new processes without b; our axes by what they extrapolate: more legs
 (H2, H2p5), one loop (H5, HD5), hard regions (H7E, H7c), new combinations of seen particles (H1). Probe sets and
-the b-free cut from data/embed_reach.json (embed_reach.py @0cc76d77a); a probe 'seen' by a cell's training is listed
-apart, out of its groups.
+the b-free cut from data/embed_reach.json (embed_reach.py @0cc76d77a). D834 (Joaquin 2026-12-05: "I meant
+interpolations and extrapolations that both can read"): a group holds only probes of class 'both' (every external id in
+the training, so pIDs and quantum numbers can read it); a probe 'seen' by a cell's training is listed apart.
 Per arm and group: median over probes of the 3-seed mean of log10 m (figure, with the probe-bootstrap 95% interval).
 Per catalogue and group: D = median over probes of (log10 m_pID - log10 m_QN), its paired bootstrap 95% over probes
 (10000 resamples) and the seed spread of D (std over the three seed-matched D); verdict 'differ' when the interval
 excludes 0 and |D| exceeds the seed spread, 'same' when it contains 0, else 'not resolved at 3 seeds'.
-The b processes of Daniel's held-out split (quantum-numbers-only) wait on Joaquin's answer (D646 question).
+The b processes of Daniel's held-out split are out (D646, D834).
 
     python analysis/catalog_case/interp_read.py --reads v4_qn:42=DIR --reads v4_qn:43=DIR ... (12 folders)
     python analysis/catalog_case/interp_read.py --selftest
@@ -57,7 +58,7 @@ def group_probes(reach, twins):
                 names = {n: v for n, v in pool.items() if keep(n)}
             else:
                 names = {n: v for a in axes for n, v in sets[a].items()}
-            g[k] = sorted(n for n, v in names.items() if v != "seen")
+            g[k] = sorted(n for n, v in names.items() if v == "both")   # D834: only probes both embeddings read
             g[k + "_seen"] = sorted(n for n, v in names.items() if v == "seen")
         out[c] = g
     return out
