@@ -79124,6 +79124,18 @@ entries:
       itself (hp0757, FA-jeanzay-e35e2f94, 60G, queued). So the search window does not bracket the optimum for catalog_v4
       with quantum numbers: the 4-trial search can only return the edge. Not yet read: the curves of the lr 0.00838 runs (no
       spike check done), the Daniel cells (5 start-ups PENDING Priority on Jean Zay, dan_pid lr 0.00129 running on CC).'
+  - at: '2026-12-05T02:15:20+00:00'
+    text: '2026-12-05 03:15 (owner a556dda892228b4fb): step 10 read and run. Step 8''s ended runs: FA-ccin2p3-35c23a84 (v4
+      pID lr 0.00838) COMPLETED, val_loss_no_reg -2.403 (RESULT_JSON); FA-jeanzay-e35e2f94, -77a457a0, -9eda7926 never started
+      (no log; cancelled by drive19''s move to lxplus 01:55, JZ Slurm wait ~181 h). Curves (analysis/catalog_case/lr_search_read.py
+      @d69b959b9, data/lr_search_read.json, figs/lr_search_best.png, lr_search_curves.png): catalog_v4 QN -2.233/-2.388/-2.438
+      and pID -2.227/-2.358/-2.403 at lr 0.00129/0.00419/0.00838, every best at the last validation; transient upward jumps
+      0.05-0.11 (v4 QN at 0.00838, steps 20k-67k; Daniel''s pID at 0.00129), all recovered, none late. Both catalog_v4 cells
+      sit at the window''s top, so all four searches were extended under a passed design (FIX once, then PASS): lr [c, 27c]
+      = [0.000964, 0.0260], 6 trials, waves [3,2,1] (@0ac86b7a8; sweep/extend_sweep.py on the four sweeps_local states, observations
+      kept); hp757 (0.00868) kept as the near-replicate noise d. Driver restarted: detach catcase_lr_fullT_drive20 (pid 1038983,
+      same command). Cost +46 GPU-h (8 x 5.7 h), entry ~205 against D724''s ~135. Next: read the first lxplus and JZ-60G trials''
+      s/step ~30 min after start (>0.15: drop that site from --sites).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
