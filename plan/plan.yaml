@@ -78057,6 +78057,13 @@ entries:
         100 fine_tune.lr_scale: 1.0 fine_tune.pretrained_path: ${PROJECT_DIR}/runs/ltu_pre_vb_L22/trial_0000/models/model_run0_best.pt'
       at: '2026-12-04T12:23:13+00:00'
       by: a1b6af4bfdf30dc59
+    - text: 'D820 u u~ -> d d~ g scratch V/B searches pin data.diagram_skip_loop_lines false (pre-79c1f0257 loop-line masks),
+        the same masks as their first wave (Jean Zay checkout bd1de553d) and as the fine-tune arm, whose null setting takes
+        the parent ltu_pre_vb_L22''s (recorded before the key: false)'
+      src: sweep/sweep_config_ltumk_shstd_scrvbsrch_uubar_ddbarg_qcdborn_nlo_d4.yaml:78
+      cited: 'data.diagram_skip_loop_lines: ''false'''
+      at: '2026-12-05T01:26:26+00:00'
+      by: a2c75cb206b4fb98f
     checked_by: a072882ee05cf374e
     checked_at: '2026-12-04T11:59:42+00:00'
 - id: catalog_case
