@@ -346,6 +346,9 @@ def rebuild(run_dir, role, path, n_events, event_frame=False):
             own = own_offshell_stats(run_dir)
         with open_dict(cfg):
             cfg.data.offshell_stats = own
+    if cfg.data.get("diagram_skip_loop_lines", None) is None:
+        with open_dict(cfg):   # the masks the run trained on: a run recorded before the key kept the loop lines
+            cfg.data.diagram_skip_loop_lines = bool(saved.get("diagram_skip_loop_lines", False))
     if cfg.data.get("loop_threshold_inputs", False) and cfg.data.get("loop_threshold_stats", None) is None:
         with open_dict(cfg):   # fitted on every role together, like the off-shellness columns
             cfg.data.loop_threshold_stats = saved.get("loop_threshold_stats")

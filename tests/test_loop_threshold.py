@@ -118,3 +118,31 @@ def test_propagator_leg_sets_skip_loop_lines():
         sets = propagator_leg_sets(g)
         assert len(sets) == n_tree and all(min(len(s), 4 - len(s)) == 2 for _, _, s, _ in sets)
         assert all(abs(p) == 21 for *_, p in sets)
+
+
+def test_old_runs_keep_the_loop_lines():
+    # data.diagram_skip_loop_lines false (a run recorded before the key): the bubble's two top lines come back as top
+    # "propagators" (their parallel edges are blocked together, so each carries an s-channel leg set)
+    import diagram_graphs as dg
+    try:
+        dg.SKIP_LOOP_LINES = False
+        sets = dg.propagator_leg_sets(_bubble())
+        assert sorted(abs(p) for *_, p in sets) == [6, 6, 21, 21]
+        tri = dg.propagator_leg_sets(_triangle())   # a triangle's top lines: every leg (s = 0)
+        assert sum(len(s) == 4 for _, _, s, _ in tri) == 3
+    finally:
+        dg.SKIP_LOOP_LINES = True
+
+
+def test_skip_resolution():
+    # null: on for a new run; an explicit value wins
+    import diagram_graphs as dg
+    for val, want in ((None, True), (False, False), (True, True)):
+        exp = AmplitudeExperiment.__new__(AmplitudeExperiment)
+        exp.cfg = OmegaConf.create({"data": {"diagram_skip_loop_lines": val}, "train": False})
+        try:
+            exp.init_data()
+        except Exception:   # past the flag, init_data fails on the missing rest of the config
+            pass
+        assert dg.SKIP_LOOP_LINES is want
+    dg.SKIP_LOOP_LINES = True

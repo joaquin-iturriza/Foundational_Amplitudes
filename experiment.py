@@ -634,6 +634,11 @@ class AmplitudeExperiment(BaseExperiment):
         self._internal_mass_pdgs = [int(p) for p in (self.cfg.data.get("internal_mass_pdgs", []) or [])]
         self._resonance_per_event = bool(self.cfg.data.get("resonance_per_event", False))
         self._offshell_per_event = bool(self.cfg.data.get("offshell_per_event", False))
+        # data.diagram_skip_loop_lines (plan loop_r step 11): null = on for a new run, the parent's for a warm start or
+        # fine-tune (read with its frozen stats in the recipe path; a parent recorded before the key had it off)
+        import diagram_graphs as _dg
+        _skip = self.cfg.data.get("diagram_skip_loop_lines", None)
+        _dg.SKIP_LOOP_LINES = True if _skip is None else bool(_skip)
         # data.loop_threshold_inputs (plan loop_r, D821/D828): s_cut - (m_a+m_b)^2 of the loop's massive two-line cuts
         self._loop_thr = bool(self.cfg.data.get("loop_threshold_inputs", False))
         self._loop_thr_pairs = [list(p) for p in (self.cfg.data.get("loop_threshold_pairs", []) or [])]
@@ -2066,6 +2071,10 @@ class AmplitudeExperiment(BaseExperiment):
                 f"frozen data stats were fitted with signedlog_scale_shift={_ss_stats}, "
                 f"this run sets {self._signedlog_scale_shift()}")
             LOGGER.info(f"Loaded frozen data stats from {stats_src}")
+            if self.cfg.data.get("diagram_skip_loop_lines", None) is None:
+                import diagram_graphs as _dg
+                _dg.SKIP_LOOP_LINES = bool(stats.get("diagram_skip_loop_lines", False))
+                LOGGER.info(f"diagram_skip_loop_lines {_dg.SKIP_LOOP_LINES}: the parent's (frozen stats)")
             self._frozen_loop_thr_stats = stats.get("loop_threshold_stats")
             if ft_path is not None and not self.warm_start:
                 # the off-shellness input's column stats, kept so the backbone reads a propagator's
@@ -3614,6 +3623,7 @@ class AmplitudeExperiment(BaseExperiment):
                 "tchannel_norm": getattr(self, "_tch_norm", None),
                 "offshell_stats": getattr(self, "_offshell_stats", None),
                 "loop_threshold_stats": getattr(self, "_loop_thr_stats", None),
+                "diagram_skip_loop_lines": bool(__import__("diagram_graphs").SKIP_LOOP_LINES),
                 "prepd_mean": [float(x) for x in self.prepd_mean],
                 "prepd_std":  [float(x) for x in self.prepd_std],
             }, f, indent=2)

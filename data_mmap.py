@@ -466,6 +466,14 @@ def _key_floats(x):
                                    for v in x]
 
 
+def _has_loop(path):
+    """Whether a diagram sidecar holds one-loop diagrams (tools/dump_diagrams.py writes n_loop per subprocess)."""
+    if path is None:
+        return False
+    with open(path) as f:
+        return any(sub.get("n_loop", 0) for sub in json.load(f)["subprocesses"])
+
+
 def features_key_doc(exp, names, want_offshell, sidecars):
     """What the derived per-event inputs are computed from (besides the base arrays): the target factor's
     definition and the off-shellness masks' inputs. Their standardization is the run's, at open."""
@@ -497,6 +505,10 @@ def features_key_doc(exp, names, want_offshell, sidecars):
             "internal_masses": _key_floats(getattr(exp, "_internal_mass_by_proc", None)),
             "per_shat": bool(cfg.data.get("dimensionless_inputs", False)),
         } if want_offshell else None),
+        # plan loop_r step 11: the masks of a one-loop sidecar change with diagram_graphs.SKIP_LOOP_LINES; added only
+        # where it is on and a sidecar holds loop diagrams, so every existing cache keeps its key
+        **({"loop_lines": "skip"} if want_offshell and __import__("diagram_graphs").SKIP_LOOP_LINES
+           and any(_has_loop(p) for p in sidecars) else {}),
     })
 
 
