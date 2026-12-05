@@ -76656,8 +76656,10 @@ entries:
       FA-jeanzay-22e2b7d3 FA-jeanzay-66324055 FA-jeanzay-112aabd9 FA-jeanzay-b8d30095 FA-jeanzay-44742f50 FA-jeanzay-126db0c1
       FA-jeanzay-f40e5c33 FA-jeanzay-8bed4454 FA-jeanzay-90758ed9 FA-jeanzay-ce86bd2a FA-jeanzay-4662ee89 FA-jeanzay-3c6d058f
       FA-jeanzay-48af3aae FA-jeanzay-63725d7b FA-jeanzay-06a55a87
-    '35': 'FA-ccin2p3-4729d41a FA-ccin2p3-cfc5ed38 FA-ccin2p3-0fecd543 (10^4 fine-tune best trial_1844_r1: seed 43/44 reruns
-      and eval on CC; scratch 10^4 done on Jean Zay); then collect, read, redraw'
+    '35': 'FA-ccin2p3-4729d41a FA-ccin2p3-cfc5ed38 (10^4 fine-tune seed 43/44 reruns on CC; its seed-42 eval FA-ccin2p3-0fecd543
+      done). Then: LTR_SITE=jeanzay uuddg_read.py collect (CPU job submitted, re-call reads), LTR_SITE=ccin2p3 uuddg_read.py
+      collect (CPU job for trial_1844_r1 submitted under LTR_FAM=ltumk_uuddg_ args; eval of the reruns still to submit), LTR_SITE=ccin2p3
+      train_curves.py uuddg-collect, uuddg-collapse, uuddg_read.py read, uuddg-srch-draw, hand back figures'
     '36': FA-ccin2p3-4729d41a FA-ccin2p3-cfc5ed38 FA-ccin2p3-0fecd543
   targets:
   - batch: ltuudd_vob_born
@@ -78002,7 +78004,7 @@ entries:
     '18': '2026-12-04T20:51:59+00:00'
     '31': '2026-12-04T20:44:47+00:00'
     '34': '2026-12-05T06:01:19+00:00'
-    '35': '2026-12-05T05:30:43+00:00'
+    '35': '2026-12-05T07:07:49+00:00'
     '36': '2026-12-05T05:30:45+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
