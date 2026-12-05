@@ -988,12 +988,14 @@ def totsel():
                 f = os.path.join(ROOT, "sweeps_local", sw, "driver_state.json")
                 if not os.path.exists(f):
                     continue
-                first8 = {int(t["hp_idx"]) for t in json.load(open(f))["trials"].values() if int(t["idx"]) < 8}
+                # every trial with its index: the first 8 (transfer_read.best) and, for the widened V/B searches
+                # (D791/D792), all 16
+                idx = {int(t["hp_idx"]): int(t["idx"]) for t in json.load(open(f))["trials"].values()}
                 for g in glob.glob(os.path.join(ROOT, "sweeps_local", sw, "results", "*.json")):
                     r = json.load(open(g))
-                    if int(r["hp_idx"]) in first8:
+                    if int(r["hp_idx"]) in idx:
                         files[r["result_path"]] = {"sweep": sw, "trial": os.path.basename(r["run_dir"].rstrip("/")),
-                                                   "val_loss_driver": r.get("val_loss")}
+                                                   "val_loss_driver": r.get("val_loss"), "idx": idx[int(r["hp_idx"])]}
     site_of = lambda f: "jeanzay" if f.startswith("/lustre/") else "ccin2p3" if f.startswith("/sps/") else "lxplus"
     if sys.argv[2] == "lists":   # step 28: one eval_delta run-dir list per search, for scripts/job_eval_delta.sh --list
         os.makedirs(os.path.join(HERE, "data", "totsel_lists"), exist_ok=True)
@@ -1024,13 +1026,17 @@ def totsel():
         for f, m in files.items():
             by.setdefault(m["sweep"], []).append(dict(m, **have.get(f, {})))
         out = {"src": "analysis/loop_transfer_uudd/transfer_read.py totsel report", "searches": {}}
-        for sw, ts in sorted(by.items()):
-            ok = [t for t in ts if t.get("val_total") is not None and t.get("val_loss") is not None]
-            sel = min(ok, key=lambda t: t["val_loss"])["trial"] if ok else None
-            tot = min(ok, key=lambda t: t["val_total"])["trial"] if ok else None
-            out["searches"][sw] = {"read": len(ok), "of": len(ts), "selected": sel, "val_total_selects": tot,
-                                   "same": sel == tot if ok else None}
-            print(sw, out["searches"][sw])
+        for sw, ts0 in sorted(by.items()):
+            for n in sorted({8, len(ts0)}):   # first 8, and all 16 where the search was widened
+                ts = [t for t in ts0 if t["idx"] < n]
+                ok = [t for t in ts if t.get("val_total") is not None and t.get("val_loss") is not None]
+                sel = min(ok, key=lambda t: t["val_loss"])["trial"] if ok else None
+                tot = min(ok, key=lambda t: t["val_total"])["trial"] if ok else None
+                drv = min((t for t in ts if t.get("val_loss_driver") is not None), key=lambda t: t["val_loss_driver"])["trial"]
+                out["searches"][f"{sw}/first{n}"] = {"read": len(ok), "of": len(ts), "selected": sel,
+                                                     "driver_selected": drv, "val_total_selects": tot,
+                                                     "same": sel == tot if ok else None}
+                print(sw, n, out["searches"][f"{sw}/first{n}"])
         json.dump(out, open(os.path.join(HERE, "data", "totsel_report.json"), "w"), indent=1)
         return
     fs = sorted(f for f in files if site_of(f) == sys.argv[2])
