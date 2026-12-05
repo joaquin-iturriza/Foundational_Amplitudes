@@ -81882,6 +81882,47 @@ entries:
       min in, site dropped above 0.15. Check 12: finish ~12-06 midday (v4), ~12-07 morning (Daniel). Searched for check 5:
       extend_sweep, window''s top, top/upper edge, 27c, 9c, seed spread, seed-to-seed in results.tex; plan show catalog_case;
       decisions D696 D724 D769 (precedents l.10392, l.15699, fig:ladder_transfer_all cited).'
+  - at: '2026-12-05T11:58:27+00:00'
+    question: 'Step 11 (Joaquin 2026-12-05: ''It would be nice to have a comparison for interpolation and the possible interpolations
+      with pids and QN''): on each catalogue, do quantum numbers and pIDs differ on interpolation (held-out processes made
+      of particles the training saw: Daniel''s relabels, his ''interpolation'' (D488), and new combinations of seen particles)
+      against extrapolation (more legs, one loop, hard regions, alpha_s), and which held-out processes can each embedding
+      read at all? D364: the claim that pIDs and quantum numbers behave the same, while quantum numbers in principle allow
+      arbitrary extrapolation.'
+    prior: 'dan_zeroshot_v4 (plan.yaml ~l.43024, D488): on Daniel''s 96 interpolation relabels median MSE(log|M|^2) Suprio''s
+      pIDs 0.079, shared-standardization B 0.067, DlessInOrd 0.051; on his 43 extrapolations 0.649, 0.604, 0.478 (all trained
+      on Daniel''s catalogue, different setups). extrap_explain: QN vs pID nearest-training-process ranks 9 vs 19 on H2 (results.tex).
+      llmcmp: LLoCa pooled RMSE 0.068 on his 96 relabels vs 2.116 on his 43 new. D744: keep Daniel''s ''interpolation'' probes.
+      embed_reach.py @0cc76d77a (this step, CPU): in the b-free step-6 probe sets every probe is ''seen'' or ''both'' (all
+      external ids in the training) for both trainings: no probe needs quantum numbers to be read; the BSM probes are in catalog_v4''s
+      training and outside Daniel''s mass range (200-500 GeV > his heaviest 172.5); the only qn_only probes are the 58 b processes
+      of Daniel''s held-out split for his b-free training (b unseen, its quantum numbers inside his range), dropped from the
+      comparison by D646. Searched: plan show catalog_case, results.tex (interpolation, relabel, pID, quantum-number), decisions
+      D364 D488 D634 D646 D695 D744.'
+    measure: 'No new training and no new reads for the b-free part: step 6''s zero-shot reads of the four cells (seeds 42,
+      43, 44; tools/zero_shot_parent.py per probe .npz, under step 8''s passed design) supply per probe median |log(|M|^2_pred/|M|^2_true)|
+      (m). Groups per training (embed_reach.json, dan_per_process''s relabel list): (I1) Daniel''s interpolation relabels,
+      b-free; (I2) new combinations of seen particles (H1, and Daniel''s new processes whose class is ''both''); (E) extrapolation
+      axes H2, H2p5, H5, HD5, H7E, H7c; probes ''seen'' by a training listed apart. Per arm (cell) and group: median over
+      probes of the 3-seed mean of log10 m, its 95% bootstrap over probes, and the 3-seed spread s = median per-probe std
+      of log10 m. Figure: per-arm errors on a log scale, interpolation and extrapolation groups side by side, the four arms
+      in one order; a tool analysis/catalog_case/interp_read.py (to write) over step 6''s read files; plot through tools/plot.py.
+      qn_only part only on Joaquin''s yes (D646): 58 b held-out pools of Daniel''s read by both QN cells (2 x 3 seeds x 58
+      probes, ~6 CPU/GPU-h of eval), the pID cells marked unable (ParticleTokenizer.encode raises on an unseen id).'
+    check: Step 3 (dan_on_v4.json) and dan_zeroshot_v4 show m moving 10-50x between interpolation (relabels) and extrapolation
+      groups and between catalogues, against a seed spread of 0.034-0.099 log10 (dan_on_v4_seed_spread.json); the QN-vs-pID
+      gap is the open quantity this step reads.
+    fixed: 'Everything of step 6: the four cells'' models at their searched lr, seeds 42-44, the same probe pools and the
+      same evaluation (test split, tools/zero_shot_parent.py); only the grouping of probes is new.'
+    control: Within each catalogue the pID cell is the QN cell's control (same data, same lr search, same seeds); within each
+      embedding the other catalogue.
+    seeds: 42, 43, 44 per cell (step 6's)
+    outcome: 'QN and pIDs differ on a group when the gap in median log10 m exceeds s_QN + s_pID (the measured 3-seed spreads);
+      ''behave the same'' (D364) on a group when it does not. Interpolation better than extrapolation is expected; the figure
+      reports both, per arm. qn_only (if allowed): the QN cells'' m on the b held-out against their m on the ''both'' probes,
+      with the pID cells unable to read them.'
+    sources: Joaquin's words 2026-12-05 (the ask), D364, D488, D646, D695, D744; spread threshold from the measured seed spreads
+      (step 6's design)
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
