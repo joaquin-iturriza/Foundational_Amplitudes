@@ -84,6 +84,13 @@ def test_kinds(tmp_path):
                                "exceed": np.clip(1 - eps, 0, 1).tolist(), "med_abs": 0.3}]},
         "truepred": {"kind": "truepred", "arms": {"a": {"label": "LLoCa"}}, "xlabel": r"$\ln|\mathcal{M}|^2$",
                      "records": [{"arm": "a", "edges": edges, "pred": [5] * 20, "truth": [6] * 20}]},
+        # a density arm (many events as a shaded 2D histogram) under a line
+        "panels": {"kind": "panels", "arms": {"ev": {"label": "events", "color": "grey", "density": True},
+                                              "l": {"label": "fit", "marker": None}},
+                   "records": [{"panel": 0, "arm": "ev", "x": float(a), "y": float(b)}
+                               for a, b in np.random.default_rng(0).normal(size=(500, 2))]
+                   + [{"panel": 0, "arm": "l", "x": -2.0, "y": -2.0}, {"panel": 0, "arm": "l", "x": 2.0, "y": 2.0}],
+                   "panels": [{"label": "x"}], "xlabel": r"$x$", "ylabel": r"$y$"},
     }
     for k, s in specs.items():
         base = draw(s, str(tmp_path / k))

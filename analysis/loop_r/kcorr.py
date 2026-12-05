@@ -138,7 +138,9 @@ def read():
 def plot():
     _scatter("K", "kcorr_lnvb_lnk", r"$\ln K$")
     if all("K_sw" in r for r in json.load(open(OUT))["runs"].values()):
-        _scatter("K_sw", "kcorr_lnvb_lnksw", r"$\ln K_{\rm sw}$")
+        # K and K_sw side by side on the same events, two processes a canvas (2x2 at most)
+        _scatter(("K", "K_sw"), "kcorr_lnvb_lnksw_tt", None, ORDER[:2], (2, "lower right", 0.5))
+        _scatter(("K", "K_sw"), "kcorr_lnvb_lnksw_qq", None, ORDER[2:], (1, "lower right", 0.45))
         _spread()
 
 
@@ -171,26 +173,41 @@ def _draw(spec, tag):
 ORDER = ["kit_ee_tt", "gg_ttbar_nlo", "uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"]
 
 
-def _scatter(key, tag, xlabel):
+def _scatter(key, tag, xlabel, procs=None, legend=(0, "lower right")):
+    """ln|V/B| against ln K per event, events as a shaded 2D histogram (the bulk's density reads) under the slope-1
+    and least-squares lines. key "K": one panel per process. key ("K", "K_sw"): a row per process of procs, ln K left
+    and ln K_sw right on the same events and the same y range (at most two processes: a 2x2 canvas)."""
     D = json.load(open(OUT))["runs"]
+    keys = (key,) if isinstance(key, str) else key
+    procs = procs or ORDER
+    xl = {"K": r"$\ln K$", "K_sw": r"$\ln K_{\rm sw}$"}
+    arms = {"ev": {"label": "events", "color": "grey", "density": True},
+            "one": {"label": r"$\ln|V/B|=\ln K+c$", "color": "red", "marker": None, "line": "--", "lw": 1.4},
+            "fit": {"label": "least-squares line", "color": "blue", "marker": None, "line": "-", "lw": 1.4}}
     recs, panels = [], []
-    # the lines first and thin, the events drawn over them: on KIT most events lie on the slope-1 line and were hidden
-    arms = {"one": {"label": r"$\ln|V/B|=%s+c$" % xlabel.strip("$"), "color": "red", "marker": None, "line": "--", "lw": 1.0},
-            "fit": {"label": "least-squares line", "color": "blue", "marker": None, "line": "-", "lw": 1.0},
-            "ev": {"label": "events", "color": "grey", "marker": ".", "line": "", "ms": 1.0}}
-    for i, k in enumerate(ORDER):
-        _, y, x, _ = _arrays(D[k], key)
-        recs += [{"panel": i, "arm": "ev", "x": float(a), "y": float(b)} for a, b in zip(x, y)]
-        g = np.linspace(x.min(), x.max(), 2)
-        c = float(np.median(y - x))
-        recs += [{"panel": i, "arm": "one", "x": float(t), "y": float(t + c)} for t in g]
-        if np.std(x) > 0:
-            sl, ic = np.polyfit(x, y, 1)
-            recs += [{"panel": i, "arm": "fit", "x": float(t), "y": float(sl * t + ic)} for t in g]
-        panels.append({"label": PNAME[k], "ylabel": r"$\ln|V/B|$"})
+    for p in procs:
+        ys = []
+        for k in keys:
+            i = len(panels)
+            _, y, x, _ = _arrays(D[p], k)
+            recs += [{"panel": i, "arm": "ev", "x": float(a), "y": float(b)} for a, b in zip(x, y)]
+            g = np.linspace(x.min(), x.max(), 2)
+            c = float(np.median(y - x))
+            recs += [{"panel": i, "arm": "one", "x": float(t), "y": float(t + c)} for t in g]
+            if np.std(x) > 0:
+                sl, ic = np.polyfit(x, y, 1)
+                recs += [{"panel": i, "arm": "fit", "x": float(t), "y": float(sl * t + ic)} for t in g]
+            panels.append({"label": PNAME[p], "ylabel": r"$\ln|V/B|$", "xlabel": xl[k] if len(keys) > 1 else xlabel})
+            ys += [d["y"] for d in recs if d["panel"] == i]
+        lo, hi = min(ys), max(ys)
+        room = legend[2] if len(legend) > 2 and legend[0] // len(keys) == procs.index(p) else 0.05
+        for pn in panels[-len(keys):]:   # a row's panels on one y range: the same events, every line in it
+            pn["ylim"] = [lo - room * (hi - lo), hi + 0.15 * (hi - lo)]   # room: below the events for the legend, above for the process label
+    if len(keys) > 1:
+        arms["one"]["label"] = r"$\ln|V/B|=\ln K+c$, $\ln K_{\rm sw}+c$"
     spec = {"kind": "panels", "out": os.path.join(HERE, "figs", tag), "records": recs, "arms": arms,
-            "panels": panels, "ncols": 2, "sharey": False, "xlabel": xlabel, "legend": "lower right",
-            "legend_panel": 0, "panel_loc": "upper left"}
+            "panels": panels, "ncols": len(keys) if len(keys) > 1 else 2, "sharey": False, "xlabel": xlabel,
+            "legend": legend[1], "legend_panel": legend[0], "panel_loc": "upper left"}
     _draw(spec, tag)
 
 
