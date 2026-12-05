@@ -77863,6 +77863,20 @@ entries:
       bests for loop_r steps 2/5 (lr, batch): u u~ -> d d~ 9.24e-3/12, 6.36e-3/39, 2.95e-3/31, 4.25e-3/24, 5.88e-3/78; Z Z
       1.46e-3/12, 6.12e-4/39, 2.15e-3/31, 7.12e-3/24, 3.77e-3/78; g g -> t t~ 3.90e-3/12, 1.43e-2/9, 3.56e-2/31 (edge), 4.38e-3/98,
       9.22e-3/78 (D_train 10^2..10^4).'
+  - at: '2026-12-05T05:03:10+00:00'
+    text: '2026-12-05 ~07:10 CET (owner a299008e39f22169b): D820 u u~ -> d d~ g, searched cells read at 10^2..10^3.5 (uuddg_read.py
+      read @d004e62ef, data/uuddg_read.json; seed 42 best + reruns s43/s44, eval_delta on Jean Zay, 54/60 collected, 10^4
+      pending). Test med|ln(|V_pred|/|V_true|)| 3-seed median [min-max], fixed lr (D785) -> searched: scratch V/B 10^2 0.623
+      -> 0.556[0.433-0.586], 10^2.5 0.373 -> 0.383, 10^3 0.243 -> 0.090[0.088-0.091], 10^3.5 0.127 -> 0.028[0.026-0.029];
+      fine-tune V/B from one-loop 2->2: 0.631 -> 0.657, 0.631 -> 0.288[0.249-0.315], 0.347 -> 0.083[0.079-0.092], 0.106 ->
+      0.025[0.022-0.028]. Searched over fixed beyond the larger seed band: scratch at 10^3 (2.71, band 1.13), 10^3.5 (4.6,
+      1.24); fine-tune at 10^2.5 (2.2, 1.26), 10^3 (4.16, 1.49), 10^3.5 (4.27, 1.34); within at 10^2 both and scratch 10^2.5.
+      Arms after the search: scratch/fine-tune 0.85, 1.33 (beyond for fine-tune, band 1.26), 1.08, 1.12 at 10^2..10^3.5. Collapse
+      (train_curves.py uuddg-collapse, data/uuddg_collapse.json): kept checkpoint at best_step/T 0.14-0.24 (scratch d4/d5),
+      0.32-0.39 (d6), 0.66-0.71 (d7); fine-tune 0.03-0.06 (d4), 0.22-0.35 (d5/d6), 0.60-0.71 (d7); kept/min mu-MSE 1.02-1.56;
+      no run meets both collapse bars (< 0.43 of T and > 1.77x), against 3 of 30 fixed-lr runs; the NLL still rises after
+      its minimum by 2.4-23000 nats (largest at 10^2). 10^4: widened searches final (scratch best trial_0565 lr 0.0115 B 78;
+      fine-tune trial_1684 lr 0.00985 B 78, 15/16 with trial 10 requeued after a GPU fault, E17478).'
   handoff:
     state: '2026-12-04 ~20:35 CET (owner ac044ec2798a834a9, closing at ~252k context). (1) u u~ -> d d~ g on the mixture pool
       (D782, D785, Joaquin''s go 2026-12-04 ''then the ddg one loop can start if hasn''t already''): 30 runs (scrvb/ftLvb
