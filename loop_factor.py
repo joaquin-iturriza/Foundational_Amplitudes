@@ -48,7 +48,7 @@ def colour_matrix(pdg):
         M = _UUDD
     else:
         raise ValueError(f"data.target_loop_factor: {list(pdg)} has several colour structures; U_dl needs "
-                         "colour-correlated Borns, which no pool carries")
+                         "the pool's colour-correlated Borns <pool>.cc_born.npy (tools/colour_born.py)")
     assert np.allclose(M.sum(1), 0), "colour conservation"
     return col, M
 
@@ -57,7 +57,33 @@ def colour_matrix(pdg):
 _VECTORS = {22, 23, 24}
 
 
-def loop_factor(particles, pdg_ids, soft_x0=None, forward=False):
+def cc_matrix(pdg, cc, cc_legs):
+    """(indices of the massless coloured legs, per-event <T_I.T_J>/B among them (N, n, n)) from a pool's
+    colour-correlated Borns (tools/colour_born.py: cc (N, n_col, n_col) over the coloured legs cc_legs, massive ones
+    too, in row order). Checked on input: colour conservation sum_J <T_I.T_J> = 0 and the Casimirs on the diagonal,
+    per event; where loop_factor has a closed form, the sidecar must equal it."""
+    cc = np.asarray(cc, np.float64)
+    legs = [int(x) for x in cc_legs]
+    assert legs == [i for i, p in enumerate(pdg) if abs(int(p)) in (1, 2, 3, 4, 5, 6, 21)], \
+        f"data.target_loop_factor: cc_legs {legs} are not the coloured legs of {list(pdg)}"
+    assert cc.ndim == 3 and cc.shape[1:] == (len(legs), len(legs)), f"cc of shape {cc.shape} for legs {legs}"
+    cas = np.array([CA if abs(int(pdg[i])) == 21 else CF for i in legs])
+    # 1e-8: the sidecar's own write bar is 1e-10 (tools/colour_born.py TOL)
+    assert np.abs(cc.sum(-1)).max() < 1e-8, "data.target_loop_factor: cc_born violates colour conservation"
+    assert np.abs(np.diagonal(cc, axis1=1, axis2=2) - cas).max() < 1e-8, "data.target_loop_factor: cc_born Casimirs"
+    sel = [k for k, i in enumerate(legs) if _massless_type(pdg[i])]
+    col = [legs[k] for k in sel]
+    M = cc[:, sel][:, :, sel]
+    try:
+        ccol, closed = colour_matrix(pdg)
+    except ValueError:
+        return col, M
+    assert ccol == col and np.abs(M - closed).max() < 1e-8, \
+        f"data.target_loop_factor: cc_born of {list(pdg)} differs from loop_factor's closed form"
+    return col, M
+
+
+def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_legs=None):
     """K = sqrt(1 + U^2) per event; particles (N, 4n) flat four-momenta, incoming legs first; pdg_ids (N, n), one
     process per pool (the colour matrix is read from the first row). soft_x0 (data.target_loop_factor_soft_x0): for a
     q q~ g Born, add the one-loop soft current's cross term (Catani-Grazzini, hep-ph/0007142), the part of the soft
@@ -70,7 +96,10 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False):
     colourless vector bosons (quark exchange), U += C_F (L^2 - 3L), L = ln(s_hat/min(|t|,|u|)) (L^2: fitted 1.27-1.40
     against C_F; L: fitted -2.7 to -3.4 against -4, the Z mass;
     hep-ph/0201274, hep-ph/0201240); u u~ -> d d~, U += (7/6) ln^2(s_hat/|t|), the excess of V/B - U_dl over the
-    t-side limit (fitted 1.12-1.25; hep-ph/0010212)."""
+    t-side limit (fitted 1.12-1.25; hep-ph/0010212).
+    cc, cc_legs (plan loop_r step 8): the pool's colour-correlated Borns, row-aligned (experiment._cc_born_of_pool):
+    U_dl takes <T_I.T_J>/B per event from them (cc_matrix), which a Born with several colour structures needs; where
+    the closed form exists the two must agree."""
     p = np.asarray(particles, np.float64).reshape(len(particles), -1, 4)
     pdg = np.asarray(pdg_ids)
     assert (pdg == pdg[0]).all(), "data.target_loop_factor: one process per pool"
@@ -79,7 +108,11 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False):
     U = np.zeros(len(p))
     L = lambda I, J: np.log(s / np.abs(2 * _dot(p[:, I], p[:, J])))
     top = 6 in pdg and -6 in pdg
-    col, M = ([], None) if top else colour_matrix(pdg)
+    col, M = ([], None) if top else colour_matrix(pdg) if cc is None else cc_matrix(pdg, cc, cc_legs)
+    if M is not None and M.ndim == 3:
+        assert len(M) == len(p), f"data.target_loop_factor: cc_born has {len(M)} rows, the pool {len(p)}"
+    else:
+        M = None if M is None else np.broadcast_to(M, (len(p),) + M.shape)
     # shortcut: with a top pair only q q~ / g g / colourless beams -> t t~ (+ colourless), whose massless pair log
     # ln(s_hat/s_12) is 0; a top pair with massless coloured finals needs massive colour correlations, refused
     assert not top or all(_massless_type(x) is None for x in pdg[2:]), \
@@ -87,7 +120,7 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False):
     for a, I in enumerate(col):
         for b, J in enumerate(col):
             if a != b:
-                U += M[a, b] * L(I, J) ** 2 / 2
+                U += M[:, a, b] * L(I, J) ** 2 / 2
     ty = [_massless_type(pdg[i]) for i in col]
     if soft_x0 is not None and sorted(ty) == ["g", "q", "q"]:
         g = col[ty.index("g")]

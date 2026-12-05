@@ -2218,9 +2218,12 @@ class AmplitudeExperiment(BaseExperiment):
                     if (bool(self.cfg.data.get("target_loop_factor", False))
                             and "_loop_" not in os.path.basename(paths[role][name])):   # loop-induced: no Born, no K
                         # plan loop_r (D805): V/B over K = sqrt(1 + U^2), U the closed-form one-loop logs (loop_factor.py)
+                        # a Born with several colour structures reads its colour-correlated Borns (plan loop_r step 8)
+                        _cc_legs, _cc = self._cc_born_of_pool(paths[role][name], amplitudes.shape[0])
                         _loopK = loop_factor(particles, pdg_ids,
                                              soft_x0=self.cfg.data.get("target_loop_factor_soft_x0", None),
-                                             forward=bool(self.cfg.data.get("target_loop_factor_forward", False)))[:, None]
+                                             forward=bool(self.cfg.data.get("target_loop_factor_forward", False)),
+                                             cc=_cc, cc_legs=_cc_legs)[:, None]
                         amplitudes = amplitudes / _loopK
                 if bool(self.cfg.data.get("target_times_beta", False)):
                     # kit_benchmark step 6 (Coulomb rise, target side): the one-loop virtual times the top pair's beta,
@@ -3580,6 +3583,24 @@ class AmplitudeExperiment(BaseExperiment):
         assert b.shape[0] == n, f"data.target_over_born: {bp} has {b.shape[0]} rows, the pool {n}"
         assert np.all(np.isfinite(b)) and np.all(b > 0), f"data.target_over_born: non-positive Born in {bp}"
         return b
+
+    @staticmethod
+    def _cc_born_of_pool(pool, n):
+        """(coloured legs, the first n rows (n, n_col, n_col)) of a one-loop pool's colour-correlated Borns
+        <M0|T_I.T_J|M0>/|M0|^2 (tools/colour_born.py, plan loop_r step 8), (None, None) when the pool has none (the
+        closed form of loop_factor, or its refusal, then applies). Refused, as the Born sidecar, when its record names
+        another pool or its rows are not the pool's."""
+        cp = pool[:-len(".npy")] + ".cc_born.npy" if pool.endswith(".npy") else pool + ".cc_born.npy"
+        if not os.path.exists(cp):
+            return None, None
+        assert os.path.exists(cp + ".json"), f"data.target_loop_factor: {cp} has no identity record {cp}.json"
+        rec = json.load(open(cp + ".json"))
+        assert list(rec["pool_identity"]) == list(pool_identity(pool)), \
+            f"data.target_loop_factor: {cp} was computed on another pool than {pool}"
+        cc = np.load(cp, mmap_mode="r")
+        assert cc.shape[0] == rec["n_rows"] == np.load(pool, mmap_mode="r").shape[0] and cc.shape[0] >= n, \
+            f"data.target_loop_factor: {cp} has {cc.shape[0]} rows (record {rec['n_rows']}), the pool {n}"
+        return rec["legs"], np.asarray(cc[:n], dtype=np.float64)
 
     def _save_data_stats(self, stats_path, mom_div, amp_trafos, per_dataset):
         """Write the frozen data statistics (data_stats.json) a resume / fine-tune / rebuild reloads."""

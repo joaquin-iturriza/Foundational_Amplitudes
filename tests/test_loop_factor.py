@@ -76,6 +76,62 @@ def test_several_colour_structures_refused():
         loop_factor(p.reshape(5, -1), np.tile([2, -2, 1, -1, 21], (5, 1)))
 
 
+def _closed(pdg):
+    from loop_factor import colour_matrix
+    return colour_matrix(pdg)
+
+
+@pytest.mark.parametrize("pdg,n_fin", [([2, -2, 1, -1], 2), ([11, -11, 2, -2, 21], 3)])
+def test_cc_reproduces_closed_form(pdg, n_fin):
+    """fed its own closed-form matrix as per-event colour-correlated Borns, U_dl (hence K) is the closed form's"""
+    p = _massless(np.random.default_rng(5), 20, n_fin).reshape(20, -1)
+    ids = np.tile(pdg, (20, 1))
+    col, M = _closed(pdg)
+    k_cc = loop_factor(p, ids, cc=np.broadcast_to(M, (20,) + M.shape), cc_legs=col)
+    assert np.allclose(k_cc, loop_factor(p, ids), rtol=1e-13) and (k_cc > 1).any()
+
+
+def test_cc_conservation_checked():
+    col, M = _closed([2, -2, 1, -1])
+    cc = np.tile(M, (4, 1, 1))
+    cc[2, 0, 1] += 1e-3   # one event off colour conservation
+    with pytest.raises(AssertionError, match="colour conservation"):
+        loop_factor(_massless(np.random.default_rng(6), 4, 2).reshape(4, -1), np.tile([2, -2, 1, -1], (4, 1)),
+                    cc=cc, cc_legs=col)
+
+
+def _valid_cc(rng, cas):
+    """a symmetric matrix with the Casimirs on the diagonal and colour-conserving rows (least-norm off-diagonals around
+    a random point), as a sidecar of a Born with several colour structures would hold"""
+    n = len(cas)
+    pairs = [(i, j) for i in range(n) for j in range(i + 1, n)]
+    A = np.zeros((n, len(pairs)))
+    for k, (i, j) in enumerate(pairs):
+        A[i, k] = A[j, k] = 1
+    x0 = rng.normal(size=len(pairs))
+    x = x0 + np.linalg.lstsq(A, -np.asarray(cas) - A @ x0, rcond=None)[0]
+    M = np.diag(cas).astype(float)
+    for k, (i, j) in enumerate(pairs):
+        M[i, j] = M[j, i] = x[k]
+    return M
+
+
+def test_four_coloured_legs_with_cc():
+    """u u~ -> d d~ g: refused without its colour-correlated Borns, read from them with them (per event)"""
+    rng = np.random.default_rng(7)
+    p = _massless(rng, 6, 3).reshape(6, -1)
+    pdg = [2, -2, 1, -1, 21]
+    cas = [4 / 3] * 4 + [3.0]
+    cc = np.stack([_valid_cc(rng, cas) for _ in range(6)])
+    K = loop_factor(p, np.tile(pdg, (6, 1)), cc=cc, cc_legs=[0, 1, 2, 3, 4])
+    q = p.reshape(6, -1, 4)
+    dot = lambda a, b: a[..., 0] * b[..., 0] - (a[..., 1:] * b[..., 1:]).sum(-1)
+    s = dot(q[:, 0] + q[:, 1], q[:, 0] + q[:, 1])
+    U = sum(cc[:, i, j] * np.log(s / np.abs(2 * dot(q[:, i], q[:, j]))) ** 2 / 2
+            for i in range(5) for j in range(5) if i != j)
+    assert np.allclose(K, np.sqrt(1 + U ** 2), rtol=1e-12)
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
 
