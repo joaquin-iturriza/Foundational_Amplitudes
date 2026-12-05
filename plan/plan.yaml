@@ -90573,6 +90573,19 @@ entries:
       on the 2-step threshold-input run lists preds_test.npz, preds_train.npz, preds_val.npz. Step 5''s 30-run batch is ready
       (design rev 3 passed ~17:55), not yet submitted. Step 12 moved CC -> Jean Zay (46 CC copies cancelled PENDING, waits
       repointed).'
+  - at: '2026-12-05T17:00:28+00:00'
+    text: '2026-12-05 ~19:20 CET (owner ae82e6b56c7921f7b). Step 12 KIT ladder read, outcome (a): K helps at every setting.
+      curves.py kitladder @a77fabaea -> analysis/loop_r/data/kit_ladder_step12.json (bulk from tools/kit_zoom.py collect --site
+      jeanzay --job -> data/kit_zoom_step12.json, 30 of 30 runs, none missing; train from curves.py kittrain -> data/kit_step12_train.json).
+      KIT e+e- -> t t~, 3-seed medians of med|ln(V_pred/V_true)| on the bulk test (200000 events), V/B -> V/(BK), r = ln ratio,
+      s = larger seed spread: S0 float64 1.60e-4 -> 3.63e-5 r -1.48 s 0.29; S1 float32 1.49e-4 -> 4.64e-5 r -1.16 s 0.40;
+      S1b batch 1638 1.54e-4 -> 4.37e-5 r -1.26 s 0.61; S2 1e4 events 1.34e-4 -> 3.95e-5 r -1.22 s 0.33; S3 sign head + inputs
+      8.41e-5 -> 3.24e-5 r -0.95 s 0.53. Train (2000 events) the same within 0.12 in r. S0 reproduces step 11 at 3 seeds (step
+      11 seed 42: R 0.23). No setup difference removes K''s gain; per the design''s branch (a) the cause is the pools'' K
+      content (standardized-target spread ratio 0.40 on KIT against 0.96-1.11 on ours, spread_step2.json); step 10 keeps K
+      only on pools whose target spread falls under K beyond the seed band. The S0 seed-42 pair was copied CC -> Jean Zay
+      (site copy, E18738) so the ladder reads on one site. Figure figs/m12_kitladder.png. The float64 pairs on our pools (branch
+      d) are not read yet: their eval_delta goes next (m12_eval.sh).'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
