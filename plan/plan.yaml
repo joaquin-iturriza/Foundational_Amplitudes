@@ -89104,6 +89104,69 @@ entries:
       K-range logging (K off here) and the sigma stage for heterosc_mu_only (unused), so the rerun control is the step-2 setup
       at TF32 off; HETEROSC loss; numbers in matched_step2.json @3adaaf205 confirmed (step12 median ln rho 1.445 vs control
       0.039, half-width 0.167; vbk_vs_vb W_2mt mean_s 0.639).'
+  - at: '2026-12-05T11:59:46+00:00'
+    question: 'Revision after the design reviewer''s FIX of ~13:05 on step 5, extended to step 2''s next attempt. These are
+      two matched tests at TF32 off (D829, D830), under D824/D825. (A) Step 5 (D821: ''The internal thresholds may not be
+      easily divided out, but they could be passed as inputs where they matter? Like we do the offshellness?''): on u u~ ->
+      d d~ one-loop, does the input s - 4 m_t^2 (data.loop_threshold_inputs=true) lower the trained V/B error in the 2 m_t
+      window without raising it in the bulk? (B) Step 2 (D828 ''Yes, that''s perfect, move on with that then''), after ''level''
+      at the V/B baselines'' HPs: does target V/(BK) beat V/B best against best? The K arm gets the same lr search the V/B
+      baselines had, and its best HPs are rerun at 3 seeds. The control is the V/B baselines'' best HPs rerun at TF32 off,
+      3 seeds. The TF32-on V/B runs of step 2 are shown beside them.'
+    prior: 'Step 12 YES (finding 2026-12-05 ~13:30): the median of ln(med_W/med_N) is 1.45, against the control window''s
+      0.04 (half-width 0.17). Step 2 at the V/B HPs, mean ln ratio against the seed spread: d d~ -0.03 vs 0.83, Z Z +0.95
+      vs 1.05, t t~ -0.34 vs 1.09, all level (matched_step2.json @3adaaf205). The K forward term is on for Z Z (test K median
+      2.94). Step 11 KIT t t~: V/(BK) better in the bulk 0.23x, at threshold 0.015x and at 45 TeV 0.028x (float64). The V/B
+      baselines are loop_transfer_uudd''s widened lr searches, sweep/sweep_config_ltumk_shstd_scrvb_<proc>_d<k>.yaml: 9 with
+      16 trials, 6 with 8, run with TF32 on. docs/results.tex sec:tf32-eval: TF32 changes the models; sec:tf32-a100: these
+      runs are data-bound. Searched results.tex, plan show loop_r and site decisions (threshold input, loop_threshold, 2 m_t,
+      (V/B)/K, target_loop_factor, scrvbk): no trained threshold-input run and no K-arm lr search exist.'
+    measure: 'Per run, med|ln(V_pred/V_true)| on the test events, with V_true/B from the pool row, in the bulk and per region
+      (matched.py read). (A) adds W_2mt, the window [335,355) GeV. Per D: ln of the arm''s 3-seed median over the control''s
+      3-seed median. Pooled over the 5 D: mean r against the mean seed spread s (compare() in matched.py, step 2''s bar).
+      val_loss_no_reg is shown beside it. (A) arms: lr_m5_vbthr and the control lr_m5_vb (chunks @3adaaf205). (B): the K search
+      ltumk_shstd_scrvbk_<proc>_d<k> picks each cell''s best lr and batch by val_loss_no_reg, as every search does. Those
+      HPs are rerun at seeds 42-44 (lr_m2k_vbk_* chunks, written by matched_runs.py from the drive state when the searches
+      end). The arm is read against lr_m2t_vb_* (the V/B baseline''s best HPs at TF32 off, 45 runs, chunks committed with
+      this design), with the TF32-on lr_m2_vb_* drawn beside as a third line. Figures: per process, med|ln| against D_train
+      with all arms, per-region errors at d4 and d8, and true-against-predicted distributions; (A) also the 10-GeV bins around
+      345 GeV for both arms.'
+    check: '(A) Step 12: the window error is 4.3x its neighbours, 8.5 noise half-widths, and step 2''s W_2mt seed spread is
+      mean_s 0.64; a removal of the cusp moves r by up to -1.45. (B) The same target change moved KIT errors 4-70x (step 11).
+      On our pools the K arm at the V/B HPs differs from V/B by up to 17.6x (Z Z d4) and 0.22x (t t~ d4), so the measure moves
+      with the target. Launch path: (A) CPU check ccj_ebb6e140cd7c (detach m5_cpucheck2, job_config_smoke.sh d6 with the threshold
+      line, 20 steps, at f12a2c48b7, after 5465c2b5f and f41a2be5e). (B) the K target''s launch path ran in step 2''s 45 K
+      runs. The search configs differ from the V/B searches only in sweep_name, the K flags, diagram_skip_loop_lines=false
+      (the V/B searches ran at that behaviour, before 79c1f0257) and allow_tf32=false. TF32 off is read in each batch''s first
+      job log (''TF32 matmul=False'').'
+    fixed: '(A) Everything of lr_m2_vb_uubar_ddbar: the config, the best lr and batch, the steps, diagram_skip_loop_lines=false
+      and the seeds; only data.loop_threshold_inputs differs. (B) The search: the V/B search''s config, space (lr in its widened
+      window, batch in {31,125,500}), n_trials (16 or 8 as its V/B sibling), steps and seed. TF32 off everywhere. Wall: the
+      measured run time on Jean Zay A100 is ~4 min (lr_m2_vb_uubar_ZZ_nlo_d4 06:47:30-06:51:39, lr_m2_vb_uubar_ddbar_qcdborn_nlo_d8
+      07:08:20-07:12:24), and runs are data-bound (sec:tf32-a100), so TF32 off should change little. Target 0.1 h a run; --hdr=--time=00:20:00
+      per run job (one run per job, scripts/job_seed_batch.sh); search trials --hours 0.3 (the configs'' cluster.time 00:18).
+      Disk: ~2.3 MB a run (step 3''s measured run dir) plus ~2 MB eval_delta output: 75 runs + 192 trials ~1.1 GB, against
+      the site''s free disk read at submission (5277 GB on Jean Zay at 12:12). No new memmap cache: data.require_cache=false,
+      pools loaded in memory. Layout: site pick FA --jobs N for each batch, sent whole in one wave (75 run jobs; the searches
+      through drive.py in their 3,3,2 waves, with --parallel per cell as site pick offers).'
+    control: '(A) lr_m5_vb_*, rerun beside the arm at TF32 off. (B) lr_m2t_vb_*, the V/B baselines'' best HPs at TF32 off,
+      3 seeds: the precision-matched control, not a redo of the V/B search (D830). The TF32-on lr_m2_vb_* is shown beside
+      it, not compared against.'
+    seeds: '42, 43, 44 for every rerun (lr_m5_*, lr_m2t_vb_*, lr_m2k_vbk_*), as step 2''s cells. Search trials: the config''s
+      seed 42.'
+    outcome: '(A) YES: in W mean r < -s and in the bulk mean r <= s; the input goes into step 10 where a pool shows a threshold.
+      NO at the baseline HPs (W level or worse, or bulk worse beyond s): the feature rule''s next attempt. That is the same
+      single-fidelity DyHPO lr search for the threshold arm at each D (the scrvb d d~ configs plus data.loop_threshold_inputs=true,
+      TF32 off, 16 or 8 trials as each V/B sibling: 64 trials), its best rerun at 3 seeds and read against lr_m5_vb, best
+      against best. Only a NO there drops the input. (B) YES per process: mean r < -s in the bulk and no region worse beyond
+      s; this feeds step 10. NO or level: reported with the figures as the K target''s answer on these pools at matched precision,
+      the KIT result standing apart. Cost at 0.1 h a run (measured ~4 min, with room): (A) 30 runs ~3 GPU-h, its NO branch
+      64 trials + 15 reruns ~8 GPU-h; (B) 192 trials + 45 K reruns + 45 controls ~28 GPU-h. Total ~39 GPU-h; at the earlier
+      conservative 0.29 h a run ~113, which would be checked against the first jobs'' measured times before the searches go.
+      Each batch is under 100 GPU-h (D824, D825).'
+    sources: 'Bar s: the measured seed spread (matched.py compare, step 2''s passed design). Feature rule (same sweep, best
+      against best): CLAUDE.md. Precision-matched control at TF32 off: D829, D830, coordinator instruction 2026-12-05. W and
+      N: step 12''s passed design. 100 GPU-h: D824, D825. Run time: Jean Zay logs of FA-jeanzay-a7148f76 and FA-jeanzay-aca955b8.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
