@@ -78453,9 +78453,9 @@ entries:
       2026-12-04 16:40). Joaquin''s non-FA folders stay where they are.'
   owner:
     agent: a556dda892228b4fb
-    state: working
+    state: stopped
     since: '2026-12-05T02:01:13+00:00'
-    state_at: '2026-12-05T02:01:13+00:00'
+    state_at: '2026-12-05T02:16:03.741000+00:00'
     context: 203524
     context_at: '2026-12-05T02:22:35+00:00'
   findings:
@@ -86680,9 +86680,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: a38bbb23aeebc3455
-    state: stopped
+    state: working
     since: '2026-12-04T23:59:09+00:00'
-    state_at: '2026-12-05T01:26:52.983000+00:00'
+    state_at: '2026-12-05T02:22:33.279000+00:00'
     context: 195827
     context_at: '2026-12-05T01:24:47+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
@@ -86792,9 +86792,9 @@ entries:
       work; made, not asked
   owner:
     agent: a83c66806451f75de
-    state: stopped
+    state: working
     since: '2026-12-05T01:26:52+00:00'
-    state_at: '2026-12-05T01:50:02.745000+00:00'
+    state_at: '2026-12-05T02:22:34.414000+00:00'
     context: 200265
     context_at: '2026-12-05T02:01:07+00:00'
   setup:
