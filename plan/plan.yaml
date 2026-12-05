@@ -90351,6 +90351,12 @@ entries:
     units: null
     start: '2026-12-05T15:58:31+00:00'
     at: '2026-12-05T15:58:31+00:00'
+  - batch: m12_eval
+    wall_h: 0.1
+    jobs: 3
+    units: null
+    start: '2026-12-05T16:56:31+00:00'
+    at: '2026-12-05T16:56:31+00:00'
   handoff:
     state: 'Owner aecba207ada508666 closing near 280k, 2026-12-05 ~18:30 CET. (1) Figures handed back with captions (check_caption
       OK), drawn at dfe614822: figs/kcorr_lnvb_lnksw_tt.png and _qq.png (ln|V/B| against ln K left and ln K_sw right per process
