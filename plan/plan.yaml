@@ -86607,6 +86607,55 @@ entries:
       the same job. Check 3: deterministic truth; the noise is the 200-resample bootstrap spread of each fit. Searched: vob_pools,
       vob_now, kit_vb_limits, Coulomb, Sudakov, I-operator, Catani, soft current, smix, mixture pool (results.tex, the plan,
       site decisions); results.tex l.8099''s Catani-style level comparison is now in prior.'
+  - at: '2026-12-05T00:15:19+00:00'
+    question: Two truth reads in one CPU job. (a, step 4, promised to Joaquin 2026-12-05; his 'Why exactly wouldn't there
+      be another one?') Does V/B grow in the high-energy forward (Regge) limit as ln^2(s/|t|) beyond what K = sqrt(1+U^2)
+      already divides out, on u u~ -> Z Z (t-channel quark exchange, U constant, K = 1) and u u~ -> d d~ (s-channel gluon
+      Born, U_dl holds colour-correlated ln^2(s/|t|))? If yes with the closed-form coefficient, a fourth universal term joins
+      K. (b, step 3, Joaquin 2026-12-05 'Why wouldn't be able to add the factor when it matters and not when it doesn't?')
+      Does the soft current's cross term switched on by 1/(1+(x_g/0.1)^4) (loop_factor.py soft_x0 = 0.1) flatten c0 - U against
+      x_g on e+e- -> c c~ g in the soft bins without the spread the unswitched term adds at large x_g?
+    prior: 'Part 1 of this entry (design passed 2026-12-04T18:01, analysis/loop_r/data/limits.json @7f4821105): u u~ -> Z
+      Z c0 median 8.5 at |cos theta*| = 0.92 against 2.2 at |cos theta*| < 0.6 (cos_bins), read against cos theta* only, never
+      against ln(s/|t|) nor fitted; u u~ -> d d~ r_dl median 5.5 at min(|t|,|u|)/s = 0.07 against 3.4 at 0.2-0.5 (ymin bins,
+      t and u sides mixed, no fit). Soft on c c~ g: soft-window L^2 coefficient of c0 - U_dl -2.71 +- 0.64, of c0 - U_dl -
+      cross (cross term everywhere) -0.058 +- 0.012, but the unswitched term''s median rises to 38 at x_g = 0.97 (ruled out,
+      hand-off). u u~ -> Z g has no soft events (x_g >= 0.59, soft_fit n = 0). Searched results.tex, plan.yaml and site decisions
+      for Regge, reggei, forward limit, s/|t|: no earlier forward-log read. No switched-soft read exists.'
+    measure: 'analysis/loop_r/limits.py collect @f1ea341b6, one CPU job on CC (site_python), all POOLS as in part 1. (a) per
+      2->2 pool, t side (|t| < |u|) and u side apart, t = (p1-p3)^2, u = (p1-p4)^2: binned medians and 16-84% bands of c0,
+      r = c0 - U, r_dl = c0 - U_dl against L = ln(s/|t|) (resp. |u|), and y = aL^2 + bL + c least-squares fits with 200-resample
+      bootstrap std where |t|/s < 0.2 (L > 1.6), over all sqrt s and over sqrt s > 500 GeV; n of each window reported. (b)
+      on q q~ g Borns, r_dlsw = c0 - U_dl - w cross, w = 1/(1+(x_g/0.1)^4): binned against x_g over all events and over x_g
+      < 0.3 (equal-count), its soft-window (x_g < 0.1) and collinear-window fits beside r_dl and r_dls, and the spread (max
+      - min) of its binned medians against x_g.'
+    check: 'Synthetic rows locally (scratchpad t_limits.py at f1ea341b6): an injected C_F ln^2(s/min(|t|,|u|)) on Z Z kinematics
+      is recovered as a = 1.333 on both sides and both windows; constant c0 on e+e- -> u u~ and u u~ -> d d~ gives a = 0 for
+      c0, and r_dl on d d~ gives a = +2/3 on the u side (U_dl''s -(1/3)(2) L^2/... from the colour matrix), so the fit detects
+      a log of the size predicted; r_dlsw equals loop_factor.loop_factor(soft_x0=0.1) per event (np.allclose True). On existing
+      data the Z Z forward rise (8.5 against 2.2) and the switched term''s size (-2.65 in the soft L^2 coefficient) are far
+      above the bootstrap spreads (0.6 and below).'
+    fixed: 'Pools, roles and conventions of part 1 (setup record lines 1-6: c0 = stored V over the Born sidecar, mu^2 = s,
+      MadLoop finite part with poles in); C_F = 4/3, C_A = 3; forward window |t|/s < 0.2; switch x0 = 0.1 (data.target_loop_factor_soft_x0
+      as proposed).'
+    control: 'e+e- -> u u~ (ee_uu_nlo, read by the same forward code): c0 = C_F(pi^2-8) at every event, so a = 0 within 3
+      std on both sides. For (b): the c c~ g fits of r_dl and r_dls from the same job (they must reproduce part 1''s -2.71
+      and -0.058).'
+    seeds: none (truth only, deterministic)
+    outcome: '(a) Z Z: a forward log survives in V/B when a (fit on c0, both sides, both windows) is beyond 3 bootstrap std
+      from 0; it is the universal quark-Regge one when within 3 std of +C_F = 1.333 (closed form below), then it joins K as
+      U_R = C_F ln^2(s/|t_min|) for t-channel quark exchange; off both: reported with its value as process-specific, K stays.
+      d d~: U_dl holds the forward logs when r_dl''s a is within 3 std of 0 on both sides; otherwise its value is reported
+      and the colour-correlated scale traced. (b) the switched term is kept for the matched test (step 3) when r_dlsw''s soft-window
+      a is within 3 std of 0 (as r_dls''s) and its binned-median spread against x_g is no larger than r_dl''s (part 1: r_dl
+      1.33 to 18.8 over the x_g bins); otherwise the switch is redesigned (x0 or power) before any GPU run.'
+    sources: '3 std <- the bootstrap spread of each fit (200 resamples), as in part 1. +C_F for quark exchange <- one-loop
+      quark reggeization (trajectory = gluon''s with C_A -> C_F; Fadin-Sherman 1976-77, Bogdan-Fadin hep-ph/0601049) with
+      IR-pole consistency against Catani''s I-operator at mu^2 = s (hep-ph/9802439); the coefficient is being checked against
+      a published explicit one-loop q q~ -> gamma gamma finite part by a lookup agent before the result is reported (the job
+      does not read it). U_dl''s forward coefficients (t side -7/3, u side -2/3 on c0) <- the colour matrix _UUDD. x0 = 0.1
+      <- part 1''s soft-fit window. ''no larger spread'' <- Joaquin''s words: add the factor ''when it matters and not when
+      it doesn''t''.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
