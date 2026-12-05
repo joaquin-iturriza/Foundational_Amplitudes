@@ -77652,6 +77652,13 @@ entries:
       ftT 0.080/0.017/0.0029/0.0008/0.0004, ftTL 0.050/0.0082/0.0028/0.0005/0.0003; g g -> t t~ scr 0.015/0.0002/0.0001/0.0001/0.00003,
       ftT 0.0072/0.0005/0.0001/0.0001/0.0001, ftTL 0.0008/0.0003/0.0007/0.0001/0.0001. Verdicts (band = seed max/min): g g
       -> t t~ ftTL over scr beyond in 1 of 5 D, ftT over scr NO. Not yet figured.'
+  - at: '2026-12-05T00:46:10+00:00'
+    text: '2026-12-05 ~02:45 CET (owner a2c75cb206b4fb98f): D820 u u~ -> d d~ g optimisation submitted. Design passed 00:32
+      UTC after one FIX (collapse bars from sigma_check.json q10 43% / q90 1.77x; seed reruns only after a final search, D795;
+      DyHPO n_candidates 200 -> 2000 per D246, gen_transfer_pilot.py:280 @2188ef0a7). Configs sweep/sweep_config_ltumk_shstd_{scrvb,ftLvb}srch{,16k}_uubar_ddbarg_qcdborn_nlo_d{4..8}.yaml
+      @2188ef0a7 (gen_ltu_uuddg.sh --batch-search). drive ltu_uuddg_hpo_drive (log ~/.local/share/ccorch/detached/20261205-013400_ltu_uuddg_hpo_drive.log),
+      first wave on Jean Zay from 01:44 (FA-jeanzay-133510f5, -f486fae6, -37131e1e, -4d84a878, ...). ~19 GPU-h searches +
+      ~5 reruns (worst case with edge extensions ~43), under D824/D825.'
   handoff:
     state: '2026-12-04 ~20:35 CET (owner ac044ec2798a834a9, closing at ~252k context). (1) u u~ -> d d~ g on the mixture pool
       (D782, D785, Joaquin''s go 2026-12-04 ''then the ddg one loop can start if hasn''t already''): 30 runs (scrvb/ftLvb
