@@ -67,3 +67,10 @@ if __name__ == "__main__":
         if k.startswith("test_"):
             v()
     print("ok")
+
+
+def test_datasaving_parent_base_defaults_drops_case_wsd():
+    # base=defaults keeps only data.eval_subsample of the finale case's FIX (job_datasaving_parent.sh): WSD never reaches run.py
+    cmd = "site submit ccin2p3 FA scripts/job_datasaving_parent.sh --item x -- finale base=defaults tag=t lr=0.00133"
+    assert run(cmd) == []
+    assert run(cmd.replace("base=defaults ", "")) != []

@@ -386,6 +386,10 @@ def _run_text(text, args):
     (the first job argument), the arrays it names ("${NAME[@]}", two levels) and the lines outside the case that call
     run.py; an arm not found gives '' (never refused on a guess); any other script, all of it."""
     pos = [a for a in args if not a.startswith("-")]
+    if "base=defaults" in args and "KEEP+=" in text:   # job_datasaving_parent.sh keeps only data.eval_subsample of a case's FIX
+        text = re.sub(r"^(\s*FIX=\()([^)]+)\)", lambda m: m.group(1) + " ".join(
+            t for t in m.group(2).split() if t.startswith("data.eval_subsample=")) + ")", text, flags=re.M)
+        text = re.sub(r"^\s*if \[\[ .*training\.scheduler=WSD.*$", "", text, flags=re.M)   # the script's test for WSD, not a setting
     if 'MODE="$4"' in text and len(pos) > 3:   # mode branches (`if [ "$MODE" = X ]; then` .. same-indent `fi`) of other modes
         text = re.sub(r'^( *)if \[ "\$MODE" = (\w+) \]; then\n.*?^\1fi\n',
                       lambda m: m.group(0) if m.group(2) == pos[3] else "", text, flags=re.M | re.S)
