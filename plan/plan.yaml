@@ -77343,6 +77343,7 @@ entries:
   step_waits:
     '28': 'a reviewer: design-reviewer on the step 28 design; then the 28 eval jobs (lists analysis/loop_transfer_uudd/data/totsel_lists
       @b6e60f0e2) and detach ltu_totsel_lxcopy'
+    '37': detach ltu_uuddg_msesrch_drive
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -78733,6 +78734,7 @@ entries:
     '18': '2026-12-04T20:51:59+00:00'
     '31': '2026-12-04T20:44:47+00:00'
     '36': '2026-12-05T11:50:26+00:00'
+    '37': '2026-12-05T14:52:10+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
