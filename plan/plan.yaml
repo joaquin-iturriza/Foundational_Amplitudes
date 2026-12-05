@@ -71932,6 +71932,12 @@ entries:
       the lost trials are requeued at those same hps (drive.py requeue_lost keeps hp_idx). Drivers zng123_lr_widen2/zng4_lr_widen2
       (PIDs 54550/54553) stopped; restarted as zng123_lr_widen3 / zng4_lr_widen3 without --allow-jeanzay, --retry-lost --retry-failed
       on the 18 quota-killed ids: requeue logged 23:27:31, penalties removed. Events acked.'
+  - at: '2026-12-05T22:28:31+00:00'
+    text: 'Correction to the 23:30 finding and step 32''s text: the drivers'' state (sweeps_local/*/driver_state.json) holds
+      35 quota-killed Jean Zay trials across the 8 Z+ng searches: 18 ''failed'' with Errno 122 (the 12 of E19042-E19053 plus
+      FA-jeanzay-f86fb944, b11b779f, 5925b607, f384be84, 8dea0eac, e97b28e6) and 17 ''lost'' with no log (Z+1g LLoCa 3, Z+1g
+      slim 2, Z+2g LLoCa 2, Z+2g slim 2, Z+3g LLoCa 2, Z+3g slim 3, Z+4g slim 3), not 8; all 35 requeued by the 23:27 restarts.
+      Z+3g LLoCa trial 2 (FA-ccin2p3-37b5d088, diverged) keeps its penalty.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
