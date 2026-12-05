@@ -2864,7 +2864,10 @@ class AmplitudeExperiment(BaseExperiment):
                     for n in names]
         elif per_dataset and amp_trafos_pp:          # frozen stats: reload as stored
             frozen = getattr(self, "_frozen_names", None)
-            if frozen is not None and list(frozen) != list(names):
+            # a KIT dataset's role variants (<name>__hard: hard strata added, protocol B; <name>__valtest) are the same
+            # process as <name>, so a protocol-B continuation keeps its A run's transform
+            kit_proc = lambda ns: [n.rsplit("__", 1)[0] if n.endswith(("__hard", "__valtest")) else n for n in ns]
+            if frozen is not None and kit_proc(frozen) != kit_proc(names):
                 # the per-process transforms (and per-process means) are stored by position: another process set or
                 # order would take another pool's transform
                 raise ValueError("frozen stats were fitted on another process list or order "

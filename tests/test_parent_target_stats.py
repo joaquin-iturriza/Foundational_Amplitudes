@@ -147,11 +147,14 @@ def test_parent_stats_on_another_process_list_refused():
     than the one the stats record (data_stats.json "datasets") is refused, never silently given another pool's"""
     amps = _amps()
     tpp = [["log", "standardization"]] * 2
-    for names, ok in ((["a", "b"], True), (["b", "a"], False)):
-        e = _exp(); e._frozen_names = ["a", "b"]
+    for frozen, names, ok in ((["a", "b"], ["a", "b"], True), (["a", "b"], ["b", "a"], False),
+                              (["kit_ee_uug__me2"], ["kit_ee_uug__me2__hard"], True),
+                              (["kit_ee_uug__me2"], ["kit_ee_uugg__me2__hard"], False)):
+        e = _exp(); e._frozen_names = frozen
         try:
+            k = len(names)
             _method()(e, names, ["train", "val"], lambda r, n: amps[r], amps["train"], lambda n: 5, True,
-                      ["log", "standardization"], tpp, [0.0, 0.0], [1.0, 1.0])
+                      ["log", "standardization"], tpp[:k], [0.0] * k, [1.0] * k)
             assert ok, names
         except ValueError:
             assert not ok, names
