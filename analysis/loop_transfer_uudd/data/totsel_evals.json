@@ -784,5 +784,371 @@
 "val_total_rebuilt": -1.882572486506433,
 "gpu": "Tesla V100-SXM2-32GB",
 "tf32": true
+},
+"ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4__trial_0158": {
+"val_loss_rebuilt": -2.030007004737854,
+"val_total_rebuilt": -1.8856654156606965,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d5__trial_0026": {
+"val_loss_rebuilt": -1.9485305547714233,
+"val_total_rebuilt": -1.850024825962464,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d5__trial_0127": {
+"val_loss_rebuilt": -1.4823476672172546,
+"val_total_rebuilt": -1.34247908207999,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_maitre_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0056": {
+"val_loss_rebuilt": -3.976740002632141,
+"val_total_rebuilt": -3.936439169130608,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d5__trial_0130": {
+"val_loss_rebuilt": -1.303641140460968,
+"val_total_rebuilt": -1.1942458661542332,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4__trial_0146": {
+"val_loss_rebuilt": -2.2179830074310303,
+"val_total_rebuilt": -2.115117161759372,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4__trial_0068": {
+"val_loss_rebuilt": -1.9203582406044006,
+"val_total_rebuilt": -1.774158719569641,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4__trial_0167": {
+"val_loss_rebuilt": -1.2066568732261658,
+"val_total_rebuilt": -1.03203541356379,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_maitre_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0096": {
+"val_loss_rebuilt": -3.8723180294036865,
+"val_total_rebuilt": -3.8414152732439106,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0001": {
+"val_loss_rebuilt": -3.1007585525512695,
+"val_total_rebuilt": -3.0526587483827825,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_maitre_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0199": {
+"val_loss_rebuilt": -4.1583168506622314,
+"val_total_rebuilt": -4.114787512486146,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0196": {
+"val_loss_rebuilt": -2.7451822757720947,
+"val_total_rebuilt": -2.679927412061261,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4__trial_0015": {
+"val_loss_rebuilt": -1.0608535408973694,
+"val_total_rebuilt": -0.8721732791927934,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4__trial_0172": {
+"val_loss_rebuilt": -2.078446388244629,
+"val_total_rebuilt": -1.9309935086121186,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5__trial_0124": {
+"val_loss_rebuilt": -1.4329200983047485,
+"val_total_rebuilt": -1.3744279913162245,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4__trial_0010": {
+"val_loss_rebuilt": -1.7955077290534973,
+"val_total_rebuilt": -1.5622645193434437,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5__trial_0016": {
+"val_loss_rebuilt": -3.002617359161377,
+"val_total_rebuilt": -2.9700578292977298,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5__trial_0083": {
+"val_loss_rebuilt": -2.828603744506836,
+"val_total_rebuilt": -2.7893766474289805,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5__trial_0111": {
+"val_loss_rebuilt": -3.3691288232803345,
+"val_total_rebuilt": -3.331222182037891,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5__trial_0177": {
+"val_loss_rebuilt": -2.0899713039398193,
+"val_total_rebuilt": -2.0421153038460034,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4__trial_0003": {
+"val_loss_rebuilt": -1.06232488155365,
+"val_total_rebuilt": -0.8902537238254808,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4__trial_0176": {
+"val_loss_rebuilt": -1.09405118227005,
+"val_total_rebuilt": -0.9623369766250107,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5__trial_0059": {
+"val_loss_rebuilt": -1.73828786611557,
+"val_total_rebuilt": -1.5463939963892699,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5__trial_0174": {
+"val_loss_rebuilt": -1.801028311252594,
+"val_total_rebuilt": -1.7312025148876273,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4__trial_0165": {
+"val_loss_rebuilt": -2.1523571014404297,
+"val_total_rebuilt": -1.9895994514818085,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d4__trial_0085": {
+"val_loss_rebuilt": -2.208410143852234,
+"val_total_rebuilt": -2.0088158207263405,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4__trial_0026": {
+"val_loss_rebuilt": -1.9621919393539429,
+"val_total_rebuilt": -1.8365543918807816,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4__trial_0126": {
+"val_loss_rebuilt": -1.8465478420257568,
+"val_total_rebuilt": -1.706260926737741,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4__trial_0097": {
+"val_loss_rebuilt": -1.8495128154754639,
+"val_total_rebuilt": -1.5987567723732354,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4__trial_0150": {
+"val_loss_rebuilt": -2.487855553627014,
+"val_total_rebuilt": -2.3868135312786762,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4__trial_0170": {
+"val_loss_rebuilt": -2.061662197113037,
+"val_total_rebuilt": -1.9345418466946285,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d5__trial_0117": {
+"val_loss_rebuilt": -1.9627774357795715,
+"val_total_rebuilt": -1.8229014867565638,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4__trial_0091": {
+"val_loss_rebuilt": -1.781394124031067,
+"val_total_rebuilt": -1.635129853280887,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5__trial_0069": {
+"val_loss_rebuilt": -3.1690471172332764,
+"val_total_rebuilt": -3.1070666887926564,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4__trial_0001": {
+"val_loss_rebuilt": -1.8812988996505737,
+"val_total_rebuilt": -1.749385037207503,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4__trial_0163": {
+"val_loss_rebuilt": -1.207861602306366,
+"val_total_rebuilt": -1.0452177913693959,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0155": {
+"val_loss_rebuilt": -2.5880892276763916,
+"val_total_rebuilt": -2.5554389361468566,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4__trial_0142": {
+"val_loss_rebuilt": -1.7773063778877258,
+"val_total_rebuilt": -1.516132825952809,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0107": {
+"val_loss_rebuilt": -2.999046564102173,
+"val_total_rebuilt": -2.929309392414325,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0129_r1": {
+"val_loss_rebuilt": -3.4428945779800415,
+"val_total_rebuilt": -3.3427851093374557,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4__trial_0059": {
+"val_loss_rebuilt": -1.7867909669876099,
+"val_total_rebuilt": -1.6387028286699206,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5__trial_0047": {
+"val_loss_rebuilt": -3.407450318336487,
+"val_total_rebuilt": -3.36995810658118,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4__trial_0064": {
+"val_loss_rebuilt": -1.2720209956169128,
+"val_total_rebuilt": -1.1742676644944368,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d5__trial_0170": {
+"val_loss_rebuilt": -1.917323350906372,
+"val_total_rebuilt": -1.8396113943845194,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4__trial_0062": {
+"val_loss_rebuilt": -2.3588584661483765,
+"val_total_rebuilt": -2.1954555426400475,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4__trial_0123": {
+"val_loss_rebuilt": -1.1699650883674622,
+"val_total_rebuilt": -0.9777242459276749,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5__trial_0019": {
+"val_loss_rebuilt": -2.736471176147461,
+"val_total_rebuilt": -2.6841867531602475,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4__trial_0139": {
+"val_loss_rebuilt": -0.8789109587669373,
+"val_total_rebuilt": -0.7008057351686148,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4__trial_0147": {
+"val_loss_rebuilt": -2.24713933467865,
+"val_total_rebuilt": -2.0857052299325005,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0097": {
+"val_loss_rebuilt": -2.8894424438476562,
+"val_total_rebuilt": -2.825922937951873,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4__trial_0035": {
+"val_loss_rebuilt": -0.7262869477272034,
+"val_total_rebuilt": -0.5295298882492716,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0148": {
+"val_loss_rebuilt": -2.111951470375061,
+"val_total_rebuilt": -2.040855197104065,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4__trial_0148": {
+"val_loss_rebuilt": -1.7829484939575195,
+"val_total_rebuilt": -1.6292247781466358,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4__trial_0007": {
+"val_loss_rebuilt": -1.1160078048706055,
+"val_total_rebuilt": -1.0350167681663152,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5__trial_0093": {
+"val_loss_rebuilt": -2.4004571437835693,
+"val_total_rebuilt": -2.3737770199886654,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4__trial_0080": {
+"val_loss_rebuilt": -0.521392822265625,
+"val_total_rebuilt": 0.12299258834354987,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4__trial_0134": {
+"val_loss_rebuilt": -1.404889702796936,
+"val_total_rebuilt": -0.9068946950264944,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4__trial_0018": {
+"val_loss_rebuilt": -1.5818605422973633,
+"val_total_rebuilt": -1.3087045468209908,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4__trial_0185": {
+"val_loss_rebuilt": -1.2596309185028076,
+"val_total_rebuilt": -1.0986828981694998,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
+},
+"ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d4__trial_0145": {
+"val_loss_rebuilt": -1.9315180778503418,
+"val_total_rebuilt": -1.757275118882717,
+"gpu": "Tesla V100-PCIE-32GB",
+"tf32": true
+},
+"ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5__trial_0114": {
+"val_loss_rebuilt": -2.3616808652877808,
+"val_total_rebuilt": -2.326289011368317,
+"gpu": "Tesla V100-SXM2-32GB",
+"tf32": true
 }
 }
