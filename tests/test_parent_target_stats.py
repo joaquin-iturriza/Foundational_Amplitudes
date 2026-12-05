@@ -164,9 +164,9 @@ def test_target_switch_vb_declared_only():
     """An R parent's frozen stats (target_over_born false) under a V/B fine-tune are accepted only with
     fine_tune.target_switch=vb (D748); the undeclared mismatch, and the reverse V/B -> R, stay refused"""
     src = open(os.path.join(ROOT, "experiment.py")).read()
-    fn = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "check_frozen_target_over_born")
+    fns = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name in ("loop_switch", "check_frozen_target_over_born")]
     g = {}
-    exec(compile(ast.Module([fn], []), "experiment.py", "exec"), g)
+    exec(compile(ast.Module(fns, []), "experiment.py", "exec"), g)
     chk = g["check_frozen_target_over_born"]
     r_stats, vb_stats = {"target_over_born": False}, {"target_over_born": True}
     vb, r = {"target_over_born": True}, {"target_over_born": False}
@@ -186,9 +186,9 @@ def test_target_switch_vbk_declared_only():
     """A parent without data.target_loop_factor under a V/B/K fine-tune is accepted only with
     fine_tune.target_switch=vbk (from a V/B parent, or an R parent); undeclared, or K -> no K, refused (plan loop_r)"""
     src = open(os.path.join(ROOT, "experiment.py")).read()
-    fn = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "check_frozen_target_over_born")
+    fns = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name in ("loop_switch", "check_frozen_target_over_born")]
     g = {}
-    exec(compile(ast.Module([fn], []), "experiment.py", "exec"), g)
+    exec(compile(ast.Module(fns, []), "experiment.py", "exec"), g)
     chk = g["check_frozen_target_over_born"]
     vb_stats, r_stats, k_stats = {"target_over_born": True}, {"target_over_born": False}, \
         {"target_over_born": True, "target_loop_factor": True}
