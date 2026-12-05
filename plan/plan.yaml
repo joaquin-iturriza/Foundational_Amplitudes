@@ -72098,6 +72098,13 @@ entries:
     answers_after: '2026-12-04T20:44:46+00:00'
     covers:
     - loop_transfer_uudd
+  - said_at: '2026-12-05T00:14:58.892000+00:00'
+    text: Then it's obvious they are very poorly trained, with very bad HPs, I don't think there is a question, they meed
+      optimizing
+    decision: D820
+    answers_after: '2026-12-05T00:07:04+00:00'
+    covers:
+    - loop_transfer_uudd
   decisions:
   - D628
   - D736
@@ -72106,6 +72113,7 @@ entries:
   - D791
   - D799
   - D818
+  - D820
   next:
     28: 'Sign-head selection, attempt 2: cause found and fixed for later runs (130013a48: a single-process run validates through
       base _validate, whose val_loss is the training loss, magnitude NLL + sign_loss_weight x sign BCE, plus reg; experiment._validate
@@ -72598,8 +72606,10 @@ entries:
     prior: 'finding 2026-12-05 (uuddg_curves.json @f36f50f62); D785: "Yes, don''t search for now. We see what we get and then
       decide."'
     blocks: a rerun of the d d~ g arms
-    blocks_steps: &id001
+    blocks_steps:
     - 31
+    answered_at: '2026-12-05T00:14:58.892000+00:00'
+    decision: D820
   owner:
     agent: a405b7f42d813b1ec
     state: stopped
@@ -77860,16 +77870,6 @@ entries:
       by: a1b6af4bfdf30dc59
     checked_by: a072882ee05cf374e
     checked_at: '2026-12-04T11:59:42+00:00'
-  ask: 'Scope: the d d~ g runs kept very early checkpoints (lowest validation NLL, set by the sigma head collapsing, up to
-    1.9x above each run''s best mu-MSE). Rerun the 30 cells selecting the checkpoint on validation mu-MSE for the mean (sigma
-    refit at the end as usual), and add the learning-rate search, or keep val_loss_no_reg selection?'
-  waiting_since: '2026-12-05T00:07:04+00:00'
-  searched: 'CLAUDE.md: checkpoint selection stays on val_loss_no_reg (D613, D614, D636); D785 held the search pending the
-    result'
-  ask_prior: 'finding 2026-12-05 (uuddg_curves.json @f36f50f62); D785: "Yes, don''t search for now. We see what we get and
-    then decide."'
-  blocks: a rerun of the d d~ g arms
-  blocks_steps: *id001
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
@@ -86377,7 +86377,7 @@ entries:
     prior: 'no earlier result (searched results.tex for colour-correlated, plan loop_r); D805: "we want something a la R that
       handles loops"'
     blocks: nothing
-    blocks_steps: &id002 []
+    blocks_steps: &id001 []
   owner:
     agent: af7b2292c131df24a
     state: working
@@ -86644,7 +86644,7 @@ entries:
   ask_prior: 'no earlier result (searched results.tex for colour-correlated, plan loop_r); D805: "we want something a la R
     that handles loops"'
   blocks: nothing
-  blocks_steps: *id002
+  blocks_steps: *id001
   handoff:
     state: 'Part 1 done: truth read analysis/loop_r/data/limits.json @7f4821105; figures analysis/loop_r/figs/{resid_ymin,resid_xg,coulomb,sudakov}.png
       drawn by limits.py plot @bfb29f13e (second cold read''s fixes made; captions with the main session). Part 2 proposal
