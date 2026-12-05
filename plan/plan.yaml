@@ -76985,6 +76985,77 @@ entries:
       with TF32 off forced by D829/D830 and stated; one run per cell per D831; >=2 of 5 D from D746; f41a2be5e''s sigma_stage_cfg
       change and its test read and correct; selection under mu_mse read at base_experiment.py:1254-1258; heterosc_mu_only
       loss read at experiment.py:4978-4981; cost about 6 GPU-h under D824/D825.'
+  - at: '2026-12-05T11:31:57+00:00'
+    question: 'Step 37, D831 (Joaquin 2026-12-05: ''Looking at all the ddg runs, it really seems like something is off, could
+      you then try once training on mse fully, then doing the sigma refit at the end?''): for one-loop u u~ -> d d~ g on V/B,
+      scratch and fine-tuned from the one-loop 2->2 pretraining (ltu_pre_vb_L22), at D_train 10^2, 10^2.5, 10^3, 10^3.5, 10^4:
+      does training mu on plain MSE for the whole run (checkpoint chosen on validation mu-MSE), then the existing 250-step
+      sigma-only fit, give a better test med|ln(|V_pred|/|V_true|)| than the searched HETEROSC cells at the same HPs? Revision
+      1 after the FIX: prior adds results.tex het-vs-MSE work, NO outcome narrowed, band corrected, readout file shown in
+      the CPU check.'
+    prior: '(1) D820 searched HETEROSC cells (uuddg_read.py read, data/uuddg_read.json; findings 2026-12-05 05:03 and 08:03):
+      test med|ln| 3-seed median scratch 0.556/0.383/0.090/0.028/0.0095, fine-tune 0.657/0.288/0.083/0.025/0.0068 (10^4 seed
+      42 only) at 10^2..10^4. (2) Collapse read (findings 2026-12-04 23:59 and 2026-12-05 05:03, data/uuddg_collapse.json):
+      the NLL-selected checkpoint sits at best_step/T 0.03-0.71, validation mu-MSE kept/min 1.02-1.56 (searched), up to 1.91
+      (fixed-lr); at 10^4 1.01-1.09. (3) MSE against the het loss on mu, results.tex: fig:het_delta_summary (~12175-12271)
+      het mu at the MSE HPs 1.55x MSE in median |Delta| at 2->3; fig:het23 (~12274-12327) het with its own DyHPO sweep 0.99-1.59x
+      MSE, the two losses pick different HPs; fig:het_shared (~12328-12357) 1.39x (2->3), 1.36x (2->4); fig:het_mumse (~12360-12393,
+      D85, het_mumse_summary.py @b97f07bd) the same 24 cells selected on validation mu-MSE: 1.11x (2->3), 1.16x (2->4); mu-MSE
+      selection below NLL selection in 23 of 24 cells; the checkpoint choice is 0.71 (2->3) / 0.54 (2->4) of the gap, the
+      loss itself 11-16%. (4) Two-stage recipe (results.tex ~11782-11930, fig:het_sigonly, D69/D70). (5) heterosc_mu_only
+      (config/default.yaml:169, experiment.py:4973-4981). No earlier u u~ -> d d~ g run on MSE: grep ''mu_only'' in sweep/sweep_config_ltumk_*:
+      none. This design differs from (3): a one-loop 2->3 V/B target with a sign head, fine-tuned and scratch, full MSE training
+      (not het training selected on mu-MSE). Search terms: results.tex mu_only, two-stage, MSE then, het_sigonly, het_delta,
+      het loss, MSE vs; decisions D52, D69-D71, D82, D85, D820, D824, D825, D829-D831.'
+    measure: 'Per cell (2 arms x 5 D): test med|ln(|V_pred|/|V_true|)| on the 5000 transfer_probe_uubar_ddbarg_qcdborn_nlo
+      test events (tools/eval_delta.py preds_test.npz of the final model after the sigma stage, whose mu is the MSE-selected
+      checkpoint''s, frozen; V/B prediction x exact Born; transfer_read.measures), beside the searched HETEROSC cell''s 3-seed
+      median [min,max] and its seed-42 run; wrong-sign share, median |V_pred-V_true|/B, MSE(ln|V|) beside it; training curves
+      (validation mu-MSE against step, both runs, kept checkpoints marked; train_curves.py uuddg-msefit) and best_step/T.
+      Per-region med|ln| in the soft and collinear terciles (uuddg_read.py, arms scrvbmse/ftLvbmse).'
+    check: 'Existing data where the measure moved with this change: results.tex fig:het_shared/fig:het_mumse, 24 2->3/2->4
+      cells: median |Delta| het(NLL-selected) over MSE 1.39/1.36, het(mu-MSE-selected) over MSE 1.11/1.16; so going from the
+      NLL-selected het model to an MSE model moved the measure by ~1.2-1.4x, most of it (0.71/0.54) from the checkpoint choice.
+      Here the NLL-selected checkpoints have validation mu-MSE 1.02-1.56x their run minimum (uuddg_collapse.json), the same
+      mechanism. Expectation: a gain up to ~1.4x, mostly from selection; the loss itself ~1.1x, under most of these cells''
+      seed bands. Launch path: run.py sigma_stage_cfg now also runs after heterosc_mu_only (f41a2be5e; tests/test_start_only_keys.py::test_sigma_stage_after_mu_only_run);
+      mu-MSE selection base_experiment.py:1254-1258. ''Training on mse fully'' = training.loss HETEROSC with training.heterosc_mu_only=true
+      (per-event (mu-y)^2, sigma no gradient, experiment.py:4978-4981) and training.heterosc_select=mu_mse, because (a) a
+      loss=MSE fine-tune from the HETEROSC parent fails to load (readout rows [mu, sign, sigma] into [mu, sign]; base_experiment.py:1634
+      maps rows only for a HETEROSC child) and (b) under loss=MSE a single-process run''s val_loss_no_reg includes the sign
+      BCE (step 28 finding, 130013a48). CPU launch checks (D395/D734) before the batch: scripts/job_config_smoke_cpu.sh on
+      CC, both arms'' d4 search configs + the two overrides, 20 steps, validate every 10: composition, parent load (fine-tune),
+      MSE training, mu_mse selection, sigma stage loading [mu, sign, sigma] and fitting; then the readout file is shown written:
+      the smoke run''s sigma_stage/preds_test.npz listed (site run ls), and tools/eval_delta.py run on the smoke run dir as
+      a CPU job writing its preds_test.npz (the file transfer_read collect reads). Sites at 5a37b722d (contains f41a2be5e).'
+    fixed: 'Each run is its search''s best trial rerun from its own config.yaml (scripts/job_rerun_trial.sh, run dir <trial>_rerunmse):
+      best trial per uuddg_read.best_trial (scratch trial_1271/1317/0904/0394/0565, fine-tune trial_1248/0285/1123/1774/1844_r1
+      at d4..d8), its lr and batch, seed 42, steps 2816/4576/8000/16000/16000, lgatr_slim 8 blocks, sign head, MuonAdamW cosine,
+      L2 1e-8, shared standardization, pool transfer_probe_uubar_ddbarg_qcdborn_nlo, D_train prefixes, V/B target, the fine-tune
+      parent ltu_pre_vb_L22/trial_0000 and its loop-line masks, scratch diagram_skip_loop_lines false, sigma stage 250 steps
+      at lr 0.01. Changed: training.heterosc_mu_only true, training.heterosc_select mu_mse, training.allow_tf32 false (D829/D830;
+      the searched cells ran with TF32 on, allow_tf32: true in their config.yaml, read on Jean Zay).'
+    control: 'The searched HETEROSC cell of the same arm and D: its seed-42 run (same config, HPs and seed; only loss/selection
+      and TF32 differ) and its 3-seed median [min,max]. TF32: the training-side A/B (results.tex sec:tf32-a100, two cells
+      at 10^3) found on/off within the run-to-run spread; not measured on u u~ -> d d~ g, said with every number.'
+    seeds: 42 only, one run per cell (D831 'try once'); the seed spread is the HETEROSC cell's own 3-seed max/min.
+    outcome: 'Per cell r = HETEROSC 3-seed median / MSE run med|ln|; band = that cell''s measured HETEROSC 3-seed max/min
+      (uuddg_read.json: scratch 1.355/1.191/1.025/1.116/1.75, fine-tune 1.158/1.263/1.168/1.242 at 10^2..10^3.5; the fine-tune
+      10^4 cell has one seed, so its verdict waits on its seed 43/44 reruns, moved from CC to Jean Zay, and is reported as
+      pending until then). Better beyond the band if r > band, worse if 1/r > band, else within. YES at >= 2 of 5 D for an
+      arm: MSE-then-sigma at these HPs beats the HETEROSC cells; with the 24-cell prior, most of such a gain is expected from
+      the mu-MSE checkpoint choice rather than the loss (the curves and best_step/T show which), so a YES says the NLL selection/training
+      is what is off for this process, MSE training becomes the candidate. NO (within or worse): MSE training at the HETEROSC
+      cells'' best HPs does not beat them; since the two losses prefer different HPs (fig:het23), this does not show the loss
+      is not at fault; the feature rule''s next step (the same lr+batch search for the MSE arm, best against best) goes to
+      Joaquin as a question, as D831 asked for one try. Either way the figures go to Joaquin. A run that blows up is listed
+      apart with where. Cost: 10 runs on Jean Zay A100, 16000-step reruns <= 0.47 h submit-to-finish (FA-jeanzay-d3da579e,
+      -2f4680db), wall limit 01:00:00, target 0.6 h, <= 6 GPU-h incl. eval_delta, under D824/D825. Disk ~8 MB per run dir
+      (Jean Zay 4.9 TB free per the step-34 design).'
+    sources: seed band <- each HETEROSC cell's measured 3-seed max/min spread (uuddg_read.json); >= 2 of 5 D <- D746 (the
+      rerun's outcome rule, transfer_read.py:19); one run per cell <- D831 'try once'; TF32 off <- D829, D830; cost bar <-
+      D824, D825; expected size of the move <- measured ratios of the 24 cells of D85 (fig:het_mumse) and measured spread
+      of kept/min mu-MSE (uuddg_collapse.json)
   step_waits:
     '28': step 31
     '34': FA-jeanzay-059a3035 FA-jeanzay-fb127e6a FA-jeanzay-160766f8 FA-jeanzay-08fa52ea FA-jeanzay-7bc83bb6 FA-jeanzay-33838d7a
