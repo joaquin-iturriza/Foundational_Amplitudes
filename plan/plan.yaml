@@ -72430,6 +72430,12 @@ entries:
     answers_after: '2026-12-05T00:07:04+00:00'
     covers:
     - loop_transfer_uudd
+  - said_at: '2026-12-05T14:34:21.588000+00:00'
+    text: 1. Yes
+    decision: D837
+    answers_after: '2026-12-05T14:32:46+00:00'
+    covers:
+    - loop_transfer_uudd
   decisions:
   - D628
   - D736
@@ -72439,6 +72445,7 @@ entries:
   - D799
   - D818
   - D820
+  - D837
   next:
     28: 'Sign-head selection, attempt 2: cause found and fixed for later runs (130013a48: a single-process run validates through
       base _validate, whose val_loss is the training loss, magnitude NLL + sign_loss_weight x sign BCE, plus reg; experiment._validate
@@ -72978,8 +72985,10 @@ entries:
       mse fully, then doing the sigma refit at the end?"; finding 2026-12-05 (D831 read: MSE better at 10^2-10^3, 3-4x worse
       at 10^4 at the NLL-searched HPs)'
     blocks: step 37
-    blocks_steps: &id001
+    blocks_steps:
     - 37
+    answered_at: '2026-12-05T14:34:21.588000+00:00'
+    decision: D837
   owner:
     agent: aabfa5359368f2a84
     state: working
@@ -78860,17 +78869,6 @@ entries:
       by: a2c75cb206b4fb98f
     checked_by: a072882ee05cf374e
     checked_at: '2026-12-04T11:59:42+00:00'
-  ask: 'Scope: an MSE lr+batch search beyond D831''s ''try once'', at the short lengths only (D_train 10^2, 10^2.5, 10^3;
-    scratch and pretrained; 8 trials each; ~9 GPU-h estimate). Yes or no?'
-  waiting_since: '2026-12-05T14:32:46+00:00'
-  searched: 'CLAUDE.md scope rule and site decisions: D831 "Looking at all the ddg runs, it really seems like something is
-    off, could you then try once training on mse fully, then doing the sigma refit at the end?", and his 14:15 ''The searches
-    should be in the shorter runs'', which does not say which search'
-  ask_prior: 'D831 "Looking at all the ddg runs, it really seems like something is off, could you then try once training on
-    mse fully, then doing the sigma refit at the end?"; finding 2026-12-05 (D831 read: MSE better at 10^2-10^3, 3-4x worse
-    at 10^4 at the NLL-searched HPs)'
-  blocks: step 37
-  blocks_steps: *id001
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
@@ -87894,7 +87892,7 @@ entries:
     prior: 'D828 "Yes, that''s perfect, move on with that then"; finding 2026-12-05 (kcorr read: K tracks V/B only in corners
       of our pools, corr 0.17-0.33; KIT 0.94)'
     blocks: the K-arm lr search (step 2)
-    blocks_steps: &id002
+    blocks_steps: &id001
     - 2
   owner:
     agent: aa41887df4ba633e9
@@ -89969,4 +89967,4 @@ entries:
   ask_prior: 'D828 "Yes, that''s perfect, move on with that then"; finding 2026-12-05 (kcorr read: K tracks V/B only in corners
     of our pools, corr 0.17-0.33; KIT 0.94)'
   blocks: the K-arm lr search (step 2)
-  blocks_steps: *id002
+  blocks_steps: *id001
