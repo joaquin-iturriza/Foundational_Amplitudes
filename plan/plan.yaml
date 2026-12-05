@@ -79879,6 +79879,13 @@ entries:
       kept); hp757 (0.00868) kept as the near-replicate noise d. Driver restarted: detach catcase_lr_fullT_drive20 (pid 1038983,
       same command). Cost +46 GPU-h (8 x 5.7 h), entry ~205 against D724''s ~135. Next: read the first lxplus and JZ-60G trials''
       s/step ~30 min after start (>0.15: drop that site from --sites).'
+  - at: '2026-12-05T12:02:53+00:00'
+    text: '2026-12-05 12:10 (owner a556dda892228b4fb): step 11 (Joaquin 2026-12-05 interpolation, pIDs vs QN) design passed
+      on re-check (FIX once). embed_reach.py @0cc76d77a: every b-free step-6 probe is seen or readable by both embeddings
+      for both trainings; the only quantum-numbers-only probes are the 58 b processes of Daniel''s held-out split (D646 question
+      to Joaquin, plan ask). Reader notes for interp_read.py: interval excluding 0 with |D| within the seed spread of D =
+      not resolved at 3 seeds; qn_only vs its relabel control by an unpaired bootstrap, the middle region unresolved. Runs
+      on step 6''s reads; no new generation.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
