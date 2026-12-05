@@ -35,7 +35,8 @@ grep -q "pretrained_path:" "$T/config.yaml" && ! grep -q "map_head:" "$T/config.
 # FA-lxplus-9f778f21, 4b765eb0, a18ab984) before the run started
 python run.py --config-path "$T" --config-name config run_dir="$R" warm_start_idx=null \
     hydra.run.dir="${_CONDOR_SCRATCH_DIR:-${TMPDIR:-/tmp}}/hydra_rerun_$$" \
-    training.is_dyhpo_run=false plot=true training.result_path="$R/result.json" "${PARENT[@]}" "${EXTRA[@]}"
+    training.is_dyhpo_run=false plot=true training.result_path="$R/result.json" training.allow_tf32=false \
+    "${PARENT[@]}" "${EXTRA[@]}"   # TF32 off whatever the trial's own config says (D829)
 OUT=$(python tools/eval_delta.py --out-dir "$SCRATCH/zz_delta" "$R"); echo "$OUT"
 # the supervisor's end marker: RUN_SUMMARY carries no rc field, so a clean rerun says so here
 grep -q "^EVAL_DELTA_DONE 1/1" <<<"$OUT" && echo RUN_DONE
