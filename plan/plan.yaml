@@ -87176,6 +87176,7 @@ entries:
     '3': detach loopr_collect
     '5': agent a0e749b7fd9108efa
     '7': detach loopr_soft
+    '8': agent ab3cb1e84b3d2db0f
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '2': '2026-12-05T00:34:51+00:00'
@@ -87184,6 +87185,7 @@ entries:
     '5': '2026-12-05T00:44:08+00:00'
     '6': '2026-12-05T00:35:16+00:00'
     '7': '2026-12-05T00:42:28+00:00'
+    '8': '2026-12-05T00:44:10+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
