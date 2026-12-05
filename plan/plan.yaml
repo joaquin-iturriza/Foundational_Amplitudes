@@ -88325,9 +88325,9 @@ entries:
     decision: D838
   owner:
     agent: ae82e6b56c7921f7b
-    state: closed
+    state: stopped
     since: '2026-12-05T16:36:02.522000+00:00'
-    state_at: '2026-12-05T16:36:02.522000+00:00'
+    state_at: '2026-12-05T17:03:03+00:00'
     context: 111915
     context_at: '2026-12-05T16:48:11+00:00'
   setup:
