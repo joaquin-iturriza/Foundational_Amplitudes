@@ -3682,6 +3682,12 @@ def other_budget(old, new):
     return bool(f(old)) and bool(f(new)) and f(old) != f(new)
 
 
+def other_range(old, new):
+    """Two asks naming different 10^x sizes (D_train 10^2..10^3 vs 10^3.5, 10^4) are different scopes, not a repeat."""
+    f = lambda t: set(re.findall(r"10\^\d+(?:\.\d+)?", t))
+    return bool(f(old)) and bool(f(new)) and f(old) != f(new)
+
+
 def answered_asks(d):
     return [(e, x) for e in d["entries"] for x in e.get("asks") or [] if x.get("answered_at")]
 
@@ -3807,7 +3813,8 @@ def cmd_ask(a):
         if held_entry and a.holds_all is not None:
             sys.exit("plan: %s is held; a question on it names what it blocks (--blocks), not --holds-all" % a.id)
         again = [(o, x) for o, x in answered_asks(d) if o["id"] == a.id and (overlap(x["ask"], a.ask) or overlap(a.ask, x["ask"]))
-                 and not part_reask(x["ask"], a.ask) and not other_budget(x["ask"], a.ask)]
+                 and not part_reask(x["ask"], a.ask) and not other_budget(x["ask"], a.ask)
+                 and not other_range(x["ask"], a.ask)]
         if again:
             o, x = again[0]
             sys.exit("plan: already answered: %r on %s, %s (%s); act on that answer" % (
