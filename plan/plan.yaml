@@ -77125,9 +77125,6 @@ entries:
       FA-jeanzay-c478131b FA-jeanzay-c8954181 FA-jeanzay-e8982ebd FA-jeanzay-ea7d0642 FA-jeanzay-eae4571a FA-jeanzay-f7a694b1  FA-jeanzay-858ca6fa
       (19 eval_delta jobs: 18 chunks over the 314 _smix retrains, scratchpad smixev_*, and the moved ftTL g g -> t t~ 10^4
       seed 43; then LTR_FAM=ltumk_smix_ LTR_SITE=jeanzay transfer_read.py collect and read)'
-    '35': FA-jeanzay-053e7900 FA-jeanzay-66efd56e (10^4 fine-tune seed 43/44 reruns, moved from CC, each runs its own eval_delta).
-      Then LTR_SITE=jeanzay uuddg_read.py collect, train_curves.py uuddg-collect, uuddg-collapse, uuddg_read.py read, uuddg-srch-draw,
-      hand back figures
     '36': FA-jeanzay-053e7900 FA-jeanzay-66efd56e
     '37': 'FA-jeanzay-0288c0b1 FA-jeanzay-3ea9bd3e FA-jeanzay-53344391 FA-jeanzay-897ed29b FA-jeanzay-91f9f48a FA-jeanzay-a5166eeb
       FA-jeanzay-b1bba22c FA-jeanzay-ba9f5101 FA-jeanzay-c764e179 FA-jeanzay-ca1841dd '
@@ -78510,7 +78507,6 @@ entries:
     '18': '2026-12-04T20:51:59+00:00'
     '31': '2026-12-04T20:44:47+00:00'
     '34': '2026-12-05T12:23:47+00:00'
-    '35': '2026-12-05T11:50:28+00:00'
     '36': '2026-12-05T11:50:26+00:00'
     '37': '2026-12-05T11:50:24+00:00'
   brief_quotes:
