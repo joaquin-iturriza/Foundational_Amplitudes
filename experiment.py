@@ -259,6 +259,12 @@ def parent_ckpt_exists(path):
     p = os.path.expandvars(str(path))
     return os.path.exists(p) or os.path.exists(p + ".gz")
 
+def loop_switch(v):
+    """data.target_loop_factor_switch as loop_factor takes it: False, True (every term) or a sorted list of the switched
+    terms (loop_factor.SW_TERMS; the per-term mix of plan loop_r step 14)"""
+    return bool(v) if v in (None, False, True) else sorted(str(t) for t in v)
+
+
 def check_frozen_target_over_born(stats, data_cfg, ft, own):
     """The V/B target (data.target_over_born) must match the one the frozen stats were fitted on, unless the fine-tune
     refits its target (own) or declares the switch: fine_tune.target_switch=vb fine-tunes a parent fitted on R onto V/B
@@ -276,7 +282,7 @@ def check_frozen_target_over_born(stats, data_cfg, ft, own):
     _fws, _fwc = bool(stats.get("target_loop_factor_forward", False)), bool(data_cfg.get("target_loop_factor_forward", False))
     assert own or _fws == _fwc or (_vbk and not _fws), (
         f"frozen data stats were fitted with target_loop_factor_forward={_fws}, this run sets {_fwc}")
-    _sws, _swc = bool(stats.get("target_loop_factor_switch", False)), bool(data_cfg.get("target_loop_factor_switch", False))
+    _sws, _swc = loop_switch(stats.get("target_loop_factor_switch", False)), loop_switch(data_cfg.get("target_loop_factor_switch", False))
     assert own or _sws == _swc or (_vbk and not _sws), (
         f"frozen data stats were fitted with target_loop_factor_switch={_sws}, this run sets {_swc}")
     assert own or _k_stats == _k_cfg or _vbk, (f"frozen data stats were fitted with target_loop_factor={_k_stats}, "
@@ -2226,7 +2232,7 @@ class AmplitudeExperiment(BaseExperiment):
                         _loopK = loop_factor(particles, pdg_ids,
                                              soft_x0=self.cfg.data.get("target_loop_factor_soft_x0", None),
                                              forward=bool(self.cfg.data.get("target_loop_factor_forward", False)),
-                                             switched=bool(self.cfg.data.get("target_loop_factor_switch", False)),
+                                             switched=loop_switch(self.cfg.data.get("target_loop_factor_switch", False)),
                                              cc=_cc, cc_legs=_cc_legs)[:, None]
                         amplitudes = amplitudes / _loopK
                         LOGGER.info(f"target_loop_factor: {role} {name}: K min {_loopK.min():.4g} median "
@@ -3630,7 +3636,7 @@ class AmplitudeExperiment(BaseExperiment):
                 "target_loop_factor": bool(self.cfg.data.get("target_loop_factor", False)),
                 "target_loop_factor_soft_x0": self.cfg.data.get("target_loop_factor_soft_x0", None),
                 "target_loop_factor_forward": bool(self.cfg.data.get("target_loop_factor_forward", False)),
-                "target_loop_factor_switch": bool(self.cfg.data.get("target_loop_factor_switch", False)),
+                "target_loop_factor_switch": loop_switch(self.cfg.data.get("target_loop_factor_switch", False)),
                 "signedlog_scale_shift": self._signedlog_scale_shift(),
                 "target_physics_factor": bool(self.cfg.data.get("target_physics_factor", False)),
                 "target_physics_dim_only": bool(self.cfg.data.get("target_physics_dim_only", False)),

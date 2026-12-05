@@ -210,3 +210,7 @@ def test_switched_terms_follow_their_limits():
     np.testing.assert_allclose(loop_factor(p, np.array([[2, -2, 1, -1]]), forward=True, switched=mix), k, rtol=1e-12)
     np.testing.assert_allclose(loop_factor(tt(0.5), pdg, switched=("coul", "sud", "dl", "fwd")),
                                loop_factor(tt(0.5), pdg, switched=True), rtol=1e-12)
+    from experiment import loop_switch   # the config form: a Hydra list of terms, order-free
+    from omegaconf import OmegaConf
+    assert loop_switch(OmegaConf.create({"s": ["fwd", "dl"]}).s) == ["dl", "fwd"] and loop_switch(True) is True
+    assert loop_switch(None) is False
