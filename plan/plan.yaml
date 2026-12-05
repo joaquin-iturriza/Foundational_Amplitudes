@@ -79910,6 +79910,19 @@ entries:
       not resolved at 3 seeds; qn_only vs its relabel control by an unpaired bootstrap, the middle region unresolved. Runs
       on step 6''s reads; no new generation.'
     sent: 2026-12-05T12:06
+  - at: '2026-12-05T12:36:01+00:00'
+    text: '2026-12-05 13:35 (owner abbbbe8b1223ea337): D833 done. The 9 queued lr-search trials on Jean Zay (Slurm 1326966
+      1307699 1327197 1307712 1327201 1328321 1328325 1328328 1328847 = FA-jeanzay-4dd2f23b c590a334 d594fc59 683a7b39 5c226baa
+      42d7e3d6 d76b0556 1e5d732f 70bd643c) set to Nice=100000 by scontrol: priority ~156300 -> ~56300, below every other FA
+      job pending there (zng1/zng3/zng4 searches, rerun_trial, eval_delta at 156266-156419; squeue 13:2x); none cancelled.
+      drive.py --nice N @39618f791 passes --hdr=--nice=N to every trial it submits or moves (Slurm sbatch --nice; lxplus:
+      site''s condor_sub now writes priority = -N, checked on a rendered submit file); driver restarted as detach catcase_lr_fullT_drive21
+      with --nice 100000, same command otherwise. TF32-off commit 5465c2b5f is in the checkouts of jeanzay, lxplus and ccin2p3
+      (git merge-base --is-ancestor, 13:31). Step 11: analysis/catalog_case/interp_read.py @bad427f01 written to the passed
+      design (groups from embed_reach.json and heldout_twins.json: Daniel''s b-free relabels 49, his b-free new 32 (7 seen
+      by catalog_v4''s training), more legs 168, one loop 22|6, hard regions 18|54, new combinations 44|32 unseen for ours|Daniel''s),
+      --selftest passes; it has no input yet: no zero-shot read of the four step-6 cells exists (runs registry, item catalog_case:
+      only lr-search trials, smokes and the step-3 reads of other models).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
