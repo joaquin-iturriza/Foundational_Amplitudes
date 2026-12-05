@@ -353,7 +353,7 @@ class Sweep:
             return False
         if a.dry_run:
             log("[dry-run] would submit prebuild of %s on %s" % (self.spec, s)); return False
-        cpus = 8 if s == "lxplus" else 32
+        cpus = 8 if s in ("lxplus", "jeanzay") else 32   # JZ prepost: 32 CPUs claim ~half a node and queue behind it (2026-12-05)
         out = site("submit", s, PROJECT, PREBUILD, "--no-sync", "--allow-stale", "--item", a.item, "--note", "prebuild %s" % self.name,
                    "--hdr=--cpus-per-task=%d" % cpus, "--hdr=--time=04:00:00", "--disk-gb", str(a.prebuild_disk_gb),
                    "--", self.spec, "--seed", str(self.seed), timeout=300)
