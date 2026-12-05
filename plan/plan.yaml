@@ -72126,10 +72126,9 @@ entries:
       sweep/widen_lr.py), drive.py over the 45 with --n-trials 16 --wave-sizes 3,3,2,3,3,2 (detach ltu_vb_widen_drive, started
       16:51 CET), target 3 h, 122 GPU-h; then the read per the design''s outcome (beyond the cell''s seed spread and outside
       the first window / re-draw / kept)'
-    34: 'D799 single retrain: once a cell''s lr is final on the flat searches (V/B cells after step 32''s widened searches,
-      R cells at their 8-trial bests), retrain that cell once on its _smix pool at that lr and batch, no new search; read
-      on the _smix test set; design and its review before any run (seeds per cell: Joaquin''s ''retrain only once'' read as
-      one run per cell unless he says otherwise)'
+    34: 'D799 single retrain with D818 (''1. 3 seeds please''): once a cell''s lr is final on the flat searches (V/B cells
+      after step 32''s widened searches, R cells at their 8-trial bests), retrain that cell on its _smix pool at that lr and
+      batch, seeds 42-44, no new search; read on the _smix test set; design and review before any run'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -76257,7 +76256,6 @@ entries:
   step_waits:
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
     '32': detach ltu_vb_widen_drive
-    '34': step 32 and step 33
     '18': 2026-12-05 (Jean Zay CPU job ccj_d613bdda653a ends; rerun the collect in the hand-off)
     '31': 'Joaquin''s answer: lr search for the u u~ -> d d~ g arms or take it'
   targets:
@@ -77501,8 +77499,8 @@ entries:
     34:
       feeds: 'D799: the study''s cells on mixture-sampled data'
       if:
-      - 'step 32 and step 33 done: record the design, review, submit'
-      - 'Joaquin asks for seeds: three seeds per cell'
+      - 'step 32 done: record the design, review, submit'
+      - 'a cell''s lr not final: wait for its search'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
