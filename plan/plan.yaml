@@ -87570,6 +87570,87 @@ entries:
       pool''s Born-sidecar check (1e-10) still runs in the batch. Checks 2 and 3 as in my earlier pass: CC |m2/B - 1| at most
       8.1e-15 over 8 entries (ccj_824330f36873); deterministic. Check 5 searched colour-correlated, color-correlated, colour-linked,
       sborn_sf, cc_born, JAMP, remainder label, I-operator.'
+  - at: '2026-12-05T01:39:46+00:00'
+    question: 'Step 3, soft-current arm (Joaquin 2026-12-05: ''Why wouldn''t be able to add the factor when it matters and
+      not when it doesn''t?''; D828 matched test): on the two q q~ g Borns, u u~ -> Z g and e+e- -> c c~ g, does training
+      on T = (V/B)/K beat plain V/B on med|ln(V_pred/V_true)|, with K = sqrt(1+U^2) for U = U_dl (data.target_loop_factor)
+      and for U = U_dl + w S, the switched soft-current cross term (data.target_loop_factor_soft_x0 = 0.7 from step 7''s scan)?
+      Part A: V/B lr+batch searches on both pools (no V/B baseline exists there). Part B: the three arms at each cell''s best
+      V/B HPs. Part C (only where B does not read better): the same search for the K arm, best against best (CLAUDE.md feature
+      rule). c c~ g is added to step 3''s Z g because Z g''s gluon is never soft (x_g >= 0.2), so Z g alone cannot show the
+      soft term''s gain. Step 11''s loop-line mask fix is on trunk (9bd9b36a9). Revision of the 01:13 design after the FIX
+      of 01:15 (design reviewer ab5dae11154595455): Part C added, trained evidence and soft-region counts given, thresholds
+      from the seed spread alone, step rate from named runs, disk given; sweeps renamed lr_kfac_* because the held item ''loops''
+      (D44) owns the glob loop*, which the old loopr_* names fell in (the gate refuses them).'
+    prior: 'Step 7 scan (limits_soft.json @7b1841882, figs/soft_switch.png): on c c~ g the soft-window L^2 coefficient of
+      V/B - U is -2.71 +- 0.64 for U_dl, -0.064 +- 0.012 with w_0.7 S. u u~ -> Z g (limits.json @9cb2ad1a3, 12 sqrt(s_hat)
+      bins): spread of the binned medians 2.37 (V/B), 2.26 (V/B - U_dl), 6.19 with w_0.7 S; median within-bin 16-84% width
+      5.12 (V/B) and 0.71 (V/B - U_dl). No model trained on either pool''s V/B (no Zg_nlo or ccxg_nlo search in sweep/ or
+      sweeps_local; results.tex has none). Trained evidence that dividing a known factor out of the one-loop target moves
+      the trained error: docs/results.tex par:vob_now (D366), V/B against V on e+e- -> t t~ at one configuration, MSE of log|V|
+      on 5000 test events 1.78e-10/2.68e-10/2.27e-10 (V/B) against 3.85e-10/8.80e-10/2.13e-7 (V), median ratio 3.9, all three
+      seeds below all three; med|ln| was not read there. Step 2''s 2->2 V/B family (ltumk_shstd_scrvb) needed 4 cells'' lr
+      windows widened (D791).'
+    measure: 'Part A: sweep/drive.py over sweep/sweep_config_lr_kfac_scrvb_{uubar_Zg_nlo,v4_epem_ccxg_nlo}_d{4,5,6}.yaml and
+      sweep_config_lr_kfac_scrvb16k_{...}_d{7,8}.yaml (10 searches; canonical setup, L-GATr slim, V/B target, HETEROSC; lr
+      window [c/3,3c] from lr_law, batch searched as the ltumk siblings; 8 trials, waves 3,3,2; T = 2816/4576/8000 for d4-d6,
+      16000 for d7, d8 (D760)); --sites ccin2p3 jeanzay --allow-jeanzay (the pools and Born sidecars are on both, read 2026-12-05:
+      $DATA_DIR val/test and $SCRATCH/amp_data_cache train; lxplus has none and its login timed out at 120 s). Best trial
+      per cell by val_loss_no_reg; a best in the top or bottom 10% of the log lr window gets the window widened x10 and 8
+      more trials (sweep/widen_lr.py, D791). Part B: per cell V/B, V/B/K (U_dl), V/B/K_soft (U_dl + w_0.7 S) at the cell''s
+      best V/B lr and batch, seeds 42, 43, 44 (detached trials, --hp seed=S); each run read by scripts/job_eval_delta.sh on
+      test (5000 events): med|ln(V_pred/V_true)| = med|ln((V/B)_pred/(V/B)_true)| (B exact) over all test events (bulk) and
+      per region: c c~ g 12 equal-count x_g bins (x_g = 2 p_g.(p1+p2)/s), the soft region being the lowest one (~417 events,
+      x_g up to ~0.30, where w_0.7 >= 0.97); Z g 12 equal-count sqrt(s_hat) bins; MSE(log) beside it; read by a committed
+      analysis/loop_r/matched.py over eval_delta''s per-event predictions (written before the read). Part C: where B reads
+      K or K_soft not better (rules in outcome), the same 8-trial search (same configs, data.target_loop_factor=true [+ soft_x0=0.7],
+      own DyHPO seed) on that pool''s 5 cells; its best trial per cell against Part A''s best, both at seed 42. CPU launch-path
+      check first (D734): scripts/job_config_smoke_cpu.sh on each pool''s d6 config, each arm''s overrides (6 CPU jobs): composition,
+      data load with K on, model build, forward, backward, evaluation (experiment.py:4047-4053 multiplies the per-event factor
+      back before the raw read).'
+    check: 'Trained: par:vob_now (above) shows a divided-out factor moving the trained log error 3.9x at fixed HPs. Target:
+      on c c~ g, in the lowest equal-count x_g bin of 60000 events (x_g median 0.226, limits_soft.json @7b1841882 ''xg'' bin
+      1) V/B - U_dl has median -1.33 and 16-84% width 13.6, V/B - U_dl - w_0.7 S median 11.42 and width 0.88; on Z g the in-bin
+      width falls 5.12 -> 0.71 with U_dl (limits.json @9cb2ad1a3). Soft-region counts: x_g < 0.1 holds 0.65-1.3% of the 60000
+      (limits_soft.json ''xg_low'': 388 events a bin, bin medians 0.071 and 0.116), so an estimated 32-65 of the 5000 test
+      events (assumes the test split samples as the 60000 do): too few for the outcome; the soft region is the lowest twelfth
+      instead (~417 events), x_g < 0.1 drawn in the figure only. All arms are read on the same test events, so the event sampling
+      is common to the arms and the seed spread is the noise of their difference. The arms differ only in data.target_loop_factor
+      and data.target_loop_factor_soft_x0 (config/amplitudes.yaml:65-66).'
+    fixed: 'The configs'' canonical setup (diff against ltumk_shstd_scrvb{,16k}_uubar_ZZ_nlo: comment, sweep_name, DyHPO seed,
+      recipe, n_trials 8, n_candidates 2000 (D246), unwidened window, cluster.time); the existing uniform pools with Born
+      sidecars (uubar_Zg_nlo 96-1000 GeV, v4_epem_ccxg_nlo 30-6000 GeV, 50000/5000/5000, on CC and Jean Zay); D grid k = 4..8
+      (D = 10^(k/2) train events); val and test fixed; x0 = 0.7 and power 4; data.diagram_skip_loop_lines at its config default
+      (step 11). Wall: measured 2->2 V/B sibling rates, 0.096 s/step (V100, FA-ccin2p3-bb95b195, batch 125, 8000 steps) and
+      0.102 (V100, FA-ccin2p3-6cc73834, batch 5000, 16000), 0.074 (A100, FA-jeanzay-62f169e1, -1aba9cd6), from tools/job_wall_split.py
+      on their logs; Z g has the same 4 legs; c c~ g has 5, its rate assumed 1.5 x 0.102 = 0.153 s/step (an estimate, read
+      from wave 1, the batch''s first jobs). Work per trial: d4 2816 x 0.153 = 7 min, d5 12, d6 20, d7/d8 41 min at the c
+      c~ g rate, plus ~1 min data, sigma stage and evaluation; limits 00:15/00:20/00:30/00:55 (commit with this design). Disk:
+      a trial''s run directory 2.3 MB (du of runs/ltumk_shstd_scrvb16k_uubar_ZZ_nlo_d8/trial_0005 on Jean Zay), 270 runs at
+      most 0.7 GB; pools already on disk; free: CC /sps/lpnhe 95 GB, Jean Zay fswork 4.9 TB, fsn1 400 TB (df 2026-12-05).'
+    control: 'Plain V/B at the same cell, HPs, steps, data prefix and seeds controls both K arms; V/B/K (U_dl) controls V/B/K_soft
+      (the soft term alone). Part C: Part A''s V/B best is the baseline best.'
+    seeds: 'Part A and C: one DyHPO search per cell, seed 42. Part B: seeds 42, 43, 44 per arm and cell.'
+    outcome: 'Comparison of arm A against arm B in one region, pooled over the 5 D (no per-D count rule): r_D = ln(m_A,D /
+      m_B,D), m = the 3-seed median of med|ln(V_pred/V_true)|; s_D = the larger of the two arms'' seed spreads ln(max/min
+      over the 3 seeds); A better when mean_D r_D < -mean_D s_D, worse when > +mean_D s_D, else level. Soft arm YES (adopt
+      w_0.7 S on q q~ g Borns): K_soft better than K in the c c~ g soft region and not worse than K in the bulk on either
+      pool. Soft arm NO: K_soft worse than K in the soft region, or worse in a pool''s bulk, after Part C. K against V/B per
+      pool, bulk: better reads YES (feeds steps 2 and 10), worse NO, else level, after Part C. Part C runs for each arm and
+      pool whose Part B read is level or worse: its best trial per cell against Part A''s, r_D = ln(best_A,D / best_B,D) at
+      seed 42, same bar mean_D s_D from Part B; the read after Part C is final. Inconclusive (level after C): reported with
+      the per-region figures; K keeps U_dl alone. Cost (0.102 s/step Z g, 0.153 c c~ g, +1 min a trial; one trial on all 5
+      cells: Z g 1.43 GPU-h, c c~ g 2.10): Part A 8 trials 28.2 GPU-h plus widening (D791 widened 4 of 20 cells: 2 of 10 assumed,
+      8 trials at the d7/d8 c c~ g cost 0.70 h) 11.2; Part B 9 runs a cell 31.7; A + B 71 GPU-h. Part C, 8 trials of one arm
+      on one pool: Z g 11.4, c c~ g 16.8 GPU-h; all four 56 GPU-h. Part C goes without asking while A + B as measured plus
+      C''s estimate at A''s measured rates stay under 100 GPU-h (D824, D825), in the order K_soft on c c~ g, K on both, K_soft
+      on Z g; what would cross 100 goes to Joaquin with its cost.'
+    sources: 'pooled bar mean_D s_D <- the 3 seeds per arm and cell measured in Part B (CLAUDE.md: beyond the seed spread);
+      pooling over the 5 D <- design reviewer''s FIX of 01:15 (no count rule without a source); soft region = lowest x_g twelfth
+      <- x_g < 0.1 holds an estimated 32-65 test events (limits_soft.json xg_low); x0 = 0.7 <- step 7''s passed design; horizon
+      16000 at d7, d8 <- D760; search, batch and widening <- fa-sweeps-and-hpo rules 2 and 5, D791; Part C <- CLAUDE.md feature
+      rule; 100 GPU-h <- D824, D825; step rates <- FA-ccin2p3-bb95b195, FA-ccin2p3-6cc73834, FA-jeanzay-62f169e1, FA-jeanzay-1aba9cd6
+      (tools/job_wall_split.py)'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
