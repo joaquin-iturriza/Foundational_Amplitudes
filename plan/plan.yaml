@@ -89035,3 +89035,7 @@ entries:
       cmd_poll keeps the recorded state and prints ''unread''; the supervisor''s caller already skips on an exception); tested
       on ''client_loop: ...'' (raises), COMPLETED, '''' (UNKNOWN), CANCELLED+, OUT_OF_MEMORY; backup of the old file in the
       session scratchpad site.bak. Step 2 eval_delta submitted (detach m2_eval_submit).'
+  brief_quotes:
+  - text: Yes, that's perfect, move on with that then
+    said_at: 2026-12-05T00:41
+    at: '2026-12-05T10:56:38+00:00'
