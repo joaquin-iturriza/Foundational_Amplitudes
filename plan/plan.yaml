@@ -88741,3 +88741,11 @@ entries:
       false pinned, loop_threshold_inputs false, target_loop_factor_forward false, soft_x0 null, loop_threshold_pairs default
       unused with inputs off, experiment.py:644-646). No launch-path change b5aa7f2c98..c951893207. GPU run FA-ccin2p3-c44be0d9
       submitted (CC interactive V100 per site pick, --time 01:00:00), step 11 waits on it.'
+  - at: '2026-12-05T07:49:21+00:00'
+    text: 'matched.py plot --step 2|3 written (ef02a1a52): figs/m<N>_med_vs_D_<proc> and _mse_vs_D_ (3-seed median, bars seed
+      min-max, log-log), m<N>_region_<proc>_<var>_d4|d8 (12 equal-count bins), m<N>_truepred_<proc>_{lnvb,<var>}_d4|d8 (ps.true_pred_hist
+      via tools/plot.py truepred; region variables weighted by |V|/<|V_true|>), m2_step12_shat10_vb (10-GeV bins, D_train
+      as colour bar, the 2 m_t window shaded). Smoke-tested on synthetic arrays through read and plot: 37 figures, no style
+      warning. When the step-2 figures go to Joaquin, captions open with his words: ''Yes, that''s perfect, move on with that
+      then'' (2026-12-05, D828) and ''where is the new preprocessing for 1 loops on top of V/B?'' (2026-12-04). Step 2 at
+      09:5x: 42 of 60 COMPLETED, 3 RUNNING, 4 PENDING, 11 unread (ssh client_loop on poll).'
