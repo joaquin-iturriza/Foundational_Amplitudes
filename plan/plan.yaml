@@ -31153,6 +31153,18 @@ entries:
       with site pick: on its next re-pick, move FA-ccin2p3-5a6f58e3/fc871ed6 to Jean Zay only if it offers a sooner start
       than their CC queue. Queue priority is settled by D788 and D833 (catalog lr trials run after every other entry''s jobs),
       not a question for Joaquin.'
+  - at: '2026-12-05T18:37:17+00:00'
+    text: '2026-12-05 step 32 (V/B lr-only search kit_final_ttvirt_vb, E18869, 8/8 trials on lxplus, 0 failed). Blow-up rule
+      on every trial (tools/kit_curves.py raw ''runs/kit_final_ttvirt_vb/trial_*'' --site lxplus -> analysis/kit_benchmark/data/kit_final_ttvirt_vb_raw.json,
+      then rawjumps; validation NLL with the per-batch training NLL median per interval, since the trials kept no train_eval
+      curve (track_train_eval false)): all 8 CLEAN, every best validation at the last evaluation (101/102). Validation-only
+      jumps over the running minimum (reported, not flagged): hp1860 42x at eval 42, hp0403 21x, hp1083 31x, hp1880 1.7e7x
+      at eval 9, hp0353 1.9e8x at eval 2, hp1598 1.3e5x, hp0974 2.6e3x; hp1333 (lr 0.134) jumped in val and train together
+      at evals 11-15 and 23, then recovered. Chosen = lowest val_loss among clean: hp1860, lr 2.058e-2, val_loss -6.2327 (sweeps_local/kit_final_ttvirt_vb/summary.txt),
+      run FA-lxplus-7a8ec1f4, runs/kit_final_ttvirt_vb/trial_1860 on lxplus. Next 8 at lr 1.54e-2..1.34e-1: -6.13 .. -5.19.
+      tools/kit_curves.py raw now reads a drive.py trial''s result json from sweeps/<sweep>/results @9b9af8e54. Next: KIT-score
+      trial_1860 (job_kit.sh KIT_SCORE_ONLY, REREAD=FA-lxplus-7a8ec1f4), then kit_zoom versus against the LLoCa asymptotic-factor
+      model.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '26': FA-ccin2p3-493cb709 FA-ccin2p3-b616464c FA-ccin2p3-a6afa204 FA-ccin2p3-26fa9c23 FA-ccin2p3-0b56298f FA-ccin2p3-c8db722f
