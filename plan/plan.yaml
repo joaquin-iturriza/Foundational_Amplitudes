@@ -88661,7 +88661,8 @@ entries:
       FA-jeanzay-c7ecf645 FA-jeanzay-133a6954 FA-jeanzay-6141cfab FA-jeanzay-f48846a3 FA-jeanzay-ff3dd2da FA-jeanzay-2e7ef7b7
       FA-jeanzay-bb9d1f28 FA-jeanzay-9a633de5 FA-jeanzay-f49651e5 FA-jeanzay-fb5976d4 FA-jeanzay-16128202 FA-jeanzay-aa19ef63 '
     '5': step 12
-    '11': FA-ccin2p3-c44be0d9
+    '11': ccj_efe9ec60f705 (kit_zoom collect of FA-ccin2p3-c44be0d9 and the V/B arm 18899982; then the same collect call reads
+      it, versus at b = 4.24)
     '12': step 2's runs (V/B arm, u u~ -> d d~) and their eval_delta job
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
@@ -88671,7 +88672,7 @@ entries:
     '8': '2026-12-05T01:23:33+00:00'
     '9': '2026-12-05T00:44:14+00:00'
     '10': '2026-12-05T00:44:17+00:00'
-    '11': '2026-12-05T07:42:54+00:00'
+    '11': '2026-12-05T09:45:17+00:00'
     '3': '2026-12-05T08:44:25+00:00'
     '2': '2026-12-05T07:21:02+00:00'
     '5': '2026-12-05T04:53:40+00:00'
