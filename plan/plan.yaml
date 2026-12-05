@@ -72973,9 +72973,9 @@ entries:
     - 37
   owner:
     agent: a99f9f34f7cd84c98
-    state: stopped
+    state: working
     since: '2026-12-05T13:23:32.674000+00:00'
-    state_at: '2026-12-05T13:55:31+00:00'
+    state_at: '2026-12-05T14:06:49.953000+00:00'
     context: 200554
     context_at: '2026-12-05T14:06:55+00:00'
   designs:
@@ -79269,7 +79269,7 @@ entries:
     agent: abbbbe8b1223ea337
     state: working
     since: '2026-12-05T12:23:50.624000+00:00'
-    state_at: '2026-12-05T13:45:39.275000+00:00'
+    state_at: '2026-12-05T14:07:07.535000+00:00'
     context: 250038
     context_at: '2026-12-05T14:06:57+00:00'
   findings:
@@ -87875,9 +87875,9 @@ entries:
       TF32 off (D829) is a new run, not a redo of them. Folded into the next design.
   owner:
     agent: aa41887df4ba633e9
-    state: working
+    state: stopped
     since: '2026-12-05T13:21:27.736000+00:00'
-    state_at: '2026-12-05T13:44:19.436000+00:00'
+    state_at: '2026-12-05T13:46:29.178000+00:00'
     context: 179446
     context_at: '2026-12-05T13:45:57+00:00'
   setup:
