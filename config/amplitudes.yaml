@@ -155,6 +155,11 @@ data:
  # nearest cut of that pair). [[6, 6]]: the top pair, the only internal threshold the V/B truth read shows
  # (analysis/loop_r/data/limits.json @7429a9f1e: a cusp at sqrt(s_hat) = 2 m_t on u u~ -> d d~ and u u~ -> Z g).
  # In-memory recipe path only.
+ # Loop lines of one-loop sidecars in the diagram masks (off-shellness, target propagators, pair bias, diagram
+ # virtuality): true skips them (their momentum is not fixed by a leg partition; kept, each gave s = 0 and an
+ # off-shellness of -M^2, plan loop_r step 11). null: true for a new run, the parent's for a warm start or fine-tune,
+ # false for a run recorded before this key (tools/rebuild_run.py pins it from data_stats.json).
+ diagram_skip_loop_lines: null
  loop_threshold_inputs: false
  loop_threshold_pairs: [[6, 6]]
  loop_threshold_stats: null   # [mean, std] of the columns, pinned by a rebuild; a warm start or fine-tune reads its parent's

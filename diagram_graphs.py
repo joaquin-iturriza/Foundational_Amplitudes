@@ -84,6 +84,12 @@ def _pdg_index(pdg, pdg_to_idx):
     return 0
 
 
+# data.diagram_skip_loop_lines, resolved by the experiment (experiment.py init_data): True skips the loop lines of a
+# one-loop sidecar in propagator_leg_sets; False keeps the old behaviour (a loop line's leg set is every leg, s = 0) for
+# runs trained before the fix (plan loop_r step 11), which their rebuilds and fine-tunes reproduce
+SKIP_LOOP_LINES = True
+
+
 def propagator_leg_sets(graph):
     """External-leg set carried by each INTERNAL propagator edge of a tree diagram.
 
@@ -116,9 +122,26 @@ def propagator_leg_sets(graph):
                 seen.add(y); stack.append(y)
         return legs
 
+    def on_loop(k):
+        # a loop line (one-loop sidecars, tools/dump_diagrams.py in_loop): its endpoints stay connected without it, so
+        # no leg partition fixes its momentum; without this skip its "leg set" was every leg, s = 0, off-shellness -M^2
+        a, b = edges[k]["u"], edges[k]["v"]
+        seen, stack = {a}, [a]
+        while stack:
+            x = stack.pop()
+            for j, f in enumerate(edges):
+                if j == k or x not in (f["u"], f["v"]):
+                    continue
+                y = f["v"] if f["u"] == x else f["u"]
+                if y == b:
+                    return True
+                if y not in seen:
+                    seen.add(y); stack.append(y)
+        return False
+
     out = []
-    for e in edges:
-        if e["external"]:
+    for k, e in enumerate(edges):
+        if e["external"] or (SKIP_LOOP_LINES and on_loop(k)):
             continue
         legs = component_legs(e["u"], {e["u"], e["v"]})
         out.append((e["u"], e["v"], frozenset(legs), int(e.get("pdg", 0))))
