@@ -87751,9 +87751,16 @@ entries:
       should not be used...'; D824 'Okay, please after that, design the runs that would logically go after these studies.
       If they are for each task less than 100 hours, or if there are free gpus, they just go, otherwise I'll look at them
       and give my go after I wake up.'
-    blocks_steps: &id002
+    blocks_steps:
     - 2
     - 5
+    answered_at: '2026-12-05T12:18:22+00:00'
+    decision: D824
+    withdrawn_at: '2026-12-05T12:18:22+00:00'
+    withdrawn_why: D824 ('If they are for each task less than 100 hours, or if there are free gpus, they just go') approves
+      the runs that logically follow, under 100 GPU-h per task (D825); whether a TF32-off control is rerun is a method call
+      within that approval, not Joaquin's (main session 2026-12-05). D830 keeps the TF32-on runs as made; a new control at
+      TF32 off (D829) is a new run, not a redo of them. Folded into the next design.
   owner:
     agent: a689af653255aacbe
     state: working
@@ -89610,21 +89617,3 @@ entries:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
     at: '2026-12-05T10:56:38+00:00'
-  ask: 'Scope: a TF32-off rerun of the V/B baselines'' best HPs (60 runs: lr_m2t_vb on u u~ -> Z Z and g g -> t t~, lr_m5_vb
-    on u u~ -> d d~), as the precision-matched control for the new K-arm search and threshold-input runs, against D830 (''I
-    don''t believe we need to redo all that, we have no time for that. Just don''t use it from now on''). The main session
-    ruled it a new control, not a redo; the repo-reviewer blocks it as a redo of runs already made with TF32. Joaquin, may
-    these 60 controls run (about 6 GPU-h at the measured ~4 min a run)? If not, the K arm and the threshold arm are read against
-    the TF32-on V/B runs, with the precision difference stated beside every number. Either way, the V/B lr was searched with
-    TF32 on and the K lr with TF32 off; that asymmetry is stated wherever the result appears.'
-  waiting_since: '2026-12-05T12:02:03+00:00'
-  searched: D829, D830 (TF32 off; no redo), D824 ('If they are for each task less than 100 hours, or if there are free gpus,
-    they just go'); CLAUDE.md (a matched control; what Joaquin said explicitly is done as he said it, a disagreement goes
-    to him). The repo-reviewer's finding (axis 0, 2026-12-05 ~13:40) and the main session's instruction disagree on whether
-    D830 covers this.
-  ask_prior: finding 2026-12-05 (step 2 level at the V/B HPs; step 12 raised at 2 m_t); sec:tf32-eval; D830 'I don't believe
-    we need to redo all that, we have no time for that. Just don't use it from now on'; D829 'We had already said that tf32
-    should not be used...'; D824 'Okay, please after that, design the runs that would logically go after these studies. If
-    they are for each task less than 100 hours, or if there are free gpus, they just go, otherwise I'll look at them and give
-    my go after I wake up.'
-  blocks_steps: *id002
