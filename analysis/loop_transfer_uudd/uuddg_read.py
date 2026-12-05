@@ -235,5 +235,19 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
 
+def claims():
+    """The numbers of the D837/D840 write-up (docs/results.tex), from data/uuddg_read.json: per arm (scr, ft) and
+    D_train exponent k, the 3-seed median and min/max of med|ln(|V_pred|/|V_true|)| for NLL and MSE, NLL/MSE and the band."""
+    z = json.load(open(OUT))
+    c, comp, out = z["cells"], z["comparison"], {}
+    for short, na, da in (("scr", "scrvbsrch", "scrvbmsesrch"), ("ft", "ftLvbsrch", "ftLvbmsesrch")):
+        for k in (4, 5, 6):
+            m = {"nll": c[f"{na}/d{k}"]["med_abs_ln"], "mse": c[f"{da}/d{k}"]["med_abs_ln"]}
+            r = comp[f"{na}_over_{da}_median/d{k}"]
+            out[f"{short}_d{k}"] = {**{f"{a}_{q}": m[a][q] for a in m for q in ("median", "min", "max")},
+                                    "ratio": r["ratio"], "band": r["band"]}
+    print(json.dumps(out))
+
+
 if __name__ == "__main__":
-    {"collect": collect, "read": read}[sys.argv[1]]()
+    {"collect": collect, "read": read, "claims": claims}[sys.argv[1]]()
