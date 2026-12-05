@@ -90535,6 +90535,13 @@ entries:
       g g -> t t~ 0.620 -> 0.631; u u~ -> d d~ 1.140 -> 1.103 (unswitched K 1.090); u u~ -> Z Z 0.585 -> 0.452. The mix keeps
       both gains (KIT''s and Z Z''s); neither g g -> t t~ nor u u~ -> d d~ narrows under any K. Figure figs/kcorr_spread_mix.png
       (kcorr_spread as sent kept byte-identical). Step 13''s reviewer wait cleared (the reviewer passed, 3c357dd23 on trunk).'
+  - at: '2026-12-05T16:25:17+00:00'
+    text: '2026-12-05 ~18:25 CET (owner aecba207ada508666). E18728: 29 runs ended clean = 28 of step 12''s 46 Jean Zay runs
+      (18 still RUNNING/SUBMITTED at the time) + step 5''s CPU launch-path check FA-jeanzay-6da1c9f8 (@93ea650d5): PASS, SMOKE_EXIT
+      0, log ''loop_threshold_inputs ON: 1 order column(s) s_cut - (m_a+m_b)^2 for loop-line pairs [[6, 6]]'', and eval_delta
+      on the 2-step threshold-input run lists preds_test.npz, preds_train.npz, preds_val.npz. Step 5''s 30-run batch is ready
+      (design rev 3 passed ~17:55), not yet submitted. Step 12 moved CC -> Jean Zay (46 CC copies cancelled PENDING, waits
+      repointed).'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
