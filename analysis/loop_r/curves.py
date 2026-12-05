@@ -216,6 +216,23 @@ def plot(step, k):
             "panels": [{"label": PNAME[p]} for p in PROCS], "ncols": 3, "xscale": "log", "xlabel": r"$D_{\rm train}$",
             "ylabel": r"$t_{\rm kept}/T$", "ylim": [0, 1.05], "legend": "lower right", "legend_panel": 0, "panel_loc": "upper left"}
     _draw(spec, f"m{step}_beststep")
+    recs, arms = [], {}   # figs/m<step>_trainerr: med|ln| on the 2000 train events (solid) and the 5000 test events
+    for i, p in enumerate(PROCS):
+        for a, dx in (("vb", -0.03), ("vbk", 0.03)):
+            for sp, ls in (("train", "-"), ("test", "--")):
+                arms[f"{a}_{sp}"] = {"label": f"{ANAME[a]}, {'train' if sp == 'train' else 'test'}", "color": ACOL[a],
+                                     "marker": "o" if sp == "train" else "s", "line": ls}
+                for kk in KS:
+                    v = [D[n][f"{sp}_med_abs_ln"] for s in SEEDS if D.get(n := name(step, a, p, kk, s))]
+                    if v:
+                        m = float(np.median(v))
+                        recs.append({"panel": i, "arm": f"{a}_{sp}", "x": float(10 ** (kk / 2 + dx)), "y": m,
+                                     "yerr": [m - min(v), max(v) - m]})
+    spec = {"kind": "panels", "out": os.path.join(HERE, "figs", f"m{step}_trainerr"), "records": recs, "arms": arms,
+            "panels": [{"label": PNAME[p]} for p in PROCS], "ncols": 3, "xscale": "log", "yscale": "log",
+            "xlabel": r"$D_{\rm train}$", "ylabel": r"${\rm med}\,|\ln(V_{\rm pred}/V_{\rm true})|$",
+            "legend": "upper right", "legend_panel": 0, "panel_loc": "lower left"}
+    _draw(spec, f"m{step}_trainerr")
 
 
 def _draw(spec, tag):

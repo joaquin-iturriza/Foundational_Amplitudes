@@ -1,0 +1,77 @@
+{
+"src": "analysis/loop_r/curves.py spread --step 2",
+"runs": {
+"lr_m2_vb_uubar_ddbar_qcdborn_nlo_d8_s42": {
+"sigma": 1.108,
+"lines": [
+"[2026-12-05 07:15:56 I] shared_standardization: one (mu, sigma) = (0.551, 1.108) pooled over 1 processes, per-process transforms kept"
+]
+},
+"lr_m2_vbk_uubar_ddbar_qcdborn_nlo_d8_s42": {
+"sigma": 1.063,
+"lines": [
+"[2026-12-05 09:45:50 I] target_loop_factor: train uubar_ddbar_qcdborn_nlo: K min 1.307 median 1.849 max 10.51 over 50000 rows",
+"[2026-12-05 09:45:50 I] shared_standardization: one (mu, sigma) = (-0.248, 1.063) pooled over 1 processes, per-process transforms kept"
+]
+},
+"lr_m2_vb_uubar_ZZ_nlo_d8_s42": {
+"sigma": 0.573,
+"lines": [
+"[2026-12-05 07:08:08 I] shared_standardization: one (mu, sigma) = (1.190, 0.573) pooled over 1 processes, per-process transforms kept"
+]
+},
+"lr_m2_vbk_uubar_ZZ_nlo_d8_s42": {
+"sigma": 0.637,
+"lines": [
+"[2026-12-05 09:23:56 I] target_loop_factor: train uubar_ZZ_nlo: K min 1 median 2.924 max 71.5 over 50000 rows",
+"[2026-12-05 09:23:57 I] shared_standardization: one (mu, sigma) = (0.170, 0.637) pooled over 1 processes, per-process transforms kept"
+]
+},
+"lr_m2_vb_gg_ttbar_nlo_d8_s42": {
+"sigma": 0.541,
+"lines": [
+"[2026-12-05 06:51:58 I] shared_standardization: one (mu, sigma) = (2.858, 0.541) pooled over 1 processes, per-process transforms kept"
+]
+},
+"lr_m2_vbk_gg_ttbar_nlo_d8_s42": {
+"sigma": 0.547,
+"lines": [
+"[2026-12-05 09:12:11 I] target_loop_factor: train gg_ttbar_nlo: K min 8.812 median 13.18 max 209.3 over 50000 rows",
+"[2026-12-05 09:12:12 I] shared_standardization: one (mu, sigma) = (0.293, 0.547) pooled over 1 processes, per-process transforms kept"
+]
+},
+"kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vb": {
+"sigma": 0.249,
+"lines": [
+"[2026-12-04 18:41:36 I] shared_standardization: one (mu, sigma) = (3.487, 0.249) pooled over 1 processes, per-process transforms kept"
+]
+},
+"kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbk": {
+"sigma": 0.1,
+"lines": [
+"[2026-12-05 08:43:48 I] target_loop_factor: train kit_ee_tt__virt_finite: K min 24.07 median 31.86 max 68.4 over 100000 rows",
+"[2026-12-05 08:43:51 I] shared_standardization: one (mu, sigma) = (0.031, 0.100) pooled over 1 processes, per-process transforms kept"
+]
+}
+},
+"uubar_ddbar_qcdborn_nlo": {
+"sigma_vb": 1.108,
+"sigma_vbk": 1.063,
+"ratio": 0.9593862815884475
+},
+"uubar_ZZ_nlo": {
+"sigma_vb": 0.573,
+"sigma_vbk": 0.637,
+"ratio": 1.111692844677138
+},
+"gg_ttbar_nlo": {
+"sigma_vb": 0.541,
+"sigma_vbk": 0.547,
+"ratio": 1.011090573012939
+},
+"kit": {
+"sigma_vb": 0.249,
+"sigma_vbk": 0.1,
+"ratio": 0.40160642570281124
+}
+}
