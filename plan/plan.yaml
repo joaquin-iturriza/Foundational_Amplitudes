@@ -89585,6 +89585,16 @@ entries:
       worse in the forward bins ln(s_hat/|t|) > 2 at d8. All test events are the same within a D_train for both arms and all
       seeds, and every 10-GeV bin holds 40-63 events. Figures analysis/loop_r/figs/m2_*.png (37). Fixes: plot_style log-ratio
       range 5aaf9cb40; matched.py seed refusal f5e1f2ac5 and 845c93a6a.'
+  - at: '2026-12-05T12:04:24+00:00'
+    text: '2026-12-05 ~14:00 CET. The design reviewer (ac5bba0583d253bb8) returned FIX on the ~13:20 revision; for the next
+      owner. (1) Run time: ~4 min holds only at d4 (2816 steps). The d7 and d8 chunks train 16000 steps: FA-jeanzay-aca955b8
+      (d d~ d8 s42) trained 07:15:56-07:36:49, 21 min at 0.0772 s a step plus the sigma stage. So --time 00:20:00 would time
+      out every d7/d8 rerun. Set the target and limit per D (e.g. 00:45:00 at d7/d8), redo the cost per D (reviewer''s estimate
+      ~50 GPU-h, under D824/D825), and check the search trials'' --hours against their own steps (8000 steps ~0.18 h). The
+      wall targets recorded at 0.1 h (m5_threshold_runs, m2t_vb_tf32off, m2_k_search) must be re-recorded per D. (2) Search
+      layout: drop --parallel. Each K search runs in waves as its V/B sibling did (3,3,2 for 8 trials; name the 16-trial waves),
+      with an end time stated. Both points wait, with the D830 question to Joaquin, before steps 2 and 5 are submitted. matched.py
+      has no read for the 2t/2k arms yet.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
