@@ -77449,6 +77449,13 @@ entries:
       not ~1.7x (MSE levels across arms not strictly comparable: different standardization). The final model of the main runs
       is not kept (models/ holds model_run0_best.pt.gz only, checked for ftLvb d4 trial_0042), so another checkpoint can only
       come from a rerun. Selection on val_loss_no_reg is Joaquin''s rule (CLAUDE.md, D613/D614/D636).'
+  - at: '2026-12-05T00:04:34+00:00'
+    text: '2026-12-05 (owner a405b7f42d813b1ec): step 18 read, Maitre target (factor and orders off), tree + one-loop fine-tune
+      cells added (transfer_read_maitre.json @0a616cb03, LTR_FAM=ltumk_maitre_ read; collect 10/10 from Jean Zay). Test med|ln|
+      at D_train 10^2..10^4, ftTL seed 42 only (D795 stopped its reruns), scr and ftT 3-seed medians: u u~ -> d d~ scr 0.081/0.011/0.0021/0.0007/0.0003,
+      ftT 0.080/0.017/0.0029/0.0008/0.0004, ftTL 0.050/0.0082/0.0028/0.0005/0.0003; g g -> t t~ scr 0.015/0.0002/0.0001/0.0001/0.00003,
+      ftT 0.0072/0.0005/0.0001/0.0001/0.0001, ftTL 0.0008/0.0003/0.0007/0.0001/0.0001. Verdicts (band = seed max/min): g g
+      -> t t~ ftTL over scr beyond in 1 of 5 D, ftT over scr NO. Not yet figured.'
   handoff:
     state: '2026-12-04 ~20:35 CET (owner ac044ec2798a834a9, closing at ~252k context). (1) u u~ -> d d~ g on the mixture pool
       (D782, D785, Joaquin''s go 2026-12-04 ''then the ddg one loop can start if hasn''t already''): 30 runs (scrvb/ftLvb
