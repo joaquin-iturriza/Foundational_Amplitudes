@@ -1,0 +1,3 @@
+sweep/sweep_config_lr_kfac_scrvb_uubar_Zg_nlo_d4.yaml lr_m3_vbk_uubar_Zg_nlo_d4_s42 2816 training.lr=0.0028177240788287363 training.batchsize=12 seed=42 data.target_loop_factor=true
+sweep/sweep_config_lr_kfac_scrvb_uubar_Zg_nlo_d4.yaml lr_m3_vbk_uubar_Zg_nlo_d4_s43 2816 training.lr=0.0028177240788287363 training.batchsize=12 seed=43 data.target_loop_factor=true
+sweep/sweep_config_lr_kfac_scrvb_uubar_Zg_nlo_d4.yaml lr_m3_vbk_uubar_Zg_nlo_d4_s44 2816 training.lr=0.0028177240788287363 training.batchsize=12 seed=44 data.target_loop_factor=true

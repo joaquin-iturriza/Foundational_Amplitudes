@@ -1,0 +1,3 @@
+sweep/sweep_config_lr_kfac_scrvb16k_v4_epem_ccxg_nlo_d8.yaml lr_m3_vbks_v4_epem_ccxg_nlo_d8_s42 16000 training.lr=0.009053795235817449 training.batchsize=78 seed=42 data.target_loop_factor=true data.target_loop_factor_soft_x0=0.7
+sweep/sweep_config_lr_kfac_scrvb16k_v4_epem_ccxg_nlo_d8.yaml lr_m3_vbks_v4_epem_ccxg_nlo_d8_s43 16000 training.lr=0.009053795235817449 training.batchsize=78 seed=43 data.target_loop_factor=true data.target_loop_factor_soft_x0=0.7
+sweep/sweep_config_lr_kfac_scrvb16k_v4_epem_ccxg_nlo_d8.yaml lr_m3_vbks_v4_epem_ccxg_nlo_d8_s44 16000 training.lr=0.009053795235817449 training.batchsize=78 seed=44 data.target_loop_factor=true data.target_loop_factor_soft_x0=0.7
