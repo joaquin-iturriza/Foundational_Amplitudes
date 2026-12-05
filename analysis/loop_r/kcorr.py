@@ -168,7 +168,7 @@ def _spread():
             recs.append({"panel": i, "arm": a, "x": float(j), "y": float(np.std(v))})
     spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "kcorr_spread_mix"), "records": recs, "arms": arms,
             "panels": [{"label": PNAME[k], "xticks": []} for k in ORDER], "ncols": 4, "yscale": "log",
-            "ylabel": r"$\sigma(\ln|T|)$", "legend": "lower left", "legend_panel": 0, "panel_loc": "upper right"}
+            "ylabel": r"$\sigma(\ln|T|)$", "xlim": [-0.5, 3.5], "legend": "lower left", "legend_panel": 0, "panel_loc": "upper right"}
     _draw(spec, "kcorr_spread_mix")   # kcorr_spread: the same without the mix arm, as sent (@670e508c0)
 
 
