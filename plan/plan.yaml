@@ -88795,16 +88795,8 @@ entries:
       FA-jeanzay-087d1869 FA-jeanzay-f49c4426 FA-jeanzay-2c30d354 FA-jeanzay-8d73ea1c FA-jeanzay-b5582b4c FA-jeanzay-43ccb72a
       FA-jeanzay-ff1c9663 FA-jeanzay-4ac09190 FA-jeanzay-554dd21d FA-jeanzay-cd6069e2 FA-jeanzay-08f86ffd FA-jeanzay-568af92c
       FA-jeanzay-fe72dc13 FA-jeanzay-3bfe1e38 FA-jeanzay-90abcbab FA-jeanzay-18d1beff FA-jeanzay-9c284685 FA-jeanzay-01ca7016
-    '2': 'FA-jeanzay-0bdd0bfc FA-jeanzay-0f24c3a9 FA-jeanzay-1b239e84 FA-jeanzay-24f58de2 FA-jeanzay-26c4328f FA-jeanzay-27bc6b2d
-      FA-jeanzay-2cb26fdd FA-jeanzay-3a03ea45 FA-jeanzay-3ddf5a70 FA-jeanzay-4179d243 FA-jeanzay-486acadb FA-jeanzay-4dc85a23
-      FA-jeanzay-5d153184 FA-jeanzay-5dce6a08 FA-jeanzay-64455abe FA-jeanzay-68e1ce19 FA-jeanzay-7265e556 FA-jeanzay-74cbcb55
-      FA-jeanzay-7c105729 FA-jeanzay-7f4e3b6d FA-jeanzay-82ac0485 FA-jeanzay-855304ef FA-jeanzay-8a290fb2 FA-jeanzay-907b4872
-      FA-jeanzay-a1e4132d FA-jeanzay-a260633a FA-jeanzay-a428cb1e FA-jeanzay-a7148f76 FA-jeanzay-ac70897c FA-jeanzay-aca955b8
-      FA-jeanzay-b2474a3a FA-jeanzay-b6870022 FA-jeanzay-b974c180 FA-jeanzay-c95e864b FA-jeanzay-ca5c3fa4 FA-jeanzay-cda82aee
-      FA-jeanzay-ce486246 FA-jeanzay-d0c2d3e5 FA-jeanzay-d9f53792 FA-jeanzay-e0060843 FA-jeanzay-e09e0557 FA-jeanzay-e4c86549
-      FA-jeanzay-efecd550 FA-jeanzay-f03c9f70 FA-jeanzay-f1f74366  FA-jeanzay-503845c5 FA-jeanzay-16949023 FA-jeanzay-d5b9ed63
-      FA-jeanzay-c7ecf645 FA-jeanzay-133a6954 FA-jeanzay-6141cfab FA-jeanzay-f48846a3 FA-jeanzay-ff3dd2da FA-jeanzay-2e7ef7b7
-      FA-jeanzay-bb9d1f28 FA-jeanzay-9a633de5 FA-jeanzay-f49651e5 FA-jeanzay-fb5976d4 FA-jeanzay-16128202 FA-jeanzay-aa19ef63 '
+    '2': detach m2_eval_submit (3 eval_delta jobs over runs/lr_m2_*; their run ids added when it ends), then matched.py collect/read/plot
+      --step 2
     '5': step 12
     '12': step 2's runs (V/B arm, u u~ -> d d~) and their eval_delta job
   step_waits_at:
@@ -88817,7 +88809,7 @@ entries:
     '10': '2026-12-05T00:44:17+00:00'
     '11': '2026-12-05T09:45:59+00:00'
     '3': '2026-12-05T08:44:25+00:00'
-    '2': '2026-12-05T07:21:02+00:00'
+    '2': '2026-12-05T10:44:52+00:00'
     '5': '2026-12-05T04:53:40+00:00'
     '12': '2026-12-05T05:51:55+00:00'
   targets:
