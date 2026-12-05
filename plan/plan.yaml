@@ -82548,9 +82548,10 @@ entries:
       driver catcase_lr_fullT_drive21, queued at nice 100000 by D833)
     '10': FA-jeanzay-4dd2f23b FA-jeanzay-c590a334 FA-jeanzay-d594fc59 FA-jeanzay-683a7b39 (catalog_v4 extension trials, driver
       catcase_lr_fullT_drive21, nice 100000 by D833)
-    '11': FA-jeanzay-ec2fb3fb FA-jeanzay-bda17659 (HD5 re-read of the catalog_v4 seed-42 QN and pID runs after the two HD5
-      test pools were copied from CC and restamped, ccj_76103a4eb730; then interp_read.py again on Jean Zay, json home by
-      site run, --redraw locally, and the one-loop figures resent); Daniel's cells and seeds 43/44 follow steps 8/10
+    '11': FA-jeanzay-ec2fb3fb FA-jeanzay-bda17659 (HD5 re-read of the catalog_v4 seed-42 QN and pID runs; pools restamped,
+      gate ok). Then interp_read.py on Jean Zay (site run --job, same --reads), which since d7495e3f3 writes only $SCRATCH/interp_read.json
+      and draws nothing; bring it home to analysis/catalog_case/data/interp_read.json, commit, --redraw locally, resend the
+      one-loop figures. Daniel's cells and seeds 43/44 follow steps 8/10
   handoff:
     state: '2026-12-05 12:30 (owner a556dda892228b4fb, closed at context limit). Steps 8/10: lr searches extended to [c, 27c],
       6 trials, waves [3,2,1] (@0ac86b7a8; design passed 2026-12-05 after one FIX, `python3 tools/plan.py show catalog_case`).
@@ -82725,7 +82726,7 @@ entries:
     '9': '2026-12-05T12:35:58+00:00'
     '8': '2026-12-05T12:35:55+00:00'
     '10': '2026-12-05T12:35:56+00:00'
-    '11': '2026-12-05T15:09:52+00:00'
+    '11': '2026-12-05T16:14:06+00:00'
   brief_quotes:
   - text: The full priority is the storyline in the draft
     said_at: 2026-12-04T13:40
