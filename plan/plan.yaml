@@ -88393,7 +88393,7 @@ entries:
     - 3
   owner:
     agent: ad630e5f37ceaccc5
-    state: working
+    state: closed
     since: '2026-12-05T18:27:14+00:00'
     state_at: '2026-12-05T21:02:15+00:00'
     context: 237766
@@ -90443,37 +90443,33 @@ entries:
     start: '2026-12-05T21:04:10+00:00'
     at: '2026-12-05T21:04:10+00:00'
   handoff:
-    state: 'Owner ae82e6b56c7921f7b closing at ~225k, 2026-12-05 ~20:45 CET. (1) Step 12 KIT ladder read: K helps at every
-      setting, outcome (a) (analysis/loop_r/data/kit_ladder_step12.json @a77fabaea; `python3 analysis/loop_r/curves.py kitladder`);
-      figure figs/m12_kitladder.png redrawn with tick labels f64, f32, B 1638, D 10^4, inputs (curves.py LADDER), handed to
-      the main session. (2) Step 12 float64 pairs on our pools (branch d): 18 lr_m2d run dirs copied JZ -> CC (detach log
-      20261205-190727_m12_eval.log), 3 eval_delta jobs on CC interactive per site pick: FA-ccin2p3-9a0ffb0c, FA-ccin2p3-741a32bb,
-      FA-ccin2p3-e6d251de; step 12 waits on them. Next: `LTR_SITE=ccin2p3 python analysis/loop_r/matched.py collect --step
-      2d` then read --step 2d (collect asks d4-d7 too, missing tolerated: analysis/loop_transfer_uudd/transfer_read.py:220);
-      for curves.py collect --step 2d the zz_delta/runs__lr_m2d_* outputs must first be copied CC -> JZ (site copy, absolute
-      $SCRATCH paths) since curves.py reads Jean Zay (analysis/loop_r/curves.py:152-160). Whether CC holds the d d~/ZZ/gg
-      tt pools for transfer_read''s pool match: not checked. (3) Step 5 done and read: matched_step5.json @66f7dfc75: W_2mt
-      pooled r -0.62 vs s 0.68 (level, misses the bar by 0.06; input lowers W at every D, 3.3x at 10^4), bulk level (r +0.18,
-      s 0.73); 30 runs + 30 evals COMPLETED (`site runs --project FA`). Figures figs/m5_W2mt_vs_D_*, m5_shat10_*_d4/_d8, m5_med_vs_D_*,
-      m5_region_*, m5_truepred_* (matched.py plot --step 5 @66f7dfc75). Dead end recorded; its NO-branch next attempt is step
-      13 (the DyHPO lr search for the threshold arm per D, design rev 3 passed 15:52, `python3 tools/plan.py show loop_r`):
-      not started, ready to build (sweep configs, wall targets per D, site pick). (4) Step 2 waits on step 12''s float64 pairs
-      and its K-arm search is held by D838 (`python3 tools/plan.py show loop_r`). (5) Process notes: other agents'' uncommitted
-      files refuse site submit''s sync (detach log 20261205-174306_m5_submit.log); m5_submit.sh and m12_eval.sh take EXTRA=''--no-sync
-      --allow-stale'' (analysis/loop_r/chunks_check/m5_submit.sh:4, m12_eval.sh:4). A new site pick replaces the previous
-      plan''s quotas (submit_guard refusal, 2026-12-05 ~18:55, not checked in its code): pick only after a batch is fully
-      out. Run ids are recorded in plan/.state.json (`grep FA-jeanzay-d95ff1cf plan/.state.json`).'
-    decisions: 'Joaquin''s: D805, D821, D824/D825, D828, D829, D830, D838, D839. Mine: KIT S0 seed-42 pair copied CC -> JZ
-      so the ladder reads on one site (all other KIT runs are on JZ); float64 evals on CC because site pick put the 3-job
-      batch there (interactive), run dirs copied to it; step 5 outcome read as NO per the passed bar (pooled r -0.62 vs s
-      0.68), so the design''s search branch is next, not a judgment on the per-D trend.'
-    ruled_out: full I-operator single logs; soft cross term everywhere; subtract form; x0 = 0.1 switch; HETEROSC collapse
-      as the cause of step 2; all-terms-switched K on top pairs; setup differences (dtype, batch, events, sign head/inputs)
-      as the cause of K's absence on our pools (step 12 ladder, outcome a)
-    running: 'step 12: FA-ccin2p3-9a0ffb0c FA-ccin2p3-741a32bb FA-ccin2p3-e6d251de (eval_delta of the float64 pairs on CC)'
-    files: analysis/loop_r/matched.py, analysis/loop_r/curves.py, tools/kit_zoom.py, tools/plot.py, analysis/loop_r/chunks_check/m5_submit.sh,
-      analysis/loop_r/chunks_check/m12_eval.sh, analysis/loop_r/data/matched_step5.json, analysis/loop_r/data/kit_ladder_step12.json
-    written: '2026-12-05T18:14:02+00:00'
+    state: 'Owner ad630e5f37ceaccc5 closing at ~250k, 2026-12-05 ~23:15 CET. (1) Step 13 (threshold-input arm, step 5''s NO
+      branch): 5 DyHPO searches done, 16/16 trials each, 0 failed (`grep '': done'' ~/.local/share/ccorch/detached/20261205-193425_m13_thr_search_drive.log`).
+      The 15 best reruns lr_m13_vbthr_* (analysis/loop_r/chunks, @51ee2b0e1) are being submitted on Jean Zay by detach m13_reruns_submit
+      (log ~/.local/share/ccorch/detached/20261205-220752_m13_reruns_submit.log; its M5RUN/M5EVAL lines give the run ids),
+      one eval_delta each afterok. Next: on that DONE event, `python3 tools/plan.py run loop_r <15 run ids> --next 13 --intermediate`,
+      `python3 tools/plan.py run loop_r <15 eval ids> --next 13`, `python3 tools/plan.py wait loop_r 13 --on ''<the 15 eval
+      ids>''`. When they end: `.venv-cpu/bin/python analysis/loop_r/matched.py collect --step 13` (a Jean Zay CPU job: call
+      again until it prints collected 30 of 30; a premature call at ~23:12 submitted job ccj_74c4a05efe68 before the reruns
+      exist, its result is to be ignored), then `read --step 13` and `plot --step 13` (@e4ec06cf5; figs m13_W2mt_vs_D_*, m13_shat10_*_d4/_d8,
+      m13_med_vs_D_*, m13_region_*, m13_truepred_*). Bar as step 5 (analysis/loop_r/matched.py:90, compare): pooled mean r
+      < -mean s in W_2mt and bulk r <= s; hand back the figures with captions (`python3 tools/check_caption.py <png> <caption>`).
+      Only a NO there drops the input (`python3 tools/plan.py show loop_r`, step 13''s outcome lines). (2) Step 3 Part B read
+      @0d58ffb9f (data/matched_step3.json; finding 21:30): level in bulk on both pools, K arms better than V/B only in c c~
+      g''s softest x_g bin, K_soft level with K; Part C (K-arm lr searches, ~56 GPU-h) waits on Joaquin''s answer to the open
+      ask (D838 hold). (3) Step 12 done: float64 pairs read (data/pairs_step2d.json @128e4f4d7, data/matched_step2d.json @c96f7bad5):
+      K helps on none of our pools; dropped from next. (4) Step 2''s K search held by D838 (`site decisions --project FA`).'
+    decisions: 'Joaquin''s: D824/D825 (100 GPU-h per task, Jean Zay included; covers step 13 at ~27 GPU-h), D828, D829 (TF32
+      off), D838 (K search hold). Mine: step 13 control = step 5''s TF32-off V/B reruns lr_m5_vb_* at the V/B search bests
+      (those searches ran TF32 on; not re-searched, D830: TF32 runs are not redone); no lr window widening (no best within
+      10% of an edge); step 3 Part C read as held by D838 and asked, not run; c c~ g K_soft d8 seed 42 (FA-jeanzay-2c30d354,
+      val loss -3.07 vs -5.0) kept in the read and listed apart, not rerun.'
+    ruled_out: float64 as the reason K helps on KIT and not on our pools (step 12 branch d, pairs_step2d.json)
+    running: m13_reruns_submit (detached submission of 15 lr_m13_vbthr reruns + 15 eval_delta on Jean Zay)
+    files: analysis/loop_r/matched.py, analysis/loop_r/matched_runs.py, analysis/loop_r/curves.py, analysis/loop_r/chunks_check/m5_submit.sh,
+      analysis/loop_r/chunks_check/m3_eval.sh, analysis/loop_r/data/matched_step3.json, analysis/loop_r/data/pairs_step2d.json,
+      sweep/sweep_config_ltumk_shstd_scrvbthr_uubar_ddbar_qcdborn_nlo_d*.yaml
+    written: '2026-12-05T21:09:24+00:00'
   findings:
   - at: '2026-12-05T01:49:20+00:00'
     text: 'Step 8 done, design''s YES on every pool: colour-correlated Born sidecars <pool>.cc_born.npy written on CC for
