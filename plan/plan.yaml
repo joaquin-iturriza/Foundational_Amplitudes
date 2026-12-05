@@ -88303,9 +88303,9 @@ entries:
     decision: D838
   owner:
     agent: aecba207ada508666
-    state: working
+    state: stopped
     since: '2026-12-05T15:25:48+00:00'
-    state_at: '2026-12-05T15:25:48+00:00'
+    state_at: '2026-12-05T15:59:54+00:00'
     context: 199204
     context_at: '2026-12-05T15:40:02+00:00'
   setup:
