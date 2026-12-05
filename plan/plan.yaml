@@ -29017,9 +29017,9 @@ entries:
     decision: D806
   owner:
     agent: a0ece81aacf5d90c6
-    state: working
+    state: stopped
     since: '2026-12-05T12:23:50.658000+00:00'
-    state_at: '2026-12-05T21:19:33.693000+00:00'
+    state_at: '2026-12-05T21:25:02.563000+00:00'
     context: 247697
     context_at: '2026-12-05T21:42:02+00:00'
   findings:
@@ -88180,9 +88180,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: aa665dfa5e721ce98
-    state: working
+    state: stopped
     since: '2026-12-05T21:05:30.675000+00:00'
-    state_at: '2026-12-05T21:05:30.675000+00:00'
+    state_at: '2026-12-05T21:31:28.937000+00:00'
     context: 110531
     context_at: '2026-12-05T21:42:04+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
