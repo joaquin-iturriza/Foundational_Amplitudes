@@ -72989,6 +72989,16 @@ entries:
     - 37
     answered_at: '2026-12-05T14:34:21.588000+00:00'
     decision: D837
+  - ask: 'Scope: does ''shorter runs'' mean (a) fewer training steps per trial at every D_train, (b) only the small training
+      sets D_train 10^2, 10^2.5, 10^3 at their full steps, or (c) something else?'
+    at: '2026-12-05T15:01:33+00:00'
+    searched: 'CLAUDE.md (a request that reads more than one way is asked back) and site decisions on these searches: neither
+      of his two answers today says which reading'
+    prior: D839 "The searches should be in the shorter runs, so we can quickly get a result and decide"; finding 2026-12-05
+      of loop_transfer_uudd
+    blocks: the MSE search (step 37)
+    blocks_steps: &id001
+    - 37
   owner:
     agent: aabfa5359368f2a84
     state: working
@@ -79196,6 +79206,15 @@ entries:
       by: a2c75cb206b4fb98f
     checked_by: a072882ee05cf374e
     checked_at: '2026-12-04T11:59:42+00:00'
+  ask: 'Scope: does ''shorter runs'' mean (a) fewer training steps per trial at every D_train, (b) only the small training
+    sets D_train 10^2, 10^2.5, 10^3 at their full steps, or (c) something else?'
+  waiting_since: '2026-12-05T15:01:33+00:00'
+  searched: 'CLAUDE.md (a request that reads more than one way is asked back) and site decisions on these searches: neither
+    of his two answers today says which reading'
+  ask_prior: D839 "The searches should be in the shorter runs, so we can quickly get a result and decide"; finding 2026-12-05
+    of loop_transfer_uudd
+  blocks: the MSE search (step 37)
+  blocks_steps: *id001
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
