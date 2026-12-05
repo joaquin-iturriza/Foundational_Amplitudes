@@ -19,3 +19,6 @@ for split in ("test", "val"):
     out[split] = {"matched": len(x), "max_abs_ln_ratio": float(np.abs(np.log(np.abs(x[:, 0] / x[:, 1]))).max()),
                   "sign_mismatch": int((np.sign(x[:, 0]) != np.sign(x[:, 1])).sum())}
 print("KREAD " + json.dumps(out), flush=True)
+ok = bool(out) and all(v["matched"] > 0 and v["max_abs_ln_ratio"] < 1e-6 and v["sign_mismatch"] == 0 for v in out.values())
+print("KREAD_OK" if ok else "KREAD_FAIL", flush=True)
+sys.exit(0 if ok else 1)
