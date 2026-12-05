@@ -19,6 +19,23 @@
     "trial_0161": 0.08748057924640307,
     "trial_0138": 0.18059206133602856,
     "trial_0083": 0.22266048547953687
+   },
+   "test": {
+    "nll_pick": {
+     "med_abs_ln": 0.050246106374078246,
+     "med_dvb": 0.11285603164648234,
+     "wrong_sign": 0.0464,
+     "mse_ln": 0.23423882716848307
+    },
+    "val_total_pick": {
+     "med_abs_ln": 0.0636426750342123,
+     "med_dvb": 0.1329669246448995,
+     "wrong_sign": 0.0304,
+     "mse_ln": 0.40989639431800023
+    },
+    "ratio_nll_over_total": 0.7895033693518936,
+    "band": null,
+    "verdict": "no seed band"
    }
   },
   "ltumk_maitre_ftTL_uubar_ddbar_qcdborn_nlo_d5/first8": {
@@ -99,6 +116,23 @@
     "trial_0139": 0.20437372343440074,
     "trial_0018": 0.15567136889694666,
     "trial_0054": 0.1334749260386161
+   },
+   "test": {
+    "nll_pick": {
+     "med_abs_ln": 0.06862338368171872,
+     "med_dvb": 0.11338189635240094,
+     "wrong_sign": 0.0774,
+     "mse_ln": 0.6094657917348911
+    },
+    "val_total_pick": {
+     "med_abs_ln": 0.05539309103006108,
+     "med_dvb": 0.1094948634827965,
+     "wrong_sign": 0.0706,
+     "mse_ln": 0.6552771931379894
+    },
+    "ratio_nll_over_total": 1.2388437331377256,
+    "band": 1.4963839729910455,
+    "verdict": "within"
    }
   },
   "ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d5/first8": {
@@ -179,6 +213,23 @@
     "trial_0007": 0.20369943314744887,
     "trial_0032": 0.16931552915775683,
     "trial_0050": 0.17045082400363754
+   },
+   "test": {
+    "nll_pick": {
+     "med_abs_ln": 0.07726143086929824,
+     "med_dvb": 0.13967709785654897,
+     "wrong_sign": 0.068,
+     "mse_ln": 0.5272406623396142
+    },
+    "val_total_pick": {
+     "med_abs_ln": 0.06010992929519193,
+     "med_dvb": 0.1281489865807685,
+     "wrong_sign": 0.0386,
+     "mse_ln": 0.340019236626889
+    },
+    "ratio_nll_over_total": 1.2853355805806648,
+    "band": null,
+    "verdict": "no seed band"
    }
   },
   "ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d4/first16": {
@@ -391,6 +442,23 @@
     "trial_0030": 0.031287110919947736,
     "trial_0126": 0.03706824340952153,
     "trial_0065": 0.031160411299424595
+   },
+   "test": {
+    "nll_pick": {
+     "med_abs_ln": 0.008585635035907514,
+     "med_dvb": 0.015998775484750524,
+     "wrong_sign": 0.0126,
+     "mse_ln": 0.06570885394965943
+    },
+    "val_total_pick": {
+     "med_abs_ln": 0.006177430220217113,
+     "med_dvb": 0.014356598948550015,
+     "wrong_sign": 0.011,
+     "mse_ln": 0.08541239909339907
+    },
+    "ratio_nll_over_total": 1.389839258371382,
+    "band": null,
+    "verdict": "no seed band"
    }
   },
   "ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4/first8": {
@@ -411,6 +479,23 @@
     "trial_0176": 0.13171420564503933,
     "trial_0007": 0.08099103670429031,
     "trial_0048": 0.15716509518370003
+   },
+   "test": {
+    "nll_pick": {
+     "med_abs_ln": 0.09766932844988169,
+     "med_dvb": 0.12995554996680994,
+     "wrong_sign": 0.0336,
+     "mse_ln": 0.29012333298018333
+    },
+    "val_total_pick": {
+     "med_abs_ln": 0.06336999952569228,
+     "med_dvb": 0.1591165781381583,
+     "wrong_sign": 0.0316,
+     "mse_ln": 0.27146640010229967
+    },
+    "ratio_nll_over_total": 1.5412549973317158,
+    "band": 1.6741862777149716,
+    "verdict": "within"
    }
   },
   "ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d5/first8": {

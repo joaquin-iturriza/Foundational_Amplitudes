@@ -1045,7 +1045,23 @@ def totsel():
                                                      "val_total_presigma_selects": tpre,
                                                      "same_presigma": drv == tpre if pre else None,
                                                      "bce": {t["trial"]: t["val_total"] - t["val_loss"] for t in ok}}
-                print(sw, n, out["searches"][f"{sw}/first{n}"])
+                o = out["searches"][f"{sw}/first{n}"]
+                tz = os.path.join(HERE, "data", "transfer_read_totsel.npz")   # LTR_FAM=ltumk_totsel_ LTR_EVDIR=zz_totsel collect
+                if tpre and tpre != drv and os.path.exists(tz):
+                    z = np.load(tz)
+                    m = {t: measures(z[f"{sw}__{t}/vt"], z[f"{sw}__{t}/vp"], z[f"{sw}__{t}/born"])
+                         for t in (drv, tpre) if f"{sw}__{t}/vt" in z.files}
+                    if len(m) == 2:
+                        fam, rest = sw.split("_", 2)[1], sw.split("_", 2)[2]   # shstd|maitre, <arm>_uubar_..._d<k>
+                        arm, k = rest.split("_uubar")[0], rest.rsplit("_d", 1)[1]
+                        c = json.load(open(os.path.join(HERE, "data", f"transfer_read_{fam}.json")))["cells"].get(
+                            f"uubar_ddbar_qcdborn_nlo/{arm}/d{k}", {}).get("med_abs_ln", {})
+                        band = c["max"] / c["min"] if c.get("n", 0) >= 3 else None   # design: 3-seed max/min, else none
+                        r = m[drv]["med_abs_ln"] / m[tpre]["med_abs_ln"]   # > 1: the val_total pick is better
+                        o["test"] = {"nll_pick": m[drv], "val_total_pick": m[tpre], "ratio_nll_over_total": r, "band": band,
+                                     "verdict": "no seed band" if band is None else "val_total pick better" if r > band
+                                     else "NLL pick better" if 1 / r > band else "within"}
+                print(sw, n, {k: v for k, v in o.items() if k != "bce"})
         json.dump(out, open(os.path.join(HERE, "data", "totsel_report.json"), "w"), indent=1)
         return
     fs = sorted(f for f in files if site_of(f) == sys.argv[2])
