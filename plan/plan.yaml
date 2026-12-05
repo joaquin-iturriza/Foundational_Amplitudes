@@ -76360,6 +76360,78 @@ entries:
       Searched for check 5: results.tex ''ddbarg'', ''uuddg'', ''d~ g'', ''collapse'', ''NLL rises'', ''sigma head'' (only
       the tree ee_ddbarg claims at 17583, nothing on one-loop u u~ -> d d~ g or its search); the entry''s dead ends and evidence;
       decisions D785, D795, D799, D801, D818, D820, D824: no earlier search of these cells.'
+  - at: '2026-12-05T00:32:58+00:00'
+    question: 'D820 (Joaquin 2026-12-05: ''Then it''s obvious they are very poorly trained, with very bad HPs, I don''t think
+      there is a question, they meed optimizing''): optimise the HPs of both u u~ -> d d~ g one-loop arms of Kraemer''s proposal
+      (D782): scratch on V/B (scrvb) and fine-tune on V/B from the one-loop 2->2 pretraining ltu_pre_vb_L22 (ftLvb), at every
+      D_train 10^2, 10^2.5, 10^3, 10^3.5, 10^4, with the canonical single-fidelity DyHPO search the 2->2 cells had (training.lr
+      in the lr_law window + training.batchsize, 8 trials, 3 start-up, waves 3,3,2), then the best trial''s HPs rerun at seeds
+      43, 44 (D818 ''3 seeds''), and read whether the searched cells beat the D785 fixed-lr runs and how the arms compare.
+      With in view: the sigma-head collapse that put every D785 run''s NLL-selected checkpoint at 3-27% of its run.'
+    prior: '(1) D785 fixed-lr runs (step 29/31, uuddg_read.json @756a289e2, configs sweep/sweep_config_ltumk_shstd_{scrvb,scrvb16k,ftLvb,ftLvb16k}_uubar_ddbarg_qcdborn_nlo_d4..d8.yaml
+      @e136408e5): test med|ln(|V_pred|/|V_true|)| 3-seed median scrvb vs ftLvb: 10^2 0.623 vs 0.631; 10^2.5 0.373 vs 0.631;
+      10^3 0.243 vs 0.347; 10^3.5 0.127 vs 0.106; 10^4 0.049 vs 0.031. (2) Their curves (uuddg_curves.json @40a0d66dc): val
+      NLL rises to 3e2-4e5 by the end while val mu-MSE ends within 1.0-1.3x of its minimum; best_step (NLL minimum) = 84-252
+      of 2816 (d4), 180-360 of 4576 (d5), 400-560 of 8000 (d6), 800-1280 of 16000 (d7), 1600-4320 of 16000 (d8), i.e. 3-27%
+      of T, often inside the 10% warm-up; kept mu-MSE above its run minimum by 1.02-1.46 (scrvb), 1.08-1.91 (ftLvb). (3) 2->2
+      contrast: the 411 2->2 runs of this entry (sigma_check.json, train_curves.py sigcheck) have their NLL minimum at a median
+      82% of the run (q10 43%) and mu-MSE at end over at NLL-min median 1.0: the collapse is specific to u u~ -> d d~ g. (4)
+      The 2->2 V/B cells were searched exactly this way (gen_transfer_pilot --canonical --batch-search, 8 trials; batch {12,50}
+      at 10^2) and then widened to [c/10,10c] +8 trials for V/B (D791, D792, step 32, running). (5) results.tex: no u u~ ->
+      d d~ g one-loop entry (grep ''ddbarg'': only the tree ee_ddbarg claims at 17583). This design differs from (1) only
+      by searching lr and batch instead of the law-centre lr at B=D/2.'
+    measure: 'Per search: best val_loss_no_reg (HETEROSC NLL at the NLL-selected checkpoint, D62) of the 8 trials, its lr
+      and batch, and where it sits in the window (log position; 10% edge zones). Per cell (best trial seed 42 + reruns seeds
+      43, 44 via scripts/job_rerun_trial.sh): test med|ln(|V_pred|/|V_true|)| on the 5000 _smix test events (tools/eval_delta.py,
+      V/B x exact Born), 3-seed median [min,max], wrong-sign share, MSE(ln|V|) beside it; per-tercile errors in E_g/sqrt(s_hat)
+      and min DeltaR as in uuddg_read. Collapse, per run: best_step/T, val mu-MSE at the kept checkpoint over the run''s own
+      mu-MSE minimum, NLL end over NLL min (train_curves.py uuddg-collect on the new runs). Figures: test med|ln| against
+      D_train, both arms, searched (3 seeds) beside the D785 fixed-lr points; val NLL and mu-MSE curves of each cell''s best
+      run beside its D785 run.'
+    check: 'The measure moves with lr/batch: in the 2->2 V/B searches of this entry, the first 8 trials'' val_loss_no_reg
+      span 0.6-2.9 nats per cell (sweeps_local/ltumk_shstd_*vb*_uubar_ddbar_qcdborn_nlo_d*/results: e.g. scrvb d4 -1.23..-0.62,
+      ftTvb d4 -2.52..-0.33, scrvb d8 -6.23..-3.35), against a seed spread of the D785 u u~ -> d d~ g runs of 0.03-0.53 nats
+      in best NLL (uuddg_curves.json: e.g. scrvb d5 -0.00..0.27, ftLvb d4 1.00..1.37). Launch path unchanged: the configs
+      are gen_ltu_uuddg.sh --batch-search @2188ef0a7, which differ from the D785 configs that ran 30/30 to completion only
+      by n_trials 8, the DyHPO candidate seed, training.lr removed and search_space [training.lr, training.batchsize] (diff
+      read); batches 12-5000 are the 2->2 searches'' values at the same D through the same drive.py/trial_job.sh path (step
+      32 running on it), so no new launch path (no D395 smoke).'
+    fixed: 'Everything in the D785 configs: lgatr_slim 8 blocks, HETEROSC (loss_aggregation mean, heterosc_select nll), sign_head,
+      L2 1e-8, MuonAdamW (muon_weight_decay 0.01), CosineAnnealingLR warm-up 0.1 eta_min 1e-8, ema off, shared standardization,
+      target V/B (scrvb: R factors off, target_over_born; ftLvb: target_over_born, tree_r, ee_uu_nlo on R, parent ltu_pre_vb_L22/trial_0000
+      best, target_stats parent_shared, offshell_stats parent, layer_decay 0.9, lr_scale 1.0), recipe transfer_probe_uubar_ddbarg_qcdborn_nlo.yaml
+      (the mixture pool, 50000/5000/5000; D_train = data.train_subsample prefixes 100, 316, 1000, 3162, 10000), steps 2816/4576/8000
+      at 10^2-10^3 and 16000 at 10^3.5-10^4 (D760), val/test fixed. dyhpo.n_candidates 2000 (template, D246; the generator''s
+      200 fixed at 2188ef0a7). Searched: training.lr (scrvb: by hand from c/3 at the smallest batch to 3c at the largest,
+      e.g. d8 [7.4e-4, 3.35e-2]; ftLvb: lr_law fine-tune [c/3,3c], e.g. d8 [1.51e-3, 1.36e-2]) and training.batchsize (gen_transfer_pilot
+      batch_space: B=D/2 and 4x steps down, >=8 kept; d4 {12,50}, d8 {78,312,1250,5000}). Searched on the mixture pool the
+      cells are read on: u u~ -> d d~ g has no flat-pool search, so D799''s flat-search-then-retrain does not apply; the D818
+      seeds are the reruns.'
+    control: The two arms against each other (same search, same pool, same D, same steps), and each cell against its own D785
+      fixed-lr runs (seeds 42-44, law-centre lr, B=D/2), the 'poorly trained' baseline D820 refers to.
+    seeds: Search trials at seed 42 (data.seed 42); the best trial's HPs rerun at seeds 43 and 44 once its search is final
+      (D795) (scripts/job_rerun_trial.sh runs/<sweep>/trial_N - s43 seed=43, likewise s44), D818; cell = 3-seed median [min,max].
+    outcome: '(a) Optimisation: a cell is improved when its searched 3-seed median test med|ln| is below its D785 median by
+      more than the larger of the two cells'' seed max/min ratios; worse beyond that band -> read the trial logs and curves
+      before any claim. (b) Arms: ftLvb over scrvb per D as in the earlier read: ratio scratch/fine-tune against the larger
+      seed max/min band, beyond for / within / beyond against. (c) Window: a search whose best trial sits in the 10% edge
+      zone of the log lr window gets 8 more trials over [c/10,10c] (option b of D791, the V/B extension of D792), same drive.
+      (d) Collapse: if a cell''s best run still selects before 43% of T with kept mu-MSE above 1.77x its own minimum, lr/batch
+      did not cure it: reported to Joaquin with its curve figure as an open question (selection rule D62 is his); else noted
+      solved. Seed reruns of a cell go only once its search is final (its first 8 trials not at the edge, or its +8 extension
+      done; D795). Cost: 80 trials + 20 reruns; per-trial need from FA-jeanzay-1fced238 (16000 steps at batch 5000: 0.37 h
+      train, 0.083 s/step) plus ~0.05 h start-up/eval/sigma stage: ~0.08/0.11/0.19/0.42/0.42 h at d4..d8, 1.2 h per arm per
+      trial index -> 2 x 8 x 1.2 = 19 GPU-h searches + 2 x 2 x 1.2 = 5 GPU-h reruns = ~24 GPU-h; worst case every search extended
+      by (c): +8 x 10 trials = +19 GPU-h, ~43 GPU-h in total, +1.5 h wall; under D820/D824 (<100 GPU-h per task go without
+      asking). Wall: 3 waves x ~0.45 h + queue -> target 2 h for the searches, 0.6 h for the reruns. Disk 0.1 GB per trial
+      (as step 32) -> ~10 GB, read at submission by drive.py --disk-gb. Placement: drive.py --allow-jeanzay (site pick at
+      each wave).'
+    sources: 'seed band <- the cells'' own measured 3-seed max/min spread (D785 runs, uuddg_read.json, and the new reruns);
+      10% edge zone and [c/10,10c] +8 trials <- D791 (''Do b) please''), D792 (''for one loop please only extend the V/B ones'');
+      43% of T and 1.77x mu-MSE <- measured spread of the 411 2->2 runs of this entry (sigma_check.json): NLL-minimum position
+      q10 43% of the run, kept mu-MSE over the run''s mu-MSE minimum q90 1.77 (median 1.11); 8 trials with 3 start-up <- D686,
+      D687 (the template''s search, as the 2->2 cells); batch searched <- D649, D700; 3 seeds <- D818; <100 GPU-h <- D820,
+      D824; 16000 steps at 10^3.5-10^4 <- D760'
   step_waits:
     '28': step 31
     '32': detach ltu_vb_widen_drive
