@@ -88655,6 +88655,12 @@ entries:
     units: null
     start: '2026-12-05T07:42:00+00:00'
     at: '2026-12-05T07:42:00+00:00'
+  - batch: m3_zg_d5
+    wall_h: 0.33
+    jobs: 9
+    units: null
+    start: '2026-12-05T08:17:41+00:00'
+    at: '2026-12-05T08:17:41+00:00'
   handoff:
     state: '2026-12-05 ~08:40 CET, owner aec417cc8e6676927 closing near 270k context. Design of 05:41 PASSED (design-reviewer
       aab25b1607200cacb, one FIX): step 2''s K arm with the amended readout check, step 3 Part B, step 12, step 11 (`python3
