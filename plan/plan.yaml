@@ -29025,7 +29025,7 @@ entries:
     agent: a0ece81aacf5d90c6
     state: stopped
     since: '2026-12-05T12:23:50.658000+00:00'
-    state_at: '2026-12-05T18:44:20.763000+00:00'
+    state_at: '2026-12-05T18:54:14.836000+00:00'
     context: 167133
     context_at: '2026-12-05T18:52:17+00:00'
   findings:
