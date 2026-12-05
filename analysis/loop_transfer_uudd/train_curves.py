@@ -467,7 +467,7 @@ def draw_uuddg():
                 tb = [np.nanmean(tl[(ts > lo) & (ts <= hi)]) for lo, hi in zip(edges[:-1], edges[1:])]
                 for kind, y, ls, pn in (("v", v + SH, "-", 0), ("t", np.array(tb) + SH, tls[a], 0), ("m", r["mse"], "-", 1)):
                     n = f"{a}{kind}{s}"
-                    arms[n] = {"label": nm[a] if kind == "v" and s == 42 else None, "color": col[a], "marker": None,
+                    arms[n] = {"label": nm[a] if kind == "m" and s == 42 else None, "color": col[a], "marker": None,
                                "line": ls, "lw": 1.2}
                     recs += [{"arm": n, "panel": pn, "x": float(x), "y": float(t)} for x, t in zip(st, y) if np.isfinite(t)]
         arms["key_sc"] = {"label": "train, scratch", "key": True, "color": "orange", "marker": None, "line": "--"}
