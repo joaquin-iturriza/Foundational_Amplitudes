@@ -1,0 +1,59 @@
+{
+"kind": "metric",
+"out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/uuddg_srch_region_dR_g_d8",
+"arms": {
+"scrvbsrch": {
+"color": "orange",
+"marker": "s",
+"label": "scratch, $\\eta$, $B$ searched"
+},
+"ftLvbsrch": {
+"color": "purple",
+"marker": "P",
+"label": "pretrained, $\\eta$, $B$ searched"
+}
+},
+"process": "$u\\bar u\\to d\\bar d g$, one loop",
+"xlabel": "$\\min\\Delta R(g,q)$",
+"ylabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$",
+"yscale": "log",
+"xscale": "linear",
+"legend": "upper left",
+"records": [
+{
+"arm": "scrvbsrch",
+"x": 1.0212460840578461,
+"y": 0.009140402023695454
+},
+{
+"arm": "scrvbsrch",
+"x": 1.8345517127844537,
+"y": 0.009088610987840652
+},
+{
+"arm": "scrvbsrch",
+"x": 2.5993608009965192,
+"y": 0.010828850994225613
+},
+{
+"arm": "ftLvbsrch",
+"x": 1.0212460840578461,
+"y": 0.006388180248684623
+},
+{
+"arm": "ftLvbsrch",
+"x": 1.8345517127844537,
+"y": 0.006487299620491391
+},
+{
+"arm": "ftLvbsrch",
+"x": 2.5993608009965192,
+"y": 0.007881929517789607
+}
+],
+"ylim": [
+0.004654296345753567,
+0.02150548091240674
+],
+"process_loc": "lower right"
+}
