@@ -89029,3 +89029,10 @@ entries:
       kit_benchmark''s asymptotic-factor LLoCa read 0.351 at threshold and 0.373 at 45 TeV (step 30), both above V/(BK) here
       (different model). MSE(log10 ratio) bulk 1.41e-9 vs 9.87e-8. Figures analysis/loop_r/figs/loopr_kit_vbk_ee_tt_virt_finite_{threshold_beta,sudakov_sqrts,bulk_beta}.png
       (plot.py specs; kit_zoom versus bulk axis fix 2db1be155). Feeds step 10.'
+  - at: '2026-12-05T10:44:55+00:00'
+    text: '2026-12-05 ~11:45 CET. Step 2''s 60 training runs all COMPLETED (the V/B arm 45 and the V/B/K arm 15 jobs x 3 seeds).
+      site poll had written the ssh error token ''client_loop:'' as the state of 19 step-2 runs and 2 ho2_ runs; re-polled:
+      all COMPLETED (FA-jeanzay-82aa64b4 RUNNING). Fixed in ~/.local/bin/site _sched_state (a non-state sacct token raises;
+      cmd_poll keeps the recorded state and prints ''unread''; the supervisor''s caller already skips on an exception); tested
+      on ''client_loop: ...'' (raises), COMPLETED, '''' (UNKNOWN), CANCELLED+, OUT_OF_MEMORY; backup of the old file in the
+      session scratchpad site.bak. Step 2 eval_delta submitted (detach m2_eval_submit).'
