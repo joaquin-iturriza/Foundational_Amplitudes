@@ -123,6 +123,22 @@ def test_c1_marker_on_stdout():
     print("[C1 stdout marker] ok")
 
 
+def test_c1_unreadable_site_is_retried():
+    """An ssh drop (error text on stdout, rc 255) is no log read (None: no event, retried); a site that answers with
+    no file (rc 0, nothing printed) is the run end 'no log found'."""
+    class M:
+        def __init__(self, rc, out):
+            self.rc, self.out = rc, out
+        def run_ssh(self, sc, inner, timeout=120):
+            return self.rc, self.out
+    sc = {"scheduler": "slurm"}
+    rd = lambda m: S.read_log(m, sc, "FA", "/p", "123", RULES)
+    assert rd(M(255, "client_loop: send disconnect: Broken pipe\n")) is None
+    assert rd(M(0, "")) == {}
+    assert S.sort_run_end("COMPLETED", "x", rd(M(0, "")), RULES) == ("broke", "no log found")
+    print("[C1 unreadable site] ok")
+
+
 def load_site():
     loader = importlib.machinery.SourceFileLoader("site_tool", os.path.join(BIN, "site"))
     spec = importlib.util.spec_from_loader("site_tool", loader)
@@ -320,6 +336,7 @@ if __name__ == "__main__":
     test_c1_sorting()
     test_c1_cases()
     test_c1_marker_on_stdout()
+    test_c1_unreadable_site_is_retried()
     test_c2_queues()
     test_c3_collection()
     test_c4_target()
