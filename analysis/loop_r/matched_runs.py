@@ -15,7 +15,8 @@ SEEDS = (42, 43, 44)
 STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step 5's control too
     "2": (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"),
           {"vb": [], "vbk": ["data.target_loop_factor=true", "data.target_loop_factor_forward=true"]}),
-    "5": (("uubar_ddbar_qcdborn_nlo",), {"vbthr": ["data.loop_threshold_inputs=true"]}),
+    # step 5's V/B control is rerun beside its arm: step 2's V/B runs trained with TF32 on, new runs go without (D829, D830)
+    "5": (("uubar_ddbar_qcdborn_nlo",), {"vb": [], "vbthr": ["data.loop_threshold_inputs=true"]}),
     "3": (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"),
           {"vb": [], "vbk": ["data.target_loop_factor=true"],
            "vbks": ["data.target_loop_factor=true", "data.target_loop_factor_soft_x0=0.7"]}),

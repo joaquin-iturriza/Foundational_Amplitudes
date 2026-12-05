@@ -27,7 +27,8 @@ SEEDS = (42, 43, 44)
 STEPS = {"2": {"procs": ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"), "arms": ("vb", "vbk"),
                "pairs": (("vbk", "vb"),)},
          "3": {"procs": ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), "arms": ("vb", "vbk", "vbks"),
-               "pairs": (("vbk", "vb"), ("vbks", "vb"), ("vbks", "vbk"))}}
+               "pairs": (("vbk", "vb"), ("vbks", "vb"), ("vbks", "vbk"))},
+         "5": {"procs": ("uubar_ddbar_qcdborn_nlo",), "arms": ("vb", "vbthr"), "pairs": (("vbthr", "vb"),)}}
 OUT = os.path.join(HERE, "data", "matched_step%s.json")
 W, N = (335.0, 355.0), ((295.0, 335.0), (355.0, 395.0))          # step 12: 2 m_t window and its neighbours (GeV)
 WC, NC = (585.0, 605.0), ((545.0, 585.0), (605.0, 645.0))        # its control, no internal threshold
@@ -123,6 +124,8 @@ def read(step):
                         bins.setdefault(rn, xs)
                         for i, v in enumerate(meds):
                             c.setdefault(f"{rn}/{i}", {})[s] = v
+                    if proc == "uubar_ddbar_qcdborn_nlo":   # the 2 m_t window itself (step 5's read)
+                        c.setdefault("W_2mt", {})[s] = window_med(reg["sqrt_shat"], ad, W)[0]
                     if step == "2" and proc == "uubar_ddbar_qcdborn_nlo" and a == "vb":   # step 12's contrast
                         # read with and without the events whose truth was the sign head's abslog floor (|V/B| below
                         # the train pool's 1% quantile), which pile up where V/B crosses zero, near 2 m_t
@@ -181,7 +184,8 @@ LAB = {"uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$", "uubar_ZZ_nlo": r"$u\
        "gg_ttbar_nlo": r"$gg\to t\bar t$", "uubar_Zg_nlo": r"$u\bar u\to Zg$", "v4_epem_ccxg_nlo": r"$e^+e^-\to c\bar c g$"}
 ARM = {"vb": {"label": r"target $V/B$", "color": "blue", "marker": "o"},
        "vbk": {"label": r"target $V/(BK)$", "color": "vermillion", "marker": "s"},
-       "vbks": {"label": r"target $V/(BK_{\rm soft})$", "color": "green", "marker": "^"}}
+       "vbks": {"label": r"target $V/(BK_{\rm soft})$", "color": "green", "marker": "^"},
+       "vbthr": {"label": r"$V/B$, input $s_{t\bar t}-4m_t^2$", "color": "green", "marker": "D"}}
 # region variable -> (axis label, drawn as log10 of it)
 RVAR = {"sqrt_shat": (r"$\sqrt{\hat s}$ [GeV]", False),
         "min_sij_over_s": (r"$\log_{10}(\min(|t|,|u|)/\hat s)$", True),
