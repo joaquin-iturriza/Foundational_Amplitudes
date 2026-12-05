@@ -86459,7 +86459,13 @@ entries:
     paths:
     - analysis/loop_r/limits.py
     - loop_factor.py
-  dead_ends: []
+  dead_ends:
+  - tried: design of 00:28 for the three-part truth read (forward, switched soft, internal threshold), revised once after
+      the 00:10 FIX
+    why: 'second review FIX: the forward bar could read YES and NO at once when 3 sigma >= C_F/2 (no inconclusive branch),
+      d d~ lacked NO branches, and the threshold read did not show it can resolve |B| = pi on the real per-event spread (d
+      d~ g spread 13)'
+    at: '2026-12-05T00:32:13+00:00'
   asks:
   - ask: 'Scope: start an R-like loop target entry?'
     at: '2026-12-04T17:42:14+00:00'
