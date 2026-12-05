@@ -824,7 +824,7 @@ def submit_replay():
             n = _rc([sys.executable, os.path.join(HOOKS, "submit_guard.py")], inp,
                     dict(_guard_env(d), SUBMIT_ONLY=name))
             verdicts[name] = (o, n)
-            if (o == 2) != (n == 2):
+            if (o == 2) != (n == 2) and name != "hpo":     # hpo is a note now (never 2), checked in submit_budget
                 diff.append((name, o, n, c[:160]))
         refused += any(o == 2 for o, _ in verdicts.values())
         d = tempfile.mkdtemp(prefix="sub_")
@@ -897,6 +897,13 @@ def submit_budget():
                                                                   "--item jz --est-gpu-hours 1'" % gpu, 2)):
         rc = sub(cmd)
         scenario("B2: budget: %s is %s" % (what, "refused" if want else "allowed"), rc == want, (rc, cmd))
+    grid = os.path.join(d, "grid.sh")
+    open(grid, "w").write("#!/bin/bash\n#SBATCH --array=0-3\npython run.py training.lr=$X\n")
+    r = subprocess.run([sys.executable, os.path.join(HOOKS, "submit_guard.py")], input=J(
+        {"tool_name": "Bash", "tool_input": {"command": "sbatch " + grid}}), capture_output=True, text=True,
+        env=dict(env, SUBMIT_ONLY="hpo"))
+    scenario("B2: an HP-grid array script is a note (additionalContext, exit 0), not a refusal",
+             r.returncode == 0 and "HYPERPARAMETER GRID" in r.stdout and "additionalContext" in r.stdout, (r.returncode, r.stdout[:200]))
     code = ("import sys; sys.path.insert(0, %r); import submit_guard as g\n"
             "def boom(*a): raise RuntimeError('x')\n"
             "g.hpo = boom\n"

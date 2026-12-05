@@ -10,8 +10,9 @@ A command is refused (exit 2, every reason found) when
              scripts/launch_*.sh X) whose entry has no design recorded in the last DESIGN_H hours passed by the design
              reviewer (a REREAD=<run> of the entry under its passed design passes); `plan design-pass|design-fix` from
              anyone but the design-reviewer subagent.
-  hpo        an sbatch or site submit of a script that is a job array feeding a hyperparameter a per-task variable
-             (allowlist .claude/hpo_grid_allowlist.txt).
+  hpo        (a NOTE, never a refusal: a pattern guessed from the script's text, CLAUDE.md "a hook blocks only on a fact it
+             reads for certain") an sbatch or site submit of a script that is a job array feeding a hyperparameter a
+             per-task variable (allowlist .claude/hpo_grid_allowlist.txt); it reaches the agent as additionalContext.
   plot       a run.py invocation or a submitted script that turns plotting off (allowlist
              .claude/plot_disable_allowlist.txt); plot_guard.sh keeps the Write half.
   budget     a GPU submission (`site submit` of a script that asks for a GPU) without --est-gpu-hours; or one whose
@@ -1290,7 +1291,7 @@ def problems(inp):
         if only and name not in only:
             continue
         try:
-            out += f()
+            (NOTES if name in NOTE_CHECKS else out).extend(f())
         except Exception as e:
             if name in ("cache", "datadelete") and CACHE_RM.search(scan):
                 out.append("%s: the check failed (%s: %s) on a command that deletes; refused until it can be read"
@@ -1322,6 +1323,8 @@ def problems(inp):
     return out
 
 
+NOTE_CHECKS = {"hpo"}       # judgments about content: their lines go to NOTES (additionalContext), never to a refusal
+NOTES = []
 RESERVE = False             # set by `submit_guard.py reserve` (PreToolUse); the flag sits in the hook command, so a
 RESERVE_TTL = 900           # session's hook snapshot always pairs reserve with spend; a reservation no PostToolUse
                             # confirms (a parallel PreToolUse hook refused the command) lapses after 15 min
@@ -1461,6 +1464,9 @@ def main():
     if bad:
         sys.stderr.write("BLOCKED by submit_guard:\n" + "\n".join("  " + b for b in bad) + "\n")
         return 2
+    if NOTES:
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext":
+                          "submit_guard notes (not refusals):\n  " + "\n  ".join(NOTES)}}))
     return 0
 
 
