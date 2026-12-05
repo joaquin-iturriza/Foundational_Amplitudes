@@ -584,7 +584,7 @@ case "$ARM" in
     # zero-shot, mode eval only, on the b-free probes (D646) of catalog_v4's axes and Daniel's held-out split (V3_AXES)
     catcase_read)           CAT=v4; CROSS=(HD5 DAN); HET=1; NOB=1
                             OUT_FIXED="${CATCASE_RUN:?CATCASE_RUN=runs/catcase_<cell>_fullT/trial_<hp>}"
-                            TRAIN="$PROJECT_DIR/$(python -c "import sys, yaml; print(yaml.safe_load(open(sys.argv[1]))['data']['processes_file'])" "$OUT_FIXED/config.yaml")" ;;
+                            TRAIN="$PROJECT_DIR/recipes/$(python -c "import os, sys, yaml; print(os.path.basename(yaml.safe_load(open(sys.argv[1]))['data']['processes_file']))" "$OUT_FIXED/config.yaml")" ;;   # its config holds the training site's absolute path
     *) echo "unknown arm $ARM"; exit 1 ;;
 esac
 if [ -n "$WS_PARENT" ]; then
@@ -1015,11 +1015,14 @@ PY
     if [ -d "$PRED/$A" ] && [ -n "$(ls -A "$PRED/$A")" ]; then mv "$PRED/$A" "$PRED/$A.prev_${SLURM_JOB_ID:-$$}" || exit 1; fi
     mkdir -p "$PRED/$A"
     python - "$R/$A" "$AR" "$A" <<'PY'
-import sys, yaml
+import os, sys, yaml
 r = yaml.safe_load(open(sys.argv[2]))
 top = {k: v for k, v in r.items() if k != "processes"}
 for p in r["processes"]:
-    if sys.argv[3] == "DAN":   # Daniel's train pools were deleted (D131): the probe's own statistics from its val pool
+    # DAN: Daniel's train pools were deleted (D131); catcase_read (CATCASE_RUN): the axes' train pools are not on every
+    # site. The probe's own statistics then come from its val pool: a representation of the truth only, inverted
+    # exactly (tools/zero_shot_parent.py), so the score in log|M|^2 does not depend on it
+    if sys.argv[3] == "DAN" or os.environ.get("CATCASE_RUN"):
         p = {**p, "n_train": 0}
     yaml.safe_dump({**top, "processes": [p]}, open(f"{sys.argv[1]}/{p['name']}.yaml", "w"))
 PY
