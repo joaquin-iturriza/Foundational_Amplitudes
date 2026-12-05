@@ -72952,6 +72952,25 @@ entries:
     - 31
     answered_at: '2026-12-05T00:14:58.892000+00:00'
     decision: D820
+  - ask: 'Scope: an lr+batch search for the MSE arm, beyond your ''try once''. Training on MSE fully, then the sigma refit,
+      helps u u~ -> d d~ g only at small data: test median |ln(|V_pred|/|V_true|)| improves 1.3-1.6x at D_train 10^2 and 10^2.5
+      (both arms) but is 1.7-4.2x worse at 10^3.5 and 10^4, where the MSE runs also reach a higher validation (mu-y)^2 than
+      the NLL runs. These MSE runs reused the lr and batch searched for the NLL loss. Shall I run the same lr+batch search
+      for the MSE arm (10 searches x 8 trials, as for the NLL cells, ~19 GPU-h on Jean Zay), so the two losses are compared
+      best against best?'
+    at: '2026-12-05T13:54:14+00:00'
+    searched: CLAUDE.md feature rule (a feature at the baseline's best HPs first, else the same sweep for it, best against
+      best); D831 says 'try once' (one run per cell), which this used up; D824/D825 let follow-up designs under 100 GPU-h
+      go, but D831 is the narrower and later word on this question; the passed step-37 design routes this search to Joaquin
+      as a question
+    prior: D831 'Looking at all the ddg runs, it really seems like something is off, could you then try once training on mse
+      fully, then doing the sigma refit at the end?'; D226 'No, you are just wrong, this was already settled. We showed that
+      het loss was better than mse, we reran all our main results with het loss, and decided it was the default, why are you
+      straight up lying to me?'; D85 'Since we are tuning the sigmas in the end anyway, maybe we can see what happens if the
+      checkpoint is taken from the best mu MSE validation instead of the best NLL loss validation.'; results.tex fig:het23
+      (the two losses pick different HPs), fig:het_mumse; finding 2026-12-05 ~16:00 CET (this read)
+    blocks_steps: &id001
+    - 37
   owner:
     agent: a99f9f34f7cd84c98
     state: working
@@ -78826,6 +78845,23 @@ entries:
       by: a2c75cb206b4fb98f
     checked_by: a072882ee05cf374e
     checked_at: '2026-12-04T11:59:42+00:00'
+  ask: 'Scope: an lr+batch search for the MSE arm, beyond your ''try once''. Training on MSE fully, then the sigma refit,
+    helps u u~ -> d d~ g only at small data: test median |ln(|V_pred|/|V_true|)| improves 1.3-1.6x at D_train 10^2 and 10^2.5
+    (both arms) but is 1.7-4.2x worse at 10^3.5 and 10^4, where the MSE runs also reach a higher validation (mu-y)^2 than
+    the NLL runs. These MSE runs reused the lr and batch searched for the NLL loss. Shall I run the same lr+batch search for
+    the MSE arm (10 searches x 8 trials, as for the NLL cells, ~19 GPU-h on Jean Zay), so the two losses are compared best
+    against best?'
+  waiting_since: '2026-12-05T13:54:14+00:00'
+  searched: CLAUDE.md feature rule (a feature at the baseline's best HPs first, else the same sweep for it, best against best);
+    D831 says 'try once' (one run per cell), which this used up; D824/D825 let follow-up designs under 100 GPU-h go, but D831
+    is the narrower and later word on this question; the passed step-37 design routes this search to Joaquin as a question
+  ask_prior: D831 'Looking at all the ddg runs, it really seems like something is off, could you then try once training on
+    mse fully, then doing the sigma refit at the end?'; D226 'No, you are just wrong, this was already settled. We showed
+    that het loss was better than mse, we reran all our main results with het loss, and decided it was the default, why are
+    you straight up lying to me?'; D85 'Since we are tuning the sigmas in the end anyway, maybe we can see what happens if
+    the checkpoint is taken from the best mu MSE validation instead of the best NLL loss validation.'; results.tex fig:het23
+    (the two losses pick different HPs), fig:het_mumse; finding 2026-12-05 ~16:00 CET (this read)
+  blocks_steps: *id001
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
