@@ -26,7 +26,7 @@ verify() {
   local data rc
   data=$(python "$PROJECT_DIR/tools/check_site_data.py" 2>&1); rc=$?
   # library warnings on stderr (torch's TypedStorage) would push the real finding out of the status line
-  data=$(echo "$data" | grep -vE 'Warning|warnings\.warn|^ +return ')
+  data=$(echo "$data" | grep -vE 'SAMPLING|Warning|warnings\.warn|^ +return ')
   # on failure keep the failing lines (not the passing recipes' lines), else the last 3
   if [ "$rc" = 0 ]; then data=$(echo "$data" | tail -3 | tr '\n' ' ')
   else data=$(echo "$data" | grep -v 'sidecars present' | head -5 | cut -c1-300 | tr '\n' ' '); fi
