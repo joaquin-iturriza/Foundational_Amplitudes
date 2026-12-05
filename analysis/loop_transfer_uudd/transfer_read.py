@@ -202,7 +202,8 @@ def collect():
     from common.readers import site_python
     want = dict(a.split("@") for a in sys.argv[2:]) if len(sys.argv) > 2 else tags()
     # LTR_SITE=jeanzay reads test reads that live on Jean Zay's scratch in place (a CPU job there), no copy to CC
-    got = site_python(REMOTE, [f"{t}@{p}" for t, p in sorted(want.items())], "LTREAD", timeout=1800,
+    # LTR_EVDIR: the $SCRATCH dir of the eval-only reads (default zz_delta; step 28: zz_totsel)
+    got = site_python(REMOTE.replace('"zz_delta"', repr(os.environ.get("LTR_EVDIR", "zz_delta"))), [f"{t}@{p}" for t, p in sorted(want.items())], "LTREAD", timeout=1800,
                       site=os.environ.get("LTR_SITE", "ccin2p3"), job=True)
     have = {}
     if os.path.exists(NPZ):
