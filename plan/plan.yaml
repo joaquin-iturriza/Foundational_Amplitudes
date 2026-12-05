@@ -31197,6 +31197,16 @@ entries:
       in tests/test_parent_target_stats.py passes; its two V/B-switch tests fail before and after on a missing loop_switch
       in the test''s exec namespace, loop_r''s change, not this one). Check rerun FA-ccin2p3-8f94498c; then the 6 to Jean
       Zay, then scancel the CC six.'
+  - at: '2026-12-05T22:03:31+00:00'
+    text: '2026-12-05 ~23:05 step 28 parents both FAILED on Jean Zay. Q FA-jeanzay-1f7396ff: OSError Errno 122 Disk quota
+      exceeded on /lustre/fswork writing train_steps.tmp.npz at 22:41 (DeepSeek triage agreed T20261205230120_279648), training
+      healthy before; other entries'' JZ runs failed at the same time: site-wide quota, not this entry''s to fix alone. T
+      FA-jeanzay-5239f946: require_cache refused v4_bb_abtwm_273-6000GeV_train_smix_n1e4_amplitudes.npy (recipe_id 7cd06c31f3083d67)
+      absent from JZ SCRATCH/amp_data_cache: the copied cache list (rel_cache.txt, 1002 files) lacked the T recipe''s smix
+      train pools (the hand-off''s not-checked item). Next: (1) quota cleared on JZ fswork (worker/coordinator), (2) T''s
+      smix train pools to JZ: list the T recipe''s required cache files (require_cache names) and site copy them CC->JZ if
+      CC has them at the same recipe_id, else prebuild on JZ (prebuild_recipes.py CPU job), (3) site pick, then resubmit Q
+      and T with the same commands; step 28 waits on the quota fix.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '26': FA-ccin2p3-8f94498c
