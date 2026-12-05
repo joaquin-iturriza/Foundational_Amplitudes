@@ -49,18 +49,18 @@
   },
   "dan_pid": {
    "label": "Daniel's, pID",
-   "color": "orange"
+   "color": "orange",
+   "line": ""
   }
  },
  "xlabel": "$\\eta$",
  "ylabel": "$\\min_t L_{\\rm val}(t)$",
  "xscale": "log",
- "xspan": {
-  "lo": 0.0009643632461444009,
-  "hi": 0.026037807645898824,
-  "label": "searched window"
- },
- "legend": "upper right",
+ "ylim": [
+  -4.040657647605928,
+  -2.1265939831575142
+ ],
+ "legend": "lower right",
  "xticks": [
   0.001,
   0.003,

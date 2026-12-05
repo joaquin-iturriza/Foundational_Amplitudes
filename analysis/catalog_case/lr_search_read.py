@@ -65,9 +65,12 @@ def specs(rows):
     obs = [r for r in rows if "best" in r]
     best = {"kind": "metric", "out": "analysis/catalog_case/figs/lr_search_best",
             "records": [{"arm": r["cell"], "x": r["lr"], "y": r["best"]} for r in obs],
-            "arms": {c: {"label": CELLS[c], "color": COLORS[c]} for c in CELLS if any(r["cell"] == c for r in obs)},
+            # a cell with one point is a marker alone (a line in its legend entry would join nothing)
+            "arms": {c: dict(label=CELLS[c], color=COLORS[c], **({"line": ""} if n == 1 else {}))
+                     for c in CELLS for n in [sum(r["cell"] == c for r in obs)] if n},
             "xlabel": r"$\eta$", "ylabel": r"$\min_t L_{\rm val}(t)$", "xscale": "log",
-            "xspan": dict(zip(("lo", "hi"), window()), label="searched window"), "legend": "upper right",
+            # no window band: most of the searched window holds no trial yet (the window goes in the caption)
+            "ylim": [min(r["best"] for r in obs) - 0.1, max(r["best"] for r in obs) + 0.1], "legend": "lower right",
             "xticks": [1e-3, 3e-3, 1e-2]}
     lrs = sorted({round(r["lr"], 6) for r in obs})
     shade = ["lightblue", "blue", "darkblue", "purple"]
@@ -90,6 +93,7 @@ def specs(rows):
 
 def main():
     rows = read()
+    print("searched lr window [%.6g, %.6g] (the caption's; not drawn)" % window())
     os.makedirs(f"{HERE}/data", exist_ok=True)
     json.dump(rows, open(f"{HERE}/data/lr_search_read.json", "w"), indent=1)
     for name, s in zip(("best", "curves"), specs(rows)):
