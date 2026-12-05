@@ -87109,6 +87109,12 @@ entries:
     units: null
     start: '2026-12-04T18:01:40+00:00'
     at: '2026-12-04T18:01:40+00:00'
+  - batch: loopr_truth3
+    wall_h: 0.85
+    jobs: 1
+    units: null
+    start: '2026-12-05T00:34:30+00:00'
+    at: '2026-12-05T00:34:30+00:00'
   ask: 'Scope: cover the 35 one-loop processes with four or more coloured legs now (colour-correlated Borns), or start with
     the 57 the factor handles?'
   waiting_since: '2026-12-04T23:58:08+00:00'
