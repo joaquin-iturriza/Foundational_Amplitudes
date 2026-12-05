@@ -29017,9 +29017,9 @@ entries:
     decision: D806
   owner:
     agent: a0ece81aacf5d90c6
-    state: working
+    state: stopped
     since: '2026-12-05T12:23:50.658000+00:00'
-    state_at: '2026-12-05T20:21:40.504000+00:00'
+    state_at: '2026-12-05T20:23:35.663000+00:00'
     context: 230133
     context_at: '2026-12-05T20:22:05+00:00'
   findings:
