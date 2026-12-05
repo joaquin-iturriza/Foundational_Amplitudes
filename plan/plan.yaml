@@ -88522,11 +88522,11 @@ entries:
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
-    '3': FA-ccin2p3-2b5e7262 FA-ccin2p3-f3860d4a FA-ccin2p3-35c825e4 FA-ccin2p3-55e1e6c0 FA-ccin2p3-f48a8ec3 FA-ccin2p3-19f2a28a
-      FA-ccin2p3-5c6a7fce FA-ccin2p3-717e6e4e FA-ccin2p3-4c59f6d5 FA-ccin2p3-beb99201 FA-ccin2p3-a5faa352 FA-ccin2p3-40e0395d
-      FA-ccin2p3-6ca0f506 FA-ccin2p3-7762620c FA-ccin2p3-c08d455c FA-ccin2p3-1d9e9c85 FA-ccin2p3-03d01162 FA-ccin2p3-6958124b
-      FA-ccin2p3-fa7e2d33 FA-ccin2p3-b0bcf2d0 FA-ccin2p3-6ecf6b4c FA-ccin2p3-75225d38 FA-ccin2p3-2dc8bb2c FA-ccin2p3-cf6340bc
-      FA-ccin2p3-84a31ac6 FA-ccin2p3-56f14c54 FA-ccin2p3-5b5ff034  detach lr_kfac_zg_d5_widen
+    '3': FA-jeanzay-224cea03 FA-jeanzay-ee32382b FA-jeanzay-5e2a7778 FA-jeanzay-9001554c FA-jeanzay-ac3ddf73 FA-jeanzay-613237c5
+      FA-jeanzay-0435846c FA-jeanzay-1e26017a FA-jeanzay-029f8503 FA-jeanzay-d735e1e2 FA-jeanzay-e04dc988 FA-jeanzay-853c2632
+      FA-jeanzay-39c4d883 FA-jeanzay-9c90636d FA-jeanzay-78bc361b FA-jeanzay-5f33baa0 FA-jeanzay-d4f5a6a2 FA-jeanzay-5e4aad8a
+      FA-jeanzay-087d1869 FA-jeanzay-f49c4426 FA-jeanzay-2c30d354 FA-jeanzay-8d73ea1c FA-jeanzay-b5582b4c FA-jeanzay-43ccb72a
+      FA-jeanzay-ff1c9663 FA-jeanzay-4ac09190 FA-jeanzay-554dd21d  detach lr_kfac_zg_d5_widen
     '2': 'FA-jeanzay-0bdd0bfc FA-jeanzay-0f24c3a9 FA-jeanzay-1b239e84 FA-jeanzay-24f58de2 FA-jeanzay-26c4328f FA-jeanzay-27bc6b2d
       FA-jeanzay-2cb26fdd FA-jeanzay-3a03ea45 FA-jeanzay-3ddf5a70 FA-jeanzay-4179d243 FA-jeanzay-486acadb FA-jeanzay-4dc85a23
       FA-jeanzay-5d153184 FA-jeanzay-5dce6a08 FA-jeanzay-64455abe FA-jeanzay-68e1ce19 FA-jeanzay-7265e556 FA-jeanzay-74cbcb55
@@ -88549,7 +88549,7 @@ entries:
     '9': '2026-12-05T00:44:14+00:00'
     '10': '2026-12-05T00:44:17+00:00'
     '11': '2026-12-05T07:14:49+00:00'
-    '3': '2026-12-05T05:51:47+00:00'
+    '3': '2026-12-05T07:21:04+00:00'
     '2': '2026-12-05T07:21:02+00:00'
     '5': '2026-12-05T04:53:40+00:00'
     '12': '2026-12-05T05:51:55+00:00'
