@@ -90033,7 +90033,6 @@ entries:
     '10': step 2
     '3': FA-jeanzay-9001554c FA-jeanzay-1e26017a FA-jeanzay-029f8503 FA-jeanzay-853c2632 FA-jeanzay-9c90636d FA-jeanzay-d4f5a6a2
       FA-jeanzay-5e4aad8a FA-jeanzay-2c30d354 FA-jeanzay-8d73ea1c FA-jeanzay-4ac09190 FA-jeanzay-554dd21d
-    '2': detach m2_collect
     '5': detach m5_cpucheck2
     '12': 'FA-ccin2p3-a3d0f1b2 FA-ccin2p3-cf91a23d FA-ccin2p3-a3d93a83 FA-ccin2p3-e29c7180 FA-ccin2p3-02460d7b FA-ccin2p3-67d35552
       FA-ccin2p3-a3c7b6f9 FA-ccin2p3-84a1d2ac FA-ccin2p3-b05177da FA-ccin2p3-df5b2ad4 FA-ccin2p3-f8541bac FA-ccin2p3-85da620b
@@ -90053,7 +90052,6 @@ entries:
     '10': '2026-12-05T00:44:17+00:00'
     '11': '2026-12-05T09:45:59+00:00'
     '3': '2026-12-05T11:02:23+00:00'
-    '2': '2026-12-05T11:38:45+00:00'
     '5': '2026-12-05T11:55:26+00:00'
     '12': '2026-12-05T13:40:49+00:00'
   targets:
