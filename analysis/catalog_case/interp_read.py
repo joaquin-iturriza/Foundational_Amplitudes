@@ -21,8 +21,8 @@ The b processes of Daniel's held-out split are out (D646, D834).
 
     python analysis/catalog_case/interp_read.py --reads v4_qn:42=DIR --reads v4_qn:43=DIR ... (12 folders)
     python analysis/catalog_case/interp_read.py --selftest
-Output: data/interp_read.json, figs/interp_groups_{daniel,ours}.{png,pdf}, figs/interp_delta_<group>.{png,pdf};
---redraw draws the figures again from data/interp_read.json.
+Output: data/interp_read.json (on a site $SCRATCH/interp_read.json: the tracked file is written only locally), figs/interp_groups_{daniel,ours}.{png,pdf}, figs/interp_delta_<group>.{png,pdf};
+--redraw draws the figures from data/interp_read.json; a site run writes only the json (bring it home, then --redraw).
 """
 import argparse, glob, json, os, sys
 
@@ -181,6 +181,13 @@ def selftest():
     print("selftest ok")
 
 
+def out_json():
+    """data/interp_read.json is tracked: a site writes its copy to $SCRATCH, so the site checkout stays clean and
+    `site sync` keeps working; the copy is brought home and committed from the local checkout."""
+    import siteconf
+    return f"{HERE}/data/interp_read.json" if siteconf.SITE == "local" else os.path.join(siteconf.SCRATCH, "interp_read.json")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reads", action="append", default=[], metavar="CELL:SEED=DIR")
@@ -190,7 +197,7 @@ def main():
     if a.selftest:
         return selftest()
     if a.redraw:
-        res = json.load(open(f"{HERE}/data/interp_read.json"))
+        res = json.load(open(out_json()))
         return draw(res["records"], res["deltas"], f"{HERE}/figs")
     reads = {c: {} for c in CELLS}
     for kv in a.reads:
@@ -207,8 +214,10 @@ def main():
     res["seen_apart"] = {c: {k: groups[c][k + "_seen"] for k, _, _ in GROUPS} for c in TRAIN}
     res["reads"] = a.reads
     res["records"], res["deltas"] = recs, deltas   # what the figures plot, for --redraw at home
-    json.dump(res, open(f"{HERE}/data/interp_read.json", "w"), indent=1)
-    draw(recs, deltas, f"{HERE}/figs")
+    json.dump(res, open(out_json(), "w"), indent=1)
+    import siteconf
+    if siteconf.SITE == "local":   # a site draws nothing: the figures' layout files are tracked; --redraw at home
+        draw(recs, deltas, f"{HERE}/figs")
     for k, lab, _ in GROUPS:
         for cat in TRAIN:
             r = res["groups"][k][cat + "_D"]
