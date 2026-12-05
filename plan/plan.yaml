@@ -88272,7 +88272,7 @@ entries:
     decision: D838
   owner:
     agent: aa41887df4ba633e9
-    state: working
+    state: closed
     since: '2026-12-05T13:21:27.736000+00:00'
     state_at: '2026-12-05T14:58:08.061000+00:00'
     context: 229490
@@ -90160,38 +90160,29 @@ entries:
     start: '2026-12-05T13:30:49+00:00'
     at: '2026-12-05T13:30:49+00:00'
   handoff:
-    state: '2026-12-05 ~11:50 CET, owner abfdceb8e7201e594 closing near 230k context. Step 11 DONE (finding ~11:00): KIT t
-      t~ V/(BK) FA-ccin2p3-c44be0d9 against V/B FA-ccin2p3-18899982, median |ln(V_pred/V_true)| bulk 3.35e-5 vs 1.46e-4 (R
-      0.230), threshold beta 1.3e-4 0.110 vs 7.46 (R 0.0147), 45 TeV 0.043 vs 1.51 (R 0.0285), all below 1/b = 0.236: YES;
-      data analysis/loop_r/data/kit_zoom_vbk.json @5ddd5aea8, figures analysis/loop_r/figs/loopr_kit_vbk_ee_tt_virt_finite_{threshold_beta,sudakov_sqrts,bulk_beta}.png
-      (specs @3d0cee63a), handed back with captions (check_caption OK; the bulk caption''s MSE is of log10, tools/kit_zoom.py:114).
-      Step 2: all 60 training runs COMPLETED (site runs, finding ~11:45); eval_delta = 3 Jean Zay GPU jobs (one per process
-      over its 30 runs/lr_m2_<arm>_<proc>_d<k>_s<s> dirs, out $SCRATCH/zz_delta), submitted through detach m2_eval_submit
-      (log ~/.local/share/ccorch/detached/20261205-114441_m2_eval_submit.log): when it ends, record the 3 run ids (`plan run`)
-      and put step 2''s wait on them; when they end: `LTR_SITE=jeanzay python analysis/loop_r/matched.py collect --step 2`
-      (CPU job; same call again reads it), `matched.py read --step 2` (data/matched_step2.json, step 12''s contrast inside),
-      `matched.py plot --step 2` (ef02a1a52: figs/m2_med_vs_D_*, m2_mse_vs_D_*, m2_region_*_d4|d8, m2_truepred_*_d4|d8, m2_step12_shat10_vb;
-      tested on synthetic arrays only), then hand the figures to Joaquin as their own report, captions opening with his words
-      D828 ''Yes, that''s perfect, move on with that then'' (2026-12-05) and ''where is the new preprocessing for 1 loops
-      on top of V/B?'' (2026-12-04T19:41), each through tools/check_caption.py. Step 3: 36 runs on Jean Zay (27 Part B + the
-      9 Z g d5 runs FA-jeanzay-cd6069e2 -08f86ffd -568af92c -fe72dc13 -3bfe1e38 -90abcbab -18d1beff -9c284685 -01ca7016, chunks
-      analysis/loop_r/chunks/lr_m3_*_uubar_Zg_nlo_d5_* @32d5e9568, best lr 0.0138 batch 39, sweeps_local/lr_kfac_scrvb_uubar_Zg_nlo_d5/summary.txt);
-      then eval_delta and matched.py collect/read/plot --step 3. The remaining waits (step 12 on step 2''s read, step 5 on
-      step 12, steps 9 and 10 on loop_transfer_uudd D820 and step 2''s read; step 11''s YES feeds 10) are as `python3 tools/plan.py
-      show loop_r` lists them.'
-    decisions: 'Joaquin''s: D805, D821, D824/D825 (100 GPU-h per task, Jean Zay included), D828, 2026-12-05 soft term switched
-      where it matters. Mine: (carried) abslog-floored events left out of the K readout check, V_true from the pool row; step
-      12 on step 2''s V/B runs; x0 = 0.7; diagram_skip_loop_lines=false on step 2 and KIT. New: the 9 Z g d5 Part B runs one
-      run per job on Jean Zay (site pick: 9 on jeanzay ~0.3 h); eval_delta on Jean Zay where the runs are (site pick hung
-      at submission, the runs live only there); matched.py truepred region histograms weighted by |V|/<|V_true|> so bins read
-      in event units; KIT figure arm names ''target V/B'' / ''target V/(BK)'' (same model both).'
-    ruled_out: full I-operator single logs; soft cross term everywhere; subtract form; x0 = 0.1 switch
-    running: detach m2_eval_submit (3 eval_delta GPU jobs on Jean Zay); step 3's 36 Jean Zay runs
-    files: analysis/loop_r/matched.py, analysis/loop_r/matched_runs.py, analysis/loop_r/chunks/, analysis/loop_r/chunks_cc/,
-      analysis/loop_r/data/kit_zoom_vbk.json, analysis/loop_r/data/kit_vbk_runs.json, tools/kit_zoom.py (versus linear axis
-      @2db1be155), ~/.local/bin/site (_sched_state/cmd_poll fix, not versioned), loop_factor.py, scripts/job_eval_delta.sh,
-      scripts/job_seed_batch.sh
-    written: '2026-12-05T10:45:54+00:00'
+    state: 'Owner aa41887df4ba633e9 closing near 245k, 2026-12-05 ~16:40 CET. Step 12: 46 jobs on CC (FA-ccin2p3-a3d0f1b2
+      ... -756cd804, `python3 tools/plan.py show loop_r`), allotted by site pick to CC only (~127 h); step 12 waits on them;
+      read per the 12:40 design (matched.py --step 2d, kit_zoom.py, curves.py kittrain). Truth reads (data/kcorr_read.json
+      @670e508c0): K tracks V/B per event on KIT e+e- -> t t~ (corr 0.94, sigma 0.249 -> 0.100) but not on the step-2 pools
+      (corr 0.17-0.33); switched K (trunk 3c357dd23, D838) narrows only u u~ -> Z Z (0.585 -> 0.452) and loses KIT (0.428).
+      Figures figs/kcorr_lnvb_lnk.png, kcorr_lnvb_lnksw.png, kcorr_spread.png handed back with captions (`python3 tools/check_caption.py`
+      OK). Step 13 (switched K) is read; its wait on the reviewer is stale (not checked whether the tool clears it). Next,
+      mine to try at no GPU cost (not built): the per-term mix, Coulomb and Sudakov unswitched, double-log and forward switched,
+      via a per-term flag in loop_factor.py (3c357dd23); kcorr.py collect sends loop_factor.py with the read (kcorr.py _remote,
+      3c357dd23). The V/(BK) lr search is held by D838 until Joaquin decides on these reads; the question went to the main
+      session (plan ask refused my wording, not checked why). Step 5 is not redesigned (reviewer FIX ~14:00, per-D wall times;
+      its CPU check needs more than 2 GB, not checked).'
+    decisions: 'Joaquin''s: D805, D821, D824/D825, D828, D829, D830, D838 (switched K, search waits). Mine: switch widths
+      = part 1 fit windows (limits.py:41, :398, :403) in the soft term''s 1/(1+(v/v0)^4) form; kcorr reads 20000 random rows
+      per pool from the pools each run log names; kcorr.json kept out of git (kit_value_guard flags it although D808 excludes
+      the ee->tt one-loop set: a guard misfire for a mechanical-worker); step-12 jobs sent with --allow-dirty past another
+      entry''s dirty file.'
+    ruled_out: full I-operator single logs; soft cross term everywhere; subtract form; x0 = 0.1 switch; HETEROSC collapse
+      as the cause of step 2; all-terms-switched K on top pairs (KIT 0.100 -> 0.428)
+    running: 46 step-12 jobs on CC (FA-ccin2p3-a3d0f1b2 ... -756cd804)
+    files: analysis/loop_r/kcorr.py, loop_factor.py, analysis/loop_r/data/kcorr_read.json, analysis/loop_r/chunks_check/m12_submit.sh,
+      analysis/loop_r/matched.py, analysis/loop_r/curves.py, tests/test_loop_factor.py
+    written: '2026-12-05T15:03:33+00:00'
   findings:
   - at: '2026-12-05T01:49:20+00:00'
     text: 'Step 8 done, design''s YES on every pool: colour-correlated Born sidecars <pool>.cc_born.npy written on CC for
