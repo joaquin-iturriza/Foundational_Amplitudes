@@ -333,11 +333,10 @@ class Sweep:
             out = site("poll", pb["rid"], timeout=120, check=False)
             m = re.search(r"->\s+(\S+)", out)
             state = m.group(1) if m else "UNKNOWN"
-            if state == "COMPLETED":
-                self.save_prebuild(s, "ok")
-                log("%s: pools built on %s" % (self.name, s))
-                return True
-            if state in FINAL:
+            if state == "COMPLETED":                   # Jean Zay reports a scancelled pending job COMPLETED: check the pools
+                log("%s: prebuild %s on %s ended COMPLETED; checking its pools" % (self.name, pb["rid"], s))
+                self.save_prebuild(s, None)
+            elif state in FINAL:
                 log("%s: prebuild %s on %s ended %s; will retry" % (self.name, pb["rid"], s, state))
                 self.save_prebuild(s, None)
             return False
