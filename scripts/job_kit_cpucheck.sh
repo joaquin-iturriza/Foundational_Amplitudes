@@ -18,7 +18,7 @@ case "$CHECK" in
   tt)  P="heldout base=defaults tag=kittt_final_zz_cpucheck6 iters=2 lr=0.0043"; K=dsave_parent_heldout_kittt_final_zz_cpucheck6
        F="kit_ee_tt__virt_finite 2000 2 A_ft"; T=zz_cpucheck_ftfinal7 ;;
   qqg) P="finale base=defaults recipe=recipes/transfer_finale_kit_heldout_qqg.yaml tag=kitqqg_final_zz_cpucheck3 iters=2 lr=0.00133"
-       K=dsave_parent_finale_kitqqg_final_zz_cpucheck3; F="kit_ee_uug__me2 2000 2 A_ft"; T=zz_cpucheck_ftfinal3 ;;
+       K=dsave_parent_finale_kitqqg_final_zz_cpucheck3; F="kit_ee_uug__me2 2000 2 A_ft"; T=zz_cpucheck_ftfinal4 ;;
   *) echo "CHECK=tt|qqg"; exit 2 ;;
 esac
 # a parent that already passed its stage (its best model saved) is reused: only the fine-tune is checked again
