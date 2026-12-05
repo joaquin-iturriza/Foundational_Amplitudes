@@ -86510,6 +86510,7 @@ entries:
   quotes: []
   decisions:
   - D805
+  - D824
   next:
     2: 'Matched test of T = (V/B)/K against plain V/B: K at each V/B scratch baseline''s best HPs (u u~ -> d d~ QCD Born:
       U_dl exact; g g -> t t~: Coulomb + Sudakov; u u~ -> Z Z as a K = 1 null), same D, steps and seeds, read on med|ln(V_pred/V_true)|
@@ -86568,6 +86569,11 @@ entries:
       handles loops"'
     blocks: nothing
     blocks_steps: []
+    answered_at: '2026-12-05T00:35:29+00:00'
+    decision: D824
+    withdrawn_at: '2026-12-05T00:35:29+00:00'
+    withdrawn_why: colour-correlated Borns for the 35 multi-colour processes are part of making the approved loop preprocessing
+      work; made, not asked
   - ask: 'Scope: cover the 35 one-loop processes with four or more coloured legs now (colour-correlated Borns), or start with
       the 57 the factor handles?'
     at: '2026-12-04T23:58:08+00:00'
@@ -86575,7 +86581,7 @@ entries:
     prior: 'no earlier result (searched results.tex for colour-correlated, plan loop_r); D805: "we want something a la R that
       handles loops"'
     blocks: nothing
-    blocks_steps: &id001 []
+    blocks_steps: []
   owner:
     agent: af7b2292c131df24a
     state: working
@@ -87113,14 +87119,6 @@ entries:
     units: null
     start: '2026-12-05T00:34:30+00:00'
     at: '2026-12-05T00:34:30+00:00'
-  ask: 'Scope: cover the 35 one-loop processes with four or more coloured legs now (colour-correlated Borns), or start with
-    the 57 the factor handles?'
-  waiting_since: '2026-12-04T23:58:08+00:00'
-  searched: D805 read; it approves the entry but names no coverage of multi-colour-structure processes
-  ask_prior: 'no earlier result (searched results.tex for colour-correlated, plan loop_r); D805: "we want something a la R
-    that handles loops"'
-  blocks: nothing
-  blocks_steps: *id001
   handoff:
     state: 'Part 1 done: truth read analysis/loop_r/data/limits.json @7f4821105; figures analysis/loop_r/figs/{resid_ymin,resid_xg,coulomb,sudakov}.png
       drawn by limits.py plot @bfb29f13e (second cold read''s fixes made; captions with the main session). Part 2 proposal
