@@ -88534,9 +88534,9 @@ entries:
       FA-jeanzay-a1e4132d FA-jeanzay-a260633a FA-jeanzay-a428cb1e FA-jeanzay-a7148f76 FA-jeanzay-ac70897c FA-jeanzay-aca955b8
       FA-jeanzay-b2474a3a FA-jeanzay-b6870022 FA-jeanzay-b974c180 FA-jeanzay-c95e864b FA-jeanzay-ca5c3fa4 FA-jeanzay-cda82aee
       FA-jeanzay-ce486246 FA-jeanzay-d0c2d3e5 FA-jeanzay-d9f53792 FA-jeanzay-e0060843 FA-jeanzay-e09e0557 FA-jeanzay-e4c86549
-      FA-jeanzay-efecd550 FA-jeanzay-f03c9f70 FA-jeanzay-f1f74366  FA-ccin2p3-c5019d09 FA-ccin2p3-f85c9e2f FA-ccin2p3-db39a052
-      FA-ccin2p3-44c14dbc FA-ccin2p3-36457c52 FA-ccin2p3-81801e2c FA-ccin2p3-8e4acc4e FA-ccin2p3-3bde1874 FA-ccin2p3-55b7d84d
-      FA-ccin2p3-d4220e81 FA-ccin2p3-4cdb9edf FA-ccin2p3-5ae08af2 FA-ccin2p3-f883730a FA-ccin2p3-f58ae3a9 FA-ccin2p3-6e74cf19 '
+      FA-jeanzay-efecd550 FA-jeanzay-f03c9f70 FA-jeanzay-f1f74366  FA-jeanzay-503845c5 FA-jeanzay-16949023 FA-jeanzay-d5b9ed63
+      FA-jeanzay-c7ecf645 FA-jeanzay-133a6954 FA-jeanzay-6141cfab FA-jeanzay-f48846a3 FA-jeanzay-ff3dd2da FA-jeanzay-2e7ef7b7
+      FA-jeanzay-bb9d1f28 FA-jeanzay-9a633de5 FA-jeanzay-f49651e5 FA-jeanzay-fb5976d4 FA-jeanzay-16128202 FA-jeanzay-aa19ef63 '
     '5': step 12
     '11': FA-ccin2p3-6c8417e2
     '12': step 2's runs (V/B arm, u u~ -> d d~) and their eval_delta job
@@ -88550,7 +88550,7 @@ entries:
     '10': '2026-12-05T00:44:17+00:00'
     '11': '2026-12-05T07:14:49+00:00'
     '3': '2026-12-05T05:51:47+00:00'
-    '2': '2026-12-05T05:51:46+00:00'
+    '2': '2026-12-05T07:21:02+00:00'
     '5': '2026-12-05T04:53:40+00:00'
     '12': '2026-12-05T05:51:55+00:00'
   targets:
