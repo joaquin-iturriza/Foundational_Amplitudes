@@ -75,6 +75,7 @@ fixed_params:
   fine_tune.layer_decay: 0.9
   data.target_physics_dim_ref: shat
   data.target_over_born: 'true'
+  data.diagram_skip_loop_lines: 'false'
   data.processes_file: ${PROJECT_DIR}/recipes/transfer_probe_uubar_ddbarg_qcdborn_nlo.yaml
   data.train_subsample: 100
 range_extension:
