@@ -77932,6 +77932,14 @@ entries:
       no run meets both collapse bars (< 0.43 of T and > 1.77x), against 3 of 30 fixed-lr runs; the NLL still rises after
       its minimum by 2.4-23000 nats (largest at 10^2). 10^4: widened searches final (scratch best trial_0565 lr 0.0115 B 78;
       fine-tune trial_1684 lr 0.00985 B 78, 15/16 with trial 10 requeued after a GPU fault, E17478).'
+  - at: '2026-12-05T06:01:28+00:00'
+    text: '2026-12-05 ~08:00 CET (owner a7eb450886abead8a): step 34 retrains FA-jeanzay-466c9bd6 (ftTT43 u u~ -> Z Z d5 s43)
+      and -6a5a8fef (ftTT43 u u~ -> d d~ d5 s43) died of a CUDA illegal memory access in validation (wrappers.py:79), both
+      on jean-zay-iam46, as did E17478''s trial 10 (FA-jeanzay-531e84a0); their seed 42/44 twins completed. Node excluded:
+      sites/sites.yaml jeanzay cluster.exclude (1a44a212f); ~/.local/bin/site site_flags now passes cluster.exclude as --exclude
+      (tested: flag present, absent without the key, an hdr --exclude wins; ExcNodeList=jean-zay-iam46 on job 1316216); 219
+      pending smix jobs updated by scontrol. Reruns FA-jeanzay-63725d7b, -06a55a87. All 315 retrain ids recorded (scratchpad
+      smix_ids.txt), step 34 waits on them.'
   handoff:
     state: '2026-12-04 ~20:35 CET (owner ac044ec2798a834a9, closing at ~252k context). (1) u u~ -> d d~ g on the mixture pool
       (D782, D785, Joaquin''s go 2026-12-04 ''then the ddg one loop can start if hasn''t already''): 30 runs (scrvb/ftLvb
