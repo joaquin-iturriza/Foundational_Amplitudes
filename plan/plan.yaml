@@ -88994,7 +88994,7 @@ entries:
     '3': FA-jeanzay-9001554c FA-jeanzay-1e26017a FA-jeanzay-029f8503 FA-jeanzay-853c2632 FA-jeanzay-9c90636d FA-jeanzay-d4f5a6a2
       FA-jeanzay-5e4aad8a FA-jeanzay-2c30d354 FA-jeanzay-8d73ea1c FA-jeanzay-4ac09190 FA-jeanzay-554dd21d
     '2': detach m2_collect
-    '5': step 12
+    '5': detach m5_cpucheck
     '12': step 2's runs (V/B arm, u u~ -> d d~) and their eval_delta job
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
@@ -89007,7 +89007,7 @@ entries:
     '11': '2026-12-05T09:45:59+00:00'
     '3': '2026-12-05T11:02:23+00:00'
     '2': '2026-12-05T11:38:45+00:00'
-    '5': '2026-12-05T04:53:40+00:00'
+    '5': '2026-12-05T11:52:52+00:00'
     '12': '2026-12-05T05:51:55+00:00'
   targets:
   - batch: part1_read
