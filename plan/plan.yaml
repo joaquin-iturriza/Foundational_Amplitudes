@@ -87857,6 +87857,63 @@ entries:
       results.tex, sweep/, sweeps_local and site decisions for Zg_nlo, ccxg, soft current, loop factor, target_loop_factor,
       (V/B)/K, switched soft, kfac, loopr. The only ccxg hits are catalog claim lines (match_n.v4_epem_ccxg_nlo); there is
       no V/B model on either pool.'
+  - at: '2026-12-05T04:29:09+00:00'
+    question: 'Steps 2 and 5 (D805, D821, D828 ''Yes, that''s perfect, move on with that then'': matched test; internal-threshold
+      inputs where V/B shows structure), one batch at the scratch V/B baselines'' best HPs (loop_transfer_uudd step 32, analysis/loop_transfer_uudd/data/vb_widened_bests.json,
+      arm scrvb, 16 trials in [c/10,10c]). Step 2: does training on T = (V/B)/K, K = sqrt(1+U^2) with U = U_dl + the forward
+      double logs (data.target_loop_factor, data.target_loop_factor_forward), beat plain V/B on med|ln(V_pred/V_true)| on
+      u u~ -> d d~ (U_dl exact, forward +(7/6) ln^2(s/|t|)), g g -> t t~ (Coulomb + Sudakov; no forward term on tops, loop_factor.py:133)
+      and u u~ -> Z Z (forward C_F(L^2-3L), no U_dl)? The colour-correlated Born path (step 8, 85ec19819) is part of K but
+      acts on none of these three: u u~ -> d d~ has the closed form (its sidecars equal it to 1.1e-15) and the tops are handled
+      without a colour matrix. Step 5: does adding the top-pair threshold input (data.loop_threshold_inputs, one order column
+      s_cut - 4 m_t^2, launch-path check FA-ccin2p3-4c4d0a55) beat plain V/B on u u~ -> d d~? Z g and d d~ g get the same
+      step-5 arm when their V/B bests exist (step 3''s Part A; loop_transfer_uudd''s scrvbsrch searches): a later batch, not
+      a cut.'
+    prior: 'Part 1 truth read (analysis/loop_r/data/limits.json @7f4821105, figures resid_ymin, coulomb, sudakov, forward,
+      threshold): u u~ -> d d~ against min s_ij/s, spread of the 12 binned medians of V/B 10.81 -> 2.18 with U_dl, median
+      in-bin 16-84% width 6.18 -> 3.33; u u~ -> Z Z, V/B median 2.2 in the central L = ln(s/|t|) bins rising to 12.3 in the
+      most forward (L ~ 3.8), the forward term''s target; g g -> t t~ Coulomb fit A = 2.558 +- 0.009 against the predicted
+      2.585; a square-root cusp of V/B at sqrt(s_hat) = 2 m_t on u u~ -> d d~ (threshold.png). Trained evidence of a divided-out
+      factor moving the trained error: results.tex par:vob_now (V/B against V on e+e- -> t t~, MSE of log|V| 3.9x lower over
+      3 seeds). No trained K or threshold-input model yet; step 3''s Part A (Z g, c c~ g V/B searches) is running.'
+    measure: 'Per process (3), D cell k = 4..8 (D = 10^(k/2); 2816/4576/8000 steps for k = 4-6, 16000 for 7, 8 as the baselines''
+      configs ltumk_shstd_scrvb{,16k}_<proc>_d<k>), arm and seed 42/43/44: one fixed-HP run (sweep/run_fixed_hp.py through
+      scripts/job_seed_batch.sh, one run per job) of the cell''s best lr and batch with data.diagram_skip_loop_lines=false
+      (the masks the baselines'' searches ran with). Arms: V/B; V/B/K (forward on); step 5 only on u u~ -> d d~: V/B + threshold
+      input. Run lines from analysis/loop_r/matched_runs.py (committed with this design): 90 for step 2, 15 for step 5, 105
+      runs. Each run''s test set (5000 events) predicted by scripts/job_eval_delta.sh; read by analysis/loop_r/matched.py
+      (to write before the read, the same tool as step 3''s): med|ln(V_pred/V_true)| over all test events (bulk) and per region:
+      u u~ -> d d~ 12 equal-count min s_ij/s bins and 12 equal-count sqrt(s_hat) bins (the threshold), u u~ -> Z Z 12 equal-count
+      ln(s/|t|) bins, g g -> t t~ 12 equal-count beta bins and 12 sqrt(s_hat) bins; MSE(log) beside it. CPU launch-path check
+      first (D734): scripts/job_config_smoke_cpu.sh on each process''s d6 config with the K arm''s overrides (forward on,
+      mask pin), 3 CPU jobs; the threshold arm''s path passed already (FA-ccin2p3-4c4d0a55).'
+    check: 'Targets on existing data: as the prior (u u~ -> d d~ median spread 10.81 -> 2.18 and in-bin width 6.18 -> 3.33
+      with U_dl; Z Z forward rise 2.2 -> 12.3 that the forward term models; g g -> t t~ Coulomb coefficient at 1% of its prediction).
+      Trained: par:vob_now''s 3.9x. The arms differ only in data.target_loop_factor(+_forward) or data.loop_threshold_inputs
+      (config/amplitudes.yaml:65-67, 163). All arms read the same test events, so event sampling is common and the seed spread
+      is the noise of their difference.'
+    fixed: 'Per cell everything of the baseline search''s config (ltumk_shstd_scrvb{,16k}_<proc>_d<k>: canonical setup, L-GATr
+      slim, HETEROSC, MuonAdamW, pools, D prefix, val and test, steps) and its best trial''s lr and batch (vb_widened_bests.json);
+      data.diagram_skip_loop_lines=false. Wall: 0.102 s/step V100, 0.074 A100 (2->2 V/B siblings FA-ccin2p3-6cc73834, FA-jeanzay-62f169e1,
+      tools/job_wall_split.py), all three processes 2->2: work per run 5 / 8 / 14 / 27 min for 2816 / 4576 / 8000 / 16000
+      steps plus ~1 min; job limits 00:20 (k 4-6) and 00:45 (k 7, 8). Disk: 2.3 MB a run (sibling run dir), 105 runs 0.3 GB;
+      CC 95 GB, Jean Zay 4.9 TB free.'
+    control: 'Plain V/B at the same cell, HPs, steps, data, masks and seeds controls both the K arm and the threshold arm
+      (one V/B set shared). Part C, the feature rule: the baseline best is loop_transfer_uudd''s 16-trial search best.'
+    seeds: 42, 43, 44 per arm and cell (the V/B arm reruns seed 42 too, so every arm runs at one commit and mask setting).
+    outcome: 'Per process and region, arm A against V/B pooled over the 5 D: r_D = ln(m_A,D / m_VB,D), m = the 3-seed median
+      of med|ln(V_pred/V_true)|; s_D = the larger of the two arms'' seed spreads ln(max/min); A better when mean_D r_D < -mean_D
+      s_D, worse when > +mean_D s_D, else level. Step 2 YES per process: K better in the bulk and not worse in any region
+      (feeds step 10, the catalog extension); u u~ -> Z Z is no null now (forward on), its YES reads the forward term. Step
+      5 YES: the threshold arm better in the sqrt(s_hat) bins around 2 m_t (the bins whose range holds 345 GeV and their neighbours)
+      and not worse in the bulk: the input goes to Z g and d d~ g and to step 10. NO or level at the baseline''s HPs: Part
+      C, the same 16-trial search in [c/10,10c] for that arm on that process''s 5 cells (as loop_transfer_uudd''s widened
+      searches), best against best at seed 42 against the same bar; its read is final. Cost (0.102 s/step, +1 min a run; one
+      run on all 5 cells 1.43 GPU-h): step 2 90 runs 25.8 GPU-h, step 5 15 runs 4.3; Part C 16 trials on one process 22.9
+      GPU-h, at most 3 for step 2 (68.7) and 1 for step 5 (22.9): step 2 at most 94.5, step 5 at most 27.2, each under D824/D825''s
+      100 GPU-h a task.'
+    sources: 'bar mean_D s_D <- a measured spread: the 3 seeds per arm and cell measured in this batch; 100 GPU-h <- D824,
+      D825; 0.102 and 0.074 s/step <- measured on FA-ccin2p3-6cc73834 and FA-jeanzay-62f169e1 (tools/job_wall_split.py)'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
