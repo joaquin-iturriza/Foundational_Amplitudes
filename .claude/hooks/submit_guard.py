@@ -98,7 +98,9 @@ def named_submissions(scan):
     subs = [m.group(1, 2) for m in re.finditer(r"(?:^|[;&|(]|\$\()\s*site\s+submit\s+(\S+)\s+(\S+)\s+(\S+)([^;&|\n]*)", scan, re.M)
             # a site-bound CPU maintenance script acts on its own site's files: placement is not a choice
             if not _allowlisted("site_bound_allowlist.txt", {m.group(3)}, "eq")
-            and not re.search(r"(?:^|\s)--check(?:\s|$)", m.group(4).split(" -- ")[0])]   # --check submits nothing
+            and not re.search(r"(?:^|\s)--check(?:\s|$)", m.group(4).split(" -- ")[0])   # --check submits nothing
+            # a CPU-only job (readable script with no GPU request, none in the flags) needs no pick allotment
+            and (asks_gpu(m.group(3)) or re.search(r"gres=gpu|--gpus|\s-G\s*\d", m.group(4).split(" -- ")[0]))]
     if re.search(r"sweep_manager\.py\s+submit|generate_sweep\.py[^;|&]*--submit|condor_submit|sbatch", scan):
         subs += [m.group(1, 2) for m in re.finditer(r"(?:^|[;&|(]|\$\()\s*site\s+run\s+(\S+)\s+(\S+)", scan, re.M)]
     return sorted(set(subs))
