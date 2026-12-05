@@ -88230,7 +88230,7 @@ entries:
     - ccj_17f1ee9dfc09
     - ccj_451d9f893edb
     - ccj_85dd72949ed7
-    commit: ae00826cf
+    commit: 0d58ffb9f
     paths:
     - analysis/loop_r/check_k_readout.py
     - analysis/loop_r/chunks_cc
@@ -88239,6 +88239,7 @@ entries:
     - analysis/loop_r/data/kit_zoom_vbk.json
     - analysis/loop_r/data/limits.json
     - analysis/loop_r/data/limits_soft.json
+    - analysis/loop_r/data/matched_step3.json
     - analysis/loop_r/data/pairs_step2d.json
     - analysis/loop_r/figs/forward.png
     - analysis/loop_r/figs/m12_kitladder.png
