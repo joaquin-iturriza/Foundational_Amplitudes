@@ -37687,6 +37687,16 @@ entries:
       (kit_zoom_spread.json, D539 seeds); log-MSE bars <- measured log-MSE seed spread (kit_zoom_spread.json, D539 seeds,
       tools/kit_zoom.py spread --key mse @0abf74c60); 5x/2x blow-up rule <- Joaquin 2026-12-04 'I don't understand why these
       be flagged without looking at the train loss too' and D681's end_up 2; 30 GPU-h <- CLAUDE.md GPU budget.
+    passed_at: '2026-12-05T09:52:37+00:00'
+    reviewer: 'Re-check after the 2026-12-05 FIX. All earlier points hold. (1) The t t~ log-MSE bars now come from the measured
+      log-MSE seed spread: tools/kit_zoom.py spread --key mse @0abf74c60, rerun locally, gives bulk 2.32 (d539u off) and hard
+      9.95 (coll_y, d539s eps1e-8), with the same counted-seed and blow-up selection as the 4.24 median |ln ratio| bar, cited
+      in sources. (2) The parent checks are restated as parent stage passed, job FAILED in the fine-tune stage, re-checked
+      by 88297869 and 9d27d150 (COMPLETED); readout by 794c06a8 and 513716a7 (COMPLETED, KIT_DONE rc=0, predictions.h5 and
+      kit_result.json in the logs). (3) The outcome tells Joaquin that t t~ is compared in log-MSE only because hp1986''s
+      model is lost and D746 forbids regenerating it. Check 2: Maitre fine-tune over scratch R = 60 deepest collinear and
+      36 deepest soft (kit_zoom_refs_maitre.json). Check 3: b 4.24 hard, 1.22 bulk, log-MSE 9.95 and 2.32. Check 5 terms searched:
+      ftr5own, heldoutqqg, A_ft, tt_ft_r5, final setup, parent_shared, held-out fine, kit_refs_maitre.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
