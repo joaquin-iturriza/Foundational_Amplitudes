@@ -87096,6 +87096,34 @@ entries:
       t -> 0 expansions of hep-ph/0201274 and hep-ph/0010212; the top loop in the MadLoop virtuals (loop_sm, MT 172.5, outputs
       not kept, D208). Check 5 searched results.tex, plan.yaml and decisions for regge, reggei, forward, s/|t|, internal threshold,
       top loop, vacuum polarization, soft_x0, switched: no earlier read; D821 quoted for the threshold read.'
+  - at: '2026-12-05T00:40:35+00:00'
+    question: 'Step 3 switch redesign (Joaquin 2026-12-05: ''Why wouldn''t be able to add the factor when it matters and not
+      when it doesn''t?''): which switch x0 in {0.3, 0.5, 0.7} (weight 1/(1+(x_g/x0)^4) on the soft current''s cross term)
+      removes the soft double log of V/B - U_dl on e+e- -> c c~ g as the unswitched term does, without the unswitched term''s
+      spread at large x_g? x0 = 0.1 failed (dead end 2026-12-05).'
+    prior: 'Truth read 7429a9f1e (design passed 00:3x, run ccj_17f1ee9dfc09) on e+e- -> c c~ g: soft-window (x_g < 0.1) L^2
+      coefficient of V/B - U_dl -2.71 +- 0.64, of V/B - U_dl - cross (unswitched) -0.058 +- 0.012, of the x0 = 0.1 switch
+      -6.16 +- 0.72 (failed); binned-median spread against x_g 20.13 (U_dl), 26.96 (unswitched), 18.76 (x0 = 0.1); the unswitched
+      V/B - U bin means flat 11.3-11.9 over x_g 0.07-0.30 and medians 11.4-12.9 up to x_g 0.67, rising to 38 at 0.97.'
+    measure: 'analysis/loop_r/limits.py collect_soft @03dea466e, one CPU job on CC, e+e- -> c c~ g only (data/limits_soft.json):
+      for each x0 in {0.3, 0.5, 0.7} (keys r_dlsw3, r_dlsw5, r_dlsw7) the soft-window fit of V/B - U against L = ln(1/x_g)
+      (x_g < 0.1, angle factor > 0.1, 200-resample bootstrap) and the spread (max - min) of its binned medians against x_g
+      (12 equal-count bins); x0 = 0.1, U_dl and the unswitched term re-read in the same job as controls.'
+    check: The x0 = 0.1 read on these exact events (7429a9f1e) moved the soft coefficient by -3.4 against U_dl and the spread
+      by -1.4, so both measures respond to the switch; synthetic rows locally (scratchpad t_limits.py at 03dea466e) write
+      the three scanned keys; r_dlsw (x0 = 0.1) equals loop_factor.loop_factor(soft_x0=0.1) per event.
+    fixed: Pool, roles and conventions of part 1 (setup record lines 1-6); power 4 of the switch; the soft window and fit
+      of part 1; C_A = 3.
+    control: 'In the same job: U_dl (-2.71 +- 0.64), the unswitched term (-0.058 +- 0.012) and x0 = 0.1 (-6.16 +- 0.72) must
+      be reproduced within their std, else the read is void.'
+    seeds: none (truth only, deterministic)
+    outcome: 'An x0 passes when |a(r_dlswX)| <= |a(r_dls)| + 3 sqrt(std_X^2 + std_dls^2) in the soft window AND its binned-median
+      spread against x_g is <= 20.13 (U_dl''s). Several pass: the largest x0 that passes (the term on over the widest range
+      where it holds) goes to step 3''s matched test. None passes: the switched soft term is dropped and K keeps U_dl alone
+      for q q~ g (reported to Joaquin with the figure of V/B - U against x_g per x0).'
+    sources: 3 std <- the bootstrap spread of each fit (200 resamples). Bars 0.058 and 20.13 <- the measured read 7429a9f1e.
+      Scan values 0.3-0.7 <- the measured flat range of the unswitched term (medians 11.4-12.9 to x_g 0.67). Largest passing
+      x0 <- Joaquin's words 'add the factor when it matters and not when it doesn't'.
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
