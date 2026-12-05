@@ -87365,7 +87365,7 @@ entries:
       work; made, not asked
   owner:
     agent: abfdceb8e7201e594
-    state: working
+    state: closed
     since: '2026-12-05T07:34:16+00:00'
     state_at: '2026-12-05T10:39:49.024000+00:00'
     context: 222310
@@ -88916,42 +88916,38 @@ entries:
     start: '2026-12-05T10:44:40+00:00'
     at: '2026-12-05T10:44:40+00:00'
   handoff:
-    state: '2026-12-05 ~08:40 CET, owner aec417cc8e6676927 closing near 270k context. Design of 05:41 PASSED (design-reviewer
-      aab25b1607200cacb, one FIX): step 2''s K arm with the amended readout check, step 3 Part B, step 12, step 11 (`python3
-      tools/plan.py show loop_r`). K readout: check_k_readout.py @2957290b0 leaves out the sign head''s abslog-floored events;
-      ccj_2e4809ab6c5b KREAD_OK max |ln| 4.2e-7 (findings 2026-12-05 ~07:30, ~08:20). Step 2: V/B arm 45 runs COMPLETED on
-      Jean Zay (A100; ids in the step-2 wait); V/B/K arm 15 jobs x 3 seeds on Jean Zay (A100), analysis/loop_r/chunks_cc/lr_m2_vbk_*
-      @96e5684cd via scripts/job_seed_batch.sh, moved from CC after OVERRUN E17893 (the 42 CC jobs FA-ccin2p3-c5019d09 etc.
-      were scancelled while PENDING; they may still show as live runs on the entry: not checked whether the supervisor raises
-      events for them). Step 2 waits on the 60 run ids (`python3 tools/plan.py show loop_r`). When they end: scripts/job_eval_delta.sh,
-      one GPU job per process over its 30 run dirs (runs/lr_m2_*), then `LTR_SITE=jeanzay python analysis/loop_r/matched.py
-      collect --step 2` (CPU job, call again to read) and `matched.py read --step 2`: data/matched_step2.json, step 12''s
-      contrast inside it (u u~ -> d d~ V/B arm; YES only if raised with and without floored events). Figures not yet written:
-      matched.py @49122fd62 has no plot step. Step 3: Part A done (E17614); u u~ -> Z g d5 widened x10, 16 trials (18752040f),
-      drive detach lr_kfac_zg_d5_widen running; Part B 27 jobs x 3 seeds on Jean Zay (chunks_cc/lr_m3_*, run lines matched_runs.py
-      --step 3 @2957290b0); when the d5 search ends: `python3 analysis/loop_r/matched_runs.py --step 3 --out analysis/loop_r/chunks
-      --only lr_kfac_scrvb_uubar_Zg_nlo_d5`, pack and submit its 9 runs at site pick''s site; then eval_delta and matched.py
-      --step 3. Step 11: first CPU check FA-ccin2p3-e3c649c7 passed (K train 24-64, scored strata up to 1.3e5; config diff
-      vs FA-ccin2p3-18899982 clean: only K, names, sizes and keys added since at their old behaviour); the GPU run was refused
-      by submit_guard because job_kit.sh changed at c1c3b4a3b (another entry''s A_ft edit); recheck FA-ccin2p3-6c8417e2 (@b5aa7f2c98)
-      submitted, step 11 waits on it; then `site pick FA --jobs 1 --hours 0.5` (08:30 offered CC interactive, V100 like 18899982)
-      and `site submit ccin2p3 FA scripts/job_kit.sh --interactive --item loop_r --est-gpu-hours 1 --disk-gb 1 --hdr=--time=01:00:00
-      --env KIT_PARENT=defaults --env KIT_SELECT=config -- kit_ee_tt__virt_finite 100000 1831 A training.lr=0.0461 data.target_over_born=true
-      data.target_loop_factor=true data.diagram_skip_loop_lines=false tag=final_slim_vbk`, then kit_zoom collect/versus as
-      kit_benchmark step 30, bar b = 4.24. Step 5 waits on step 12; steps 9, 10 wait on loop_transfer_uudd (D820) and step
-      2''s read (`python3 tools/plan.py show loop_r`).'
+    state: '2026-12-05 ~11:50 CET, owner abfdceb8e7201e594 closing near 230k context. Step 11 DONE (finding ~11:00): KIT t
+      t~ V/(BK) FA-ccin2p3-c44be0d9 against V/B FA-ccin2p3-18899982, median |ln(V_pred/V_true)| bulk 3.35e-5 vs 1.46e-4 (R
+      0.230), threshold beta 1.3e-4 0.110 vs 7.46 (R 0.0147), 45 TeV 0.043 vs 1.51 (R 0.0285), all below 1/b = 0.236: YES;
+      data analysis/loop_r/data/kit_zoom_vbk.json @5ddd5aea8, figures analysis/loop_r/figs/loopr_kit_vbk_ee_tt_virt_finite_{threshold_beta,sudakov_sqrts,bulk_beta}.png
+      (specs @3d0cee63a), handed back with captions (check_caption OK; the bulk caption''s MSE is of log10, tools/kit_zoom.py:114).
+      Step 2: all 60 training runs COMPLETED (site runs, finding ~11:45); eval_delta = 3 Jean Zay GPU jobs (one per process
+      over its 30 runs/lr_m2_<arm>_<proc>_d<k>_s<s> dirs, out $SCRATCH/zz_delta), submitted through detach m2_eval_submit
+      (log ~/.local/share/ccorch/detached/20261205-114441_m2_eval_submit.log): when it ends, record the 3 run ids (`plan run`)
+      and put step 2''s wait on them; when they end: `LTR_SITE=jeanzay python analysis/loop_r/matched.py collect --step 2`
+      (CPU job; same call again reads it), `matched.py read --step 2` (data/matched_step2.json, step 12''s contrast inside),
+      `matched.py plot --step 2` (ef02a1a52: figs/m2_med_vs_D_*, m2_mse_vs_D_*, m2_region_*_d4|d8, m2_truepred_*_d4|d8, m2_step12_shat10_vb;
+      tested on synthetic arrays only), then hand the figures to Joaquin as their own report, captions opening with his words
+      D828 ''Yes, that''s perfect, move on with that then'' (2026-12-05) and ''where is the new preprocessing for 1 loops
+      on top of V/B?'' (2026-12-04T19:41), each through tools/check_caption.py. Step 3: 36 runs on Jean Zay (27 Part B + the
+      9 Z g d5 runs FA-jeanzay-cd6069e2 -08f86ffd -568af92c -fe72dc13 -3bfe1e38 -90abcbab -18d1beff -9c284685 -01ca7016, chunks
+      analysis/loop_r/chunks/lr_m3_*_uubar_Zg_nlo_d5_* @32d5e9568, best lr 0.0138 batch 39, sweeps_local/lr_kfac_scrvb_uubar_Zg_nlo_d5/summary.txt);
+      then eval_delta and matched.py collect/read/plot --step 3. The remaining waits (step 12 on step 2''s read, step 5 on
+      step 12, steps 9 and 10 on loop_transfer_uudd D820 and step 2''s read; step 11''s YES feeds 10) are as `python3 tools/plan.py
+      show loop_r` lists them.'
     decisions: 'Joaquin''s: D805, D821, D824/D825 (100 GPU-h per task, Jean Zay included), D828, 2026-12-05 soft term switched
-      where it matters. Mine: abslog-floored events left out of the K readout check and V_true always from the pool row (the
-      floor is not V/B); step 12 read on step 2''s V/B runs (3 seeds, no lxplus queue) instead of the 5 lxplus trials; three
-      seeds packed per job (CC submit cap), kept on Jean Zay after the move; step-2 arms both on A100 after the move; x0 =
-      0.7; data.diagram_skip_loop_lines=false on step 2 and the KIT arm (the baselines'' masks).'
+      where it matters. Mine: (carried) abslog-floored events left out of the K readout check, V_true from the pool row; step
+      12 on step 2''s V/B runs; x0 = 0.7; diagram_skip_loop_lines=false on step 2 and KIT. New: the 9 Z g d5 Part B runs one
+      run per job on Jean Zay (site pick: 9 on jeanzay ~0.3 h); eval_delta on Jean Zay where the runs are (site pick hung
+      at submission, the runs live only there); matched.py truepred region histograms weighted by |V|/<|V_true|> so bins read
+      in event units; KIT figure arm names ''target V/B'' / ''target V/(BK)'' (same model both).'
     ruled_out: full I-operator single logs; soft cross term everywhere; subtract form; x0 = 0.1 switch
-    running: step 2 V/B/K 15 Jean Zay jobs; step 3 Part B 27 Jean Zay jobs; drive lr_kfac_zg_d5_widen; FA-ccin2p3-6c8417e2
-      (KIT CPU recheck)
-    files: analysis/loop_r/matched.py, analysis/loop_r/matched_runs.py, analysis/loop_r/check_k_readout.py, analysis/loop_r/chunks_cc/,
-      analysis/loop_transfer_uudd/transfer_read.py (pdg, floored), experiment.py (K log line), loop_factor.py, scripts/job_seed_batch.sh,
-      scripts/job_kit.sh
-    written: '2026-12-05T07:22:54+00:00'
+    running: detach m2_eval_submit (3 eval_delta GPU jobs on Jean Zay); step 3's 36 Jean Zay runs
+    files: analysis/loop_r/matched.py, analysis/loop_r/matched_runs.py, analysis/loop_r/chunks/, analysis/loop_r/chunks_cc/,
+      analysis/loop_r/data/kit_zoom_vbk.json, analysis/loop_r/data/kit_vbk_runs.json, tools/kit_zoom.py (versus linear axis
+      @2db1be155), ~/.local/bin/site (_sched_state/cmd_poll fix, not versioned), loop_factor.py, scripts/job_eval_delta.sh,
+      scripts/job_seed_batch.sh
+    written: '2026-12-05T10:45:54+00:00'
   findings:
   - at: '2026-12-05T01:49:20+00:00'
     text: 'Step 8 done, design''s YES on every pool: colour-correlated Born sidecars <pool>.cc_born.npy written on CC for
