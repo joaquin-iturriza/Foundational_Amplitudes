@@ -4247,11 +4247,11 @@
  ],
  "panels": [
   {
-   "label": "catalog v4, QN",
+   "label": "ours, QN",
    "ylabel": "$L_{\\rm val}(t)$"
   },
   {
-   "label": "catalog v4, pID",
+   "label": "ours, pID",
    "ylabel": "$L_{\\rm val}(t)$"
   },
   {

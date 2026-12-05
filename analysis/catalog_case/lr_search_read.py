@@ -17,7 +17,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 MIRROR = os.path.expanduser("~/.local/share/ccorch/artifacts/FA")   # site fetch's tier-0 mirror, <run id>/...
-CELLS = {"v4_qn": "catalog v4, QN", "v4_pid": "catalog v4, pID", "dan_qn": "Daniel's, QN", "dan_pid": "Daniel's, pID"}
+CELLS = {"v4_qn": "ours, QN", "v4_pid": "ours, pID", "dan_qn": "Daniel's, QN", "dan_pid": "Daniel's, pID"}
 COLORS = {"v4_qn": "blue", "v4_pid": "lightblue", "dan_qn": "red", "dan_pid": "orange"}
 SPIKE = 0.05   # in val_loss_no_reg units (NLL); the cells' start-up spread is 0.15-0.21
 WINDOW = (0.000964, 0.00868)   # the searched lr window [c, 9c] (D696), sweep/sweep_config_catcase_v4_qn.yaml

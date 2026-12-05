@@ -40,11 +40,11 @@
  ],
  "arms": {
   "v4_qn": {
-   "label": "catalog v4, QN",
+   "label": "ours, QN",
    "color": "blue"
   },
   "v4_pid": {
-   "label": "catalog v4, pID",
+   "label": "ours, pID",
    "color": "lightblue"
   },
   "dan_pid": {
