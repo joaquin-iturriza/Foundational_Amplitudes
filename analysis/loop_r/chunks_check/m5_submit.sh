@@ -11,4 +11,8 @@ for f in analysis/loop_r/chunks/lr_m5_vb_*.txt analysis/loop_r/chunks/lr_m5_vbth
   echo "$out" | tail -3
   jid=$(echo "$out" | grep -oiE 'job(id)?[ =:]*[0-9]{5,}|Submitted batch job [0-9]+' | grep -oE '[0-9]{5,}' | tail -1)
   echo "M5RUN $n $(echo "$out" | grep -oE 'FA-[a-z0-9]+-[0-9a-f]{8}' | head -1) slurm=$jid"
+  [ -z "$jid" ] && { echo "M5EVAL_SKIP $n (no slurm id)"; continue; }
+  ev=$(site submit $S FA scripts/job_eval_delta.sh --item loop_r --est-gpu-hours 0.05 --disk-gb 0.01 \
+        --hdr=--time=00:15:00 --hdr=--dependency=afterok:$jid --note "loop_r step 5 eval_delta $n" -- runs/$n 2>&1)
+  echo "M5EVAL $n $(echo "$ev" | grep -oE 'FA-[a-z0-9]+-[0-9a-f]{8}' | head -1)"
 done
