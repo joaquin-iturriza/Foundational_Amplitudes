@@ -71945,6 +71945,9 @@ entries:
       from zng4_lr_widen)'
     '31': 'the end of detach zng123_lr_widen2 (its DONE event): the six Z+1g..3g searches at 16 trials (relaunched 2026-12-05
       20:57)'
+    '32': 'the Jean Zay inode scan CPU job: read it by re-running the same ''site run --job --timeout 1800 --item * jeanzay
+      FA -- <the find/wc scan>'' (command in ~/.local/share/ccorch/detached/20261205-230449_jz_inode_scan.log''s caller, detach.py
+      args); rc 75 = not ended yet; due by 2026-12-06'
   handoff:
     state: '2026-12-04 ~02:30. D771 Z+1g..3g lr-only searches (configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml
       @c1dc42933, design PASS; windows [c/3,3c], c = 2e-3 / 4e-3 / 6e-3 at n=1/2/3, same for both networks, reasons in each
@@ -72308,6 +72311,7 @@ entries:
     '22': '2026-12-05T19:58:26+00:00'
     '30': '2026-12-05T19:58:33+00:00'
     '31': '2026-12-05T19:58:40+00:00'
+    '32': '2026-12-05T22:05:49+00:00'
   brief_quotes:
   - text: Well, seems like the searches are not wide enough, that might also be why the one loop searches also looked flat
     said_at: 2026-12-04T14:43
