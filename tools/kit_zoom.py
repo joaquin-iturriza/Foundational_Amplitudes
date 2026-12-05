@@ -229,7 +229,7 @@ def collect(runs=None, out=OUT, marker="KITZOOM", site="ccin2p3", bulk_first=0):
     print(f"-> {out}")
 
 
-def spread():
+def spread(key="lnmed"):   # key="mse": the same spread in log-MSE (a reference kept only as evaluate.py scores)
     """per arm of SPREAD_RUNS: median |ln ratio| of each seed on the bulk core, the whole bulk and each family's deepest
     bin (in its band), and max/min over the seeds that count: a d539u arm's seed 42 is its search's chosen trial (the
     lowest validation of 16, biased low) and is left out; a run that blew up (d539s.json/d539u.json blowups: validation
@@ -252,9 +252,9 @@ def spread():
             keep = [i for i, sd in enumerate(seeds) if not (tag == "d539u" and sd == 42)
                     and f"{tag}|uug|1e5|{arm}|{sd}" not in blown]
             apart = {sd: blown[f"{tag}|uug|1e5|{arm}|{sd}"] for sd in seeds if f"{tag}|uug|1e5|{arm}|{sd}" in blown}
-            rows = {"core": [r["lnmed"] for r in o["core"]["arms"][a]], "bulk": [r["lnmed"] for r in o["bulk"][a]]}
+            rows = {"core": [r[key] for r in o["core"]["arms"][a]], "bulk": [r[key] for r in o["bulk"][a]]}
             for f, F in o["fams"].items():
-                rows[f] = [r["lnmed"][0] for r in F.get("band", F["all"])["arms"][a]]
+                rows[f] = [r[key][0] for r in F.get("band", F["all"])["arms"][a]]
             res[f"{p}|{a}"] = {"counted_seeds": [seeds[i] for i in keep], "blown_up_at_eval": apart,
                                **{k: {"seeds": v, "max_over_min": float(max(v[i] for i in keep) / min(v[i] for i in keep))
                                       if len(keep) > 1 else None} for k, v in rows.items()}}
@@ -734,7 +734,7 @@ def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
                    "run set with __valtest runs, whose validation is bulk_test's last 1e5: N = 100000); N < 0 the last -N; 0 all")
     sub.add_parser("stability")
     sub.add_parser("summary")
-    sub.add_parser("spread")
+    sub.add_parser("spread").add_argument("--key", default="lnmed", choices=["lnmed", "mse"])
     pm = sub.add_parser("paper-med"); pm.add_argument("--figs", default=os.path.join(ROOT, "analysis/kit_benchmark/figs/deck"))
     v = sub.add_parser("versus", help="arms of several collections side by side in median |ln ratio| (plot.py specs)")
     v.add_argument("--arm", action="append", required=True, help="<collection json>#<arm key, or a JSON {process: key}>="
@@ -754,7 +754,7 @@ def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
         return versus(arms, a.ref, a.figs, a.tag)
     if a.cmd == "paper-med":
         return paper_med(a.figs)
-    {"stability": stability, "summary": summary, "spread": spread}.get(a.cmd, lambda: plot(a.figs))()
+    {"stability": stability, "summary": summary, "spread": lambda: spread(a.key)}.get(a.cmd, lambda: plot(a.figs))()
 
 
 if __name__ == "__main__":
