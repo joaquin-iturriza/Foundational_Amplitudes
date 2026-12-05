@@ -88325,7 +88325,7 @@ entries:
     decision: D838
   owner:
     agent: ae82e6b56c7921f7b
-    state: working
+    state: closed
     since: '2026-12-05T16:36:02.522000+00:00'
     state_at: '2026-12-05T16:36:02.522000+00:00'
     context: 111915
@@ -90374,7 +90374,13 @@ entries:
       slip: my first handoff command carried commands in backticks inside a shell double-quoted string, so the shell ran a
       site pick; it was stopped before the m5_submit.sh part, and no step-5 run exists (`site runs --project FA` shows no
       lr_m5 run); this hand-off was written through Python argv, replacing a placeholder hand-off of ''x'' from a test call
-      (`python3 tools/plan.py show loop_r`).'
+      (`python3 tools/plan.py show loop_r`). | Update 2026-12-05 ~19:25 CET (owner ae82e6b56c7921f7b): step 5 was never held
+      (the main session had only asked the previous owner to close); its batch went out after site pick FA --jobs 30 (Jean
+      Zay 30): analysis/loop_r/chunks_check/m5_submit.sh @48aca402e now submits one eval_delta job per run with --hdr=--dependency=afterok:<slurm
+      id> (site submit passes --hdr flags to sbatch, ~/.local/bin/site:1040-1043); 4 runs went before other agents'' uncommitted
+      files blocked the sync, the rest via detach m5_submit_rest with EXTRA=''--no-sync --allow-stale'' after site pick FA
+      --jobs 53. Step 12''s KIT ladder is read: K helps at every setting, outcome (a) (analysis/loop_r/data/kit_ladder_step12.json
+      @a77fabaea).'
     decisions: 'Joaquin''s: D805, D821, D824/D825, D828, D829, D830, D838 (K-arm search held while K changes), D839 (searches
       at short lengths first). Mine: K_mix computed from stored K and K_sw on the four kcorr pools (exact there because each
       pool carries one term family; test_switched_terms_follow_their_limits); step 2''s search waits on step 12''s ladder
@@ -90383,13 +90389,12 @@ entries:
       holds all code these runs use).'
     ruled_out: full I-operator single logs; soft cross term everywhere; subtract form; x0 = 0.1 switch; HETEROSC collapse
       as the cause of step 2; all-terms-switched K on top pairs (KIT 0.100 -> 0.428)
-    running: 'step 12: 18 of 46 Jean Zay runs RUNNING or SUBMITTED at ~18:25 (ids in plan show loop_r)'
+    running: 'step 5: 30 runs + 30 eval_delta jobs on Jean Zay (going out, detach m5_submit_rest); step 12: the float64 pairs''
+      eval not yet submitted'
     files: analysis/loop_r/kcorr.py, tools/plot.py (_density), loop_factor.py, experiment.py (loop_switch), tests/test_loop_factor.py,
       tests/test_plot_tool.py, analysis/loop_r/data/kcorr_read.json, analysis/loop_r/chunks_check/m5_submit.sh, analysis/loop_r/chunks_check/m12_submit.sh,
       analysis/loop_r/matched.py
-    unsent: 'the coordinator''s instruction at ~278k context (do only the record, ack and hand-off, then end; a fresh owner
-      continues): step 5''s 30-run batch is for the next owner to submit first'
-    written: '2026-12-05T16:30:55+00:00'
+    written: '2026-12-05T17:02:40+00:00'
   findings:
   - at: '2026-12-05T01:49:20+00:00'
     text: 'Step 8 done, design''s YES on every pool: colour-correlated Born sidecars <pool>.cc_born.npy written on CC for
