@@ -89526,9 +89526,14 @@ entries:
       FA-jeanzay-5e4aad8a FA-jeanzay-2c30d354 FA-jeanzay-8d73ea1c FA-jeanzay-4ac09190 FA-jeanzay-554dd21d
     '2': detach m2_collect
     '5': detach m5_cpucheck2
-    '12': 'detach m12_cpucheck_read2 (one delayed read at ~16:12 CET of the CPU launch checks ccj_fe52d5652512 KIT S3 and
-      ccj_82b016cc4709 float64 smoke on Jean Zay; rc 75 there = still running, re-read); on pass: site pick and the 46-job
-      batch (scratchpad m12_submit.sh), then the step-5 threshold design'
+    '12': 'FA-ccin2p3-a3d0f1b2 FA-ccin2p3-cf91a23d FA-ccin2p3-a3d93a83 FA-ccin2p3-e29c7180 FA-ccin2p3-02460d7b FA-ccin2p3-67d35552
+      FA-ccin2p3-a3c7b6f9 FA-ccin2p3-84a1d2ac FA-ccin2p3-b05177da FA-ccin2p3-df5b2ad4 FA-ccin2p3-f8541bac FA-ccin2p3-85da620b
+      FA-ccin2p3-56e488ce FA-ccin2p3-bf660480 FA-ccin2p3-583dce50 FA-ccin2p3-520fc144 FA-ccin2p3-0d4fcba5 FA-ccin2p3-b622f690
+      FA-ccin2p3-034f2626 FA-ccin2p3-b4d105c1 FA-ccin2p3-9f0a5503 FA-ccin2p3-dfe8ce94 FA-ccin2p3-d1264784 FA-ccin2p3-7a6c48f8
+      FA-ccin2p3-7a99f7a6 FA-ccin2p3-3f7641c1 FA-ccin2p3-8d43b9a2 FA-ccin2p3-a1a0d653 FA-ccin2p3-b6ebd9c9 FA-ccin2p3-992bf36c
+      FA-ccin2p3-c06364a9 FA-ccin2p3-ec64f5b8 FA-ccin2p3-13f1e365 FA-ccin2p3-c256c031 FA-ccin2p3-9465bf3b FA-ccin2p3-d9ed17e9
+      FA-ccin2p3-11e978dc FA-ccin2p3-8c8ef534 FA-ccin2p3-9ff76373 FA-ccin2p3-14274952 FA-ccin2p3-4ea9d862 FA-ccin2p3-640fed94
+      FA-ccin2p3-38a02ee1 FA-ccin2p3-390601f9 FA-ccin2p3-a5c3ed81 FA-ccin2p3-756cd804 '
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -89541,7 +89546,7 @@ entries:
     '3': '2026-12-05T11:02:23+00:00'
     '2': '2026-12-05T11:38:45+00:00'
     '5': '2026-12-05T11:55:26+00:00'
-    '12': '2026-12-05T12:47:08+00:00'
+    '12': '2026-12-05T13:40:49+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
