@@ -8,9 +8,9 @@
 # CPU only (plan loop_r step 8): the colour-correlated Borns <M0|T_I.T_J|M0>/<M0|M0> of every pool of each one-loop
 # entry in CCB_ENTRIES (space-separated mg5_pipeline_final names), tools/colour_born.py, one entry per CPU in
 # parallel; each pool gets <pool>.cc_born.npy and its record only when every row passes the checks (colour conservation
-# and Casimirs to 1e-10, MadGraph's colour matrix, |M0|^2 against the pool's Born sidecar to 1e-6). Wall-time target:
-# the entries' rows at <= 40 ms per point (g g -> g g g locally; 2->2 about 1 ms), laid out so a job's largest
-# entry (60k rows) finishes in 0.7 h.
+# and Casimirs to 1e-10, MadGraph's colour matrix, |M0|^2 against the pool's Born sidecar to 1e-10). Wall-time target:
+# the per-event times measured on CC (ccj_824330f36873: 2->2 <= 3.2 ms, 2->3 <= 16 ms, g g -> g g g 48 ms) over each
+# job's rows on 6 CPUs, the largest single entry (60k rows of a 2->3 at 16 ms) 0.27 h: 0.4 h per job.
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1

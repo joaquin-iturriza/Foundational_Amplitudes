@@ -42,7 +42,9 @@ import nlo_conventions as C       # noqa: E402
 import nlo_virtual_pipeline as V  # noqa: E402
 
 TOL = 1e-10   # colour conservation and the Casimir, per event, relative to <M0|M0>
-BORN_TOL = 1e-6   # |M0|^2 here against the pool's Born sidecar (MadLoop's), relative
+# |M0|^2 here against the pool's Born sidecar (MadLoop's), relative: measured on CC (CPU job ccj_824330f36873, 200 rows
+# of 8 entries, 2->2 to 2->3, pure QCD, QCD+Z, QED<=3 with a Higgs, single top): at most 8.1e-15
+BORN_TOL = 1e-10
 
 
 def _su3():
