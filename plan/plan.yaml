@@ -88880,3 +88880,14 @@ entries:
       warning. When the step-2 figures go to Joaquin, captions open with his words: ''Yes, that''s perfect, move on with that
       then'' (2026-12-05, D828) and ''where is the new preprocessing for 1 loops on top of V/B?'' (2026-12-04). Step 2 at
       09:5x: 42 of 60 COMPLETED, 3 RUNNING, 4 PENDING, 11 unread (ssh client_loop on poll).'
+  - at: '2026-12-05T09:48:45+00:00'
+    text: '2026-12-05 ~11:00 CET. Step 11 read, design''s YES: on KIT e+e- -> t t~ one-loop, protocol A, 1e5 events, L-GATr
+      slim at the V/B arm''s HPs and seed (lr 0.0461, 1831 steps, seed 42), target V/(BK) (K = sqrt(1+U^2), U = top-pair Coulomb
+      + Sudakov, loop_factor.py; run FA-ccin2p3-c44be0d9) against target V/B (FA-ccin2p3-18899982). Median |ln(V_pred/V_true)|
+      (tools/kit_zoom.py collect @2db1be155 -> analysis/loop_r/data/kit_zoom_vbk.json @5ddd5aea8; versus --ref V/B): bulk
+      3.35e-5 vs 1.46e-4 (R_K 0.230; core 0.230); deepest threshold stratum beta 1.3e-4 0.110 vs 7.46 (R_K 0.0147, range over
+      threshold strata 0.0147-0.047); 45 TeV 0.043 vs 1.51 (R_K 0.0285, range 0.027-0.056). Bar b = 4.24 (kit_zoom_spread.json):
+      better below 1/b = 0.236 in all three regions. Re-collected V/B bulk 1.456e-4 equals step 30''s 1.46e-4. For scale:
+      kit_benchmark''s asymptotic-factor LLoCa read 0.351 at threshold and 0.373 at 45 TeV (step 30), both above V/(BK) here
+      (different model). MSE(log10 ratio) bulk 1.41e-9 vs 9.87e-8. Figures analysis/loop_r/figs/loopr_kit_vbk_ee_tt_virt_finite_{threshold_beta,sudakov_sqrts,bulk_beta}.png
+      (plot.py specs; kit_zoom versus bulk axis fix 2db1be155). Feeds step 10.'
