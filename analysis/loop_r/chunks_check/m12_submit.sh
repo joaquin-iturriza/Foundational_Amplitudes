@@ -3,7 +3,7 @@
 SK=$1; SF=$2; cd /home/joaquin/work/FA
 B="training.lr=0.0461 data.target_over_born=true data.diagram_skip_loop_lines=false"
 K="data.target_loop_factor=true"
-sub() { site submit $SK FA scripts/job_kit.sh --item loop_r --est-gpu-hours 0.25 --hdr=--time=01:00:00 --env KIT_PARENT=defaults --env KIT_SELECT=config --note "loop_r step 12 $1" -- "${@:2}"; }
+sub() { site submit $SK FA scripts/job_kit.sh --item loop_r --est-gpu-hours 0.25 --disk-gb 0.05 --hdr=--time=01:00:00 --env KIT_PARENT=defaults --env KIT_SELECT=config --note "loop_r step 12 $1" -- "${@:2}"; }
 for a in vb vbk; do ex=; [ $a = vbk ] && ex=$K
   for s in 43 44; do sub "S0 $a s$s" kit_ee_tt__virt_finite 100000 1831 A $B $ex training.allow_tf32=false tag=final_slim_$a seed=$s; done
   for s in 42 43 44; do
@@ -14,5 +14,5 @@ for a in vb vbk; do ex=; [ $a = vbk ] && ex=$K
   done
 done
 for f in analysis/loop_r/chunks/lr_m2d_*.txt; do
-  site submit $SF FA scripts/job_seed_batch.sh --item loop_r --est-gpu-hours 0.7 --hdr=--time=02:00:00 --note "loop_r step 12 float64 $(basename $f .txt)" -- $f
+  site submit $SF FA scripts/job_seed_batch.sh --item loop_r --est-gpu-hours 0.7 --disk-gb 0.01 --hdr=--time=02:00:00 --note "loop_r step 12 float64 $(basename $f .txt)" -- $f
 done
