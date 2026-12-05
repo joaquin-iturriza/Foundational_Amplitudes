@@ -86536,9 +86536,6 @@ entries:
       pools of plain V/B against V/B/K with the terms steps 3-4 keep (switched soft on q q~ g, forward quark-exchange C_F(L^2-3L)
       on Z Z, corrected d d~ forward term) and threshold inputs where step D821''s read shows structure; designed once the
       truth read is in; under 100 GPU-h or on free GPUs it goes after design review, larger goes to Joaquin with its cost'
-    7: 'Redesign the same CPU read at a1f432980: inconclusive forward branch, d d~ three branches, threshold fit with the
-      d d~ angular logs as regressors and a per-pool resolvability flag (3 std(B) < pi), ''not resolvable'' never read as
-      absent; then review and submit'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -87090,11 +87087,6 @@ entries:
       if:
       - 'K better beyond the seed spread: adopt, extend to the catalog''s one-loop pools'
       - 'not better: report per-region figures, keep V/B'
-    7:
-      feeds: steps 3, 4 and D821
-      if:
-      - 'PASS: submit the CPU job'
-      - 'FIX: record it and ask the main session'
   step_waits:
     '2': loop_transfer_uudd step 32 (ltu_vb_widen_drive)
     '3': detach loopr_collect
