@@ -90255,8 +90255,9 @@ entries:
       ~56 GPU-h)
     '2': 'step 12''s float64 pairs (branch d: a K gain at float64 reruns step 2 at float64); the K-arm lr search itself held
       by D838 (''You just said you were actively changing K, so what sense does it make to decide now to drop it or search.'')'
-    '13': 'the detached submission m13_reruns_submit2 (log ~/.local/share/ccorch/detached/20261205-222148_m13_reruns_submit2.log):
-      15 lr_m13_vbthr reruns + 15 eval_delta'
+    '13': FA-jeanzay-1c5cda13 FA-jeanzay-24679543 FA-jeanzay-277420a8 FA-jeanzay-2f1e44d0 FA-jeanzay-5671f780 FA-jeanzay-6b00850e
+      FA-jeanzay-79a01a45 FA-jeanzay-84163e7b FA-jeanzay-999a86cf FA-jeanzay-a1e50571 FA-jeanzay-d0b09735 FA-jeanzay-ed317cd8
+      FA-jeanzay-ee1f95a0 FA-jeanzay-fae62c8c FA-jeanzay-b156024d
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -90270,7 +90271,7 @@ entries:
     '12': '2026-12-05T18:13:19+00:00'
     '2': '2026-12-05T17:01:37+00:00'
     '5': '2026-12-05T17:13:50+00:00'
-    '13': '2026-12-05T21:22:02+00:00'
+    '13': '2026-12-05T21:27:53+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
