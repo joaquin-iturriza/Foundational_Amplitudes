@@ -127,9 +127,10 @@ def plot():
     import subprocess
     D = json.load(open(OUT))["runs"]
     recs, panels = [], []
-    arms = {"ev": {"label": "events", "color": "grey", "marker": ".", "line": "", "ms": 1.5},
-            "one": {"label": r"$\ln|V/B|=\ln K+c$", "color": "red", "marker": None, "line": "--"},
-            "fit": {"label": "least-squares line", "color": "blue", "marker": None, "line": "-"}}
+    # the lines first and thin, the events drawn over them: on KIT most events lie on the slope-1 line and were hidden
+    arms = {"one": {"label": r"$\ln|V/B|=\ln K+c$", "color": "red", "marker": None, "line": "--", "lw": 1.0},
+            "fit": {"label": "least-squares line", "color": "blue", "marker": None, "line": "-", "lw": 1.0},
+            "ev": {"label": "events", "color": "grey", "marker": ".", "line": "", "ms": 1.0}}
     order = ["kit_ee_tt", "gg_ttbar_nlo", "uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"]
     for i, k in enumerate(order):
         _, y, x, _ = _arrays(D[k])
