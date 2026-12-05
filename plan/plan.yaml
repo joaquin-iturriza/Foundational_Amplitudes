@@ -87816,6 +87816,11 @@ entries:
       read calls for it. Fold the reviewer''s FIX of ~14:00 (per-D_train time limits from logs: ~0.07 h d4, ~0.35 h d7/d8;
       search waves 3,3,2 without --parallel) into the K-arm search / step-5 design that follows. Design, review, submit within
       D824/D825.'
+    13: 'Switched K (Joaquin D838: ''You just said you were actively changing K, so what sense does it make to decide now
+      to drop it or search.''): loop_factor switched=True (data.target_loop_factor_switch; each of the double-log, forward,
+      Coulomb, Sudakov terms times 1/(1+(v/v0)^4), v0 = part 1''s windows), truth read analysis/loop_r/kcorr.py on the four
+      pools of the kcorr figure, figures kcorr_lnvb_lnksw and kcorr_spread; the V/(BK) lr search waits on this read (neither
+      dropped nor run)'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -89679,6 +89684,13 @@ entries:
         is kept only for pools where it shrinks the target''s spread; step 10 gates on that ratio'
       - 'the gain vanishes under one setting: that setting is the cause; it is carried to our pools (e.g. float64) and step
         2 rerun under it'
+    13:
+      feeds: which K the V/(BK) lr search and step 10 use, and whether the search runs (D838)
+      if:
+      - 'sigma(ln|V/(BK_sw)|) below sigma(ln|V/(BK)|) on our pools and KIT''s drop kept: the search and step 10 use K_sw,
+        designed and put to Joaquin'
+      - 'K_sw no better than K on our pools, or KIT''s drop lost: reported to Joaquin with the figure, the search question
+        asked again with both reads'
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
