@@ -24,7 +24,7 @@ kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, two pan
   med_abs}; key eps_xlim ([lo, hi]) on the right panel.
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
-kind "panels": one row of panels sharing y, records {panel, arm, x, y}; keys panels [{label, xticks, ylabel, xlabel}], panel_loc,
+kind "panels": one row of panels sharing y, records {panel, arm, x, y}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel}], panel_loc,
   xlabel, ylabel, xscale, yscale; the legend in the first panel; sharey false gives each panel its own y range (and
   y label), legend_each true a legend in every panel naming its own arms.
 kind "truepred": true against predicted histograms with the ratio panel (plot_style.true_pred_hist). Records {arm,
@@ -246,6 +246,8 @@ def panels(ps, spec, recs):
                 e = int(np.floor(np.log10(v) + 1e-9)); m = v / 10.0 ** e
                 return f"$10^{{{e}}}$" if abs(m - 1) < 1e-6 else f"${m:.2g}\\times10^{{{e}}}$"
             ax.xaxis.set_major_formatter(mt.FuncFormatter(_lab))
+            if pn.get("xticklabels"):   # named categories (e.g. a ladder of settings) in place of numbers
+                ax.set_xticklabels(pn["xticklabels"])
         ps.process_label(ax, pn["label"], loc=spec.get("panel_loc", "upper right"))
     if share:
         _axes(axs[0], spec, "y", recs)

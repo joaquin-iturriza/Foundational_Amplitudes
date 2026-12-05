@@ -8,6 +8,7 @@ loop_transfer_uudd train_curves.py uuddg-collapse).
     python analysis/loop_r/curves.py read [--step 2]      # per run best_step/T, kept/min mu-MSE, train/test med|ln|
     python analysis/loop_r/curves.py plot [--step 2] [--k 8]   # figs/m2_curves_d<k>, figs/m2_beststep
     python analysis/loop_r/curves.py kittrain             # KIT step-12 runs' train-set error (Jean Zay job: call again)
+    python analysis/loop_r/curves.py kitladder            # step 12's KIT ladder: r, s per setting, figs/m12_kitladder
     python analysis/loop_r/curves.py spread [--step 2]    # the target's log spread with and without K (CC job: call again)
 
 Per run: the result file's val_loss_no_reg (val_curve) and validation mu-MSE (val_mse_curve, the arm's own
@@ -270,6 +271,45 @@ def plot(step, k):
     _draw(spec, f"m{step}_trainerr")
 
 
+LADDER = (("f64_1e5", "float64"), ("f32_1e5", "float32"), ("f32_1e5_b1638", "batch 1638"),
+          ("f32_1e4", r"$D_{\rm train}=10^4$"), ("f32_1e4_in", "sign head, inputs"))   # step 12's settings S0, S1, S1b, S2, S3
+
+
+def kit_ladder():
+    """Step 12's KIT e+e- -> t t~ ladder (design of 2026-12-05 12:40): per setting, each one change on top of the one
+    before, the 3-seed median of med|ln(V_pred/V_true)| on the bulk test set (tools/kit_zoom.py collect ->
+    data/kit_zoom_step12.json, 'lnmed') and on the 2000 train events (kittrain -> data/kit_step12_train.json);
+    r = ln(median V/(BK) / median V/B), s = the larger arm's seed spread ln(max/min); K helps if r < -s, hurts if
+    r > s, else level. Writes data/kit_ladder_step12.json and figs/m12_kitladder."""
+    R = json.load(open(os.path.join(HERE, "data", "kit_step12_runs.json")))["ee_tt_virt_finite"]
+    Z = json.load(open(os.path.join(HERE, "data", "kit_zoom_step12.json")))["ee_tt_virt_finite"]
+    Tr = json.load(open(os.path.join(HERE, "data", "kit_step12_train.json")))["runs"]
+    assert not Z["missing"], Z["missing"]
+    val = {"bulk": lambda key, a: [m["lnmed"] for m in Z["bulk"][f"{key}_{a}"]],
+           "train": lambda key, a: [Tr[d]["train_med_abs_ln"] for d in R[f"{key}_{a}"]]}
+    res, recs = {"src": "analysis/loop_r/curves.py kitladder", "settings": {}}, []
+    for i, (key, lab) in enumerate(LADDER):
+        res["settings"][key] = o = {"label": lab}
+        for j, sp in enumerate(("bulk", "train")):
+            v = {a: val[sp](key, a) for a in ARMS}
+            assert all(len(x) == len(SEEDS) for x in v.values()), (key, sp)
+            r = float(np.log(np.median(v["vbk"]) / np.median(v["vb"])))
+            sd = float(max(np.log(max(x) / min(x)) for x in v.values()))
+            o[sp] = {"values": v, "r": r, "s": sd, "verdict": "K helps" if r < -sd else "K hurts" if r > sd else "level"}
+            print(f"{key:14s} {sp:5s} V/B {np.median(v['vb']):.3g} V/(BK) {np.median(v['vbk']):.3g} r {r:+.2f} s {sd:.2f} {o[sp]['verdict']}")
+            for a, dx in (("vb", -0.08), ("vbk", 0.08)):
+                m = float(np.median(v[a]))
+                recs.append({"panel": j, "arm": a, "x": i + dx, "y": m, "yerr": [m - min(v[a]), max(v[a]) - m]})
+    json.dump(res, open(os.path.join(HERE, "data", "kit_ladder_step12.json"), "w"), indent=0)
+    arms = {a: {"label": f"target {ANAME[a]}", "color": ACOL[a], "marker": "o", "line": ""} for a in ARMS}
+    ticks = {"xticks": list(range(len(LADDER))), "xticklabels": [lab for _, lab in LADDER]}
+    spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "m12_kitladder"), "records": recs, "arms": arms,
+            "panels": [{"label": "test", **ticks}, {"label": "train", **ticks}], "ncols": 2, "yscale": "log",
+            "ylabel": r"${\rm med}\,|\ln(V_{\rm pred}/V_{\rm true})|$", "legend": "upper left", "legend_panel": 0,
+            "panel_loc": "lower right"}
+    _draw(spec, "m12_kitladder")
+
+
 def _draw(spec, tag):
     d = os.path.join(HERE, "data", "curve_specs")
     os.makedirs(d, exist_ok=True)
@@ -280,8 +320,8 @@ def _draw(spec, tag):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=("collect", "read", "plot", "spread", "kittrain"))
+    ap.add_argument("what", choices=("collect", "read", "plot", "spread", "kittrain", "kitladder"))
     ap.add_argument("--step", default="2")
     ap.add_argument("--k", type=int, default=8)
     a = ap.parse_args()
-    {"collect": lambda: collect(a.step), "read": lambda: read(a.step), "plot": lambda: plot(a.step, a.k), "spread": lambda: spread(a.step), "kittrain": kit_train}[a.what]()
+    {"collect": lambda: collect(a.step), "read": lambda: read(a.step), "plot": lambda: plot(a.step, a.k), "spread": lambda: spread(a.step), "kittrain": kit_train, "kitladder": kit_ladder}[a.what]()
