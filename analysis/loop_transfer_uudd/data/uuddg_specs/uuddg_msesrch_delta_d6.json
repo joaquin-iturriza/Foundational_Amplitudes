@@ -1050,7 +1050,9 @@
 "eps_linear": true,
 "eps_xlim": [
 0.01,
-300
+30
 ],
-"legend": "upper right"
+"legend": "upper left",
+"legend_panel": "left",
+"room": true
 }
