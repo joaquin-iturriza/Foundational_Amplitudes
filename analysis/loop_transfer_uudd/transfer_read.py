@@ -1066,5 +1066,25 @@ def shortcmp():
         print(spec["out"])
 
 
+def smixfig():
+    """Step 34 (D799, D818): LTR_FAM=ltumk_smix_ after `read`: one figure per target, median |ln| on the _smix test
+    set against D_train, the six arms, 3-seed median with min-max bars (tools/plot.py metric specs)."""
+    import subprocess
+    assert SMIX, "LTR_FAM=ltumk_smix_"
+    C = json.load(open(OUT))["cells"]
+    col = {"scr": "blue", "scrvb": "orange", "ftT": "green", "ftTL": "vermillion", "ftTvb": "sky", "ftTLvb": "purple"}
+    mk = {"scr": "o", "scrvb": "s", "ftT": "^", "ftTL": "D", "ftTvb": "v", "ftTLvb": "P"}
+    os.makedirs(os.path.join(HERE, "data", "smix_specs"), exist_ok=True)
+    for p in PROBES:
+        recs = [{"arm": a, "x": 10 ** (k / 2), "y": c["median"], "yerr": [c["median"] - c["min"], c["max"] - c["median"]],
+                 "n_seeds": c["n"]} for a in ARMS for k in KS if (c := C.get(f"{p}/{a}/d{k}", {}).get("med_abs_ln"))]
+        spec = {"kind": "metric", "out": os.path.join(FIG, f"ltr_smix_{p}"), "process": LAB[p], "records": recs,
+                "arms": {a: {"color": col[a], "marker": mk[a], "label": TINY[a]} for a in ARMS},
+                "legend": "lower left", "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log", "ylabel": YLAB}
+        f = os.path.join(HERE, "data", "smix_specs", f"ltr_smix_{p}.json")
+        json.dump(spec, open(f, "w"), indent=0)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
 if __name__ == "__main__":
-    {"shortcmp": shortcmp, "totsel": totsel, "signs": signs, "collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress, "lrsearch": lrsearch, "lrflat": lrflat, "vbbests": vbbests}[sys.argv[1]]()
+    {"smixfig": smixfig, "shortcmp": shortcmp, "totsel": totsel, "signs": signs, "collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress, "lrsearch": lrsearch, "lrflat": lrflat, "vbbests": vbbests}[sys.argv[1]]()
