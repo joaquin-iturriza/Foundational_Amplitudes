@@ -90178,15 +90178,8 @@ entries:
     '10': step 2
     '3': FA-jeanzay-9001554c FA-jeanzay-1e26017a FA-jeanzay-029f8503 FA-jeanzay-853c2632 FA-jeanzay-9c90636d FA-jeanzay-d4f5a6a2
       FA-jeanzay-5e4aad8a FA-jeanzay-2c30d354 FA-jeanzay-8d73ea1c FA-jeanzay-4ac09190 FA-jeanzay-554dd21d
-    '12': FA-jeanzay-04681421 FA-jeanzay-0a9fc940 FA-jeanzay-20edcaf4 FA-jeanzay-23b34b53 FA-jeanzay-269fde78 FA-jeanzay-2e4c6ff4
-      FA-jeanzay-332954bc FA-jeanzay-40d89403 FA-jeanzay-48797646 FA-jeanzay-4a6534fe FA-jeanzay-55157b8b FA-jeanzay-58f84cfc
-      FA-jeanzay-614dbab1 FA-jeanzay-6e6a385b FA-jeanzay-709720f2 FA-jeanzay-736cabaa FA-jeanzay-750c983a FA-jeanzay-79a4c571
-      FA-jeanzay-7d87f970 FA-jeanzay-805ea2cf FA-jeanzay-8386126f FA-jeanzay-87fc5127 FA-jeanzay-906d10ab FA-jeanzay-96880815
-      FA-jeanzay-9bbdc149 FA-jeanzay-9d0d19dc FA-jeanzay-a0cd0ef5 FA-jeanzay-a490f835 FA-jeanzay-ad2ea7e4 FA-jeanzay-b2796dd0
-      FA-jeanzay-b431523a FA-jeanzay-b723a790 FA-jeanzay-b8e74f25 FA-jeanzay-bc8ac603 FA-jeanzay-c028cecf FA-jeanzay-c0d620dc
-      FA-jeanzay-c17e6829 FA-jeanzay-d3a14239 FA-jeanzay-d3b08ac9 FA-jeanzay-db3579be FA-jeanzay-dc39fb8c FA-jeanzay-efbe81a8
-      FA-jeanzay-f02256af FA-jeanzay-f5673201 FA-jeanzay-fa23be91 FA-jeanzay-fe10baf0  (step 12 moved to Jean Zay at ~18:00;
-      the 46 CC copies cancelled PENDING)
+    '12': 'ccj_62bfd77afd28 ccj_edf8c48d454f (KIT ladder reads: kit_zoom collect, curves kittrain, Jean Zay CPU jobs); then
+      the float64 pairs'' eval (analysis/loop_r/chunks_check/m12_eval.sh after a site pick)'
     '2': 'FA-jeanzay-04681421 FA-jeanzay-0a9fc940 FA-jeanzay-20edcaf4 FA-jeanzay-23b34b53 FA-jeanzay-269fde78 FA-jeanzay-2e4c6ff4
       FA-jeanzay-332954bc FA-jeanzay-40d89403 FA-jeanzay-48797646 FA-jeanzay-4a6534fe FA-jeanzay-55157b8b FA-jeanzay-58f84cfc
       FA-jeanzay-614dbab1 FA-jeanzay-6e6a385b FA-jeanzay-709720f2 FA-jeanzay-736cabaa FA-jeanzay-750c983a FA-jeanzay-79a4c571
@@ -90209,7 +90202,7 @@ entries:
     '10': '2026-12-05T00:44:17+00:00'
     '11': '2026-12-05T09:45:59+00:00'
     '3': '2026-12-05T11:02:23+00:00'
-    '12': '2026-12-05T16:14:21+00:00'
+    '12': '2026-12-05T16:57:08+00:00'
     '2': '2026-12-05T16:14:25+00:00'
     '5': '2026-12-05T16:31:56+00:00'
   targets:
