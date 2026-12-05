@@ -271,8 +271,8 @@ def plot(step, k):
     _draw(spec, f"m{step}_trainerr")
 
 
-LADDER = (("f64_1e5", "f64"), ("f32_1e5", "f32"), ("f32_1e5_b1638", "$B$=1638"),
-          ("f32_1e4", "$D$=$10^4$"), ("f32_1e4_in", "+inputs"))   # step 12's settings S0, S1, S1b, S2, S3
+LADDER = (("f64_1e5", "f64"), ("f32_1e5", "f32"), ("f32_1e5_b1638", "$B$ 1638"),
+          ("f32_1e4", "$D$ $10^4$"), ("f32_1e4_in", "inputs"))   # step 12's settings S0, S1, S1b, S2, S3
 
 
 def kit_ladder():
