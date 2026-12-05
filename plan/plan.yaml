@@ -87534,12 +87534,15 @@ entries:
     '8': agent ab3cb1e84b3d2db0f
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
-    '3': step 11 of loop_r (loop-line fix on trunk) and design reviewer ab5dae11154595455
+    '3': step 11 of loop_r (loop-line fix on trunk); the design revision after design reviewer ab5dae11154595455's FIX (same
+      8-trial search for the K arms on a losing cell before a NO, cite a trained-model med|ln| shift from results.tex and
+      the count of c c~ g test events with x_g < 0.1, thresholds from the seed spread alone, step rate from named runs or
+      first jobs, disk per trial and free disk)
     '11': 'agent a0e749b7fd9108efa (step 5 worker, branch loopline a588b26a9: the key-gated fix)'
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '2': '2026-12-05T00:34:51+00:00'
-    '3': '2026-12-05T01:14:29+00:00'
+    '3': '2026-12-05T01:16:22+00:00'
     '4': '2026-12-05T00:35:05+00:00'
     '5': '2026-12-05T01:07:23+00:00'
     '6': '2026-12-05T00:35:16+00:00'
