@@ -37551,6 +37551,34 @@ entries:
       (kit_zoom_spread.json, D539 seeds); b^2 for log-MSE <- the same measured seed spread b (kit_zoom_spread.json) squared,
       log-MSE being a mean square of the error; 5x/2x blow-up rule <- Joaquin 2026-12-04 'I don't understand why these be
       flagged without looking at the train loss too' and D681's end_up 2; 30 GPU-h <- CLAUDE.md GPU budget.
+    fix_at: '2026-12-05T09:50:46+00:00'
+    fix: 'Five of the six earlier points are met, and point 1 is met for u u~ g and u u~ g g. One threshold still fails (check
+      4, outcome thresholds), and one statement needs correcting. (1) t t~ virtual log-MSE bar against the kept hp1986 scores:
+      b^2 (bulk 1.49, hard 18) is derived from the median |ln ratio| spread under an assumption, but the same seeds'' log-MSE
+      spread is measured in analysis/kit_benchmark/data/kit_zoom_spread.json (key mse, D539 seeds) and does not give those
+      numbers: whole-bulk MSE max/min over 3 seeds is 2.32 (d539u off), 2.27 (d539s off), 2.29 (d539s eps1e-8), 1.24 (d539u
+      eps1e-8). So the bulk bar of 1.49 is stricter than the measured noise. That matters here: hp1986 sits -0.52 decades
+      below Maitre scratch in the bulk and step 26''s final scratch -0.49, so a near-level bulk ratio of 1.5-2.3 would read
+      as NO and launch the lr search on noise. The deepest-bin MSE spreads reach 16.1 (soft_x d539s off) and 43 over all bins
+      (soft_x d539u off), against the assumed 18. Fix: take the log-MSE bars from the measured mse spread in kit_zoom_spread.json,
+      selected the same way the 4.24 median |ln ratio| bar was selected (tools/kit_zoom.py spread on the mse key, or its stated
+      equivalent), cite that file and selection in sources, and drop the squaring assumption. (2) The check says the parent
+      launch checks FA-ccin2p3-7cabc2c6 and c096c904 ended rc=0, but the registry shows both FAILED (their fine-tune stage
+      hit ''frozen stats were fitted on another process list'', fixed at c1c3b4a3b). Say that their parent stage passed and
+      their fine-tune stage failed and was re-checked by 88297869 and 9d27d150 (both COMPLETED) with readout 794c06a8 and
+      513716a7 (both COMPLETED, KIT_DONE rc=0, predictions.h5 and kit_result.json listed in the logs). Name the parent-stage
+      evidence: the parent model and data_stats.json that the fine-tune-only checks loaded. (3) Not a FIX, keep it: the t
+      t~ reference departure (hp1986 cannot be regenerated because its target_stats=own is forbidden by D746, so t t~ is read
+      in the kept evaluate.py log-MSE, kit_fig_A_hpo_ftsearch.json run ..._hpo_ftr5own_search: threshold 7.68, Sudakov 15-50
+      TeV 2.78) is acceptable. Per CLAUDE.md, the reference lacking what is needed must be told to Joaquin, so the design''s
+      outcome should say the result message states that t t~ is compared to the Maitre fine-tune in log-MSE only because its
+      model is lost. Checks that hold: earlier points 1-6 (deciding read against trial_1790 and trial_1289 in median |ln ratio|;
+      R of fine-tune over scratch confirmed in kit_zoom_refs_maitre.json, 1.774/0.0295 = 60 deepest collinear and 0.460/0.0127
+      = 36 deepest soft; step 21 in prior; per-region b for t t~; disk under 1 GB of 95 GB free with no memmap; fine-tune
+      rate from step 26''s same-setup runs; parent --time covers the 0.944 s/step worst case at 28.5 GPU-h, under 30); D786,
+      D790, D806 and D746 answered; HETEROSC with nll selection; target R per D725; KIT strata; no label in inputs; fine-tunes
+      wait only on their parents'' checkpoints. Searched docs/results.tex, the entry and site decisions for: ftr5own, heldoutqqg,
+      A_ft, tt_ft_r5, final setup, parent_shared, held-out fine, kit_refs_maitre. None found a final-setup KIT fine-tune.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
