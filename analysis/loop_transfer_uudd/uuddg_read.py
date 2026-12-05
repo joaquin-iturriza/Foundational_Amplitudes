@@ -37,10 +37,10 @@ SPECS = os.path.join(HERE, "data", "uuddg_specs")
 FIG = os.path.join(HERE, "figs_uuddg")
 LAB = r"$u\bar u\to d\bar d g$, one loop"
 NAME = {"scrvb": r"scratch, $V/B$", "ftLvb": "one-loop $2\\to2$\npretrained, $V/B$",
-        "scrvbsrch": "scratch, $V/B$,\n$\\eta$, $B$ searched", "ftLvbsrch": "pretrained, $V/B$,\n$\\eta$, $B$ searched"}
+        "scrvbsrch": r"scratch, $\eta$, $B$ searched", "ftLvbsrch": r"pretrained, $\eta$, $B$ searched"}
 STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple", "marker": "P"},
        "scrvbsrch": {"color": "orange", "marker": "s"}, "ftLvbsrch": {"color": "purple", "marker": "P"}}
-FIXED = {"scrvb": r"scratch, $V/B$, $\eta$ from law", "ftLvb": r"pretrained, $V/B$, $\eta$ from law"}
+FIXED = {"scrvb": r"scratch, $\eta$ from law", "ftLvb": r"pretrained, $\eta$ from law"}
 REG = {"x_g": r"$E_g/\sqrt{\hat s}$", "dR_g": r"$\min\Delta R(g,q)$"}
 
 
