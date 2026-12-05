@@ -76616,7 +76616,8 @@ entries:
       the total toward the 103+8 bound, above 100 GPU-h.'
   step_waits:
     '28': step 31
-    '34': step 32
+    '34': detach ltu_smix_submit (315 _smix retrain runs on Jean Zay, ids in ~/.local/share/ccorch/detached/20261205-060838_ltu_smix_submit.log);
+      then their run ids
     '35': seed reruns FA-jeanzay-deecd8f7 FA-jeanzay-841ef081 FA-jeanzay-88284b4a FA-jeanzay-955625b1 FA-jeanzay-b193651d
       FA-jeanzay-0da9c33b FA-jeanzay-2f97344b FA-jeanzay-dbecec86 FA-jeanzay-f5061fcd FA-jeanzay-f874fefb FA-jeanzay-0cb103cc
       FA-jeanzay-f83561c7 FA-jeanzay-741ca595 FA-jeanzay-4d8bd8b0 FA-jeanzay-b9fe2c21 FA-jeanzay-69b63b55 and eval_delta FA-jeanzay-b22fcaec
@@ -77957,7 +77958,7 @@ entries:
     '32': '2026-12-04T15:51:42+00:00'
     '18': '2026-12-04T20:51:59+00:00'
     '31': '2026-12-04T20:44:47+00:00'
-    '34': '2026-12-05T00:00:14+00:00'
+    '34': '2026-12-05T05:09:08+00:00'
     '35': '2026-12-05T03:22:24+00:00'
     '36': '2026-12-05T05:05:59+00:00'
   brief_quotes:
