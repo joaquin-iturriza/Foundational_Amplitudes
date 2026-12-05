@@ -78860,11 +78860,18 @@ entries:
     answers_after: '2026-12-03T14:12:13+00:00'
     covers:
     - catalog_case
+  - said_at: '2026-12-05T13:41:34.886000+00:00'
+    text: Oh, I wrote interpolation twice, I meant interpolations and extrapolations that both can read
+    decision: D835
+    answers_after: '2026-12-05T12:00:48+00:00'
+    covers:
+    - catalog_case
   decisions:
   - D629
   - D729
   - D735
   - D768
+  - D835
   next:
     8: 'Step 6, the comparison, with the lr searched at the production length (Joaquin 2026-12-03 rejected T/4): L-GATr slim
       (D721), encoder off (D709), batch 8192, T = 134156 steps for search and production (D710), b-free Daniel catalogue (D646)
@@ -79219,8 +79226,10 @@ entries:
     prior: 'D646 "We can just drop the b processes, or fix our catalog, whatever makes sense"; finding 2026-12-02 (b processes
       folded out of step 6: 362 out of Daniel''s training, 58 of his 139 held-out); embed_reach this step: no b-free probe
       needs quantum numbers'
-    blocks_steps: &id001
+    blocks_steps:
     - 11
+    answered_at: '2026-12-05T13:41:34.886000+00:00'
+    decision: D835
   owner:
     agent: abbbbe8b1223ea337
     state: stopped
@@ -82382,18 +82391,6 @@ entries:
       checked_at: '2026-12-04T15:40:52+00:00'
     checked_by: a32c657b92ea01030
     checked_at: '2026-12-04T15:40:52+00:00'
-  ask: 'Scope: the b processes were dropped from the catalogue comparison (D646). For the interpolation comparison you asked
-    for, the only held-out processes that quantum numbers can read and pIDs cannot are the 58 processes with a b quark in
-    Daniel''s held-out split: his b-free training never sees a b, and the b''s quantum numbers lie inside what it saw. May
-    those 58 be read by the two quantum-number pretrainings for this question only (about 6 GPU-h of evaluation), with the
-    pID pretrainings shown as unable to read them?'
-  waiting_since: '2026-12-05T12:00:48+00:00'
-  searched: embed_reach.py @0cc76d77a over every b-free step-6 probe set, Daniel's held-out split (with and without b) and
-    the 7 non-SM probes; the decisions on b processes, unseen particles, relabels
-  ask_prior: 'D646 "We can just drop the b processes, or fix our catalog, whatever makes sense"; finding 2026-12-02 (b processes
-    folded out of step 6: 362 out of Daniel''s training, 58 of his 139 held-out); embed_reach this step: no b-free probe needs
-    quantum numbers'
-  blocks_steps: *id001
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
