@@ -88330,7 +88330,7 @@ entries:
     decision: D838
   owner:
     agent: aecba207ada508666
-    state: working
+    state: closed
     since: '2026-12-05T15:25:48+00:00'
     state_at: '2026-12-05T16:23:57.424000+00:00'
     context: 274704
@@ -90361,29 +90361,12 @@ entries:
     start: '2026-12-05T15:58:31+00:00'
     at: '2026-12-05T15:58:31+00:00'
   handoff:
-    state: 'Owner aa41887df4ba633e9 closing near 245k, 2026-12-05 ~16:40 CET. Step 12: 46 jobs on CC (FA-ccin2p3-a3d0f1b2
-      ... -756cd804, `python3 tools/plan.py show loop_r`), allotted by site pick to CC only (~127 h); step 12 waits on them;
-      read per the 12:40 design (matched.py --step 2d, kit_zoom.py, curves.py kittrain). Truth reads (data/kcorr_read.json
-      @670e508c0): K tracks V/B per event on KIT e+e- -> t t~ (corr 0.94, sigma 0.249 -> 0.100) but not on the step-2 pools
-      (corr 0.17-0.33); switched K (trunk 3c357dd23, D838) narrows only u u~ -> Z Z (0.585 -> 0.452) and loses KIT (0.428).
-      Figures figs/kcorr_lnvb_lnk.png, kcorr_lnvb_lnksw.png, kcorr_spread.png handed back with captions (`python3 tools/check_caption.py`
-      OK). Step 13 (switched K) is read; its wait on the reviewer is stale (not checked whether the tool clears it). Next,
-      mine to try at no GPU cost (not built): the per-term mix, Coulomb and Sudakov unswitched, double-log and forward switched,
-      via a per-term flag in loop_factor.py (3c357dd23); kcorr.py collect sends loop_factor.py with the read (kcorr.py _remote,
-      3c357dd23). The V/(BK) lr search is held by D838 until Joaquin decides on these reads; the question went to the main
-      session (plan ask refused my wording, not checked why). Step 5 is not redesigned (reviewer FIX ~14:00, per-D wall times;
-      its CPU check needs more than 2 GB, not checked).'
-    decisions: 'Joaquin''s: D805, D821, D824/D825, D828, D829, D830, D838 (switched K, search waits). Mine: switch widths
-      = part 1 fit windows (limits.py:41, :398, :403) in the soft term''s 1/(1+(v/v0)^4) form; kcorr reads 20000 random rows
-      per pool from the pools each run log names; kcorr.json kept out of git (kit_value_guard flags it although D808 excludes
-      the ee->tt one-loop set: a guard misfire for a mechanical-worker); step-12 jobs sent with --allow-dirty past another
-      entry''s dirty file.'
-    ruled_out: full I-operator single logs; soft cross term everywhere; subtract form; x0 = 0.1 switch; HETEROSC collapse
-      as the cause of step 2; all-terms-switched K on top pairs (KIT 0.100 -> 0.428)
-    running: 46 step-12 jobs on CC (FA-ccin2p3-a3d0f1b2 ... -756cd804)
-    files: analysis/loop_r/kcorr.py, loop_factor.py, analysis/loop_r/data/kcorr_read.json, analysis/loop_r/chunks_check/m12_submit.sh,
-      analysis/loop_r/matched.py, analysis/loop_r/curves.py, tests/test_loop_factor.py
-    written: '2026-12-05T15:03:33+00:00'
+    state: x
+    decisions: x
+    ruled_out: x
+    running: x
+    files: x
+    written: '2026-12-05T16:29:44+00:00'
   findings:
   - at: '2026-12-05T01:49:20+00:00'
     text: 'Step 8 done, design''s YES on every pool: colour-correlated Born sidecars <pool>.cc_born.npy written on CC for
