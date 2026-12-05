@@ -404,6 +404,8 @@ class Sweep:
             args.append("--hdr=--mem=%s" % self.mem_on(s))
         if self.gpu_min_mem:
             args.append("--hdr=--gpu-min-mem=%s" % self.gpu_min_mem)
+        if getattr(a, "nice", 0):   # D833: lower these trials' priority behind the user's other queued jobs (HTCondor: priority -N)
+            args.append("--hdr=--nice=%d" % a.nice)
         if site_exclude(s):   # nodes that kill every job (sites.yaml cluster.exclude)
             args.append("--hdr=--exclude=%s" % site_exclude(s))
         # every site's GPU gate counts the declared estimate, else the wall limit (1.5x + 0.1 h over it)
@@ -769,6 +771,8 @@ def main():
     ap.add_argument("--sites", nargs="*")
     ap.add_argument("--item", required=True, help="the work item these trials belong to (`site items FA`)")
     ap.add_argument("--allow-jeanzay", action="store_true")
+    ap.add_argument("--nice", type=int, default=0,
+                    help="sbatch --nice for every trial (HTCondor: priority -N): queue them behind the user's other jobs")
     # shortcut: one declared size for every recipe (the prebuild itself stops cleanly at its disk floor, DISK_LOW);
     # size it from the recipe's pools when a prebuild is refused for a need it does not have
     ap.add_argument("--prebuild-disk-gb", type=float, default=20.0,
