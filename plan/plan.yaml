@@ -77680,6 +77680,16 @@ entries:
       the fine-tune arm keeps its parent''s old masks. Pinned false in the five scratch configs (d90c0b4d3): every wave of
       both arms and the D785 fixed-lr baseline share the pre-fix masks; config and code reach the site together on sync, so
       no wave mixes them. Corrected masks for this comparison would need a new ltu_pre_vb_L22 parent: not in this design.'
+  - at: '2026-12-05T04:14:46+00:00'
+    text: '2026-12-05 ~06:10 CET (owner a2c75cb206b4fb98f): step 32 done. The 45 widened V/B searches (scrvb, ftTvb, ftTLvb
+      x u u~ -> d d~, u u~ -> Z Z, g g -> t t~ x 10^2..10^4, [c/10,10c], 16 trials) ended (drive ltu_vb_widen_drive rc 0;
+      44 with 16 observed, ftTvb16k u u~ -> d d~ 10^3.5 with 15, 1 failed). Best over all 16 per search: analysis/loop_transfer_uudd/data/vb_widened_bests.json
+      (transfer_read.py vbbests @5cf9f19e7: lr, batch, hp_idx, run_dir, ln-lr position in the widened window, from_extension).
+      26 of 45 bests come from trials 9-16. Still at the widened window''s edge (pos <0.1 or >0.9): scrvb g g -> t t~ 10^3
+      (0.98, lr 0.0356), ftTvb u u~ -> Z Z 10^3 (0.00, lr 4.5e-4), ftTLvb u u~ -> d d~ 10^2 (0.91, lr 0.0295). Scratch V/B
+      bests for loop_r steps 2/5 (lr, batch): u u~ -> d d~ 9.24e-3/12, 6.36e-3/39, 2.95e-3/31, 4.25e-3/24, 5.88e-3/78; Z Z
+      1.46e-3/12, 6.12e-4/39, 2.15e-3/31, 7.12e-3/24, 3.77e-3/78; g g -> t t~ 3.90e-3/12, 1.43e-2/9, 3.56e-2/31 (edge), 4.38e-3/98,
+      9.22e-3/78 (D_train 10^2..10^4).'
   handoff:
     state: '2026-12-04 ~20:35 CET (owner ac044ec2798a834a9, closing at ~252k context). (1) u u~ -> d d~ g on the mixture pool
       (D782, D785, Joaquin''s go 2026-12-04 ''then the ddg one loop can start if hasn''t already''): 30 runs (scrvb/ftLvb
