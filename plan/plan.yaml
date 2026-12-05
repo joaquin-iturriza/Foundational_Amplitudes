@@ -38274,6 +38274,12 @@ entries:
     units: null
     start: '2026-12-04T18:15:12+00:00'
     at: '2026-12-04T18:15:12+00:00'
+  - batch: kit_ft_final_parents
+    wall_h: 4.3
+    jobs: 2
+    units: null
+    start: '2026-12-05T09:52:56+00:00'
+    at: '2026-12-05T09:52:56+00:00'
   step_why:
     25:
       feeds: the entry's write-up, required before plan done (fa-results-notes)
