@@ -161,9 +161,26 @@ def best(sweep):
     return os.path.basename(r["run_dir"].rstrip("/")), r["val_loss"]
 
 
+SMIX = FAM == "ltumk_smix_"   # step 34 (D799, D818): one retrain per seed on the _smix pool, no search
+
+
+def smix_runs(a, p, k, t43=False):
+    """{seed: tag} of a _smix cell: sweep ltumk_smix_<arm>_<probe>_d<k> (the 16000-step d7/d8 in the same name), run
+    dir trial_<seed> (trial_job.sh --trial-idx <seed>); the tree parent-seed control (D760) is its own sweep ftTT43."""
+    s = f"{FAM}{'ftTT43' if t43 else a}_{p}_d{k}"
+    return {sd: f"{s}__trial_{sd:04d}" for sd in SEEDS}
+
+
 def tags():
     """{tag: probe} of every run the design reads that has a search best."""
     want = {}
+    if SMIX:
+        for p in PROBES:
+            for a in ARMS:
+                for k in KS:
+                    for t43 in (False, True) if a == "ftT" else (False,):
+                        want.update({t: p for t in smix_runs(a, p, k, t43).values()})
+        return want
     for p in PROBES:
         for a in ARMS:
             for k in KS:
@@ -217,6 +234,8 @@ def measures(vt, vp, b):
 
 
 def runs_of(z, p, a, k, sfx_map):
+    if SMIX:
+        return {sd: t for sd, t in smix_runs(a, p, k, sfx_map is PSEEDS).items() if f"{t}/vt" in z.files}
     s = sweep_of(FAM, a, p, k)
     b = best(s)
     if b is None:
