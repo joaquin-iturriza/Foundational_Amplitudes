@@ -90194,8 +90194,8 @@ entries:
       FA-jeanzay-f02256af FA-jeanzay-f5673201 FA-jeanzay-fa23be91 FA-jeanzay-fe10baf0  (step 12''s read: its ladder sets the
       K-arm search''s precision, batch and event count; D838 holds the search while K changes; on these pools K is now K_mix,
       finding ~17:30)'
-    '5': the next owner of loop_r, who submits the 30-run batch first (its CPU check passed; the coordinator held the submission
-      at the owner's context limit, hand-off --unsent)
+    '5': 'detach m5_submit_rest (log ~/.local/share/ccorch/detached/20261205-175522_m5_submit_rest.log: the remaining 26 runs
+      and 27 eval_delta jobs going out on Jean Zay); then the 30 eval_delta ids, recorded when it ends'
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -90208,7 +90208,7 @@ entries:
     '3': '2026-12-05T11:02:23+00:00'
     '12': '2026-12-05T16:57:08+00:00'
     '2': '2026-12-05T16:14:25+00:00'
-    '5': '2026-12-05T16:31:56+00:00'
+    '5': '2026-12-05T17:00:59+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
