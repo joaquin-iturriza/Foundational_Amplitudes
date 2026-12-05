@@ -532,29 +532,30 @@ def draw_uuddg_msefit():   # dup-ok: per-arm figures of two trainings (NLL again
     trial and its seed reruns, solid) and of its MSE rerun (seed 42, dashed), each run's kept checkpoint marked."""
     import subprocess
     have = json.load(open(UG))
-    for a, lab, col in (("scrvb", "scratch", "orange"), ("ftLvb", "pretrained", "purple")):
+    KS = (7, 8)   # D_train 10^3.5, 10^4, where the MSE runs fall behind (coordinator 2026-12-05: 1x2, legend inside)
+    for a, lab, col, mcol in (("scrvb", "scratch", "orange", "blue"), ("ftLvb", "pretrained", "purple", "green")):
         recs, arms = [], {}
-        for i, k in enumerate(range(4, 9)):
-            for b, ls, sds in ((a + "srch", "-", (42, 43, 44)), (a + "mse", "--", (42,))):
+        for i, k in enumerate(KS):
+            for b, ls, sds, c in ((a + "srch", "-", (42, 43, 44), col), (a + "mse", "--", (42,), mcol)):
                 for s in sds:
                     t = ug_tag(b, k, s)
                     r = have.get(t) if t else None
                     if not r:
                         continue
                     st, m = np.array(r["steps"], float), np.array(r["mse"], float)
-                    arms[f"{b}{s}"] = {"label": None, "color": col, "marker": None, "line": ls, "lw": 1}
+                    arms[f"{b}{s}"] = {"label": None, "color": c, "marker": None, "line": ls, "lw": 1}
                     recs += [{"panel": i, "arm": f"{b}{s}", "x": float(x), "y": float(y)} for x, y in zip(st, m) if np.isfinite(y)]
                     j = int(np.flatnonzero(st == r["best_step"])[0])
-                    arms[f"sel_{b}"] = {"label": None, "color": col, "marker": "o" if ls == "-" else "s", "line": ""}
+                    arms[f"sel_{b}"] = {"label": None, "color": c, "marker": "o" if ls == "-" else "s", "line": ""}
                     recs.append({"panel": i, "arm": f"sel_{b}", "x": float(st[j]), "y": float(m[j])})
         arms["key_nll"] = {"label": f"{lab}, NLL$(\\mu,\\sigma)$", "key": True, "color": col, "marker": None, "line": "-"}
-        arms["key_mse"] = {"label": f"{lab}, MSE, then $\\sigma$", "key": True, "color": col, "marker": None, "line": "--"}
+        arms["key_mse"] = {"label": f"{lab}, MSE, then $\\sigma$", "key": True, "color": mcol, "marker": None, "line": "--"}
         arms["key_seln"] = {"label": "kept, NLL", "key": True, "color": col, "marker": "o", "line": ""}
-        arms["key_selm"] = {"label": "kept, MSE", "key": True, "color": col, "marker": "s", "line": ""}
+        arms["key_selm"] = {"label": "kept, MSE", "key": True, "color": mcol, "marker": "s", "line": ""}
         spec = {"kind": "panels", "out": os.path.join(HERE, "figs_uuddg", f"uuddg_msefit_curves_{a}"), "records": recs,
-                "arms": arms, "panels": [{"label": f"$D_{{\\rm train}}=10^{{{k / 2:g}}}$"} for k in range(4, 9)],
-                "ncols": 3, "xlabel": "training step", "ylabel": r"$\langle(\mu-y)^2\rangle_{\rm val}$",
-                "yscale": "log", "legend": "upper right", "panel_loc": "upper right"}
+                "arms": arms, "panels": [{"label": f"$D_{{\\rm train}}=10^{{{k / 2:g}}}$"} for k in KS],
+                "ncols": 2, "xlabel": "training step", "ylabel": r"$\langle(\mu-y)^2\rangle_{\rm val}$",
+                "yscale": "log", "legend": "upper right", "panel_loc": "lower left"}
         f = os.path.join(HERE, "data", "uuddg_specs", f"uuddg_msefit_curves_{a}.json")
         json.dump(spec, open(f, "w"), indent=0)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
