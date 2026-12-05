@@ -10,7 +10,7 @@
 # parallel; each pool gets <pool>.cc_born.npy and its record only when every row passes the checks (colour conservation
 # and Casimirs to 1e-10, MadGraph's colour matrix, |M0|^2 against the pool's Born sidecar to 1e-10). Wall-time target:
 # the per-event times measured on CC (ccj_824330f36873: 2->2 <= 3.2 ms, 2->3 <= 16 ms, g g -> g g g 48 ms) over each
-# job's rows on 6 CPUs, the largest single entry (60k rows of a 2->3 at 16 ms) 0.27 h: 0.4 h per job.
+# job's rows on 6 CPUs (1.65 CPU-h per job), the largest single entry (u u~ -> d d~ g, 120k rows at 16 ms) 0.53 h: 0.6 h.
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
