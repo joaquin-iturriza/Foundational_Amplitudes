@@ -62235,7 +62235,7 @@ entries:
     agent: aa195854aaf4edf87
     state: stopped
     since: '2026-12-04T15:20:52+00:00'
-    state_at: '2026-12-05T12:59:49+00:00'
+    state_at: '2026-12-05T13:00:04.585000+00:00'
     context: 216255
     context_at: '2026-12-05T11:44:56+00:00'
   designs:
@@ -87620,9 +87620,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: a12a50407544c62eb
-    state: stopped
+    state: working
     since: '2026-12-05T05:05:24+00:00'
-    state_at: '2026-12-05T12:48:48.158000+00:00'
+    state_at: '2026-12-05T13:21:22.270000+00:00'
     context: 259819
     context_at: '2026-12-05T12:55:37+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
@@ -87802,12 +87802,10 @@ entries:
       within that approval, not Joaquin's (main session 2026-12-05). D830 keeps the TF32-on runs as made; a new control at
       TF32 off (D829) is a new run, not a redo of them. Folded into the next design.
   owner:
-    agent: a689af653255aacbe
+    agent: aa41887df4ba633e9
     state: working
-    since: '2026-12-05T12:06:04+00:00'
-    state_at: '2026-12-05T12:55:32.905000+00:00'
-    context: 311082
-    context_at: '2026-12-05T13:21:24+00:00'
+    since: '2026-12-05T13:21:27.736000+00:00'
+    state_at: '2026-12-05T13:21:27.736000+00:00'
   setup:
     lines:
     - text: 'Truth only, no model: the quantity read is V/B per event, the pool''s stored one-loop target (last column) over
