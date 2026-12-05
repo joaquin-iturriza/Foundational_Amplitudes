@@ -87299,6 +87299,15 @@ entries:
       design. NO: a crash or a different cut list; the log is read, the code fixed (inside D828) and the check rerun.'
     sources: D821, D828; limits.json @7429a9f1e for the pair [[6,6]]; CLAUDE.md Clusters and jobs (launch-path CPU check);
       analysis/loop_r/limits.py POOLS for the windows.
+    passed_at: '2026-12-05T01:06:40+00:00'
+    reviewer: 'Re-recorded step-5 CPU launch-path check of data.loop_threshold_inputs, same as the design passed earlier;
+      only the code moved to trunk 07e832860 (merge of 532080938, 01c8f4605, 06e4b0e8c). Read the 06e4b0e8c diff: the momentum
+      copy is now made only for pools with a kept pair, and a scanned internal mass is added to the mass override, which starts
+      as {} in place of None; _phys_mass treats an empty override like None, and none of the four pools scans a mass, so the
+      expected cuts stand (d d~ and Z g one s-channel top-pair cut, 2 m_t inside 25-1000 and 96-1000 GeV; Z Z none; t t~ none,
+      window from 345.00000001725 > 344.99992). One CPU job required by D395/D734; no comparison, so no control or seed spread.
+      Searched docs/results.tex for loop_threshold / ''threshold input'' / ''internal threshold'' (0 hits), the plan and D821/D828:
+      no earlier input.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
