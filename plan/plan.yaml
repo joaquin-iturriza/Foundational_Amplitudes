@@ -86574,11 +86574,12 @@ entries:
   match: lr_*,loopr_*
   evidence:
     runs:
+    - FA-ccin2p3-0c70f240
     - FA-ccin2p3-d15be633
     - ccj_17f1ee9dfc09
     - ccj_451d9f893edb
     - ccj_85dd72949ed7
-    commit: 012a7ffec
+    commit: 85ec19819
     paths:
     - analysis/loop_r/data/limits.json
     - analysis/loop_r/data/limits_soft.json
