@@ -86629,9 +86629,31 @@ entries:
   blocks: nothing
   blocks_steps: *id002
   handoff:
-    state: s
-    decisions: d
-    ruled_out: r
+    state: 'Part 1 done: truth read analysis/loop_r/data/limits.json @7f4821105; figures analysis/loop_r/figs/{resid_ymin,resid_xg,coulomb,sudakov}.png
+      drawn by limits.py plot @bfb29f13e (second cold read''s fixes made; captions with the main session). Part 2 proposal
+      T = (V/B)/K, K = sqrt(1+U^2), U = U_dl + U_C + U_S: loop_factor.py:1-15 docstring (full text handed to the main session).
+      Code in trunk: loop_factor.py + data.target_loop_factor (merge 0fab8a13a, repo-reviewer a3bd1940823455648 PASS at 7114ee984;
+      K stored as amp_factor = 1/K; fine_tune.target_switch=vbk); data.target_loop_factor_soft_x0 (commit d7733f4b1) and tools/plot.py
+      panels sharey/legend_each (commit bfb29f13e) are not yet reviewed. A data load with K on: not checked; the CPU launch-path
+      check (site run --job) comes before any run. Step 2 waits on loop_transfer_uudd step 32 (`python3 tools/plan.py show
+      loop_transfer_uudd`). Step 3 (Joaquin 2026-12-05, soft arm): the truth read of the switched soft term on u u~ -> Z g
+      and e+e- -> c c~ g (V/B - U against x_g; limits.py collect on CC as a CPU job, extended with the switched variant) is
+      ready now under a new design and its review; the soft arm acts only on q q~ g Borns (loop_factor.py, the soft_x0 branch),
+      so the matched test needs u u~ -> Z g with a V/B baseline sweep; none exists (`ls sweep | grep scrvb`). References verified
+      on the arXiv API (`curl -s ''https://export.arxiv.org/api/query?id_list=hep-ph/9802439''` and likewise): Catani hep-ph/9802439;
+      Catani-Seymour hep-ph/9605323; Catani-Grazzini hep-ph/0007142; Kosower hep-ph/9901201; Bern-Del Duca-Kilgore-Schmidt
+      hep-ph/9903516; Catani-Dittmaier-Trocsanyi hep-ph/0011222; Mitov-Moch hep-ph/0612149. Open question to Joaquin recorded
+      on the entry (`python3 tools/plan.py show loop_r`): whether the 35 pools with four or more coloured legs are covered
+      now.'
+    decisions: 'Joaquin''s: D805 an R-like factor that divides; 2026-12-05 the soft term switched on only where it matters
+      (step 3). Mine, each to be re-justified: U_dl, not the full I-operator (part 1: full I is worse than V/B on Z g and
+      d d~ against y_min; the single-log convention is not fixed by the poles); K = sqrt(1+U^2) with unit scale (U changes
+      sign; K = 1 nests V/B); switch 1/(1+(x_g/0.1)^4), x0 = 0.1 from part 1''s soft-fit window; top pools only 2->2 (massive
+      colour correlations refused); baselines = the ltumk V/B scratch searches'' bests'
+    ruled_out: full I-operator single logs (part 1 figures); soft-current cross term everywhere (spread 27 against x_g); subtract
+      form (the log error of F is not V's)
     running: none
-    files: f
-    written: '2026-12-05T00:01:49+00:00'
+    files: loop_factor.py, tests/test_loop_factor.py, experiment.py (V/B branch, check_frozen_target_over_born), analysis/loop_r/limits.py,
+      analysis/loop_r/data/limits.json, config/amplitudes.yaml, tools/plot.py
+    unsent: the loop_transfer_uudd runs quoted by the check belong to that entry's owner, not to loop_r
+    written: '2026-12-05T00:02:37+00:00'
