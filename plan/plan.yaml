@@ -31095,6 +31095,27 @@ entries:
       g). t t~ virtual: step 21''s searched fine-tune hp1986 needs regenerating (finding 2026-12-04 ~19:45). The t t~ held-out
       CPU check was rerun at 8 h as FA-ccin2p3-7cabc2c6: FA-ccin2p3-060801d8 timed out because the parent''s 2 iterations
       with per-step validation over 1411 pools took 209.5 min on its htc node.'
+  - at: '2026-12-05T07:15:55+00:00'
+    text: '2026-12-05 ~09:30 (owner a1c9c765f387e8c9b) step 28 revision inputs for FIX points 4-6 (git show f255ddea9 -- plan/plan.yaml),
+      to go into the re-recorded design once the two fine-tune-only CPU checks (FA-ccin2p3-88297869 t t~, FA-ccin2p3-9d27d150
+      q q~ g) end. (4) b per t t~ region: core 1.23, bulk 1.22, every threshold and high-energy bin 4.24 (the widest u u~
+      g per-bin spread, step 26/30''s bar; no t t~ seed repeats and no same-kind u u~ g bin, stated beside every t t~ number).
+      tools/kit_zoom.py spread at HEAD prints deepest-bin max/min 1.09-3.35 (coll_y), 1.27-3.31 (soft_x), core 1.06-1.23,
+      bulk 1.01-1.18 over the arms with >=2 counted seeds, so 4.24 is the looser bar. (5) Disk: CC /sps/lpnhe 95 GB free (df
+      2026-12-05); parent run dirs by du: LLoCa r5 parent 181 MB, LLoCa q q~ g held-out parent 56 MB, slim CPU-check parents
+      69 MB (t t~) and 9.6 MB (q q~ g); fine-tunes ~80 MB each (final_A); no memmap cache (config/amplitudes.yaml:61 memmap
+      false, pools load into host memory; T parent ~1.41e7 events, ~12.5 GB host scaled from r4''s 10 GB at 1.13e7, under
+      CC''s 32G template). Total < 1 GB. (6) Rates: fine-tunes from step 26''s final_A runs FA-ccin2p3-f6408cdc, c8c15607,
+      dab6bfde, 2e3e48ef (slim, float64, batch 16384, 1831 steps; 0.50-0.51 h wall each incl. scoring, site runs registry;
+      0.45 s/step in c8c15607''s log per the V/B design). Parents: no slim run on these recipes exists (registry search of
+      every job_datasaving_parent.sh run: all LLoCa; the q q~ g held-out LLoCa parent FA-ccin2p3-69541363 ran 64000 steps
+      in 8.03 h). Nearest slim: catcase_v4 fullT (1153 pools, batch 16384, 134156 steps in 5.41-5.88 h, but memmap true) and
+      the ltu slim pretrainings (22-23 pools, 64000 steps, 3.67-4.35 h on CC). So the parents'' rate comes from their own
+      first log lines: --time covers the FIX''s data-bound worst case (Q 64000 x 0.944 s = 16.8 h -> --time 20:00:00; T 4307
+      x 0.944 s = 1.1 h + loading 1411 pools -> --time 04:00:00), wall targets from the ltu/catcase rates (Q ~4.3 h, T ~0.5
+      h). Queues 2026-12-05 ~09:20 (site pick FA --jobs 6 --hours 1): CC 0 free GPUs, ~9.3 h wait, 20 of mine queued; lxplus
+      ~27.9 h; Jean Zay unreachable. Step 26''s final_B six runs are pending 14 h on Resources (they appear in loop_r''s OVERRUN
+      E17893).'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '26': FA-ccin2p3-493cb709 FA-ccin2p3-b616464c FA-ccin2p3-a6afa204 FA-ccin2p3-26fa9c23 FA-ccin2p3-0b56298f FA-ccin2p3-c8db722f
