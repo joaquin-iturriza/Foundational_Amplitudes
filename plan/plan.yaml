@@ -86547,6 +86547,9 @@ entries:
       of refusing'
     9: 'Transfer study on the new target (D828): one-loop 2->2 pretraining then u u~ -> d d~ g fine-tune against scratch at
       each D_train, target (V/B)/K, after loop_transfer_uudd''s optimisation (D820) gives the HPs'
+    10: 'Catalog extension (D828): once step 2''s matched test reads K better, train V/B/K (terms per process, switched soft,
+      forward, colour-correlated Borns from step 8, threshold inputs where step 5''s read shows structure) on the catalog''s
+      one-loop pools against plain V/B at the catalog''s HPs; designed after step 2''s read'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -87163,6 +87166,11 @@ entries:
       if:
       - 'K arms beat V/B arms beyond seed spread: adopt K for loop transfer'
       - 'no gain: report per-region figures, keep V/B'
+    10:
+      feeds: 'D828: the factor on the catalog''s one-loop pools'
+      if:
+      - 'K better on the catalog: adopt it as the one-loop target'
+      - 'not better: report per-process figures, keep V/B'
   step_waits:
     '2': loop_transfer_uudd step 32 (ltu_vb_widen_drive)
     '3': detach loopr_collect
