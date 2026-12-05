@@ -135,6 +135,7 @@ def _forward(p, s, ys, rs):
     out = {}
     for side, v, m0 in (("t", t, t < u), ("u", u, u <= t)):
         L = np.log(s / v)
+        ys = dict(ys, c0_R=ys["c0"] - CF * L ** 2)   # V/B less the quark-Regge candidate C_F L^2 (a flat c0_R: it holds)
         out["L_bins_" + side] = _binned(L[m0], {k: y[m0] for k, y in ys.items()})
         out["L_max_" + side] = float(L[m0].max())
         for tag, m in (("fit_", m0 & (L > np.log(1 / FWD_Y))), ("fit_hi_", m0 & (L > np.log(1 / FWD_Y)) & (rs > 500))):
