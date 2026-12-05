@@ -71902,6 +71902,8 @@ entries:
       from zng4_lr_widen)'
     '21': 'the end of detach zng4_lr_widen2 (its DONE event): both Z+4g searches at 16 trials (relaunched 2026-12-05 20:57
       from zng4_lr_widen)'
+    '22': 'the end of detach zng4_lr_widen2 (its DONE event): both Z+4g searches at 16 trials (relaunched 2026-12-05 20:57
+      from zng4_lr_widen)'
   handoff:
     state: '2026-12-04 ~02:30. D771 Z+1g..3g lr-only searches (configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml
       @c1dc42933, design PASS; windows [c/3,3c], c = 2e-3 / 4e-3 / 6e-3 at n=1/2/3, same for both networks, reasons in each
@@ -72264,6 +72266,7 @@ entries:
     '29': '2026-12-04T15:50:03+00:00'
     '19': '2026-12-05T19:58:14+00:00'
     '21': '2026-12-05T19:58:21+00:00'
+    '22': '2026-12-05T19:58:26+00:00'
   brief_quotes:
   - text: Well, seems like the searches are not wide enough, that might also be why the one loop searches also looked flat
     said_at: 2026-12-04T14:43
