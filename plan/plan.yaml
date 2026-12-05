@@ -86753,6 +86753,12 @@ entries:
       (Coulomb + Sudakov, top pair) on the KIT e+e- -> t t~ one-loop data against kit_benchmark''s scratch V/B arm (D800)
       at that arm''s HPs and seeds; read that arm''s config and HPs from kit_benchmark first, then design, review, CPU check,
       submit (design reviewer''s FIX on the steps 2+5 batch, point 4)'
+    12: 'Step 5''s precondition (design reviewer''s FIX point 1 on the steps 2+5 batch): eval_delta on the 5 u u~ -> d d~
+      scratch V/B best trials of vb_widened_bests.json (REREAD, test split) and their med|ln(V_pred/V_true)| per sqrt(s_hat)
+      bin, 10 GeV bins around 345 GeV as limits.py''s shat_central and the 12 equal-count bins: is the trained V/B error raised
+      at 2 m_t against its neighbours? Cite the off-shellness-input result D821 refers to (results.tex ~l.14864). Then the
+      step-5 threshold-arm design (chunks lr_m5_* from analysis/loop_r/matched_runs.py --step 5 @0e94b03a6) in the bins that
+      show it'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -88035,6 +88041,11 @@ entries:
       if:
       - 'K better beyond the seed spread: report with per-region figures'
       - 'not better: the same search for K, best against best'
+    12:
+      feeds: 'D821: whether internal thresholds need an input'
+      if:
+      - 'raised error at 2 m_t: step-5 matched test in those bins'
+      - 'no raised error: report the read; the threshold arm reads only where the error shows'
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
