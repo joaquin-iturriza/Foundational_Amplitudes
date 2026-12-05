@@ -89861,6 +89861,10 @@ entries:
       24.07, g g -> t t~ min 8.812). So K tracks V/B only in a corner of our pools; their V/B spread is non-universal (and
       sign-changing on d d~). Figure figs/kcorr_lnvb_lnk.png. Step 12: CPU checks passed (E18511), 46 jobs submitted on CC
       per site pick (CC only allotted, ~127 h to finish; JZ 0 despite --allow-jeanzay), step 12 waits on them.'
+    deferred:
+      why: its figure kcorr_lnvb_lnk.png failed the main session's look (KIT panel lines miss the data); back to the owner,
+        sent with the fixed figure
+      at: '2026-12-05T13:44:31+00:00'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
