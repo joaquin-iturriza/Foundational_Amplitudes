@@ -72460,7 +72460,11 @@ entries:
   - D837
   - D840
   - D841
-  next: null
+  next:
+    29: 'D837/D840 seeds: reruns at seeds 43, 44 of the six MSE-search bests (scrvbmsesrch d4 trial_0468, d5 trial_0529, d6
+      trial_1013; ftLvbmsesrch d4 trial_0956, d5 trial_0789, d6 trial_0932), same HPs, TF32 off (scripts/job_rerun_trial.sh
+      -- runs/<sweep>/<trial> - s43 seed=43), 12 runs; then uuddg_read.py collect/read with 3 seeds on the MSE arms (seeds()
+      in uuddg_read.py) and redraw uuddg_msesrch_curve with 3-seed medians and min-max bars'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -79254,6 +79258,13 @@ entries:
       by: a2c75cb206b4fb98f
     checked_by: a072882ee05cf374e
     checked_at: '2026-12-04T11:59:42+00:00'
+  step_why:
+    29:
+      feeds: whether MSE training with its own search beats the searched NLL training at D_train 10^2..10^3, with matched
+        seeds (D837, D840)
+      if:
+      - 'MSE 3-seed median better beyond the larger seed band: report to Joaquin with the redrawn figure'
+      - 'within or worse: report to Joaquin with the redrawn figure; the 1-seed reading is withdrawn'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
