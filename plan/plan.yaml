@@ -31179,6 +31179,17 @@ entries:
       on CC after the D759 move). Resubmitted with KIT_PARENT=defaults training.lr=0.0205846 (config/ base, unused in score-only)
       as FA-ccin2p3-4265f55b (CC interactive, REREAD=FA-lxplus-7a8ec1f4); step 32 waits on it. Known defect left: job_kit.sh
       score-only with KIT_SCORE_DIR still needs a KIT_PARENT whose config exists.'
+  - at: '2026-12-05T19:56:42+00:00'
+    text: '2026-12-05 step 32 read (@d4334ad40): V/B at the searched lr (trial_1860, eta 0.0206, scored FA-ccin2p3-4265f55b,
+      kit_zoom collect -> rerun_final/kit_zoom_final_ttvirt_vb.json; versus -> rerun_final/finalvb_lr_vs_factor.json; figs
+      analysis/kit_benchmark/figs/rerun_final/vb_lr/finalvb_lr_ee_tt_virt_finite_{threshold_beta,sudakov_sqrts,bulk_beta}).
+      Median |ln(|V|_pred/|V|_true)|, R = V/B / LLoCa asymptotic factor: bulk core 1.08e-4 vs 5.53e-4 (R 0.20), whole bulk
+      R 0.20; deepest threshold bin beta 1.3e-4: 7.48 vs 0.351 (R 21.3, range over bins 3.2-21.3); highest Sudakov bin sqrt
+      s 44.7 TeV: 1.62 vs 0.373 (R 4.34, range 4.34-18.0). The lr-law V/B (eta 0.046): core 1.43e-4 (R 0.26), threshold 7.46
+      (R 21.3), Sudakov 1.51 (R 4.05). Against b (core 1.23, hard 4.24): better in the bulk, worse beyond b at threshold and
+      Sudakov: the searched lr changes neither limit (threshold 7.48 vs 7.46). Step-26 design NO branch: the Coulomb 1/beta
+      and Sudakov log terms V/B keeps decide; next is Joaquin''s preprocessing call (whether the target may carry those terms),
+      with step 29''s R-target search read beside it.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '26': FA-ccin2p3-493cb709 FA-ccin2p3-b616464c FA-ccin2p3-a6afa204 FA-ccin2p3-26fa9c23 FA-ccin2p3-0b56298f FA-ccin2p3-c8db722f
