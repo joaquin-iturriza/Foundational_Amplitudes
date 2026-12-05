@@ -87888,6 +87888,16 @@ entries:
       the runs that logically follow, under 100 GPU-h per task (D825); whether a TF32-off control is rerun is a method call
       within that approval, not Joaquin's (main session 2026-12-05). D830 keeps the TF32-on runs as made; a new control at
       TF32 off (D829) is a new run, not a redo of them. Folded into the next design.
+  - ask: 'Scope: the V/(BK) lr search on our one-loop pools: (a) drop it, or (b) run it only at D_train 10^2, 10^2.5, 10^3
+      (~26 GPU-h estimate)?'
+    at: '2026-12-05T14:32:49+00:00'
+    searched: CLAUDE.md (giving up an attempt is his call), site decisions D824/D828 and his 14:15 'The searches should be
+      in the shorter runs', which does not say which search
+    prior: 'D828 "Yes, that''s perfect, move on with that then"; finding 2026-12-05 (kcorr read: K tracks V/B only in corners
+      of our pools, corr 0.17-0.33; KIT 0.94)'
+    blocks: the K-arm lr search (step 2)
+    blocks_steps: &id002
+    - 2
   owner:
     agent: aa41887df4ba633e9
     state: stopped
@@ -89953,3 +89963,12 @@ entries:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
     at: '2026-12-05T10:56:38+00:00'
+  ask: 'Scope: the V/(BK) lr search on our one-loop pools: (a) drop it, or (b) run it only at D_train 10^2, 10^2.5, 10^3 (~26
+    GPU-h estimate)?'
+  waiting_since: '2026-12-05T14:32:49+00:00'
+  searched: CLAUDE.md (giving up an attempt is his call), site decisions D824/D828 and his 14:15 'The searches should be in
+    the shorter runs', which does not say which search
+  ask_prior: 'D828 "Yes, that''s perfect, move on with that then"; finding 2026-12-05 (kcorr read: K tracks V/B only in corners
+    of our pools, corr 0.17-0.33; KIT 0.94)'
+  blocks: the K-arm lr search (step 2)
+  blocks_steps: *id002
