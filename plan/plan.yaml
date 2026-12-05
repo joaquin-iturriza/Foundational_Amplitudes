@@ -87940,6 +87940,66 @@ entries:
       limits.json ZZ forward fit L^2 coefficient 1.287 +- 0.028), 3 (3 seeds as D818, spread measured in batch), 4, 5 (searched
       loop factor, threshold input, U_dl, I-operator, Coulomb, Sudakov, offshellness, loop_r in results.tex, plan and decisions:
       no trained K or threshold-input run found), 8-12, 14, 16-18.'
+  - at: '2026-12-05T04:35:04+00:00'
+    question: 'Step 2 (D805; D828 ''Yes, that''s perfect, move on with that then'': the matched test), revised after the design
+      reviewer''s FIX of 04:3x on the steps 2+5 batch: does training on T = (V/B)/K, K = sqrt(1+U^2) with U = U_dl + the forward
+      double logs (data.target_loop_factor, data.target_loop_factor_forward), beat plain V/B on med|ln(V_pred/V_true)| on
+      u u~ -> d d~ (U_dl exact, forward +(7/6) ln^2(s/|t|)), g g -> t t~ (Coulomb + Sudakov; no forward term on tops, loop_factor.py:133)
+      and u u~ -> Z Z (forward C_F(L^2-3L), no U_dl), at the scratch V/B baselines'' best HPs (loop_transfer_uudd step 32,
+      analysis/loop_transfer_uudd/data/vb_widened_bests.json, arm scrvb, 16 trials in [c/10,10c])? The colour-correlated Born
+      path (step 8, 85ec19819) is in K but acts on none of the three (u u~ -> d d~ has the closed form, equal to its sidecars
+      to 1.1e-15; tops need no colour matrix). Moved out of this batch: step 5''s threshold arm, which first needs the baseline''s
+      per-bin error near 2 m_t (FIX point 1; now its own next step); the KIT e+e- -> t t~ check D805''s scope names (''checked
+      on our one-loop pools and the KIT t t~ data first''), a K arm against kit_benchmark''s scratch V/B arm (D800) at that
+      arm''s HPs: its config and HPs live in kit_benchmark and are read first, so it is its own next step, designed after
+      this one goes out.'
+    prior: 'Part 1 truth read (analysis/loop_r/data/limits.json @7f4821105): u u~ -> d d~ against min s_ij/s, spread of the
+      12 binned medians of V/B 10.81 -> 2.18 with U_dl, median in-bin 16-84% width 6.18 -> 3.33; u u~ -> Z Z, V/B median 2.2
+      in the central ln(s/|t|) bins rising to 12.3 in the most forward, its fitted L^2 coefficient 1.287 +- 0.028 against
+      C_F = 4/3; g g -> t t~ Coulomb fit A = 2.558 +- 0.009 against the predicted 2.585. Trained evidence that dividing a
+      known factor out of the one-loop target moves the trained error: results.tex par:vob_now (V/B against V on e+e- -> t
+      t~, MSE of log|V| 3.9x lower, all 3 V/B seeds below all 3 V seeds). No trained K model yet; step 3''s Part A is running.'
+    measure: 'Per process (3), cell k = 4..8 (D = 10^(k/2); 2816/4576/8000 steps for k = 4-6, 16000 for 7, 8, as the baselines''
+      configs ltumk_shstd_scrvb{,16k}_<proc>_d<k>) and seed 42/43/44: one fixed-HP run (sweep/run_fixed_hp.py via scripts/job_seed_batch.sh,
+      one run per job) of the cell''s best lr and batch with data.diagram_skip_loop_lines=false (the baselines'' masks), arms
+      V/B and V/B/K (forward on); run lines analysis/loop_r/chunks/lr_m2_* from analysis/loop_r/matched_runs.py @0e94b03a6
+      (90 runs). Then scripts/job_eval_delta.sh, one GPU job per process over its 30 run dirs (3 jobs), and analysis/loop_r/matched.py
+      (written before the read, shared with step 3): med|ln(V_pred/V_true)| over the 5000 test events (bulk) and per region:
+      u u~ -> d d~ 12 equal-count min s_ij/s bins, u u~ -> Z Z 12 equal-count ln(s/|t|) bins, g g -> t t~ 12 equal-count beta
+      bins and 12 sqrt(s_hat) bins; MSE(log) beside it. Checks before the K runs: (i) the K readout: scripts/job_k_readout_cpu.sh
+      (@12c8e80b2) runs tools/eval_delta.py on CPU on step 3''s Z g smoke run dirs, V/B (FA-ccin2p3-09083d57) and V/B/K (FA-ccin2p3-935ec530),
+      and analysis/loop_r/check_k_readout.py compares their raw_truth event by event through pool_row: YES when max |ln(a/b)|
+      < 1e-6 and no sign mismatch, i.e. the K run''s evaluation gives back V/B; (ii) the launch path (D734): scripts/job_config_smoke_cpu.sh
+      on each process''s d6 config with the K arm''s overrides (forward on, mask pin), 3 CPU jobs. Layout: the 45 V/B runs
+      and both checks go now (the V/B runs read nothing from the checks); the 45 K runs go when both checks pass; the 3 eval
+      jobs when all 90 have ended.'
+    check: 'Targets on existing data as the prior (u u~ -> d d~ binned-median spread 10.81 -> 2.18 and in-bin width 6.18 ->
+      3.33 with U_dl; Z Z forward rise 2.2 -> 12.3 with an L^2 coefficient at C_F; g g -> t t~ Coulomb coefficient at 1% of
+      its prediction); trained: par:vob_now''s 3.9x for a divided-out factor. The arms differ only in data.target_loop_factor
+      and data.target_loop_factor_forward (config/amplitudes.yaml:65-67). All arms read the same test events, so event sampling
+      is common and the seed spread is the noise of their difference. The readout of the K arm in V/B units is checked by
+      (i) before any K run.'
+    fixed: 'Per cell everything of the baseline search''s config (canonical setup, L-GATr slim, HETEROSC, MuonAdamW, pools,
+      D prefix, val and test, steps) and its best trial''s lr and batch; data.diagram_skip_loop_lines=false. Wall: 0.102 s/step
+      V100, 0.074 A100 (2->2 V/B siblings FA-ccin2p3-6cc73834, FA-jeanzay-62f169e1, tools/job_wall_split.py): work per run
+      5 / 8 / 14 / 27 min for 2816 / 4576 / 8000 / 16000 steps plus ~1 min; limits 00:20 (k 4-6), 00:45 (k 7, 8). Eval: eval_delta
+      rebuilds each run''s data and predicts 3 splits, ~1 min a run (2->2, 5000 events): 30 min per job, limit 01:30. Disk:
+      2.3 MB a run, eval outputs < 1 MB a run; CC 95 GB, Jean Zay 4.9 TB free.'
+    control: 'Plain V/B at the same cell, HPs, steps, data, masks and seeds. Part C, the feature rule: the baseline best is
+      loop_transfer_uudd''s 16-trial search best.'
+    seeds: 42, 43, 44 per arm and cell (the V/B arm reruns seed 42 too, so both arms run at one commit and mask setting).
+    outcome: 'Per process and region, K against V/B pooled over the 5 D: r_D = ln(m_K,D / m_VB,D), m = the 3-seed median of
+      med|ln(V_pred/V_true)|; s_D = the larger of the two arms'' seed spreads ln(max/min); K better when mean_D r_D < -mean_D
+      s_D, worse when > +mean_D s_D, else level. YES per process: K better in the bulk and not worse in any region (feeds
+      step 10); u u~ -> Z Z''s YES reads the forward term. NO or level at the baseline''s HPs: Part C, the same 16-trial search
+      in [c/10,10c] for K on that process''s 5 cells (as loop_transfer_uudd''s widened searches), best against best at seed
+      42 against the same bar; its read is final. If check (i) fails (K''s readout is not V/B), no K run goes: the readout
+      is fixed in experiment.py and (i) rerun. Cost (one run on all 5 cells 1.43 GPU-h at 0.102 s/step): 90 runs 25.8 GPU-h,
+      eval 3 x 0.5 = 1.5 GPU-h; Part C at most 3 x 22.9 = 68.7: at most 96 GPU-h, under D824/D825''s 100 GPU-h a task.'
+    sources: 'bar mean_D s_D <- a measured spread: the 3 seeds per arm and cell measured in this batch; 1e-6 readout tolerance
+      <- measured noise: float64 raw_truth of the same pool rows is bitwise equal when K is multiplied back, the float32 K
+      product leaves ~1e-7 relative; 100 GPU-h <- D824, D825; 0.102 and 0.074 s/step <- measured on FA-ccin2p3-6cc73834 and
+      FA-jeanzay-62f169e1 (tools/job_wall_split.py)'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
