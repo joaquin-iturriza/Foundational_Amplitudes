@@ -77221,6 +77221,70 @@ entries:
       = best mu-MSE under heterosc_select mu_mse (base_experiment.py:1369-1383, run_trial._objective_value); scope matches
       the ask D837 answered (plan ask 14:32: d4-d6, both arms, 8 trials, ~9 GPU-h); Jean Zay free disk 4.8 TB read now against
       ~0.4 GB (state it in the design).'
+  - at: '2026-12-05T14:45:09+00:00'
+    question: 'Step 37, D837 (Joaquin 2026-12-05 ''1. Yes'' to: an MSE lr+batch search beyond D831''s ''try once'', at the
+      short lengths only, D_train 10^2, 10^2.5, 10^3, scratch and pretrained, 8 trials each; D836 ''The searches should be
+      in the shorter runs, so we can quickly get a result and decide''): for one-loop u u~ -> d d~ g on V/B, scratch and fine-tuned
+      from the one-loop 2->2 pretraining (ltu_pre_vb_L22), does mu trained on plain MSE for the whole run (checkpoint and
+      DyHPO objective on validation mu-MSE, then the 250-step sigma stage), searched over lr and batch like the HETEROSC arm,
+      give a lower test med|ln(|V_pred|/|V_true|)| than the searched HETEROSC cells, best against best? Revision 1 after the
+      FIX: data_saving prior added, read like for like (seed-42 search best against seed-42 search best), disk stated.'
+    prior: '(1) D820 searched HETEROSC cells (uuddg_read.py read @2e70b2e67, data/uuddg_read.json): test med|ln| 3-seed median
+      scratch 0.556/0.383/0.0898, pretrained 0.657/0.288/0.0834 at 10^2/10^2.5/10^3; bands (3-seed max/min) scratch 1.355/1.191/1.025,
+      pretrained 1.158/1.263/1.168. (2) D831 MSE-then-sigma at the HETEROSC best HPs, seed 42 (finding 2026-12-05T13:53):
+      scratch 0.342/0.281/0.0806, pretrained 0.516/0.216/0.0716: NLL/MSE 1.63/1.36/1.11 and 1.27/1.33/1.16, beyond the band
+      in 5 of 6 short cells; MSE 1.7-4.2x worse at 10^3.5/10^4. (3) data_saving entry, searched mu-only MSE against searched
+      HETEROSC (finding 2026-11-12 16:45 CET; sweeps dsave_muonlymse_{scr,ft}_epem_ttx_d7_t8500 and dsave_muonlymse_{scr,ft}_ee_uu_nlo_d{7,8}_t8500
+      against dsave_s2_scr / dsave_s4_ft; analysis/data_saving/lr_centre_readout.py --test muonly @0608a929, data/lr_centre_readout_muonly.json):
+      best validation mu-MSE MSE vs HETEROSC on t t~ LO at D=3162 4.1e-8 vs 8.5e-9 (scratch), 4.9e-8 vs 8.2e-9 (fine-tune);
+      e+e- -> u u~ one-loop V at D=10^4 fine-tune 2.1e-6 vs 3.5e-7: the searched MSE arm ~5x worse at D >= 10^3.5; at fixed
+      HPs 50x and 37x worse (scratch). Bearing: at large D searched HETEROSC beats searched MSE, consistent with (2) at 10^3.5/10^4;
+      this design adds u u~ -> d d~ g (V/B, sign head), test med|ln|, and the short D (10^2..10^3) where the NLL selection
+      keeps early checkpoints (best_step/T 0.03-0.39, uuddg_collapse.json) and where (2) found MSE better; expectation: MSE
+      better or within at 10^2, 10^2.5, the gap shrinking or reversing by 10^3. (4) results.tex fig:het23 (het with its own
+      sweep 0.99-1.59x MSE; the two losses pick different HPs), fig:het_mumse (D85: mu-MSE selection below NLL selection in
+      23 of 24 cells). Search terms: results.tex and plan.yaml mu_only, heterosc_mu_only, muonlymse, msesrch, het23, het_mumse,
+      MSE vs; decisions D820, D824, D825, D829-D831, D836, D837.'
+    measure: 'Per cell (2 arms x 3 D): the MSE search''s best trial (lowest validation mu-MSE among its 8, the DyHPO objective:
+      base_experiment.py:1381-1383 writes val_loss = best mu-MSE under heterosc_select=mu_mse; sweep/run_trial.py _objective_value
+      reads it), seed 42, its test med|ln(|V_pred|/|V_true|)| on the 5000 transfer_probe_uubar_ddbarg_qcdborn_nlo test events
+      (tools/eval_delta.py preds_test.npz, V/B x exact Born, transfer_read.measures via uuddg_read.py), against the HETEROSC
+      search''s first-8 best at seed 42 (the same selection, best of 8 on its own validation; per-seed value from uuddg_read.py''s
+      npz), with the HETEROSC 3-seed median [min,max] and the D831 MSE rerun beside it; wrong-sign share, MSE(ln|V|) beside;
+      the searched lr/batch of both arms; validation mu-MSE curves of both bests.'
+    check: 'The measure moved with this change on existing data: D831 MSE reruns at the HETEROSC HPs moved test med|ln| by
+      1.11-1.63x at these three D (prior 2), beyond the band in 5 of 6. Launch path: identical to the D820 NLL searches (gen_ltu_uuddg.sh,
+      drive.py, run_trial --detached) plus three fixed keys (training.heterosc_mu_only true, heterosc_select mu_mse, allow_tf32
+      false; the 6 configs differ from their *srch twins only by these, the name and the DyHPO seed, @6d6c11b5c); the three
+      keys ran end to end in the 10 D831 runs (MSE training, mu_mse selection, sigma stage, eval_delta: all RUN_DONE and EVAL_DELTA_DONE,
+      e.g. FA-jeanzay-ca1841dd), and DyHPO''s objective under them is val_loss = best mu-MSE (code read). No changed launch
+      path, so no new CPU check.'
+    fixed: 'Everything of the D820 searches ltumk_shstd_{scrvb,ftLvb}srch_uubar_ddbarg_qcdborn_nlo_d{4,5,6}, as their configs:
+      lgatr_slim 8 blocks, sign head, MuonAdamW cosine warmup 0.1, L2 1e-8, shared standardization, V/B target, pool transfer_probe_uubar_ddbarg_qcdborn_nlo,
+      D_train 100/316/1000, steps 2816/4576/8000, the same lr window and batch choices, 8 trials, 3 start-up, waves 3,3,2,
+      n_candidates 2000, seed 42, fine-tune parent ltu_pre_vb_L22/trial_0000 and its loop-line masks, scratch diagram_skip_loop_lines
+      false. Changed: training.heterosc_mu_only true, heterosc_select mu_mse, allow_tf32 false (D829; the NLL searches ran
+      with TF32 on, kept by D830).'
+    control: 'Like for like: the HETEROSC search''s seed-42 first-8 best of the same arm and D (picked the same way on its
+      own validation). Beside it: that cell''s 3-seed median [min,max] and the D831 MSE rerun. TF32 differs (off here, on
+      in the NLL cells); its training-side A/B (results.tex sec:tf32-a100) was within the run-to-run spread; stated with every
+      number.'
+    seeds: 'Search trials at seed 42, as the NLL searches; both sides read at their seed-42 search best; the NLL cell''s measured
+      3-seed max/min is the seed band. Seed reruns of the MSE best are not in D837''s words (D795: reruns only after a final
+      search): asked, not run.'
+    outcome: 'Per cell r = NLL seed-42 search best / MSE seed-42 search best, med|ln|; band = the NLL cell''s 3-seed max/min
+      (scratch 1.355/1.191/1.025, pretrained 1.158/1.263/1.168). MSE better if r > band, worse if 1/r > band, else within;
+      the 3-seed median ratio reported beside under the same rule. YES for an arm at >= 2 of 3 D: plain MSE, searched, beats
+      the NLL training at short lengths: the NLL loss/selection is what is off in the short ddg runs, and MSE-then-sigma becomes
+      the candidate (its long-length search asked of Joaquin, prior 3 predicting the opposite there). NO: the D831 gain was
+      the NLL cells'' HPs or seed noise; the NLL arm stands. Mixed per arm reported as such. A trial that blows up is listed
+      apart. Cost: 48 trials on A100 at 0.08 s/step (FA-jeanzay-ca1841dd: 8000 steps in 10.8 min) plus ~2 min init, sigma
+      stage, eval: 2816 steps ~6 min, 4576 ~8, 8000 ~13 -> 8 x (6+8+13) = 216 min per arm, ~7.2 GPU-h + 6 test evals ~0.3
+      GPU-h, under the ~9 GPU-h of D837''s ask. Wall: three waves of up to 13 min, target 1.0 h. Disk: ~8 MB per trial dir,
+      ~0.4 GB for 48, Jean Zay 4.8 TB free (read by the reviewer 2026-12-05); CC and lxplus trial dirs the same size.'
+    sources: band <- each NLL cell's measured 3-seed max/min (uuddg_read.json); >= 2 of 3 D <- D746's rule (transfer_read.py:19)
+      at the three D of D836; 8 trials, waves 3,3,2, both arms, d4-d6 <- D837 with D836; TF32 off <- D829, D830; best against
+      best on med|ln| <- CLAUDE.md feature rule and D613; cost <- D837 (~9 GPU-h asked), D824/D825
   step_waits:
     '28': step 31
   targets:
