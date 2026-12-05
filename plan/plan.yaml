@@ -77341,8 +77341,7 @@ entries:
       and none worse <- D746's >= 2 rule (transfer_read.py:19) applied per search; seed-42 only <- D795 (reruns only after
       a final search); cost <- under D824/D825 bar; D298 (checking a different selection is ours to do)
   step_waits:
-    '28': 'a reviewer: design-reviewer on the step 28 design; then the 28 eval jobs (lists analysis/loop_transfer_uudd/data/totsel_lists
-      @b6e60f0e2) and detach ltu_totsel_lxcopy'
+    '28': agent af6409046515a8459 (design-reviewer); detach ltu_totsel_lxcopy
     '37': detach ltu_uuddg_msesrch_drive
   targets:
   - batch: ltuudd_vob_born
@@ -78727,7 +78726,7 @@ entries:
     '17': '2026-12-04T04:47:24+00:00'
     '26': '2026-12-04T07:55:49+00:00'
     '27': '2026-12-04T10:34:15+00:00'
-    '28': '2026-12-05T14:51:39+00:00'
+    '28': '2026-12-05T14:52:12+00:00'
     '30': '2026-12-04T18:46:18+00:00'
     '29': '2026-12-04T12:41:05+00:00'
     '32': '2026-12-04T15:51:42+00:00'
