@@ -74,9 +74,11 @@ def cc_matrix(pdg, cc, cc_legs):
     sel = [k for k, i in enumerate(legs) if _massless_type(pdg[i])]
     col = [legs[k] for k in sel]
     M = cc[:, sel][:, :, sel]
+    if col != legs:   # a massive coloured leg: no closed form covers it (colour_born writes no comparison either)
+        return col, M
     try:
         ccol, closed = colour_matrix(pdg)
-    except ValueError:
+    except (ValueError, AssertionError):   # no closed form (several colour structures, or two legs not a quark pair)
         return col, M
     assert ccol == col and np.abs(M - closed).max() < 1e-8, \
         f"data.target_loop_factor: cc_born of {list(pdg)} differs from loop_factor's closed form"

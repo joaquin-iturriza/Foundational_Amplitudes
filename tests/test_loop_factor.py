@@ -132,6 +132,20 @@ def test_four_coloured_legs_with_cc():
     assert np.allclose(K, np.sqrt(1 + U ** 2), rtol=1e-12)
 
 
+def test_cc_with_massive_coloured_leg():
+    """b g -> t W-: two massless coloured legs that are not a quark pair (no closed form) and a massive one; the sidecar
+    is read, U_dl over the massless pair only (repo-reviewer 2026-12-05)"""
+    rng = np.random.default_rng(8)
+    p = _massless(rng, 4, 2).reshape(4, -1)
+    cc = np.stack([_valid_cc(rng, [4 / 3, 3.0, 4 / 3]) for _ in range(4)])
+    K = loop_factor(p, np.tile([5, 21, 6, -24], (4, 1)), cc=cc, cc_legs=[0, 1, 2])
+    q = p.reshape(4, -1, 4)
+    dot = lambda a, b: a[..., 0] * b[..., 0] - (a[..., 1:] * b[..., 1:]).sum(-1)
+    s = dot(q[:, 0] + q[:, 1], q[:, 0] + q[:, 1])
+    U = cc[:, 0, 1] * np.log(s / np.abs(2 * dot(q[:, 0], q[:, 1]))) ** 2
+    assert np.allclose(K, np.sqrt(1 + U ** 2), rtol=1e-12)
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
 

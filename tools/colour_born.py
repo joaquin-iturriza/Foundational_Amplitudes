@@ -318,7 +318,9 @@ def report():
                 npart = (full.shape[1] - 1) // 5
                 pool_pdg = [int(x) for x in full[0, 4 * npart:5 * npart]]
                 col, M = LF.colour_matrix(pool_pdg)
-            except ValueError:
+                if len(col) != len(rec["legs"]):   # a massive coloured leg: no closed form for the whole matrix
+                    col, M = None, None
+            except (ValueError, AssertionError):
                 col, M = None, None
             for a in range(0, cc.shape[0], 20000):
                 x = np.asarray(cc[a:a + 20000])

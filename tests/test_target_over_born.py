@@ -65,10 +65,6 @@ def test_born_of_pool():
             AmplitudeExperiment._born_of_pool(pool, 4)
 
 
-if __name__ == "__main__":
-    sys.exit(pytest.main([__file__, "-q"]))
-
-
 def test_cc_born_of_pool():
     """plan loop_r step 8: the colour-correlated Born sidecar is read row-aligned, refused without its record, on
     another pool or with another row count; a pool without one reads (None, None)"""
@@ -96,3 +92,7 @@ def test_cc_born_of_pool():
         json.dump({**rec, "pool_identity": ["other", 1, "x"]}, open(pool[:-4] + ".cc_born.npy.json", "w"))
         with pytest.raises(AssertionError):
             AmplitudeExperiment._cc_born_of_pool(pool, 4)
+
+
+if __name__ == "__main__":
+    sys.exit(pytest.main([__file__, "-q"]))
