@@ -86829,6 +86829,29 @@ entries:
       hep-ph/0010212 eqs. (4.17), (4.19), (4.20), (4.24), (2.14), expanded the same way at N = 3, n_f = 5. Threshold: Chetyrkin-Kuehn-Steinhauser
       hep-ph/9606230 (R^(0) = beta(3-beta^2)/2). Spread bar 20.1 <- part 1''s r_dl, and Joaquin''s words ''add the factor
       when it matters and not when it doesn''t''. All arXiv ids verified on export.arxiv.org.'
+    fix_at: '2026-12-05T00:30:00+00:00'
+    fix: 'Re-check of the 00:28 design at dd8817230. My five earlier fixes are made: soft bar |a(r_dlsw)| <= |a(r_dls)| +
+      3 combined std and spread <= 20.1 (both from part 1''s measured numbers), the e+e- -> u u~ control is absolute (|a|
+      < 1e-6), the commit is named, the prior text is corrected, and the forward closed forms now cite equations of published
+      one-loop finite parts. Two checks still fail. (1) Outcome, forward read (a): sigma = sqrt(boot^2 + (a_all - a_hi)^2)
+      grows with the disagreement between the two windows, so when the Z-mass power corrections are large, 3 sigma can exceed
+      C_F/2 = 0.67 and a can be ''within 3 sigma of C_F'' and ''within 3 sigma of 0'' at once. That is a YES any result could
+      give. State the inconclusive case (3 sigma >= C_F/2: no verdict, the massless q q~ -> gamma gamma pool is needed) and
+      what it changes. The d d~ branch also states only YES (r_dl''s t-side a within 3 sigma of +7/6); give the NO branches
+      with what each changes: a within 3 sigma of 0 (U_dl already holds the forward log), or away from both. (2) Measure responds,
+      threshold read (c): the synthetic check recovers B = pi only with unit Gaussian noise per event. Part 1''s real per-event
+      c0 spreads near sqrt s = 2 m_t (limits.json sqrts_bins, half of q84 - q16 at 230-390 GeV) are about 2.9 on u u~ -> d
+      d~ (all angles), about 13 on u u~ -> d d~ g and about 2.7 on u u~ -> Z g. B''s std scales with that spread: roughly
+      0.9, 2.5 to 4, and 0.6 to 0.8, against an effect of at most pi * beta_- <= 3 inside the +-100 GeV window. On d d~ g
+      the read is blind, and the outcome ''absent everywhere: no threshold input needed'' would then be a false NO. Re-run
+      the synthetic check with each pool''s measured spread, or inject pi * beta_- into the real c0 inside the job and recover
+      it, and state per pool whether |B| = pi is resolvable at 3 std. A pool that cannot resolve it reports ''not resolvable'',
+      not ''absent''. Z g and the d d~ g s_dd~ read have no closed form, so state the size that would count as present there
+      and give its source. Holds: 0 (one CPU job, no GPU), 1, 3 (deterministic, bootstrap noise), 5 (searched regge, reggei,
+      forward, s/|t|, internal threshold, top loop, vacuum polarization, soft_x0, switched in results.tex, plan.yaml and the
+      decisions; D821 is quoted for (c)), 6, 7, 8, 9-14 and 17-19 not applicable, 15 (the synthetic run writes the forward,
+      xg_low and threshold keys at the reviewed code). Not independently checked: the expansions of hep-ph/0201274 and hep-ph/0010212
+      at t -> 0 (the lookup agent''s sympy), and whether the d d~ pools'' MadLoop virtuals carry the top loop.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
