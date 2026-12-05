@@ -31173,6 +31173,12 @@ entries:
       FA-ccin2p3-5a6f58e3/fc871ed6 cancelled while PENDING (scancel 65971818 65971858). Pools on JZ verified complete earlier
       this day. Step 32: chosen V/B trial_1860 copied lxplus -> CC (E18878) and KIT-scored by FA-ccin2p3-c38a03a8 (job_kit.sh
       KIT_SCORE_ONLY, REREAD=FA-lxplus-7a8ec1f4, CC interactive per pick).'
+  - at: '2026-12-05T19:20:42+00:00'
+    text: '2026-12-05 step 32: KIT scoring FA-ccin2p3-c38a03a8 of V/B trial_1860 FAILED at once: ''no parent config runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262/config.yaml''
+      (job_kit.sh checks the parent config before its KIT_SCORE_ONLY branch, and the default parent trial_1262 is no longer
+      on CC after the D759 move). Resubmitted with KIT_PARENT=defaults training.lr=0.0205846 (config/ base, unused in score-only)
+      as FA-ccin2p3-4265f55b (CC interactive, REREAD=FA-lxplus-7a8ec1f4); step 32 waits on it. Known defect left: job_kit.sh
+      score-only with KIT_SCORE_DIR still needs a KIT_PARENT whose config exists.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '26': FA-ccin2p3-493cb709 FA-ccin2p3-b616464c FA-ccin2p3-a6afa204 FA-ccin2p3-26fa9c23 FA-ccin2p3-0b56298f FA-ccin2p3-c8db722f
