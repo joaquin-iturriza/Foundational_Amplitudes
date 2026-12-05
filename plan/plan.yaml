@@ -77056,6 +77056,16 @@ entries:
       rerun's outcome rule, transfer_read.py:19); one run per cell <- D831 'try once'; TF32 off <- D829, D830; cost bar <-
       D824, D825; expected size of the move <- measured ratios of the 24 cells of D85 (fig:het_mumse) and measured spread
       of kept/min mu-MSE (uuddg_collapse.json)
+    passed_at: '2026-12-05T11:32:17+00:00'
+    reviewer: 'Revision 1 re-checked. Check 2: results.tex fig:het_shared/fig:het_mumse: het (NLL-selected) over MSE 1.39
+      (2->3) / 1.36 (2->4); mu-MSE-selected 1.11/1.16; uuddg_collapse.json kept/min mu-MSE 1.02-1.56 on the searched cells.
+      Check 3: one run per cell per D831; per-cell bands read in uuddg_read.json (scratch 1.355/1.191/1.025/1.116/1.75, fine-tune
+      1.158/1.263/1.168/1.242; fine-tune 10^4 has n=1 and stays pending until its seed 43/44 reruns). NO now narrowed to the
+      HETEROSC HPs, and the MSE search goes to Joaquin as a question. The readout file (sigma_stage/preds_test.npz plus an
+      eval_delta CPU run) is listed in the CPU launch check. Control is the same seed-42 config; the only other difference,
+      TF32 off, comes from D829/D830 and is stated. f41a2be5e sigma_stage_cfg and its test read; selection base_experiment.py:1254-1258
+      and loss experiment.py:4978-4981 read. Check 5 terms: mu_only, mu-only, MSE-trained, MSE then, two-stage, het_delta,
+      het loss, MSE vs, HETEROSC vs; decisions D52, D69-D71, D746, D824, D825, D829-D831.'
   step_waits:
     '28': step 31
     '34': FA-jeanzay-059a3035 FA-jeanzay-fb127e6a FA-jeanzay-160766f8 FA-jeanzay-08fa52ea FA-jeanzay-7bc83bb6 FA-jeanzay-33838d7a
