@@ -296,6 +296,7 @@ def _audit(process, role, path, rec, n_expected, head, virt_head):
             diff["alpha_s"] = (sa, sb)
         if not have:
             F.append("no physics block in the sidecar")
+            fill = blk   # --repair-sidecars writes it when the labels reproduce at this backend's card
         elif blk.get("card", True) is None:
             F.append(f"card absent: {blk.get('backend')} has no param card to check the sidecar against")
         elif diff and all(h is None for k, (h, _) in diff.items() if k != "alpha_s") and "alpha_s" not in diff:
@@ -377,7 +378,7 @@ def _audit(process, role, path, rec, n_expected, head, virt_head):
         F.append(f"relabel failed: {e!r:.200}")
     if r["negative"] and not (virt or lhe_virt) and any(f.startswith(("labels", "relabel")) for f in F):
         F.append(f"{r['negative']} negative labels not reproduced")
-    if fill is not None and REPAIR and len(F) == 1 and F[0].startswith("card fields absent") and r.get("relabel_max", 1) <= TOL:
+    if fill is not None and REPAIR and len(F) == 1 and F[0].startswith(("card fields absent", "no physics block")) and r.get("relabel_max", 1) <= TOL:
         # the labels reproduce at the backend's card: its values are the pool's; the sidecar's block is filled with them
         # (bytes of the pool untouched), as tools/backfill_pool_physics.py writes a block: a temporary file, then rename
         full = json.load(open(path + ".recipe.json"))
