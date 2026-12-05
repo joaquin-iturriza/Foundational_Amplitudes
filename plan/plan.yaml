@@ -87245,6 +87245,27 @@ entries:
       reproduces the stored target with n_rel_above_1e-6 = 0 on the pools that got a Born sidecar (nlo_virtual_pipeline.py
       born_of_pool), so a Born computed twice from the same momenta agrees far below 1e-6, a different amplitude (orders,
       card) misses by O(1e-3) or more'
+    fix_at: '2026-12-05T01:04:53+00:00'
+    fix: '(1, checks 4 and 15) The m2 bar against MadLoop''s Born (1e-6) has never been seen to hold: it was not checked locally
+      and no run on CC has produced a CC_BORN line. Only 186 of the 346 pools (86 of 142 entries) have a Born sidecar, so
+      56 entries get sidecars with no amplitude check at all. Its cited source (born_of_pool''s n_rel_above_1e-6 = 0) measures
+      the recomputed virtual against the stored one, not this Python Born against MadLoop''s (born_of_pool evaluates balanced
+      momenta; this tool does not). The ''O(1e-3) for a different amplitude'' has no source. Fix: before the batch, run one
+      CPU job on CC (site run --job, python tools/colour_born.py <entry> --n 200) on uubar_ddbar_qcdborn_nlo, uubar_Zg_nlo,
+      one mixed-order 2->3 with a Born sidecar (e.g. a v4_*z_qcdborn entry) and v4_gg_ggg_nlo. Read born_rel_max and sec_per_event,
+      set the m2 bar from the measured born_rel with its source, and size the batch from the CC rate. The batch reads this
+      job''s output: the sidecars of the 56 unchecked entries are only trustworthy if the m2 check holds systematically on
+      the checked ones. Also add to the NO branch: a systematic m2 failure on the checked pools withdraws the sidecars of
+      every entry, not only the failing ones. (2, checks 13 and 15) The time basis is wrong. The largest entry is uubar_ddbarg_qcdborn_nlo
+      with 120k rows (inv.json), not 60k. g g -> g g g takes 34 ms/event locally (measured now: tools/colour_born.py cc_of_pool,
+      200 events, basis 24), not <= 20 ms, and job_cc_born.sh says 40 ms. The critical path is v4_gg_ggg_nlo at 60k x 34 ms
+      = 0.57 h locally (uubar_ddbarg 120k x 5.7 ms = 0.19 h). Fix: restate the target from the CC rate measured by the check
+      in (1), with the numbers consistent between the design and the job script. (3, check 14) State the disk: sidecars total
+      <= 3.86M x 25 x 8 B = 0.77 GB; /sps/lpnhe has 95 GB free (df read now); MadGraph temp dirs are removed per process.
+      (4, check 6) Say why the batch covers 142 entries and 346 pools when the step says 35 processes and 92 pools. Say that
+      top pairs with massless coloured finals are out because no such pool exists on CC (checked now: the only top one-loop
+      pools there are 2->2, gg/uubar/ddx -> t t~, which the factor handles without a colour matrix), so the exclusion cuts
+      nothing.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
