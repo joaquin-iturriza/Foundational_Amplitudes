@@ -144,6 +144,11 @@ def _forward(p, s, ys, rs):
         # V/B less the quark-exchange forward limit of massless q q~ -> gamma gamma, C_F (L^2 - 3L) (hep-ph/0201274
         # eqs. 3.8, 3.10 expanded at t -> 0, mu^2 = s; the L^2 term also from quark reggeization, hep-ph/0201240)
         ys = dict(ys, c0_R=ys["c0"] - CF * (L ** 2 - 3 * L))
+        # the universal double log taken out alone, so what is left shows its L dependence: C_F L^2 (q q~ -> V V) and,
+        # past U_dl, the (7/6) L^2 of u u~ -> d d~'s t side (loop_factor.py forward)
+        ys["c0_mCF"] = ys["c0"] - CF * L ** 2
+        if "r_dl" in ys:
+            ys["r_dl_m76"] = ys["r_dl"] - 7.0 / 6.0 * L ** 2
         out["L_bins_" + side] = _binned(L[m0], {k: y[m0] for k, y in ys.items()})
         out["L_max_" + side] = float(L[m0].max())
         for tag, m in (("fit_", m0 & (L > np.log(1 / FWD_Y))), ("fit_hi_", m0 & (L > np.log(1 / FWD_Y)) & (rs > 500))):
@@ -152,6 +157,9 @@ def _forward(p, s, ys, rs):
             if m.sum() > 50:
                 for k, y in ys.items():
                     o["coef_" + k], o["err_" + k] = _fit(L[m], y[m])
+                for k in ("c0_mCF", "r_dl_m76"):   # a straight line b L + c: is anything quadratic left?
+                    if k in ys:
+                        o["lin_" + k], o["lin_err_" + k] = _fit(L[m], ys[k][m], deg=1)
     return out
 
 
@@ -176,6 +184,7 @@ def _threshold(x, ys, half=100.0, extra=None, nboot=200, seed=0):
         out[k + "_q50"] = [float(np.median(y[m][idx == j])) if (idx == j).any() else None for j in range(nb)]
         # the fit is least squares, so it is drawn over bin means (repo-reviewer 2026-12-05)
         out[k + "_mean"] = [float(np.mean(y[m][idx == j])) if (idx == j).any() else None for j in range(nb)]
+        out[k + "_sem"] = [_sem(y[m][idx == j]) for j in range(nb)]
     r = 4 * MT ** 2 / xm ** 2 - 1
     X = np.stack([np.ones_like(xm), xm - 2 * MT, (xm - 2 * MT) ** 2, np.sqrt(np.clip(r, 0, None)),
                   np.sqrt(np.clip(-r, 0, None))], 1)
@@ -193,7 +202,13 @@ def _threshold(x, ys, half=100.0, extra=None, nboot=200, seed=0):
         if extra is not None:   # bin means of y less the extra regressors' part: what the drawn curve c..A describes
             ya = yy - X[:, 5:] @ c[5:]
             out["fit_" + k]["mean_adj"] = [float(np.mean(ya[idx == j])) if (idx == j).any() else None for j in range(nb)]
+            out["fit_" + k]["sem_adj"] = [_sem(ya[idx == j]) for j in range(nb)]
     return out
+
+
+def _sem(y):
+    """standard error of a bin mean, None for a bin of fewer than two events"""
+    return float(np.std(y, ddof=1) / np.sqrt(len(y))) if len(y) > 1 else None
 
 
 def _thr3(x, ys, extra=None):
@@ -244,6 +259,7 @@ def _binned(x, ys, nb=12, logx=True):
             for q in (16, 50, 84):
                 out.setdefault(f"{k}_q{q}", []).append(float(np.percentile(y[idx], q)))
             out.setdefault(f"{k}_mean", []).append(float(np.mean(y[idx])))
+            out.setdefault(f"{k}_sem", []).append(_sem(y[idx]))
     return out
 
 
@@ -418,6 +434,32 @@ def collect():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(d, open(OUT, "w"), indent=1)
     print(json.dumps(summary(d)))
+
+
+FIG_POOLS = ["uubar_ZZ_nlo", "uubar_ddbar_qcdborn_nlo", "uubar_ddbarg_qcdborn_nlo", "uubar_Zg_nlo"]
+
+
+def _same(a, b, path=""):
+    """the keys of the earlier read a that b changed (b may add keys): a deterministic re-read must change none"""
+    if isinstance(a, dict):
+        return [x for k in a for x in (_same(a[k], b[k], path + "/" + k) if k in b else [path + "/" + k])]
+    if isinstance(a, list):
+        return [x for i, (u, v) in enumerate(zip(a, b)) for x in _same(u, v, f"{path}[{i}]")] if len(a) == len(b) else [path]
+    return [] if a == b or (isinstance(a, float) and isinstance(b, float) and abs(a - b) <= 1e-9 * max(1, abs(a))) else [path]
+
+
+def collect_fig():
+    """the forward and threshold figures' re-read (eval-only, REREAD of ccj_17f1ee9dfc09): the same pools and code plus
+    the universal-part keys and the bin means' standard errors, merged into data/limits.json once every earlier key
+    is reproduced"""
+    sys.path.insert(0, ROOT)
+    from analysis.common.readers import site_python
+    d = site_python(SITE, FIG_POOLS, "LOOPR", job=True, timeout=3000)
+    old = json.load(open(OUT))
+    bad = {k: _same(old[k], d[k]) for k in d}
+    assert not any(bad.values()), f"re-read differs from the earlier read: { {k: v[:5] for k, v in bad.items() if v} }"
+    old.update(d)
+    json.dump(old, open(OUT, "w"), indent=1)
 
 
 def collect_soft():
@@ -598,6 +640,8 @@ if __name__ == "__main__":
         print(json.dumps(summary(json.load(open(OUT)))))
     elif cmd == "plot":
         plot()
+    elif cmd == "collect_fig":
+        collect_fig()
     elif cmd == "collect_soft":
         collect_soft()
     elif cmd == "plot_forward":
