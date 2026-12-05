@@ -90698,6 +90698,16 @@ entries:
       NO for the soft arm and level for K vs V/B, so the design''s Part C (lr searches of the K arms, ~56 GPU-h) is next;
       it is a K-arm search, which D838 holds (as read by the previous owners for step 2): asked. Figures figs/m3_med_vs_D_*,
       m3_region_v4_epem_ccxg_nlo_x_g_d4/_d8, m3_region_*_sqrt_shat_*, m3_truepred_*.'
+  - at: '2026-12-05T21:08:04+00:00'
+    text: '2026-12-05 ~23:10 CET (owner ad630e5f37ceaccc5). Step 13 searches done: 5 DyHPO lr searches of the threshold-input
+      arm (sweep_config_ltumk_shstd_scrvbthr_uubar_ddbar_qcdborn_nlo_d4..d8 @ae00826cf), 16 trials each, 0 failed, all on
+      Jean Zay (driver log 20261205-193425_m13_thr_search_drive.log, E19004). Bests (val_loss_no_reg; lr, batch; position
+      in log lr window): d4 -1.472 (0.0155, 12; 0.84), d5 -2.732 (0.00785, 39; 0.69), d6 -3.491 (0.00293, 125; 0.43), d7 -6.129
+      (0.00443, 24; 0.57), d8 -6.799 (0.00176, 78; 0.27); none at a window edge, so no widening (D791). V/B search bests for
+      comparison (vb_widened_bests.json, TF32 on): d4 -1.235, d5 -2.618, d6 -4.459, d7 -5.975, d8 -6.703. 3-seed reruns lr_m13_vbthr_*
+      (@51ee2b0e1, matched_runs.py --step 13) submitted on Jean Zay per site pick (15 jobs, ~0.5 h) with eval_delta afterok
+      (m5_submit.sh GLOBS/STEP); read: matched.py collect/read/plot --step 13 (@e4ec06cf5), the threshold arm against step
+      5''s TF32-off V/B reruns lr_m5_vb_*.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
