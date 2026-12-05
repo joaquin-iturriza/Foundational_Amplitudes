@@ -72480,10 +72480,6 @@ entries:
       beside the searched HETEROSC cells + training curves; design + design-reviewer first; CPU launch-path check (D395) for
       the MSE+sigma path; hand back figures with captions opening with Joaquin''s D831 words. Cost ~10 runs, ~4 GPU-h, under
       D824.'
-    38: 'Attempt 3 (no GPU): val_total at the searches'' own checkpoint = driver val_loss (pre-sigma NLL) + BCE, BCE = val_total_rebuilt
-      - val_loss_rebuilt, valid only if the sigma stage leaves the sign head unchanged (check sigma_stage_cfg and heterosc_sigma_only
-      freezing first); else read the pre-sigma checkpoint. Then picks vs the driver''s, and test med|ln| of differing picks,
-      per the passed design''s outcome.'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -78917,12 +78913,6 @@ entries:
       - 'MSE-then-sigma beats the searched HETEROSC cells beyond the seed band at >=2 D: report to Joaquin with figures; MSE
         training becomes the candidate for this process'
       - 'within the band or worse: report to Joaquin with figures; the HETEROSC loss is not what is off, look elsewhere'
-    38:
-      feeds: whether sign-head searches should select on val_total (question to Joaquin only if a val_total pick is better
-        beyond its band)
-      if:
-      - 'every search SAME or OTHER within/worse: no change, recorded'
-      - 'a val_total pick better beyond its seed band: figure and the question go to Joaquin'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
