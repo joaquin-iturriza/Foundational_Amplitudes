@@ -77285,6 +77285,15 @@ entries:
     sources: band <- each NLL cell's measured 3-seed max/min (uuddg_read.json); >= 2 of 3 D <- D746's rule (transfer_read.py:19)
       at the three D of D836; 8 trials, waves 3,3,2, both arms, d4-d6 <- D837 with D836; TF32 off <- D829, D830; best against
       best on med|ln| <- CLAUDE.md feature rule and D613; cost <- D837 (~9 GPU-h asked), D824/D825
+    passed_at: '2026-12-05T14:45:34+00:00'
+    reviewer: 'Revision 1 re-checked: prior now cites the data_saving searched mu-only MSE test (t t~ LO D=3162 4.1e-8 vs
+      8.5e-9, u u~ V D=1e4 2.1e-6 vs 3.5e-7) and its bearing; primary read like for like (seed-42 best of 8 against seed-42
+      best of 8), 3-seed median beside. Check 2: D831 MSE reruns moved test med|ln| 1.63/1.36/1.11 (scratch), 1.27/1.33/1.16
+      (pretrained) at 10^2..10^3, uuddg_read.json @2e70b2e67. Check 3: bands 3-seed max/min 1.355/1.191/1.025 and 1.158/1.263/1.168,
+      same file. Configs @6d6c11b5c differ from *srch twins only in heterosc_mu_only, heterosc_select mu_mse, allow_tf32 false,
+      name, DyHPO seed; 8 trials 3 start-up, waves 3,3,2; scope = D837''s ask (d4-d6, both arms, ~9 GPU-h); JZ 4.8 TB free.
+      Check 5 terms: heterosc_mu_only, mu-only, muonlymse, msesrch, MSE arm, uubar_ddbarg in results.tex, plan.yaml, sweeps_local,
+      site decisions.'
   step_waits:
     '28': step 31
   targets:
