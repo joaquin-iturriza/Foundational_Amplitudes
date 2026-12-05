@@ -1,0 +1,7 @@
+# plan loop_r step 5 (D821, D828): the CPU launch-path check of data.loop_threshold_inputs on the four 2 -> 2 one-loop
+# pools of the study at their stored windows and sizes (D102; analysis/loop_r/limits.py POOLS, the plain pools)
+processes:
+  - {name: uubar_ddbar_qcdborn_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_Zg_nlo, sqrts: [96, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ZZ_nlo, sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ttbar_qcdborn_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
