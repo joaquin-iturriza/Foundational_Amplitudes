@@ -9,7 +9,8 @@ for 6 h (a timed-out measurement is cached as partial, so a slow filesystem is n
 
 Exit status (alarm only on a change: first crossing, or free space down >= 5 GB since the last alarm, state in
 .disk_watch_alerted.json, cleared when the disk is back above the thresholds): 0 below --warn (90%) and above --min-free-gb (60); otherwise 1, last line "DISK <fs> at N% (X GB free)" (the supervisor turns a failing maintain
-command into an ALERT). At --full (97%) or above it also writes .disk_full in the checkout: sweep/feed_capped.py
+command into an ALERT). Where `lfs quota -p` answers (Jean Zay $WORK, 500k files) the file count is held to the same --warn / --full: alarm at
+the first crossing and again per --inode-step (10000) more files; .disk_full at --full. At --full (97%) or above it also writes .disk_full in the checkout: sweep/feed_capped.py
 submits nothing while that flag is under 30 min old. The flag is refreshed every pass while the disk is full and
 removed by this script once every filesystem is back below --full.
 
@@ -75,6 +76,21 @@ def usage(p):
     # df's Capacity: used / (used + available to the user), rounded up
     pct = 0 if used + avail == 0 else -(-100 * used // (used + avail))
     return used, total, int(pct)
+
+
+def inode_quota(p):
+    """(files used, file limit) of the project quota holding p (`lfs project -d`, then `lfs quota -q -p`; Jean Zay's
+    500k-file limit is a project quota, the -u one has limit 0), falling back to `-u`; None without lfs or a limit."""
+    def run(*c):
+        return subprocess.run(["lfs", *c], capture_output=True, text=True, timeout=60).stdout.split()
+    try:
+        pid = run("project", "-d", p)
+        pid = pid[0] if pid and pid[0].isdigit() and pid[0] != "0" else None
+        t = [x.rstrip("*") for x in run("quota", "-q", *(["-p", pid] if pid else ["-u", os.environ.get("USER", "")]), p)]
+        used, soft, hard = int(t[5]), int(t[6]), int(t[7])   # fs kbytes quota limit grace files quota limit [grace]
+        return used, (hard or soft) or None
+    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+        return None
 
 
 def du_top(area, budget):
@@ -145,6 +161,7 @@ def main():
     ap.add_argument("--warn", type=float, default=90)
     ap.add_argument("--min-free-gb", type=float, default=60, help="alarm below this much free space")
     ap.add_argument("--full", type=float, default=97)
+    ap.add_argument("--inode-step", type=int, default=10000, help="re-alarm when the file count rose this much")
     ap.add_argument("--du-budget", type=float, default=300, help="seconds of du per filesystem")
     ap.add_argument("--cache-hours", type=float, default=6)
     a = ap.parse_args()
@@ -178,6 +195,19 @@ def main():
             else:
                 now_alerted[e["mount"]] = prev
                 print("  still low, no change since the last alert (%.0f GB free, was %.0f): not alerting" % (free, prev))
+        q = inode_quota(e["paths"][0])
+        if q and q[1]:
+            ipct, key = 100 * q[0] / q[1], e["mount"] + ":files"
+            print("  file quota: %d of %d files, %.1f%%" % (q[0], q[1], ipct))
+            if ipct >= a.warn:
+                prev = last.get(key)
+                if prev is None or q[0] >= prev + a.inode_step:
+                    alerts.append("DISK %s at %d%% (%d of %d files, file quota)" % (e["mount"], round(ipct), q[0], q[1]))
+                    now_alerted[key] = q[0]
+                else:
+                    now_alerted[key] = prev
+            if ipct >= a.full:
+                full.append("DISK %s files at %d%%" % (e["mount"], round(ipct)))
         if pct >= a.full:
             full.append("DISK %s at %d%%" % (e["mount"], pct))
     if now_alerted != last:

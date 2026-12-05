@@ -1,0 +1,20 @@
+# kit_twoloop_data: 19 rerun dirs that died on Errno 122 and 7 partial parent dirs (inode quota, 2026-12-05)
+runs/ho2_scr_gghh_n1000/trial_0133_reruns44
+runs/ho2_scr_gghh_n3162/trial_0084_reruns43
+runs/ho2_scr_gghh_n3162/trial_0084_reruns44
+runs/ho2_scr_gghh_n5000/trial_0056_reruns43
+runs/ho2_scr_gghh_n5000/trial_0056_reruns44
+runs/ho2_scr_ggtt_n1000/trial_0190_reruns43
+runs/ho2_scr_ggtt_n1000/trial_0190_reruns44
+runs/ho2_scr_ggtt_n2000/trial_0015_reruns43
+runs/ho2_scr_ggtt_n2000/trial_0015_reruns44
+runs/ho2_scr_ggtt_n316/trial_0014_reruns43
+runs/ho2_scr_ggtt_n316/trial_0014_reruns44
+runs/ho2_scr_qqtt_n100/trial_0159_reruns43
+runs/ho2_scr_qqtt_n100/trial_0159_reruns44
+runs/ho2_scr_qqtt_n1000/trial_0196_reruns43
+runs/ho2_scr_qqtt_n1000/trial_0196_reruns44
+runs/ho2_scr_qqtt_n2000/trial_0097_reruns43
+runs/ho2_scr_qqtt_n2000/trial_0097_reruns44
+runs/ho2_scr_qqtt_n316/trial_0060_reruns43
+runs/ho2_scr_qqtt_n316/trial_0060_reruns44
