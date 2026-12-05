@@ -31165,6 +31165,14 @@ entries:
       tools/kit_curves.py raw now reads a drive.py trial''s result json from sweeps/<sweep>/results @9b9af8e54. Next: KIT-score
       trial_1860 (job_kit.sh KIT_SCORE_ONLY, REREAD=FA-lxplus-7a8ec1f4), then kit_zoom versus against the LLoCa asymptotic-factor
       model.'
+  - at: '2026-12-05T18:43:22+00:00'
+    text: '2026-12-05 ~20:45 step 28 parents moved CC -> Jean Zay on the re-pick (site pick FA --jobs 2 --hours 20 --mem 32G
+      --allow-jeanzay: jeanzay v100 done in ~20 h vs CC wait ~34 h with the parents ~100 h out): Q FA-jeanzay-1f7396ff (slurm
+      1342757), T FA-jeanzay-5239f946 (slurm 1342760), same commands, @1b6b2dec40, v100 variant, SLURM start estimate 2026-12-07
+      04:45. JZ confirm covered by D786 (names this work; step 28 total 28.5 GPU-h at the time limits, under 100). CC parents
+      FA-ccin2p3-5a6f58e3/fc871ed6 cancelled while PENDING (scancel 65971818 65971858). Pools on JZ verified complete earlier
+      this day. Step 32: chosen V/B trial_1860 copied lxplus -> CC (E18878) and KIT-scored by FA-ccin2p3-c38a03a8 (job_kit.sh
+      KIT_SCORE_ONLY, REREAD=FA-lxplus-7a8ec1f4, CC interactive per pick).'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '26': FA-ccin2p3-493cb709 FA-ccin2p3-b616464c FA-ccin2p3-a6afa204 FA-ccin2p3-26fa9c23 FA-ccin2p3-0b56298f FA-ccin2p3-c8db722f
