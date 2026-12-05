@@ -86344,6 +86344,12 @@ entries:
       (massive I-operator, Coulomb); Mitov-Moch hep-ph/0612149'
     4: Check the high-energy forward (Regge) limit, logs of s/|t|, on our forward bins of u u~ -> Z Z and u u~ -> d d~ the
       way the Coulomb and Sudakov terms were checked, with verified references (promised to Joaquin 2026-12-05)
+    5: 'Internal thresholds as inputs (D821: ''The internal thresholds may not be easily divided out, but they could be passed
+      as inputs where they matter? Like we do the offshellness?''): truth read of V/B at sqrt(s_prop) = 2 m_t (top loop in
+      a Born gluon propagator) on u u~ -> d d~, d d~ g, Z g in the same CPU job as steps 3-4 (limits.py _thresholds); if present,
+      propose data.loop_threshold_inputs: per process from the MadGraph loop-diagram sidecar (tools/dump_diagrams.py draws
+      loop diagrams, in_loop edges), every two-edge cut''s (leg mask, (m_a+m_b)^2), fed per event as s_cut - (m_a+m_b)^2 in
+      the offshellness slot (experiment.py _setup_offshell_masks, data.offshell_per_event)'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -86693,6 +86699,11 @@ entries:
       if:
       - 'V/B grows as ln(s/|t|) with the closed-form coefficient: add it to K'
       - 'no such growth: K stays as proposed'
+    5:
+      feeds: 'D821: whether internal thresholds need an input'
+      if:
+      - 'B beyond 3 std at 2 m_t: implement the input, matched test against V/B'
+      - 'no structure: no threshold input for these pools'
   step_waits:
     '2': 'loop_transfer_uudd step 32 (widened V/B lr searches, ltu_vb_widen_drive): the V/B baselines'' best HPs'
     '3': loop_transfer_uudd step 32 (the V/B lr law's widened searches) for the lr window of the Z g V/B baseline sweep
