@@ -87910,8 +87910,8 @@ entries:
     state: working
     since: '2026-12-05T13:21:27.736000+00:00'
     state_at: '2026-12-05T14:36:26.701000+00:00'
-    context: 179446
-    context_at: '2026-12-05T13:45:57+00:00'
+    context: 196452
+    context_at: '2026-12-05T14:38:19+00:00'
   setup:
     lines:
     - text: 'Truth only, no model: the quantity read is V/B per event, the pool''s stored one-loop target (last column) over
