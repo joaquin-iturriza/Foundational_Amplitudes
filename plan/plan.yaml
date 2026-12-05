@@ -29023,9 +29023,9 @@ entries:
     decision: D806
   owner:
     agent: a0ece81aacf5d90c6
-    state: stopped
+    state: working
     since: '2026-12-05T12:23:50.658000+00:00'
-    state_at: '2026-12-05T19:21:06.668000+00:00'
+    state_at: '2026-12-05T19:52:59.955000+00:00'
     context: 167133
     context_at: '2026-12-05T18:52:17+00:00'
   findings:
@@ -62258,9 +62258,9 @@ entries:
       - 'flat within 1.51x over two decades: stated with the figure, lr does not matter there'
   owner:
     agent: aa195854aaf4edf87
-    state: stopped
+    state: working
     since: '2026-12-04T15:20:52+00:00'
-    state_at: '2026-12-05T13:00:04.585000+00:00'
+    state_at: '2026-12-05T19:53:04.351000+00:00'
     context: 216255
     context_at: '2026-12-05T11:44:56+00:00'
   designs:
@@ -88371,9 +88371,9 @@ entries:
     decision: D838
   owner:
     agent: ad630e5f37ceaccc5
-    state: stopped
+    state: working
     since: '2026-12-05T18:27:14+00:00'
-    state_at: '2026-12-05T19:37:35.166000+00:00'
+    state_at: '2026-12-05T19:53:01.403000+00:00'
     context: 186477
     context_at: '2026-12-05T19:40:41+00:00'
   setup:
