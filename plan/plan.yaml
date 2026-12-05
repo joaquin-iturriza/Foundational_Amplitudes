@@ -72123,9 +72123,6 @@ entries:
       with tools/eval_delta.py, which now prints val_total_rebuilt, under a reviewed design; then whether val_total picks
       another trial, and if so both on test (med|ln|, wrong-sign share). Behind step 29 (Joaquin 2026-12-04: Kraemer''s proposal
       first)'
-    31: 'Kraemer (5) u u~ -> d d~ g: read done (finding 21:50, uuddg_read.json); figures handed to the main session for Joaquin.
-      Left: his reading of it (with D785 ''We see what we get and then decide'': whether to search lr for the fine-tune at
-      10^2.5-10^3, where it is worse)'
     32: 'Widened V/B lr searches (D791, D792 V/B only; design passed 15:43 UTC): the 45 searches widened to [c/10,10c] (8c3909228,
       sweep/widen_lr.py), drive.py over the 45 with --n-trials 16 --wave-sizes 3,3,2,3,3,2 (detach ltu_vb_widen_drive, started
       16:51 CET), target 3 h, 122 GPU-h; then the read per the design''s outcome (beyond the cell''s seed spread and outside
@@ -76450,7 +76447,6 @@ entries:
   step_waits:
     '28': step 31
     '32': detach ltu_vb_widen_drive
-    '31': 'Joaquin''s answer: lr search for the u u~ -> d d~ g arms or take it'
     '34': step 32
   targets:
   - batch: ltuudd_vob_born
@@ -77686,12 +77682,6 @@ entries:
       if:
       - 'val_total picks the same trial in every search: magnitude-only selection loses nothing, noted'
       - 'it picks another trial: compare both on test, report with the figure'
-    31:
-      feeds: whether one-loop 2->2 pretraining lowers the error on one-loop u u~ -> d d~ g on V/B against scratch V/B (Kraemer
-        (5), D782)
-      if:
-      - 'Joaquin asks for a search or more: design it'
-      - 'Joaquin takes the result: write it up in docs/results.tex'
     32:
       feeds: 'D791/D792: whether the V/B cells'' lr optima are resolved; D799: the lr each cell is retrained at on the mixture
         pool'
