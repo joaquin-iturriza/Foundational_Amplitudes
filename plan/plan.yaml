@@ -88729,3 +88729,13 @@ entries:
       CPU check FA-ccin2p3-e3c649c7 (KIT t t~ V/B/K, 2 steps). Z g d5 widened search driving (detach lr_kfac_zg_d5_widen);
       its 9 Part B runs go when it ends (matched_runs.py --step 3 --only lr_kfac_scrvb_uubar_Zg_nlo_d5). All three K-forward
       CPU smokes passed (FA-ccin2p3-8de9bdb3, -b32d59dd, -9fab845f SMOKE_EXIT 0).'
+  - at: '2026-12-05T07:43:13+00:00'
+    text: '2026-12-05 ~09:5x CET. Record fix: the 43 CC step-2/step-3 jobs cancelled while PENDING (FA-ccin2p3-c5019d09 etc.)
+      still read PENDING in the registry and so as live runs on the entry; site poll on the entry''s CC ids moved 43 to CANCELLED,
+      so plan show lists them no longer; the CC runs still live are the 6 trial_job.sh runs of the u u~ -> Z g d5 widened
+      search. Step 11: the CPU recheck FA-ccin2p3-6c8417e2 (@b5aa7f2c98) ended KIT_DONE rc=0; K min 24.07 median 32.16 max
+      64.49 on the 2000 train rows, max 1.316e5 over the 900000 scored rows (log lines 63, 503); its config.yaml against runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vb''s
+      differs only in target_loop_factor, run names, batch 64, 2 steps and keys added since at their old behaviour (diagram_skip_loop_lines
+      false pinned, loop_threshold_inputs false, target_loop_factor_forward false, soft_x0 null, loop_threshold_pairs default
+      unused with inputs off, experiment.py:644-646). No launch-path change b5aa7f2c98..c951893207. GPU run FA-ccin2p3-c44be0d9
+      submitted (CC interactive V100 per site pick, --time 01:00:00), step 11 waits on it.'
