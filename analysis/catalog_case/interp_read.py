@@ -20,7 +20,8 @@ The b processes of Daniel's held-out split are out (D646, D834).
 
     python analysis/catalog_case/interp_read.py --reads v4_qn:42=DIR --reads v4_qn:43=DIR ... (12 folders)
     python analysis/catalog_case/interp_read.py --selftest
-Output: data/interp_read.json, figs/interp_groups.{png,pdf}, figs/interp_delta_<group>.{png,pdf}.
+Output: data/interp_read.json, figs/interp_groups_{daniel,ours}.{png,pdf}, figs/interp_delta_<group>.{png,pdf};
+--redraw draws the figures again from data/interp_read.json.
 """
 import argparse, glob, json, os, sys
 
@@ -132,11 +133,18 @@ def delta_record(arm, d):
 YL = r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
 
 
-def draw(recs, deltas, figs):   # ncols 4: the 7th box holds the legend alone
+def draw(recs, deltas, figs):
+    """Canvases of at most 1x2 / 2x2 (Joaquin's figure rules), legend inside the first panel: Daniel's split (his
+    relabels = interpolation, his new processes) in one 1x2, our four extrapolation axes in one 2x2, one y range."""
     from tools.plot import draw as pdraw
-    pdraw({"kind": "panels", "out": f"{figs}/interp_groups", "records": recs, "arms": ARMS, "ylabel": YL,
-           "yscale": "log", "ncols": 4, "panels": [{"label": lab, "xticks": []} for _, lab, _ in GROUPS],
-           "xlim": [-0.6, len(CELLS) - 0.4]})
+    ys = [r["y"] - r["yerr"][0] for r in recs] + [r["y"] + r["yerr"][1] for r in recs]
+    ylim = [min(ys) / 1.5, max(ys) * 3] if ys else None   # shared by both canvases: the groups read against each other
+    for name, keys in (("daniel", ["interp", "dan_new"]), ("ours", ["legs", "loop", "hard", "newcomb"])):
+        idx = [i for i, (k, _, _) in enumerate(GROUPS) if k in keys]
+        r = [dict(d, panel=idx.index(d["panel"])) for d in recs if d["panel"] in idx]
+        pdraw({"kind": "panels", "out": f"{figs}/interp_groups_{name}", "records": r, "arms": ARMS, "ylabel": YL,
+               "yscale": "log", "ylim": ylim, "ncols": 2,
+               "panels": [{"label": GROUPS[i][1], "xticks": []} for i in idx], "xlim": [-0.6, len(CELLS) - 0.4]})
     for k, lab, _ in GROUPS:
         if deltas.get(k):
             pdraw({"kind": "delta", "out": f"{figs}/interp_delta_{k}", "records": deltas[k], "arms": ARMS,
@@ -172,9 +180,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reads", action="append", default=[], metavar="CELL:SEED=DIR")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--redraw", action="store_true", help="draw from data/interp_read.json (its records and deltas)")
     a = ap.parse_args()
     if a.selftest:
         return selftest()
+    if a.redraw:
+        res = json.load(open(f"{HERE}/data/interp_read.json"))
+        return draw(res["records"], res["deltas"], f"{HERE}/figs")
     reads = {c: {} for c in CELLS}
     for kv in a.reads:
         cs, d = kv.split("=", 1)
@@ -189,6 +201,7 @@ def main():
     res, recs, deltas = analyse(reads, groups, np.random.default_rng(42))
     res["seen_apart"] = {c: {k: groups[c][k + "_seen"] for k, _, _ in GROUPS} for c in TRAIN}
     res["reads"] = a.reads
+    res["records"], res["deltas"] = recs, deltas   # what the figures plot, for --redraw at home
     json.dump(res, open(f"{HERE}/data/interp_read.json", "w"), indent=1)
     draw(recs, deltas, f"{HERE}/figs")
     for k, lab, _ in GROUPS:
