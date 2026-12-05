@@ -88305,6 +88305,94 @@ entries:
       the floor, which a threshold input cannot fix. Fix: per run, count events below the arm''s floor in W, N and the control
       window C, and read rho both with and without them; the YES that sends work to step 5 must hold with them left out, and
       the counts go in the report. No change to seeds, bars or cost.'
+  - at: '2026-12-05T05:41:00+00:00'
+    question: 'Revision after the design reviewer''s FIX of 2026-12-05 ~07:45 (aab25b1607200cacb: (d) diagram_skip_loop_lines
+      pinned and the config diffed, (d) K shown not 1 on the KIT rows, (c) the abslog floor separated from the threshold).
+      Three parts of the entry''s passed work go out together, under D805/D824/D825/D828. (a) Step 2 (passed 04:36): the 45
+      V/B/K runs, gated on check (i), whose criterion is amended: the first read failed only on events at the sign head''s
+      abslog target floor (finding 2026-12-05 ~07:30); is K''s readout V/B on every event whose truth is V/B? (b) Step 3 Part
+      B (passed 01:39): V/B, V/B/K, V/B/K_soft at the lr_kfac V/B bests on u u~ -> Z g and e+e- -> c c~ g, launched as one
+      fixed-HP run per job (scripts/job_seed_batch.sh) rather than detached trials. (c) Step 12 (D821 precondition): is the
+      trained V/B error on u u~ -> d d~ raised at sqrt(s_hat) = 2 m_t = 345 GeV against its neighbours, read on step 2''s
+      V/B arm (the 5 baseline bests rerun at seeds 42-44) instead of a re-read of the 5 lxplus trials? (d) Step 11 (D805''s
+      scope ''checked on our one-loop pools and the KIT t t~ data first''): on KIT e+e- -> t t~ one-loop, protocol A, 1e5
+      events, does V/B/K (K = sqrt(1+U^2), U = Coulomb + Sudakov for the top pair, loop_factor.py) beat kit_benchmark''s V/B
+      arm (D800, FA-ccin2p3-18899982) at that arm''s HPs and seed, in the bulk, at threshold and at high energy?'
+    prior: 'Searched docs/results.tex, plan show loop_r and kit_benchmark, site decisions (terms: loop factor, (V/B)/K, threshold
+      input, 2 m_t, abslog, sign head, KIT V/B). (a) check (i)''s first read ccj_2e9779f8e603 KREAD_FAIL max |ln| 0.188; every
+      mismatching event at |V/B| <= 0.089, the abslog floor (finding ~07:30); re-read with floored events left out ccj_2e4809ab6c5b
+      KREAD_OK, max |ln| 4.2e-7 test, 4.3e-7 val, 30/25 left out. (b) Part A done (E17614), Z g d5 widened (18752040f). (c)
+      Truth read analysis/loop_r/data/limits.json @7f4821105, u u~ -> d d~ threshold.shat_central: binned median of V/B drops
+      from 0.84-0.99 (295-335 GeV) to 0.094 at 345-355 and 0.17 at 355-365, back to 0.95 by 395: the top-loop cusp is in V/B;
+      the off-shellness input result D821 points to (results.tex sec. ''Resonance vs. off-shellness'', l.9769-9822: the off-shellness
+      input adopted as the flagship lever). No trained V/B error per sqrt(s_hat) bin exists. (d) kit_benchmark step 30 (finding
+      2026-12-04T18:03): V/B arm FA-ccin2p3-18899982 median |ln(V_pred/V_true)| bulk 1.46e-4, threshold beta 1.3e-4 7.46 (asymptotic-factor
+      LLoCa 0.351), 45 TeV 1.51 (0.373); verdict NO beyond b = 4.24; kit_vb_limits: Coulomb 1/beta survives whole in V/B (slope
+      -1.012), high-energy V/B = a L^2 + ..., a = 1.32 (C_F = 4/3). No KIT K run exists.'
+    measure: '(a) analysis/loop_r/check_k_readout.py @2957290b0: raw_truth of the V/B and V/B/K evaluations matched by pool_row,
+      events at either run''s abslog floor (standardized truth at its minimum) left out and counted; YES when max |ln(a/b)|
+      < 1e-6, no sign mismatch, matched > 0 per split (read: KREAD_OK). Then the 45 lr_m2_vbk_* chunks (@0e94b03a6) by scripts/job_seed_batch.sh,
+      one run per job. The step-2 read (matched.py) takes V_true/B from the pool row (last column over the Born sidecar),
+      never raw_truth, for both arms. (b) analysis/loop_r/matched_runs.py --step 3 @2957290b0: 81 run lines lr_m3_{vb,vbk,vbks}_<pool>_d<k>_s<42,43,44>
+      for the 9 settled cells; Z g d5''s 9 when its widened search ends (same script, --only). Each line = the cell''s best
+      lr and batch from sweeps_local/<sweep>/driver_state.json, the search config, its t_steps, seed, the arm''s overrides
+      (vbk: data.target_loop_factor=true; vbks: + data.target_loop_factor_soft_x0=0.7); sweep/run_fixed_hp.py runs the same
+      run.py composition a detached trial does at one fixed HP point. Read as Part B''s design states, truth from the pool
+      row. (c) eval_delta of step 2''s 15 u u~ -> d d~ V/B runs (in step 2''s eval layout), collected by analysis/loop_r/matched.py
+      collect @49122fd62 (truth from the pool row; transfer_read marks each event whose raw truth was the sign head''s abslog
+      floor), per run the median of |ln(V_pred/V_true)| over test events in the window W = [335, 355) GeV of sqrt(s_hat) (~100
+      of the 5000 test events, uniform 25-1000 GeV) and in the neighbours N = [295, 335) U [355, 395) (~400); rho = med_W
+      / med_N; also the 20 10-GeV bins 245-445 and the 12 equal-count bins drawn per D. Every contrast is read twice, with
+      all events and with the floored events left out, and the floored counts in W, N and the control window are reported
+      per run (the true V/B median drops to 0.094 at 345-355 GeV, so floored events concentrate in W). (d) scripts/job_kit.sh
+      kit_ee_tt__virt_finite 100000 1831 A training.lr=0.0461 data.target_over_born=true data.target_loop_factor=true data.diagram_skip_loop_lines=false
+      tag=final_slim_vbk (the loop-line switch pinned to its value when 18899982 ran: 79c1f0257 of 2026-12-05 02:19 made null
+      = on the default since), env KIT_PARENT=defaults KIT_SELECT=config, then tools/kit_zoom.py collect and versus as step
+      30: median |ln(V_pred/V_true)| on bulk core, bulk, every threshold bin (beta) and every high-energy bin (sqrt s); kit_predict''s
+      residual is pred - truth of ln(V/B/K), equal to ln(V_pred/V_true) since B and K are exact per event (kit_predict.py:86-87).
+      Launch-path check first (D734): job_kit.sh with the same arguments at 2 steps, KIT_NVAL=2000 KIT_NTEST=2000, tag zz_cpucheck_vbk,
+      one CC CPU job, through data load with K, model, forward, backward, sigma stage, kit_predict. The check passes only
+      when (i) its composed config (config.yaml of the check''s run dir) differs from FA-ccin2p3-18899982''s config.yaml in
+      data.target_loop_factor, the tag/run names and the check''s own size settings (KIT_NVAL, KIT_NTEST, steps, batch) alone,
+      every other key listed and equal; (ii) the log line ''target_loop_factor: <role> <pool>: K min .. median .. max ..''
+      (experiment.py @49122fd62) shows K > 1 on the train rows and, in kit_predict''s rebuild of the scored strata, a maximum
+      near the Coulomb term at the deepest threshold stratum (beta 1.3e-4: K ~ |U_C| = C_F pi^2/(2 beta)-order, i.e. thousands,
+      not 1); K = 1 anywhere it should act stops the arm.'
+    check: '(a) the readout difference is the floor alone: the 30/25 left-out events are exactly the mismatching ones, and
+      the rest agree to 4e-7 (float32 standardized target). (b) Part B''s own check (01:39 design). (c) the truth carries
+      a cusp at 345 GeV: binned V/B median 0.84-0.99 against 0.094 (limits.json shat_central), i.e. a structure the network
+      must resolve from momenta alone; the trained error moves with target structure: par:vob_now (dividing the Born out of
+      V moves MSE(log) 3.9x). (d) the same target change moved KIT errors: V/B against R 1.02-1.08 at threshold, asymptotic
+      factor against plain 7.48 -> 0.0230 deepest threshold log-MSE (sec:kit-deepest); K divides out the Coulomb 1/beta and
+      Sudakov L^2 that kit_vb_limits shows survive in V/B.'
+    fixed: (a) everything of step 2's passed design. (b) everything of step 3's passed design except the launcher (job_seed_batch.sh
+      instead of detached trials; same config, steps, HPs, seed) ; --hdr=--time 00:20 (d4, d5), 00:30 (d6), 00:55 (d7, d8),
+      the design's per-trial limits; disk 2.3 MB a run. (c) step 2's V/B runs and their eval; test split; bins fixed above
+      before the read. (d) everything of FA-ccin2p3-18899982 (final setup, L-GATr slim, float64, batch 16384, HETEROSC, KIT_SELECT=config,
+      lr 0.0461, 1831 steps, seed 42, first 1e5 bulk_train, last 1e5 validation, 2e5 bulk_test, every hard_test stratum) but
+      data.target_loop_factor=true; ~0.5 GPU-h on CC (interactive if site pick offers it), --time 01:00:00, ~80 MB.
+    control: (a) the V/B run of the same pool. (b) the V/B arm at the same cell, HPs, steps and seeds. (c) the neighbour bins
+      N of the same run (within-run contrast). (d) the V/B arm FA-ccin2p3-18899982 at the same HPs and seed.
+    seeds: '(a)/(b) 42, 43, 44 per arm and cell. (c) 15 runs: 5 D x seeds 42-44. (d) seed 42, as the V/B arm (one seed per
+      D315 for the KIT arms), bar from the measured KIT seed spread.'
+    outcome: '(a) KREAD_OK: the 45 K runs go; KREAD_FAIL: no K run, the readout fixed in experiment.py and rerun. (b) Part
+      B''s outcome as passed (01:39). (c) the same contrast is read at a control window C = [585, 605) against [545, 585)
+      U [605, 645) (no internal threshold there), ln rho_C per run; YES, raised at 2 m_t: the median over the 15 runs of ln
+      rho exceeds that of ln rho_C by more than the 16-84% half-width of ln rho_C over the 15 runs (its measured run-to-run
+      noise), both with all events and with the floored events left out (a rise only with them is the floor, which a threshold
+      input cannot fix, and reads NO); YES -> step 5''s threshold arm (lr_m5_* chunks, 15 runs, ~4 GPU-h) designed and read
+      in W. NO (not above the control by that margin): reported with the per-bin figure, no threshold arm on these pools.
+      (d) per region R_K = K arm / V/B arm in median |ln(V_pred/V_true)|: better below 1/b, worse above b, else level, b =
+      4.24. YES: better at threshold and high energy, not worse in the bulk -> reported with the per-region figures, feeds
+      step 10. NO or level: the 8-trial lr-only search for K (kit_final_ttvirt_vb''s config with data.target_loop_factor=true,
+      ~4 GPU-h), best against the V/B search''s best, same bar. Cost of this batch: (a) 12.9 GPU-h (half of step 2''s 25.8),
+      (b) 81 runs at the measured A100 rates (c c~ g d8 trial 20.2 min, FA-jeanzay-0bedc4d2; Z g faster): at most 81 x 0.35
+      h ~ 28 GPU-h, under Part B''s 31.7, (c) 0 (in step 2''s eval), (d) 0.5 GPU-h + CPU check: under D824/D825''s 100 GPU-h
+      per task.'
+    sources: '1e-6 tolerance <- measured float32 noise (4.2e-7 here); control-window margin <- measured noise: the 16-84%
+      half-width of ln rho_C over the 15 runs; control window <- chosen with no internal threshold (only 2 m_t = 345 GeV below
+      1 TeV in the u u~ -> d d~ loops: step 5''s launch check FA-ccin2p3-4c4d0a55 found one top-pair cut); b = 4.24 <- kit_benchmark''s
+      measured seed spread (kit_zoom_spread.json, its step-30 verdict); 100 GPU-h <- D824, D825'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
