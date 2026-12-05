@@ -89367,6 +89367,25 @@ entries:
     sources: 'D824/D825 (100 GPU-h per task); D829 (TF32 off); D828 (the K target); the seed-spread rule: matched.py compare
       (step 2''s passed design); KIT time: FA-ccin2p3-c44be0d9 log; float32 rate: FA-jeanzay-aca955b8 log; reviewer FIX ~14:00
       (per-D time limits from logs) applied to these batches; the question: Joaquin 2026-12-05.'
+    fix_at: '2026-12-05T12:35:13+00:00'
+    fix: '(5, prior) docs/results.tex ''Tried and not adopted: R times the learned one-loop terms on e+e- -> t t~ (2026-12-02)''
+      (src analysis/preproc_settle/loop_rk_fig.py @404f120e5) already has K on KIT e+e- -> t t~ from scratch at 10^4 events:
+      bulk level, 1.7e-4 (RK) against 1.44e-4 (R), while fine-tuned at 10^4 it gained (3.59e-5 vs 7.9e-5). The prior field
+      says no KIT run with K at 10^4 events exists. Cite it and say what differs (K there: Coulomb e^c/beta + Sudakov with
+      c read out by the network, 8500 steps; here loop_factor.py''s fixed K = sqrt(1+U^2), 1831 steps) and what that earlier
+      level result predicts for S2. (11/17, S2 moves three knobs) S2 changes train events 1e5 -> 1e4, batch 16384 -> 1638
+      (so samples seen drop 10x) and keeps lr 0.0461 with no lr rule. If the gain goes at S2 you cannot tell data size from
+      batch/lr. Add one setting, float32 at 1e5 events and batch 1638 (6 jobs, ~1 GPU-h), so the batch change is isolated,
+      or state the lr scaling rule used and its source. Say also that a NO at a batch-changed setting is followed by the same
+      lr search for both arms (feature rule). (15, readout) Joaquin''s words name the training set, but the KIT train read
+      is only ''result.json/eval train read''. Name the exact file and key job_kit.sh writes (e.g. result.json train_eval_mse_curve
+      at the kept step, which is a standardized mu-MSE and not med|ln|, or a kit_predict train scoring). Show it present in
+      an existing KIT run dir (runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbk has result.json) or in the S3
+      CPU dry run''s output listing. (4, outcome) There is no branch for S0 failing to reproduce the gain with 3 seeds (r
+      >= -s at S0: step 11''s single-seed R 0.23 was a seed outcome, the ladder is unreadable, and that is what goes to Joaquin).
+      There is also no branch for a non-monotone ladder (gain lost at S_i and back at S_j). Add both. Minor, not blocking:
+      the KIT ladder runs float32 with TF32 off (D829), while step 2 ran with TF32 on; say that the float64 pairs are what
+      cover TF32 on our side. CC disk is fine (43 MB per KIT run dir, x22 ~1 GB).'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
