@@ -61740,12 +61740,12 @@ entries:
     31: 'D792 Z+1g..3g widening read (driver detach zng123_lr_widen, configs @18d2acf14, design PASS): when the six searches
       reach 16 trials, per search: best lr bracketed (both neighbours > 1.51x best), on a new edge, or flat; then step 25''s
       scoring and redraws with the widened points'
-    32: 'Jean Zay WORK inode quota full (df -i /lustre/fswork 500000/500000, 2026-12-05 23:00): five slim Z+2g/Z+3g trials
-      (FA-jeanzay-b11b779f, -5925b607, -f384be84, -8dea0eac, -e97b28e6) failed with Errno 122 at ~75k steps, as did loop_r
-      and kit_benchmark jobs. Read detach jz_inode_scan (top inode holders under /lustre/fswork/projects/rech/itg/ulm49ia),
-      free our own cheap debris with tools/delete_debris.py --manifest (never results/checkpoints), then restart zng123_lr_widen2
-      with --retry-failed ''FA-jeanzay-(b11b779f|5925b607|f384be84|8dea0eac|e97b28e6)'' (a quota crash is not a property of
-      the lr); keep Jean Zay out of placement until inodes are free'
+    32: 'Jean Zay WORK file quota (project 20305284, 497,952 of 500,000 files, 2026-12-05 22:40): 20 Z+ng trials there died
+      (12 with Errno 122 in the log, E19042-E19053; 8 ''lost'', no log written). Done 23:27: both drivers stopped and restarted
+      WITHOUT --allow-jeanzay as detach zng123_lr_widen3 and zng4_lr_widen3 (--retry-lost --retry-failed on the 18 quota-killed
+      run ids incl. step 32''s earlier five), every quota-killed trial requeued with its penalty removed at its own hp, placed
+      on CC/lxplus. Remaining: when kit_twoloop_data''s cleanup has the file count down (lfs quota -p 20305284 well below
+      500k), restart both drivers with --allow-jeanzay (same arguments, no retry flags) so Jean Zay takes trials again'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -62290,10 +62290,10 @@ entries:
       - 'best on c/10 or 10c: extend one decade on that side (designed then)'
       - 'flat within 1.51x over two decades: stated with the figure, lr does not matter there'
     32:
-      feeds: which network and lr each Z+ng n carries (D771, D792)
+      feeds: the Z+ng lr searches' bests (step 31 / D792)
       if:
-      - 'inodes freed: requeue the five with --retry-failed'
-      - 'inodes held by others'' or costly files: ask Joaquin, and run the searches on CC/lxplus meanwhile'
+      - 'file count below ~450k: restart both drivers with --allow-jeanzay'
+      - 'still near 500k: keep Jean Zay out; searches go on at CC and lxplus'
   owner:
     agent: a5ddbcd8fbe2a7ba4
     state: working
@@ -71943,9 +71943,6 @@ entries:
       from zng4_lr_widen)'
     '31': 'the end of detach zng123_lr_widen2 (its DONE event): the six Z+1g..3g searches at 16 trials (relaunched 2026-12-05
       20:57)'
-    '32': 'the Jean Zay inode scan CPU job: read it by re-running the same ''site run --job --timeout 1800 --item * jeanzay
-      FA -- <the find/wc scan>'' (command in ~/.local/share/ccorch/detached/20261205-230449_jz_inode_scan.log''s caller, detach.py
-      args); rc 75 = not ended yet; due by 2026-12-06'
   handoff:
     state: '2026-12-04 ~02:30. D771 Z+1g..3g lr-only searches (configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml
       @c1dc42933, design PASS; windows [c/3,3c], c = 2e-3 / 4e-3 / 6e-3 at n=1/2/3, same for both networks, reasons in each
