@@ -1,0 +1,143 @@
+{
+ "kind": "metric",
+ "records": [
+  {
+   "arm": "vb",
+   "x": 100.0,
+   "y": 0.11970920796165535,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vb",
+   "x": 316.22776601683796,
+   "y": 0.1247995761182948,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vb",
+   "x": 1000.0,
+   "y": 0.025009890363996548,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbon",
+   "x": 100.0,
+   "y": 0.10822048593392078,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbon",
+   "x": 316.22776601683796,
+   "y": 0.12054583487914097,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbon",
+   "x": 1000.0,
+   "y": 0.03650556825732317,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbk",
+   "x": 100.0,
+   "y": 0.4796879007315552,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbk",
+   "x": 316.22776601683796,
+   "y": 0.10222505738276011,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbk",
+   "x": 1000.0,
+   "y": 0.02044454317346954,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbks",
+   "x": 100.0,
+   "y": 0.3460406350408687,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbks",
+   "x": 316.22776601683796,
+   "y": 0.049034398774701046,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbks",
+   "x": 1000.0,
+   "y": 0.03153099573441478,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "arms": {
+  "vb": {
+   "label": "target $V/B$",
+   "color": "blue",
+   "marker": "o"
+  },
+  "vbon": {
+   "label": "$V/B$, 10-bit matmul",
+   "color": "grey",
+   "marker": "v"
+  },
+  "vbk": {
+   "label": "target $V/(BK)$",
+   "color": "vermillion",
+   "marker": "s"
+  },
+  "vbks": {
+   "label": "target $V/(BK_{\\rm soft})$",
+   "color": "green",
+   "marker": "^"
+  }
+ },
+ "process": "$e^+e^-\\to c\\bar c g$",
+ "xlabel": "training events $D_{\\rm train}$",
+ "ylabel": "$\\mathrm{med}\\,|\\ln(|V|_{\\rm pred}/|V|_{\\rm true})|$",
+ "xscale": "log",
+ "yscale": "log",
+ "legend": "lower left",
+ "room": true,
+ "out": "/home/joaquin/work/FA/analysis/loop_r/figs/m3c_med_vs_D_v4_epem_ccxg_nlo"
+}

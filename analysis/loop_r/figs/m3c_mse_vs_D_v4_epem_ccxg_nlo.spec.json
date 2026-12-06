@@ -1,0 +1,143 @@
+{
+ "kind": "metric",
+ "records": [
+  {
+   "arm": "vb",
+   "x": 100.0,
+   "y": 0.5039182420355002,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vb",
+   "x": 316.22776601683796,
+   "y": 0.4274706714073207,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vb",
+   "x": 1000.0,
+   "y": 0.11286617824859996,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbon",
+   "x": 100.0,
+   "y": 0.45571320120346065,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbon",
+   "x": 316.22776601683796,
+   "y": 0.37523381424067886,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbon",
+   "x": 1000.0,
+   "y": 0.12589338488319013,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbk",
+   "x": 100.0,
+   "y": 0.9052319708251876,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbk",
+   "x": 316.22776601683796,
+   "y": 0.20445540954675118,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbk",
+   "x": 1000.0,
+   "y": 0.06866034057531319,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbks",
+   "x": 100.0,
+   "y": 0.6556638516556293,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbks",
+   "x": 316.22776601683796,
+   "y": 0.13340983627511002,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbks",
+   "x": 1000.0,
+   "y": 0.07785740804723303,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "arms": {
+  "vb": {
+   "label": "target $V/B$",
+   "color": "blue",
+   "marker": "o"
+  },
+  "vbon": {
+   "label": "$V/B$, 10-bit matmul",
+   "color": "grey",
+   "marker": "v"
+  },
+  "vbk": {
+   "label": "target $V/(BK)$",
+   "color": "vermillion",
+   "marker": "s"
+  },
+  "vbks": {
+   "label": "target $V/(BK_{\\rm soft})$",
+   "color": "green",
+   "marker": "^"
+  }
+ },
+ "process": "$e^+e^-\\to c\\bar c g$",
+ "xlabel": "training events $D_{\\rm train}$",
+ "ylabel": "MSE$(\\ln|V|)$",
+ "xscale": "log",
+ "yscale": "log",
+ "legend": "lower left",
+ "room": true,
+ "out": "/home/joaquin/work/FA/analysis/loop_r/figs/m3c_mse_vs_D_v4_epem_ccxg_nlo"
+}

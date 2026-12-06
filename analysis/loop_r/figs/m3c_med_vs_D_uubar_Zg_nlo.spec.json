@@ -1,0 +1,143 @@
+{
+ "kind": "metric",
+ "records": [
+  {
+   "arm": "vb",
+   "x": 100.0,
+   "y": 0.015572632301483145,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vb",
+   "x": 316.22776601683796,
+   "y": 0.009315083763030493,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vb",
+   "x": 1000.0,
+   "y": 0.0007561560190156675,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbon",
+   "x": 100.0,
+   "y": 0.021074999487850018,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbon",
+   "x": 316.22776601683796,
+   "y": 0.005858898543862278,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbon",
+   "x": 1000.0,
+   "y": 0.0006639038483241242,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbk",
+   "x": 100.0,
+   "y": 0.015789864822998267,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbk",
+   "x": 316.22776601683796,
+   "y": 0.006023297845591536,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbk",
+   "x": 1000.0,
+   "y": 0.0013939041968186513,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbks",
+   "x": 100.0,
+   "y": 0.008360684795574684,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbks",
+   "x": 316.22776601683796,
+   "y": 0.0009694541241881689,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "vbks",
+   "x": 1000.0,
+   "y": 0.001504872657645175,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "arms": {
+  "vb": {
+   "label": "target $V/B$",
+   "color": "blue",
+   "marker": "o"
+  },
+  "vbon": {
+   "label": "$V/B$, 10-bit matmul",
+   "color": "grey",
+   "marker": "v"
+  },
+  "vbk": {
+   "label": "target $V/(BK)$",
+   "color": "vermillion",
+   "marker": "s"
+  },
+  "vbks": {
+   "label": "target $V/(BK_{\\rm soft})$",
+   "color": "green",
+   "marker": "^"
+  }
+ },
+ "process": "$u\\bar u\\to Zg$",
+ "xlabel": "training events $D_{\\rm train}$",
+ "ylabel": "$\\mathrm{med}\\,|\\ln(|V|_{\\rm pred}/|V|_{\\rm true})|$",
+ "xscale": "log",
+ "yscale": "log",
+ "legend": "lower left",
+ "room": true,
+ "out": "/home/joaquin/work/FA/analysis/loop_r/figs/m3c_med_vs_D_uubar_Zg_nlo"
+}
