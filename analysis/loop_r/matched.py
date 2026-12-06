@@ -49,7 +49,13 @@ WC, NC = (585.0, 605.0), ((545.0, 585.0), (605.0, 645.0))        # its control, 
 
 def tag(step, arm, proc, k, s):
     st = STEPS[step].get("arm_step", {}).get(arm, step)
-    return f"runs__lr_m{st(proc, k, s) if callable(st) else st}_{arm}_{proc}_d{k}_s{s}"
+    t = f"runs__lr_m{st(proc, k, s) if callable(st) else st}_{arm}_{proc}_d{k}_s{s}"
+    return t + "_r2" if t[6:] in R2 else t
+
+
+# step 13 reruns resubmitted under new dirs: the quota-killed attempts' partial dirs blocked the old names
+R2 = {f"lr_m13_vbthr_uubar_ddbar_qcdborn_nlo_{c}" for c in ("d6_s42", "d6_s44", "d7_s42", "d7_s43", "d7_s44",
+                                                          "d8_s42", "d8_s43", "d8_s44")}
 
 
 def dot(a, b):

@@ -1,0 +1,1 @@
+sweep/sweep_config_ltumk_shstd_scrvbthr_uubar_ddbar_qcdborn_nlo_d6.yaml lr_m13_vbthr_uubar_ddbar_qcdborn_nlo_d6_s42_r2 8000 training.lr=0.002927434159170257 training.batchsize=125 seed=42
