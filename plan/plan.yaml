@@ -91029,8 +91029,7 @@ entries:
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
-    '3': detached driver lr_kfac_partC_short_drive2 (12 K-arm lr searches d4-d6, D839; Jean Zay allowed); TF32-off V/B control
-      evals FA-ccin2p3-ffe4b761 FA-ccin2p3-76db4299 FA-ccin2p3-b63fded8 FA-ccin2p3-4031cfca FA-ccin2p3-5dbb5742 FA-ccin2p3-436da282
+    '3': detach lr_kfac_partC_short_drive3
     '2': detached driver kmix_short_drive2 (9 K_mix lr searches d4-d6, D839; Jean Zay allowed since 2026-12-06 ~05:00); TF32-off
       V/B control evals FA-ccin2p3-80deba3b FA-ccin2p3-c78124e8 FA-ccin2p3-3c820de1 FA-ccin2p3-7592cbe5 FA-ccin2p3-73ca6582
       FA-ccin2p3-01cd74b4 FA-ccin2p3-1978243e FA-ccin2p3-de5e7444 FA-ccin2p3-71e81dd6 FA-ccin2p3-0bd3f16f FA-ccin2p3-e0eca7cb
@@ -91051,7 +91050,7 @@ entries:
     '12': '2026-12-05T18:13:19+00:00'
     '5': '2026-12-05T17:13:50+00:00'
     '13': '2026-12-06T07:08:17+00:00'
-    '3': '2026-12-06T03:57:07+00:00'
+    '3': '2026-12-06T09:00:45+00:00'
     '2': '2026-12-06T03:57:04+00:00'
     '14': '2026-12-06T03:59:26+00:00'
     '15': '2026-12-06T08:38:10+00:00'
