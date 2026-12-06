@@ -90379,6 +90379,69 @@ entries:
       cells, bar mean r < -mean s (s 0.83-1.09). Rates come from the same-setup V/B trials FA-ccin2p3-bb95b195 and -6cc73834.
       CC disk has 95 G free against MB per trial. Prior: no K_mix in results.tex. Part (b), the TF32-off V/B reruns at Part
       A''s bests, seed 42, waits on nothing and passes as designed: re-record it unchanged.'
+  - at: '2026-12-06T02:24:41+00:00'
+    question: 'Revision 1 after the design reviewer''s FIX of ~03:30 (D839 short-first order not answered; no end time against
+      the queue). (a) Step 2''s next attempt (feature rule: the same sweep, best against best), with K_mix, at the short training
+      lengths first (D839, ''The searches should be in the shorter runs, so we can quickly get a result and decide'', covering
+      the V/(BK) arm of loop_r): on u u~ -> d d~ (QCD Born), u u~ -> Z Z and g g -> t t~ one-loop at D_train 10^2, 10^2.5,
+      10^3 (d4-d6), does training on T = V/(B K_mix), K_mix = sqrt(1+U^2) with Coulomb and Sudakov unswitched and double-log
+      and forward switched (data.target_loop_factor_switch=[dl,fwd]; D838 ''You just said you were actively changing K, so
+      what sense does it make to decide now to drop it or search.''), at its own lr-search best, beat plain V/B at its best
+      on med|ln(V_pred/V_true)|, bulk and per region? Released by Joaquin 2026-12-06 02:08 (''why are you in the same message
+      saying that something is under the limit that I approved and then asking for permission to send it?'') under D824/D825.
+      d7/d8 (16000 steps) go only after this read and Joaquin''s decision on it (D839). (b) Step 3 Part C''s precision-matched
+      control: Part A''s V/B best HPs rerun at TF32 off, seed 42, at d4-d6 on u u~ -> Z g and e+e- -> c c~ g (Part C itself
+      now runs d4-d6 only under D839, driver lr_kfac_partC_short_drive since ~03:24); Part A trained with TF32 on (before
+      5465c2b5f).'
+    prior: 'Step 2 at the V/B HPs (matched_step2.json @32ec393b7, TF32 on): unswitched V/(BK) vs V/B pooled mean ln ratio
+      d d~ -0.03 vs s 0.83, Z Z +0.95 vs 1.05, t t~ -0.34 vs 1.09, all level. Step 12 float64 pairs at 10^4 (pairs_step2d.json
+      @128e4f4d7): d d~ r +0.03 s 0.30 level, Z Z +0.56 s 0.18 K hurts, t t~ +0.42 s 0.73 level. KIT ladder (kit_ladder_step12.json
+      @a77fabaea): K helps at every setting. K_mix truth read (kcorr_read.json @2be028d64): sd(ln|T|) V/B -> V/(BK_mix) KIT
+      0.249 -> 0.100, g g -> t t~ 0.620 -> 0.631, d d~ 1.140 -> 1.103, Z Z 0.585 -> 0.452 (unswitched 0.637). No trained K_mix
+      run (searched docs/results.tex for K_mix, kmix, target_loop_factor_switch, switched K, V/(BK; plan show loop_r; site
+      decisions D838, D839). Design of ~03:25 (all of d4-d8) got FIX for D839; design 20 (B) got FIX on run times and waves
+      (both taken).'
+    measure: 'Per run, med|ln(V_pred/V_true)| on the 5000 test events from tools/eval_delta.py preds_test.npz (scripts/job_eval_delta.sh
+      per rerun, afterok), read by matched.py collect/read (a read step for arms vbkmix and the TF32-off V/B control added
+      before the read). (a) Per process and D in d4-d6: r_D = ln(3-seed median of the K_mix best rerun / 3-seed median of
+      the TF32-off V/B best rerun), s_D the larger arm''s ln(max/min); pooled over the 3 D: mean r against mean s (matched.py
+      compare), in the bulk and in part 1''s limit bins (forward L, beta, sqrt(s_hat) equal-count regions); val_loss_no_reg
+      beside it. (b) Part C read r_D = ln(best_K,D / best_VB,D) at seed 42 with the TF32-off V/B rerun as best_VB, the TF32-on
+      Part A best drawn beside. Figures: med|ln| against D_train per arm (bulk and regions), per-region errors at d4 and d6,
+      true-against-predicted kinematic distributions with ratio panels.'
+    check: 'At the V/B HPs the K arm differed from V/B by up to 17.6x (Z Z d4) and 0.22x (t t~ d4) (matched_step2.json): the
+      measure moves with the target at the short cells themselves. K_mix is not unswitched K: Z Z spread 0.637 -> 0.452, K
+      median 1.33 vs 2.92 (kcorr_read.json). Launch path: one CPU job on CC before the searches, scripts/job_config_smoke_cpu.sh
+      sweep/sweep_config_ltumk_shstd_scrvbk_uubar_ZZ_nlo_d6.yaml 2 (2000 events, batch 64; composition, model build, forward
+      and backward with K_mix); pass = SMOKE_EXIT 0 and the ''target_loop_factor: ... K min/median'' log line with median
+      near K_mix''s 1.33 and away from unswitched 2.92. No GPU smoke (no CUDA code, D395/D734). (b) is Part A''s config at
+      its best HPs with allow_tf32 false (config default): no launch-path change.'
+    fixed: '(a) The 9 configs sweep/sweep_config_ltumk_shstd_scrvbk_{uubar_ddbar_qcdborn_nlo,uubar_ZZ_nlo,gg_ttbar_nlo}_d{4,5,6}.yaml
+      @527ab1a2d: each V/B baseline search copied whole (space, lr window as widened, batch choices, n_trials 16 as its sibling,
+      t_steps 2816/4576/8000, DyHPO seed) plus data.target_loop_factor, _forward, _switch=[dl,fwd], diagram_skip_loop_lines=false
+      and allow_tf32=false (diffed by the reviewer). d7/d8 configs exist and are not sent. Layout: sweep/drive.py --sites
+      ccin2p3 lxplus (Jean Zay WORK file quota full), waves 3,7,6, no --parallel, trial wall from cluster.time, --disk-gb
+      0.05. Work per trial on CC V100 (0.096-0.102 s/step, FA-ccin2p3-bb95b195, -6cc73834, +2 min): d4 0.11, d5 0.16, d6 0.26
+      h; a search is 3 waves, ~0.8 h of work at d6. End time against the queue: site pick at ~03:20 gave CC only, 0 free GPUs,
+      ~35 h wait now, lxplus unverified; so the searches end ~36-38 h after submission on CC, ~1 h if Jean Zay''s quota frees
+      and drive.py moves the trials there (its repick); the best reruns and controls add one wave (~0.3 h of work) after that.
+      Best reruns: K_mix best lr and batch per cell, seeds 42/43/44 (matched_runs.py, scripts/job_seed_batch.sh, one run per
+      job), eval_delta afterok. (b) Part A''s 6 lr_kfac_scrvb_{uubar_Zg_nlo,v4_epem_ccxg_nlo}_d{4,5,6} bests (kfac_bests),
+      seed 42, TF32 off, chunk format of lr_m3_vb_*. Disk ~5 MB a run with eval, pools in memory.'
+    control: '(a) The V/B baselines'' best HPs at TF32 off, 3 seeds, d4-d6: lr_m2t_vb_* (18 chunks of Z Z and t t~, not yet
+      run) and lr_m5_vb_* for d d~ (run, step 5). TF32-on lr_m2_vb_* drawn beside, not compared (D830). (b) is itself step
+      3 Part C''s control.'
+    seeds: 'Search trials: config seed 42. Best reruns and controls: 42, 43, 44 (step 2''s cells). (b): 42, as Part C''s read.'
+    outcome: '(a) Per process over d4-d6: YES when pooled mean r < -mean s in the bulk and no region worse beyond s; NO when
+      bulk mean r > +mean s or a region worse beyond s with the bulk not better; level otherwise. Either way the read and
+      its figures go to Joaquin, who decides the d7/d8 searches (D839); a YES feeds step 10 for that process. (b) Part C''s
+      passed outcome is read against the TF32-off control; where TF32-off and TF32-on V/B bests differ beyond Part B''s mean
+      s, that pool''s read is stated against the TF32-off control only. Cost (CC rates): (a) 144 trials 25.4 GPU-h + 18 controls
+      3.2 + 27 K_mix reruns 4.8 + 45 evals 2.3: ~36 GPU-h; (b) 6 runs ~1.6 GPU-h. Under D824/D825''s 100 per task.'
+    sources: 'Bar s: matched.py compare (step 2''s passed design). Feature rule: CLAUDE.md. Short first: D839. K_mix: D838,
+      finding 2026-12-05T15:37 (5a8cb1791). TF32 off: D829; not redone: D830. Budget: D824, D825; release: Joaquin 2026-12-06
+      02:08. Waves: sweep/ordering.py wave_sizes. Rates: FA-ccin2p3-bb95b195, -6cc73834. Queue: site pick FA --jobs 60 at
+      ~03:20 2026-12-06.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
