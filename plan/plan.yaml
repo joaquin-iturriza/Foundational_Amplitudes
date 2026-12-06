@@ -91543,7 +91543,8 @@ entries:
       K_L read)
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
     '15': read done (findings 2026-12-06); its branches are steps 16 and 17
-    '16': FA-jeanzay-421d3db9 FA-jeanzay-4312769c FA-jeanzay-f213ad6d FA-jeanzay-8445d3cb
+    '16': detach m16_submit (120 runs + their eval_delta, notes 'loop_r step 16 ...', log ~/.local/share/ccorch/detached/20261206-165421_m16_submit.log);
+      then wait on the evals and read matched.py collect|read|plot --step 16 / 16s
     '17': detach kl_lr_search (drive.py over the 12 step 17 configs, pid 1737373, log ~/.local/share/ccorch/detached/20261206-161812_kl_lr_search.log);
       then the 36 best reruns at seeds 42-44 with eval_delta and matched.py read
   step_waits_at:
@@ -91562,7 +91563,7 @@ entries:
     '2': '2026-12-06T14:02:32+00:00'
     '14': '2026-12-06T03:59:26+00:00'
     '15': '2026-12-06T14:28:08+00:00'
-    '16': '2026-12-06T15:30:17+00:00'
+    '16': '2026-12-06T15:54:30+00:00'
     '17': '2026-12-06T15:18:20+00:00'
   targets:
   - batch: part1_read
