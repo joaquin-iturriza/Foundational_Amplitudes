@@ -38917,6 +38917,12 @@ entries:
     units: null
     start: '2026-12-06T23:19:04+00:00'
     at: '2026-12-06T23:19:04+00:00'
+  - batch: mc_ycut
+    wall_h: 0.5
+    jobs: 4
+    units: null
+    start: '2026-12-06T23:32:45+00:00'
+    at: '2026-12-06T23:32:45+00:00'
   step_why:
     25:
       feeds: the entry's write-up, required before plan done (fa-results-notes)
