@@ -77574,6 +77574,61 @@ entries:
       per eval (FA-jeanzay-3262f0a6); ~1 GB disk against 400 TB free on Jean Zay and 95 GB on CC. Searched: val_total, val_total_rebuilt,
       sign head selection, sign_loss_weight, objective: val_total, totsel, BCE in results.tex, the plan entry and site decisions;
       results.tex ~15250 (6939d77) and ~6729 are now named.'
+  - at: '2026-12-06T03:01:58+00:00'
+    question: 'Step 39 (D844 ''We need to understand why nothing is transfering here in this example''), wave 1: (a) does
+      the fine-tune from the one-loop 2->2 parent ltu_pre_vb_L22 to one-loop u u~ -> d d~ g stay at the constant-predictor
+      level at D_train 10^2 and fall behind scratch at 10^2.5 because layer-wise lr decay (fine_tune.layer_decay 0.9: the
+      lowest of 8 blocks trains at 0.9^8 = 0.43 of the top lr, fine_tune.py:254) keeps the trunk near the parent? (b) is the
+      parent itself well trained on its own five one-loop 2->2 pools?'
+    prior: 'Searched docs/results.tex (sec:uuddg-mse, sec:transfer, par:ftm_zng4g), the entry''s findings and site decisions
+      (D782, D820, D831, D837, D840, D844) for layer_decay, LLRD, zero-shot and the parent''s quality. (1) sec:uuddg-mse (D837/D840):
+      with mu on MSE, scratch beats the fine-tune at 10^2 (0.364 vs 0.582 med|ln(|V_pred|/|V_true|)|) and 10^2.5 (0.159 vs
+      0.235), level at 10^3. (2) Finding 2026-12-06 (this turn, uuddg_read.py profile @a336f453f): the parent''s zero-shot
+      validation mu-MSE 1.00-1.50 against 1.00-1.06 for a constant; the best constant gives test med|ln| 0.628; the 10^2 NLL
+      fine-tune predicts a flat ln|V/B| in E_g/sqrt(s_hat), the soft-gluon rise (true 3.49 in the softest decile against 1.65-1.81)
+      unlearned; 35% of test events lie below the 2->2 pools'' smallest invariant 0.05 s_hat. (3) layer_decay 0.9 is the default
+      since D687 (config/default.yaml:281), never varied on this entry (grep layer_decay sweep/sweep_config_ltumk_*: 0.9 in
+      every fine-tune config). (4) par:ftm_zng4g (results.tex ~10380) studied why a Z+4g fine-tune ends above scratch: lr
+      and the momentum rescale, not LLRD. (5) The parent''s own per-process test error was never read (no eval_delta of ltu_pre_vb_L22
+      in the entry''s runs; finding 2026-12-04T18:46 reads only its parent_shared mu 1.895, sigma 1.203).'
+    measure: 'Test median |ln(|V_pred|/|V_true|)| on the 5000 u u~ -> d d~ g test events (V/B prediction times the exact Born;
+      transfer_read.measures through uuddg_read.py, which gains the arm ftLvbmseNoLLRDsrch), seed median with min and max
+      over seeds 42-44 of the search''s first-8 best; MSE(ln|V|), wrong-sign share and the profile of med ln|V/B| per E_g/sqrt(s_hat)
+      decile beside it. (b): med|ln(|V_pred|/|V_true|)| per process on the parent''s own five test pools (tools/eval_delta.py
+      on runs/ltu_pre_vb_L22/trial_0000).'
+    check: 'The measure separates fine-tune setups at these D by more than the seed band: MSE scratch against MSE fine-tune
+      0.364 vs 0.582 (ratio 1.60 against band 1.29) at 10^2 and 0.159 vs 0.235 (1.48 against 1.44) at 10^2.5 (data/uuddg_read.json).
+      The lr search moves training.lr x lr_scale only, so with LLRD the trunk''s lower blocks stay at 0.43-0.9 of every searched
+      top lr: a change the search cannot reproduce. Launch path: the configs differ from the D837 ftLvbmsesrch configs, which
+      ran clean (24 trials + 6 reruns COMPLETED), only in sweep_name, seed and fine_tune.layer_decay 1.0 (diff of sweep_config_ltumk_shstd_ftLvbmse{srch,NoLLRDsrch}_*_d4/d5.yaml
+      @f9d177a94); 1.0 is the documented no-decay value of an existing key (config/default.yaml:281, fine_tune.py:254), so
+      no new launch path (no CPU check). eval_delta on a multi-process parent run: the path of every test read of the entry.'
+    fixed: Parent ltu_pre_vb_L22 trial_0000 best checkpoint, target V/B with parent_shared stats, recipe transfer_probe_uubar_ddbarg_qcdborn_nlo
+      (mixture pools), mu on MSE then the sigma stage (heterosc_mu_only, heterosc_select mu_mse), TF32 off (D829), steps 2816
+      at 10^2 and 4576 at 10^2.5 (D836/D840 short lengths), the 8-trial lr + batch search space of ftLvbmsesrch (lr law fine-tune
+      window, batch 12 or 50 at d4), lgatr_slim 8 blocks, MuonAdamW, data.diagram_skip_loop_lines from the parent. Only fine_tune.layer_decay
+      differs (0.9 -> 1.0).
+    control: The default MSE fine-tune search ltumk_shstd_ftLvbmsesrch (layer_decay 0.9) at d4, d5, seeds 42-44 (0.582 [0.559,
+      0.722], 0.235 [0.218, 0.257]) and the MSE scratch search ltumk_shstd_scrvbmsesrch (0.364 [0.347, 0.395], 0.159 [0.154,
+      0.221]), same steps, search and test set (data/uuddg_read.json); for (b) the 2->2 V/B fine-tunes of the same family
+      at 10^4 (u u~ -> d d~ ftTLvb 16k, 3-seed median 3.23e-4, finding 2026-12-04T06:21) as the level a well-trained model
+      reaches on u u~ -> d d~ with 10^4 events.
+    seeds: 'Search at seed 42 (8 trials, 3 start-up + 3 + 2 guided, D633 ''multiple seeds''); its first-8 best rerun at seeds
+      43 and 44, as the control cells (D837 step 29). Parent eval: its one run (seed 42).'
+    outcome: 'Per D_train, r = NoLLRD 3-seed median / default fine-tune 3-seed median of med|ln|, against the band = the larger
+      of the two cells'' seed max/min (uuddg_read.py comparisons). YES (LLRD holds the fine-tune back) at a D where 1/r >
+      band; then also against scratch (does it reach scratch). NO where r is within the band or the NoLLRD arm is worse. (b)
+      the parent''s u u~ -> d d~ med|ln| above the 10^4 fine-tune''s 3-seed max (from transfer_read_shstd.json) or any of
+      its own pools above 10x that process''s 10^4 fine-tune level: the parent is poorly trained (a cause; retrain before
+      reading transfer); else not a cause. Either way the result goes to Joaquin with the profile and curve figures; NO +
+      parent good -> step 40 (the parent with a one-loop 2->3 soft-gluon process). Cost: 16 trials + 4 reruns, d4 ~0.12 h
+      and d5 ~0.17 h each on one GPU (2816 / 4576 steps at ~0.09 s/step, finding 2026-12-01T22:35, plus sigma stage and eval;
+      JZ D837 d6 trials 15-24 min wall at 8000 steps), ~3 GPU-h; parent eval ~0.1 GPU-h; on CC and lxplus (Jean Zay WORK quota
+      full). Disk ~10 MB per run, ~0.3 GB, CC /sps 95 GB free (2026-12-05 df).'
+    sources: 'band <- the two cells'' measured 3-seed max/min (data/uuddg_read.json, the uuddg_read.py rule of D820/D837);
+      parent poorly trained bar <- the measured 10^4 u u~ -> d d~ V/B fine-tune 3-seed max (transfer_read_shstd.json) and
+      10x for the other pools (a generous margin of ours: the parent has 5x the events of a 10^4 cell, so it should sit at
+      or below it); seeds <- D633, D837 step 29; short lengths <- D836, D840; budget <- D824/D825 (under 100 GPU-h per task)'
   step_waits: {}
   targets:
   - batch: ltuudd_vob_born
