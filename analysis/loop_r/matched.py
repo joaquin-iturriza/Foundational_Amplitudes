@@ -256,6 +256,7 @@ ARM = {"vb": {"label": r"target $V/B$", "color": "blue", "marker": "o"},
        "vbks": {"label": r"target $V/(BK_{\rm soft})$", "color": "green", "marker": "^"},
        "vbkmix": {"label": r"target $V/(BK_{\rm mix})$", "color": "vermillion", "marker": "s"},
        "vbon": {"label": r"$V/B$, 10-bit matmul", "color": "grey", "marker": "v"},
+       "vbkl": {"label": r"target $V/(BK_L)$", "color": "vermillion", "marker": "s"},
        "vbthr": {"label": r"$V/B$, input $s_{t\bar t}-4m_t^2$", "color": "green", "marker": "D"}}
 # region variable -> (axis label, drawn as log10 of it)
 RVAR = {"sqrt_shat": (r"$\sqrt{\hat s}$ [GeV]", False),
