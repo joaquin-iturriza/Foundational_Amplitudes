@@ -91296,6 +91296,16 @@ entries:
       Jean Zay''s free disk at submission; no memmap cache.'
     sources: 'Scope: D854 (iterate on K until something works). Budget: D824. TF32: D829. Presentation: D853. Bar: 2 SE of
       the paired mean, the measured noise of step 15''s paired read on these cells (SE 0.065-0.25).'
+    passed_at: '2026-12-06T15:27:50+00:00'
+    reviewer: 'Rev 1 (15:27) re-checked against the FIX: Z Z resolution stated (2 SE 0.51 from step 15''s paired SE 0.25;
+      level there reported as not resolved, extra seeds asked of Joaquin, not added); outcome per pool with NO and level both
+      going to that arm''s own lr search (feature rule). Check 2: step 15''s target change at fixed HPs moved the bulk median
+      +0.43 SE 0.065 (d d~) and -0.37 SE 0.15 (g g), matched_step15.json. Check 3: 2 SE bars d d~ 0.13, Z g 0.16, c c~ g 0.22
+      against expected moves -0.22 to -2.2. 120 run lines at 37e86ba95 differ from the controls only by target_loop_subtract
+      and the U-shaping keys; transfer_read matches offset runs in T space (self-check in code); HETEROSC, float32, TF32 off;
+      Jean Zay 4.8T free; ~40 GPU-h under D824. Check 5 terms: subtract, V/B - U, additive, offset, minus U, target_loop_subtract,
+      T_U, T_line in results.tex; subtract in plan.yaml; subtract/additive in decisions: none on this question. Stale sentence
+      to correct in prior: it still says Z Z runs T_U only.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
