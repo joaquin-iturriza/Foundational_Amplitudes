@@ -1,0 +1,1 @@
+sweep/sweep_config_lr_kfac_scrvb_uubar_Zg_nlo_d6.yaml lr_m16s_vbsu_uubar_Zg_nlo_d6_s44 8000 training.lr=0.0027946910876552916 training.batchsize=31 seed=44 data.target_loop_subtract=U data.target_loop_factor_forward=true data.target_loop_factor_soft_x0=0.7

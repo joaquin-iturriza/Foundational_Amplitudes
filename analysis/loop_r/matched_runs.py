@@ -14,6 +14,8 @@ BESTS = os.path.join(ROOT, "analysis/loop_transfer_uudd/data/vb_widened_bests.js
 SEEDS = (42, 43, 44)
 KL = ["data.target_loop_factor=true", "data.target_loop_factor_forward=true", "data.target_loop_factor_soft_x0=0.7",
       "data.target_loop_line=true"]
+SU = ["data.target_loop_subtract=U", "data.target_loop_factor_forward=true", "data.target_loop_factor_soft_x0=0.7"]
+SL = ["data.target_loop_subtract=line", "data.target_loop_factor_forward=true", "data.target_loop_factor_soft_x0=0.7"]
 STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step 5's control too
     "2": (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"),
           {"vb": [], "vbk": ["data.target_loop_factor=true", "data.target_loop_factor_forward=true"]}),
@@ -44,8 +46,13 @@ STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step
     # K_mix, TF32 off and the loop-line masks are in the search configs' fixed_params, so the arm adds no override
     "2m": (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vbkmix": []}),
     # the TF32-off V/B controls of Z Z and g g -> t t~ at d7, d8 (lr_m2t_vb covers d4-d6)
-    "15c": (("uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vb": []}),
+    "15c": (("uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vb": []}),    # step 16 (step 14 part B's subtraction): T = V/B - U (vbsu) and T = V/B - (c + sum_k a_k U_k) (vbsl, fitted on the
+    # run's train rows), U as step 15's (forward logs, soft current at x0 = 0.7 on the q q~ g Borns), at each V/B cell's
+    # best HPs, d4-d8; the line arm skips Z Z (its truth proxy read worse, kterms_forms.json); controls as step 15's
+    "16": (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"), {"vbsu": SU, "vbsl": SL}),
+    "16s": (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), {"vbsu": SU, "vbsl": SL}),
 }
+EXCL = {("16", "vbsl", "uubar_ZZ_nlo")}   # (step, arm, process) not run
 
 
 KONLY = {"2d": (8,), "3t": (4, 5, 6), "2m": (4, 5, 6), "15c": (7, 8)}   # steps run at some D_train only (3t: the short cells first, D839; 15c: d7, d8)
@@ -143,7 +150,7 @@ a = ap.parse_args()
 procs, arms = STEPS[a.step]
 os.makedirs(a.out, exist_ok=True)
 n = 0
-BEST_SRC = {"3": lambda: kfac_bests(a.only), "3t": lambda: kfac_bests(a.only), "15s": lambda: kfac_bests(a.only),
+BEST_SRC = {"3": lambda: kfac_bests(a.only), "3t": lambda: kfac_bests(a.only), "15s": lambda: kfac_bests(a.only), "16s": lambda: kfac_bests(a.only),
             "13": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbthr_*.yaml", "scrvbthr"),
             "2m": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbk_*_d[456].yaml", "scrvbk")}
 for b in (BEST_SRC[a.step]() if a.step in BEST_SRC else json.load(open(BESTS))):
@@ -152,6 +159,8 @@ for b in (BEST_SRC[a.step]() if a.step in BEST_SRC else json.load(open(BESTS))):
     cfg = "sweep/sweep_config_%s.yaml" % b["sweep"]
     steps = yaml.safe_load(open(os.path.join(ROOT, cfg)))["fidelity_schedule"]["t_steps"][0]
     for arm, ovr in arms.items():
+        if (a.step, arm, b["target"]) in EXCL:
+            continue
         for s in SEEDS_OF.get(a.step, SEEDS):
             if (a.step, arm, s, b["k"]) in SKIP:
                 continue

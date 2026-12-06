@@ -42,6 +42,11 @@ STEPS = {"2": {"procs": ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nl
                 "arm_step": {"vb": lambda p, k, s: "5" if p.startswith("uubar_dd") else "2t" if k <= 6 else "15c"}},
          "15s": {"procs": ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), "arms": ("vb", "vbkl"), "pairs": (("vbkl", "vb"),),
                  "arm_step": {"vb": lambda p, k, s: "3t" if s == 42 and k <= 6 else "15s"}}}
+# step 16 (subtraction target): T = V/B - U and V/B - (c + sum_k a_k U_k) against step 15's V/B controls, d4-d8
+STEPS["16"] = {"procs": ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"), "arms": ("vb", "vbsu", "vbsl"),
+               "pairs": (("vbsu", "vb"), ("vbsl", "vb")), "arm_step": STEPS["15"]["arm_step"]}
+STEPS["16s"] = {"procs": ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), "arms": ("vb", "vbsu", "vbsl"),
+                "pairs": (("vbsu", "vb"), ("vbsl", "vb")), "arm_step": STEPS["15s"]["arm_step"]}
 OUT = os.path.join(HERE, "data", "matched_step%s.json")
 # step 3 Part C (designs of 2026-12-05 01:39 and 2026-12-06 02:24): each K arm's lr-search best trial (seed 42, d4-d6,
 # D839) against Part A's V/B best rerun at TF32 off (lr_m3t_vb, seed 42); Part B's TF32-on V/B seed-42 run (lr_m3_vb)
@@ -257,6 +262,8 @@ ARM = {"vb": {"label": r"target $V/B$", "color": "blue", "marker": "o"},
        "vbkmix": {"label": r"target $V/(BK_{\rm mix})$", "color": "vermillion", "marker": "s"},
        "vbon": {"label": r"$V/B$, 10-bit matmul", "color": "grey", "marker": "v"},
        "vbkl": {"label": r"target $V/(BK_L)$", "color": "vermillion", "marker": "s"},
+       "vbsu": {"label": r"target $V/B-U$", "color": "green", "marker": "^"},
+       "vbsl": {"label": r"target $V/B-c-\sum_k a_kU_k$", "color": "vermillion", "marker": "s"},
        "vbthr": {"label": r"$V/B$, input $s_{t\bar t}-4m_t^2$", "color": "green", "marker": "D"}}
 # region variable -> (axis label, drawn as log10 of it)
 RVAR = {"sqrt_shat": (r"$\sqrt{\hat s}$ [GeV]", False),
