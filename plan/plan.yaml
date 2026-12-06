@@ -78989,6 +78989,26 @@ entries:
       Verdicts: scratch MSE better beyond the band at 10^2 (1.53 vs 1.35), 10^2.5 (2.41 vs 1.19) and 10^3 (1.13 vs 1.02; the
       MSE arm''s own spread there is 1.33, 0.0647-0.0859, so the 10^3 margin is within the MSE seeds'' scatter); pretrained
       within at all three (1.13 vs 1.16, 1.22 vs 1.26, 0.91 vs 1.17).'
+  - at: '2026-12-06T02:57:40+00:00'
+    text: '2026-12-06 ~04:30 CET (owner a27de999f4f4fe273), D844 ''why nothing transfers'' on one-loop u u~ -> d d~ g, read
+      from existing data only (uuddg_read.py profile @a336f453f, data/uuddg_curves.json, data/uuddg_read.json, transfer_read_uuddg.npz):
+      (1) zero-shot: the fine-tunes'' step-0 validation mu-MSE (standardized ln|V/B|) is 1.00-1.50 against 1.00-1.06 for scratch
+      at step 0 (a network outputting ~0 = the pooled mean): the one-loop 2->2 parent ltu_pre_vb_L22 predicts u u~ -> d d~
+      g no better than a constant. The best constant on test gives med|ln(|V_pred|/|V_true|)| 0.628; at D_train 10^2 the pretrained
+      NLL arm gives 0.657, pretrained MSE 0.582, scratch NLL 0.556, scratch MSE 0.364. (2) Where: med ln|V/B| per E_g/sqrt(s_hat)
+      decile, true 3.49 in the softest decile (x_g~0.09) falling to 1.65-1.81 for x_g>0.24; at 10^2 the pretrained NLL arm
+      is flat (1.76, 1.75, then 1.67-1.73): it learned none of the soft-gluon rise; scratch NLL 3.24, scratch MSE 3.35, pretrained
+      MSE 3.02 there; at 10^2.5 the pretrained NLL arm has the rise but sits 0.25-0.35 low in the hard deciles (1.33-1.42
+      against 1.65-1.73); at 10^3 all four arms lie on the truth. (3) NLL selection: pretrained 10^2 runs keep their checkpoint
+      at step 84-168 (scratch 392-448), where their validation mu-MSE is 0.73-0.89 against a later curve minimum 0.54-0.62.
+      On validation mu-MSE the pretrained NLL curves reach lower minima than scratch at 10^2.5 (0.20-0.22 vs 0.26-0.37) and
+      10^3 (0.054-0.065 vs 0.071-0.089), but on test med|ln| and MSE(ln|V|) the MSE-search scratch beats the MSE-search fine-tune
+      at 10^2 and 10^2.5 (med|ln| 0.364 vs 0.582, 0.159 vs 0.235; MSE 0.73 vs 1.27, 0.37 vs 0.49). (4) Overlap: 35.4% of the
+      5000 test events have their smallest invariant (final pairs and gluon-beam) below 0.05 s_hat, the smallest -t/s_hat
+      the massless 2->2 parent pools reach under |cos theta|<0.9; they carry 94% of sum|V| and their median ln|V/B| is 2.73
+      against 1.59 for the rest. The sum|V| ratio pred/true 0.18 at 10^2 (pretrained NLL, seeds 0.183-0.244) is this region.
+      Figure figs_uuddg/uuddg_profile_x_g (drawn while tools/plot.py had another agent''s uncommitted edit: redraw before
+      sending).'
   handoff:
     state: '2026-12-05 ~19:40 CET (owner a54366d6adec147ec, closing at ~280k). Nothing running and no next step (`plan leave-check
       loop_transfer_uudd`). The D837/D840 MSE search for u u~ -> d d~ g is written up in docs/results.tex sec:uuddg-mse (5275479ff;
