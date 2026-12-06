@@ -90361,6 +90361,24 @@ entries:
       (5a8cb1791). TF32 off: D829; not redone: D830. 100 GPU-h per task: D824, D825; release: Joaquin 2026-12-06 02:08. Waves:
       sweep/ordering.py wave_sizes. Rates: FA-ccin2p3-bb95b195, -6cc73834 (tools/job_wall_split.py). Jean Zay quota: main
       session 2026-12-06. Horizon 16000 at d7/d8: D760.'
+    fix_at: '2026-12-06T02:23:02+00:00'
+    fix: 'Checks 0, 7 and 12 (Joaquin''s order for these searches and when they finish): the design sends all 15 K_mix searches
+      at once, d4 to d8, with d7/d8 at 16000 steps (0.48 h trials, 2/3 of the 71.5 GPU-h), and cites no decision on their
+      order. D839 (2026-12-05 14:15, covers ''lr searches (MSE arm of loop_transfer_uudd, later the V/(BK) arm of loop_r):
+      run at the short training lengths first''), in his words ''The searches should be in the shorter runs, so we can quickly
+      get a result and decide''. His 02:08 message is about asking for permission under the budget. It does not lift D839.
+      Fix: send the short cells first (the d4-d6 searches, 2816/4576/8000 steps, trials 0.11-0.26 h; D840/D841 ''The small
+      training sets.'' is how he answered the same question for loop_transfer_uudd), with their best reruns and controls.
+      Read best against best there. The d7/d8 searches go only after that read and his decision, and the design says so. Also
+      state the end time against the queue, not only the work: site pick at ~03:20 gave CC only, about 35 h queue wait, and
+      3 sequential waves. Write down what that makes the short-cell read''s date. Everything else checked holds and can be
+      carried over unchanged. The configs @527ab1a2d differ from the V/B baselines (scrvb d4-d6, scrvb16k d7/d8) only in target_loop_factor,
+      _forward, _switch=[dl,fwd], diagram_skip_loop_lines=false and allow_tf32=false. n_trials is 16 like the siblings, waves
+      3,7,6, loss HETEROSC. The measure moves: matched_step2.json 3-seed bulk ratios K/VB Z Z d4 17.6, t t~ d4 0.215. K_mix
+      differs from unswitched K: kcorr_read.json Z Z sd 0.637 -> 0.452, K median 1.33 vs 2.92. Seeds: 3, as in the step-2
+      cells, bar mean r < -mean s (s 0.83-1.09). Rates come from the same-setup V/B trials FA-ccin2p3-bb95b195 and -6cc73834.
+      CC disk has 95 G free against MB per trial. Prior: no K_mix in results.tex. Part (b), the TF32-off V/B reruns at Part
+      A''s bests, seed 42, waits on nothing and passes as designed: re-record it unchanged.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
