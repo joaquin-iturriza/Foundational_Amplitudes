@@ -1,0 +1,1 @@
+sweep/sweep_config_lr_kfac_scrvb16k_uubar_Zg_nlo_d7.yaml lr_m15s_vbkl_uubar_Zg_nlo_d7_s43 16000 training.lr=0.006439088937056211 training.batchsize=24 seed=43 data.target_loop_factor=true data.target_loop_factor_forward=true data.target_loop_factor_soft_x0=0.7 data.target_loop_line=true
