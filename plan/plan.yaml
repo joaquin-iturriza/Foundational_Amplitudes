@@ -90838,7 +90838,8 @@ entries:
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
-    '13': detach m13_reruns_requeue (8 reruns + evals on Jean Zay), then their evals and FA-jeanzay-11d1fc4e
+    '13': FA-jeanzay-f6f55c76 FA-jeanzay-2ee6b011 FA-jeanzay-9ec36a4c FA-jeanzay-e4cf30f1 FA-jeanzay-f5b89192 FA-jeanzay-d5be265a
+      FA-jeanzay-0e9e1625 FA-jeanzay-a3c9a8b4 FA-jeanzay-11d1fc4e
     '3': detached driver lr_kfac_partC_short_drive2 (12 K-arm lr searches d4-d6, D839; Jean Zay allowed); TF32-off V/B control
       evals FA-ccin2p3-ffe4b761 FA-ccin2p3-76db4299 FA-ccin2p3-b63fded8 FA-ccin2p3-4031cfca FA-ccin2p3-5dbb5742 FA-ccin2p3-436da282
     '2': detached driver kmix_short_drive2 (9 K_mix lr searches d4-d6, D839; Jean Zay allowed since 2026-12-06 ~05:00); TF32-off
@@ -90858,7 +90859,7 @@ entries:
     '11': '2026-12-05T09:45:59+00:00'
     '12': '2026-12-05T18:13:19+00:00'
     '5': '2026-12-05T17:13:50+00:00'
-    '13': '2026-12-06T03:59:24+00:00'
+    '13': '2026-12-06T04:14:04+00:00'
     '3': '2026-12-06T03:57:07+00:00'
     '2': '2026-12-06T03:57:04+00:00'
     '14': '2026-12-06T03:59:26+00:00'
