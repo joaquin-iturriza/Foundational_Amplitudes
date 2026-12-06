@@ -293,3 +293,18 @@ def test_stale_alphas_only_wrong_length():
         assert "deleted stale_alphas: 1 entries" in out
         assert not os.path.exists(os.path.join(d, "a.alphas.npy")) and os.path.exists(os.path.join(d, "b.alphas.npy"))
         assert os.path.exists(os.path.join(d, "a.npy"))
+
+
+def test_listed_partial_run_dir_with_bang():
+    with tempfile.TemporaryDirectory() as t:
+        s, p, b = _tree(t)
+        runs = os.path.join(p, "runs")
+        for d in ("part/models", "other/models"):
+            os.makedirs(os.path.join(runs, d))
+            open(os.path.join(runs, d, "m.pt"), "w").write("x")
+        open(os.path.join(b, "scontrol"), "w").write("#!/bin/sh\necho StdOut=/nonexistent\n")
+        open(os.path.join(b, "squeue"), "w").write("#!/bin/sh\necho 1\n")
+        lst = os.path.join(t, "list.txt")
+        open(lst, "w").write("!runs/part\n")
+        _run(s, p, b, "--classes", "listed", "--list", lst, "--expect-gib", "listed=1")
+        assert not os.path.exists(os.path.join(runs, "part")) and os.path.exists(os.path.join(runs, "other"))
