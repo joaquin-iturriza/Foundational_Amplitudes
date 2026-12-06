@@ -90934,6 +90934,18 @@ entries:
     sources: 'Scope: D854; D824/D825 budget; D839 applies to searches only (the K_L lr search of the level branch); D829 TF32
       off; D853 presentation. Read: paired mean with 2 standard errors (a ~95% convention), its noise measured on steps 2/3
       above. Truth: kterms_forms.json @e0a9588c6. Step time: finding 2026-12-05T12:04.'
+    passed_at: '2026-12-06T04:24:30+00:00'
+    reviewer: 'Rev 2 of step 15 (K_L = sqrt(1+(c+aU)^2) against V/B at the V/B best HPs, d4-d8, 3 seeds, 5 pools). Checks
+      2 and 3: I recomputed the paired per-(D, seed) ln ratio from matched_step2/3.json, 15 pairs each: Z Z 0.98 SE 0.28,
+      d d~ 0.01 SE 0.20, g g 0.26 SE 0.20 (negative), Z g 0.17 SE 0.14 (negative), c c~ g 0.28 SE 0.13, as the design states.
+      The expected K_L effects (proxy x 1.6) of -0.87, -0.58 and -0.38 stand above 2 SE (0.56, 0.28, 0.26). Truth spreads
+      confirmed in kterms_forms.json @e0a9588c6. Matched control: the 15/15s/15c lines are the step 5, 2t and 3t lines plus
+      the K_L overrides; TF32 off by default; c and a fitted on train rows only and kept in the frozen stats (65342cd9d).
+      Level/NO leads to the K_L lr search at d4-d6, best against best (feature rule). Counts: 75 + 24 + 12 = 111 runs, the
+      seed-42 duplicate skipped, about 34 GPU-h under D824/D825. HETEROSC; same test events. Searched docs/results.tex for
+      loop_line, K_L, c+aU, least-squares line, kterms, paired: nothing; the prior covers steps 2, 3, 12 and 2d. Notes: the
+      paired read is not in matched.py yet and must be committed before any number is reported. The step time comes from d
+      d~ d8 (aca955b8); the limits leave about 2x margin and the first jobs re-read it.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
