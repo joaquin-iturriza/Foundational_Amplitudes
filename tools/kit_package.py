@@ -225,8 +225,9 @@ def _standalone(out, models):
             b = f["bulk_train/bulk"]
             N = b["momenta"].shape[0]
             assert n + N_VAL_STANDALONE <= N
-            for k, v in b.items():
-                g[f"bulk_train/bulk/{k}"] = np.concatenate([v[:n], v[N - N_VAL_STANDALONE:]])
+            for k, v in b.items():   # a grid-ordered file is cut through a permutation of all N rows: kept whole
+                g[f"bulk_train/bulk/{k}"] = v[:] if m["file"] in kh.GRID_ORDERED else \
+                    np.concatenate([v[:n], v[N - N_VAL_STANDALONE:]])
             t = f["bulk_test/bulk"]   # examples/: the first 5 bulk_test events, for the README's check
             os.makedirs(os.path.join(out, "examples"), exist_ok=True)
             for k, v in t.items():   # 5 events: log10_name reads the truth's dataset name from bulk_test/bulk

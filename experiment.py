@@ -2249,9 +2249,12 @@ class AmplitudeExperiment(BaseExperiment):
                             # kterms_forms.json: V/B = c + a U with c ~ U and a != 1, which sqrt(1 + U^2) drops)
                             _U = sum(np.broadcast_to(np.asarray(v, np.float64), (len(particles),)) for v in _parts.values())
                             if role == "train" and name not in self._loop_line:   # frozen stats keep theirs
-                                _A = np.column_stack([np.ones(len(_U)), _U])
+                                # only the rows the run trains on: with phase_space_on_pool the whole pool is loaded
+                                # here and cut to its first train_keep later, and no amplitude beyond them is read
+                                _n = train_keep or len(_U)
+                                _A = np.column_stack([np.ones(_n), _U[:_n]])
                                 self._loop_line[name] = [float(v) for v in
-                                                         np.linalg.lstsq(_A, amplitudes[:, 0], rcond=None)[0]]
+                                                         np.linalg.lstsq(_A, amplitudes[:_n, 0], rcond=None)[0]]
                             assert name in self._loop_line, f"data.target_loop_line: {name} has no train rows to fit c, a on"
                             _c, _a = self._loop_line[name]
                             _loopK = np.sqrt(1 + (_c + _a * _U) ** 2)[:, None]

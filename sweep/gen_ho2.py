@@ -26,7 +26,16 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 TPL = "ltumk_shstd_{arm}vb{k16}_gg_ttbar_nlo_d{k}"
-PRE = "${PROJECT_DIR}/runs/%s/trial_0000_r1/models/model_run0_best.pt"   # the parents reran into _r1 (run_trial.py:586-600) after the 2026-12-05 file-quota crash
+PRE = "${PROJECT_DIR}/runs/%s/%s/models/model_run0_best.pt"
+# the grid-ordered two-loop files (tools/kit_hardps.GRID_ORDERED) were read in file order until ef7d72cf7: every run
+# reading them is redone under a _perm name (the TLL parents and the scratch cells of these targets)
+PERM = {"ggtt", "qqtt", "gghh"}
+
+
+def pre(parent):
+    """A parent's checkpoint: the _perm parents' first run, the others' _r1 (they reran into it after the 2026-12-05
+    file-quota crash, run_trial.py:586-600)."""
+    return PRE % (parent, "trial_0000" if parent.endswith("_perm") else "trial_0000_r1")
 
 # tag: (dataset, a nominal sqrts window (its catalog Born's: names the pool only, the loader reads rows by index;
 # the file's own range stays out of git, D809), bulk_train, val = its last n, bulk_test, D grid)
@@ -88,7 +97,7 @@ def parents():
     for name, tpl, rec, seed in [("ho2_pre_T", "ltu_pre_shstd_T", "ho2_T", 42),
                                  ("ho2_pre_T_s43", "ltu_pre_shstd_T", "ho2_T", 43),
                                  ("ho2_pre_TL", "ltu_pre_vb_TL1", "ho2_TL", 42)] + \
-                                [(f"ho2_pre_TLL_{t}", "ltu_pre_vb_TL1", f"ho2_TLL_{t}", 42) for t in TARGETS]:
+                                [(f"ho2_pre_TLL_{t}_perm", "ltu_pre_vb_TL1", f"ho2_TLL_{t}", 42) for t in TARGETS]:
         c = load(tpl)
         c["fixed_params"]["data.processes_file"] = f"${{PROJECT_DIR}}/recipes/{rec}.yaml"
         c["fixed_params"]["seed"] = seed
@@ -122,14 +131,14 @@ def cells():
         for D in Ds:
             for arm, tarm, parent in [("scr", "scr", None), ("ftT", "ftT", "ho2_pre_T"),
                                       ("ftTL", "ftTL", "ho2_pre_TL"),
-                                      ("ftTLL", "ftTL", f"ho2_pre_TLL_{t}")]:
+                                      ("ftTLL", "ftTL", f"ho2_pre_TLL_{t}_perm")]:
                 c = load(template(tarm, D))
                 T = c["fidelity_schedule"]["t_steps"][0]
                 fp = c["fixed_params"]
                 fp["data.processes_file"] = f"${{PROJECT_DIR}}/recipes/ho2_probe_{t}.yaml"
                 fp["data.train_subsample"] = D
                 if parent:
-                    fp["fine_tune.pretrained_path"] = PRE % parent
+                    fp["fine_tune.pretrained_path"] = pre(parent)
                 bs = batches(D)
                 c["n_trials"] = 8
                 c["dyhpo"]["seed"] = zlib.crc32(f"ho2_{arm}_{t}_n{D}".encode()) & 0x7fffffff
@@ -152,7 +161,8 @@ def cells():
                         mins = 150             # for 6 legs (attention ~ n^2): 16000 steps ~1.8 h, with room
                     c["cluster"]["time"] = "%02d:%02d:00" % divmod(mins, 60)
                 note = ""
-                write(f"ho2_{arm}_{t}_n{D}", c, f"kit_twoloop_data {arm} on {ds}, D = {D}, {T} steps, "
+                sfx = "_perm" if arm == "scr" and t in PERM else ""
+                write(f"ho2_{arm}_{t}_n{D}{sfx}", c, f"kit_twoloop_data {arm} on {ds}, D = {D}, {T} steps, "
                       f"from {parent or 'scratch'}, as {template(tarm, D)}{note}")
 
 

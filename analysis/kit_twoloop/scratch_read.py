@@ -14,6 +14,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "backups", "kit_2026-12-04", "scratch_read")
+PERM = {"ggtt", "qqtt", "gghh"}   # targets of tools/kit_hardps.GRID_ORDERED files: only their _perm reruns count
 
 
 def best():
@@ -25,7 +26,9 @@ def best():
         if not res:
             continue
         b = min(res, key=lambda r: r["val_loss"])
-        proc, n = re.match(r"ho2_scr_(\w+?)_n(\d+)$", name).groups()
+        proc, n, perm = re.match(r"ho2_scr_(\w+?)_n(\d+)(_perm)?$", name).groups()
+        if proc in PERM and not perm:   # read in file order before ef7d72cf7: invalid, superseded by the _perm rerun
+            continue
         rows.append({"search": name, "process": proc, "D": int(n), "n_trials": len(res), "best_hp": b["hp_idx"],
                      "trial": os.path.basename(b["run_dir"]), "val_loss_no_reg": b["val_loss"], "gpu": b.get("gpu")})
     os.makedirs(OUT, exist_ok=True)
@@ -69,8 +72,10 @@ def plot():
     for f in sorted(glob.glob(os.path.join(OUT, "*.jsonl"))):
         for ln in open(f):
             d = json.loads(ln.split(" ", 1)[1])
-            m = re.match(r"ho2_scr_(\w+?)_n(\d+)__trial_\d+(_reruns(4[34]))?b?$", d["dir"])
-            proc, n, _, seed = m.groups()
+            m = re.match(r"ho2_scr_(\w+?)_n(\d+)(_perm)?__trial_\d+(_reruns(4[34]))?b?$", d["dir"])
+            proc, n, perm, _, seed = m.groups()
+            if proc in PERM and not perm:   # file-order runs of a grid-ordered file (before ef7d72cf7): invalid
+                continue
             recs.append({"panel": proc, "arm": "s42" if seed is None else "s4344", "x": int(n), "y": d["med_abs_ln"]})
     fl = noise_floor()
     recs += [{"panel": "gghh", "arm": "floor", "x": D, "y": fl} for D in sorted({r["x"] for r in recs if r["panel"] == "gghh"})]
