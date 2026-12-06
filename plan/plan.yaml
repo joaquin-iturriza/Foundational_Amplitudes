@@ -82921,11 +82921,12 @@ entries:
       or drop JZ from the driver''s --sites for catcase'
     '8': FA-jeanzay-5c226baa FA-jeanzay-42d7e3d6 FA-jeanzay-d76b0556 (Daniel QN start-ups, running) FA-lxplus-cd964978 FA-lxplus-8f5b2258
       (Daniel pID start-ups, moved from JZ 1e5d732f/70bd643c by drive22)
-    '10': 'FA-jeanzay-c553cfc7 (CPU prebuild, E21156). On its end: check feat_14380e64f48c589d0aeb228a/meta.json, then relaunch:
-      tools/detach.py --entry catalog_case --name catcase_lr_fullT_drive23 -- .venv-driver/bin/python sweep/drive.py --config
-      sweep/sweep_config_catcase_{v4_qn,v4_pid,dan_qn,dan_pid}.yaml --item catalog_case --mem 40G --site-mem jeanzay=60G --cpus
-      5 --hours 8.7 --disk-gb 1 --sites ccin2p3 jeanzay lxplus --allow-jeanzay --yes --nice 100000 --nice-only catcase_v4_qn_fullT
-      catcase_v4_pid_fullT --retry-failed ''.'' (drive22''s command; <=250 files on JZ WORK)'
+    '10': 'FA-ccin2p3-705ae880 and the lxplus prebuild (detach catcase_lx_prebuild) of the catalog_v4 derived-inputs cache
+      feat_14380e64f48c589d0aeb228a. Then relaunch as detach catcase_lr_fullT_drive23: .venv-driver/bin/python sweep/drive.py
+      --config sweep/sweep_config_catcase_{v4_qn,v4_pid,dan_qn,dan_pid}.yaml --item catalog_case --mem 40G --cpus 5 --hours
+      8.7 --disk-gb 1 --sites ccin2p3 lxplus --yes --nice 100000 --nice-only catcase_v4_qn_fullT catcase_v4_pid_fullT --retry-failed
+      ''.'' --retry-lost (Jean Zay out: step 9 finding 2026-12-06). FA-jeanzay-d76b0556 will time out too; retry it the same
+      way'
     '11': 'steps 8/10: Daniel''s lr-search start-ups (FA-jeanzay-5c226baa 42d7e3d6 d76b0556 1e5d732f 70bd643c) and the catalog_v4
       extension trials, then seeds 43/44 and their zero-shot reads (catcase_read); interp_read.py then reruns on all 12 reads
       (site run --job writes $SCRATCH/interp_read.json; bring home, commit, --redraw)'
@@ -83093,7 +83094,7 @@ entries:
     '7': '2026-12-03T04:34:34+00:00'
     '9': '2026-12-06T10:23:19+00:00'
     '8': '2026-12-06T10:21:20+00:00'
-    '10': '2026-12-06T18:52:56+00:00'
+    '10': '2026-12-06T20:16:10+00:00'
     '11': '2026-12-05T16:26:38+00:00'
     '12': '2026-12-06T03:58:59+00:00'
   brief_quotes:
