@@ -72544,6 +72544,12 @@ entries:
     answers_after: '2026-12-05T15:02:11+00:00'
     covers:
     - loop_transfer_uudd
+  - said_at: '2026-12-06T02:43:09.888000+00:00'
+    text: 1. No. We need to understand why nothing is transfering here in this example, this is how we continue with that
+    decision: D844
+    answers_after: '2026-12-05T18:05:54+00:00'
+    covers:
+    - loop_transfer_uudd
   decisions:
   - D628
   - D736
@@ -72556,6 +72562,7 @@ entries:
   - D837
   - D840
   - D841
+  - D844
   next: null
   done_when: null
   notes_ref: null
@@ -73121,7 +73128,9 @@ entries:
       to the small sets; nothing covers the large sets'
     prior: D840 "The small training sets."; finding 2026-12-05 of loop_transfer_uudd
     blocks: an MSE search at D_train 10^3.5 and 10^4
-    blocks_steps: &id001 []
+    blocks_steps: []
+    answered_at: '2026-12-06T02:43:09.888000+00:00'
+    decision: D844
   owner:
     agent: a54366d6adec147ec
     state: closed
@@ -79381,15 +79390,6 @@ entries:
       by: a2c75cb206b4fb98f
     checked_by: a072882ee05cf374e
     checked_at: '2026-12-04T11:59:42+00:00'
-  ask: 'Scope: extend the MSE search beyond ''The small training sets.'' to D_train 10^3.5 and 10^4 (scratch and pretrained,
-    8 trials each)? At 10^2-10^3 scratch MSE beats NLL by 1.5x and 2.4x over 3 seeds and pretrained is level; at 10^3.5-10^4
-    unsearched MSE was 1.7-4.2x worse than NLL. The answer decides whether MSE can become the training for this process.'
-  waiting_since: '2026-12-05T18:05:54+00:00'
-  searched: 'CLAUDE.md (scope changes are his call) and site decisions: D840 ''The small training sets.'' scopes the search
-    to the small sets; nothing covers the large sets'
-  ask_prior: D840 "The small training sets."; finding 2026-12-05 of loop_transfer_uudd
-  blocks: an MSE search at D_train 10^3.5 and 10^4
-  blocks_steps: *id001
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
