@@ -91712,6 +91712,16 @@ entries:
       D_train rows. So every vbkl run of steps 15/15s used c, a from rows it does not train on; the V/B controls (lr_m5_vb,
       lr_m2t_vb, lr_m15c_vb, lr_m15s_vb) carry no K_L and are unaffected. The vbkl arm needs rerunning at >= f8e7d1af6 under
       new run names (the old dirs block the names) before its read counts; the chunk lines need no change (no code in them).'
+  - at: '2026-12-06T13:17:16+00:00'
+    text: '2026-12-06 (owner a7b26a452bae6cc16). Step 3 Part C read (matched.py collect|read|plot --step 3c @016874bc3 ->
+      data/matched_step3c.json @6f9ac9491; 24 of 24 runs; eval FA-jeanzay-c6368377). Each K arm''s lr-search best trial (seed
+      42, d4-d6, D839) against the V/B lr-search best rerun (lr_m3t_vb, TF32 off), bar = Part B''s mean seed spread. Figure
+      figs/m3c_med_vs_D_uubar_Zg_nlo.png: u u~ -> Z g med|ln| d4/d5/d6: V/B 0.0156/0.0093/0.0008, V/(BK) 0.0158/0.0060/0.0014,
+      V/(BK_soft) 0.0084/0.0010/0.0015; V/(BK) vs V/B level (mean r +0.06 vs s 0.62), V/(BK_soft) vs V/B level (-0.73 vs 0.91),
+      V/(BK_soft) vs V/(BK) better (-0.80 vs 0.77). e+e- -> c c~ g: V/B 0.120/0.125/0.025, V/(BK) 0.480/0.102/0.020, V/(BK_soft)
+      0.346/0.049/0.032; all three level (+0.33 vs 0.50, +0.12 vs 1.04, -0.21 vs 1.01); V/(BK) worse than V/B in the four
+      highest x_g bins (8-11). Both K arms lose at D_train 10^2 on c c~ g and win or tie at 10^2.5; the searched lr does not
+      turn K into a clear bulk gain on either pool.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
