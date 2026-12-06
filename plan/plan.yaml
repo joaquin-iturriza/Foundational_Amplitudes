@@ -91874,12 +91874,38 @@ entries:
     start: '2026-12-06T15:47:28+00:00'
     at: '2026-12-06T15:47:28+00:00'
   handoff:
-    state: x
-    decisions: y
-    ruled_out: z
-    running: r
-    files: f
-    written: '2026-12-06T17:37:53+00:00'
+    state: 'Owner acf5a3f5cca9f6f73 closed ~18:05 UTC 2026-12-06 at the context line. (1) Step 17 K_L lr search: drive.py
+      over the 12 configs @6b9a928f4 ran as detach kl_lr_search (log ~/.local/share/ccorch/detached/20261206-161812_kl_lr_search.log)
+      and ENDED: event E20880, not acted on. Next: python3 analysis/loop_r/matched_runs.py --step 17 --out analysis/loop_r/chunks
+      and --step 17s (bests from sweeps_local/<sweep>/driver_state.json, arm vbklo, 36 lines; defined @db19c972c); commit
+      the lines; site pick; submit with STEP=17 GLOBS=''analysis/loop_r/chunks/lr_m17_vbklo_*.txt analysis/loop_r/chunks/lr_m17s_vbklo_*.txt''
+      analysis/loop_r/chunks_check/m15_fill.sh jeanzay (detach); record runs --intermediate and evals; wait on the evals;
+      read matched.py collect|read|plot --step 17/17s (best against best vs step 15''s V/B controls, paired x vs 2 SE). (2)
+      Step 16 subtraction target: data.target_loop_subtract merged @7ac0e77e0 (repo-reviewer PASS through 66cebc9e4); transfer_read
+      matches offset runs in T space @37e86ba95; design rev 3 PASSED (3 seeds, 120 runs, Z Z both arms; Z Z resolves only
+      2 SE 0.51, a level Z Z read is reported ''not resolved''; `python3 tools/plan.py show loop_r`). CPU checks FA-jeanzay-421d3db9,
+      -4312769c, -f213ad6d, -8445d3cb all SUBCHECK_OK on the re-read ccj_ba97f1b08a54 (analysis/loop_r/chunks_check/m16_subcheck_all.sh):
+      raw_truth = V/B to 1e-5 on 0.9895-0.9965 of rows, eval_delta offset identical to the run''s; the jobs ended FAILED only
+      on sub_check''s eval-subdir path (fixed 42f07fea9); E20685, E20686, E20689 acked; the event of FA-jeanzay-421d3db9 not
+      checked. 120 runs + 120 evals submitted (`grep MISSING_AFTER_FILL ~/.local/share/ccorch/detached/20261206-165421_m16_submit.log`:
+      empty; E20829 acked) and recorded; step 16 waits on the 120 evals (`python3 tools/plan.py show loop_r`); then matched.py
+      collect|read|plot --step 16 and --step 16s, figures under one interpretive text (D853). (3) Step 18 HELD on plan ask
+      (`python3 tools/plan.py show loop_r`): Z Z seeds 45-49 for both arms + V/B control (75 runs, analysis/loop_r/chunks/lr_m16z_*.txt
+      @f07917f5f, read --step 16zz). The main session asked to add them; the design reviewer FIXed that revision (seeds beyond
+      sibling cells are Joaquin''s call per CLAUDE.md; `python3 tools/plan.py show loop_r`).'
+    decisions: 'Joaquin''s: D824 (budget), D829 (TF32 off), D839 (short cells), D853 (presentation), D854 (iterate on K).
+      Mine: no --hdr time override for step 17, because drive.py:214 already sets 1.5x cluster.time + 0.1 h (d6: 33 min against
+      16.6 measured); Z Z line arm kept in step 16, because the repo reviewer noted an investigation tests every configuration;
+      Z Z extra seeds asked rather than run, because CLAUDE.md makes seeds beyond the sibling cells Joaquin''s call (design
+      reviewer FIX); step 17 arm named vbklo so matched.py''s vbkl -> _r2 tag mapping does not apply.'
+    ruled_out: 'K_mix (switched K): level, Z Z worse; unswitched K and K_soft at their own lr: level; K_L at the V/B HPs on
+      d d~: worse'
+    running: 'step 16: 120 runs + 120 eval_delta on Jean Zay (notes ''loop_r step 16 ...''); E20880 open (step 17 driver ended,
+      searches done)'
+    files: experiment.py, config/amplitudes.yaml, analysis/loop_r/matched_runs.py, analysis/loop_r/matched.py, analysis/loop_r/sub_check.py,
+      analysis/loop_r/chunks_check/m16_cpucheck.sh, analysis/loop_r/chunks_check/m16_subcheck_all.sh, analysis/loop_r/chunks_check/m15_fill.sh,
+      analysis/loop_transfer_uudd/transfer_read.py, analysis/loop_r/chunks/lr_m16*_vbs*.txt, analysis/loop_r/chunks/lr_m16z_*.txt
+    written: '2026-12-06T17:38:40+00:00'
   findings:
   - at: '2026-12-05T01:49:20+00:00'
     text: 'Step 8 done, design''s YES on every pool: colour-correlated Born sidecars <pool>.cc_born.npy written on CC for
