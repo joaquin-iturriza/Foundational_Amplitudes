@@ -38219,6 +38219,90 @@ entries:
       of errors out; cut on every gluon pair matches his ''singular pairs'' (tools/kit_mc_madgraph.py cut_pass, limit_class
       @cbc1b2ab6); CC /sps 91 GB free (df 2026-12-07) against < 5 GB; no training, so loss, preprocessing, HPO and lr checks
       do not apply.'
+  - at: '2026-12-06T23:28:00+00:00'
+    question: 'Step 27 (D786: ''We can investigate that, but first we need to rerun the kit tests with our final setup''):
+      Bakar (KIT email 2026-12-04, backups/kit_2026-12-04/kit_email_2026-12-04.txt:18-26) finds our u u~ g g surrogate''s
+      cross section biased by -0.2% / -26% / -60% at technical cuts y_cut = s_ij/s > 1e-2 / 1e-3 / 1e-4 on every singular
+      pair (naive MLP -0.1% / +0.05% / +3%), the deficit in overlapping limits (surrogate/true 0.13 soft gluon + collinear
+      pair, 0.48 two collinear pairs, 0.20 triple collinear, 0.7-0.85 single limits). (a) Does the bias reproduce on his checkpoint
+      (the packaged Maitre LLoCa asymptotic-factor model, bulk only)? (b) Where is it: which overlap classes carry the deficit?
+      (c) Does the final setup carry it, bulk only (final A) and with KIT''s single-limit hard points (final B), and the Maitre
+      B beside?'
+    prior: 'Searched docs/results.tex (overlap, sec:kit-mc-madevent, y_cut), plan show kit_benchmark (MC test, mc_madgraph,
+      slide 11, overlap, Bakar), site decisions (D571, D575, D786). (1) Step 23 (finding 2026-11-26T02:59, kit_mc_test.json):
+      flat KIT bulk_test (y > 0.01) MC test, Maitre models PASS, uugg bias -3.31e-3 vs MC error 1.12e-2. (2) Slide-11 MadEvent
+      test (finding 2026-11-26T15:38, kit_mc_madgraph_ee_uugg.json): 1e5 events at y > 0.01, Maitre uugg sigma_hat/sigma -
+      1 = -1.35e-3, stat 1.2e-4. (3) Step 26 (finding 2026-12-06T21:14, kit_mc_test_final_A.json): final A uugg bias +2.5e-4
+      vs Maitre -3.31e-3, both within MC error. (4) kit_zoom (finding 2026-12-06T22:04): bulk-only final runs continue into
+      single limits 10-60x better than Maitre''s (uugg coll qg deepest median |ln ratio| 0.017 vs 0.43). (5) docs/results.tex
+      soft-collinear overlap lines 11537, 11818, 11837: in u u~ g hold-outs the difficulty lives in the soft x collinear overlap.
+      No test below y = 0.01 and no per-overlap-class measure exists: every earlier MC sample stops at KIT''s bulk cut 0.01,
+      so all prior numbers are Bakar''s y_cut 1e-2 row only.'
+    measure: 'Deciding: sigma_hat/sigma - 1 = mean(|M_hat|^2/|M|^2) - 1 on MadEvent events unweighted as the exact |M|^2 (importance-sampled;
+      |M|^2 by the standalone, checked against KIT''s me2) with s_ij/s > y_cut on every singular pair, y_cut = 1e-3 and 1e-4
+      (tools/kit_mc_madgraph.py gen --ycut, @cbc1b2ab6 after the repo review), its 16-84% bootstrap band and statistical error;
+      per overlap class (limit_class: unresolved pairs s_ij/s < 0.01, the bulk bound; bulk, single collinear, single soft,
+      soft + collinear, double collinear (disjoint pairs), double soft, triple collinear, other) its share of sigma and sigma_hat/sigma
+      inside it (Bakar''s ''gives 0.13 of the true value''). The classes are our reconstruction: Bakar''s definition is not
+      in his email, said beside every class number. Arms (each predicted on the same events, tools/kit_predict, float64 1
+      thread): Maitre A runs/kit/kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont (the packaged model Bakar tested, package v9),
+      final A runs/kit/kit_A_ee_uugg_me2_n100000_t1831_final_slim, final B runs/kit/kit_B_ee_uugg_me2_n100000_t3000_final_slimB,
+      Maitre B runs/kit_refs_maitre/kit_B_ee_uugg_me2_n100000_t3000_a2B, and Bakar''s reference MLP on log invariants (D803''s
+      named comparison ''mlp log invariants''; tools/kit_mlp_ladder.py --arm mlp, seeds 0-2): its weights were never saved
+      (runs/kit_mlp/*mlpmlp_s0 holds predictions.h5 and mlp.json only, ls on CC 2026-12-07), so it is retrained on CPU into
+      runs/kit/mc_ycut_mlp at its recorded recipe and predicts the same events (kit_mlp_ladder --also-h5 @b7de9c8d0); its
+      own KIT scores written by the same run are checked against the original reruns'' kit_fig_mlp_reruns.json (bulk log-MSE
+      within the three seeds'' range), and a mismatch is reported before its MC numbers are used. Figures: sigma_hat/sigma
+      - 1 against y_cut (1e-2 from the existing 0.01 samples'' arms re-predicted at the same tool, 1e-3, 1e-4) per arm (our
+      MLP seeds as three points) with Bakar''s surrogate and naive MLP numbers beside as his reported points; sigma_hat/sigma
+      per overlap class per arm at y_cut 1e-4; |M_hat|^2/|M|^2 distribution per class (delta plots).'
+    check: 'Measure moves with the change on existing data: the y > 0.01 slide-11 sample gives Maitre uugg -1.35e-3 (stat
+      1.2e-4, 11 sigma from 0) and step 26''s MC test final A +2.5e-4 vs Maitre -3.31e-3 (13x): the bias separates these two
+      arms already at 0.01, and Bakar''s -26%/-60% at 1e-3/1e-4 on the same Maitre model is 200-500x the 0.01 value; kit_zoom''s
+      bulk-only continuations into the single limits differ by 10-60x between the arms (uugg coll qg 0.017 vs 0.43). Tool:
+      gen --ycut renders MadEvent''s dummy_cuts at y_cut (Fortran 1.000000D-03 form) and asserts every event passes the numpy
+      cut; the standalone check against KIT me2 and the energy/alpha_s asserts unchanged; limit_class selfcheck on hand-made
+      events per class incl. the reviewer''s shared-leg case (tools/kit_mc_madgraph.py selfcheck ok); repo-reviewer re-check
+      of cbc1b2ab6 before merge. Launch path: scripts/job_kit_mc_madgraph.sh default path (gen, predict each run, metrics),
+      the same that produced kit_mc_madgraph_ee_uugg.json (FA-ccin2p3-df8e8413 COMPLETED), now with KIT_MC_YCUT and several
+      runs.'
+    fixed: 'Process e+e- -> u u~ g g at KIT''s settings (sqrt s 1 TeV, alpha_s 0.118 fixed, 1/alpha 132.507, model sm, every
+      run-card cut off, MadEvent dummy_cuts the only cut); 1e5 unweighted events per y_cut (as the passed slide-11 design),
+      seed 11; the four models as trained (no retraining); predictions float64 at 1 CPU thread (KIT_THREADS=1, the package''s
+      predictor). Jobs: three CPU jobs on CC, one per y_cut, each in its own dir (runs/kit/mc_ycut1e-2, mc_ycut1e-3, mc_ycut1e-4:
+      a fresh 1e5 sample at 0.01 too, same tool and seed, so all three points carry the same five models), then one CPU job
+      (mode mlp) training the MLP seeds 0-2 and predicting all three samples, then each dir''s metrics (KIT data, MadGraph
+      and every model dir there; read by ls 2026-12-07), job_kit_mc_madgraph.sh ee_uugg runs/kit/mc_ycut<y> 100000 <the four
+      run dirs>, KIT_MC_YCUT=<y>, 8 CPUs. Wall-time targets: the slide-11 exact 1e5 job at y 0.01 (job_kit_mc_madgraph.sh
+      on CC, 2026-11-26) took 0.11 h with one predict; four predicts of 1e5 events at 1 thread add ~4 x 0.03 h: target 0.25
+      h for the 1e-2 job, 0.5 h for 1e-3 and 1e-4 (more phase space near the limits, more MadEvent channels); --time 06:00:00
+      each, the 1e-3 job''s generation time read from its log before the 1e-4 one is trusted, a job past 2x its target diagnosed
+      before its numbers are used. MLP job: 3 trainings of 14400 steps, 3x128 float64, batch 2048, on 8 CPUs: target 0.5 h,
+      --time 03:00:00 (its first seed''s time read from the log). Disk: slide-11 exact runs wrote <= 1.54 GB peak (MaxDiskWrite),
+      < 6 GB for the four jobs; CC /sps 91 GB free (df 2026-12-07), read again at submission. No GPU.'
+    control: 'Reference given by Joaquin''s go (D786 ''We can investigate that''): Bakar''s own numbers on the same Maitre
+      model (bias -0.2/-26/-60%, class ratios 0.13/0.48/0.20 vs 0.7-0.85 single) and his naive MLP (-0.1/+0.05/+3%), quoted,
+      never rerun; matched control for the final setup: the Maitre A model on the same events (same y_cut, same sample).'
+    seeds: One sample seed (11) per y_cut and one training seed per model (D315); the bias's own uncertainty is its bootstrap
+      band and statistical error on these events (std(u)/sqrt N), per class likewise.
+    outcome: '(a) Reproduced: the Maitre A bias is negative beyond 3 statistical errors at both y_cut 1e-3 and 1e-4 and larger
+      in size at 1e-4 than at 1e-3 (his pattern), our numbers reported beside his -26% and -60% (no factor band: his sampler
+      is flat and preliminary, no errors given). Not reproduced otherwise, said with our numbers; our MLP''s bias on the same
+      events tells whether the sample reproduces his setup (his MLP: +0.05%, +3%). (b) The deficit sits in a class when that
+      class''s sigma_hat/sigma is below 1 by more than 3 statistical errors and below the single-limit classes'' (single collinear,
+      single soft) ratio by more than 3 combined statistical errors; its contribution to the bias = share x (ratio - 1). (c)
+      Final setup against the MLP on the same events: at each y_cut, carries the bias when its |bias| exceeds the largest
+      |bias| of the three MLP seeds by more than 3 combined statistical errors; level when inside the MLP seeds'' range widened
+      by 3 errors; better below; per class the same; Bakar''s numbers beside. Next: if the final setup carries it, design
+      the fix in that step (e.g. KIT-style overlap hard points in protocol B, or the target''s antenna on overlapping limits),
+      if not, report that the final setup removed it with the figures; either way a finding and the figures to Joaquin, and
+      the classes offered to Bakar for his new strata.'
+    sources: y_cut values, class names, the -26/-60% and 0.13/0.48/0.20/0.7-0.85 numbers and the MLP's -0.1/+0.05/+3% <- Bakar's
+      email 2026-12-04 lines 18-26 (forwarded by Joaquin, D786); unresolved bound 0.01 <- the y_cut = 1e-2 row of Bakar's
+      email (line 20, D786), KIT's bulk cut and protocol A's training range; 3 statistical errors <- the measured statistical
+      error of each bias (std(u)/sqrt N); 1e5 events <- the passed slide-11 design (D571, D575); MLP reference <- D803 ('mlp
+      log invariants'), our three seeds on the same events, with Bakar's email line 22 (D786) beside; 3 combined statistical
+      errors <- the measured statistical errors of the two biases.
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
