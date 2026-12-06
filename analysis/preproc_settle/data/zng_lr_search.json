@@ -23,24 +23,80 @@
   ],
   [
    3,
-   "submitted",
+   "observed",
    0.0006670780995911121,
-   null,
+   3.2026443402039764e-09,
    "FA-ccin2p3-8f7e295e"
   ],
   [
    4,
-   "submitted",
+   "observed",
    0.0006680360026226341,
-   null,
+   5.821203955377488e-10,
    "FA-ccin2p3-5a7f935f"
   ],
   [
    5,
-   "submitted",
+   "observed",
    0.0006684555014609191,
-   null,
+   8.504602863216145e-09,
    "FA-ccin2p3-d8e6d448"
+  ],
+  [
+   6,
+   "observed",
+   0.0009669037123356698,
+   1.4982401668512628e-08,
+   "FA-jeanzay-a11088ec"
+  ],
+  [
+   7,
+   "observed",
+   0.0009654997494971098,
+   2.1895516320670694e-08,
+   "FA-jeanzay-199dc864"
+  ],
+  [
+   8,
+   "submitted",
+   0.00020043162346036967,
+   null,
+   "FA-ccin2p3-ac8c0d11"
+  ],
+  [
+   9,
+   "submitted",
+   0.00025232298882863846,
+   null,
+   "FA-ccin2p3-5bb3821a"
+  ],
+  [
+   10,
+   "submitted",
+   0.00031851832156727834,
+   null,
+   "FA-ccin2p3-e829aca7"
+  ],
+  [
+   11,
+   "submitted",
+   0.0007598957707805359,
+   null,
+   "FA-ccin2p3-d0fb33df"
+  ],
+  [
+   12,
+   "submitted",
+   0.019969155337418013,
+   null,
+   "FA-ccin2p3-cd2341e9"
+  ],
+  [
+   13,
+   "submitted",
+   0.015834720755542316,
+   null,
+   "FA-ccin2p3-9725cd1a"
   ]
  ],
  "zng1_slim_lr_search": [
@@ -67,16 +123,16 @@
   ],
   [
    3,
-   "submitted",
+   "observed",
    0.005851709398508157,
-   null,
+   1.457602171025688e-07,
    "FA-ccin2p3-04aaea6f"
   ],
   [
    4,
-   "submitted",
+   "observed",
    0.005846237689479261,
-   null,
+   1.4180720191753998e-07,
    "FA-lxplus-95d5395a"
   ],
   [
@@ -84,7 +140,21 @@
    "submitted",
    0.0057400318877031745,
    null,
-   "FA-lxplus-09bb3f93"
+   "FA-ccin2p3-6730a266"
+  ],
+  [
+   6,
+   "submitted",
+   0.005884788482756779,
+   null,
+   "FA-ccin2p3-fa9ffb10"
+  ],
+  [
+   7,
+   "submitted",
+   0.0074167994424016,
+   null,
+   "FA-ccin2p3-818a088d"
   ]
  ],
  "zng2_lloca_lr_search": [
@@ -111,24 +181,38 @@
   ],
   [
    3,
-   "submitted",
+   "observed",
    0.00579565981862959,
-   null,
-   "FA-lxplus-b6cc7d5c"
+   3.923327013970785e-05,
+   "FA-jeanzay-26d60be4"
   ],
   [
    4,
-   "submitted",
+   "observed",
    0.005805291418192935,
-   null,
-   "FA-lxplus-83ec3766"
+   1.7199037594244665e-05,
+   "FA-jeanzay-a74bdb1b"
   ],
   [
    5,
    "submitted",
    0.005790861893900473,
    null,
-   "FA-lxplus-53adcf29"
+   "FA-ccin2p3-36162949"
+  ],
+  [
+   6,
+   "submitted",
+   0.005815881878687014,
+   null,
+   "FA-ccin2p3-bb6d16a1"
+  ],
+  [
+   7,
+   "submitted",
+   0.004614814868151475,
+   null,
+   "FA-ccin2p3-869096e5"
   ]
  ],
  "zng2_slim_lr_search": [
@@ -158,21 +242,35 @@
    "submitted",
    0.008693871425144835,
    null,
-   "FA-lxplus-d165a345"
+   "FA-ccin2p3-59fd8588"
   ],
   [
    4,
    "submitted",
    0.008698141252225481,
    null,
-   "FA-lxplus-4dabd556"
+   "FA-ccin2p3-0a135aa3"
   ],
   [
    5,
    "submitted",
    0.008672473538048672,
    null,
-   "FA-lxplus-2117bede"
+   "FA-ccin2p3-8a167b96"
+  ],
+  [
+   6,
+   "submitted",
+   0.01182304730120484,
+   null,
+   "FA-ccin2p3-1d9090fc"
+  ],
+  [
+   7,
+   "submitted",
+   0.005627943271967497,
+   null,
+   "FA-ccin2p3-9997ea09"
   ]
  ],
  "zng3_lloca_lr_search": [
@@ -202,21 +300,35 @@
    "submitted",
    0.0020011342678792846,
    null,
-   "FA-lxplus-3141efdb"
+   "FA-ccin2p3-97fb824a"
   ],
   [
    4,
    "submitted",
    0.002004007898770235,
    null,
-   "FA-lxplus-c69fd2ec"
+   "FA-ccin2p3-b6f4550e"
   ],
   [
    5,
    "submitted",
    0.0020052663610665555,
    null,
-   "FA-lxplus-ff5b8df9"
+   "FA-ccin2p3-1eff5b8e"
+  ],
+  [
+   6,
+   "submitted",
+   0.002679088086052149,
+   null,
+   "FA-ccin2p3-38bf9c6e"
+  ],
+  [
+   7,
+   "submitted",
+   0.008926392212996435,
+   null,
+   "FA-ccin2p3-e9184b7f"
   ]
  ],
  "zng3_slim_lr_search": [
@@ -243,24 +355,59 @@
   ],
   [
    3,
-   "submitted",
+   "observed",
    0.01707428886605742,
-   null,
+   7.03199576881681e-05,
    "FA-ccin2p3-b2079fdc"
   ],
   [
    4,
-   "submitted",
+   "observed",
    0.01770935217093868,
-   null,
+   8.764266749494709e-05,
    "FA-ccin2p3-89e56d07"
   ],
   [
    5,
-   "submitted",
+   "observed",
    0.01704895729133006,
-   null,
+   4.7879968406050466e-05,
    "FA-ccin2p3-4e10828b"
+  ],
+  [
+   6,
+   "submitted",
+   0.01686627583546509,
+   null,
+   "FA-ccin2p3-0563fe9a"
+  ],
+  [
+   7,
+   "submitted",
+   0.013399417756770404,
+   null,
+   "FA-ccin2p3-e13f9f60"
+  ],
+  [
+   8,
+   "submitted",
+   0.017254133751652332,
+   null,
+   "FA-ccin2p3-5117e291"
+  ],
+  [
+   9,
+   "submitted",
+   0.002679088086052149,
+   null,
+   "FA-ccin2p3-3921a3dd"
+  ],
+  [
+   10,
+   "submitted",
+   0.008694209662491957,
+   null,
+   "FA-ccin2p3-65fea72a"
   ]
  ],
  "zng4_lloca_lr_defaults": [
@@ -319,6 +466,62 @@
    0.007488638007161975,
    5.1248898931329935e-05,
    "FA-jeanzay-e4992fc4"
+  ],
+  [
+   8,
+   "observed",
+   0.005218288167540411,
+   3.775213008339051e-05,
+   "FA-jeanzay-2a5dc43d"
+  ],
+  [
+   9,
+   "observed",
+   0.0041410816991764516,
+   3.056688521090629e-05,
+   "FA-jeanzay-a178ffbf"
+  ],
+  [
+   10,
+   "observed",
+   0.00328791890922963,
+   3.30092547561175e-05,
+   "FA-jeanzay-a0da4a81"
+  ],
+  [
+   11,
+   "observed",
+   0.000494765597636727,
+   0.00011533865992013099,
+   "FA-jeanzay-9fa59b97"
+  ],
+  [
+   12,
+   "observed",
+   0.0006228776357326164,
+   0.00011434579002005714,
+   "FA-jeanzay-f216831e"
+  ],
+  [
+   13,
+   "observed",
+   0.0007863088322240479,
+   8.805273890694869e-05,
+   "FA-jeanzay-0a29aeb8"
+  ],
+  [
+   14,
+   "submitted",
+   0.00406628947604345,
+   null,
+   "FA-ccin2p3-fa546654"
+  ],
+  [
+   15,
+   "submitted",
+   0.005119554625769673,
+   null,
+   "FA-ccin2p3-24da6f8f"
   ]
  ],
  "zng4_slim_lr_defaults": [
@@ -366,17 +569,59 @@
   ],
   [
    6,
-   "submitted",
+   "observed",
    0.007008496894294143,
-   null,
-   "FA-jeanzay-d13c341f"
+   5.067643814982148e-05,
+   "FA-ccin2p3-b7eb2a80"
   ],
   [
    7,
-   "submitted",
+   "observed",
    0.006995677549784768,
+   5.179707061740503e-05,
+   "FA-ccin2p3-fec0923a"
+  ],
+  [
+   8,
+   "submitted",
+   0.008043337794491477,
    null,
-   "FA-jeanzay-c9cc7475"
+   "FA-ccin2p3-4830a53f"
+  ],
+  [
+   9,
+   "submitted",
+   0.010141699370603496,
+   null,
+   "FA-ccin2p3-0d883da2"
+  ],
+  [
+   10,
+   "submitted",
+   0.006388740524731322,
+   null,
+   "FA-ccin2p3-a5619546"
+  ],
+  [
+   11,
+   "submitted",
+   0.003654871282020545,
+   null,
+   "FA-ccin2p3-81efde21"
+  ],
+  [
+   12,
+   "submitted",
+   0.0009583647346610572,
+   null,
+   "FA-ccin2p3-0f75a9d4"
+  ],
+  [
+   13,
+   "submitted",
+   0.0012065012098198666,
+   null,
+   "FA-ccin2p3-2cecd905"
   ]
  ]
 }
