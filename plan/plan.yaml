@@ -91091,8 +91091,7 @@ entries:
     '2': step 15 (K_mix read done, level on all three by its bar, finding 2026-12-06; K's next form is decided on step 15's
       K_L read)
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
-    '15': ccj_b25fd4070b8a (collect --step 15) and ccj_38eca19d95ab (collect --step 15s), read by detach m15_collect_read;
-      all 75 K_L evals COMPLETED; then read and plot
+    '15': read done (findings 2026-12-06); its branches are steps 16 and 17
     '16': 'design by this owner on its next wake, in parallel with step 17 (step 15 read: level/NO on d d~, Z Z, Z g, c c~
       g)'
     '17': design by this owner on its next wake (step 15 figures handed back first)
@@ -91111,7 +91110,7 @@ entries:
     '3': '2026-12-06T13:17:39+00:00'
     '2': '2026-12-06T14:02:32+00:00'
     '14': '2026-12-06T03:59:26+00:00'
-    '15': '2026-12-06T14:03:33+00:00'
+    '15': '2026-12-06T14:28:08+00:00'
     '16': '2026-12-06T14:28:06+00:00'
     '17': '2026-12-06T14:28:04+00:00'
   targets:
