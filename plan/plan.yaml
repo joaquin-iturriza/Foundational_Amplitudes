@@ -88518,10 +88518,6 @@ entries:
     10: 'Catalog extension (D828): once step 2''s matched test reads K better, train V/B/K (terms per process, switched soft,
       forward, colour-correlated Borns from step 8, threshold inputs where step 5''s read shows structure) on the catalog''s
       one-loop pools against plain V/B at the catalog''s HPs; designed after step 2''s read'
-    13: 'Step 5 NO branch (design rev 3, passed 15:52): single-fidelity DyHPO lr search for the threshold arm at each D, sweep_config_ltumk_shstd_scrvb[16k]_uubar_ddbar_qcdborn_nlo_d<k>
-      plus data.loop_threshold_inputs=true, TF32 off; d4, d5, d6, d7 (16k), d8 (16k) at 16 trials in waves 3, 7, 6 (sweep/ordering.py
-      wave_sizes), no --parallel, through drive.py; its best rerun at 3 seeds, best against best on W_2mt and bulk (matched.py
-      compare). Needs its sweep configs, the wall targets per D and site pick, within D824/D825'
     14: 'K investigation (D854, Joaquin 2026-12-06: ''Still, there is clearly something lt working with the K factor, you
       need to investigate kt and iterate to get something that works''): (A) truth read on six pools (KIT e+e- -> t t~, g
       g -> t t~, u u~ -> d d~, u u~ -> Z Z, u u~ -> Z g, e+e- -> c c~ g; analysis/loop_r/kterms.py): term by term, which terms
@@ -91012,12 +91008,6 @@ entries:
       if:
       - 'K better on the catalog: adopt it as the one-loop target'
       - 'not better: report per-process figures, keep V/B'
-    13:
-      feeds: 'D821: do internal thresholds passed as inputs lower the error where they matter'
-      if:
-      - 'best against best W_2mt mean r < -s, bulk r <= s: the threshold input goes into step 10 where a pool''s truth read
-        shows a threshold'
-      - 'W level or worse at the searched bests: the input is dropped and that goes to Joaquin with the figures'
     14:
       feeds: 'D854: why K fails on our pools and which K works'
       if:
@@ -91039,7 +91029,6 @@ entries:
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
-    '13': detach m13_collect
     '3': detached driver lr_kfac_partC_short_drive2 (12 K-arm lr searches d4-d6, D839; Jean Zay allowed); TF32-off V/B control
       evals FA-ccin2p3-ffe4b761 FA-ccin2p3-76db4299 FA-ccin2p3-b63fded8 FA-ccin2p3-4031cfca FA-ccin2p3-5dbb5742 FA-ccin2p3-436da282
     '2': detached driver kmix_short_drive2 (9 K_mix lr searches d4-d6, D839; Jean Zay allowed since 2026-12-06 ~05:00); TF32-off
