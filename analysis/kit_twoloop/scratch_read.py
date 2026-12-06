@@ -73,6 +73,8 @@ def plot():
         for ln in open(f):
             d = json.loads(ln.split(" ", 1)[1])
             m = re.match(r"ho2_scr_(\w+?)_n(\d+)(_perm)?__trial_\d+(_reruns?(4[34]))?b?$", d["dir"])
+            if not m:   # a fine-tune arm's line (transfer)
+                continue
             proc, n, perm, _, seed = m.groups()
             if proc in PERM and not perm:   # file-order runs of a grid-ordered file (before ef7d72cf7): invalid
                 continue
@@ -96,6 +98,72 @@ def plot():
     os.execv(sys.executable, [sys.executable, os.path.join(ROOT, "tools", "plot.py"), path])
 
 
+ARMS = {"scr": {"label": "from scratch", "color": "grey", "marker": "o"},
+        "ftT": {"label": "fine-tuned, tree parent", "color": "blue", "marker": "s"},
+        "ftTL": {"label": "fine-tuned, tree + one-loop parent", "color": "vermillion", "marker": "D"},
+        "ftTLL": {"label": "fine-tuned, + other two-loop parent", "color": "green", "marker": "^"}}
+DODGE = {"scr": 0.92, "ftT": 0.97, "ftTL": 1.03, "ftTLL": 1.08}   # x offsets so the bars of one D do not overlap
+
+
+def cells():
+    """{(process, arm, D): {seed: med|ln|}} from every SCRREAD line under OUT, and {(process, D): {seed: ...}} of arm 2
+    from the seed-43 tree parent (dirs _rerunp43s<seed>). Scratch of a grid-ordered file counts only its _perm runs."""
+    C, P = {}, {}
+    for f in sorted(glob.glob(os.path.join(OUT, "*.jsonl"))):
+        for ln in open(f):
+            d = json.loads(ln.split(" ", 1)[1])
+            m = re.match(r"ho2_(scr|ftT|ftTL|ftTLL)_(\w+?)_n(\d+)(_perm)?__trial_\d+(?:_reruns?(4[34])b?|_rerunp43s(4[234]))?$",
+                         d["dir"])
+            if not m:
+                continue
+            arm, proc, n, perm, seed, pseed = m.groups()
+            if arm == "scr" and proc in PERM and not perm:
+                continue
+            if pseed:
+                P.setdefault((proc, int(n)), {})[int(pseed)] = d["med_abs_ln"]
+            else:
+                C.setdefault((proc, arm, int(n)), {})[int(seed or 42)] = d["med_abs_ln"]
+    return C, P
+
+
+def transfer():
+    """Per target, med|ln| against D_train for each arm: the median of its seeds (42-44) with the [min, max] range as
+    bar; a fine-tune arm's range is widened by the parent-seed factor of its cell (arm 2 from the seed-43 tree parent
+    over arm 2 from the seed-42 one, 3-seed medians, inverted when below 1), the design's band. g g -> H H with its MC
+    noise floor; prints per cell the values, the factor and, for g g -> H H, each arm's smallest D reaching the floor
+    (stdout only: KIT values, D809)."""
+    C, P = cells()
+    fl = noise_floor()
+    recs, reach = [], {}
+    for (proc, arm, D), v in sorted(C.items()):
+        y = np.array(list(v.values()))
+        med, lo, hi = float(np.median(y)), float(y.min()), float(y.max())
+        f = 1.0
+        if arm != "scr" and len(P.get((proc, D), {})) == 3 and len(C.get((proc, "ftT", D), {})) == 3:
+            f = float(np.median(list(P[(proc, D)].values())) / np.median(list(C[(proc, "ftT", D)].values())))
+            f = max(f, 1 / f)
+        lo, hi = lo / f, hi * f
+        print("CELL " + json.dumps({"process": proc, "arm": arm, "D": D, "seeds": sorted(v), "median": med,
+                                    "min": float(y.min()), "max": float(y.max()), "parent_seed_factor": f}))
+        if proc == "gghh" and lo <= fl and len(v) == 3:
+            reach[arm] = min(reach.get(arm, D), D)
+        recs.append({"panel": [p for p, _ in PROC].index(proc), "arm": arm, "x": D * DODGE[arm], "y": med,
+                     "yerr": [med - lo, hi - med]})
+    print("FLOOR " + json.dumps({"floor": fl, "first_D_reaching": reach}))
+    recs += [{"panel": 3, "arm": "floor", "x": D, "y": fl} for D in sorted({D for (p, _, D) in C if p == "gghh"})]
+    arms = {a: dict(st, line="", key=True) for a, st in ARMS.items() if any(r["arm"] == a for r in recs)}
+    arms["floor"] = {"label": r"$\mathrm{med}_i|\ln|1+\epsilon_i z_i||$", "color": "grey", "marker": "", "line": ":"}
+    spec = {"kind": "panels", "out": os.path.join(OUT, "transfer_medln_D"), "records": recs, "xscale": "log",
+            "yscale": "log", "xlabel": r"$D_{\rm train}$",
+            "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
+            "panels": [{"label": lab} for p, lab in PROC], "legend_panel": 3, "legend": "upper right",
+            "panel_loc": "lower left", "arms": arms}
+    path = os.path.join(OUT, "transfer_medln_D.spec.json")
+    json.dump(spec, open(path, "w"), indent=1)
+    sys.stdout.flush()   # execv drops unflushed output
+    os.execv(sys.executable, [sys.executable, os.path.join(ROOT, "tools", "plot.py"), path])
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["best"]:
         best()
@@ -103,5 +171,7 @@ if __name__ == "__main__":
         collect(sys.argv[2:])
     elif sys.argv[1:2] == ["plot"]:
         plot()
+    elif sys.argv[1:2] == ["transfer"]:
+        transfer()
     else:
         sys.exit(__doc__)
