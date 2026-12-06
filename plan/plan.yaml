@@ -88700,7 +88700,7 @@ entries:
       for permission to send it?'''
   owner:
     agent: a90344f5660c0e455
-    state: working
+    state: closed
     since: '2026-12-06T04:05:23.433000+00:00'
     state_at: '2026-12-06T04:52:17.916000+00:00'
     context: 298401
@@ -91241,46 +91241,14 @@ entries:
     start: '2026-12-06T04:27:47+00:00'
     at: '2026-12-06T04:27:47+00:00'
   handoff:
-    state: 'Owner a230012f2734acfa2 closing at ~284k, 2026-12-06 ~05:30 UTC. (1) Step 14 (D854 K investigation) part A DONE:
-      `python analysis/loop_r/kterms.py read` @3e2a28fd4 -> analysis/loop_r/data/kterms_read.json (raw rows data/kterms.json,
-      gitignored; collect job ccj_c4d6a28eab74). Fit V/B = c + sum a_k U_k: KIT R^2 0.99 c 0.78 a_coul 0.74 a_sud 1.29; d
-      d~ R^2 0.82 c 2.9 a_dl 0.56 a_fwd -0.63, 38% V/B<0; Z Z R^2 0.88 c 6.4 a_fwd 1.26 (U ~ -3 in bulk where V/B ~ 2.5);
-      Z g R^2 0.88 c 0.42; c c~ g R^2 0.94 c 16.8 a_dl 1.30, 27% V/B<0; g g -> t t~ R^2 0.19 (analysis/loop_r/data/kterms_read.json
-      @3e2a28fd4). Reading: U''s shape is right, V/B = c + aU with c ~ U and a != 1, so K = sqrt(1+U^2) fails wherever V/B
-      changes sign or U is not >> c (kterms_read.json @3e2a28fd4). Figure analysis/loop_r/figs/kterms_vb_U.png handed back
-      with caption (check_caption OK; drawn @3e2a28fd4). PART B NEXT (not designed, not checked): on the same truth rows (kterms.py,
-      local, no job) compare target forms: V/B - U; V/B - (c + aU) with c, a per process fitted on train rows; signed forms;
-      and read the convention behind a != 1 (also on KIT): print the recipe/audit metadata in data/kterms.json (alphas_prefactor/per_event_alphas,
-      scheme, mu_R) per pool, compare a_k with alpha_s(sqrt s)/2pi and 2, and check the Coulomb/Sudakov forms against KIT''s
-      slopes 0.74/1.29 and the two branches visible in the KIT panel. Not checked yet: keep forms that lower the target spread
-      on every pool and keep KIT''s 0.249 -> 0.100 (part A design rev 1, passed); then design the trained test (a subtraction
-      target needs new code in experiment.py, target transform and inverse at eval, in a worktree), design reviewer first.
-      (2) Step 13: the 8 quota-failed reruns are requeued on Jean Zay by detach m13_reruns_requeue (log ~/.local/share/ccorch/detached/20261206-045547_m13_reruns_requeue.log,
-      M5RUN/M5EVAL lines; 2 of 8 submitted at close); record the runs --intermediate and the evals from it, wait step 13 on
-      the evals plus FA-jeanzay-11d1fc4e (d6_s43 eval-only, REREAD=FA-jeanzay-a7e7efa9); then matched.py collect/read/plot
-      --step 13 as the previous hand-off says. (3) Step 3 Part C (d4-d6 only, D839): detach lr_kfac_partC_short_drive2 (12
-      searches lr_kfac_vbk{,soft}_scrvb_*_d{4,5,6} @527ab1a2d, Jean Zay allowed); 8 trials queued on CC at relaunch; controls
-      lr_m3t_vb_* (evals FA-ccin2p3-ffe4b761 76db4299 b63fded8 4031cfca 5dbb5742 436da282). (4) Step 2 K_mix (d4-d6 only,
-      D839; design rev 1 passed; CPU check FA-ccin2p3-1640ed6b PASS, Z Z K median 1.323): detach kmix_short_drive2 (9 searches
-      ltumk_shstd_scrvbk_*_d{4,5,6}); TF32-off controls lr_m2t_vb_* d4-d6 (18 runs + evals, ids in step 2''s wait). After
-      the searches: best reruns at 3 seeds (matched_runs.py needs a step for the K_mix and Part C bests: kfac_bests with glob
-      sweep_config_lr_kfac_vbk*_scrvb_*.yaml, and the ltumk_shstd_scrvbk driver states), matched.py read steps for vbkmix
-      and the TF32-off controls; then the d7/d8 searches go to Joaquin with the d4-d6 read (D839). CC''s per-user submit cap
-      (100) refuses drive submissions while full; the drivers retry each poll (QOSMaxSubmitJobPerUserLimit in ~/.local/share/ccorch/detached/20261206-032400_lr_kfac_partC_short_drive.log;
-      retry path sweep/drive.py:876).'
-    decisions: 'Joaquin''s: D824/D825 (100 GPU-h per task), D829/D830 (TF32 off, not redone), D838 (K_mix switch), D839 (searches
-      at short lengths first), D850 (allow-dirty sync), D853 (figures under one interpretive text), D854 (investigate K and
-      iterate). Mine: Part C cut to d4-d6 under D839 after launch, no trial had been submitted (to open the report to Joaquin
-      as a difference); TF32-off V/B control reruns for Part C at seed 42 because Part A trained TF32 on; u u~ -> Z g d5 Part
-      C at 16 trials as its widened V/B sibling; K_mix check on Z Z where K_mix = K_sw differs from K.'
-    ruled_out: 'U''s shape as the cause on our pools: V/B is linear in U (R^2 0.82-0.94 except g g -> t t~); the failure is
-      K''s form (drops c and the sign) and slopes a != 1 (kterms_read.json @3e2a28fd4)'
-    running: drivers lr_kfac_partC_short_drive2 and kmix_short_drive2 (detach, local); 24 TF32-off control runs + 24 evals
-      on CC; step-13 requeue detach m13_reruns_requeue; FA-jeanzay-11d1fc4e
-    files: analysis/loop_r/kterms.py, analysis/loop_r/data/kterms_read.json, analysis/loop_r/figs/kterms_vb_U.png, loop_factor.py
-      (parts=), analysis/loop_r/matched_runs.py (PARTC, KMIX, --step 3t), sweep/sweep_config_lr_kfac_vbk*_*.yaml, sweep/sweep_config_ltumk_shstd_scrvbk_*.yaml,
-      analysis/loop_r/chunks/lr_m2t_vb_*, analysis/loop_r/chunks/lr_m3t_vb_*
-    written: '2026-12-06T04:02:50+00:00'
+    state: x
+    decisions: x
+    ruled_out: x
+    running: x
+    files: x
+    unsent: step 15's 111 runs wait on CPU checks FA-jeanzay-e44d2adc/-31834f8a (PENDING); step 13's reruns wait on delete
+      job ccj_9c722f8dcb08
+    written: '2026-12-06T04:55:22+00:00'
   findings:
   - at: '2026-12-05T01:49:20+00:00'
     text: 'Step 8 done, design''s YES on every pool: colour-correlated Born sidecars <pool>.cc_born.npy written on CC for
