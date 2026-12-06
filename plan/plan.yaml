@@ -77666,6 +77666,7 @@ entries:
       rule (larger of the two cells'' max/min) is uuddg_read.py''s. Disk is trivial.'
   step_waits:
     '30': step 31's zero-shot and parent read
+    '31': 'the next owner: hand-off at the context limit (a27de999f4f4fe273, 2026-12-06)'
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -79165,7 +79166,7 @@ entries:
     '29': '2026-12-05T16:59:17+00:00'
     '32': '2026-12-04T15:51:42+00:00'
     '18': '2026-12-04T20:51:59+00:00'
-    '31': '2026-12-04T20:44:47+00:00'
+    '31': '2026-12-06T03:07:25+00:00'
     '36': '2026-12-05T11:50:26+00:00'
     '37': '2026-12-05T16:25:39+00:00'
     '1': '2026-12-05T18:12:40+00:00'
