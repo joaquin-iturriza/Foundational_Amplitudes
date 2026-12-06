@@ -1,0 +1,79 @@
+{
+ "kind": "metric",
+ "out": "analysis/kit_benchmark/figs/rerun_final/protB/finalB_ee_tt_virt_finite_bulk_beta",
+ "records": [
+  {
+   "arm": "a0",
+   "x": 0.2281802177079407,
+   "y": 0.000566059881761351
+  },
+  {
+   "arm": "a0",
+   "x": 0.33564688537057524,
+   "y": 0.00037767611043112027
+  },
+  {
+   "arm": "a0",
+   "x": 0.5409807353858658,
+   "y": 0.0003400037882033252
+  },
+  {
+   "arm": "a0",
+   "x": 0.9483720487949823,
+   "y": 0.00014337642636186535
+  },
+  {
+   "arm": "a1",
+   "x": 0.2281802177079407,
+   "y": 0.0005930066722490431
+  },
+  {
+   "arm": "a1",
+   "x": 0.33564688537057524,
+   "y": 0.0003169682711701711
+  },
+  {
+   "arm": "a1",
+   "x": 0.5409807353858658,
+   "y": 0.0002729027342579416
+  },
+  {
+   "arm": "a1",
+   "x": 0.9483720487949823,
+   "y": 0.00013349298182427905
+  }
+ ],
+ "arms": {
+  "a0": {
+   "label": "slim $R$, bulk + hard",
+   "color": "vermillion",
+   "marker": "s"
+  },
+  "a1": {
+   "label": "slim $R$, bulk",
+   "color": "sky",
+   "marker": "P"
+  }
+ },
+ "xscale": "linear",
+ "yscale": "log",
+ "xlabel": "$\\beta=\\sqrt{1-4m_t^2/s}$",
+ "ylabel": "$\\mathrm{med}\\,|\\log(|V|_{\\rm pred}/|V|_{\\rm true})|$",
+ "process": "$e^+e^-\\to t\\bar t$, one loop",
+ "process_loc": "lower left",
+ "legend": "upper left",
+ "room": true,
+ "ylim": [
+  6.674649091213953e-05,
+  0.0011860133444980862
+ ],
+ "xlim": [
+  0,
+  1.0499999999999994
+ ],
+ "xspan": {
+  "lo": 0.15848931924611134,
+  "hi": 0.9999999999999994,
+  "label": "bulk events' range"
+ }
+}
