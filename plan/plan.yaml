@@ -88579,6 +88579,7 @@ entries:
     - FA-ccin2p3-d15be633
     - FA-ccin2p3-e3c649c7
     - FA-ccin2p3-e6d251de
+    - FA-jeanzay-1ca4b747
     - FA-jeanzay-6c25e1e9
     - FA-jeanzay-6da1c9f8
     - FA-jeanzay-7c6114e3
@@ -88592,7 +88593,7 @@ entries:
     - ccj_17f1ee9dfc09
     - ccj_451d9f893edb
     - ccj_85dd72949ed7
-    commit: 2f37e9f28
+    commit: f4c9f1dc6
     paths:
     - analysis/loop_r/check_k_readout.py
     - analysis/loop_r/chunks_cc
