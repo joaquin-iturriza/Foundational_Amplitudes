@@ -29008,7 +29008,7 @@ entries:
     agent: a1d0583396b9f2b00
     state: working
     since: '2026-12-06T20:59:59.657000+00:00'
-    state_at: '2026-12-06T22:15:52.137000+00:00'
+    state_at: '2026-12-06T22:28:10.137000+00:00'
     context: 283367
     context_at: '2026-12-06T22:17:43+00:00'
   findings:
@@ -57166,9 +57166,9 @@ entries:
     decision: D718
   owner:
     agent: aa4019f43b8566613
-    state: working
+    state: stopped
     since: '2026-12-06T21:18:49+00:00'
-    state_at: '2026-12-06T22:18:17.324000+00:00'
+    state_at: '2026-12-06T22:19:34.498000+00:00'
     context: 158651
     context_at: '2026-12-06T21:43:53+00:00'
   designs:
@@ -62369,9 +62369,9 @@ entries:
       - 'best on c/10 or 10c: extend one decade on that side (designed then)'
   owner:
     agent: a5ddbcd8fbe2a7ba4
-    state: working
+    state: stopped
     since: '2026-12-05T22:22:32.542000+00:00'
-    state_at: '2026-12-06T22:17:42.234000+00:00'
+    state_at: '2026-12-06T22:19:03.039000+00:00'
     context: 214511
     context_at: '2026-12-06T22:18:19+00:00'
   designs:
@@ -80047,9 +80047,9 @@ entries:
     - 10
   owner:
     agent: aa53f24d740e7e6ea
-    state: working
+    state: stopped
     since: '2026-12-06T02:47:57.809000+00:00'
-    state_at: '2026-12-06T22:17:39.922000+00:00'
+    state_at: '2026-12-06T22:19:26.768000+00:00'
     context: 276760
     context_at: '2026-12-06T21:31:02+00:00'
   findings:
