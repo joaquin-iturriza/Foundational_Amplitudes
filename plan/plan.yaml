@@ -58397,6 +58397,13 @@ entries:
       49,441 files, to STORE/sweeps_archive with archive_runs.sh --top sweeps @896e683e9: FA-jeanzay-f52f79b4 (1399179), FA-jeanzay-b5d3c771
       (1399181), archive partition, logs SCRATCH archive_sweeps_%j.out. Short of the 60k target by ~10.6k: the rest needs
       tp3_eqd (11.9k, held jobs).'
+  - at: '2026-12-06T22:18:58+00:00'
+    text: '2026-12-06 Jean Zay tp3 sweep archive done (FA-jeanzay-f52f79b4 / 1399179, FA-jeanzay-b5d3c771 / 1399181, archive_runs.sh
+      --top sweeps @896e683e9): 24 families, 1,605 sweep dirs, 47,955 entries into STORE/sweeps_archive/<family>.tar, each
+      tar -tf count equal to the source count, tar --compare clean, sources removed: r1fte 4474, ft 4320, uu64fte 3792, r2fte
+      3433, r3fte 3334, r7fte 3111, r8fte 3108, r6fte 3108, r5fte 3108, finfte 2493, r4ftp 2455, r9ftp 2399, ftph 2001, uufte
+      1176, r4fte 1176, fth 1144, synfte 900, sthresholdfte 518, ssudakovfte 518, ssoftfte 370, sresonancefte 296, sisrfte
+      296, sdeadconefte 296, calib 129. Quota 493,452 -> 445,973 of 500,000 files.'
   step_waits:
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
   targets:
