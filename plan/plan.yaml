@@ -31278,6 +31278,19 @@ entries:
       at beta 0.25 to 1.3e-4 at 0.96, its bulk-only twin within 1.4x in every bin; LLoCa asymptotic-factor protocol B 8.2e-4
       to 6.3e-5: 1.8x worse than slim at beta 0.25, better above 0.45, 2.1x better at 0.96. The final setup''s t t~ shortfall
       is at the limits (threshold, Sudakov), the bulk differs by at most ~2x either way.'
+  - at: '2026-12-06T23:33:00+00:00'
+    text: '2026-12-07 ~01:40 step 29: lr search kit_final_ttvirt has 6 of 8 trials observed (best val_loss -6.334 at lr 0.0206
+      hp1860, then -6.304 at 0.0203 hp0955; sweeps_local/kit_final_ttvirt/driver_state.json); trials 6 (hp0403 lr 0.0154,
+      FA-lxplus-c1bea5fc) and 7 (hp1975 lr 0.0282, FA-lxplus-46249f45) IDLE on lxplus since 2026-12-06 10:03 (site poll 23:55:
+      lxplus 0 GPUs fit 11G/4cpu). The driver (pid 3017469, started --sites ccin2p3 lxplus, no --allow-jeanzay) cannot move
+      them to Jean Zay, which site pick gives ~1 h for both (652 V100 fit); CC wait 28 h. Restarting it with --sites ccin2p3
+      lxplus jeanzay --allow-jeanzay (resumable) needs the old driver stopped: my kill of pid 3017469 was refused by the permission
+      classifier, so it is for the main session/Joaquin. Step 28: parent Q resubmitted on Jean Zay FA-jeanzay-b98fa237 (tag
+      kitqqg_final2, --time 05:00:00, target 3.4 h from its first attempt''s 0.189 s/step), design re-passed; T''s 278 missing
+      smix train pools copied CC->JZ (834 files, 951 MB, E21664), JZ check 1411 pools prebuilt; T submission next. Step 27:
+      design passed; tools merged (kit_mc_madgraph --ycut + limit classes @73116c50f, kit_mlp_ladder --also-h5 @d5d379230;
+      repo review passed); CPU jobs FA-ccin2p3-bb7a9405 (y_cut 1e-3), 42a19073 (1e-4), aa0d44da (1e-2), then FA-ccin2p3-1695c2dd
+      (MLP seeds 0-2 + metrics, afterok).'
   step_waits:
     '27': FA-ccin2p3-1695c2dd
     '29': FA-lxplus-c1bea5fc FA-lxplus-46249f45
