@@ -72,19 +72,22 @@ def plot():
     for f in sorted(glob.glob(os.path.join(OUT, "*.jsonl"))):
         for ln in open(f):
             d = json.loads(ln.split(" ", 1)[1])
-            m = re.match(r"ho2_scr_(\w+?)_n(\d+)(_perm)?__trial_\d+(_reruns(4[34]))?b?$", d["dir"])
+            m = re.match(r"ho2_scr_(\w+?)_n(\d+)(_perm)?__trial_\d+(_reruns?(4[34]))?b?$", d["dir"])
             proc, n, perm, _, seed = m.groups()
             if proc in PERM and not perm:   # file-order runs of a grid-ordered file (before ef7d72cf7): invalid
                 continue
-            recs.append({"panel": proc, "arm": "s42" if seed is None else "s4344", "x": int(n), "y": d["med_abs_ln"]})
+            # matmul precision: training.allow_tf32 off since 5465c2b5f (D829); only the kept seed-42 searches ran with TF32
+            arm = "s4344" if seed else "s42f" if perm else "s42"
+            recs.append({"panel": proc, "arm": arm, "x": int(n), "y": d["med_abs_ln"]})
     fl = noise_floor()
     recs += [{"panel": "gghh", "arm": "floor", "x": D, "y": fl} for D in sorted({r["x"] for r in recs if r["panel"] == "gghh"})]
     spec = {"kind": "panels", "out": os.path.join(OUT, "scratch_medln_D"), "records": recs, "xscale": "log",
             "yscale": "log", "xlabel": r"$D_{\rm train}$",
             "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
             "panels": [{"label": lab} for p, lab in PROC], "legend_panel": 3, "legend": "upper right", "panel_loc": "lower left",
-            "arms": {"s42": {"label": "seed 42, reduced-precision matmul", "color": "blue", "marker": "o", "line": ""},
-                     "s4344": {"label": "seeds 43, 44", "color": "vermillion", "marker": "s", "line": "", "open": True},
+            "arms": {"s42": {"label": "seed 42, reduced-precision matmul", "color": "blue", "marker": "o", "line": "", "key": True},
+                     "s42f": {"label": "seed 42, full-precision matmul", "color": "green", "marker": "D", "line": ""},
+                     "s4344": {"label": "seeds 43, 44, full-precision matmul", "color": "vermillion", "marker": "s", "line": "", "open": True, "key": True},
                      "floor": {"label": r"$\mathrm{med}_i|\ln|1+\epsilon_i z_i||$", "color": "grey", "marker": "", "line": ":"}}}
     for r in recs:
         r["panel"] = [p for p, _ in PROC].index(r["panel"])
