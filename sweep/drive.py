@@ -173,6 +173,10 @@ class Sweep:
         self._lock = lock_dir(self.dir, self.name)
         self.state_path = os.path.join(self.dir, "dyhpo_state.pkl")
         self.out_path = os.path.join(self.dir, "dyhpo_surrogate")
+        if not self.cfg.get("search_space"):   # DyHPO cannot hold an empty space (2026-12-06, ho2_pre_TLL_*_perm)
+            raise SystemExit("%s: empty search_space, no search to drive: submit its run directly, site submit <site> FA "
+                             "sweep/trial_job.sh --item <item> -- --sweep-config %s --detached --trial-idx 0 --hp-idx 0 "
+                             "--t-steps <T>" % (self.name, config_path))
         if not os.path.exists(self.state_path):
             if not a.dry_run:
                 # a new sweep on a cell another sweep already measures is refused: extend that one (sweep/cell_guard.py)
