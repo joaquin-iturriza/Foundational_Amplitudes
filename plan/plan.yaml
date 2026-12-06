@@ -91664,8 +91664,6 @@ entries:
       K_L read)
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
     '15': read done (findings 2026-12-06); its branches are steps 16 and 17
-    '17': '2026-12-06T21:30 not before: Jean Zay CPU read jobs ccj_90c27c42bd97 (step 17, slurm 1397511) and ccj_12e87ad2b6ca
-      (step 17s, 1397521) of matched.py collect; then the same collects again, one after the other, read, plot'
     '19': '2026-12-06T21:15 not before: the owner''s resume after the step 16 figure hand-back (the figures go back first,
       D853); the design starts then'
   step_waits_at:
@@ -91684,7 +91682,6 @@ entries:
     '2': '2026-12-06T14:02:32+00:00'
     '14': '2026-12-06T03:59:26+00:00'
     '15': '2026-12-06T14:28:08+00:00'
-    '17': '2026-12-06T21:06:59+00:00'
     '19': '2026-12-06T21:07:01+00:00'
   targets:
   - batch: part1_read
