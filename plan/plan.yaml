@@ -91422,6 +91422,23 @@ entries:
       zero or sits away from |U|; K = sqrt(1+U^2) drops c and the sign, which only KIT (U >> c, U > 0) tolerates. Branches
       (i)/(ii)/(iv) mixed per pool, g g -> t t~ (iii). Part B next: target forms on the truth (V/B - U, V/B - (c+aU) with
       c, a per process, signed forms), then the trained test. Figure figs/kterms_vb_U.'
+  - at: '2026-12-06T04:18:24+00:00'
+    text: '2026-12-06 (owner a90344f5660c0e455). Step 14 part B (D854), truth only: kterms.py forms/convention @e0a9588c6
+      -> data/kterms_forms.json, data/kterms_convention.json; 5000 test rows per pool, c and a fitted on a random half, read
+      on the other. Keep-bar (part A rev 1): (q84-q16)/2 of ln|T| below V/B''s beyond bootstrap error and KIT''s gain kept.
+      V/B -> V/(BK) -> V/(BK_L), K_L = sqrt(1+(c+aU)^2): KIT 0.301 -> 0.094 -> 0.056; g g -> t t~ 0.396 -> 0.370 -> 0.354
+      (+-0.012-0.011); u u~ -> d d~ 0.928 -> 0.923 -> 0.859 (+-0.020-0.024); u u~ -> Z Z 0.507 -> 0.580 -> 0.310; u u~ ->
+      Z g 1.012 -> 0.533 -> 0.562; e+e- -> c c~ g 0.696 -> 1.218 -> 0.433. K_L is the only form narrowing all six beyond error
+      (V/(BK) widens Z Z and c c~ g). Noise proxy (eps 0.03 standard units on the standardized target, side read; verdict
+      agrees with 5 of 6 trained V/(BK) vs V/B pairs, misses Z Z''s loss, understates KIT''s gain -0.90 vs -1.48): K_L over
+      V/B KIT 0.36, Z Z 0.58, Z g 0.70, c c~ g 0.79, d d~ 0.98, g g 0.94; subtraction V/B - U 0.11 on c c~ g, 0.38 Z g, 0.69
+      Z Z but 1.47 g g; V/B - (c + sum a_k U_k) 0.21 KIT, 0.50 d d~, 0.21 c c~ g but 1.15 g g, 1.25 Z Z; V/(B(c+aU)) has a
+      pole (6% of d d~ events |c+aU| < 0.3, |T| to 2000). Convention behind a != 1: not a normalisation; metadata: every pool
+      alpha_s/2pi-stripped in V and B alike (KIT kit_strip ''alpha_s/2pi per loop''; ours per_event_alphas, limits.py:298),
+      Z Z/Z g mass_shift none; slopes read where each term leads go to 1 (KIT Coulomb 0.81 -> 0.91 at the smallest beta, g
+      g Coulomb 1.02, c c~ g double log 0.99), Z Z forward stays 1.21 and Z g double log 0.62-0.69 (form, not convention).
+      Figure figs/kterms_forms.png (x (q84-q16)/2 of ln|T|, y proxy med|ln(V_pred/V_true)|). Next: step 15, K_L trained against
+      V/B at d4-d6 (design recorded, reviewer running); data.target_loop_line on branch loop_line.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
