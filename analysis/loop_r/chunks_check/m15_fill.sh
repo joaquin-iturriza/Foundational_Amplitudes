@@ -1,24 +1,25 @@
 #!/bin/bash
 # loop_r step 15 K_L reruns: submit every _r2 run or eval_delta that m5_submit.sh left out (a failed site submit
 # registers nothing; concurrent submitters race on the site checkout's sync, hence --no-sync --allow-stale).
-# A missing eval gets afterok on its run's SLURM id from the registry. usage: m15_fill.sh <site>
+# A missing eval gets afterok on its run's SLURM id from the registry. usage: [STEP=2m GLOBS="..."] m15_fill.sh <site>
 set -o pipefail; S=$1; cd /home/joaquin/work/FA
+P="loop_r step ${STEP:-15}"; G=${GLOBS:-"analysis/loop_r/chunks/lr_m15_vbkl_*_r2.txt analysis/loop_r/chunks/lr_m15s_vbkl_*_r2.txt"}
 X="--allow-jeanzay --allow-dirty --no-sync --allow-stale"
 declare -A T=([d4]=00:20:00 [d5]=00:25:00 [d6]=00:35:00 [d7]=00:50:00 [d8]=00:50:00)
 declare -A H=([d4]=0.1 [d5]=0.15 [d6]=0.25 [d7]=0.45 [d8]=0.45)
 reg() { python3 -c "import sqlite3,sys; r=sqlite3.connect('$HOME/.local/share/ccorch/runs.db').execute(\"select sched_id from runs where note=? and state not in ('FAILED','CANCELLED') order by submitted desc\",(sys.argv[1],)).fetchone(); print(r[0] if r else '')" "$1"; }
-for f in analysis/loop_r/chunks/lr_m15_vbkl_*_r2.txt analysis/loop_r/chunks/lr_m15s_vbkl_*_r2.txt; do
+for f in $G; do
   n=$(basename $f .txt); d=$(echo $n | grep -o '_d[4-8]_' | tr -d _)
-  jid=$(reg "loop_r step 15 $n")
+  jid=$(reg "$P $n")
   if [ -z "$jid" ]; then
     out=$(site submit $S FA scripts/job_seed_batch.sh $X --item loop_r --est-gpu-hours ${H[$d]} --disk-gb 0.01 \
-          --hdr=--time=${T[$d]} --note "loop_r step 15 $n" -- $f 2>&1)
-    echo "$out" | tail -2; jid=$(reg "loop_r step 15 $n")
+          --hdr=--time=${T[$d]} --note "$P $n" -- $f 2>&1)
+    echo "$out" | tail -2; jid=$(reg "$P $n")
     echo "FILLRUN $n slurm=$jid"; [ -z "$jid" ] && continue
   fi
-  [ -n "$(reg "loop_r step 15 eval_delta $n")" ] && continue
+  [ -n "$(reg "$P eval_delta $n")" ] && continue
   site submit $S FA scripts/job_eval_delta.sh $X --item loop_r --est-gpu-hours 0.05 --disk-gb 0.01 \
-       --hdr=--time=00:15:00 --hdr=--dependency=afterok:$jid --note "loop_r step 15 eval_delta $n" -- runs/$n 2>&1 | tail -1
-  echo "FILLEVAL $n $(reg "loop_r step 15 eval_delta $n")"
+       --hdr=--time=00:15:00 --hdr=--dependency=afterok:$jid --note "$P eval_delta $n" -- runs/$n 2>&1 | tail -1
+  echo "FILLEVAL $n $(reg "$P eval_delta $n")"
 done
-echo "MISSING_AFTER_FILL: $(for f in analysis/loop_r/chunks/lr_m15*_vbkl_*_r2.txt; do n=$(basename $f .txt); [ -z "$(reg "loop_r step 15 $n")" ] && echo -n "$n "; [ -z "$(reg "loop_r step 15 eval_delta $n")" ] && echo -n "eval:$n "; done)"
+echo "MISSING_AFTER_FILL: $(for f in $G; do n=$(basename $f .txt); [ -z "$(reg "$P $n")" ] && echo -n "$n "; [ -z "$(reg "$P eval_delta $n")" ] && echo -n "eval:$n "; done)"
