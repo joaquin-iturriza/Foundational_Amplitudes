@@ -66,7 +66,7 @@ data:
  target_loop_factor_soft_x0: null  # with target_loop_factor: the one-loop soft current's cross term (q q~ g Borns), weight 1/(1+(x_g/x0)^4)
  target_loop_factor_forward: false  # with target_loop_factor: the forward limit's double logs (q q~ -> V V quark exchange C_F(L^2-3L), L = ln(s/|t|); u u~ -> d d~ +(7/6) ln^2(s/|t|)), plan loop_r step 4
  target_loop_factor_switch: false  # with target_loop_factor: each of K's double-log, forward, Coulomb and Sudakov terms weighted 1/(1+(v/v0)^4) by its own limit variable (loop_factor.py SW_*; D838); or a list of the switched terms of dl, fwd, coul, sud (e.g. [dl, fwd], the per-term mix)
-  target_loop_line: false  # with target_loop_factor: K = sqrt(1+(c+aU)^2), c and a the least-squares line of V/B on U over each process's train rows (plan loop_r step 14 part B, kterms_forms.json)
+ target_loop_line: false  # with target_loop_factor: K = sqrt(1+(c+aU)^2), c and a the least-squares line of V/B on U over each process's train rows (plan loop_r step 14 part B, kterms_forms.json)
  # the target is R of eq. 3 (antenna-factor, coupling-order and identical-particle division, s_hat-referenced, dimension only):
  # preproc_settle arm A2's keys. Joaquin 2026-12-01: "R is decided to be the thing that we use, there is no question about it."
  target_physics_factor: true
