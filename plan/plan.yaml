@@ -62287,7 +62287,7 @@ entries:
     agent: a5ddbcd8fbe2a7ba4
     state: working
     since: '2026-12-05T22:22:32.542000+00:00'
-    state_at: '2026-12-05T22:59:32.389000+00:00'
+    state_at: '2026-12-06T03:47:06.914000+00:00'
     context: 129734
     context_at: '2026-12-05T22:59:34+00:00'
   designs:
@@ -88400,9 +88400,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: aa665dfa5e721ce98
-    state: stopped
+    state: working
     since: '2026-12-05T21:05:30.675000+00:00'
-    state_at: '2026-12-05T22:31:49.202000+00:00'
+    state_at: '2026-12-06T03:47:10.984000+00:00'
     context: 181895
     context_at: '2026-12-05T22:22:25+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
@@ -88641,9 +88641,9 @@ entries:
       for permission to send it?'''
   owner:
     agent: a230012f2734acfa2
-    state: stopped
+    state: working
     since: '2026-12-06T02:11:12+00:00'
-    state_at: '2026-12-06T02:44:00.599000+00:00'
+    state_at: '2026-12-06T03:47:02.700000+00:00'
     context: 204317
     context_at: '2026-12-06T02:46:49+00:00'
   setup:
