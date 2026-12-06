@@ -91156,6 +91156,16 @@ entries:
     sources: 'Scope: D854; D839 searches at the short cells; D829 TF32 off; D824 budget (''If they are for each task less
       than 100 hours, or if there are free gpus, they just go''); D853 presentation. Bar: 2 SE of the paired mean, the measured
       noise of steps 2m and 15 above (SE 0.065-0.33).'
+    passed_at: '2026-12-06T14:58:37+00:00'
+    reviewer: 'Rev 1 of step 17 re-checked. All twelve configs differ from their V/B baseline searches only in the K_L flags
+      and the TF32-off pins (D829/D830); lr window, n_trials, n_startup 3 and steps are the same. Check 2: step 15 moved the
+      bulk paired ln ratio by +0.43 (d d~, SE 0.065) and -0.37 (g g -> t t~, SE 0.15) at fixed HPs (matched_step15.json),
+      and step 2m''s own-search read resolved Z Z''s +0.99 (SE 0.23, 9 pairs). Check 3: 9-pair SEs of 0.085-0.33 against the
+      expected -0.38 to -0.87 effects; the design admits Z Z resolves only at the proxy''s size; bar 2 SE from that measured
+      spread. Trials 152, ~33 GPU-h under D824, read in ~1.5-2 h (D839). Disk 2.2 MB/run against 5278 GB free, no memmap cache.
+      Measured step time d6 14-16 min against an 18 min limit, the same limit the baselines ran in. Check 5 searched docs/results.tex
+      for K_L, loop_line, c+aU, kmix, V/(BK, ''best against best'', and the decisions for loop_r, loop factor, K factor, kfac:
+      no prior K_L search.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
