@@ -58,6 +58,17 @@ TWOLOOP = {("ho_gg_tt", "vb2"): ([2, 0, 2, 0], "ratio_to_born", "born_A"),
            ("ho_gg_hh", "vb2"): ([2, 0, 2, 2], "ratio_to_born", "born"),       # LO is loop-induced: [1, 0, 2, 2]
            ("ho_ee_uugg", "vb2"): ([2, 0, 2, 2], "H2", "born_lc"),
            ("ho_ee_uugg", "vb1"): ([1, 0, 2, 2], "H1", "born_lc")}
+# files whose bulk_train is stored on their kinematic grid (t t~: beta lines in ascending order; H H: m_HH lines), so
+# its first n rows are one corner of phase space and its last n another: train and val are drawn through a fixed
+# permutation of bulk_train instead (train its first n, val its last n), as every other pool's rows are a random sample
+GRID_ORDERED = {"ho_gg_tt", "ho_uu_tt", "ho_gg_hh"}
+
+
+def bulk_order(stem, N):
+    """The row order train and val are cut from: a fixed permutation for a GRID_ORDERED file, None (file order) else."""
+    return np.random.default_rng(20261206).permutation(N) if stem in GRID_ORDERED else None
+
+
 DIAGRAMS_OF.update({("ho_gg_tt", "vb2"): "gg_ttbar", ("ho_uu_tt", "vb2"): "uubar_ttbar_qcdborn",
                     ("ho_gg_hh", "vb2"): "v3_gg_hh_loop", ("ho_ee_uugg", "vb2"): "ee_uugg", ("ho_ee_uugg", "vb1"): "ee_uugg"})
 
@@ -215,7 +226,7 @@ def recipe(name, sqrts_min, sqrts_max, n_events, role, seed):
         "kit_target": target,
         "kit_variant": variant,
         "kit_strip": "ratio x Born, Born sidecar" if twoloop(stem, target) else "alpha_s/2pi per loop",
-        "kit_layout": 1,
+        "kit_layout": 2 if stem in GRID_ORDERED else 1,
     } | ({"kit_hard_val_frac": HARD_VAL_FRAC} if variant == HARD else {}) \
       | ({"kit_val_split": "bulk_test"} if variant == VALTEST else {})
 
@@ -257,6 +268,9 @@ def role_rows(name, role, n_events):
         meta = json.loads(f.attrs["metadata"])
         bulk = f["bulk_train/bulk"]
         N = bulk["momenta"].shape[0]
+        perm = bulk_order(stem, N)
+        if perm is not None:   # a grid-ordered file (GRID_ORDERED): its rows in the fixed permuted order
+            bulk = {k: bulk[k][:][perm] for k in keys}
         if role == "train":
             assert n <= N, f"{name}: {n} train events asked, bulk_train holds {N}"
             rows = group_rows({k: bulk[k][:n] for k in keys}, target, meta, born)
@@ -302,8 +316,9 @@ def check_disjoint(name, n_train, n_val, n_test=None):
 def pool_path(rec, out_dir):
     """A KIT pool's path: its event count in the name, so pools of one dataset at different sizes never share a file
     (two runs of a data-size scan at once)"""
+    lay = "_perm" if rec.get("kit_layout") == 2 else ""   # GRID_ORDERED: never the file-order pool of the same spec
     return (f"{out_dir}/{rec['process']}_{rec['sqrts_min']:.0f}-{rec['sqrts_max']:.0f}GeV"
-            f"_{rec['role']}_n{int(rec['n_events'])}_kit_amplitudes.npy")
+            f"_{rec['role']}_n{int(rec['n_events'])}{lay}_kit_amplitudes.npy")
 
 
 def build_pool(rec, out):

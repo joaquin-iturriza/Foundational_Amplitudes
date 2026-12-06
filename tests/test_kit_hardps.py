@@ -404,14 +404,16 @@ def section5_twoloop(rng):
     assert mg.order_vector(mg.register_kit(name)) == [2, 0, 2, 0]
     p = datagen.ensure_dataset(name, 345, 1000, 100, role="train", seed=42)
     rows, born = np.load(p), np.load(p[:-len(".npy")] + ".born.npy").reshape(-1)
+    perm = kh.bulk_order("ho_gg_tt", 120)   # a grid-ordered file: train and val cut from a fixed permutation
+    assert perm is not None and sorted(perm) == list(range(120)) and "_perm_" in p
     with h5py.File(os.path.join(d, "ho_gg_tt.h5")) as f:
-        r, b = f["bulk_train/bulk/ratio_to_born"][:100], f["bulk_train/bulk/born_A"][:100]
+        r, b = f["bulk_train/bulk/ratio_to_born"][:][perm[:100]], f["bulk_train/bulk/born_A"][:][perm[:100]]
     assert np.allclose(born, b, rtol=1e-14) and np.allclose(rows[:, -1] / born, r, rtol=1e-14), "V/B is not the ratio"
     assert not os.path.exists(p[:-len(".npy")] + ".alphas.npy"), "an alpha_s the file does not state"
     va = np.load(datagen.ensure_dataset(name, 345, 1000, 20, role="val", seed=42))
     assert np.allclose(va[:, -1] / np.load(datagen.ensure_dataset(name, 345, 1000, 20, role="val", seed=42)
                                            [:-len(".npy")] + ".born.npy").reshape(-1),
-                       h5py.File(os.path.join(d, "ho_gg_tt.h5"))["bulk_train/bulk/ratio_to_born"][100:])
+                       h5py.File(os.path.join(d, "ho_gg_tt.h5"))["bulk_train/bulk/ratio_to_born"][:][perm[100:]])
     assert _is_loop_pool(name) and _is_loop_pool("ee_uu_nlo") and not _is_loop_pool("kit_ho_gg_tt__born_A")
     assert not _is_loop_pool("ee_uu") and not _is_loop_pool("kit_ee_uug__me2")
     # tools/audit_pools.py stamps the pool (re-read from the file, no card, no alpha_s), and fails a tampered one
