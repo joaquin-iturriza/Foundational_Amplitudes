@@ -412,7 +412,7 @@ def cmd_figure(a):
     ax.plot(sq[ok], nlo[ok], "k-", label="NLO")
     rx.fill_between(sq[ok], -dn[ok], up[ok], color="0.85", lw=0)
     rx.fill_between(sq[ok], (-2 * err / nlo)[ok], (2 * err / nlo)[ok], color="0.6", lw=0)
-    ax.fill_between([], [], [], color="0.6", lw=0, label=r"$\pm2\,\delta_{\rm MC}$ of NLO")
+    # the +-2 delta_MC band (~1e-3 of NLO) is drawn but too thin to see: no legend entry, the caption says so
     # one categorical colour per model, the same in both panels (a sequential ramp made them indistinguishable)
     cols = [ps.C.blue, ps.C.vermillion, ps.C.green, ps.C.orange, ps.C.purple, ps.C.sky]
     sur = {k: v for k, v in d["surrogates"].items() if not a.runs or k in a.runs}
@@ -431,8 +431,9 @@ def cmd_figure(a):
     ax.set_ylabel(r"$\sigma(e^+e^-\to t\bar t)$ [pb]")
     rx.set_ylabel(r"$\sigma^{\rm surr}_{\rm NLO}/\sigma_{\rm NLO}-1$")
     rx.set_xlabel(r"$\beta=\sqrt{1-4m_t^2/s}$")
-    ax.set_ylim(0, 2.1 * np.nanmax(nlo * (1 + up)))   # headroom: the seven-entry legend sits above the curves
+    ax.set_ylim(0, 1.6 * np.nanmax(nlo * (1 + up)))   # make_room sees points, not the band and lines under the legend
     ps.legend(ax, "upper left", ncol=2)   # inside the axes (fa-figures)
+    ps.make_room(ax)   # grows the y-range until the legend clears the curves
     print(f"FIGURE {ps.save(fig, a.out)}")
 
 
