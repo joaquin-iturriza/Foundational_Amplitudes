@@ -92390,6 +92390,14 @@ entries:
       T_line 0.014/0.0047/0.00020/6.6e-5/4.9e-5; T_U x +0.58 SE 0.36, T_line x +0.52 SE 0.26 (2 SE 0.52): both level, i.e.
       not resolved (design check); both worse ~4-7x at d4-d5 and level to 1.4x better at d6-d8; worse in ln(s/t) bin 5 (both)
       and sqrt(s_hat) bins 1-3 (T_line). Figure analysis/loop_r/figs/m16_med_vs_D_uubar_ZZ_nlo.png.'
+  - at: '2026-12-06T21:05:45+00:00'
+    text: '2026-12-06 (owner a4c170309d303dab7). Step 16 read, additive subtraction targets against plain V/B at the V/B search
+      bests, d4-d8, seeds 42-44 (matched.py collect|read|plot --step 16/16s -> data/matched_step16.json, matched_step16s.json
+      @3bde01c38; 180 of 180 cells collected, 0 missing). T_U = V/B - U, T_line = V/B - (c + sum_k a_k U_k), offset added
+      back at evaluation. Passed rule (rev 3): paired mean x = ln(med_arm/med_VB) over 15 (D, seed) pairs against 2 SE; 3-seed
+      medians of med|ln(|V|_pred/|V|_true)| d4..d8. u u~ -> Z g: V/B 0.020/0.0050/0.00076/0.00026/0.00024, T_U 0.019/0.0013/0.00047/0.00012/9.6e-5,
+      T_line 0.033/0.0083/0.00080/0.00022/9.9e-5; T_U x -0.69 SE 0.16 YES (2.0x), T_line x +0.13 SE 0.16 level; no region
+      worse. Figure analysis/loop_r/figs/m16s_med_vs_D_uubar_Zg_nlo.png.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
