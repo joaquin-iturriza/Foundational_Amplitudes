@@ -82864,6 +82864,19 @@ entries:
     outcome: 'Yes: meta.json present, driver rerun with --retry-failed ''.'' starts the six trials past init_data. No: the
       job fails or the hash differs; then diff <run_dir>/memmap_feat_key_doc.json against the built meta.json key_doc.'
     sources: data_mmap.py:1014 error text (its own prescribed fix); E21156 driver message; no thresholds
+    passed_at: '2026-12-06T18:47:20+00:00'
+    reviewer: 'Repair, one CPU prebuild job, no measurement: checks 1-4, 7-12, 16-18 not applicable (no arm, seed or threshold;
+      the trials keep the passed 2026-12-05 design). Read both failed logs: FA-jeanzay-7c7a4093 (QN) and -4e0aad23 (pID) name
+      the same missing feat_14380e64f48c589d0aeb228a under amp_mmap_cache/fec6993b50a78cdd8b31c256/trainall_val200_test200
+      (data_mmap.py:1014 raise). gen_catalog_case.py --prebuild-args v4_qn prints the trial''s own overrides (identical to
+      the trial command line in the log but for site paths, lr, iterations, run_dir, none of which enter features_key_doc,
+      data_mmap.py:477-512; the QN/pID flag does not either). Base cache present on JZ (meta.json, mom/amp/pdg arrays) with
+      one older feat dir feat_e8b843c9 of 2.5G, consistent with 79c1f0257''s loop_lines key change; /lustre/fsn1 400T free,
+      so a second 2.5G feat dir fits (disk check 14). JZ checkout at 0ac5b0894, which holds 099dc00a7 (PREBUILD_ARGS) and
+      79c1f0257, so the prebuild hashes with the same code the retried trials run. Ordering: the retry reads meta.json (check
+      19). Outcome yes/no stated with a diagnosis path (key_doc diff). Prior searched: ''prebuild'', ''feat_'', ''memmap''
+      in the entry and site decisions (D103, D550, D759 are disk moves, no conflict). Note for the owner: the script''s 2:00
+      limit is untimed on format 3; record the build time.'
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
