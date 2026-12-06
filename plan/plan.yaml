@@ -90859,6 +90859,33 @@ entries:
     sources: 'Scope: D854 (iterate K until it works), D839 (short lengths first), D824/D825 (budget), D829 (TF32 off), D853
       (presentation). Bar r vs s: the measured seed spread, as steps 2, 3 and 5 used. Truth numbers: kterms_forms.json at
       the commit carrying kterms.py forms. Step times: FA-jeanzay-aca955b8 0.0772 s a step (finding 2026-12-05T12:04).'
+    fix_at: '2026-12-06T04:20:09+00:00'
+    fix: '(1) Seeds against the spread (checks 2, 3): by the design''s own numbers the expected effect sits under the bar
+      on every pool. The noise proxy V/(BK_L) over V/B (kterms_forms.json) gives r = ln 0.58 = -0.54 on Z Z, ln 0.70 = -0.36
+      on Z g, ln 0.79 = -0.24 on c c~ g, about 0 on d d~ and g g -> t t~. Scaled by KIT''s trained/proxy ratio (-1.48/-0.90,
+      about 1.6) that is -0.87, -0.58 and -0.38, against measured seed spreads s of 1.05 (Z Z, step 2), 0.62 (Z g) and 0.50
+      (c c~ g, step 3). There is a direct precedent: on Z g, K narrowed the truth spread as much as K_L does (1.012 -> 0.533
+      against 0.562) and trained level (r -0.20, s 0.62, step 3). So a level result is predicted whatever K_L does, and the
+      NO/level branch (''truth spread does not predict training'') cannot be read from it. Fix: per pool, state the expected
+      r (proxy x calibration) against s measured on the TF32-off controls (lr_m2t_vb, lr_m5_vb, the 3t line). Where it is
+      still under s, use a read with less noise that the K_L change reaches, shown on existing runs, or put the number of
+      seeds to Joaquin as a question with what it costs. Do not just add seeds. (2) The outcome for level/NO breaks the feature
+      rule and the entry''s step 14 (C) text (''trained against V/B at the V/B HPs, then searched if level''). A miss at the
+      V/B HPs goes to the same DyHPO lr search for K_L at d4-d6 (D839), best against best, before K_L is called failed. The
+      subtraction form can still be designed in parallel as a separate attempt. (3) Run count and repeats (checks 0, 5): 15s
+      is 2 processes x 3 D x 3 seeds x 2 arms = 36 runs, not 18, so the batch is 63 runs, not 45. Restate the cost. Its V/B
+      seed 42 is the same run line as the existing lr_m3t_vb_*_s42 (kfac_bests, same overrides), so run only seeds 43 and
+      44 for V/B and reuse s42 (6 fewer runs). The control field says lr_m2t_vb is ''already trained''; at the last hand-off
+      those runs were still running on CC, so say that the read waits on them. (4) Time per unit (check 15): the 0.0772 s
+      a step comes from FA-jeanzay-aca955b8 (d d~ d8, 16000 steps, its own batch). Take the per-D wall target and limit from
+      the controls of the same run lines (lr_m5_vb, lr_m2t_vb, lr_m3t_vb at d4-d6), or from the batch''s first jobs. (5) Disk
+      (check 14): disk per run (run dir plus eval_delta preds) from a control, times the batch, against the free disk read
+      on the site picked. (6) Provenance: the truth numbers the prior and check rest on are in analysis/loop_r/data/kterms_forms.json,
+      which is untracked, and kterms.py is modified in the working tree. Commit both and cite that commit. Checks that hold:
+      one change against matched controls (step 15 lines = step 5/2t lines plus the K_L overrides, diagram_skip_loop_lines=false
+      both; 15s = 3t lines; TF32 off by default @worktree); c and a fitted per process on train rows only (experiment.py diff,
+      assert on val/test); HETEROSC; same test events; prior covers steps 2, 3, 12, 2d (searched results.tex for loop_line,
+      K_L, c+aU, least-squares line, kterms: none there).'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
