@@ -255,7 +255,7 @@ ARM = {"vb": {"label": r"target $V/B$", "color": "blue", "marker": "o"},
        "vbk": {"label": r"target $V/(BK)$", "color": "vermillion", "marker": "s"},
        "vbks": {"label": r"target $V/(BK_{\rm soft})$", "color": "green", "marker": "^"},
        "vbkmix": {"label": r"target $V/(BK_{\rm mix})$", "color": "vermillion", "marker": "s"},
-       "vbon": {"label": r"target $V/B$, TF32", "color": "grey", "marker": "v"},
+       "vbon": {"label": r"$V/B$, 10-bit matmul", "color": "grey", "marker": "v"},
        "vbthr": {"label": r"$V/B$, input $s_{t\bar t}-4m_t^2$", "color": "green", "marker": "D"}}
 # region variable -> (axis label, drawn as log10 of it)
 RVAR = {"sqrt_shat": (r"$\sqrt{\hat s}$ [GeV]", False),
@@ -311,7 +311,7 @@ def plot(step):
                   f"m{step}_{nm}_vs_D_{proc}")
         for rn, xs in o["bins_x"].items():
             lab, lg = RVAR[rn]
-            for k in (4, 8):
+            for k in (KS[0], KS[-1]):   # the step's smallest and largest D_train
                 recs = []
                 for a in st["arms"]:
                     c = C.get(a, {}).get(str(k), {})
@@ -324,7 +324,7 @@ def plot(step):
                     tk = {"xticks": [t for t in (0.2, 0.4, 0.6, 0.8) if min(xr) <= t < max(xr)]} if rn == "x_g" else {}
                     _draw({"kind": "metric", "records": recs, "arms": arms, "process": LAB[proc], "xlabel": lab,
                            "ylabel": YLAB, "yscale": "log", "room": True, **tk}, f"m{step}_region_{proc}_{rn}_d{k}")
-        for k in (4, 8):
+        for k in (KS[0], KS[-1]):   # the step's smallest and largest D_train
             ev = {}   # arm -> (V_true, V_pred, B, mom, pdg) pooled over seeds
             for a in st["arms"]:
                 ts = [tag(step, a, proc, k, s) for s in SEEDS if f"{tag(step, a, proc, k, s)}/vt" in z.files]
@@ -368,7 +368,7 @@ def plot(step):
             _draw({"kind": "metric", "records": recs, "process": LAB[proc], "arms": arms,
                    "xlabel": DLAB, "ylabel": YLAB, "xscale": "log", "yscale": "log"}, f"m{step}_W2mt_vs_D_{proc}")
             cen = np.arange(250.0, 441.0, 10.0)
-            for k in (4, 8):
+            for k in (KS[0], KS[-1]):   # the step's smallest and largest D_train
                 recs = []
                 for a in st["arms"]:
                     c = C.get(a, {}).get(str(k), {})
