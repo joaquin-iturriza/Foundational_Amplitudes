@@ -6,7 +6,7 @@
 #SBATCH --error=%x_%j.err
 # kit_benchmark: Bakar's slide-11 MC test with MadGraph (tools/kit_mc_madgraph.py), CPU only: MadEvent events of one
 # process at the KIT settings, their exact |M|^2 (checked against KIT's), the surrogate on them, the metrics.
-#     site submit <site> FA scripts/job_kit_mc_madgraph.sh --item kit_benchmark -- <ee_uug|ee_uugg> <dir> <N> <run_dir>
+#     site submit <site> FA scripts/job_kit_mc_madgraph.sh --item kit_benchmark -- <ee_uug|ee_uugg> <dir> <N> <run_dir> [<run_dir> ...]   # env KIT_MC_YCUT
 #     ... -- tt <run_dir>        # the one-loop virtual: the threshold scan's integrated-correction bias (kit_threshold_scan)
 #     ... -- tt_bulk <run_dir>   # the same over KIT's whole tt bulk window 353-1739 GeV (kit_threshold_scan --window bulk)
 #     ... -- surr <ee_uug|ee_uugg> <dir> <N> <run_dir>   # slide 11 as written: MadEvent on the surrogate's |M_hat|^2
@@ -46,7 +46,8 @@ if [ "$1" = surr ]; then
     python tools/kit_mc_madgraph.py predict "$P" --dir "$D" "$RUN" && \
     python tools/kit_mc_madgraph.py metrics --dir "$D" --out "$D/kit_mc_madgraph_${P}_surr.json" && echo "RUN_DONE"; exit
 fi
-P="$1"; D="$2"; N="$3"; RUN="$4"
-python tools/kit_mc_madgraph.py gen "$P" --dir "$D" --n "$N" && \
-python tools/kit_mc_madgraph.py predict "$P" --dir "$D" "$RUN" && \
+# KIT_MC_YCUT (default 0.01, the bulk): the cut on every singular pair; every run after <N> is predicted (step 27)
+P="$1"; D="$2"; N="$3"; shift 3
+python tools/kit_mc_madgraph.py gen "$P" --dir "$D" --n "$N" --ycut "${KIT_MC_YCUT:-0.01}" && \
+for RUN in "$@"; do python tools/kit_mc_madgraph.py predict "$P" --dir "$D" "$RUN" || exit 1; done && \
 python tools/kit_mc_madgraph.py metrics --dir "$D" --out "$D/kit_mc_madgraph_${P}.json" && echo "RUN_DONE"

@@ -163,11 +163,11 @@ def patch_surrogate(ev):
     return pdirs
 
 
-def cut_pass(mom, g0):
-    """The coded dummy_cuts in numpy: (N,) True where s_ij/s >= 0.01 for every final pair (i, j>=g0), mom (N, n, 4)."""
+def cut_pass(mom, g0, y=0.01):
+    """The coded dummy_cuts in numpy: (N,) True where s_ij/s >= y for every final pair (i, j>=g0), mom (N, n, 4)."""
     m2 = lambda p: p[..., 0] ** 2 - (p[..., 1:] ** 2).sum(-1)
     s, n = m2(mom[:, 0] + mom[:, 1]), mom.shape[1]
-    return np.all([m2(mom[:, i] + mom[:, j]) >= 0.01 * s for i in range(2, n - 1) for j in range(max(i + 1, g0), n)],
+    return np.all([m2(mom[:, i] + mom[:, j]) >= y * s for i in range(2, n - 1) for j in range(max(i + 1, g0), n)],
                   axis=0)
 
 
@@ -253,7 +253,8 @@ def cmd_gen(a):
     src = open(f).read()
     import re
     m = re.search(r"^ +logical +FUNCTION +dummy_cuts\(P\).*?^ +end *$", src, flags=re.I | re.S | re.M)
-    open(f, "w").write(src[:m.start()] + CUT.format(y="0.01", g=g).rstrip("\n") + src[m.end():])
+    # --ycut below the bulk's 0.01 (step 27, Bakar's technical cut y_cut = 1e-3, 1e-4): events reach outside the bulk
+    open(f, "w").write(src[:m.start()] + CUT.format(y=repr(float(a.ycut)), g=g).rstrip("\n") + src[m.end():])
     shutil.copy2(f"{ev}/Cards/param_card.dat", f"{sa}/Cards/param_card.dat")
     mg.compile_backends(sa, n)
     backend, _, drv, _ = mg.detect_compiled_backend(sa)
@@ -296,7 +297,7 @@ def cmd_gen(a):
     mom, aqcd, _ = mg.read_lhe_pp(f"{ev}/Events/run_01/unweighted_events.lhe.gz", pdgs)
     w = lhe_weights(f"{ev}/Events/run_01/unweighted_events.lhe.gz")
     assert len(w) == len(mom) and np.allclose(w, w[0], rtol=1e-6), f"LHE weights not equal: {w.min()}..{w.max()}"
-    assert cut_pass(mom, g - 1).all(), "a MadEvent event fails the coded cut"
+    assert cut_pass(mom, g - 1, a.ycut).all(), "a MadEvent event fails the coded cut"
     assert np.allclose(aqcd, meta["alpha_s"], rtol=1e-6), f"MadEvent alpha_s {aqcd.min()}..{aqcd.max()}"
     if os.environ.get("KIT_MC_KEEP"):   # diagnosis: the LHE beside the sample
         shutil.copy2(f"{ev}/Events/run_01/unweighted_events.lhe.gz", os.path.join(d, f"{tag}_unweighted_events.lhe.gz"))
@@ -311,7 +312,7 @@ def cmd_gen(a):
         for k in b:
             o[f"bulk_test/bulk/{k}"] = b[k][:5]    # kit_hardps.log10_name reads the target names there
         o["mc/events/momenta"], o["mc/events/me2"], o["mc/events/log10_me2"] = mom, me2, np.log10(me2)
-        o.attrs.update(sigma_pb=sigma, sigma_err_pb=err, n=len(me2), check_rel=rel,
+        o.attrs.update(sigma_pb=sigma, sigma_err_pb=err, n=len(me2), check_rel=rel, ycut=float(a.ycut),
                        generator="MadEvent " + str(mg._mg5_version()), surrogate=a.surrogate or "")
     os.replace(h5(d, a.proc, a.surrogate) + ".tmp", h5(d, a.proc, a.surrogate))
     shutil.rmtree(work, ignore_errors=True)
@@ -512,6 +513,42 @@ def wquantile(x, w, q):
     return float(x[o][min(np.searchsorted(c, q), len(x) - 1)])
 
 
+YB = 0.01   # the KIT bulk's bound on every singular pair: a pair below it is outside what protocol A trained on
+CLASSES = ("bulk", "single collinear", "single soft", "soft + collinear", "double collinear", "double soft",
+           "triple collinear", "other")
+
+
+def limit_class(mom, yb=YB):
+    """(N,) class of each e+e- -> u u~ g g event (KIT order e+ e- u u~ g g) by its unresolved pairs, s_ij/s < yb (pairs
+    holding a gluon): a gluon is soft when both its pairs with the quarks are unresolved (its pair with the other gluon
+    then counts with it); triple collinear when a quark and both gluons have all three pairs unresolved; every other
+    unresolved pair is a collinear pair. Bakar's classes (email 2026-12-04): soft gluon plus collinear pair, two
+    collinear pairs, triple collinear, against single limits."""
+    m2 = lambda p: p[..., 0] ** 2 - (p[..., 1:] ** 2).sum(-1)
+    s = m2(mom[:, 0] + mom[:, 1])
+    y = {(i, j): m2(mom[:, i] + mom[:, j]) / s < yb for i in range(2, 6) for j in range(i + 1, 6) if j >= 4}
+    soft = {k: y[(2, k)] & y[(3, k)] for k in (4, 5)}
+    tc = (y[(2, 4)] & y[(2, 5)] & y[(4, 5)]) | (y[(3, 4)] & y[(3, 5)] & y[(4, 5)])
+    nsoft = soft[4].astype(int) + soft[5]
+    ncoll = sum(y[(i, j)] & ~soft.get(i, False) & ~soft[j] for (i, j) in y)
+    out = np.full(len(s), "other", dtype=object)
+    for name, m in [("bulk", ~np.any(list(y.values()), 0)), ("single collinear", (nsoft == 0) & (ncoll == 1)),
+                    ("double collinear", (nsoft == 0) & (ncoll == 2)), ("single soft", (nsoft == 1) & (ncoll == 0)),
+                    ("soft + collinear", (nsoft >= 1) & (ncoll >= 1)), ("double soft", (nsoft == 2) & (ncoll == 0))]:
+        out[m & (out == "other")] = name
+    out[tc & ~soft[4] & ~soft[5]] = "triple collinear"
+    return out
+
+
+def class_metrics(me2, me2_hat, cls):
+    """per class, on events distributed as me2: its share of sigma (event fraction), sigma_hat/sigma inside it
+    (mean u over its events, Bakar's 'the surrogate gives 0.13 of the true value') with its statistical error"""
+    u = me2_hat / me2
+    return {c: {"n": int(m.sum()), "share": float(m.mean()), "ratio": float(u[m].mean()),
+                "ratio_stat": float(u[m].std() / np.sqrt(m.sum())) if m.sum() > 1 else None}
+            for c in CLASSES for m in [cls == c] if m.any()}
+
+
 def mc_metrics(me2, me2_hat, boot=1000, seed=0):
     """slide-11 metrics on events distributed as me2 (module docstring)"""
     u = me2_hat / me2
@@ -556,7 +593,9 @@ def cmd_metrics(a):
             me2 = f["mc/events/me2"][:].astype(np.float64)
             hat = 10 ** P["mc/events/log10_me2"][:].astype(np.float64)
             res[run] = {"process": proc, "sigma_pb": float(f.attrs["sigma_pb"]), "check_rel": float(f.attrs["check_rel"]),
-                        **mc_metrics(me2, hat, a.boot)}
+                        "ycut": float(f.attrs.get("ycut", YB)), **mc_metrics(me2, hat, a.boot)}
+            if proc == "ee_uugg":
+                res[run]["classes"] = class_metrics(me2, hat, limit_class(f["mc/events/momenta"][:]))
         print("CLAIM " + json.dumps({run: res[run]}))
     for p in sorted(glob.glob(os.path.join(a.dir, "pred_surr", "*", "predictions.h5"))):
         run = os.path.basename(os.path.dirname(p))
@@ -586,6 +625,18 @@ def _selfcheck():
     noisy = m * rng.lognormal(0, 0.1, len(m))
     r = mc_metrics(m, noisy, boot=50)
     assert r["eps2"]["0.99"] > r["eps2"]["max"] and 0 < r["eps2"]["max"] < 1
+    # limit_class on hand-made u u~ g g events at sqrt s 1 TeV (e+ e- u u~ g g; massless, momentum balance not needed)
+    def ev(*fs):   # final momenta from (E, theta, phi)
+        p = [[500, 0, 0, 500], [500, 0, 0, -500]] + [[E, E * np.sin(t) * np.cos(f), E * np.sin(t) * np.sin(f), E * np.cos(t)] for E, t, f in fs]
+        return np.array(p, float)
+    hard = [(330, 0.3, 0), (330, 2.4, 2.0), (200, 1.6, 4.0), (140, 2.0, 5.5)]
+    cases = {"bulk": hard, "single collinear": [hard[0], hard[1], hard[2], (140, 0.31, 0.01)],
+             "single soft": [hard[0], hard[1], hard[2], (1e-3, 1.0, 1.0)],
+             "soft + collinear": [hard[0], hard[1], (1e-3, 1.0, 1.0), (140, 2.41, 2.0)],
+             "double collinear": [hard[0], hard[1], (200, 0.31, 0.01), (140, 2.41, 2.01)],
+             "triple collinear": [hard[0], hard[1], (200, 0.305, 0.0), (140, 0.31, 0.01)]}
+    got = limit_class(np.stack([ev(*c) for c in cases.values()]))
+    assert list(got) == list(cases), dict(zip(cases, got))
     print("selfcheck ok")
 
 
@@ -703,6 +754,7 @@ def main():
     g.add_argument("--n", type=int, default=100000); g.add_argument("--seed", type=int, default=11)
     g.add_argument("--cores", type=int, default=int(os.environ.get("SLURM_CPUS_PER_TASK", 4)))
     g.add_argument("--surrogate", help="a KIT run: MadEvent integrates and unweights its |M_hat|^2 (module docstring)")
+    g.add_argument("--ycut", type=float, default=0.01, help="the cut s_ij/s > ycut on every singular pair (0.01: KIT's bulk)")
     sv = sub.add_parser("serve"); sv.add_argument("proc", choices=PROC); sv.add_argument("run"); sv.add_argument("sa")
     sv.add_argument("--stats"); sv.add_argument("fifo_in"); sv.add_argument("fifo_out")
     p = sub.add_parser("predict"); p.add_argument("proc", choices=PROC); p.add_argument("--dir", required=True)
