@@ -92373,6 +92373,14 @@ entries:
       matched_step15s.json @b8f630227; 150 runs collected, 0 missing). Design rule (rev 2): paired mean x of ln(med_KL/med_VB)
       over 15 (D, seed) pairs against 2 SE. e+e- -> c c~ g: V/B 0.12/0.15/0.025/0.0066/0.0020, K_L 0.28/0.25/0.018/0.0070/0.0019;
       paired +0.16 SE 0.11: level (worse at d4-d5, level beyond); worse in the top x_g bin. Figure figs/m15s_med_vs_D_v4_epem_ccxg_nlo.png.'
+  - at: '2026-12-06T21:05:41+00:00'
+    text: '2026-12-06 (owner a4c170309d303dab7). Step 16 read, additive subtraction targets against plain V/B at the V/B search
+      bests, d4-d8, seeds 42-44 (matched.py collect|read|plot --step 16/16s -> data/matched_step16.json, matched_step16s.json
+      @3bde01c38; 180 of 180 cells collected, 0 missing). T_U = V/B - U, T_line = V/B - (c + sum_k a_k U_k), offset added
+      back at evaluation. Passed rule (rev 3): paired mean x = ln(med_arm/med_VB) over 15 (D, seed) pairs against 2 SE; 3-seed
+      medians of med|ln(|V|_pred/|V|_true)| d4..d8. u u~ -> d d~: V/B 0.077/0.028/0.0027/0.00048/0.00027, T_U 0.033/0.018/0.0025/0.00056/0.00023,
+      T_line 0.056/0.014/0.0030/0.00029/0.00016; T_U x -0.31 SE 0.096 YES (1.36x), T_line x -0.49 SE 0.125 YES (1.63x); no
+      region worse. Figure analysis/loop_r/figs/m16_med_vs_D_uubar_ddbar_qcdborn_nlo.png.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
