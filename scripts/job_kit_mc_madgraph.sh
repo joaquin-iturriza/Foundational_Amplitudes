@@ -7,6 +7,7 @@
 # kit_benchmark: Bakar's slide-11 MC test with MadGraph (tools/kit_mc_madgraph.py), CPU only: MadEvent events of one
 # process at the KIT settings, their exact |M|^2 (checked against KIT's), the surrogate on them, the metrics.
 #     site submit <site> FA scripts/job_kit_mc_madgraph.sh --item kit_benchmark -- <ee_uug|ee_uugg> <dir> <N> <run_dir> [<run_dir> ...]   # env KIT_MC_YCUT
+#     ... -- mlp <dir> [<dir> ...]   # Bakar's reference MLP, seeds 0-2, on each dir's sample, then each dir's metrics
 #     ... -- tt <run_dir>        # the one-loop virtual: the threshold scan's integrated-correction bias (kit_threshold_scan)
 #     ... -- tt_bulk <run_dir>   # the same over KIT's whole tt bulk window 353-1739 GeV (kit_threshold_scan --window bulk)
 #     ... -- surr <ee_uug|ee_uugg> <dir> <N> <run_dir>   # slide 11 as written: MadEvent on the surrogate's |M_hat|^2
@@ -45,6 +46,15 @@ if [ "$1" = surr ]; then
     python tools/kit_mc_madgraph.py predict "$P" --dir "$D" "$RUN" --surr && \
     python tools/kit_mc_madgraph.py predict "$P" --dir "$D" "$RUN" && \
     python tools/kit_mc_madgraph.py metrics --dir "$D" --out "$D/kit_mc_madgraph_${P}_surr.json" && echo "RUN_DONE"; exit
+fi
+if [ "$1" = mlp ]; then           # step 27: Bakar's reference MLP (log invariants, seeds 0-2) trained once, predicted on
+    shift                          # every given sample dir's events, then each dir's metrics (every model in it)
+    for S in 0 1 2; do
+        python tools/kit_mlp_ladder.py ee_uugg me2 --arm mlp --seed "$S" --runs runs/kit/mc_ycut_mlp \
+            --also-h5 $(for D in "$@"; do echo "$D/ee_uugg.h5"; done) | grep -E "MLP_(DONE|MC)" || exit 1
+    done
+    for D in "$@"; do python tools/kit_mc_madgraph.py metrics --dir "$D" --out "$D/kit_mc_madgraph_ee_uugg.json" || exit 1; done
+    echo "RUN_DONE"; exit
 fi
 # KIT_MC_YCUT (default 0.01, the bulk): the cut on every singular pair; every run after <N> is predicted (step 27)
 P="$1"; D="$2"; N="$3"; shift 3

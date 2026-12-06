@@ -143,6 +143,9 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--n-train", type=int, default=100000)
     ap.add_argument("--runs", default=os.path.join(ROOT, "runs", "kit_mlp"))
+    ap.add_argument("--also-h5", nargs="*", default=[], help="Monte Carlo samples (tools/kit_mc_madgraph.py gen: "
+                    "mc/events/momenta): the trained MLP also predicts them, into <sample dir>/pred/<run>/predictions.h5 "
+                    "(mc/events/<log10 target>), where kit_mc_madgraph.py metrics reads every model (kit_benchmark step 27)")
     a = ap.parse_args()
     import h5py
     import torch
@@ -177,6 +180,16 @@ def main():
                 # log10 pred in the file's target: its truth plus the residual (exact for the stripped constant)
                 w[f"{split}/{st}/{lname}"] = t[f"{split}/{st}"][lname][:] + (z + off - np.log10(r[:, -1]))
     json.dump(dict(cfg, arm=a.arm, seed=a.seed, n_train=a.n_train, steps=steps, s0=s0), open(os.path.join(rd, "mlp.json"), "w"))
+    for smp in a.also_h5:
+        assert cfg["target"] == "plain" and cfg["features"] in ("log", "raw", "mom"), "MC predict: an arm whose inputs need only momenta"
+        with h5py.File(smp, "r") as f:
+            m = f["mc/events/momenta"][:].astype(np.float64)
+        z = f_pred((featurize(m, s0, cfg["features"], mass) - mx) / sx) * sy + my
+        po = os.path.join(os.path.dirname(os.path.abspath(smp)), "pred", os.path.basename(rd))
+        os.makedirs(po, exist_ok=True)
+        with h5py.File(os.path.join(po, "predictions.h5"), "w") as w:
+            w[f"mc/events/{lname}"] = z
+        print(f"MLP_MC {smp}: {len(z)} events -> {po}")
     from tools.kit_predict import evaluate
     evaluate(a.file, path, out)
     print("MLP_DONE " + rd)
