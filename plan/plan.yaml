@@ -89486,9 +89486,9 @@ entries:
     - 18
   owner:
     agent: a4c170309d303dab7
-    state: stopped
+    state: working
     since: '2026-12-06T18:39:20.592000+00:00'
-    state_at: '2026-12-06T22:01:42.476000+00:00'
+    state_at: '2026-12-06T23:48:44.455000+00:00'
     context: 235720
     context_at: '2026-12-06T21:57:29+00:00'
   setup:
