@@ -2068,6 +2068,8 @@ class AmplitudeExperiment(BaseExperiment):
                                           f"this run sets {_di_cfg}")
             check_frozen_target_over_born(stats, self.cfg.data, ft if ft_path is not None and not self.warm_start
                                           else None, _own)
+            # data.target_loop_line: the frozen run's own c, a per process (a fine-tune onto new processes fits its own)
+            self._loop_line = {k: list(v) for k, v in (stats.get("target_loop_line_fit") or {}).items()}
             _tp_stats = bool(stats.get("target_propagators", False))
             _tp_cfg = bool(self.cfg.data.get("target_propagators", False))
             assert _own or _tp_stats == _tp_cfg, (
@@ -2235,7 +2237,7 @@ class AmplitudeExperiment(BaseExperiment):
                         # a Born with several colour structures reads its colour-correlated Borns (plan loop_r step 8)
                         _cc_legs, _cc = self._cc_born_of_pool(paths[role][name], amplitudes.shape[0])
                         _parts = {} if bool(self.cfg.data.get("target_loop_line", False)) else None
-                        self._loop_line = getattr(self, "_loop_line", {})
+                        self._loop_line = getattr(self, "_loop_line", None) or {}
                         _loopK = loop_factor(particles, pdg_ids,
                                              soft_x0=self.cfg.data.get("target_loop_factor_soft_x0", None),
                                              forward=bool(self.cfg.data.get("target_loop_factor_forward", False)),
@@ -2246,7 +2248,7 @@ class AmplitudeExperiment(BaseExperiment):
                             # the least-squares line of V/B on U over this process's train rows (truth read
                             # kterms_forms.json: V/B = c + a U with c ~ U and a != 1, which sqrt(1 + U^2) drops)
                             _U = sum(np.broadcast_to(np.asarray(v, np.float64), (len(particles),)) for v in _parts.values())
-                            if role == "train":
+                            if role == "train" and name not in self._loop_line:   # frozen stats keep theirs
                                 _A = np.column_stack([np.ones(len(_U)), _U])
                                 self._loop_line[name] = [float(v) for v in
                                                          np.linalg.lstsq(_A, amplitudes[:, 0], rcond=None)[0]]
@@ -3661,6 +3663,7 @@ class AmplitudeExperiment(BaseExperiment):
                 "target_loop_factor_forward": bool(self.cfg.data.get("target_loop_factor_forward", False)),
                 "target_loop_factor_switch": loop_switch(self.cfg.data.get("target_loop_factor_switch", False)),
                 "target_loop_line": bool(self.cfg.data.get("target_loop_line", False)),
+                "target_loop_line_fit": dict(getattr(self, "_loop_line", {}) or {}),
                 "signedlog_scale_shift": self._signedlog_scale_shift(),
                 "target_physics_factor": bool(self.cfg.data.get("target_physics_factor", False)),
                 "target_physics_dim_only": bool(self.cfg.data.get("target_physics_dim_only", False)),

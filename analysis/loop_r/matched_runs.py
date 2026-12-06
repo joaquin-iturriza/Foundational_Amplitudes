@@ -40,10 +40,14 @@ STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step
     # controls lr_m5_vb (d d~) and lr_m2t_vb (Z Z, g g -> t t~), TF32 off; 15s reruns its V/B control at 3 seeds
     "15": (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vbkl": KL}),
     "15s": (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), {"vb": [], "vbkl": KL}),
+    # the TF32-off V/B controls of Z Z and g g -> t t~ at d7, d8 (lr_m2t_vb covers d4-d6)
+    "15c": (("uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vb": []}),
 }
 
 
-KONLY = {"2d": (8,), "3t": (4, 5, 6), "15": (4, 5, 6), "15s": (4, 5, 6)}   # steps run at some D_train only (3t: the short cells first, D839)
+KONLY = {"2d": (8,), "3t": (4, 5, 6), "15c": (7, 8)}
+# runs that exist under another step's name with the same run line: 15s's V/B at seed 42 for d4-d6 is lr_m3t_vb_*_s42
+SKIP = {("15s", "vb", 42, 4), ("15s", "vb", 42, 5), ("15s", "vb", 42, 6)}   # steps run at some D_train only (3t: the short cells first, D839)
 SEEDS_OF = {"3t": (42,)}   # steps run at some seeds only
 
 
@@ -133,6 +137,8 @@ for b in (BEST_SRC[a.step]() if a.step in BEST_SRC else json.load(open(BESTS))):
     steps = yaml.safe_load(open(os.path.join(ROOT, cfg)))["fidelity_schedule"]["t_steps"][0]
     for arm, ovr in arms.items():
         for s in SEEDS_OF.get(a.step, SEEDS):
+            if (a.step, arm, s, b["k"]) in SKIP:
+                continue
             name = "lr_m%s_%s_%s_d%d_s%d" % (a.step, arm, b["target"], b["k"], s)
             hp = ["training.lr=%r" % b["lr"], "training.batchsize=%s" % b["batchsize"], "seed=%d" % s] \
                 + ([] if a.step in BEST_SRC else ["data.diagram_skip_loop_lines=false"]) + ovr
