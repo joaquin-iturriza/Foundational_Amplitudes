@@ -90490,7 +90490,7 @@ entries:
       d6_s44 d7_s42/43/44 d8_s42/43/44 with their evals (m5_submit.sh GLOBS/STEP=13 SKIP='_d4_|_d5_|_d6_s43') plus an eval-only
       rerun of the completed d6_s43 run, whose eval failed unlogged on the same quota
     '3': 'detached driver lr_kfac_partC_short_drive (Part C at D_train 10^2-10^3 only, D839: 12 K-arm lr searches)'
-    '2': the design reviewer on the K_mix search design (2026-12-06 ~03:25), then the CPU launch-path check of K_mix
+    '2': FA-ccin2p3-1640ed6b
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -90504,7 +90504,7 @@ entries:
     '5': '2026-12-05T17:13:50+00:00'
     '13': '2026-12-05T22:26:52+00:00'
     '3': '2026-12-06T02:24:06+00:00'
-    '2': '2026-12-06T02:21:34+00:00'
+    '2': '2026-12-06T02:25:54+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
