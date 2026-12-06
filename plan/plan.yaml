@@ -91434,6 +91434,12 @@ entries:
     units: null
     start: '2026-12-06T10:56:57+00:00'
     at: '2026-12-06T10:56:57+00:00'
+  - batch: kl_lr_search
+    wall_h: 0.3
+    jobs: 144
+    units: null
+    start: '2026-12-06T14:53:07+00:00'
+    at: '2026-12-06T14:53:07+00:00'
   handoff:
     state: 'Owner aaf9ba915aa2d2510 closed ~11:40 UTC 2026-12-06. (1) Step 13 DONE level (matched_step13.json @f7203f64e).
       (2) Step 3 Part C: eval FA-jeanzay-c6368377 of the 12 K-arm bests; then .venv-cpu/bin/python analysis/loop_r/matched.py
