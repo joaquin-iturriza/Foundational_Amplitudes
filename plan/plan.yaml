@@ -79452,6 +79452,10 @@ entries:
       per arm, log scale, interpolation and extrapolation side by side. In the b-free step-6 sets no probe is qn_only for
       either training; the only qn_only probes are the 58 b processes of Daniel''s held-out split for his b-free training,
       dropped by D646: asked of Joaquin.'
+    12: 'Redraw the pIDs-vs-quantum-numbers result (D832/D834) as Joaquin can read it, replacing the interp_delta_* figures
+      (D846 forbids them): per probe, each arm''s median |log(|M|^2_pred/|M|^2_true)|, the two arms side by side on a log
+      axis, probes ordered best to worst, interpolation and extrapolation groups as separate figures; a plain reading sentence
+      per figure'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -82674,6 +82678,11 @@ entries:
       - 'qn_only probes allowed (b held-out of Daniel''s): read them with both QN cells and report the pID cells as unable
         to read them'
       - 'not allowed: the figure carries interpolation (both) and extrapolation per arm only'
+    12:
+      feeds: whether pIDs and quantum numbers behave the same on our latest setup (D364)
+      if:
+      - 'per-probe errors level: say so with the figure'
+      - 'an arm clearly worse on a group: name the group and the factor, with the figure'
   step_waits:
     '9': 'the first catcase trial to start on Jean Zay at 60G: FA-jeanzay-4dd2f23b FA-jeanzay-c590a334 FA-jeanzay-d594fc59
       FA-jeanzay-683a7b39 FA-jeanzay-5c226baa FA-jeanzay-42d7e3d6 FA-jeanzay-d76b0556 FA-jeanzay-1e5d732f FA-jeanzay-70bd643c
