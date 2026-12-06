@@ -56955,8 +56955,6 @@ entries:
     8: 'Joaquin 2026-12-01 (''Yes, it''s fine to delete those''; ''Then of course delete the model predictions''): copy runs_from_lxplus
       back to lxplus and delete CC''s copy; delete unread CC cache entries and tmp/zz_catft_* scratch; delete stored per-event
       predictions on CC and lxplus except those a running job reads; manifests; worker a276f2db9a966a540'
-    9: 'Jean Zay WORK file quota: read the two tp3 sweep archive jobs (FA-jeanzay-f52f79b4, FA-jeanzay-b5d3c771; scripts/archive_runs.sh
-      --top sweeps @896e683e9 into STORE/sweeps_archive): per-family lines, quota after (before 493,452 of 500,000)'
   done_when: null
   notes_ref: null
   match: cc_disk_*,zz_probe_*
@@ -58536,12 +58534,6 @@ entries:
       if:
       - 'done: GB freed and free space per site reported to Joaquin'
       - 'a deletion refused: the refusal and its cause reported'
-    9:
-      feeds: 'D847/D750: how many Jean Zay WORK files are freed and whether more families must be archived'
-      if:
-      - 'every family archived, quota near 446k: record each family on the plan and hand back'
-      - 'a family kept both (count or compare mismatch) or quota still above 450k: read its compare log, fix and resubmit
-        that family; propose the next families (tp3_eqd held by 2995 user-held jobs) to the main session'
   step_waits_at: {}
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
