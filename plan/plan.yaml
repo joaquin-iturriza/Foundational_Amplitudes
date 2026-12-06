@@ -88014,8 +88014,6 @@ entries:
     2: 'send_check false refusals (Joaquin 16:43 ''I will tell you one last time to fix the hook''): worker aa50f4192ec5b3e58
       fixes non-figure files, pdf twins, batch captions, label guard sha1; replays today''s refusals; then send Joaquin the
       commit'
-    3: On Joaquin's yes, apply the rule change in .claude/context/fa-sites-and-paths.txt line 38 (use site sync --allow-dirty,
-      never stash other agents' files)
   done_when: null
   notes_ref: null
   match: zz_guard_*
@@ -88118,14 +88116,8 @@ entries:
       if:
       - 'all today''s valid refusals pass and the replay is clean: send Joaquin the commit'
       - 'a valid send still refuses: fix it before reporting'
-    3:
-      feeds: which rules stop each failure mechanism
-      if:
-      - 'yes: apply it, show him the diff'
-      - 'no: leave the rule as is'
   step_waits:
     '2': worker aa50f4192ec5b3e58
-    '3': Joaquin's answer on the fa-sites-and-paths line 38 rule (asked 2026-12-04 01:01)
     '1': Joaquin's answer on the four settings (asked 2026-12-03 12:13)
   handoff:
     state: '2026-12-04 ~01:10 UTC (owner a712ae2f81c46383e, closed at the context limit). Merged and live: relay_check.py
