@@ -22,6 +22,9 @@ cd "$PROJECT_DIR"
 # num_workers=0 into v4_het_default25_w16_grow_k533/config.yaml, and every trial of the growth sweep built on it only
 # opened the cache and exited). With them it always gets a fresh runs/zz_mmap_prebuild/prebuild_<job> dir; on HTCondor
 # there is no SLURM_JOB_ID and the PID repeats (2026-11-23: FA-lxplus-c2768355 and -a549a64e both hit prebuild_83).
+# site submit passes no job arguments: the overrides may come as PREBUILD_ARGS (site submit --env), split on spaces
+# with globbing off (an override like data.internal_mass_pdgs=[23,6,25,24] is a glob pattern)
+if [ $# -eq 0 ] && [ -n "${PREBUILD_ARGS:-}" ]; then set -f; set -- $PREBUILD_ARGS; set +f; fi
 PYTHONPATH=. python run.py "$@" ++data.memmap=true ++data.memmap_prebuild=true ++warm_start_idx=null ++run_dir=null \
     exp_name=zz_mmap_prebuild run_name="prebuild_${SLURM_JOB_ID:-$(date +%s)_$RANDOM}" training.num_workers=0; rc=$?
 [ "$rc" = 0 ] && echo "RUN_DONE"   # the end marker the supervisor reads (site projects.toml end_markers)
