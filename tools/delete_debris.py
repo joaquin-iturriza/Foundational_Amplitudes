@@ -301,11 +301,12 @@ def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None, list
         for e in it:
             if e.name.startswith(SCRATCH_PREFIXES) and now - e.stat(follow_symlinks=False).st_mtime > scratch_days * 86400:
                 yield "scratch", e.path
-    smokes = os.path.join(os.environ["PROJECT_DIR"], "runs", "zz_smoke")
+    # only when asked: walking every zz_smoke run on Lustre took a listed-only pass past its 600 s (ccj_9c722f8dcb08)
+    smokes = os.path.join(os.environ["PROJECT_DIR"], "runs", "zz_smoke") if "smoke_models" in classes else None
     g = subprocess.run(["git", "-C", ROOT, "grep", "-h", "-o", "zz_smoke_[A-Za-z0-9_.-]*"], capture_output=True, text=True)
     assert g.returncode in (0, 1), "git grep failed (%d): no smoke run can be shown unnamed" % g.returncode
     named = g.stdout.split()
-    for r in sorted(glob.glob(os.path.join(smokes, "*/"))):
+    for r in sorted(glob.glob(os.path.join(smokes, "*/"))) if smokes else []:
         r = r.rstrip("/")
         files = [os.path.join(d, f) for d, _, fs in os.walk(r) for f in fs]
         if os.path.basename(r) in named or any(now - os.lstat(f).st_mtime <= scratch_days * 86400 for f in files):
