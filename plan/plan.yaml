@@ -88578,6 +88578,9 @@ entries:
       V/(BK_L) arm at d4-d6 on u u~ -> d d~ (NO at V/B HPs), u u~ -> Z Z, u u~ -> Z g, e+e- -> c c~ g (level), best against
       the V/B search best, read on the paired ln ratio of med|ln(V_pred/V_true)|; g g -> t t~ read YES at the V/B HPs and
       keeps K_L; design, review, submit'
+    18: 'Z Z extra seeds of step 16 (held on Joaquin''s answer): seeds 45-49 for V/B - U, V/B - (c + sum_k a_k U_k) and plain
+      V/B on u u~ -> Z Z, 75 runs (analysis/loop_r/chunks/lr_m16z_*.txt @f07917f5f), ~24 GPU-h, read with step 16''s Z Z cells
+      at 8 seeds (matched.py --step 16zz)'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -91500,6 +91503,11 @@ entries:
       if:
       - 'K_L better on a pool: K_L kept there; step 10''s catalog extension designs on it'
       - 'K_L level or worse on a pool: the subtraction target (step 16) carries that pool'
+    18:
+      feeds: whether a subtraction target beats V/B on u u~ -> Z Z (step 16's Z Z read, resolved)
+      if:
+      - 'Joaquin says yes: submit the 75 runs with evals and read Z Z at 8 seeds against 2 SE ~0.31'
+      - 'Joaquin says no: Z Z is read at 3 seeds, a level read reported as not resolved; drop this step'
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
