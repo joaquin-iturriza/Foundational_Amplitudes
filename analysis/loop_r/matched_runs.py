@@ -96,6 +96,8 @@ def k_configs(tag="scrvbk", flags=("data.target_loop_factor", "data.target_loop_
         open(os.path.join(ROOT, "sweep", "sweep_config_%s.yaml" % name), "w").write("\n".join([hdr] + lines) + "\n")
         c, d = yaml.safe_load(open(src)), yaml.safe_load(open(os.path.join(ROOT, "sweep", "sweep_config_%s.yaml" % name)))
         d.pop("sweep_name"), c.pop("sweep_name")
+        for k, v in {**flags, **pins}.items():   # a source key of the same name would override the pin silently
+            assert d["fixed_params"][k] == yaml.safe_load(v), f"{name}: {k} is {d['fixed_params'][k]!r}, not the pin {v}"
         for k in tuple(flags) + tuple(pins):
             if k not in c["fixed_params"]:
                 d["fixed_params"].pop(k)
@@ -118,6 +120,16 @@ if __name__ == "__main__" and os.environ.get("KMIX"):   # step 2's K-arm searche
     k_configs(flags={"data.target_loop_factor": "'true'", "data.target_loop_factor_forward": "'true'",
                      "data.target_loop_factor_switch": "'[dl,fwd]'"},
               what="target V/(BK_mix) (Coulomb, Sudakov unswitched; double log, forward switched)")
+    raise SystemExit
+if __name__ == "__main__" and os.environ.get("KLCONFIGS"):   # step 17 (step 15's level/NO branch): K_L's own lr searches, d4-d6 (D839)
+    KLF = {"data.target_loop_factor": "'true'", "data.target_loop_factor_forward": "'true'",
+           "data.target_loop_factor_soft_x0": "0.7", "data.target_loop_line": "'true'"}
+    what = "target V/(BK_L), K_L = sqrt(1+(c+aU)^2) fitted on the run's train rows"
+    k_configs("scrvbkl", KLF, ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"), what, "17",
+              bests=[b for b in json.load(open(BESTS)) if b["k"] in (4, 5, 6)])
+    k_configs("vbkl", KLF, STEPS["3"][0], what, "17", bests=[b for b in kfac_bests(None) if b["k"] in (4, 5, 6)],
+              pins={"training.allow_tf32": "'false'"},
+              name_fmt=lambda tag, b: b["sweep"].replace("lr_kfac_", "lr_kfac_%s_" % tag))
     raise SystemExit
 if __name__ == "__main__" and os.environ.get("THRCONFIGS"):   # step 13: step 5's threshold-input arm, best against best
     k_configs("scrvbthr", ("data.loop_threshold_inputs",), STEPS["5"][0], "the threshold input s - 4 m_t^2 (data.loop_threshold_inputs)", "13")
