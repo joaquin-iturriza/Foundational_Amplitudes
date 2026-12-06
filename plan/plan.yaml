@@ -79072,6 +79072,15 @@ entries:
       against 1.59 for the rest. The sum|V| ratio pred/true 0.18 at 10^2 (pretrained NLL, seeds 0.183-0.244) is this region.
       Figure figs_uuddg/uuddg_profile_x_g (drawn while tools/plot.py had another agent''s uncommitted edit: redraw before
       sending).'
+  - at: '2026-12-06T03:03:32+00:00'
+    text: 'Correction to the 2026-12-06 ~04:30 finding (owner a27de999f4f4fe273): the curves'' first validation is at step
+      28, 45, 80 (1% of the run), not step 0, so ''1.00-1.50 at step 0'' is the mu-MSE after 1% of the fine-tune, not the
+      parent''s zero-shot; the zero-shot itself is not measured yet. Added (uuddg_read.py curves @HEAD, figs_uuddg/uuddg_why_curves):
+      on validation mu-MSE the NLL-trained pretrained runs fall faster and end lower than scratch at 10^2.5 (kept 0.257-0.271
+      vs 0.390-0.492) and 10^3 (curve minima 0.054-0.065 vs 0.071-0.089), level at 10^2; so under the NLL the transfer exists
+      at 10^2.5 on test too (med|ln| 0.288 vs 0.383, MSE(ln|V|) 0.48 vs 0.66), and the ''nothing transfers'' reading is the
+      MSE-trained pair (scratch gains far more from MSE: 0.383 -> 0.159, pretrained 0.288 -> 0.235). The MSE searches'' own
+      curves are not in data/uuddg_curves.json (not collected).'
   handoff:
     state: '2026-12-05 ~19:40 CET (owner a54366d6adec147ec, closing at ~280k). Nothing running and no next step (`plan leave-check
       loop_transfer_uudd`). The D837/D840 MSE search for u u~ -> d d~ g is written up in docs/results.tex sec:uuddg-mse (5275479ff;
