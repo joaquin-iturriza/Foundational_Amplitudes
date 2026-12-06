@@ -61729,12 +61729,6 @@ entries:
     31: 'D792 Z+1g..3g widening read (driver detach zng123_lr_widen, configs @18d2acf14, design PASS): when the six searches
       reach 16 trials, per search: best lr bracketed (both neighbours > 1.51x best), on a new edge, or flat; then step 25''s
       scoring and redraws with the widened points'
-    32: 'Jean Zay WORK file quota (project 20305284, 497,952 of 500,000 files, 2026-12-05 22:40): 20 Z+ng trials there died
-      (12 with Errno 122 in the log, E19042-E19053; 8 ''lost'', no log written). Done 23:27: both drivers stopped and restarted
-      WITHOUT --allow-jeanzay as detach zng123_lr_widen3 and zng4_lr_widen3 (--retry-lost --retry-failed on the 18 quota-killed
-      run ids incl. step 32''s earlier five), every quota-killed trial requeued with its penalty removed at its own hp, placed
-      on CC/lxplus. Remaining: when kit_twoloop_data''s cleanup has the file count down (lfs quota -p 20305284 well below
-      500k), restart both drivers with --allow-jeanzay (same arguments, no retry flags) so Jean Zay takes trials again'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -62278,11 +62272,6 @@ entries:
       - 'bracketed: that best is final; score on the 5e5 uq2 test events and redraw zng_lr_search, curves and zng_collab'
       - 'best on c/10 or 10c: extend one decade on that side (designed then)'
       - 'flat within 1.51x over two decades: stated with the figure, lr does not matter there'
-    32:
-      feeds: the Z+ng lr searches' bests (step 31 / D792)
-      if:
-      - 'file count below ~450k: restart both drivers with --allow-jeanzay'
-      - 'still near 500k: keep Jean Zay out; searches go on at CC and lxplus'
   owner:
     agent: a5ddbcd8fbe2a7ba4
     state: working
