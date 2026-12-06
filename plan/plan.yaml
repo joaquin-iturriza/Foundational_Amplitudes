@@ -88520,8 +88520,8 @@ entries:
     state: working
     since: '2026-12-06T13:29:16.969000+00:00'
     state_at: '2026-12-06T16:05:20.789000+00:00'
-    context: 177865
-    context_at: '2026-12-06T14:47:10+00:00'
+    context: 208260
+    context_at: '2026-12-06T16:23:04+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
 - id: loop_r
   title: An R-like target for one-loop amplitudes
