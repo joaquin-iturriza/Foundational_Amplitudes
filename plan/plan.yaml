@@ -91042,7 +91042,7 @@ entries:
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
-    '3': detach lr_kfac_partC_short_drive3
+    '3': FA-jeanzay-c6368377
     '2': detach kmix_short_drive4
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
     '15': FA-jeanzay-3d7deb7e FA-jeanzay-66138245 FA-jeanzay-e6b965b0 FA-jeanzay-e7e6dbfd FA-jeanzay-24e8152c FA-jeanzay-ac860f6c
@@ -91061,7 +91061,7 @@ entries:
     '12': '2026-12-05T18:13:19+00:00'
     '5': '2026-12-05T17:13:50+00:00'
     '13': '2026-12-06T07:08:17+00:00'
-    '3': '2026-12-06T09:00:45+00:00'
+    '3': '2026-12-06T10:29:35+00:00'
     '2': '2026-12-06T09:01:04+00:00'
     '14': '2026-12-06T03:59:26+00:00'
     '15': '2026-12-06T09:27:10+00:00'
