@@ -65,7 +65,7 @@ C     kit_mc_madgraph: the KIT bulk, s_ij/s > {y} for every pair of finals holdi
         DO J=MAX(I+1,{g}),NEXTERNAL
           M2=(P(0,I)+P(0,J))**2-(P(1,I)+P(1,J))**2
      &      -(P(2,I)+P(2,J))**2-(P(3,I)+P(3,J))**2
-          IF (M2.LT.{y}D0*S) THEN
+          IF (M2.LT.{y}*S) THEN
             dummy_cuts=.false.
             RETURN
           ENDIF
@@ -241,6 +241,9 @@ def cmd_gen(a):
     ev, sa = os.path.join(work, "ev"), os.path.join(work, "sa")
     shutil.rmtree(work, ignore_errors=True)
     os.makedirs(work)
+    # a new sample makes the dir's predictions stale (another y_cut or seed): they are cheap to remake, so they go
+    for q in ("pred_surr",) if a.surrogate else ("pred", "pred_surr"):
+        shutil.rmtree(os.path.join(d, q), ignore_errors=True)
     os.makedirs(d, exist_ok=True)
     log = os.path.join(d, f"{tag}_mg5.log")
     mg._mg5_script(f"import model sm\ngenerate {gen}\noutput {ev}\noutput standalone_cpp {sa}\nquit\n", log)
@@ -254,7 +257,7 @@ def cmd_gen(a):
     import re
     m = re.search(r"^ +logical +FUNCTION +dummy_cuts\(P\).*?^ +end *$", src, flags=re.I | re.S | re.M)
     # --ycut below the bulk's 0.01 (step 27, Bakar's technical cut y_cut = 1e-3, 1e-4): events reach outside the bulk
-    open(f, "w").write(src[:m.start()] + CUT.format(y=repr(float(a.ycut)), g=g).rstrip("\n") + src[m.end():])
+    open(f, "w").write(src[:m.start()] + CUT.format(y=f"{a.ycut:.6e}".replace("e", "D"), g=g).rstrip("\n") + src[m.end():])
     shutil.copy2(f"{ev}/Cards/param_card.dat", f"{sa}/Cards/param_card.dat")
     mg.compile_backends(sa, n)
     backend, _, drv, _ = mg.detect_compiled_backend(sa)
@@ -519,24 +522,35 @@ CLASSES = ("bulk", "single collinear", "single soft", "soft + collinear", "doubl
 
 
 def limit_class(mom, yb=YB):
-    """(N,) class of each e+e- -> u u~ g g event (KIT order e+ e- u u~ g g) by its unresolved pairs, s_ij/s < yb (pairs
-    holding a gluon): a gluon is soft when both its pairs with the quarks are unresolved (its pair with the other gluon
-    then counts with it); triple collinear when a quark and both gluons have all three pairs unresolved; every other
-    unresolved pair is a collinear pair. Bakar's classes (email 2026-12-04): soft gluon plus collinear pair, two
-    collinear pairs, triple collinear, against single limits."""
+    """(N,) class of each e+e- -> u u~ g g event (KIT order e+ e- u u~ g g) by its unresolved pairs, s_ij/s < yb, among
+    the singular pairs (those holding a gluon; u u~ is never singular). A parton is soft when two of its pairs are
+    unresolved while the pair of its two partners is resolved (u u~ counts as resolved): s_ij, s_ik -> 0 with s_jk finite
+    happens only as i goes soft. A quark and both gluons with all three pairs unresolved are triple collinear. Every
+    other unresolved pair is a collinear pair; double collinear means two disjoint ones ((u g4, u~ g5) or (u g5, u~ g4)).
+    Bakar's classes (email 2026-12-04, lines 24-26): soft gluon plus collinear pair, two collinear pairs, triple
+    collinear, against single limits; his own definition is not in the email, so this is a reconstruction. A soft quark
+    (subleading) and any other mix go to "other"."""
     m2 = lambda p: p[..., 0] ** 2 - (p[..., 1:] ** 2).sum(-1)
     s = m2(mom[:, 0] + mom[:, 1])
-    y = {(i, j): m2(mom[:, i] + mom[:, j]) / s < yb for i in range(2, 6) for j in range(i + 1, 6) if j >= 4}
-    soft = {k: y[(2, k)] & y[(3, k)] for k in (4, 5)}
-    tc = (y[(2, 4)] & y[(2, 5)] & y[(4, 5)]) | (y[(3, 4)] & y[(3, 5)] & y[(4, 5)])
-    nsoft = soft[4].astype(int) + soft[5]
-    ncoll = sum(y[(i, j)] & ~soft.get(i, False) & ~soft[j] for (i, j) in y)
+    U = {(i, j): m2(mom[:, i] + mom[:, j]) / s < yb for i in range(2, 6) for j in range(i + 1, 6) if j >= 4}
+    no = np.zeros(len(s), bool)
+    u = lambda i, j: U.get((min(i, j), max(i, j)), no)          # u u~ (2, 3): never unresolved
+    soft = {i: np.any([u(i, j) & u(i, k) & ~u(j, k) for j in range(2, 6) for k in range(j + 1, 6) if i not in (j, k)], 0)
+            for i in range(2, 6)}
+    tc = {q: u(q, 4) & u(q, 5) & u(4, 5) & ~soft[4] & ~soft[5] for q in (2, 3)}   # a soft gluon also closes the triangle
+    coll = {p: m & ~soft[p[0]] & ~soft[p[1]] & ~tc[2] & ~tc[3] for p, m in U.items()}   # pairs left after soft and triple
+    ncoll = sum(coll.values())
+    disjoint = (coll[(2, 4)] & coll[(3, 5)]) | (coll[(2, 5)] & coll[(3, 4)])
+    nsg, sq = soft[4].astype(int) + soft[5], soft[2] | soft[3]
     out = np.full(len(s), "other", dtype=object)
-    for name, m in [("bulk", ~np.any(list(y.values()), 0)), ("single collinear", (nsoft == 0) & (ncoll == 1)),
-                    ("double collinear", (nsoft == 0) & (ncoll == 2)), ("single soft", (nsoft == 1) & (ncoll == 0)),
-                    ("soft + collinear", (nsoft >= 1) & (ncoll >= 1)), ("double soft", (nsoft == 2) & (ncoll == 0))]:
+    for name, m in [("bulk", ~np.any(list(U.values()), 0)),
+                    ("triple collinear", (tc[2] | tc[3]) & (nsg == 0) & ~sq & (ncoll == 0)),
+                    ("single collinear", (nsg == 0) & ~sq & ~tc[2] & ~tc[3] & (ncoll == 1)),
+                    ("double collinear", (nsg == 0) & ~sq & ~tc[2] & ~tc[3] & (ncoll == 2) & disjoint),
+                    ("single soft", (nsg == 1) & ~sq & (ncoll == 0)),
+                    ("soft + collinear", (nsg >= 1) & ~sq & (ncoll >= 1)),
+                    ("double soft", (nsg == 2) & ~sq & (ncoll == 0))]:
         out[m & (out == "other")] = name
-    out[tc & ~soft[4] & ~soft[5]] = "triple collinear"
     return out
 
 
@@ -592,6 +606,7 @@ def cmd_metrics(a):
         with h5py.File(h5(a.dir, proc), "r") as f, h5py.File(p, "r") as P:
             me2 = f["mc/events/me2"][:].astype(np.float64)
             hat = 10 ** P["mc/events/log10_me2"][:].astype(np.float64)
+            assert len(hat) == len(me2), f"{p}: {len(hat)} predictions for {len(me2)} events (a stale prediction)"
             res[run] = {"process": proc, "sigma_pb": float(f.attrs["sigma_pb"]), "check_rel": float(f.attrs["check_rel"]),
                         "ycut": float(f.attrs.get("ycut", YB)), **mc_metrics(me2, hat, a.boot)}
             if proc == "ee_uugg":
@@ -634,7 +649,9 @@ def _selfcheck():
              "single soft": [hard[0], hard[1], hard[2], (1e-3, 1.0, 1.0)],
              "soft + collinear": [hard[0], hard[1], (1e-3, 1.0, 1.0), (140, 2.41, 2.0)],
              "double collinear": [hard[0], hard[1], (200, 0.31, 0.01), (140, 2.41, 2.01)],
-             "triple collinear": [hard[0], hard[1], (200, 0.305, 0.0), (140, 0.31, 0.01)]}
+             "triple collinear": [hard[0], hard[1], (200, 0.305, 0.0), (140, 0.31, 0.01)],
+             # the reviewer's case: s_u4, s_u5 unresolved, s_45 resolved: the u goes soft, not two collinear pairs
+             "other": [(300, 1.2, 0), hard[1], (60, 1.9, 0), (300, 0.9, 0)]}
     got = limit_class(np.stack([ev(*c) for c in cases.values()]))
     assert list(got) == list(cases), dict(zip(cases, got))
     print("selfcheck ok")
