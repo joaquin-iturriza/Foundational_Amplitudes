@@ -305,7 +305,12 @@ def _draw(spec, base):
     spec["out"] = os.path.join(FIG, base)
     path = spec["out"] + ".spec.json"
     json.dump(spec, open(path, "w"), indent=1)
-    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), path], check=True)
+    if subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), path]).returncode and \
+            spec.get("legend") == "lower left":
+        # a falling curve whose low-D points fill the lower left: room grows a log axis off the canvas (step 16 Z Z MSE)
+        spec["legend"] = "upper right"
+        json.dump(spec, open(path, "w"), indent=1)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), path], check=True)
 
 
 def plot(step):
