@@ -80725,6 +80725,17 @@ entries:
       median over probes QN/pID, probes where pID worse, median per-probe ratio pID/QN: relabels 0.83/0.93, 36/49, 1.49; Daniel''s
       new 0.64/0.60, 15/25, 1.36; more legs 0.69/0.66, 91/168, 1.04; one loop 3.18/4.63, 13/22, 1.21; hard regions 0.55/0.53,
       28/60, 0.98; new combinations 0.48/0.58, 26/44, 1.12.'
+  - at: '2026-12-06T10:23:17+00:00'
+    text: '2026-12-06 ~11:30 (owner aa53f24d740e7e6ea): step 10''s four catalog_v4 extension trials did not run: FA-jeanzay-4dd2f23b
+      c590a334 d594fc59 683a7b39 are CANCELLED because drive22 moved them to lxplus 2026-12-06 10:10-10:11 (driver log lines
+      121-127), where FA-lxplus-5aae3302 5becbb54 (QN lr 0.00868, 0.02571) and 4cebfd93 8456cb8f (pID) sit IDLE; nothing to
+      read, step 10 re-waited on the lxplus ids. Daniel''s pID start-ups 1e5d732f/70bd643c moved likewise (FA-lxplus-cd964978,
+      8f5b2258); step 8 re-waited. Step 9 (JZ memmap stalls) still present at 60G/16 CPUs: FA-jeanzay-5c226baa (Slurm 1327201,
+      A100-80GB) 14907 steps in 12645 s = 0.85 s/step against 0.10 s/step for its first 1000 (estimate 31.6 h against ~3.8
+      h, over 2x); validation intervals of 1341 steps 2.0-68 min (2 min = no stall; 47, 25, 68, 23, 13 min stalls); sstat
+      MaxRSS 39.5 GB of 60 GB, MaxDiskRead 95.5 GB in ~3.7 h (~26 GB/h, against 94.9 GB/h at 40G). So the larger memory request
+      cut the re-reads ~3.6x but not the stalls: page-cache eviction alone does not explain them (Lustre read contention not
+      excluded).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
