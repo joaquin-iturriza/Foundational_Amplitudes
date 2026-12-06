@@ -1268,6 +1268,50 @@ def expect(segs):
     return out
 
 
+def backtick_in_dq(cmd):
+    """an unescaped backtick inside a double-quoted string: bash runs it (2026-12-06, a `plan.py handoff --state "..."` whose
+    prose quoted commands in backticks submitted a 221-job batch). Single quotes, quoted heredocs, \\` and $(...) pass.
+    shortcut: a plain lexer (no here-string, no ANSI-C quoting), upgrade if a wrong refusal shows."""
+    i, n, mode, depth = 0, len(cmd), "", 0   # mode "" plain, '"' inside double quotes; depth: open $( ) levels
+    stack = []
+    while i < n:
+        c = cmd[i]
+        if mode == "'":
+            mode = stack.pop() if c == "'" else "'"
+        elif c == "\\":
+            i += 1
+        elif mode == '"':
+            if c == '"':
+                mode = stack.pop()
+            elif c == "`":
+                return True
+            elif cmd.startswith("$(", i):
+                stack.append('"'); mode = ""; depth += 1; i += 1
+        elif c == "'":
+            stack.append(mode); mode = "'"
+        elif c == '"':
+            stack.append(mode); mode = '"'
+        elif cmd.startswith("$(", i):
+            depth += 1; stack.append(""); i += 1
+        elif c == ")" and depth:
+            depth -= 1; mode = stack.pop()
+        elif c == "<" and cmd.startswith("<<", i):
+            m = re.match(r"<<-?\s*(['\"]?)(\w+)\1", cmd[i:])
+            if m:   # skip the body of a heredoc (quoted: nothing runs; unquoted: left to the command's own author)
+                end = re.search(r"^\s*%s\s*$" % re.escape(m.group(2)), cmd[i + m.end():], re.M)
+                i += m.end() + (end.end() if end else n)
+                continue
+        i += 1
+    return False
+
+
+def backtick_check(cmd):
+    if backtick_in_dq(cmd):
+        return ["backtick: an unescaped backtick span sits inside a double-quoted string and bash would run it; "
+                "use single quotes or a heredoc (<<'E') for prose, or escape the backtick as \\` inside double quotes"]
+    return []
+
+
 def problems(inp):
     """every check runs on its own: an error in one never switches off another; it refuses a command that submits
     (fails closed) and passes any other."""
@@ -1296,7 +1340,7 @@ def problems(inp):
               ("design", design_check), ("budget", lambda: budget(cmd, segs)), ("data", lambda: data(segs)), ("rundir", lambda: rundir(segs)),
               ("expect", lambda: expect(segs)), ("epoch", lambda: epoch(segs)), ("wall", lambda: wall(segs)), ("cache", lambda: cache_delete(segs)),
               ("datadelete", lambda: data_delete(segs)), ("decided", lambda: decided_check(cmd, segs)),
-              ("interactive", lambda: interactive_check(cmd, segs)), ("launch", lambda: launch_check(cmd, segs)))
+              ("interactive", lambda: interactive_check(cmd, segs)), ("launch", lambda: launch_check(cmd, segs)), ("backtick", lambda: backtick_check(cmd)))
     out = []
     for name, f in checks:
         if only and name not in only:

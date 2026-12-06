@@ -3,7 +3,7 @@
 # allots there, outputs in Jean Zay's $SCRATCH/zz_delta where matched.py collect --step 3 reads them.
 # usage: m3_eval.sh <site> <n_jobs>; EXTRA: extra site submit flags (e.g. "--no-sync --allow-stale")
 cd /home/joaquin/work/FA
-S=$1; J=$2
+S=$1; J=$2; source /home/joaquin/work/FA/analysis/loop_r/chunks_check/sync_once.sh; sync_once $S
 R=$(cat analysis/loop_r/chunks/lr_m3_*.txt | awk '{print "runs/"$2}')
 echo "$R" | split -n r/$J - /tmp/claude-1000/m3_eval_part_ || exit 1
 for f in /tmp/claude-1000/m3_eval_part_*; do

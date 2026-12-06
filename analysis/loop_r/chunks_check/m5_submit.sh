@@ -4,7 +4,7 @@
 # EXTRA: extra site submit flags (e.g. "--no-sync --allow-stale" when other agents' uncommitted files block the sync);
 # GLOBS, STEP: another batch of the same layout (step 13: GLOBS=analysis/loop_r/chunks/lr_m13_vbthr_*.txt STEP=13);
 # SKIP: a regex of chunk names already submitted (their runs and evals are left alone)
-S=$1; cd /home/joaquin/work/FA
+S=$1; cd /home/joaquin/work/FA; source /home/joaquin/work/FA/analysis/loop_r/chunks_check/sync_once.sh; sync_once $S
 declare -A T=([d4]=00:20:00 [d5]=00:25:00 [d6]=00:35:00 [d7]=00:50:00 [d8]=00:50:00)
 declare -A H=([d4]=0.1 [d5]=0.15 [d6]=0.25 [d7]=0.45 [d8]=0.45)
 for f in ${GLOBS:-analysis/loop_r/chunks/lr_m5_vb_*.txt analysis/loop_r/chunks/lr_m5_vbthr_*.txt}; do
