@@ -29004,7 +29004,7 @@ entries:
     agent: a1d0583396b9f2b00
     state: working
     since: '2026-12-06T20:59:59.657000+00:00'
-    state_at: '2026-12-06T21:57:26.146000+00:00'
+    state_at: '2026-12-06T22:15:52.137000+00:00'
     context: 269015
     context_at: '2026-12-06T22:16:02+00:00'
   findings:
@@ -88973,9 +88973,9 @@ entries:
     - 18
   owner:
     agent: a4c170309d303dab7
-    state: working
+    state: stopped
     since: '2026-12-06T18:39:20.592000+00:00'
-    state_at: '2026-12-06T21:55:47.105000+00:00'
+    state_at: '2026-12-06T22:01:42.476000+00:00'
     context: 235720
     context_at: '2026-12-06T21:57:29+00:00'
   setup:
