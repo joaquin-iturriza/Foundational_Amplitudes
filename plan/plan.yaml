@@ -38118,6 +38118,14 @@ entries:
       tools/kit_zoom.py spread --key mse @0abf74c60); 5x/2x blow-up rule <- Joaquin 2026-12-04 'I don't understand why these
       be flagged without looking at the train loss too' and D681's end_up 2; 30 GPU-h <- CLAUDE.md GPU budget.; 13.5 GPU-h
       on Jean Zay <- D786 with the CLAUDE.md GPU budget (Jean Zay bar 10 GPU-h, up to 100 under a decision naming the work)
+    passed_at: '2026-12-06T23:15:07+00:00'
+    reviewer: 'Re-check of the 2026-12-06T23:14 revision after my FIX: Jean Zay disk now stated (WORK inodes 449220/500000
+      used, 50780 free; five runs under 1 GB and 1000 files; space and inodes re-read before each submission). T''s 278 missing
+      train smix pools (834 files, to SCRATCH fsn1) are listed with their staging: copied from CC, else prebuilt on JZ. T
+      waits on check_site_data showing 0 missing. Q is sized from its own first attempt on JZ (0.189 s/step, 3.36 h logged
+      in FA-jeanzay-1f7396ff, --time 05:00:00). Cost 13.5 GPU-h at the limits, 5.4 at the targets, under D786 within 100 GPU-h.
+      Science unchanged from the 2026-12-05 pass (bars core 1.23, bulk 1.22, hard 4.24; Maitre references trial_1790, trial_1289,
+      hp1986''s log-MSE). Searched: final2, kitqqg_final, kittt_final, smix, staging.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
