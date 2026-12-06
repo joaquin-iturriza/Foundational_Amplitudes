@@ -82860,9 +82860,10 @@ entries:
         to read them'
       - 'not allowed: the figure carries interpolation (both) and extrapolation per arm only'
   step_waits:
-    '9': 'the first catcase trial to start on Jean Zay at 60G: FA-jeanzay-4dd2f23b FA-jeanzay-c590a334 FA-jeanzay-d594fc59
-      FA-jeanzay-683a7b39 FA-jeanzay-5c226baa FA-jeanzay-42d7e3d6 FA-jeanzay-d76b0556 FA-jeanzay-1e5d732f FA-jeanzay-70bd643c
-      (read s/step ~30 min in, site logs)'
+    '9': 'FA-jeanzay-5c226baa FA-jeanzay-42d7e3d6 FA-jeanzay-d76b0556 (running at 60G; their whole logs give the stall pattern
+      against wall clock and sstat at end). Next attempt: test whether stalls coincide across the three jobs (shared Lustre
+      contention) or not (per-job cache), then the fix: stage the memmap cache to node-local storage in trial_job.sh on JZ,
+      or drop JZ from the driver''s --sites for catcase'
     '8': FA-jeanzay-5c226baa FA-jeanzay-42d7e3d6 FA-jeanzay-d76b0556 (Daniel QN start-ups, running) FA-lxplus-cd964978 FA-lxplus-8f5b2258
       (Daniel pID start-ups, moved from JZ 1e5d732f/70bd643c by drive22)
     '10': FA-lxplus-5aae3302 FA-lxplus-5becbb54 FA-lxplus-4cebfd93 FA-lxplus-8456cb8f (the catalog_v4 extension trials lr
@@ -83027,7 +83028,7 @@ entries:
     at: '2026-12-05T15:08:22+00:00'
   step_waits_at:
     '7': '2026-12-03T04:34:34+00:00'
-    '9': '2026-12-05T12:35:58+00:00'
+    '9': '2026-12-06T10:23:19+00:00'
     '8': '2026-12-06T10:21:20+00:00'
     '10': '2026-12-06T10:21:19+00:00'
     '11': '2026-12-05T16:26:38+00:00'
