@@ -88647,10 +88647,6 @@ entries:
       --step 15 (d d~, Z Z, g g -> t t~; controls lr_m5_vb, lr_m2t_vb) and --step 15s (Z g, c c~ g, V/B control rerun at 3
       seeds). Then merge, site sync, CPU launch-path check (Z Z d4 and c c~ g d4, 2 steps), site pick, submit 45 runs with
       eval_delta, read with matched.py'
-    16: 'Subtraction target (step 14 part B''s next attempt, D854): T = V/B - U and V/B - (c + sum a_k U_k), kept on the truth
-      proxy on c c~ g (0.11/0.21 of V/B), d d~ (0.80/0.50), Z g (0.38/0.72), KIT (0.96/0.21), worse on g g -> t t~ (1.47/1.15)
-      and Z Z (0.69/1.25) (kterms_forms.json @e0a9588c6); needs an additive target offset with its inverse at evaluation (experiment.py,
-      eval_delta), in a worktree; designed after step 15''s read, per pool where kept'
     17: 'K_L lr search (step 15''s level/NO branch, design rev 2; D839 short cells): single-fidelity DyHPO lr search of the
       V/(BK_L) arm at d4-d6 on u u~ -> d d~ (NO at V/B HPs), u u~ -> Z Z, u u~ -> Z g, e+e- -> c c~ g (level), best against
       the V/B search best, read on the paired ln ratio of med|ln(V_pred/V_true)|; g g -> t t~ read YES at the V/B HPs and
@@ -91596,11 +91592,6 @@ entries:
         catalog extension'
       - 'K_L level or worse on Z Z, Z g, c c~ g: the truth spread does not carry to training; next attempt the subtraction
         target'
-    16:
-      feeds: which K (R-like one-loop factor) to train one-loop pools on
-      if:
-      - 'step 15 YES on its pools: the subtraction is tried only where K_L stays level (d d~, c c~ g)'
-      - 'step 15 NO or level: the subtraction is the next trained arm on every pool where the truth keeps it'
     17:
       feeds: whether K_L beats V/B where it was level or worse at the V/B HPs
       if:
