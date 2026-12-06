@@ -91216,6 +91216,23 @@ entries:
       dir plus a few MB preds: < 1 GB against Jean Zay''s free disk at submission; no memmap cache.'
     sources: 'Scope: D854 (iterate on K until something works). Budget: D824. TF32: D829. Presentation: D853. Bar: 2 SE of
       the paired mean, the measured noise of step 15''s paired read on these cells (SE 0.065-0.25).'
+    fix_at: '2026-12-06T15:26:17+00:00'
+    fix: 'Seeds against the measured spread (check 3): on u u~ -> Z Z the paired standard error of this read is 0.25 (matched_step15.json
+      bulk, 15 pairs; V/B''s own seed sd of ln med reaches 0.79 at d6), so the 2 SE bar is 0.51, while the truth proxy''s
+      expected move for T_U there is ln 0.69 = -0.37: the Z Z arm cannot resolve the effect it expects, and the design''s
+      check names only the four arm-pool pairs that clear their bar (c c~ g both, d d~ T_line, Z g T_U), silently leaving
+      Z Z out. Fix: state in the design that a Z Z read resolves only |mean x| > 0.51 (a factor 1.66 in the median), so a
+      level there means ''not resolved'', not ''no gain'', and either keep it on that footing with its reason or put more
+      Z Z seeds to Joaquin as a question (seeds beyond the sibling cells are his call), not added by us. Outcome (check 4):
+      the NO branch has no consequence of its own; the outcome sends only level pools to the arm''s own lr search, while the
+      feature rule sends a NO at the baseline''s HPs to the same sweep too (or the design says why a NO ends that form on
+      that pool); and say what follows when some pools read YES and others NO or level (per pool, as I read it, but write
+      it). Everything else holds: one change (run lines lr_m16*_vbs* @98ae47d13 differ from the controls lr_m5_vb, lr_m2t_vb,
+      lr_m15c_vb, lr_m3t_vb, lr_m15s_vb only by data.target_loop_subtract plus the forward and soft_x0 keys that only shape
+      U); measure shown to move (step 15 at the same HPs: d d~ +0.43 SE 0.065, g g -0.37 SE 0.15, read in matched_step15.json/15s.json);
+      HETEROSC, float32, TF32 off, sign head as the controls; Jean Zay 4.8T free; prior search clean (results.tex: subtract,
+      V/B - U, additive, offset, target_loop_subtract, T_line; plan.yaml subtract; decisions subtract/additive: only propagator
+      and map-residual subtractions, a different question).'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
