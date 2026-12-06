@@ -2203,6 +2203,8 @@ class AmplitudeExperiment(BaseExperiment):
         assert _sub in (None, "U", "line"), f"data.target_loop_subtract: {_sub} is not one of null, U, line"
         assert not (_sub and bool(self.cfg.data.get("target_loop_factor", False))), \
             "data.target_loop_subtract replaces K's division: set data.target_loop_factor=false"
+        assert not _sub or bool(self.cfg.data.get("target_over_born", False)), \
+            "data.target_loop_subtract subtracts from V/B: set data.target_over_born=true"
         _reshift = None
         if bool(self.cfg.data.get("reshift_mass_scheme", False)):
             from tools.unshift_pools import _shifted_entries
