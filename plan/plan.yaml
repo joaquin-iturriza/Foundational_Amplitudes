@@ -88071,6 +88071,10 @@ entries:
     blocks: guards live on SendMessage, the budget-range rule, the read gate, the mistake-rule wording
     blocks_steps:
     - 1
+    answered_at: '2026-12-06T02:48:50+00:00'
+    decision: dropped
+    withdrawn_at: '2026-12-06T02:48:50+00:00'
+    withdrawn_why: internal tooling questions Joaquin did not recognise (2026-12-06); not applied, not to be asked again
   - ask: 'Your hold: apply the rule change in .claude/context/fa-sites-and-paths.txt line 38 (use site sync --allow-dirty,
       never stash other agents'' files)?'
     at: '2026-12-04T01:01:49+00:00'
