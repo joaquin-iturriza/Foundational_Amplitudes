@@ -602,6 +602,41 @@ def unsent_findings(inp):
             "--deferred \"<why it does not go to him>\": %s" % (len(us), "; ".join(one(e, f) for e, f in us))]
 
 
+ASKED = re.compile(r"Joaquin (20\d\d-\d\d-\d\d)(?:[ T~]+(\d\d:\d\d))?")
+NOTHING_NEW = re.compile(r"nothing new", re.I)
+OLD_H = 12
+
+
+def guardrail_problems(inp, t=None):
+    """Guardrails (Joaquin 2026-12-06: "things are supposed to be designed so that it's not possible for you to randomly
+    drop a task, don't report results"). (1) A ready next step starting "Main session:" is the main session's: the turn
+    cannot end before it is done or waits on something named. (2) A ready next step carrying his quoted words
+    (text or feeds: "Joaquin 20YY-MM-DD[ HH:MM]" and a quote), asked over OLD_H hours ago, refuses a turn ending "nothing
+    new". shortcut: the request time is the one written in the step (read as UTC; a bare date is its midnight), the
+    plan stores no time per step; ready is plan.next_steps_keyed's (no wait, no hold)."""
+    import plan
+    t = t or plan.now()
+    d, st = plan.load()
+    ready = [(e, k) for e, _why, _launched, k in plan.next_steps_keyed(d, st) if e.get("status") == "running"]
+    out, late = [], _turn(inp)[1] if inp is not None else ""
+    nothing = bool(NOTHING_NEW.search(late or ""))
+    for e, k in ready:
+        k = k or plan.step_keys(e)[0]
+        text = plan.step_text(e, k) or ""
+        if text.lstrip().startswith("Main session:"):
+            out.append("main-session step %s %d is ready: do it now" % (e["id"], k))
+        words = text + " " + ((plan.why_of(e, k) or {}).get("feeds") or "")
+        m = ASKED.search(words)
+        if nothing and m and re.search("[\"\u2018\u2019\u201c']", words[m.end():]):
+            at = dt.datetime.fromisoformat(m.group(1) + "T" + (m.group(2) or "00:00") + ":00+00:00")
+            h = (t - at).total_seconds() / 3600
+            if h > OLD_H:
+                out.append("a turn ending \"nothing new\" while Joaquin's request is open: %s step %d, %.0f h old: %s. "
+                           "Send him a message naming each with what exists and when the rest comes, then end"
+                           % (e["id"], k, h, re.sub(r"\s+", " ", words[m.start():])[:200]))
+    return out
+
+
 def main():
     try:
         try:
@@ -639,7 +674,7 @@ def main():
                                 i, spool=os.path.join(plan.ENV["PLAN_ROOT"], "spool") if plan.ENV.get("PLAN_TEST") == "1"
                                 else sc_f.SPOOL))),
                             ("latex_pdfs_sent", lambda i: sc_f.latex_pdfs_sent(i)[0]),
-                            ("unsent_findings", unsent_findings)):
+                            ("unsent_findings", unsent_findings), ("guardrails", guardrail_problems)):
                 b = [] if sc_f.disabled("plan_check.py:" + cond, hooks) else f(inp)
                 if cond in ("result_table", "bare_acks"):     # a judgment (content, workflow): a note, never a refusal (2026-12-04)
                     plan.NOTES.extend(b)
