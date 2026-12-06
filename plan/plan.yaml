@@ -91238,6 +91238,12 @@ entries:
     units: null
     start: '2026-12-06T04:27:47+00:00'
     at: '2026-12-06T04:27:47+00:00'
+  - batch: lr_m15_d4
+    wall_h: 0.1
+    jobs: 19
+    units: null
+    start: '2026-12-06T05:12:04+00:00'
+    at: '2026-12-06T05:12:04+00:00'
   handoff:
     state: 'Owner a90344f5660c0e455 closed at ~300k, 2026-12-06 ~06:20 UTC. (1) Step 14 part B DONE: kterms.py forms/convention
       @e0a9588c6 -> data/kterms_forms.json, kterms_convention.json; figs/kterms_forms.png sent to Joaquin. K_L = sqrt(1+(c+aU)^2)
