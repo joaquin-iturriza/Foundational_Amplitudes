@@ -40,12 +40,15 @@ STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step
     # controls lr_m5_vb (d d~) and lr_m2t_vb (Z Z, g g -> t t~), TF32 off; 15s reruns its V/B control at 3 seeds
     "15": (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vbkl": KL}),
     "15s": (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), {"vb": [], "vbkl": KL}),
+    # step 2's next attempt (design rev 1 of 2026-12-06 02:24): K_mix's own lr-search bests at 3 seeds, d4-d6 (D839);
+    # K_mix, TF32 off and the loop-line masks are in the search configs' fixed_params, so the arm adds no override
+    "2m": (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vbkmix": []}),
     # the TF32-off V/B controls of Z Z and g g -> t t~ at d7, d8 (lr_m2t_vb covers d4-d6)
     "15c": (("uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vb": []}),
 }
 
 
-KONLY = {"2d": (8,), "3t": (4, 5, 6), "15c": (7, 8)}   # steps run at some D_train only (3t: the short cells first, D839; 15c: d7, d8)
+KONLY = {"2d": (8,), "3t": (4, 5, 6), "2m": (4, 5, 6), "15c": (7, 8)}   # steps run at some D_train only (3t: the short cells first, D839; 15c: d7, d8)
 # runs that exist under another step's name with the same run line: 15s's V/B at seed 42 for d4-d6 is lr_m3t_vb_*_s42
 SKIP = {("15s", "vb", 42, 4), ("15s", "vb", 42, 5), ("15s", "vb", 42, 6)}
 SEEDS_OF = {"3t": (42,)}   # steps run at some seeds only
@@ -129,7 +132,8 @@ procs, arms = STEPS[a.step]
 os.makedirs(a.out, exist_ok=True)
 n = 0
 BEST_SRC = {"3": lambda: kfac_bests(a.only), "3t": lambda: kfac_bests(a.only), "15s": lambda: kfac_bests(a.only),
-            "13": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbthr_*.yaml", "scrvbthr")}
+            "13": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbthr_*.yaml", "scrvbthr"),
+            "2m": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbk_*_d[456].yaml", "scrvbk")}
 for b in (BEST_SRC[a.step]() if a.step in BEST_SRC else json.load(open(BESTS))):
     if b["arm"] != "scrvb" or b["target"] not in procs or (a.step in KONLY and b["k"] not in KONLY[a.step]):
         continue

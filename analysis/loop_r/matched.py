@@ -46,6 +46,11 @@ OUT = os.path.join(HERE, "data", "matched_step%s.json")
 # step 3 Part C (designs of 2026-12-05 01:39 and 2026-12-06 02:24): each K arm's lr-search best trial (seed 42, d4-d6,
 # D839) against Part A's V/B best rerun at TF32 off (lr_m3t_vb, seed 42); Part B's TF32-on V/B seed-42 run (lr_m3_vb)
 # drawn beside; r_D = ln(best_A,D / best_B,D) pooled over D against Part B's mean seed spread s of the same comparison
+# step 2's next attempt (design rev 1 of 2026-12-06 02:24): K_mix at its own lr-search bests (3 seeds) against the
+# TF32-off V/B controls (d d~: step 5's lr_m5_vb; Z Z, g g -> t t~: lr_m2t_vb), d4-d6 (D839)
+STEPS["2m"] = {"procs": ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"), "arms": ("vb", "vbkmix"),
+               "pairs": (("vbkmix", "vb"),), "ks": (4, 5, 6),
+               "arm_step": {"vb": lambda p, k, s: "5" if p.startswith("uubar_dd") else "2t"}}
 STEPS["3c"] = {"procs": ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), "arms": ("vb", "vbon", "vbk", "vbks"),
                "pairs": (("vbk", "vb"), ("vbks", "vb"), ("vbks", "vbk")), "ks": (4, 5, 6), "seeds": (42,),
                "bar_from": "3"}
@@ -248,6 +253,7 @@ LAB = {"uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$", "uubar_ZZ_nlo": r"$u\
 ARM = {"vb": {"label": r"target $V/B$", "color": "blue", "marker": "o"},
        "vbk": {"label": r"target $V/(BK)$", "color": "vermillion", "marker": "s"},
        "vbks": {"label": r"target $V/(BK_{\rm soft})$", "color": "green", "marker": "^"},
+       "vbkmix": {"label": r"target $V/(BK_{\rm mix})$", "color": "vermillion", "marker": "s"},
        "vbon": {"label": r"target $V/B$, TF32", "color": "grey", "marker": "v"},
        "vbthr": {"label": r"$V/B$, input $s_{t\bar t}-4m_t^2$", "color": "green", "marker": "D"}}
 # region variable -> (axis label, drawn as log10 of it)

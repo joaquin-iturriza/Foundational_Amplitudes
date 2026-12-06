@@ -1,0 +1,1 @@
+sweep/sweep_config_ltumk_shstd_scrvbk_uubar_ZZ_nlo_d5.yaml lr_m2m_vbkmix_uubar_ZZ_nlo_d5_s44 4576 training.lr=0.002164298395166366 training.batchsize=9 seed=44
