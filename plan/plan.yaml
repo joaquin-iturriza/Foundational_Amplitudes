@@ -31265,6 +31265,15 @@ entries:
       Step 26 verdict: u u~ g and u u~ g g still good (A better, B level, one region just beyond b: u u~ g whole-bulk under
       B), Monte Carlo test level on all three, t t~ virtual short at threshold and high energy in A, B and the threshold scan;
       t t~ continues as step 29 (lr search, then its B pair from the new A model).'
+  - at: '2026-12-06T22:42:51+00:00'
+    text: '2026-12-07 ~00:40 step 30 (@88e5d8d21): Maitre t t~ protocol-B models rescored (t t~ graph Laplacian table built
+      on V100 FA-ccin2p3-4b6cb06e by job_lap_pe_kit.sh ee_ttbar_nlo @50f1341fd, 0 not reproduced; rescore FA-ccin2p3-f78352d6
+      REREAD), kit_zoom -> rerun_final/kit_zoom_maitre_B_tt.json, versus -> finalB_vs_maitre.json. Median |ln ratio|, final
+      B / Maitre B: core 2.03 and bulk 2.02 (1.5e-4 vs 7e-5, WORSE beyond b 1.23/1.22), deepest threshold beta 1.3e-4 1.55
+      vs 2.3e-4 (R 6.7e3; range 0.41-6.7e3), highest Sudakov 44.7 TeV 1.00 vs 4.5e-4 (R 2.2e3; 17-3.2e3): t t~ virtual protocol
+      B falls short of the Maitre model everywhere, by 3-4 decades in the limits. Bulk-only continuations: final threshold
+      7.27 vs Maitre 0.30, Sudakov 1.57 vs 0.32. Figures redrawn on the same files: analysis/kit_benchmark/figs/rerun_final/protB/finalB_ee_tt_virt_finite_{threshold_beta,sudakov_sqrts,bulk_beta}.png
+      (captions OK).'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '29': detach kit_final_ttvirt (drive.py of sweep/sweep_config_kit_final_ttvirt.yaml)
