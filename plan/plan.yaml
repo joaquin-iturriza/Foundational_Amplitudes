@@ -31270,6 +31270,14 @@ entries:
       B falls short of the Maitre model everywhere, by 3-4 decades in the limits. Bulk-only continuations: final threshold
       7.27 vs Maitre 0.30, Sudakov 1.57 vs 0.32. Figures redrawn on the same files: analysis/kit_benchmark/figs/rerun_final/protB/finalB_ee_tt_virt_finite_{threshold_beta,sudakov_sqrts,bulk_beta}.png
       (captions OK).'
+  - at: '2026-12-06T23:10:27+00:00'
+    text: '2026-12-07 ~01:00 redraw (fresh-reader FIX) of analysis/kit_benchmark/figs/rerun_final/protB/finalB_ee_tt_virt_finite_bulk_beta.png
+      (@9cc14d9a4): 8 equal beta bins over the bulk (tools/kit_zoom.py binned nlin=8 -> bulk_lin; kit_zoom_final_B.json and
+      kit_zoom_maitre_B_tt.json re-read on CC, every other block identical), legend at LEGEND_MIN_PT (plot.py legend_pt),
+      no ylim (make_room headroom). Reading: all four arms fall with beta across the bulk; final-setup slim R protocol B 4.5e-4
+      at beta 0.25 to 1.3e-4 at 0.96, its bulk-only twin within 1.4x in every bin; LLoCa asymptotic-factor protocol B 8.2e-4
+      to 6.3e-5: 1.8x worse than slim at beta 0.25, better above 0.45, 2.1x better at 0.96. The final setup''s t t~ shortfall
+      is at the limits (threshold, Sudakov), the bulk differs by at most ~2x either way.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '29': detach kit_final_ttvirt (drive.py of sweep/sweep_config_kit_final_ttvirt.yaml)
