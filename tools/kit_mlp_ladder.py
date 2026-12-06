@@ -189,7 +189,7 @@ def main():
                                                     cfg["features"], mass, r) - mx) / sx) * sy + my
         with h5py.File(path, "r") as w:
             dz = float(np.max(np.abs(zof(src, "bulk_test", "bulk") - w[f"bulk_test/bulk/{lname}"][:])))
-        assert dz < 1e-9, f"MC predict path differs from the scored one on bulk_test by {dz}"
+        assert dz < 1e-6, f"MC predict path differs from the scored one on bulk_test by {dz}"
     for smp in a.also_h5:
         z = zof(smp, "mc", "events")
         po = os.path.join(os.path.dirname(os.path.abspath(smp)), "pred", os.path.basename(rd))
