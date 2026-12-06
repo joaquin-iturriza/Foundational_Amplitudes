@@ -80746,6 +80746,17 @@ entries:
       MaxRSS 39.5 GB of 60 GB, MaxDiskRead 95.5 GB in ~3.7 h (~26 GB/h, against 94.9 GB/h at 40G). So the larger memory request
       cut the re-reads ~3.6x but not the stalls: page-cache eviction alone does not explain them (Lustre read contention not
       excluded).'
+  - at: '2026-12-06T20:16:03+00:00'
+    text: '2026-12-06 ~20:45 (owner aa53f24d740e7e6ea): step 9 read. The three Daniel QN trials on Jean Zay at 60G/16 CPUs
+      (FA-jeanzay-42d7e3d6 TIMEOUT, -5c226baa TIMEOUT, -d76b0556 running) all ran every validation interval of 1341 steps
+      in 12-17 min instead of ~2 (0.10 s/step for the first 1000 steps; 70, 67 and 75 validations in ~12.5 h = ~94k-100k of
+      134156 steps), with extra 40-82 min stalls at different times in each job (42d7e3d6 11:49 82 min; 5c226baa 10:15 68
+      min; d76b0556 13:15 60 min): the slowdown is continuous and per-job, not shared moments of Lustre contention. A trial
+      needs ~25 h at that rate against the 12.5 h wall: Jean Zay cannot run these searches. Fix: Jean Zay out of the catcase
+      driver''s --sites (drive23: ccin2p3 lxplus), the timed-out trials retried by --retry-lost. Found meanwhile: CC and lxplus
+      also hold only the pre-79c1f0257 catalog_v4 derived-inputs cache (feat_e8b843c9 under fec6993b50a78cdd8b31c256), so
+      the v4 retries would fail there as on Jean Zay; prebuilds FA-ccin2p3-705ae880 and an lxplus one (detach catcase_lx_prebuild)
+      build feat_14380e64f48c589d0aeb228a first. Cause of the Jean Zay slowdown not found (not checked: node-local staging).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
