@@ -47,6 +47,11 @@ STEPS["16"] = {"procs": ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"), "arms": ("v
                "pairs": (("vbsu", "vb"), ("vbsl", "vb")), "arm_step": STEPS["15"]["arm_step"]}
 STEPS["16s"] = {"procs": ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), "arms": ("vb", "vbsu", "vbsl"),
                 "pairs": (("vbsu", "vb"), ("vbsl", "vb")), "arm_step": STEPS["15s"]["arm_step"]}
+# step 17: K_L at its own lr-search bests (3 seeds, d4-d6, D839) against step 15's V/B controls
+STEPS["17"] = {"procs": ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"), "arms": ("vb", "vbklo"),
+               "pairs": (("vbklo", "vb"),), "ks": (4, 5, 6), "arm_step": STEPS["15"]["arm_step"]}
+STEPS["17s"] = {"procs": ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), "arms": ("vb", "vbklo"),
+                "pairs": (("vbklo", "vb"),), "ks": (4, 5, 6), "arm_step": STEPS["15s"]["arm_step"]}
 OUT = os.path.join(HERE, "data", "matched_step%s.json")
 # step 3 Part C (designs of 2026-12-05 01:39 and 2026-12-06 02:24): each K arm's lr-search best trial (seed 42, d4-d6,
 # D839) against Part A's V/B best rerun at TF32 off (lr_m3t_vb, seed 42); Part B's TF32-on V/B seed-42 run (lr_m3_vb)
@@ -262,6 +267,7 @@ ARM = {"vb": {"label": r"target $V/B$", "color": "blue", "marker": "o"},
        "vbkmix": {"label": r"target $V/(BK_{\rm mix})$", "color": "vermillion", "marker": "s"},
        "vbon": {"label": r"$V/B$, 10-bit matmul", "color": "grey", "marker": "v"},
        "vbkl": {"label": r"target $V/(BK_L)$", "color": "vermillion", "marker": "s"},
+       "vbklo": {"label": r"target $V/(BK_L)$", "color": "vermillion", "marker": "s"},
        "vbsu": {"label": r"target $V/B-U$", "color": "green", "marker": "^"},
        "vbsl": {"label": r"target $V/B-c-\sum_k a_kU_k$", "color": "vermillion", "marker": "s"},
        "vbthr": {"label": r"$V/B$, input $s_{t\bar t}-4m_t^2$", "color": "green", "marker": "D"}}

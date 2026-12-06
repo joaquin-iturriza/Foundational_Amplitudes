@@ -52,10 +52,14 @@ STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step
     "16": (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"), {"vbsu": SU, "vbsl": SL}),
     "16s": (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), {"vbsu": SU, "vbsl": SL}),
 }
+# step 17 (step 15's level/NO branch): K_L at its own lr-search bests, 3 seeds, d4-d6 (D839); K_L, TF32 off and the
+# loop-line masks are in the search configs' fixed_params, so the arm adds no override
+STEPS["17"] = (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"), {"vbklo": []})
+STEPS["17s"] = (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), {"vbklo": []})
 EXCL = {("16", "vbsl", "uubar_ZZ_nlo")}   # (step, arm, process) not run
 
 
-KONLY = {"2d": (8,), "3t": (4, 5, 6), "2m": (4, 5, 6), "15c": (7, 8)}   # steps run at some D_train only (3t: the short cells first, D839; 15c: d7, d8)
+KONLY = {"17": (4, 5, 6), "17s": (4, 5, 6), "2d": (8,), "3t": (4, 5, 6), "2m": (4, 5, 6), "15c": (7, 8)}   # steps run at some D_train only (3t: the short cells first, D839; 15c: d7, d8)
 # runs that exist under another step's name with the same run line: 15s's V/B at seed 42 for d4-d6 is lr_m3t_vb_*_s42
 SKIP = {("15s", "vb", 42, 4), ("15s", "vb", 42, 5), ("15s", "vb", 42, 6)}
 SEEDS_OF = {"3t": (42,)}   # steps run at some seeds only
@@ -152,6 +156,8 @@ os.makedirs(a.out, exist_ok=True)
 n = 0
 BEST_SRC = {"3": lambda: kfac_bests(a.only), "3t": lambda: kfac_bests(a.only), "15s": lambda: kfac_bests(a.only), "16s": lambda: kfac_bests(a.only),
             "13": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbthr_*.yaml", "scrvbthr"),
+            "17": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbkl_*_d[456].yaml", "scrvbkl"),
+            "17s": lambda: kfac_bests(a.only, "sweep_config_lr_kfac_vbkl_scrvb_*_d[456].yaml"),
             "2m": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbk_*_d[456].yaml", "scrvbk")}
 for b in (BEST_SRC[a.step]() if a.step in BEST_SRC else json.load(open(BESTS))):
     if b["arm"] != "scrvb" or b["target"] not in procs or (a.step in KONLY and b["k"] not in KONLY[a.step]):
