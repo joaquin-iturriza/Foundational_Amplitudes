@@ -72577,8 +72577,6 @@ entries:
       set (med|ln(|V_pred|/|V_true|)| and the E_g/sqrt(s_hat) profile; first find or add the eval path: eval_delta of the
       parent with the child recipe, or a 0-step fine-tune), (ii) the parent judged on its own per-process validation curves
       in runs/ltu_pre_vb_L22/trial_0000 (CC has it) with its per-process test errors shown beside the 2->2 levels, no bar'
-    32: Redraw the u u~ -> d d~ g delta figures (uuddg_msesrch_delta_d4/_d6) with tools/plot.py's delta kind (no exceedance
-      panel, D846) and hand them back under the study text (D853)
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -79539,11 +79537,6 @@ entries:
       if:
       - 'zero-shot at the constant level (0.628) and parent well trained: the parent carries nothing for 2->3; step 40'
       - 'parent poorly trained on its own curves: retrain it before any transfer reading'
-    32:
-      feeds: D844 why nothing transfers
-      if:
-      - 'drawn: hand back'
-      - 'data missing: say which'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
