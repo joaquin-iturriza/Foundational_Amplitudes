@@ -31294,7 +31294,7 @@ entries:
   step_waits:
     '27': FA-ccin2p3-1695c2dd
     '29': FA-lxplus-c1bea5fc FA-lxplus-46249f45
-    '28': FA-jeanzay-b98fa237 (parent Q; T after its JZ cache is staged by the mechanical worker's cc_check_heldout event)
+    '28': FA-jeanzay-b98fa237 FA-jeanzay-fea9296d
   handoff:
     state: '2026-12-05 ~14:30 CET, owner a1c9c765f387e8c9b closing near 290k context (`python3 tools/plan.py show kit_benchmark`).
 
@@ -39319,7 +39319,7 @@ entries:
     '29': '2026-12-06T23:22:37+00:00'
     '31': '2026-12-04T17:55:25+00:00'
     '32': '2026-12-05T19:20:33+00:00'
-    '28': '2026-12-06T23:19:44+00:00'
+    '28': '2026-12-06T23:35:51+00:00'
     '30': '2026-12-06T22:30:51+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
