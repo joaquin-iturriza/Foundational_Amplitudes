@@ -37974,6 +37974,25 @@ entries:
       (kit_zoom_spread.json, D539 seeds); log-MSE bars <- measured log-MSE seed spread (kit_zoom_spread.json, D539 seeds,
       tools/kit_zoom.py spread --key mse @0abf74c60); 5x/2x blow-up rule <- Joaquin 2026-12-04 'I don't understand why these
       be flagged without looking at the train loss too' and D681's end_up 2; 30 GPU-h <- CLAUDE.md GPU budget.
+    fix_at: '2026-12-06T23:13:10+00:00'
+    fix: 'Only the re-recorded parts were re-judged (tags, Jean Zay, first-attempt failures); the science (question, reference,
+      measure, bars, outcome) is unchanged from the design passed 2026-12-05 and still holds. (1) Disk and caches on Jean
+      Zay, check 14: the disk line still cites CC''s df (95 GB free on /sps) and says ''no memmap cache, < 1 GB'', but the
+      batch now runs on Jean Zay and T needs a prebuilt train cache (require_cache refused FA-jeanzay-5239f946 on v4_bb_abtwm_273-6000GeV_train_smix_n1e4_amplitudes.npy).
+      Read today on JZ: 0 files matching *train_smix_n1e4_amplitudes.npy in amp_data_cache, so it is not staged; WORK inodes
+      449220 of 500000 used (50780 free, 90%), the limit that killed Q''s first attempt. Fix: state JZ''s free space and free
+      inodes read at submission, the size and file count of T''s 1411-pool n1e4 smix cache, how it is staged (prebuild on
+      JZ from DATA_DIR pools present there, or site copy from CC, and whether every source pool r5''s recipe reads is on JZ:
+      the hand-off left this ''not checked''), and that T is submitted only once that cache exists (the output T waits on).
+      (2) Time limit against a measured rate, checks 13 and 15: Q''s first attempt is this exact setup on JZ (V100 32GB, batch
+      16384, float32, 25 pools, memmap false) and its log reads ''Finished iteration 49778 after 9415.95s | estimate 3.36h''
+      (0.189 s/step). The 20:00:00 limit, kept from the worst-case guess made before any rate existed, is now ~6x the measured
+      need. Fix: size Q''s target and --time from that rate (3.4 h, limit with room, e.g. 05:00:00) and recompute the cost;
+      T keeps its worst-case limit until its own first lines give a rate. (3) GPU budget rule: the cost line says ''under
+      30'', but on Jean Zay the confirm bar is 10 GPU-h; the work goes ahead only because D786 names it (under 100 GPU-h).
+      Cite D786 and the JZ bar with the recomputed cost. Optional, not required: Q''s first attempt reached step 49778/64000;
+      if job_datasaving_parent.sh can resume exactly (optimizer, scheduler, step) from a saved checkpoint, say whether it
+      was considered.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
