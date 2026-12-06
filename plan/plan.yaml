@@ -90815,7 +90815,7 @@ entries:
       FA-ccin2p3-01cd74b4 FA-ccin2p3-1978243e FA-ccin2p3-de5e7444 FA-ccin2p3-71e81dd6 FA-ccin2p3-0bd3f16f FA-ccin2p3-e0eca7cb
       FA-ccin2p3-7bad8f40 FA-ccin2p3-ba16b266 FA-ccin2p3-51eb8cae FA-ccin2p3-bf8abb6a FA-ccin2p3-59ed44fc FA-ccin2p3-a1ecf8af
       FA-ccin2p3-5e48adf8
-    '14': CC CPU job ccj_c4d6a28eab74 (kterms.py collect @ca0778d57; read it by calling collect again)
+    '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -90830,7 +90830,7 @@ entries:
     '13': '2026-12-06T03:59:24+00:00'
     '3': '2026-12-06T03:57:07+00:00'
     '2': '2026-12-06T03:57:04+00:00'
-    '14': '2026-12-06T03:55:15+00:00'
+    '14': '2026-12-06T03:59:26+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
