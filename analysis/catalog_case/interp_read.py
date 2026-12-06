@@ -142,17 +142,21 @@ def draw(recs, per_probe, figs):
         pdraw({"kind": "panels", "out": f"{figs}/interp_groups_{name}", "records": r, "arms": ARMS, "ylabel": YL,
                "yscale": "log", "ylim": ylim, "ncols": 2, "panel_loc": "lower right",
                "panels": [{"label": GROUPS[i][1], "xticks": []} for i in idx], "xlim": [-0.6, len(CELLS) - 0.4]})
-    # D846 forbids the pooled-Delta figures for this comparison; per probe instead: each arm's m, the two arms of one
-    # catalogue side by side on a log axis, a probe's two reads joined, so its height orders the probes best to worst
+    # D846 forbids the pooled-Delta figures for this comparison; per probe instead (main session 2026-12-06): x orders
+    # the probes best to worst by the quantum-number arm's m, y carries both arms' m of that probe on one log axis
     for k, lab, _ in GROUPS:
         for cat in TRAIN:
-            arms = [c for c in (cat + "_qn", cat + "_pid") if c in per_probe.get(k, {})]
-            if not arms:
+            qn, pid = cat + "_qn", cat + "_pid"
+            pp = per_probe.get(k, {})
+            if qn not in pp:
                 continue
-            r = [{"arm": c, "id": p, "y": v} for c in arms for p, v in per_probe[k][c].items()]
-            pdraw({"kind": "strip", "out": f"{figs}/interp_probes_{k}_{cat}", "records": r,
-                   "arms": {c: dict(ARMS[c], line="") for c in arms}, "ylabel": YL, "yscale": "log",
-                   "median_label": "median over processes", "pair_label": "one process, both arms"})
+            r = [{"arm": c, "x": pp[qn][p], "y": pp[c][p]} for c in (qn, pid) if c in pp for p in pp[c] if p in pp[qn]]
+            arms = {c: dict(ARMS[c], label=ARMS[c]["label"].split(", ")[1]) for c in (qn, pid)}
+            arms[qn].update(line="-")
+            arms[pid].update(line="")
+            pdraw({"kind": "metric", "out": f"{figs}/interp_probes_{k}_{cat}", "records": r, "arms": arms,
+                   "xscale": "log", "yscale": "log", "ylabel": YL, "room": True,
+                   "xlabel": YL[:-1] + r"_{\rm QN}$"})
 
 
 def selftest():
