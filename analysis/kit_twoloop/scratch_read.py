@@ -3,6 +3,7 @@ D_train, the 8-trial search's best trial (lowest val_loss_no_reg) and its per-ev
 
     python3 analysis/kit_twoloop/scratch_read.py best                       # local: sweeps_local/ho2_scr_*
     python analysis/kit_twoloop/scratch_read.py collect <zz_delta dir> ...  # on the site (site run): one SCRREAD line each
+    python3 analysis/kit_twoloop/scratch_read.py perevent / deltakin        # largest-D per-event reads (Jean Zay), delta and kinematic figures
 
 Outputs hold KIT's confidential values (D808/D809): `best` writes under backups/ (gitignored), `collect` only prints.
 Per run, from tools/eval_delta.py's preds_test.npz (raw = the trained target, KIT's ratio times its Born):
@@ -105,9 +106,10 @@ ARMS = {"scr": {"label": "from scratch", "color": "grey", "marker": "o"},
 DODGE = {"scr": 0.92, "ftT": 0.97, "ftTL": 1.03, "ftTLL": 1.08}   # x offsets so the bars of one D do not overlap
 
 
-def cells():
+def cells(key="med_abs_ln"):
     """{(process, arm, D): {seed: med|ln|}} from every SCRREAD line under OUT, and {(process, D): {seed: ...}} of arm 2
-    from the seed-43 tree parent (dirs _rerunp43s<seed>). Scratch of a grid-ordered file counts only its _perm runs."""
+    from the seed-43 tree parent (dirs _rerunp43s<seed>). Scratch of a grid-ordered file counts only its _perm runs.
+    key="dir": the run's eval directory name instead of its med|ln|."""
     C, P = {}, {}
     for f in sorted(glob.glob(os.path.join(OUT, "*.jsonl"))):
         for ln in open(f):
@@ -120,9 +122,9 @@ def cells():
             if arm == "scr" and proc in PERM and not perm:
                 continue
             if pseed:
-                P.setdefault((proc, int(n)), {})[int(pseed)] = d["med_abs_ln"]
+                P.setdefault((proc, int(n)), {})[int(pseed)] = d[key]
             else:
-                C.setdefault((proc, arm, int(n)), {})[int(seed or 42)] = d["med_abs_ln"]
+                C.setdefault((proc, arm, int(n)), {})[int(seed or 42)] = d[key]
     return C, P
 
 
@@ -164,6 +166,109 @@ def transfer():
     os.execv(sys.executable, [sys.executable, os.path.join(ROOT, "tools", "plot.py"), path])
 
 
+PEREV = r"""
+import base64, io, json, os, sys, numpy as np
+out = {}
+for d in sys.argv[1:]:
+    z = np.load(os.path.join(d, "preds_test.npz"))
+    b = io.BytesIO()
+    np.savez_compressed(b, raw_pred=z["raw_pred"], raw_truth=z["raw_truth"], pool_row=z["pool_row"])
+    out[os.path.basename(d)] = base64.b64encode(b.getvalue()).decode()
+print("PEREV " + json.dumps(out))
+"""
+NPZ = os.path.join(OUT, "perevent.npz")
+STEM = {"ggtt": "ho_gg_tt", "qqtt": "ho_uu_tt", "gghh": "ho_gg_hh", "uugg": "ho_ee_uugg"}
+
+
+def largest():
+    """{(process, arm): {seed: eval dir}} at each target's largest D_train (design: delta plots and kinematic
+    distributions for every arm there), and {process: D}."""
+    C, _ = cells("dir")
+    Dmax = {p: max(D for (q, _, D) in C if q == p) for p in STEM}
+    return {(p, a): v for (p, a, D), v in C.items() if D == Dmax[p]}, Dmax
+
+
+def perevent():
+    """Per-event raw_pred, raw_truth and pool_row of every run of largest(), read on Jean Zay (its $SCRATCH/zz_delta),
+    saved to NPZ (gitignored: KIT values, D809)."""
+    import base64, io
+    sys.path.insert(0, ROOT)
+    from analysis.common.readers import site_python
+    L, _ = largest()
+    dirs = sorted(d for v in L.values() for d in v.values())
+    got = site_python(PEREV, [f"$SCRATCH/zz_delta/{d}" for d in dirs], "PEREV", site="jeanzay", timeout=900, job=False)
+    have = {}
+    for d, b in got.items():
+        z = np.load(io.BytesIO(base64.b64decode(b)))
+        have.update({f"{d}/{k}": z[k] for k in z.files})
+    np.savez_compressed(NPZ, **have)
+    print(f"perevent: {len(got)} of {len(dirs)} runs -> {NPZ}")
+
+
+def kin_vars(proc, g, rows):
+    """The two kinematic variables of a target's bulk_test rows: KIT's own beta / m_HH (singular_var) and cos theta
+    for t t~ and H H; for u u~ g g (sqrt s fixed) the softest gluon's 2E_g/sqrt(s) and the smallest singular pair's
+    s_ij/s (checks.pairs_y), as log10."""
+    if proc != "uugg":
+        x0 = r"$\beta=\sqrt{1-4m_t^2/s}$" if proc != "gghh" else r"$m_{HH}$ [GeV]"
+        return [(x0, g["singular_var"][:][rows]), (r"$\cos\theta$", g["cos_theta"][:][rows])]
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from checks import pairs_y
+    p = g["momenta"][:][rows]
+    rs = p[:, 0, 0] + p[:, 1, 0]   # sqrt(s) in the CM frame: E_1 + E_2
+    x = 2 * np.minimum(p[:, 4, 0], p[:, 5, 0]) / rs
+    y = np.min(np.stack(list(pairs_y(p).values())), axis=0)
+    return [(r"$\log_{10}(2E_{g,\min}/\sqrt{s})$", np.log10(x)), (r"$\log_{10}\min_{ij}(s_{ij}/s)$", np.log10(y))]
+
+
+def deltakin():
+    """Per target at its largest D_train: the Delta histogram of every arm, the events of its three seeds pooled, and
+    true against predicted sum |V| per bin of two kinematic variables (kin_vars), V the two-loop target (KIT's ratio
+    times its Born, the trained raw quantity). Rows located through pool_row in bulk_test, checked against the truth."""
+    import h5py
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from checks import D2L
+    z = np.load(NPZ)
+    L, Dmax = largest()
+    lab = dict(PROC)
+    for proc, stem in STEM.items():
+        arms = [a for a in ARMS if len(L.get((proc, a), {})) == 3]
+        g = h5py.File(os.path.join(D2L, f"{stem}.h5"), "r")["bulk_test"]["bulk"]
+        tkey, bkey = {"uugg": ("H2", "born_lc"), "gghh": ("ratio_to_born", "born")}.get(proc, ("ratio_to_born", "born_A"))
+        R, B = g[tkey][:], g[bkey][:]
+        ev = {}
+        for a in arms:
+            ds = [L[(proc, a)][sd] for sd in (42, 43, 44)]
+            pr, tr, rw = (np.concatenate([np.ravel(z[f"{d}/{k}"]) for d in ds]) for k in ("raw_pred", "raw_truth", "pool_row"))
+            ok = np.isclose(tr, R[rw], rtol=1e-5)   # raw = the ratio (data.target_over_born divides the Born out)
+            assert ok.mean() > 0.98, f"{proc} {a}: pool_row matches the file's ratio on only {ok.mean():.3f}"
+            ev[a] = (pr * B[rw], tr * B[rw], rw)   # V = ratio x Born
+        lnr = {a: np.log(np.abs(pr) / np.abs(tr)) for a, (pr, tr, rw) in ev.items()}
+        allv = np.concatenate(list(lnr.values()))
+        edges = np.linspace(allv.min(), allv.max(), 61)   # the full range: nothing clipped
+        recs = [{"arm": a, "counts": np.histogram(v, edges)[0].tolist(), "edges": edges.tolist()} for a, v in lnr.items()]
+        arms_st = {a: ARMS[a] for a in arms}
+        base = os.path.join(OUT, f"delta_{proc}_D{Dmax[proc]}")
+        _draw({"kind": "delta", "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
+               "delta": r"\ln(|V_{\rm pred}|/|V_{\rm true}|)", "legend": "upper left"}, base)
+        for i, (xl, x) in enumerate(kin_vars(proc, g, np.arange(R.size))):
+            e = np.linspace(x.min(), x.max(), 31)
+            recs = [{"arm": a, "edges": e.tolist(), "pred": np.histogram(x[rw], e, weights=np.abs(pr))[0].tolist(),
+                     "truth": np.histogram(x[rw], e, weights=np.abs(tr))[0].tolist()} for a, (pr, tr, rw) in ev.items()]
+            base = os.path.join(OUT, f"kin{i}_{proc}_D{Dmax[proc]}")
+            _draw({"kind": "truepred", "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
+                   "xlabel": xl, "ylabel": r"$\Sigma=\sum_{\rm bin}|V|$", "legend": "upper left",
+                   "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$"}, base)
+        lnr_m = {a: float(np.median(np.abs(v))) for a, v in lnr.items()}
+        print("DK " + json.dumps({"process": proc, "D": Dmax[proc], "pooled_med_abs_ln": lnr_m}))
+
+
+def _draw(spec, base):
+    import subprocess
+    json.dump(spec, open(base + ".spec.json", "w"))
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), base + ".spec.json"], check=True)
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["best"]:
         best()
@@ -173,5 +278,9 @@ if __name__ == "__main__":
         plot()
     elif sys.argv[1:2] == ["transfer"]:
         transfer()
+    elif sys.argv[1:2] == ["perevent"]:
+        perevent()
+    elif sys.argv[1:2] == ["deltakin"]:
+        deltakin()
     else:
         sys.exit(__doc__)

@@ -17,7 +17,8 @@ A reader writes the spec (data and labels, no matplotlib); this draws it. Spec k
 kind "metric": records {arm, x, y, yerr? (a value, or [below, above])}; each arm's records sorted by x. Keys xlabel, ylabel, xscale, yscale
   ("log"|"linear"|"symlog"; symlog for a curve crossing zero, e.g. a signed NLL; ylinthresh its linear band), cbar {label, colors, ticklabels} (a
   scanned parameter, one colour per value, as a colour bar; the arms use those colours), xlim, ylim ([lo, hi], null keeps a side), xticks (+ xticklabels), yticks (+ yticklabels), sci_y (scientific y ticks), hline {y, label},
-  room (true: grow the y range until the legend clears the points, for a long legend), ncol (legend columns), height
+  room (true: grow the y range until the legend clears the points, for a long legend), ncol (legend columns),
+  legend_pt ("min": the legend at plot_style's smallest font, LEGEND_MIN_PT), height
   (the figure's height in inches, for a long legend), xspan {lo, hi, label} (a shaded x range in the legend).
 kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, its histogram (log counts) per arm, as in
   arXiv:2603.22407. Records {arm, edges, counts}; other record fields are ignored.
@@ -161,6 +162,8 @@ def truepred(ps, spec, recs):
                       **({"ratio_label": spec["ratio_label"]} if spec.get("ratio_label") else {}))
     if spec.get("ylabel"):   # weighted histograms (e.g. sum |V| per bin) are not event counts
         ax.set_ylabel(spec["ylabel"])
+        pos = [v for m in models for v in (*m["pred"], *m["truth"]) if v > 0]
+        ax.set_ylim(bottom=min(pos) / 2)   # true_pred_hist's 0.5 floor is for counts: it would hide bins of sum |V| < 0.5
     return fig, ax, ax
 
 
@@ -282,7 +285,8 @@ def draw(spec, out=None):
     missing = {d["arm"] for d in recs} - set(spec["arms"])
     assert not missing, f"records of arms the spec does not style: {sorted(missing)}"   # nothing dropped silently
     fig, leg_ax, proc_ax = KINDS[spec["kind"]](ps, spec, recs)
-    ps.legend(leg_ax, spec.get("legend", "upper left"), **({"ncol": spec["ncol"]} if spec.get("ncol") else {}))
+    ps.legend(leg_ax, spec.get("legend", "upper left"), **({"ncol": spec["ncol"]} if spec.get("ncol") else {}),
+              **({"fontsize": ps.LEGEND_MIN_PT} if spec.get("legend_pt") == "min" else {}))
     if spec.get("process") and proc_ax is not None:
         ps.process_label(proc_ax, spec["process"], loc=spec.get("process_loc", "upper right"))
         _legend_clear_of_label(ps, leg_ax, proc_ax, spec)
