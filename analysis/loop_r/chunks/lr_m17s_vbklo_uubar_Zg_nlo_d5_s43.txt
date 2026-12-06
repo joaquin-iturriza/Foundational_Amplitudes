@@ -1,0 +1,1 @@
+sweep/sweep_config_lr_kfac_vbkl_scrvb_uubar_Zg_nlo_d5.yaml lr_m17s_vbklo_uubar_Zg_nlo_d5_s43 4576 training.lr=0.028268712258245912 training.batchsize=39 seed=43

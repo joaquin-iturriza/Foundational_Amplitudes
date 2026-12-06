@@ -1,0 +1,1 @@
+sweep/sweep_config_lr_kfac_vbkl_scrvb_v4_epem_ccxg_nlo_d6.yaml lr_m17s_vbklo_v4_epem_ccxg_nlo_d6_s43 8000 training.lr=0.004008834476673653 training.batchsize=500 seed=43
