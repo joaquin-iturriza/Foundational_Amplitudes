@@ -80708,6 +80708,14 @@ entries:
       -bda17659; data/interp_read.json @eb8e550e8): 22 probes, QN 3.18 / pID 4.62, D = +0.084 [-0.10, 0.20], interval holds
       0; pooled med|Delta| 3.09 / 3.36. interp_groups_ours and interp_delta_loop redrawn and handed back. Step 11''s catalog_v4
       seed-42 part is complete; Daniel''s cells and seeds 43/44 wait on steps 8/10.'
+  - at: '2026-12-06T04:02:24+00:00'
+    text: '2026-12-06 (owner aa53f24d740e7e6ea): step 12 done (D846, D832/D834). interp_read.py @340429ad9 keeps per-probe
+      m in data/interp_read.json @110f22da1 (ccj_104aff8a71a3 on Jean Zay, checkout ca0778d57 holding d5217a0d4, --allow-stale:
+      site sync to jeanzay fails, ''the upload path to jeanzay drops large segments''); pooled-Delta figures removed. Figures
+      figs/interp_probes_<group>_v4: each probe''s m for PDG ids against quantum numbers'' m, log-log. catalog_v4 seed 42,
+      median over probes QN/pID, probes where pID worse, median per-probe ratio pID/QN: relabels 0.83/0.93, 36/49, 1.49; Daniel''s
+      new 0.64/0.60, 15/25, 1.36; more legs 0.69/0.66, 91/168, 1.04; one loop 3.18/4.63, 13/22, 1.21; hard regions 0.55/0.53,
+      28/60, 0.98; new combinations 0.48/0.58, 26/44, 1.12.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
