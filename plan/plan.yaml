@@ -91039,6 +91039,50 @@ entries:
       loop_line, K_L, c+aU, least-squares line, kterms, paired: nothing; the prior covers steps 2, 3, 12 and 2d. Notes: the
       paired read is not in matched.py yet and must be committed before any number is reported. The step time comes from d
       d~ d8 (aca955b8); the limits leave about 2x margin and the first jobs re-read it.'
+  - at: '2026-12-06T14:51:10+00:00'
+    question: 'Step 17, step 15''s level/NO branch (D854, Joaquin 2026-12-06: ''Still, there is clearly something lt working
+      with the K factor, you need to investigate kt and iterate to get something that works''): at its own best learning rate,
+      does K_L = sqrt(1+(c+aU)^2) (c, a fitted on each run''s train rows, data.target_loop_line) beat plain V/B at the V/B
+      search''s best, best against best (CLAUDE.md feature rule), on med|ln(V_pred/V_true)| in the bulk test, on u u~ -> d
+      d~ (worse at the V/B HPs), u u~ -> Z Z, u u~ -> Z g and e+e- -> c c~ g (level)? g g -> t t~ read better at the V/B HPs
+      and is not searched.'
+    prior: 'Step 15 read (matched_step15.json, matched_step15s.json @b8f630227), K_L at the V/B HPs, paired ln ratio over
+      15 (D, seed) pairs: d d~ +0.43 SE 0.065 worse, Z Z +0.25 SE 0.25 level, g g -0.37 SE 0.15 better, Z g -0.11 SE 0.08
+      level, c c~ g +0.16 SE 0.11 level. Precedents of an arm''s own lr search: step 3 Part C (matched_step3c.json @6f9ac9491)
+      moved K_soft against K on Z g by r -0.80 but left both K arms level against V/B; step 2 K_mix at its own search bests
+      (matched_step2m.json @0a934c10e) level on d d~ and g g, worse on Z Z (paired +0.99 SE 0.23). Searched docs/results.tex
+      for K_L, loop_line, c+aU: none.'
+    measure: 'Per process: x = ln(med_KL / med_VB) of med|ln(|V|_pred/|V|_true)| over the 5000 bulk test events, per (D, seed)
+      pair, D = d4, d5, d6, seeds 42-44 (9 pairs); mean and SE sd/sqrt(9) (matched.py compare, paired_*). Beside it: per-region
+      errors (min s_IJ/s_hat on d d~, ln(s/t) on Z Z, x_g on Z g and c c~ g), MSE(ln|V|), val_loss_no_reg curves. Checkpoint
+      selection and the search objective on val_loss_no_reg.'
+    check: 'The paired read resolves trained differences of this size on the same cells: step 2m''s 9-pair read gave SE 0.25
+      (d d~), 0.23 (Z Z), 0.32 (g g) and resolved Z Z''s +0.99; step 15''s 15-pair SEs scaled to 9 pairs (x 1.29) are d d~
+      0.085, Z Z 0.33, Z g 0.10, c c~ g 0.14. The measure moves with the target: step 15 moved it by -0.37 (g g) and +0.43
+      (d d~) at fixed HPs. Expected size: Part B''s truth proxy for K_L over V/B scaled by KIT''s trained/proxy 1.6 gives
+      ln -0.87 (Z Z), -0.57 (Z g), -0.38 (c c~ g), ~0 (d d~) against 2 SE 0.66, 0.20, 0.28, 0.17: Z g and c c~ g resolve,
+      Z Z only if the effect is at least as large as the proxy says. Launch path: the K_L flags are the ones step 15''s 75
+      runs trained with (log ''target_loop_line: train <proc>: c ... a ...'' on each, e.g. FA-jeanzay-091013d0, -303cb264)
+      and the trial path is the K_mix and Part C searches'' (sweep/trial_job.sh through drive.py), so no new launch path:
+      no CPU check.'
+    fixed: Each search is its V/B baseline search copied whole (sweep/sweep_config_ltumk_shstd_scrvbkl_{uubar_ddbar_qcdborn,uubar_ZZ}_nlo_d{4,5,6}.yaml
+      from ltumk_shstd_scrvb_*; sweep/sweep_config_lr_kfac_vbkl_scrvb_{uubar_Zg,v4_epem_ccxg}_nlo_d{4,5,6}.yaml from lr_kfac_scrvb_*),
+      adding only data.target_loop_factor, _forward, _soft_x0 = 0.7, data.target_loop_line and the pins TF32 off (D829; d
+      d~, Z Z also diagram_skip_loop_lines false as their baselines); k_configs asserts nothing else differs. Same lr window
+      (the baseline's lr_law), n_trials (16 d d~/Z Z, 8 Z g/c c~ g), steps (2816, 4576, 8000), D_train, pools, HETEROSC, float32,
+      single fidelity. U as step 15 (forward on, soft current at x0 0.7 on the q q~ g Borns Z g and c c~ g, unswitched).
+    control: 'Plain V/B at the V/B search''s best, the same runs step 15 read: d d~ lr_m5_vb_* d4-d6, Z Z lr_m2t_vb_* d4-d6,
+      Z g and c c~ g lr_m3t_vb_*_s42 + lr_m15s_vb_*_s43/s44 d4-d6, all TF32 off, 3 seeds.'
+    seeds: 'Search: one trial seed per DyHPO trial as the baselines; the best trial per cell rerun at seeds 42, 43, 44 (matched_runs.py,
+      36 runs) with eval_delta; controls at 42-44.'
+    outcome: 'Per process: YES (K_L better) when mean x < -2 SE; NO (worse) when mean x > +2 SE; else level. YES: K_L kept
+      on that pool and carried into step 10''s catalog extension. NO or level: K_L is dropped on that pool and the subtraction
+      target (step 16) carries it. Count and cost: 12 searches, 96 + 48 = 144 trials at 0.1/0.15/0.25 h (d4/d5/d6, step 15''s
+      targets) = 24 GPU-h, plus 36 reruns (~6 GPU-h) and evals (~2 GPU-h): ~32 GPU-h under D824. Each outcome reaches Joaquin
+      with its figures under one interpretive text (D853).'
+    sources: 'Scope: D854; D839 searches at the short cells; D829 TF32 off; D824 budget (''If they are for each task less
+      than 100 hours, or if there are free gpus, they just go''); D853 presentation. Bar: 2 SE of the paired mean, the measured
+      noise of steps 2m and 15 above (SE 0.065-0.33).'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
