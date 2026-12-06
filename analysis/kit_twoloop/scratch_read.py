@@ -145,7 +145,7 @@ def transfer():
         lo, hi = lo / f, hi * f
         print("CELL " + json.dumps({"process": proc, "arm": arm, "D": D, "seeds": sorted(v), "median": med,
                                     "min": float(y.min()), "max": float(y.max()), "parent_seed_factor": f}))
-        if proc == "gghh" and lo <= fl and len(v) == 3:
+        if proc == "gghh" and float(y.min()) <= fl and len(v) == 3:  # the plotted seeds, not the widened band
             reach[arm] = min(reach.get(arm, D), D)
         recs.append({"panel": [p for p, _ in PROC].index(proc), "arm": arm, "x": D * DODGE[arm], "y": med,
                      "yerr": [med - lo, hi - med]})
