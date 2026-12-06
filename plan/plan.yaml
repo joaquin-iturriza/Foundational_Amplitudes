@@ -91002,7 +91002,8 @@ entries:
       FA-ccin2p3-7bad8f40 FA-ccin2p3-ba16b266 FA-ccin2p3-51eb8cae FA-ccin2p3-bf8abb6a FA-ccin2p3-59ed44fc FA-ccin2p3-a1ecf8af
       FA-ccin2p3-5e48adf8
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
-    '15': FA-jeanzay-e44d2adc FA-jeanzay-31834f8a
+    '15': 'main session: the auto-mode classifier denied the 111-run submission (m5_submit.sh GLOBS=lr_m15*); CPU checks FA-jeanzay-e44d2adc,
+      -31834f8a passed (SMOKE_EXIT 0), site pick gives Jean Zay 111 in one wave ~0.5 h, targets recorded'
     '16': step 15's read (its 111 runs and evals, after CPU checks FA-jeanzay-e44d2adc FA-jeanzay-31834f8a)
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
@@ -91019,7 +91020,7 @@ entries:
     '3': '2026-12-06T03:57:07+00:00'
     '2': '2026-12-06T03:57:04+00:00'
     '14': '2026-12-06T03:59:26+00:00'
-    '15': '2026-12-06T04:42:31+00:00'
+    '15': '2026-12-06T05:21:27+00:00'
     '16': '2026-12-06T04:44:54+00:00'
   targets:
   - batch: part1_read
