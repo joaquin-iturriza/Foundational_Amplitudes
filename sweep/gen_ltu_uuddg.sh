@@ -6,6 +6,8 @@
 #   bash sweep/gen_ltu_uuddg.sh --mse-search    # D837: the same searches with mu trained on plain MSE (selection and
 #                                               # objective on validation mu-MSE, then the sigma stage; D831), TF32 off
 #                                               # (D829), short lengths only (D836: d4-d6), families *msesrch
+#   bash sweep/gen_ltu_uuddg.sh --mse-search --no-llrd   # D844 (why nothing transfers): the MSE fine-tune search without
+#                                               # layer-wise lr decay (fine_tune.layer_decay 1.0), d4-d5, family *mseNoLLRDsrch
 cd "$(dirname "$0")/.."
 if [[ " $* " == *" --mse-search "* ]]; then
   set -- $(printf '%s\n' "$@" | grep -vx -- --mse-search) --batch-search
@@ -19,6 +21,11 @@ P=uubar_ddbarg_qcdborn_nlo
 FT='${PROJECT_DIR}/runs/ltu_pre_vb_L22/trial_0000/models/model_run0_best.pt'
 VB=(--set data.target_physics_dim_ref=shat --set data.target_over_born=true --set data.target_over_born_tree_r=true --set 'data.target_over_born_on_r=[ee_uu_nlo]')
 G="python3 sweep/gen_transfer_pilot.py --canonical --bw-off --probes $P"
+if [[ " $* " == *" --no-llrd "* ]]; then
+  set -- $(printf '%s\n' "$@" | grep -vx -- --no-llrd)
+  $G --ft "$FT" --parent-offshell auto "${VB[@]}" "${M[@]}" --set fine_tune.layer_decay=1.0 --family ltumk_shstd_ftLvbmseNoLLRD$S --ks 4,5 "$@"
+  exit
+fi
 if [[ -n "$MSE" ]]; then
   $G --vob --set data.target_physics_dim_ref=shat "${PIN[@]}" "${M[@]}" --family ltumk_shstd_scrvbmse$S --ks 4,5,6 "$@"
   $G --ft "$FT" --parent-offshell auto "${VB[@]}" "${M[@]}" --family ltumk_shstd_ftLvbmse$S --ks 4,5,6 "$@"
