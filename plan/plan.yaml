@@ -88507,9 +88507,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: acef848cd05b4d817
-    state: stopped
+    state: working
     since: '2026-12-06T08:31:51.420000+00:00'
-    state_at: '2026-12-06T10:32:27.365000+00:00'
+    state_at: '2026-12-06T12:57:45.149000+00:00'
     context: 259130
     context_at: '2026-12-06T10:32:24+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
