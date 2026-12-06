@@ -91591,6 +91591,8 @@ entries:
       FA-jeanzay-5331c0e4 FA-jeanzay-9815f389 FA-jeanzay-92cf2fab FA-jeanzay-43e89cc9 FA-jeanzay-d19fc55d FA-jeanzay-953774ab
       FA-jeanzay-82374441 FA-jeanzay-5e5495e6 FA-jeanzay-ccf06443 FA-jeanzay-5c1cffa0 FA-jeanzay-52d4a963 FA-jeanzay-d6086ef9
       FA-jeanzay-a6ea00e9 FA-jeanzay-f9853d25 FA-jeanzay-2c7fe180 FA-jeanzay-765528fa FA-jeanzay-1e689ecb FA-jeanzay-bba7ac3e
+    '16': '2026-12-06T21:00 not before: the Jean Zay CPU read jobs ccj_0a9ef1fab03e (step 16) and ccj_0b8b5cc188fe (step 16s)
+      of matched.py collect, PENDING at 20:15 UTC; then the same collects again, read, plot'
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -91608,6 +91610,7 @@ entries:
     '14': '2026-12-06T03:59:26+00:00'
     '15': '2026-12-06T14:28:08+00:00'
     '17': '2026-12-06T19:31:56+00:00'
+    '16': '2026-12-06T20:15:18+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
