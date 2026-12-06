@@ -88597,20 +88597,24 @@ entries:
     - FA-ccin2p3-e3c649c7
     - FA-ccin2p3-e6d251de
     - FA-jeanzay-1ca4b747
+    - FA-jeanzay-421d3db9
+    - FA-jeanzay-4312769c
     - FA-jeanzay-6c25e1e9
     - FA-jeanzay-6da1c9f8
     - FA-jeanzay-7c6114e3
+    - FA-jeanzay-8445d3cb
     - FA-jeanzay-97c3baff
     - FA-jeanzay-c9660006
     - FA-jeanzay-cec7f0c2
     - FA-jeanzay-edc28d75
+    - FA-jeanzay-f213ad6d
     - FA-jeanzay-f70dff26
     - FA-jeanzay-fa615404
     - FA-jeanzay-fae62c8c
     - ccj_17f1ee9dfc09
     - ccj_451d9f893edb
     - ccj_85dd72949ed7
-    commit: 37e86ba95
+    commit: 42f07fea9
     paths:
     - analysis/loop_r/check_k_readout.py
     - analysis/loop_r/chunks_cc
