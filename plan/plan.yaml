@@ -91637,6 +91637,13 @@ entries:
       medians V/B -> input: d4 0.244 -> 0.173, d5 0.129 -> 0.101, d6 0.040 -> 0.026, d7 0.017 -> 0.0091, d8 0.0078 -> 0.0036.
       Design bar (mean r < -mean s): r -0.48 vs s 0.70, level; paired read (step 15''s convention, not this design''s bar)
       -0.46 SE 0.12, beyond 2 SE.'
+  - at: '2026-12-06T07:25:09+00:00'
+    text: 'Step 13 read (matched.py collect/read/plot --step 13 @f7203f64e -> data/matched_step13.json; 30 of 30 runs, 8 under
+      _r2 names). u u~ -> d d~, threshold-input arm at its own lr-search bests vs V/B at the V/B search bests (lr_m5_vb),
+      3 seeds, TF32 off. Figure figs/m13_med_vs_D_uubar_ddbar_qcdborn_nlo.png: bulk 3-seed medians V/B -> input: d4 0.077
+      -> 0.074, d5 0.028 -> 0.026, d6 0.0027 -> 0.0075, d7 0.00048 -> 0.00067, d8 0.00027 -> 0.00034; design bar r +0.29 vs
+      s 0.65 level; paired +0.27 SE 0.14 level. The searched HPs do no better than step 5''s input arm at the V/B HPs (W d8
+      0.0024, bulk d6 0.0049): the lr search on val_loss_no_reg does not target the window.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
