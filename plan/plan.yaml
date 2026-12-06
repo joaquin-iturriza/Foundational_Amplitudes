@@ -29005,12 +29005,10 @@ entries:
     answered_at: '2026-12-04T17:47:25.640000+00:00'
     decision: D806
   owner:
-    agent: a0ece81aacf5d90c6
-    state: stopped
-    since: '2026-12-05T12:23:50.658000+00:00'
-    state_at: '2026-12-06T14:13:51.164000+00:00'
-    context: 279189
-    context_at: '2026-12-06T14:23:58+00:00'
+    agent: a1d0583396b9f2b00
+    state: working
+    since: '2026-12-06T20:59:59.657000+00:00'
+    state_at: '2026-12-06T20:59:59.657000+00:00'
   findings:
   - at: '2026-11-10T03:33:04+00:00'
     text: 'Data: KIT package (888 MB tar, 2.7 GB with the tar) on CC at $DATA_DIR/kit_hardps/hardps_benchmark (fetched by
@@ -88896,9 +88894,9 @@ entries:
     - 18
   owner:
     agent: a4c170309d303dab7
-    state: stopped
+    state: working
     since: '2026-12-06T18:39:20.592000+00:00'
-    state_at: '2026-12-06T20:29:56.131000+00:00'
+    state_at: '2026-12-06T20:59:25.719000+00:00'
     context: 118017
     context_at: '2026-12-06T20:29:32+00:00'
   setup:
