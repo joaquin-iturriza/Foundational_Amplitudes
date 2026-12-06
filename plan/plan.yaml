@@ -72039,6 +72039,12 @@ entries:
       ~613 h (100 of our jobs queued ahead; 36 over the submit cap); Jean Zay HELD (hours limit; A100 wait 140.8 h); lxplus
       not verified (verify timed out, 0 GPU slots free, wait ~8.1 h). The searches cannot finish in their 48 h / 24 h wall
       targets at this queue: a >2x overrun.'
+  - at: '2026-12-06T22:18:32+00:00'
+    text: '2026-12-06 23:20. E21552: the 8 open Z+4g trials (FA-ccin2p3-fa546654, 24da6f8f LLoCa; 4830a53f, 0d883da2, a5619546,
+      81efde21, 0f75a9d4, 2cecd905 slim) pending 23 h on CC (Resources) because the Z+4g driver was dead from 04:55 (E19175),
+      so no re-pick ran; the n<=3 driver moved its trials to Jean Zay and they finished (driver_state: 16/16 observed or failed
+      for Z+1g LLoCa, Z+2g LLoCa, Z+3g LLoCa; 8 trials left on Jean Zay for the slim n<=3 searches). Trunk no longer diverged
+      (ahead 1); Z+4g driver relaunched as zng4_lr_widen5 (--allow-jeanzay). Z+4g batch is >2x over its 24 h target.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
