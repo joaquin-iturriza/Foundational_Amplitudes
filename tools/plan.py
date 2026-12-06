@@ -3688,6 +3688,14 @@ def other_range(old, new):
     return bool(f(old)) and bool(f(new)) and f(old) != f(new)
 
 
+def ask_under_limit_note(ask):
+    """A note (never a refusal) when an ask for a go on compute names only GPU-h figures below 100 (D824/D825)."""
+    g = [float(x) for x in re.findall(r"(\d+(?:\.\d+)?)\s*GPU-h", ask)]
+    if g and max(g) < 100 and re.search(r"GPU-h|go now|submit", ask, re.I):
+        return "NOTE: under D824/D825 (<100 GPU-h per task) this work goes without asking; launch it and show what ran"
+    return ""
+
+
 def answered_asks(d):
     return [(e, x) for e in d["entries"] for x in e.get("asks") or [] if x.get("answered_at")]
 
@@ -3778,6 +3786,8 @@ def cmd_ask(a):
     froze the entry's independent work for 8 h.)"""
     _ask_ok(a.ask)
     _searched_ok(a.searched)
+    if ask_under_limit_note(a.ask):
+        print(ask_under_limit_note(a.ask), file=sys.stderr)
     why = ask_prior_problem(a.ask, a.prior)
     if why:
         sys.exit("plan: not asked: " + why)
