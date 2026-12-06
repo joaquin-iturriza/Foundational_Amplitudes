@@ -198,7 +198,7 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
         d = {a: np.log(np.abs(z[f"{t}/vp"]) / np.abs(z[f"{t}/vt"])) for a, t in runs.items()}
         e = np.linspace(min(v.min() for v in d.values()), max(v.max() for v in d.values()), 61)
         eps = np.logspace(-4, np.log10(max(np.abs(v).max() for v in d.values())), 60)
-        specs.append({"kind": "delta", "out": os.path.join(FIG, f"uuddg{sfx}_delta_d{k}"), "arms": {a: arms[a] for a in SET}, "process": LAB,
+        specs.append({"kind": "delta", "out": os.path.join(FIG, f"uuddg{sfx}_delta_d{k}"), "arms": {a: arms[a] for a in SET}, "process": LAB.split(",")[0],
                       "delta": r"\Delta=\ln(|V_{\rm pred}|/|V_{\rm true}|)",
                       "records": [{"arm": a, "edges": e.tolist(), "counts": np.histogram(v, e)[0].tolist(),
                                    "eps": eps.tolist(), "exceed": [float(np.mean(np.abs(v) > x)) for x in eps],

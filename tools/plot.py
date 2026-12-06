@@ -258,6 +258,21 @@ def panels(ps, spec, recs):
 KINDS = {"metric": metric, "panels": panels, "delta": delta, "truepred": truepred, "strip": strip}
 
 
+def _legend_clear_of_label(ps, ax, proc_ax, spec):
+    """A legend and the process label in one axes must not overlap: the legend font comes down to the style's floor."""
+    if ax is not proc_ax or getattr(ax, "_ps_label", None) is None:
+        return
+    pt = float(ps.mpl.font_manager.FontProperties(size=ps.mpl.rcParams["legend.fontsize"]).get_size_in_points())
+    kw = {"ncol": spec["ncol"]} if spec.get("ncol") else {}
+    while True:
+        ax.figure.canvas.draw()
+        r = ax.figure.canvas.get_renderer()
+        if not ax.get_legend().get_window_extent(r).overlaps(ax._ps_label.get_window_extent(r)) or pt <= ps.LEGEND_MIN_PT:
+            return
+        pt -= 0.5
+        ps.legend(ax, spec.get("legend", "upper left"), fontsize=pt, **kw)
+
+
 def draw(spec, out=None):
     import plot_style as ps
     ps.use()
@@ -270,6 +285,7 @@ def draw(spec, out=None):
     ps.legend(leg_ax, spec.get("legend", "upper left"), **({"ncol": spec["ncol"]} if spec.get("ncol") else {}))
     if spec.get("process") and proc_ax is not None:
         ps.process_label(proc_ax, spec["process"], loc=spec.get("process_loc", "upper right"))
+        _legend_clear_of_label(ps, leg_ax, proc_ax, spec)
     # a strip's legend names every arm; any other kind asks with "room": grow the y range until it clears the points
     if spec["kind"] == "strip" or spec.get("room"):
         ps.make_room(leg_ax)

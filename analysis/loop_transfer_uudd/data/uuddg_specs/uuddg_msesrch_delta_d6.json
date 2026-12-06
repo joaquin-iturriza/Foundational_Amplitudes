@@ -31,7 +31,7 @@
 "dx": 1.04
 }
 },
-"process": "$u\\bar u\\to d\\bar d g$, one loop",
+"process": "$u\\bar u\\to d\\bar d g$",
 "delta": "\\Delta=\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)",
 "records": [
 {
