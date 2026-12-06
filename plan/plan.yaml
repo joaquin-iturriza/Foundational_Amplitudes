@@ -91690,6 +91690,15 @@ entries:
       3 seeds, TF32 off. Figure figs/m13_shat10_uubar_ddbar_qcdborn_nlo_d8.png: at D_train 10^4 the input halves the error
       in the two bins inside the 2 m_t window (V/B ~8e-3 -> ~3-4e-3) and is level elsewhere (3e-4 to 1e-3 both). Outcome by
       the passed design: level on W and bulk (NO branch''s best-against-best does not clear the bar).'
+  - at: '2026-12-06T10:34:31+00:00'
+    text: '2026-12-06 (owner aaf9ba915aa2d2510). Step 15''s K_L batch is already trained: the registry holds 221 ''loop_r
+      step 15'' jobs COMPLETED (runs + evals, commits 0588af2a37, 0a631db370, 8815a398c4, 2fec0232ae, 414e3b236e, 2f94fdc761,
+      515e373466, ... submitted from ~06:30 UTC, not by this owner). All of them predate f8e7d1af6 (kit_twoloop_data owner,
+      repo-review fix, 2026-12-06 10:28 UTC): before it data.target_loop_line fitted c, a on the whole loaded train pool (phase_space_on_pool
+      loads it whole and cuts to train_keep later, experiment.py:2252), i.e. on up to 50000 train rows'' V/B, not the run''s
+      D_train rows. So every vbkl run of steps 15/15s used c, a from rows it does not train on; the V/B controls (lr_m5_vb,
+      lr_m2t_vb, lr_m15c_vb, lr_m15s_vb) carry no K_L and are unaffected. The vbkl arm needs rerunning at >= f8e7d1af6 under
+      new run names (the old dirs block the names) before its read counts; the chunk lines need no change (no code in them).'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
