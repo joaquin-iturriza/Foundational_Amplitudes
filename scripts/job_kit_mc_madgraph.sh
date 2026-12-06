@@ -59,6 +59,8 @@ if [ "$1" = mlp ]; then           # step 27: Bakar's reference MLP (log invarian
 fi
 # KIT_MC_YCUT (default 0.01, the bulk): the cut on every singular pair; every run after <N> is predicted (step 27)
 P="$1"; D="$2"; N="$3"; shift 3
+# every model is readable before the sample is made (2026-12-07: a run dir moved off CC, no config.yaml, failed after gen)
+for RUN in "$@"; do [ -f "$RUN/config.yaml" ] || { echo "MISSING $RUN/config.yaml: the run is not on this site"; exit 2; }; done
 python tools/kit_mc_madgraph.py gen "$P" --dir "$D" --n "$N" --ycut "${KIT_MC_YCUT:-0.01}" && \
 for RUN in "$@"; do python tools/kit_mc_madgraph.py predict "$P" --dir "$D" "$RUN" || exit 1; done && \
 python tools/kit_mc_madgraph.py metrics --dir "$D" --out "$D/kit_mc_madgraph_${P}.json" && echo "RUN_DONE"
