@@ -113,17 +113,20 @@ def measures(d):
     # lnmed: median |ln(pred/true)| = ln(10) median |D| (D636, preproc_settle's headline measure)
     return {"n": int(d.size), "mse": float(np.mean(d ** 2)), "rel": float(np.mean(r)), "relmed": float(np.median(r)),
             "med": float(np.median(d)), "lnmed": float(np.log(10.0) * np.median(np.abs(d)))}
-def binned(v, t, preds, lo=None):
-    lv = np.log10(v)
-    e = np.arange(np.floor(lv.min() * PD) / PD, lv.max() + 1.0 / PD, 1.0 / PD)
-    i = np.digitize(lv, e) - 1
+def binned(v, t, preds, lo=None, nlin=0):
+    # nlin > 0: nlin equal bins in v itself (a bulk variable spanning under a decade, the t t~ beta, gets as many bins
+    # as the u u~ g (g) bulk figures' 5 a decade give them, 8)
+    lv = v if nlin else np.log10(v)
+    e = np.linspace(lv.min(), lv.max(), nlin + 1) if nlin else np.arange(np.floor(lv.min() * PD) / PD, lv.max() + 1.0 / PD, 1.0 / PD)
+    i = np.clip(np.digitize(lv, e) - 1, 0, len(e) - 2) if nlin else np.digitize(lv, e) - 1
+    up = (lambda z: float(z)) if nlin else (lambda z: float(10 ** z))
     r = {"lo": [], "hi": [], "x": [], "truth": [], "arms": {a: [{"pred": [], "mse": [], "rel": [], "relmed": [], "lnmed": [], "n": []} for _ in P]
                                                              for a, P in preds.items()}}
     for b in range(len(e) - 1):
         m = i == b
         if m.sum() < NMIN:
             continue
-        r["lo"].append(float(10 ** e[b])); r["hi"].append(float(10 ** e[b + 1]))
+        r["lo"].append(up(e[b])); r["hi"].append(up(e[b + 1]))
         r["x"].append(float(np.median(v[m]))); r["truth"].append(float(np.median(t[m])))
         for a, P in preds.items():
             for j, q in enumerate(P):
@@ -152,6 +155,8 @@ for proc, arms in RUNS.items():
         V, t = variables(stem, g["momenta"][SB]), g[tk][SB]
         preds = {a: [P["bulk_test"]["bulk"][tk][SB] for P in Ps] for a, Ps in H.items()}
         keep = np.ones(len(t), bool)
+        if stem == "ee_tt":   # the bulk figure's beta: 8 linear bins (the 5-a-decade grid gives 4 over 0.27-0.98)
+            o["bulk_lin"] = {"beta": binned(V["beta"], t, preds, nlin=8)}
         for v, ex in BULKV[stem].items():
             b = o["bulk_bins"][v] = binned(V[v], t, preds)
             if ex is None:
@@ -699,7 +704,7 @@ def versus(arms, ref, out_dir, tag):
         for a, (blk, k) in have:
             if v not in blk["bulk_bins"] or k not in blk["bulk_bins"][v]["arms"]:
                 continue
-            B = blk["bulk_bins"][v]; sq = v == "sqrts"
+            B = blk.get("bulk_lin", {}).get(v) or blk["bulk_bins"][v]; sq = v == "sqrts"
             recs += [{"arm": a[0], "x": float(u * (1e-3 if sq else 1.0)), "y": float(w)}
                      for u, w in zip(B["x"], _seedmed(B["arms"][k], "lnmed"))]
         spec(specs, out_dir, tag, "bulk_" + v, p, recs, A, r"$\sqrt{s}$ [TeV]" if v == "sqrts" else XF[v], ylab(p), proc[p])
@@ -721,6 +726,8 @@ def spec(specs, out_dir, tag, name, p, recs, A, xlab, ylab, proc):
                   "yscale": "log", "xlabel": xlab, "ylabel": ylab, "process": proc, "process_loc": "lower left",
                   "legend": "upper left", "room": True, "ylim": [min(ys) / 2, max(ys) * 2],   # room grows it for the legend
                   "xlim": [0, 1.05 * max(xs)] if lin else [min(xs) / 2, max(xs) * 2]})
+    if lin:   # the bulk beta figure (fresh-reader check 2026-12-07): y tight to the data, room adds the headroom; small legend
+        specs[-1].pop("ylim"); specs[-1]["legend_pt"] = "min"
 
 
 def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
