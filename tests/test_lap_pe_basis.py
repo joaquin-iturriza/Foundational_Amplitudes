@@ -198,3 +198,16 @@ def test_legacy_read_adds_the_kit_table_when_present(monkeypatch, tmp_path):
     cfg = OmegaConf.create({"data": {}, "model": {"use_diagrams": True}})
     legacy_lap_pe(cfg, str(tmp_path))
     assert [os.path.basename(t) for t in cfg.model.lap_pe_tables] == ["catalog_v4_v100.npz", "kit_hardps_v100.npz"]
+
+
+def test_legacy_read_adds_every_kit_sidecar_table(monkeypatch, tmp_path):
+    # the KIT t t~ one-loop graphs (ee_ttbar_nlo) have their own table beside the u u~ g one (job_lap_pe_kit.sh <proc>)
+    from tools.rebuild_run import legacy_lap_pe
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "d"))
+    (tmp_path / "d" / "lap_pe").mkdir(parents=True)
+    for f in ("kit_hardps_v100.npz", "kit_hardps_ee_ttbar_nlo_v100.npz"):
+        (tmp_path / "d" / "lap_pe" / f).touch()
+    cfg = OmegaConf.create({"data": {}, "model": {"use_diagrams": True}})
+    legacy_lap_pe(cfg, str(tmp_path))
+    assert [os.path.basename(t) for t in cfg.model.lap_pe_tables] == [
+        "catalog_v4_v100.npz", "kit_hardps_ee_ttbar_nlo_v100.npz", "kit_hardps_v100.npz"]

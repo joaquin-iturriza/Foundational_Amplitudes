@@ -9,7 +9,7 @@ fitted on every role together, so they are pinned to the run's own (data.offshel
 data_stats.json, or for older runs a build on the run's own pools): a swapped split otherwise shifts
 every event's input (the steering cross-pool offset, docs/results.tex sec:ladder).
 """
-import copy, gzip, io, json, os, re, sys, tempfile
+import copy, glob, gzip, io, json, os, re, sys, tempfile
 import atexit, shutil
 
 import numpy as np
@@ -292,8 +292,8 @@ def legacy_lap_pe(cfg, run_dir):
         return
     with open_dict(cfg):
         d = os.path.join(os.environ["DATA_DIR"], "lap_pe")   # kit_hardps_v100.npz: the KIT u u~ g graphs (job_lap_pe_kit.sh)
-        cfg.model.lap_pe_tables = [os.path.join(d, f) for f in ("catalog_v4_v100.npz", "kit_hardps_v100.npz")
-                                   if f == "catalog_v4_v100.npz" or os.path.exists(os.path.join(d, f))]
+        # kit_hardps*_v100.npz: one per KIT sidecar built by scripts/job_lap_pe_kit.sh (ee_uug, ee_ttbar_nlo, ...)
+        cfg.model.lap_pe_tables = [os.path.join(d, "catalog_v4_v100.npz")] + sorted(glob.glob(os.path.join(d, "kit_hardps*_v100.npz")))
         cfg.model.lap_pe_legacy_parent = True
 
 
