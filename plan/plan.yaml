@@ -91069,8 +91069,8 @@ entries:
     '10': step 2
     '3': step 15 (Part C read done, level on both pools, finding 2026-12-06; whether the switched soft term goes on into K_L
       is designed after step 15's read)
-    '2': ccj_448bbe7cdb25 (Jean Zay CPU job of matched.py collect --step 2m), read by detach m2m_collect_read; then read and
-      plot
+    '2': step 15 (K_mix read done, level on all three by its bar, finding 2026-12-06; K's next form is decided on step 15's
+      K_L read)
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
     '15': FA-jeanzay-345d34a0 FA-jeanzay-f4139db6 FA-jeanzay-e6d8d115 FA-jeanzay-465e98c8 FA-jeanzay-ded1bde8 FA-jeanzay-a0bc26aa
       FA-jeanzay-39b9a3db FA-jeanzay-0e665e2d FA-jeanzay-d680754c FA-jeanzay-60d08e91 FA-jeanzay-171a6dc3 FA-jeanzay-ba0a3a5b
@@ -91099,7 +91099,7 @@ entries:
     '5': '2026-12-05T17:13:50+00:00'
     '13': '2026-12-06T07:08:17+00:00'
     '3': '2026-12-06T13:17:39+00:00'
-    '2': '2026-12-06T13:45:24+00:00'
+    '2': '2026-12-06T14:02:32+00:00'
     '14': '2026-12-06T03:59:26+00:00'
     '15': '2026-12-06T13:15:08+00:00'
     '16': '2026-12-06T05:22:09+00:00'
