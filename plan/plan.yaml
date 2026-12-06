@@ -62286,9 +62286,9 @@ entries:
       - 'guard still refuses: hook incident via a mechanical-worker'
   owner:
     agent: a5ddbcd8fbe2a7ba4
-    state: working
+    state: stopped
     since: '2026-12-05T22:22:32.542000+00:00'
-    state_at: '2026-12-06T03:51:41.200000+00:00'
+    state_at: '2026-12-06T03:58:47.580000+00:00'
     context: 196513
     context_at: '2026-12-06T03:59:39+00:00'
   designs:
@@ -88443,9 +88443,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: aa665dfa5e721ce98
-    state: working
+    state: stopped
     since: '2026-12-05T21:05:30.675000+00:00'
-    state_at: '2026-12-06T03:51:43.317000+00:00'
+    state_at: '2026-12-06T04:12:33.183000+00:00'
     context: 264644
     context_at: '2026-12-06T04:13:17+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
@@ -88702,7 +88702,7 @@ entries:
     agent: a90344f5660c0e455
     state: working
     since: '2026-12-06T04:05:23.433000+00:00'
-    state_at: '2026-12-06T04:13:14.792000+00:00'
+    state_at: '2026-12-06T04:27:28.706000+00:00'
     context: 262158
     context_at: '2026-12-06T04:27:37+00:00'
   setup:
