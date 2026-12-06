@@ -92279,8 +92279,6 @@ entries:
       K_L read)
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
     '15': read done (findings 2026-12-06); its branches are steps 16 and 17
-    '20': detach sub_lr_search (drive.py over the 9 subtraction lr searches @8f92c8ca7, log ~/.local/share/ccorch/detached/20261206-230053_sub_lr_search.log);
-      then matched_runs.py --step 20u/20l/20s, 27 reruns + evals via m15_fill.sh, read matched.py --step 20/20s
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -92298,7 +92296,6 @@ entries:
     '14': '2026-12-06T03:59:26+00:00'
     '15': '2026-12-06T14:28:08+00:00'
     '19': '2026-12-06T21:07:01+00:00'
-    '20': '2026-12-06T22:01:08+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
