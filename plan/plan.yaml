@@ -79134,6 +79134,11 @@ entries:
       at 10^2.5 on test too (med|ln| 0.288 vs 0.383, MSE(ln|V|) 0.48 vs 0.66), and the ''nothing transfers'' reading is the
       MSE-trained pair (scratch gains far more from MSE: 0.383 -> 0.159, pretrained 0.288 -> 0.235). The MSE searches'' own
       curves are not in data/uuddg_curves.json (not collected).'
+  - at: '2026-12-06T07:10:14+00:00'
+    text: 'Step 32: delta figures redrawn from specs with the delta kind (Delta histogram only, no exceedance panel, D846):
+      at D_train d4 and d6 all four arms (scratch/pretrained x NLL/MSE searched) peak near Delta=0 and share a right tail
+      to Delta~5-8; legend overlaps the process label in both PNGs (known open legend issue). (figures: /home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/uuddg_msesrch_delta_d4.png,
+      /home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/uuddg_msesrch_delta_d6.png)'
   handoff:
     state: '2026-12-05 ~19:40 CET (owner a54366d6adec147ec, closing at ~280k). Nothing running and no next step (`plan leave-check
       loop_transfer_uudd`). The D837/D840 MSE search for u u~ -> d d~ g is written up in docs/results.tex sec:uuddg-mse (5275479ff;
