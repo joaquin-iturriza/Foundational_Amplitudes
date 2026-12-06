@@ -92460,6 +92460,14 @@ entries:
       ln(med_KL/med_VB) over 9 (D, seed) pairs against 2 SE; 3-seed medians of med|ln(|V|_pred/|V|_true)| d4/d5/d6. u u~ ->
       Z Z: V/B 0.0033/0.0011/0.00020, K_L 0.0048/0.0018/0.00052; x +0.62 SE 0.18: worse (1.9x); worse in ln(s/t) bin 5 and
       sqrt(s_hat) bins 0-3. d5 search best at 0.93 of its (already widened) ln-lr window, d4 at 0.87. Figure analysis/loop_r/figs/m17_med_vs_D_uubar_ZZ_nlo.png.'
+  - at: '2026-12-06T21:23:50+00:00'
+    text: '2026-12-06 (owner a4c170309d303dab7). Step 17 read, K_L = sqrt(1+(c+aU)^2) at its own single-fidelity lr-search
+      bests against V/B at the V/B search bests, d4-d6 (D839), seeds 42-44 (matched.py collect|read|plot --step 17/17s ->
+      data/matched_step17.json, matched_step17s.json @58e202717; 72 of 72 cells, 0 missing). Passed rule: paired mean x =
+      ln(med_KL/med_VB) over 9 (D, seed) pairs against 2 SE; 3-seed medians of med|ln(|V|_pred/|V|_true)| d4/d5/d6. u u~ ->
+      Z g: V/B 0.020/0.0050/0.00076, K_L 0.023/0.0045/0.0056; x +0.77 SE 0.43: level, but 7x worse at d6 on all 3 seeds (its
+      search best there lr 0.002, batch 500); worse in the top x_g and sqrt(s_hat) bins. d5 search best at 0.97 of its widened
+      window. Figure analysis/loop_r/figs/m17s_med_vs_D_uubar_Zg_nlo.png.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
