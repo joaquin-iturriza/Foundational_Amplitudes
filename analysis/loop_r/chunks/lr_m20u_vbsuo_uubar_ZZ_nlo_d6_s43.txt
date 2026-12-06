@@ -1,0 +1,1 @@
+sweep/sweep_config_ltumk_shstd_scrvbsu_uubar_ZZ_nlo_d6.yaml lr_m20u_vbsuo_uubar_ZZ_nlo_d6_s43 8000 training.lr=0.005140402008036935 training.batchsize=31 seed=43
