@@ -90802,6 +90802,54 @@ entries:
       commit kterms.py and loop_factor.py (parts= hook, working tree) and site sync before the collect job; quote the read
       at that commit. Searched: kterms, term-by-term, alphas_prefactor, per_event_alphas, loop factor in docs/results.tex;
       plan show loop_r; D854/D838/D805.'
+  - at: '2026-12-06T04:17:04+00:00'
+    question: 'Step 15 (D854 part C; Joaquin 2026-12-06: ''Still, there is clearly something lt working with the K factor,
+      you need to investigate kt and iterate to get something that works''): does the rebuilt factor K_L = sqrt(1+(c+aU)^2),
+      with c and a the least-squares line of V/B on U fitted per process on its own train rows (data.target_loop_line, new),
+      beat plain V/B when trained, on med|ln(V_pred/V_true)| in the bulk test, at each V/B cell''s best HPs? It is the one
+      form of step 14 part B that narrows the target spread on all six pools and keeps KIT''s gain.'
+    prior: 'Part B truth read (kterms.py forms, data/kterms_forms.json; 2500 fit / 2500 read rows per pool, random halves):
+      (q84-q16)/2 of ln|T|, V/B -> V/(BK) -> V/(BK_L): KIT 0.301 -> 0.094 -> 0.056; g g -> t t~ 0.396 -> 0.370 -> 0.354 (+-0.011-0.017);
+      u u~ -> d d~ 0.928 -> 0.923 -> 0.859 (+-0.02); u u~ -> Z Z 0.507 -> 0.580 -> 0.310; u u~ -> Z g 1.012 -> 0.533 -> 0.562;
+      e+e- -> c c~ g 0.696 -> 1.218 -> 0.433. Noise proxy (eps 0.03 standard units) V/(BK_L) over V/B: KIT 0.36, Z Z 0.58,
+      Z g 0.70, c c~ g 0.79, d d~ 0.98, g g -> t t~ 0.94; the proxy agrees in direction with all 6 trained V/(BK) vs V/B pairs
+      (kterms_forms.json proxy_check) and underestimates magnitudes. Subtraction forms win larger on c c~ g (V/B-U 0.11) and
+      d d~ (0.50) but lose on g g -> t t~ (1.15-1.56) and Z Z (1.25); they need additive-target code and are the next attempt.
+      Trained K so far: step 2 level/worse at V/B HPs (matched_step2.json), step 3 Part B level in bulk (matched_step3.json),
+      step 12 KIT ladder K helps at every setting; step 2d float64 Z Z K worse r +0.56. Convention: a != 1 is not a normalisation
+      (kterms_convention.json: slopes where each term leads go to 1, KIT Coulomb 0.91, g g Coulomb 1.02, c c~ g double log
+      0.99; Z Z forward 1.21 and Z g double log 0.62-0.69 stay off); all pools alpha_s/2pi-stripped in V and B alike (recipe
+      kit_strip, per_event_alphas; Z Z/Z g mass_shift none).'
+    measure: 'Per cell (process, D) and arm, the 3-seed median of med|ln(V_pred/V_true)| on the bulk test (eval_delta preds_test.npz,
+      matched.py read), r = ln(K_L arm / V/B arm), s = the larger seed spread of the two; plus per-region errors (matched.py
+      regions: sqrt(s_hat), x_g on c c~ g) and the train-set error; val_loss_no_reg curves beside it for the run health; checkpoint
+      selection on val_loss_no_reg.'
+    check: 'The trained measure moved for K on KIT (r -1.16 to -1.48, s <= 0.61) and on Z Z (2d +0.56 s 0.18), so it resolves
+      a K-form change of this size; part B''s K_L spreads differ from K''s by 0.2-0.8 in (q84-q16)/2 of ln|T| on Z Z, Z g
+      and c c~ g. CPU launch-path check (site run --job, 2 steps on Z Z d4 and c c~ g d4 with the KL overrides): config composition,
+      the c a fit logged (target_loop_line: train ... c a), forward/backward, eval_delta writes preds_*.npz; the launch path
+      adds only data.target_loop_line (a new K inside the existing multiplicative target factor, inverted by the same amp_factor
+      path).'
+    fixed: 'Each cell''s V/B best HPs (lr, batch) from the V/B searches: d d~, Z Z, g g -> t t~ from vb_widened_bests.json
+      (step 2 cells, data.diagram_skip_loop_lines=false), Z g and c c~ g from the lr_kfac Part A V/B search bests (kfac_bests);
+      their configs'' steps (d4 2816, d5 4576, d6 8000), D, pools, loss (HETEROSC), TF32 off (D829), float32. K_L uses U exactly
+      as part B read it: forward on, soft current x0 0.7 (only on q q~ g Borns), every term unswitched. D4-D6 only (D839:
+      short lengths first). Run lines: analysis/loop_r/matched_runs.py --step 15 / 15s (branch loop_line).'
+    control: 'Plain V/B at the same HPs, D, steps and seeds, TF32 off: lr_m5_vb_* (d d~), lr_m2t_vb_* (Z Z, g g -> t t~) already
+      trained; 15s reruns V/B on Z g and c c~ g at 3 seeds (lr_m3t_vb exists only at seed 42). V/(BK) arms of steps 2/3 shown
+      beside it (TF32 on for step 2''s: marked).'
+    seeds: 42, 43, 44 for every arm and cell
+    outcome: 'Per process, pooled over D4-D6: YES (K_L better) when mean r < -mean s; NO (worse) when mean r > mean s; else
+      level. YES on a pool: K_L is kept there and goes to the d7/d8 cells with Joaquin''s go under D839 and to step 10''s
+      catalog extension. Level on g g -> t t~ and d d~ is the expected outcome from the truth (spread change 0.04-0.07); YES
+      expected on Z Z, Z g, c c~ g if the truth spread carries to training. NO or level on those three: the truth spread does
+      not predict training on our pools, and the next attempt is the subtraction form (additive-target code, design first).
+      Every outcome reaches Joaquin with its figures (med vs D per arm, per-region, val curves) under one interpretive text
+      (D853). Cost: 45 runs (27 K_L on d d~/Z Z/g g, 18 on Z g/c c~ g: 9 K_L + 9 V/B), ~0.07-0.25 h each with eval: ~8 GPU-h,
+      under D824/D825''s 100 GPU-h and the 30 GPU-h confirm line.'
+    sources: 'Scope: D854 (iterate K until it works), D839 (short lengths first), D824/D825 (budget), D829 (TF32 off), D853
+      (presentation). Bar r vs s: the measured seed spread, as steps 2, 3 and 5 used. Truth numbers: kterms_forms.json at
+      the commit carrying kterms.py forms. Step times: FA-jeanzay-aca955b8 0.0772 s a step (finding 2026-12-05T12:04).'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
