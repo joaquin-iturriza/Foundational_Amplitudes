@@ -207,7 +207,8 @@ def _standalone(out, models):
     """--standalone: the package runs without the benchmark's files. Each model is rebuilt on its own statistics from
     its training events (tools/rebuild_run asserts them against data_stats.json), so kit_data/<file>.h5 holds exactly
     those: bulk_train/bulk's first n_train events, then N_VAL_STANDALONE more as the validation role (its last events;
-    validation enters no statistic), and the file's metadata. Recipes get n_val = N_VAL_STANDALONE; predict.py on top."""
+    validation enters no statistic; a tools/kit_hardps.GRID_ORDERED file keeps bulk_train whole, its rows cut through a
+    permutation of all of them), and the file's metadata. Recipes get n_val = N_VAL_STANDALONE; predict.py on top."""
     import h5py
     import yaml
     os.makedirs(os.path.join(out, "kit_data"), exist_ok=True)
