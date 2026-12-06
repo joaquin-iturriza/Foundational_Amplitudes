@@ -90691,6 +90691,63 @@ entries:
       else holds: truth read, 0 GPU-h, KIT positive control (corr 0.94, kcorr_read.json), 5000 = whole test split on our pools
       (kcorr.json files), bar = bootstrap noise. Searched: kterms, term-by-term, alphas_prefactor in docs/results.tex; plan
       show loop_r.'
+  - at: '2026-12-06T03:52:09+00:00'
+    question: 'Revision 1 after the design reviewer''s FIX (collector missed the recipe/audit metadata; thresholds and an
+      inconclusive branch). Step 14 part A (D854, Joaquin 2026-12-06: ''Still, there is clearly something lt working with
+      the K factor, you need to investigate kt and iterate to get something that works''): why does K = sqrt(1+U^2) track
+      V/B on KIT e+e- -> t t~ (corr(ln|V/B|, ln K) 0.94) and not on our pools (0.17-0.33)? Truth only: on six pools, KIT e+e-
+      -> t t~, g g -> t t~, u u~ -> d d~ (QCD Born), u u~ -> Z Z, u u~ -> Z g, e+e- -> c c~ g, which terms of U (double log
+      U_dl, forward, Coulomb, Sudakov, soft current) carry or spoil the tracking, and do V/B''s normalisation and scheme on
+      our pools (stored finite part c0 with IR poles, CDR tHV, mu_R^2 = s, the alpha_s/2pi prefactor only for per_event_alphas
+      pools, the Coulomb and Sudakov forms) match what K assumes and what KIT''s file holds? The job is one CC CPU job reading
+      5000 test rows per pool; everything after it is local CPU analysis of those rows.'
+    prior: 'kcorr.py read (kcorr_read.json @2be028d64): corr(ln|V/B|, ln K) KIT 0.94 slope 1.28, g g -> t t~ 0.17 (0.82 for
+      beta < 0.59), u u~ -> d d~ 0.33 with 40% of events V/B < 0, u u~ -> Z Z 0.17 (forward bin L > 2.76: 0.91); K_sw and
+      K_mix (finding 2026-12-05T15:37). Part 1 limit reads (limits.json @9cb2ad1a3, limits_soft.json @7b1841882): V/B - U_dl
+      flat (11.3-11.9) for x_g 0.07-0.6 on c c~ g; forward L^2 coefficient 1.27-1.40 against C_F, single log -2.7 to -3.4
+      against -4. Trained: step 2 level/worse at V/B HPs (matched_step2.json), step 3 Part B level in bulk, K arms better
+      only in c c~ g''s softest x_g bin (matched_step3.json), step 12 KIT ladder K helps at every setting. No term-by-term
+      fit of V/B on the terms of U with free coefficients, and no check of the per-pool alpha_s prefactor against K, exists
+      (searched docs/results.tex for loop factor, target_loop_factor, V/(BK), alphas_prefactor, per_event_alphas; plan show
+      loop_r findings; site decisions D805, D838, D854).'
+    measure: 'On 5000 test rows per pool (signed V/B = stored target / Born sidecar): (1) per term k, U_k per event from loop_factor.py''s
+      own expressions, recomputed locally from the momenta; a least-squares fit V/B = c + sum_k a_k U_k (linear, signed) with
+      a_k, its bootstrap error, R^2 and the residual (q84-q16)/2, against a_k = 1 expected; (2) one term at a time and leave-one-out,
+      to see which term carries R^2; (3) the pool''s generation metadata: <pool>_amplitudes.npy.recipe.json and .audit.json
+      (the files on CC that name alphas; the recipe''s alphas_prefactor / per_event_alphas flag and any scheme or mu_R field
+      they hold, printed whole per pool), the .born.npy.json identity and .cc_born.npy.json where present (collector @ the
+      fix commit), and the fitted a_k compared with alpha_s(sqrt s)/2pi (~0.016) and with 2 (a convention factor); (4) the
+      target spread for each K candidate, (q84-q16)/2 of ln|V/(BK)|, against V/B''s. Figures (tools/plot.py): per pool, V/B
+      against each U_k (2D density), and the fitted a_k with error bars against 1, per term and pool. R^2 carries a bootstrap
+      error too.'
+    check: 'The read can move: on KIT ln|V/B| against ln K has corr 0.94, so the fit there must find a_Coulomb near its expected
+      value, while on g g -> t t~ the corr is 0.82 below beta 0.59 and ~0 above; the forward fit already moved the L^2 coefficient
+      (1.27-1.40 vs C_F) on Z Z. 5000 rows give a bootstrap error of a few percent on a_k where the term spans a range (Coulomb
+      1/beta, L^2 up to ~20). No launch-path change: the collector reads pools and sidecars (np.load mmap, first 5000 rows)
+      and prints JSON, as kcorr.py''s collect did on the same site (site_python job=True).'
+    fixed: 'Pools: CC DATA_DIR test splits (KIT: the first 5000 of its 200000-row test file), sidecars <pool>.born.npy; loop_factor.py
+      at trunk, computed locally. One CPU job, site run --job ccin2p3 (timeout 3000 s); the read is seconds per pool. Disk:
+      the job log only; ~10 MB JSON home (analysis/loop_r/data/kterms.json).'
+    control: KIT e+e- -> t t~ is the positive control (K tracks there); each pool's V/B spread without K is the baseline of
+      (4).
+    seeds: None (truth read); bootstrap seed 0.
+    outcome: 'Per pool, against the KIT positive control: (i) a term''s a_k differs from 1 beyond 3 bootstrap errors on our
+      pool and not on KIT: that term''s normalisation or form is wrong on our pools; part B corrects it (coefficient, sign,
+      alpha_s/2pi from the metadata) and re-reads. (ii) a_k off 1 beyond 3 errors on KIT as well: a convention shared by K
+      (alpha_s/2pi, a factor 2, sign); part B rescales on every pool and checks KIT keeps sd(ln|T|) 0.249 -> 0.100. (iii)
+      every a_k within 3 errors of 1 but the pool''s full-fit R^2 below KIT''s by more than 3 bootstrap errors of the difference:
+      U is right but small against V/B''s constant c and non-universal rest; part B tests a sign-carrying K (|c+U| with c
+      the fitted constant, and with c from the process''s known finite constant), the scale of K''s 1, and the subtraction
+      V/B - U. (iv) a_k near 1 and R^2 level with KIT: U tracks V/B linearly and the failure is K''s form (sqrt(1+U^2) drops
+      the sign, 40% V/B < 0 on d d~); part B tests the signed forms. (v) Inconclusive or mixed (pools in different branches,
+      or errors too large to place a pool): each pool takes its own branch, part B iterates K per process (terms per process,
+      as step 10 plans), and the mixed read goes to Joaquin as such. A part-B form is kept when it lowers (q84-q16)/2 of the
+      target on a pool beyond its bootstrap error and keeps KIT''s gain. Each outcome reaches Joaquin with its figures under
+      one interpretive text (D853). Cost: 1 CPU job, 0 GPU-h.'
+    sources: 'Scope: D854. Presentation: D853. Bar of 3 bootstrap errors: the measured noise of each a_k (bootstrap over the
+      5000 events). Prior numbers: measured, kcorr_read.json @2be028d64 and limits.json @9cb2ad1a3. R^2 bar: the KIT positive
+      control''s measured R^2 and the bootstrap noise of the difference. Metadata files: the reviewer''s listing of CC DATA_DIR
+      2026-12-06.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
