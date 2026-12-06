@@ -91758,6 +91758,14 @@ entries:
       0, 8, 11 and MSE; g g -> t t~ V/B 0.00085/0.00051/0.00012, K_mix 0.0015/0.0003/0.0006, bar level (+0.56 vs 1.04), paired
       +0.42 SE 0.32 level. Outcome by the passed bar: level on all three; switching the K terms off in the bulk does not make
       K help, and on Z Z it still costs ~2.7x. Figure figs/m2m_med_vs_D_gg_ttbar_nlo.png.'
+  - at: '2026-12-06T14:27:26+00:00'
+    text: '2026-12-06 (owner a7b26a452bae6cc16). Step 15 read, K_L = sqrt(1+(c+aU)^2) with c, a fitted on each run''s own
+      D_train rows (reruns _r2 at 38adcc7dbe >= f8e7d1af6; log ''target_loop_line: train gg_ttbar_nlo: c 8.972 a 0.7269''
+      on FA-jeanzay-1ca4b747), against V/B at the V/B bests, d4-d8, seeds 42-44 (matched.py read|plot --step 15/15s -> data/matched_step15.json,
+      matched_step15s.json @b8f630227; 150 runs collected, 0 missing). Design rule (rev 2): paired mean x of ln(med_KL/med_VB)
+      over 15 (D, seed) pairs against 2 SE. u u~ -> d d~: 3-seed medians d4..d8 V/B 0.077/0.028/0.0027/0.00048/0.00027, K_L
+      0.14/0.033/0.0032/0.00087/0.00042; paired +0.43 SE 0.065: K_L worse (NO); worse also in min s_IJ/s bins 1, 2. Figure
+      figs/m15_med_vs_D_uubar_ddbar_qcdborn_nlo.png.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
