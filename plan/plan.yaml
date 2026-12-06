@@ -72553,10 +72553,6 @@ entries:
   - D841
   - D844
   next:
-    29: 'Step 39 (D844, why nothing transfers to one-loop u u~ -> d d~ g), wave 1: (a) the MSE fine-tune search from ltu_pre_vb_L22
-      without layer-wise lr decay (fine_tune.layer_decay 1.0, family ltumk_shstd_ftLvbmseNoLLRDsrch, d4-d5, 8 trials + seeds
-      43/44 of the best) against the default MSE fine-tune and MSE scratch searches; (b) eval-only read of the parent ltu_pre_vb_L22
-      on its own five pools'' test sets (med|ln(|V_pred|/|V_true|)| per process)'
     30: 'Step 40 (D844): a parent that has seen the soft-gluon one-loop structure on a cheaper process: ltu_pre_vb_L22 plus
       one-loop e+e- -> d d~ g (QCD virtual, V/B) [generation design first: pool entry, probe, 50000/5000/5000], fine-tuned
       on MSE to u u~ -> d d~ g at D_train 10^2..10^3 against the L22 fine-tune and scratch; tests whether the missing real-emission
@@ -79500,14 +79496,6 @@ entries:
     checked_by: a072882ee05cf374e
     checked_at: '2026-12-04T11:59:42+00:00'
   step_why:
-    29:
-      feeds: 'D844: why nothing transfers from the one-loop 2->2 pretraining to one-loop u u~ -> d d~ g'
-      if:
-      - 'no-LLRD fine-tune beyond band better than the default fine-tune: the layer-wise decay held the pretrained arm back;
-        read the profile and repeat at d6'
-      - 'within or worse, and the parent good on its own pools: the 2->2 parent carries nothing for the 2->3 structure; next
-        attempt the parent with a one-loop 2->3 soft-gluon process (step 40)'
-      - 'the parent poor on its own pools: retrain the parent before any transfer reading'
     30:
       feeds: 'D844: why nothing transfers'
       if:
