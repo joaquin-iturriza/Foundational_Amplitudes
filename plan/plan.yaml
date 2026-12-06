@@ -91473,6 +91473,14 @@ entries:
       Jean Zay''s free disk at submission; no memmap cache.'
     sources: 'Scope: D854 (iterate on K until something works). Budget: D824. TF32: D829. Presentation: D853. Bar: 2 SE of
       the paired mean, the measured noise of step 15''s paired read on these cells (SE 0.065-0.25).'
+    passed_at: '2026-12-06T15:48:30+00:00'
+    reviewer: 'Rev 3 (15:47) is rev 1''s passed layout: 3 seeds on every pool, 120 runs (lr_m16_vbs*/lr_m16s_vbs* @37e86ba95),
+      Z Z read at 2 SE 0.51 with a level read reported as not resolved, outcome per pool with NO and level going to the arm''s
+      own lr search; prior sentence fixed (Z Z runs both arms); the Z Z extra seeds (lr_m16z_* @f07917f5f, 75 runs) are left
+      to Joaquin and unsubmitted. Check 2: step 15 at fixed HPs moved the bulk median +0.43 SE 0.065 (d d~), -0.37 SE 0.15
+      (g g), matched_step15.json. Check 3: 2 SE bars d d~ 0.13, Z g 0.16, c c~ g 0.22, Z Z 0.51 (stated). Check 5 terms: subtract,
+      V/B - U, additive, offset, minus U, target_loop_subtract, T_U, T_line in results.tex; subtract in plan.yaml; subtract/additive
+      in decisions: none on this question.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
