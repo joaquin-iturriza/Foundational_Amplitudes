@@ -91093,7 +91093,8 @@ entries:
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
     '15': ccj_b25fd4070b8a (collect --step 15) and ccj_38eca19d95ab (collect --step 15s), read by detach m15_collect_read;
       all 75 K_L evals COMPLETED; then read and plot
-    '16': step 15
+    '16': 'design by this owner on its next wake, in parallel with step 17 (step 15 read: level/NO on d d~, Z Z, Z g, c c~
+      g)'
     '17': design by this owner on its next wake (step 15 figures handed back first)
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
@@ -91111,7 +91112,7 @@ entries:
     '2': '2026-12-06T14:02:32+00:00'
     '14': '2026-12-06T03:59:26+00:00'
     '15': '2026-12-06T14:03:33+00:00'
-    '16': '2026-12-06T05:22:09+00:00'
+    '16': '2026-12-06T14:28:06+00:00'
     '17': '2026-12-06T14:28:04+00:00'
   targets:
   - batch: part1_read
