@@ -88445,6 +88445,13 @@ entries:
       plus data.loop_threshold_inputs=true, TF32 off; d4, d5, d6, d7 (16k), d8 (16k) at 16 trials in waves 3, 7, 6 (sweep/ordering.py
       wave_sizes), no --parallel, through drive.py; its best rerun at 3 seeds, best against best on W_2mt and bulk (matched.py
       compare). Needs its sweep configs, the wall targets per D and site pick, within D824/D825'
+    14: 'K investigation (D854, Joaquin 2026-12-06: ''Still, there is clearly something lt working with the K factor, you
+      need to investigate kt and iterate to get something that works''): (A) truth read on six pools (KIT e+e- -> t t~, g
+      g -> t t~, u u~ -> d d~, u u~ -> Z Z, u u~ -> Z g, e+e- -> c c~ g; analysis/loop_r/kterms.py): term by term, which terms
+      of U carry or spoil the tracking of V/B, the fitted coefficient of each term against its expected 1 (normalisation,
+      alpha_s/2pi, sign, scheme: finite part, IR poles, mu_R, Coulomb/Sudakov forms), the process constant and V/B''s sign;
+      (B) iterate K''s definition on the truth until the spread of the target falls on every pool; (C) the best K candidates
+      trained against V/B at the V/B HPs (step 2/3 cells), then searched if level'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -90651,6 +90658,12 @@ entries:
       - 'best against best W_2mt mean r < -s, bulk r <= s: the threshold input goes into step 10 where a pool''s truth read
         shows a threshold'
       - 'W level or worse at the searched bests: the input is dropped and that goes to Joaquin with the figures'
+    14:
+      feeds: 'D854: why K fails on our pools and which K works'
+      if:
+      - 'a term or normalisation explains the failure and a revised K narrows the truth spread on our pools: train it (C)'
+      - 'no K form narrows the spread: report per-term figures with what V/B''s non-universal part is, and the subtraction
+        form V/B - U beside it'
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
