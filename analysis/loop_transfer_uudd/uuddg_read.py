@@ -252,5 +252,45 @@ def claims():
     print(json.dumps(out))
 
 
+def profile():
+    """D844 (why nothing transfers): the median of ln|V/B| in 10 equal-count bins of E_g/sqrt(s_hat) on the 5000 test
+    events, true against each arm's prediction (the NLL and the MSE searches' bests, scratch and pretrained), one panel
+    per D_train 10^2, 10^2.5, 10^3; per bin the median over seeds 42-44 of each seed's bin median (the truth is the same
+    test events in every run). Figure figs_uuddg/uuddg_profile_x_g; numbers printed."""
+    z = np.load(T.NPZ)
+    t0 = tag("scrvbsrch", 4, 42)
+    x0 = PC.measures(z[f"{t0}/mom"].reshape(len(z[f"{t0}/vt"]), -1))["x_g"]
+    e = np.quantile(x0, np.linspace(0, 1, 11))   # bin edges from one run's test events, kept for every run
+
+    def prof(t, key):   # bin medians of ln|V/B| of run t's own test events (runs may order or frame them differently)
+        vt, b = z[f"{t}/vt"], z[f"{t}/born"]
+        x = PC.measures(z[f"{t}/mom"].reshape(len(vt), -1))["x_g"]
+        i = np.clip(np.digitize(x, e[1:-1]), 0, 9)
+        r = np.log(np.abs(z[f"{t}/{key}"] / b))
+        return [float(np.median(r[i == n])) for n in range(10)], [float(np.median(x[i == n])) for n in range(10)]
+    SET = ("scrvbsrch", "ftLvbsrch", "scrvbmsesrch", "ftLvbmsesrch")
+    arms = {"true": {"color": "black", "marker": "o", "label": "true"}}
+    arms.update({a: dict(color="blue" if a.startswith("scr") else "vermillion", marker=STY[a]["marker"],
+                         label=("scratch" if a.startswith("scr") else "pretrained") + (", MSE" if "mse" in a else ", NLL"),
+                         **({"open": True, "line": "--"} if "mse" in a else {})) for a in SET})
+    recs, out = [], {}
+    ytrue, xc = prof(t0, "vt")
+    for pi, k in enumerate((4, 5, 6)):
+        recs += [{"panel": pi, "arm": "true", "x": xx, "y": yy} for xx, yy in zip(xc, ytrue)]
+        for a in SET:
+            y = np.median([prof(tag(a, k, s), "vp")[0] for s in SEEDS], 0).tolist()
+            out[f"{a}/d{k}"] = y
+            recs += [{"panel": pi, "arm": a, "x": xx, "y": yy} for xx, yy in zip(xc, y)]
+    out["true"], out["x"] = ytrue, xc
+    print(json.dumps(out))
+    spec = {"kind": "panels", "out": os.path.join(FIG, "uuddg_profile_x_g"), "arms": arms, "records": recs,
+            "panels": [{"label": f"$D_{{\\rm train}}={lab}$"} for lab in ("10^2", "10^{2.5}", "10^3")],
+            "process": LAB, "xlabel": REG["x_g"], "legend": "upper right", "legend_panel": 2,
+            "ylabel": r"$\mathrm{med}\,\ln|V/B|$ per bin", "panel_loc": "lower left"}
+    f = os.path.join(SPECS, "uuddg_profile_x_g.json")
+    json.dump(spec, open(f, "w"), indent=0)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
 if __name__ == "__main__":
-    {"collect": collect, "read": read, "claims": claims}[sys.argv[1]]()
+    {"collect": collect, "read": read, "claims": claims, "profile": profile}[sys.argv[1]]()
