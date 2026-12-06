@@ -88104,6 +88104,10 @@ entries:
     blocks: the rule text
     blocks_steps:
     - 3
+    answered_at: '2026-12-06T02:48:57+00:00'
+    decision: dropped
+    withdrawn_at: '2026-12-06T02:48:57+00:00'
+    withdrawn_why: internal tooling questions Joaquin did not recognise (2026-12-06); not applied, not to be asked again
   - ask: 'Scope: four settings Joaquin holds. (1) .claude/settings.json PreToolUse: register send_check.py on Read (figure
       read gate). (2) .claude/settings.json: brief_guard matcher ''Agent'' becomes ''Agent|SendMessage'' (his words and his
       deliverable first, also in messages to running agents). (3) CLAUDE.md line 51: ''or a decision of mine names that work
