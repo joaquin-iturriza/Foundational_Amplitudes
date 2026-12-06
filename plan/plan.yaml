@@ -90676,6 +90676,21 @@ entries:
       figures under one interpretive text (D853). Cost: 1 CPU job, 0 GPU-h.'
     sources: 'Scope: D854. Presentation: D853. Bar of 3 bootstrap errors: the measured noise of each a_k (bootstrap over the
       5000 events). Prior numbers: measured, kcorr_read.json @2be028d64 and limits.json @9cb2ad1a3.'
+    fix_at: '2026-12-06T03:51:19+00:00'
+    fix: '(1) Readout not written by the job (check 15): measure (3) and half the question (per-pool alpha_s/2pi prefactor,
+      scheme, mu_R) read the pool''s generation metadata, but kterms.py @04dc0c80a looks only for <f>.born.npy.json, <stem>.json
+      and <f>.json. On CC DATA_DIR (read 2026-12-06) the metadata sits in <f>.npy.recipe.json and <f>.npy.audit.json (the
+      only files of the u u~ -> d d~ and g g -> t t~ test pools that mention alphas); neither is read, so the job would send
+      home no prefactor or scheme field. Fix: add f+''.recipe.json'' and f+''.audit.json'' (and f[:-4]+''.cc_born.npy.json'')
+      to the meta list, commit, and name the field(s) holding alphas_prefactor/scheme in the design. Pools and Born sidecars
+      themselves exist for all six stems. (2) Outcome not fully stated (check 4): ''R^2 small'' (NO) and ''c dominates its
+      variance'' (YES) have no number or source; and there is no branch for a_k off 1 on KIT as well as on our pools, or for
+      mixed results across pools (the earlier dead end of this step failed on exactly a missing inconclusive branch). Fix:
+      give each a number with its source (e.g. R^2 of the full fit against the KIT positive control''s, var(c-part) share
+      against a stated fraction tied to K''s ''1''), and add an inconclusive branch with what part B does then. Everything
+      else holds: truth read, 0 GPU-h, KIT positive control (corr 0.94, kcorr_read.json), 5000 = whole test split on our pools
+      (kcorr.json files), bar = bootstrap noise. Searched: kterms, term-by-term, alphas_prefactor in docs/results.tex; plan
+      show loop_r.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
