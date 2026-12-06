@@ -91067,8 +91067,8 @@ entries:
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
-    '3': ccj_687d43133962 (Jean Zay CPU job of matched.py collect --step 3c), read at the end of detach m15_kl_r2_submit or
-      m2m_submit, whichever wakes first
+    '3': step 15 (Part C read done, level on both pools, finding 2026-12-06; whether the switched soft term goes on into K_L
+      is designed after step 15's read)
     '2': FA-jeanzay-5ffdbd4e FA-jeanzay-d3721caf FA-jeanzay-51bd5a60 FA-jeanzay-e024b062 FA-jeanzay-88950b60 FA-jeanzay-b758e211
       FA-jeanzay-0fc23f38 FA-jeanzay-4b8154b3 FA-jeanzay-4d5dcd61 FA-jeanzay-6aedd6ec FA-jeanzay-b540eb64 FA-jeanzay-8c5cb8e2
       FA-jeanzay-f4e9ac1e FA-jeanzay-8bae9d79 FA-jeanzay-7b904814 FA-jeanzay-53d76639 FA-jeanzay-47633966 FA-jeanzay-7ed4a602
@@ -91101,7 +91101,7 @@ entries:
     '12': '2026-12-05T18:13:19+00:00'
     '5': '2026-12-05T17:13:50+00:00'
     '13': '2026-12-06T07:08:17+00:00'
-    '3': '2026-12-06T11:03:17+00:00'
+    '3': '2026-12-06T13:17:39+00:00'
     '2': '2026-12-06T12:06:06+00:00'
     '14': '2026-12-06T03:59:26+00:00'
     '15': '2026-12-06T13:15:08+00:00'
