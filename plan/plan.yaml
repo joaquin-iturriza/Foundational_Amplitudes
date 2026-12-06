@@ -90496,10 +90496,10 @@ entries:
       rerun of the completed d6_s43 run, whose eval failed unlogged on the same quota
     '3': detached driver lr_kfac_partC_short_drive (12 K-arm lr searches, d4-d6, D839); TF32-off V/B control evals FA-ccin2p3-ffe4b761
       FA-ccin2p3-76db4299 FA-ccin2p3-b63fded8 FA-ccin2p3-4031cfca FA-ccin2p3-5dbb5742 FA-ccin2p3-436da282
-    '2': FA-ccin2p3-1640ed6b FA-ccin2p3-80deba3b FA-ccin2p3-c78124e8 FA-ccin2p3-3c820de1 FA-ccin2p3-7592cbe5 FA-ccin2p3-73ca6582
-      FA-ccin2p3-01cd74b4 FA-ccin2p3-1978243e FA-ccin2p3-de5e7444 FA-ccin2p3-71e81dd6 FA-ccin2p3-0bd3f16f FA-ccin2p3-e0eca7cb
-      FA-ccin2p3-7bad8f40 FA-ccin2p3-ba16b266 FA-ccin2p3-51eb8cae FA-ccin2p3-bf8abb6a FA-ccin2p3-59ed44fc FA-ccin2p3-a1ecf8af
-      FA-ccin2p3-5e48adf8
+    '2': detached driver kmix_short_drive (9 K_mix lr searches d4-d6, D839); TF32-off V/B control evals FA-ccin2p3-80deba3b
+      FA-ccin2p3-c78124e8 FA-ccin2p3-3c820de1 FA-ccin2p3-7592cbe5 FA-ccin2p3-73ca6582 FA-ccin2p3-01cd74b4 FA-ccin2p3-1978243e
+      FA-ccin2p3-de5e7444 FA-ccin2p3-71e81dd6 FA-ccin2p3-0bd3f16f FA-ccin2p3-e0eca7cb FA-ccin2p3-7bad8f40 FA-ccin2p3-ba16b266
+      FA-ccin2p3-51eb8cae FA-ccin2p3-bf8abb6a FA-ccin2p3-59ed44fc FA-ccin2p3-a1ecf8af FA-ccin2p3-5e48adf8
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -90513,7 +90513,7 @@ entries:
     '5': '2026-12-05T17:13:50+00:00'
     '13': '2026-12-05T22:26:52+00:00'
     '3': '2026-12-06T02:42:02+00:00'
-    '2': '2026-12-06T02:42:01+00:00'
+    '2': '2026-12-06T02:43:31+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
