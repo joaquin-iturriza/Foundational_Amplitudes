@@ -180,11 +180,18 @@ def main():
                 # log10 pred in the file's target: its truth plus the residual (exact for the stripped constant)
                 w[f"{split}/{st}/{lname}"] = t[f"{split}/{st}"][lname][:] + (z + off - np.log10(r[:, -1]))
     json.dump(dict(cfg, arm=a.arm, seed=a.seed, n_train=a.n_train, steps=steps, s0=s0), open(os.path.join(rd, "mlp.json"), "w"))
-    for smp in a.also_h5:
+    if a.also_h5:
         assert cfg["target"] == "plain" and cfg["features"] in ("log", "raw", "mom"), "MC predict: an arm whose inputs need only momenta"
-        with h5py.File(smp, "r") as f:
-            m = f["mc/events/momenta"][:].astype(np.float64)
-        z = f_pred((featurize(m, s0, cfg["features"], mass) - mx) / sx) * sy + my
+        assert kh.strip_factor(json.loads(h5py.File(src, "r").attrs["metadata"]), a.target) == 1, "MC predict: tree targets only"
+        # read as the scored path reads (stratum_rows: beams reordered by beam_perm, as in training); replayed on
+        # bulk_test against the predictions just written (the reviewer's e+ e- swap case, 2026-12-07)
+        zof = lambda pth, sp, st: f_pred((featurize(mom(r := kh.stratum_rows(a.file, a.target, sp, st, pth)), s0,
+                                                    cfg["features"], mass, r) - mx) / sx) * sy + my
+        with h5py.File(path, "r") as w:
+            dz = float(np.max(np.abs(zof(src, "bulk_test", "bulk") - w[f"bulk_test/bulk/{lname}"][:])))
+        assert dz < 1e-9, f"MC predict path differs from the scored one on bulk_test by {dz}"
+    for smp in a.also_h5:
+        z = zof(smp, "mc", "events")
         po = os.path.join(os.path.dirname(os.path.abspath(smp)), "pred", os.path.basename(rd))
         os.makedirs(po, exist_ok=True)
         with h5py.File(os.path.join(po, "predictions.h5"), "w") as w:

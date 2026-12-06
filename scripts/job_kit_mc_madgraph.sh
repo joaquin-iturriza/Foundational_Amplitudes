@@ -49,6 +49,7 @@ if [ "$1" = surr ]; then
 fi
 if [ "$1" = mlp ]; then           # step 27: Bakar's reference MLP (log invariants, seeds 0-2) trained once, predicted on
     shift                          # every given sample dir's events, then each dir's metrics (every model in it)
+    set -o pipefail                # a python failure after its MLP_MC lines (evaluate) stops the job
     for S in 0 1 2; do
         python tools/kit_mlp_ladder.py ee_uugg me2 --arm mlp --seed "$S" --runs runs/kit/mc_ycut_mlp \
             --also-h5 $(for D in "$@"; do echo "$D/ee_uugg.h5"; done) | grep -E "MLP_(DONE|MC)" || exit 1
