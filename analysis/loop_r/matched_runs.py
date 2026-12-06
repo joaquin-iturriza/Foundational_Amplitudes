@@ -45,9 +45,9 @@ STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step
 }
 
 
-KONLY = {"2d": (8,), "3t": (4, 5, 6), "15c": (7, 8)}
+KONLY = {"2d": (8,), "3t": (4, 5, 6), "15c": (7, 8)}   # steps run at some D_train only (3t: the short cells first, D839; 15c: d7, d8)
 # runs that exist under another step's name with the same run line: 15s's V/B at seed 42 for d4-d6 is lr_m3t_vb_*_s42
-SKIP = {("15s", "vb", 42, 4), ("15s", "vb", 42, 5), ("15s", "vb", 42, 6)}   # steps run at some D_train only (3t: the short cells first, D839)
+SKIP = {("15s", "vb", 42, 4), ("15s", "vb", 42, 5), ("15s", "vb", 42, 6)}
 SEEDS_OF = {"3t": (42,)}   # steps run at some seeds only
 
 
