@@ -72,7 +72,6 @@ def test_guard_edit(tmp_path):
 def test_kinds(tmp_path):
     from tools.plot import draw
     edges = np.linspace(-1, 1, 21).tolist()
-    eps = np.logspace(-4, 0, 50)
     specs = {
         "metric": {"kind": "metric", "arms": {"a": {"label": "LLoCa"}, "b": {"label": "L-GATr slim", "color": "vermillion",
                                                                           "marker": "s", "line": "", "open": True}},
@@ -80,8 +79,7 @@ def test_kinds(tmp_path):
                                {"arm": "b", "x": 1.5, "y": 0.2}],
                    "xlabel": r"$\eta$", "ylabel": r"$\mathrm{med}\,|\Delta|$", "yscale": "log"},
         "delta": {"kind": "delta", "arms": {"a": {"label": "LLoCa"}},
-                  "records": [{"arm": "a", "edges": edges, "counts": list(range(20)), "eps": eps.tolist(),
-                               "exceed": np.clip(1 - eps, 0, 1).tolist(), "med_abs": 0.3}]},
+                  "records": [{"arm": "a", "edges": edges, "counts": list(range(20))}]},
         "truepred": {"kind": "truepred", "arms": {"a": {"label": "LLoCa"}}, "xlabel": r"$\ln|\mathcal{M}|^2$",
                      "records": [{"arm": "a", "edges": edges, "pred": [5] * 20, "truth": [6] * 20}]},
         # a density arm (many events as a shaded 2D histogram) under a line

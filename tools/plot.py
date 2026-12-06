@@ -19,9 +19,8 @@ kind "metric": records {arm, x, y, yerr? (a value, or [below, above])}; each arm
   scanned parameter, one colour per value, as a colour bar; the arms use those colours), xlim, ylim ([lo, hi], null keeps a side), xticks (+ xticklabels), yticks (+ yticklabels), sci_y (scientific y ticks), hline {y, label},
   room (true: grow the y range until the legend clears the points, for a long legend), ncol (legend columns), height
   (the figure's height in inches, for a long legend), xspan {lo, hi, label} (a shaded x range in the legend).
-kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, two panels: its histogram (log counts) and
-  P(|Delta| > eps) against eps, each run's median |Delta| marked at P = 1/2. Records {arm, edges, counts, eps, exceed,
-  med_abs}; key eps_xlim ([lo, hi]) on the right panel; eps_linear: P on a linear axis (0..1.05); legend_panel "left": the legend over the histogram (with room), the process label on the right panel.
+kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, its histogram (log counts) per arm, as in
+  arXiv:2603.22407. Records {arm, edges, counts}; other record fields are ignored.
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
 kind "panels": one row of panels sharing y, records {panel, arm, x, y}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel}], panel_loc,
@@ -124,37 +123,17 @@ def metric(ps, spec, recs):
 
 
 def delta(ps, spec, recs):
-    fig, (a, b) = ps.figure(ncols=2)
+    fig, a = ps.figure()
     by = {d["arm"]: d for d in recs}
     for arm, s in spec["arms"].items():
         if arm not in by:
             continue
         d, c, ls = by[arm], _style(ps, s)["color"], s.get("line", "-") or "-"   # arms sharing a colour differ by line
-        a.stairs(d["counts"], d["edges"], color=c, linestyle=ls)
-        e, p = np.asarray(d["eps"], float), np.asarray(d["exceed"], float)
-        b.plot(e[p > 0], p[p > 0], color=c, linestyle=ls, label=s.get("label"))   # P = 0 has no place on a log axis
-        b.plot([d["med_abs"]], [0.5], "o", color=c, **({"mfc": "none"} if s.get("open") else {}))   # the arm's own dot
-    pmin = min((min((v for v in d["exceed"] if v > 0), default=1.0) for d in recs), default=1.0)
+        a.stairs(d["counts"], d["edges"], color=c, linestyle=ls, label=s.get("label"))
     a.set_yscale("log")
     a.set_xlabel("$" + spec.get("delta", DELTA) + "$")   # "delta": the symbol of another target (e.g. V)
     a.set_ylabel("events per bin")
-    b.set_xscale("log")
-    if spec.get("eps_xlim"):
-        b.set_xlim(*spec["eps_xlim"])
-    if spec.get("eps_linear"):   # linear P around the median: arms whose medians differ by < 2x separate there
-        b.set_ylim(0, 1.05)
-    else:
-        b.set_yscale("log")
-        b.set_ylim(pmin / 3, 2.0)   # the y range ends at the smallest drawn P, not at autoscale's empty decades
-    b.set_xlabel(r"$\epsilon$")
-    b.set_ylabel(r"$P(|\Delta|>\epsilon)$")
-    b.plot([], [], "o", color=ps.C.grey, label=r"$\mathrm{med}\,|\Delta|$ at $P=1/2$")
-    spec.setdefault("legend", "lower left")
-    if spec.get("legend_panel") == "left":   # the legend over the histogram (whose log counts can take the room)
-        for h, l in zip(*b.get_legend_handles_labels()):   # the arms' lines, then the median-dot key, in order
-            a.plot([], [], color=h.get_color(), linestyle=h.get_linestyle(), marker=h.get_marker(), label=l)
-        return fig, a, b   # the process label then goes to the right panel, empty at large epsilon
-    return fig, b, a   # one legend: both panels draw the same runs in the same colours
+    return fig, a, a
 
 
 def strip(ps, spec, recs):
