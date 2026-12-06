@@ -5,6 +5,8 @@ target over its Born sidecar, as experiment.py init_data) and each pool's genera
 any pool .json), so every term of U is recomputed here with this checkout's loop_factor.py.
     python analysis/loop_r/kterms.py collect   # CC CPU job (call again to read): data/kterms.json
     python analysis/loop_r/kterms.py read      # term-by-term fits: data/kterms_read.json
+    python analysis/loop_r/kterms.py forms     # part B: candidate targets on the truth: data/kterms_forms.json
+    python analysis/loop_r/kterms.py convention  # slopes where each term leads: data/kterms_convention.json
 """
 import argparse, json, os, sys
 import numpy as np
@@ -102,6 +104,124 @@ def read():
     json.dump({"src": "analysis/loop_r/kterms.py read", "pools": out}, open(os.path.join(HERE, "data", "kterms_read.json"), "w"), indent=1)
 
 
+# network error in standard units of the training-space target. The proxy's ratio between two forms does not depend on
+# eps to within 0.15 in ln (the two values, kterms_forms.json), so eps mainly sets the scale. The proxy
+# is checked against every trained V/B against V/(BK) pair we hold (TRAINED below) before it is read
+EPS = (0.003, 0.03)
+# trained V/(BK) against V/B, r = ln of the 3-seed median med|ln(V_pred/V_true)| ratio, s its larger seed spread:
+# KIT kit_ladder_step12.json (S0..S3), ours pairs_step2d.json (D_train 10^4, float64) and matched_step3.json (bulk)
+TRAINED = {"kit_ee_tt": (-1.48, 0.29), "gg_ttbar_nlo": (0.42, 0.73), "uubar_ddbar_qcdborn_nlo": (0.03, 0.30),
+           "uubar_ZZ_nlo": (0.56, 0.18), "uubar_Zg_nlo": (-0.20, 0.62), "v4_epem_ccxg_nlo": (0.24, 0.50)}
+
+
+def _space(t):
+    """the training-space target as experiment.init_data builds it: log, or signedlog at the 1% |T| quantile for a
+    signed target (preprocessing.resolve_amp_trafos), then standardized"""
+    from preprocessing import resolve_amp_trafos, preprocess_amplitude, undo_preprocess_amplitude
+    tr = resolve_amp_trafos(["log", "standardization"], t.reshape(-1, 1))
+    y, m, s = preprocess_amplitude(t.reshape(-1, 1).copy(), trafos=tr)
+    return y.ravel(), (lambda z: undo_preprocess_amplitude(z.reshape(-1, 1), m, s, trafos=tr).ravel())
+
+
+def forms():
+    """part B: candidate targets T(V/B, U) on the same truth rows. c, a (and a_k per term) are fitted on a random half
+    of each pool's rows (seeded permutation) and every form is read on the other half. Per form: the keep-bar quantity
+    of part A rev 1, (q84-q16)/2 of ln|T| (hw_lnabs, with its bootstrap error; KIT 0.301 -> 0.094 for K), sd(ln|T|)
+    beside it, and as a side read the proxy med|ln|V_pred/V_true|| when the standardized training-space target carries
+    Gaussian noise of eps standard units (the same eps for every form: an assumption), whose V/(BK)-against-V/B verdict
+    is compared with every trained pair (proxy_check)"""
+    d = json.load(open(OUT))["pools"]
+    rng = np.random.default_rng(0)
+    hw = lambda v: float((np.percentile(v, 84) - np.percentile(v, 16)) / 2)
+    out = {}
+    for name, r in d.items():
+        if r.get("missing"):
+            out[name] = {"missing": True}; continue
+        vb, parts, rs = _terms(r, name)
+        keys = [k for k in ("dl", "fwd", "soft", "coul", "sud") if k in parts and np.std(parts[k]) > 0]
+        assert keys, f"{name}: no term of U varies"
+        U = sum(parts[k] for k in keys)
+        perm = rng.permutation(len(vb))   # a random half, whatever the pool's row order
+        fit, ev = perm[:len(vb) // 2], perm[len(vb) // 2:]
+        n2 = len(fit)
+        (c, a), _, _ = _fit(vb[fit], [U[fit]])
+        ck, _, _ = _fit(vb[fit], [parts[k][fit] for k in keys])
+        y, u = vb[ev], U[ev]
+        L = c + a * u                                       # the fitted line, signed
+        Lk = ck[0] + sum(ck[1 + j] * parts[k][ev] for j, k in enumerate(keys))
+        K, KL = np.sqrt(1 + u ** 2), np.sqrt(1 + L ** 2)
+        # form: (T, inverse T -> V/B)
+        F = {"V/B": (y, lambda t: t),
+             "V/(BK)": (y / K, lambda t: t * K),
+             "V/B-U": (y - u, lambda t: t + u),
+             "V/B-(c+aU)": (y - L, lambda t: t + L),
+             "V/B-(c+sum a_k U_k)": (y - Lk, lambda t: t + Lk),
+             "V/B/sqrt(1+(c+aU)^2)": (y / KL, lambda t: t * KL),
+             "V/B/(c+aU)": (y / L, lambda t: t * L),
+             "(V/B-U)/sqrt(1+U^2)": ((y - u) / K, lambda t: t * K + u),
+             "(V/B-(c+aU))/sqrt(1+(c+aU)^2)": ((y - L) / KL, lambda t: t * KL + L)}
+        rec = {"fit": {"c": float(c), "a": float(a), "c_k": float(ck[0]), "a_k": dict(zip(keys, map(float, ck[1:])))},
+               "n_fit": n2, "n_read": int(len(y)), "forms": {}}
+        for f, (t, inv) in F.items():
+            z, back = _space(t)
+            # bootstrap error of the two spreads (200 resamples of the read rows)
+            bs = [rng.integers(0, len(t), len(t)) for _ in range(200)]
+            sd = lambda v: float(np.std(np.log(np.abs(v))))
+            e = {}
+            for eps in EPS:
+                vp = inv(back(z + eps * rng.standard_normal(len(z))))
+                lr = np.abs(np.log(np.abs(vp) / np.abs(y)))
+                e[str(eps)] = {"med": float(np.median(lr)), "err": float(np.std([np.median(lr[i]) for i in bs])),
+                               "sign_flip": float((np.sign(vp) != np.sign(y)).mean())}
+            rec["forms"][f] = {"sd_lnabs": sd(t), "sd_lnabs_err": float(np.std([sd(t[i]) for i in bs])),
+                               "hw": hw(t), "hw_lnabs": hw(np.log(np.abs(t))),
+                               "hw_lnabs_err": float(np.std([hw(np.log(np.abs(t[i]))) for i in bs])), "frac_neg": float((t < 0).mean()), "proxy": e}
+        out[name] = rec
+        print(name, json.dumps({f: [round(v["sd_lnabs"], 3)] + [round(v["proxy"][str(e)]["med"], 4) for e in EPS]
+                                for f, v in rec["forms"].items()}))
+    check = {}
+    for name, rec in out.items():
+        if rec.get("missing"):
+            continue
+        key = "kit_ee_tt" if name.startswith("kit") else name.split("_test")[0].rsplit("_", 1)[0]
+        rt, st = TRAINED[key]
+        px = {e: float(np.log(rec["forms"]["V/(BK)"]["proxy"][str(e)]["med"] / rec["forms"]["V/B"]["proxy"][str(e)]["med"]))
+              for e in EPS}
+        r = px[EPS[-1]]
+        # one verdict rule for both (curves.py:283): better when r < -s, worse when r > s, else level; s the trained spread
+        v = lambda x: "better" if x < -st else "worse" if x > st else "level"
+        check[key] = {"trained_r": rt, "trained_s": st, "proxy_r": px, "trained": v(rt), "proxy": v(r),
+                      "agree": v(rt) == v(r)}
+    print("proxy check (V/(BK) against V/B):", json.dumps(check))
+    json.dump({"src": "analysis/loop_r/kterms.py forms", "eps": EPS, "proxy_check": check, "pools": out},
+              open(os.path.join(HERE, "data", "kterms_forms.json"), "w"), indent=1)
+
+
+def convention():
+    """a != 1: the fitted slope of each term read only where it leads (Coulomb at small beta, Sudakov at large
+    s_hat/m^2, the double and forward logs at large L), against the whole-range fit"""
+    d = json.load(open(OUT))["pools"]
+    out = {}
+    for name, r in d.items():
+        if r.get("missing"):
+            continue
+        vb, parts, rs = _terms(r, name)
+        keys = [k for k in ("dl", "fwd", "soft", "coul", "sud") if k in parts and np.std(parts[k]) > 0]
+        rec = {}
+        for k in keys:
+            x = parts[k]
+            for q in (0.5, 0.8, 0.9):   # rows where |U_k| is in its top (1-q) fraction
+                m = np.abs(x) >= np.quantile(np.abs(x), q)
+                others = [parts[j][m] for j in keys if j != k]
+                coef, r2, _ = _fit(vb[m], [x[m]] + others)
+                rec[f"{k}_top{1 - q:.1f}"] = {"a": float(coef[1]), "n": int(m.sum()), "r2": r2,
+                                              "range": [float(np.abs(x[m]).min()), float(np.abs(x[m]).max())]}
+        out[name] = rec
+        print(name, json.dumps({k: round(v["a"], 3) for k, v in rec.items()}))
+    json.dump({"src": "analysis/loop_r/kterms.py convention", "pools": out},
+              open(os.path.join(HERE, "data", "kterms_convention.json"), "w"), indent=1)
+
+
 PNAME = {"kit_ee_tt": r"$e^+e^-\to t\bar t$ (KIT)", "gg_ttbar_nlo": r"$gg\to t\bar t$",
          "uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$", "uubar_ZZ_nlo": r"$u\bar u\to ZZ$",
          "uubar_Zg_nlo": r"$u\bar u\to Zg$", "v4_epem_ccxg_nlo": r"$e^+e^-\to c\bar c g$"}
@@ -116,7 +236,7 @@ def plot():
             "one": {"label": r"$V/B=U$", "color": "red", "marker": None, "line": "--", "lw": 1.4},
             "fit": {"label": r"$V/B=c+aU$ fit", "color": "blue", "marker": None, "line": "-", "lw": 1.4}}
     recs, panels = [], []
-    for i, (name, r) in enumerate(d.items()):
+    for i, (name, r) in enumerate((k, v) for k, v in d.items() if not v.get("missing")):
         vb, parts, _ = _terms(r, name)
         U = sum(parts.values())
         recs += [{"panel": i, "arm": "ev", "x": float(a), "y": float(b)} for a, b in zip(U, vb)]
@@ -136,8 +256,41 @@ def plot():
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), os.path.join(sd, "kterms_vb_U.json")], check=True)
 
 
+# part B figure: the forms in legend order (grouped: plain, K, subtracted, divided, subtracted and divided), house colours
+FORM_ARMS = [("V/B", r"$V/B$", "grey", "o", False), ("V/(BK)", r"$V/(BK)$", "black", "s", False),
+             ("V/B-U", r"$V/B-U$", "vermillion", "v", False),
+             ("V/B-(c+aU)", r"$V/B-(c+aU)$", "orange", "^", False),
+             ("V/B-(c+sum a_k U_k)", r"$V/B-(c+\sum_k a_kU_k)$", "orange", "^", True),
+             ("V/B/sqrt(1+(c+aU)^2)", r"$V/(B\sqrt{1+(c+aU)^2})$", "blue", "D", False),
+             ("V/B/(c+aU)", r"$V/(B(c+aU))$", "sky", "D", False),
+             ("(V/B-U)/sqrt(1+U^2)", r"$(V/B-U)/\sqrt{1+U^2}$", "green", "P", False),
+             ("(V/B-(c+aU))/sqrt(1+(c+aU)^2)", r"$(V/B-c-aU)/\sqrt{1+(c+aU)^2}$", "purple", "X", False)]
+
+
+def plot_forms():
+    """figs/kterms_forms: per pool, the proxy med|ln|V_pred/V_true|| of each target form (eps = 0.03 standard units of
+    noise on its standardized training-space target), the forms side by side, log y shared across pools"""
+    import subprocess
+    d = json.load(open(os.path.join(HERE, "data", "kterms_forms.json")))
+    arms = {f: {"label": lab, "color": col, "marker": mk, "line": "", "open": op, "ms": 7} for f, lab, col, mk, op in FORM_ARMS}
+    recs, panels = [], []
+    for i, (name, r) in enumerate(d["pools"].items()):
+        for j, (f, *_ ) in enumerate(FORM_ARMS):
+            e = r["forms"][f]["proxy"]["0.03"]
+            recs.append({"panel": i, "arm": f, "x": r["forms"][f]["hw_lnabs"], "y": e["med"], "yerr": e["err"]})
+        panels.append({"label": PNAME[name.split("_test")[0].rsplit("_", 1)[0] if not name.startswith("kit") else "kit_ee_tt"],
+                       })
+    spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "kterms_forms"), "records": recs, "arms": arms,
+            "panels": panels, "ncols": 7, "sharey": True, "yscale": "log", "xscale": "linear",
+            "xlabel": r"$(q_{84}-q_{16})/2$ of $\ln|T|$",
+            "ylabel": r"$\mathrm{med}\,|\ln(V_{\rm pred}/V_{\rm true})|$", "legend": "upper left", "panel_loc": "upper left"}
+    sd = os.path.join(HERE, "data", "curve_specs")
+    json.dump(spec, open(os.path.join(sd, "kterms_forms.json"), "w"))
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), os.path.join(sd, "kterms_forms.json")], check=True)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["collect", "read", "plot"])
+    ap.add_argument("what", choices=["collect", "read", "plot", "forms", "convention", "plot_forms"])
     a = ap.parse_args()
-    {"collect": collect, "read": read, "plot": plot}[a.what]()
+    {"collect": collect, "read": read, "plot": plot, "forms": forms, "convention": convention, "plot_forms": plot_forms}[a.what]()
