@@ -431,8 +431,8 @@ def cmd_figure(a):
     ax.set_ylabel(r"$\sigma(e^+e^-\to t\bar t)$ [pb]")
     rx.set_ylabel(r"$\sigma^{\rm surr}_{\rm NLO}/\sigma_{\rm NLO}-1$")
     rx.set_xlabel(r"$\beta=\sqrt{1-4m_t^2/s}$")
-    # the legend covered the data in a corner: a strip of its own (<out>_legend), shown above the figure
-    ps.legend_strip(ax, a.out + "_legend", ncol=2)
+    ax.set_ylim(0, 2.1 * np.nanmax(nlo * (1 + up)))   # headroom: the seven-entry legend sits above the curves
+    ps.legend(ax, "upper left", ncol=2)   # inside the axes (fa-figures)
     print(f"FIGURE {ps.save(fig, a.out)}")
 
 
