@@ -91391,6 +91391,71 @@ entries:
       its resolution to about 2 SE 0.31?'', recorded with plan ask. If his yes comes, rev 2''s lines and the 16zz read pass
       as designed (paired seeds, SE 0.25 x sqrt(15/40) = 0.15 is a fair estimate). The rest of rev 2 (prior sentence fixed,
       everything else as rev 1) holds.'
+  - at: '2026-12-06T15:47:26+00:00'
+    question: 'Step 16 rev 3 (rev 1''s layout, 3 seeds on every pool, after the design reviewer''s FIX of rev 2: more seeds
+      on Z Z than its sibling cells is Joaquin''s call, asked; rev 1 after the design reviewer''s FIX: Z Z resolution, outcome
+      per pool, NO branch; and the repo reviewer''s scope note restoring Z Z''s line arm; step 14 part B''s next attempt,
+      D854, Joaquin 2026-12-06: ''Still, there is clearly something lt working with the K factor, you need to investigate
+      kt and iterate to get something that works''): does an additive subtraction of the universal one-loop structure, T_U
+      = V/B - U or T_line = V/B - (c + sum_k a_k U_k) (c, a_k least squares of V/B on each term of U over the run''s own train
+      rows), with V rebuilt as (T_pred + O) B, beat plain V/B at the V/B search''s best HPs on med|ln(|V|_pred/|V|_true)|
+      in the bulk test, on the pools where the truth proxy kept it: T_U on u u~ -> d d~, u u~ -> Z Z, u u~ -> Z g, e+e- ->
+      c c~ g; T_line on the same four pools (Z Z''s line arm kept although its truth proxy read worse: an investigation tests
+      every configuration)?'
+    prior: 'Truth proxy (kterms_forms.json @e0a9588c6, (q84-q16)/2 of ln|T| over that of ln|V/B|, T_U/T_line): c c~ g 0.11/0.21,
+      d d~ 0.80/0.50, Z g 0.38/0.72, KIT 0.96/0.21, g g -> t t~ 1.47/1.15 (worse), Z Z 0.69/1.25 (T_line worse on the proxy,
+      run anyway: an investigation tests every configuration; g g and KIT not run: K_L read better on g g at the V/B HPs,
+      matched_step15.json, and trained K already wins on KIT, step 12). Divisive K forms trained so far: K (step 2) level,
+      K_mix (step 2m, matched_step2m.json @0a934c10e) level and Z Z worse +0.99 SE 0.23, K_L at the V/B HPs (step 15, matched_step15.json/15s.json
+      @b8f630227) d d~ worse +0.43 SE 0.065, Z Z level +0.25 SE 0.25, Z g level -0.11 SE 0.08, c c~ g level +0.16 SE 0.11,
+      g g better -0.37 SE 0.15; K_L''s own lr search (step 17) running. No additive target trained before: searched docs/results.tex
+      for subtract, V/B - U, target_loop_subtract, additive offset, and the plan''s loop_r steps: none.'
+    measure: 'Per process and arm: x = ln(med_arm / med_VB) of med|ln(|V|_pred/|V|_true)| over the bulk test events, per (D,
+      seed) pair, D = d4..d8, seeds 42-44 (15 pairs); mean and SE sd/sqrt(15) (matched.py read --step 16/16s, compare() paired_*).
+      V_pred = (T_pred + O) B: experiment.py _raw adds the per-event offset back, so raw_pred is V/B and transfer_read collect
+      identifies raw ''V/B'' (raw_truth equal to the pool''s V/B) and forms vp = raw_pred x B. Beside it: per-region errors
+      (min s_IJ/s_hat on d d~, ln(s/t) on Z Z, x_g on Z g and c c~ g), MSE(ln|V|), val_loss_no_reg curves. Checkpoint selection
+      on val_loss_no_reg.'
+    check: 'The paired read on these same cells resolved trained target changes: step 15''s 15-pair SEs d d~ 0.065, Z Z 0.25,
+      Z g 0.08, c c~ g 0.11, moving the measure by +0.43 (d d~) and -0.37 (g g) at fixed HPs; the truth proxy predicts larger
+      moves for T_U on c c~ g (ln 0.11 = -2.2) and T_line on c c~ g (-1.6), d d~ T_line (-0.69), Z g T_U (-0.97): each above
+      2 SE of its pool. Launch path: new code data.target_loop_subtract (worktree loop_sub @66cebc9e4; the offset fitted on
+      train rows is kept in data_stats.json target_loop_subtract_fit and reloaded by eval_delta''s frozen stats, added back
+      in _raw and saved as preds npz key offset); checked before submission by one CPU job on Jean Zay (scripts/job_config_smoke_cpu.sh,
+      2 steps, evaluation.save_predictions=true) per arm on d d~ d4 and c c~ g d4 (the soft term enters only there), then
+      job_eval_delta on each, and a read that raw_truth equals the pool''s V/B to 1e-5 on > 95% of rows. Time: job times as
+      step 15''s same cells (Jean Zay V100 whole job d4 5.5, d5 8.6-10.2, d6 14.6-16.6 min; the target change adds no network
+      cost), limits 20/25/35/50/50 min at d4..d8 (m15_fill.sh, under which step 15''s 75 runs completed). Resolution per pool
+      (2 SE of step 15''s 15-pair paired read): d d~ 0.13, Z g 0.16, c c~ g 0.22 against the proxy''s expected moves (d d~
+      T_U -0.22, T_line -0.69; Z g T_U -0.97, T_line -0.33; c c~ g -2.2, -1.6): resolvable. Z Z 0.51 (SE 0.25): it resolves
+      only |mean x| > 0.51, a factor 1.66 in the median, against the proxy''s -0.37 (T_U) and +0.59 (T_line); a level Z Z
+      read therefore means not resolved, not no gain, and is reported as such. Z Z keeps the sibling cells'' 3 seeds (more
+      seeds than the siblings is Joaquin''s call, asked with plan ask: seeds 45-49 on Z Z for both arms and V/B, 75 runs,
+      ~24 GPU-h, 2 SE ~0.31; lines ready, lr_m16z_*.txt @f07917f5f, read matched.py --step 16zz). Readout path: transfer_read
+      collect now matches a run with an offset in T space (raw_truth - offset against V/B - offset), so the sign head''s floored
+      rows (sign(T) != sign(V/B)) no longer make the run ''missing'' (@37e86ba95, self-check row in the remote snippet); the
+      CPU check also runs transfer_read''s matching through sub_check.py''s raw_truth = V/B read.'
+    fixed: 'Everything of step 15''s run lines but the target: each V/B cell''s best HPs (d d~, Z Z from vb_widened_bests.json;
+      Z g, c c~ g from the lr_kfac_scrvb searches'' bests), its config''s steps (2816, 4576, 8000, 16000 x2), D_train, pools
+      of recipes/transfer_probe_<proc>.yaml, HETEROSC, float32, TF32 off (config default, D829), sign head on (the target
+      is signed), data.diagram_skip_loop_lines=false on d d~ and Z Z as their baselines. U as step 15''s: forward logs on,
+      soft current at x0 = 0.7 (loop_factor.py:153 adds it only on the q q~ g Borns Z g and c c~ g). Run lines analysis/loop_r/chunks/lr_m16_vbs*.txt
+      and lr_m16s_vbs*.txt @37e86ba95 (120 lines) (matched_runs.py --step 16/16s), the arm''s three overrides the only difference.'
+    control: 'Plain V/B at the same best HPs, the runs step 15 read: d d~ lr_m5_vb_* d4-d8; Z Z lr_m2t_vb_* d4-d6 and lr_m15c_vb_*
+      d7-d8; Z g and c c~ g lr_m3t_vb_*_s42 d4-d6 and lr_m15s_vb_* otherwise; all TF32 off, seeds 42-44.'
+    seeds: 42, 43, 44 per (arm, process, D), as the controls.
+    outcome: 'Per pool and arm, each pool read on its own (a mixed result is applied pool by pool): YES (subtraction better)
+      when mean x < -2 SE; NO (worse) when mean x > +2 SE; else level. YES: that subtraction is the pool''s one-loop target
+      for step 10''s catalog extension (with K_L where step 17 reads it better, the better of the two by the same paired read).
+      NO or level on a pool: that arm''s own lr search on that pool (the feature rule: a feature that does not win at the
+      baseline''s HPs gets the same sweep, best against best), designed after the read; on Z Z a level read is ''not resolved''
+      (check). Runs: T_U and T_line each 4 processes x 5 D x 3 seeds = 120 runs; GPU-h at step 15''s job times (0.093, 0.15,
+      0.26, ~0.45, ~0.45 h) 1.4 h per (arm, process) x 3 seeds x 8 = 33.6 GPU-h plus 120 evals x ~0.05 h = 6: ~40 GPU-h under
+      D824 (100 per task). Layout: one wave on Jean Zay (site pick FA --jobs 120 at submission), the 120 run jobs and their
+      eval_delta jobs chained afterok, read ~1.2 h after launch. Disk 2.2 MB per run dir plus a few MB preds: < 1 GB against
+      Jean Zay''s free disk at submission; no memmap cache.'
+    sources: 'Scope: D854 (iterate on K until something works). Budget: D824. TF32: D829. Presentation: D853. Bar: 2 SE of
+      the paired mean, the measured noise of step 15''s paired read on these cells (SE 0.065-0.25).'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
