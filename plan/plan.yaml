@@ -91230,6 +91230,12 @@ entries:
     units: null
     start: '2026-12-06T03:55:13+00:00'
     at: '2026-12-06T03:55:13+00:00'
+  - batch: m15_cpu_check
+    wall_h: 0.3
+    jobs: 2
+    units: null
+    start: '2026-12-06T04:27:47+00:00'
+    at: '2026-12-06T04:27:47+00:00'
   handoff:
     state: 'Owner a230012f2734acfa2 closing at ~284k, 2026-12-06 ~05:30 UTC. (1) Step 14 (D854 K investigation) part A DONE:
       `python analysis/loop_r/kterms.py read` @3e2a28fd4 -> analysis/loop_r/data/kterms_read.json (raw rows data/kterms.json,
