@@ -154,8 +154,12 @@ def draw(recs, per_probe, figs):
             arms = {c: dict(ARMS[c], label=ARMS[c]["label"].split(", ")[1]) for c in (qn, pid)}
             arms[qn].update(line="-")
             arms[pid].update(line="")
+            lo, hi = min(d["x"] for d in r), max(d["x"] for d in r)
+            xt = [v for v in (0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20) if lo <= v <= hi]   # labelled 1-2-5 ticks: a log
+            # axis under two decades otherwise labels its minor ticks, which collide
             pdraw({"kind": "metric", "out": f"{figs}/interp_probes_{k}_{cat}", "records": r, "arms": arms,
-                   "xscale": "log", "yscale": "log", "ylabel": YL, "room": True,
+                   "xscale": "log", "yscale": "log", "ylabel": YL, "room": True, "xticks": xt,
+                   "xticklabels": [f"{v:g}" for v in xt],
                    "xlabel": YL[:-1] + r"_{\rm QN}$"})
 
 
