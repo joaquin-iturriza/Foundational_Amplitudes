@@ -88688,10 +88688,6 @@ entries:
       --step 15 (d d~, Z Z, g g -> t t~; controls lr_m5_vb, lr_m2t_vb) and --step 15s (Z g, c c~ g, V/B control rerun at 3
       seeds). Then merge, site sync, CPU launch-path check (Z Z d4 and c c~ g d4, 2 steps), site pick, submit 45 runs with
       eval_delta, read with matched.py'
-    17: 'K_L lr search (step 15''s level/NO branch, design rev 2; D839 short cells): single-fidelity DyHPO lr search of the
-      V/(BK_L) arm at d4-d6 on u u~ -> d d~ (NO at V/B HPs), u u~ -> Z Z, u u~ -> Z g, e+e- -> c c~ g (level), best against
-      the V/B search best, read on the paired ln ratio of med|ln(V_pred/V_true)|; g g -> t t~ read YES at the V/B HPs and
-      keeps K_L; design, review, submit'
     18: 'Z Z extra seeds of step 16 (held on Joaquin''s answer): seeds 45-49 for V/B - U, V/B - (c + sum_k a_k U_k) and plain
       V/B on u u~ -> Z Z, 75 runs (analysis/loop_r/chunks/lr_m16z_*.txt @f07917f5f), ~24 GPU-h, read with step 16''s Z Z cells
       at 8 seeds (matched.py --step 16zz)'
@@ -91638,11 +91634,6 @@ entries:
         catalog extension'
       - 'K_L level or worse on Z Z, Z g, c c~ g: the truth spread does not carry to training; next attempt the subtraction
         target'
-    17:
-      feeds: whether K_L beats V/B where it was level or worse at the V/B HPs
-      if:
-      - 'K_L better on a pool: K_L kept there; step 10''s catalog extension designs on it'
-      - 'K_L level or worse on a pool: the subtraction target (step 16) carries that pool'
     18:
       feeds: whether a subtraction target beats V/B on u u~ -> Z Z (step 16's Z Z read, resolved)
       if:
