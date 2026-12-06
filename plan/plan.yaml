@@ -91874,21 +91874,12 @@ entries:
     start: '2026-12-06T15:47:28+00:00'
     at: '2026-12-06T15:47:28+00:00'
   handoff:
-    state: 'Owner aaf9ba915aa2d2510 closed ~11:40 UTC 2026-12-06. (1) Step 13 DONE level (matched_step13.json @f7203f64e).
-      (2) Step 3 Part C: eval FA-jeanzay-c6368377 of the 12 K-arm bests; then .venv-cpu/bin/python analysis/loop_r/matched.py
-      collect|read|plot --step 3c (@95f2cfb32). (3) Step 2 K_mix: 27 best reruns analysis/loop_r/chunks/lr_m2m_* @cb1b8a705
-      submitting as detach m2m_submit; record its M5RUN (--intermediate) and M5EVAL ids, wait step 2 on the evals, then matched.py
-      collect|read|plot --step 2m. (4) Step 15 K_L batch COMPLETED (registry ''loop_r step 15'') but all vbkl runs predate
-      f8e7d1af6 (c, a fitted on the whole train pool): rerun the vbkl arm at >= f8e7d1af6 under new names (_r2 plus a tag
-      mapping in matched.py) before the read; V/B controls unaffected. Not checked: who submitted it. (5) 0 loop_r jobs on
-      CC: `site runs --project FA --site ccin2p3` (E19552).'
-    decisions: 'Joaquin''s: D824/D825, D829, D839, D853, D854. Mine: step 13 judged by its rev-3 bar with the paired read
-      beside; Part C on the search best trials (design 01:39); K_mix on 3-seed best reruns (design rev 1 02:24).'
-    ruled_out: threshold input as a default (step 13 level)
-    running: FA-jeanzay-c6368377; detach m2m_submit; ccj_9c722f8dcb08 (cleanup)
-    files: analysis/loop_r/matched.py, analysis/loop_r/matched_runs.py, analysis/loop_r/chunks/lr_m2m_*, analysis/loop_r/data/matched_step13.json,
-      tools/delete_debris.py
-    written: '2026-12-06T10:36:00+00:00'
+    state: x
+    decisions: y
+    ruled_out: z
+    running: r
+    files: f
+    written: '2026-12-06T17:37:53+00:00'
   findings:
   - at: '2026-12-05T01:49:20+00:00'
     text: 'Step 8 done, design''s YES on every pool: colour-correlated Born sidecars <pool>.cc_born.npy written on CC for
