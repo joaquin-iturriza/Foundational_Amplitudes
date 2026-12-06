@@ -91071,7 +91071,7 @@ entries:
       m2m_submit, whichever wakes first
     '2': detach m2m_submit
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
-    '15': detach m15_kl_r2_submit (75 K_L reruns + 75 eval_delta at 38adcc7dbe, Jean Zay); then their eval run ids
+    '15': detach m15_kl_r2_fill (runs after m15_kl_r2_submit; prints MISSING_AFTER_FILL), then the 75 K_L _r2 eval run ids
     '16': step 15
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
@@ -91088,7 +91088,7 @@ entries:
     '3': '2026-12-06T11:03:17+00:00'
     '2': '2026-12-06T10:34:20+00:00'
     '14': '2026-12-06T03:59:26+00:00'
-    '15': '2026-12-06T11:00:22+00:00'
+    '15': '2026-12-06T11:13:43+00:00'
     '16': '2026-12-06T05:22:09+00:00'
   targets:
   - batch: part1_read
