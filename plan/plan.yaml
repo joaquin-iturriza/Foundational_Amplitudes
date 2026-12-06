@@ -88696,6 +88696,11 @@ entries:
       U and T_line = V/B - (c + sum_k a_k U_k) on u u~ -> Z Z (both level, not resolved: x +0.58 SE 0.36, +0.52 SE 0.26; worse
       4-7x at d4-d5) and of T_line on u u~ -> Z g (level, x +0.13 SE 0.16), the template of step 17''s K_L searches (sweep_config_ltumk_shstd_scrvbkl_*),
       bests rerun at seeds 42-44 against the V/B search bests, read on the paired ln ratio (matched.py). Design, review, submit'
+    20: 'Subtraction lr searches (step 16''s level branch, its passed outcome: a feature that does not win at the baseline''s
+      HPs gets the same sweep, best against best): single-fidelity DyHPO lr search, D839 short cells d4-d6, of T_U = V/B -
+      U and T_line = V/B - (c + sum_k a_k U_k) on u u~ -> Z Z (both level, not resolved: x +0.58 SE 0.36, +0.52 SE 0.26; worse
+      4-7x at d4-d5) and of T_line on u u~ -> Z g (level, x +0.13 SE 0.16), the template of step 17''s K_L searches (sweep_config_ltumk_shstd_scrvbkl_*),
+      bests rerun at seeds 42-44 against the V/B search bests, read on the paired ln ratio (matched.py). Design, review, submit'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -91653,6 +91658,13 @@ entries:
         step 10'
       - 'level or worse: the subtraction arm is dropped on that pool, V/B (or K_L where step 17 reads it better) stays its
         target'
+    20:
+      feeds: does dividing or subtracting U out of V/B beat plain V/B (D854)
+      if:
+      - 'search best better than the V/B search best (paired x < -2 SE): that subtraction is the pool''s one-loop target for
+        step 10'
+      - 'level or worse: the subtraction arm is dropped on that pool, V/B stays its target (K_L read worse or level at its
+        own bests, step 17)'
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
