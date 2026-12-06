@@ -250,7 +250,7 @@ def read(step):
 
 FIG = os.path.join(HERE, "figs")
 LAB = {"uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$", "uubar_ZZ_nlo": r"$u\bar u\to ZZ$",
-       "gg_ttbar_nlo": r"$gg\to t\bar t$", "uubar_Zg_nlo": r"$u\bar u\to Zg$", "v4_epem_ccxg_nlo": r"$e^+e^-\to c\bar c g$"}
+       "gg_ttbar_nlo": r"$gg\to t\bar t$", "uubar_Zg_nlo": r"$u\bar u\to Zg$", "v4_epem_ccxg_nlo": r"$e^{+}\!e^{-}\to c\bar c g$"}
 ARM = {"vb": {"label": r"target $V/B$", "color": "blue", "marker": "o"},
        "vbk": {"label": r"target $V/(BK)$", "color": "vermillion", "marker": "s"},
        "vbks": {"label": r"target $V/(BK_{\rm soft})$", "color": "green", "marker": "^"},
@@ -305,7 +305,7 @@ def plot(step):
                 for k in KS:
                     v = _med(C.get(a, {}).get(str(k), {}).get(key, {}))
                     if v:
-                        recs.append({"arm": a, "x": 10 ** (k / 2), "y": v[0], "yerr": v[1]})
+                        recs.append({"arm": a, "x": 10 ** (k / 2), "y": v[0], **({"yerr": v[1]} if len(SEEDS) > 1 else {})})   # one seed: no spread to draw
             _draw({"kind": "metric", "records": recs, "arms": arms, "process": LAB[proc], "xlabel": DLAB,
                    "ylabel": yl, "xscale": "log", "yscale": "log", "legend": "lower left", "room": True},
                   f"m{step}_{nm}_vs_D_{proc}")
@@ -318,7 +318,7 @@ def plot(step):
                     for i, x in enumerate(xs):
                         v = _med(c.get(f"{rn}/{i}", {}))
                         if v:
-                            recs.append({"arm": a, "x": float(np.log10(x)) if lg else x, "y": v[0], "yerr": v[1]})
+                            recs.append({"arm": a, "x": float(np.log10(x)) if lg else x, "y": v[0], **({"yerr": v[1]} if len(SEEDS) > 1 else {})})   # one seed: no spread to draw
                 if recs:
                     xr = [r["x"] for r in recs]   # x_g ends at 1 on Z g: ticks inside the range keep '1.0' off the edge
                     tk = {"xticks": [t for t in (0.2, 0.4, 0.6, 0.8) if min(xr) <= t < max(xr)]} if rn == "x_g" else {}
@@ -364,7 +364,7 @@ def plot(step):
                 for k in KS:
                     v = _med(C.get(a, {}).get(str(k), {}).get("W_2mt", {}))
                     if v:
-                        recs.append({"arm": a, "x": 10 ** (k / 2), "y": v[0], "yerr": v[1]})
+                        recs.append({"arm": a, "x": 10 ** (k / 2), "y": v[0], **({"yerr": v[1]} if len(SEEDS) > 1 else {})})   # one seed: no spread to draw
             _draw({"kind": "metric", "records": recs, "process": LAB[proc], "arms": arms,
                    "xlabel": DLAB, "ylabel": YLAB, "xscale": "log", "yscale": "log"}, f"m{step}_W2mt_vs_D_{proc}")
             cen = np.arange(250.0, 441.0, 10.0)
@@ -375,7 +375,7 @@ def plot(step):
                     for j, x in enumerate(cen):
                         v = _med(c.get(f"shat10/{j}", {}))
                         if v:
-                            recs.append({"arm": a, "x": x, "y": v[0], "yerr": v[1]})
+                            recs.append({"arm": a, "x": x, "y": v[0], **({"yerr": v[1]} if len(SEEDS) > 1 else {})})   # one seed: no spread to draw
                 _draw({"kind": "metric", "records": recs, "process": LAB[proc], "process_loc": "lower right",
                        "arms": arms,
                        "xspan": {"lo": W[0], "hi": W[1], "label": r"$|\sqrt{\hat s}-2m_t|<10$ GeV"},
@@ -389,7 +389,7 @@ def plot(step):
                 for j, x in enumerate(cen):
                     v = _med(c.get(f"shat10/{j}", {}))
                     if v:
-                        recs.append({"arm": f"d{k}", "x": x, "y": v[0], "yerr": v[1]})
+                        recs.append({"arm": f"d{k}", "x": x, "y": v[0], **({"yerr": v[1]} if len(SEEDS) > 1 else {})})   # one seed: no spread to draw
             cols = ["#%02x%02x%02x" % tuple(int(255 * t) for t in __import__("matplotlib").cm.viridis(f)[:3])
                     for f in np.linspace(0.1, 0.88, len(KS))]
             # process label below: the shaded window's legend entry is too long to share the top edge with it
