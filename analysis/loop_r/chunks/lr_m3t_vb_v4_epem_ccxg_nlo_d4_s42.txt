@@ -1,0 +1,1 @@
+sweep/sweep_config_lr_kfac_scrvb_v4_epem_ccxg_nlo_d4.yaml lr_m3t_vb_v4_epem_ccxg_nlo_d4_s42 2816 training.lr=0.008487534621520815 training.batchsize=12 seed=42
