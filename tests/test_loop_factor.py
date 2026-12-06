@@ -214,3 +214,13 @@ def test_switched_terms_follow_their_limits():
     from omegaconf import OmegaConf
     assert loop_switch(OmegaConf.create({"s": ["fwd", "dl"]}).s) == ["dl", "fwd"] and loop_switch(True) is True
     assert loop_switch(None) is False
+
+
+def test_parts_sum_to_U():
+    """parts receives each term of U; their sum gives K = sqrt(1 + U^2) (u u~ -> d d~ with the forward term)"""
+    p = _massless(np.random.default_rng(9), 30, 2).reshape(30, -1)
+    dd = np.tile([2, -2, 1, -1], (30, 1))
+    parts = {}
+    K = loop_factor(p, dd, forward=True, parts=parts)
+    assert set(parts) == {"dl", "fwd"}
+    assert np.allclose(K, np.sqrt(1 + (parts["dl"] + parts["fwd"]) ** 2))

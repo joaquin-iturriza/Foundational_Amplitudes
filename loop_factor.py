@@ -64,6 +64,13 @@ SW_Y, SW_BETA, SW_SUD = 0.2, 0.15, 4 * 173.0 ** 2 / 2000.0 ** 2
 SW_TERMS = ("dl", "fwd", "coul", "sud")   # double log, forward, Coulomb, Sudakov
 
 
+def _part(parts, name, x):
+    """x, also summed into parts[name] when a dict is given (loop_factor's per-term U, plan loop_r step 14)"""
+    if parts is not None:
+        parts[name] = parts.get(name, 0) + x
+    return x
+
+
 def _w(v, v0):
     return 1.0 / (1.0 + (v / v0) ** 4)
 
@@ -96,7 +103,7 @@ def cc_matrix(pdg, cc, cc_legs):
     return col, M
 
 
-def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_legs=None, switched=False):
+def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_legs=None, switched=False, parts=None):
     """K = sqrt(1 + U^2) per event; particles (N, 4n) flat four-momenta, incoming legs first; pdg_ids (N, n), one
     process per pool (the colour matrix is read from the first row). soft_x0 (data.target_loop_factor_soft_x0): for a
     q q~ g Born, add the one-loop soft current's cross term (Catani-Grazzini, hep-ph/0007142), the part of the soft
@@ -115,7 +122,8 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_leg
     the closed form exists the two must agree.
     switched (data.target_loop_factor_switch): the double-log, forward, Coulomb and Sudakov terms each weighted by _w
     of their own limit variable (SW_Y, SW_BETA, SW_SUD above); True switches all four, a collection of names from
-    SW_TERMS only those (the per-term mix, plan loop_r step 14)."""
+    SW_TERMS only those (the per-term mix, plan loop_r step 14).
+    parts: a dict that receives each term of U (dl, soft, fwd, coul, sud) per event."""
     p = np.asarray(particles, np.float64).reshape(len(particles), -1, 4)
     pdg = np.asarray(pdg_ids)
     assert (pdg == pdg[0]).all(), "data.target_loop_factor: one process per pool"
@@ -140,23 +148,23 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_leg
     for a, I in enumerate(col):
         for b, J in enumerate(col):
             if a != b:
-                U += M[:, a, b] * L(I, J) ** 2 / 2 * W(np.exp(-L(I, J)), SW_Y, "dl")
+                U += _part(parts, "dl", M[:, a, b] * L(I, J) ** 2 / 2 * W(np.exp(-L(I, J)), SW_Y, "dl"))
     ty = [_massless_type(pdg[i]) for i in col]
     if soft_x0 is not None and sorted(ty) == ["g", "q", "q"]:
         g = col[ty.index("g")]
         i, j = [k for k in col if k != g]
         li, lj, lij = L(i, g), L(j, g), L(i, j)
         xg = 2 * _dot(p[:, g], p[:, 0] + p[:, 1]) / s
-        U += -CA * (li * lj - li * lij - lj * lij + lij ** 2) / (1 + (xg / soft_x0) ** 4)
+        U += _part(parts, "soft", -CA * (li * lj - li * lij - lj * lij + lij ** 2) / (1 + (xg / soft_x0) ** 4))
     if forward and len(pdg) == 4 and not top:
         t_ = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
         u_ = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
         if [_massless_type(x) for x in pdg[:2]] == ["q", "q"] and {abs(int(x)) for x in pdg[2:]} <= _VECTORS:
             Lf = np.log(s / np.minimum(t_, u_))
-            U += CF * (Lf ** 2 - 3 * Lf) * W(np.exp(-Lf), SW_Y, "fwd")   # the massless limit; on u u~ -> Z Z the fitted single log is -2.7 to -3.4 against -4
+            U += _part(parts, "fwd", CF * (Lf ** 2 - 3 * Lf) * W(np.exp(-Lf), SW_Y, "fwd"))   # the massless limit; on u u~ -> Z Z the fitted single log is -2.7 to -3.4 against -4
         elif [int(x) for x in pdg] == [2, -2, 1, -1]:
             # shortcut: the t side only (the u side's limit was measured, 0.32-0.51, not read from a paper)
-            U += 7.0 / 6.0 * np.log(s / t_) ** 2 * W(t_ / s, SW_Y, "fwd")
+            U += _part(parts, "fwd", 7.0 / 6.0 * np.log(s / t_) ** 2 * W(t_ / s, SW_Y, "fwd"))
     if top:
         t, tb = p[:, list(pdg).index(6)], p[:, list(pdg).index(-6)]
         m2 = _dot(t, t)
@@ -166,6 +174,6 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_leg
         beams = [_massless_type(x) for x in pdg[:2]]
         ini = "gg" if beams == ["g", "g"] else "qq" if beams == ["q", "q"] else "none" if beams == [None, None] else None
         assert ini is not None, f"data.target_loop_factor: no threshold colour fraction for the beams {list(pdg[:2])}"
-        U += COULOMB[ini] * np.pi ** 2 / beta * W(beta, SW_BETA, "coul")   # COULOMB holds -<T_t.T_tbar>
-        U += CF * np.log(s / m2) ** 2 * W(4 * m2 / shat, SW_SUD, "sud")
+        U += _part(parts, "coul", COULOMB[ini] * np.pi ** 2 / beta * W(beta, SW_BETA, "coul"))   # COULOMB holds -<T_t.T_tbar>
+        U += _part(parts, "sud", CF * np.log(s / m2) ** 2 * W(4 * m2 / shat, SW_SUD, "sud"))
     return np.sqrt(1 + U ** 2)

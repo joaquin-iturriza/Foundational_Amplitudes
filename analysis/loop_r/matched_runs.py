@@ -36,8 +36,8 @@ STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step
 }
 
 
-KONLY = {"2d": (8,), "3t": (4, 5, 6)}   # 3t: the short cells first (D839)
-SEEDS_OF = {"3t": (42,)}   # steps run at some D_train only
+KONLY = {"2d": (8,), "3t": (4, 5, 6)}   # steps run at some D_train only (3t: the short cells first, D839)
+SEEDS_OF = {"3t": (42,)}   # steps run at some seeds only
 
 
 def kfac_bests(only, glob_="sweep_config_lr_kfac_scrvb*.yaml", tag="scrvb"):

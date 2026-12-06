@@ -203,3 +203,4 @@ analysis/preproc_settle/data/learned_power.npz
 analysis/loop_transfer_uudd/data/transfer_read*.npz
 .claude/.typed_quotes.json
 analysis/loop_r/data/kcorr.json
+analysis/loop_r/data/kterms.json

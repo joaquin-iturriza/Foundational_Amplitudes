@@ -31,7 +31,8 @@ for stem in sys.argv[2:]:
     b = np.asarray(np.load(f[:-4] + ".born.npy", mmap_mode="r")[:NMAX], np.float64).reshape(-1)
     n = (a.shape[1] - 1) // 5
     meta = {}
-    for m in (f[:-4] + ".born.npy.json", f[:-4] + ".json", f + ".json"):
+    for m in (f[:-4] + ".born.npy.json", f[:-4] + ".json", f + ".json", f + ".recipe.json", f + ".audit.json",
+              f[:-4] + ".cc_born.npy.json"):
         if os.path.exists(m):
             meta[os.path.basename(m)] = json.load(open(m))
     out[stem] = {"file": f, "n": n, "p4": np.round(a[:, :4 * n], 9).tolist(), "pdg": a[0, 4 * n:5 * n].astype(int).tolist(),
@@ -48,8 +49,61 @@ def collect():
     print(f"wrote {OUT}: " + ", ".join(f"{k} {'missing' if v.get('missing') else len(v['v'])}" for k, v in res.items()))
 
 
+def _terms(r, name):
+    """signed V/B and each term of U per event (loop_factor parts; forward on for 2 -> 2 without tops, the soft
+    current at x0 = 0.7 on q q~ g Borns), with sqrt(s_hat)"""
+    from loop_factor import loop_factor, _dot
+    p4 = np.asarray(r["p4"]); pdg = np.tile(r["pdg"], (len(p4), 1))
+    parts = {}
+    loop_factor(p4, pdg, forward=True, soft_x0=0.7, parts=parts)
+    p = p4.reshape(len(p4), -1, 4)
+    shat = _dot(p[:, 0] + p[:, 1], p[:, 0] + p[:, 1])
+    vb = np.asarray(r["v"]) / np.asarray(r["born"])
+    return vb, {k: np.broadcast_to(np.asarray(v, float), vb.shape) for k, v in parts.items()}, np.sqrt(shat)
+
+
+def _fit(y, X):
+    """OLS y = c + X a: (c, a, R^2, residual (q84-q16)/2)"""
+    A = np.column_stack([np.ones(len(y))] + list(X))
+    coef, *_ = np.linalg.lstsq(A, y, rcond=None)
+    res = y - A @ coef
+    r2 = 1 - res.var() / y.var()
+    return coef, float(r2), float((np.percentile(res, 84) - np.percentile(res, 16)) / 2)
+
+
+def read():
+    d = json.load(open(OUT))["pools"]
+    rng = np.random.default_rng(0)
+    hw = lambda v: float((np.percentile(v, 84) - np.percentile(v, 16)) / 2)
+    out = {}
+    for name, r in d.items():
+        if r.get("missing"):
+            out[name] = {"missing": True}; continue
+        vb, parts, rs = _terms(r, name)
+        keys = [k for k in ("dl", "fwd", "soft", "coul", "sud") if k in parts and np.std(parts[k]) > 0]
+        X = [parts[k] for k in keys]
+        U = sum(parts[k] for k in keys) if keys else np.zeros_like(vb)
+        coef, r2, rhw = _fit(vb, X)
+        boot = np.array([_fit(vb[i], [x[i] for x in X])[0] for i in (rng.integers(0, len(vb), len(vb)) for _ in range(200))])
+        rec = {"n": int(len(vb)), "terms": keys, "c": float(coef[0]), "c_err": float(boot[:, 0].std()),
+               "a": {k: float(coef[1 + j]) for j, k in enumerate(keys)},
+               "a_err": {k: float(boot[:, 1 + j].std()) for j, k in enumerate(keys)}, "r2": r2, "res_hw": rhw,
+               "frac_neg": float((vb < 0).mean()), "vb_q": np.percentile(vb, [1, 16, 50, 84, 99]).tolist(),
+               "U_q": np.percentile(U, [1, 16, 50, 84, 99]).tolist(),
+               "r2_alone": {k: _fit(vb, [parts[k]])[1] for k in keys},
+               "r2_without": {k: _fit(vb, [parts[j] for j in keys if j != k])[1] if len(keys) > 1 else 0.0 for k in keys},
+               "corr_vb_U": float(np.corrcoef(vb, U)[0, 1]) if np.std(U) > 0 else None,
+               "hw": {"vb": hw(vb), "lnabs_vb": hw(np.log(np.abs(vb))),
+                      "lnabs_vb_over_K": hw(np.log(np.abs(vb) / np.sqrt(1 + U ** 2))),
+                      "vb_minus_U": hw(vb - U), "vb_minus_fit": rhw},
+               "meta": r.get("meta", {})}
+        out[name] = rec
+        print(name, json.dumps({k: rec[k] for k in ("terms", "c", "a", "a_err", "r2", "r2_alone", "frac_neg", "vb_q", "U_q", "hw")}))
+    json.dump({"src": "analysis/loop_r/kterms.py read", "pools": out}, open(os.path.join(HERE, "data", "kterms_read.json"), "w"), indent=1)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["collect"])
+    ap.add_argument("what", choices=["collect", "read"])
     a = ap.parse_args()
-    {"collect": collect}[a.what]()
+    {"collect": collect, "read": read}[a.what]()
