@@ -102,8 +102,42 @@ def read():
     json.dump({"src": "analysis/loop_r/kterms.py read", "pools": out}, open(os.path.join(HERE, "data", "kterms_read.json"), "w"), indent=1)
 
 
+PNAME = {"kit_ee_tt": r"$e^+e^-\to t\bar t$ (KIT)", "gg_ttbar_nlo": r"$gg\to t\bar t$",
+         "uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$", "uubar_ZZ_nlo": r"$u\bar u\to ZZ$",
+         "uubar_Zg_nlo": r"$u\bar u\to Zg$", "v4_epem_ccxg_nlo": r"$e^+e^-\to c\bar c g$"}
+
+
+def plot():
+    """figs/kterms_vb_U: signed V/B against U (K's own sum of terms) per event, one panel per pool, events as a shaded
+    2D histogram under V/B = U and the least-squares line V/B = c + a U"""
+    import subprocess
+    d = json.load(open(OUT))["pools"]
+    arms = {"ev": {"label": "events", "color": "grey", "density": True},
+            "one": {"label": r"$V/B=U$", "color": "red", "marker": None, "line": "--", "lw": 1.4},
+            "fit": {"label": r"$V/B=c+aU$ fit", "color": "blue", "marker": None, "line": "-", "lw": 1.4}}
+    recs, panels = [], []
+    for i, (name, r) in enumerate(d.items()):
+        vb, parts, _ = _terms(r, name)
+        U = sum(parts.values())
+        recs += [{"panel": i, "arm": "ev", "x": float(a), "y": float(b)} for a, b in zip(U, vb)]
+        g = np.linspace(U.min(), U.max(), 2)
+        sl, ic = np.polyfit(U, vb, 1)
+        recs += [{"panel": i, "arm": "one", "x": float(t), "y": float(t)} for t in g]
+        recs += [{"panel": i, "arm": "fit", "x": float(t), "y": float(sl * t + ic)} for t in g]
+        lo, hi = np.percentile(vb, [0.5, 99.5])
+        panels.append({"label": PNAME[name.split("_test")[0].rsplit("_", 1)[0] if not name.startswith("kit") else "kit_ee_tt"],
+                       "ylabel": r"$V/B$", "xlabel": r"$U$", "ylim": [float(lo - 0.35 * (hi - lo)), float(hi + 0.2 * (hi - lo))]})
+    spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "kterms_vb_U"), "records": recs, "arms": arms,
+            "panels": panels, "ncols": 3, "sharey": False, "xlabel": r"$U$", "legend": "lower right", "legend_panel": 0,
+            "panel_loc": "upper left"}
+    sd = os.path.join(HERE, "data", "curve_specs")
+    os.makedirs(sd, exist_ok=True)
+    json.dump(spec, open(os.path.join(sd, "kterms_vb_U.json"), "w"))
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), os.path.join(sd, "kterms_vb_U.json")], check=True)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["collect", "read"])
+    ap.add_argument("what", choices=["collect", "read", "plot"])
     a = ap.parse_args()
-    {"collect": collect, "read": read}[a.what]()
+    {"collect": collect, "read": read, "plot": plot}[a.what]()
