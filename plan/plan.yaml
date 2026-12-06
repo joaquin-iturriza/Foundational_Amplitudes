@@ -91219,9 +91219,8 @@ entries:
     '15': read done (findings 2026-12-06); its branches are steps 16 and 17
     '16': design by the next owner (draft in the hand-off; record after step 17s reviewer verdict so the reviewer reads the
       right latest design)
-    '17': 'launch by the next owner: design rev 1 PASSED (a3474d3ecadc2a079, ~17:00 UTC); target kl_lr_search to 152 jobs,
-      then drive.py over the 12 configs @6b9a928f4 --item loop_r --allow-jeanzay, then 36 best reruns and read; note the 1.1-1.2x
-      d6 time margin on d d~ / Z Z'
+    '17': detach kl_lr_search (drive.py over the 12 step 17 configs, pid 1737373, log ~/.local/share/ccorch/detached/20261206-161812_kl_lr_search.log);
+      then the 36 best reruns at seeds 42-44 with eval_delta and matched.py read
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -91239,7 +91238,7 @@ entries:
     '14': '2026-12-06T03:59:26+00:00'
     '15': '2026-12-06T14:28:08+00:00'
     '16': '2026-12-06T14:59:02+00:00'
-    '17': '2026-12-06T14:59:21+00:00'
+    '17': '2026-12-06T15:18:20+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
