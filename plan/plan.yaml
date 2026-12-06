@@ -79791,12 +79791,10 @@ entries:
     answered_at: '2026-12-05T13:41:34.886000+00:00'
     decision: D835
   owner:
-    agent: afedac6cf12512c3f
-    state: closed
-    since: '2026-12-05T14:46:21+00:00'
-    state_at: '2026-12-05T16:23:54.885000+00:00'
-    context: 225222
-    context_at: '2026-12-05T16:10:12+00:00'
+    agent: aa53f24d740e7e6ea
+    state: working
+    since: '2026-12-06T02:47:57.809000+00:00'
+    state_at: '2026-12-06T02:47:57.809000+00:00'
   findings:
   - at: '2026-11-28T19:48:18+00:00'
     text: 'Step 1 collection (CPU, no new run). What exists on both sides: (a) catalog_v4 trial 1262 (68224 steps, width 8)
@@ -88460,9 +88458,9 @@ entries:
       for permission to send it?'''
   owner:
     agent: a230012f2734acfa2
-    state: working
+    state: stopped
     since: '2026-12-06T02:11:12+00:00'
-    state_at: '2026-12-06T02:41:44.523000+00:00'
+    state_at: '2026-12-06T02:44:00.599000+00:00'
     context: 204317
     context_at: '2026-12-06T02:46:49+00:00'
   setup:
