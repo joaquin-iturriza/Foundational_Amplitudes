@@ -77629,6 +77629,34 @@ entries:
       parent poorly trained bar <- the measured 10^4 u u~ -> d d~ V/B fine-tune 3-seed max (transfer_read_shstd.json) and
       10x for the other pools (a generous margin of ours: the parent has 5x the events of a 10^4 cell, so it should sit at
       or below it); seeds <- D633, D837 step 29; short lengths <- D836, D840; budget <- D824/D825 (under 100 GPU-h per task)'
+    fix_at: '2026-12-06T03:04:00+00:00'
+    fix: '(1) Not shown that the measure can see this change (checks 2 and 5). The check cites the scratch-vs-fine-tune gap
+      (0.364 vs 0.582 at 10^2, 0.159 vs 0.235 at 10^2.5, data/uuddg_read.json), which is not a layer-decay change. The data
+      that does vary layer decay is the Muon fine-tune HP search in docs/results.tex (~l.7634-7720, muon_hp_ft.py @feaaedbb).
+      It searched layer decay over [0.75, 1] with the lr scale on 16 small-D cells. Decay 0.82 to 0.91 at scale ~0.3 lay within
+      6% (0.00469-0.00492), and the untuned point (scale 1, decay 1) was 1.19x worse on the geometric mean, mostly from the
+      lr scale. That search is what set the 0.9 default (D687). Also missing from prior: the fine-tune method comparison (results.tex
+      ~l.9962-9975: full retraining with layer decay beat freezing, reset-head, EWC and LoRA) and l.16137 (lr_scale and layer
+      decay not separated in the e+e- -> u u~ ladder). This evidence puts the expected effect of 0.9 -> 1.0 well below the
+      bands YES needs (1.29 at 10^2, 1.43 at 10^2.5). Also, D837''s lr search spans 9x ([c/3, 3c]) while layer decay changes
+      the lowest block''s lr by at most 0.43x, so the search already covers most of what the trunk''s lr can do. Fix: add
+      these to prior, and either show existing data where layer decay moved a fine-tune''s med|ln| by more than these bands,
+      or drop arm (a). (2) Common sense against D844 (check 0): your own 2026-12-06 read already points elsewhere. The parent''s
+      zero-shot is no better than a constant. 35% of test events, carrying 94% of sum|V|, lie below the 2->2 pools'' smallest
+      invariant. The 10^2 fine-tune is flat where the soft-gluon rise is. That is step 40''s question. A ~3 GPU-h arm whose
+      expected effect sits below its own band, and whose NO leads to step 40 just as skipping it would, does not serve ''why
+      nothing transfers''. Cut it unless (1) shows it can answer. (3) Part (b)''s bars (check 4 and FA CLAUDE.md ''well trained
+      rests on their own curves, never only on a ratio to another arm''). ''Any pool above 10x its 10^4 fine-tune level''
+      is ''a generous margin of ours'', which is none of the allowed sources. Both bars judge the parent''s training only
+      by a ratio to other arms (a single-process 10^4 fine-tune). Fix: judge whether the parent is well trained on its own
+      per-process validation curves (validation falling steadily, best-checkpoint position, no spikes; runs/ltu_pre_vb_L22/trial_0000).
+      Show its per-process test med|ln(|V_pred|/|V_true|)| beside the 2->2 levels as context, with no unsourced bar. (4) Time
+      per unit (check 15): the 0.09 s/step is the slim 2->2 cell at batch 78 (finding 2026-12-01T22:35). The wall times quoted
+      are JZ d6 at 8000 steps. The D837 ftLvbmsesrch d4/d5 trials ran these exact configs apart from layer_decay. Read their
+      step rate and wall time from their logs, and set the 00:15:00 limit from those. Checks that hold: one change (diff of
+      the d4/d5 configs @f9d177a94 is sweep_name, DyHPO seed and layer_decay 0.9 -> ''1.0''), matched to the D837 search (8
+      trials, 3/3/2, seeds 42-44 of the best, same steps 2816/4576, same test set, MSE mu loss as D837 decided). The band
+      rule (larger of the two cells'' max/min) is uuddg_read.py''s. Disk is trivial.'
   step_waits: {}
   targets:
   - batch: ltuudd_vob_born
