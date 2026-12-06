@@ -31269,6 +31269,7 @@ entries:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '29': detach kit_final_ttvirt (drive.py of sweep/sweep_config_kit_final_ttvirt.yaml)
     '28': E19035
+    '30': detached kitzoom_maitre_tt (kit_zoom collect ccj_4d2073fa4730)
   handoff:
     state: '2026-12-05 ~14:30 CET, owner a1c9c765f387e8c9b closing near 290k context (`python3 tools/plan.py show kit_benchmark`).
 
@@ -38831,6 +38832,7 @@ entries:
     '31': '2026-12-04T17:55:25+00:00'
     '32': '2026-12-05T19:20:33+00:00'
     '28': '2026-12-05T22:03:33+00:00'
+    '30': '2026-12-06T22:30:51+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
