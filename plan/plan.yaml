@@ -31301,6 +31301,14 @@ entries:
       design passed; tools merged (kit_mc_madgraph --ycut + limit classes @73116c50f, kit_mlp_ladder --also-h5 @d5d379230;
       repo review passed); CPU jobs FA-ccin2p3-bb7a9405 (y_cut 1e-3), 42a19073 (1e-4), aa0d44da (1e-2), then FA-ccin2p3-1695c2dd
       (MLP seeds 0-2 + metrics, afterok).'
+  - at: '2026-12-06T23:52:45+00:00'
+    text: '2026-12-07 step 27 resubmitted: the first three MadGraph-cut jobs (FA-ccin2p3-bb7a9405, 42a19073, aa0d44da) failed
+      in predict on a missing runs/kit/kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont/config.yaml; the Maitre A uugg model
+      copied JZ->CC at 00:42 landed nested at runs/kit_refs_maitre/kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont/kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont
+      (config.yaml, models/model_run0_best.pt.gz; ls on CC). Resubmitted at that path @0e8c51a5e (job_kit_mc_madgraph.sh refuses
+      before generation on a missing config.yaml, d53ff957a): y_cut 1e-3 FA-ccin2p3-fdd1e81d, 1e-4 d2369ef1, 1e-2 b035806f,
+      all RUNNING; MLP seeds 0-2 + metrics FA-ccin2p3-dd42a255 afterok. Stale FA-ccin2p3-1695c2dd cancelled, E21675 acked.
+      Target mc_ycut 0.5 h x 3 jobs.'
   step_waits:
     '27': FA-ccin2p3-dd42a255
     '29': FA-lxplus-c1bea5fc FA-lxplus-46249f45
