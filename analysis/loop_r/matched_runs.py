@@ -48,7 +48,7 @@ STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step
     # the TF32-off V/B controls of Z Z and g g -> t t~ at d7, d8 (lr_m2t_vb covers d4-d6)
     "15c": (("uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vb": []}),    # step 16 (step 14 part B's subtraction): T = V/B - U (vbsu) and T = V/B - (c + sum_k a_k U_k) (vbsl, fitted on the
     # run's train rows), U as step 15's (forward logs, soft current at x0 = 0.7 on the q q~ g Borns), at each V/B cell's
-    # best HPs, d4-d8; the line arm skips Z Z (its truth proxy read worse, kterms_forms.json); controls as step 15's
+    # best HPs, d4-d8, both arms on every pool (Z Z's line arm too, though its truth proxy read worse); controls as step 15's
     "16": (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"), {"vbsu": SU, "vbsl": SL}),
     "16s": (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), {"vbsu": SU, "vbsl": SL}),
 }
@@ -56,7 +56,7 @@ STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step
 # loop-line masks are in the search configs' fixed_params, so the arm adds no override
 STEPS["17"] = (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"), {"vbklo": []})
 STEPS["17s"] = (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), {"vbklo": []})
-EXCL = {("16", "vbsl", "uubar_ZZ_nlo")}   # (step, arm, process) not run
+EXCL = set()   # (step, arm, process) not run
 
 
 KONLY = {"17": (4, 5, 6), "17s": (4, 5, 6), "2d": (8,), "3t": (4, 5, 6), "2m": (4, 5, 6), "15c": (7, 8)}   # steps run at some D_train only (3t: the short cells first, D839; 15c: d7, d8)

@@ -72,6 +72,10 @@ def same(tr, x):
 
 _x = np.linspace(1.0, 2.0, 100); _x[0] = -0.01; _t = _x * (1 + 1e-6); _t[0] = -0.5   # one floored row
 assert same(_t, _x) and not same(_t * 1.25, _x) and not same(-_t, _x)
+# data.target_loop_subtract: raw = T + O with T floored, so a floored row is matched in T space (raw - O against x - O)
+_o = np.full(100, 3.0); _o[0] = 0.5   # row 0: x - O = -0.01, T floored to -0.5, raw 0.0: matched only in T space
+_xo = _x.copy(); _xo[0] = 0.49; _to = _xo * (1 + 1e-6); _to[0] = _o[0] - 0.5
+assert same(_to - _o, _xo - _o) and not same(_to, _xo)
 for arg in sys.argv[1:]:
     t, probe = arg.split("@")
     f = os.path.join(os.environ["SCRATCH"], "zz_delta", t, "preds_test.npz")
@@ -81,6 +85,7 @@ for arg in sys.argv[1:]:
         continue
     z = np.load(f)
     tr, pr, row = z["raw_truth"].ravel().astype(np.float64), z["raw_pred"].ravel().astype(np.float64), z["pool_row"]
+    off = z["offset"].ravel().astype(np.float64) if "offset" in z.files else 0.0   # data.target_loop_subtract: raw = T + O
     rec = {"pool": None}
     for p in sorted(glob.glob(os.path.join(os.environ["DATA_DIR"], "**", probe + "_*test*amplitudes.npy"), recursive=True)):
         a = np.load(p, mmap_mode="r")
@@ -88,9 +93,9 @@ for arg in sys.argv[1:]:
         if a.shape[0] <= row.max() or not os.path.exists(bp):
             continue
         v, b = np.asarray(a[row, -1], np.float64), np.load(bp)[row].astype(np.float64)
-        if same(tr, v):
+        if same(tr - off, v - off):
             raw = "V"
-        elif same(tr, v / b):
+        elif same(tr - off, v / b - off):
             raw = "V/B"
         else:
             continue
@@ -99,7 +104,7 @@ for arg in sys.argv[1:]:
         rec = {"pool": p, "raw": raw}
         bio = io.BytesIO()
         np.savez_compressed(bio, vt=v, vp=pr * b if raw == "V/B" else pr, born=b, mom=mom,
-                            floored=~np.isclose(tr, v / b if raw == "V/B" else v, rtol=1e-5, atol=0),   # the abslog floor's rows
+                            floored=~np.isclose(tr - off, (v / b if raw == "V/B" else v) - off, rtol=1e-5, atol=0),   # the abslog floor's rows
                             pdg=np.asarray(a[row[0], 4 * n:5 * n]).astype(int))   # legs and their order (loop_r matched.py finds the gluon)
         rec["arrays"] = base64.b64encode(bio.getvalue()).decode()
         break
