@@ -31217,6 +31217,35 @@ entries:
       kit_final_ttvirt''s (pid 3017469, sites ccin2p3 lxplus), moved there 10:03 on site pick''s ''lxplus wait ~30 min'' although
       it printed ''0 fit 11G/4cpu''; the driver re-places them after its 12 h stay (STAY_S, ~22:03). The other 6 are catalog_case''s
       catcase_*_fullT trials (D833: after every other entry''s jobs), left to that entry.'
+  - at: '2026-12-06T21:14:45+00:00'
+    text: '2026-12-06 ~23:20 step 26 remaining reads (@f9039e84c). (1) Protocol B, batch final_B: all 6 COMPLETED with KIT_DONE
+      rc=0 (FA-ccin2p3-493cb709 uug B, b616464c uug B_bulk, a6afa204 uugg B, 26fa9c23 uugg B_bulk, 0b56298f tt virt B, c8db722f
+      tt virt B_bulk). Curves (tools/kit_curves.py rawjumps on kit_curves_raw_final_B.json): all 6 CLEAN under the 5x/2x rule,
+      best at eval 98-99/100; validation and training both above 5x their running minimum at evals 3-62 in t t~ B_bulk (largest
+      val 4.2e6x as exp(2 NLL)), at 15 evals in uug B_bulk and 5 in uug B, all recovered. Benchmark log-MSE (tools/kit_figures.py
+      collect -> kit_fig_B_final.json; tools/kit_readout.py), deepest bins, final B vs Maitre B (kit_fig_B_a2.json): uug bulk
+      7.1e-8 vs 5.2e-7, coll 3.9e-8 vs 5.2e-8, soft 5.1e-9 vs 3.1e-8; uugg bulk 1.9e-6 vs 2.9e-5, coll gg 4.3e-4 vs 6.6e-4,
+      coll qg 8.5e-4 vs 2.9e-4, soft 7.2e-4 vs 6.7e-4, azimuth 4.4e-4 vs 7.4e-4; t t~ virt bulk 1.6e-8 vs 2.8e-8, threshold
+      beta 1e-4..1e-3 0.165 vs 3.9e-7, Sudakov 15-50 TeV 0.14 vs 1.3e-4. R_B = B/B_bulk per family, median log10 over strata
+      (kit_readout --vs), final vs Maitre: uug coll -0.80 vs -5.10, soft -3.55 vs -5.46, bulk +0.11 vs -0.23; uugg -0.32..-0.59
+      vs -1.45..-1.88, bulk +0.05 vs -0.23; t t~ threshold -1.55 vs -3.09, Sudakov -0.68 vs -3.82, bulk +0.15 vs +0.39 (the
+      final B_bulk is already 1-2 decades better than Maitre''s B_bulk on u u~ g, so its R_B is smaller). Median |ln ratio|
+      (kit_zoom collect -> rerun_final/kit_zoom_final_B.json, versus -> finalB_vs_bulk.json), B / B_bulk: uug core 1.17, coll
+      deepest 0.48, soft deepest 0.009; uugg core 1.14, coll gg 0.87, coll qg 0.15, soft 0.54; t t~ core 1.08, threshold beta
+      1.3e-4 1.55 vs 7.27 (R 0.21), Sudakov 44.7 TeV 1.00 vs 1.57 (R 0.64). Maitre B models copied JZ->CC (kit_a2B_refs_copy,
+      E21516) have no predictions.h5: rescore FA-ccin2p3-c194cb90 (REREAD, interactive) for median |ln ratio| beside the final
+      B, then the B figures. (2) Monte Carlo test (tools/kit_mc_test.py on the 3 final A models, CC CPU, kit_mc_test_final_A.json):
+      PASS on all three; bias (16-84% band) / MC error of sigma_exact: uug -2.6e-4 (-3.1,-2.2e-4) / 1.21e-2, uugg +2.5e-4
+      (0.95,4.2e-4) / 1.12e-2, t t~ virt -3.7e-6 (-5.5,-1.9e-6) / 1.90e-3; Maitre -1.65e-3, -3.31e-3, +5.83e-4: level per
+      the design''s pass rule, |bias| 6x, 13x, 160x smaller; eff_x 0.976 / 0.933 / 0.989 vs 0.886 / 0.562 / 0.967. (3) Threshold
+      scan (tools/kit_threshold_scan.py predict+collect on CC -> rerun_final/kit_threshold_scan_final.json; t t~ Born not
+      scanned: the tool scans the virtual only and D806 drops t t~ Born): sigma_NLO^surr/sigma_NLO - 1 at beta 1e-3 / 1e-2
+      / 1e-1: final A -0.99 / -0.91 / -0.33, beta_10pct 0.174; Maitre -0.29 / -0.25 / -0.006, beta_10pct 0.062: final WORSE
+      by 5 grid nodes (factor 2.8 in beta, bar one node 1.23). Final B (hard points added) beta_10pct 0.041 but +1.74 at beta
+      1e-2. Figure analysis/kit_benchmark/figs/rerun_final/thrscan/finalA_threshold_scan.png (legend moved inside the axes,
+      tools/kit_threshold_scan.py @f9039e84c). Verdict so far: u u~ g and u u~ g g level or better in protocol B (log-MSE;
+      uugg coll qg 2.9x worse, inside the log-MSE bar 9.95), t t~ virtual worse at threshold and Sudakov by 3-6 decades in
+      log-MSE even with the hard points added; MC test level; threshold scan worse.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '26': FA-ccin2p3-c194cb90
