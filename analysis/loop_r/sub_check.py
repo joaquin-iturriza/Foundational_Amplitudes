@@ -7,7 +7,10 @@ import glob, os, sys
 import numpy as np
 
 probe, run_dir, eval_dir = sys.argv[1:4]
-z_run, z_ev = (np.load(os.path.join(d, "preds_test.npz")) for d in (run_dir, eval_dir))
+# eval_delta writes into <out-dir>/<exp>__<run>/
+ev = os.path.join(eval_dir, "preds_test.npz")
+ev = ev if os.path.exists(ev) else glob.glob(os.path.join(eval_dir, "*", "preds_test.npz"))[0]
+z_run, z_ev = np.load(os.path.join(run_dir, "preds_test.npz")), np.load(ev)
 for tag, z in (("run", z_run), ("eval_delta", z_ev)):
     assert "offset" in z.files, f"{tag}: preds_test.npz has no offset"
     tr, row = z["raw_truth"].ravel().astype(np.float64), z["pool_row"]
