@@ -13,7 +13,7 @@
 # skipped. Restore with:  tar -xf <dest>/<family>.tar -C "$PROJECT_DIR/runs" [member ...]
 # (analysis/divergences/extract.sh reads two finetune_scaling trials: restore them first.)
 # A finished sweep's checkpoint_index points into its runs: restore the family before any --extend of it.
-#     site submit <site> FA scripts/archive_runs.sh -- <dest_dir> <family> [<family> ...]
+#     site submit <site> FA scripts/archive_runs.sh -- [--top sweeps] <dest_dir> <family> [<family> ...]
 #     site submit <site> FA scripts/archive_runs.sh -- --auto <dest_dir> <keep-prefix> [...]   (@STORE@ in dest = $STORE)
 set -uo pipefail
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
@@ -21,11 +21,14 @@ source "$_CCORCH_ROOT/sites/activate.sh"
 # --auto <dest> <keep>...: every family in runs/ except those whose name starts with a <keep> prefix or equals a
 # <keep> name (a study still in use, a fine-tune parent); the family of runs/a_b_c is a_b (its last field dropped),
 # a directory without "_" is listed and left alone. Prints the families first, so the job log says what it took.
+# --top sweeps (first argument): families of sweeps/ instead of runs/ (same tar, verify, remove).
+TOP=runs
+if [ "${1:-}" = "--top" ]; then TOP=$2; shift 2; fi
 AUTO=0
 if [ "${1:-}" = "--auto" ]; then AUTO=1; shift; fi
 DEST=$(realpath -m "${1//@STORE@/$STORE}"); shift
 mkdir -p "$DEST"
-cd "$PROJECT_DIR/runs" || exit 1
+cd "$PROJECT_DIR/$TOP" || exit 1
 if [ $AUTO = 1 ]; then
     keep=("$@")
     fams=()
