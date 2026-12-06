@@ -58370,6 +58370,16 @@ entries:
       (delete_preds.py @9b4c4d1): DELETE_PREDS_DONE 56588 files 131.71 GB (manifest lxplus SCRATCH/zz_delete_preds/deleted.tsv),
       aspect_ratio 0.71 GB kept; EOS logical 922.68 -> 790.98 GB of 1.00 TB (79.10%). EOS now has room for runs_from_lxplus
       (step 7): copy CC->lxplus started (detached runs_from_lxplus_copy).'
+  - at: '2026-12-06T21:41:51+00:00'
+    text: '2026-12-06 Jean Zay WORK file quota 493,452 of 500,000 (lfs quota -p 20305284). Census (find runs sweeps, CPU job
+      1398881): runs 156k = ltumk 82.7k, ho2 30.8k, lr 29.5k, tp3 8.4k, kit 1.4k, pretrain25 1.2k; sweeps 80k = tp3 72.8k
+      (eqd 11.9k, 32k ~9k). Kept: lr_, ltumk, ho2, kit, catcase, zng (loop_r, loop_transfer_uudd, kit_twoloop_data, catalog_case,
+      preproc_settle), tp3_eqd and tp3_*32k (570 sweeps hold 2995 user-held pending jobs; held entries eqd, horizon32k), tp3
+      runs (transfer_relmeasure lists read them), tp3_ftp/scr/scrh/scrh10/star/ladder/pre/synth (named by loop_transfer_uudd
+      and others), pretrain25 runs and preproc_comparison sweep (preproc_settle waiting steps). Archiving 24 tp3 sweep families,
+      49,441 files, to STORE/sweeps_archive with archive_runs.sh --top sweeps @896e683e9: FA-jeanzay-f52f79b4 (1399179), FA-jeanzay-b5d3c771
+      (1399181), archive partition, logs SCRATCH archive_sweeps_%j.out. Short of the 60k target by ~10.6k: the rest needs
+      tp3_eqd (11.9k, held jobs).'
   step_waits:
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
     '9': FA-jeanzay-f52f79b4 FA-jeanzay-b5d3c771
