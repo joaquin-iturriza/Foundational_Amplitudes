@@ -21851,9 +21851,16 @@ entries:
     L1 sigma-reweighted fine-tuning, online L2 adaptive generation, 91+95 files, mostly analysis/divergences) carry over to
     the current HETEROSC loss, what did its studies find, and how is generation driven by the predicted sigma built on it?
   status: running
-  quotes: []
+  quotes:
+  - said_at: '2026-12-06T02:43:09.888000+00:00'
+    text: 2. I don't understand how many times I have to say again that we are not doing this for now
+    decision: D845
+    answers_after: '2026-11-29T03:55:43+00:00'
+    covers:
+    - sigma_generation
   decisions:
   - D344
+  - D845
   next:
     1: 'Finish step 1 on branch sigma-gen (worktrees/wt-sigma-gen): src/claim lines for the remaining paragraphs of sec:div-sampling,
       one committed reader per family (heterosc head + two-stage from the folded heterosc_rank/calib_rank/diag_ckpt_mu JSONs;
@@ -21863,12 +21870,6 @@ entries:
     2: 'Fold everything (D338): port every origin/l2-gen script and sweep config to trunk on siteconf (no Jean Zay paths),
       the withdrawn diagnosis chain''s one-off launchers included, plus training.is_weight_path, plot_mse''s png, and adaptive_ir.py
       from origin/adaptive-ir; CPU-tested; after review delete origin/heterosc, origin/l2-gen, origin/adaptive-ir'
-    3: 'Step 3 (D339): sigma-driven generation on the current HETEROSC loss, ee->uugg, worktree worktrees/wt-sigma-gen3 (branch
-      sigma-gen3): rebuild the online loop on trunk (round-boundary hook in base_experiment.train, siteconf paths for the
-      ee_uugg standalone and held-out set, HETEROSC beta=0 + sigma stage, arms A uniform / B catalog density f_flat 0.35 /
-      C IS-only toward B / D3, D10 sigma^gamma / E3 w_B*sigma^3, oversample 6), CPU-test, repo-review; then the 8-trial DyHPO
-      on arm A at t=4000, then 6 arms x 3 seeds at its best HPs (~13-26 GPU-h total, under 30), per the design passed by the
-      design reviewer'
   done_when: null
   notes_ref: null
   match: FA-*sigma_gen*,sigma_gen_*
@@ -21887,7 +21888,15 @@ entries:
     - analysis/divergences/steering_numbers.py
     - analysis/transfer/het_delta_summary.py
     - analysis/transfer/het_stage2.py
-  dead_ends: []
+  dead_ends:
+  - tried: 'Step 3 (D339): sigma-driven generation on the current HETEROSC loss, ee->uugg, worktree worktrees/wt-sigma-gen3
+      (branch sigma-gen3): rebuild the online loop on trunk (round-boundary hook in base_experiment.train, siteconf paths
+      for the ee_uugg standalone and held-out set, HETEROSC beta=0 + sigma stage, arms A uniform / B catalog density f_flat
+      0.35 / C IS-only toward B / D3, D10 sigma^gamma / E3 w_B*sigma^3, oversample 6), CPU-test, repo-review; then the 8-trial
+      DyHPO on arm A at t=4000, then 6 arms x 3 seeds at its best HPs (~13-26 GPU-h total, under 30), per the design passed
+      by the design reviewer'
+    why: 'step 3 dropped by D845: the user answered no to the question that blocked it'
+    at: '2026-12-06T02:44:11+00:00'
   asks:
   - ask: 'Scope: fold heterosc/l2-gen into trunk at the current het loss, record results, delete after; then sigma-driven
       generation?'
@@ -21935,6 +21944,8 @@ entries:
       (draft figure comments), 2026-11-14T04:31 (a SciPost LaTeX template): none says what form the generation itself takes'
     blocks_steps:
     - 3
+    answered_at: '2026-12-06T02:43:09.888000+00:00'
+    decision: D845
   owner:
     agent: a237615c421bbf029
     state: stopped
@@ -22061,17 +22072,9 @@ entries:
       if:
       - 'every ported script runs its CPU path on trunk: branches deleted after review'
       - 'a script needs data only on Jean Zay or a deleted run: ported anyway, its dependency named in its docstring'
-    3:
-      feeds: how generation driven by the predicted sigma is built on the current loss, and whether it beats a good fixed
-        draw and plain loss reweighting
-      if:
-      - 'sigma arm below A, B and C on every seed: build sigma generation into the catalog generator as a sigma^gamma tilt
-        of the catalog density'
-      - 'IS-only or the catalog density matches sigma: report to Joaquin before building more'
   step_waits:
     '2': 'step 1 (order set by the main session: step 1 first)'
     '1': repo-reviewer a437be4394e3e0f7d
-    '3': the design-reviewer on the step-3 design
   handoff:
     state: 'Steps 1 and 2 done (July heterosc/l2-gen work on trunk, results recorded, origin/heterosc, l2-gen, adaptive-ir
       deleted). Step 3 STOPPED on the main session''s word: Joaquin says he never asked for the comparison study. The step-3
@@ -22281,20 +22284,6 @@ entries:
       the stage-2 NO and UNRESOLVED rules for single-seed bests, compared against arm A''s 3-seed spread. Everything else
       passes as in the first review (check reader @ccede377 reproduced: 0.834 and 0.817 log-flat MSE ratios, 0.75 and 0.669
       deepest-decade ratios; prior search complete).'
-  ask: 'Scope: you said you never asked for the comparison study of sigma-driven generation, so it is stopped and will not
-    run. Your decision of 2026-11-09 ("We will use the sigma driven generation, so this has to be done.") still stands. Should
-    it be built into the generation path with no new comparison, resting on the July results, or do you want something else?'
-  waiting_since: '2026-11-29T03:55:43+00:00'
-  searched: 'site decisions --project FA: D339 (sigma-driven generation has to be done) names no study and no form; D465 keeps
-    only the uug two-panel figure in the draft''s sampling subsection; no decision records the rejection, which reached this
-    entry through the main session. Joaquin''s messages: 2026-11-09T23:24 (D338/D339 themselves: fold, record, and sigma-driven
-    generation has to be done; no form named), 2026-09-23T07:30 (the July reference should be the uniform+democratic sampling;
-    shapes a comparison, not whether one is wanted now), 2026-11-16T22:57 (asks the draft to show the existing sigma-driven
-    results beyond uugg; existing results, no new study), 2026-11-16T20:00 (writing-style skill), 2026-11-17T03:17 (draft
-    figure comments), 2026-11-14T04:31 (a SciPost LaTeX template): none says what form the generation itself takes'
-  blocks_steps:
-  - 3
-  checked_until: '2026-12-04T13:56:23+00:00'
 - id: pretrain_data_saving
   title: 'pretraining saves target data: dataset-size scaling, fine-tuned against scratch, on the current catalog setup'
   question: 'On the current setup (big catalog, every accumulated optimization, the fixed single-fidelity DyHPO), how much
