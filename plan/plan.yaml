@@ -91607,6 +91607,52 @@ entries:
       (g g), matched_step15.json. Check 3: 2 SE bars d d~ 0.13, Z g 0.16, c c~ g 0.22, Z Z 0.51 (stated). Check 5 terms: subtract,
       V/B - U, additive, offset, minus U, target_loop_subtract, T_U, T_line in results.tex; subtract in plan.yaml; subtract/additive
       in decisions: none on this question.'
+  - at: '2026-12-06T21:29:59+00:00'
+    question: 'Step 20 rev 1 (step 16''s level branch; D854, Joaquin 2026-12-06: ''Still, there is clearly something lt working
+      with the K factor, you need to investigate kt and iterate to get something that works''): at their own learning-rate
+      search bests, best against best, do the additive subtraction targets beat plain V/B where step 16 read them level at
+      the V/B HPs: T_U = V/B - U and T_line = V/B - (c + sum_k a_k U_k) on u u~ -> Z Z, and T_line on u u~ -> Z g?'
+    prior: 'Step 16 at the V/B HPs (matched_step16.json/16s.json @3bde01c38, paired x over 15 pairs): Z Z T_U +0.58 SE 0.36,
+      T_line +0.52 SE 0.26 (both level, not resolved; 4-7x worse at d4-d5, level to 1.4x better at d6-d8); Z g T_line +0.13
+      SE 0.16 level; YES elsewhere (d d~ T_U -0.31, T_line -0.49; Z g T_U -0.69; c c~ g T_U -0.75, T_line -0.26). Divisive
+      forms at their own lr (step 17, matched_step17*.json @58e202717): K_L Z Z worse +0.62 SE 0.18, Z g level +0.77 SE 0.43;
+      K_mix (step 2m) Z Z worse +0.99 SE 0.23. No lr search of an additive target before: searched docs/results.tex (subtract,
+      V/B - U, target_loop_subtract), the plan''s loop_r steps and site decisions --project FA: none.'
+    measure: 'Per process and arm: x = ln(med_arm/med_VB) of med|ln(|V|_pred/|V|_true)| over the 5000 bulk test events per
+      (D, seed) pair, D = d4, d5, d6, seeds 42-44 (9 pairs); mean and SE sd/sqrt(9) (matched.py read --step 20/20s, compare()
+      paired_*). V_pred = (T_pred + offset) B as step 16 (transfer_read matches offset runs in T space @37e86ba95). Beside
+      it: per-region errors (ln(s/t), sqrt(s_hat) on Z Z; x_g, sqrt(s_hat) on Z g), MSE(ln|V|). Trial ranking and checkpoint
+      selection on val_loss_no_reg (D613/D614).'
+    check: 'The measure moved with the target on these cells: step 16 at fixed HPs moved Z Z by +0.58/+0.52 and Z g T_U by
+      -0.69 (SE 0.16-0.36); step 17''s 9-pair read on Z Z had SE 0.18, Z g 0.43 (driven by one D), so 2 SE bars ~0.36 (Z Z)
+      and ~0.3-0.9 (Z g). The Z Z gap at d4-d5 (factor 4-7, ln 1.4-1.9) is what a search at the arm''s own lr can close; at
+      d6 step 16 was already level. Launch path: no new path: the trials run sweep/trial_job.sh through drive.py (the path
+      of steps 3, 2m, 13, 17''s searches) and data.target_loop_subtract is the run.py path step 16''s 4 CPU checks passed
+      (SUBCHECK_OK, FA-jeanzay-421d3db9/-4312769c/-f213ad6d/-8445d3cb) and 120 runs used; the configs pass it in fixed_params
+      instead of the command line (same Hydra override). Time: trial job times as step 17''s same cells (Jean Zay V100 0.093,
+      0.15, 0.26 h at d4-d6), config time limits copied from the V/B baselines (drive.py adds 1.5x + 0.1 h).'
+    fixed: 'Each search is its V/B baseline search copied whole (sweep/sweep_config_ltumk_shstd_scrvb{su,sl}_uubar_ZZ_nlo_d{4,5,6}.yaml
+      from ltumk_shstd_scrvb_uubar_ZZ_nlo_d*, sweep/sweep_config_lr_kfac_vbsl_scrvb_uubar_Zg_nlo_d{4,5,6}.yaml from lr_kfac_scrvb_uubar_Zg_nlo_d*):
+      lr window and batch-size choices, n_trials (Z Z 16 each; Z g 8/16/8), n_startup 3, steps (2816/4576/8000), D_train,
+      recipes/transfer_probe_<proc>.yaml pools, HETEROSC, float32, sign head; adding only data.target_loop_subtract (U or
+      line), data.target_loop_factor_forward=true, soft_x0=0.7 (as step 16), training.allow_tf32=false (D829, config default),
+      data.diagram_skip_loop_lines=false on Z Z (as its baseline and step 16). Reruns: each search''s best (val_loss_no_reg)
+      at seeds 42-44 (matched_runs.py --step 20u/20l/20s, 27 lines) with eval_delta.'
+    control: 'Plain V/B at the V/B search''s best, the runs steps 15-17 read: Z Z lr_m2t_vb_* d4-d6, Z g lr_m3t_vb_*_s42 and
+      lr_m15s_vb_*_s43/s44 d4-d6, TF32 off, seeds 42-44.'
+    seeds: 'Search: one trial seed per DyHPO trial as the baselines; best trial per cell rerun at seeds 42, 43, 44, controls
+      at 42-44 (the sibling cells'' count).'
+    outcome: 'Per process and arm, each read on its own: YES (better) when mean x < -2 SE; NO (worse) when mean x > +2 SE;
+      else level (on Z Z ''not resolved'' if |mean x| < 2 SE with SE > 0.25). YES: that subtraction is the pool''s one-loop
+      target for step 10 (on Z g the better of T_U and T_line by the same paired read). NO or level: the arm is dropped on
+      that pool and V/B stays its target (K_L read worse or level there, step 17); the next attempt on Z Z then is the open
+      seeds question (step 18) or a new form, designed after the read. Cost: trials Z Z 2 x (16 x 0.093 + 16 x 0.15 + 16 x
+      0.26) = 16.1 GPU-h, Z g 8 x 0.093 + 16 x 0.15 + 8 x 0.26 = 5.2, reruns 27 x ~0.17 = 4.5, evals 27 x 0.05 = 1.4: ~27
+      GPU-h, under 30 and D824. Layout: one drive.py over the 9 configs (--item loop_r --allow-jeanzay, the sites site pick
+      allots), waves 3,7,6 (16 trials) and 3,3,2 (8), all searches in parallel, ~1 h; then the 27 reruns + evals in one wave
+      (m15_fill.sh) ~0.5 h. Disk: 2.2 MB a run dir, < 1 GB against Jean Zay''s free disk; no memmap cache.'
+    sources: 'Scope: D854; D839 (searches at the short cells); D829 TF32 off; D824 budget; D853 presentation. Bar: 2 SE of
+      the paired mean, the measured noise of steps 16-17''s paired reads on these cells (SE 0.16-0.43).'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
