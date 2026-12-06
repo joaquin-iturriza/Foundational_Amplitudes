@@ -52,6 +52,11 @@ STEPS["17"] = {"procs": ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"), "arms": ("v
                "pairs": (("vbklo", "vb"),), "ks": (4, 5, 6), "arm_step": STEPS["15"]["arm_step"]}
 STEPS["17s"] = {"procs": ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), "arms": ("vb", "vbklo"),
                 "pairs": (("vbklo", "vb"),), "ks": (4, 5, 6), "arm_step": STEPS["15s"]["arm_step"]}
+# step 20: the subtraction arms at their own lr-search bests (3 seeds, d4-d6, D839) against step 15's V/B controls
+STEPS["20"] = {"procs": ("uubar_ZZ_nlo",), "arms": ("vb", "vbsuo", "vbslo"), "pairs": (("vbsuo", "vb"), ("vbslo", "vb")),
+               "ks": (4, 5, 6), "arm_step": {**STEPS["15"]["arm_step"], "vbsuo": "20u", "vbslo": "20l"}}
+STEPS["20s"] = {"procs": ("uubar_Zg_nlo",), "arms": ("vb", "vbslo"), "pairs": (("vbslo", "vb"),), "ks": (4, 5, 6),
+                "arm_step": {**STEPS["15s"]["arm_step"], "vbslo": "20s"}}
 # step 16 on Z Z at 8 seeds (42-44 as step 16, 45-49 from step 16z, arm and V/B control both)
 STEPS["16zz"] = {"procs": ("uubar_ZZ_nlo",), "arms": ("vb", "vbsu", "vbsl"), "pairs": (("vbsu", "vb"), ("vbsl", "vb")),
                  "seeds": (42, 43, 44, 45, 46, 47, 48, 49),
@@ -276,6 +281,8 @@ ARM = {"vb": {"label": r"target $V/B$", "color": "blue", "marker": "o"},
        "vbklo": {"label": r"target $V/(BK_L)$", "color": "vermillion", "marker": "s"},
        "vbsu": {"label": r"target $V/B-U$", "color": "green", "marker": "^"},
        "vbsl": {"label": r"target $V/B-c-\sum_k a_kU_k$", "color": "vermillion", "marker": "s"},
+       "vbsuo": {"label": r"target $V/B-U$", "color": "green", "marker": "^"},
+       "vbslo": {"label": r"target $V/B-c-\sum_k a_kU_k$", "color": "vermillion", "marker": "s"},
        "vbthr": {"label": r"$V/B$, input $s_{t\bar t}-4m_t^2$", "color": "green", "marker": "D"}}
 # region variable -> (axis label, drawn as log10 of it)
 RVAR = {"sqrt_shat": (r"$\sqrt{\hat s}$ [GeV]", False),

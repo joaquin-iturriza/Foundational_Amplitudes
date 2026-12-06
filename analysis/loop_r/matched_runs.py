@@ -56,13 +56,18 @@ STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step
 # loop-line masks are in the search configs' fixed_params, so the arm adds no override
 STEPS["17"] = (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"), {"vbklo": []})
 STEPS["17s"] = (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), {"vbklo": []})
+# step 20 (step 16's level branch): the subtraction arms at their own lr-search bests, 3 seeds, d4-d6 (D839); the target,
+# TF32 off and the loop-line masks are in the search configs' fixed_params, so the arms add no override
+STEPS["20u"] = (("uubar_ZZ_nlo",), {"vbsuo": []})
+STEPS["20l"] = (("uubar_ZZ_nlo",), {"vbslo": []})
+STEPS["20s"] = (("uubar_Zg_nlo",), {"vbslo": []})
 # step 16's Z Z extra seeds (2 SE 0.51 at 3 seeds cannot resolve the proxy's ~0.37): both arms and their V/B control
 # at seeds 45-49, so every added seed is a (D, seed) pair
 STEPS["16z"] = (("uubar_ZZ_nlo",), {"vb": [], "vbsu": SU, "vbsl": SL})
 EXCL = set()   # (step, arm, process) not run
 
 
-KONLY = {"17": (4, 5, 6), "17s": (4, 5, 6), "2d": (8,), "3t": (4, 5, 6), "2m": (4, 5, 6), "15c": (7, 8)}   # steps run at some D_train only (3t: the short cells first, D839; 15c: d7, d8)
+KONLY = {"17": (4, 5, 6), "17s": (4, 5, 6), "20u": (4, 5, 6), "20l": (4, 5, 6), "20s": (4, 5, 6), "2d": (8,), "3t": (4, 5, 6), "2m": (4, 5, 6), "15c": (7, 8)}   # steps run at some D_train only (3t: the short cells first, D839; 15c: d7, d8)
 # runs that exist under another step's name with the same run line: 15s's V/B at seed 42 for d4-d6 is lr_m3t_vb_*_s42
 SKIP = {("15s", "vb", 42, 4), ("15s", "vb", 42, 5), ("15s", "vb", 42, 6)}
 SEEDS_OF = {"3t": (42,), "16z": (45, 46, 47, 48, 49)}   # steps run at some seeds only
@@ -161,7 +166,10 @@ BEST_SRC = {"3": lambda: kfac_bests(a.only), "3t": lambda: kfac_bests(a.only), "
             "13": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbthr_*.yaml", "scrvbthr"),
             "17": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbkl_*_d[456].yaml", "scrvbkl"),
             "17s": lambda: kfac_bests(a.only, "sweep_config_lr_kfac_vbkl_scrvb_*_d[456].yaml"),
-            "2m": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbk_*_d[456].yaml", "scrvbk")}
+            "2m": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbk_*_d[456].yaml", "scrvbk"),
+            "20u": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbsu_*_d[456].yaml", "scrvbsu"),
+            "20l": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbsl_*_d[456].yaml", "scrvbsl"),
+            "20s": lambda: kfac_bests(a.only, "sweep_config_lr_kfac_vbsl_scrvb_*_d[456].yaml")}
 for b in (BEST_SRC[a.step]() if a.step in BEST_SRC else json.load(open(BESTS))):
     if b["arm"] != "scrvb" or b["target"] not in procs or (a.step in KONLY and b["k"] not in KONLY[a.step]):
         continue
