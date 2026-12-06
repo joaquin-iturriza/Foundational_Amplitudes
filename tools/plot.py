@@ -23,7 +23,9 @@ kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, two pan
   P(|Delta| > eps) against eps, each run's median |Delta| marked at P = 1/2. Records {arm, edges, counts, eps, exceed,
   med_abs}; key eps_xlim ([lo, hi]) on the right panel; eps_linear: P on a linear axis (0..1.05); legend_panel "left": the legend over the histogram (with room), the process label on the right panel.
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
-  median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
+  median a horizontal tick; records {arm, y, id?}; keys ylabel, yscale, ylim, median_label (default "median over
+  seeds"), pair_label (join the records of one id across neighbouring arms by grey lines, named so in the legend);
+  the arms are named in the legend (no x ticks).
 kind "panels": one row of panels sharing y, records {panel, arm, x, y}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel}], panel_loc,
   xlabel, ylabel, xscale, yscale; the legend in the first panel; sharey false gives each panel its own y range (and
   y label), legend_each true a legend in every panel naming its own arms.
@@ -160,6 +162,14 @@ def delta(ps, spec, recs):
 def strip(ps, spec, recs):
     fig, ax = ps.figure()
     arms = [k for k in spec["arms"] if any(d["arm"] == k for d in recs)]
+    if spec.get("pair_label"):   # records sharing an "id" joined across neighbouring arms (one probe read by each arm)
+        for a, b in zip(arms, arms[1:]):
+            ya = {d["id"]: d["y"] for d in recs if d["arm"] == a}
+            for d in recs:
+                if d["arm"] == b and d["id"] in ya:
+                    ax.plot([arms.index(a), arms.index(b)], [ya[d["id"]], d["y"]], color=ps.C.grey, alpha=0.4,
+                            zorder=0)
+        ax.plot([], [], color=ps.C.grey, alpha=0.4, label=spec["pair_label"])
     for i, arm in enumerate(arms):
         y = np.array([d["y"] for d in recs if d["arm"] == arm], float)
         kw = _style(ps, spec["arms"][arm])
@@ -169,7 +179,7 @@ def strip(ps, spec, recs):
     ax.set_xticks([])
     ax.set_xlim(-0.6, len(arms) - 0.4)
     _axes(ax, spec, "y")
-    ax.plot([], [], "-", lw=2, color=ps.C.grey, label="median over seeds")
+    ax.plot([], [], "-", lw=2, color=ps.C.grey, label=spec.get("median_label", "median over seeds"))
     return fig, ax, ax
 
 

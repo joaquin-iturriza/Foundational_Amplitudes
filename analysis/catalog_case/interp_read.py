@@ -21,7 +21,7 @@ The b processes of Daniel's held-out split are out (D646, D834).
 
     python analysis/catalog_case/interp_read.py --reads v4_qn:42=DIR --reads v4_qn:43=DIR ... (12 folders)
     python analysis/catalog_case/interp_read.py --selftest
-Output: data/interp_read.json (on a site $SCRATCH/interp_read.json: the tracked file is written only locally), figs/interp_groups_{daniel,ours}.{png,pdf}, figs/interp_delta_<group>.{png,pdf};
+Output: data/interp_read.json (on a site $SCRATCH/interp_read.json: the tracked file is written only locally), figs/interp_groups_{daniel,ours}.{png,pdf}, figs/interp_probes_<group>_<catalogue>.{png,pdf} (per probe, each arm's m; D846 forbids the pooled-Delta figures here);
 --redraw draws the figures from data/interp_read.json; a site run writes only the json (bring it home, then --redraw).
 """
 import argparse, glob, json, os, sys
@@ -87,10 +87,10 @@ def boot_median(x, rng, n=NBOOT):
 
 
 def analyse(reads, groups, rng):
-    """reads {cell: {seed: {probe: (t, q)}}} -> (result dict, metric records, delta records per group)."""
+    """reads {cell: {seed: {probe: (t, q)}}} -> (result dict with per-probe m, group-median records)."""
     m = {c: {s: {p: float(np.median(np.abs(q - t))) for p, (t, q) in r.items()} for s, r in reads[c].items()}
          for c in reads}
-    res, recs, deltas = {"groups": {}}, [], {}
+    res, recs = {"groups": {}, "per_probe": {}}, []
     for gi, (k, lab, _) in enumerate(GROUPS):
         res["groups"][k] = {"label": lab}
         for c in [c for c in CELLS if reads.get(c)]:   # a cell not read yet is left out (Daniel's follow)
@@ -98,6 +98,7 @@ def analyse(reads, groups, rng):
             probes = [p for p in groups[c.split("_")[0]][k] if all(p in m[c][s] for s in SEEDS)]
             missing = [p for p in groups[c.split("_")[0]][k] if p not in probes]
             lm = np.array([np.mean([np.log10(m[c][s][p]) for s in SEEDS]) for p in probes])
+            res["per_probe"].setdefault(k, {})[c] = {p: float(10 ** v) for p, v in zip(probes, lm)}
             if not len(lm):
                 res["groups"][k][c] = {"n": 0, "missing": missing}
                 continue
@@ -107,8 +108,6 @@ def analyse(reads, groups, rng):
                                    "ci95": [10 ** lo, 10 ** hi]}
             recs.append({"panel": gi, "arm": c, "x": CELLS.index(c), "y": 10 ** med,
                          "yerr": [10 ** med - 10 ** lo, 10 ** hi - 10 ** med]})
-            d = np.concatenate([reads[c][s][p][1] - reads[c][s][p][0] for s in SEEDS for p in probes])
-            deltas.setdefault(k, []).append(delta_record(c, d))
         for cat in TRAIN:
             qn, pid = cat + "_qn", cat + "_pid"
             SEEDS = sorted(set(reads.get(qn, {})) & set(reads.get(pid, {})))   # seed-matched replicas
@@ -125,20 +124,13 @@ def analyse(reads, groups, rng):
                  else "differ" if abs(D) > spread else f"not resolved at {len(Ds)} seeds")
             res["groups"][k][cat + "_D"] = {"n": len(pr), "D": D, "ci95": [float(lo), float(hi)],
                                            "D_per_seed": Ds, "seed_spread": spread, "verdict": v}
-    return res, recs, deltas
-
-
-def delta_record(arm, d):
-    edges = np.linspace(-np.max(np.abs(d)), np.max(np.abs(d)), 81)   # every event on the frame
-    eps = np.logspace(-3, np.log10(max(np.max(np.abs(d)), 1e-2)), 60)
-    return {"arm": arm, "edges": edges.tolist(), "counts": np.histogram(d, edges)[0].tolist(), "eps": eps.tolist(),
-            "exceed": [float(np.mean(np.abs(d) > e)) for e in eps], "med_abs": float(np.median(np.abs(d)))}
+    return res, recs
 
 
 YL = r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
 
 
-def draw(recs, deltas, figs):
+def draw(recs, per_probe, figs):
     """Canvases of at most 1x2 / 2x2 (Joaquin's figure rules), legend inside the first panel: Daniel's split (his
     relabels = interpolation, his new processes) in one 1x2, our four extrapolation axes in one 2x2, one y range."""
     from tools.plot import draw as pdraw
@@ -150,10 +142,17 @@ def draw(recs, deltas, figs):
         pdraw({"kind": "panels", "out": f"{figs}/interp_groups_{name}", "records": r, "arms": ARMS, "ylabel": YL,
                "yscale": "log", "ylim": ylim, "ncols": 2, "panel_loc": "lower right",
                "panels": [{"label": GROUPS[i][1], "xticks": []} for i in idx], "xlim": [-0.6, len(CELLS) - 0.4]})
+    # D846 forbids the pooled-Delta figures for this comparison; per probe instead: each arm's m, the two arms of one
+    # catalogue side by side on a log axis, a probe's two reads joined, so its height orders the probes best to worst
     for k, lab, _ in GROUPS:
-        if deltas.get(k):
-            pdraw({"kind": "delta", "out": f"{figs}/interp_delta_{k}", "records": deltas[k], "arms": ARMS,
-                   "process": lab})
+        for cat in TRAIN:
+            arms = [c for c in (cat + "_qn", cat + "_pid") if c in per_probe.get(k, {})]
+            if not arms:
+                continue
+            r = [{"arm": c, "id": p, "y": v} for c in arms for p, v in per_probe[k][c].items()]
+            pdraw({"kind": "strip", "out": f"{figs}/interp_probes_{k}_{cat}", "records": r,
+                   "arms": {c: dict(ARMS[c], line="") for c in arms}, "ylabel": YL, "yscale": "log",
+                   "median_label": "median over processes", "pair_label": "one process, both arms"})
 
 
 def selftest():
@@ -171,7 +170,7 @@ def selftest():
                     sc = 0.1 * (1 + i / 20) * (2.0 if (k == "interp" and c.endswith("pid")) else 1.0)
                     r[f"{k}_{i}"] = (t, t + rng.normal(0, sc * (1 + 0.02 * (s - 43)), 500))
             reads[c][s] = r
-    res, recs, deltas = analyse(reads, groups, rng)
+    res, recs = analyse(reads, groups, rng)
     g = res["groups"]
     for cat in TRAIN:
         assert g["interp"][cat + "_D"]["verdict"] == "differ", g["interp"][cat + "_D"]
@@ -192,13 +191,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reads", action="append", default=[], metavar="CELL:SEED=DIR")
     ap.add_argument("--selftest", action="store_true")
-    ap.add_argument("--redraw", action="store_true", help="draw from data/interp_read.json (its records and deltas)")
+    ap.add_argument("--redraw", action="store_true", help="draw from data/interp_read.json (its records and per-probe m)")
     a = ap.parse_args()
     if a.selftest:
         return selftest()
     if a.redraw:
         res = json.load(open(out_json()))
-        return draw(res["records"], res["deltas"], f"{HERE}/figs")
+        return draw(res["records"], res["per_probe"], f"{HERE}/figs")
     reads = {c: {} for c in CELLS}
     for kv in a.reads:
         cs, d = kv.split("=", 1)
@@ -210,14 +209,14 @@ def main():
     reach = json.load(open(f"{HERE}/data/embed_reach.json"))
     twins = json.load(open(f"{ROOT}/analysis/catalog_daniel/heldout_twins.json"))
     groups = group_probes(reach, twins)
-    res, recs, deltas = analyse(reads, groups, np.random.default_rng(42))
+    res, recs = analyse(reads, groups, np.random.default_rng(42))
     res["seen_apart"] = {c: {k: groups[c][k + "_seen"] for k, _, _ in GROUPS} for c in TRAIN}
     res["reads"] = a.reads
-    res["records"], res["deltas"] = recs, deltas   # what the figures plot, for --redraw at home
+    res["records"] = recs   # what the group figures plot (per_probe: the probe figures), for --redraw at home
     json.dump(res, open(out_json(), "w"), indent=1)
     import siteconf
     if siteconf.SITE == "local":   # a site draws nothing: the figures' layout files are tracked; --redraw at home
-        draw(recs, deltas, f"{HERE}/figs")
+        draw(recs, res["per_probe"], f"{HERE}/figs")
     for k, lab, _ in GROUPS:
         for cat in TRAIN:
             r = res["groups"][k][cat + "_D"]
