@@ -79603,10 +79603,6 @@ entries:
       per arm, log scale, interpolation and extrapolation side by side. In the b-free step-6 sets no probe is qn_only for
       either training; the only qn_only probes are the 58 b processes of Daniel''s held-out split for his b-free training,
       dropped by D646: asked of Joaquin.'
-    12: 'Redraw the pIDs-vs-quantum-numbers result (D832/D834) as Joaquin can read it, replacing the interp_delta_* figures
-      (D846 forbids them): per probe, each arm''s median |log(|M|^2_pred/|M|^2_true)|, the two arms side by side on a log
-      axis, probes ordered best to worst, interpolation and extrapolation groups as separate figures; a plain reading sentence
-      per figure'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -82839,11 +82835,6 @@ entries:
       - 'qn_only probes allowed (b held-out of Daniel''s): read them with both QN cells and report the pID cells as unable
         to read them'
       - 'not allowed: the figure carries interpolation (both) and extrapolation per arm only'
-    12:
-      feeds: whether pIDs and quantum numbers behave the same on our latest setup (D364)
-      if:
-      - 'per-probe errors level: say so with the figure'
-      - 'an arm clearly worse on a group: name the group and the factor, with the figure'
   step_waits:
     '9': 'the first catcase trial to start on Jean Zay at 60G: FA-jeanzay-4dd2f23b FA-jeanzay-c590a334 FA-jeanzay-d594fc59
       FA-jeanzay-683a7b39 FA-jeanzay-5c226baa FA-jeanzay-42d7e3d6 FA-jeanzay-d76b0556 FA-jeanzay-1e5d732f FA-jeanzay-70bd643c
@@ -82855,10 +82846,6 @@ entries:
     '11': 'steps 8/10: Daniel''s lr-search start-ups (FA-jeanzay-5c226baa 42d7e3d6 d76b0556 1e5d732f 70bd643c) and the catalog_v4
       extension trials, then seeds 43/44 and their zero-shot reads (catcase_read); interp_read.py then reruns on all 12 reads
       (site run --job writes $SCRATCH/interp_read.json; bring home, commit, --redraw)'
-    '12': 'detach catcase_probe_read4: it re-reads the Jean Zay CPU job ccj_104aff8a71a3 (Slurm 1355541, interp_read.py with
-      per_probe, submitted --allow-stale on checkout ca0778d57 which holds d5217a0d4) once a minute and ends when the result
-      is in. Then bring $SCRATCH/interp_read.json home, --redraw, hand back interp_probes_<group>_v4 under one interpretive
-      text (D853)'
   handoff:
     state: '2026-12-05 ~17:15 (owner afedac6cf12512c3f, closing near the context limit). Step 11 (D834): catalog_v4 seed-42
       part complete for both embeddings (reads FA-jeanzay-99dbad58 QN, FA-jeanzay-8bfd7298 pID, HD5 re-reads FA-jeanzay-ec2fb3fb
