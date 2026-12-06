@@ -91219,8 +91219,8 @@ entries:
       K_L read)
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
     '15': read done (findings 2026-12-06); its branches are steps 16 and 17
-    '16': 'design by this owner on its next wake, in parallel with step 17 (step 15 read: level/NO on d d~, Z Z, Z g, c c~
-      g)'
+    '16': design by the next owner (draft in the hand-off; record after step 17s reviewer verdict so the reviewer reads the
+      right latest design)
     '17': 'design-reviewer a3474d3ecadc2a079 re-checking step 17 rev 1 (recorded ~16:55 UTC); on PASS: drive.py over the 12
       configs sweep/sweep_config_{ltumk_shstd_scrvbkl,lr_kfac_vbkl_scrvb}_*_d{4,5,6}.yaml --item loop_r --allow-jeanzay, then
       36 best reruns (matched_runs.py) and read'
@@ -91240,7 +91240,7 @@ entries:
     '2': '2026-12-06T14:02:32+00:00'
     '14': '2026-12-06T03:59:26+00:00'
     '15': '2026-12-06T14:28:08+00:00'
-    '16': '2026-12-06T14:28:06+00:00'
+    '16': '2026-12-06T14:59:02+00:00'
     '17': '2026-12-06T14:59:03+00:00'
   targets:
   - batch: part1_read
