@@ -50,8 +50,21 @@ PROC = [("uugg", r"$e^+e^-\to u\bar u gg$ (LC)"), ("ggtt", r"$gg\to t\bar t$"), 
         ("gghh", r"$gg\to HH$")]
 
 
+def noise_floor(n_draws=200, seed=0):
+    """g g -> H H's MC noise floor of med|ln| on bulk_test (design measure): median_i |ln|1 + e_i z_i||, e_i the quoted
+    relative error of KIT's ratio at bulk_test point i, z standard normal (a perfect model against noisy truth)."""
+    import h5py
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from checks import D2L
+    g = h5py.File(os.path.join(D2L, "ho_gg_hh.h5"), "r")["bulk_test"]["bulk"]
+    e = np.abs(g["ratio_to_born_err"][:] / g["ratio_to_born"][:])
+    z = np.random.default_rng(seed).standard_normal((n_draws, e.size))
+    return float(np.median(np.abs(np.log(np.abs(1 + e * z)))))
+
+
 def plot():
-    """med|ln| against D_train per target, from the SCRREAD lines saved under OUT (*.jsonl), seed 42 apart."""
+    """med|ln| against D_train per target, from the SCRREAD lines saved under OUT (*.jsonl), seed 42 apart; g g -> H H
+    with its MC noise floor (noise_floor) drawn at its D values."""
     recs = []
     for f in sorted(glob.glob(os.path.join(OUT, "*.jsonl"))):
         for ln in open(f):
@@ -59,12 +72,15 @@ def plot():
             m = re.match(r"ho2_scr_(\w+?)_n(\d+)__trial_\d+(_reruns(4[34]))?b?$", d["dir"])
             proc, n, _, seed = m.groups()
             recs.append({"panel": proc, "arm": "s42" if seed is None else "s4344", "x": int(n), "y": d["med_abs_ln"]})
+    fl = noise_floor()
+    recs += [{"panel": "gghh", "arm": "floor", "x": D, "y": fl} for D in sorted({r["x"] for r in recs if r["panel"] == "gghh"})]
     spec = {"kind": "panels", "out": os.path.join(OUT, "scratch_medln_D"), "records": recs, "xscale": "log",
             "yscale": "log", "xlabel": r"$D_{\rm train}$",
             "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
             "panels": [{"label": lab} for p, lab in PROC], "legend_panel": 3, "legend": "upper right", "panel_loc": "lower left",
             "arms": {"s42": {"label": "seed 42, reduced-precision matmul", "color": "blue", "marker": "o", "line": ""},
-                     "s4344": {"label": "seeds 43, 44", "color": "vermillion", "marker": "s", "line": "", "open": True}}}
+                     "s4344": {"label": "seeds 43, 44", "color": "vermillion", "marker": "s", "line": "", "open": True},
+                     "floor": {"label": r"$\mathrm{med}_i|\ln|1+\epsilon_i z_i||$", "color": "grey", "marker": "", "line": ":"}}}
     for r in recs:
         r["panel"] = [p for p, _ in PROC].index(r["panel"])
     path = os.path.join(OUT, "scratch_medln_D.spec.json")
