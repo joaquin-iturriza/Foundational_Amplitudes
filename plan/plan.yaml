@@ -61827,13 +61827,6 @@ entries:
       when the eight searches reach 16 trials, per search: best lr bracketed (both neighbours > 1.51x best), on a new edge,
       or flat; then step 25''s scoring and redraws with the widened points. 35 trials PENDING on CC with first start ~368
       h (site pick 00:40): queue position is Joaquin''s call against the other entries'' 100 queued jobs'
-    32: 'Restart the Z+4g driver (zng4_lr_widen4 died 04:55, E19175: every start-up sync refused, local trunk ''ahead 7, behind
-      1'' of origin): origin''s 2ca64a7a0 and local 5dd0cf458 are the same revert of the plan_check Stop hook commit with
-      identical trees (git diff 5dd0cf458 2ca64a7a0 empty), but the git verify guard refuses ''git merge --ff-only origin/trunk''
-      (repo-reviewer watermark f4c1374c36). Once trunk contains origin/trunk (mechanical-worker: guard misfire fixed, or reviewer
-      pass), relaunch: detach --name zng4_lr_widen5 drive.py --config sweep/sweep_config_zng4_lloca_lr_defaults.yaml --config
-      sweep/sweep_config_zng4_slim_lr_defaults.yaml --item preproc_settle --disk-gb 0.1 --n-trials 16 --wave-sizes 3,3,2,3,3,2
-      --poll 300 --allow-jeanzay'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -62376,11 +62369,6 @@ entries:
       if:
       - 'bracketed: that best is final; score on the 5e5 uq2 test events and redraw'
       - 'best on c/10 or 10c: extend one decade on that side (designed then)'
-    32:
-      feeds: which network and lr each Z+ng n carries (D792)
-      if:
-      - 'trunk merged: relaunch the driver'
-      - 'guard still refuses: hook incident via a mechanical-worker'
   owner:
     agent: a5ddbcd8fbe2a7ba4
     state: working
