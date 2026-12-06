@@ -31302,7 +31302,7 @@ entries:
       repo review passed); CPU jobs FA-ccin2p3-bb7a9405 (y_cut 1e-3), 42a19073 (1e-4), aa0d44da (1e-2), then FA-ccin2p3-1695c2dd
       (MLP seeds 0-2 + metrics, afterok).'
   step_waits:
-    '27': FA-ccin2p3-1695c2dd
+    '27': FA-ccin2p3-dd42a255
     '29': FA-lxplus-c1bea5fc FA-lxplus-46249f45
     '28': FA-jeanzay-b98fa237 FA-jeanzay-fea9296d
   handoff:
@@ -39325,7 +39325,7 @@ entries:
     checked_by: a231e1dbc622d6179
     checked_at: '2026-12-04T13:40:31+00:00'
   step_waits_at:
-    '27': '2026-12-06T23:32:47+00:00'
+    '27': '2026-12-06T23:51:35+00:00'
     '29': '2026-12-06T23:22:37+00:00'
     '31': '2026-12-04T17:55:25+00:00'
     '32': '2026-12-05T19:20:33+00:00'
