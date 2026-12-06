@@ -1,0 +1,55 @@
+"""The scratch arm of the two-loop transfer study (plan kit_twoloop_data, D811/D812): per KIT two-loop target and
+D_train, the 8-trial search's best trial (lowest val_loss_no_reg) and its per-event error on bulk_test.
+
+    python3 analysis/kit_twoloop/scratch_read.py best                       # local: sweeps_local/ho2_scr_*
+    python analysis/kit_twoloop/scratch_read.py collect <zz_delta dir> ...  # on the site (site run): one SCRREAD line each
+
+Outputs hold KIT's confidential values (D808/D809): `best` writes under backups/ (gitignored), `collect` only prints.
+Per run, from tools/eval_delta.py's preds_test.npz (raw = the trained target, KIT's ratio times its Born):
+med_i |ln(|pred_i|/|true_i|)| (headline, D613/D636) and the wrong-sign share, mean(sign(pred_i) != sign(true_i)).
+"""
+import glob, json, os, re, sys
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = os.path.join(ROOT, "backups", "kit_2026-12-04", "scratch_read")
+
+
+def best():
+    rows = []
+    for d in sorted(glob.glob(os.path.join(ROOT, "sweeps_local", "ho2_scr_*"))):
+        name = os.path.basename(d)
+        res = [json.load(open(f)) for f in glob.glob(os.path.join(d, "results", "*.json"))]
+        res = [r for r in res if r.get("val_loss") is not None]
+        if not res:
+            continue
+        b = min(res, key=lambda r: r["val_loss"])
+        proc, n = re.match(r"ho2_scr_(\w+?)_n(\d+)$", name).groups()
+        rows.append({"search": name, "process": proc, "D": int(n), "n_trials": len(res), "best_hp": b["hp_idx"],
+                     "trial": os.path.basename(b["run_dir"]), "val_loss_no_reg": b["val_loss"], "gpu": b.get("gpu")})
+    os.makedirs(OUT, exist_ok=True)
+    json.dump(rows, open(os.path.join(OUT, "best.json"), "w"), indent=1)
+    for r in rows:
+        print(json.dumps(r))
+
+
+def measure(pred, true):
+    pred, true = np.ravel(pred), np.ravel(true)
+    return {"med_abs_ln": float(np.median(np.abs(np.log(np.abs(pred) / np.abs(true))))),
+            "wrong_sign": float(np.mean(np.sign(pred) != np.sign(true))), "n": int(true.size)}
+
+
+def collect(dirs):
+    for d in dirs:
+        p = np.load(os.path.join(d, "preds_test.npz"))
+        print("SCRREAD " + json.dumps({"dir": os.path.basename(d.rstrip("/")), **measure(p["raw_pred"], p["raw_truth"])}))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["best"]:
+        best()
+    elif sys.argv[1:2] == ["collect"]:
+        collect(sys.argv[2:])
+    else:
+        sys.exit(__doc__)
