@@ -90750,6 +90750,17 @@ entries:
       5000 events). Prior numbers: measured, kcorr_read.json @2be028d64 and limits.json @9cb2ad1a3. R^2 bar: the KIT positive
       control''s measured R^2 and the bootstrap noise of the difference. Metadata files: the reviewer''s listing of CC DATA_DIR
       2026-12-06.'
+    passed_at: '2026-12-06T03:53:43+00:00'
+    reviewer: 'Rev 1 of step 14 part A (truth read, 1 CC CPU job, 0 GPU-h). The collector''s metadata list now reads <f>.recipe.json,
+      <f>.audit.json and .cc_born.npy.json (working-tree diff of analysis/loop_r/kterms.py). Those are the files on CC DATA_DIR
+      that name alphas, read 2026-12-06. All six test pools and their Born sidecars exist there; on our pools 5000 rows is
+      the whole test split (kcorr.json). Five outcome branches, including KIT-also-off and mixed/inconclusive. Bars: 3 bootstrap
+      errors per a_k, and R^2 against the KIT positive control''s measured R^2 with the bootstrap error of the difference.
+      Measure moves: KIT corr(ln|V/B|, ln K) 0.94; g g -> t t~ 0.82 below beta 0.59 and about 0 above (kcorr_read.json); forward
+      L^2 coefficient 1.27-1.40 against C_F on Z Z. No seeds needed: the noise is the bootstrap over 5000 events. Condition:
+      commit kterms.py and loop_factor.py (parts= hook, working tree) and site sync before the collect job; quote the read
+      at that commit. Searched: kterms, term-by-term, alphas_prefactor, per_event_alphas, loop factor in docs/results.tex;
+      plan show loop_r; D854/D838/D805.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
