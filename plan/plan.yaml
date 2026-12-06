@@ -58460,6 +58460,12 @@ entries:
     units: null
     start: '2026-12-01T04:59:25+00:00'
     at: '2026-12-01T04:59:25+00:00'
+  - batch: jz_sweeps_archive_tp3
+    wall_h: 6.0
+    jobs: 2
+    units: null
+    start: '2026-12-06T21:40:09+00:00'
+    at: '2026-12-06T21:40:09+00:00'
   handoff:
     state: '2026-12-01 ~06:00. Step 9 (D678 run_preds, tools/delete_debris.py @1a00f38bf, design PASS): CC dry run FA-ccin2p3-b82ada54
       listed 2130 files 8.27 GiB (kept: live job 5.43, within a day 0.45, open work ~20.6 by entry, readers of open work ~8.4
