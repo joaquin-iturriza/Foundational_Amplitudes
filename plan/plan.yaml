@@ -90977,6 +90977,18 @@ entries:
       (@51ee2b0e1, matched_runs.py --step 13) submitted on Jean Zay per site pick (15 jobs, ~0.5 h) with eval_delta afterok
       (m5_submit.sh GLOBS/STEP); read: matched.py collect/read/plot --step 13 (@e4ec06cf5), the threshold arm against step
       5''s TF32-off V/B reruns lr_m5_vb_*.'
+  - at: '2026-12-06T02:29:21+00:00'
+    text: '2026-12-06 ~03:35 CET+? (owner a230012f2734acfa2). Ask withdrawn under D824/D825 (Joaquin 02:08). Step 3 Part C
+      configs sweep/sweep_config_lr_kfac_{vbk,vbksoft}_scrvb{,16k}_{uubar_Zg_nlo,v4_epem_ccxg_nlo}_d{4..8}.yaml @527ab1a2d
+      (20). D839 (''The searches should be in the shorter runs, so we can quickly get a result and decide'', covering the
+      V/(BK) arm of loop_r) found by the design reviewer: the all-D driver (lr_kfac_partC_drive, 03:19) stopped before any
+      trial was submitted (no loop_r run in the registry for the hour); relaunched d4-d6 only (12 searches, 112 trials) as
+      lr_kfac_partC_short_drive, CC and lxplus only. Step 2 K_mix configs (data.target_loop_factor_switch [dl,fwd]) @527ab1a2d;
+      design rev 1 (d4-d6 first) PASSED; CPU launch-path check FA-ccin2p3-1640ed6b (ZZ d6, 2 steps) queued; on pass: drive.py
+      on the 9 configs sweep_config_ltumk_shstd_scrvbk_*_d{4,5,6}.yaml --item loop_r --sites ccin2p3 lxplus --disk-gb 0.05,
+      plan target first. TF32-off V/B controls (lr_m2t_vb d4-d6, 18; lr_m3t_vb, 6 Part A bests at seed 42, @7847d2ab1) being
+      submitted with evals (detach m2t_m3t_controls_submit2). site pick at ~03:20: CC 0 free GPUs, ~35 h queue, lxplus unverified
+      (probe timeout), Jean Zay excluded (quota): results ~1.5 days out unless Jean Zay frees.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
