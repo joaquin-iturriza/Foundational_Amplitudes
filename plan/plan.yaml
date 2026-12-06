@@ -31280,7 +31280,7 @@ entries:
       is at the limits (threshold, Sudakov), the bulk differs by at most ~2x either way.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
-    '29': detach kit_final_ttvirt (drive.py of sweep/sweep_config_kit_final_ttvirt.yaml)
+    '29': FA-lxplus-c1bea5fc FA-lxplus-46249f45
     '28': FA-jeanzay-b98fa237 (parent Q; T after its JZ cache is staged by the mechanical worker's cc_check_heldout event)
   handoff:
     state: '2026-12-05 ~14:30 CET, owner a1c9c765f387e8c9b closing near 290k context (`python3 tools/plan.py show kit_benchmark`).
@@ -39177,7 +39177,7 @@ entries:
     checked_at: '2026-12-04T13:40:31+00:00'
   step_waits_at:
     '27': '2026-12-04T13:45:03+00:00'
-    '29': '2026-12-04T16:52:38+00:00'
+    '29': '2026-12-06T23:22:37+00:00'
     '31': '2026-12-04T17:55:25+00:00'
     '32': '2026-12-05T19:20:33+00:00'
     '28': '2026-12-06T23:19:44+00:00'
