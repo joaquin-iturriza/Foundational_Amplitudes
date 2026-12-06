@@ -38196,6 +38196,29 @@ entries:
       email (line 20, D786), KIT's bulk cut and protocol A's training range; 3 statistical errors <- the measured statistical
       error of each bias (std(u)/sqrt N); 1e5 events <- the passed slide-11 design (D571, D575); MLP reference 3% <- Bakar's
       email line 22 (D786).
+    fix_at: '2026-12-06T23:25:46+00:00'
+    fix: '(1) Matched reference missing (checks 1, 4, 7): the design quotes Bakar''s naive-MLP biases (+0.05% at 1e-3, +3%
+      at 1e-4, flat preliminary sampler, few thousand events in the overlap classes, no error given) and uses |3%| as the
+      bar of outcome (c), while the benchmark''s reference MLP on log invariants for u u~ g g exists (runs/kit/kit_A_ee_uugg_me2_n100000_t14400_mlpmlp_s0,
+      seeds s1, s2 too; analysis/kit_benchmark/data/kit_fig_mlp_reruns.json) and is the arm Joaquin named for the KIT comparisons
+      (D803 ''only lloca with maitre, mlp log invariants, and lgatr slim + R''). Fix: predict that MLP on the same events
+      at every y_cut (one more predict per job, no training) as the matched reference; bar (c) becomes the final setup''s
+      |bias| against the MLP''s |bias| on our events beyond their statistical errors, Bakar''s numbers stay beside as his
+      reported points; the MLP''s own bias at 1e-3/1e-4 also tells whether our sample reproduces his setup. Name the predict
+      path for the MLP (kit_predict or the MLP''s own) and that the run dir is on CC; if it cannot be predicted, say why.
+      (2) Outcome (a) is open (check 4): ''of the size of Bakar''s ... no tighter match asked'' does not say which number
+      is reproduced and which is not (is -5% at 1e-4 reproduced?). State it: e.g. reproduced = negative beyond 3 statistical
+      errors at both cuts and larger in magnitude at 1e-4 than at 1e-3 (his pattern), magnitude reported beside his -26%/-60%;
+      any factor band needs a source. In (b) the comparison ''below the single-limit classes'' ratio'' needs the same 3-error
+      rule. (3) No wall-time target (CLAUDE.md: state every batch''s target): give it from the earlier exact 1e5 slide-11
+      job at y 0.01 (job_kit_mc_madgraph.sh, CC 2026-11-26 15:26, ~0.11 h incl. one predict) plus the extra predicts, the
+      6 h limit as room for the lower cut, and read the 1e-3 job''s generation time before trusting the 1e-4 one. Everything
+      else holds: the measure is Bakar''s own (sigma_hat/sigma - 1 as the mean of |M_hat|^2/|M|^2 on |M|^2-unweighted events,
+      sampler-independent), it separates final A from Maitre A 13x already at 0.01 (kit_mc_test_final_A.json +2.5e-4 vs -3.31e-3)
+      and Maitre''s uugg at 0.01 is -1.35e-3 +- 1.2e-4 (kit_mc_madgraph_ee_uugg.json), so -26%/-60% would stand thousands
+      of errors out; cut on every gluon pair matches his ''singular pairs'' (tools/kit_mc_madgraph.py cut_pass, limit_class
+      @cbc1b2ab6); CC /sps 91 GB free (df 2026-12-07) against < 5 GB; no training, so loss, preprocessing, HPO and lr checks
+      do not apply.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
