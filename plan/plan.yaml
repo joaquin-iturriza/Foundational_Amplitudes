@@ -91729,6 +91729,16 @@ entries:
       0.346/0.049/0.032; all three level (+0.33 vs 0.50, +0.12 vs 1.04, -0.21 vs 1.01); V/(BK) worse than V/B in the four
       highest x_g bins (8-11). Both K arms lose at D_train 10^2 on c c~ g and win or tie at 10^2.5; the searched lr does not
       turn K into a clear bulk gain on either pool.'
+  - at: '2026-12-06T14:02:27+00:00'
+    text: '2026-12-06 (owner a7b26a452bae6cc16). Step 2 K_mix read (matched.py collect|read|plot --step 2m -> data/matched_step2m.json
+      @0a934c10e; 54 of 54 runs; design rev 1 of 02:24). K_mix = sqrt(1+U^2) with the double-log and forward terms switched
+      w = 1/(1+(v/0.2)^4), Coulomb/Sudakov unswitched, at its own lr-search bests, 3 seeds, d4-d6, against the TF32-off V/B
+      controls (lr_m5_vb, lr_m2t_vb). 3-seed medians of med|ln(|V|_pred/|V|_true)| d4/d5/d6: u u~ -> d d~ V/B 0.077/0.028/0.0027,
+      K_mix 0.065/0.026/0.0072, design bar level (mean r +0.26 vs s 0.86), paired +0.22 SE 0.25 level; u u~ -> Z Z V/B 0.0033/0.0011/0.0002,
+      K_mix 0.0121/0.0021/0.0008, bar level (+1.14 vs 1.17), paired +0.99 SE 0.23 worse (2.7x), worse also in ln(s/t) bins
+      0, 8, 11 and MSE; g g -> t t~ V/B 0.00085/0.00051/0.00012, K_mix 0.0015/0.0003/0.0006, bar level (+0.56 vs 1.04), paired
+      +0.42 SE 0.32 level. Outcome by the passed bar: level on all three; switching the K terms off in the bulk does not make
+      K help, and on Z Z it still costs ~2.7x. Figure figs/m2m_med_vs_D_uubar_ddbar_qcdborn_nlo.png.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
