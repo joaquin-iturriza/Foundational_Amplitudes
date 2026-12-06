@@ -38303,6 +38303,19 @@ entries:
       error of each bias (std(u)/sqrt N); 1e5 events <- the passed slide-11 design (D571, D575); MLP reference <- D803 ('mlp
       log invariants'), our three seeds on the same events, with Bakar's email line 22 (D786) beside; 3 combined statistical
       errors <- the measured statistical errors of the two biases.
+    passed_at: '2026-12-06T23:28:30+00:00'
+    reviewer: 'Re-check after FIX (2026-12-06T23:28 design). All three points fixed: (1) D803''s MLP on log invariants is
+      now a matched arm, retrained on CPU at its recorded recipe (weights never saved), seeds 0-2, predicting the same events,
+      its KIT scores checked against kit_fig_mlp_reruns.json first; bar (c) is against the MLP seeds on the same events by
+      3 combined statistical errors. (2) Outcome (a): negative beyond 3 statistical errors at both cuts and larger at 1e-4;
+      (b) uses the 3-error rule for both comparisons. (3) Targets 0.25/0.5/0.5 h from the 0.11 h slide-11 exact job plus the
+      predicts, MLP 0.5 h. Check 2: final A +2.5e-4 vs Maitre A -3.31e-3 at y 0.01 (kit_mc_test_final_A.json, 13x); Maitre
+      uugg -1.35e-3 +- 1.2e-4 (kit_mc_madgraph_ee_uugg.json), so Bakar''s -26%/-60% would be thousands of errors out. Check
+      3: statistical error of the mean ratio ~1e-4 at 0.01, ~1e-3 expected at 1e-4; training seeds per D315; MLP three seeds
+      give its spread. Disk: CC /sps 91 GB free (2026-12-07) against < 6 GB. Searched results.tex, the entry and site decisions
+      for overlap, y_cut/ycut/technical cut, Monte Carlo test, slide 11, unweighting, naive/reference MLP, MLP on log invariants,
+      Bakar: only the y 0.01 tests, cited in prior. Condition: kit_mlp_ladder --also-h5 (b7de9c8d0, branch kit-mlp-mc) merged
+      after its repo review before submission.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
