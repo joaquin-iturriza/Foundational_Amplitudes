@@ -82897,9 +82897,9 @@ entries:
       or drop JZ from the driver''s --sites for catcase'
     '8': FA-jeanzay-5c226baa FA-jeanzay-42d7e3d6 FA-jeanzay-d76b0556 (Daniel QN start-ups, running) FA-lxplus-cd964978 FA-lxplus-8f5b2258
       (Daniel pID start-ups, moved from JZ 1e5d732f/70bd643c by drive22)
-    '10': FA-lxplus-5aae3302 FA-lxplus-5becbb54 FA-lxplus-4cebfd93 FA-lxplus-8456cb8f (the catalog_v4 extension trials lr
-      0.00868 and 0.02571 for QN and pID; drive22 moved them from Jean Zay to lxplus 2026-12-06 10:10-10:11, the JZ copies
-      cancelled)
+    '10': 'E21156 repair: design-reviewer on the prebuild design, detach catcase_jz_sync (sync jeanzay to 099dc00a7), then
+      the CPU prebuild job (scripts/job_mmap_prebuild.sh, PREBUILD_ARGS from gen_catalog_case.py --prebuild-args v4_qn), then
+      drive22''s command again with --retry-failed ''.''; trials then FA-lxplus/jeanzay as the driver places them'
     '11': 'steps 8/10: Daniel''s lr-search start-ups (FA-jeanzay-5c226baa 42d7e3d6 d76b0556 1e5d732f 70bd643c) and the catalog_v4
       extension trials, then seeds 43/44 and their zero-shot reads (catcase_read); interp_read.py then reruns on all 12 reads
       (site run --job writes $SCRATCH/interp_read.json; bring home, commit, --redraw)'
@@ -83061,7 +83061,7 @@ entries:
     '7': '2026-12-03T04:34:34+00:00'
     '9': '2026-12-06T10:23:19+00:00'
     '8': '2026-12-06T10:21:20+00:00'
-    '10': '2026-12-06T10:21:19+00:00'
+    '10': '2026-12-06T18:45:17+00:00'
     '11': '2026-12-05T16:26:38+00:00'
     '12': '2026-12-06T03:58:59+00:00'
   brief_quotes:
