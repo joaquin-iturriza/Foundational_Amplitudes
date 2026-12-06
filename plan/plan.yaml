@@ -91326,6 +91326,19 @@ entries:
       plan target first. TF32-off V/B controls (lr_m2t_vb d4-d6, 18; lr_m3t_vb, 6 Part A bests at seed 42, @7847d2ab1) being
       submitted with evals (detach m2t_m3t_controls_submit2). site pick at ~03:20: CC 0 free GPUs, ~35 h queue, lxplus unverified
       (probe timeout), Jean Zay excluded (quota): results ~1.5 days out unless Jean Zay frees.'
+  - at: '2026-12-06T03:59:01+00:00'
+    text: '2026-12-06 ~05:15 UTC (owner a230012f2734acfa2). Step 14 part A read (kterms.py read @3e2a28fd4 -> data/kterms_read.json;
+      collect job ccj_c4d6a28eab74, 5000 test rows per pool, CC). Fit V/B = c + sum a_k U_k (bootstrap errors): KIT e+e- ->
+      t t~ R^2 0.99, c 0.78, a_coul 0.74(1), a_sud 1.29(0); V/B 20-46, U 24-44, all positive: U >> c, K tracks. Ours: u u~
+      -> d d~ R^2 0.82, c 2.91, a_dl 0.56(2), a_fwd -0.63(4), V/B < 0 in 38%, U always < 0 (-9 to -0.8); u u~ -> Z Z R^2 0.88,
+      c 6.43, a_fwd 1.26(1), V/B 2-22 > 0 while U is -3 in the bulk (K = 3.2 where V/B = 2.5); u u~ -> Z g R^2 0.88, c 0.42,
+      a_dl 0.77(1), V/B < 0 in 98%, U < 0 (K tracks |V/B|: (q84-q16)/2 of ln|V/B| 1.03 -> 0.54 with K); e+e- -> c c~ g R^2
+      0.94, c 16.8, a_dl 1.30(1), V/B < 0 in 27% (K widens 0.71 -> 1.22); g g -> t t~ R^2 0.19 (c 7.6, a_coul 1.16, a_sud
+      0.76): the only pool where U does not carry V/B. Reading: U''s terms are right in shape (V/B linear in U, R^2 0.82-0.94
+      on four of five of our pools), but V/B = c + aU with a process constant c of the size of U and a != 1, so V/B crosses
+      zero or sits away from |U|; K = sqrt(1+U^2) drops c and the sign, which only KIT (U >> c, U > 0) tolerates. Branches
+      (i)/(ii)/(iv) mixed per pool, g g -> t t~ (iii). Part B next: target forms on the truth (V/B - U, V/B - (c+aU) with
+      c, a per process, signed forms), then the trained test. Figure figs/kterms_vb_U.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
