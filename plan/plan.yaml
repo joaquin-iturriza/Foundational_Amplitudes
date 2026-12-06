@@ -88713,7 +88713,7 @@ entries:
     agent: aaf9ba915aa2d2510
     state: stopped
     since: '2026-12-06T05:08:41.636000+00:00'
-    state_at: '2026-12-06T05:52:01.284000+00:00'
+    state_at: '2026-12-06T06:01:17+00:00'
     context: 95638
     context_at: '2026-12-06T05:33:48+00:00'
   setup:
