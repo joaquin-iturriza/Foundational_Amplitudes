@@ -71932,6 +71932,15 @@ entries:
       misread SyntaxError as E19147-E19150 (supervisor find bug, fixed). All already requeued at 23:27 to CC (driver_state.json):
       0f75a9d4 2cecd905 fa9ffb10 1d9090fc 5117e291 818a088d 9997ea09 3921a3dd 65fea72a d0fb33df bb6d16a1 38bf9c6e. The 17th
       lost job, FA-jeanzay-4ce69a0b, is requeued as FA-ccin2p3-81efde21; its event had not come at 00:10.'
+  - at: '2026-12-06T03:55:38+00:00'
+    text: '2026-12-06 04:55. Step 32 done: Jean Zay WORK at 436,284/500,000 files (coordinator); site sync jeanzay FA at f4c1374c36
+      (first try hit a transient .git/HEAD.lock from a concurrent sync, gone on re-read); drivers zng123_lr_widen3/zng4_lr_widen3
+      stopped, restarted with --allow-jeanzay as zng123_lr_widen4 / zng4_lr_widen4 (same args, no retry flags). State: 51
+      of 128 trials observed (Z+1g LLoCa 8, slim 5; Z+2g 5, 3; Z+3g 2, 6; Z+4g 14, 8, of 16 each), 1 diverged (Z+3g LLoCa
+      lr 1.74e-2), 35 PENDING on CC (site poll). site pick FA --jobs 35 --hours 7 (00:40): CC first start ~368 h, batch done
+      ~613 h (100 of our jobs queued ahead; 36 over the submit cap); Jean Zay HELD (hours limit; A100 wait 140.8 h); lxplus
+      not verified (verify timed out, 0 GPU slots free, wait ~8.1 h). The searches cannot finish in their 48 h / 24 h wall
+      targets at this queue: a >2x overrun.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
