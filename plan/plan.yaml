@@ -91083,6 +91083,23 @@ entries:
     sources: 'Scope: D854; D839 searches at the short cells; D829 TF32 off; D824 budget (''If they are for each task less
       than 100 hours, or if there are free gpus, they just go''); D853 presentation. Bar: 2 SE of the paired mean, the measured
       noise of steps 2m and 15 above (SE 0.065-0.33).'
+    fix_at: '2026-12-06T14:53:32+00:00'
+    fix: 'Checks 0-11, 16-19 hold: the twelve configs are their V/B baseline searches with only the K_L flags and the TF32-off
+      pins added (diffed all twelve; TF32 off is D829/D830, stated); the measure and noise numbers match matched_step15.json
+      and matched_step15s.json (d d~ +0.43 SE 0.065, Z Z +0.25 SE 0.25, Z g -0.11 SE 0.08, c c~ g +0.16 SE 0.11) and matched_step2m.json
+      (Z Z +0.99 SE 0.23, 9 pairs); prior work confirmed (results.tex has no K_L, loop_line or c+aU work). What to fix: (1)
+      Trial count and cost (checks 4 and 12): the design says 8 trials for Z g and c c~ g, but sweep_config_lr_kfac_vbkl_scrvb_uubar_Zg_nlo_d5.yaml
+      has n_trials 16 and the widened lr window (0.000325-0.0325), copied from its baseline. That is right for best against
+      best, but the total is 48+48+32+24 = 152 trials, not 144. Restate the counts per cell and the GPU-h. (2) Layout and
+      finish time (check 12): state the submission layout (drive.py waves: 3 start-up, then the guided batches, for the 8-trial
+      and 16-trial cells), the sites, and when the 12 searches plus the 36 reruns finish. Check that against D839 (''The searches
+      should be in the shorter runs, so we can quickly get a result and decide''). (3) Disk (check 14): the design has no
+      disk line. Give the disk per trial and per rerun, read from step 15''s K_L runs or the Part C search trials (same setup),
+      and the free disk on each site that will take trials (site run <site> FA -- df -h). Show that the trials of one pool
+      open one shared memmap cache, from the cache key in the logs of two earlier trials on the same pool. (4) Step rate (check
+      15): the 0.1/0.15/0.25 h per d4/d5/d6 trial are described as step 15''s targets. Give the measured training time of
+      step 15''s K_L runs at those cells instead (same batch, pool and float32), so the time limits in the configs (15/15/18
+      min for d d~ and Z Z, 15/20/30 min for Z g and c c~ g) are shown to be enough.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
