@@ -91653,6 +91653,22 @@ entries:
       (m15_fill.sh) ~0.5 h. Disk: 2.2 MB a run dir, < 1 GB against Jean Zay''s free disk; no memmap cache.'
     sources: 'Scope: D854; D839 (searches at the short cells); D829 TF32 off; D824 budget; D853 presentation. Bar: 2 SE of
       the paired mean, the measured noise of steps 16-17''s paired reads on these cells (SE 0.16-0.43).'
+    passed_at: '2026-12-06T21:32:38+00:00'
+    reviewer: 'Step 20 rev 1 PASS. Configs: the 9 uncommitted search configs diffed against their V/B baselines (ltumk_shstd_scrvb_uubar_ZZ_nlo_d4-6,
+      lr_kfac_scrvb_uubar_Zg_nlo_d4-6): only sweep_name and fixed_params target_loop_subtract (U|line), target_loop_factor_forward,
+      soft_x0 0.7, allow_tf32 false (D829 default) and on Z Z diagram_skip_loop_lines false (the baselines'' pre-switch masks,
+      as step 17''s scrvbkl configs); lr window, batch-size choices, n_trials (16/16/16 Z Z, 8/16/8 Z g), n_startup 3, steps,
+      D_train, pools, HETEROSC unchanged = the same sweep as the control (feature rule). matched_runs.py 20u/20l/20s add no
+      overrides, bests from the arm''s own drive state. Check 2: matched_step16*.json @3bde01c38 bulk paired x (15 pairs):
+      Z Z T_U +0.583 SE 0.361, T_line +0.516 SE 0.262, Z g T_U -0.686 SE 0.156, T_line +0.135 SE 0.159; step 17 @58e202717
+      at the same 9 short pairs: Z Z SE 0.176, Z g SE 0.433, d d~ 0.134, c c~ g 0.086 - the measure moves by 0.3-0.75 with
+      the target. Check 3: 3 seeds x d4-d6 as step 17''s sibling cells; Z g''s 2 SE ~0.9 is weak and stated; more seeds are
+      Joaquin''s open question (step 18). Check 4: bars are 2 SE of the measured paired noise; the 0.25 SE cut only labels
+      a level read ''not resolved'' (step 16''s passed design), no action hinges on it. Check 5 searched: docs/results.tex
+      for subtract, V/B - U, vbsu, vbsl, scrvbsu, scrvbsl; plan loop_r steps 15-18 and dead ends; site decisions --project
+      FA for subtract, loop_r, D839, D854, seeds: no lr search of an additive target exists. Budget ~27 GPU-h under D824.
+      Noted, not failing: the V/B baseline searches predate D829 (TF32 possibly on), the controls are their bests rerun TF32
+      off, the same accepted asymmetry as step 17.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
