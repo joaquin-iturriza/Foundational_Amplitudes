@@ -12,6 +12,8 @@ import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BESTS = os.path.join(ROOT, "analysis/loop_transfer_uudd/data/vb_widened_bests.json")
 SEEDS = (42, 43, 44)
+KL = ["data.target_loop_factor=true", "data.target_loop_factor_forward=true", "data.target_loop_factor_soft_x0=0.7",
+      "data.target_loop_line=true"]
 STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step 5's control too
     "2": (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"),
           {"vb": [], "vbk": ["data.target_loop_factor=true", "data.target_loop_factor_forward=true"]}),
@@ -33,10 +35,19 @@ STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step
     "3": (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"),
           {"vb": [], "vbk": ["data.target_loop_factor=true"],
            "vbks": ["data.target_loop_factor=true", "data.target_loop_factor_soft_x0=0.7"]}),
+    # step 15 (step 14 part B, kterms_forms.json): K_L = sqrt(1 + (c + aU)^2), c and a fitted per process on its train
+    # rows, U with every term as part B read it (forward logs, soft current at x0 = 0.7), at each V/B cell's best HPs;
+    # controls lr_m5_vb (d d~) and lr_m2t_vb (Z Z, g g -> t t~), TF32 off; 15s reruns its V/B control at 3 seeds
+    "15": (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vbkl": KL}),
+    "15s": (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), {"vb": [], "vbkl": KL}),
+    # the TF32-off V/B controls of Z Z and g g -> t t~ at d7, d8 (lr_m2t_vb covers d4-d6)
+    "15c": (("uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vb": []}),
 }
 
 
-KONLY = {"2d": (8,), "3t": (4, 5, 6)}   # steps run at some D_train only (3t: the short cells first, D839)
+KONLY = {"2d": (8,), "3t": (4, 5, 6), "15c": (7, 8)}   # steps run at some D_train only (3t: the short cells first, D839; 15c: d7, d8)
+# runs that exist under another step's name with the same run line: 15s's V/B at seed 42 for d4-d6 is lr_m3t_vb_*_s42
+SKIP = {("15s", "vb", 42, 4), ("15s", "vb", 42, 5), ("15s", "vb", 42, 6)}
 SEEDS_OF = {"3t": (42,)}   # steps run at some seeds only
 
 
@@ -117,7 +128,7 @@ a = ap.parse_args()
 procs, arms = STEPS[a.step]
 os.makedirs(a.out, exist_ok=True)
 n = 0
-BEST_SRC = {"3": lambda: kfac_bests(a.only), "3t": lambda: kfac_bests(a.only),
+BEST_SRC = {"3": lambda: kfac_bests(a.only), "3t": lambda: kfac_bests(a.only), "15s": lambda: kfac_bests(a.only),
             "13": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbthr_*.yaml", "scrvbthr")}
 for b in (BEST_SRC[a.step]() if a.step in BEST_SRC else json.load(open(BESTS))):
     if b["arm"] != "scrvb" or b["target"] not in procs or (a.step in KONLY and b["k"] not in KONLY[a.step]):
@@ -126,6 +137,8 @@ for b in (BEST_SRC[a.step]() if a.step in BEST_SRC else json.load(open(BESTS))):
     steps = yaml.safe_load(open(os.path.join(ROOT, cfg)))["fidelity_schedule"]["t_steps"][0]
     for arm, ovr in arms.items():
         for s in SEEDS_OF.get(a.step, SEEDS):
+            if (a.step, arm, s, b["k"]) in SKIP:
+                continue
             name = "lr_m%s_%s_%s_d%d_s%d" % (a.step, arm, b["target"], b["k"], s)
             hp = ["training.lr=%r" % b["lr"], "training.batchsize=%s" % b["batchsize"], "seed=%d" % s] \
                 + ([] if a.step in BEST_SRC else ["data.diagram_skip_loop_lines=false"]) + ovr

@@ -285,6 +285,9 @@ def check_frozen_target_over_born(stats, data_cfg, ft, own):
     _sws, _swc = loop_switch(stats.get("target_loop_factor_switch", False)), loop_switch(data_cfg.get("target_loop_factor_switch", False))
     assert own or _sws == _swc or (_vbk and not _sws), (
         f"frozen data stats were fitted with target_loop_factor_switch={_sws}, this run sets {_swc}")
+    _lls, _llc = bool(stats.get("target_loop_line", False)), bool(data_cfg.get("target_loop_line", False))
+    assert own or _lls == _llc or (_vbk and not _lls), (
+        f"frozen data stats were fitted with target_loop_line={_lls}, this run sets {_llc}")
     assert own or _k_stats == _k_cfg or _vbk, (f"frozen data stats were fitted with target_loop_factor={_k_stats}, "
                                                f"this run sets {_k_cfg} (a fine-tune onto V/B/K declares "
                                                f"fine_tune.target_switch=vbk)")
@@ -2065,6 +2068,8 @@ class AmplitudeExperiment(BaseExperiment):
                                           f"this run sets {_di_cfg}")
             check_frozen_target_over_born(stats, self.cfg.data, ft if ft_path is not None and not self.warm_start
                                           else None, _own)
+            # data.target_loop_line: the frozen run's own c, a per process (a fine-tune onto new processes fits its own)
+            self._loop_line = {k: list(v) for k, v in (stats.get("target_loop_line_fit") or {}).items()}
             _tp_stats = bool(stats.get("target_propagators", False))
             _tp_cfg = bool(self.cfg.data.get("target_propagators", False))
             assert _own or _tp_stats == _tp_cfg, (
@@ -2188,6 +2193,8 @@ class AmplitudeExperiment(BaseExperiment):
         if _porder != "none":
             LOGGER.info(f"particle_order={_porder}: identical outgoing particles ordered "
                         f"{'by p.P descending' if _porder == 'pdotP' else 'at random'} (multiplicity_extrap)")
+        assert not bool(self.cfg.data.get("target_loop_line", False)) or bool(self.cfg.data.get("target_loop_factor", False)), \
+            "data.target_loop_line rebuilds K: it needs data.target_loop_factor=true"
         _reshift = None
         if bool(self.cfg.data.get("reshift_mass_scheme", False)):
             from tools.unshift_pools import _shifted_entries
@@ -2229,11 +2236,26 @@ class AmplitudeExperiment(BaseExperiment):
                         # plan loop_r (D805): V/B over K = sqrt(1 + U^2), U the closed-form one-loop logs (loop_factor.py)
                         # a Born with several colour structures reads its colour-correlated Borns (plan loop_r step 8)
                         _cc_legs, _cc = self._cc_born_of_pool(paths[role][name], amplitudes.shape[0])
+                        _parts = {} if bool(self.cfg.data.get("target_loop_line", False)) else None
+                        self._loop_line = getattr(self, "_loop_line", None) or {}
                         _loopK = loop_factor(particles, pdg_ids,
                                              soft_x0=self.cfg.data.get("target_loop_factor_soft_x0", None),
                                              forward=bool(self.cfg.data.get("target_loop_factor_forward", False)),
                                              switched=loop_switch(self.cfg.data.get("target_loop_factor_switch", False)),
-                                             cc=_cc, cc_legs=_cc_legs)[:, None]
+                                             cc=_cc, cc_legs=_cc_legs, parts=_parts)[:, None]
+                        if _parts is not None:
+                            # data.target_loop_line (plan loop_r step 14 part B): K_L = sqrt(1 + (c + a U)^2), c and a
+                            # the least-squares line of V/B on U over this process's train rows (truth read
+                            # kterms_forms.json: V/B = c + a U with c ~ U and a != 1, which sqrt(1 + U^2) drops)
+                            _U = sum(np.broadcast_to(np.asarray(v, np.float64), (len(particles),)) for v in _parts.values())
+                            if role == "train" and name not in self._loop_line:   # frozen stats keep theirs
+                                _A = np.column_stack([np.ones(len(_U)), _U])
+                                self._loop_line[name] = [float(v) for v in
+                                                         np.linalg.lstsq(_A, amplitudes[:, 0], rcond=None)[0]]
+                            assert name in self._loop_line, f"data.target_loop_line: {name} has no train rows to fit c, a on"
+                            _c, _a = self._loop_line[name]
+                            _loopK = np.sqrt(1 + (_c + _a * _U) ** 2)[:, None]
+                            LOGGER.info(f"target_loop_line: {role} {name}: c {_c:.4g} a {_a:.4g}")
                         amplitudes = amplitudes / _loopK
                         LOGGER.info(f"target_loop_factor: {role} {name}: K min {_loopK.min():.4g} median "
                                     f"{np.median(_loopK):.4g} max {_loopK.max():.4g} over {len(_loopK)} rows")
@@ -3640,6 +3662,8 @@ class AmplitudeExperiment(BaseExperiment):
                 "target_loop_factor_soft_x0": self.cfg.data.get("target_loop_factor_soft_x0", None),
                 "target_loop_factor_forward": bool(self.cfg.data.get("target_loop_factor_forward", False)),
                 "target_loop_factor_switch": loop_switch(self.cfg.data.get("target_loop_factor_switch", False)),
+                "target_loop_line": bool(self.cfg.data.get("target_loop_line", False)),
+                "target_loop_line_fit": dict(getattr(self, "_loop_line", {}) or {}),
                 "signedlog_scale_shift": self._signedlog_scale_shift(),
                 "target_physics_factor": bool(self.cfg.data.get("target_physics_factor", False)),
                 "target_physics_dim_only": bool(self.cfg.data.get("target_physics_dim_only", False)),
