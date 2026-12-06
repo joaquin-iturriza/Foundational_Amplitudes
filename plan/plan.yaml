@@ -88495,6 +88495,11 @@ entries:
       alpha_s/2pi, sign, scheme: finite part, IR poles, mu_R, Coulomb/Sudakov forms), the process constant and V/B''s sign;
       (B) iterate K''s definition on the truth until the spread of the target falls on every pool; (C) the best K candidates
       trained against V/B at the V/B HPs (step 2/3 cells), then searched if level'
+    15: 'K_L trained test (step 14 part C, D854): data.target_loop_line (branch loop_line @4c34ee5f8), K_L = sqrt(1+(c+aU)^2)
+      with c, a fitted per process on train rows, against V/B at each V/B cell''s best HPs, d4-d6 (D839), seeds 42-44: matched_runs.py
+      --step 15 (d d~, Z Z, g g -> t t~; controls lr_m5_vb, lr_m2t_vb) and --step 15s (Z g, c c~ g, V/B control rerun at 3
+      seeds). Then merge, site sync, CPU launch-path check (Z Z d4 and c c~ g d4, 2 steps), site pick, submit 45 runs with
+      eval_delta, read with matched.py'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -90883,6 +90888,13 @@ entries:
       - 'a term or normalisation explains the failure and a revised K narrows the truth spread on our pools: train it (C)'
       - 'no K form narrows the spread: report per-term figures with what V/B''s non-universal part is, and the subtraction
         form V/B - U beside it'
+    15:
+      feeds: which K (R-like one-loop factor) to train one-loop pools on
+      if:
+      - 'K_L better than V/B (mean r < -mean s) on a pool: keep K_L there, d7/d8 cells to Joaquin under D839, then step 10''s
+        catalog extension'
+      - 'K_L level or worse on Z Z, Z g, c c~ g: the truth spread does not carry to training; next attempt the subtraction
+        target'
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
