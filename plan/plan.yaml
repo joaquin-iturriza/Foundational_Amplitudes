@@ -79954,9 +79954,9 @@ entries:
     decision: D835
   owner:
     agent: aa53f24d740e7e6ea
-    state: working
+    state: stopped
     since: '2026-12-06T02:47:57.809000+00:00'
-    state_at: '2026-12-06T10:19:51.704000+00:00'
+    state_at: '2026-12-06T10:23:47.367000+00:00'
     context: 159168
     context_at: '2026-12-06T04:04:34+00:00'
   findings:
@@ -88756,7 +88756,7 @@ entries:
     agent: aaf9ba915aa2d2510
     state: stopped
     since: '2026-12-06T05:08:41.636000+00:00'
-    state_at: '2026-12-06T10:29:45+00:00'
+    state_at: '2026-12-06T10:30:04.420000+00:00'
     context: 222013
     context_at: '2026-12-06T10:19:53+00:00'
   setup:
