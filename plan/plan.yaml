@@ -82845,9 +82845,10 @@ entries:
     '11': 'steps 8/10: Daniel''s lr-search start-ups (FA-jeanzay-5c226baa 42d7e3d6 d76b0556 1e5d732f 70bd643c) and the catalog_v4
       extension trials, then seeds 43/44 and their zero-shot reads (catcase_read); interp_read.py then reruns on all 12 reads
       (site run --job writes $SCRATCH/interp_read.json; bring home, commit, --redraw)'
-    '12': detach catcase_probe_read3 (site sync jeanzay after WORK quota freed, then interp_read.py @7239739e8 CPU job ccj_104aff8a71a3).
-      Then read it, bring $SCRATCH/interp_read.json home, --redraw, hand back interp_probes_<group>_v4 under one interpretive
-      text (D853)
+    '12': 'detach catcase_probe_read4: it re-reads the Jean Zay CPU job ccj_104aff8a71a3 (Slurm 1355541, interp_read.py with
+      per_probe, submitted --allow-stale on checkout ca0778d57 which holds d5217a0d4) once a minute and ends when the result
+      is in. Then bring $SCRATCH/interp_read.json home, --redraw, hand back interp_probes_<group>_v4 under one interpretive
+      text (D853)'
   handoff:
     state: '2026-12-05 ~17:15 (owner afedac6cf12512c3f, closing near the context limit). Step 11 (D834): catalog_v4 seed-42
       part complete for both embeddings (reads FA-jeanzay-99dbad58 QN, FA-jeanzay-8bfd7298 pID, HD5 re-reads FA-jeanzay-ec2fb3fb
@@ -83008,7 +83009,7 @@ entries:
     '8': '2026-12-05T12:35:55+00:00'
     '10': '2026-12-05T12:35:56+00:00'
     '11': '2026-12-05T16:26:38+00:00'
-    '12': '2026-12-06T03:52:11+00:00'
+    '12': '2026-12-06T03:58:59+00:00'
   brief_quotes:
   - text: The full priority is the storyline in the draft
     said_at: 2026-12-04T13:40
