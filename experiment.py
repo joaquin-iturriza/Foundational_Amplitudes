@@ -2070,6 +2070,10 @@ class AmplitudeExperiment(BaseExperiment):
                                           else None, _own)
             # data.target_loop_line: the frozen run's own c, a per process (a fine-tune onto new processes fits its own)
             self._loop_line = {k: list(v) for k, v in (stats.get("target_loop_line_fit") or {}).items()}
+            self._loop_sub = {k: dict(v) for k, v in (stats.get("target_loop_subtract_fit") or {}).items()}
+            assert stats.get("target_loop_subtract", None) == self.cfg.data.get("target_loop_subtract", None), (
+                f"frozen data stats were fitted with target_loop_subtract={stats.get('target_loop_subtract')}, "
+                f"this run sets {self.cfg.data.get('target_loop_subtract', None)}")
             _tp_stats = bool(stats.get("target_propagators", False))
             _tp_cfg = bool(self.cfg.data.get("target_propagators", False))
             assert _own or _tp_stats == _tp_cfg, (
@@ -2195,6 +2199,12 @@ class AmplitudeExperiment(BaseExperiment):
                         f"{'by p.P descending' if _porder == 'pdotP' else 'at random'} (multiplicity_extrap)")
         assert not bool(self.cfg.data.get("target_loop_line", False)) or bool(self.cfg.data.get("target_loop_factor", False)), \
             "data.target_loop_line rebuilds K: it needs data.target_loop_factor=true"
+        _sub = self.cfg.data.get("target_loop_subtract", None)
+        assert _sub in (None, "U", "line"), f"data.target_loop_subtract: {_sub} is not one of null, U, line"
+        assert not (_sub and bool(self.cfg.data.get("target_loop_factor", False))), \
+            "data.target_loop_subtract replaces K's division: set data.target_loop_factor=false"
+        assert not _sub or bool(self.cfg.data.get("target_over_born", False)), \
+            "data.target_loop_subtract subtracts from V/B: set data.target_over_born=true"
         _reshift = None
         if bool(self.cfg.data.get("reshift_mass_scheme", False)):
             from tools.unshift_pools import _shifted_entries
@@ -2223,7 +2233,7 @@ class AmplitudeExperiment(BaseExperiment):
                 amplitudes = data_raw[:, [-1]]
                 if _reshift is not None:
                     amplitudes = self._reshift_mass_scheme(paths[role][name], data_raw, amplitudes, *_reshift)
-                _loopK = None
+                _loopK = _loop_off = None
                 if bool(self.cfg.data.get("target_over_born", False)) and not self._tree_on_r(name):
                     # the one-loop virtual over its exact Born, event by event (plan virtual_over_born, D366; the KIT NLO
                     # protocol's V/B baseline): the Born is MadLoop's |M0|^2 on the same row, kept as the row-aligned
@@ -2231,19 +2241,46 @@ class AmplitudeExperiment(BaseExperiment):
                     # |pred/true - 1|) of V/B is that of the recombined V = (V/B) B, B being exact.
                     amplitudes = amplitudes / self._born_of_pool(paths[role][name], amplitudes.shape[0],
                                                                  loop_induced_ok=True)
-                    if (bool(self.cfg.data.get("target_loop_factor", False))
+                    if ((bool(self.cfg.data.get("target_loop_factor", False)) or _sub)
                             and "_loop_" not in os.path.basename(paths[role][name])):   # loop-induced: no Born, no K
                         # plan loop_r (D805): V/B over K = sqrt(1 + U^2), U the closed-form one-loop logs (loop_factor.py)
                         # a Born with several colour structures reads its colour-correlated Borns (plan loop_r step 8)
                         _cc_legs, _cc = self._cc_born_of_pool(paths[role][name], amplitudes.shape[0])
-                        _parts = {} if bool(self.cfg.data.get("target_loop_line", False)) else None
+                        _parts = {} if (bool(self.cfg.data.get("target_loop_line", False)) or _sub) else None
                         self._loop_line = getattr(self, "_loop_line", None) or {}
                         _loopK = loop_factor(particles, pdg_ids,
                                              soft_x0=self.cfg.data.get("target_loop_factor_soft_x0", None),
                                              forward=bool(self.cfg.data.get("target_loop_factor_forward", False)),
                                              switched=loop_switch(self.cfg.data.get("target_loop_factor_switch", False)),
                                              cc=_cc, cc_legs=_cc_legs, parts=_parts)[:, None]
-                        if _parts is not None:
+                        if _sub:
+                            # data.target_loop_subtract (plan loop_r step 16): T = V/B - O, O = U (the sum of U's terms)
+                            # or O = c + sum_k a_k U_k (least squares of V/B on each term over this process's train
+                            # rows, kept in the frozen stats); evaluation adds O back, so V = (T + O) B
+                            _Uk = np.column_stack([np.broadcast_to(np.asarray(_parts[k], np.float64), (len(particles),))
+                                                   for k in sorted(_parts)])
+                            if _sub == "U":
+                                _loop_off = _Uk.sum(axis=1)
+                            else:
+                                self._loop_sub = getattr(self, "_loop_sub", None) or {}
+                                if role == "train" and name not in self._loop_sub:   # frozen stats keep theirs
+                                    _n = train_keep or len(_Uk)   # only the rows the run trains on (as target_loop_line)
+                                    _A = np.column_stack([np.ones(_n), _Uk[:_n]])
+                                    self._loop_sub[name] = {"terms": sorted(_parts), "coef": [float(v) for v in
+                                                            np.linalg.lstsq(_A, amplitudes[:_n, 0], rcond=None)[0]]}
+                                assert name in self._loop_sub, f"data.target_loop_subtract=line: {name} has no train rows to fit on"
+                                _fit = self._loop_sub[name]
+                                assert _fit["terms"] == sorted(_parts), (name, _fit["terms"], sorted(_parts))
+                                _loop_off = _fit["coef"][0] + _Uk @ np.asarray(_fit["coef"][1:])
+                                LOGGER.info(f"target_loop_subtract: {role} {name}: c, a_k over {_fit['terms']}: "
+                                            f"{[round(v, 4) for v in _fit['coef']]}")
+                            _loop_off = _loop_off[:, None]
+                            amplitudes = amplitudes - _loop_off
+                            _loopK = None
+                            LOGGER.info(f"target_loop_subtract={_sub}: {role} {name}: offset min {_loop_off.min():.4g} "
+                                        f"median {np.median(_loop_off):.4g} max {_loop_off.max():.4g}; T median "
+                                        f"{np.median(amplitudes):.4g}, T < 0 on {float((amplitudes < 0).mean()):.3f}")
+                        elif _parts is not None:
                             # data.target_loop_line (plan loop_r step 14 part B): K_L = sqrt(1 + (c + a U)^2), c and a
                             # the least-squares line of V/B on U over this process's train rows (truth read
                             # kterms_forms.json: V/B = c + a U with c ~ U and a != 1, which sqrt(1 + U^2) drops)
@@ -2259,9 +2296,10 @@ class AmplitudeExperiment(BaseExperiment):
                             _c, _a = self._loop_line[name]
                             _loopK = np.sqrt(1 + (_c + _a * _U) ** 2)[:, None]
                             LOGGER.info(f"target_loop_line: {role} {name}: c {_c:.4g} a {_a:.4g}")
-                        amplitudes = amplitudes / _loopK
-                        LOGGER.info(f"target_loop_factor: {role} {name}: K min {_loopK.min():.4g} median "
-                                    f"{np.median(_loopK):.4g} max {_loopK.max():.4g} over {len(_loopK)} rows")
+                        if _loopK is not None:
+                            amplitudes = amplitudes / _loopK
+                            LOGGER.info(f"target_loop_factor: {role} {name}: K min {_loopK.min():.4g} median "
+                                        f"{np.median(_loopK):.4g} max {_loopK.max():.4g} over {len(_loopK)} rows")
                 if bool(self.cfg.data.get("target_times_beta", False)):
                     # kit_benchmark step 6 (Coulomb rise, target side): the one-loop virtual times the top pair's beta,
                     # which removes its exact O(alpha_s) Coulomb term's 1/beta (V/B -> C_F alpha_s pi / (2 beta) at
@@ -2296,6 +2334,8 @@ class AmplitudeExperiment(BaseExperiment):
                 }
                 if _loopK is not None:   # kept like R's factor (raw_amp x F, F = 1/K) so evaluation gives back V/B
                     store[(role, name)]["amp_factor"] = 1.0 / _loopK
+                if _loop_off is not None:   # data.target_loop_subtract: added back at evaluation (_raw)
+                    store[(role, name)]["amp_offset"] = _loop_off
                 _alp_in = bool(self.cfg.data.get("alphas_input", False))
                 if bool(self.cfg.data.get("target_physics_orders", False)) or _alp_in:
                     assert _alp_in or bool(self.cfg.data.get("target_physics_factor", False)), \
@@ -2533,6 +2573,7 @@ class AmplitudeExperiment(BaseExperiment):
         _alp_in = bool(self.cfg.data.get("alphas_input", False))
         role_alp = []        # per-event alpha_s (data.alphas_input)
         role_factor = []     # per-event target factor (data.target_propagators; 1 when off)
+        role_offset = []     # per-event additive target offset (data.target_loop_subtract; 0 when off)
         role_sign = []       # per-event sign target (1 for x >= 0), used by training.sign_head
         _near_w = float(self.cfg.training.get("sign_near_weight", 1.0) or 1.0) if getattr(self, "_sign_head", False) else 1.0
         _near_f = float(self.cfg.training.get("sign_near_factor", 10.0))
@@ -2550,6 +2591,7 @@ class AmplitudeExperiment(BaseExperiment):
             ev_offshell = []
             ev_thr = []
             ev_factor = []
+            ev_offset = []
             ev_sign = []
             P_of = []
             # preprocess_amplitude's bare isfinite assert names no pool: list every bad one first (extrap_explain E10201)
@@ -2585,6 +2627,8 @@ class AmplitudeExperiment(BaseExperiment):
                     self._order_row(proc_idx, amp_orders), (N, 1)))
                 amp_blocks.append(amp_prepd)
                 ev_factor.append(np.asarray(rec.get("amp_factor", np.ones_like(rec["raw_amp"])),
+                                            dtype=np.float64).reshape(-1))
+                ev_offset.append(np.asarray(rec.get("amp_offset", np.zeros_like(rec["raw_amp"])),
                                             dtype=np.float64).reshape(-1))
                 ev_sign.append((np.asarray(rec["raw_amp"]).reshape(-1) >= 0).astype(np.float32))
                 if role == "train" and _near_w > 1:
@@ -2656,6 +2700,7 @@ class AmplitudeExperiment(BaseExperiment):
             role_pid.append(pid[perm])
             role_order.append(order[perm])
             role_factor.append(np.concatenate(ev_factor, axis=0)[perm])
+            role_offset.append(np.concatenate(ev_offset, axis=0)[perm])
             role_sign.append(np.concatenate(ev_sign, axis=0)[perm])
             if _want_resarg:
                 role_resarg.append(np.concatenate(ev_resarg, axis=0)[perm])
@@ -2682,6 +2727,8 @@ class AmplitudeExperiment(BaseExperiment):
         self.all_order_labels = np.concatenate(role_order, axis=0).astype(np.float32, copy=False)
         self.all_amp_factor   = (np.concatenate(role_factor, axis=0)
                                  if getattr(self, "_target_factor_on", False) else None)
+        self.all_amp_offset   = (np.concatenate(role_offset, axis=0)
+                                 if self.cfg.data.get("target_loop_subtract", None) else None)
         if getattr(self, "_sign_head", False):
             # second target column: the sign; the per-process flag says where the sign loss
             # applies (the pools resolved to abslog, i.e. the sign-changing ones)
@@ -3667,6 +3714,8 @@ class AmplitudeExperiment(BaseExperiment):
                 "target_loop_factor_switch": loop_switch(self.cfg.data.get("target_loop_factor_switch", False)),
                 "target_loop_line": bool(self.cfg.data.get("target_loop_line", False)),
                 "target_loop_line_fit": dict(getattr(self, "_loop_line", {}) or {}),
+                "target_loop_subtract": self.cfg.data.get("target_loop_subtract", None),
+                "target_loop_subtract_fit": dict(getattr(self, "_loop_sub", {}) or {}),
                 "signedlog_scale_shift": self._signedlog_scale_shift(),
                 "target_physics_factor": bool(self.cfg.data.get("target_physics_factor", False)),
                 "target_physics_dim_only": bool(self.cfg.data.get("target_physics_dim_only", False)),
@@ -4049,6 +4098,7 @@ class AmplitudeExperiment(BaseExperiment):
         proc_preds = {}   # name -> {"train": (pred,truth,sig), "test": ..., "val": ...}
         proc_factor = {}  # name -> {split: (N,1) per-event target factor} (data.target_propagators)
         proc_sign = {}    # name -> {split: (N,2) [predicted, true] sign > 0} (training.sign_head)
+        proc_offset = {}  # name -> {split: (N,1) per-event additive target offset} (data.target_loop_subtract)
         def _raw(name, split, arr, which="truth"):
             """Raw-space |M|² from a standardized-log array: undo the transform, then divide
             the target factor out (data.target_propagators) and, with the sign head, apply the
@@ -4066,6 +4116,9 @@ class AmplitudeExperiment(BaseExperiment):
                 if which == "truth" or signed:
                     col = 1 if which == "truth" else 0
                     out = out * np.where(sg[:, col], 1.0, -1.0).reshape(out.shape)
+            O = proc_offset.get(name, {}).get(split)
+            if O is not None:   # data.target_loop_subtract: back to V/B = T + O
+                out = out + O.reshape(out.shape)
             return out
 
         loaders_by_split = [
@@ -4096,6 +4149,8 @@ class AmplitudeExperiment(BaseExperiment):
                 F = factors[self._split_indices[split]] if factors is not None else None
                 if F is not None:
                     assert F.shape[0] == pred.shape[0], (F.shape, pred.shape)
+                offs = getattr(self, "all_amp_offset", None)
+                O = offs[self._split_indices[split]] if offs is not None else None
                 for p, name in enumerate(names):
                     if name not in loader_dict:
                         continue
@@ -4106,11 +4161,15 @@ class AmplitudeExperiment(BaseExperiment):
                         pred[m], truth[m], sigmas[m] if sigmas is not None else None)
                     if F is not None:
                         proc_factor.setdefault(name, {})[split] = F[m].reshape(-1, 1)
+                    if O is not None:
+                        proc_offset.setdefault(name, {})[split] = O[m].reshape(-1, 1)
                     if signs is not None:
                         proc_sign.setdefault(name, {})[split] = signs[m]
         else:
             if getattr(self, "_sign_head", False) and self.proc_val_loaders:
                 raise NotImplementedError("the per-process evaluation loop does not carry the sign head")
+            assert getattr(self, "all_amp_offset", None) is None or not self.proc_val_loaders, \
+                "data.target_loop_subtract: the per-process evaluation loop carries no per-event offset (LLOCA_VAL=loop)"
             if getattr(self, "all_amp_factor", None) is not None and self.proc_val_loaders:
                 LOGGER.warning("target_propagators is on but the per-process evaluation loop carries "
                                "no per-event factor: raw-space metrics are on the modified target")
@@ -4140,6 +4199,11 @@ class AmplitudeExperiment(BaseExperiment):
                     F = factors[self._split_indices[split]]
                     assert F.shape[0] == pred.shape[0], (F.shape, pred.shape)
                     proc_factor.setdefault(name, {})[split] = F.reshape(-1, 1)
+                offs = getattr(self, "all_amp_offset", None)
+                if offs is not None:
+                    O = offs[self._split_indices[split]]
+                    assert O.shape[0] == pred.shape[0], (O.shape, pred.shape)
+                    proc_offset.setdefault(name, {})[split] = O.reshape(-1, 1)
                 if signs is not None:
                     proc_sign.setdefault(name, {})[split] = signs
                 # always through _raw: it inverts with this pool's own transform (a single
@@ -4216,6 +4280,8 @@ class AmplitudeExperiment(BaseExperiment):
                     extra = dict(pool_row=perm[:pred.shape[0]]) if perm is not None else {}
                     if sig is not None:          # HETEROSC: the per-event sigma, standardized units, for the pulls
                         extra["sigma"] = sig
+                    if proc_offset.get(names[0], {}).get(split) is not None:   # data.target_loop_subtract: raw_* = T + offset
+                        extra["offset"] = proc_offset[names[0]][split].ravel()
                     out = os.path.join(self.cfg.run_dir, f"preds_{split}.npz")
                     np.savez_compressed(out, pred=pred, truth=truth, raw_truth=raw_truth, raw_pred=raw_pred,
                                         process_id=np.zeros(pred.shape[0], int), names=np.array(names[:1]), **extra)
@@ -4231,6 +4297,8 @@ class AmplitudeExperiment(BaseExperiment):
                 extra = {}
                 if proc_sign:
                     extra["sign"] = np.concatenate([proc_sign[n][split] for n in have], axis=0)   # (N,2) [pred, true] > 0
+                if proc_offset:   # data.target_loop_subtract: raw_* = T + offset
+                    extra["offset"] = np.concatenate([proc_offset[n][split].ravel() for n in have])
                 if proc_preds[have[0]][split][2] is not None:   # HETEROSC: per-event sigma, standardized units
                     extra["sigma"] = np.concatenate([proc_preds[n][split][2] for n in have], axis=0)
                 np.savez_compressed(out, pred=pred, truth=truth, raw_truth=raw_truth,
