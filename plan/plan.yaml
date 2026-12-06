@@ -88776,6 +88776,13 @@ entries:
     why: 'W_2mt pooled mean r -0.62 against seed spread 0.68: level by the passed bar, although the input lowers the window
       error at every D (3.3x at 10^4); bulk level'
     at: '2026-12-05T18:12:28+00:00'
+  - tried: K_L = sqrt(1+(c+aU)^2), V/(BK_L), at its own lr-search bests (step 17), d4-d6, 3 seeds, on u u~ -> d d~, Z Z, Z
+      g, c c~ g
+    why: 'best against best: level on d d~ (x +0.10 SE 0.13) and Z g (+0.77 SE 0.43, 7x worse at d6), worse on Z Z (+0.62
+      SE 0.18) and c c~ g (+0.53 SE 0.086), matched_step17*.json @58e202717; the divisive forms (K, K_mix, K_L) never beat
+      V/B except K_L on g g -> t t~ at the V/B HPs. Next attempt: the additive subtraction (step 16 read V/B - U better on
+      d d~, Z g, c c~ g), its level arms searched'
+    at: '2026-12-06T21:24:18+00:00'
   asks:
   - ask: 'Scope: start an R-like loop target entry?'
     at: '2026-12-04T17:42:14+00:00'
