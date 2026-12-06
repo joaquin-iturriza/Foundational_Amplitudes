@@ -73,7 +73,8 @@ def tag(step, arm, proc, k, s):
         return f"{sw}__{best_trial(sw)}"
     st = STEPS[step].get("arm_step", {}).get(arm, step)
     t = f"runs__lr_m{st(proc, k, s) if callable(st) else st}_{arm}_{proc}_d{k}_s{s}"
-    return t + "_r2" if t[6:] in R2 else t
+    # step 15/15s K_L reruns at >= f8e7d1af6 (c, a fitted on the run's own train rows) live under _r2 dirs
+    return t + "_r2" if t[6:] in R2 or arm == "vbkl" else t
 
 
 # step 13 reruns resubmitted under new dirs: the quota-killed attempts' partial dirs blocked the old names
