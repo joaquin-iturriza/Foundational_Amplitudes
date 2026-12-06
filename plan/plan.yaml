@@ -90322,8 +90322,6 @@ entries:
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
-    '2': 'step 12''s float64 pairs (branch d: a K gain at float64 reruns step 2 at float64); the K-arm lr search itself held
-      by D838 (''You just said you were actively changing K, so what sense does it make to decide now to drop it or search.'')'
     '13': Jean Zay WORK file quota freed (kit_twoloop_data cleanup worker); then requeue the 8 quota-failed reruns d6_s42
       d6_s44 d7_s42/43/44 d8_s42/43/44 with their evals (m5_submit.sh GLOBS/STEP=13 SKIP='_d4_|_d5_|_d6_s43') plus an eval-only
       rerun of the completed d6_s43 run, whose eval failed unlogged on the same quota
@@ -90337,7 +90335,6 @@ entries:
     '10': '2026-12-05T00:44:17+00:00'
     '11': '2026-12-05T09:45:59+00:00'
     '12': '2026-12-05T18:13:19+00:00'
-    '2': '2026-12-05T17:01:37+00:00'
     '5': '2026-12-05T17:13:50+00:00'
     '13': '2026-12-05T22:26:52+00:00'
   targets:
