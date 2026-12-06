@@ -26,7 +26,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 TPL = "ltumk_shstd_{arm}vb{k16}_gg_ttbar_nlo_d{k}"
-PRE = "${PROJECT_DIR}/runs/%s/trial_0000/models/model_run0_best.pt"
+PRE = "${PROJECT_DIR}/runs/%s/trial_0000_r1/models/model_run0_best.pt"   # the parents reran into _r1 (run_trial.py:586-600) after the 2026-12-05 file-quota crash
 
 # tag: (dataset, a nominal sqrts window (its catalog Born's: names the pool only, the loader reads rows by index;
 # the file's own range stays out of git, D809), bulk_train, val = its last n, bulk_test, D grid)

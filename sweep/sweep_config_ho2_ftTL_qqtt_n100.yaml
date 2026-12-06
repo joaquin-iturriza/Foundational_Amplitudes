@@ -80,7 +80,7 @@ fixed_params:
   data.processes_file: ${PROJECT_DIR}/recipes/ho2_probe_qqtt.yaml
   data.train_subsample: 100
   fine_tune.lr_scale: 1.0
-  fine_tune.pretrained_path: ${PROJECT_DIR}/runs/ho2_pre_TL/trial_0000/models/model_run0_best.pt
+  fine_tune.pretrained_path: ${PROJECT_DIR}/runs/ho2_pre_TL/trial_0000_r1/models/model_run0_best.pt
   fine_tune.target_stats: parent_shared
   fine_tune.offshell_stats: parent
 range_extension:
