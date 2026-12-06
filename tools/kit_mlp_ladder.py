@@ -143,6 +143,9 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--n-train", type=int, default=100000)
     ap.add_argument("--runs", default=os.path.join(ROOT, "runs", "kit_mlp"))
+    ap.add_argument("--also-h5", nargs="*", default=[], help="Monte Carlo samples (tools/kit_mc_madgraph.py gen: "
+                    "mc/events/momenta): the trained MLP also predicts them, into <sample dir>/pred/<run>/predictions.h5 "
+                    "(mc/events/<log10 target>), where kit_mc_madgraph.py metrics reads every model (kit_benchmark step 27)")
     a = ap.parse_args()
     import h5py
     import torch
@@ -177,6 +180,23 @@ def main():
                 # log10 pred in the file's target: its truth plus the residual (exact for the stripped constant)
                 w[f"{split}/{st}/{lname}"] = t[f"{split}/{st}"][lname][:] + (z + off - np.log10(r[:, -1]))
     json.dump(dict(cfg, arm=a.arm, seed=a.seed, n_train=a.n_train, steps=steps, s0=s0), open(os.path.join(rd, "mlp.json"), "w"))
+    if a.also_h5:
+        assert cfg["target"] == "plain" and cfg["features"] in ("log", "raw", "mom"), "MC predict: an arm whose inputs need only momenta"
+        assert kh.strip_factor(json.loads(h5py.File(src, "r").attrs["metadata"]), a.target) == 1, "MC predict: tree targets only"
+        # read as the scored path reads (stratum_rows: beams reordered by beam_perm, as in training); replayed on
+        # bulk_test against the predictions just written (the reviewer's e+ e- swap case, 2026-12-07)
+        zof = lambda pth, sp, st: f_pred((featurize(mom(r := kh.stratum_rows(a.file, a.target, sp, st, pth)), s0,
+                                                    cfg["features"], mass, r) - mx) / sx) * sy + my
+        with h5py.File(path, "r") as w:
+            dz = float(np.max(np.abs(zof(src, "bulk_test", "bulk") - w[f"bulk_test/bulk/{lname}"][:])))
+        assert dz < 1e-6, f"MC predict path differs from the scored one on bulk_test by {dz}"
+    for smp in a.also_h5:
+        z = zof(smp, "mc", "events")
+        po = os.path.join(os.path.dirname(os.path.abspath(smp)), "pred", os.path.basename(rd))
+        os.makedirs(po, exist_ok=True)
+        with h5py.File(os.path.join(po, "predictions.h5"), "w") as w:
+            w[f"mc/events/{lname}"] = z
+        print(f"MLP_MC {smp}: {len(z)} events -> {po}")
     from tools.kit_predict import evaluate
     evaluate(a.file, path, out)
     print("MLP_DONE " + rd)
