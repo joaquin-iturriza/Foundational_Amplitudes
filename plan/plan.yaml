@@ -80806,6 +80806,15 @@ entries:
       also hold only the pre-79c1f0257 catalog_v4 derived-inputs cache (feat_e8b843c9 under fec6993b50a78cdd8b31c256), so
       the v4 retries would fail there as on Jean Zay; prebuilds FA-ccin2p3-705ae880 and an lxplus one (detach catcase_lx_prebuild)
       build feat_14380e64f48c589d0aeb228a first. Cause of the Jean Zay slowdown not found (not checked: node-local staging).'
+  - at: '2026-12-06T21:22:49+00:00'
+    text: '2026-12-06 22:20 (owner aa53f24d740e7e6ea): E21156 repaired on CC: catalog_v4 derived-inputs cache feat_14380e64f48c589d0aeb228a
+      built by FA-ccin2p3-705ae880 (job_mmap_prebuild.sh @099dc00a7, PREBUILD_ARGS from gen_catalog_case.py --prebuild-args
+      v4_qn) in <=24 min incl. queue (meta.json, logF.npy 0.88 GB, osh.npy 1.77 GB). Lr-search driver relaunched CC-only (detach
+      catcase_lr_fullT_drive24, drive22''s command with --sites ccin2p3 --retry-failed ''.'' --retry-lost, no Jean Zay: step
+      9; no lxplus: its checkout holds 226 modified tracked files, Joaquin asked). Requeued: catalog_v4 QN and pID trials
+      3-5 (hp0757, hp2025, hp0670); Daniel QN trials 0-2 (hp1860, hp0353, hp1333; Jean Zay TIMEOUT) and Daniel pID trials
+      1-2 (hp0353, hp1333; cancelled on Jean Zay at 9 of 100 validations, ~22 min per 1341 steps). 11 trials x ~8.7 GPU-h
+      each: same trials as the passed step-8/10 design, no new work. CC showed 0 free GPUs and ~51 h queue wait at 19:12.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
