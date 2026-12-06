@@ -90886,6 +90886,54 @@ entries:
       both; 15s = 3t lines; TF32 off by default @worktree); c and a fitted per process on train rows only (experiment.py diff,
       assert on val/test); HETEROSC; same test events; prior covers steps 2, 3, 12, 2d (searched results.tex for loop_line,
       K_L, c+aU, least-squares line, kterms: none there).'
+  - at: '2026-12-06T04:23:00+00:00'
+    question: 'Rev 2 after the design reviewer''s FIX (read cannot resolve the expected effect; level branch; counts; times;
+      disk; provenance) and the repo-reviewer''s scope block (d4-d6 not authorised for matched runs). Step 15 (D854; Joaquin
+      2026-12-06: ''Still, there is clearly something lt working with the K factor, you need to investigate kt and iterate
+      to get something that works''): does K_L = sqrt(1+(c+aU)^2), c and a the least-squares line of V/B on U fitted per process
+      on its train rows (data.target_loop_line, branch loop_line @333afa7d7, c and a kept in the frozen stats), beat plain
+      V/B when trained, at each V/B cell''s best HPs, on med|ln(V_pred/V_true)| in the bulk test? K_L is the one part-B form
+      whose target spread is narrower than V/B''s on all six pools beyond error, KIT''s gain kept.'
+    prior: 'Part B truth read @e0a9588c6 (analysis/loop_r/kterms.py forms -> data/kterms_forms.json): (q84-q16)/2 of ln|T|
+      V/B -> V/(BK_L): KIT 0.301 -> 0.056, g g -> t t~ 0.396 -> 0.354, d d~ 0.928 -> 0.859, Z Z 0.507 -> 0.310, Z g 1.012
+      -> 0.562, c c~ g 0.696 -> 0.433 (bootstrap errors 0.004-0.024). Proxy ratio K_L/V/B Z Z 0.58, Z g 0.70, c c~ g 0.79,
+      d d~ 0.98, g g 0.94; proxy verdict agrees with 5 of 6 trained K pairs, understates KIT (-0.90 vs -1.48 trained) and
+      misses Z Z''s loss. Precedent against: on Z g, step 3''s K narrowed the truth as much (1.012 -> 0.533) and trained level
+      by the old bar (r -0.20, s 0.62). Trained K: step 2 (matched_step2.json), step 3 Part B (matched_step3.json), step 12
+      KIT ladder, step 2d. Searched docs/results.tex for loop_line, K_L, c+aU, kterms: none.'
+    measure: 'Per process: the paired ln ratio x = ln(med_KL / med_VB) of med|ln(V_pred/V_true)| on the bulk test for each
+      (D, seed) pair, D = d4..d8, seeds 42-44 (15 pairs), its mean and standard error sd/sqrt(15); also the old bar (mean
+      r over D of 3-seed medians against mean of the larger seed spread s) beside it, per-region errors (sqrt(s_hat); x_g
+      on c c~ g), train error, val_loss_no_reg curves. Checkpoint selection on val_loss_no_reg.'
+    check: 'The paired read resolves effects the old bar cannot, shown on existing runs (matched_step2/3.json, 15 pairs each):
+      Z Z K vs V/B mean 0.98 SE 0.28 (old bar 0.95 vs 1.05: level), c c~ g K 0.28 SE 0.13 (old 0.24 vs 0.50), Z g K -0.17
+      SE 0.14, d d~ 0.01 SE 0.20, g g -0.26 SE 0.20. Expected K_L effect (proxy scaled by KIT''s trained/proxy 1.6): Z Z -0.87,
+      Z g -0.58, c c~ g -0.38, d d~ and g g ~0: against 2 SE of 0.56, 0.28, 0.26 (step 2/3 SEs) all three resolve. CPU launch-path
+      check (site run --job, 2 steps, Z Z d4 and c c~ g d4 with the KL overrides): composition, ''target_loop_line: train/val/test
+      ... c a'' log lines (val/test reuse the train line), forward/backward, eval_delta writes preds_*.npz.'
+    fixed: 'V/B best HPs per cell: d d~, Z Z, g g -> t t~ from vb_widened_bests.json (data.diagram_skip_loop_lines=false),
+      Z g, c c~ g from the lr_kfac V/B searches (kfac_bests); each config''s steps (d4 2816, d5 4576, d6 8000, d7/d8 16000),
+      D, pools, HETEROSC, float32, TF32 off (D829 default). U as part B read it: forward on, soft current x0 0.7, unswitched.
+      Run lines: analysis/loop_r/matched_runs.py --step 15 (K_L: d d~, Z Z, g g), 15s (K_L and V/B: Z g, c c~ g; V/B seed
+      42 at d4-d6 skipped, it is lr_m3t_vb_*_s42), 15c (V/B controls Z Z, g g at d7/d8).'
+    control: 'Plain V/B at the same HPs, D, steps and seeds, TF32 off: d d~ lr_m5_vb_* (d4-d8, trained, TF32 off per step
+      5''s design); Z Z, g g lr_m2t_vb_* d4-d6 (on CC: the read waits on them) + lr_m15c_vb_* d7/d8 (new); Z g, c c~ g lr_m3t_vb_*_s42
+      d4-d6 + lr_m15s_vb_* (new).'
+    seeds: 42, 43, 44, every arm and cell (as step 2)
+    outcome: 'Per process: YES (K_L better) when mean x < -2 SE; NO (worse) when mean x > 2 SE; else level. YES: K_L kept
+      on that pool; step 10''s catalog extension designs on it, and the subtraction form is tried only where K_L stays level.
+      NO or level at the V/B best HPs is not yet a failure (feature rule, step 14 (C) ''then searched if level''): the same
+      single-fidelity DyHPO lr search for the K_L arm at d4-d6 first (D839), best against best, designed after this read;
+      the subtraction form (step 16) designed in parallel. Each outcome reaches Joaquin with its figures under one interpretive
+      text (D853). Count: 75 K_L + 24 (15s V/B) + 12 (15c) = 111 runs, each with eval_delta. Wall target per D from steps
+      at 0.0772 s a step (FA-jeanzay-aca955b8, d8; the batch''s first jobs re-read it) plus sigma fit and eval: d4 0.1 h,
+      d5 0.15, d6 0.25, d7/d8 0.45 h; limits 00:30 (d4-d6), 01:00 (d7/d8). Cost 19x0.1 + 19x0.15 + 19x0.25 + 27x0.45 x2 =
+      ~34 GPU-h, under D824/D825 (100 GPU-h per task). site pick (2026-12-06): Jean Zay takes the batch in one wave (~0.5
+      h), CC at its submit cap. Disk: estimate ~0.1 GB a run (checkpoints + preds of the test rows), ~11 GB, read against
+      the site''s free disk at submission.'
+    sources: 'Scope: D854; D824/D825 budget; D839 applies to searches only (the K_L lr search of the level branch); D829 TF32
+      off; D853 presentation. Read: paired mean with 2 standard errors (a ~95% convention), its noise measured on steps 2/3
+      above. Truth: kterms_forms.json @e0a9588c6. Step time: finding 2026-12-05T12:04.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
