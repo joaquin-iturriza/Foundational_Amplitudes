@@ -88607,10 +88607,11 @@ entries:
     - ccj_17f1ee9dfc09
     - ccj_451d9f893edb
     - ccj_85dd72949ed7
-    commit: db19c972c
+    commit: 37e86ba95
     paths:
     - analysis/loop_r/check_k_readout.py
     - analysis/loop_r/chunks_cc
+    - analysis/loop_r/chunks_check/m16_cpucheck.sh
     - analysis/loop_r/curves.py
     - analysis/loop_r/data/kit_ladder_step12.json
     - analysis/loop_r/data/kit_zoom_vbk.json
@@ -88625,6 +88626,7 @@ entries:
     - analysis/loop_r/limits.py
     - analysis/loop_r/matched.py
     - analysis/loop_r/matched_runs.py
+    - analysis/loop_r/sub_check.py
     - diagram_graphs.py
     - loop_factor.py
     - scripts/job_config_smoke.sh
