@@ -90396,6 +90396,7 @@ entries:
       rerun of the completed d6_s43 run, whose eval failed unlogged on the same quota
     '3': detached driver lr_kfac_partC_drive (Part C, 20 K-arm lr searches, ~/.local/share/ccorch/detached/20261206-031925_lr_kfac_partC_drive.log);
       its end is a site event
+    '2': the design reviewer on the K_mix search design (2026-12-06 ~03:25), then the CPU launch-path check of K_mix
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -90409,6 +90410,7 @@ entries:
     '5': '2026-12-05T17:13:50+00:00'
     '13': '2026-12-05T22:26:52+00:00'
     '3': '2026-12-06T02:21:00+00:00'
+    '2': '2026-12-06T02:21:34+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
