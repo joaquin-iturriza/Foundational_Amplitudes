@@ -31209,6 +31209,16 @@ entries:
       outside it rises to ~8 at beta 1e-4 and ~1.5 at sqrt(s)=50 TeV for V/B, LLoCa 0.4 at both. (figures: analysis/kit_benchmark/figs/rerun_final/vb_lr/finalvb_lr_ee_tt_virt_finite_bulk_beta,
       analysis/kit_benchmark/figs/rerun_final/vb_lr/finalvb_lr_ee_tt_virt_finite_sudakov_sqrts, analysis/kit_benchmark/figs/rerun_final/vb_lr/finalvb_lr_ee_tt_virt_finite_threshold_beta,
       .png/.pdf)'
+  - at: '2026-12-06T14:13:08+00:00'
+    text: '2026-12-06 ~15:20 E20584 (8 lxplus jobs IDLE 5 h): condor_q -better-analyze 13297363 (kit_final_ttvirt hp1975)
+      and 13297366 (catcase hp0757): Requirements = Hostgroup bi/condor/gridworker/gpu && AFS && AlmaLinux9 && GPU name in
+      A100|V100|T4|H100|H200 && Memory/Cpus/GPUs >= request; nothing malformed. condor_status over the GPU hostgroup: every
+      GPU is Claimed; Unclaimed slots are partitionable leftovers with GPUs=0 (V100 4000 MB / 0 CPUs, A100 100 GB / 0 GPUs).
+      So no requirement is wrong: lxplus has no free GPU, and the kit trials ask 12 GB/4 CPUs, the catcase ones 42 GB/14 CPUs
+      (0 match, 47 if drained). The two kit_benchmark trials (FA-lxplus-c1bea5fc hp0403, FA-lxplus-46249f45 hp1975) are drive.py
+      kit_final_ttvirt''s (pid 3017469, sites ccin2p3 lxplus), moved there 10:03 on site pick''s ''lxplus wait ~30 min'' although
+      it printed ''0 fit 11G/4cpu''; the driver re-places them after its 12 h stay (STAY_S, ~22:03). The other 6 are catalog_case''s
+      catcase_*_fullT trials (D833: after every other entry''s jobs), left to that entry.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '26': FA-ccin2p3-493cb709 FA-ccin2p3-b616464c FA-ccin2p3-a6afa204 FA-ccin2p3-26fa9c23 FA-ccin2p3-0b56298f FA-ccin2p3-c8db722f
