@@ -91221,7 +91221,9 @@ entries:
     '15': read done (findings 2026-12-06); its branches are steps 16 and 17
     '16': 'design by this owner on its next wake, in parallel with step 17 (step 15 read: level/NO on d d~, Z Z, Z g, c c~
       g)'
-    '17': design by this owner on its next wake (step 15 figures handed back first)
+    '17': 'design-reviewer a3474d3ecadc2a079 re-checking step 17 rev 1 (recorded ~16:55 UTC); on PASS: drive.py over the 12
+      configs sweep/sweep_config_{ltumk_shstd_scrvbkl,lr_kfac_vbkl_scrvb}_*_d{4,5,6}.yaml --item loop_r --allow-jeanzay, then
+      36 best reruns (matched_runs.py) and read'
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -91239,7 +91241,7 @@ entries:
     '14': '2026-12-06T03:59:26+00:00'
     '15': '2026-12-06T14:28:08+00:00'
     '16': '2026-12-06T14:28:06+00:00'
-    '17': '2026-12-06T14:28:04+00:00'
+    '17': '2026-12-06T14:59:03+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
