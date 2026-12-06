@@ -88479,7 +88479,7 @@ entries:
     agent: acef848cd05b4d817
     state: working
     since: '2026-12-06T08:31:51.420000+00:00'
-    state_at: '2026-12-06T08:31:51.420000+00:00'
+    state_at: '2026-12-06T09:06:37.457000+00:00'
     context: 153935
     context_at: '2026-12-06T09:06:36+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
@@ -88743,7 +88743,7 @@ entries:
     agent: aaf9ba915aa2d2510
     state: stopped
     since: '2026-12-06T05:08:41.636000+00:00'
-    state_at: '2026-12-06T09:01:13+00:00'
+    state_at: '2026-12-06T09:01:42.237000+00:00'
     context: 196105
     context_at: '2026-12-06T09:06:38+00:00'
   setup:
