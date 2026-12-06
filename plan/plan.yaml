@@ -92446,6 +92446,13 @@ entries:
       medians of med|ln(|V|_pred/|V|_true)| d4..d8. e+e- -> c c~ g: V/B 0.12/0.15/0.025/0.0066/0.0020, T_U 0.13/0.057/0.0089/0.0022/0.00089,
       T_line 0.14/0.086/0.019/0.0051/0.0011; T_U x -0.75 SE 0.12 YES (2.1x), T_line x -0.26 SE 0.075 YES (1.30x); no region
       worse. Figure analysis/loop_r/figs/m16s_med_vs_D_v4_epem_ccxg_nlo.png.'
+  - at: '2026-12-06T21:23:46+00:00'
+    text: '2026-12-06 (owner a4c170309d303dab7). Step 17 read, K_L = sqrt(1+(c+aU)^2) at its own single-fidelity lr-search
+      bests against V/B at the V/B search bests, d4-d6 (D839), seeds 42-44 (matched.py collect|read|plot --step 17/17s ->
+      data/matched_step17.json, matched_step17s.json @58e202717; 72 of 72 cells, 0 missing). Passed rule: paired mean x =
+      ln(med_KL/med_VB) over 9 (D, seed) pairs against 2 SE; 3-seed medians of med|ln(|V|_pred/|V|_true)| d4/d5/d6. u u~ ->
+      d d~: V/B 0.077/0.028/0.0027, K_L 0.070/0.026/0.0029; x +0.10 SE 0.13: level (at the V/B HPs it was worse, +0.43). Search
+      bests at 0.88/0.23/0.25 of the ln-lr window. Figure analysis/loop_r/figs/m17_med_vs_D_uubar_ddbar_qcdborn_nlo.png.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
