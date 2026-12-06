@@ -91075,7 +91075,19 @@ entries:
       FA-jeanzay-0bfd5fef FA-jeanzay-d1ab82aa FA-jeanzay-85358518 FA-jeanzay-ebc2e1c9 FA-jeanzay-60bc8785 FA-jeanzay-d8899104
       FA-jeanzay-6cd734b7 FA-jeanzay-5665d066 FA-jeanzay-be1032d4
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
-    '15': detach m15_kl_r2_fill (runs after m15_kl_r2_submit; prints MISSING_AFTER_FILL), then the 75 K_L _r2 eval run ids
+    '15': FA-jeanzay-345d34a0 FA-jeanzay-f4139db6 FA-jeanzay-e6d8d115 FA-jeanzay-465e98c8 FA-jeanzay-ded1bde8 FA-jeanzay-a0bc26aa
+      FA-jeanzay-39b9a3db FA-jeanzay-0e665e2d FA-jeanzay-d680754c FA-jeanzay-60d08e91 FA-jeanzay-171a6dc3 FA-jeanzay-ba0a3a5b
+      FA-jeanzay-c0b4d17d FA-jeanzay-aba6b7ec FA-jeanzay-e2e60b71 FA-jeanzay-0cabde1a FA-jeanzay-1289db95 FA-jeanzay-4c17bae5
+      FA-jeanzay-d9c921e2 FA-jeanzay-677879ba FA-jeanzay-4c442640 FA-jeanzay-78be66d4 FA-jeanzay-51e0a90f FA-jeanzay-fe5ac9d6
+      FA-jeanzay-be8004d6 FA-jeanzay-3d744575 FA-jeanzay-70c1658d FA-jeanzay-1cf3b24b FA-jeanzay-f00007f1 FA-jeanzay-7965459e
+      FA-jeanzay-055c6635 FA-jeanzay-9d43411a FA-jeanzay-b228242c FA-jeanzay-7f2f75ee FA-jeanzay-a65b041f FA-jeanzay-8a1113db
+      FA-jeanzay-5e9996b1 FA-jeanzay-c4724668 FA-jeanzay-c0fb1212 FA-jeanzay-0ec16adf FA-jeanzay-f59d2d0a FA-jeanzay-04faa057
+      FA-jeanzay-11daa1bb FA-jeanzay-91d19cf2 FA-jeanzay-7f943cb8 FA-jeanzay-b4173dfd FA-jeanzay-20842af3 FA-jeanzay-fe451cd0
+      FA-jeanzay-f64bf917 FA-jeanzay-58cc080f FA-jeanzay-c7c89753 FA-jeanzay-0ee2b636 FA-jeanzay-2449dd55 FA-jeanzay-ea6fb6be
+      FA-jeanzay-f2ecf7b8 FA-jeanzay-50827997 FA-jeanzay-4f471b71 FA-jeanzay-7c52cf83 FA-jeanzay-21bf4e10 FA-jeanzay-26dc5471
+      FA-jeanzay-6dad32a5 FA-jeanzay-a6da1f66 FA-jeanzay-4ae68f74 FA-jeanzay-85b96bdd FA-jeanzay-36af6d72 FA-jeanzay-8004e8d0
+      FA-jeanzay-cd24113e FA-jeanzay-6a67653a FA-jeanzay-b8541976 FA-jeanzay-f045e899 FA-jeanzay-d449667a FA-jeanzay-5ce8fe9a
+      FA-jeanzay-3c6062c2 FA-jeanzay-83dabba7 FA-jeanzay-c2ee665f
     '16': step 15
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
@@ -91092,7 +91104,7 @@ entries:
     '3': '2026-12-06T11:03:17+00:00'
     '2': '2026-12-06T12:06:06+00:00'
     '14': '2026-12-06T03:59:26+00:00'
-    '15': '2026-12-06T11:13:43+00:00'
+    '15': '2026-12-06T13:15:08+00:00'
     '16': '2026-12-06T05:22:09+00:00'
   targets:
   - batch: part1_read
