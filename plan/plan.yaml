@@ -88770,12 +88770,10 @@ entries:
     blocks_steps: &id002
     - 15
   owner:
-    agent: aaf9ba915aa2d2510
-    state: closed
-    since: '2026-12-06T05:08:41.636000+00:00'
-    state_at: '2026-12-06T10:34:56+00:00'
-    context: 251576
-    context_at: '2026-12-06T10:32:27+00:00'
+    agent: a7b26a452bae6cc16
+    state: working
+    since: '2026-12-06T10:52:47.077000+00:00'
+    state_at: '2026-12-06T10:52:47.077000+00:00'
   setup:
     lines:
     - text: 'Truth only, no model: the quantity read is V/B per event, the pool''s stored one-loop target (last column) over
