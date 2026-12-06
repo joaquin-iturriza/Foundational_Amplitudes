@@ -91378,6 +91378,19 @@ entries:
     sources: 'Scope: D854 (iterate on K until something works). Budget: D824. TF32: D829. Presentation: D853. Bar: 2 SE of
       the paired mean, the measured noise of step 15''s paired read on these cells (SE 0.065-0.25). Z Z seed count: the main
       session''s direction (2026-12-06), within D854''s investigation scope.'
+    fix_at: '2026-12-06T15:43:28+00:00'
+    fix: 'Seeds beyond the sibling cells (check 3, FA CLAUDE.md scope rule: ''more or fewer trials or seeds than the sibling
+      cells ... is my call, asked before the configs are made''): rev 2 gives u u~ -> Z Z seeds 45-49 (75 more runs, lr_m16z_*
+      @f07917f5f, ~24 GPU-h) for both subtraction arms and its V/B control, 8 seeds against the other three pools'' 3. No
+      words of Joaquin name these seeds: site decisions --project FA holds none on loop_r seeds (D854 is ''investigate kt
+      and iterate to get something that works''; the investigation clause covers configurations such as parents, inputs or
+      arms, not seed counts), and a main-session direction is not his decision. Fix: go back to rev 1''s layout (3 seeds on
+      every pool, 120 runs, Z Z read with its stated 0.51 resolution, a level Z Z read reported as not resolved), which passed;
+      and put the Z Z seeds to Joaquin as the question ''Z Z resolves only a factor 1.66 in the median at 3 seeds against
+      the proxy''s expected 0.69; do you want seeds 45-49 on Z Z for both subtraction arms and V/B (75 runs, ~24 GPU-h), bringing
+      its resolution to about 2 SE 0.31?'', recorded with plan ask. If his yes comes, rev 2''s lines and the 16zz read pass
+      as designed (paired seeds, SE 0.25 x sqrt(15/40) = 0.15 is a fair estimate). The rest of rev 2 (prior sentence fixed,
+      everything else as rev 1) holds.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
