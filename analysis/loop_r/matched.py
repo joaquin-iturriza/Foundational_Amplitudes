@@ -52,6 +52,12 @@ STEPS["17"] = {"procs": ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"), "arms": ("v
                "pairs": (("vbklo", "vb"),), "ks": (4, 5, 6), "arm_step": STEPS["15"]["arm_step"]}
 STEPS["17s"] = {"procs": ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), "arms": ("vb", "vbklo"),
                 "pairs": (("vbklo", "vb"),), "ks": (4, 5, 6), "arm_step": STEPS["15s"]["arm_step"]}
+# step 16 on Z Z at 8 seeds (42-44 as step 16, 45-49 from step 16z, arm and V/B control both)
+STEPS["16zz"] = {"procs": ("uubar_ZZ_nlo",), "arms": ("vb", "vbsu", "vbsl"), "pairs": (("vbsu", "vb"), ("vbsl", "vb")),
+                 "seeds": (42, 43, 44, 45, 46, 47, 48, 49),
+                 "arm_step": {"vb": lambda p, k, s: "16z" if s >= 45 else STEPS["15"]["arm_step"]["vb"](p, k, s),
+                              "vbsu": lambda p, k, s: "16z" if s >= 45 else "16",
+                              "vbsl": lambda p, k, s: "16z" if s >= 45 else "16"}}
 OUT = os.path.join(HERE, "data", "matched_step%s.json")
 # step 3 Part C (designs of 2026-12-05 01:39 and 2026-12-06 02:24): each K arm's lr-search best trial (seed 42, d4-d6,
 # D839) against Part A's V/B best rerun at TF32 off (lr_m3t_vb, seed 42); Part B's TF32-on V/B seed-42 run (lr_m3_vb)

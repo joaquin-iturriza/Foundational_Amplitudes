@@ -56,13 +56,16 @@ STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step
 # loop-line masks are in the search configs' fixed_params, so the arm adds no override
 STEPS["17"] = (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"), {"vbklo": []})
 STEPS["17s"] = (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), {"vbklo": []})
+# step 16's Z Z extra seeds (2 SE 0.51 at 3 seeds cannot resolve the proxy's ~0.37): both arms and their V/B control
+# at seeds 45-49, so every added seed is a (D, seed) pair
+STEPS["16z"] = (("uubar_ZZ_nlo",), {"vb": [], "vbsu": SU, "vbsl": SL})
 EXCL = set()   # (step, arm, process) not run
 
 
 KONLY = {"17": (4, 5, 6), "17s": (4, 5, 6), "2d": (8,), "3t": (4, 5, 6), "2m": (4, 5, 6), "15c": (7, 8)}   # steps run at some D_train only (3t: the short cells first, D839; 15c: d7, d8)
 # runs that exist under another step's name with the same run line: 15s's V/B at seed 42 for d4-d6 is lr_m3t_vb_*_s42
 SKIP = {("15s", "vb", 42, 4), ("15s", "vb", 42, 5), ("15s", "vb", 42, 6)}
-SEEDS_OF = {"3t": (42,)}   # steps run at some seeds only
+SEEDS_OF = {"3t": (42,), "16z": (45, 46, 47, 48, 49)}   # steps run at some seeds only
 
 
 def kfac_bests(only, glob_="sweep_config_lr_kfac_scrvb*.yaml", tag="scrvb"):
