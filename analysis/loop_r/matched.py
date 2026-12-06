@@ -34,14 +34,22 @@ STEPS = {"2": {"procs": ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nl
          # step 13, step 5's NO branch: the threshold arm at its own lr-search bests against the V/B arm at the V/B
          # search's bests (step 5's TF32-off lr_m5_vb runs): best against best
          "13": {"procs": ("uubar_ddbar_qcdborn_nlo",), "arms": ("vb", "vbthr"), "pairs": (("vbthr", "vb"),),
-                "arm_step": {"vb": "5"}}}
+                "arm_step": {"vb": "5"}},
+         # step 15 (K_L, data.target_loop_line) against V/B at the V/B bests, d4-d8; the V/B controls carry the names of
+         # the steps that trained them (arm_step may be a function of process, D and seed)
+         "15": {"procs": ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"), "arms": ("vb", "vbkl"),
+                "pairs": (("vbkl", "vb"),),
+                "arm_step": {"vb": lambda p, k, s: "5" if p.startswith("uubar_dd") else "2t" if k <= 6 else "15c"}},
+         "15s": {"procs": ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), "arms": ("vb", "vbkl"), "pairs": (("vbkl", "vb"),),
+                 "arm_step": {"vb": lambda p, k, s: "3t" if s == 42 and k <= 6 else "15s"}}}
 OUT = os.path.join(HERE, "data", "matched_step%s.json")
 W, N = (335.0, 355.0), ((295.0, 335.0), (355.0, 395.0))          # step 12: 2 m_t window and its neighbours (GeV)
 WC, NC = (585.0, 605.0), ((545.0, 585.0), (605.0, 645.0))        # its control, no internal threshold
 
 
 def tag(step, arm, proc, k, s):
-    return f"runs__lr_m{STEPS[step].get('arm_step', {}).get(arm, step)}_{arm}_{proc}_d{k}_s{s}"
+    st = STEPS[step].get("arm_step", {}).get(arm, step)
+    return f"runs__lr_m{st(proc, k, s) if callable(st) else st}_{arm}_{proc}_d{k}_s{s}"
 
 
 def dot(a, b):
@@ -99,8 +107,15 @@ def compare(cells, a, b, key):
     if not r:
         return None
     mr, ms = float(np.mean(r)), float(np.mean(sp))
+    # step 15's read (design rev 2): the paired ln ratio per (D, seed), its mean against 2 standard errors
+    x = [np.log(cells[a][k][key][s] / cells[b][k][key][s]) for k in KS
+         if cells.get(a, {}).get(k, {}).get(key) and cells.get(b, {}).get(k, {}).get(key)
+         for s in cells[a][k][key] if s in cells[b][k][key]]
+    pm, se = (float(np.mean(x)), float(np.std(x, ddof=1) / np.sqrt(len(x)))) if len(x) > 1 else (None, None)
     return {"mean_r": mr, "mean_s": ms, "n_D": len(r),
-            "verdict": f"{a} better" if mr < -ms else f"{a} worse" if mr > ms else "level"}
+            "verdict": f"{a} better" if mr < -ms else f"{a} worse" if mr > ms else "level",
+            "paired_mean": pm, "paired_se": se, "n_pairs": len(x),
+            "paired_verdict": None if pm is None else f"{a} better" if pm < -2 * se else f"{a} worse" if pm > 2 * se else "level"}
 
 
 def read(step):
