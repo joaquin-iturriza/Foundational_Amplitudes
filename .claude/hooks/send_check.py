@@ -973,6 +973,18 @@ def read_gate(ev, terms):
     return 0
 
 
+def forbidden_figs(files, root=None):
+    """Refusal lines for sent files whose basename matches a glob of .claude/forbidden_figs.txt (`<glob> D<n> <reason>`)."""
+    import fnmatch
+    try:
+        rows = [l.split(None, 2) for l in open(os.path.join(root or ROOT, ".claude", "forbidden_figs.txt"))
+                if l.strip() and not l.startswith("#")]
+    except OSError:
+        return []
+    return ["%s: forbidden by %s (%s)" % (f, r[1], r[2].strip() if len(r) > 2 else "")
+            for f in files for r in rows if len(r) > 1 and fnmatch.fnmatch(os.path.basename(f), r[0])]
+
+
 def evaluate(ev, terms, cwd):
     """2 and the refusals on stderr when a check read a violation for certain; else 0, the figure recorded, and the
     legend entries and notes (never blocking) given back as context."""
@@ -992,6 +1004,7 @@ def evaluate(ev, terms, cwd):
     fatal = [os.path.join(cwd, p) + ": file does not exist" for p in sent_files(ti, (".png",))
              if not os.path.exists(p if os.path.isabs(p) else os.path.join(cwd, p))]
     fatal += [l for l in bad if "no sibling .pdf" in l]
+    fatal += forbidden_figs(sent_files(ti))
     NOTES.extend(l for l in lg + bad if l not in fatal)
     if fatal:
         sys.stderr.write("send_check: " + "\n  ".join(fatal) + "\n")

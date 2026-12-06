@@ -28,6 +28,7 @@ Both change only under an exclusive lock (plan/plan.yaml.lock), written through 
                                           --holds-all makes the whole entry wait on the user (WHY: why nothing in
                                           it can move without the answer)
   plan withdraw <id> [--at TS] --decision D --why W [--set title|question|next=V]   the open question is settled by a decision
+  plan withdraw <id> [--at TS] --dropped W   the user rejected the question itself: closed with no decision, W recorded
                                           already in force (asked although D settles it): recorded in the ask
                                           history with D, why and when, the question cleared, a waiting entry back
                                           to running
@@ -3600,17 +3601,23 @@ def cmd_withdraw(a):
     bad = [k for k in sets if k not in SETTABLE]
     if bad:
         sys.exit("plan: cannot set %s here (settable: %s)" % (", ".join(bad), ", ".join(SETTABLE)))
-    if not re.fullmatch(r"D\d+", a.decision or ""):
-        sys.exit("plan: --decision takes a decision id, D<n>")
-    if len((a.why or "").strip()) < WITHDRAW_WHY_MIN:
-        sys.exit("plan: --why must say how %s settles the question, in at least %d characters" % (
-            a.decision, WITHDRAW_WHY_MIN))
-    dd = decision(a.decision)
-    if not dd:
-        sys.exit("plan: not withdrawn: %s is not in the decisions registry (site decisions --project %s)" % (
-            a.decision, PROJECT))
-    if not dd["in_force"]:
-        sys.exit("plan: not withdrawn: %s is no longer in force (site decisions --project %s)" % (a.decision, PROJECT))
+    dropped = (getattr(a, "dropped", None) or "").strip()      # --dropped: the user rejected the question itself
+    if dropped and a.decision:
+        sys.exit("plan: give --decision or --dropped, not both")
+    if dropped:
+        a.decision, a.why = "dropped", dropped
+    else:
+        if not re.fullmatch(r"D\d+", a.decision or ""):
+            sys.exit("plan: --decision takes a decision id, D<n>")
+        if len((a.why or "").strip()) < WITHDRAW_WHY_MIN:
+            sys.exit("plan: --why must say how %s settles the question, in at least %d characters" % (
+                a.decision, WITHDRAW_WHY_MIN))
+        dd = decision(a.decision)
+        if not dd:
+            sys.exit("plan: not withdrawn: %s is not in the decisions registry (site decisions --project %s)" % (
+                a.decision, PROJECT))
+        if not dd["in_force"]:
+            sys.exit("plan: not withdrawn: %s is no longer in force (site decisions --project %s)" % (a.decision, PROJECT))
     with transaction() as (d, st):
         e = entry(d, a.id)
         asks = e.get("asks") or []
@@ -3636,7 +3643,7 @@ def cmd_withdraw(a):
             return print("plan: %s's ask of %s withdrawn, settled by %s" % (a.id, a.at, a.decision))
         if e.get("status") == "waiting_user":
             e["status"] = "running"
-        if e.get("status") == "running" and a.decision not in e.setdefault("decisions", []):
+        if e.get("status") == "running" and not dropped and a.decision not in e.setdefault("decisions", []):
             e["decisions"].append(a.decision)     # approval_problem reads the entry's decisions
         for k in ("ask", "waiting_since", "checked_until", "searched", "ask_prior", "blocks", "blocks_steps", "holds_all"):
             e.pop(k, None)
@@ -4507,8 +4514,9 @@ def main(argv=None):
         A("--at", required=True, help="the ask's timestamp"), A("--why", required=True, help="why"))
     cmd("withdraw", cmd_withdraw, "withdraw the entry's open question: a decision already in force settles it", ID,
         A("--at", help="the timestamp of the open ask to withdraw (required when several are open)"),
-        A("--decision", required=True, help="the decision (D<n>) in force that settles the question"),
-        A("--why", required=True, help="how that decision settles the question"),
+        A("--decision", help="the decision (D<n>) in force that settles the question"),
+        A("--why", help="how that decision settles the question"),
+        A("--dropped", help="instead of --decision: why the user rejected the question itself (closed, no decision)"),
         A("--set", action="append", metavar="FIELD=VALUE", help="title|question|next=VALUE to change with it "
           "(repeatable)"))
     cmd("ask", cmd_ask, "put an open question for the user on the entry", ID,

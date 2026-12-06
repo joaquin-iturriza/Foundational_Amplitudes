@@ -121,3 +121,16 @@ def test_withdraw_running_adds_decision():
     plan.cmd_withdraw(A(id="e1", decision="D7", why="D7 settles it, said so " * 3, set=None))
     e = entry(plan)
     assert e["status"] == "running" and e["decisions"] == ["D7"]
+
+
+def test_withdraw_dropped_closes_ask_without_decision():
+    d, plan = world()
+    with plan.transaction() as (dd, st):
+        dd_e = plan.entry(dd, "e1")
+        dd_e.update(status="waiting_user", ask="why?", waiting_since="2026-11-01T00:00:00+00:00")
+    with pytest.raises(SystemExit):                   # both given
+        plan.cmd_withdraw(A(id="e1", at=None, decision="D7", why="x" * 30, dropped="no", set=None))
+    plan.cmd_withdraw(A(id="e1", at=None, decision=None, why=None, dropped="user did not recognise it", set=None))
+    e = entry(plan)
+    assert "ask" not in e and e["status"] == "running" and "decisions" not in e
+    assert e["asks"][-1]["withdrawn_why"] == "user did not recognise it" and e["asks"][-1]["answered_at"]
