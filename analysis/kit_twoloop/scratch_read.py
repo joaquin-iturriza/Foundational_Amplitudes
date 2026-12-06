@@ -46,10 +46,38 @@ def collect(dirs):
         print("SCRREAD " + json.dumps({"dir": os.path.basename(d.rstrip("/")), **measure(p["raw_pred"], p["raw_truth"])}))
 
 
+PROC = [("uugg", r"$e^+e^-\to u\bar u gg$ (LC)"), ("ggtt", r"$gg\to t\bar t$"), ("qqtt", r"$q\bar q\to t\bar t$"),
+        ("gghh", r"$gg\to HH$")]
+
+
+def plot():
+    """med|ln| against D_train per target, from the SCRREAD lines saved under OUT (*.jsonl), seed 42 apart."""
+    recs = []
+    for f in sorted(glob.glob(os.path.join(OUT, "*.jsonl"))):
+        for ln in open(f):
+            d = json.loads(ln.split(" ", 1)[1])
+            m = re.match(r"ho2_scr_(\w+?)_n(\d+)__trial_\d+(_reruns(4[34]))?b?$", d["dir"])
+            proc, n, _, seed = m.groups()
+            recs.append({"panel": proc, "arm": "s42" if seed is None else "s4344", "x": int(n), "y": d["med_abs_ln"]})
+    spec = {"kind": "panels", "out": os.path.join(OUT, "scratch_medln_D"), "records": recs, "xscale": "log",
+            "yscale": "log", "xlabel": r"$D_{\rm train}$",
+            "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
+            "panels": [{"label": lab} for p, lab in PROC], "legend_panel": 3, "legend": "upper right", "panel_loc": "lower left",
+            "arms": {"s42": {"label": "seed 42, reduced-precision matmul", "color": "blue", "marker": "o", "line": ""},
+                     "s4344": {"label": "seeds 43, 44", "color": "vermillion", "marker": "s", "line": "", "open": True}}}
+    for r in recs:
+        r["panel"] = [p for p, _ in PROC].index(r["panel"])
+    path = os.path.join(OUT, "scratch_medln_D.spec.json")
+    json.dump(spec, open(path, "w"), indent=1)
+    os.execv(sys.executable, [sys.executable, os.path.join(ROOT, "tools", "plot.py"), path])
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["best"]:
         best()
     elif sys.argv[1:2] == ["collect"]:
         collect(sys.argv[2:])
+    elif sys.argv[1:2] == ["plot"]:
+        plot()
     else:
         sys.exit(__doc__)
