@@ -82978,9 +82978,9 @@ entries:
     '8': 'detach catcase_lr_fullT_drive24: Daniel''s QN trials 0-2 and pID trials 1-2, retried on CC'
     '10': 'detach catcase_lr_fullT_drive24 (CC-only driver; its trial runs are recorded as it submits them): the 6 catalog_v4
       trials 3-5 and Daniel''s 5 retried trials; read with lr_search_read.py when each cell''s trials are observed'
-    '11': 'steps 8/10: Daniel''s lr-search start-ups (FA-jeanzay-5c226baa 42d7e3d6 d76b0556 1e5d732f 70bd643c) and the catalog_v4
-      extension trials, then seeds 43/44 and their zero-shot reads (catcase_read); interp_read.py then reruns on all 12 reads
-      (site run --job writes $SCRATCH/interp_read.json; bring home, commit, --redraw)'
+    '11': 'steps 8/10 (detach catcase_lr_fullT_drive24 on CC): each cell''s best seed-42 trial, then seeds 43/44 and their
+      zero-shot reads (catcase_read); interp_read.py then reruns on all 12 reads (site run --job writes $SCRATCH/interp_read.json;
+      bring home, commit, --redraw)'
   handoff:
     state: '2026-12-05 ~17:15 (owner afedac6cf12512c3f, closing near the context limit). Step 11 (D834): catalog_v4 seed-42
       part complete for both embeddings (reads FA-jeanzay-99dbad58 QN, FA-jeanzay-8bfd7298 pID, HD5 re-reads FA-jeanzay-ec2fb3fb
@@ -83146,7 +83146,7 @@ entries:
     '9': '2026-12-06T20:16:12+00:00'
     '8': '2026-12-06T21:22:50+00:00'
     '10': '2026-12-06T21:22:51+00:00'
-    '11': '2026-12-05T16:26:38+00:00'
+    '11': '2026-12-06T21:23:19+00:00'
     '12': '2026-12-06T03:58:59+00:00'
   brief_quotes:
   - text: The full priority is the storyline in the draft
