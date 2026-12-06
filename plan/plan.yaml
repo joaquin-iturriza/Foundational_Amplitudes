@@ -91543,8 +91543,26 @@ entries:
       K_L read)
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
     '15': read done (findings 2026-12-06); its branches are steps 16 and 17
-    '16': detach m16_submit (120 runs + their eval_delta, notes 'loop_r step 16 ...', log ~/.local/share/ccorch/detached/20261206-165421_m16_submit.log);
-      then wait on the evals and read matched.py collect|read|plot --step 16 / 16s
+    '16': FA-jeanzay-cb37ce8b FA-jeanzay-c12b3880 FA-jeanzay-499b607b FA-jeanzay-648d9204 FA-jeanzay-5e13a4b6 FA-jeanzay-209f94b2
+      FA-jeanzay-736ada93 FA-jeanzay-c37ae87d FA-jeanzay-a29301c1 FA-jeanzay-fc8e1c83 FA-jeanzay-61f2ce4b FA-jeanzay-10678cf1
+      FA-jeanzay-d46044e0 FA-jeanzay-b6b5b2b1 FA-jeanzay-46108702 FA-jeanzay-2fb0ad93 FA-jeanzay-4c6630eb FA-jeanzay-001ada60
+      FA-jeanzay-6f487bbf FA-jeanzay-390fec7e FA-jeanzay-b013778c FA-jeanzay-1ab7d531 FA-jeanzay-a885c5a0 FA-jeanzay-976f096d
+      FA-jeanzay-a91937c7 FA-jeanzay-c503c624 FA-jeanzay-b46f9da0 FA-jeanzay-d1bec76d FA-jeanzay-67e7f575 FA-jeanzay-85dc4cfe
+      FA-jeanzay-ad3bc04f FA-jeanzay-69332b73 FA-jeanzay-750e1879 FA-jeanzay-abc16616 FA-jeanzay-e3aac389 FA-jeanzay-6fe4e779
+      FA-jeanzay-deb50015 FA-jeanzay-33e861f7 FA-jeanzay-4681e954 FA-jeanzay-8f2971d2 FA-jeanzay-129cb284 FA-jeanzay-4c45ae61
+      FA-jeanzay-23c71b77 FA-jeanzay-72862c04 FA-jeanzay-5215c643 FA-jeanzay-78d9aee5 FA-jeanzay-c6dab912 FA-jeanzay-68bbd1d7
+      FA-jeanzay-d7912675 FA-jeanzay-2a0d6a41 FA-jeanzay-38494cfb FA-jeanzay-742d2a0e FA-jeanzay-49f13bd5 FA-jeanzay-08ac3b81
+      FA-jeanzay-46592a50 FA-jeanzay-00dd3627 FA-jeanzay-e518e411 FA-jeanzay-af458307 FA-jeanzay-60dc61e6 FA-jeanzay-d5bb86cf
+      FA-jeanzay-e28cc334 FA-jeanzay-b142f0c0 FA-jeanzay-bf35e681 FA-jeanzay-8be612ee FA-jeanzay-7aa77882 FA-jeanzay-927e7197
+      FA-jeanzay-732bfadd FA-jeanzay-23d92cd6 FA-jeanzay-f6f3aa36 FA-jeanzay-3f817e37 FA-jeanzay-77b27f8f FA-jeanzay-0e7a8f78
+      FA-jeanzay-1a4f60cc FA-jeanzay-dd2c7c43 FA-jeanzay-7afcb3cf FA-jeanzay-1bc9de90 FA-jeanzay-250b3970 FA-jeanzay-91326fcf
+      FA-jeanzay-a9803fa8 FA-jeanzay-53c0734c FA-jeanzay-7ce0475e FA-jeanzay-8755d2a8 FA-jeanzay-01e9213e FA-jeanzay-abf289f1
+      FA-jeanzay-8504055f FA-jeanzay-10fce00b FA-jeanzay-8391024c FA-jeanzay-7205d61c FA-jeanzay-ee7e96d1 FA-jeanzay-7d4bfe01
+      FA-jeanzay-a9420e81 FA-jeanzay-f02026c7 FA-jeanzay-6026306c FA-jeanzay-951c5c3c FA-jeanzay-1480a375 FA-jeanzay-fff5f94c
+      FA-jeanzay-5c39dbb7 FA-jeanzay-4265dcc4 FA-jeanzay-780d4803 FA-jeanzay-a35101de FA-jeanzay-f410055f FA-jeanzay-784217f4
+      FA-jeanzay-21709c6d FA-jeanzay-ad82c7ac FA-jeanzay-e2ff373d FA-jeanzay-f8aa570a FA-jeanzay-68c17b21 FA-jeanzay-b8200717
+      FA-jeanzay-6059fef9 FA-jeanzay-5ad2a148 FA-jeanzay-a75849c0 FA-jeanzay-db240284 FA-jeanzay-29e01dd0 FA-jeanzay-9dc27b2c
+      FA-jeanzay-cfcfa8c9 FA-jeanzay-5299e7f8 FA-jeanzay-139e6fd7 FA-jeanzay-d9b4d6c9 FA-jeanzay-c1a22736 FA-jeanzay-2abd0252
     '17': detach kl_lr_search (drive.py over the 12 step 17 configs, pid 1737373, log ~/.local/share/ccorch/detached/20261206-161812_kl_lr_search.log);
       then the 36 best reruns at seeds 42-44 with eval_delta and matched.py read
   step_waits_at:
@@ -91563,7 +91581,7 @@ entries:
     '2': '2026-12-06T14:02:32+00:00'
     '14': '2026-12-06T03:59:26+00:00'
     '15': '2026-12-06T14:28:08+00:00'
-    '16': '2026-12-06T15:54:30+00:00'
+    '16': '2026-12-06T16:55:27+00:00'
     '17': '2026-12-06T15:18:20+00:00'
   targets:
   - batch: part1_read
