@@ -91032,7 +91032,9 @@ entries:
     '3': detach lr_kfac_partC_short_drive3
     '2': detach kmix_short_drive4
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
-    '15': detach ctl_to_jz; agent aaf9ba915aa2d2510 resumed with Joaquin's answer on the step-15 submission
+    '15': FA-jeanzay-3d7deb7e FA-jeanzay-66138245 FA-jeanzay-e6b965b0 FA-jeanzay-e7e6dbfd FA-jeanzay-24e8152c FA-jeanzay-ac860f6c
+      FA-jeanzay-53ccc201 FA-jeanzay-f80c4140 FA-jeanzay-63fbf00b and agent aaf9ba915aa2d2510 resumed with Joaquin's answer
+      on the step-15 submission
     '16': step 15
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
@@ -91049,7 +91051,7 @@ entries:
     '3': '2026-12-06T09:00:45+00:00'
     '2': '2026-12-06T09:01:04+00:00'
     '14': '2026-12-06T03:59:26+00:00'
-    '15': '2026-12-06T08:38:10+00:00'
+    '15': '2026-12-06T09:27:10+00:00'
     '16': '2026-12-06T05:22:09+00:00'
   targets:
   - batch: part1_read
