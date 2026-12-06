@@ -292,5 +292,36 @@ def profile():
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
 
+def curves():
+    """D844: validation mu-MSE <(mu - y)^2>_val (standardized ln|V/B|) against the training step of the NLL searches'
+    bests, scratch and pretrained, seeds 42-44, one panel per D_train 10^2, 10^2.5, 10^3, the kept checkpoint (the
+    validation NLL minimum) marked; from data/uuddg_curves.json (train_curves.py uuddg collect). Figure
+    figs_uuddg/uuddg_why_curves; prints step 0, the kept step and the curve minimum per run."""
+    have = json.load(open(os.path.join(HERE, "data", "uuddg_curves.json")))
+    recs, arms = [], {}
+    for pi, k in enumerate((4, 5, 6)):
+        for a, col, lab in (("scrvbsrch", "blue", "scratch"), ("ftLvbsrch", "vermillion", "pretrained")):
+            arms[a] = {"label": lab, "color": col, "marker": None, "line": "-", "lw": 1}
+            for s in SEEDS:
+                r = have.get(tag(a, k, s).replace("__", "/"))
+                st, m = np.array(r["steps"], float), np.array(r["mse"], float)
+                j = int(np.flatnonzero(st == r["best_step"])[0])
+                n = f"{a}{s}"
+                arms.setdefault(n, {"label": None, "color": col, "marker": None, "line": "-", "lw": 1})
+                recs += [{"arm": n, "panel": pi, "x": float(x), "y": float(y)} for x, y in zip(st, m) if np.isfinite(y)]
+                recs.append({"arm": "kept", "panel": pi, "x": float(st[j]), "y": float(m[j])})
+                i = int(np.nanargmin(m))
+                print(f"{a} d{k} s{s}: step {st[0]:.0f} {m[0]:.3f}, kept {st[j]:.0f} {m[j]:.3f}, min {st[i]:.0f} {m[i]:.3f}")
+    arms = {a: dict(v, key=True) if a in ("scrvbsrch", "ftLvbsrch") else v for a, v in arms.items()}
+    arms["kept"] = {"label": "kept checkpoint", "color": "black", "marker": "o", "line": ""}
+    spec = {"kind": "panels", "out": os.path.join(FIG, "uuddg_why_curves"), "records": recs, "arms": arms,
+            "panels": [{"label": f"$D_{{\\rm train}}={lab}$"} for lab in ("10^2", "10^{2.5}", "10^3")],
+            "sharey": True, "yscale": "log", "xlabel": "training step", "ylabel": r"$\langle(\mu-y)^2\rangle_{\rm val}$",
+            "process": LAB, "legend": "upper right", "legend_panel": 2, "panel_loc": "lower left"}
+    f = os.path.join(SPECS, "uuddg_why_curves.json")
+    json.dump(spec, open(f, "w"), indent=0)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
 if __name__ == "__main__":
-    {"collect": collect, "read": read, "claims": claims, "profile": profile}[sys.argv[1]]()
+    {"collect": collect, "read": read, "claims": claims, "profile": profile, "curves": curves}[sys.argv[1]]()
