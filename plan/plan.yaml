@@ -62373,9 +62373,9 @@ entries:
       - 'guard still refuses: hook incident via a mechanical-worker'
   owner:
     agent: a5ddbcd8fbe2a7ba4
-    state: stopped
+    state: working
     since: '2026-12-05T22:22:32.542000+00:00'
-    state_at: '2026-12-06T03:58:47.580000+00:00'
+    state_at: '2026-12-06T22:17:42.234000+00:00'
     context: 196513
     context_at: '2026-12-06T03:59:39+00:00'
   designs:
@@ -80047,9 +80047,9 @@ entries:
     - 10
   owner:
     agent: aa53f24d740e7e6ea
-    state: stopped
+    state: working
     since: '2026-12-06T02:47:57.809000+00:00'
-    state_at: '2026-12-06T21:23:43.266000+00:00'
+    state_at: '2026-12-06T22:17:39.922000+00:00'
     context: 276760
     context_at: '2026-12-06T21:31:02+00:00'
   findings:
