@@ -58399,7 +58399,6 @@ entries:
       tp3_eqd (11.9k, held jobs).'
   step_waits:
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
-    '9': FA-jeanzay-f52f79b4 FA-jeanzay-b5d3c771
   targets:
   - batch: disk_inventory
     wall_h: 1.0
@@ -58536,8 +58535,7 @@ entries:
       - 'every family archived, quota near 446k: record each family on the plan and hand back'
       - 'a family kept both (count or compare mismatch) or quota still above 450k: read its compare log, fix and resubmit
         that family; propose the next families (tp3_eqd held by 2995 user-held jobs) to the main session'
-  step_waits_at:
-    '9': '2026-12-06T21:41:08+00:00'
+  step_waits_at: {}
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
