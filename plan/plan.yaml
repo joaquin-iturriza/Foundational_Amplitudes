@@ -38382,6 +38382,12 @@ entries:
     units: null
     start: '2026-12-05T09:52:56+00:00'
     at: '2026-12-05T09:52:56+00:00'
+  - batch: maitre_B_rescore
+    wall_h: 0.5
+    jobs: 1
+    units: null
+    start: '2026-12-06T21:13:03+00:00'
+    at: '2026-12-06T21:13:03+00:00'
   step_why:
     25:
       feeds: the entry's write-up, required before plan done (fa-results-notes)
