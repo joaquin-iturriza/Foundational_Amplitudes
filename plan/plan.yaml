@@ -91072,8 +91072,8 @@ entries:
     '2': FA-jeanzay-5ffdbd4e FA-jeanzay-d3721caf FA-jeanzay-51bd5a60 FA-jeanzay-e024b062 FA-jeanzay-88950b60 FA-jeanzay-b758e211
       FA-jeanzay-0fc23f38 FA-jeanzay-4b8154b3 FA-jeanzay-4d5dcd61 FA-jeanzay-6aedd6ec FA-jeanzay-b540eb64 FA-jeanzay-8c5cb8e2
       FA-jeanzay-f4e9ac1e FA-jeanzay-8bae9d79 FA-jeanzay-7b904814 FA-jeanzay-53d76639 FA-jeanzay-47633966 FA-jeanzay-7ed4a602
-      FA-jeanzay-0bfd5fef FA-jeanzay-d1ab82aa FA-jeanzay-85358518 FA-jeanzay-ebc2e1c9 FA-jeanzay-60bc8785; plus the evals
-      detach m2m_fill adds for lr_m2m_vbkmix gg_ttbar d4_s42, gg_ttbar d5_s42, uubar_ZZ d5_s42, uubar_ddbar d6_s44
+      FA-jeanzay-0bfd5fef FA-jeanzay-d1ab82aa FA-jeanzay-85358518 FA-jeanzay-ebc2e1c9 FA-jeanzay-60bc8785 FA-jeanzay-d8899104
+      FA-jeanzay-6cd734b7 FA-jeanzay-5665d066 FA-jeanzay-be1032d4
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
     '15': detach m15_kl_r2_fill (runs after m15_kl_r2_submit; prints MISSING_AFTER_FILL), then the 75 K_L _r2 eval run ids
     '16': step 15
@@ -91090,7 +91090,7 @@ entries:
     '5': '2026-12-05T17:13:50+00:00'
     '13': '2026-12-06T07:08:17+00:00'
     '3': '2026-12-06T11:03:17+00:00'
-    '2': '2026-12-06T11:54:04+00:00'
+    '2': '2026-12-06T12:06:06+00:00'
     '14': '2026-12-06T03:59:26+00:00'
     '15': '2026-12-06T11:13:43+00:00'
     '16': '2026-12-06T05:22:09+00:00'
