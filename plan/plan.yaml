@@ -88741,9 +88741,9 @@ entries:
     - 15
   owner:
     agent: aaf9ba915aa2d2510
-    state: working
+    state: stopped
     since: '2026-12-06T05:08:41.636000+00:00'
-    state_at: '2026-12-06T09:08:03.325000+00:00'
+    state_at: '2026-12-06T09:08:31.311000+00:00'
     context: 196105
     context_at: '2026-12-06T09:06:38+00:00'
   setup:
