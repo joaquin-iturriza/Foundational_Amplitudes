@@ -82843,6 +82843,27 @@ entries:
       within the seed spread as ''not resolved at 3 seeds'', not as either verdict; (b) the qn_only b probes against the relabel
       control are different processes, so use an unpaired bootstrap of the two medians there, and report the region between
       YES and NO as unresolved.'
+  - at: '2026-12-06T18:45:01+00:00'
+    question: 'Repair (E21156), no new measurement: build the missing derived-inputs memmap cache (feat_14380e64f48c589d0aeb228a
+      under amp_mmap_cache/fec6993b50a78cdd8b31c256/trainall_val200_test200 on Jean Zay) of the catalog_v4 cells, so the step-8/10
+      lr-search trials under the design passed 2026-12-05 (sweep/sweep_config_catcase_v4_{qn,pid}.yaml) can open it; 6 trials
+      failed at data_mmap.py:1014 for its absence. One CPU job (scripts/job_mmap_prebuild.sh, prepost partition, no GPU),
+      overrides = sweep/gen_catalog_case.py --prebuild-args v4_qn (the cell''s fixed_params; QN and pID share the feat hash,
+      both failing runs name the same dir).'
+    prior: 'data_mmap.py:1000-1015 (features_key_doc; the run refuses without its feat_ dir unless prebuild); 79c1f0257 (2026-12-05,
+      diagram_skip_loop_lines) changed the off-shellness key, likely why no feat dir matches; the cell''s earlier CC/JZ trials
+      opened theirs; triage T20261206194034_1951602 / T20261206194108_1954972 (DeepSeek, agreed): prebuild needed.'
+    measure: 'Exists: <cache>/feat_14380e64f48c589d0aeb228a/meta.json after the job; the retried trials pass data_mmap.py:1014
+      (log line after init_data).'
+    check: Both failed logs (FA-jeanzay-7c7a4093 QN, -4e0aad23 pID) name the same missing feat dir; the prebuild path of data_mmap.py
+      builds exactly that dir from the same overrides (_locked_build(fdir,...)).
+    fixed: 'Everything of the passed step-8/10 design: cells, data, inputs, target, lr window, T, seed; the prebuild adds
+      no seed or statistic to the cache (job_mmap_prebuild.sh header).'
+    control: 'None needed: a cache build, no comparison; the trials keep their passed design''s controls.'
+    seeds: none (cache holds no seed)
+    outcome: 'Yes: meta.json present, driver rerun with --retry-failed ''.'' starts the six trials past init_data. No: the
+      job fails or the hash differs; then diff <run_dir>/memmap_feat_key_doc.json against the built meta.json key_doc.'
+    sources: data_mmap.py:1014 error text (its own prescribed fix); E21156 driver message; no thresholds
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
