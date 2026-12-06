@@ -88009,8 +88009,6 @@ entries:
   decisions:
   - D745
   next:
-    1: After Joaquin applies the settings and CLAUDE.md diffs (read gate on Read; brief_guard on Agent|SendMessage; the budget-range
-      rule with PLAN_BUDGET_RANGE=1; mistake-rule wording), check each guard fires live on its replay and close the entry
     2: 'send_check false refusals (Joaquin 16:43 ''I will tell you one last time to fix the hook''): worker aa50f4192ec5b3e58
       fixes non-figure files, pdf twins, batch captions, label guard sha1; replays today''s refusals; then send Joaquin the
       commit'
@@ -88106,11 +88104,6 @@ entries:
     context: 285098
     context_at: '2026-12-03T23:15:44+00:00'
   step_why:
-    1:
-      feeds: 'D745: the guards live'
-      if:
-      - 'applied: replay each guard live, write up, plan done'
-      - 'declined: drop that guard''s registration, keep the code'
     2:
       feeds: which guards stop the failures without false refusals
       if:
@@ -88118,7 +88111,6 @@ entries:
       - 'a valid send still refuses: fix it before reporting'
   step_waits:
     '2': worker aa50f4192ec5b3e58
-    '1': Joaquin's answer on the four settings (asked 2026-12-03 12:13)
   handoff:
     state: '2026-12-04 ~01:10 UTC (owner a712ae2f81c46383e, closed at the context limit). Merged and live: relay_check.py
       (Stop, main session, run from notchecked_check''s registered entry; e84d366bc, reworked since by others, 64b64e951 etc.;
