@@ -72694,6 +72694,13 @@ entries:
       val_loss in 3 of 24 search rows (maitre scr d5 0132->0176, shstd ftT d4 0027->0172, shstd scr d5 0117->0026), but that
       is a selection on the post-sigma model, not the searches'' rule.'
     at: '2026-12-05T16:26:51+00:00'
+  - tried: 'Step 39 design (2026-12-06): MSE fine-tune search from ltu_pre_vb_L22 without layer-wise lr decay (layer_decay
+      1.0) at d4/d5 + the parent''s own-pool test read; configs @f9d177a94 (not submitted)'
+    why: 'design-reviewer FIX: the layer-decay search of results.tex ~7634-7720 (muon_hp_ft.py @feaaedbb, the source of D687''s
+      0.9) shows decay 0.82-0.91 within 6% and the untuned (scale 1, decay 1) point 1.19x on the geomean, far below the bands
+      a YES needs (1.29, 1.43), so the arm cannot answer; part (b) must judge the parent on its own per-process validation
+      curves, not a 10x bar of ours; step rate must come from the D837 d4/d5 fine-tune logs'
+    at: '2026-12-06T03:04:39+00:00'
   asks:
   - ask: 'GPU budget: 158 GPU-h above 30 with no decision covering it. Joaquin, MK''s loop setup is ready to run. Base, as
       he set it, 84 GPU-h: 3 pretrainings T, T+L1, T+L2 (1 run each, 8.5 GPU-h) and, on the one-loop u u~ -> d d~ and u u~
