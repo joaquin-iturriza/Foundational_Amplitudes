@@ -43,11 +43,29 @@ STEPS = {"2": {"procs": ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nl
          "15s": {"procs": ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), "arms": ("vb", "vbkl"), "pairs": (("vbkl", "vb"),),
                  "arm_step": {"vb": lambda p, k, s: "3t" if s == 42 and k <= 6 else "15s"}}}
 OUT = os.path.join(HERE, "data", "matched_step%s.json")
+# step 3 Part C (designs of 2026-12-05 01:39 and 2026-12-06 02:24): each K arm's lr-search best trial (seed 42, d4-d6,
+# D839) against Part A's V/B best rerun at TF32 off (lr_m3t_vb, seed 42); Part B's TF32-on V/B seed-42 run (lr_m3_vb)
+# drawn beside; r_D = ln(best_A,D / best_B,D) pooled over D against Part B's mean seed spread s of the same comparison
+STEPS["3c"] = {"procs": ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), "arms": ("vb", "vbon", "vbk", "vbks"),
+               "pairs": (("vbk", "vb"), ("vbks", "vb"), ("vbks", "vbk")), "ks": (4, 5, 6), "seeds": (42,),
+               "bar_from": "3"}
 W, N = (335.0, 355.0), ((295.0, 335.0), (355.0, 395.0))          # step 12: 2 m_t window and its neighbours (GeV)
 WC, NC = (585.0, 605.0), ((545.0, 585.0), (605.0, 645.0))        # its control, no internal threshold
 
 
+def best_trial(sweep):
+    """The lowest-val_loss observed trial of a driven search (sweeps_local/<sweep>/driver_state.json): 'trial_NNNN'."""
+    tr = json.load(open(os.path.join(ROOT, "sweeps_local", sweep, "driver_state.json")))["trials"]
+    tr = [t for t in (tr.values() if isinstance(tr, dict) else tr) if t.get("val_loss") is not None]
+    return "trial_%04d" % min(tr, key=lambda t: t["val_loss"])["hp_idx"]
+
+
 def tag(step, arm, proc, k, s):
+    if step == "3c":
+        if arm in ("vb", "vbon"):
+            return f"runs__lr_m{'3t' if arm == 'vb' else '3'}_vb_{proc}_d{k}_s{s}"
+        sw = f"lr_kfac_{'vbk' if arm == 'vbk' else 'vbksoft'}_scrvb_{proc}_d{k}"
+        return f"{sw}__{best_trial(sw)}"
     st = STEPS[step].get("arm_step", {}).get(arm, step)
     t = f"runs__lr_m{st(proc, k, s) if callable(st) else st}_{arm}_{proc}_d{k}_s{s}"
     return t + "_r2" if t[6:] in R2 else t
@@ -124,6 +142,18 @@ def compare(cells, a, b, key):
             "paired_verdict": None if pm is None else f"{a} better" if pm < -2 * se else f"{a} worse" if pm > 2 * se else "level"}
 
 
+def compare_bar(cells, a, b, key, ms):
+    """Part C's read: one seed per arm, r_D = ln(A_D / B_D), mean_D r_D against the bar ms (Part B's mean seed spread)."""
+    r = [np.log(cells[a][k][key][s] / cells[b][k][key][s]) for k in cells.get(a, {})
+         if cells.get(b, {}).get(k, {}).get(key) and cells[a][k].get(key)
+         for s in cells[a][k][key] if s in cells[b][k][key] and cells[a][k][key][s] and cells[b][k][key][s]]
+    if not r or ms is None:
+        return None
+    mr = float(np.mean(r))
+    return {"mean_r": mr, "mean_s": ms, "n_D": len(r), "r_D": [float(x) for x in r],
+            "verdict": f"{a} better" if mr < -ms else f"{a} worse" if mr > ms else "level"}
+
+
 def read(step):
     z = np.load(T.NPZ)
     st = STEPS[step]
@@ -175,7 +205,12 @@ def read(step):
                             (x >= WC[0]) & (x < WC[1]))]
         keys = sorted({key for a in cells for k in cells[a] for key in cells[a][k]
                        if not key.startswith(("ln_rho", "n_W_N", "n_floored", "shat10/"))})
-        comp = {f"{a}_vs_{b}": {key: compare(cells, a, b, key) for key in keys} for a, b in st["pairs"]}
+        if st.get("bar_from"):
+            B = json.load(open(OUT % st["bar_from"]))["procs"][proc]["comparison"]
+            comp = {f"{a}_vs_{b}": {key: compare_bar(cells, a, b, key, (B.get(f"{a}_vs_{b}", {}).get(key) or {}).get("mean_s"))
+                                    for key in keys} for a, b in st["pairs"]}
+        else:
+            comp = {f"{a}_vs_{b}": {key: compare(cells, a, b, key) for key in keys} for a, b in st["pairs"]}
         out = {"bins_x": bins, "comparison": comp,
                "cells": {a: {str(k): v for k, v in d.items()} for a, d in cells.items()}}
         if step == "2" and proc == "uubar_ddbar_qcdborn_nlo" and "vb" in cells:
@@ -213,6 +248,7 @@ LAB = {"uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$", "uubar_ZZ_nlo": r"$u\
 ARM = {"vb": {"label": r"target $V/B$", "color": "blue", "marker": "o"},
        "vbk": {"label": r"target $V/(BK)$", "color": "vermillion", "marker": "s"},
        "vbks": {"label": r"target $V/(BK_{\rm soft})$", "color": "green", "marker": "^"},
+       "vbon": {"label": r"target $V/B$, TF32", "color": "grey", "marker": "v"},
        "vbthr": {"label": r"$V/B$, input $s_{t\bar t}-4m_t^2$", "color": "green", "marker": "D"}}
 # region variable -> (axis label, drawn as log10 of it)
 RVAR = {"sqrt_shat": (r"$\sqrt{\hat s}$ [GeV]", False),
@@ -363,4 +399,5 @@ if __name__ == "__main__":
     ap.add_argument("what", choices=("collect", "read", "plot"))
     ap.add_argument("--step", choices=STEPS, required=True)
     a = ap.parse_args()
+    KS, SEEDS = STEPS[a.step].get("ks", KS), STEPS[a.step].get("seeds", SEEDS)   # module globals: Part C's d4-d6, seed 42
     {"collect": collect, "read": read, "plot": plot}[a.what](a.step)
