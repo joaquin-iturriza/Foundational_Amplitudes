@@ -104,3 +104,33 @@ def test_handoff_waiting_on_review_passes(tmp_path, monkeypatch):
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+def _fig_case(tmp, plan, deferred=False, sent=False):
+    import hashlib
+    asked = "Joaquin 2026-12-05 asked 'show the loss curves'. Draw them in analysis/x."
+    put(tmp, next={1: asked})
+    os.makedirs(os.path.join(str(tmp), "analysis", "x"))
+    png = os.path.join(str(tmp), "analysis", "x", "curves.png")
+    open(png, "wb").write(b"png")
+    open(png[:-4] + ".legend.txt", "w").write("legend")
+    os.makedirs(os.path.join(str(tmp), ".claude"), exist_ok=True)
+    with open(os.path.join(str(tmp), "plan", "plan_state.yaml"), "w") as f:
+        pass
+    return png, hashlib.sha1(b"png").hexdigest()
+
+
+def test_figure_under_request_step(tmp_path, monkeypatch):
+    plan = load(tmp_path)
+    png, sha = _fig_case(tmp_path, plan)
+    monkeypatch.setattr(plan, "load", lambda: ({"entries": [{"id": "ent", "status": "running", "next": {1: "Joaquin 2026-12-05 asked 'x': draw analysis/x"}}]},
+                                               {"ent": {"steps": [{"agent": "a", "next": 1, "at": "2020-12-05T00:00:00+00:00"}]}}))
+    d, _ = plan.load()
+    monkeypatch.setattr(plan, "RELAY_FROM", "2020-01-01")
+    assert [f["fig"] for _, f in plan.unsent_figures(d)] == [png]          # drawn, never sent: listed
+    open(os.path.join(str(tmp_path), ".claude", ".sent_figs"), "w").write(sha + " curves.png 1\n")
+    assert plan.unsent_figures(d) == []                                    # in the send record: not listed
+    os.remove(os.path.join(str(tmp_path), ".claude", ".sent_figs"))
+    assert len(plan.unsent_figures(d)) == 1
+    plan.cmd_sent(argparse.Namespace(id="ent", at=None, into=None, fig=png, deferred="a working draft only"))
+    assert plan.unsent_figures(d) == []                                    # deferred with a reason: not listed

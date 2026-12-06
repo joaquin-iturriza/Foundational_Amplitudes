@@ -77,7 +77,7 @@ question does not block (CLAUDE.md 0g: only what needs the answer waits). The pl
 Env for tests: PLAN_FILE, PLAN_STATE, PLAN_RUNS_DB, PLAN_SITE, PLAN_SITE_MODULE, PLAN_TRANSCRIPTS, PLAN_AGENTS,
 PLAN_ROOT, PLAN_SWEEP_SITES."""
 import argparse, contextlib, datetime as dt, fcntl, fnmatch, glob, importlib.machinery, importlib.util, json, math, os, re
-import shlex, shutil, sqlite3, subprocess, sys, tempfile
+import shlex, shutil, sqlite3, subprocess, sys, tempfile, time
 
 import yaml
 
@@ -2240,16 +2240,74 @@ def carried_by(f, msgs):
 
 def unsent_findings(d):
     """[(entry, finding)] of running entries: findings answering Joaquin neither sent (plan sent --in <the minute of the
-    message to him that carried it>) nor deferred with a reason (plan sent --deferred)."""
+    message to him that carried it>) nor deferred with a reason (plan sent --deferred), and figures drawn for a step
+    quoting him (see unsent_figures), listed as pseudo-findings {"at", "text", "fig"}."""
     return [(e, f) for e in d["entries"] if e.get("status") in ("running", "waiting")
             for f in e.get("findings") or [] if (f.get("at") or "") >= RELAY_FROM and not f.get("sent")
-            and not f.get("deferred") and ANSWERS_HIM.search((f.get("text") or "")[:200])]   # its subject, not a passing mention
+            and not f.get("deferred") and ANSWERS_HIM.search((f.get("text") or "")[:200])   # its subject, not a passing mention
+            ] + unsent_figures(d)
+
+
+def _fig_records():
+    """The sha1s in the sent record and the deferred record (first column of each)."""
+    out = set()
+    for n in (".sent_figs", ".skipped_figs"):
+        try:
+            out |= {l.split()[0] for l in open(os.path.join(ROOT, ".claude", n)) if l.split()}
+        except OSError:
+            pass
+    return out
+
+
+def unsent_figures(d):
+    """[(entry, {"at", "text", "fig"})]: a <base>.png with a <base>.legend.txt (ps.save) newer than the recorded start of a
+    step whose text quotes Joaquin, under a folder the entry's evidence or that step's text names, whose sha1 is in neither
+    .claude/.sent_figs nor .claude/.skipped_figs (plan sent <entry> --fig <png> --deferred "<why>" writes the latter)."""
+    import hashlib
+    _, st = load()
+    done, out = None, []
+    for e in d["entries"]:
+        if e.get("status") not in ("running", "waiting"):
+            continue
+        for k, text in nexts(e):
+            at = min([parse(x["at"]) for x in (st.get(e["id"]) or {}).get("steps") or [] if x.get("next") == k and x.get("at")],
+                     default=None)
+            if not at or at.isoformat() < RELAY_FROM or not ANSWERS_HIM.search(text):
+                continue
+            cands = list((e.get("evidence") or {}).get("paths") or []) + re.findall(r"[\w.\-]+(?:/[\w.\-]+)+", text)
+            dirs = set()
+            for c in cands:
+                p = os.path.join(ROOT, c)
+                if os.path.exists(p):
+                    dirs.add(p if os.path.isdir(p) else os.path.dirname(p))
+            for dr in sorted(dirs):
+                for png in sorted(glob.glob(os.path.join(dr, "**", "*.png"), recursive=True)):
+                    if not os.path.exists(png[:-4] + ".legend.txt") or os.path.getmtime(png) <= at.timestamp():
+                        continue
+                    done = _fig_records() if done is None else done
+                    if hashlib.sha1(open(png, "rb").read()).hexdigest() not in done:
+                        out.append((e, {"at": dt.datetime.fromtimestamp(os.path.getmtime(png), dt.timezone.utc).isoformat(),
+                                        "fig": png, "text": "FIGURE drawn for step %d (quotes Joaquin) never sent or "
+                                        "deferred: %s" % (k, png)}))
+    return out
 
 
 def cmd_sent(a):
     """The finding recorded at --at went to Joaquin in the main session's message of --in (its minute, checked to be
     a message to him after the finding), or is deferred with a reason (--deferred): plan next and the Stop gate stop
     listing it."""
+    if getattr(a, "fig", None):          # a figure deferred with a reason: the record the send check also reads
+        if not a.deferred or len(a.deferred.strip()) < 8:
+            sys.exit("plan: --fig is settled by --deferred \"<why it does not go to Joaquin>\" (sending it records it)")
+        import hashlib
+        from urllib.parse import quote
+        fp = os.path.abspath(a.fig)
+        with open(os.path.join(ROOT, ".claude", ".skipped_figs"), "a") as f:
+            f.write("%s %s %d %s %s\n" % (hashlib.sha1(open(fp, "rb").read()).hexdigest(), os.path.basename(fp),
+                                           time.time(), quote(a.deferred), quote(fp)))
+        return print("plan: figure %s deferred" % fp)
+    if not a.at:
+        sys.exit("plan: --at <the finding's time> (or --fig <png> with --deferred)")
     if bool(a.into) == bool(a.deferred):
         sys.exit("plan: give --in <minute of the message to Joaquin that carried it> or --deferred \"<why it does not go "
                  "to him>\"")
@@ -4622,7 +4680,8 @@ def main(argv=None):
         A("--unsent", help="what outside the turn holds a submission the state names as next (else it is refused)"))
     cmd("sent", cmd_sent, "mark a finding that answers Joaquin as sent to him, or deferred with a reason (plan next "
         "and the Stop gate list it until then)", ID,
-        A("--at", required=True, help="the finding's time as plan show prints it, YYYY-MM-DDTHH:MM"),
+        A("--at", help="the finding's time as plan show prints it, YYYY-MM-DDTHH:MM"),
+        A("--fig", help="a figure png listed as UNSENT: deferred with --deferred"),
         A("--in", dest="into", help="the UTC minute of the main session's message to Joaquin that carried it"),
         A("--deferred", help="why it does not go to Joaquin"))
     cmd("heard", cmd_heard, "map a message of Joaquin's to where it sits on the plan (owner close, compaction)",
