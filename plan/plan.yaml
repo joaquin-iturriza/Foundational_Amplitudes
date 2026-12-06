@@ -88266,13 +88266,13 @@ entries:
     searched: 'site decisions FA; CLAUDE.md: a change needing a setting I hold goes to me as a concrete diff; rule texts change
       only on his word; no decision records either answer'
     blocks: the four settings and guards live (step 1); the fa-sites-and-paths rule text (step 3)
-    blocks_steps:
+    blocks_steps: &id001
     - 1
     - 3
-    answered_at: '2026-12-06T02:48:59+00:00'
-    decision: dropped
-    withdrawn_at: '2026-12-06T02:48:59+00:00'
-    withdrawn_why: internal tooling questions Joaquin did not recognise (2026-12-06); not applied, not to be asked again
+    unwithdrawn:
+    - at: '2026-12-06T03:19:24+00:00'
+      why: 'Joaquin 2026-12-06: why are you insisting on burying them; reasked in plain words'
+      was: dropped
   owner:
     agent: a712ae2f81c46383e
     state: closed
@@ -88313,6 +88313,19 @@ entries:
     '1': '2026-12-04T01:05:42+00:00'
     '3': '2026-12-04T01:05:43+00:00'
     '2': '2026-12-03T16:45:20+00:00'
+  ask: 'Scope: four settings Joaquin holds. (1) .claude/settings.json PreToolUse: register send_check.py on Read (figure read
+    gate). (2) .claude/settings.json: brief_guard matcher ''Agent'' becomes ''Agent|SendMessage'' (his words and his deliverable
+    first, also in messages to running agents). (3) CLAUDE.md line 51: ''or a decision of mine names that work and it stays
+    under 100 GPU-h'' becomes ''or a decision of mine names that work and its estimate''s range reaches below 100 GPU-h'',
+    with PLAN_BUDGET_RANGE=1 in settings env. (4) CLAUDE.md mistake rule: only a check, test or tool fix with a replay test
+    counts as the fix, never a rule edit alone. Apply which? And (asked 2026-12-04 01:01) Your hold: apply the rule change
+    in .claude/context/fa-sites-and-paths.txt line 38 (use site sync --allow-dirty, never stash other agents'' files)?'
+  waiting_since: '2026-12-04T01:05:40+00:00'
+  searched: 'site decisions FA; CLAUDE.md: a change needing a setting I hold goes to me as a concrete diff; rule texts change
+    only on his word; no decision records either answer'
+  ask_prior: null
+  blocks: the four settings and guards live (step 1); the fa-sites-and-paths rule text (step 3)
+  blocks_steps: *id001
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
