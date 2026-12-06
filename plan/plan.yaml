@@ -29006,9 +29006,9 @@ entries:
     decision: D806
   owner:
     agent: a0ece81aacf5d90c6
-    state: working
+    state: stopped
     since: '2026-12-05T12:23:50.658000+00:00'
-    state_at: '2026-12-06T14:11:50.349000+00:00'
+    state_at: '2026-12-06T14:13:51.164000+00:00'
     context: 279189
     context_at: '2026-12-06T14:23:58+00:00'
   findings:
@@ -88519,7 +88519,7 @@ entries:
     agent: a03d2d4a1905ec9bc
     state: working
     since: '2026-12-06T13:29:16.969000+00:00'
-    state_at: '2026-12-06T14:11:16.960000+00:00'
+    state_at: '2026-12-06T14:23:51.291000+00:00'
     context: 161549
     context_at: '2026-12-06T14:24:00+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
@@ -88789,9 +88789,9 @@ entries:
       waits on the question
   owner:
     agent: a7b26a452bae6cc16
-    state: stopped
+    state: working
     since: '2026-12-06T10:52:47.077000+00:00'
-    state_at: '2026-12-06T14:04:20.857000+00:00'
+    state_at: '2026-12-06T14:23:51.857000+00:00'
     context: 219789
     context_at: '2026-12-06T14:11:18+00:00'
   setup:
