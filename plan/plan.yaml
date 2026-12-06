@@ -90518,6 +90518,12 @@ entries:
     units: null
     start: '2026-12-05T21:04:10+00:00'
     at: '2026-12-05T21:04:10+00:00'
+  - batch: lr_kfac_partC
+    wall_h: 1.7
+    jobs: 176
+    units: null
+    start: '2026-12-06T02:19:03+00:00'
+    at: '2026-12-06T02:19:03+00:00'
   handoff:
     state: 'Owner ad630e5f37ceaccc5 closing at ~285k, 2026-12-06 ~00:10 CET. (1) Step 13 (threshold-input arm, step 5''s NO
       branch): 5 DyHPO searches done, 16/16 trials each, 0 failed (`grep '': done'' ~/.local/share/ccorch/detached/20261205-193425_m13_thr_search_drive.log`).
