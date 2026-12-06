@@ -91558,6 +91558,14 @@ entries:
       g Coulomb 1.02, c c~ g double log 0.99), Z Z forward stays 1.21 and Z g double log 0.62-0.69 (form, not convention).
       Figure figs/kterms_forms.png (x (q84-q16)/2 of ln|T|, y proxy med|ln(V_pred/V_true)|). Next: step 15, K_L trained against
       V/B at d4-d6 (design recorded, reviewer running); data.target_loop_line on branch loop_line.'
+  - at: '2026-12-06T04:41:22+00:00'
+    text: '2026-12-06 ~05:40 UTC (owner a90344f5660c0e455). My merge 65342cd9d put data.target_loop_line into config/amplitudes.yaml
+      at 2-space indentation (the block uses 1): the YAML did not parse, so every run reading trunk 65342cd9d..d1cc3e93e fails
+      at config load (CPU checks FA-jeanzay-47422405, -616b8c4f: ''expected <block end>, but found <block mapping start> ...
+      line 69''). Jean Zay''s checkout carried it from my sync at 252bba111e (~05:27) until the fix sync (detach jz_sync_yamlfix,
+      launched 05:40). Fixed at 33e4a4559; tests/test_decided_defaults.py (which composes the config) passes. Cause: I did
+      not run the tests that load the config after editing it. Any job of any entry that started on Jean Zay in that window
+      failed at config load.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
