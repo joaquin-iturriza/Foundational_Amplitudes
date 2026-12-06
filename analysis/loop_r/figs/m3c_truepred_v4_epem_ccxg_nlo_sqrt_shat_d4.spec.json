@@ -544,7 +544,7 @@
    "marker": "^"
   }
  },
- "process": "$e^+e^-\\to c\\bar c g$",
+ "process": "$e^{+}\\!e^{-}\\to c\\bar c g$",
  "xlabel": "$\\sqrt{\\hat s}$ [GeV]",
  "log_ratio": true,
  "ylabel": "$\\Sigma=\\sum|V|/\\langle|V_{\\rm true}|\\rangle$",

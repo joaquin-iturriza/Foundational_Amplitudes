@@ -544,7 +544,7 @@
    "marker": "^"
   }
  },
- "process": "$e^+e^-\\to c\\bar c g$",
+ "process": "$e^{+}\\!e^{-}\\to c\\bar c g$",
  "xlabel": "$\\ln|V/B|$",
  "log_ratio": true,
  "out": "/home/joaquin/work/FA/analysis/loop_r/figs/m3c_truepred_v4_epem_ccxg_nlo_lnvb_d6"

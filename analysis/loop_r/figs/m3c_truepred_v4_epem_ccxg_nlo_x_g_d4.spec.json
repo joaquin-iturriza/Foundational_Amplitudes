@@ -544,7 +544,7 @@
    "marker": "^"
   }
  },
- "process": "$e^+e^-\\to c\\bar c g$",
+ "process": "$e^{+}\\!e^{-}\\to c\\bar c g$",
  "xlabel": "$x_g=2p_g\\cdot(p_1+p_2)/\\hat s$",
  "log_ratio": true,
  "ylabel": "$\\Sigma=\\sum|V|/\\langle|V_{\\rm true}|\\rangle$",
