@@ -88443,7 +88443,7 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: aa665dfa5e721ce98
-    state: working
+    state: closed
     since: '2026-12-05T21:05:30.675000+00:00'
     state_at: '2026-12-06T05:45:52.596000+00:00'
     context: 264644
