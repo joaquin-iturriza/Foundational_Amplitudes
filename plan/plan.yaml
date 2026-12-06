@@ -88343,6 +88343,13 @@ entries:
     blocks_steps: []
     answered_at: '2026-12-06T04:06:58.999000+00:00'
     decision: D857
+  - ask: 'Scope: add the Jean Zay disk watch line to the maintain list of ~/.config/ccorch/projects.toml (your setting) so
+      a full file quota alarms before jobs fail?'
+    at: '2026-12-06T07:07:11+00:00'
+    searched: projects.toml maintain list holds only the CC disk watch; no decision on Jean Zay
+    prior: no decision (searched site decisions --all for disk_watch); no earlier result
+    blocks: nothing; only the Jean Zay alarm
+    blocks_steps: &id001 []
   owner:
     agent: a712ae2f81c46383e
     state: closed
@@ -88383,6 +88390,13 @@ entries:
     '1': '2026-12-04T01:05:42+00:00'
     '3': '2026-12-04T01:05:43+00:00'
     '2': '2026-12-03T16:45:20+00:00'
+  ask: 'Scope: add the Jean Zay disk watch line to the maintain list of ~/.config/ccorch/projects.toml (your setting) so a
+    full file quota alarms before jobs fail?'
+  waiting_since: '2026-12-06T07:07:11+00:00'
+  searched: projects.toml maintain list holds only the CC disk watch; no decision on Jean Zay
+  ask_prior: no decision (searched site decisions --all for disk_watch); no earlier result
+  blocks: nothing; only the Jean Zay alarm
+  blocks_steps: *id001
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
@@ -88707,7 +88721,7 @@ entries:
     prior: 'D824 "If they are for each task less than 100 hours, or if there are free gpus, they just go"; finding 2026-12-06
       (kterms_forms: K_L narrows the target on all six pools)'
     blocks: step 15 (K_L trained test)
-    blocks_steps: &id001
+    blocks_steps: &id002
     - 15
   owner:
     agent: aaf9ba915aa2d2510
@@ -91609,4 +91623,4 @@ entries:
   ask_prior: 'D824 "If they are for each task less than 100 hours, or if there are free gpus, they just go"; finding 2026-12-06
     (kterms_forms: K_L narrows the target on all six pools)'
   blocks: step 15 (K_L trained test)
-  blocks_steps: *id001
+  blocks_steps: *id002
