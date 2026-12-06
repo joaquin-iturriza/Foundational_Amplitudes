@@ -31248,6 +31248,23 @@ entries:
       tools/kit_threshold_scan.py @f9039e84c). Verdict so far: u u~ g and u u~ g g level or better in protocol B (log-MSE;
       uugg coll qg 2.9x worse, inside the log-MSE bar 9.95), t t~ virtual worse at threshold and Sudakov by 3-6 decades in
       log-MSE even with the hard points added; MC test level; threshold scan worse.'
+  - at: '2026-12-06T22:04:21+00:00'
+    text: '2026-12-06 ~23:59 step 26 protocol B read against the earlier LLoCa factor model (@9a4cdf7a1). Rescore FA-ccin2p3-c194cb90
+      (REREAD) of the 6 Maitre a2B runs copied to CC runs/kit_refs_maitre: u u~ g and u u~ g g pairs RESCORED; both t t~ runs
+      RESCORE_FAILED on LapPEMissing (graph 6:082041c4e0 in no loaded Laplacian-PE table: the LLoCa diagram encoder''s t t~
+      graph is in neither catalog_v4_v100.npz nor kit_hardps_v100.npz, rebuild_run.legacy_lap_pe), so t t~ is read against
+      the Maitre B only in the benchmark''s log-MSE (kept kit_result.json). kit_zoom collect -> rerun_final/kit_zoom_maitre_B.json;
+      versus (ref = Maitre B) -> rerun_final/finalB_vs_maitre.json. Median |ln ratio|, R = final B / Maitre B (bar b: core
+      1.23, bulk 1.22, hard bins 4.24): u u~ g core 0.96 level, bulk 1.31 WORSE just beyond b (3.8e-4 vs 2.9e-4), deepest
+      collinear 0.71 (range 0.71-1.8) level, deepest soft 0.42 (0.23-1.2) level; u u~ g g core 0.23 and bulk 0.32 better,
+      coll gg 0.86 (0.86-2.3) level, coll qg 0.23 (0.23-0.32) better, soft 1.4 (0.97-1.5) level; t t~ (log-MSE, bar 9.95 hard,
+      2.32 bulk) threshold 0.165 vs 3.9e-7 and Sudakov 0.14 vs 1.3e-4 WORSE, bulk 1.6e-8 vs 2.8e-8 level. Bulk-only continuations,
+      final vs Maitre: u u~ g deepest soft 0.0093 vs 0.12, coll 6.0e-4 vs 0.017; u u~ g g coll qg 0.017 vs 0.43: the final
+      setup without hard points is already 10-60x better in the u u~ g (g) limits, so adding the hard points gains less (R_B
+      smaller) and lands level with the Maitre B. Figures (bulk events'' range shaded, D807): analysis/kit_benchmark/figs/rerun_final/protB/finalB_{ee_uug_me2_{coll_y,soft_x,bulk_x},ee_uugg_me2_{coll_gg_y,coll_qg_y,soft_x,bulk_x},ee_tt_virt_finite_{threshold_beta,sudakov_sqrts,bulk_beta}}.png.
+      Step 26 verdict: u u~ g and u u~ g g still good (A better, B level, one region just beyond b: u u~ g whole-bulk under
+      B), Monte Carlo test level on all three, t t~ virtual short at threshold and high energy in A, B and the threshold scan;
+      t t~ continues as step 29 (lr search, then its B pair from the new A model).'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '29': detach kit_final_ttvirt (drive.py of sweep/sweep_config_kit_final_ttvirt.yaml)
