@@ -95311,3 +95311,7 @@ entries:
     clause: 'loop_r: internal-threshold variables (e.g. s_hat - 4 m^2 of internal heavy loops) as model inputs where they
       matter'
     done: 07e832860
+  - decision: D822
+    clause: 'loop_r: a literature-backed survey of universal structures at two loops as well as one loop'
+    none: 'done: survey delivered to Joaquin 2026-12-05 00:27 UTC in the main session (one and two loops, arXiv numbers checked);
+      D828 rests on it'
