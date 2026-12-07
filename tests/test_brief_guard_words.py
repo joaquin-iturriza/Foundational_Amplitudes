@@ -110,6 +110,31 @@ def test_sendmessage_hook_wiring():
     assert r.returncode == 0
 
 
+def test_sendmessage_plain_resume_not_refused_for_missing_rules_block():
+    run = lambda inp: subprocess.run([sys.executable, HOOK], input=json.dumps(inp), capture_output=True, text=True,
+                                     env=dict(os.environ, PLAN_TRANSCRIPTS=WORLD))
+    r = run({"tool_name": "SendMessage", "tool_input": {"to": "a331421d16aeae130", "message": "Event E12 (RUN) routed: read its log and ack it."}})
+    assert r.returncode == 0 and r.stderr == "" and r.stdout == "", (r.stdout, r.stderr)
+    r = run({"tool_name": "Agent", "tool_input": {"subagent_type": "general-purpose", "prompt": "do it"}})
+    assert r.returncode == 2 and "rules block" in r.stderr   # the rules block stays required on Agent only
+
+
+def test_sendmessage_big_owner_note(tmp_path):
+    """2026-12-07: owner a27de999f4f4fe273 at 230k was resumed with new work and closed after one call."""
+    import yaml
+    (tmp_path / "plan.yaml").write_text(yaml.safe_dump({"entries": [
+        {"id": "big", "status": "running", "owner": {"agent": "abig", "state": "stopped", "context": 230000}},
+        {"id": "small", "status": "running", "owner": {"agent": "asmall", "state": "stopped", "context": 100000}}]}))
+    run = lambda to: subprocess.run([sys.executable, HOOK], input=json.dumps(
+        {"tool_name": "SendMessage", "tool_input": {"to": to, "message": "new work"}}), capture_output=True, text=True,
+        env=dict(os.environ, PLAN_TEST="1", PLAN_ROOT=str(tmp_path), PLAN_FILE=str(tmp_path / "plan.yaml"),
+                 CLAUDE_PROJECT_DIR=ROOT))
+    r = run("abig")
+    assert r.returncode == 0 and "owner abig is at 230k context" in r.stdout and "plan brief big" in r.stdout, r.stdout
+    r = run("asmall")
+    assert r.returncode == 0 and r.stdout == "", r.stdout
+
+
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))

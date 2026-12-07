@@ -220,6 +220,21 @@ def note(bad):
     return 0
 
 
+def big_owner(to, limit=200000):
+    """A resumed plan owner whose recorded context (plan show) is at or above `limit` closes after one call (2026-12-07)."""
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import plan
+        for e in plan.load()[0]["entries"]:
+            o = plan.owner_of(e)
+            if o and o["agent"] == to and o.get("state") != "closed" and (o.get("context") or 0) >= limit:
+                return ["owner %s is at %dk context: new work goes to a fresh owner (plan brief %s), resume only to "
+                        "close it with a hand-off" % (to, o["context"] // 1000, e["id"])]
+    except Exception:
+        pass                                   # a note only: a plan that does not load blocks nothing
+    return []
+
+
 def main():
     try:
         inp = json.loads(sys.stdin.read() or "{}")
@@ -232,7 +247,7 @@ def main():
         # the main session's messages to its agents (an agent's own messages go up, not out to work)
         if inp.get("agent_id") or ti.get("to") == "main":
             return 0
-        return note(words_check(ti.get("message") or "") + seq_check(ti.get("message") or ""))
+        return note(words_check(ti.get("message") or "") + seq_check(ti.get("message") or "") + big_owner(ti.get("to")))
     bad_model = model_mismatch(ti)
     if bad_model:
         sys.stderr.write(bad_model)
