@@ -75730,7 +75730,7 @@ entries:
     agent: ab3009eb8f384741d
     state: working
     since: '2026-12-07T17:25:11+00:00'
-    state_at: '2026-12-07T17:48:45.394000+00:00'
+    state_at: '2026-12-07T18:11:27.420000+00:00'
     context: 196088
     context_at: '2026-12-07T18:11:33+00:00'
   designs:
@@ -88876,9 +88876,9 @@ entries:
       - '(b) equals (a) or the prediction sits near the truth: no copying'
   owner:
     agent: ac7314b33caada241
-    state: stopped
+    state: working
     since: '2026-12-07T17:25:14+00:00'
-    state_at: '2026-12-07T17:46:14.389000+00:00'
+    state_at: '2026-12-07T18:11:29.670000+00:00'
     context: 207142
     context_at: '2026-12-07T17:47:19+00:00'
   designs:
@@ -92696,9 +92696,9 @@ entries:
       for V/B - U and V/B only, 50 runs) is the next owner''s to ask if still wanted'
   owner:
     agent: a15626168fb0f2e62
-    state: stopped
+    state: working
     since: '2026-12-07T16:03:13+00:00'
-    state_at: '2026-12-07T17:34:18.932000+00:00'
+    state_at: '2026-12-07T18:11:31.320000+00:00'
     context: 142165
     context_at: '2026-12-07T17:12:47+00:00'
   setup:
