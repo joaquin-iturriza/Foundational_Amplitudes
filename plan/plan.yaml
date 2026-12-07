@@ -29133,9 +29133,9 @@ entries:
     - 25
   owner:
     agent: a044837bfd53fa5ed
-    state: working
+    state: stopped
     since: '2026-12-07T14:05:53.433000+00:00'
-    state_at: '2026-12-07T15:18:02.686000+00:00'
+    state_at: '2026-12-07T15:50:51.126000+00:00'
     context: 289816
     context_at: '2026-12-07T15:52:24+00:00'
   findings:
