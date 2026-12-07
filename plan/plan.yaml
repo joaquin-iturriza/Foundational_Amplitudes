@@ -39576,6 +39576,12 @@ entries:
     units: null
     start: '2026-12-07T07:36:16+00:00'
     at: '2026-12-07T07:36:16+00:00'
+  - batch: kit_final_ft_tt
+    wall_h: 0.3
+    jobs: 8
+    units: null
+    start: '2026-12-07T08:23:13+00:00'
+    at: '2026-12-07T08:23:13+00:00'
   step_why:
     25:
       feeds: the entry's write-up, required before plan done (fa-results-notes)
