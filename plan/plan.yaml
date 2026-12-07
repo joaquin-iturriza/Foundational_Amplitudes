@@ -73246,6 +73246,20 @@ entries:
       high group's measured span over this band (4.83x), the reviewer's FIX 2026-12-07 ~18:40; 11 runs <- the trial rule (all
       V100 in-band), chance of a false no-split under the null 0.75^11+0.25^11 = 0.04 at the measured group rate 4/16; one
       seed <- D645; the work <- Joaquin 2026-12-07 16:13; the confirm <- CLAUDE.md GPU budget.
+    passed_at: '2026-12-07T16:51:40+00:00'
+    reviewer: 'Arm B (Z+1g slim, mu trained on MSE for the whole run then the sigma stage) at the lrs of all 11 in-band V100
+      HETEROSC trials, config @30be04837 differs from zng1_slim_lr_search only in sweep_name, n_trials 11, heterosc_mu_only
+      (plus allow_tf32=false, inert on V100). Check 2/3: zng_lr_scatter.json re-read: the 11 in-band V100 val_loss values
+      sort into 4 low (1.14e-9..4.18e-9) and 7 high (7.59e-8..3.66e-7); the largest adjacent gap is 18.1x, the largest within
+      a group 3.24x, the high group spans 4.83x; so a 10x gap separates a split from an unsplit set, one column (result json
+      val_loss) for both arms; null chance of a false no-split <=0.04 (0.007 at the in-band rate 4/11). Bars 10x/3.7x/4.8x
+      sourced to those measured numbers. Loss change confirmed in experiment.py (heterosc_mu_only -> per-event (mu-y)^2).
+      Cost 11 x 6.4 h = ~70 GPU-h stated to go to Joaquin first (no decision names it; his 16:13 words are not recorded).
+      Readout gated on the CPU launch check through the sigma stage. Searched: mu_only, mu-only, muonly, heterosc_mu_only,
+      bimodal, lr scan, zng1_slim_lr, trained on MSE, two-stage, sigma refit, D831 in results.tex, the entry and site decisions;
+      found sec:uuddg-mse (one-loop u ubar -> d dbar g, MSE vs NLL level at 2816-8000 steps), which the prior does not cite
+      but cannot answer the split, which appears only after ~175k steps. Notes: record each B run''s GPU model and read a
+      non-V100 run apart.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
