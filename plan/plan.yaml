@@ -38538,6 +38538,90 @@ entries:
       else holds: one flag differs from the V/B search config (diffs read @a9728a3c5), HETEROSC default, lr-only search is
       the template''s space (HPO rule 3), bars 1.23/4.24 sourced, outcome stated for yes and no, test strata are KIT''s own
       hard_test/bulk_test as every earlier read.'
+  - at: '2026-12-07T01:49:53+00:00'
+    question: 'Step 29 (D786 ''rerun the kit tests with our final setup''; target approved by D805/D828, loop_r''s one-loop
+      target): on KIT e+e- -> t t~ finite one-loop virtual, protocol A from scratch at the final setup (L-GATr slim), does
+      a target that takes the closed-form one-loop Coulomb and Sudakov terms U = C_F pi^2/beta + C_F ln^2(s/m_t^2) out of
+      V/B bring the threshold and high-energy strata to the LLoCa asymptotic-factor model''s level, where V/B at its searched
+      lr (trial_1860) is 21x worse at threshold and 4.3x worse at 44.7 TeV? Two arms, each first run once at V/B trial_1860''s
+      settings (lr 2.058e-2, seed 42; CLAUDE.md''s feature rule), and given its own 8-trial lr-only search only if worse:
+      T_U = V/B - U (data.target_loop_subtract=U, U added back at scoring) and V/(B K_L), K_L = sqrt(1 + (c + a U)^2) with
+      c, a the least-squares line of V/B on U over the run''s train rows (data.target_loop_factor + target_loop_line).'
+    prior: 'Searched docs/results.tex (subtract, V/B - U, target_loop_subtract, K_L, loop_line), plan show kit_benchmark and
+      loop_r (KIT, kit, t t~, subtract, K_L), site decisions --project FA (D805, D824, D828, D854). (1) kit_benchmark step
+      32 (finding 2026-12-05T19:56, rerun_final/finalvb_lr_vs_factor.json): V/B at its searched lr trial_1860 (eta 0.0206),
+      median |ln(V_pred/V_true)| core 1.08e-4 vs LLoCa factor 5.53e-4, deepest threshold bin beta 1.3e-4 7.48 vs 0.351 (R
+      21.3), Sudakov 44.7 TeV 1.62 vs 0.373 (R 4.34). (2) Step 29''s R-target search (finding 2026-12-07T01:14): R at eta
+      0.021 threshold 7.26, Sudakov 1.64, the lr not the cause. (3) loop_r step 11 (finding 2026-12-05T09:48, analysis/loop_r/data/kit_zoom_vbk.json):
+      V/(BK) with unswitched K = sqrt(1+U^2) at V/B''s lr-law HPs (lr 0.0461, no own search): bulk 3.35e-5 vs V/B 1.46e-4,
+      threshold 0.110 vs 7.46, 45 TeV 0.043 vs 1.51, already below the LLoCa factor''s 0.351/0.373; this design''s arms are
+      the two later forms loop_r steps 14-20 moved to (K_L, T_U), each searched, not K. (4) loop_r steps 16-20 trained T_U/T_line/K_L
+      on our own pools only (u u~ -> d d~, Z Z, Z g, c c~ g, g g -> t t~): never on KIT, and no lr search of an additive target
+      on KIT. (5) kit_predict never scored a subtraction run: its residual is taken in the network''s standardized ln space
+      and it refused any transform but [log, standardization]; fixed in this step (measure).'
+    measure: 'Stage 1: per arm one run at trial_1860''s settings (scripts/job_kit.sh mode A, KIT_PARENT=defaults, KIT_SELECT=config,
+      training.lr=0.0205846, the arm''s target flags; its config.yaml diffed against trial_1860''s before it is read, differing
+      only in the target flags, names and run-dir keys), scored by job_kit.sh''s own kit_predict step. Stage 2, only for an
+      arm WORSE in stage 1: the best trial of its own search (lowest val_loss_no_reg among trials that pass the blow-up rule,
+      tools/kit_curves.py raw/rawjumps as steps 29/32) scored on every KIT hard_test stratum and bulk_test (scripts/job_kit.sh
+      KIT_SCORE_ONLY with KIT_SCORE_DIR, REREAD=<trial run>; tools/kit_predict.py), then tools/kit_zoom.py collect and versus:
+      median |ln(V_pred/V_true)| in the bulk core, the whole bulk, each threshold beta stratum and each Sudakov sqrt(s) stratum,
+      each arm against V/B trial_1860 and against the LLoCa asymptotic-factor model (refs kit_zoom_refs_maitre.json); MSE(log10
+      ratio) beside it. For T_U, kit_predict now undoes the network''s signedlog+standardization to T, adds U back per event
+      and takes ln|V/B_pred| - ln V/B_true (tools/kit_predict.vb_ln_residual, branch kit_sub @a9728a3c5), asserting the rebuilt
+      V/B_true equals the scored rows'' own V/B to 1e-6 (alignment), and counts V/B_pred <= 0 events (reported). K_L needs
+      no change: 1/K_L is a per-event factor of truth and prediction alike, so the standardized-space residual is ln V''s
+      (as V/(BK) in loop_r step 11). Figures: kit_zoom versus threshold_beta, sudakov_sqrts, bulk_beta with six arms: T_U,
+      K_L, and the existing ones D800/D803 ask to compare with (no new runs): V/B trial_1860, slim R at its searched lr (runs/kit_final_ttvirt/trial_1860,
+      kit_zoom_final_ttvirt_lr.json), V/(BK) of loop_r step 11 (kit_zoom_vbk.json) and the LLoCa factor; the bulk range shaded
+      (D807).'
+    check: 'On existing KIT data the target moves: truth read on KIT bulk test rows (analysis/loop_r/data/kterms_forms.json
+      @e0a9588c6, 2500 rows read, c and a fitted on another 2500): half-width (q84-q16)/2 of ln|T|: V/B 0.301, V/(BK) 0.094,
+      V/(B K_L) 0.056; T_U = V/B - U linear half-width 3.04 vs V/B''s 9.65, negative on 25.6%; noise proxy med|d ln V| at
+      eps 0.03: V/B 5.07e-3, T_U 4.88e-3 (level in the bulk), K_L 1.82e-3 (0.36x). Fitted V/B = c + a_coul U_coul + a_sud
+      U_sud on KIT: c 0.90, a_coul 0.73, a_sud 1.28 (R^2 0.99): U is not removed with coefficient 1, so T_U keeps -0.27 U_coul''s
+      1/beta rise; whether the network extrapolates T better than V/B is what the run tests. Trained: loop_r step 11 moved
+      the deepest threshold stratum 68x (7.46 -> 0.110) by dividing K out. Launch path: two CPU jobs on CC before the searches
+      (job_kit.sh mode A, KIT_PARENT=defaults, KIT_SELECT=config, 2000 train/val/test events, 2 steps, batch 64, scoring ON
+      so kit_predict''s new branch and its alignment assert run on all KIT strata), one per arm, as loop_r step 11''s FA-ccin2p3-6c8417e2;
+      pass = KIT_DONE rc=0 with the ''offset added back'' line (T_U), and for K_L the training''s ''target_loop_line: train
+      ... c a'' log line equal to the scoring rebuild''s (kit_predict refits on the same train rows, rebuild_run asserting
+      the rebuilt prepd stats equal the run''s; the frozen target_loop_line_fit of data_stats.json read beside it), so K_L
+      is the same function in training and scoring; each check run''s config.yaml diffed against trial_1860''s, differing
+      only in the target flags, names, batch, steps, sizes (any other difference reset before submission). Unit test tests/test_kit_predict_sub.py
+      (signedlog T of both signs; a prediction of 2 V/B gives ln 2). Repo review of branch kit_sub before merge.'
+    fixed: 'Each search is sweep/sweep_config_kit_final_ttvirt_vb.yaml copied whole (sweep_config_kit_final_ttvirt_vbsu.yaml,
+      _vbkl.yaml @a9728a3c5): L-GATr slim, recipe kit_A_ee_tt_virt_finite_n100000_t8000_softpairthr (first 1e5 of bulk_train,
+      last 1e5 validates, 2e5 bulk_test), 1831 steps, batch 16384, float64, MuonAdamW, cosine warmup 0.10 eta_min 1e-8, muon
+      wd 0.01, reg 1e-8, EMA off, HETEROSC selected on nll (config default), seed 42, data.target_over_born true, lr window
+      [c/3, 3c] from the scratch lr law (d_train 1e5, 1 process) as V/B''s (the driver dry run draws the same start-up lrs
+      0.0206, 0.0669, 0.134 as V/B''s search), 8 trials in waves 3/3/2, cluster block (1 GPU, 11G, 4 CPUs, 02:30:00; drive.py
+      sets 3:51). Only added: target_loop_subtract=U (T_U) or target_loop_factor=true + target_loop_line=true (K_L); U''s
+      terms as loop_factor.py gives for colourless beams (Coulomb C_F pi^2/beta, Sudakov C_F ln^2(s/m_t^2)), forward/soft/switch
+      off (defaults). Driver: sweep/drive.py over both configs, --item kit_benchmark, sites per site pick incl. Jean Zay (--allow-jeanzay).
+      Scoring and kit_zoom as steps 29/32. Cost: a run ~0.5 h (final_A slim float64 1831-step runs on CC 0.50-0.51 h incl.
+      scoring, finding 2026-12-05T07:15): stage 1 two runs ~1 GPU-h, wall target 0.6 h; stage 2 at most 16 trials 8 GPU-h
+      + 2 scorings, wall 3 waves x 0.6 h: at most ~10 GPU-h in all, under 30 and inside D828/D824. Disk ~80 MB per run dir,
+      < 2 GB.'
+    control: 'V/B trial_1860 (runs/kit_final_ttvirt_vb/trial_1860, the V/B search''s best, scored FA-ccin2p3-4265f55b, rerun_final/kit_zoom_final_ttvirt_vb.json):
+      the same search with only the target differing (matched, best against best). Reference beside it (Joaquin''s comparison
+      of D786/step 29): the LLoCa asymptotic-factor model runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont (kit_zoom_refs_maitre.json).'
+    seeds: 'One training seed (42) per trial, D315 (no multiple seeds; seed noise from existing spreads): bar b from tools/kit_zoom.py
+      spread @0abf74c60 (analysis/kit_benchmark/data/kit_zoom_spread.json): core 1.23, bulk 1.22, every threshold and Sudakov
+      stratum 4.24.'
+    outcome: 'Stage 1 then stage 2 per arm, each read the same way. Per arm, R = arm / reference of median |ln(V_pred/V_true)|
+      per region. Against the LLoCa factor at the deepest threshold stratum (beta 1.3e-4) and the highest Sudakov stratum
+      (44.7 TeV): LEVEL OR BETTER when R < 4.24 in both (step 29''s branch: then that arm''s protocol-B pair is designed next,
+      as step 31''s, and the arm is the final setup''s t t~ virtual target for the KIT write-up); WORSE when R > 4.24 in either:
+      in stage 1 that arm gets its 8-trial search (stage 2); after stage 2 reported with every stratum, and V/(BK), which
+      already reads below the LLoCa factor unsearched (threshold 0.110, 45 TeV 0.043), named as the final setup''s t t~ virtual
+      target with its protocol-B pair designed next. Against V/B trial_1860: better below 1/4.24 in the limits and 1/1.23
+      in the core, worse above 4.24 / 1.23, else level; a core worse than V/B beyond 1.23 is reported as the cost. Between
+      T_U and K_L the better by the same bars is named; T_U read with its count of V/B_pred <= 0 events.'
+    sources: 'bar b: core 1.23, threshold/Sudakov 4.24 <- measured run-to-run spread, tools/kit_zoom.py spread @0abf74c60
+      (kit_zoom_spread.json; measured on u u~ g''s repeated runs, no t t~ repeats exist, applied to t t~ as the widest per-bin
+      spread as in steps 28-32); the comparison against the LLoCa factor and V/B <- D786 and step 29''s text (D805, D828);
+      one seed <- D315; budget <- D824.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
