@@ -83171,10 +83171,20 @@ entries:
       small version now are fine, the point is that for the big pretrainings we want the large version"; finding 2026-12-01T16:05
       (batch-4096/8192 design of the comparison)'
     blocks: the catalogue comparison's pretrainings and their zero-shot reads
-    blocks_steps: &id003
+    blocks_steps:
     - 8
     - 10
     - 11
+  - ask: 'Scope: for the particle-ID against quantum-number figures, should the two groups taken from Daniel''s split (''relabels'',
+      ''Daniel''s held-out'') stay, or go?'
+    at: '2026-12-07T16:59:58+00:00'
+    searched: 'site decisions: D488 and D695 set up the comparison with Daniel''s split; D832/D834 interpolation and extrapolation
+      probes both encodings can read; none says whether his groups stay in these figures'
+    prior: D488 'Okay, but remember that in their case "Interpolation" is what we call a relabeling, so it's fine if there
+      are relabelings, the held outs should truly be held outs'; D834 'Oh, I wrote interpolation twice, I meant interpolations
+      and extrapolations that both can read'; finding 2026-12-07 of catalog_case (the box and scatter figures)
+    blocks: nothing
+    blocks_steps: &id003 []
   owner:
     agent: ac5dcf48dd87bdd90
     state: stopped
@@ -86482,15 +86492,14 @@ entries:
       checked_at: '2026-12-04T15:40:52+00:00'
     checked_by: a32c657b92ea01030
     checked_at: '2026-12-04T15:40:52+00:00'
-  ask: 'Scope: the catalogue comparison''s pretrainings (4 cells: our catalogue and Daniel''s, quantum numbers and PDG ids;
-    134,156 steps at batch 8192) ran L-GATr slim at the small width (38k params). Under today''s rule (''for the big pretrainings
-    we want the large version'') should they be redone at the large width (1.55M), or stand as small runs (''the ones that
-    ran with the small version now are fine'')?'
-  waiting_since: '2026-12-07T15:18:32+00:00'
-  searched: D721, D724, D865-onwards and today's two sentences; they pull opposite ways for these runs
-  ask_prior: 'D724: "1. Why are you asking, you already said it was below what I approved"; today: "The ones that ran with
-    the small version now are fine, the point is that for the big pretrainings we want the large version"; finding 2026-12-01T16:05
-    (batch-4096/8192 design of the comparison)'
+  ask: 'Scope: for the particle-ID against quantum-number figures, should the two groups taken from Daniel''s split (''relabels'',
+    ''Daniel''s held-out'') stay, or go?'
+  waiting_since: '2026-12-07T16:59:58+00:00'
+  searched: 'site decisions: D488 and D695 set up the comparison with Daniel''s split; D832/D834 interpolation and extrapolation
+    probes both encodings can read; none says whether his groups stay in these figures'
+  ask_prior: D488 'Okay, but remember that in their case "Interpolation" is what we call a relabeling, so it's fine if there
+    are relabelings, the held outs should truly be held outs'; D834 'Oh, I wrote interpolation twice, I meant interpolations
+    and extrapolations that both can read'; finding 2026-12-07 of catalog_case (the box and scatter figures)
   links:
   - decision: D692
     clause: 'catalog_case comparison: the 8-trial DyHPO per cell dropped'
@@ -86650,7 +86659,7 @@ entries:
   - decision: D835
     clause: catalog_case
     done: 2d2d53535
-  blocks: the catalogue comparison's pretrainings and their zero-shot reads
+  blocks: nothing
   blocks_steps: *id003
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
