@@ -28634,10 +28634,6 @@ entries:
       -> t t~ virtual with FT vs SCR-A2 vs V/B per D after the asym_sd fix (steps 24/35), the threshold scan sigma(sqrt s)
       at LO and NLO (step 4, slide 11 one-loop part), the KIT package (D573/D574) and the serve cost (step 33); then set done_when
       and notes_ref and close the entry.'
-    30: 'Step 28''s t t~ half: on held-out t t~ parent T (FA-jeanzay-9f38863c, runs/data_saving/dsave_parent_heldout_kittt_final3)
-      ending clean, fine-tune KIT t t~ virtual finite from it (scripts/job_kit.sh kit_ee_tt__virt_finite 100000 1831 A_ft
-      training.lr=1.114e-2 tag=final_slim_heldouttt, KIT_PARENT=that dir, KIT_SELECT=config, --time 01:30:00) under step 28''s
-      passed design, then read against hp1986''s kept scores'
     32: 'Step 30''s NO branch (step 28''s passed design): the t t~ fine-tune lr''s 8-trial lr-only DyHPO search (sweep/drive.py,
       lr_law fine-tune d_train 1e5, 1831 steps, KIT_PARENT=dsave_parent_heldout_kittt_final4, as the Maitre references were
       searched), its design recorded and reviewed, then read again against the same references'
@@ -31562,7 +31558,6 @@ entries:
       the better of the two by the limit bars is T_U. Step 33 revised (switch fine_tune.target_switch=vbsu @bc2b15ea1, design
       PASS), CPU check FA-jeanzay-7bc06271 (CHECK=ftsu) submitted; old parent-variant check e325c61f scancelled.'
   step_waits:
-    '30': step 32's search (detach kit_final_ft_tt)
     '25': FA-jeanzay-cd779dea FA-jeanzay-df06be04 FA-jeanzay-5877c1b8 FA-jeanzay-467542e4 (step 31 feeds the write-up; step
       30 waits on its lr search)
     '32': sweep jeanzay:kit_final_ft_tt (drive.py detach kit_final_ft_tt)
@@ -39782,11 +39777,6 @@ entries:
       if:
       - 'every finished step written up and verify_claims passes: plan check + plan ref + plan done'
       - 'a step''s numbers do not reproduce from a committed tool: fix the tool or re-read under REREAD, then write'
-    30:
-      feeds: 'D786: is the final setup still good on the benchmark''s fine-tuning tests (t t~)'
-      if:
-      - 'parent clean: submit the fine-tune'
-      - 'parent broke: read its log, fix, resubmit'
     32:
       feeds: 'D786: is the final setup still good on the benchmark''s fine-tuning tests (t t~)'
       if:
