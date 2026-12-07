@@ -18,4 +18,5 @@ echo "$out" | grep -E "target_loop_subtract|SMOKE|Error|error" | tail -20
 RD=$(echo "$out" | grep -o 'RUN_DONE .*' | cut -d' ' -f2)
 EV="$SCRATCH/zz_delta/zz_m16check_$(basename "$RD")"
 python tools/eval_delta.py --out-dir "$EV" "$RD" 2>&1 | grep -E "target_loop_subtract|Saved|Error" | tail -8 || exit 1
-python analysis/loop_r/sub_check.py "$PROBE" "$RD" "$EV"
+python analysis/loop_r/sub_check.py "$PROBE" "$RD" "$EV" || exit 1
+echo "RUN_DONE m16_cpucheck $NAME"   # the supervisor's end marker (projects.toml end_markers)
