@@ -180,9 +180,14 @@ def test_wrong_refusals_of_1203_1204_pass(monkeypatch):
             for m in LEGEND_HELD.finditer(r["reason"] + "\n"):
                 bad += ["%d: %s undefined" % (r["n"], e) for e in m.group(1).split(" | ")
                         if not sc.plain_words(e) and not sc.defined_in(e, cap + " " + " ".join(sc.recent_entries()))]
+            # a figure redrawn with other legend labels (finalA_*, 12-07) is not the one refused: its label and
+            # changed-points findings belong to the redraw, not to the refusal being replayed
             for ci in calls(r["input"]):
-                bad += ["%d: %s" % (r["n"], x) for x in sc.label_findings(ci, ROOT) + sc.changed_points_findings(ci, ROOT)
-                        + sc.objective_findings(ci, ROOT)]
+                lab = sc.label_findings(ci, ROOT) + sc.changed_points_findings(ci, ROOT)
+                stale = {m.group(1) for x in lab for m in [re.match(r"\s*(\S+\.png): its legend \[(.*?)\] differs", x)]
+                         if m and "[" + m.group(2) + "]" not in r["reason"]}
+                bad += ["%d: %s" % (r["n"], x) for x in lab if not any(x.lstrip().startswith(n) for n in stale)]
+                bad += ["%d: %s" % (r["n"], x) for x in sc.objective_findings(ci, ROOT)]
     print("wrong refusals: %d, replayed whole %d, by their reason %d" % (len(rows), whole, by_reason))
     assert len(rows) >= 34 and not bad, "\n".join(bad)
 
