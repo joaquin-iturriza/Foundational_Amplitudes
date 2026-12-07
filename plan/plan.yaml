@@ -81790,6 +81790,9 @@ entries:
   - decision: D801
     clause: 'loop_transfer_uudd step 31: u u~ -> d d~ g runs on the mixture pool (D785 design)'
     none: 'ran: u u~ -> d d~ g on the mixture pool, seeds 42-44 (finding 2026-12-04 21:50)'
+  - decision: D818
+    clause: loop_transfer_uudd
+    done: d004e62ef
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
