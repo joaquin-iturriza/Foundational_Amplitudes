@@ -80841,6 +80841,32 @@ entries:
     sources: 'band <- measured seed max/min (uuddg_read.py rule); seeds <- Joaquin 2026-12-04; setup <- D820 configs; budget
       <- D844 (named work under 100 GPU-h): 29 runs at <= 0.35 h each measured on FA-jeanzay-8cd1107d (16000 steps, 05:58-06:18
       incl. eval), <= 10 GPU-h.'
+    fix_at: '2026-12-07T21:19:54+00:00'
+    fix: '(1) One change / listed keys (checks 1, 11, 18): the design says only the sidecar differs, but the originals ran
+      with TF32 on and the rerun runs it off. trial_1844_r1/config.yaml:181 has allow_tf32: true on an 85.1 GB GPU (FA-jeanzay-8cd1107d
+      log). The default was true until 5465c2b5f (2026-12-05 12:09), and scripts/job_rerun_trial.sh forces training.allow_tf32=false
+      (cde07f248, D829). The 04:2x seed 43/44 reruns came before that commit too. results.tex sec:tf32-eval reports TF32 changing
+      models by up to 133x, so after/before cannot be read as the mask effect. Fix: list every key the rerun script changes
+      (allow_tf32=false, is_dyhpo_run=false, warm_start_idx=null, plot=true, run_dir/result_path, any parent re-point) with
+      its reason (D829/D830 make TF32 off mandatory for repairs). Then restate the outcome as a repair, the 1/1 TF32-off runs
+      replacing the sent ones, with no claim that the change comes from the masks. (2) Launch path (checks 14, 15): the fine-tune
+      configs point at runs/ltu_pre_vb_L22/trial_0000/models/model_run0_best.pt, which no longer exists on Jean Zay (ls on
+      2026-12-07: No such file or directory; mask_audit also shows run_dir false there). CC holds the parent but none of the
+      27 search run dirs. Name the site(s) per site pick and the route (site copy of the parent to Jean Zay, or of the trial
+      dirs to CC with job_rerun_trial''s parent argument). State disk per run times runs against df read at submission. Note
+      that the 0.35 h/run rate from FA-jeanzay-8cd1107d was measured with TF32 on, give the precision the rerun runs at, and
+      give each step count''s own wall target. (3) Prior (check 5): it leaves out docs/results.tex sec:uuddg-mse (lines 11056-11127,
+      D831/D837/D840), the NLL-against-MSE result at 10^2..10^3. Its NLL arm is exactly these 0/1 TF32-on runs, while the
+      MSE arm trained 1/1, so its ratios (scratch 1.53/2.41/1.13, fine-tune 1.13/1.22/0.913) and the D831 d7/d8 MSE reruns
+      are confounded. The outcome must say that section and fig uuddg_msesrch_curve are re-read on the reruns, and the D831
+      reruns must be added to the mask audit. (4) Outcome (checks 4, 17): every search trial ran before the sidecar existed,
+      so the HPs selected for the fine-tune were chosen for a parent trained with 5/5 masks while it saw an empty input. A
+      within-band result cannot support ''transfer verdict unchanged'' on HPs never tuned in the setup D820 (''they need optimizing'')
+      asked for. Fix, the smaller way: the outcome only repairs the figures and claims no transfer verdict from them. Or,
+      under the feature rule: if the fine-tune is not better than scratch beyond the band, rerun the NLL searches at 1/1 (same
+      template and trials, with its GPU-h) before any verdict. (5) Count: the audit shows 28 runs at 0/1 (scratch d4-d8 x
+      3 = 15, fine-tune d4-d7 x 3 = 12, fine-tune d8 seed 42 = 1) plus 2 at 1/1 = 30, not 29. Also, mask_audit''s eval field
+      is null for every run, so ''scored with 0/1'' in the in-job eval is asserted, not shown.'
   step_waits:
     '30': FA-jeanzay-6663c983
     '31': FA-ccin2p3-7ece38dd FA-ccin2p3-fd99d5f0
