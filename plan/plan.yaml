@@ -95273,3 +95273,6 @@ entries:
     clause: 'loop_r: an R-like factor for one-loop V/B that divides out the universal loop structure (I-operator soft/collinear
       logs'
     done: 75760080d
+  - decision: D805
+    clause: massive Coulomb 1/beta
+    done: 75760080d
