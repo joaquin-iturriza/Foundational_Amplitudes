@@ -95366,3 +95366,6 @@ entries:
   - decision: D828
     clause: matched test
     step: 2
+  - decision: D830
+    clause: 'D829: TF32 off for new runs only'
+    done: c5818c913
