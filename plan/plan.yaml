@@ -75153,6 +75153,12 @@ entries:
       finding that the sibling pretrainings'' pooled mu-MSE bottoms at step 27500-35800 and ends 1.2-1.9x above it while the
       NLL keeps falling'
     at: '2026-12-07T16:39:19+00:00'
+  - tried: 'Step 39b/40 design attempt 3 (part ii: per-process NLL plus the pooled validation mu-MSE curve from the trial
+      result''s val_mse_curve)'
+    why: 'design-reviewer FIX: ltu_pre_vb_L22 ran outside a sweep (no ltu_pre_vb_L22 sweep dir on CC); runs/ltu_pre_vb_L22/trial_0000
+      has no result file and no mu-MSE curve (per_process_metrics.json has no MSE key; out_0.log prints MSE (prepd) only at
+      the end), so the mu-MSE branch could never fire; also 0.628 vs 0.624 used inconsistently'
+    at: '2026-12-07T16:43:01+00:00'
   asks:
   - ask: 'GPU budget: 158 GPU-h above 30 with no decision covering it. Joaquin, MK''s loop setup is ready to run. Base, as
       he set it, 84 GPU-h: 3 pretrainings T, T+L1, T+L2 (1 run each, 8.5 GPU-h) and, on the one-loop u u~ -> d d~ and u u~
