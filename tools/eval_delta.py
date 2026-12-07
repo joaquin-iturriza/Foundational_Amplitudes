@@ -24,9 +24,12 @@ import siteconf  # noqa: E402
 from rebuild_run import load_best_weights  # noqa: E402
 
 
-def kit_hard_pool(cfg, out_dir):
+def kit_hard_pool(cfg, out_dir, log_only=False):
     """(dataset name, pool path, n) of --kit-hard: the hard_test strata of the run's KIT file holding its target and
-    Born, one pool in stratum order, with the sidecars the run's pools carry (tools/kit_hardps ensure_born/ensure_alphas)."""
+    Born, one pool in stratum order, with the sidecars the run's pools carry (tools/kit_hardps ensure_born/ensure_alphas).
+    log_only (the run's target trafo is a plain log: its training pool was all positive, e.g. q q~ -> t t~, while its
+    threshold strata change sign): the pool holds |target| and kit_hard_sign.npy its sign, pool order, so the run is
+    read on the magnitude it can predict and scripts put the sign back (analysis/kit_twoloop/scratch_read.collect_hard)."""
     import h5py
     import yaml
     from tools import kit_hardps as kh
@@ -39,6 +42,10 @@ def kit_hard_pool(cfg, out_dir):
     blocks = [[st, len(r)] for st, r in zip(sts, rows)]
     rows = np.concatenate(rows)
     assert np.isfinite(rows).all(), f"{stem}: a non-finite value in the hard_test strata"
+    if log_only:
+        np.save(os.path.join(out_dir, "kit_hard_sign.npy"), np.sign(rows[:, -1]))
+        rows[:, -1] = np.abs(rows[:, -1])
+        assert (rows[:, -1] > 0).all(), f"{stem}: a zero target in the hard_test strata, no log of it"
     pool = os.path.join(out_dir, "kit_hard_pool.npy")
     np.save(pool, rows)
     meta = kh.metadata(stem)
@@ -90,7 +97,8 @@ def build(run_dir, out_dir, seed=None, tf32=None, kit_hard=False):
         import tempfile
         import yaml
         from tools import kit_hardps as kh
-        hard = kit_hard_pool(cfg, out_dir)
+        pp = saved.get("amp_trafos_pp") or [saved.get("amp_trafos")]
+        hard = kit_hard_pool(cfg, out_dir, log_only=len(pp) == 1 and str(pp[0][0]) == "log")
         rec = yaml.safe_load(open(cfg.data.processes_file))
         rec["processes"][0]["n_test"] = hard[2]   # the swapped test role is read whole
         tmp = os.path.join(out_dir, "kit_hard_recipe.yaml")

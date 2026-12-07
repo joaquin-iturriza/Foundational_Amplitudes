@@ -48,17 +48,20 @@ def measure(pred, true):
 
 def collect_hard(dirs):
     """One HARDREAD line per eval dir of eval_delta --kit-hard: per hard_test stratum (kit_hard_blocks.json, pool order)
-    med|ln| and the wrong-sign share (measure)."""
+    med|ln| and the wrong-sign share (measure). A plain-log run read on |target| (eval_delta kit_hard_pool log_only)
+    gets the truth's sign back from kit_hard_sign.npy."""
     for d in dirs:
         p = np.load(os.path.join(d, "preds_test.npz"))
         blocks = json.load(open(os.path.join(d, "kit_hard_blocks.json")))
         row = np.ravel(p["pool_row"])
+        sf = os.path.join(d, "kit_hard_sign.npy")
+        sign = np.load(sf)[row] if os.path.exists(sf) else 1.0
         edges = np.cumsum([0] + [n for _, n in blocks])
         st = {}
         for (name, n), a, b in zip(blocks, edges[:-1], edges[1:]):
             m = (row >= a) & (row < b)
             assert m.sum() == n, f"{d}: {name} holds {m.sum()} predictions of {n}"
-            st[name] = measure(np.ravel(p["raw_pred"])[m], np.ravel(p["raw_truth"])[m])
+            st[name] = measure(np.ravel(p["raw_pred"])[m], (np.ravel(p["raw_truth"]) * sign)[m])
         print("HARDREAD " + json.dumps({"dir": os.path.basename(d.rstrip("/")), "strata": st}))
 
 
