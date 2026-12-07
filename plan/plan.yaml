@@ -74479,6 +74479,9 @@ entries:
   - decision: D771
     clause: both networks (LLoCa
     done: c1dc42933
+  - decision: D771
+    clause: 'preproc_settle: lr-only searches for Z+1g'
+    done: c1dc42933
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
