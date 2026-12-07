@@ -180,7 +180,7 @@ def transfer():
             "yscale": "log", "xlabel": r"$D_{\rm train}$",
             "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
             "panels": [{"label": lab} for p, lab in PROC], "legend_panel": 3, "legend": "upper right",
-            "panel_loc": "lower left", "arms": arms}
+            "panel_loc": "lower left", "arms": arms, "ncols": 2}   # 4 panels: 2x2 (figure-style)
     path = os.path.join(OUT, "transfer_medln_D.spec.json")
     json.dump(spec, open(path, "w"), indent=1)
     sys.stdout.flush()   # execv drops unflushed output
@@ -356,7 +356,8 @@ def hard():
                 "yscale": "log", "ncols": ncols, "legend": leg, "legend_panel": 0,
                 "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
                 "panels": [{"label": lab[HARD[i][0]], "xlabel": HARD[i][2]} for i in idx], "panel_loc": pl,
-                "arms": {a: st for a, st in arms.items() if any(r["arm"] == a for r in rr)}}
+                # against D_train (g g -> H H) each arm's points joined, as every error-vs-D_train figure
+                "arms": {a: dict(st, line="-") if name == "gghh" else st for a, st in arms.items() if any(r["arm"] == a for r in rr)}}
         _draw(spec, spec["out"])
 
 
