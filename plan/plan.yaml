@@ -75728,9 +75728,9 @@ entries:
     decision: D844
   owner:
     agent: ac6d3f0470630e7de
-    state: working
+    state: stopped
     since: '2026-12-07T19:03:45+00:00'
-    state_at: '2026-12-07T19:03:45+00:00'
+    state_at: '2026-12-07T19:08:02.191000+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
@@ -89110,9 +89110,9 @@ entries:
         shape distance (mimic_kin''s TV at matched momenta), designed next'
   owner:
     agent: a96bc1e12d82dbc3b
-    state: working
+    state: stopped
     since: '2026-12-07T18:38:47+00:00'
-    state_at: '2026-12-07T19:03:18.389000+00:00'
+    state_at: '2026-12-07T19:06:40.981000+00:00'
     context: 95631
     context_at: '2026-12-07T18:52:07+00:00'
   designs:
