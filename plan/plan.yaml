@@ -29098,7 +29098,7 @@ entries:
     - 25
   owner:
     agent: a574753f1f490a206
-    state: working
+    state: closed
     since: '2026-12-07T12:52:13.098000+00:00'
     state_at: '2026-12-07T14:00:06.940000+00:00'
     context: 281568
@@ -31632,26 +31632,40 @@ entries:
   step_waits:
     '27': FA-ccin2p3-8290bb05
   handoff:
-    state: '2026-12-07 ~12:15, owner a3474f75188b8f322 closing at the context line. Steps 31, 32, 33 READ: `python3 tools/plan.py
-      show kit_benchmark` findings 11:30, 11:50, 12:15. Step 31 (runs FA-jeanzay-cd779dea df06be04 5877c1b8 467542e4): T_U
-      level or better than the LLoCa factor B at both limits, K_L Sudakov 51.6x worse, `tail -1 analysis/kit_benchmark/data/rerun_final/finaltt_looprB_vs_factorB.log`.
-      Step 32 (FA-ccin2p3-a77c60dc, trial_1350): NO in the bulk, core 3.8x LLoCa scratch, log-MSE bulk 11x hp1986, `cat analysis/kit_benchmark/data/rerun_final/finalft_tt_lr_vs_hp1986_logmse.log`.
-      Step 33 (FA-ccin2p3-e68265bd; switch commit bc2b15ea1, tree_r commit d42fea0e8, CPU check FA-jeanzay-f8c1dede): YES,
-      core 0.34x, threshold 2e-6x, Sudakov 0.04x of LLoCa scratch, `tail -1 analysis/kit_benchmark/data/rerun_final/finalft_tt_vbsu_vs_maitre.log`.
-      Captions: `ls /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/cap3*` (check_caption
-      OK). Step 25 write-up not started: KIT numbers in the public repo wait on Joaquin''s git answer (D808/D809; whether
-      he answered: not checked). Target choice for the t t~ test is Joaquin''s (step 33 design-reviewer report; not checked
-      against site decisions after 12:00). Not repo-reviewed: commits bc2b15ea1, d42fea0e8, e1e826b2e, b65c24a2e, c207048c8,
-      af3a93ff3, 985e06284, 508754005, 69fd0dc51, c1e79f8b5, 75114bf93.'
-    decisions: 'Joaquin''s: D786, D805, D828, D746, D748, D315, D241, D808/D809. Mine: (a) T_U fine-tune through the declared
-      switch vbsu from the R parent (design reviewer FIX); (b) data.target_over_born_tree_r=true on it to keep the parent''s
-      R keys (the KIT virtual is a loop pool, target unchanged); (c) step 31 figure without the protocol-A runs (kit_zoom
-      versus has 8 styles); (d) scoring and fine-tune on CC per site pick, run dirs copied from JZ.'
-    ruled_out: a T_U-target held-out catalog pretraining without Joaquin (reviewer FIX); committing KIT-derived files (D808/D809)
-    running: none
-    files: experiment.py, tests/test_parent_target_stats.py, scripts/job_kit_cpucheck.sh, tools/kit_zoom.py, analysis/kit_benchmark/data/rerun_final/
-      (uncommitted), analysis/kit_benchmark/figs/rerun_final/tt_loopr_B, ft_tt_lr, ft_tt_vbsu
-    written: '2026-12-07T10:20:32+00:00'
+    state: '2026-12-07 ~15:30, owner a574753f1f490a206 closing at ~272k context. DONE today: (1) repo-reviewer hold on tools/kit_zoom.py
+      kept(): seed median @742a61002, test tests/test_kit_zoom_kept.py::test_kept_seed_median, reviewer acbc83ee7f6f2a05a
+      PASS, watermark 742a61002. (2) Bakar 3 redrawn as |Delta| histograms, 8 figures analysis/kit_benchmark/figs/rerun_final/mc_ycut/ycut_absdelta_<class>.png,
+      v3 without LLoCa (@90bd7f402, plot.py @7be92a574), captions in the session scratchpad cap_absdelta_*.txt; metrics rerun
+      on CC ccj_baff7691c9ab exit 0 (absdelta added, earlier numbers unchanged); local JSONs analysis/kit_benchmark/data/mc_ycut/kit_mc_ycut1e-{2,3,4}.json
+      refreshed (uncommitted, KIT-derived); v3 not yet through a fresh reader (v1 PASS 8/8). (3) Captions: R defined in the
+      5 uug/uugg protB captions (cap_r_finalB_*), U = C_F pi^2/beta + C_F ln^2(s/m_t^2) in the 4 tt captions (cap_r_finaltt_loopr_*,
+      cap_r_finalft_tt_vbsu_*), all check_caption OK (python3 tools/check_caption.py on each, 2026-12-07; files in the session
+      scratchpad, not checked after this hand-off). OPEN: step 27, t t~ virtual protocol-B V/B pair: design PASS (reviewer
+      a769de49bf484e628; plan show kit_benchmark), CPU check FA-ccin2p3-8290bb05 (CHECK=B KIT_FROM=runs/kit_final_ttvirt_vb/trial_1860)
+      RUNNING at 15:30, step 27 waits on it. On KIT_DONE rc=0 (site logs FA-ccin2p3-8290bb05 -n 100000): pick for 2 jobs,
+      then the two GPU jobs: scripts/job_kit.sh kit_ee_tt__virt_finite 100000 3000 B (and B_bulk) training.allow_tf32=false
+      training.is_dyhpo_run=false tag=final_slimB_vb, env KIT_FROM=runs/kit_final_ttvirt_vb/trial_1860 KIT_SELECT=config,
+      time 01:30:00; the trial lives on CC (site copy if another site is picked); pick at 14:35: JZ DOWN (probe timeout),
+      CC ~20.8 h. Target recorded: batch final_slimB_vb 0.6 h x 2 (`python3 tools/plan.py show kit_benchmark`). Then kit_zoom
+      collect, versus, redraw analysis/kit_benchmark/figs/rerun_final/tt_loopr_B/finaltt_looprB_ee_tt_virt_finite_{threshold_beta,sudakov_sqrts}
+      with V/B and V/B-U (bulk+hard, bulk) only, no LLoCa, no K_L (Joaquin 2026-12-07), captions with Changed points, fresh
+      reader, hand back. Step 25 write-up waits on Joaquin''s git question (asked 2026-12-07T10:59, `python3 tools/plan.py
+      show kit_benchmark`). leave-check flags 121 uncommitted KIT-derived files (`python3 tools/plan.py leave-check kit_benchmark`),
+      left uncommitted per D808/D809 pending answer.'
+    decisions: 'Joaquin''s: D786, D805, D828, D746, D315, D829, D808/D809; his 2026-12-07 figure words (''take out lloca ...
+      for ee tt one loop show only V/B, V/B-U ... finetunes just show V/B-U from scratch and finetune''; ''|Delta| ... logscale'';
+      ''I have no idea why you keep showing me lloca''). Mine: (a) Bakar 3 as one delta-kind figure per class (plot.py''s
+      existing abs-delta kind, single panel) instead of two classes a figure; (b) underflow bin only for a left tail isolated
+      by 2 empty decades (tail_cut GAP=20); (c) step 27 bars kept at 1.23/1.22/4.24 (spread @8efa79653) for a matched read
+      beside step 31, with @0abf74c60''s 1.23/1.18/3.35 beside (reviewer FIX accepted); (d) the GPU pair resets allow_tf32
+      and is_dyhpo_run from the sweep trial''s config to match cd779dea.'
+    ruled_out: process label as legend title or lower-left on the |Delta| figures (more y headroom, not less); committing
+      KIT-derived files (D808/D809 pending)
+    running: FA-ccin2p3-8290bb05 (CPU check of step 27, CC, RUNNING)
+    files: tools/kit_mc_madgraph.py (absdelta_hist, tail_cut, cmd_ycutspecs), tools/plot.py (delta abs), tools/kit_zoom.py
+      (kept), tests/test_kit_mc_absdelta.py, tests/test_kit_zoom_kept.py, scripts/job_kit.sh, scripts/job_kit_cpucheck.sh,
+      analysis/kit_benchmark/data/mc_ycut/, analysis/kit_benchmark/figs/rerun_final/mc_ycut/, analysis/kit_benchmark/figs/rerun_final/tt_loopr_B/
+    written: '2026-12-07T14:04:40+00:00'
   designs:
   - at: '2026-11-10T03:47:41+00:00'
     question: 'Protocol A from scratch and protocol B on the KIT hard phase-space benchmark (Bakar''s slides): how does the
