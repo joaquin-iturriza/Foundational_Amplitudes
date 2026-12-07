@@ -85177,6 +85177,9 @@ entries:
     clause: 'catalog_case comparison pretrainings: 10 epochs on each catalogue'
     none: 'superseded by D708/D710 (compute matched as equal steps at equal batch): step 8 runs T = 134156 steps at batch
       8192'
+  - decision: D695
+    clause: Daniel's published} x {quantum numbers
+    step: 8
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
