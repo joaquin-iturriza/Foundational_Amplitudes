@@ -40426,6 +40426,9 @@ entries:
   - decision: D803
     clause: L-GATr slim target R
     done: bb07ef27a
+  - decision: D803
+    clause: MLP on log invariants
+    done: bb07ef27a
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
