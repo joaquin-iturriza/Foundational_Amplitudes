@@ -28641,6 +28641,11 @@ entries:
       (K_L) passing (KIT_DONE rc=0; T_U offset line; K_L target_loop_line c -6.473 a 1.246 in training equal to the scoring
       rebuild), submit B and B_bulk from each stage-1 run (job_kit.sh kit_ee_tt__virt_finite 100000 3000 B|B_bulk, KIT_FROM=runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_<vbsu|vbkl>_lr1860,
       KIT_SELECT=config, tag final_slimB_<arm>, --time 02:00:00), 4 jobs per site pick, target 0.5 h; read by kit_zoom versus'
+    32: 'Step 30 repair: resubmit held-out t t~ parent T on Jean Zay with --hdr=--cpus-per-task=10 (host OOM at 4 CPUs, FA-jeanzay-9f38863c
+      rc=137 after loading 1411 pools in memory), tag kittt_final4 (final3''s dir exists), same args: heldout base=defaults
+      lr=0.004298 data.eval_subsample=200, --time 04:00:00, --est-gpu-hours 4 --disk-gb 1, per site pick with --mem 40G (lxplus
+      excluded until Joaquin answers on its checkout; T''s smix pools are staged only on Jean Zay). Then step 30''s fine-tune
+      with KIT_PARENT=runs/data_saving/dsave_parent_heldout_kittt_final4.'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -39388,6 +39393,11 @@ entries:
       if:
       - 'checks pass: submit the 4 B jobs'
       - 'a check fails: fix the launch path (K_L line frozen from the parent), re-check'
+    32:
+      feeds: 'D786: is the final setup still good on the benchmark''s fine-tuning tests (t t~)'
+      if:
+      - 'submitted: plan wait 30 on it'
+      - 'pick gives no Jean Zay: retry the pick; Jean Zay''s probe timed out twice at ~07:10'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
