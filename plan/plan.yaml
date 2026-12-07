@@ -28646,6 +28646,10 @@ entries:
       ending clean, fine-tune KIT t t~ virtual finite from it (scripts/job_kit.sh kit_ee_tt__virt_finite 100000 1831 A_ft
       training.lr=1.114e-2 tag=final_slim_heldouttt, KIT_PARENT=that dir, KIT_SELECT=config, --time 01:30:00) under step 28''s
       passed design, then read against hp1986''s kept scores'
+    31: 'Step 29 protocol-B pairs (design passed 2026-12-07): on CPU checks FA-jeanzay-552ebc75 (T_U) and FA-jeanzay-d429c358
+      (K_L) passing (KIT_DONE rc=0; T_U offset line; K_L target_loop_line c -6.473 a 1.246 in training equal to the scoring
+      rebuild), submit B and B_bulk from each stage-1 run (job_kit.sh kit_ee_tt__virt_finite 100000 3000 B|B_bulk, KIT_FROM=runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_<vbsu|vbkl>_lr1860,
+      KIT_SELECT=config, tag final_slimB_<arm>, --time 02:00:00), 4 jobs per site pick, target 0.5 h; read by kit_zoom versus'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -39369,6 +39373,11 @@ entries:
       if:
       - 'parent clean: submit the fine-tune'
       - 'parent broke: read its log, fix, resubmit'
+    31:
+      feeds: 'D786: which loop_r target is the final setup''s t t~ virtual target, protocol B beside A'
+      if:
+      - 'checks pass: submit the 4 B jobs'
+      - 'a check fails: fix the launch path (K_L line frozen from the parent), re-check'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
