@@ -736,7 +736,8 @@ def spec(specs, out_dir, tag, name, p, recs, A, xlab, ylab, proc, xspan=None):
                   "xscale": "linear" if lin else "log",
                   "yscale": "log", "xlabel": xlab, "ylabel": ylab, "process": proc, "process_loc": "lower left",
                   "legend": "upper left", "room": True, "ylim": [min(ys) / 2, max(ys) * 2],   # room grows it for the legend
-                  "xlim": [0, 1.05 * max(xs)] if lin else [min(xs) / 2, max(xs) * 2]})
+                  # x, y, beta are at most 1: past 1 the 10^0 tick label of a 7-decade axis left the canvas (u u~ g soft)
+                  "xlim": [0, 1.05 * max(xs)] if lin else [min(xs) / 2, 1.0 if max(xs) <= 1 and min(xs) < 1e-3 else max(xs) * 2]})
     if xspan:
         specs[-1]["xspan"] = xspan
     if lin:   # the bulk beta figure (fresh-reader check 2026-12-07): y tight to the data, room adds the headroom; small legend
