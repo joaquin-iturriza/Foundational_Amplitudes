@@ -130,6 +130,18 @@ def analyse(reads, groups, rng):
 YL = r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
 
 
+# what each group's processes are, the figures' names (Joaquin 2026-12-07: "please write proper names"), from their
+# definitions: heldout_twins.json (make_heldout_twins.py), H1 / H2 / H2p5 / H5 (select_catalog_v4.py 'why' texts),
+# H7E (sqrt(s_hat) 6-20 TeV, gen_catalog_v4.py) and H7c (pT >= 30 GeV, make_catalog_v3_recipes.py); "\n" breaks a
+# scatter panel's label (the box figure's tick labels are one line)
+NAMES = {"interp": "relabelled process of\nDaniel's training\n(interpolation)",
+         "dan_new": "unseen process of\nDaniel's held-out set",
+         "legs": r"unseen $2\to4$ or" + "\n" + r"$2\to5$ process",
+         "loop": "one loop of\nan unseen tree",
+         "hard": "trained process at\n" + r"$\sqrt{\hat s}=6$-$20$ TeV" + "\n" + r"or $p_T>30$ GeV",
+         "newcomb": "new combination of\ntrained particles"}
+
+
 def draw(per_probe, figs):
     """Joaquin 2026-12-07 ("please make reasonable plots"): figs/interp_box, per probe group the distribution over
     probes of each arm's m as horizontal box plots, the interpolation on top, the extrapolations below it best to worst
@@ -144,17 +156,16 @@ def draw(per_probe, figs):
     # the interpolation (Daniel's relabels) on top, then the extrapolations best to worst by the first arm's median
     order = ["interp"] * bool(per_probe.get("interp", {}).get(ref)) + sorted((k for k, _, _ in GROUPS[1:] if per_probe.get(k, {}).get(ref)),
                                 key=lambda k: np.median(list(per_probe[k][ref].values())))
-    lab = dict((k, l) for k, l, _ in GROUPS)
-    lab["interp"] = "relabels (interpolation)"
+    lab = NAMES
     recs = [{"arm": c, "group": g, "y": v} for g, k in enumerate(order) for c in cells
             for v in per_probe[k].get(c, {}).values()]
     for k in order:   # the caption's numbers: probes, each arm's median over probes, probes where PDG ids do worse
         pp = per_probe[k]
         both = [p for p in pp[ref] if all(p in pp[c] for c in cells)]
-        print(f"{lab[k]:24s} n={len(both):3d} " + " ".join(f"{c} med={np.median([pp[c][p] for p in both]):.3g}"
+        print(f"{k:8s} n={len(both):3d} " + " ".join(f"{c} med={np.median([pp[c][p] for p in both]):.3g}"
               for c in cells) + "".join(f" {cat}: pid>qn {sum(pp[cat + '_pid'][p] > pp[cat + '_qn'][p] for p in both)}"
               for cat in TRAIN if cat + "_pid" in pp and cat + "_qn" in pp))
-    pdraw({"kind": "box", "out": f"{figs}/interp_box", "records": recs, "arms": arms, "groups": [lab[k] for k in order],
+    pdraw({"kind": "box", "out": f"{figs}/interp_box", "records": recs, "arms": arms, "groups": [lab[k].replace("\n", " ") for k in order],
            "xscale": "log", "xlabel": YL, "legend": "upper right"})
     QX, QY = YL[:-1] + r"_{\rm QN}$", YL[:-1] + r"_{\rm PDG}$"
     for cat in TRAIN:
