@@ -31629,7 +31629,8 @@ entries:
       nothing to clear. The other recorded sweeps kit_hpo_tt_ft_r5, kit_hpo_uugg_ft_heldoutqqg, kit_hpo_ttg_plain (all read
       in their steps: hp1986 step 21, hp1289 step 36, ttg) and kit_final_ft_tt (step 32, read 2026-12-07T09:48) are likewise
       read.'
-  step_waits: {}
+  step_waits:
+    '27': FA-ccin2p3-8290bb05
   handoff:
     state: '2026-12-07 ~12:15, owner a3474f75188b8f322 closing at the context line. Steps 31, 32, 33 READ: `python3 tools/plan.py
       show kit_benchmark` findings 11:30, 11:50, 12:15. Step 31 (runs FA-jeanzay-cd779dea df06be04 5877c1b8 467542e4): T_U
@@ -40328,7 +40329,7 @@ entries:
     checked_by: a231e1dbc622d6179
     checked_at: '2026-12-04T13:40:31+00:00'
   step_waits_at:
-    '27': '2026-12-07T01:19:40+00:00'
+    '27': '2026-12-07T13:12:34+00:00'
     '29': '2026-12-07T02:47:22+00:00'
     '32': '2026-12-07T09:38:41+00:00'
     '28': '2026-12-07T03:34:03+00:00'
