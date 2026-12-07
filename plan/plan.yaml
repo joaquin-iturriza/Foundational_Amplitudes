@@ -40411,6 +40411,9 @@ entries:
   - decision: D786
     clause: then investigate Bakar's u u~ g g overlapping-limit bias
     done: 84c4e169c
+  - decision: D790
+    clause: kit_benchmark
+    none: 'scope: the fair one-loop protocol left out; nothing to do'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
