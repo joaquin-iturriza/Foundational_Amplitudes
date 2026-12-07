@@ -75,6 +75,14 @@ def test_stale_u2_sidecar_refused():
     else:
         raise AssertionError("stale U2 sidecar was read")
     assert u2_version("ho_ee_uugg") != u2_version("ho_gg_tt")
+    import loop_factor as lf2
+    for c in ("KCUSP", "B0", "KAP", "CA"):   # a changed constant is another formula
+        v0, old = {st: u2_version(st) for st in ("ho_ee_uugg", "ho_gg_tt")}, getattr(lf2, c)
+        setattr(lf2, c, old * 1.01)
+        try:
+            assert any(u2_version(st) != v0[st] for st in v0), c
+        finally:
+            setattr(lf2, c, old)
 
 
 if __name__ == "__main__":

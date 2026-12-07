@@ -3,6 +3,8 @@ target's finite remainder that the two-loop IR structure fixes, per event, in KI
 KIT's hard strata. Values print to stdout only (KIT data, D809).
 
     python3 analysis/kit_twoloop/u2.py check
+    python3 analysis/kit_twoloop/u2.py fig     u u~ g g: med|R| per stratum against its depth, R = H2, H2 - H1^2/2,
+                                               H2 - U2 (spec, figure and caption in the gitignored backups/.../u2/)
 
 Targets, all two-loop over Born:
   u u~ g g (LC, Catani scheme, mu_R = sqrt s): H2 with H1 given per point. In a soft or collinear limit
@@ -76,8 +78,60 @@ def _soft_p1(S, j, o):
     return (w * p1).sum(0)
 
 
+def fig():
+    """Three panels (soft x, g -> g g y, q -> q g y): each stratum's median |R| at its events' median depth, R = H2,
+    H2 - H1^2/2, H2 - U2; the caption written from the plotted values (bulk_test and the azimuth scans named in it)."""
+    import json
+    import subprocess
+    import h5py
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from checks import D2L, KIT
+    out = os.path.join(KIT, "u2")
+    os.makedirs(out, exist_ok=True)
+    f = h5py.File(os.path.join(D2L, "ho_ee_uugg.h5"), "r")
+    arms = {"h2": r"$H_2$", "h1": r"$H_2-H_1^2/2$", "u2": r"$H_2-U_2$"}
+    rec, extra = [], {}
+    for grp in ("bulk_test", "hard_test"):
+        for st, g in f[grp].items():
+            if "momenta" not in g:
+                continue
+            H1, H2, p = g["H1"][:], g["H2"][:], g["momenta"][:]
+            m = {"h2": np.median(np.abs(H2)), "h1": np.median(np.abs(H2 - H1 ** 2 / 2)),
+                 "u2": np.median(np.abs(H2 - u2_uugg(H1, p)))}
+            kind = next((k for k in ("soft", "coll_gg", "coll_qg") if st.startswith(k)), None)
+            if kind is None:
+                extra[st] = m
+                continue
+            x = float(np.median(g["singular_var"][:]))
+            rec += [{"panel": ("soft", "coll_gg", "coll_qg").index(kind), "arm": a, "x": x, "y": float(v)} for a, v in m.items()]
+    spec = {"kind": "panels", "out": os.path.join(out, "u2_uugg_strata"), "records": rec, "sharey": False,
+            "xscale": "log", "yscale": "log", "process": r"$e^+e^-\to u\bar u gg$", "legend": "upper right",
+            "ylabel": r"$\mathrm{med}\,|R|$",
+            "panels": [{"label": "", "xlabel": r"$x=2E_{g,\\min}/\\sqrt{s}$"}, {"label": "", "xlabel": r"$y=s_{gg}/s$"},
+                       {"label": "", "xlabel": r"$y=s_{qg}/s$"}],
+            "arms": {"h2": {"label": arms["h2"], "color": "grey", "marker": "o"},
+                     "h1": {"label": arms["h1"], "color": "blue", "marker": "s"},
+                     "u2": {"label": arms["u2"], "color": "green", "marker": "^"}}}
+    sp = os.path.join(out, "u2_uugg_strata.spec.json")
+    json.dump(spec, open(sp, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "..", "..", "tools", "plot.py"), sp], check=True)
+    g3 = lambda d: ", ".join(f"{arms[a]} {d[a]:.3g}" for a in arms)
+    cap = ("Median $|R|$ against the stratum's depth, for KIT's leading-colour $e^+e^-\\to u\\bar u gg$ two-loop hard "
+           "function $H_2$ (over the Born, Catani scheme, $\\mu_R=\\sqrt{s}$, $n_f=5$), one point per hard_test stratum "
+           "(2000 events, one decade each, at the median of its events' $x$ or $y$). Left: soft strata, $x$ the soft gluon's "
+           "energy fraction; middle: $g\\to gg$ collinear, $y=s_{gg}/s$; right: $q\\to qg$ collinear, $y=s_{qg}/s$. "
+           "Legend: " + "; ".join(f"{v}: $R={v[1:-1]}$" for v in arms.values()) + ", with $H_1$ KIT's one-loop hard "
+           "function and $U_2=H_1^2/2+(N_c/2)^2\\langle P_2\\rangle$ the closed-form two-loop running-coupling and cusp "
+           "towers of the soft and collinear limits. Not on the axes: " +
+           "; ".join(f"{k.replace('_', ' ')}: {g3(v)}" for k, v in extra.items()) + ".")
+    open(sp.replace(".spec.json", ".caption.txt"), "w").write(cap + "\n")
+    print(sp.replace(".spec.json", ".png"))
+
+
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["check"]:
+    if sys.argv[1:2] == ["fig"]:
+        fig()
+    elif sys.argv[1:2] == ["check"]:
         check()
     else:
         sys.exit(__doc__)

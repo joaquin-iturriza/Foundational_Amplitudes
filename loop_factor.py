@@ -267,12 +267,24 @@ def _coulomb(D, L, b):
 
 
 def u2_version(stem):
-    """The identity of the U2 formula of one two-loop file (a hash of its function's source): a sidecar written under
-    another formula is rebuilt (kit_hardps.ensure_u2) and refused at training (experiment._u2_of_pool)."""
+    """The identity of the U2 formula of one two-loop file: a hash of its values on fixed probe events (so every
+    function and constant it reads counts) and of kit_hardps.u2_of_group's source (which keys feed it). A sidecar
+    written under another formula is rebuilt (kit_hardps.ensure_u2) and refused at training (experiment._u2_of_pool)."""
     import hashlib
     import inspect
-    fns = (u2_uugg, _u2_soft, _soft_orderings, _u2_coll) if stem == "ho_ee_uugg" else (u2_tt, _coulomb)
-    return hashlib.sha1("".join(inspect.getsource(f) for f in fns).encode()).hexdigest()[:12]
+    import os
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
+    import kit_hardps
+    r = np.random.default_rng(0)
+    if stem == "ho_ee_uugg":
+        d = r.normal(size=(64, 6, 3))
+        p = np.concatenate([np.linalg.norm(d, axis=-1, keepdims=True), d], -1)
+        v = u2_uugg(r.normal(size=64), p)
+    else:
+        v = u2_tt(r.uniform(0.01, 0.99, 64), r.uniform(-1, 1, 64), "gg" if stem == "ho_gg_tt" else "qq")
+    h = hashlib.sha1(np.round(v, 10).tobytes() + inspect.getsource(kit_hardps.u2_of_group).encode())
+    return h.hexdigest()[:12]
 
 
 def u2_tt(beta, cos, ini, nl=5, nh=1):
