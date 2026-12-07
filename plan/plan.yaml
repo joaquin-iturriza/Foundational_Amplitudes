@@ -93623,6 +93623,7 @@ entries:
       FA-jeanzay-45f12d22 FA-jeanzay-2d04f772 FA-jeanzay-4bd021b6 FA-jeanzay-871f11fc FA-jeanzay-e423e013 FA-jeanzay-eda42b2a
       FA-jeanzay-cd79412a FA-jeanzay-e4b6ac26 FA-jeanzay-25cabc08 FA-jeanzay-c6b78476 FA-jeanzay-cbd4b5b0 FA-jeanzay-9ea51214
       FA-jeanzay-80c97e05 FA-jeanzay-4469c9ab FA-jeanzay-40adeffb
+    '17': the design reviewer (step 23 rev 1) and the repo-reviewer backlog
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -93641,6 +93642,7 @@ entries:
     '19': '2026-12-06T21:07:01+00:00'
     '15': '2026-12-07T14:08:16+00:00'
     '16': '2026-12-07T14:42:05+00:00'
+    '17': '2026-12-07T14:49:37+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
