@@ -72533,6 +72533,43 @@ entries:
       Z+4g LLoCa 2.35e-4 vs 3.44e-5, Z+2g slim 7.92e-4 vs 1.21e-4 (sweeps_local results). Check 3: one seed per D645; 1.51x
       = max/min of 3 seeds Z+ng 1e5 (d539s.json 0.00517/0.00522/0.00779); all 8 searches to 16 trials per D792. Searched:
       widen, c/10, lr window, bracket, zng, 1.51, seed spread in results.tex, plan, decisions.'
+  - at: '2026-12-07T13:56:26+00:00'
+    question: 'Joaquin 2026-12-04 ''Well, seems like the searches are not wide enough'' (D792 ''Both z+ng and one loop get
+      extended''): the widened L-GATr slim Z+4g lr search (zng4_slim_lr_defaults, [c/10,10c] = [2.385e-4, 2.385e-2], 16 trials)
+      ended with its best on the window''s upper edge (val mu-MSE 3.42e-5 at lr 2.27e-2); extended one decade upward to [2.385e-4,
+      2.385e-1] with 8 more guided trials, is the best bracketed by a worse trial above it, and where does it move?'
+    prior: 'Searched docs/results.tex, plan (findings 2026-12-07 13:40 and 14:50), site decisions (D792, D747, D645): the
+      14:50 finding: 16/16 observed, best 3.42e-5 at 2.27e-2, next 3.61e-5 (8.04e-3), 3.6e-5 (6.39e-3), 3.7e-5 (1.01e-2),
+      worse below (4.76e-5 at 3.46e-3, 6.0e-5 at 1.06e-3); no trial above 2.27e-2. The passed D792 design''s outcome for a
+      best on a new edge: ''extended again by one decade on that side (designed then)''. LLoCa Z+3g diverged at 8.9e-3, 1.74e-2,
+      6.0e-2 (a high-lr failure mode exists in this setup). Test scoring: new slim best med|ln ratio| 4.74e-4 vs the earlier
+      best (8.04e-3) 4.48e-4 (zng_collab_prelim.py collect).'
+    measure: 'The DyHPO objective, validation mu-MSE at the best checkpoint (heterosc_select mu_mse), against peak lr, over
+      all 24 trials of the search. Bracketed: a finished or diverged trial above the best lr with val mu-MSE > 1.51 x the
+      best''s (a diverged trial counts as worse). Then the best scored on the 5e5 uq2 test events (median |log(|M|^2_pred/|M|^2_true)|;
+      zng_collab_prelim.py) and the lr, curve and final figures redrawn.'
+    check: 'On this search''s existing trials the measure moves with lr: 6.0e-5 at 1.06e-3 against 3.42e-5 at 2.27e-2 (1.75x),
+      4.76e-5 at 3.46e-3 (1.39x); flat 3.4e-5..3.7e-5 over 6.4e-3..2.27e-2 (sweeps_local/zng4_slim_lr_defaults/summary.txt).'
+    fixed: 'Every key of sweep/sweep_config_zng4_slim_lr_defaults.yaml (setup lines 1-9: data uq2 Z+4g, target R, HETEROSC
+      mu_mse selection, MuonAdamW, cosine 10% warm-up to 1e-8, batch 1024, 2e5 steps single fidelity, float32, seed 42, validation
+      every 1000 steps, zng_slim_base with layout 2.0); only training.lr high 2.385e-2 -> 2.385e-1 (sweep/extend_sweep.py
+      sweeps_local/zng4_slim_lr_defaults --param training.lr --high 2.385e-1 --n-new 500, observations kept) and n_trials
+      16 -> 24; drive.py with --n-trials 24 --wave-sizes 3,3,2,3,3,2,3,3,2 (the done waves count), --item preproc_settle --disk-gb
+      0.1 --poll 300, every site up (--sites ccin2p3 jeanzay lxplus --allow-jeanzay). LLoCa Z+4g untouched (bracketed: 2.35e-4
+      at 1.43e-2 is 7.7x its best).'
+    control: 'The search''s own 16 finished trials in the same surrogate state: same data, steps, seed and network.'
+    seeds: Seed 42 per trial, one seed (D645), as the search.
+    outcome: 'Yes (a trial above 2.27e-2 worse than 1.51 x the best, or diverged): the best is final; score it and redraw
+      zng_lr_search, zng_lr_curves_slim and zng_collab_lnratio_prelim. No (the best moves to the new top edge 2.385e-1): reported
+      with the figure, the next extension designed then. Flat (every new trial within 1.51x of the best): the slim Z+4g lr
+      does not matter above ~6e-3 at this precision, stated with the figure. COST: 8 trials x 8.0 V100 GPU-h (slim n=4 rate
+      from the D792 design: D749 first-1000-step rate x 2e5 + ~0.3-0.4 h stages) = ~64 GPU-h (A100/H100 ~0.7x); D792 names
+      the Z+ng widening and the cost stays under 100 GPU-h (CLAUDE.md GPU budget), so no confirm. WALL: 3 waves x 8.0 h =
+      ~24 h plus queue (plan target zng4_slim_lr_up --wall 30 --jobs 3). DISK: 0.1 GB per trial alive, 3 at once, 0.3 GB against
+      CC /sps/lpnhe and Jean Zay free disk read at submission (df); no shared cache (pools read in memory).'
+    sources: '1.51x <- step 18''s val-MSE seed spread (measured, max/min of 3 seeds Z+ng 1e5, d539s.json); one decade upward
+      and 8 trials <- the passed D792 design''s outcome rule (D792 ''Both z+ng and one loop get extended''); one seed <- D645;
+      64 GPU-h without confirm <- CLAUDE.md GPU budget (a decision naming the work, under 100 GPU-h: D792)'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
