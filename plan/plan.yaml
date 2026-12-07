@@ -31317,6 +31317,18 @@ entries:
       before generation on a missing config.yaml, d53ff957a): y_cut 1e-3 FA-ccin2p3-fdd1e81d, 1e-4 d2369ef1, 1e-2 b035806f,
       all RUNNING; MLP seeds 0-2 + metrics FA-ccin2p3-dd42a255 afterok. Stale FA-ccin2p3-1695c2dd cancelled, E21675 acked.
       Target mc_ycut 0.5 h x 3 jobs.'
+  - at: '2026-12-07T00:37:32+00:00'
+    text: '2026-12-07 ~02:00 step 29 (E21757): t t~ virtual lr-only search kit_final_ttvirt complete, 8/8 trials, 0 failed,
+      all on lxplus (driver log 20261204-175143_kit_final_ttvirt.log; sweeps_local/kit_final_ttvirt/summary.txt). Blow-up
+      rule (tools/kit_curves.py raw ''runs/kit_final_ttvirt/trial_*'' --site lxplus -> analysis/kit_benchmark/data/kit_final_ttvirt_raw.json,
+      rawjumps; @ee6e966ea): all 8 CLEAN, best validation at eval 101/102 in every trial. Val-only jumps over the running
+      minimum: hp1860 48x (eval 68), hp0403 135x, hp0955 635x, hp1975 2.8e3x (val and train both >5x at eval 48), hp1486 5.3e5x,
+      hp1473 1.1e7x (both at evals 31, 67), hp0353 4e10x, hp1333 (lr 0.134) both >5x at evals 18-25 and 57, all recovered.
+      Chosen = lowest val_loss among clean: hp1860, lr 2.058e-2, val_loss -6.3340, FA-lxplus-33e50800; next hp0955 lr 2.03e-2
+      -6.3041, hp0403 1.54e-2 -6.2867, hp1975 2.82e-2 -6.2815. trial_1860 copied lxplus->CC (runs/kit_final_ttvirt/trial_1860,
+      config.yaml + models/model_run0_best.pt.gz). Next: KIT score-only (job_kit.sh KIT_SCORE_ONLY, KIT_SCORE_DIR, REREAD=FA-lxplus-33e50800),
+      then kit_zoom versus against the LLoCa asymptotic-factor model. The open ask of 2026-12-06T23:38 (stop the driver) withdrawn
+      as moot.'
   step_waits:
     '27': FA-ccin2p3-dd42a255
     '29': detach ttvirt_sweep_read
