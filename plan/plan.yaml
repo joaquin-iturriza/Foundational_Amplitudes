@@ -85692,6 +85692,9 @@ entries:
   - decision: D832
     clause: 'catalog_case: interpolation probes beside the extrapolation probes'
     done: 2d2d53535
+  - decision: D832
+    clause: pIDs against quantum numbers
+    done: 2d2d53535
   blocks: the catalogue comparison's pretrainings and their zero-shot reads
   blocks_steps: *id002
 - id: qn_embedding
