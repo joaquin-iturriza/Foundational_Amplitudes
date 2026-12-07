@@ -8,7 +8,7 @@
 # kit_benchmark's held-out-parent CPU check as a registered CPU job with host memory (the same two commands as the
 # `site run --job` checks ccj_7ce4435370e4 / ccj_cb6434792d19, the latter OOM-killed at 2 GB in its plotting stage):
 # 2 iterations of the parent on a few events, then the A_ft fine-tune on it.
-#   site submit ccin2p3 FA scripts/job_kit_cpucheck.sh --item kit_benchmark --est-gpu-hours 0 --hdr=--gres= --hdr=--partition=htc --env CHECK=tt|qqg|B [--env KIT_FROM=<A run dir>]
+#   site submit ccin2p3 FA scripts/job_kit_cpucheck.sh --item kit_benchmark --est-gpu-hours 0 --hdr=--gres= --hdr=--partition=htc --env CHECK=tt|qqg|ttsu|ftsu|B [--env KIT_FROM=<A run dir>]
 set -e
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
@@ -24,13 +24,18 @@ case "$CHECK" in
   ttsu) SU="data.target_over_born=true data.target_loop_subtract=U"
        P="heldout base=defaults tag=kittt_vbsu_zz_cpucheck iters=2 lr=0.0043 $SU data.target_over_born_tree_r=true"
        K=dsave_parent_heldout_kittt_vbsu_zz_cpucheck; F="kit_ee_tt__virt_finite 2000 2 A_ft $SU"; T=zz_cpucheck_ftvbsu; NOSC= ;;
+  # ftsu: parent T itself (final4, on R) fine-tuned onto T_U = V/B - U through fine_tune.target_switch=vbsu, scored
+  # (kit_benchmark step 33 after the design review; the parent is reused, never retrained here)
+  ftsu) P=; K=dsave_parent_heldout_kittt_final4
+       F="kit_ee_tt__virt_finite 2000 2 A_ft data.target_over_born=true data.target_loop_subtract=U fine_tune.target_switch=vbsu"
+       T=zz_cpucheck_ftsw_vbsu${CHECK_RETRY:+_r$CHECK_RETRY}; NOSC= ;;
   # B: one protocol-B continuation from KIT_FROM (a protocol-A run dir) on a few events, scoring on (kit_benchmark step 29's B pairs)
   B)   [ -n "$KIT_FROM" ] || { echo "CHECK=B needs KIT_FROM=<protocol A run dir>"; exit 2; }
        exec env KIT_SELECT=config KIT_NVAL=2000 KIT_NTEST=2000 bash scripts/job_kit.sh kit_ee_tt__virt_finite 2000 2 B \
          training.batchsize=64 evaluation.batchsize=256 evaluation.train_subsample=500 tag=zz_cpucheck_B${CHECK_RETRY:+_r$CHECK_RETRY}_$(basename "$KIT_FROM") ;;
-  *) echo "CHECK=tt|qqg|ttsu|B"; exit 2 ;;
+  *) echo "CHECK=tt|qqg|ttsu|ftsu|B"; exit 2 ;;
 esac
 # a parent that already passed its stage (its best model saved) is reused: only the fine-tune is checked again
-ls runs/data_saving/$K/models/model_run0_best.pt* >/dev/null 2>&1 || bash scripts/job_datasaving_parent.sh $P $Q
+ls runs/data_saving/$K/models/model_run0_best.pt* >/dev/null 2>&1 || { [ -n "$P" ] || { echo "no parent $K"; exit 2; }; bash scripts/job_datasaving_parent.sh $P $Q; }
 env KIT_PARENT=runs/data_saving/$K KIT_SELECT=config KIT_NVAL=2000 KIT_NTEST=2000 KIT_NO_SCORE=${NOSC-1} \
   bash scripts/job_kit.sh $F training.lr=0.01114 training.batchsize=64 evaluation.batchsize=256 evaluation.train_subsample=500 tag=$T

@@ -205,6 +205,31 @@ def test_target_switch_vbk_declared_only():
             pass
 
 
+def test_target_switch_vbsu_declared_only():
+    """A parent without data.target_loop_subtract (R, or V/B) under a V/B - U fine-tune is accepted only with
+    fine_tune.target_switch=vbsu (kit_benchmark step 33); undeclared, another switch, or U -> none or line, refused"""
+    src = open(os.path.join(ROOT, "experiment.py")).read()
+    fns = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name in ("loop_switch", "check_frozen_target_over_born")]
+    g = {}
+    exec(compile(ast.Module(fns, []), "experiment.py", "exec"), g)
+    chk = g["check_frozen_target_over_born"]
+    r_stats, vb_stats = {"target_over_born": False}, {"target_over_born": True}
+    su_stats = {"target_over_born": True, "target_loop_subtract": "U"}
+    su = {"target_over_born": True, "target_loop_subtract": "U"}
+    chk(r_stats, su, {"target_switch": "vbsu"}, False)    # R parent (parent T, final4): declared
+    chk(vb_stats, su, {"target_switch": "vbsu"}, False)   # V/B parent: declared
+    chk(su_stats, su, {"target_switch": None}, False)     # same target
+    chk(su_stats, su, None, False)                        # not a fine-tune (resume, scoring)
+    for stats, cfg, ft in ((r_stats, su, {"target_switch": None}), (r_stats, su, {"target_switch": "vb"}),
+                           (r_stats, su, None), (su_stats, {"target_over_born": True}, {"target_switch": "vbsu"}),
+                           (r_stats, {"target_over_born": True, "target_loop_subtract": "line"}, {"target_switch": "vbsu"})):
+        try:
+            chk(stats, cfg, ft, False)
+            raise RuntimeError(f"accepted {stats} -> {cfg} with {ft}")
+        except AssertionError:
+            pass
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"):

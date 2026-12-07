@@ -268,7 +268,8 @@ def loop_switch(v):
 def check_frozen_target_over_born(stats, data_cfg, ft, own):
     """The V/B target (data.target_over_born) must match the one the frozen stats were fitted on, unless the fine-tune
     refits its target (own) or declares the switch: fine_tune.target_switch=vb fine-tunes a parent fitted on R onto V/B
-    under the parent's standardization (D748, D746); any other mismatch is refused."""
+    under the parent's standardization (D748, D746), fine_tune.target_switch=vbsu onto V/B - U (data.target_over_born,
+    data.target_loop_subtract=U) from a parent without the subtraction (kit_benchmark step 33); any other mismatch is refused."""
     _vb_stats = bool(stats.get("target_over_born", False))
     _vb_cfg = bool(data_cfg.get("target_over_born", False))
     switch = str(ft.get("target_switch", None)) if ft is not None else "None"
@@ -291,7 +292,11 @@ def check_frozen_target_over_born(stats, data_cfg, ft, own):
     assert own or _k_stats == _k_cfg or _vbk, (f"frozen data stats were fitted with target_loop_factor={_k_stats}, "
                                                f"this run sets {_k_cfg} (a fine-tune onto V/B/K declares "
                                                f"fine_tune.target_switch=vbk)")
-    if own or _vb_stats == _vb_cfg or (switch in ("vb", "vbk") and _vb_cfg and not _vb_stats):
+    _subs, _subc = stats.get("target_loop_subtract", None), data_cfg.get("target_loop_subtract", None)
+    assert _subs == _subc or (switch == "vbsu" and _subs is None and _subc == "U"), (
+        f"frozen data stats were fitted with target_loop_subtract={_subs}, this run sets {_subc}"
+        + " (a fine-tune onto V/B - U from a parent without it declares fine_tune.target_switch=vbsu)")
+    if own or _vb_stats == _vb_cfg or (switch in ("vb", "vbk", "vbsu") and _vb_cfg and not _vb_stats):
         return
     raise AssertionError(f"frozen data stats were fitted with target_over_born={_vb_stats}, this run sets {_vb_cfg}"
                          + " (a fine-tune from an R parent onto V/B declares fine_tune.target_switch=vb)")
@@ -2077,9 +2082,6 @@ class AmplitudeExperiment(BaseExperiment):
             # data.target_loop_line: the frozen run's own c, a per process (a fine-tune onto new processes fits its own)
             self._loop_line = {k: list(v) for k, v in (stats.get("target_loop_line_fit") or {}).items()}
             self._loop_sub = {k: dict(v) for k, v in (stats.get("target_loop_subtract_fit") or {}).items()}
-            assert stats.get("target_loop_subtract", None) == self.cfg.data.get("target_loop_subtract", None), (
-                f"frozen data stats were fitted with target_loop_subtract={stats.get('target_loop_subtract')}, "
-                f"this run sets {self.cfg.data.get('target_loop_subtract', None)}")
             _tp_stats = bool(stats.get("target_propagators", False))
             _tp_cfg = bool(self.cfg.data.get("target_propagators", False))
             assert _own or _tp_stats == _tp_cfg, (

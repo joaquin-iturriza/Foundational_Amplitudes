@@ -272,7 +272,7 @@ mlflow:
 fine_tune:
  pretrained_path: null        # absolute path to pretrained .pt checkpoint
  target_stats: parent         # the target's standardization: `parent` (a target the parent trained on: its frozen stats) or `parent_shared` (a target it never saw: its own transform, the parent's pooled or affine mu/sigma, step 0 the zero-shot); `own` is refused (D746)
- target_switch: null          # a declared change of target from the parent's frozen stats: `vb` fine-tunes an R parent onto V/B (data.target_over_born) under its standardization (D748), `vbk` a parent without data.target_loop_factor onto V/B/K (plan loop_r); any undeclared mismatch is refused
+ target_switch: null          # a declared change of target from the parent's frozen stats: `vb` fine-tunes an R parent onto V/B (data.target_over_born) under its standardization (D748), `vbk` a parent without data.target_loop_factor onto V/B/K (plan loop_r), `vbsu` a parent without data.target_loop_subtract onto V/B - U; any undeclared mismatch is refused
  map_head: true            # under target_stats=own, rewrite the parent's readout to the run's stats (_map_head_to_own_stats); false = load it unchanged, as fine-tunes before 2026-11-12
  mass_stats: parent           # dimensionless mass column's (mean, std): the parent's frozen ones, or `own` (refit on this run's train pools)
  offshell_stats: parent       # off-shellness input: the parent's column scale where the parent saw it vary (else fitted here), or `own` (refit every column)
