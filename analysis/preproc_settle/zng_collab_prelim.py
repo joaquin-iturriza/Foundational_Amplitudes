@@ -97,12 +97,11 @@ def plot():
     for tag, (key, ylab) in zm.MEAS.items():
         recs, arms = [], {}
         for net, col, mk in (("lloca", "vermillion", "o"), ("slim", "blue", "s")):
-            arms[net] = {"label": zm.NAME[net] + ", current", "color": col, "marker": mk, "lw": 1}
+            arms[net] = {"label": zm.NAME[net], "color": col, "marker": mk, "lw": 1}
             recs += [{"arm": net, "x": int(n), "y": v[key]} for n, v in res[net].items()]
-        vals = [r["y"] for r in recs]
         spec = {"kind": "metric", "out": f"analysis/preproc_settle/figs/zng_collab_{tag}_prelim", "arms": arms,
-                "records": recs, "xlabel": r"number of gluons $n$", "ylabel": ylab, "yscale": "log", "xticks": [1, 2, 3, 4],
-                "ylim": [min(vals) / 3, max(vals) * 30], "legend": "upper left", "process": r"$q\bar q\to Z+ng$",
+                "records": recs, "xlabel": r"number of gluons $n$", "ylabel": ylab, "yscale": "log", "xticks": [1, 2, 3, 4],   # y range from the data, grown only for the legend (Joaquin 2026-12-07)
+                "room": True, "legend": "upper left", "process": r"$q\bar q\to Z+ng$",
                 "process_loc": "lower right"}
         p = os.path.join(HERE, "data", f"zng_collab_{tag}_prelim.plot.json")
         json.dump(spec, open(p, "w"), indent=1)
