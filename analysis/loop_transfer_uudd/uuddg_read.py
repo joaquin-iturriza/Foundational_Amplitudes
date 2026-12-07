@@ -37,7 +37,8 @@ import pool_coverage as PC  # noqa: E402
 
 P = "uubar_ddbarg_qcdborn_nlo"
 KS = (4, 5, 6, 7, 8)
-ARMS = ("scrvb", "ftLvb", "scrvbsrch", "ftLvbsrch", "scrvbmse", "ftLvbmse", "scrvbmsesrch", "ftLvbmsesrch")
+ARMS = ("scrvb", "ftLvb", "scrvbsrch", "ftLvbsrch", "scrvbmse", "ftLvbmse", "scrvbmsesrch", "ftLvbmsesrch",
+        "scrvbpropsrch", "ftLvbpropsrch")   # step 32: the D820 searches rerun with the propagator input (masks 1/1)
 SEEDS = (42, 43, 44)
 OUT = os.path.join(HERE, "data", "uuddg_read.json")
 SPECS = os.path.join(HERE, "data", "uuddg_specs")
@@ -46,14 +47,16 @@ LAB = r"$u\bar u\to d\bar d g$, one loop"
 NAME = {"scrvb": r"scratch, $V/B$", "ftLvb": "one-loop $2\\to2$\npretrained, $V/B$",
         "scrvbsrch": r"scratch, $\eta$, $B$ searched", "ftLvbsrch": r"pretrained, $\eta$, $B$ searched",
         "scrvbmse": r"scratch, MSE, then $\sigma$", "ftLvbmse": r"pretrained, MSE, then $\sigma$",
-        "scrvbmsesrch": r"scratch, MSE, searched", "ftLvbmsesrch": r"pretrained, MSE, searched"}
+        "scrvbmsesrch": r"scratch, MSE, searched", "ftLvbmsesrch": r"pretrained, MSE, searched",
+        "scrvbpropsrch": r"scratch, $\eta$, $B$ searched", "ftLvbpropsrch": r"pretrained, $\eta$, $B$ searched"}
 NLL = {"scrvbsrch": r"scratch, NLL$(\mu,\sigma)$", "ftLvbsrch": r"pretrained, NLL$(\mu,\sigma)$"}   # the D831 figures
 STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple", "marker": "P"},
        "scrvbsrch": {"color": "orange", "marker": "s"}, "ftLvbsrch": {"color": "purple", "marker": "P"},
        "scrvbmse": {"color": "orange", "marker": "s", "open": True, "line": "--"},
        "ftLvbmse": {"color": "purple", "marker": "P", "open": True, "line": "--"},
        "scrvbmsesrch": {"color": "blue", "marker": "o", "line": "--"},
-       "ftLvbmsesrch": {"color": "green", "marker": "D", "line": "--"}}
+       "ftLvbmsesrch": {"color": "green", "marker": "D", "line": "--"},
+       "scrvbpropsrch": {"color": "orange", "marker": "s"}, "ftLvbpropsrch": {"color": "purple", "marker": "P"}}
 REG = {"x_g": r"$E_g/\sqrt{\hat s}$", "dR_g": r"$\min\Delta R(g,q)$"}
 
 

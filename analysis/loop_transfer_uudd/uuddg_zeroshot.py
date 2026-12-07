@@ -5,7 +5,7 @@ ltu_pre_vb_L22 read on its own, before any fine-tune.
     python analysis/loop_transfer_uudd/uuddg_zeroshot.py parent     # CC CPU job; call again once it has ended
 
 zeroshot: the parent's zero-shot on the 5000 u u~ -> d d~ g test events (tools/eval_delta.py --zero-shot of the d4
-MSE-search fine-tune trial_0956, tag <run>_zs in data/transfer_read_uuddg.npz). r = ln(|V_pred|/|V_true|):
+MSE-search fine-tune trial_0956, tag <run>_zs in data/transfer_read_masks.npz: LTR_FAM=ltumk_masks_ LTR_EVDIR=zz_delta_masks transfer_read.py collect). r = ln(|V_pred|/|V_true|):
 raw med|r|, shifted med|r - k_r| (the parent with its own best constant offset k_r = argmin_k med|r - k|, the shorth midpoint), level share mean(r)^2/mean(r^2);
 against the best constant on V/B, med|c - k_c| with c = ln|V_true/B| (0.628 with the median for k_c); a paired bootstrap (2000 resamples of
 the test events, the medians re-estimated in each) of shifted minus constant, its 2.5-97.5% interval the band; and
@@ -78,7 +78,8 @@ def _selfcheck():
 
 def zeroshot():
     _selfcheck()
-    z = np.load(T.NPZ)
+    # the read with the propagator input (masks 1/1, FA-ccin2p3-fd99d5f0, step 31): the earlier CC read lacked the sidecar
+    z = np.load(T.NPZ.replace("_uuddg.npz", "_masks.npz"))
     zs = CHILD + "_zs"
     if f"{zs}/vt" not in z.files:
         sys.exit(f"{zs} not collected: transfer_read.py collect {zs}@{U.P}")
@@ -98,7 +99,7 @@ def zeroshot():
     arms = {"true": {"color": "black", "marker": "o", "label": "true"},
             "zs": {"color": "vermillion", "marker": "P", "label": "one-loop $2\\to2$ pretrained, zero-shot"},
             "zss": {"color": "vermillion", "marker": "P", "open": True, "line": "--",
-                    "label": "zero-shot $-\\,\\mathrm{med}\\,\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)$"}}
+                    "label": "zero-shot $-\\,k_r$"}}   # k_r = argmin_k med|r - k| (best_k), in the caption
     recs = [{"arm": a, "x": xx, "y": yy} for a, k in (("true", "true"), ("zs", "zero_shot"), ("zss", "zero_shot_shifted"))
             for xx, yy in zip(out["x_g"], out[k])]
     spec = {"kind": "metric", "out": os.path.join(U.FIG, "uuddg_zeroshot_x_g"), "arms": arms, "records": recs,
