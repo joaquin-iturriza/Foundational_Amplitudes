@@ -39169,6 +39169,45 @@ entries:
       D746, D748, D786, D805, D828, D854, D241, D814. Owner must rewrite step 33''s text, which still describes the superseded
       new T_U parent and CHECK=ttsu, and cancel FA-jeanzay-e325c61f; the GPU job only after CHECK=ftsu meets its pass line;
       the NO-branch lr search reuses step 32''s passed layout.'
+  - at: '2026-12-07T13:01:24+00:00'
+    question: 'Step 27 (Joaquin 2026-12-07, figure decision: ''for ee tt one loop show only V/B, V/B-U''; D786 ''rerun the
+      kit tests with our final setup instead of maitre''): on KIT e+e- -> t t~ finite one-loop virtual, protocol B, how do
+      the V/B pair (B = continued with the hard_train strata added, B_bulk = continued on bulk only) compare with the V/B
+      - U pair already run (FA-jeanzay-cd779dea / df06be04), in the bulk, at threshold and at high energy? Protocol B has
+      no V/B run, so the protocol-B figures (tt_loopr_B threshold and Sudakov) can show only V/B - U.'
+    prior: 'Searched plan show kit_benchmark (steps 26-33), docs/results.tex (sec:kit-protB), site decisions (D786, D805,
+      D828). Protocol-A V/B at the searched lr: runs/kit_final_ttvirt_vb/trial_1860 (eta 0.0206, scored FA-ccin2p3-4265f55b;
+      finding 2026-12-05T19:56): core 1.08e-4, deepest threshold beta 1.3e-4 7.48, Sudakov 44.7 TeV 1.62 (median |ln(V_pred/V_true)|).
+      Protocol-B pairs so far: slim R final_B (0b56298f/c8db722f), T_U = V/B - U (cd779dea/df06be04: B core 3.13e-5, threshold
+      5.86e-7, Sudakov 1.59e-3; B_bulk 2.04e-5 / 1.85e-5 / 0.0574), K_L (5877c1b8/467542e4). No V/B protocol-B run exists.'
+    measure: 'As step 31: job_kit.sh''s kit_predict scoring, tools/kit_zoom.py collect (--site of the runs) then versus: median
+      |ln(V_pred/V_true)| on bulk core, whole bulk, each threshold beta and Sudakov sqrt s bin; R_B = B/B_bulk per region;
+      V/B against V/B - U per region; MSE(log10 ratio) beside.'
+    check: 'The measure moves with hard training points on this process and target family: step 31 T_U R_B threshold 0.032,
+      Sudakov 0.028 (beyond 1/4.24); slim R final_B R_B threshold 1.55/7.27 = 0.21. Launch path: KIT_FROM is a sweep trial
+      dir (runs/kit_final_ttvirt_vb/trial_1860, config.yaml + models/model_run0_best.pt.gz + data_stats.json + particle_tokenizer.json,
+      listed on CC 2026-12-07) instead of a runs/kit/ A run: CPU check scripts/job_kit_cpucheck.sh CHECK=B KIT_FROM=that trial
+      on CC, FA-ccin2p3-8290bb05 (submitted); pass = KIT_DONE rc=0 with scoring, its config.yaml differing from cd779dea''s
+      only in target keys (target_over_born on, no loop_subtract), lr, names/paths, and no DyHPO key (is_dyhpo_run, increment_steps,
+      warm_start_idx) carried from the trial that changes the steps; else reset them on the command line before the GPU jobs.'
+    fixed: 'As the V/B - U pair FA-jeanzay-cd779dea/df06be04: job_kit.sh kit_ee_tt__virt_finite 100000 3000 B and B_bulk,
+      KIT_FROM = the protocol-A model of the same target (here runs/kit_final_ttvirt_vb/trial_1860), its config as base, its
+      best weights as start, its target and stats kept (fine_tune.target_stats=parent), lr = the A model''s 0.0205846, 3000
+      steps, batch 16384, float64, HETEROSC selected on nll (KIT_SELECT=config), seed 42, MuonAdamW cosine; tag final_slimB_vb;
+      --time 01:30:00; 2 jobs, target 0.6 h each (cd779dea: 3000 steps at ~0.56 s/step V100 float64 + sigma stage + scoring).
+      Disk ~80 MB per run dir, no new cache.'
+    control: 'Matched: B_bulk against B (same start, steps, lr; only the hard strata differ). Beside: the V/B - U pair (cd779dea/df06be04),
+      the only other arm Joaquin keeps on these figures; the V/B protocol-A model trial_1860.'
+    seeds: 'One seed (42), D315. Bars as step 28/31: median |ln| core 1.23, bulk 1.22, limits 4.24 (measured seed spread,
+      kit_zoom_spread.json, tools/kit_zoom.py spread @0abf74c60).'
+    outcome: 'Read per region: hard points HELP V/B when R_B < 1/4.24 at the deepest threshold or highest Sudakov bin, level
+      within the bar, cost when > 4.24 (core/bulk by 1.23/1.22). V/B against V/B - U in protocol B: V/B - U better at a limit
+      when V/B / (V/B - U) > 4.24, worse when < 1/4.24, else level. Either way the figures are redrawn with the four series
+      and go to Joaquin; no further run follows from this step.'
+    sources: figure content <- Joaquin 2026-12-07 'for ee tt one loop show only V/B, V/B-U'; the test <- D786; target V/B
+      and V/B - U <- D805, D828; parent stats kept <- D746; one seed <- D315; bars <- measured seed spread (kit_zoom_spread.json,
+      tools/kit_zoom.py spread @0abf74c60); cost ~1.2 GPU-h, under the 10 GPU-h Jean Zay bar and inside D786's approval (D153,
+      D242)
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
