@@ -90483,8 +90483,7 @@ entries:
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
-    '3': detach mimic_rep_check (CC CPU jobs ccj_f9ddc001ea00 k=16, ccj_5c858ce3b731 k=64); then design re-recorded, re-check
-      by reviewer a033035f21c160944
+    '3': step 4 (replicate check), then design re-recorded and reviewer a033035f21c160944
     '4': detach mimic_rep_check (CC CPU jobs ccj_f9ddc001ea00, ccj_5c858ce3b731)
   targets:
   - batch: smoke
@@ -91328,7 +91327,7 @@ entries:
       so the copy test compares two distances with the same fit noise. k=64 and k=256 checks running.'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
-    '3': '2026-12-07T19:05:33+00:00'
+    '3': '2026-12-07T19:06:11+00:00'
     '4': '2026-12-07T19:06:09+00:00'
   links:
   - decision: D716
