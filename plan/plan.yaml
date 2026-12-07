@@ -82166,6 +82166,16 @@ entries:
       So the new pool covers the soft/collinear region the 2->2 pools miss (35% of target test events below 0.05 s_hat, finding
       2026-12-06) as the target does. Design (iii) outcome met -> next: the step-40 training design (ltu_pre_vb_L22 pools
       + ee_ddg_nlo on V/B, MSE fine-tunes to u u~ -> d d~ g at D_train 10^2..10^3 against the L22 fine-tune and scratch).'
+  - at: '2026-12-07T18:15:28+00:00'
+    text: '2026-12-07 ~20:55 CET (owner ab3009eb8f384741d, after the hand-off): step 31 answered by FA-ccin2p3-29d890fb''s
+      log before its post-training PermissionError (Jean Zay training.result_path in trial_0956''s config): the child''s own
+      config, 1 step on CC CPU with CC''s parent copy, logs ''Fine-tuning: validation before any update (step 0) 1.060378e+00''
+      (log:201-202), step 1 1.3306 (log:203). That agrees with the eval_delta zero-shot rebuild 1.046 (FA-ccin2p3-b2452e4b)
+      within 1.4%, not with the child''s logged 2.446273 on Jean Zay (trial_0956 out_0.log:178). By the hand-off''s branch:
+      the eval_delta path is not the cause; CC''s parent copy (the JZ->CC .pt.gz) or the site/device differs from the fine-tune''s
+      actual start on Jean Zay: next compare the parent file CC vs lxplus vs the JZ original''s hash, and the JZ run''s step
+      0 on GPU vs CPU. The worker''s rerun FA-ccin2p3-f683c296 (result_path=null) repeats this read; its step 0 should match
+      1.060.'
   handoff:
     state: '2026-12-07 ~20:45 CET (owner ab3009eb8f384741d, closing near 200k on the main session''s ask). Step 32 (corner
       plot, D876) DONE and sent: analysis/loop_transfer_uudd/stu_corner.py @2b09cd04c, data/stu_corner.npz+json (committed),
