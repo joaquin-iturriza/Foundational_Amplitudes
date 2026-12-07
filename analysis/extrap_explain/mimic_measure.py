@@ -169,6 +169,7 @@ def compute(a):
         t1, _ = Fit(x[R1], ft[R1])(x[E])
         t2, _ = Fit(x[R2], ft[R2])(x[E])
         rec["noise"] = D(t1, t2)
+        rec["k"] = K
         cE = [c(x[E]) for _, c in cand[k]]                      # each candidate's shape and nearest distance at E
         dt = np.array([D(tE, f) for f, _ in cE])
         rec["true"] = dt.tolist()
@@ -191,6 +192,9 @@ def compute(a):
             P, d1, P2, d2 = ranked(dq, names)
             rec[arm] = {"cand": dq.tolist(), "P_pred": P, "D_pred_Ppred": d1, "P_pred_2nd": P2, "D_pred_2nd": d2,
                         "D_pred_truth": D(qE, tE), "D_pred_Ptrue": float(dq[it]),
+                        # the truth's distance to the prediction's closest: same probe fit (R) and candidate fit as
+                        # D(pred, P_pred), so their difference carries no fit noise of its own (copy: y < x)
+                        "D_true_Ppred": float(dt[names.index(P)]),
                         "cover_Ppred": float(np.median(cE[names.index(P)][1])),
                         "med_abs_err": float(np.median(np.abs(q - t)))}
         out["probes"][pr] = rec
@@ -278,5 +282,7 @@ if __name__ == "__main__":
     ap.add_argument("--reads", action="append", default=[])
     ap.add_argument("--probes", nargs="*", default=None, help="only these probes of the group (a timing run)")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--k", type=int, default=K, help="nearest events per kNN fit")
     a = ap.parse_args()
+    K = a.k
     {"compute": compute, "draw": draw, "selftest": lambda a: selftest()}[a.mode](a)
