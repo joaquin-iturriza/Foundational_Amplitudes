@@ -60087,6 +60087,10 @@ entries:
     clause: 'cc_disk: on lxplus /eos/user/j/joiturri/jitu/amplitude_DSI/runs (and its sweeps)'
     none: 'done: amplitude_dsi sweep prune jobs amplitude_dsi-lxplus-8de09732/2ccd39c5/45ebd11a/4f3d513a/1cbff1cc/f9ae4a89
       (2026-12-01), manifests zz_sweep_prune*/files.tsv'
+  - decision: D679
+    clause: delete the other trials' dirs
+    none: 'done: amplitude_dsi sweep prune jobs amplitude_dsi-lxplus-8de09732/2ccd39c5/45ebd11a/4f3d513a/1cbff1cc/f9ae4a89
+      (2026-12-01), manifests zz_sweep_prune*/files.tsv'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
