@@ -40432,6 +40432,9 @@ entries:
   - decision: D803
     clause: 'kit_benchmark: protocol A comparison figures redrawn with three arms only: LLoCa with the Maitre asymptotic factor'
     done: bb07ef27a
+  - decision: D806
+    clause: kit_benchmark
+    none: 'scope: no t t~ Born comparison; nothing to do'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
