@@ -170,6 +170,14 @@ def strip(ps, spec, recs):
     return fig, ax, ax
 
 
+def bulk_ratio_width(models):
+    """kind truepred "ratio": "bulk": w = 1.15 x the 80th percentile over bins of the bin's largest |pred/true - 1|
+    among models ({pred, truth}), rounded up to one significant digit (short tick labels)."""
+    dev = np.array([[abs(p / t - 1) if t > 0 else 0.0 for p, t in zip(m["pred"], m["truth"])] for m in models]).max(0)
+    w = 1.15 * float(np.percentile(dev, 80)) or 1e-3
+    return float(np.ceil(w / 10 ** np.floor(np.log10(w))) * 10 ** np.floor(np.log10(w)))
+
+
 def truepred(ps, spec, recs):
     fig, ax = ps.figure()
     by = {d["arm"]: d for d in recs}
@@ -178,9 +186,7 @@ def truepred(ps, spec, recs):
     rng = "auto"
     if spec.get("ratio") == "bulk":   # limits from the bulk of the bins: 1 -+ 1.15 x the 80th percentile over bins of
         # the bin's largest |pred/true - 1| among arms, one digit up; a bin beyond is drawn at the edge with an arrow
-        dev = np.array([[abs(p / t - 1) if t > 0 else 0.0 for p, t in zip(m["pred"], m["truth"])] for m in models]).max(0)
-        w = 1.15 * float(np.percentile(dev, 80)) or 1e-3
-        w = np.ceil(w / 10 ** np.floor(np.log10(w))) * 10 ** np.floor(np.log10(w))   # one significant digit, up: short tick labels
+        w = bulk_ratio_width(models)
         rng = (1 - w, 1 + w)
     r = ps.true_pred_hist(ax, models, ratio=rng, log_ratio=bool(spec.get("log_ratio")), xlabel=spec.get("xlabel"),
                           **({"ratio_label": spec["ratio_label"]} if spec.get("ratio_label") else {}))

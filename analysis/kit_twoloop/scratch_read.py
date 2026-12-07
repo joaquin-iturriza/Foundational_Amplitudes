@@ -156,8 +156,9 @@ def transfer():
     noise floor; prints per cell the values, the factor and, for g g -> H H, each arm's smallest D reaching the floor
     (stdout only: KIT values, D809)."""
     C, P = cells()
+    N, _ = cells("n")
     fl = noise_floor()
-    recs, reach = [], {}
+    recs, reach, fs = [], {}, []
     for (proc, arm, D), v in sorted(C.items()):
         y = np.array(list(v.values()))
         med, lo, hi = float(np.median(y)), float(y.min()), float(y.max())
@@ -165,6 +166,7 @@ def transfer():
         if arm != "scr" and len(P.get((proc, D), {})) == 3 and len(C.get((proc, "ftT", D), {})) == 3:
             f = float(np.median(list(P[(proc, D)].values())) / np.median(list(C[(proc, "ftT", D)].values())))
             f = max(f, 1 / f)
+            fs.append(f)
         lo, hi = lo / f, hi * f
         print("CELL " + json.dumps({"process": proc, "arm": arm, "D": D, "seeds": sorted(v), "median": med,
                                     "min": float(y.min()), "max": float(y.max()), "parent_seed_factor": f}))
@@ -183,8 +185,49 @@ def transfer():
             "panel_loc": "lower left", "arms": arms, "ncols": 2}   # 4 panels: 2x2 (figure-style)
     path = os.path.join(OUT, "transfer_medln_D.spec.json")
     json.dump(spec, open(path, "w"), indent=1)
+    ns = {p: sorted({n for (q, _, _), v in N.items() if q == p for n in v.values()}) for p in STEM}
+    assert all(len(v) == 1 for v in ns.values()), f"runs of one target scored different event counts: {ns}"
+    seeds = sorted({sd for v in C.values() for sd in v})
+    open(os.path.join(OUT, "transfer_medln_D.caption.txt"), "w").write(caption_transfer(
+        {"n": {p: v[0] for p, v in ns.items()}, "D": {p: sorted({D for (q, _, D) in C if q == p}) for p in STEM},
+         "steps": steps_by_D(C)[0], "trials": steps_by_D(C)[1], "seeds": seeds, "factor": [min(fs), max(fs)]}) + "\n")
     sys.stdout.flush()   # execv drops unflushed output
     os.execv(sys.executable, [sys.executable, os.path.join(ROOT, "tools", "plot.py"), path])
+
+
+def steps_by_D(C):
+    """{D: sorted training steps} over every cell's sweep config (fidelity_schedule.t_steps, the steps it ran)."""
+    import yaml
+    out = {}
+    for (proc, arm, D) in C:
+        f = glob.glob(os.path.join(ROOT, "sweep", f"sweep_config_ho2_{arm}_{proc}_n{D}.yaml")) + \
+            glob.glob(os.path.join(ROOT, "sweep", f"sweep_config_ho2_{arm}_{proc}_n{D}_perm.yaml"))
+        for g in f:
+            c = yaml.safe_load(open(g))
+            out.setdefault(D, set()).update(c["fidelity_schedule"]["t_steps"])
+            out.setdefault("trials", set()).add(c["n_trials"])
+    tr = out.pop("trials")
+    assert len(tr) == 1, f"searches of different sizes: {tr}"
+    return {D: sorted(v) for D, v in sorted(out.items())}, tr.pop()
+
+
+def caption_transfer(f):
+    n, sd = f["n"], f["seeds"]
+    st = "; ".join(f"{D}: {'/'.join(map(str, v))}" for D, v in f["steps"].items())
+    tg = "; ".join(f"{PLAIN[p]} at D_train = {', '.join(map(str, f['D'][p]))} ({n[p]} test events scored per run)"
+                   for p, _ in PROC)
+    return (f"Median of |ln(|M|^2_pred/|M|^2_true)| on KIT's bulk test events against D_train, the number of two-loop "
+            f"training events, for the four KIT two-loop targets: {tg}. |M|^2 here is the trained two-loop target V, "
+            f"KIT's ratio times its Born, so the measure equals med|ln(|r_pred|/|r_true|)|. Each point is the median over "
+            f"seeds {', '.join(map(str, sd))} of the {f['trials']}-trial search's best hyperparameters, each arm's points joined by "
+            f"a line; bars span the smallest to the largest seed, and for the fine-tuned arms they are widened by the "
+            f"parent-seed factor (the tree-parent arm's 3-seed median from a seed-43 parent over that from the seed-42 "
+            f"parent, {f['factor'][0]:.1f} to {f['factor'][1]:.1f}). Training steps per D_train ({st}), so compute "
+            f"differs between D_train values. For u u~ g g the from-scratch seed-42 runs used reduced-precision (TF32) "
+            f"matmuls; every other run is full precision. Points of one D_train are offset sideways for readability. "
+            f"{legend_text()} Dotted line \"MC error of the true values\" (g g -> H H): med_i|ln|1+epsilon_i z_i||, "
+            f"epsilon_i the relative MC error KIT quotes for test point i and z_i a standard normal draw, the error a "
+            f"perfect model would show against KIT's noisy values.")
 
 
 PEREV = r"""
@@ -258,12 +301,73 @@ def kin_edges(x, n):
     return np.r_[1.5 * u[0] - 0.5 * u[1], (u[1:] + u[:-1]) / 2, 1.5 * u[-1] - 0.5 * u[-2]]
 
 
+PLAIN = {"uugg": "e+e- -> u u~ g g (leading colour)", "ggtt": "g g -> t t~", "qqtt": "q q~ -> t t~", "gghh": "g g -> H H"}
+KIN_PLAIN = {"ggtt": ["beta = sqrt(1-4m_t^2/s)", "cos theta"], "qqtt": ["beta = sqrt(1-4m_t^2/s)", "cos theta"],
+             "gghh": ["m_HH [GeV]", "cos theta (folded to [0, 1] by KIT)"],
+             "uugg": ["log10(2E_g,min/sqrt(s)), the softer gluon's energy fraction",
+                      "log10 min_ij(s_ij/s), the smallest of the five singular pair invariants (u g, u~ g, g g) over s"]}
+V_TEXT = ("V is the two-loop target: KIT's ratio times its Born (for t t~ the two-loop A2, for H H the finite virtual "
+          "part, for u u~ g g H2 times the leading-colour Born).")
+
+
+def events_per_run(z, L, proc):
+    """The bulk test events each run of a target scored (perevent.npz), asserted equal across its runs."""
+    n = {np.ravel(z[f"{d}/raw_truth"]).size for (p, _), v in L.items() if p == proc for d in v.values()}
+    assert len(n) == 1, f"{proc}: runs scored different event counts {sorted(n)}"
+    return n.pop()
+
+
+def legend_text():
+    """The arms' legend entries defined, the parents' process counts read from their recipes."""
+    cnt = lambda r: sum(1 for l in open(os.path.join(ROOT, "recipes", r)) if l.startswith("  - "))
+    nT, nTL = cnt("ho2_T.yaml"), cnt("ho2_TL.yaml")
+    return (f'Legend: "from scratch" = trained on the target\'s two-loop rows only; "fine-tuned, tree parent" = fine-tuned '
+            f'from a parent pretrained on {nT} tree-level datasets (recipes/ho2_T.yaml); "fine-tuned, tree + one-loop '
+            f'parent" = from a parent that also saw {nTL - nT} one-loop datasets (recipes/ho2_TL.yaml); "fine-tuned, '
+            f'tree + 1- + 2-loop parent" = from a parent that saw all that plus the other {len(STEM) - 1} KIT two-loop '
+            f'sets, the target\'s own set held out.')
+
+
+def rule_text(n):
+    return (f"Binning rule, the same for every delta and kinematic figure: ceil(2 N^(1/3)) bins (Rice rule), N the "
+            f"target's bulk test events scored per run (here N = {n}, {n_bins(n)} bins); a grid variable with fewer "
+            f"distinct values gets one bin per value.")
+
+
+def caption_delta(f):
+    n, sd = f["n_events_per_run"], f["seeds"]
+    zero = [a for a, k in f["zero"].items() if k]
+    z = (" " + "; ".join(f'{f["zero"][a]} event(s) of "{ARMS[a]["label"]}"' for a in zero) +
+         " have |Delta| = 0 in double precision (no logarithm) and are counted in the lowest bin.") if zero else ""
+    return (f"{PLAIN[f['process']]}, two-loop target, at the largest D_train = {f['D']}: the fraction of each arm's "
+            f"events per unit log10|Delta|, (1/N) dN/dlog10|Delta|, against |Delta| = |ln(|V_pred|/|V_true|)| on a log "
+            f"axis (as arXiv:2603.22407), over the {n} KIT bulk test events scored per run, the {len(sd)} seeds "
+            f"({', '.join(map(str, sd))}) of each arm pooled ({len(sd) * n} entries per arm); {f['n_bins']} bins equally "
+            f"spaced in log10|Delta| over the full range of all arms, nothing cut; linear y, so an empty bin lies on the "
+            f"axis and each arm is one continuous line. {rule_text(n)}{z} {V_TEXT} {legend_text()}")
+
+
+def caption_kin(f):
+    n, sd, w = f["n_events_per_run"], f["seeds"], f["width"]
+    b = (f"one bin per grid value ({f['n_bins']})" if f["grid"] else f"{f['n_bins']} equal-width bins over its full range")
+    out = (f"{len(f['beyond'])} bin(s) beyond the frame ({', '.join(f'{lo:.3g} to {hi:.3g}' for lo, hi in f['beyond'])}) "
+           f"drawn at its edge with an arrow in the arm's colour" if f["beyond"] else "no bin beyond the frame")
+    return (f"True against predicted distribution of {PLAIN[f['process']]} at the largest D_train = {f['D']}: upper "
+            f"panel Sigma = sum over the bin of |V| against {f['variable']}, over the {n} KIT bulk test events scored "
+            f"per run, the predictions of the {len(sd)} seeds ({', '.join(map(str, sd))}) of each arm pooled (truth "
+            f"summed over the same events); {b}; every event inside the x range. {rule_text(n)} Lower panel "
+            f"Sigma_pred/Sigma_true per bin; its limits 1 -+ {w:g} are 1.15 times the 80th percentile over bins of the "
+            f"bin's largest |Sigma_pred/Sigma_true - 1| among the arms, rounded up to one digit; {out}. {V_TEXT} Black "
+            f"line truth: Sigma of KIT's values. {legend_text()}")
+
+
 def deltakin():
     """Per target at its largest D_train: the Delta histogram of every arm, the events of its three seeds pooled, and
     true against predicted sum |V| per bin of two kinematic variables (kin_vars), V the two-loop target (KIT's ratio
     times its Born, the trained raw quantity). Rows located through pool_row in bulk_test, checked against the truth."""
     import h5py
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    sys.path.insert(0, ROOT)
     from checks import D2L
     z = np.load(NPZ)
     L, Dmax = largest()
@@ -282,7 +386,7 @@ def deltakin():
             ev[a] = (pr * B[rw], tr * B[rw], rw)   # V = ratio x Born
         lnr = {a: np.log(np.abs(pr) / np.abs(tr)) for a, (pr, tr, rw) in ev.items()}
         allv = np.abs(np.concatenate(list(lnr.values())))
-        nev = lnr[arms[0]].size // 3   # the target's test events per run (the rule's N)
+        nev = events_per_run(z, L, proc)   # the target's test events per run (the rule's N), read from the runs
         nb = n_bins(nev)
         edges = np.logspace(np.log10(allv[allv > 0].min()), np.log10(allv.max()), nb + 1)   # the full range: nothing clipped
         edges[[0, -1]] *= [0.999, 1.001]   # float round-off at the ends must not lose the extreme events
@@ -293,19 +397,27 @@ def deltakin():
         assert all(sum(r["counts"]) == lnr[r["arm"]].size for r in recs)
         arms_st = {a: ARMS[a] for a in arms}
         base = os.path.join(OUT, f"delta_{proc}_D{Dmax[proc]}")
+        facts = {"process": proc, "D": Dmax[proc], "n_events_per_run": nev, "seeds": [42, 43, 44], "n_bins": nb,
+                 "zero": {a: int((v == 0).sum()) for a, v in lnr.items()}}
         _draw({"kind": "delta", "abs": True, "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
                "delta": r"\Delta=\ln(|V_{\rm pred}|/|V_{\rm true}|)", "legend": "upper left",
-               "room": proc == "uugg"}, base)
+               "room": proc == "uugg", "facts": facts}, base, caption_delta(facts))
         for i, (xl, x) in enumerate(kin_vars(proc, g, np.arange(R.size))):
             e = kin_edges(x, nb)
             recs = [{"arm": a, "edges": e.tolist(), "pred": np.histogram(x[rw], e, weights=np.abs(pr))[0].tolist(),
                      "truth": np.histogram(x[rw], e, weights=np.abs(tr))[0].tolist()} for a, (pr, tr, rw) in ev.items()]
             base = os.path.join(OUT, f"kin{i}_{proc}_D{Dmax[proc]}")
-            _draw({"kind": "truepred", "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
+            from tools.plot import bulk_ratio_width
+            w = bulk_ratio_width(recs)
+            beyond = sorted({j for r in recs for j, (p_, t_) in enumerate(zip(r["pred"], r["truth"])) if t_ > 0 and abs(p_ / t_ - 1) > w})
+            kf = dict(facts, variable=KIN_PLAIN[proc][i], n_bins=len(e) - 1, grid=len(e) - 1 < nb, width=w,
+                      beyond=[[float(e[j]), float(e[j + 1])] for j in beyond])
+            _draw({"kind": "truepred", "facts": kf, "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
                    # a distribution falling to the right keeps its upper right free: the legend there, the process lower left
                    **({"legend": "upper right", "process_loc": "lower left", "legend_pt": "min"} if (proc, i) in (("gghh", 0), ("uugg", 0), ("uugg", 1)) else {"legend": "upper left"}),
                    "xlabel": xl, "ylabel": r"$\Sigma=\sum_{\rm bin}|V|$",
-                   "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$", "ratio": "bulk", "room": True}, base)
+                   "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$", "ratio": "bulk", "room": True}, base,
+                  caption_kin(kf))
         lnr_m = {a: float(np.median(np.abs(v))) for a, v in lnr.items()}
         print("DK " + json.dumps({"process": proc, "D": Dmax[proc], "pooled_med_abs_ln": lnr_m}))
 
@@ -362,12 +474,33 @@ def hard():
                 **({"yticks": [0.01, 0.02, 0.05, 0.1, 0.2], "ylim": [0.01, 0.2], "room": True, "legend_pt": "min"} if name == "gghh" else {}),
                 # against D_train (g g -> H H) each arm's points joined, as every error-vs-D_train figure
                 "arms": {a: dict(st, line="-") if name == "gghh" else st for a, st in arms.items() if any(r["arm"] == a for r in rr)}}
-        _draw(spec, spec["out"])
+        _draw(spec, spec["out"], caption_hard(name, idx, C, Dmax) if name == "gghh" else None)
 
 
-def _draw(spec, base):
+def caption_hard(name, idx, C, Dmax):
+    """g g -> H H's hard figure: its stratum and point count read from the HARDREAD lines, its D_train from the cells."""
+    pre = HARD[idx[0]][1]
+    ns = {(st, s[st]["n"]) for (p, _, _), v in C.items() if p == name for s in v.values() for st in s if st.startswith(pre)}
+    assert len(ns) == 1, f"{name}: strata or counts differ across runs: {ns}"
+    (st, n), = ns
+    Ds = sorted({D for (p, _, D) in C if p == name})
+    seeds = sorted({sd for (p, _, _), v in C.items() if p == name for sd in v})
+    lo, hi = re.findall(r"\d+", st)[-2:]   # the stratum's m_HH window, from its name
+    return (f"{PLAIN[name]}, KIT's hard_test top-threshold stratum ({st}: m_HH {lo}-{hi} GeV, {n} points), not the bulk "
+            f"test set: med|ln(|M|^2_pred/|M|^2_true)| over the stratum's points against D_train, the number of "
+            f"two-loop training events ({', '.join(map(str, Ds))}). Its errors lie above the bulk ones of the g g -> H H "
+            f"panel of the D_train figure; the stratum sits at the top-pair threshold, outside the training rows. "
+            f"Each marker is the median over seeds {', '.join(map(str, seeds))} of the run with the best hyperparameters "
+            f"of the search, its bar the seeds' [min, max], each arm's points joined by a line; the arms are shifted by "
+            f"{min(DODGE.values())}-{max(DODGE.values())}x along x to stay apart. |M|^2 is the trained two-loop target "
+            f"V, KIT's virtual-over-Born ratio times its Born. {legend_text()}")
+
+
+def _draw(spec, base, caption=None):
     import subprocess
     json.dump(spec, open(base + ".spec.json", "w"))
+    if caption:   # written from the facts read off the plotted data, never typed (tests/test_kit_twoloop_captions.py)
+        open(base + ".caption.txt", "w").write(caption + "\n")
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), base + ".spec.json"], check=True)
 
 
