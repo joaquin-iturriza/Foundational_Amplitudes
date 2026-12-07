@@ -870,7 +870,8 @@ def cmd_ycutspecs(a):
             recs.append({"arm": f"a{i}", "edges": [float(10 ** (k * w)) for k in range(lo, hi + 1)], "counts": pool.tolist()})
         S.append({"kind": "delta", "abs": True, "out": out(f"ycut_absdelta_{slug(n)}"), "records": recs,
                   "arms": {f"a{i}": {"label": lab, "color": c} for i, (key, lab, c, mk) in enumerate(YCUT_ARMS)},
-                  "process": r"$e^+e^-\to u\bar ugg$", "process_loc": "upper right", "legend": "upper left"})
+                  "process": r"$e^+e^-\to u\bar ugg$", "process_loc": "upper right", "legend": "upper left",
+                  "legend_pt": "min", "room": True})   # room: y grows until the legend clears the peaks
     os.makedirs(a.out, exist_ok=True)
     for sp in S:
         json.dump(sp, open(sp["out"] + ".spec.json", "w"), indent=1)
