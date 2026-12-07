@@ -30,7 +30,7 @@ def _hard(tmp_path, monkeypatch, log_only):
     monkeypatch.setattr(kh, "write_born", lambda b, pool: None)
     rec = tmp_path / "r.yaml"
     yaml.safe_dump({"processes": [{"name": "kit_x"}]}, open(rec, "w"))
-    cfg = types.SimpleNamespace(data=types.SimpleNamespace(processes_file=str(rec), get=lambda k: True))
+    cfg = types.SimpleNamespace(data=types.SimpleNamespace(processes_file=str(rec), get=lambda k, d=None: True))
     ed.kit_hard_pool(cfg, str(tmp_path), log_only=log_only)
     return np.load(tmp_path / "kit_hard_pool.npy")
 

@@ -206,6 +206,14 @@ def one(run_dir, out_dir, seed=None, tf32=None, kit_hard=False, whole_test=False
             for role, loader in loaders:
                 pr, tr, sg = exp._collect_predictions(loader)[:3]
                 np.savez_compressed(os.path.join(out_dir, f"sigma_{role}.npz"), pred=pr, truth=tr, sigma=sg)
+    if zero_shot:   # the rebuilt start must be the fine-tune's own logged step 0 (base_experiment.py:1451), else the read is not its zero-shot
+        import re
+        log = open(os.path.join(run_dir, "out_0.log")).read()
+        m = re.search(r"validation before any update \(step 0\) ([-+0-9.eE]+)", log)
+        assert m, f"{run_dir}/out_0.log: no step-0 validation line"
+        v0, vr = float(m.group(1)), float(exp.val_loss_no_reg[-1])
+        # shortcut: rel 1e-3 covers float32 reduction order on another GPU (TF32 off); tighten if a same-GPU rerun shows less
+        assert abs(vr - v0) <= 1e-3 * abs(v0), f"zero-shot val_loss {vr:.6e} is not the logged step 0 {v0:.6e}"
     if exp._train_stand_in and os.path.exists(os.path.join(out_dir, "preds_train.npz")):
         os.remove(os.path.join(out_dir, "preds_train.npz"))   # val events under the train name: not a train read
     rec = {"run_dir": run_dir, "out_dir": out_dir, "train_pool_missing": exp._train_stand_in, "val_loss_rebuilt": exp.val_loss_no_reg[-1], "val_total_rebuilt": (exp.val_total[-1] if getattr(exp, "val_total", None) else None), "ema_applied": ema_applied, "zero_shot": zero_shot,
