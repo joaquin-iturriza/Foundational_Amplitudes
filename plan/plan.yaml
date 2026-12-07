@@ -28987,6 +28987,11 @@ entries:
     blocks: the t t~ Born figures (step 31)
     blocks_steps:
     - 31
+    answered_at: '2026-12-07T01:14:34+00:00'
+    decision: D806
+    withdrawn_at: '2026-12-07T01:14:34+00:00'
+    withdrawn_why: D806 'I don't care about tt born' (2026-12-04T17:47, two minutes after the ask) drops the t t~ Born from
+      the entry, so the question of which comparison arm the Born figures carry has no figures left to decide
   - ask: 'Scope: KIT t t~ truth quantiles were pushed to the public repo today (commits 2286667ea, 4b9f35b4e, b84b14638),
       now removed from trunk (4d91d7db4) but still in history. Rewrite trunk''s public history to drop them, and do the ~97
       KIT benchmark files committed since November (mostly our model errors on KIT''s test sets) fall under your confidentiality
