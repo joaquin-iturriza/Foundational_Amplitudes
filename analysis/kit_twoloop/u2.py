@@ -14,8 +14,8 @@ Targets, all two-loop over Born:
     constant), 1/beta (ln beta, constant), ln^2 beta and ln beta with their cos theta factors; the numerical constants
     Delta (BCF tables 3, 4) are left out. g g: singlet, symmetric and antisymmetric octet weighted by their Born shares
     (1 : 8_S = 2 : 5 at every beta, cos theta; 8_A over the rest N_c^2 beta^2 cos^2 theta / (N_c^2 - 2)). BCF expand in
-    alpha_s / (2 pi), KIT's ratio is the coefficient of alpha_s^2: U2 = BCF / (4 pi^2) (KIT / BCF = 39.477 at beta = 1/80
-    on q q~, 4 pi^2 = 39.478).
+    alpha_s / (2 pi), KIT's ratio is the coefficient of alpha_s^2: U2 = BCF / (4 pi^2) (KIT's
+    normalisation measured equal to 4 pi^2 to 1e-4 on the q q~ threshold rows; the value prints in `check` only).
   g g -> H H (hhgrid Virt/Born, mu = m_HH/2): the IR structure of a loop-induced 2 -> 2 with two gluons gives only
     C_A (pi^2 - ln^2(mu^2/s))-type constants at mu^2 = s/4, the same at every event: U2 = 0 (nothing per event).
 """

@@ -417,8 +417,13 @@ def section5_twoloop(rng):
     from experiment import AmplitudeExperiment
     with h5py.File(os.path.join(d, "ho_gg_tt.h5")) as f:
         bt, ct = f["bulk_train/bulk/singular_var"][:][perm[:100]], f["bulk_train/bulk/cos_theta"][:][perm[:100]]
-    u2 = AmplitudeExperiment._u2_of_pool(p, 100).ravel()
+    u2 = AmplitudeExperiment._u2_of_pool(p, 100, name).ravel()
     assert np.allclose(u2, u2_tt(bt, ct, "gg"), rtol=1e-14) and np.abs(u2).max() > 0, "U2 sidecar not the pool's rows"
+    try:   # a target with a U2 and no sidecar is refused, never trained on plain V2/B
+        AmplitudeExperiment._u2_of_pool(p[:-len(".npy")] + "_none.npy", 100, name)
+        raise RuntimeError("missing U2 sidecar accepted")
+    except AssertionError:
+        pass
     va = np.load(datagen.ensure_dataset(name, 345, 1000, 20, role="val", seed=42))
     assert np.allclose(va[:, -1] / np.load(datagen.ensure_dataset(name, 345, 1000, 20, role="val", seed=42)
                                            [:-len(".npy")] + ".born.npy").reshape(-1),

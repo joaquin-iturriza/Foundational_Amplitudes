@@ -2255,7 +2255,7 @@ class AmplitudeExperiment(BaseExperiment):
                     if _sub == "U2":
                         # plan kit_twoloop_data step 12: T = V2/B - U2, U2 the closed-form two-loop U of a KIT two-loop
                         # target (loop_factor.u2_*), per event from the pool's sidecar; a pool without one has U2 = 0
-                        _loop_off = self._u2_of_pool(paths[role][name], amplitudes.shape[0])
+                        _loop_off = self._u2_of_pool(paths[role][name], amplitudes.shape[0], name)
                         amplitudes = amplitudes - _loop_off
                         LOGGER.info(f"target_loop_subtract=U2: {role} {name}: U2 min {_loop_off.min():.4g} median "
                                     f"{np.median(_loop_off):.4g} max {_loop_off.max():.4g}; T < 0 on "
@@ -3694,10 +3694,14 @@ class AmplitudeExperiment(BaseExperiment):
         return b
 
     @staticmethod
-    def _u2_of_pool(pool, n):
+    def _u2_of_pool(pool, n, name=None):
         """The first n rows of a two-loop pool's U2 sidecar <pool>.u2.npy (tools/kit_hardps.ensure_u2), (n, 1);
-        zeros for a pool without one (a target with U2 = 0, g g -> H H); refused when its record names another pool."""
+        zeros for a dataset whose target has no U2 (g g -> H H, kit_hardps.U2_KEYS); refused when the sidecar is
+        missing for a target that has one, or when its record names another pool."""
+        from tools import kit_hardps as kh
         up = pool[:-len(".npy")] + ".u2.npy"
+        has_u2 = name is not None and kh.is_kit(name) and kh.parse(name)[:2] in kh.U2_KEYS
+        assert not has_u2 or os.path.exists(up), f"data.target_loop_subtract=U2: {name} has a U2 but no sidecar {up}"
         if not os.path.exists(up):
             LOGGER.info(f"data.target_loop_subtract=U2: {pool} has no U2 sidecar: U2 = 0")
             return np.zeros((n, 1))
