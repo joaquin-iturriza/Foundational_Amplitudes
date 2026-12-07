@@ -297,7 +297,7 @@ def _centre(st):
 
 HARD = [("ggtt", "", r"$\beta=\sqrt{1-4m_t^2/s}$"), ("qqtt", "", r"$\beta=\sqrt{1-4m_t^2/s}$"),
         ("gghh", "top_threshold", r"$D_{\rm train}$"), ("uugg", "soft_x", r"$x=2E_g/\sqrt{s}$"),
-        ("uugg", "coll_qg", r"$y=s_{qg}/s$"), ("uugg", "coll_gg", r"$y=s_{gg}/s$"), ("uugg", "azimuth_gg", r"$y=s_{gg}/s$")]
+        ("uugg", "coll_qg", r"$y=s_{qg}/s$"), ("uugg", "coll_gg", r"$y=s_{gg}/s$"), ("uugg", "azimuth_gg", r"$y=s_{gg}/s,\ \phi_{gg}\in\{0,\pi\}$")]
 
 
 def hard():
