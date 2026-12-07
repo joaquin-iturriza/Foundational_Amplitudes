@@ -92619,11 +92619,6 @@ entries:
       alpha_s/2pi, sign, scheme: finite part, IR poles, mu_R, Coulomb/Sudakov forms), the process constant and V/B''s sign;
       (B) iterate K''s definition on the truth until the spread of the target falls on every pool; (C) the best K candidates
       trained against V/B at the V/B HPs (step 2/3 cells), then searched if level'
-    16: 'U with the I-operator''s single logs: add sum_I gamma_I ln(mu^2/...) terms (Catani-Seymour I-operator at the pools''
-      convention mu^2 = s_hat, tools/nlo_conventions.py) to U_dl, and test V/B - U_full against V/B - U (double logs only)
-      on u u~ -> d d~, Z Z, Z g, e+e- -> c c~ g at V/B''s HPs, d4-d8, seeds 42-44. The reason the code gives for leaving them
-      out (loop_factor.py:6, ''their scale convention is not fixed by the poles'') does not hold once mu^2 = s_hat is fixed;
-      never tested on data. Joaquin 2026-12-07 asked why they were left out'
     17: 'V/B - U on g g -> t t~ at its own lr-search bests (step 21''s level branch under its passed design, feature rule):
       single-fidelity lr searches (lr, batch size, ranked on val_loss_no_reg) at d4-d6 with the step 20 template (sweep_config_ltumk_shstd_scrvbsu_uubar_ZZ_nlo_d[456].yaml
       carried to gg_ttbar_nlo), then 3 seeds at each best against V/B at the V/B bests (matched.py step 20 form). Design,
@@ -95824,11 +95819,6 @@ entries:
       - 'a term or normalisation explains the failure and a revised K narrows the truth spread on our pools: train it (C)'
       - 'no K form narrows the spread: report per-term figures with what V/B''s non-universal part is, and the subtraction
         form V/B - U beside it'
-    16:
-      feeds: 'D854: the one-loop target that works'
-      if:
-      - 'V/B - U_full better than V/B - U beyond 2 SE: it replaces U'
-      - 'level: U keeps double logs only, now with a measured reason'
     17:
       feeds: which one-loop target g g -> t t~ takes in step 10 (V/B or V/B - U)
       if:
@@ -95842,7 +95832,6 @@ entries:
     '2': step 15 (K_mix read done, level on all three by its bar, finding 2026-12-06; K's next form is decided on step 15's
       K_L read)
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
-    '16': detach m2223_cc_read
     '17': detach m2223_cc_read
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
