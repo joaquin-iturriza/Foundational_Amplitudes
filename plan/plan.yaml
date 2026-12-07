@@ -95269,3 +95269,7 @@ entries:
   - decision: D805
     clause: checked on our one-loop pools and the KIT t t~ data first
     done: 75760080d
+  - decision: D805
+    clause: 'loop_r: an R-like factor for one-loop V/B that divides out the universal loop structure (I-operator soft/collinear
+      logs'
+    done: 75760080d
