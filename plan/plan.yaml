@@ -28633,8 +28633,6 @@ entries:
       -> t t~ virtual with FT vs SCR-A2 vs V/B per D after the asym_sd fix (steps 24/35), the threshold scan sigma(sqrt s)
       at LO and NLO (step 4, slide 11 one-loop part), the KIT package (D573/D574) and the serve cost (step 33); then set done_when
       and notes_ref and close the entry.'
-    27: Investigate Bakar's u u~ g g cross-section bias from overlapping soft/collinear limits (D786 'We can investigate that'),
-      after the rerun
     28: 'Protocol A fine-tuned at the final setup (the A_ft tests: u u~ g and u u~ g g from a pretraining with every q q~
       g process held out, t t~ Born and virtual from one with the t t~ family held out, as sec:kit-heldout and the r5 fine-tunes):
       new final-setup held-out parents and their fine-tunes, own design and review'
@@ -31388,8 +31386,6 @@ entries:
       TeV), left UNCOMMITTED: committing the KIT collections/specs was refused by the permission classifier as sensitive information
       (KIT confidentiality, D787/D827).'
   step_waits:
-    '27': agent adb32d0a87abe9509 (repo-reviewer of tools/kit_mc_madgraph.py ycutspecs/delta_hist), then metrics rerun on
-      CC and the step-27 figures
     '28': FA-jeanzay-b98fa237 FA-jeanzay-fea9296d
   handoff:
     state: '2026-12-05 ~14:30 CET, owner a1c9c765f387e8c9b closing near 290k context (`python3 tools/plan.py show kit_benchmark`).
@@ -39044,11 +39040,6 @@ entries:
       if:
       - 'every finished step written up and verify_claims passes: plan check + plan ref + plan done'
       - 'a step''s numbers do not reproduce from a committed tool: fix the tool or re-read under REREAD, then write'
-    27:
-      feeds: why the surrogate misses overlapping limits and how to fix it
-      if:
-      - 'cause found: design a fix'
-      - 'not: report what was ruled out'
     28:
       feeds: 'D786: is the final setup still good on the benchmark''s fine-tuning tests'
       if:
