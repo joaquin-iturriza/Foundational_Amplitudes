@@ -81691,6 +81691,10 @@ entries:
   - decision: D782
     clause: fine-tune on V/B for one-loop u u~ -> d d~ g
     done: 1686fdd70
+  - decision: D782
+    clause: 'loop_transfer_uudd: Kraemer''s proposal (5) of 2026-12-04 (backups/mk_loop_targets/mk_zulip_2026-12-04_0925.txt):
+      pretrain on one-loop 2->2 (including u u~ -> d d~)'
+    done: 1686fdd70
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
