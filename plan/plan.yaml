@@ -95360,3 +95360,6 @@ entries:
   - decision: D828
     clause: internal-threshold inputs where V/B shows structure
     done: 07e832860
+  - decision: D828
+    clause: 'loop_r: the sketched plan: target (V/B)/K with process-switched terms and region-switched soft term'
+    done: 3c357dd23
