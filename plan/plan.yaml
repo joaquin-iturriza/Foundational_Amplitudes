@@ -63907,9 +63907,9 @@ entries:
       - 'MOVED to the new top edge: next decade designed'
   owner:
     agent: a1402fa6a3b65c037
-    state: stopped
+    state: working
     since: '2026-12-07T13:44:07+00:00'
-    state_at: '2026-12-07T14:12:23.988000+00:00'
+    state_at: '2026-12-07T14:39:42.400000+00:00'
     context: 202338
     context_at: '2026-12-07T14:11:49+00:00'
   designs:
@@ -90665,9 +90665,9 @@ entries:
       for V/B - U and V/B only, 50 runs) is the next owner''s to ask if still wanted'
   owner:
     agent: a7152c7fe46d6889c
-    state: stopped
+    state: working
     since: '2026-12-07T13:05:54+00:00'
-    state_at: '2026-12-07T14:14:01.145000+00:00'
+    state_at: '2026-12-07T14:39:41.077000+00:00'
     context: 201410
     context_at: '2026-12-07T14:11:53+00:00'
   setup:
