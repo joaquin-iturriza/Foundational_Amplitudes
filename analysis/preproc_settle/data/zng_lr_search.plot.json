@@ -5,35 +5,35 @@
   {
    "label": "$q\\bar q\\to Z+1g$",
    "xticks": [
-    0.001,
-    0.003,
-    0.01
+    0.0002,
+    0.002,
+    0.02
    ],
    "ylabel": "$\\langle(\\ln|\\mathcal{M}|^2_{\\rm pred}-\\ln|\\mathcal{M}|^2_{\\rm true})^2\\rangle/\\sigma^2_{\\ln R}$"
   },
   {
    "label": "$q\\bar q\\to Z+2g$",
    "xticks": [
-    0.001,
-    0.003,
-    0.01
+    0.0002,
+    0.002,
+    0.02
    ]
   },
   {
    "label": "$q\\bar q\\to Z+3g$",
    "xticks": [
-    0.001,
-    0.003,
-    0.01
+    0.0002,
+    0.002,
+    0.02
    ],
    "ylabel": "$\\langle(\\ln|\\mathcal{M}|^2_{\\rm pred}-\\ln|\\mathcal{M}|^2_{\\rm true})^2\\rangle/\\sigma^2_{\\ln R}$"
   },
   {
    "label": "$q\\bar q\\to Z+4g$",
    "xticks": [
-    0.001,
-    0.003,
-    0.01
+    0.0002,
+    0.002,
+    0.02
    ]
   }
  ],
@@ -804,13 +804,19 @@
    "label": "LLoCa",
    "color": "vermillion",
    "marker": "o",
-   "line": ""
+   "line": "",
+   "open": false
   },
   "slim": {
    "label": "L-GATr slim",
    "color": "blue",
    "marker": "s",
-   "line": ""
+   "line": "",
+   "open": true
   }
- }
+ },
+ "xlim": [
+  0.0001431654453288355,
+  0.05591363494477043
+ ]
 }
