@@ -29051,7 +29051,7 @@ entries:
     agent: a92e29d30aefdabe2
     state: working
     since: '2026-12-07T06:29:26.900000+00:00'
-    state_at: '2026-12-07T06:29:26.900000+00:00'
+    state_at: '2026-12-07T07:19:56.996000+00:00'
     context: 102436
     context_at: '2026-12-07T07:19:59+00:00'
   findings:
