@@ -73100,6 +73100,17 @@ entries:
       identity-rerun spread (2.5x per process, FA-ccin2p3-2ed18ab8); 10x <- the measured ~100x gap between groups, well clear
       of 3.7x; one rerun per config <- D645 (one seed per run in these tests); 13 GPU-h without confirm <- CLAUDE.md GPU budget;
       the work <- Joaquin 2026-12-07 16:13, an investigation whose test configurations are its work within budget.
+    passed_at: '2026-12-07T16:37:18+00:00'
+    reviewer: 'Arm A alone (2 HETEROSC identity reruns of FA-jeanzay-bbff8628 and -600e42c4 at their exact lrs, seed 42, cb3fce4e8;
+      the code since 5315fce63 changes only the loop target). Only the run itself differs; allow_tf32=false is inert on V100.
+      Check 2: the originals are 88x apart (1.25e-9 vs 1.10e-7 val mu-MSE), the groups ~100x across 16 trials, the test median
+      |Delta| 25x (zng_lr_scatter.json). Check 3: the 3.7x band is the low group''s measured scatter (1.14e-9..4.18e-9), above
+      the 2.5x per-process identity-rerun spread (FA-ccin2p3-2ed18ab8, results.tex ~l.16276); 10x clears it against the 100x
+      gap. Caveat to report with the result: with one rerun per config, both reruns stay in their groups even if each outcome
+      is a draw with probability 0.19 (group rate 1/4) to 0.22 (in-band rate 2/3), so SAME-GROUP is evidence at about 80%
+      power, not proof. Reruns that land off V100-SXM2-32GB are read apart, as designed. Check 5 terms: nondetermin, deterministic,
+      identical rerun, same-config, bimodal, rerun unchanged, mu_only, muonlymse, heterosc with mse (results.tex, the entry,
+      site decisions). 13 GPU-h and 0.1 GB disk.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
