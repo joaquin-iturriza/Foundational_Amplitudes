@@ -28755,6 +28755,10 @@ entries:
       -1.21..-1.12 inside bulk [-4.24,-0.48]); the eikonal factor on top would over-cancel (x^2, y^1). So on uug the overshoot
       (+1.36 deepest collinear) is not the target''s power-law continuation: it is input-side'
     at: '2026-11-12T09:13:38+00:00'
+  - tried: 'Step 30: t t~ virtual fine-tune from held-out t t~ parent T at the final setup, fine-tune lr law 1.114e-2 (FA-jeanzay-ebdcda8d)'
+    why: 'Worse than the reference in the bulk: median |ln| core 9.4e-4 vs LLoCa from scratch 1.9e-4 (4.9x, bar 1.23); log-MSE
+      bulk 4.3e-7 vs hp1986 2.8e-8 (15x, bar 2.32); limits level'
+    at: '2026-12-07T07:57:32+00:00'
   asks:
   - ask: 'GPU budget: ~47 GPU-h above 30 with no decision covering it (D353 approves new KIT runs but names no cost). This
       is the KIT protocol A (from scratch) and protocol B batch. A is 20 runs: ee->tt Born and ee->tt virtual each with off-shellness
