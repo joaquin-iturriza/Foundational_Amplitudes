@@ -91341,6 +91341,11 @@ entries:
       because truth and prediction share their fit events, so y = x against D(pred, P) is biased toward ''no copy''. Copy
       control found 3/3, below 3/3 (circular, as the reviewer said). Revision (77efcd5e9): --k, and D(true, P_pred) per arm
       so the copy test compares two distances with the same fit noise. k=64 and k=256 checks running.'
+  - at: '2026-12-07T20:42:05+00:00'
+    text: '2026-12-07: binned check 52bcd9320 (CC 66208165, 3 hard probes): the debiased D2 went to -0.47, -0.02, -2.24 at
+      the truth''s closest (sparse noisy candidate bins over-subtracted), P_true not reproduced on any probe, copy control
+      0/3 (NaN D2 of uncovered candidates taken as minimum). Defect, not a measure verdict: fixed c839d5908 (D2 undebiased,
+      unshared observable = inf, selftest replays it); rerun detach mimic_binned_check2.'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
     '3': '2026-12-07T20:07:17+00:00'
