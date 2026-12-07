@@ -40435,6 +40435,10 @@ entries:
   - decision: D806
     clause: kit_benchmark
     none: 'scope: no t t~ Born comparison; nothing to do'
+  - decision: D807
+    clause: 'kit_benchmark: the protocol A comparison figures show the training region (the bulk range the models trained
+      on) clearly marked beside the extrapolation strata'
+    done: 155765bd4
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
