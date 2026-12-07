@@ -31643,6 +31643,9 @@ entries:
       figure (spec compare). Bulk figures and unsent tt protB/A-slim-R files restored unchanged. Prior versions backups/kit_figs_prev_mlpmaitre/.
       Captions scratchpad capmm_*.txt (check_caption OK). Gap: no protocol-B MLP run for any process (needs MLP B and B_bulk
       continuations of the 3 A seeds per process, 18 runs). Bakar 3 captions: training n and steps added from run names (cap_absdelta_*.txt).'
+    deferred:
+      why: the 14 redrawn figures are in the fresh-reader cold read now; sent when it passes
+      at: '2026-12-07T15:14:09+00:00'
   step_waits:
     '27': FA-ccin2p3-8290bb05 or FA-ccin2p3-8de00c1a (CPU checks of the V/B protocol-B launch path from trial_1860; first
       KIT_DONE rc=0 clears it; 8de00c1a has the 2-step sigma stage @4d9fbbbf9)
