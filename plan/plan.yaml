@@ -91462,6 +91462,11 @@ entries:
       the truth''s closest (sparse noisy candidate bins over-subtracted), P_true not reproduced on any probe, copy control
       0/3 (NaN D2 of uncovered candidates taken as minimum). Defect, not a measure verdict: fixed c839d5908 (D2 undebiased,
       unshared observable = inf, selftest replays it); rerun detach mimic_binned_check2.'
+  - at: '2026-12-07T21:31:53+00:00'
+    text: '2026-12-07: repo review (ad5629d3175963ad4) of c839d5908 blocked: D2 renormalised over the bins probe and candidate
+      share, so a narrow-support candidate scored low (0 with one shared bin). Fixed 6cbba6bd7: D2 over the probe''s own filled
+      bins, a candidate not filling them all is inf; selftest replays a narrow wrong-shape candidate. Step 6 rerun on the
+      3 hard probes as CC 66212238 (66212029 at 78a21139b has the defect).'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
     '3': '2026-12-07T20:07:17+00:00'
