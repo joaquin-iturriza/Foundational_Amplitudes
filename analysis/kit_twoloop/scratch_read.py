@@ -237,6 +237,15 @@ def steps_by_D(C):
     return {D: sorted(v) for D, v in sorted(out.items())}, tr.pop()
 
 
+def span(lo, hi):
+    """'a to b' with the fewest decimals (1 to 3) that tell lo and hi apart; one value when they are equal there."""
+    for d in (1, 2, 3):
+        a, b = f"{lo:.{d}f}", f"{hi:.{d}f}"
+        if a != b:
+            return f"{a} to {b}"
+    return a
+
+
 def caption_transfer(f):
     n, sd, med = f["n"], f["seeds"], f.get("key", "med_abs_ln") == "med_abs_ln"
     st = "; ".join(f"{D}: {'/'.join(map(str, v))}" for D, v in f["steps"].items())
@@ -257,8 +266,8 @@ def caption_transfer(f):
             f"matmuls; every other run is full precision. "
             f"{legend_text()} {fl}, epsilon_i the relative MC error KIT quotes for test point i and z_i a standard "
             f"normal draw, the error a perfect model would show against KIT's noisy values. In g g -> H H, at the largest "
-            f"D_train = {f['Dh']} every arm sits {f['above_top'][0]:.1f} to {f['above_top'][1]:.1f} times above that "
-            f"line ({f['above'][0]:.1f} to {f['above'][1]:.1f} times over all D_train): KIT's Monte Carlo uncertainty on "
+            f"D_train = {f['Dh']} every arm sits {span(*f['above_top'])} times above that "
+            f"line ({span(*f['above'])} times over all D_train): KIT's Monte Carlo uncertainty on "
             f"the true values alone produces most of that error, so no arm can improve much there."
             + (f" {CHANGE} {DODGE_CHANGE}" if med else " New figure, the MSE version of the median-error figure.")
             + (" Second change: each panel now has its own y range (all four shared one before, which flattened g g -> H H), "

@@ -31,6 +31,13 @@ def test_caption_states_the_given_count():
     assert "over the 10000 KIT bulk test events" in c and "30000 entries per arm" in c and "20000" not in c
 
 
+def test_span_tells_the_ends_apart():
+    """Replays transfer_medln_D (2026-12-07): 1.16 and 1.24 were printed '1.2 to 1.2'."""
+    assert S.span(1.16, 1.24) == "1.16 to 1.24"
+    assert S.span(1.3, 1.8) == "1.3 to 1.8"
+    assert S.span(1.2, 1.2) == "1.2"
+
+
 def _stated(path, pat):
     return [int(v) for v in re.findall(pat, open(path).read())]
 
