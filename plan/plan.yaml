@@ -95369,3 +95369,6 @@ entries:
   - decision: D830
     clause: 'D829: TF32 off for new runs only'
     done: c5818c913
+  - decision: D830
+    clause: runs already made with TF32 are not redone
+    done: c5818c913
