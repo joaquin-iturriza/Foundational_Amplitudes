@@ -3928,6 +3928,45 @@ def cmd_ask(a):
             print("  step %d %s: %s" % (k, "HELD" if k in held else "moves", (step_text(e, k) or "")[:160]))
 
 
+def clauses(c):
+    return [x.strip() for x in re.split(r"[,;]", c or "") if x.strip()]
+
+
+def unlinked(since=None):
+    """[(decision id, said_at, clause)] of every covers clause of an approve or scope decision in force that no entry's
+    `links` names (plan link). Clauses split at commas and semicolons."""
+    c = db()
+    if not c:
+        return []
+    d, _ = load()
+    linked = [(l["decision"], l["clause"]) for e in d["entries"] for l in e.get("links") or []]
+    out = []
+    for did, said, covers in c.execute("SELECT id, said_at, covers FROM decisions WHERE project=? AND in_force=1 "
+                                       "AND kind IN ('approve','scope')", (PROJECT,)).fetchall():
+        if since and (parse(said) or parse("1970-01-01")) < parse(since):
+            continue
+        out += [(did, said, cl) for cl in clauses(covers)
+                if not any(i == did and (l in cl or cl in l) for i, l in linked)]
+    return sorted(out, key=lambda t: (int(re.sub(r"\D", "", t[0]) or 0), t[2]))
+
+
+def cmd_link(a):
+    if sum(x is not None for x in (a.step, a.done, a.none)) != 1:
+        sys.exit("plan: give exactly one of --step, --done, --none")
+    dd = decision(a.decision)
+    if not dd or not any(a.clause in cl or cl in a.clause for cl in clauses(",".join(dd["covers"]))):
+        sys.exit("plan: %s has no covers clause %r" % (a.decision, a.clause))
+    with transaction() as (d, st):
+        l = {"decision": a.decision, "clause": a.clause}
+        l.update({k: v for k, v in (("step", a.step), ("done", a.done), ("none", a.none)) if v is not None})
+        entry(d, a.entry).setdefault("links", []).append(l)
+
+
+def cmd_unlinked(a):
+    for did, said, cl in unlinked(a.since):
+        print("%s %s: %s" % (did, str(said)[:16], cl))
+
+
 def cmd_unanswered(a):
     """The user's messages since the question do not answer it (it stays open)."""
     with transaction() as (d, st):
@@ -4617,6 +4656,12 @@ def main(argv=None):
         A("--why", required=True, help="why it is withdrawn"))
     cmd("review", cmd_review, "record the design reviewer the main session launched for a design left without a "
         "verdict", ID, A("--agent", required=True, help="the reviewer subagent's id"))
+    cmd("link", cmd_link, "link a clause of a decision's covers to plan work on an entry", A("decision", help="D<n>"),
+        A("--clause", required=True, help="the covers clause"), A("--entry", required=True, help="the entry id"),
+        A("--step", type=int, help="the entry's step that does it"), A("--done", help="the commit that did it"),
+        A("--none", help="why no plan work is needed"))
+    cmd("unlinked", cmd_unlinked, "covers clauses of approve/scope decisions in force with no plan link",
+        A("--since", help="only decisions said on or after this date"))
     cmd("unanswered", cmd_unanswered, "the user's messages since the open question do not answer it (it stays open)",
         ID)
     cmd("step", cmd_step, "record the step agent launched for a running entry", ID,

@@ -649,6 +649,10 @@ def main():
                 bad += b
             plan.NOTES.extend(unrecorded_questions(inp))      # a note, never a refusal (its docstring)
         plan.NOTES.extend(notes)
+            ul = plan.unlinked("2026-12-07T00:00")            # a note: clauses of new approvals with no plan work
+            if ul:
+                plan.NOTES.append("decision clauses with no plan link (plan link D<n> --clause ... --entry ... "
+                                  "--step|--done|--none): " + "; ".join("%s: %s" % (i, c) for i, _, c in ul))
         if OPENER_STATE:
             plan._set_state("_opener", dict(OPENER_STATE))
     except Exception as ex:                       # fail closed: a guard that errors is a guard that is off
