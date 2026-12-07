@@ -81822,6 +81822,9 @@ entries:
   - decision: D840
     clause: loop_transfer_uudd
     done: 5978016fd
+  - decision: D841
+    clause: loop_transfer_uudd
+    done: 5978016fd
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
