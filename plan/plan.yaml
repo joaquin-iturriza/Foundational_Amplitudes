@@ -81455,6 +81455,9 @@ entries:
   - decision: D704
     clause: 'paper draft: a new section for the loop-transfer study (Michael''s setup)'
     done: drafts/fm_amplitudes_2026-11 4956e27 (Sec. 9 Does loop information transfer?, The finite part)
+  - decision: D707
+    clause: 'loop_transfer_uudd: a second seed of the tree-only pretraining T (+~19 GPU-h)'
+    none: 'ran: tree-only pretraining T seeds 42 and 43 (ltu_pre_shstd_T s42/s43, finding 2026-12-03 04:00)'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
