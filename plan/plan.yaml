@@ -29048,7 +29048,7 @@ entries:
     blocks_steps: &id001 []
   owner:
     agent: ae061243354a318f5
-    state: working
+    state: closed
     since: '2026-12-07T02:59:05.534000+00:00'
     state_at: '2026-12-07T04:42:48.266000+00:00'
     context: 259799
@@ -31477,27 +31477,9 @@ entries:
     '31': FA-jeanzay-a24d4a5e
     '25': FA-jeanzay-bf5501a1 FA-jeanzay-a24d4a5e (steps 30, 31 feed the write-up)
   handoff:
-    state: '2026-12-07 ~04:30 CET, owner ae8462092720e671a closing at the context line. Step 29 design PASSED after one FIX
-      (`python3 tools/plan.py design kit_benchmark`): stage 1 one run per arm at V/B trial_1860''s lr 0.0205846, seed 42;
-      an arm worse than the LLoCa factor by >4.24 at threshold or Sudakov gets its 8-trial search (sweep/sweep_config_kit_final_ttvirt_vbsu.yaml,
-      sweep/sweep_config_kit_final_ttvirt_vbkl.yaml); read six arms by kit_zoom versus (T_U, K_L, V/B trial_1860, slim R trial_1860,
-      loop_r step 11 V/(BK) analysis/loop_r/data/kit_zoom_vbk.json, LLoCa factor). T_U is scored on V/B = T + O by tools/kit_predict.py:45
-      (merged 471265159). CPU checks passed, E21861 acked: FA-ccin2p3-3bef48f7 (offset added back on 900000 events, V/B_pred
-      <= 0 on 0), FA-ccin2p3-75c32d95 (c -6.477 a 1.245 equal in training and scoring); config diff vs trial_1860 only target
-      flags, paths, batch/steps, dyhpo keys, allow_tf32 (pre-D829, float64). Stage 1 RUNNING on Jean Zay: FA-jeanzay-5b1a41c4
-      (T_U, tag final_slim_vbsu_lr1860), FA-jeanzay-4edf5941 (K_L, tag final_slim_vbkl_lr1860), target 0.6 h; step 29 waits
-      on them. FA-lxplus-fb64e3f7 and FA-lxplus-e837c3ce REMOVED: lxplus checkout at 5fc13a965 lacks the subtract code and
-      `site sync lxplus FA --allow-dirty` fails on local changes there (experiment.py, plan/plan.yaml): a site block for the
-      main session. Step 27 redraw done @7b1045668, captions in scratchpad cap27r_*.txt, handed back. Step 28 waits on its
-      Jean Zay parents (not checked this turn). KIT-derived specs/data kept uncommitted pending Joaquin''s confidentiality
-      answer (`python3 tools/plan.py leave-check kit_benchmark` lists only them).'
-    decisions: 'Joaquin''s: D786, D805, D828, D824, D315, D829/D830. Mine: stage 1 on Jean Zay only because lxplus''s checkout
-      cannot be synced; T_U skips sigma_ln (no KIT t t~ reader uses it).'
-    ruled_out: an lr search before one run at the baseline HPs (design-reviewer FIX)
-    running: FA-jeanzay-5b1a41c4, FA-jeanzay-4edf5941 (step 29 stage 1); FA-jeanzay-b98fa237 (step 28 parent Q)
-    files: tools/kit_predict.py, tests/test_kit_predict_sub.py, sweep/sweep_config_kit_final_ttvirt_vbsu.yaml, sweep/sweep_config_kit_final_ttvirt_vbkl.yaml,
-      tools/kit_mc_madgraph.py, tools/plot.py
-    written: '2026-12-07T02:49:10+00:00'
+    state: x
+    running: none
+    written: '2026-12-07T04:52:45+00:00'
   designs:
   - at: '2026-11-10T03:47:41+00:00'
     question: 'Protocol A from scratch and protocol B on the KIT hard phase-space benchmark (Bakar''s slides): how does the
