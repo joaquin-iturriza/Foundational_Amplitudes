@@ -327,14 +327,18 @@ def hard():
                 recs.append({"panel": i, "arm": arm, "x": x, "y": med, "yerr": [med - y.min(), y.max() - med]})
     lab = dict(PROC)
     arms = {a: dict(st, line="") for a, st in ARMS.items() if any(r["arm"] == a for r in recs)}
-    spec = {"kind": "panels", "out": os.path.join(OUT, "hard_medln"), "records": recs, "xscale": "log",
-            "yscale": "log", "ncols": 4, "legend": "upper left",
-            "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
-            "panels": [{"label": lab[p], "xlabel": xl} for p, _, xl in HARD], "panel_loc": "lower left", "arms": arms}
-    path = os.path.join(OUT, "hard_medln.spec.json")
-    json.dump(spec, open(path, "w"), indent=1)
+    # one figure per 2 -> 2 target, one 2x2 of the four u u~ g g families (figure-style: 1, 2 or 4 panels a canvas)
     sys.stdout.flush()
-    os.execv(sys.executable, [sys.executable, os.path.join(ROOT, "tools", "plot.py"), path])
+    # t t~: points fill both upper corners, the legend goes above them (make_room) and the process label lower right
+    for name, idx, ncols, leg, pl in (("ggtt", [0], 1, "upper left", "lower right"), ("qqtt", [1], 1, "upper left", "lower right"),
+                                      ("gghh", [2], 1, "upper right", "lower left"), ("uugg", [3, 4, 5, 6], 2, "upper right", "lower left")):
+        rr = [dict(r, panel=idx.index(r["panel"])) for r in recs if r["panel"] in idx]
+        spec = {"kind": "panels", "out": os.path.join(OUT, f"hard_medln_{name}"), "records": rr, "xscale": "log",
+                "yscale": "log", "ncols": ncols, "legend": leg, "legend_panel": 0,
+                "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
+                "panels": [{"label": lab[HARD[i][0]], "xlabel": HARD[i][2]} for i in idx], "panel_loc": pl,
+                "arms": {a: st for a, st in arms.items() if any(r["arm"] == a for r in rr)}}
+        _draw(spec, spec["out"])
 
 
 def _draw(spec, base):
