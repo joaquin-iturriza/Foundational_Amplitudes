@@ -82375,6 +82375,13 @@ entries:
       cannot be shown to have started from today''s parent, so stage B reruns it at its own configs beside the new arm, same
       code, site and start check (the design''s repair branch). Also eval_delta''s zero-shot rebuild 1.046 (FA-ccin2p3-b2452e4b)
       and the 1-step fine-tune''s 1.060 differ by 1.4%, beyond eval_delta''s 1e-3 assert: not checked why.'
+  - at: '2026-12-07T19:07:45+00:00'
+    text: '2026-12-07 ~21:10 CET (owner ac6d3f0470630e7de), step 40 stage A: E22297 FA-ccin2p3-aa8440fb was a hostname-only
+      check of scripts/job_gpu_cmd.sh (registry note), log = nvml clock warning + ''ccwgislurm0100'', acked; E22299 jz_sync_s40
+      rc 0 (JZ at aa73d1c2d2), acked. The e+e- -> d d~ g diagram sidecar exists on Jean Zay (data/diagrams/ee_ddg_nlo.diagrams.json,
+      124560 B, Sep 21; same size on CC), so no dump_diagrams.py run is needed; the launch check''s log must show ''built
+      propagator masks for 6/6'' (experiment.py:1149). Launch check FA-jeanzay-ef83949f PENDING at 21:05 (no log yet); step
+      30 waits on it, then the parent goes under the 18:38 passed design.'
   handoff:
     state: '2026-12-07 ~20:45 CET (owner ab3009eb8f384741d, closing near 200k on the main session''s ask). Step 32 (corner
       plot, D876) DONE and sent: analysis/loop_transfer_uudd/stu_corner.py @2b09cd04c, data/stu_corner.npz+json (committed),
