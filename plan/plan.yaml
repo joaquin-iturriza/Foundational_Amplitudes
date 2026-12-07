@@ -28639,14 +28639,12 @@ entries:
       Jean Zay, target 0.3 h), collect with tools/kit_zoom.py collect --site jeanzay --job (runs_final_ft_tt_lrsearch.json),
       versus against LLoCa from scratch beside the lr-law fine-tune, slim scratch, LLoCa factor, and kit_zoom kept against
       hp1986; YES/NO per the design'
-    33: 'Step 33 (D786, D805/D828; design PASSED 2026-12-07 after the FIX): the t t~ fine-tuning test also on the loop target
-      T_U = V/B - U, from parent T itself (runs/data_saving/dsave_parent_heldout_kittt_final4, R) through fine_tune.target_switch=vbsu
-      (@bc2b15ea1): on the CPU launch check FA-jeanzay-7bc06271 (CHECK=ftsu) passing (KIT_DONE rc=0, target_loop_subtract=U
-      offset lines in training, ''offset added back'' at scoring, config diff vs ebdcda8d only target flags/switch/sizes/names),
-      submit scripts/job_kit.sh kit_ee_tt__virt_finite 100000 1831 A_ft training.lr=1.114e-2 tag=final_slim_heldouttt_vbsu
-      data.target_over_born=true data.target_loop_subtract=U fine_tune.target_switch=vbsu, KIT_PARENT=runs/data_saving/dsave_parent_heldout_kittt_final4,
+    33: 'Step 33 (D786, D805/D828; design PASSED 2026-12-07; CPU check FA-jeanzay-f8c1dede PASSED after the tree_r repair
+      @d42fea0e8): T_U = V/B - U fine-tune from parent T (runs/data_saving/dsave_parent_heldout_kittt_final4, R) through fine_tune.target_switch=vbsu:
+      scripts/job_kit.sh kit_ee_tt__virt_finite 100000 1831 A_ft training.lr=1.114e-2 tag=final_slim_heldouttt_vbsu data.target_over_born=true
+      data.target_over_born_tree_r=true data.target_loop_subtract=U fine_tune.target_switch=vbsu, KIT_PARENT=runs/data_saving/dsave_parent_heldout_kittt_final4,
       KIT_SELECT=config, --time 01:30:00, 1 job on Jean Zay, target 0.3 h; read as step 30 (kit_zoom collect/versus vs LLoCa
-      scratch, kit_zoom kept vs hp1986), beside the R fine-tune and step 32''s best'
+      scratch, kit_zoom kept vs hp1986) beside the R fine-tune and step 32''s best'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -31572,7 +31570,6 @@ entries:
       -7.040, 1.30e-2 -6.963, 1.49e-2 -6.735 (val noise ~0.4 at equal lr), law lr 1.114e-2 not in the search. Scoring of trial_1350
       (KIT_SCORE_ONLY) goes with the step 33 fine-tune.'
   step_waits:
-    '33': detach pick_kit2
     '32': detach pick_kit2
   handoff:
     state: '2026-12-07 ~10:00 CET, owner a92e29d30aefdabe2 closing at the context line. Step 30 READ (findings 2026-12-07
@@ -39810,8 +39807,8 @@ entries:
       feeds: 'D786: is the final setup still good on the benchmark''s fine-tuning tests (t t~), on the loop target D805/D828
         approve'
       if:
-      - 'check passes: submit the fine-tune'
-      - 'check fails: read its log, fix, re-check'
+      - 'level or better: report both arms, the target choice to Joaquin'
+      - 'worse beyond a bar: the 8-trial lr-only search at this target, then read again'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
