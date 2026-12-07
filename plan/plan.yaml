@@ -73021,6 +73021,30 @@ entries:
       per arm and lr <- D645 (one seed per run in these tests) and D831 ('try once'); 26 GPU-h without confirm <- CLAUDE.md
       GPU budget; the work <- Joaquin 2026-12-07 16:13 ('Please check what's wrong with the z+ng lr scan'), an investigation
       whose test configurations (a loss on or off included) are its work within budget (CLAUDE.md scope rule).
+    fix_at: '2026-12-07T16:35:50+00:00'
+    fix: 'Re-check of the 16:34 revision. The log read and arm A are sound. Arm B as sized cannot answer its question, and
+      its outcome reads the wrong number. (1) Check 3, B cannot show ''a mu-trained run does not split''. With one B run at
+      each of two lrs, a no-split happens by chance under the null (B splits like HETEROSC) with probability p^2+(1-p)^2 =
+      0.63 at the scan''s measured group rate p = 4/16, and 0.56 at the in-band rate p = 2/3 (zng_lr_scatter.json). The HETEROSC
+      pair is 88x apart only because one trial was picked from each group. Fix: give B enough lrs that a no-split under the
+      null has a small stated chance, e.g. B at the lrs of an 8-trial grid matching the sibling searches. With p = 1/4, P(all
+      one group) = 0.75^8+0.25^8 = 0.10. Or replace B with a test that decides at one run. Its cost goes to Joaquin if the
+      total passes 30 GPU-h. More lrs is a configuration of his investigation, not more seeds. (2) Check 4, the LOSS branch
+      reads B''s level instead of its split. LOSS requires both B runs at or below 1.5e-8, and NOT-LOSS includes ''B in the
+      high group''. But B is a different loss with its own level: docs/results.tex ~l.12020-12035 has the clean joint HETEROSC
+      run beat the MSE baseline 2.6x in mu-MSE on e+e- -> t tbar (1.37e-7 vs 3.57e-7). So B at ~1e-7 at both lrs (no split,
+      MSE just worse) would be classed NOT-LOSS ''the loss is not the cause'', which is the opposite reading. Fix: decide
+      LOSS against NOT-LOSS on B''s spread across its lrs (within 3.7x = no split; a >10x gap = split). Report B''s level
+      against the HETEROSC groups separately, as its own finding. State a MIXED branch for anything else. (3) Check 5, prior
+      omits the HETEROSC-against-MSE mu-accuracy record. results.tex ~l.11996-12035 has the two-stage MSE-then-sigma fix (mu-MSE
+      bit-identical to the MSE model) and the 2026-10-15 correction (joint HETEROSC 2.6x better than MSE on t tbar), plus
+      the adoption of HETEROSC (D52, D71). Add these to prior and say what they predict for B. (4) Check 1/4, GPU model for
+      arm A. The design now only names a rerun''s GPU model. Given the stated 16GB lean (3 of 3 low on V100-SXM2-16GB in the
+      band), an A rerun on a GPU model other than its original''s (both originals ran on V100-SXM2-32GB) must be read apart,
+      as the first design said, not counted as ''GPU non-determinism flips the group''. The same applies to B''s runs when
+      compared across lrs. (5) Fixed field: HEAD is cb3fce4e8, not 3c588706a (both plan-only commits after 0a278fb14). Correct
+      it. Arm A as designed (2 identity reruns, ~13 GPU-h, with the GPU-model rule of point 4) passes on its own and may be
+      split into its own design so it is not held behind B''s resizing.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
