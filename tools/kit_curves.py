@@ -391,8 +391,17 @@ def sweep_read(names, out):
                 [n, os.path.basename(f), j["result_path"], j["run_dir"]])
     d = {n.split(":", 1)[-1]: [] for n in names}
     for site in set(todo) | set(by):
-        for n, r in site_python(SWEEP_ALL, [base64.b64encode(json.dumps(todo.get(site, [])).encode()).decode()]
-                                + by.get(site, []), "KITHPO", site=site).items():
+        try:
+            got = site_python(SWEEP_ALL, [base64.b64encode(json.dumps(todo.get(site, [])).encode()).decode()]
+                              + by.get(site, []), "KITHPO", site=site)
+        except SystemExit as e:
+            if "runs as a CPU job" in str(e):   # CC's job not ended yet: the caller calls again
+                raise
+            # a site that cannot be read (down, token expired) costs only its own trials, named here, never the read
+            print(f"{site}: NOT READ, its trials are missing: " + ", ".join(f"{x[0]}/{x[1]}" for x in todo.get(site, []))
+                  + f" ({str(e)[-160:]})")
+            continue
+        for n, r in got.items():
             d[n] += [dict(x, site=site) for x in r]
     for name, rows in d.items():
         for r in rows:
