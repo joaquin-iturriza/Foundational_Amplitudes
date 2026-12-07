@@ -28966,6 +28966,11 @@ entries:
       (Bakar's email recorded)
     blocks: nothing
     blocks_steps: []
+    answered_at: '2026-12-07T01:21:53+00:00'
+    decision: D827
+    withdrawn_at: '2026-12-07T01:21:53+00:00'
+    withdrawn_why: 'D827 ''3. Yes, just leave it out from now on'' answers it: the KIT files are kept out from now on, with
+      no history rewrite'
   - ask: 'Scope: build a one-loop preprocessing that divides V/B by its surviving Coulomb (C_F pi^2/beta) and Sudakov (C_F
       ln^2(s/m_t^2)) terms?'
     at: '2026-12-04T17:30:21+00:00'
