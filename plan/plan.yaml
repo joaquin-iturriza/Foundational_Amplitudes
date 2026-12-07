@@ -80175,6 +80175,24 @@ entries:
       is (or should be) more complicated than that''; cost <- budget D824/D825: 1 eval x 0.3 h on CC''s interactive V100s
       (0.3 GPU-h), one CPU read job; generation CPU only on CC (probe 15 min, full pool 0.5 h on 8 cores as measured for the
       target pool: 8 min wall, 4.1 ms/point, 3 h limit as job_ltu_qcd_pools.sh), disk 12 MB'
+    fix_at: '2026-12-07T16:36:56+00:00'
+    fix: 'Part (i) and part (iii) hold: 0.628 reproduced (med|c - med c|, c = ln|V_true/B|, 0.62839 on the 5000 test events
+      of data/transfer_read_uuddg.npz); the shifted read against the constant, paired in a 2000-resample bootstrap, is a sound
+      test of ''structure beyond a constant''; eval_delta --zero-shot exists at f2f4f53b9 and must reproduce the logged step-0
+      2.446273. Only part (ii) fails. (1) Check 2, the measure: the parent ltu_pre_vb_L22 trained with HETEROSC (runs/ltu_pre_vb_L22/trial_0000/config.yaml
+      on CC: training.loss HETEROSC, heterosc_select nll), so per_process_metrics.json proc_val_losses_no_reg holds each process''s
+      validation NLL (experiment.py ~5697-5702: sums of the HETEROSC loss), which can be negative (the u u~ -> d d~ searches''
+      val is -3.7). uuddg_zeroshot.py parent() plots it as <(mu-y)^2>_val on a log axis and judges it by ratios (last_over_min,
+      max_jump, tail_last_over_first), which are wrong or undefined for a negative loss. Fix: label and plot it as the per-process
+      NLL on a linear axis, judge steadiness and spikes by differences (or on mu-MSE), not ratios. (2) Check 5, prior: the
+      2026-12-02 finding on this entry (train_curves.py @8b7cb10f5) showed that on the sibling one-loop pretrainings the pooled
+      validation mu-MSE bottoms out at step 27500-35800 and ends 1.2-1.9x above its minimum while the selection NLL keeps
+      falling to 64000 (sigma shrinking). The design''s prior omits it, and the outcome of (ii) reads only the NLL curves,
+      which on that evidence can fall steadily while the mean the fine-tune inherits gets worse. Fix: cite it, and show the
+      parent''s validation mu-MSE beside the NLL (the trial result file''s val_mse_curve, the read train_curves.py already
+      does, or per process if it is saved), with the outcome stating what a mu-MSE that rises after its minimum means for
+      the parent. (3) Minor: the parent() remote read uses preds_test.npz[''names''], which the hand-off''s list of keys (process_id,
+      raw_pred, raw_truth) does not show; confirm the key or map process_id through the run''s dataset order.'
   step_waits:
     '30': agent a153bc9f4d10f1cc2 (design-reviewer)
     '31': agent a153bc9f4d10f1cc2 (design-reviewer), agent a27b066eeca56eb21 (repo-reviewer)
