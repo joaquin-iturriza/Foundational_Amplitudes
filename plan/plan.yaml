@@ -31677,6 +31677,15 @@ entries:
     deferred:
       why: the 14 redrawn figures are in the fresh-reader cold read now; sent when it passes
       at: '2026-12-07T15:14:09+00:00'
+  - at: '2026-12-07T15:50:20+00:00'
+    text: '2026-12-07 ~18:00 (owner a044837bfd53fa5ed) step 27 released (Joaquin 2026-12-07 ''The ones that ran with the small
+      version now are fine...''): trial_1860 site-copied CC -> JZ; V/B protocol-B pair B FA-jeanzay-63a9623b, B_bulk FA-jeanzay-0b6ae0d7
+      (job_kit.sh kit_ee_tt__virt_finite 100000 3000 B|B_bulk training.allow_tf32=false training.is_dyhpo_run=false tag=final_slimB_vb,
+      KIT_FROM=runs/kit_final_ttvirt_vb/trial_1860, KIT_SELECT=config, --time 01:30:00; code @63fe1695d / @874074a3f). Fresh-reader
+      FIX on 9 KIT extrapolation figures (y tops 1e2-1e12 above the data for legend room): tools/plot.py @23c6d787f fit_top
+      reads plotted points, legend_cell puts the legend in its own box beside the plot (test test_metric_fit_top_lines_and_legend_cell);
+      14 figures (protB 5, finalA_all 5, tt_loopr 2, tt_loopr_B 2) redrawn with legend_cell + fit_top, points unchanged; protB
+      labels shortened to ''+hard''/''bulk''; captions scratchpad capmm_*.txt with Changed points against the sent versions.'
   step_waits:
     '27': FA-jeanzay-63a9623b FA-jeanzay-0b6ae0d7 (V/B protocol-B pair B / B_bulk from trial_1860; then kit_zoom collect and
       redraw tt_loopr_B with V/B)
