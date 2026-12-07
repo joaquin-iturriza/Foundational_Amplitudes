@@ -318,6 +318,11 @@ def _is_loop_pool(name):
     from tools import kit_hardps
     return re.search(r"_(nlo|loop)(_|$)", name) is not None or kit_hardps.is_loop_target(name)
 
+
+def kit_base_name(name):
+    """a KIT dataset's role variants (<name>__hard: hard strata added, protocol B; <name>__valtest) are the process <name>"""
+    return name.rsplit("__", 1)[0] if name.endswith(("__hard", "__valtest")) else name
+
 class AmplitudeExperiment(BaseExperiment):
     def init_physics(self):
         assert not self.cfg.training.force_xformers
@@ -2248,6 +2253,8 @@ class AmplitudeExperiment(BaseExperiment):
                         _cc_legs, _cc = self._cc_born_of_pool(paths[role][name], amplitudes.shape[0])
                         _parts = {} if (bool(self.cfg.data.get("target_loop_line", False)) or _sub) else None
                         self._loop_line = getattr(self, "_loop_line", None) or {}
+                        # fits keyed by the KIT process, so a protocol-B run (<name>__hard) keeps its A run's frozen c, a
+                        _lk = kit_base_name(name)
                         _loopK = loop_factor(particles, pdg_ids,
                                              soft_x0=self.cfg.data.get("target_loop_factor_soft_x0", None),
                                              forward=bool(self.cfg.data.get("target_loop_factor_forward", False)),
@@ -2263,13 +2270,13 @@ class AmplitudeExperiment(BaseExperiment):
                                 _loop_off = _Uk.sum(axis=1)
                             else:
                                 self._loop_sub = getattr(self, "_loop_sub", None) or {}
-                                if role == "train" and name not in self._loop_sub:   # frozen stats keep theirs
+                                if role == "train" and _lk not in self._loop_sub:   # frozen stats keep theirs
                                     _n = train_keep or len(_Uk)   # only the rows the run trains on (as target_loop_line)
                                     _A = np.column_stack([np.ones(_n), _Uk[:_n]])
-                                    self._loop_sub[name] = {"terms": sorted(_parts), "coef": [float(v) for v in
+                                    self._loop_sub[_lk] = {"terms": sorted(_parts), "coef": [float(v) for v in
                                                             np.linalg.lstsq(_A, amplitudes[:_n, 0], rcond=None)[0]]}
-                                assert name in self._loop_sub, f"data.target_loop_subtract=line: {name} has no train rows to fit on"
-                                _fit = self._loop_sub[name]
+                                assert _lk in self._loop_sub, f"data.target_loop_subtract=line: {name} has no train rows to fit on"
+                                _fit = self._loop_sub[_lk]
                                 assert _fit["terms"] == sorted(_parts), (name, _fit["terms"], sorted(_parts))
                                 _loop_off = _fit["coef"][0] + _Uk @ np.asarray(_fit["coef"][1:])
                                 LOGGER.info(f"target_loop_subtract: {role} {name}: c, a_k over {_fit['terms']}: "
@@ -2285,15 +2292,15 @@ class AmplitudeExperiment(BaseExperiment):
                             # the least-squares line of V/B on U over this process's train rows (truth read
                             # kterms_forms.json: V/B = c + a U with c ~ U and a != 1, which sqrt(1 + U^2) drops)
                             _U = sum(np.broadcast_to(np.asarray(v, np.float64), (len(particles),)) for v in _parts.values())
-                            if role == "train" and name not in self._loop_line:   # frozen stats keep theirs
+                            if role == "train" and _lk not in self._loop_line:   # frozen stats keep theirs
                                 # only the rows the run trains on: with phase_space_on_pool the whole pool is loaded
                                 # here and cut to its first train_keep later, and no amplitude beyond them is read
                                 _n = train_keep or len(_U)
                                 _A = np.column_stack([np.ones(_n), _U[:_n]])
-                                self._loop_line[name] = [float(v) for v in
+                                self._loop_line[_lk] = [float(v) for v in
                                                          np.linalg.lstsq(_A, amplitudes[:_n, 0], rcond=None)[0]]
-                            assert name in self._loop_line, f"data.target_loop_line: {name} has no train rows to fit c, a on"
-                            _c, _a = self._loop_line[name]
+                            assert _lk in self._loop_line, f"data.target_loop_line: {name} has no train rows to fit c, a on"
+                            _c, _a = self._loop_line[_lk]
                             _loopK = np.sqrt(1 + (_c + _a * _U) ** 2)[:, None]
                             LOGGER.info(f"target_loop_line: {role} {name}: c {_c:.4g} a {_a:.4g}")
                         if _loopK is not None:
@@ -2938,7 +2945,7 @@ class AmplitudeExperiment(BaseExperiment):
             frozen = getattr(self, "_frozen_names", None)
             # a KIT dataset's role variants (<name>__hard: hard strata added, protocol B; <name>__valtest) are the same
             # process as <name>, so a protocol-B continuation keeps its A run's transform
-            kit_proc = lambda ns: [n.rsplit("__", 1)[0] if n.endswith(("__hard", "__valtest")) else n for n in ns]
+            kit_proc = lambda ns: [kit_base_name(n) for n in ns]
             if frozen is not None and kit_proc(frozen) != kit_proc(names):
                 # the per-process transforms (and per-process means) are stored by position: another process set or
                 # order would take another pool's transform

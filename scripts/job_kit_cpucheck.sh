@@ -22,7 +22,7 @@ case "$CHECK" in
   # B: one protocol-B continuation from KIT_FROM (a protocol-A run dir) on a few events, scoring on (kit_benchmark step 29's B pairs)
   B)   [ -n "$KIT_FROM" ] || { echo "CHECK=B needs KIT_FROM=<protocol A run dir>"; exit 2; }
        exec env KIT_SELECT=config KIT_NVAL=2000 KIT_NTEST=2000 bash scripts/job_kit.sh kit_ee_tt__virt_finite 2000 2 B \
-         training.batchsize=64 evaluation.batchsize=256 evaluation.train_subsample=500 tag=zz_cpucheck_B_$(basename "$KIT_FROM") ;;
+         training.batchsize=64 evaluation.batchsize=256 evaluation.train_subsample=500 tag=zz_cpucheck_B${CHECK_RETRY:+_r$CHECK_RETRY}_$(basename "$KIT_FROM") ;;
   *) echo "CHECK=tt|qqg|B"; exit 2 ;;
 esac
 # a parent that already passed its stage (its best model saved) is reused: only the fine-tune is checked again
