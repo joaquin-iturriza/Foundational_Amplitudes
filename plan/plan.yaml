@@ -74358,6 +74358,11 @@ entries:
       (D624 covers the entry, D824/D825 other entries); the go is asked of Joaquin (step 35 held). CPU launch check FA-ccin2p3-3e7f9cb1
       on CC (step 36). plan ask budget gap fixed @69c0c70e7 (budget_go needs the decision named in the ask and covering the
       entry; D824/D825 note only where they cover the entry; 6 tests pass).'
+  - at: '2026-12-07T17:36:09+00:00'
+    text: '2026-12-07. Arm B CPU launch check FA-ccin2p3-3e7f9cb1 passed (site logs): config sweep_config_zng1_slim_muonly_lrgrid.yaml
+      @54d123ba1f composed with heterosc_mu_only true and heterosc_select mu_mse (run config.yaml l.152/155), lr 7.4167994424016e-3,
+      allow_tf32 false; 20 steps, val loss 0.689 at step 20; sigma stage (heterosc_select nll) 20 steps, val 0.297, val/test/train
+      predictions and plots written; SMOKE_EXIT 0. Arm B is ready; it waits only on Joaquin''s go for ~70 GPU-h (step 35).'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
