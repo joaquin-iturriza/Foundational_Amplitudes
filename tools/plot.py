@@ -197,10 +197,10 @@ def truepred(ps, spec, recs):
             lo = np.log10(min(pos) / 2)
             ax.set_ylim(top=10 ** (lo + (np.log10(max(pos)) - lo) / 0.6))
     if spec.get("ratio") == "bulk":   # a bin beyond the ratio frame: an arrow at the edge, pointing out, in its arm's colour
-        for m in models:
+        for k, m in enumerate(models):
             e, t = np.asarray(m["edges"], float), np.asarray(m["truth"], float)
             q = np.where(t > 0, np.asarray(m["pred"], float) / np.where(t > 0, t, 1), np.nan)
-            c = (e[1:] + e[:-1]) / 2
+            c = (e[1:] + e[:-1]) / 2 + (k - (len(models) - 1) / 2) * 0.2 * np.diff(e)   # arms side by side in the bin
             for side, mk, sel in ((rng[1], "^", q > rng[1]), (rng[0], "v", q < rng[0])):
                 if sel.any():
                     r.plot(c[sel], np.full(sel.sum(), side), mk, color=m["style"]["color"], ms=6, clip_on=False, zorder=6)

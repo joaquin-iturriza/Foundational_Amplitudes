@@ -302,7 +302,9 @@ def deltakin():
                      "truth": np.histogram(x[rw], e, weights=np.abs(tr))[0].tolist()} for a, (pr, tr, rw) in ev.items()]
             base = os.path.join(OUT, f"kin{i}_{proc}_D{Dmax[proc]}")
             _draw({"kind": "truepred", "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
-                   "xlabel": xl, "ylabel": r"$\Sigma=\sum_{\rm bin}|V|$", "legend": "upper left",
+                   # a distribution falling to the right keeps its upper right free: the legend there, the process lower left
+                   **({"legend": "upper right", "process_loc": "lower left"} if (proc, i) in (("gghh", 0), ("uugg", 0), ("uugg", 1)) else {"legend": "upper left"}),
+                   "xlabel": xl, "ylabel": r"$\Sigma=\sum_{\rm bin}|V|$",
                    "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$", "ratio": "bulk", "room": True}, base)
         lnr_m = {a: float(np.median(np.abs(v))) for a, v in lnr.items()}
         print("DK " + json.dumps({"process": proc, "D": Dmax[proc], "pooled_med_abs_ln": lnr_m}))
@@ -357,7 +359,7 @@ def hard():
                 "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
                 "panels": [{"label": lab[HARD[i][0]], "xlabel": HARD[i][2]} for i in idx], "panel_loc": pl,
                 # g g -> H H spans under a decade: labelled ticks only, and the y range to the bars (legend room by make_room)
-                **({"yticks": [0.01, 0.02, 0.05, 0.1, 0.2], "ylim": [0.01, 0.2], "room": True} if name == "gghh" else {}),
+                **({"yticks": [0.01, 0.02, 0.05, 0.1, 0.2], "ylim": [0.01, 0.2], "room": True, "legend_pt": "min"} if name == "gghh" else {}),
                 # against D_train (g g -> H H) each arm's points joined, as every error-vs-D_train figure
                 "arms": {a: dict(st, line="-") if name == "gghh" else st for a, st in arms.items() if any(r["arm"] == a for r in rr)}}
         _draw(spec, spec["out"])
