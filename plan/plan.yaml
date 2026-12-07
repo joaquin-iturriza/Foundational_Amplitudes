@@ -63703,6 +63703,14 @@ entries:
       loss up to 8.5e4); n=1 and n=3 at the same lr had 380 and 10 such steps and finished. Validation NLL jumped at 25k (-3.48
       to -1.94) and 35k (-3.90 to -2.50).'
     at: '2026-12-03T22:17:04+00:00'
+  - tried: 'Z+1g slim loss test, design 2026-12-07 ~17:50: per lr (9.140e-3, 9.028e-3) one HETEROSC identity rerun (A) and
+      one heterosc_mu_only run (B), 4 runs, 26 GPU-h'
+    why: 'Design reviewer FIX twice: B at two lrs shows ''no split'' by chance with probability 0.56-0.63 even if the loss
+      is not the cause (group rates 4/16 and 2/3, zng_lr_scatter.json); B needs an 8-lr grid like the sibling searches (chance
+      of a false no-split 0.10), read on its spread across lrs rather than its level (MSE may sit at its own worse level:
+      HETEROSC beat MSE 2.6x in mu-MSE on ee->ttbar, results.tex ~l.12020-12035). With A that is ~65 GPU-h, above 30 GPU-h,
+      and no decision names this arm. Arm A alone passes per the reviewer.'
+    at: '2026-12-07T16:36:26+00:00'
   asks:
   - ask: 'GPU budget: 1,630 GPU-h (full) or 384-961 GPU-h (smaller) above 30 with no decision covering it. Joaquin, which
       design of the preprocessing test runs once the critical batch protocol is final (D623)? Full: 10 target arms, an 8-trial
