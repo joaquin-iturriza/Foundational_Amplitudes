@@ -122,19 +122,21 @@ def compute(a):
         if p is None:
             missing.append(name)
             continue
-        mom, amp, npart = load_rows(p, rng=rng)
+        mom, amp, npart = load_rows(p, n=2 * N_FIT, rng=rng)
         ok = amp > 0                       # ln|M|^2 needs |M|^2 > 0 (one-loop pools carry a few <= 0 events)
         if (~ok).any():
             dropped[name] = int((~ok).sum())
         x, s = kin(mom[ok])
-        raw.setdefault((npart, is_loop(name)), []).append((name, x, dimless(np.log(amp[ok]), s, npart)))
+        f = dimless(np.log(amp[ok]), s, npart)
+        # two disjoint halves of the candidate's events: A is the measure, B its replicate (the ranking's resolution)
+        raw.setdefault((npart, is_loop(name)), []).append((name, x[::2], f[::2], x[1::2], f[1::2]))
     out = {"group": a.group, "n_eval": N_EVAL, "n_fit": N_FIT, "k": K, "reads": reads,
            "missing_candidate_pools": missing, "candidate_events_dropped_nonpositive": dropped, "classes": {},
            "probes": {}}
     scale, cand = {}, {}
     for k, lst in raw.items():
-        scale[k] = np.concatenate([x for _, x, _ in lst]).std(0)
-        cand[k] = [(n, Fit(x / scale[k], f)) for n, x, f in lst]
+        scale[k] = np.concatenate([x for _, x, _, _, _ in lst]).std(0)
+        cand[k] = [(n, Fit(x / scale[k], f), Fit(xb / scale[k], fb)) for n, x, f, xb, fb in lst]
         out["classes"][ckey(k)] = {"n_candidates": len(lst), "scale": scale[k].tolist()}
     del raw
     out["candidate_names"] = {ckey(k): [n for n, _ in v] for k, v in cand.items()}
@@ -170,9 +172,16 @@ def compute(a):
         t2, _ = Fit(x[R2], ft[R2])(x[E])
         rec["noise"] = D(t1, t2)
         rec["k"] = K
-        cE = [c(x[E]) for _, c in cand[k]]                      # each candidate's shape and nearest distance at E
+        cE = [c(x[E]) for _, c, _ in cand[k]]                   # each candidate's shape and nearest distance at E
         dt = np.array([D(tE, f) for f, _ in cE])
         rec["true"] = dt.tolist()
+        # replicate: truth on R2 against each candidate's B half, every fit disjoint from the measure's (R1 = R here
+        # when the probe has >= 8000 fit events); resolution = median |D - D_replicate| over the 10 closest
+        dtb = np.array([D(t2, c(x[E])[0]) for _, _, c in cand[k]])
+        top = np.argsort(dt)[:10]
+        rec["true_replicate"] = dtb.tolist()
+        rec["P_true_replicate"] = names[int(np.argmin(dtb))]
+        rec["resolution"] = float(np.median(np.abs(dt[top] - dtb[top])))
         rec["P_true"], rec["D_true_Ptrue"], rec["P_true_2nd"], rec["D_true_2nd"] = ranked(dt, names)
         it = names.index(rec["P_true"])
         rec["cover_Ptrue"] = float(np.median(cE[it][1]))
@@ -237,7 +246,9 @@ def summary(d):
            "align_max": max(v["align_max"] for v in P), "noise_median": float(np.median([v["noise"] for v in P])),
            "copy_control_found": sum(v["copy"]["P_pred"] == v["P_true_2nd"] for v in P),
            "copy_control_below": sum(v["copy"]["D_pred_Ppred"] < v["copy"]["D_pred_truth"] for v in P),
-           "base_ranks": [v["base_rank"] for v in P if "base_rank" in v]}
+           "base_ranks": [v["base_rank"] for v in P if "base_rank" in v],
+           "replicate_same_P_true": sum(v["P_true_replicate"] == v["P_true"] for v in P),
+           "resolution_median": float(np.median([v["resolution"] for v in P]))}
     for arm in ARMS:
         e, ep = np.array([v[arm]["D_pred_truth"] for v in P]), np.array([v[arm]["D_pred_Ppred"] for v in P])
         nz = np.array([v["noise"] for v in P])
