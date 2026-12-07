@@ -375,7 +375,7 @@ def nll5():
             precs += [{"panel": pi, "arm": a, "x": xx, "y": float(yy)} for xx, yy in zip(xc, y)]
     specs.append({"kind": "panels", "out": os.path.join(FIG, "uuddg_nll5_profile_x_g"), "arms": parms, "records": precs,
                   "panels": pan, "ncols": 2, "process": LAB, "xlabel": REG["x_g"],
-                  "ylabel": r"$\mathrm{med}\,\ln|V/B|$ per bin", "panel_loc": "upper right"})
+                  "ylabel": r"$\mathrm{med}\,\ln|V/B|$ per bin", "panel_loc": "lower left"})
     # validation mu-MSE against step, every seed, the kept checkpoint marked
     have = json.load(open(os.path.join(HERE, "data", "uuddg_curves.json")))
     carms, crecs = {}, []
@@ -393,7 +393,7 @@ def nll5():
     carms["kept"] = {"label": "kept checkpoint", "color": "black", "marker": "o", "line": ""}
     specs.append({"kind": "panels", "out": os.path.join(FIG, "uuddg_nll5_val_curves"), "records": crecs, "arms": carms,
                   "panels": pan, "ncols": 2, "sharey": True, "yscale": "log", "xlabel": "training step",
-                  "ylabel": r"$\langle(\mu-y)^2\rangle_{\rm val}$", "process": LAB, "panel_loc": "upper right"})
+                  "ylabel": r"$\langle(\mu-y)^2\rangle_{\rm val}$", "process": LAB, "panel_loc": "lower left"})
     # |Delta| histograms, Rice rule on the pooled events (2 n^(1/3) bins), log-spaced edges over every arm and D_train
     ad = {(a, k): np.concatenate([np.abs(np.log(np.abs(z[f"{t}/vp"]) / np.abs(z[f"{t}/vt"]))) for t in runs[a, k]])
           for a in SET for k in KS}
@@ -420,7 +420,7 @@ def nll5():
             e = np.quantile(xa, np.linspace(0, 1, 31)) if key == "x_g" else np.linspace(xa.min(), xa.max(), 31)
             specs.append({"kind": "truepred", "out": os.path.join(FIG, f"uuddg_nll5_kin_{key}_d{k}"), "arms": arms,
                           "process": LAB, "xlabel": xl, "ylabel": r"$\sum|V|$ per bin", "ratio_label": "pred/true",
-                          "ratio": "bulk", **({"xscale": "log"} if key == "x_g" else {}),
+                          "ratio": "data", **({"xscale": "log"} if key == "x_g" else {}),
                           "records": [{"arm": a, "edges": e.tolist(),
                                        "pred": sum(np.histogram(km[t], e, weights=np.abs(z[f"{t}/vp"]))[0] for t in runs[a, k]).tolist(),
                                        "truth": sum(np.histogram(km[t], e, weights=np.abs(z[f"{t}/vt"]))[0] for t in runs[a, k]).tolist()}
