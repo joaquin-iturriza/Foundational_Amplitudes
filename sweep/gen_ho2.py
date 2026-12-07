@@ -8,6 +8,9 @@ data.target_over_born trains on the file's ratio), four arms each, as loop_trans
    written here: its runs are built once the ho2_ftT searches end)
   ho2_ftTL_<t>_n<D>   from ho2_pre_TL (trees on R, loops on V/B)          (template ltumk_shstd_ftTLvb_*)
   ho2_ftTLL_<t>_n<D>  from ho2_pre_TLL_<t>: TL + the other three two-loop sets, <t> held out (D811)
+  ho2_scrU2_<t>_n<D>  scratch on V2/B - U2 (data.target_loop_subtract=U2, plan kit_twoloop_data step 12): the
+                      scratch cell's own config (same search seed, lr window, batches, steps, time), for the three
+                      targets with U2 != 0, its test read whole (data.eval_subsample null, as gen_ho2 sets since 854b89027)
 Parents (64000 steps, one trial): ho2_pre_T (+ _s43) from ltu_pre_shstd_T, ho2_pre_TL and ho2_pre_TLL_<t> from
 ltu_pre_vb_TL1, no search (D814): training.lr fixed at the pretraining lr law's centre, n_trials 1. Every template is
 read from sweep/ and only the keys the design lists change: processes_file, train_subsample, pretrained_path,
@@ -17,6 +20,7 @@ gen_transfer_pilot.batch_space at the cell's D (D814), steps (2816 / 4576 / 8000
 Parents and fine-tunes see only bulk_train rows of any two-loop file.
 
     python sweep/gen_ho2.py            # writes recipes/ho2_*.yaml and sweep/sweep_config_ho2_*.yaml
+    python sweep/gen_ho2.py u2         # writes only the scrU2 configs, from the scratch cells' configs
 """
 import os
 import zlib
@@ -30,6 +34,8 @@ PRE = "${PROJECT_DIR}/runs/%s/%s/models/model_run0_best.pt"
 # the grid-ordered two-loop files (tools/kit_hardps.GRID_ORDERED) were read in file order until ef7d72cf7: every run
 # reading them is redone under a _perm name (the TLL parents and the scratch cells of these targets)
 PERM = {"ggtt", "qqtt", "gghh"}
+# the targets with a nonzero two-loop U (loop_factor.u2_*; g g -> H H has none): plan kit_twoloop_data step 12
+U2_TARGETS = {"uugg", "ggtt", "qqtt"}
 
 
 def pre(parent):
@@ -169,7 +175,22 @@ def cells():
                       f"from {parent or 'scratch'}, as {template(tarm, D)}{note}")
 
 
+def u2_cells():
+    for t, (ds, w, N, nv, nt, Ds) in TARGETS.items():
+        for D in Ds if t in U2_TARGETS else []:
+            src = f"ho2_scr_{t}_n{D}" + ("_perm" if t in PERM else "")
+            c = load(src)
+            c["fixed_params"]["data.target_loop_subtract"] = "U2"
+            c["fixed_params"]["data.eval_subsample"] = "null"   # a Hydra override string, read as None
+            write(f"ho2_scrU2_{t}_n{D}", c, f"kit_twoloop_data scrU2 on {ds} - U2, D = {D}: {src} with "
+                  f"data.target_loop_subtract=U2 and its whole test")
+
+
 if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] == ["u2"]:
+        u2_cells()
+        sys.exit()
     recipes()
     parents()
     cells()
