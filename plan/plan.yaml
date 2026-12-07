@@ -82488,6 +82488,18 @@ entries:
       MSE reruns to the mask audit; (4) outcome: either figures-only repair with no transfer verdict, or rerun the NLL searches
       at 1/1 before any verdict if fine-tune is not beyond scratch; (5) count is 28 at 0/1 (not 29) + 2 at 1/1; mask_audit''s
       eval field null (in-job eval inferred from the training log line, shown for FA-jeanzay-053e7900 and -8cd1107d logs).'
+  - at: '2026-12-07T21:35:44+00:00'
+    text: '2026-12-07 ~22:40 CET (owner ad22afd488ffd8b80), the two masked re-reads. (1) FA-ccin2p3-fd99d5f0 (eval_delta zero-shot
+      of trial_0956 with the u u~ -> d d~ g sidecar on CC, log:29 ''built propagator masks for 1/1'', log:210): val_loss_rebuilt
+      2.4462732 = the Jean Zay child''s logged step-0 2.446273 (trial_0956 out_0.log:178). Step 31 closed: the 1.046/1.060
+      CC numbers were the maskless input, the Jean Zay fine-tune started from the same parent. (2) FA-ccin2p3-7ece38dd (the
+      six D837 MSE search bests, seed 42, each log ''built propagator masks for 1/1'', EVAL_DELTA_DONE 6/6): test med|ln(|V_pred|/|V_true|)|
+      without (CC read FA-ccin2p3-921c44f2, 0/1) -> with (1/1), same weights and test events (uuddg_read.py masks @b68a78e55,
+      data/uuddg_masks_reread.json): scratch 10^2 0.3471 -> 0.3892 (1.121), 10^2.5 0.1544 -> 0.1555 (1.007), 10^3 0.0859 ->
+      0.0820 (0.954); fine-tune 10^2 0.7217 -> 0.5796 (0.803), 10^2.5 0.2570 -> 0.2312 (0.900), 10^3 0.0929 -> 0.0969 (1.043).
+      So the seed-42 MSE numbers in data/uuddg_read.json and sec:uuddg-mse were scored without the input the runs trained
+      with; the largest shift is the fine-tune at 10^2 (0.72 -> 0.58). Where seeds 43/44 of the MSE searches were scored:
+      mask audit job on Jean Zay pending.'
   handoff:
     state: '2026-12-07 ~20:45 CET (owner ab3009eb8f384741d, closing near 200k on the main session''s ask). Step 32 (corner
       plot, D876) DONE and sent: analysis/loop_transfer_uudd/stu_corner.py @2b09cd04c, data/stu_corner.npz+json (committed),
