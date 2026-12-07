@@ -132,7 +132,8 @@ CHANGE = ("Change from the version of 2026-12-07: the arm \"fine-tuned, tree + o
           "for readability, at Joaquin's request; the other arms keep their colours and markers.")
 RATIO_CHANGE = ("Changed: the ratio panel's limits now hold every bin's ratio of every arm (before: 1.15 times the 80th "
                 "percentile of the bins' deviations, which left the bins beyond it undrawn and broke the lines).")
-DODGE = {"scr": 0.92, "ftT": 0.97, "ftTL": 1.03, "ftTLL": 1.08}   # x offsets so the bars of one D do not overlap
+DODGE_CHANGE = ("Changed: every point now sits at its true x; the arms were shifted sideways by a few percent before, "
+                "only to keep them apart (Joaquin 2026-12-07: \"please don't do that\").")
 
 
 def cells(key="med_abs_ln", files="*.jsonl"):
@@ -188,7 +189,7 @@ def transfer(key="med_abs_ln"):
                                     "min": float(y.min()), "max": float(y.max()), "parent_seed_factor": f}))
         if proc == "gghh" and float(y.min()) <= fl and len(v) == 3:  # the plotted seeds, not the widened band
             reach[arm] = min(reach.get(arm, D), D)
-        recs.append({"panel": [p for p, _ in PROC].index(proc), "arm": arm, "x": D * DODGE[arm], "y": med,
+        recs.append({"panel": [p for p, _ in PROC].index(proc), "arm": arm, "x": D, "y": med,
                      "yerr": [med - lo, hi - med]})
     print("FLOOR " + json.dumps({"floor": fl, "first_D_reaching": reach}))
     above = [float(np.median(list(v.values()))) / fl for (p, _, _), v in C.items() if p == "gghh"]
@@ -203,7 +204,7 @@ def transfer(key="med_abs_ln"):
             "panels": [{"label": lab} for p, lab in PROC], "legend_panel": 3, "legend": "upper right",
             "panel_loc": "lower left", "arms": arms, "ncols": 2}   # 4 panels: 2x2 (figure-style)
     # g g -> H H readable (Joaquin 2026-12-07, cold read): each panel's y range its own, the legend in the empty q q~ corner
-    spec.update(sharey=False, legend_panel=2, panels=[{"label": lab, "ylabel": YLAB[key]} for p, lab in PROC])
+    spec.update(sharey=False, legend_panel=2 if med else 0, panels=[{"label": lab, "ylabel": YLAB[key]} for p, lab in PROC])
     path = os.path.join(OUT, name + ".spec.json")
     json.dump(spec, open(path, "w"), indent=1)
     ns = {p: sorted({n for (q, _, _), v in N.items() if q == p for n in v.values()}) for p in STEM}
@@ -239,7 +240,7 @@ def caption_transfer(f):
     tg = "; ".join(f"{PLAIN[p]} at D_train = {', '.join(map(str, f['D'][p]))} ({n[p]} test events scored per run)"
                    for p, _ in PROC)
     q = "Median of |ln(|M|^2_pred/|M|^2_true)|" if med else "MSE(ln|M|^2) = mean_i ln^2(|M|^2_pred,i/|M|^2_true,i)"
-    lay = " Each panel has its own y range; the legend sits in the q q~ -> t t~ panel."
+    lay = f" Each panel has its own y range; the legend sits in the {'q q~ -> t t~' if med else 'u u~ g g'} panel."
     fl = ("Dotted line \"MC error of the true values\" (g g -> H H): med_i|ln|1+epsilon_i z_i||" if med else
           f"Dotted line \"{FLOOR_LABEL}\" (g g -> H H): E_i[ln^2|1+epsilon_i z_i|]")
     return (f"{q} on KIT's bulk test events against D_train, the number of two-loop "
@@ -250,11 +251,12 @@ def caption_transfer(f):
             f"parent-seed factor (the tree-parent arm's 3-seed median from a seed-43 parent over that from the seed-42 "
             f"parent, {f['factor'][0]:.1f} to {f['factor'][1]:.1f}). Training steps per D_train ({st}), so compute "
             f"differs between D_train values. For u u~ g g the from-scratch seed-42 runs used reduced-precision (TF32) "
-            f"matmuls; every other run is full precision. Points of one D_train are offset sideways for readability. "
+            f"matmuls; every other run is full precision. "
             f"{legend_text()} {fl}, epsilon_i the relative MC error KIT quotes for test point i and z_i a standard "
             f"normal draw, the error a perfect model would show against KIT's noisy values. In g g -> H H every arm sits "
             f"{f['above'][0]:.1f} to {f['above'][1]:.1f} times above that line at every D_train, so KIT's Monte Carlo "
-            f"uncertainty on the true values alone produces most of the error and no arm can improve much there. {CHANGE}"
+            f"uncertainty on the true values alone produces most of the error and no arm can improve much there."
+            + (f" {CHANGE} {DODGE_CHANGE}" if med else " New figure, the MSE version of the median-error figure.")
             + (" Second change: each panel now has its own y range (all four shared one before, which flattened g g -> H H), "
                "and the legend moved from the g g -> H H panel to the q q~ -> t t~ panel." if med else ""))
 
@@ -508,9 +510,9 @@ def hard():
                 if p != proc or not st.startswith(pre) or len(v) != 3:
                     continue
                 if proc == "gghh":
-                    x = D * DODGE[arm]
+                    x = D
                 elif D == Dmax[proc]:
-                    x = _centre(st) * DODGE[arm]
+                    x = _centre(st)
                 else:
                     continue
                 med = float(np.median(y))
@@ -554,9 +556,8 @@ def caption_hard(name, idx, C, Dmax):
             f"two-loop training events ({', '.join(map(str, Ds))}). Its errors lie above the bulk ones of the g g -> H H "
             f"panel of the D_train figure; the stratum sits at the top-pair threshold, outside the training rows. "
             f"Each marker is the median over seeds {', '.join(map(str, seeds))} of the run with the best hyperparameters "
-            f"of the search, its bar the seeds' [min, max], each arm's points joined by a line; the arms are shifted by "
-            f"{min(DODGE.values())}-{max(DODGE.values())}x along x to stay apart. |M|^2 is the trained two-loop target "
-            f"V, KIT's virtual-over-Born ratio times its Born. {legend_text()} {CHANGE}")
+            f"of the search, its bar the seeds' [min, max], each arm's points joined by a line. |M|^2 is the trained two-loop target "
+            f"V, KIT's virtual-over-Born ratio times its Born. {legend_text()} {CHANGE} {DODGE_CHANGE}")
 
 
 def caption_hard_strata(name, idx, C, Dmax):
@@ -575,9 +576,8 @@ def caption_hard_strata(name, idx, C, Dmax):
             f"stratum's points at the largest D_train = {D}, {pan}" + "; ".join(parts) + ". Each stratum sits at the "
             f"geometric centre of its bin (or its one value); every stratum lies outside the training rows. Each marker "
             f"is the median over seeds {', '.join(map(str, seeds))} of the run with the best hyperparameters of the "
-            f"search, its bar the seeds' [min, max]; the arms are shifted by {min(DODGE.values())}-{max(DODGE.values())}x "
-            f"along x to stay apart. |M|^2 is the trained two-loop target V, KIT's ratio times its Born. "
-            f"{legend_text()} {CHANGE}")
+            f"search, its bar the seeds' [min, max]. |M|^2 is the trained two-loop target V, KIT's ratio times its Born. "
+            f"{legend_text()} {CHANGE} {DODGE_CHANGE}")
 
 
 def _draw(spec, base, caption=None):
