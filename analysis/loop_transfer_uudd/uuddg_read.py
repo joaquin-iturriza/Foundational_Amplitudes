@@ -469,5 +469,22 @@ def nll5_s42():
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
 
+def masks():
+    """Step 32 (2026-12-07): the D837 MSE search bests (seed 42) scored with the propagator input (masks 1/1,
+    FA-ccin2p3-7ece38dd, out zz_delta_masks: LTR_FAM=ltumk_masks_ LTR_EVDIR=zz_delta_masks transfer_read.py collect)
+    against their earlier CC read without it (0/1, FA-ccin2p3-921c44f2, in transfer_read_uuddg.npz); same weights,
+    same test events. Prints one MASKS line per run: test med|ln(|V_pred|/|V_true|)| without, with, and with/without."""
+    old, new = np.load(T.NPZ), np.load(T.NPZ.replace("_uuddg.npz", "_masks.npz"))
+    out = {}
+    for a in ("scrvbmsesrch", "ftLvbmsesrch"):
+        for k in KS[:3]:
+            t = tag(a, k, 42)
+            assert np.array_equal(old[f"{t}/vt"], new[f"{t}/vt"]), t   # the same test events
+            m0, m1 = (T.measures(z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"])["med_abs_ln"] for z in (old, new))
+            out[f"{a}/d{k}"] = {"tag": t, "without": m0, "with": m1, "with_over_without": m1 / m0}
+            print("MASKS", a, f"d{k}", t, f"{m0:.4f} {m1:.4f} {m1 / m0:.3f}")
+    json.dump(out, open(os.path.join(HERE, "data", "uuddg_masks_reread.json"), "w"), indent=1)
+
+
 if __name__ == "__main__":
-    {"collect": collect, "read": read, "claims": claims, "profile": profile, "curves": curves, "nll5": nll5, "nll5_s42": nll5_s42}[sys.argv[1]]()
+    {"collect": collect, "read": read, "claims": claims, "profile": profile, "curves": curves, "nll5": nll5, "nll5_s42": nll5_s42, "masks": masks}[sys.argv[1]]()
