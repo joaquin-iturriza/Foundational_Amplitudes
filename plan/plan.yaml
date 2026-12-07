@@ -90172,6 +90172,9 @@ entries:
   - decision: D687
     clause: with the search window centred on the AdamW law times Muon's factor
     done: 77d315161
+  - decision: D711
+    clause: 'hp_defaults: config/default.yaml switches to Muon and fine_tune.layer_decay 0.9'
+    done: 2905713e4
 - id: setup_guide
   title: repo setup guide and real config defaults for collaborators
   question: What does a run of each kind (from scratch, catalogue pretraining, fine-tune) use, and how are data generated
