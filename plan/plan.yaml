@@ -60077,6 +60077,9 @@ entries:
   - decision: D678
     clause: 'cc_disk: delete stored per-event model predictions on CC and lxplus (runs/kit and every runs/ dir)'
     done: 53ef31855
+  - decision: D678
+    clause: keeping only those a running job reads
+    done: 53ef31855
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
