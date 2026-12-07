@@ -92621,10 +92621,6 @@ entries:
       alpha_s/2pi, sign, scheme: finite part, IR poles, mu_R, Coulomb/Sudakov forms), the process constant and V/B''s sign;
       (B) iterate K''s definition on the truth until the spread of the target falls on every pool; (C) the best K candidates
       trained against V/B at the V/B HPs (step 2/3 cells), then searched if level'
-    17: 'V/B - U on g g -> t t~ at its own lr-search bests (step 21''s level branch under its passed design, feature rule):
-      single-fidelity lr searches (lr, batch size, ranked on val_loss_no_reg) at d4-d6 with the step 20 template (sweep_config_ltumk_shstd_scrvbsu_uubar_ZZ_nlo_d[456].yaml
-      carried to gg_ttbar_nlo), then 3 seeds at each best against V/B at the V/B bests (matched.py step 20 form). Design,
-      review, submit'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -95821,11 +95817,6 @@ entries:
       - 'a term or normalisation explains the failure and a revised K narrows the truth spread on our pools: train it (C)'
       - 'no K form narrows the spread: report per-term figures with what V/B''s non-universal part is, and the subtraction
         form V/B - U beside it'
-    17:
-      feeds: which one-loop target g g -> t t~ takes in step 10 (V/B or V/B - U)
-      if:
-      - 'better than V/B (paired x < -2 SE): V/B - U is g g -> t t~''s target'
-      - 'level or worse: V/B stays g g -> t t~''s target, V/B - U dropped there'
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
@@ -95834,7 +95825,6 @@ entries:
     '2': step 15 (K_mix read done, level on all three by its bar, finding 2026-12-06; K's next form is decided on step 15's
       K_L read)
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
-    '17': detach m2223_cc_read
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
