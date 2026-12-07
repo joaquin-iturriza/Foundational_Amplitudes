@@ -63828,8 +63828,8 @@ entries:
     state: stopped
     since: '2026-12-05T22:22:32.542000+00:00'
     state_at: '2026-12-07T12:50:41.915000+00:00'
-    context: 295103
-    context_at: '2026-12-07T12:51:42+00:00'
+    context: 309416
+    context_at: '2026-12-07T13:07:39+00:00'
   designs:
   - at: '2026-11-28T19:58:30+00:00'
     question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
