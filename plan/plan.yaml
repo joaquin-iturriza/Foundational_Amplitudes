@@ -90058,6 +90058,10 @@ entries:
   - decision: D686
     clause: Muon's update scaled to AdamW's RMS)
     done: dd3f6fdf6
+  - decision: D686
+    clause: 'given the Muon/AdamW searches on the same task share their optimum range (muon_hp: both flat over ~3.5e-3 to
+      ~1e-2 and failing at the same lr'
+    done: dd3f6fdf6
 - id: setup_guide
   title: repo setup guide and real config defaults for collaborators
   question: What does a run of each kind (from scratch, catalogue pretraining, fine-tune) use, and how are data generated
