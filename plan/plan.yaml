@@ -88764,6 +88764,10 @@ entries:
     2: 'Storyline 4b: the extrapolations of qn_embedding''s 4a setups (each conditioning) to t t~ H and multi-H, with kinematic
       distributions, zero-shot and fine-tuned; the ''two camps'' read on each: bulk accuracy and data saving (cross-section
       users) and the limits and low-data regime (pheno/KIT).'
+    3: 'Mimicking measure (Joaquin 2026-12-07 17:22): one distance between kinematic distributions (e.g. energy distance on
+      the per-event invariants over s_hat, same-multiplicity processes); per held-out process the closest pretraining process
+      to (a) its true target distribution and (b) its zero-shot predicted distribution; figure per held-out group; handed
+      back the moment drawn'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -88860,6 +88864,11 @@ entries:
       if:
       - 'a conditioning fixes the copy-the-neighbour behaviour: it is the argument for it'
       - 'none does: reported with the closest-process analysis as the explanation'
+    3:
+      feeds: is the zero-shot prediction mimicking a close pretraining process?
+      if:
+      - '(b) is a close pretraining process and the prediction sits nearer it than the truth does: the model copies it'
+      - '(b) equals (a) or the prediction sits near the truth: no copying'
   owner:
     agent: a3c3d1c702eaed3f9
     state: closed
