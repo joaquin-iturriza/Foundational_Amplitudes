@@ -7,6 +7,9 @@ fine-tune head kept, the rebuilt amplitude statistics asserted against the run's
 aggregate recomputed and printed next to the run's recorded one. Needs a GPU.
     python tools/eval_delta.py --out-dir $SCRATCH/zz_delta runs/tp3_scr_ee_ddbar_d8/trial_0010 [...]
 Relative run directories (runs/<sweep>/trial_N) are read under the site checkout.
+--kit-hard: a KIT run's test role is its file's hard_test strata that carry its target and Born (KIT protocol A's hard
+part), written as one pool in the out dir (kit_hard_pool.npy, with its Born and alpha_s sidecars); preds_test.npz then
+holds them in stratum order and kit_hard_blocks.json lists [stratum, n] in that order.
 """
 import argparse, json, os, shutil, sys, traceback
 
@@ -21,7 +24,36 @@ import siteconf  # noqa: E402
 from rebuild_run import load_best_weights  # noqa: E402
 
 
-def build(run_dir, out_dir, seed=None, tf32=None):
+def kit_hard_pool(cfg, out_dir):
+    """(dataset name, pool path, n) of --kit-hard: the hard_test strata of the run's KIT file holding its target and
+    Born, one pool in stratum order, with the sidecars the run's pools carry (tools/kit_hardps ensure_born/ensure_alphas)."""
+    import h5py
+    import yaml
+    from tools import kit_hardps as kh
+    (spec,) = yaml.safe_load(open(siteconf._expand_str(str(cfg.data.processes_file))))["processes"]
+    stem, target, _ = kh.parse(spec["name"])
+    key, born = kh.file_keys(stem, target)
+    with h5py.File(kh.h5_path(stem), "r") as f:
+        sts = [st for st in sorted(f["hard_test"]) if key in f[f"hard_test/{st}"] and (born is None or born in f[f"hard_test/{st}"])]
+    rows = [kh.stratum_rows(stem, target, "hard_test", st) for st in sts]
+    blocks = [[st, len(r)] for st, r in zip(sts, rows)]
+    rows = np.concatenate(rows)
+    assert np.isfinite(rows).all(), f"{stem}: a non-finite value in the hard_test strata"
+    pool = os.path.join(out_dir, "kit_hard_pool.npy")
+    np.save(pool, rows)
+    meta = kh.metadata(stem)
+    if cfg.data.get("target_over_born"):
+        assert born, f"{spec['name']}: a V/B run on a file without a Born key"
+        b = np.concatenate([kh.group_rows(h5py.File(kh.h5_path(stem), "r")[f"hard_test/{st}"], born, meta)[:, -1]
+                            for st in sts]) * kh.strip_factor(meta, born)
+        kh.write_born(b, pool)
+    if "alpha_s" in meta:
+        np.save(pool[:-len(".npy")] + ".alphas.npy", np.full(len(rows), float(meta["alpha_s"])))
+    json.dump(blocks, open(os.path.join(out_dir, "kit_hard_blocks.json"), "w"))
+    return spec["name"], pool, len(rows)
+
+
+def build(run_dir, out_dir, seed=None, tf32=None, kit_hard=False):
     """The run rebuilt through init_model (EMA off, no weights loaded), its statistics asserted against its
     data_stats.json."""
     cfg = OmegaConf.load(os.path.join(run_dir, "config.yaml"))
@@ -53,6 +85,22 @@ def build(run_dir, out_dir, seed=None, tf32=None):
         with open_dict(cfg):
             cfg.data.offshell_stats = saved["offshell_stats"]
     os.makedirs(out_dir, exist_ok=True)
+    hard = None
+    if kit_hard:
+        import tempfile
+        import yaml
+        from tools import kit_hardps as kh
+        hard = kit_hard_pool(cfg, out_dir)
+        rec = yaml.safe_load(open(cfg.data.processes_file))
+        rec["processes"][0]["n_test"] = hard[2]   # the swapped test role is read whole
+        tmp = os.path.join(out_dir, "kit_hard_recipe.yaml")
+        yaml.safe_dump(rec, open(tmp, "w"))
+        with open_dict(cfg):
+            cfg.data.processes_file = tmp
+            cfg.data.eval_subsample = None
+        real_cd = kh.check_disjoint
+        # the hard pool is none of the file's roles: test overlaps nothing (as tools/rebuild_run._build)
+        kh.check_disjoint = lambda name_, n_train, n_val, n_test=None: real_cd(name_, n_train, n_val, None)
     # the run's frozen stats are read as a resume reads its own (warm_start during init_physics/init_data only): a
     # fine-tune's momentum scale is its parent's, which a fresh build without the parent would refit (rebuilt val 3e5x
     # worse);
@@ -70,6 +118,8 @@ def build(run_dir, out_dir, seed=None, tf32=None):
     orig, stand_in, held = datagen.ensure_split_set, [], {}
 
     def split_set(specs, role, *args, **kw):
+        if hard and role == "test":
+            return {hard[0]: hard[1]}
         try:
             return orig(specs, role, *args, **kw)
         except RuntimeError as e:
@@ -104,8 +154,8 @@ def build(run_dir, out_dir, seed=None, tf32=None):
     return exp, cfg
 
 
-def one(run_dir, out_dir, seed=None, tf32=None):
-    exp, cfg = build(run_dir, out_dir, seed, tf32)
+def one(run_dir, out_dir, seed=None, tf32=None, kit_hard=False):
+    exp, cfg = build(run_dir, out_dir, seed, tf32, kit_hard)
     ema_applied = load_best_weights(exp.model, run_dir)
     exp.model.to(exp.device, dtype=exp.dtype).eval()
     exp.ema, exp.train_sampler = None, None
@@ -141,6 +191,7 @@ def main():
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--seed", type=int, default=None, help="override the run's seed (its random Lorentz frames)")
     ap.add_argument("--tf32", choices=("on", "off"), default=None, help="override training.allow_tf32")
+    ap.add_argument("--kit-hard", action="store_true", help="test role = the KIT file's hard_test strata (docstring)")
     ap.add_argument("--list", help="a file of run directories, one per line (long lists hang the login shell)")
     ap.add_argument("run_dirs", nargs="*")
     a = ap.parse_args()
@@ -151,7 +202,8 @@ def main():
         # one process per run: memory held over from earlier runs pushed a 2 GB CPU job out of memory (CC job
         # 65069859, its 13th run), while one run alone peaks at 0.8 GB
         import subprocess
-        extra = (["--seed", str(a.seed)] if a.seed is not None else []) + (["--tf32", a.tf32] if a.tf32 else [])
+        extra = (["--seed", str(a.seed)] if a.seed is not None else []) + (["--tf32", a.tf32] if a.tf32 else []) \
+            + (["--kit-hard"] if a.kit_hard else [])
         bad = [rd for rd in a.run_dirs if subprocess.call([sys.executable, os.path.abspath(__file__), "--out-dir",
                                                            a.out_dir, *extra, rd]) != 0]
         print(f"EVAL_DELTA_DONE {len(a.run_dirs) - len(bad)}/{len(a.run_dirs)}", flush=True)
@@ -163,7 +215,7 @@ def main():
         tag = "__".join(rd.split(os.sep)[-2:])
         try:
             sfx = (f"_seed{a.seed}" if a.seed is not None else "") + (f"_tf32{a.tf32}" if a.tf32 else "")
-            one(rd, os.path.join(a.out_dir, tag + sfx), a.seed, None if a.tf32 is None else a.tf32 == "on")
+            one(rd, os.path.join(a.out_dir, tag + sfx), a.seed, None if a.tf32 is None else a.tf32 == "on", a.kit_hard)
         except Exception:
             traceback.print_exc()
             print("EVAL_DELTA_FAIL " + json.dumps({"run_dir": rd}), flush=True)
