@@ -89552,7 +89552,7 @@ entries:
     agent: a32e28ee550616733
     state: working
     since: '2026-12-07T21:23:36+00:00'
-    state_at: '2026-12-07T21:39:40.599000+00:00'
+    state_at: '2026-12-07T21:52:34.403000+00:00'
     context: 134622
     context_at: '2026-12-07T21:52:36+00:00'
   designs:
@@ -93101,7 +93101,7 @@ entries:
     agent: a294c76d7c7d2b5ac
     state: stopped
     since: '2026-12-07T20:40:41+00:00'
-    state_at: '2026-12-07T21:40:20+00:00'
+    state_at: '2026-12-07T21:40:33.612000+00:00'
     context: 177239
     context_at: '2026-12-07T21:39:48+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
