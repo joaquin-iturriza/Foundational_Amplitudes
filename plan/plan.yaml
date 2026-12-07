@@ -95351,3 +95351,6 @@ entries:
   - decision: D828
     clause: and the one-loop transfer study (2->2 pretrain -> u u~ -> d d~ g) redone on the new target
     step: 9
+  - decision: D828
+    clause: catalog extension
+    step: 10
