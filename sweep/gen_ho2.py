@@ -137,6 +137,9 @@ def cells():
                 fp = c["fixed_params"]
                 fp["data.processes_file"] = f"${{PROJECT_DIR}}/recipes/ho2_probe_{t}.yaml"
                 fp["data.train_subsample"] = D
+                # the one-loop template caps val/test at 10000 (data.eval_subsample, experiment.py:2149): the design reads
+                # KIT's whole bulk_test (u u~ g g 20000), so the cap is lifted to the recipe's own counts
+                fp["data.eval_subsample"] = None
                 if parent:
                     fp["fine_tune.pretrained_path"] = pre(parent)
                 bs = batches(D)
