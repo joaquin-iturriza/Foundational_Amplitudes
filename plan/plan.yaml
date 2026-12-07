@@ -38622,6 +38622,17 @@ entries:
       (kit_zoom_spread.json; measured on u u~ g''s repeated runs, no t t~ repeats exist, applied to t t~ as the widest per-bin
       spread as in steps 28-32); the comparison against the LLoCa factor and V/B <- D786 and step 29''s text (D805, D828);
       one seed <- D315; budget <- D824.'
+    passed_at: '2026-12-07T01:50:32+00:00'
+    reviewer: 'Re-check after FIX: (1) staged per the feature rule, stage 1 one run per arm at trial_1860''s settings (lr
+      2.058e-2, seed 42, ~1 GPU-h, 0.6 h), search only for a WORSE arm; (2) figures/read carry slim R trial_1860 and loop_r
+      step 11 V/(BK) beside T_U, K_L, V/B, LLoCa (D800/D803), WORSE branch names V/(BK); (3) K_L check requires training and
+      scoring c,a log lines equal. Check 2: loop_r step 11 V/(BK) moved deepest threshold 7.46 -> 0.110 and 44.7 TeV 1.51
+      -> 0.043 (kit_zoom_vbk.json, read). Check 3: bars core 1.23 / limits 4.24 (u u~ g repeats, stated as applied to t t~)
+      against a 21x / 4.3x gap and a 68x shown effect; one seed per D315. Configs differ from the V/B search only in the target
+      flag(s) (diff @a9728a3c5, merged 471265159); HETEROSC default; lr-only 8-trial 3/3/2 is the template space (HPO rule
+      3). Searched results.tex for target_loop_subtract, V/B - U, loop_line, K_L, V/(BK), vbk, vbsu, vbkl, kit_final_ttvirt,
+      trial_1860; plan show kit_benchmark and loop_r; site decisions (D241, D315, D685-D687, D786, D800, D803, D805, D824,
+      D828, D839, D854).'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
