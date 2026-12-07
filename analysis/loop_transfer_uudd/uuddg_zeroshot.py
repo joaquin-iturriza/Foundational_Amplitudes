@@ -15,7 +15,7 @@ figs_uuddg/uuddg_zeroshot_x_g.
 parent: per-process val_loss_no_reg against step (runs/ltu_pre_vb_L22/trial_0000/plots_0/per_process_metrics.json,
 the training before the sigma stage), the kept checkpoint (lowest aggregate val_loss_no_reg) marked, and each
 process's test med|ln(|pred|/|truth|)| of the final post-sigma model (sigma_stage/preds_test.npz, raw space).
-data/uuddg_parent.json, figure figs_uuddg/uuddg_parent_curves.
+data/uuddg_parent.json, figure figs_uuddg/uuddg_parent_nll (no mu-MSE curve exists for this parent).
 """
 import json
 import os
@@ -118,14 +118,12 @@ p = np.load(os.path.join(d, "sigma_stage", "preds_test.npz"))
 names, pid = [str(n) for n in p["names"]], p["process_id"]
 r = np.log(np.abs(p["raw_pred"].ravel()) / np.abs(p["raw_truth"].ravel()))
 test = {n: {"n": int((pid == k).sum()), "med_abs_ln": float(np.median(np.abs(r[pid == k])))} for k, n in enumerate(names)}
-keep = ("val_loss_no_reg", "proc_val_losses_no_reg", "val_mse", "proc_val_mse", "val_steps")
-import siteconf
-res = sorted(glob.glob(os.path.join(siteconf.SWEEP_DIR, sys.argv[2], "results", "*.json")))
-assert len(res) <= 1, res   # one trial: a second result file would make the pick ambiguous
-rr = json.load(open(res[-1])) if res else {}
+keep = ("val_loss_no_reg", "proc_val_losses_no_reg", "val_steps")
+import re
+log = open(os.path.join(d, "out_0.log")).read()
+mse = {k: float(v) for k, v in re.findall(r"MSE \(prepd\) (\w+ combined): ([-+0-9.eE]+)", log)}
 print("UUDDGPARENT " + json.dumps({"keys": sorted(m), "metrics": {k: m[k] for k in keep if k in m}, "test": test,
-                                   "result": {k: rr.get(k) for k in ("val_mse_curve", "val_curve", "val_steps", "best_step")},
-                                   "result_file": res[-1] if res else None}))
+                                   "final_mse_prepd": mse}))
 '''
 LAB = {"ee_uu_nlo": r"$e^+e^-\to u\bar u$ ($R$)", "uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$",
        "uubar_ZZ_nlo": r"$u\bar u\to ZZ$", "uubar_ttbar_qcdborn_nlo": r"$u\bar u\to t\bar t$",
@@ -144,27 +142,24 @@ def diag(c, st):
 
 def parent():
     """The parent ltu_pre_vb_L22 (HETEROSC, heterosc_select nll): its per-process validation NLL (val_loss_no_reg of a
-    HETEROSC run, experiment.py ~5697-5702) on a linear axis, and its pooled validation mu-MSE (the trial result's
-    val_mse_curve, what the fine-tune inherits; finding 2026-12-02: the sibling pretrainings' mu-MSE bottoms at step
-    27500-35800 and ends 1.2-1.9x above it while the NLL keeps falling), the kept checkpoint marked on both."""
+    HETEROSC run, experiment.py ~5697-5702) against step on a linear axis, the kept checkpoint marked, judged by
+    differences. It ran outside a sweep, so no validation mu-MSE curve exists for it (design review 2026-12-07): only
+    its final mu-MSE (MSE (prepd) train/val/test combined, out_0.log) is read, as context."""
     from common.readers import site_python
-    got = site_python(REMOTE, [PARENT, "ltu_pre_vb_L22"], "UUDDGPARENT", site="ccin2p3", timeout=600)
-    m, rr = got["metrics"], got["result"]
+    got = site_python(REMOTE, [PARENT], "UUDDGPARENT", site="ccin2p3", timeout=600)
+    m = got["metrics"]
     assert "val_steps" in m, f"no val_steps in per_process_metrics.json (keys {got['keys']})"
+    assert got["final_mse_prepd"], "no 'MSE (prepd) ... combined' line in out_0.log"
     st = np.array(m["val_steps"], float)
     v = np.array(m["val_loss_no_reg"], float)
     j = int(np.nanargmin(v))
     procs = m["proc_val_losses_no_reg"]
     assert len(procs) <= len(COLS), f"{len(procs)} processes, {len(COLS)} colours"
-    out = {"keys": got["keys"], "result_file": got["result_file"], "kept_step": float(st[j]), "n_val": len(v),
-           "test": got["test"], "nll": {p: {**diag(c, st), "kept": float(c[j])} for p, c in procs.items()},
-           "nll_pooled": diag(v, st)}
-    mse = rr.get("val_mse_curve")
-    if mse:
-        assert len(mse) == len(st), (len(mse), len(st))
-        out["mu_mse_pooled"] = {**diag(mse, st), "kept": float(mse[j])}
-    json.dump({**out, "curves": {p: list(map(float, c)) for p, c in procs.items()}, "mu_mse": mse,
-               "steps": st.tolist()}, open(os.path.join(HERE, "data", "uuddg_parent.json"), "w"), indent=1)
+    out = {"keys": got["keys"], "kept_step": float(st[j]), "n_val": len(v), "test": got["test"],
+           "final_mse_prepd": got["final_mse_prepd"],
+           "nll": {p: {**diag(c, st), "kept": float(c[j])} for p, c in procs.items()}, "nll_pooled": diag(v, st)}
+    json.dump({**out, "curves": {p: list(map(float, c)) for p, c in procs.items()}, "steps": st.tolist()},
+              open(os.path.join(HERE, "data", "uuddg_parent.json"), "w"), indent=1)
     print(json.dumps(out, indent=1))
     arms, recs = {}, []
     for (p, c), col in zip(procs.items(), COLS):
@@ -173,11 +168,6 @@ def parent():
         recs.append({"arm": "kept", "x": float(st[j]), "y": float(c[j])})
     arms["kept"] = {"label": "kept checkpoint", "color": "black", "marker": "o", "line": ""}
     _draw("uuddg_parent_nll", arms, recs, r"$\mathrm{NLL}_{\rm val}$", "linear")
-    if mse:
-        recs = [{"arm": "mse", "x": float(x), "y": float(y)} for x, y in zip(st, mse) if np.isfinite(y)]
-        recs.append({"arm": "kept", "x": float(st[j]), "y": float(mse[j])})
-        _draw("uuddg_parent_mu_mse", {"mse": {"label": "all five pools", "color": "blue", "marker": None, "line": "-"},
-                                      "kept": arms["kept"]}, recs, r"$\langle(\mu-y)^2\rangle_{\rm val}$", "log")
 
 
 def _draw(name, arms, recs, ylabel, yscale):
