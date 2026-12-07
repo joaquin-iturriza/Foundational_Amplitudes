@@ -3708,6 +3708,10 @@ class AmplitudeExperiment(BaseExperiment):
         assert os.path.exists(up + ".json"), f"data.target_loop_subtract=U2: {up} has no identity record"
         assert list(json.load(open(up + ".json"))["pool_identity"]) == list(pool_identity(pool)), \
             f"data.target_loop_subtract=U2: {up} was computed on another pool than {pool}"
+        if has_u2:
+            from loop_factor import u2_same
+            assert u2_same(kh.parse(name)[0], json.load(open(up + ".json"))), \
+                f"data.target_loop_subtract=U2: {up} was written under another U2 formula: rebuild it (kit_hardps.ensure_u2)"
         u = np.asarray(np.load(up, mmap_mode="r")[:n], dtype=np.float64).reshape(-1, 1)
         assert u.shape[0] == n, f"data.target_loop_subtract=U2: {up} has {u.shape[0]} rows, the pool {n}"
         return u

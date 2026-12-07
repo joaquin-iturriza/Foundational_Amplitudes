@@ -6,7 +6,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from loop_factor import CA, CF, u2_tt  # noqa: E402
+from loop_factor import CA, CF, u2_tt, u2_uugg  # noqa: E402
+import loop_factor as lf  # noqa: E402
 
 
 def test_coulomb_limit():
@@ -16,6 +17,75 @@ def test_coulomb_limit():
         assert np.allclose(lead, fd2 * np.pi ** 2 / 48, rtol=2e-4), (ini, lead)
 
 
+def _uugg(t, Eg5=None):
+    """e+ e- u u~ g g at sqrt s = 1000: u, u~, P in a Mercedes star, P split into gluons z = 0.3 / 0.7 at opening
+    angle t (or gluon 5 of energy Eg5 along a fixed generic direction)."""
+    def v(E, th, ph=0.0):
+        return E * np.array([1, np.sin(th) * np.cos(ph), np.sin(th) * np.sin(ph), np.cos(th)])
+    p = [np.array([500, 0, 0, 500.0]), np.array([500, 0, 0, -500.0]), v(1000 / 3, 0.0), v(1000 / 3, 2 * np.pi / 3)]
+    E, th = 1000 / 3, 4 * np.pi / 3
+    if Eg5 is None:
+        p += [v(0.3 * E, th + 0.7 * t, 0.2), v(0.7 * E, th - 0.3 * t, 0.2)]
+    else:
+        p += [v(E, th), v(Eg5, 1.1, 0.7)]
+    return np.array(p)[None]
+
+
+def test_uugg_limits():
+    """U2 - H1^2/2 takes the collinear g -> g g form as the gluons close up and the soft form as gluon 5 softens,
+    and does not depend on which gluon is called 4."""
+    s = 1e6
+    for t in (1e-4, 1e-6):
+        p = _uugg(t)
+        E = p[0, :, 0]
+        L = np.log(2 * lf._dot(p[0, 4], p[0, 5]) / s)
+        ref = lf.KAP ** 2 * lf._u2_coll(L, E[4] / (E[4] + E[5]), E[5] / (E[4] + E[5]), False)
+        assert abs(u2_uugg(0.0, p)[0] / ref - 1) < 1e-3, (t, u2_uugg(0.0, p), ref)
+        assert np.isclose(u2_uugg(2.0, p[:, [0, 1, 2, 3, 5, 4]])[0], u2_uugg(2.0, p)[0], rtol=1e-12)
+    for Eg in (1e-3, 1e-5):
+        p = _uugg(None, Eg)
+        S = lambda i, j: 2 * lf._dot(p[np.arange(1), i], p[np.arange(1), j]) / s
+        ref = lf.KAP ** 2 * lf._u2_soft(S, np.array([5]), np.array([4]))
+        assert abs(u2_uugg(0.0, p)[0] / ref[0] - 1) < 1e-3, (Eg, u2_uugg(0.0, p), ref)
+
+
+def test_stale_u2_sidecar_refused():
+    """A u u~ g g sidecar written under another U2 formula (the earlier H1^2/2) is refused at training, one written
+    by write_u2 under the current formula is read (reviewer 2026-12-07: sidecars were keyed by pool only)."""
+    import json
+    import tempfile
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
+    from experiment import AmplitudeExperiment as E
+    from loop_factor import u2_same, u2_version
+    import kit_hardps as kh
+    d = tempfile.mkdtemp()
+    pool = os.path.join(d, "p.npy")
+    np.save(pool, np.zeros((3, 4)))
+    name = kh.PREFIX + "ho_ee_uugg__vb2"
+    kh.write_u2(np.ones(3), pool, u2_version("ho_ee_uugg"))
+    assert E._u2_of_pool(pool, 3, name).sum() == 3
+    up = pool[:-4] + ".u2.npy.json"
+    r = json.load(open(up))
+    for scale, ok in ((1 + 2.3e-16, True), (1 + 1e-6, False)):   # 1 ulp of float noise passes, another formula not
+        json.dump(dict(r, u2_probe=[x * scale for x in r["u2_probe"]]), open(up, "w"))
+        try:
+            E._u2_of_pool(pool, 3, name)
+            assert ok, "stale U2 sidecar was read"
+        except AssertionError as e:
+            assert not ok and "another U2 formula" in str(e), e
+    assert u2_version("ho_ee_uugg") != u2_version("ho_gg_tt")
+    import loop_factor as lf2
+    for c in ("KCUSP", "B0", "KAP", "CA"):   # a changed constant is another formula
+        v0, old = {st: u2_version(st) for st in ("ho_ee_uugg", "ho_gg_tt")}, getattr(lf2, c)
+        setattr(lf2, c, old * 1.01)
+        try:
+            assert not all(u2_same(st, v0[st]) for st in v0), c
+        finally:
+            setattr(lf2, c, old)
+
+
 if __name__ == "__main__":
     test_coulomb_limit()
+    test_uugg_limits()
+    test_stale_u2_sidecar_refused()
     print("ok")

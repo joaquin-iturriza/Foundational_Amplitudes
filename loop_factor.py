@@ -194,12 +194,104 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_leg
 NC, L2, P2 = 3.0, np.log(2.0), np.pi ** 2
 
 
-def u2_uugg(H1):
-    return 0.5 * np.asarray(H1) ** 2
+# e+e- -> u u~ g g at leading colour (plan kit_twoloop_data step 13), Catani scheme, mu^2 = s, n_f = 5. In a soft or
+# collinear limit A_n -> Sp A_(n-1) gives H_n = H_red sum_sigma w_sigma exp(a P1_sigma + a^2 P2_sigma), so exactly
+# H2 - H1^2/2 = [H2 - H1^2/2]_red + <P2> + var(P1)/2: H1^2/2 holds every one-loop tower, the rest is P2's
+# running-coupling (b0) and cusp (K) towers, a = N_c alpha_s / (4 pi) (2110.07541 eqs 2.4-2.16). The library's
+# expansion parameter is alpha_s / (2 pi), so P_k enters as KAP^k with KAP = N_c / 2. P1, P2 per limit from the LC soft
+# current (Catani-Grazzini hep-ph/0007142, Badger-Glover hep-ph/0405236) and splitting amplitudes (Bern-Dixon-Kosower
+# hep-ph/0404293, Badger-Glover); the two-loop single-log constants are not included.
+NF = 5
+B0 = 11 / 3 - 2 * NF / (3 * NC)                  # 2 beta0 / N_c
+KCUSP = 67 / 9 - P2 / 3 - 10 * NF / (9 * NC)     # two-loop cusp over N_c
+KAP = NC / 2
+GQ, GG = 0.75, B0 / 4                            # gamma'_q, gamma'_g of the LC antennae
+
+
+def _soft_orderings(S, j, o):
+    """(P1, P2, w) of gluon j soft in each LC ordering (u, j, o, u~), (u, o, j, u~), w the eikonal weights (sum 1)."""
+    p1, p2, w = [], [], []
+    for i, k, gi, gk in ((2, o, GQ, GG), (o, 3, GG, GQ)):
+        Lij, Ljk, Lik = np.log(S(i, j)), np.log(S(j, k)), np.log(S(i, k))
+        u, v = Lij - Lik, Ljk - Lik
+        p1.append(-2 * u * v - B0 / 2 * (Lij + Ljk) - 2 * gi * u - 2 * gk * v)
+        p2.append(u * v * (B0 * (Lij + Ljk) - 2 * KCUSP)
+                  + B0 * ((gi + B0 / 4) * Lij ** 2 + (gk + B0 / 4) * Ljk ** 2 - (gi + gk) * Lik ** 2))
+        w.append(np.exp(Lik - Lij - Ljk))
+    w = np.array(w)
+    return np.array(p1), np.array(p2), w / w.sum(0)
+
+
+def _u2_soft(S, j, o):
+    """<P2> + var(P1)/2 of gluon j soft over the two LC orderings."""
+    p1, p2, w = _soft_orderings(S, j, o)
+    m1 = (w * p1).sum(0)
+    return (w * p2).sum(0) + ((w * p1 ** 2).sum(0) - m1 ** 2) / 2
+
+
+def _u2_coll(L, za, zb, qg):
+    """P2 of a collinear pair at L = ln(s_ab/s): g -> g g (fractions za, zb) or q -> q g (za the gluon's)."""
+    if qg:
+        r = np.log(za)
+        return B0 * (0.75 + B0 / 4 + r) * L ** 2 + (B0 * r ** 2 - 2 * KCUSP * r) * L
+    pr, lr = np.log(za), np.log(zb)
+    return B0 * (B0 / 2 + pr + lr) * L ** 2 + (B0 * (pr + lr) ** 2 - 2 * KCUSP * (pr + lr) - 4 * B0 * pr * lr) * L
+
+
+def u2_uugg(H1, p):
+    """U2 = H1^2/2 + KAP^2 <P2> per event, momenta p (N, 6, 4) in the order e+ e- u u~ g g. The soft, g -> g g and
+    q -> q g forms are blended with weights 1/x^2, 1/y_gg, 1/y_qg (x = 2 E_min / sqrt s, y = s_ab / s), so each limit
+    takes its own form and the bulk varies smoothly."""
+    p = np.asarray(p, np.float64)
+    s = _dot(p[:, 0] + p[:, 1], p[:, 0] + p[:, 1])
+    S = lambda i, j: 2 * _dot(p[np.arange(len(p)), i], p[np.arange(len(p)), j]) / s
+    E = p[:, :, 0]
+    j = np.where(E[:, 4] < E[:, 5], 4, 5)
+    x = 2 * E[np.arange(len(p)), j] / np.sqrt(s)
+    soft = _u2_soft(S, j, 9 - j)
+    ygg = S(4, 5)
+    gg = _u2_coll(np.log(ygg), E[:, 4] / (E[:, 4] + E[:, 5]), E[:, 5] / (E[:, 4] + E[:, 5]), False)
+    pairs = np.array([(2, 4), (3, 4), (2, 5), (3, 5)])
+    ys = np.array([S(a, b) for a, b in pairs])
+    q, g = pairs[ys.argmin(0)].T
+    n = np.arange(len(p))
+    yqg = ys.min(0)
+    qg = _u2_coll(np.log(yqg), E[n, g] / (E[n, g] + E[n, q]), None, True)
+    w = np.array([1 / x ** 2, 1 / ygg, 1 / yqg])
+    w = w / w.sum(0)
+    return 0.5 * np.asarray(H1) ** 2 + KAP ** 2 * (w[0] * soft + w[1] * gg + w[2] * qg)
 
 
 def _coulomb(D, L, b):
     return -D * (L ** 2 + 2 * L2 * L + L2 ** 2 - P2 / 12) / b ** 2
+
+
+def u2_version(stem):
+    """The identity of the U2 formula of one two-loop file, stored in its sidecar's record: U2 on fixed synthetic
+    probe events (so every function and constant it reads counts; no KIT data) and a hash of kit_hardps.u2_of_group's
+    source (which keys feed it). Compared by u2_same, never bit for bit (float noise differs between CPUs)."""
+    import hashlib
+    import inspect
+    import os
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
+    import kit_hardps
+    r = np.random.default_rng(0)
+    if stem == "ho_ee_uugg":
+        d = r.normal(size=(64, 6, 3))
+        p = np.concatenate([np.linalg.norm(d, axis=-1, keepdims=True), d], -1)
+        v = u2_uugg(r.normal(size=64), p)
+    else:
+        v = u2_tt(r.uniform(0.01, 0.99, 64), r.uniform(-1, 1, 64), "gg" if stem == "ho_gg_tt" else "qq")
+    return {"u2_src": hashlib.sha1(inspect.getsource(kit_hardps.u2_of_group).encode()).hexdigest()[:12],
+            "u2_probe": [float(x) for x in v]}
+
+
+def u2_same(stem, rec):
+    """Whether a sidecar record (its json) was written under the current U2 formula of `stem` (u2_version)."""
+    v = u2_version(stem)
+    return (rec.get("u2_src") == v["u2_src"] and rec.get("u2_probe") is not None
+            and len(rec["u2_probe"]) == len(v["u2_probe"]) and np.allclose(rec["u2_probe"], v["u2_probe"], rtol=1e-9, atol=0))
 
 
 def u2_tt(beta, cos, ini, nl=5, nh=1):
