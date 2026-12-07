@@ -54,7 +54,6 @@ STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple",
        "ftLvbmse": {"color": "purple", "marker": "P", "open": True, "line": "--"},
        "scrvbmsesrch": {"color": "blue", "marker": "o", "line": "--"},
        "ftLvbmsesrch": {"color": "green", "marker": "D", "line": "--"}}
-FIXED = {"scrvb": r"scratch, $\eta$ from law", "ftLvb": r"pretrained, $\eta$ from law"}
 REG = {"x_g": r"$E_g/\sqrt{\hat s}$", "dR_g": r"$\min\Delta R(g,q)$"}
 
 
@@ -174,16 +173,13 @@ def read():
 
 
 def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
-    """The fixed-lr figures (as sent 2026-12-04), or with SET = the searched arms and sfx "_srch" the D820 ones; the
-    D820 test-error curve uuddg_srch_curve puts the searched cells (filled) beside the fixed-lr ones (open)."""
+    """The fixed-lr figures (as sent 2026-12-04), or with SET = the searched arms and sfx "_srch" the D820 ones (the searched arms only)."""
     os.makedirs(SPECS, exist_ok=True)
     arms = {a: dict(STY[a], label=(NLL.get(a) if sfx in ("_mse", "_msesrch") else None) or NAME[a]) for a in SET}
     if sfx == "_msesrch":   # one colour per arm (scratch, pretrained), NLL solid filled, MSE dashed open and dodged in x
         for a in arms:
             arms[a].update(color="blue" if a.startswith("scr") else "vermillion",
                            **({"open": True, "line": "--", "dx": 1.04} if "mse" in a else {"line": "-"}))
-    if sfx == "_srch":
-        arms.update({a: dict(STY[a], label=FIXED[a], open=True, line="--") for a in ("scrvb", "ftLvb")})
     specs = [{"kind": "metric", "out": os.path.join(FIG, f"uuddg{sfx}_curve"),
               "records": [r for r in recs["metric"] if r["arm"] in arms], "arms": arms,
               "process": LAB, "legend": "lower left", "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log",
