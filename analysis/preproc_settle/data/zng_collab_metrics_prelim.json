@@ -50,6 +50,23 @@
    "lr": 0.002004007898770235,
    "val_loss": 3.791814365935612e-05,
    "rid": "FA-jeanzay-865f4f7b"
+  },
+  "4": {
+   "n": 500000,
+   "n_nonfinite": 0,
+   "median_abs_ln": 0.00048666160125909253,
+   "median_abs_delta": 0.00048666617049641925,
+   "mse_log": 1.2187552100834543e-05,
+   "mse_std": 1.7332002938897817e-06,
+   "std_train_ln": 2.6517578651018585,
+   "label": "runs/zng4_lloca_lr_defaults/trial_1855",
+   "current": true,
+   "site": "jeanzay",
+   "run": "runs/zng4_lloca_lr_defaults/trial_1855",
+   "source": "search, 16/16 trials",
+   "lr": 0.0041410816991764516,
+   "val_loss": 3.056688521090629e-05,
+   "rid": "FA-jeanzay-a178ffbf"
   }
  },
  "slim": {
