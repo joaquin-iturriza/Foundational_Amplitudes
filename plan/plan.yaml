@@ -29035,6 +29035,18 @@ entries:
       the t t~ lr search, and the only call asked (kill the driver to restart it with Jean Zay) is no longer needed: driver
       kit_final_ttvirt pid 3017469 ended by itself 2026-12-07 01:22 rc=0 with 8/8 trials, the two lxplus trials finished (hp0403
       -6.2867, hp1975 -6.2815; E21757, summary.txt)'
+  - ask: 'Scope: the KIT benchmark results we derive (our models'' errors and predictions on KIT''s test sets: analysis/kit_benchmark/data/**,
+      the figure spec files) have been committed to trunk, and github.com/joaquin-iturriza/Foundational_Amplitudes is PUBLIC;
+      tonight''s commits ee6e966ea, 155765bd4, 3f860110e pushed more. Do these fall under the confidentiality you asked for?
+      If yes we remove them from trunk''s tip (no history rewrite) and keep them gitignored; if no they stay.'
+    at: '2026-12-07T01:33:23+00:00'
+    searched: 'site decisions --project FA: D808, D809, D827; none says whether our derived benchmark numbers are covered'
+    prior: D808 'Please, treat these datasets confidentially and if you end up using them or discuss the findings based on
+      them publically, cite the original calculations:'; D809 'Yes, as long as they are not in any way made public, they can
+      go to the clusters.'; D827 '3. Yes, just leave it out from now on'; no earlier result (searched the plan for a decision
+      on KIT-derived files)
+    blocks: nothing
+    blocks_steps: &id001 []
   owner:
     agent: a7118ef0cf4f8e26a
     state: working
@@ -39419,6 +39431,18 @@ entries:
     '32': '2026-12-05T19:20:33+00:00'
     '28': '2026-12-06T23:35:51+00:00'
     '30': '2026-12-06T22:30:51+00:00'
+  ask: 'Scope: the KIT benchmark results we derive (our models'' errors and predictions on KIT''s test sets: analysis/kit_benchmark/data/**,
+    the figure spec files) have been committed to trunk, and github.com/joaquin-iturriza/Foundational_Amplitudes is PUBLIC;
+    tonight''s commits ee6e966ea, 155765bd4, 3f860110e pushed more. Do these fall under the confidentiality you asked for?
+    If yes we remove them from trunk''s tip (no history rewrite) and keep them gitignored; if no they stay.'
+  waiting_since: '2026-12-07T01:33:23+00:00'
+  searched: 'site decisions --project FA: D808, D809, D827; none says whether our derived benchmark numbers are covered'
+  ask_prior: D808 'Please, treat these datasets confidentially and if you end up using them or discuss the findings based
+    on them publically, cite the original calculations:'; D809 'Yes, as long as they are not in any way made public, they
+    can go to the clusters.'; D827 '3. Yes, just leave it out from now on'; no earlier result (searched the plan for a decision
+    on KIT-derived files)
+  blocks: nothing
+  blocks_steps: *id001
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
@@ -80635,7 +80659,7 @@ entries:
       it's running or not. You must do it now, what do you not get?"; no earlier result (searched the plan for an lxplus checkout
       reset)
     blocks: catalog_case step 10 (the lr driver relaunch on lxplus); the CC part goes ahead
-    blocks_steps: &id001
+    blocks_steps: &id002
     - 10
   owner:
     agent: aa53f24d740e7e6ea
@@ -83942,7 +83966,7 @@ entries:
     it's running or not. You must do it now, what do you not get?"; no earlier result (searched the plan for an lxplus checkout
     reset)
   blocks: catalog_case step 10 (the lr driver relaunch on lxplus); the CC part goes ahead
-  blocks_steps: *id001
+  blocks_steps: *id002
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
@@ -89148,7 +89172,7 @@ entries:
       plan for a Jean Zay disk watch): the Jean Zay file quota hit 497,952 of 500,000 on 12-05 and every job failed with Errno
       122, now 448,458'
     blocks: nothing; without it a Jean Zay quota is seen only when jobs fail
-    blocks_steps: &id002 []
+    blocks_steps: &id003 []
   owner:
     agent: a712ae2f81c46383e
     state: closed
@@ -89200,7 +89224,7 @@ entries:
     plan for a Jean Zay disk watch): the Jean Zay file quota hit 497,952 of 500,000 on 12-05 and every job failed with Errno
     122, now 448,458'
   blocks: nothing; without it a Jean Zay quota is seen only when jobs fail
-  blocks_steps: *id002
+  blocks_steps: *id003
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
@@ -89561,7 +89585,7 @@ entries:
       decision on Z Z seed counts (searched site decisions --project FA); D854 ''you need to investigate kt and iterate to
       get something that works'' asks for the investigation, not seeds'
     blocks: only the 75 Z Z extra-seed runs (lr_m16z_*.txt @f07917f5f); the 120 runs of step 16 go without it
-    blocks_steps: &id003
+    blocks_steps: &id004
     - 18
   owner:
     agent: a4c170309d303dab7
@@ -93187,4 +93211,4 @@ entries:
     decision on Z Z seed counts (searched site decisions --project FA); D854 ''you need to investigate kt and iterate to get
     something that works'' asks for the investigation, not seeds'
   blocks: only the 75 Z Z extra-seed runs (lr_m16z_*.txt @f07917f5f); the 120 runs of step 16 go without it
-  blocks_steps: *id003
+  blocks_steps: *id004
