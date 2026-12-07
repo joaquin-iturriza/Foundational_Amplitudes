@@ -90286,7 +90286,7 @@ entries:
     - ccj_17f1ee9dfc09
     - ccj_451d9f893edb
     - ccj_85dd72949ed7
-    commit: 42f07fea9
+    commit: d656288c0
     paths:
     - analysis/loop_r/check_k_readout.py
     - analysis/loop_r/chunks_cc
@@ -90294,6 +90294,7 @@ entries:
     - analysis/loop_r/curves.py
     - analysis/loop_r/data/kit_ladder_step12.json
     - analysis/loop_r/data/kit_zoom_vbk.json
+    - analysis/loop_r/data/kterms_singlelogs.json
     - analysis/loop_r/data/limits.json
     - analysis/loop_r/data/limits_soft.json
     - analysis/loop_r/data/matched_step3.json
