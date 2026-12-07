@@ -29012,9 +29012,9 @@ entries:
     - 29
   owner:
     agent: a7118ef0cf4f8e26a
-    state: working
+    state: stopped
     since: '2026-12-06T23:48:24.321000+00:00'
-    state_at: '2026-12-06T23:48:24.321000+00:00'
+    state_at: '2026-12-06T23:53:15.065000+00:00'
     context: 105740
     context_at: '2026-12-07T00:19:06+00:00'
   findings:
@@ -89496,7 +89496,7 @@ entries:
     agent: a4c170309d303dab7
     state: working
     since: '2026-12-06T18:39:20.592000+00:00'
-    state_at: '2026-12-06T23:48:44.455000+00:00'
+    state_at: '2026-12-07T00:19:05.114000+00:00'
     context: 245829
     context_at: '2026-12-07T00:19:08+00:00'
   setup:
