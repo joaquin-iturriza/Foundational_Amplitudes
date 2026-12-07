@@ -31536,6 +31536,7 @@ entries:
     '31': FA-jeanzay-cd779dea FA-jeanzay-df06be04 FA-jeanzay-5877c1b8 FA-jeanzay-467542e4
     '25': FA-jeanzay-cd779dea FA-jeanzay-df06be04 FA-jeanzay-5877c1b8 FA-jeanzay-467542e4 (step 31 feeds the write-up; step
       30 waits on its lr search)
+    '32': detach kit_final_ft_tt (sweep/drive.py driver pid 3144837, 8 trials on Jean Zay)
   handoff:
     state: '2026-12-07 ~07:30 CET, owner ae061243354a318f5 closing at the context line. Step 28 q q~ g half DONE: final-setup
       fine-tunes FA-jeanzay-7d295d72 (u u~ g), FA-jeanzay-bc28e710 (u u~ g g) level or better than the Maitre held-out fine-tunes
@@ -39972,7 +39973,7 @@ entries:
     '27': '2026-12-07T01:19:40+00:00'
     '29': '2026-12-07T02:47:22+00:00'
     '31': '2026-12-07T08:00:58+00:00'
-    '32': '2026-12-05T19:20:33+00:00'
+    '32': '2026-12-07T08:24:10+00:00'
     '28': '2026-12-07T03:34:03+00:00'
     '30': '2026-12-07T06:45:16+00:00'
     '25': '2026-12-07T08:01:00+00:00'
