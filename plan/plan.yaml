@@ -94438,6 +94438,14 @@ entries:
       45 run lines lr_m22*_vbsuf_*; CPU launch checks FA-jeanzay-1c0f14eb (d d~ d4), FA-jeanzay-5ea94e32 (Z g d4); on their
       pass submit the 45 runs + evals with STEP=22 GLOBS=''analysis/loop_r/chunks/lr_m22*_vbsuf_*.txt'' m15_fill.sh jeanzay
       (after site pick FA --jobs 90), wait on the evals, read matched.py --step 22/22s.'
+  - at: '2026-12-07T14:44:01+00:00'
+    text: '2026-12-07 ~16:00 CET (owner a7152c7fe46d6889c). Step 15 read (step 21 in matched.py): V/B - U on g g -> t t~ against
+      V/B at the V/B search bests, d4-d8, seeds 42-44 (matched.py collect|read|plot --step 21 -> data/matched_step21.json;
+      30 of 30 cells). U on g g = (11/42) pi^2/beta + C_F ln^2(s_hat/m_t^2). 3-seed medians of med|ln(|V|_pred/|V|_true)|
+      d4..d8: V/B 0.00084/0.00051/0.00012/5.6e-5/3.8e-5; V/B - U 0.0028/0.00033/0.00011/4.7e-5/4.0e-5. Paired x = ln(med_TU/med_VB)
+      +0.030 SE 0.203 over 15 pairs: level (3.3x worse at d4 on 2 of 3 seeds, 0.8-1.0x at d5-d8); no region worse. Outcome
+      by the passed design: V/B stays g g -> t t~''s target; the level branch is V/B - U''s own lr search on g g at d4-d6
+      (feature rule), to be designed. Figure analysis/loop_r/figs/m21_med_vs_D_gg_ttbar_nlo.png, caption scratchpad cap_m21.txt.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
