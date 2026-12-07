@@ -95354,3 +95354,6 @@ entries:
   - decision: D828
     clause: catalog extension
     step: 10
+  - decision: D828
+    clause: colour-correlated Borns for 4+ coloured legs
+    done: 572295f7f
