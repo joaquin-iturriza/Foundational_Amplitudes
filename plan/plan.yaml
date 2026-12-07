@@ -28644,6 +28644,11 @@ entries:
       kind for a log10|Delta| axis; rerun the metrics on CC exactly as ccj_baff7691c9ab did (CPU job, no GPU), regenerate
       the specs, plot, caption with ''Changed points:'' against the sent version; then a fresh reader and back to the main
       session.'
+    27: 't t~ virtual protocol-B pair on V/B (Joaquin 2026-12-07: ''for ee tt one loop show only V/B, V/B-U''): B and B_bulk
+      continuations of the V/B protocol-A model runs/kit_final_ttvirt_vb/trial_1860 (lr 0.0206, CC), 3000 steps, tag final_slimB_vb,
+      same setup as the V/B-U pair FA-jeanzay-cd779dea/df06be04; CPU check CHECK=B KIT_FROM=that trial first (a sweep-trial
+      base is a new launch path); then kit_zoom collect and redraw tt_loopr_B threshold and sudakov with V/B and V/B-U (bulk+hard
+      and bulk), no LLoCa, no K_L; captions with Changed points; fresh reader; hand back.'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -39842,6 +39847,11 @@ entries:
       if:
       - 'redrawn and checked: hand back to the main session'
       - 'metrics rerun fails: read its log, fix, rerun'
+    27:
+      feeds: Joaquin's figure decision of 2026-12-07 on the ee->tt one-loop protocol-B figures
+      if:
+      - 'pair done clean: collect, redraw, hand back'
+      - 'CPU check or a run fails: read log, fix, rerun'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
