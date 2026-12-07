@@ -28980,6 +28980,12 @@ entries:
       if there are any, I'm not sure.'; finding 2026-12-04 on kit_benchmark (V/B limits)
     blocks: nothing
     blocks_steps: []
+    answered_at: '2026-12-07T01:21:55+00:00'
+    decision: D828
+    withdrawn_at: '2026-12-07T01:21:55+00:00'
+    withdrawn_why: D828 'Yes, that's perfect, move on with that then' approves the one-loop target (V/B)/K with process-switched
+      Coulomb and Sudakov terms (with D805 'we want something a la R that handles loops'); loop_r built it, so the t t~ virtual
+      next attempt uses it
   - ask: 'Scope: e+e- -> t t~ Born has neither the Maitre LLoCa nor the log-invariant MLP; show the Born figures with L-GATr
       slim + R alone, or add the earlier LLoCa run on target R as its comparison?'
     at: '2026-12-04T17:45:03+00:00'
