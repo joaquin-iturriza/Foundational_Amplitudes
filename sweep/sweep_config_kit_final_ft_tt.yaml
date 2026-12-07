@@ -1,0 +1,56 @@
+# kit_benchmark step 30 NO branch (step 28's passed design, D786 "rerun the kit tests with our final setup instead of
+# maitre"): the final-setup t t~ virtual fine-tune at the fine-tune lr law (FA-jeanzay-ebdcda8d, lr 1.114e-2) was worse
+# than the reference in the bulk, so its lr is searched as the Maitre fine-tune it is compared against was. The A_ft
+# setup of scripts/job_kit.sh: the held-out t t~ parent T's config as base, its best weights as start, target stats the
+# parent's shared standardization (parent_shared, never own: D746), off-shellness stats the parent's, layer decay from
+# the parent's config (0.9, D687), nll selection (the base config's, KIT_SELECT=config); KIT protocol: first 1e5 of
+# bulk_train trains, last 1e5 validates, 2e5 bulk_test, 1831 steps, batch 16384, float64, seed 42.
+# lr only searched (HPO rules 2/4/5): window [c/3, 3c] from the fine-tune lr law, 8 trials in waves 3/3/2.
+cluster:
+  scheduler: slurm
+  auto_submit: false
+  request_gpus: 1
+  mem: 11G
+  cpus_per_task: 4
+  time: "01:00:00"   # FA-jeanzay-ebdcda8d: 0.19 h training (11.2 min) at this setup on a JZ V100, 5x room
+paths: null
+sweep_name: kit_final_ft_tt
+base_config: ${PROJECT_DIR}/runs/data_saving/dsave_parent_heldout_kittt_final4
+n_trials: 8
+dyhpo:
+  surrogate: gp
+  n_candidates: 2000
+  objective_scale: auto
+  seed: 42
+  n_startup: 3
+  total_budget: 10000
+  waves: [3, 3, 2]
+fidelity_schedule:
+  t_steps: [1831]
+fixed_params:
+  data.source: recipes
+  data.processes_file: ${PROJECT_DIR}/sweep/kit_base/kit_A_ee_tt_virt_finite_n100000_t8000_softpairthr.recipe.yaml
+  data.train_subsample: 'null'
+  data.eval_subsample: 'null'
+  data.memmap: 'false'
+  training.dtype: float64
+  training.increment_steps: 'null'
+  evaluation.train_subsample: 2000
+  seed: 42
+  plot: 'true'
+  warm_start_idx: 'null'
+  fine_tune.pretrained_path: ${PROJECT_DIR}/runs/data_saving/dsave_parent_heldout_kittt_final4/models/model_run0_best.pt.gz
+  fine_tune.target_stats: parent_shared
+  fine_tune.offshell_stats: parent
+  fine_tune.lr_scale: 1.0
+  fine_tune.layer_decay: 0.9
+  training.optimizer: MuonAdamW
+  training.batchsize: 16384
+lr_law:
+  setting: fine-tune
+  d_train: 100000
+range_extension:
+  enabled: false
+search_space:
+- name: training.lr
+  type: float_log
