@@ -31690,6 +31690,17 @@ entries:
       why: its 14 figures are in the cold read; sent when it passes
       at: '2026-12-07T15:54:43+00:00'
     sent: 2026-12-07T15:52
+  - at: '2026-12-07T16:41:22+00:00'
+    text: '2026-12-07 ~17:50 (owner a983b2026e13f3a9f) step 27 pair ended: B FA-jeanzay-63a9623b and B_bulk FA-jeanzay-c32e5a9e
+      both KIT_DONE rc=0 with RUN_DONE (kit_1434758.out, kit_1433981.out on JZ); FA-jeanzay-0b6ae0d7 was a duplicate B_bulk
+      submission that stopped at init on the existing run dir (base_experiment.py:603 ''already exists''), nothing lost. kit_zoom
+      collect --runs rerun_final/runs_final_ttvirt_vb_B.json --site jeanzay --job submitted as ccj_c11bf82a7f16 (JZ job 1437765,
+      PENDING Priority at 17:45 CET); out rerun_final/kit_zoom_final_ttvirt_vb_B.json. Band unified: the 13 KIT figures still
+      labelled ''training range'' (rerun_final/all 10, vb_lr 3; old band = 0.5-99.5% quantiles of the training events) now
+      carry kit_zoom.span''s band, min-max of the variable over the bulk test events, label bulk events'' range, copied from
+      the protB spec of the same process and family; points unchanged (data.json identical, send_check --changes: none moved);
+      priors backups/kit_figs_prev_bandlabel/; captions scratchpad capband_*.txt (check_caption OK 13/13). reply_deck/slide5_tt_coulomb
+      keeps ''training range'': there it is the beta > 0.2 training cut of the fair-NLO setup, another quantity.'
   step_waits:
     '27': FA-jeanzay-63a9623b FA-jeanzay-0b6ae0d7 (V/B protocol-B pair B / B_bulk from trial_1860; then kit_zoom collect and
       redraw tt_loopr_B with V/B)
