@@ -82363,6 +82363,19 @@ entries:
       step 31. Reviewer''s correction: the 30 GPU-h line is crossed at ~1.18 s/step of the parent (21 h x 3600 / 64000), not
       2.9; worst case ~33 GPU-h, under D844''s 100. Wall target recorded 7 h (estimate, corrected from the parent''s first
       validations).'
+  - at: '2026-12-07T18:58:19+00:00'
+    text: '2026-12-07 ~21:00 CET (owner a0b3886b15aade7df), step 31: the device is not the cause. trial_0956''s own config
+      run 1 step on CC GPU (FA-ccin2p3-3117c7bd, V100, log:188-189) logs step-0 validation 1.060378, identical to CC CPU (FA-ccin2p3-29d890fb
+      log:201-202, FA-ccin2p3-f683c296 log:201-202; f683c296 then hit its 2 h limit in the second stage, nothing lost). Against
+      the child''s logged 2.446273 on Jean Zay (trial_0956, run FA-jeanzay-5dd5693b at 93ea650d56). Parent copies: CC holds
+      only runs/ltu_pre_vb_L22/trial_0000/models/model_run0_best.pt.gz (158014 B, Dec 4 17:08); Jean Zay has none left; lxplus
+      unreachable (EOS permission denied): no cross-site hash possible. Code 93ea650d56..HEAD: fine_tune.py, base_experiment.py,
+      wrappers.py, models/, run.py unchanged; experiment.py +178 lines and config defaults add only flag-gated loop-target
+      features, all off by default (git diff, read today), so a code change is not indicated but not excluded. Left open:
+      the JZ start cannot be reproduced. Consequence for step 40 (design passed 18:38): the L22 MSE fine-tune control ftLvbmsesrch
+      cannot be shown to have started from today''s parent, so stage B reruns it at its own configs beside the new arm, same
+      code, site and start check (the design''s repair branch). Also eval_delta''s zero-shot rebuild 1.046 (FA-ccin2p3-b2452e4b)
+      and the 1-step fine-tune''s 1.060 differ by 1.4%, beyond eval_delta''s 1e-3 assert: not checked why.'
   handoff:
     state: '2026-12-07 ~20:45 CET (owner ab3009eb8f384741d, closing near 200k on the main session''s ask). Step 32 (corner
       plot, D876) DONE and sent: analysis/loop_transfer_uudd/stu_corner.py @2b09cd04c, data/stu_corner.npz+json (committed),
