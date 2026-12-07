@@ -80808,6 +80808,7 @@ entries:
       the entry''s evidence and dead ends, and site decisions; there is no earlier one-loop parent with this pool.'
   step_waits:
     '30': FA-jeanzay-6663c983
+    '31': FA-ccin2p3-7ece38dd FA-ccin2p3-fd99d5f0
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -82444,6 +82445,7 @@ entries:
     '1': '2026-12-05T18:12:40+00:00'
     '33': '2026-12-07T16:43:33+00:00'
     '30': '2026-12-07T20:52:47+00:00'
+    '31': '2026-12-07T20:59:39+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
