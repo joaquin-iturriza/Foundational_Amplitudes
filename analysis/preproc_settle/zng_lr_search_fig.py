@@ -44,15 +44,10 @@ def main():
         print(f"{s}: {len(obs)} observed of 16; " + "; ".join(
             f"trial {i} {st} lr {lr:.3g} val {v if v is None else f'{v:.3g}'} ({rid})" for i, st, lr, v, rid in r))
     ys = [d["y"] for d in recs]
-    for (n, net), (lo, hi) in wins.items():   # each window a bar over the points, one height per network
-        y = max(d["y"] for d in recs if d["panel"] == n - 1 and not d["arm"].startswith("win_")) * (4 if net == "lloca" else 12)
-        recs += [{"panel": n - 1, "arm": "win_" + net, "x": lo, "y": y}, {"panel": n - 1, "arm": "win_" + net, "x": hi, "y": y}]
     arms = {net: {"label": lab, "color": c, "marker": m, "line": ""} for net, (lab, c, m) in NET.items()}
-    arms.update({"win_" + net: {"label": r"$[c/10,\,10c]$, " + lab, "color": c, "marker": "|", "line": "-", "lw": 2}
-                 for net, (lab, c, m) in NET.items()})
     spec = {"kind": "panels", "out": "analysis/preproc_settle/figs/zng_lr_search",
             "panels": [{"label": rf"$q\bar q\to Z+{n}g$", "xticks": [1e-3, 3e-3, 1e-2], **({"ylabel": YL} if n in (1, 3) else {})} for n in (1, 2, 3, 4)], "panel_loc": "upper right",
-            "legend": "lower left", "legend_panel": 1, "ncol": 1, "sharey": False, "ncols": 2,
+            "legend": "upper left", "legend_panel": 3, "ncol": 1, "sharey": False, "ncols": 2,
             "xlabel": r"$\eta_{\max}$", "ylabel": YL,
             "xscale": "log", "yscale": "log", "records": recs, "arms": arms}
     json.dump(spec, open(os.path.join(HERE, "data", "zng_lr_search.plot.json"), "w"), indent=1)
