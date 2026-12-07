@@ -95339,3 +95339,6 @@ entries:
     clause: one- and two-loop survey
     none: 'designed: loop_r steps 2, 3, 5 (07e832860), forward term 1bf9f3e27, survey 2026-12-05 00:27; loop_transfer_uudd
       d d~ g optimisation ba294889d'
+  - decision: D824
+    clause: or running on GPUs free at submission
+    none: budget rule, applied with D825 (d8a7ea3cb)
