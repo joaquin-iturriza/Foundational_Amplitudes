@@ -8,12 +8,14 @@ Targets, all two-loop over Born:
   u u~ g g (LC, Catani scheme, mu_R = sqrt s): H2 with H1 given per point. Exponentiation of the IR (Sudakov) logs,
     H = exp(h1 + h2) with h2 free of the leading towers, gives U2 = H1^2 / 2 (the L^4 and L^3 towers of the soft and
     collinear limits, L = ln x or ln y).
-  t t~ (Baernreuther-Czakon-Fiedler finite remainder, mu = m_t, dsigma2/dsigma0 = alpha_s^2 * ratio, one-loop squared
-    excluded): the Coulomb 1/beta^2 term. The Sommerfeld factor X/(1 - e^-X), X = D pi alpha_s / beta, has alpha_s^2
-    term D^2 pi^2 / (12 beta^2) in |M|^2; the excluded |M1|^2 holds (Re w1)^2 = D^2 pi^2 / (16 beta^2) of it, so
-    2Re<M0|M2>/|M0|^2 -> D^2 pi^2 / (48 beta^2), summed over the threshold colour states with their Born fractions
-    (q q~: octet; g g: 2/7 singlet + 5/7 octet), D = -<T_t.T_tbar> (singlet C_F, octet C_F - C_A/2). The Coulomb
-    phase's square, -(Im w1)^2 ~ ln^2 beta / beta^2, is scheme dependent and not in U2 (check shows what it leaves).
+  t t~ (Baernreuther-Czakon-Fiedler finite remainder, arXiv:1312.6279, IR-subtracted by the Ferroglia-Neubert-Pecjak-Yang
+    Z factor, arXiv:0907.4791; mu = m_t, n_l = 5, one-loop squared excluded): every closed-form term of BCF's threshold
+    expansion, eqs. (4.1)-(4.4) of 1312.6279 (eq:expg1, eq:expg8S, the 8_A line, eq:expq): 1/beta^2 (ln^2 beta, ln beta,
+    constant), 1/beta (ln beta, constant), ln^2 beta and ln beta with their cos theta factors; the numerical constants
+    Delta (BCF tables 3, 4) are left out. g g: singlet, symmetric and antisymmetric octet weighted by their Born shares
+    (1 : 8_S = 2 : 5 at every beta, cos theta; 8_A over the rest N_c^2 beta^2 cos^2 theta / (N_c^2 - 2)). BCF expand in
+    alpha_s / (2 pi), KIT's ratio is the coefficient of alpha_s^2: U2 = BCF / (4 pi^2) (KIT / BCF = 39.477 at beta = 1/80
+    on q q~, 4 pi^2 = 39.478).
   g g -> H H (hhgrid Virt/Born, mu = m_HH/2): the IR structure of a loop-induced 2 -> 2 with two gluons gives only
     C_A (pi^2 - ln^2(mu^2/s))-type constants at mu^2 = s/4, the same at every event: U2 = 0 (nothing per event).
 """
@@ -22,17 +24,43 @@ import sys
 
 import numpy as np
 
-CF, CA = 4.0 / 3.0, 3.0
-# threshold colour states (fraction of the Born, D = -<T_t.T_tbar>), as loop_factor.COULOMB
-STATES = {"qq": [(1.0, CF - CA / 2)], "gg": [(2.0 / 7, CF), (5.0 / 7, CF - CA / 2)]}
+CF, CA, NC = 4.0 / 3.0, 3.0, 3.0
+L2, P2 = np.log(2.0), np.pi ** 2
 
 
 def u2_uugg(H1):
     return 0.5 * np.asarray(H1) ** 2
 
 
-def u2_tt(beta, ini):
-    return sum(f * D ** 2 for f, D in STATES[ini]) * np.pi ** 2 / 48 / np.asarray(beta) ** 2
+def _coulomb(D, L, b):
+    return -D * (L ** 2 + 2 * L2 * L + L2 ** 2 - P2 / 12) / b ** 2
+
+
+def u2_tt(beta, cos, ini, nl=5, nh=1):
+    """BCF's closed-form threshold terms of 2Re<M0|M2fin>/<M0|M0>, over 4 pi^2 (KIT's normalisation)."""
+    b, c = np.asarray(beta, float), np.asarray(cos, float)
+    L = np.log(b)
+    D8 = CF - CA / 2
+    if ini == "qq":
+        u = D8 * P2 * (_coulomb(D8, L, b)
+                       + ((CA * (-31 / 6 + 2 * L2) + CF * (3 - 4 * L2) + 4 / 3 * nl) * L
+                          + CA * (131 / 18 - 43 / 6 * L2 + 2 * L2 ** 2 - P2 / 4)
+                          + CF * (-8 + 6 * L2 - 6 * L2 ** 2 + 7 * P2 / 12) - 8 / 9 * nh + nl * (-10 / 9 + 2 * L2)) / b
+                       - 0.5 * D8 * (3 + c ** 2) * L ** 2
+                       + (CA * (-41 / 12 + 1.5 * L2) + CF * (-7 / 6 - 3 * L2) + 3 * nh + (-2 * CA + 16 / 3 * CF) * c
+                          + 0.5 * D8 * (1 - 2 * L2) * c ** 2) * L)
+        return u / (4 * P2)
+    s1 = CF * P2 * (_coulomb(CF, L, b)
+                    + ((CA * (-11 / 3 - 4 * L2) + 2 / 3 * nl) * L + CA * (49 / 18 - 11 / 3 * L2 - 6 * L2 ** 2 + P2 / 3)
+                       + CF * (-5 + P2 / 4) + nl * (-5 / 9 + 2 / 3 * L2)) / b
+                    - 4 * CF * L ** 2 - (4 * CA + CF * (4 + 8 * L2) + CF * c ** 2) * L)
+    s8 = D8 * P2 * (_coulomb(D8, L, b)
+                    + ((CA * (-11 / 3 - 2 * L2) + 2 / 3 * nl) * L + CA * (67 / 18 - 8 / 3 * L2 - 4 * L2 ** 2 + 5 * P2 / 24)
+                       + CF * (-5 + P2 / 4) + nl * (-5 / 9 + 2 / 3 * L2)) / b
+                    - 4 * D8 * L ** 2 - (CA * (2 - 4 * L2) + CF * (4 + 8 * L2) + D8 * c ** 2) * L)
+    sA = D8 ** 2 * P2 / b ** 2 * (-L ** 2 + 2 * (1 - L2) * L + L2 * (2 - L2) + P2 / 12)
+    fA = NC ** 2 * b ** 2 * c ** 2 / (NC ** 2 - 2)   # 8_A Born over the singlet + 8_S Born (exact at tree level)
+    return ((2 * s1 + 5 * s8) / 7 + fA * sA) / (1 + fA) / (4 * P2)
 
 
 def check():
@@ -40,31 +68,17 @@ def check():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from checks import D2L
     med = lambda a: float(np.median(np.abs(a)))
-    TH = {}
     for stem, ini in (("ho_gg_tt", "gg"), ("ho_uu_tt", "qq")):
         f = h5py.File(os.path.join(D2L, stem + ".h5"), "r")
         for grp in ("bulk_test", "hard_test"):
             for st, g in f[grp].items():
-                r, b = g["ratio_to_born"][:], g["singular_var"][:]
-                u = u2_tt(b, ini)
+                r, b, c = g["ratio_to_born"][:], g["singular_var"][:], g["cos_theta"][:]
+                d = r - u2_tt(b, c, ini)
+                print(f"TT {stem} {grp}/{st} med|R|={med(r):.4g} med|R-U2|={med(d):.4g}")
                 for bv in np.unique(b) if grp == "hard_test" else []:
                     m = b == bv
-                    print(f"TT {stem} {st} beta={bv:.4f} beta2*R={float(np.mean(r[m] * bv ** 2)):.4g} "
-                          f"beta2*U2={float(u[m][0] * bv ** 2):.4g} med|R|={med(r[m]):.4g} med|R-U2|={med(r[m] - u[m]):.4g}")
-                if grp == "hard_test" and st.startswith("threshold"):
-                    TH.setdefault(stem, []).append((b, r))
-                if grp == "bulk_test":
-                    print(f"TT {stem} bulk med|R|={med(r):.4g} med|R-U2|={med(r - u):.4g}")
-    for stem, ini in (("ho_gg_tt", "gg"), ("ho_uu_tt", "qq")):
-        # Coulomb-phase check: beta^2 R (cos theta averaged per beta line, beta <= 0.1) fitted as a L^2 + b L + k,
-        # L = ln beta; the phase's square predicts a = -sum f D^2 / 4
-        b = np.concatenate([x for x, _ in TH[stem]]); r = np.concatenate([y for _, y in TH[stem]])
-        bv = np.unique(b[b <= 0.1]); y = np.array([np.mean(r[b == v]) * v ** 2 for v in bv]); L = np.log(bv)
-        A = np.stack([L ** 2, L, np.ones_like(L)], 1)
-        co = np.linalg.lstsq(A, y, rcond=None)[0]
-        print(f"TTFIT {stem} a={co[0]:.4g} (predicted {-sum(f * D ** 2 for f, D in STATES[ini]) / 4:.4g}) b={co[1]:.4g} "
-              f"k={co[2]:.4g} (pi^2/48 sum f D^2 = {sum(f * D ** 2 for f, D in STATES[ini]) * np.pi ** 2 / 48:.4g}) "
-              f"max resid={float(np.abs(A @ co - y).max()):.3g} over {len(bv)} lines")
+                    print(f"TT {stem} beta={bv:.4f} med|R|={med(r[m]):.4g} med|R-U2|={med(d[m]):.4g} "
+                          f"mean(R-U2)={float(d[m].mean()):+.4g} beta*mean(R-U2)={float(bv * d[m].mean()):+.4g}")
     f = h5py.File(os.path.join(D2L, "ho_ee_uugg.h5"), "r")
     for grp in ("bulk_test", "hard_test"):
         for st, g in f[grp].items():
