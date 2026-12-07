@@ -60,7 +60,7 @@ def kit_hard_pool(cfg, out_dir, log_only=False):
     return spec["name"], pool, len(rows)
 
 
-def build(run_dir, out_dir, seed=None, tf32=None, kit_hard=False):
+def build(run_dir, out_dir, seed=None, tf32=None, kit_hard=False, whole_test=False):
     """The run rebuilt through init_model (EMA off, no weights loaded), its statistics asserted against its
     data_stats.json."""
     cfg = OmegaConf.load(os.path.join(run_dir, "config.yaml"))
@@ -85,6 +85,8 @@ def build(run_dir, out_dir, seed=None, tf32=None, kit_hard=False):
         if seed is not None:
             cfg.seed = seed               # the random Lorentz frames of every role (invariance check)
         cfg.run_dir = out_dir
+        if whole_test:   # the val/test roles as the recipe names them, without the config's load cap (data.eval_subsample)
+            cfg.data.eval_subsample = None
         if cfg.data.get("processes_file"):
             cfg.data.processes_file = siteconf._expand_str(str(cfg.data.processes_file))
     saved = json.load(open(os.path.join(run_dir, "data_stats.json")))
@@ -162,8 +164,8 @@ def build(run_dir, out_dir, seed=None, tf32=None, kit_hard=False):
     return exp, cfg
 
 
-def one(run_dir, out_dir, seed=None, tf32=None, kit_hard=False):
-    exp, cfg = build(run_dir, out_dir, seed, tf32, kit_hard)
+def one(run_dir, out_dir, seed=None, tf32=None, kit_hard=False, whole_test=False):
+    exp, cfg = build(run_dir, out_dir, seed, tf32, kit_hard, whole_test)
     ema_applied = load_best_weights(exp.model, run_dir)
     exp.model.to(exp.device, dtype=exp.dtype).eval()
     exp.ema, exp.train_sampler = None, None
@@ -200,6 +202,8 @@ def main():
     ap.add_argument("--seed", type=int, default=None, help="override the run's seed (its random Lorentz frames)")
     ap.add_argument("--tf32", choices=("on", "off"), default=None, help="override training.allow_tf32")
     ap.add_argument("--kit-hard", action="store_true", help="test role = the KIT file's hard_test strata (docstring)")
+    ap.add_argument("--whole-test", action="store_true",
+                    help="lift data.eval_subsample: score the recipe's whole test role (two-loop u u~ g g: 20000, not 10000)")
     ap.add_argument("--list", help="a file of run directories, one per line (long lists hang the login shell)")
     ap.add_argument("run_dirs", nargs="*")
     a = ap.parse_args()
@@ -211,7 +215,7 @@ def main():
         # 65069859, its 13th run), while one run alone peaks at 0.8 GB
         import subprocess
         extra = (["--seed", str(a.seed)] if a.seed is not None else []) + (["--tf32", a.tf32] if a.tf32 else []) \
-            + (["--kit-hard"] if a.kit_hard else [])
+            + (["--kit-hard"] if a.kit_hard else []) + (["--whole-test"] if a.whole_test else [])
         bad = [rd for rd in a.run_dirs if subprocess.call([sys.executable, os.path.abspath(__file__), "--out-dir",
                                                            a.out_dir, *extra, rd]) != 0]
         print(f"EVAL_DELTA_DONE {len(a.run_dirs) - len(bad)}/{len(a.run_dirs)}", flush=True)
@@ -223,7 +227,8 @@ def main():
         tag = "__".join(rd.split(os.sep)[-2:])
         try:
             sfx = (f"_seed{a.seed}" if a.seed is not None else "") + (f"_tf32{a.tf32}" if a.tf32 else "")
-            one(rd, os.path.join(a.out_dir, tag + sfx), a.seed, None if a.tf32 is None else a.tf32 == "on", a.kit_hard)
+            one(rd, os.path.join(a.out_dir, tag + sfx), a.seed, None if a.tf32 is None else a.tf32 == "on", a.kit_hard,
+                a.whole_test)
         except Exception:
             traceback.print_exc()
             print("EVAL_DELTA_FAIL " + json.dumps({"run_dir": rd}), flush=True)
