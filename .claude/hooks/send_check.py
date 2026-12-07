@@ -658,8 +658,8 @@ def data_line(path):
 
 
 def resend_findings(tool_input, cwd):
-    """NOTES, never refusals: a png last sent with the same legend and data hash may be a cosmetic redraw, or one he
-    asked for (font, colour, marker): which, the files cannot tell (12-03 refusal of a redraw that added points)."""
+    """Notes for evaluate, never refusals: a png last sent with the same legend and data hash may be a restyle he asked
+    for (font, colour, marker) or an unchanged resend; the files cannot tell which (only the png bytes differ)."""
     last = {}
     try:
         for l in open(SENT_STATE):
@@ -729,6 +729,18 @@ def _labels_quote_ok(tool_input):
     overrides the check (a hook cannot see a session's env var, 2026-12-04)."""
     cap = " ".join(_captions(tool_input)).replace("\\n", "\n")
     for m in re.finditer(r'Labels changed:\s*["\u201c]([^"\u201d]{12,})["\u201d]', cap, re.I):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import plan
+        if plan.said_minute(m.group(1)):
+            return True
+    return False
+
+
+def _asked_again_ok(tool_input):
+    """A caption line 'Asked again: "<his words>"' whose words Joaquin typed (plan.said_minute, the search `site decide`
+    uses) lets an unchanged figure be sent again (2026-12-06, D857)."""
+    cap = " ".join(_captions(tool_input)).replace("\\n", "\n")
+    for m in re.finditer(r'Asked again:\s*["\u201c]([^"\u201d]{12,})["\u201d]', cap, re.I):
         sys.path.insert(0, os.path.join(ROOT, "tools"))
         import plan
         if plan.said_minute(m.group(1)):
@@ -996,7 +1008,8 @@ def evaluate(ev, terms, cwd):
     for p in sent_files(ti):
         p = p if os.path.isabs(p) else os.path.join(cwd, p)
         bad += [] if already_sent(p) else check(p, terms)
-    NOTES.extend(axes_findings(ti, cwd) + resend_findings(ti, cwd))
+    resent = [] if _asked_again_ok(ti) else resend_findings(ti, cwd)   # a note: an 'Asked again:' caption line (D857) silences it
+    NOTES.extend(axes_findings(ti, cwd))
     lg, shown = legend_findings(ti, cwd)
     lg += objective_findings(ti, cwd, NOTES)
     NOTES.extend(label_findings(ti, cwd) + changed_points_findings(ti, cwd))   # notes, never refusals (2026-12-04)
@@ -1005,6 +1018,7 @@ def evaluate(ev, terms, cwd):
              if not os.path.exists(p if os.path.isabs(p) else os.path.join(cwd, p))]
     fatal += [l for l in bad if "no sibling .pdf" in l]
     fatal += forbidden_figs(sent_files(ti))
+    NOTES.extend(resent)   # a note: the files cannot tell a restyle he asked for from an unchanged resend
     NOTES.extend(l for l in lg + bad if l not in fatal)
     if fatal:
         sys.stderr.write("send_check: " + "\n  ".join(fatal) + "\n")

@@ -194,6 +194,8 @@ for d in sys.argv[1:]:
 print("PEREV " + json.dumps(out))
 """
 NPZ = os.path.join(OUT, "perevent.npz")
+# a run keeps pool_row matching the bulk_test ratio on >98% of events: the design's pool_row check (rtol 1e-5)
+ROW_MATCH = 0.98
 STEM = {"ggtt": "ho_gg_tt", "qqtt": "ho_uu_tt", "gghh": "ho_gg_hh", "uugg": "ho_ee_uugg"}
 
 
@@ -213,7 +215,7 @@ def perevent():
     from analysis.common.readers import site_python
     L, _ = largest()
     dirs = sorted(d for v in L.values() for d in v.values())
-    got = site_python(PEREV, [f"$SCRATCH/zz_delta/{d}" for d in dirs], "PEREV", site="jeanzay", timeout=900, job=False)
+    got = site_python(PEREV, [f"$SCRATCH/zz_delta/{d}" for d in dirs], "PEREV", site="jeanzay", timeout=900, job=True)   # a CPU job, not the login node: the first call submits, a later one reads
     have = {}
     for d, b in got.items():
         z = np.load(io.BytesIO(base64.b64decode(b)))
@@ -258,7 +260,7 @@ def deltakin():
             ds = [L[(proc, a)][sd] for sd in (42, 43, 44)]
             pr, tr, rw = (np.concatenate([np.ravel(z[f"{d}/{k}"]) for d in ds]) for k in ("raw_pred", "raw_truth", "pool_row"))
             ok = np.isclose(tr, R[rw], rtol=1e-5)   # raw = the ratio (data.target_over_born divides the Born out)
-            assert ok.mean() > 0.98, f"{proc} {a}: pool_row matches the file's ratio on only {ok.mean():.3f}"
+            assert ok.mean() > ROW_MATCH, f"{proc} {a}: pool_row matches the file's ratio on only {ok.mean():.3f}"
             ev[a] = (pr * B[rw], tr * B[rw], rw)   # V = ratio x Born
         lnr = {a: np.log(np.abs(pr) / np.abs(tr)) for a, (pr, tr, rw) in ev.items()}
         allv = np.concatenate(list(lnr.values()))
