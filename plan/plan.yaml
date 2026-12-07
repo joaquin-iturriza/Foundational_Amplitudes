@@ -63577,6 +63577,11 @@ entries:
       @86626f581, design PASS 2026-12-07): classify MOVED (<1.43e-5) / BRACKETED (two trials above 2.27e-2 each >8.2e-5 or
       diverged) / FLAT; score the lowest-val trial (zng_collab_prelim.py collect), redraw zng_lr_search, zng_lr_curves_slim,
       zng_collab_lnratio_prelim and send'
+    33: 'Joaquin 2026-12-07: "What is being searched in those z+ng plots? That is an absurd plot of performance vs lr, I have
+      never seen anything like that, it''s not supposed to look like that". Answer what is searched (training.lr only, single
+      fidelity 2e5 steps, seed 42, val mu-MSE at the best checkpoint) and find why trials at nearly equal lr and the same
+      seed differ 1.3-2.4x (n>=2) and up to 180x, bimodal ~1e-9 / ~1e-7 (Z+1g): start from the facts in the 2026-12-07 hand-off
+      (GPU model per trial, allow_tf32 true in both base configs against D829, scatter also on one GPU model)'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -64118,6 +64123,12 @@ entries:
       if:
       - 'BRACKETED or FLAT: slim Z+4g best final, set redrawn'
       - 'MOVED to the new top edge: next decade designed'
+    33:
+      feeds: whether the Z+ng lr searches and the LLoCa vs slim comparison (D672 b, D792) can be read at one seed
+      if:
+      - 'run-to-run nondeterminism or a setting (TF32, GPU model) explains it: fix it at its source (config default / base
+        config), redesign the searches, ask Joaquin before rerunning'
+      - 'the scatter is the optimisation itself at this lr: show it with same-config repeats and say so with the figure'
   owner:
     agent: a1402fa6a3b65c037
     state: stopped
