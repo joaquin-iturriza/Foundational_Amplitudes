@@ -95460,3 +95460,6 @@ entries:
   - decision: D854
     clause: 'loop_r: investigate why the loop factor K fails on our pools and iterate on K until it works'
     step: 14
+  - decision: D854
+    clause: within the GPU budget
+    step: 14
