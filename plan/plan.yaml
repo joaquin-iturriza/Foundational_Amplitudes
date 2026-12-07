@@ -95298,3 +95298,6 @@ entries:
   - decision: D819
     clause: going to its matched test
     step: 2
+  - decision: D819
+    clause: 'loop_r: the proposed (V/B)/K one-loop target form (double logs'
+    step: 2
