@@ -80811,6 +80811,36 @@ entries:
       differ from ftLvbmsesrch only by name, DyHPO seed and parent path; the parent differs from L22 by its recipe, the pinned
       mask and TF32 off (D829, stated). Check 5 searched: ee_ddg, ddg_nlo, L22ddg, e+e- -> d d~ g, soft-gluon in results.tex,
       the entry''s evidence and dead ends, and site decisions; there is no earlier one-loop parent with this pool.'
+  - at: '2026-12-07T21:17:03+00:00'
+    question: 'Step 41, repair of the D820 NLL cells (Joaquin 2026-12-05 ''they need optimizing''; D844): 29 of the 30 runs
+      behind the sent figures uuddg_srch_curve and uuddg_nll5s42_{delta,kin_x_g,kin_dR_g}_d4..d8 trained and were scored with
+      masks 0/1 (log line ''built propagator masks for 0/1'', training and in-job eval, Jean Zay 2026-12-05 01:44-06:20; mask_audit.py
+      @61b999704 on both sites), though their configs set offshell_per_event and internal_mass_scalars on and the parent ltu_pre_vb_L22
+      trained with 5/5; the d8 fine-tune seeds 43, 44 ran 13:39-14:08 with 1/1, so that cell mixes inputs. Rerun the 29 from
+      their own config.yaml with the sidecar present (1/1), same HPs (each search''s selected best), same seeds, same test
+      events: do the scratch and fine-tuned curves and distributions change, and does the d8 fine-tune cell become one setup?'
+    prior: 'Sent figures from uuddg_read.py nll5_s42 (data/transfer_read_uuddg.npz) and the srch curve (data/uuddg_read.json):
+      scratch 0.556/0.383/0.0898/0.0277/0.0095, fine-tune 0.657/0.288/0.0834/0.0248/0.0074 at 10^2..10^4 (3-seed medians,
+      findings 2026-12-05T05:03 and 08:03); the D837 MSE arms trained with 1/1 (trial_0956 out_0.log on JZ), their CC test
+      reads 0/1 being re-read (FA-ccin2p3-7ece38dd). No earlier rerun with masks (grep mask/sidecar in plan and results.tex).'
+    measure: 'Per cell (arm x D_train): 3-seed median [min, max] of med|ln(|V_pred|/|V_true|)| on the 5000 test events, before
+      (0/1) and after (1/1); the |Delta| histograms and true-vs-predicted sum|V| in E_g/sqrt(s_hat) and min dR(g,q) at seed
+      42; every rerun''s log must show ''built propagator masks for 1/1'' in training and eval, else not read.'
+    check: 'The input moves the prediction: trial_0956''s step-0 validation is 2.446 with masks (JZ out_0.log) against 1.060
+      without (CC, FA-ccin2p3-3117c7bd log:188) on identical weights. Launch path unchanged: scripts/job_rerun_trial.sh, as
+      the 2026-12-05 seed reruns (FA-jeanzay-053e7900 COMPLETED, EVAL_DELTA_DONE 1/1).'
+    fixed: 'Every key of each run''s config.yaml (recipe, mixture pool, V/B target, parent ltu_pre_vb_L22 for the fine-tunes,
+      HETEROSC nll selection, steps 2816/4576/8000/16000/16000, the selected lr and batch, seed); only the sidecar''s presence
+      differs. No new HP search: the searches selected among 0/1 trials (named limitation).'
+    control: The same runs' 0/1 results, paired by cell and seed; the d8 fine-tune seeds 43/44 already at 1/1 (FA-jeanzay-053e7900,
+      -66efd56e) as the same-setup check for the d8 seed-42 rerun.
+    seeds: 42, 43, 44 per cell as before (Joaquin 2026-12-04 '1. 3 seeds please').
+    outcome: 'Per cell: after/before beyond the seed band (seed max/min of the larger cell) -> the sent figures are redrawn
+      and resent with Changed points and the transfer verdict re-read on the 1/1 runs; within the band -> figures redrawn
+      for one setup per cell, verdict unchanged. A rerun logging 0/1 is not read (load check bae8c947e refuses it).'
+    sources: 'band <- measured seed max/min (uuddg_read.py rule); seeds <- Joaquin 2026-12-04; setup <- D820 configs; budget
+      <- D844 (named work under 100 GPU-h): 29 runs at <= 0.35 h each measured on FA-jeanzay-8cd1107d (16000 steps, 05:58-06:18
+      incl. eval), <= 10 GPU-h.'
   step_waits:
     '30': FA-jeanzay-6663c983
     '31': FA-ccin2p3-7ece38dd FA-ccin2p3-fd99d5f0
