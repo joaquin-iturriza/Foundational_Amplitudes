@@ -639,7 +639,8 @@ def main():
                                 i, spool=os.path.join(plan.ENV["PLAN_ROOT"], "spool") if plan.ENV.get("PLAN_TEST") == "1"
                                 else sc_f.SPOOL))),
                             ("latex_pdfs_sent", lambda i: sc_f.latex_pdfs_sent(i)[0]),
-                            ("unsent_findings", unsent_findings)):
+                            ("unsent_findings", unsent_findings),
+                            ("post_compact_reads", lambda i: sc_f.post_compact_reads(i)[0])):
                 b = [] if sc_f.disabled("plan_check.py:" + cond, hooks) else f(inp)
                 if cond in ("result_table", "bare_acks"):     # a judgment (content, workflow): a note, never a refusal (2026-12-04)
                     plan.NOTES.extend(b)
