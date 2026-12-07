@@ -90091,6 +90091,48 @@ entries:
       ''reverse copy'', ''trained on g g'' (only l.20571 ''Open: the reverse direction''), decisions D623/D649/D632/D641/D727.
       Condition: the design text does not name the repo-review gate of 453f63d7e; submit only after that pass, as the owner
       stated.'
+  - at: '2026-12-07T17:37:03+00:00'
+    question: 'Step 3, Joaquin 2026-12-07 17:22 (''pick a measure of how close the kinematic distributions are to each other,
+      to find from the pretraining datasets the closest process to a given held out process and see if indeed the zero shot
+      distribution copies it? Find the closest true_target vs true_pretraining match, and the closest pred_target vs true_pretraining
+      match''): for each held-out probe of the six PID-vs-QN groups, which pretraining process is closest to its true distribution
+      (P_true), which to its zero-shot predicted one (P_pred), and is the prediction nearer a pretraining process than its
+      own truth?'
+    prior: 'results.tex sec:extrap-copy: per-event copy test (C_med, DlessIn on Daniel''s catalogue: t t~ Z copies 2.19 [2.00,2.40],
+      t t~ H 0.83 NO, reverse 0.71 NO) and mimic_kin''s TV lean D on 4 observables (2 of 40 extra-leg probes copy); both need
+      a chosen neighbour, none searches the whole pretraining set. results.tex l.20596-20713: nearest training process by
+      embedding cosine (representation, not distributions). Searched results.tex ''energy distance'', ''closest pretrain'',
+      ''closest training process'', ''nearest training'', plan, site decisions (mimic, closest, copy: D632, D641, D727). None
+      found that ranks every pretraining process by a distribution distance; this differs by searching all 1032 pretraining
+      processes and by our catalogue''s network (catalog_v4, QN and PID, seed 42).'
+    measure: 'analysis/extrap_explain/mimic_measure.py compute, one CPU job per group on Jean Zay (reads and pools there):
+      energy distance (Szekely-Rizzo U-statistic, 1000 events per sample) between event samples z = (sum m_f/sqrt(s), ln y_min,
+      ln t_min, ln|M|^2 - median), each coordinate over its std across the class''s pretraining events; candidates = the 1032
+      pretraining processes without alpha_s variants (catalog_v4_train.yaml, val pools), same final multiplicity and order.
+      Truth z from t, prediction z from q at the same events. Per probe: P_true = argmin E(true, P), P_pred = argmin E(pred,
+      P) per arm, E(pred,true), E(pred,P_true), noise E(true half A, true half B). Figure per group: E(pred, P_pred) against
+      E(pred, true), filled when P_pred = P_true. Wall: ~3 x ~400 cdists of 1000x1000 per probe at ~15 ms = ~20 s/probe, legs
+      168 probes ~1 h, + ~15 min pool loading: limit 3 h, 6 CPU jobs, no GPU.'
+    check: 'The measure is built to move with the amplitude: selftest (mimic_measure.py selftest) separates two equal 4D samples
+      (|E|<0.05) from a 0.5-sigma shift (E>0.2); on the existing reads the per-probe error med|q - t| spans 0.3 to above 3
+      across groups (interp_read.json), so E(pred, true) must rise with it (read in the output, Spearman reported). Validity
+      gate in the job: hard-region probes (H7E/H7c: a pretraining process at 6-20 TeV or a forward cut) must find their own
+      base process among the closest truths (rank reported); the read''s truth must equal the pool''s |M|^2 at pool_row (align_max
+      < 1e-4).'
+    fixed: 'Network and reads as read for the PID-vs-QN figures (seed 42, trial_1333 v4_qn and v4_pid, test split); events:
+      the same 1000 per probe for truth and both arms; candidates'' 1000 val events fixed by seed 0; feature scale per class
+      fixed from the candidates alone.'
+    control: 'The truth itself: P_true and E(true, P_true) are the reference each prediction is read against (the prediction''s
+      own truth on the same events); the noise floor E between two disjoint truth subsamples of the probe.'
+    seeds: Network seed 42 only, the reads the PID-vs-QN figures used (the 43/44 reads are not on disk in interp_read.json's
+      list); subsample seed 0.
+    outcome: 'Copying: P_pred differs from P_true and E(pred, P_pred) < E(pred, true) beyond the noise floor (points below
+      y = x, open), or P_pred = P_true and E(pred, P_true) < E(true, P_true) (pulled to the truth''s closest). No copying:
+      E(pred, true) < E(pred, P_pred) (above y = x). Per group the fractions below y = x per arm are reported; hard-region
+      self-match failing means the measure does not identify processes and the figure is not sent.'
+    sources: Joaquin 2026-12-07 17:22 (the two matches); D632 (the question); noise floor <- a measured spread (two disjoint
+      subsamples of the same truth); 1000 events <- cost (cdist time), stated; no threshold beyond y = x (the boundary of
+      'closer to a pretraining process than to its own truth').
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
