@@ -31368,7 +31368,8 @@ entries:
       final setup removes the overlap deficit (overlap classes 1.02-1.12; its residual is a small excess, largest double soft
       +12% for final A).'
   step_waits:
-    '27': FA-ccin2p3-dd42a255
+    '27': agent adb32d0a87abe9509 (repo-reviewer of tools/kit_mc_madgraph.py ycutspecs/delta_hist), then metrics rerun on
+      CC and the step-27 figures
     '28': FA-jeanzay-b98fa237 FA-jeanzay-fea9296d
   handoff:
     state: '2026-12-05 ~14:30 CET, owner a1c9c765f387e8c9b closing near 290k context (`python3 tools/plan.py show kit_benchmark`).
@@ -39388,7 +39389,7 @@ entries:
     checked_by: a231e1dbc622d6179
     checked_at: '2026-12-04T13:40:31+00:00'
   step_waits_at:
-    '27': '2026-12-06T23:51:35+00:00'
+    '27': '2026-12-07T01:19:40+00:00'
     '29': '2026-12-07T00:39:04+00:00'
     '31': '2026-12-04T17:55:25+00:00'
     '32': '2026-12-05T19:20:33+00:00'
