@@ -75728,7 +75728,7 @@ entries:
     decision: D844
   owner:
     agent: ab3009eb8f384741d
-    state: working
+    state: closed
     since: '2026-12-07T17:25:11+00:00'
     state_at: '2026-12-07T18:11:27.420000+00:00'
     context: 196088
@@ -82167,40 +82167,32 @@ entries:
       2026-12-06) as the target does. Design (iii) outcome met -> next: the step-40 training design (ltu_pre_vb_L22 pools
       + ee_ddg_nlo on V/B, MSE fine-tunes to u u~ -> d d~ g at D_train 10^2..10^3 against the L22 fine-tune and scratch).'
   handoff:
-    state: '2026-12-07 (owner a6fbdac5672ced92b, closing at ~255k on the main session''s ask). Nothing submitted: both submit
-      attempts of mine were refused by submit_guard (design FIX, placement), `site runs --project FA` lists no run of loop_transfer_uudd
-      from 2026-12-07. Step 39b and the step-40 generation share one design recorded 2026-12-07T16:16, sent back by the design-reviewer
-      (`python3 tools/plan.py show loop_transfer_uudd`, latest design): (1) read the zero-shot after the parent''s own best
-      constant shift, med|ln(Vp/Vt) - med ln(Vp/Vt)|, against the constant''s 0.628, raw med|ln| and level share beside it,
-      citing docs/results.tex ~1527-2069 (level/shape split); (2) a paired bootstrap over the 5000 test events (parent shifted
-      read minus constant) as the band; the ''soft-decile rise partly present'' condition needs a sourced number or goes;
-      (3) the parent''s own per-process test errors need no GPU eval: runs/ltu_pre_vb_L22/trial_0000/sigma_stage/preds_test.npz
-      on CC (25000 rows, process_id, raw_pred, raw_truth; final post-sigma model; read 2026-12-07 with site run) read in a
-      CPU job. Part (iii), the generation, passed on its own (same reviewer verdict, `python3 tools/plan.py show loop_transfer_uudd`).
-      Next owner: revise once with these and re-run the design-reviewer, then submit after site pick: (a) the zero-shot, scripts/job_eval_delta.sh
-      --interactive with args ''--zero-shot runs/ltumk_shstd_ftLvbmsesrch_uubar_ddbarg_qcdborn_nlo_d4/trial_0956'' (tools/eval_delta.py
-      --zero-shot @f2f4f53b9, never run yet; its val_loss_rebuilt must equal the logged step-0 2.446273, trial_0956 out_0.log:178;
-      output tag <tag>_zs under SCRATCH/zz_delta, read by uuddg_read.py collect/profile with that tag); (b) the generation
-      probe, scripts/job_ltu_qcd_pools.sh with env LTU_SPEC=recipes/ltu_eeddg_pools_probe.yaml (@c95e7ba7a), then the full
-      pool with LTU_SPEC=recipes/ltu_eeddg_pools.yaml and LTU_VOB=''ee_ddg_nlo:25-1000:<sampling tag>'' (tag form not checked
-      against scripts/job_vob_born.sh). Parent per-process validation curves: runs/ltu_pre_vb_L22/trial_0000/plots_0/per_process_metrics.json
-      (proc_val_losses_no_reg, 100 points every 640 steps; read 2026-12-07 with site run; not checked whether well trained).
-      Parent pools are flat (runs/ltu_pre_vb_L22/trial_0000/out_0.log:7-11; recipes/ltu_mk_L22.yaml:5 has no virt_mixture)
-      while recipes/ltu_eeddg_pools.yaml takes the target''s mixture: name it in the step-40 training design. tests/test_eval_delta_kit_hard.py:
-      2 failures at tools/eval_delta.py:49 (kit_hard_pool, stub lambda signature), not from f2f4f53b9 (edits below line 75),
-      not fixed. Redraw for Joaquin 2026-12-07 16:13 moved to a worker by the main session; uuddg_read.py nll5 @1db4b2fec
-      (specs 7d4c1e6ee) draws figs_uuddg/uuddg_nll5_* (searched NLL arms only, 5 D_train, 3 seeds; delta and kin pool the
-      three seeds; delta on Rice-rule log bins, 3x2 panels with the legend cell); none sent, no captions; kin figures at 1db4b2fec
-      not looked at.'
-    decisions: 'Joaquin''s: D844, D837/D840, D102 sizes, mixture (2026-12-04 ''the data sampling is (or should be) more complicated
-      than that''). Mine: zero-shot as a 0-step fine-tune through the child''s config (the fine-tune''s exact start; re-justify);
-      ee_ddg pool on the target''s mixture rather than the parent''s flat sampling (re-justify); one child (d4 trial_0956)
-      for a D-independent zero-shot (parent_shared stats, same test set at every D).'
-    ruled_out: 'a GPU eval_delta of the parent for its own test errors (design reviewer: sigma_stage preds suffice)'
-    running: none
-    files: tools/eval_delta.py (--zero-shot), mg5_pipeline_final.py ee_ddg_nlo born_tree, recipes/ltu_eeddg_pools.yaml, recipes/ltu_eeddg_pools_probe.yaml,
-      analysis/loop_transfer_uudd/uuddg_read.py (nll5), tools/plot.py (panels step histograms, truepred ratio 'data')
-    written: '2026-12-07T16:25:55+00:00'
+    state: '2026-12-07 ~20:45 CET (owner ab3009eb8f384741d, closing near 200k on the main session''s ask). Step 32 (corner
+      plot, D876) DONE and sent: analysis/loop_transfer_uudd/stu_corner.py @2b09cd04c, data/stu_corner.npz+json (committed),
+      figs_uuddg/uuddg_stu_corner.png; finding 2026-12-07 ~19:40 (target V/B median -1.67, tail to -132; V/B-U median 12.0,
+      at the top-pair level 8-14, not u u~ -> d d~ 2.4). Step 30: full ee_ddg_nlo pool FA-ccin2p3-17c4814b COMPLETED, all
+      checks passed (log:65-72; finding ~20:15); coverage FA-ccin2p3-08983941 matches the target pool quantile by quantile
+      (finding ~20:40). Step 30''s next action is the step-40 TRAINING DESIGN (not started): parent = ltu_pre_vb_L22 pools
+      (recipes/ltu_mk_L22.yaml) + ee_ddg_nlo (recipes/ltu_eeddg_pools.yaml, mixture _smix, while the L22 pools are flat: name
+      this in the design), V/B with ee_uu kept on R as sweep/sweep_config_ltu_pre_vb_L22.yaml:77-80, then MSE fine-tune searches
+      to u u~ -> d d~ g at D_train 10^2, 10^2.5, 10^3 against the existing L22 MSE fine-tune (ftLvbmsesrch) and scratch MSE
+      (scrvbmsesrch), 3 seeds as data/uuddg_read.json; plan design + design-reviewer, then site pick. Step 31: FA-ccin2p3-2a7906e8
+      OOM at 2G; rerun FA-ccin2p3-29d890fb (16G, training.increment_steps=1) FAILED with a traceback (E22275); a mechanical-worker
+      (agent a1fd4c58f31aa7638) is triaging, fixing, resubmitting and acking E22275 and re-waiting step 31 on the new id;
+      read its report. Step 31''s read when it completes: site logs <id> -n 100000 | grep ''step 0'' against 2.446273 (trial_0956
+      out_0.log:178) and the eval_delta rebuild 1.046: per the previous hand-off, 2.446 -> eval_delta zero-shot path wrong
+      (suspect warm_start skipping parent_shared, experiment.py:2124), ~1.046 -> CC''s parent copy or site differs from the
+      fine-tune''s start.'
+    decisions: 'Joaquin''s: D876 (corner plot), D844, D102 sizes, mixture (2026-12-04). Mine: U in the corner = loop_factor
+      U with the V/B-U runs'' flags (forward true, soft_x0 0.7; grep of sweep configs with target_loop_subtract U), the target''s
+      colour from its cc_born sidecar; corner on test pools (5000 each); one 5x5 lower-triangle figure (figure-style''s 2-column
+      rule broken because a corner plot is what was asked; _ps_scaled). Step 31 rerun with training.increment_steps=1 (T_max
+      1, base_experiment.py:902-913) and 16G (sacct MaxRSS 2.09G at 2G).'
+    ruled_out: none new
+    running: FA-ccin2p3-29d890fb's replacement (the worker's new id, step 31); none else
+    files: analysis/loop_transfer_uudd/stu_corner.py, analysis/loop_transfer_uudd/pool_coverage.py (--name), data/stu_corner.*,
+      data/pool_coverage_smix.json, recipes/ltu_eeddg_pools.yaml, recipes/ltu_mk_L22.yaml, sweep/sweep_config_ltu_pre_vb_L22.yaml
+    written: '2026-12-07T18:13:36+00:00'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
