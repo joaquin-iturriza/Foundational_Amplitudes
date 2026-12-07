@@ -80351,6 +80351,24 @@ entries:
       is (or should be) more complicated than that''; cost <- budget D824/D825: 1 eval x 0.3 h on CC''s interactive V100s
       (0.3 GPU-h), one CPU read job; generation CPU only on CC (probe 15 min, full pool 0.5 h on 8 cores as measured for the
       target pool: 8 min wall, 4.1 ms/point, 3 h limit as job_ltu_qcd_pools.sh), disk 12 MB'
+    fix_at: '2026-12-07T16:41:36+00:00'
+    fix: 'Parts (i) and (iii) hold: the shorth constant is right (best_k is the midpoint of the shortest half, self-checked
+      against the median and k+-0.5), and the zero-shot assert in tools/eval_delta.py @f522a3d35 checks the rebuilt step-0
+      validation against the child''s logged 2.446273 at rel 1e-3. One thing fails, in part (ii) (check 15, readout shown
+      written, and check 2): the pooled validation mu-MSE curve the design reads does not exist for this parent. Read on CC
+      2026-12-07: SWEEP_DIR has no ltu_pre_vb_L22 directory and no *L22* sweep, so there is no trial result file and no val_mse_curve.
+      runs/ltu_pre_vb_L22/trial_0000 holds only config.yaml, out_0.log, train_steps.npz (step, grad_norm, loss, lr), plots_0/per_process_metrics.json
+      (no MSE key) and one checkpoint, models/model_run0_best.pt.gz. out_0.log has the MSE (prepd) only once, at the end (lines
+      409-433). The sibling pretrainings of the 2026-12-02 finding ran as sweep trials and so had the curve; this parent did
+      not. uuddg_zeroshot.py parent finds no result file, sets rr={}, and silently skips the mu-MSE figure and diagnostics
+      (the ''if mse:'' branch), so the outcome''s ''mu-MSE rising after its minimum'' condition could never fire. Fix: (a)
+      make the reader fail when val_mse_curve is missing, not skip it; (b) choose a source that exists and record it in a
+      new design. With one checkpoint the curve cannot be rebuilt by re-evaluation, so the remaining options are: a rerun
+      of the parent''s exact config.yaml that logs the per-validation mu-MSE (about 3.7 GPU-h on a V100 at the siblings''
+      0.203 s/step over 64000 steps, inside the budget, and what the outcome''s NO branch would lead to anyway), or reading
+      only what exists (per-process NLL curves, the final val/test MSE (prepd) from out_0.log against the siblings'' final
+      and minimum mu-MSE from data/train_curves.json) and saying the mu-MSE rise cannot be judged for this parent. Minor:
+      control and sources still give the constant as 0.628 while the measure now uses the shorth 0.624; use one number.'
   step_waits:
     '30': agent adba8da8545fca302 (design-reviewer)
     '31': agent adba8da8545fca302 (design-reviewer)
