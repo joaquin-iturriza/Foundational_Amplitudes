@@ -28634,12 +28634,6 @@ entries:
       -> t t~ virtual with FT vs SCR-A2 vs V/B per D after the asym_sd fix (steps 24/35), the threshold scan sigma(sqrt s)
       at LO and NLO (step 4, slide 11 one-loop part), the KIT package (D573/D574) and the serve cost (step 33); then set done_when
       and notes_ref and close the entry.'
-    33: 'Step 33 (D786, D805/D828; design PASSED 2026-12-07; CPU check FA-jeanzay-f8c1dede PASSED after the tree_r repair
-      @d42fea0e8): T_U = V/B - U fine-tune from parent T (runs/data_saving/dsave_parent_heldout_kittt_final4, R) through fine_tune.target_switch=vbsu:
-      scripts/job_kit.sh kit_ee_tt__virt_finite 100000 1831 A_ft training.lr=1.114e-2 tag=final_slim_heldouttt_vbsu data.target_over_born=true
-      data.target_over_born_tree_r=true data.target_loop_subtract=U fine_tune.target_switch=vbsu, KIT_PARENT=runs/data_saving/dsave_parent_heldout_kittt_final4,
-      KIT_SELECT=config, --time 01:30:00, 1 job on Jean Zay, target 0.3 h; read as step 30 (kit_zoom collect/versus vs LLoCa
-      scratch, kit_zoom kept vs hp1986) beside the R fine-tune and step 32''s best'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -31590,8 +31584,7 @@ entries:
       better), threshold 2.1e-6, Sudakov 0.020 (all beyond the bars). Against T_U from scratch (step 29): core 1.14x (within
       1.23), threshold 0.87, Sudakov 1.30 (level): pretraining on R costs nothing on T_U, unlike on R (2.8x core). Which target
       is the final setup''s t t~ fine-tuning test goes to Joaquin.'
-  step_waits:
-    '33': FA-ccin2p3-e68265bd
+  step_waits: {}
   handoff:
     state: '2026-12-07 ~10:00 CET, owner a92e29d30aefdabe2 closing at the context line. Step 30 READ (findings 2026-12-07
       ~09:45 and ~11:00): t t~ R fine-tune FA-jeanzay-ebdcda8d NO in the bulk (median |ln| core 9.4e-4 vs LLoCa scratch 1.9e-4,
@@ -39819,12 +39812,6 @@ entries:
       if:
       - 'every finished step written up and verify_claims passes: plan check + plan ref + plan done'
       - 'a step''s numbers do not reproduce from a committed tool: fix the tool or re-read under REREAD, then write'
-    33:
-      feeds: 'D786: is the final setup still good on the benchmark''s fine-tuning tests (t t~), on the loop target D805/D828
-        approve'
-      if:
-      - 'level or better: report both arms, the target choice to Joaquin'
-      - 'worse beyond a bar: the 8-trial lr-only search at this target, then read again'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
