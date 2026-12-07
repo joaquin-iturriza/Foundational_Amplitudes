@@ -90220,6 +90220,31 @@ entries:
       same truth); y = x <- the boundary of 'closer to a pretraining process than to its own truth'; 1000/4000 events and
       k = 16 <- cost and the kNN fit's bias-variance, checked by the noise floor; D(.,.) <- the repo's shape error med|Delta
       - med Delta| (CLAUDE.md results metric without the level).
+    fix_at: '2026-12-07T17:45:06+00:00'
+    fix: 'Second review (design 2026-12-07T17:43, code 1f568230c). Fixed since the first review: amplitude shapes are now
+      compared at the probe''s own events, so the sampler no longer decides the ranking (first review''s 2a and 16); runner-up
+      gap and ties reported; prior names mimic_kin''s t t~ Z detection and why this departs; the timing job is the batch''s
+      first job (check 15 as a plan). Two items remain.
+
+      (2) No number on existing data yet. The copy control is near-circular: the pseudo-prediction is the 2nd candidate''s
+      kNN shape refitted on the probe''s events (compute, lines 178-182), and D compares against that same kNN shape. So it
+      tests the pipeline, not whether a real distribution difference is seen. The checks that do test the measure on real
+      processes are the hard-region base_rank (a pretraining process at 6-20 TeV or past a cut must find itself) and the Spearman
+      of D(pred,true) with med|q-t|. Neither has a number: the timing job (Jean Zay 1440324) is not in the queue, and $SCRATCH/mimic_measure_timing_hard.json
+      does not exist on Jean Zay (read 2026-12-07). Fix: put into check the timing job''s base_rank of each of the 3 hard
+      probes with its D gap to rank 0 against that probe''s noise floor, the copy control''s found/below counts, coverage
+      and seconds per probe. Then the measure is shown, not asserted.
+
+      (4) The gate''s bars have no numbers and no sources: ''find its candidate in most probes'', ''rank their base near the
+      top''. Give numbers that follow from the definitions or from measured noise. For example: the base is rank 0, or within
+      the probe''s two-halves noise floor of rank 0, on every hard probe read; the copy control finds its candidate on every
+      probe whose runner-up gap exceeds the noise floor. Name in sources what sets each number, and state what happens when
+      a bar fails (the measure is revised, which way).
+
+      Everything else holds: 0, 1 (truth at the same events), 3 (one seed, D641/D727; per-probe noise floor), 5 (searched
+      energy distance, closest pretrain/training, nearest training, mimic, Wasserstein; decisions D632, D641, D727, D877),
+      6, 7 (both matches of D877), 8, 16 (matched events remove the sampler), 9-14 and 17-19 not applicable. Once the timing
+      job''s numbers are in check and the gate has numeric sourced bars, this should pass.'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
