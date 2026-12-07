@@ -75027,6 +75027,7 @@ entries:
     or data; at n=4 the median error is smooth in lr and only the MSE scatters.'
   blocks: submitting arm B's 11 runs
   blocks_steps: *id002
+  checked_until: '2026-12-07T22:16:46+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
