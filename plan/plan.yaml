@@ -80938,6 +80938,21 @@ entries:
     sources: band <- measured seed max/min (uuddg_read.py rule, D820 design 2026-12-05 00:32); seeds <- Joaquin 2026-12-04
       '1. 3 seeds please'; setup <- D820; TF32 off <- D829; budget <- D844 (named work under 100 GPU-h).
     cells: 'arm: scrvb, ftLvb; D_train: 10^2, 10^2.5, 10^3, 10^3.5, 10^4; seed: 42, 43, 44'
+    fix_at: '2026-12-07T21:41:59+00:00'
+    fix: 'All five points of the 21:19 FIX are addressed (keys and TF32 listed; parent now on Jean Zay, runs/ltu_pre_vb_L22/trial_0000/models/model_run0_best.pt.gz,
+      read 2026-12-07; sidecar on JZ 403852 B; disk and per-step-count walls stated; sec:uuddg-mse and the MSE audit in the
+      prior; outcome a repair; count 30). Checks 2 (1.060 at 0/1 in FA-ccin2p3-3117c7bd vs 2.446 at 1/1; MSE bests 0.80-1.12x)
+      and 3 (3 seeds, D820 band) hold, and the configs diff from 5e90c1944 only in sweep_name and cluster.time. One point
+      fails. Checks 12/3/18, the search procedure is not D820''s: the D820 design (2026-12-05 00:32, outcome (c)) widened
+      any search whose best lies in the 10% edge zone of the log-lr window, adding 8 trials over [c/10,10c] (D792). Its (d)
+      sent a collapsed cell to Joaquin with its curve. The repair says every cell is the setup D820 asked for, but it drops
+      (c) and (d) for d4-d7. At d8 it replaces ''8 in [c/3,3c], then 8 widened because the best sat at the top'' with 16 trials
+      in [c/10,10c] from the start, a different search from its siblings. The masks change what the fine-tune''s parent sees,
+      so the bests can move, and a d4-d7 best landing on the edge would be read unextended. Fix: carry D820''s rules (c) and
+      (d) to the ten repaired searches as written. Simplest: all ten at 8 trials in [c/3,3c] with the D820 seeds, then (c)
+      on any edge cell, d8 included. If you keep d8 widened from the start, give the reason and still apply (c) to d4-d7.
+      Add the worst case of (c) (8 more trials on each edge search, about 0.5M steps, ~12 GPU-h if all eight d4-d7 searches
+      hit the edge) to the GPU-h ceiling, which stays under D844''s 100.'
   step_waits:
     '30': FA-jeanzay-6663c983
     '31': FA-ccin2p3-7ece38dd FA-ccin2p3-fd99d5f0
