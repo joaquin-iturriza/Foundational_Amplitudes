@@ -31473,6 +31473,26 @@ entries:
       --cpus-per-task, and the in-memory 1411-pool train split is ~1.41e7 events (10 GB at 1.13e7 in r4, script comment line
       33). Repair keeping the setup: resubmit with --hdr=--cpus-per-task=10 (a V100 node''s per-GPU share), new tag kittt_final4
       (final3''s dir exists).'
+  - at: '2026-12-07T07:57:11+00:00'
+    text: '2026-12-07 ~09:45 step 30 t t~ READ (E21920 acked). Fine-tune of KIT e+e- -> t t~ finite one-loop virtual from
+      held-out t t~ parent T (FA-jeanzay-bf5501a1, dsave_parent_heldout_kittt_final4) at the final setup: FA-jeanzay-ebdcda8d,
+      KIT_DONE rc=0, parent_shared stats (mean -3.328 sigma 5.474), 0.19 h training (target 0.5 h). Blow-up rule (tools/kit_curves.py
+      raw/rawjumps -> rerun_final/kit_curves_ft_tt_raw.json): CLEAN, a warm-up jump at eval 3, val+train > 5x at evals 8-11,
+      recovered, best val eval 101/102. kit_zoom collect on JZ (ccj_d18bf8dfdea8) -> rerun_final/kit_zoom_final_ft_tt.json;
+      versus (ref LLoCa from scratch softpair, kit_zoom_refs_maitre.json) -> rerun_final/finalft_tt_vs_maitre.json; figures
+      analysis/kit_benchmark/figs/rerun_final/ft_tt/finalft_tt_ee_tt_virt_finite_{threshold_beta,sudakov_sqrts,bulk_beta}.png.
+      Median |ln(V_pred/V_true)|, final ft / LLoCa scratch (R): core 9.37e-4 vs 1.93e-4 (4.86), bulk 9.42e-4 vs 1.95e-4 (4.82),
+      deepest threshold beta 1.3e-4 7.56 vs 7.16 (1.06), Sudakov 44.7 TeV 5.62 vs 1.90 (2.96). Beside: final scratch (step
+      26 final A) 2.67e-4 / 7.31 / 1.56, LLoCa factor 5.53e-4 / 0.351 / 0.373; R_ft = ft / final scratch core 3.5, threshold
+      1.03, Sudakov 3.6. Log-MSE (log10) against hp1986''s kept evaluate.py scores (kit_fig_A_hpo_ftsearch.json ..._hpo_ftr5own_search),
+      ours pooled from kit_zoom''s 0.2-decade bins by n (threshold strata exact on decade edges; Sudakov strata approximate,
+      bins 1585-6310 / 6310-15850 / 15850-63100 GeV): bulk 4.26e-7 vs 2.76e-8 (15.4x, bar 2.32: WORSE); threshold 1e-4..1e-3
+      8.40 vs 7.68 (1.09), 1e-3..1e-2 3.63 vs 3.16, 1e-2..0.1 0.84 vs 0.612, 0.1..0.2 0.0351 vs 0.0084 (4.2x, bar 9.95), Sudakov
+      ~0.162 vs 0.306, ~2.30 vs 1.70, ~5.17 vs 2.78 (all level under 9.95). Verdict per the passed design: NO, worse in the
+      bulk (median |ln| core 4.9x beyond 1.23; log-MSE bulk 15x beyond 2.32), level at the limits. The q q~ g fine-tunes showed
+      the same bulk cost against their own scratch (2.0x / 2.8x) but beat the Maitre ft. Next per the design''s NO branch:
+      the fine-tune lr''s 8-trial lr-only DyHPO search for t t~, then read again. The log-MSE stratum pooling is an inline
+      computation, not yet a committed tool.'
   step_waits:
     '30': FA-jeanzay-ebdcda8d
     '31': FA-jeanzay-a24d4a5e
