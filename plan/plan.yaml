@@ -87313,6 +87313,7 @@ entries:
     done: 2d2d53535
   blocks: nothing
   blocks_steps: *id003
+  checked_until: '2026-12-07T22:16:48+00:00'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
