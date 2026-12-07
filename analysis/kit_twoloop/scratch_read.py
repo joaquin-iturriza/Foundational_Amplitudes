@@ -4,6 +4,7 @@ D_train, the 8-trial search's best trial (lowest val_loss_no_reg) and its per-ev
     python3 analysis/kit_twoloop/scratch_read.py best                       # local: sweeps_local/ho2_scr_*
     python analysis/kit_twoloop/scratch_read.py collect <zz_delta dir> ...  # on the site (site run): one SCRREAD line each
     python analysis/kit_twoloop/scratch_read.py collect_hard <zz_delta_hard dir> ...  # the same per hard_test stratum (HARDREAD)
+    python3 analysis/kit_twoloop/scratch_read.py hard                       # per hard_test stratum figure from OUT/hard/*.jsonl
     python3 analysis/kit_twoloop/scratch_read.py perevent / deltakin        # largest-D per-event reads (Jean Zay), delta and kinematic figures
 
 Outputs hold KIT's confidential values (D808/D809): `best` writes under backups/ (gitignored), `collect` only prints.
@@ -123,12 +124,12 @@ ARMS = {"scr": {"label": "from scratch", "color": "grey", "marker": "o"},
 DODGE = {"scr": 0.92, "ftT": 0.97, "ftTL": 1.03, "ftTLL": 1.08}   # x offsets so the bars of one D do not overlap
 
 
-def cells(key="med_abs_ln"):
+def cells(key="med_abs_ln", files="*.jsonl"):
     """{(process, arm, D): {seed: med|ln|}} from every SCRREAD line under OUT, and {(process, D): {seed: ...}} of arm 2
     from the seed-43 tree parent (dirs _rerunp43s<seed>). Scratch of a grid-ordered file counts only its _perm runs.
-    key="dir": the run's eval directory name instead of its med|ln|."""
+    key="dir": the run's eval directory name instead of its med|ln|; files="hard/*.jsonl", key="strata": the HARDREAD lines."""
     C, P = {}, {}
-    for f in sorted(glob.glob(os.path.join(OUT, "*.jsonl"))):
+    for f in sorted(glob.glob(os.path.join(OUT, files))):
         for ln in open(f):
             d = json.loads(ln.split(" ", 1)[1])
             m = re.match(r"ho2_(scr|ftT|ftTL|ftTLL)_(\w+?)_n(\d+)(_perm)?__trial_\d+(?:_reruns?(4[34])b?|_rerunp43s(4[234]))?$",
@@ -285,6 +286,54 @@ def deltakin():
         print("DK " + json.dumps({"process": proc, "D": Dmax[proc], "pooled_med_abs_ln": lnr_m}))
 
 
+def _centre(st):
+    """A hard_test stratum's position on its singular variable: the geometric centre of its bin, or its one value."""
+    v = [float(t) for t in re.findall(r"\d[\d.e-]*", st.split("_", 2)[-1])]
+    return float(np.sqrt(np.prod(v))) if len(v) == 2 else v[-1]
+
+
+HARD = [("ggtt", "", r"$\beta=\sqrt{1-4m_t^2/s}$"), ("qqtt", "", r"$\beta=\sqrt{1-4m_t^2/s}$"),
+        ("gghh", "top_threshold", r"$D_{\rm train}$"), ("uugg", "soft_x", r"$x=2E_g/\sqrt{s}$"),
+        ("uugg", "coll_qg", r"$y=s_{qg}/s$"), ("uugg", "coll_gg", r"$y=s_{gg}/s$"), ("uugg", "azimuth_gg", r"$y=s_{gg}/s$")]
+
+
+def hard():
+    """Per hard_test stratum med|ln| of every arm (3-seed median, [min, max] bar), at each target's largest D_train
+    against the stratum's singular variable (_centre); g g -> H H's one stratum with a Born (top threshold) against
+    D_train. From the HARDREAD lines saved under OUT/hard/ (gitignored, D809); every cell printed (stdout only)."""
+    C, _ = cells("strata", "hard/*.jsonl")
+    Dmax = {p: max(D for (q, _, D) in C if q == p) for p in {q for q, _, _ in C}}
+    recs = []
+    for (proc, arm, D), v in sorted(C.items()):
+        for st in sorted(next(iter(v.values()))):
+            y = np.array([s[st]["med_abs_ln"] for s in v.values()])
+            ws = [s[st]["wrong_sign"] for s in v.values()]
+            print("HCELL " + json.dumps({"process": proc, "arm": arm, "D": D, "stratum": st, "seeds": sorted(v),
+                                         "median": float(np.median(y)), "min": float(y.min()), "max": float(y.max()),
+                                         "wrong_sign_median": float(np.median(ws)), "n": v[min(v)][st]["n"]}))
+            for i, (p, pre, _) in enumerate(HARD):
+                if p != proc or not st.startswith(pre) or len(v) != 3:
+                    continue
+                if proc == "gghh":
+                    x = D * DODGE[arm]
+                elif D == Dmax[proc]:
+                    x = _centre(st) * DODGE[arm]
+                else:
+                    continue
+                med = float(np.median(y))
+                recs.append({"panel": i, "arm": arm, "x": x, "y": med, "yerr": [med - y.min(), y.max() - med]})
+    lab = dict(PROC)
+    arms = {a: dict(st, line="") for a, st in ARMS.items() if any(r["arm"] == a for r in recs)}
+    spec = {"kind": "panels", "out": os.path.join(OUT, "hard_medln"), "records": recs, "xscale": "log",
+            "yscale": "log", "sharey": False, "ncols": 4, "legend": "center",
+            "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
+            "panels": [{"label": lab[p], "xlabel": xl} for p, _, xl in HARD], "panel_loc": "lower left", "arms": arms}
+    path = os.path.join(OUT, "hard_medln.spec.json")
+    json.dump(spec, open(path, "w"), indent=1)
+    sys.stdout.flush()
+    os.execv(sys.executable, [sys.executable, os.path.join(ROOT, "tools", "plot.py"), path])
+
+
 def _draw(spec, base):
     import subprocess
     json.dump(spec, open(base + ".spec.json", "w"))
@@ -302,6 +351,8 @@ if __name__ == "__main__":
         plot()
     elif sys.argv[1:2] == ["transfer"]:
         transfer()
+    elif sys.argv[1:2] == ["hard"]:
+        hard()
     elif sys.argv[1:2] == ["perevent"]:
         perevent()
     elif sys.argv[1:2] == ["deltakin"]:
