@@ -38693,6 +38693,20 @@ entries:
     sources: bar b <- measured run-to-run spread, tools/kit_zoom.py spread @0abf74c60; protocol B and its B_bulk control <-
       D575 and step 26's design; comparison against the LLoCa factor <- D786/step 29 (D805, D828); one seed <- D315; budget
       <- D824
+    passed_at: '2026-12-07T03:25:05+00:00'
+    reviewer: 'Protocol-B pairs of T_U=V/B-U and V/(B K_L), t t~ virtual, 4 runs on Jean Zay. Control B_bulk matched (same
+      start, 3000 steps, lr 0.0205846, restart; only hard points and their validation share differ, as D575/step 26). Check
+      2 confirmed in rerun_final/kit_zoom_final_B.json (slim R threshold 7.27->1.55, R 0.21; Sudakov 1.57->1.00) and kit_zoom_maitre_B_tt.json
+      (LLoCa factor lnmed threshold 0.299->2.29e-4, Sudakov 0.317->4.45e-4). Check 3: bar 4.24 hard / 1.23 core from tools/kit_zoom.py
+      spread (kit_zoom_spread.json), one seed per D315 as sibling steps 26-31; step 26 effect 4.7x and LLoCa 1300x stand above
+      it. Stage-1 config.yaml on JZ read: HETEROSC, allow_tf32 false, float64, batch 16384, lr 0.0205846, target_loop_subtract
+      U, target_stats parent; targets approved D805/D828; budget 2-8 GPU-h under JZ 10 and D824. Disk: run dir 26 MB, fswork
+      4.8T free; t t~ hard pool not yet cached on JZ, kit_hardps.py writes it atomically (uuid tmp + os.replace) so concurrent
+      builds are safe. CPU check per arm (job_kit_cpucheck.sh CHECK=B @c1e79f8b5) is the D395 launch-path check, its pass
+      lines named. Running JZ jobs 7d295d72/bc28e710 are step 28 A_ft, not this batch. Searched: vbsu, vbkl, final_slimB,
+      target_loop_subtract, target_loop_line, protocol B / protocol-B, V/(B K, loop_r in docs/results.tex (sec:kit-protB only,
+      slim R and LLoCa), plan show kit_benchmark and loop_r, site decisions (D575, D786, D790, D805, D806, D807, D824, D828,
+      D829): no protocol-B run of a loop_r target exists.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
