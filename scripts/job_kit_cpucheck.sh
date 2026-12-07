@@ -19,13 +19,18 @@ case "$CHECK" in
        F="kit_ee_tt__virt_finite 2000 2 A_ft"; T=zz_cpucheck_ftfinal7 ;;
   qqg) P="finale base=defaults recipe=recipes/transfer_finale_kit_heldout_qqg.yaml tag=kitqqg_final_zz_cpucheck3 iters=2 lr=0.00133"
        K=dsave_parent_finale_kitqqg_final_zz_cpucheck3; F="kit_ee_uug__me2 2000 2 A_ft"; T=zz_cpucheck_ftfinal4 ;;
+  # ttsu: the held-out t t~ parent on T_U = V/B - U (trees on R, one-loop pools on V/B - U) and its A_ft, scored
+  # (kit_benchmark step 33; the scoring adds U back)
+  ttsu) SU="data.target_over_born=true data.target_loop_subtract=U"
+       P="heldout base=defaults tag=kittt_vbsu_zz_cpucheck iters=2 lr=0.0043 $SU data.target_over_born_tree_r=true"
+       K=dsave_parent_heldout_kittt_vbsu_zz_cpucheck; F="kit_ee_tt__virt_finite 2000 2 A_ft $SU"; T=zz_cpucheck_ftvbsu; NOSC= ;;
   # B: one protocol-B continuation from KIT_FROM (a protocol-A run dir) on a few events, scoring on (kit_benchmark step 29's B pairs)
   B)   [ -n "$KIT_FROM" ] || { echo "CHECK=B needs KIT_FROM=<protocol A run dir>"; exit 2; }
        exec env KIT_SELECT=config KIT_NVAL=2000 KIT_NTEST=2000 bash scripts/job_kit.sh kit_ee_tt__virt_finite 2000 2 B \
          training.batchsize=64 evaluation.batchsize=256 evaluation.train_subsample=500 tag=zz_cpucheck_B${CHECK_RETRY:+_r$CHECK_RETRY}_$(basename "$KIT_FROM") ;;
-  *) echo "CHECK=tt|qqg|B"; exit 2 ;;
+  *) echo "CHECK=tt|qqg|ttsu|B"; exit 2 ;;
 esac
 # a parent that already passed its stage (its best model saved) is reused: only the fine-tune is checked again
 ls runs/data_saving/$K/models/model_run0_best.pt* >/dev/null 2>&1 || bash scripts/job_datasaving_parent.sh $P $Q
-env KIT_PARENT=runs/data_saving/$K KIT_SELECT=config KIT_NVAL=2000 KIT_NTEST=2000 KIT_NO_SCORE=1 \
+env KIT_PARENT=runs/data_saving/$K KIT_SELECT=config KIT_NVAL=2000 KIT_NTEST=2000 KIT_NO_SCORE=${NOSC-1} \
   bash scripts/job_kit.sh $F training.lr=0.01114 training.batchsize=64 evaluation.batchsize=256 evaluation.train_subsample=500 tag=$T

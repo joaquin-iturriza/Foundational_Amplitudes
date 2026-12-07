@@ -314,9 +314,10 @@ def refuse_per_process_std(data_cfg, n_processes, ft=None, train=True):
 
 def _is_loop_pool(name):
     """A loop pool by name: catalog <entry>_nlo / loop-induced <entry>_loop, or a two-loop-file loop target
-    (tools/kit_hardps.TWOLOOP: kit_ho_gg_tt__vb2, ...)."""
+    (tools/kit_hardps.TWOLOOP: kit_ho_gg_tt__vb2, ...), or a KIT one-loop virtual target (kit_ee_tt__virt_finite[__hard])."""
     from tools import kit_hardps
-    return re.search(r"_(nlo|loop)(_|$)", name) is not None or kit_hardps.is_loop_target(name)
+    return (re.search(r"_(nlo|loop)(_|$)", name) is not None or kit_hardps.is_loop_target(name)
+            or (kit_hardps.is_kit(name) and kit_hardps.parse(name)[1].startswith("virt")))
 
 
 def kit_base_name(name):
