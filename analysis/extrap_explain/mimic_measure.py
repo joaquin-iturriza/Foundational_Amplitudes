@@ -16,8 +16,10 @@ measure two kinematic distributions differ only through |M|^2, dsigma_A/dsigma_B
 (dimensionless, n final particles) is profiled along each observable x_j of x = (sum m_f/sqrt(s), ln y_min, ln t_min)
 (y_min = min final-pair 2 p_i.p_j/s, t_min = min beam-final 2 p_a.p_i/s: threshold, collinear/soft, forward): its mean
 m_jb and squared standard error e_jb in NBIN = 20 equal-population bins of the class's candidate events. Then
-    D2(A, B) = mean_j sum_b w_jb [(d_jb - sum_b' w_jb' d_jb')^2 - e^A_jb - e^B_jb],  d_jb = m^A_jb - m^B_jb,
-over the bins both fill with >= NMIN = 10 events, w the probe's 1000 evaluation events per bin (normalised): the
+    D2(A, B) = mean_j sum_b w_jb (d_jb - sum_b' w_jb' d_jb')^2,  d_jb = m^A_jb - m^B_jb,
+over the bins A fills with >= NMIN = 10 events and the probe's evaluation events reach (B must fill every one of
+them, else D2 = inf: every finite D2 of a probe uses the same bins, so a candidate covering less of the probe's
+range cannot score lower by being compared over fewer bins), w the probe's 1000 evaluation events per bin (normalised): the
 variance of the level-removed profile difference. Not debiased: subtracting the profiles' squared errors e_jb
 (52bcd9320) let noisy, sparsely filled candidates win with D2 down to -2.2 on the hard probes; undebiased, a
 candidate's own noise only raises its D2, so a closest match is never made of noise. e_jb is kept in the
@@ -85,16 +87,20 @@ class Profile:
 
 
 def D2(A, B, w, nmin=NMIN):
-    """squared shape distance: per observable, over the bins both A and B fill (>= nmin events),
-    weighted by w (the probe's events per bin), the variance of the mean difference after its level is removed minus
-    the profiles' own squared errors; averaged over the observables. B None: against zero (A a difference profile)"""
+    """squared shape distance: per observable, over the bins A fills (>= nmin events) where w > 0, weighted by w
+    (the probe's events per bin), the variance of the mean difference after its level is removed; averaged over the
+    observables. B must fill every such bin, else inf (review of c839d5908: renormalising over the shared bins only
+    let a candidate with narrower support score lower, down to 0 with one shared bin). B None: against zero (A a
+    difference profile)"""
     Bm, Bn = (0, A.n) if B is None else (B.m, B.n)
-    ok = (A.n >= nmin) & (Bn >= nmin)
+    use = (A.n >= nmin) & (w > 0)
+    if (Bn[use] < nmin).any():
+        return float("inf")                # B does not cover the probe's range: no match
     out = []
     for j in range(len(w)):
-        ww = w[j] * ok[j]
+        ww = w[j] * use[j]
         if ww.sum() == 0:
-            return float("inf")            # no bin of this observable shared: not comparable
+            return float("inf")            # no bin of this observable filled: not comparable
         ww = ww / ww.sum()
         d = (A.m[j] - (Bm[j] if B is not None else 0))
         d = d - (ww * d).sum()
@@ -203,7 +209,12 @@ def compute(a):
         tR, t1, t2 = (Profile(x[r], ft[r], Ed) for r in (R, R1, R2))
         rec["noise"] = D2(t1, t2, w)                                   # 0 up to the estimator's spread
         dt = np.array([D2(tR, c, w) for _, c, _ in cand[k]])
+        if np.isfinite(dt).sum() < 2:    # listed apart, never plotted (no candidate covers the probe's range)
+            out["probes"][pr] = {"error": f"{int(np.isfinite(dt).sum())} candidates cover the probe's range"}
+            continue
         rec["true"] = dt.tolist()
+        # candidates filling every bin of the probe's range (the others are inf: no match)
+        rec["n_covering"] = int(np.isfinite(dt).sum())
         # replicate: truth on R2 against each candidate's B half, every profile disjoint from the measure's (R1);
         # resolution = median |D2 - D2_replicate| over the 10 closest
         dtb = np.array([D2(t2, c, w) for _, _, c in cand[k]])
@@ -328,6 +339,10 @@ def selftest():
     sp = rng.choice(len(u), 300, replace=False)
     t_ = Profile(u, fn(fa), E3)
     assert D2(t_, Profile(u, fn(fa), E3), w) < D2(t_, Profile(u[sp], fn(fa + u[:, 1])[sp] * 3, E3), w)
+    # repo review of c839d5908: a candidate of the wrong shape filling only a narrow slice of the probe's range
+    # (one bin per observable shared) scored D2 = 0; it must not beat a full-support candidate of the right shape
+    un = rng.uniform(0, 0.04, size=(500, 3))          # inside the first bin of every observable
+    assert D2(t_, Profile(u, fn(fa), E3), w) < D2(t_, Profile(un, 5 * un[:, 1], E3), w)
     print("selftest OK")
 
 
