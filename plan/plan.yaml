@@ -81738,6 +81738,9 @@ entries:
   - decision: D792
     clause: 8 more trials) only for the V/B arms (scratch V/B
     done: 8c3909228
+  - decision: D792
+    clause: '[c/10'
+    done: 8c3909228
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
