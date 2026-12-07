@@ -90378,6 +90378,10 @@ entries:
   step_waits_at:
     '1': '2026-12-03T19:38:35+00:00'
   hold_decision: D789
+  links:
+  - decision: D741
+    clause: batch-size rule by steps
+    none: held by his later D789 (setup_guide does not resume); no guide written
 - id: guardrails
   title: Mechanical guards against the failures of 2026-11-29..12-03
   question: Which checks in code, hooks and tools make each failure mechanism of the 2026-12-03 review (backups/review_2026-12-03.txt)
