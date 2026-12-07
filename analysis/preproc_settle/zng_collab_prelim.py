@@ -28,6 +28,22 @@ def search(n, net):
     return f"zng{n}_{net}_lr_search" if n < 4 else f"zng4_{net}_lr_defaults"
 
 
+def run_dir(t, s):
+    """The trial's run dir: runs/<search>/trial_<hp>, or the _r<k> name run_trial.py took when that one existed (its
+    log line "this attempt runs in <dir>"; a Jean Zay trial is not always a requeue)."""
+    import re
+    import subprocess
+    base = f"runs/{s}/trial_{t['hp_idx']:04d}"
+    r = subprocess.run(["site", "logs", t["rid"], "-n", "100000"], capture_output=True, text=True)
+    log = r.stdout
+    if r.returncode != 0 or "[run_trial]" not in log:   # unread log: the base dir would be a guess, so read again later
+        print(f"{t['rid']}: log not read (rc {r.returncode}); call again")
+        sys.exit(75)
+    m = re.search(r"final model \(after the sigma fit\) in \S*?(%s(?:_r\d+)?)/models" % re.escape(base), log) or \
+        re.search(r"this attempt runs in \S*?(%s_r\d+)" % re.escape(base), log)
+    return m.group(1) if m else base
+
+
 def choose():
     """{(net, n): dict(site, run, source, lr, val_loss, rid, done)}: the lowest validation mu-MSE so far."""
     out = {}
@@ -37,8 +53,7 @@ def choose():
             st = json.load(open(os.path.join(ROOT, "sweeps_local", s, "driver_state.json")))["trials"].values()
             obs = [t for t in st if t["status"] == "observed" and t.get("val_loss") is not None]
             t = min(obs, key=lambda t: t["val_loss"])
-            sfx = "_r1" if t["site"] == "jeanzay" else ""   # Jean Zay trials ran as requeues (zng_collab_metrics.best_d747)
-            c = dict(site=t["site"], run=f"runs/{s}/trial_{t['hp_idx']:04d}{sfx}", source=f"search, {len(obs)}/8 trials",
+            c = dict(site=t["site"], run=run_dir(t, s), source=f"search, {len(obs)}/{len(st)} trials",
                      lr=t["hp"]["training.lr"], val_loss=t["val_loss"], rid=t["rid"])
             r = RUNS.get(f"{net}|{n}")
             rows = D749.get(f"zng{n}_{net}_lr_fixed", {}).get("trials", [])
