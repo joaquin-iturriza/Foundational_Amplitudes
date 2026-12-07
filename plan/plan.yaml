@@ -82431,7 +82431,7 @@ entries:
     '1': '2026-12-05T18:12:40+00:00'
     '33': '2026-12-07T16:43:33+00:00'
     '31': '2026-12-07T18:58:24+00:00'
-    '30': '2026-12-07T18:56:42+00:00'
+    '30': '2026-12-07T19:07:24+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
