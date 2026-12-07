@@ -18347,6 +18347,9 @@ entries:
   - decision: D788
     clause: 'FA work order: the draft''s storyline first'
     none: work order, no work of its own; its holds are D789
+  - decision: D788
+    clause: entries not needed for these do not resume
+    none: work order, no work of its own; its holds are D789
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
   question: Beyond the largest |eta| and the collinearity (smallest pair invariant over s_hat), which event and process quantities
