@@ -93535,6 +93535,41 @@ entries:
       asymptotic-factor Sudakov single log); site decisions (none on single logs). Note for the read: the same truth file
       gives the single-log slope 0.48 (d d~), 0.55 (c c~ g), -0.70 (Z g) against the expected 1; report it with the trained
       result.'
+  - at: '2026-12-07T14:49:07+00:00'
+    question: 'Step 23 rev 1 (plan loop_r step 17; step 21''s level branch under its passed design, feature rule; D854, D860
+      keeps V/B - U): does V/B - U on g g -> t t~ (U = (11/42) pi^2/beta + C_F ln^2(s_hat/m_t^2)), trained at its own lr-search
+      bests, beat V/B at the V/B search bests, d4-d6, seeds 42-44?'
+    prior: 'Step 21 (matched_step21.json @63a372fab): V/B - U at the V/B bests, d4-d8: paired x +0.030 SE 0.203, level; 3.3x
+      worse at d4 (0.0028 vs 0.00084), 0.65-1.05x at d5-d8. Step 15: K_L at the same cells -0.37 SE 0.15 (dropped by D860).
+      Step 20 (matched_step20.json @e094cceb7): the same branch on Z Z, V/B - U at its own bests +0.28 SE 0.23, level (the
+      search removed step 16''s d4-d5 penalty). No g g subtraction search exists (sweeps_local, sweep/ searched for scrvbsu_gg:
+      none before these three configs; docs/results.tex ''subtract'': no g g).'
+    measure: 'x = ln(med_TU/med_VB) of med|ln(|V|_pred/|V|_true)| over the bulk test events per (D, seed) pair, D = d4..d6,
+      seeds 42-44, 9 pairs; mean and SE (matched.py read --step 23). Beside it: per-region errors (sqrt(s_hat), beta), MSE(ln|V|).
+      Search ranked on val_loss_no_reg; checkpoint on val_loss_no_reg.'
+    check: 'Step 21 at the V/B HPs showed the arm''s d4 cells set by the learning rate: 2 of 3 seeds at 0.0028-0.0030 against
+      V/B''s 0.00077-0.0011 while seed 43 read 0.00098, a seed spread of 3x at one lr, the signature step 20 removed on Z
+      Z by searching (d4-d5 penalty 4-7x gone). The search configs sweep/sweep_config_ltumk_shstd_scrvbsu_gg_ttbar_nlo_d{4,5,6}.yaml
+      differ from the V/B searches sweep_config_ltumk_shstd_scrvb_gg_ttbar_nlo_d{4,5,6}.yaml only in sweep_name, a comment
+      and the five fixed params of step 20''s scrvbsu searches (target_loop_subtract=U, forward true, soft x0 0.7 (inactive
+      with tops), diagram_skip_loop_lines false, TF32 off), checked by diff; same search space (widened lr, batch), steps
+      2816/4576/8000, 16 trials, n_startup 3. The target path is step 21''s (its 15 runs and the step 16 CPU checks); no launch-path
+      change.'
+    fixed: Model lgatr_slim at the V/B search config's width, D_train, pools (recipes/transfer_probe_gg_ttbar_nlo.yaml), steps
+      per D, HETEROSC, float32, TF32 off (D829), search space and trial count of the V/B searches.
+    control: 'V/B at the V/B search bests, TF32 off: lr_m2t_vb_gg_ttbar_nlo_d{4,5,6}_s{42,43,44} (the runs steps 15 and 21
+      read).'
+    seeds: 'Search: DyHPO seeds of the configs; reruns at each best: 42, 43, 44 (run lines lr_m23_vbsuo_gg_ttbar_nlo_* from
+      matched_runs.py --step 23 once the searches end).'
+    outcome: 'YES when mean x < -2 SE: V/B - U is g g -> t t~''s target for step 10. Level or NO (x >= -2 SE): V/B stays g
+      g''s target and V/B - U is dropped on g g (both forms tried: at the V/B HPs and at its own bests). Cost: 3 searches
+      x 16 trials at 0.093/0.15/0.26 GPU-h (step 21''s g g run times) = 8.0 GPU-h, then 9 reruns 1.5 GPU-h plus 9 evals 0.45:
+      ~10 GPU-h, under D824/D825''s 100 GPU-h per task. Layout: sweep/drive.py over the three configs with --allow-jeanzay,
+      the default waves (start-up then guided), end ~3-4 h; reruns by m15_fill.sh STEP=23 at the width site pick offers. Disk
+      < 0.1 GB.'
+    sources: 2 SE bar <- the measured noise of step 21's paired read on these g g cells (SE 0.203, matched_step21.json); 100
+      GPU-h cap <- D824, D825; scope <- D854 and step 21's passed design (level branch to the arm's own lr search); V/B -
+      U kept <- D860; TF32 off <- D829
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
