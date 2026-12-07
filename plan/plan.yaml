@@ -91213,6 +91213,9 @@ entries:
     since: '2026-12-07T15:43:21+00:00'
     state_at: '2026-12-07T15:43:21+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
+  waiting_since: '2026-12-07T15:43:50+00:00'
+  blocks: nothing
+  blocks_steps: []
 - id: loop_r
   title: An R-like target for one-loop amplitudes
   question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov
