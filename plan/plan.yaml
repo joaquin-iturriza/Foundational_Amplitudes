@@ -31414,7 +31414,7 @@ entries:
       the read incl. slim R trial_1860 and loop_r step 11''s V/(BK)). Next: two CPU launch checks, then stage 1.'
   step_waits:
     '28': FA-jeanzay-b98fa237 FA-jeanzay-fea9296d
-    '29': FA-ccin2p3-3bef48f7 FA-ccin2p3-75c32d95
+    '29': FA-jeanzay-5b1a41c4 FA-jeanzay-4edf5941
   handoff:
     state: '2026-12-05 ~14:30 CET, owner a1c9c765f387e8c9b closing near 290k context (`python3 tools/plan.py show kit_benchmark`).
 
@@ -39638,7 +39638,7 @@ entries:
     checked_at: '2026-12-04T13:40:31+00:00'
   step_waits_at:
     '27': '2026-12-07T01:19:40+00:00'
-    '29': '2026-12-07T01:54:47+00:00'
+    '29': '2026-12-07T02:47:22+00:00'
     '31': '2026-12-04T17:55:25+00:00'
     '32': '2026-12-05T19:20:33+00:00'
     '28': '2026-12-06T23:35:51+00:00'
