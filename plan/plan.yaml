@@ -63727,6 +63727,14 @@ entries:
       HETEROSC beat MSE 2.6x in mu-MSE on ee->ttbar, results.tex ~l.12020-12035). With A that is ~65 GPU-h, above 30 GPU-h,
       and no decision names this arm. Arm A alone passes per the reviewer.'
     at: '2026-12-07T16:36:26+00:00'
+  - tried: 'Arm B design 2026-12-07 ~18:40: Z+1g slim heterosc_mu_only at the 8 lrs of the in-band HETEROSC trials, 52 GPU-h
+      on D624'
+    why: 'Design reviewer FIX: (1) D624''s words (''But this has to be settled for once, so we stop poking at this.'') do
+      not name a loss test of the lr scan; 52 GPU-h is above 30 (10 on Jean Zay) and goes to Joaquin; plan ask''s budget check
+      passed it on the entry''s decision alone (a tool gap); (2) the 3.7x no-split bar is stricter than an unsplit scan (6
+      high-group trials span 4.8x in val_loss): read gaps between sorted values; (3) one column (result json val_loss) throughout;
+      (4) two low-group in-band trials (FA-jeanzay-358a7f55 7.434e-3, -0b4f5e66 9.371e-3) left out without a rule'
+    at: '2026-12-07T16:43:14+00:00'
   asks:
   - ask: 'GPU budget: 1,630 GPU-h (full) or 384-961 GPU-h (smaller) above 30 with no decision covering it. Joaquin, which
       design of the preprocessing test runs once the critical batch protocol is final (D623)? Full: 10 target arms, an 8-trial
