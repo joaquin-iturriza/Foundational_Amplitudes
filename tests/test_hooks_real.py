@@ -859,9 +859,9 @@ def submit_budget():
                           {"tool_name": "Bash", "tool_input": {"command": cmd}}, env)
     for what, cmd, want in (
             ("35 GPU-h for an item recorded at 20", "site submit auto FA %s --item small --est-gpu-hours 35" % gpu, 2),
-            ("12 GPU-h on Jean Zay without approval", "site submit jeanzay FA %s --item jz --est-gpu-hours 12" % gpu, 2),
-            ("12 GPU-h through auto --allow-jeanzay", "site submit auto FA %s --item jz --allow-jeanzay "
-                                                     "--est-gpu-hours 12" % gpu, 2),
+            ("20 GPU-h on Jean Zay, as on CC (D769)", "site submit jeanzay FA %s --item jz --est-gpu-hours 20" % gpu, 0),
+            ("20 GPU-h through auto --allow-jeanzay", "site submit auto FA %s --item jz --allow-jeanzay "
+                                                     "--est-gpu-hours 20" % gpu, 0),
             ("the second of two 20 GPU-h submissions 30 min apart", "site submit auto FA %s --item split "
                                                                     "--est-gpu-hours 20" % gpu, 2),
             ("a GPU job without --est-gpu-hours", "site submit auto FA %s --item small" % gpu, 2),

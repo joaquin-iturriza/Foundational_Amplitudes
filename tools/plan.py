@@ -3785,7 +3785,6 @@ def ask_settled(ask, eid):
 
 
 NAMED_CAP = 100.0     # CLAUDE.md GPU budget: work a decision of his names goes ahead while it stays under 100 GPU-h
-RANGE_RULE = "PLAN_BUDGET_RANGE"   # flag: the range reading below is live only once Joaquin takes its CLAUDE.md diff
 
 
 def price_low(ask):
@@ -3801,10 +3800,10 @@ def price_low(ask):
 
 
 def budget_go(ask, eid, decisions):
-    """Behind RANGE_RULE (guardrails v): a GPU-budget ask on work a decision in force names is no question when its
+    """(guardrails v, D852) A GPU-budget ask on work a decision in force names is no question when its
     price's range reaches below NAMED_CAP: an estimate of 101 GPU-h (93 to 114) held D747's Z+4g wave 2 from 11:10 to
     12:15 on 2026-12-03. '' when the ask stands. `decisions` [(id, dict)] of the decisions in force to read."""
-    if not ENV.get(RANGE_RULE) or not ask.lstrip().startswith("GPU budget:"):
+    if not ask.lstrip().startswith("GPU budget:"):
         return ""
     lo = price_low(ask)
     named = [did for did, dd in decisions if dd and dd.get("in_force") and names_it(dd, did, eid)]
@@ -3873,7 +3872,7 @@ def cmd_ask(a):
         sys.exit("plan: --holds-all must say why nothing else in the entry can move without the answer, in at least "
                  "%d characters (otherwise pass --blocks: only what needs the answer waits)" % HOLDS_ALL_MIN)
     why = ask_settled(a.ask, a.id)
-    if not why and ENV.get(RANGE_RULE):
+    if not why:
         d0, _ = load()
         e0 = entry(d0, a.id)
         why = budget_go(a.ask, a.id, [(x, decision(x)) for x in

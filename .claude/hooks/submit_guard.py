@@ -16,8 +16,8 @@ A command is refused (exit 2, every reason found) when
   plot       a run.py invocation or a submitted script that turns plotting off (allowlist
              .claude/plot_disable_allowlist.txt); plot_guard.sh keeps the Write half.
   budget     a GPU submission (`site submit` of a script that asks for a GPU) without --est-gpu-hours; or one whose
-             estimate plus the item's GPU submissions of the last 60 min (registry runs.est_gpu_hours) passes 30 GPU-h,
-             or 10 on Jean Zay (a submission there, or `auto --allow-jeanzay`), unless the item's recorded cost
+             estimate plus the item's GPU submissions of the last 60 min (registry runs.est_gpu_hours) passes 30 GPU-h
+             (the same on every site, Jean Zay included, D769), unless the item's recorded cost
              (items.est_gpu_hours, set from the decision that approved it) covers that total (CLAUDE.md, What you may do: GPU budget).
              The early warning only: the budget is enforced at the site's submission gate (site_gate.py beside the
              site tool), which every sbatch / condor_submit passes, launch scripts and sweep_manager included.
@@ -46,7 +46,7 @@ HERE = os.path.dirname(os.path.dirname(HOOKS))
 REPO = os.environ.get("CLAUDE_PROJECT_DIR") or HERE
 RUNS_DB = os.environ.get("SUBMIT_RUNS_DB") or os.path.expanduser("~/.local/share/ccorch/runs.db")
 PLACEMENT_MAX_AGE = 3600
-BUDGET_GPU_H, BUDGET_JZ_GPU_H, BUDGET_WINDOW_S = 30.0, 10.0, 3600
+BUDGET_GPU_H, BUDGET_WINDOW_S = 30.0, 3600   # Jean Zay has no lower limit (D769)
 RAW_SUBMIT = re.compile(r"(^|[;&|(]|\$\()\s*(sbatch|condor_submit|condor_submit_dag)([^A-Za-z0-9_]|$)", re.M)
 HP_RE = (r"(training\.(lr|clip_grad_norm|clip_grad_value|regularization_lambda|cosanneal_warmup_frac|cosanneal_eta_min|"
          r"heterosc_beta|ema_decay|sampler_alpha_ema)|fine_tune\.(lr_scale|layer_decay))")
@@ -729,9 +729,7 @@ def budget(cmd, segs):
         if total > BUDGET_GPU_H:
             over.append("%.1f GPU-h for item %s in the last 60 min with this command (limit %g)" % (total, item,
                                                                                                BUDGET_GPU_H))
-        if jz and total_jz > BUDGET_JZ_GPU_H:
-            over.append("%.1f GPU-h on Jean Zay (limit %g)" % (total_jz, BUDGET_JZ_GPU_H))
-        if over and not (covered is not None and covered >= max(total, total_jz if jz else 0.0)):
+        if over and not (covered is not None and covered >= total):
             out.append("budget: %s, and the item's recorded cost (%s) does not cover it. Above the budget a decision "
                        "in force must cover it (its cost, or it names the work and the total stays under 100 GPU-h, D536), "
                        "else the user confirms first (CLAUDE.md, What you may do: GPU budget); record the covered total with `site item set %s %s "

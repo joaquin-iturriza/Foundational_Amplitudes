@@ -387,6 +387,36 @@ def _tail_records(path, nbytes=4 << 20):
     return out
 
 
+POST_COMPACT_READS = (("site digest", r"\bsite\s+digest\b"), ("plan next", r"\bplan(?:\.py)?\s+next\b"),
+                      ("site decisions", r"\bsite\s+decisions\b"))
+
+
+def post_compact_reads(inp, records=None):
+    """Refusal (D857, 2026-12-06): a message to Joaquin after the last compaction boundary in the transcript tail, while no
+    Bash call since the boundary ran `site digest`, `plan next` and `site decisions`. No boundary in the tail: nothing."""
+    if inp.get("agent_id") or inp.get("agent_type"):
+        return [], []
+    recs = _tail_records(inp.get("transcript_path") or "") if records is None else records
+    cut = max((i for i, r in enumerate(recs) if r.get("subtype") == "compact_boundary"), default=None)
+    if cut is None:
+        return [], []
+    cmds, spoke = [], False
+    for r in recs[cut + 1:]:
+        if r.get("type") != "assistant":
+            continue
+        c = (r.get("message") or {}).get("content")
+        spoke = spoke or any(starts_with_opener(t) for t in _texts(c))
+        cmds += [(b.get("input") or {}).get("command", "") for b in c or []
+                 if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("name") == "Bash"]
+    last = inp.get("last_assistant_message")
+    spoke = spoke or starts_with_opener(last)
+    miss = [n for n, rx in POST_COMPACT_READS if not any(re.search(rx, c) for c in cmds)]
+    if not (spoke and miss):
+        return [], []
+    return ["the context was compacted and this is the first message to Joaquin without the reads that restore it: run %s "
+            "(Bash) this turn, then answer" % ", ".join("`%s`" % n for n in miss)], []
+
+
 def starts_with_opener(text):
     return re.sub(r"^[\W_]+", "", text or "").startswith(OPENER)
 

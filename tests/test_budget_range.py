@@ -1,4 +1,4 @@
-"""guardrails (v), behind the PLAN_BUDGET_RANGE flag until Joaquin takes the CLAUDE.md diff: a GPU-budget question on
+"""guardrails (v), D852, always on: a GPU-budget question on
 work a decision of his names is no question when the price's range reaches below 100 GPU-h. Replays 2026-12-03 10:21:
 D747's Z+4g wave 2 (10 trials) held from 11:10 to about 12:15 over "about 101 GPU-h ... from about 93 (all on A100) to
 about 114"."""
@@ -15,7 +15,6 @@ D747 = {"kind": "approve", "in_force": True, "covers": ["preproc_settle"], "said
 
 
 def test_incident_hold_refused_under_the_flag(monkeypatch):
-    monkeypatch.setitem(plan.ENV, plan.RANGE_RULE, "1")
     monkeypatch.setattr(plan, "item_decision", lambda eid: None)
     why = plan.budget_go(ASK_1021, "preproc_settle", [("D747", D747)])
     assert "D747" in why and "93" in why
@@ -23,13 +22,15 @@ def test_incident_hold_refused_under_the_flag(monkeypatch):
 
 def test_ask_stands(monkeypatch):
     monkeypatch.setattr(plan, "item_decision", lambda eid: None)
-    monkeypatch.delitem(plan.ENV, plan.RANGE_RULE, raising=False)
-    assert plan.budget_go(ASK_1021, "preproc_settle", [("D747", D747)]) == ""        # flag off: today's rule
-    monkeypatch.setitem(plan.ENV, plan.RANGE_RULE, "1")
     assert plan.budget_go(ASK_1021, "other_entry", [("D747", D747)]) == ""           # no decision names the work
     assert plan.budget_go("GPU budget: about 140 GPU-h (120-160 GPU-h) for the rerun; go?", "preproc_settle",
                           [("D747", D747)]) == ""                                     # the range stays above 100
     assert plan.budget_go("Scope: 101 GPU-h (93-114)?", "preproc_settle", [("D747", D747)]) == ""
+
+
+def test_60_120_range_passes(monkeypatch):
+    monkeypatch.setattr(plan, "item_decision", lambda eid: None)
+    assert plan.budget_go("GPU budget: 90 GPU-h (60-120 GPU-h) for the rerun; go?", "preproc_settle", [("D747", D747)])
 
 
 def test_price_low():
