@@ -14,7 +14,7 @@ cluster:
 paths: null
 sweep_name: zng4_slim_lr_defaults
 base_config: ${PROJECT_DIR}/analysis/preproc_settle/zng_slim_base
-n_trials: 16
+n_trials: 24
 dyhpo:
   surrogate: gp
   n_candidates: 2000
@@ -62,4 +62,4 @@ fixed_params:
 range_extension:
   enabled: false
 search_space:
-- {name: training.lr, type: float_log, low: 2.385e-04, high: 2.385e-02}   # [c/10, 10c] (D792, D798: widened from [c/3, 3c] by sweep/extend_sweep.py, trials kept), c = 2.385e-03: preproc_zngarch_slim_z4g's best (D747); no lr_law block: Joaquin's words set the centre
+- {name: training.lr, type: float_log, low: 2.385e-04, high: 2.385e-01}   # [c/10, 100c]: widened from [c/3, 3c] (D792, D798) then one decade up, best on the 2.385e-2 edge (design PASS 2026-12-07), trials kept by sweep/extend_sweep.py, c = 2.385e-03: preproc_zngarch_slim_z4g's best (D747); no lr_law block: Joaquin's words set the centre
