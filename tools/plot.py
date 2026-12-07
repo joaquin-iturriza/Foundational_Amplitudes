@@ -31,7 +31,8 @@ kind "truepred": true against predicted histograms with the ratio panel (plot_st
   edges, pred, truth}; keys xlabel, log_ratio, ylabel and ratio_label (for weighted histograms).
 kind "delta" takes "delta", the LaTeX of Delta for another target than |M|^2, and "abs": true for |Delta| on a log x
   axis (records on log-spaced edges), y the fraction of each arm's events per unit log10|Delta| on a linear axis (D42).
-kind "truepred" takes "ratio": "data" for ratio-panel limits 1 -+ 1.15 max|pred/true - 1| over every bin."""
+kind "truepred" takes "ratio": "bulk": ratio-panel limits 1 -+ 1.15 x the 80th percentile over bins of each bin's largest
+  |pred/true - 1|, a bin beyond drawn at the edge with an arrow marker; the main panel's top trimmed to the data."""
 import argparse
 import json
 import os
@@ -173,9 +174,10 @@ def truepred(ps, spec, recs):
     models = [{"label": s.get("label"), "edges": by[k]["edges"], "pred": by[k]["pred"], "truth": by[k]["truth"],
                "style": {"color": _style(ps, s)["color"], "linestyle": s.get("line", "-") or "-"}} for k, s in spec["arms"].items() if k in by]
     rng = "auto"
-    if spec.get("ratio") == "data":   # limits from every bin's ratio (padded 15%): the spread shows, none at the edge
-        rs = [p / t for m in models for p, t in zip(m["pred"], m["truth"]) if t > 0]
-        w = 1.15 * max(abs(v - 1) for v in rs) or 1e-3
+    if spec.get("ratio") == "bulk":   # limits from the bulk of the bins: 1 -+ 1.15 x the 80th percentile over bins of
+        # the bin's largest |pred/true - 1| among arms, one digit up; a bin beyond is drawn at the edge with an arrow
+        dev = np.array([[abs(p / t - 1) if t > 0 else 0.0 for p, t in zip(m["pred"], m["truth"])] for m in models]).max(0)
+        w = 1.15 * float(np.percentile(dev, 80)) or 1e-3
         w = np.ceil(w / 10 ** np.floor(np.log10(w))) * 10 ** np.floor(np.log10(w))   # one significant digit, up: short tick labels
         rng = (1 - w, 1 + w)
     r = ps.true_pred_hist(ax, models, ratio=rng, log_ratio=bool(spec.get("log_ratio")), xlabel=spec.get("xlabel"),
@@ -191,6 +193,17 @@ def truepred(ps, spec, recs):
         ax.set_ylabel(spec["ylabel"])
         pos = [v for m in models for v in (*m["pred"], *m["truth"]) if v > 0]
         ax.set_ylim(bottom=min(pos) / 2)   # true_pred_hist's 0.5 floor is for counts: it would hide bins of sum |V| < 0.5
+        if spec.get("ratio") == "bulk":   # no empty decades above the data: its top at 60% of the log height ("room" grows it for the legend)
+            lo = np.log10(min(pos) / 2)
+            ax.set_ylim(top=10 ** (lo + (np.log10(max(pos)) - lo) / 0.6))
+    if spec.get("ratio") == "bulk":   # a bin beyond the ratio frame: an arrow at the edge, pointing out, in its arm's colour
+        for m in models:
+            e, t = np.asarray(m["edges"], float), np.asarray(m["truth"], float)
+            q = np.where(t > 0, np.asarray(m["pred"], float) / np.where(t > 0, t, 1), np.nan)
+            c = (e[1:] + e[:-1]) / 2
+            for side, mk, sel in ((rng[1], "^", q > rng[1]), (rng[0], "v", q < rng[0])):
+                if sel.any():
+                    r.plot(c[sel], np.full(sel.sum(), side), mk, color=m["style"]["color"], ms=6, clip_on=False, zorder=6)
     return fig, ax, ax
 
 
@@ -268,6 +281,10 @@ def panels(ps, spec, recs):
         ps.process_label(ax, pn["label"], loc=spec.get("panel_loc", "upper right"))
     if share:
         _axes(axs[0], spec, "y", recs)
+        if spec.get("yticks"):   # only the given y ticks labelled (as kind metric): a log axis under a decade crowds its minor labels
+            axs[0].set_yticks(spec["yticks"])
+            axs[0].yaxis.set_minor_formatter(__import__("matplotlib.ticker").ticker.NullFormatter())
+            axs[0].set_yticklabels([f"{t:g}" for t in spec["yticks"]])
     for i, ax in enumerate(axs[1:], 1):
         if i % nc == 0 and share:
             ax.set_ylabel(spec.get("ylabel"))   # the first panel of each row carries the y axis's label

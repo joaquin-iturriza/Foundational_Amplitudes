@@ -175,8 +175,8 @@ def transfer():
     print("FLOOR " + json.dumps({"floor": fl, "first_D_reaching": reach}))
     recs += [{"panel": 3, "arm": "floor", "x": D, "y": fl} for D in sorted({D for (p, _, D) in C if p == "gghh"})]
     arms = {a: dict(st, key=True) for a, st in ARMS.items() if any(r["arm"] == a for r in recs)}   # each arm's points joined, as the one-loop study's
-    arms["floor"] = {"label": r"$\mathrm{med}_i|\ln|1+\epsilon_i z_i||$", "color": "grey", "marker": "", "line": ":"}
-    spec = {"kind": "panels", "out": os.path.join(OUT, "transfer_medln_D"), "records": recs, "xscale": "log",
+    arms["floor"] = {"label": "MC noise floor", "color": "grey", "marker": "", "line": ":"}   # its formula in the caption
+    spec = {"kind": "panels", "room": True, "out": os.path.join(OUT, "transfer_medln_D"), "records": recs, "xscale": "log",
             "yscale": "log", "xlabel": r"$D_{\rm train}$",
             "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
             "panels": [{"label": lab} for p, lab in PROC], "legend_panel": 3, "legend": "upper right",
@@ -303,7 +303,7 @@ def deltakin():
             base = os.path.join(OUT, f"kin{i}_{proc}_D{Dmax[proc]}")
             _draw({"kind": "truepred", "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
                    "xlabel": xl, "ylabel": r"$\Sigma=\sum_{\rm bin}|V|$", "legend": "upper left",
-                   "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$", "ratio": "data", "room": proc == "uugg"}, base)
+                   "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$", "ratio": "bulk", "room": True}, base)
         lnr_m = {a: float(np.median(np.abs(v))) for a, v in lnr.items()}
         print("DK " + json.dumps({"process": proc, "D": Dmax[proc], "pooled_med_abs_ln": lnr_m}))
 
@@ -356,6 +356,8 @@ def hard():
                 "yscale": "log", "ncols": ncols, "legend": leg, "legend_panel": 0,
                 "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
                 "panels": [{"label": lab[HARD[i][0]], "xlabel": HARD[i][2]} for i in idx], "panel_loc": pl,
+                # g g -> H H spans under a decade: labelled ticks only, and the y range to the bars (legend room by make_room)
+                **({"yticks": [0.01, 0.02, 0.05, 0.1, 0.2], "ylim": [0.01, 0.2], "room": True} if name == "gghh" else {}),
                 # against D_train (g g -> H H) each arm's points joined, as every error-vs-D_train figure
                 "arms": {a: dict(st, line="-") if name == "gghh" else st for a, st in arms.items() if any(r["arm"] == a for r in rr)}}
         _draw(spec, spec["out"])
