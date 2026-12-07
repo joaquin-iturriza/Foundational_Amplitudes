@@ -1,0 +1,1 @@
+sweep/sweep_config_ltumk_shstd_scrvbsu_gg_ttbar_nlo_d4.yaml lr_m23_vbsuo_gg_ttbar_nlo_d4_s42 2816 training.lr=0.007895929562603913 training.batchsize=12 seed=42
