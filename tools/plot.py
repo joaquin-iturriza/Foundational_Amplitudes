@@ -327,19 +327,29 @@ def _legend_clear_of_label(ps, ax, proc_ax, spec):
 
 
 def _fit_top(ax, pad=0.03):
-    """"fit_top": the y top set so the data's maximum (over the whole width) sits just under the lowest of the legend and
-    process label in the upper half: no headroom beyond what they need (Joaquin 2026-12-07: "I really don't understand
-    the y axes limits")."""
+    """"fit_top": the smallest y top at which every step line stays under the legend and process label (only the bins
+    under each box count) and under the frame: no headroom beyond what they need (Joaquin 2026-12-07: "I really don't
+    understand the y axes limits")."""
+    from matplotlib.patches import StepPatch
     fig = ax.figure
     fig.canvas.draw()
     rd = fig.canvas.get_renderer()
-    inv = ax.transAxes.inverted()
-    tops = [inv.transform(m.get_window_extent(rd))[0][1] for m in (ax.get_legend(), getattr(ax, "_ps_label", None)) if m is not None]
-    f = min([y for y in tops if y > 0.5] or [1.0]) - pad
     tr = ax.yaxis.get_transform()
-    lo, _ = tr.transform(np.array(ax.get_ylim()))
-    ymax = ax.dataLim.y1
-    hi = lo + (tr.transform(np.array([ymax]))[0] - lo) / f
+    lo = tr.transform(np.array([ax.get_ylim()[0]]))[0]
+    steps = [p.get_data() for p in ax.patches if isinstance(p, StepPatch)]
+    need = [(1 - pad, max(float(np.nanmax(d.values)) for d in steps))]   # (axes fraction, value that must sit under it)
+    for m in (ax.get_legend(), getattr(ax, "_ps_label", None)):
+        if m is None:
+            continue
+        bb = m.get_window_extent(rd).transformed(ax.transAxes.inverted())
+        if bb.y0 < 0.5:
+            continue
+        x0, x1 = ax.transData.inverted().transform(ax.transAxes.transform([[bb.x0, 0], [bb.x1, 0]]))[:, 0]
+        v = [float(np.nanmax(np.where((d.edges[1:] > x0) & (d.edges[:-1] < x1), d.values, np.nan)))
+             for d in steps if ((d.edges[1:] > x0) & (d.edges[:-1] < x1)).any()]
+        if v:
+            need.append((bb.y0 - pad, max(v)))
+    hi = max(lo + (tr.transform(np.array([max(v, 1e-300)]))[0] - lo) / f for f, v in need)
     ax.set_ylim(top=tr.inverted().transform(np.array([hi]))[0])
 
 
