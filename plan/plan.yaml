@@ -80807,7 +80807,8 @@ entries:
       mask and TF32 off (D829, stated). Check 5 searched: ee_ddg, ddg_nlo, L22ddg, e+e- -> d d~ g, soft-gluon in results.tex,
       the entry''s evidence and dead ends, and site decisions; there is no earlier one-loop parent with this pool.'
   step_waits:
-    '31': FA-ccin2p3-3117c7bd FA-ccin2p3-f683c296
+    '31': 'FA-jeanzay-ef83949f (step 40''s CPU launch check: on its end the owner also takes up step 31''s open 1.046 vs 1.060
+      zero-shot gap before stage B)'
     '30': FA-jeanzay-ef83949f
   targets:
   - batch: ltuudd_vob_born
@@ -82431,7 +82432,7 @@ entries:
     '37': '2026-12-05T16:25:39+00:00'
     '1': '2026-12-05T18:12:40+00:00'
     '33': '2026-12-07T16:43:33+00:00'
-    '31': '2026-12-07T18:42:44+00:00'
+    '31': '2026-12-07T18:58:24+00:00'
     '30': '2026-12-07T18:56:42+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
