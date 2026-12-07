@@ -31348,6 +31348,25 @@ entries:
       of 2026-12-04T17:30:21. Tool: kit_zoom versus now shades the bulk events'' range on every figure (D807; before, hand-edited
       specs) and never mixes bulk binnings across arms. Figures analysis/kit_benchmark/figs/rerun_final/tt_lr/finaltt_lr_ee_tt_virt_finite_{threshold_beta,sudakov_sqrts,bulk_beta}.png
       (captions OK).'
+  - at: '2026-12-07T01:19:19+00:00'
+    text: '2026-12-07 ~03:30 step 27 numbers (jobs FA-ccin2p3-b035806f y_cut 1e-2, fdd1e81d 1e-3, d2369ef1 1e-4, dd42a255
+      MLP seeds 0-2 + metrics; all COMPLETED, RUN_DONE; metrics runs/kit/mc_ycut<y>/kit_mc_madgraph_ee_uugg.json, copies analysis/kit_benchmark/data/mc_ycut/).
+      MLP check passed: the retrained MLP''s KIT bulk log-MSE per seed 2.014e-4 / 1.752e-4 / 1.523e-4 equals kit_fig_mlp_reruns.json''s
+      to 1e-15. sigma_exact 0.0198 / 0.188 / 0.773 pb at y_cut 1e-2 / 1e-3 / 1e-4. Bias sigma_hat/sigma - 1 (stat error) at
+      1e-2 / 1e-3 / 1e-4: LLoCa factor bulk (Maitre A, Bakar''s model) -0.13% / -25.8% (8.7e-4) / -52.8% (1.2e-3) vs Bakar
+      -0.2% / -26% / -60%: REPRODUCED (outcome a). LLoCa factor bulk+hard (Maitre B) -0.05% / -5.7% / -29.6%. Final setup
+      slim R bulk (final A) +0.05% / +0.75% (1.9e-4) / +1.84% (3.1e-4); bulk+hard (final B) +0.06% / +1.14% / +1.87%. MLP
+      log invariants seeds 0/1/2: -0.19/-0.06/-0.09% ; -3.8/-0.8/+0.7% ; -7.0/-1.0/+4.0% (Bakar''s MLP -0.1/+0.05/+3%). Per
+      class at 1e-4 (share of sigma; sigma_hat/sigma per arm Maitre A / final A / final B / Maitre B; classes are our reconstruction,
+      pairs s_ij/s<0.01 unresolved): bulk 2.6% 0.999/1.000/1.000/1.000; single collinear 14.6% 0.82/1.01/1.01/0.99; single
+      soft 33.4% 0.65/0.97/0.99/0.96; soft+collinear 19.2% 0.21/1.05/1.06/0.37 (Bakar 0.13); double collinear 6.2% 0.32/1.02/1.02/0.56
+      (Bakar 0.48); double soft 9.4% 0.18/1.12/1.06/0.37; triple collinear 12.8% 0.19/1.05/1.03/0.47 (Bakar 0.20); other 1.8%
+      0.39/1.00/1.00/0.69. MLP seeds per class 0.88-1.11. Outcome (b): the Maitre deficit sits in every overlap class (0.18-0.39,
+      each far below the single-limit 0.65-0.82 by >>3 errors); contributions share x (ratio-1): soft+coll -15.3%, single
+      soft -11.5%, triple coll -10.4%, double soft -7.7%, double coll -4.2%, single coll -2.6%. Outcome (c): final A and final
+      B are LEVEL with the MLP seeds (inside their range [-7.0%, +4.0%] at 1e-4, |bias| 1.1% vs MLP up to 3.8% at 1e-3); the
+      final setup removes the overlap deficit (overlap classes 1.02-1.12; its residual is a small excess, largest double soft
+      +12% for final A).'
   step_waits:
     '27': FA-ccin2p3-dd42a255
     '28': FA-jeanzay-b98fa237 FA-jeanzay-fea9296d
