@@ -1914,6 +1914,9 @@ def entry_reason(e, st, msgs, t, d, checks, sweeps):
     return other
 
 
+LAUNCH_WAIT_RE = re.compile(r"new owner|next owner", re.I)
+
+
 def leave_problems(eid, t=None):
     """What an owner leaving its turn has not covered: every next step of the running entry `eid` that is neither in
     flight, nor under `plan wait` (a date wait included), nor held by an open question, in one list. An owner ends its
@@ -1931,6 +1934,8 @@ def leave_problems(eid, t=None):
     out = []
     for k in [k for k, _ in nexts(e)]:   # not step_keys: its [1] for an entry with no next step flagged an empty step
         w = (e.get("step_waits") or {}).get(str(k)) or (e.get("step_waits") or {}).get(k)
+        if w and LAUNCH_WAIT_RE.search(str(w)):
+            w = None   # 2026-12-07: "the next owner: hand-off ..." left on a live owner's steps 30/31 passed leave-check for a day
         if k in held or (w and not waited_runs_ended(w) and not wait_due(w, t)):   # an owner leaves on runs, not on wait_over's reading
             continue
         r = why_moves(e, st, msgs, t, d, checks, sweeps, key=k)
@@ -1975,7 +1980,7 @@ def free_nexts(e):
     """Next steps with no step_waits entry, or whose wait text names the launch of an owner."""
     w = e.get("step_waits") or {}
     return [(k, v) for k, v in nexts(e) if not (w.get(k) or w.get(str(k)))
-            or re.search(r"new owner|next owner", str(w.get(k) or w.get(str(k))), re.I)]
+            or LAUNCH_WAIT_RE.search(str(w.get(k) or w.get(str(k))))]
 
 
 def owner_actions(d, st, t=None, msgs=None, events=None):
@@ -2021,6 +2026,9 @@ def owner_actions(d, st, t=None, msgs=None, events=None):
             # 2026-11-29: critical_batch sat 4 h on a FIX verdict, owner stopped, nothing in flight, no RESUME listed
             r = ("latest design has a FIX verdict and no revision in flight", None)
         if os_ == "stopped":
+            if not evs and not r and any(LAUNCH_WAIT_RE.search(str(v)) for k, v in (e.get("step_waits") or {}).items()
+                                         if int(k) in dict(nexts(e))):
+                r = ("next steps wait on 'the next owner' but the owner %s is stopped, not closed" % o["agent"], None)
             if not evs and not r:
                 note("%s: its owner %s is stopped while its work is in flight" % (e["id"], o["agent"]))
             if evs:
