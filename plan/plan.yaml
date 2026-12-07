@@ -74419,6 +74419,9 @@ entries:
   - decision: D747
     clause: diagram encoder off D709)
     done: 1b635e77c
+  - decision: D747
+    clause: 'preproc_settle Z+ng: rerun both networks (LLoCa'
+    done: 1b635e77c
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
