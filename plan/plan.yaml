@@ -89012,10 +89012,6 @@ entries:
       the per-event invariants over s_hat, same-multiplicity processes); per held-out process the closest pretraining process
       to (a) its true target distribution and (b) its zero-shot predicted distribution; figure per held-out group; handed
       back the moment drawn'
-    5: 'Binned check: per-observable profiles of the amplitude shape (bin means of ln(|M|^2 s^(n-2)) in 20 equal-population
-      bins of each of sum m_f/sqrt(s), ln y_min, ln t_min) and a noise-debiased squared distance D2 (variance of the level-removed
-      mean difference minus both profiles'' squared errors, weighted by the probe''s events per bin); replicate on disjoint
-      halves as in step 4; same 3 hard probes; copy control now an independent half of the second candidate''s events'
     6: 'Step 6: more events per profile: every validation event of each candidate (two halves of the full pool, not 2x4000)
       and the probe''s full fit split, same 3 hard probes; resolution should fall as 1/N'
   done_when: null
@@ -89139,13 +89135,6 @@ entries:
       if:
       - '(b) is a close pretraining process and the prediction sits nearer it than the truth does: the model copies it'
       - '(b) equals (a) or the prediction sits near the truth: no copying'
-    5:
-      feeds: can the mimicking measure resolve which pretraining process is closest (step 3's gate)
-      if:
-      - 'P_true same in both replicates on every hard probe and the rank-0/1 gap above the resolution: re-record step 3''s
-        design on D2 with these bars, reviewer a033035f21c160944, then the six group jobs'
-      - 'unstable again: the measure cannot rank single processes at 4000 events; rank families (closest process class) or
-        report the closest set within the resolution, asked as a design change'
     6:
       feeds: can the mimicking measure resolve which pretraining process is closest (step 3's gate)
       if:
@@ -90536,7 +90525,6 @@ entries:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
     '3': step 5 (binned check), then design re-recorded and reviewer a033035f21c160944
-    '5': detach mimic_binned_check2 (CC CPU job, code c839d5908)
   targets:
   - batch: smoke
     wall_h: 1.0
