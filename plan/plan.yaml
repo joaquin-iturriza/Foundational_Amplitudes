@@ -75730,7 +75730,7 @@ entries:
     agent: ac6d3f0470630e7de
     state: working
     since: '2026-12-07T19:03:45+00:00'
-    state_at: '2026-12-07T20:41:27.884000+00:00'
+    state_at: '2026-12-07T21:10:49.388000+00:00'
     context: 184800
     context_at: '2026-12-07T21:10:35+00:00'
   designs:
@@ -89139,9 +89139,9 @@ entries:
         report the closest set within the resolution, asked as a design change'
   owner:
     agent: a96bc1e12d82dbc3b
-    state: stopped
+    state: working
     since: '2026-12-07T18:38:47+00:00'
-    state_at: '2026-12-07T20:42:32.351000+00:00'
+    state_at: '2026-12-07T21:10:31.941000+00:00'
     context: 180728
     context_at: '2026-12-07T21:10:37+00:00'
   designs:
@@ -92663,9 +92663,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: a294c76d7c7d2b5ac
-    state: working
+    state: stopped
     since: '2026-12-07T20:40:41+00:00'
-    state_at: '2026-12-07T20:40:41+00:00'
+    state_at: '2026-12-07T20:55:19.365000+00:00'
     context: 144277
     context_at: '2026-12-07T21:10:39+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
