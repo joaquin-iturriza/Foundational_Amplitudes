@@ -81516,6 +81516,9 @@ entries:
   - decision: D746
     clause: fine-tunes never standardize the target with its own statistics
     done: e4f0af6ec
+  - decision: D746
+    clause: 'loop_transfer_uudd: the ~179 GPU-h rerun under shared standardization (D737) and the D738 defaults'
+    done: 4040115ee
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
