@@ -28634,6 +28634,16 @@ entries:
       @<commit>, settle the 4 TODO claims (the 1.22/4.24 bar keys not in kit_zoom spread''s output; soft_x R_range indexing;
       the 1.19 ratio; the y_cut numbers, which need tools/kit_mc_madgraph.py summary keyed by run), run verify_claims, then
       add sec:kit-final to done_when and close.'
+    26: 'Redraw ''Bakar 3'' (analysis/kit_benchmark/figs/rerun_final/mc_ycut/ycut_delta_{softcoll_doublecoll,triplecoll_doublesoft,singles,bulk_other})
+      as Joaquin asked 2026-12-07 (''I don''t understand why Bakar 3 isn''t a histogram... why do you not use the absolute
+      value of the delta and plot in a logscale like all the examples of delta plot I asked for''): histograms (stairs) of
+      log10|Delta|, Delta = ln(|M|^2_pred/|M|^2_true), log y, per class and arm, same arms/colours as ycut_bias. The stored
+      metrics hold only linear-Delta 0.05 bins (tools/kit_mc_madgraph.py class_metrics -> delta_hist, line ~567), so: add
+      a log10|Delta| histogram (fixed 0.1-decade edges covering every event, zero |Delta| counted apart, never clipped) beside
+      delta in class_metrics, emit it in cmd_ycutspecs with tools/plot.py ''panels'' (stairs) or extend plot.py ''delta''
+      kind for a log10|Delta| axis; rerun the metrics on CC exactly as ccj_baff7691c9ab did (CPU job, no GPU), regenerate
+      the specs, plot, caption with ''Changed points:'' against the sent version; then a fresh reader and back to the main
+      session.'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -39827,6 +39837,11 @@ entries:
       if:
       - 'Joaquin allows committing KIT-benchmark results: insert, fix the TODO src/claims, verify_claims, plan done'
       - 'Joaquin keeps them out of git: the write-up stays in backups/, done_when without sec:kit-final, ask how to close'
+    26:
+      feeds: Joaquin's figure comment of 2026-12-07 on the y_cut Delta figures
+      if:
+      - 'redrawn and checked: hand back to the main session'
+      - 'metrics rerun fails: read its log, fix, rerun'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
