@@ -73641,6 +73641,7 @@ entries:
       from zng4_lr_widen)'
     '31': detach zng4_slim_final_read (test scoring of each network's best per n, Z+4g slim best now hp_2454; kit_curves read
       of zng4 searches)
+    '32': the design reviewer (design 2026-12-07 ~15:00)
   handoff:
     state: '2026-12-04 ~02:30. D771 Z+1g..3g lr-only searches (configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml
       @c1dc42933, design PASS; windows [c/3,3c], c = 2e-3 / 4e-3 / 6e-3 at n=1/2/3, same for both networks, reasons in each
@@ -74004,6 +74005,7 @@ entries:
     '22': '2026-12-05T19:58:26+00:00'
     '30': '2026-12-05T19:58:33+00:00'
     '31': '2026-12-07T13:47:53+00:00'
+    '32': '2026-12-07T13:58:00+00:00'
   brief_quotes:
   - text: Well, seems like the searches are not wide enough, that might also be why the one loop searches also looked flat
     said_at: 2026-12-04T14:43
