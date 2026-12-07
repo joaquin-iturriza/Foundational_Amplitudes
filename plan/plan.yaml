@@ -60137,6 +60137,9 @@ entries:
     clause: cc_disk
     none: 'keep rule: D713''s lxplus prediction deletion kept aspect_ratio whole (amplitude_dsi-lxplus-b4e4b5ae note ''aspect_ratio
       kept'')'
+  - decision: D712
+    clause: 'cc_disk: delete the 20.6 GiB of stored predictions on CC that no committed code reads (D678)'
+    done: c076eee84
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
