@@ -1,7 +1,7 @@
 # preproc_settle step 34 arm B (Joaquin 2026-12-07 16:13: "Please check what's wrong with the z+ng lr scan"): the Z+1g
 # L-GATr slim lr search's setup trained with MSE on mu for the whole run, then the same sigma stage
-# (training.heterosc_mu_only, D831's path), at the 8 lrs of the HETEROSC trials in the band where both outcome groups
-# occur (5.3e-3..1.14e-2): does the ~100x split of the validation mu-MSE persist without the HETEROSC loss?
+# (training.heterosc_mu_only, D831's path), at the lr of every V100 HETEROSC trial in the band where both outcome groups
+# occur (5.3e-3..1.14e-2): 11 trials (A100/H100 trials ran with TF32 and are left out of the control): does the ~100x split of the validation mu-MSE persist without the HETEROSC loss?
 # Only sweep_name, n_trials and training.heterosc_mu_only differ from sweep/sweep_config_zng1_slim_lr_search.yaml;
 # submitted as detached trials (sweep/trial_job.sh --detached --hp training.lr=<exact> --hp training.allow_tf32=false).
 # preproc_settle, D771 (Joaquin 2026-12-03: 'Can you please then run the lr search for the z+1,2,3g centered at a reasonable
@@ -18,7 +18,7 @@ cluster:
 paths: null
 sweep_name: zng1_slim_muonly_lrgrid
 base_config: ${PROJECT_DIR}/analysis/preproc_settle/zng_slim_base
-n_trials: 8
+n_trials: 11
 dyhpo:
   surrogate: gp
   n_candidates: 2000
