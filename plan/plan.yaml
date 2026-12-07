@@ -60257,6 +60257,9 @@ entries:
   - decision: D847
     clause: 'Jean Zay WORK file quota: the main session archives finished run families to STORE now (scripts/archive_runs.sh'
     none: 'done: Jean Zay archive FA-jeanzay-d97c8a05 COMPLETED 2026-12-06 03:14 (item jz_archive_store), more on 12-06 21:40'
+  - decision: D847
+    clause: item jz_archive_store) and confirms the file count drop in the same turn
+    none: 'done: Jean Zay archive FA-jeanzay-d97c8a05 COMPLETED 2026-12-06 03:14 (item jz_archive_store), more on 12-06 21:40'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
