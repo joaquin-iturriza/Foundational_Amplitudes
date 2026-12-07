@@ -28634,11 +28634,6 @@ entries:
       -> t t~ virtual with FT vs SCR-A2 vs V/B per D after the asym_sd fix (steps 24/35), the threshold scan sigma(sqrt s)
       at LO and NLO (step 4, slide 11 one-loop part), the KIT package (D573/D574) and the serve cost (step 33); then set done_when
       and notes_ref and close the entry.'
-    32: 'Step 32''s read (design passed; search kit_final_ft_tt done 8/8, E21942): score the chosen trial_1350 (lr 1.447e-2,
-      val_loss -7.134) with scripts/job_kit.sh KIT_SCORE_ONLY=1 KIT_SCORE_DIR=runs/kit_final_ft_tt/trial_1350 (1 GPU job on
-      Jean Zay, target 0.3 h), collect with tools/kit_zoom.py collect --site jeanzay --job (runs_final_ft_tt_lrsearch.json),
-      versus against LLoCa from scratch beside the lr-law fine-tune, slim scratch, LLoCa factor, and kit_zoom kept against
-      hp1986; YES/NO per the design'
     33: 'Step 33 (D786, D805/D828; design PASSED 2026-12-07; CPU check FA-jeanzay-f8c1dede PASSED after the tree_r repair
       @d42fea0e8): T_U = V/B - U fine-tune from parent T (runs/data_saving/dsave_parent_heldout_kittt_final4, R) through fine_tune.target_switch=vbsu:
       scripts/job_kit.sh kit_ee_tt__virt_finite 100000 1831 A_ft training.lr=1.114e-2 tag=final_slim_heldouttt_vbsu data.target_over_born=true
@@ -31583,7 +31578,6 @@ entries:
       in the core; val_loss over the 8 trials -6.70..-7.13). Falls short; goes to Joaquin with the figures, beside step 33''s
       T_U fine-tune (FA-ccin2p3-e68265bd running).'
   step_waits:
-    '32': FA-ccin2p3-a77c60dc
     '33': FA-ccin2p3-e68265bd
   handoff:
     state: '2026-12-07 ~10:00 CET, owner a92e29d30aefdabe2 closing at the context line. Step 30 READ (findings 2026-12-07
@@ -39812,11 +39806,6 @@ entries:
       if:
       - 'every finished step written up and verify_claims passes: plan check + plan ref + plan done'
       - 'a step''s numbers do not reproduce from a committed tool: fix the tool or re-read under REREAD, then write'
-    32:
-      feeds: 'D786: is the final setup still good on the benchmark''s fine-tuning tests (t t~)'
-      if:
-      - 'searched fine-tune level or better in bulk and limits: YES for t t~, write up'
-      - 'still worse in the bulk: report as falling short with the figures and ask Joaquin'
     33:
       feeds: 'D786: is the final setup still good on the benchmark''s fine-tuning tests (t t~), on the loop target D805/D828
         approve'
