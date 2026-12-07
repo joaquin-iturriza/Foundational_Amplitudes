@@ -93358,6 +93358,19 @@ entries:
     sources: 2 SE bar <- the measured noise of step 16's paired reads at these cells, SE 0.096 (d d~), 0.156 (Z g), 0.125
       (c c~ g), matched_step16*.json; 100 GPU-h cap <- D824, D825; scope <- D854 and Joaquin's words 'Why would U leave the
       single logs out? what's the reason to do that??'; V/B - U kept <- D860; TF32 off <- D829
+    passed_at: '2026-12-07T13:14:16+00:00'
+    reviewer: 'Step 22 rev 2 (Z Z dropped, 45 lines). One change: the 45 lr_m22*_vbsuf_* lines differ from step 16''s lr_m16*_vbsu_*
+      only by data.target_loop_factor_single_logs=true (diffed d d~ d6 s43, Z g d8 s44, c c~ g d4 s42); code changes since
+      step 16''s lines (a6150de20..HEAD, uncommitted diff) touch only the KIT/fine-tune paths and the new flag. Check 2: kterms_singlelogs.json
+      truth half-width of the target d d~ 2.561->2.327 (+-0.037), c c~ g 3.709->3.062 (+-0.06), Z g 1.239->3.034 (+-0.07);
+      step 16''s paired reads at these cells resolved a target change of x -0.31..-0.75. Check 3: bars 2 SE from matched_step16*.json
+      (SE 0.096, 0.156, 0.125), same seeds 42-44 and D4-D8 as the controls. Loss HETEROSC, TF32 off, V/B - U kept by D860;
+      U_sl uses momenta only; disk 2.5 MB per run (Jean Zay runs/lr_m16s_vbsu_uubar_Zg_nlo_d8_s44), 45 runs ~0.1 GB; ~15 GPU-h
+      under D824/D825. Searched: results.tex ''single log'', ''single_log'', ''gamma_I'', ''I-operator'', ''ioperator'', ''u_variants''
+      (only the KIT Sudakov kappa, line 13849, another quantity); plan.yaml ''single log/single_logs'' (only kit_benchmark''s
+      asymptotic-factor Sudakov single log); site decisions (none on single logs). Note for the read: the same truth file
+      gives the single-log slope 0.48 (d d~), 0.55 (c c~ g), -0.70 (Z g) against the expected 1; report it with the trained
+      result.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
