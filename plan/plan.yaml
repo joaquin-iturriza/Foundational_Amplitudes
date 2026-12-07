@@ -95307,3 +95307,7 @@ entries:
   - decision: D821
     clause: like offshellness
     done: 07e832860
+  - decision: D821
+    clause: 'loop_r: internal-threshold variables (e.g. s_hat - 4 m^2 of internal heavy loops) as model inputs where they
+      matter'
+    done: 07e832860
