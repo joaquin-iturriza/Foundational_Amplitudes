@@ -74347,6 +74347,9 @@ entries:
   - decision: D689
     clause: preprocessing distribution figures (learned_power_*
     done: 94f922c26
+  - decision: D689
+    clause: target_*
+    done: 94f922c26
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
