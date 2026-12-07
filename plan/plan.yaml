@@ -31629,6 +31629,16 @@ entries:
       0.056/0.045/1.4/2.2/0.18; double coll 0.018/0.014/0.71/1.4/0.11; triple coll 0.056/0.056/0.89/2.2/0.18. Also: kit_zoom
       kept() seed median @742a61002, repo-reviewer PASS (watermark 742a61002). Step 27 design PASS; CPU check FA-ccin2p3-8290bb05
       running.'
+  - at: '2026-12-07T15:10:24+00:00'
+    text: '2026-12-07 ~16:30 (owner a044837bfd53fa5ed) Joaquin 2026-12-07 ''add mlp with log invariants and maitre to the
+      kit extrapolation figures'' (maitre = LLoCa + asymptotic factor, D803): 14 limit figures redrawn on their files, no
+      new run. protB uug/uugg 5 and tt_loopr_B 2 by kit_zoom versus (tags finalB, finaltt_looprB) with the LLoCa + Maitre
+      factor B pair (kit_zoom_maitre_B*.json) and the MLP''s protocol-A seeds (kit_zoom.json MLP log / MLP thr, drawn ''bulk'');
+      tt_loopr 2 by versus (tag finaltt_loopr) adding kit_zoom.json factor and MLP thr; finalA_all uug/uugg 5 by spec edit
+      (LLoCa asymptotic factor renamed LLoCa + Maitre factor, colours unified, ylim dropped). Old points identical in every
+      figure (spec compare). Bulk figures and unsent tt protB/A-slim-R files restored unchanged. Prior versions backups/kit_figs_prev_mlpmaitre/.
+      Captions scratchpad capmm_*.txt (check_caption OK). Gap: no protocol-B MLP run for any process (needs MLP B and B_bulk
+      continuations of the 3 A seeds per process, 18 runs). Bakar 3 captions: training n and steps added from run names (cap_absdelta_*.txt).'
   step_waits:
     '27': FA-ccin2p3-8290bb05 or FA-ccin2p3-8de00c1a (CPU checks of the V/B protocol-B launch path from trial_1860; first
       KIT_DONE rc=0 clears it; 8de00c1a has the 2-step sigma stage @4d9fbbbf9)
