@@ -60158,6 +60158,9 @@ entries:
   - decision: D713
     clause: 'cc_disk: D678 extends to amplitude_DSI''s 132 GB of stored per-event predictions on lxplus'
     none: 'done: amplitude_dsi-lxplus-f4195214 deleted 56588 prediction files 131.71 GB, aspect_ratio kept (dry run -b4e4b5ae)'
+  - decision: D718
+    clause: cc_disk
+    none: 'answer to the amplitude_DSI predictions ask: done by amplitude_dsi-lxplus-f4195214 (131.71 GB, aspect_ratio kept)'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
