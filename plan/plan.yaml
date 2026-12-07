@@ -81698,6 +81698,9 @@ entries:
   - decision: D785
     clause: both arms
     done: e136408e5
+  - decision: D785
+    clause: each cell at the lr law's learning rate
+    done: e136408e5
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
