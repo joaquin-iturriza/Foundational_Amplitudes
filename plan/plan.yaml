@@ -74446,6 +74446,9 @@ entries:
   - decision: D751
     clause: LLoCa against L-GATr slim
     done: '806866068'
+  - decision: D751
+    clause: 'preproc_settle: the collaborators'' figures: MSE'
+    done: '806866068'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
