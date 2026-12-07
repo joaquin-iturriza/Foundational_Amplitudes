@@ -46,7 +46,7 @@ def main():
     ys = [d["y"] for d in recs]
     arms = {net: {"label": lab, "color": c, "marker": m, "line": ""} for net, (lab, c, m) in NET.items()}
     spec = {"kind": "panels", "out": "analysis/preproc_settle/figs/zng_lr_search",
-            "panels": [{"label": rf"$q\bar q\to Z+{n}g$", "xticks": [3e-4, 1e-3, 3e-3, 1e-2, 3e-2], **({"ylabel": YL} if n in (1, 3) else {})} for n in (1, 2, 3, 4)], "panel_loc": "upper right",
+            "panels": [{"label": rf"$q\bar q\to Z+{n}g$", "xticks": [2e-4, 2e-3, 2e-2], **({"ylabel": YL} if n in (1, 3) else {})} for n in (1, 2, 3, 4)], "panel_loc": "upper right",
             "legend": "upper left", "legend_panel": 3, "ncol": 1, "sharey": False, "ncols": 2,
             "xlabel": r"$\eta_{\max}$", "ylabel": YL,
             "xscale": "log", "yscale": "log", "records": recs, "arms": arms,
