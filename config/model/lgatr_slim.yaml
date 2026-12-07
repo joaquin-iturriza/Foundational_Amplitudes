@@ -1,3 +1,4 @@
+# SMALL version (38,323 learnable parameters by the brief; 38,034 at in_s=20); the large version for the long pretrainings is lgatr_slim_large.yaml (1,546,714)
 _target_: wrappers.AmplitudeLGATrSlimMuPWrapper
 
 token_size: 0
