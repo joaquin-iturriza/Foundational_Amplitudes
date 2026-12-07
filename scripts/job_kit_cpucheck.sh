@@ -26,8 +26,10 @@ case "$CHECK" in
        K=dsave_parent_heldout_kittt_vbsu_zz_cpucheck; F="kit_ee_tt__virt_finite 2000 2 A_ft $SU"; T=zz_cpucheck_ftvbsu; NOSC= ;;
   # ftsu: parent T itself (final4, on R) fine-tuned onto T_U = V/B - U through fine_tune.target_switch=vbsu, scored
   # (kit_benchmark step 33 after the design review; the parent is reused, never retrained here)
+  # tree_r keeps the R keys on (R stays for tree pools; the KIT virtual is a loop pool, so V/B): without it
+  # resolve_target_keys turns target_physics_factor off and the parent's frozen stats refuse it (FA-jeanzay-7bc06271)
   ftsu) P=; K=dsave_parent_heldout_kittt_final4
-       F="kit_ee_tt__virt_finite 2000 2 A_ft data.target_over_born=true data.target_loop_subtract=U fine_tune.target_switch=vbsu"
+       F="kit_ee_tt__virt_finite 2000 2 A_ft data.target_over_born=true data.target_over_born_tree_r=true data.target_loop_subtract=U fine_tune.target_switch=vbsu"
        T=zz_cpucheck_ftsw_vbsu${CHECK_RETRY:+_r$CHECK_RETRY}; NOSC= ;;
   # B: one protocol-B continuation from KIT_FROM (a protocol-A run dir) on a few events, scoring on (kit_benchmark step 29's B pairs)
   B)   [ -n "$KIT_FROM" ] || { echo "CHECK=B needs KIT_FROM=<protocol A run dir>"; exit 2; }
