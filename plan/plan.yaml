@@ -64114,9 +64114,9 @@ entries:
       - 'MOVED to the new top edge: next decade designed'
   owner:
     agent: a1402fa6a3b65c037
-    state: working
+    state: stopped
     since: '2026-12-07T13:44:07+00:00'
-    state_at: '2026-12-07T15:19:43.082000+00:00'
+    state_at: '2026-12-07T15:20:47.394000+00:00'
     context: 202338
     context_at: '2026-12-07T14:11:49+00:00'
   designs:
@@ -82275,12 +82275,10 @@ entries:
     - 10
     - 11
   owner:
-    agent: aa53f24d740e7e6ea
-    state: stopped
-    since: '2026-12-06T02:47:57.809000+00:00'
-    state_at: '2026-12-06T22:19:26.768000+00:00'
-    context: 276760
-    context_at: '2026-12-06T21:31:02+00:00'
+    agent: ac5dcf48dd87bdd90
+    state: working
+    since: '2026-12-07T15:22:39.121000+00:00'
+    state_at: '2026-12-07T15:22:39.121000+00:00'
   findings:
   - at: '2026-11-28T19:48:18+00:00'
     text: 'Step 1 collection (CPU, no new run). What exists on both sides: (a) catalog_v4 trial 1262 (68224 steps, width 8)
