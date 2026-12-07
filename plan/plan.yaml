@@ -64096,6 +64096,28 @@ entries:
     - 30
     answered_at: '2026-12-04T15:44:09.571000+00:00'
     decision: D798
+  - ask: 'GPU budget: about 70 GPU-h (64-77 GPU-h by placement) for arm B of the Z+ng scan check, asked by your ''Please check
+      what''s wrong with the z+ng lr scan'' (2026-12-07 16:13). The Z+1g L-GATr slim lr search splits ~100x in its objective
+      (validation mu-MSE ~1e-9 against ~1e-7) between trials at nearly the same lr and the same seed. Arm B retrains that
+      search''s setup with the mean fitted by MSE for the whole run (then the same sigma fit) instead of the joint heteroscedastic
+      loss, at the exact lrs of all 11 V100 trials in the band 5.3e-3..1.14e-2 where both outcomes occur: 11 runs, seed 42,
+      2e5 steps each, ~6.4 h per run on a V100 (0.112 s/step measured). If the split survives (a gap >10x between sorted values)
+      the loss is not the cause; if it vanishes (no gap >3.7x, spread within 4.8x) the heteroscedastic loss makes it. It is
+      above the 30 GPU-h line (10 on Jean Zay) and no decision of yours names it at a cost. Also: arm A, the two identity
+      reruns of that search''s split pair already submitted (FA-jeanzay-2bf0a8d3, -ad867811, 2 x 6.4 h = ~13 GPU-h), went
+      to Jean Zay above its 10 GPU-h line without asking. Go for arm B?'
+    at: '2026-12-07T16:53:11+00:00'
+    searched: 'CLAUDE.md GPU budget (confirm above 30 GPU-h, 10 on Jean Zay, unless a decision approves the work at its cost
+      or names it under 100 GPU-h); site decisions --project FA whole: D624 covers the entry (''But this has to be settled
+      for once, so we stop poking at this.'') but not this test; D824/D825 cover loop_r and loop_transfer_uudd only; the 16:13
+      request is not recorded as a decision.'
+    prior: 'no decision names this work (D624 ''But this has to be settled for once, so we stop poking at this.'' covers the
+      preprocessing entry). Earlier result: finding 2026-12-07 (zng_lr_scatter.py @ef0d133b3): trials differing only by a
+      <2.5% lr step, same seed and GPU model, follow one validation curve and split after ~175k steps; not GPU/site, commit
+      or data; at n=4 the median error is smooth in lr and only the MSE scatters.'
+    blocks: submitting arm B's 11 runs
+    blocks_steps: &id002
+    - 35
   step_why:
     18:
       feeds: 'D672: which architecture (LLoCa or L-GATr slim) on Suprio''s Z+ng setup adapted to ours'
@@ -74977,6 +74999,27 @@ entries:
   - decision: D798
     clause: preproc_settle
     done: 64c318d88
+  ask: 'GPU budget: about 70 GPU-h (64-77 GPU-h by placement) for arm B of the Z+ng scan check, asked by your ''Please check
+    what''s wrong with the z+ng lr scan'' (2026-12-07 16:13). The Z+1g L-GATr slim lr search splits ~100x in its objective
+    (validation mu-MSE ~1e-9 against ~1e-7) between trials at nearly the same lr and the same seed. Arm B retrains that search''s
+    setup with the mean fitted by MSE for the whole run (then the same sigma fit) instead of the joint heteroscedastic loss,
+    at the exact lrs of all 11 V100 trials in the band 5.3e-3..1.14e-2 where both outcomes occur: 11 runs, seed 42, 2e5 steps
+    each, ~6.4 h per run on a V100 (0.112 s/step measured). If the split survives (a gap >10x between sorted values) the loss
+    is not the cause; if it vanishes (no gap >3.7x, spread within 4.8x) the heteroscedastic loss makes it. It is above the
+    30 GPU-h line (10 on Jean Zay) and no decision of yours names it at a cost. Also: arm A, the two identity reruns of that
+    search''s split pair already submitted (FA-jeanzay-2bf0a8d3, -ad867811, 2 x 6.4 h = ~13 GPU-h), went to Jean Zay above
+    its 10 GPU-h line without asking. Go for arm B?'
+  waiting_since: '2026-12-07T16:53:11+00:00'
+  searched: 'CLAUDE.md GPU budget (confirm above 30 GPU-h, 10 on Jean Zay, unless a decision approves the work at its cost
+    or names it under 100 GPU-h); site decisions --project FA whole: D624 covers the entry (''But this has to be settled for
+    once, so we stop poking at this.'') but not this test; D824/D825 cover loop_r and loop_transfer_uudd only; the 16:13 request
+    is not recorded as a decision.'
+  ask_prior: 'no decision names this work (D624 ''But this has to be settled for once, so we stop poking at this.'' covers
+    the preprocessing entry). Earlier result: finding 2026-12-07 (zng_lr_scatter.py @ef0d133b3): trials differing only by
+    a <2.5% lr step, same seed and GPU model, follow one validation curve and split after ~175k steps; not GPU/site, commit
+    or data; at n=4 the median error is smooth in lr and only the MSE scatters.'
+  blocks: submitting arm B's 11 runs
+  blocks_steps: *id002
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
@@ -83118,7 +83161,7 @@ entries:
       small version now are fine, the point is that for the big pretrainings we want the large version"; finding 2026-12-01T16:05
       (batch-4096/8192 design of the comparison)'
     blocks: the catalogue comparison's pretrainings and their zero-shot reads
-    blocks_steps: &id002
+    blocks_steps: &id003
     - 8
     - 10
     - 11
@@ -86598,7 +86641,7 @@ entries:
     clause: catalog_case
     done: 2d2d53535
   blocks: the catalogue comparison's pretrainings and their zero-shot reads
-  blocks_steps: *id002
+  blocks_steps: *id003
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
@@ -91894,7 +91937,7 @@ entries:
       plan for a Jean Zay disk watch): the Jean Zay file quota hit 497,952 of 500,000 on 12-05 and every job failed with Errno
       122, now 448,458'
     blocks: nothing; without it a Jean Zay quota is seen only when jobs fail
-    blocks_steps: &id003 []
+    blocks_steps: &id004 []
   owner:
     agent: addb2549e8f369ea6
     state: stopped
@@ -91946,7 +91989,7 @@ entries:
     plan for a Jean Zay disk watch): the Jean Zay file quota hit 497,952 of 500,000 on 12-05 and every job failed with Errno
     122, now 448,458'
   blocks: nothing; without it a Jean Zay quota is seen only when jobs fail
-  blocks_steps: *id003
+  blocks_steps: *id004
   links:
   - decision: D745
     clause: agent output relayed unread
