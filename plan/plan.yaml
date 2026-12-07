@@ -73122,6 +73122,44 @@ entries:
       power, not proof. Reruns that land off V100-SXM2-32GB are read apart, as designed. Check 5 terms: nondetermin, deterministic,
       identical rerun, same-config, bimodal, rerun unchanged, mu_only, muonlymse, heterosc with mse (results.tex, the entry,
       site decisions). 13 GPU-h and 0.1 GB disk.'
+  - at: '2026-12-07T16:41:31+00:00'
+    question: 'Joaquin 2026-12-07 16:13 ''Please check what''s wrong with the z+ng lr scan'': the Z+1g L-GATr slim search
+      splits ~100x in its objective (val mu-MSE ~1e-9 vs ~1e-7) while the trained HETEROSC loss (val NLL at 2e5) is the same
+      in both groups (-10.73..-10.90 vs -10.33..-10.94 on V100). Without the HETEROSC loss (MSE on mu for the whole run, then
+      the same sigma stage), does the split persist across the same lrs? (Arm B of the 17:50 design, resized per the reviewer:
+      8 lrs; the plan''s budget check found D624 covers it at 52 GPU-h < 100.)'
+    prior: 'results.tex ~l.11996-12035: the two-stage MSE-then-sigma model has the MSE model''s mu; on ee->ttbar joint HETEROSC
+      beat MSE 2.6x in mu-MSE (1.37e-7 vs 3.57e-7, 2026-10-15 correction), so B may sit at its own level, which is why B is
+      read on its spread across lrs. D831''s path (heterosc_mu_only + mu_mse selection + sigma stage) ran end to end on loop_transfer_uudd
+      (CPU checks FA-ccin2p3-19493011/249f7972; GPU runs dsave_muonlymse_*, e.g. FA-ccin2p3-b6de8f4b); never on Z+ng. Arm
+      A (identity reruns FA-jeanzay-2bf0a8d3/-ad867811, design PASS) tests GPU non-determinism. Searched mu_only, muonlymse,
+      heterosc with mse, bimodal in results.tex, plan, site decisions.'
+    measure: 'Per B trial: val mu-MSE at the best checkpoint (result json val_loss) and test median |Delta| (zng_lr_scatter.py);
+      the spread max/min of val mu-MSE across the 8 B trials; each B trial against the HETEROSC trial at the same lr.'
+    check: 'On existing data the measure splits the HETEROSC trials at these 8 lrs into two groups ~100x apart (2 low: 7.417e-3
+      1.25e-9, 9.140e-3 1.25e-9; 6 high: 5.317e-3, 5.740e-3, 5.885e-3, 7.246e-3, 9.028e-3, 1.137e-2 at 5.2e-8..4.0e-7; zng_lr_scatter.json):
+      spread 320x; and the loss change is known to move mu-MSE (2.6x on ee->ttbar).'
+    fixed: 'Every key of sweep/sweep_config_zng1_slim_lr_search.yaml via sweep/sweep_config_zng1_slim_muonly_lrgrid.yaml @692f61641
+      (differs in sweep_name, n_trials and training.heterosc_mu_only true only); lrs exactly those of the 8 HETEROSC trials
+      (5.317e-3, 5.740e-3, 5.885e-3, 7.246e-3, 7.417e-3, 9.028e-3, 9.140e-3, 1.137e-2, full precision from driver_state.json);
+      training.allow_tf32=false (D829, inert on V100); seed 42; code at trunk HEAD 692f61641 (training path unchanged since
+      5315fce63: only loop-target code, plot_style and tools since). A CPU launch check of the config (scripts/job_config_smoke_cpu.sh,
+      20 steps, through the sigma stage) runs first.'
+    control: The 8 HETEROSC trials of zng1_slim_lr_search at the same lrs and seed (FA-jeanzay-cfab9046, -19d4633c, -4fd70844,
+      -6ffd4f3b, -c0deb46a, -600e42c4, -bbff8628, -ac7e4a95).
+    seeds: Seed 42, one run per lr (D645), 8 runs.
+    outcome: 'Read on B''s spread across the 8 lrs: NO-SPLIT: max/min <= 3.7x: the split of the scan comes from the HETEROSC
+      loss; reported to Joaquin with the figure as a question (search under mu-only training, select by NLL, or read the scan
+      in the median). SPLIT: B trials fall into groups >10x apart: the loss is not the cause; arm A says whether GPU noise
+      or the lr step sets the group. MIXED: 3.7x-10x, reported with the curves. B''s level against the HETEROSC groups is
+      reported apart; trials on GPU models other than V100 are read apart (A100/H100 stalled under TF32; here TF32 is off).
+      Cost: 8 x 6.4 h = ~52 GPU-h (0.112 s/step V100, FA-jeanzay-c0deb46a), D624 names the work, under 100 GPU-h (plan ask
+      check). Disk ~42 MB per run, 0.35 GB vs Jean Zay 5272 GB free (site submit 2026-12-07).'
+    sources: 3.7x <- measured within-group scatter of the HETEROSC low group (1.14e-9..4.18e-9, zng_lr_scatter.json), wider
+      than the identity-rerun spread (2.5x per process, FA-ccin2p3-2ed18ab8); 10x <- the measured ~100x gap between the groups;
+      8 lrs <- the reviewer's sizing (chance of a false no-split under the null 0.75^8+0.25^8 = 0.10 at the group rate 4/16
+      measured in zng_lr_scatter.json); one seed <- D645; 52 GPU-h <- D624 names the work and it is under 100 GPU-h (CLAUDE.md
+      GPU budget); the work <- Joaquin 2026-12-07 16:13.
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
