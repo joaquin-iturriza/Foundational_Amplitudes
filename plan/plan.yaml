@@ -31558,8 +31558,6 @@ entries:
       the better of the two by the limit bars is T_U. Step 33 revised (switch fine_tune.target_switch=vbsu @bc2b15ea1, design
       PASS), CPU check FA-jeanzay-7bc06271 (CHECK=ftsu) submitted; old parent-variant check e325c61f scancelled.'
   step_waits:
-    '25': FA-jeanzay-cd779dea FA-jeanzay-df06be04 FA-jeanzay-5877c1b8 FA-jeanzay-467542e4 (step 31 feeds the write-up; step
-      30 waits on its lr search)
     '32': kit_final_ft_tt driver end (tools/detach.py --entry kit_benchmark, pid 3144837; trials FA-jeanzay-7f974e3a, FA-jeanzay-b7e5fccf
       in flight)
     '33': FA-jeanzay-f8c1dede
@@ -40150,7 +40148,6 @@ entries:
     '32': '2026-12-07T09:11:49+00:00'
     '28': '2026-12-07T03:34:03+00:00'
     '30': '2026-12-07T08:24:11+00:00'
-    '25': '2026-12-07T08:01:00+00:00'
     '33': '2026-12-07T09:26:37+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
