@@ -81636,6 +81636,9 @@ entries:
   - decision: D761
     clause: loop_transfer_uudd
     none: 'ran: Maitre runs incl. parent-seed control, step 19 all 30 reruns COMPLETED (finding 2026-12-04 06:50)'
+  - decision: D772
+    clause: 'loop_transfer_uudd figures and reads: at D_train 10^3.5 and 10^4'
+    done: 3e5675b57
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
