@@ -31449,6 +31449,25 @@ entries:
       (beyond 4.24), Sudakov level (T_U/K_L 0.64), core K_L 1.61x better (beyond 1.23): T_U is the better on the step''s question
       (the limits), at a 1.6x core cost. Next per the branch: each arm''s protocol-B pair (B, B_bulk from its stage-1 run,
       as step 26''s final_B), own design and review.'
+  - at: '2026-12-07T03:53:25+00:00'
+    text: '2026-12-07 ~06:30 step 28 u u~ g / u u~ g g READ (E21889 acked). Fine-tunes from held-out q q~ g parent Q at the
+      final setup: FA-jeanzay-7d295d72 (u u~ g), FA-jeanzay-bc28e710 (u u~ g g), KIT_DONE rc=0, parent_shared stats loaded;
+      blow-up rule (kit_curves raw/rawjumps -> rerun_final/kit_curves_ft_qqg_raw.json) CLEAN both, best val eval 101/102;
+      u u~ g g one early val+train jump 3838x at eval 4 (warm-up), recovered. kit_zoom collect on JZ -> rerun_final/kit_zoom_final_ft_qqg.json;
+      versus ref = Maitre held-out fine-tunes (kit_zoom_refs_maitre.json ft_heldout_maitre) -> rerun_final/finalft_qqg_vs_maitre.json;
+      figures analysis/kit_benchmark/figs/rerun_final/ft_qqg/finalft_qqg_*.png (7; x-axis cap fix @69fd0dc51). Median |ln
+      ratio|, final ft / Maitre ft (R): u u~ g core 1.65e-3 vs 3.25e-3 (0.51), bulk 0.46, deepest collinear y 2.2e-3 vs 1.77
+      (1.2e-3), deepest soft 8.4e-3 vs 0.46 (0.018); u u~ g g core 4.05e-3 vs 1.01e-2 (0.40), bulk 0.59, gg collinear 0.033
+      vs 0.067 (0.49, level), qg collinear 0.031 vs 0.228 (0.135), soft 0.045 vs 0.344 (0.13). Verdict (b core 1.23, bulk
+      1.22, limits 4.24): YES, level or better in every region of both processes (better everywhere but u u~ g g gg-collinear,
+      level). Beside, R_ft = final ft / final scratch (step 26 final A): u u~ g core 1.99, bulk 2.0 (pretraining costs 2x
+      in the bulk, beyond 1.23), coll 1.74 / soft 0.70 (level); u u~ g g core 2.8, bulk 2.9 (worse), gg 0.93, qg 1.32, soft
+      0.60 (level). The Maitre pair also had ft above scratch in the bulk (u u~ g core 3.25e-3 vs 2.74e-3). Step 28''s t t~
+      half continues as step 30 (parent T FA-jeanzay-9f38863c). Also: step 31''s K_L CPU check FA-jeanzay-d429c358 FAILED
+      its pass line: B refitted target_loop_line on bulk+hard rows (c -1.51 a 0.9998 vs the parent''s -6.473 1.246) because
+      frozen fits were keyed by dataset name (kit_..._virt_finite__hard missed kit_..._virt_finite); fixed @75114bf93 (fits
+      keyed by kit_base_name, tests/test_kit_base_name.py), re-check FA-jeanzay-a24d4a5e; T_U check FA-jeanzay-552ebc75 PASSED
+      (offset line, KIT_DONE rc=0, config diff vs parent only data/steps/batch/names/pretrained_path).'
   step_waits:
     '28': FA-jeanzay-7d295d72 FA-jeanzay-bc28e710
     '30': FA-jeanzay-9f38863c
