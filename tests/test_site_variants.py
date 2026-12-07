@@ -60,5 +60,18 @@ def test_site_pinned_and_min_mem():
     assert m.choose_variant(A, sc, pr, h) == "a100"
 
 
+@pytest.mark.skipif(not os.path.exists(SITE), reason="site tool not installed")
+def test_submit_refuses_time_over_qos_max():
+    ld = importlib.machinery.SourceFileLoader("site_mod", SITE)
+    m = importlib.util.module_from_spec(importlib.util.spec_from_loader("site_mod", ld)); ld.exec_module(m)
+    pr = {"local": os.getcwd()}
+    ok = {"--gres": "gpu:1", "--time": "20:00:00"}
+    m.check_max_time(pr, "jeanzay", "a100", ok)
+    m.check_max_time(pr, "jeanzay", "v100", dict(ok, **{"--time": "19:59:00"}))
+    for v in ("a100", "v100"):
+        with pytest.raises(SystemExit):
+            m.check_max_time(pr, "jeanzay", v, {"--gres": "gpu:1", "--time": "24:00:00"})
+
+
 if __name__ == "__main__":
     test_header_renders_both_variants_in_flags(); test_min_mem_keeps_a100_and_variant_is_no_job_key(); test_slurm_header_carries_job_demands(); print("ok")

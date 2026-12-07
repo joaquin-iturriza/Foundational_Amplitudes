@@ -72,6 +72,7 @@ jeanzay:
     account:   itg@a100
     constraint: a100
     gpu_flag:  "--gres=gpu:{n}"
+    max_time:  "20:00:00"          # qos_gpu-t3 per-job maximum (sacctmgr show qos format=name,maxwall); `site submit` refuses more
     # no qos, no mem: Jean Zay rejects both. Host RAM scales with --cpus-per-task.
   cpu:
     partition: prepost               # weight 0: does not touch the GPU allocation
