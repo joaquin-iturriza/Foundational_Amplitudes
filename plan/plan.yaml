@@ -82389,6 +82389,21 @@ entries:
       124560 B, Sep 21; same size on CC), so no dump_diagrams.py run is needed; the launch check''s log must show ''built
       propagator masks for 6/6'' (experiment.py:1149). Launch check FA-jeanzay-ef83949f PENDING at 21:05 (no log yet); step
       30 waits on it, then the parent goes under the 18:38 passed design.'
+  - at: '2026-12-07T20:59:41+00:00'
+    text: '2026-12-07 ~21:50 CET (owner ac6d3f0470630e7de). (1) Step 40 stage A: launch check FA-jeanzay-ef83949f passed (log:
+      ''built propagator masks for 6/6 processes'', SMOKE_EXIT 0, RUN_DONE; ee_ddg_nlo train/val/test smix pools read on JZ).
+      Parent ltu_pre_vb_L22ddg submitted: FA-jeanzay-6663c983 (sweep/trial_job.sh --sweep-config sweep/sweep_config_ltu_pre_vb_L22ddg.yaml
+      --trial-idx 0 --detached --hp-idx 0 --t-steps 64000 --hp training.lr=1.33e-3, as L22''s FA-jeanzay-8618318d; config
+      identical at 9283eb63a and the submitted ffd126adbf; --time 24:00:00, target 7 h; site pick: jeanzay; SLURM start estimate
+      v100 2026-12-08 15:28). (2) Step 31 (step-0 mismatch) cause found: the original Jean Zay fine-tune trial_0956 logged
+      ''built propagator masks for 1/1'' (JZ has data/diagrams/uubar_ddbarg_qcdborn_nlo.diagrams.json, 2026-12-05 13:31) and
+      step 0 2.446273; every CC rebuild (FA-ccin2p3-b2452e4b, -29d890fb, -3117c7bd, -f683c296) and the D837 bests'' test eval
+      FA-ccin2p3-921c44f2 (6 runs) logged ''built propagator masks for 0/1'': CC had no such sidecar, so the off-shellness
+      input was empty there. Fixed: sidecar copied JZ->CC (site copy); load check experiment._require_diagram_sidecars (bae8c947e,
+      tests/test_require_diagram_sidecars.py) refuses off-shellness/target-propagator runs with a missing sidecar. Re-reads
+      with masks: FA-ccin2p3-fd99d5f0 (zero-shot trial_0956, must give 2.446273) and FA-ccin2p3-7ece38dd (the 6 MSE bests,
+      out zz_delta_masks): whether the seed-42 MSE test numbers in data/uuddg_read.json came from the maskless CC eval is
+      not checked yet; their comparison decides.'
   handoff:
     state: '2026-12-07 ~20:45 CET (owner ab3009eb8f384741d, closing near 200k on the main session''s ask). Step 32 (corner
       plot, D876) DONE and sent: analysis/loop_transfer_uudd/stu_corner.py @2b09cd04c, data/stu_corner.npz+json (committed),
