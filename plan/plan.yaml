@@ -90385,7 +90385,7 @@ entries:
       for V/B - U and V/B only, 50 runs) is the next owner''s to ask if still wanted'
   owner:
     agent: a4c170309d303dab7
-    state: working
+    state: closed
     since: '2026-12-06T18:39:20.592000+00:00'
     state_at: '2026-12-07T12:51:33.890000+00:00'
     context: 296611
@@ -93538,38 +93538,28 @@ entries:
     start: '2026-12-07T12:51:04+00:00'
     at: '2026-12-07T12:51:04+00:00'
   handoff:
-    state: 'Owner acf5a3f5cca9f6f73 closed ~18:05 UTC 2026-12-06 at the context line. (1) Step 17 K_L lr search: drive.py
-      over the 12 configs @6b9a928f4 ran as detach kl_lr_search (log ~/.local/share/ccorch/detached/20261206-161812_kl_lr_search.log)
-      and ENDED: event E20880, not acted on. Next: python3 analysis/loop_r/matched_runs.py --step 17 --out analysis/loop_r/chunks
-      and --step 17s (bests from sweeps_local/<sweep>/driver_state.json, arm vbklo, 36 lines; defined @db19c972c); commit
-      the lines; site pick; submit with STEP=17 GLOBS=''analysis/loop_r/chunks/lr_m17_vbklo_*.txt analysis/loop_r/chunks/lr_m17s_vbklo_*.txt''
-      analysis/loop_r/chunks_check/m15_fill.sh jeanzay (detach); record runs --intermediate and evals; wait on the evals;
-      read matched.py collect|read|plot --step 17/17s (best against best vs step 15''s V/B controls, paired x vs 2 SE). (2)
-      Step 16 subtraction target: data.target_loop_subtract merged @7ac0e77e0 (repo-reviewer PASS through 66cebc9e4); transfer_read
-      matches offset runs in T space @37e86ba95; design rev 3 PASSED (3 seeds, 120 runs, Z Z both arms; Z Z resolves only
-      2 SE 0.51, a level Z Z read is reported ''not resolved''; `python3 tools/plan.py show loop_r`). CPU checks FA-jeanzay-421d3db9,
-      -4312769c, -f213ad6d, -8445d3cb all SUBCHECK_OK on the re-read ccj_ba97f1b08a54 (analysis/loop_r/chunks_check/m16_subcheck_all.sh):
-      raw_truth = V/B to 1e-5 on 0.9895-0.9965 of rows, eval_delta offset identical to the run''s; the jobs ended FAILED only
-      on sub_check''s eval-subdir path (fixed 42f07fea9); E20685, E20686, E20689 acked; the event of FA-jeanzay-421d3db9 not
-      checked. 120 runs + 120 evals submitted (`grep MISSING_AFTER_FILL ~/.local/share/ccorch/detached/20261206-165421_m16_submit.log`:
-      empty; E20829 acked) and recorded; step 16 waits on the 120 evals (`python3 tools/plan.py show loop_r`); then matched.py
-      collect|read|plot --step 16 and --step 16s, figures under one interpretive text (D853). (3) Step 18 HELD on plan ask
-      (`python3 tools/plan.py show loop_r`): Z Z seeds 45-49 for both arms + V/B control (75 runs, analysis/loop_r/chunks/lr_m16z_*.txt
-      @f07917f5f, read --step 16zz). The main session asked to add them; the design reviewer FIXed that revision (seeds beyond
-      sibling cells are Joaquin''s call per CLAUDE.md; `python3 tools/plan.py show loop_r`).'
-    decisions: 'Joaquin''s: D824 (budget), D829 (TF32 off), D839 (short cells), D853 (presentation), D854 (iterate on K).
-      Mine: no --hdr time override for step 17, because drive.py:214 already sets 1.5x cluster.time + 0.1 h (d6: 33 min against
-      16.6 measured); Z Z line arm kept in step 16, because the repo reviewer noted an investigation tests every configuration;
-      Z Z extra seeds asked rather than run, because CLAUDE.md makes seeds beyond the sibling cells Joaquin''s call (design
-      reviewer FIX); step 17 arm named vbklo so matched.py''s vbkl -> _r2 tag mapping does not apply.'
-    ruled_out: 'K_mix (switched K): level, Z Z worse; unswitched K and K_soft at their own lr: level; K_L at the V/B HPs on
-      d d~: worse'
-    running: 'step 16: 120 runs + 120 eval_delta on Jean Zay (notes ''loop_r step 16 ...''); E20880 open (step 17 driver ended,
-      searches done)'
-    files: experiment.py, config/amplitudes.yaml, analysis/loop_r/matched_runs.py, analysis/loop_r/matched.py, analysis/loop_r/sub_check.py,
-      analysis/loop_r/chunks_check/m16_cpucheck.sh, analysis/loop_r/chunks_check/m16_subcheck_all.sh, analysis/loop_r/chunks_check/m15_fill.sh,
-      analysis/loop_transfer_uudd/transfer_read.py, analysis/loop_r/chunks/lr_m16*_vbs*.txt, analysis/loop_r/chunks/lr_m16z_*.txt
-    written: '2026-12-06T17:38:40+00:00'
+    state: 'Owner a4c170309d303dab7 closing near the context limit, 2026-12-07. (1) Steps 16, 17, 20 read and reported (findings
+      on the entry; analysis/loop_r/data/matched_step16*.json @3bde01c38, matched_step17*.json @58e202717, matched_step20*.json
+      @e094cceb7): V/B - U better than V/B at the V/B HPs on u u~ -> d d~ (x -0.31 SE 0.096), u u~ -> Z g (-0.69 SE 0.16),
+      e+e- -> c c~ g (-0.75 SE 0.12); Z Z level at the V/B HPs and at its own lr bests (x +0.28 SE 0.23). (2) D860 dropped
+      K_L and the fitted-line target: the K_L step and the Z Z seeds step dropped, its open question withdrawn under D860
+      (`python3 tools/plan.py show loop_r`). (3) m16/m16s figures redrawn with V/B and V/B - U only on the sent files (@c6a9e72ea);
+      captions with U term by term from loop_factor.py:130-185. (4) Step 15 (V/B - U on g g -> t t~ at the V/B bests, d4-d8,
+      seeds 42-44, 15 runs, analysis/loop_r/chunks/lr_m21_vbsu_gg_ttbar_nlo_*.txt @a7fb668f0): design PASSED, submitted with
+      evals by m15_fill.sh STEP=21 (detach m21_submit). Next: on its end grep MISSING_AFTER_FILL, record runs --intermediate
+      and evals, wait on the evals; then matched.py collect --step 21 (Jean Zay CPU read, call again once it ran), read, plot,
+      figures under one text (D853). Step 16 (U with the I-operator single logs) was added at close and is not started (`python3
+      tools/plan.py show loop_r`).'
+    decisions: 'Joaquin: D824, D829, D839, D853, D854, D860. Mine: the reviewer note on experiment.py:2073 (_own) left unchanged,
+      because target_stats=own is refused by D746 (experiment.py:306-308); matched.py _draw falls back to an upper-right legend
+      when room pushes a log axis off the canvas (3bde01c38); step 20 search bests ranked on val_loss_no_reg in T space were
+      worse in V than the V/B-HP runs at d6 and several sit at the window top edge: recorded, not acted on.'
+    ruled_out: K, K_mix, K_L (D860); fitted-line subtraction (D860); V/B - U on Z Z (level at V/B HPs and at own bests, matched_step20.json
+      @e094cceb7)
+    running: 'step 15: 15 runs + 15 eval_delta on Jean Zay submitted by detach m21_submit (notes loop_r step 21 ...)'
+    files: analysis/loop_r/matched.py, analysis/loop_r/matched_runs.py, analysis/loop_r/chunks_check/m15_fill.sh, analysis/loop_r/chunks/lr_m21_*.txt,
+      analysis/loop_r/figs/m16*_med_vs_D_*, loop_factor.py, experiment.py
+    written: '2026-12-07T12:59:31+00:00'
   findings:
   - at: '2026-12-05T01:49:20+00:00'
     text: 'Step 8 done, design''s YES on every pool: colour-correlated Born sidecars <pool>.cc_born.npy written on CC for
