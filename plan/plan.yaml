@@ -74231,6 +74231,11 @@ entries:
       checked_at: '2026-12-04T14:47:24+00:00'
     checked_by: ae1cae061b4cd4a51
     checked_at: '2026-12-04T14:47:24+00:00'
+  links:
+  - decision: D674
+    clause: preproc_settle
+    none: answered the step-16 ask (Maitre + R arm); superseded the same night by D677 'No, drop maitre + R', which dropped
+      step 16
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
