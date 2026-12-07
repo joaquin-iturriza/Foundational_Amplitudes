@@ -60083,6 +60083,10 @@ entries:
   - decision: D678
     clause: supersedes D149's keep-predictions rule for them
     none: 'rule clause: carried by the run_preds deletions of 2026-12-01 (FA-ccin2p3-d3d5ab67, FA-lxplus-6812c5aa)'
+  - decision: D679
+    clause: 'cc_disk: on lxplus /eos/user/j/joiturri/jitu/amplitude_DSI/runs (and its sweeps)'
+    none: 'done: amplitude_dsi sweep prune jobs amplitude_dsi-lxplus-8de09732/2ccd39c5/45ebd11a/4f3d513a/1cbff1cc/f9ae4a89
+      (2026-12-01), manifests zz_sweep_prune*/files.tsv'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
