@@ -95345,3 +95345,6 @@ entries:
   - decision: D825
     clause: D824's 100 hours = 100 GPU-h per task on any site
     none: 'budget rule, applied: loop_r ask withdrawn under D824/D825 (finding 2026-12-06 03:35), d8a7ea3cb'
+  - decision: D825
+    clause: Jean Zay included
+    none: 'budget rule, applied: loop_r ask withdrawn under D824/D825 (finding 2026-12-06 03:35), d8a7ea3cb'
