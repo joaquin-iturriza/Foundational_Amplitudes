@@ -89478,6 +89478,13 @@ entries:
       < resolution 0.121; own rank 1 then 0); v4_ddx_agvevex E20: v4_uu_aauu vs v4_bbx_aaaa (gap 0.026 < 0.102). Copy control
       2 of 3. 128-333 of 647 same-class candidates cover the probe''s bins. Noise floor 0.058-0.079'
     at: '2026-12-07T21:41:23+00:00'
+  - tried: 'step 7: bins per observable 5 / 10 / 20 and each observable alone, every validation event, 3 hard probes, CC CPU
+      jobs 66212854 / 66212857 / 66212859 (code e9fd71110, mimic_measure_step7_nb{5,10,20}_hard3.json in CC tmp)'
+    why: 'no bin count or single observable reproduces the closest process with gap > resolution on all 3: combined D2 resolved
+      0 of 3 at 5 bins (E20 same but gap 0.043 < res 0.163; c30 0.023 < 0.038; agvevex 0.001 < 0.311), 0 of 3 at 10 (E20 0.247
+      < 0.352; c30 0.020 < 0.084; agvevex 0.007 < 0.109), 1 of 3 at 20 (E20 0.278 > 0.230). Per observable: ln t_min reproduces
+      on E20 and agvevex at every bin count but gaps 0.04-0.18 < res 0.10-0.34. Copy control 3/3, 2/3, 2/3'
+    at: '2026-12-07T22:05:40+00:00'
   asks:
   - ask: 'Scope: more seeds than the copy test''s design (one per network), which you kept for yourself on 28 November (''First
       do it and then we decide if we need more seeds''). Should we train one more seed (43) of each of the seven networks
