@@ -44,7 +44,7 @@ def main():
         print(f"{s}: {len(obs)} observed of 16; " + "; ".join(
             f"trial {i} {st} lr {lr:.3g} val {v if v is None else f'{v:.3g}'} ({rid})" for i, st, lr, v, rid in r))
     ys = [d["y"] for d in recs]
-    arms = {net: {"label": lab, "color": c, "marker": m, "line": ""} for net, (lab, c, m) in NET.items()}
+    arms = {net: {"label": lab, "color": c, "marker": m, "line": "", "open": net == "slim"} for net, (lab, c, m) in NET.items()}   # slim open: a filled square hid a LLoCa point at the same lr (Z+3g, 8.7e-3)
     spec = {"kind": "panels", "out": "analysis/preproc_settle/figs/zng_lr_search",
             "panels": [{"label": rf"$q\bar q\to Z+{n}g$", "xticks": [2e-4, 2e-3, 2e-2], **({"ylabel": YL} if n in (1, 3) else {})} for n in (1, 2, 3, 4)], "panel_loc": "upper right",
             "legend": "upper left", "legend_panel": 3, "ncol": 1, "sharey": False, "ncols": 2,
