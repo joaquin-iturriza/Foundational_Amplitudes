@@ -76,12 +76,14 @@ def main():
     ap.add_argument("--spec", default=None,
                     help="the pool's recipe yaml (its sampling names the file: recipes/ltu_uuddg_pools.yaml for the "
                          "_smix pool); absent, the flat pool")
+    ap.add_argument("--name", default=NAME, help="the pool's process (rows [beam, beam, q, q~, g], as the target's: "
+                    "ee_ddg_nlo for step 40's parent pool)")
     a = ap.parse_args()
     res = {"src": "analysis/loop_transfer_uudd/pool_coverage.py", "cuts": FIDUCIAL_CUTS,
            "log10_y_bins": np.arange(-6, 0.01, 0.25).tolist()}
     for role in ("train", "val", "test"):
         # the exact file the generator writes (a glob matched the flat and the _smix pool alike)
-        f = datagen.pool_path(NAME, *WIN.split("-"), role, spec=a.spec)
+        f = datagen.pool_path(a.name, *WIN.split("-"), role, spec=a.spec)
         if not os.path.exists(f):
             print(f"POOL_COVERAGE {role} MISSING {f}"); continue
         res[role] = summary(measures(np.load(f, mmap_mode="r"))) | {"file": os.path.basename(f)}
