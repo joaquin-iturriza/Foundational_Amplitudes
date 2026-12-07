@@ -94701,8 +94701,8 @@ entries:
       K_L read)
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
     '16': detach m22_collect
-    '17': detach m23_search (sweep/drive.py over sweep_config_ltumk_shstd_scrvbsu_gg_ttbar_nlo_d{4,5,6}.yaml, 16 trials each,
-      sweeps_local/ltumk_shstd_scrvbsu_gg_ttbar_nlo_d*), then the 9 reruns lr_m23_vbsuo_*
+    '17': FA-jeanzay-a85573f0 FA-jeanzay-b85aa89b FA-jeanzay-c848f8db FA-jeanzay-ba517052 FA-jeanzay-741708a0 FA-jeanzay-e7ea33da
+      FA-jeanzay-7cae3ae5 FA-jeanzay-e9b3c8e7 FA-jeanzay-11e98c61
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -94721,7 +94721,7 @@ entries:
     '19': '2026-12-06T21:07:01+00:00'
     '15': '2026-12-07T14:08:16+00:00'
     '16': '2026-12-07T16:05:17+00:00'
-    '17': '2026-12-07T14:51:20+00:00'
+    '17': '2026-12-07T16:34:22+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
