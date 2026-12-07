@@ -39252,6 +39252,12 @@ entries:
     units: null
     start: '2026-12-07T01:52:53+00:00'
     at: '2026-12-07T01:52:53+00:00'
+  - batch: kit29_stage1
+    wall_h: 0.6
+    jobs: 2
+    units: null
+    start: '2026-12-07T01:52:54+00:00'
+    at: '2026-12-07T01:52:54+00:00'
   step_why:
     25:
       feeds: the entry's write-up, required before plan done (fa-results-notes)
