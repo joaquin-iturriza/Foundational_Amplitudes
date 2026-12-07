@@ -31421,6 +31421,14 @@ entries:
       quotas far from full (idr_quota_user). Fix @985e06284: compose_dir takes JOBSCRATCH (JZ per-job dir on fsn1, 479 TB
       free, removed at job end) before TMPDIR; tests/test_compose_dir.py. T resubmitted with the same tag kittt_final2 once
       a JZ CPU job confirms compose_dir resolves to JOBSCRATCH.'
+  - at: '2026-12-07T03:14:39+00:00'
+    text: '2026-12-07 ~05:20 step 29 stage 1 ended clean on Jean Zay (start 03:47, KIT_DONE rc=0 ~04:04, 0.3 h vs target 0.6
+      h): T_U = V/B - U FA-jeanzay-5b1a41c4 -> runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_lr1860, log
+      ''target_loop_subtract=U: offset added back on 900000 events; V/B_pred <= 0 on 0''; K_L FA-jeanzay-4edf5941 -> ..._final_slim_vbkl_lr1860,
+      ''target_loop_line: train c -6.473 a 1.246'' in training (03:50) equal to the scoring rebuild (04:03). Both scored predictions
+      only: JZ has no hardps_benchmark/src/evaluate.py (log line ''no benchmark scorer ... predictions only''); kit_zoom reads
+      the predictions. Collect: tools/kit_zoom.py collect --runs analysis/kit_benchmark/data/rerun_final/runs_final_ttvirt_loopr.json
+      --out .../kit_zoom_final_ttvirt_loopr.json --site jeanzay --job (CPU job ccj_dfc42d674355).'
   step_waits:
     '28': FA-jeanzay-b98fa237 FA-jeanzay-fea9296d
     '29': FA-jeanzay-5b1a41c4 FA-jeanzay-4edf5941
