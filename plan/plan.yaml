@@ -81137,7 +81137,7 @@ entries:
       and the sidecar (403852 B) are present on Jean Zay. Check 5 searched propsrch, mask, sidecar, uuddg, ddbarg, widen,
       edge and extend in the entry and in site decisions (D792, D795, D820, D829, D830, D844), plus sec:uuddg-mse.'
   step_waits:
-    '30': FA-jeanzay-6663c983
+    '30': FA-jeanzay-70195895 (ltu_pre_vb_L22ddg parent, resubmitted at --time=20:00:00; replaces cancelled FA-jeanzay-6663c983)
     '33': detached drive uuddg_propsrch_drive2 (sweep/drive.py over the ten ltumk_shstd_*propsrch* searches, log ~/.local/share/ccorch/detached/20261207-224712_uuddg_propsrch_drive2.log;
       its DONE/FAIL event)
   targets:
@@ -82853,7 +82853,7 @@ entries:
     '37': '2026-12-05T16:25:39+00:00'
     '1': '2026-12-05T18:12:40+00:00'
     '33': '2026-12-07T21:51:55+00:00'
-    '30': '2026-12-07T20:52:47+00:00'
+    '30': '2026-12-07T22:22:39+00:00'
     '31': '2026-12-07T20:59:39+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
