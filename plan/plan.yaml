@@ -75139,11 +75139,6 @@ entries:
       set (med|ln(|V_pred|/|V_true|)| and the E_g/sqrt(s_hat) profile; first find or add the eval path: eval_delta of the
       parent with the child recipe, or a 0-step fine-tune), (ii) the parent judged on its own per-process validation curves
       in runs/ltu_pre_vb_L22/trial_0000 (CC has it) with its per-process test errors shown beside the 2->2 levels, no bar'
-    32: 'Step 41 (repair under the D820 design): rerun the 29 u u~ -> d d~ g NLL-search runs that trained and were scored
-      with an empty propagator input (masks 0/1; no uubar_ddbarg_qcdborn_nlo sidecar on Jean Zay before 2026-12-05 13:31,
-      on CC until 2026-12-07; mask_audit.py @61b999704) from their own configs with masks 1/1 (scripts/job_rerun_trial.sh,
-      eval in-job), keep the d8 fine-tune seeds 43/44 (already 1/1), then redraw uuddg_srch_curve and the uuddg_nll5s42 delta
-      and kin figures'
     33: 'Step 41 attempt 3: the ten repaired searches at D820''s procedure: 8 trials in [c/3,3c] with the D820 DyHPO seeds
       at every D (d8 configs from d90c0b4d3, @35275c8e0), rule (c) edge extension by sweep/widen_lr.py + drive --n-trials
       16 on any edge cell, rule (d) collapse to Joaquin with its curve; then seeds 43/44 and the redraw; GPU-h ceiling incl.
@@ -81144,7 +81139,6 @@ entries:
   step_waits:
     '30': FA-jeanzay-6663c983
     '31': FA-ccin2p3-7ece38dd FA-ccin2p3-fd99d5f0
-    '32': a07a1d7ae59b6bbea
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -83197,12 +83191,6 @@ entries:
       if:
       - 'zero-shot at the constant level (0.628) and parent well trained: the parent carries nothing for 2->3; step 40'
       - 'parent poorly trained on its own curves: retrain it before any transfer reading'
-    32:
-      feeds: 'D844: why nothing transfers'
-      if:
-      - 'after/before beyond the seed band: the sent NLL figures are replaced and resent with Changed points, the transfer
-        verdict re-read'
-      - 'within the band: figures redrawn for one setup per cell, verdict unchanged'
     33:
       feeds: whether the one-loop 2->2 pretraining transfers to u u~ -> d d~ g (D820 cells, setup with propagator input)
       if:
