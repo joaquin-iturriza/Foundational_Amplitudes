@@ -95317,3 +95317,7 @@ entries:
   - decision: D824
     clause: each task under 100 GPU-h
     none: 'budget rule, applied: loop_r ask withdrawn under D824/D825 (finding 2026-12-06 03:35), plan ask note d8a7ea3cb'
+  - decision: D824
+    clause: forward limit
+    none: 'designed: loop_r steps 2, 3, 5 (07e832860), forward term 1bf9f3e27, survey 2026-12-05 00:27; loop_transfer_uudd
+      d d~ g optimisation ba294889d'
