@@ -58,6 +58,8 @@ STEPS["17"] = (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"), {"vbklo": []})
 STEPS["17s"] = (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), {"vbklo": []})
 # step 20 (step 16's level branch): the subtraction arms at their own lr-search bests, 3 seeds, d4-d6 (D839); the target,
 # TF32 off and the loop-line masks are in the search configs' fixed_params, so the arms add no override
+# step 21 (D860 kept V/B - U only): V/B - U on g g -> t t~ at the V/B bests, d4-d8, as step 16
+STEPS["21"] = (("gg_ttbar_nlo",), {"vbsu": SU})
 STEPS["20u"] = (("uubar_ZZ_nlo",), {"vbsuo": []})
 STEPS["20l"] = (("uubar_ZZ_nlo",), {"vbslo": []})
 STEPS["20s"] = (("uubar_Zg_nlo",), {"vbslo": []})

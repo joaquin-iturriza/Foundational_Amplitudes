@@ -57,6 +57,9 @@ STEPS["20"] = {"procs": ("uubar_ZZ_nlo",), "arms": ("vb", "vbsuo", "vbslo"), "pa
                "ks": (4, 5, 6), "arm_step": {**STEPS["15"]["arm_step"], "vbsuo": "20u", "vbslo": "20l"}}
 STEPS["20s"] = {"procs": ("uubar_Zg_nlo",), "arms": ("vb", "vbslo"), "pairs": (("vbslo", "vb"),), "ks": (4, 5, 6),
                 "arm_step": {**STEPS["15s"]["arm_step"], "vbslo": "20s"}}
+# step 21: V/B - U on g g -> t t~ at the V/B bests against step 15's V/B controls, d4-d8
+STEPS["21"] = {"procs": ("gg_ttbar_nlo",), "arms": ("vb", "vbsu"), "pairs": (("vbsu", "vb"),),
+               "arm_step": {**STEPS["15"]["arm_step"], "vbsu": "21"}}
 # step 16 on Z Z at 8 seeds (42-44 as step 16, 45-49 from step 16z, arm and V/B control both)
 STEPS["16zz"] = {"procs": ("uubar_ZZ_nlo",), "arms": ("vb", "vbsu", "vbsl"), "pairs": (("vbsu", "vb"), ("vbsl", "vb")),
                  "seeds": (42, 43, 44, 45, 46, 47, 48, 49),
