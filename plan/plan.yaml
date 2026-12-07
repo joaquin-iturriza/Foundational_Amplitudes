@@ -83080,6 +83080,14 @@ entries:
       3-5 (hp0757, hp2025, hp0670); Daniel QN trials 0-2 (hp1860, hp0353, hp1333; Jean Zay TIMEOUT) and Daniel pID trials
       1-2 (hp0353, hp1333; cancelled on Jean Zay at 9 of 100 validations, ~22 min per 1341 steps). 11 trials x ~8.7 GPU-h
       each: same trials as the passed step-8/10 design, no new work. CC showed 0 free GPUs and ~51 h queue wait at 19:12.'
+  - at: '2026-12-07T15:34:22+00:00'
+    text: '2026-12-07 (owner ac5dcf48dd87bdd90): QN vs PDG-id figures redrawn on Joaquin''s ''please make reasonable plots''
+      from data/interp_read.json (catalog_v4, seed 42), interp_read.py @c50f6720a: figs/interp_box (per group, per-probe med|log(|M|^2_pred/|M|^2_true)|
+      of each embedding as horizontal box plots, interpolation on top, extrapolations best to worst by QN median) and figs/interp_scatter_v4
+      (2x3 y=x panels per group). Old interp_groups_*/interp_probes_* removed. Cold reads passed after one fix (interpolation
+      marked and put first, lighter points). plot.py kinds box, diag. Medians QN/PDG (probes PDG worse): relabels 0.835/0.933
+      (36/49), new combinations 0.476/0.581 (26/44), hard 0.548/0.533 (28/60), Daniel''s new 0.639/0.602 (15/25), more legs
+      0.694/0.663 (91/168), one loop 3.18/4.63 (13/22).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
