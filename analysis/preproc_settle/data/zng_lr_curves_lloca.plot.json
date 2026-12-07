@@ -73204,42 +73204,42 @@
  ],
  "arms": {
   "key0": {
-   "label": "$10^3\\eta_{\\max}\\in[0.15,\\,0.5)$",
+   "label": "$[0.15,\\,0.5)$",
    "color": "#0d0887",
    "marker": null,
    "lw": 1,
    "key": true
   },
   "key1": {
-   "label": "$10^3\\eta_{\\max}\\in[0.5,\\,1.5)$",
+   "label": "$[0.5,\\,1.5)$",
    "color": "#5302a3",
    "marker": null,
    "lw": 1,
    "key": true
   },
   "key2": {
-   "label": "$10^3\\eta_{\\max}\\in[1.5,\\,3)$",
+   "label": "$[1.5,\\,3)$",
    "color": "#8b0aa5",
    "marker": null,
    "lw": 1,
    "key": true
   },
   "key3": {
-   "label": "$10^3\\eta_{\\max}\\in[3,\\,6)$",
+   "label": "$[3,\\,6)$",
    "color": "#b83289",
    "marker": null,
    "lw": 1,
    "key": true
   },
   "key4": {
-   "label": "$10^3\\eta_{\\max}\\in[6,\\,12)$",
+   "label": "$[6,\\,12)$",
    "color": "#db5c68",
    "marker": null,
    "lw": 1,
    "key": true
   },
   "key5": {
-   "label": "$10^3\\eta_{\\max}\\in[12,\\,25)$",
+   "label": "$[12,\\,25)$",
    "color": "#f48849",
    "marker": null,
    "lw": 1,
