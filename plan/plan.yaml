@@ -88992,9 +88992,6 @@ entries:
       the per-event invariants over s_hat, same-multiplicity processes); per held-out process the closest pretraining process
       to (a) its true target distribution and (b) its zero-shot predicted distribution; figure per held-out group; handed
       back the moment drawn'
-    4: 'Replicate check (13ab78035): truth on R2 against every candidate refitted on a disjoint half of its val events; resolution
-      = median |D - D_replicate| over the 10 closest; P_true stable across replicates; k=16 and k=64 on the 3 hard probes
-      (ccj_f9ddc001ea00, ccj_5c858ce3b731, detach mimic_rep_check)'
     5: 'Binned check: per-observable profiles of the amplitude shape (bin means of ln(|M|^2 s^(n-2)) in 20 equal-population
       bins of each of sum m_f/sqrt(s), ln y_min, ln t_min) and a noise-debiased squared distance D2 (variance of the level-removed
       mean difference minus both profiles'' squared errors, weighted by the probe''s events per bin); replicate on disjoint
@@ -89113,13 +89110,6 @@ entries:
       if:
       - '(b) is a close pretraining process and the prediction sits nearer it than the truth does: the model copies it'
       - '(b) equals (a) or the prediction sits near the truth: no copying'
-    4:
-      feeds: can the mimicking measure resolve which pretraining process is closest (step 3's gate)
-      if:
-      - 'P_true same in both replicates on every hard probe and rank-0/1 gaps above the resolution: re-record the design at
-        that k with these bars, reviewer a033035f21c160944, then the six group jobs'
-      - 'P_true unstable or gaps within the resolution at both k: the kNN projection is dropped for a binned per-observable
-        shape distance (mimic_kin''s TV at matched momenta), designed next'
     5:
       feeds: can the mimicking measure resolve which pretraining process is closest (step 3's gate)
       if:
@@ -90510,7 +90500,6 @@ entries:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
     '3': step 4 (replicate check), then design re-recorded and reviewer a033035f21c160944
-    '4': detach mimic_rep_check2 (CC CPU jobs 66200117 k=16, 66200118 k=64, code 0e3a9bed2)
   targets:
   - batch: smoke
     wall_h: 1.0
