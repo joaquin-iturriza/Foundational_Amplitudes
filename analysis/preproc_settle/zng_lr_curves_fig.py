@@ -55,7 +55,7 @@ def main():
                 recs += [{"panel": n - 1, "arm": arm, "x": s, "y": y} for s, y in zip(st, t["val"]) if y]
         # each bin's legend entry is a key arm with no records (the legend box names every bin and line
         # style, also those drawn only in a later panel)
-        arms = {f"key{b}": {"label": rf"$10^3\eta_{{\max}}\in[{EDGES[b] * 1e3:g},\,{EDGES[b + 1] * 1e3:g})$", "color": COLS[b],
+        arms = {f"key{b}": {"label": rf"$[{EDGES[b] * 1e3:g},\,{EDGES[b + 1] * 1e3:g})$", "color": COLS[b],
                             "marker": None, "lw": 1, "key": True} for b in sorted(used)}
         arms.update({arm: {"label": None, "color": COLS[b], "marker": None, "lw": 1} for arm, b in trials})
         for n in (1, 2, 3, 4):   # the caption's counts, read from the drawn records
@@ -83,12 +83,12 @@ def draw(spec):
         ax.set_xlabel("training step")
         ax.set_ylabel(YLAB)
         ps.process_label(ax, rf"$q\bar q\to Z+{i + 1}g$", loc="upper right")
-        # the lr-bin keys of all four panels in Z+3g only
+        # the lr-bin keys of all four panels in Z+4g only (in Z+3g the legend grew the y range by 9 decades)
         keys = [a for arm, a in spec["arms"].items() if a.get("label")]
-        if i == 2 and keys:
+        if i == 3 and keys:
             for a in keys:
                 ax.plot([], [], **_style(ps, a))
-            ps.legend(ax, "lower left", **({"ncol": 2} if len(keys) > 5 else {}))   # 7 lr bins in one column grew the y range to 1e-29
+            ps.legend(ax, "lower left", ncol=3, fontsize=ps.LEGEND_MIN_PT, title=r"$10^3\eta_{\max}\in$", title_fontsize=ps.LEGEND_MIN_PT)   # 3 columns at the smallest font: taller legends grew the y range by 6-9 decades (2026-12-07)
             ps.make_room(ax, max_growth=3.0)
     ps.save(fig, os.path.join(ROOT, spec["out"]))
 
