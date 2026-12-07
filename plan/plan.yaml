@@ -73990,6 +73990,15 @@ entries:
       Z+2g LLoCa 2, Z+4g LLoCa 11) were moved to STORE sweeps_archive on 2026-12-06 and kit_curves dropped them silently (fixed
       @10c5b97e2: it now names missing ones); restore CPU job ccj_666c489e5271 pending on Jean Zay prepost. Final scoring:
       slim Z+4g 2.27e-2 best med|ln ratio| 4.74e-4 (the 8.04e-3 trial gave 4.48e-4).'
+  - at: '2026-12-07T16:29:50+00:00'
+    text: '2026-12-07 17:30. Step 33 cause (zng_lr_scatter.py @ef0d133b3, figs/zng_lr_scatter.png, sent to main): trials differing
+      only by a <2.5% peak-lr step, same seed 42 and GPU model, follow one validation curve and split: Z+1g slim (V100-SXM2-32GB)
+      9.028e-3 vs 9.140e-3 split after ~175k (5.9e-7 vs 1.1e-9; train subsample 4-6e-10 for both), Z+2g LLoCa after a ~1e4
+      loss spike at ~35k (6.7e-4/1.6e-4/1.7e-5), Z+3g slim after ~140k (5.7e-5/1.3e-4), Z+4g LLoCa within 1.35x. Not the cause:
+      GPU/site (113/125 trials on V100, no TF32 hardware; Z+1g slim bimodal on V100 alone), commit (both modes on 5315fce63),
+      data, selection/tail at n<=3 (test median |Delta| spreads like val MSE). At n=4 median |Delta| is smooth in lr (1.01-1.04x
+      within groups) and only the MSE scatters (1.2-1.4x). Clip 5 binds on 98.7-100% of steps in every search, the stable
+      ones too. Next: identity reruns (design recorded, review running) to separate GPU non-determinism from lr-chaos.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
