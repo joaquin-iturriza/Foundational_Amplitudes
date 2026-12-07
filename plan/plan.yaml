@@ -41864,6 +41864,9 @@ entries:
   - decision: D726
     clause: pp-coverage and target-panel figures
     none: 'scope: these are not pursued now; nothing to do'
+  - decision: D726
+    clause: the KIT hard-region figure's placement
+    none: 'scope: these are not pursued now; nothing to do'
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
