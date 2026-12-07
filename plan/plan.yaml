@@ -75738,7 +75738,7 @@ entries:
     decision: D844
   owner:
     agent: ad22afd488ffd8b80
-    state: working
+    state: closed
     since: '2026-12-07T21:23:33+00:00'
     state_at: '2026-12-07T22:18:23.066000+00:00'
     context: 228977
@@ -82785,32 +82785,46 @@ entries:
       true 3.49 at x_g 0.09 falling to 1.65-1.81 above 0.24, zero-shot 2.40 at 0.09 rising to 2.6-3.0: the parent predicts
       the opposite trend in the soft-gluon region. Figure figs_uuddg/uuddg_zeroshot_x_g (caption check OK).'
   handoff:
-    state: '2026-12-07 ~20:45 CET (owner ab3009eb8f384741d, closing near 200k on the main session''s ask). Step 32 (corner
-      plot, D876) DONE and sent: analysis/loop_transfer_uudd/stu_corner.py @2b09cd04c, data/stu_corner.npz+json (committed),
-      figs_uuddg/uuddg_stu_corner.png; finding 2026-12-07 ~19:40 (target V/B median -1.67, tail to -132; V/B-U median 12.0,
-      at the top-pair level 8-14, not u u~ -> d d~ 2.4). Step 30: full ee_ddg_nlo pool FA-ccin2p3-17c4814b COMPLETED, all
-      checks passed (log:65-72; finding ~20:15); coverage FA-ccin2p3-08983941 matches the target pool quantile by quantile
-      (finding ~20:40). Step 30''s next action is the step-40 TRAINING DESIGN (not started): parent = ltu_pre_vb_L22 pools
-      (recipes/ltu_mk_L22.yaml) + ee_ddg_nlo (recipes/ltu_eeddg_pools.yaml, mixture _smix, while the L22 pools are flat: name
-      this in the design), V/B with ee_uu kept on R as sweep/sweep_config_ltu_pre_vb_L22.yaml:77-80, then MSE fine-tune searches
-      to u u~ -> d d~ g at D_train 10^2, 10^2.5, 10^3 against the existing L22 MSE fine-tune (ftLvbmsesrch) and scratch MSE
-      (scrvbmsesrch), 3 seeds as data/uuddg_read.json; plan design + design-reviewer, then site pick. Step 31: FA-ccin2p3-2a7906e8
-      OOM at 2G; rerun FA-ccin2p3-29d890fb (16G, training.increment_steps=1) FAILED with a traceback (E22275); a mechanical-worker
-      (agent a1fd4c58f31aa7638) is triaging, fixing, resubmitting and acking E22275 and re-waiting step 31 on the new id;
-      read its report. Step 31''s read when it completes: site logs <id> -n 100000 | grep ''step 0'' against 2.446273 (trial_0956
-      out_0.log:178) and the eval_delta rebuild 1.046: per the previous hand-off, 2.446 -> eval_delta zero-shot path wrong
-      (suspect warm_start skipping parent_shared, experiment.py:2124), ~1.046 -> CC''s parent copy or site differs from the
-      fine-tune''s start.'
-    decisions: 'Joaquin''s: D876 (corner plot), D844, D102 sizes, mixture (2026-12-04). Mine: U in the corner = loop_factor
-      U with the V/B-U runs'' flags (forward true, soft_x0 0.7; grep of sweep configs with target_loop_subtract U), the target''s
-      colour from its cc_born sidecar; corner on test pools (5000 each); one 5x5 lower-triangle figure (figure-style''s 2-column
-      rule broken because a corner plot is what was asked; _ps_scaled). Step 31 rerun with training.increment_steps=1 (T_max
-      1, base_experiment.py:902-913) and 16G (sacct MaxRSS 2.09G at 2G).'
+    state: '2026-12-07 ~23:25 CET (owner ad22afd488ffd8b80). (1) Step 31 (step-0 mismatch) CLOSED: masked zero-shot FA-ccin2p3-fd99d5f0
+      log:29 masks 1/1, log:210 val_loss_rebuilt 2.4462732 = trial_0956''s logged 2.446273. (2) Masked re-read of the D837
+      MSE bests FA-ccin2p3-7ece38dd (6/6 masks 1/1): uuddg_read.py masks @b68a78e55, data/uuddg_masks_reread.json: test med|ln|
+      without->with scratch 0.347->0.389, 0.154->0.156, 0.086->0.082; fine-tune 0.722->0.580, 0.257->0.231, 0.093->0.097.
+      sec:uuddg-mse text unchanged (`git log --since=2026-12-07 -- docs/results.tex`; to be re-read with the repaired NLL
+      cells; a changed conclusion goes to Joaquin as a question). (3) Step 39b(i) done: uuddg_zeroshot.py zeroshot @31234c7fb
+      on data/transfer_read_masks.npz, data/uuddg_zeroshot.json: med|r| 1.381, shifted 1.080 vs constant 0.624 (bootstrap
+      [0.419,0.489]), wrong sign 43%; figure figs_uuddg/uuddg_zeroshot_x_g (caption check OK; whether sent: not checked).
+      (4) Step 33 (step-41 repair, attempt 3) design PASSED ~21:45 UTC after a dead end on revision 2 and one FIX on attempt
+      3 (collapse bars 43%/1.77x restored; `python3 tools/plan.py show loop_transfer_uudd`, design-pass by the design-reviewer).
+      Configs sweep/sweep_config_ltumk_shstd_{scrvb,ftLvb}propsrch{,16k}_uubar_ddbarg_qcdborn_nlo_d{4..8}.yaml @bac869cbc.
+      RUNNING: the propsrch drive, detached uuddg_propsrch_drive2 (`ps -p 1097748` at 23:20, pid 1097748, log ~/.local/share/ccorch/detached/20261207-224712_uuddg_propsrch_drive2.log;
+      command: .venv-driver/bin/python sweep/drive.py with the ten --config, --item loop_transfer_uudd --sites ccin2p3 jeanzay
+      --allow-jeanzay --disk-gb 0.01, env FA_NEW_SWEEP_REASON citing D820 after cell_guard refused the first launch, E22372
+      acked); first wave 30 trials on Jean Zay (registry notes contain propsrch, e.g. FA-jeanzay-c25c0fc9, -75d9aa0e, -91e4db08,
+      -f49924dc RUNNING at 23:20); state in sweeps_local/ltumk_shstd_*propsrch*; step 33 waits on the drive''s DONE/FAIL event
+      (wall target 2 h, 30 jobs). After the drive: rule (c) per search (best in the 10% edge zone of the log-lr window ->
+      python sweep/widen_lr.py <sweep> --factor 10 --n-trials 16, then drive --n-trials 16); rule (d) collapse (best before
+      43% of T and kept mu-MSE > 1.77x its min -> Joaquin with the curve); scripts/job_eval_delta.sh on each seed-42 best
+      (out zz_delta); seeds 43/44 via scripts/job_rerun_trial.sh -- runs/<sweep>/<best> - s43 seed=43 (likewise s44), after
+      site pick; every log must show masks 1/1; then uuddg_read.py collect/read (arms scrvbpropsrch, ftLvbpropsrch already
+      added) and the redraw of uuddg_srch_curve and the nll5s42 figures with changed points against the sent version. (5)
+      Mask-audit jobs (Jean Zay CPU via site run --job; the same command again reads them): mask_audit.py over the 10 D831
+      *_rerunmse tags (job 1453763; not checked whether ended) and over the 18 D837 msesrch tags (uuddg_read.tag of scrvbmsesrch/ftLvbmsesrch
+      x d4-d6 x seeds 42-44); results not checked yet; a 0/1 there sends those runs to a re-read. (6) Step 30 (step 40): the
+      parent FA-jeanzay-6663c983 was refused by QOSMaxWallDurationPerJobLimit (--time 24:00:00, E22418); a mechanical-worker
+      is cancelling and resubmitting it within the QOS limit and records the new run on step 30 (read its report; not checked
+      by me).'
+    decisions: 'Joaquin''s: D820 (searches, ''they meed optimizing''), D844 (100 GPU-h, why nothing transfers), D829 (TF32
+      off), D791/D792 (edge extension), 3 seeds (2026-12-04). Mine: new sweeps *propsrch rather than extending the D820 sweeps
+      (all their observations lacked the input; FA_NEW_SWEEP_REASON); lxplus not used (site pick: not deployed; no parent
+      there); the repair replaces the sent cells with no mask-effect claim (TF32 also differs); zero-shot read moved to the
+      masked npz; the shifted zero-shot curve''s legend relabelled -k_r.'
     ruled_out: none new
-    running: FA-ccin2p3-29d890fb's replacement (the worker's new id, step 31); none else
-    files: analysis/loop_transfer_uudd/stu_corner.py, analysis/loop_transfer_uudd/pool_coverage.py (--name), data/stu_corner.*,
-      data/pool_coverage_smix.json, recipes/ltu_eeddg_pools.yaml, recipes/ltu_mk_L22.yaml, sweep/sweep_config_ltu_pre_vb_L22.yaml
-    written: '2026-12-07T18:13:36+00:00'
+    running: propsrch drive uuddg_propsrch_drive2 (30 first-wave trials on Jean Zay); two Jean Zay mask-audit CPU jobs; step-40
+      parent resubmit by a mechanical-worker (replacing FA-jeanzay-6663c983)
+    files: sweep/sweep_config_ltumk_shstd_*propsrch*.yaml, analysis/loop_transfer_uudd/uuddg_read.py, analysis/loop_transfer_uudd/uuddg_zeroshot.py,
+      analysis/loop_transfer_uudd/mask_audit.py, analysis/loop_transfer_uudd/data/uuddg_masks_reread.json, analysis/loop_transfer_uudd/data/uuddg_zeroshot.json,
+      analysis/loop_transfer_uudd/data/transfer_read_masks.npz (local)
+    written: '2026-12-07T22:19:58+00:00'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
