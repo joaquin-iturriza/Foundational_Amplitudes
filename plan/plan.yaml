@@ -80302,7 +80302,7 @@ entries:
       target pool: 8 min wall, 4.1 ms/point, 3 h limit as job_ltu_qcd_pools.sh), disk 12 MB'
   step_waits:
     '30': agent a153bc9f4d10f1cc2 (design-reviewer)
-    '31': agent a153bc9f4d10f1cc2 (design-reviewer), agent a27b066eeca56eb21 (repo-reviewer)
+    '31': agent adba8da8545fca302 (design-reviewer)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -81848,7 +81848,7 @@ entries:
     '29': '2026-12-05T16:59:17+00:00'
     '32': '2026-12-04T15:51:42+00:00'
     '18': '2026-12-04T20:51:59+00:00'
-    '31': '2026-12-07T16:36:45+00:00'
+    '31': '2026-12-07T16:40:06+00:00'
     '36': '2026-12-05T11:50:26+00:00'
     '37': '2026-12-05T16:25:39+00:00'
     '1': '2026-12-05T18:12:40+00:00'
