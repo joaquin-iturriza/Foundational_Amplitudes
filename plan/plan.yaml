@@ -82571,6 +82571,15 @@ entries:
       So the seed-42 MSE numbers in data/uuddg_read.json and sec:uuddg-mse were scored without the input the runs trained
       with; the largest shift is the fine-tune at 10^2 (0.72 -> 0.58). Where seeds 43/44 of the MSE searches were scored:
       mask audit job on Jean Zay pending.'
+  - at: '2026-12-07T21:40:17+00:00'
+    text: '2026-12-07 ~23:00 CET (owner ad22afd488ffd8b80), step 39b(i) answered with the propagator input: the parent ltu_pre_vb_L22''s
+      zero-shot on the 5000 u u~ -> d d~ g test events (eval_delta --zero-shot via trial_0956, FA-ccin2p3-fd99d5f0, masks
+      1/1; uuddg_zeroshot.py zeroshot @31234c7fb on data/transfer_read_masks.npz, data/uuddg_zeroshot.json): med|r| = 1.381
+      with r = ln(|V_pred|/|V_true|); after its best constant offset k_r = 1.387, med|r - k_r| = 1.080, against 0.624 for
+      the best constant on V/B alone (paired bootstrap of shifted minus constant [0.419, 0.489]: the zero-shot shape is worse
+      than a constant); level share mean(r)^2/mean(r^2) = 0.28; wrong sign 43.0%. Per E_g/sqrt(s_hat) decile, med ln|V/B|
+      true 3.49 at x_g 0.09 falling to 1.65-1.81 above 0.24, zero-shot 2.40 at 0.09 rising to 2.6-3.0: the parent predicts
+      the opposite trend in the soft-gluon region. Figure figs_uuddg/uuddg_zeroshot_x_g (caption check OK).'
   handoff:
     state: '2026-12-07 ~20:45 CET (owner ab3009eb8f384741d, closing near 200k on the main session''s ask). Step 32 (corner
       plot, D876) DONE and sent: analysis/loop_transfer_uudd/stu_corner.py @2b09cd04c, data/stu_corner.npz+json (committed),
