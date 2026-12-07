@@ -74385,7 +74385,6 @@ entries:
       from zng4_lr_widen)'
     '32': driver detach zng4_slim_lr_up (8 trials of zng4_slim_lr_defaults, waves 3,3,2)
     '33': a fresh owner (this owner closed near its context limit, 2026-12-07; the main session relaunches)
-    '34': FA-jeanzay-2bf0a8d3 FA-jeanzay-ad867811
     '35': the design reviewer (arm B revised design, config @30be04837)
   handoff:
     state: '2026-12-04 ~02:30. D771 Z+1g..3g lr-only searches (configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml
@@ -74764,7 +74763,6 @@ entries:
     '31': '2026-12-07T15:42:06+00:00'
     '32': '2026-12-07T14:09:30+00:00'
     '33': '2026-12-07T16:11:03+00:00'
-    '34': '2026-12-07T16:40:53+00:00'
     '35': '2026-12-07T16:50:47+00:00'
     '36': '2026-12-07T16:53:09+00:00'
   brief_quotes:
