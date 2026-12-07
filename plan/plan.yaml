@@ -41858,6 +41858,9 @@ entries:
   - decision: D717
     clause: draft_rewrite
     done: 9e3021acd
+  - decision: D726
+    clause: 'draft_rewrite: GPU reruns of the data-saving'
+    none: 'scope: these are not pursued now; nothing to do'
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
