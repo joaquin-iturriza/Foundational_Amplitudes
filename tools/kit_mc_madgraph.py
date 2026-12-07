@@ -777,8 +777,8 @@ def cmd_summary(a):
 
 # kit_benchmark step 27: the arms of the y_cut test, legend names and styles as the protocol-B figures (kit_zoom versus)
 YCUT_ARMS = [("kit_B_ee_uugg_me2_n100000_t3000_final_slimB", r"slim $R$, bulk + hard", "vermillion", "s"),
-             ("kit_A_ee_uugg_me2_n100000_t1831_final_slim", r"slim $R$, bulk", "blue", "o"),
-             ("kit_B_ee_uugg_me2_n100000_t3000_a2B", r"LLoCa factor, bulk + hard", "sky", "P"),
+             ("kit_A_ee_uugg_me2_n100000_t1831_final_slim", r"slim $R$, bulk", "sky", "P"),
+             ("kit_B_ee_uugg_me2_n100000_t3000_a2B", r"LLoCa factor, bulk + hard", "blue", "o"),
              ("kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont", r"LLoCa factor, bulk", "orange", "D"),
              ("kit_A_ee_uugg_me2_n100000_t14400_mlpmlp_s", r"MLP, log invariants", "green", "^")]
 # Bakar's numbers on the LLoCa factor model and his MLP (KIT email 2026-12-04 lines 18-26): sigma_hat/sigma - 1 at
