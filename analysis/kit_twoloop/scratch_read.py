@@ -243,7 +243,7 @@ def span(lo, hi):
         a, b = f"{lo:.{d}f}", f"{hi:.{d}f}"
         if a != b:
             return f"{a} to {b}"
-    return a
+    return f"{lo:.1f}"
 
 
 def caption_transfer(f):
