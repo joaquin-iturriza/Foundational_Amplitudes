@@ -95357,3 +95357,6 @@ entries:
   - decision: D828
     clause: colour-correlated Borns for 4+ coloured legs
     done: 572295f7f
+  - decision: D828
+    clause: internal-threshold inputs where V/B shows structure
+    done: 07e832860
