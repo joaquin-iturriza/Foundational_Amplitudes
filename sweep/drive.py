@@ -720,12 +720,12 @@ def lxplus_mem_ok(mem, cpus):
     return float(m.group(1)) * (1024 if m.group(2).upper() == "G" else 1) <= 3000 * cpus
 
 
-def plan(k, sweeps, a, record=True):
-    """Sites for the next k trials, from `site pick`: each entry is one job's site. record=False: a re-check that
-    leaves the placement quota other agents submit under untouched."""
+def plan(k, sweeps, a):
+    """Sites for the next k trials, from `site pick`: each entry is one job's site. Always --no-record: the driver's own
+    `site submit` runs pass no placement guard, and a recorded pick overwrote the quota an owner submits under."""
     s0 = sweeps[0]
     args = ["pick", PROJECT, "--jobs", str(k), "--mem", s0.mem, "--cpus", str(s0.cpus),
-            "--hours", "%.2f" % s0.hours, "--json"] + ([] if record else ["--no-record"])
+            "--hours", "%.2f" % s0.hours, "--json", "--no-record"]
     if s0.gpu_min_mem:
         args += ["--gpu-min-mem", str(s0.gpu_min_mem)]     # count only the GPUs the trials may run on
     only = list(a.sites or [])
@@ -882,7 +882,7 @@ def main():
                 and time.time() - repick.last >= REPICK_S:
             repick.last = time.time()
             try:
-                repick(sweeps, a, rows if rows is not None else plan(1, sweeps, a, record=False)[1])
+                repick(sweeps, a, rows if rows is not None else plan(1, sweeps, a)[1])
             except Exception as e:
                 log("re-pick failed: %s" % str(e)[-300:])
         for sw in sweeps:

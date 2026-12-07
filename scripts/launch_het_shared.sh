@@ -13,7 +13,7 @@ touch "$DONE"
 exec 9>"$DONE.lock"; flock -n 9 || { echo "another pass of $(basename "$JOBS") is running"; exit 75; }
 mapfile -t LEFT < <(grep -v '^#' "$JOBS" | while read -r t cells; do grep -qxF "$cells" "$DONE" || echo "$t $cells"; done)
 [ ${#LEFT[@]} -eq 0 ] && { echo "all $(grep -vc '^#' "$JOBS") jobs submitted"; exit 0; }
-plan=$(timeout 300 site pick FA --only ccin2p3 --jobs ${#LEFT[@]} --mem 16G --cpus 4 --hours 1.5 2>&1)
+plan=$(timeout 300 site pick FA --no-record --only ccin2p3 --jobs ${#LEFT[@]} --mem 16G --cpus 4 --hours 1.5 2>&1)
 echo "$plan" | tail -4
 i=0; ok=0     # i: jobs tried, ok: jobs submitted (a failed one stays left and is retried on the next pass)
 for site in ccin2p3; do          # the cells and parents are complete on CC only (lxplus holds 9 of the copies)

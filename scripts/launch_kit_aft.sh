@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 P=runs/kit/kit_pretrain_heldout
 # the parent and the KIT pools exist on CC only, so the batch goes there whole: it starts only when site pick allots
 # all 12 jobs to ccin2p3 (exit 75 = not started, the launch stays queued and is retried)
-PICK=$(site pick FA --jobs 12 2>&1) || exit 75
+PICK=$(site pick FA --no-record --jobs 12 2>&1) || exit 75
 echo "$PICK"
 NCC=$(echo "$PICK" | awk '$1 == "ccin2p3" && $3 == "jobs" {print $2; exit}')
 [ "${NCC:-0}" -ge 12 ] || { echo "site pick allots ${NCC:-0} of 12 to ccin2p3: not started"; exit 75; }

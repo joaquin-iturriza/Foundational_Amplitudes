@@ -22,7 +22,7 @@ DONE="$HOME/.local/share/ccorch/launch/FA/$ITEM.cc_only.submitted"; KEY="${FA_HO
 mkdir -p "$(dirname "$DONE")"
 exec 9>"$DONE.$(printf '%s' "$KEY" | md5sum | cut -c1-12).lock"; flock 9
 [ -z "$RESUBMIT" ] && grep -qxF "$KEY" "$DONE" 2>/dev/null && { echo "already submitted: $KEY"; exit 0; }
-p=$(timeout 250 site pick FA --only ccin2p3 --jobs 1 --mem "${MEM:-16G}" --cpus "${CPUS:-4}" ${GPUS:+--gpus $GPUS} --hours "$EST" 2>&1 | tail -1 | sed "s/^ *//")
+p=$(timeout 250 site pick FA --no-record --only ccin2p3 --jobs 1 --mem "${MEM:-16G}" --cpus "${CPUS:-4}" ${GPUS:+--gpus $GPUS} --hours "$EST" 2>&1 | tail -1 | sed "s/^ *//")
 echo "$p"
 [ "$p" = "pick: ccin2p3" ] || exit 75
 # a submission counts only once it printed its run id (2026-10-23: submits refused for an uncommitted file went

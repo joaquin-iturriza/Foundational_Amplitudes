@@ -53,7 +53,7 @@ def at_edge(hp, space):
 
 def pick(n, hours):
     out = subprocess.run(["site", "pick", "FA", "--jobs", str(n), "--hours", "%.2f" % hours, "--mem", "32G", "--cpus", "4",
-                          "--allow-jeanzay", "--json"], cwd=ROOT, stdout=subprocess.PIPE, text=True, errors="replace").stdout
+                          "--allow-jeanzay", "--json", "--no-record"], cwd=ROOT, stdout=subprocess.PIPE, text=True, errors="replace").stdout
     plan = json.loads(out)["plan"]
     sites = [s for s, k in plan.items() for _ in range(k)]
     assert len(sites) >= n, f"site pick allotted {plan} for {n} jobs"
