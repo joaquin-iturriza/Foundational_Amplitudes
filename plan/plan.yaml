@@ -73066,6 +73066,40 @@ entries:
       compared across lrs. (5) Fixed field: HEAD is cb3fce4e8, not 3c588706a (both plan-only commits after 0a278fb14). Correct
       it. Arm A as designed (2 identity reruns, ~13 GPU-h, with the GPU-model rule of point 4) passes on its own and may be
       split into its own design so it is not held behind B''s resizing.'
+  - at: '2026-12-07T16:36:47+00:00'
+    question: 'Joaquin 2026-12-07 16:13 ''Please check what''s wrong with the z+ng lr scan'': does one Z+1g L-GATr slim config,
+      rerun unchanged at the same seed, land in its own outcome group (val mu-MSE ~1e-9 or ~1e-7, the 100x bimodality of the
+      scan) or can GPU non-determinism alone flip it? (Arm A of the reviewed 17:50 design, split off; the loss arm B goes
+      to Joaquin for its cost.)'
+    prior: 'docs/results.tex ~l.16276-16282: cold identity rerun of a ladder trial (FA-ccin2p3-2ed18ab8) on a CC V100: 6%
+      off in aggregate, 0.43-2.5x per process: identity reruns are not bit-reproducible on V100. plan.yaml ~l.9151: a catalog
+      trial rerun at its own HPs and seed moved 25%. Step 23 dead end (identical rerun of a diverged run as a repair, cancelled
+      by Joaquin): a repair, not this measurement. Log read 17:45: the Z+1g groups are not separated by the val NLL at 200k
+      (-10.73..-10.90 vs -10.33..-10.94 on V100). GPU-model lean: in lr 7.2e-3..9.4e-3, 3 of 3 V100-SXM2-16GB trials are low
+      against 1 of 3 on 32GB (zng_lr_scatter.json); A100/H100 trials (TF32 on) stall at NLL -6.6/-7.7. Searched nondetermin,
+      deterministic, identical rerun, same seed, bimodal in results.tex, plan, site decisions.'
+    measure: 'Per rerun: validation mu-MSE at the best checkpoint (result json val_loss) and its curve every 1000 steps with
+      the val NLL; test median |Delta| from the log''s delta-rate lines (zng_lr_scatter.py); against its original.'
+    check: On existing data the measure separates the two configs' originals by 88x (1.25e-9 vs 1.10e-7) and the two groups
+      by ~100x across 16 trials (zng_lr_scatter.json); the test median |Delta| by ~25x.
+    fixed: Every key of sweep/sweep_config_zng1_slim_lr_search.yaml via the copy sweep/sweep_config_zng1_slim_rerun_identity.yaml
+      @0a278fb14 (sweep_name, n_trials only); exact lrs 0.009140156750271997 and 0.00902762192063247; training.allow_tf32=false
+      (D829, inert on V100); seed 42; HETEROSC with mu_mse selection and sigma stage. Code at trunk HEAD cb3fce4e8 (plan-only
+      commits after 0a278fb14; between 5315fce63, the originals, and HEAD experiment.py/config change only loop-target code
+      and config comments).
+    control: 'Each config''s original: FA-jeanzay-bbff8628 (hp2403, 1.25e-9) and FA-jeanzay-600e42c4 (hp2268, 1.10e-7), both
+      Jean Zay V100-SXM2-32GB.'
+    seeds: Seed 42, one identity rerun per config (2 runs).
+    outcome: 'Read only a rerun on V100-SXM2-32GB (the originals'' model) as an identity test; a rerun on another GPU model
+      is read apart as a cross-hardware draw (the 16GB lean named). SAME-GROUP: rerun within 3.7x of its original: the group
+      is set by the config; GPU noise (up to 2.5x per process measured) does not flip it. FLIPPED: rerun in the other group
+      (r > 10 or < 0.1): GPU non-determinism alone flips the outcome; each scan point is a draw. MIXED: between 3.7x and 10x,
+      reported with the curves. Cost: 2 x 6.4 h = ~13 GPU-h on V100 (0.112 s/step, FA-jeanzay-c0deb46a), under 30, no confirm.
+      Disk ~42 MB per run, 0.1 GB against Jean Zay WORK 4.8 TB free (read for the 14:06 design).'
+    sources: 3.7x <- measured within-group scatter of the low group (1.14e-9..4.18e-9, zng_lr_scatter.json), wider than the
+      identity-rerun spread (2.5x per process, FA-ccin2p3-2ed18ab8); 10x <- the measured ~100x gap between groups, well clear
+      of 3.7x; one rerun per config <- D645 (one seed per run in these tests); 13 GPU-h without confirm <- CLAUDE.md GPU budget;
+      the work <- Joaquin 2026-12-07 16:13, an investigation whose test configurations are its work within budget.
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
