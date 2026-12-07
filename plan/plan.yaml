@@ -96733,6 +96733,14 @@ entries:
       U_full vs U +0.15 SE 0.070 worse (1.16x); U_full vs V/B -0.60 SE 0.089 better. Outcome: adding the single logs never
       beats V/B - U (level on d d~, worse on Z g and c c~ g); V/B - U stays the subtraction. Figures figs/m22_med_vs_D_uubar_ddbar_qcdborn_nlo.png,
       m22s_med_vs_D_uubar_Zg_nlo.png, m22s_med_vs_D_v4_epem_ccxg_nlo.png.'
+  - at: '2026-12-07T18:39:48+00:00'
+    text: '2026-12-07 ~20:00 CET (owner a15626168fb0f2e62). Step 17 read (matched.py step 23, design ''Step 23 rev 1''; data/matched_step23.json
+      @88b809323; 0 missing). V/B - U on g g -> t t~ (U = (11/42) pi^2/beta + C_F ln^2(s_hat/m_t^2)) at its own lr-search
+      bests (d4 lr 0.0079 batch 12, d5 lr 0.0162 batch 9, d6 lr 0.0093 batch 31; chunks @4b148e4d5) against V/B at the V/B
+      search bests, d4-d6, seeds 42-44. 3-seed medians of med|ln(|V|_pred/|V|_true)| d4/d5/d6: V/B 0.00084/0.00051/0.00012,
+      V/B-U 0.0011/0.00031/9.7e-5. Paired x = ln(med_TU/med_VB) -0.22 SE 0.22 over 9 pairs: level; no region worse. Outcome
+      by the passed design: V/B stays g g -> t t~''s target and V/B - U is dropped on g g (both forms tried: at the V/B HPs,
+      step 21, x +0.03 SE 0.20; at its own bests, x -0.22 SE 0.22). Figure figs/m23_med_vs_D_gg_ttbar_nlo.png.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
