@@ -107,7 +107,7 @@ def fig():
     spec = {"kind": "panels", "out": os.path.join(out, "u2_uugg_strata"), "records": rec, "sharey": False,
             "xscale": "log", "yscale": "log", "process": r"$e^+e^-\to u\bar u gg$", "legend": "upper right",
             "ylabel": r"$\mathrm{med}\,|R|$",
-            "panels": [{"label": "", "xlabel": r"$x=2E_{g,\\min}/\\sqrt{s}$"}, {"label": "", "xlabel": r"$y=s_{gg}/s$"},
+            "panels": [{"label": "", "xlabel": r"$x=2E_{g,\min}/\sqrt{s}$"}, {"label": "", "xlabel": r"$y=s_{gg}/s$"},
                        {"label": "", "xlabel": r"$y=s_{qg}/s$"}],
             "arms": {"h2": {"label": arms["h2"], "color": "grey", "marker": "o"},
                      "h1": {"label": arms["h1"], "color": "blue", "marker": "s"},
