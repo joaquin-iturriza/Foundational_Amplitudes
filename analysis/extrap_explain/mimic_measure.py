@@ -86,26 +86,27 @@ class Profile:
         self.n, self.m, self.se2 = np.array(n), np.array(m), np.array(se2)
 
 
-def D2(A, B, w, nmin=NMIN):
+def D2(A, B, w, nmin=NMIN, per_obs=False):
     """squared shape distance: per observable, over the bins A fills (>= nmin events) where w > 0, weighted by w
     (the probe's events per bin), the variance of the mean difference after its level is removed; averaged over the
     observables. B must fill every such bin, else inf (review of c839d5908: renormalising over the shared bins only
     let a candidate with narrower support score lower, down to 0 with one shared bin). B None: against zero (A a
-    difference profile)"""
+    difference profile). per_obs: the per-observable terms instead of their mean"""
+    inf = [float("inf")] * len(w) if per_obs else float("inf")
     Bm, Bn = (0, A.n) if B is None else (B.m, B.n)
     use = (A.n >= nmin) & (w > 0)
     if (Bn[use] < nmin).any():
-        return float("inf")                # B does not cover the probe's range: no match
+        return inf                         # B does not cover the probe's range: no match
     out = []
     for j in range(len(w)):
         ww = w[j] * use[j]
         if ww.sum() == 0:
-            return float("inf")            # no bin of this observable filled: not comparable
+            return inf                     # no bin of this observable filled: not comparable
         ww = ww / ww.sum()
         d = (A.m[j] - (Bm[j] if B is not None else 0))
         d = d - (ww * d).sum()
         out.append(float((ww * d * d).sum()))
-    return float(np.mean(out))
+    return out if per_obs else float(np.mean(out))
 
 
 def cover(A, B, w, nmin=NMIN):
@@ -208,7 +209,8 @@ def compute(a):
         w = Profile(x[E], np.zeros(len(E)), Ed).n.astype(float)      # the probe's own events per bin weigh the bins
         tR, t1, t2 = (Profile(x[r], ft[r], Ed) for r in (R, R1, R2))
         rec["noise"] = D2(t1, t2, w)                                   # 0 up to the estimator's spread
-        dt = np.array([D2(tR, c, w) for _, c, _ in cand[k]])
+        dtj = np.array([D2(tR, c, w, per_obs=True) for _, c, _ in cand[k]])     # (candidates, observables)
+        dt = dtj.mean(1)
         if np.isfinite(dt).sum() < 2:    # listed apart, never plotted (no candidate covers the probe's range)
             out["probes"][pr] = {"error": f"{int(np.isfinite(dt).sum())} candidates cover the probe's range"}
             continue
@@ -217,7 +219,17 @@ def compute(a):
         rec["n_covering"] = int(np.isfinite(dt).sum())
         # replicate: truth on R2 against each candidate's B half, every profile disjoint from the measure's (R1);
         # resolution = median |D2 - D2_replicate| over the 10 closest
-        dtb = np.array([D2(t2, c, w) for _, _, c in cand[k]])
+        dtbj = np.array([D2(t2, c, w, per_obs=True) for _, _, c in cand[k]])
+        dtb = dtbj.mean(1)
+        # step 7: each observable alone (is one of them resolving, or diluting the mean?)
+        rec["per_obs"] = []
+        for j in range(dtj.shape[1]):
+            o = np.argsort(dtj[:, j])[:10]
+            f_ = np.isfinite(dtj[o, j]) & np.isfinite(dtbj[o, j])
+            rec["per_obs"].append({"P_true": names[o[0]], "P_true_replicate": names[int(np.argmin(dtbj[:, j]))],
+                                   "gap": float(dtj[o[1], j] - dtj[o[0], j]),
+                                   "resolution": float(np.median(np.abs(dtj[o, j] - dtbj[o, j])[f_]))
+                                   if f_.any() else float("inf")})
         top = np.argsort(dt)[:10]
         rec["true_replicate"] = dtb.tolist()
         rec["P_true_replicate"] = names[int(np.argmin(dtb))]
@@ -353,5 +365,7 @@ if __name__ == "__main__":
     ap.add_argument("--reads", action="append", default=[])
     ap.add_argument("--probes", nargs="*", default=None, help="only these probes of the group (a timing run)")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--nbin", type=int, default=NBIN, help="equal-population bins per observable (step 7)")
     a = ap.parse_args()
+    NBIN = a.nbin
     {"compute": compute, "draw": draw, "selftest": lambda a: selftest()}[a.mode](a)
