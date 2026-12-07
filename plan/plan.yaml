@@ -75071,6 +75071,13 @@ entries:
       a YES needs (1.29, 1.43), so the arm cannot answer; part (b) must judge the parent on its own per-process validation
       curves, not a 10x bar of ours; step rate must come from the D837 d4/d5 fine-tune logs'
     at: '2026-12-06T03:04:39+00:00'
+  - tried: 'Step 39b/40 design revised once (2026-12-07, after the 16:18 FIX): shifted zero-shot read with paired bootstrap,
+      parent test errors from sigma_stage preds, generation unchanged'
+    why: 'design-reviewer FIX (part ii only; i and iii sound): the parent is HETEROSC with heterosc_select nll, so proc_val_losses_no_reg
+      is the validation NLL (negative), read as mu-MSE on a log axis with ratio diagnostics; the prior omitted the 2026-12-02
+      finding that the sibling pretrainings'' pooled mu-MSE bottoms at step 27500-35800 and ends 1.2-1.9x above it while the
+      NLL keeps falling'
+    at: '2026-12-07T16:39:19+00:00'
   asks:
   - ask: 'GPU budget: 158 GPU-h above 30 with no decision covering it. Joaquin, MK''s loop setup is ready to run. Base, as
       he set it, 84 GPU-h: 3 pretrainings T, T+L1, T+L2 (1 run each, 8.5 GPU-h) and, on the one-loop u u~ -> d d~ and u u~
