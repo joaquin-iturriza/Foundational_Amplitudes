@@ -293,6 +293,7 @@ ARM = {"vb": {"label": r"target $V/B$", "color": "blue", "marker": "o"},
        "vbklo": {"label": r"target $V/(BK_L)$", "color": "vermillion", "marker": "s"},
        "vbsu": {"label": r"target $V/B-U$", "color": "green", "marker": "^"},
        "vbsl": {"label": r"target $V/B-c-\sum_k a_kU_k$", "color": "vermillion", "marker": "s"},
+       "vbsuf": {"label": r"target $V/B-U_{\rm full}$", "color": "vermillion", "marker": "s"},
        "vbsuo": {"label": r"target $V/B-U$", "color": "green", "marker": "^"},
        "vbslo": {"label": r"target $V/B-c-\sum_k a_kU_k$", "color": "vermillion", "marker": "s"},
        "vbthr": {"label": r"$V/B$, input $s_{t\bar t}-4m_t^2$", "color": "green", "marker": "D"}}
