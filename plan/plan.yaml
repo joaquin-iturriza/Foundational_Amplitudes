@@ -31569,6 +31569,19 @@ entries:
       lr 1.447e-2 val_loss -7.134 (window [3.71e-3, 3.34e-2] from lr_law, interior); next to it lr 1.61e-2 -7.089, 1.62e-2
       -7.040, 1.30e-2 -6.963, 1.49e-2 -6.735 (val noise ~0.4 at equal lr), law lr 1.114e-2 not in the search. Scoring of trial_1350
       (KIT_SCORE_ONLY) goes with the step 33 fine-tune.'
+  - at: '2026-12-07T09:48:38+00:00'
+    text: '2026-12-07 ~11:50 step 32 READ (E21942/E21952). R fine-tune lr search kit_final_ft_tt (8/8, sweep/sweep_config_kit_final_ft_tt.yaml
+      @c207048c8) best trial_1350 lr 1.447e-2 (interior of [3.71e-3, 3.34e-2]), scored on CC FA-ccin2p3-a77c60dc (KIT_DONE
+      rc=0; trial and parent copied JZ->CC, pick allotted CC interactive), kit_zoom collect ccj_329c522ec26c -> rerun_final/kit_zoom_final_ft_tt_lrsearch.json;
+      versus -> finalft_tt_lr_vs_maitre.json, figures analysis/kit_benchmark/figs/rerun_final/ft_tt_lr/finalft_tt_lr_ee_tt_virt_finite_{threshold_beta,sudakov_sqrts,bulk_beta}.png;
+      kept -> finalft_tt_lr_vs_hp1986_logmse.log. Median |ln(V_pred/V_true)|, searched / LLoCa scratch (R): core 7.35e-4 vs
+      1.93e-4 (3.81), bulk 7.42e-4 (3.80), threshold beta 1.3e-4 7.42 vs 7.16 (1.04; range 1.04-2.20), Sudakov 44.7 TeV 3.81
+      vs 1.90 (2.01; range 0.26-2.01). Law-lr fine-tune (step 30) core 9.37e-4 (4.86): the search gains 1.27x in the core
+      against a 3.8x gap. Log-MSE vs hp1986: bulk 3.03e-7 vs 2.76e-8 (11.0, bar 2.32: WORSE); threshold 1.05 / 1.08 / 1.21
+      / 2.73; Sudakov 0.040 / 0.21 / 0.83 (limits level under 9.95). Verdict per the passed design: NO, still worse in the
+      bulk beyond the bars (core 3.8x > 1.23, log-MSE bulk 11x > 2.32), limits level; lr is not the cause (law -> best 1.27x
+      in the core; val_loss over the 8 trials -6.70..-7.13). Falls short; goes to Joaquin with the figures, beside step 33''s
+      T_U fine-tune (FA-ccin2p3-e68265bd running).'
   step_waits:
     '32': FA-ccin2p3-a77c60dc
     '33': FA-ccin2p3-e68265bd
