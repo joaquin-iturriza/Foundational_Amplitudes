@@ -74440,6 +74440,9 @@ entries:
   - decision: D749
     clause: 'preproc_settle: Z+1g'
     done: 8d19f46c0
+  - decision: D749
+    clause: slim 6.908e-3)
+    done: 8d19f46c0
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
