@@ -31334,6 +31334,23 @@ entries:
       config.yaml + models/model_run0_best.pt.gz). Next: KIT score-only (job_kit.sh KIT_SCORE_ONLY, KIT_SCORE_DIR, REREAD=FA-lxplus-33e50800),
       then kit_zoom versus against the LLoCa asymptotic-factor model. The open ask of 2026-12-06T23:38 (stop the driver) withdrawn
       as moot.'
+  - at: '2026-12-07T01:14:36+00:00'
+    text: '2026-12-07 ~03:00 step 29 read (@155765bd4): t t~ virtual, protocol A, final setup (L-GATr slim, target R) at the
+      searched lr eta=0.021 (trial_1860, KIT score FA-ccin2p3-245f81e0 REREAD=FA-lxplus-33e50800, kit_zoom collect -> rerun_final/kit_zoom_final_ttvirt_lr.json;
+      versus ref = LLoCa asymptotic-factor model -> rerun_final/finaltt_lr_vs_factor.json). Median |ln(|V|_pred/|V|_true)|,
+      eta 0.021 / eta 0.046 (lr law, step 26''s final A) / LLoCa factor: bulk core 3.00e-4 / 2.67e-4 / 5.53e-4 (R vs LLoCa
+      0.54 / 0.48); whole bulk 3.04e-4 / 2.70e-4 / 5.56e-4; deepest threshold bin beta 1.3e-4: 7.26 / 7.31 / 0.351 (R 20.7
+      / 20.9, range over threshold bins 3.0-20.7); highest Sudakov bin sqrt s 44.7 TeV: 1.64 / 1.56 / 0.373 (R 4.39 / 4.17,
+      range 4.39-11.3). Against bar b (core 1.23, hard 4.24): the searched lr is level with the lr-law run everywhere (ratios
+      1.12 core, 0.99 threshold, 1.05 Sudakov, all inside b), better than LLoCa in the bulk (~2x) and worse beyond b at threshold
+      (20.7x) and at the highest Sudakov bin (4.39x, just beyond 4.24). Step 29 outcome: NO (still worse at threshold and
+      Sudakov): the lr was not the cause; the shortfall points to the target, R carrying no Coulomb 1/beta and no high-energy
+      double-log terms, the same finding as the V/B arm in step 32 (threshold 7.48, Sudakov 1.62). Per step 29''s branch the
+      t t~ protocol-B pair is NOT rerun (the searched model is not better than the previous final-setup model). The next attempt
+      is the one-loop preprocessing dividing out the surviving Coulomb and Sudakov terms, which is Joaquin''s open question
+      of 2026-12-04T17:30:21. Tool: kit_zoom versus now shades the bulk events'' range on every figure (D807; before, hand-edited
+      specs) and never mixes bulk binnings across arms. Figures analysis/kit_benchmark/figs/rerun_final/tt_lr/finaltt_lr_ee_tt_virt_finite_{threshold_beta,sudakov_sqrts,bulk_beta}.png
+      (captions OK).'
   step_waits:
     '27': FA-ccin2p3-dd42a255
     '29': FA-ccin2p3-245f81e0
