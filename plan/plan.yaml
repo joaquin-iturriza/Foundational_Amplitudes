@@ -93570,7 +93570,7 @@ entries:
       K_L read)
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
     '15': ccj_9cca12d9f5eb (matched.py collect --step 21, Jean Zay CPU job 1430284)
-    '16': FA-jeanzay-1c0f14eb FA-jeanzay-5ea94e32
+    '16': detach m22_pick (site pick FA --jobs 90), then the 45-run submission
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -93588,7 +93588,7 @@ entries:
     '14': '2026-12-06T03:59:26+00:00'
     '19': '2026-12-06T21:07:01+00:00'
     '15': '2026-12-07T14:08:16+00:00'
-    '16': '2026-12-07T13:20:32+00:00'
+    '16': '2026-12-07T14:08:18+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
