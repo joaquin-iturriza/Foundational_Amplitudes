@@ -830,11 +830,13 @@ def cmd_ycutspecs(a):
               "xlabel": r"unresolved pairs ($s_{ij}/s<0.01$)", "ylabel": r"$\hat\sigma/\sigma$ in the class",
               "process": r"$e^+e^-\to u\bar ugg$", "process_loc": "lower left", "legend": "lower left", "room": True,
               "hline": {"y": 1, "label": None}, "xlim": [-0.6, len(cl) - 0.4], "height": 3.4})
-    for row, names in (("overlap", cl[3:7]), ("single", cl[:3] + cl[7:])):
+    # two classes a figure: four panels in a row leave no room for the x axis formula
+    for row, names in (("softcoll_doublecoll", cl[4:5] + cl[3:4]), ("triplecoll_doublesoft", cl[5:7]),
+                       ("singles", cl[1:3]), ("bulk_other", cl[:1] + cl[7:])):
         recs = []
         for i, (key, lab, c, mk) in enumerate(YCUT_ARMS):
             ks = runs(J[y0], key)   # the MLP: its three seeds' events pooled (one histogram, as the other arms')
-            for n in names:
+            for pi, n in enumerate(names):   # plot.py panels: a record's panel is its index
                 hs = [J[y0][k]["classes"][n]["delta"] for k in ks if n in J[y0][k]["classes"]]
                 if hs:
                     pool = {}   # every seed's bins share the 0.05 grid (delta_hist), so counts add per bin start
@@ -842,7 +844,7 @@ def cmd_ycutspecs(a):
                         for lo, c in zip(h["edges"][:-1], h["counts"]):
                             pool[round(lo / 0.05)] = pool.get(round(lo / 0.05), 0) + c
                     # mean per seed: every arm's curve then holds one sample's events, as "events per bin" says
-                    recs += [{"panel": n, "arm": f"a{i}", "x": (j + 0.5) * 0.05, "y": c / len(hs)} for j, c in sorted(pool.items()) if c > 0]
+                    recs += [{"panel": pi, "arm": f"a{i}", "x": (j + 0.5) * 0.05, "y": c / len(hs)} for j, c in sorted(pool.items()) if c > 0]
         S.append({"kind": "panels", "out": out(f"ycut_delta_{row}"), "records": recs,
                   "arms": {f"a{i}": dict(arms[f"a{i}"], marker=None, line="-") for i in range(len(YCUT_ARMS))},
                   "panels": [{"label": n} for n in names], "xlabel": r"$\Delta=\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$",
