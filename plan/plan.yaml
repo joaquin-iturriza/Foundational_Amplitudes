@@ -80639,7 +80639,6 @@ entries:
       (only unrelated hits), and site decisions for zero-shot, well trained, L22 and parent (no prior read of this parent
       on u u~ -> d d~ g).'
   step_waits:
-    '31': FA-ccin2p3-b2452e4b
     '30': FA-ccin2p3-17c4814b
   targets:
   - batch: ltuudd_vob_born
@@ -82202,7 +82201,6 @@ entries:
     '29': '2026-12-05T16:59:17+00:00'
     '32': '2026-12-07T16:43:31+00:00'
     '18': '2026-12-04T20:51:59+00:00'
-    '31': '2026-12-07T16:50:32+00:00'
     '36': '2026-12-05T11:50:26+00:00'
     '37': '2026-12-05T16:25:39+00:00'
     '1': '2026-12-05T18:12:40+00:00'
