@@ -138,7 +138,7 @@ NAMES = {"interp": "relabels",
          "dan_new": "Daniel's held-out",
          "legs": r"$2\to4$, $2\to5$",
          "loop": "one loop",
-         "hard": r"$\sqrt{\hat s}\in[6,20]$ TeV, $p_T\geq30$ GeV",
+         "hard": r"$\sqrt{\hat s}\in[6,20]$ TeV," + "\n" + r"$p_T\geq30$ GeV",
          "newcomb": "new combinations"}
 
 
