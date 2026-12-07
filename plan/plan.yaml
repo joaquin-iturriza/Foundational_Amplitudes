@@ -63741,9 +63741,9 @@ entries:
       - 'best on c/10 or 10c: extend one decade on that side (designed then)'
   owner:
     agent: a5ddbcd8fbe2a7ba4
-    state: stopped
+    state: working
     since: '2026-12-05T22:22:32.542000+00:00'
-    state_at: '2026-12-06T22:19:03.039000+00:00'
+    state_at: '2026-12-07T12:34:28.261000+00:00'
     context: 214511
     context_at: '2026-12-06T22:18:19+00:00'
   designs:
