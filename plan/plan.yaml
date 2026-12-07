@@ -75737,7 +75737,7 @@ entries:
     agent: ab3009eb8f384741d
     state: working
     since: '2026-12-07T17:25:11+00:00'
-    state_at: '2026-12-07T17:25:11+00:00'
+    state_at: '2026-12-07T17:33:01.369000+00:00'
     context: 157719
     context_at: '2026-12-07T17:33:05+00:00'
   designs:
@@ -92469,9 +92469,9 @@ entries:
       for V/B - U and V/B only, 50 runs) is the next owner''s to ask if still wanted'
   owner:
     agent: a15626168fb0f2e62
-    state: stopped
+    state: working
     since: '2026-12-07T16:03:13+00:00'
-    state_at: '2026-12-07T17:23:47.554000+00:00'
+    state_at: '2026-12-07T17:33:03.356000+00:00'
     context: 142165
     context_at: '2026-12-07T17:12:47+00:00'
   setup:
