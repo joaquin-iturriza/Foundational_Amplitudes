@@ -182,6 +182,9 @@ for proc, arms in RUNS.items():
             x = np.concatenate([T["hard_test"][s]["singular_var"][:] for s in sts])
             th = np.concatenate([T["hard_test"][s][tk][:] for s in sts])
             ph = {a: [np.concatenate([P["hard_test"][s][tk][:] for s in sts]) for P in Ps] for a, Ps in H.items()}
+            # every event of each KIT hard_test stratum, as evaluate.py scores it (read by `kept`)
+            o.setdefault("strata", {}).update({s: {a: [measures(P["hard_test"][s][tk][:] - T["hard_test"][s][tk][:]) for P in Ps]
+                                                   for a, Ps in H.items()} for s in sts})
             if ov == "xg":   # the file's collinear pair: the quark-gluon pair whose s_qg/s is its singular_var
                 j = np.argmin(np.abs(np.log(Vh["yqg4"] / x[:, None])), 1)
                 Vh["yqg"], Vh["xg"] = Vh["yqg4"][np.arange(len(x)), j], Vh["xg2"][np.arange(len(x)), j // 2]
@@ -718,6 +721,26 @@ def versus(arms, ref, out_dir, tag):
     print(json.dumps(summ, default=float))
 
 
+def kept(coll, arm, scores, run):
+    """log-MSE (MSE of log10 pred - log10 truth, evaluate.py's logmse) per KIT stratum of one collected arm against a
+    reference kept only as evaluate.py scores (kit_fig_*.json runs.<run>.strata); one seed each, first run of the arm."""
+    C, K = json.load(open(coll)), json.load(open(scores))["runs"][run]["strata"]
+    out = {}
+    for p, o in C.items():
+        if arm not in o.get("bulk", {}):
+            continue
+        assert "strata" in o, f"{coll}: no per-stratum measures for {p}; collect again with this tool"
+        ours = {"bulk": o["bulk"][arm][0]["mse"], **{s: v[arm][0]["mse"] for s, v in o["strata"].items()}}
+        for k, ref in K.items():
+            s = "bulk" if k.startswith("bulk_test/") else k.split("/")[1]
+            if s in ours:
+                out[s] = {"val": ours[s], "ref": ref["logmse"], "R": ours[s] / ref["logmse"]}
+                print(f"{p} {s:32s} {ours[s]:10.3g} {ref['logmse']:10.3g}  R {ours[s] / ref['logmse']:.3g}")
+    missing = [k for k in K if ("bulk" if k.startswith("bulk_test/") else k.split("/")[1]) not in out]
+    assert not missing, f"strata of the reference without a value of ours: {missing}"
+    print("KEPT " + json.dumps(out))
+
+
 def span(blk, v, sx):
     """the bulk events' range of variable v (the min and max of v over the bulk events, never the bins' outer edges,
     which reach past them), shaded on every versus figure (D807: "show the training region clearly"); None when the
@@ -767,7 +790,12 @@ def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
     v.add_argument("--ref", type=int, default=1, help="the index of the arm R is taken against")
     v.add_argument("--figs", default=os.path.join(ROOT, "analysis/kit_benchmark/figs/zoom")); v.add_argument("--tag", required=True)
     p = sub.add_parser("plot"); p.add_argument("--figs", default=os.path.join(ROOT, "analysis/kit_benchmark/figs/zoom"))
+    k = sub.add_parser("kept", help="log-MSE per KIT stratum of a collected arm against evaluate.py scores kept in a kit_fig_*.json")
+    k.add_argument("--arm", required=True, help="<collection json>#<arm key>")
+    k.add_argument("--ref", required=True, help="<kit_fig_*.json>#<run name>")
     a = ap.parse_args()
+    if a.cmd == "kept":
+        return kept(*a.arm.split("#", 1), *a.ref.split("#", 1))
     if a.cmd == "collect":
         assert not a.runs or a.out != OUT, "collect --runs needs its own --out (kit_zoom.json is RUNS' read)"
         return collect(json.load(open(a.runs)) if a.runs else None, a.out, site=a.site, bulk_first=a.bulk_first, job=a.job or None)
