@@ -29053,6 +29053,25 @@ entries:
       go to the clusters.'; D827 '3. Yes, just leave it out from now on'; no earlier result (searched the plan for a decision
       on KIT-derived files)
     blocks: nothing
+    blocks_steps: []
+  - ask: 'Scope: a second target for the t t~ fine-tuning test, and a new pretraining for it. KIT e+e- -> t t~ one-loop virtual,
+      fine-tuning test of the final setup (your ''rerun the kit tests with our final setup instead of maitre''): our fine-tune
+      from the pretraining with t t~ held out uses the target R and is level with the earlier models at the limits but 4.9x
+      worse in the bulk; an lr search on R is running to address the bulk. From scratch, the loop target V/B - U (the R-like
+      loop target of loop_r) brought the threshold error from 7.3 to 1.8e-5 and the 44.7 TeV error from 1.6 to 0.058, which
+      no lr does on R. Should the fine-tuning test also be done on V/B - U? The fine-tune keeps its parent''s target standardization,
+      so it needs a new held-out t t~ pretraining trained on V/B - U: about 1 GPU-h for the parent and 0.5 GPU-h for the fine-tune
+      on Jean Zay. Yes adds it beside the R result; no keeps the test on R only.'
+    at: '2026-12-07T08:17:44+00:00'
+    searched: site decisions --project FA (D746, D748, D786, D805, D828), plan show kit_benchmark (steps 28-31), docs/results.tex
+      sec:kit-heldout
+    prior: 'finding 2026-12-07 (step 29 stage 1: T_U from scratch threshold 1.8e-5 vs slim R 7.26, Sudakov 0.058 vs 1.64)
+      and finding 2026-12-07 (step 30: R fine-tune core 9.4e-4 vs LLoCa scratch 1.9e-4, limits level). Decisions: D786 ''We
+      can investigate that, but first we need to rerun the kit tests with our final setup instead of maitre, to make sure
+      we are still doing good there''; D805 ''Okay, because we have shown with R that dividing out is better than enforcing
+      the asymptotic behaviour by the coefficients, so we don''t want the maitre extention to loops that we had, we want something
+      a la R that handles loops.''; no decision on the fine-tune''s target'
+    blocks: nothing
     blocks_steps: &id001 []
   owner:
     agent: a92e29d30aefdabe2
@@ -39850,16 +39869,23 @@ entries:
     '28': '2026-12-07T03:34:03+00:00'
     '30': '2026-12-07T06:45:16+00:00'
     '25': '2026-12-07T08:01:00+00:00'
-  ask: 'Scope: the KIT benchmark results we derive (our models'' errors and predictions on KIT''s test sets: analysis/kit_benchmark/data/**,
-    the figure spec files) have been committed to trunk, and github.com/joaquin-iturriza/Foundational_Amplitudes is PUBLIC;
-    tonight''s commits ee6e966ea, 155765bd4, 3f860110e pushed more. Do these fall under the confidentiality you asked for?
-    If yes we remove them from trunk''s tip (no history rewrite) and keep them gitignored; if no they stay.'
-  waiting_since: '2026-12-07T01:33:23+00:00'
-  searched: 'site decisions --project FA: D808, D809, D827; none says whether our derived benchmark numbers are covered'
-  ask_prior: D808 'Please, treat these datasets confidentially and if you end up using them or discuss the findings based
-    on them publically, cite the original calculations:'; D809 'Yes, as long as they are not in any way made public, they
-    can go to the clusters.'; D827 '3. Yes, just leave it out from now on'; no earlier result (searched the plan for a decision
-    on KIT-derived files)
+  ask: 'Scope: a second target for the t t~ fine-tuning test, and a new pretraining for it. KIT e+e- -> t t~ one-loop virtual,
+    fine-tuning test of the final setup (your ''rerun the kit tests with our final setup instead of maitre''): our fine-tune
+    from the pretraining with t t~ held out uses the target R and is level with the earlier models at the limits but 4.9x
+    worse in the bulk; an lr search on R is running to address the bulk. From scratch, the loop target V/B - U (the R-like
+    loop target of loop_r) brought the threshold error from 7.3 to 1.8e-5 and the 44.7 TeV error from 1.6 to 0.058, which
+    no lr does on R. Should the fine-tuning test also be done on V/B - U? The fine-tune keeps its parent''s target standardization,
+    so it needs a new held-out t t~ pretraining trained on V/B - U: about 1 GPU-h for the parent and 0.5 GPU-h for the fine-tune
+    on Jean Zay. Yes adds it beside the R result; no keeps the test on R only.'
+  waiting_since: '2026-12-07T08:17:44+00:00'
+  searched: site decisions --project FA (D746, D748, D786, D805, D828), plan show kit_benchmark (steps 28-31), docs/results.tex
+    sec:kit-heldout
+  ask_prior: 'finding 2026-12-07 (step 29 stage 1: T_U from scratch threshold 1.8e-5 vs slim R 7.26, Sudakov 0.058 vs 1.64)
+    and finding 2026-12-07 (step 30: R fine-tune core 9.4e-4 vs LLoCa scratch 1.9e-4, limits level). Decisions: D786 ''We
+    can investigate that, but first we need to rerun the kit tests with our final setup instead of maitre, to make sure we
+    are still doing good there''; D805 ''Okay, because we have shown with R that dividing out is better than enforcing the
+    asymptotic behaviour by the coefficients, so we don''t want the maitre extention to loops that we had, we want something
+    a la R that handles loops.''; no decision on the fine-tune''s target'
   blocks: nothing
   blocks_steps: *id001
 - id: ladder_figs
