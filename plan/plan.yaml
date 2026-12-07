@@ -18338,6 +18338,9 @@ entries:
   - decision: D778
     clause: (e) a redraw changes only what was asked
     done: '821770997'
+  - decision: D778
+    clause: 'agent_redesign: build the audit''s (a) checked setup record per entry'
+    done: '821770997'
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
   question: Beyond the largest |eta| and the collinearity (smallest pair invariant over s_hat), which event and process quantities
