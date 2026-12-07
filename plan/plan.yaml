@@ -80502,6 +80502,18 @@ entries:
       x 0.3 h on CC''s interactive V100s (0.3 GPU-h), one CPU read job; generation CPU only on CC (probe 15 min, full pool
       0.5 h on 8 cores as measured for the target pool: 8 min wall, 4.1 ms/point, 3 h limit as job_ltu_qcd_pools.sh), disk
       12 MB'
+    passed_at: '2026-12-07T16:44:26+00:00'
+    reviewer: 'Attempt 4 checked against the attempt-3 FIX: part (ii) now reads only data that exist. On CC, runs/ltu_pre_vb_L22/trial_0000/plots_0/per_process_metrics.json
+      has val_steps (100 points, 640..64000) and proc_val_losses_no_reg for 5 processes; out_0.log:776 ''MSE (prepd) test
+      combined: 1.6548e-03'' plus the train/val combined lines, which match the regex of uuddg_zeroshot.py @cb696c52c (r''MSE
+      \(prepd\) (\w+ combined)''), with asserts on both. The outcome states the unread mu-MSE trajectory as a limit and sends
+      a flawed curve to a retrained parent that logs mu-MSE. Check 2: the NLL curves can show a flaw (the 2026-12-02 finding:
+      validation NLL rises after its minimum in 15 of 60 runs). The zero-shot measure separates the constant 0.624/0.628,
+      scratch 0.364 and pretrained 0.657 (data/uuddg_read.json). Check 3: eval-only, with the paired bootstrap over 5000 events
+      as the band. The constant is 0.624 (shorth) in the measure, control and sources, and 0.628 appears only where the median
+      is named. Parts (i) and (iii) are as before. Check 5 searched results.tex for ltu_pre_vb_L22, uuddg zero-shot and 0.624
+      (only unrelated hits), and site decisions for zero-shot, well trained, L22 and parent (no prior read of this parent
+      on u u~ -> d d~ g).'
   step_waits:
     '30': agent af7c93590473b5617 (design-reviewer)
     '31': agent af7c93590473b5617 (design-reviewer)
