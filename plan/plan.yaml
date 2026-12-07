@@ -31545,6 +31545,25 @@ entries:
       TeV 5.11 vs 2.78 (1.84): limits level (bar 9.95). Threshold values equal the inline pooling; the Sudakov ones replace
       its approximate 0.162 / 2.30 / 5.17. Verdict unchanged (NO in the bulk). Step 32 design (lr-only search on R) recorded
       and sent to the design reviewer; T_U fine-tune asked to Joaquin as a scope question.'
+  - at: '2026-12-07T09:10:58+00:00'
+    text: '2026-12-07 ~11:30 (owner a3474f75188b8f322) step 31 READ (E21933). Protocol-B pairs of the loop_r targets on KIT
+      e+e- -> t t~ finite one-loop virtual, each continuing its protocol-A run 3000 steps, one seed: T_U = V/B - U B FA-jeanzay-cd779dea
+      / B_bulk df06be04; K_L = V/(B K_L) B 5877c1b8 / B_bulk 467542e4; all KIT_DONE rc=0, T_U ''offset added back on 900000;
+      V/B_pred <= 0 on 0'', K_L line c -6.473 a 1.246 frozen in training (logs). kit_zoom collect on JZ (ccj_9ce263950571)
+      -> rerun_final/kit_zoom_final_ttvirt_loopr_B.json; versus (ref LLoCa factor B, kit_zoom_maitre_B_tt.json; beside slim
+      R final_B pair) -> rerun_final/finaltt_looprB_vs_factorB.json, figures analysis/kit_benchmark/figs/rerun_final/tt_loopr_B/finaltt_looprB_ee_tt_virt_finite_{threshold_beta,sudakov_sqrts,bulk_beta}.png
+      (legend @e1e826b2e). Median |ln(V_pred/V_true)| core / deepest threshold beta 1.3e-4 / Sudakov 44.7 TeV: T_U B 3.13e-5
+      / 5.86e-7 / 1.59e-3, B_bulk 2.04e-5 / 1.85e-5 / 0.0574; K_L B 1.57e-5 / 2.46e-4 / 0.0230, B_bulk 1.20e-5 / 0.0842 /
+      0.0882; slim R B 1.49e-4 / 1.55 / 1.00, B_bulk 1.37e-4 / 7.27 / 1.57; LLoCa factor B 7.32e-5 / 2.29e-4 / 4.45e-4, B_bulk
+      5.49e-5 / 0.299 / 0.317. R_B = B/B_bulk: T_U threshold 0.032, Sudakov 0.028 (hard points HELP, below 1/4.24), core 1.53
+      (cost beyond 1.23); K_L threshold 0.0029 (HELP), Sudakov 0.26 (level, just above 1/4.24), core 1.31 (cost). Against
+      LLoCa factor B (bar 4.24): T_U LEVEL OR BETTER (threshold 0.0026, Sudakov 3.56, range over Sudakov strata 0.27-3.56;
+      core 0.43); K_L threshold level (1.07) but Sudakov WORSE (51.6; range 1.27-67). T_U vs K_L in protocol B: threshold
+      4.2e2x better, Sudakov 14x better (beyond 4.24), core 2.0x worse (beyond 1.23); same order as protocol A. MSE(log10
+      ratio) beside, core / threshold / Sudakov: T_U B 6.4e-9 / 5.2e-13 / 9.1e-7, B_bulk 1.1e-9 / 6.8e-11 / 6.3e-4; K_L B
+      8.6e-10 / 1.1e-8 / 9.8e-5, B_bulk 3.8e-10 / 1.3e-3 / 1.5e-3; LLoCa B 5.9e-9 / 3.2e-8 / 3.3e-4. Per the passed design
+      the better of the two by the limit bars is T_U. Step 33 revised (switch fine_tune.target_switch=vbsu @bc2b15ea1, design
+      PASS), CPU check FA-jeanzay-7bc06271 (CHECK=ftsu) submitted; old parent-variant check e325c61f scancelled.'
   step_waits:
     '30': step 32's search (detach kit_final_ft_tt)
     '31': FA-jeanzay-cd779dea FA-jeanzay-df06be04 FA-jeanzay-5877c1b8 FA-jeanzay-467542e4
