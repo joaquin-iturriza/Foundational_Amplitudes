@@ -3,6 +3,7 @@ D_train, the 8-trial search's best trial (lowest val_loss_no_reg) and its per-ev
 
     python3 analysis/kit_twoloop/scratch_read.py best                       # local: sweeps_local/ho2_scr_*
     python analysis/kit_twoloop/scratch_read.py collect <zz_delta dir> ...  # on the site (site run): one SCRREAD line each
+    python analysis/kit_twoloop/scratch_read.py collect_hard <zz_delta_hard dir> ...  # the same per hard_test stratum (HARDREAD)
     python3 analysis/kit_twoloop/scratch_read.py perevent / deltakin        # largest-D per-event reads (Jean Zay), delta and kinematic figures
 
 Outputs hold KIT's confidential values (D808/D809): `best` writes under backups/ (gitignored), `collect` only prints.
@@ -42,6 +43,22 @@ def measure(pred, true):
     pred, true = np.ravel(pred), np.ravel(true)
     return {"med_abs_ln": float(np.median(np.abs(np.log(np.abs(pred) / np.abs(true))))),
             "wrong_sign": float(np.mean(np.sign(pred) != np.sign(true))), "n": int(true.size)}
+
+
+def collect_hard(dirs):
+    """One HARDREAD line per eval dir of eval_delta --kit-hard: per hard_test stratum (kit_hard_blocks.json, pool order)
+    med|ln| and the wrong-sign share (measure)."""
+    for d in dirs:
+        p = np.load(os.path.join(d, "preds_test.npz"))
+        blocks = json.load(open(os.path.join(d, "kit_hard_blocks.json")))
+        row = np.ravel(p["pool_row"])
+        edges = np.cumsum([0] + [n for _, n in blocks])
+        st = {}
+        for (name, n), a, b in zip(blocks, edges[:-1], edges[1:]):
+            m = (row >= a) & (row < b)
+            assert m.sum() == n, f"{d}: {name} holds {m.sum()} predictions of {n}"
+            st[name] = measure(np.ravel(p["raw_pred"])[m], np.ravel(p["raw_truth"])[m])
+        print("HARDREAD " + json.dumps({"dir": os.path.basename(d.rstrip("/")), "strata": st}))
 
 
 def collect(dirs):
@@ -276,6 +293,8 @@ if __name__ == "__main__":
         best()
     elif sys.argv[1:2] == ["collect"]:
         collect(sys.argv[2:])
+    elif sys.argv[1:2] == ["collect_hard"]:
+        collect_hard(sys.argv[2:])
     elif sys.argv[1:2] == ["plot"]:
         plot()
     elif sys.argv[1:2] == ["transfer"]:
