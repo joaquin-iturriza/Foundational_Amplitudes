@@ -895,7 +895,7 @@ def cmd_ycutspecs(a):
         S.append({"kind": "delta", "abs": True, "out": out(f"ycut_absdelta_{slug(n)}"), "records": recs,
                   "arms": {f"a{i}": {"label": lab, "color": c} for i, (key, lab, c, mk) in enumerate(YCUT_ARMS)},
                   "process": r"$e^+e^-\to u\bar ugg$", "process_loc": "upper right", "legend": "upper left",
-                  "legend_pt": "min"})
+                  "legend_pt": "min"})   # y: plot.py's top at the tallest peak, then only the room the legend needs (ps.save)
     os.makedirs(a.out, exist_ok=True)
     for sp in S:
         json.dump(sp, open(sp["out"] + ".spec.json", "w"), indent=1)
