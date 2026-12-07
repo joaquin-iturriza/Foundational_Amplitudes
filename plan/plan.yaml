@@ -63601,8 +63601,6 @@ entries:
     35: 'Arm B redesigned: all 10 in-band (5.3e-3..1.14e-2) Jean Zay/CC V100 HETEROSC lrs or the 8 with a stated rule; SPLIT
       = an adjacent gap >10x between sorted val_loss, NO-SPLIT = no adjacent gap >3.7x and max/min within 4.8x, diverged runs
       apart; cost 8-10 x 6.4 h = 52-64 GPU-h confirmed by Joaquin first'
-    36: 'Read the arm B CPU launch check FA-ccin2p3-3e7f9cb1 (sweep_config_zng1_slim_muonly_lrgrid.yaml @30be04837, 20 steps,
-      through the sigma stage): composes, builds, trains, runs the sigma stage and writes a val_loss'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -64202,12 +64200,6 @@ entries:
       if:
       - 'Joaquin confirms the cost: redesign, review, CPU check, submit'
       - 'Joaquin declines: arm A''s result alone is reported; the loss question stays open'
-    36:
-      feeds: whether arm B (the mu-only lr grid answering Joaquin's 'Please check what's wrong with the z+ng lr scan') can
-        go out on his go
-      if:
-      - 'passes: arm B''s only wait is Joaquin''s go on ~70 GPU-h'
-      - 'fails: fix the launch path, recheck with one CPU job'
   owner:
     agent: a395a2b4328a85cdc
     state: working
@@ -74385,7 +74377,6 @@ entries:
     '33': a fresh owner (this owner closed near its context limit, 2026-12-07; the main session relaunches)
     '34': FA-jeanzay-2bf0a8d3 FA-jeanzay-ad867811
     '35': the design reviewer (arm B revised design, config @30be04837)
-    '36': FA-ccin2p3-3e7f9cb1
   handoff:
     state: '2026-12-04 ~02:30. D771 Z+1g..3g lr-only searches (configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml
       @c1dc42933, design PASS; windows [c/3,3c], c = 2e-3 / 4e-3 / 6e-3 at n=1/2/3, same for both networks, reasons in each
