@@ -8,7 +8,7 @@
 # kit_benchmark's held-out-parent CPU check as a registered CPU job with host memory (the same two commands as the
 # `site run --job` checks ccj_7ce4435370e4 / ccj_cb6434792d19, the latter OOM-killed at 2 GB in its plotting stage):
 # 2 iterations of the parent on a few events, then the A_ft fine-tune on it.
-#   site submit ccin2p3 FA scripts/job_kit_cpucheck.sh --item kit_benchmark --est-gpu-hours 0 --hdr=--gres= --hdr=--partition=htc --env CHECK=tt|qqg
+#   site submit ccin2p3 FA scripts/job_kit_cpucheck.sh --item kit_benchmark --est-gpu-hours 0 --hdr=--gres= --hdr=--partition=htc --env CHECK=tt|qqg|B [--env KIT_FROM=<A run dir>]
 set -e
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
@@ -19,7 +19,11 @@ case "$CHECK" in
        F="kit_ee_tt__virt_finite 2000 2 A_ft"; T=zz_cpucheck_ftfinal7 ;;
   qqg) P="finale base=defaults recipe=recipes/transfer_finale_kit_heldout_qqg.yaml tag=kitqqg_final_zz_cpucheck3 iters=2 lr=0.00133"
        K=dsave_parent_finale_kitqqg_final_zz_cpucheck3; F="kit_ee_uug__me2 2000 2 A_ft"; T=zz_cpucheck_ftfinal4 ;;
-  *) echo "CHECK=tt|qqg"; exit 2 ;;
+  # B: one protocol-B continuation from KIT_FROM (a protocol-A run dir) on a few events, scoring on (kit_benchmark step 29's B pairs)
+  B)   [ -n "$KIT_FROM" ] || { echo "CHECK=B needs KIT_FROM=<protocol A run dir>"; exit 2; }
+       exec env KIT_SELECT=config KIT_NVAL=2000 KIT_NTEST=2000 bash scripts/job_kit.sh kit_ee_tt__virt_finite 2000 2 B \
+         training.batchsize=64 evaluation.batchsize=256 evaluation.train_subsample=500 tag=zz_cpucheck_B_$(basename "$KIT_FROM") ;;
+  *) echo "CHECK=tt|qqg|B"; exit 2 ;;
 esac
 # a parent that already passed its stage (its best model saved) is reused: only the fine-tune is checked again
 ls runs/data_saving/$K/models/model_run0_best.pt* >/dev/null 2>&1 || bash scripts/job_datasaving_parent.sh $P $Q
