@@ -81503,6 +81503,9 @@ entries:
   - decision: D707
     clause: 'loop_transfer_uudd: a second seed of the tree-only pretraining T (+~19 GPU-h)'
     none: 'ran: tree-only pretraining T seeds 42 and 43 (ltu_pre_shstd_T s42/s43, finding 2026-12-03 04:00)'
+  - decision: D736
+    clause: loop_transfer_uudd
+    none: 'answer to the 9 edge-cells ask: no extra trials; the study was then rerun under D746'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
