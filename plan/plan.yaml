@@ -90666,7 +90666,7 @@ entries:
       for V/B - U and V/B only, 50 runs) is the next owner''s to ask if still wanted'
   owner:
     agent: a7152c7fe46d6889c
-    state: working
+    state: closed
     since: '2026-12-07T13:05:54+00:00'
     state_at: '2026-12-07T14:46:07.648000+00:00'
     context: 236756
@@ -93985,28 +93985,33 @@ entries:
     start: '2026-12-07T14:51:07+00:00'
     at: '2026-12-07T14:51:07+00:00'
   handoff:
-    state: 'Owner a4c170309d303dab7 closing near the context limit, 2026-12-07. (1) Steps 16, 17, 20 read and reported (findings
-      on the entry; analysis/loop_r/data/matched_step16*.json @3bde01c38, matched_step17*.json @58e202717, matched_step20*.json
-      @e094cceb7): V/B - U better than V/B at the V/B HPs on u u~ -> d d~ (x -0.31 SE 0.096), u u~ -> Z g (-0.69 SE 0.16),
-      e+e- -> c c~ g (-0.75 SE 0.12); Z Z level at the V/B HPs and at its own lr bests (x +0.28 SE 0.23). (2) D860 dropped
-      K_L and the fitted-line target: the K_L step and the Z Z seeds step dropped, its open question withdrawn under D860
-      (`python3 tools/plan.py show loop_r`). (3) m16/m16s figures redrawn with V/B and V/B - U only on the sent files (@c6a9e72ea);
-      captions with U term by term from loop_factor.py:130-185. (4) Step 15 (V/B - U on g g -> t t~ at the V/B bests, d4-d8,
-      seeds 42-44, 15 runs, analysis/loop_r/chunks/lr_m21_vbsu_gg_ttbar_nlo_*.txt @a7fb668f0): design PASSED, submitted with
-      evals by m15_fill.sh STEP=21 (detach m21_submit). Next: on its end grep MISSING_AFTER_FILL, record runs --intermediate
-      and evals, wait on the evals; then matched.py collect --step 21 (Jean Zay CPU read, call again once it ran), read, plot,
-      figures under one text (D853). Step 16 (U with the I-operator single logs) was added at close and is not started (`python3
-      tools/plan.py show loop_r`).'
-    decisions: 'Joaquin: D824, D829, D839, D853, D854, D860. Mine: the reviewer note on experiment.py:2073 (_own) left unchanged,
-      because target_stats=own is refused by D746 (experiment.py:306-308); matched.py _draw falls back to an upper-right legend
-      when room pushes a log axis off the canvas (3bde01c38); step 20 search bests ranked on val_loss_no_reg in T space were
-      worse in V than the V/B-HP runs at d6 and several sit at the window top edge: recorded, not acted on.'
-    ruled_out: K, K_mix, K_L (D860); fitted-line subtraction (D860); V/B - U on Z Z (level at V/B HPs and at own bests, matched_step20.json
-      @e094cceb7)
-    running: 'step 15: 15 runs + 15 eval_delta on Jean Zay submitted by detach m21_submit (notes loop_r step 21 ...)'
-    files: analysis/loop_r/matched.py, analysis/loop_r/matched_runs.py, analysis/loop_r/chunks_check/m15_fill.sh, analysis/loop_r/chunks/lr_m21_*.txt,
-      analysis/loop_r/figs/m16*_med_vs_D_*, loop_factor.py, experiment.py
-    written: '2026-12-07T12:59:31+00:00'
+    state: 'Owner a7152c7fe46d6889c closing at ~225k context, 2026-12-07 ~17:00 CET. (1) Step 16 (single logs): loop_factor
+      single_logs @d656288c0 (U_sl = sum_{I!=J} <T_I.T_J>/B gamma_I/C_I ln(s_hat/|s_IJ|), mu^2 = s_hat; tests/test_loop_factor.py::test_single_logs_complete_the_ioperator);
+      truth read kterms.py singlelogs -> data/kterms_singlelogs.json (spread of V/B - U -> V/B - U_full: d d~ 2.561 -> 2.327,
+      c c~ g 3.709 -> 3.062, Z g 1.239 -> 3.034; Z Z U_sl = 0, not run). Design ''Step 22 rev 2'' PASSED; CPU checks FA-jeanzay-1c0f14eb,
+      FA-jeanzay-5ea94e32 SUBCHECK_OK; 45 runs + 45 evals on Jean Zay @4a7537aa43 (lines analysis/loop_r/chunks/lr_m22*_vbsuf_*.txt),
+      step 16 waits on the 45 evals. Next: matched.py collect|read|plot --step 22 and --step 22s (Jean Zay CPU read: call
+      collect again until it returns), pair vbsuf_vs_vbsu primary, vbsuf_vs_vb beside; figures V/B, V/B - U, V/B - U_full
+      per pool, points joined, U_full as a formula in the caption. (2) Step 21 (V/B - U on g g -> t t~ at V/B bests) read:
+      level, x +0.030 SE 0.203 (matched_step21.json @63a372fab); figure analysis/loop_r/figs/m21_med_vs_D_gg_ttbar_nlo.png
+      with caption in scratchpad cap_m21.txt handed to the main session (fresh-reader check there). (3) Step 17 (= matched
+      step 23): V/B - U lr searches on g g d4-d6, design ''Step 23 rev 1'' PASSED, configs sweep/sweep_config_ltumk_shstd_scrvbsu_gg_ttbar_nlo_d{4,5,6}.yaml
+      @565cc596c, driven by detach m23_search (sweep/drive.py, log ~/.local/share/ccorch/detached/20261207-155109_m23_search.log,
+      state sweeps_local/ltumk_shstd_scrvbsu_gg_ttbar_nlo_d*); on its end: python3 analysis/loop_r/matched_runs.py --step
+      23 --out analysis/loop_r/chunks, commit, site pick FA --jobs 18 --allow-jeanzay, STEP=23 GLOBS=''analysis/loop_r/chunks/lr_m23_vbsuo_*.txt''
+      m15_fill.sh <site>, wait on the evals, read matched.py --step 23.'
+    decisions: 'Joaquin: D824, D825, D829, D853, D854, D860. Mine: Z Z dropped from step 22 because U_sl = 0 identically there
+      (repo-reviewer finding, design reviewer agreed; to be told to Joaquin); m16_cpucheck.sh prints RUN_DONE (82f15f5e6)
+      so the supervisor stops filing passed checks as broken (E22022); the one-variable slope of V/B - U on U_sl (0.48, 0.55,
+      -0.70 against 1) is confounded by the process remainder and is not read as a convention test.'
+    ruled_out: K, K_mix, K_L (D860); fitted-line subtraction (D860); V/B - U on Z Z (step 20); V/B - U on g g at the V/B HPs
+      is level (step 21), its own-search arm is running
+    running: 'step 16: 45 runs + 45 eval_delta on Jean Zay (loop_r step 22 ...); step 17: detach m23_search driving 3 x 16
+      search trials'
+    files: loop_factor.py, experiment.py, config/amplitudes.yaml, tests/test_loop_factor.py, analysis/loop_r/kterms.py, analysis/loop_r/matched.py,
+      analysis/loop_r/matched_runs.py, analysis/loop_r/sub_check.py, analysis/loop_r/chunks_check/m16_cpucheck.sh, analysis/loop_r/chunks_check/m15_fill.sh,
+      sweep/sweep_config_ltumk_shstd_scrvbsu_gg_ttbar_nlo_d*.yaml
+    written: '2026-12-07T14:52:18+00:00'
   findings:
   - at: '2026-12-05T01:49:20+00:00'
     text: 'Step 8 done, design''s YES on every pool: colour-correlated Born sidecars <pool>.cc_born.npy written on CC for
