@@ -93507,6 +93507,12 @@ entries:
     units: null
     start: '2026-12-06T23:51:44+00:00'
     at: '2026-12-06T23:51:44+00:00'
+  - batch: m21_gg_sub
+    wall_h: 0.6
+    jobs: 15
+    units: null
+    start: '2026-12-07T12:51:04+00:00'
+    at: '2026-12-07T12:51:04+00:00'
   handoff:
     state: 'Owner acf5a3f5cca9f6f73 closed ~18:05 UTC 2026-12-06 at the context line. (1) Step 17 K_L lr search: drive.py
       over the 12 configs @6b9a928f4 ran as detach kl_lr_search (log ~/.local/share/ccorch/detached/20261206-161812_kl_lr_search.log)
