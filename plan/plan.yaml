@@ -90413,6 +90413,9 @@ entries:
   - decision: D741
     clause: warm-up
     none: held by his later D789 (setup_guide does not resume); no guide written
+  - decision: D743
+    clause: 'setup_guide: the lr laws'
+    none: held by his later D789 (setup_guide does not resume); no guide written
 - id: guardrails
   title: Mechanical guards against the failures of 2026-11-29..12-03
   question: Which checks in code, hooks and tools make each failure mechanism of the 2026-12-03 review (backups/review_2026-12-03.txt)
