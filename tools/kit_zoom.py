@@ -723,14 +723,16 @@ def versus(arms, ref, out_dir, tag):
 
 def kept(coll, arm, scores, run):
     """log-MSE (MSE of log10 pred - log10 truth, evaluate.py's logmse) per KIT stratum of one collected arm against a
-    reference kept only as evaluate.py scores (kit_fig_*.json runs.<run>.strata); one seed each, first run of the arm."""
+    reference kept only as evaluate.py scores (kit_fig_*.json runs.<run>.strata); an arm of several seeds is read at
+    their median, as everywhere else in this tool (_seedmed)"""
     C, K = json.load(open(coll)), json.load(open(scores))["runs"][run]["strata"]
     out = {}
     for p, o in C.items():
         if arm not in o.get("bulk", {}):
             continue
         assert "strata" in o, f"{coll}: no per-stratum measures for {p}; collect again with this tool"
-        ours = {"bulk": o["bulk"][arm][0]["mse"], **{s: v[arm][0]["mse"] for s, v in o["strata"].items()}}
+        ours = {"bulk": float(_seedmed(o["bulk"][arm], "mse")),
+                **{s: float(_seedmed(v[arm], "mse")) for s, v in o["strata"].items()}}
         for k, ref in K.items():
             s = "bulk" if k.startswith("bulk_test/") else k.split("/")[1]
             if s in ours:
