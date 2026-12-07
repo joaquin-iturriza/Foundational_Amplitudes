@@ -74356,6 +74356,9 @@ entries:
   - decision: D691
     clause: fine-tune vs scratch figures (effect_*
     done: 56fcdb138
+  - decision: D691
+    clause: verdict_*
+    done: 56fcdb138
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
