@@ -18,8 +18,10 @@ measure two kinematic distributions differ only through |M|^2, dsigma_A/dsigma_B
 m_jb and squared standard error e_jb in NBIN = 20 equal-population bins of the class's candidate events. Then
     D2(A, B) = mean_j sum_b w_jb [(d_jb - sum_b' w_jb' d_jb')^2 - e^A_jb - e^B_jb],  d_jb = m^A_jb - m^B_jb,
 over the bins both fill with >= NMIN = 10 events, w the probe's 1000 evaluation events per bin (normalised): the
-variance of the level-removed profile difference, debiased of the profiles' own noise (0 in expectation for two
-samples of one shape, so it can come out <= 0). A = the probe's truth (t) or prediction (q) on its fit events R1 (up
+variance of the level-removed profile difference. Not debiased: subtracting the profiles' squared errors e_jb
+(52bcd9320) let noisy, sparsely filled candidates win with D2 down to -2.2 on the hard probes; undebiased, a
+candidate's own noise only raises its D2, so a closest match is never made of noise. e_jb is kept in the
+profiles; the noise floor (D2 of the truth on R1 against R2) says what D2 two samples of one shape reach. A = the probe's truth (t) or prediction (q) on its fit events R1 (up
 to 4000, disjoint from the evaluation events; prediction against truth: the profile of q - t against zero), B = a
 pretraining process on one half (A) of 8000 of its validation events. P_true = argmin_P D2(true, P), P_pred =
 argmin_P D2(pred, P). Replicate: the truth on R2 (disjoint from R1) against each candidate's other half; resolution =
@@ -83,20 +85,20 @@ class Profile:
 
 
 def D2(A, B, w, nmin=NMIN):
-    """noise-debiased squared shape distance: per observable, over the bins both A and B fill (>= nmin events),
+    """squared shape distance: per observable, over the bins both A and B fill (>= nmin events),
     weighted by w (the probe's events per bin), the variance of the mean difference after its level is removed minus
     the profiles' own squared errors; averaged over the observables. B None: against zero (A a difference profile)"""
-    Bm, Bs, Bn = (0, 0, A.n) if B is None else (B.m, B.se2, B.n)
+    Bm, Bn = (0, A.n) if B is None else (B.m, B.n)
     ok = (A.n >= nmin) & (Bn >= nmin)
     out = []
     for j in range(len(w)):
         ww = w[j] * ok[j]
         if ww.sum() == 0:
-            return float("nan")
+            return float("inf")            # no bin of this observable shared: not comparable
         ww = ww / ww.sum()
         d = (A.m[j] - (Bm[j] if B is not None else 0))
         d = d - (ww * d).sum()
-        out.append(float((ww * (d * d - A.se2[j] - (Bs[j] if B is not None else 0))).sum()))
+        out.append(float((ww * d * d).sum()))
     return float(np.mean(out))
 
 
@@ -209,7 +211,8 @@ def compute(a):
         top = np.argsort(dt)[:10]
         rec["true_replicate"] = dtb.tolist()
         rec["P_true_replicate"] = names[int(np.argmin(dtb))]
-        rec["resolution"] = float(np.median(np.abs(dt[top] - dtb[top])))
+        fin = np.isfinite(dt[top]) & np.isfinite(dtb[top])
+        rec["resolution"] = float(np.median(np.abs(dt[top] - dtb[top])[fin])) if fin.any() else float("inf")
         rec["P_true"], rec["D_true_Ptrue"], rec["P_true_2nd"], rec["D_true_2nd"] = ranked(dt, names)
         it = names.index(rec["P_true"])
         rec["cover_Ptrue"] = cover(tR, cand[k][it][1], w)
@@ -248,7 +251,7 @@ def compute(a):
 
 def spec(d, g):
     """tools/plot.py metric spec: per probe D2(pred, P_pred) against D2(true, P_pred), filled when P_pred = P_true;
-    linear axes, as the debiased D2 can be <= 0 (no point dropped)"""
+    linear axes (no point dropped)"""
     P = {k: v for k, v in d["probes"].items() if "error" not in v}
     arms, recs, allv = {}, [], []
     for arm, (lab, c, mk) in ARMS.items():
@@ -314,14 +317,18 @@ def selftest():
     u = rng.uniform(size=(4000, 3))
     fa, fb = np.sin(3 * u[:, 0]), np.sin(3 * u[:, 0]) + 0.5 * u[:, 1]
     e = rng.uniform(size=(500, 3))
-    # profiles: D2 is ~0 between two noisy samples of one shape (debiased), positive for a 0.5 u_1 shape term
+    # profiles: D2 between two noisy samples of one shape is their noise; a u_1 shape term stands clear of it
     E3 = [np.quantile(u[:, j], np.linspace(0, 1, NBIN + 1)[1:-1]) for j in range(3)]
     w = Profile(e, np.zeros(len(e)), E3).n.astype(float)
     fn = lambda f: f + rng.normal(0, 1.0, len(f))
     same = [D2(Profile(u, fn(fa), E3), Profile(u, fn(fa), E3), w) for _ in range(20)]
     # a u_1 shape term: noise-free D2 = Var(u_1)/3 observables = 0.028; with the noise it must stand 4 spreads clear
     diff = D2(Profile(u, fn(fa), E3), Profile(u, fn(fa + u[:, 1]), E3), w)
-    assert abs(np.mean(same)) < 3 * np.std(same) / np.sqrt(20) + 1e-3 and diff > 4 * np.std(same), (same, diff)
+    assert diff > np.mean(same) + 4 * np.std(same), (same, diff)
+    # 52bcd9320's debiased D2 let a sparse noisy candidate of the wrong shape beat a well-sampled right one
+    sp = rng.choice(len(u), 300, replace=False)
+    t_ = Profile(u, fn(fa), E3)
+    assert D2(t_, Profile(u, fn(fa), E3), w) < D2(t_, Profile(u[sp], fn(fa + u[:, 1])[sp] * 3, E3), w)
     print("selftest OK")
 
 
