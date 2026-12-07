@@ -1080,6 +1080,19 @@ class AmplitudeExperiment(BaseExperiment):
                 return p
         return None
 
+    def _require_diagram_sidecars(self, names):
+        """Refuse a run whose propagator masks would miss a process: _setup_offshell_masks leaves a process without a
+        diagram sidecar at None, so its off-shellness input is silently empty (CC lacked the u u~ -> d d~ g sidecar:
+        every CC rebuild of the Jean Zay fine-tunes, trained with masks 1/1, ran with 0/1, plan loop_transfer_uudd
+        2026-12-07). Kept out of _setup_offshell_masks, whose source is part of the memmap format fingerprint."""
+        d = self.cfg.model.get("diagrams_dir", "data/diagrams")
+        if not os.path.isabs(d):
+            d = os.path.join(os.path.dirname(os.path.abspath(__file__)), d)
+        missing = [n for n in names if self._resolve_diagram_path(d, n) is None]
+        if missing:
+            raise FileNotFoundError(f"no diagram sidecar in {d} for {missing}: the propagator masks would be empty for "
+                                    f"them (make it with tools/dump_diagrams.py --process <name>, or copy it with site copy)")
+
     def _setup_offshell_masks(self, names, pdgs=None):
         """Per-process propagator masks for the DIRECT off-shellness feature.
 
@@ -2461,6 +2474,8 @@ class AmplitudeExperiment(BaseExperiment):
         self._target_factor_on = _tp_on or _phys_on or bool(self.cfg.data.get("target_loop_factor", False))
         if _tp_on:
             tp = self._tp_settings()
+            if tp["pdgs"] + tp["massless"]:
+                self._require_diagram_sidecars(names)
             tp_masks = (self._setup_offshell_masks(names, pdgs=tp["pdgs"] + tp["massless"])
                         if tp["pdgs"] + tp["massless"] else None)
             n_ok, red_before, red_after, n_props, n_tch = 0, [], [], 0, 0
@@ -2587,6 +2602,8 @@ class AmplitudeExperiment(BaseExperiment):
                           and bool(self._internal_mass_pdgs))
         _want_resarg = (self._resonance_per_event and self._use_internal_mass_scalars
                         and bool(self._internal_mass_pdgs) and not _want_offshell)
+        if _want_offshell:
+            self._require_diagram_sidecars(names)
         offshell_masks = self._setup_offshell_masks(names) if _want_offshell else None
         role_offshell = []   # per-event propagator off-shellness (s_prop − M²)
         role_thr = []        # data.loop_threshold_inputs: per-event s_cut - (m_a+m_b)^2, one column per pair
