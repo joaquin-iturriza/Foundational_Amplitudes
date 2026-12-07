@@ -39375,6 +39375,12 @@ entries:
     units: null
     start: '2026-12-07T03:23:42+00:00'
     at: '2026-12-07T03:23:42+00:00'
+  - batch: step30_tt_ft_final4
+    wall_h: 0.5
+    jobs: 1
+    units: null
+    start: '2026-12-07T06:32:58+00:00'
+    at: '2026-12-07T06:32:58+00:00'
   step_why:
     25:
       feeds: the entry's write-up, required before plan done (fa-results-notes)
