@@ -31571,7 +31571,7 @@ entries:
       (KIT_SCORE_ONLY) goes with the step 33 fine-tune.'
   step_waits:
     '32': detach copy_kit_to_cc
-    '33': detach pick_kit3
+    '33': detach copy_kit_to_cc
   handoff:
     state: '2026-12-07 ~10:00 CET, owner a92e29d30aefdabe2 closing at the context line. Step 30 READ (findings 2026-12-07
       ~09:45 and ~11:00): t t~ R fine-tune FA-jeanzay-ebdcda8d NO in the bulk (median |ln| core 9.4e-4 vs LLoCa scratch 1.9e-4,
@@ -40170,7 +40170,7 @@ entries:
     '32': '2026-12-07T09:37:13+00:00'
     '28': '2026-12-07T03:34:03+00:00'
     '30': '2026-12-07T08:24:11+00:00'
-    '33': '2026-12-07T09:36:31+00:00'
+    '33': '2026-12-07T09:37:15+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
