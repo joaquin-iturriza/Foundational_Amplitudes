@@ -1,6 +1,5 @@
 {
  "out": "analysis/preproc_settle/figs/zng_lr_curves_slim",
- "div": null,
  "records": [
   {
    "panel": 0,
@@ -61204,6 +61203,1206 @@
   },
   {
    "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 1000,
+   "y": 0.1069637079324041
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 2000,
+   "y": 0.01025910475956542
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 3000,
+   "y": 0.0060279397293925285
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 4000,
+   "y": 0.004444275383970567
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 5000,
+   "y": 0.003576948307454586
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 6000,
+   "y": 0.00295062898658216
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 7000,
+   "y": 0.0023649623950145076
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 8000,
+   "y": 0.0024461226338254555
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 9000,
+   "y": 0.0013115871365049056
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 10000,
+   "y": 0.002091687671574099
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 11000,
+   "y": 0.0016594373155385256
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 12000,
+   "y": 0.00173850024917296
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 13000,
+   "y": 0.0009565354557707906
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 14000,
+   "y": 0.00144647853448987
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 15000,
+   "y": 0.001035712068966989
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 16000,
+   "y": 0.001214325477901314
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 17000,
+   "y": 0.0016144889606428997
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 18000,
+   "y": 0.0013474070666623966
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 19000,
+   "y": 0.001238604641652533
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 20000,
+   "y": 0.001859119494578668
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 21000,
+   "y": 0.0018181812650124942
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 22000,
+   "y": 0.0012028724221246584
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 23000,
+   "y": 0.0015903836548594491
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 24000,
+   "y": 0.0008863042956883353
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 25000,
+   "y": 0.0010480620715368008
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 26000,
+   "y": 0.0007744722700278674
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 27000,
+   "y": 0.0012777012972427265
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 28000,
+   "y": 0.0007564707027216043
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 29000,
+   "y": 0.0012092127165357982
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 30000,
+   "y": 0.0008083390670695475
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 31000,
+   "y": 0.000984727355119373
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 32000,
+   "y": 0.0008563192012453717
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 33000,
+   "y": 0.0008782879199965724
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 34000,
+   "y": 0.0009058277854429824
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 35000,
+   "y": 0.0008164049608499876
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 36000,
+   "y": 0.0007864105282351375
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 37000,
+   "y": 0.0008941808981554848
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 38000,
+   "y": 0.0006688165012747049
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 39000,
+   "y": 0.0008642727376094886
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 40000,
+   "y": 0.0012075436700667655
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 41000,
+   "y": 0.0006470722645255071
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 42000,
+   "y": 0.0008256492936717612
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 43000,
+   "y": 0.0006989050972541529
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 44000,
+   "y": 0.0006767575063609651
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 45000,
+   "y": 0.0007830062448712331
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 46000,
+   "y": 0.0004920962092000991
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 47000,
+   "y": 0.0005788430737863694
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 48000,
+   "y": 0.0006627399624059242
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 49000,
+   "y": 0.0007569243649153837
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 50000,
+   "y": 0.00062358145701832
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 51000,
+   "y": 0.0007301188057421573
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 52000,
+   "y": 0.0005187786758012537
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 53000,
+   "y": 0.0008437815704382956
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 54000,
+   "y": 0.0006728999599415277
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 55000,
+   "y": 0.0005851024595488395
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 56000,
+   "y": 0.0005394990938449544
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 57000,
+   "y": 0.0007324081296766442
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 58000,
+   "y": 0.001063954151634659
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 59000,
+   "y": 0.0009680900839157403
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 60000,
+   "y": 0.0006232287934316057
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 61000,
+   "y": 0.0008039633477372783
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 62000,
+   "y": 0.0005840703379362822
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 63000,
+   "y": 0.0007156095068369593
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 64000,
+   "y": 0.0008806654035912029
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 65000,
+   "y": 0.0007860284780950419
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 66000,
+   "y": 0.0005827057840568679
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 67000,
+   "y": 0.000608379694832755
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 68000,
+   "y": 0.0005810346712158727
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 69000,
+   "y": 0.0008397541075412716
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 70000,
+   "y": 0.0008389564879637744
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 71000,
+   "y": 0.0005588329264095851
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 72000,
+   "y": 0.0004975934862159193
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 73000,
+   "y": 0.0008751166335839246
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 74000,
+   "y": 0.0005885849324321109
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 75000,
+   "y": 0.000578434971560325
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 76000,
+   "y": 0.0007664841167362672
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 77000,
+   "y": 0.0005291819356248847
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 78000,
+   "y": 0.0005753949351076569
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 79000,
+   "y": 0.000516900430998898
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 80000,
+   "y": 0.0004643350382268961
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 81000,
+   "y": 0.0004087255053621318
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 82000,
+   "y": 0.00042336263660607595
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 83000,
+   "y": 0.0004547968232405505
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 84000,
+   "y": 0.000493533759643989
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 85000,
+   "y": 0.00048042330724586336
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 86000,
+   "y": 0.0004316667452388044
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 87000,
+   "y": 0.00040466824014272006
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 88000,
+   "y": 0.00040410696445698183
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 89000,
+   "y": 0.0004010407761338034
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 90000,
+   "y": 0.0005290767876431346
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 91000,
+   "y": 0.0003890544425563088
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 92000,
+   "y": 0.0004355269317914333
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 93000,
+   "y": 0.00041989079493630143
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 94000,
+   "y": 0.00038064182652825754
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 95000,
+   "y": 0.0005149690633905786
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 96000,
+   "y": 0.00036512891529127955
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 97000,
+   "y": 0.0003969622859066086
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 98000,
+   "y": 0.0005724566207001251
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 99000,
+   "y": 0.00043917164605643066
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 100000,
+   "y": 0.00040555593191779086
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 101000,
+   "y": 0.00038199715865110714
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 102000,
+   "y": 0.00046940658441079516
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 103000,
+   "y": 0.00041483770058091195
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 104000,
+   "y": 0.00034825286378950944
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 105000,
+   "y": 0.00032656743340859454
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 106000,
+   "y": 0.0004275593632233462
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 107000,
+   "y": 0.00036313882031078847
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 108000,
+   "y": 0.0002806597829995943
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 109000,
+   "y": 0.00024011942982074937
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 110000,
+   "y": 0.00030943158864309747
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 111000,
+   "y": 0.0004040659322137279
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 112000,
+   "y": 0.0002871736235517476
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 113000,
+   "y": 0.00034685849927232733
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 114000,
+   "y": 0.0002928658172355166
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 115000,
+   "y": 0.00028582517240595607
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 116000,
+   "y": 0.0002145882192832817
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 117000,
+   "y": 0.00028802142229064235
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 118000,
+   "y": 0.00023373920079653284
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 119000,
+   "y": 0.00024210618825496307
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 120000,
+   "y": 0.0003607372595329902
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 121000,
+   "y": 0.00027482085611804256
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 122000,
+   "y": 0.0002412300985140194
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 123000,
+   "y": 0.00021048549180185155
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 124000,
+   "y": 0.00023794067549585764
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 125000,
+   "y": 0.0002579104558597984
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 126000,
+   "y": 0.0002511471019326044
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 127000,
+   "y": 0.00026742984482552856
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 128000,
+   "y": 0.0002393998999780576
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 129000,
+   "y": 0.0002336939110786521
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 130000,
+   "y": 0.00023777571082713881
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 131000,
+   "y": 0.00018499665436268385
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 132000,
+   "y": 0.00016902680259330997
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 133000,
+   "y": 0.00022076853409609093
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 134000,
+   "y": 0.00019675819619026567
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 135000,
+   "y": 0.00019211291302261607
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 136000,
+   "y": 0.00019151947136768804
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 137000,
+   "y": 0.00017163217749579677
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 138000,
+   "y": 0.00019247450524874563
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 139000,
+   "y": 0.00013586801235630576
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 140000,
+   "y": 0.00012143095851310395
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 141000,
+   "y": 0.0002117668669338205
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 142000,
+   "y": 0.0001537466825019302
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 143000,
+   "y": 0.00012308347816412737
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 144000,
+   "y": 0.0001329905613342167
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 145000,
+   "y": 0.00012916248462196172
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 146000,
+   "y": 0.00011500148165006456
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 147000,
+   "y": 0.00015016428057736318
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 148000,
+   "y": 0.00013711584012656073
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 149000,
+   "y": 0.00011275466074169214
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 150000,
+   "y": 0.00011915573018736072
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 151000,
+   "y": 0.00014723726365316127
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 152000,
+   "y": 0.00010925807769776188
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 153000,
+   "y": 0.00010491932230901771
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 154000,
+   "y": 0.00012437950187761868
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 155000,
+   "y": 0.00010549371966460188
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 156000,
+   "y": 0.00010556288075999223
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 157000,
+   "y": 9.161858075198584e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 158000,
+   "y": 8.734093405239816e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 159000,
+   "y": 8.993956518159913e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 160000,
+   "y": 8.141365833580494e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 161000,
+   "y": 0.00011049348125067939
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 162000,
+   "y": 7.767254075068715e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 163000,
+   "y": 7.064486271701753e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 164000,
+   "y": 7.738911205836172e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 165000,
+   "y": 8.26221787844718e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 166000,
+   "y": 7.37775636870148e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 167000,
+   "y": 6.985161391120138e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 168000,
+   "y": 7.155056820400725e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 169000,
+   "y": 6.78484071353783e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 170000,
+   "y": 6.562451900598327e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 171000,
+   "y": 7.002761672733218e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 172000,
+   "y": 6.111790077868915e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 173000,
+   "y": 5.743376511548247e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 174000,
+   "y": 5.7771041351121054e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 175000,
+   "y": 5.451304631216252e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 176000,
+   "y": 5.5191206618993806e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 177000,
+   "y": 5.3082944370024574e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 178000,
+   "y": 5.553503173619642e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 179000,
+   "y": 5.9583096767060594e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 180000,
+   "y": 5.460615284391679e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 181000,
+   "y": 5.2423900342546403e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 182000,
+   "y": 5.3103215707648944e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 183000,
+   "y": 5.304299208676509e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 184000,
+   "y": 5.04579076212914e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 185000,
+   "y": 4.801239876022529e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 186000,
+   "y": 4.93575579249799e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 187000,
+   "y": 5.0123022966935036e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 188000,
+   "y": 4.9195442573233906e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 189000,
+   "y": 4.8556284127698746e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 190000,
+   "y": 4.747958649074592e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 191000,
+   "y": 4.781967878183683e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 192000,
+   "y": 4.7753708063932466e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 193000,
+   "y": 4.6479008493146724e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 194000,
+   "y": 4.596626929144675e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 195000,
+   "y": 4.623710745883207e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 196000,
+   "y": 4.5873740418755915e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 197000,
+   "y": 4.6379086597880814e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 198000,
+   "y": 4.6058502578359495e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 199000,
+   "y": 4.608416514072035e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2094_t200000.json",
+   "x": 200000,
+   "y": 4.603699315859038e-05
+  },
+  {
+   "panel": 3,
    "arm": "b4|zng4_slim_lr_defaults|hp2252_t200000.json",
    "x": 1000,
    "y": 0.46706381014415194
@@ -63601,6 +64800,1206 @@
    "arm": "b4|zng4_slim_lr_defaults|hp2408_t200000.json",
    "x": 200000,
    "y": 3.6475108702558957e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 1000,
+   "y": 0.07717791838305336
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 2000,
+   "y": 0.009608392071511065
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 3000,
+   "y": 0.004465328795569283
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 4000,
+   "y": 0.003060484105455024
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 5000,
+   "y": 0.003669408316324864
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 6000,
+   "y": 0.002546004152723721
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 7000,
+   "y": 0.0019496764289215207
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 8000,
+   "y": 0.0016717255680954882
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 9000,
+   "y": 0.001699855418077537
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 10000,
+   "y": 0.0015005227677257998
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 11000,
+   "y": 0.0016396879218518734
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 12000,
+   "y": 0.0015582886491236942
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 13000,
+   "y": 0.0012485254888555833
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 14000,
+   "y": 0.0016870037652552128
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 15000,
+   "y": 0.0023174958769232035
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 16000,
+   "y": 0.001841184084436723
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 17000,
+   "y": 0.00132287125701883
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 18000,
+   "y": 0.002058474679610559
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 19000,
+   "y": 0.0017190489618639862
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 20000,
+   "y": 0.0016847812470846943
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 21000,
+   "y": 0.0017994330763550742
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 22000,
+   "y": 0.0020362482672291143
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 23000,
+   "y": 0.001490712964109012
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 24000,
+   "y": 0.002141866966017655
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 25000,
+   "y": 0.0014693652878382377
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 26000,
+   "y": 0.0011919120359899743
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 27000,
+   "y": 0.001415786034028445
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 28000,
+   "y": 0.0009255156370012888
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 29000,
+   "y": 0.0009064158408104309
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 30000,
+   "y": 0.0012191887778629149
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 31000,
+   "y": 0.0014521016938877957
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 32000,
+   "y": 0.0012621644086071423
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 33000,
+   "y": 0.0010678727994672954
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 34000,
+   "y": 0.0013926979486963578
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 35000,
+   "y": 0.0010074308790665651
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 36000,
+   "y": 0.0008724443780790482
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 37000,
+   "y": 0.0010313785002966011
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 38000,
+   "y": 0.0011062400548585824
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 39000,
+   "y": 0.0007390169776044786
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 40000,
+   "y": 0.0010659772836204087
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 41000,
+   "y": 0.000867789877312524
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 42000,
+   "y": 0.001406724315269717
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 43000,
+   "y": 0.0009087793711972024
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 44000,
+   "y": 0.0008135077327356807
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 45000,
+   "y": 0.000954801615859781
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 46000,
+   "y": 0.0008861766878648528
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 47000,
+   "y": 0.0010014767425933055
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 48000,
+   "y": 0.00097138129474063
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 49000,
+   "y": 0.0006757174102988626
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 50000,
+   "y": 0.0008974117725821478
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 51000,
+   "y": 0.0006095051898487977
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 52000,
+   "y": 0.0010749797303495662
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 53000,
+   "y": 0.0006085696056418653
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 54000,
+   "y": 0.001454585581086576
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 55000,
+   "y": 0.0006986443019871201
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 56000,
+   "y": 0.0006986851803958416
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 57000,
+   "y": 0.0006391113773653549
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 58000,
+   "y": 0.00047879184213733036
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 59000,
+   "y": 0.0008723177182089005
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 60000,
+   "y": 0.0007281697055857096
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 61000,
+   "y": 0.0006946091307327151
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 62000,
+   "y": 0.0005664304813503154
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 63000,
+   "y": 0.0008083761869264501
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 64000,
+   "y": 0.0010257071782169597
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 65000,
+   "y": 0.0008305570310247796
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 66000,
+   "y": 0.0004954925264298384
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 67000,
+   "y": 0.0008965615998022258
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 68000,
+   "y": 0.000593080509653581
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 69000,
+   "y": 0.0007976690540090203
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 70000,
+   "y": 0.0005836568806054336
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 71000,
+   "y": 0.007194864829736096
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 72000,
+   "y": 0.001040555669793061
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 73000,
+   "y": 0.0006754691795712071
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 74000,
+   "y": 0.0006834978287640427
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 75000,
+   "y": 0.0009496845637581178
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 76000,
+   "y": 0.0010640798302899515
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 77000,
+   "y": 0.0007272245961108378
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 78000,
+   "y": 0.0006381386525130697
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 79000,
+   "y": 0.0005611272063106298
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 80000,
+   "y": 0.0006639567187188991
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 81000,
+   "y": 0.0007125881633588246
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 82000,
+   "y": 0.0007001872956087547
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 83000,
+   "y": 0.0005660760881645339
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 84000,
+   "y": 0.0004967414674216083
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 85000,
+   "y": 0.0006561753855619047
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 86000,
+   "y": 0.0004486858711710998
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 87000,
+   "y": 0.00045992779528855214
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 88000,
+   "y": 0.0005197931688079345
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 89000,
+   "y": 0.0005589891973483775
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 90000,
+   "y": 0.0006387295933174235
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 91000,
+   "y": 0.00036549969809129834
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 92000,
+   "y": 0.000451066843067695
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 93000,
+   "y": 0.00048199795336196464
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 94000,
+   "y": 0.0003721916291397065
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 95000,
+   "y": 0.0005451519807268466
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 96000,
+   "y": 0.0006993996877489346
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 97000,
+   "y": 0.00037018030915143233
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 98000,
+   "y": 0.000580787517329944
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 99000,
+   "y": 0.0004789607524539211
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 100000,
+   "y": 0.0006997086124361626
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 101000,
+   "y": 0.0003939342610205391
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 102000,
+   "y": 0.00047469636358852895
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 103000,
+   "y": 0.0004302750458009541
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 104000,
+   "y": 0.0005593750476171928
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 105000,
+   "y": 0.0004842662892770022
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 106000,
+   "y": 0.0003779866799179997
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 107000,
+   "y": 0.0003987653721456549
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 108000,
+   "y": 0.0003316400605919106
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 109000,
+   "y": 0.0003779258778584855
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 110000,
+   "y": 0.0003477504609950951
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 111000,
+   "y": 0.0004908335519888039
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 112000,
+   "y": 0.00030707054039729495
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 113000,
+   "y": 0.0003907542725625847
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 114000,
+   "y": 0.000360545573390222
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 115000,
+   "y": 0.00027609280160894353
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 116000,
+   "y": 0.0002727706575699683
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 117000,
+   "y": 0.00027892731512630623
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 118000,
+   "y": 0.0003300652772720371
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 119000,
+   "y": 0.0003315167019276747
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 120000,
+   "y": 0.0002953635038076235
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 121000,
+   "y": 0.0003392298281791487
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 122000,
+   "y": 0.0002824126651311027
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 123000,
+   "y": 0.00022895263516277607
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 124000,
+   "y": 0.0002715673285170591
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 125000,
+   "y": 0.00030606963472174745
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 126000,
+   "y": 0.00022933214911193187
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 127000,
+   "y": 0.0003128470478778971
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 128000,
+   "y": 0.00025421455211471766
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 129000,
+   "y": 0.00022983989038039
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 130000,
+   "y": 0.0002610367934851508
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 131000,
+   "y": 0.00021546461253560016
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 132000,
+   "y": 0.0002180979832441413
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 133000,
+   "y": 0.0002009929220158873
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 134000,
+   "y": 0.0002218669854171042
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 135000,
+   "y": 0.00016173998717152114
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 136000,
+   "y": 0.00021100880361960402
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 137000,
+   "y": 0.00017051819512354477
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 138000,
+   "y": 0.0002108126292504104
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 139000,
+   "y": 0.00015589786406573175
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 140000,
+   "y": 0.00017308470393930162
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 141000,
+   "y": 0.00018369312705804726
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 142000,
+   "y": 0.00017689251399133354
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 143000,
+   "y": 0.00014742842176929116
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 144000,
+   "y": 0.0001752270181896165
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 145000,
+   "y": 0.0001294274375790597
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 146000,
+   "y": 0.00014134521396564587
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 147000,
+   "y": 0.00012837421672884375
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 148000,
+   "y": 0.00011149953934364021
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 149000,
+   "y": 0.00013090981104012047
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 150000,
+   "y": 0.00015710612933617085
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 151000,
+   "y": 0.00013383206221208508
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 152000,
+   "y": 0.00011230214814921575
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 153000,
+   "y": 0.0001011844287859276
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 154000,
+   "y": 0.00012487569412249805
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 155000,
+   "y": 0.00011852510215248913
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 156000,
+   "y": 0.00012197362957522273
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 157000,
+   "y": 8.908530123465295e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 158000,
+   "y": 8.922485721996054e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 159000,
+   "y": 9.319823272692571e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 160000,
+   "y": 7.467994665993112e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 161000,
+   "y": 8.468395182197648e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 162000,
+   "y": 7.132107462634199e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 163000,
+   "y": 7.431721210845612e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 164000,
+   "y": 7.432730957849085e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 165000,
+   "y": 7.297439879039302e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 166000,
+   "y": 6.819686365945796e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 167000,
+   "y": 7.318243556905404e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 168000,
+   "y": 6.847337499493733e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 169000,
+   "y": 7.304504366142542e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 170000,
+   "y": 5.380001571860963e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 171000,
+   "y": 6.079951292901699e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 172000,
+   "y": 5.619868950036887e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 173000,
+   "y": 6.184818006918899e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 174000,
+   "y": 5.2859175671723536e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 175000,
+   "y": 5.03195686698226e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 176000,
+   "y": 5.060101128557497e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 177000,
+   "y": 5.049664520941276e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 178000,
+   "y": 4.9488604677857696e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 179000,
+   "y": 4.6791710181943404e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 180000,
+   "y": 4.733608875540085e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 181000,
+   "y": 4.506077389773314e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 182000,
+   "y": 4.200986014828751e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 183000,
+   "y": 4.407297871823955e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 184000,
+   "y": 3.973780154150778e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 185000,
+   "y": 4.1116649299510755e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 186000,
+   "y": 4.061339937574563e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 187000,
+   "y": 3.823375742026006e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 188000,
+   "y": 3.753530758591036e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 189000,
+   "y": 3.749358464639434e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 190000,
+   "y": 3.5793539739513237e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 191000,
+   "y": 3.4926700599109086e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 192000,
+   "y": 3.591359485913667e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 193000,
+   "y": 3.5071609090664424e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 194000,
+   "y": 3.44891871333987e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 195000,
+   "y": 3.493864031562615e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 196000,
+   "y": 3.443213686945715e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 197000,
+   "y": 3.416082433562094e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 198000,
+   "y": 3.432337468569001e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 199000,
+   "y": 3.431572037827989e-05
+  },
+  {
+   "panel": 3,
+   "arm": "b5|zng4_slim_lr_defaults|hp2454_t200000.json",
+   "x": 200000,
+   "y": 3.4214622376436766e-05
   },
   {
    "panel": 3,
@@ -73552,6 +75951,12 @@
    "marker": null,
    "lw": 1
   },
+  "b5|zng4_slim_lr_defaults|hp2094_t200000.json": {
+   "label": null,
+   "color": "#f48849",
+   "marker": null,
+   "lw": 1
+  },
   "b4|zng4_slim_lr_defaults|hp2252_t200000.json": {
    "label": null,
    "color": "#db5c68",
@@ -73561,6 +75966,12 @@
   "b4|zng4_slim_lr_defaults|hp2408_t200000.json": {
    "label": null,
    "color": "#db5c68",
+   "marker": null,
+   "lw": 1
+  },
+  "b5|zng4_slim_lr_defaults|hp2454_t200000.json": {
+   "label": null,
+   "color": "#f48849",
    "marker": null,
    "lw": 1
   },
@@ -73610,13 +76021,6 @@
    "label": null,
    "color": "#5302a3",
    "marker": null,
-   "lw": 1
-  },
-  "fixed": {
-   "label": "single run, $10^3\\eta_{\\max}=6.9$",
-   "color": "black",
-   "marker": null,
-   "line": "--",
    "lw": 1
   }
  }

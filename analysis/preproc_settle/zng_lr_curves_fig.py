@@ -35,6 +35,12 @@ def lr_bin(lr):
     return next(i for i in range(len(COLS)) if lr < EDGES[i + 1])
 
 
+def lr_of(name, f):
+    """A trial's lr from the local driver state (its run dir's config.yaml may sit in a site archive)."""
+    st = json.load(open(os.path.join(ROOT, "sweeps_local", name, "driver_state.json")))["trials"].values()
+    return next(t["hp"]["training.lr"] for t in st if t["hp_idx"] == int(f[2:6]))
+
+
 def main():
     for net in ("lloca", "slim"):
         recs, used, trials = [], set(), []
@@ -42,7 +48,7 @@ def main():
             name = f"zng{n}_{net}_lr_search" if n < 4 else f"zng4_{net}_lr_defaults"
             src = SEARCH if n < 4 else COLLAB
             for t in src.get(name, {}).get("trials", []):
-                b = lr_bin(t["hp"]["training.lr"]); used.add(b)
+                b = lr_bin(t["hp"].get("training.lr") or lr_of(name, t["file"])); used.add(b)
                 st = t.get("steps") or [1000 * (i + 1) for i in range(len(t["val"]))]
                 arm = f"b{b}|{name}|{t['file']}"   # one arm per trial (plot.py sorts an arm's points by x)
                 trials.append((arm, b))
