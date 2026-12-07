@@ -116,6 +116,44 @@ def test_ratio_limits_hold_every_bin():
     assert all(1 - w < p / t < 1 + w for m in arms for p, t in zip(m["pred"], m["truth"]))
     assert w <= 0.3 + 1e-12   # a small margin (1.15x, one digit up), not a blown-up frame
 
+def test_metric_fit_top_lines_and_legend_cell(tmp_path):
+    """KIT extrapolation figures (fresh reader 2026-12-07): y tops 10^2-10^12 above the data for legend room alone.
+    fit_top now reads plotted points, not only step lines: an inline legend clears every point under it; with
+    legend_cell the legend sits in its own box and the y range spans the data alone (pad 0.06 a side)."""
+    import tools.plot as tp
+    import plot_style as ps
+    seen = {}
+    orig = ps.save
+
+    def grab(fig, base, *a, **k):
+        seen[os.path.basename(base)] = fig
+        return orig(fig, base, *a, **k)
+    ps.save = grab
+    x = np.logspace(-7, 0, 30)
+    recs = [{"arm": f"a{i}", "x": float(u), "y": float(v)} for i in range(5)
+            for u, v in zip(x, 10 ** (-4 + 0.6 * i - 0.3 * np.log10(x)))]
+    arms = {f"a{i}": {"label": f"arm number {i}"} for i in range(5)}
+    base = {"kind": "metric", "arms": arms, "records": recs, "xscale": "log", "yscale": "log", "xlabel": "$x$",
+            "ylabel": "$y$", "process": "$p$", "process_loc": "lower left", "fit_top": True, "fit_pad": 0.06}
+    try:
+        tp.draw(dict(base), str(tmp_path / "inline"))
+        tp.draw(dict(base, legend_cell=True), str(tmp_path / "cell"))
+    finally:
+        ps.save = orig
+    ax = seen["inline"].axes[0]
+    R = seen["inline"].canvas.get_renderer()
+    bb = ax.get_legend().get_window_extent(R)
+    pts = ax.transData.transform([(d["x"], d["y"]) for d in recs])
+    assert not any(bb.contains(px, py) for px, py in pts)   # the legend clears every point
+    fig = seen["cell"]
+    ax, box = fig.axes[0], fig.axes[1]
+    assert ax.get_legend() is None and box.get_legend() is not None and len(box.get_legend().get_texts()) == 5
+    y = [d["y"] for d in recs]
+    lo, hi = ax.get_ylim()
+    span = np.log10(hi / lo) / np.log10(max(y) / min(y))
+    assert span < 1.6, span   # the data fills the box: only the pads and the process label's room above it
+
+
 def test_box_and_diag_legend_clear(tmp_path):
     """interp_box / interp_scatter (catalog_case 2026-12-07): the box legend sits in a band above the first group,
     clear of every box and whisker segment; the y = x panels share one x = y range holding every point."""
@@ -160,4 +198,5 @@ if __name__ == "__main__":
     test_guard_edit(pathlib.Path(tempfile.mkdtemp()))
     test_kinds(pathlib.Path(tempfile.mkdtemp()))
     test_box_and_diag_legend_clear(pathlib.Path(tempfile.mkdtemp()))
+    test_metric_fit_top_lines_and_legend_cell(pathlib.Path(tempfile.mkdtemp()))
     print("ok")

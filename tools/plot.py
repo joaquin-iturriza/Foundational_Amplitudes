@@ -18,9 +18,9 @@ kind "metric": records {arm, x, y, yerr? (a value, or [below, above])}; each arm
   ("log"|"linear"|"symlog"; symlog for a curve crossing zero, e.g. a signed NLL; ylinthresh its linear band), cbar {label, colors, ticklabels} (a
   scanned parameter, one colour per value, as a colour bar; the arms use those colours), xlim, ylim ([lo, hi], null keeps a side), xticks (+ xticklabels), yticks (+ yticklabels), sci_y (scientific y ticks), hline {y, label},
   room (true: grow the y range until the legend clears the points, for a long legend), fit_top (true: the y top set so
-  the data's maximum sits just under the legend, no other headroom), ncol (legend columns),
-  legend_pt ("min": the legend at plot_style's smallest font, LEGEND_MIN_PT), legend "auto" (with fit_top: the corner
-  with the smallest fitted y span, the process label's corner excluded), height
+  the data's maximum sits just under the legend, no other headroom; fit_pad its margin in axes fraction, default 0.1), ncol (legend columns),
+  legend_cell (true: the legend alone in a second box beside the plot), legend_pt ("min": the legend at plot_style's
+  smallest font, LEGEND_MIN_PT), height
   (the figure's height in inches, for a long legend), xspan {lo, hi, label} (a shaded x range in the legend).
 kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, its histogram (log counts) per arm, as in
   arXiv:2603.22407. Records {arm, edges, counts}; other record fields are ignored.
@@ -95,7 +95,11 @@ def _axes(ax, spec, x="x", recs=()):
 
 def metric(ps, spec, recs):
     # height (inches): a taller box for a long legend that must sit clear of the points
-    fig, ax = ps.figure(**({"figsize": (ps.figsize(1, 1, "full")[0], spec["height"])} if spec.get("height") else {}))
+    spare = None
+    if spec.get("legend_cell"):   # the legend alone in a second box beside the plot: a long legend at a readable font
+        fig, (ax, spare) = ps.figure(ncols=2)   # that would otherwise push the y range far past the data
+    else:
+        fig, ax = ps.figure(**({"figsize": (ps.figsize(1, 1, "full")[0], spec["height"])} if spec.get("height") else {}))
     if spec.get("xspan"):   # a shaded x range named in the legend (e.g. the range the training events cover)
         s = spec["xspan"]
         ax.axvspan(s["lo"], s["hi"], color=ps.C.grey, alpha=0.2, lw=0, zorder=0, label=s.get("label"))._ps_background = True
@@ -137,6 +141,21 @@ def metric(ps, spec, recs):
         ax.set_yticklabels(spec.get("yticklabels") or [f"{t:g}" for t in spec["yticks"]])
     if spec.get("sci_y"):
         ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 0), useMathText=True)
+    if spare is not None:
+        from matplotlib.lines import Line2D
+        from matplotlib.patches import Rectangle
+        for hh, lab in zip(*ax.get_legend_handles_labels()):   # a proxy of each labelled artist (band, arms) in the legend box
+            if isinstance(hh, Line2D):
+                spare.plot([], [], label=lab, color=hh.get_color(), marker=hh.get_marker(), ls=hh.get_linestyle(),
+                           lw=hh.get_linewidth(), ms=hh.get_markersize())
+            else:
+                spare.add_patch(Rectangle((0, 0), 0, 0, facecolor=hh.get_facecolor(), lw=0, label=lab))
+        # its frame, ticks and grid hidden but the axes kept on (save refuses a legend in an axes turned off)
+        spare.tick_params(which="both", left=False, labelleft=False, bottom=False, labelbottom=False)
+        for sp in spare.spines.values():
+            sp.set_visible(False)
+        spare.grid(False)
+        return fig, spare, ax
     return fig, ax, ax
 
 
@@ -384,30 +403,6 @@ def _fit_top(ax, pad=0.1):
     return hi - lo
 
 
-def _legend_corner(ps, ax, spec, kw):
-    """"legend": "auto" with fit_top: the legend in the corner (the process label's excluded) whose fitted y span is
-    the smallest, i.e. the emptiest one (fresh reader 2026-12-07: legend room alone set y tops 10^2-10^12 above the data)."""
-    taken = spec.get("process_loc", "upper right") if spec.get("process") else None
-    best = None
-    for loc in ("upper left", "upper right", "lower left", "lower right"):
-        if loc == taken:
-            continue
-        ps.legend(ax, loc, **kw)
-        lab = getattr(ax, "_ps_label", None)
-        if lab is not None:
-            ax.figure.canvas.draw()
-            r = ax.figure.canvas.get_renderer()
-            if ax.get_legend().get_window_extent(r).overlaps(lab.get_window_extent(r)):
-                continue   # a corner whose legend runs into the process label is not free
-        ylim = ax.get_ylim()
-        span = _fit_top(ax, pad=spec.get("fit_pad", 0.1))
-        if span is not None and (best is None or span < best[0] - 1e-9):
-            best = (span, loc)
-        ax.set_ylim(*ylim)
-    ps.legend(ax, best[1] if best else "upper left", **kw)
-    return best[1] if best else "upper left"
-
-
 def box(ps, spec, recs):
     fig, ax = ps.figure(**({"figsize": (ps.figsize(1, 1, "full")[0], spec["height"])} if spec.get("height") else {}))
     G, arms = spec["groups"], [k for k in spec["arms"] if any(d["arm"] == k for d in recs)]
@@ -505,24 +500,17 @@ def draw(spec, out=None):
     fig, leg_ax, proc_ax = KINDS[spec["kind"]](ps, spec, recs)
     kw = dict(**({"ncol": spec["ncol"]} if spec.get("ncol") else {}),
               **({"fontsize": ps.LEGEND_MIN_PT} if spec.get("legend_pt") == "min" else {}))
-    auto = spec.get("legend") == "auto"
-    if auto:   # the plot box at its final size first (save's layout), so the legend's width check sees it
-        ps.layout(fig)
-    ps.legend(leg_ax, "upper left" if auto else spec.get("legend", "upper left"), **kw)
+    ps.legend(leg_ax, spec.get("legend", "upper left"), **kw)
     if spec.get("process") and proc_ax is not None:
         ps.process_label(proc_ax, spec["process"], loc=spec.get("process_loc", "upper right"))
-        if not auto:
-            _legend_clear_of_label(ps, leg_ax, proc_ax, spec)
-    if auto:
-        assert spec.get("fit_top"), 'legend "auto" picks the corner by the fitted y span: it needs fit_top'
-        _legend_corner(ps, leg_ax, spec, kw)
+        _legend_clear_of_label(ps, leg_ax, proc_ax, spec)
     # a strip's legend names every arm; any other kind asks with "room": grow the y range until it clears the points
     if spec["kind"] == "diag":
         _open_equal(ps, fig.axes)
     elif spec["kind"] == "box":
         _grow_top(ps, leg_ax)
     elif spec.get("fit_top"):
-        _fit_top(leg_ax, pad=spec.get("fit_pad", 0.1))
+        _fit_top(proc_ax if spec.get("legend_cell") else leg_ax, pad=spec.get("fit_pad", 0.1))
     elif spec["kind"] == "strip" or spec.get("room"):
         ps.make_room(leg_ax)
     _sum_margin(fig)
