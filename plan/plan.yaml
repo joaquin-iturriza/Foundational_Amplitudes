@@ -28628,12 +28628,12 @@ entries:
   - D786
   - D828
   next:
-    25: 'Write up in docs/results.tex the entry''s finished steps not yet there (from the entry''s findings, with % src/%
-      claim lines, then the notes-editor review): protocol A from scratch and its input/arm attempts beyond sec:kit-deepest''s
-      figure, protocol B on the A2 models (step 31), Bakar''s slide-10 metrics (step 29), the fair one-loop protocol on e+e-
-      -> t t~ virtual with FT vs SCR-A2 vs V/B per D after the asym_sd fix (steps 24/35), the threshold scan sigma(sqrt s)
-      at LO and NLO (step 4, slide 11 one-loop part), the KIT package (D573/D574) and the serve cost (step 33); then set done_when
-      and notes_ref and close the entry.'
+    25: 'Insert the drafted write-up of steps 26-33 (backups/kit_writeup_final/sec_kit_final.draft.txt, gitignored; notes-editor
+      FIX applied 2026-12-07) into docs/results.tex after sec:kit-package as sec:kit-final, once Joaquin says KIT-benchmark-derived
+      numbers may be committed to the public repo; before insertion: commit the rerun_final data/figures it cites, replace
+      @<commit>, settle the 4 TODO claims (the 1.22/4.24 bar keys not in kit_zoom spread''s output; soft_x R_range indexing;
+      the 1.19 ratio; the y_cut numbers, which need tools/kit_mc_madgraph.py summary keyed by run), run verify_claims, then
+      add sec:kit-final to done_when and close.'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -39810,8 +39810,8 @@ entries:
     25:
       feeds: the entry's write-up, required before plan done (fa-results-notes)
       if:
-      - 'every finished step written up and verify_claims passes: plan check + plan ref + plan done'
-      - 'a step''s numbers do not reproduce from a committed tool: fix the tool or re-read under REREAD, then write'
+      - 'Joaquin allows committing KIT-benchmark results: insert, fix the TODO src/claims, verify_claims, plan done'
+      - 'Joaquin keeps them out of git: the write-up stays in backups/, done_when without sec:kit-final, ask how to close'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
