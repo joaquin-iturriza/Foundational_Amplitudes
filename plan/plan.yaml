@@ -95304,3 +95304,6 @@ entries:
   - decision: D819
     clause: 'loop_r: the proposed (V/B)/K one-loop target form (double logs'
     step: 2
+  - decision: D821
+    clause: like offshellness
+    done: 07e832860
