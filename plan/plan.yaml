@@ -18325,6 +18325,34 @@ entries:
       checked_at: '2026-12-04T14:11:42+00:00'
     checked_by: afc6b5c2f5dd3fb71
     checked_at: '2026-12-04T14:11:42+00:00'
+  links:
+  - decision: D778
+    clause: (b) long-lived owners handing mechanical work to workers with evidence-carrying hand-offs
+    done: '821770997'
+  - decision: D778
+    clause: (c) main session writes no technical sentence of its own
+    done: '821770997'
+  - decision: D778
+    clause: (d) questions carry the decisions and earlier results read from Joaquin's words
+    done: '821770997'
+  - decision: D778
+    clause: (e) a redraw changes only what was asked
+    done: '821770997'
+  - decision: D778
+    clause: 'agent_redesign: build the audit''s (a) checked setup record per entry'
+    done: '821770997'
+  - decision: D779
+    clause: agent_redesign
+    done: '821770997'
+  - decision: D788
+    clause: 'FA work order: the draft''s storyline first'
+    none: work order, no work of its own; its holds are D789
+  - decision: D788
+    clause: entries not needed for these do not resume
+    none: work order, no work of its own; its holds are D789
+  - decision: D788
+    clause: then work after it such as the two-loop entry
+    none: work order, no work of its own; its holds are D789
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
   question: Beyond the largest |eta| and the collinearity (smallest pair invariant over s_hat), which event and process quantities
@@ -22284,6 +22312,13 @@ entries:
       the stage-2 NO and UNRESOLVED rules for single-seed bests, compared against arm A''s 3-seed spread. Everything else
       passes as in the first review (check reader @ccede377 reproduced: 0.834 and 0.817 log-flat MSE ratios, 0.75 and 0.669
       deepest-decade ratios; prior search complete).'
+  links:
+  - decision: D715
+    clause: 'sigma_generation: nothing built for now'
+    none: 'scope: nothing built; D845 repeats it'
+  - decision: D845
+    clause: sigma_generation
+    none: 'scope: the comparison study (its step 3) stopped and not run'
 - id: pretrain_data_saving
   title: 'pretraining saves target data: dataset-size scaling, fine-tuned against scratch, on the current catalog setup'
   question: 'On the current setup (big catalog, every accumulated optimization, the fixed single-fidelity DyHPO), how much
@@ -29100,9 +29135,9 @@ entries:
     agent: a044837bfd53fa5ed
     state: working
     since: '2026-12-07T14:05:53.433000+00:00'
-    state_at: '2026-12-07T15:00:55.543000+00:00'
-    context: 114337
-    context_at: '2026-12-07T15:03:37+00:00'
+    state_at: '2026-12-07T15:18:02.686000+00:00'
+    context: 200388
+    context_at: '2026-12-07T15:22:35+00:00'
   findings:
   - at: '2026-11-10T03:33:04+00:00'
     text: 'Data: KIT package (888 MB tar, 2.7 GB with the tar) on CC at $DATA_DIR/kit_hardps/hardps_benchmark (fetched by
@@ -31639,9 +31674,10 @@ entries:
       figure (spec compare). Bulk figures and unsent tt protB/A-slim-R files restored unchanged. Prior versions backups/kit_figs_prev_mlpmaitre/.
       Captions scratchpad capmm_*.txt (check_caption OK). Gap: no protocol-B MLP run for any process (needs MLP B and B_bulk
       continuations of the 3 A seeds per process, 18 runs). Bakar 3 captions: training n and steps added from run names (cap_absdelta_*.txt).'
-  step_waits:
-    '27': FA-ccin2p3-8290bb05 or FA-ccin2p3-8de00c1a (CPU checks of the V/B protocol-B launch path from trial_1860; first
-      KIT_DONE rc=0 clears it; 8de00c1a has the 2-step sigma stage @4d9fbbbf9)
+    deferred:
+      why: the 14 redrawn figures are in the fresh-reader cold read now; sent when it passes
+      at: '2026-12-07T15:14:09+00:00'
+  step_waits: {}
   handoff:
     state: '2026-12-07 ~15:30, owner a574753f1f490a206 closing at ~272k context. DONE today: (1) repo-reviewer hold on tools/kit_zoom.py
       kept(): seed median @742a61002, test tests/test_kit_zoom_kept.py::test_kept_seed_median, reviewer acbc83ee7f6f2a05a
@@ -40349,7 +40385,6 @@ entries:
     checked_by: a231e1dbc622d6179
     checked_at: '2026-12-04T13:40:31+00:00'
   step_waits_at:
-    '27': '2026-12-07T14:08:21+00:00'
     '29': '2026-12-07T02:47:22+00:00'
     '32': '2026-12-07T09:38:41+00:00'
     '28': '2026-12-07T03:34:03+00:00'
@@ -40366,6 +40401,47 @@ entries:
     can go to the clusters.'; D827 '3. Yes, just leave it out from now on'; no earlier result
   blocks: the KIT write-up's commit (step 25)
   blocks_steps: *id001
+  links:
+  - decision: D786
+    clause: every process and stratum the benchmark scores
+    done: 1fe9f6222
+  - decision: D786
+    clause: 'kit_benchmark: rerun the KIT benchmark tests with our final (canonical) setup instead of the Maitre setup'
+    done: 1fe9f6222
+  - decision: D786
+    clause: then investigate Bakar's u u~ g g overlapping-limit bias
+    done: 84c4e169c
+  - decision: D790
+    clause: kit_benchmark
+    none: 'scope: the fair one-loop protocol left out; nothing to do'
+  - decision: D800
+    clause: asymptotic factor)
+    done: 4b9f35b4e
+  - decision: D800
+    clause: 'kit_benchmark: V/B target arm on e+e- -> t t~ one-loop virtual at the final setup (protocol A)'
+    done: 06edec83b
+  - decision: D800
+    clause: plain transformer
+    done: 4b9f35b4e
+  - decision: D800
+    clause: 'the protocol A comparisons redrawn with the other models compared earlier (sec:kit-deepest: reference MLP'
+    done: 4b9f35b4e
+  - decision: D803
+    clause: L-GATr slim target R
+    done: bb07ef27a
+  - decision: D803
+    clause: MLP on log invariants
+    done: bb07ef27a
+  - decision: D803
+    clause: 'kit_benchmark: protocol A comparison figures redrawn with three arms only: LLoCa with the Maitre asymptotic factor'
+    done: bb07ef27a
+  - decision: D806
+    clause: kit_benchmark
+    none: 'scope: no t t~ Born comparison; nothing to do'
+  - decision: D807
+    clause: 'kit_benchmark: the protocol A comparison figures show the training region (the bulk range the models trained
+      on) clearly marked beside the extrapolation strata'
+    done: 155765bd4
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
@@ -41846,6 +41922,29 @@ entries:
       if:
       - 'he names figures: their owners draw them as separate files'
       - 'he says none: nothing redrawn'
+  links:
+  - decision: D714
+    clause: 'draft_rewrite: the twelve MSE figures of Secs. 3-6 redone in the median of |log(|M|^2_pred/|M|^2_true)| where
+      the data allow'
+    done: 9e3021acd
+  - decision: D717
+    clause: draft_rewrite
+    done: 9e3021acd
+  - decision: D726
+    clause: 'draft_rewrite: GPU reruns of the data-saving'
+    none: 'scope: these are not pursued now; nothing to do'
+  - decision: D726
+    clause: pp-coverage and target-panel figures
+    none: 'scope: these are not pursued now; nothing to do'
+  - decision: D726
+    clause: the KIT hard-region figure's placement
+    none: 'scope: these are not pursued now; nothing to do'
+  - decision: D726
+    clause: 'the Sec. 5.7 sentence: not pursued now'
+    none: 'scope: these are not pursued now; nothing to do'
+  - decision: D731
+    clause: draft_rewrite
+    none: 'scope: ''Dont care about the rest now'' on the Sec. 5.7 sentence; nothing to do'
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
@@ -60137,6 +60236,30 @@ entries:
     clause: cc_disk
     none: 'keep rule: D713''s lxplus prediction deletion kept aspect_ratio whole (amplitude_dsi-lxplus-b4e4b5ae note ''aspect_ratio
       kept'')'
+  - decision: D712
+    clause: 'cc_disk: delete the 20.6 GiB of stored predictions on CC that no committed code reads (D678)'
+    done: c076eee84
+  - decision: D713
+    clause: aspect_ratio runs kept whole
+    none: 'done: amplitude_dsi-lxplus-f4195214 deleted 56588 prediction files 131.71 GB, aspect_ratio kept (dry run -b4e4b5ae)'
+  - decision: D713
+    clause: 'cc_disk: D678 extends to amplitude_DSI''s 132 GB of stored per-event predictions on lxplus'
+    none: 'done: amplitude_dsi-lxplus-f4195214 deleted 56588 prediction files 131.71 GB, aspect_ratio kept (dry run -b4e4b5ae)'
+  - decision: D718
+    clause: cc_disk
+    none: 'answer to the amplitude_DSI predictions ask: done by amplitude_dsi-lxplus-f4195214 (131.71 GB, aspect_ratio kept)'
+  - decision: D719
+    clause: cc_disk
+    none: 'answer to the 20.6 GiB ask: done by FA-ccin2p3-c4590a4b at c076eee84 (finding 2026-12-01 21:16)'
+  - decision: D720
+    clause: cc_disk
+    none: 'answer to the amplitude_DSI extension ask: done by amplitude_dsi-lxplus-f4195214'
+  - decision: D847
+    clause: 'Jean Zay WORK file quota: the main session archives finished run families to STORE now (scripts/archive_runs.sh'
+    none: 'done: Jean Zay archive FA-jeanzay-d97c8a05 COMPLETED 2026-12-06 03:14 (item jz_archive_store), more on 12-06 21:40'
+  - decision: D847
+    clause: item jz_archive_store) and confirms the file count drop in the same turn
+    none: 'done: Jean Zay archive FA-jeanzay-d97c8a05 COMPLETED 2026-12-06 03:14 (item jz_archive_store), more on 12-06 21:40'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
@@ -61861,6 +61984,12 @@ entries:
     clause: 'meeting_plan: relabel every figure of talks/progress_dec2026 in plain physics terms (CLAUDE.md fcaeb4be7) before
       the deck is sent'
     done: 20ef9edf7
+  - decision: D688
+    clause: from the existing reads
+    done: 48f46b497
+  - decision: D688
+    clause: 'talk deck: per-event copy test (ln(|M|^2_net/|M|^2_X) histograms) for gg->ttH and gg->ttZ against uu->ttX'
+    done: 48f46b497
 - id: ladder_data_check
   title: 'the one-loop e+e- -> d d~ and -> b b~ ladder pools: why their |M|^2 differ by orders of magnitude, and whether they
     share phase-space points'
@@ -63987,7 +64116,7 @@ entries:
     agent: a1402fa6a3b65c037
     state: stopped
     since: '2026-12-07T13:44:07+00:00'
-    state_at: '2026-12-07T14:40:40.293000+00:00'
+    state_at: '2026-12-07T15:20:47.394000+00:00'
     context: 202338
     context_at: '2026-12-07T14:11:49+00:00'
   designs:
@@ -73816,8 +73945,7 @@ entries:
       from zng4_lr_widen)'
     '30': 'the end of detach zng4_lr_widen2 (its DONE event): both Z+4g searches at 16 trials (relaunched 2026-12-05 20:57
       from zng4_lr_widen)'
-    '31': detach zng_results_restore (Jean Zay CPU jobs extracting the 15 archived result jsons); then kit_curves.py sweep
-      re-read (zng123 -> kit_curves_zng123_search.json, zng4 -> kit_curves_zng4_search.json) and the zng_lr_curves redraw
+    '31': detach zng_results_restore2 (the 15 archived result jsons); then kit_curves re-read and zng_lr_curves redraw
     '32': driver detach zng4_slim_lr_up (8 trials of zng4_slim_lr_defaults, waves 3,3,2)
   handoff:
     state: '2026-12-04 ~02:30. D771 Z+1g..3g lr-only searches (configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml
@@ -74187,7 +74315,7 @@ entries:
     '21': '2026-12-05T19:58:21+00:00'
     '22': '2026-12-05T19:58:26+00:00'
     '30': '2026-12-05T19:58:33+00:00'
-    '31': '2026-12-07T14:40:12+00:00'
+    '31': '2026-12-07T15:20:14+00:00'
     '32': '2026-12-07T14:09:30+00:00'
   brief_quotes:
   - text: Well, seems like the searches are not wide enough, that might also be why the one loop searches also looked flat
@@ -74329,6 +74457,114 @@ entries:
   - decision: D681
     clause: tools/kit_curves.py @bfea9242c) is the standing verdict
     done: dcde88a81
+  - decision: D689
+    clause: D663 names
+    done: 94f922c26
+  - decision: D689
+    clause: 'deck): fixed-power R as in eq. 3 only'
+    done: 94f922c26
+  - decision: D689
+    clause: fitted-power R dropped for now
+    done: 94f922c26
+  - decision: D689
+    clause: preprocessing distribution figures (learned_power_*
+    done: 94f922c26
+  - decision: D689
+    clause: target_*
+    done: 94f922c26
+  - decision: D691
+    clause: 'deck): the curve-test open marker renamed to what it means'
+    done: 56fcdb138
+  - decision: D691
+    clause: fine-tune vs scratch figures (effect_*
+    done: 56fcdb138
+  - decision: D691
+    clause: verdict_*
+    done: 56fcdb138
+  - decision: D747
+    clause: D738
+    done: 1b635e77c
+  - decision: D747
+    clause: L-GATr slim) on Z+4g under the current config defaults (D737
+    done: 1b635e77c
+  - decision: D747
+    clause: centred on each network's best lr from the earlier search
+    done: 1b635e77c
+  - decision: D747
+    clause: diagram encoder off D709)
+    done: 1b635e77c
+  - decision: D747
+    clause: 'preproc_settle Z+ng: rerun both networks (LLoCa'
+    done: 1b635e77c
+  - decision: D747
+    clause: searching only the lr
+    done: 1b635e77c
+  - decision: D749
+    clause: 2g
+    done: 8d19f46c0
+  - decision: D749
+    clause: 3g under the current setup
+    done: 8d19f46c0
+  - decision: D749
+    clause: about 20-23 GPU-h
+    done: 8d19f46c0
+  - decision: D749
+    clause: one run per network per multiplicity at each network's Z+4g best lr (LLoCa 7.157e-3
+    done: 8d19f46c0
+  - decision: D749
+    clause: 'preproc_settle: Z+1g'
+    done: 8d19f46c0
+  - decision: D749
+    clause: slim 6.908e-3)
+    done: 8d19f46c0
+  - decision: D751
+    clause: LLoCa against L-GATr slim
+    done: '806866068'
+  - decision: D751
+    clause: 'preproc_settle: the collaborators'' figures: MSE'
+    done: '806866068'
+  - decision: D751
+    clause: their Delta and med|ln ratio| against Z+ng multiplicity n=1..4
+    done: '806866068'
+  - decision: D763
+    clause: 'target preprocessing subsection of the draft: equations written out in the subsection'
+    none: 'done: formulas written into the draft subsection (preproc_settle finding 2026-12-03 18:30)'
+  - decision: D767
+    clause: eval-only
+    done: '806866068'
+  - decision: D767
+    clause: in the three zng_collab figures
+    done: '806866068'
+  - decision: D767
+    clause: 'preproc_settle: LLoCa Z+2g point = the diverged run FA-ccin2p3-c6f6acfa''s best checkpoint before divergence'
+    done: '806866068'
+  - decision: D771
+    clause: 2e5 steps)
+    done: c1dc42933
+  - decision: D771
+    clause: L-GATr slim)
+    done: c1dc42933
+  - decision: D771
+    clause: Z+2g
+    done: c1dc42933
+  - decision: D771
+    clause: Z+3g under the current Z+ng setup (batch 1024
+    done: c1dc42933
+  - decision: D771
+    clause: both networks (LLoCa
+    done: c1dc42933
+  - decision: D771
+    clause: 'preproc_settle: lr-only searches for Z+1g'
+    done: c1dc42933
+  - decision: D771
+    clause: window centred on a reasonable lr for that batch and step count
+    done: c1dc42933
+  - decision: D773
+    clause: 'preproc_settle: the Z+1-3g lr searches (D771) go out without a GPU-h confirm'
+    none: the D771 searches went out without a confirm (step 25, c1dc42933)
+  - decision: D798
+    clause: preproc_settle
+    done: 64c318d88
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
@@ -81407,6 +81643,200 @@ entries:
       if:
       - 'zero-shot at the constant level (0.628) and parent well trained: the parent carries nothing for 2->3; step 40'
       - 'parent poorly trained on its own curves: retrain it before any transfer reading'
+  links:
+  - decision: D702
+    clause: 'loop_transfer_uudd: Michael Kraemer''s setup (backups/mk_loop_targets/mk_storyline_2026-12-01.txt)'
+    none: 'ran: smokes 2026-12-01, step 5 read of all 60 cells at 3 seeds (finding 2026-12-03 01:26), then rerun under D746
+      (4040115ee)'
+  - decision: D702
+    clause: ~122 GPU-h
+    none: 'ran: smokes 2026-12-01, step 5 read of all 60 cells at 3 seeds (finding 2026-12-03 01:26), then rerun under D746
+      (4040115ee)'
+  - decision: D703
+    clause: 'loop_transfer_uudd: the four networks per target listed in Michael''s text'
+    none: 'ran: four networks per target in the step 5 read and the D746 rerun (4040115ee)'
+  - decision: D704
+    clause: holding the finite-part definition
+    done: drafts/fm_amplitudes_2026-11 4956e27 (Sec. 9 Does loop information transfer?, The finite part)
+  - decision: D704
+    clause: 'paper draft: a new section for the loop-transfer study (Michael''s setup)'
+    done: drafts/fm_amplitudes_2026-11 4956e27 (Sec. 9 Does loop information transfer?, The finite part)
+  - decision: D707
+    clause: 'loop_transfer_uudd: a second seed of the tree-only pretraining T (+~19 GPU-h)'
+    none: 'ran: tree-only pretraining T seeds 42 and 43 (ltu_pre_shstd_T s42/s43, finding 2026-12-03 04:00)'
+  - decision: D736
+    clause: loop_transfer_uudd
+    none: 'answer to the 9 edge-cells ask: no extra trials; the study was then rerun under D746'
+  - decision: D742
+    clause: restart the stopped loop_transfer_uudd and catalog_case owners after the interrupt
+    none: 'owners restarted: loop_transfer_uudd owner adb4b76031db9c97c finding 2026-12-02 14:17, catalog_case owner aa4dd1e020c4a4080
+      finding 2026-12-02 18:05'
+  - decision: D746
+    clause: fine-tunes never standardize the target with its own statistics
+    done: e4f0af6ec
+  - decision: D746
+    clause: 'loop_transfer_uudd: the ~179 GPU-h rerun under shared standardization (D737) and the D738 defaults'
+    done: 4040115ee
+  - decision: D748
+    clause: fine-tuned on V/B at the study's five D and three seeds)
+    done: 3e1c59ee9
+  - decision: D748
+    clause: 'loop_transfer_uudd: V/B pretraining (one T+L pretraining per target trained on V/B'
+    done: 3e1c59ee9
+  - decision: D748
+    clause: ~60-70 GPU-h
+    done: 3e1c59ee9
+  - decision: D757
+    clause: (b) tree + one-loop pretrainings with the one-loop pools on V/B
+    done: 3e1c59ee9
+  - decision: D757
+    clause: fine-tuned on V/B
+    done: 3e1c59ee9
+  - decision: D757
+    clause: 'loop_transfer_uudd V/B arm: (a) fine-tunes on V/B from the existing tree-level pretraining'
+    done: c6fdcda35
+  - decision: D758
+    clause: 'loop_transfer_uudd: D_train=10^3.5 and 10^4 cells of every arm rerun at more steps'
+    done: 467a4cf36
+  - decision: D758
+    clause: lr searched at the new length
+    done: 467a4cf36
+  - decision: D760
+    clause: all six networks x 3 targets
+    done: 467a4cf36
+  - decision: D760
+    clause: 'loop_transfer_uudd step 15: the D_train=10^3.5 and 10^4 cells at 16000 steps'
+    done: 467a4cf36
+  - decision: D760
+    clause: lr searched at 16000 plus seeds 43/44 and the parent-seed control
+    done: 467a4cf36
+  - decision: D760
+    clause: ~166 GPU-h
+    done: 467a4cf36
+  - decision: D761
+    clause: loop_transfer_uudd
+    none: 'ran: Maitre runs incl. parent-seed control, step 19 all 30 reruns COMPLETED (finding 2026-12-04 06:50)'
+  - decision: D772
+    clause: 'loop_transfer_uudd figures and reads: at D_train 10^3.5 and 10^4'
+    done: 3e5675b57
+  - decision: D772
+    clause: marked as 8000 steps
+    done: 3e5675b57
+  - decision: D772
+    clause: show the 8000-step result of a cell until its 16000-step result exists
+    done: 3e5675b57
+  - decision: D774
+    clause: 'loop_transfer_uudd: rerun the poorly trained runs at N_steps = step of their minimum validation loss + 5%'
+    done: aa2f0e67d
+  - decision: D774
+    clause: lr from the lr law
+    done: aa2f0e67d
+  - decision: D774
+    clause: no search
+    done: aa2f0e67d
+  - decision: D776
+    clause: 'loop_transfer_uudd: redraw the V/B figures now from the data collected so far'
+    done: 6a2fa00af
+  - decision: D781
+    clause: loop_transfer_uudd
+    none: 'label left as it was: the R-legend change reverted (9b715afab), step 27 dropped'
+  - decision: D782
+    clause: against scratch on V/B for u u~ -> d d~ g
+    done: 1686fdd70
+  - decision: D782
+    clause: before the KIT two-loop data
+    done: 1686fdd70
+  - decision: D782
+    clause: fine-tune on V/B for one-loop u u~ -> d d~ g
+    done: 1686fdd70
+  - decision: D782
+    clause: 'loop_transfer_uudd: Kraemer''s proposal (5) of 2026-12-04 (backups/mk_loop_targets/mk_zulip_2026-12-04_0925.txt):
+      pretrain on one-loop 2->2 (including u u~ -> d d~)'
+    done: 1686fdd70
+  - decision: D785
+    clause: both arms
+    done: e136408e5
+  - decision: D785
+    clause: each cell at the lr law's learning rate
+    done: e136408e5
+  - decision: D785
+    clause: 'loop_transfer_uudd step 29 (Kraemer''s u u~ -> d d~ g): no lr/batch search'
+    done: e136408e5
+  - decision: D785
+    clause: seeds 42-44
+    done: e136408e5
+  - decision: D791
+    clause: loop_transfer_uudd
+    done: 8c3909228
+  - decision: D792
+    clause: 10c]
+    done: 8c3909228
+  - decision: D792
+    clause: 8 more trials) only for the V/B arms (scratch V/B
+    done: 8c3909228
+  - decision: D792
+    clause: '[c/10'
+    done: 8c3909228
+  - decision: D792
+    clause: 'loop_transfer_uudd: lr searches widened (option b'
+    done: 8c3909228
+  - decision: D792
+    clause: 'preproc_settle: Z+ng lr searches widened'
+    done: 18d2acf14
+  - decision: D792
+    clause: tree V/B
+    done: 8c3909228
+  - decision: D792
+    clause: tree+loop V/B)
+    done: 8c3909228
+  - decision: D795
+    clause: loop_transfer_uudd
+    done: 0a616cb03
+  - decision: D799
+    clause: loop_transfer_uudd
+    done: 400791ae3
+  - decision: D801
+    clause: 'loop_transfer_uudd step 31: u u~ -> d d~ g runs on the mixture pool (D785 design)'
+    none: 'ran: u u~ -> d d~ g on the mixture pool, seeds 42-44 (finding 2026-12-04 21:50)'
+  - decision: D818
+    clause: loop_transfer_uudd
+    done: d004e62ef
+  - decision: D820
+    clause: loop_transfer_uudd
+    done: ba294889d
+  - decision: D831
+    clause: both arms at every D_train
+    done: 2e70b2e67
+  - decision: D831
+    clause: 'loop_transfer_uudd: u u~ -> d d~ g'
+    done: 2e70b2e67
+  - decision: D831
+    clause: once (one run per cell)
+    done: 2e70b2e67
+  - decision: D831
+    clause: trained on MSE for the whole run then the sigma refit at the end
+    done: 2e70b2e67
+  - decision: D836
+    clause: 'V/(BK) arm): run at short lengths first'
+    done: 5978016fd
+  - decision: D836
+    clause: pending lr searches (MSE arm
+    done: 5978016fd
+  - decision: D836
+    clause: which searches asked back
+    none: 'asked back and answered: D840/D841 ''The small training sets.'''
+  - decision: D837
+    clause: loop_transfer_uudd
+    done: 5978016fd
+  - decision: D840
+    clause: loop_transfer_uudd
+    done: 5978016fd
+  - decision: D841
+    clause: loop_transfer_uudd
+    done: 5978016fd
+  - decision: D844
+    clause: loop_transfer_uudd
+    step: 31
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
@@ -81828,15 +82258,27 @@ entries:
       it's running or not. You must do it now, what do you not get?"; no earlier result (searched the plan for an lxplus checkout
       reset)
     blocks: catalog_case step 10 (the lr driver relaunch on lxplus); the CC part goes ahead
-    blocks_steps: &id002
+    blocks_steps:
     - 10
+  - ask: 'Scope: the catalogue comparison''s pretrainings (4 cells: our catalogue and Daniel''s, quantum numbers and PDG ids;
+      134,156 steps at batch 8192) ran L-GATr slim at the small width (38k params). Under today''s rule (''for the big pretrainings
+      we want the large version'') should they be redone at the large width (1.55M), or stand as small runs (''the ones that
+      ran with the small version now are fine'')?'
+    at: '2026-12-07T15:18:32+00:00'
+    searched: D721, D724, D865-onwards and today's two sentences; they pull opposite ways for these runs
+    prior: 'D724: "1. Why are you asking, you already said it was below what I approved"; today: "The ones that ran with the
+      small version now are fine, the point is that for the big pretrainings we want the large version"; finding 2026-12-01T16:05
+      (batch-4096/8192 design of the comparison)'
+    blocks: the catalogue comparison's pretrainings and their zero-shot reads
+    blocks_steps: &id002
+    - 8
+    - 10
+    - 11
   owner:
-    agent: aa53f24d740e7e6ea
-    state: stopped
-    since: '2026-12-06T02:47:57.809000+00:00'
-    state_at: '2026-12-06T22:19:26.768000+00:00'
-    context: 276760
-    context_at: '2026-12-06T21:31:02+00:00'
+    agent: ac5dcf48dd87bdd90
+    state: working
+    since: '2026-12-07T15:22:39.121000+00:00'
+    state_at: '2026-12-07T15:22:39.121000+00:00'
   findings:
   - at: '2026-11-28T19:48:18+00:00'
     text: 'Step 1 collection (CPU, no new run). What exists on both sides: (a) catalog_v4 trial 1262 (68224 steps, width 8)
@@ -85123,18 +85565,175 @@ entries:
       checked_at: '2026-12-04T15:40:52+00:00'
     checked_by: a32c657b92ea01030
     checked_at: '2026-12-04T15:40:52+00:00'
-  ask: 'Permission classifier refusal: resetting the lxplus checkout''s tracked files to its own HEAD (git reset --hard HEAD
-    in /eos/user/j/joiturri/Foundational_Amplitudes). Its index and working tree are exactly trunk commit ee84547da (tree
-    0bab35d6), left behind by a sync that moved HEAD without updating the files; 226 tracked files differ, nothing outside
-    git history, the 12 untracked files are untouched. Until it is reset, site sync to lxplus refuses and the catalog lr driver
-    cannot relaunch there. You can run it yourself: ! cd ~/work/FA && site run lxplus FA -- git reset --hard HEAD'
-  waiting_since: '2026-12-06T20:29:50+00:00'
-  searched: 'CLAUDE.md (D847: the main session clears a whole-site block such as a sync that cannot land, itself) and site
-    decisions: the classifier refused the reset, and a refusal goes to Joaquin'
-  ask_prior: D847 "First, do you not understand that the clean up of jeanzay has to be done now? Not youll tell me later of
-    it's running or not. You must do it now, what do you not get?"; no earlier result (searched the plan for an lxplus checkout
-    reset)
-  blocks: catalog_case step 10 (the lr driver relaunch on lxplus); the CC part goes ahead
+  ask: 'Scope: the catalogue comparison''s pretrainings (4 cells: our catalogue and Daniel''s, quantum numbers and PDG ids;
+    134,156 steps at batch 8192) ran L-GATr slim at the small width (38k params). Under today''s rule (''for the big pretrainings
+    we want the large version'') should they be redone at the large width (1.55M), or stand as small runs (''the ones that
+    ran with the small version now are fine'')?'
+  waiting_since: '2026-12-07T15:18:32+00:00'
+  searched: D721, D724, D865-onwards and today's two sentences; they pull opposite ways for these runs
+  ask_prior: 'D724: "1. Why are you asking, you already said it was below what I approved"; today: "The ones that ran with
+    the small version now are fine, the point is that for the big pretrainings we want the large version"; finding 2026-12-01T16:05
+    (batch-4096/8192 design of the comparison)'
+  links:
+  - decision: D692
+    clause: 'catalog_case comparison: the 8-trial DyHPO per cell dropped'
+    step: 8
+  - decision: D692
+    clause: runs at the settled defaults
+    step: 8
+  - decision: D694
+    clause: 'catalog_case comparison pretrainings: 10 epochs on each catalogue'
+    none: 'superseded by D708/D710 (compute matched as equal steps at equal batch): step 8 runs T = 134156 steps at batch
+      8192'
+  - decision: D695
+    clause: Daniel's published} x {quantum numbers
+    step: 8
+  - decision: D695
+    clause: 'catalog_case comparison: 4 cells'
+    step: 8
+  - decision: D695
+    clause: pIDs}
+    step: 8
+  - decision: D695
+    clause: '{catalog_v4'
+    step: 8
+  - decision: D701
+    clause: 'catalog_case pretrainings: 10 epochs'
+    none: 'superseded by D708/D710 (match compute, not epochs; no extra v4 events): step 8'
+  - decision: D701
+    clause: catalog_v4's events per dataset set so both catalogues have equal steps and epochs
+    none: 'superseded by D708/D710 (match compute, not epochs; no extra v4 events): step 8'
+  - decision: D708
+    clause: 'catalog_case pretrainings: matched in compute (GPU time)'
+    step: 8
+  - decision: D708
+    clause: no generation of extra catalog_v4 events
+    step: 8
+  - decision: D708
+    clause: not in epochs
+    step: 8
+  - decision: D710
+    clause: at equal batch
+    step: 8
+  - decision: D710
+    clause: 'catalog_case: compute matched as training compute'
+    step: 8
+  - decision: D710
+    clause: equal steps for both catalogues
+    step: 8
+  - decision: D724
+    clause: 134156 steps
+    step: 8
+  - decision: D724
+    clause: batch 8192
+    step: 8
+  - decision: D724
+    clause: 'catalog_case step 6: the b-free catalogue comparison on L-GATr slim'
+    step: 8
+  - decision: D724
+    clause: ~135 GPU-h
+    step: 8
+  - decision: D728
+    clause: NaN) before catalog_case step 6 and any pretraining
+    done: 9ec240d38
+  - decision: D728
+    clause: alpha_s sidecars
+    done: 9ec240d38
+  - decision: D728
+    clause: cards
+    done: 9ec240d38
+  - decision: D728
+    clause: 'every pool a run reads: one complete data audit (labels at the current generator'
+    done: 9ec240d38
+  - decision: D728
+    clause: sidecars
+    done: 9ec240d38
+  - decision: D728
+    clause: the submit gate refuses pools not passing it
+    done: 9ec240d38
+  - decision: D729
+    clause: catalog_case
+    step: 8
+  - decision: D732
+    clause: run by us under D19/D605 whenever a site needs space
+    none: 'done: prune_site.sh jeanzay run by the coordinator 2026-12-02 ~12:00 (catalog_case finding: 0 freed, 321 parents
+      protected)'
+  - decision: D732
+    clause: scripts/prune_site.sh on every site (jeanzay now)
+    none: 'done: prune_site.sh jeanzay run by the coordinator 2026-12-02 ~12:00 (catalog_case finding: 0 freed, 321 parents
+      protected)'
+  - decision: D734
+    clause: 'D395 smoke runs: a GPU smoke runs only when a change can only be checked on a GPU (CUDA kernels'
+    done: 5c69dfe26
+  - decision: D734
+    clause: GPU memory
+    done: 5c69dfe26
+  - decision: D734
+    clause: catalog_case step 6 now
+    none: step 6 lr search went out 2026-12-02 18:58 without a GPU smoke (catalog_case finding)
+  - decision: D734
+    clause: otherwise a CPU check suffices and the batch goes out
+    done: 5c69dfe26
+  - decision: D734
+    clause: step time)
+    done: 5c69dfe26
+  - decision: D735
+    clause: catalog_case
+    none: step 6 went out without a GPU smoke (catalog_case finding 2026-12-02 18:58)
+  - decision: D744
+    clause: 'catalog_case held-out-from-both figure: drop a probe only when Daniel''s training holds the same process'
+    done: 629d0a995
+  - decision: D744
+    clause: keep relabels and |M|^2-equal twins
+    done: 629d0a995
+  - decision: D750
+    clause: 'Jean Zay WORK: archive the 401 finished run families (tp3_ and the other finished families outside the keep list)
+      to STORE with scripts/archive_runs.sh'
+    none: 'done: WORK archive before the 2026-12-03 14:15 re-placement (catalog_case finding ''after the WORK archive (D750)'');
+      further families FA-jeanzay-f52f79b4/-b5d3c771 2026-12-06'
+  - decision: D750
+    clause: and scripts/prune_site.sh jeanzay
+    none: 'done: WORK archive before the 2026-12-03 14:15 re-placement (catalog_case finding ''after the WORK archive (D750)'');
+      further families FA-jeanzay-f52f79b4/-b5d3c771 2026-12-06'
+  - decision: D750
+    clause: removing them from WORK after the tar check
+    none: 'done: WORK archive before the 2026-12-03 14:15 re-placement (catalog_case finding ''after the WORK archive (D750)'');
+      further families FA-jeanzay-f52f79b4/-b5d3c771 2026-12-06'
+  - decision: D759
+    clause: caches) to a site with space (Jean Zay STORE
+    none: 'done: first CC move 12776 files 40.83 GiB to EOS, md5-identical, deleted (catalog_case finding 2026-12-03 22:15)'
+  - decision: D759
+    clause: 'catalog_case: free CC disk for the Daniel and v4 memmap caches by moving our own CC data (finished runs'
+    none: 'done: first CC move 12776 files 40.83 GiB to EOS, md5-identical, deleted (catalog_case finding 2026-12-03 22:15)'
+  - decision: D759
+    clause: lxplus EOS) with site copy
+    none: 'done: first CC move 12776 files 40.83 GiB to EOS, md5-identical, deleted (catalog_case finding 2026-12-03 22:15)'
+  - decision: D759
+    clause: then deleting it from CC
+    none: 'done: first CC move 12776 files 40.83 GiB to EOS, md5-identical, deleted (catalog_case finding 2026-12-03 22:15)'
+  - decision: D759
+    clause: verifying
+    none: 'done: first CC move 12776 files 40.83 GiB to EOS, md5-identical, deleted (catalog_case finding 2026-12-03 22:15)'
+  - decision: D768
+    clause: catalog_case
+    none: 'done: CC moves (catalog_case finding 2026-12-03 22:15)'
+  - decision: D832
+    clause: 'catalog_case: interpolation probes beside the extrapolation probes'
+    done: 2d2d53535
+  - decision: D832
+    clause: pIDs against quantum numbers
+    done: 2d2d53535
+  - decision: D834
+    clause: 'catalog_case step 11: pIDs against quantum numbers on the interpolation and extrapolation probes both embeddings
+      can read'
+    done: 2d2d53535
+  - decision: D834
+    clause: the 58 b processes are out
+    done: 2d2d53535
+  - decision: D835
+    clause: catalog_case
+    done: 2d2d53535
+  blocks: the catalogue comparison's pretrainings and their zero-shot reads
   blocks_steps: *id002
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
@@ -89371,6 +89970,13 @@ entries:
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
     '3': '2026-12-03T10:35:04+00:00'
+  links:
+  - decision: D716
+    clause: 'extrap_explain: the 3 W-plus-b probes wait for the relabel'
+    none: 'scope: the W-plus-b probes wait; nothing to run until the relabel'
+  - decision: D716
+    clause: not read on _smixq pools
+    none: 'scope: the W-plus-b probes wait; nothing to run until the relabel'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
@@ -90043,6 +90649,43 @@ entries:
   - decision: D685
     clause: L2 weight 1e-8
     done: 77d315161
+  - decision: D685
+    clause: Muon optimizer
+    done: 77d315161
+  - decision: D685
+    clause: 'hp_defaults: defaults = cosine schedule (not WSD)'
+    done: 77d315161
+  - decision: D685
+    clause: lr (and lr scale) still to be set as a function of steps/batch
+    done: dd3f6fdf6
+  - decision: D685
+    clause: warm-up fraction 0.10
+    done: 77d315161
+  - decision: D686
+    clause: Muon's update scaled to AdamW's RMS)
+    done: dd3f6fdf6
+  - decision: D686
+    clause: 'given the Muon/AdamW searches on the same task share their optimum range (muon_hp: both flat over ~3.5e-3 to
+      ~1e-2 and failing at the same lr'
+    done: dd3f6fdf6
+  - decision: D686
+    clause: 'hp_defaults: the Muon learning-rate default follows the AdamW lr-vs-steps law (lr = 0.163 t^-0.435 for pretraining)'
+    done: dd3f6fdf6
+  - decision: D687
+    clause: 'hp_defaults: Muon from scratch and fine-tuned keep searching lr'
+    done: 77d315161
+  - decision: D687
+    clause: layer-wise lr decay fixed at 0.9 and no longer searched
+    done: 77d315161
+  - decision: D687
+    clause: with the search window centred on the AdamW law times Muon's factor
+    done: 77d315161
+  - decision: D711
+    clause: 'hp_defaults: config/default.yaml switches to Muon and fine_tune.layer_decay 0.9'
+    done: 2905713e4
+  - decision: D722
+    clause: hp_defaults
+    done: 2905713e4
 - id: setup_guide
   title: repo setup guide and real config defaults for collaborators
   question: What does a run of each kind (from scratch, catalogue pretraining, fine-tune) use, and how are data generated
@@ -90129,6 +90772,43 @@ entries:
   step_waits_at:
     '1': '2026-12-03T19:38:35+00:00'
   hold_decision: D789
+  links:
+  - decision: D741
+    clause: batch-size rule by steps
+    none: held by his later D789 (setup_guide does not resume); no guide written
+  - decision: D741
+    clause: data generation
+    none: held by his later D789 (setup_guide does not resume); no guide written
+  - decision: D741
+    clause: every default made the actual config default
+    done: c47991366
+  - decision: D741
+    clause: 'fine-tune: HPs'
+    none: held by his later D789 (setup_guide does not resume); no guide written
+  - decision: D741
+    clause: preprocessing
+    none: held by his later D789 (setup_guide does not resume); no guide written
+  - decision: D741
+    clause: pretraining
+    none: held by his later D789 (setup_guide does not resume); no guide written
+  - decision: D741
+    clause: schedule
+    none: held by his later D789 (setup_guide does not resume); no guide written
+  - decision: D741
+    clause: 'setup_guide: a setup guide in the repo for every case (scratch'
+    none: held by his later D789 (setup_guide does not resume); no guide written
+  - decision: D741
+    clause: submission)
+    none: held by his later D789 (setup_guide does not resume); no guide written
+  - decision: D741
+    clause: warm-up
+    none: held by his later D789 (setup_guide does not resume); no guide written
+  - decision: D743
+    clause: 'setup_guide: the lr laws'
+    none: held by his later D789 (setup_guide does not resume); no guide written
+  - decision: D743
+    clause: the critical batch size law and the batch efficient frontier each findable in the guide
+    none: held by his later D789 (setup_guide does not resume); no guide written
 - id: guardrails
   title: Mechanical guards against the failures of 2026-11-29..12-03
   question: Which checks in code, hooks and tools make each failure mechanism of the 2026-12-03 review (backups/review_2026-12-03.txt)
@@ -90353,11 +91033,11 @@ entries:
     blocks_steps: &id003 []
   owner:
     agent: addb2549e8f369ea6
-    state: working
+    state: stopped
     since: '2026-12-07T14:56:59.366000+00:00'
-    state_at: '2026-12-07T14:56:59.366000+00:00'
-    context: 173894
-    context_at: '2026-12-07T15:03:37+00:00'
+    state_at: '2026-12-07T15:15:06.228000+00:00'
+    context: 229319
+    context_at: '2026-12-07T15:14:35+00:00'
   step_why:
     2:
       feeds: which guards stop the failures without false refusals
@@ -90403,6 +91083,58 @@ entries:
     122, now 448,458'
   blocks: nothing; without it a Jean Zay quota is seen only when jobs fail
   blocks_steps: *id003
+  links:
+  - decision: D745
+    clause: agent output relayed unread
+    none: relay_check built (e84d366bc), then retired by his D770
+  - decision: D745
+    clause: figure rules broken
+    done: aff1d136b
+  - decision: D745
+    clause: 'guardrails: mechanical checks (code'
+    done: 60020a13b
+  - decision: D745
+    clause: hooks
+    done: 60020a13b
+  - decision: D745
+    clause: setups that differ from decisions
+    done: c47991366
+  - decision: D745
+    clause: 'tools) against the failure mechanisms of the 2026-11-29..12-03 review: settled questions asked'
+    done: 60020a13b
+  - decision: D745
+    clause: unchecked statements
+    done: 055b79c41
+  - decision: D745
+    clause: work stalled on free-text waits
+    done: c7eaf283b
+  - decision: D770
+    clause: keep the mechanical checks
+    done: 4fefda2d7
+  - decision: D770
+    clause: retire the relay_check and notchecked_check hooks (prose-matching fact checks)
+    done: 4fefda2d7
+  - decision: D848
+    clause: guardrails
+    none: 'setting (2) applied: .claude/settings.json brief_guard matcher ''Agent|SendMessage'' (in HEAD)'
+  - decision: D849
+    clause: 'guardrails: CLAUDE.md mistake rule: only a check'
+    done: 8dbb7e48b
+  - decision: D849
+    clause: never a rule edit alone
+    done: 8dbb7e48b
+  - decision: D849
+    clause: test or tool fix with a replay test counts as the fix
+    done: 8dbb7e48b
+  - decision: D850
+    clause: 'guardrails: site sync with --allow-dirty when other agents have uncommitted files'
+    none: applied in .claude/context/fa-sites-and-paths.txt line 38 (working tree, not yet committed)
+  - decision: D850
+    clause: never stash them (fa-sites-and-paths)
+    none: applied in .claude/context/fa-sites-and-paths.txt line 38 (working tree, not yet committed)
+  - decision: D856
+    clause: guardrails
+    done: ee84547da
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
@@ -90466,8 +91198,8 @@ entries:
     state: working
     since: '2026-12-07T15:00:41.216000+00:00'
     state_at: '2026-12-07T15:00:41.216000+00:00'
-    context: 102297
-    context_at: '2026-12-07T15:03:40+00:00'
+    context: 252789
+    context_at: '2026-12-07T15:19:55+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
 - id: loop_r
   title: An R-like target for one-loop amplitudes
@@ -94619,3 +95351,116 @@ entries:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
     at: '2026-12-05T10:56:38+00:00'
+  links:
+  - decision: D805
+    clause: Sudakov logs)
+    done: 75760080d
+  - decision: D805
+    clause: checked on our one-loop pools and the KIT t t~ data first
+    done: 75760080d
+  - decision: D805
+    clause: 'loop_r: an R-like factor for one-loop V/B that divides out the universal loop structure (I-operator soft/collinear
+      logs'
+    done: 75760080d
+  - decision: D805
+    clause: massive Coulomb 1/beta
+    done: 75760080d
+  - decision: D805
+    clause: not a Maitre-style asymptotic-coefficient extension
+    done: 75760080d
+  - decision: D819
+    clause: Coulomb
+    step: 2
+  - decision: D819
+    clause: Sudakov)
+    step: 2
+  - decision: D819
+    clause: going to its matched test
+    step: 2
+  - decision: D819
+    clause: 'loop_r: the proposed (V/B)/K one-loop target form (double logs'
+    step: 2
+  - decision: D821
+    clause: like offshellness
+    done: 07e832860
+  - decision: D821
+    clause: 'loop_r: internal-threshold variables (e.g. s_hat - 4 m^2 of internal heavy loops) as model inputs where they
+      matter'
+    done: 07e832860
+  - decision: D822
+    clause: 'loop_r: a literature-backed survey of universal structures at two loops as well as one loop'
+    none: 'done: survey delivered to Joaquin 2026-12-05 00:27 UTC in the main session (one and two loops, arXiv numbers checked);
+      D828 rests on it'
+  - decision: D824
+    clause: each task under 100 GPU-h
+    none: 'budget rule, applied: loop_r ask withdrawn under D824/D825 (finding 2026-12-06 03:35), plan ask note d8a7ea3cb'
+  - decision: D824
+    clause: forward limit
+    none: 'designed: loop_r steps 2, 3, 5 (07e832860), forward term 1bf9f3e27, survey 2026-12-05 00:27; loop_transfer_uudd
+      d d~ g optimisation ba294889d'
+  - decision: D824
+    clause: goes without asking
+    none: budget rule, applied (d8a7ea3cb)
+  - decision: D824
+    clause: 'internal thresholds as inputs) and loop_transfer_uudd (d d~ g optimisation): design the follow-on runs'
+    none: 'designed: loop_r steps 2, 3, 5 (07e832860), forward term 1bf9f3e27, survey 2026-12-05 00:27; loop_transfer_uudd
+      d d~ g optimisation ba294889d'
+  - decision: D824
+    clause: larger ones wait for his go
+    none: budget rule (d8a7ea3cb)
+  - decision: D824
+    clause: loop_r (loop factor
+    none: 'designed: loop_r steps 2, 3, 5 (07e832860), forward term 1bf9f3e27, survey 2026-12-05 00:27; loop_transfer_uudd
+      d d~ g optimisation ba294889d'
+  - decision: D824
+    clause: one- and two-loop survey
+    none: 'designed: loop_r steps 2, 3, 5 (07e832860), forward term 1bf9f3e27, survey 2026-12-05 00:27; loop_transfer_uudd
+      d d~ g optimisation ba294889d'
+  - decision: D824
+    clause: or running on GPUs free at submission
+    none: budget rule, applied with D825 (d8a7ea3cb)
+  - decision: D825
+    clause: D824's 100 hours = 100 GPU-h per task on any site
+    none: 'budget rule, applied: loop_r ask withdrawn under D824/D825 (finding 2026-12-06 03:35), d8a7ea3cb'
+  - decision: D825
+    clause: Jean Zay included
+    none: 'budget rule, applied: loop_r ask withdrawn under D824/D825 (finding 2026-12-06 03:35), d8a7ea3cb'
+  - decision: D828
+    clause: and the one-loop transfer study (2->2 pretrain -> u u~ -> d d~ g) redone on the new target
+    step: 9
+  - decision: D828
+    clause: catalog extension
+    step: 10
+  - decision: D828
+    clause: colour-correlated Borns for 4+ coloured legs
+    done: 572295f7f
+  - decision: D828
+    clause: internal-threshold inputs where V/B shows structure
+    done: 07e832860
+  - decision: D828
+    clause: 'loop_r: the sketched plan: target (V/B)/K with process-switched terms and region-switched soft term'
+    done: 3c357dd23
+  - decision: D828
+    clause: matched test
+    step: 2
+  - decision: D830
+    clause: 'D829: TF32 off for new runs only'
+    done: c5818c913
+  - decision: D830
+    clause: runs already made with TF32 are not redone
+    done: c5818c913
+  - decision: D838
+    clause: loop_r
+    done: 3c357dd23
+  - decision: D839
+    clause: 'later the V/(BK) arm of loop_r): run at the short training lengths first'
+    done: 6b9a928f4
+  - decision: D839
+    clause: lr searches (MSE arm of loop_transfer_uudd
+    done: 6b9a928f4
+  - decision: D854
+    clause: 'loop_r: investigate why the loop factor K fails on our pools and iterate on K until it works'
+    step: 14
+  - decision: D854
+    clause: within the GPU budget
+    step: 14
