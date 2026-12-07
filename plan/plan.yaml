@@ -85345,6 +85345,9 @@ entries:
   - decision: D735
     clause: catalog_case
     none: step 6 went out without a GPU smoke (catalog_case finding 2026-12-02 18:58)
+  - decision: D744
+    clause: 'catalog_case held-out-from-both figure: drop a probe only when Daniel''s training holds the same process'
+    done: 629d0a995
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
