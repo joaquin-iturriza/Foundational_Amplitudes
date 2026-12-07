@@ -89075,9 +89075,9 @@ entries:
       - '(b) equals (a) or the prediction sits near the truth: no copying'
   owner:
     agent: a96bc1e12d82dbc3b
-    state: working
+    state: stopped
     since: '2026-12-07T18:38:47+00:00'
-    state_at: '2026-12-07T18:38:47+00:00'
+    state_at: '2026-12-07T18:43:14.066000+00:00'
     context: 95631
     context_at: '2026-12-07T18:52:07+00:00'
   designs:
@@ -92896,7 +92896,7 @@ entries:
     agent: a15626168fb0f2e62
     state: stopped
     since: '2026-12-07T16:03:13+00:00'
-    state_at: '2026-12-07T18:40:29+00:00'
+    state_at: '2026-12-07T18:41:10.836000+00:00'
     context: 211388
     context_at: '2026-12-07T18:52:12+00:00'
   setup:
