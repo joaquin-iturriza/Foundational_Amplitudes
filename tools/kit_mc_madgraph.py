@@ -786,6 +786,9 @@ YCUT_ARMS = [("kit_B_ee_uugg_me2_n100000_t3000_final_slimB", r"slim $R$, bulk + 
 BAKAR_BIAS = {"surr": [-0.002, -0.26, -0.60], "mlp": [-0.001, 0.0005, 0.03]}
 BAKAR_CLASS = {"soft + collinear": (0.13, 0), "double collinear": (0.48, 0), "triple collinear": (0.20, 0),
                "single collinear": (0.775, 0.075), "single soft": (0.775, 0.075)}
+# the class figure's tick symbols (defined in its caption): c collinear pair, s soft gluon, as many letters as limits
+CLASS_SYM = {"bulk": "bulk", "single collinear": "$c$", "single soft": "$s$", "double collinear": "$cc$",
+             "soft + collinear": "$sc$", "triple collinear": "$ccc$", "double soft": "$ss$", "other": "other"}
 YCUT_CLASSES = ("bulk", "single collinear", "single soft", "double collinear", "soft + collinear", "triple collinear",
                 "double soft", "other")
 
@@ -812,8 +815,8 @@ def cmd_ycutspecs(a):
         recs += [{"arm": "k0", "x": y * 1.15, "y": b}, {"arm": "k1", "x": y * 1.15, "y": m}]
     S = [{"kind": "metric", "out": out("ycut_bias"), "records": recs, "arms": arms, "xscale": "log", "yscale": "symlog",
           "ylinthresh": 1e-3, "xlabel": r"$y_{\rm cut}$", "ylabel": r"$\hat\sigma/\sigma-1$",
-          "process": r"$e^+e^-\to u\bar ugg$", "process_loc": "lower left", "legend": "lower left", "room": True,
-          "hline": {"y": 0, "label": None}, "xlim": [5e-5, 2e-2]}]
+          "process": r"$e^+e^-\to u\bar ugg$", "process_loc": "lower left", "legend": "upper right", "legend_pt": "min",
+          "hline": {"y": 0, "label": None}, "xlim": [5e-5, 10.0], "ylim": [-1.5, 0.1]}]   # the right half holds the legend
     y0 = ys[0]
     cl = [c for c in YCUT_CLASSES if any(c in J[y0][k].get("classes", {}) for k in J[y0])]
     recs, arms2 = [], {}
@@ -826,10 +829,10 @@ def cmd_ycutspecs(a):
     arms2["k0"] = arms["k0"]
     recs += [{"arm": "k0", "x": j + 0.3, "y": BAKAR_CLASS[n][0], "yerr": BAKAR_CLASS[n][1]} for j, n in enumerate(cl) if n in BAKAR_CLASS]
     S.append({"kind": "metric", "out": out("ycut_classes"), "records": recs, "arms": arms2, "xscale": "linear",
-              "yscale": "linear", "xticks": list(range(len(cl))), "xticklabels": [n.replace(" + ", "+\n").replace(" ", "\n") for n in cl],
+              "yscale": "linear", "xticks": list(range(len(cl))), "xticklabels": [CLASS_SYM[n] for n in cl],
               "xlabel": r"unresolved pairs ($s_{ij}/s<0.01$)", "ylabel": r"$\hat\sigma/\sigma$ in the class",
-              "process": r"$e^+e^-\to u\bar ugg$", "process_loc": "lower left", "legend": "lower left", "room": True,
-              "hline": {"y": 1, "label": None}, "xlim": [-0.6, len(cl) - 0.4], "height": 3.4})
+              "process": r"$e^+e^-\to u\bar ugg$", "process_loc": "upper left", "legend": "lower left", "legend_pt": "min",
+              "hline": {"y": 1, "label": None}, "xlim": [-0.6, len(cl) - 0.4], "ylim": [-1.0, 1.45]})
     # two classes a figure: four panels in a row leave no room for the x axis formula
     for row, names in (("softcoll_doublecoll", cl[4:5] + cl[3:4]), ("triplecoll_doublesoft", cl[5:7]),
                        ("singles", cl[1:3]), ("bulk_other", cl[:1] + cl[7:])):
@@ -848,7 +851,8 @@ def cmd_ycutspecs(a):
         S.append({"kind": "panels", "out": out(f"ycut_delta_{row}"), "records": recs,
                   "arms": {f"a{i}": dict(arms[f"a{i}"], marker=None, line="-") for i in range(len(YCUT_ARMS))},
                   "panels": [{"label": n} for n in names], "xlabel": r"$\Delta=\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$",
-                  "ylabel": "events per bin", "yscale": "log", "xscale": "linear", "process": r"$e^+e^-\to u\bar ugg$"})
+                  "ylabel": "events per bin", "yscale": "log", "xscale": "linear", "process": r"$e^+e^-\to u\bar ugg$",
+                  "process_loc": "lower right", "legend_pt": "min", "ncols": 3})   # the third box holds the legend
     os.makedirs(a.out, exist_ok=True)
     for sp in S:
         json.dump(sp, open(sp["out"] + ".spec.json", "w"), indent=1)
