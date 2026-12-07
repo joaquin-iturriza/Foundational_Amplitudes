@@ -85166,6 +85166,10 @@ entries:
     reset)
   blocks: catalog_case step 10 (the lr driver relaunch on lxplus); the CC part goes ahead
   blocks_steps: *id002
+  links:
+  - decision: D692
+    clause: 'catalog_case comparison: the 8-trial DyHPO per cell dropped'
+    step: 8
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
