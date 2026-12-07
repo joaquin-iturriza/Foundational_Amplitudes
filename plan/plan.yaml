@@ -93202,7 +93202,6 @@ entries:
     '2': step 15 (K_mix read done, level on all three by its bar, finding 2026-12-06; K's next form is decided on step 15's
       K_L read)
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
-    '15': Jean Zay sync of a7fb668f0 (running), then site pick and m15_fill.sh STEP=21 submission (design PASSED)
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -93218,7 +93217,6 @@ entries:
     '3': '2026-12-06T13:17:39+00:00'
     '2': '2026-12-06T14:02:32+00:00'
     '14': '2026-12-06T03:59:26+00:00'
-    '15': '2026-12-07T12:50:50+00:00'
     '19': '2026-12-06T21:07:01+00:00'
   targets:
   - batch: part1_read
