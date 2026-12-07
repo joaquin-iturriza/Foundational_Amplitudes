@@ -90131,6 +90131,11 @@ entries:
     15: 'V/B - U on g g -> t t~ (D860 keeps only V/B and V/B - U; K_L, the only form that won there, is dropped): 15 runs
       at the V/B bests, d4-d8, seeds 42-44 (analysis/loop_r/chunks/lr_m21_vbsu_*.txt), against step 15''s V/B controls, read
       matched.py --step 21. Design, review, submit'
+    16: 'U with the I-operator''s single logs: add sum_I gamma_I ln(mu^2/...) terms (Catani-Seymour I-operator at the pools''
+      convention mu^2 = s_hat, tools/nlo_conventions.py) to U_dl, and test V/B - U_full against V/B - U (double logs only)
+      on u u~ -> d d~, Z Z, Z g, e+e- -> c c~ g at V/B''s HPs, d4-d8, seeds 42-44. The reason the code gives for leaving them
+      out (loop_factor.py:6, ''their scale convention is not fixed by the poles'') does not hold once mu^2 = s_hat is fixed;
+      never tested on data. Joaquin 2026-12-07 asked why they were left out'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -93184,6 +93189,11 @@ entries:
       if:
       - 'V/B - U better than V/B (x < -2 SE): V/B - U is g g -> t t~''s target for step 10'
       - 'level or worse: V/B stays g g -> t t~''s target (K_L dropped by D860)'
+    16:
+      feeds: 'D854: the one-loop target that works'
+      if:
+      - 'V/B - U_full better than V/B - U beyond 2 SE: it replaces U'
+      - 'level: U keeps double logs only, now with a measured reason'
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
