@@ -22284,6 +22284,10 @@ entries:
       the stage-2 NO and UNRESOLVED rules for single-seed bests, compared against arm A''s 3-seed spread. Everything else
       passes as in the first review (check reader @ccede377 reproduced: 0.834 and 0.817 log-flat MSE ratios, 0.75 and 0.669
       deepest-decade ratios; prior search complete).'
+  links:
+  - decision: D715
+    clause: 'sigma_generation: nothing built for now'
+    none: 'scope: nothing built; D845 repeats it'
 - id: pretrain_data_saving
   title: 'pretraining saves target data: dataset-size scaling, fine-tuned against scratch, on the current catalog setup'
   question: 'On the current setup (big catalog, every accumulated optimization, the fixed single-fidelity DyHPO), how much
