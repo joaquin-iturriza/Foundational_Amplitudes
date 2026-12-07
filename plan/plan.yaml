@@ -63601,6 +63601,8 @@ entries:
     35: 'Arm B redesigned: all 10 in-band (5.3e-3..1.14e-2) Jean Zay/CC V100 HETEROSC lrs or the 8 with a stated rule; SPLIT
       = an adjacent gap >10x between sorted val_loss, NO-SPLIT = no adjacent gap >3.7x and max/min within 4.8x, diverged runs
       apart; cost 8-10 x 6.4 h = 52-64 GPU-h confirmed by Joaquin first'
+    36: 'Read the arm B CPU launch check FA-ccin2p3-3e7f9cb1 (sweep_config_zng1_slim_muonly_lrgrid.yaml @30be04837, 20 steps,
+      through the sigma stage): composes, builds, trains, runs the sigma stage and writes a val_loss'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -64178,6 +64180,12 @@ entries:
       if:
       - 'Joaquin confirms the cost: redesign, review, CPU check, submit'
       - 'Joaquin declines: arm A''s result alone is reported; the loss question stays open'
+    36:
+      feeds: whether arm B (the mu-only lr grid answering Joaquin's 'Please check what's wrong with the z+ng lr scan') can
+        go out on his go
+      if:
+      - 'passes: arm B''s only wait is Joaquin''s go on ~70 GPU-h'
+      - 'fails: fix the launch path, recheck with one CPU job'
   owner:
     agent: a395a2b4328a85cdc
     state: working
