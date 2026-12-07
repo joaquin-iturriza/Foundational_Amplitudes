@@ -90258,8 +90258,8 @@ entries:
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
-    '3': detach mimic_timing_read (Jean Zay CPU job 1440324, PENDING at 18:50); then design re-recorded with its numbers and
-      numbered gate bars, re-check by reviewer a033035f21c160944
+    '3': detach mimic_timing_read_cc (CC CPU job 66189393); then design re-recorded with its numbers and numbered gate bars,
+      re-check by reviewer a033035f21c160944
   targets:
   - batch: smoke
     wall_h: 1.0
@@ -91094,7 +91094,7 @@ entries:
       main session.'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
-    '3': '2026-12-07T17:45:42+00:00'
+    '3': '2026-12-07T18:14:21+00:00'
   links:
   - decision: D716
     clause: 'extrap_explain: the 3 W-plus-b probes wait for the relabel'
