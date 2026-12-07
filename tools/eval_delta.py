@@ -10,6 +10,9 @@ Relative run directories (runs/<sweep>/trial_N) are read under the site checkout
 --kit-hard: a KIT run's test role is its file's hard_test strata that carry its target and Born (KIT protocol A's hard
 part), written as one pool in the out dir (kit_hard_pool.npy, with its Born and alpha_s sidecars); preds_test.npz then
 holds them in stratum order and kit_hard_blocks.json lists [stratum, n] in that order.
+--zero-shot: a fine-tune run scored with its parent's weights, loaded by init_model as the fine-tune loaded them (the
+parent's zero-shot on the run's recipe under its parent_shared stats); its val_loss_rebuilt is the run's logged
+"validation before any update (step 0)".
 """
 import argparse, json, os, shutil, sys, traceback
 
@@ -72,7 +75,7 @@ def kit_hard_pool(cfg, out_dir, log_only=False):
     return spec["name"], pool, len(rows)
 
 
-def build(run_dir, out_dir, seed=None, tf32=None, kit_hard=False, whole_test=False):
+def build(run_dir, out_dir, seed=None, tf32=None, kit_hard=False, whole_test=False, zero_shot=False):
     """The run rebuilt through init_model (EMA off, no weights loaded), its statistics asserted against its
     data_stats.json."""
     cfg = OmegaConf.load(os.path.join(run_dir, "config.yaml"))
@@ -81,7 +84,12 @@ def build(run_dir, out_dir, seed=None, tf32=None, kit_hard=False, whole_test=Fal
         cfg.use_mlflow = False; cfg.count_flops = False; cfg.ema = False
         cfg.warm_start_idx = None
         cfg.training.validate_frac = 0; cfg.training.validate_every_n_steps = 1
-        if cfg.get("fine_tune") is not None:
+        if cfg.get("fine_tune") is not None and zero_shot:
+            # the fine-tune's step 0: init_model loads its parent exactly as the fine-tune did (head rows by role,
+            # parent_shared stats from this run's data_stats.json), and no weights of the run itself are loaded
+            assert cfg.fine_tune.get("pretrained_path"), f"{run_dir}: --zero-shot needs a fine-tune run"
+            cfg.fine_tune.pretrained_path = siteconf._expand_str(str(cfg.fine_tune.pretrained_path))
+        elif cfg.get("fine_tune") is not None:
             cfg.fine_tune.pretrained_path = None
             cfg.fine_tune.reset_output_head = False
         cfg.evaluation.save_predictions = True
@@ -176,9 +184,9 @@ def build(run_dir, out_dir, seed=None, tf32=None, kit_hard=False, whole_test=Fal
     return exp, cfg
 
 
-def one(run_dir, out_dir, seed=None, tf32=None, kit_hard=False, whole_test=False):
-    exp, cfg = build(run_dir, out_dir, seed, tf32, kit_hard, whole_test)
-    ema_applied = load_best_weights(exp.model, run_dir)
+def one(run_dir, out_dir, seed=None, tf32=None, kit_hard=False, whole_test=False, zero_shot=False):
+    exp, cfg = build(run_dir, out_dir, seed, tf32, kit_hard, whole_test, zero_shot)
+    ema_applied = None if zero_shot else load_best_weights(exp.model, run_dir)
     exp.model.to(exp.device, dtype=exp.dtype).eval()
     exp.ema, exp.train_sampler = None, None
     exp.val_loss, exp.val_loss_no_reg, exp.val_mse = [], [], []
@@ -200,7 +208,7 @@ def one(run_dir, out_dir, seed=None, tf32=None, kit_hard=False, whole_test=False
                 np.savez_compressed(os.path.join(out_dir, f"sigma_{role}.npz"), pred=pr, truth=tr, sigma=sg)
     if exp._train_stand_in and os.path.exists(os.path.join(out_dir, "preds_train.npz")):
         os.remove(os.path.join(out_dir, "preds_train.npz"))   # val events under the train name: not a train read
-    rec = {"run_dir": run_dir, "out_dir": out_dir, "train_pool_missing": exp._train_stand_in, "val_loss_rebuilt": exp.val_loss_no_reg[-1], "val_total_rebuilt": (exp.val_total[-1] if getattr(exp, "val_total", None) else None), "ema_applied": ema_applied,
+    rec = {"run_dir": run_dir, "out_dir": out_dir, "train_pool_missing": exp._train_stand_in, "val_loss_rebuilt": exp.val_loss_no_reg[-1], "val_total_rebuilt": (exp.val_total[-1] if getattr(exp, "val_total", None) else None), "ema_applied": ema_applied, "zero_shot": zero_shot,
            "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
            "tf32": bool(torch.backends.cuda.matmul.allow_tf32),
            "files": sorted(f for f in os.listdir(out_dir) if f.startswith("preds_"))}
@@ -216,6 +224,9 @@ def main():
     ap.add_argument("--kit-hard", action="store_true", help="test role = the KIT file's hard_test strata (docstring)")
     ap.add_argument("--whole-test", action="store_true",
                     help="lift data.eval_subsample: score the recipe's whole test role (two-loop u u~ g g: 20000, not 10000)")
+    ap.add_argument("--zero-shot", action="store_true",
+                    help="a fine-tune run scored with its parent's weights as the fine-tune loaded them (its step 0), "
+                         "written to <tag>_zs")
     ap.add_argument("--list", help="a file of run directories, one per line (long lists hang the login shell)")
     ap.add_argument("run_dirs", nargs="*")
     a = ap.parse_args()
@@ -227,7 +238,8 @@ def main():
         # 65069859, its 13th run), while one run alone peaks at 0.8 GB
         import subprocess
         extra = (["--seed", str(a.seed)] if a.seed is not None else []) + (["--tf32", a.tf32] if a.tf32 else []) \
-            + (["--kit-hard"] if a.kit_hard else []) + (["--whole-test"] if a.whole_test else [])
+            + (["--kit-hard"] if a.kit_hard else []) + (["--whole-test"] if a.whole_test else []) \
+            + (["--zero-shot"] if a.zero_shot else [])
         bad = [rd for rd in a.run_dirs if subprocess.call([sys.executable, os.path.abspath(__file__), "--out-dir",
                                                            a.out_dir, *extra, rd]) != 0]
         print(f"EVAL_DELTA_DONE {len(a.run_dirs) - len(bad)}/{len(a.run_dirs)}", flush=True)
@@ -238,9 +250,9 @@ def main():
         rd = os.path.normpath(rd)
         tag = "__".join(rd.split(os.sep)[-2:])
         try:
-            sfx = (f"_seed{a.seed}" if a.seed is not None else "") + (f"_tf32{a.tf32}" if a.tf32 else "")
+            sfx = (f"_seed{a.seed}" if a.seed is not None else "") + (f"_tf32{a.tf32}" if a.tf32 else "") + ("_zs" if a.zero_shot else "")
             one(rd, os.path.join(a.out_dir, tag + sfx), a.seed, None if a.tf32 is None else a.tf32 == "on", a.kit_hard,
-                a.whole_test)
+                a.whole_test, a.zero_shot)
         except Exception:
             traceback.print_exc()
             print("EVAL_DELTA_FAIL " + json.dumps({"run_dir": rd}), flush=True)
