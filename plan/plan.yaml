@@ -95348,3 +95348,6 @@ entries:
   - decision: D825
     clause: Jean Zay included
     none: 'budget rule, applied: loop_r ask withdrawn under D824/D825 (finding 2026-12-06 03:35), d8a7ea3cb'
+  - decision: D828
+    clause: and the one-loop transfer study (2->2 pretrain -> u u~ -> d d~ g) redone on the new target
+    step: 9
