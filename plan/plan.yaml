@@ -89724,14 +89724,16 @@ entries:
   match: zz_guard_*
   evidence:
     runs: []
-    commit: e84d366bc
+    commit: 6b171a191
     paths:
     - .claude/hooks/plot_script_guard.py
     - .claude/hooks/relay_check.py
+    - sweep/drive.py
     - tests/test_brief_guard_words.py
     - tests/test_budget_range.py
     - tests/test_carried_scope.py
     - tests/test_heard_mapping.py
+    - tests/test_placement_driver_pick.py
     - tests/test_plan_ask_no_search_refusal.py
     - tests/test_plot_tool.py
     - tests/test_relay_check.py
