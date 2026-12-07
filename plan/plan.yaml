@@ -31410,6 +31410,17 @@ entries:
       on V/B = T + O with an alignment assert (merged 471265159 from kit_sub a9728a3c5, repo review PASS); K_L needs no change.
       Design passed after one FIX (staged: one run per arm at trial_1860''s lr 0.0205846, search only if worse; six arms in
       the read incl. slim R trial_1860 and loop_r step 11''s V/(BK)). Next: two CPU launch checks, then stage 1.'
+  - at: '2026-12-07T03:12:22+00:00'
+    text: '2026-12-07 ~05:10 (owner ae061243354a318f5) step 28: parent Q FA-jeanzay-b98fa237 COMPLETED (DATASAVING_PARENT_DONE
+      rc=0, sigma stage done 03:44; best val_loss_no_reg about -7.639, site logs). Its fine-tunes submitted on Jean Zay per
+      site pick (JZ 2 jobs ~1.5 h; CC wait 6.6 h; lxplus excluded, checkout dirty): u u~ g FA-jeanzay-7d295d72, u u~ g g FA-jeanzay-bc28e710
+      (scripts/job_kit.sh kit_ee_<p>__me2 100000 1831 A_ft training.lr=1.114e-2 tag=final_slim_heldoutqqg, KIT_PARENT=runs/data_saving/dsave_parent_finale_kitqqg_final2,
+      KIT_SELECT=config, --time 01:30:00, @13b96768c), target 0.5 h. Parent T FA-jeanzay-fea9296d FAILED at data load 00:38
+      after composing 7 of 1411 smix train pools: OSError ''Not enough free space to write 24800000 bytes'' in mix_compose.ensure_composed
+      np.save (log read whole); mix_compose.compose_dir wrote to the job''s TMPDIR (node-local on the JZ GPU node), JZ WORK/STORE
+      quotas far from full (idr_quota_user). Fix @985e06284: compose_dir takes JOBSCRATCH (JZ per-job dir on fsn1, 479 TB
+      free, removed at job end) before TMPDIR; tests/test_compose_dir.py. T resubmitted with the same tag kittt_final2 once
+      a JZ CPU job confirms compose_dir resolves to JOBSCRATCH.'
   step_waits:
     '28': FA-jeanzay-b98fa237 FA-jeanzay-fea9296d
     '29': FA-jeanzay-5b1a41c4 FA-jeanzay-4edf5941
