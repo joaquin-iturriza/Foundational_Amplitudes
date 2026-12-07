@@ -74246,6 +74246,9 @@ entries:
     clause: preproc_settle
     none: answered the step-16 ask (Maitre + R arm); superseded the same night by D677 'No, drop maitre + R', which dropped
       step 16
+  - decision: D677
+    clause: nothing else of preproc_settle held
+    none: 'step 16 dropped: preproc_settle''s next steps no longer hold it (18-32)'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
