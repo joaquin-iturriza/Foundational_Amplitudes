@@ -144,7 +144,7 @@ def delta(ps, spec, recs):
     if spec.get("abs"):   # linear y: an empty bin is drawn on the axis, each arm one continuous line
         a.set_xscale("log")
         E = [x for d in recs for x in (d["edges"][0], d["edges"][-1])]
-        a.set_xlim(min(E), max(E))   # to the edges: the log margin past 17 decades put a 10^-20 tick off the canvas
+        a.set_xlim(min(E) / 1.26, max(E) * 1.26)   # the edges plus 0.1 decade: a wider log margin put a 10^-20 tick off the canvas, none a 10^0 edge tick
         a.set_xlabel("$|" + sym.replace("=", "|=|", 1) + "|$" if "=" in sym else "$|" + sym + "|$")
         a.set_ylabel(r"$\frac{1}{N}\,dN/d\log_{10}|\Delta|$")
         a.set_ylim(0, 1.05 * max(max(np.asarray(d["counts"], float) / sum(d["counts"]) / np.diff(np.log10(d["edges"])))
