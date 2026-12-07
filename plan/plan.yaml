@@ -95418,3 +95418,6 @@ entries:
   - decision: D839
     clause: 'later the V/(BK) arm of loop_r): run at the short training lengths first'
     done: 6b9a928f4
+  - decision: D839
+    clause: lr searches (MSE arm of loop_transfer_uudd
+    done: 6b9a928f4
