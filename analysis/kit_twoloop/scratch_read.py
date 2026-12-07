@@ -193,6 +193,8 @@ def transfer(key="med_abs_ln"):
                      "yerr": [med - lo, hi - med]})
     print("FLOOR " + json.dumps({"floor": fl, "first_D_reaching": reach}))
     above = [float(np.median(list(v.values()))) / fl for (p, _, _), v in C.items() if p == "gghh"]
+    Dh = max(D for (p, _, D) in C if p == "gghh")
+    above_top = [float(np.median(list(v.values()))) / fl for (p, _, D), v in C.items() if p == "gghh" and D == Dh]
     recs += [{"panel": 3, "arm": "floor", "x": D, "y": fl} for D in sorted({D for (p, _, D) in C if p == "gghh"})]
     arms = {a: dict(st, key=True) for a, st in ARMS.items() if any(r["arm"] == a for r in recs)}   # each arm's points joined, as the one-loop study's
     med = key == "med_abs_ln"
@@ -213,7 +215,8 @@ def transfer(key="med_abs_ln"):
     open(os.path.join(OUT, name + ".caption.txt"), "w").write(caption_transfer(
         {"n": {p: v[0] for p, v in ns.items()}, "D": {p: sorted({D for (q, _, D) in C if q == p}) for p in STEM},
          "steps": steps_by_D(C)[0], "trials": steps_by_D(C)[1], "seeds": seeds, "factor": [min(fs), max(fs)],
-         "key": key, "above": [min(above), max(above)]}) + "\n")
+         "key": key, "above": [min(above), max(above)],
+         "above_top": [min(above_top), max(above_top)], "Dh": Dh}) + "\n")
     sys.stdout.flush()   # execv drops unflushed output
     os.execv(sys.executable, [sys.executable, os.path.join(ROOT, "tools", "plot.py"), path])
 
@@ -253,9 +256,10 @@ def caption_transfer(f):
             f"differs between D_train values. For u u~ g g the from-scratch seed-42 runs used reduced-precision (TF32) "
             f"matmuls; every other run is full precision. "
             f"{legend_text()} {fl}, epsilon_i the relative MC error KIT quotes for test point i and z_i a standard "
-            f"normal draw, the error a perfect model would show against KIT's noisy values. In g g -> H H every arm sits "
-            f"{f['above'][0]:.1f} to {f['above'][1]:.1f} times above that line at every D_train, so KIT's Monte Carlo "
-            f"uncertainty on the true values alone produces most of the error and no arm can improve much there."
+            f"normal draw, the error a perfect model would show against KIT's noisy values. In g g -> H H, at the largest "
+            f"D_train = {f['Dh']} every arm sits {f['above_top'][0]:.1f} to {f['above_top'][1]:.1f} times above that "
+            f"line ({f['above'][0]:.1f} to {f['above'][1]:.1f} times over all D_train): KIT's Monte Carlo uncertainty on "
+            f"the true values alone produces most of that error, so no arm can improve much there."
             + (f" {CHANGE} {DODGE_CHANGE}" if med else " New figure, the MSE version of the median-error figure.")
             + (" Second change: each panel now has its own y range (all four shared one before, which flattened g g -> H H), "
                "and the legend moved from the g g -> H H panel to the q q~ -> t t~ panel." if med else ""))
