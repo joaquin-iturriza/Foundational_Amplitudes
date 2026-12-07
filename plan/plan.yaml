@@ -93316,6 +93316,48 @@ entries:
     sources: 2 SE bar <- the measured noise of step 16's paired reads at these cells, SE 0.096 (d d~), 0.156 (Z g), 0.125
       (c c~ g), 0.361 (Z Z), matched_step16*.json; 100 GPU-h cap <- D824, D825; scope <- D854 and Joaquin's words 'Why would
       U leave the single logs out? what's the reason to do that??'; V/B - U kept <- D860; TF32 off <- D829
+  - at: '2026-12-07T13:13:19+00:00'
+    question: 'Step 22 rev 2 (repo-reviewer: Z Z not run; plan loop_r step 16; Joaquin 2026-12-07 on U: ''Why would U leave
+      the single logs out? what''s the reason to do that??''): does V/B - U_full, U_full = U + U_sl with U_sl = sum_{I !=
+      J} <T_I.T_J>/B * gamma_I/C_I * ln(s_hat/|s_IJ|) (the Catani-Seymour I-operator''s single logs at the pools'' mu^2 =
+      s_hat, tools/nlo_conventions.py knob 3; loop_factor.py single_logs, test_single_logs_complete_the_ioperator: U_dl +
+      U_sl equals limits.u_ioperator''s whole -<I>_0/B up to a per-process constant), beat V/B - U (double logs only, step
+      16) on u u~ -> d d~, u u~ -> Z g and e+e- -> c c~ g at the V/B search bests (u u~ -> Z Z answered without training:
+      U_sl = 0 there, so V/B - U_full is step 16''s V/B - U to the bit), d4-d8, seeds 42-44?'
+    prior: 'Step 16 (matched_step16*.json @3bde01c38): V/B - U against V/B at these cells, bulk paired x: d d~ -0.311 SE 0.096,
+      Z Z +0.583 SE 0.361 (level by step 20 at its own bests), Z g -0.686 SE 0.156, c c~ g -0.750 SE 0.125. Part 1 (limits.py
+      u_variants) read the whole I-operator against U_dl on truth only and left the single logs out on the docstring''s reason
+      ''a convention the poles do not fix'', which mu^2 = s_hat fixes; never trained. Searched docs/results.tex (''single
+      log'', ''gamma_I'', ''u_variants'': only the KIT Sudakov single log kappa at results.tex:13849, another quantity), plan
+      loop_r (only step 16 itself), site decisions (D854, D860): no single-log training run.'
+    measure: 'Primary: x = ln(med_Ufull/med_U) of med|ln(|V|_pred/|V|_true)| over the bulk test events per (D, seed) pair,
+      D = d4..d8, seeds 42-44, 15 pairs per pool (3 pools); mean and SE sd/sqrt(15) (matched.py read --step 22 / 22s, pair
+      vbsuf_vs_vbsu). Beside it: vbsuf against V/B, per-region errors (min s_IJ/s, sqrt(s_hat), x_g on Z g), MSE(ln|V|). Checkpoint
+      on val_loss_no_reg.'
+    check: 'Truth read kterms.py singlelogs (data/kterms_singlelogs.json, 5000 test rows per pool): (q84-q16)/2 of the target
+      V/B - U -> V/B - U_full: d d~ 2.561 +- 0.037 -> 2.327 +- 0.037 (narrower), c c~ g 3.709 +- 0.059 -> 3.062 +- 0.061 (narrower),
+      Z g 1.239 +- 0.047 -> 3.034 +- 0.074 (2.4x wider), Z Z 1.335 -> 1.335 (U_sl = 0 identically: its only massless coloured
+      pair is the beams, s_12 = s_hat, ln = 0). The change moves the target''s spread by 9-145% on three pools, far above
+      its bootstrap error; step 16''s paired reads at the same cells resolved a target change at 2 SE (0.19-0.31) on d d~,
+      Z g, c c~ g. Launch path: the 45 run lines lr_m22*_vbsuf_* differ from step 16''s lr_m16*_vbsu_* only by data.target_loop_factor_single_logs=true
+      (checked line by line); a CPU launch-path check (m16_cpucheck.sh on d d~ d4 and Z g d4: config, build, forward/backward,
+      eval_delta, sub_check.py now asserting the run''s offset equals loop_factor''s U recomputed with the run''s flags) runs
+      before submission.'
+    fixed: 'Everything of step 16''s vbsu lines but the flag: the V/B bests per D (vb_widened_bests.json for d d~ and Z Z;
+      lr_kfac V/B search bests for Z g and c c~ g), steps 2816/4576/8000/16000/16000, D_train, pools, HETEROSC, float32, TF32
+      off (D829), forward on, soft x0 = 0.7, diagram_skip_loop_lines=false where step 16 had it.'
+    control: 'Primary: step 16''s V/B - U runs lr_m16_vbsu_* (d d~) and lr_m16s_vbsu_* (Z g, c c~ g), same HPs and seeds;
+      secondary: step 16''s V/B controls (lr_m5_vb / lr_m2t_vb / lr_m15c_vb, lr_m3t_vb / lr_m15s_vb).'
+    seeds: 42, 43, 44 per D, as the controls
+    outcome: 'Per pool: YES when mean x < -2 SE (U_full replaces U in V/B - U for that pool''s family in step 10), NO when
+      > +2 SE (U stays double logs only there; the single logs reported as tested and worse, with the truth spread), else
+      level (U stays as it is, the simpler form). Truth predicts better on d d~ and c c~ g, worse on Z g. Z Z: identical target,
+      not run. Cost: 45 runs at 3 x 3 x (0.1+0.15+0.25+0.45+0.45) = 12.6 GPU-h plus 45 evals 2.25: ~15 GPU-h, under D824/D825''s
+      100 GPU-h per task. Layout: one wave at the width site pick FA --jobs 90 (45 runs + 45 evals) offers, runs and evals
+      chained afterok (m15_fill.sh STEP=22), limits 20/25/35/50/50 min per D as steps 16/21; disk < 0.5 GB.'
+    sources: 2 SE bar <- the measured noise of step 16's paired reads at these cells, SE 0.096 (d d~), 0.156 (Z g), 0.125
+      (c c~ g), matched_step16*.json; 100 GPU-h cap <- D824, D825; scope <- D854 and Joaquin's words 'Why would U leave the
+      single logs out? what's the reason to do that??'; V/B - U kept <- D860; TF32 off <- D829
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
