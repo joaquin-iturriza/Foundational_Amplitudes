@@ -134,12 +134,12 @@ YL = r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true
 # definitions: heldout_twins.json (make_heldout_twins.py), H1 / H2 / H2p5 / H5 (select_catalog_v4.py 'why' texts),
 # H7E (sqrt(s_hat) 6-20 TeV, gen_catalog_v4.py) and H7c (pT >= 30 GeV, make_catalog_v3_recipes.py); "\n" breaks a
 # scatter panel's label (the box figure's tick labels are one line)
-NAMES = {"interp": "relabelled process of\nDaniel's training\n(interpolation)",
-         "dan_new": "unseen process of\nDaniel's held-out set",
-         "legs": r"unseen $2\to4$ or" + "\n" + r"$2\to5$ process",
-         "loop": "one loop of\nan unseen tree",
-         "hard": "trained process at\n" + r"$\sqrt{\hat s}=6$-$20$ TeV" + "\n" + r"or $p_T>30$ GeV",
-         "newcomb": "new combination of\ntrained particles"}
+NAMES = {"interp": "relabels",
+         "dan_new": "Daniel's held-out",
+         "legs": r"$2\to4$, $2\to5$",
+         "loop": "one loop",
+         "hard": r"$\sqrt{\hat s}\in[6,20]$ TeV, $p_T\geq30$ GeV",
+         "newcomb": "new combinations"}
 
 
 def draw(per_probe, figs):
