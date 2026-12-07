@@ -73709,6 +73709,15 @@ entries:
       a Z+4g cost that goes to Joaquin first). Test scoring of the new best and the n=4 curve read relaunched (detach zng4_slim_final_read).
       Figure scripts @4d00f0956: D749 single runs out of zng_lr_curves (Joaquin 2026-12-07 ''too much''), prelim labels LLoCa
       / L-GATr slim, y range from data with room for the legend.'
+  - at: '2026-12-07T14:11:20+00:00'
+    text: '2026-12-07 15:15. Slim Z+4g lr search extended one decade up (design PASS after one FIX: outcomes MOVED <1.43e-5
+      / BRACKETED two trials above 2.27e-2 each >8.2e-5 or diverged / FLAT, bar 2.4x = largest same-setup scatter), config
+      @86626f581, driver detach zng4_slim_lr_up (24 trials, 8 new). site pick FA --jobs 3 --hours 8.5 at 15:07: Jean Zay probes
+      timed out twice (v100, a100), lxplus ''not deployed'' (site env lxplus FA relaunched as detach lxplus_env), CC 1 at
+      once, batch done ~47 h against the 30 h target (1.6x). The zng4 curves gap: 15 Jean Zay result jsons (Z+1g LLoCa 2,
+      Z+2g LLoCa 2, Z+4g LLoCa 11) were moved to STORE sweeps_archive on 2026-12-06 and kit_curves dropped them silently (fixed
+      @10c5b97e2: it now names missing ones); restore CPU job ccj_666c489e5271 pending on Jean Zay prepost. Final scoring:
+      slim Z+4g 2.27e-2 best med|ln ratio| 4.74e-4 (the 8.04e-3 trial gave 4.48e-4).'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
