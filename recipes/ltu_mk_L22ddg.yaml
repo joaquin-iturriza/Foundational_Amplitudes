@@ -1,0 +1,14 @@
+# plan loop_transfer_uudd step 40 (D844 'We need to understand why nothing is transfering here in this example'): the
+# one-loop 2 -> 2 parent's pools (recipes/ltu_mk_L22.yaml, unchanged) plus the one-loop e+e- -> d d~ g pool
+# (recipes/ltu_eeddg_pools.yaml, built 2026-12-07, FA-ccin2p3-17c4814b): the soft- and collinear-gluon one-loop
+# structure of the target u u~ -> d d~ g on a cheaper process. The 2 -> 2 pools are unshaped one-loop pools (no
+# virt_mixture: sqrt(s) uniform, RAMBO); ee_ddg_nlo keeps its own entry sampling, the mixture (virt_mixture, _smix) as
+# the target's pool, so the loader reads the pool that was built.
+sampling: {mode: mixture}
+processes:
+  - {name: ee_uu_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ddbar_qcdborn_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ZZ_nlo, sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ttbar_qcdborn_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: gg_ttbar_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: ee_ddg_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000, sampling: {mode: mixture, virt_mixture: true}}

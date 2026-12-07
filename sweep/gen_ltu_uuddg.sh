@@ -8,6 +8,8 @@
 #                                               # (D829), short lengths only (D836: d4-d6), families *msesrch
 #   bash sweep/gen_ltu_uuddg.sh --mse-search --no-llrd   # D844 (why nothing transfers): the MSE fine-tune search without
 #                                               # layer-wise lr decay (fine_tune.layer_decay 1.0), d4-d5, family *mseNoLLRDsrch
+#   bash sweep/gen_ltu_uuddg.sh --mse-search --parent-ddg   # step 40 (D844): the MSE fine-tune search from the parent with
+#                                               # one-loop e+e- -> d d~ g added (ltu_pre_vb_L22ddg), d4-d6, family *ftLddgvbmsesrch
 cd "$(dirname "$0")/.."
 if [[ " $* " == *" --mse-search "* ]]; then
   set -- $(printf '%s\n' "$@" | grep -vx -- --mse-search) --batch-search
@@ -24,6 +26,12 @@ G="python3 sweep/gen_transfer_pilot.py --canonical --bw-off --probes $P"
 if [[ " $* " == *" --no-llrd "* ]]; then
   set -- $(printf '%s\n' "$@" | grep -vx -- --no-llrd)
   $G --ft "$FT" --parent-offshell auto "${VB[@]}" "${M[@]}" --set fine_tune.layer_decay=1.0 --family ltumk_shstd_ftLvbmseNoLLRD$S --ks 4,5 "$@"
+  exit
+fi
+if [[ " $* " == *" --parent-ddg "* ]]; then
+  set -- $(printf '%s\n' "$@" | grep -vx -- --parent-ddg)
+  FT='${PROJECT_DIR}/runs/ltu_pre_vb_L22ddg/trial_0000/models/model_run0_best.pt'
+  $G --ft "$FT" --parent-offshell auto "${VB[@]}" "${M[@]}" --family ltumk_shstd_ftLddgvbmse$S --ks 4,5,6 "$@"
   exit
 fi
 if [[ -n "$MSE" ]]; then
