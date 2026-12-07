@@ -94261,6 +94261,16 @@ entries:
       worse at d6, where step 16''s run at the V/B HPs (lr 0.0021, batch 31) read 0.0008 and the search picked lr 0.0177,
       batch 125). Search bests at d5/d6 at 0.99/0.95 of the ln-lr window. Outcome: the line dropped on Z g; V/B - U (step
       16: 2.0x better than V/B) stays Z g''s target. Figure analysis/loop_r/figs/m20s_med_vs_D_uubar_Zg_nlo.png.'
+  - at: '2026-12-07T13:21:00+00:00'
+    text: '2026-12-07 ~15:20 CET (owner a7152c7fe46d6889c). Step 16 (single logs): loop_factor single_logs @d656288c0, U_sl
+      = sum_{I!=J} <T_I.T_J>/B gamma_I/C_I ln(s_hat/|s_IJ|) (mu^2 = s_hat), test_single_logs_complete_the_ioperator (U_dl
+      + U_sl = limits.u_ioperator up to a constant). Truth read kterms.py singlelogs (data/kterms_singlelogs.json, 5000 test
+      rows): (q84-q16)/2 of V/B - U -> V/B - U_full: d d~ 2.561 -> 2.327, c c~ g 3.709 -> 3.062, Z g 1.239 -> 3.034, Z Z unchanged
+      (U_sl = 0: only the beams are coloured, s_12 = s_hat). OLS slope of V/B - U on U_sl: d d~ 0.48, c c~ g 0.55, Z g -0.70
+      (expected 1; univariate, confounded by the non-universal remainder). Design rev 2 (Z Z not run, repo-reviewer) PASSED;
+      45 run lines lr_m22*_vbsuf_*; CPU launch checks FA-jeanzay-1c0f14eb (d d~ d4), FA-jeanzay-5ea94e32 (Z g d4); on their
+      pass submit the 45 runs + evals with STEP=22 GLOBS=''analysis/loop_r/chunks/lr_m22*_vbsuf_*.txt'' m15_fill.sh jeanzay
+      (after site pick FA --jobs 90), wait on the evals, read matched.py --step 22/22s.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
