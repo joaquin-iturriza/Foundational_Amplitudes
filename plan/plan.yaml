@@ -81597,6 +81597,9 @@ entries:
   - decision: D760
     clause: lr searched at 16000 plus seeds 43/44 and the parent-seed control
     done: 467a4cf36
+  - decision: D760
+    clause: ~166 GPU-h
+    done: 467a4cf36
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
