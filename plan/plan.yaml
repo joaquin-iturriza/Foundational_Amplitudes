@@ -88995,6 +88995,10 @@ entries:
     4: 'Replicate check (13ab78035): truth on R2 against every candidate refitted on a disjoint half of its val events; resolution
       = median |D - D_replicate| over the 10 closest; P_true stable across replicates; k=16 and k=64 on the 3 hard probes
       (ccj_f9ddc001ea00, ccj_5c858ce3b731, detach mimic_rep_check)'
+    5: 'Binned check: per-observable profiles of the amplitude shape (bin means of ln(|M|^2 s^(n-2)) in 20 equal-population
+      bins of each of sum m_f/sqrt(s), ln y_min, ln t_min) and a noise-debiased squared distance D2 (variance of the level-removed
+      mean difference minus both profiles'' squared errors, weighted by the probe''s events per bin); replicate on disjoint
+      halves as in step 4; same 3 hard probes; copy control now an independent half of the second candidate''s events'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -89116,6 +89120,13 @@ entries:
         that k with these bars, reviewer a033035f21c160944, then the six group jobs'
       - 'P_true unstable or gaps within the resolution at both k: the kNN projection is dropped for a binned per-observable
         shape distance (mimic_kin''s TV at matched momenta), designed next'
+    5:
+      feeds: can the mimicking measure resolve which pretraining process is closest (step 3's gate)
+      if:
+      - 'P_true same in both replicates on every hard probe and the rank-0/1 gap above the resolution: re-record step 3''s
+        design on D2 with these bars, reviewer a033035f21c160944, then the six group jobs'
+      - 'unstable again: the measure cannot rank single processes at 4000 events; rank families (closest process class) or
+        report the closest set within the resolution, asked as a design change'
   owner:
     agent: a96bc1e12d82dbc3b
     state: working
