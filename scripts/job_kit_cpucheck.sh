@@ -31,10 +31,11 @@ case "$CHECK" in
   ftsu) P=; K=dsave_parent_heldout_kittt_final4
        F="kit_ee_tt__virt_finite 2000 2 A_ft data.target_over_born=true data.target_over_born_tree_r=true data.target_loop_subtract=U fine_tune.target_switch=vbsu"
        T=zz_cpucheck_ftsw_vbsu${CHECK_RETRY:+_r$CHECK_RETRY}; NOSC= ;;
+  # B: (sigma stage cut to 2 steps as in Q: FA-ccin2p3-8290bb05's 250-step stage ran ~40 s/step on CPU)
   # B: one protocol-B continuation from KIT_FROM (a protocol-A run dir) on a few events, scoring on (kit_benchmark step 29's B pairs)
   B)   [ -n "$KIT_FROM" ] || { echo "CHECK=B needs KIT_FROM=<protocol A run dir>"; exit 2; }
        exec env KIT_SELECT=config KIT_NVAL=2000 KIT_NTEST=2000 bash scripts/job_kit.sh kit_ee_tt__virt_finite 2000 2 B \
-         training.batchsize=64 evaluation.batchsize=256 evaluation.train_subsample=500 tag=zz_cpucheck_B${CHECK_RETRY:+_r$CHECK_RETRY}_$(basename "$KIT_FROM") ;;
+         training.batchsize=64 evaluation.batchsize=256 evaluation.train_subsample=500 training.heterosc_sigma_stage_steps=2 training.heterosc_sigma_stage_validations=1 tag=zz_cpucheck_B${CHECK_RETRY:+_r$CHECK_RETRY}_$(basename "$KIT_FROM") ;;
   *) echo "CHECK=tt|qqg|ttsu|ftsu|B"; exit 2 ;;
 esac
 # a parent that already passed its stage (its best model saved) is reused: only the fine-tune is checked again
