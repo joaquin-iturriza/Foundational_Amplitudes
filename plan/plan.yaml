@@ -28638,10 +28638,6 @@ entries:
       ending clean, fine-tune KIT t t~ virtual finite from it (scripts/job_kit.sh kit_ee_tt__virt_finite 100000 1831 A_ft
       training.lr=1.114e-2 tag=final_slim_heldouttt, KIT_PARENT=that dir, KIT_SELECT=config, --time 01:30:00) under step 28''s
       passed design, then read against hp1986''s kept scores'
-    31: 'Step 29 protocol-B pairs (design passed 2026-12-07): on CPU checks FA-jeanzay-552ebc75 (T_U) and FA-jeanzay-d429c358
-      (K_L) passing (KIT_DONE rc=0; T_U offset line; K_L target_loop_line c -6.473 a 1.246 in training equal to the scoring
-      rebuild), submit B and B_bulk from each stage-1 run (job_kit.sh kit_ee_tt__virt_finite 100000 3000 B|B_bulk, KIT_FROM=runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_<vbsu|vbkl>_lr1860,
-      KIT_SELECT=config, tag final_slimB_<arm>, --time 02:00:00), 4 jobs per site pick, target 0.5 h; read by kit_zoom versus'
     32: 'Step 30''s NO branch (step 28''s passed design): the t t~ fine-tune lr''s 8-trial lr-only DyHPO search (sweep/drive.py,
       lr_law fine-tune d_train 1e5, 1831 steps, KIT_PARENT=dsave_parent_heldout_kittt_final4, as the Maitre references were
       searched), its design recorded and reviewed, then read again against the same references'
@@ -31566,7 +31562,6 @@ entries:
       PASS), CPU check FA-jeanzay-7bc06271 (CHECK=ftsu) submitted; old parent-variant check e325c61f scancelled.'
   step_waits:
     '30': step 32's search (detach kit_final_ft_tt)
-    '31': FA-jeanzay-cd779dea FA-jeanzay-df06be04 FA-jeanzay-5877c1b8 FA-jeanzay-467542e4
     '25': FA-jeanzay-cd779dea FA-jeanzay-df06be04 FA-jeanzay-5877c1b8 FA-jeanzay-467542e4 (step 31 feeds the write-up; step
       30 waits on its lr search)
     '32': detach kit_final_ft_tt (sweep/drive.py driver pid 3144837, 8 trials on Jean Zay)
@@ -39791,11 +39786,6 @@ entries:
       if:
       - 'parent clean: submit the fine-tune'
       - 'parent broke: read its log, fix, resubmit'
-    31:
-      feeds: 'D786: which loop_r target is the final setup''s t t~ virtual target, protocol B beside A'
-      if:
-      - 'checks pass: submit the 4 B jobs'
-      - 'a check fails: fix the launch path (K_L line frozen from the parent), re-check'
     32:
       feeds: 'D786: is the final setup still good on the benchmark''s fine-tuning tests (t t~)'
       if:
