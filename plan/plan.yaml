@@ -91128,6 +91128,9 @@ entries:
   - decision: D849
     clause: test or tool fix with a replay test counts as the fix
     done: 8dbb7e48b
+  - decision: D850
+    clause: 'guardrails: site sync with --allow-dirty when other agents have uncommitted files'
+    none: applied in .claude/context/fa-sites-and-paths.txt line 38 (working tree, not yet committed)
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
