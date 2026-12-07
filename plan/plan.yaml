@@ -75301,6 +75301,12 @@ entries:
       has no result file and no mu-MSE curve (per_process_metrics.json has no MSE key; out_0.log prints MSE (prepd) only at
       the end), so the mu-MSE branch could never fire; also 0.628 vs 0.624 used inconsistently'
     at: '2026-12-07T16:43:01+00:00'
+  - tried: 'Step 32 (step-41 repair) design revision 2 (2026-12-07 21:37 UTC): rerun the ten D820 u u~ -> d d~ g NLL searches
+      with the propagator input (*propsrch configs @b68a78e55), d8 at 16 trials in [c/10,10c] from the start'
+    why: 'design-reviewer FIX: D820''s outcome rules (c) (best in the 10% edge zone of the log-lr window -> +8 trials over
+      [c/10,10c], D791/D792) and (d) (collapse -> Joaquin with the curve) were dropped for d4-d7, and d8 was searched differently
+      from D820 (which ran 8 in [c/3,3c] and widened only on an edge best)'
+    at: '2026-12-07T21:43:28+00:00'
   asks:
   - ask: 'GPU budget: 158 GPU-h above 30 with no decision covering it. Joaquin, MK''s loop setup is ready to run. Base, as
       he set it, 84 GPU-h: 3 pretrainings T, T+L1, T+L2 (1 run each, 8.5 GPU-h) and, on the one-loop u u~ -> d d~ and u u~
