@@ -81801,6 +81801,9 @@ entries:
   - decision: D831
     clause: 'loop_transfer_uudd: u u~ -> d d~ g'
     done: 2e70b2e67
+  - decision: D831
+    clause: once (one run per cell)
+    done: 2e70b2e67
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
