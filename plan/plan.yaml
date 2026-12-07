@@ -89036,6 +89036,12 @@ entries:
       WZ 2.4952, WW 2.085, sm UFO widths, MT 173)'
     why: none reproduces any _smix pool; the medians are unchanged across the variants
     at: '2026-12-01T19:41:18+00:00'
+  - tried: mimic measure ranking with the two-halves noise floor as its yardstick, kNN k=16 (ccj_0bb03c6807d5), k=64 (ccj_8af35dfe9a32),
+      k=256 (ccj_0b30f665df96 OUT_OF_MEMORY at 2 GB, 7:36) on the 3 hard probes
+    why: 'noise floor D(t1,t2) 0.42-0.53 at k=16, 0.20-0.25 at k=64, always above the truth''s top-10 D spread (0.04-0.06
+      at k=64) and the rank-0/1 gaps (0.007-0.023); base ranks k=16: 4, 11; k=64: 17 (dguwm 20 TeV, gap 0.095), 0 (dguwm c30,
+      gap 0.013); agvevex base is no candidate. The noise floor is an offset added to every D, not the ranking''s resolution'
+    at: '2026-12-07T19:05:51+00:00'
   asks:
   - ask: 'Scope: more seeds than the copy test''s design (one per network), which you kept for yourself on 28 November (''First
       do it and then we decide if we need more seeds''). Should we train one more seed (43) of each of the seven networks
