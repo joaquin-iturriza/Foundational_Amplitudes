@@ -677,8 +677,10 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
         pad = (ratio[1] / ratio[0]) ** 0.03
         r.set_ylim(ratio[0] / pad, ratio[1] * pad)
     else:
-        pad = 0.03 * (ratio[1] - ratio[0])
-        r.set_ylim(ratio[0] - pad, ratio[1] + pad)      # edge-clipped lines inside the frame, not on it
+        # edge-clipped lines inside the frame, not on it; with hidden out-of-range bins, a bin just inside the limit
+        # must not read as one sitting on the edge (fresh reader, 2026-12-07): a wider margin
+        pad = (0.12 if beyond == "hide" else 0.03) * (ratio[1] - ratio[0])
+        r.set_ylim(ratio[0] - pad, ratio[1] + pad)
     r.set_yticks([ratio[0], 1, ratio[1]], [f"{v:g}" for v in (ratio[0], 1, ratio[1])])
     r.yaxis.set_minor_locator(mpl.ticker.NullLocator())
     ax.set_xlim(lo, hi)
@@ -1101,6 +1103,8 @@ def make_room(ax, max_iter: int = 12, step: float = 0.10, max_growth: float = 1.
     # of blank axes. Those panels need a smaller legend, not a bigger axis.
     if ax.get_label() == "<colorbar>" or getattr(ax, "_colorbar", None) is not None:
         return
+    if getattr(ax, "_ps_fit_top", False):
+        return      # its y top already fitted under the legend and label from the bins they cover (tools/plot.py fit_top)
     if getattr(ax, "_ps_equal_limits", False):
         return      # a y = x scatter: equal x and y limits keep the diagonal corner to corner; its corner is left free
     if ax.images:

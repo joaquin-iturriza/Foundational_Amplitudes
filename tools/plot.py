@@ -326,7 +326,7 @@ def _legend_clear_of_label(ps, ax, proc_ax, spec):
         ps.legend(ax, spec.get("legend", "upper left"), fontsize=pt, **kw)
 
 
-def _fit_top(ax, pad=0.03):
+def _fit_top(ax, pad=0.06):
     """"fit_top": the smallest y top at which every step line stays under the legend and process label (only the bins
     under each box count) and under the frame: no headroom beyond what they need (Joaquin 2026-12-07: "I really don't
     understand the y axes limits")."""
@@ -351,6 +351,7 @@ def _fit_top(ax, pad=0.03):
             need.append((bb.y0 - pad, max(v)))
     hi = max(lo + (tr.transform(np.array([max(v, 1e-300)]))[0] - lo) / f for f, v in need)
     ax.set_ylim(top=tr.inverted().transform(np.array([hi]))[0])
+    ax._ps_fit_top = True   # ps.save's make_room would grow it again (its step-patch boxes span the whole panel)
 
 
 def draw(spec, out=None):
@@ -372,7 +373,21 @@ def draw(spec, out=None):
         _fit_top(leg_ax)
     elif spec["kind"] == "strip" or spec.get("room"):
         ps.make_room(leg_ax)
+    _sum_margin(fig)
     return ps.save(fig, _path(out or spec["out"]))
+
+
+def _sum_margin(fig, px=6):
+    """mathtext's large \\sum inks a few pixels past the extent it reports, so a y label holding one was cut at the
+    figure's left edge by the tight bounding box (fresh reader, 2026-12-07): an invisible mark px pixels further left
+    widens the box."""
+    fig.canvas.draw()
+    for ax in fig.axes:
+        lab = ax.yaxis.label
+        if "\\sum" in lab.get_text():
+            bb = lab.get_window_extent(fig.canvas.get_renderer())
+            ax.annotate(".", xy=(0, 0.5), xycoords="axes fraction", textcoords="offset pixels", alpha=0,
+                        xytext=(bb.x0 - ax.get_window_extent().x0 - px, 0), annotation_clip=False)
 
 
 if __name__ == "__main__":
