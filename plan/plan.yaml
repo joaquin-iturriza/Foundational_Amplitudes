@@ -80700,6 +80700,29 @@ entries:
       names the work), one CPU smoke job'
     cells: 'parent: ltu_pre_vb_L22ddg; arm: ftLddgvbmsesrch (new); D_train: 10^2, 10^2.5, 10^3; seeds: 42, 43, 44; controls
       scrvbmsesrch, ftLvbmsesrch kept as run'
+    fix_at: '2026-12-07T18:36:58+00:00'
+    fix: '(1) Common sense / matched control / measure (checks 0, 1, 2, 19): the control the YES is read against, the MSE
+      fine-tune from L22 (ftLvbmsesrch), ran on Jean Zay and its d4 trial_0956 (sweeps_local/ltumk_shstd_ftLvbmsesrch_uubar_ddbarg_qcdborn_nlo_d4/results/hp0956_t2816.json,
+      Jean Zay V100) logged step-0 validation 2.446, while the same parent and child setup on CC gives 1.060 at step 0 (step
+      31, FA-ccin2p3-f683c296 log:201-202, read now; = the eval_delta rebuild 1.046). So the control''s fine-tunes did not
+      start from the state the parent gives on CC, for a reason not yet found (the hand-off''s branch: Jean Zay''s parent
+      copy, its data_stats, or the site path; runs/ltu_pre_vb_L22/trial_0000/models/ no longer exists on Jean Zay, CC holds
+      only model_run0_best.pt.gz). ''Nothing transfers'' and the ftLvbmsesrch numbers (0.582/0.235/0.091) may rest on a wrong
+      start, and the new arm placed on either site could hit the same defect. Fix: make step 31''s diagnosis (the cause of
+      2.446 against 1.060) the named output this step waits on; if the control''s start was wrong, fix the path and rerun
+      ftLvbmsesrch (a repair, same setup) before or beside the new arm; state the site of the new parent and fine-tunes and
+      add a check that each new fine-tune''s logged step-0 validation equals the new parent''s rebuilt zero-shot on the target
+      (same tool as step 31) before its result is read. (2) Time per unit (check 15): the parent''s 0.127 s/step and the 6:51
+      limit come from L22 on A100 with TF32 on (FA-jeanzay-8618318d), while the new parent runs TF32 off (D829), a different
+      matmul precision; read the step rate from a TF32-off run at batch 16384 on the same GPU, or size the limit from the
+      parent''s own first steps, and restate the wall-time target and GPU-h. (3) Disk (check 14): the design states no disk;
+      add per-run size of the fine-tunes and parent (from the ftLvbmsesrch and L22 run dirs) against the chosen site''s free
+      disk (CC /sps/lpnhe 91 GB free now). Checks that hold: one change against matched controls (pool added; TF32 off forced
+      by D829 and stated, scratch comparison unaffected); fine-tune configs differ from ftLvbmsesrch only by name, DyHPO seed
+      and parent path (diff @9283eb63a); parent config differs from L22 only by recipe and the pinned diagram mask; measure
+      moves (uuddg_read.json: scratch 0.364 [0.347-0.395] vs L22 0.582 [0.559-0.722] at d4, ratio 1.60 > band 1.29; d5 0.159
+      vs 0.235, 1.48 > 1.43); 3 seeds as siblings (Joaquin 2026-12-04); outcome thresholds sourced; MSE per D831/D837; 8-trial
+      search as siblings; no prior one-loop parent with e+e- -> d d~ g (grep ee_ddg, ddg_nlo, L22ddg, soft-gluon in results.tex).'
   step_waits:
     '31': FA-ccin2p3-f683c296
     '30': 'the next owner: step-40 training design (hand-off 2026-12-07 ~20:45; pool and coverage done)'
