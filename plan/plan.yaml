@@ -40417,6 +40417,9 @@ entries:
   - decision: D800
     clause: 'kit_benchmark: V/B target arm on e+e- -> t t~ one-loop virtual at the final setup (protocol A)'
     done: 06edec83b
+  - decision: D800
+    clause: plain transformer
+    done: 4b9f35b4e
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
