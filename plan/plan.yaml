@@ -90170,6 +90170,55 @@ entries:
       Passing: 0 (6 CPU jobs, small, answers D877 directly), 1 (control is the probe''s own truth at the same events), 3 (one
       seed per D641/D727; noise floor measured per probe), 6, 7 (both matches of D877 included), 8, 9-12, 14, 17-19 not applicable
       (no training, no sweep, no generation, output a few MB).'
+  - at: '2026-12-07T17:43:46+00:00'
+    question: 'Step 3, Joaquin 2026-12-07 17:22 (''pick a measure of how close the kinematic distributions are to each other,
+      to find from the pretraining datasets the closest process to a given held out process and see if indeed the zero shot
+      distribution copies it? Find the closest true_target vs true_pretraining match, and the closest pred_target vs true_pretraining
+      match''): for each held-out probe of the six PID-vs-QN groups, which pretraining process is closest to its true distribution
+      (P_true), which to its zero-shot predicted one (P_pred), and is the prediction nearer a pretraining process than its
+      own truth?'
+    prior: 'results.tex sec:extrap-copy: per-event copy test (C_med, DlessIn on Daniel''s catalogue: t t~ Z copies 2.19 [2.00,2.40],
+      t t~ H 0.83 NO, reverse 0.71 NO) and mimic_kin.py''s lean D (TV of histograms weighted at fixed momenta by |M|^2_pred/|M|^2_true
+      against the neighbour''s exp(t_N - t)): it detected the t t~ Z copy, D in [0.022, 0.073] (results.tex ~l.20814-20832),
+      2 of 40 extra-leg probes copy. Both need a chosen neighbour labelled at the held-out momenta (MG standalone, same external
+      masses), so neither can search all pretraining processes. The new measure keeps mimic_kin''s principle (compare amplitudes
+      at the held-out process''s own momenta, where dsigma ratios are |M|^2 ratios) but takes each candidate''s amplitude
+      from its existing validation pool by k-nearest-neighbour in dimensionless kinematics, so all 1032 can be ranked without
+      labelling. results.tex l.20596-20713: nearest training process by embedding cosine (representation). Searched results.tex
+      ''energy distance'', ''closest pretrain'', ''closest training'', ''nearest training'', ''mimic'', ''Wasserstein''; plan;
+      site decisions (mimic, closest, copy: D632, D641, D727, D877).'
+    measure: 'analysis/extrap_explain/mimic_measure.py compute @1f568230c, one CPU job per group on Jean Zay. Per probe, at
+      1000 of its own test events: D(A,B) = median_i |g_i - median g|, g = f_A - f_B, f = ln(|M|^2 s^(n-2)) (dimensionless),
+      each f the mean over the 16 nearest events of its sample in x = (sum m_f/sqrt(s), ln y_min, ln t_min) scaled by the
+      class std; the probe''s truth (t) and each arm''s prediction (q) fitted on 4000 other events of the probe, each pretraining
+      candidate on 4000 of its val events (1032 processes without alpha_s/heavy-quark variants, same multiplicity and order).
+      Matched kinematics: every candidate is evaluated at the same probe events, so the sampler cannot decide it. P_true =
+      argmin D(true,P), P_pred = argmin D(pred,P) and the runner-up with its gap; D(pred,true); D(pred,P_true); noise = D
+      between the truth fitted on two disjoint halves; coverage = median nearest-event distance to P. Figure per group: D(pred,P_pred)
+      against D(pred,true), filled when P_pred = P_true. Timing: from the timing job (3 hard probes) before the batch.'
+    check: 'Positive control on existing data, in every probe: a pseudo-prediction equal to the truth''s second-closest candidate''s
+      shape at the probe''s events must return that candidate as P_pred and fall below y = x (reported: found / below counts).
+      Negative control: q := t gives D(pred,true) = 0 by construction, and the noise floor measures the fit''s own spread.
+      Real-process check: hard-region probes (a pretraining process at 6-20 TeV or past a forward cut) must rank their own
+      base process among the closest to the truth (base_rank). The timing job (v4_dd_dguwm__c30, __E20, v4_ddx_agvevex__E20;
+      CPU job ccj_61c4669f6085, Jean Zay 1440324) shows these on real reads and the output file written. selftest: D ignores
+      a level offset, sees a 0.5 u_1 shape term, the kNN fit recovers a smooth shape (D < 0.05).'
+    fixed: Network and reads as for the PID-vs-QN figures (seed 42, trial_1333 v4_qn and v4_pid, test split); the same 1000
+      evaluation events and 4000 fit events per probe for truth and both arms; candidates' 4000 val events fixed by seed 0;
+      k = 16; x scale per class from the candidates alone.
+    control: Each probe's own truth at the same events (D(pred,true)), the copy pseudo-prediction (positive), the two-halves
+      noise floor.
+    seeds: Network seed 42 only, the reads the PID-vs-QN figures used (D641, D727 one seed); subsample seed 0.
+    outcome: 'Copying: P_pred differs from P_true and D(pred,P_pred) < D(pred,true) by more than the noise floor (open points
+      below y = x), or P_pred = P_true with D(pred,P_true) < D(true,P_true) (pulled to the truth''s closest). No copying:
+      D(pred,true) < D(pred,P_pred) (above y = x). P_pred differing from P_true only within the runner-up gap below the noise
+      is a tie, reported as such. Per group and arm: counts below y = x, beyond noise, same match. Gate: the copy control
+      must find its candidate in most probes and hard-region probes must rank their base near the top; else the figure is
+      not sent and the measure is revised.'
+    sources: Joaquin 2026-12-07 17:22 (the two matches); D632; noise floor <- a measured spread (two disjoint fits of the
+      same truth); y = x <- the boundary of 'closer to a pretraining process than to its own truth'; 1000/4000 events and
+      k = 16 <- cost and the kNN fit's bias-variance, checked by the noise floor; D(.,.) <- the repo's shape error med|Delta
+      - med Delta| (CLAUDE.md results metric without the level).
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
