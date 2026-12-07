@@ -89886,12 +89886,10 @@ entries:
     blocks: nothing; without it a Jean Zay quota is seen only when jobs fail
     blocks_steps: &id002 []
   owner:
-    agent: a712ae2f81c46383e
-    state: closed
-    since: '2026-12-03T14:57:48+00:00'
-    state_at: '2026-12-04T01:03:01.852000+00:00'
-    context: 285098
-    context_at: '2026-12-03T23:15:44+00:00'
+    agent: a6e6277b20545fc69
+    state: working
+    since: '2026-12-07T09:08:19.435000+00:00'
+    state_at: '2026-12-07T09:08:19.435000+00:00'
   step_why:
     2:
       feeds: which guards stop the failures without false refusals
