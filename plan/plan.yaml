@@ -93751,6 +93751,12 @@ entries:
     units: null
     start: '2026-12-07T12:51:04+00:00'
     at: '2026-12-07T12:51:04+00:00'
+  - batch: m22_singlelogs
+    wall_h: 0.83
+    jobs: 90
+    units: null
+    start: '2026-12-07T13:20:39+00:00'
+    at: '2026-12-07T13:20:39+00:00'
   handoff:
     state: 'Owner a4c170309d303dab7 closing near the context limit, 2026-12-07. (1) Steps 16, 17, 20 read and reported (findings
       on the entry; analysis/loop_r/data/matched_step16*.json @3bde01c38, matched_step17*.json @58e202717, matched_step20*.json
