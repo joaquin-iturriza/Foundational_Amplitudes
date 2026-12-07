@@ -82477,6 +82477,17 @@ entries:
       L22 logged 5/5, unaffected. Corner plot: pools only, unaffected. D837 MSE arms trained 1/1 (trial_0956), their seed-42
       test reads on CC 0/1 (FA-ccin2p3-921c44f2), re-read FA-ccin2p3-7ece38dd. Step 41 designed (rerun of the 29 at 1/1),
       design-reviewer running.'
+  - at: '2026-12-07T21:20:24+00:00'
+    text: '2026-12-07 ~23:20 CET (owner ac6d3f0470630e7de): step 32 (Step 41 repair) design FIX by design-reviewer: (1) TF32
+      is a second change: originals ran allow_tf32 true (trial_1844_r1/config.yaml:181; default true until 5465c2b5f), scripts/job_rerun_trial.sh
+      forces false (cde07f248, D829): list every key the rerun script overrides, word the outcome as a repair with no mask-effect
+      claim; (2) parent runs/ltu_pre_vb_L22/trial_0000/models/model_run0_best.pt absent on Jean Zay, CC has the parent but
+      none of the search run dirs: name site and route (site copy), disk per run vs df, wall target per step count at the
+      rerun precision (0.35 h was TF32 on); (3) prior must include results.tex sec:uuddg-mse 11056-11127 whose NLL arm is
+      these 0/1 runs against a 1/1 MSE arm: re-read that section and uuddg_msesrch_curve on the reruns, add the D831 d7/d8
+      MSE reruns to the mask audit; (4) outcome: either figures-only repair with no transfer verdict, or rerun the NLL searches
+      at 1/1 before any verdict if fine-tune is not beyond scratch; (5) count is 28 at 0/1 (not 29) + 2 at 1/1; mask_audit''s
+      eval field null (in-job eval inferred from the training log line, shown for FA-jeanzay-053e7900 and -8cd1107d logs).'
   handoff:
     state: '2026-12-07 ~20:45 CET (owner ab3009eb8f384741d, closing near 200k on the main session''s ask). Step 32 (corner
       plot, D876) DONE and sent: analysis/loop_transfer_uudd/stu_corner.py @2b09cd04c, data/stu_corner.npz+json (committed),
