@@ -267,9 +267,9 @@ def _coulomb(D, L, b):
 
 
 def u2_version(stem):
-    """The identity of the U2 formula of one two-loop file: a hash of its values on fixed probe events (so every
-    function and constant it reads counts) and of kit_hardps.u2_of_group's source (which keys feed it). A sidecar
-    written under another formula is rebuilt (kit_hardps.ensure_u2) and refused at training (experiment._u2_of_pool)."""
+    """The identity of the U2 formula of one two-loop file, stored in its sidecar's record: U2 on fixed synthetic
+    probe events (so every function and constant it reads counts; no KIT data) and a hash of kit_hardps.u2_of_group's
+    source (which keys feed it). Compared by u2_same, never bit for bit (float noise differs between CPUs)."""
     import hashlib
     import inspect
     import os
@@ -283,8 +283,15 @@ def u2_version(stem):
         v = u2_uugg(r.normal(size=64), p)
     else:
         v = u2_tt(r.uniform(0.01, 0.99, 64), r.uniform(-1, 1, 64), "gg" if stem == "ho_gg_tt" else "qq")
-    h = hashlib.sha1(np.round(v, 10).tobytes() + inspect.getsource(kit_hardps.u2_of_group).encode())
-    return h.hexdigest()[:12]
+    return {"u2_src": hashlib.sha1(inspect.getsource(kit_hardps.u2_of_group).encode()).hexdigest()[:12],
+            "u2_probe": [float(x) for x in v]}
+
+
+def u2_same(stem, rec):
+    """Whether a sidecar record (its json) was written under the current U2 formula of `stem` (u2_version)."""
+    v = u2_version(stem)
+    return (rec.get("u2_src") == v["u2_src"] and rec.get("u2_probe") is not None
+            and len(rec["u2_probe"]) == len(v["u2_probe"]) and np.allclose(rec["u2_probe"], v["u2_probe"], rtol=1e-9, atol=0))
 
 
 def u2_tt(beta, cos, ini, nl=5, nh=1):

@@ -90,7 +90,7 @@ def fig():
     os.makedirs(out, exist_ok=True)
     f = h5py.File(os.path.join(D2L, "ho_ee_uugg.h5"), "r")
     arms = {"h2": r"$H_2$", "h1": r"$H_2-H_1^2/2$", "u2": r"$H_2-U_2$"}
-    rec, extra = [], {}
+    rec, extra, ns = [], {}, set()
     for grp in ("bulk_test", "hard_test"):
         for st, g in f[grp].items():
             if "momenta" not in g:
@@ -102,6 +102,7 @@ def fig():
             if kind is None:
                 extra[st] = m
                 continue
+            ns.add(len(H2))
             x = float(np.median(g["singular_var"][:]))
             rec += [{"panel": ("soft", "coll_gg", "coll_qg").index(kind), "arm": a, "x": x, "y": float(v)} for a, v in m.items()]
     spec = {"kind": "panels", "out": os.path.join(out, "u2_uugg_strata"), "records": rec, "sharey": False,
@@ -118,7 +119,7 @@ def fig():
     g3 = lambda d: ", ".join(f"{arms[a]} {d[a]:.3g}" for a in arms)
     cap = ("Median $|R|$ against the stratum's depth, for KIT's leading-colour $e^+e^-\\to u\\bar u gg$ two-loop hard "
            "function $H_2$ (over the Born, Catani scheme, $\\mu_R=\\sqrt{s}$, $n_f=5$), one point per hard_test stratum "
-           "(2000 events, one decade each, at the median of its events' $x$ or $y$). Left: soft strata, $x$ the soft gluon's "
+           f"({'/'.join(map(str, sorted(ns)))} events, one decade each, at the median of its events' $x$ or $y$). Left: soft strata, $x$ the soft gluon's "
            "energy fraction; middle: $g\\to gg$ collinear, $y=s_{gg}/s$; right: $q\\to qg$ collinear, $y=s_{qg}/s$. "
            "Legend: " + "; ".join(f"{v}: $R={v[1:-1]}$" for v in arms.values()) + ", with $H_1$ KIT's one-loop hard "
            "function and $U_2=H_1^2/2+(N_c/2)^2\\langle P_2\\rangle$ the closed-form two-loop running-coupling and cusp "

@@ -56,7 +56,7 @@ def test_stale_u2_sidecar_refused():
     import tempfile
     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
     from experiment import AmplitudeExperiment as E
-    from loop_factor import u2_version
+    from loop_factor import u2_same, u2_version
     import kit_hardps as kh
     d = tempfile.mkdtemp()
     pool = os.path.join(d, "p.npy")
@@ -66,21 +66,20 @@ def test_stale_u2_sidecar_refused():
     assert E._u2_of_pool(pool, 3, name).sum() == 3
     up = pool[:-4] + ".u2.npy.json"
     r = json.load(open(up))
-    r["u2_version"] = "old"
-    json.dump(r, open(up, "w"))
-    try:
-        E._u2_of_pool(pool, 3, name)
-    except AssertionError as e:
-        assert "another U2 formula" in str(e)
-    else:
-        raise AssertionError("stale U2 sidecar was read")
+    for scale, ok in ((1 + 2.3e-16, True), (1 + 1e-6, False)):   # 1 ulp of float noise passes, another formula not
+        json.dump(dict(r, u2_probe=[x * scale for x in r["u2_probe"]]), open(up, "w"))
+        try:
+            E._u2_of_pool(pool, 3, name)
+            assert ok, "stale U2 sidecar was read"
+        except AssertionError as e:
+            assert not ok and "another U2 formula" in str(e), e
     assert u2_version("ho_ee_uugg") != u2_version("ho_gg_tt")
     import loop_factor as lf2
     for c in ("KCUSP", "B0", "KAP", "CA"):   # a changed constant is another formula
         v0, old = {st: u2_version(st) for st in ("ho_ee_uugg", "ho_gg_tt")}, getattr(lf2, c)
         setattr(lf2, c, old * 1.01)
         try:
-            assert any(u2_version(st) != v0[st] for st in v0), c
+            assert not all(u2_same(st, v0[st]) for st in v0), c
         finally:
             setattr(lf2, c, old)
 

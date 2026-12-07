@@ -313,7 +313,7 @@ def u2_of_group(stem, target, g):
 def write_u2(u2, out, version):
     """<pool>.u2.npy and its identity record, with the U2 formula's version (loop_factor.u2_version), what
     data.target_loop_subtract=U2 reads (experiment._u2_of_pool)."""
-    return write_born(u2, out, suffix=".u2.npy", positive=False, extra={"u2_version": version})
+    return write_born(u2, out, suffix=".u2.npy", positive=False, extra=version)
 
 
 def ensure_u2(rec, out):
@@ -325,12 +325,12 @@ def ensure_u2(rec, out):
     keys = U2_KEYS.get((stem, target))
     if keys is None:
         return None
-    from loop_factor import u2_version
+    from loop_factor import u2_same, u2_version
     up = out[:-len(".npy")] + ".u2.npy"
     if os.path.exists(up + ".json"):
         from keyed_aug import pool_identity
         r = json.load(open(up + ".json"))
-        if list(r["pool_identity"]) == list(pool_identity(out)) and r.get("u2_version") == u2_version(stem):
+        if list(r["pool_identity"]) == list(pool_identity(out)) and u2_same(stem, r):
             return up
     with h5py.File(h5_path(stem), "r") as f:
         gs = _role_groups(f, rec["process"], rec["role"], int(rec["n_events"]), ("momenta",) + keys)
