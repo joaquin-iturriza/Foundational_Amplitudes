@@ -81657,6 +81657,9 @@ entries:
   - decision: D774
     clause: no search
     done: aa2f0e67d
+  - decision: D776
+    clause: 'loop_transfer_uudd: redraw the V/B figures now from the data collected so far'
+    done: 6a2fa00af
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
