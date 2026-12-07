@@ -38849,6 +38849,24 @@ entries:
       layer decay 0.9 and MuonAdamW <- D687; bars <- measured seed spread (kit_zoom_spread.json, tools/kit_zoom.py spread
       @0abf74c60); one seed <- D315; cost 8 GPU-h at the limits (2 at the target) <- the CLAUDE.md GPU budget (D153, D242),
       under Jean Zay's 10 GPU-h bar
+    fix_at: '2026-12-07T08:22:14+00:00'
+    fix: 'Check 5 (prior) and check 2 (measure shown to move): the prior omits the closest prior work, the entry''s own finding
+      2026-11-11T06:37 (A_ft lr-axis check, job_kit.sh A_ft KIT_LR_SCALE=0.1, t t~ virtual FA-ccin2p3-81a52170): cutting the
+      fine-tune lr 10x moved t t~ virtual bulk_test log-MSE 6.7e-9 -> 1.95e-9 (3.4x), and the final-setup from-scratch lr
+      searches (sweeps_local/kit_final_ttvirt, rerun_final/finaltt_lr_vs_factor.log: slim R core median 3.0e-4 at lr 0.021
+      vs 2.67e-4 at 0.046, 1.13x). The check''s claim that kit_hpo_tt_ft_r5''s factor-31 spread is ''chiefly the effective
+      lr'' is not shown by that file: its summary varies lr_scale (0.15-5.95), layer_decay, wd, EMA and warm-up together (best
+      hp1986 lr_scale 2.49 with EMA on; three of the four worst have EMA off). Fix: cite these in prior and check, and state
+      from them how much the bulk can move with lr within a factor-9 window against the 4.9x (median) / 15x (log-MSE) gap.
+      Check 4 (outcome readable for no): the reference''s optimum effective lr (1.78e-3 x 2.49 = 4.4e-3) sits 1.2x above the
+      window''s lower edge 3.7e-3, and the earlier lr-axis check favoured the lower lr, while range_extension is off. Add
+      the edge branch: if the chosen trial is at the lower (or upper) edge, the NO is not a verdict on lr; it is reported
+      as such and widening the window to [c/10, 10c] (as Joaquin''s D792/D814 did elsewhere) is asked with the figures. Check
+      14 (disk, not in design): I read Jean Zay now: ITG WORK inodes 452218/500000 (90.4%), 287 GiB/5 TiB; 8 small trial dirs
+      fit, add that line. Everything else holds: lr-only 8 trials 3/3/2 is the template''s rule 3/5 (D685, D687); sweep config
+      matches FA-jeanzay-ebdcda8d''s launch (same recipe file, parent final4, parent_shared, lr_scale 1.0, layer_decay 0.9,
+      HETEROSC, nll selection, float64, batch 16384, 1831 steps, parent config read on JZ); bars from kit_zoom_spread.json;
+      T_U as a separate ask to Joaquin is right (target change is his call; does not block).'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
