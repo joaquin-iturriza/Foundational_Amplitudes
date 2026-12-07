@@ -89059,12 +89059,10 @@ entries:
       - '(b) is a close pretraining process and the prediction sits nearer it than the truth does: the model copies it'
       - '(b) equals (a) or the prediction sits near the truth: no copying'
   owner:
-    agent: ac7314b33caada241
-    state: stopped
-    since: '2026-12-07T17:25:14+00:00'
-    state_at: '2026-12-07T18:15:04.577000+00:00'
-    context: 218633
-    context_at: '2026-12-07T18:23:39+00:00'
+    agent: a96bc1e12d82dbc3b
+    state: working
+    since: '2026-12-07T18:38:47+00:00'
+    state_at: '2026-12-07T18:38:47+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
