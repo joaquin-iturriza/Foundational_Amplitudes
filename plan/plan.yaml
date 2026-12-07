@@ -31378,6 +31378,15 @@ entries:
       B are LEVEL with the MLP seeds (inside their range [-7.0%, +4.0%] at 1e-4, |bias| 1.1% vs MLP up to 3.8% at 1e-3); the
       final setup removes the overlap deficit (overlap classes 1.02-1.12; its residual is a small excess, largest double soft
       +12% for final A).'
+  - at: '2026-12-07T01:31:14+00:00'
+    text: '2026-12-07 ~04:30 step 27 figures (tools/kit_mc_madgraph.py ycutspecs @HEAD after 09926a8c1, metrics rerun with
+      per-class Delta histograms on CC ccj_baff7691c9ab, numbers unchanged): analysis/kit_benchmark/figs/rerun_final/mc_ycut/ycut_{bias,classes,delta_softcoll_doublecoll,delta_triplecoll_doublesoft,delta_singles,delta_bulk_other}.png,
+      captions in scratchpad cap27_*.txt (check_caption OK). Reading: Delta of the LLoCa bulk-only model in the overlap classes
+      is a broad tail to Delta -6 (prediction far below truth), the final setup''s a narrow peak at 0, the MLP''s peak at
+      0 with a width ~1. Also: kit_zoom versus band fixed to the bulk events'' own min-max (reviewer adb32d0a87abe9509 finding
+      1), protB and tt_lr specs regenerated (every plotted point unchanged, only the band: t t~ beta 0.200-0.980, sqrt s 0.353-1.739
+      TeV), left UNCOMMITTED: committing the KIT collections/specs was refused by the permission classifier as sensitive information
+      (KIT confidentiality, D787/D827).'
   step_waits:
     '27': agent adb32d0a87abe9509 (repo-reviewer of tools/kit_mc_madgraph.py ycutspecs/delta_hist), then metrics rerun on
       CC and the step-27 figures
