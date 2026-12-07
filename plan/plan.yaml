@@ -90133,6 +90133,43 @@ entries:
     sources: Joaquin 2026-12-07 17:22 (the two matches); D632 (the question); noise floor <- a measured spread (two disjoint
       subsamples of the same truth); 1000 events <- cost (cdist time), stated; no threshold beyond y = x (the boundary of
       'closer to a pretraining process than to its own truth').
+    fix_at: '2026-12-07T17:38:43+00:00'
+    fix: '(2) The measure cannot see a copy, and that is asserted, not shown. Prediction and truth sit at the same events,
+      so z_pred and z_true differ only in the 4th coordinate (ln|M|^2 - median); the first three (sum m_f/sqrt(s), ln y_min,
+      ln t_min) of a candidate come from its own pool''s sampler (the catalogue mixture sampler, or Daniel''s generator for
+      the interp/dan_new probes), which the network''s output cannot move. E(pred,P) and E(true,P) therefore share the sampler
+      term: P_pred is decided by the sampler kinematics and comes out equal to P_true almost always, and E(pred,P_pred) >
+      E(pred,true) almost always, whatever the network does. The check field offers only a synthetic selftest (Gaussian shift)
+      and a Spearman ''to be read in the output''; no existing data shows the measure moving with a copy. Fix: (a) build the
+      distance so that the kinematic coordinates cannot decide it on their own: compare amplitude shapes at matched kinematics
+      (e.g. candidate events reweighted to the probe''s kinematic marginal, or the amplitude coordinate conditioned on the
+      kinematic ones), or compare dsigma-weighted distributions where a density exists, the way mimic_kin.py weights by |M|^2_pred/|M|^2_true;
+      (b) show it on existing data with a positive control before the batch: replace q with a known neighbour''s truth at
+      the probe''s events (the relabelled pools of copy_test / mimic_kin, e.g. u u~ -> t t~ H at g g -> t t~ H events, and
+      the mapped-parent labels of the legs batch) and show P_pred becomes that neighbour and the point falls below y = x,
+      and a negative control (q := t) stays at the noise floor; quote the numbers in check.
+
+      (4) As built, the outcome is foregone: ''no copying'' (points above y = x) follows from the shared sampler term, so
+      the No branch is confirmed by any network. Restate yes/no once the measure in (2) passes its positive control. Also
+      add the argmin''s own spread: the gap between the first and second candidate against the noise floor (candidate subsample
+      of 1000 events, seed 0), else P_pred != P_true can be a sampling tie.
+
+      (16) Test events: the probes'' test pools of Daniel''s relabels and Daniel''s new processes come from Daniel''s catalogue''s
+      sampler, the candidates from catalog_v4 val pools (mixture sampler, design says density not stored): for those groups
+      P_true is the v4 process whose sampler looks most like Daniel''s, not the physically closest process. State how each
+      group''s events and the candidates'' events were sampled and how the measure removes the difference (this is the same
+      fix as (2a)).
+
+      (15) Wall time: ''~15 ms per cdist'' and ''~15 min pool loading'' on Jean Zay are asserted; time one probe against one
+      class locally (cdist 1000x1000 4D and the per-class candidate count) or size the batch from its first job, and state
+      the readout written by the exact command (compute on a few probes of one group as a CPU job listing mimic_measure_<G>.json).
+
+      (5) Prior: complete, but add that mimic_kin.py''s construction (weights |M|^2_pred/|M|^2_true at fixed momenta, TV distance)
+      is the one already shown to see a copy (t t~ Z, D [0.022, 0.073]) and say why the new measure departs from it.
+
+      Passing: 0 (6 CPU jobs, small, answers D877 directly), 1 (control is the probe''s own truth at the same events), 3 (one
+      seed per D641/D727; noise floor measured per probe), 6, 7 (both matches of D877 included), 8, 9-12, 14, 17-19 not applicable
+      (no training, no sweep, no generation, output a few MB).'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
