@@ -74461,6 +74461,9 @@ entries:
   - decision: D767
     clause: in the three zng_collab figures
     done: '806866068'
+  - decision: D767
+    clause: 'preproc_settle: LLoCa Z+2g point = the diverged run FA-ccin2p3-c6f6acfa''s best checkpoint before divergence'
+    done: '806866068'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
