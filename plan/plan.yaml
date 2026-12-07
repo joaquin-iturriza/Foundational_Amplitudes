@@ -80632,6 +80632,74 @@ entries:
       is named. Parts (i) and (iii) are as before. Check 5 searched results.tex for ltu_pre_vb_L22, uuddg zero-shot and 0.624
       (only unrelated hits), and site decisions for zero-shot, well trained, L22 and parent (no prior read of this parent
       on u u~ -> d d~ g).'
+  - at: '2026-12-07T18:32:56+00:00'
+    question: 'Step 40 training (D844 ''We need to understand why nothing is transfering here in this example''): does a one-loop
+      parent that has also seen the soft- and collinear-gluon one-loop structure on a cheaper process (ltu_pre_vb_L22''s five
+      one-loop 2->2 pools plus one-loop e+e- -> d d~ g, QCD virtual, V/B; new parent ltu_pre_vb_L22ddg) transfer to one-loop
+      u u~ -> d d~ g at D_train 10^2, 10^2.5, 10^3 when fine-tuned on MSE, against scratch on MSE and against the same fine-tune
+      from L22 without the new pool? It tests whether the region the 2->2 pools miss (35% of target test events below their
+      smallest invariant, 94% of sum|V|, finding 2026-12-06) is why nothing transfers.'
+    prior: 'docs/results.tex sec:uuddg-mse (~11056-11128): MSE-searched fine-tune from L22 is not better than MSE-searched
+      scratch: 3-seed med|ln(|V_pred|/|V_true|)| d4 0.582 vs 0.364, d5 0.235 vs 0.159, d6 0.091 vs 0.079 (data/uuddg_read.json
+      ftLvbmsesrch, scrvbmsesrch). results.tex ~17630-17660 (transfer ladder, tree): a soft-gluon tree star arm e+e- -> d
+      d~ g gained 2.2x over step 1 and 2.4x over scratch on its probe, the only prior evidence that adding the soft-gluon
+      process helps (tree, not one loop, not this target). Entry findings 2026-12-07: the new pool FA-ccin2p3-17c4814b is
+      complete (50000/5000/5000, every Born row reproduced) and matches the target pool quantile by quantile in y_min, y_ig,
+      x_g, dR_g (FA-ccin2p3-08983941); corner plot (D876): target V/B median -1.67 with a tail to -132, V/B-U 12.0, at the
+      top-pair level, not u u~ -> d d~ (2.4). Step 39b: L22''s own-pool NLL curves fall to the end but spike in the middle
+      third (12-18 rises >0.3 per pool, none after ~48000), own-pool test med|ln| ~1e-4; its zero-shot on the target is unresolved
+      (child logged step 0 2.446 on JZ vs 1.06 rebuilt on CC, step 31). site decisions: D831, D837 (MSE), D840 (small training
+      sets), D844, D829 (TF32 off). No earlier run with ee_ddg_nlo in a one-loop parent (grep ee_ddg in results.tex, plan,
+      sweep/).'
+    measure: 'Per cell (arm x D_train): the 3-seed median [min, max] of med|ln(|V_pred|/|V_true|)| on the 5000 target test
+      events, V_pred = the V/B prediction x exact Born (transfer_read.measures via uuddg_read.py, arm ftLddgvbmsesrch added),
+      seed 42 = the search''s first-8 best on validation mu-MSE, seeds 43, 44 = its reruns (scripts/job_rerun_trial.sh); ratios
+      scratch/new and L22-fine-tune/new of the 3-seed medians against the band = the larger of the two cells'' seed max/min
+      (uuddg_read.py rule). Beside it: the same median in terciles of E_g/sqrt(s_hat) (soft) and of min dR(g, d or d~) (collinear)
+      per arm (uuddg_read terciles), MSE(ln|V|), wrong-sign share, delta histograms and true-vs-predicted kinematic distributions
+      per arm (D613), and the validation mu-MSE curves of the fine-tunes. Before any fine-tune is read: the new parent''s
+      per-process validation NLL curves (6 pools, uuddg_zeroshot.py parent reader) and its per-process post-sigma test med|ln|.'
+    check: 'The measure separates initialisations at these D_train on existing data: scratch MSE 0.364 [0.347-0.395] against
+      L22 fine-tune MSE 0.582 [0.559-0.722] at d4, ratio 1.60 beyond the band 1.29; d5 0.159 vs 0.235, ratio 1.48 beyond 1.44
+      (data/uuddg_read.json); so a parent change that moves the fine-tune by more than the seed spread shows. The added pool
+      covers the region in question (finding 2026-12-07 ~20:40). Launch path: the parent config differs from L22''s run config
+      (sweep/sweep_config_ltu_pre_vb_L22.yaml, launched as sweep/trial_job.sh --detached --hp training.lr=1.33e-3, FA-jeanzay-8618318d
+      log:2) only by the recipe (one more entry with its own sampling: experiment.py:466 per-entry sampling, mg5_pipeline_final.register_recipe_processes)
+      and the pinned masks; it is checked first by one CPU job on CC (scripts/job_config_smoke_cpu.sh sweep/sweep_config_ltu_pre_vb_L22ddg.yaml
+      2, data.require_cache=true so a missing pool fails instead of generating) through composition, loading all six pools
+      (ee_ddg_nlo from its _smix pool), model build and forward/backward. The fine-tune configs differ from the ftLvbmsesrch
+      ones that ran only by name, DyHPO seed and parent path (diff @9283eb63a): no new launch path.'
+    fixed: 'Fine-tunes: every key of sweep_config_ltumk_shstd_ftLvbmsesrch_*_d4-d6 (recipe transfer_probe_uubar_ddbarg_qcdborn_nlo,
+      mixture pool, V/B with parent_shared stats, offshell_stats parent, heterosc_mu_only, selection mu_mse, TF32 off, layer_decay
+      0.9, MuonAdamW, 2816/4576/8000 steps, 8-trial lr+batch search, lr window from the lr law), same 5000 test events. Parent:
+      every key of L22''s config (64000 steps, lr 1.33e-3 = the pretraining law''s centre as L22, batch 16384, HETEROSC with
+      nll selection, sign head, V/B with ee_uu_nlo on R, lgatr_slim 8 blocks, seed 42, diagram masks pinned false as L22 ran).
+      Differences from L22, named: (1) the added pool ee_ddg_nlo (50000 train, mixture _smix as the target pool) while L22''s
+      five pools are unshaped one-loop pools (uniform sqrt(s), RAMBO), so the parent sees 300000 events instead of 250000
+      at the same 64000 steps; (2) TF32 off (config default, D829) where L22 ran with it on (run summary allow_tf32 true).'
+    control: 'Matched: scratch on MSE, searched (scrvbmsesrch d4-d6) and the MSE fine-tune from L22 (ftLvbmsesrch d4-d6),
+      both already run with the same search, seeds 42-44 and test events (data/uuddg_read.json); not rerun. Limit stated:
+      against ftLvbmsesrch the parent also differs in TF32 (D829 forbids it on); the scratch comparison does not depend on
+      it.'
+    seeds: 'Parent: one run, seed 42 (as L22). Fine-tunes: each cell''s 8-trial search at seed 42, its best trial rerun at
+      seeds 43 and 44 (as the controls, Joaquin 2026-12-04 ''3 seeds please'').'
+    outcome: 'Read only after the new parent''s six NLL curves fall to the end without a rise after their minimum (else it
+      is retrained before any fine-tune reading). YES (the missing region is why nothing transfers): ftLddgvbmsesrch better
+      than scrvbmsesrch beyond the band at d4 or d5 (ratio scratch/new > band), and better than ftLvbmsesrch beyond its band
+      there; the soft tercile shown beside. NO: within the band of scratch at d4 and d5 -> the missing region is not (the
+      only) cause; next the target (V/B against (V/B)/K of loop_r, D828). Better than ftLvbmsesrch but not beyond scratch:
+      the pool helps the parent but not enough to transfer, reported as such; a TF32-off L22 control is then designed to separate
+      the pool from TF32. Worse than scratch beyond the band: negative transfer, reported with the curves. d6 read beside,
+      no condition.'
+    sources: 'band <- measured: the two cells'' 3-seed max/min (uuddg_read.py comparison rule, design 2026-12-05 00:32); d4/d5
+      rule <- step 30''s recorded ''if transfers'' (fine-tune beyond band better than scratch at 10^2 or 10^2.5); D_train
+      10^2..10^3 <- D840 ''The small training sets'', D837; MSE <- D831/D837; 3 seeds <- Joaquin 2026-12-04 ''1. 3 seeds please'';
+      TF32 off <- D829; sizes <- D102; mixture <- Joaquin 2026-12-04; cost <- parent 64000 steps x 0.127 s/step = 2.3 h training
+      on A100 (FA-jeanzay-8618318d log:429; whole job 3.9 h; 6:51 limit as L22), fine-tunes 24 search trials + 6 reruns at
+      0.25-0.3 h (config limits 15-18 min, msesrch_seed_reruns target 0.3 h) ~8 GPU-h; total ~12-15 GPU-h, under 30 (D844
+      names the work), one CPU smoke job'
+    cells: 'parent: ltu_pre_vb_L22ddg; arm: ftLddgvbmsesrch (new); D_train: 10^2, 10^2.5, 10^3; seeds: 42, 43, 44; controls
+      scrvbmsesrch, ftLvbmsesrch kept as run'
   step_waits:
     '31': FA-ccin2p3-f683c296
     '30': 'the next owner: step-40 training design (hand-off 2026-12-07 ~20:45; pool and coverage done)'
