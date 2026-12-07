@@ -24,8 +24,8 @@ SEARCH = json.load(open(os.path.join(D, "kit_curves_zng123_search.json")))
 COLLAB = json.load(open(os.path.join(D, "kit_curves_zng_collab.json")))
 RUNS = json.load(open(os.path.join(D, "zng_collab_runs.json")))
 YLAB = r"$\langle(\ln|\mathcal{M}|^2_{\rm pred}-\ln|\mathcal{M}|^2_{\rm true})^2\rangle/\sigma^2_{\ln R}$"
-EDGES = [5e-4, 1.5e-3, 3e-3, 6e-3, 1.2e-2, 2e-2]           # peak-lr bins, one colour each
-COLS = ["#0d0887", "#7e03a8", "#cc4778", "#f89540", "#c8a000"]
+EDGES = [1.5e-4, 5e-4, 1.5e-3, 3e-3, 6e-3, 1.2e-2, 2.5e-2, 7e-2]   # peak-lr bins over the widened windows (D792)
+COLS = ["#0d0887", "#5302a3", "#8b0aa5", "#b83289", "#db5c68", "#f48849", "#c8a000"]
 
 
 def fmt(v):
@@ -97,7 +97,7 @@ def draw(spec):
         if i in (0, 2) and keys:
             for a in keys:
                 ax.plot([], [], **_style(ps, a))
-            ps.legend(ax, "lower left")
+            ps.legend(ax, "lower left", **({"ncol": 2} if len(keys) > 5 else {}))   # 7 lr bins in one column grew the y range to 1e-29
             ps.make_room(ax, max_growth=3.0)
     ps.save(fig, os.path.join(ROOT, spec["out"]))
 
