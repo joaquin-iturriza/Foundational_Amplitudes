@@ -28634,9 +28634,11 @@ entries:
       -> t t~ virtual with FT vs SCR-A2 vs V/B per D after the asym_sd fix (steps 24/35), the threshold scan sigma(sqrt s)
       at LO and NLO (step 4, slide 11 one-loop part), the KIT package (D573/D574) and the serve cost (step 33); then set done_when
       and notes_ref and close the entry.'
-    32: 'Step 30''s NO branch (step 28''s passed design): the t t~ fine-tune lr''s 8-trial lr-only DyHPO search (sweep/drive.py,
-      lr_law fine-tune d_train 1e5, 1831 steps, KIT_PARENT=dsave_parent_heldout_kittt_final4, as the Maitre references were
-      searched), its design recorded and reviewed, then read again against the same references'
+    32: 'Step 32''s read (design passed; search kit_final_ft_tt done 8/8, E21942): score the chosen trial_1350 (lr 1.447e-2,
+      val_loss -7.134) with scripts/job_kit.sh KIT_SCORE_ONLY=1 KIT_SCORE_DIR=runs/kit_final_ft_tt/trial_1350 (1 GPU job on
+      Jean Zay, target 0.3 h), collect with tools/kit_zoom.py collect --site jeanzay --job (runs_final_ft_tt_lrsearch.json),
+      versus against LLoCa from scratch beside the lr-law fine-tune, slim scratch, LLoCa factor, and kit_zoom kept against
+      hp1986; YES/NO per the design'
     33: 'Step 33 (D786, D805/D828; design PASSED 2026-12-07 after the FIX): the t t~ fine-tuning test also on the loop target
       T_U = V/B - U, from parent T itself (runs/data_saving/dsave_parent_heldout_kittt_final4, R) through fine_tune.target_switch=vbsu
       (@bc2b15ea1): on the CPU launch check FA-jeanzay-7bc06271 (CHECK=ftsu) passing (KIT_DONE rc=0, target_loop_subtract=U
@@ -31570,8 +31572,6 @@ entries:
       -7.040, 1.30e-2 -6.963, 1.49e-2 -6.735 (val noise ~0.4 at equal lr), law lr 1.114e-2 not in the search. Scoring of trial_1350
       (KIT_SCORE_ONLY) goes with the step 33 fine-tune.'
   step_waits:
-    '32': kit_final_ft_tt driver end (tools/detach.py --entry kit_benchmark, pid 3144837; trials FA-jeanzay-7f974e3a, FA-jeanzay-b7e5fccf
-      in flight)
     '33': FA-jeanzay-f8c1dede
   handoff:
     state: '2026-12-07 ~10:00 CET, owner a92e29d30aefdabe2 closing at the context line. Step 30 READ (findings 2026-12-07
