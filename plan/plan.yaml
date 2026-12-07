@@ -82278,11 +82278,11 @@ entries:
     - 11
   owner:
     agent: ac5dcf48dd87bdd90
-    state: working
+    state: stopped
     since: '2026-12-07T15:22:39.121000+00:00'
-    state_at: '2026-12-07T15:22:39.121000+00:00'
-    context: 110011
-    context_at: '2026-12-07T15:26:09+00:00'
+    state_at: '2026-12-07T15:34:53.159000+00:00'
+    context: 160373
+    context_at: '2026-12-07T15:39:24+00:00'
   findings:
   - at: '2026-11-28T19:48:18+00:00'
     text: 'Step 1 collection (CPU, no new run). What exists on both sides: (a) catalog_v4 trial 1262 (68224 steps, width 8)
@@ -91210,8 +91210,8 @@ entries:
     state: working
     since: '2026-12-07T15:00:41.216000+00:00'
     state_at: '2026-12-07T15:00:41.216000+00:00'
-    context: 279599
-    context_at: '2026-12-07T15:26:12+00:00'
+    context: 295480
+    context_at: '2026-12-07T15:39:42+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
 - id: loop_r
   title: An R-like target for one-loop amplitudes
