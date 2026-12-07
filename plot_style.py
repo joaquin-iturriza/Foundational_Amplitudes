@@ -634,7 +634,8 @@ def ratio_range(rats, q=90):
     return (max(0.0, 1 - w), 1 + w)
 
 
-def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel=None, ratio_label=r"$N_{\rm pred}/N_{\rm true}$"):
+def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel=None, ratio_label=r"$N_{\rm pred}/N_{\rm true}$",
+                   beyond="edge"):
     """True against predicted histograms with the pred/true ratio directly under them on the same x axis
     (hist_ratio): the one layout of the papers' true-vs-predicted figures (analysis/data_saving/example_reruns,
     analysis/catalog_v4/paper_sec3_figs, tools/kit_vs_mlp). `models`: dicts {label, edges, pred, truth, style, n}: one
@@ -642,7 +643,8 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
     per bin, drawn in every bin with true events); `n` its event count, default sum(pred). `truth` = (edges, counts)
     of the truth line, default the first model's. The x range is the union of every filled bin of the truth and of
     every model, and every model is drawn (Joaquin 2026-11-16: "the range should be set to the largest of the two
-    ... picking one would hide a problem in the data or prediction"). Ratios beyond `ratio` are drawn at its edge.
+    ... picking one would hide a problem in the data or prediction"). Ratios beyond `ratio` are drawn at its edge
+    (beyond="edge") or left out (beyond="hide", Joaquin 2026-12-07: edge markers "make it hard to read").
     Returns the ratio axes."""
     te, tc = truth if truth is not None else (models[0]["edges"], models[0]["truth"])
     te, tc = np.asarray(te, float), np.asarray(tc, float)
@@ -666,7 +668,9 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
     for m, rat in zip(models, rats):
         st = m.get("style", {})
         ax.stairs(np.asarray(m["pred"], float), np.asarray(m["edges"], float), label=m["label"], **st)
-        r.stairs(np.clip(rat, *ratio), np.asarray(m["edges"], float), baseline=None, **st)   # beyond the limits: drawn at the edge; no drop to the axis at the ends
+        # beyond the limits: drawn at the edge ("edge"), or left out ("hide": the caller names those bins); no drop to the axis at the ends
+        rr = np.clip(rat, *ratio) if beyond == "edge" else np.where((rat < ratio[0]) | (rat > ratio[1]), np.nan, rat)
+        r.stairs(rr, np.asarray(m["edges"], float), baseline=None, **st)
     r.axhline(1, color="k", lw=0.8)                     # the truth line, as thin as the papers' ratio reference
     if log_ratio:
         r.set_yscale("log")

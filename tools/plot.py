@@ -17,7 +17,8 @@ A reader writes the spec (data and labels, no matplotlib); this draws it. Spec k
 kind "metric": records {arm, x, y, yerr? (a value, or [below, above])}; each arm's records sorted by x. Keys xlabel, ylabel, xscale, yscale
   ("log"|"linear"|"symlog"; symlog for a curve crossing zero, e.g. a signed NLL; ylinthresh its linear band), cbar {label, colors, ticklabels} (a
   scanned parameter, one colour per value, as a colour bar; the arms use those colours), xlim, ylim ([lo, hi], null keeps a side), xticks (+ xticklabels), yticks (+ yticklabels), sci_y (scientific y ticks), hline {y, label},
-  room (true: grow the y range until the legend clears the points, for a long legend), ncol (legend columns),
+  room (true: grow the y range until the legend clears the points, for a long legend), fit_top (true: the y top set so
+  the data's maximum sits just under the legend, no other headroom), ncol (legend columns),
   legend_pt ("min": the legend at plot_style's smallest font, LEGEND_MIN_PT), height
   (the figure's height in inches, for a long legend), xspan {lo, hi, label} (a shaded x range in the legend).
 kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, its histogram (log counts) per arm, as in
@@ -146,7 +147,8 @@ def delta(ps, spec, recs):
         a.set_xlim(min(E), max(E))   # to the edges: the log margin past 17 decades put a 10^-20 tick off the canvas
         a.set_xlabel("$|" + sym.replace("=", "|=|", 1) + "|$" if "=" in sym else "$|" + sym + "|$")
         a.set_ylabel(r"$\frac{1}{N}\,dN/d\log_{10}|\Delta|$")
-        a.set_ylim(bottom=0)
+        a.set_ylim(0, 1.05 * max(max(np.asarray(d["counts"], float) / sum(d["counts"]) / np.diff(np.log10(d["edges"])))
+                                 for d in recs))   # to the tallest peak (Joaquin 2026-12-07 on empty y range above it)
         return fig, a, a
     a.set_yscale("log")
     a.set_xlabel("$" + sym + "$")
@@ -189,6 +191,7 @@ def truepred(ps, spec, recs):
         w = bulk_ratio_width(models)
         rng = (1 - w, 1 + w)
     r = ps.true_pred_hist(ax, models, ratio=rng, log_ratio=bool(spec.get("log_ratio")), xlabel=spec.get("xlabel"),
+                          beyond="hide" if spec.get("ratio") == "bulk" else "edge",
                           **({"ratio_label": spec["ratio_label"]} if spec.get("ratio_label") else {}))
     lab = r.yaxis.label   # a ratio label taller than its panel runs into the histogram above: shrink it to fit
     while lab.get_text() and lab.get_fontsize() > ps.LEGEND_MIN_PT:
@@ -201,17 +204,6 @@ def truepred(ps, spec, recs):
         ax.set_ylabel(spec["ylabel"])
         pos = [v for m in models for v in (*m["pred"], *m["truth"]) if v > 0]
         ax.set_ylim(bottom=min(pos) / 2)   # true_pred_hist's 0.5 floor is for counts: it would hide bins of sum |V| < 0.5
-        if spec.get("ratio") == "bulk":   # no empty decades above the data: its top at 60% of the log height ("room" grows it for the legend)
-            lo = np.log10(min(pos) / 2)
-            ax.set_ylim(top=10 ** (lo + (np.log10(max(pos)) - lo) / 0.6))
-    if spec.get("ratio") == "bulk":   # a bin beyond the ratio frame: an arrow at the edge, pointing out, in its arm's colour
-        for k, m in enumerate(models):
-            e, t = np.asarray(m["edges"], float), np.asarray(m["truth"], float)
-            q = np.where(t > 0, np.asarray(m["pred"], float) / np.where(t > 0, t, 1), np.nan)
-            c = (e[1:] + e[:-1]) / 2 + (k - (len(models) - 1) / 2) * 0.2 * np.diff(e)   # arms side by side in the bin
-            for side, mk, sel in ((rng[1], "^", q > rng[1]), (rng[0], "v", q < rng[0])):
-                if sel.any():
-                    r.plot(c[sel], np.full(sel.sum(), side), mk, color=m["style"]["color"], ms=6, clip_on=False, zorder=6)
     return fig, ax, ax
 
 
@@ -334,6 +326,23 @@ def _legend_clear_of_label(ps, ax, proc_ax, spec):
         ps.legend(ax, spec.get("legend", "upper left"), fontsize=pt, **kw)
 
 
+def _fit_top(ax, pad=0.03):
+    """"fit_top": the y top set so the data's maximum (over the whole width) sits just under the lowest of the legend and
+    process label in the upper half: no headroom beyond what they need (Joaquin 2026-12-07: "I really don't understand
+    the y axes limits")."""
+    fig = ax.figure
+    fig.canvas.draw()
+    rd = fig.canvas.get_renderer()
+    inv = ax.transAxes.inverted()
+    tops = [inv.transform(m.get_window_extent(rd))[0][1] for m in (ax.get_legend(), getattr(ax, "_ps_label", None)) if m is not None]
+    f = min([y for y in tops if y > 0.5] or [1.0]) - pad
+    tr = ax.yaxis.get_transform()
+    lo, _ = tr.transform(np.array(ax.get_ylim()))
+    ymax = ax.dataLim.y1
+    hi = lo + (tr.transform(np.array([ymax]))[0] - lo) / f
+    ax.set_ylim(top=tr.inverted().transform(np.array([hi]))[0])
+
+
 def draw(spec, out=None):
     import plot_style as ps
     ps.use()
@@ -349,7 +358,9 @@ def draw(spec, out=None):
         ps.process_label(proc_ax, spec["process"], loc=spec.get("process_loc", "upper right"))
         _legend_clear_of_label(ps, leg_ax, proc_ax, spec)
     # a strip's legend names every arm; any other kind asks with "room": grow the y range until it clears the points
-    if spec["kind"] == "strip" or spec.get("room"):
+    if spec.get("fit_top"):
+        _fit_top(leg_ax)
+    elif spec["kind"] == "strip" or spec.get("room"):
         ps.make_room(leg_ax)
     return ps.save(fig, _path(out or spec["out"]))
 

@@ -433,7 +433,7 @@ def deltakin():
                  "zero": {a: int((v == 0).sum()) for a, v in lnr.items()}}
         _draw({"kind": "delta", "abs": True, "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
                "delta": r"\Delta=\ln(|V_{\rm pred}|/|V_{\rm true}|)", "legend": "upper left",
-               "room": proc == "uugg", "facts": facts}, base, caption_delta(facts))
+               "fit_top": True, "facts": facts}, base, caption_delta(facts))
         for i, (xl, x) in enumerate(kin_vars(proc, g, np.arange(R.size))):
             e = kin_edges(x, nb)
             recs = [{"arm": a, "edges": e.tolist(), "pred": np.histogram(x[rw], e, weights=np.abs(pr))[0].tolist(),
@@ -448,7 +448,7 @@ def deltakin():
                    # a distribution falling to the right keeps its upper right free: the legend there, the process lower left
                    **({"legend": "upper right", "process_loc": "lower left", "legend_pt": "min"} if (proc, i) in (("gghh", 0), ("uugg", 0), ("uugg", 1)) else {"legend": "upper left"}),
                    "xlabel": xl, "ylabel": r"$\Sigma=\sum_{\rm bin}|V|$",
-                   "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$", "ratio": "bulk", "room": True}, base,
+                   "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$", "ratio": "bulk", "fit_top": True}, base,
                   caption_kin(kf))
         lnr_m = {a: float(np.median(np.abs(v))) for a, v in lnr.items()}
         print("DK " + json.dumps({"process": proc, "D": Dmax[proc], "pooled_med_abs_ln": lnr_m}))
