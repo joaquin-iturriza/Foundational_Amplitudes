@@ -63598,6 +63598,9 @@ entries:
       slim over the search''s window [2e-4, 2e-2] (~52 GPU-h), read on B''s spread across lrs (within 3.7x = no split, >10x
       = split, else MIXED), its level against the HETEROSC groups apart: its cost goes to Joaquin first (CLAUDE.md GPU budget,
       >30 GPU-h, no decision names it)'
+    35: 'Arm B redesigned: all 10 in-band (5.3e-3..1.14e-2) Jean Zay/CC V100 HETEROSC lrs or the 8 with a stated rule; SPLIT
+      = an adjacent gap >10x between sorted val_loss, NO-SPLIT = no adjacent gap >3.7x and max/min within 4.8x, diverged runs
+      apart; cost 8-10 x 6.4 h = 52-64 GPU-h confirmed by Joaquin first'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -64169,6 +64172,12 @@ entries:
         Joaquin chooses between searching under mu-only training, selecting by NLL, or reading the scan in the median'
       - 'B splits like HETEROSC: the loss is not the cause; arm A''s result says whether it is GPU non-determinism or the
         lr step'
+    35:
+      feeds: whether the HETEROSC loss makes the Z+ng lr scan's objective a draw, i.e. how the lr per network and n is picked
+        (D747/D771/D792)
+      if:
+      - 'Joaquin confirms the cost: redesign, review, CPU check, submit'
+      - 'Joaquin declines: arm A''s result alone is reported; the loss question stays open'
   owner:
     agent: ac7791023a5c69633
     state: working
