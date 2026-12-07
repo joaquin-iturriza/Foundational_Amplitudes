@@ -89712,6 +89712,10 @@ entries:
     2: 'send_check false refusals (Joaquin 16:43 ''I will tell you one last time to fix the hook''): worker aa50f4192ec5b3e58
       fixes non-figure files, pdf twins, batch captions, label guard sha1; replays today''s refusals; then send Joaquin the
       commit'
+    3: 'Placement file collision: sweep/drive.py''s in-loop site pick (line 863, records on purpose) overwrites ~/.local/share/ccorch/placement/FA.json,
+      wiping an owner''s own pick so placement_guard.sh refuses its submissions. Make the file hold one entry per pick with
+      expiry, merged by site pick and read by the guard, so a driver''s pick and an owner''s coexist; test replaying an owner
+      pick surviving a driver rewrite'
   done_when: null
   notes_ref: null
   match: zz_guard_*
@@ -89892,6 +89896,11 @@ entries:
       if:
       - 'all today''s valid refusals pass and the replay is clean: send Joaquin the commit'
       - 'a valid send still refuses: fix it before reporting'
+    3:
+      feeds: owners can submit while sweep drivers run without re-picking
+      if:
+      - 'fixed with a passing test: close the step'
+      - 'site pick''s format cannot change: drivers pick with --no-record and spend their own units'
   step_waits:
     '2': worker aa50f4192ec5b3e58
   handoff:
