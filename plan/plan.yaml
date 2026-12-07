@@ -72583,6 +72583,26 @@ entries:
     sources: '1.51x <- step 18''s val-MSE seed spread (measured, max/min of 3 seeds Z+ng 1e5, d539s.json); one decade upward
       and 8 trials <- the passed D792 design''s outcome rule (D792 ''Both z+ng and one loop get extended''); one seed <- D645;
       64 GPU-h without confirm <- CLAUDE.md GPU budget (a decision naming the work, under 100 GPU-h: D792)'
+    fix_at: '2026-12-07T14:02:15+00:00'
+    fix: '(1) Outcome (check 4): No and Flat overlap and No has no noise bar. A new trial at the top edge 2.385e-1 that is
+      the new best but within 1.51x of 3.42e-5 is both ''No'' (best moves to the new edge: another decade, ~64 GPU-h) and
+      ''Flat''; and the search''s own scatter at one lr is 1.31x (five trials at 6.9e-3..7.15e-3: 4.17e-5..5.47e-5, sweeps_local/zng4_slim_lr_defaults/driver_state.json),
+      so a top-edge best a few percent below 3.42e-5 is noise (the 2.27e-2 ''best'' itself is 5% below 8.04e-3''s 3.61e-5
+      and scores worse on test: 4.74e-4 vs 4.48e-4). Fix: make Yes/No/Flat disjoint; the best ''moves'' only if the new trial
+      beats 3.42e-5 by more than the measured same-setup scatter, otherwise Flat. (2) Spread (check 3): the 1.51x bar is confirmed
+      (d539s.json zng_1e5 off: 7.79e-3/5.17e-3 = 1.507) but comes from another setup; cite the same-setup scatter at near-equal
+      lr beside it: this search 1.31x (5 trials at ~7e-3), slim Z+3g 2.4x (nine trials at 1.68e-2..1.77e-2: 4.79e-5..1.14e-4),
+      slim Z+2g 2.0x (three at 8.7e-3: 1.09e-4..2.18e-4), and say why one new trial worse than 1.51x is a bracket when the
+      slim sibling''s scatter reaches 2.4x (e.g. the bar from the largest same-setup scatter, or two trials above both beyond
+      it). (3) Prior (check 5): the design cites LLoCa Z+3g divergences but omits slim''s own high-lr behaviour in the D792-widened
+      sibling searches: slim Z+2g 3.99e-2 -> 4.03e-4 (4.9x its best 8.23e-5 at 2.51e-2), 2.99e-2 -> 2.23e-4 (2.7x); slim Z+3g
+      3.24e-2 -> 1.31e-4 (2.7x its best 4.79e-5 at 1.71e-2). Add them and state the expected outcome (slim degrades above
+      ~3e-2 at n=2,3, so a bracket in the first wave is likely). (4) Disk (check 14): the 0.1 GB per trial and the free disk
+      are not read; give du of a finished trial of this search (runs/zng4_slim_lr_defaults/trial_2454 on Jean Zay, trial_1333
+      on CC) and df now on every site in --sites (ccin2p3, jeanzay, lxplus). Everything else holds: one change (lr window
+      top only, every other key of sweep_config_zng4_slim_lr_defaults.yaml fixed, observations kept), HETEROSC, target R per
+      Joaquin 2026-12-02 ''2. r alone for now'', lr-only search per the HPO rules, waves 3,3,2 like the siblings, step rate
+      7.5-7.6 h from this config''s own V100 trials, 64 GPU-h under D792''s named-work ceiling.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
