@@ -38867,6 +38867,66 @@ entries:
       matches FA-jeanzay-ebdcda8d''s launch (same recipe file, parent final4, parent_shared, lr_scale 1.0, layer_decay 0.9,
       HETEROSC, nll selection, float64, batch 16384, 1831 steps, parent config read on JZ); bars from kit_zoom_spread.json;
       T_U as a separate ask to Joaquin is right (target change is his call; does not block).'
+  - at: '2026-12-07T08:23:05+00:00'
+    question: 'Step 30''s NO branch (D786 ''rerun the kit tests with our final setup instead of maitre''): the final-setup
+      t t~ virtual fine-tune (held-out t t~ parent T, target R, fine-tune lr law 1.114e-2, FA-jeanzay-ebdcda8d) fell short
+      only in the bulk (median |ln| core 9.4e-4 vs LLoCa from scratch 1.9e-4, R 4.9; log-MSE bulk 4.26e-7 vs hp1986 2.76e-8,
+      15.4x, tools/kit_zoom.py kept @b65c24a2e) and was level at the limits. With its lr searched as the Maitre fine-tune
+      it is compared against was, does it reach level or better in the bulk? Scope of the answer (main session''s point 2,
+      reviewer agreed): on t t~ the target R itself sets the limits: step 29 measured that a searched lr leaves R''s limits
+      where they are (V/B trial_1860 threshold 7.48, slim R 7.26 vs T_U = V/B - U 1.8e-5) and every R-like arm, the reference
+      included, sits at 7.2-7.6 at the deepest threshold bin. So an lr search on R can answer the bulk shortfall, which alone
+      made this NO, and cannot move the limits, which are already level (threshold 1.06, Sudakov 2.96 against 4.24). A fine-tune
+      on T_U needs a parent trained on T_U (the fine-tune keeps its parent''s standardization, D746): a change of target and
+      parent, asked to Joaquin as a scope question (plan ask), not blocking this search.'
+    prior: 'Searched docs/results.tex (sec:kit-heldout; lr-axis, lr_scale 0.1, KIT_LR_SCALE, heldouttt), plan show kit_benchmark
+      findings and dead ends, site decisions (D786, D746, D687, D805, D828, D241, D792, D814), sweeps_local/kit_*. (1) finding
+      2026-11-11T06:37: on the t t~ virtual fine-tune (LLoCa, 8000 steps) a 10x lower lr moved bulk log-MSE 6.7e-9 -> 1.95e-9
+      (3.4x). (2) Maitre t t~ fine-tune search kit_hpo_tt_ft_r5 (16 trials, lr_scale/layer_decay/wd/EMA/warm-up jointly):
+      best val 2.9e-7 .. 4.8e-5, chosen hp1986 at effective lr 1.78e-3 x 2.49 = 4.4e-3. (3) final-setup from-scratch t t~
+      lr search kit_final_ttvirt (finaltt_lr_vs_factor.log): core median 3.0e-4 at lr 0.021 vs 2.67e-4 at 0.046 (1.13x). (4)
+      step 30 (finding 2026-12-07): this fine-tune at 1.114e-2. No final-setup t t~ fine-tune search exists.'
+    measure: 'Per trial DyHPO objective val_loss_no_reg (the canonical objective). The chosen trial (lowest val_loss_no_reg)
+      scored by scripts/job_kit.sh KIT_SCORE_ONLY=1 KIT_SCORE_DIR=<trial dir>, collected by tools/kit_zoom.py collect (--site
+      jeanzay --job) @b65c24a2e, then versus: median |ln(V_pred/V_true)| on the bulk core, the whole bulk, each threshold
+      beta and Sudakov sqrt s bin; and tools/kit_zoom.py kept --ref analysis/kit_benchmark/data/kit_fig_A_hpo_ftsearch.json#kit_A_ft_ee_tt_virt_finite_n100000_t1831_hpo_ftr5own_search:
+      log-MSE (log10) per KIT stratum against hp1986''s kept evaluate.py scores. Every trial''s val_loss_no_reg against its
+      lr shown beside (where the best sits in the window).'
+    check: 'How far lr moves the bulk on this process, from existing data: a 10x lr cut on the t t~ fine-tune moved bulk log-MSE
+      3.4x (finding 2026-11-11T06:37), i.e. ~1.8x in median |ln| if the error scales as its root; from scratch at the final
+      setup a 2.2x lr change moved the core median 1.13x (kit_final_ttvirt). The window [3.7e-3, 3.3e-2] (sweep/lr_law.py
+      fine-tune, 1831 steps, D 1e5, MuonAdamW, dry-run printed) spans 9x and reaches 3.0x below our 1.114e-2, near the reference''s
+      effective 4.4e-3. So the search can plausibly close a factor ~2-3.4 of the gap (4.9x median, 15x log-MSE): a YES is
+      possible but not expected from lr alone, and a NO with the best inside the window says lr is not the cause. The kit_hpo_tt_ft_r5
+      spread (2.9e-7..4.8e-5) is joint over six HPs and is not cited as an lr effect. Launch path: same base config, parent
+      weights, stats, recipe as FA-jeanzay-ebdcda8d, drive.py''s trial_job.sh in place of job_kit.sh (drive.py --dry-run clean,
+      3 start-up trials at lr 4.97e-3, 1.62e-2, 3.23e-2); the sweep''s first trials are its launch check.'
+    fixed: 'sweep/sweep_config_kit_final_ft_tt.yaml @c207048c8: base_config = runs/data_saving/dsave_parent_heldout_kittt_final4
+      (L-GATr slim final setup, target R, MuonAdamW, cosine warmup 0.10 eta_min 1e-8, muon wd 0.01, reg 1e-8, EMA off, nll
+      selection), start = its model_run0_best.pt.gz (read on JZ), fine_tune.target_stats parent_shared (D746), offshell_stats
+      parent, lr_scale 1.0 (the parent''s own is 0.1), layer_decay 0.9 (D687), recipe sweep/kit_base/..._softpairthr.recipe.yaml
+      (kit_ee_tt__virt_finite, 1e5 train, 1e5 val, 2e5 test, sqrts [346,50000], as job_kit.sh''s), float64, batch 16384, 1831
+      steps, seed 42, evaluation.train_subsample 2000. Only training.lr searched. Disk: 8 trial dirs of ~80 MB and <1000 files
+      on JZ WORK (452218 of 500000 inodes, 287 GiB of 5 TiB used, read by the reviewer 2026-12-07).'
+    control: 'Matched: FA-jeanzay-ebdcda8d (same everything at lr 1.114e-2, the law''s centre). Deciding references unchanged
+      from step 28''s passed design: LLoCa from scratch (kit_zoom_refs_maitre.json scratch_softpair_maitre) in median |ln|,
+      hp1986''s kept scores in log-MSE; beside: final-setup slim from scratch (kit_zoom_final_A.json final), LLoCa factor
+      (kit_zoom.json factor).'
+    seeds: 'One seed (42) per trial, D315; 8 trials in waves 3/3/2 (HPO rule 5, D241 lr-only per the design''s NO branch).
+      Bars as step 28: median |ln| core 1.23, bulk 1.22, limits 4.24; log-MSE bulk 2.32, hard strata 9.95 (tools/kit_zoom.py
+      spread, kit_zoom_spread.json @0abf74c60).'
+    outcome: 'YES (t t~ fine-tune level or better): the chosen trial''s core and bulk within 1.23/1.22 of LLoCa from scratch
+      (or below) and log-MSE bulk within 2.32 of hp1986, limits still within 4.24 / 9.95. NO with the best trial inside the
+      window (not in its lowest or highest of the 8 sampled lr): lr is not the cause; reported to Joaquin as falling short
+      with the figures, every trial''s loss against lr, and the T_U question. Best trial at an edge of the window (lowest
+      or highest sampled lr, or within 1.5x of 3.7e-3 / 3.3e-2): the NO is not a verdict on lr; widening to [c/10, 10c] with
+      8 more trials goes to Joaquin with the figures, as he decided it per study (D792, D814), never widened without him.
+      Limits are expected level either way (R''s property, step 29); a limit worse beyond its bar is itself reported.'
+    sources: the search itself <- D786 and D241 (step 28's passed design names it as the NO branch); no own stats <- D746;
+      layer decay 0.9 and MuonAdamW <- D687; window widening is his call <- D792 'Both z+ng and one loop get extended, but
+      for one loop please only extend the V/B ones' and D814 '1. 8 but over the larger window...'; bars <- measured seed spread
+      (kit_zoom_spread.json, tools/kit_zoom.py spread @0abf74c60); one seed <- D315; cost 8 GPU-h at the limits (2 at the
+      target) <- the CLAUDE.md GPU budget (D153, D242), under Jean Zay's 10 GPU-h bar
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
