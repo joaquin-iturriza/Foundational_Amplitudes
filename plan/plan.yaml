@@ -85320,6 +85320,9 @@ entries:
     clause: scripts/prune_site.sh on every site (jeanzay now)
     none: 'done: prune_site.sh jeanzay run by the coordinator 2026-12-02 ~12:00 (catalog_case finding: 0 freed, 321 parents
       protected)'
+  - decision: D734
+    clause: 'D395 smoke runs: a GPU smoke runs only when a change can only be checked on a GPU (CUDA kernels'
+    done: 5c69dfe26
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
