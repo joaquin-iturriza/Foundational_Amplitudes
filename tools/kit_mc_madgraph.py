@@ -810,6 +810,17 @@ YCUT_CLASSES = ("bulk", "single collinear", "single soft", "double collinear", "
                 "double soft", "other")
 
 
+def tail_cut(tot, gap):
+    """index of the first bin kept above an isolated left tail: the right end of the first run of `gap` empty bins met
+    walking left from the last populated bin (0 when there is none, no underflow)"""
+    run = 0
+    for b in range(int(np.flatnonzero(tot)[-1]), -1, -1):
+        run = run + 1 if tot[b] == 0 else 0
+        if run == gap:
+            return b + gap
+    return 0
+
+
 def cmd_ycutspecs(a):
     """tools/plot.py specs of step 27 from the three samples' metrics (y_cut 1e-2, 1e-3, 1e-4): sigma_hat/sigma - 1
     against y_cut per arm (the MLP's three seeds as three points, Bakar's numbers beside); sigma_hat/sigma per limit
@@ -856,22 +867,35 @@ def cmd_ycutspecs(a):
     # |Delta| per class, one figure each, in plot.py's delta kind (log10|Delta| on 0.1-decade edges, as D42 /
     # arXiv:2603.22407; Joaquin 2026-12-07: "use the absolute value of the delta and plot in a logscale")
     slug = lambda n: n.replace(" + ", "_").replace(" ", "_")
+    GAP = 20   # empty 0.1-decade bins (2 decades, every arm summed) that cut an isolated left tail into the underflow bin
     for n in cl:
-        recs = []
+        P = {}
         for i, (key, lab, c, mk) in enumerate(YCUT_ARMS):
             hs = [J[y0][k]["classes"][n]["absdelta"] for k in runs(J[y0], key) if n in J[y0][k]["classes"]]
-            if not hs:
-                continue
-            assert all(h["zero"] == 0 for h in hs), f"{n}: events with Delta = 0 (not on a log axis): {[h['zero'] for h in hs]}"
-            w = hs[0]["w"]; lo = min(h["k0"] for h in hs); hi = max(h["k0"] + len(h["counts"]) for h in hs)
-            pool = np.zeros(hi - lo, int)   # the MLP's three seeds pooled bin by bin (the plot normalises per arm)
+            if hs:
+                assert all(h["zero"] == 0 for h in hs), f"{n}: events with Delta = 0 (not on a log axis): {[h['zero'] for h in hs]}"
+                P[i] = hs
+        w = next(iter(P.values()))[0]["w"]
+        lo = min(h["k0"] for hs in P.values() for h in hs); hi = max(h["k0"] + len(h["counts"]) for hs in P.values() for h in hs)
+        pools = {}
+        for i, hs in P.items():   # the MLP's three seeds pooled bin by bin (the plot normalises per arm)
+            pools[i] = np.zeros(hi - lo, int)
             for h in hs:
-                pool[h["k0"] - lo:h["k0"] - lo + len(h["counts"])] += h["counts"]
-            recs.append({"arm": f"a{i}", "edges": [float(10 ** (k * w)) for k in range(lo, hi + 1)], "counts": pool.tolist()})
+                pools[i][h["k0"] - lo:h["k0"] - lo + len(h["counts"])] += h["counts"]
+        # an isolated left tail (a run of GAP empty bins over every arm before it, e.g. one exact prediction at
+        # |Delta| = 2e-16) goes into one underflow bin at the left edge: drawn, counted in the record, never dropped
+        f = tail_cut(sum(pools.values()), GAP)
+        recs = []
+        for i, pl in pools.items():
+            under = int(pl[:f].sum()) if f else 0
+            k0 = lo + f - 1 if f else lo
+            cnt = ([under] + pl[f:].tolist()) if f else pl.tolist()
+            recs.append({"arm": f"a{i}", "edges": [float(10 ** (k * w)) for k in range(k0, k0 + len(cnt) + 1)], "counts": cnt,
+                         "underflow": under, "underflow_below": float(10 ** ((lo + f) * w)) if f else None})
         S.append({"kind": "delta", "abs": True, "out": out(f"ycut_absdelta_{slug(n)}"), "records": recs,
                   "arms": {f"a{i}": {"label": lab, "color": c} for i, (key, lab, c, mk) in enumerate(YCUT_ARMS)},
                   "process": r"$e^+e^-\to u\bar ugg$", "process_loc": "upper right", "legend": "upper left",
-                  "legend_pt": "min", "room": True})   # room: y grows until the legend clears the peaks
+                  "legend_pt": "min"})
     os.makedirs(a.out, exist_ok=True)
     for sp in S:
         json.dump(sp, open(sp["out"] + ".spec.json", "w"), indent=1)

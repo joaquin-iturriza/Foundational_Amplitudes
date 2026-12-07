@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from kit_mc_madgraph import absdelta_hist, class_metrics  # noqa: E402
+from kit_mc_madgraph import absdelta_hist, class_metrics, tail_cut  # noqa: E402
 
 
 def test_absdelta_bins_every_event():
@@ -20,5 +20,11 @@ def test_class_metrics_carries_absdelta():
     assert c["zero"] == 1 and sum(c["counts"]) == 3
 
 
+
+def test_tail_cut():
+    t = np.array([1, 0, 0, 0, 2, 5, 0, 3])          # an isolated bin, a gap of 3, then the bulk with a 1-bin hole
+    assert tail_cut(t, 3) == 4 and tail_cut(t, 4) == 0
+
+
 if __name__ == "__main__":
-    test_absdelta_bins_every_event(); test_class_metrics_carries_absdelta(); print("ok")
+    test_absdelta_bins_every_event(); test_class_metrics_carries_absdelta(); test_tail_cut(); print("ok")
