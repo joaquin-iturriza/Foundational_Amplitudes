@@ -74529,6 +74529,9 @@ entries:
   - decision: D773
     clause: 'preproc_settle: the Z+1-3g lr searches (D771) go out without a GPU-h confirm'
     none: the D771 searches went out without a confirm (step 25, c1dc42933)
+  - decision: D798
+    clause: preproc_settle
+    done: 64c318d88
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
