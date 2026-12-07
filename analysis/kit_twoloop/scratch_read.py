@@ -174,7 +174,7 @@ def transfer():
                      "yerr": [med - lo, hi - med]})
     print("FLOOR " + json.dumps({"floor": fl, "first_D_reaching": reach}))
     recs += [{"panel": 3, "arm": "floor", "x": D, "y": fl} for D in sorted({D for (p, _, D) in C if p == "gghh"})]
-    arms = {a: dict(st, line="", key=True) for a, st in ARMS.items() if any(r["arm"] == a for r in recs)}
+    arms = {a: dict(st, key=True) for a, st in ARMS.items() if any(r["arm"] == a for r in recs)}   # each arm's points joined, as the one-loop study's
     arms["floor"] = {"label": r"$\mathrm{med}_i|\ln|1+\epsilon_i z_i||$", "color": "grey", "marker": "", "line": ":"}
     spec = {"kind": "panels", "out": os.path.join(OUT, "transfer_medln_D"), "records": recs, "xscale": "log",
             "yscale": "log", "xlabel": r"$D_{\rm train}$",
@@ -244,6 +244,20 @@ def kin_vars(proc, g, rows):
     return [(r"$\log_{10}(2E_{g,\min}/\sqrt{s})$", np.log10(x)), (r"$\log_{10}\min_{ij}(s_{ij}/s)$", np.log10(y))]
 
 
+def n_bins(n):
+    """The one binning rule of the delta and kinematic figures: Rice, ceil(2 N^(1/3)), N the target's bulk_test events."""
+    return int(np.ceil(2 * n ** (1 / 3)))
+
+
+def kin_edges(x, n):
+    """n equal-width bins over x's full range; a grid variable with fewer distinct values than n (t t~ beta lines)
+    gets one bin per grid value, edges halfway between."""
+    u = np.unique(x)
+    if u.size > n:
+        return np.linspace(x.min(), x.max(), n + 1)
+    return np.r_[1.5 * u[0] - 0.5 * u[1], (u[1:] + u[:-1]) / 2, 1.5 * u[-1] - 0.5 * u[-2]]
+
+
 def deltakin():
     """Per target at its largest D_train: the Delta histogram of every arm, the events of its three seeds pooled, and
     true against predicted sum |V| per bin of two kinematic variables (kin_vars), V the two-loop target (KIT's ratio
@@ -267,24 +281,29 @@ def deltakin():
             assert ok.mean() > ROW_MATCH, f"{proc} {a}: pool_row matches the file's ratio on only {ok.mean():.3f}"
             ev[a] = (pr * B[rw], tr * B[rw], rw)   # V = ratio x Born
         lnr = {a: np.log(np.abs(pr) / np.abs(tr)) for a, (pr, tr, rw) in ev.items()}
-        allv = np.concatenate(list(lnr.values()))
-        edges = np.linspace(allv.min(), allv.max(), 61)   # the full range: nothing clipped
-        recs = [{"arm": a, "counts": np.histogram(v, edges)[0].tolist(), "edges": edges.tolist()} for a, v in lnr.items()]
+        allv = np.abs(np.concatenate(list(lnr.values())))
+        nev = lnr[arms[0]].size // 3   # the target's test events per run (the rule's N)
+        nb = n_bins(nev)
+        edges = np.logspace(np.log10(allv[allv > 0].min()), np.log10(allv.max()), nb + 1)   # the full range: nothing clipped
+        edges[[0, -1]] *= [0.999, 1.001]   # float round-off at the ends must not lose the extreme events
+        # an exact prediction (|Delta| = 0, no log) is counted in the lowest bin, its count printed for the caption
+        print("ZERO " + json.dumps({"process": proc, **{a: int((v == 0).sum()) for a, v in lnr.items()}}))
+        recs = [{"arm": a, "counts": np.histogram(np.maximum(np.abs(v), edges[0]), edges)[0].tolist(), "edges": edges.tolist()}
+                for a, v in lnr.items()]
+        assert all(sum(r["counts"]) == lnr[r["arm"]].size for r in recs)
         arms_st = {a: ARMS[a] for a in arms}
         base = os.path.join(OUT, f"delta_{proc}_D{Dmax[proc]}")
-        _draw({"kind": "delta", "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
-               "delta": r"\ln(|V_{\rm pred}|/|V_{\rm true}|)", "legend": "upper left",
+        _draw({"kind": "delta", "abs": True, "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
+               "delta": r"\Delta=\ln(|V_{\rm pred}|/|V_{\rm true}|)", "legend": "upper left",
                "room": proc == "uugg"}, base)
         for i, (xl, x) in enumerate(kin_vars(proc, g, np.arange(R.size))):
-            u = np.unique(x)   # t t~ bulk_test sits on a grid (8 beta lines x 42 cos nodes): one bin per grid value, edges halfway between
-            e = np.r_[1.5 * u[0] - 0.5 * u[1], (u[1:] + u[:-1]) / 2, 1.5 * u[-1] - 0.5 * u[-2]] if u.size <= 60 else \
-                np.linspace(x.min(), x.max(), 31)
+            e = kin_edges(x, nb)
             recs = [{"arm": a, "edges": e.tolist(), "pred": np.histogram(x[rw], e, weights=np.abs(pr))[0].tolist(),
                      "truth": np.histogram(x[rw], e, weights=np.abs(tr))[0].tolist()} for a, (pr, tr, rw) in ev.items()]
             base = os.path.join(OUT, f"kin{i}_{proc}_D{Dmax[proc]}")
             _draw({"kind": "truepred", "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
                    "xlabel": xl, "ylabel": r"$\Sigma=\sum_{\rm bin}|V|$", "legend": "upper left",
-                   "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$", "room": proc == "uugg"}, base)
+                   "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$", "ratio": "data", "room": proc == "uugg"}, base)
         lnr_m = {a: float(np.median(np.abs(v))) for a, v in lnr.items()}
         print("DK " + json.dumps({"process": proc, "D": Dmax[proc], "pooled_med_abs_ln": lnr_m}))
 

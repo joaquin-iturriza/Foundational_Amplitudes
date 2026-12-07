@@ -29,7 +29,9 @@ kind "panels": one row of panels sharing y, records {panel, arm, x, y}; keys pan
   y label), legend_each true a legend in every panel naming its own arms.
 kind "truepred": true against predicted histograms with the ratio panel (plot_style.true_pred_hist). Records {arm,
   edges, pred, truth}; keys xlabel, log_ratio, ylabel and ratio_label (for weighted histograms).
-kind "delta" takes "delta", the LaTeX of Delta for another target than |M|^2."""
+kind "delta" takes "delta", the LaTeX of Delta for another target than |M|^2, and "abs": true for |Delta| on a log x
+  axis (records on log-spaced edges), y the fraction of each arm's events per unit log10|Delta| on a linear axis (D42).
+kind "truepred" takes "ratio": "data" for ratio-panel limits 1 -+ 1.15 max|pred/true - 1| over every bin."""
 import argparse
 import json
 import os
@@ -132,9 +134,19 @@ def delta(ps, spec, recs):
         if arm not in by:
             continue
         d, c, ls = by[arm], _style(ps, s)["color"], s.get("line", "-") or "-"   # arms sharing a colour differ by line
-        a.stairs(d["counts"], d["edges"], color=c, linestyle=ls, label=s.get("label"))
+        h, e = np.asarray(d["counts"], float), np.asarray(d["edges"], float)
+        if spec.get("abs"):   # |Delta| on log-spaced edges, as arXiv:2603.22407 (D42): the fraction per unit log10|Delta|
+            h = h / h.sum() / np.diff(np.log10(e))
+        a.stairs(h, e, color=c, linestyle=ls, label=s.get("label"))
+    sym = spec.get("delta", DELTA)   # "delta": the symbol of another target (e.g. V)
+    if spec.get("abs"):   # linear y: an empty bin is drawn on the axis, each arm one continuous line
+        a.set_xscale("log")
+        a.set_xlabel("$|" + sym.replace("=", "|=|", 1) + "|$" if "=" in sym else "$|" + sym + "|$")
+        a.set_ylabel(r"$\frac{1}{N}\,dN/d\log_{10}|\Delta|$")
+        a.set_ylim(bottom=0)
+        return fig, a, a
     a.set_yscale("log")
-    a.set_xlabel("$" + spec.get("delta", DELTA) + "$")   # "delta": the symbol of another target (e.g. V)
+    a.set_xlabel("$" + sym + "$")
     a.set_ylabel("events per bin")
     return fig, a, a
 
@@ -160,7 +172,13 @@ def truepred(ps, spec, recs):
     by = {d["arm"]: d for d in recs}
     models = [{"label": s.get("label"), "edges": by[k]["edges"], "pred": by[k]["pred"], "truth": by[k]["truth"],
                "style": {"color": _style(ps, s)["color"], "linestyle": s.get("line", "-") or "-"}} for k, s in spec["arms"].items() if k in by]
-    r = ps.true_pred_hist(ax, models, log_ratio=bool(spec.get("log_ratio")), xlabel=spec.get("xlabel"),
+    rng = "auto"
+    if spec.get("ratio") == "data":   # limits from every bin's ratio (padded 15%): the spread shows, none at the edge
+        rs = [p / t for m in models for p, t in zip(m["pred"], m["truth"]) if t > 0]
+        w = 1.15 * max(abs(v - 1) for v in rs) or 1e-3
+        w = np.ceil(w / 10 ** np.floor(np.log10(w))) * 10 ** np.floor(np.log10(w))   # one significant digit, up: short tick labels
+        rng = (1 - w, 1 + w)
+    r = ps.true_pred_hist(ax, models, ratio=rng, log_ratio=bool(spec.get("log_ratio")), xlabel=spec.get("xlabel"),
                           **({"ratio_label": spec["ratio_label"]} if spec.get("ratio_label") else {}))
     lab = r.yaxis.label   # a ratio label taller than its panel runs into the histogram above: shrink it to fit
     while lab.get_text() and lab.get_fontsize() > ps.LEGEND_MIN_PT:
