@@ -81576,6 +81576,9 @@ entries:
   - decision: D757
     clause: (b) tree + one-loop pretrainings with the one-loop pools on V/B
     done: 3e1c59ee9
+  - decision: D757
+    clause: fine-tuned on V/B
+    done: 3e1c59ee9
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
