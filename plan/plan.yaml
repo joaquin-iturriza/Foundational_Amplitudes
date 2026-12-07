@@ -81131,6 +81131,16 @@ entries:
       2->2 runs in sigma_check.json (NLL-minimum position q10 43%, kept/min q90 1.77), as the D820 design passed 2026-12-05
       00:32; budget <- D844 (named work under 100 GPU-h).
     cells: 'arm: scrvb, ftLvb; D_train: 10^2, 10^2.5, 10^3, 10^3.5, 10^4; seed: 42, 43, 44'
+    passed_at: '2026-12-07T21:45:13+00:00'
+    reviewer: 'Attempt 4 (21:44) PASS. The ten repair configs (@bac869cbc) differ from D820''s launched configs only in sweep_name
+      and cluster.time. I diffed d4-d7 against 5e90c1944 and d8 against d90c0b4d3, where d8 has 8 trials in [c/3,3c]. TF32
+      off (D829) and the seed-rerun overrides are listed. D820''s rules carry to all ten searches: (c) edge extension, from
+      D791/D792; (d) collapse to Joaquin at 43% of T and 1.77x, from the q10/q90 of the 411 2->2 runs in sigma_check.json.
+      The ceiling is ~75 GPU-h with the worst case of (c), ~26 expected, under D844''s 100. Check 2: step-0 validation 1.060
+      at masks 0/1 (FA-ccin2p3-3117c7bd) against 2.446 at 1/1; the MSE bests move 0.80-1.12x between the two reads. Check
+      3: 3 seeds as D820 and Joaquin 2026-12-04, band = the cell''s seed max/min. Launch: the parent model_run0_best.pt.gz
+      and the sidecar (403852 B) are present on Jean Zay. Check 5 searched propsrch, mask, sidecar, uuddg, ddbarg, widen,
+      edge and extend in the entry and in site decisions (D792, D795, D820, D829, D830, D844), plus sec:uuddg-mse.'
   step_waits:
     '30': FA-jeanzay-6663c983
     '31': FA-ccin2p3-7ece38dd FA-ccin2p3-fd99d5f0
