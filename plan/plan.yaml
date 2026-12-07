@@ -28641,13 +28641,14 @@ entries:
     32: 'Step 30''s NO branch (step 28''s passed design): the t t~ fine-tune lr''s 8-trial lr-only DyHPO search (sweep/drive.py,
       lr_law fine-tune d_train 1e5, 1831 steps, KIT_PARENT=dsave_parent_heldout_kittt_final4, as the Maitre references were
       searched), its design recorded and reviewed, then read again against the same references'
-    33: 'Step 33 (D786, D805/D828): the t t~ fine-tuning test also on the loop target T_U = V/B - U: held-out t t~ parent
-      on T_U (scripts/job_datasaving_parent.sh heldout base=defaults tag=kittt_vbsu lr=0.004298 data.eval_subsample=200 data.target_over_born=true
-      data.target_over_born_tree_r=true data.target_loop_subtract=U, --cpus-per-task=10, --time 04:00:00), then its A_ft (scripts/job_kit.sh
-      kit_ee_tt__virt_finite 100000 1831 A_ft training.lr=1.114e-2 tag=final_slim_heldouttt_vbsu data.target_over_born=true
-      data.target_loop_subtract=U, KIT_PARENT=runs/data_saving/dsave_parent_heldout_kittt_vbsu, KIT_SELECT=config, --time
-      01:30:00), read against the same references as step 30, after the CPU launch check FA-jeanzay-e325c61f (CHECK=ttsu)
-      passes'
+    33: 'Step 33 (D786, D805/D828; design PASSED 2026-12-07 after the FIX): the t t~ fine-tuning test also on the loop target
+      T_U = V/B - U, from parent T itself (runs/data_saving/dsave_parent_heldout_kittt_final4, R) through fine_tune.target_switch=vbsu
+      (@bc2b15ea1): on the CPU launch check FA-jeanzay-7bc06271 (CHECK=ftsu) passing (KIT_DONE rc=0, target_loop_subtract=U
+      offset lines in training, ''offset added back'' at scoring, config diff vs ebdcda8d only target flags/switch/sizes/names),
+      submit scripts/job_kit.sh kit_ee_tt__virt_finite 100000 1831 A_ft training.lr=1.114e-2 tag=final_slim_heldouttt_vbsu
+      data.target_over_born=true data.target_loop_subtract=U fine_tune.target_switch=vbsu, KIT_PARENT=runs/data_saving/dsave_parent_heldout_kittt_final4,
+      KIT_SELECT=config, --time 01:30:00, 1 job on Jean Zay, target 0.3 h; read as step 30 (kit_zoom collect/versus vs LLoCa
+      scratch, kit_zoom kept vs hp1986), beside the R fine-tune and step 32''s best'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -31565,7 +31566,6 @@ entries:
     '25': FA-jeanzay-cd779dea FA-jeanzay-df06be04 FA-jeanzay-5877c1b8 FA-jeanzay-467542e4 (step 31 feeds the write-up; step
       30 waits on its lr search)
     '32': detach kit_final_ft_tt (sweep/drive.py driver pid 3144837, 8 trials on Jean Zay)
-    '33': FA-jeanzay-e325c61f (CPU launch check CHECK=ttsu)
   handoff:
     state: '2026-12-07 ~10:00 CET, owner a92e29d30aefdabe2 closing at the context line. Step 30 READ (findings 2026-12-07
       ~09:45 and ~11:00): t t~ R fine-tune FA-jeanzay-ebdcda8d NO in the bulk (median |ln| core 9.4e-4 vs LLoCa scratch 1.9e-4,
@@ -39795,7 +39795,7 @@ entries:
       feeds: 'D786: is the final setup still good on the benchmark''s fine-tuning tests (t t~), on the loop target D805/D828
         approve'
       if:
-      - 'check passes: submit parent, fine-tune on its clean end'
+      - 'check passes: submit the fine-tune'
       - 'check fails: read its log, fix, re-check'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
