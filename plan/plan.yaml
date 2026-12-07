@@ -39091,6 +39091,19 @@ entries:
     sources: 'target T_U <- D805, D828; the test <- D786; parent stats kept, parent_shared <- D746; declared target switch
       <- D748 (vb precedent); bars <- measured seed spread (kit_zoom_spread.json, tools/kit_zoom.py spread @0abf74c60); one
       seed <- D315; cost: 0.3 GPU-h target, 1.5 GPU-h at the limit, under the 10 GPU-h Jean Zay bar (D153, D242)'
+    passed_at: '2026-12-07T09:05:50+00:00'
+    reviewer: 'Step 33 rev (vbsu switch) PASS. One change vs the R fine-tune FA-jeanzay-ebdcda8d: fine-tune target R -> V/B
+      - U (data.target_over_born, data.target_loop_subtract=U, fine_tune.target_switch=vbsu), same parent T final4, lr 1.114e-2,
+      steps, HETEROSC, parent_shared stats (D746, vb precedent D748); keys differing from ebdcda8d listed. Code @bc2b15ea1
+      read: the subtraction assert moved into check_frozen_target_over_born, None -> U allowed only under vbsu; CHECK=ftsu
+      reuses final4, never retrains. Check 2: finaltt_loopr_vs_factor.json, from scratch T_U vs R threshold median |ln| 1.80e-5
+      vs 7.26, Sudakov 0.058 vs 1.64, core 5.7e-5 vs 3.0e-4 (5.3x), all beyond the bars. Check 3: one seed (D315), bars 1.23/1.22/4.24
+      and log-MSE 2.32/9.95 from kit_zoom_spread.json as in step 28''s passed design; expected limit effect ~5 decades. Outcome
+      both ways, choice of target to Joaquin. Cost 0.3 GPU-h. Searched: T_U, V/B - U, vbsu, target_switch, loop_subtract in
+      docs/results.tex (none), plan kit_benchmark steps 28-33 and loop_r (step 16 T_U, D748 vb/vbk switches), decisions D706,
+      D746, D748, D786, D805, D828, D854, D241, D814. Owner must rewrite step 33''s text, which still describes the superseded
+      new T_U parent and CHECK=ttsu, and cancel FA-jeanzay-e325c61f; the GPU job only after CHECK=ftsu meets its pass line;
+      the NO-branch lr search reuses step 32''s passed layout.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
