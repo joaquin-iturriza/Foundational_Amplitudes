@@ -93100,6 +93100,37 @@ entries:
       FA for subtract, loop_r, D839, D854, seeds: no lr search of an additive target exists. Budget ~27 GPU-h under D824.
       Noted, not failing: the V/B baseline searches predate D829 (TF32 possibly on), the controls are their bests rerun TF32
       off, the same accepted asymmetry as step 17.'
+  - at: '2026-12-07T12:48:30+00:00'
+    question: 'Step 21 rev 1 (D854 investigation; D860, Joaquin 2026-12-07: ''In general I have no idea what are K_L, or the
+      V/B-c-\sum(...), they are overly complicated and not better'' keeps only V/B and V/B - U): does T_U = V/B - U beat plain
+      V/B on g g -> t t~ at the V/B search''s best HPs, the one pool where only K_L (now dropped) had been tried and won?'
+    prior: 'g g -> t t~: K (step 2) level; K_mix (step 2m) level +0.42 SE 0.32; K_L at the V/B HPs (step 15, matched_step15.json
+      @b8f630227) better -0.37 SE 0.15 (1.45x). V/B - U never run on g g: step 16 left it out because its truth proxy read
+      worse there ((q84-q16)/2 of ln|T| over ln|V/B| 1.47, kterms_forms.json @e0a9588c6) and K_L had read better. V/B - U
+      trained elsewhere (step 16 @3bde01c38): better on d d~ -0.31, Z g -0.69, c c~ g -0.75, Z Z level. Searched docs/results.tex,
+      plan loop_r steps, site decisions (subtract, gg_ttbar, V/B - U): no g g subtraction run.'
+    measure: 'x = ln(med_TU/med_VB) of med|ln(|V|_pred/|V|_true)| over the 5000 bulk test events per (D, seed) pair, D = d4..d8,
+      seeds 42-44 (15 pairs); mean and SE sd/sqrt(15) (matched.py read --step 21). Beside it: per-region errors (sqrt(s_hat),
+      the threshold region), MSE(ln|V|). Checkpoint on val_loss_no_reg.'
+    check: 'Step 15''s paired read on these g g cells resolved a target change: K_L -0.37 SE 0.15 at the same HPs (2 SE 0.30);
+      the truth proxy predicts V/B - U worse (spread ratio 1.47, ln +0.39): above 2 SE either way. Launch path unchanged:
+      data.target_loop_subtract=U is the run.py path of step 16''s 120 runs and its 4 CPU checks; U on g g -> t t~ (Coulomb,
+      Sudakov, forward terms) is loop_factor''s computation that steps 2 and 15 trained on this pool; the run lines differ
+      from step 15''s g g K_L lines only in the target flags (lr_m15_vbkl_gg_* vs lr_m21_vbsu_gg_*). Times as step 15''s g
+      g cells (0.093, 0.15, 0.26, 0.45, 0.45 h; limits 20/25/35/50/50 min, m15_fill.sh).'
+    fixed: 'Everything of step 15''s g g run lines but the target: the V/B bests per D (vb_widened_bests.json), steps 2816/4576/8000/16000/16000,
+      D_train, recipes/transfer_probe_gg_ttbar_nlo.yaml pools, HETEROSC, float32, TF32 off, sign head, diagram_skip_loop_lines=false;
+      U as step 16 (forward on, soft x0 = 0.7, soft term inactive on g g).'
+    control: 'Plain V/B at the same HPs, the runs step 15 read: lr_m2t_vb_gg_ttbar_nlo_* d4-d6 and lr_m15c_vb_gg_ttbar_nlo_*
+      d7-d8, TF32 off, seeds 42-44.'
+    seeds: 42, 43, 44 per D, as the controls.
+    outcome: 'YES when mean x < -2 SE: V/B - U is g g -> t t~''s one-loop target for step 10; NO when > +2 SE, else level:
+      V/B stays its target (D860 dropped K_L), and a level/NO read goes to V/B - U''s own lr search on g g at d4-d6 (feature
+      rule), designed after the read. Cost: 15 runs at 4.2 GPU-h plus 15 evals 0.75: ~5 GPU-h under D824. Layout: one wave
+      on the site site pick allots, runs and evals chained afterok (m15_fill.sh STEP=21), read ~1 h after launch. Disk < 0.1
+      GB.'
+    sources: 'Scope: D854, D860. Budget: D824. TF32: D829. Bar: 2 SE of the paired mean, the measured noise of step 15''s
+      g g read (SE 0.15).'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
