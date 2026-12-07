@@ -80,6 +80,10 @@ def test_kinds(tmp_path):
                    "xlabel": r"$\eta$", "ylabel": r"$\mathrm{med}\,|\Delta|$", "yscale": "log"},
         "delta": {"kind": "delta", "arms": {"a": {"label": "LLoCa"}},
                   "records": [{"arm": "a", "edges": edges, "counts": list(range(20))}]},
+        "delta_abs": {"kind": "delta", "abs": True, "arms": {"a": {"label": "LLoCa"}},
+                      "records": [{"arm": "a", "edges": np.logspace(-4, 0, 21).tolist(), "counts": [0, 3] * 10}]},
+        "truepred_data": {"kind": "truepred", "ratio": "data", "arms": {"a": {"label": "LLoCa"}}, "xlabel": r"$x$",
+                          "records": [{"arm": "a", "edges": edges, "pred": [1001] * 20, "truth": [1000] * 20}]},
         "truepred": {"kind": "truepred", "arms": {"a": {"label": "LLoCa"}}, "xlabel": r"$\ln|\mathcal{M}|^2$",
                      "records": [{"arm": "a", "edges": edges, "pred": [5] * 20, "truth": [6] * 20}]},
         # a density arm (many events as a shaded 2D histogram) under a line
