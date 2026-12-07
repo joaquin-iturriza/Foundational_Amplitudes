@@ -28636,12 +28636,6 @@ entries:
     28: 'Protocol A fine-tuned at the final setup (the A_ft tests: u u~ g and u u~ g g from a pretraining with every q q~
       g process held out, t t~ Born and virtual from one with the t t~ family held out, as sec:kit-heldout and the r5 fine-tunes):
       new final-setup held-out parents and their fine-tunes, own design and review'
-    29: 't t~ virtual next attempt on loop_r''s one-loop target (D805, D828; budget D824 as the coordinator says, D824 covers
-      loop_r): from scratch on KIT t t~ virtual, protocol A, arms T_U = V/B - U (data.target_over_born + target_loop_subtract=U;
-      U with Coulomb C_F pi^2/beta and Sudakov C_F ln^2(s/m_t^2), loop_factor.py ini ''none'') and K_L (target_loop_factor
-      + target_loop_line), each with its own 8-trial lr-only search as kit_final_ttvirt_vb, against V/B trial_1860 and the
-      LLoCa factor model with kit_zoom versus; check first that job_kit.sh / kit_predict add the subtraction offset back when
-      scoring'
     30: 'Step 28''s t t~ half: on held-out t t~ parent T (FA-jeanzay-9f38863c, runs/data_saving/dsave_parent_heldout_kittt_final3)
       ending clean, fine-tune KIT t t~ virtual finite from it (scripts/job_kit.sh kit_ee_tt__virt_finite 100000 1831 A_ft
       training.lr=1.114e-2 tag=final_slim_heldouttt, KIT_PARENT=that dir, KIT_SELECT=config, --time 01:30:00) under step 28''s
@@ -31455,7 +31449,6 @@ entries:
       as step 26''s final_B), own design and review.'
   step_waits:
     '28': FA-jeanzay-7d295d72 FA-jeanzay-bc28e710
-    '29': FA-jeanzay-5b1a41c4 FA-jeanzay-4edf5941
     '30': FA-jeanzay-9f38863c
     '31': FA-jeanzay-552ebc75 FA-jeanzay-d429c358
   handoff:
@@ -39365,11 +39358,6 @@ entries:
       if:
       - 'final-setup fine-tunes level or better than the Maitre ones (median |ln ratio|, measured spread): still good there'
       - 'worse beyond the spread: report falling short with the strata, design the next attempt'
-    29:
-      feeds: 'D786: whether the final setup matches the LLoCa factor model at KIT t t~ threshold and Sudakov'
-      if:
-      - 'level or better at threshold and Sudakov: rerun its protocol-B pair'
-      - 'still worse beyond b: report with the strata and design the next attempt'
     30:
       feeds: 'D786: is the final setup still good on the benchmark''s fine-tuning tests (t t~)'
       if:
