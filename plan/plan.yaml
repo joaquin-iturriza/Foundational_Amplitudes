@@ -95335,3 +95335,7 @@ entries:
     clause: loop_r (loop factor
     none: 'designed: loop_r steps 2, 3, 5 (07e832860), forward term 1bf9f3e27, survey 2026-12-05 00:27; loop_transfer_uudd
       d d~ g optimisation ba294889d'
+  - decision: D824
+    clause: one- and two-loop survey
+    none: 'designed: loop_r steps 2, 3, 5 (07e832860), forward term 1bf9f3e27, survey 2026-12-05 00:27; loop_transfer_uudd
+      d d~ g optimisation ba294889d'
