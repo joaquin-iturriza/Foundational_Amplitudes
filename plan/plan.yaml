@@ -31566,6 +31566,7 @@ entries:
     '25': FA-jeanzay-cd779dea FA-jeanzay-df06be04 FA-jeanzay-5877c1b8 FA-jeanzay-467542e4 (step 31 feeds the write-up; step
       30 waits on its lr search)
     '32': detach kit_final_ft_tt (sweep/drive.py driver pid 3144837, 8 trials on Jean Zay)
+    '33': FA-jeanzay-7bc06271
   handoff:
     state: '2026-12-07 ~10:00 CET, owner a92e29d30aefdabe2 closing at the context line. Step 30 READ (findings 2026-12-07
       ~09:45 and ~11:00): t t~ R fine-tune FA-jeanzay-ebdcda8d NO in the bulk (median |ln| core 9.4e-4 vs LLoCa scratch 1.9e-4,
@@ -40159,7 +40160,7 @@ entries:
     '28': '2026-12-07T03:34:03+00:00'
     '30': '2026-12-07T08:24:11+00:00'
     '25': '2026-12-07T08:01:00+00:00'
-    '33': '2026-12-07T08:41:48+00:00'
+    '33': '2026-12-07T09:11:22+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
