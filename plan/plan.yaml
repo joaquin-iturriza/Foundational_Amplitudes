@@ -31532,7 +31532,7 @@ entries:
       its approximate 0.162 / 2.30 / 5.17. Verdict unchanged (NO in the bulk). Step 32 design (lr-only search on R) recorded
       and sent to the design reviewer; T_U fine-tune asked to Joaquin as a scope question.'
   step_waits:
-    '30': FA-jeanzay-ebdcda8d
+    '30': step 32's search (detach kit_final_ft_tt)
     '31': FA-jeanzay-cd779dea FA-jeanzay-df06be04 FA-jeanzay-5877c1b8 FA-jeanzay-467542e4
     '25': FA-jeanzay-cd779dea FA-jeanzay-df06be04 FA-jeanzay-5877c1b8 FA-jeanzay-467542e4 (step 31 feeds the write-up; step
       30 waits on its lr search)
@@ -39975,7 +39975,7 @@ entries:
     '31': '2026-12-07T08:00:58+00:00'
     '32': '2026-12-07T08:24:10+00:00'
     '28': '2026-12-07T03:34:03+00:00'
-    '30': '2026-12-07T06:45:16+00:00'
+    '30': '2026-12-07T08:24:11+00:00'
     '25': '2026-12-07T08:01:00+00:00'
   ask: 'Scope: a second target for the t t~ fine-tuning test, and a new pretraining for it. KIT e+e- -> t t~ one-loop virtual,
     fine-tuning test of the final setup (your ''rerun the kit tests with our final setup instead of maitre''): our fine-tune
