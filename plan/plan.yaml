@@ -74311,6 +74311,9 @@ entries:
   - decision: D677
     clause: preproc_settle step 16 (the Maitre-on-limits plus R-remainder arm) dropped
     none: 'step 16 dropped: preproc_settle''s next steps no longer hold it (18-32)'
+  - decision: D681
+    clause: 'preproc_settle: the corrected curve test (gap read only after the training loss is within 0.55 nats of its end'
+    done: dcde88a81
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
