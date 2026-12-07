@@ -82126,6 +82126,23 @@ entries:
       (hand-off of 2026-12-06 stands). A fresh owner should start 39b (parent zero-shot on u u~ -> d d~ g test + parent''s
       own validation curves; parent checkpoint on CC and lxplus) and the step-40 generation design (ee_ddg_nlo entry at mg5_pipeline_final.py:1822)
       in parallel.'
+  - at: '2026-12-07T17:06:43+00:00'
+    text: '2026-12-07 ~19:30 CET (owner a8892d4fb66efc303), step 39b. (ii) Parent ltu_pre_vb_L22 on its own pools (uuddg_zeroshot.py
+      parent @cb696c52c, data/uuddg_parent.json, CC job 66183061): per-process validation NLL falls from 0.0-0.8 to -6.8..-8.5,
+      every pool''s minimum at the last validation (step 64000, the kept checkpoint); the fall is not only in the anneal (at
+      20/50/80% of the run: e.g. u u~ -> d d~ -3.2/-3.3/-5.65, ee_uu -4.47/-4.98/-6.78) but the middle third is nearly flat
+      and spiky: 12-18 rises >0.3 per pool, largest 1.1-2.4 NLL units (u u~ -> t t~ at step 14080: -4.63 -> -2.22), none after
+      ~48000. Final post-sigma test med|ln(|pred|/|truth|)| per pool: ee_uu 6.9e-5, u u~ -> d d~ 3.0e-4, ZZ 8.6e-5, u u~ ->
+      t t~ 1.1e-4, g g -> t t~ 1.0e-4; final MSE (prepd) val 2.55e-3, test 1.65e-3 combined. By the design''s rule (spiking):
+      a candidate cause on paper, though its own-pool errors are ~1e-4. Figure figs_uuddg/uuddg_parent_nll. (i) Zero-shot
+      eval FA-ccin2p3-b2452e4b FAILED on the new step-0 assert: rebuilt val mu-MSE 1.046 against the child''s logged step
+      0 2.446 (trial_0956 out_0.log:178, Jean Zay, 2026-12-05). The rebuilt zero-shot predictions (preds_test.npz kept) have
+      std 0.45 against the truth''s 0.93 in standardized units and correlation 0.043 with it: no structure; but they are not
+      the fine-tune''s start, so not yet the parent''s zero-shot. Both val losses are plain mu-MSE in eval mode (experiment.py:4878-4884,
+      base_experiment._validate sets eval). Differences left: the parent file (the child read Jean Zay''s models/model_run0_best.pt,
+      now gone; CC holds the JZ->CC copy as .pt.gz), the reshift (eval_delta sets data.reshift_mass_scheme with the child''s
+      checkpoint), the site. Test running: the child''s own config rerun for 1 step on CC CPU (CC job 66184172, run_dir SCRATCH/zz_probe_zs0)
+      to read its step 0 on CC''s parent copy.'
   handoff:
     state: '2026-12-07 (owner a6fbdac5672ced92b, closing at ~255k on the main session''s ask). Nothing submitted: both submit
       attempts of mine were refused by submit_guard (design FIX, placement), `site runs --project FA` lists no run of loop_transfer_uudd
