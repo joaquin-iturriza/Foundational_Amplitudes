@@ -85219,6 +85219,9 @@ entries:
   - decision: D708
     clause: 'catalog_case pretrainings: matched in compute (GPU time)'
     step: 8
+  - decision: D708
+    clause: no generation of extra catalog_v4 events
+    step: 8
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
