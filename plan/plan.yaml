@@ -81041,6 +81041,17 @@ entries:
       D792 ('for one loop please only extend the V/B ones'); collapse bars 20% of T and 1.2x <- D820 design's measured spread
       (sigma_check.json q10 43%, D785 kept/min 1.02-1.46); budget <- D844 (named work under 100 GPU-h).
     cells: 'arm: scrvb, ftLvb; D_train: 10^2, 10^2.5, 10^3, 10^3.5, 10^4; seed: 42, 43, 44'
+    fix_at: '2026-12-07T21:44:27+00:00'
+    fix: 'Re-check of attempt 3 (21:43). The d8 configs are rebuilt from d90c0b4d3 (8 trials in [c/3,3c]). All ten differ
+      from D820''s launched configs only in sweep_name and cluster.time; I diffed both d8 files. Rule (c) is carried with
+      its D791/D792 sources and the 75 GPU-h ceiling is under D844. One point fails. Check 4, the collapse threshold: rule
+      (d) is called ''as D820'' but its numbers are not D820''s. The D820 design (2026-12-05 00:32) sent a cell to Joaquin
+      when its best selects before 43% of T with kept mu-MSE above 1.77x its minimum. Those two numbers came from the 411
+      2->2 runs in sigma_check.json (NLL-minimum position q10 = 43%, kept/min q90 = 1.77). Attempt 3 uses 20% of T and 1.2x
+      and cites the same sources plus D785''s kept/min 1.02-1.46, but none of these gives 20% or 1.2. Fix: restore 43% of
+      T and 1.77x with the sigma_check.json source, or cite a measured source that gives 20% and 1.2x. Cosmetic, fix in the
+      same pass: the header comment of sweep_config_ltumk_shstd_scrvbpropsrch16k_uubar_ddbarg_qcdborn_nlo_d8.yaml says it
+      is a copy of the ftLvb file. The file''s contents are the scrvb ones.'
   step_waits:
     '30': FA-jeanzay-6663c983
     '31': FA-ccin2p3-7ece38dd FA-ccin2p3-fd99d5f0
