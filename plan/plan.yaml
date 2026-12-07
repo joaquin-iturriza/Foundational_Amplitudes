@@ -73196,6 +73196,56 @@ entries:
       them. The rest holds: only training.heterosc_mu_only differs (config @692f61641 against zng1_slim_lr_search), lrs and
       seed matched, 8 lrs give a 0.10 chance of a false no-split, the HETEROSC-against-MSE prior is cited, and disk is 0.35
       GB.'
+  - at: '2026-12-07T16:49:48+00:00'
+    question: 'Joaquin 2026-12-07 16:13 ''Please check what''s wrong with the z+ng lr scan'': the Z+1g L-GATr slim lr search
+      splits ~100x in its objective (val mu-MSE ~1e-9 vs ~1e-7) at nearly equal lrs while the trained HETEROSC loss (val NLL
+      at 2e5) is the same in both groups. Trained with MSE on mu for the whole run (then the same sigma stage), does the split
+      persist across the same lrs? Arm B of the scan-cause test, revised per the 2026-12-07 ~18:40 FIX (split read as gaps
+      between sorted values, one column, a stated trial rule).'
+    prior: 'results.tex ~l.11996-12035: the two-stage MSE-then-sigma model has the MSE model''s mu; on ee->ttbar joint HETEROSC
+      beat MSE 2.6x in mu-MSE (1.37e-7 vs 3.57e-7, 2026-10-15 correction), so B may sit at its own level, which is why B is
+      read on its spread across lrs, not its level. D831''s path (heterosc_mu_only + mu_mse selection + sigma stage) ran end
+      to end on loop_transfer_uudd (CPU checks FA-ccin2p3-19493011/249f7972; GPU runs e.g. FA-ccin2p3-b6de8f4b); never on
+      Z+ng. finding 2026-12-07T16:29 (zng_lr_scatter.py @ef0d133b3): trials differing by <2.5% in peak lr, same seed and GPU
+      model, follow one curve and split after ~175k; not GPU/site, commit or data. Arm A (identity reruns FA-jeanzay-2bf0a8d3/-ad867811,
+      design PASS) tests GPU non-determinism. Decisions: no decision names this work (''Please check what''s wrong with the
+      z+ng lr scan'' is not recorded with a cost; D624 ''But this has to be settled for once, so we stop poking at this.''
+      covers the entry, not this test; D824/D825 cover loop_r and loop_transfer_uudd only), so its cost goes to Joaquin first.
+      Searched mu_only, muonlymse, bimodal in results.tex, plan, site decisions.'
+    measure: 'One column throughout: the result json val_loss of each run (val mu-MSE at the best checkpoint under heterosc_select
+      mu_mse, the search''s DyHPO objective), for B and for the control alike. Read on the 11 B values sorted ascending: their
+      largest adjacent ratio (gap) and max/min. Beside it, not in the verdict: test median |log(|M|^2_pred/|M|^2_true)| (zng_lr_scatter.py)
+      and each B run against the HETEROSC trial at its lr.'
+    check: 'On existing data (analysis/preproc_settle/data/zng_lr_scatter.json, zng1_slim_lr_search, val_loss) the 11 V100
+      HETEROSC trials in the band sort into 4 low (1.137e-9, 1.145e-9, 3.708e-9, 4.180e-9 at 7.417e-3, 9.140e-3, 7.434e-3,
+      9.371e-3) and 7 high (7.585e-8 .. 3.662e-7): the largest adjacent gap is 18.1x (4.180e-9 -> 7.585e-8), the largest gap
+      inside a group 3.24x (1.145e-9 -> 3.708e-9); the high group spans 4.83x, the low 3.68x. So the gap measure separates
+      the split scan (18x) from its unsplit groups (<=3.24x); and the loss change is known to move mu-MSE (2.6x on ee->ttbar).'
+    fixed: Every key of sweep/sweep_config_zng1_slim_lr_search.yaml via sweep/sweep_config_zng1_slim_muonly_lrgrid.yaml @30be04837
+      (differs in sweep_name, n_trials 11 and training.heterosc_mu_only true only); lrs exactly those of the 11 control trials,
+      full precision from zng_lr_scatter.json (5.3167157993395595e-3, 5.7400318877031745e-3, 5.792676486443262e-3, 5.884788482756779e-3,
+      7.245574970554167e-3, 7.4167994424016e-3, 7.434394797754008e-3, 9.02762192063247e-3, 9.140156750271997e-3, 9.370957741459733e-3,
+      1.1365511504963016e-2), submitted as detached trials (sweep/trial_job.sh --detached --hp training.lr=<exact> --hp training.allow_tf32=false;
+      D829, inert on V100); seed 42; trunk HEAD (training path unchanged since 5315fce63). A CPU launch check of the config
+      (scripts/job_config_smoke_cpu.sh, 20 steps, through the sigma stage) runs first.
+    control: 'Trial rule: every HETEROSC trial of zng1_slim_lr_search run on a V100 with lr in [5.3e-3, 1.14e-2] (the band
+      where both outcome groups occur), 11 trials: FA-jeanzay-cfab9046, -19d4633c, FA-ccin2p3-39875d90, FA-jeanzay-4fd70844,
+      -6ffd4f3b, -c0deb46a, -358a7f55, -600e42c4, -bbff8628, -0b4f5e66, -ac7e4a95. Left out: FA-lxplus-95d5395a (A100) and
+      FA-ccin2p3-04aaea6f (H100), which ran with TF32 on (allow_tf32 true in the base), B has it off.'
+    seeds: Seed 42, one run per control lr (D645), 11 runs.
+    outcome: 'SPLIT: the sorted 11 B val_loss values have an adjacent gap >10x: the HETEROSC loss is not the cause; arm A
+      says whether GPU noise or the lr step sets the group. NO-SPLIT: no adjacent gap >3.7x and max/min <= 4.8x: the split
+      comes from the HETEROSC loss; reported to Joaquin with the figure as a question (search under mu-only training, select
+      by NLL, or read the scan in the median). MIXED: anything else, reported with the curves. A diverged run (non-finite
+      loss ending training, or no val_loss in its result json) is listed apart and left out of the gaps. B''s level against
+      the HETEROSC groups is reported apart. Cost: 11 x 6.4 h = ~70 GPU-h (0.112 s/step x 2e5 on V100, FA-jeanzay-c0deb46a,
+      plus stages); above 30 GPU-h (10 on Jean Zay) with no decision naming this work, so it goes to Joaquin first (CLAUDE.md
+      GPU budget, D645 confirm format) and is submitted only on his go. Disk ~42 MB per run, 0.46 GB.'
+    sources: 10x SPLIT bar <- the measured 18.1x gap between the scan's groups (zng_lr_scatter.json), with margin; 3.7x NO-SPLIT
+      gap bar <- the largest measured within-group adjacent gap 3.24x and the low group's 3.68x span; 4.8x max/min <- the
+      high group's measured span over this band (4.83x), the reviewer's FIX 2026-12-07 ~18:40; 11 runs <- the trial rule (all
+      V100 in-band), chance of a false no-split under the null 0.75^11+0.25^11 = 0.04 at the measured group rate 4/16; one
+      seed <- D645; the work <- Joaquin 2026-12-07 16:13; the confirm <- CLAUDE.md GPU budget.
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
