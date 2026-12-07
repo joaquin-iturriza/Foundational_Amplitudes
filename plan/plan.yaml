@@ -75002,6 +75002,9 @@ entries:
     32: 'Step 39b/40 design attempt 3: part (ii) reads the parent''s per-process NLL on a linear axis with differences, and
       its pooled validation mu-MSE (trial result val_mse_curve) beside it, citing the 2026-12-02 finding; reader fixed at
       f522a3d35'
+    33: 'Step 39b/40 design attempt 4: part (ii) reads only what exists (per-process NLL curves by differences, final MSE
+      (prepd) of out_0.log as context), says the mu-MSE rise cannot be judged for this parent; constant 0.624 (shorth) throughout;
+      reader @cb696c52c'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -82303,6 +82306,11 @@ entries:
     32:
       feeds: 'D844: why nothing transfers to u u~ -> d d~ g (parent carries nothing / parent badly trained / missing real-emission
         region)'
+      if:
+      - 'PASS: submit the zero-shot eval, the parent CPU read and the ee_ddg generation probe'
+      - 'FIX: record a dead end and design the next attempt'
+    33:
+      feeds: 'D844: why nothing transfers to u u~ -> d d~ g'
       if:
       - 'PASS: submit the zero-shot eval, the parent CPU read and the ee_ddg generation probe'
       - 'FIX: record a dead end and design the next attempt'
