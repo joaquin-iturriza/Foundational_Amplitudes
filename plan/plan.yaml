@@ -73160,6 +73160,27 @@ entries:
       8 lrs <- the reviewer's sizing (chance of a false no-split under the null 0.75^8+0.25^8 = 0.10 at the group rate 4/16
       measured in zng_lr_scatter.json); one seed <- D645; 52 GPU-h <- D624 names the work and it is under 100 GPU-h (CLAUDE.md
       GPU budget); the work <- Joaquin 2026-12-07 16:13.
+    fix_at: '2026-12-07T16:42:34+00:00'
+    fix: 'Arm B, the 8-lr mu-only grid (16:41). (1) Check 0, GPU budget: 52 GPU-h on Jean Zay is above the confirm line (30
+      GPU-h, 10 on Jean Zay). D624''s words (''But this has to be settled for once, so we stop poking at this.'') cover settling
+      the preprocessing, not a loss test of the lr scan. Joaquin''s 16:13 request is not a recorded decision with a cost,
+      and this arm''s own dead end says no decision names it. The confirm goes to Joaquin: 8 runs x 6.4 h on V100, the arms,
+      and his words asking for each (CLAUDE.md GPU budget, D645 confirm format). The plan ask check''s reading of D624 is
+      a gap in that check (it matched the entry, not the work); report it to be fixed. Also report that arm A (2 x 6.4 h =
+      13 GPU-h, submitted on Jean Zay: FA-jeanzay-2bf0a8d3, -ad867811) was above the 10 GPU-h Jean Zay line. My pass missed
+      it, and it must be said to Joaquin in the submission report. (2) Check 4, the NO-SPLIT bar is stricter than the measured
+      no-split spread over these lrs. The 6 high-group HETEROSC trials at the same lrs, which do not split among themselves,
+      span 4.8x in val_loss (7.59e-8..3.66e-7) and 7.7x in val_mse (zng_lr_scatter.json). So a B that behaves like an ordinary
+      unsplit scan with its lr trend lands in MIXED, not NO-SPLIT. A max/min above 10x can also come from one diverged run.
+      Fix: read the split as a gap. SPLIT = the sorted B values have an adjacent gap >10x. NO-SPLIT = no adjacent gap above
+      3.7x and max/min within the high group''s measured spread over this band (4.8x in val_loss), or a bar sourced likewise.
+      A diverged run is listed apart. (3) Measure: use one column throughout. The measure names the result json val_loss,
+      but the check and bands mix val_loss (1.14e-9, 4.18e-9) and val_mse (1.25e-9, 5.2e-8..4.0e-7). (4) Control selection:
+      the band''s Jean Zay V100 trials also include FA-jeanzay-358a7f55 (7.434e-3, 3.71e-9) and -0b4f5e66 (9.371e-3, 4.18e-9),
+      both low group, left out without a stated rule. State the rule (e.g. one trial per distinct lr, or the cost) or include
+      them. The rest holds: only training.heterosc_mu_only differs (config @692f61641 against zng1_slim_lr_search), lrs and
+      seed matched, 8 lrs give a 0.10 chance of a false no-split, the HETEROSC-against-MSE prior is cited, and disk is 0.35
+      GB.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
