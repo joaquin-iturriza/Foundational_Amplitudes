@@ -59,6 +59,8 @@ def _style(ps, a):
         kw["lw"] = a["lw"]
     if "ms" in a:
         kw["ms"] = a["ms"]
+    if "zorder" in a:   # drawn above the other arms (a narrow curve another arm would cover)
+        kw["zorder"] = a["zorder"]
     return kw
 
 

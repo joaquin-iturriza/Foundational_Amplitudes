@@ -812,11 +812,14 @@ def cmd_ycutspecs(a):
     arms["k0"] = {"label": r"LLoCa factor, bulk (KIT)", "color": "orange", "marker": "D", "open": True, "line": ""}
     arms["k1"] = {"label": r"MLP (KIT)", "color": "green", "marker": "^", "open": True, "line": ""}
     for y, b, m in zip([0.01, 0.001, 0.0001], BAKAR_BIAS["surr"], BAKAR_BIAS["mlp"]):
-        recs += [{"arm": "k0", "x": y * 1.15, "y": b}, {"arm": "k1", "x": y * 1.15, "y": m}]
-    S = [{"kind": "metric", "out": out("ycut_bias"), "records": recs, "arms": arms, "xscale": "log", "yscale": "symlog",
-          "ylinthresh": 1e-3, "xlabel": r"$y_{\rm cut}$", "ylabel": r"$\hat\sigma/\sigma-1$",
-          "process": r"$e^+e^-\to u\bar ugg$", "process_loc": "lower left", "legend": "upper right", "legend_pt": "min",
-          "hline": {"y": 0, "label": None}, "xlim": [5e-5, 10.0], "ylim": [-1.5, 0.1]}]   # the right half holds the legend
+        # Bakar's points 35% right of their y_cut, drawn on top: at 15% his MLP's +3% at 1e-4 hid under our MLP seeds
+        recs += [{"arm": "k0", "x": y * 1.35, "y": b}, {"arm": "k1", "x": y * 1.35, "y": m}]
+    arms["k1"]["zorder"] = 4
+    # linear y: the biases run -0.6 to +0.04, a symlog band only added confusing +-10^0 ticks; x and y to the data
+    S = [{"kind": "metric", "out": out("ycut_bias"), "records": recs, "arms": arms, "xscale": "log", "yscale": "linear",
+          "xlabel": r"$y_{\rm cut}$", "ylabel": r"$\hat\sigma/\sigma-1$",
+          "process": r"$e^+e^-\to u\bar ugg$", "process_loc": "upper right", "legend": "lower right",
+          "legend_pt": "min", "hline": {"y": 0, "label": None}, "xlim": [5e-5, 2e-2], "ylim": [-1.0, 0.12], "room": True}]   # the bottom third holds the legend
     y0 = ys[0]
     cl = [c for c in YCUT_CLASSES if any(c in J[y0][k].get("classes", {}) for k in J[y0])]
     recs, arms2 = [], {}
@@ -848,11 +851,14 @@ def cmd_ycutspecs(a):
                             pool[round(lo / 0.05)] = pool.get(round(lo / 0.05), 0) + c
                     # mean per seed: every arm's curve then holds one sample's events, as "events per bin" says
                     recs += [{"panel": pi, "arm": f"a{i}", "x": (j + 0.5) * 0.05, "y": c / len(hs)} for j, c in sorted(pool.items()) if c > 0]
+        # markers on, the slim arms on top: in the bulk their few bins (|Delta| < 0.05) sat under the other arms' peak;
+        # key: every arm named in the legend panel even where it has no events there
         S.append({"kind": "panels", "out": out(f"ycut_delta_{row}"), "records": recs,
-                  "arms": {f"a{i}": dict(arms[f"a{i}"], marker=None, line="-") for i in range(len(YCUT_ARMS))},
+                  "arms": {f"a{i}": dict(arms[f"a{i}"], line="-", ms=3, key=True, **({"zorder": 4} if i < 2 else {}))
+                           for i in range(len(YCUT_ARMS))},
                   "panels": [{"label": n} for n in names], "xlabel": r"$\Delta=\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$",
                   "ylabel": "events per bin", "yscale": "log", "xscale": "linear", "process": r"$e^+e^-\to u\bar ugg$",
-                  "process_loc": "lower right", "legend_pt": "min", "ncols": 3})   # the third box holds the legend
+                  "process_loc": "lower right", "panel_loc": "lower left", "legend_pt": "min", "room": True})   # the legend inside the first panel, the class name clear of it
     os.makedirs(a.out, exist_ok=True)
     for sp in S:
         json.dump(sp, open(sp["out"] + ".spec.json", "w"), indent=1)
