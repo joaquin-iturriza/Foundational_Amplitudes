@@ -81810,6 +81810,9 @@ entries:
   - decision: D836
     clause: 'V/(BK) arm): run at short lengths first'
     done: 5978016fd
+  - decision: D836
+    clause: pending lr searches (MSE arm
+    done: 5978016fd
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
