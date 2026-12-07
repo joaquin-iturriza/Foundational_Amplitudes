@@ -89395,6 +89395,9 @@ entries:
       back the moment drawn'
     6: 'Step 6: more events per profile: every validation event of each candidate (two halves of the full pool, not 2x4000)
       and the probe''s full fit split, same 3 hard probes; resolution should fall as 1/N'
+    7: 'Step 7 (after step 6''s dead end): fewer bins per observable, 5 and 10 (20 bins held ~250 events per bin per half),
+      and each observable''s own ranking beside the mean over the three (20 bins), same 3 hard probes, every validation event;
+      three parallel CC CPU jobs'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -89557,6 +89560,12 @@ entries:
         reviewer a033035f21c160944, the six group jobs'
       - 'still unstable: ask Joaquin whether the answer may be the set of pretraining processes within the resolution of the
         closest (and whether the prediction''s set matches the truth''s), instead of one closest process'
+    7:
+      feeds: can the mimicking measure resolve which pretraining process is closest (step 3's gate)
+      if:
+      - 'closest process the same in both halves on every hard probe with gap above resolution at some bin count or observable:
+        re-record step 3''s design on it, reviewer a033035f21c160944, six group jobs'
+      - 'still unstable: ask Joaquin whether the answer may be the set within resolution of the closest'
   owner:
     agent: a32e28ee550616733
     state: working
