@@ -81506,6 +81506,10 @@ entries:
   - decision: D736
     clause: loop_transfer_uudd
     none: 'answer to the 9 edge-cells ask: no extra trials; the study was then rerun under D746'
+  - decision: D742
+    clause: restart the stopped loop_transfer_uudd and catalog_case owners after the interrupt
+    none: 'owners restarted: loop_transfer_uudd owner adb4b76031db9c97c finding 2026-12-02 14:17, catalog_case owner aa4dd1e020c4a4080
+      finding 2026-12-02 18:05'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
