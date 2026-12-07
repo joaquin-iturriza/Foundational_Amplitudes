@@ -11,18 +11,21 @@ Candidates: every pretraining process (recipe entries with `base`, alpha_s and h
 left out), its validation pool, same number of final particles and same order (tree or one loop) as the probe.
 
 Measure (design review 2026-12-07: a distance between event samples is decided by each pool's sampler, which the
-network cannot move, so the amplitude is compared at matched kinematics). On a common phase-space measure two kinematic
-distributions differ only through |M|^2, dsigma_A/dsigma_B = |M_A|^2/|M_B|^2. So for each probe, at its own events x_i:
-    D(A, B) = median_i |g_i - median(g)|,  g_i = f_A(x_i) - f_B(x_i),
-the repo's shape error (level removed) between two amplitude shapes f = ln(|M|^2 s^(n-2)) (dimensionless, n final
-particles), each the mean over the k = 16 nearest events of its sample in x = (sum m_f/sqrt(s), ln y_min, ln t_min)
-(y_min = min final-pair 2 p_i.p_j/s, t_min = min beam-final 2 p_a.p_i/s: threshold, collinear/soft, forward; each over
-its std across the class's candidate events). A = the probe's truth (t) or prediction (q), fitted on 4000 of its events
-disjoint from the 1000 evaluation events; B = a pretraining process fitted on 4000 of its validation events. P_true =
-argmin_P D(true, P), P_pred = argmin_P D(pred, P); D(pred, true) is the network's own shape error after the same
-projection. Noise floor: D between the truth fitted on two disjoint 4000-event halves. Coverage: the median distance from
-the evaluation events to their nearest candidate event (x units). Positive control ('copy'): a pseudo-prediction equal
-to the second-closest candidate's shape at the probe's events must find that candidate and fall below y = x.
+network cannot move, so the amplitude shape is compared as a function of the kinematics). On a common phase-space
+measure two kinematic distributions differ only through |M|^2, dsigma_A/dsigma_B = |M_A|^2/|M_B|^2. f = ln(|M|^2 s^(n-2))
+(dimensionless, n final particles) is profiled along each observable x_j of x = (sum m_f/sqrt(s), ln y_min, ln t_min)
+(y_min = min final-pair 2 p_i.p_j/s, t_min = min beam-final 2 p_a.p_i/s: threshold, collinear/soft, forward): its mean
+m_jb and squared standard error e_jb in NBIN = 20 equal-population bins of the class's candidate events. Then
+    D2(A, B) = mean_j sum_b w_jb [(d_jb - sum_b' w_jb' d_jb')^2 - e^A_jb - e^B_jb],  d_jb = m^A_jb - m^B_jb,
+over the bins both fill with >= NMIN = 10 events, w the probe's 1000 evaluation events per bin (normalised): the
+variance of the level-removed profile difference, debiased of the profiles' own noise (0 in expectation for two
+samples of one shape, so it can come out <= 0). A = the probe's truth (t) or prediction (q) on its fit events R1 (up
+to 4000, disjoint from the evaluation events; prediction against truth: the profile of q - t against zero), B = a
+pretraining process on one half (A) of 8000 of its validation events. P_true = argmin_P D2(true, P), P_pred =
+argmin_P D2(pred, P). Replicate: the truth on R2 (disjoint from R1) against each candidate's other half; resolution =
+median |D2 - D2_replicate| over the truth's 10 closest; noise = D2 between the truth on R1 and on R2. Coverage: the
+share of the probe's events in bins both profiles fill. Copying: D2(pred, P_pred) < D2(true, P_pred) (below y = x).
+Positive control ('copy'): the second-closest candidate's other half of events as a pseudo-prediction must find it.
 
     python analysis/extrap_explain/mimic_measure.py compute --group G --reads v4_qn=DIR --reads v4_pid=DIR  (site, CPU)
         -> $SCRATCH/mimic_measure_<G>.json
@@ -38,7 +41,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
 
-N_EVAL, N_FIT, K = 1000, 4000, 16
+N_EVAL, N_FIT, NBIN, NMIN = 1000, 4000, 20, 10
 SEED = 0
 ARMS = {"v4_qn": ("quantum numbers", "blue", "o"), "v4_pid": ("PDG ids", "orange", "s")}
 GROUP_LABEL = {"interp": "Daniel's relabels", "dan_new": "Daniel's new processes", "legs": "more legs",
@@ -62,20 +65,45 @@ def dimless(logm, s, npart):
     return logm + (npart - 4) * np.log(s)          # ln(|M|^2 s^(n-2)), n = npart - 2 final particles
 
 
-class Fit:
-    """kNN mean of f over a sample's events in scaled x"""
-    def __init__(self, x, f):
-        from scipy.spatial import cKDTree
-        self.tree, self.f = cKDTree(x), np.asarray(f)
+class Profile:
+    """per observable j and bin b of edges[j]: event count n, mean m and squared standard error se2 of f
+    (the distribution of the amplitude shape along each observable; step 4: kNN means of 16-64 events did not
+    reproduce their ranking, a bin averages hundreds)"""
+    def __init__(self, x, f, edges):
+        f = np.asarray(f, np.float64)
+        nb = len(edges[0]) + 1
+        n, m, se2 = [], [], []
+        for j, e in enumerate(edges):
+            b = np.searchsorted(e, x[:, j])
+            c = np.bincount(b, minlength=nb).astype(float)
+            s1, s2 = np.bincount(b, f, minlength=nb), np.bincount(b, f * f, minlength=nb)
+            mu = s1 / np.maximum(c, 1)
+            n.append(c), m.append(mu), se2.append(np.maximum(s2 / np.maximum(c, 1) - mu ** 2, 0) / np.maximum(c - 1, 1))
+        self.n, self.m, self.se2 = np.array(n), np.array(m), np.array(se2)
 
-    def __call__(self, x):
-        d, i = self.tree.query(x, k=K)
-        return self.f[i].mean(1), d[:, 0]
+
+def D2(A, B, w, nmin=NMIN):
+    """noise-debiased squared shape distance: per observable, over the bins both A and B fill (>= nmin events),
+    weighted by w (the probe's events per bin), the variance of the mean difference after its level is removed minus
+    the profiles' own squared errors; averaged over the observables. B None: against zero (A a difference profile)"""
+    Bm, Bs, Bn = (0, 0, A.n) if B is None else (B.m, B.se2, B.n)
+    ok = (A.n >= nmin) & (Bn >= nmin)
+    out = []
+    for j in range(len(w)):
+        ww = w[j] * ok[j]
+        if ww.sum() == 0:
+            return float("nan")
+        ww = ww / ww.sum()
+        d = (A.m[j] - (Bm[j] if B is not None else 0))
+        d = d - (ww * d).sum()
+        out.append(float((ww * (d * d - A.se2[j] - (Bs[j] if B is not None else 0))).sum()))
+    return float(np.mean(out))
 
 
-def D(fa, fb):
-    g = fa - fb
-    return float(np.median(np.abs(g - np.median(g))))
+def cover(A, B, w, nmin=NMIN):
+    """share of the probe's events in bins both profiles fill, averaged over the observables"""
+    ok = (A.n >= nmin) & (B.n >= nmin)
+    return float(np.mean((w * ok).sum(1) / w.sum(1)))
 
 
 def load_rows(path, rows=None, n=N_FIT, rng=None):
@@ -130,13 +158,16 @@ def compute(a):
         f = dimless(np.log(amp[ok]), s, npart)
         # two disjoint halves of the candidate's events: A is the measure, B its replicate (the ranking's resolution)
         raw.setdefault((npart, is_loop(name)), []).append((name, x[::2], f[::2], x[1::2], f[1::2]))
-    out = {"group": a.group, "n_eval": N_EVAL, "n_fit": N_FIT, "k": K, "reads": reads,
+    out = {"group": a.group, "n_eval": N_EVAL, "n_fit": N_FIT, "nbin": NBIN, "nmin": NMIN, "reads": reads,
            "missing_candidate_pools": missing, "candidate_events_dropped_nonpositive": dropped, "classes": {},
            "probes": {}}
-    scale, cand = {}, {}
+    scale, cand, edges = {}, {}, {}
     for k, lst in raw.items():
-        scale[k] = np.concatenate([x for _, x, _, _, _ in lst]).std(0)
-        cand[k] = [(n, Fit(x / scale[k], f), Fit(xb / scale[k], fb)) for n, x, f, xb, fb in lst]
+        allx = np.concatenate([x for _, x, _, _, _ in lst])
+        scale[k] = allx.std(0)
+        # NBIN equal-population bins per observable over the class's candidate events
+        edges[k] = [np.quantile(allx[:, j], np.linspace(0, 1, NBIN + 1)[1:-1]) for j in range(allx.shape[1])]
+        cand[k] = [(n, Profile(x, f, edges[k]), Profile(xb, fb, edges[k])) for n, x, f, xb, fb in lst]
         out["classes"][ckey(k)] = {"n_candidates": len(lst), "scale": scale[k].tolist()}
     del raw
     out["candidate_names"] = {ckey(k): [n for n, *_ in v] for k, v in cand.items()}
@@ -159,52 +190,53 @@ def compute(a):
             continue
         names = out["candidate_names"][ckey(k)]
         x, s = kin(mom)
-        x = x / scale[k]
         logF = np.asarray(z0["logF"], np.float64) if len(z0["logF"]) else np.zeros(len(prow))
         t = np.asarray(z0["t"], np.float64) - logF
-        R = np.sort(np.concatenate([R1, R2]))[:N_FIT] if len(rest) < 2 * N_FIT else R1
+        R = R1                             # the measure on R1, its replicate on R2: always disjoint
         rec = {"class": ckey(k), "n_events": len(prow), "pool": pool,
                # the read's truth against the pool's |M|^2 at pool_row (float32 rounding of values ~10-50: ~1e-5)
                "align_max": float(np.max(np.abs(t - np.log(np.abs(amp)))))}
         ft = dimless(t, s, npart)
-        tE, _ = Fit(x[R], ft[R])(x[E])
-        t1, _ = Fit(x[R1], ft[R1])(x[E])
-        t2, _ = Fit(x[R2], ft[R2])(x[E])
-        rec["noise"] = D(t1, t2)
-        rec["k"] = K
-        cE = [c(x[E]) for _, c, _ in cand[k]]                   # each candidate's shape and nearest distance at E
-        dt = np.array([D(tE, f) for f, _ in cE])
+        Ed = edges[k]
+        w = Profile(x[E], np.zeros(len(E)), Ed).n.astype(float)      # the probe's own events per bin weigh the bins
+        tR, t1, t2 = (Profile(x[r], ft[r], Ed) for r in (R, R1, R2))
+        rec["noise"] = D2(t1, t2, w)                                   # 0 up to the estimator's spread
+        dt = np.array([D2(tR, c, w) for _, c, _ in cand[k]])
         rec["true"] = dt.tolist()
-        # replicate: truth on R2 against each candidate's B half, every fit disjoint from the measure's (R1 = R here
-        # when the probe has >= 8000 fit events); resolution = median |D - D_replicate| over the 10 closest
-        dtb = np.array([D(t2, c(x[E])[0]) for _, _, c in cand[k]])
+        # replicate: truth on R2 against each candidate's B half, every profile disjoint from the measure's (R1);
+        # resolution = median |D2 - D2_replicate| over the 10 closest
+        dtb = np.array([D2(t2, c, w) for _, _, c in cand[k]])
         top = np.argsort(dt)[:10]
         rec["true_replicate"] = dtb.tolist()
         rec["P_true_replicate"] = names[int(np.argmin(dtb))]
         rec["resolution"] = float(np.median(np.abs(dt[top] - dtb[top])))
         rec["P_true"], rec["D_true_Ptrue"], rec["P_true_2nd"], rec["D_true_2nd"] = ranked(dt, names)
         it = names.index(rec["P_true"])
-        rec["cover_Ptrue"] = float(np.median(cE[it][1]))
+        rec["cover_Ptrue"] = cover(tR, cand[k][it][1], w)
         if "__" in pr and pr.split("__")[0] in names:   # a hard-region probe: its own process at a new energy or cut
             rec["base_rank"] = int(np.argsort(np.argsort(dt))[names.index(pr.split("__")[0])])
-        # positive control: a 'prediction' that is the second-closest candidate's shape at the probe's events
+        # positive control: a 'prediction' made of the second-closest candidate's other (B) half of events, an
+        # independent sample of that process: it must find that candidate's A half
         i2 = names.index(rec["P_true_2nd"])
-        cp, _ = Fit(x[R], cand[k][i2][1](x[R])[0])(x[E])
-        dc = np.array([D(cp, f) for f, _ in cE])
-        rec["copy"] = {"P_pred": ranked(dc, names)[0], "D_pred_truth": D(cp, tE), "D_pred_Ppred": float(dc.min())}
+        cp = cand[k][i2][2]
+        dc = np.array([D2(cp, c, w) for _, c, _ in cand[k]])
+        rec["copy"] = {"P_pred": ranked(dc, names)[0], "D_pred_truth": D2(cp, tR, w), "D_pred_Ppred": float(dc.min()),
+                       "D_true_Ppred": float(dt[int(np.argmin(dc))])}
         for arm in reads:
             za = np.load(npz[arm][pr])
             assert np.array_equal(np.asarray(za["pool_row"]), prow), f"{pr}: arms read different events"
             q = np.asarray(za["q"], np.float64) - logF
-            qE, _ = Fit(x[R], dimless(q, s, npart)[R])(x[E])
-            dq = np.array([D(qE, f) for f, _ in cE])
+            fq = dimless(q, s, npart)
+            qR = Profile(x[R], fq[R], Ed)
+            dq = np.array([D2(qR, c, w) for _, c, _ in cand[k]])
             P, d1, P2, d2 = ranked(dq, names)
             rec[arm] = {"cand": dq.tolist(), "P_pred": P, "D_pred_Ppred": d1, "P_pred_2nd": P2, "D_pred_2nd": d2,
-                        "D_pred_truth": D(qE, tE), "D_pred_Ptrue": float(dq[it]),
-                        # the truth's distance to the prediction's closest: same probe fit (R) and candidate fit as
-                        # D(pred, P_pred), so their difference carries no fit noise of its own (copy: y < x)
+                        # pred and truth share their events: the profile of q - t, against zero
+                        "D_pred_truth": D2(Profile(x[R], fq[R] - ft[R], Ed), None, w),
+                        "D_pred_Ptrue": float(dq[it]),
+                        # the truth's distance to the prediction's closest, same candidate profile (copy: y < x)
                         "D_true_Ppred": float(dt[names.index(P)]),
-                        "cover_Ppred": float(np.median(cE[names.index(P)][1])),
+                        "cover_Ppred": cover(qR, cand[k][names.index(P)][1], w),
                         "med_abs_err": float(np.median(np.abs(q - t)))}
         out["probes"][pr] = rec
         print(f"{pr}: P_true {rec['P_true']} copy->{rec['copy']['P_pred']} " +
@@ -215,7 +247,8 @@ def compute(a):
 
 
 def spec(d, g):
-    """tools/plot.py metric spec: per probe D(pred, P_pred) against D(pred, true), filled when P_pred = P_true"""
+    """tools/plot.py metric spec: per probe D2(pred, P_pred) against D2(true, P_pred), filled when P_pred = P_true;
+    linear axes, as the debiased D2 can be <= 0 (no point dropped)"""
     P = {k: v for k, v in d["probes"].items() if "error" not in v}
     arms, recs, allv = {}, [], []
     for arm, (lab, c, mk) in ARMS.items():
@@ -225,36 +258,38 @@ def spec(d, g):
                          "line": "", "open": not same}
             for v in P.values():
                 if (v[arm]["P_pred"] == v["P_true"]) == same:
-                    recs.append({"arm": key, "x": v[arm]["D_pred_truth"], "y": v[arm]["D_pred_Ppred"]})
+                    recs.append({"arm": key, "x": v[arm]["D_true_Ppred"], "y": v[arm]["D_pred_Ppred"]})
                     allv += [recs[-1]["x"], recs[-1]["y"]]
     v = np.array(allv)
-    lo, hi = float(v[v > 0].min() / 1.5), float(v.max() * 1.5)
+    pad = 0.05 * (v.max() - v.min())
+    lo, hi = float(v.min() - pad), float(v.max() + pad)
     arms["diag"] = {"label": "$y = x$", "color": "grey", "marker": None, "line": "--"}
     recs += [{"arm": "diag", "x": lo, "y": lo}, {"arm": "diag", "x": hi, "y": hi}]
     return {"kind": "metric", "out": f"analysis/extrap_explain/figs/mimic_measure_{g}", "records": recs, "arms": arms,
-            "xscale": "log", "yscale": "log", "xlim": [lo, hi], "ylim": [lo, hi],
-            "xlabel": r"$D(\mathrm{pred}, \mathrm{true})$", "ylabel": r"$D(\mathrm{pred}, P_{\rm pred})$",
+            "xlim": [lo, hi], "ylim": [lo, hi],
+            "xlabel": r"$D^2(\mathrm{true}, P_{\rm pred})$", "ylabel": r"$D^2(\mathrm{pred}, P_{\rm pred})$",
             "legend": "upper left"}
 
 
 def summary(d):
-    """per arm: probes, P_pred = P_true, below y = x (D(pred, P_pred) < D(pred, true)), below beyond the noise,
-    Spearman of D(pred, true) with med|q - t|; hard-region base ranks"""
+    """per arm: probes, P_pred = P_true, below y = x (D2(pred, P_pred) < D2(true, P_pred)), below by more than the
+    probe's replicate resolution, Spearman of D2(pred, true) with med|q - t|; hard-region base ranks"""
     from scipy.stats import spearmanr
     P = [v for v in d["probes"].values() if "error" not in v]
     out = {"n": len(P), "errors": {k: v["error"] for k, v in d["probes"].items() if "error" in v},
            "align_max": max(v["align_max"] for v in P), "noise_median": float(np.median([v["noise"] for v in P])),
            "copy_control_found": sum(v["copy"]["P_pred"] == v["P_true_2nd"] for v in P),
-           "copy_control_below": sum(v["copy"]["D_pred_Ppred"] < v["copy"]["D_pred_truth"] for v in P),
+           "copy_control_below": sum(v["copy"]["D_pred_Ppred"] < v["copy"]["D_true_Ppred"] for v in P),
            "base_ranks": [v["base_rank"] for v in P if "base_rank" in v],
            "replicate_same_P_true": sum(v["P_true_replicate"] == v["P_true"] for v in P),
            "resolution_median": float(np.median([v["resolution"] for v in P]))}
     for arm in ARMS:
-        e, ep = np.array([v[arm]["D_pred_truth"] for v in P]), np.array([v[arm]["D_pred_Ppred"] for v in P])
-        nz = np.array([v["noise"] for v in P])
+        e, ep = np.array([v[arm]["D_true_Ppred"] for v in P]), np.array([v[arm]["D_pred_Ppred"] for v in P])
+        nz = np.array([v["resolution"] for v in P])    # the estimator's spread across disjoint replicates
         out[arm] = {"same": sum(v[arm]["P_pred"] == v["P_true"] for v in P), "below": int((ep < e).sum()),
-                    "below_beyond_noise": int((e - ep > nz).sum()),
-                    "spearman_E_err": float(spearmanr(e, [v[arm]["med_abs_err"] for v in P])[0])}
+                    "below_beyond_resolution": int((e - ep > nz).sum()),
+                    "spearman_E_err": float(spearmanr([v[arm]["D_pred_truth"] for v in P],
+                                                       [v[arm]["med_abs_err"] for v in P])[0])}
     return out
 
 
@@ -278,11 +313,15 @@ def selftest():
     # D: a level offset costs nothing, a shape difference does; kNN fits recover a smooth shape
     u = rng.uniform(size=(4000, 3))
     fa, fb = np.sin(3 * u[:, 0]), np.sin(3 * u[:, 0]) + 0.5 * u[:, 1]
-    assert D(fa, fa + 2.0) == 0 and D(fa, fb) > 0.05
     e = rng.uniform(size=(500, 3))
-    ga, _ = Fit(u, fa)(e)
-    gb, _ = Fit(u, fb)(e)
-    assert D(ga, np.sin(3 * e[:, 0])) < 0.05 and D(ga, gb) > 0.05
+    # profiles: D2 is ~0 between two noisy samples of one shape (debiased), positive for a 0.5 u_1 shape term
+    E3 = [np.quantile(u[:, j], np.linspace(0, 1, NBIN + 1)[1:-1]) for j in range(3)]
+    w = Profile(e, np.zeros(len(e)), E3).n.astype(float)
+    fn = lambda f: f + rng.normal(0, 1.0, len(f))
+    same = [D2(Profile(u, fn(fa), E3), Profile(u, fn(fa), E3), w) for _ in range(20)]
+    # a u_1 shape term: noise-free D2 = Var(u_1)/3 observables = 0.028; with the noise it must stand 4 spreads clear
+    diff = D2(Profile(u, fn(fa), E3), Profile(u, fn(fa + u[:, 1]), E3), w)
+    assert abs(np.mean(same)) < 3 * np.std(same) / np.sqrt(20) + 1e-3 and diff > 4 * np.std(same), (same, diff)
     print("selftest OK")
 
 
@@ -293,7 +332,5 @@ if __name__ == "__main__":
     ap.add_argument("--reads", action="append", default=[])
     ap.add_argument("--probes", nargs="*", default=None, help="only these probes of the group (a timing run)")
     ap.add_argument("--out", default=None)
-    ap.add_argument("--k", type=int, default=K, help="nearest events per kNN fit")
     a = ap.parse_args()
-    K = a.k
     {"compute": compute, "draw": draw, "selftest": lambda a: selftest()}[a.mode](a)
