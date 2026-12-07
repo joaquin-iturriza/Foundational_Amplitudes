@@ -698,16 +698,19 @@ def versus(arms, ref, out_dir, tag):
                 S[a[3]["label"]][f] = {"x": float(x[i]), "val": float(y[i]),
                                        "ref": None if not ref_xy or lx not in ref_xy else float(ref_xy[lx]),
                                        "R": None if not ref_xy or lx not in ref_xy else float(y[i] / ref_xy[lx]), "R_range": rr}
-            spec(specs, out_dir, tag, f, p, recs, A, r"$\sqrt{s}$ [TeV]" if sud else XF[f], ylab(p), proc[p])
+            spec(specs, out_dir, tag, f, p, recs, A, r"$\sqrt{s}$ [TeV]" if sud else XF[f], ylab(p), proc[p],
+                 span(have[0][1][0], FAMS[p[:-4] if p.endswith("_me2") else "ee_tt"][f][0], sx))
         v = next(iter(have[0][1][0]["bulk_bins"]))
         recs = []
+        lin = all(v in blk.get("bulk_lin", {}) for _, (blk, _) in have)   # one binning for every arm, never mixed
         for a, (blk, k) in have:
             if v not in blk["bulk_bins"] or k not in blk["bulk_bins"][v]["arms"]:
                 continue
-            B = blk.get("bulk_lin", {}).get(v) or blk["bulk_bins"][v]; sq = v == "sqrts"
+            B = blk["bulk_lin"][v] if lin else blk["bulk_bins"][v]; sq = v == "sqrts"
             recs += [{"arm": a[0], "x": float(u * (1e-3 if sq else 1.0)), "y": float(w)}
                      for u, w in zip(B["x"], _seedmed(B["arms"][k], "lnmed"))]
-        spec(specs, out_dir, tag, "bulk_" + v, p, recs, A, r"$\sqrt{s}$ [TeV]" if v == "sqrts" else XF[v], ylab(p), proc[p])
+        spec(specs, out_dir, tag, "bulk_" + v, p, recs, A, r"$\sqrt{s}$ [TeV]" if v == "sqrts" else XF[v], ylab(p), proc[p],
+             span(have[0][1][0], v, 1e-3 if v == "sqrts" else 1.0))
     os.makedirs(out_dir, exist_ok=True)
     for sp in specs:
         json.dump(sp, open(sp["out"] + ".spec.json", "w"), indent=1)
@@ -715,7 +718,14 @@ def versus(arms, ref, out_dir, tag):
     print(json.dumps(summ, default=float))
 
 
-def spec(specs, out_dir, tag, name, p, recs, A, xlab, ylab, proc):
+def span(blk, v, sx):
+    """the bulk events' range of variable v (its bulk bins' outer edges), shaded on every versus figure (D807: "show the
+    training region clearly"); None when the block has no bulk bins of v"""
+    B = blk.get("bulk_bins", {}).get(v)
+    return B and {"lo": float(B["lo"][0] * sx), "hi": float(B["hi"][-1] * sx), "label": "bulk events' range"}
+
+
+def spec(specs, out_dir, tag, name, p, recs, A, xlab, ylab, proc, xspan=None):
     """one tools/plot.py metric spec: the arms with records, in A's order"""
     xs = [q["x"] for q in recs]; ys = [q["y"] for q in recs]
     # under a decade of x (the bulk's beta, 0.25-0.95) a log axis labels its minor ticks on top of each other: linear
@@ -726,6 +736,8 @@ def spec(specs, out_dir, tag, name, p, recs, A, xlab, ylab, proc):
                   "yscale": "log", "xlabel": xlab, "ylabel": ylab, "process": proc, "process_loc": "lower left",
                   "legend": "upper left", "room": True, "ylim": [min(ys) / 2, max(ys) * 2],   # room grows it for the legend
                   "xlim": [0, 1.05 * max(xs)] if lin else [min(xs) / 2, max(xs) * 2]})
+    if xspan:
+        specs[-1]["xspan"] = xspan
     if lin:   # the bulk beta figure (fresh-reader check 2026-12-07): y tight to the data, room adds the headroom; small legend
         specs[-1].pop("ylim"); specs[-1]["legend_pt"] = "min"
 
