@@ -93570,6 +93570,21 @@ entries:
     sources: 2 SE bar <- the measured noise of step 21's paired read on these g g cells (SE 0.203, matched_step21.json); 100
       GPU-h cap <- D824, D825; scope <- D854 and step 21's passed design (level branch to the arm's own lr search); V/B -
       U kept <- D860; TF32 off <- D829
+    passed_at: '2026-12-07T14:50:40+00:00'
+    reviewer: 'Step 23 rev 1 PASS. Configs: diff of sweep_config_ltumk_shstd_scrvbsu_gg_ttbar_nlo_d{4,5,6}.yaml against the
+      V/B searches scrvb_gg_ttbar_nlo_d{4,5,6} shows only sweep_name, a comment and the five fixed keys of step 20''s scrvbsu
+      searches (subtract U, forward, soft x0 0.7, diagram_skip_loop_lines false, TF32 off); same widened lr/batch space, 16
+      trials, n_startup 3, steps 2816/4576/8000, HETEROSC, shstd preprocessing; 16 trials equals the V/B sibling searches
+      (feature rule: same sweep). Check 2: matched_step21.json bulk per-pair ln ratios at d4 +1.35/-0.15/+1.21 (seeds 42/43/44,
+      V/B-U 0.0030/0.00098/0.0028 vs V/B 0.00077/0.0011/0.00084) show the lr-driven d4 penalty the search targets; step 20
+      (matched_step20.json, Z Z) the same search took x to +0.28 SE 0.23 from step 16''s 4-7x d4-d5 penalty. Check 3: bar
+      2 SE of the paired read itself; step 21''s 15-pair SE 0.203, the 9 d4-d6 pairs there give SE ~0.27; 3 seeds and d4-d6
+      match step 20''s sibling design and D839. Control lr_m2t_vb d4-d6 TF32 off (read in step 21); the V/B search itself
+      ran TF32 on (D830 keeps it), as in step 20. Outcome YES/NO stated, sources D824/D825, D829, D860, step 21 SE. matched.py
+      STEPS[23] and matched_runs.py step 23 (KONLY d4-d6, kfac_bests over scrvbsu_gg) present. Cost ~10 GPU-h under D824/D825.
+      Check 5 searched: ''subtract'', ''V/B - U'', ''scrvbsu'', ''scrvbsu_gg'', ''vbsuo_gg'', ''m23'' in docs/results.tex,
+      sweeps_local, site runs, and the entry''s evidence/dead ends: only step 21 (at the V/B HPs, level) and step 20 (Z Z)
+      found, both cited in prior.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
