@@ -350,8 +350,9 @@ def caption_delta(f):
 def caption_kin(f):
     n, sd, w = f["n_events_per_run"], f["seeds"], f["width"]
     b = (f"one bin per grid value ({f['n_bins']})" if f["grid"] else f"{f['n_bins']} equal-width bins over its full range")
-    out = (f"{len(f['beyond'])} bin(s) beyond the frame ({', '.join(f'{lo:.3g} to {hi:.3g}' for lo, hi in f['beyond'])}) "
-           f"drawn at its edge with an arrow in the arm's colour" if f["beyond"] else "no bin beyond the frame")
+    out = ("ratios outside the frame are not drawn: " + "; ".join(
+        f"bin {lo:.3g} to {hi:.3g}: " + ", ".join(f'"{ARMS[a]["label"]}" {v:.4g}' for a, v in vals.items())
+        for lo, hi, vals in f["beyond"]) if f["beyond"] else "every ratio inside the frame")
     return (f"True against predicted distribution of {PLAIN[f['process']]} at the largest D_train = {f['D']}: upper "
             f"panel Sigma = sum over the bin of |V| against {f['variable']}, over the {n} KIT bulk test events scored "
             f"per run, the predictions of the {len(sd)} seeds ({', '.join(map(str, sd))}) of each arm pooled (truth "
@@ -443,7 +444,8 @@ def deltakin():
             w = bulk_ratio_width(recs)
             beyond = sorted({j for r in recs for j, (p_, t_) in enumerate(zip(r["pred"], r["truth"])) if t_ > 0 and abs(p_ / t_ - 1) > w})
             kf = dict(facts, variable=KIN_PLAIN[proc][i], n_bins=len(e) - 1, grid=len(e) - 1 < nb, width=w,
-                      beyond=[[float(e[j]), float(e[j + 1])] for j in beyond])
+                      beyond=[[float(e[j]), float(e[j + 1]), {r["arm"]: r["pred"][j] / r["truth"][j] for r in recs
+                                                               if abs(r["pred"][j] / r["truth"][j] - 1) > w}] for j in beyond])
             _draw({"kind": "truepred", "facts": kf, "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
                    # a distribution falling to the right keeps its upper right free: the legend there, the process lower left
                    **({"legend": "upper right", "process_loc": "lower left", "legend_pt": "min"} if (proc, i) in (("gghh", 0), ("uugg", 0), ("uugg", 1)) else {"legend": "upper left"}),
