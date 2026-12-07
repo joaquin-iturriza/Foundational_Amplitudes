@@ -31331,7 +31331,7 @@ entries:
       as moot.'
   step_waits:
     '27': FA-ccin2p3-dd42a255
-    '29': detach ttvirt_sweep_read
+    '29': FA-ccin2p3-245f81e0
     '28': FA-jeanzay-b98fa237 FA-jeanzay-fea9296d
   handoff:
     state: '2026-12-05 ~14:30 CET, owner a1c9c765f387e8c9b closing near 290k context (`python3 tools/plan.py show kit_benchmark`).
@@ -39360,7 +39360,7 @@ entries:
     checked_at: '2026-12-04T13:40:31+00:00'
   step_waits_at:
     '27': '2026-12-06T23:51:35+00:00'
-    '29': '2026-12-07T00:34:09+00:00'
+    '29': '2026-12-07T00:39:04+00:00'
     '31': '2026-12-04T17:55:25+00:00'
     '32': '2026-12-05T19:20:33+00:00'
     '28': '2026-12-06T23:35:51+00:00'
