@@ -95412,3 +95412,6 @@ entries:
   - decision: D830
     clause: runs already made with TF32 are not redone
     done: c5818c913
+  - decision: D838
+    clause: loop_r
+    done: 3c357dd23
