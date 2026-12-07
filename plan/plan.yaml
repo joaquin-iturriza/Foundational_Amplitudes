@@ -95661,8 +95661,7 @@ entries:
       K_L read)
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
     '16': detach m22_read
-    '17': FA-jeanzay-e098992c FA-jeanzay-349e3721 FA-jeanzay-a74ff079 FA-jeanzay-7d66d0cc FA-jeanzay-dc9a9613 FA-jeanzay-80ef1169
-      FA-jeanzay-109ee350 FA-jeanzay-ec3994ef FA-jeanzay-036d2125
+    '17': detach m23_read
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -95681,7 +95680,7 @@ entries:
     '19': '2026-12-06T21:07:01+00:00'
     '15': '2026-12-07T14:08:16+00:00'
     '16': '2026-12-07T16:35:13+00:00'
-    '17': '2026-12-07T17:33:47+00:00'
+    '17': '2026-12-07T18:12:42+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
