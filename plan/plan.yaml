@@ -82198,8 +82198,22 @@ entries:
       it's running or not. You must do it now, what do you not get?"; no earlier result (searched the plan for an lxplus checkout
       reset)
     blocks: catalog_case step 10 (the lr driver relaunch on lxplus); the CC part goes ahead
-    blocks_steps: &id002
+    blocks_steps:
     - 10
+  - ask: 'Scope: the catalogue comparison''s pretrainings (4 cells: our catalogue and Daniel''s, quantum numbers and PDG ids;
+      134,156 steps at batch 8192) ran L-GATr slim at the small width (38k params). Under today''s rule (''for the big pretrainings
+      we want the large version'') should they be redone at the large width (1.55M), or stand as small runs (''the ones that
+      ran with the small version now are fine'')?'
+    at: '2026-12-07T15:18:32+00:00'
+    searched: D721, D724, D865-onwards and today's two sentences; they pull opposite ways for these runs
+    prior: 'D724: "1. Why are you asking, you already said it was below what I approved"; today: "The ones that ran with the
+      small version now are fine, the point is that for the big pretrainings we want the large version"; finding 2026-12-01T16:05
+      (batch-4096/8192 design of the comparison)'
+    blocks: the catalogue comparison's pretrainings and their zero-shot reads
+    blocks_steps: &id002
+    - 8
+    - 10
+    - 11
   owner:
     agent: aa53f24d740e7e6ea
     state: stopped
@@ -85493,19 +85507,15 @@ entries:
       checked_at: '2026-12-04T15:40:52+00:00'
     checked_by: a32c657b92ea01030
     checked_at: '2026-12-04T15:40:52+00:00'
-  ask: 'Permission classifier refusal: resetting the lxplus checkout''s tracked files to its own HEAD (git reset --hard HEAD
-    in /eos/user/j/joiturri/Foundational_Amplitudes). Its index and working tree are exactly trunk commit ee84547da (tree
-    0bab35d6), left behind by a sync that moved HEAD without updating the files; 226 tracked files differ, nothing outside
-    git history, the 12 untracked files are untouched. Until it is reset, site sync to lxplus refuses and the catalog lr driver
-    cannot relaunch there. You can run it yourself: ! cd ~/work/FA && site run lxplus FA -- git reset --hard HEAD'
-  waiting_since: '2026-12-06T20:29:50+00:00'
-  searched: 'CLAUDE.md (D847: the main session clears a whole-site block such as a sync that cannot land, itself) and site
-    decisions: the classifier refused the reset, and a refusal goes to Joaquin'
-  ask_prior: D847 "First, do you not understand that the clean up of jeanzay has to be done now? Not youll tell me later of
-    it's running or not. You must do it now, what do you not get?"; no earlier result (searched the plan for an lxplus checkout
-    reset)
-  blocks: catalog_case step 10 (the lr driver relaunch on lxplus); the CC part goes ahead
-  blocks_steps: *id002
+  ask: 'Scope: the catalogue comparison''s pretrainings (4 cells: our catalogue and Daniel''s, quantum numbers and PDG ids;
+    134,156 steps at batch 8192) ran L-GATr slim at the small width (38k params). Under today''s rule (''for the big pretrainings
+    we want the large version'') should they be redone at the large width (1.55M), or stand as small runs (''the ones that
+    ran with the small version now are fine'')?'
+  waiting_since: '2026-12-07T15:18:32+00:00'
+  searched: D721, D724, D865-onwards and today's two sentences; they pull opposite ways for these runs
+  ask_prior: 'D724: "1. Why are you asking, you already said it was below what I approved"; today: "The ones that ran with
+    the small version now are fine, the point is that for the big pretrainings we want the large version"; finding 2026-12-01T16:05
+    (batch-4096/8192 design of the comparison)'
   links:
   - decision: D692
     clause: 'catalog_case comparison: the 8-trial DyHPO per cell dropped'
@@ -85649,6 +85659,8 @@ entries:
   - decision: D768
     clause: catalog_case
     none: 'done: CC moves (catalog_case finding 2026-12-03 22:15)'
+  blocks: the catalogue comparison's pretrainings and their zero-shot reads
+  blocks_steps: *id002
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
