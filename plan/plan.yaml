@@ -89268,6 +89268,14 @@ entries:
       (gap 0.060, resolution 0.053; its own process ranks 11 and 4); agvevex E20 gap 0.023 < resolution 0.032; copy control
       finds its process 1 of 3 (below y = x 3 of 3). Noise floor D2(truth R1, truth R2) 0.07-0.17'
     at: '2026-12-07T21:11:20+00:00'
+  - tried: 'step 6: profiles from every validation event of each candidate (even/odd halves of the whole val pool, ~5000 events
+      each vs 4000) and the probe''s whole fit split (R1, R2 4500 each), D2 on the probe''s own filled bins (6cbba6bd7), 3
+      hard probes, CC CPU job 66212238 (/sps/lpnhe/jiturrizaramirez01/tmp/mimic_measure_step6cov_hard3.json)'
+    why: 'the truth''s closest pretraining process is the same in both disjoint replicates on 1 of 3: v4_dd_dguwm at 20 TeV
+      finds itself (D2 0.774, gap 0.278 > resolution 0.230); v4_dd_dguwm c30: v4_bb_bbgz vs its own v4_dd_dguwm (gap 0.011
+      < resolution 0.121; own rank 1 then 0); v4_ddx_agvevex E20: v4_uu_aauu vs v4_bbx_aaaa (gap 0.026 < 0.102). Copy control
+      2 of 3. 128-333 of 647 same-class candidates cover the probe''s bins. Noise floor 0.058-0.079'
+    at: '2026-12-07T21:41:23+00:00'
   asks:
   - ask: 'Scope: more seeds than the copy test''s design (one per network), which you kept for yourself on 28 November (''First
       do it and then we decide if we need more seeds''). Should we train one more seed (43) of each of the seven networks
