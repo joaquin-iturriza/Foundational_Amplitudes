@@ -74431,6 +74431,9 @@ entries:
   - decision: D749
     clause: 3g under the current setup
     done: 8d19f46c0
+  - decision: D749
+    clause: about 20-23 GPU-h
+    done: 8d19f46c0
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
