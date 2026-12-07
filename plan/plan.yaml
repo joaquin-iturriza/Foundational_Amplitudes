@@ -82148,6 +82148,14 @@ entries:
       the target''s negative tail and puts it at the top-pair level, not at u u~ -> d d~ (2.4). Kinematics: e+e- -> u u~ and
       u u~ -> d d~ share identical events, as do the two top pairs; the 2->2 pools are flat in t/s_hat in [-0.95,-0.05], the
       target reaches -0.003 and falls at large |t|/s_hat.'
+  - at: '2026-12-07T17:51:45+00:00'
+    text: '2026-12-07 ~20:15 CET (owner ab3009eb8f384741d), step 30: full e+e- -> d d~ g one-loop pool FA-ccin2p3-17c4814b
+      COMPLETED (LTU_QCD_POOLS_DONE, log:72): 50000/5000/5000 rows (mixture, _smix), MadLoop unusable 0 in every role, redrawn
+      0, 1.1-1.5 ms/event; BORN_OF_POOL n_unusable 0, max_rel 0.0 on train/val/test (log:65-67, VOB_BORN_DONE); LTU_VB finite
+      1.000, V<0 share 0.32, median V/B 6.75/6.50/6.86, std ln|V/B| 0.99-1.02 (log:69-71). Design (iii) outcome met (every
+      Born row reproduced); coverage read beside the target''s pool is FA-ccin2p3-08983941 (pool_coverage.py --name @fce8ae918);
+      then the step-40 training design. Step 31: FA-ccin2p3-2a7906e8 died OUT_OF_MEMORY at 2G (sacct MaxRSS 2.09G) before
+      any validation; resubmitted as FA-ccin2p3-29d890fb with 16G and training.increment_steps=1 (T_max 1).'
   handoff:
     state: '2026-12-07 (owner a6fbdac5672ced92b, closing at ~255k on the main session''s ask). Nothing submitted: both submit
       attempts of mine were refused by submit_guard (design FIX, placement), `site runs --project FA` lists no run of loop_transfer_uudd
