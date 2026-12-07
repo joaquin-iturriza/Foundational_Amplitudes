@@ -267,7 +267,8 @@ def deltakin():
         arms_st = {a: ARMS[a] for a in arms}
         base = os.path.join(OUT, f"delta_{proc}_D{Dmax[proc]}")
         _draw({"kind": "delta", "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
-               "delta": r"\ln(|V_{\rm pred}|/|V_{\rm true}|)", "legend": "upper left"}, base)
+               "delta": r"\ln(|V_{\rm pred}|/|V_{\rm true}|)", "legend": "upper left",
+               "room": proc == "uugg"}, base)
         for i, (xl, x) in enumerate(kin_vars(proc, g, np.arange(R.size))):
             u = np.unique(x)   # t t~ bulk_test sits on a grid (8 beta lines x 42 cos nodes): one bin per grid value, edges halfway between
             e = np.r_[1.5 * u[0] - 0.5 * u[1], (u[1:] + u[:-1]) / 2, 1.5 * u[-1] - 0.5 * u[-2]] if u.size <= 60 else \
@@ -277,7 +278,7 @@ def deltakin():
             base = os.path.join(OUT, f"kin{i}_{proc}_D{Dmax[proc]}")
             _draw({"kind": "truepred", "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
                    "xlabel": xl, "ylabel": r"$\Sigma=\sum_{\rm bin}|V|$", "legend": "upper left",
-                   "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$"}, base)
+                   "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$", "room": proc == "uugg"}, base)
         lnr_m = {a: float(np.median(np.abs(v))) for a, v in lnr.items()}
         print("DK " + json.dumps({"process": proc, "D": Dmax[proc], "pooled_med_abs_ln": lnr_m}))
 

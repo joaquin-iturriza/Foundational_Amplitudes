@@ -158,8 +158,15 @@ def truepred(ps, spec, recs):
     by = {d["arm"]: d for d in recs}
     models = [{"label": s.get("label"), "edges": by[k]["edges"], "pred": by[k]["pred"], "truth": by[k]["truth"],
                "style": {"color": _style(ps, s)["color"], "linestyle": s.get("line", "-") or "-"}} for k, s in spec["arms"].items() if k in by]
-    ps.true_pred_hist(ax, models, log_ratio=bool(spec.get("log_ratio")), xlabel=spec.get("xlabel"),
-                      **({"ratio_label": spec["ratio_label"]} if spec.get("ratio_label") else {}))
+    r = ps.true_pred_hist(ax, models, log_ratio=bool(spec.get("log_ratio")), xlabel=spec.get("xlabel"),
+                          **({"ratio_label": spec["ratio_label"]} if spec.get("ratio_label") else {}))
+    lab = r.yaxis.label   # a ratio label taller than its panel runs into the histogram above: shrink it to fit
+    while lab.get_text() and lab.get_fontsize() > ps.LEGEND_MIN_PT:
+        fig.canvas.draw()
+        rd = fig.canvas.get_renderer()
+        if lab.get_window_extent(rd).height <= 0.95 * r.get_window_extent(rd).height:
+            break
+        lab.set_fontsize(lab.get_fontsize() - 0.5)
     if spec.get("ylabel"):   # weighted histograms (e.g. sum |V| per bin) are not event counts
         ax.set_ylabel(spec["ylabel"])
         pos = [v for m in models for v in (*m["pred"], *m["truth"]) if v > 0]
@@ -270,7 +277,13 @@ def _legend_clear_of_label(ps, ax, proc_ax, spec):
     while True:
         ax.figure.canvas.draw()
         r = ax.figure.canvas.get_renderer()
-        if not ax.get_legend().get_window_extent(r).overlaps(ax._ps_label.get_window_extent(r)) or pt <= ps.LEGEND_MIN_PT:
+        if not ax.get_legend().get_window_extent(r).overlaps(ax._ps_label.get_window_extent(r)):
+            return
+        if pt <= ps.LEGEND_MIN_PT:
+            # still overlapping at the smallest legend font: the label goes just under the legend, on its own side
+            bb = ax.get_legend().get_window_extent(r).transformed(ax.transAxes.inverted())
+            ax._ps_label.set_y(bb.y0 - 0.02)
+            ax._ps_label.set_va("top")
             return
         pt -= 0.5
         ps.legend(ax, spec.get("legend", "upper left"), fontsize=pt, **kw)
