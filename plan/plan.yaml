@@ -85288,6 +85288,9 @@ entries:
   - decision: D724
     clause: ~135 GPU-h
     step: 8
+  - decision: D728
+    clause: NaN) before catalog_case step 6 and any pretraining
+    done: 9ec240d38
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
