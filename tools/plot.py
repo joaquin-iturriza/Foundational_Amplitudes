@@ -350,7 +350,20 @@ def _fit_top(ax, pad=0.06):
         if v:
             need.append((bb.y0 - pad, max(v)))
     hi = max(lo + (tr.transform(np.array([max(v, 1e-300)]))[0] - lo) / f for f, v in need)
-    ax.set_ylim(top=tr.inverted().transform(np.array([hi]))[0])
+    # a box in the lower half: the bottom lowered until the bins under it sit above it
+    for m in (ax.get_legend(), getattr(ax, "_ps_label", None)):
+        if m is None:
+            continue
+        bb = m.get_window_extent(rd).transformed(ax.transAxes.inverted())
+        if bb.y1 >= 0.5:
+            continue
+        x0, x1 = ax.transData.inverted().transform(ax.transAxes.transform([[bb.x0, 0], [bb.x1, 0]]))[:, 0]
+        v = [float(np.nanmin(np.where((d.edges[1:] > x0) & (d.edges[:-1] < x1) & (d.values > 0), d.values, np.nan)))
+             for d in steps if ((d.edges[1:] > x0) & (d.edges[:-1] < x1) & (d.values > 0)).any()]
+        if v:
+            f, t = bb.y1 + pad, tr.transform(np.array([min(v)]))[0]
+            lo = min(lo, (t - f * hi) / (1 - f))
+    ax.set_ylim(*tr.inverted().transform(np.array([lo, hi])))
     ax._ps_fit_top = True   # ps.save's make_room would grow it again (its step-patch boxes span the whole panel)
 
 

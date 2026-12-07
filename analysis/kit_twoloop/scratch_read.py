@@ -447,8 +447,8 @@ def deltakin():
                       beyond=[[float(e[j]), float(e[j + 1]), {r["arm"]: r["pred"][j] / r["truth"][j] for r in recs
                                                                if abs(r["pred"][j] / r["truth"][j] - 1) > w}] for j in beyond])
             _draw({"kind": "truepred", "facts": kf, "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
-                   # a distribution falling to the right keeps its upper right free: the legend there, the process lower left
-                   **({"legend": "upper right", "process_loc": "upper left", "legend_pt": "min"} if (proc, i) in (("gghh", 0), ("uugg", 0), ("uugg", 1)) else {"legend": "upper left"}),
+                   # a distribution falling to the right: the legend lower left under its high side (fit_top lowers the bottom to clear it)
+                   **({"legend": "lower left", "process_loc": "upper right", "legend_pt": "min"} if (proc, i) in (("gghh", 0), ("uugg", 0), ("uugg", 1)) else {"legend": "upper left"}),
                    "xlabel": xl, "ylabel": r"$\Sigma=\sum_{\rm bin}|V|$",
                    "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$", "ratio": "bulk", "fit_top": True}, base,
                   caption_kin(kf))
