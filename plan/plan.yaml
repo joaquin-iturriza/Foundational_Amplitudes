@@ -89487,6 +89487,10 @@ entries:
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
     '3': '2026-12-03T10:35:04+00:00'
+  links:
+  - decision: D716
+    clause: 'extrap_explain: the 3 W-plus-b probes wait for the relabel'
+    none: 'scope: the W-plus-b probes wait; nothing to run until the relabel'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
