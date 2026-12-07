@@ -252,7 +252,9 @@ def deltakin():
         _draw({"kind": "delta", "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
                "delta": r"\ln(|V_{\rm pred}|/|V_{\rm true}|)", "legend": "upper left"}, base)
         for i, (xl, x) in enumerate(kin_vars(proc, g, np.arange(R.size))):
-            e = np.linspace(x.min(), x.max(), 31)
+            u = np.unique(x)   # t t~ bulk_test sits on a grid (8 beta lines x 42 cos nodes): one bin per grid value, edges halfway between
+            e = np.r_[1.5 * u[0] - 0.5 * u[1], (u[1:] + u[:-1]) / 2, 1.5 * u[-1] - 0.5 * u[-2]] if u.size <= 60 else \
+                np.linspace(x.min(), x.max(), 31)
             recs = [{"arm": a, "edges": e.tolist(), "pred": np.histogram(x[rw], e, weights=np.abs(pr))[0].tolist(),
                      "truth": np.histogram(x[rw], e, weights=np.abs(tr))[0].tolist()} for a, (pr, tr, rw) in ev.items()]
             base = os.path.join(OUT, f"kin{i}_{proc}_D{Dmax[proc]}")

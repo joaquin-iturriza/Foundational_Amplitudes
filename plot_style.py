@@ -666,7 +666,7 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
     for m, rat in zip(models, rats):
         st = m.get("style", {})
         ax.stairs(np.asarray(m["pred"], float), np.asarray(m["edges"], float), label=m["label"], **st)
-        r.stairs(np.clip(rat, *ratio), np.asarray(m["edges"], float), **st)   # beyond the limits: drawn at the edge
+        r.stairs(np.clip(rat, *ratio), np.asarray(m["edges"], float), baseline=None, **st)   # beyond the limits: drawn at the edge; no drop to the axis at the ends
     r.axhline(1, color="k", lw=0.8)                     # the truth line, as thin as the papers' ratio reference
     if log_ratio:
         r.set_yscale("log")
