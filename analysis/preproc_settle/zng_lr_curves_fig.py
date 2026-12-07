@@ -52,6 +52,10 @@ def main():
         arms = {f"key{b}": {"label": rf"$10^3\eta_{{\max}}\in[{EDGES[b] * 1e3:g},\,{EDGES[b + 1] * 1e3:g})$", "color": COLS[b],
                             "marker": None, "lw": 1, "key": True} for b in sorted(used)}
         arms.update({arm: {"label": None, "color": COLS[b], "marker": None, "lw": 1} for arm, b in trials})
+        for n in (1, 2, 3, 4):   # the caption's counts, read from the drawn records
+            drawn = {d["arm"] for d in recs if d["panel"] == n - 1}
+            print(f"{net} Z+{n}g: {len(drawn)} trial curves drawn, every 1000 steps to step "
+                  f"{max([d['x'] for d in recs if d['panel'] == n - 1], default=0)}")
         spec = {"out": f"analysis/preproc_settle/figs/zng_lr_curves_{net}", "records": recs, "arms": arms}
         json.dump(spec, open(os.path.join(D, f"zng_lr_curves_{net}.plot.json"), "w"), indent=1)
         draw(spec)

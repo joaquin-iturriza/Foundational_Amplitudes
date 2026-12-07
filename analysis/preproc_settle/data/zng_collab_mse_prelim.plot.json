@@ -3,13 +3,13 @@
  "out": "analysis/preproc_settle/figs/zng_collab_mse_prelim",
  "arms": {
   "lloca": {
-   "label": "LLoCa, current",
+   "label": "LLoCa",
    "color": "vermillion",
    "marker": "o",
    "lw": 1
   },
   "slim": {
-   "label": "L-GATr slim, current",
+   "label": "L-GATr slim",
    "color": "blue",
    "marker": "s",
    "lw": 1
@@ -54,7 +54,7 @@
   {
    "arm": "slim",
    "x": 4,
-   "y": 2.4129361846070285e-06
+   "y": 2.315579827984922e-06
   }
  ],
  "xlabel": "number of gluons $n$",
@@ -66,10 +66,7 @@
   3,
   4
  ],
- "ylim": [
-  6.967258395212463e-11,
-  0.00015717384746140396
- ],
+ "room": true,
  "legend": "upper left",
  "process": "$q\\bar q\\to Z+ng$",
  "process_loc": "lower right"

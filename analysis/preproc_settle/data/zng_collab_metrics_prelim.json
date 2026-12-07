@@ -124,19 +124,19 @@
   "4": {
    "n": 500000,
    "n_nonfinite": 0,
-   "median_abs_ln": 0.00044800813227725524,
-   "median_abs_delta": 0.000448012991368707,
-   "mse_log": 1.6967332379045387e-05,
-   "mse_std": 2.4129361846070285e-06,
+   "median_abs_ln": 0.0004742089996351462,
+   "median_abs_delta": 0.00047421323399654547,
+   "mse_log": 1.6282740025315492e-05,
+   "mse_std": 2.315579827984922e-06,
    "std_train_ln": 2.6517578651018585,
-   "label": "runs/zng4_slim_lr_defaults/trial_2408",
+   "label": "runs/zng4_slim_lr_defaults/trial_2454",
    "current": true,
    "site": "jeanzay",
-   "run": "runs/zng4_slim_lr_defaults/trial_2408",
-   "source": "search, 14/16 trials",
-   "lr": 0.008043337794491477,
-   "val_loss": 3.6145289673835835e-05,
-   "rid": "FA-jeanzay-84268bbf"
+   "run": "runs/zng4_slim_lr_defaults/trial_2454",
+   "source": "search, 16/16 trials",
+   "lr": 0.0227035447680013,
+   "val_loss": 3.416082433562094e-05,
+   "rid": "FA-jeanzay-32780be2"
   }
  }
 }
