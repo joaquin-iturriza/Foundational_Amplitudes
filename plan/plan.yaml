@@ -73565,6 +73565,14 @@ entries:
       (slim: both outcomes on Jean Zay). The best lr is a band, not a point; the per-n best trial is partly a draw. Fix in
       zng_collab_prelim.choose(): run dir from the log''s final-model line instead of a _r1 guess for Jean Zay (uncommitted:
       repo-reviewer backlog overdue blocks commits).'
+  - at: '2026-12-07T13:46:52+00:00'
+    text: '2026-12-07 14:50. Z+4g slim widened search done (zng4_lr_widen6 rc 0, 16/16 observed, E22013 acked). New best FA-jeanzay-32780be2
+      (hp_2454) val mu-MSE 3.42e-5 at lr 2.27e-2, inside the window''s top 10% (window [2.385e-4, 2.385e-2]); next trials
+      3.61e-5 (8.04e-3), 3.6e-5 (6.39e-3), 3.7e-5 (1.01e-2), all within 1.06x: flat from ~3.5e-3 to 2.3e-2 at the 1.51x seed-spread
+      bar, but no worse trial above the best, so the design''s bracket rule is not met (its outcome: extend one decade upward,
+      a Z+4g cost that goes to Joaquin first). Test scoring of the new best and the n=4 curve read relaunched (detach zng4_slim_final_read).
+      Figure scripts @4d00f0956: D749 single runs out of zng_lr_curves (Joaquin 2026-12-07 ''too much''), prelim labels LLoCa
+      / L-GATr slim, y range from data with room for the legend.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
