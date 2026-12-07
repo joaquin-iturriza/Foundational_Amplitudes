@@ -74356,6 +74356,15 @@ entries:
       @54d123ba1f composed with heterosc_mu_only true and heterosc_select mu_mse (run config.yaml l.152/155), lr 7.4167994424016e-3,
       allow_tf32 false; 20 steps, val loss 0.689 at step 20; sigma stage (heterosc_select nll) 20 steps, val 0.297, val/test/train
       predictions and plots written; SMOKE_EXIT 0. Arm B is ready; it waits only on Joaquin''s go for ~70 GPU-h (step 35).'
+  - at: '2026-12-07T23:30:11+00:00'
+    text: '2026-12-08. Step 34 (arm A) read: the identity reruns reproduce their originals bit for bit. FA-jeanzay-ad867811
+      (rerun of -600e42c4, lr 9.028e-3) best val mu-MSE 1.791437977008822e-07 at step 179000, the same as the original; FA-jeanzay-2bf0a8d3
+      (rerun of -bbff8628, lr 9.140e-3, on a V100-SXM2-16GB, original on -32GB) 1.145349561225219e-09 at step 200000, the
+      same. Largest relative difference over all 200 validation and 200 training mu-MSE points: 0 (zng_rerun_identity.py @7d4b92507,
+      curves kit_curves_zng1_rerun.json). So GPU non-determinism is not the cause: the 156x split between the two trials is
+      a deterministic outcome of the 1.2% peak-lr difference (one run''s trajectory is set by its lr; an lr step of ~1% moves
+      it to the other outcome). Figure figs/zng_rerun_identity.png. Arm B (loss) is the remaining test, held on Joaquin''s
+      go.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
