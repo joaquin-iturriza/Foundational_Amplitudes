@@ -82156,6 +82156,16 @@ entries:
       Born row reproduced); coverage read beside the target''s pool is FA-ccin2p3-08983941 (pool_coverage.py --name @fce8ae918);
       then the step-40 training design. Step 31: FA-ccin2p3-2a7906e8 died OUT_OF_MEMORY at 2G (sacct MaxRSS 2.09G) before
       any validation; resubmitted as FA-ccin2p3-29d890fb with 16G and training.increment_steps=1 (T_max 1).'
+  - at: '2026-12-07T18:12:46+00:00'
+    text: '2026-12-07 ~20:40 CET (owner ab3009eb8f384741d), step 30 coverage (FA-ccin2p3-08983941, pool_coverage.py --name
+      ee_ddg_nlo @fce8ae918, POOL_COVERAGE lines of its log): the e+e- -> d d~ g test pool matches the target u u~ -> d d~
+      g test pool (data/pool_coverage_smix.json @e8338a82f) quantile by quantile. ee_ddg vs target, test: y_min q0.01 0.0054
+      vs 0.0050, q0.1 0.0183 vs 0.0177, median 0.096 vs 0.094, min 0.0010 vs 0.0009; y_ig q0.01 0.0168 vs 0.0150, median 0.165
+      vs 0.165; x_g q0.01 0.048 vs 0.046, q0.1 0.148 vs 0.140, median 0.341 vs 0.345, min 0.0138 vs 0.0138; dR_g median 1.84
+      vs 1.83; within 2x of the cut edge: pair mass <20 GeV 4.6% vs 3.4%, pT_g <20 GeV 8.8% vs 6.7%, dR_g<0.8 10.3% vs 10.2%.
+      So the new pool covers the soft/collinear region the 2->2 pools miss (35% of target test events below 0.05 s_hat, finding
+      2026-12-06) as the target does. Design (iii) outcome met -> next: the step-40 training design (ltu_pre_vb_L22 pools
+      + ee_ddg_nlo on V/B, MSE fine-tunes to u u~ -> d d~ g at D_train 10^2..10^3 against the L22 fine-tune and scratch).'
   handoff:
     state: '2026-12-07 (owner a6fbdac5672ced92b, closing at ~255k on the main session''s ask). Nothing submitted: both submit
       attempts of mine were refused by submit_guard (design FIX, placement), `site runs --project FA` lists no run of loop_transfer_uudd
