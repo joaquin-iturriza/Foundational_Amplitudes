@@ -144,6 +144,8 @@ def compute(a):
             continue
         z0 = np.load(npz[next(iter(reads))][pr])
         pool, prow = str(z0["pool"]), np.asarray(z0["pool_row"])
+        if not os.path.exists(pool):    # a read made on another site: the same pool file in this site's DATA_DIR
+            pool = os.path.join(os.environ["DATA_DIR"], os.path.basename(pool))
         perm = rng.permutation(len(prow))
         E = np.sort(perm[:N_EVAL])
         rest = perm[N_EVAL:]
