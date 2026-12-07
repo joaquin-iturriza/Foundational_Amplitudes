@@ -31557,6 +31557,18 @@ entries:
       8.6e-10 / 1.1e-8 / 9.8e-5, B_bulk 3.8e-10 / 1.3e-3 / 1.5e-3; LLoCa B 5.9e-9 / 3.2e-8 / 3.3e-4. Per the passed design
       the better of the two by the limit bars is T_U. Step 33 revised (switch fine_tune.target_switch=vbsu @bc2b15ea1, design
       PASS), CPU check FA-jeanzay-7bc06271 (CHECK=ftsu) submitted; old parent-variant check e325c61f scancelled.'
+  - at: '2026-12-07T09:33:49+00:00'
+    text: '2026-12-07 ~11:35 step 33 launch check: FA-jeanzay-7bc06271 (CHECK=ftsu) FAILED at init: ''frozen data stats were
+      fitted with target_physics_factor=True, this run sets False'' (log): resolve_target_keys turns R''s keys off under target_over_born
+      unless target_over_born_tree_r; the fine-tune now also sets data.target_over_born_tree_r=true (R keys stay as the parent''s;
+      the KIT virtual is a loop pool, so on V/B - U: log ''target_over_born_tree_r: on V/B [kit_ee_tt__virt_finite], on R
+      the other 0 pools''), @d42fea0e8; same target as designed. Retry FA-jeanzay-f8c1dede PASSED: KIT_DONE rc=0, target_loop_subtract=U
+      offset lines train/val/test, parent_shared mean -3.328 sigma 5.474, ''offset added back on 900000 events; V/B_pred <=
+      0 on 0''; config.yaml diff vs ebdcda8d only target_over_born, target_over_born_tree_r, target_loop_subtract, target_switch,
+      iterations, batch sizes, train_subsample, names/paths. Step 32 search ended (E21942): 8/8 observed, best trial_1350
+      lr 1.447e-2 val_loss -7.134 (window [3.71e-3, 3.34e-2] from lr_law, interior); next to it lr 1.61e-2 -7.089, 1.62e-2
+      -7.040, 1.30e-2 -6.963, 1.49e-2 -6.735 (val noise ~0.4 at equal lr), law lr 1.114e-2 not in the search. Scoring of trial_1350
+      (KIT_SCORE_ONLY) goes with the step 33 fine-tune.'
   step_waits:
     '32': kit_final_ft_tt driver end (tools/detach.py --entry kit_benchmark, pid 3144837; trials FA-jeanzay-7f974e3a, FA-jeanzay-b7e5fccf
       in flight)
