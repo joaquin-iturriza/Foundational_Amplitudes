@@ -23,3 +23,9 @@ def test_figure_by_a_rejected_script_is_refused_from_any_checkout(tmp_path, monk
     hit = lambda n: any("Joaquin rejected on cmp" in b for b in
                         send_check.legend_findings({"file_path": str(tmp_path / (n + ".png"))}, str(tmp_path))[0])
     assert hit("main_old") and hit("wt_old") and not hit("new")
+
+
+def test_many_arms_note():
+    arms = ["arm%d" % i for i in range(7)]
+    assert "carries 7 arms" in send_check.arm_note("f.png", arms + ["68% band"])
+    assert not send_check.arm_note("f.png", arms[:4] + ["central range"])

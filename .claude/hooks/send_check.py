@@ -558,6 +558,13 @@ def _mtime(p):
         return float("inf")     # a missing file is no old figure
 
 
+def arm_note(name, labels, limit=4):
+    """A note when a legend holds more than `limit` arms (a band or range entry is no arm): Joaquin 2026-12-07, "you are
+    trying to show too much and things are a bit hard to read"."""
+    n = sum(1 for l in labels if not re.search(r"range|band", l, re.I))
+    return "%s: the figure carries %d arms: only the arms the question compares go to Joaquin" % (name, n) if n > limit else ""
+
+
 def legend_findings(tool_input, cwd, drafts=None):
     """([refusal lines], [legend lines shown]) for the figures of a SendUserFile call (see the legend rule)."""
     cap_text = " ".join(_captions(tool_input) + recent_entries())   # a caption of any file of the call counts for all
@@ -626,6 +633,8 @@ def legend_findings(tool_input, cwd, drafts=None):
         if pset and not stem.endswith("_legend"):
             labels = labels + (read_legend(pset) or (0, 0, 0, []))[3]     # the strip's entries stand for all panels
         shown.append("%s: %s" % (os.path.basename(p), " | ".join(labels) if labels else "(no legend)"))
+        if arm_note(os.path.basename(p), labels):
+            NOTES.append(arm_note(os.path.basename(p), labels))
         old = stem_sent(p) or []
         miss = ["%s (%s)" % (l, ", ".join(undefined_symbols(l, cap_text))) for l in labels
                 if norm(l) and not plain_words(l) and l not in old and not defined_in(l, cap_text)]
