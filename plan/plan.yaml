@@ -64131,9 +64131,9 @@ entries:
       - 'the scatter is the optimisation itself at this lr: show it with same-config repeats and say so with the figure'
   owner:
     agent: a1402fa6a3b65c037
-    state: stopped
+    state: working
     since: '2026-12-07T13:44:07+00:00'
-    state_at: '2026-12-07T16:04:59.137000+00:00'
+    state_at: '2026-12-07T16:10:05.412000+00:00'
     context: 253813
     context_at: '2026-12-07T16:04:45+00:00'
   designs:
@@ -91547,7 +91547,7 @@ entries:
     agent: a15626168fb0f2e62
     state: stopped
     since: '2026-12-07T16:03:13+00:00'
-    state_at: '2026-12-07T16:08:55+00:00'
+    state_at: '2026-12-07T16:09:12.135000+00:00'
     context: 99483
     context_at: '2026-12-07T16:06:22+00:00'
   setup:
