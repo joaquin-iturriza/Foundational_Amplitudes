@@ -403,6 +403,11 @@ def sweep_read(names, out):
             continue
         for n, r in got.items():
             d[n] += [dict(x, site=site) for x in r]
+        # a result json the site no longer holds (e.g. moved to an archive) is named, never dropped silently
+        seen = {(n, x["file"]) for n, r in got.items() for x in r}
+        lost = [f"{x[0]}/{x[1]}" for x in todo.get(site, []) if (x[0], x[1]) not in seen]
+        if lost:
+            print(f"{site}: MISSING result json (curves not read): " + ", ".join(lost))
     for name, rows in d.items():
         for r in rows:
             if r["val"] and r["train"]:

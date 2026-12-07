@@ -4,7 +4,7 @@ n = 1..3, D747 at n = 4), coloured by its peak lr (Joaquin 2026-12-04:
 "Can you send me the plots for the lr optimization, training curves and a preliminary version of the final figure
 for z+ng?"). One figure per network, one panel per n.
 
-Reads data/kit_curves_zng123_search.json (the n <= 3 searches) and data/kit_curves_zng_collab.json (the n = 4
+Reads data/kit_curves_zng123_search.json (the n <= 3 searches) and data/kit_curves_zng4_search.json (the n = 4
 searches), both written by tools/kit_curves.py sweep (val_mse_curve per trial, every 1000 steps); the D749 single runs
 are left out (Joaquin 2026-12-07: "you are trying to show too much"). Writes data/zng_lr_curves_{lloca,slim}.plot.json (the records and arm
 styles) and draws figs/zng_lr_curves_{lloca,slim}.png/.pdf, a 2x2 of n = 1..4.
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 D = os.path.join(HERE, "data")
 SEARCH = json.load(open(os.path.join(D, "kit_curves_zng123_search.json")))
-COLLAB = json.load(open(os.path.join(D, "kit_curves_zng_collab.json")))
+COLLAB = json.load(open(os.path.join(D, "kit_curves_zng4_search.json")))
 YLAB = r"$\langle(\ln|\mathcal{M}|^2_{\rm pred}-\ln|\mathcal{M}|^2_{\rm true})^2\rangle/\sigma^2_{\ln R}$"
 EDGES = [1.5e-4, 5e-4, 1.5e-3, 3e-3, 6e-3, 1.2e-2, 2.5e-2, 7e-2]   # peak-lr bins over the widened windows (D792)
 COLS = ["#0d0887", "#5302a3", "#8b0aa5", "#b83289", "#db5c68", "#f48849", "#c8a000"]
