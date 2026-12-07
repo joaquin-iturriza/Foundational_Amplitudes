@@ -31478,7 +31478,7 @@ entries:
       33). Repair keeping the setup: resubmit with --hdr=--cpus-per-task=10 (a V100 node''s per-GPU share), new tag kittt_final4
       (final3''s dir exists).'
   step_waits:
-    '30': FA-jeanzay-9f38863c
+    '30': FA-jeanzay-bf5501a1
     '31': FA-jeanzay-a24d4a5e
     '25': FA-jeanzay-9f38863c FA-jeanzay-a24d4a5e (steps 30, 31 feed the write-up)
   handoff:
@@ -39758,7 +39758,7 @@ entries:
     '31': '2026-12-07T03:50:53+00:00'
     '32': '2026-12-05T19:20:33+00:00'
     '28': '2026-12-07T03:34:03+00:00'
-    '30': '2026-12-07T03:34:04+00:00'
+    '30': '2026-12-07T04:51:41+00:00'
     '25': '2026-12-07T03:53:29+00:00'
   ask: 'Scope: the KIT benchmark results we derive (our models'' errors and predictions on KIT''s test sets: analysis/kit_benchmark/data/**,
     the figure spec files) have been committed to trunk, and github.com/joaquin-iturriza/Foundational_Amplitudes is PUBLIC;
