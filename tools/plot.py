@@ -401,6 +401,14 @@ def _sum_margin(fig, px=6):
             bb = lab.get_window_extent(fig.canvas.get_renderer())
             ax.annotate(".", xy=(0, 0.5), xycoords="axes fraction", textcoords="offset pixels", alpha=0,
                         xytext=(bb.x0 - ax.get_window_extent().x0 - px, 0), annotation_clip=False)
+        # an x tick label near the right end (10^0 at 0.15 decade from it, delta_uugg 2026-12-07) overhung the
+        # canvas by a pixel the layout did not pay for: the same invisible mark past its right end
+        lo, hi = sorted(ax.get_xlim())
+        r = [t.label1.get_window_extent(fig.canvas.get_renderer()).x1 for t in ax.xaxis.get_major_ticks()
+             if t.label1.get_visible() and t.label1.get_text() and lo <= t.get_loc() <= hi]
+        if r and max(r) > ax.get_window_extent().x1:
+            ax.annotate(".", xy=(1, 0), xycoords="axes fraction", textcoords="offset pixels", alpha=0,
+                        xytext=(max(r) - ax.get_window_extent().x1 + px, 0), annotation_clip=False)
 
 
 if __name__ == "__main__":

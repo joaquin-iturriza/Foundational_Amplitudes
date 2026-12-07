@@ -42,7 +42,8 @@ def best():
 
 def measure(pred, true):
     pred, true = np.ravel(pred), np.ravel(true)
-    return {"med_abs_ln": float(np.median(np.abs(np.log(np.abs(pred) / np.abs(true))))),
+    d = np.log(np.abs(pred) / np.abs(true))
+    return {"med_abs_ln": float(np.median(np.abs(d))), "mse_ln": float(np.mean(d ** 2)),
             "wrong_sign": float(np.mean(np.sign(pred) != np.sign(true))), "n": int(true.size)}
 
 
@@ -75,16 +76,18 @@ PROC = [("uugg", r"$e^+e^-\to u\bar u gg$ (LC)"), ("ggtt", r"$gg\to t\bar t$"), 
         ("gghh", r"$gg\to HH$")]
 
 
-def noise_floor(n_draws=200, seed=0):
+def noise_floor(n_draws=200, seed=0, key="med_abs_ln"):
     """g g -> H H's MC noise floor of med|ln| on bulk_test (design measure): median_i |ln|1 + e_i z_i||, e_i the quoted
-    relative error of KIT's ratio at bulk_test point i, z standard normal (a perfect model against noisy truth)."""
+    relative error of KIT's ratio at bulk_test point i, z standard normal (a perfect model against noisy truth);
+    key="mse_ln": the same for the MSE, E_i[ln^2|1 + e_i z_i|]."""
     import h5py
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from checks import D2L
     g = h5py.File(os.path.join(D2L, "ho_gg_hh.h5"), "r")["bulk_test"]["bulk"]
     e = np.abs(g["ratio_to_born_err"][:] / g["ratio_to_born"][:])
     z = np.random.default_rng(seed).standard_normal((n_draws, e.size))
-    return float(np.median(np.abs(np.log(np.abs(1 + e * z)))))
+    l = np.log(np.abs(1 + e * z))
+    return float(np.mean(l ** 2)) if key == "mse_ln" else float(np.median(np.abs(l)))
 
 
 def plot():
@@ -124,6 +127,9 @@ ARMS = {"scr": {"label": "from scratch", "color": "grey", "marker": "o"},
         "ftT": {"label": "fine-tuned, tree parent", "color": "blue", "marker": "s"},
         "ftTL": {"label": "fine-tuned, tree + one-loop parent", "color": "vermillion", "marker": "D"},
         "ftTLL": {"label": "fine-tuned, tree + 1- + 2-loop parent", "color": "green", "marker": "^"}}
+HIDDEN = {"ftTL"}   # taken out of every two-loop figure (Joaquin 2026-12-07: "take out the orange line ... more readable")
+CHANGE = ("Change from the version of 2026-12-07: the arm \"fine-tuned, tree + one-loop parent\" (orange) is taken out "
+          "for readability, at Joaquin's request; the other arms keep their colours and markers.")
 DODGE = {"scr": 0.92, "ftT": 0.97, "ftTL": 1.03, "ftTLL": 1.08}   # x offsets so the bars of one D do not overlap
 
 
@@ -140,6 +146,8 @@ def cells(key="med_abs_ln", files="*.jsonl"):
             if not m:
                 continue
             arm, proc, n, perm, seed, pseed = m.groups()
+            if arm in HIDDEN or key not in d:   # an arm taken out, or a line read before its key was measured
+                continue
             if arm == "scr" and proc in PERM and not perm:
                 continue
             if pseed:
@@ -149,15 +157,21 @@ def cells(key="med_abs_ln", files="*.jsonl"):
     return C, P
 
 
-def transfer():
-    """Per target, med|ln| against D_train for each arm: the median of its seeds (42-44) with the [min, max] range as
+YLAB = {"med_abs_ln": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
+        "mse_ln": r"$\mathrm{MSE}(\ln|\mathcal{M}|^2)$"}
+FIGNAME = {"med_abs_ln": "transfer_medln_D", "mse_ln": "transfer_mse_D"}
+FLOOR_LABEL = "KIT's MC error alone"   # the error an exact model shows against KIT's MC-noisy values (caption)
+
+
+def transfer(key="med_abs_ln"):
+    """Per target, med|ln| (key="mse_ln": the MSE of ln|M|^2) against D_train for each arm: the median of its seeds (42-44) with the [min, max] range as
     bar; a fine-tune arm's range is widened by the parent-seed factor of its cell (arm 2 from the seed-43 tree parent
     over arm 2 from the seed-42 one, 3-seed medians, inverted when below 1), the design's band. g g -> H H with its MC
     noise floor; prints per cell the values, the factor and, for g g -> H H, each arm's smallest D reaching the floor
     (stdout only: KIT values, D809)."""
-    C, P = cells()
+    C, P = cells(key)
     N, _ = cells("n")
-    fl = noise_floor()
+    fl = noise_floor(key=key)
     recs, reach, fs = [], {}, []
     for (proc, arm, D), v in sorted(C.items()):
         y = np.array(list(v.values()))
@@ -175,22 +189,28 @@ def transfer():
         recs.append({"panel": [p for p, _ in PROC].index(proc), "arm": arm, "x": D * DODGE[arm], "y": med,
                      "yerr": [med - lo, hi - med]})
     print("FLOOR " + json.dumps({"floor": fl, "first_D_reaching": reach}))
+    above = [float(np.median(list(v.values()))) / fl for (p, _, _), v in C.items() if p == "gghh"]
     recs += [{"panel": 3, "arm": "floor", "x": D, "y": fl} for D in sorted({D for (p, _, D) in C if p == "gghh"})]
     arms = {a: dict(st, key=True) for a, st in ARMS.items() if any(r["arm"] == a for r in recs)}   # each arm's points joined, as the one-loop study's
-    arms["floor"] = {"label": "MC error of the true values", "color": "grey", "marker": "", "line": ":"}   # its formula in the caption
-    spec = {"kind": "panels", "room": True, "out": os.path.join(OUT, "transfer_medln_D"), "records": recs, "xscale": "log",
-            "yscale": "log", "xlabel": r"$D_{\rm train}$",
-            "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
+    med = key == "med_abs_ln"
+    arms["floor"] = {"label": "MC error of the true values" if med else FLOOR_LABEL, "color": "grey", "marker": "",
+                     "line": ":"}   # its formula in the caption
+    name = FIGNAME[key]
+    spec = {"kind": "panels", "room": True, "out": os.path.join(OUT, name), "records": recs, "xscale": "log",
+            "yscale": "log", "xlabel": r"$D_{\rm train}$", "ylabel": YLAB[key],
             "panels": [{"label": lab} for p, lab in PROC], "legend_panel": 3, "legend": "upper right",
             "panel_loc": "lower left", "arms": arms, "ncols": 2}   # 4 panels: 2x2 (figure-style)
-    path = os.path.join(OUT, "transfer_medln_D.spec.json")
+    if not med:   # g g -> H H readable (Joaquin 2026-12-07): each panel's y range its own, the legend in the empty q q~ corner
+        spec.update(sharey=False, legend_panel=2, panels=[{"label": lab, "ylabel": YLAB[key]} for p, lab in PROC])
+    path = os.path.join(OUT, name + ".spec.json")
     json.dump(spec, open(path, "w"), indent=1)
     ns = {p: sorted({n for (q, _, _), v in N.items() if q == p for n in v.values()}) for p in STEM}
     assert all(len(v) == 1 for v in ns.values()), f"runs of one target scored different event counts: {ns}"
     seeds = sorted({sd for v in C.values() for sd in v})
-    open(os.path.join(OUT, "transfer_medln_D.caption.txt"), "w").write(caption_transfer(
+    open(os.path.join(OUT, name + ".caption.txt"), "w").write(caption_transfer(
         {"n": {p: v[0] for p, v in ns.items()}, "D": {p: sorted({D for (q, _, D) in C if q == p}) for p in STEM},
-         "steps": steps_by_D(C)[0], "trials": steps_by_D(C)[1], "seeds": seeds, "factor": [min(fs), max(fs)]}) + "\n")
+         "steps": steps_by_D(C)[0], "trials": steps_by_D(C)[1], "seeds": seeds, "factor": [min(fs), max(fs)],
+         "key": key, "above": [min(above), max(above)]}) + "\n")
     sys.stdout.flush()   # execv drops unflushed output
     os.execv(sys.executable, [sys.executable, os.path.join(ROOT, "tools", "plot.py"), path])
 
@@ -212,22 +232,27 @@ def steps_by_D(C):
 
 
 def caption_transfer(f):
-    n, sd = f["n"], f["seeds"]
+    n, sd, med = f["n"], f["seeds"], f.get("key", "med_abs_ln") == "med_abs_ln"
     st = "; ".join(f"{D}: {'/'.join(map(str, v))}" for D, v in f["steps"].items())
     tg = "; ".join(f"{PLAIN[p]} at D_train = {', '.join(map(str, f['D'][p]))} ({n[p]} test events scored per run)"
                    for p, _ in PROC)
-    return (f"Median of |ln(|M|^2_pred/|M|^2_true)| on KIT's bulk test events against D_train, the number of two-loop "
+    q = "Median of |ln(|M|^2_pred/|M|^2_true)|" if med else "MSE(ln|M|^2) = mean_i ln^2(|M|^2_pred,i/|M|^2_true,i)"
+    lay = "" if med else (" Each panel has its own y range; the legend sits in the q q~ -> t t~ panel.")
+    fl = ("Dotted line \"MC error of the true values\" (g g -> H H): med_i|ln|1+epsilon_i z_i||" if med else
+          f"Dotted line \"{FLOOR_LABEL}\" (g g -> H H): E_i[ln^2|1+epsilon_i z_i|]")
+    return (f"{q} on KIT's bulk test events against D_train, the number of two-loop "
             f"training events, for the four KIT two-loop targets: {tg}. |M|^2 here is the trained two-loop target V, "
-            f"KIT's ratio times its Born, so the measure equals med|ln(|r_pred|/|r_true|)|. Each point is the median over "
+            f"KIT's ratio times its Born, so the measure is the same on the ratio r = V/Born.{lay} Each point is the median over "
             f"seeds {', '.join(map(str, sd))} of the {f['trials']}-trial search's best hyperparameters, each arm's points joined by "
             f"a line; bars span the smallest to the largest seed, and for the fine-tuned arms they are widened by the "
             f"parent-seed factor (the tree-parent arm's 3-seed median from a seed-43 parent over that from the seed-42 "
             f"parent, {f['factor'][0]:.1f} to {f['factor'][1]:.1f}). Training steps per D_train ({st}), so compute "
             f"differs between D_train values. For u u~ g g the from-scratch seed-42 runs used reduced-precision (TF32) "
             f"matmuls; every other run is full precision. Points of one D_train are offset sideways for readability. "
-            f"{legend_text()} Dotted line \"MC error of the true values\" (g g -> H H): med_i|ln|1+epsilon_i z_i||, "
-            f"epsilon_i the relative MC error KIT quotes for test point i and z_i a standard normal draw, the error a "
-            f"perfect model would show against KIT's noisy values.")
+            f"{legend_text()} {fl}, epsilon_i the relative MC error KIT quotes for test point i and z_i a standard "
+            f"normal draw, the error a perfect model would show against KIT's noisy values. In g g -> H H every arm sits "
+            f"{f['above'][0]:.1f} to {f['above'][1]:.1f} times above that line at every D_train, so KIT's Monte Carlo "
+            f"uncertainty on the true values alone produces most of the error and no arm can improve much there. {CHANGE}")
 
 
 PEREV = r"""
@@ -322,10 +347,9 @@ def legend_text():
     cnt = lambda r: sum(1 for l in open(os.path.join(ROOT, "recipes", r)) if l.startswith("  - "))
     nT, nTL = cnt("ho2_T.yaml"), cnt("ho2_TL.yaml")
     return (f'Legend: "from scratch" = trained on the target\'s two-loop rows only; "fine-tuned, tree parent" = fine-tuned '
-            f'from a parent pretrained on {nT} tree-level datasets (recipes/ho2_T.yaml); "fine-tuned, tree + one-loop '
-            f'parent" = from a parent that also saw {nTL - nT} one-loop datasets (recipes/ho2_TL.yaml); "fine-tuned, '
-            f'tree + 1- + 2-loop parent" = from a parent that saw all that plus the other {len(STEM) - 1} KIT two-loop '
-            f'sets, the target\'s own set held out.')
+            f'from a parent pretrained on {nT} tree-level datasets (recipes/ho2_T.yaml); "fine-tuned, tree + 1- + '
+            f'2-loop parent" = from a parent pretrained on those, {nTL - nT} one-loop datasets (recipes/ho2_TL.yaml) and '
+            f'the other {len(STEM) - 1} KIT two-loop sets, the target\'s own set held out.')
 
 
 def rule_text(n):
@@ -344,7 +368,7 @@ def caption_delta(f):
             f"axis (as arXiv:2603.22407), over the {n} KIT bulk test events scored per run, the {len(sd)} seeds "
             f"({', '.join(map(str, sd))}) of each arm pooled ({len(sd) * n} entries per arm); {f['n_bins']} bins equally "
             f"spaced in log10|Delta| over the full range of all arms, nothing cut; linear y, so an empty bin lies on the "
-            f"axis and each arm is one continuous line. {rule_text(n)}{z} {V_TEXT} {legend_text()}")
+            f"axis and each arm is one continuous line. {rule_text(n)}{z} {V_TEXT} {legend_text()} {CHANGE}")
 
 
 def caption_kin(f):
@@ -359,7 +383,7 @@ def caption_kin(f):
             f"summed over the same events); {b}; every event inside the x range. {rule_text(n)} Lower panel "
             f"Sigma_pred/Sigma_true per bin; its limits 1 -+ {w:g} are 1.15 times the 80th percentile over bins of the "
             f"bin's largest |Sigma_pred/Sigma_true - 1| among the arms, rounded up to one digit; {out}. {V_TEXT} Black "
-            f"line truth: Sigma of KIT's values. {legend_text()}")
+            f"line truth: Sigma of KIT's values. {legend_text()} {CHANGE}")
 
 
 def bias_scatter(proc="qqtt"):
@@ -508,11 +532,17 @@ def hard():
                 **({"yticks": [0.01, 0.02, 0.05, 0.1, 0.2], "ylim": [0.01, 0.2], "room": True, "legend_pt": "min"} if name == "gghh" else {}),
                 # against D_train (g g -> H H) each arm's points joined, as every error-vs-D_train figure
                 "arms": {a: dict(st, line="-") if name == "gghh" else st for a, st in arms.items() if any(r["arm"] == a for r in rr)}}
-        _draw(spec, spec["out"], caption_hard(name, idx, C, Dmax) if name == "gghh" else None)
+        _draw(spec, spec["out"], caption_hard(name, idx, C, Dmax))
+
+
+HARD_PLAIN = {"": "beta = sqrt(1-4m_t^2/s)", "soft_x": "x = 2E_g/sqrt(s), the softer gluon's energy fraction",
+              "coll_qg": "y = s_qg/s", "coll_gg": "y = s_gg/s", "azimuth_gg": "y = s_gg/s, at gluon-pair azimuth phi_gg = 0 or pi"}
 
 
 def caption_hard(name, idx, C, Dmax):
-    """g g -> H H's hard figure: its stratum and point count read from the HARDREAD lines, its D_train from the cells."""
+    """A hard figure's caption: strata and point counts read from the HARDREAD lines, D_train from the cells."""
+    if name != "gghh":
+        return caption_hard_strata(name, idx, C, Dmax)
     pre = HARD[idx[0]][1]
     ns = {(st, s[st]["n"]) for (p, _, _), v in C.items() if p == name for s in v.values() for st in s if st.startswith(pre)}
     assert len(ns) == 1, f"{name}: strata or counts differ across runs: {ns}"
@@ -527,7 +557,28 @@ def caption_hard(name, idx, C, Dmax):
             f"Each marker is the median over seeds {', '.join(map(str, seeds))} of the run with the best hyperparameters "
             f"of the search, its bar the seeds' [min, max], each arm's points joined by a line; the arms are shifted by "
             f"{min(DODGE.values())}-{max(DODGE.values())}x along x to stay apart. |M|^2 is the trained two-loop target "
-            f"V, KIT's virtual-over-Born ratio times its Born. {legend_text()}")
+            f"V, KIT's virtual-over-Born ratio times its Born. {legend_text()} {CHANGE}")
+
+
+def caption_hard_strata(name, idx, C, Dmax):
+    """t t~ and u u~ g g hard figures: per panel the strata at the largest D_train against their singular variable."""
+    D = Dmax[name]
+    v = {a: s for (p, a, d), s in C.items() if p == name and d == D}
+    seeds = sorted({sd for s in v.values() for sd in s})
+    strata = {st: x[st]["n"] for s in v.values() for x in s.values() for st in x}
+    parts = []
+    for i in idx:
+        pre = HARD[i][1]
+        sts = sorted((st, n) for st, n in strata.items() if st.startswith(pre))
+        parts.append(f"against {HARD_PLAIN[pre]} (" + "; ".join(f"{st}: {n} points" for st, n in sts) + ")")
+    pan = " Panels, row by row: " if len(idx) > 1 else " "
+    return (f"{PLAIN[name]}, KIT's hard_test strata, not the bulk test set: med|ln(|M|^2_pred/|M|^2_true)| over each "
+            f"stratum's points at the largest D_train = {D}, {pan}" + "; ".join(parts) + ". Each stratum sits at the "
+            f"geometric centre of its bin (or its one value); every stratum lies outside the training rows. Each marker "
+            f"is the median over seeds {', '.join(map(str, seeds))} of the run with the best hyperparameters of the "
+            f"search, its bar the seeds' [min, max]; the arms are shifted by {min(DODGE.values())}-{max(DODGE.values())}x "
+            f"along x to stay apart. |M|^2 is the trained two-loop target V, KIT's ratio times its Born. "
+            f"{legend_text()} {CHANGE}")
 
 
 def _draw(spec, base, caption=None):
@@ -548,7 +599,7 @@ if __name__ == "__main__":
     elif sys.argv[1:2] == ["plot"]:
         plot()
     elif sys.argv[1:2] == ["transfer"]:
-        transfer()
+        transfer(*sys.argv[2:3])
     elif sys.argv[1:2] == ["hard"]:
         hard()
     elif sys.argv[1:2] == ["perevent"]:
