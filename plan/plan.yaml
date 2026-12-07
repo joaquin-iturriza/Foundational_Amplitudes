@@ -28625,6 +28625,7 @@ entries:
   - D573
   - D790
   - D806
+  - D786
   next:
     25: 'Write up in docs/results.tex the entry''s finished steps not yet there (from the entry''s findings, with % src/%
       claim lines, then the notes-editor review): protocol A from scratch and its input/arm attempts beyond sec:kit-deepest''s
@@ -29008,8 +29009,15 @@ entries:
     prior: D786 'rerun the kit tests with our final setup instead of maitre'; finding 2026-12-07 (search at 6/8 trials, best
       lr 0.0206)
     blocks: kit_benchmark step 29 and the tt̄ protocol-B rerun
-    blocks_steps: &id001
+    blocks_steps:
     - 29
+    answered_at: '2026-12-07T00:33:36+00:00'
+    decision: D786
+    withdrawn_at: '2026-12-07T00:33:36+00:00'
+    withdrawn_why: 'Moot, not settled by Joaquin''s words: D786 (''rerun the kit tests with our final setup'') authorises
+      the t t~ lr search, and the only call asked (kill the driver to restart it with Jean Zay) is no longer needed: driver
+      kit_final_ttvirt pid 3017469 ended by itself 2026-12-07 01:22 rc=0 with 8/8 trials, the two lxplus trials finished (hp0403
+      -6.2867, hp1975 -6.2815; E21757, summary.txt)'
   owner:
     agent: a7118ef0cf4f8e26a
     state: working
@@ -39339,15 +39347,6 @@ entries:
     '32': '2026-12-05T19:20:33+00:00'
     '28': '2026-12-06T23:35:51+00:00'
     '30': '2026-12-06T22:30:51+00:00'
-  ask: 'Permission classifier refusal: stopping the tt̄ learning-rate search driver (pid 3017469) so it can be restarted with
-    Jean Zay allowed. Its last 2 of 8 trials have sat on lxplus since 12-06 10:03 with no GPU that fits; Jean Zay would finish
-    them in about 1 h, CC''s queue is about 28 h.'
-  waiting_since: '2026-12-06T23:38:08+00:00'
-  searched: 'CLAUDE.md, site decisions --project FA: a classifier refusal is never routed around'
-  ask_prior: D786 'rerun the kit tests with our final setup instead of maitre'; finding 2026-12-07 (search at 6/8 trials,
-    best lr 0.0206)
-  blocks: kit_benchmark step 29 and the tt̄ protocol-B rerun
-  blocks_steps: *id001
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
@@ -80564,7 +80563,7 @@ entries:
       it's running or not. You must do it now, what do you not get?"; no earlier result (searched the plan for an lxplus checkout
       reset)
     blocks: catalog_case step 10 (the lr driver relaunch on lxplus); the CC part goes ahead
-    blocks_steps: &id002
+    blocks_steps: &id001
     - 10
   owner:
     agent: aa53f24d740e7e6ea
@@ -83871,7 +83870,7 @@ entries:
     it's running or not. You must do it now, what do you not get?"; no earlier result (searched the plan for an lxplus checkout
     reset)
   blocks: catalog_case step 10 (the lr driver relaunch on lxplus); the CC part goes ahead
-  blocks_steps: *id002
+  blocks_steps: *id001
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
@@ -89077,7 +89076,7 @@ entries:
       plan for a Jean Zay disk watch): the Jean Zay file quota hit 497,952 of 500,000 on 12-05 and every job failed with Errno
       122, now 448,458'
     blocks: nothing; without it a Jean Zay quota is seen only when jobs fail
-    blocks_steps: &id003 []
+    blocks_steps: &id002 []
   owner:
     agent: a712ae2f81c46383e
     state: closed
@@ -89129,7 +89128,7 @@ entries:
     plan for a Jean Zay disk watch): the Jean Zay file quota hit 497,952 of 500,000 on 12-05 and every job failed with Errno
     122, now 448,458'
   blocks: nothing; without it a Jean Zay quota is seen only when jobs fail
-  blocks_steps: *id003
+  blocks_steps: *id002
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
@@ -89490,7 +89489,7 @@ entries:
       decision on Z Z seed counts (searched site decisions --project FA); D854 ''you need to investigate kt and iterate to
       get something that works'' asks for the investigation, not seeds'
     blocks: only the 75 Z Z extra-seed runs (lr_m16z_*.txt @f07917f5f); the 120 runs of step 16 go without it
-    blocks_steps: &id004
+    blocks_steps: &id003
     - 18
   owner:
     agent: a4c170309d303dab7
@@ -93119,4 +93118,4 @@ entries:
     decision on Z Z seed counts (searched site decisions --project FA); D854 ''you need to investigate kt and iterate to get
     something that works'' asks for the investigation, not seeds'
   blocks: only the 75 Z Z extra-seed runs (lr_m16z_*.txt @f07917f5f); the 120 runs of step 16 go without it
-  blocks_steps: *id004
+  blocks_steps: *id003
