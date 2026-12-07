@@ -212,13 +212,65 @@ def transfer(key="med_abs_ln"):
     ns = {p: sorted({n for (q, _, _), v in N.items() if q == p for n in v.values()}) for p in STEM}
     assert all(len(v) == 1 for v in ns.values()), f"runs of one target scored different event counts: {ns}"
     seeds = sorted({sd for v in C.values() for sd in v})
-    open(os.path.join(OUT, name + ".caption.txt"), "w").write(caption_transfer(
-        {"n": {p: v[0] for p, v in ns.items()}, "D": {p: sorted({D for (q, _, D) in C if q == p}) for p in STEM},
-         "steps": steps_by_D(C)[0], "trials": steps_by_D(C)[1], "seeds": seeds, "factor": [min(fs), max(fs)],
-         "key": key, "above": [min(above), max(above)],
-         "above_top": [min(above_top), max(above_top)], "Dh": Dh}) + "\n")
+    facts = {"n": {p: v[0] for p, v in ns.items()}, "D": {p: sorted({D for (q, _, D) in C if q == p}) for p in STEM},
+             "steps": steps_by_D(C)[0], "trials": steps_by_D(C)[1], "seeds": seeds, "factor": [min(fs), max(fs)],
+             "key": key, "above": [min(above), max(above)],
+             "above_top": [min(above_top), max(above_top)], "Dh": Dh, "floor": fl}
+    spec["facts"] = facts   # read back by pairs() (the per-process figures of both measures)
+    json.dump(spec, open(path, "w"), indent=1)
+    open(os.path.join(OUT, name + ".caption.txt"), "w").write(caption_transfer(facts) + "\n")
     sys.stdout.flush()   # execv drops unflushed output
     os.execv(sys.executable, [sys.executable, os.path.join(ROOT, "tools", "plot.py"), path])
+
+
+def pairs():
+    """Per target one 1x2 figure (Joaquin 2026-12-07: "per process the delta and mse vs Dtrain plots side by side"):
+    left med|ln|, right MSE(ln|M|^2) against D_train, the points, bars and arms of transfer_medln_D and transfer_mse_D
+    (read from their spec files: run `transfer` and `transfer mse_ln` first), g g -> H H with its MC line in both."""
+    sp = {k: json.load(open(os.path.join(OUT, FIGNAME[k] + ".spec.json"))) for k in FIGNAME}
+    for i, (proc, lab) in enumerate(PROC):
+        recs = [dict(r, panel=j) for j, k in enumerate(FIGNAME) for r in sp[k]["records"] if r["panel"] == i]
+        arms = {a: st for a, st in sp["mse_ln"]["arms"].items() if any(r["arm"] == a for r in recs)}
+        base = os.path.join(OUT, f"pair_{proc}_D")
+        spec = {"kind": "panels", "room": True, "out": base, "records": recs, "xscale": "log", "yscale": "log",
+                "xlabel": r"$D_{\rm train}$", "sharey": False, "ncols": 2, "legend_panel": 0, "legend": "upper right",
+                "panel_loc": "lower left", "arms": arms,
+                "panels": [{"label": lab, "ylabel": YLAB[k]} for k in FIGNAME]}
+        _draw(spec, base, caption_pair(proc, sp["med_abs_ln"]["facts"], sp["mse_ln"]["facts"]))
+
+
+def caption_pair(proc, fm, fq):
+    n, Ds, sd = fm["n"][proc], fm["D"][proc], fm["seeds"]
+    st = "; ".join(f"{D}: {'/'.join(map(str, fm['steps'][str(D)] if str(D) in fm['steps'] else fm['steps'][D]))}"
+                   for D in Ds)
+    sub = ""
+    if proc == "uugg":
+        import h5py
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from checks import D2L
+        nk = h5py.File(os.path.join(D2L, f"{STEM[proc]}.h5"), "r")["bulk_test"]["bulk"]["H2"].shape[0]
+        sub = (f" These {n} are a subsample of KIT's {nk} bulk test events (data.eval_subsample inherited from the "
+               f"one-loop template); the re-read on all {nk} is pending.")
+        sub += " The from-scratch seed-42 runs used reduced-precision (TF32) matmuls; every other run is full precision."
+    fl = ""
+    if proc == "gghh":
+        fl = (f" Dotted line \"{FLOOR_LABEL}\": the error an exact model shows against KIT's values, which carry KIT's "
+              f"Monte Carlo uncertainty: med_i|ln|1+epsilon_i z_i|| in the left panel and E_i[ln^2|1+epsilon_i z_i|] in "
+              f"the right, epsilon_i the relative MC error KIT quotes for test point i and z_i a standard normal draw. "
+              f"At the largest D_train = {fm['Dh']} every arm sits {span(*fm['above_top'])} times above it in the "
+              f"median ({span(*fm['above'])} over all D_train) and {span(*fq['above_top'])} times in the MSE "
+              f"({span(*fq['above'])} over all D_train): KIT's uncertainty alone produces most of that error, so no arm "
+              f"can improve much there.")
+    return (f"{PLAIN[proc]}, two-loop target, on KIT's bulk test events ({n} scored per run): left panel "
+            f"med_i|ln(|M|^2_pred,i/|M|^2_true,i)|, right panel MSE(ln|M|^2) = mean_i ln^2(|M|^2_pred,i/|M|^2_true,i), "
+            f"both against D_train, the number of two-loop training events ({', '.join(map(str, Ds))}).{sub} |M|^2 is "
+            f"the trained two-loop target V, KIT's ratio times its Born, so both measures are the same on the ratio. "
+            f"Each point is the median over seeds {', '.join(map(str, sd))} of the {fm['trials']}-trial search's best "
+            f"hyperparameters, at its true D_train, each arm's points joined by a line; bars span the smallest to the "
+            f"largest seed, widened for the fine-tuned arms by the parent-seed factor (the tree-parent arm's 3-seed "
+            f"median from a seed-43 parent over that from the seed-42 parent, {span(*fm['factor'])} in the median, "
+            f"{span(*fq['factor'])} in the MSE, over all targets). Training steps per D_train ({st}), so compute differs "
+            f"between D_train values. Each panel has its own y range. {legend_text()}{fl}")
 
 
 def steps_by_D(C):
@@ -612,6 +664,8 @@ if __name__ == "__main__":
         plot()
     elif sys.argv[1:2] == ["transfer"]:
         transfer(*sys.argv[2:3])
+    elif sys.argv[1:2] == ["pairs"]:
+        pairs()
     elif sys.argv[1:2] == ["hard"]:
         hard()
     elif sys.argv[1:2] == ["perevent"]:

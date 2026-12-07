@@ -13,7 +13,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "analysis", "kit_twoloop"))
 import scratch_read as S  # noqa: E402
 
-CAPTIONS = [S.caption_delta, S.caption_kin, S.caption_transfer, S.caption_hard, S.legend_text, S.rule_text]
+CAPTIONS = [S.caption_delta, S.caption_kin, S.caption_transfer, S.caption_hard, S.caption_pair, S.legend_text, S.rule_text]
 
 
 def test_no_typed_counts():
