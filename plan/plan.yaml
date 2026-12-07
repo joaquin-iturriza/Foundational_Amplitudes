@@ -82439,6 +82439,17 @@ entries:
       with masks: FA-ccin2p3-fd99d5f0 (zero-shot trial_0956, must give 2.446273) and FA-ccin2p3-7ece38dd (the 6 MSE bests,
       out zz_delta_masks): whether the seed-42 MSE test numbers in data/uuddg_read.json came from the maskless CC eval is
       not checked yet; their comparison decides.'
+  - at: '2026-12-07T21:17:21+00:00'
+    text: '2026-12-07 ~23:00 CET (owner ac6d3f0470630e7de), mask audit of the u u~ -> d d~ g runs behind the sent figures
+      (mask_audit.py @61b999704, CPU jobs on CC and JZ; outputs scratchpad audit_*.txt): the 30 NLL-search runs of uuddg_srch_curve
+      (scrvbsrch, ftLvbsrch x 10^2..10^4 x seeds 42-44) all trained on Jean Zay with in-job test eval; 28 logged ''built propagator
+      masks for 0/1'' in training (2026-12-05 01:44-06:20, before the JZ sidecar of 13:31), so trained and scored alike without
+      the propagator input; the d8 fine-tune seed 42 (trial_1844_r1, FA-jeanzay-8cd1107d) trained 0/1 and was scored on CC
+      0/1 (FA-ccin2p3-0fecd543); its seeds 43/44 (FA-jeanzay-053e7900, -66efd56e, 13:39-14:08) trained and scored 1/1: that
+      cell mixes inputs. The ten uuddg_nll5s42 figures (seed 42 of each cell) are all 0/1-trained, 0/1-scored. uuddg_parent_nll:
+      L22 logged 5/5, unaffected. Corner plot: pools only, unaffected. D837 MSE arms trained 1/1 (trial_0956), their seed-42
+      test reads on CC 0/1 (FA-ccin2p3-921c44f2), re-read FA-ccin2p3-7ece38dd. Step 41 designed (rerun of the 29 at 1/1),
+      design-reviewer running.'
   handoff:
     state: '2026-12-07 ~20:45 CET (owner ab3009eb8f384741d, closing near 200k on the main session''s ask). Step 32 (corner
       plot, D876) DONE and sent: analysis/loop_transfer_uudd/stu_corner.py @2b09cd04c, data/stu_corner.npz+json (committed),
