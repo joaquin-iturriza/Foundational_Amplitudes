@@ -325,7 +325,7 @@ def hard():
     lab = dict(PROC)
     arms = {a: dict(st, line="") for a, st in ARMS.items() if any(r["arm"] == a for r in recs)}
     spec = {"kind": "panels", "out": os.path.join(OUT, "hard_medln"), "records": recs, "xscale": "log",
-            "yscale": "log", "sharey": False, "ncols": 4, "legend": "upper left",
+            "yscale": "log", "ncols": 4, "legend": "upper left",
             "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
             "panels": [{"label": lab[p], "xlabel": xl} for p, _, xl in HARD], "panel_loc": "lower left", "arms": arms}
     path = os.path.join(OUT, "hard_medln.spec.json")
