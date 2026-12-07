@@ -31403,6 +31403,15 @@ entries:
       1), protB and tt_lr specs regenerated (every plotted point unchanged, only the band: t t~ beta 0.200-0.980, sqrt s 0.353-1.739
       TeV), left UNCOMMITTED: committing the KIT collections/specs was refused by the permission classifier as sensitive information
       (KIT confidentiality, D787/D827).'
+  - at: '2026-12-07T01:53:08+00:00'
+    text: '2026-12-07 ~03:30 (owner ae8462092720e671a). Step 27 redraw after the fresh-reader FIX (5 of 6), code @7b1045668
+      (repo-reviewer PASS, watermark 4a5f7fb85), no data changed: ycut_bias linear y, x [5e-5,2e-2], y [-1,0.12], Bakar''s
+      points dodged x1.35 (was 1.15), MLP (KIT) on top; Delta figures legend inside the left panel, all arms keyed, markers,
+      slim arms on top (bulk: both slim arms put all bulk events in the two central bins and coincide), class names lower
+      left; captions scratchpad cap27r_*.txt (check_caption OK). Step 29: kit_predict now scores a target_loop_subtract run
+      on V/B = T + O with an alignment assert (merged 471265159 from kit_sub a9728a3c5, repo review PASS); K_L needs no change.
+      Design passed after one FIX (staged: one run per arm at trial_1860''s lr 0.0205846, search only if worse; six arms in
+      the read incl. slim R trial_1860 and loop_r step 11''s V/(BK)). Next: two CPU launch checks, then stage 1.'
   step_waits:
     '28': FA-jeanzay-b98fa237 FA-jeanzay-fea9296d
     '29': 'a fresh owner of kit_benchmark (a7118ef0cf4f8e26a closed at the context limit; hand-off 2026-12-07 on the entry):
