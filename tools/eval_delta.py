@@ -66,7 +66,8 @@ def kit_hard_pool(cfg, out_dir, log_only=False):
     if "alpha_s" in meta:
         np.save(pool[:-len(".npy")] + ".alphas.npy", np.full(len(rows), float(meta["alpha_s"])))
     if u2 is not None:
-        kh.write_u2(u2, pool)
+        from loop_factor import u2_version
+        kh.write_u2(u2, pool, u2_version(stem))
     json.dump(blocks, open(os.path.join(out_dir, "kit_hard_blocks.json"), "w"))
     return spec["name"], pool, len(rows)
 

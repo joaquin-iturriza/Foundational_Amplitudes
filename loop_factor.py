@@ -208,8 +208,8 @@ KAP = NC / 2
 GQ, GG = 0.75, B0 / 4                            # gamma'_q, gamma'_g of the LC antennae
 
 
-def _u2_soft(S, j, o):
-    """<P2> + var(P1)/2 of gluon j soft over the two LC orderings (u, j, o, u~), (u, o, j, u~), eikonal weights."""
+def _soft_orderings(S, j, o):
+    """(P1, P2, w) of gluon j soft in each LC ordering (u, j, o, u~), (u, o, j, u~), w the eikonal weights (sum 1)."""
     p1, p2, w = [], [], []
     for i, k, gi, gk in ((2, o, GQ, GG), (o, 3, GG, GQ)):
         Lij, Ljk, Lik = np.log(S(i, j)), np.log(S(j, k)), np.log(S(i, k))
@@ -218,8 +218,13 @@ def _u2_soft(S, j, o):
         p2.append(u * v * (B0 * (Lij + Ljk) - 2 * KCUSP)
                   + B0 * ((gi + B0 / 4) * Lij ** 2 + (gk + B0 / 4) * Ljk ** 2 - (gi + gk) * Lik ** 2))
         w.append(np.exp(Lik - Lij - Ljk))
-    p1, p2, w = np.array(p1), np.array(p2), np.array(w)
-    w = w / w.sum(0)
+    w = np.array(w)
+    return np.array(p1), np.array(p2), w / w.sum(0)
+
+
+def _u2_soft(S, j, o):
+    """<P2> + var(P1)/2 of gluon j soft over the two LC orderings."""
+    p1, p2, w = _soft_orderings(S, j, o)
     m1 = (w * p1).sum(0)
     return (w * p2).sum(0) + ((w * p1 ** 2).sum(0) - m1 ** 2) / 2
 
@@ -259,6 +264,15 @@ def u2_uugg(H1, p):
 
 def _coulomb(D, L, b):
     return -D * (L ** 2 + 2 * L2 * L + L2 ** 2 - P2 / 12) / b ** 2
+
+
+def u2_version(stem):
+    """The identity of the U2 formula of one two-loop file (a hash of its function's source): a sidecar written under
+    another formula is rebuilt (kit_hardps.ensure_u2) and refused at training (experiment._u2_of_pool)."""
+    import hashlib
+    import inspect
+    fns = (u2_uugg, _u2_soft, _soft_orderings, _u2_coll) if stem == "ho_ee_uugg" else (u2_tt, _coulomb)
+    return hashlib.sha1("".join(inspect.getsource(f) for f in fns).encode()).hexdigest()[:12]
 
 
 def u2_tt(beta, cos, ini, nl=5, nh=1):

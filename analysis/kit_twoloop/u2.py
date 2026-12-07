@@ -71,15 +71,9 @@ def check():
 
 
 def _soft_p1(S, j, o):
-    """<P1> of gluon j soft, eikonal-weighted over the two LC orderings (the one-loop tower, loop_factor._u2_soft)."""
-    p1, w = [], []
-    for i, k, gi, gk in ((2, o, lf.GQ, lf.GG), (o, 3, lf.GG, lf.GQ)):
-        Lij, Ljk, Lik = np.log(S(i, j)), np.log(S(j, k)), np.log(S(i, k))
-        u, v = Lij - Lik, Ljk - Lik
-        p1.append(-2 * u * v - lf.B0 / 2 * (Lij + Ljk) - 2 * gi * u - 2 * gk * v)
-        w.append(np.exp(Lik - Lij - Ljk))
-    w = np.array(w) / np.sum(w, 0)
-    return (w * np.array(p1)).sum(0)
+    """<P1> of gluon j soft over the two LC orderings (loop_factor._soft_orderings, the one-loop tower)."""
+    p1, _, w = lf._soft_orderings(S, j, o)
+    return (w * p1).sum(0)
 
 
 if __name__ == "__main__":

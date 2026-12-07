@@ -49,7 +49,36 @@ def test_uugg_limits():
         assert abs(u2_uugg(0.0, p)[0] / ref[0] - 1) < 1e-3, (Eg, u2_uugg(0.0, p), ref)
 
 
+def test_stale_u2_sidecar_refused():
+    """A u u~ g g sidecar written under another U2 formula (the earlier H1^2/2) is refused at training, one written
+    by write_u2 under the current formula is read (reviewer 2026-12-07: sidecars were keyed by pool only)."""
+    import json
+    import tempfile
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
+    from experiment import AmplitudeExperiment as E
+    from loop_factor import u2_version
+    import kit_hardps as kh
+    d = tempfile.mkdtemp()
+    pool = os.path.join(d, "p.npy")
+    np.save(pool, np.zeros((3, 4)))
+    name = kh.PREFIX + "ho_ee_uugg__vb2"
+    kh.write_u2(np.ones(3), pool, u2_version("ho_ee_uugg"))
+    assert E._u2_of_pool(pool, 3, name).sum() == 3
+    up = pool[:-4] + ".u2.npy.json"
+    r = json.load(open(up))
+    r["u2_version"] = "old"
+    json.dump(r, open(up, "w"))
+    try:
+        E._u2_of_pool(pool, 3, name)
+    except AssertionError as e:
+        assert "another U2 formula" in str(e)
+    else:
+        raise AssertionError("stale U2 sidecar was read")
+    assert u2_version("ho_ee_uugg") != u2_version("ho_gg_tt")
+
+
 if __name__ == "__main__":
     test_coulomb_limit()
     test_uugg_limits()
+    test_stale_u2_sidecar_refused()
     print("ok")

@@ -310,27 +310,31 @@ def u2_of_group(stem, target, g):
                  "gg" if stem == "ho_gg_tt" else "qq")
 
 
-def write_u2(u2, out):
-    """<pool>.u2.npy and its identity record (what data.target_loop_subtract=U2 reads, experiment._u2_of_pool)."""
-    return write_born(u2, out, suffix=".u2.npy", positive=False)
+def write_u2(u2, out, version):
+    """<pool>.u2.npy and its identity record, with the U2 formula's version (loop_factor.u2_version), what
+    data.target_loop_subtract=U2 reads (experiment._u2_of_pool)."""
+    return write_born(u2, out, suffix=".u2.npy", positive=False, extra={"u2_version": version})
 
 
 def ensure_u2(rec, out):
     """The U2 sidecar of a two-loop pool whose target has a U2 (U2_KEYS), the same rows as the pool; written when
-    missing or when its identity record names another pool; None for any other pool."""
+    missing, or when its identity record names another pool or another U2 formula (loop_factor.u2_version); None for
+    any other pool."""
     import h5py
     stem, target, _ = parse(rec["process"])
     keys = U2_KEYS.get((stem, target))
     if keys is None:
         return None
+    from loop_factor import u2_version
     up = out[:-len(".npy")] + ".u2.npy"
     if os.path.exists(up + ".json"):
         from keyed_aug import pool_identity
-        if list(json.load(open(up + ".json"))["pool_identity"]) == list(pool_identity(out)):
+        r = json.load(open(up + ".json"))
+        if list(r["pool_identity"]) == list(pool_identity(out)) and r.get("u2_version") == u2_version(stem):
             return up
     with h5py.File(h5_path(stem), "r") as f:
         gs = _role_groups(f, rec["process"], rec["role"], int(rec["n_events"]), ("momenta",) + keys)
-        return write_u2(np.concatenate([u2_of_group(stem, target, g) for g in gs]), out)
+        return write_u2(np.concatenate([u2_of_group(stem, target, g) for g in gs]), out, u2_version(stem))
 
 
 def check_disjoint(name, n_train, n_val, n_test=None):
@@ -384,7 +388,7 @@ def ensure_alphas(rec, out):
     return ap
 
 
-def write_born(rows_born, out, suffix=".born.npy", positive=True):
+def write_born(rows_born, out, suffix=".born.npy", positive=True, extra=None):
     """<pool>.born.npy and its identity record <pool>.born.npy.json (what data.target_over_born reads,
     experiment._born_of_pool): the exact Born of the pool's events in its row order, from the file's `born` target.
     Another per-event sidecar of the pool with `suffix` (write_u2: finite, any sign)."""
@@ -396,7 +400,7 @@ def write_born(rows_born, out, suffix=".born.npy", positive=True):
     np.save(tmp, b)
     os.replace(tmp, bp)
     tmp = f"{bp}.json.tmp{os.getpid()}_{uuid.uuid4().hex[:8]}"   # atomic: concurrent jobs read the record
-    json.dump({"pool_identity": list(pool_identity(out))}, open(tmp, "w"))
+    json.dump({"pool_identity": list(pool_identity(out)), **(extra or {})}, open(tmp, "w"))
     os.replace(tmp, bp + ".json")
     return bp
 
