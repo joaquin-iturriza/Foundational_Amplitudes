@@ -22,13 +22,28 @@ def resent_fig(tmp_path, monkeypatch):
     return f
 
 
-def test_resend_is_a_note_not_a_refusal(tmp_path, monkeypatch, capsys):
+def transcript(tmp_path, text):
+    p = tmp_path / "t.jsonl"
+    p.write_text(json.dumps({"type": "user", "message": {"content": text}}) + "\n" + json.dumps(
+        {"type": "user", "message": {"content": [{"type": "tool_result", "content": "x"}]}}) + "\n")
+    return str(p)
+
+
+def test_unchanged_resend_is_refused(tmp_path, monkeypatch):
     f = resent_fig(tmp_path, monkeypatch)
     monkeypatch.setattr(send_check, "_asked_again_ok", lambda ti: False)
     monkeypatch.setattr(send_check, "NOTES", [])
-    ev = {"tool_input": {"files": [f], "caption": "Two-loop histograms."}}
-    assert send_check.evaluate(ev, [], str(tmp_path / "analysis")) == 0
-    assert any("sent before" in n for n in send_check.NOTES)
+    ev = {"tool_input": {"files": [f], "caption": "Two-loop histograms."}, "transcript_path": transcript(tmp_path, "thanks")}
+    assert send_check.evaluate(ev, [], str(tmp_path / "analysis")) == 2
+
+
+def test_resend_allowed_by_his_last_message(tmp_path, monkeypatch):
+    f = resent_fig(tmp_path, monkeypatch)
+    monkeypatch.setattr(send_check, "_asked_again_ok", lambda ti: False)
+    for said in ("Can you also send again the figures about the PID vs Quantum numbers?", "please send h now"):
+        monkeypatch.setattr(send_check, "NOTES", [])
+        ev = {"tool_input": {"files": [f], "caption": "x"}, "transcript_path": transcript(tmp_path, said)}
+        assert send_check.evaluate(ev, [], str(tmp_path / "analysis")) == 0, said
 
 
 def test_resend_with_valid_asked_again_passes(tmp_path, monkeypatch):

@@ -672,8 +672,8 @@ def resend_findings(tool_input, cwd):
     for p in sent_files(tool_input, (".png",)):
         p = p if os.path.isabs(p) else os.path.join(cwd, p)
         h, d, b = legend_hash(p), data_line(p), os.path.basename(p)
-        if h and d and last.get(b) == (h, d):
-            out.append("%s was sent before with the same legend and plotted data: resend only what he asked for." % b)
+        if h and d and last.get(b) == (h, d) and already_sent(p):
+            out.append("%s was sent before with the same png bytes (sha1), legend and plotted data: resend only what he asked for." % b)
     return out
 
 
@@ -746,6 +746,38 @@ def _asked_again_ok(tool_input):
         if plan.said_minute(m.group(1)):
             return True
     return False
+
+
+def last_user_text(ev, tail=4 << 20):
+    """The text of Joaquin's last typed message in the event's transcript ('' when unreadable); tool results are no message."""
+    path = ev.get("transcript_path") or ""
+    try:
+        with open(path, "rb") as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - tail))
+            lines = f.read().decode("utf-8", "ignore").splitlines()
+    except OSError:
+        return ""
+    for l in reversed(lines):
+        try:
+            r = json.loads(l)
+        except ValueError:
+            continue
+        c = (r.get("message") or {}).get("content")
+        if r.get("type") != "user" or r.get("isSidechain"):
+            continue
+        t = c if isinstance(c, str) else " ".join(b.get("text", "") for b in c or [] if isinstance(b, dict) and b.get("type") == "text")
+        if t.strip():
+            return t
+    return ""
+
+
+def asked_in_last_message(ev, path):
+    """His last message asks for this figure again: 'again' / 'resend', or 'send' with the figure's basename stem."""
+    t = last_user_text(ev).lower()
+    stem = re.sub(r"(_v\d+)?\.png$", "", os.path.basename(path), flags=re.I).lower()
+    return bool(re.search(r"\bagain\b|re-?send", t) or (re.search(r"\bsend", t) and
+                (stem in t or stem.replace("_", " ") in t)))
 
 
 def label_findings(tool_input, cwd):
@@ -1008,7 +1040,10 @@ def evaluate(ev, terms, cwd):
     for p in sent_files(ti):
         p = p if os.path.isabs(p) else os.path.join(cwd, p)
         bad += [] if already_sent(p) else check(p, terms)
-    resent = [] if _asked_again_ok(ti) else resend_findings(ti, cwd)   # a note: an 'Asked again:' caption line (D857) silences it
+    # D857: an unchanged resend (same bytes, legend, data) is refused unless his last message asks for it again or a caption
+    # line 'Asked again: "<his words>"' he typed says so
+    resent = [] if _asked_again_ok(ti) else [l for l in resend_findings(ti, cwd)
+                                             if not asked_in_last_message(ev, l.split()[0])]
     NOTES.extend(axes_findings(ti, cwd))
     lg, shown = legend_findings(ti, cwd)
     lg += objective_findings(ti, cwd, NOTES)
@@ -1018,7 +1053,7 @@ def evaluate(ev, terms, cwd):
              if not os.path.exists(p if os.path.isabs(p) else os.path.join(cwd, p))]
     fatal += [l for l in bad if "no sibling .pdf" in l]
     fatal += forbidden_figs(sent_files(ti))
-    NOTES.extend(resent)   # a note: the files cannot tell a restyle he asked for from an unchanged resend
+    fatal += resent
     NOTES.extend(l for l in lg + bad if l not in fatal)
     if fatal:
         sys.stderr.write("send_check: " + "\n  ".join(fatal) + "\n")
