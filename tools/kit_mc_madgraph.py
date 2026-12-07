@@ -559,8 +559,19 @@ def class_metrics(me2, me2_hat, cls):
     (mean u over its events, Bakar's 'the surrogate gives 0.13 of the true value') with its statistical error"""
     u = me2_hat / me2
     return {c: {"n": int(m.sum()), "share": float(m.mean()), "ratio": float(u[m].mean()),
-                "ratio_stat": float(u[m].std() / np.sqrt(m.sum())) if m.sum() > 1 else None}
+                "ratio_stat": float(u[m].std() / np.sqrt(m.sum())) if m.sum() > 1 else None,
+                "delta": delta_hist(np.log(u[m]))}
             for c in CLASSES for m in [cls == c] if m.any()}
+
+
+def delta_hist(d, w=0.05):
+    """histogram of Delta = ln(|M_hat|^2/|M|^2), bins of width w covering every event (none clipped)"""
+    e = np.arange(np.floor(d.min() / w), np.ceil(d.max() / w) + 1) * w
+    if len(e) < 2:
+        e = np.array([e[0], e[0] + w])
+    c, _ = np.histogram(d, e)
+    assert c.sum() == len(d)
+    return {"edges": [float(x) for x in e], "counts": [int(x) for x in c]}
 
 
 def mc_metrics(me2, me2_hat, boot=1000, seed=0):
@@ -764,6 +775,84 @@ def cmd_summary(a):
     print(json.dumps(out))
 
 
+# kit_benchmark step 27: the arms of the y_cut test, legend names and styles as the protocol-B figures (kit_zoom versus)
+YCUT_ARMS = [("kit_B_ee_uugg_me2_n100000_t3000_final_slimB", r"slim $R$, bulk + hard", "vermillion", "s"),
+             ("kit_A_ee_uugg_me2_n100000_t1831_final_slim", r"slim $R$, bulk", "blue", "o"),
+             ("kit_B_ee_uugg_me2_n100000_t3000_a2B", r"LLoCa factor, bulk + hard", "sky", "P"),
+             ("kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont", r"LLoCa factor, bulk", "orange", "D"),
+             ("kit_A_ee_uugg_me2_n100000_t14400_mlpmlp_s", r"MLP, log invariants", "green", "^")]
+# Bakar's numbers on the LLoCa factor model and his MLP (KIT email 2026-12-04 lines 18-26): sigma_hat/sigma - 1 at
+# y_cut 1e-2, 1e-3, 1e-4, and his class ratios at the deepest cut (single limits 0.7-0.85: drawn as that range)
+BAKAR_BIAS = {"surr": [-0.002, -0.26, -0.60], "mlp": [-0.001, 0.0005, 0.03]}
+BAKAR_CLASS = {"soft + collinear": (0.13, 0), "double collinear": (0.48, 0), "triple collinear": (0.20, 0),
+               "single collinear": (0.775, 0.075), "single soft": (0.775, 0.075)}
+YCUT_CLASSES = ("bulk", "single collinear", "single soft", "double collinear", "soft + collinear", "triple collinear",
+                "double soft", "other")
+
+
+def cmd_ycutspecs(a):
+    """tools/plot.py specs of step 27 from the three samples' metrics (y_cut 1e-2, 1e-3, 1e-4): sigma_hat/sigma - 1
+    against y_cut per arm (the MLP's three seeds as three points, Bakar's numbers beside); sigma_hat/sigma per limit
+    class per arm at the deepest cut; Delta per class and arm at the deepest cut (two rows of four classes)"""
+    J = {float(json.load(open(f))[next(iter(json.load(open(f))))]["ycut"]): json.load(open(f)) for f in a.json}
+    ys = sorted(J)
+    out = lambda n: os.path.join(a.out, n)
+    def runs(d, key):
+        return [k for k in d if k.startswith(key)]
+    arms, recs = {}, []
+    for i, (key, lab, c, mk) in enumerate(YCUT_ARMS):
+        arms[f"a{i}"] = {"label": lab, "color": c, "marker": mk, "line": "" if "mlp" in key else "-"}
+        for y in ys:
+            for k in runs(J[y], key):
+                e = J[y][k]
+                recs.append({"arm": f"a{i}", "x": y, "y": e["bias"], "yerr": e["bias_stat"]})
+    arms["k0"] = {"label": r"LLoCa factor, bulk (KIT)", "color": "orange", "marker": "D", "open": True, "line": ""}
+    arms["k1"] = {"label": r"MLP (KIT)", "color": "green", "marker": "^", "open": True, "line": ""}
+    for y, b, m in zip([0.01, 0.001, 0.0001], BAKAR_BIAS["surr"], BAKAR_BIAS["mlp"]):
+        recs += [{"arm": "k0", "x": y * 1.15, "y": b}, {"arm": "k1", "x": y * 1.15, "y": m}]
+    S = [{"kind": "metric", "out": out("ycut_bias"), "records": recs, "arms": arms, "xscale": "log", "yscale": "symlog",
+          "ylinthresh": 1e-3, "xlabel": r"$y_{\rm cut}$", "ylabel": r"$\hat\sigma/\sigma-1$",
+          "process": r"$e^+e^-\to u\bar ugg$", "process_loc": "lower left", "legend": "lower left", "room": True,
+          "hline": {"y": 0, "label": None}, "xlim": [5e-5, 2e-2]}]
+    y0 = ys[0]
+    cl = [c for c in YCUT_CLASSES if any(c in J[y0][k].get("classes", {}) for k in J[y0])]
+    recs, arms2 = [], {}
+    for i, (key, lab, c, mk) in enumerate(YCUT_ARMS):
+        arms2[f"a{i}"] = dict(arms[f"a{i}"], line="")
+        for k in runs(J[y0], key):
+            C = J[y0][k]["classes"]
+            recs += [{"arm": f"a{i}", "x": j + 0.08 * (i - 2), "y": C[n]["ratio"], "yerr": C[n]["ratio_stat"]}
+                     for j, n in enumerate(cl) if n in C]
+    arms2["k0"] = arms["k0"]
+    recs += [{"arm": "k0", "x": j + 0.3, "y": BAKAR_CLASS[n][0], "yerr": BAKAR_CLASS[n][1]} for j, n in enumerate(cl) if n in BAKAR_CLASS]
+    S.append({"kind": "metric", "out": out("ycut_classes"), "records": recs, "arms": arms2, "xscale": "linear",
+              "yscale": "linear", "xticks": list(range(len(cl))), "xticklabels": [n.replace(" + ", "+\n").replace(" ", "\n") for n in cl],
+              "xlabel": r"unresolved pairs ($s_{ij}/s<0.01$)", "ylabel": r"$\hat\sigma/\sigma$ in the class",
+              "process": r"$e^+e^-\to u\bar ugg$", "process_loc": "lower left", "legend": "lower left", "room": True,
+              "hline": {"y": 1, "label": None}, "xlim": [-0.6, len(cl) - 0.4], "height": 3.4})
+    for row, names in (("overlap", cl[3:7]), ("single", cl[:3] + cl[7:])):
+        recs = []
+        for i, (key, lab, c, mk) in enumerate(YCUT_ARMS):
+            ks = runs(J[y0], key)   # the MLP: its three seeds' events pooled (one histogram, as the other arms')
+            for n in names:
+                hs = [J[y0][k]["classes"][n]["delta"] for k in ks if n in J[y0][k]["classes"]]
+                if hs:
+                    pool = {}   # every seed's bins share the 0.05 grid (delta_hist), so counts add per bin start
+                    for h in hs:
+                        for lo, c in zip(h["edges"][:-1], h["counts"]):
+                            pool[round(lo / 0.05)] = pool.get(round(lo / 0.05), 0) + c
+                    # mean per seed: every arm's curve then holds one sample's events, as "events per bin" says
+                    recs += [{"panel": n, "arm": f"a{i}", "x": (j + 0.5) * 0.05, "y": c / len(hs)} for j, c in sorted(pool.items()) if c > 0]
+        S.append({"kind": "panels", "out": out(f"ycut_delta_{row}"), "records": recs,
+                  "arms": {f"a{i}": dict(arms[f"a{i}"], marker=None, line="-") for i in range(len(YCUT_ARMS))},
+                  "panels": [{"label": n} for n in names], "xlabel": r"$\Delta=\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$",
+                  "ylabel": "events per bin", "yscale": "log", "xscale": "linear", "process": r"$e^+e^-\to u\bar ugg$"})
+    os.makedirs(a.out, exist_ok=True)
+    for sp in S:
+        json.dump(sp, open(sp["out"] + ".spec.json", "w"), indent=1)
+        print("SPEC", sp["out"] + ".spec.json")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -788,10 +877,11 @@ def main():
     cb.add_argument("--expect", type=int, help="the number of parts")
     sm = sub.add_parser("summary"); sm.add_argument("json", nargs="+")
     sub.add_parser("selfcheck")
+    yc = sub.add_parser("ycutspecs"); yc.add_argument("json", nargs="+"); yc.add_argument("--out", required=True)
     a = ap.parse_args()
     {"gen": cmd_gen, "serve": cmd_serve, "predict": cmd_predict, "metrics": cmd_metrics, "figure": cmd_figure, "figure_exact": cmd_figure_exact,
      "bench": cmd_bench, "combine": cmd_combine, "summary": cmd_summary,
-     "selfcheck": lambda a: _selfcheck()}[a.cmd](a)
+     "selfcheck": lambda a: _selfcheck(), "ycutspecs": cmd_ycutspecs}[a.cmd](a)
 
 
 if __name__ == "__main__":

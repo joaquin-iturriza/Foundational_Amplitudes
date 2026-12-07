@@ -120,7 +120,7 @@ def binned(v, t, preds, lo=None, nlin=0):
     e = np.linspace(lv.min(), lv.max(), nlin + 1) if nlin else np.arange(np.floor(lv.min() * PD) / PD, lv.max() + 1.0 / PD, 1.0 / PD)
     i = np.clip(np.digitize(lv, e) - 1, 0, len(e) - 2) if nlin else np.digitize(lv, e) - 1
     up = (lambda z: float(z)) if nlin else (lambda z: float(10 ** z))
-    r = {"lo": [], "hi": [], "x": [], "truth": [], "arms": {a: [{"pred": [], "mse": [], "rel": [], "relmed": [], "lnmed": [], "n": []} for _ in P]
+    r = {"vmin": float(v.min()), "vmax": float(v.max()), "lo": [], "hi": [], "x": [], "truth": [], "arms": {a: [{"pred": [], "mse": [], "rel": [], "relmed": [], "lnmed": [], "n": []} for _ in P]
                                                              for a, P in preds.items()}}
     for b in range(len(e) - 1):
         m = i == b
@@ -719,10 +719,11 @@ def versus(arms, ref, out_dir, tag):
 
 
 def span(blk, v, sx):
-    """the bulk events' range of variable v (its bulk bins' outer edges), shaded on every versus figure (D807: "show the
-    training region clearly"); None when the block has no bulk bins of v"""
+    """the bulk events' range of variable v (the min and max of v over the bulk events, never the bins' outer edges,
+    which reach past them), shaded on every versus figure (D807: "show the training region clearly"); None when the
+    block has no bulk bins of v or was collected before the range was recorded (collect again)"""
     B = blk.get("bulk_bins", {}).get(v)
-    return B and {"lo": float(B["lo"][0] * sx), "hi": float(B["hi"][-1] * sx), "label": "bulk events' range"}
+    return B and "vmin" in B and {"lo": B["vmin"] * sx, "hi": B["vmax"] * sx, "label": "bulk events' range"} or None
 
 
 def spec(specs, out_dir, tag, name, p, recs, A, xlab, ylab, proc, xspan=None):
