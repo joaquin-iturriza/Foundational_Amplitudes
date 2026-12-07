@@ -28641,6 +28641,9 @@ entries:
       (K_L) passing (KIT_DONE rc=0; T_U offset line; K_L target_loop_line c -6.473 a 1.246 in training equal to the scoring
       rebuild), submit B and B_bulk from each stage-1 run (job_kit.sh kit_ee_tt__virt_finite 100000 3000 B|B_bulk, KIT_FROM=runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_<vbsu|vbkl>_lr1860,
       KIT_SELECT=config, tag final_slimB_<arm>, --time 02:00:00), 4 jobs per site pick, target 0.5 h; read by kit_zoom versus'
+    32: 'Step 30''s NO branch (step 28''s passed design): the t t~ fine-tune lr''s 8-trial lr-only DyHPO search (sweep/drive.py,
+      lr_law fine-tune d_train 1e5, 1831 steps, KIT_PARENT=dsave_parent_heldout_kittt_final4, as the Maitre references were
+      searched), its design recorded and reviewed, then read again against the same references'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -39430,6 +39433,11 @@ entries:
       if:
       - 'checks pass: submit the 4 B jobs'
       - 'a check fails: fix the launch path (K_L line frozen from the parent), re-check'
+    32:
+      feeds: 'D786: is the final setup still good on the benchmark''s fine-tuning tests (t t~)'
+      if:
+      - 'searched fine-tune level or better in bulk and limits: YES for t t~, write up'
+      - 'still worse in the bulk: report as falling short with the figures and ask Joaquin'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
