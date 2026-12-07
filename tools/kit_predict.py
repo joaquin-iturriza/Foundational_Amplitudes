@@ -9,6 +9,8 @@ its own statistics, dtype and preprocessing), and each event's prediction is put
 log10 |M|^2 of the benchmark's target (the alpha_s stripping undone):
     log10 pred = log10 truth + (pred_z - truth_z) * prepd_std / ln 10,
 the residual in the network's standardized ln target, exact for any per-event factor divided out of both.
+A run on a subtracted target (data.target_loop_subtract, T = V/B - O) is not ln-exact: its T is undone and O added
+back per event first, the residual then ln|V/B_pred| - ln V/B_true (vb_ln_residual).
 Writes <out>/predictions.h5 (<split>/<stratum>/log10_<...>, the truth's dataset name) and runs the benchmark's own
 src/evaluate.py on it into <out>/kit_result.json (its stdout table into kit_result.txt). <out> defaults to
 <run_dir>/kit_benchmark.
@@ -38,6 +40,16 @@ def run_target(run_dir):
     rec = yaml.safe_load(open(os.path.expandvars(str(cfg.data.processes_file))))
     (spec,) = rec["processes"]
     return spec["name"]
+
+
+def vb_ln_residual(pred, truth, mean, std, trafos, offset):
+    """(ln|V/B_pred| - ln V/B_true, V/B_pred, V/B_true) of a run on T = V/B - O (data.target_loop_subtract): the
+    network's standardized predictions and truths undone to T, then O added back per event"""
+    from preprocessing import undo_preprocess_amplitude
+    p = undo_preprocess_amplitude(np.asarray(pred, np.float64).reshape(-1), mean, std, trafos) + offset
+    t = undo_preprocess_amplitude(np.asarray(truth, np.float64).reshape(-1), mean, std, trafos) + offset
+    assert (t > 0).all(), "a non-positive V/B truth (the signed case is not wired here)"
+    return np.log(np.abs(p)) - np.log(t), p, t
 
 
 def predict(run_dir, splits, out, h5=None):
@@ -76,21 +88,38 @@ def predict(run_dir, splits, out, h5=None):
         with h5py.File(src, "r") as f:   # a missing born would be read as 1 (group_rows' placeholder): refuse
             assert all("born" in f[f"{sp}/{st}"] for sp, st, _ in blocks), "a V/B run needs the exact born in every group"
         meta = kh.metadata(stem)
-        kh.write_born(np.concatenate([kh.stratum_rows(stem, "born", sp, st, src)[:, -1] for sp, st, _ in blocks])
-                      * kh.strip_factor(meta, "born"), pool)
+        born = (np.concatenate([kh.stratum_rows(stem, "born", sp, st, src)[:, -1] for sp, st, _ in blocks])
+                * kh.strip_factor(meta, "born"))
+        kh.write_born(born, pool)
     exp, loader = rebuild(run_dir, "test", pool, len(rows), event_frame=True)
     trafos = [list(t) for t in (getattr(exp, "_amp_trafos_pp", None) or [exp.cfg.data.amp_trafos])]
-    assert all(t == ["log", "standardization"] for t in trafos), (
-        f"the residual is ln-exact only under [log, standardization]; the run resolved {trafos}")
+    sub = exp.cfg.data.get("target_loop_subtract", None)
     with torch.no_grad():
         pred, truth, sig = exp._collect_predictions(loader)
-    res_ln = (np.asarray(pred, np.float64).reshape(-1) - np.asarray(truth, np.float64).reshape(-1)) \
-        * float(exp.prepd_std[0])
-    perm = np.asarray(exp._role_perm["test"])[:len(res_ln)]
+    perm = np.asarray(exp._role_perm["test"])[:len(np.asarray(pred).reshape(-1))]
+    if sub:
+        # data.target_loop_subtract: the network fits T = V/B - O (signed); V/B = T + O is rebuilt per event before
+        # the ln residual, the exact Born cancelling (kit_benchmark step 29)
+        assert len(trafos) == 1 and trafos[0][1:] == ["standardization"], trafos
+        O = np.asarray(exp.all_amp_offset, np.float64)[exp._split_indices["test"]].reshape(-1)
+        res_ln, vb_pred, vb_true = vb_ln_residual(pred, truth, float(exp.prepd_mean[0]), float(exp.prepd_std[0]),
+                                                  trafos[0], O)
+        # alignment check: the rebuilt V/B equals the scored rows' own V/B (target over the exact Born), file order
+        vb_rows = rows[perm, -1] / born[perm]
+        assert np.allclose(vb_true, vb_rows, rtol=1e-6, atol=0), \
+            f"T + offset != V/B of the rows: max rel {np.max(np.abs(vb_true / vb_rows - 1)):.3g}"
+        print(f"target_loop_subtract={sub}: offset added back on {len(O)} events; V/B_pred <= 0 on "
+              f"{int((vb_pred <= 0).sum())}")
+    else:
+        assert all(t == ["log", "standardization"] for t in trafos), (
+            f"the residual is ln-exact only under [log, standardization]; the run resolved {trafos}")
+        res_ln = (np.asarray(pred, np.float64).reshape(-1) - np.asarray(truth, np.float64).reshape(-1)) \
+            * float(exp.prepd_std[0])
     res = np.full(len(rows), np.nan)
     res[perm] = res_ln
     assert np.isfinite(res).all(), "an event without a prediction"
-    if sig is not None:
+    # shortcut: sigma_ln is written for ln-space targets only (a subtraction run's sigma is in T units), no KIT tt reader needs it
+    if sig is not None and not sub:
         # HETEROSC: each event's sigma in ln|M|^2 units (the network's standardized sigma times prepd_std), file order
         sg = np.full(len(rows), np.nan)
         sg[perm] = np.asarray(sig, np.float64).reshape(-1)[:len(res_ln)] * float(exp.prepd_std[0])
