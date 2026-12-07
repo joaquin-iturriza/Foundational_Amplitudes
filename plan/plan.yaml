@@ -85329,6 +85329,9 @@ entries:
   - decision: D734
     clause: catalog_case step 6 now
     none: step 6 lr search went out 2026-12-02 18:58 without a GPU smoke (catalog_case finding)
+  - decision: D734
+    clause: otherwise a CPU check suffices and the batch goes out
+    done: 5c69dfe26
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
