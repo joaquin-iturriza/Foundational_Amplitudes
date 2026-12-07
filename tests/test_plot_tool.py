@@ -105,6 +105,18 @@ def test_kinds(tmp_path):
         assert "does not style" in str(e)
 
 
+def test_ratio_limits_hold_every_bin():
+    """Replays kin0_qqtt (2026-12-07): one bin's ratio at 1.22, the rest within 4e-4 of 1. The 80th-percentile width
+    left that bin out of the frame; every bin's ratio, for every arm, must be inside the limits now."""
+    from tools.plot import bulk_ratio_width
+    truth = [10.0] * 12
+    arms = [{"pred": [12.2] + [10.0 * (1 + 4e-4 * (-1) ** i) for i in range(11)], "truth": truth},
+            {"pred": [10.4] + [10.0 * (1 - 3e-4)] * 11, "truth": truth}]
+    w = bulk_ratio_width(arms)
+    assert all(1 - w < p / t < 1 + w for m in arms for p, t in zip(m["pred"], m["truth"]))
+    assert w <= 0.3 + 1e-12   # a small margin (1.15x, one digit up), not a blown-up frame
+
+
 if __name__ == "__main__":
     import tempfile
     import pathlib

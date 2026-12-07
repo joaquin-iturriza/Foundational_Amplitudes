@@ -32,8 +32,8 @@ kind "truepred": true against predicted histograms with the ratio panel (plot_st
   edges, pred, truth}; keys xlabel, log_ratio, ylabel and ratio_label (for weighted histograms).
 kind "delta" takes "delta", the LaTeX of Delta for another target than |M|^2, and "abs": true for |Delta| on a log x
   axis (records on log-spaced edges), y the fraction of each arm's events per unit log10|Delta| on a linear axis (D42).
-kind "truepred" takes "ratio": "bulk": ratio-panel limits 1 -+ 1.15 x the 80th percentile over bins of each bin's largest
-  |pred/true - 1|, a bin beyond drawn at the edge with an arrow marker; the main panel's top trimmed to the data."""
+kind "truepred" takes "ratio": "bulk": ratio-panel limits 1 -+ 1.15 x the largest |pred/true - 1| over every bin with
+  true events and every arm, one digit up, so every ratio is inside the frame; the main panel's top trimmed to the data."""
 import argparse
 import json
 import os
@@ -173,10 +173,11 @@ def strip(ps, spec, recs):
 
 
 def bulk_ratio_width(models):
-    """kind truepred "ratio": "bulk": w = 1.15 x the 80th percentile over bins of the bin's largest |pred/true - 1|
-    among models ({pred, truth}), rounded up to one significant digit (short tick labels)."""
-    dev = np.array([[abs(p / t - 1) if t > 0 else 0.0 for p, t in zip(m["pred"], m["truth"])] for m in models]).max(0)
-    w = 1.15 * float(np.percentile(dev, 80)) or 1e-3
+    """kind truepred "ratio": "bulk": w = 1.15 x the largest |pred/true - 1| over every bin with true events and every
+    model ({pred, truth}), rounded up to one significant digit (short tick labels): every ratio inside the frame (an
+    80th-percentile width hid the bins that matter, kin0_qqtt's beta = 0.2 bin, Joaquin 2026-12-07)."""
+    dev = [abs(p / t - 1) for m in models for p, t in zip(m["pred"], m["truth"]) if t > 0]
+    w = 1.15 * max(dev, default=0.0) or 1e-3
     return float(np.ceil(w / 10 ** np.floor(np.log10(w))) * 10 ** np.floor(np.log10(w)))
 
 
@@ -186,8 +187,7 @@ def truepred(ps, spec, recs):
     models = [{"label": s.get("label"), "edges": by[k]["edges"], "pred": by[k]["pred"], "truth": by[k]["truth"],
                "style": {"color": _style(ps, s)["color"], "linestyle": s.get("line", "-") or "-"}} for k, s in spec["arms"].items() if k in by]
     rng = "auto"
-    if spec.get("ratio") == "bulk":   # limits from the bulk of the bins: 1 -+ 1.15 x the 80th percentile over bins of
-        # the bin's largest |pred/true - 1| among arms, one digit up; a bin beyond is drawn at the edge with an arrow
+    if spec.get("ratio") == "bulk":   # limits holding every bin's ratio: 1 -+ 1.15 x the largest |pred/true - 1|, one digit up
         w = bulk_ratio_width(models)
         rng = (1 - w, 1 + w)
     r = ps.true_pred_hist(ax, models, ratio=rng, log_ratio=bool(spec.get("log_ratio")), xlabel=spec.get("xlabel"),

@@ -130,6 +130,8 @@ ARMS = {"scr": {"label": "from scratch", "color": "grey", "marker": "o"},
 HIDDEN = {"ftTL"}   # taken out of every two-loop figure (Joaquin 2026-12-07: "take out the orange line ... more readable")
 CHANGE = ("Change from the version of 2026-12-07: the arm \"fine-tuned, tree + one-loop parent\" (orange) is taken out "
           "for readability, at Joaquin's request; the other arms keep their colours and markers.")
+RATIO_CHANGE = ("Changed: the ratio panel's limits now hold every bin's ratio of every arm (before: 1.15 times the 80th "
+                "percentile of the bins' deviations, which left the bins beyond it undrawn and broke the lines).")
 DODGE = {"scr": 0.92, "ftT": 0.97, "ftTL": 1.03, "ftTLL": 1.08}   # x offsets so the bars of one D do not overlap
 
 
@@ -376,16 +378,13 @@ def caption_delta(f):
 def caption_kin(f):
     n, sd, w = f["n_events_per_run"], f["seeds"], f["width"]
     b = (f"one bin per grid value ({f['n_bins']})" if f["grid"] else f"{f['n_bins']} equal-width bins over its full range")
-    out = ("ratios outside the frame are not drawn: " + "; ".join(
-        f"bin {lo:.3g} to {hi:.3g}: " + ", ".join(f'"{ARMS[a]["label"]}" {v:.4g}' for a, v in vals.items())
-        for lo, hi, vals in f["beyond"]) if f["beyond"] else "every ratio inside the frame")
     return (f"True against predicted distribution of {PLAIN[f['process']]} at the largest D_train = {f['D']}: upper "
             f"panel Sigma = sum over the bin of |V| against {f['variable']}, over the {n} KIT bulk test events scored "
             f"per run, the predictions of the {len(sd)} seeds ({', '.join(map(str, sd))}) of each arm pooled (truth "
             f"summed over the same events); {b}; every event inside the x range. {rule_text(n)} Lower panel "
-            f"Sigma_pred/Sigma_true per bin; its limits 1 -+ {w:g} are 1.15 times the 80th percentile over bins of the "
-            f"bin's largest |Sigma_pred/Sigma_true - 1| among the arms, rounded up to one digit; {out}. {V_TEXT} Black "
-            f"line truth: Sigma of KIT's values. {legend_text()} {CHANGE}")
+            f"Sigma_pred/Sigma_true per bin; its limits 1 -+ {w:g} are 1.15 times the largest |Sigma_pred/Sigma_true - 1| "
+            f"over every bin and arm, rounded up to one digit, so every bin's ratio is drawn. {V_TEXT} Black "
+            f"line truth: Sigma of KIT's values. {legend_text()} {CHANGE} {RATIO_CHANGE}")
 
 
 def bias_scatter(proc="qqtt"):
@@ -468,10 +467,8 @@ def deltakin():
             base = os.path.join(OUT, f"kin{i}_{proc}_D{Dmax[proc]}")
             from tools.plot import bulk_ratio_width
             w = bulk_ratio_width(recs)
-            beyond = sorted({j for r in recs for j, (p_, t_) in enumerate(zip(r["pred"], r["truth"])) if t_ > 0 and abs(p_ / t_ - 1) > w})
-            kf = dict(facts, variable=KIN_PLAIN[proc][i], n_bins=len(e) - 1, grid=len(e) - 1 < nb, width=w,
-                      beyond=[[float(e[j]), float(e[j + 1]), {r["arm"]: r["pred"][j] / r["truth"][j] for r in recs
-                                                               if abs(r["pred"][j] / r["truth"][j] - 1) > w}] for j in beyond])
+            assert all(abs(p_ / t_ - 1) < w for r in recs for p_, t_ in zip(r["pred"], r["truth"]) if t_ > 0), base
+            kf = dict(facts, variable=KIN_PLAIN[proc][i], n_bins=len(e) - 1, grid=len(e) - 1 < nb, width=w)
             _draw({"kind": "truepred", "facts": kf, "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
                    # a distribution falling to the right: the legend lower left under its high side (fit_top lowers the bottom to clear it)
                    **({"legend": "lower left", "process_loc": "upper right", "legend_pt": "min"} if (proc, i) in (("gghh", 0), ("uugg", 0), ("uugg", 1)) else {"legend": "upper left"}),
