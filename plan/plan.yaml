@@ -60161,6 +60161,9 @@ entries:
   - decision: D718
     clause: cc_disk
     none: 'answer to the amplitude_DSI predictions ask: done by amplitude_dsi-lxplus-f4195214 (131.71 GB, aspect_ratio kept)'
+  - decision: D719
+    clause: cc_disk
+    none: 'answer to the 20.6 GiB ask: done by FA-ccin2p3-c4590a4b at c076eee84 (finding 2026-12-01 21:16)'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
