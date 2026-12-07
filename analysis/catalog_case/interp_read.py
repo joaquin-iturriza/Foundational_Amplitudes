@@ -21,7 +21,7 @@ The b processes of Daniel's held-out split are out (D646, D834).
 
     python analysis/catalog_case/interp_read.py --reads v4_qn:42=DIR --reads v4_qn:43=DIR ... (12 folders)
     python analysis/catalog_case/interp_read.py --selftest
-Output: data/interp_read.json (on a site $SCRATCH/interp_read.json: the tracked file is written only locally), figs/interp_groups_{daniel,ours}.{png,pdf}, figs/interp_probes_<group>_<catalogue>.{png,pdf} (per probe, each arm's m; D846 forbids the pooled-Delta figures here);
+Output: data/interp_read.json (on a site $SCRATCH/interp_read.json: the tracked file is written only locally), figs/interp_box.{png,pdf} (per group, the distribution of the per-probe m of each arm), figs/interp_scatter_<catalogue>.{png,pdf} (per probe, m with PDG ids against m with quantum numbers; D846 forbids the pooled-Delta figures here);
 --redraw draws the figures from data/interp_read.json; a site run writes only the json (bring it home, then --redraw).
 """
 import argparse, glob, json, os, sys
@@ -130,37 +130,44 @@ def analyse(reads, groups, rng):
 YL = r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
 
 
-def draw(recs, per_probe, figs):
-    """Canvases of at most 1x2 / 2x2 (Joaquin's figure rules), legend inside the first panel: Daniel's split (his
-    relabels = interpolation, his new processes) in one 1x2, our four extrapolation axes in one 2x2, one y range."""
+def draw(per_probe, figs):
+    """Joaquin 2026-12-07 ("please make reasonable plots"): figs/interp_box, per probe group the distribution over
+    probes of each arm's m as horizontal box plots, the interpolation on top, the extrapolations below it best to worst
+    by the quantum-number arm's median;
+    figs/interp_scatter_<catalogue>, one panel per group in the same order, one point per probe, m with PDG ids
+    against m with quantum numbers, y = x drawn, one x = y range for every panel."""
     from tools.plot import draw as pdraw
-    ys = [r["y"] - r["yerr"][0] for r in recs] + [r["y"] + r["yerr"][1] for r in recs]
-    ylim = [min(ys) / 3, max(ys) * 3] if ys else None   # shared by both canvases, just past the data: legend room above, label below
-    for name, keys in (("daniel", ["interp", "dan_new"]), ("ours", ["legs", "loop", "hard", "newcomb"])):
-        idx = [i for i, (k, _, _) in enumerate(GROUPS) if k in keys]
-        r = [dict(d, panel=idx.index(d["panel"])) for d in recs if d["panel"] in idx]
-        pdraw({"kind": "panels", "out": f"{figs}/interp_groups_{name}", "records": r, "arms": ARMS, "ylabel": YL,
-               "yscale": "log", "ylim": ylim, "ncols": 2, "panel_loc": "lower right",
-               "panels": [{"label": GROUPS[i][1], "xticks": []} for i in idx], "xlim": [-0.6, len(CELLS) - 0.4]})
-    # D846 forbids the pooled-Delta figures for this comparison; per probe instead (main session 2026-12-06): x orders
-    # the probes best to worst by the quantum-number arm's m, y carries both arms' m of that probe on one log axis
-    for k, lab, _ in GROUPS:
-        for cat in TRAIN:
-            qn, pid = cat + "_qn", cat + "_pid"
-            pp = per_probe.get(k, {})
-            if qn not in pp:
-                continue
-            r = [{"arm": c, "x": pp[qn][p], "y": pp[c][p]} for c in (qn, pid) if c in pp for p in pp[c] if p in pp[qn]]
-            arms = {c: dict(ARMS[c], label=ARMS[c]["label"].split(", ")[1]) for c in (qn, pid)}
-            arms[qn].update(line="-")
-            arms[pid].update(line="")
-            lo, hi = min(d["x"] for d in r), max(d["x"] for d in r)
-            xt = [v for v in (0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20) if lo <= v <= hi]   # labelled 1-2-5 ticks: a log
-            # axis under two decades otherwise labels its minor ticks, which collide
-            pdraw({"kind": "metric", "out": f"{figs}/interp_probes_{k}_{cat}", "records": r, "arms": arms,
-                   "xscale": "log", "yscale": "log", "ylabel": YL, "room": True, "xticks": xt,
-                   "xticklabels": [f"{v:g}" for v in xt],
-                   "xlabel": YL[:-1] + r"_{\rm QN}$"})
+    cells = [c for c in CELLS if any(c in v for v in per_probe.values())]
+    one = len({c.split("_")[0] for c in cells}) == 1   # one catalogue read: arms named by the embedding alone
+    arms = {c: dict(ARMS[c], label=ARMS[c]["label"].split(", ")[1] if one else ARMS[c]["label"]) for c in cells}
+    ref = cells[0]
+    # the interpolation (Daniel's relabels) on top, then the extrapolations best to worst by the first arm's median
+    order = ["interp"] * bool(per_probe.get("interp", {}).get(ref)) + sorted((k for k, _, _ in GROUPS[1:] if per_probe.get(k, {}).get(ref)),
+                                key=lambda k: np.median(list(per_probe[k][ref].values())))
+    lab = dict((k, l) for k, l, _ in GROUPS)
+    lab["interp"] = "relabels (interpolation)"
+    recs = [{"arm": c, "group": g, "y": v} for g, k in enumerate(order) for c in cells
+            for v in per_probe[k].get(c, {}).values()]
+    for k in order:   # the caption's numbers: probes, each arm's median over probes, probes where PDG ids do worse
+        pp = per_probe[k]
+        both = [p for p in pp[ref] if all(p in pp[c] for c in cells)]
+        print(f"{lab[k]:24s} n={len(both):3d} " + " ".join(f"{c} med={np.median([pp[c][p] for p in both]):.3g}"
+              for c in cells) + "".join(f" {cat}: pid>qn {sum(pp[cat + '_pid'][p] > pp[cat + '_qn'][p] for p in both)}"
+              for cat in TRAIN if cat + "_pid" in pp and cat + "_qn" in pp))
+    pdraw({"kind": "box", "out": f"{figs}/interp_box", "records": recs, "arms": arms, "groups": [lab[k] for k in order],
+           "xscale": "log", "xlabel": YL, "legend": "upper right"})
+    QX, QY = YL[:-1] + r"_{\rm QN}$", YL[:-1] + r"_{\rm PDG}$"
+    for cat in TRAIN:
+        qn, pid = cat + "_qn", cat + "_pid"
+        ks = [k for k in order if pid in per_probe[k]]
+        r = [{"panel": i, "x": per_probe[k][qn][p], "y": per_probe[k][pid][p]} for i, k in enumerate(ks)
+             for p in per_probe[k][qn] if p in per_probe[k][pid]]
+        if not r:
+            continue
+        pdraw({"kind": "diag", "out": f"{figs}/interp_scatter_{cat}", "records": r, "arms": {},
+               "panels": [{"label": lab[k]} for k in ks], "point": {"label": "one process", "color": "blue", "ms": 3, "alpha": 0.6},
+               "diag_label": "$y=x$", "xscale": "log", "yscale": "log", "xlabel": QX, "ylabel": QY,
+               "legend": "lower right"})
 
 
 def selftest():
@@ -205,7 +212,7 @@ def main():
         return selftest()
     if a.redraw:
         res = json.load(open(out_json()))
-        return draw(res["records"], res["per_probe"], f"{HERE}/figs")
+        return draw(res["per_probe"], f"{HERE}/figs")
     reads = {c: {} for c in CELLS}
     for kv in a.reads:
         cs, d = kv.split("=", 1)
@@ -224,7 +231,7 @@ def main():
     json.dump(res, open(out_json(), "w"), indent=1)
     import siteconf
     if siteconf.SITE == "local":   # a site draws nothing: the figures' layout files are tracked; --redraw at home
-        draw(recs, res["per_probe"], f"{HERE}/figs")
+        draw(res["per_probe"], f"{HERE}/figs")
     for k, lab, _ in GROUPS:
         for cat in TRAIN:
             r = res["groups"][k][cat + "_D"]

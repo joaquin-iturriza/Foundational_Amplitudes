@@ -19,10 +19,19 @@ kind "metric": records {arm, x, y, yerr? (a value, or [below, above])}; each arm
   scanned parameter, one colour per value, as a colour bar; the arms use those colours), xlim, ylim ([lo, hi], null keeps a side), xticks (+ xticklabels), yticks (+ yticklabels), sci_y (scientific y ticks), hline {y, label},
   room (true: grow the y range until the legend clears the points, for a long legend), fit_top (true: the y top set so
   the data's maximum sits just under the legend, no other headroom), ncol (legend columns),
-  legend_pt ("min": the legend at plot_style's smallest font, LEGEND_MIN_PT), height
+  legend_pt ("min": the legend at plot_style's smallest font, LEGEND_MIN_PT), legend "auto" (with fit_top: the corner
+  with the smallest fitted y span, the process label's corner excluded), height
   (the figure's height in inches, for a long legend), xspan {lo, hi, label} (a shaded x range in the legend).
 kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, its histogram (log counts) per arm, as in
   arXiv:2603.22407. Records {arm, edges, counts}; other record fields are ignored.
+kind "diag": y = x scatters, one panel per group, two columns (figure-style: never 3 across); records {panel, x, y};
+  keys panels [{label}] (the label in the upper left corner), point {label, color, marker} (the one point style),
+  diag_label, xlabel, ylabel, xscale, yscale; every panel on one x = y range, opened both ways in steps until no
+  label or legend (lower right, first panel) covers a point; y = x dashed grey, corner to corner.
+kind "box": horizontal box plots of each arm per group, groups top to bottom in spec "groups" (their labels the y
+  ticks), the arms side by side within a group; records {arm, group (index), y}; box = quartiles, middle line the
+  median, whiskers the smallest and largest value (every value inside them: nothing drawn as an outlier); keys xlabel,
+  xscale, xlim, height.
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
 kind "panels": one row of panels sharing y, records {panel, arm, x, y}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel}], panel_loc,
@@ -63,6 +72,8 @@ def _style(ps, a):
         kw["lw"] = a["lw"]
     if "ms" in a:
         kw["ms"] = a["ms"]
+    if "alpha" in a:   # many overlapping points (a dense scatter) stay countable
+        kw["alpha"] = a["alpha"]
     if "zorder" in a:   # drawn above the other arms (a narrow curve another arm would cover)
         kw["zorder"] = a["zorder"]
     return kw
@@ -327,44 +338,160 @@ def _legend_clear_of_label(ps, ax, proc_ax, spec):
 
 
 def _fit_top(ax, pad=0.1):
-    """"fit_top": the smallest y top at which every step line stays under the legend and process label (only the bins
-    under each box count) and under the frame: no headroom beyond what they need (Joaquin 2026-12-07: "I really don't
-    understand the y axes limits")."""
+    """"fit_top": the smallest y top at which every step line or plotted point stays under the legend and process label
+    (only the bins or points under each box count) and under the frame: no headroom beyond what they need (Joaquin
+    2026-12-07: "I really don't understand the y axes limits"). Returns the y span it set, in axis-transform units."""
     from matplotlib.patches import StepPatch
     fig = ax.figure
     fig.canvas.draw()
     rd = fig.canvas.get_renderer()
     tr = ax.yaxis.get_transform()
     lo = tr.transform(np.array([ax.get_ylim()[0]]))[0]
-    steps = [p.get_data() for p in ax.patches if isinstance(p, StepPatch)]
-    need = [(1 - pad, max(float(np.nanmax(d.values)) for d in steps))]   # (axes fraction, value that must sit under it)
-    for m in (ax.get_legend(), getattr(ax, "_ps_label", None)):
-        if m is None:
-            continue
-        bb = m.get_window_extent(rd).transformed(ax.transAxes.inverted())
-        if bb.y0 < 0.5:
-            continue
+    pts = []   # (x lo, x hi, y) per bin of a step line, per point of a line (x lo = x hi)
+    for p in ax.patches:
+        if isinstance(p, StepPatch):
+            d = p.get_data()
+            pts += list(zip(d.edges[:-1], d.edges[1:], d.values))
+    for l in ax.lines:
+        x, y = (np.asarray(v, float) for v in l.get_data())
+        if x.size == y.size:
+            pts += [(a, a, b) for a, b in zip(x, y)]
+    P = np.array([q for q in pts if np.isfinite(q[2]) and (q[2] > 0 or ax.get_yscale() != "log")], float).reshape(-1, 3)
+    if not len(P):
+        return None
+    T = lambda v: tr.transform(np.array([v]))[0]
+
+    def under(bb):
         x0, x1 = ax.transData.inverted().transform(ax.transAxes.transform([[bb.x0, 0], [bb.x1, 0]]))[:, 0]
-        v = [float(np.nanmax(np.where((d.edges[1:] > x0) & (d.edges[:-1] < x1), d.values, np.nan)))
-             for d in steps if ((d.edges[1:] > x0) & (d.edges[:-1] < x1)).any()]
-        if v:
-            need.append((bb.y0 - pad, max(v)))
-    hi = max(lo + (tr.transform(np.array([max(v, 1e-300)]))[0] - lo) / f for f, v in need)
-    # a box in the lower half: the bottom lowered until the bins under it sit above it
-    for m in (ax.get_legend(), getattr(ax, "_ps_label", None)):
-        if m is None:
-            continue
-        bb = m.get_window_extent(rd).transformed(ax.transAxes.inverted())
-        if bb.y1 >= 0.5:
-            continue
-        x0, x1 = ax.transData.inverted().transform(ax.transAxes.transform([[bb.x0, 0], [bb.x1, 0]]))[:, 0]
-        v = [float(np.nanmin(np.where((d.edges[1:] > x0) & (d.edges[:-1] < x1) & (d.values > 0), d.values, np.nan)))
-             for d in steps if ((d.edges[1:] > x0) & (d.edges[:-1] < x1) & (d.values > 0)).any()]
-        if v:
-            f, t = bb.y1 + pad, tr.transform(np.array([min(v)]))[0]
+        return P[(P[:, 1] >= x0) & (P[:, 0] <= x1), 2]
+
+    need = [(1 - pad, P[:, 2].max())]   # (axes fraction, value that must sit under it)
+    boxes = [m.get_window_extent(rd).transformed(ax.transAxes.inverted())
+             for m in (ax.get_legend(), getattr(ax, "_ps_label", None)) if m is not None]
+    for bb in boxes:
+        v = under(bb)
+        if bb.y0 + bb.y1 >= 1 and len(v):   # a box in the upper half by its centre (a tall legend reaches below 0.5)
+            need.append((bb.y0 - pad, v.max()))
+    hi = max(lo + (T(v) - lo) / f for f, v in need)
+    # a box in the lower half: the bottom lowered until the points under it sit above it
+    for bb in boxes:
+        v = under(bb)
+        if bb.y0 + bb.y1 < 1 and len(v):
+            f, t = bb.y1 + pad, T(v.min())
             lo = min(lo, (t - f * hi) / (1 - f))
     ax.set_ylim(*tr.inverted().transform(np.array([lo, hi])))
     ax._ps_fit_top = True   # ps.save's make_room would grow it again (its step-patch boxes span the whole panel)
+    return hi - lo
+
+
+def _legend_corner(ps, ax, spec, kw):
+    """"legend": "auto" with fit_top: the legend in the corner (the process label's excluded) whose fitted y span is
+    the smallest, i.e. the emptiest one (fresh reader 2026-12-07: legend room alone set y tops 10^2-10^12 above the data)."""
+    taken = spec.get("process_loc", "upper right") if spec.get("process") else None
+    best = None
+    for loc in ("upper left", "upper right", "lower left", "lower right"):
+        if loc == taken:
+            continue
+        ps.legend(ax, loc, **kw)
+        lab = getattr(ax, "_ps_label", None)
+        if lab is not None:
+            ax.figure.canvas.draw()
+            r = ax.figure.canvas.get_renderer()
+            if ax.get_legend().get_window_extent(r).overlaps(lab.get_window_extent(r)):
+                continue   # a corner whose legend runs into the process label is not free
+        ylim = ax.get_ylim()
+        span = _fit_top(ax, pad=spec.get("fit_pad", 0.1))
+        if span is not None and (best is None or span < best[0] - 1e-9):
+            best = (span, loc)
+        ax.set_ylim(*ylim)
+    ps.legend(ax, best[1] if best else "upper left", **kw)
+    return best[1] if best else "upper left"
+
+
+def box(ps, spec, recs):
+    fig, ax = ps.figure(**({"figsize": (ps.figsize(1, 1, "full")[0], spec["height"])} if spec.get("height") else {}))
+    G, arms = spec["groups"], [k for k in spec["arms"] if any(d["arm"] == k for d in recs)]
+    w = 0.8 / len(arms)
+    for j, arm in enumerate(arms):
+        a = spec["arms"][arm]
+        c = _style(ps, a)["color"]
+        data = [[d["y"] for d in recs if d["arm"] == arm and d["group"] == g] for g in range(len(G))]
+        pos = [g - 0.4 + w * (j + 0.5) for g in range(len(G))]   # group g at y = g, inverted below: first on top
+        keep = [i for i, v in enumerate(data) if v]
+        fc = "none" if a.get("open") else c
+        ax.boxplot([data[i] for i in keep], positions=[pos[i] for i in keep], widths=0.8 * w, vert=False,
+                   whis=(0, 100), patch_artist=True, manage_ticks=False,
+                   boxprops={"facecolor": fc, "edgecolor": c, "alpha": 1},
+                   medianprops={"color": "white" if fc != "none" else c, "lw": 1.5},
+                   whiskerprops={"color": c}, capprops={"color": c}, flierprops={"marker": ""})
+        ax.fill([], [], facecolor=fc, edgecolor=c, label=a.get("label"))[0]._ps_background = True   # legend key of
+        # the arm's boxes, holding no data (the collision test skips it)
+    ax.set_yticks(range(len(G)))
+    ax.set_yticklabels(G)
+    ax.set_ylim(len(G) - 0.5, -0.5)
+    ax._ps_equal_limits = True   # ps.make_room leaves the group rows: the legend's room is a band above the first group (_grow_top)
+    ax.tick_params(axis="y", which="both", length=0)
+    _axes(ax, spec, "x")
+    return fig, ax, ax
+
+
+KINDS["box"] = box
+
+
+def diag(ps, spec, recs):
+    P = spec["panels"]
+    fig, axs = ps.figure(ncols=2, nrows=-(-len(P) // 2))
+    axs = np.atleast_1d(axs).ravel()
+    for ax in axs[len(P):]:
+        fig.delaxes(ax)
+    for i, (ax, pn) in enumerate(zip(axs, P)):
+        r = [d for d in recs if d["panel"] == i]
+        ax.plot([1, 1], [1, 1], color=ps.C.grey, ls="--", marker="None", label=spec.get("diag_label"), zorder=1)
+        kw = _style(ps, spec["point"])
+        kw["linestyle"] = "None"
+        ax.plot([d["x"] for d in r], [d["y"] for d in r], **kw)
+        for k in "xy":
+            _axes(ax, spec, k)
+        ax._ps_equal_limits = True   # ps.make_room leaves the limits: _open_equal sets them
+        ps.process_label(ax, pn["label"], loc="upper left")
+    return fig, axs[0], None
+
+
+KINDS["diag"] = diag
+
+
+def _open_equal(ps, axs, step=0.05):
+    """y = x panels: one range on every axis of every panel, from the data, opened both ways (5% of its span in
+    decades per step) until no legend or panel label covers a point."""
+    P = np.array([xy for ax in axs for ln in ax.get_lines()[1:] for xy in ln.get_xydata()], float)
+    lo, hi = float(np.nanmin(P)), float(np.nanmax(P))
+    fig = axs[0].figure
+    ps.layout(fig)   # measured at the final plot boxes
+    for i in range(40):
+        L, H = lo / (hi / lo) ** (0.04 + step * i), hi * (hi / lo) ** (0.04 + step * i)
+        for ax in axs:
+            ax.set_xlim(L, H); ax.set_ylim(L, H); ax.get_lines()[0].set_data([L, H], [L, H])
+        fig.canvas.draw()
+        R = fig.canvas.get_renderer()
+        if not any(ps._collides(ax, m, R) for ax in axs
+                   for m in (ax.get_legend(), getattr(ax, "_ps_label", None)) if m is not None):
+            return
+
+
+def _grow_top(ps, ax, step=0.1):
+    """Horizontal boxes (first group on top): the legend's room is a free band above the first group, opened in steps
+    of a tenth of a row until no box or whisker meets the legend."""
+    ps.layout(ax.figure)   # measured at the final plot box (ps.save lays out again, the box unchanged)
+    lo, hi = ax.get_ylim()   # inverted: lo the bottom (last group + 0.5), hi the top (-0.5)
+    for i in range(60):
+        ax.set_ylim(lo, hi - step * i)
+        ax.figure.canvas.draw()
+        R = ax.figure.canvas.get_renderer()
+        bb = ax.get_legend().get_window_extent(R)
+        # a box's whisker is a segment: its extent, not only its end points, must clear the legend
+        if not any(a.get_window_extent(R).overlaps(bb) for a in ax.get_lines() + [p for p in ax.patches
+                   if not getattr(p, "_ps_background", False)]):
+            return
 
 
 def draw(spec, out=None):
@@ -373,17 +500,29 @@ def draw(spec, out=None):
     recs = spec["records"]
     if isinstance(recs, str):
         recs = json.load(open(_path(recs)))
-    missing = {d["arm"] for d in recs} - set(spec["arms"])
+    missing = {d.get("arm") for d in recs} - set(spec["arms"]) - ({None} if spec["kind"] == "diag" else set())
     assert not missing, f"records of arms the spec does not style: {sorted(missing)}"   # nothing dropped silently
     fig, leg_ax, proc_ax = KINDS[spec["kind"]](ps, spec, recs)
-    ps.legend(leg_ax, spec.get("legend", "upper left"), **({"ncol": spec["ncol"]} if spec.get("ncol") else {}),
+    kw = dict(**({"ncol": spec["ncol"]} if spec.get("ncol") else {}),
               **({"fontsize": ps.LEGEND_MIN_PT} if spec.get("legend_pt") == "min" else {}))
+    auto = spec.get("legend") == "auto"
+    if auto:   # the plot box at its final size first (save's layout), so the legend's width check sees it
+        ps.layout(fig)
+    ps.legend(leg_ax, "upper left" if auto else spec.get("legend", "upper left"), **kw)
     if spec.get("process") and proc_ax is not None:
         ps.process_label(proc_ax, spec["process"], loc=spec.get("process_loc", "upper right"))
-        _legend_clear_of_label(ps, leg_ax, proc_ax, spec)
+        if not auto:
+            _legend_clear_of_label(ps, leg_ax, proc_ax, spec)
+    if auto:
+        assert spec.get("fit_top"), 'legend "auto" picks the corner by the fitted y span: it needs fit_top'
+        _legend_corner(ps, leg_ax, spec, kw)
     # a strip's legend names every arm; any other kind asks with "room": grow the y range until it clears the points
-    if spec.get("fit_top"):
-        _fit_top(leg_ax)
+    if spec["kind"] == "diag":
+        _open_equal(ps, fig.axes)
+    elif spec["kind"] == "box":
+        _grow_top(ps, leg_ax)
+    elif spec.get("fit_top"):
+        _fit_top(leg_ax, pad=spec.get("fit_pad", 0.1))
     elif spec["kind"] == "strip" or spec.get("room"):
         ps.make_room(leg_ax)
     _sum_margin(fig)

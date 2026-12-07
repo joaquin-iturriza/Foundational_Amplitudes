@@ -116,6 +116,42 @@ def test_ratio_limits_hold_every_bin():
     assert all(1 - w < p / t < 1 + w for m in arms for p, t in zip(m["pred"], m["truth"]))
     assert w <= 0.3 + 1e-12   # a small margin (1.15x, one digit up), not a blown-up frame
 
+def test_box_and_diag_legend_clear(tmp_path):
+    """interp_box / interp_scatter (catalog_case 2026-12-07): the box legend sits in a band above the first group,
+    clear of every box and whisker segment; the y = x panels share one x = y range holding every point."""
+    import tools.plot as tp
+    import plot_style as ps   # draw imports it inside: capture each figure from its save
+    rng = np.random.default_rng(1)
+    seen = {}
+    orig = ps.save
+
+    def grab(fig, base, *a, **k):
+        seen[os.path.basename(base)] = fig
+        return orig(fig, base, *a, **k)
+    ps.save = grab
+    try:
+        recs = [{"arm": a, "group": g, "y": float(v)} for a in ("q", "p") for g in range(3)
+                for v in 10 ** rng.normal(g * 0.3, 0.4, 30)]
+        tp.draw({"kind": "box", "arms": {"q": {"label": "quantum numbers"}, "p": {"label": "PDG ids", "color": "orange",
+                 "open": True}}, "records": recs, "groups": ["a", "b", "c"], "xscale": "log", "xlabel": "$m$",
+                 "legend": "upper right"}, str(tmp_path / "box"))
+        pts = [{"panel": i, "x": float(x), "y": float(x * 10 ** rng.normal(0, 0.2))} for i in range(3)
+               for x in 10 ** rng.normal(0, 0.5, 40)]
+        tp.draw({"kind": "diag", "arms": {}, "records": pts, "panels": [{"label": n} for n in "abc"],
+                 "point": {"label": "one process"}, "diag_label": "$y=x$", "xscale": "log", "yscale": "log",
+                 "xlabel": "$x$", "ylabel": "$y$", "legend": "lower right"}, str(tmp_path / "diag"))
+    finally:
+        ps.save = orig
+    ax = seen["box"].axes[0]
+    R = seen["box"].canvas.get_renderer()
+    bb = ax.get_legend().get_window_extent(R)
+    assert not any(l.get_window_extent(R).overlaps(bb) for l in ax.get_lines())
+    axs = seen["diag"].axes
+    lims = {tuple(np.round(a.get_xlim(), 9)) for a in axs} | {tuple(np.round(a.get_ylim(), 9)) for a in axs}
+    assert len(lims) == 1, lims
+    L, H = lims.pop()
+    assert all(L < d["x"] < H and L < d["y"] < H for d in pts)
+
 
 if __name__ == "__main__":
     import tempfile
@@ -123,4 +159,5 @@ if __name__ == "__main__":
     test_guard_replay()
     test_guard_edit(pathlib.Path(tempfile.mkdtemp()))
     test_kinds(pathlib.Path(tempfile.mkdtemp()))
+    test_box_and_diag_legend_clear(pathlib.Path(tempfile.mkdtemp()))
     print("ok")
