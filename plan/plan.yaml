@@ -31454,7 +31454,7 @@ entries:
       (the limits), at a 1.6x core cost. Next per the branch: each arm''s protocol-B pair (B, B_bulk from its stage-1 run,
       as step 26''s final_B), own design and review.'
   step_waits:
-    '28': FA-jeanzay-b98fa237 FA-jeanzay-fea9296d
+    '28': FA-jeanzay-7d295d72 FA-jeanzay-bc28e710
     '29': FA-jeanzay-5b1a41c4 FA-jeanzay-4edf5941
   handoff:
     state: '2026-12-07 ~04:30 CET, owner ae8462092720e671a closing at the context line. Step 29 design PASSED after one FIX
@@ -39737,7 +39737,7 @@ entries:
     '29': '2026-12-07T02:47:22+00:00'
     '31': '2026-12-04T17:55:25+00:00'
     '32': '2026-12-05T19:20:33+00:00'
-    '28': '2026-12-06T23:35:51+00:00'
+    '28': '2026-12-07T03:34:03+00:00'
     '30': '2026-12-06T22:30:51+00:00'
   ask: 'Scope: the KIT benchmark results we derive (our models'' errors and predictions on KIT''s test sets: analysis/kit_benchmark/data/**,
     the figure spec files) have been committed to trunk, and github.com/joaquin-iturriza/Foundational_Amplitudes is PUBLIC;
