@@ -1,0 +1,5 @@
+# plan loop_transfer_uudd step 40: the generation probe of recipes/ltu_eeddg_pools.yaml (standalone build the full run
+# reuses, pole certification, time per point), under its own name (<entry>__probe), so no target pool is written from it.
+sampling: {mode: mixture, virt_mixture: true}
+processes:
+  - {name: ee_ddg_nlo__probe, base: ee_ddg_nlo, sqrts: [25, 1000], n_train: 200, n_val: 50, n_test: 50}

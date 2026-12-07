@@ -1821,7 +1821,9 @@ PROCESSES = {
                    "m_finals": [0.0, 0.0, 0.0], "param_card_patches": {}},
     "ee_ddg_nlo": {"kind": "virt", "virt": True, "virt_base": "ee_ddg", "nfinal": 3,
                    "n_loops": 1, "alphas_power": 2, "pdg_ids": [11, -11, 1, -1, 21],
-                   "m_finals": [0.0, 0.0, 0.0], "param_card_patches": {}},
+                   "m_finals": [0.0, 0.0, 0.0], "param_card_patches": {},
+                   # plan loop_transfer_uudd step 40 (D844): its mixture pool is steered on its Born's tree standalone
+                   "born_tree": "v3_epem_ddxg"},
 }
 
 

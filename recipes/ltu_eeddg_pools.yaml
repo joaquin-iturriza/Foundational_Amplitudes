@@ -1,0 +1,8 @@
+# plan loop_transfer_uudd step 40 (D844 'We need to understand why nothing is transfering here in this example'): the
+# one-loop e+e- -> d d~ g pool (QCD virtual, V/B) that gives the one-loop 2 -> 2 parent ltu_pre_vb_L22 the soft- and
+# collinear-gluon one-loop structure of the target u u~ -> d d~ g, generated as that target's pool
+# (recipes/ltu_uuddg_pools.yaml): same window, sizes (D102), cuts and mixture (sampling.virt_mixture, steered on the
+# C++ tree standalone of its Born, born_tree v3_epem_ddxg), MadLoop on kept events only.
+sampling: {mode: mixture, virt_mixture: true}
+processes:
+  - {name: ee_ddg_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
