@@ -21,9 +21,9 @@ over the bins both fill with >= NMIN = 10 events, w the probe's 1000 evaluation 
 variance of the level-removed profile difference. Not debiased: subtracting the profiles' squared errors e_jb
 (52bcd9320) let noisy, sparsely filled candidates win with D2 down to -2.2 on the hard probes; undebiased, a
 candidate's own noise only raises its D2, so a closest match is never made of noise. e_jb is kept in the
-profiles; the noise floor (D2 of the truth on R1 against R2) says what D2 two samples of one shape reach. A = the probe's truth (t) or prediction (q) on its fit events R1 (up
-to 4000, disjoint from the evaluation events; prediction against truth: the profile of q - t against zero), B = a
-pretraining process on one half (A) of 8000 of its validation events. P_true = argmin_P D2(true, P), P_pred =
+profiles; the noise floor (D2 of the truth on R1 against R2) says what D2 two samples of one shape reach. A = the probe's truth (t) or prediction (q) on its fit events R1 (half
+of the events left after the evaluation events; prediction against truth: the profile of q - t against zero), B = a
+pretraining process on one half (A, even rows) of its whole validation pool (step 6). P_true = argmin_P D2(true, P), P_pred =
 argmin_P D2(pred, P). Replicate: the truth on R2 (disjoint from R1) against each candidate's other half; resolution =
 median |D2 - D2_replicate| over the truth's 10 closest; noise = D2 between the truth on R1 and on R2. Coverage: the
 share of the probe's events in bins both profiles fill. Copying: D2(pred, P_pred) < D2(true, P_pred) (below y = x).
@@ -43,7 +43,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
 
-N_EVAL, N_FIT, NBIN, NMIN = 1000, 4000, 20, 10
+N_EVAL, NBIN, NMIN = 1000, 20, 10
 SEED = 0
 ARMS = {"v4_qn": ("quantum numbers", "blue", "o"), "v4_pid": ("PDG ids", "orange", "s")}
 GROUP_LABEL = {"interp": "Daniel's relabels", "dan_new": "Daniel's new processes", "legs": "more legs",
@@ -108,11 +108,10 @@ def cover(A, B, w, nmin=NMIN):
     return float(np.mean((w * ok).sum(1) / w.sum(1)))
 
 
-def load_rows(path, rows=None, n=N_FIT, rng=None):
+def load_rows(path, rows=None):
+    """the pool's rows (all of them when rows is None): momenta (N, n, 4), |M|^2, n"""
     a = np.load(path, mmap_mode="r")
-    if rows is None:
-        rows = np.sort(rng.choice(len(a), min(n, len(a)), replace=False))
-    r = np.asarray(a[np.asarray(rows)])
+    r = np.asarray(a if rows is None else a[np.asarray(rows)])
     npart = (r.shape[1] - 1) // 5
     return r[:, :4 * npart].reshape(-1, npart, 4), r[:, -1], npart
 
@@ -152,7 +151,7 @@ def compute(a):
         if p is None:
             missing.append(name)
             continue
-        mom, amp, npart = load_rows(p, n=2 * N_FIT, rng=rng)
+        mom, amp, npart = load_rows(p)    # step 6: every validation event (2 x 4000 did not resolve the ranking)
         ok = amp > 0                       # ln|M|^2 needs |M|^2 > 0 (one-loop pools carry a few <= 0 events)
         if (~ok).any():
             dropped[name] = int((~ok).sum())
@@ -160,7 +159,7 @@ def compute(a):
         f = dimless(np.log(amp[ok]), s, npart)
         # two disjoint halves of the candidate's events: A is the measure, B its replicate (the ranking's resolution)
         raw.setdefault((npart, is_loop(name)), []).append((name, x[::2], f[::2], x[1::2], f[1::2]))
-    out = {"group": a.group, "n_eval": N_EVAL, "n_fit": N_FIT, "nbin": NBIN, "nmin": NMIN, "reads": reads,
+    out = {"group": a.group, "n_eval": N_EVAL, "nbin": NBIN, "nmin": NMIN, "reads": reads,
            "missing_candidate_pools": missing, "candidate_events_dropped_nonpositive": dropped, "classes": {},
            "probes": {}}
     scale, cand, edges = {}, {}, {}
@@ -184,7 +183,7 @@ def compute(a):
         perm = rng.permutation(len(prow))
         E = np.sort(perm[:N_EVAL])
         rest = perm[N_EVAL:]
-        R1, R2 = np.sort(rest[:min(N_FIT, len(rest) // 2)]), np.sort(rest[len(rest) // 2:][:N_FIT])
+        R1, R2 = np.sort(rest[:len(rest) // 2]), np.sort(rest[len(rest) // 2:])   # step 6: the whole fit split
         mom, amp, npart = load_rows(pool, rows=prow)
         k = (npart, is_loop(pr))
         if k not in cand:
@@ -195,7 +194,7 @@ def compute(a):
         logF = np.asarray(z0["logF"], np.float64) if len(z0["logF"]) else np.zeros(len(prow))
         t = np.asarray(z0["t"], np.float64) - logF
         R = R1                             # the measure on R1, its replicate on R2: always disjoint
-        rec = {"class": ckey(k), "n_events": len(prow), "pool": pool,
+        rec = {"class": ckey(k), "n_events": len(prow), "n_fit": [len(R1), len(R2)], "pool": pool,
                # the read's truth against the pool's |M|^2 at pool_row (float32 rounding of values ~10-50: ~1e-5)
                "align_max": float(np.max(np.abs(t - np.log(np.abs(amp)))))}
         ft = dimless(t, s, npart)
