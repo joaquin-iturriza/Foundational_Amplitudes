@@ -28626,6 +28626,7 @@ entries:
   - D790
   - D806
   - D786
+  - D828
   next:
     25: 'Write up in docs/results.tex the entry''s finished steps not yet there (from the entry''s findings, with % src/%
       claim lines, then the notes-editor review): protocol A from scratch and its input/arm attempts beyond sec:kit-deepest''s
@@ -29072,7 +29073,13 @@ entries:
       the asymptotic behaviour by the coefficients, so we don''t want the maitre extention to loops that we had, we want something
       a la R that handles loops.''; no decision on the fine-tune''s target'
     blocks: nothing
-    blocks_steps: &id001 []
+    blocks_steps: []
+    answered_at: '2026-12-07T08:35:35+00:00'
+    decision: D828
+    withdrawn_at: '2026-12-07T08:35:35+00:00'
+    withdrawn_why: 'D828 (''Yes, that''s perfect, move on with that then'') approves loop_r''s R-like loop target and its
+      transfer study, and D786 asks for the KIT tests at our final setup: running the t t~ fine-tuning test also on V/B -
+      U is how to make that work succeed within scope and budget (~1.5 GPU-h), tried, not asked (CLAUDE.md)'
   owner:
     agent: a92e29d30aefdabe2
     state: working
@@ -39977,25 +39984,6 @@ entries:
     '28': '2026-12-07T03:34:03+00:00'
     '30': '2026-12-07T08:24:11+00:00'
     '25': '2026-12-07T08:01:00+00:00'
-  ask: 'Scope: a second target for the t t~ fine-tuning test, and a new pretraining for it. KIT e+e- -> t t~ one-loop virtual,
-    fine-tuning test of the final setup (your ''rerun the kit tests with our final setup instead of maitre''): our fine-tune
-    from the pretraining with t t~ held out uses the target R and is level with the earlier models at the limits but 4.9x
-    worse in the bulk; an lr search on R is running to address the bulk. From scratch, the loop target V/B - U (the R-like
-    loop target of loop_r) brought the threshold error from 7.3 to 1.8e-5 and the 44.7 TeV error from 1.6 to 0.058, which
-    no lr does on R. Should the fine-tuning test also be done on V/B - U? The fine-tune keeps its parent''s target standardization,
-    so it needs a new held-out t t~ pretraining trained on V/B - U: about 1 GPU-h for the parent and 0.5 GPU-h for the fine-tune
-    on Jean Zay. Yes adds it beside the R result; no keeps the test on R only.'
-  waiting_since: '2026-12-07T08:17:44+00:00'
-  searched: site decisions --project FA (D746, D748, D786, D805, D828), plan show kit_benchmark (steps 28-31), docs/results.tex
-    sec:kit-heldout
-  ask_prior: 'finding 2026-12-07 (step 29 stage 1: T_U from scratch threshold 1.8e-5 vs slim R 7.26, Sudakov 0.058 vs 1.64)
-    and finding 2026-12-07 (step 30: R fine-tune core 9.4e-4 vs LLoCa scratch 1.9e-4, limits level). Decisions: D786 ''We
-    can investigate that, but first we need to rerun the kit tests with our final setup instead of maitre, to make sure we
-    are still doing good there''; D805 ''Okay, because we have shown with R that dividing out is better than enforcing the
-    asymptotic behaviour by the coefficients, so we don''t want the maitre extention to loops that we had, we want something
-    a la R that handles loops.''; no decision on the fine-tune''s target'
-  blocks: nothing
-  blocks_steps: *id001
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
@@ -81212,7 +81200,7 @@ entries:
       it's running or not. You must do it now, what do you not get?"; no earlier result (searched the plan for an lxplus checkout
       reset)
     blocks: catalog_case step 10 (the lr driver relaunch on lxplus); the CC part goes ahead
-    blocks_steps: &id002
+    blocks_steps: &id001
     - 10
   owner:
     agent: aa53f24d740e7e6ea
@@ -84519,7 +84507,7 @@ entries:
     it's running or not. You must do it now, what do you not get?"; no earlier result (searched the plan for an lxplus checkout
     reset)
   blocks: catalog_case step 10 (the lr driver relaunch on lxplus); the CC part goes ahead
-  blocks_steps: *id002
+  blocks_steps: *id001
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
@@ -89725,7 +89713,7 @@ entries:
       plan for a Jean Zay disk watch): the Jean Zay file quota hit 497,952 of 500,000 on 12-05 and every job failed with Errno
       122, now 448,458'
     blocks: nothing; without it a Jean Zay quota is seen only when jobs fail
-    blocks_steps: &id003 []
+    blocks_steps: &id002 []
   owner:
     agent: a712ae2f81c46383e
     state: closed
@@ -89777,7 +89765,7 @@ entries:
     plan for a Jean Zay disk watch): the Jean Zay file quota hit 497,952 of 500,000 on 12-05 and every job failed with Errno
     122, now 448,458'
   blocks: nothing; without it a Jean Zay quota is seen only when jobs fail
-  blocks_steps: *id003
+  blocks_steps: *id002
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
@@ -90133,7 +90121,7 @@ entries:
       decision on Z Z seed counts (searched site decisions --project FA); D854 ''you need to investigate kt and iterate to
       get something that works'' asks for the investigation, not seeds'
     blocks: only the 75 Z Z extra-seed runs (lr_m16z_*.txt @f07917f5f); the 120 runs of step 16 go without it
-    blocks_steps: &id004
+    blocks_steps: &id003
     - 18
   owner:
     agent: a4c170309d303dab7
@@ -93768,4 +93756,4 @@ entries:
     decision on Z Z seed counts (searched site decisions --project FA); D854 ''you need to investigate kt and iterate to get
     something that works'' asks for the investigation, not seeds'
   blocks: only the 75 Z Z extra-seed runs (lr_m16z_*.txt @f07917f5f); the 120 runs of step 16 go without it
-  blocks_steps: *id004
+  blocks_steps: *id003
