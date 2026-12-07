@@ -60080,6 +60080,9 @@ entries:
   - decision: D678
     clause: keeping only those a running job reads
     done: 53ef31855
+  - decision: D678
+    clause: supersedes D149's keep-predictions rule for them
+    none: 'rule clause: carried by the run_preds deletions of 2026-12-01 (FA-ccin2p3-d3d5ab67, FA-lxplus-6812c5aa)'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
