@@ -95457,3 +95457,6 @@ entries:
   - decision: D839
     clause: lr searches (MSE arm of loop_transfer_uudd
     done: 6b9a928f4
+  - decision: D854
+    clause: 'loop_r: investigate why the loop factor K fails on our pools and iterate on K until it works'
+    step: 14
