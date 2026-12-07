@@ -30,3 +30,9 @@ def test_procedure_words_refused(lab):
 
 def test_physics_labels_pass():
     assert warns(["from scratch", "fine-tuned", "quantum numbers", "particle IDs", r"$e^+e^-\to t\bar t$"]) == []
+
+
+@pytest.mark.parametrize("lab", [r"scratch, $\eta$, $B$ searched", "pretrained, search", "from law", "law"])
+def test_search_and_law_words_refused(lab):
+    # 2026-12-07, Joaquin: "I said I didn't care about the searches, why would you put it in the label?"
+    assert warns([lab, "from scratch"])

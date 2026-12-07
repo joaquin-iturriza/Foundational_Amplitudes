@@ -1402,7 +1402,7 @@ def plain_text(label: str) -> str:
 # our bookkeeping, never physics (CLAUDE.md: a figure's labels speak physics; Joaquin 2026-12-01 08:15: "'Nats'? Can you
 # explain to me how on earth are you even thinking about sending these figures?",
 # "best catalog model", "mapped event", "network floor"; 2026-12-01 08:24 "drop the 'pass the curve test' distinction")
-_BOOKKEEPING = re.compile(r"\b(?:nats?|floor|mapped|learned|probes?|curve test|best\b[\w\s]{0,20}\bmodel)\b", re.I)
+_BOOKKEEPING = re.compile(r"\b(?:nats?|floor|mapped|learned|probes?|searched|search|from law|law|curve test|best\b[\w\s]{0,20}\bmodel)\b", re.I)
 _AXIS_OK = {"events", "event", "training", "steps", "step", "epochs", "epoch", "samples", "data", "the", "and", "per"}
 
 

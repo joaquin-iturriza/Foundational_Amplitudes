@@ -107,12 +107,12 @@
 "scrvbsrch": {
 "color": "orange",
 "marker": "s",
-"label": "scratch, $\\eta$, $B$ searched"
+"label": "from scratch"
 },
 "ftLvbsrch": {
 "color": "purple",
 "marker": "P",
-"label": "pretrained, $\\eta$, $B$ searched"
+"label": "fine-tuned"
 }
 },
 "process": "$u\\bar u\\to d\\bar d g$, one loop",
