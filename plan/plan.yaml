@@ -79859,6 +79859,28 @@ entries:
       is (or should be) more complicated than that"; cost <- budget D824/D825: 2 evals x 0.3 h on CC''s interactive V100s
       (0.6 GPU-h), generation CPU only on CC (probe 15 min, full pool 0.5 h on 8 cores as measured for the target pool: 8
       min wall, 4.1 ms/point, 3 h limit as job_ltu_qcd_pools.sh), disk 12 MB'
+    fix_at: '2026-12-07T16:18:50+00:00'
+    fix: 'Generation part (iii) is sound (recipe @c95e7ba7a matches recipes/ltu_uuddg_pools.yaml in window, sizes, virt_mixture;
+      only process and born_tree differ; probe first; ~12 MB against 91 GB free on CC /sps). The FIX is on the zero-shot read
+      (i) and on one eval of (ii). (1) Measure blind to what it tests (check 2) and prior incomplete (check 5): med|ln(|V_pred|/|V_true|)|
+      compared with the best constant''s 0.628 counts an overall offset as missing structure. The child''s logged step-0 validation
+      is 2.446 in mu-MSE against about 1.00-1.06 for a constant (plan.yaml ~79727), which fits a level shift: the 2->2 parent''s
+      V/B scale applied to a 2->3 target. A fine-tune removes that shift in a few steps, so a zero-shot at or above 0.628
+      does not show that the parent ''carries nothing beyond a constant''. The project already splits zero-shot error into
+      level and shape (docs/results.tex ~1527-2069: level share, par:v4_loop_levels, par:v4_tree_shape), and the prior field
+      omits this work. Fix: read the parent with its best constant shift, med|ln(V_pred/V_true) - med ln(V_pred/V_true)|,
+      against 0.628 (the constant, which is already best-shifted). Keep the raw med|ln| and the level share beside it, and
+      cite that prior. (2) No spread for the one comparison the outcome rests on (check 3): zero-shot against 0.628 is one
+      deterministic read, and no noise was measured for it. Fix: a paired bootstrap over the 5000 test events of (parent shape
+      read minus the constant''s read), its 2.5-97.5% interval as the band. Yes is ''below beyond the band'', no is ''at or
+      above''. The second condition, ''soft-decile rise partly present'', needs a number with its source, e.g. the fraction
+      of the true soft-decile rise (3.49 against 1.65-1.81) that the zero-shot profile reproduces, or drop it. (3) Extra job
+      (check 0): the second GPU eval, eval_delta of ltu_pre_vb_L22 for its per-process test errors, is not needed. Its final
+      post-sigma model''s test predictions already exist (sigma_stage/preds_test.npz, 25000 rows with process_id; the HETEROSC
+      final model per D276), and a per-process median needs no pool_row. Compute (ii)''s per-process med|ln| from that file
+      in a CPU job, or say what that eval reads that the file lacks. Everything else holds: the zero-shot path @f2f4f53b9
+      loads the parent as init_model did and self-checks against the logged 2.446273; the 0.628, 0.364 and 0.657 controls
+      are in data/uuddg_read.json; the curve criteria come from FA CLAUDE.md; the cost is under D824/D825.'
   step_waits:
     '30': step 31's zero-shot and parent read
     '31': 'the next owner: hand-off at the context limit (a27de999f4f4fe273, 2026-12-06)'
