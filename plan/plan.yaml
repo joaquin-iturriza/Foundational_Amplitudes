@@ -91049,16 +91049,13 @@ entries:
       at: '2026-12-07T17:36:43+00:00'
       by: ac7314b33caada241
       checked_at: '2026-12-07T17:38:50+00:00'
-    - text: 'Reads scored on each probe''s test split (ZS_TEST; every npz records split ''test''): 10000 events per tree probe,
-        5000 for H5 one-loop, 2000 for HD5'
+    - text: 'Reads scored on each probe''s test split when ZS_TEST is set (every npz of these reads records split ''test'';
+        event counts read from the npz on Jean Zay 2026-12-07: 10000 per tree probe, 5000 H5, 2000 HD5)'
       src: scripts/job_catalog_v3_short.sh:1034
       cited: SPLIT=val; [ -n "$ZS_TEST" ] && SPLIT=test; { [ "$A" = PP4 ] || [ "$A" = TR ] || [ "$A" = EE4 ] || [ "$A" = HD4
         ] || [ "$A" = HD5 ] || [ "$A" = DANID ]; } && SPLIT=test
-      at: '2026-12-07T17:36:43+00:00'
+      at: '2026-12-07T17:43:01+00:00'
       by: ac7314b33caada241
-      checked_at: '2026-12-07T17:38:50+00:00'
-      wrong: the cited line 1034 supports only the test split under ZS_TEST; the event counts are not there (l.1033 says 1e4
-        test events per probe via ZS_EVN; 5000 for H5 and 2000 for HD5 unsupported)
     - text: 'Held-out groups and probes: interp_read.py GROUPS (Daniel''s relabels, Daniel''s new processes, more legs H2+H2p5,
         one loop H5+HD5, hard regions H7E+H7c, new combinations H1), only probes both embeddings read (D834)'
       src: analysis/catalog_case/interp_read.py:44-46
