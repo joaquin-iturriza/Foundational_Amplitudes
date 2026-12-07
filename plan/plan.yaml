@@ -82354,6 +82354,15 @@ entries:
       actual start on Jean Zay: next compare the parent file CC vs lxplus vs the JZ original''s hash, and the JZ run''s step
       0 on GPU vs CPU. The worker''s rerun FA-ccin2p3-f683c296 (result_path=null) repeats this read; its step 0 should match
       1.060.'
+  - at: '2026-12-07T18:41:10+00:00'
+    text: '2026-12-07 (owner a0b3886b15aade7df): step 40 training design PASSED on the second review (first FIX: wait on step
+      31''s step-0 diagnosis, step rate from TF32-off, disk). Configs @9283eb63a: recipes/ltu_mk_L22ddg.yaml, sweep/sweep_config_ltu_pre_vb_L22ddg.yaml
+      (L22 + ee_ddg_nlo, masks pinned false, TF32 off), sweep/sweep_config_ltumk_shstd_ftLddgvbmsesrch_uubar_ddbarg_qcdborn_nlo_d4-d6.yaml
+      (gen_ltu_uuddg.sh --mse-search --parent-ddg). Stage A: parent on Jean Zay V100 (site pick --allow-jeanzay: done ~5 h
+      vs CC first start ~16 h); ee_ddg_nlo pool copied CC->JZ and a CPU launch check first. Stage B (fine-tunes) waits on
+      step 31. Reviewer''s correction: the 30 GPU-h line is crossed at ~1.18 s/step of the parent (21 h x 3600 / 64000), not
+      2.9; worst case ~33 GPU-h, under D844''s 100. Wall target recorded 7 h (estimate, corrected from the parent''s first
+      validations).'
   handoff:
     state: '2026-12-07 ~20:45 CET (owner ab3009eb8f384741d, closing near 200k on the main session''s ask). Step 32 (corner
       plot, D876) DONE and sent: analysis/loop_transfer_uudd/stu_corner.py @2b09cd04c, data/stu_corner.npz+json (committed),
