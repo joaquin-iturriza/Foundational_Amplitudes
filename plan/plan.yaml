@@ -74413,6 +74413,9 @@ entries:
   - decision: D747
     clause: L-GATr slim) on Z+4g under the current config defaults (D737
     done: 1b635e77c
+  - decision: D747
+    clause: centred on each network's best lr from the earlier search
+    done: 1b635e77c
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
