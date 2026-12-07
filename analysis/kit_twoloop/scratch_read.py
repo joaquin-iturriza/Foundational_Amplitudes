@@ -102,7 +102,7 @@ def plot():
 ARMS = {"scr": {"label": "from scratch", "color": "grey", "marker": "o"},
         "ftT": {"label": "fine-tuned, tree parent", "color": "blue", "marker": "s"},
         "ftTL": {"label": "fine-tuned, tree + one-loop parent", "color": "vermillion", "marker": "D"},
-        "ftTLL": {"label": "fine-tuned, + other two-loop parent", "color": "green", "marker": "^"}}
+        "ftTLL": {"label": "fine-tuned, tree + 1- + 2-loop parent", "color": "green", "marker": "^"}}
 DODGE = {"scr": 0.92, "ftT": 0.97, "ftTL": 1.03, "ftTLL": 1.08}   # x offsets so the bars of one D do not overlap
 
 
