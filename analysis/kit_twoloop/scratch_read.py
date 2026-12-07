@@ -350,6 +350,12 @@ def largest():
     return {(p, a): v for (p, a, D), v in C.items() if D == Dmax[p]}, Dmax
 
 
+def zz_dir(d):
+    """The $SCRATCH dir holding run d's eval-only reads: u u~ g g's are re-read on the whole 20000-event bulk_test in
+    zz_delta_full (the first reads scored 10000, the inherited data.eval_subsample)."""
+    return "zz_delta_full" if "_uugg_" in d else "zz_delta"
+
+
 def perevent():
     """Per-event raw_pred, raw_truth and pool_row of every run of largest(), read on Jean Zay (its $SCRATCH/zz_delta),
     saved to NPZ (gitignored: KIT values, D809)."""
@@ -358,7 +364,7 @@ def perevent():
     from analysis.common.readers import site_python
     L, _ = largest()
     dirs = sorted(d for v in L.values() for d in v.values())
-    got = site_python(PEREV, [f"$SCRATCH/zz_delta/{d}" for d in dirs], "PEREV", site="jeanzay", timeout=900, job=True)   # a CPU job, not the login node: the first call submits, a later one reads
+    got = site_python(PEREV, [f"$SCRATCH/{zz_dir(d)}/{d}" for d in dirs], "PEREV", site="jeanzay", timeout=900, job=True)   # a CPU job, not the login node: the first call submits, a later one reads
     have = {}
     for d, b in got.items():
         z = np.load(io.BytesIO(base64.b64decode(b)))
