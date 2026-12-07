@@ -90951,6 +90951,7 @@ entries:
     '3': step 5 (binned check), then design re-recorded and reviewer a033035f21c160944
     '6': detach mimic_step6cov_check (CC CPU job 66212238, code 6cbba6bd7; 66212029 at 78a21139b predates the repo review's
       coverage fix)
+    '7': detach mimic_step7_bins (CC CPU jobs 66212854 nbin 5, 66212857 nbin 10, 66212859 nbin 20 per-observable; code e9fd71110)
   targets:
   - batch: smoke
     wall_h: 1.0
@@ -91807,6 +91808,7 @@ entries:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
     '6': '2026-12-07T21:31:51+00:00'
+    '7': '2026-12-07T21:54:19+00:00'
   links:
   - decision: D716
     clause: 'extrap_explain: the 3 W-plus-b probes wait for the relabel'
