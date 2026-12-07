@@ -296,16 +296,16 @@ def role_rows(name, role, n_events):
 
 
 # the closed-form two-loop U (loop_factor.u2_*, plan kit_twoloop_data step 12) of each two-loop target, from the file's
-# own per-event keys: t t~ from beta and cos theta, u u~ g g from H1; g g -> H H has none (U2 = 0)
+# own per-event keys: t t~ from beta and cos theta, u u~ g g from H1 and the momenta; g g -> H H has none (U2 = 0)
 U2_KEYS = {("ho_gg_tt", "vb2"): ("singular_var", "cos_theta"), ("ho_uu_tt", "vb2"): ("singular_var", "cos_theta"),
-           ("ho_ee_uugg", "vb2"): ("H1",)}
+           ("ho_ee_uugg", "vb2"): ("H1", "momenta")}
 
 
 def u2_of_group(stem, target, g):
     """U2 per event of one HDF5 group (or slice dict) of a two-loop file, in the target's ratio units."""
     from loop_factor import u2_tt, u2_uugg
     if stem == "ho_ee_uugg":
-        return u2_uugg(np.asarray(g["H1"][:], np.float64))
+        return u2_uugg(np.asarray(g["H1"][:], np.float64), np.asarray(g["momenta"][:], np.float64))
     return u2_tt(np.asarray(g["singular_var"][:], np.float64), np.asarray(g["cos_theta"][:], np.float64),
                  "gg" if stem == "ho_gg_tt" else "qq")
 

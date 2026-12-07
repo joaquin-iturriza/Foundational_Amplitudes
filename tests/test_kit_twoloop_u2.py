@@ -6,7 +6,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from loop_factor import CA, CF, u2_tt  # noqa: E402
+from loop_factor import CA, CF, u2_tt, u2_uugg  # noqa: E402
+import loop_factor as lf  # noqa: E402
 
 
 def test_coulomb_limit():
@@ -16,6 +17,39 @@ def test_coulomb_limit():
         assert np.allclose(lead, fd2 * np.pi ** 2 / 48, rtol=2e-4), (ini, lead)
 
 
+def _uugg(t, Eg5=None):
+    """e+ e- u u~ g g at sqrt s = 1000: u, u~, P in a Mercedes star, P split into gluons z = 0.3 / 0.7 at opening
+    angle t (or gluon 5 of energy Eg5 along a fixed generic direction)."""
+    def v(E, th, ph=0.0):
+        return E * np.array([1, np.sin(th) * np.cos(ph), np.sin(th) * np.sin(ph), np.cos(th)])
+    p = [np.array([500, 0, 0, 500.0]), np.array([500, 0, 0, -500.0]), v(1000 / 3, 0.0), v(1000 / 3, 2 * np.pi / 3)]
+    E, th = 1000 / 3, 4 * np.pi / 3
+    if Eg5 is None:
+        p += [v(0.3 * E, th + 0.7 * t, 0.2), v(0.7 * E, th - 0.3 * t, 0.2)]
+    else:
+        p += [v(E, th), v(Eg5, 1.1, 0.7)]
+    return np.array(p)[None]
+
+
+def test_uugg_limits():
+    """U2 - H1^2/2 takes the collinear g -> g g form as the gluons close up and the soft form as gluon 5 softens,
+    and does not depend on which gluon is called 4."""
+    s = 1e6
+    for t in (1e-4, 1e-6):
+        p = _uugg(t)
+        E = p[0, :, 0]
+        L = np.log(2 * lf._dot(p[0, 4], p[0, 5]) / s)
+        ref = lf.KAP ** 2 * lf._u2_coll(L, E[4] / (E[4] + E[5]), E[5] / (E[4] + E[5]), False)
+        assert abs(u2_uugg(0.0, p)[0] / ref - 1) < 1e-3, (t, u2_uugg(0.0, p), ref)
+        assert np.isclose(u2_uugg(2.0, p[:, [0, 1, 2, 3, 5, 4]])[0], u2_uugg(2.0, p)[0], rtol=1e-12)
+    for Eg in (1e-3, 1e-5):
+        p = _uugg(None, Eg)
+        S = lambda i, j: 2 * lf._dot(p[np.arange(1), i], p[np.arange(1), j]) / s
+        ref = lf.KAP ** 2 * lf._u2_soft(S, np.array([5]), np.array([4]))
+        assert abs(u2_uugg(0.0, p)[0] / ref[0] - 1) < 1e-3, (Eg, u2_uugg(0.0, p), ref)
+
+
 if __name__ == "__main__":
     test_coulomb_limit()
+    test_uugg_limits()
     print("ok")
