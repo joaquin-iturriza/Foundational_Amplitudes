@@ -194,14 +194,14 @@ def transfer(key="med_abs_ln"):
     arms = {a: dict(st, key=True) for a, st in ARMS.items() if any(r["arm"] == a for r in recs)}   # each arm's points joined, as the one-loop study's
     med = key == "med_abs_ln"
     arms["floor"] = {"label": "MC error of the true values" if med else FLOOR_LABEL, "color": "grey", "marker": "",
-                     "line": ":"}   # its formula in the caption
+                     "line": ":", "key": True}   # its formula in the caption; key: named in the legend of the q q~ panel
     name = FIGNAME[key]
     spec = {"kind": "panels", "room": True, "out": os.path.join(OUT, name), "records": recs, "xscale": "log",
             "yscale": "log", "xlabel": r"$D_{\rm train}$", "ylabel": YLAB[key],
             "panels": [{"label": lab} for p, lab in PROC], "legend_panel": 3, "legend": "upper right",
             "panel_loc": "lower left", "arms": arms, "ncols": 2}   # 4 panels: 2x2 (figure-style)
-    if not med:   # g g -> H H readable (Joaquin 2026-12-07): each panel's y range its own, the legend in the empty q q~ corner
-        spec.update(sharey=False, legend_panel=2, panels=[{"label": lab, "ylabel": YLAB[key]} for p, lab in PROC])
+    # g g -> H H readable (Joaquin 2026-12-07, cold read): each panel's y range its own, the legend in the empty q q~ corner
+    spec.update(sharey=False, legend_panel=2, panels=[{"label": lab, "ylabel": YLAB[key]} for p, lab in PROC])
     path = os.path.join(OUT, name + ".spec.json")
     json.dump(spec, open(path, "w"), indent=1)
     ns = {p: sorted({n for (q, _, _), v in N.items() if q == p for n in v.values()}) for p in STEM}
@@ -237,7 +237,7 @@ def caption_transfer(f):
     tg = "; ".join(f"{PLAIN[p]} at D_train = {', '.join(map(str, f['D'][p]))} ({n[p]} test events scored per run)"
                    for p, _ in PROC)
     q = "Median of |ln(|M|^2_pred/|M|^2_true)|" if med else "MSE(ln|M|^2) = mean_i ln^2(|M|^2_pred,i/|M|^2_true,i)"
-    lay = "" if med else (" Each panel has its own y range; the legend sits in the q q~ -> t t~ panel.")
+    lay = " Each panel has its own y range; the legend sits in the q q~ -> t t~ panel."
     fl = ("Dotted line \"MC error of the true values\" (g g -> H H): med_i|ln|1+epsilon_i z_i||" if med else
           f"Dotted line \"{FLOOR_LABEL}\" (g g -> H H): E_i[ln^2|1+epsilon_i z_i|]")
     return (f"{q} on KIT's bulk test events against D_train, the number of two-loop "
@@ -252,7 +252,9 @@ def caption_transfer(f):
             f"{legend_text()} {fl}, epsilon_i the relative MC error KIT quotes for test point i and z_i a standard "
             f"normal draw, the error a perfect model would show against KIT's noisy values. In g g -> H H every arm sits "
             f"{f['above'][0]:.1f} to {f['above'][1]:.1f} times above that line at every D_train, so KIT's Monte Carlo "
-            f"uncertainty on the true values alone produces most of the error and no arm can improve much there. {CHANGE}")
+            f"uncertainty on the true values alone produces most of the error and no arm can improve much there. {CHANGE}"
+            + (" Second change: each panel now has its own y range (all four shared one before, which flattened g g -> H H), "
+               "and the legend moved from the g g -> H H panel to the q q~ -> t t~ panel." if med else ""))
 
 
 PEREV = r"""
