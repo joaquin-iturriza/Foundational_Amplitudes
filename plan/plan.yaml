@@ -31519,6 +31519,18 @@ entries:
       the same bulk cost against their own scratch (2.0x / 2.8x) but beat the Maitre ft. Next per the design''s NO branch:
       the fine-tune lr''s 8-trial lr-only DyHPO search for t t~, then read again. The log-MSE stratum pooling is an inline
       computation, not yet a committed tool.'
+  - at: '2026-12-07T08:18:21+00:00'
+    text: '2026-12-07 ~11:00 step 30 log-MSE re-read from a committed tool (main session point 1): tools/kit_zoom.py @b65c24a2e
+      collect now keeps every KIT hard_test stratum''s measures (re-collect ccj_870f94bf5476 -> rerun_final/kit_zoom_final_ft_tt.json;
+      the earlier collection kept as kit_zoom_final_ft_tt_prestrata.json) and ''kept'' reads them against kept evaluate.py
+      scores: python3 tools/kit_zoom.py kept --arm analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ft_tt.json#ft_heldout_final
+      --ref analysis/kit_benchmark/data/kit_fig_A_hpo_ftsearch.json#kit_A_ft_ee_tt_virt_finite_n100000_t1831_hpo_ftr5own_search
+      (-> rerun_final/finalft_tt_vs_hp1986_logmse.log). Log-MSE (log10) final ft vs hp1986: bulk 4.26e-7 vs 2.76e-8 (15.4,
+      bar 2.32: WORSE); threshold beta 1e-4..1e-3 8.40 vs 7.68 (1.09), 1e-3..1e-2 3.63 vs 3.16 (1.15), 1e-2..0.1 0.84 vs 0.612
+      (1.37), 0.1..0.2 0.0351 vs 0.0084 (4.18); Sudakov 1.74-5 TeV 0.0768 vs 0.306 (0.25), 5-15 TeV 1.87 vs 1.70 (1.10), 15-50
+      TeV 5.11 vs 2.78 (1.84): limits level (bar 9.95). Threshold values equal the inline pooling; the Sudakov ones replace
+      its approximate 0.162 / 2.30 / 5.17. Verdict unchanged (NO in the bulk). Step 32 design (lr-only search on R) recorded
+      and sent to the design reviewer; T_U fine-tune asked to Joaquin as a scope question.'
   step_waits:
     '30': FA-jeanzay-ebdcda8d
     '31': FA-jeanzay-cd779dea FA-jeanzay-df06be04 FA-jeanzay-5877c1b8 FA-jeanzay-467542e4
