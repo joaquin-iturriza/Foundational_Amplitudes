@@ -76,5 +76,55 @@ def read():
     print("STUCORNER", base64.b64encode(buf.getvalue()).decode())
 
 
+def plot():
+    # plot.py cannot: a corner grid (the lower triangle of a 5x5, every pair of variables), one file
+    import plot_style as ps
+    z = np.load(NPZ)
+    names = list(LAB)
+    cols = dict(zip(names, [ps.C.sky, ps.C.blue, ps.C.green, ps.C.orange, ps.C.purple, "black"]))
+    data = {k: np.c_[np.sqrt(z[k][:, 0]), z[k][:, 1], z[k][:, 2], z[k][:, 3], z[k][:, 3] - z[k][:, 4]].astype(float)
+            for k in names}
+    lab = [r"$\sqrt{\hat s}$ [GeV]", r"$t/\hat s$", r"$u/\hat s$", r"$V/B$", r"$V/B-U$"]
+    dvar = [r"\sqrt{\hat s}", r"(t/\hat s)", r"(u/\hat s)", r"(V/B)", r"(V/B-U)"]
+    nv = len(lab)
+    fig, axs = ps.figure(nv, nv)
+    fig._ps_scaled = True   # read on screen as one grid, as rung_grid.py
+    lo = [min(data[k][:, j].min() for k in names) for j in range(nv)]
+    hi = [max(data[k][:, j].max() for k in names) for j in range(nv)]
+    for i in range(nv):
+        for j in range(nv):
+            ax = axs[i][j]
+            if j > i:
+                ax.remove()   # the corner's upper triangle
+                continue
+            for k in names:
+                x = data[k][:, j]
+                if i == j:
+                    ax.hist(x, bins=np.linspace(lo[j], hi[j], 41), density=True, histtype="step", color=cols[k],
+                            label=LAB[k])
+                else:
+                    ax.scatter(x, data[k][:, i], s=1, alpha=0.3, color=cols[k], rasterized=True, linewidths=0)
+            ax.set_xlim(lo[j], hi[j])
+            ax.set_xlabel(lab[j])
+            if i == j:
+                ax.set_yscale("log")
+                ax.set_ylabel(r"$(1/N)\,dN/d" + dvar[j] + "$")
+            else:
+                ax.set_ylim(lo[i], hi[i])
+                ax.set_ylabel(lab[i])
+    ps.legend(axs[0][0], "upper left")
+    # the numbers beside the figure: per pool median and 5-95% of V/B and V/B - U, and the target's share inside the
+    # 2->2 pools' joint range (min to max over the five parent pools) of each
+    summ = {k: {lab[c]: [float(np.quantile(data[k][:, c], q)) for q in (0.05, 0.5, 0.95)] for c in (3, 4)} for k in names}
+    par, tgt = names[:-1], data[names[-1]]
+    for c in (3, 4):
+        a, b = min(data[k][:, c].min() for k in par), max(data[k][:, c].max() for k in par)
+        summ["target_inside_parent_range"] = summ.get("target_inside_parent_range", {}) | \
+            {lab[c]: [a, b, float(np.mean((tgt[:, c] >= a) & (tgt[:, c] <= b)))]}
+    json.dump(summ, open(os.path.join(HERE, "data", "stu_corner.json"), "w"), indent=1)
+    print(json.dumps(summ, indent=1))
+    ps.save(fig, os.path.join(HERE, "figs_uuddg", "uuddg_stu_corner"))
+
+
 if __name__ == "__main__":
-    {"read": read}[sys.argv[1]]()
+    {"read": read, "plot": plot}[sys.argv[1]]()
