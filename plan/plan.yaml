@@ -85410,6 +85410,10 @@ entries:
       to STORE with scripts/archive_runs.sh'
     none: 'done: WORK archive before the 2026-12-03 14:15 re-placement (catalog_case finding ''after the WORK archive (D750)'');
       further families FA-jeanzay-f52f79b4/-b5d3c771 2026-12-06'
+  - decision: D750
+    clause: and scripts/prune_site.sh jeanzay
+    none: 'done: WORK archive before the 2026-12-03 14:15 re-placement (catalog_case finding ''after the WORK archive (D750)'');
+      further families FA-jeanzay-f52f79b4/-b5d3c771 2026-12-06'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
