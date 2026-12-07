@@ -81442,6 +81442,10 @@ entries:
     clause: 'loop_transfer_uudd: Michael Kraemer''s setup (backups/mk_loop_targets/mk_storyline_2026-12-01.txt)'
     none: 'ran: smokes 2026-12-01, step 5 read of all 60 cells at 3 seeds (finding 2026-12-03 01:26), then rerun under D746
       (4040115ee)'
+  - decision: D702
+    clause: ~122 GPU-h
+    none: 'ran: smokes 2026-12-01, step 5 read of all 60 cells at 3 seeds (finding 2026-12-03 01:26), then rerun under D746
+      (4040115ee)'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
