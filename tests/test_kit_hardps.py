@@ -245,6 +245,7 @@ def section2_float64(d, tmp):
     real = datagen.ensure_split_set
     deep_path = os.path.join(tmp, "deep_test.npy")
     np.save(deep_path, deep)
+    np.save(deep_path[:-len(".npy")] + ".alphas.npy", np.full(deep.shape[0], 0.118))   # the sidecar every pool carries
 
     def split(specs, role, seed, dest_dir=None, require_cache=False):
         return {"kit_ee_uug__me2": deep_path} if role == "test" else real(specs, role=role, seed=seed,
@@ -347,6 +348,7 @@ def section3_predict(d, tmp):
     from tools import kit_hardps as kh
     pool = os.path.join(tmp, "own_test.npy")
     np.save(pool, kh.stratum_rows("ee_uug", "me2", "bulk_test", "bulk")[:200])
+    np.save(pool[:-len(".npy")] + ".alphas.npy", np.full(200, 0.118))   # the sidecar every pool carries
     exp, loader = rebuild(run, "test", pool, 200)
     with torch.no_grad():
         pr, tr, _ = exp._collect_predictions(loader)
