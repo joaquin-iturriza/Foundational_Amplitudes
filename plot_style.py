@@ -315,7 +315,9 @@ def layout(fig, max_iter: int = 3) -> None:
         B[nrows - 1] = max(B[nrows - 1], SPINE_PAD_IN) + pad[2]
         T[0] = max(T[0], SPINE_PAD_IN) + pad[3]
         col_w = [L[c] + PLOT_W_IN + R[c] for c in range(ncols)]
-        row_h = [B[r] + PLOT_H_IN + T[r] for r in range(nrows)]
+        hm = {ax: PLOT_H_IN * getattr(ax, "_ps_h_mult", 1.0) for ax in axes}   # a box plot's taller plot, one row per group
+        rh = [max(hm[a] for a in axes if row_of[a] == r) for r in range(nrows)]
+        row_h = [B[r] + rh[r] + T[r] for r in range(nrows)]
         W = sum(col_w) + COL_GAP_IN * (ncols - 1)
         H = sum(row_h) + ROW_GAP_IN * (nrows - 1) + leg_h
         if not (0.5 < W < 40 and 0.5 < H < 40):
@@ -329,7 +331,7 @@ def layout(fig, max_iter: int = 3) -> None:
             c, rw = col_of[ax], row_of[ax]
             x0 = x_off[c] + L[c]
             y0 = H - top_leg - (y_off[rw] + row_h[rw]) + B[rw]
-            ax.set_position([x0 / W, y0 / H, PLOT_W_IN / W, PLOT_H_IN / H])
+            ax.set_position([x0 / W, y0 / H, PLOT_W_IN / W, hm[ax] / H])
             # Colourbars ride alongside in their allocated strip.
             cx = x0 + PLOT_W_IN + CBAR_GAP_IN
             # Below this axes' OWN x tick labels and xlabel, not below its box -- otherwise
@@ -1558,8 +1560,8 @@ def _warn_if_squeezed(fig, base: str) -> None:
         boxes = [(ax, ax.get_window_extent().transformed(inv))
                  for ax in _data_axes(fig) if not _is_3d(ax)]
         if boxes:
-            bad = [b for _, b in boxes
-                   if abs(b.width - PLOT_W_IN) > 0.02 or abs(b.height - PLOT_H_IN) > 0.02]
+            bad = [b for a, b in boxes
+                   if abs(b.width - PLOT_W_IN) > 0.02 or abs(b.height - PLOT_H_IN * getattr(a, "_ps_h_mult", 1.0)) > 0.02]
             if bad:
                 ws = f"{min(b.width for b in bad):.2f}-{max(b.width for b in bad):.2f}"
                 hs = f"{min(b.height for b in bad):.2f}-{max(b.height for b in bad):.2f}"

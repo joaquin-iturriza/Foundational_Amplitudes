@@ -31,7 +31,7 @@ kind "diag": y = x scatters, one panel per group, two columns (figure-style: nev
 kind "box": horizontal box plots of each arm per group, groups top to bottom in spec "groups" (their labels the y
   ticks), the arms side by side within a group; records {arm, group (index), y}; box = quartiles, middle line the
   median, whiskers the smallest and largest value (every value inside them: nothing drawn as an outlier); keys xlabel,
-  xscale, xlim, height.
+  xscale, xlim, height, row_in (inches per group row, the plot box grows for it).
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
 kind "panels": one row of panels sharing y, records {panel, arm, x, y}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel}], panel_loc,
@@ -443,6 +443,7 @@ def box(ps, spec, recs):
     ax.set_yticks(range(len(G)))
     ax.set_yticklabels(G)
     ax.set_ylim(len(G) - 0.5, -0.5)
+    ax._ps_h_mult = max(1.0, spec.get("row_in", 0) * len(G) / ps.PLOT_H_IN)   # row_in: inches per group row
     ax._ps_equal_limits = True   # ps.make_room leaves the group rows: the legend's room is a band above the first group (_grow_top)
     ax.tick_params(axis="y", which="both", length=0)
     _axes(ax, spec, "x")
@@ -547,6 +548,20 @@ def _sum_margin(fig, px=6):
             bb = lab.get_window_extent(fig.canvas.get_renderer())
             ax.annotate(".", xy=(0, 0.5), xycoords="axes fraction", textcoords="offset pixels", alpha=0,
                         xytext=(bb.x0 - ax.get_window_extent().x0 - px, 0), annotation_clip=False)
+        # mathtext ink also passes the reported extent of a y label's ends and of the widest y tick label (fresh
+        # reader, 2026-12-07: the PDG subscript and "new combinations" cut): invisible marks px beyond them
+        R_ = fig.canvas.get_renderer()
+        ab = ax.get_window_extent()
+        if ax.yaxis.label.get_text():
+            lb = ax.yaxis.label.get_window_extent(R_)
+            for yy in (lb.y0 - px, lb.y1 + px):
+                ax.annotate(".", xy=(0, 0), xycoords="axes fraction", textcoords="offset pixels", alpha=0,
+                            xytext=(lb.x0 - ab.x0, yy - ab.y0), annotation_clip=False)
+        tl = [t.label1.get_window_extent(R_).x0 for t in ax.yaxis.get_major_ticks()
+              if t.label1.get_visible() and t.label1.get_text()]
+        if tl:
+            ax.annotate(".", xy=(0, 0.5), xycoords="axes fraction", textcoords="offset pixels", alpha=0,
+                        xytext=(min(tl) - ab.x0 - px, 0), annotation_clip=False)
         # an x tick label near the right end (10^0 at 0.15 decade from it, delta_uugg 2026-12-07) overhung the
         # canvas by a pixel the layout did not pay for: the same invisible mark past its right end
         lo, hi = sorted(ax.get_xlim())
