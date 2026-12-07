@@ -60068,6 +60068,9 @@ entries:
   - decision: D676
     clause: and the tmp/zz_catft_* scratch dirs once no open work reads them
     step: 8
+  - decision: D676
+    clause: 'cc_disk: delete on CC the runs_from_lxplus copy once copied back to lxplus and verified'
+    step: 8
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
