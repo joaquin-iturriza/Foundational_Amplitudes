@@ -66,6 +66,13 @@ STEPS["20s"] = (("uubar_Zg_nlo",), {"vbslo": []})
 # step 16's Z Z extra seeds (2 SE 0.51 at 3 seeds cannot resolve the proxy's ~0.37): both arms and their V/B control
 # at seeds 45-49, so every added seed is a (D, seed) pair
 STEPS["16z"] = (("uubar_ZZ_nlo",), {"vb": [], "vbsu": SU, "vbsl": SL})
+# step 22 (plan loop_r step 16, Joaquin 2026-12-07: "Why would U leave the single logs out?"): V/B - U_full, U_full = step
+# 16's U plus the I-operator's single logs at mu^2 = s_hat (loop_factor single_logs), at the V/B bests, d4-d8, against
+# step 16's V/B - U runs (same lines but the flag)
+SUF = SU + ["data.target_loop_factor_single_logs=true"]
+# (u u~ -> Z Z not run: its only massless coloured pair is the beams, s_12 = s_hat, so U_sl = 0 and the target is step 16's)
+STEPS["22"] = (("uubar_ddbar_qcdborn_nlo",), {"vbsuf": SUF})
+STEPS["22s"] = (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), {"vbsuf": SUF})
 EXCL = set()   # (step, arm, process) not run
 
 
@@ -164,7 +171,7 @@ a = ap.parse_args()
 procs, arms = STEPS[a.step]
 os.makedirs(a.out, exist_ok=True)
 n = 0
-BEST_SRC = {"3": lambda: kfac_bests(a.only), "3t": lambda: kfac_bests(a.only), "15s": lambda: kfac_bests(a.only), "16s": lambda: kfac_bests(a.only),
+BEST_SRC = {"3": lambda: kfac_bests(a.only), "3t": lambda: kfac_bests(a.only), "15s": lambda: kfac_bests(a.only), "16s": lambda: kfac_bests(a.only), "22s": lambda: kfac_bests(a.only),
             "13": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbthr_*.yaml", "scrvbthr"),
             "17": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbkl_*_d[456].yaml", "scrvbkl"),
             "17s": lambda: kfac_bests(a.only, "sweep_config_lr_kfac_vbkl_scrvb_*_d[456].yaml"),

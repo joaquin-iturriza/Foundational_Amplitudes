@@ -7,6 +7,7 @@ any pool .json), so every term of U is recomputed here with this checkout's loop
     python analysis/loop_r/kterms.py read      # term-by-term fits: data/kterms_read.json
     python analysis/loop_r/kterms.py forms     # part B: candidate targets on the truth: data/kterms_forms.json
     python analysis/loop_r/kterms.py convention  # slopes where each term leads: data/kterms_convention.json
+    python analysis/loop_r/kterms.py singlelogs  # step 16: V/B - U against V/B - U - U_sl: data/kterms_singlelogs.json
 """
 import argparse, json, os, sys
 import numpy as np
@@ -222,6 +223,40 @@ def convention():
               open(os.path.join(HERE, "data", "kterms_convention.json"), "w"), indent=1)
 
 
+def singlelogs():
+    """plan loop_r step 16 (Joaquin 2026-12-07: "Why would U leave the single logs out?"): per pool, U as step 16 trained
+    it (double logs, forward, soft current at x0 = 0.7) against U_full = U + U_sl (the I-operator's single logs at
+    mu^2 = s_hat, loop_factor single_logs). Reads (q84-q16)/2 of V/B - U and of V/B - U_full (bootstrap errors), and
+    the OLS slope b of V/B - U on U_sl (expected 1 if the pools' finite part carries the single logs as the I-operator
+    implies) with its bootstrap error"""
+    from loop_factor import loop_factor
+    d = json.load(open(OUT))["pools"]
+    rng = np.random.default_rng(0)
+    hw = lambda v: float((np.percentile(v, 84) - np.percentile(v, 16)) / 2)
+    out = {}
+    for name, r in d.items():
+        if r.get("missing") or name.startswith("kit") or name.startswith("gg_"):
+            continue   # the four pools of step 16 (massless coloured legs only: U_sl is 0 with a top pair)
+        p4 = np.asarray(r["p4"]); pdg = np.tile(r["pdg"], (len(p4), 1))
+        parts = {}
+        loop_factor(p4, pdg, forward=True, soft_x0=0.7, single_logs=True, parts=parts)
+        vb = np.asarray(r["v"]) / np.asarray(r["born"])
+        sl = np.broadcast_to(np.asarray(parts.pop("sl", 0.0), float), vb.shape)
+        U = sum(np.broadcast_to(np.asarray(v, float), vb.shape) for v in parts.values())
+        bs = [rng.integers(0, len(vb), len(vb)) for _ in range(200)]
+        y = vb - U
+        slope = lambda i: _fit(y[i], [sl[i]])[0][1] if np.std(sl) > 0 else float("nan")
+        rec = {"n": int(len(vb)), "terms_U": sorted(parts), "sl_q": np.percentile(sl, [1, 16, 50, 84, 99]).tolist(),
+               "hw_vb_minus_U": hw(y), "hw_vb_minus_U_err": float(np.std([hw(y[i]) for i in bs])),
+               "hw_vb_minus_Ufull": hw(y - sl), "hw_vb_minus_Ufull_err": float(np.std([hw((y - sl)[i]) for i in bs])),
+               "slope_sl": float(slope(slice(None))), "slope_sl_err": float(np.std([slope(i) for i in bs])),
+               "corr_resid_sl": float(np.corrcoef(y, sl)[0, 1]) if np.std(sl) > 0 else None}
+        out[name] = rec
+        print(name, json.dumps({k: (round(v, 4) if isinstance(v, float) else v) for k, v in rec.items() if k != "sl_q"}))
+    json.dump({"src": "analysis/loop_r/kterms.py singlelogs", "pools": out},
+              open(os.path.join(HERE, "data", "kterms_singlelogs.json"), "w"), indent=1)
+
+
 PNAME = {"kit_ee_tt": r"$e^+e^-\to t\bar t$ (KIT)", "gg_ttbar_nlo": r"$gg\to t\bar t$",
          "uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$", "uubar_ZZ_nlo": r"$u\bar u\to ZZ$",
          "uubar_Zg_nlo": r"$u\bar u\to Zg$", "v4_epem_ccxg_nlo": r"$e^+e^-\to c\bar c g$"}
@@ -291,6 +326,6 @@ def plot_forms():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["collect", "read", "plot", "forms", "convention", "plot_forms"])
+    ap.add_argument("what", choices=["collect", "read", "plot", "forms", "convention", "plot_forms", "singlelogs"])
     a = ap.parse_args()
-    {"collect": collect, "read": read, "plot": plot, "forms": forms, "convention": convention, "plot_forms": plot_forms}[a.what]()
+    {"collect": collect, "read": read, "plot": plot, "forms": forms, "convention": convention, "plot_forms": plot_forms, "singlelogs": singlelogs}[a.what]()

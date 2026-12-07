@@ -1,0 +1,1 @@
+sweep/sweep_config_lr_kfac_scrvb_v4_epem_ccxg_nlo_d6.yaml lr_m22s_vbsuf_v4_epem_ccxg_nlo_d6_s42 8000 training.lr=0.0027998453781710882 training.batchsize=31 seed=42 data.target_loop_subtract=U data.target_loop_factor_forward=true data.target_loop_factor_soft_x0=0.7 data.target_loop_factor_single_logs=true

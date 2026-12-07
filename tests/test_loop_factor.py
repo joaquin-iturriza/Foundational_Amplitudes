@@ -224,3 +224,23 @@ def test_parts_sum_to_U():
     K = loop_factor(p, dd, forward=True, parts=parts)
     assert set(parts) == {"dl", "fwd"}
     assert np.allclose(K, np.sqrt(1 + (parts["dl"] + parts["fwd"]) ** 2))
+
+
+@pytest.mark.parametrize("pdg", [[11, -11, 4, -4, 21], [2, -2, 23, 21], [2, -2, 1, -1]])
+def test_single_logs_complete_the_ioperator(pdg):
+    """U_dl + U_sl differs from part 1's whole -<I>_0/B (limits.u_ioperator, mu^2 = s) by a per-process constant only
+    (the -pi^2/3 C_I, gamma_I and K_I terms), and single_logs=False leaves U unchanged"""
+    sys.path.insert(0, os.path.join(ROOT, "analysis", "loop_r"))
+    import limits
+    n = 40
+    p = _massless(np.random.default_rng(7), n, len(pdg) - 2)
+    if 23 in pdg:
+        p[:, pdg.index(23), 0] += 91.0
+    s = np.full(n, 100.0 ** 2)
+    parts, parts0 = {}, {}
+    loop_factor(p.reshape(n, -1), np.tile(pdg, (n, 1)), single_logs=True, parts=parts)
+    loop_factor(p.reshape(n, -1), np.tile(pdg, (n, 1)), parts=parts0)
+    assert set(parts) == {"dl", "sl"} and set(parts0) == {"dl"} and np.ptp(parts["sl"]) > 0
+    np.testing.assert_allclose(parts["dl"], parts0["dl"], rtol=1e-13)
+    d = limits.u_ioperator(p, pdg, s) - parts["dl"] - parts["sl"]
+    assert np.ptp(d) < 1e-9 * (1 + np.abs(d).max())

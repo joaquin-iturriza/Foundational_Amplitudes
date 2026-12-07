@@ -3,8 +3,10 @@
 data.target_loop_factor trains a one-loop pool on T = (V/B) / K, K = sqrt(1 + U^2) per event, every coefficient closed
 form (nothing learned), mu^2 = s_hat as the pools' one-loop convention (tools/nlo_conventions.py):
   U_dl = sum over pairs I != J of massless coloured legs of <T_I.T_J>/B * ln^2(s_hat/|s_IJ|) / 2, the double logs of
-         Catani-Seymour's I-operator (its single logs are left out: their scale convention is not fixed by the poles;
-         analysis/loop_r/limits.py u_variants, read in plan loop_r part 1);
+         Catani-Seymour's I-operator;
+  U_sl = sum over the same pairs of <T_I.T_J>/B * gamma_I/C_I * ln(s_hat/|s_IJ|), its single logs (single_logs=True,
+         plan loop_r step 16): the ln of (mu^2/s_IJ)^eps times gamma_I/eps at the pools' mu^2 = s_hat
+         (tools/nlo_conventions.py knob 3), with the same (4 pi)^eps/Gamma(1-eps) pulled out as the I-operator's;
   U_C  = -<T_t.T_tbar> pi^2 / beta for a top pair (threshold colour fractions by the initial state);
   U_S  = C_F ln^2(s_hat/m_t^2) for a top pair.
 K >= 1 everywhere, K = 1 where U = 0 (two massless coloured legs and no top pair: plain V/B), K -> |U| in every limit.
@@ -14,6 +16,8 @@ import numpy as np
 
 CF, CA = 4.0 / 3.0, 3.0
 CAS = {"q": CF, "g": CA}
+# gamma_q = 3/2 C_F, gamma_g = (11 C_A - 4 T_F n_f)/6 at n_f = 5 (tools/nlo_conventions.py)
+GAM = {"q": 1.5 * CF, "g": (11 * CA - 4 * 0.5 * 5) / 6.0}
 # -<T_t.T_tbar> of the top pair's colour state at threshold by the initial state: q q~ octet, g g 2/7 singlet + 5/7
 # octet, colourless beams singlet (part 1: beta V/B -> this times pi^2 on our pools, coulomb.png)
 COULOMB = {"qq": -1.0 / 6, "gg": 2.0 / 7 * CF + 5.0 / 7 * (CF - CA / 2), "none": CF}
@@ -103,7 +107,8 @@ def cc_matrix(pdg, cc, cc_legs):
     return col, M
 
 
-def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_legs=None, switched=False, parts=None):
+def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_legs=None, switched=False, parts=None,
+                single_logs=False):
     """K = sqrt(1 + U^2) per event; particles (N, 4n) flat four-momenta, incoming legs first; pdg_ids (N, n), one
     process per pool (the colour matrix is read from the first row). soft_x0 (data.target_loop_factor_soft_x0): for a
     q q~ g Born, add the one-loop soft current's cross term (Catani-Grazzini, hep-ph/0007142), the part of the soft
@@ -123,7 +128,9 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_leg
     switched (data.target_loop_factor_switch): the double-log, forward, Coulomb and Sudakov terms each weighted by _w
     of their own limit variable (SW_Y, SW_BETA, SW_SUD above); True switches all four, a collection of names from
     SW_TERMS only those (the per-term mix, plan loop_r step 14).
-    parts: a dict that receives each term of U (dl, soft, fwd, coul, sud) per event."""
+    single_logs (data.target_loop_factor_single_logs): add U_sl, the I-operator's single logs, on the pairs of U_dl
+    (switched with them).
+    parts: a dict that receives each term of U (dl, sl, soft, fwd, coul, sud) per event."""
     p = np.asarray(particles, np.float64).reshape(len(particles), -1, 4)
     pdg = np.asarray(pdg_ids)
     assert (pdg == pdg[0]).all(), "data.target_loop_factor: one process per pool"
@@ -149,6 +156,9 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_leg
         for b, J in enumerate(col):
             if a != b:
                 U += _part(parts, "dl", M[:, a, b] * L(I, J) ** 2 / 2 * W(np.exp(-L(I, J)), SW_Y, "dl"))
+                if single_logs:
+                    t = _massless_type(pdg[I])
+                    U += _part(parts, "sl", M[:, a, b] * GAM[t] / CAS[t] * L(I, J) * W(np.exp(-L(I, J)), SW_Y, "dl"))
     ty = [_massless_type(pdg[i]) for i in col]
     if soft_x0 is not None and sorted(ty) == ["g", "q", "q"]:
         g = col[ty.index("g")]

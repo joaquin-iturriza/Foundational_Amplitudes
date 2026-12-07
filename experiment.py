@@ -283,6 +283,9 @@ def check_frozen_target_over_born(stats, data_cfg, ft, own):
     _fws, _fwc = bool(stats.get("target_loop_factor_forward", False)), bool(data_cfg.get("target_loop_factor_forward", False))
     assert own or _fws == _fwc or (_vbk and not _fws), (
         f"frozen data stats were fitted with target_loop_factor_forward={_fws}, this run sets {_fwc}")
+    _sls, _slc = bool(stats.get("target_loop_factor_single_logs", False)), bool(data_cfg.get("target_loop_factor_single_logs", False))
+    assert own or _sls == _slc or (_vbk and not _sls), (
+        f"frozen data stats were fitted with target_loop_factor_single_logs={_sls}, this run sets {_slc}")
     _sws, _swc = loop_switch(stats.get("target_loop_factor_switch", False)), loop_switch(data_cfg.get("target_loop_factor_switch", False))
     assert own or _sws == _swc or (_vbk and not _sws), (
         f"frozen data stats were fitted with target_loop_factor_switch={_sws}, this run sets {_swc}")
@@ -2261,6 +2264,7 @@ class AmplitudeExperiment(BaseExperiment):
                         _loopK = loop_factor(particles, pdg_ids,
                                              soft_x0=self.cfg.data.get("target_loop_factor_soft_x0", None),
                                              forward=bool(self.cfg.data.get("target_loop_factor_forward", False)),
+                                             single_logs=bool(self.cfg.data.get("target_loop_factor_single_logs", False)),
                                              switched=loop_switch(self.cfg.data.get("target_loop_factor_switch", False)),
                                              cc=_cc, cc_legs=_cc_legs, parts=_parts)[:, None]
                         if _sub:
@@ -3721,6 +3725,7 @@ class AmplitudeExperiment(BaseExperiment):
                 "target_loop_factor": bool(self.cfg.data.get("target_loop_factor", False)),
                 "target_loop_factor_soft_x0": self.cfg.data.get("target_loop_factor_soft_x0", None),
                 "target_loop_factor_forward": bool(self.cfg.data.get("target_loop_factor_forward", False)),
+                "target_loop_factor_single_logs": bool(self.cfg.data.get("target_loop_factor_single_logs", False)),
                 "target_loop_factor_switch": loop_switch(self.cfg.data.get("target_loop_factor_switch", False)),
                 "target_loop_line": bool(self.cfg.data.get("target_loop_line", False)),
                 "target_loop_line_fit": dict(getattr(self, "_loop_line", {}) or {}),

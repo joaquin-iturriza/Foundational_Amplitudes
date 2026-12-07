@@ -58,6 +58,12 @@ STEPS["20"] = {"procs": ("uubar_ZZ_nlo",), "arms": ("vb", "vbsuo", "vbslo"), "pa
 STEPS["20s"] = {"procs": ("uubar_Zg_nlo",), "arms": ("vb", "vbslo"), "pairs": (("vbslo", "vb"),), "ks": (4, 5, 6),
                 "arm_step": {**STEPS["15s"]["arm_step"], "vbslo": "20s"}}
 # step 21: V/B - U on g g -> t t~ at the V/B bests against step 15's V/B controls, d4-d8
+# step 22 (plan loop_r step 16): V/B - U_full (U plus the I-operator's single logs) against step 16's V/B - U, and V/B
+# (Z Z not run: U_sl = 0 there, V/B - U_full is step 16's V/B - U by construction)
+STEPS["22"] = {"procs": ("uubar_ddbar_qcdborn_nlo",), "arms": ("vb", "vbsu", "vbsuf"),
+               "pairs": (("vbsuf", "vbsu"), ("vbsuf", "vb")), "arm_step": {**STEPS["15"]["arm_step"], "vbsu": "16"}}
+STEPS["22s"] = {"procs": ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), "arms": ("vb", "vbsu", "vbsuf"),
+                "pairs": (("vbsuf", "vbsu"), ("vbsuf", "vb")), "arm_step": {**STEPS["15s"]["arm_step"], "vbsu": "16s"}}
 STEPS["21"] = {"procs": ("gg_ttbar_nlo",), "arms": ("vb", "vbsu"), "pairs": (("vbsu", "vb"),),
                "arm_step": {**STEPS["15"]["arm_step"], "vbsu": "21"}}
 # step 16 on Z Z at 8 seeds (42-44 as step 16, 45-49 from step 16z, arm and V/B control both)
