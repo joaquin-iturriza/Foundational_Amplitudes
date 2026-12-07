@@ -89081,6 +89081,13 @@ entries:
       vs v4_dd_dguwm, v4_uu_uuzz vs v4_dd_dguwm, v4_uux_epemgz vs v4_uux_addxg); rank-0/1 gaps 0.0015-0.040 vs resolution
       median|D - D_rep| over the top 10 0.010-0.059; the base process swings rank 16-22 to 0 between replicates'
     at: '2026-12-07T20:06:59+00:00'
+  - tried: 'step 5: per-observable profile distance D2 (c839d5908; 20 bins x 3 observables, 4000 candidate events per half,
+      probe R1/R2 4000 each), 3 hard probes, CC job 66210266'
+    why: 'single-process ranking does not reproduce: closest process the same in both replicates on 1 of 3 (v4_dd_dguwm at
+      20 TeV finds itself, rank 0 in both, D2 0.738 vs next 0.996, but gap 0.26 < resolution 0.37); c30 swaps v4_uu_uuzz/v4_bb_bbzz
+      (gap 0.060, resolution 0.053; its own process ranks 11 and 4); agvevex E20 gap 0.023 < resolution 0.032; copy control
+      finds its process 1 of 3 (below y = x 3 of 3). Noise floor D2(truth R1, truth R2) 0.07-0.17'
+    at: '2026-12-07T21:11:20+00:00'
   asks:
   - ask: 'Scope: more seeds than the copy test''s design (one per network), which you kept for yourself on 28 November (''First
       do it and then we decide if we need more seeds''). Should we train one more seed (43) of each of the seven networks
