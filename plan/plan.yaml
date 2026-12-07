@@ -91023,6 +91023,10 @@ entries:
       cited: '{'
       at: '2026-12-07T17:36:43+00:00'
       by: ac7314b33caada241
+      checked_at: '2026-12-07T17:38:50+00:00'
+      wrong: the 121 'base' entries of catalog_v4_train.yaml are 105 mass/width variants (heavy top m_t 50/300/600, physics
+        masses+widths) and 16 alpha_s variants, not 121 alpha_s variants; 1153 total and the v4_qn/v4_pid trial_1333 seed-42
+        reads (catcase_s42_from_cc, /lustre/fsn1 on Jean Zay) are right
     - text: 'Zero-shot reads: tools/zero_shot_parent.py --save-dir <probe>.npz with t (truth), q (prediction) in log(|M|^2
         F), logF, pool path and pool_row of each scored event'
       src: tools/zero_shot_parent.py:370-403
@@ -91047,6 +91051,7 @@ entries:
         a.layer_means else np.zeros(0, np.float32))'
       at: '2026-12-07T17:36:43+00:00'
       by: ac7314b33caada241
+      checked_at: '2026-12-07T17:38:50+00:00'
     - text: 'Reads scored on each probe''s test split (ZS_TEST; every npz records split ''test''): 10000 events per tree probe,
         5000 for H5 one-loop, 2000 for HD5'
       src: scripts/job_catalog_v3_short.sh:1034
@@ -91054,6 +91059,9 @@ entries:
         ] || [ "$A" = HD5 ] || [ "$A" = DANID ]; } && SPLIT=test
       at: '2026-12-07T17:36:43+00:00'
       by: ac7314b33caada241
+      checked_at: '2026-12-07T17:38:50+00:00'
+      wrong: the cited line 1034 supports only the test split under ZS_TEST; the event counts are not there (l.1033 says 1e4
+        test events per probe via ZS_EVN; 5000 for H5 and 2000 for HD5 unsupported)
     - text: 'Held-out groups and probes: interp_read.py GROUPS (Daniel''s relabels, Daniel''s new processes, more legs H2+H2p5,
         one loop H5+HD5, hard regions H7E+H7c, new combinations H1), only probes both embeddings read (D834)'
       src: analysis/catalog_case/interp_read.py:44-46
@@ -91062,6 +91070,7 @@ entries:
         "new combinations", ["H1"])]
       at: '2026-12-07T17:36:43+00:00'
       by: ac7314b33caada241
+      checked_at: '2026-12-07T17:38:50+00:00'
     - text: 'Catalog_v4 tree pools are mixture-sampled (f_flat 0.35 flat in log|M|^2, forward component 0.15, log-uniform
         sqrt(s)): not dsigma samples; no per-event sampling density stored'
       src: .claude/context/fa-catalog-reference.txt:36-43
@@ -91076,6 +91085,12 @@ entries:
         and 1/3 open] |'
       at: '2026-12-07T17:36:43+00:00'
       by: ac7314b33caada241
+      checked_at: '2026-12-07T17:38:50+00:00'
+      wrong: 'the f_flat 0.35, forward 0.15 and log-uniform sqrt(s) parts hold (v4 rows plus the inherited v3 f_flat row),
+        but ''not dsigma samples; no per-event density stored'' is not in l.36-43 and is misleading: 912 of the 1153 catalog_v4_train.yaml
+        entries carry sampling f_default 0.25 with a dsh_ MadEvent default share (dsigma-distributed) composed at load'
+    checked_by: a83289243a5f9f855
+    checked_at: '2026-12-07T17:38:50+00:00'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
