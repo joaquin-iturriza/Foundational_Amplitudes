@@ -29098,9 +29098,9 @@ entries:
     - 25
   owner:
     agent: a574753f1f490a206
-    state: working
+    state: stopped
     since: '2026-12-07T12:52:13.098000+00:00'
-    state_at: '2026-12-07T13:13:03.106000+00:00'
+    state_at: '2026-12-07T13:18:49.477000+00:00'
     context: 269959
     context_at: '2026-12-07T13:30:06+00:00'
   findings:
@@ -90196,7 +90196,7 @@ entries:
     agent: abd0a14eeb982f535
     state: working
     since: '2026-12-07T12:46:22+00:00'
-    state_at: '2026-12-07T13:29:44.268000+00:00'
+    state_at: '2026-12-07T13:43:08.767000+00:00'
     context: 266072
     context_at: '2026-12-07T13:43:16+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
@@ -90501,9 +90501,9 @@ entries:
       for V/B - U and V/B only, 50 runs) is the next owner''s to ask if still wanted'
   owner:
     agent: a7152c7fe46d6889c
-    state: working
+    state: stopped
     since: '2026-12-07T13:05:54+00:00'
-    state_at: '2026-12-07T13:07:35.141000+00:00'
+    state_at: '2026-12-07T13:21:29.786000+00:00'
     context: 187726
     context_at: '2026-12-07T13:30:10+00:00'
   setup:
