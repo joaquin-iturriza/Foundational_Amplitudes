@@ -72661,6 +72661,15 @@ entries:
       <- the same measured 2.4x scatter (slim Z+3g, driver_state.json): one trial beyond it could still be a draw; one decade
       upward and 8 trials <- D792 ''Both z+ng and one loop get extended'' (the passed widening design''s edge rule); one seed
       <- D645; 64 GPU-h without confirm <- CLAUDE.md GPU budget, D792 names the work, under 100 GPU-h'
+    passed_at: '2026-12-07T14:06:25+00:00'
+    reviewer: 'Re-check of the 14:06 revision after FIX: outcomes now disjoint and read in order (MOVED below 3.42e-5/2.4,
+      BRACKETED two trials above 2.27e-2 beyond 8.2e-5 or diverged, FLAT else); check 2: this search 6.0e-5 at 1.06e-3 vs
+      3.42e-5 at 2.27e-2 (1.75x), slim Z+2g/Z+3g 2.7-4.9x above ~3e-2 (driver_state.json, read); check 3: S=2.4x = slim Z+3g
+      nine trials at 1.68-1.77e-2 (4.79e-5..1.14e-4, read), 1.31x this search, 1.51x d539s zng_1e5 (7.79e-3/5.17e-3, read);
+      disk 30/41 MB per trial vs CC 91 GB, JZ 4.8 TB; only lr top and n_trials change from sweep_config_zng4_slim_lr_defaults.yaml;
+      HETEROSC, target R (Joaquin 2026-12-02), lr-only waves 3,3,2; 64 GPU-h under D792. Searched: zng4_slim, zng4_lr, lr_widen,
+      ''not wide enough'', 2.27e-2/0.0227, zng4_slim_lr_up, 2.385e-1 in results.tex and plan; D792/D798/D645/D747; trial lists
+      of zng2/zng3 slim, zng4 slim and LLoCa searches.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
