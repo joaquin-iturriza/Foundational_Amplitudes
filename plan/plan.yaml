@@ -63353,6 +63353,10 @@ entries:
       MSE_std on 5e5 uq2 test events) and detach zng_curves_final (kit_curves sweep reads of all searches + D749 runs) end,
       redraw zng_collab_{lnratio,delta,mse} final and zng_lr_curves_{lloca,slim}, then hand back the set (lr search, curves,
       final figures) under one interpretive text (D853); include the near-equal-lr scatter as the limit on ''best lr'''
+    32: 'Read the one-decade-up slim Z+4g extension (driver detach zng4_slim_lr_up, sweeps_local/zng4_slim_lr_defaults, config
+      @86626f581, design PASS 2026-12-07): classify MOVED (<1.43e-5) / BRACKETED (two trials above 2.27e-2 each >8.2e-5 or
+      diverged) / FLAT; score the lowest-val trial (zng_collab_prelim.py collect), redraw zng_lr_search, zng_lr_curves_slim,
+      zng_collab_lnratio_prelim and send'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -63894,6 +63898,11 @@ entries:
       if:
       - 'scoring and curves read: redraw and hand back the set'
       - 'a site read fails: name the gap, use the other site''s trials, hand back'
+    32:
+      feeds: 'LLoCa against L-GATr slim on Z+ng at searched lr (D672 b, D792): the slim Z+4g point'
+      if:
+      - 'BRACKETED or FLAT: slim Z+4g best final, set redrawn'
+      - 'MOVED to the new top edge: next decade designed'
   owner:
     agent: a1402fa6a3b65c037
     state: working
