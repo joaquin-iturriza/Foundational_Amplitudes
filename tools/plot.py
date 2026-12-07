@@ -326,7 +326,7 @@ def _legend_clear_of_label(ps, ax, proc_ax, spec):
         ps.legend(ax, spec.get("legend", "upper left"), fontsize=pt, **kw)
 
 
-def _fit_top(ax, pad=0.06):
+def _fit_top(ax, pad=0.1):
     """"fit_top": the smallest y top at which every step line stays under the legend and process label (only the bins
     under each box count) and under the frame: no headroom beyond what they need (Joaquin 2026-12-07: "I really don't
     understand the y axes limits")."""
