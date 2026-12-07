@@ -31689,6 +31689,7 @@ entries:
     deferred:
       why: its 14 figures are in the cold read; sent when it passes
       at: '2026-12-07T15:54:43+00:00'
+    sent: 2026-12-07T15:52
   step_waits:
     '27': FA-jeanzay-63a9623b FA-jeanzay-0b6ae0d7 (V/B protocol-B pair B / B_bulk from trial_1860; then kit_zoom collect and
       redraw tt_loopr_B with V/B)
