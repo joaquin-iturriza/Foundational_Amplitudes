@@ -29049,9 +29049,9 @@ entries:
     blocks_steps: &id001 []
   owner:
     agent: a92e29d30aefdabe2
-    state: stopped
+    state: working
     since: '2026-12-07T06:29:26.900000+00:00'
-    state_at: '2026-12-07T07:30:28.993000+00:00'
+    state_at: '2026-12-07T07:31:25.998000+00:00'
     context: 0
     context_at: '2026-12-07T07:27:12+00:00'
   findings:
