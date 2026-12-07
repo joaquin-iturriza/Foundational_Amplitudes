@@ -82146,6 +82146,15 @@ entries:
       now gone; CC holds the JZ->CC copy as .pt.gz), the reshift (eval_delta sets data.reshift_mass_scheme with the child''s
       checkpoint), the site. Test running: the child''s own config rerun for 1 step on CC CPU (CC job 66184172, run_dir SCRATCH/zz_probe_zs0)
       to read its step 0 on CC''s parent copy.'
+  - at: '2026-12-07T17:35:10+00:00'
+    text: '2026-12-07 ~19:40 CET (owner ab3009eb8f384741d), step 32 corner plot (D876), stu_corner.py @2b09cd04c, data/stu_corner.npz
+      + stu_corner.json, CC job ccj_8589d39010a1, figs_uuddg/uuddg_stu_corner: test pools, 5000 events each. V/B median [5-95%]:
+      e+e- -> u u~ 2.49 (constant), u u~ -> d d~ 0.80 [-7.95, 4.12], u u~ -> Z Z 2.53 [2.02, 10.95], u u~ -> t t~ 21.2 [8.06,
+      31.9], g g -> t t~ 19.9 [5.70, 29.9], target u u~ -> d d~ g -1.67 [-37.5, 9.02] (tail to -132, V<0 in 56%). V/B - U:
+      2.49; 2.40 [-2.28, 5.63]; 5.21 [4.63, 9.79]; 13.8 [6.14, 18.5]; 8.00 [-8.29, 12.7]; target 12.0 [-1.76, 15.7]. U removes
+      the target''s negative tail and puts it at the top-pair level, not at u u~ -> d d~ (2.4). Kinematics: e+e- -> u u~ and
+      u u~ -> d d~ share identical events, as do the two top pairs; the 2->2 pools are flat in t/s_hat in [-0.95,-0.05], the
+      target reaches -0.003 and falls at large |t|/s_hat.'
   handoff:
     state: '2026-12-07 (owner a6fbdac5672ced92b, closing at ~255k on the main session''s ask). Nothing submitted: both submit
       attempts of mine were refused by submit_guard (design FIX, placement), `site runs --project FA` lists no run of loop_transfer_uudd
