@@ -560,7 +560,7 @@ def class_metrics(me2, me2_hat, cls):
     u = me2_hat / me2
     return {c: {"n": int(m.sum()), "share": float(m.mean()), "ratio": float(u[m].mean()),
                 "ratio_stat": float(u[m].std() / np.sqrt(m.sum())) if m.sum() > 1 else None,
-                "delta": delta_hist(np.log(u[m]))}
+                "delta": delta_hist(np.log(u[m])), "absdelta": absdelta_hist(np.log(u[m]))}
             for c in CLASSES for m in [cls == c] if m.any()}
 
 
@@ -572,6 +572,19 @@ def delta_hist(d, w=0.05):
     c, _ = np.histogram(d, e)
     assert c.sum() == len(d)
     return {"edges": [float(x) for x in e], "counts": [int(x) for x in c]}
+
+
+def absdelta_hist(d, w=0.1):
+    """histogram of log10|Delta| on fixed w-decade edges (multiples of w, so seeds pool bin by bin) covering every
+    event; |Delta| = 0 counted apart ("zero"), never clipped (Joaquin 2026-12-07: |Delta| on a log scale, as D42)"""
+    a = np.abs(d)
+    l = np.log10(a[a > 0])
+    k = np.arange(np.floor(l.min() / w), np.ceil(l.max() / w) + 1) if l.size else np.array([0.0])
+    if len(k) < 2:
+        k = np.array([k[0], k[0] + 1])
+    c, _ = np.histogram(l, k * w)
+    assert c.sum() == l.size
+    return {"k0": int(k[0]), "w": w, "counts": [int(x) for x in c], "zero": int((a == 0).sum())}
 
 
 def mc_metrics(me2, me2_hat, boot=1000, seed=0):
@@ -651,6 +664,10 @@ def _selfcheck():
     noisy = m * rng.lognormal(0, 0.1, len(m))
     r = mc_metrics(m, noisy, boot=50)
     assert r["eps2"]["0.99"] > r["eps2"]["max"] and 0 < r["eps2"]["max"] < 1
+    # absdelta_hist: |Delta| of either sign in its 0.1-decade bin, a zero apart, every event counted, none clipped
+    h = absdelta_hist(np.array([0.0, 1e-3, -1e-3, 0.05, -2.0, 30.0]))
+    assert h["zero"] == 1 and sum(h["counts"]) == 5 and h["k0"] == -30 and len(h["counts"]) == 45, h
+    assert h["counts"][0] == 2 and h["counts"][-1] == 1, h
     # limit_class on hand-made u u~ g g events at sqrt s 1 TeV (e+ e- u u~ g g; massless, momentum balance not needed)
     def ev(*fs):   # final momenta from (E, theta, phi)
         p = [[500, 0, 0, 500], [500, 0, 0, -500]] + [[E, E * np.sin(t) * np.cos(f), E * np.sin(t) * np.sin(f), E * np.cos(t)] for E, t, f in fs]
@@ -796,7 +813,7 @@ YCUT_CLASSES = ("bulk", "single collinear", "single soft", "double collinear", "
 def cmd_ycutspecs(a):
     """tools/plot.py specs of step 27 from the three samples' metrics (y_cut 1e-2, 1e-3, 1e-4): sigma_hat/sigma - 1
     against y_cut per arm (the MLP's three seeds as three points, Bakar's numbers beside); sigma_hat/sigma per limit
-    class per arm at the deepest cut; Delta per class and arm at the deepest cut (two rows of four classes)"""
+    class per arm at the deepest cut; log10|Delta| per class and arm at the deepest cut (one figure a class)"""
     J = {float(json.load(open(f))[next(iter(json.load(open(f))))]["ycut"]): json.load(open(f)) for f in a.json}
     ys = sorted(J)
     out = lambda n: os.path.join(a.out, n)
@@ -836,29 +853,24 @@ def cmd_ycutspecs(a):
               "xlabel": r"unresolved pairs ($s_{ij}/s<0.01$)", "ylabel": r"$\hat\sigma/\sigma$ in the class",
               "process": r"$e^+e^-\to u\bar ugg$", "process_loc": "upper left", "legend": "lower left", "legend_pt": "min",
               "hline": {"y": 1, "label": None}, "xlim": [-0.6, len(cl) - 0.4], "ylim": [-1.0, 1.45]})
-    # two classes a figure: four panels in a row leave no room for the x axis formula
-    for row, names in (("softcoll_doublecoll", cl[4:5] + cl[3:4]), ("triplecoll_doublesoft", cl[5:7]),
-                       ("singles", cl[1:3]), ("bulk_other", cl[:1] + cl[7:])):
+    # |Delta| per class, one figure each, in plot.py's delta kind (log10|Delta| on 0.1-decade edges, as D42 /
+    # arXiv:2603.22407; Joaquin 2026-12-07: "use the absolute value of the delta and plot in a logscale")
+    slug = lambda n: n.replace(" + ", "_").replace(" ", "_")
+    for n in cl:
         recs = []
         for i, (key, lab, c, mk) in enumerate(YCUT_ARMS):
-            ks = runs(J[y0], key)   # the MLP: its three seeds' events pooled (one histogram, as the other arms')
-            for pi, n in enumerate(names):   # plot.py panels: a record's panel is its index
-                hs = [J[y0][k]["classes"][n]["delta"] for k in ks if n in J[y0][k]["classes"]]
-                if hs:
-                    pool = {}   # every seed's bins share the 0.05 grid (delta_hist), so counts add per bin start
-                    for h in hs:
-                        for lo, c in zip(h["edges"][:-1], h["counts"]):
-                            pool[round(lo / 0.05)] = pool.get(round(lo / 0.05), 0) + c
-                    # mean per seed: every arm's curve then holds one sample's events, as "events per bin" says
-                    recs += [{"panel": pi, "arm": f"a{i}", "x": (j + 0.5) * 0.05, "y": c / len(hs)} for j, c in sorted(pool.items()) if c > 0]
-        # markers on, the slim arms on top: in the bulk their few bins (|Delta| < 0.05) sat under the other arms' peak;
-        # key: every arm named in the legend panel even where it has no events there
-        S.append({"kind": "panels", "out": out(f"ycut_delta_{row}"), "records": recs,
-                  "arms": {f"a{i}": dict(arms[f"a{i}"], line="-", ms=3, key=True, **({"zorder": 4} if i < 2 else {}))
-                           for i in range(len(YCUT_ARMS))},
-                  "panels": [{"label": n} for n in names], "xlabel": r"$\Delta=\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$",
-                  "ylabel": "events per bin", "yscale": "log", "xscale": "linear", "process": r"$e^+e^-\to u\bar ugg$",
-                  "process_loc": "lower right", "panel_loc": "lower left", "legend_pt": "min", "room": True})   # the legend inside the first panel, the class name clear of it
+            hs = [J[y0][k]["classes"][n]["absdelta"] for k in runs(J[y0], key) if n in J[y0][k]["classes"]]
+            if not hs:
+                continue
+            assert all(h["zero"] == 0 for h in hs), f"{n}: events with Delta = 0 (not on a log axis): {[h['zero'] for h in hs]}"
+            w = hs[0]["w"]; lo = min(h["k0"] for h in hs); hi = max(h["k0"] + len(h["counts"]) for h in hs)
+            pool = np.zeros(hi - lo, int)   # the MLP's three seeds pooled bin by bin (the plot normalises per arm)
+            for h in hs:
+                pool[h["k0"] - lo:h["k0"] - lo + len(h["counts"])] += h["counts"]
+            recs.append({"arm": f"a{i}", "edges": [float(10 ** (k * w)) for k in range(lo, hi + 1)], "counts": pool.tolist()})
+        S.append({"kind": "delta", "abs": True, "out": out(f"ycut_absdelta_{slug(n)}"), "records": recs,
+                  "arms": {f"a{i}": {"label": lab, "color": c} for i, (key, lab, c, mk) in enumerate(YCUT_ARMS)},
+                  "process": r"$e^+e^-\to u\bar ugg$", "process_loc": "upper right", "legend": "upper left"})
     os.makedirs(a.out, exist_ok=True)
     for sp in S:
         json.dump(sp, open(sp["out"] + ".spec.json", "w"), indent=1)
