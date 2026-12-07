@@ -75732,9 +75732,9 @@ entries:
     decision: D844
   owner:
     agent: a8892d4fb66efc303
-    state: stopped
+    state: working
     since: '2026-12-07T16:30:29+00:00'
-    state_at: '2026-12-07T17:10:28.172000+00:00'
+    state_at: '2026-12-07T17:12:44.712000+00:00'
     context: 242955
     context_at: '2026-12-07T17:09:57+00:00'
   designs:
@@ -92451,7 +92451,7 @@ entries:
     agent: a15626168fb0f2e62
     state: stopped
     since: '2026-12-07T16:03:13+00:00'
-    state_at: '2026-12-07T17:12:27+00:00'
+    state_at: '2026-12-07T17:12:47.547000+00:00'
     context: 142165
     context_at: '2026-12-07T17:12:47+00:00'
   setup:
