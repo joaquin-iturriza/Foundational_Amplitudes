@@ -175,7 +175,7 @@ def transfer():
     print("FLOOR " + json.dumps({"floor": fl, "first_D_reaching": reach}))
     recs += [{"panel": 3, "arm": "floor", "x": D, "y": fl} for D in sorted({D for (p, _, D) in C if p == "gghh"})]
     arms = {a: dict(st, key=True) for a, st in ARMS.items() if any(r["arm"] == a for r in recs)}   # each arm's points joined, as the one-loop study's
-    arms["floor"] = {"label": "MC noise floor", "color": "grey", "marker": "", "line": ":"}   # its formula in the caption
+    arms["floor"] = {"label": "MC error of the true values", "color": "grey", "marker": "", "line": ":"}   # its formula in the caption
     spec = {"kind": "panels", "room": True, "out": os.path.join(OUT, "transfer_medln_D"), "records": recs, "xscale": "log",
             "yscale": "log", "xlabel": r"$D_{\rm train}$",
             "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
