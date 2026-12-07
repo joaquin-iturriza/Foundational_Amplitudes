@@ -139,7 +139,7 @@ def compute(a):
         cand[k] = [(n, Fit(x / scale[k], f), Fit(xb / scale[k], fb)) for n, x, f, xb, fb in lst]
         out["classes"][ckey(k)] = {"n_candidates": len(lst), "scale": scale[k].tolist()}
     del raw
-    out["candidate_names"] = {ckey(k): [n for n, _ in v] for k, v in cand.items()}
+    out["candidate_names"] = {ckey(k): [n for n, *_ in v] for k, v in cand.items()}
     for pr in probes:
         if any(pr not in npz[arm] for arm in reads):
             out["probes"][pr] = {"error": "no read for an arm"}
