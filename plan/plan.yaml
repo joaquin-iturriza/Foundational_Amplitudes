@@ -85323,6 +85323,9 @@ entries:
   - decision: D734
     clause: 'D395 smoke runs: a GPU smoke runs only when a change can only be checked on a GPU (CUDA kernels'
     done: 5c69dfe26
+  - decision: D734
+    clause: GPU memory
+    done: 5c69dfe26
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
