@@ -29020,9 +29020,9 @@ entries:
       -6.2867, hp1975 -6.2815; E21757, summary.txt)'
   owner:
     agent: a7118ef0cf4f8e26a
-    state: stopped
+    state: working
     since: '2026-12-06T23:48:24.321000+00:00'
-    state_at: '2026-12-07T00:39:50.850000+00:00'
+    state_at: '2026-12-07T01:09:45.554000+00:00'
     context: 147756
     context_at: '2026-12-07T00:44:35+00:00'
   findings:
@@ -89511,9 +89511,9 @@ entries:
     - 18
   owner:
     agent: a4c170309d303dab7
-    state: working
+    state: stopped
     since: '2026-12-06T18:39:20.592000+00:00'
-    state_at: '2026-12-07T00:56:17.933000+00:00'
+    state_at: '2026-12-07T00:57:43.649000+00:00'
     context: 245829
     context_at: '2026-12-07T00:19:08+00:00'
   setup:
