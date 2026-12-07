@@ -90936,6 +90936,67 @@ entries:
   - decision: D716
     clause: not read on _smixq pools
     none: 'scope: the W-plus-b probes wait; nothing to run until the relabel'
+  setup:
+    lines:
+    - text: 'Network read (step 3): our catalogue''s pretraining, recipe catalog_v4_train.yaml (1153 entries, 121 alpha_s
+        variants with ''base''), arms v4_qn and v4_pid trial_1333, seed 42 (runs/catcase_s42_from_cc on Jean Zay)'
+      src: analysis/catalog_case/data/interp_read.json:1
+      cited: '{'
+      at: '2026-12-07T17:36:43+00:00'
+      by: ac7314b33caada241
+    - text: 'Zero-shot reads: tools/zero_shot_parent.py --save-dir <probe>.npz with t (truth), q (prediction) in log(|M|^2
+        F), logF, pool path and pool_row of each scored event'
+      src: tools/zero_shot_parent.py:370-403
+      cited: 'if a.save_dir: # q_own: the raw output read in the probe''s own standardized units (its train split''s mean
+        and std of # log|M|^2, two numbers from its data, no fit to the predictions) stem = probe if a.window_names: import
+        yaml lo, hi = yaml.safe_load(open(recipe))["processes"][0]["sqrts"] stem = f"{probe}_{lo}-{hi}GeV" np.savez_compressed(os.path.join(a.save_dir,
+        stem + ".npz"), t=t.astype(np.float32), q_aff=(mu_p + sd_p * (A @ coef)).astype(np.float32), q_own=(mu_p + sd_p *
+        h).astype(np.float32), h=h.astype(np.float32), mu_sd=np.array([mu_p, sd_p]), logF=logF, at_floor=at_floor, split=np.array(a.split),
+        sig=sig.astype(np.float32),     # raw, the parent''s standardized units sign_pred=sgn_p, sign_true=sgn_t,   # +-1
+        per scored event (a sign-head parent, signed probe) s=(sd_c * sig if (mu_c is not None and len(sig) == len(h)) else
+        np.zeros(0)).astype(np.float32), q=(q if mu_c is not None else np.zeros(0)).astype(np.float32), # the physics check
+        of this probe (tools/pool_physics.py); a mismatch read on purpose # carries its reason here and in physics_reason
+        physics_check=np.array(json.dumps(physics_chk, default=str)), physics_reason=np.array(physics_chk.get("reason") or
+        ""), # the scored events'' positions in the experiment''s split (idx) and their rows in the split''s pool (pool_row),
+        in scoring order, and that pool''s path: # a per-event read from the pool''s momenta (v3_prep_explore, the dipole
+        residual) aligns on # these, never by matching log|M|^2 (the sampling-sensitivity dead ends) idx=(np.asarray(split_idx).reshape(-1)
+        if len(np.asarray(split_idx).reshape(-1)) == len(t) else np.zeros(0, np.int64)), # idx are positions in the experiment''s
+        role-contiguous array, not pool rows: the pool # row of each scored event is the role''s shuffle (_role_perm) at its
+        position in the role pool_row=(np.asarray((getattr(exp, "_role_perm", None) or {}).get(a.split, []))[ np.asarray(split_idx).reshape(-1)
+        - int(np.min(split_idx))] if len(np.asarray(split_idx).reshape(-1)) == len(t) and len((getattr(exp, "_role_perm",
+        None) or {}).get(a.split, [])) == len(t) else np.zeros(0, np.int64)), pool=np.array(str(_pool or "")), emb=emb if
+        a.layer_means else np.zeros(0, np.float32))'
+      at: '2026-12-07T17:36:43+00:00'
+      by: ac7314b33caada241
+    - text: 'Reads scored on each probe''s test split (ZS_TEST; every npz records split ''test''): 10000 events per tree probe,
+        5000 for H5 one-loop, 2000 for HD5'
+      src: scripts/job_catalog_v3_short.sh:1034
+      cited: SPLIT=val; [ -n "$ZS_TEST" ] && SPLIT=test; { [ "$A" = PP4 ] || [ "$A" = TR ] || [ "$A" = EE4 ] || [ "$A" = HD4
+        ] || [ "$A" = HD5 ] || [ "$A" = DANID ]; } && SPLIT=test
+      at: '2026-12-07T17:36:43+00:00'
+      by: ac7314b33caada241
+    - text: 'Held-out groups and probes: interp_read.py GROUPS (Daniel''s relabels, Daniel''s new processes, more legs H2+H2p5,
+        one loop H5+HD5, hard regions H7E+H7c, new combinations H1), only probes both embeddings read (D834)'
+      src: analysis/catalog_case/interp_read.py:44-46
+      cited: GROUPS = [("interp", "Daniel's relabels", None), ("dan_new", "Daniel's new processes", None), ("legs", "more
+        legs", ["H2", "H2p5"]), ("loop", "one loop", ["H5", "HD5"]), ("hard", "hard regions", ["H7E", "H7c"]), ("newcomb",
+        "new combinations", ["H1"])]
+      at: '2026-12-07T17:36:43+00:00'
+      by: ac7314b33caada241
+    - text: 'Catalog_v4 tree pools are mixture-sampled (f_flat 0.35 flat in log|M|^2, forward component 0.15, log-uniform
+        sqrt(s)): not dsigma samples; no per-event sampling density stored'
+      src: .claude/context/fa-catalog-reference.txt:36-43
+      cited: 'recipes from catalog_v3''s, names `v4_*`), check `analysis/catalog_v4/validate_v4.py`. Catalog_v3''s pools,
+        recipes and recipe ids are unchanged (the v4 fields are absent from its entries). Rows not listed are catalog_v3''s.  |
+        Knob | Value | |---|---| | acceptance `V4_CUTS` | hadronic beams: pT > 10 GeV, abs(η) < 5, ΔR > 0.4, no pair-mass
+        cut; e+e-: abs(cos θ) < 0.99, the rest as v3; b and τ cut like the other legs (`cut_pdgs`) | | √ŝ window and draw
+        (`v4_sqrts_lo`) | [the least √ŝ the masses and the pT cut allow, 6 TeV], log-uniform (`sqrts_measure`); the adaptive
+        pass bins in log √ŝ; the 10 GeV edge of the 22 trees with neither a cut leg nor a mass [open] | | forward component
+        (`rotate_forward`, `V4_SAMPLING`) | 0.15 of each pool, and a third of the flat part''s candidates, turned so one final
+        is uniform in log(1/(1 − abs(cos θ))) up to the cut edge; splitter, f_flat 0.35, same mixture in every role [0.15
+        and 1/3 open] |'
+      at: '2026-12-07T17:36:43+00:00'
+      by: ac7314b33caada241
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
