@@ -85312,6 +85312,10 @@ entries:
   - decision: D729
     clause: catalog_case
     step: 8
+  - decision: D732
+    clause: run by us under D19/D605 whenever a site needs space
+    none: 'done: prune_site.sh jeanzay run by the coordinator 2026-12-02 ~12:00 (catalog_case finding: 0 freed, 321 parents
+      protected)'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
