@@ -85445,6 +85445,9 @@ entries:
   - decision: D759
     clause: caches) to a site with space (Jean Zay STORE
     none: 'done: first CC move 12776 files 40.83 GiB to EOS, md5-identical, deleted (catalog_case finding 2026-12-03 22:15)'
+  - decision: D759
+    clause: 'catalog_case: free CC disk for the Daniel and v4 memmap caches by moving our own CC data (finished runs'
+    none: 'done: first CC move 12776 files 40.83 GiB to EOS, md5-identical, deleted (catalog_case finding 2026-12-03 22:15)'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
