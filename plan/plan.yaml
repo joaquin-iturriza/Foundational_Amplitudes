@@ -39273,6 +39273,17 @@ entries:
       and V/B - U <- D805, D828; parent stats kept <- D746; tf32 off <- D829; one seed <- D315; bars <- measured seed spread
       (tools/kit_zoom.py spread @8efa79653, preproc_settle finding 2026-11-29T03:12, with @0abf74c60 beside); cost ~1.2 GPU-h,
       under the 10 GPU-h Jean Zay bar and inside D786's approval (D153, D242)
+    passed_at: '2026-12-07T13:11:55+00:00'
+    reviewer: 'Re-check after FIX. Step 27 V/B protocol-B pair (B, B_bulk from trial_1860), the smallest way to put V/B beside
+      V/B - U on the t t~ one-loop protocol-B figures (Joaquin 2026-12-07 ''for ee tt one loop show only V/B, V/B-U'', D786).
+      Check 2: step-31 V/B - U R_B threshold 5.86e-7/1.85e-5=0.032, Sudakov 1.59e-3/5.74e-2=0.028 (finaltt_looprB_vs_factorB.log,
+      read). Check 3/4: one seed (D315); bars 1.23/1.22/4.24 now cited to kit_zoom spread @8efa79653 (preproc_settle 2026-11-29T03:12),
+      with @0abf74c60''s 1.23/1.18/3.35 (rerun locally) read beside. Check 18: full config diff vs cd779dea listed (loop-subtraction
+      keys, allow_tf32, is_dyhpo_run, check sizes, lr rounding, paths); allow_tf32=false and is_dyhpo_run=false reset; warmup
+      0.1x3000=300 equals cd779dea''s 300 (trial config cosanneal_warmup_frac 0.1, read on CC; base_experiment.py 875-890).
+      HETEROSC, parent stats (D746), rate 0.56 s/step from cd779dea at batch 16384 float64, disk 160 MB vs 97 GB free. Check
+      5 terms: final_slimB_vb, kit_final_ttvirt_vb, ''V/B protocol B'', ''protocol B V/B'' in results.tex and plan.yaml; V/B,
+      one loop, protocol B in site decisions: no V/B protocol-B run exists.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
