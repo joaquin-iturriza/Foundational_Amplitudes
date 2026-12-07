@@ -89016,6 +89016,8 @@ entries:
       bins of each of sum m_f/sqrt(s), ln y_min, ln t_min) and a noise-debiased squared distance D2 (variance of the level-removed
       mean difference minus both profiles'' squared errors, weighted by the probe''s events per bin); replicate on disjoint
       halves as in step 4; same 3 hard probes; copy control now an independent half of the second candidate''s events'
+    6: 'Step 6: more events per profile: every validation event of each candidate (two halves of the full pool, not 2x4000)
+      and the probe''s full fit split, same 3 hard probes; resolution should fall as 1/N'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -89144,6 +89146,13 @@ entries:
         design on D2 with these bars, reviewer a033035f21c160944, then the six group jobs'
       - 'unstable again: the measure cannot rank single processes at 4000 events; rank families (closest process class) or
         report the closest set within the resolution, asked as a design change'
+    6:
+      feeds: can the mimicking measure resolve which pretraining process is closest (step 3's gate)
+      if:
+      - 'closest process reproduced on every hard probe with the gap above the resolution: re-record step 3''s design on D2,
+        reviewer a033035f21c160944, the six group jobs'
+      - 'still unstable: ask Joaquin whether the answer may be the set of pretraining processes within the resolution of the
+        closest (and whether the prediction''s set matches the truth''s), instead of one closest process'
   owner:
     agent: a96bc1e12d82dbc3b
     state: working
