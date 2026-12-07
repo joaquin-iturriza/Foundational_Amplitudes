@@ -41846,6 +41846,11 @@ entries:
       if:
       - 'he names figures: their owners draw them as separate files'
       - 'he says none: nothing redrawn'
+  links:
+  - decision: D714
+    clause: 'draft_rewrite: the twelve MSE figures of Secs. 3-6 redone in the median of |log(|M|^2_pred/|M|^2_true)| where
+      the data allow'
+    done: 9e3021acd
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
