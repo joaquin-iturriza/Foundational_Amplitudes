@@ -741,6 +741,8 @@ def spec(specs, out_dir, tag, name, p, recs, A, xlab, ylab, proc, xspan=None):
         specs[-1]["xspan"] = xspan
     if lin:   # the bulk beta figure (fresh-reader check 2026-12-07): y tight to the data, room adds the headroom; small legend
         specs[-1].pop("ylim"); specs[-1]["legend_pt"] = "min"
+    if len(specs[-1]["arms"]) > 4:   # six arms (step 29's read): the full-size legend sat on the curves at threshold and Sudakov
+        specs[-1]["legend_pt"] = "min"
 
 
 def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
