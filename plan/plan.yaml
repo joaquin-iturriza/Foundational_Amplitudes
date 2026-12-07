@@ -90071,6 +90071,9 @@ entries:
   - decision: D687
     clause: layer-wise lr decay fixed at 0.9 and no longer searched
     done: 77d315161
+  - decision: D687
+    clause: with the search window centred on the AdamW law times Muon's factor
+    done: 77d315161
 - id: setup_guide
   title: repo setup guide and real config defaults for collaborators
   question: What does a run of each kind (from scratch, catalogue pretraining, fine-tune) use, and how are data generated
