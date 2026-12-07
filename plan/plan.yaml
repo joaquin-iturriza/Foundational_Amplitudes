@@ -31647,8 +31647,8 @@ entries:
       why: the 14 redrawn figures are in the fresh-reader cold read now; sent when it passes
       at: '2026-12-07T15:14:09+00:00'
   step_waits:
-    '27': FA-ccin2p3-8290bb05 or FA-ccin2p3-8de00c1a (CPU checks of the V/B protocol-B launch path from trial_1860; first
-      KIT_DONE rc=0 clears it; 8de00c1a has the 2-step sigma stage @4d9fbbbf9)
+    '27': 'main session''s hold, 2026-12-07: the slim width question (default L-GATr slim builds 38,210 params at width 8/16
+      against the 52/104 ~1.55M parameter-matched runs); the pair is not submitted until that is settled'
   handoff:
     state: '2026-12-07 ~15:30, owner a574753f1f490a206 closing at ~272k context. DONE today: (1) repo-reviewer hold on tools/kit_zoom.py
       kept(): seed median @742a61002, test tests/test_kit_zoom_kept.py::test_kept_seed_median, reviewer acbc83ee7f6f2a05a
@@ -40356,7 +40356,7 @@ entries:
     checked_by: a231e1dbc622d6179
     checked_at: '2026-12-04T13:40:31+00:00'
   step_waits_at:
-    '27': '2026-12-07T14:08:21+00:00'
+    '27': '2026-12-07T15:15:23+00:00'
     '29': '2026-12-07T02:47:22+00:00'
     '32': '2026-12-07T09:38:41+00:00'
     '28': '2026-12-07T03:34:03+00:00'
