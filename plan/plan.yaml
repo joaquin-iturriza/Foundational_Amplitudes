@@ -75732,12 +75732,10 @@ entries:
     answered_at: '2026-12-06T02:43:09.888000+00:00'
     decision: D844
   owner:
-    agent: ac6d3f0470630e7de
+    agent: ad22afd488ffd8b80
     state: working
-    since: '2026-12-07T19:03:45+00:00'
-    state_at: '2026-12-07T21:10:49.388000+00:00'
-    context: 261847
-    context_at: '2026-12-07T21:23:27+00:00'
+    since: '2026-12-07T21:23:33+00:00'
+    state_at: '2026-12-07T21:23:33+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
