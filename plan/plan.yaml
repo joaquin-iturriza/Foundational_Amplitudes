@@ -81245,6 +81245,11 @@ entries:
       at D_train d4 and d6 all four arms (scratch/pretrained x NLL/MSE searched) peak near Delta=0 and share a right tail
       to Delta~5-8; legend overlaps the process label in both PNGs (known open legend issue). (figures: /home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/uuddg_msesrch_delta_d4.png,
       /home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/uuddg_msesrch_delta_d6.png)'
+  - at: '2026-12-07T16:01:10+00:00'
+    text: '2026-12-07 (owner a27de999f4f4fe273): resumed for steps 39b/40 at ~280k context; closing without starting them
+      (hand-off of 2026-12-06 stands). A fresh owner should start 39b (parent zero-shot on u u~ -> d d~ g test + parent''s
+      own validation curves; parent checkpoint on CC and lxplus) and the step-40 generation design (ee_ddg_nlo entry at mg5_pipeline_final.py:1822)
+      in parallel.'
   handoff:
     state: '2026-12-05 ~19:40 CET (owner a54366d6adec147ec, closing at ~280k). Nothing running and no next step (`plan leave-check
       loop_transfer_uudd`). The D837/D840 MSE search for u u~ -> d d~ g is written up in docs/results.tex sec:uuddg-mse (5275479ff;
