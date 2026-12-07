@@ -75732,9 +75732,9 @@ entries:
     decision: D844
   owner:
     agent: a8892d4fb66efc303
-    state: working
+    state: stopped
     since: '2026-12-07T16:30:29+00:00'
-    state_at: '2026-12-07T17:01:56.465000+00:00'
+    state_at: '2026-12-07T17:10:28.172000+00:00'
     context: 242955
     context_at: '2026-12-07T17:09:57+00:00'
   designs:
@@ -92449,9 +92449,9 @@ entries:
       for V/B - U and V/B only, 50 runs) is the next owner''s to ask if still wanted'
   owner:
     agent: a15626168fb0f2e62
-    state: working
+    state: stopped
     since: '2026-12-07T16:03:13+00:00'
-    state_at: '2026-12-07T17:10:09+00:00'
+    state_at: '2026-12-07T17:10:23.510000+00:00'
     context: 128708
     context_at: '2026-12-07T17:02:00+00:00'
   setup:
