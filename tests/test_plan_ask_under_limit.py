@@ -6,7 +6,12 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import plan  # noqa: E402
 
 
-def test_under_limit_note():
-    assert "D824/D825" in plan.ask_under_limit_note("Go to submit the searches, about 56 GPU-h?")
-    assert not plan.ask_under_limit_note("Go to submit the searches, about 150 GPU-h?")
-    assert not plan.ask_under_limit_note("Which data should the run use?")
+def test_under_limit_note(monkeypatch):
+    d = {"in_force": True, "covers": ["loop_r"]}
+    monkeypatch.setattr(plan, "decision", lambda x: d if x == "D824" else None)
+    monkeypatch.setattr(plan, "item_decision", lambda eid: None)
+    n = plan.ask_under_limit_note
+    assert "D824/D825" in n("Go to submit the searches, about 56 GPU-h?", "loop_r")
+    assert not n("Go to submit the searches, about 150 GPU-h?", "loop_r")
+    assert not n("Which data should the run use?", "loop_r")
+    assert not n("Go to submit the searches, about 56 GPU-h?", "preproc_settle")

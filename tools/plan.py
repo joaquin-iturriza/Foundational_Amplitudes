@@ -3761,8 +3761,11 @@ def other_range(old, new):
     return bool(f(old)) and bool(f(new)) and f(old) != f(new)
 
 
-def ask_under_limit_note(ask):
-    """A note (never a refusal) when an ask for a go on compute names only GPU-h figures below 100 (D824/D825)."""
+def ask_under_limit_note(ask, eid):
+    """A note (never a refusal) when an ask for a go on compute names only GPU-h figures below 100 and D824/D825 is in
+    force and covers this entry."""
+    if not any((dd := decision(d)) and dd.get("in_force") and names_it(dd, d, eid) for d in ("D824", "D825")):
+        return ""
     g = [float(x) for x in re.findall(r"(\d+(?:\.\d+)?)\s*GPU-h", ask)]
     if g and max(g) < 100 and re.search(r"GPU-h|go now|submit", ask, re.I):
         return "NOTE: under D824/D825 (<100 GPU-h per task) this work goes without asking; launch it and show what ran"
@@ -3814,7 +3817,8 @@ def budget_go(ask, eid, decisions):
     if not ask.lstrip().startswith("GPU budget:"):
         return ""
     lo = price_low(ask)
-    named = [did for did, dd in decisions if dd and dd.get("in_force") and names_it(dd, did, eid)]
+    named = [did for did, dd in decisions if dd and dd.get("in_force") and re.search(r"\b%s\b" % did, ask)
+             and names_it(dd, did, eid)]
     if lo is None or lo >= NAMED_CAP or not named:
         return ""
     return ("%s names this work and the price reaches %g GPU-h, below %g: submit it, setting the item's estimate to the "
@@ -3858,8 +3862,8 @@ def cmd_ask(a):
     froze the entry's independent work for 8 h.)"""
     _ask_ok(a.ask)
     _searched_ok(a.searched)
-    if ask_under_limit_note(a.ask):
-        print(ask_under_limit_note(a.ask), file=sys.stderr)
+    if ask_under_limit_note(a.ask, a.id):
+        print(ask_under_limit_note(a.ask, a.id), file=sys.stderr)
     why = ask_prior_problem(a.ask, a.prior)
     if why:
         sys.exit("plan: not asked: " + why)

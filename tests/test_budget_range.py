@@ -30,7 +30,14 @@ def test_ask_stands(monkeypatch):
 
 def test_60_120_range_passes(monkeypatch):
     monkeypatch.setattr(plan, "item_decision", lambda eid: None)
-    assert plan.budget_go("GPU budget: 90 GPU-h (60-120 GPU-h) for the rerun; go?", "preproc_settle", [("D747", D747)])
+    assert plan.budget_go("GPU budget: 90 GPU-h (60-120 GPU-h) for the rerun D747 covers; go?", "preproc_settle", [("D747", D747)])
+
+
+def test_entry_decision_not_naming_work(monkeypatch):
+    monkeypatch.setattr(plan, "item_decision", lambda eid: None)
+    d624 = dict(D747, quote="But this has to be settled for once, so we stop poking at this.")
+    assert plan.budget_go("GPU budget: 52-64 GPU-h for the Z+1g mu-only lr grid; go?", "preproc_settle",
+                          [("D624", d624)]) == ""
 
 
 def test_price_low():
