@@ -31477,9 +31477,32 @@ entries:
     '31': FA-jeanzay-a24d4a5e
     '25': FA-jeanzay-bf5501a1 FA-jeanzay-a24d4a5e (steps 30, 31 feed the write-up)
   handoff:
-    state: x
-    running: none
-    written: '2026-12-07T04:52:45+00:00'
+    state: '2026-12-07 ~07:30 CET, owner ae061243354a318f5 closing at the context line. Step 28 q q~ g half DONE: final-setup
+      fine-tunes FA-jeanzay-7d295d72 (u u~ g), FA-jeanzay-bc28e710 (u u~ g g) level or better than the Maitre held-out fine-tunes
+      everywhere, R core 0.51/0.40 (analysis/kit_benchmark/data/rerun_final/finalft_qqg_vs_maitre.json:1). Step 29 stage 1
+      DONE: FA-jeanzay-5b1a41c4 (T_U) and FA-jeanzay-4edf5941 (K_L) both beat the LLoCa factor at threshold and Sudakov, T_U
+      threshold 1.8e-5 vs 0.351 (analysis/kit_benchmark/data/rerun_final/finaltt_loopr_vs_factor.json:1). Step 30: parent
+      T FA-jeanzay-fea9296d failed on node /tmp (fixed @985e06284), FA-jeanzay-9f38863c host OOM rc=137 at 4 CPUs (`site logs
+      FA-jeanzay-9f38863c`); now FA-jeanzay-bf5501a1, tag kittt_final4, --cpus-per-task=10. On its clean end the t t~ fine-tune
+      (step 30 in `python3 tools/plan.py show kit_benchmark`) uses KIT_PARENT=runs/data_saving/dsave_parent_heldout_kittt_final4,
+      not final3 (FA-jeanzay-bf5501a1). Step 31: design passed (`python3 tools/plan.py design kit_benchmark`); T_U check FA-jeanzay-552ebc75
+      passed; K_L check FA-jeanzay-d429c358 refitted the line (c -1.51 a 0.9998), fixed @75114bf93; re-check FA-jeanzay-a24d4a5e
+      pending, pass = training line c -6.473 a 1.246 and KIT_DONE rc=0; then the 4 B/B_bulk jobs as step 31''s text in `python3
+      tools/plan.py show kit_benchmark`. Step 25 waits on FA-jeanzay-bf5501a1 and FA-jeanzay-a24d4a5e (`python3 tools/plan.py
+      show kit_benchmark`). submit_guard counted CPU-check submits against the pick unit (FA-jeanzay-552ebc75 then a refused
+      T submit): pick again before a GPU submit. Not yet repo-reviewed trunk commits: 985e06284, 508754005, 69fd0dc51, c1e79f8b5,
+      75114bf93.'
+    decisions: 'Joaquin''s: D786, D805, D828, D824, D315, D746, D829. Mine: (a) T_U named the better t t~ target on the limits
+      (5e3x at threshold) at a 1.6x core cost vs K_L; both still get protocol B per the passed design. (b) T on 10 CPUs for
+      host RAM, a repair keeping the setup. (c) fine-tune tags final_slim_heldoutqqg / final_slim_heldouttt (design named
+      none). (d) Jean Zay only: stage-1 runs and Q/T pools live there; lxplus excluded by the main session until Joaquin answers
+      on its dirty checkout.'
+    ruled_out: stage-2 lr searches of T_U and K_L (level or better in stage 1); an lr search of the q q~ g fine-tunes (YES
+      outcome)
+    running: FA-jeanzay-bf5501a1 (step 30 parent T), FA-jeanzay-a24d4a5e (step 31 K_L CPU re-check)
+    files: mix_compose.py, experiment.py, tools/kit_zoom.py, scripts/job_kit_cpucheck.sh, tests/test_compose_dir.py, tests/test_kit_base_name.py,
+      analysis/kit_benchmark/data/rerun_final/ (KIT-derived, uncommitted)
+    written: '2026-12-07T04:53:33+00:00'
   designs:
   - at: '2026-11-10T03:47:41+00:00'
     question: 'Protocol A from scratch and protocol B on the KIT hard phase-space benchmark (Bakar''s slides): how does the
