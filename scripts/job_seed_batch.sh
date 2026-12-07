@@ -16,6 +16,8 @@ cd "$PROJECT_DIR"
 CHUNK="$1"
 W=$(python -c "import siteconf;print(siteconf.SWEEP_DIR)")
 FAIL=0
+# a chunk missing on the site (checkout not synced) fails the job, never a clean end with nothing trained
+[ -f "$CHUNK" ] || { echo "SEED_FAILED chunk missing: $CHUNK"; exit 2; }
 while read -r CFG NAME STEPS HP; do
   [ -z "$CFG" ] && continue
   if [ -f "$W/$NAME/results/fixed.json" ]; then echo "SEED_SKIP $NAME (done)"; continue; fi
