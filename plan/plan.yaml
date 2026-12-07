@@ -91910,6 +91910,7 @@ entries:
     on 3 of 3 and 2 of 3 hard probes)'
   blocks: step 3's design re-record, its review and the six group jobs
   blocks_steps: *id004
+  checked_until: '2026-12-07T22:16:50+00:00'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
