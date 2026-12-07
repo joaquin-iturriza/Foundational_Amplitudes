@@ -40392,6 +40392,10 @@ entries:
     can go to the clusters.'; D827 '3. Yes, just leave it out from now on'; no earlier result
   blocks: the KIT write-up's commit (step 25)
   blocks_steps: *id001
+  links:
+  - decision: D786
+    clause: every process and stratum the benchmark scores
+    done: 1fe9f6222
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
