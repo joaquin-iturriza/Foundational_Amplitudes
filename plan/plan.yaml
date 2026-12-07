@@ -89491,6 +89491,9 @@ entries:
   - decision: D716
     clause: 'extrap_explain: the 3 W-plus-b probes wait for the relabel'
     none: 'scope: the W-plus-b probes wait; nothing to run until the relabel'
+  - decision: D716
+    clause: not read on _smixq pools
+    none: 'scope: the W-plus-b probes wait; nothing to run until the relabel'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
