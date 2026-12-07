@@ -3054,8 +3054,8 @@ ASK_OWN_DEBRIS = re.compile(r"\b(delet(?!ed\b)\w*|remov(?!ed\b)\w*)\b[^.?!]{0,60
 
 
 def ask_reason(ask):
-    """The reason an ask is the user's call, named first: 'Scope: ...' (a scope change), 'GPU budget: ...' (above 30 GPU-h,
-    10 on Jean Zay, with no decision covering it; the GPU-h figure named), 'Permission classifier refusal: ...' (saying in plain
+    """The reason an ask is the user's call, named first: 'Scope: ...' (a scope change), 'GPU budget: ...' (above 30 GPU-h on
+    any site, Jean Zay included (D769), with no decision covering it; the GPU-h figure named), 'Permission classifier refusal: ...' (saying in plain
     words what the refused action does), 'Your hold: ...' (a hold of his). Returns the reason, or None."""
     t = (ask or "").strip()
     for name, head, need in ASK_REASONS:
@@ -3075,7 +3075,7 @@ def _ask_ok(ask):
                  "80 characters); write the refused call in plain words")
     if not ask_reason(ask):
         sys.exit("plan: an ask must state first the one reason it is the user's call, as its opening words: "
-                 "'Scope: <the scope change>' | 'GPU budget: <N GPU-h> above 30 (10 on Jean Zay) with no decision "
+                 "'Scope: <the scope change>' | 'GPU budget: <N GPU-h> above 30 (any site, D769) with no decision "
                  "covering it' | 'Permission classifier refusal: <what the refused action does, in plain words>' | 'Your hold: "
                  "<his hold and the items it covers>'. Anything else is made, not asked (CLAUDE.md, Talking to me): "
                  "a repair of approved work, a method, the next attempt, a deletion of our own debris")
