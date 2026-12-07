@@ -2211,7 +2211,7 @@ class AmplitudeExperiment(BaseExperiment):
         assert not bool(self.cfg.data.get("target_loop_line", False)) or bool(self.cfg.data.get("target_loop_factor", False)), \
             "data.target_loop_line rebuilds K: it needs data.target_loop_factor=true"
         _sub = self.cfg.data.get("target_loop_subtract", None)
-        assert _sub in (None, "U", "line"), f"data.target_loop_subtract: {_sub} is not one of null, U, line"
+        assert _sub in (None, "U", "line", "U2"), f"data.target_loop_subtract: {_sub} is not one of null, U, line, U2"
         assert not (_sub and bool(self.cfg.data.get("target_loop_factor", False))), \
             "data.target_loop_subtract replaces K's division: set data.target_loop_factor=false"
         assert not _sub or bool(self.cfg.data.get("target_over_born", False)), \
@@ -2252,7 +2252,15 @@ class AmplitudeExperiment(BaseExperiment):
                     # |pred/true - 1|) of V/B is that of the recombined V = (V/B) B, B being exact.
                     amplitudes = amplitudes / self._born_of_pool(paths[role][name], amplitudes.shape[0],
                                                                  loop_induced_ok=True)
-                    if ((bool(self.cfg.data.get("target_loop_factor", False)) or _sub)
+                    if _sub == "U2":
+                        # plan kit_twoloop_data step 12: T = V2/B - U2, U2 the closed-form two-loop U of a KIT two-loop
+                        # target (loop_factor.u2_*), per event from the pool's sidecar; a pool without one has U2 = 0
+                        _loop_off = self._u2_of_pool(paths[role][name], amplitudes.shape[0])
+                        amplitudes = amplitudes - _loop_off
+                        LOGGER.info(f"target_loop_subtract=U2: {role} {name}: U2 min {_loop_off.min():.4g} median "
+                                    f"{np.median(_loop_off):.4g} max {_loop_off.max():.4g}; T < 0 on "
+                                    f"{float((amplitudes < 0).mean()):.3f}")
+                    elif ((bool(self.cfg.data.get("target_loop_factor", False)) or _sub)
                             and "_loop_" not in os.path.basename(paths[role][name])):   # loop-induced: no Born, no K
                         # plan loop_r (D805): V/B over K = sqrt(1 + U^2), U the closed-form one-loop logs (loop_factor.py)
                         # a Born with several colour structures reads its colour-correlated Borns (plan loop_r step 8)
@@ -3684,6 +3692,21 @@ class AmplitudeExperiment(BaseExperiment):
         assert b.shape[0] == n, f"data.target_over_born: {bp} has {b.shape[0]} rows, the pool {n}"
         assert np.all(np.isfinite(b)) and np.all(b > 0), f"data.target_over_born: non-positive Born in {bp}"
         return b
+
+    @staticmethod
+    def _u2_of_pool(pool, n):
+        """The first n rows of a two-loop pool's U2 sidecar <pool>.u2.npy (tools/kit_hardps.ensure_u2), (n, 1);
+        zeros for a pool without one (a target with U2 = 0, g g -> H H); refused when its record names another pool."""
+        up = pool[:-len(".npy")] + ".u2.npy"
+        if not os.path.exists(up):
+            LOGGER.info(f"data.target_loop_subtract=U2: {pool} has no U2 sidecar: U2 = 0")
+            return np.zeros((n, 1))
+        assert os.path.exists(up + ".json"), f"data.target_loop_subtract=U2: {up} has no identity record"
+        assert list(json.load(open(up + ".json"))["pool_identity"]) == list(pool_identity(pool)), \
+            f"data.target_loop_subtract=U2: {up} was computed on another pool than {pool}"
+        u = np.asarray(np.load(up, mmap_mode="r")[:n], dtype=np.float64).reshape(-1, 1)
+        assert u.shape[0] == n, f"data.target_loop_subtract=U2: {up} has {u.shape[0]} rows, the pool {n}"
+        return u
 
     @staticmethod
     def _cc_born_of_pool(pool, n):

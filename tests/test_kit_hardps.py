@@ -400,6 +400,8 @@ def section5_twoloop(rng):
             g["momenta"] = rng.normal(size=(n, 4, 4))
             g["born_A"] = rng.uniform(0.5, 2.0, n)
             g["ratio_to_born"] = rng.normal(size=n)          # signed
+            g["singular_var"] = rng.uniform(0.2, 0.99, n)     # beta
+            g["cos_theta"] = rng.uniform(-1, 1, n)
     name = "kit_ho_gg_tt__vb2"
     assert mg.order_vector(mg.register_kit(name)) == [2, 0, 2, 0]
     p = datagen.ensure_dataset(name, 345, 1000, 100, role="train", seed=42)
@@ -410,6 +412,13 @@ def section5_twoloop(rng):
         r, b = f["bulk_train/bulk/ratio_to_born"][:][perm[:100]], f["bulk_train/bulk/born_A"][:][perm[:100]]
     assert np.allclose(born, b, rtol=1e-14) and np.allclose(rows[:, -1] / born, r, rtol=1e-14), "V/B is not the ratio"
     assert not os.path.exists(p[:-len(".npy")] + ".alphas.npy"), "an alpha_s the file does not state"
+    # data.target_loop_subtract=U2: the sidecar is U2 of the pool's own rows (the permuted order), read back by the run
+    from loop_factor import u2_tt
+    from experiment import AmplitudeExperiment
+    with h5py.File(os.path.join(d, "ho_gg_tt.h5")) as f:
+        bt, ct = f["bulk_train/bulk/singular_var"][:][perm[:100]], f["bulk_train/bulk/cos_theta"][:][perm[:100]]
+    u2 = AmplitudeExperiment._u2_of_pool(p, 100).ravel()
+    assert np.allclose(u2, u2_tt(bt, ct, "gg"), rtol=1e-14) and np.abs(u2).max() > 0, "U2 sidecar not the pool's rows"
     va = np.load(datagen.ensure_dataset(name, 345, 1000, 20, role="val", seed=42))
     assert np.allclose(va[:, -1] / np.load(datagen.ensure_dataset(name, 345, 1000, 20, role="val", seed=42)
                                            [:-len(".npy")] + ".born.npy").reshape(-1),
@@ -424,7 +433,7 @@ def section5_twoloop(rng):
     rows[3, -1] *= 1.0 + 1e-9
     np.save(p, rows)
     assert any(f.startswith("labels not reproduced") for f in ap._audit(name, "train", p, rec, 100, 10, 10)["fail"])
-    print("section 5: two-loop file (ratio x Born, Born sidecar, val rows, no alpha_s, loop pool) OK")
+    print("section 5: two-loop file (ratio x Born, Born and U2 sidecars, val rows, no alpha_s, loop pool) OK")
 
 
 def main():

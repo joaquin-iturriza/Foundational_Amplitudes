@@ -257,43 +257,80 @@ def _hard_part(g, target, role, keys=None):
     return {k: g[k][sl] for k in (keys or ("momenta", target))}
 
 
+def _role_groups(f, name, role, n, keys):
+    """The HDF5 slices (dicts of `keys`) that one role of a KIT dataset reads, in row order (module docstring)."""
+    stem, _, variant = parse(name)
+    bulk = f["bulk_train/bulk"]
+    N = bulk["momenta"].shape[0]
+    perm = bulk_order(stem, N)
+    if perm is not None:   # a grid-ordered file (GRID_ORDERED): its rows in the fixed permuted order
+        bulk = {k: bulk[k][:][perm] for k in keys}
+    hard = lambda part: [_hard_part(f[f"hard_train/{st}"], None, part, keys) for st in sorted(f["hard_train"])]
+    if role == "train":
+        assert n <= N, f"{name}: {n} train events asked, bulk_train holds {N}"
+        return [{k: bulk[k][:n] for k in keys}] + (hard("train") if variant == HARD else [])
+    if role == "val" and variant == VALTEST:
+        g = f["bulk_test/bulk"]
+        M = g["momenta"].shape[0]
+        assert n <= M, f"{name}: {n} val events asked, bulk_test holds {M}"
+        return [{k: g[k][M - n:] for k in keys}]
+    if role == "val":
+        assert n <= N, f"{name}: {n} val events asked, bulk_train holds {N}"
+        return [{k: bulk[k][N - n:] for k in keys}] + (hard("val") if variant == HARD else [])
+    assert role == "test", role
+    g = f["bulk_test/bulk"]
+    assert n <= g["momenta"].shape[0], f"{name}: {n} test events asked, bulk_test holds {g['momenta'].shape[0]}"
+    return [{k: g[k][:n] for k in keys}]
+
+
 def role_rows(name, role, n_events):
     """The rows of one role of a KIT dataset (module docstring)."""
     import h5py
-    stem, target, variant = parse(name)
+    stem, target, _ = parse(name)
     target, born = file_keys(stem, target)
     keys = ("momenta", target) + ((born,) if born else ())
-    n = int(n_events)
     with h5py.File(h5_path(stem), "r") as f:
         meta = json.loads(f.attrs["metadata"])
-        bulk = f["bulk_train/bulk"]
-        N = bulk["momenta"].shape[0]
-        perm = bulk_order(stem, N)
-        if perm is not None:   # a grid-ordered file (GRID_ORDERED): its rows in the fixed permuted order
-            bulk = {k: bulk[k][:][perm] for k in keys}
-        if role == "train":
-            assert n <= N, f"{name}: {n} train events asked, bulk_train holds {N}"
-            rows = group_rows({k: bulk[k][:n] for k in keys}, target, meta, born)
-            if variant == HARD:
-                rows = np.concatenate([rows] + [group_rows(_hard_part(f[f"hard_train/{st}"], target, "train", keys),
-                                                           target, meta, born) for st in sorted(f["hard_train"])], axis=0)
-            return rows
-        if role == "val" and variant == VALTEST:
-            g = f["bulk_test/bulk"]
-            M = g["momenta"].shape[0]
-            assert n <= M, f"{name}: {n} val events asked, bulk_test holds {M}"
-            return group_rows({k: g[k][M - n:] for k in keys}, target, meta, born)
-        if role == "val":
-            assert n <= N, f"{name}: {n} val events asked, bulk_train holds {N}"
-            rows = group_rows({k: bulk[k][N - n:] for k in keys}, target, meta, born)
-            if variant == HARD:
-                rows = np.concatenate([rows] + [group_rows(_hard_part(f[f"hard_train/{st}"], target, "val", keys),
-                                                           target, meta, born) for st in sorted(f["hard_train"])], axis=0)
-            return rows
-        assert role == "test", role
-        g = f["bulk_test/bulk"]
-        assert n <= g["momenta"].shape[0], f"{name}: {n} test events asked, bulk_test holds {g['momenta'].shape[0]}"
-        return group_rows({k: g[k][:n] for k in keys}, target, meta, born)
+        return np.concatenate([group_rows(g, target, meta, born) for g in _role_groups(f, name, role, int(n_events), keys)],
+                              axis=0)
+
+
+# the closed-form two-loop U (loop_factor.u2_*, plan kit_twoloop_data step 12) of each two-loop target, from the file's
+# own per-event keys: t t~ from beta and cos theta, u u~ g g from H1; g g -> H H has none (U2 = 0)
+U2_KEYS = {("ho_gg_tt", "vb2"): ("singular_var", "cos_theta"), ("ho_uu_tt", "vb2"): ("singular_var", "cos_theta"),
+           ("ho_ee_uugg", "vb2"): ("H1",)}
+
+
+def u2_of_group(stem, target, g):
+    """U2 per event of one HDF5 group (or slice dict) of a two-loop file, in the target's ratio units."""
+    from loop_factor import u2_tt, u2_uugg
+    if stem == "ho_ee_uugg":
+        return u2_uugg(np.asarray(g["H1"][:], np.float64))
+    return u2_tt(np.asarray(g["singular_var"][:], np.float64), np.asarray(g["cos_theta"][:], np.float64),
+                 "gg" if stem == "ho_gg_tt" else "qq")
+
+
+def write_u2(u2, out):
+    """<pool>.u2.npy and its identity record (what data.target_loop_subtract=U2 reads, experiment._u2_of_pool)."""
+    return write_born(u2, out, suffix=".u2.npy", positive=False)
+
+
+def ensure_u2(rec, out):
+    """The U2 sidecar of a two-loop pool whose target has a U2 (U2_KEYS), the same rows as the pool; written when
+    missing or when its identity record names another pool; None for any other pool."""
+    import h5py
+    stem, target, _ = parse(rec["process"])
+    keys = U2_KEYS.get((stem, target))
+    if keys is None:
+        return None
+    up = out[:-len(".npy")] + ".u2.npy"
+    if os.path.exists(up + ".json"):
+        from keyed_aug import pool_identity
+        if list(json.load(open(up + ".json"))["pool_identity"]) == list(pool_identity(out)):
+            return up
+    with h5py.File(h5_path(stem), "r") as f:
+        gs = _role_groups(f, rec["process"], rec["role"], int(rec["n_events"]), ("momenta",) + keys)
+        return write_u2(np.concatenate([u2_of_group(stem, target, g) for g in gs]), out)
 
 
 def check_disjoint(name, n_train, n_val, n_test=None):
@@ -347,13 +384,14 @@ def ensure_alphas(rec, out):
     return ap
 
 
-def write_born(rows_born, out):
+def write_born(rows_born, out, suffix=".born.npy", positive=True):
     """<pool>.born.npy and its identity record <pool>.born.npy.json (what data.target_over_born reads,
-    experiment._born_of_pool): the exact Born of the pool's events in its row order, from the file's `born` target."""
+    experiment._born_of_pool): the exact Born of the pool's events in its row order, from the file's `born` target.
+    Another per-event sidecar of the pool with `suffix` (write_u2: finite, any sign)."""
     from keyed_aug import pool_identity
-    bp = out[:-len(".npy")] + ".born.npy"
+    bp = out[:-len(".npy")] + suffix
     b = np.asarray(rows_born, dtype=np.float64)
-    assert np.all(np.isfinite(b)) and np.all(b > 0), f"{out}: a non-positive Born"
+    assert np.all(np.isfinite(b)) and (not positive or np.all(b > 0)), f"{out}: a non-finite or non-positive {suffix}"
     tmp = f"{bp[:-len('.npy')]}.tmp{os.getpid()}_{uuid.uuid4().hex[:8]}.npy"   # pids collide across nodes
     np.save(tmp, b)
     os.replace(tmp, bp)

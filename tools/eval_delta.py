@@ -42,6 +42,15 @@ def kit_hard_pool(cfg, out_dir, log_only=False):
     blocks = [[st, len(r)] for st, r in zip(sts, rows)]
     rows = np.concatenate(rows)
     assert np.isfinite(rows).all(), f"{stem}: a non-finite value in the hard_test strata"
+    u2 = None
+    if cfg.data.get("target_loop_subtract", None) == "U2" and (stem, target) in kh.U2_KEYS:
+        with h5py.File(kh.h5_path(stem), "r") as f:
+            u2 = np.concatenate([kh.u2_of_group(stem, target, f[f"hard_test/{st}"]) for st in sts])
+        if log_only:   # the run's log reads T = V2/B - U2: scored as is when T > 0 on every hard row, else refused
+            bb = np.concatenate([np.asarray(h5py.File(kh.h5_path(stem), "r")[f"hard_test/{st}"][born][:]) for st in sts])
+            T = rows[:, -1] / bb - u2
+            assert (T > 0).all(), f"{stem}: a log-trafo U2 run with V2/B - U2 <= 0 on {int((T <= 0).sum())} hard rows"
+            log_only = False
     if log_only:
         np.save(os.path.join(out_dir, "kit_hard_sign.npy"), np.sign(rows[:, -1]))
         rows[:, -1] = np.abs(rows[:, -1])
@@ -56,6 +65,8 @@ def kit_hard_pool(cfg, out_dir, log_only=False):
         kh.write_born(b, pool)
     if "alpha_s" in meta:
         np.save(pool[:-len(".npy")] + ".alphas.npy", np.full(len(rows), float(meta["alpha_s"])))
+    if u2 is not None:
+        kh.write_u2(u2, pool)
     json.dump(blocks, open(os.path.join(out_dir, "kit_hard_blocks.json"), "w"))
     return spec["name"], pool, len(rows)
 

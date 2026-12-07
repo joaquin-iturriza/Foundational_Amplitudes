@@ -1,12 +1,12 @@
-"""analysis/kit_twoloop/u2.py: the t t~ U2's 1/beta^2 terms are the Coulomb ones (Sommerfeld X^2/48 minus the Coulomb
+"""loop_factor.u2_tt (analysis/kit_twoloop/u2.py): the t t~ U2's 1/beta^2 terms are the Coulomb ones (Sommerfeld X^2/48 minus the Coulomb
 phase squared), in KIT's alpha_s^2 normalisation; no KIT number is used."""
 import os
 import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "analysis", "kit_twoloop"))
-from u2 import CA, CF, u2_tt  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from loop_factor import CA, CF, u2_tt  # noqa: E402
 
 
 def test_coulomb_limit():

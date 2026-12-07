@@ -24,43 +24,8 @@ import sys
 
 import numpy as np
 
-CF, CA, NC = 4.0 / 3.0, 3.0, 3.0
-L2, P2 = np.log(2.0), np.pi ** 2
-
-
-def u2_uugg(H1):
-    return 0.5 * np.asarray(H1) ** 2
-
-
-def _coulomb(D, L, b):
-    return -D * (L ** 2 + 2 * L2 * L + L2 ** 2 - P2 / 12) / b ** 2
-
-
-def u2_tt(beta, cos, ini, nl=5, nh=1):
-    """BCF's closed-form threshold terms of 2Re<M0|M2fin>/<M0|M0>, over 4 pi^2 (KIT's normalisation)."""
-    b, c = np.asarray(beta, float), np.asarray(cos, float)
-    L = np.log(b)
-    D8 = CF - CA / 2
-    if ini == "qq":
-        u = D8 * P2 * (_coulomb(D8, L, b)
-                       + ((CA * (-31 / 6 + 2 * L2) + CF * (3 - 4 * L2) + 4 / 3 * nl) * L
-                          + CA * (131 / 18 - 43 / 6 * L2 + 2 * L2 ** 2 - P2 / 4)
-                          + CF * (-8 + 6 * L2 - 6 * L2 ** 2 + 7 * P2 / 12) - 8 / 9 * nh + nl * (-10 / 9 + 2 * L2)) / b
-                       - 0.5 * D8 * (3 + c ** 2) * L ** 2
-                       + (CA * (-41 / 12 + 1.5 * L2) + CF * (-7 / 6 - 3 * L2) + 3 * nh + (-2 * CA + 16 / 3 * CF) * c
-                          + 0.5 * D8 * (1 - 2 * L2) * c ** 2) * L)
-        return u / (4 * P2)
-    s1 = CF * P2 * (_coulomb(CF, L, b)
-                    + ((CA * (-11 / 3 - 4 * L2) + 2 / 3 * nl) * L + CA * (49 / 18 - 11 / 3 * L2 - 6 * L2 ** 2 + P2 / 3)
-                       + CF * (-5 + P2 / 4) + nl * (-5 / 9 + 2 / 3 * L2)) / b
-                    - 4 * CF * L ** 2 - (4 * CA + CF * (4 + 8 * L2) + CF * c ** 2) * L)
-    s8 = D8 * P2 * (_coulomb(D8, L, b)
-                    + ((CA * (-11 / 3 - 2 * L2) + 2 / 3 * nl) * L + CA * (67 / 18 - 8 / 3 * L2 - 4 * L2 ** 2 + 5 * P2 / 24)
-                       + CF * (-5 + P2 / 4) + nl * (-5 / 9 + 2 / 3 * L2)) / b
-                    - 4 * D8 * L ** 2 - (CA * (2 - 4 * L2) + CF * (4 + 8 * L2) + D8 * c ** 2) * L)
-    sA = D8 ** 2 * P2 / b ** 2 * (-L ** 2 + 2 * (1 - L2) * L + L2 * (2 - L2) + P2 / 12)
-    fA = NC ** 2 * b ** 2 * c ** 2 / (NC ** 2 - 2)   # 8_A Born over the singlet + 8_S Born (exact at tree level)
-    return ((2 * s1 + 5 * s8) / 7 + fA * sA) / (1 + fA) / (4 * P2)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from loop_factor import CA, CF, u2_tt, u2_uugg  # noqa: E402,F401
 
 
 def check():

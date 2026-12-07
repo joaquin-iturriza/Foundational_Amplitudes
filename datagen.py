@@ -565,6 +565,7 @@ def ensure_dataset(process, sqrts_min, sqrts_max, n_events, role, seed,
             mg.write_recipe(out, full)
         kit_hardps.ensure_alphas(recipe, out)
         kit_hardps.ensure_born(recipe, out)
+        kit_hardps.ensure_u2(recipe, out)   # data.target_loop_subtract=U2 (two-loop targets only)
         return out
     if _is_cached(out, wanted):
         return out
