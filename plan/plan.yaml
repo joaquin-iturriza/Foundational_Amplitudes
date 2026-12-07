@@ -72895,6 +72895,52 @@ entries:
       HETEROSC, target R (Joaquin 2026-12-02), lr-only waves 3,3,2; 64 GPU-h under D792. Searched: zng4_slim, zng4_lr, lr_widen,
       ''not wide enough'', 2.27e-2/0.0227, zng4_slim_lr_up, 2.385e-1 in results.tex and plan; D792/D798/D645/D747; trial lists
       of zng2/zng3 slim, zng4 slim and LLoCa searches.'
+  - at: '2026-12-07T16:29:24+00:00'
+    question: 'Joaquin 2026-12-07 16:13 ''Please check what''s wrong with the z+ng lr scan'': trials of one lr search that
+      differ only by a <2.5% peak-lr step, same seed 42 and GPU model, follow one validation curve and split (figs/zng_lr_scatter.png;
+      Z+1g slim 9.028e-3 ends at val mu-MSE 1.10e-7, 9.140e-3 at 1.25e-9, both Jean Zay V100-SXM2-32GB, split only after ~175k
+      steps). Does one config, rerun unchanged, reproduce its own outcome (the split then comes from the lr step: training
+      is chaotic in lr) or not (GPU non-determinism alone makes each trial a draw)? This decides whether the scan''s fix is
+      more trials at the same lr (seeds or repeats) or something in the setup.'
+    prior: 'Searched docs/results.tex, plan.yaml and site decisions for nondetermin/deterministic/identical rerun/same seed.
+      plan.yaml (finding near l.9151): a catalog trial rerun at its own HPs and seed moved 0.054 -> 0.068 (25%) from GPU nondeterminism
+      (results.tex ~l.10546); plan l.15330/15383: trunks of matched runs diverge from the start, GPU nondeterminism amplified
+      by the warm-up, not traced. Step 23 dead end: an identical rerun of the diverged LLoCa Z+2g D749 run was cancelled (Joaquin
+      2026-12-03 ''But if the run diverged what makes you think it''s going to converge if you just rerun it?''): that was
+      a repair; this is a reproducibility measurement of finished trials, not a repair. No same-config rerun of a Z+ng trial
+      exists. analysis/preproc_settle/zng_lr_scatter.py @ef0d133b3: site, GPU model, TF32 (inert on V100), commit (good and
+      bad on 5315fce63) and data are not what differs; selection and the metric''s tail are not it at n<=3 (test median |Delta|
+      spreads like the val MSE).'
+    measure: 'Per rerun: the validation mu-MSE at the best checkpoint (the search''s objective, result json val_loss) and
+      its curve every 1000 steps (tools/kit_curves.py), against its original trial''s; beside it the test median |Delta| from
+      the log''s delta-rate lines (zng_lr_scatter.py). Ratio r = rerun / original val mu-MSE; curve agreement at step 10k
+      (|ln ratio| of the two curves).'
+    check: 'On existing data the measure separates the two configs by 88x (1.10e-7 vs 1.25e-9 val mu-MSE; test median |Delta|
+      2.45e-5 vs 1.13e-6, 22x), and the 16 Z+1g slim trials fall into two groups (~1e-9: 4 trials, ~1e-7: 12 trials; zng_lr_scatter.json),
+      so a rerun that lands in the other group is unambiguous; the curves of the two originals agree within the step-to-step
+      scatter up to ~170k steps (figs/zng_lr_scatter.png), so the split point is readable.'
+    fixed: Every key of sweep/sweep_config_zng1_slim_lr_search.yaml (zng_slim_base, layout 2.0, uq2 Z+1g pool, target R, HETEROSC
+      with mu_mse selection, MuonAdamW, cosine 10% warm-up to 1e-8, batch 1024, 2e5 steps, float32, seed 42, validation every
+      1000 steps, evaluation.train_subsample 2000); the copy sweep/sweep_config_zng1_slim_rerun_identity.yaml @0a278fb14 differs
+      only in sweep_name and n_trials. Each run passes the original's exact lr (0.009140156750271997, 0.00902762192063247)
+      and training.allow_tf32=false (D829; the originals ran with true, inert on V100, which has no TF32).
+    control: 'Each config''s original trial: FA-jeanzay-bbff8628 (hp2403) and FA-jeanzay-600e42c4 (hp2268), Jean Zay V100-SXM2-32GB,
+      val mu-MSE 1.25e-9 and 1.10e-7.'
+    seeds: Seed 42 in every run, as the originals (the question is the same seed); two reruns per config, 4 runs.
+    outcome: 'Read per rerun on the same GPU model as its original (V100-SXM2-32GB; a rerun on another model is read apart,
+      as a cross-hardware draw). REPRODUCES: both reruns of each config within 1.5x of their original val mu-MSE (1.5x = the
+      1.51x cross-seed spread of d539s, far below the 88x between the two configs) and in the original''s group: the split
+      comes from the lr step, and a single-seed scan is a chaotic function of lr; fix: repeated trials per lr (Joaquin''s
+      call, D645). DRAW: a rerun lands in the other group (r > 10 or < 0.1) or beyond 1.5x: GPU non-determinism alone makes
+      the outcome a draw; same fix question, plus deterministic kernels weighed (their cost measured on one job). MIXED: anything
+      else, reported with the curves. Cost: 4 x (6.3 h training at 0.112 s/step on V100, FA-jeanzay-c0deb46a log, + 0.1 h
+      sigma stage and scoring) = ~26 GPU-h, under 30 GPU-h, no confirm.'
+    sources: '1.5x bar <- the 1.51x cross-seed spread (d539s.json 7.79e-3/5.17e-3, measured); groups ~1e-9 / ~1e-7 <- zng_lr_scatter.json
+      (measured); two reruns per config <- the measured group rate (4 of 16 Z+1g slim trials at ~1e-9, zng_lr_scatter.json):
+      with a 1-in-4 chance of the other group per draw, two reruns of each config give a ~44-58% chance to see a switch if
+      outcomes are draws, against 0 if they reproduce; one seed 42 <- the question and D645; 26 GPU-h without confirm <- CLAUDE.md
+      GPU budget; the work <- Joaquin 2026-12-07 16:13 (''Please check what''s wrong with the z+ng lr scan''), an investigation
+      whose test configurations are its work within budget (CLAUDE.md scope rule).'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
