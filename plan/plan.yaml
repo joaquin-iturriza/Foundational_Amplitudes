@@ -93569,9 +93569,7 @@ entries:
     '2': step 15 (K_mix read done, level on all three by its bar, finding 2026-12-06; K's next form is decided on step 15's
       K_L read)
     '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
-    '15': FA-jeanzay-11044461 FA-jeanzay-47c47d6b FA-jeanzay-26e0afcb FA-jeanzay-80699529 FA-jeanzay-31bcafaa FA-jeanzay-9d31bbf6
-      FA-jeanzay-e2514797 FA-jeanzay-2baf6608 FA-jeanzay-0e2aed49 FA-jeanzay-a0c3ca12 FA-jeanzay-52b0040b FA-jeanzay-3abddad5
-      FA-jeanzay-c0e2f837 FA-jeanzay-c9d77efd FA-jeanzay-1e2ee654
+    '15': ccj_9cca12d9f5eb (matched.py collect --step 21, Jean Zay CPU job 1430284)
     '16': FA-jeanzay-1c0f14eb FA-jeanzay-5ea94e32
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
@@ -93589,7 +93587,7 @@ entries:
     '2': '2026-12-06T14:02:32+00:00'
     '14': '2026-12-06T03:59:26+00:00'
     '19': '2026-12-06T21:07:01+00:00'
-    '15': '2026-12-07T13:12:06+00:00'
+    '15': '2026-12-07T14:08:16+00:00'
     '16': '2026-12-07T13:20:32+00:00'
   targets:
   - batch: part1_read
