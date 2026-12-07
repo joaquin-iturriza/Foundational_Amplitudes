@@ -44,7 +44,8 @@ kind "delta" takes "delta", the LaTeX of Delta for another target than |M|^2, an
   axis (records on log-spaced edges), y the fraction of each arm's events per unit log10|Delta| on a linear axis (D42).
 kind "truepred" takes "ratio": "bulk": ratio-panel limits 1 -+ 1.15 x the largest |pred/true - 1| over every bin with
   true events and every arm, one digit up, so every ratio is inside the frame; the main panel's top trimmed to the data;
-  "ratio": "data": limits from the smallest to the largest ratio over every bin with true events and 1, 10% margin."""
+  "ratio": "data": limits from the smallest to the largest ratio over every bin with true events and 1, rounded out to
+  one significant digit; a log ratio axis when they span more than a decade."""
 import argparse
 import json
 import os
@@ -222,10 +223,13 @@ def truepred(ps, spec, recs):
     if spec.get("ratio") == "bulk":   # limits holding every bin's ratio: 1 -+ 1.15 x the largest |pred/true - 1|, one digit up
         w = bulk_ratio_width(models)
         rng = (1 - w, 1 + w)
-    elif spec.get("ratio") == "data":   # limits from the data (Joaquin 2026-12-07 13:11): every bin's ratio and 1, 10% margin
+    elif spec.get("ratio") == "data":   # limits from the data (Joaquin 2026-12-07 13:11): every bin's ratio and 1
         rs = [p / t for m in models for p, t in zip(m["pred"], m["truth"]) if t > 0] + [1.0]
-        pad = 0.1 * (max(rs) - min(rs))
-        rng = (min(rs) - pad, max(rs) + pad)
+        lo, hi = min(rs), max(rs)
+        e_lo, e_hi = 10.0 ** np.floor(np.log10(lo)), 10.0 ** np.floor(np.log10(hi))
+        rng = (np.floor(lo / e_lo) * e_lo, np.ceil(hi / e_hi) * e_hi)   # one significant digit out: the tick labels are the limits
+        if rng[1] / rng[0] > 10:   # a spread over a decade on a log ratio axis
+            spec = dict(spec, log_ratio=True)
     r = ps.true_pred_hist(ax, models, ratio=rng, log_ratio=bool(spec.get("log_ratio")), xlabel=spec.get("xlabel"),
                           beyond="hide" if spec.get("ratio") in ("bulk", "data") else "edge",
                           **({"ratio_label": spec["ratio_label"]} if spec.get("ratio_label") else {}))
