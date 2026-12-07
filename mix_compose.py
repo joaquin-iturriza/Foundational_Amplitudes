@@ -216,7 +216,9 @@ def alphas_of_rows(rows, k, cfg):
 
 
 def compose_dir():
-    t = os.environ.get("TMPDIR")
+    # JOBSCRATCH (Jean Zay's per-job dir on fsn1, removed at job end) first: a GPU node's /tmp there filled after 7 of
+    # a 1411-pool recipe's ~25 MB pools (FA-jeanzay-fea9296d, OSError not enough free space)
+    t = os.environ.get("JOBSCRATCH") or os.environ.get("TMPDIR")
     d = os.path.join(t if t and os.path.isdir(t) else tempfile.gettempdir(), "amp_mix_compose")
     os.makedirs(d, exist_ok=True)
     return d
