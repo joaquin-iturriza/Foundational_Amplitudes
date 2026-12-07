@@ -22316,6 +22316,9 @@ entries:
   - decision: D715
     clause: 'sigma_generation: nothing built for now'
     none: 'scope: nothing built; D845 repeats it'
+  - decision: D845
+    clause: sigma_generation
+    none: 'scope: the comparison study (its step 3) stopped and not run'
 - id: pretrain_data_saving
   title: 'pretraining saves target data: dataset-size scaling, fine-tuned against scratch, on the current catalog setup'
   question: 'On the current setup (big catalog, every accumulated optimization, the fixed single-fidelity DyHPO), how much
