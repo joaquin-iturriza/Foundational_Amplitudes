@@ -90400,6 +90400,9 @@ entries:
   - decision: D741
     clause: schedule
     none: held by his later D789 (setup_guide does not resume); no guide written
+  - decision: D741
+    clause: 'setup_guide: a setup guide in the repo for every case (scratch'
+    none: held by his later D789 (setup_guide does not resume); no guide written
 - id: guardrails
   title: Mechanical guards against the failures of 2026-11-29..12-03
   question: Which checks in code, hooks and tools make each failure mechanism of the 2026-12-03 review (backups/review_2026-12-03.txt)
