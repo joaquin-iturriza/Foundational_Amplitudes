@@ -60113,6 +60113,10 @@ entries:
     clause: with a manifest
     none: 'done: amplitude_dsi sweep prune jobs amplitude_dsi-lxplus-8de09732/2ccd39c5/45ebd11a/4f3d513a/1cbff1cc/f9ae4a89
       (2026-12-01), manifests zz_sweep_prune*/files.tsv'
+  - decision: D680
+    clause: 'cc_disk amplitude_DSI sweep prune: in non-winning trials delete only model files (checkpoints/weights)'
+    none: 'done: amplitude_dsi sweep prune deleted only model files (passes 1-3, amplitude_dsi-lxplus-2ccd39c5, -4f3d513a,
+      -f9ae4a89)'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
