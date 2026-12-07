@@ -427,5 +427,47 @@ def nll5():
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
 
+def nll5_s42():
+    """Joaquin 2026-12-07 (redraw of the two NLL arms): per D_train 10^2..10^4, on the 5000 test events of the seed-42
+    runs only: the |Delta| = |ln(|V_pred|/|V_true|)| histogram (plot.py kind delta, "abs": Rice-rule log bins, one line
+    per arm) and the true against predicted sum|V| in E_g/sqrt(s_hat) and min Delta R(g, q). Figures
+    figs_uuddg/uuddg_nll5s42_{delta,kin_x_g,kin_dR_g}_d{4..8}."""
+    z = np.load(T.NPZ)
+    SET = ("scrvbsrch", "ftLvbsrch")
+    arms = {a: {"label": "from scratch" if a.startswith("scr") else "fine-tuned", "line": "-",
+                "color": "blue" if a.startswith("scr") else "vermillion", "marker": STY[a]["marker"]} for a in SET}
+    runs = {(a, k): tag(a, k, 42) for a in SET for k in KS}
+    miss = [(a, k) for (a, k), t in runs.items() if not t or f"{t}/vt" not in z.files]
+    assert not miss, f"predictions missing for {miss}"
+    lnr = {(a, k): np.log(np.abs(z[f"{t}/vp"]) / np.abs(z[f"{t}/vt"])) for (a, k), t in runs.items()}
+    nb = int(np.ceil(2 * len(next(iter(lnr.values()))) ** (1 / 3)))   # Rice rule
+    specs = []
+    for k in KS:
+        v = {a: np.abs(lnr[a, k]) for a in SET}
+        allv = np.concatenate(list(v.values()))
+        e = np.logspace(np.log10(allv[allv > 0].min()), np.log10(allv.max()), nb + 1)
+        e[[0, -1]] *= [0.999, 1.001]   # float round-off must not lose the extreme events
+        recs = [{"arm": a, "edges": e.tolist(), "counts": np.histogram(np.maximum(x, e[0]), e)[0].tolist()} for a, x in v.items()]
+        assert all(sum(r["counts"]) == v[r["arm"]].size for r in recs)
+        specs.append({"kind": "delta", "abs": True, "out": os.path.join(FIG, f"uuddg_nll5s42_delta_d{k}"), "arms": arms,
+                      "process": LAB.split(",")[0], "delta": r"\Delta=\ln(|V_{\rm pred}|/|V_{\rm true}|)",
+                      "legend": "upper left", "fit_top": True, "records": recs})
+        km = {a: PC.measures(z[f"{runs[a, k]}/mom"].reshape(len(v[a]), -1)) for a in SET}
+        for key, xl in (("x_g", REG["x_g"]), ("dR_g", REG["dR_g"])):
+            x0 = km[SET[0]][key]
+            ed = np.quantile(x0, np.linspace(0, 1, 31)) if key == "x_g" else np.linspace(x0.min(), x0.max(), 31)
+            specs.append({"kind": "truepred", "out": os.path.join(FIG, f"uuddg_nll5s42_kin_{key}_d{k}"), "arms": arms,
+                          "process": LAB, "xlabel": xl, "ylabel": r"$\sum|V|$ per bin", "ratio_label": "pred/true",
+                          "ratio": "data", **({"xscale": "log"} if key == "x_g" else {}),
+                          "records": [{"arm": a, "edges": ed.tolist(),
+                                       "pred": np.histogram(km[a][key], ed, weights=np.abs(z[f"{runs[a, k]}/vp"]))[0].tolist(),
+                                       "truth": np.histogram(km[a][key], ed, weights=np.abs(z[f"{runs[a, k]}/vt"]))[0].tolist()}
+                                      for a in SET]})
+    for sp in specs:
+        f = os.path.join(SPECS, os.path.basename(sp["out"]) + ".json")
+        json.dump(sp, open(f, "w"), indent=0)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
 if __name__ == "__main__":
-    {"collect": collect, "read": read, "claims": claims, "profile": profile, "curves": curves, "nll5": nll5}[sys.argv[1]]()
+    {"collect": collect, "read": read, "claims": claims, "profile": profile, "curves": curves, "nll5": nll5, "nll5_s42": nll5_s42}[sys.argv[1]]()
