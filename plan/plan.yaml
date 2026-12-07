@@ -39008,6 +39008,26 @@ entries:
       @0abf74c60); one seed <- D315; cost: parent ~1.0 h (final4: 0.95 h incl. sigma stage on a JZ V100) + fine-tune 0.2 h
       = ~1.2 GPU-h target, 4 + 1.5 = 5.5 GPU-h at the limits, under the 10 GPU-h Jean Zay bar of the CLAUDE.md GPU budget
       (D153, D242)'
+    fix_at: '2026-12-07T08:42:44+00:00'
+    fix: 'Step 33 (T_U fine-tune test). Check 10 and check 0: the design trains a new held-out catalog pretraining with all
+      104 one-loop pools on V/B - U, a pretraining target the latest results leave open: D706 (R for every new run), D828''s
+      sketched plan names (V/B)/K, D854 (K still being iterated), loop_r step 16 (T_U on u u~ -> Z Z level overall but 4-7x
+      worse at d4-d5, better on Z g, d d~, c c~ g), and this entry''s step 31, still deciding T_U against K_L. The design''s
+      argument that a T_U fine-tune needs a T_U-standardized parent skips the existing declared target switch (config/default.yaml
+      fine_tune.target_switch, experiment.py ~270: ''vb'' fine-tunes an R parent onto V/B under its frozen standardization
+      (D748), ''vbk'' onto V/B/K). Fix: either fine-tune parent T (FA-jeanzay-bf5501a1, final4) onto T_U through a declared
+      switch (extend target_switch with the subtraction, with its test and the CPU check). That leaves one change against
+      FA-jeanzay-ebdcda8d (same parent, only the fine-tune target), no new pretraining and about 0.2 GPU-h. Or keep the T_U
+      parent, but put its pretraining-target choice to Joaquin before it runs. Check 1 follows from this: as designed, the
+      control differs in two things (parent retrained with 104 one-loop pools on another target, and the fine-tune target).
+      Check 5: the prior omits fine_tune.target_switch and loop_r step 16''s per-pool T_U results. Check 14: no disk line
+      for the parent (run dir; a new memmap cache if the target flags change its key, about 20 GB for a catalog pretraining
+      recipe per the 2026-11-10 CC finding); Jean Zay WORK inodes 452218/500000. Outcome: ''the arm the write-up names for
+      the final setup''s t t~ test is the better of the two'' picks among arms on Joaquin''s behalf. Report both, each against
+      its references, R''s shortfall opening as such; which target is the final setup''s t t~ test goes to him. Holding: measure
+      moves with the target (finaltt_loopr_vs_factor.json: T_U core 5.7e-5, threshold 1.8e-5, Sudakov 0.058 vs R 3.0e-4, 7.26,
+      1.64), bars from kit_zoom_spread.json, staged law-lr then lr search (feature rule), the CPU launch check before the
+      GPU job, HETEROSC.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
