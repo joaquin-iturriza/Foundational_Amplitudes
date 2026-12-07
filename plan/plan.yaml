@@ -29071,7 +29071,7 @@ entries:
       U is how to make that work succeed within scope and budget (~1.5 GPU-h), tried, not asked (CLAUDE.md)'
   owner:
     agent: a3474f75188b8f322
-    state: working
+    state: closed
     since: '2026-12-07T08:55:36.690000+00:00'
     state_at: '2026-12-07T10:17:38.822000+00:00'
     context: 241307
@@ -31586,41 +31586,26 @@ entries:
       is the final setup''s t t~ fine-tuning test goes to Joaquin.'
   step_waits: {}
   handoff:
-    state: '2026-12-07 ~10:00 CET, owner a92e29d30aefdabe2 closing at the context line. Step 30 READ (findings 2026-12-07
-      ~09:45 and ~11:00): t t~ R fine-tune FA-jeanzay-ebdcda8d NO in the bulk (median |ln| core 9.4e-4 vs LLoCa scratch 1.9e-4,
-      R 4.9; log-MSE bulk 4.26e-7 vs hp1986 2.76e-8 via tools/kit_zoom.py kept @b65c24a2e, rerun_final/finalft_tt_vs_hp1986_logmse.log),
-      limits level; figures analysis/kit_benchmark/figs/rerun_final/ft_tt/*.png (captions in the session scratchpad cap30_*.txt,
-      in the main session''s fresh-reader check). Step 32 (design PASSED): R lr-only search sweep/sweep_config_kit_final_ft_tt.yaml
-      @c207048c8 running via detach kit_final_ft_tt (sweep/drive.py pid 3144837, log ~/.local/share/ccorch/detached/20261207-092353_kit_final_ft_tt.log),
-      wave 1 FA-jeanzay-e934a436/f7a14083/b5114261 RUNNING (launch log fine: parent_shared -3.328/5.474); on its end score
-      the chosen trial (job_kit.sh KIT_SCORE_ONLY=1 KIT_SCORE_DIR=<trial dir>), collect, versus, kept; a best trial at a window
-      edge goes to Joaquin (D792/D814). Step 31: 4 protocol-B jobs RUNNING (cd779dea T_U B, df06be04 T_U B_bulk, 5877c1b8
-      K_L B, 467542e4 K_L B_bulk; K_L line c -6.473 a 1.246 frozen in 5877c1b8''s log). Step 33 (T_U fine-tune test; main
-      session: ours under D828, the ask withdrawn): the design with a new T_U-target held-out parent got FIX from design-reviewer
-      ae419c0397dfdc76b (python3 tools/plan.py design kit_benchmark): revise to fine-tune parent T (final4) onto T_U through
-      a declared fine_tune.target_switch extended with the subtraction (a new value, e.g. vbsu: experiment.check_frozen_target_over_born
-      allows over_born as for vb; the target_loop_subtract frozen assert at experiment.py ~2079 allows stats None -> cfg U
-      under that switch; config/default.yaml:275 doc; a test), one change vs ebdcda8d, ~0.2 GPU-h; outcome reports both arms
-      each against its references, the choice of target goes to Joaquin. WHILE THE LATEST DESIGN IS FIX THE SUBMIT GUARD REFUSES
-      EVERY kit_benchmark SUBMISSION (design_guard reads the latest design): revise and pass it first (step 32''s scoring
-      and any step 31 work need it) (.claude/hooks/submit_guard.py:331 design(), refusal seen 2026-12-07 ~10:00). The parent-variant
-      CPU check FA-jeanzay-e325c61f (CHECK=ttsu) is queued and is superseded by the revision: add a CHECK for the switch fine-tune
-      from final4. Code fix @af3a93ff3: experiment._is_loop_pool counts KIT virt_* targets as loop pools (tests/test_is_loop_pool_kit.py).
-      Not repo-reviewed: b65c24a2e, c207048c8, af3a93ff3 plus 985e06284, 508754005, 69fd0dc51, c1e79f8b5, 75114bf93. Tool
-      gap not fixed: the drive.py drivers rewrite ~/.local/share/ccorch/placement/FA.json every ~3 min, so an agent''s site
-      pick is lost; a pick with --only jeanzay followed at once by the submission got through (.claude/hooks/submit_guard.py:176
-      _spend_unit; FA-jeanzay-cd779dea submitted that way).'
-    decisions: 'Joaquin''s: D786, D805, D828, D746, D315, D241, D792, D814, D808/D809. Mine: (a) log-MSE vs hp1986 from kit_zoom
-      kept per KIT stratum (exact strata); (b) lr window from lr_law fine-tune, 8 trials 3/3/2; (c) T_U arm via a declared
-      switch per the reviewer (revision pending), not a new parent (reviewer: the pretraining target is open under D706/D854).'
-    ruled_out: 'a T_U-target held-out catalog pretraining without Joaquin (reviewer FIX); asking Joaquin whether to run the
-      T_U fine-tune test (main session: ours, withdrawn under D828)'
-    running: FA-jeanzay-e934a436, f7a14083, b5114261 (step 32 wave 1, driver pid 3144837); FA-jeanzay-cd779dea, df06be04,
-      5877c1b8, 467542e4 (step 31); FA-jeanzay-e325c61f (step 33 parent-variant CPU check, superseded)
-    files: tools/kit_zoom.py (kept), sweep/sweep_config_kit_final_ft_tt.yaml, scripts/job_kit_cpucheck.sh (CHECK=ttsu), experiment.py
-      (_is_loop_pool, check_frozen_target_over_born), tests/test_kit_zoom_kept.py, tests/test_is_loop_pool_kit.py, analysis/kit_benchmark/data/rerun_final/
-      (KIT-derived, uncommitted)
-    written: '2026-12-07T08:44:24+00:00'
+    state: '2026-12-07 ~12:15, owner a3474f75188b8f322 closing at the context line. Steps 31, 32, 33 READ: `python3 tools/plan.py
+      show kit_benchmark` findings 11:30, 11:50, 12:15. Step 31 (runs FA-jeanzay-cd779dea df06be04 5877c1b8 467542e4): T_U
+      level or better than the LLoCa factor B at both limits, K_L Sudakov 51.6x worse, `tail -1 analysis/kit_benchmark/data/rerun_final/finaltt_looprB_vs_factorB.log`.
+      Step 32 (FA-ccin2p3-a77c60dc, trial_1350): NO in the bulk, core 3.8x LLoCa scratch, log-MSE bulk 11x hp1986, `cat analysis/kit_benchmark/data/rerun_final/finalft_tt_lr_vs_hp1986_logmse.log`.
+      Step 33 (FA-ccin2p3-e68265bd; switch commit bc2b15ea1, tree_r commit d42fea0e8, CPU check FA-jeanzay-f8c1dede): YES,
+      core 0.34x, threshold 2e-6x, Sudakov 0.04x of LLoCa scratch, `tail -1 analysis/kit_benchmark/data/rerun_final/finalft_tt_vbsu_vs_maitre.log`.
+      Captions: `ls /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/cap3*` (check_caption
+      OK). Step 25 write-up not started: KIT numbers in the public repo wait on Joaquin''s git answer (D808/D809; whether
+      he answered: not checked). Target choice for the t t~ test is Joaquin''s (step 33 design-reviewer report; not checked
+      against site decisions after 12:00). Not repo-reviewed: commits bc2b15ea1, d42fea0e8, e1e826b2e, b65c24a2e, c207048c8,
+      af3a93ff3, 985e06284, 508754005, 69fd0dc51, c1e79f8b5, 75114bf93.'
+    decisions: 'Joaquin''s: D786, D805, D828, D746, D748, D315, D241, D808/D809. Mine: (a) T_U fine-tune through the declared
+      switch vbsu from the R parent (design reviewer FIX); (b) data.target_over_born_tree_r=true on it to keep the parent''s
+      R keys (the KIT virtual is a loop pool, target unchanged); (c) step 31 figure without the protocol-A runs (kit_zoom
+      versus has 8 styles); (d) scoring and fine-tune on CC per site pick, run dirs copied from JZ.'
+    ruled_out: a T_U-target held-out catalog pretraining without Joaquin (reviewer FIX); committing KIT-derived files (D808/D809)
+    running: none
+    files: experiment.py, tests/test_parent_target_stats.py, scripts/job_kit_cpucheck.sh, tools/kit_zoom.py, analysis/kit_benchmark/data/rerun_final/
+      (uncommitted), analysis/kit_benchmark/figs/rerun_final/tt_loopr_B, ft_tt_lr, ft_tt_vbsu
+    written: '2026-12-07T10:20:32+00:00'
   designs:
   - at: '2026-11-10T03:47:41+00:00'
     question: 'Protocol A from scratch and protocol B on the KIT hard phase-space benchmark (Bakar''s slides): how does the
