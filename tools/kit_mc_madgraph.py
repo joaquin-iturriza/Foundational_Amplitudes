@@ -867,10 +867,14 @@ def cmd_ycutspecs(a):
     # |Delta| per class, one figure each, in plot.py's delta kind (log10|Delta| on 0.1-decade edges, as D42 /
     # arXiv:2603.22407; Joaquin 2026-12-07: "use the absolute value of the delta and plot in a logscale")
     slug = lambda n: n.replace(" + ", "_").replace(" ", "_")
+    # Joaquin 2026-12-07: "I have no idea why you keep showing me lloca, why are you not redrawing the plots I asked for"
+    DROP_LLOCA = {k for k, lab, _, _ in YCUT_ARMS if lab.startswith("LLoCa")}
     GAP = 20   # empty 0.1-decade bins (2 decades, every arm summed) that cut an isolated left tail into the underflow bin
     for n in cl:
         P = {}
         for i, (key, lab, c, mk) in enumerate(YCUT_ARMS):
+            if key in DROP_LLOCA:
+                continue
             hs = [J[y0][k]["classes"][n]["absdelta"] for k in runs(J[y0], key) if n in J[y0][k]["classes"]]
             if hs:
                 assert all(h["zero"] == 0 for h in hs), f"{n}: events with Delta = 0 (not on a log axis): {[h['zero'] for h in hs]}"
@@ -893,7 +897,7 @@ def cmd_ycutspecs(a):
             recs.append({"arm": f"a{i}", "edges": [float(10 ** (k * w)) for k in range(k0, k0 + len(cnt) + 1)], "counts": cnt,
                          "underflow": under, "underflow_below": float(10 ** ((lo + f) * w)) if f else None})
         S.append({"kind": "delta", "abs": True, "out": out(f"ycut_absdelta_{slug(n)}"), "records": recs,
-                  "arms": {f"a{i}": {"label": lab, "color": c} for i, (key, lab, c, mk) in enumerate(YCUT_ARMS)},
+                  "arms": {f"a{i}": {"label": lab, "color": c} for i, (key, lab, c, mk) in enumerate(YCUT_ARMS) if key not in DROP_LLOCA},
                   "process": r"$e^+e^-\to u\bar ugg$", "process_loc": "upper right", "legend": "upper left",
                   "legend_pt": "min"})   # y: plot.py's top at the tallest peak, then only the room the legend needs (ps.save)
     os.makedirs(a.out, exist_ok=True)
