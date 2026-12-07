@@ -89662,9 +89662,9 @@ entries:
     - 18
   owner:
     agent: a4c170309d303dab7
-    state: stopped
+    state: working
     since: '2026-12-06T18:39:20.592000+00:00'
-    state_at: '2026-12-07T00:57:43.649000+00:00'
+    state_at: '2026-12-07T01:45:29.866000+00:00'
     context: 245829
     context_at: '2026-12-07T00:19:08+00:00'
   setup:
