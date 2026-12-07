@@ -29082,9 +29082,9 @@ entries:
       U is how to make that work succeed within scope and budget (~1.5 GPU-h), tried, not asked (CLAUDE.md)'
   owner:
     agent: a3474f75188b8f322
-    state: working
+    state: stopped
     since: '2026-12-07T08:55:36.690000+00:00'
-    state_at: '2026-12-07T08:55:36.690000+00:00'
+    state_at: '2026-12-07T09:13:15.301000+00:00'
     context: 177967
     context_at: '2026-12-07T09:23:20+00:00'
   findings:
@@ -89886,9 +89886,9 @@ entries:
     blocks_steps: &id002 []
   owner:
     agent: a6e6277b20545fc69
-    state: working
+    state: stopped
     since: '2026-12-07T09:08:19.435000+00:00'
-    state_at: '2026-12-07T09:08:19.435000+00:00'
+    state_at: '2026-12-07T09:12:34.711000+00:00'
     context: 99900
     context_at: '2026-12-07T09:23:22+00:00'
   step_why:
