@@ -39208,6 +39208,26 @@ entries:
       and V/B - U <- D805, D828; parent stats kept <- D746; one seed <- D315; bars <- measured seed spread (kit_zoom_spread.json,
       tools/kit_zoom.py spread @0abf74c60); cost ~1.2 GPU-h, under the 10 GPU-h Jean Zay bar and inside D786's approval (D153,
       D242)
+    fix_at: '2026-12-07T13:06:52+00:00'
+    fix: 'Two text fixes, no change to the runs themselves; everything else holds (smallest way to put V/B beside V/B - U
+      on the protocol-B t t~ one-loop figures per Joaquin 2026-12-07 ''for ee tt one loop show only V/B, V/B-U'' under D786;
+      B vs B_bulk matched; step-31 R_B for V/B - U read: threshold 5.86e-7/1.85e-5 = 0.032, Sudakov 1.59e-3/5.74e-2 = 0.028
+      in finaltt_looprB_vs_factorB.log; HETEROSC; no prior V/B protocol-B run in results.tex or the plan). (1) Thresholds''
+      source (check 4): the bars 1.22 (bulk) and 4.24 (limits) are cited to tools/kit_zoom.py spread @0abf74c60, but that
+      tool prints, on kit_zoom_spread.json, core 1.06-1.23, bulk 1.01-1.18, deepest bins 1.09-3.35 (median |ln|; run locally
+      today); 1.22 and 4.24 come from the older spread() at 8efa79653 (preproc_settle finding 2026-11-29T03:12, which still
+      counted the search-chosen seed 42 and the blown-up seeds), as the entry''s own step-25 TODO notes. Fix: cite the source
+      that gives the numbers (spread @8efa79653 / preproc_settle finding 2026-11-29T03:12) and say why that version, or use
+      @0abf74c60''s numbers (core 1.23, bulk 1.18, limits 3.35). (2) Setup named after a run (checks 1, 11, 18): the design
+      lists only target keys, lr and names/paths as differing from FA-jeanzay-cd779dea, but the CPU check FA-ccin2p3-8290bb05''s
+      RUN_SUMMARY already shows allow_tf32 true (cd779dea false, D829) and is_dyhpo_run true (cd779dea false), and trial_1860''s
+      config.yaml carries cosanneal_warmup_frac 0.1, cosanneal_warmup_steps 0, increment_steps 1831 (reset to null in the
+      check). Note lr is the same 0.0205846 in both pairs, so it is not a difference. Fix: list each of these keys with its
+      value in the arm and in cd779dea and either reset it to cd779dea''s value on the command line (training.allow_tf32=false,
+      training.is_dyhpo_run=false) or state why it cannot change a float64 run (warmup = 0.1 x 3000 = 300 = cd779dea''s 300;
+      is_dyhpo_run only enters the warmup fallback, unused when the frac is set); and make the CPU-check pass rule the full
+      config diff against cd779dea, not only DyHPO keys that change steps. Minor, add while re-recording: the site''s free
+      disk read at submission (2 x ~80 MB).'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
