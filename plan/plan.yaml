@@ -85300,6 +85300,9 @@ entries:
   - decision: D728
     clause: 'every pool a run reads: one complete data audit (labels at the current generator'
     done: 9ec240d38
+  - decision: D728
+    clause: sidecars
+    done: 9ec240d38
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
