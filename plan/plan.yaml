@@ -72941,6 +72941,32 @@ entries:
       outcomes are draws, against 0 if they reproduce; one seed 42 <- the question and D645; 26 GPU-h without confirm <- CLAUDE.md
       GPU budget; the work <- Joaquin 2026-12-07 16:13 (''Please check what''s wrong with the z+ng lr scan''), an investigation
       whose test configurations are its work within budget (CLAUDE.md scope rule).'
+    fix_at: '2026-12-07T16:32:47+00:00'
+    fix: 'Check 0 and 4 (the outcome cannot name a cause, and a free read answers more): the existing logs already show the
+      split is invisible to the trained loss. The two originals end at the same validation HETEROSC NLL (FA-jeanzay-600e42c4
+      -10.858 at step 200000, FA-jeanzay-bbff8628 -10.733; at 175k -7.42 and -7.84) while their validation mu-MSE differs
+      88x, and the bad run''s mu-MSE rises about 10x between 175k and 200k (zng_lr_scatter.png, Z+1g panel) while its NLL
+      keeps falling (-7.42 to -10.86). The 12 high-group Z+1g slim trials also share one train = test median |Delta| of about
+      2.4e-5 from lr 2.9e-3 to 1.4e-2, on V100, H100, CC and Jean Zay (zng_lr_scatter.json), a systematic level, not a draw.
+      Neither of the design''s two hypotheses (''chaotic in lr'' or ''GPU non-determinism'') covers this third one: in the
+      final anneal the HETEROSC objective trades mu accuracy for sigma, so the scan''s objective (val mu-MSE) splits where
+      the trained loss does not. As written, REPRODUCES would be read as ''chaotic in lr'' and DRAW as ''GPU draw'', both
+      ending in ''repeated trials per lr'', and the run would not tell Joaquin what is wrong. Fix: first, for free, read every
+      Z+1g slim trial''s logged validation NLL against its mu-MSE, the train mu-MSE and the sigma head from 150k to 200k (out_0.log,
+      kit_curves), and test whether NLL separates the two groups. Then redesign: either the reruns get a third outcome branch
+      (same NLL and different mu-MSE = a mu/sigma trade-off the loss leaves free; what that changes for the scan), or a test
+      that targets that mechanism replaces them. Check 5 (prior omits a same-question rerun): docs/results.tex ~l.16276-16282
+      holds a cold identity rerun of a ladder trial from its own config and seed on a CC V100 (FA-ccin2p3-2ed18ab8, analysis/transfer/ladder_r6_hp15_rerun.py
+      @bc60cec): 6% above the record in aggregate, 0.43-2.5x per process, from GPU non-determinism. Add it to prior. With
+      the catalog 25% rerun, it already settles that identity reruns are not bit-reproducible on V100, so the remaining question
+      is only whether that noise flips the group. Check 4 (bar source): the 1.5x REPRODUCES band is a cross-seed val-MSE spread
+      from another protocol (d539s). The same-setup spreads are the identity-rerun spread above (up to 2.5x per process) and
+      the within-group scatter of these trials (low group 1.14e-9 to 4.18e-9, 3.7x). Base the band on these, or say why 1.5x
+      applies. Prior also claims ''GPU model is not what differs'' from one 32GB pair, but in the lr band 7.2e-3 to 9.4e-3,
+      3 of 3 V100-SXM2-16GB trials are in the low group against 1 of 3 on 32GB (zng_lr_scatter.json). State this; reruns on
+      32GB only are fine if it is said. Check 14: state the disk per run (about 42 MB kept per Z+ng run) against Jean Zay''s
+      free space. Check 18: name the code commit the reruns run at. 5315fce63 to HEAD changes only the loop-target code and
+      a config comment in experiment.py/config, but the list must say so.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
