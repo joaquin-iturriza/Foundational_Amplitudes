@@ -74348,6 +74348,14 @@ entries:
       data, selection/tail at n<=3 (test median |Delta| spreads like val MSE). At n=4 median |Delta| is smooth in lr (1.01-1.04x
       within groups) and only the MSE scatters (1.2-1.4x). Clip 5 binds on 98.7-100% of steps in every search, the stable
       ones too. Next: identity reruns (design recorded, review running) to separate GPU non-determinism from lr-chaos.'
+  - at: '2026-12-07T16:53:37+00:00'
+    text: '2026-12-07 ~19:30. Arm B (Z+1g slim mu-only lr grid) revised once per the FIX: trial rule = every V100 HETEROSC
+      trial of zng1_slim_lr_search in [5.3e-3,1.14e-2], 11 runs (A100/H100 apart, TF32); one column (result json val_loss);
+      split read as adjacent gaps of sorted values: control has 18.1x between groups, <=3.24x inside; SPLIT >10x, NO-SPLIT
+      no gap >3.7x and max/min <=4.8x. Config @30be04837, design PASS. Not submitted: ~70 GPU-h with no decision naming it
+      (D624 covers the entry, D824/D825 other entries); the go is asked of Joaquin (step 35 held). CPU launch check FA-ccin2p3-3e7f9cb1
+      on CC (step 36). plan ask budget gap fixed @69c0c70e7 (budget_go needs the decision named in the ask and covering the
+      entry; D824/D825 note only where they cover the entry; 6 tests pass).'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
