@@ -60064,6 +60064,10 @@ entries:
       - 'done: GB freed and free space per site reported to Joaquin'
       - 'a deletion refused: the refusal and its cause reported'
   step_waits_at: {}
+  links:
+  - decision: D676
+    clause: and the tmp/zz_catft_* scratch dirs once no open work reads them
+    step: 8
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
