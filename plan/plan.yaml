@@ -63353,12 +63353,6 @@ entries:
       MSE_std on 5e5 uq2 test events) and detach zng_curves_final (kit_curves sweep reads of all searches + D749 runs) end,
       redraw zng_collab_{lnratio,delta,mse} final and zng_lr_curves_{lloca,slim}, then hand back the set (lr search, curves,
       final figures) under one interpretive text (D853); include the near-equal-lr scatter as the limit on ''best lr'''
-    32: 'Z+4g slim lr search one decade upward (design 2026-12-07 ~15:00): on design PASS, .venv-driver/bin/python sweep/extend_sweep.py
-      sweeps_local/zng4_slim_lr_defaults --param training.lr --high 2.385e-1 --n-new 500; edit sweep/sweep_config_zng4_slim_lr_defaults.yaml
-      search_space high 2.385e-01 and n_trials 24, commit; plan target zng4_slim_lr_up --wall 30 --jobs 3; site pick FA --jobs
-      3; restart drive.py (detach zng4_slim_lr_up) with --config sweep/sweep_config_zng4_slim_lr_defaults.yaml --item preproc_settle
-      --disk-gb 0.1 --n-trials 24 --wave-sizes 3,3,2,3,3,2,3,3,2 --poll 300 --sites ccin2p3 jeanzay lxplus --allow-jeanzay;
-      when it ends, read the bracket and redraw the set'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -63900,11 +63894,6 @@ entries:
       if:
       - 'scoring and curves read: redraw and hand back the set'
       - 'a site read fails: name the gap, use the other site''s trials, hand back'
-    32:
-      feeds: 'LLoCa against L-GATr slim on Z+ng at searched lr (D672 b, D792): the slim Z+4g point of the final figure'
-      if:
-      - 'bracketed or flat above 2.27e-2: the slim Z+4g best is final; score it, redraw the set'
-      - 'best moves to the new top edge: report with the figure, design the next extension'
   owner:
     agent: a1402fa6a3b65c037
     state: working
@@ -73731,7 +73720,6 @@ entries:
       from zng4_lr_widen)'
     '31': detach zng4_slim_final_read (test scoring of each network's best per n, Z+4g slim best now hp_2454; kit_curves read
       of zng4 searches)
-    '32': the design reviewer (design 2026-12-07 ~15:00)
   handoff:
     state: '2026-12-04 ~02:30. D771 Z+1g..3g lr-only searches (configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml
       @c1dc42933, design PASS; windows [c/3,3c], c = 2e-3 / 4e-3 / 6e-3 at n=1/2/3, same for both networks, reasons in each
