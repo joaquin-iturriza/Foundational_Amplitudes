@@ -94948,6 +94948,12 @@ entries:
     units: null
     start: '2026-12-07T14:51:07+00:00'
     at: '2026-12-07T14:51:07+00:00'
+  - batch: m23_reruns
+    wall_h: 0.6
+    jobs: 18
+    units: null
+    start: '2026-12-07T16:25:26+00:00'
+    at: '2026-12-07T16:25:26+00:00'
   handoff:
     state: 'Owner a7152c7fe46d6889c closing at ~225k context, 2026-12-07 ~17:00 CET. (1) Step 16 (single logs): loop_factor
       single_logs @d656288c0 (U_sl = sum_{I!=J} <T_I.T_J>/B gamma_I/C_I ln(s_hat/|s_IJ|), mu^2 = s_hat; tests/test_loop_factor.py::test_single_logs_complete_the_ioperator);
