@@ -303,7 +303,7 @@ def deltakin():
             base = os.path.join(OUT, f"kin{i}_{proc}_D{Dmax[proc]}")
             _draw({"kind": "truepred", "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
                    # a distribution falling to the right keeps its upper right free: the legend there, the process lower left
-                   **({"legend": "upper right", "process_loc": "lower left"} if (proc, i) in (("gghh", 0), ("uugg", 0), ("uugg", 1)) else {"legend": "upper left"}),
+                   **({"legend": "upper right", "process_loc": "lower left", "legend_pt": "min"} if (proc, i) in (("gghh", 0), ("uugg", 0), ("uugg", 1)) else {"legend": "upper left"}),
                    "xlabel": xl, "ylabel": r"$\Sigma=\sum_{\rm bin}|V|$",
                    "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$", "ratio": "bulk", "room": True}, base)
         lnr_m = {a: float(np.median(np.abs(v))) for a, v in lnr.items()}
