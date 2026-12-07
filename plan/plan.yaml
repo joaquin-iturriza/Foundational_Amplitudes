@@ -39228,6 +39228,51 @@ entries:
       is_dyhpo_run only enters the warmup fallback, unused when the frac is set); and make the CPU-check pass rule the full
       config diff against cd779dea, not only DyHPO keys that change steps. Minor, add while re-recording: the site''s free
       disk read at submission (2 x ~80 MB).'
+  - at: '2026-12-07T13:11:34+00:00'
+    question: 'Step 27 (Joaquin 2026-12-07, figure decision: ''for ee tt one loop show only V/B, V/B-U''; D786 ''rerun the
+      kit tests with our final setup instead of maitre''): on KIT e+e- -> t t~ finite one-loop virtual, protocol B, how do
+      the V/B pair (B = continued with the hard_train strata added, B_bulk = continued on bulk only) compare with the V/B
+      - U pair already run (FA-jeanzay-cd779dea / df06be04), in the bulk, at threshold and at high energy? Protocol B has
+      no V/B run, so the protocol-B figures (tt_loopr_B threshold and Sudakov) can show only V/B - U.'
+    prior: 'Searched plan show kit_benchmark (steps 26-33), docs/results.tex (sec:kit-protB), site decisions (D786, D805,
+      D828). Protocol-A V/B at the searched lr: runs/kit_final_ttvirt_vb/trial_1860 (eta 0.0206, scored FA-ccin2p3-4265f55b;
+      finding 2026-12-05T19:56): core 1.08e-4, deepest threshold beta 1.3e-4 7.48, Sudakov 44.7 TeV 1.62 (median |ln(V_pred/V_true)|).
+      Protocol-B pairs so far: slim R final_B (0b56298f/c8db722f), T_U = V/B - U (cd779dea/df06be04: B core 3.13e-5, threshold
+      5.86e-7, Sudakov 1.59e-3; B_bulk 2.04e-5 / 1.85e-5 / 0.0574), K_L (5877c1b8/467542e4). No V/B protocol-B run exists.'
+    measure: 'As step 31: job_kit.sh''s kit_predict scoring, tools/kit_zoom.py collect (--site of the runs) then versus: median
+      |ln(V_pred/V_true)| on bulk core, whole bulk, each threshold beta and Sudakov sqrt s bin; R_B = B/B_bulk per region;
+      V/B against V/B - U per region; MSE(log10 ratio) beside.'
+    check: 'The measure moves with hard training points on this target family: step 31 T_U R_B threshold 5.86e-7/1.85e-5 =
+      0.032, Sudakov 1.59e-3/5.74e-2 = 0.028 (finaltt_looprB_vs_factorB.log). Launch path: KIT_FROM is a sweep trial dir (runs/kit_final_ttvirt_vb/trial_1860
+      on CC) instead of a runs/kit/ A run: CPU check scripts/job_kit_cpucheck.sh CHECK=B on CC, FA-ccin2p3-8290bb05. Its config.yaml
+      (read 2026-12-07 ~14:20) diffed whole against cd779dea''s: differs in data.target_loop_subtract (absent vs U), target_loop_factor_switch
+      / target_loop_line (absent vs False: keys of the subtraction, inert on V/B), training.allow_tf32 (True vs False), training.is_dyhpo_run
+      (True vs False), the check''s sizes (iterations 2, batch 64, eval batch 256, eval train_subsample 500 vs 3000 / 16384
+      / 16384 / 2000), lr 0.02058465 vs 0.0205846 (same value, rounding), paths and names; nothing else (cosanneal_warmup_frac
+      0.1 and the warmup steps are equal). The GPU jobs reset training.allow_tf32=false (D829) and training.is_dyhpo_run=false
+      on the command line (tf32 is inert in float64 and is_dyhpo_run enters only the warmup fallback, base_experiment.py ~875-890,
+      unused with the fraction set; reset anyway to match). Pass of the check = KIT_DONE rc=0 with scoring.'
+    fixed: 'As the V/B - U pair FA-jeanzay-cd779dea/df06be04: job_kit.sh kit_ee_tt__virt_finite 100000 3000 B and B_bulk,
+      KIT_FROM = the protocol-A model of the same target (runs/kit_final_ttvirt_vb/trial_1860), its config as base, its best
+      weights as start, its target and stats kept (fine_tune.target_stats=parent), lr 0.0205846 (both pairs), 3000 steps (warmup
+      0.1 x 3000 = 300 as cd779dea), batch 16384, float64, HETEROSC selected on nll (KIT_SELECT=config), seed 42, MuonAdamW
+      cosine, plus training.allow_tf32=false training.is_dyhpo_run=false; tag final_slimB_vb; --time 01:30:00; 2 jobs, target
+      0.6 h each (cd779dea: 3000 steps at ~0.56 s/step V100 float64 + sigma stage + scoring). Disk ~80 MB per run dir, 160
+      MB total, no new cache; site free disk read at submission (CC 97 GB free at 13:55).'
+    control: 'Matched: B_bulk against B (same start, steps, lr; only the hard strata differ). Beside: the V/B - U pair (cd779dea/df06be04),
+      the only other arm Joaquin keeps on these figures; the V/B protocol-A model trial_1860.'
+    seeds: 'One seed (42), D315. Bars as step 31''s passed design, for a matched read beside its V/B - U pair: median |ln|
+      core 1.23, bulk 1.22, limits 4.24, the measured seed spread from tools/kit_zoom.py spread @8efa79653 (preproc_settle
+      finding 2026-11-29T03:12, counting the picked and blown-up seeds); the current spread @0abf74c60 on kit_zoom_spread.json
+      gives core 1.23, bulk 1.18, limits 3.35, and the read reports each ratio against both.'
+    outcome: 'Read per region: hard points HELP V/B when R_B < 1/4.24 (1/3.35 beside) at the deepest threshold or highest
+      Sudakov bin, level within the bar, cost when > the bar (core/bulk by 1.23/1.22, 1.18 beside). V/B against V/B - U in
+      protocol B: V/B - U better at a limit when V/B / (V/B - U) > 4.24, worse when < 1/4.24, else level. Either way the figures
+      are redrawn with the four series and go to Joaquin; no further run follows from this step.'
+    sources: figure content <- Joaquin 2026-12-07 'for ee tt one loop show only V/B, V/B-U'; the test <- D786; target V/B
+      and V/B - U <- D805, D828; parent stats kept <- D746; tf32 off <- D829; one seed <- D315; bars <- measured seed spread
+      (tools/kit_zoom.py spread @8efa79653, preproc_settle finding 2026-11-29T03:12, with @0abf74c60 beside); cost ~1.2 GPU-h,
+      under the 10 GPU-h Jean Zay bar and inside D786's approval (D153, D242)
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
