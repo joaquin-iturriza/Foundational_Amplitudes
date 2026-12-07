@@ -38953,6 +38953,60 @@ entries:
       trials 3/3/2 lr-only per template rules 3/5 (D685, D687). Searched: lr-axis, lr_scale 0.1, KIT_LR_SCALE, heldouttt,
       kit_final_ft, final-setup fine-tune in docs/results.tex, the entry''s findings and dead ends, site decisions (lr-only,
       one-HP, search lr), sweeps_local/kit_*. T_U fine-tune correctly asked of Joaquin, not blocking.'
+  - at: '2026-12-07T08:40:45+00:00'
+    question: 'Step 33 (D786 ''rerun the kit tests with our final setup instead of maitre, to make sure we are still doing
+      good there''; target from D805/D828, loop_r''s R-like loop target): does the t t~ virtual fine-tuning test, run on T_U
+      = V/B - U instead of R, reach level or better than the references (LLoCa from scratch in median |ln(V_pred/V_true)|,
+      hp1986''s kept scores in log-MSE) in the bulk and at the limits, and how does it compare with the R fine-tune (step
+      30, worse in the bulk 4.9x, limits level) and its lr search (step 32), run beside it? Step 29 from scratch: T_U threshold
+      1.8e-5 vs R 7.26, Sudakov 0.058 vs 1.64, core 5.7e-5 vs R 2.67e-4, so the target, not the lr, sets t t~''s limits on
+      R.'
+    prior: 'Searched docs/results.tex (sec:kit-heldout), plan show kit_benchmark (steps 28-32; findings 2026-12-07 step 29
+      stage 1 and step 30), plan loop_r (T_U, V/B/K targets; D748 V/B tree+loop pretrainings ltu_pre_vb_TL with target_over_born_tree_r),
+      site decisions (D786, D805, D828, D746, D748). No held-out catalog parent on a loop_r target and no KIT fine-tune on
+      T_U exist. Step 29 stage 1 (FA-jeanzay-5b1a41c4): T_U from scratch core 5.71e-5, threshold 1.80e-5, Sudakov 0.0578.'
+    measure: 'As step 30: the fine-tune scored by job_kit.sh''s kit_predict (U added back, V/B_pred <= 0 counted), tools/kit_zoom.py
+      collect --site jeanzay --job @b65c24a2e then versus: median |ln(V_pred/V_true)| on bulk core, whole bulk, each threshold
+      beta and Sudakov sqrt s bin, against LLoCa from scratch; tools/kit_zoom.py kept: log-MSE per KIT stratum against hp1986;
+      beside: R fine-tune (step 30) and its searched best (step 32), T_U from scratch (step 29 stage 1), LLoCa factor.'
+    check: 'The measure moves with the target on this process: from scratch T_U vs R moved threshold 7.26 -> 1.8e-5 and Sudakov
+      1.64 -> 0.058 (step 29, both beyond the 4.24 bar). Launch path is new (a catalog parent with target_over_born + tree_r
+      + target_loop_subtract=U over 1307 tree and 104 one-loop pools; its fine-tune on a KIT virtual pool): fixed @af3a93ff3
+      so a KIT one-loop virtual target counts as a loop pool (with the parent''s tree_r inherited it otherwise stayed on R;
+      tests/test_is_loop_pool_kit.py), and checked by CPU job FA-jeanzay-e325c61f (scripts/job_kit_cpucheck.sh CHECK=ttsu:
+      parent 2 iters on 200 events per pool, then the A_ft 2 steps on 2000 events, scored): pass = parent and fine-tune complete
+      (DATASAVING_PARENT_DONE rc=0, KIT_DONE rc=0), ''target_loop_subtract=U'' offset lines for the parent''s one-loop pools
+      and the KIT pool, ''offset added back'' at scoring, the fine-tune''s frozen-stats checks passing (target_over_born,
+      target_loop_subtract match the parent), and the fine-tune config.yaml differing from the parent''s only in data/steps/names/pretrained
+      path. A one-loop pool whose Born has several colour structures needs colour-correlated Borns (loop_factor.colour_matrix):
+      a missing sidecar fails the check and is fixed (sidecar built, or the pool kept on R via target_over_born_on_r, named
+      in the design''s revision) before the parent goes.'
+    fixed: 'Parent = parent T (FA-jeanzay-bf5501a1, runs/data_saving/dsave_parent_heldout_kittt_final4) with only the target
+      changed: scripts/job_datasaving_parent.sh heldout base=defaults (config/ final setup: L-GATr slim, MuonAdamW, cosine
+      warmup 0.10 eta_min 1e-8, muon wd 0.01, reg 1e-8, EMA off, float32, batch 16384, HETEROSC nll, shared standardization
+      D737), recipes/catalog_v4_datasaving_parent_heldout.yaml (1411 pools, t t~ family held out), 4307 steps, lr 4.298e-3,
+      data.eval_subsample=200, --cpus-per-task=10 (host RAM, as final4); plus data.target_over_born=true data.target_over_born_tree_r=true
+      data.target_loop_subtract=U (trees on R, one-loop pools on V/B - U); tag kittt_vbsu. Fine-tune = step 30''s (FA-jeanzay-ebdcda8d)
+      with the same two target flags: job_kit.sh A_ft 1e5 train / 1e5 val / 2e5 test, 1831 steps, lr 1.114e-2 (fine-tune lr
+      law), float64, batch 16384, seed 42, parent_shared stats (D746), layer decay 0.9, KIT_SELECT=config; tag final_slim_heldouttt_vbsu.
+      Staged as step 29: one run at the law''s lr; if worse than a reference beyond its bar, the same 8-trial lr-only search
+      as step 32.'
+    control: 'Matched: the R fine-tune FA-jeanzay-ebdcda8d (same parent recipe, steps, lr, fine-tune; only the target differs)
+      and step 32''s searched R fine-tune. Deciding references as step 28''s passed design: LLoCa from scratch (kit_zoom_refs_maitre.json
+      scratch_softpair_maitre) in median |ln|, hp1986''s kept scores in log-MSE. Beside: T_U from scratch (step 29, kit_zoom_final_ttvirt_loopr.json),
+      LLoCa factor (kit_zoom.json factor).'
+    seeds: 'One seed (42), D315. Bars as step 28: median |ln| core 1.23, bulk 1.22, limits 4.24; log-MSE bulk 2.32, hard strata
+      9.95 (kit_zoom_spread.json, tools/kit_zoom.py spread @0abf74c60).'
+    outcome: 'Per region R = T_U fine-tune / reference: YES (level or better) when core/bulk within 1.23/1.22 and every limit
+      within 4.24 (log-MSE: bulk 2.32, strata 9.95) or below; NO: worse somewhere beyond its bar -> the 8-trial lr-only search
+      at this setup (as step 32), then read again. Against the R fine-tune: T_U better at the limits when R_T_U/R < 1/4.24
+      at the deepest threshold or highest Sudakov bin, worse when > 4.24; in the bulk by 1.23/1.22. The arm the write-up names
+      for the final setup''s t t~ fine-tuning test is the better of the two by these bars.'
+    sources: 'target T_U <- D805 and D828 (loop_r''s R-like loop target, ''Yes, that''s perfect, move on with that then'');
+      the test <- D786; parent stats kept <- D746; bars <- measured seed spread (kit_zoom_spread.json, tools/kit_zoom.py spread
+      @0abf74c60); one seed <- D315; cost: parent ~1.0 h (final4: 0.95 h incl. sigma stage on a JZ V100) + fine-tune 0.2 h
+      = ~1.2 GPU-h target, 4 + 1.5 = 5.5 GPU-h at the limits, under the 10 GPU-h Jean Zay bar of the CLAUDE.md GPU budget
+      (D153, D242)'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
