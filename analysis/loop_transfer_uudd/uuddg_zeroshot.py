@@ -121,6 +121,7 @@ test = {n: {"n": int((pid == k).sum()), "med_abs_ln": float(np.median(np.abs(r[p
 keep = ("val_loss_no_reg", "proc_val_losses_no_reg", "val_mse", "proc_val_mse", "val_steps")
 import siteconf
 res = sorted(glob.glob(os.path.join(siteconf.SWEEP_DIR, sys.argv[2], "results", "*.json")))
+assert len(res) <= 1, res   # one trial: a second result file would make the pick ambiguous
 rr = json.load(open(res[-1])) if res else {}
 print("UUDDGPARENT " + json.dumps({"keys": sorted(m), "metrics": {k: m[k] for k in keep if k in m}, "test": test,
                                    "result": {k: rr.get(k) for k in ("val_mse_curve", "val_curve", "val_steps", "best_step")},
