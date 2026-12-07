@@ -81651,6 +81651,9 @@ entries:
   - decision: D774
     clause: 'loop_transfer_uudd: rerun the poorly trained runs at N_steps = step of their minimum validation loss + 5%'
     done: aa2f0e67d
+  - decision: D774
+    clause: lr from the lr law
+    done: aa2f0e67d
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
