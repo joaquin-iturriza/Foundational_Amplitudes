@@ -80635,7 +80635,6 @@ entries:
       (only unrelated hits), and site decisions for zero-shot, well trained, L22 and parent (no prior read of this parent
       on u u~ -> d d~ g).'
   step_waits:
-    '30': FA-ccin2p3-17c4814b
     '31': FA-ccin2p3-29d890fb
   targets:
   - batch: ltuudd_vob_born
@@ -82211,7 +82210,6 @@ entries:
     '37': '2026-12-05T16:25:39+00:00'
     '1': '2026-12-05T18:12:40+00:00'
     '33': '2026-12-07T16:43:33+00:00'
-    '30': '2026-12-07T17:07:58+00:00'
     '31': '2026-12-07T17:49:57+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
