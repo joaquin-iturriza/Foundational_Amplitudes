@@ -95276,3 +95276,6 @@ entries:
   - decision: D805
     clause: massive Coulomb 1/beta
     done: 75760080d
+  - decision: D805
+    clause: not a Maitre-style asymptotic-coefficient extension
+    done: 75760080d
