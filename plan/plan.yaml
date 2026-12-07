@@ -60133,6 +60133,10 @@ entries:
     clause: plots kept
     none: 'done: amplitude_dsi sweep prune deleted only model files (passes 1-3, amplitude_dsi-lxplus-2ccd39c5, -4f3d513a,
       -f9ae4a89)'
+  - decision: D682
+    clause: cc_disk
+    none: 'keep rule: D713''s lxplus prediction deletion kept aspect_ratio whole (amplitude_dsi-lxplus-b4e4b5ae note ''aspect_ratio
+      kept'')'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
