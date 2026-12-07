@@ -361,6 +361,38 @@ def caption_kin(f):
             f"line truth: Sigma of KIT's values. {legend_text()}")
 
 
+def bias_scatter(proc="qqtt"):
+    """Per arm at the target's largest D_train, seeds pooled: the signed mean of Delta = ln(|V_pred|/|V_true|) (the
+    coherent bias), the median and 90th percentile of |Delta| (the per-event scatter), the same on the lowest beta line,
+    and Sigma_pred/Sigma_true per cos theta bin of the kinematic figure (kin_edges, n_bins). Stdout only (KIT values,
+    D809). Tests whether sum |V| per bin sees the bias while the delta plot sees the scatter."""
+    import h5py
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from checks import D2L
+    z = np.load(NPZ)
+    L, Dmax = largest()
+    g = h5py.File(os.path.join(D2L, f"{STEM[proc]}.h5"), "r")["bulk_test"]["bulk"]
+    tkey, bkey = {"uugg": ("H2", "born_lc"), "gghh": ("ratio_to_born", "born")}.get(proc, ("ratio_to_born", "born_A"))
+    R, B, beta, cos = g[tkey][:], g[bkey][:], g["singular_var"][:], g["cos_theta"][:]
+    e = kin_edges(cos, n_bins(events_per_run(z, L, proc)))
+    b0 = beta.min()
+    for a in ARMS:
+        if len(L.get((proc, a), {})) != 3:
+            continue
+        ds = [L[(proc, a)][sd] for sd in (42, 43, 44)]
+        pr, tr, rw = (np.concatenate([np.ravel(z[f"{d}/{k}"]) for d in ds]) for k in ("raw_pred", "raw_truth", "pool_row"))
+        assert np.isclose(tr, R[rw], rtol=1e-5).mean() > ROW_MATCH
+        d = np.log(np.abs(pr) / np.abs(tr))
+        lo = np.isclose(beta[rw], b0)
+        V, T = np.abs(pr * B[rw]), np.abs(tr * B[rw])
+        ratio = np.histogram(cos[rw], e, weights=V)[0] / np.histogram(cos[rw], e, weights=T)[0]
+        st = lambda m: {"mean_Delta": float(d[m].mean()), "med_absDelta": float(np.median(np.abs(d[m]))),
+                        "q90_absDelta": float(np.quantile(np.abs(d[m]), 0.9)), "n": int(m.sum())}
+        print("BIAS " + json.dumps({"process": proc, "D": Dmax[proc], "arm": a, "all": st(np.ones_like(lo)),
+                                    f"beta_{b0:g}": st(lo), "not_lowest_beta": st(~lo),
+                                    "cos_ratio": [round(float(x), 5) for x in ratio]}))
+
+
 def deltakin():
     """Per target at its largest D_train: the Delta histogram of every arm, the events of its three seeds pooled, and
     true against predicted sum |V| per bin of two kinematic variables (kin_vars), V the two-loop target (KIT's ratio
@@ -519,6 +551,8 @@ if __name__ == "__main__":
         hard()
     elif sys.argv[1:2] == ["perevent"]:
         perevent()
+    elif sys.argv[1:2] == ["bias"]:
+        bias_scatter(*sys.argv[2:3])
     elif sys.argv[1:2] == ["deltakin"]:
         deltakin()
     else:
