@@ -75139,6 +75139,11 @@ entries:
       set (med|ln(|V_pred|/|V_true|)| and the E_g/sqrt(s_hat) profile; first find or add the eval path: eval_delta of the
       parent with the child recipe, or a 0-step fine-tune), (ii) the parent judged on its own per-process validation curves
       in runs/ltu_pre_vb_L22/trial_0000 (CC has it) with its per-process test errors shown beside the 2->2 levels, no bar'
+    32: 'Step 41 (repair under the D820 design): rerun the 29 u u~ -> d d~ g NLL-search runs that trained and were scored
+      with an empty propagator input (masks 0/1; no uubar_ddbarg_qcdborn_nlo sidecar on Jean Zay before 2026-12-05 13:31,
+      on CC until 2026-12-07; mask_audit.py @61b999704) from their own configs with masks 1/1 (scripts/job_rerun_trial.sh,
+      eval in-job), keep the d8 fine-tune seeds 43/44 (already 1/1), then redraw uuddg_srch_curve and the uuddg_nll5s42 delta
+      and kin figures'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -82812,6 +82817,12 @@ entries:
       if:
       - 'zero-shot at the constant level (0.628) and parent well trained: the parent carries nothing for 2->3; step 40'
       - 'parent poorly trained on its own curves: retrain it before any transfer reading'
+    32:
+      feeds: 'D844: why nothing transfers'
+      if:
+      - 'after/before beyond the seed band: the sent NLL figures are replaced and resent with Changed points, the transfer
+        verdict re-read'
+      - 'within the band: figures redrawn for one setup per cell, verdict unchanged'
   links:
   - decision: D702
     clause: 'loop_transfer_uudd: Michael Kraemer''s setup (backups/mk_loop_targets/mk_storyline_2026-12-01.txt)'
