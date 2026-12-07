@@ -80560,7 +80560,7 @@ entries:
       (only unrelated hits), and site decisions for zero-shot, well trained, L22 and parent (no prior read of this parent
       on u u~ -> d d~ g).'
   step_waits:
-    '30': agent af7c93590473b5617 (design-reviewer)
+    '30': FA-ccin2p3-c2d66887
     '31': FA-ccin2p3-b2452e4b
   targets:
   - batch: ltuudd_vob_born
@@ -82103,7 +82103,7 @@ entries:
     '26': '2026-12-04T07:55:49+00:00'
     '27': '2026-12-04T10:34:15+00:00'
     '28': '2026-12-05T15:30:15+00:00'
-    '30': '2026-12-07T16:43:26+00:00'
+    '30': '2026-12-07T16:50:34+00:00'
     '29': '2026-12-05T16:59:17+00:00'
     '32': '2026-12-07T16:43:31+00:00'
     '18': '2026-12-04T20:51:59+00:00'
