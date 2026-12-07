@@ -93131,6 +93131,17 @@ entries:
       GB.'
     sources: 'Scope: D854, D860. Budget: D824. TF32: D829. Bar: 2 SE of the paired mean, the measured noise of step 15''s
       g g read (SE 0.15).'
+    passed_at: '2026-12-07T12:50:13+00:00'
+    reviewer: 'Step 21 rev 1 (V/B - U on g g -> t t~ at the V/B bests, d4-d8, seeds 42-44, 15 runs): all 15 lines lr_m21_vbsu_gg_*
+      @a7fb668f0 differ from step 15''s K_L _r2 lines only in target flags (target_loop_subtract=U for target_loop_factor+target_loop_line)
+      and from the V/B controls (lr_m2t_vb d4-d6, lr_m15c_vb d7-d8) only in the subtraction flags as step 16''s lr_m16_vbsu
+      lines; same sweep config, steps, lr, batch, seed; HETEROSC in sweep_config_ltumk_shstd_scrvb_gg_ttbar_nlo_d4.yaml. Check
+      2/3: matched_step15.json g g bulk paired K_L vs V/B -0.373 SE 0.150 over 15 pairs at these exact cells (a target change
+      resolved); truth proxy predicts +0.39, above 2 SE 0.30; level branch stated and sent to the arm''s own lr search (feature
+      rule). matched.py STEPS[''21''] reads vbsu vs step 15''s control mapping. Outcome bars = 2 SE of the measured paired
+      noise. Cost ~5 GPU-h under D824; Jean Zay fswork 4.8T free vs <0.1 GB. Check 5 searched: docs/results.tex ''subtract''
+      (9 hits, none g g), registry and chunks for vbsu/subtract on gg (only these 15 unsubmitted lines), site decisions ''subtract'',
+      ''V/B - U'' (D859 is the KIT plot set, D860 drops K_L and the line): no prior g g subtraction run.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
