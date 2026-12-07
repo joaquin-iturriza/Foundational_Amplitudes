@@ -81704,6 +81704,9 @@ entries:
   - decision: D785
     clause: 'loop_transfer_uudd step 29 (Kraemer''s u u~ -> d d~ g): no lr/batch search'
     done: e136408e5
+  - decision: D785
+    clause: seeds 42-44
+    done: e136408e5
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
