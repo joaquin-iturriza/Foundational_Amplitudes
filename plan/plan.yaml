@@ -90500,8 +90500,7 @@ entries:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
     '3': step 5 (binned check), then design re-recorded and reviewer a033035f21c160944
-    '5': 'agent a7755bf418cd244d7 (repo-reviewer on its overdue backlog: the commit hook blocks the binned measure''s commit
-      until it passes), then the CC CPU check job'
+    '5': detach mimic_binned_check (CC CPU job ccj_008acf6d52eb / 66208165, code 52bcd9320)
   targets:
   - batch: smoke
     wall_h: 1.0
@@ -91346,7 +91345,7 @@ entries:
     '9': '2026-12-03T10:05:51+00:00'
     '3': '2026-12-07T20:07:17+00:00'
     '4': '2026-12-07T19:34:40+00:00'
-    '5': '2026-12-07T20:07:27+00:00'
+    '5': '2026-12-07T20:11:51+00:00'
   links:
   - decision: D716
     clause: 'extrap_explain: the 3 W-plus-b probes wait for the relabel'
