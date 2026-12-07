@@ -74443,6 +74443,9 @@ entries:
   - decision: D749
     clause: slim 6.908e-3)
     done: 8d19f46c0
+  - decision: D751
+    clause: LLoCa against L-GATr slim
+    done: '806866068'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
