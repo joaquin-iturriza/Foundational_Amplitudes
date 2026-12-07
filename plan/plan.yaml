@@ -61856,6 +61856,11 @@ entries:
       (legend not inside), pre-existing at HEAD'
     written: '2026-11-30T09:00:54+00:00'
   hold_decision: D789
+  links:
+  - decision: D684
+    clause: 'meeting_plan: relabel every figure of talks/progress_dec2026 in plain physics terms (CLAUDE.md fcaeb4be7) before
+      the deck is sent'
+    done: 20ef9edf7
 - id: ladder_data_check
   title: 'the one-loop e+e- -> d d~ and -> b b~ ladder pools: why their |M|^2 differ by orders of magnitude, and whether they
     share phase-space points'
