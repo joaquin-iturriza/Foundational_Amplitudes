@@ -38641,6 +38641,58 @@ entries:
       3). Searched results.tex for target_loop_subtract, V/B - U, loop_line, K_L, V/(BK), vbk, vbsu, vbkl, kit_final_ttvirt,
       trial_1860; plan show kit_benchmark and loop_r; site decisions (D241, D315, D685-D687, D786, D800, D803, D805, D824,
       D828, D839, D854).'
+  - at: '2026-12-07T03:20:15+00:00'
+    question: 'Step 29''s branch (D786 ''rerun the kit tests with our final setup''; targets approved by D805/D828): both
+      loop_r targets came out LEVEL OR BETTER than the LLoCa asymptotic-factor model at threshold and Sudakov in protocol
+      A (finding 2026-12-07 ~05:45), so each arm''s protocol-B pair is run as step 26''s final_B: on KIT e+e- -> t t~ finite
+      one-loop virtual, does adding the benchmark''s hard_train strata (protocol B) move T_U = V/B - U and V/(B K_L) at threshold
+      and Sudakov against the same continuation on bulk only (B_bulk), and where do both stand against the LLoCa factor''s
+      own protocol-B pair (threshold 2.3e-4, Sudakov 4.5e-4) and the slim R final_B pair?'
+    prior: 'Searched docs/results.tex (sec:kit-protB, protocol B, final_slimB, target_loop_subtract, K_L), plan show kit_benchmark
+      (steps 26, 29, 31), site decisions --project FA (D575, D786, D805, D828, D824). (1) step 26 final_B (rerun_final/finalB_vs_bulk.json,
+      finalB_vs_maitre.json): slim R, t t~ virtual, B / B_bulk / A: core 1.49e-4 / 1.37e-4 / 2.67e-4; deepest threshold 1.55
+      / 7.27 / 7.31; Sudakov 44.7 TeV 1.00 / 1.57 / 1.56; LLoCa factor B / B_bulk: core 7.3e-5 / 5.5e-5, threshold 2.29e-4
+      / 0.299, Sudakov 4.45e-4 / 0.317. (2) step 29 stage 1 (this entry, finding 2026-12-07 ~05:45): protocol A T_U core 5.71e-5,
+      threshold 1.80e-5, Sudakov 0.0578; K_L 3.54e-5 / 0.0925 / 0.090. (3) No protocol-B run of a loop_r target exists (searched
+      final_slimB, vbsu, vbkl in plan and results.tex).'
+    measure: 'Per arm, from its stage-1 run (KIT_FROM=runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_lr1860
+      and ..._vbkl_lr1860): scripts/job_kit.sh kit_ee_tt__virt_finite 100000 3000 B and B_bulk, KIT_SELECT=config, tag final_slimB_vbsu
+      / final_slimB_vbkl, scored by job_kit.sh''s own kit_predict step (T_U: U added back, V/B_pred <= 0 counted). tools/kit_zoom.py
+      collect (--site jeanzay --job) then versus: median |ln(V_pred/V_true)| in the bulk core, whole bulk, each threshold
+      beta stratum and each Sudakov sqrt(s) stratum; arms B and B_bulk of each target, the arm''s protocol-A run, slim R final_B
+      pair (kit_zoom_final_B.json), and the LLoCa factor''s protocol-B pair (kit_zoom_maitre_B_tt.json); MSE(log10 ratio)
+      beside it.'
+    check: 'On existing data the measure moves with the tested change: step 26''s slim R pair moved the deepest threshold
+      stratum 7.27 -> 1.55 (4.7x) and Sudakov 1.57 -> 1.00 with hard points; the LLoCa factor''s pair 0.299 -> 2.3e-4 and
+      0.317 -> 4.5e-4. Launch path: protocol B was never run with target_loop_subtract or target_loop_factor+target_loop_line;
+      B keeps the parent''s target stats (job_kit.sh: fine_tune.target_stats=parent). Before the batch, one CPU job per arm
+      on Jean Zay (where the stage-1 runs are; scripts/job_kit_cpucheck.sh CHECK=B, KIT_FROM=<arm''s A run>, 2000 train/val/test,
+      2 steps, batch 64, scoring on): pass = KIT_DONE rc=0; T_U its ''offset added back'' line; K_L its training ''target_loop_line:
+      train ... c a'' equal to the parent''s c -6.473 a 1.246 (FA-jeanzay-4edf5941 log) and to the scoring rebuild''s. A line
+      refitted on bulk+hard rows (c, a differing) is a defect fixed before the batch (the line is frozen from the parent like
+      the other target stats). Each check run''s config.yaml diffed against its parent A run''s (only steps, data, names and
+      run-dir keys differ).'
+    fixed: 'Each pair as step 26''s final_B: base = the arm''s protocol-A run config.yaml (L-GATr slim final setup, float64,
+      batch 16384, MuonAdamW, cosine warmup 0.10 eta_min 1e-8, muon wd 0.01, reg 1e-8, EMA off, HETEROSC nll selection, seed
+      42, lr 0.0205846 inherited, data.target_over_born true + the arm''s target flags), start = its best weights, target
+      stats = the parent''s; 3000 steps; B adds every hard_train stratum''s first 90% (validation bulk + last 10%), B_bulk
+      the same continuation on bulk only. 4 runs on Jean Zay per site pick (stage-1 runs live there); --time 02:00:00; target
+      0.5 h (final_B t t~ 3000 steps 0.26 h training on CC V100, FA-ccin2p3-0b56298f, plus scoring as stage 1''s 0.3 h total
+      for 1831 steps). Cost 4 x 0.5 = 2 GPU-h target, 8 GPU-h at the limit: under Jean Zay''s 10 GPU-h bar, inside D824/D828.
+      Disk ~80 MB per run dir.'
+    control: 'B_bulk of the same arm (same start, steps, lr, restart; only the hard points differ): matched. Reference beside
+      it: the LLoCa asymptotic-factor model''s protocol-B pair (runs/kit/kit_B[_bulk]_ee_tt_virt_finite..._asym_cont, kit_zoom_maitre_B_tt.json)
+      and slim R''s final_B pair (kit_zoom_final_B.json).'
+    seeds: 'One seed (42) per run, D315; bar b from tools/kit_zoom.py spread @0abf74c60 (kit_zoom_spread.json): core 1.23,
+      bulk 1.22, threshold and Sudakov strata 4.24 (u u~ g repeats, applied to t t~ as in steps 26-31).'
+    outcome: 'Per arm, R_B = B / B_bulk per region: hard points HELP when R_B < 1/4.24 at the deepest threshold or highest
+      Sudakov stratum, HURT when > 4.24, else level; core cost reported when R_B > 1.23. Against the LLoCa factor''s B: LEVEL
+      OR BETTER when B / LLoCa-B < 4.24 at both limits, else WORSE (reported with every stratum; the next attempt designed
+      then). The arm named the final setup''s t t~ virtual target for the write-up (step 25) is the better of T_U and K_L
+      by the same bars on the limits, protocol B beside protocol A.'
+    sources: bar b <- measured run-to-run spread, tools/kit_zoom.py spread @0abf74c60; protocol B and its B_bulk control <-
+      D575 and step 26's design; comparison against the LLoCa factor <- D786/step 29 (D805, D828); one seed <- D315; budget
+      <- D824
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
