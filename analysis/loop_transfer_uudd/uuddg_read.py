@@ -323,5 +323,113 @@ def curves():
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
 
+def nll5():
+    """Joaquin 2026-12-07 16:13 'Can you redraw the figures with only the nll plots and all five D points? and with the
+    proper delta plots as I asked for today': the NLL searches' bests (D820: scratch V/B and the fine-tune from
+    ltu_pre_vb_L22, each cell the search's first-8 best and its reruns at seeds 43, 44; 10^3.5, 10^4 from the 16000-step
+    searches) at D_train 10^2..10^4. Figures figs_uuddg/uuddg_nll5_*: the test error against D_train (3-seed median,
+    bars min to max), the E_g/sqrt(s_hat) profile, the validation mu-MSE curves, one panel per D_train (two columns, the
+    legend in the sixth cell); per D_train the Delta histogram (1/N dN/dlog10|Delta| of |Delta| = |ln(|V_pred|/|V_true|)|
+    on Rice-rule log-spaced bins, 12:44 'absolute value of the delta and plot in a logscale') and the true against
+    predicted sum|V| in E_g/sqrt(s_hat) and min Delta R(g, q) (ratio limits holding every bin, 13:11); the delta and
+    kinematic figures pool the three seeds' test events."""
+    z = np.load(T.NPZ)
+    cells = json.load(open(OUT))["cells"]
+    SET = ("scrvbsrch", "ftLvbsrch")
+    arms = {a: {"label": "from scratch" if a.startswith("scr") else "fine-tuned", "line": "-",
+                "color": "blue" if a.startswith("scr") else "vermillion", "marker": STY[a]["marker"]} for a in SET}
+    DL = {k: f"10^{{{k / 2:g}}}" for k in KS}
+    pan = [{"label": f"$D_{{\\rm train}}={DL[k]}$"} for k in KS]
+    specs, runs = [], {}
+    for a in SET:
+        for k in KS:
+            runs[a, k] = [tag(a, k, s) for s in SEEDS]
+            print(f"{a} d{k}: " + ", ".join(runs[a, k]))
+    recs = []
+    for a in SET:
+        for k in KS:
+            m = cells[f"{a}/d{k}"]["med_abs_ln"]
+            assert cells[f"{a}/d{k}"]["seeds"] == list(SEEDS), (a, k)
+            recs.append({"arm": a, "x": 10 ** (k / 2), "y": m["median"], "yerr": [m["median"] - m["min"], m["max"] - m["median"]]})
+    specs.append({"kind": "metric", "out": os.path.join(FIG, "uuddg_nll5_curve"), "records": recs, "arms": arms,
+                  "process": LAB, "legend": "lower left", "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log",
+                  "ylabel": T.YLAB})
+    # profile: med ln|V/B| per equal-count E_g/sqrt(s_hat) decile (edges from one run's test events), seed median
+    t0 = runs["scrvbsrch", 4][0]
+    x0 = PC.measures(z[f"{t0}/mom"].reshape(len(z[f"{t0}/vt"]), -1))["x_g"]
+    e10 = np.quantile(x0, np.linspace(0, 1, 11))
+
+    def prof(t, key):
+        vt, b = z[f"{t}/vt"], z[f"{t}/born"]
+        x = PC.measures(z[f"{t}/mom"].reshape(len(vt), -1))["x_g"]
+        i = np.clip(np.digitize(x, e10[1:-1]), 0, 9)
+        r = np.log(np.abs(z[f"{t}/{key}"] / b))
+        return [float(np.median(r[i == n])) for n in range(10)], [float(np.median(x[i == n])) for n in range(10)]
+    ytrue, xc = prof(t0, "vt")
+    parms = {"true": {"color": "black", "marker": "o", "label": "true"}, **arms}
+    precs = []
+    for pi, k in enumerate(KS):
+        precs += [{"panel": pi, "arm": "true", "x": xx, "y": yy} for xx, yy in zip(xc, ytrue)]
+        for a in SET:
+            y = np.median([prof(t, "vp")[0] for t in runs[a, k]], 0)
+            precs += [{"panel": pi, "arm": a, "x": xx, "y": float(yy)} for xx, yy in zip(xc, y)]
+    specs.append({"kind": "panels", "out": os.path.join(FIG, "uuddg_nll5_profile_x_g"), "arms": parms, "records": precs,
+                  "panels": pan, "ncols": 2, "process": LAB, "xlabel": REG["x_g"],
+                  "ylabel": r"$\mathrm{med}\,\ln|V/B|$ per bin", "panel_loc": "upper right"})
+    # validation mu-MSE against step, every seed, the kept checkpoint marked
+    have = json.load(open(os.path.join(HERE, "data", "uuddg_curves.json")))
+    carms, crecs = {}, []
+    for pi, k in enumerate(KS):
+        for a in SET:
+            carms[a] = dict(arms[a], marker=None, key=True)
+            for t in runs[a, k]:
+                r = have[t.replace("__", "/")]
+                st, mm = np.array(r["steps"], float), np.array(r["mse"], float)
+                j = int(np.flatnonzero(st == r["best_step"])[0])
+                n = t
+                carms.setdefault(n, dict(arms[a], label=None, marker=None))
+                crecs += [{"arm": n, "panel": pi, "x": float(x), "y": float(y)} for x, y in zip(st, mm) if np.isfinite(y)]
+                crecs.append({"arm": "kept", "panel": pi, "x": float(st[j]), "y": float(mm[j])})
+    carms["kept"] = {"label": "kept checkpoint", "color": "black", "marker": "o", "line": ""}
+    specs.append({"kind": "panels", "out": os.path.join(FIG, "uuddg_nll5_val_curves"), "records": crecs, "arms": carms,
+                  "panels": pan, "ncols": 2, "sharey": True, "yscale": "log", "xlabel": "training step",
+                  "ylabel": r"$\langle(\mu-y)^2\rangle_{\rm val}$", "process": LAB, "panel_loc": "upper right"})
+    # |Delta| histograms, Rice rule on the pooled events (2 n^(1/3) bins), log-spaced edges over every arm and D_train
+    ad = {(a, k): np.concatenate([np.abs(np.log(np.abs(z[f"{t}/vp"]) / np.abs(z[f"{t}/vt"]))) for t in runs[a, k]])
+          for a in SET for k in KS}
+    allv = np.concatenate(list(ad.values()))
+    lo, hi = allv[allv > 0].min(), allv.max()
+    nb = int(np.ceil(2 * len(next(iter(ad.values()))) ** (1 / 3)))
+    edges = np.logspace(np.log10(lo), np.log10(hi), nb + 1)
+    drecs = []
+    for pi, k in enumerate(KS):
+        for a in SET:
+            v = ad[a, k]
+            h = np.histogram(np.clip(v, lo, None), edges)[0] / len(v) / np.diff(np.log10(edges))   # |Delta| = 0 into the first bin
+            drecs += [{"panel": pi, "arm": a, "x": float(x), "y": float(y)} for x, y in zip(edges, list(h) + [h[-1]])]
+    darms = {a: dict(arms[a], marker=None, step=True) for a in SET}
+    specs.append({"kind": "panels", "out": os.path.join(FIG, "uuddg_nll5_delta"), "records": drecs, "arms": darms,
+                  "panels": pan, "ncols": 2, "xscale": "log", "process": LAB, "panel_loc": "upper left",
+                  "xlabel": r"$|\Delta|=|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$",
+                  "ylabel": r"$\frac{1}{N}\,dN/d\log_{10}|\Delta|$"})
+    # true against predicted sum|V| per bin, three seeds pooled, per D_train
+    for k in KS:
+        for key, xl in (("x_g", REG["x_g"]), ("dR_g", REG["dR_g"])):
+            km = {t: PC.measures(z[f"{t}/mom"].reshape(len(z[f"{t}/vt"]), -1))[key] for a in SET for t in runs[a, k]}
+            xa = np.concatenate(list(km.values()))
+            e = np.quantile(xa, np.linspace(0, 1, 31)) if key == "x_g" else np.linspace(xa.min(), xa.max(), 31)
+            specs.append({"kind": "truepred", "out": os.path.join(FIG, f"uuddg_nll5_kin_{key}_d{k}"), "arms": arms,
+                          "process": LAB, "xlabel": xl, "ylabel": r"$\sum|V|$ per bin", "ratio_label": "pred/true",
+                          "ratio": "bulk", **({"xscale": "log"} if key == "x_g" else {}),
+                          "records": [{"arm": a, "edges": e.tolist(),
+                                       "pred": sum(np.histogram(km[t], e, weights=np.abs(z[f"{t}/vp"]))[0] for t in runs[a, k]).tolist(),
+                                       "truth": sum(np.histogram(km[t], e, weights=np.abs(z[f"{t}/vt"]))[0] for t in runs[a, k]).tolist()}
+                                      for a in SET]})
+    for sp in specs:
+        f = os.path.join(SPECS, os.path.basename(sp["out"]) + ".json")
+        json.dump(sp, open(f, "w"), indent=0)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
 if __name__ == "__main__":
-    {"collect": collect, "read": read, "claims": claims, "profile": profile, "curves": curves}[sys.argv[1]]()
+    {"collect": collect, "read": read, "claims": claims, "profile": profile, "curves": curves, "nll5": nll5}[sys.argv[1]]()

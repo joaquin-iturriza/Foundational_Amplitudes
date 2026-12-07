@@ -36,7 +36,8 @@ kind "strip": one value per run of each arm (its seeds), the arms side by side a
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
 kind "panels": one row of panels sharing y, records {panel, arm, x, y}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel}], panel_loc,
   xlabel, ylabel, xscale, yscale; the legend in the first panel; sharey false gives each panel its own y range (and
-  y label), legend_each true a legend in every panel naming its own arms.
+  y label), legend_each true a legend in every panel naming its own arms; an arm with "step": true is a histogram
+  (records x the left bin edges and the last right edge, y repeated there).
 kind "truepred": true against predicted histograms with the ratio panel (plot_style.true_pred_hist). Records {arm,
   edges, pred, truth}; keys xlabel, log_ratio, ylabel and ratio_label (for weighted histograms).
 kind "delta" takes "delta", the LaTeX of Delta for another target than |M|^2, and "abs": true for |Delta| on a log x
@@ -281,6 +282,8 @@ def panels(ps, spec, recs):
                 elif any("yerr" in d for d in r):   # as in metric: [below, above] per point, or one symmetric value
                     e = np.array([v if isinstance(v, (list, tuple)) else [v, v] for v in (d.get("yerr", 0) for d in r)], float).T
                     ax.errorbar([d["x"] for d in r], [d["y"] for d in r], yerr=e, capsize=2, **kw)
+                elif a.get("step"):   # a histogram: x the left bin edges plus the last right edge (its y repeated)
+                    ax.step([d["x"] for d in r], [d["y"] for d in r], where="post", **dict(kw, marker=None))
                 else:
                     ax.plot([d["x"] for d in r], [d["y"] for d in r], **kw)
             elif i == lp and a.get("key") and spare is None:
