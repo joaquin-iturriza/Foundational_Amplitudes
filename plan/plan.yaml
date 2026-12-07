@@ -74452,6 +74452,9 @@ entries:
   - decision: D751
     clause: their Delta and med|ln ratio| against Z+ng multiplicity n=1..4
     done: '806866068'
+  - decision: D763
+    clause: 'target preprocessing subsection of the draft: equations written out in the subsection'
+    none: 'done: formulas written into the draft subsection (preproc_settle finding 2026-12-03 18:30)'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
