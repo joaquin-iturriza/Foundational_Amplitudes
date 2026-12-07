@@ -60095,6 +60095,10 @@ entries:
     clause: 'for every run that is a trial of a sweep: keep only the sweep''s winning trial (its model and results)'
     none: 'done: amplitude_dsi sweep prune jobs amplitude_dsi-lxplus-8de09732/2ccd39c5/45ebd11a/4f3d513a/1cbff1cc/f9ae4a89
       (2026-12-01), manifests zz_sweep_prune*/files.tsv'
+  - decision: D679
+    clause: runs not part of a sweep untouched
+    none: 'done: amplitude_dsi sweep prune jobs amplitude_dsi-lxplus-8de09732/2ccd39c5/45ebd11a/4f3d513a/1cbff1cc/f9ae4a89
+      (2026-12-01), manifests zz_sweep_prune*/files.tsv'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
