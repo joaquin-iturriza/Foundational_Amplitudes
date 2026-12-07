@@ -74338,6 +74338,9 @@ entries:
   - decision: D689
     clause: D663 names
     done: 94f922c26
+  - decision: D689
+    clause: 'deck): fixed-power R as in eq. 3 only'
+    done: 94f922c26
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
