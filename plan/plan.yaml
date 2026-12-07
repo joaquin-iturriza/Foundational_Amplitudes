@@ -63882,12 +63882,10 @@ entries:
       - 'scoring and curves read: redraw and hand back the set'
       - 'a site read fails: name the gap, use the other site''s trials, hand back'
   owner:
-    agent: a5ddbcd8fbe2a7ba4
-    state: stopped
-    since: '2026-12-05T22:22:32.542000+00:00'
-    state_at: '2026-12-07T13:08:13.668000+00:00'
-    context: 309416
-    context_at: '2026-12-07T13:07:39+00:00'
+    agent: a1402fa6a3b65c037
+    state: working
+    since: '2026-12-07T13:44:07+00:00'
+    state_at: '2026-12-07T13:44:07+00:00'
   designs:
   - at: '2026-11-28T19:58:30+00:00'
     question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
