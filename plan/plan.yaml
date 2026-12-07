@@ -31456,6 +31456,7 @@ entries:
   step_waits:
     '28': FA-jeanzay-7d295d72 FA-jeanzay-bc28e710
     '29': FA-jeanzay-5b1a41c4 FA-jeanzay-4edf5941
+    '30': FA-jeanzay-9f38863c
   handoff:
     state: '2026-12-07 ~04:30 CET, owner ae8462092720e671a closing at the context line. Step 29 design PASSED after one FIX
       (`python3 tools/plan.py design kit_benchmark`): stage 1 one run per arm at V/B trial_1860''s lr 0.0205846, seed 42;
@@ -39738,7 +39739,7 @@ entries:
     '31': '2026-12-04T17:55:25+00:00'
     '32': '2026-12-05T19:20:33+00:00'
     '28': '2026-12-07T03:34:03+00:00'
-    '30': '2026-12-06T22:30:51+00:00'
+    '30': '2026-12-07T03:34:04+00:00'
   ask: 'Scope: the KIT benchmark results we derive (our models'' errors and predictions on KIT''s test sets: analysis/kit_benchmark/data/**,
     the figure spec files) have been committed to trunk, and github.com/joaquin-iturriza/Foundational_Amplitudes is PUBLIC;
     tonight''s commits ee6e966ea, 155765bd4, 3f860110e pushed more. Do these fall under the confidentiality you asked for?
