@@ -81510,6 +81510,9 @@ entries:
     clause: restart the stopped loop_transfer_uudd and catalog_case owners after the interrupt
     none: 'owners restarted: loop_transfer_uudd owner adb4b76031db9c97c finding 2026-12-02 14:17, catalog_case owner aa4dd1e020c4a4080
       finding 2026-12-02 18:05'
+  - decision: D746
+    clause: fine-tunes never standardize the target with its own statistics
+    done: e4f0af6ec
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
