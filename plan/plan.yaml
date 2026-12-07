@@ -89054,6 +89054,12 @@ entries:
       at k=64) and the rank-0/1 gaps (0.007-0.023); base ranks k=16: 4, 11; k=64: 17 (dguwm 20 TeV, gap 0.095), 0 (dguwm c30,
       gap 0.013); agvevex base is no candidate. The noise floor is an offset added to every D, not the ranking''s resolution'
     at: '2026-12-07T19:05:51+00:00'
+  - tried: 'step 4: kNN shape fit replicated on disjoint halves (truth R2, each candidate''s other 4000 val events), k=16
+      and k=64, 3 hard probes (CC 66200117, 66200118, code 0e3a9bed2)'
+    why: 'the truth''s closest pretraining process differs between the two replicates on 3 of 3 probes at both k (k=64: v4_bbx_azzz
+      vs v4_dd_dguwm, v4_uu_uuzz vs v4_dd_dguwm, v4_uux_epemgz vs v4_uux_addxg); rank-0/1 gaps 0.0015-0.040 vs resolution
+      median|D - D_rep| over the top 10 0.010-0.059; the base process swings rank 16-22 to 0 between replicates'
+    at: '2026-12-07T20:06:59+00:00'
   asks:
   - ask: 'Scope: more seeds than the copy test''s design (one per network), which you kept for yourself on 28 November (''First
       do it and then we decide if we need more seeds''). Should we train one more seed (43) of each of the seven networks
