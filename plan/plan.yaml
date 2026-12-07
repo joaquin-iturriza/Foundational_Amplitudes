@@ -79797,6 +79797,68 @@ entries:
       the d4/d5 configs @f9d177a94 is sweep_name, DyHPO seed and layer_decay 0.9 -> ''1.0''), matched to the D837 search (8
       trials, 3/3/2, seeds 42-44 of the best, same steps 2816/4576, same test set, MSE mu loss as D837 decided). The band
       rule (larger of the two cells'' max/min) is uuddg_read.py''s. Disk is trivial.'
+  - at: '2026-12-07T16:16:14+00:00'
+    question: 'Step 39b and the generation of step 40 (D844 ''We need to understand why nothing is transfering here in this
+      example''). (i) What does the one-loop 2->2 parent ltu_pre_vb_L22 predict on the 5000 u u~ -> d d~ g test events before
+      any fine-tune step (its true zero-shot), overall and per E_g/sqrt(s_hat) decile? (ii) Is the parent well trained on
+      its own five one-loop 2->2 pools, judged on its own per-process validation curves, with its per-process test errors
+      shown beside the 2->2 fine-tune/scratch levels as context? (iii) Build the one-loop e+e- -> d d~ g pool (QCD virtual,
+      50000/5000/5000 with Born sidecars, mixture as the target''s pool) that step 40''s parent (L22 + this pool) needs: probe
+      first, then the full pool.'
+    prior: 'Searched docs/results.tex (sec:uuddg-mse, sec:transfer), the entry''s findings and dead ends, site decisions (D782,
+      D820, D837, D840, D844). Zero-shot: transfer_read.py zeroshot (tools/zero_shot_parent.py, Joaquin 2026-12-03) read the
+      tree and tree+one-loop parents on the 2->2 targets only; never ltu_pre_vb_L22 on u u~ -> d d~ g. Finding 2026-12-06:
+      the best constant gives test med|ln| 0.628; the fine-tunes'' first validation (1% of the run) is 1.00-1.50 in mu-MSE,
+      not step 0 (correction 2026-12-06T03:03). Each fine-tune logs its step-0 validation: trial_0956 out_0.log:178 ''validation
+      before any update (step 0) 2.446273''. Parent: its per-process test error never read (finding 2026-12-04T18:46 has only
+      its pooled mu, sigma); its per-process curves are in runs/ltu_pre_vb_L22/trial_0000/plots_0/per_process_metrics.json
+      (100 validations every 640 steps, 5 pools), its post-sigma test preds in sigma_stage/preds_test.npz (25000 rows, process_id,
+      no pool_row). Generation: the u u~ -> d d~ g pool (findings 2026-12-04T13:00, 16:02: FA-ccin2p3-e2734eb9 flat, 8 min
+      wall, MadLoop 4.1 ms/event; FA-ccin2p3-acf81200 mixture, 1.0 MadLoop call per kept event, unusable 0, BORN_OF_POOL max_rel
+      0); ee_ddg_nlo exists only as flat catalog_v1/v2 pools (recipes/catalog_v2_train.yaml:98), not the mixture. The parent''s
+      own L22 pools are flat (its log out_0.log:7-11 reads no _smix files; recipes/ltu_mk_L22.yaml has no virt_mixture): the
+      new pool''s mixture matches the target''s pool, not the parent''s other pools; stated here for the step-40 training
+      design.'
+    measure: '(i) med|ln(|V_pred|/|V_true|)| on the 5000 u u~ -> d d~ g test events (transfer_read.measures via uuddg_read.py,
+      the reader of every arm), MSE(ln|V|), wrong-sign share, and med ln|V/B| per E_g/sqrt(s_hat) decile (uuddg_read.py profile
+      bins). (ii) per-process validation val_loss_no_reg against step (5 curves: steady fall, best-checkpoint position, spikes)
+      and per-process test med|ln(|V_pred|/|V_true|)| on the parent''s 5 test pools (eval_delta preds_test.npz with pool_row).
+      (iii) probe: pole certification PASS, MadLoop s/point; full pool: rows 50000/5000/5000, BORN_OF_POOL n_unusable and
+      max_rel, LTU_VB finite share, V<0 share, std ln|V/B|; coverage by pool_coverage.py (smallest s_ij/s_hat and E_g/sqrt(s_hat)
+      quantiles) beside the target pool''s.'
+    check: '(i) The zero-shot path (tools/eval_delta.py --zero-shot @f2f4f53b9) loads the parent through init_model exactly
+      as the fine-tune did (head rows by role, parent_shared stats from the child''s data_stats.json, tokenizer and momentum
+      scale asserted); its val_loss_rebuilt must reproduce the child''s logged step-0 validation 2.446273 (ltumk_shstd_ftLvbmsesrch_uubar_ddbarg_qcdborn_nlo_d4/trial_0956
+      out_0.log:178), else the read fails. The measure separates predictors on this test set: constant 0.628, scratch MSE
+      10^2 0.364, pretrained NLL 10^2 0.657 (data/uuddg_read.json). (ii) The per-process curves have 100 points per pool and
+      the parent''s checkpoint is on CC (read 2026-12-07). (iii) The launch path is the one that built the target''s pool
+      (scripts/job_ltu_qcd_pools.sh with LTU_SPEC, LTU_VOB for job_vob_born.sh Born sidecars); only the process entry (ee_ddg_nlo,
+      born_tree v3_epem_ddxg, c95e7ba7a) and the recipe differ; the probe is that path''s check.'
+    fixed: 'Parent ltu_pre_vb_L22/trial_0000 best (post-sigma) checkpoint and config; the child config of ftLvbmsesrch d4
+      trial_0956 (recipe transfer_probe_uubar_ddbarg_qcdborn_nlo, V/B target with parent_shared stats, sign head, TF32 off);
+      the 5000-event test pool. Generation: window 25-1000 GeV, catalog_v3 cuts, sizes D102, mixture with virt_mixture as
+      recipes/ltu_uuddg_pools.yaml, MadLoop conventions of tools/nlo_conventions.py.'
+    control: '(i) the best constant 0.628 and the D_train 10^2 fine-tunes (pretrained NLL 0.657 [0.611-0.707], MSE 0.582)
+      and scratch (NLL 0.556, MSE 0.364), 3-seed medians (data/uuddg_read.json); the true profile (3.49 in the softest decile,
+      1.65-1.81 hard). (ii) the 2->2 levels: 3-seed medians of the u u~ -> d d~, u u~ -> Z Z, g g -> t t~ V/B cells at D_train
+      10^2..10^4 (data/transfer_read_shstd.json), context only. (iii) the target pool acf81200''s statistics.'
+    seeds: 'Eval-only: the parent''s one run (seed 42), the child''s frame seed 42; no training. Generation: the pipeline''s
+      default seed per role.'
+    outcome: '(i) zero-shot med|ln| at or above 0.628: the parent''s function carries nothing of u u~ -> d d~ g beyond a constant,
+      so the transfer has nothing to start from (points to step 40); below 0.628 with the soft-decile rise partly present:
+      the parent carries structure that the fine-tune loses, which redirects the work to the fine-tune. (ii) all five curves
+      falling steadily to the end without spikes and the best checkpoint in the last fifth: the parent is well trained, not
+      a cause; a curve flat early, rising or spiking: the parent is a candidate cause, retraining it is designed next. No
+      bar on the test errors: shown beside the 2->2 levels. (iii) probe: pole PASS, unusable within the pipeline''s 2% guard,
+      s/point measured -> full pool laid out from it; full pool with every Born row reproduced -> the step-40 training design
+      (L22 + ee_ddg_nlo parent, MSE fine-tunes at 10^2..10^3).'
+    sources: '0.628 <- measured: the best constant''s med|ln| on this test set (control, finding 2026-12-06T02:57); 2.446273
+      <- measured: the child''s own logged step-0 validation; the curve criteria <- Joaquin''s rule in FA CLAUDE.md "validation
+      falling steadily through the run, not only in the anneal, without spikes"; 2% <- the pipeline''s pole guard (91c9804ce),
+      measured 0 unusable on the target pool (control acf81200); sizes <- D102; mixture <- Joaquin 2026-12-04 "the data sampling
+      is (or should be) more complicated than that"; cost <- budget D824/D825: 2 evals x 0.3 h on CC''s interactive V100s
+      (0.6 GPU-h), generation CPU only on CC (probe 15 min, full pool 0.5 h on 8 cores as measured for the target pool: 8
+      min wall, 4.1 ms/point, 3 h limit as job_ltu_qcd_pools.sh), disk 12 MB'
   step_waits:
     '30': step 31's zero-shot and parent read
     '31': 'the next owner: hand-off at the context limit (a27de999f4f4fe273, 2026-12-06)'
