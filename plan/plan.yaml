@@ -85335,6 +85335,9 @@ entries:
   - decision: D734
     clause: step time)
     done: 5c69dfe26
+  - decision: D735
+    clause: catalog_case
+    none: step 6 went out without a GPU smoke (catalog_case finding 2026-12-02 18:58)
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
