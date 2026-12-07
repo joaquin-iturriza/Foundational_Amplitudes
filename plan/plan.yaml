@@ -91065,8 +91065,9 @@ entries:
       at: '2026-12-07T17:36:43+00:00'
       by: ac7314b33caada241
       checked_at: '2026-12-07T17:38:50+00:00'
-    - text: 'Catalog_v4 tree pools are mixture-sampled (f_flat 0.35 flat in log|M|^2, forward component 0.15, log-uniform
-        sqrt(s)): not dsigma samples; no per-event sampling density stored'
+    - text: 'Catalog_v4 tree pools: mixture sampler (f_flat 0.35 flat in log|M|^2, forward 0.15, log-uniform sqrt(s)); training
+        entries add a 0.25 dsh_ MadEvent default share at load (f_default); the stored smix val/test pools carry no per-event
+        sampling density, so a pool''s event histogram is not dsigma'
       src: .claude/context/fa-catalog-reference.txt:36-43
       cited: 'recipes from catalog_v3''s, names `v4_*`), check `analysis/catalog_v4/validate_v4.py`. Catalog_v3''s pools,
         recipes and recipe ids are unchanged (the v4 fields are absent from its entries). Rows not listed are catalog_v3''s.  |
@@ -91077,12 +91078,8 @@ entries:
         (`rotate_forward`, `V4_SAMPLING`) | 0.15 of each pool, and a third of the flat part''s candidates, turned so one final
         is uniform in log(1/(1 − abs(cos θ))) up to the cut edge; splitter, f_flat 0.35, same mixture in every role [0.15
         and 1/3 open] |'
-      at: '2026-12-07T17:36:43+00:00'
+      at: '2026-12-07T17:43:02+00:00'
       by: ac7314b33caada241
-      checked_at: '2026-12-07T17:38:50+00:00'
-      wrong: 'the f_flat 0.35, forward 0.15 and log-uniform sqrt(s) parts hold (v4 rows plus the inherited v3 f_flat row),
-        but ''not dsigma samples; no per-event density stored'' is not in l.36-43 and is misleading: 912 of the 1153 catalog_v4_train.yaml
-        entries carry sampling f_default 0.25 with a dsh_ MadEvent default share (dsigma-distributed) composed at load'
     checked_by: a83289243a5f9f855
     checked_at: '2026-12-07T17:38:50+00:00'
 - id: hp_defaults
