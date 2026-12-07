@@ -165,7 +165,7 @@ def draw(per_probe, figs):
         print(f"{k:8s} n={len(both):3d} " + " ".join(f"{c} med={np.median([pp[c][p] for p in both]):.3g}"
               for c in cells) + "".join(f" {cat}: pid>qn {sum(pp[cat + '_pid'][p] > pp[cat + '_qn'][p] for p in both)}"
               for cat in TRAIN if cat + "_pid" in pp and cat + "_qn" in pp))
-    pdraw({"kind": "box", "out": f"{figs}/interp_box", "records": recs, "arms": arms, "groups": [lab[k].replace("\n", " ") for k in order],
+    pdraw({"kind": "box", "out": f"{figs}/interp_box", "records": recs, "arms": arms, "groups": [lab[k] for k in order],
            "xscale": "log", "xlabel": YL, "legend": "upper right"})
     QX, QY = YL[:-1] + r"_{\rm QN}$", YL[:-1] + r"_{\rm PDG}$"
     for cat in TRAIN:
