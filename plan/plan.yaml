@@ -31591,6 +31591,14 @@ entries:
       better), threshold 2.1e-6, Sudakov 0.020 (all beyond the bars). Against T_U from scratch (step 29): core 1.14x (within
       1.23), threshold 0.87, Sudakov 1.30 (level): pretraining on R costs nothing on T_U, unlike on R (2.8x core). Which target
       is the final setup''s t t~ fine-tuning test goes to Joaquin.'
+  - at: '2026-12-07T10:42:15+00:00'
+    text: '2026-12-07 (owner a04b5e810242d8ab9) sweep kit_hpo_smoke (ccin2p3, 1/1 trial, FA-ccin2p3-f81cb1d0): the 50-step
+      D395 smoke of the sweep launch path for step 15 (2026-11-12), read then (finding 2026-11-12T18:19: result json with
+      val_mse_curve and train_eval_mse_curve, sigma stage, plots) and again 2026-11-28 (no step reads it). Rechecked now:
+      the entry''s only open step is 25 (the write-up), step_waits is empty (plan/plan.yaml), so no open step reads the smoke;
+      nothing to clear. The other recorded sweeps kit_hpo_tt_ft_r5, kit_hpo_uugg_ft_heldoutqqg, kit_hpo_ttg_plain (all read
+      in their steps: hp1986 step 21, hp1289 step 36, ttg) and kit_final_ft_tt (step 32, read 2026-12-07T09:48) are likewise
+      read.'
   step_waits: {}
   handoff:
     state: '2026-12-07 ~12:15, owner a3474f75188b8f322 closing at the context line. Steps 31, 32, 33 READ: `python3 tools/plan.py
