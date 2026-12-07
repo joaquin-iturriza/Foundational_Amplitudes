@@ -83103,6 +83103,7 @@ entries:
     text: '2026-12-07 (owner ac5dcf48dd87bdd90): on Joaquin''s ''please write proper names'' the group names of interp_box
       and interp_scatter_v4 say what the processes are, worded from each set''s definition (interp_read.py NAMES @5f3e53ed5);
       cold reads of both passed; no data point moved.'
+    sent: 2026-12-07T16:05
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
