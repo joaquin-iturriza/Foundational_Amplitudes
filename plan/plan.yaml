@@ -80867,6 +80867,77 @@ entries:
       template and trials, with its GPU-h) before any verdict. (5) Count: the audit shows 28 runs at 0/1 (scratch d4-d8 x
       3 = 15, fine-tune d4-d7 x 3 = 12, fine-tune d8 seed 42 = 1) plus 2 at 1/1 = 30, not 29. Also, mask_audit''s eval field
       is null for every run, so ''scored with 0/1'' in the in-job eval is asserted, not shown.'
+  - at: '2026-12-07T21:37:27+00:00'
+    question: 'Step 32 (step 41, repair under the D820 design; Joaquin 2026-12-05 ''they need optimizing'', D844): the 30
+      NLL-search runs behind the sent u u~ -> d d~ g figures (uuddg_srch_curve, uuddg_nll5s42_{delta,kin_x_g,kin_dR_g}_d4..d8)
+      are 28 trained and scored without the propagator input (log ''built propagator masks for 0/1'': scratch d4-d8 x seeds
+      42-44 = 15, fine-tune d4-d7 x 3 = 12, fine-tune d8 seed 42 = 1) and 2 with it (fine-tune d8 seeds 43, 44, FA-jeanzay-053e7900/-66efd56e,
+      1/1) (mask_audit.py @61b999704; the in-job eval''s masks are inferred from the training log line, mask_audit''s eval
+      field is null), though their configs set offshell_per_event and internal_mass_scalars on and the parent ltu_pre_vb_L22
+      trained 5/5; every search trial ran before the Jean Zay sidecar (2026-12-05 13:31), so the HPs were selected on runs
+      without the input. Repair: rerun the ten D820 searches themselves (scratch V/B and fine-tune V/B from ltu_pre_vb_L22,
+      D_train 10^2..10^4) with the sidecar present on every site they run on, then each best''s seeds 43, 44, so every cell
+      is the setup D820 asked for (propagator inputs on) at TF32 off (D829, now the config default); the new runs replace
+      the sent ones and the transfer verdict (fine-tune against scratch) is re-read on them. No claim on the mask effect alone:
+      TF32 also changes (originals ran allow_tf32 true, trial_1844_r1/config.yaml:181).'
+    prior: 'Sent: uuddg_read.py nll5_s42 and srch curve (data/uuddg_read.json): scratch 0.556/0.383/0.0898/0.0277/0.0095,
+      fine-tune 0.657/0.288/0.0834/0.0248/0.0074 at 10^2..10^4 (3-seed medians, findings 2026-12-05T05:03, 08:03), all 0/1
+      except fine-tune d8 s43/44. docs/results.tex sec:uuddg-mse (11056-11127, D831/D837/D840, fig uuddg_msesrch_curve): NLL
+      over MSE scratch 1.53/2.41/1.13, fine-tune 1.13/1.22/0.913 at 10^2..10^3; its NLL arm is exactly these 0/1 runs and
+      its MSE arm trained 1/1 (trial_0956 JZ log ''masks 1/1''); its seed-42 MSE test reads were scored 0/1 on CC (FA-ccin2p3-921c44f2)
+      and are now re-read 1/1 (FA-ccin2p3-7ece38dd, uuddg_read.py masks @b68a78e55: scratch 0.347->0.389, 0.154->0.156, 0.086->0.082;
+      fine-tune 0.722->0.580, 0.257->0.231, 0.093->0.097), so that section and its figure are re-read on the repaired NLL
+      cells and the 1/1 MSE reads. The D831 MSE reruns (trial_*_rerunmse, 10 runs, incl. d7/d8) and the D837 MSE search seed
+      reruns (18 tags) are added to the mask audit (Jean Zay CPU jobs submitted 2026-12-07 ~22:30 CET); a 0/1 there sends
+      those runs to the same re-read. Step 31 closed: masked zero-shot FA-ccin2p3-fd99d5f0 gives 2.4462732 = trial_0956''s
+      logged 2.446273. No earlier rerun with masks (grep mask/sidecar in plan and results.tex).'
+    measure: 'Per cell (arm x D_train 10^2, 10^2.5, 10^3, 10^3.5, 10^4): 3-seed median [min, max] of test med|ln(|V_pred|/|V_true|)|
+      on the 5000 test events (V/B prediction x exact Born, transfer_read.measures); seed 42 = the repaired search''s best
+      on val_loss (first 8 trials at d4-d7, all 16 at d8: uuddg_read.best_trial), seeds 43/44 its reruns; |Delta| histograms
+      and true-vs-predicted sum|V| in E_g/sqrt(s_hat) and min dR(g,q) at seed 42 (the nll5s42 figures). Every training and
+      eval log must show ''built propagator masks for 1/1'', else the run is not read (experiment._require_diagram_sidecars,
+      bae8c947e, also refuses a missing sidecar at load).'
+    check: 'The input moves the prediction on identical weights: trial_0956 step-0 validation 2.446 with masks (FA-ccin2p3-fd99d5f0)
+      vs 1.060 without (FA-ccin2p3-3117c7bd log:188); the D837 MSE bests'' test med|ln| moves 0.80-1.12x between 0/1 and 1/1
+      reads (uuddg_read.py masks @b68a78e55). Launch path unchanged: sweep/drive.py -> sweep/trial_job.sh --detached as the
+      D820 searches; scripts/job_rerun_trial.sh for seeds as FA-jeanzay-053e7900 (COMPLETED, EVAL_DELTA_DONE 1/1); scripts/job_eval_delta.sh
+      for the seed-42 bests. Sites: drive.py through site pick over ccin2p3 and jeanzay (--allow-jeanzay); lxplus excluded:
+      no ltu_pre_vb_L22 parent there and EOS refused reads on 2026-12-07 (finding 18:58). Parent on both: runs/ltu_pre_vb_L22/trial_0000/models/model_run0_best.pt.gz
+      with config.yaml, data_stats.json, particle_tokenizer.json copied CC->JZ by site copy (2026-12-07 ~22:30 CET); the loader
+      reads .pt.gz (experiment.py:257-260). Sidecar data/diagrams/uubar_ddbarg_qcdborn_nlo.diagrams.json on JZ (403852 B,
+      Dec 5 13:31) and CC (copied 2026-12-07). Disk: 6.8 MB per run (du CC trial_0932) x 116 runs = 0.8 GB against 4.8 TB
+      free on JZ /lustre/fswork and 91 GB on CC /sps/lpnhe (df 2026-12-07 ~22:30 CET). Precision and rate: fp32, TF32 off,
+      0.0806 s/step (FA-jeanzay-a30f948b log:316, V100, batch 125). Wall estimate per trial (configs'' cluster.time; drive''s
+      limit 1.5x + 6 min): d4/d5 0.17 h (2816/4576 steps: 3.8/6.1 min + ~3 min start and eval), d6 0.25 h (8000: 10.7 min),
+      d7/d8 0.75 h (16000: 21.5 min, room for batch 5000). Batch targets: searches 3 h (waves of <= 0.45 h runs; d8 16 trials
+      in 5 waves), seed reruns 1 h, evals 0.3 h. GPU-h: searches 2 x (8x2816 + 8x4576 + 8x8000 + 8x16000 + 16x16000) = 1.01M
+      steps, reruns 2 x 2 x 47392 = 0.19M steps: ~27 GPU-h at the rate + ~6 GPU-h start/eval (116 jobs x 3 min) = ~33 expected;
+      ceiling at the time estimates 45 + 8 + <1 = ~54 GPU-h, under D844''s 100.'
+    fixed: 'Configs sweep/sweep_config_ltumk_shstd_{scrvb,ftLvb}propsrch{,16k}_uubar_ddbarg_qcdborn_nlo_d{4..8}.yaml @b68a78e55
+      are copies of the D820 configs (@5e90c1944) except sweep_name (*propsrch) and cluster.time (wall estimate): recipe transfer_probe_uubar_ddbarg_qcdborn_nlo
+      (mixture pool _smix), V/B target with ee_uu on R, data.diagram_skip_loop_lines false pinned in scratch (fine-tune: null
+      = the parent''s), parent ltu_pre_vb_L22/trial_0000 best, HETEROSC with nll selection, steps 2816/4576/8000/16000/16000,
+      lr+batch windows and DyHPO seeds of the D820 configs (d8: 16 trials in the widened [c/10,10c] window from the start,
+      where D820 reached it after 8 in [c/3,3c], 5e90c1944), 8 trials elsewhere, waves 3,3,2. Keys differing at run time,
+      each with its reason: training.allow_tf32 false (config default since 5465c2b5f; D829/D830: TF32 off for every repair);
+      code at HEAD vs bd1de553d: config/ adds only flag-gated keys, off by default (target_loop_*, loop_threshold_*, diagram_skip_loop_lines
+      null; git diff bd1de553d..HEAD -- config/). Seed reruns (scripts/job_rerun_trial.sh -- runs/<sweep>/<best> - s43|s44
+      seed=43|44) override run_dir=<best>_reruns<s>, warm_start_idx=null, hydra.run.dir, training.is_dyhpo_run=false, plot=true,
+      training.result_path, training.allow_tf32=false, seed; no parent re-point (same relative path on both sites); the recipe
+      path is re-rooted only if absent.'
+    control: The 30 sent runs (0/1, TF32 on), paired by cell and seed, shown beside as the version replaced; for the sec:uuddg-mse
+      re-read, the D837 MSE arm at 10^2..10^3 (trained 1/1, seed 42 re-read 1/1).
+    seeds: 42 (search), 43, 44 (reruns of each repaired best) per cell, as D820 (Joaquin 2026-12-04 '1. 3 seeds please').
+    outcome: 'A repair, not a test of the mask: the repaired cells replace the sent ones in uuddg_srch_curve and the nll5s42
+      delta and kinematic figures, sent with the changed points against the version replaced; the transfer verdict is re-read
+      on them with D820''s rule (scratch over fine-tune 3-seed medians against the larger cell''s seed max/min): fine-tune
+      better beyond the band -> transfer at that D_train; within -> none shown; scratch better beyond -> negative transfer.
+      sec:uuddg-mse is re-read with the repaired NLL cells against the 1/1 MSE reads; a changed conclusion reaches Joaquin
+      as a question with the figure before any text changes. A run logging 0/1 or failing is not read; a failed trial is retried
+      (drive --retry-failed) after its log is read.'
+    sources: band <- measured seed max/min (uuddg_read.py rule, D820 design 2026-12-05 00:32); seeds <- Joaquin 2026-12-04
+      '1. 3 seeds please'; setup <- D820; TF32 off <- D829; budget <- D844 (named work under 100 GPU-h).
+    cells: 'arm: scrvb, ftLvb; D_train: 10^2, 10^2.5, 10^3, 10^3.5, 10^4; seed: 42, 43, 44'
   step_waits:
     '30': FA-jeanzay-6663c983
     '31': FA-ccin2p3-7ece38dd FA-ccin2p3-fd99d5f0
