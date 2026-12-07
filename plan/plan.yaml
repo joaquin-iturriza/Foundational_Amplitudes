@@ -31629,6 +31629,16 @@ entries:
       nothing to clear. The other recorded sweeps kit_hpo_tt_ft_r5, kit_hpo_uugg_ft_heldoutqqg, kit_hpo_ttg_plain (all read
       in their steps: hp1986 step 21, hp1289 step 36, ttg) and kit_final_ft_tt (step 32, read 2026-12-07T09:48) are likewise
       read.'
+  - at: '2026-12-07T13:12:44+00:00'
+    text: '2026-12-07 ~14:30 (owner a574753f1f490a206) step 26 Bakar 3 redrawn: tools/kit_mc_madgraph.py absdelta_hist (log10|Delta|
+      on 0.1-decade edges, zeros apart; tests/test_kit_mc_absdelta.py) @4c428c20b, ycutspecs one delta-kind figure per class
+      @d871cacd6, plot.py delta abs x range to edges @9b3320ad9; metrics rerun on CC ccj_baff7691c9ab (exit 0 14:01; every
+      earlier number unchanged, absdelta added). Figures analysis/kit_benchmark/figs/rerun_final/mc_ycut/ycut_absdelta_{bulk,single_collinear,single_soft,soft_collinear,double_collinear,triple_collinear,double_soft,other}.png,
+      captions scratchpad cap_absdelta_*.txt (check_caption OK, fresh reader PASS 8/8), handed to the main session. Median
+      |Delta| bin at y_cut 1e-4, slim R B / slim R A / LLoCa B / LLoCa A / MLP: bulk 0.0022/0.0028/0.0071/0.011/0.022; soft+coll
+      0.056/0.045/1.4/2.2/0.18; double coll 0.018/0.014/0.71/1.4/0.11; triple coll 0.056/0.056/0.89/2.2/0.18. Also: kit_zoom
+      kept() seed median @742a61002, repo-reviewer PASS (watermark 742a61002). Step 27 design PASS; CPU check FA-ccin2p3-8290bb05
+      running.'
   step_waits:
     '27': FA-ccin2p3-8290bb05
   handoff:
