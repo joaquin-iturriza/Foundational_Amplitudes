@@ -38927,6 +38927,17 @@ entries:
       for one loop please only extend the V/B ones' and D814 '1. 8 but over the larger window...'; bars <- measured seed spread
       (kit_zoom_spread.json, tools/kit_zoom.py spread @0abf74c60); one seed <- D315; cost 8 GPU-h at the limits (2 at the
       target) <- the CLAUDE.md GPU budget (D153, D242), under Jean Zay's 10 GPU-h bar
+    passed_at: '2026-12-07T08:23:24+00:00'
+    reviewer: 'Re-check of the 08:23 design, same config sweep/sweep_config_kit_final_ft_tt.yaml @c207048c8 (matches FA-jeanzay-ebdcda8d:
+      recipe, parent final4, parent_shared, lr_scale 1.0, layer_decay 0.9, HETEROSC, nll, float64, batch 16384, 1831 steps;
+      parent config read on JZ). Check 2: lr response shown from the 2026-11-11 A_ft lr-axis finding (10x lr -> t t~ bulk
+      log-MSE 3.4x) and kit_final_ttvirt (2.2x lr -> core 1.13x); the design states the window can close ~2-3.4x of the 4.9x/15x
+      gap and drops the joint r5 spread as an lr effect. Check 3: bars core 1.23 / log-MSE 2.32 from kit_zoom_spread.json
+      against a 4.9x/15x gap, one seed per D315. Outcome now has the window-edge branch (widening to Joaquin per D792/D814;
+      the reference optimum 4.4e-3 sits near the lower edge 3.7e-3). Disk: JZ WORK 452218/500000 inodes, 287 GiB/5 TiB. 8
+      trials 3/3/2 lr-only per template rules 3/5 (D685, D687). Searched: lr-axis, lr_scale 0.1, KIT_LR_SCALE, heldouttt,
+      kit_final_ft, final-setup fine-tune in docs/results.tex, the entry''s findings and dead ends, site decisions (lr-only,
+      one-HP, search lr), sweeps_local/kit_*. T_U fine-tune correctly asked of Joaquin, not blocking.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
