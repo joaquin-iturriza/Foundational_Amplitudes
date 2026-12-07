@@ -64,6 +64,9 @@ STEPS["22"] = {"procs": ("uubar_ddbar_qcdborn_nlo",), "arms": ("vb", "vbsu", "vb
                "pairs": (("vbsuf", "vbsu"), ("vbsuf", "vb")), "arm_step": {**STEPS["15"]["arm_step"], "vbsu": "16"}}
 STEPS["22s"] = {"procs": ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), "arms": ("vb", "vbsu", "vbsuf"),
                 "pairs": (("vbsuf", "vbsu"), ("vbsuf", "vb")), "arm_step": {**STEPS["15s"]["arm_step"], "vbsu": "16s"}}
+# step 23 (plan loop_r step 17): V/B - U on g g -> t t~ at its own lr-search bests against V/B at the V/B bests, d4-d6
+STEPS["23"] = {"procs": ("gg_ttbar_nlo",), "arms": ("vb", "vbsuo"), "pairs": (("vbsuo", "vb"),), "ks": (4, 5, 6),
+               "arm_step": {**STEPS["15"]["arm_step"], "vbsuo": "23"}}
 STEPS["21"] = {"procs": ("gg_ttbar_nlo",), "arms": ("vb", "vbsu"), "pairs": (("vbsu", "vb"),),
                "arm_step": {**STEPS["15"]["arm_step"], "vbsu": "21"}}
 # step 16 on Z Z at 8 seeds (42-44 as step 16, 45-49 from step 16z, arm and V/B control both)

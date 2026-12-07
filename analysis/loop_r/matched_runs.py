@@ -61,6 +61,8 @@ STEPS["17s"] = (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), {"vbklo": []})
 # step 21 (D860 kept V/B - U only): V/B - U on g g -> t t~ at the V/B bests, d4-d8, as step 16
 STEPS["21"] = (("gg_ttbar_nlo",), {"vbsu": SU})
 STEPS["20u"] = (("uubar_ZZ_nlo",), {"vbsuo": []})
+# step 23 (plan loop_r step 17, step 21's level branch): V/B - U on g g -> t t~ at its own lr-search bests, d4-d6, 3 seeds
+STEPS["23"] = (("gg_ttbar_nlo",), {"vbsuo": []})
 STEPS["20l"] = (("uubar_ZZ_nlo",), {"vbslo": []})
 STEPS["20s"] = (("uubar_Zg_nlo",), {"vbslo": []})
 # step 16's Z Z extra seeds (2 SE 0.51 at 3 seeds cannot resolve the proxy's ~0.37): both arms and their V/B control
@@ -76,7 +78,7 @@ STEPS["22s"] = (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), {"vbsuf": SUF})
 EXCL = set()   # (step, arm, process) not run
 
 
-KONLY = {"17": (4, 5, 6), "17s": (4, 5, 6), "20u": (4, 5, 6), "20l": (4, 5, 6), "20s": (4, 5, 6), "2d": (8,), "3t": (4, 5, 6), "2m": (4, 5, 6), "15c": (7, 8)}   # steps run at some D_train only (3t: the short cells first, D839; 15c: d7, d8)
+KONLY = {"23": (4, 5, 6), "17": (4, 5, 6), "17s": (4, 5, 6), "20u": (4, 5, 6), "20l": (4, 5, 6), "20s": (4, 5, 6), "2d": (8,), "3t": (4, 5, 6), "2m": (4, 5, 6), "15c": (7, 8)}   # steps run at some D_train only (3t: the short cells first, D839; 15c: d7, d8)
 # runs that exist under another step's name with the same run line: 15s's V/B at seed 42 for d4-d6 is lr_m3t_vb_*_s42
 SKIP = {("15s", "vb", 42, 4), ("15s", "vb", 42, 5), ("15s", "vb", 42, 6)}
 SEEDS_OF = {"3t": (42,), "16z": (45, 46, 47, 48, 49)}   # steps run at some seeds only
@@ -176,7 +178,8 @@ BEST_SRC = {"3": lambda: kfac_bests(a.only), "3t": lambda: kfac_bests(a.only), "
             "17": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbkl_*_d[456].yaml", "scrvbkl"),
             "17s": lambda: kfac_bests(a.only, "sweep_config_lr_kfac_vbkl_scrvb_*_d[456].yaml"),
             "2m": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbk_*_d[456].yaml", "scrvbk"),
-            "20u": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbsu_*_d[456].yaml", "scrvbsu"),
+            "20u": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbsu_uubar_*_d[456].yaml", "scrvbsu"),
+            "23": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbsu_gg_*_d[456].yaml", "scrvbsu"),
             "20l": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbsl_*_d[456].yaml", "scrvbsl"),
             "20s": lambda: kfac_bests(a.only, "sweep_config_lr_kfac_vbsl_scrvb_*_d[456].yaml")}
 for b in (BEST_SRC[a.step]() if a.step in BEST_SRC else json.load(open(BESTS))):
