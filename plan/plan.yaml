@@ -61864,6 +61864,9 @@ entries:
   - decision: D688
     clause: from the existing reads
     done: 48f46b497
+  - decision: D688
+    clause: 'talk deck: per-event copy test (ln(|M|^2_net/|M|^2_X) histograms) for gg->ttH and gg->ttZ against uu->ttX'
+    done: 48f46b497
 - id: ladder_data_check
   title: 'the one-loop e+e- -> d d~ and -> b b~ ladder pools: why their |M|^2 differ by orders of magnitude, and whether they
     share phase-space points'
