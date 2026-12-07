@@ -91017,16 +91017,13 @@ entries:
     none: 'scope: the W-plus-b probes wait; nothing to run until the relabel'
   setup:
     lines:
-    - text: 'Network read (step 3): our catalogue''s pretraining, recipe catalog_v4_train.yaml (1153 entries, 121 alpha_s
-        variants with ''base''), arms v4_qn and v4_pid trial_1333, seed 42 (runs/catcase_s42_from_cc on Jean Zay)'
+    - text: 'Network read (step 3): our catalogue''s pretraining, recipe catalog_v4_train.yaml (1153 entries; 121 carry ''base'':
+        16 alpha_s and 105 heavy-quark mass variants, left out as candidates), arms v4_qn and v4_pid trial_1333, seed 42,
+        reads on Jean Zay (interp_read.json ''reads'')'
       src: analysis/catalog_case/data/interp_read.json:1
       cited: '{'
-      at: '2026-12-07T17:36:43+00:00'
+      at: '2026-12-07T17:42:58+00:00'
       by: ac7314b33caada241
-      checked_at: '2026-12-07T17:38:50+00:00'
-      wrong: the 121 'base' entries of catalog_v4_train.yaml are 105 mass/width variants (heavy top m_t 50/300/600, physics
-        masses+widths) and 16 alpha_s variants, not 121 alpha_s variants; 1153 total and the v4_qn/v4_pid trial_1333 seed-42
-        reads (catcase_s42_from_cc, /lustre/fsn1 on Jean Zay) are right
     - text: 'Zero-shot reads: tools/zero_shot_parent.py --save-dir <probe>.npz with t (truth), q (prediction) in log(|M|^2
         F), logF, pool path and pool_row of each scored event'
       src: tools/zero_shot_parent.py:370-403
