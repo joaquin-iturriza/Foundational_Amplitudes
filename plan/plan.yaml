@@ -73414,6 +73414,17 @@ entries:
       so no re-pick ran; the n<=3 driver moved its trials to Jean Zay and they finished (driver_state: 16/16 observed or failed
       for Z+1g LLoCa, Z+2g LLoCa, Z+3g LLoCa; 8 trials left on Jean Zay for the slim n<=3 searches). Trunk no longer diverged
       (ahead 1); Z+4g driver relaunched as zng4_lr_widen5 (--allow-jeanzay). Z+4g batch is >2x over its 24 h target.'
+  - at: '2026-12-07T12:39:56+00:00'
+    text: '2026-12-07 13:40. Z+1g..3g widened searches done (16 trials each; driver zng123_lr_widen4 rc 0). Best val mu-MSE
+      (lr): Z+1g LLoCa 5.73e-10 (8.9e-4), slim 1.14e-9 (7.4e-3); Z+2g LLoCa 1.30e-5 (5.8e-3), slim 8.23e-5 (2.5e-2); Z+3g
+      LLoCa 3.79e-5 (2.0e-3; 3 diverged at 8.9e-3, 1.74e-2, 6.0e-2), slim 4.79e-5 (1.7e-2). Z+4g: LLoCa 16/16 3.06e-5 (4.1e-3),
+      slim 14/16 3.61e-5 (8.0e-3, 2 pending). Bracket rule (design: a >1.51x-worse finished trial on each side) passes for
+      all but Z+4g slim (nothing above 1.01e-2 yet), but trials at nearly equal lr scatter far beyond 1.51x: Z+1g slim 7.2e-3..7.4e-3
+      gives 1.1e-9 / 3.7e-9 / 2.0e-7 (180x), Z+1g LLoCa 6.7e-4..7.6e-4 gives 5.8e-10..4.5e-7, Z+2g LLoCa 5.7e-3..5.8e-3 gives
+      1.3e-5..3.4e-4 (26x); n>=3 scatter 1.5-2.3x. Z+1g outcomes are bimodal (~1e-9 or ~1e-7) at one seed, not split by site
+      (slim: both outcomes on Jean Zay). The best lr is a band, not a point; the per-n best trial is partly a draw. Fix in
+      zng_collab_prelim.choose(): run dir from the log''s final-model line instead of a _r1 guess for Jean Zay (uncommitted:
+      repo-reviewer backlog overdue blocks commits).'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
