@@ -92807,6 +92807,67 @@ entries:
       221 probes undecided under either network (outcome() on data/mimic_measure_*.json) + 2 hard probes; one subsample seed
       is fine across 223 probes; no training, so loss, preprocessing, HPO and lr checks do not apply; memory and pools are
       as in step 3 (6 GB passed); covered by D890.'
+  - at: '2026-12-08T14:45:03+00:00'
+    question: 'Two reads of one fix, Joaquin D890 (''go ahead'', 2026-12-08) and D877, after the d d~ -> ZZZ open-edge bin
+      (a candidate''s plain bin mean is read at its own x, not the probe''s): (A) do step 3''s copy / undecided / truth-like
+      counts per group and network move when every candidate is reweighted to the probe''s x inside each bin (compute, reweighted,
+      the step-3 measure otherwise unchanged)? (B) stage A of D890 part 4: does the truth''s closest-process half-to-half
+      spread fall with the number of events (spread against N over a factor 8), and how many events would resolve the undecided
+      probes? Stage B (generation) is sized from B and gets its own design.'
+    prior: 'Step 3 (compute @929f7af7f, FA-ccin2p3-cb4bfeb3..35b6a62e, data/mimic_measure_<G>.json): QN truth-like 181 / undecided
+      171 / pretraining-like 16 of 368, PID 177 / 168 / 23; truth''s closest resolved 82/368. Step 4 kNN k=16/64 and step
+      5 profiles (4000 per half): closest process not reproduced (3/3, 2/3 hard probes). Step 6 (4000 -> ~5000 per half):
+      spread 0.37->0.23, 0.053->0.121, 0.032->0.102, no 1/N fall. Step 7 (5/10/20 bins, 4x events per bin): spread E20 0.163/0.352/0.230,
+      c30 0.038/0.084/0.121, agvevex 0.311/0.109/0.102, no consistent fall. All of these used plain bin means; on the two
+      examples read (a975fdd79, 19336342a, CC 66333749/66335895) the plain open first bin was off by +1.66 (d d~ -> ZZZ) and
+      -3.99 (g s -> s nu nu~) against 0.10 and 1.08 reweighted (the latter on the 100-bin curve: a real shape difference),
+      equal elsewhere (rms over bins 2-20 0.14 and 0.28 both ways). This scan differs from 5-7 by that fix, an x-dependent
+      offset that does not shrink with N and so may be what kept the spread flat.'
+    measure: 'Code mimic_measure.py at the commit named in the submission (after 19336342a). Reweighting (matched/Matched):
+      inside each of compute''s bins (NBIN 20 equal-population over all candidates'' events, unchanged), 3 slices of equal
+      probe population (the probe''s fit events R1+R2); in each slice the candidate''s mean f moved to the probe''s slice
+      mean x along the candidate''s least-squares slope in that bin; slices averaged; candidate events outside the probe''s
+      x range dropped; a slice the candidate leaves empty falls back to the whole bin, slope-corrected; observables without
+      spread neither sliced nor clipped. A bin counts as covered when the candidate has >= NMIN (10) events there (compute,
+      as plain) or >= 3 (scaling). (A) compute --group G for the 6 groups, both networks, reads as step 3 -> $SCRATCH/mimic_measure_rw_<G>.json;
+      same probe split (group_splits reproduces step 3''s rng sequence), same even/odd candidate halves, same D2, outcome()
+      and resolved() unchanged; read by fetch --tag _rw, draw --tag _rw (figs mimic_share_<arm>_rw). Cost: step 3''s jobs
+      ran 6:29-9:49 min; reweighting adds ~7 s per probe (2064 Matched builds at 3.4 ms, timed locally), legs 168 probes ~20
+      min: target 0.5 h, limit 2 h, 6 GB. (B) scaling on analysis/extrap_explain/data/mimic_scaling_probes.txt (223: 221 undecided
+      under either network + 2 hard probes), F = 1/8, 1/4, 1/2, 1 of each probe half (R1, R2 ~4500) and candidate half (~5000):
+      F = 1 is exactly (A)''s truth ranking (test_mimic_measure asserts it on synthetic pools); compared bins fixed over F:
+      those where R1 at F = 1 holds >= 80 events (>= 10 at F = 1/8); per F P_true, replicate, gap, spread over the F = 1 top
+      10 tracked (and over that F''s own top 10), noise D2(R1, R2), finite count of the tracked 10; per-probe seconds printed.
+      6 CC CPU jobs (--part i --parts 6, ~37 probes, ~4 x 7 s each + ~6 min load ~ 25 min): target 0.5 h, limit 2 h, 6 GB.
+      Readout scaling_read: per probe least squares of ln spread on ln N over the F with finite spread (>= 3 of 4, else listed
+      apart), beta = -slope with its standard error, N_need = N(F=1) (spread/gap)^(1/beta) at F = 1 (inf when beta <= 0 or
+      gap 0, counted apart).'
+    check: 'selftest: (a) a noise-free candidate of the probe''s shape sampled elsewhere, on bins that are not the probe''s
+      quantiles, scores D2 < 3e-3 over 5 seeds (the reviewer''s mismatched-edge case gave 0.002-0.12); (b) a candidate drawn
+      like the probe at F = 1/8 (625 events) is finite on the fixed bins against the probe''s R1 at F = 1/8 (5 seeds); (c)
+      matched''s worst-bin offset 0.00 for f = 2x, 0.06 for f = 2x + x^2/2 (10 plain slices 0.04 / 0.12). Real data: d d~
+      -> ZZZ first bin 1.42 with 3 slices, 1.41 with 10. The measure moves with the change: plain first bins off by +1.66
+      and -3.99, reweighted 0.10 and 1.08, so open-edge D2 terms change by O(1) where candidates are sampled at other x. tests/test_mimic_measure.py:
+      compute in both modes and scaling end to end, scaling F = 1 equal to compute''s P_true and replicate, the readout recovers
+      beta 0.5 and N_need on a synthetic N^-1/2 spread, a flat spread gives inf.'
+    fixed: Candidates (1032, catalog_v4_train.yaml without base, whole val pools), probe reads (QN and PID trial_1333 seed
+      42, test split, step 3's read dirs), bins, observables, NMIN 10, N_EVAL 1000, probe split and candidate halves as step
+      3; NSUB 3; subsample seed 0; one network seed (D641/D727).
+    control: '(A) against step 3 (plain profiles; same split, halves, bins, observables and D2): the reweighting is the only
+      change. (B) at F = 1 against (A)''s truth ranking (equal by construction); the 3 hard probes whose base process is known
+      (rank 0 in both halves = the measure works); the truth''s noise D2(R1, R2) per F.'
+    seeds: Subsample seed 0; network seed 42 (fixed reads).
+    outcome: '(A) per group and network the three counts plain vs reweighted, and the truth''s resolved count; share figures
+      redrawn (_rw) if any count moves; the reweighted counts replace step 3''s going forward (a defect fix). (B) aggregate
+      yes: the median beta over the fitted probes has its 95% bootstrap interval (2000 resamples) above 0 -> stage B designed
+      for the probes with finite N_need, costed from the generation probe, under the GPU-budget rule; aggregate no (interval
+      reaching 0): more events do not sharpen the measure, reported to Joaquin with the spread-against-N figure, no generation.
+      Partial (beta > 0 on some probes only) is read by the aggregate; the count with finite N_need and its quartiles are
+      reported either way; probes with under 3 finite spreads listed apart.'
+    sources: 'D890 ''go ahead'' (more events to sharpen the measure); D877 (the measure); Joaquin 2026-12-08 ''Explain what
+      you are doing and why it is correct'' (the reweighting, applied identically to every outcome); spread <- the measured
+      replicate spread (step 3 definition); beta interval above 0 <- the measured bootstrap spread of the median beta; budget
+      <- CLAUDE.md GPU budget (30 GPU-h): CPU only, 0 GPU-h'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
