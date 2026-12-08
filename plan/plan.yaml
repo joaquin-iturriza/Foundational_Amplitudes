@@ -81184,7 +81184,9 @@ entries:
       MSE-then, MSE then, mu_only, sigma refit, propsrch, uuddg-mse in results.tex (only sec:uuddg-mse 11056); decisions for
       mse (D831, D836/D839, D837 search noted in prior, D85/D89 mu-MSE selection unrelated).'
   step_waits:
-    '30': FA-jeanzay-70195895 (ltu_pre_vb_L22ddg parent, resubmitted at --time=20:00:00; replaces cancelled FA-jeanzay-6663c983)
+    '30': 'owner resume right after the 2026-12-08 figure hand-back: parent FA-jeanzay-70195895 COMPLETED (log: masks 6/6,
+      RESULT_JSON val_loss -7.480); stage B (ftLddgvbmsesrch d4-d6 from it, L22 control ftLvbmsesrch rerun at its own configs)
+      is ready to launch'
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -82957,7 +82959,7 @@ entries:
     '37': '2026-12-05T16:25:39+00:00'
     '1': '2026-12-05T18:12:40+00:00'
     '33': '2026-12-08T00:41:11+00:00'
-    '30': '2026-12-07T22:22:39+00:00'
+    '30': '2026-12-08T02:11:29+00:00'
     '31': '2026-12-07T20:59:39+00:00'
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
