@@ -91506,12 +91506,10 @@ entries:
       - 'counts move: share figures redrawn (_rw) and sent with the move per group'
       - 'counts stay: reported as unchanged, no redraw'
   owner:
-    agent: a3d10fbba62b49c82
-    state: stopped
-    since: '2026-12-08T14:20:00+00:00'
-    state_at: '2026-12-08T14:58:55.817000+00:00'
-    context: 280657
-    context_at: '2026-12-08T14:58:12+00:00'
+    agent: a21af3d9d9817db00
+    state: working
+    since: '2026-12-08T16:21:35.378000+00:00'
+    state_at: '2026-12-08T16:21:35.378000+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
