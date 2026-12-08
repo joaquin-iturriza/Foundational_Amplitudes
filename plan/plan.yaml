@@ -92334,6 +92334,19 @@ entries:
       x <- nearer a pretraining process than its own truth; 20 bins <- step 7; cost <- sacct of the 5be7c94f5 jobs.
     cells: 'groups: interp, dan_new, legs, loop, hard, newcomb; network: v4_qn, v4_pid; candidates: every multiplicity and
       order'
+    passed_at: '2026-12-08T11:13:20+00:00'
+    reviewer: 'Fifth review (design 2026-12-08T11:12, code 929f7af7f): the only changes from the design passed at 10:13 are
+      (a) the candidate set and (b) the common-bins bug fix 965ba63d1. (a) Every probe is now ranked against all 1032 pretraining
+      processes of every multiplicity and order in one class, as Joaquin''s 2026-12-08 question asks (''why would no process
+      having 7 particles prevent those processes from having a close match?''). The equal-population bins move with it (they
+      are now taken over all candidates'' events), as a direct consequence of the single class. (b) The prediction-to-truth
+      and prediction-to-closest distances are both taken on the bins the truth''s second half fills, which removes the inf
+      on 25 probes. D2, the replicate spread, the copy and undecided rules and the one seed (D641/D727) are unchanged. Check
+      2 as before: step 7 found the probe''s own process at rank 0 at 20 TeV, gap 0.278 > spread 0.230. The previous run had
+      copy control 164/343, and this run''s base_rank and copy control are re-read. The previous counts are in prior: QN copy
+      19 / none 163 / undecided 161. Cost is from the 5be7c94f5 run: about 6 min load plus about 1.4 s per probe at up to
+      647 candidates, so up to 2.3 s at 1032. More legs then takes about 13 min; target 0.3 h, limit 2 h, 6 GB (all 1032 pools
+      were already loaded). Check 5 terms as before; the new outcome adds the fraction whose closest process has another multiplicity.'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
