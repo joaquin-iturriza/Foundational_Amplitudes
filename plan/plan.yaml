@@ -82590,6 +82590,19 @@ entries:
     sources: band <- measured 3-seed max/min (uuddg_read.py); two parents <- Joaquin '(b) at low priority' 2026-12-08; low
       priority <- D886; 3 seeds <- Joaquin 2026-12-04; fixed HPs, no search <- Joaquin 'Why would you run the entire search
       again???'; budget ~15.4 GPU-h <- D844 100 GPU-h and option (b)'s ~26 GPU-h
+    passed_at: '2026-12-08T14:54:21+00:00'
+    reviewer: 'Re-check of the 14:53 design after the second FIX; both points hold. (1) The prior now cites sec:tf32-a100
+      (results.tex ~19163; checked: e+e- -> d d~ 7.2e-5 on V100 against 5.7e-5 on A100 with TF32 off and 5.1e-5 with it on;
+      one-loop e+e- -> b b~ 1.6e-3 against 4.18e-3 and 4.18e-3) and says how this run differs. The question names TF32 and
+      GPU model together (L22: A100 with TF32 on, l22.log; L22ddg: V100 in fp32). No GPU is pinned. Each branch is read by
+      the GPU the parent lands on. (2) New branch (0): an arm within the band of both L22 and L22ddg gets no verdict at that
+      D_train. The mixed case says how docs/results.tex words each D_train. The step-32 pool claim is not in results.tex yet,
+      so the branches decide whether it is written. Measure check: uuddg_read.json L22 fine-tune over L22ddg fine-tune is
+      1.949 against a band of 1.121 at 10^2.5 and 1.384 against 1.181 at 10^3. Seeds: 3 fine-tunes x 2 parents; the 10^2.5
+      effect is far above its band. Only TF32 moves (seed in _s43); compose31.out was checked against L22''s config.yaml and
+      the sweep config @3eba69d00. Loss is HETEROSC. Disk: 72 MB and about 1000 files against 211G of 5T and 24.7k free inodes.
+      Time: 3.4 h on V100 with a 6 h limit. About 15.4 GPU-h under D886 and Joaquin''s (b). Searched: tf32, L22tf32off, ltu_pre_vb_L22,
+      retrain parent in results.tex; the entry; decisions D829, D830, D844, D884-D886.'
   step_waits:
     '31': FA-jeanzay-e98d5276
   targets:
