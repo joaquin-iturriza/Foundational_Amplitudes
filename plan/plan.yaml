@@ -41805,6 +41805,9 @@ entries:
       specs, draft names and colours, ratio panels 0.8-1.25 via plot.py ratio data, so every bin is drawn); caption defines
       the three once; kinematic sentence: few percent except from scratch (11%) and +ee->ddg (7%) in one bin at E_g/sqrt(s_hat)~0.4.
       Draft cd2a6d5, 95ca0ff; reviewer a96a964bfdf56178c FIX (2) then PASS. PDF scratchpad draft_1208_uuddg_v2.pdf.'
+    deferred:
+      why: 'delivered: draft_1208_uuddg_v2.pdf sent to Joaquin with the TF32 removal stated in its caption and in the message'
+      at: '2026-12-08T13:07:36+00:00'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
