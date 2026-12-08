@@ -165,18 +165,16 @@ def parent():
               open(os.path.join(HERE, "data", f"uuddg_parent{sfx}.json"), "w"), indent=1)
     print(json.dumps(out, indent=1))
     arms, recs = {}, []
-    for (p, c), col in zip(procs.items(), COLS):
-        arms[p] = {"label": LAB.get(p, p), "color": col, "marker": None, "line": "-"}
+    order = [p for p in procs if p != "ee_uu_nlo"] + [p for p in procs if p == "ee_uu_nlo"]   # R last, dashed: it lies under the others
+    for p in order:
+        c, col = procs[p], COLS[list(procs).index(p)]
+        arms[p] = {"label": LAB.get(p, p), "color": col, "marker": None, "line": "--" if p == "ee_uu_nlo" else "-"}
         recs += [{"arm": p, "x": float(x), "y": float(y)} for x, y in zip(st, c) if np.isfinite(y)]
         recs.append({"arm": "kept", "x": float(st[j]), "y": float(c[j])})
     arms["kept"] = {"label": "kept checkpoint", "color": "black", "marker": "o", "line": ""}
-    if "ee_ddg_nlo" in procs:   # the pools name themselves in the legend (no process label over the curves); the legend
-        # below the curves (upper right it sat on them), y range from the curves (was -25..18, half empty)
-        lo, hi = min(r["y"] for r in recs), max(r["y"] for r in recs)
-        _draw(f"uuddg_parent_nll{sfx}", arms, recs, r"$\mathrm{NLL}_{\rm val}$", "linear", None,
-              legend="lower left", room=False, ylim=[lo - 1.1 * (hi - lo), hi + 0.1 * (hi - lo)])
-    else:
-        _draw(f"uuddg_parent_nll{sfx}", arms, recs, r"$\mathrm{NLL}_{\rm val}$", "linear")
+    # y range from the data, the legend in the empty upper right by layout (two columns, minimum font), no process label
+    _draw(f"uuddg_parent_nll{sfx}", arms, recs, r"$\mathrm{NLL}_{\rm val}$", "linear", process=None,
+          legend="upper right", ncol=2, legend_pt="min", room=True)
 
 
 def _draw(name, arms, recs, ylabel, yscale, process="one-loop $2\\to2$ pretraining", **extra):
