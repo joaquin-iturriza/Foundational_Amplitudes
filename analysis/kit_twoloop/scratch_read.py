@@ -164,7 +164,12 @@ def moved(new, old, procs=None):
 
 def moved_text(m):
     return (" Each plotted median moved by a factor (new over old) of " +
-            "; ".join(f"{span(*m[p])} in {PLAIN[p]}" for p, _ in PROC if p in m) + ".") if m else ""
+            "; ".join(f"{fac(*m[p])} in {PLAIN[p]}" for p, _ in PROC if p in m) + ".") if m else ""
+
+
+def fac(lo, hi):
+    """span of two move factors, or 'below 0.1%' when both round to 1.000."""
+    return "1 (below 0.1%)" if f"{lo:.3f}" == f"{hi:.3f}" == "1.000" else span(lo, hi)
 
 
 def cells(key="med_abs_ln", files="*.jsonl"):
@@ -306,8 +311,8 @@ def caption_pair(proc, fm, fq):
             f"median from a seed-43 parent over that from the seed-42 parent, {span(*fm['factor'])} in the median, "
             f"{span(*fq['factor'])} in the MSE, over all targets). Training steps per D_train ({st}), so compute differs "
             f"between D_train values. Each panel has its own y range. {legend_text()}{fl}"
-            + (f" {CHANGE} Each point moved by a factor (new over old) of {span(*fm['moved'][proc])} in the left panel "
-               f"and {span(*fq['moved'][proc])} in the right." if proc in fm.get("moved", {}) else ""))
+            + (f" {CHANGE} Each point moved by a factor (new over old) of {fac(*fm['moved'][proc])} in the left panel "
+               f"and {fac(*fq['moved'][proc])} in the right." if proc in fm.get("moved", {}) else ""))
 
 
 def steps_by_D(C):
@@ -768,7 +773,7 @@ if __name__ == "__main__":
     elif sys.argv[1:2] == ["hard"]:
         hard()
     elif sys.argv[1:2] == ["perevent"]:
-        perevent()
+        perevent(job="--login" not in sys.argv)
     elif sys.argv[1:2] == ["bias"]:
         bias_scatter(*sys.argv[2:3])
     elif sys.argv[1:2] == ["deltakin"]:
