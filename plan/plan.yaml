@@ -93258,6 +93258,7 @@ entries:
     '3': cold read of analysis/extrap_explain/figs/mimic_measure_all.png by the main session (agent a6b7db60852987ad6), then
       the send
     '8': a5aa6e0e4913ca4f0
+    '9': FA-ccin2p3-89cac862 FA-ccin2p3-6078331f FA-ccin2p3-df83d642 FA-ccin2p3-1471aca3 FA-ccin2p3-d97e1ad6 FA-ccin2p3-5d321b3e
   targets:
   - batch: smoke
     wall_h: 1.0
@@ -94237,7 +94238,7 @@ entries:
       why: its figures failed the cold read and are back with the owner; the explanation went to Joaquin in words
       at: '2026-12-08T14:37:43+00:00'
   step_waits_at:
-    '9': '2026-12-03T10:05:51+00:00'
+    '9': '2026-12-08T14:57:38+00:00'
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
     '6': '2026-12-07T21:31:51+00:00'
