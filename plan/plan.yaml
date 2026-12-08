@@ -75140,6 +75140,11 @@ entries:
       and the searched cells are now the propsrch bests, so the repair reruns D831 on the ten propsrch seed-42 bests (scripts/job_rerun_trial.sh
       with D831''s heterosc_mu_only overrides, masks 1/1, TF32 off); design and design review first, read beside the repaired
       NLL cells'
+    35: 'Step 33b: redraw the 15 uuddg_nll5s42 figures (delta, kin_x_g, kin_dR_g at D_train 10^2..10^4) on the repaired seed-42
+      bests once their test eval FA-jeanzay-a6fc8995 ends: LTR_SITE=jeanzay uuddg_read.py collect, then uuddg_read.py nll5_s42
+      propsrch (sent version kept as _v1), hand back each figure with its caption and Changed points line (Joaquin 2026-12-07
+      ''Can you redraw the figures with only the nll plots and all five D points? and with the proper delta plots as I asked
+      for today.'')'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -83285,6 +83290,11 @@ entries:
         to Joaquin if it changes'
       - 'within the band: no MSE advantage with the input on; the changed conclusion goes to Joaquin as a question with the
         figure'
+    35:
+      feeds: 'D844: why nothing transfers (the repaired NLL cells'' delta and kinematic figures)'
+      if:
+      - 'fine-tuned and scratch delta distributions coincide: no transfer seen with the input on, step 40 carries the why'
+      - 'fine-tuned narrower: transfer at that D_train, resent with the changed points'
   links:
   - decision: D702
     clause: 'loop_transfer_uudd: Michael Kraemer''s setup (backups/mk_loop_targets/mk_storyline_2026-12-01.txt)'
