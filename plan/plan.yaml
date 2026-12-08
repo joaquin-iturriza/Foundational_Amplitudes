@@ -88264,6 +88264,17 @@ entries:
     cells: 'catalogue: v4, dan; embedding: qn, pid; width: large (replaces the small-width runs of steps 8/10 under D887);
       seed: 42, 43, 44'
     dropped_by: D887
+    passed_at: '2026-12-08T14:19:53+00:00'
+    reviewer: 'Re-check after FIX: all 5 reasons addressed. One change: width per D869, same lr 0.003649139 (trial 1262 config
+      read: LLoCa MuonAdamW, batch 16384, 68224 steps) in all four cells per D887; large configs differ from the passed small
+      cells only in sweep_name/model. Measure moves: existing_cross seen-by-ours-only 0.13 vs 0.54, interp_read relabels QN
+      0.835 vs PDG 0.933, log10 ratio +0.17 [0.10,0.24]. Seeds 3 = siblings (D633); bar is the 3-seed spread this batch measures.
+      Separate profile dropped; the smoke is 300 steps on the exact memmap chunk configs. Its Finished-training avg s/iter
+      is timed before the validation call (base_experiment.py 1169-1224), so validate_frac 0.1 does not inflate the rate.
+      Layout: CC (both caches), Jean Zay out until step 9, 40G, 5 CPUs, wall = rate x 134156 + 0.5 h. Disk ~2.4 GB + ~2 GB
+      of reads against CC 90 GB free. Expected 180-360 GPU-h goes to Joaquin with the smoke''s rate. Stopping the small-width
+      driver (pid 2167036) is the main session''s, before the batch. Searched: results.tex lgatr_slim_large/catcase/large
+      width/slim lr, plan.yaml, site decisions slim (found D747/D749, D869, now in prior).'
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
