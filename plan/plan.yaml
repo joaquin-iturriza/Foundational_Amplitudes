@@ -75840,14 +75840,6 @@ entries:
       reruns of each best; read with uuddg_read.py beside scratch, L22 and L22ddg. Design first (cost ~3.4 GPU-h parent +
       ~9 GPU-h searches and reruns, under D844). Tells whether the L22ddg gain over L22 (1.46x/1.47x at 10^2/10^2.5) comes
       from the e+e- -> d d~ g pool or from TF32.'
-    32: 'Step 41 redone (Joaquin 2026-12-08: ''Why would you run the entire search again???''; CLAUDE.md feature rule: a change
-      is judged first at the baseline''s best HPs): fine-tune the new parent ltu_pre_vb_L22ddg (one-loop 2->2 + e+e- -> d
-      d~ g) on u u~ -> d d~ g at D_train 10^2..10^4 with the lr and batch of the best trial of each fine-tuned-from-L22 NLL
-      search behind the sent uuddg_srch_curve (ftLvbpropsrch d4 trial_0288, d5 trial_1936, d6 trial_0012, ftLvbpropsrch16k
-      d7 trial_1465, d8 trial_0043), same NLL loss, steps and every other key (scripts/job_rerun_trial.sh with the parent
-      re-pointed), seeds 42/43/44 (15 runs, arm ftLddgvbfix); draw uuddg_srchddg_curve (from scratch, fine-tuned from L22,
-      fine-tuned from L22ddg) in uuddg_srch_curve''s layout and hand it back. The NLL searches from this parent (ftLddgvbpropsrch)
-      were stopped 2026-12-08 12:16, 14 trials cancelled, 0.65 GPU-h spent.'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -82218,9 +82210,6 @@ entries:
       for ftLddg/L22ddg (none). Prior design 10:54 superseded; D840/D844 checked.'
   step_waits:
     '31': a2596419f9fe1e051
-    '32': 'FA-jeanzay-012788a2 FA-jeanzay-0a9c4d6e FA-jeanzay-28434f3b FA-jeanzay-2febd204 FA-jeanzay-31218875 FA-jeanzay-430ee504
-      FA-jeanzay-69f91dcb FA-jeanzay-6a61f73f FA-jeanzay-6eb06e95 FA-jeanzay-7ef54dea FA-jeanzay-a1828b57 FA-jeanzay-bc48d1da
-      FA-jeanzay-ce2fbd80 FA-jeanzay-dc9e8124 FA-jeanzay-f96de230 '
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -84701,13 +84690,6 @@ entries:
         report with the curve'
       - 'TF32-off L22 fine-tune still beyond the band worse than L22ddg: the e+e- -> d d~ g pool helps the start but still
         does not beat scratch; the target question goes to loop_r step 9 (D828)'
-    32:
-      feeds: 'D844: why nothing transfers to u u~ -> d d~ g, read on the footing of the figure Joaquin knows'
-      if:
-      - 'new arm beyond the band better than scratch at some D_train: transfer from the new parent at the L22 fine-tune''s
-        HPs, reported with the figure'
-      - 'within scratch''s band: no transfer beyond scratch under NLL either, as under MSE (step 40)'
-      - 'clearly worse than both arms (beyond both bands) at a D_train: a search there is the next attempt, only at that D_train'
   ask: 'Scope: a second parent seed beyond the siblings'' single parent seed (about 12.5 GPU-h more). Adding the one-loop
     e+e- -> d d~ g pool to the pretraining brought the fine-tuned u u~ -> d d~ g error from 1.46-1.47x worse than scratch
     down to scratch''s level at D_train 10^2 and 10^2.5, but not below it. The old parent trained with TF32 on and the new
