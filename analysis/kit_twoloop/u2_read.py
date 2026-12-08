@@ -7,8 +7,9 @@ KIT two-loop target, D_train and seed, read on the same bulk_test events (pred =
     python analysis/kit_twoloop/u2_read.py same <dir a> <dir b> ...     # on the site: do two arms' truths match, and how far
 (hard reads: scratch_read.py collect_hard lines, scrU2 in OUT/u2/hard.jsonl, scratch in OUT/hard/hard.jsonl)
 
-collect prints med|ln|, MSE(ln), wrong-sign share (scratch_read.measure) with rows_sha (a hash of the scored pool rows) and truth_med
-(median |truth|), so both arms are checked to be scored on the same events and the same quantity. Values are KIT's
+collect prints med|ln|, MSE(ln), wrong-sign share (scratch_read.measure) with the scored pool rows and the per-event truth
+(scratch_read.truth_blob), so compare and hard check both arms event by event (truth_match: same rows, every truth
+within TRUTH_TOL). Values are KIT's
 (D808/D809): they live only in the gitignored OUT/u2/ and on screen.
 Paired x = ln(med_scrU2 / med_scr) per (D, seed); verdict per target by the design: mean x below -2 SE is yes, |mean x|
 <= 2 SE level, above 2 SE worse (SE = std(x, ddof=1)/sqrt(n)).
@@ -18,7 +19,7 @@ import glob, hashlib, json, os, re, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scratch_read import HARD, HARD_PLAIN, OUT, PROC, YLAB, _centre, _draw, measure   # noqa: E402
+from scratch_read import HARD, HARD_PLAIN, OUT, PROC, YLAB, _centre, _draw, measure, truth_blob   # noqa: E402
 
 U2OUT = os.path.join(OUT, "u2")
 ARMS = {"scr": {"label": r"trained on $V_2/B$", "color": "grey", "marker": "o", "key": True},
@@ -33,7 +34,7 @@ def collect(dirs):
         t = np.ravel(p["raw_truth"])
         print("U2READ " + json.dumps({"dir": os.path.basename(d.rstrip("/")), **measure(p["raw_pred"], p["raw_truth"]),
                                       "rows_sha": hashlib.sha1(np.sort(np.ravel(p["pool_row"])).tobytes()).hexdigest()[:12],
-                                      "truth_med": float(np.median(np.abs(t)))}))
+                                      "truth_med": float(np.median(np.abs(t))), **truth_blob(p)}))
 
 
 def same(a, b, pool=None):
@@ -66,6 +67,25 @@ def same(a, b, pool=None):
     print("SAME " + json.dumps(out))
 
 
+TRUTH_TOL = 1e-6   # per-event |t_a/t_b - 1| of two arms' scored truths (float64 exact truth: ~1e-13 measured)
+
+
+def _unz(b, dt):
+    import base64, zlib
+    return np.frombuffer(zlib.decompress(base64.b64decode(b)), dtype=dt)
+
+
+def truth_match(r, c, where):
+    """Assert two arms scored the same events with the same truth, event by event: equal pool rows and every
+    |t_r/t_c - 1| <= TRUTH_TOL. A median check misses a few thousand events off (the scratch arm's float32 rebuild:
+    660-1003 of 20000 u u~ g g events, up to x300, with the median unchanged)."""
+    assert "truth_z" in r and "truth_z" in c, f"{where}: a line without per-event truth (re-collect it)"
+    assert np.array_equal(_unz(r["rows_z"], "<i8"), _unz(c["rows_z"], "<i8")), f"{where}: the arms scored different events"
+    d = np.abs(_unz(r["truth_z"], "<f8") / _unz(c["truth_z"], "<f8") - 1)
+    assert d.max() <= TRUTH_TOL, (f"{where}: the arms scored different truths on {int((d > TRUTH_TOL).sum())} of "
+                                  f"{d.size} events (max relative difference {d.max():.3g})")
+
+
 def cells(files=None, tag="U2READ", field=None):
     """{(proc, arm, D, seed): record} from the <tag> lines of files (default every OUT/u2/*.jsonl); field: that key of
     each record (HARDREAD: "strata", {stratum: record})."""
@@ -89,9 +109,7 @@ def paired(C, proc, key="med_abs_ln"):
         if p != proc or arm != "scrU2" or (p, "scr", D, s) not in C:
             continue
         c = C[(p, "scr", D, s)]
-        # same events (pool rows) and the same quantity (U_2 added back in float32 moves only the last digits)
-        assert r["rows_sha"] == c["rows_sha"], f"{proc} D={D} seed={s}: the arms scored different events"
-        assert abs(r["truth_med"] / c["truth_med"] - 1) < 1e-4, f"{proc} D={D} seed={s}: the arms scored different truths"
+        truth_match(r, c, f"{proc} D={D} seed={s}")   # same events, same truth, event by event
         out.append((D, s, float(np.log(r[key] / c[key]))))
     return out
 
@@ -127,7 +145,11 @@ def compare(procs, key="med_abs_ln"):
 
 
 def hard(procs):
-    C = cells([os.path.join(OUT, "hard", "hard.jsonl"), *glob.glob(os.path.join(U2OUT, "hard*.jsonl"))], "HARDREAD", "strata")
+    R = cells([os.path.join(OUT, "hard", "hard.jsonl"), *sorted(glob.glob(os.path.join(U2OUT, "hard*.jsonl")))], "HARDREAD")
+    for (p, a, D, s), r in R.items():   # every scrU2 hard read against its scratch twin, event by event
+        if a == "scrU2" and p in procs and (p, "scr", D, s) in R:
+            truth_match(r, R[(p, "scr", D, s)], f"hard {p} D={D} seed={s}")
+    C = {k: r["strata"] for k, r in R.items()}
     recs, facts = [], {}
     pans = [h for h in HARD if h[0] in procs]   # (process, stratum prefix, x label): t t~ one panel, u u~ g g four
     for proc in procs:

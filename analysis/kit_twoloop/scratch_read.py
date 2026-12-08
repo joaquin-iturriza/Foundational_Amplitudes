@@ -47,6 +47,16 @@ def measure(pred, true):
             "wrong_sign": float(np.mean(np.sign(pred) != np.sign(true))), "n": int(true.size)}
 
 
+def truth_blob(p, sign=1.0):
+    """The scored rows and the per-event truth of a preds_test.npz, in pool-row order, for a per-event arm match
+    (u2_read.truth_match): rows and truth as zlib+base64 float64 (KIT values: gitignored jsonl only, D808/D809)."""
+    import base64, zlib
+    row = np.ravel(p["pool_row"])
+    o = np.argsort(row, kind="stable")
+    z = lambda a: base64.b64encode(zlib.compress(np.ascontiguousarray(a).tobytes())).decode()
+    return {"rows_z": z(row[o].astype("<i8")), "truth_z": z((np.ravel(p["raw_truth"]) * sign)[o].astype("<f8"))}
+
+
 def collect_hard(dirs):
     """One HARDREAD line per eval dir of eval_delta --kit-hard: per hard_test stratum (kit_hard_blocks.json, pool order)
     med|ln| and the wrong-sign share (measure). A plain-log run read on |target| (eval_delta kit_hard_pool log_only)
@@ -63,7 +73,7 @@ def collect_hard(dirs):
             m = (row >= a) & (row < b)
             assert m.sum() == n, f"{d}: {name} holds {m.sum()} predictions of {n}"
             st[name] = measure(np.ravel(p["raw_pred"])[m], (np.ravel(p["raw_truth"]) * sign)[m])
-        print("HARDREAD " + json.dumps({"dir": os.path.basename(d.rstrip("/")), "strata": st}))
+        print("HARDREAD " + json.dumps({"dir": os.path.basename(d.rstrip("/")), "strata": st, **truth_blob(p, sign)}))
 
 
 def collect(dirs):

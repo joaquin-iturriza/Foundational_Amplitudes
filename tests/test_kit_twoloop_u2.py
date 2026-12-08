@@ -98,3 +98,51 @@ def test_u2_read_names_every_rerun():
     for d, seed in (("ho2_scr_uugg_n100__trial_0106_reruns43b", "43"), ("ho2_scrU2_uugg_n100__trial_0001_rerun44", "44"),
                     ("ho2_scr_ggtt_n100_perm__trial_0109_rerun43", "43"), ("ho2_scr_ggtt_n100_perm__trial_0109", None)):
         assert NAME.match(d).group(4) == seed, d
+
+
+def test_u2_read_truth_match_per_event(tmp_path=None):
+    """Replays the 2026-12-08 case: the scratch arm scored 1003 of 20000 u u~ g g truths off (up to x1.7, from its
+    float32 rebuild) with the median |truth| unchanged, which the old median check let through. truth_match refuses it
+    on the bulk lines (collect) and the hard lines (collect_hard), and passes truths equal to 1e-13. Synthetic data."""
+    import contextlib, io, json, tempfile
+    import numpy as np
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "analysis", "kit_twoloop"))
+    import scratch_read
+    import u2_read
+    tmp = str(tmp_path or tempfile.mkdtemp())
+    rng = np.random.default_rng(0)
+    t = rng.standard_normal(20000) * np.exp(rng.standard_normal(20000))
+    row = rng.permutation(20000)
+    off = t.copy()
+    near = np.argsort(np.abs(t))[:1003]          # the events nearest a zero, as in the site case
+    off[near] *= 1 + 0.7 * rng.random(1003)
+    dirs = {}
+    for k, truth in (("a", t * (1 + 1e-13)), ("b", t), ("c", off)):
+        d = os.path.join(tmp, k)
+        os.makedirs(d)
+        np.savez(os.path.join(d, "preds_test.npz"), raw_truth=truth[row], raw_pred=truth[row], pool_row=row)
+        json.dump([["soft_x_1e-2", 12000], ["coll_y_1e-2", 8000]], open(os.path.join(d, "kit_hard_blocks.json"), "w"))
+        dirs[k] = d
+    assert abs(np.median(np.abs(off)) / np.median(np.abs(t)) - 1) < 1e-4    # the old check passed it
+
+    def lines(fn, tag):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            fn([dirs[k] for k in "abc"])
+        return [json.loads(ln.split(" ", 1)[1]) for ln in buf.getvalue().splitlines() if ln.startswith(tag + " ")]
+
+    for fn, tag in ((u2_read.collect, "U2READ"), (scratch_read.collect_hard, "HARDREAD")):
+        a, b, c = lines(fn, tag)
+        u2_read.truth_match(a, b, tag)                                     # equal truths pass
+        try:
+            u2_read.truth_match(c, b, tag)
+        except AssertionError as e:
+            assert "1003 of 20000" in str(e), e
+        else:
+            raise AssertionError(f"{tag}: 1003 events off went through")
+        try:
+            u2_read.truth_match({k: v for k, v in c.items() if k != "truth_z"}, b, tag)
+        except AssertionError as e:
+            assert "re-collect" in str(e), e
+        else:
+            raise AssertionError(f"{tag}: a line without per-event truth went through")
