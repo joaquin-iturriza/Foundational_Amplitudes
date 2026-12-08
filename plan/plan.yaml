@@ -92516,6 +92516,37 @@ entries:
       figure of spread against N, no generation.'
     sources: Joaquin D890 'go ahead'; D877 for the measure; spread <- the measured replicate spread (step 3 definition); budget
       <- CLAUDE.md GPU budget (30 GPU-h).
+    fix_at: '2026-12-08T14:10:29+00:00'
+    fix: 'Measure cannot read the low fractions (check 2, 11): Matched/ex_matched needs >=3 events in >=80% of 10 sub-bins
+      per bin, i.e. 200 sub-bins per observable. Simulated with a candidate drawn exactly like the probe (reviewer, ex_matched
+      @73a76c846): 625 events (F=1/8 of a ~5000 half) match 15% of bins, 1250 (F=1/4) 97% per bin, so with 60 bins about 13%
+      of even identical candidates are finite. D2 is inf whenever one bin is unmatched, so F=1/8 gives almost no finite candidate,
+      F=1/4 a censored set, and the top-10 spread is taken over different candidates at each F: the spread against F fit mixes
+      the candidate set with N. Fix: a sub-bin rule that every F in the scan satisfies for a candidate shaped like the probe
+      (e.g. fixed nsub 2-3, or the F range limited to where it holds), the spread at every F taken over the same candidates
+      (the F=1 top 10, tracked), and a selftest asserting an identical-distribution candidate is finite at the lowest F. |
+      Bin mismatch (check 2): t1, t2 and w use edges from the probe''s 1000 evaluation events E, but Matched builds its 20
+      bins from quantiles of xr = R1+R2. The candidate''s bin b is a different interval from the truth''s bin b, which brings
+      back part of the open-edge offset the reweighting was meant to remove. Simulated (noise-free f=2x, x exponential like
+      ln t_min): an identical-shape candidate scores D2 0.002-0.12 over 10 seeds with mismatched edges, against 0.0006-0.003
+      with matched edges. That is as large as the hard probes'' gaps (0.011-0.026). It is fixed in N, so it flattens the spread-against-N
+      curve. Fix: pass the probe''s edges into Matched (sub-bins inside each E-bin), and a selftest with E edges different
+      from xr edges at a tight bar. | Readout never written (check 15): scaling has only run as selftest, never on a real
+      pool. Add one CPU job on the 3 hard probes (the control) with the exact command and read folder, which lists the JSON
+      and gives the per-probe time on CC. My local timing of Matched+D2 is 34 s per probe (8256 builds), consistent with the
+      30 s estimate; then size the 6 jobs. | Outcome (check 4): ''beta > 0 beyond its fit error'' does not say whether it
+      is per probe or over the probes, nor what partial results mean (beta > 0 on some probes only). Fix: state the aggregate
+      yes/no, e.g. the median beta over probes with its bootstrap interval excluding 0. Say how probes with gap <= 0 or with
+      an infinite or huge N_need are treated, and whether N_need uses the F=1 gap, since gap also moves with N for an undebiased
+      D2. | Control mislabelled (check 1): F=1 against step 3''s compute is not ''the reweighting alone''. It also changes
+      the bin edges (the probe''s own against all candidates'' pooled), drops sum m_f/sqrt(s) for massless probes, and uses
+      random halves instead of even/odd. State it as the new measure against the old. | Prior incomplete (check 5): the prior
+      names steps 5->6 but omits the step 7 dead end. Steps 5/10/20 bins changed the events per bin by 4x and the resolution
+      did not fall consistently (E20 0.163/0.352/0.230, c30 0.038/0.084/0.121, agvevex 0.311/0.109/0.102). It also omits the
+      step 4 kNN k=16/64 result. Name both and say why this scan differs (the edge-bin fix). Checks passing: probe list =
+      221 probes undecided under either network (outcome() on data/mimic_measure_*.json) + 2 hard probes; one subsample seed
+      is fine across 223 probes; no training, so loss, preprocessing, HPO and lr checks do not apply; memory and pools are
+      as in step 3 (6 GB passed); covered by D890.'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
