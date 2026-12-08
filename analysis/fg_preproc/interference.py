@@ -136,6 +136,35 @@ def fetch(a):
               "var ln I/X", round(float(lIX.var()), 4), "med ln C/I", round(float(np.median(lCI)), 3))
 
 
+FIG = [("dc_ddx_zh", r"$d\bar d\to ZH$"), ("dc_ddx_zz", r"$d\bar d\to ZZ$"), ("dc_ddx_zzh", r"$d\bar d\to ZZH$"),
+       ("dc_ddx_zzz", r"$d\bar d\to ZZZ$"), ("dc_uux_zzz", r"$u\bar u\to ZZZ$"),
+       ("dc_ddx_wpwmz", r"$d\bar d\to W^+W^-Z$")]   # by diagram count: 1, 2, 4, 9, 9, 16
+
+
+def fig(a):
+    """Per process (rows), box plots over its events of T_g, its interference part ln(C/I) and the rest T_g - ln(C/I)."""
+    import subprocess
+    recs = []
+    for g, (p, _) in enumerate(FIG):
+        d = {k: np.array(v) for k, v in json.load(open(os.path.join(DATA, f"interf_{p}.json"))).items()
+             if isinstance(v, list) and len(v) > 5}
+        tg, ci = d["lnM2"] - d["lnFg"], d["lnC"] - d["lnI"]
+        for arm, y in (("T_g", tg), ("CI", ci), ("rest", tg - ci)):
+            recs += [{"arm": arm, "group": g, "y": round(float(v), 4)} for v in y]
+        print(p, "sd T_g %.2f  sd ln C/I %.2f  sd rest %.2f  corr %.2f  med T_g %.2f  med ln C/I %.2f" % (
+            tg.std(), ci.std(), (tg - ci).std(), np.corrcoef(ci, tg - ci)[0, 1] if ci.std() else 0, np.median(tg),
+            np.median(ci)))
+    spec = {"kind": "box", "out": os.path.join(HERE, "figs", "tg_interference"), "records": recs,
+            "groups": [lab for _, lab in FIG],
+            "arms": {"T_g": {"label": r"$T_g$", "color": "C1"}, "CI": {"label": r"$\ln(C/I)$", "color": "C2"},
+                     "rest": {"label": r"$T_g-\ln(C/I)$", "color": "C4"}},
+            "xlabel": r"$T_g,\ \ln(C/I),\ T_g-\ln(C/I)$", "legend": "upper left"}
+    os.makedirs(os.path.join(HERE, "figs"), exist_ok=True)
+    sp = os.path.join(HERE, "figs", "tg_interference.spec.json")
+    json.dump(spec, open(sp, "w"))
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
+
+
 def selftest():
     src = ("      REAL*8 FUNCTION MATRIX(P,NHEL,IC)\n      IMPLICIT NONE\n      INTEGER NGRAPHS\n"
            "      PARAMETER (NGRAPHS=2)\n      INTEGER NCOLOR\n      PARAMETER (NCOLOR=1)\n"
@@ -147,8 +176,8 @@ def selftest():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["fetch", "selftest"])
+    ap.add_argument("cmd", choices=["fetch", "fig", "selftest"])
     ap.add_argument("--procs", default="dc_ddx_zzz,dc_uux_zzz,dc_ddx_zz,dc_ddx_zh,dc_ddx_zzh,dc_ddx_wpwmz")
     ap.add_argument("--n", type=int, default=3000)
     a = ap.parse_args()
-    selftest() if a.cmd == "selftest" else fetch(a)
+    {"fetch": fetch, "fig": fig, "selftest": lambda a: selftest()}[a.cmd](a)
