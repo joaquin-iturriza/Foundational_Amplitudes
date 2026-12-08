@@ -250,7 +250,7 @@ def plot(cmd, cmds):
 SUBMITS = re.compile(r"sweep_manager\.py\s+submit\b|\bsbatch\b|\bcondor_submit(?:_dag)?\b")
 GENERATOR = re.compile(r"generate_\w*sweeps?\w*\.py")
 VERDICT = re.compile(r"tools/plan\.py\b[^;&|\n]*\bdesign-(?:pass|fix)\b")
-REREAD = re.compile(r"(?:^|[\s;&|(])REREAD=['\"]?([A-Za-z0-9_.:-]+)")
+REREAD = re.compile(r"(?:^|[\s;&|(])REREAD=['\"]?([A-Za-z0-9_.:,-]+)")
 
 
 def items_of(toks):
@@ -321,11 +321,12 @@ def _plan():
 
 
 def reread_ok(plan, e, st, runs):
-    x = plan.last_design(e)
-    if not runs or not x or not x.get("passed_at"):
+    # any recorded design of the entry that passed covers its eval-only re-reads, not only the latest
+    if not runs or not any(x.get("passed_at") for x in e.get("designs") or []):
         return False
     mine = {r for r, _, _ in plan.runs_of(e, st)} | set((e.get("evidence") or {}).get("runs") or [])
-    return all(r in mine for r in runs)
+    ids = [i for r in runs for i in r.split(",") if i]    # REREAD=<id>,<id>; short ids lack the site prefix
+    return all(any(m == i or m.endswith("-" + i) for m in mine) for i in ids)
 
 
 def design(cmd, inp, subs):
