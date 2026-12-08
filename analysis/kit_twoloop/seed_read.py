@@ -197,10 +197,16 @@ def _ylim(runs, upto_min, x0=200):
     return [lo - pad, hi + (3 if upto_min else 1) * pad]
 
 
+def _linticks(yl):   # one tick format in every panel: integer steps of 1, 2, 5 or 10, four to six of them
+    lo, hi = yl
+    st = next(t for t in (1, 2, 5, 10, 20, 50) if (hi - lo) / t <= 6)
+    return list(range(int(np.ceil(lo / st)) * st, int(np.floor(hi / st)) * st + 1, st))
+
+
 def _logticks(v):   # 1-2-5 ticks inside the data's range, so a log axis under a decade labels more than one
     lo, hi = min(v) / 1.15, max(v) * 1.15   # src: plot margin (layout), not a KIT value
     return [m * 10 ** e for e in range(int(np.floor(np.log10(lo))), int(np.ceil(np.log10(hi))) + 1)
-            for m in (1, 2, 5) if lo <= m * 10 ** e <= hi]
+            for m in (1, 2, 3, 5) if lo <= m * 10 ** e <= hi]
 
 
 PLAIN = {"ggtt": "g g -> t t~", "qqtt": "q q~ -> t t~", "gghh": "g g -> H H", "uugg": "e+e- -> u u~ g g"}   # caption text
@@ -225,7 +231,7 @@ def figs():
         proc, arm, D = k
         rs = [r for sd, r in sorted(B.get(k, {}).items())]
         yl = _ylim(rs, upto_min=False)
-        panels.append({"label": f"{lab[proc]}, {SHORT[arm]}, $D_{{\\rm train}}={D}$", "ylim": yl})
+        panels.append({"label": f"{lab[proc]}, {SHORT[arm]}\n$D_{{\\rm train}}={D}$", "ylim": yl, "yticks": _linticks(yl)})
         if any(y > yl[1] for r in rs for x, y in zip(*_curve(r)) if x < 200):
             off.append(f"{PLAIN[proc]}, {SHORT[arm]}, D_train = {D}")
         for sd, r in sorted(B.get(k, {}).items()):
@@ -293,16 +299,18 @@ def figs():
                                "open": True, "key": True} for k in range(4)})
     spec = {"kind": "panels", "out": os.path.join(OUT, "uugg_trials_lr"), "records": recs, "arms": arms,
             "panels": panels, "ncols": 2, "sharey": False, "xscale": "log", "yscale": "linear",
-            "xlabel": r"$\eta$", "legend": "upper left", "legend_panel": 7, "panel_loc": "lower right"}
+            "xlabel": r"$\eta$", "legend": "lower left", "legend_panel": 1, "panel_loc": "lower right"}
     cap = ("Left column: validation loss <(y-mu)^2/2sigma^2 + ln sigma>_val + BCE_sign at the kept checkpoint against "
-           "learning rate eta; right column: median of |ln(|M|^2_pred/|M|^2_true)| on KIT's bulk test events against "
-           "eta; one row per training-set size D_train = 1000, 3162, 10000, 90000, for e+e- -> u u~ g g (leading "
+           "learning rate eta; right column: median of |ln(|M|^2_pred/|M|^2_true)| on KIT's bulk test events (the test set outside the "
+           "soft and collinear strata) against eta; one row per training-set size D_train = 1000, 3162, 10000, 90000, for e+e- -> u u~ g g (leading "
            "colour, two-loop). Each point is one trial of the 8-trial hyperparameter search of its arm. Legend: "
            "\"scratch\" (open grey) = trained on the two-loop events only; \"tree parent\" (filled blue) = fine-tuned "
            "from a model pretrained on 22 tree-level datasets; the marker is the batch size B, \"B = B_min\", "
            "\"B = 4B_min\", \"B = 16B_min\", \"B = 64B_min\", with B_min the smallest batch offered at that D_train ("
            + ", ".join(f"{B[0]} at {D}" for D, B in BMIN) + "). y is the standardized target, mu and sigma the "
-           "network's predicted mean and width, BCE_sign the sign classifier's cross-entropy. The fine-tune keeps its "
+           "network's predicted mean and width, BCE_sign the sign classifier's cross-entropy. Within a row the two "
+           "searches settled on different batch sizes (markers), so the gap between arms at one eta mixes the arm "
+           "with the batch. The fine-tune keeps its "
            "parent's standardization of y, so the left column compares trials within an arm only; the right column "
            "compares across arms.")
     s._draw(spec, spec["out"], cap)
@@ -310,8 +318,8 @@ def figs():
     recs, panels = [], []
     for i, D in enumerate([3162, 10000, 90000]):
         for j, arm in enumerate(("scr", "ftT")):
-            panels.append({"label": f"{SHORT[arm]}, $D_{{\\rm train}}={D}$",
-                           "ylim": _ylim(list(B.get(("uugg", arm, D), {}).values()), upto_min=True)})
+            yl = _ylim(list(B.get(("uugg", arm, D), {}).values()), upto_min=True)
+            panels.append({"label": f"{SHORT[arm]}, $D_{{\\rm train}}={D}$", "ylim": yl, "yticks": _linticks(yl)})
             for sd, r in sorted(B.get(("uugg", arm, D), {}).items()):
                 for x, y in zip(*_curve(r)):
                     recs.append({"panel": 2 * i + j, "arm": f"s{sd}", "x": x, "y": y})
@@ -330,7 +338,8 @@ def figs():
            "\"seed 42\", \"seed 43\", \"seed 44\" = three trainings at the same hyperparameters; \"kept checkpoint\" "
            "(triangle) = each run's lowest validation point, the model that is scored. Every seed trains on the same "
            "D_train events. y is the standardized target, mu and sigma the network's predicted mean and width, "
-           "BCE_sign the sign classifier's cross-entropy. Each panel's y range ends a little above the curves' "
+           "BCE_sign the sign classifier's cross-entropy. The fine-tune keeps its parent's standardization of y, so "
+           "loss levels compare within a column only. Each panel's y range ends a little above the curves' "
            "level between step 200 and their kept checkpoint; what lies above it (the first steps of the tree runs, "
            "the late rise after the kept checkpoint) runs off the top.")
     s._draw(spec, spec["out"], cap)
