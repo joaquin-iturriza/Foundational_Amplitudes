@@ -532,12 +532,17 @@ def draw_uuddg_msefit():   # dup-ok: per-arm figures of two trainings (NLL again
     trial and its seed reruns, solid) and of its MSE rerun (seed 42, dashed), each run's kept checkpoint marked."""
     import subprocess
     have = json.load(open(UG))
+    import glob, shutil   # step 34: the sent version (old search bests) kept as _v1
+    for f in glob.glob(os.path.join(HERE, "figs_uuddg", "uuddg_msefit_curves_*")):
+        bn, e = os.path.basename(f).split(".", 1)
+        if not bn.endswith("_v1") and not os.path.exists(os.path.join(HERE, "figs_uuddg", f"{bn}_v1.{e}")):
+            shutil.copy2(f, os.path.join(HERE, "figs_uuddg", f"{bn}_v1.{e}"))
     # every D_train of D831 (repo-reviewer 2026-12-05: the 10^3.5/10^4-only cut dropped cells D831 covers), one file
     # per arm and D_train
     for a, lab, col, mcol in (("scrvb", "scratch", "orange", "blue"), ("ftLvb", "pretrained", "purple", "green")):
       for k in range(4, 9):
         recs, arms = [], {}
-        for b, ls, sds, c in ((a + "srch", "-", (42, 43, 44), col), (a + "mse", "--", (42,), mcol)):
+        for b, ls, sds, c in ((a + "propsrch", "-", (42, 43, 44), col), (a + "mse", "--", (42,), mcol)):   # step 34: the repaired cells
                 for s in sds:
                     t = ug_tag(b, k, s)
                     r = have.get(t) if t else None
