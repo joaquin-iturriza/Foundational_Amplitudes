@@ -85624,9 +85624,9 @@ entries:
     decision: D887
   owner:
     agent: a3484fd6d5b52334e
-    state: working
+    state: stopped
     since: '2026-12-08T14:03:40+00:00'
-    state_at: '2026-12-08T16:32:28.002000+00:00'
+    state_at: '2026-12-08T16:33:57.320000+00:00'
     context: 215877
     context_at: '2026-12-08T15:40:58+00:00'
   findings:
@@ -100123,9 +100123,9 @@ entries:
       at: '2026-12-08T16:34:24+00:00'
       by: a82eac7c7caa64371
     - text: Suprio trains on the LLM catalogue's own events (data.require_audit false), not our regenerated dc_ pools
-      src: backups/suprio_requests/branch_c/SETUP_C.md:31
-      cited: '- **Changed in his files:** one addition only, the `itp` site in sites/sites.yaml:'
-      at: '2026-12-08T16:34:24+00:00'
+      src: backups/suprio_requests/branch_c/SETUP_C.md:42
+      cited: '- data.require_audit false. His audit relabels events with his MadGraph backend; our events are the LLM''s own.'
+      at: '2026-12-08T16:34:42+00:00'
       by: a82eac7c7caa64371
     - text: 'Our dc_ddx_zzz pool on CC: pp 13 TeV MadEvent, test role only (find_pool role=test hit, role=train None); held
         out in recipes/catalog_daniel_heldout.yaml'
