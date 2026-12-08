@@ -92995,6 +92995,37 @@ entries:
       you are doing and why it is correct'' (the reweighting, applied identically to every outcome); spread <- the measured
       replicate spread (step 3 definition); beta interval above 0 <- the measured bootstrap spread of the median beta; budget
       <- CLAUDE.md GPU budget (30 GPU-h): CPU only, 0 GPU-h'
+    fix_at: '2026-12-08T14:50:50+00:00'
+    fix: '(1) Control of (B) is wrong (checks 1, 2): the design says scaling at F = 1 is ''exactly (A)''s truth ranking (equal
+      by construction)'', but at 48bf8a7a3 it is not. compute ranks on D2 over the bins where R1 holds >= NMIN (10) events,
+      with each candidate needing >= 10 events in the probe''s x range (Matched nmin=NMIN). scaling at F = 1 ranks on mask=fixed,
+      the bins where R1 holds >= 80 events, with D2 nmin=1 and candidates needing >= 3 events (SCALE_CMIN). It therefore drops
+      the probe''s sparse bins, which are mostly the open edge bins this fix is about, and admits candidates that compute
+      calls inf. test_mimic_measure asserts the equality only on a uniform synthetic case where every bin holds hundreds of
+      events, so the test cannot see the difference. As designed, N_need and the F = 1 resolved count belong to a different
+      measure from (A)''s, and the ''undecided'' probes are undecided under (A)''s measure. Fix: say plainly that (B) reads
+      the fixed-bin variant. Record per probe, at F = 1, whether its P_true and P_true_replicate equal (A)''s, report how
+      many agree out of 223, and report the resolved count under both measures. Either add a test with sparse edge bins (R1
+      10-79 events) in which the two are shown to differ, or drop the equality assert. Keep the stage-B sizing on the variant
+      only if that agreement is high, and state the agreement level at which you would act. | (2) Source misquoted and outcome
+      ahead of Joaquin''s answer (checks 4, 6, 7). The sources cite his 2026-12-08 14:16 words ''Explain what you are doing
+      and why it is correct'' as backing the reweighting. The whole message reads: ''I don''t understand what you mean by
+      reweighting, what exactly are you doing? Sounds like you are just manipulating the data to show what you want. Explain
+      what you are doing and why it is correct.'' That is a challenge to the reweighting, not an approval, and no later message
+      of his answers it (transcript read to 14:46). The outcome ''the reweighted counts replace step 3''s going forward''
+      therefore decides what he has just questioned. Fix: drop that quote as a source of the reweighting. (A)''s outcome reports
+      plain and reweighted counts side by side, with the anatomy figures (d d~ -> ZZZ first bin +1.66 plain against 0.10 reweighted,
+      g s -> s nu nu~ -3.99 against 1.08) as the explanation he asked for, and any replacement of step 3''s numbers waits
+      on his reply. Running (A) and (B) is not blocked: he said neither stop nor wait. | (3) Minor (check 15): name the exact
+      scaling command. It must pass both arms'' --reads (QN and PID): group_splits keeps step 3''s random split sequence only
+      when the probes are filtered on every arm read, as step 3 was. Also say that the time per probe (3.4 ms per Matched
+      build, timed locally, not on CC) is read from the batch''s first part log before its output is used. Passing: (A) differs
+      from step 3 only by the reweighting (group_splits reproduces 929f7af7f''s sequence: one rng(0) over the group''s probes
+      that every arm read). The measure moves: plain open first bins +1.66 and -3.99 against 0.10 and 1.08, an O(1) term in
+      one bin of 20 against gaps of 0.011-0.026. The aggregate bootstrap outcome is stated for yes and no. selftest OK and
+      3 tests pass locally. No training, so loss, preprocessing, HPO and lr checks do not apply. Disk is JSON only. Check
+      5 searched ''mimic'', ''closest process'', ''closest pretraining'', ''reweight'' in docs/results.tex (no mimic text
+      yet), the plan''s dead ends (steps 4-7) and site decisions (D632, D877, D890): the prior names them.'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
