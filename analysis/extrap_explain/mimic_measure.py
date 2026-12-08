@@ -426,6 +426,11 @@ COPY_CANDIDATES = [("dan_new", "dc_dux_wpwmwm"), ("interp", "dc_sxsx_gsxsx"), ("
                    ("legs", "v4_gg_acsxwm")]
 EX_ARM = "v4_qn"
 OBS = [r"$\sum m_f/\sqrt{s}$", r"$\ln y_{\min}$", r"$\ln t_{\min}$"]
+# Joaquin 2026-12-08: "It's not clear at all what the y axis shows and why": the whole formula on the axis. Each curve's
+# mean over the probe's events is subtracted (the shape along x is compared, not the overall size); s^(n-2) makes
+# |M|^2 dimensionless, so processes of different multiplicity n and events of different s sit on one axis
+YLAB = (r"$\delta = \langle\ln(|\mathcal{M}|^2 s^{n-2})\rangle_{\rm bin}$" "\n"
+        r"$-\,\langle\ln(|\mathcal{M}|^2 s^{n-2})\rangle_{\rm all}$")
 
 
 def ex_profiles(x, f, edges, nmin=NMIN, keep=None):
@@ -442,6 +447,32 @@ def ex_profiles(x, f, edges, nmin=NMIN, keep=None):
         sd = np.where(c >= nmin, np.sqrt(np.maximum(s2 / np.maximum(c, 1) - mf ** 2, 0)), np.nan)
         out.append((c, mx, mf, sd))
     return out
+
+
+def ex_matched(xp, xc, fc, nbin, nsub=10, nmin=3, cover=0.8):
+    """P's mean f per equal-population bin of the probe's xp, with P's events reweighted to the probe's x distribution
+    inside each bin: the mean over the bin's nsub equal-population sub-bins (of the probe) of P's mean f in each, over
+    the sub-bins P fills with >= nmin events; NaN where those cover under `cover` of the bin. -> (mean, covered share)"""
+    fine = np.quantile(xp, np.linspace(0, 1, nbin * nsub + 1)[1:-1])
+    b = np.searchsorted(fine, xc)
+    c = np.bincount(b, minlength=nbin * nsub)
+    m = np.bincount(b, fc, minlength=nbin * nsub) / np.maximum(c, 1)
+    ok = (c >= nmin).reshape(nbin, nsub)
+    cov = ok.mean(1)
+    mean = np.where(cov >= cover, (m.reshape(nbin, nsub) * ok).sum(1) / np.maximum(ok.sum(1), 1), np.nan)
+    return mean, cov
+
+
+def ex_gap(o, a, b, nmin=NMIN):
+    """rms over the probe's events of the level-removed difference of profiles a and b (bins both fill); NaN when they
+    share under half the bins (e.g. sum m_f/sqrt(s) of a massless final state: one value, one bin)"""
+    n = np.array(o["n"], float)
+    w = n * (np.isfinite(o[a]) & np.isfinite(o[b]) & (n >= nmin))
+    if (w > 0).sum() < len(n) / 2:
+        return np.nan
+    d = np.nan_to_num(np.array(o[a], float) - np.array(o[b], float))
+    d = d - (w * d).sum() / w.sum()
+    return float(np.sqrt((w * d * d).sum() / w.sum()))
 
 
 def examples_compute(reads_dir, pairs):
@@ -468,10 +499,10 @@ def examples_compute(reads_dir, pairs):
         fc = dimless(np.log(ca[ok]), cs, cn)
         edges = [np.quantile(x[:, j], np.linspace(0, 1, NBIN + 1)[1:-1]) for j in range(x.shape[1])]
         T, Q, C = (ex_profiles(xx, ff, edges) for xx, ff in ((x, ft), (x, fq), (cx, fc)))
-        # the two edge bins are open: P's events there may lie beyond the probe's whole range (Joaquin 2026-12-08 on
-        # the last bin of d d~ -> ZZZ); P_in keeps only P's events inside the probe's range of each observable
-        CI = ex_profiles(cx, fc, edges, keep=[(cx[:, j] >= x[:, j].min()) & (cx[:, j] <= x[:, j].max())
-                                              for j in range(x.shape[1])])
+        # Joaquin 2026-12-08 on the last bin of d d~ -> ZZZ: a wide bin (the two open edge bins above all) holds P's
+        # events at other x than the probe's (P's own sampler), so its mean f is read at another x; P_rw is P's
+        # profile reweighted to the probe's x distribution within each bin
+        RW = [ex_matched(x[:, j], cx[:, j], fc, NBIN) for j in range(x.shape[1])]
         rec = {"n_probe": len(x), "n_P": int(ok.sum()), "obs": []}
         for j in range(x.shape[1]):
             w = T[j][0] * np.isfinite(C[j][2]) * np.isfinite(T[j][2])
@@ -480,8 +511,8 @@ def examples_compute(reads_dir, pairs):
             rec["obs"].append({"x": T[j][1].tolist(), "n": T[j][0].tolist(), "true": T[j][2].tolist(),
                                "pred": Q[j][2].tolist(), "P": C[j][2].tolist(), "nP": C[j][0].tolist(),
                                "xP": C[j][1].tolist(), "sdP": C[j][3].tolist(), "sd_true": T[j][3].tolist(),
-                               "P_in": CI[j][2].tolist(), "nP_in": CI[j][0].tolist(), "xP_in": CI[j][1].tolist(),
-                               "sdP_in": CI[j][3].tolist(), "x_range": [float(x[:, j].min()), float(x[:, j].max())],
+                               "P_rw": RW[j][0].tolist(), "cover_rw": RW[j][1].tolist(),
+                               "x_range": [float(x[:, j].min()), float(x[:, j].max())],
                                "d2_true_P": float((w * d * d).sum() / w.sum()), "share_P": float(w.sum() / len(x))})
         out[pr] = rec
     return out
@@ -497,7 +528,7 @@ print("MIMICEX " + json.dumps(examples_compute(sys.argv[1], sys.argv[2:])))
 def process_tex(name):
     """mimic_figs.tex, the one-loop pools (_nlo, _loop) marked"""
     from analysis.extrap_explain.mimic_figs import tex
-    return tex(name.removesuffix("_nlo")) + (" (1-loop)" if name.endswith(("_nlo", "_loop")) else "")
+    return tex(name.removesuffix("_nlo").removesuffix("_qcdborn")) + (" (1-loop)" if name.endswith(("_nlo", "_loop")) else "")
 
 
 def examples(a):
@@ -508,8 +539,8 @@ def examples(a):
     d = json.load(open(dst)) if os.path.exists(dst) else {"pairs": [], "profiles": {}}
     ds = {g: json.load(open(os.path.join(HERE, "data", f"mimic_measure_{g}.json"))) for g, _ in EXAMPLES + COPY_CANDIDATES}
     pairs = [f"{p}:{ds[g]['probes'][p][EX_ARM]['P_pred']}" for g, p in dict.fromkeys(EXAMPLES + COPY_CANDIDATES)]
-    # read again a profile written before the in-range P profile (P_in) existed
-    new = [q for q in pairs if "P_in" not in d["profiles"].get(q.split(":")[0], {"obs": [{}]})["obs"][0]]
+    # read again a profile written before the reweighted P profile (P_rw) existed
+    new = [q for q in pairs if "P_rw" not in d["profiles"].get(q.split(":")[0], {"obs": [{}]})["obs"][0]]
     if new:   # only the probes not read yet (a CPU job: call again once it has ended)
         rd = ds[EXAMPLES[0][0]]["reads"][EX_ARM]
         d["profiles"].update(site_python(EX_SRC, [rd] + new, "MIMICEX", job=True))
@@ -518,8 +549,10 @@ def examples(a):
     for pair in d["pairs"]:
         pr, P = pair.split(":")
         r = d["profiles"][pr]
-        j = int(np.argmax([o["d2_true_P"] for o in r["obs"]]))
-        o = r["obs"][j]
+        # P reweighted to the probe's x distribution inside each bin (ex_matched)
+        obs = [dict(o, P=o.get("P_rw", o["P"])) for o in r["obs"]]
+        j = int(np.nanargmax([ex_gap(o, "true", "P") for o in obs]))   # where truth and P differ most
+        o = obs[j]
         n = np.array(o["n"])
         ok = np.isfinite(o["true"]) & np.isfinite(o["P"]) & (n >= NMIN)
         w = n * ok
@@ -539,7 +572,7 @@ def examples(a):
                 "pred": {"label": "zero-shot prediction", "color": "blue", "marker": "o", "ms": 4, "zorder": 3}}
         sp = os.path.join(HERE, "figs", f"mimic_example_{pr}.spec.json")
         json.dump({"kind": "metric", "out": f"analysis/extrap_explain/figs/mimic_example_{pr}", "records": recs,
-                   "arms": arms, "xlabel": OBS[j], "ylabel": r"$\delta = \langle\ln(|\mathcal{M}|^2 s^{n-2})\rangle - c$",
+                   "arms": arms, "xlabel": OBS[j], "ylabel": YLAB,
                    "lower": {"ylabel": r"$\delta - \delta_{\rm true}$"}, "process": process_tex(pr), "legend": EX_LOC.get(pr, ("upper left",))[0],
                    "process_loc": EX_LOC.get(pr, (0, "lower left"))[1], "fit_top": True, "legend_pt": "min"},
                   open(sp, "w"), indent=1)
@@ -614,6 +647,14 @@ def selftest():
     b_.n[0, 0] = NMIN - 1
     assert D2(a_, b_, w) == float("inf") and np.isfinite(D2(a_, b_, w, mask=b_.n >= NMIN))
     assert D2(a_, a_, w, mask=a_.n >= NMIN) == D2(a_, a_, w)
+    # ex_matched: a candidate sampled at other x (further forward) than the probe, f linear in x: reweighted inside
+    # each bin, its bin means match the probe's own; unweighted, the open edge bin is off by about the x shift
+    xp, xc = rng.normal(size=10000), rng.normal(-1, 1.5, size=10000)
+    m, _ = ex_matched(xp, xc, 2 * xc, NBIN)
+    e = np.quantile(xp, np.linspace(0, 1, NBIN + 1)[1:-1])
+    tm = np.bincount(np.searchsorted(e, xp), 2 * xp) / np.bincount(np.searchsorted(e, xp))
+    raw = np.bincount(np.searchsorted(e, xc), 2 * xc) / np.bincount(np.searchsorted(e, xc))
+    assert np.abs(m - tm).max() < 0.15 and abs(raw[0] - tm[0]) > 1, (m - tm, raw[0] - tm[0])
     print("selftest OK")
 
 
