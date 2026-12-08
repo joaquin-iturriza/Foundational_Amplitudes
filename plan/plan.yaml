@@ -76102,10 +76102,7 @@ entries:
   - D841
   - D844
   - D886
-  next:
-    32: 'Step 31 attempt 2: same runs, design restated as numerics/GPU-model (TF32 + V100 vs A100) against the pool, prior
-      citing sec:tf32-a100, branches read per GPU each retrained parent lands on, a no-verdict branch for within-band-of-both,
-      the mixed case''s results.tex wording; re-review then submit'
+  next: null
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -85297,12 +85294,6 @@ entries:
   - decision: D844
     clause: loop_transfer_uudd
     step: 31
-  step_why:
-    32:
-      feeds: whether the L22ddg gain over L22 on u u~ -> d d~ g comes from the e+e- -> d d~ g pool
-      if:
-      - 'retrained parents at L22''s level: the pool gives the gain, step-32 claim stands'
-      - 'retrained parents at L22ddg''s level: the gain is numerics/GPU, pool claim withdrawn'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
