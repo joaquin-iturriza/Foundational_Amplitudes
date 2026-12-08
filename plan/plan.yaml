@@ -28669,6 +28669,9 @@ entries:
       @<commit>, settle the 4 TODO claims (the 1.22/4.24 bar keys not in kit_zoom spread''s output; soft_x R_range indexing;
       the 1.19 ratio; the y_cut numbers, which need tools/kit_mc_madgraph.py summary keyed by run), run verify_claims, then
       add sec:kit-final to done_when and close.'
+    28: Commit and push the kit_benchmark number guard (tools/plan.py kit_public, tests/test_plan_kit_float.py; 11 tests pass
+      in .venv-cpu), left uncommitted after the auto-mode classifier refused the commit and push as possible leakage (its
+      test replays the 2026-12-08T03:17 finding with made-up numbers of the same shapes)
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -40094,6 +40097,11 @@ entries:
       if:
       - 'Joaquin allows committing KIT-benchmark results: insert, fix the TODO src/claims, verify_claims, plan done'
       - 'Joaquin keeps them out of git: the write-up stays in backups/, done_when without sec:kit-final, ask how to close'
+    28:
+      feeds: keeping KIT benchmark numbers out of the public plan.yaml (main session 2026-12-08, after 7257c9028)
+      if:
+      - 'Joaquin allows the commit: commit both files by name and push'
+      - 'Joaquin wants no KIT-like replay in a public test: replace the replay with a neutral sentence, rerun the tests, commit'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
