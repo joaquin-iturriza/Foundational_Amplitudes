@@ -17,7 +17,9 @@ picked on the mu MSE (training.heterosc_select=mu_mse, D913; two-loop cells only
 (v100_hours: the scheduler's start-to-end times of the cell's own jobs, sacct), wall limit 1.5x + 6 min. --move
 SRC:DST runs a home site's cells on another after `site copy` of what --copies lists.
 
-    python sweep/submit_fixed_batch.py --list [--study two-loop|one-loop]      # cells, runs, GPU-h per site and arm
+    python sweep/submit_fixed_batch.py --list [--study two-loop|one-loop] [--work <grep output> ...]   # cells, runs, GPU-h per site and arm
+--work: each site's `grep -H 'Finished training' runs/<sweep>/trial_*/out_0.log`: the training time of the searches'
+own trials, V100 as the hours (work_hours), printed beside as the batch's wall-time target (the work, no overhead).
     python sweep/submit_fixed_batch.py --arm F|K|M --study S [--move jeanzay:ccin2p3] --copies     # what moved runs read
     python sweep/submit_fixed_batch.py --arm F|K|M --study S [--move SRC:DST] site:N ... [--dry-run] [--skip <an earlier output>]
 """
@@ -108,6 +110,22 @@ def v100_hours(tv, ta, ratio, B):
     return max(allv or [None])
 
 
+WORK_FILES = []   # --work: `grep -H 'Finished training' runs/<sweep>/trial_*/out_0.log` outputs, one per site
+WORK = re.compile(r"^(?:\S*/)?runs/([^/\s]+)/trial_(\d+)/out_0\.log:.*Finished training: \d+ iterations .* in ([\d.]+)min")
+
+
+def work_hours():
+    """{(sweep, hp_idx): hours of training, every stage (the sigma stage's included)} of the searches' own trials, from
+    their logs' 'Finished training' lines: the time of the work, no start-up, data load or read (the wall target)."""
+    out = defaultdict(float)
+    for f in WORK_FILES:
+        for line in open(f):
+            m = WORK.match(line.strip())
+            if m:
+                out[(m.group(1), int(m.group(2)))] += float(m.group(3)) / 60
+    return out
+
+
 def cells():
     R = json.load(open(os.path.join(ROOT, "analysis", "hp_defaults", "data", "batch_choice.json")))["searches"]
     seeds, reruns = site_seeds(), rerun_ids([r["sweep"] for r in R])
@@ -116,18 +134,25 @@ def cells():
         st = json.load(open(os.path.join(ROOT, "sweeps_local", r["sweep"], "driver_state.json")))
         obs[r["sweep"]] = [t for t in st["trials"].values() if isinstance(t.get("val_loss"), (int, float))]
     sh = sched_hours({t.get("rid") for o in obs.values() for t in o} | {i for v in reruns.values() for i in v})
+    wh = work_hours()
     tv, ta = defaultdict(lambda: defaultdict(list)), defaultdict(lambda: defaultdict(list))
+    wv, wa = defaultdict(lambda: defaultdict(list)), defaultdict(lambda: defaultdict(list))   # the same, work time only
     for r in R:
         for t in obs[r["sweep"]]:
             if t.get("rid") in sh:
                 h, part = sh[t["rid"]]
-                (tv if part in V100 else ta)[r["sweep"]][int(float(t["hp"]["training.batchsize"]))].append(h)
+                b = int(float(t["hp"]["training.batchsize"]))
+                (tv if part in V100 else ta)[r["sweep"]][b].append(h)
+                if (r["sweep"], t["hp_idx"]) in wh:
+                    (wv if part in V100 else wa)[r["sweep"]][b].append(wh[(r["sweep"], t["hp_idx"])])
         for i in reruns[r["sweep"]]:
             if i in sh and sh[i][1] in V100:
                 tv[r["sweep"]][r["best_batch"]].append(sh[i][0])
     # V100 over A100 of the same cell and batch, 90th percentile over the pairs (measured here, not assumed)
     pairs = sorted(max(tv[s][b]) / max(ta[s][b]) for s in tv for b in tv[s] if ta[s].get(b))
     ratio = pairs[int(0.9 * (len(pairs) - 1))] if pairs else None
+    wpairs = sorted(max(wv[s][b]) / max(wa[s][b]) for s in wv for b in wv[s] if wa[s].get(b))
+    wratio = wpairs[int(0.9 * (len(wpairs) - 1))] if wpairs else ratio
     out = []
     for r in R:
         B2, o = r["choices"][1], obs[r["sweep"]]
@@ -140,7 +165,10 @@ def cells():
                     "trial": f"runs/{r['sweep']}/trial_{kept['hp_idx']:04d}", "site": kept["site"], "seeds": sd,
                     "h_kept": v100_hours(tv[r["sweep"]], ta[r["sweep"]], ratio, r["best_batch"]),
                     "h_B2": v100_hours(tv[r["sweep"]], ta[r["sweep"]], ratio, B2), "v100_over_a100": ratio,
-                    "n_pairs": len(pairs)})
+                    "n_pairs": len(pairs),
+                    "w_kept": v100_hours(wv[r["sweep"]], wa[r["sweep"]], wratio, r["best_batch"]) if WORK_FILES else None,
+                    "w_B2": v100_hours(wv[r["sweep"]], wa[r["sweep"]], wratio, B2) if WORK_FILES else None,
+                    "work_v100_over_a100": wratio, "n_work_pairs": len(wpairs)})
     return out
 
 
@@ -151,8 +179,8 @@ def in_arm(c, arm):
     return {"F": c["rerun"], "K": True, "M": c["study"] == "two-loop"}[arm]
 
 
-def arm_hours(c, arm):
-    return c["h_B2"] if arm == "F" else c["h_kept"]
+def arm_hours(c, arm, work=False):
+    return c["w_B2" if work else "h_B2"] if arm == "F" else c["w_kept" if work else "h_kept"]
 
 
 def moves(a):
@@ -182,6 +210,7 @@ def jobs(which, arm):
 
 def main():
     a = sys.argv[1:]
+    WORK_FILES.extend(a[i + 1] for i, x in enumerate(a) if x == "--work")
     which = a[a.index("--study") + 1] if "--study" in a else None
     mv = moves(a)
     if "--copies" in a:   # what the moved runs of --arm read from their home site
@@ -195,19 +224,25 @@ def main():
         return
     if "--list" in a:
         C = [c for c in cells() if which in (None, c["study"])]
-        agg = defaultdict(lambda: [0, 0, 0.0, 0.0])
+        agg = defaultdict(lambda: [0, 0, 0.0, 0.0, 0.0, 0.0])
         for c in C:
             for arm in ARMS:
                 if in_arm(c, arm):
                     k = (arm, c["study"], where(c, mv))
-                    h = arm_hours(c, arm) or 0
+                    h, w = arm_hours(c, arm) or 0, arm_hours(c, arm, True) or 0
                     agg[k][0] += 1
                     agg[k][1] += len(c["seeds"])
                     agg[k][2] += len(c["seeds"]) * h
                     agg[k][3] = max(agg[k][3], h)
+                    agg[k][4] += len(c["seeds"]) * w
+                    agg[k][5] = max(agg[k][5], w)
         print(f"{len(C)} searches, {sum(c['rerun'] for c in C)} to rerun at B2, {sum(not c['rerun'] for c in C)} already at the batch")
-        for k, (n, r, h, mx) in sorted(agg.items()):
-            print(f"  arm {k[0]} {k[1]:9s} {k[2]:9s} cells {n:4d} runs {r:4d} GPU-h {h:6.1f} longest run {mx:5.2f} h")
+        for k, (n, r, h, mx, w, wmx) in sorted(agg.items()):
+            print(f"  arm {k[0]} {k[1]:9s} {k[2]:9s} cells {n:4d} runs {r:4d} GPU-h {h:6.1f} longest run {mx:5.2f} h"
+                  + (f" | work GPU-h {w:6.1f} longest run's work {wmx:5.2f} h" if WORK_FILES else ""))
+        if WORK_FILES:
+            print("  no work time:", [c["sweep"] for c in C if not (c["w_kept"] and c["w_B2"])])
+            print(f"  work V100 over A100 (90th percentile of {C[0]['n_work_pairs']} pairs): {C[0]['work_v100_over_a100']:.2f}")
         print("  no measured hours:", [c["sweep"] for c in C if not (c["h_kept"] and c["h_B2"])])
         print(f"  V100 over A100 (90th percentile of {C[0]['n_pairs']} cell-batch pairs): {C[0]['v100_over_a100']:.2f}")
         if "--json" in a:
