@@ -76735,7 +76735,7 @@ entries:
     agent: a9ab219c4534a3fb0
     state: stopped
     since: '2026-12-08T14:39:04+00:00'
-    state_at: '2026-12-08T21:56:30.952000+00:00'
+    state_at: '2026-12-08T21:58:25.862000+00:00'
     context: 191093
     context_at: '2026-12-08T21:55:51+00:00'
   designs:
@@ -95726,7 +95726,7 @@ entries:
     since: '2026-12-08T21:53:50+00:00'
     context: 73192
     context_at: '2026-12-08T21:59:57+00:00'
-    state_at: '2026-12-08T21:55:45.943000+00:00'
+    state_at: '2026-12-08T21:58:41.055000+00:00'
   step_why:
     2:
       feeds: which guards stop the failures without false refusals
@@ -95903,7 +95903,7 @@ entries:
     agent: a46b10fc4432bf936
     state: working
     since: '2026-12-08T21:43:52+00:00'
-    state_at: '2026-12-08T21:43:52+00:00'
+    state_at: '2026-12-08T21:59:30.272000+00:00'
     context: 170106
     context_at: '2026-12-08T22:00:13+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
