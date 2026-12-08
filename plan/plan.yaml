@@ -93331,6 +93331,14 @@ entries:
       process of every multiplicity and order (929f7af7f, design re-passed 11:13 by a033035f21c160944). The same-multiplicity
       results (FA-ccin2p3-e900130e..a3230649) are superseded and not sent. Rerun: FA-ccin2p3-cb4bfeb3 FA-ccin2p3-a9acae64
       FA-ccin2p3-eb155214 FA-ccin2p3-8c60025d FA-ccin2p3-f06afef2 FA-ccin2p3-35b6a62e (target 0.3 h, limit 2 h, 6 GB).'
+  - at: '2026-12-08T11:49:26+00:00'
+    text: '2026-12-08: step 3 figure, all multiplicities (mimic_measure.py draw @f3db5f0ac, data from FA-ccin2p3-cb4bfeb3
+      a9acae64 eb155214 8c60025d f06afef2 35b6a62e at f82ca3a7d0, sacct 6:29-9:49, figs/mimic_measure_all): all 368 probes
+      against all 1032 candidates. Quantum numbers: copy 16 (4.3%), no copy 181 (49.2%), undecided 171 (46.5%), P_pred = P_true
+      181 (49.2%), P_pred of another multiplicity 33 (9.0%; 25 of them the 2->5 probes); PDG ids: copy 23 (6.3%), no copy
+      177 (48.1%), undecided 168 (45.7%), P_pred = P_true 165 (44.8%), other multiplicity 36 (9.8%). P_true of another multiplicity
+      33 (9.0%). Truth''s closest resolved 82/368; prediction''s 70 (QN) / 65 (PID). Positive control finds its process 178/368
+      (48.4%). One probe (v4_ddx_hssxz c30, QN) has no defined spread (drawn without bar, unresolved).'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
     '3': '2026-12-08T11:15:43+00:00'
