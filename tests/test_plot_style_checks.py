@@ -51,6 +51,15 @@ def test_clipped_label_refused():
         _save(fig)
 
 
+def test_invisible_margin_mark_passes():
+    # tools/plot.py's alpha-0 marks past a y label's ends (06e088cfe) reach past the canvas on a full-height label
+    fig, ax = _fig()
+    ax.legend(loc="upper left")
+    ax.annotate(".", xy=(0, 1), xycoords="axes fraction", textcoords="offset pixels", xytext=(0, 400), alpha=0,
+                annotation_clip=False)
+    assert _save(fig)["outside_text"] == []
+
+
 def test_clean_figure_passes():
     fig, ax = _fig()
     ax.legend(loc="upper left")

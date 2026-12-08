@@ -1295,6 +1295,8 @@ def layout_record(fig, name: str = "figure") -> dict:
     for desc, a in arts:
         if not a.get_visible() or (hasattr(a, "get_text") and not a.get_text().strip()):
             continue
+        if a.get_alpha() == 0:   # an invisible margin mark (tools/plot.py _sum_margin): no ink, it only widens the box
+            continue
         e = a.get_window_extent(rend)
         if e.x0 < -1 or e.y0 < -1 or e.x1 > W + 1 or e.y1 > H + 1:
             outside.append(desc)
