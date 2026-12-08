@@ -83101,6 +83101,18 @@ entries:
       (1.46, 1.47): outcome ''helps over L22 but does not transfer beyond scratch'' pending 10^3. (5) Truth change 34233c296
       (exact float64 truth in experiment.py): the five d6 jobs run at JZ b9e5d6e5c which has it; the reader is unaffected:
       vt is the pool''s exact V (transfer_read.py REMOTE, vt=v), vp = raw_pred x Born, raw_truth only matches the pool.'
+  - at: '2026-12-08T05:38:17+00:00'
+    text: '2026-12-08 (owner a435e294dc0d381e4), which sent figures 0f14dbf98 changes (sha1 of current png against .claude/.sent_figs;
+      data against .claude/.sent_data). uuddg_mse_curve.png: current sha 7d0bd8cc9 = the sent one, ''send_check.py --changes'':
+      no plotted point moved; its arms are the propsrch NLL and their _rerunmse reruns, none of which is in transfer_read_masks.npz:
+      not affected. uuddg_srch_curve.png: current sha ddac6a620 = the version sent 2026-12-08 (sent_figs line 1118), plotted
+      data identical (scratch 0.517/0.414/0.0765/0.0284/0.0144, fine-tuned 0.546/0.370/0.0849/0.0270/0.0070); arms scrvbpropsrch/ftLvbpropsrch,
+      not in the masks npz: not affected (--changes lists moves only against its older pre-repair version). Affected: uuddg_msesrch_curve.png
+      (sent twice, sha 1a3194866, MSE arms): scratch MSE 10^2 median 0.3642 -> 0.3892, min 0.3471 -> 0.3642, 10^2.5 min 0.1544
+      -> 0.1555; pretrained (L22) MSE 10^2 median 0.5815 -> 0.5796, max 0.7217 -> 0.5815, 10^2.5 median 0.2350 -> 0.2312,
+      max 0.2570 -> 0.2350; the 10^3 MSE points (scratch 0.0794 [0.0647,0.0859], L22 0.0913 [0.0860,0.0929]) are replaced
+      by the widened-search bests (in flight); NLL points unchanged. The other uuddg_msesrch_{delta,kin,region}_d4/d6 figures
+      use the same seed-42 control reads: their send status not checked.'
   handoff:
     state: '2026-12-07 ~23:25 CET (owner ad22afd488ffd8b80). (1) Step 31 (step-0 mismatch) CLOSED: masked zero-shot FA-ccin2p3-fd99d5f0
       log:29 masks 1/1, log:210 val_loss_rebuilt 2.4462732 = trial_0956''s logged 2.446273. (2) Masked re-read of the D837
