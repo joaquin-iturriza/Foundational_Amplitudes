@@ -40057,6 +40057,12 @@ entries:
     units: null
     start: '2026-12-07T13:12:31+00:00'
     at: '2026-12-07T13:12:31+00:00'
+  - batch: truth_audit_gpu
+    wall_h: 0.05
+    jobs: 6
+    units: null
+    start: '2026-12-08T04:46:14+00:00'
+    at: '2026-12-08T04:46:14+00:00'
   step_why:
     25:
       feeds: the entry's write-up, required before plan done (fa-results-notes)
