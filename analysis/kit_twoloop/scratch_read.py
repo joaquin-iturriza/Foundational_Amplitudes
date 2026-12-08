@@ -142,12 +142,29 @@ ARMS = {"scr": {"label": "from scratch", "color": "grey", "marker": "o"},
         "ftTL": {"label": "fine-tuned, tree + one-loop parent", "color": "vermillion", "marker": "D"},
         "ftTLL": {"label": "fine-tuned, tree + 1- + 2-loop parent", "color": "green", "marker": "^"}}
 HIDDEN = {"ftTL"}   # taken out of every two-loop figure (Joaquin 2026-12-07: "take out the orange line ... more readable")
-CHANGE = ("Change from the version of 2026-12-07: the arm \"fine-tuned, tree + one-loop parent\" (orange) is taken out "
-          "for readability, at Joaquin's request; the other arms keep their colours and markers.")
-RATIO_CHANGE = ("Changed: the ratio panel's limits now hold every bin's ratio of every arm (before: 1.15 times the 80th "
-                "percentile of the bins' deviations, which left the bins beyond it undrawn and broke the lines).")
-DODGE_CHANGE = ("Changed: every point now sits at its true x; the arms were shifted sideways by a few percent before, "
-                "only to keep them apart (Joaquin 2026-12-07: \"please don't do that\").")
+CHANGE = ("Changed points: every run is now scored against KIT's values as stored, in double precision (before: the "
+          "true value was rebuilt from the single-precision training target and, for runs with a sign head, raised to "
+          "the training pool's 1% quantile of |V| where it lay below).")
+RATIO_CHANGE = ""   # sent with the 2026-12-07 version
+DODGE_CHANGE = ""   # the 2026-12-07 changes (arm taken out, ratio limits, no sideways shift) went with that version
+OLD = "rebuilt_1208"   # the reads scored on the rebuilt truth, kept under OUT/OLD (and OUT/hard/OLD) for the change line
+
+
+def moved(new, old, procs=None):
+    """{process: (lo, hi)} of new over old 3-seed medians, over the cells (any key after process) both hold with the
+    same seeds: how far the exact truth moved each plotted point."""
+    out = {}
+    for c, v in new.items():
+        if c in old and sorted(v) == sorted(old[c]) and (procs is None or c[0] in procs):
+            r = float(np.median(list(v.values())) / np.median(list(old[c].values())))
+            lo, hi = out.get(c[0], (r, r))
+            out[c[0]] = (min(lo, r), max(hi, r))
+    return out
+
+
+def moved_text(m):
+    return (" Each plotted median moved by a factor (new over old) of " +
+            "; ".join(f"{span(*m[p])} in {PLAIN[p]}" for p, _ in PROC if p in m) + ".") if m else ""
 
 
 def cells(key="med_abs_ln", files="*.jsonl"):
@@ -190,6 +207,7 @@ def transfer(key="med_abs_ln"):
     (stdout only: KIT values, D809)."""
     C, P = cells(key)
     N, _ = cells("n")
+    old = cells(key, f"{OLD}/*.jsonl")[0] if glob.glob(os.path.join(OUT, OLD, "*.jsonl")) else {}
     fl = noise_floor(key=key)
     recs, reach, fs = [], {}, []
     for (proc, arm, D), v in sorted(C.items()):
@@ -231,7 +249,7 @@ def transfer(key="med_abs_ln"):
     facts = {"n": {p: v[0] for p, v in ns.items()}, "D": {p: sorted({D for (q, _, D) in C if q == p}) for p in STEM},
              "steps": steps_by_D(C)[0], "trials": steps_by_D(C)[1], "seeds": seeds, "factor": [min(fs), max(fs)],
              "key": key, "above": [min(above), max(above)],
-             "above_top": [min(above_top), max(above_top)], "Dh": Dh, "floor": fl}
+             "above_top": [min(above_top), max(above_top)], "Dh": Dh, "floor": fl, "moved": moved(C, old)}
     spec["facts"] = facts   # read back by pairs() (the per-process figures of both measures)
     json.dump(spec, open(path, "w"), indent=1)
     open(os.path.join(OUT, name + ".caption.txt"), "w").write(caption_transfer(facts) + "\n")
@@ -287,7 +305,9 @@ def caption_pair(proc, fm, fq):
             f"largest seed, widened for the fine-tuned arms by the parent-seed factor (the tree-parent arm's 3-seed "
             f"median from a seed-43 parent over that from the seed-42 parent, {span(*fm['factor'])} in the median, "
             f"{span(*fq['factor'])} in the MSE, over all targets). Training steps per D_train ({st}), so compute differs "
-            f"between D_train values. Each panel has its own y range. {legend_text()}{fl}")
+            f"between D_train values. Each panel has its own y range. {legend_text()}{fl}"
+            + (f" {CHANGE} Each point moved by a factor (new over old) of {span(*fm['moved'][proc])} in the left panel "
+               f"and {span(*fq['moved'][proc])} in the right." if proc in fm.get("moved", {}) else ""))
 
 
 def steps_by_D(C):
@@ -338,9 +358,7 @@ def caption_transfer(f):
             f"D_train = {f['Dh']} every arm sits {span(*f['above_top'])} times above that "
             f"line ({span(*f['above'])} times over all D_train): KIT's Monte Carlo uncertainty on "
             f"the true values alone produces most of that error, so no arm can improve much there."
-            + (f" {CHANGE} {DODGE_CHANGE}" if med else " New figure, the MSE version of the median-error figure.")
-            + (" Second change: each panel now has its own y range (all four shared one before, which flattened g g -> H H), "
-               "and the legend moved from the g g -> H H panel to the q q~ -> t t~ panel." if med else ""))
+            + f" {CHANGE}{moved_text(f.get('moved', {}))}")
 
 
 PEREV = r"""
@@ -355,6 +373,35 @@ for d in sys.argv[1:]:
 print("PEREV " + json.dumps(out))
 """
 NPZ = os.path.join(OUT, "perevent.npz")
+NPZ_OLD = os.path.join(OUT, "perevent_rebuilt_1208.npz")   # the per-event reads on the rebuilt truth (before step 14)
+
+
+def same_truth(z, a, b, tol=1e-9):
+    """Do runs a and b of z score the same events against the same truth, every event within tol relative?"""
+    ra, rb = np.ravel(z[f"{a}/pool_row"]), np.ravel(z[f"{b}/pool_row"])
+    oa, ob = np.argsort(ra, kind="stable"), np.argsort(rb, kind="stable")
+    if ra.size != rb.size or not (ra[oa] == rb[ob]).all():
+        return False
+    return bool(np.all(np.abs(np.ravel(z[f"{a}/raw_truth"])[oa] / np.ravel(z[f"{b}/raw_truth"])[ob] - 1) <= tol))
+
+
+def truth_moved(z, zo, dirs):
+    """' The true value changed on k of n events ...': per run of dirs, the events (matched by pool_row) whose truth in
+    z differs from that in zo by more than 1e-6 relative; the largest such count and factor over the runs."""
+    k, n, f = 0, 0, 1.0
+    for d in dirs:
+        if f"{d}/raw_truth" not in zo.files:
+            continue
+        ra, rb = np.ravel(z[f"{d}/pool_row"]), np.ravel(zo[f"{d}/pool_row"])
+        oa, ob = np.argsort(ra, kind="stable"), np.argsort(rb, kind="stable")
+        assert (ra[oa] == rb[ob]).all(), f"{d}: the two reads scored different events"
+        r = np.abs(np.ravel(z[f"{d}/raw_truth"])[oa] / np.ravel(zo[f"{d}/raw_truth"])[ob])
+        off = np.abs(r - 1) > 1e-6
+        k, n = max(k, int(off.sum())), r.size
+        if off.any():
+            f = max(f, float(np.max(np.maximum(r[off], 1 / r[off]))))
+    return (f" The true value changed on up to {k} of the {n} events of a run, by a factor up to {f:.3g}." if k else
+            " No true value changed by more than 1e-6 relative.") if n else ""
 # a run keeps pool_row matching the bulk_test ratio on >98% of events: the design's pool_row check (rtol 1e-5)
 ROW_MATCH = 0.98
 STEM = {"ggtt": "ho_gg_tt", "qqtt": "ho_uu_tt", "gghh": "ho_gg_hh", "uugg": "ho_ee_uugg"}
@@ -375,16 +422,17 @@ def zz_dir(d):
     return "zz_delta_full" if "_uugg_" in d and "_scrU2_" not in d else "zz_delta"
 
 
-def perevent(L=None, npz=None):
+def perevent(L=None, npz=None, job=True):
     """Per-event raw_pred, raw_truth, pool_row and truth kind of every run of L (default largest()), read on Jean Zay
-    (its $SCRATCH/zz_delta), saved to npz (default NPZ; gitignored: KIT values, D809)."""
+    (its $SCRATCH/zz_delta), saved to npz (default NPZ; gitignored: KIT values, D809). job=False: a login-node read
+    (a few runs, under a minute; Jean Zay's prepost queue sat over an hour, E22694)."""
     import base64, io
     sys.path.insert(0, ROOT)
     from analysis.common.readers import site_python
     L = L or largest()[0]
     npz = npz or NPZ
     dirs = sorted(d for v in L.values() for d in v.values())
-    got = site_python(PEREV, [f"$SCRATCH/{zz_dir(d)}/{d}" for d in dirs], "PEREV", site="jeanzay", timeout=900, job=True)   # a CPU job, not the login node: the first call submits, a later one reads
+    got = site_python(PEREV, [f"$SCRATCH/{zz_dir(d)}/{d}" for d in dirs], "PEREV", site="jeanzay", timeout=900, job=job)   # a CPU job, not the login node: the first call submits, a later one reads
     have = {}
     for d, b in got.items():
         z = np.load(io.BytesIO(base64.b64decode(b)))
@@ -534,11 +582,18 @@ def deltakin(L=None, Dmax=None, npz=None, arm_style=None, prefix="", legend=None
         arms = [a for a in arm_style if len(L.get((proc, a), {})) == 3]
         if not arms:
             continue
-        one_truth_kind([str(z[f"{d}/truth_kind"]) if f"{d}/truth_kind" in z.files else None
-                        for a in arms for d in L[(proc, a)].values()], f"deltakin {proc}")
+        kinds = {d: str(z[f"{d}/truth_kind"]) if f"{d}/truth_kind" in z.files else None
+                 for a in arms for d in L[(proc, a)].values()}
+        ex = [d for d, k in kinds.items() if k == "exact"]
+        # a file without the key (read before fc1ee5bb8) counts only when its truth is the exact one, event by event
+        kinds.update({d: "exact" for d, k in kinds.items() if k != "exact" and ex and same_truth(z, d, ex[0])})
+        one_truth_kind(list(kinds.values()), f"deltakin {proc}")
         g = h5py.File(os.path.join(D2L, f"{stem}.h5"), "r")["bulk_test"]["bulk"]
         tkey, bkey = {"uugg": ("H2", "born_lc"), "gghh": ("ratio_to_born", "born")}.get(proc, ("ratio_to_born", "born_A"))
         R, B = g[tkey][:], g[bkey][:]
+        chg = change
+        if npz is None and os.path.exists(NPZ_OLD):   # the scratch study redrawn on the exact truth: how far it moved
+            chg = CHANGE + truth_moved(z, np.load(NPZ_OLD), [d for a in arms for d in L[(proc, a)].values()])
         ev = {}
         for a in arms:
             ds = [L[(proc, a)][sd] for sd in (42, 43, 44)]
@@ -561,7 +616,7 @@ def deltakin(L=None, Dmax=None, npz=None, arm_style=None, prefix="", legend=None
         base = os.path.join(OUT, f"{prefix}delta_{proc}_D{Dmax[proc]}")
         facts = {"process": proc, "D": Dmax[proc], "n_events_per_run": nev, "seeds": [42, 43, 44], "n_bins": nb,
                  "zero": {a: int((v == 0).sum()) for a, v in lnr.items()},
-                 **({"legend": legend} if legend else {}), **({"change": change} if change is not None else {}),
+                 **({"legend": legend} if legend else {}), **({"change": chg} if chg is not None else {}),
                  "labels": {a: arm_style[a]["label"] for a in arms}}
         _draw({"kind": "delta", "abs": True, "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
                "delta": r"\Delta=\ln(|V_{\rm pred}|/|V_{\rm true}|)", "legend": "upper left",
@@ -602,6 +657,11 @@ def hard():
     D_train. From the HARDREAD lines saved under OUT/hard/ (gitignored, D809); every cell printed (stdout only)."""
     C, _ = cells("strata", "hard/*.jsonl")
     Dmax = {p: max(D for (q, _, D) in C if q == p) for p in {q for q, _, _ in C}}
+    O = cells("strata", f"hard/{OLD}/*.jsonl")[0] if glob.glob(os.path.join(OUT, "hard", OLD, "*.jsonl")) else {}
+    plotted = lambda X: {(p, a, D, st): {sd: v[sd][st]["med_abs_ln"] for sd in v} for (p, a, D), v in X.items()
+                         for st in next(iter(v.values())) if (p == "gghh" or D == Dmax[p])
+                         and any(q == p and st.startswith(pre) for q, pre, _ in HARD)}
+    mv = moved(plotted(C), plotted(O))
     recs = []
     for (proc, arm, D), v in sorted(C.items()):
         for st in sorted(next(iter(v.values()))):
@@ -637,17 +697,17 @@ def hard():
                 **({"yticks": [0.01, 0.02, 0.05, 0.1, 0.2], "ylim": [0.01, 0.2], "room": True, "legend_pt": "min"} if name == "gghh" else {}),
                 # against D_train (g g -> H H) each arm's points joined, as every error-vs-D_train figure
                 "arms": {a: dict(st, line="-") if name == "gghh" else st for a, st in arms.items() if any(r["arm"] == a for r in rr)}}
-        _draw(spec, spec["out"], caption_hard(name, idx, C, Dmax))
+        _draw(spec, spec["out"], caption_hard(name, idx, C, Dmax, moved_text({name: mv[name]}) if name in mv else ""))
 
 
 HARD_PLAIN = {"": "beta = sqrt(1-4m_t^2/s)", "soft_x": "x = 2E_g/sqrt(s), the softer gluon's energy fraction",
               "coll_qg": "y = s_qg/s", "coll_gg": "y = s_gg/s", "azimuth_gg": "y = s_gg/s, at gluon-pair azimuth phi_gg = 0 or pi"}
 
 
-def caption_hard(name, idx, C, Dmax):
+def caption_hard(name, idx, C, Dmax, chg=""):
     """A hard figure's caption: strata and point counts read from the HARDREAD lines, D_train from the cells."""
     if name != "gghh":
-        return caption_hard_strata(name, idx, C, Dmax)
+        return caption_hard_strata(name, idx, C, Dmax, chg)
     pre = HARD[idx[0]][1]
     ns = {(st, s[st]["n"]) for (p, _, _), v in C.items() if p == name for s in v.values() for st in s if st.startswith(pre)}
     assert len(ns) == 1, f"{name}: strata or counts differ across runs: {ns}"
@@ -661,10 +721,10 @@ def caption_hard(name, idx, C, Dmax):
             f"panel of the D_train figure; the stratum sits at the top-pair threshold, outside the training rows. "
             f"Each marker is the median over seeds {', '.join(map(str, seeds))} of the run with the best hyperparameters "
             f"of the search, its bar the seeds' [min, max], each arm's points joined by a line. |M|^2 is the trained two-loop target "
-            f"V, KIT's virtual-over-Born ratio times its Born. {legend_text()} {CHANGE} {DODGE_CHANGE}")
+            f"V, KIT's virtual-over-Born ratio times its Born. {legend_text()} {CHANGE}{chg}")
 
 
-def caption_hard_strata(name, idx, C, Dmax):
+def caption_hard_strata(name, idx, C, Dmax, chg=""):
     """t t~ and u u~ g g hard figures: per panel the strata at the largest D_train against their singular variable."""
     D = Dmax[name]
     v = {a: s for (p, a, d), s in C.items() if p == name and d == D}
@@ -681,7 +741,7 @@ def caption_hard_strata(name, idx, C, Dmax):
             f"geometric centre of its bin (or its one value); every stratum lies outside the training rows. Each marker "
             f"is the median over seeds {', '.join(map(str, seeds))} of the run with the best hyperparameters of the "
             f"search, its bar the seeds' [min, max]. |M|^2 is the trained two-loop target V, KIT's ratio times its Born. "
-            f"{legend_text()} {CHANGE} {DODGE_CHANGE}")
+            f"{legend_text()} {CHANGE}{chg}")
 
 
 def _draw(spec, base, caption=None):

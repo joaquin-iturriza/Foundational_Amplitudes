@@ -237,8 +237,10 @@ def deltakin(procs):
     OUT/u2/perevent.npz by `perevent` (a CPU job: call again to read), figures OUT/u2_delta_*, OUT/u2_kin*_*."""
     import scratch_read as S
     L, Dmax = largest(procs)
-    S.STEM = {p: S.STEM[p] for p in procs}
-    S.deltakin(L, Dmax, os.path.join(U2OUT, "perevent.npz"), ARMS, prefix="u2/u2_", legend=legend(procs), change="")
+    stem = dict(S.STEM)
+    for p in procs:   # one target a call: each caption's legend defines only its own U_2
+        S.STEM = {p: stem[p]}
+        S.deltakin(L, Dmax, os.path.join(U2OUT, "perevent.npz"), ARMS, prefix="u2/u2_", legend=legend([p]), change="")
 
 
 if __name__ == "__main__":
@@ -257,8 +259,8 @@ if __name__ == "__main__":
         hard(sys.argv[2:] or ["ggtt", "qqtt"])
     elif sys.argv[1:2] == ["perevent"]:   # local: fetch the per-event reads of largest() (a Jean Zay CPU job)
         import scratch_read as S
-        procs = sys.argv[2:] or ["ggtt", "qqtt", "uugg"]
-        S.perevent(largest(procs)[0], os.path.join(U2OUT, "perevent.npz"))
+        procs = [a for a in sys.argv[2:] if a != "--login"] or ["ggtt", "qqtt", "uugg"]
+        S.perevent(largest(procs)[0], os.path.join(U2OUT, "perevent.npz"), job="--login" not in sys.argv)
     elif sys.argv[1:2] == ["deltakin"]:
         deltakin(sys.argv[2:] or ["ggtt", "qqtt", "uugg"])
     else:
