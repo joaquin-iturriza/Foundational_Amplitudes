@@ -294,13 +294,57 @@ def compute(a):
     print("MIMIC_MEASURE_DONE", dst)
 
 
+NSUB = 3     # sub-bins per bin: an identical-shape candidate at F = 1/8 (~31 events per bin) fills each with ~10
+
+
+def matched(xp, xc, fc, edges, nsub=NSUB, nmin=3, cover=0.8):
+    """a candidate P's mean f in each bin of `edges`, read at the probe's x distribution inside the bin (Joaquin
+    2026-12-08 on the d d~ -> ZZZ edge bin: a bin's plain mean f of P is read at P's own x, not the probe's). The bin
+    is cut in nsub slices of equal probe population (xp); in each slice P's mean f is moved from P's mean x to the
+    probe's mean x along P's own slope df/dx in that bin (least squares over P's events in the bin), and the slices
+    are averaged with equal weight, as the probe's events are. P's events outside the probe's x range are dropped (no
+    probe event there). Simulated (x exponential, P sampled 1.6x wider and shifted, 20 bins): the worst bin's offset
+    from the probe's own mean is 0.27 with 3 plain slices, 0.04 with 10, 0.00 with 3 slices and the slope (f = 2x;
+    0.06 for f = 2x + x^2/2, 0.12 with 10 plain slices); 10 slices need 8x the events. NaN where P fills (>= nmin
+    events) under `cover` of the slices, or the probe has under nsub events in the bin.
+    -> (mean per bin, covered share per bin)"""
+    edges = np.asarray(edges, float)
+    nb = len(edges) + 1
+    xp = np.asarray(xp, float)
+    bp = np.searchsorted(edges, xp)
+    sub = np.full((nb, max(nsub - 1, 0)), np.nan)
+    has = np.bincount(bp, minlength=nb) >= nsub
+    for b in np.flatnonzero(has):
+        sub[b] = np.quantile(xp[bp == b], np.linspace(0, 1, nsub + 1)[1:-1])
+    k = (xc >= xp.min()) & (xc <= xp.max())
+    xc, fc = np.asarray(xc, float)[k], np.asarray(fc, float)[k]
+    bc = np.searchsorted(edges, xc)
+    i = bc * nsub + (xc[:, None] > sub[bc]).sum(1)
+    ip = bp * nsub + (xp[:, None] > sub[bp]).sum(1)
+    S = lambda idx, v, n: np.bincount(idx, v, minlength=n)
+    c, cp = S(i, None, nb * nsub), S(ip, None, nb * nsub)
+    mx, mf = S(i, xc, nb * nsub) / np.maximum(c, 1), S(i, fc, nb * nsub) / np.maximum(c, 1)
+    mxp = S(ip, xp, nb * nsub) / np.maximum(cp, 1)
+    # P's slope per bin, about its own bin mean
+    cb = S(bc, None, nb)
+    xb, fb = S(bc, xc, nb) / np.maximum(cb, 1), S(bc, fc, nb) / np.maximum(cb, 1)
+    vx = S(bc, xc * xc, nb) / np.maximum(cb, 1) - xb ** 2
+    cxf = S(bc, xc * fc, nb) / np.maximum(cb, 1) - xb * fb
+    slope = np.where(vx > 1e-12 * np.maximum(xb ** 2, 1), cxf / np.where(vx > 0, vx, 1), 0.0)
+    mc = (mf + np.repeat(slope, nsub) * (mxp - mx)).reshape(nb, nsub)
+    ok = (c >= nmin).reshape(nb, nsub)
+    cov = ok.mean(1)
+    mean = np.where((cov >= cover) & has, (mc * ok).sum(1) / np.maximum(ok.sum(1), 1), np.nan)
+    return mean, cov
+
+
 class Matched:
-    """a candidate's profile on the probe's own bins, reweighted to the probe's x inside each bin (ex_matched); the
-    D2 interface: n (large where the bin is matched, 0 elsewhere) and m"""
-    def __init__(self, xp, xc, fc, nbin):
-        m = [ex_matched(xp[:, j], xc[:, j], fc, nbin)[0] for j in range(xp.shape[1])]
-        self.m = np.nan_to_num(np.array(m))
-        self.n = np.where(np.isfinite(np.array(m)), 10 ** 9, 0)
+    """a candidate's profile on `edges` (one array per observable), reweighted to the probe's x (xp) inside each bin
+    (matched); the D2 interface: n (large where the bin is matched, 0 elsewhere) and m"""
+    def __init__(self, xp, xc, fc, edges, nsub=NSUB):
+        m = np.array([matched(xp[:, j], xc[:, j], fc, e, nsub)[0] for j, e in enumerate(edges)])
+        self.m = np.nan_to_num(m)
+        self.n = np.where(np.isfinite(m), 10 ** 9, 0)
 
 
 SCALE_FRACS = (0.125, 0.25, 0.5, 1.0)
@@ -354,8 +398,8 @@ def scaling(a):
             d, db = [], []
             for _, xa, fa, xb, fb in cands:
                 na, nb = int(F * len(fa)), int(F * len(fb))
-                d.append(D2(t1, Matched(xr, xa[:na, ok], fa[:na], NBIN), w))
-                db.append(D2(t2, Matched(xr, xb[:nb, ok], fb[:nb], NBIN), w))
+                d.append(D2(t1, Matched(xr, xa[:na, ok], fa[:na], edges), w))
+                db.append(D2(t2, Matched(xr, xb[:nb, ok], fb[:nb], edges), w))
             d, db = np.array(d), np.array(db)
             top = np.argsort(d)[:10]
             fin = np.isfinite(d[top]) & np.isfinite(db[top])
@@ -534,18 +578,9 @@ def ex_profiles(x, f, edges, nmin=NMIN, keep=None):
     return out
 
 
-def ex_matched(xp, xc, fc, nbin, nsub=10, nmin=3, cover=0.8):
-    """P's mean f per equal-population bin of the probe's xp, with P's events reweighted to the probe's x distribution
-    inside each bin: the mean over the bin's nsub equal-population sub-bins (of the probe) of P's mean f in each, over
-    the sub-bins P fills with >= nmin events; NaN where those cover under `cover` of the bin. -> (mean, covered share)"""
-    fine = np.quantile(xp, np.linspace(0, 1, nbin * nsub + 1)[1:-1])
-    b = np.searchsorted(fine, xc)
-    c = np.bincount(b, minlength=nbin * nsub)
-    m = np.bincount(b, fc, minlength=nbin * nsub) / np.maximum(c, 1)
-    ok = (c >= nmin).reshape(nbin, nsub)
-    cov = ok.mean(1)
-    mean = np.where(cov >= cover, (m.reshape(nbin, nsub) * ok).sum(1) / np.maximum(ok.sum(1), 1), np.nan)
-    return mean, cov
+def ex_matched(xp, xc, fc, nbin, nsub=NSUB):
+    """matched on nbin equal-population bins of the probe's xp (the examples' bins)"""
+    return matched(xp, xc, fc, np.quantile(xp, np.linspace(0, 1, nbin + 1)[1:-1]), nsub)
 
 
 def lim(y, pad=0.2):
@@ -686,6 +721,105 @@ def examples(a):
               "share of probe events in bins P fills", round(o["share_P"], 3))
 
 
+# Joaquin 2026-12-08 14:16 ("I don't understand what you mean by reweighting ... Explain what you are doing and why it
+# is correct"): the per-event ln t_min and f of d d~ -> ZZZ (truth, quantum-numbers prediction) and of u d~ -> W+ZZ
+# (its whole validation pool), so the binning can be shown three ways from the events themselves
+ANAT_SRC = r"""
+import glob, json, os, sys
+import numpy as np
+from analysis.common.readers import find_pool
+from analysis.extrap_explain.mimic_measure import kin, dimless, load_rows, candidates, ROOT
+rd, pr, P = sys.argv[1:4]
+npz = {os.path.basename(f)[:-4]: f for f in glob.glob(os.path.join(rd, "*", "*.npz")) if ".prev" not in f}
+z = np.load(npz[pr])
+pool = str(z["pool"])
+if not os.path.exists(pool):
+    pool = os.path.join(os.environ["DATA_DIR"], os.path.basename(pool))
+mom, amp, npart = load_rows(pool, rows=np.asarray(z["pool_row"]))
+x, s = kin(mom)
+logF = np.asarray(z["logF"], np.float64) if len(z["logF"]) else np.zeros(len(x))
+ft = dimless(np.asarray(z["t"], np.float64) - logF, s, npart)
+fq = dimless(np.asarray(z["q"], np.float64) - logF, s, npart)
+cm, ca, cn = load_rows(find_pool(P, dict(candidates(os.path.join(ROOT, "recipes/catalog_v4_train.yaml")))[P], role="val"))
+ok = ca > 0
+cx, cs = kin(cm[ok])
+fc = dimless(np.log(ca[ok]), cs, cn)
+r = lambda v: np.round(np.asarray(v, float), 5).tolist()
+print("MIMICANAT " + json.dumps({"probe": pr, "P": P, "x": r(x[:, 2]), "true": r(ft), "pred": r(fq), "xP": r(cx[:, 2]),
+                                 "fP": r(fc)}))
+"""
+
+def anatomy(a):
+    """two figures from data/mimic_anatomy_dc_ddx_zzz.json (ANAT_SRC on CC, the same events as the example figure):
+    (1) inside the first ln t_min bin of d d~ -> ZZZ (its lowest 5% of events, open at the low end), each process's
+    events along ln t_min and f against ln t_min, the plain bin means marked; (2) the profile drawn as sent (P's plain
+    20-bin means), P on 100 bins of its own events at its own x, and P matched to the probe's x inside the 20 bins"""
+    d = json.load(open(os.path.join(HERE, "data", "mimic_anatomy_dc_ddx_zzz.json")))
+    x, t, q, xP, fP = (np.array(d[k], float) for k in ("x", "true", "pred", "xP", "fP"))
+    e = np.quantile(x, np.linspace(0, 1, NBIN + 1)[1:-1])
+    nP, nT = process_tex(d["P"]), process_tex(d["probe"])
+    in0, in0P = x <= e[0], xP <= e[0]
+    # (1) the first bin: events per unit ln t_min (each process normalised to its events in the bin), f in 10 slices
+    h = np.linspace(min(x.min(), xP.min()), e[0], 16)
+    recs = []
+    for arm, v in (("T", x[in0]), ("P", xP[in0P])):
+        c = np.histogram(v, h)[0] / len(v) / np.diff(h)
+        recs += [{"panel": 0, "arm": arm, "x": float(h[i]), "y": float(c[min(i, len(c) - 1)])} for i in range(len(h))]
+    for arm, xv, fv in (("T", x[in0], t[in0]), ("P", xP[in0P], fP[in0P])):
+        b = np.searchsorted(h[1:-1], xv)
+        c = np.bincount(b, minlength=len(h) - 1)
+        mx, mf = np.bincount(b, xv, len(h) - 1) / np.maximum(c, 1), np.bincount(b, fv, len(h) - 1) / np.maximum(c, 1)
+        recs += [{"panel": 1, "arm": arm + "f", "x": float(mx[i]), "y": float(mf[i])} for i in np.flatnonzero(c >= NMIN)]
+        recs.append({"panel": 1, "arm": arm + "m", "x": float(xv.mean()), "y": float(fv.mean())})
+    slope = {k: float(np.polyfit(xv, fv, 1)[0]) for k, xv, fv in (("T", x[in0], t[in0]), ("P", xP[in0P], fP[in0P]))}
+    arms = {"T": {"label": nT, "color": "grey", "marker": None, "step": True, "lw": 2.5},
+            "P": {"label": nP, "color": "vermillion", "marker": None, "line": "--", "step": True},
+            "Tf": {"label": None, "color": "grey", "marker": None, "lw": 2.5},
+            "Pf": {"label": None, "color": "vermillion", "marker": "s", "line": "--", "open": True},
+            "Tm": {"label": nT + ", bin mean", "color": "grey", "marker": "D", "line": "", "ms": 9},
+            "Pm": {"label": nP + ", bin mean", "color": "vermillion", "marker": "D", "line": "", "ms": 9}}
+    F = r"$f=\ln(|\mathcal{M}|^2 s^{n-2})$"
+    sp1 = {"kind": "panels", "out": "analysis/extrap_explain/figs/mimic_edge_bin_dc_ddx_zzz", "records": recs,
+           "arms": arms, "ncols": 2, "sharey": False, "legend_each": True, "panel_loc": "lower right",
+           "panels": [{"label": "", "ylabel": r"$\mathrm{d}N/(N\,\mathrm{d}\ln t_{\min})$"},
+                      {"label": "", "ylabel": F}],
+           "xlabel": r"$\ln t_{\min}$"}
+    # (2) delta = bin mean - its mean over the probe's events, three ways for P
+    T = ex_profiles(x[:, None], t, [e])[0]
+    Q = ex_profiles(x[:, None], q, [e])[0]
+    C = ex_profiles(xP[:, None], fP, [e])[0]
+    M_ = matched(x, xP, fP, e)[0]
+    eF = np.quantile(xP, np.linspace(0, 1, 101)[1:-1])
+    CF = ex_profiles(xP[:, None], fP, [eF])[0]
+    lev = lambda prof, edges: float(np.nanmean(prof[np.searchsorted(edges, x)]))   # mean over the probe's events
+    curves = {"true": (T[1], T[2] - lev(T[2], e)), "pred": (T[1], Q[2] - lev(Q[2], e)),
+              "P20": (T[1], C[2] - lev(C[2], e)), "P100": (CF[1], CF[2] - lev(CF[2], eF)),
+              "Prw": (T[1], M_ - lev(M_, e))}
+    recs2 = [{"arm": k, "x": float(xx), "y": float(yy)} for k, (xs, ys) in curves.items()
+             for xx, yy in zip(xs, ys) if np.isfinite(yy)]
+    arms2 = {"true": {"label": nT + " true", "color": "grey", "marker": None, "lw": 2.5, "zorder": 1},
+             "pred": {"label": "zero-shot prediction", "color": "blue", "marker": "o", "ms": 4, "zorder": 3},
+             "P20": {"label": nP + ", 20 bins, plain mean", "color": "vermillion", "marker": "s", "line": "",
+                     "open": True, "ms": 7, "zorder": 2},
+             "P100": {"label": nP + ", 100 bins of its own", "color": "orange", "marker": None, "line": "-",
+                      "zorder": 2},
+             "Prw": {"label": nP + ", 20 bins,\n" + r"events at the $\ln t_{\min}$ of " + nT, "color": "vermillion", "marker": "x", "line": "--",
+                     "ms": 7, "zorder": 2}}
+    sp2 = {"kind": "metric", "out": "analysis/extrap_explain/figs/mimic_binning_dc_ddx_zzz", "records": recs2,
+           "arms": arms2, "xlabel": r"$\ln t_{\min}$", "ylabel": YLAB, "legend": "upper right", "fit_top": True,
+           "legend_pt": "min"}
+    for sp in (sp1, sp2):
+        f = os.path.join(ROOT, sp["out"] + ".spec.json")
+        json.dump(sp, open(f, "w"), indent=1)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), f], check=True)
+    first = {k: round(float(curves[k][1][0]), 2) for k in curves}
+    print(json.dumps({"first_edge": float(e[0]), "probe_min": float(x.min()), "n_bin": [int(in0.sum()), int(in0P.sum())],
+                      "mean_x": [float(x[in0].mean()), float(xP[in0P].mean())],
+                      "mean_f": [float(t[in0].mean()), float(fP[in0P].mean())], "slope": slope,
+                      "P_below_probe_min": int((xP < x.min()).sum()), "delta_first_bin": first,
+                      "P20_minus_true_first": first["P20"] - first["true"], "Prw_minus_true_first": first["Prw"] - first["true"]}))
+
+
 FETCH_SRC = r"""
 import json, os, sys
 out = {}
@@ -758,15 +892,15 @@ def selftest():
     w2 = Profile(xp2[:1000], np.zeros(1000), e2).n.astype(float)
     tp = Profile(xp2[1000:], 2 * xp2[1000:, 0] + rng.normal(size=7000), e2)
     xc2 = rng.normal(-1, 1.5, size=(8000, 1))
-    same = D2(tp, Matched(xp2[1000:], xc2, 2 * xc2[:, 0] + rng.normal(size=8000), NBIN), w2)
-    other = D2(tp, Matched(xp2[1000:], xc2, 2 * xc2[:, 0] + xc2[:, 0] ** 2, NBIN), w2)
+    same = D2(tp, Matched(xp2[1000:], xc2, 2 * xc2[:, 0] + rng.normal(size=8000), e2), w2)
+    other = D2(tp, Matched(xp2[1000:], xc2, 2 * xc2[:, 0] + xc2[:, 0] ** 2, e2), w2)
     assert same < 0.05 < other, (same, other)
     print("selftest OK")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=("compute", "fetch", "draw", "examples", "selftest", "scaling"))
+    ap.add_argument("mode", choices=("compute", "fetch", "draw", "examples", "selftest", "scaling", "anatomy"))
     ap.add_argument("--group", choices=list(GROUP_LABEL))
     ap.add_argument("--reads", action="append", default=[])
     ap.add_argument("--probes", nargs="*", default=None, help="only these probes of the group (a timing run)")
@@ -777,4 +911,4 @@ if __name__ == "__main__":
     ap.add_argument("--nbin", type=int, default=NBIN, help="equal-population bins per observable (step 7)")
     a = ap.parse_args()
     NBIN = a.nbin
-    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "selftest": lambda a: selftest()}[a.mode](a)
+    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "selftest": lambda a: selftest()}[a.mode](a)
