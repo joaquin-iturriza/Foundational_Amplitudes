@@ -1,0 +1,148 @@
+{
+"kind": "metric",
+"out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/uuddg_ddg_curve",
+"records": [
+{
+"arm": "scrvbmsesrch",
+"x": 100.0,
+"y": 0.3891841391519099,
+"yerr": [
+0.024955017442119642,
+0.006226977763579666
+],
+"n_seeds": 3
+},
+{
+"arm": "scrvbmsesrch",
+"x": 316.22776601683796,
+"y": 0.15934150591043195,
+"yerr": [
+0.0038800336943433655,
+0.0617036914212617
+],
+"n_seeds": 3
+},
+{
+"arm": "scrvbmsesrch",
+"x": 1000.0,
+"y": 0.065302592197309,
+"yerr": [
+0.004872219259208263,
+3.236161385278269e-05
+],
+"n_seeds": 3
+},
+{
+"arm": "ftLvbmsesrch",
+"x": 100.0,
+"y": 0.5796293296723714,
+"yerr": [
+0.020924592676723863,
+0.0018771136826116752
+],
+"n_seeds": 3
+},
+{
+"arm": "ftLvbmsesrch",
+"x": 316.22776601683796,
+"y": 0.23118084260157767,
+"yerr": [
+0.01311435333102004,
+0.003811499687282338
+],
+"n_seeds": 3
+},
+{
+"arm": "ftLvbmsesrch",
+"x": 1000.0,
+"y": 0.07886888141597914,
+"yerr": [
+0.00013205235552640748,
+0.0038706728656634076
+],
+"n_seeds": 3
+},
+{
+"arm": "ftLddgvbmsesrch",
+"x": 100.0,
+"y": 0.3975698624333871,
+"yerr": [
+0.010246161803316278,
+0.026018764217194734
+],
+"n_seeds": 3
+},
+{
+"arm": "ftLddgvbmsesrch",
+"x": 316.22776601683796,
+"y": 0.15707755273047813,
+"yerr": [
+0.0024790117348837404,
+0.001403145831359004
+],
+"n_seeds": 3
+},
+{
+"arm": "ftLddgvbmsesrch",
+"x": 1000.0,
+"y": 0.08877254186600075,
+"yerr": [
+0.00511688415755647,
+0.0015857334367481296
+],
+"n_seeds": 3
+}
+],
+"arms": {
+"scrvbmsesrch": {
+"color": "blue",
+"marker": "o",
+"line": "-",
+"label": "from scratch"
+},
+"ftLvbmsesrch": {
+"color": "vermillion",
+"marker": "D",
+"line": "-",
+"label": "one-loop $2\\to2$ pretrained"
+},
+"ftLddgvbmsesrch": {
+"color": "green",
+"marker": "s",
+"line": "-",
+"label": "$+\\,e^+e^-\\to d\\bar d g$ pretrained"
+}
+},
+"process": "$u\\bar u\\to d\\bar d g$, one loop",
+"legend": "upper right",
+"xlabel": "$D_{\\rm train}$",
+"xscale": "log",
+"yscale": "log",
+"ylabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$",
+"xticks": [
+100,
+316.22776601683796,
+1000
+],
+"xticklabels": [
+"$10^2$",
+"$10^{2.5}$",
+"$10^3$"
+],
+"yticks": [
+0.05,
+0.07,
+0.1,
+0.2,
+0.3,
+0.5,
+0.7,
+1,
+2
+],
+"ylim": [
+0.04,
+3
+],
+"process_loc": "lower left"
+}

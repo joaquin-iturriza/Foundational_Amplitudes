@@ -2009,6 +2009,70 @@
     }
    }
   },
+  "scrvbmsesrch/d6": {
+   "med_abs_ln": {
+    "median": 0.065302592197309,
+    "min": 0.06043037293810073,
+    "max": 0.06533495381116178,
+    "n": 3
+   },
+   "med_dvb": {
+    "median": 0.43357112866558845,
+    "min": 0.40077199141983055,
+    "max": 0.43822269792529933,
+    "n": 3
+   },
+   "wrong_sign": {
+    "median": 0.0258,
+    "min": 0.0254,
+    "max": 0.0276,
+    "n": 3
+   },
+   "mse_ln": {
+    "median": 0.17456111217890252,
+    "min": 0.16290316285817802,
+    "max": 0.18379006555201566,
+    "n": 3
+   },
+   "seeds": [
+    42,
+    43,
+    44
+   ],
+   "seed42_med_abs_ln": 0.06043037293810073,
+   "incomplete": false,
+   "raw": {
+    "42": "V/B",
+    "43": "V/B",
+    "44": "V/B"
+   },
+   "terciles": {
+    "x_g": {
+     "x": [
+      0.18737420547599912,
+      0.34534288391032303,
+      0.4493109843514169
+     ],
+     "med_abs_ln": [
+      0.05666289522449413,
+      0.05804638556868423,
+      0.07987762058879526
+     ]
+    },
+    "dR_g": {
+     "x": [
+      1.0212460840578461,
+      1.8345517127844537,
+      2.5993608009965192
+     ],
+     "med_abs_ln": [
+      0.06609421704611247,
+      0.05784824643153229,
+      0.06865858351120792
+     ]
+    }
+   }
+  },
   "ftLvbmsesrch/d4": {
    "med_abs_ln": {
     "median": 0.5796293296723714,
@@ -2133,6 +2197,70 @@
       0.2737038103556943,
       0.24259975139710305,
       0.1792857320185518
+     ]
+    }
+   }
+  },
+  "ftLvbmsesrch/d6": {
+   "med_abs_ln": {
+    "median": 0.07886888141597914,
+    "min": 0.07873682906045273,
+    "max": 0.08273955428164255,
+    "n": 3
+   },
+   "med_dvb": {
+    "median": 0.5283282053414126,
+    "min": 0.5200830626360833,
+    "max": 0.5539643375721401,
+    "n": 3
+   },
+   "wrong_sign": {
+    "median": 0.0342,
+    "min": 0.0338,
+    "max": 0.0364,
+    "n": 3
+   },
+   "mse_ln": {
+    "median": 0.21192894320944033,
+    "min": 0.20103869389090318,
+    "max": 0.21833110326452826,
+    "n": 3
+   },
+   "seeds": [
+    42,
+    43,
+    44
+   ],
+   "seed42_med_abs_ln": 0.07886888141597914,
+   "incomplete": false,
+   "raw": {
+    "42": "V/B",
+    "43": "V/B",
+    "44": "V/B"
+   },
+   "terciles": {
+    "x_g": {
+     "x": [
+      0.18737420547599912,
+      0.34534288391032303,
+      0.4493109843514169
+     ],
+     "med_abs_ln": [
+      0.06816673014017165,
+      0.0794770271865747,
+      0.09546508308712223
+     ]
+    },
+    "dR_g": {
+     "x": [
+      1.0212460840578461,
+      1.8345517127844537,
+      2.5993608009965192
+     ],
+     "med_abs_ln": [
+      0.08322086539272629,
+      0.07692607349052386,
+      0.07843583876046951
      ]
     }
    }
@@ -3096,6 +3224,16 @@
    "band": 1.2457742891475438,
    "verdict": "within"
   },
+  "scrvbmsesrch_over_ftLddgvbmsesrch/d6": {
+   "ratio": 0.7356170142776932,
+   "band": 1.0811608572742857,
+   "verdict": "beyond, scrvbmsesrch better"
+  },
+  "ftLvbmsesrch_over_ftLddgvbmsesrch/d6": {
+   "ratio": 0.8884377957209915,
+   "band": 1.0801215097449175,
+   "verdict": "beyond, ftLvbmsesrch better"
+  },
   "scrvb_over_ftLvb/d7": {
    "ratio": 1.2023598266467623,
    "band": 1.338870934408274,
@@ -3205,14 +3343,27 @@
    "ratio": 1.243692019005037,
    "band": 1.2632555939902912,
    "verdict": "within"
+  },
+  "scrvbsrch_over_scrvbmsesrch_s42/d6": {
+   "ratio": 1.462006310452056,
+   "band": 1.0249690759113124,
+   "verdict": "beyond, scrvbmsesrch better"
+  },
+  "scrvbsrch_over_scrvbmsesrch_median/d6": {
+   "ratio": 1.3753224039456795,
+   "band": 1.0249690759113124,
+   "verdict": "beyond, scrvbmsesrch better"
+  },
+  "ftLvbsrch_over_ftLvbmsesrch_s42/d6": {
+   "ratio": 1.0573194653266254,
+   "band": 1.168092120206132,
+   "verdict": "within"
+  },
+  "ftLvbsrch_over_ftLvbmsesrch_median/d6": {
+   "ratio": 1.0573194653266254,
+   "band": 1.168092120206132,
+   "verdict": "within"
   }
  },
- "missing": [
-  "ltumk_shstd_scrvbmsesrch_uubar_ddbarg_qcdborn_nlo_d6__trial_0330",
-  "ltumk_shstd_scrvbmsesrch_uubar_ddbarg_qcdborn_nlo_d6__trial_0330_reruns43",
-  "ltumk_shstd_scrvbmsesrch_uubar_ddbarg_qcdborn_nlo_d6__trial_0330_reruns44",
-  "ltumk_shstd_ftLvbmsesrch_uubar_ddbarg_qcdborn_nlo_d6__trial_2723",
-  "ltumk_shstd_ftLvbmsesrch_uubar_ddbarg_qcdborn_nlo_d6__trial_2723_reruns43",
-  "ltumk_shstd_ftLvbmsesrch_uubar_ddbarg_qcdborn_nlo_d6__trial_2723_reruns44"
- ]
+ "missing": []
 }

@@ -1,0 +1,88 @@
+{
+"kind": "metric",
+"out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/uuddg_ddg_region_dR_g_d5",
+"arms": {
+"scrvbmsesrch": {
+"color": "blue",
+"marker": "o",
+"line": "-",
+"label": "from scratch"
+},
+"ftLvbmsesrch": {
+"color": "vermillion",
+"marker": "D",
+"line": "-",
+"label": "one-loop $2\\to2$ pretrained"
+},
+"ftLddgvbmsesrch": {
+"color": "green",
+"marker": "s",
+"line": "-",
+"label": "$+\\,e^+e^-\\to d\\bar d g$ pretrained"
+}
+},
+"process": "$u\\bar u\\to d\\bar d g$, one loop",
+"xlabel": "$\\min\\Delta R(g,q)$",
+"ylabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$",
+"yscale": "log",
+"xscale": "linear",
+"legend": "upper left",
+"records": [
+{
+"arm": "scrvbmsesrch",
+"x": 1.0212460840578461,
+"y": 0.16241777753548436
+},
+{
+"arm": "scrvbmsesrch",
+"x": 1.8345517127844537,
+"y": 0.16607157050570787
+},
+{
+"arm": "scrvbmsesrch",
+"x": 2.5993608009965192,
+"y": 0.16988398779399017
+},
+{
+"arm": "ftLvbmsesrch",
+"x": 1.0212460840578461,
+"y": 0.2737038103556943
+},
+{
+"arm": "ftLvbmsesrch",
+"x": 1.8345517127844537,
+"y": 0.24259975139710305
+},
+{
+"arm": "ftLvbmsesrch",
+"x": 2.5993608009965192,
+"y": 0.1792857320185518
+},
+{
+"arm": "ftLddgvbmsesrch",
+"x": 1.0212460840578461,
+"y": 0.1745332144131334
+},
+{
+"arm": "ftLddgvbmsesrch",
+"x": 1.8345517127844537,
+"y": 0.1546520709917542
+},
+{
+"arm": "ftLddgvbmsesrch",
+"x": 2.5993608009965192,
+"y": 0.13836881012842753
+}
+],
+"ylim": [
+0.09189515699633992,
+0.6643489787405165
+],
+"process_loc": "lower right",
+"yticks": [
+0.1,
+0.2,
+0.3,
+0.5
+]
+}
