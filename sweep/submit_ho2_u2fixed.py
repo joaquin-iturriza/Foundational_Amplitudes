@@ -3,7 +3,8 @@ lr and batch, seeds 42-44, plus the tree arm from the seed-43 tree parent: 4 D x
 trials of sweep/trial_job.sh (drive.py's launch path), hp_idx = the seed, so each run is runs/<config>/trial_00<seed>.
 Wall limit as drive.py's (1.5x the config's time + 6 min); lr and batch are read from sweeps_local/ho2_<arm>_ggtt_n<D>/summary.txt at submission (no literal in a two-loop file).
 
-    python sweep/submit_ho2_u2fixed.py jeanzay:48 [ccin2p3:N ...] [--dry-run]   # the allotment of site pick
+    python sweep/submit_ho2_u2fixed.py jeanzay:48 [ccin2p3:N ...] [--dry-run] [--skip <an earlier run's output>]
+--skip: the cells an earlier output already lists with a run id are not sent again (the allotment covers the rest).
 """
 import os
 import re
@@ -40,12 +41,15 @@ def jobs():
 
 def main():
     dry = "--dry-run" in sys.argv
-    slots = [s for a in sys.argv[1:] if not a.startswith("--") for s in [a.split(":")[0]] * int(a.split(":")[1])]
-    todo = list(jobs())
+    slots = [s for a in sys.argv[1:] if ":" in a and not a.startswith(("-", "/")) for s in [a.split(":")[0]] * int(a.split(":")[1])]
+    done = set()
+    if "--skip" in sys.argv:
+        done = set(re.findall(r"^(\S+ seed \d+): FA-", open(sys.argv[sys.argv.index("--skip") + 1]).read(), re.M))
+    todo = [j for j in jobs() if f"{j[0]} seed {j[3]}" not in done]
     assert len(slots) == len(todo), f"allotment {len(slots)} != {len(todo)} jobs"
     for site, (cfg, t, T, sd, hp) in zip(slots, todo):
         h = hours_of(t)
-        args = ["site", "submit", site, "FA", "sweep/trial_job.sh", "--no-sync", "--item", "kit_twoloop_data",
+        args = ["site", "submit", site, "FA", "sweep/trial_job.sh", "--no-sync", "--allow-stale", "--item", "kit_twoloop_data",
                 "--note", f"{cfg} seed {sd} (D896)", "--hdr=--time=%02d:%02d:00" % divmod(round((h * 1.5 + 0.1) * 60), 60), "--hdr=--cpus-per-task=4",
                 f"--hdr=--job-name={cfg[:20]}_{sd}", "--est-gpu-hours", "%.2f" % h, "--disk-gb", "0.1"]
         args += ["--allow-jeanzay"] if site == "jeanzay" else ["--hdr=--mem=8G"]
@@ -55,7 +59,7 @@ def main():
             print(" ".join(args))
             continue
         out = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout
-        m = re.search(r"\brun\s+(\S+)", out)
+        m = re.search(r"\brun\s+(FA-\S+)", out)   # a refusal's text can say "run `site ...`"
         print(f"{cfg} seed {sd}: {m.group(1) if m else 'NO RUN ID: ' + out[-400:]}", flush=True)
 
 
