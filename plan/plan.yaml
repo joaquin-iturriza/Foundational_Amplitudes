@@ -84088,6 +84088,9 @@ entries:
   - text: But this figure does not correspond with the other figure, I have no idea what you are showing here...
     said_at: 2026-12-08T10:37
     at: '2026-12-08T10:38:09+00:00'
+  - text: Why would you run the entire search again???
+    said_at: 2026-12-08T11:10
+    at: '2026-12-08T11:11:29+00:00'
   setup:
     lines:
     - text: 'Pretraining (ltu_pre_shstd_TL1, same shape for _T, _slim_, _maitre_): one trial at fixed HPs, 64000 steps, written
