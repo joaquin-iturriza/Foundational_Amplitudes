@@ -471,14 +471,9 @@ print("MIMICEX " + json.dumps(examples_compute(sys.argv[1], sys.argv[2:])))
 
 
 def process_tex(name):
-    """$a b \\to c d ...$ from the process's PDG ids (mg5_pipeline_final.PROCESSES)"""
-    import mg5_pipeline_final as mg
-    from analysis.catalog_v4.muon_long import _TEX
-    tex = {**_TEX, 5: "b", 12: r"\nu_e", 14: r"\nu_\mu", 16: r"\nu_\tau", 15: r"\tau^-", -15: r"\tau^+"}
-    one = lambda i: tex[i] if i in tex else r"\bar " + tex[-i]
-    ids = mg.PROCESSES[name.removesuffix("_nlo")]["pdg_ids"]
-    loop = " (1-loop)" if name.endswith("_nlo") or name.endswith("_loop") else ""
-    return "$" + " ".join(map(one, ids[:2])) + r" \to " + " ".join(map(one, ids[2:])) + "$" + loop
+    """mimic_figs.tex, the one-loop pools (_nlo, _loop) marked"""
+    from analysis.extrap_explain.mimic_figs import tex
+    return tex(name.removesuffix("_nlo")) + (" (1-loop)" if name.endswith(("_nlo", "_loop")) else "")
 
 
 def examples(a):
