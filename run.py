@@ -73,8 +73,21 @@ def sigma_stage_cfg(cfg):
     return s
 
 
+def new_run_draws_by_seed(cfg):
+    """D907 ('from now on seeds define the shuffle too') for every new run, whatever builds it: a config without
+    data.train_draw is a pre-D907 run's config.yaml (the default config carries the key), and a new run on it
+    (warm_start_idx null) draws its training rows by its seed. A resume (warm_start_idx set) keeps its rows; a rebuild
+    of an old run that must keep them sets data.train_draw=prefix (scripts/job_rerun_trial.sh)."""
+    if cfg.get("warm_start_idx") is None and "data" in cfg and "train_draw" not in cfg.data:
+        with open_dict(cfg):
+            cfg.data.train_draw = "seed"
+        print("[run] config without data.train_draw (pre-D907): this new run draws its training rows by its seed",
+              flush=True)
+
+
 @hydra.main(config_path="config", config_name="amplitudes", version_base=None)
 def main(cfg):
+    new_run_draws_by_seed(cfg)
     if cfg.exp_type == "amplitudes":
         exp = AmplitudeExperiment(cfg)
     else:

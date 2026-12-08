@@ -336,6 +336,12 @@ def kit_base_name(name):
     """a KIT dataset's role variants (<name>__hard: hard strata added, protocol B; <name>__valtest) are the process <name>"""
     return name.rsplit("__", 1)[0] if name.endswith(("__hard", "__valtest")) else name
 
+def _sidecar_rows(n):
+    """(the index, the count) of a pool's row-aligned sidecar read: its first n rows for a count, the given rows for
+    an index array (a seeded train draw, AmplitudeExperiment._train_rows)"""
+    return (slice(0, int(n)), int(n)) if np.ndim(n) == 0 else (np.asarray(n), len(n))
+
+
 class AmplitudeExperiment(BaseExperiment):
     def init_physics(self):
         assert not self.cfg.training.force_xformers
@@ -568,6 +574,15 @@ class AmplitudeExperiment(BaseExperiment):
         float32 otherwise"""
         tr = self.cfg.get("training", None) or {}
         return np.float64 if str(tr.get("dtype", "float32")) == "float64" else np.float32
+
+    def _train_rows(self, N, n):
+        """The rows of a train pool of N rows that a run keeping n of them trains on: under data.train_draw=seed (D907,
+        'from now on seeds define the shuffle too') n rows drawn by the run's seed, in pool order, so two seeds train
+        on different events and D < D' at one seed nest; the first n (a slice) under prefix (every run before D907:
+        its config.yaml has no key), for a run without a seed, or when n covers the pool. Val and test never pass here."""
+        if n is None or n >= N or str(self.cfg.data.get("train_draw", "prefix")) != "seed" or self.cfg.get("seed") is None:
+            return slice(0, n)
+        return np.sort(np.random.default_rng(int(self.cfg.seed)).permutation(N)[:n])
 
     def _aug_seed(self):
         """The seed of the per-event augmentation draws (keyed_aug): the run's seed, or when the run has none the
@@ -2170,6 +2185,7 @@ class AmplitudeExperiment(BaseExperiment):
         # and `eval_subsample` val/test events per process are pulled into memory
         # (mmap slice — the full file is never read). None = load all.
         train_cap = self.cfg.data.get("train_subsample", None)
+        self._train_rows_of = {}   # {process: the pool rows a seeded train draw keeps} (_train_rows, D907)
         eval_cap  = self.cfg.data.get("eval_subsample", None)
         # data.phase_space_on_pool: what depends on the momenta alone (the momentum scale,
         # which propagator factors the target divides out and their t-channel scale) is
@@ -2251,9 +2267,17 @@ class AmplitudeExperiment(BaseExperiment):
             for s in specs:
                 name = s["name"]
                 if cap is not None:
-                    data_raw = np.asarray(np.load(paths[role][name], mmap_mode="r")[:cap])
+                    _pool = np.load(paths[role][name], mmap_mode="r")
+                    sel = self._train_rows(_pool.shape[0], cap) if role == "train" else slice(0, cap)
+                    data_raw = np.asarray(_pool[sel])
                 else:
+                    sel = slice(None)
                     data_raw = np.load(paths[role][name])
+                # what the row-aligned sidecars (Born, U2, colour-correlated Borns) read: their first rows, or a
+                # seeded train draw's rows (_train_rows)
+                rows = sel if isinstance(sel, np.ndarray) else data_raw.shape[0]
+                if role == "train" and isinstance(sel, np.ndarray):
+                    self._train_rows_of[name] = sel
                 LOGGER.info(
                     f"  [{role}] {name}: {data_raw.shape[0]} events"
                     f"{f' (cap {cap})' if cap else ''} from {paths[role][name]}"
@@ -2271,12 +2295,12 @@ class AmplitudeExperiment(BaseExperiment):
                     # protocol's V/B baseline): the Born is MadLoop's |M0|^2 on the same row, kept as the row-aligned
                     # sidecar <pool>.born.npy (tools/nlo_virtual_pipeline.born_path). Every relative error (log-space MSE,
                     # |pred/true - 1|) of V/B is that of the recombined V = (V/B) B, B being exact.
-                    amplitudes = amplitudes / self._born_of_pool(paths[role][name], amplitudes.shape[0],
+                    amplitudes = amplitudes / self._born_of_pool(paths[role][name], rows,
                                                                  loop_induced_ok=True)
                     if _sub == "U2":
                         # plan kit_twoloop_data step 12: T = V2/B - U2, U2 the closed-form two-loop U of a KIT two-loop
                         # target (loop_factor.u2_*), per event from the pool's sidecar; a pool without one has U2 = 0
-                        _loop_off = self._u2_of_pool(paths[role][name], amplitudes.shape[0], name)
+                        _loop_off = self._u2_of_pool(paths[role][name], rows, name)
                         amplitudes = amplitudes - _loop_off
                         LOGGER.info(f"target_loop_subtract=U2: {role} {name}: U2 min {_loop_off.min():.4g} median "
                                     f"{np.median(_loop_off):.4g} max {_loop_off.max():.4g}; T < 0 on "
@@ -2285,7 +2309,7 @@ class AmplitudeExperiment(BaseExperiment):
                             and "_loop_" not in os.path.basename(paths[role][name])):   # loop-induced: no Born, no K
                         # plan loop_r (D805): V/B over K = sqrt(1 + U^2), U the closed-form one-loop logs (loop_factor.py)
                         # a Born with several colour structures reads its colour-correlated Borns (plan loop_r step 8)
-                        _cc_legs, _cc = self._cc_born_of_pool(paths[role][name], amplitudes.shape[0])
+                        _cc_legs, _cc = self._cc_born_of_pool(paths[role][name], rows)
                         _parts = {} if (bool(self.cfg.data.get("target_loop_line", False)) or _sub) else None
                         self._loop_line = getattr(self, "_loop_line", None) or {}
                         # fits keyed by the KIT process, so a protocol-B run (<name>__hard) keeps its A run's frozen c, a
@@ -2307,10 +2331,10 @@ class AmplitudeExperiment(BaseExperiment):
                             else:
                                 self._loop_sub = getattr(self, "_loop_sub", None) or {}
                                 if role == "train" and _lk not in self._loop_sub:   # frozen stats keep theirs
-                                    _n = train_keep or len(_Uk)   # only the rows the run trains on (as target_loop_line)
-                                    _A = np.column_stack([np.ones(_n), _Uk[:_n]])
+                                    _r = self._train_rows(len(_Uk), train_keep)   # only the rows the run trains on (as target_loop_line)
+                                    _A = np.column_stack([np.ones(len(_Uk[_r])), _Uk[_r]])
                                     self._loop_sub[_lk] = {"terms": sorted(_parts), "coef": [float(v) for v in
-                                                            np.linalg.lstsq(_A, amplitudes[:_n, 0], rcond=None)[0]]}
+                                                            np.linalg.lstsq(_A, amplitudes[_r, 0], rcond=None)[0]]}
                                 assert _lk in self._loop_sub, f"data.target_loop_subtract=line: {name} has no train rows to fit on"
                                 _fit = self._loop_sub[_lk]
                                 assert _fit["terms"] == sorted(_parts), (name, _fit["terms"], sorted(_parts))
@@ -2330,11 +2354,11 @@ class AmplitudeExperiment(BaseExperiment):
                             _U = sum(np.broadcast_to(np.asarray(v, np.float64), (len(particles),)) for v in _parts.values())
                             if role == "train" and _lk not in self._loop_line:   # frozen stats keep theirs
                                 # only the rows the run trains on: with phase_space_on_pool the whole pool is loaded
-                                # here and cut to its first train_keep later, and no amplitude beyond them is read
-                                _n = train_keep or len(_U)
-                                _A = np.column_stack([np.ones(_n), _U[:_n]])
+                                # here and cut to its train_keep rows (_train_rows) later, and no other amplitude is read
+                                _r = self._train_rows(len(_U), train_keep)
+                                _A = np.column_stack([np.ones(len(_U[_r])), _U[_r]])
                                 self._loop_line[_lk] = [float(v) for v in
-                                                         np.linalg.lstsq(_A, amplitudes[:_n, 0], rcond=None)[0]]
+                                                         np.linalg.lstsq(_A, amplitudes[_r, 0], rcond=None)[0]]
                             assert _lk in self._loop_line, f"data.target_loop_line: {name} has no train rows to fit c, a on"
                             _c, _a = self._loop_line[_lk]
                             _loopK = np.sqrt(1 + (_c + _a * _U) ** 2)[:, None]
@@ -2398,7 +2422,7 @@ class AmplitudeExperiment(BaseExperiment):
                         assert os.path.exists(ap), f"data.target_physics_orders / alphas_input: no per-event alpha_s for {paths[role][name]}"
                         from data_mmap import load_alphas
                         a_s = load_alphas(paths[role][name])
-                    store[(role, name)]["alphas"] = np.asarray(a_s[:cap] if cap is not None else a_s, dtype=np.float64)
+                    store[(role, name)]["alphas"] = np.asarray(a_s if len(a_s) == amplitudes.shape[0] else a_s[sel], dtype=np.float64)   # the stand-in ones are sized already
                     assert store[(role, name)]["alphas"].shape[0] == amplitudes.shape[0], (ap, a_s.shape, amplitudes.shape)
 
         # --- single GLOBAL momentum scale, fit on TRAIN only (matches upstream
@@ -2570,12 +2594,15 @@ class AmplitudeExperiment(BaseExperiment):
             for n in names:
                 rec = store[("train", n)]
                 N = rec["raw_amp"].shape[0]
+                _r = self._train_rows(N, train_keep)
+                if isinstance(_r, np.ndarray):
+                    self._train_rows_of[n] = _r
                 for key, val in list(rec.items()):
                     if isinstance(val, np.ndarray) and val.shape[:1] == (N,):
-                        rec[key] = val[:train_keep]
+                        rec[key] = val[_r]
             LOGGER.info(f"phase_space_on_pool: momentum scale and target propagators fitted on the "
-                        f"full train pools' momenta, train split cut to the first {train_keep} "
-                        f"events per process before the amplitude statistics")
+                        f"full train pools' momenta, train split cut to {train_keep} "
+                        f"events per process ({self.cfg.data.get('train_draw', 'prefix')}) before the amplitude statistics")
 
         # The amp_trafos list (e.g. signedlog) is always resolved globally so the
         # same transform is used for every process; only the standardization
@@ -3703,14 +3730,15 @@ class AmplitudeExperiment(BaseExperiment):
 
     @staticmethod
     def _born_of_pool(pool, n, loop_induced_ok=False):
-        """The first n rows of a one-loop pool's Born sidecar, (n, 1), checked positive and computed on this pool
+        """The first n rows (or the rows n indexes: _sidecar_rows) of a one-loop pool's Born sidecar, (n, 1), checked positive and computed on this pool
         (data.target_over_born). The sidecar's name is tools/nlo_virtual_pipeline.born_path's, not imported: that module
         loads the MadGraph pipeline. loop_induced_ok: a loop-induced pool (catalog_v4 names it <entry>_loop_<window>,
         its one-loop entries <entry>_nlo_; recipes/catalog_v4_loops.yaml loopind) has no Born (born_path: its sidecar,
         when there is one, is 0) and gets ones, so its target stays |M_1|^2 itself."""
         bp = pool[:-len(".npy")] + ".born.npy" if pool.endswith(".npy") else pool + ".born.npy"
+        rows, n = _sidecar_rows(n)
         if loop_induced_ok and "_loop_" in os.path.basename(pool):
-            assert not os.path.exists(bp) or not np.any(np.load(bp, mmap_mode="r")[:n]), \
+            assert not os.path.exists(bp) or not np.any(np.load(bp, mmap_mode="r")[rows]), \
                 f"data.target_over_born: loop-induced {pool} has a nonzero Born sidecar {bp}"
             LOGGER.info(f"data.target_over_born: {pool} is loop-induced (no Born): its target stays |M|^2")
             return np.ones((n, 1))
@@ -3722,18 +3750,19 @@ class AmplitudeExperiment(BaseExperiment):
         rec = json.load(open(bp + ".json"))
         assert list(rec["pool_identity"]) == list(pool_identity(pool)), \
             f"data.target_over_born: {bp} was computed on another pool than {pool}"
-        b = np.asarray(np.load(bp, mmap_mode="r")[:n], dtype=np.float64).reshape(-1, 1)
+        b = np.asarray(np.load(bp, mmap_mode="r")[rows], dtype=np.float64).reshape(-1, 1)
         assert b.shape[0] == n, f"data.target_over_born: {bp} has {b.shape[0]} rows, the pool {n}"
         assert np.all(np.isfinite(b)) and np.all(b > 0), f"data.target_over_born: non-positive Born in {bp}"
         return b
 
     @staticmethod
     def _u2_of_pool(pool, n, name=None):
-        """The first n rows of a two-loop pool's U2 sidecar <pool>.u2.npy (tools/kit_hardps.ensure_u2), (n, 1);
+        """The first n rows (or the rows n indexes) of a two-loop pool's U2 sidecar <pool>.u2.npy (tools/kit_hardps.ensure_u2), (n, 1);
         zeros for a dataset whose target has no U2 (g g -> H H, kit_hardps.U2_KEYS); refused when the sidecar is
         missing for a target that has one, or when its record names another pool."""
         from tools import kit_hardps as kh
         up = pool[:-len(".npy")] + ".u2.npy"
+        rows, n = _sidecar_rows(n)
         has_u2 = name is not None and kh.is_kit(name) and kh.parse(name)[:2] in kh.U2_KEYS
         assert not has_u2 or os.path.exists(up), f"data.target_loop_subtract=U2: {name} has a U2 but no sidecar {up}"
         if not os.path.exists(up):
@@ -3746,7 +3775,7 @@ class AmplitudeExperiment(BaseExperiment):
             from loop_factor import u2_same
             assert u2_same(kh.parse(name)[0], json.load(open(up + ".json"))), \
                 f"data.target_loop_subtract=U2: {up} was written under another U2 formula: rebuild it (kit_hardps.ensure_u2)"
-        u = np.asarray(np.load(up, mmap_mode="r")[:n], dtype=np.float64).reshape(-1, 1)
+        u = np.asarray(np.load(up, mmap_mode="r")[rows], dtype=np.float64).reshape(-1, 1)
         assert u.shape[0] == n, f"data.target_loop_subtract=U2: {up} has {u.shape[0]} rows, the pool {n}"
         return u
 
@@ -3757,6 +3786,7 @@ class AmplitudeExperiment(BaseExperiment):
         closed form of loop_factor, or its refusal, then applies). Refused, as the Born sidecar, when its record names
         another pool or its rows are not the pool's."""
         cp = pool[:-len(".npy")] + ".cc_born.npy" if pool.endswith(".npy") else pool + ".cc_born.npy"
+        rows, n = _sidecar_rows(n)
         if not os.path.exists(cp):
             return None, None
         assert os.path.exists(cp + ".json"), f"data.target_loop_factor: {cp} has no identity record {cp}.json"
@@ -3764,9 +3794,9 @@ class AmplitudeExperiment(BaseExperiment):
         assert list(rec["pool_identity"]) == list(pool_identity(pool)), \
             f"data.target_loop_factor: {cp} was computed on another pool than {pool}"
         cc = np.load(cp, mmap_mode="r")
-        assert cc.shape[0] == rec["n_rows"] == np.load(pool, mmap_mode="r").shape[0] and cc.shape[0] >= n, \
+        assert cc.shape[0] == rec["n_rows"] == np.load(pool, mmap_mode="r").shape[0] and cc.shape[0] >= (n if isinstance(rows, slice) else rows.max() + 1), \
             f"data.target_loop_factor: {cp} has {cc.shape[0]} rows (record {rec['n_rows']}), the pool {n}"
-        return rec["legs"], np.asarray(cc[:n], dtype=np.float64)
+        return rec["legs"], np.asarray(cc[rows], dtype=np.float64)
 
     def _save_data_stats(self, stats_path, mom_div, amp_trafos, per_dataset):
         """Write the frozen data statistics (data_stats.json) a resume / fine-tune / rebuild reloads."""
@@ -4374,6 +4404,9 @@ class AmplitudeExperiment(BaseExperiment):
                     # to its row in the split's pool file (the loaders iterate each split in order)
                     pred, truth, sig, _, _, (raw_truth, raw_pred) = concat_split(split)
                     perm = getattr(self, "_role_perm", {}).get(split)
+                    _tr = getattr(self, "_train_rows_of", {}).get(names[0]) if split == "train" else None
+                    if perm is not None and _tr is not None:   # a seeded train draw (D907): its rows in the pool
+                        perm = _tr[perm]
                     extra = dict(pool_row=perm[:pred.shape[0]]) if perm is not None else {}
                     if sig is not None:          # HETEROSC: the per-event sigma, standardized units, for the pulls
                         extra["sigma"] = sig

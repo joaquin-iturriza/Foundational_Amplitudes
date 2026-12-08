@@ -341,6 +341,9 @@ def build_command(cfg, hp_params, run_dir, run_idx, result_path, t_steps,
         # the checkout (EOS on lxplus: EIO there failed trials), which config/hydra.yaml turns off for the default config
         cmd += ["hydra.output_subdir=null", "hydra.run.dir=.", "hydra/job_logging=none", "hydra/hydra_logging=none"]
         cmd += _rerooted_base_paths(base)
+        # a base run from before D907 has no data.train_draw, which reads as "old run" (prefix rows): a new trial draws
+        # by its own seed unless its fixed_params set the key (overrides come later, last wins)
+        cmd.append("++data.train_draw=seed")
     else:
         cmd.append("local=none")
 

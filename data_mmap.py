@@ -994,6 +994,13 @@ def init_data_recipes_mmap(exp, c):
     kdoc = base_key_doc(cfg, names, roles, paths)
     kdir = os.path.join(root, _hash(kdoc))
     need = _need(c["cap_for"], names, roles, paths)
+    # shortcut: the cache holds each pool's first rows, so a seeded train draw (data.train_draw=seed, D907) of part of a
+    # pool is implemented on the in-memory path only; extend the gather here when a memmap run needs one
+    full = _need({"train": None}, names, ("train",), paths)
+    assert (str(cfg.data.get("train_draw", "prefix")) != "seed" or cfg.get("seed", None) is None
+            or all(need[("train", n)] == full[("train", n)] for n in names)), (
+        "data.memmap: data.train_draw=seed with data.train_subsample below a pool's size is implemented on the "
+        "in-memory path only: set data.memmap=false, or ++data.train_draw=prefix for the pool's first rows")
     found = _find_depth(kdir, need)
     rebuild = ("PYTHONPATH=. python run.py <this run's overrides> ++data.memmap=true ++data.memmap_prebuild=true "
                "(scripts/job_mmap_prebuild.sh)")

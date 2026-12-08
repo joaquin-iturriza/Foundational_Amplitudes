@@ -31,6 +31,12 @@ PF=$(grep -m1 "processes_file:" "$T/config.yaml" | sed "s/.*processes_file: *//"
 [ -n "$P2" ] && [ "$P2" != "-" ] && PARENT+=(fine_tune.pretrained_path="$PROJECT_DIR/$P2")
 # a fine-tune from before the head map (2026-11-12) loaded the parent's readout unchanged: rerun it the same way
 grep -q "pretrained_path:" "$T/config.yaml" && ! grep -q "map_head:" "$T/config.yaml" && PARENT+=(+fine_tune.map_head=false)
+# a seed rerun is a new run: it draws its training rows by its seed (D907; run.py sets it on a pre-D907 config) unless
+# the overrides set data.train_draw; a rerun with no seed override rebuilds the trial itself and keeps its config's rows
+# (a pre-D907 config: the first rows, set here because run.py would otherwise draw them by seed)
+if ! printf '%s\n' "${EXTRA[@]}" | grep -qE "^\+*(seed|data\.train_draw)=" && ! grep -q "train_draw:" "$T/config.yaml"; then
+    PARENT+=(+data.train_draw=prefix)
+fi
 # Hydra's own files (.hydra/, run.log) on the node's local disk: EOS refused new files there twice (I/O error 5,
 # FA-lxplus-9f778f21, 4b765eb0, a18ab984) before the run started
 python run.py --config-path "$T" --config-name config run_dir="$R" warm_start_idx=null \

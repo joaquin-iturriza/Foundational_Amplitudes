@@ -503,6 +503,93 @@ def section6_u2_truth(tmp, u2=True, sign_head=False):
     print(f"section 6: {'U2 subtraction' if u2 else 'signed pool, sign head (abslog), no subtraction,' if sign_head else 'signed pool, no subtraction,'} scores the exact V/B in float32 OK")
 
 
+def section7_seed_draw(tmp):
+    """D907 ('from now on seeds define the shuffle too'): a run keeping D_train of a train pool trains on D_train rows
+    drawn by its seed, val and test the same rows at every seed; the Born and U2 sidecars follow the drawn rows (the
+    exact V/B scored on preds_train is the pool row's); data.train_draw=prefix (every run before D907) keeps the
+    pool's first rows. Both load routes: the train cap at load, and phase_space_on_pool's cut after the pool."""
+    import subprocess
+    import yaml
+    import datagen
+    recipe = os.path.join(tmp, "kit_draw_run.yaml")
+    yaml.safe_dump({"processes": [{"name": "kit_ho_gg_tt__vb2", "sqrts": [345, 1000],
+                                   "n_train": 100, "n_val": 20, "n_test": 40}]}, open(recipe, "w"))
+    pool = datagen.ensure_dataset("kit_ho_gg_tt__vb2", 345, 1000, 100, role="train", seed=42)
+    vb = np.load(pool)[:, -1] / np.load(pool[:-len(".npy")] + ".born.npy").reshape(-1)
+
+    def run(seed, on_pool, draw=None):
+        out = os.path.join(tmp, f"run_draw_s{seed}_{int(on_pool)}_{draw}")
+        ov = ["data.source=recipes", f"data.processes_file={recipe}", "model=lloca", f"run_dir={out}",
+              "data.require_cache=true", "data.offshell_per_event=false", "data.internal_mass_scalars=false",
+              "data.coupling_scalars=false", "model.use_diagrams=false", "data.target_over_born=true",
+              "data.target_loop_subtract=U2", "data.preprocess_per_dataset=true", "data.eval_subsample=null",
+              "data.train_subsample=50", f"data.phase_space_on_pool={str(on_pool).lower()}",
+              *([f"data.train_draw={draw}"] if draw else []),
+              "evaluation.save_predictions=true", "training.batchsize=32", "evaluation.batchsize=32",
+              "training.num_workers=0", "training.dtype=float32", "model.net.num_blocks=2", "model.net.num_heads=2",
+              "training.iterations=5", "plot=false", "use_mlflow=false", "count_flops=false", f"seed={seed}"]
+        p = subprocess.run([sys.executable, os.path.join(ROOT, "run.py")] + ov, cwd=ROOT, capture_output=True, text=True)
+        assert p.returncode == 0, p.stderr[-3000:]
+        z = {s: np.load(os.path.join(out, f"preds_{s}.npz")) for s in ("train", "val", "test")}
+        tr = np.ravel(z["train"]["pool_row"])
+        assert len(tr) == 50 and len(set(tr)) == 50, tr
+        # the scored truth of each train event is its pool row's exact V/B: momenta, Born and U2 drawn together
+        assert np.allclose(np.ravel(z["train"]["raw_truth"]), vb[tr], rtol=1e-9, atol=0), "train rows and sidecars disagree"
+        return set(tr.tolist()), {s: np.sort(np.ravel(z[s]["raw_truth"])) for s in ("val", "test")}
+    for on_pool in (False, True):
+        a, va = run(7, on_pool)
+        b, vb_ = run(8, on_pool)
+        assert a != b, f"seeds 7 and 8 train on the same rows (phase_space_on_pool={on_pool})"
+        assert all(np.array_equal(va[s], vb_[s]) for s in ("val", "test")), "val or test differ between seeds"
+        c, _ = run(7, on_pool, draw="prefix")
+        assert c == set(range(50)), "train_draw=prefix is not the pool's first rows"
+        print(f"section 7 (phase_space_on_pool={on_pool}): seed 7 and 8 share {len(a & b)} of 50 train rows; "
+              f"val, test identical; prefix = rows 0-49")
+    # a new run built on a pre-D907 run's config.yaml (an ftmech-style base_config search, run_trial.build_command):
+    # the old file has no data.train_draw, which alone reads as prefix; the builder must make the new run draw by seed
+    sys.path.insert(0, os.path.join(ROOT, "sweep"))
+    from run_trial import build_command
+    base = os.path.join(tmp, "run_draw_s7_0_prefix")
+    c = yaml.safe_load(open(os.path.join(base, "config.yaml")))
+    c["data"].pop("train_draw", None)
+    yaml.safe_dump(c, open(os.path.join(base, "config.yaml"), "w"))
+    rows = []
+    for seed in (7, 8):
+        out = os.path.join(tmp, f"run_draw_base_s{seed}")
+        cmd = build_command({"paths": {"project_dir": ROOT}, "sweep_name": "base_draw", "base_config": base,
+                             "fixed_params": {"seed": seed, "plot": "false", "use_mlflow": "false"}},
+                            {}, out, 0, os.path.join(out, "result.json"), 5, increment_steps=5)
+        assert "++data.train_draw=seed" in cmd, "a base_config build does not set the seeded draw"
+        cmd = [x for x in cmd if x != "training.is_dyhpo_run=true"] + ["training.is_dyhpo_run=false"]
+        p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+        assert p.returncode == 0, p.stderr[-3000:]
+        rows.append(set(np.ravel(np.load(os.path.join(out, "preds_train.npz"))["pool_row"]).tolist()))
+    assert rows[0] != set(range(50)) and rows[0] != rows[1], "a base_config build trains on the pool's first rows"
+    print("section 7: a new run on a pre-D907 base config draws by its seed OK")
+    # any other launch path (job_data_saving.sh, job_pre_h5.sh, job_catalog_norm.sh, catalog_ft.py: run.py straight on
+    # a parent's config.yaml, no override): run.py itself makes the new run draw by its seed; a resume keeps its rows
+    rows = []
+    for seed in (7, 8):
+        out = os.path.join(tmp, f"run_draw_plain_s{seed}")
+        p = subprocess.run([sys.executable, os.path.join(ROOT, "run.py"), "--config-path", base, "--config-name",
+                            "config", f"run_dir={out}", "warm_start_idx=null", f"seed={seed}", "training.iterations=5"],
+                           cwd=ROOT, capture_output=True, text=True)
+        assert p.returncode == 0, p.stderr[-3000:]
+        rows.append(set(np.ravel(np.load(os.path.join(out, "preds_train.npz"))["pool_row"]).tolist()))
+    assert rows[0] != set(range(50)) and rows[0] != rows[1], "run.py on a pre-D907 config trains on the first rows"
+    from omegaconf import OmegaConf
+    from run import new_run_draws_by_seed
+    for ws, want in ((None, "seed"), (0, None)):
+        c2 = OmegaConf.create({"warm_start_idx": ws, "data": {"train_subsample": 50}})
+        new_run_draws_by_seed(c2)
+        assert c2.data.get("train_draw") == want, (ws, c2.data.get("train_draw"))
+    c2 = OmegaConf.create({"warm_start_idx": None, "data": {"train_draw": "prefix"}})
+    new_run_draws_by_seed(c2)
+    assert c2.data.train_draw == "prefix", "an explicit prefix (a rebuild) was overridden"
+    print("section 7: run.py makes any new run on a pre-D907 config draw by its seed; resumes and rebuilds keep rows OK")
+    print("section 7: seeded train draw (D907) OK")
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="kit_test_")
     d = os.path.join(tmp, "kit")
@@ -524,6 +611,7 @@ def main():
     section6_u2_truth(tmp)
     section6_u2_truth(tmp, u2=False)
     section6_u2_truth(tmp, u2=False, sign_head=True)
+    section7_seed_draw(tmp)
 
 
 if __name__ == "__main__":

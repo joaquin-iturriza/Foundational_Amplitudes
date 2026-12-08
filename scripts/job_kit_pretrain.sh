@@ -77,7 +77,8 @@ PYEOF
 fi
 echo "KIT_PRETRAIN recipe=$RECIPE parent=$PARENT args: ${ARGS[*]}"
 python run.py --config-path "$PROJECT_DIR/$PARENT" --config-name config run_dir="$OUT" run_name=null \
-    data.processes_file="$RECIPE" fine_tune.pretrained_path=null warm_start_idx=null training.iterations=68224 training.is_dyhpo_run=false "${ARGS[@]}"
+    data.processes_file="$RECIPE" fine_tune.pretrained_path=null warm_start_idx=null training.iterations=68224 training.is_dyhpo_run=false \
+    ++data.train_draw=seed "${ARGS[@]}"   # a new run from the parent's config draws by its seed (D907); ARGS may override
 RC=$?
 echo "KIT_PRETRAIN_DONE rc=$RC $OUT"
 # the supervisor's clean-end marker (~/.config/ccorch/projects.toml end_markers), only on success
