@@ -91563,9 +91563,9 @@ entries:
       - 'cost above the 30 GPU-h line with no decision covering it: confirm with Joaquin with the per-setting cost'
   owner:
     agent: a21af3d9d9817db00
-    state: working
+    state: stopped
     since: '2026-12-08T16:21:35.378000+00:00'
-    state_at: '2026-12-08T16:21:35.378000+00:00'
+    state_at: '2026-12-08T16:39:06.617000+00:00'
     context: 156090
     context_at: '2026-12-08T16:54:33+00:00'
   designs:
@@ -100136,7 +100136,7 @@ entries:
     agent: a82eac7c7caa64371
     state: working
     since: '2026-12-08T16:30:55+00:00'
-    state_at: '2026-12-08T16:30:55+00:00'
+    state_at: '2026-12-08T16:55:03.818000+00:00'
     context: 189053
     context_at: '2026-12-08T16:54:46+00:00'
   setup:
