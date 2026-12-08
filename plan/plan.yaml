@@ -76733,9 +76733,9 @@ entries:
     decision: D886
   owner:
     agent: a9ab219c4534a3fb0
-    state: working
+    state: stopped
     since: '2026-12-08T14:39:04+00:00'
-    state_at: '2026-12-08T21:46:41.595000+00:00'
+    state_at: '2026-12-08T21:56:30.952000+00:00'
     context: 191093
     context_at: '2026-12-08T21:55:51+00:00'
   designs:
@@ -95726,6 +95726,7 @@ entries:
     since: '2026-12-08T21:53:50+00:00'
     context: 50313
     context_at: '2026-12-08T21:55:54+00:00'
+    state_at: '2026-12-08T21:55:45.943000+00:00'
   step_why:
     2:
       feeds: which guards stop the failures without false refusals
