@@ -41220,9 +41220,9 @@ entries:
     - 6
   owner:
     agent: ad0cea07e965c7d61
-    state: stopped
+    state: working
     since: '2026-12-08T12:05:34+00:00'
-    state_at: '2026-12-08T12:58:09.683000+00:00'
+    state_at: '2026-12-08T13:21:27.594000+00:00'
     context: 185133
     context_at: '2026-12-08T13:06:21+00:00'
   step_waits:
@@ -90919,9 +90919,9 @@ entries:
       - 'still unstable: ask Joaquin whether the answer may be the set within resolution of the closest'
   owner:
     agent: abaa10c45012cd902
-    state: working
+    state: stopped
     since: '2026-12-08T12:39:06+00:00'
-    state_at: '2026-12-08T13:06:15.649000+00:00'
+    state_at: '2026-12-08T13:11:39.987000+00:00'
     context: 190191
     context_at: '2026-12-08T13:21:43+00:00'
   designs:
@@ -94759,9 +94759,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: a3faf262808501ece
-    state: working
+    state: stopped
     since: '2026-12-08T08:04:54+00:00'
-    state_at: '2026-12-08T08:04:54+00:00'
+    state_at: '2026-12-08T13:22:15.657000+00:00'
     context: 71511
     context_at: '2026-12-08T10:03:56+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
