@@ -95517,6 +95517,11 @@ entries:
     4: submit_guard refuses an eval-only re-read carrying REREAD=<run id> because it checks the entry's latest design (a FIXed
       one) instead of the design the re-read run was launched under; make it accept REREAD when every named run belongs to
       a passed design, with a test replaying the kit_twoloop_data refusal of 2026-12-08 (FA-jeanzay-e078300a's resubmission)
+    5: 'plan.py: an owner told to close gets state ''closing'' (plan owner <entry> --state closing, set by the main session
+      when it sends the close); plan next then prints ''launch'' for that entry at once (the successor starts from the entry''s
+      last hand-off plus the closing owner''s newest finding), and plan_check''s stop condition refuses ending a turn while
+      an entry with ready steps has only a closing owner for more than 10 minutes; test replays 2026-12-08 (kit_twoloop_data
+      and fg_preproc owners told to close at 19:20 UTC, successors launched 21:43)'
   done_when: null
   notes_ref: null
   match: zz_guard_*
@@ -95730,6 +95735,11 @@ entries:
       if:
       - 'the replayed REREAD submission passes and a non-REREAD one under a FIXed design is still refused: done'
       - 'the fix is not obvious: disable with tools/hook_incident.py and report'
+    5:
+      feeds: Joaquin 2026-12-08 '3 hours, absolutely nothing at all?'
+      if:
+      - 'test replays the case and the stop condition fires: done'
+      - 'the one-owner rule conflicts in plan.py: make ''closing'' not count as the live owner, with a test'
   step_waits:
     '2': worker aa50f4192ec5b3e58
   handoff:
