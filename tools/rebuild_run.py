@@ -128,8 +128,14 @@ def scored_split(exp, split, name):
 def recipe_role_counts(recipe):
     """{process: {role: events}} of a recipe file."""
     r = yaml.safe_load(open(recipe))
-    return {e["name"]: {"train": int(e.get("n_train", 0) or 0), "val": int(e.get("n_val", 0) or 0),
-                        "test": int(e.get("n_test", 0) or 0)} for e in (r.get("processes", r) if isinstance(r, dict) else r)}
+    out = {}
+    for e in (r.get("processes", r) if isinstance(r, dict) else r):
+        n = (e.get("n_train", 0) or 0, e.get("n_val", 0) or 0, e.get("n_test", 0) or 0)
+        if any(isinstance(v, str) for v in n):   # a KIT file's sizes read from it (D903)
+            from tools import kit_hardps
+            n = kit_hardps.resolve_sizes(e.get("base", e["name"]), *n)
+        out[e["name"]] = dict(zip(("train", "val", "test"), map(int, n)))
+    return out
 
 
 def stand_in_role(counts, name, role, scored):

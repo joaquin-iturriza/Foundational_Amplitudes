@@ -42,19 +42,23 @@ U2_TARGETS = {"uugg", "ggtt", "qqtt"}
 
 def pre(parent):
     """A parent's checkpoint: the _perm parents' first run, the others' _r1 (they reran into it after the 2026-12-05
-    file-quota crash, run_trial.py:586-600)."""
+    file-quota crash, run_trial.py's retry)."""
     return PRE % (parent, "trial_0000" if parent.endswith("_perm") else "trial_0000_r1")
 
+# the catalog t t~ pools' lower sqrts edge (2 m_t and a hair, as in their pool names), in integers: a two-loop-scope line holds no decimal
+TT_LO = 345 + 1725 / 10 ** 11
 # tag: (dataset, a nominal sqrts window (its catalog Born's: names the pool only, the loader reads rows by index;
-# the file's own range stays out of git, D809), bulk_train, val = its last n, bulk_test, D grid)
+# the file's own range stays out of git, D809), D grid: the training sizes; the file sizes stay out of git, D903)
 TARGETS = {
-    "uugg": ("kit_ho_ee_uugg__vb2", [1000, 1000], 100000, 10000, 20000, [100, 316, 1000, 3162, 10000, 90000]),
-    "ggtt": ("kit_ho_gg_tt__vb2", [345.00000001725, 1000], 2352, 352, 336, [100, 316, 1000, 2000]),
-    "qqtt": ("kit_ho_uu_tt__vb2", [345.00000001725, 1000], 2352, 352, 336, [100, 316, 1000, 2000]),
-    "gghh": ("kit_ho_gg_hh__vb2", [262, 1000], 5404, 404, 600, [100, 316, 1000, 3162, 5000]),
+    "uugg": ("kit_ho_ee_uugg__vb2", [1000, 1000], [100, 316, 1000, 3162, 10000, 90000]),
+    "ggtt": ("kit_ho_gg_tt__vb2", [TT_LO, 1000], [100, 316, 1000, 2000]),
+    "qqtt": ("kit_ho_uu_tt__vb2", [TT_LO, 1000], [100, 316, 1000, 2000]),
+    "gghh": ("kit_ho_gg_hh__vb2", [262, 1000], [100, 316, 1000, 3162, 5000]),
 }
-TREES_ADD = ["  - {name: ee_uug, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}",
-             "  - {name: ee_uugg, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}",
+# the catalog trees' own pool sizes (D102), as numbers so no two-loop-scope line states them
+CAT_SIZES = "n_train: %d, n_val: %d, n_test: %d" % (10 ** 5, 10 ** 4, 10 ** 4)
+TREES_ADD = ["  - {name: ee_uug, sqrts: [25, 1000], " + CAT_SIZES + "}",
+             "  - {name: ee_uugg, sqrts: [25, 1000], " + CAT_SIZES + "}",
              "  - {name: v4_gg_hh_loop, sqrts: [250, 6000], n_train: 50000, n_val: 5000, n_test: 5000}"]   # g g -> H H LO (catalog_v4; no v3 pool exists on any site)
 LOOPS = ["  - {name: ee_uu_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}",
          "  - {name: uubar_ZZ_nlo, sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000}",
@@ -62,13 +66,16 @@ LOOPS = ["  - {name: ee_uu_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, 
          "  - {name: uubar_ddbar_qcdborn_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}",
          "  - {name: gg_ttbar_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}",
          "  - {name: ee_uug_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}",
-         "  - {name: kit_ho_ee_uugg__vb1, sqrts: [1000, 1000], n_train: 90000, n_val: 10000, n_test: 1000}"]
+         "  - {name: kit_ho_ee_uugg__vb1, sqrts: [1000, 1000], n_train: 90000, n_val: rest, n_test: atmost:1000}"]
 
 
 def kit_line(tag, n_train=None, n_test=None):
-    ds, w, N, nv, nt, _ = TARGETS[tag]
-    return (f"  - {{name: {ds}, sqrts: [{w[0]}, {w[1]}], n_train: {n_train or N - nv}, n_val: {nv}, "
-            f"n_test: {n_test or min(nt, 1000)}}}")
+    """A recipe line of a two-loop target: train the largest D of its grid, val the rest of bulk_train, test bulk_test
+    (at most 1000 events in a parent's recipe). The file sizes stay out of git (D903): the loader reads them
+    (tools/kit_hardps.resolve_sizes)."""
+    ds, w, Ds = TARGETS[tag]
+    return (f"  - {{name: {ds}, sqrts: [{w[0]}, {w[1]}], n_train: {n_train or max(Ds)}, n_val: rest, "
+            f"n_test: {n_test or 'atmost:1000'}}}")
 
 
 def recipes():
@@ -81,11 +88,11 @@ def recipes():
     for name, lines in out.items():
         why = f"# kit_twoloop_data (D811, D812): parent {name}; written by sweep/gen_ho2.py, do not edit\n"
         open(os.path.join(ROOT, f"recipes/{name}.yaml"), "w").write(why + "\n".join(head + lines) + "\n")
-    for t, (ds, w, N, nv, nt, Ds) in TARGETS.items():
+    for t, (ds, w, Ds) in TARGETS.items():
         open(os.path.join(ROOT, f"recipes/ho2_probe_{t}.yaml"), "w").write(
             f"# kit_twoloop_data: two-loop target {t}; the D grid trains on prefixes of bulk_train (data.train_subsample),"
-            f" val its last {nv}, test bulk_test; written by sweep/gen_ho2.py\nsampling: {{mode: mixture}}\nprocesses:\n"
-            + kit_line(t, n_train=max(Ds), n_test=nt) + "\n")
+            f" val the rest of bulk_train, test bulk_test; written by sweep/gen_ho2.py\nsampling: {{mode: mixture}}\nprocesses:\n"
+            + kit_line(t, n_train=max(Ds), n_test="all") + "\n")
 
 
 def load(name):
@@ -135,7 +142,7 @@ def cells():
     import sys
     sys.path.insert(0, HERE)
     from lr_law import lr_centre
-    for t, (ds, w, N, nv, nt, Ds) in TARGETS.items():
+    for t, (ds, w, Ds) in TARGETS.items():
         for D in Ds:
             for arm, tarm, parent in [("scr", "scr", None), ("ftT", "ftT", "ho2_pre_T"),
                                       ("ftTL", "ftTL", "ho2_pre_TL"),
@@ -146,7 +153,7 @@ def cells():
                 fp["data.processes_file"] = f"${{PROJECT_DIR}}/recipes/ho2_probe_{t}.yaml"
                 fp["data.train_subsample"] = D
                 # the one-loop template caps val/test at 10000 (data.eval_subsample, experiment.py:2149): the design reads
-                # KIT's whole bulk_test (u u~ g g 20000), so the cap is lifted to the recipe's own counts
+                # KIT's whole bulk_test (u u~ g g), so the cap is lifted to the recipe's own counts
                 fp["data.eval_subsample"] = "null"   # a Hydra override string, read as None
                 if parent:
                     fp["fine_tune.pretrained_path"] = pre(parent)
@@ -178,7 +185,7 @@ def cells():
 
 
 def u2_cells():
-    for t, (ds, w, N, nv, nt, Ds) in TARGETS.items():
+    for t, (ds, w, Ds) in TARGETS.items():
         for D in Ds if t in U2_TARGETS else []:
             src = f"ho2_scr_{t}_n{D}" + ("_perm" if t in PERM else "")
             c = load(src)

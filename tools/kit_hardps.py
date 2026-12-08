@@ -337,6 +337,26 @@ def ensure_u2(rec, out):
         return write_u2(np.concatenate([u2_of_group(stem, target, g) for g in gs]), out, u2_version(stem))
 
 
+def resolve_sizes(name, n_train, n_val, n_test):
+    """(n_train, n_val, n_test) as ints for a KIT recipe entry whose sizes may be written symbolically, so a recipe in
+    git need not state a confidential file's sizes (D903): n_train "all" = bulk_train; n_val "rest" = bulk_train less
+    n_train (val is the last n_val of bulk_train); n_test "all" = bulk_test, "atmost:<k>" = min(bulk_test, k).
+    Integers pass unchanged and the file is not opened."""
+    vals = (n_train, n_val, n_test)
+    if not any(isinstance(v, str) and not v.strip().isdigit() for v in vals):
+        return tuple(int(v) for v in vals)
+    import h5py
+    with h5py.File(h5_path(parse(name)[0]), "r") as f:
+        N = f["bulk_train/bulk/momenta"].shape[0]
+        M = f["bulk_test/bulk/momenta"].shape[0]
+    tr = N if n_train == "all" else int(n_train)
+    va = N - tr if n_val == "rest" else int(n_val)
+    te = (M if n_test == "all" else min(M, int(n_test.split(":", 1)[1])) if isinstance(n_test, str) and
+          n_test.startswith("atmost:") else int(n_test))
+    assert tr > 0 and va > 0 and te > 0, f"{name}: sizes {vals} resolve to {(tr, va, te)}"
+    return tr, va, te
+
+
 def check_disjoint(name, n_train, n_val, n_test=None):
     """train (the first n_train of bulk_train) and val (its last n_val; with `__valtest` the last n_val of bulk_test,
     against test's first n_test) share no event: refused otherwise (called by

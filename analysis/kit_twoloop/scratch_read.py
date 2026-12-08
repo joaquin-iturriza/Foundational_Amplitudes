@@ -419,7 +419,7 @@ def largest():
 
 
 def zz_dir(d):
-    """The $SCRATCH dir holding run d's eval-only reads: u u~ g g's are re-read on the whole 20000-event bulk_test in
+    """The $SCRATCH dir holding run d's eval-only reads: u u~ g g's are re-read on the whole bulk_test in
     zz_delta_full (the first reads scored 10000, the inherited data.eval_subsample); the scrU2 arm's reads (whole
     test from the start) all sit in zz_delta."""
     return "zz_delta_full" if "_uugg_" in d and "_scrU2_" not in d else "zz_delta"

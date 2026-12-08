@@ -5,6 +5,8 @@
     python3 tools/kit_forbidden.py staged|push     check the staged diff / the commits a push would send (exit 2 = refused)
     python3 tools/kit_forbidden.py msg <file>      check a commit message (two-loop decimal rule only)
     python3 tools/kit_forbidden.py history [revs]  every history line a wider rule flags: rules, commit, file:line
+    python3 tools/kit_forbidden.py build-sizes     write the gitignored two-loop size list (needs h5py; D903)
+    python3 tools/kit_forbidden.py head            every line of the tracked files that names a two-loop file size
 Run by .githooks (pre-commit, commit-msg, pre-push) for every way of committing and pushing, and by kit_value_guard.py.
 
 Scope (D808): only the two-loop datasets KIT sent on 2026-12-04 (foundational.zip) and results derived from them.
@@ -120,7 +122,7 @@ def _has(rx, line):
 TWOLOOP_PATH = re.compile(r"^(?:analysis/kit_twoloop/|tests/test_kit_twoloop|tools/kit_hardps\.py$|tools/kit_twoloop|"
                           r"sweep/gen_ho2\.py$|scripts/job_u2)")
 TWOLOOP_WORD = re.compile(r"two[- _]?loops?|2[- _]?loop|kit_twoloop|\bKIT\s*/\s*BCF|\bBCF\s*/\s*KIT|\bBCF\b|\bU2\b|"
-                          r"\bho_(?:gg_tt|uu_tt|ee_uugg|gg_hh)|ee_uugg_lc|gg_hh_|gg_tt_2|uu_tt_2|foundational\.zip", re.I)
+                          r"\bho_(?:gg_tt|uu_tt|ee_uugg|gg_hh)|ee_uugg_lc|(?<!v4_)gg_hh_|gg_tt_2|uu_tt_2|foundational\.zip", re.I)
 DEC = re.compile(r"(?<![\w.])[-+]?(?:\d*\.\d+|\d+\.?\d*[eE][-+]?\d+)(?![\w.])")
 CONSTANTS = "twoloop_constants.py"
 REVIEWED = "tools/kit_constants.reviewed"
@@ -148,6 +150,70 @@ def constants_unreviewed(repo=None, staged=True):
     return [] if h in ok else ["%s (changed, sha256 %s not in %s at HEAD: review it first)" % (CONSTANTS, h[:12], REVIEWED)]
 
 
+# Third rule (D903, Joaquin 2026-12-08: "nothing goes public in the repo that leaks the two loop datasets numbers"):
+# the two-loop files' point counts and split sizes. SIZES (gitignored, written by `build-sizes` from the private files,
+# needs h5py) holds every dataset length of every two-loop file and each bulk_train size less each training size of
+# the study's design (a val size); the design's own values (its training sizes, seeds 42-44) are not counts of KIT's
+# and pass. In two-loop scope (TWOLOOP_PATH, or a line naming the two loops or a two-loop pool) a standalone integer in SIZES is refused. shortcut: a size written in exponent or k notation is not caught.
+SIZES = os.path.join(os.path.dirname(LIST), "forbidden_sizes.txt")
+SIZE_WORD = re.compile(r"two[- _]?loops?|2[- _]?loop|kit_twoloop|kit_ho_|\bho2_|\bho_(?:gg_tt|uu_tt|ee_uugg|gg_hh)\b|"
+                       r"\bU2\b|\bvb2\b|\bV_?2\s*/\s*B|\bBCF\b|foundational\.zip|ee_uugg_lc", re.I)
+INT = re.compile(r"(?<![\w.])\d+(?![\w.])")
+DESIGN_SEEDS = {42, 43, 44}
+
+
+def build_sizes():
+    """Write SIZES from the private two-loop files (backups/kit_2026-12-04/ho_amp/*.h5); returns how many."""
+    import h5py, importlib.util
+    spec = importlib.util.spec_from_file_location("gen_ho2", os.path.join(ROOT, "sweep", "gen_ho2.py"))
+    g = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(g)
+    grid = {int(d) for v in g.TARGETS.values() for d in v[-1]}
+    design = grid | DESIGN_SEEDS
+    out = set()
+    for p in glob.glob(os.path.join(DIR, "ho_amp", "*.h5")):
+        with h5py.File(p, "r") as f:
+            f.visititems(lambda n, o: out.add(int(o.shape[0])) if isinstance(o, h5py.Dataset) and o.shape else None)
+            rows = {n: int(o.shape[0]) for n, o in _walk(f) if n.endswith("/momenta")}
+            out.add(sum(rows.values()))                                   # the file's point count
+            for top in {n.split("/")[0] for n in rows}:                   # and each split's (bulk_train + hard_train, ...)
+                out.add(sum(v for n, v in rows.items() if n.startswith(top + "/")))
+            N = int(f["bulk_train/bulk/momenta"].shape[0])
+            out |= {N - d for d in grid if 0 < d < N}
+    out -= design
+    with open(SIZES, "w") as f:
+        f.write("".join("%d\n" % n for n in sorted(out)))
+    return len(out)
+
+
+def _walk(f):
+    out = []
+    f.visititems(lambda n, o: out.append((n, o)) if hasattr(o, "shape") else None)
+    return out
+
+
+_SZ = None
+
+
+def sizes():
+    global _SZ
+    if _SZ is None:
+        try:
+            _SZ = {l.strip() for l in open(SIZES) if l.strip()}
+        except OSError:
+            sys.stderr.write("kit_forbidden: warning: %s absent, the two-loop size check is skipped\n" % SIZES)
+            _SZ = set()
+    return _SZ
+
+
+def size_hit(fn, line):
+    """True when `line` (of file `fn`) is in two-loop scope and holds an integer equal to a two-loop file's size."""
+    if not (TWOLOOP_PATH.match(fn) or SIZE_WORD.search(line)):
+        return False
+    s = sizes()
+    return any(m.group(0) in s for m in INT.finditer(line))
+
+
 def hits_in_lines(lines, name="text", rx=None):
     """'name:line' for each line holding a listed value (never the value)."""
     rx = rx or load()
@@ -171,6 +237,8 @@ def hits_in_diff(diff, rx=None):
                 out.append("%s:%d (listed from %s)" % (fn, n, src))
             elif unsourced(fn, l[1:]):
                 out.append("%s:%d (a decimal in two-loop scope)" % (fn, n))
+            elif size_hit(fn, l[1:]):
+                out.append("%s:%d (a two-loop file size)" % (fn, n))
         elif not l.startswith("-") and not l.startswith("\\"):
             n += 1
     return out
@@ -191,7 +259,7 @@ def check_push(repo=None):
     up = _git(repo, "rev-parse", "--abbrev-ref", "@{u}").strip() or "origin/" + _git(repo, "branch", "--show-current").strip()
     msgs = [("commit message of %s:%d (a decimal naming the two loops)" % (c[:9], i))
             for c, b in (x.split("\n", 1) for x in _git(repo, "log", "--format=%x00%H%n%B", "%s..HEAD" % up).split("\0")[1:])
-            for i, l in enumerate(b.splitlines(), 1) if unsourced("", l)]
+            for i, l in enumerate(b.splitlines(), 1) if unsourced("", l) or size_hit("", l)]
     return hits_in_diff(_git(repo, "log", "-p", "-U0", "--format=", "%s..HEAD" % up)) + msgs
 
 
@@ -200,7 +268,12 @@ def check_push(repo=None):
 # tokens (a leak present at HEAD would be dropped by build()), the leaked strings and their roundings, the two-loop
 # scope rule, and a decimal on a line naming any two-loop pool, source or author.
 WIDE = re.compile(r"2[-_ ]?loop|two[- _]?loops?|\bU2\b|\bBCF\b|Czakon|B(?:ae|\u00e4|a)rnreuther|Fiedler|1312\.6279|"
-                  r"foundational\.zip|ee_uugg_lc|gg_hh|gg_tt_2|uu_tt_2", re.I)
+                  r"foundational\.zip|ee_uugg_lc|gg_hh|gg_tt_2|uu_tt_2|kit_twoloop|\bho2?_\w|\bvb2\b|hhgrid", re.I)
+WIDE_CS = re.compile(r"\bV_?2\b|\u2082")      # tools/plan.py _TWOLOOP's case-sensitive names (V_2, subscript two)
+
+
+def _names(line):
+    return bool(WIDE.search(line) or WIDE_CS.search(line) or TWOLOOP_WORD.search(line))
 
 
 def _rounded(cand, lo=3, hi=7):
@@ -210,7 +283,7 @@ def _rounded(cand, lo=3, hi=7):
 def classify(fn, line, rx, leaked, leaked_r, rnd):
     """The rule names a history line trips ('' when none); never the value."""
     toks = [m.group(0).lstrip("+-") for m in NUM.finditer(line)]
-    ctx = unsourced(fn, line) or (bool(DEC.search(line)) and bool(WIDE.search(line)))
+    ctx = unsourced(fn, line) or (bool(DEC.search(line)) and _names(line))
     out = []
     if any(t in rx for t in toks):
         out.append("listed")
@@ -218,6 +291,8 @@ def classify(fn, line, rx, leaked, leaked_r, rnd):
         out.append("leaked")
     elif ctx and any(t in leaked_r for t in toks):
         out.append("leaked-rounded")
+    if size_hit(fn, line):
+        out.append("size")
     if ctx:
         out.append("scope" if unsourced(fn, line) else "wide")
         if any(t in rnd for t in toks):
@@ -235,10 +310,24 @@ def history(revs=("--all",), repo=None):
     rnd = _rounded(cand)
     p = subprocess.Popen(["git", "-C", repo or ROOT, "log", *revs, "-p", "-U0", "--no-renames", "--no-color",
                           "--diff-merges=first-parent", "--format=%x01%H%n%B%x02"], stdout=subprocess.PIPE)
-    c, fn, n, inmsg, mi = "?", "?", 0, False, 0
+    c, fn, n, inmsg, mi, block = "?", "?", 0, False, 0, []
+
+    def flush():
+        """A run of added lines: each line a rule flags, and (rule 'block') every decimal line of a run that names
+        the two loops anywhere in it (a plan finding spans many lines, its numbers rarely beside the name)."""
+        named = any(_names(t) for _, t in block)
+        for k, t in block:
+            r = classify(fn, t, rx, leaked, leaked_r, rnd)
+            if not r and named and DEC.search(re.sub(r"arXiv:\s*\d{4}\.\d{4,5}", "", t)):
+                r = "block"
+            if r:
+                yield r, c, "%s:%d" % (fn, k), t
+        block.clear()
+
     for raw in p.stdout:
         l = raw.decode("utf-8", "replace").rstrip("\n")
         if l.startswith("\x01"):
+            yield from flush()
             c, inmsg, mi = l[1:], True, 0
             continue
         if inmsg:
@@ -250,16 +339,17 @@ def history(revs=("--all",), repo=None):
             if r:
                 yield r, c, "commit message:%d" % mi, l
             continue
+        if l.startswith("+") and not l.startswith("+++ "):
+            n += 1
+            block.append((n, l[1:]))
+            continue
+        yield from flush()
         if l.startswith("+++ "):
             fn = l[6:] if l.startswith("+++ b/") else l[4:]
         elif l.startswith("@@"):
             m = re.search(r"\+(\d+)", l)
             n = int(m.group(1)) - 1 if m else 0
-        elif l.startswith("+"):
-            n += 1
-            r = classify(fn, l[1:], rx, leaked, leaked_r, rnd)
-            if r:
-                yield r, c, "%s:%d" % (fn, n), l[1:]
+    yield from flush()
     p.wait()
 
 
@@ -267,9 +357,21 @@ if __name__ == "__main__":
     c = sys.argv[1] if len(sys.argv) > 1 else ""
     if c == "build":
         print("kit_forbidden: %d strings written to %s" % (build(), LIST))
+    elif c == "build-sizes":   # needs h5py: .venv-cpu/bin/python tools/kit_forbidden.py build-sizes
+        print("kit_forbidden: %d sizes written to %s" % (build_sizes(), SIZES))
+    elif c == "head":   # every line of the tracked files at HEAD a size or two-loop decimal rule flags: file:line, rule
+        for fn in _git(None, "ls-files").splitlines():
+            try:
+                L = open(os.path.join(ROOT, fn), errors="ignore").read().splitlines()
+            except OSError:
+                continue
+            for i, l in enumerate(L, 1):
+                if size_hit(fn, l):
+                    print("%s:%d\tsize" % (fn, i))
     elif c == "msg":   # .githooks/commit-msg: the message file
         h = ["commit message:%d (a decimal naming the two loops)" % i
-             for i, l in enumerate(open(sys.argv[2]).read().splitlines(), 1) if not l.startswith("#") and unsourced("", l)]
+             for i, l in enumerate(open(sys.argv[2]).read().splitlines(), 1)
+             if not l.startswith("#") and (unsourced("", l) or size_hit("", l))]
         if h:
             sys.stderr.write("kit_forbidden: refused, %s\n" % ", ".join(h))
         sys.exit(2 if h else 0)

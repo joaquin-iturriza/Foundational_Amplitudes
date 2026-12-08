@@ -1,4 +1,4 @@
-# kit_twoloop_data: two-loop target ggtt; the D grid trains on prefixes of bulk_train (data.train_subsample), val its last 352, test bulk_test; written by sweep/gen_ho2.py
+# kit_twoloop_data: two-loop target ggtt; the D grid trains on prefixes of bulk_train (data.train_subsample), val the rest of bulk_train, test bulk_test; written by sweep/gen_ho2.py
 sampling: {mode: mixture}
 processes:
-  - {name: kit_ho_gg_tt__vb2, sqrts: [345.00000001725, 1000], n_train: 2000, n_val: 352, n_test: 336}
+  - {name: kit_ho_gg_tt__vb2, sqrts: [345.00000001725, 1000], n_train: 2000, n_val: rest, n_test: all}

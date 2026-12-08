@@ -458,14 +458,18 @@ class AmplitudeExperiment(BaseExperiment):
             # model via the generated momenta (data.mass_from_momenta), not here.
             physics = p.get("physics", None)
             physics = OmegaConf.to_container(physics, resolve=True) if OmegaConf.is_config(physics) else (dict(physics) if physics else None)
+            n_tr, n_va, n_te = p["n_train"], p["n_val"], p["n_test"]
+            if any(isinstance(v, str) for v in (n_tr, n_va, n_te)):   # a KIT file's sizes read from it (D903)
+                from tools import kit_hardps
+                n_tr, n_va, n_te = kit_hardps.resolve_sizes(base, n_tr, n_va, n_te)
             specs.append({
                 "name":      name,
                 "base":      base,
                 "sqrts_min": float(sqrts[0]),
                 "sqrts_max": float(sqrts[1]),
-                "n_train":   int(p["n_train"]),
-                "n_val":     int(p["n_val"]),
-                "n_test":    int(p["n_test"]),
+                "n_train":   int(n_tr),
+                "n_val":     int(n_va),
+                "n_test":    int(n_te),
                 "physics":   physics,
                 "sampling":  p.get("sampling", None),
                 "sqrts_measure": p.get("sqrts_measure", None),     # an entry's own measure (log_beta: kit threshold pools)
