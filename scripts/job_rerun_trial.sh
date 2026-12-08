@@ -29,6 +29,9 @@ PARENT=()
 PF=$(grep -m1 "processes_file:" "$T/config.yaml" | sed "s/.*processes_file: *//")
 [ -n "$PF" ] && [ ! -e "$PF" ] && ! grep -q "^data.processes_file=" <<<"$(printf '%s\n' "${EXTRA[@]}")" && PARENT+=(data.processes_file="$PROJECT_DIR/recipes/${PF##*/recipes/}")
 [ -n "$P2" ] && [ "$P2" != "-" ] && PARENT+=(fine_tune.pretrained_path="$PROJECT_DIR/$P2")
+# a trial moved from another site (site copy) names its parent under that site's checkout: re-root it under runs/ here
+PP=$(grep -m1 "pretrained_path:" "$T/config.yaml" | sed "s/.*pretrained_path: *//")
+{ [ -z "$P2" ] || [ "$P2" = "-" ]; } && [ -n "$PP" ] && [ "$PP" != null ] && [ ! -e "$PP" ] && PARENT+=(fine_tune.pretrained_path="$PROJECT_DIR/runs/${PP##*/runs/}")
 # a fine-tune from before the head map (2026-11-12) loaded the parent's readout unchanged: rerun it the same way
 grep -q "pretrained_path:" "$T/config.yaml" && ! grep -q "map_head:" "$T/config.yaml" && PARENT+=(+fine_tune.map_head=false)
 # a seed rerun is a new run: it draws its training rows by its seed (D907; run.py sets it on a pre-D907 config) unless
@@ -41,7 +44,7 @@ fi
 # FA-lxplus-9f778f21, 4b765eb0, a18ab984) before the run started
 python run.py --config-path "$T" --config-name config run_dir="$R" warm_start_idx=null \
     hydra.run.dir="${_CONDOR_SCRATCH_DIR:-${TMPDIR:-/tmp}}/hydra_rerun_$$" \
-    training.is_dyhpo_run=false plot=true training.result_path="$R/result.json" training.allow_tf32=false \
+    base_dir="$PROJECT_DIR" training.is_dyhpo_run=false plot=true training.result_path="$R/result.json" training.allow_tf32=false \
     "${PARENT[@]}" "${EXTRA[@]}"   # TF32 off whatever the trial's own config says (D829)
 OUT=$(python tools/eval_delta.py --out-dir "$SCRATCH/zz_delta" "$R"); echo "$OUT"
 # the supervisor's end marker: RUN_SUMMARY carries no rc field, so a clean rerun says so here

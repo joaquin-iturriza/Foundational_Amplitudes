@@ -8,23 +8,23 @@ bulk Delta read (eval_delta). No literal of a two-loop file: batches, seeds and 
 
 Seeds of a cell: 42 (the search's trial) plus the seed of every seed-rerun dir of its kept trial on the sites
 (runs/<sweep>/trial_<k>_rerun{s<seed>[b],<seed>,p43s<seed>}, read by one `find` login read per site; other rerun
-dirs, e.g. _rerunshort_s<seed> or _rerunT<steps>s<seed>, belong to other studies). Hours per run: the median
-est_gpu_hours the registry holds for the cell's earlier jobs; wall limit 1.5x + 6 min.
+dirs, e.g. _rerunshort_s<seed> or _rerunT<steps>s<seed>, belong to other studies); a one-loop cell with seed 42 only
+gets 43 and 44 (D914).
 
 Arms (plan kit_twoloop_data step 23): F = the kept trial at B2 (cells whose kept batch differs), tag fb; K = the kept
 trial as it ran (every cell; the matched control on the same per-seed draw, D908), tag kb; M = K with the checkpoint
-picked on the mu MSE (training.heterosc_select=mu_mse, D913; two-loop cells only), tag km. Hours per run: the median
-running time (registry running_seen to finished) of the search's trials at the arm's batch; a batch the search never
-ran takes the longest trial of the search at a batch at least as large, else the search's longest trial.
+picked on the mu MSE (training.heterosc_select=mu_mse, D913; two-loop cells only), tag km. Hours per run: a V100's
+(v100_hours: the scheduler's start-to-end times of the cell's own jobs, sacct), wall limit 1.5x + 6 min. --move
+SRC:DST runs a home site's cells on another after `site copy` of what --copies lists.
 
     python sweep/submit_fixed_batch.py --list [--study two-loop|one-loop]      # cells, runs, GPU-h per site and arm
-    python sweep/submit_fixed_batch.py --arm F|K|M --study S jeanzay:N ccin2p3:M [--dry-run] [--skip <an earlier output>]
+    python sweep/submit_fixed_batch.py --arm F|K|M --study S [--move jeanzay:ccin2p3] --copies     # what moved runs read
+    python sweep/submit_fixed_batch.py --arm F|K|M --study S [--move SRC:DST] site:N ... [--dry-run] [--skip <an earlier output>]
 """
 import json
 import os
 import re
 import sqlite3
-import statistics
 import subprocess
 import sys
 from collections import Counter, defaultdict
@@ -55,53 +55,92 @@ def site_seeds():
     return out
 
 
-def hours(names):
-    """Per sweep: the est_gpu_hours of its registered jobs."""
+V100 = {"gpu_p13", "gpu_p2", "gpu_v100"}   # sites/sites.yaml partitions: Jean Zay V100 (p13, p2), CC-IN2P3 V100
+
+
+def sched_hours(rids):
+    """{run id: (hours from the job's start to its end, partition)} of the COMPLETED Slurm jobs among rids, read by
+    one sacct login read per site (the scheduler's own times: the registry's running_seen is the poll time)."""
+    c = sqlite3.connect(os.path.expanduser("~/.local/share/ccorch/runs.db"))
+    by = defaultdict(dict)
+    for i, site, sid in c.execute("select id, site, sched_id from runs where project='FA'"):
+        if i in rids and sid and site != "lxplus":
+            by[site][sid] = i
+    out = {}
+    for site, ids in by.items():
+        txt = subprocess.run(["site", "run", site, "FA", "--", "sacct", "-X", "-n", "-P", "-o",
+                              "JobID,Elapsed,Partition,State", "-j", ",".join(ids)],
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300).stdout
+        for line in txt.splitlines():
+            p = line.strip().split("|")
+            if len(p) == 4 and p[0] in ids and p[3] == "COMPLETED":
+                d, _, t = p[1].rpartition("-")
+                h, m, sec = map(int, t.split(":"))
+                out[ids[p[0]]] = (int(d or 0) * 24 + h + m / 60 + sec / 3600, p[2])
+    return out
+
+
+def rerun_ids(names):
+    """{sweep: [run ids]} of the registry's COMPLETED job_rerun_trial.sh runs of each sweep at its own steps (notes
+    naming a T<steps>s<seed> rerun are another horizon)."""
     c = sqlite3.connect(os.path.expanduser("~/.local/share/ccorch/runs.db"))
     longest = sorted(names, key=len, reverse=True)
-    est = defaultdict(list)
-    for note, e in c.execute("select note, est_gpu_hours from runs where project='FA' and est_gpu_hours > 0"):
+    out = defaultdict(list)
+    for i, note in c.execute("select id, note from runs where project='FA' and job like '%rerun_trial%' "
+                             "and state='COMPLETED'"):
         n = next((x for x in longest if re.search(r"\b" + re.escape(x) + r"(\b|/)", note or "")), None)
-        if n:
-            est[n].append(e)
-    return est
+        if n and not re.search(r"T\d+s\d+ rerun", note):
+            out[n].append(i)
+    return out
 
 
-def run_hours():
-    """{run id: hours from running_seen to finished} of every finished FA run in the registry."""
-    c = sqlite3.connect(os.path.expanduser("~/.local/share/ccorch/runs.db"))
-    return {i: (f - r) / 3600 for i, r, f in c.execute("select id, running_seen, finished from runs where project='FA'")
-            if r and f and f > r}
-
-
-def batch_hours(obs, rh, B):
-    """Hours per run at batch B from the search's own trials (module docstring)."""
-    by = defaultdict(list)
-    for t in obs:
-        if t.get("rid") in rh:
-            by[int(float(t["hp"]["training.batchsize"]))].append(rh[t["rid"]])
-    if by.get(B):
-        return statistics.median(by[B])
-    big = [h for b, v in by.items() if b >= B for h in v]
-    return max(big or [h for v in by.values() for h in v] or [None])
+def v100_hours(tv, ta, ratio, B):
+    """Hours of one run at batch B on a V100 (CC-IN2P3's slowest GPU; V100 has no TF32, so the searches' TF32 does not
+    move it): the longest V100 job of the cell at B (search trials, and at the kept batch the TF32-off reruns), else
+    its longest A100 job at B times the measured V100/A100 ratio, else the same at the smallest measured batch above B
+    (same steps, so a larger batch bounds it), else the cell's longest job."""
+    for b in [B] + sorted(x for x in set(tv) | set(ta) if x > B):
+        if tv.get(b):
+            return max(tv[b])
+        if ta.get(b):
+            return max(ta[b]) * ratio
+    allv = [h for v in tv.values() for h in v] + [h * ratio for v in ta.values() for h in v]
+    return max(allv or [None])
 
 
 def cells():
-    rh = run_hours()
     R = json.load(open(os.path.join(ROOT, "analysis", "hp_defaults", "data", "batch_choice.json")))["searches"]
-    est, seeds = hours([r["sweep"] for r in R]), site_seeds()
+    seeds, reruns = site_seeds(), rerun_ids([r["sweep"] for r in R])
+    obs = {}
+    for r in R:
+        st = json.load(open(os.path.join(ROOT, "sweeps_local", r["sweep"], "driver_state.json")))
+        obs[r["sweep"]] = [t for t in st["trials"].values() if isinstance(t.get("val_loss"), (int, float))]
+    sh = sched_hours({t.get("rid") for o in obs.values() for t in o} | {i for v in reruns.values() for i in v})
+    tv, ta = defaultdict(lambda: defaultdict(list)), defaultdict(lambda: defaultdict(list))
+    for r in R:
+        for t in obs[r["sweep"]]:
+            if t.get("rid") in sh:
+                h, part = sh[t["rid"]]
+                (tv if part in V100 else ta)[r["sweep"]][int(float(t["hp"]["training.batchsize"]))].append(h)
+        for i in reruns[r["sweep"]]:
+            if i in sh and sh[i][1] in V100:
+                tv[r["sweep"]][r["best_batch"]].append(sh[i][0])
+    # V100 over A100 of the same cell and batch, 90th percentile over the pairs (measured here, not assumed)
+    pairs = sorted(max(tv[s][b]) / max(ta[s][b]) for s in tv for b in tv[s] if ta[s].get(b))
+    ratio = pairs[int(0.9 * (len(pairs) - 1))] if pairs else None
     out = []
     for r in R:
-        B2 = r["choices"][1]
-        st = json.load(open(os.path.join(ROOT, "sweeps_local", r["sweep"], "driver_state.json")))
-        obs = [t for t in st["trials"].values() if isinstance(t.get("val_loss"), (int, float))]
-        kept = min(obs, key=lambda t: t["val_loss"])
+        B2, o = r["choices"][1], obs[r["sweep"]]
+        kept = min(o, key=lambda t: t["val_loss"])
         assert int(float(kept["hp"]["training.batchsize"])) == r["best_batch"], (r["sweep"], kept["hp"])
+        sd = sorted(seeds[(r["sweep"], kept["hp_idx"])] | {("", 42)})
+        if study(r["sweep"]) == "one-loop" and sd == [("", 42)]:
+            sd = [("", 42), ("", 43), ("", 44)]   # D914 'Yes, add those extra seeds.': one-seed one-loop cells to 3
         out.append({"sweep": r["sweep"], "study": study(r["sweep"]), "B2": B2, "rerun": r["best_batch"] != B2,
-                    "trial": f"runs/{r['sweep']}/trial_{kept['hp_idx']:04d}", "site": kept["site"],
-                    "seeds": sorted(seeds[(r["sweep"], kept["hp_idx"])] | {("", 42)}),
-                    "hours": statistics.median(est[r["sweep"]]) if est[r["sweep"]] else None,
-                    "h_kept": batch_hours(obs, rh, r["best_batch"]), "h_B2": batch_hours(obs, rh, B2)})
+                    "trial": f"runs/{r['sweep']}/trial_{kept['hp_idx']:04d}", "site": kept["site"], "seeds": sd,
+                    "h_kept": v100_hours(tv[r["sweep"]], ta[r["sweep"]], ratio, r["best_batch"]),
+                    "h_B2": v100_hours(tv[r["sweep"]], ta[r["sweep"]], ratio, B2), "v100_over_a100": ratio,
+                    "n_pairs": len(pairs)})
     return out
 
 
@@ -113,7 +152,24 @@ def in_arm(c, arm):
 
 
 def arm_hours(c, arm):
-    return (c["h_B2"] if arm == "F" else c["h_kept"]) or c["hours"]
+    return c["h_B2"] if arm == "F" else c["h_kept"]
+
+
+def moves(a):
+    """--move SRC:DST (repeatable): the cells whose kept trial lives on SRC run on DST, after `site copy` of what
+    --copies lists (their trial dirs and parents; pools by the recipes)."""
+    return dict(a[i + 1].split(":") for i, x in enumerate(a) if x == "--move")
+
+
+def where(c, mv):
+    return mv.get(c["site"], c["site"])
+
+
+def parent(c):
+    """The run dir of a fine-tune cell's parent, from its sweep config (None for scratch)."""
+    m = re.search(r"pretrained_path:\s*\$\{PROJECT_DIR\}/(runs/[^/\s]+/[^/\s]+)/",
+                  open(os.path.join(HERE, f"sweep_config_{c['sweep']}.yaml")).read())
+    return m.group(1) if m else None
 
 
 def jobs(which, arm):
@@ -127,13 +183,23 @@ def jobs(which, arm):
 def main():
     a = sys.argv[1:]
     which = a[a.index("--study") + 1] if "--study" in a else None
+    mv = moves(a)
+    if "--copies" in a:   # what the moved runs of --arm read from their home site
+        arm = a[a.index("--arm") + 1]
+        C = [c for c in cells() if which in (None, c["study"]) and in_arm(c, arm) and where(c, mv) != c["site"]]
+        for src in sorted({c["site"] for c in C}):
+            S = [c for c in C if c["site"] == src]
+            print(src, mv[src], "trials:", " ".join(sorted({c["trial"] for c in S})))
+            print(src, mv[src], "parents:", " ".join(sorted({parent(c) for c in S if parent(c)} |
+                                                           ({P43.split("/models")[0]} if any(p for c in S for p, _ in c["seeds"]) else set()))))
+        return
     if "--list" in a:
         C = [c for c in cells() if which in (None, c["study"])]
         agg = defaultdict(lambda: [0, 0, 0.0, 0.0])
         for c in C:
             for arm in ARMS:
                 if in_arm(c, arm):
-                    k = (arm, c["study"], c["site"])
+                    k = (arm, c["study"], where(c, mv))
                     h = arm_hours(c, arm) or 0
                     agg[k][0] += 1
                     agg[k][1] += len(c["seeds"])
@@ -143,6 +209,7 @@ def main():
         for k, (n, r, h, mx) in sorted(agg.items()):
             print(f"  arm {k[0]} {k[1]:9s} {k[2]:9s} cells {n:4d} runs {r:4d} GPU-h {h:6.1f} longest run {mx:5.2f} h")
         print("  no measured hours:", [c["sweep"] for c in C if not (c["h_kept"] and c["h_B2"])])
+        print(f"  V100 over A100 (90th percentile of {C[0]['n_pairs']} cell-batch pairs): {C[0]['v100_over_a100']:.2f}")
         if "--json" in a:
             json.dump(C, open(a[a.index("--json") + 1], "w"), indent=0)
         return
@@ -154,21 +221,22 @@ def main():
             slots[x.split(":")[0]] += int(x.split(":")[1])
     done = set()
     if "--skip" in a:
-        done = set(re.findall(r"^(\S+ \S+): FA-", open(a[a.index("--skip") + 1]).read(), re.M))
+        done = set(re.findall(r"^(\S+ \S+ \S+): FA-", open(a[a.index("--skip") + 1]).read(), re.M))
     todo = [j for j in jobs(which, arm) if f"{j[0]['sweep']} {arm} {j[1]}s{j[2]}" not in done]
-    need = Counter(c["site"] for c, _, _ in todo)
+    need = Counter(where(c, mv) for c, _, _ in todo)
     assert all(slots[s] == n for s, n in need.items()) and set(slots) <= set(need), \
-        f"allotment {dict(slots)} != the runs' home sites {dict(need)} (a trial reruns where its config lives)"
+        f"allotment {dict(slots)} != the runs' sites {dict(need)} (home site, or --move SRC:DST after site copy)"
     for c, p, s in todo:
         h = arm_hours(c, arm)
         what = {"F": "kept trial at the fixed batch (D904)", "K": "kept trial as run, per-run training draw (D908)",
                 "M": "kept trial, checkpoint on the mu MSE (D913)"}[arm]
-        args = ["site", "submit", c["site"], "FA", "scripts/job_rerun_trial.sh", "--no-sync", "--allow-dirty",
+        site = where(c, mv)
+        args = ["site", "submit", site, "FA", "scripts/job_rerun_trial.sh", "--no-sync", "--allow-dirty",
                 "--allow-stale", "--item", "kit_twoloop_data",
                 "--note", f"{c['sweep']} arm {arm}: {what}, {p}s{s}",
                 "--hdr=--time=%02d:%02d:00" % divmod(round((h * 1.5 + 0.1) * 60), 60),
                 "--est-gpu-hours", "%.2f" % h, "--disk-gb", "0.1"]
-        args += ["--allow-jeanzay"] if c["site"] == "jeanzay" else []
+        args += ["--allow-jeanzay"] if site == "jeanzay" else []
         args += ["--", c["trial"], P43 if p else "-", f"{ARMS[arm]}{p}s{s}", f"seed={s}"]
         args += {"F": [f"training.batchsize={c['B2']}"], "K": [], "M": ["training.heterosc_select=mu_mse"]}[arm]
         if dry:
