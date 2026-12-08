@@ -100331,10 +100331,8 @@ entries:
       - 'F_g worse broadly or where levels are inside the span: the target itself is at fault'
   step_waits:
     '1': '2026-12-09: resume after the figures are relayed; the design is this owner''s next work'
-    '2': '2026-12-09: taken by the fresh owner the main session launches for D914 (this owner closed at its context limit)'
   step_waits_at:
     '1': '2026-12-08T17:04:04+00:00'
-    '2': '2026-12-08T18:20:27+00:00'
   handoff:
     state: 'Suprio''s F_g (tools/target_fg.py, his file unchanged, cd4c89d35) reproduces his slide numbers on our catalog_daniel
       test pools (u ubar->ZZZ level/half-width F_R 8.11/1.11, F_g 4.77/0.39; his page 11: 8.12/1.11, 4.77/0.39; analysis/fg_preproc/data/tg_dc_uux_zzz.json).
