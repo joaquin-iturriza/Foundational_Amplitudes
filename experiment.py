@@ -3337,21 +3337,48 @@ class AmplitudeExperiment(BaseExperiment):
             lnFR = -np.asarray(self._physics_logF(name, mom_phys, alphas=alphas), dtype=np.float64)
         finally:
             self._fg_inner = False
-        pdgs = getattr(self, "_slot_pdgs_by_name", {}).get(name)
-        if pdgs is None:
-            import mg5_pipeline_final as mg
-            pdgs = [int(x) for x in mg.PROCESSES[name]["pdg_ids"]]
-        ddir = self.cfg.model.get("diagrams_dir", "data/diagrams")
-        ddir = ddir if os.path.isabs(ddir) else os.path.join(os.path.dirname(os.path.abspath(__file__)), ddir)
+        pdgs, path = self._fg_legs_path(name)
         try:
-            return -target_fg.log_Fg_run(self, name, mom_phys, np.asarray(alphas, dtype=np.float64), lnFR, pdgs,
-                                         self._resolve_diagram_path(ddir, name))
+            return -target_fg.log_Fg_run(self, name, mom_phys, np.asarray(alphas, dtype=np.float64), lnFR, pdgs, path)
         except target_fg.NoFg as err:
             seen = self.__dict__.setdefault("_fg_fallback", {})
             if name not in seen:
                 seen[name] = str(err)
                 LOGGER.warning(f"target_physics_fg: {err}; {name} keeps F_R")
             return -lnFR
+
+    def _fg_legs_path(self, name):
+        """(slot PDG ids, diagram sidecar path) F_g of a process is built from (_physics_logF_g)."""
+        pdgs = getattr(self, "_slot_pdgs_by_name", {}).get(name)
+        if pdgs is None:
+            import mg5_pipeline_final as mg
+            pdgs = [int(x) for x in mg.PROCESSES[name]["pdg_ids"]]
+        ddir = self.cfg.model.get("diagrams_dir", "data/diagrams")
+        ddir = ddir if os.path.isabs(ddir) else os.path.join(os.path.dirname(os.path.abspath(__file__)), ddir)
+        return pdgs, self._resolve_diagram_path(ddir, name)
+
+    def _fg_fallback(self):
+        """data.target_physics_fg: {process: why F_g is not defined} over the run's processes, those whose target keeps
+        F_R (target_fg.NoFg is raised from the sidecar alone, so no events are needed; on the memmap path the targets
+        come from the prebuild and the run itself never meets the fallback). None when the switch is off. Written to
+        data_stats.json and the run's results (fg_preproc, 2026-12-09)."""
+        if not bool(self.cfg.data.get("target_physics_fg", False)):
+            return None
+        import sys
+        tools = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools")
+        if tools not in sys.path:
+            sys.path.insert(0, tools)
+        import target_fg
+        out = {}
+        for name in self.cfg.data.dataset:
+            pdgs, path = self._fg_legs_path(name)
+            try:
+                if path is None:
+                    raise target_fg.NoFg(f"{name}: no diagram sidecar")
+                target_fg.load_process(name, registry_pdgs=tuple(pdgs), path=path)
+            except target_fg.NoFg as err:
+                out[str(name)] = str(err)
+        return out
 
     def _physics_logF(self, name, mom_phys, alphas=None):
         """log of the factor data.target_physics_factor multiplies |M|^2 by, per event: (s0 / s_hat)^(4-N) / C_p (s_hat, a
@@ -3891,7 +3918,8 @@ class AmplitudeExperiment(BaseExperiment):
                 "target_physics_iden": bool(self.cfg.data.get("target_physics_iden", False)),
                 "target_physics_antenna": bool(self.cfg.data.get("target_physics_antenna", False)),
                 # data.target_physics_fg: recorded only when on, so the stats of every other run are unchanged
-                **({"target_physics_fg": True} if bool(self.cfg.data.get("target_physics_fg", False)) else {}),
+                **({"target_physics_fg": True, "target_physics_fg_fallback": self._fg_fallback()}
+                   if bool(self.cfg.data.get("target_physics_fg", False)) else {}),
                 "dimensionless_inputs": bool(self.cfg.data.get("dimensionless_inputs", False)),
                 "dimless_mass_stats": getattr(self, "_dimless_mass_stats", None),
                 "target_physics_dim_ref": str(self.cfg.data.get("target_physics_dim_ref", "shat")),
@@ -6084,6 +6112,8 @@ class AmplitudeExperiment(BaseExperiment):
                     if vt and best_idx < len(vt) else {})
 
         result = {"proc_val_losses": proc}
+        if bool(self.cfg.data.get("target_physics_fg", False)):
+            result["target_physics_fg_fallback"] = self._fg_fallback()   # the processes whose target keeps F_R
         if vt and best_idx < len(vt):
             # the total validation loss (magnitude MSE + sign cross-entropy) at the selected checkpoint, and its curve
             result["val_total"] = float(vt[best_idx])

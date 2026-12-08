@@ -1,0 +1,144 @@
+"""fg_preproc step 2: the target levels of the catalog_v4 F_g / F_R pair, through the run's own code, and the processes
+where F_g is not defined (their target keeps F_R).
+
+    python analysis/fg_preproc/fg_levels.py fetch [CONFIG]   CPU job on CC (call again once it has ended)
+    python analysis/fg_preproc/fg_levels.py summary          the fallback list by family
+
+CONFIG: a run's config.yaml with data.target_physics_fg on (default: the launch smoke's, FA-ccin2p3-6ca79273, the
+F_g arm's setup on 8 processes). For the training recipe and every held-out recipe of the catcase_read
+(scripts/job_catalog_v3_short.sh AXES and CROSS), an experiment is built from CONFIG with data.processes_file set to
+that recipe (init_physics: names, recipe bases, orders as the run and its read resolve them); per process, on the first
+NEV events of its val pool (held-out: test, else val), T_R = ln|M|^2 - ln F_R and T_g = ln|M|^2 - ln F_g from
+_physics_logF, their 2/16/50/84/98% quantiles, and fallback: the NoFg reason where F_g keeps F_R at run time (with the
+sidecar-only _fg_fallback beside it, which data_stats.json records; the two must agree). Written to data/fg_levels.json.
+"""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+OUT = os.path.join(HERE, "data", "fg_levels.json")
+SMOKE = "runs/zz_smoke/zz_smoke_sweep_config_catcase_v4_qn_66387072/config.yaml"
+TRAIN = "recipes/catalog_v4_train.yaml"
+# the catcase_read axes (H1 H2 H2p5 H3 H5 H6 H7E H7c, CROSS HD5 DAN) as axis_recipe() maps them
+HELD = {**{a: f"recipes/catalog_v4_heldout_{a}.yaml" for a in ("H1", "H2", "H2p5", "H3", "H5", "H6", "H7E", "H7c")},
+        "HD5": "recipes/catalog_v4_heldout_default_H5_test.yaml", "DAN": "recipes/catalog_daniel_heldout.yaml"}
+
+REMOTE = r'''
+import json, os, sys, logging
+import numpy as np
+from omegaconf import OmegaConf, open_dict
+logging.disable(logging.WARNING)
+import experiment as X
+from analysis.common.readers import find_pool, split_pool
+from data_mmap import load_alphas
+
+cfg0, NEV, sets = OmegaConf.load(sys.argv[1]), int(sys.argv[2]), json.loads(sys.argv[3])
+assert cfg0.data.get("target_physics_fg", False), "CONFIG must be an F_g run's"
+Q = [0.02, 0.16, 0.5, 0.84, 0.98]
+
+def build(recipe):
+    cfg = cfg0.copy()
+    with open_dict(cfg):
+        cfg.data.processes_file = os.path.abspath(recipe)
+        cfg.data.source = "recipes"
+    e = X.AmplitudeExperiment(cfg)
+    X.resolve_target_keys(e.cfg)
+    X.resolve_model_block(e.cfg)
+    e._resolve_recipe_config()
+    e._slot_pdgs_by_name = {}
+    return e
+
+def one(e, name, spec, roles):
+    sq = tuple(spec["sqrts"]) if spec.get("sqrts") else None
+    pool = next((p for r in roles for p in [find_pool(name, sqrts=sq, role=r, any_window=True)] if p), None)
+    if pool is None:
+        return {"error": "no pool"}
+    rows = np.load(pool, mmap_mode="r")
+    n = (rows.shape[1] - 1) // 5
+    mom, pid, amp = split_pool(np.asarray(rows[:NEV]), n)
+    a = np.asarray(load_alphas(pool), dtype=np.float64)[:len(amp)]
+    e._slot_pdgs_by_name[name] = [int(x) for x in pid[0]]
+    lm = np.log(np.abs(amp.astype(np.float64)))
+    e._fg_inner = True
+    try:
+        TR = lm + np.asarray(e._physics_logF(name, mom, alphas=a), dtype=np.float64)
+    finally:
+        e._fg_inner = False
+    TG = lm + np.asarray(e._physics_logF(name, mom, alphas=a), dtype=np.float64)
+    return {"pool": os.path.basename(pool), "n": int(len(lm)), "pdgs": [int(x) for x in pid[0]],
+            "fallback": e.__dict__.get("_fg_fallback", {}).get(name),
+            "finite": bool(np.isfinite(TG).all()), "same": bool(np.allclose(TR, TG)),
+            "T_R": [float(x) for x in np.quantile(TR, Q)], "T_g": [float(x) for x in np.quantile(TG, Q)]}
+
+import yaml
+res, train = {}, None
+for tag, recipe in sets:
+    e = build(recipe)
+    specs = {s["name"]: s for s in e._recipe_specs}
+    side = e._fg_fallback()
+    for name in e.cfg.data.dataset:
+        if tag != "train" and name in train:
+            continue
+        try:
+            r = one(e, name, specs[name], ["val", "test"] if tag == "train" else ["test", "val"])
+        except Exception as err:
+            r = {"error": f"{type(err).__name__}: {str(err)[:300]}"}
+        r["fallback_sidecar"] = side.get(name)
+        prev = res.get(name)
+        if prev:
+            prev["sets"].append(tag)
+            continue
+        r["sets"] = [tag]
+        res[name] = r
+    if tag == "train":
+        train = set(e.cfg.data.dataset)
+print("FGLEV " + json.dumps(res))
+'''
+
+
+def fetch(config=SMOKE):
+    sys.path.insert(0, ROOT)
+    from analysis.common.readers import site_python
+    sets = [["train", TRAIN]] + [[k, v] for k, v in HELD.items()]
+    res = site_python(REMOTE, [config, "5000", "'" + json.dumps(sets) + "'"], "FGLEV", job=True, timeout=600,
+                      job_timeout=10800)
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    json.dump({"config": config, "nev": 5000, "processes": res}, open(OUT, "w"), indent=0)
+    summary()
+
+
+def family(reason):
+    """the fallback reason's class: the NoFg message without the process name and its particulars"""
+    r = reason.split(": ", 1)[1]
+    return r.split(" [")[0].split(" with ")[0] if r else r
+
+
+def summary():
+    from collections import Counter, defaultdict
+    d = json.load(open(OUT))["processes"]
+    for role, keep in (("train", lambda r: "train" in r["sets"]), ("held-out", lambda r: "train" not in r["sets"])):
+        r = {k: v for k, v in d.items() if keep(v)}
+        err = {k: v["error"] for k, v in r.items() if "error" in v}
+        fb = {k: v["fallback"] for k, v in r.items() if v.get("fallback")}
+        mism = [k for k, v in r.items() if "error" not in v and v.get("fallback") != v.get("fallback_sidecar")]
+        print(f"{role}: {len(r)} processes, {len(err)} errors, {len(fb)} keep F_R, {len(mism)} run/sidecar mismatches "
+              f"{mism[:10]}, {sum(not v.get('finite', True) for v in r.values())} non-finite")
+        for e, c in Counter(err.values()).most_common(8):
+            print(f"  error {c} x {e[:150]}")
+        by = defaultdict(list)
+        for k, v in sorted(fb.items()):
+            by[family(v)].append(k)
+        for f, ks in by.items():
+            print(f"  F_R kept, {f}: {len(ks)}: {' '.join(ks)}")
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[:1] == ["fetch"] and len(a) <= 2:
+        fetch(*a[1:])
+    elif a == ["summary"]:
+        summary()
+    else:
+        sys.exit(__doc__)

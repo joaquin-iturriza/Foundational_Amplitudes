@@ -1,7 +1,8 @@
 """data.target_physics_fg (fg_preproc, port of supriodubey/FM_Amp_branch_c 21fba5a0e, extended to catalog_v4): with
 the switch on, _physics_logF returns -ln F_g of tools/target_fg.py built on the run's own F_R; a process F_g does not
 define (no sidecar) keeps F_R; a sidecar whose legs come in another order than the event slots (catalog_v4's e+ e-)
-gives the same F_g as one in slot order; a run off F_R's catalogue settings is refused."""
+gives the same F_g as one in slot order; a run off F_R's catalogue settings is refused; the processes that keep F_R are
+listed (_fg_fallback, for data_stats.json and the results)."""
 import json
 import os
 import sys
@@ -37,6 +38,13 @@ def _exp(fg, **data):
 def test_no_sidecar_keeps_FR():
     p, a = _events(), np.full(4, 0.118)
     np.testing.assert_allclose(_exp(True)._physics_logF(NAME, p, alphas=a), _exp(False)._physics_logF(NAME, p, alphas=a))
+
+
+def test_fallback_listed():
+    e = _exp(True)
+    e.cfg.data.dataset = [NAME]
+    assert e._fg_fallback() == {NAME: f"{NAME}: no diagram sidecar"}
+    assert _exp(False)._fg_fallback() is None
 
 
 def test_settings_refused():
