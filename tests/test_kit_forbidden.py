@@ -176,3 +176,9 @@ if __name__ == "__main__":
         if k.startswith("test_"):
             v()
     print("ok")
+
+
+def test_catalog_v4_gg_hh_loop_not_twoloop():
+    """catalog_v4 v4_gg_hh_loop is a one-loop catalog process, not a two-loop pool; a real two-loop pool still is."""
+    assert not kf.unsourced("analysis/extrap_explain/data/x.json", '"v4_gg_hh_loop": %s' % W)
+    assert kf.unsourced("analysis/extrap_explain/data/x.json", '"gg_hh_lc": %s' % W)
