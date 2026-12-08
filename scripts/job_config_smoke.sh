@@ -28,7 +28,7 @@ skip = ("run_name", "exp_name", "run_dir")
 out = []
 if base:
     from run_trial import _rerooted_base_paths
-    out = ["--config-path", base, "--config-name", "config"] + _rerooted_base_paths(base)
+    out = ["--config-path", base, "--config-name", "config"] + _rerooted_base_paths(base) + ["++data.train_draw=seed"]   # D907, as run_trial
 pre = "++" if base else ""
 # ${PROJECT_DIR}, ${DATA_DIR}, ... are expanded here, as siteconf.resolve does for a sweep: Hydra would read them as
 # config interpolations and fail

@@ -545,6 +545,27 @@ def section7_seed_draw(tmp):
         assert c == set(range(50)), "train_draw=prefix is not the pool's first rows"
         print(f"section 7 (phase_space_on_pool={on_pool}): seed 7 and 8 share {len(a & b)} of 50 train rows; "
               f"val, test identical; prefix = rows 0-49")
+    # a new run built on a pre-D907 run's config.yaml (an ftmech-style base_config search, run_trial.build_command):
+    # the old file has no data.train_draw, which alone reads as prefix; the builder must make the new run draw by seed
+    sys.path.insert(0, os.path.join(ROOT, "sweep"))
+    from run_trial import build_command
+    base = os.path.join(tmp, "run_draw_s7_0_prefix")
+    c = yaml.safe_load(open(os.path.join(base, "config.yaml")))
+    c["data"].pop("train_draw", None)
+    yaml.safe_dump(c, open(os.path.join(base, "config.yaml"), "w"))
+    rows = []
+    for seed in (7, 8):
+        out = os.path.join(tmp, f"run_draw_base_s{seed}")
+        cmd = build_command({"paths": {"project_dir": ROOT}, "sweep_name": "base_draw", "base_config": base,
+                             "fixed_params": {"seed": seed, "plot": "false", "use_mlflow": "false"}},
+                            {}, out, 0, os.path.join(out, "result.json"), 5, increment_steps=5)
+        assert "++data.train_draw=seed" in cmd, "a base_config build does not set the seeded draw"
+        cmd = [x for x in cmd if x != "training.is_dyhpo_run=true"] + ["training.is_dyhpo_run=false"]
+        p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+        assert p.returncode == 0, p.stderr[-3000:]
+        rows.append(set(np.ravel(np.load(os.path.join(out, "preds_train.npz"))["pool_row"]).tolist()))
+    assert rows[0] != set(range(50)) and rows[0] != rows[1], "a base_config build trains on the pool's first rows"
+    print("section 7: a new run on a pre-D907 base config draws by its seed OK")
     print("section 7: seeded train draw (D907) OK")
 
 
