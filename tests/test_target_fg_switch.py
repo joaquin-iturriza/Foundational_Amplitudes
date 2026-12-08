@@ -66,6 +66,26 @@ def _sidecar(path, order):
     json.dump({"n_subprocesses": 1, "subprocesses": [{"external": ext, "diagrams": diagrams}]}, open(path, "w"))
 
 
+def test_loop_diagrams_left_out(tmp_path):
+    """a one-loop sidecar: F_g reads its Born trees only; with loop diagrams alone (loop-induced) F_g is undefined"""
+    a = tmp_path / "a.json"
+    _sidecar(a, [11, -11])
+    d = json.load(open(a))
+    loop = json.loads(json.dumps(d["subprocesses"][0]["diagrams"][0]))
+    loop["diagram_type"] = "loop"     # a gluon loop on the Z line: a vertex the SM table lacks, and no tree split
+    loop["edges"].append({"u": 4, "v": 5, "pdg": 82, "external": False})
+    slots = (11, -11, -13, 13)
+    tree = target_fg.load_process("t", registry_pdgs=slots, path=str(a))
+    d["subprocesses"][0]["diagrams"].append(loop)
+    json.dump(d, open(a, "w"))
+    both = target_fg.load_process("b", registry_pdgs=slots, path=str(a))
+    assert len(both["diagrams"]) == len(tree["diagrams"]) == 2
+    d["subprocesses"][0]["diagrams"] = [loop]
+    json.dump(d, open(a, "w"))
+    with pytest.raises(target_fg.NoFg, match="no tree diagram"):
+        target_fg.load_process("l", registry_pdgs=slots, path=str(a))
+
+
 def test_leg_order(tmp_path):
     p = _events()
     a, b = tmp_path / "a.json", tmp_path / "b.json"

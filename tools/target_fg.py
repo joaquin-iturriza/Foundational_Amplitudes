@@ -134,8 +134,8 @@ def vertex_log_c2(pdgs):
 
 
 class NoFg(AssertionError):
-    """F_g is not defined for this process: its sidecar holds diagrams the module does not read (loops with ghosts,
-    vertices outside the SM card, a colourless line between single coloured legs) or there is no sidecar."""
+    """F_g is not defined for this process: no tree diagram (loop-induced), tree diagrams the module does not read
+    (vertices outside the SM card, a colourless line between single coloured legs) or no sidecar."""
 
 
 def _slot_perm(name, ext, registry_pdgs):
@@ -171,7 +171,12 @@ def load_process(name, diagrams_dir=None, registry_pdgs=None, path=None):
     sign = np.array([-1.0 if st == "in" else 1.0 for _, _, st in ext])
     colourless_leg = np.isin(np.array([abs(p) for _, p, _ in ext]), list(COLOURLESS))
     diagrams = []
-    for dg in sp["diagrams"]:
+    # F_g sums the tree diagrams: a one-loop sidecar's loop diagrams are left out (a loop line splits nothing, so its
+    # momentum came out zero and its propagator at the clip), its Born trees kept; a loop-induced process has none
+    trees = [dg for dg in sp["diagrams"] if dg.get("diagram_type", "tree") != "loop"]
+    if not trees:
+        raise NoFg(f"{name}: no tree diagram (loop-induced)")
+    for dg in trees:
         nodes, edges = dg["nodes"], dg["edges"]
         adj = {i: [] for i in range(len(nodes))}
         for k, e in enumerate(edges):
