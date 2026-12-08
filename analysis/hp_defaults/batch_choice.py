@@ -110,6 +110,30 @@ def fit(p):
             "ci95": [[float(np.quantile(boot[:, j], q)) for q in (0.025, 0.975)] for j in range(3)]}
 
 
+def null_test(p, n_sim=20000):
+    """Wins of the smallest offered batch against the null that the best trial is any trial of its search (the
+    smallest then wins with its share of the search's trials): the expected count and the one-sided p."""
+    rng = np.random.default_rng(0)
+    w = np.array([r["tried"][str(r["choices"][0])] / r["n_trials"] for r in p])
+    sims = (rng.random((n_sim, len(p))) < w).sum(1)
+    obs = sum(r["smallest_wins"] for r in p)
+    return {"observed": int(obs), "expected": float(w.sum()), "p_one_sided": float((sims >= obs).mean())}
+
+
+def twins(R):
+    """Searches run twice on the same process, arm and D_train at 8000 and 16000 steps (names <x>16k<y> and <x><y>):
+    fixed epochs predicts B*(16000) = B*(8000)/2 (log10 ratio -0.30), a fixed batch predicts 0."""
+    by = {r["sweep"]: r for r in R}
+    pr = [(by[r["sweep"].replace("16k", "")], r) for r in R if "16k" in r["sweep"] and r["sweep"].replace("16k", "") in by]
+    lr = np.array([math.log10(b["best_batch"] / a["best_batch"]) for a, b in pr])
+    rng = np.random.default_rng(0)
+    bm = [rng.choice(lr, len(lr)).mean() for _ in range(5000)]
+    return {"n": len(pr), "same_winner": int((lr == 0).sum()), "factor_ge_16": int((abs(lr) >= math.log10(16) - 1e-9).sum()),
+            "log10_ratio_mean": float(lr.mean()), "log10_ratio_mean_ci95": [float(np.quantile(bm, q)) for q in (0.025, 0.975)],
+            "log10_ratio_median": float(np.median(lr)),
+            "pairs": [[a["sweep"], a["best_batch"], b["best_batch"]] for a, b in pr]}
+
+
 def summary(R):
     s = {"n": len(R), "by_setting": {}}
     for st in sorted({r["setting"] for r in R}):
@@ -134,7 +158,10 @@ def summary(R):
             "trials_median": float(np.median([r["n_trials"] for r in p])),
             "untried_choice_share": float(np.mean([v == 0 for r in p for v in r["tried"].values()])),
             "best_epochs_median": float(np.median(ep)), "best_epochs_q16_84": [float(np.quantile(ep, q)) for q in (0.16, 0.84)],
-            "fit_log10B_on_1_log10D_log10t": fit(p), "n_D_over_32768": sum(r["D_train"] > 32768 for r in p),
+            "fit_log10B_on_1_log10D_log10t": fit(p),
+            # how far DyHPO concentrated a search on one batch: the most-tried batch's share of its trials
+            "top_batch_trial_share_median": float(np.median([max(r["tried"].values()) / r["n_trials"] for r in p])),
+            "smallest_wins_vs_null": null_test(p), "n_D_over_32768": sum(r["D_train"] > 32768 for r in p),
             "cells": cell_out,
         }
     return s
@@ -188,8 +215,9 @@ def main():
     R, skipped = rows()
     s = summary(R)
     s["skipped"] = dict(skipped)
+    s["twins_8000_16000"] = twins(R)
     json.dump({"summary": s, "searches": R}, open(os.path.join(DATA, "batch_choice.json"), "w"), indent=1)
-    print(json.dumps({k: v for k, v in s.items() if k != "by_setting"}))
+    print(json.dumps({k: v for k, v in s.items() if k != "by_setting"}, default=str)[:1500])
     for st, v in s["by_setting"].items():
         print(st, json.dumps({k: x for k, x in v.items() if k != "cells"}))
         for c in v["cells"]:
