@@ -75083,6 +75083,15 @@ entries:
       a deterministic outcome of the 1.2% peak-lr difference (one run''s trajectory is set by its lr; an lr step of ~1% moves
       it to the other outcome). Figure figs/zng_rerun_identity.png. Arm B (loss) is the remaining test, held on Joaquin''s
       go.'
+  - at: '2026-12-08T13:50:35+00:00'
+    text: '2026-12-08. Step 32 read: the one-decade-up slim Z+4g extension (driver zng4_slim_lr_up rc 0, E22961; 24 trials,
+      22 observed, 2 diverged) is BRACKETED by the design''s rule: above the best (FA-jeanzay-32780be2, 3.42e-5 at lr 2.27e-2)
+      the trials give 5.70e-5 (3.21e-2), 9.59e-5 (4.55e-2), 1.02e-4 (7.39e-2), and 1.05e-1 / 1.48e-1 diverged (non-finite
+      gradients): four trials above 2.27e-2 that are >8.2e-5 or diverged (rule: two). The best did not move (not <1.43e-5),
+      so the scored best stays (median |ln ratio| 4.74e-4) and zng_collab_lnratio_prelim has no moved point (not redrawn).
+      Slim Z+4g is flat within 1.1x from 6.4e-3 to 2.3e-2. Redrawn: figs/zng_lr_search (6 added slim Z+4g points), figs/zng_lr_curves_slim
+      (new [70,240) lr bin; the 7.39e-2 curve spikes to 2.4e6 at step 27k and recovers to 1.0e-4; legend moved to Z+1g) @ab0e8823b,
+      data fe9305bcf.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
