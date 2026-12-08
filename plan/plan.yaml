@@ -95660,6 +95660,10 @@ entries:
   - decision: D856
     clause: guardrails
     done: ee84547da
+  findings:
+  - at: '2026-12-08T16:13:47+00:00'
+    text: 'plan ask now refuses asks on whether KIT two-loop data may be public while D901/D903 stand (2853ff4f5; tests/test_plan_ask_kit_public.py
+      replays the 2026-12-08 kit_benchmark ask). Keyword match: a differently worded ask could pass.'
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
