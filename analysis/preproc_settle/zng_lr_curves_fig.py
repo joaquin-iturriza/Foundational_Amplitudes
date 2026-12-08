@@ -22,8 +22,8 @@ D = os.path.join(HERE, "data")
 SEARCH = json.load(open(os.path.join(D, "kit_curves_zng123_search.json")))
 COLLAB = json.load(open(os.path.join(D, "kit_curves_zng4_search.json")))
 YLAB = r"$\langle(\ln|\mathcal{M}|^2_{\rm pred}-\ln|\mathcal{M}|^2_{\rm true})^2\rangle/\sigma^2_{\ln R}$"
-EDGES = [1.5e-4, 5e-4, 1.5e-3, 3e-3, 6e-3, 1.2e-2, 2.5e-2, 7e-2]   # peak-lr bins over the widened windows (D792)
-COLS = ["#0d0887", "#5302a3", "#8b0aa5", "#b83289", "#db5c68", "#f48849", "#c8a000"]
+EDGES = [1.5e-4, 5e-4, 1.5e-3, 3e-3, 6e-3, 1.2e-2, 2.5e-2, 7e-2, 2.4e-1]   # peak-lr bins over the widened windows (D792; last bin: the Z+4g slim decade up)
+COLS = ["#0d0887", "#5302a3", "#8b0aa5", "#b83289", "#db5c68", "#f48849", "#c8a000", "#6b4f00"]
 
 
 def fmt(v):
@@ -83,13 +83,13 @@ def draw(spec):
         ax.set_xlabel("training step")
         ax.set_ylabel(YLAB)
         ps.process_label(ax, rf"$q\bar q\to Z+{i + 1}g$", loc="upper right")
-        # the lr-bin keys of all four panels in Z+4g only (in Z+3g the legend grew the y range by 9 decades)
+        # the lr-bin keys of all four panels in one panel only (in Z+3g the legend grew the y range by 9 decades)
         keys = [a for arm, a in spec["arms"].items() if a.get("label")]
-        if i == 3 and keys:
+        if i == 0 and keys:   # Z+1g: its lower left is empty; in Z+4g a 2e6 spike (lr 7.4e-2) left no room (2026-12-08)
             for a in keys:
                 ax.plot([], [], **_style(ps, a))
-            ps.legend(ax, "lower left", ncol=3, fontsize=ps.LEGEND_MIN_PT, title=r"$10^3\eta_{\max}\in$", title_fontsize=ps.LEGEND_MIN_PT)   # 3 columns at the smallest font: taller legends grew the y range by 6-9 decades (2026-12-07)
-            ps.make_room(ax, max_growth=3.0)
+            ps.legend(ax, "lower left", ncol=4, fontsize=ps.LEGEND_MIN_PT, title=r"$10^3\eta_{\max}\in$", title_fontsize=ps.LEGEND_MIN_PT)   # 4 columns at the smallest font: taller legends grew the y range by 6-9 decades (2026-12-07; 8 bins in 3 columns pushed a tick off the canvas, 2026-12-08)
+            ps.make_room(ax, max_growth=2.0)
     ps.save(fig, os.path.join(ROOT, spec["out"]))
 
 
