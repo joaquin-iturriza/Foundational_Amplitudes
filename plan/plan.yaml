@@ -94290,6 +94290,13 @@ entries:
       35a7b549. Readout: mimic_measure.py fetch --tag _rw then draw --tag _rw (counts plain vs reweighted, side by side; step
       3''s replaced only after Joaquin''s reply); scaling_read. Part 1 figures sent to main: mimic_edge_bin_dc_ddx_zzz, mimic_binning_dc_ddx_zzz,
       mimic_binning_dc_gs_svtvtx (cold read PASS).'
+  - at: '2026-12-08T16:30:51+00:00'
+    text: '2026-12-08: step 9 read (reweighted step-3 rerun, FA-ccin2p3-89cac862 6078331f df83d642 1471aca3 d97e1ad6 5d321b3e,
+      data/mimic_measure_rw_<G>.json @689b92832, draw --tag _rw): counts barely move. Quantum numbers truth-like / undecided
+      / pretraining-like of 368: plain 181/171/16, reweighted 184/166/18; PDG ids 177/168/23 -> 172/180/16. Same outcome per
+      probe: QN 339/368, PID 331/368. Truth''s closest process changes on 87/368 (281 same); truth resolved 82 -> 77. One
+      loop stays the most pretraining-like (QN 5 -> 4 of 22, PID 3 -> 3). Figs mimic_share_v4_qn_rw, mimic_share_v4_pid_rw
+      beside the sent versions. Step 3''s counts replaced only after Joaquin replies (design).'
   step_waits_at:
     '9': '2026-12-08T14:57:38+00:00'
     '4': '2026-12-07T19:34:40+00:00'
