@@ -88218,6 +88218,56 @@ entries:
       measure moves (existing_cross seen-by-ours-only 0.54 vs 0.13; interp_read.json relabels QN 0.835 vs PDG ids 0.933, D
       +0.17 [0.10, 0.24], read); 3 seeds like the siblings (D633), and the bar is the 3-seed spread measured by this batch;
       HETEROSC; settled inputs and target R; smoke justified by D734 (GPU memory at the new width).'
+  - at: '2026-12-08T14:18:29+00:00'
+    question: 'D887 (''redone, use lloca''s best lr at the same size''): the catalogue comparison''s four pretraining cells
+      {catalog_v4, Daniel''s b-free catalogue} x {quantum numbers, PDG ids} redone on L-GATr slim at the large width (config/model/lgatr_slim_large.yaml,
+      1,546,714 params, D869), every cell at one fixed lr = LLoCa''s best at the same size: trial 1262 of the catalog_v4 LLoCa
+      search cov_v4_long_hpo8_cc_68224 (LLoCa num_heads 8, 1,610,453 params), training.lr 0.003649139 (runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262/config.yaml,
+      mirror of FA-ccin2p3-1a46f3e0). lr carry-over: trial 1262 ran batch 16384 x 68224 steps (10.2 epochs of catalog_v4);
+      these cells run batch 8192 x 134156 steps (10 epochs); its lr is used unscaled because D887 names it. Seeds 42, 43,
+      44 per cell = 12 runs (sweep/sweep_config_catcase_<cell>_large.yaml; chunks analysis/catalog_case/seed_chunks/catcase_<cell>_large_s<seed>.txt;
+      gen_catalog_case.py --large 0.003649139). First the D395/D734 GPU smoke, one job: catcase_large_smoke.txt = v4_qn and
+      dan_pid, 300 steps each on the exact chunk configs (memmap, batch 8192; validate_frac 0.1, 10 validations), through
+      sigma stage, evaluation and plots: GPU-memory fit of the new width and the s/iter (Finished-training line) for the wall
+      target. No separate profile job. The small-width lr search (steps 8/10) is superseded: nothing reads it once every cell
+      runs at D887''s lr; its local driver (pid 2167036, 11 trials in retry, ~96 GPU-h) must stop before the batch: my kill
+      was refused by the permission classifier, so it goes to the main session; step 10 dropped, step 8 rewritten to this
+      batch. Then step 11''s zero-shot reads (interp_read.py) on the 12 runs.'
+    prior: 'Small-width comparison (steps 8/10): lr searches catcase_<cell>_fullT on lgatr_slim 38k params; catalog_v4 QN
+      best lr 0.00838 at the window top (-2.233/-2.388/-2.438 at 0.00129/0.00419/0.00838); seed-42 zero-shot QN vs PDG ids
+      (interp_read.json): relabels 0.83/0.93, more legs 0.69/0.66, one loop 3.18/4.62. Trial 1262: par:v4_length (results.tex
+      2669), its lr at the top of its own window. The only runs at this width: the Z+ng lr searches (D747, D749; zng4_{lloca,slim}_lr_defaults):
+      best Z+4g lr 7.157e-3 LLoCa and 6.908e-3 slim at 52/104, the one measurement that LLoCa''s best lr carries to the large
+      slim (supports D887); slim ran 1.4-1.8x LLoCa''s step time there. Small slim at 8192 on V100: 139.2 ms (v4), 135.7 ms
+      (dan) (findings 2026-12-01T23:00/23:33). No large-width catcase run exists (searched plan show catalog_case, results.tex
+      ''lgatr_slim_large'', ''catcase'', ''large width''; site decisions ''slim'').'
+    measure: 'Unchanged: per held-out probe med|log(|M|^2_pred/|M|^2_true)| zero-shot (analysis/catalog_case/interp_read.py)
+      per group and catalogue, with delta plots and kinematic distributions (D613); val_loss_no_reg at the best checkpoint
+      beside it. Smoke: finite loss, every stage ends, no CUDA OOM; avg s/iter of its Finished-training line.'
+    check: 'existing_cross.json: on held-out processes only our catalogue saw, ours 0.13 vs Daniel''s 0.54; interp_read.json:
+      Daniel''s relabels QN 0.835 vs PDG ids 0.933, log10 ratio +0.17 [0.10, 0.24]: the measure moves with catalogue and embedding.'
+    fixed: 'Everything of the passed step-8 cells: the _large configs differ from sweep_config_catcase_<cell>.yaml only in
+      sweep_name and model (diff read): recipes (D646), inputs, target R, HETEROSC, MuonAdamW wd 0.01, cosine warmup 0.1 eta_min
+      1e-8, batch 8192, T 134156 (D710), memmap, encoder off (D709), eval subsamples; lr 0.003649139 in all four cells (D887).'
+    control: 'Cells against each other at identical lr, width, T and seeds: catalog_v4 vs Daniel''s at each embedding; QN
+      vs PDG ids at each catalogue.'
+    seeds: 42, 43, 44 per cell (D633), 12 runs
+    outcome: 'Comparison (step 8''s rule, feeds D629): catalog_v4 clearly better on every extrapolation type: YES switch;
+      clearly worse on any type, or level on all: NO; the bar is the 3-seed spread this batch measures. Smoke yes: both runs
+      end every stage with finite loss, rate read; no: CUDA OOM at 8192 -> repair keeping the setup (training.batch_accumulation
+      2, or a GPU-memory floor at submit), smoke rerun; other failures read from the log. Layout after the smoke: scripts/job_seed_batch.sh,
+      one chunk (one run) per job, --mem 40G (the small cells'' need on CC under memmap), 5 CPUs (CC V100 max); sites: CC
+      (holds both memmap caches); lxplus only where site run shows both caches and a clean checkout; Jean Zay out until step
+      9 (0.85 s/step memmap stalls). Wall per run = smoke s/iter x 134156 + 0.5 h, --hdr=--time with 20% room; over a site''s
+      wall cap -> a chained resume (scripts/job_kit_pretrain.sh pattern) designed before submission. GPU-h = 12 x wall; expected
+      from the priors: large slim ~3-6x the small 0.139 s/step on V100 -> ~15-30 h per run, ~180-360 V100 GPU-h (less on H100);
+      above 100 GPU-h the ask goes to Joaquin with the smoke''s number before the batch. Disk: a 38k-param run dir was 42
+      MB; at 1.55M ~0.2 GB per run x 12 = ~2.4 GB plus the reads'' per-event predictions ~2 GB, against CC /sps/lpnhe 90 GB
+      free (reviewer''s read 2026-12-08).'
+    sources: D887, D869, D633, D710, D646, D709, D629, D395, D734; CLAUDE.md GPU budget (100 GPU-h)
+    cells: 'catalogue: v4, dan; embedding: qn, pid; width: large (replaces the small-width runs of steps 8/10 under D887);
+      seed: 42, 43, 44'
+    dropped_by: D887
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
