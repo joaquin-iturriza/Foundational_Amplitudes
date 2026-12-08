@@ -81135,6 +81135,48 @@ entries:
       3: 3 seeds as D820 and Joaquin 2026-12-04, band = the cell''s seed max/min. Launch: the parent model_run0_best.pt.gz
       and the sidecar (403852 B) are present on Jean Zay. Check 5 searched propsrch, mask, sidecar, uuddg, ddbarg, widen,
       edge and extend in the entry and in site decisions (D792, D795, D820, D829, D830, D844), plus sec:uuddg-mse.'
+  - at: '2026-12-08T00:39:12+00:00'
+    question: 'Step 34 (step 42, D831 repair; Joaquin 2026-12-05 ''could you then try once training on mse fully, then doing
+      the sigma refit at the end?'', D831: both arms at every D_train, one run per cell): the D831 MSE-then-sigma reruns behind
+      uuddg_msefit/uuddg_mse figures and docs/results.tex sec:uuddg-mse 11073-11075 are reruns of the old NLL search bests;
+      mask_audit.py on Jean Zay (2026-12-08, login read) shows the five scratch ones (scrvbsrch d4..d8 trial_1271/1317/0904/0394/0565_rerunmse)
+      trained ''built propagator masks for 0/1'' and the five fine-tune ones 1/1. The NLL searches are now repaired (propsrch,
+      80/80 trials 1/1). Repair: rerun D831 as D831 defines it (each searched cell''s best trial rerun once on MSE, then the
+      sigma stage) on the ten propsrch seed-42 bests, so every MSE cell has the propagator input and is paired with the repaired
+      NLL cell it reruns.'
+    prior: 'D831 read (finding 2026-12-05T13:53, uuddg_read.py @2e70b2e67): MSE-then-sigma seed 42 against the HETEROSC 3-seed
+      median, scratch 0.556/0.383/0.0898/0.0277/0.0095 -> 0.342/0.281/0.0806/0.0484/0.0299, pretrained 0.657/0.288/0.0834/0.0248/0.0074
+      -> 0.516/0.216/0.0716/0.0436/0.0315 at 10^2..10^4 (MSE better at 10^2-10^3, 1.7-4.2x worse at 10^3.5-10^4); sec:uuddg-mse
+      11073-11075 quotes the 10^3.5/10^4 ratios 0.573/0.317 scratch, 0.569/0.236 fine-tuned. D837 MSE search (d4-d6, 18 runs)
+      is 1/1 throughout (mask audit 2026-12-08; seed 42 re-read FA-ccin2p3-7ece38dd), so it needs no repair. Step 33 (passed
+      2026-12-07 21:45) repaired the NLL searches: bests scratch trial_1352/1466/1871/1034/0990, fine-tune trial_0288/1936/0012/1465/0043
+      (sweeps_local summaries); no edge, no collapse (data/uuddg_collapse.json @a10619036). No earlier D831 rerun with masks
+      (grep rerunmse in plan and results.tex).'
+    measure: 'Per arm x D_train 10^2..10^4: test med|ln(|V_pred|/|V_true|)| of the MSE-then-sigma run (seed 42) on the 5000
+      test events (transfer_read.measures via uuddg_read.py read, arms scrvbmse/ftLvbmse re-pointed to the propsrch bests),
+      against the repaired NLL cell''s 3-seed median [min,max]; every training log must show ''built propagator masks for
+      1/1''.'
+    check: 'The input moves predictions on identical weights (step 33 check: trial_0956 step-0 val 2.446 with vs 1.060 without;
+      D837 MSE bests 0.80-1.12x between 0/1 and 1/1 reads), so the 0/1 scratch MSE cells are not the setup asked; the 1/1
+      fine-tune D831 runs reran old bests whose HPs were chosen without the input. Launch path as D831: scripts/job_rerun_trial.sh
+      -- runs/<sweep>/<best> - mse training.heterosc_mu_only=true training.heterosc_select=mu_mse (the D831/D837 MSE overrides,
+      sweep/gen_ltu_uuddg.sh:16; TF32 off by the script, D829), run dir <best>_rerunmse, in-job eval_delta to zz_delta. Rate
+      0.0806 s/step fp32 V100 (FA-jeanzay-a30f948b log:316): d4 2816 steps 3.8 min, d5 6.1, d6 10.7, d7/d8 21.5 min + ~5 min
+      start/eval; 10 jobs ~3.2 GPU-h on Jean Zay (run dirs and sidecar there). Disk 6.8 MB per run.'
+    fixed: Everything of each propsrch best's own config.yaml (recipe, V/B target, parent ltu_pre_vb_L22 for fine-tune, steps
+      2816/4576/8000/16000/16000, lr and batch of the best, seed 42, offshell_per_event and internal_mass_scalars on) except
+      the overrides job_rerun_trial.sh sets (run_dir, warm_start_idx=null, hydra.run.dir, is_dyhpo_run=false, plot=true, result_path,
+      allow_tf32=false) and the two MSE keys (heterosc_mu_only true, heterosc_select mu_mse), as D831.
+    control: The repaired NLL cell it reruns (propsrch best + seeds 43/44, same HPs, data, steps, masks 1/1); beside it the
+      earlier D831 runs as the version replaced.
+    seeds: '42 only, one run per cell (D831 ''once'', covers: one run per cell).'
+    outcome: 'A repair, not a mask test: the new MSE cells replace the D831 ones in uuddg_mse_curve and the MSE figures and
+      in sec:uuddg-mse 11073-11075; read with D831''s rule: NLL 3-seed median over MSE seed 42 against the NLL cell''s seed
+      max/min: above the band -> MSE better at that D_train, within -> none shown, below -> MSE worse. A conclusion that changes
+      reaches Joaquin as a question with the figure before any text changes. A run logging 0/1 or failing is not read; a failed
+      run is resubmitted after its log is read.'
+    sources: setup and one run per cell <- D831; MSE overrides <- D831 and D837 (sweep/gen_ltu_uuddg.sh:16); TF32 off <- D829;
+      band <- measured seed max/min (D820 design 2026-12-05 00:32); budget <- D844 (named work under 100 GPU-h).
   step_waits:
     '30': FA-jeanzay-70195895 (ltu_pre_vb_L22ddg parent, resubmitted at --time=20:00:00; replaces cancelled FA-jeanzay-6663c983)
     '33': detached drive uuddg_propsrch_drive2 (sweep/drive.py over the ten ltumk_shstd_*propsrch* searches, log ~/.local/share/ccorch/detached/20261207-224712_uuddg_propsrch_drive2.log;
