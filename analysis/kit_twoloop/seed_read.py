@@ -183,6 +183,26 @@ def _curve(r):
     return r["val_steps"], r["val_curve"]
 
 
+def _ylim(runs, upto_min, x0=200):
+    """A panel's y range: from the curves at step >= x0, either up to each run's kept checkpoint (its minimum) with
+    room above, so the rise after it runs off the top (upto_min), or over the whole run without isolated spikes (the
+    97th percentile or the last value, whichever is higher); the points beyond stay drawn, off the frame."""
+    lo, hi = np.inf, -np.inf
+    for r in runs:
+        x, y = map(np.asarray, _curve(r))
+        k, m = int(np.argmin(y)), x >= x0
+        lo = min(lo, y[k])
+        hi = max(hi, y[m & (x <= x[k])].max() if upto_min else max(np.percentile(y[m], 97), y[-1]))
+    pad = 0.08 * (hi - lo)   # src: plot margin (layout), not a KIT value
+    return [lo - pad, hi + (3 if upto_min else 1) * pad]
+
+
+def _logticks(v):   # 1-2-5 ticks inside the data's range, so a log axis under a decade labels more than one
+    lo, hi = min(v) / 1.15, max(v) * 1.15   # src: plot margin (layout), not a KIT value
+    return [m * 10 ** e for e in range(int(np.floor(np.log10(lo))), int(np.ceil(np.log10(hi))) + 1)
+            for m in (1, 2, 5) if lo <= m * 10 ** e <= hi]
+
+
 SHORT = {"scr": "scratch", "ftT": "tree", "ftTLL": "tree+1L+2L"}   # panel tags; the caption spells out each arm
 SEED_STYLE = {42: ("seed 42", "blue", "o"), 43: ("seed 43", "vermillion", "s"), 44: ("seed 44", "green", "^")}
 VAL = r"$\langle (y-\mu)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}+\mathrm{BCE}_{\rm sign}$"
@@ -199,23 +219,44 @@ def figs():
     # (1) validation curves of every seed of each cell whose 3 seeds span a factor >= 2 in med|ln|
     wide = [k for k, v in sorted(C.items()) if len(v) == 3 and max(v.values()) / min(v.values()) >= 2]
     recs, panels = [], []
+    off = []   # panels whose curves before step 200 lie above the range drawn
     for i, k in enumerate(wide):
         proc, arm, D = k
-        panels.append({"label": f"{lab[proc]}, {SHORT[arm]}, {D}"})
+        rs = [r for sd, r in sorted(B.get(k, {}).items())]
+        yl = _ylim(rs, upto_min=False)
+        panels.append({"label": f"{lab[proc]}, {SHORT[arm]}, $D_{{\\rm train}}={D}$", "ylim": yl})
+        if any(y > yl[1] for r in rs for x, y in zip(*_curve(r)) if x < 200):
+            off.append(f"{lab[proc]}, {SHORT[arm]}, D_train = {D}")
         for sd, r in sorted(B.get(k, {}).items()):
             for x, y in zip(*_curve(r)):
                 recs.append({"panel": i, "arm": f"s{sd}", "x": x, "y": y})
+            xs, ys = _curve(r)
+            recs.append({"panel": i, "arm": f"m{sd}", "x": xs[int(np.argmin(ys))], "y": float(np.min(ys))})
     arms = {f"s{sd}": {"label": l, "color": c, "marker": None, "line": "-"} for sd, (l, c, m) in SEED_STYLE.items()}
+    arms.update({f"m{sd}": {"label": None, "color": c, "marker": "v", "line": ""} for sd, (l, c, m) in SEED_STYLE.items()})
+    arms["key_min"] = {"label": "kept checkpoint", "color": "black", "marker": "v", "line": "", "key": True}
+    cap = ("Validation loss against training step, one panel per process, arm and training-set size D_train whose three "
+           "seeds end a factor 2 or more apart in the median of |ln(|M|^2_pred/|M|^2_true)| on KIT's bulk test events. "
+           "Arms: \"scratch\" = trained on the target's two-loop events only; \"tree\" = fine-tuned from a model "
+           "pretrained on 22 tree-level datasets; \"tree+1L+2L\" = fine-tuned from a model pretrained on those, 7 "
+           "one-loop datasets and the other three KIT two-loop sets. Legend: \"seed 42\", \"seed 43\", \"seed 44\" = "
+           "three trainings at the same hyperparameters; \"kept checkpoint\" (triangle) = each run's lowest validation "
+           "point, the model that is scored. Every seed trains on the same D_train events. y axis: "
+           "<(y-mu)^2/2sigma^2 + ln sigma>_val + BCE_sign, with y the standardized target, mu and sigma the network's "
+           "predicted mean and width and BCE_sign the sign classifier's cross-entropy. Each panel's y range covers the "
+           "curves from step 200 on; isolated spikes run off the top"
+           + (" (in " + "; ".join(off) + " also the start of training)." if off else "."))
     spec = {"kind": "panels", "out": os.path.join(OUT, "wide_val_curves"), "records": recs, "arms": arms,
             "panels": panels, "ncols": 2, "sharey": False, "xlabel": "training step", "ylabel": VAL,
-            "yscale": "symlog", "ylinthresh": 10, "legend": "upper right", "panel_loc": "lower left"}
-    s._draw(spec, spec["out"])
+            "yscale": "linear", "legend": "upper right", "panel_loc": "lower left"}
+    s._draw(spec, spec["out"], cap)
     print("WIDE_CELLS " + json.dumps([list(k) for k in wide]))
     # (2) u u~ g g: every trial of both searches, lr against the search objective (left) and med|ln| (right)
     import yaml
     recs, panels = [], []
     BLAB = ["$B_{\\min}$", "$4B_{\\min}$", "$16B_{\\min}$", "$64B_{\\min}$"]
     Ds = [1000, 3162, 10000, 90000]
+    BMIN = []
     for i, D in enumerate(Ds):
         panels += [{"label": f"$D_{{\\rm train}}={D}$", "ylabel": VAL},
                    {"label": f"$D_{{\\rm train}}={D}$", "ylabel": s.YLAB["med_abs_ln"], "yscale": "log"}]
@@ -228,8 +269,12 @@ def figs():
                     k = ch.index(int(r["batch"]))
                     recs.append({"panel": 2 * i, "arm": f"{arm}_b{k}", "x": float(r["lr"]), "y": r["val_loss"]})
                     recs.append({"panel": 2 * i + 1, "arm": f"{arm}_b{k}", "x": float(r["lr"]), "y": r["q_abs_ln"][1]})
+            if arm == "scr":
+                BMIN.append((D, ch))
             print("WINDOW " + json.dumps({"D": D, "arm": arm, "lr": [sp["training.lr"]["low"], sp["training.lr"]["high"]],
                                           "batch": ch}))
+    for i in range(len(Ds)):
+        panels[2 * i + 1]["yticks"] = _logticks([r["y"] for r in recs if r["panel"] == 2 * i + 1])
     short = {"scr": "scratch", "ftT": "tree parent"}
     # colour = arm, marker = batch: drawn per (arm, batch) without labels, named by key-only legend entries
     arms = {f"{a}_b{k}": {"label": None, "color": s.ARMS[a]["color"], "marker": "osD^"[k], "line": "",
@@ -242,20 +287,45 @@ def figs():
     spec = {"kind": "panels", "out": os.path.join(OUT, "uugg_trials_lr"), "records": recs, "arms": arms,
             "panels": panels, "ncols": 2, "sharey": False, "xscale": "log", "yscale": "linear",
             "xlabel": r"$\eta$", "legend": "upper left", "legend_panel": 7, "panel_loc": "lower right"}
-    s._draw(spec, spec["out"])
+    cap = ("Left column: validation loss <(y-mu)^2/2sigma^2 + ln sigma>_val + BCE_sign at the kept checkpoint against "
+           "learning rate eta; right column: median of |ln(|M|^2_pred/|M|^2_true)| on KIT's bulk test events against "
+           "eta; one row per training-set size D_train = 1000, 3162, 10000, 90000, for e+e- -> u u~ g g (leading "
+           "colour, two-loop). Each point is one trial of the 8-trial hyperparameter search of its arm. Legend: "
+           "\"scratch\" (open grey) = trained on the two-loop events only; \"tree parent\" (filled blue) = fine-tuned "
+           "from a model pretrained on 22 tree-level datasets; the marker is the batch size B, \"B = B_min\", "
+           "\"B = 4B_min\", \"B = 16B_min\", \"B = 64B_min\", with B_min the smallest batch offered at that D_train ("
+           + ", ".join(f"{B[0]} at {D}" for D, B in BMIN) + "). y is the standardized target, mu and sigma the "
+           "network's predicted mean and width, BCE_sign the sign classifier's cross-entropy. The fine-tune keeps its "
+           "parent's standardization of y, so the left column compares trials within an arm only; the right column "
+           "compares across arms.")
+    s._draw(spec, spec["out"], cap)
     # (3) u u~ g g: validation curves of the best trial's seeds, scratch beside the tree-parent fine-tune
     recs, panels = [], []
     for i, D in enumerate([3162, 10000, 90000]):
         for j, arm in enumerate(("scr", "ftT")):
-            panels.append({"label": f"{SHORT[arm]}, $D_{{\\rm train}}={D}$"})
+            panels.append({"label": f"{SHORT[arm]}, $D_{{\\rm train}}={D}$",
+                           "ylim": _ylim(list(B.get(("uugg", arm, D), {}).values()), upto_min=True)})
             for sd, r in sorted(B.get(("uugg", arm, D), {}).items()):
                 for x, y in zip(*_curve(r)):
                     recs.append({"panel": 2 * i + j, "arm": f"s{sd}", "x": x, "y": y})
+                xs, ys = _curve(r)   # the kept checkpoint: the run's lowest validation point
+                recs.append({"panel": 2 * i + j, "arm": f"m{sd}", "x": xs[int(np.argmin(ys))], "y": float(np.min(ys))})
     arms = {f"s{sd}": {"label": l, "color": c, "marker": None, "line": "-"} for sd, (l, c, m) in SEED_STYLE.items()}
+    arms.update({f"m{sd}": {"label": None, "color": c, "marker": "v", "line": ""} for sd, (l, c, m) in SEED_STYLE.items()})
+    arms["key_min"] = {"label": "kept checkpoint", "color": "black", "marker": "v", "line": "", "key": True}
     spec = {"kind": "panels", "out": os.path.join(OUT, "uugg_val_curves"), "records": recs, "arms": arms,
             "panels": panels, "ncols": 2, "sharey": False, "xlabel": "training step", "ylabel": VAL,
-            "yscale": "symlog", "ylinthresh": 10, "legend": "upper right", "panel_loc": "lower left"}
-    s._draw(spec, spec["out"])
+            "yscale": "linear", "legend": "upper right", "legend_panel": 4, "panel_loc": "lower left"}
+    cap = ("Validation loss <(y-mu)^2/2sigma^2 + ln sigma>_val + BCE_sign against training step for e+e- -> u u~ g g "
+           "(leading colour, two-loop), at training-set size D_train = 3162 (top), 10000 (middle) and 90000 (bottom); "
+           "left \"scratch\" = trained on the two-loop events only, right \"tree\" = fine-tuned from a model "
+           "pretrained on 22 tree-level datasets, each at its own search's best learning rate and batch size. Legend: "
+           "\"seed 42\", \"seed 43\", \"seed 44\" = three trainings at the same hyperparameters; \"kept checkpoint\" "
+           "(triangle) = each run's lowest validation point, the model that is scored. Every seed trains on the same "
+           "D_train events. y is the standardized target, mu and sigma the network's predicted mean and width, "
+           "BCE_sign the sign classifier's cross-entropy. Each panel's y range ends a little above the curves' "
+           "level before their kept checkpoint; the late rise after it runs off the top.")
+    s._draw(spec, spec["out"], cap)
 
 
 if __name__ == "__main__":
