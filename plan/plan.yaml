@@ -75200,11 +75200,7 @@ entries:
   - D840
   - D841
   - D844
-  next:
-    30: 'Step 40 (D844): a parent that has seen the soft-gluon one-loop structure on a cheaper process: ltu_pre_vb_L22 plus
-      one-loop e+e- -> d d~ g (QCD virtual, V/B) [generation design first: pool entry, probe, 50000/5000/5000], fine-tuned
-      on MSE to u u~ -> d d~ g at D_train 10^2..10^3 against the L22 fine-tune and scratch; tests whether the missing real-emission
-      region (35% of test events below the 2->2 pools'' smallest invariant, 94% of sum|V|) is why nothing transfers'
+  next: null
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -81335,8 +81331,7 @@ entries:
       and parent path (git show HEAD, diffed); control kept as run (step 31 closed, mask audit 1/1); 3 seeds per Joaquin 2026-12-04;
       ~9 GPU-h under D844; start check eval_delta rel 1e-3. Check 5 searched: L22ddg, ftLddg, ee_ddg_nlo in docs/results.tex
       (none), sweeps_local (no *ddg* sweep), plan show, site decisions (D844 only).'
-  step_waits:
-    '30': FA-jeanzay-7945fd0c FA-jeanzay-390d1280 FA-jeanzay-b739a2de FA-jeanzay-c8fa7456 FA-jeanzay-cf2f7b06
+  step_waits: {}
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -83576,14 +83571,6 @@ entries:
       by: a2c75cb206b4fb98f
     checked_by: a072882ee05cf374e
     checked_at: '2026-12-04T11:59:42+00:00'
-  step_why:
-    30:
-      feeds: 'D844: why nothing transfers'
-      if:
-      - 'transfers (fine-tune beyond band better than scratch at 10^2 or 10^2.5): the cause is the parent''s missing 2->3
-        soft/collinear region; the cheap-process transfer works once that region is in the pretraining'
-      - 'still level with scratch: the missing region is not the (only) cause; look at the target (V/B against (V/B)/K of
-        loop_r, D828)'
   links:
   - decision: D702
     clause: 'loop_transfer_uudd: Michael Kraemer''s setup (backups/mk_loop_targets/mk_storyline_2026-12-01.txt)'
