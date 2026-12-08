@@ -123,14 +123,14 @@ def test_sendmessage_big_owner_note(tmp_path):
     """2026-12-07: owner a27de999f4f4fe273 at 230k was resumed with new work and closed after one call."""
     import yaml
     (tmp_path / "plan.yaml").write_text(yaml.safe_dump({"entries": [
-        {"id": "big", "status": "running", "owner": {"agent": "abig", "state": "stopped", "context": 230000}},
+        {"id": "big", "status": "running", "owner": {"agent": "abig", "state": "stopped", "context": 330000}},
         {"id": "small", "status": "running", "owner": {"agent": "asmall", "state": "stopped", "context": 100000}}]}))
     run = lambda to: subprocess.run([sys.executable, HOOK], input=json.dumps(
         {"tool_name": "SendMessage", "tool_input": {"to": to, "message": "new work"}}), capture_output=True, text=True,
         env=dict(os.environ, PLAN_TEST="1", PLAN_ROOT=str(tmp_path), PLAN_FILE=str(tmp_path / "plan.yaml"),
                  CLAUDE_PROJECT_DIR=ROOT))
     r = run("abig")
-    assert r.returncode == 0 and "owner abig is at 230k context" in r.stdout and "plan brief big" in r.stdout, r.stdout
+    assert r.returncode == 0 and "owner abig is at 330k context" in r.stdout and "plan brief big" in r.stdout, r.stdout
     r = run("asmall")
     assert r.returncode == 0 and r.stdout == "", r.stdout
 
