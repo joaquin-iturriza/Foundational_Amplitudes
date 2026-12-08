@@ -81383,8 +81383,7 @@ entries:
       TF32 off <- D829; edge widening <- D791/D792; budget <- D844 (named work under 100 GPU-h): parent ~3.4 GPU-h (L22ddg
       64000 steps 3.41 h V100) + 24 trials and 6 reruns at <= 0.3 h (D837/step-40 msesrch on JZ) <= 9 GPU-h + evals ~0.5 =
       ~13 GPU-h'
-  step_waits:
-    '31': 'a new owner: closed at the main session''s 200k context limit with this step ready to design (hand-off 2026-12-08)'
+  step_waits: {}
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -83278,7 +83277,6 @@ entries:
     '30': '2026-12-08T05:29:01+00:00'
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
-    '31': '2026-12-08T06:19:10+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
