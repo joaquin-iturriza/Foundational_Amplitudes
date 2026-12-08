@@ -93375,6 +93375,9 @@ entries:
       16 (4.3%); PDG ids 177 / 168 / 23 (6.3%). One loop stands out: QN 3 / 14 / 5 of 22, PID 3 / 16 / 3. Handed to the main
       session. Example distributions (truth, prediction, P_pred along the most separating observable) for v4_gg_zh_loop, v4_epem_avevexzz,
       dc_gs_svtvtx, dc_ddx_zzz: CC CPU job ccj_6987c52f1dc0 (66301970), code 20e2c6dbc.'
+    deferred:
+      why: goes to him with the redrawn figures after their cold read
+      at: '2026-12-08T12:54:53+00:00'
   - at: '2026-12-08T12:54:00+00:00'
     text: '2026-12-08: example distributions, quantum-numbers network (mimic_measure.py examples @0d63b98cc, data/mimic_examples.json
       from CC ccj_6987c52f1dc0, figs/mimic_example_<probe>): profile of ln(|M|^2 s^(n-2)) in 20 equal-population bins of the
