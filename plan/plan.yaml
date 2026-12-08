@@ -82971,6 +82971,20 @@ entries:
       dd80a2d7e, test tests/test_plot_tool.py::test_truepred_xscale_log); uuddg_read figures() delta plots now |Delta| log
       bins (D872, 701066db8) with room instead of fit_top (aaf196725: plot.py _fit_top left a 4-arm legend on the peak, not
       fixed in plot.py).'
+  - at: '2026-12-08T02:29:12+00:00'
+    text: '2026-12-08 ~04:30 CET (owner a7d6563cf9e5379cf), step 30 stage B. Parent ltu_pre_vb_L22ddg FA-jeanzay-70195895
+      (a427251667, V100, TF32 off, 64000 steps 3.41 h, masks 6/6 log:61) read with uuddg_zeroshot.py parent runs/ltu_pre_vb_L22ddg/trial_0000
+      jeanzay _L22ddg @cbe7dc9fe (data/uuddg_parent_L22ddg.json @06d4a7c5c, figs_uuddg/uuddg_parent_nll_L22ddg): five pools
+      at their NLL minimum at the last validation (-8.358/-6.647/-8.402/-8.090/-8.429); ee_ddg_nlo minimum -5.003 at step
+      54400, ends -4.952 (+0.051, mild late overfit). Post-sigma test med|ln(|pred|/|true|)|: ee_uu 8.1e-5, uubar_ddbar 4.0e-4,
+      ZZ 8.4e-5, uubar_ttbar 1.1e-4, gg_ttbar 7.3e-5, ee_ddg 2.4e-3. Stage-B design PASSED (design-reviewer: +0.051 real but
+      too small to move the outcome; result must show the ee_ddg curve with the rise stated, a NO names it as a caveat). Parent
+      copied JZ->CC (site copy, 37 files). Drive uuddg_ftLddg_drive (pid 1474814, log ~/.local/share/ccorch/detached/20261208-032734_uuddg_ftLddg_drive.log):
+      3 searches d4-d6 x 8 trials, site pick all Jean Zay ~0.3 h each, target 1 h. No L22 control rerun: the D837 control''s
+      code path unchanged since 43e088f930 (20 commits: default-off keys, a comment, a new config, the sidecar refusal), same
+      site class. Old 3-seed uuddg_nll5_kin_* figures: not in results.tex nor .claude/.sent_figs, not redrawn. On the drive''s
+      end: seed 43/44 reruns of each best (job_rerun_trial.sh), start check (job_eval_delta.sh --zero-shot on one trial per
+      cell, all trials'' step-0 equal), mask audit 1/1, then uuddg_read.py with arm ftLddgvbmsesrch.'
   handoff:
     state: '2026-12-07 ~23:25 CET (owner ad22afd488ffd8b80). (1) Step 31 (step-0 mismatch) CLOSED: masked zero-shot FA-ccin2p3-fd99d5f0
       log:29 masks 1/1, log:210 val_loss_rebuilt 2.4462732 = trial_0956''s logged 2.446273. (2) Masked re-read of the D837
