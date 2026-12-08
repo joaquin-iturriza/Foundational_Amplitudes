@@ -202,8 +202,25 @@ def ft_u2_cells():
                   f"data.target_loop_subtract=U2, fine_tune.target_switch=vbsu and its whole test")
 
 
+def ft_batch_cells():
+    """Tree-parent u u~ g g fine-tune searched again at D = 3162 and 10000 with the batch choices cut to the two
+    smallest (seed_read.py @97f7c7398: its first search never tried B_min there; plan kit_twoloop_data, Joaquin
+    2026-12-08 "might be bad HPs?"): the cell's own config, only the batch choices, the name and the DyHPO seed changed."""
+    for D in (3162, 10000):
+        src = f"ho2_ftT_uugg_n{D}"
+        c = load(src)
+        b = next(x for x in c["search_space"] if x["name"] == "training.batchsize")
+        b["choices"] = sorted(b["choices"], key=int)[:2]
+        c["dyhpo"]["seed"] = int(c["dyhpo"]["seed"]) + 1   # a fresh draw of the start-up trials
+        write(f"ho2_ftTb_uugg_n{D}", c, f"kit_twoloop_data ftTb on kit_ho_ee_uugg__vb2, D = {D}: {src} with the batch "
+              f"choices cut to {b['choices']}")
+
+
 if __name__ == "__main__":
     import sys
+    if sys.argv[1:] == ["ftb"]:
+        ft_batch_cells()
+        sys.exit()
     if sys.argv[1:] == ["u2"]:
         u2_cells()
         sys.exit()

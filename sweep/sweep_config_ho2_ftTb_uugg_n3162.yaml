@@ -1,0 +1,104 @@
+# kit_twoloop_data ftTb on kit_ho_ee_uugg__vb2, D = 3162: ho2_ftT_uugg_n3162 with the batch choices cut to ['24', '98']
+# Written by sweep/gen_ho2.py.
+cluster:
+  scheduler: slurm
+  auto_submit: false
+  request_gpus: 1
+  mem: 8G
+  cpus_per_task: 4
+  chain_width: 2
+  time: 00:40:00
+paths: null
+sweep_name: ho2_ftTb_uugg_n3162
+n_trials: 8
+dyhpo:
+  n_candidates: 200
+  seed: 929785958
+  n_startup: 3
+  total_budget: 10000
+fidelity_schedule:
+  t_steps:
+  - 16000
+fixed_params:
+  data.source: recipes
+  data.require_cache: 'false'
+  data.eval_subsample: 10000
+  data.phase_space_on_pool: 'true'
+  data.preprocess_per_dataset: 'true'
+  data.signedlog_quantile: 0.01
+  data.seed: 42
+  data.use_PIDs: 'false'
+  data.spin_onehot: 'true'
+  data.color_onehot: 'true'
+  data.prop_is_massless: 'true'
+  data.standardize_props: 'true'
+  data.generation_onehot: 'true'
+  data.generation_feature: 'true'
+  data.mass_from_momenta: 'false'
+  data.coupling_scalars: 'true'
+  data.internal_mass_scalars: 'true'
+  data.offshell_per_event: 'true'
+  data.target_physics_factor: 'true'
+  data.target_physics_orders: 'true'
+  data.target_physics_antenna: 'true'
+  data.target_physics_dim_only: 'true'
+  data.target_physics_iden: 'true'
+  data.target_propagators: 'false'
+  data.target_propagator_tchannel: 'false'
+  data.target_propagator_tchannel_max_final: 2
+  data.internal_mass_pdgs: '[23,6,25,24]'
+  model: lgatr_slim
+  model.net.num_blocks: 8
+  seed: 42
+  training.batchsize: 16384
+  evaluation.batchsize: 16384
+  evaluation.train_subsample: 2000
+  training.loss: HETEROSC
+  training.loss_aggregation: mean
+  training.sign_head: 'true'
+  training.val_aggregation: geometric_mean
+  training.regularization: L2
+  training.scheduler: CosineAnnealingLR
+  training.get_ID: 'false'
+  training.save_intermediate: 'false'
+  training.validate_frac: '0.01'
+  training.es_load_best_model: 'true'
+  training.dtype: float32
+  plot: 'true'
+  use_mlflow: 'false'
+  training.optimizer: MuonAdamW
+  training.cosanneal_warmup_frac: 0.1
+  training.muon_weight_decay: 0.01
+  training.cosanneal_eta_min: 1.0e-08
+  training.regularization_lambda: 1.0e-08
+  ema: 'false'
+  fine_tune.layer_decay: 0.9
+  data.target_physics_dim_ref: shat
+  data.target_over_born: 'true'
+  data.target_over_born_tree_r: 'true'
+  data.target_over_born_on_r: '[ee_uu_nlo]'
+  data.processes_file: ${PROJECT_DIR}/recipes/ho2_probe_uugg.yaml
+  data.train_subsample: 3162
+  fine_tune.lr_scale: 1.0
+  fine_tune.pretrained_path: ${PROJECT_DIR}/runs/ho2_pre_T/trial_0000_r1/models/model_run0_best.pt
+  fine_tune.target_stats: parent_shared
+  fine_tune.target_switch: vb
+  fine_tune.offshell_stats: parent
+range_extension:
+  enabled: false
+search_space:
+- name: training.lr
+  type: float_log
+  low: 0.0003941
+  high: 0.03941
+- name: training.batchsize
+  type: categorical
+  choices:
+  - '24'
+  - '98'
+lr_law:
+  setting: fine-tune
+  d_train: 3162
+  applied:
+  - 0.0003941
+  - 0.03941
