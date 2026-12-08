@@ -93458,6 +93458,9 @@ entries:
   - text: Find the closest true_target vs true_pretraining match, and the closest pred_target vs true_pretraining match
     said_at: 2026-12-07T17:22
     at: '2026-12-08T10:33:58+00:00'
+  - text: I have no idea how to read the other figures you sent, this is incomprehensible
+    said_at: 2026-12-08T12:37
+    at: '2026-12-08T12:38:26+00:00'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
