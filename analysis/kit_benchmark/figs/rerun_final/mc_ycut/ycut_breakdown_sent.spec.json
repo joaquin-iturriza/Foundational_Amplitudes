@@ -1,0 +1,193 @@
+{
+ "kind": "metric",
+ "out": "analysis/kit_benchmark/figs/rerun_final/mc_ycut/ycut_breakdown_sent",
+ "records": [
+  {
+   "arm": "m",
+   "x": 0,
+   "y": 0.9991875181246735,
+   "yerr": 0.0007672906972607349
+  },
+  {
+   "arm": "m",
+   "x": 1,
+   "y": 0.8243167850883063,
+   "yerr": 0.0018256858015965694
+  },
+  {
+   "arm": "m",
+   "x": 2,
+   "y": 0.6541728863520955,
+   "yerr": 0.0016520870306637556
+  },
+  {
+   "arm": "m",
+   "x": 3,
+   "y": 0.31861383139299576,
+   "yerr": 0.0032601844312225236
+  },
+  {
+   "arm": "m",
+   "x": 4,
+   "y": 0.20573955616279102,
+   "yerr": 0.0019252490095513798
+  },
+  {
+   "arm": "m",
+   "x": 5,
+   "y": 0.18862515188739043,
+   "yerr": 0.0016218549376263683
+  },
+  {
+   "arm": "m",
+   "x": 6,
+   "y": 0.17801726325686842,
+   "yerr": 0.0018008254921340458
+  },
+  {
+   "arm": "m",
+   "x": 7,
+   "y": 0.3904307944683341,
+   "yerr": 0.010291984235616782
+  },
+  {
+   "arm": "k",
+   "x": 1.2,
+   "y": 0.775,
+   "yerr": 0.075
+  },
+  {
+   "arm": "k",
+   "x": 2.2,
+   "y": 0.775,
+   "yerr": 0.075
+  },
+  {
+   "arm": "k",
+   "x": 3.2,
+   "y": 0.48,
+   "yerr": 0
+  },
+  {
+   "arm": "k",
+   "x": 4.2,
+   "y": 0.13,
+   "yerr": 0
+  },
+  {
+   "arm": "k",
+   "x": 5.2,
+   "y": 0.2,
+   "yerr": 0
+  },
+  {
+   "arm": "m",
+   "x": 0,
+   "y": -2.1002656477188836e-05,
+   "lower": true
+  },
+  {
+   "arm": "m",
+   "x": 1,
+   "y": -0.025639208384212575,
+   "lower": true
+  },
+  {
+   "arm": "m",
+   "x": 2,
+   "y": -0.11547513151817179,
+   "lower": true
+  },
+  {
+   "arm": "m",
+   "x": 3,
+   "y": -0.04245717216590243,
+   "lower": true
+  },
+  {
+   "arm": "m",
+   "x": 4,
+   "y": -0.15283159460315576,
+   "lower": true
+  },
+  {
+   "arm": "m",
+   "x": 5,
+   "y": -0.10412373425829118,
+   "lower": true
+  },
+  {
+   "arm": "m",
+   "x": 6,
+   "y": -0.07692936433178969,
+   "lower": true
+  },
+  {
+   "arm": "m",
+   "x": 7,
+   "y": -0.010758896477633903,
+   "lower": true
+  }
+ ],
+ "arms": {
+  "m": {
+   "label": "our MadEvent sample",
+   "color": "orange",
+   "marker": "D",
+   "line": ""
+  },
+  "k": {
+   "label": "KIT's numbers",
+   "color": "orange",
+   "marker": "D",
+   "open": true,
+   "line": ""
+  }
+ },
+ "xscale": "linear",
+ "yscale": "linear",
+ "xticks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "xticklabels": [
+  "bulk",
+  "$c$",
+  "$s$",
+  "$cc$",
+  "$sc$",
+  "$ccc$",
+  "$ss$",
+  "other"
+ ],
+ "xlabel": "unresolved pairs ($s_{ij}/s<0.01$)",
+ "ylabel": "$\\hat\\sigma_c/\\sigma_c$",
+ "lower": {
+  "ylabel": "$\\frac{\\sigma_c}{\\sigma}\\left(\\frac{\\hat\\sigma_c}{\\sigma_c}-1\\right)$",
+  "ylim": [
+   -0.19,
+   0.02
+  ]
+ },
+ "process": "$e^+e^-\\to u\\bar ugg$",
+ "process_loc": "upper right",
+ "legend": "lower left",
+ "hline": {
+  "y": 1,
+  "label": null
+ },
+ "xlim": [
+  -0.6,
+  7.6
+ ],
+ "ylim": [
+  0,
+  1.35
+ ]
+}
