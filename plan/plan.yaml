@@ -41742,6 +41742,12 @@ entries:
       MLP has no t tbar predictions); commits 11ede72e6 + next; captions in its message to the owner (transcript agent-afa3b7435068f7b50.jsonl).
       All ten _med figures now fixed; next: fresh cold read of each changed figure, re-check by reviewer a3c89658c610c918d,
       then the batch to the main session.'
+  - at: '2026-12-08T10:11:21+00:00'
+    text: '2026-12-08 D878/D879: plan of sections and figures (scratchpad draft_plan_1208.txt); draft unpacked at ~/drafts/fm_amplitudes_2026-12-08
+      (git; first commit his zip). Provenance of his 17 attachments by thumbnail match: 7-10 analysis/loop_r/figs/m16(_s)_med_vs_D_*;
+      11-12 backups/kit_figs_prev_mlpmaitre/tt_loopr (current rerun_final/tt_loopr adds MLP and Maitre); 13-14 loop_transfer_uudd
+      uuddg_srch_curve_v1, uuddg_nll5s42_delta_d8_v1 (both since redrawn); 15-16 rerun_final/ft_tt_vbsu; 17-18 loop_r m13_med_vs_D/m13_shat10
+      uubar_ddbar; 19-23 kit_twoloop scratch_read delta_* (rebuilt-truth versions) and kin1_ggtt_D2000.'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
