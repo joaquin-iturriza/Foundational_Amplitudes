@@ -81291,7 +81291,7 @@ entries:
       ~9 GPU-h under D844; start check eval_delta rel 1e-3. Check 5 searched: L22ddg, ftLddg, ee_ddg_nlo in docs/results.tex
       (none), sweeps_local (no *ddg* sweep), plan show, site decisions (D844 only).'
   step_waits:
-    '30': FA-jeanzay-b76dd8d5 FA-jeanzay-f0eec295 FA-jeanzay-b132da7c FA-jeanzay-ef186324 FA-jeanzay-1fd884e2 FA-jeanzay-1c1c8da4
+    '30': FA-jeanzay-13476589 FA-jeanzay-9ed74f73 and detach uuddg_msesrch_d6_widen
     '31': FA-jeanzay-13476589 FA-jeanzay-9ed74f73
     '32': detach uuddg_msesrch_d6_widen
   targets:
@@ -83123,7 +83123,7 @@ entries:
     '37': '2026-12-05T16:25:39+00:00'
     '1': '2026-12-05T18:12:40+00:00'
     '33': '2026-12-08T00:41:11+00:00'
-    '30': '2026-12-08T04:25:50+00:00'
+    '30': '2026-12-08T05:02:34+00:00'
     '31': '2026-12-08T05:02:32+00:00'
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
