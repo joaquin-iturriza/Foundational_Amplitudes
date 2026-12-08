@@ -84799,11 +84799,6 @@ entries:
       validation interval (0.41 s/step, sstat MaxRSS 40.05 of 41.25 GB, 94.9 GB read/h); find the cause (page-cache eviction
       of the 15 GB cache vs the memory request) with one CPU-side read of a Jean Zay job''s memory and reads, fix it in drive.py
       or sites, then put jeanzay back in the driver''s --sites'
-    10: 'Re-bracket the lr search of step 8: catalog_v4 quantum numbers is best at lr 0.00838 next to the window''s top 0.00868
-      (= 9c, D696), loss monotone in lr (-2.233, -2.388, -2.438 at 0.00129, 0.00419, 0.00838). Read the three runs'' validation
-      curves for spikes at high lr; when the other cells also sit at the top edge, design an extension of the same searches
-      upward (e.g. 2-3 guided trials in [9c, 27c] per cell, same T and seed, the same extension for all four cells), design
-      review, then run; the comparison uses each cell''s best at an interior optimum'
     11: 'Interpolation against extrapolation, pIDs against quantum numbers (Joaquin 2026-12-05: ''It would be nice to have
       a comparison for interpolation and the possible interpolations with pids and QN''): from step 6''s zero-shot reads of
       the four cells (seeds 42-44), per probe median |log(|M|^2_pred/|M|^2_true)| sorted by what each embedding can read (analysis/catalog_case/embed_reach.py
@@ -88280,13 +88275,6 @@ entries:
       - 'a larger memory request or node-local cache brings JZ to <0.15 s/step: jeanzay back in --sites for the guided trials
         and seeds 43/44'
       - 'no fix holds: the step-6 runs stay on CC and lxplus, with the wall time recomputed from CC''s 0.138 s/step'
-    10:
-      feeds: each pretraining's lr at its own optimum (the 'own searched HPs' of the entry question), so the catalogue gap
-        is not set by an lr edge
-      if:
-      - 'the optimum is at the top edge in the cells: extend all four searches upward under a reviewed design'
-      - 'the other cells peak inside the window and the v4_qn curves at 0.00838 spike: keep the window, the edge best is the
-        seed-42 run'
     11:
       feeds: 'D364/D629: whether quantum numbers interpolate where pIDs cannot, and how both embeddings compare on interpolation
         vs extrapolation on each catalogue'
@@ -88298,8 +88286,6 @@ entries:
     '9': 2026-12-13 (Jean Zay out of the catcase searches; revisit node-local staging of the memmap cache only if Jean Zay
       is needed again)
     '8': 'detach catcase_lr_fullT_drive24: Daniel''s QN trials 0-2 and pID trials 1-2, retried on CC'
-    '10': 'detach catcase_lr_fullT_drive24 (CC-only driver; its trial runs are recorded as it submits them): the 6 catalog_v4
-      trials 3-5 and Daniel''s 5 retried trials; read with lr_search_read.py when each cell''s trials are observed'
     '11': 'steps 8/10 (detach catcase_lr_fullT_drive24 on CC): each cell''s best seed-42 trial, then seeds 43/44 and their
       zero-shot reads (catcase_read); interp_read.py then reruns on all 12 reads (site run --job writes $SCRATCH/interp_read.json;
       bring home, commit, --redraw)'
