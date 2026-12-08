@@ -94237,6 +94237,14 @@ entries:
     deferred:
       why: its figures failed the cold read and are back with the owner; the explanation went to Joaquin in words
       at: '2026-12-08T14:37:43+00:00'
+  - at: '2026-12-08T14:58:21+00:00'
+    text: '2026-12-08 15:0x: design (A reweighted step-3 rerun + B stage A scaling) passed 14:54 (a707e800b2d6387ef) after
+      one FIX; code 6e523646c (synced 303c5baa3e). Submitted CC CPU, 6G, 2h limit, target 0.5 h: step 9 compute --group G
+      --out $SCRATCH/mimic_measure_rw_G.json: FA-ccin2p3-89cac862 (interp) 6078331f (dan_new) df83d642 (legs) 1471aca3 (loop)
+      d97e1ad6 (hard) 5d321b3e (newcomb); step 8 scaling parts 0-5: FA-ccin2p3-b723c6d0 f9d18751 f553a295 3d396ba8 24849efd
+      35a7b549. Readout: mimic_measure.py fetch --tag _rw then draw --tag _rw (counts plain vs reweighted, side by side; step
+      3''s replaced only after Joaquin''s reply); scaling_read. Part 1 figures sent to main: mimic_edge_bin_dc_ddx_zzz, mimic_binning_dc_ddx_zzz,
+      mimic_binning_dc_gs_svtvtx (cold read PASS).'
   step_waits_at:
     '9': '2026-12-08T14:57:38+00:00'
     '4': '2026-12-07T19:34:40+00:00'
