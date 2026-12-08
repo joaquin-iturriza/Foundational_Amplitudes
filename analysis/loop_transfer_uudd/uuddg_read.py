@@ -226,7 +226,7 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
         e[[0, -1]] *= [0.999, 1.001]   # float round-off must not lose the extreme events
         specs.append({"kind": "delta", "abs": True, "out": os.path.join(FIG, f"uuddg{sfx}_delta_d{k}"), "arms": {a: arms[a] for a in SET},
                       "process": LAB.split(",")[0], "delta": r"\Delta=\ln(|V_{\rm pred}|/|V_{\rm true}|)",
-                      "legend": "upper left", "fit_top": True,
+                      "legend": "upper left", "room": True,   # fit_top let a 4-arm legend sit on the peak (uuddg_mse_delta_d4)
                       "records": [{"arm": a, "edges": e.tolist(), "counts": np.histogram(np.maximum(x, e[0]), e)[0].tolist()}
                                   for a, x in v.items()]})
         km = {a: PC.measures(z[f"{t}/mom"].reshape(len(d[a]), -1)) for a, t in runs.items()}
