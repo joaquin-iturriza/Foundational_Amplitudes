@@ -100047,3 +100047,9 @@ entries:
     paths: []
   dead_ends: []
   asks: []
+  brief_quotes:
+  - text: Could you look into this preprocessing, and look into why that might be the case? My supervisor said it could be
+      because now we are basically training only on the interference terms? Or something like that? So some processes may
+      become somehow harder. Can you guess what she meant by that?
+    said_at: 2026-12-08T16:28
+    at: '2026-12-08T16:30:15+00:00'
