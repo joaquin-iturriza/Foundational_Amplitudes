@@ -49,6 +49,13 @@ def same(a, b):
         d = np.abs(ta[np.argsort(ra)] / tb[np.argsort(rb)] - 1)
         out.update(rel_max=float(d.max()), rel_med=float(np.median(d)), n_above_1e4=int((d > 1e-4).sum()),
                    exact=int((d == 0).sum()))
+        off = d > 1e-4
+        if off.any():   # where the truths part: sign flips, and |truth| against the U2 offset (a ratio, no KIT value)
+            out["off_sign_flip"] = float((np.sign(ta[np.argsort(ra)]) != np.sign(tb[np.argsort(rb)]))[off].mean())
+            for p, r in ((pa, ra), (pb, rb)):
+                if "offset" in p.files:
+                    q = np.abs(tb[np.argsort(rb)]) / np.abs(np.ravel(p["offset"])[np.argsort(r)])
+                    out.update(t_over_O_med_off=float(np.median(q[off])), t_over_O_med_all=float(np.median(q)))
     print("SAME " + json.dumps(out))
 
 
