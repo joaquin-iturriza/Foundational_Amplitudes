@@ -41775,6 +41775,16 @@ entries:
       (factor-free transformer, raw-invariant MLP) the new KIT figures lack. Wrong reading of ''obviously replace'': a new
       figure of the same benchmark and question replaces the old one; which arms it shows is a deliberate choice, never a
       reason to keep the old one (his words 2026-12-08). Applies to every replacement call in this draft.'
+  - at: '2026-12-08T11:09:21+00:00'
+    text: '2026-12-08 D878/D879 text phase done: draft ~/drafts/fm_amplitudes_2026-12-08 commits 2fd364f (Sec. 7 Loop amplitudes
+      as targets: Eqs. loop_laurent, loop_V, loop_T, loop_Udl, loop_Usoft, Tab. loop_U from loop_factor.py; Figs. loops_vbu,
+      loops_thr; Sec. 9 Transfer to loop amplitudes: Figs. loopft_uuddg, loopft_tt, twoloop_medln, twoloop_mse, twoloop_delta,
+      twoloop_kin), 90b3e2b and 4b47d5c (reviewer fixes: numbers checked against data.json, U refs from INSPIRE, pidqn group
+      renamed ''new processes'' in analysis/catalog_case/interp_read.py, two-loop axes on V via figs/loops/make_figs.sh, one
+      style per arm). Fresh reviewer a8f811fe30919e5e9: FIX (23 items), FIX (2), PASS. 96 pp, only the 2 pre-existing errors
+      from paper.tex line 19. t t~ fine-tune worse than scratch above 2 TeV (0.075-0.089 vs 0.046-0.058, ft_tt_sudakov_sqrts.data.json);
+      u u~ -> d d~ g fine-tune median half of scratch only at D=1e4, inside the scratch seed spread. PDF /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/draft_1208_reviewed.pdf,
+      diff /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/draft_1208_vs_zip.diff.'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
