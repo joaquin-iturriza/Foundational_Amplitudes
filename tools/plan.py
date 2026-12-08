@@ -184,6 +184,35 @@ KIT_PUBLIC = ("id", "title", "question", "status", "quotes", "decisions", "match
               "blocks", "blocks_steps", "waiting_since", "private")
 
 
+# KIT two-loop results stay out of git (D808/D809); the first-release benchmark results do not (D889). A finding or
+# hand-off naming a two-loop pool (kit_twoloop*, ho_*/ho2_* pools, the vb2 target, V_2) with a number in it is refused
+# unless the numbers follow "private:", routed to the gitignored log. kit_twoloop_data's findings and hand-offs never
+# reach plan.yaml (not in KIT_PUBLIC; _kit_split), so it passes as is. The 8-digit value list (_kit_guard) stays on
+# every write. shortcut: a two-loop number with no pool name beside it is not caught; extend _TWOLOOP if one is written so.
+KIT_PRIVATE_LOG = "backups/kit_2026-12-04/plan_private_text.jsonl"      # gitignored (/backups/)
+_FLOAT = re.compile(r"(?<![\w.])[-+]?(?:\d+\.\d+(?:[eE][-+]?\d+)?|\d+[eE][-+]?\d+)(?!\.\d)")
+_TWOLOOP = re.compile(r"kit_twoloop|\bho2?_\w|\bvb2\b|\bV_?2\b|\u2082")
+
+
+def kit_public(eid, field, text):
+    """The text of a finding or hand-off field to store: the part after "private:" goes to KIT_PRIVATE_LOG and is
+    replaced by a pointer; a two-loop text with a number left in the rest is refused (names the field, never the value)."""
+    if eid == KIT_ID or not text:
+        return text
+    pub, sep, priv = text.partition("private:")
+    if _TWOLOOP.search(pub) and _FLOAT.search(pub):
+        sys.exit("plan: refused: %s's %s names a KIT two-loop pool and holds a number in the text that goes to the "
+                 "public plan.yaml (D808/D809). Put the numbers after 'private:' (they go to the gitignored %s), e.g. "
+                 "--text \"ho_uu_tt read: fine-tune beats scratch. private: medians ...\"" % (eid, field, KIT_PRIVATE_LOG))
+    if not sep:
+        return text
+    path = os.path.join(os.path.dirname(os.path.dirname(PLAN_FILE)), KIT_PRIVATE_LOG)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "a") as f:
+        f.write(json.dumps({"at": now().isoformat(), "entry": eid, "field": field, "text": priv.strip()}) + "\n")
+    return pub.rstrip() + " [numbers in %s]" % KIT_PRIVATE_LOG
+
+
 def _kit_path():
     return os.path.join(os.path.dirname(os.path.dirname(PLAN_FILE)), KIT_FILE)
 
@@ -2201,7 +2230,7 @@ def cmd_handoff(a):
                  "\n".join('  %s "%s"' % (m, re.sub(r"\s+", " ", t)[:300]) for m, t in left))
     with transaction() as (d, st):
         e = entry(d, a.id)
-        e["handoff"] = {k: v for k, v in (("state", a.state), ("decisions", a.decisions), ("ruled_out", a.ruled_out),
+        e["handoff"] = {k: kit_public(a.id, k, v) for k, v in (("state", a.state), ("decisions", a.decisions), ("ruled_out", a.ruled_out),
                                           ("running", a.running), ("files", a.files), ("unsent", a.unsent)) if v}
         e["handoff"]["written"] = now().isoformat()
         if owner_of(e):
@@ -2343,8 +2372,8 @@ def cmd_finding(a):
     """A finding about the work itself (a compaction inside an owner's turn: the brief or scope was too large)."""
     with transaction() as (d, st):
         e = entry(d, a.id)
-        x = {"at": now().isoformat(), "text": a.text}
-        if any(f.get("text") == a.text for f in e.get("findings") or []):
+        x = {"at": now().isoformat(), "text": kit_public(a.id, "finding", a.text)}
+        if any(f.get("text") == x["text"] for f in e.get("findings") or []):
             print("plan: note: already recorded")
             return
         e.setdefault("findings", []).append(x)
