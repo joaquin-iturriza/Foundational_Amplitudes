@@ -593,15 +593,15 @@
  ],
  "arms": {
   "truth": {
-   "label": "truth-like",
+   "label": "closer to own truth",
    "color": "blue"
   },
   "undecided": {
-   "label": "undecided",
+   "label": "not resolved",
    "color": "grey"
   },
   "pretraining": {
-   "label": "pretraining-like",
+   "label": "closer to a pretraining process",
    "color": "vermillion"
   }
  },
@@ -633,10 +633,10 @@
  ],
  "sets": [
   {
-   "label": "pretraining as generated"
+   "label": "as generated"
   },
   {
-   "label": "pretraining reweighted\nto held-out kinematics",
+   "label": "reweighted",
    "hatch": "///"
   }
  ]
