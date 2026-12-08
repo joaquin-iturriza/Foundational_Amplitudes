@@ -38,7 +38,7 @@ kind "stack": horizontal stacked bars, one bar per group (groups top to bottom, 
   keys xlabel, xlim, height, row_in (as "box").
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
-kind "panels": one row of panels sharing y, records {panel, arm, x, y, yerr?, xerr?}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel, yscale, ylim, yticks (sharey false)}], panel_loc,
+kind "panels": one row of panels sharing y, records {panel, arm, x, y, yerr?, xerr?}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel, yscale, ylim, yticks, vlines (sharey false)}], legend_spare, panel_loc,
   xlabel, ylabel, xscale, yscale; the legend in the first panel; sharey false gives each panel its own y range (and
   y label), legend_each true a legend in every panel naming its own arms; an arm with "step": true is a histogram
   (records x the left bin edges and the last right edge, y repeated there).
@@ -280,7 +280,8 @@ def panels(ps, spec, recs):
     first panel. One row, never a grid with holes (Joaquin 2026-12-04: one arm at one D_train per panel)."""
     P = spec["panels"]
     nc = spec.get("ncols") or len(P)   # "ncols": wrap into rows of nc panels (a long row reads too small); the
-    nr = -(-len(P) // nc)              # last row's unused boxes are removed
+    nr = -(-(len(P) + bool(spec.get("legend_spare"))) // nc)   # last row's unused boxes are removed; legend_spare:
+    # one more box after the panels for the legend alone (a full grid otherwise has none)
     share = spec.get("sharey", True)   # false: each panel's y range fits its own data, its y label from its panel entry
     lp = spec.get("legend_panel", 0)   # the panel holding the legend (default the first)
     each = bool(spec.get("legend_each"))   # true: every panel's legend names its own arms (panels of different arms)
@@ -322,6 +323,8 @@ def panels(ps, spec, recs):
             _axes(ax, dict(spec, ylabel=pn.get("ylabel", spec.get("ylabel") if i % nc == 0 else None),
                            **{k: pn[k] for k in ("yscale", "ylinthresh", "ylim") if k in pn}), "y",
                   [d for d in recs if d.get("panel") == i])
+            for v in pn.get("vlines", []):   # marked x values with no points (e.g. a choice offered but never tried)
+                ax.axvline(v, color=ps.C.grey, ls=":", lw=1, zorder=0)
             if pn.get("yticks"):   # this panel's labelled y ticks (a log axis under a decade labels one tick otherwise)
                 ax.set_yticks(pn["yticks"])
                 ax.yaxis.set_minor_formatter(__import__("matplotlib.ticker").ticker.NullFormatter())

@@ -345,5 +345,62 @@ def figs():
     s._draw(spec, spec["out"], cap)
 
 
+EDGES = [(1, -3), (3, -3), (1, -2), (3, -2)]   # eta class edges m x 10^e: plot colour classes, light to dark
+
+
+def _tex(me):
+    return "10^{%d}" % me[1] if me[0] == 1 else "%d\\times10^{%d}" % me
+
+
+LR_BINS = [(lo and lo[0] * 10 ** lo[1], hi and hi[0] * 10 ** hi[1],
+            "$\\eta<%s$" % _tex(hi) if lo is None else "$\\eta\\geq%s$" % _tex(lo) if hi is None else
+            "$%s\\leq\\eta<%s$" % (_tex(lo), _tex(hi))) for lo, hi in zip([None] + EDGES, EDGES + [None])]
+
+
+def bs():
+    """u u~ g g two-loop: every search trial's batch size against its test median |ln| and its search objective, one
+    panel per arm and D_train, eta by colour, the search's pick ringed, every batch offered but untried dotted
+    (Joaquin 2026-12-08: "can you show me the figures for the BS searches there in all cases?")"""
+    import scratch_read as s
+    import yaml
+    from plot_style import sequence
+    runs = load()
+    os.makedirs(OUT, exist_ok=True)
+    Ds, arms_ = [100, 316, 1000, 3162, 10000, 90000], ["scr", "ftT", "ftTL", "ftTLL"]
+    cols = sequence(len(LR_BINS))
+    for what, ylab, ysc in (("medln", s.YLAB["med_abs_ln"], "log"), ("objective", VAL, "linear")):
+        recs, panels = [], []
+        for D in Ds:
+            for a in arms_:
+                i = len(panels)
+                sp = {x["name"]: x for x in yaml.safe_load(open(os.path.join(
+                    ROOT, "sweep", f"sweep_config_ho2_{a}_uugg_n{D}.yaml")))["search_space"]}
+                ch = sorted(int(c) for c in sp["training.batchsize"]["choices"])
+                tr = [r for r in runs if r["proc"] == "uugg" and r["D"] == D and r["arm"] == a and not r["suffix"]]
+                for r in tr:
+                    lr = float(r["lr"])
+                    k = next(j for j, (lo, hi, _) in enumerate(LR_BINS) if (lo is None or lr >= lo) and (hi is None or lr < hi))
+                    y = r["q_abs_ln"][1] if what == "medln" else r["val_loss"]
+                    recs.append({"panel": i, "arm": f"lr{k}", "x": int(r["batch"]), "y": y})
+                pick = min(tr, key=lambda r: r["val_loss"])   # the search's pick: lowest objective
+                recs.append({"panel": i, "arm": "pick", "x": int(pick["batch"]),
+                             "y": pick["q_abs_ln"][1] if what == "medln" else pick["val_loss"]})
+                tried = {int(r["batch"]) for r in tr}
+                ys = [d["y"] for d in recs if d["panel"] == i]
+                pn = {"label": f"{SHORT[a]}, $D_{{\\rm train}}={D}$", "xticks": ch, "xticklabels": [str(c) for c in ch],
+                      "vlines": [c for c in ch if c not in tried], "ylabel": ylab if a == "scr" else None,
+                      "yscale": ysc, "xlim": [ch[0] / 2, ch[-1] * 2]}
+                if ysc == "log":
+                    pn["yticks"] = _logticks(ys)
+                panels.append(pn)
+        am = {f"lr{k}": {"label": b[2], "color": cols[k], "marker": "o", "line": ""} for k, b in enumerate(LR_BINS)}
+        am["pick"] = {"label": "search's pick", "color": "black", "marker": "o", "line": "", "open": True, "ms": 11}
+        am["key_untried"] = {"label": "offered, not tried", "color": "grey", "marker": None, "line": ":", "key": True}
+        spec = {"kind": "panels", "out": os.path.join(OUT, f"uugg_bs_{what}"), "records": recs, "arms": am,
+                "panels": panels, "ncols": 4, "sharey": False, "xscale": "log", "xlabel": r"batch size $B$",
+                "legend": "upper left", "legend_spare": True, "panel_loc": "upper right"}
+        s._draw(spec, spec["out"])
+
+
 if __name__ == "__main__":
-    {"collect": collect, "report": report, "figs": figs}[sys.argv[1]]()
+    {"collect": collect, "report": report, "figs": figs, "bs": bs}[sys.argv[1]]()
