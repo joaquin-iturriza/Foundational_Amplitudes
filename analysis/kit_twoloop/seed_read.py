@@ -28,7 +28,7 @@ import glob, hashlib, json, os, re, sys
 import numpy as np
 out = []
 for d in sorted(glob.glob("runs/ho2_*_n*/trial_*")):
-    m = re.match(r"runs/ho2_(scr|ftT|ftTLL)_(uugg|ggtt|qqtt|gghh)_n(\d+)(_perm)?/(trial_\d+)(\S*)$", d)
+    m = re.match(r"runs/ho2_(scr|ftT|ftTL|ftTLL)_(uugg|ggtt|qqtt|gghh)_n(\d+)(_perm)?/(trial_\d+)(\S*)$", d)
     if not m or not os.path.exists(d + "/out_0.log") or not os.path.exists(d + "/data_stats.json"):
         continue
     steps, vals = [], []
@@ -210,7 +210,7 @@ def _logticks(v):   # 1-2-5 ticks inside the data's range, so a log axis under a
 
 
 PLAIN = {"ggtt": "g g -> t t~", "qqtt": "q q~ -> t t~", "gghh": "g g -> H H", "uugg": "e+e- -> u u~ g g"}   # caption text
-SHORT = {"scr": "scratch", "ftT": "tree", "ftTLL": "tree+1L+2L"}   # panel tags; the caption spells out each arm
+SHORT = {"scr": "scratch", "ftT": "tree", "ftTL": "tree+1L", "ftTLL": "tree+1L+2L"}   # panel tags; the caption spells out each arm
 SEED_STYLE = {42: ("seed 42", "blue", "o"), 43: ("seed 43", "vermillion", "s"), 44: ("seed 44", "green", "^")}
 VAL = r"$\langle (y-\mu)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}+\mathrm{BCE}_{\rm sign}$"
 
