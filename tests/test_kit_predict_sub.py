@@ -28,6 +28,21 @@ def test_offset_added_back():
     assert (T < 0).any() and (T > 0).any()
 
 
+def test_exact_truth_scored():
+    # the stored standardized T is float32: where V/B << O its rebuilt V/B is off by ~1e-7 |O| (most of V/B); the
+    # exact V/B is scored, the rebuilt one only returned (kit_twoloop_data's _raw bug, replayed on kit_predict)
+    rng = np.random.default_rng(1)
+    O = rng.uniform(1e4, 1e5, 500)
+    vb = O * 1e-6 * rng.uniform(0.5, 2.0, 500)    # V/B far below the offset
+    trafos, mean, std = ["signedlog:3.0", "standardization"], 0.4, 2.5
+    y64 = _prep(vb - O, trafos, mean, std)
+    y32 = y64.astype(np.float32)
+    res, _, t = vb_ln_residual(y64, y32, mean, std, trafos, O, exact=vb)
+    assert np.max(np.abs(t / vb - 1)) > 1e-2    # the rebuilt truth is far off
+    assert np.max(np.abs(res)) < 1e-4    # the float64 prediction itself carries ~1e-16 |O| / V/B
+
+
 if __name__ == "__main__":
+    test_exact_truth_scored()
     test_offset_added_back()
     print("ok")

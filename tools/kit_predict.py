@@ -42,19 +42,24 @@ def run_target(run_dir):
     return spec["name"]
 
 
-def vb_ln_residual(pred, truth, mean, std, trafos, offset):
-    """(ln|V/B_pred| - ln V/B_true, V/B_pred, V/B_true) of a run on T = V/B - O (data.target_loop_subtract): the
-    network's standardized predictions and truths undone to T, then O added back per event"""
+def vb_ln_residual(pred, truth, mean, std, trafos, offset, exact=None):
+    """(ln|V/B_pred| - ln V/B_true, V/B_pred, V/B_true rebuilt) of a run on T = V/B - O (data.target_loop_subtract):
+    the network's standardized predictions and truths undone to T, then O added back per event. `exact`: the rows'
+    own V/B, scored in place of the rebuilt truth, which carries the float32 storage of the standardized T (~1e-7 |T|
+    of error, most of V/B where V/B << O); the rebuilt one is still returned for the alignment check"""
     from preprocessing import undo_preprocess_amplitude
     p = undo_preprocess_amplitude(np.asarray(pred, np.float64).reshape(-1), mean, std, trafos) + offset
     t = undo_preprocess_amplitude(np.asarray(truth, np.float64).reshape(-1), mean, std, trafos) + offset
-    assert (t > 0).all(), "a non-positive V/B truth (the signed case is not wired here)"
-    return np.log(np.abs(p)) - np.log(t), p, t
+    ref = t if exact is None else np.asarray(exact, np.float64).reshape(-1)
+    assert (ref > 0).all(), "a non-positive V/B truth (the signed case is not wired here)"
+    return np.log(np.abs(p)) - np.log(ref), p, t
 
 
-def predict(run_dir, splits, out, h5=None):
+def predict(run_dir, splits, out, h5=None, audit=False):
     """`h5`: score the strata of another file in the benchmark's layout and the run's file's metadata (default the
-    run's own file), e.g. tools/kit_threshold_scan.py's scan points"""
+    run's own file), e.g. tools/kit_threshold_scan.py's scan points. `audit` (a subtraction run scored before the
+    exact-truth fix): no forward pass; the rebuilt truth is compared with the rows' V/B event by event and the kept
+    predictions.h5 is rescored on the exact truth into predictions_exact.h5 and truth_audit.json"""
     import h5py
     import torch
     from tools.rebuild_run import rebuild
@@ -94,19 +99,28 @@ def predict(run_dir, splits, out, h5=None):
     exp, loader = rebuild(run_dir, "test", pool, len(rows), event_frame=True)
     trafos = [list(t) for t in (getattr(exp, "_amp_trafos_pp", None) or [exp.cfg.data.amp_trafos])]
     sub = exp.cfg.data.get("target_loop_subtract", None)
-    with torch.no_grad():
-        pred, truth, sig = exp._collect_predictions(loader)
+    if audit:
+        assert sub, "--audit-truth is for subtraction runs (data.target_loop_subtract)"
+        # the truth the scoring saw: the stored standardized target, in the loaders' (split index) order
+        truth = np.asarray(exp.all_amplitudes, np.float64)[exp._split_indices["test"]].reshape(-1)
+        pred, sig = truth, None
+    else:
+        with torch.no_grad():
+            pred, truth, sig = exp._collect_predictions(loader)
     perm = np.asarray(exp._role_perm["test"])[:len(np.asarray(pred).reshape(-1))]
     if sub:
         # data.target_loop_subtract: the network fits T = V/B - O (signed); V/B = T + O is rebuilt per event before
         # the ln residual, the exact Born cancelling (kit_benchmark step 29)
         assert len(trafos) == 1 and trafos[0][1:] == ["standardization"], trafos
         O = np.asarray(exp.all_amp_offset, np.float64)[exp._split_indices["test"]].reshape(-1)
+        vb_rows = rows[perm, -1] / born[perm]    # the rows' own V/B (target over the exact Born), scored as the truth
         res_ln, vb_pred, vb_true = vb_ln_residual(pred, truth, float(exp.prepd_mean[0]), float(exp.prepd_std[0]),
-                                                  trafos[0], O)
-        # alignment check: the rebuilt V/B equals the scored rows' own V/B (target over the exact Born), file order
-        vb_rows = rows[perm, -1] / born[perm]
-        assert np.allclose(vb_true, vb_rows, rtol=1e-6, atol=0), \
+                                                  trafos[0], O, exact=vb_rows)
+        if audit:
+            return audit_truth(out, src, lname, blocks, perm, np.log(np.abs(vb_true)) - np.log(vb_rows), pool)
+        # alignment check: the rebuilt V/B equals the scored rows' own V/B, file order
+        # (to 1e-6 of max(V/B, |O|): the rebuilt one carries ~1e-7 |T|, a misalignment is off by order one)
+        assert (np.abs(vb_true - vb_rows) <= 1e-6 * np.maximum(vb_rows, np.abs(O))).all(), \
             f"T + offset != V/B of the rows: max rel {np.max(np.abs(vb_true / vb_rows - 1)):.3g}"
         print(f"target_loop_subtract={sub}: offset added back on {len(O)} events; V/B_pred <= 0 on "
               f"{int((vb_pred <= 0).sum())}")
@@ -139,6 +153,37 @@ def predict(run_dir, splits, out, h5=None):
     return stem, path
 
 
+def audit_truth(out, src, lname, blocks, perm, e_ln, pool):
+    """truth_audit.json: per stratum, the events whose rebuilt truth is off the exact V/B (|e| = |ln(V/B_rebuilt /
+    V/B_exact)|) by more than 1e-4 / 1e-6 / 1e-7 and the largest |e|; the median |ln ratio| of the kept predictions
+    as scored (rebuilt truth) and rescored on the exact truth (residual + e, the same predictions)"""
+    import h5py
+    e = np.full(len(perm), np.nan)
+    e[perm] = e_ln
+    assert np.isfinite(e).all(), "an event without a rebuilt truth"
+    kept, new = os.path.join(out, "predictions.h5"), os.path.join(out, "predictions_exact.h5")
+    rep, i = {}, 0
+    with h5py.File(src, "r") as t, h5py.File(kept, "r") as k, h5py.File(new, "w") as f:
+        for split, st, n in blocks:
+            tr = t[f"{split}/{st}/{lname}"][:]
+            old = (k[f"{split}/{st}/{lname}"][:] - tr) * np.log(10.0)    # the scored ln residual
+            ee = e[i:i + n]
+            f[f"{split}/{st}/{lname}"] = tr + (old + ee) / np.log(10.0)
+            a = np.abs(ee)
+            rep[f"{split}/{st}"] = {"n": int(n), "n_gt_1e-4": int((a > 1e-4).sum()), "n_gt_1e-6": int((a > 1e-6).sum()),
+                                    "n_gt_1e-7": int((a > 1e-7).sum()), "max_abs_e": float(a.max()),
+                                    "lnmed_scored": float(np.median(np.abs(old))),
+                                    "lnmed_exact": float(np.median(np.abs(old + ee)))}
+            i += n
+        f.attrs.update(dict(k.attrs))
+    os.remove(pool)
+    os.remove(pool[:-len(".npy")] + ".alphas.npy")
+    json.dump(rep, open(os.path.join(out, "truth_audit.json"), "w"), indent=1)
+    tot = {q: sum(r[q] for r in rep.values()) for q in ("n", "n_gt_1e-4", "n_gt_1e-6", "n_gt_1e-7")}
+    print("TRUTH_AUDIT " + json.dumps({"out": out, **tot, "max_abs_e": max(r["max_abs_e"] for r in rep.values())}))
+    return None, new
+
+
 def evaluate(stem, pred_path, out, h5=None):
     ev = os.path.join(os.path.dirname(os.path.dirname(kh.kit_dir())), "src", "evaluate.py")
     if not os.path.exists(ev) or stem.startswith(("uq_", "uq2_")):    # the KIT scorer reads KIT files only
@@ -162,6 +207,8 @@ def main():
                     "instead of the run's own benchmark file, e.g. new events of the same process")
     ap.add_argument("--check-rebuild", type=int, default=0, metavar="N",
                     help="only rebuild the run on the first N bulk_test events (its stats asserted), then exit: a CPU check")
+    ap.add_argument("--audit-truth", action="store_true", help="a subtraction run scored on the rebuilt truth: compare "
+                    "it with the rows' exact V/B and rescore the kept predictions on it (no forward pass, CPU)")
     a = ap.parse_args()
     if a.check_rebuild:
         import tempfile
@@ -176,6 +223,9 @@ def main():
         print(f"REBUILD_OK {a.run_dir} mom_div {exp.mom_div}")
         return
     out = a.out or os.path.join(a.run_dir, "kit_benchmark")
+    if a.audit_truth:
+        predict(a.run_dir, a.splits, out, a.h5, audit=True)
+        return
     stem, path = predict(a.run_dir, a.splits, out, a.h5)
     import h5py
     _, target, _ = kh.parse(run_target(a.run_dir))
