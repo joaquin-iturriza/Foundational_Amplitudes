@@ -145,17 +145,33 @@ def ranked(d, names):
     return names[o[0]], float(d[o[0]]), names[o[1]], float(d[o[1]])
 
 
+def group_probes(group):
+    return sorted(json.load(open(os.path.join(ROOT, "analysis/catalog_case/data/interp_read.json")))
+                  ["per_probe"].get(group, {}).get("v4_qn", []))
+
+
+def read_npz(reads):
+    """{arm: {probe: npz path}} of each read folder (one subfolder per probe set; .prev_* are superseded reads)"""
+    return {arm: {os.path.basename(f)[:-4]: f for f in glob.glob(os.path.join(d, "*", "*.npz")) if ".prev" not in f}
+            for arm, d in reads.items()}
+
+
+def group_splits(group, npz):
+    """each probe's event permutation as compute draws it (929f7af7f): one rng (SEED) over the group's probes in
+    order, one permutation per probe every arm has read; its first N_EVAL events E, the rest split R1 | R2"""
+    rng = np.random.default_rng(SEED)
+    return {pr: rng.permutation(len(np.load(npz[next(iter(npz))][pr])["pool_row"]))
+            for pr in group_probes(group) if all(pr in v for v in npz.values())}
+
+
 def compute(a):
     from analysis.common.readers import find_pool
-    rng = np.random.default_rng(SEED)
-    probes = sorted(json.load(open(os.path.join(ROOT, "analysis/catalog_case/data/interp_read.json")))
-                    ["per_probe"][a.group]["v4_qn"])
+    probes = group_probes(a.group)
+    reads = dict(r.split("=", 1) for r in a.reads)
+    npz = read_npz(reads)
+    perms = group_splits(a.group, npz)     # drawn over the whole group, so a --probes subset keeps each probe's split
     if a.probes:
         probes = [p for p in probes if p in a.probes]
-    reads = dict(r.split("=", 1) for r in a.reads)
-    # every probe's npz per arm (the read folders hold one subfolder per probe set; .prev_* are superseded reads)
-    npz = {arm: {os.path.basename(f)[:-4]: f for f in glob.glob(os.path.join(d, "*", "*.npz")) if ".prev" not in f}
-           for arm, d in reads.items()}
     raw, dropped, missing, cclass = {}, {}, [], {}
     for name, sq in candidates(os.path.join(ROOT, "recipes/catalog_v4_train.yaml")):
         p = find_pool(name, sq, role="val")
@@ -183,9 +199,12 @@ def compute(a):
         scale[k] = allx.std(0)
         # NBIN equal-population bins per observable over the class's candidate events
         edges[k] = [np.quantile(allx[:, j], np.linspace(0, 1, NBIN + 1)[1:-1]) for j in range(allx.shape[1])]
-        cand[k] = [(n, Profile(x, f, edges[k]), Profile(xb, fb, edges[k])) for n, x, f, xb, fb in lst]
+        # reweighted (default, 2026-12-08 after the d d~ -> ZZZ edge bin): each candidate's profile is built per probe,
+        # read at the probe's x inside every bin (Matched); plain: the profiles of step 3 (929f7af7f), once for all
+        cand[k] = lst if a.reweight else [(n, Profile(x, f, edges[k]), Profile(xb, fb, edges[k]))
+                                          for n, x, f, xb, fb in lst]
         out["classes"][ckey(k)] = {"n_candidates": len(lst), "scale": scale[k].tolist()}
-    del raw
+    out["reweighted"], out["nsub"] = bool(a.reweight), NSUB
     out["candidate_names"] = {ckey(k): [n for n, *_ in v] for k, v in cand.items()}
     out["candidate_class"] = cclass
     for pr in probes:
@@ -196,7 +215,7 @@ def compute(a):
         pool, prow = str(z0["pool"]), np.asarray(z0["pool_row"])
         if not os.path.exists(pool):    # a read made on another site: the same pool file in this site's DATA_DIR
             pool = os.path.join(os.environ["DATA_DIR"], os.path.basename(pool))
-        perm = rng.permutation(len(prow))
+        perm = perms[pr]
         E = np.sort(perm[:N_EVAL])
         rest = perm[N_EVAL:]
         R1, R2 = np.sort(rest[:len(rest) // 2]), np.sort(rest[len(rest) // 2:])   # step 6: the whole fit split
@@ -215,10 +234,15 @@ def compute(a):
                "align_max": float(np.max(np.abs(t - np.log(np.abs(amp)))))}
         ft = dimless(t, s, npart)
         Ed = edges[k]
+        ck = cand[k]
+        if a.reweight:   # every candidate half read at the probe's fit events' x (R1 + R2) inside each bin
+            sls = [slices(x[rest, j], e) for j, e in enumerate(Ed)]
+            ck = [(n, Matched(None, xa, fa, Ed, sls=sls), Matched(None, xb, fb, Ed, sls=sls))
+                  for n, xa, fa, xb, fb in ck]
         w = Profile(x[E], np.zeros(len(E)), Ed).n.astype(float)      # the probe's own events per bin weigh the bins
         tR, t1, t2 = (Profile(x[r], ft[r], Ed) for r in (R, R1, R2))
         rec["noise"] = D2(t1, t2, w)                                   # 0 up to the estimator's spread
-        dtj = np.array([D2(tR, c, w, per_obs=True) for _, c, _ in cand[k]])     # (candidates, observables)
+        dtj = np.array([D2(tR, c, w, per_obs=True) for _, c, _ in ck])     # (candidates, observables)
         dt = dtj.mean(1)
         if np.isfinite(dt).sum() < 2:    # listed apart, never plotted (no candidate covers the probe's range)
             out["probes"][pr] = {"error": f"{int(np.isfinite(dt).sum())} candidates cover the probe's range"}
@@ -228,7 +252,7 @@ def compute(a):
         rec["n_covering"] = int(np.isfinite(dt).sum())
         # replicate: truth on R2 against each candidate's B half, every profile disjoint from the measure's (R1);
         # resolution = median |D2 - D2_replicate| over the 10 closest
-        dtbj = np.array([D2(t2, c, w, per_obs=True) for _, _, c in cand[k]])
+        dtbj = np.array([D2(t2, c, w, per_obs=True) for _, _, c in ck])
         dtb = dtbj.mean(1)
         # step 7: each observable alone (is one of them resolving, or diluting the mean?)
         rec["per_obs"] = []
@@ -246,14 +270,14 @@ def compute(a):
         rec["resolution"] = float(np.median(np.abs(dt[top] - dtb[top])[fin])) if fin.any() else float("inf")
         rec["P_true"], rec["D_true_Ptrue"], rec["P_true_2nd"], rec["D_true_2nd"] = ranked(dt, names)
         it = names.index(rec["P_true"])
-        rec["cover_Ptrue"] = cover(tR, cand[k][it][1], w)
+        rec["cover_Ptrue"] = cover(tR, ck[it][1], w)
         if "__" in pr and pr.split("__")[0] in names:   # a hard-region probe: its own process at a new energy or cut
             rec["base_rank"] = int(np.argsort(np.argsort(dt))[names.index(pr.split("__")[0])])
         # positive control: a 'prediction' made of the second-closest candidate's other (B) half of events, an
         # independent sample of that process: it must find that candidate's A half
         i2 = names.index(rec["P_true_2nd"])
-        cp = cand[k][i2][2]
-        dc = np.array([D2(cp, c, w) for _, c, _ in cand[k]])
+        cp = ck[i2][2]
+        dc = np.array([D2(cp, c, w) for _, c, _ in ck])
         rec["copy"] = {"P_pred": ranked(dc, names)[0], "D_pred_truth": D2(cp, tR, w), "D_pred_Ppred": float(dc.min()),
                        "D_true_Ppred": float(dt[int(np.argmin(dc))])}
         for arm in reads:
@@ -262,14 +286,14 @@ def compute(a):
             q = np.asarray(za["q"], np.float64) - logF
             fq = dimless(q, s, npart)
             qR = Profile(x[R], fq[R], Ed)
-            dq = np.array([D2(qR, c, w) for _, c, _ in cand[k]])
+            dq = np.array([D2(qR, c, w) for _, c, _ in ck])
             P, d1, P2, d2 = ranked(dq, names)
             # the y = x comparison on the bins the truth's other half (R2) also fills: an edge bin with >= NMIN
             # prediction events on R1 but fewer truth events on R2 made D2(pred, true) inf on 25 of 343 probes (a
             # sampling fluctuation of one process, not a missing range); x and y then use the same bins
             mR2 = t2.n >= NMIN
             # replicate of the prediction (R2 against each candidate's B half): its closest and its resolution
-            dqb = np.array([D2(Profile(x[R2], fq[R2], Ed), c, w) for _, _, c in cand[k]])
+            dqb = np.array([D2(Profile(x[R2], fq[R2], Ed), c, w) for _, _, c in ck])
             top = np.argsort(dq)[:10]
             fin = np.isfinite(dq[top]) & np.isfinite(dqb[top])
             rec[arm] = {"cand": dq.tolist(), "P_pred": P, "D_pred_Ppred": d1, "P_pred_2nd": P2, "D_pred_2nd": d2,
@@ -278,13 +302,13 @@ def compute(a):
                         # pred on R1 against the truth on R2: two independent samples, the same footing as a
                         # candidate (D_pred_truth below shares its events and carries no sample noise)
                         "D_pred_truth_rep": D2(qR, t2, w, mask=mR2),
-                        "D_pred_Ppred_rep_bins": D2(qR, cand[k][names.index(P)][1], w, mask=mR2),
+                        "D_pred_Ppred_rep_bins": D2(qR, ck[names.index(P)][1], w, mask=mR2),
                         # pred and truth share their events: the profile of q - t, against zero
                         "D_pred_truth": D2(Profile(x[R], fq[R] - ft[R], Ed), None, w),
                         "D_pred_Ptrue": float(dq[it]),
                         # the truth's distance to the prediction's closest, same candidate profile (copy: y < x)
                         "D_true_Ppred": float(dt[names.index(P)]),
-                        "cover_Ppred": cover(qR, cand[k][names.index(P)][1], w),
+                        "cover_Ppred": cover(qR, ck[names.index(P)][1], w),
                         "med_abs_err": float(np.median(np.abs(q - t)))}
         out["probes"][pr] = rec
         print(f"{pr}: P_true {rec['P_true']} copy->{rec['copy']['P_pred']} " +
@@ -297,7 +321,28 @@ def compute(a):
 NSUB = 3     # sub-bins per bin: an identical-shape candidate at F = 1/8 (~31 events per bin) fills each with ~10
 
 
-def matched(xp, xc, fc, edges, nsub=NSUB, nmin=3, cover=0.8):
+def slices(xp, edges, nsub=NSUB):
+    """the probe's side of matched, computed once per probe and observable: its nsub equal-population slice edges
+    inside each bin, which bins hold >= nsub of its events, its mean x per slice and its x range. An observable
+    without spread (sum m_f/sqrt(s) of a massless final state, ln y_min of 2 -> 2: float rounding) is neither sliced
+    nor clipped: the candidate's events in the probe's bin count as they are, as in the plain profiles"""
+    edges, xp = np.asarray(edges, float), np.asarray(xp, float)
+    flat = np.ptp(xp) < 1e-3
+    nsub = 1 if flat else nsub
+    nb = len(edges) + 1
+    bp = np.searchsorted(edges, xp)
+    sub = np.full((nb, nsub - 1), np.nan)
+    has = np.bincount(bp, minlength=nb) >= nsub
+    for b in np.flatnonzero(has) if nsub > 1 else []:
+        sub[b] = np.quantile(xp[bp == b], np.linspace(0, 1, nsub + 1)[1:-1])
+    ip = bp * nsub + (xp[:, None] > sub[bp]).sum(1)
+    cp = np.bincount(ip, minlength=nb * nsub)
+    lo, hi = (-np.inf, np.inf) if flat else (xp.min(), xp.max())
+    return {"edges": edges, "nsub": nsub, "sub": sub, "has": has, "lo": lo, "hi": hi, "flat": flat,
+            "mxp": np.bincount(ip, xp, minlength=nb * nsub) / np.maximum(cp, 1)}
+
+
+def matched(xp, xc, fc, edges=None, nsub=NSUB, nmin=NMIN, sl=None):
     """a candidate P's mean f in each bin of `edges`, read at the probe's x distribution inside the bin (Joaquin
     2026-12-08 on the d d~ -> ZZZ edge bin: a bin's plain mean f of P is read at P's own x, not the probe's). The bin
     is cut in nsub slices of equal probe population (xp); in each slice P's mean f is moved from P's mean x to the
@@ -305,60 +350,64 @@ def matched(xp, xc, fc, edges, nsub=NSUB, nmin=3, cover=0.8):
     are averaged with equal weight, as the probe's events are. P's events outside the probe's x range are dropped (no
     probe event there). Simulated (x exponential, P sampled 1.6x wider and shifted, 20 bins): the worst bin's offset
     from the probe's own mean is 0.27 with 3 plain slices, 0.04 with 10, 0.00 with 3 slices and the slope (f = 2x;
-    0.06 for f = 2x + x^2/2, 0.12 with 10 plain slices); 10 slices need 8x the events. NaN where P fills (>= nmin
-    events) under `cover` of the slices, or the probe has under nsub events in the bin.
-    -> (mean per bin, covered share per bin)"""
-    edges = np.asarray(edges, float)
+    0.06 for f = 2x + x^2/2, 0.12 with 10 plain slices); 10 slices need 8x the events. A bin is matched when P
+    has >= nmin events in it inside the probe's range (compute: NMIN, as the plain profiles ask of a candidate); a slice
+    P leaves empty there falls back to the whole bin, P's bin mean moved along its slope to the probe's bin mean x
+    (worst-bin offset 0.00 for f = 2x, 0.11 for f = 2x + x^2/2). NaN where P has under nmin events in the bin or the
+    probe under nsub. -> (mean per bin, P's events per bin)"""
+    sl = sl or slices(xp, edges, nsub)
+    edges, nsub, sub, has = sl["edges"], sl["nsub"], sl["sub"], sl["has"]
     nb = len(edges) + 1
-    xp = np.asarray(xp, float)
-    bp = np.searchsorted(edges, xp)
-    sub = np.full((nb, max(nsub - 1, 0)), np.nan)
-    has = np.bincount(bp, minlength=nb) >= nsub
-    for b in np.flatnonzero(has):
-        sub[b] = np.quantile(xp[bp == b], np.linspace(0, 1, nsub + 1)[1:-1])
-    k = (xc >= xp.min()) & (xc <= xp.max())
+    k = (xc >= sl["lo"]) & (xc <= sl["hi"])
     xc, fc = np.asarray(xc, float)[k], np.asarray(fc, float)[k]
     bc = np.searchsorted(edges, xc)
     i = bc * nsub + (xc[:, None] > sub[bc]).sum(1)
-    ip = bp * nsub + (xp[:, None] > sub[bp]).sum(1)
     S = lambda idx, v, n: np.bincount(idx, v, minlength=n)
-    c, cp = S(i, None, nb * nsub), S(ip, None, nb * nsub)
+    c = S(i, None, nb * nsub)
     mx, mf = S(i, xc, nb * nsub) / np.maximum(c, 1), S(i, fc, nb * nsub) / np.maximum(c, 1)
-    mxp = S(ip, xp, nb * nsub) / np.maximum(cp, 1)
     # P's slope per bin, about its own bin mean
     cb = S(bc, None, nb)
     xb, fb = S(bc, xc, nb) / np.maximum(cb, 1), S(bc, fc, nb) / np.maximum(cb, 1)
     vx = S(bc, xc * xc, nb) / np.maximum(cb, 1) - xb ** 2
     cxf = S(bc, xc * fc, nb) / np.maximum(cb, 1) - xb * fb
     slope = np.where(vx > 1e-12 * np.maximum(xb ** 2, 1), cxf / np.where(vx > 0, vx, 1), 0.0)
-    mc = (mf + np.repeat(slope, nsub) * (mxp - mx)).reshape(nb, nsub)
-    ok = (c >= nmin).reshape(nb, nsub)
-    cov = ok.mean(1)
-    mean = np.where((cov >= cover) & has, (mc * ok).sum(1) / np.maximum(ok.sum(1), 1), np.nan)
-    return mean, cov
+    mc = (mf + (0 if sl["flat"] else np.repeat(slope, nsub) * (sl["mxp"] - mx))).reshape(nb, nsub)
+    full = (c >= 1).reshape(nb, nsub).all(1)
+    # the whole-bin fallback: P's bin mean moved to the probe's bin mean x (the slices hold equal probe events)
+    whole = fb + slope * (sl["mxp"].reshape(nb, nsub).mean(1) - xb) * (not sl["flat"])
+    mean = np.where(full, mc.mean(1), whole)
+    return np.where((cb >= nmin) & has, mean, np.nan), cb
 
 
 class Matched:
     """a candidate's profile on `edges` (one array per observable), reweighted to the probe's x (xp) inside each bin
-    (matched); the D2 interface: n (large where the bin is matched, 0 elsewhere) and m"""
-    def __init__(self, xp, xc, fc, edges, nsub=NSUB):
-        m = np.array([matched(xp[:, j], xc[:, j], fc, e, nsub)[0] for j, e in enumerate(edges)])
+    (matched); sls: the probe's slices per observable (computed once per probe); the D2 interface: n (large where the
+    bin is matched, 0 elsewhere) and m"""
+    def __init__(self, xp, xc, fc, edges, nsub=NSUB, sls=None, nmin=NMIN):
+        sls = sls or [slices(xp[:, j], e, nsub) for j, e in enumerate(edges)]
+        m = np.array([matched(None, xc[:, j], fc, sl=s_, nmin=nmin)[0] for j, s_ in enumerate(sls)])
         self.m = np.nan_to_num(m)
         self.n = np.where(np.isfinite(m), 10 ** 9, 0)
 
 
 SCALE_FRACS = (0.125, 0.25, 0.5, 1.0)
+SCALE_CMIN = 3      # a candidate's events per compared bin in scaling (compute: NMIN)
 
 
 def scaling(a):
     """extrap_explain part 4 (D890, Joaquin "go ahead" 2026-12-08 on more events to sharpen the closeness measure):
-    the truth's closest pretraining process and its half-to-half resolution against the number of events, with the
-    candidate reweighted to the probe's x inside each of the probe's own equal-population bins (the open-edge-bin fix
-    of the examples). Per probe and fraction F of every probe half and candidate half: P_true on (R1, half A),
-    its replicate on (R2, half B), gap to the runner-up, resolution = median |D2 - D2_rep| over the 10 closest"""
+    the truth's closest pretraining process and its half-to-half spread against the number of events, on the measure
+    of compute (reweighted, the default): the same bins (NBIN equal-population over all candidates' events), the same
+    observables, the same even/odd candidate halves and the same probe split (E, R1, R2), so F = 1 is compute's truth
+    ranking. Each half is shuffled once (seed SEED), so a fraction F is a random subsample of it. Per probe and F:
+    P_true (R1 vs half A), its replicate (R2 vs half B), the gap to the runner-up, the spread = median |D2 - D2_rep|
+    over the F = 1 top 10 (the same candidates at every F) and over that F's own top 10, the noise D2(R1, R2)"""
+    import time
     from analysis.common.readers import find_pool
     rng = np.random.default_rng(SEED)
-    npz = {os.path.basename(f)[:-4]: f for f in glob.glob(os.path.join(a.reads[0], "*", "*.npz")) if ".prev" not in f}
+    reads = dict(r.split("=", 1) for r in a.reads)
+    npzs = read_npz(reads)
+    npz = npzs[next(iter(npzs))]
     cands = []
     for name, sq in candidates(os.path.join(ROOT, "recipes/catalog_v4_train.yaml")):
         p = find_pool(name, sq, role="val")
@@ -368,53 +417,132 @@ def scaling(a):
         ok = amp > 0
         x, s = kin(mom[ok])
         f = dimless(np.log(amp[ok]), s, npart)
-        o = rng.permutation(len(f))          # the halves in random order, so a fraction is a random subsample
-        x, f = x[o], f[o]
-        cands.append((name, x[::2], f[::2], x[1::2], f[1::2]))
+        h = [(x[i::2], f[i::2]) for i in (0, 1)]            # compute's halves: even rows A, odd rows B
+        h = [(xx[o], ff[o]) for xx, ff in h for o in [rng.permutation(len(ff))]]   # shuffled: F = a random subsample
+        cands.append((name, h[0][0], h[0][1], h[1][0], h[1][1]))
     names = [c[0] for c in cands]
-    out = {"fracs": SCALE_FRACS, "nbin": NBIN, "n_candidates": len(cands), "probes": {}}
+    allx = np.concatenate([c[1] for c in cands])
+    edges = [np.quantile(allx[:, j], np.linspace(0, 1, NBIN + 1)[1:-1]) for j in range(allx.shape[1])]
+    del allx
+    out = {"fracs": SCALE_FRACS, "nbin": NBIN, "nsub": NSUB, "n_candidates": len(cands), "probes": {}}
     probes = a.probes or open(a.probes_file).read().split()[a.part::a.parts]
+    perms = {}
+    for g in GROUP_LABEL:        # compute's split of each probe (E, R1, R2), so F = 1 is compute's truth ranking
+        if any(pr in group_probes(g) for pr in probes):
+            perms.update(group_splits(g, npzs))
     for pr in probes:
+        t0 = time.time()
         z = np.load(npz[pr])
-        pool = str(z["pool"])
+        pool, prow = str(z["pool"]), np.asarray(z["pool_row"])
         if not os.path.exists(pool):
             pool = os.path.join(os.environ["DATA_DIR"], os.path.basename(pool))
-        mom, amp, npart = load_rows(pool, rows=np.asarray(z["pool_row"]))
+        mom, amp, npart = load_rows(pool, rows=prow)
         x, s = kin(mom)
         logF = np.asarray(z["logF"], np.float64) if len(z["logF"]) else np.zeros(len(x))
         ft = dimless(np.asarray(z["t"], np.float64) - logF, s, npart)
-        perm = rng.permutation(len(x))
-        E, rest = perm[:N_EVAL], perm[N_EVAL:]
-        R1, R2 = rest[:len(rest) // 2], rest[len(rest) // 2:]
-        ok = [j for j in range(x.shape[1]) if np.ptp(x[:, j]) > 1e-3]    # sum m_f/sqrt(s) of massless: rounding
-        x = x[:, ok]
-        edges = [np.quantile(x[E, j], np.linspace(0, 1, NBIN + 1)[1:-1]) for j in range(x.shape[1])]
+        perm = perms[pr]
+        E, rest = np.sort(perm[:N_EVAL]), perm[N_EVAL:]
+        R1, R2 = np.sort(rest[:len(rest) // 2]), np.sort(rest[len(rest) // 2:])
+        R1, R2 = (R[np.random.default_rng(SEED).permutation(len(R))] for R in (R1, R2))   # F = a random subsample
         w = Profile(x[E], np.zeros(len(E)), edges).n.astype(float)
-        xr = np.concatenate([x[R1], x[R2]])     # the probe's x the candidates are reweighted to
-        rec = {"n_events": len(x), "n_fit": [len(R1), len(R2)], "obs": ok, "F": {}}
-        for F in SCALE_FRACS:
+        sls = [slices(x[rest, j], e) for j, e in enumerate(edges)]
+        rec = {"n_events": len(x), "n_fit": [len(R1), len(R2)], "F": {}}
+        top1 = None
+        # the bins compared at every F (design review 2026-12-08T14:10: a candidate set changing with F mixes the set
+        # with N): those where R1 holds >= NMIN events even at the lowest F; a candidate needs >= SCALE_CMIN events
+        # in each (a candidate drawn like the probe at F = 1/8 has ~NMIN there)
+        fixed = Profile(x[R1], ft[R1], edges).n >= NMIN / min(SCALE_FRACS)
+        for F in sorted(SCALE_FRACS, reverse=True):              # F = 1 first: its top 10 is tracked at every F
             r1, r2 = R1[:int(F * len(R1))], R2[:int(F * len(R2))]
             t1, t2 = Profile(x[r1], ft[r1], edges), Profile(x[r2], ft[r2], edges)
             d, db = [], []
             for _, xa, fa, xb, fb in cands:
                 na, nb = int(F * len(fa)), int(F * len(fb))
-                d.append(D2(t1, Matched(xr, xa[:na, ok], fa[:na], edges), w))
-                db.append(D2(t2, Matched(xr, xb[:nb, ok], fb[:nb], edges), w))
+                d.append(D2(t1, Matched(None, xa[:na], fa[:na], edges, sls=sls, nmin=SCALE_CMIN), w, nmin=1,
+                            mask=fixed))
+                db.append(D2(t2, Matched(None, xb[:nb], fb[:nb], edges, sls=sls, nmin=SCALE_CMIN), w, nmin=1,
+                             mask=fixed))
             d, db = np.array(d), np.array(db)
             top = np.argsort(d)[:10]
-            fin = np.isfinite(d[top]) & np.isfinite(db[top])
+            top1 = top if top1 is None else top1
+            spread = lambda T: (float(np.median(np.abs(d[T] - db[T])[np.isfinite(d[T]) & np.isfinite(db[T])]))
+                                if (np.isfinite(d[T]) & np.isfinite(db[T])).any() else float("inf"))
             P, d1, P2, d2 = ranked(d, names)
             rec["F"][str(F)] = {"P_true": P, "P_true_replicate": names[int(np.argmin(db))], "gap": d2 - d1,
-                                "D_true_Ptrue": d1, "noise": D2(t1, t2, w),
-                                "resolution": float(np.median(np.abs(d[top] - db[top])[fin])) if fin.any() else
-                                float("inf"), "n_cand_half": int(F * min(len(c[2]) for c in cands)),
+                                "D_true_Ptrue": d1, "noise": D2(t1, t2, w, nmin=1, mask=fixed), "resolution": spread(top1),
+                                "resolution_own_top": spread(top), "n_top1_finite": int(np.isfinite(d[top1]).sum()),
+                                "n_fit_half": len(r1), "n_cand_half": int(F * min(len(c[2]) for c in cands)),
                                 "n_finite": int(np.isfinite(d).sum())}
+        rec["n_fixed_bins"] = fixed.sum(1).tolist()
+        rec["seconds"] = round(time.time() - t0, 1)
         out["probes"][pr] = rec
-        print(pr, json.dumps({F: (v["P_true"] == v["P_true_replicate"], round(v["gap"], 4), round(v["resolution"], 4))
-                              for F, v in rec["F"].items()}), flush=True)
+        print(pr, rec["seconds"], "s", json.dumps({F: (v["P_true"] == v["P_true_replicate"], round(v["gap"], 4),
+                                                       round(v["resolution"], 4), v["n_top1_finite"])
+                                                   for F, v in rec["F"].items()}), flush=True)
     dst = a.out or os.path.join(os.environ.get("SCRATCH", "."), f"mimic_scaling_{a.part}of{a.parts}.json")
     json.dump(out, open(dst, "w"))
     print("MIMIC_SCALING_DONE", dst)
+
+
+SCALE_FETCH = r"""
+import glob, json, os
+print("MIMICSC " + json.dumps({os.path.basename(f): json.load(open(f))
+                               for f in sorted(glob.glob(os.path.join(os.environ["SCRATCH"], "mimic_scaling_*of*.json")))}))
+"""
+
+
+def scaling_fit(rec):
+    """one probe's spread against events: least squares of ln spread on ln N over the fractions with a finite, positive
+    spread (N = the probe half's events at F); beta = -slope and its standard error; N_need = the F = 1 events times
+    (spread/gap)^(1/beta) at F = 1 (inf when beta <= 0 or the gap is 0); None under 3 usable fractions"""
+    F = sorted(rec["F"].items(), key=lambda kv: float(kv[0]))
+    pts = [(v["n_fit_half"], v["resolution"]) for _, v in F if np.isfinite(v["resolution"]) and v["resolution"] > 0]
+    if len(pts) < 3:
+        return None
+    lx, ly = np.log([p[0] for p in pts]), np.log([p[1] for p in pts])
+    A = np.stack([lx, np.ones_like(lx)], 1)
+    coef, res, *_ = np.linalg.lstsq(A, ly, rcond=None)
+    dof = len(lx) - 2
+    s2 = float(res[0]) / dof if dof > 0 and len(res) else 0.0
+    se = float(np.sqrt(s2 * np.linalg.inv(A.T @ A)[0, 0]))
+    beta = -float(coef[0])
+    one = rec["F"]["1.0"]
+    gap, sp, n1 = one["gap"], one["resolution"], one["n_fit_half"]
+    need = n1 * (sp / gap) ** (1 / beta) if beta > 0 and gap > 0 and np.isfinite(sp) else float("inf")
+    return {"beta": beta, "beta_se": se, "n_need": float(need), "n1": n1,
+            "resolved_F1": one["P_true"] == one["P_true_replicate"] and gap > sp}
+
+
+def scaling_read(a):
+    """stage A's readout: fetch the six parts from CC's $SCRATCH (a CPU job: call again once it has ended) into
+    data/mimic_scaling.json, then per probe beta and N_need (scaling_fit), and the aggregate: the median beta over the
+    fitted probes with its 95% bootstrap interval (2000 resamples, seed 0); yes (more events sharpen the measure) when
+    the interval's lower end is above 0. Probes with under 3 finite spreads are listed apart"""
+    from analysis.common.readers import site_python
+    dst = os.path.join(HERE, "data", "mimic_scaling.json")
+    if not os.path.exists(dst) or a.refetch:
+        parts = site_python(SCALE_FETCH, [], "MIMICSC", job=True)
+        json.dump({"parts": sorted(parts), "probes": {k: v for d in parts.values() for k, v in d["probes"].items()}},
+                  open(dst, "w"))
+    d = json.load(open(dst))
+    print(json.dumps(scaling_summary(d["probes"]), indent=1))
+
+
+def scaling_summary(probes):
+    fits = {p: scaling_fit(r) for p, r in probes.items()}
+    ok = {p: f for p, f in fits.items() if f}
+    b = np.array([f["beta"] for f in ok.values()])
+    rng = np.random.default_rng(0)
+    boot = np.median(rng.choice(b, (2000, len(b))), 1) if len(b) else np.array([np.nan])
+    lo, hi = np.percentile(boot, [2.5, 97.5])
+    need = np.array([f["n_need"] for f in ok.values()])
+    return {"n_probes": len(probes), "n_fitted": len(ok), "not_fitted": sorted(set(fits) - set(ok)),
+            "median_beta": float(np.median(b)) if len(b) else None, "median_beta_95": [float(lo), float(hi)],
+            "more_events_sharpen": bool(lo > 0), "resolved_F1": sum(f["resolved_F1"] for f in ok.values()),
+            "n_need_finite": int(np.isfinite(need).sum()),
+            "n_need_quartiles": np.percentile(need[np.isfinite(need)], [25, 50, 75]).tolist()
+            if np.isfinite(need).any() else None,
+            "per_probe": ok}
 
 
 def resolved(v, arm):
@@ -729,7 +857,8 @@ import glob, json, os, sys
 import numpy as np
 from analysis.common.readers import find_pool
 from analysis.extrap_explain.mimic_measure import kin, dimless, load_rows, candidates, ROOT
-rd, pr, P = sys.argv[1:4]
+rd, pr, P, j = sys.argv[1:5]
+j = int(j)
 npz = {os.path.basename(f)[:-4]: f for f in glob.glob(os.path.join(rd, "*", "*.npz")) if ".prev" not in f}
 z = np.load(npz[pr])
 pool = str(z["pool"])
@@ -745,7 +874,7 @@ ok = ca > 0
 cx, cs = kin(cm[ok])
 fc = dimless(np.log(ca[ok]), cs, cn)
 r = lambda v: np.round(np.asarray(v, float), 5).tolist()
-print("MIMICANAT " + json.dumps({"probe": pr, "P": P, "x": r(x[:, 2]), "true": r(ft), "pred": r(fq), "xP": r(cx[:, 2]),
+print("MIMICANAT " + json.dumps({"probe": pr, "P": P, "obs": j, "x": r(x[:, j]), "true": r(ft), "pred": r(fq), "xP": r(cx[:, j]),
                                  "fP": r(fc)}))
 """
 
@@ -895,12 +1024,32 @@ def selftest():
     same = D2(tp, Matched(xp2[1000:], xc2, 2 * xc2[:, 0] + rng.normal(size=8000), e2), w2)
     other = D2(tp, Matched(xp2[1000:], xc2, 2 * xc2[:, 0] + xc2[:, 0] ** 2, e2), w2)
     assert same < 0.05 < other, (same, other)
+    # design review 2026-12-08T14:10: (a) bins whose edges are not the probe's quantiles (compute's edges come from
+    # all candidates' events): a noise-free candidate of the probe's shape f = 2x sampled elsewhere, x exponential
+    # like ln t_min, scores D2 < 0.003 (mismatched edges with plain slices gave 0.002-0.12); (b) at F = 1/8 of a
+    # ~5000-event half (625 events) a candidate drawn like the probe is matched in every bin the probe fills
+    for seed in range(5):
+        r_ = np.random.default_rng(seed)
+        xp3 = -r_.exponential(1.0, size=(9000, 1))
+        eg = [np.quantile(np.concatenate([xp3[:, 0], -r_.exponential(2.0, 30000)]), np.linspace(0, 1, NBIN + 1)[1:-1])]
+        wg = Profile(xp3[:1000], np.zeros(1000), eg).n.astype(float)
+        tp3 = Profile(xp3[1000:], 2 * xp3[1000:, 0], eg)
+        xc3 = -r_.exponential(1.6, size=(10000, 1))
+        dm = D2(tp3, Matched(xp3[1000:], xc3, 2 * xc3[:, 0], eg), wg)
+        assert dm < 3e-3, (seed, dm)
+        R1_ = xp3[1000:5500]
+        fixed = Profile(R1_, 2 * R1_[:, 0], eg).n >= NMIN / min(SCALE_FRACS)
+        t18 = Profile(R1_[:562], 2 * R1_[:562, 0] + r_.normal(size=562), eg)
+        xi = -r_.exponential(1.0, size=(625, 1))
+        mi = Matched(xp3[1000:], xi, 2 * xi[:, 0] + r_.normal(size=625), eg, nmin=SCALE_CMIN)
+        assert np.isfinite(D2(t18, mi, wg, nmin=1, mask=fixed)), (seed, mi.n, fixed)
     print("selftest OK")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=("compute", "fetch", "draw", "examples", "selftest", "scaling", "anatomy"))
+    ap.add_argument("mode", choices=("compute", "fetch", "draw", "examples", "selftest", "scaling", "anatomy",
+                                         "scaling_read"))
     ap.add_argument("--group", choices=list(GROUP_LABEL))
     ap.add_argument("--reads", action="append", default=[])
     ap.add_argument("--probes", nargs="*", default=None, help="only these probes of the group (a timing run)")
@@ -908,7 +1057,10 @@ if __name__ == "__main__":
     ap.add_argument("--probes-file", default=None, help="scaling: one probe per line, this job's share part::parts")
     ap.add_argument("--part", type=int, default=0)
     ap.add_argument("--parts", type=int, default=1)
+    ap.add_argument("--refetch", action="store_true", help="scaling_read: fetch the parts again")
+    ap.add_argument("--plain", dest="reweight", action="store_false",
+                    help="compute: candidates' plain bin means (step 3 as run at 929f7af7f), not read at the probe's x")
     ap.add_argument("--nbin", type=int, default=NBIN, help="equal-population bins per observable (step 7)")
     a = ap.parse_args()
     NBIN = a.nbin
-    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "selftest": lambda a: selftest()}[a.mode](a)
+    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "selftest": lambda a: selftest()}[a.mode](a)

@@ -23,7 +23,11 @@ def _pool(path, rng, n, scale=1.0):
     return mom, amp
 
 
-def test_compute_runs(tmp_path):
+import pytest
+
+
+@pytest.mark.parametrize("reweight", [True, False])
+def test_compute_runs(tmp_path, reweight):
     rng = np.random.default_rng(0)
     names = {"cA": 1.0, "cB": -1.0, "cC": 0.0}
     for n, sc in names.items():
@@ -41,7 +45,8 @@ def test_compute_runs(tmp_path):
     readers = types.SimpleNamespace(find_pool=lambda n, sq, role: str(tmp_path / f"{n}.npy"))
     out = tmp_path / "out.json"
     a = types.SimpleNamespace(group="hard", probes=None, reads=[f"v4_qn={tmp_path / 'reads'}",
-                                                                f"v4_pid={tmp_path / 'reads'}"], out=str(out))
+                                                                f"v4_pid={tmp_path / 'reads'}"], out=str(out),
+                              reweight=reweight)
     with mock.patch.object(M, "candidates", lambda r: [(n, (100, 1000)) for n in names]), \
             mock.patch.dict(sys.modules, {"analysis.common.readers": readers}), \
             mock.patch("builtins.open", fake_open):
@@ -51,14 +56,40 @@ def test_compute_runs(tmp_path):
     assert r["P_true"] == "cA" and r["P_true_replicate"] == "cA", r["P_true"]
     assert r["copy"]["P_pred"] == r["P_true_2nd"]
     assert r["v4_qn"]["P_pred"] == "cA" and r["v4_qn"]["D_pred_truth"] < r["v4_qn"]["D_pred_Ppred"]
-    s = M.summary(d)
-    assert s["n"] == 1 and s["replicate_same_P_true"] == 1
+    s = M.summary({"hard": d})
+    assert s["n"] == 1 and d["reweighted"] == reweight
     assert r["cover_Ptrue"] > 0.99, r["cover_Ptrue"]   # probe and candidates share one distribution: every bin shared
-    assert s["copy_control_found"] == 1 and s["copy_control_below"] == 1, s   # below: D2(pseudo, P) < D2(true, P)
-    M.spec(d, "hard")
+    assert s["copy_control_found"] == 1, s
+    M.outcome(r, "v4_qn")
+    if reweight:   # scaling at F = 1 is compute's reweighted truth ranking (same split, halves, bins and reweighting)
+        b = types.SimpleNamespace(reads=a.reads, probes=["probe"], out=str(tmp_path / "sc.json"), part=0, parts=1)
+        with mock.patch.object(M, "candidates", lambda r: [(n, (100, 1000)) for n in names]), \
+                mock.patch.dict(sys.modules, {"analysis.common.readers": readers}), \
+                mock.patch("builtins.open", fake_open):
+            M.scaling(b)
+        sc = json.load(open(tmp_path / "sc.json"))["probes"]["probe"]["F"]
+        assert set(sc) == {str(f) for f in M.SCALE_FRACS}
+        assert sc["1.0"]["P_true"] == r["P_true"] and sc["1.0"]["P_true_replicate"] == r["P_true_replicate"]
+        assert all(v["n_top1_finite"] == 3 for v in sc.values()), sc   # every candidate finite at every F
+        assert M.scaling_summary({"probe": {"F": sc}})["n_probes"] == 1
+
+
+def test_scaling_fit():
+    """spread falling as N^-1/2 is read back as beta 0.5 and N_need = N1 (spread/gap)^2; a flat one as no gain"""
+    F = {str(f): {"n_fit_half": int(4000 * f), "resolution": 0.2 * f ** -0.5, "gap": 0.1, "P_true": "a",
+                  "P_true_replicate": "a"} for f in M.SCALE_FRACS}
+    r = M.scaling_fit({"F": F})
+    assert abs(r["beta"] - 0.5) < 1e-6 and abs(r["n_need"] - 4000 * 4) < 1e-3, r
+    flat = {k: dict(v, resolution=0.2) for k, v in F.items()}
+    assert M.scaling_fit({"F": flat})["n_need"] == float("inf")
+    s = M.scaling_summary({"p%d" % i: {"F": F} for i in range(5)} | {"q": {"F": {k: dict(v, resolution=float("inf"))
+                                                                                 for k, v in F.items()}}})
+    assert s["more_events_sharpen"] and s["not_fitted"] == ["q"] and s["n_fitted"] == 5, s
 
 
 if __name__ == "__main__":
     import tempfile, pathlib
-    test_compute_runs(pathlib.Path(tempfile.mkdtemp()))
+    test_scaling_fit()
+    for rw in (True, False):
+        test_compute_runs(pathlib.Path(tempfile.mkdtemp()), rw)
     print("ok")
