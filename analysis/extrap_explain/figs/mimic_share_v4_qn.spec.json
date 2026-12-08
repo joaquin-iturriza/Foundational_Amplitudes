@@ -110,7 +110,7 @@
  ],
  "arms": {
   "truth": {
-   "label": "closer to own truth",
+   "label": "truth-like",
    "color": "blue"
   },
   "undecided": {
@@ -118,7 +118,7 @@
    "color": "grey"
   },
   "pretraining": {
-   "label": "closer to pretraining",
+   "label": "pretraining-like",
    "color": "vermillion"
   }
  },

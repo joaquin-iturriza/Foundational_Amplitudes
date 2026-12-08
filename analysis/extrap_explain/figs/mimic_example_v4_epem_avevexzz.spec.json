@@ -548,18 +548,24 @@
    "label": "true",
    "color": "grey",
    "marker": null,
-   "lw": 2.5
-  },
-  "pred": {
-   "label": "zero-shot prediction",
-   "color": "blue",
-   "marker": "o"
+   "lw": 2.5,
+   "zorder": 1
   },
   "P": {
    "label": "$u \\bar u \\to b \\bar b Z Z$ true",
    "color": "vermillion",
    "marker": "s",
-   "line": "--"
+   "line": "--",
+   "open": true,
+   "ms": 7,
+   "zorder": 2
+  },
+  "pred": {
+   "label": "zero-shot prediction",
+   "color": "blue",
+   "marker": "o",
+   "ms": 4,
+   "zorder": 3
   }
  },
  "xlabel": "$\\sum m_f/\\sqrt{s}$",
@@ -568,5 +574,7 @@
   "ylabel": "$\\delta - \\delta_{\\rm true}$"
  },
  "process": "$e^- e^+ \\to \\gamma \\nu_e \\bar \\nu_e Z Z$",
- "room": true
+ "process_loc": "lower left",
+ "fit_top": true,
+ "legend_pt": "min"
 }

@@ -410,9 +410,13 @@ def draw(a):
 # Main session 2026-12-08, after Joaquin found the D2 scatter "incomprehensible": a few held-out processes spanning
 # the outcomes, each shown as distributions: truth, the quantum-numbers network's zero-shot prediction and the
 # prediction's closest pretraining process (P_pred), along the observable where truth and P_pred differ most.
-EXAMPLES = [("loop", "v4_gg_zh_loop"), ("legs", "v4_epem_avevexzz"), ("interp", "dc_gs_svtvtx"), ("dan_new", "dc_ddx_zzz"),
-            # cold read 2026-12-08: e-e+ -> gamma nu nu~ ZZ reads as neither copy nor no copy; the next clearest copies
-            ("loop", "v4_epem_ddxz_nlo"), ("loop", "v4_epem_ccxg_nlo"), ("dan_new", "dc_dux_wpwmwm"), ("interp", "dc_sxsx_gsxsx")]
+EXAMPLES = [("loop", "v4_gg_zh_loop"), ("loop", "v4_epem_ccxg_nlo"), ("interp", "dc_gs_svtvtx"), ("dan_new", "dc_ddx_zzz")]
+# cold read 2026-12-08: e-e+ -> gamma nu nu~ ZZ read as neither copy nor no copy; of the next copies read
+# (v4_epem_ddxz_nlo, v4_epem_ccxg_nlo, dc_dux_wpwmwm, dc_sxsx_gsxsx, data/mimic_examples.json) e+e- -> c c~ g at one
+# loop is the clearest; legend and process label placed in each figure's empty corners, so y follows the data
+EX_LOC = {"v4_gg_zh_loop": ("lower left", "upper right"), "v4_epem_ccxg_nlo": ("upper right", "lower left"),
+          "dc_gs_svtvtx": ("upper left", "lower right"), "dc_ddx_zzz": ("upper right", "lower left")}
+
 EX_ARM = "v4_qn"
 OBS = [r"$\sum m_f/\sqrt{s}$", r"$\ln y_{\min}$", r"$\ln t_{\min}$"]
 
@@ -517,7 +521,8 @@ def examples(a):
         sp = os.path.join(HERE, "figs", f"mimic_example_{pr}.spec.json")
         json.dump({"kind": "metric", "out": f"analysis/extrap_explain/figs/mimic_example_{pr}", "records": recs,
                    "arms": arms, "xlabel": OBS[j], "ylabel": r"$\delta = \langle\ln(|\mathcal{M}|^2 s^{n-2})\rangle - c$",
-                   "lower": {"ylabel": r"$\delta - \delta_{\rm true}$"}, "process": process_tex(pr), "process_loc": "lower left", "fit_top": True, "legend_pt": "min"},
+                   "lower": {"ylabel": r"$\delta - \delta_{\rm true}$"}, "process": process_tex(pr), "legend": EX_LOC.get(pr, ("upper left",))[0],
+                   "process_loc": EX_LOC.get(pr, (0, "lower left"))[1], "fit_top": True, "legend_pt": "min"},
                   open(sp, "w"), indent=1)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
         # the plotted gaps as one number each: rms over the probe's events of the level-removed difference of two curves
