@@ -304,38 +304,37 @@ def probes_all(ds):
     return [(g, k, v) for g, d in ds.items() for k, v in d["probes"].items() if "error" not in v]
 
 
-def spec(ds):
-    """tools/plot.py panels spec, one panel per network: per probe D2(pred, P_pred) against D2(pred, true) (pred on
-    R1, truth on R2: independent samples like a candidate), y error bar = the probe's replicate spread; filled when
-    the closest process is resolved, open when not; y = x: below it the prediction is nearer a pretraining process
-    than its own truth (copies). Log axes, no point dropped"""
-    P = probes_all(ds)
-    recs, allv = [], []
-    for i, arm in enumerate(ARMS):
-        for _, _, v in P:
-            a = v[arm]
-            r = {"panel": i, "arm": "res" if resolved(v, arm) else "unres", "x": a["D_pred_truth_rep"],
-                 "y": a["D_pred_Ppred_rep_bins"]}
-            # no spread when none of the 10 closest has a finite replicate (their other halves miss a bin): the point
-            # stays, unresolved, without an error bar (one probe at 929f7af7f: v4_ddx_hssxz past the c30 cut, QN)
-            if np.isfinite(a["resolution"]):
-                r["yerr"] = a["resolution"]
-            recs.append(r)
-            allv += [r["x"], r["y"] + r.get("yerr", 0), r["y"] - r.get("yerr", 0)]
-    v = np.array(allv)
-    assert np.isfinite(v).all(), "an infinite D2 reached the figure"
-    # log axes: the D2 span 5e-4 to ~4 and pile up at 0 on linear ones; the range from the plotted points themselves
-    pos = np.array([r[k] for r in recs for k in ("x", "y")])
-    lo, hi = float(pos.min() / 1.5), float(v.max() * 1.5)
-    for i in range(len(ARMS)):
-        recs += [{"panel": i, "arm": "diag", "x": lo, "y": lo}, {"panel": i, "arm": "diag", "x": hi, "y": hi}]
-    arms = {"res": {"label": "closest resolved", "color": "blue", "marker": "o", "line": ""},
-            "unres": {"label": "closest not resolved", "color": "orange", "marker": "o", "line": "", "open": True},
-            "diag": {"label": "$y = x$", "color": "grey", "marker": None, "line": "--"}}
-    return {"kind": "panels", "out": "analysis/extrap_explain/figs/mimic_measure_all", "records": recs, "arms": arms,
-            "panels": [{"label": ARMS[a][0]} for a in ARMS], "panel_loc": "upper right", "ncols": 2,
-            "xlim": [lo, hi], "ylim": [lo, hi], "xscale": "log", "yscale": "log",
-            "xlabel": r"$D^2(\mathrm{pred}, \mathrm{true})$", "ylabel": r"$D^2(\mathrm{pred}, P_{\rm pred})$"}
+def spec(ds, arm):
+    """tools/plot.py panels spec for one network (D877: both matches, and the copy question), one point per held-out
+    process. Left: D2(pred, P_pred) against D2(true, P_true), the two closest-process matches. Right: D2(pred, P_pred)
+    against D2(pred, true) (pred on R1, truth on R2: independent samples like a candidate), y = x: below it the
+    prediction is nearer a pretraining process than its own truth. Marker: filled circle P_pred = P_true, open square
+    P_pred != P_true. Error bars: the replicate spread of each ranking (truth's on x left, prediction's on y), left out
+    where it is undefined. Log axes, no point dropped"""
+    recs = []
+    for _, _, v in probes_all(ds):
+        a = v[arm]
+        kind = "same" if a["P_pred"] == v["P_true"] else "diff"
+        ye = {"yerr": a["resolution"]} if np.isfinite(a["resolution"]) else {}
+        xe = {"xerr": v["resolution"]} if np.isfinite(v["resolution"]) else {}
+        recs.append(dict(panel=0, arm=kind, x=v["D_true_Ptrue"], y=a["D_pred_Ppred"], **ye, **xe))
+        recs.append(dict(panel=1, arm=kind, x=a["D_pred_truth_rep"], y=a["D_pred_Ppred_rep_bins"], **ye))
+    v = np.array([r[k] for r in recs for k in ("x", "y")])
+    assert np.isfinite(v).all() and (v > 0).all(), "a D2 the log axes cannot show reached the figure"
+    lo, hi = float(v.min() / 1.5), float(v.max() * 1.5)
+    recs += [{"panel": 1, "arm": "diag", "x": lo, "y": lo}, {"panel": 1, "arm": "diag", "x": hi, "y": hi}]
+    arms = {"same": {"label": r"$P_{\rm pred} = P_{\rm true}$", "color": "blue", "marker": "o", "line": "",
+                     "err_light": True},
+            "diff": {"label": r"$P_{\rm pred} \neq P_{\rm true}$", "color": "orange", "marker": "s", "line": "",
+                     "open": True, "err_light": True},
+            "diag": {"label": "$y = x$", "color": "grey", "marker": None, "line": "--", "key": True}}
+    lab = ARMS[arm][0]
+    return {"kind": "panels", "out": f"analysis/extrap_explain/figs/mimic_match_{arm}", "records": recs,
+            "arms": arms, "panel_loc": "upper right", "ncols": 2, "xscale": "log", "yscale": "log",
+            "xlim": [lo, hi], "ylim": [lo, hi],
+            "panels": [{"label": lab, "xlabel": r"$D^2(\mathrm{true}, P_{\rm true})$"},
+                       {"label": lab, "xlabel": r"$D^2(\mathrm{pred}, \mathrm{true})$"}],
+            "ylabel": r"$D^2(\mathrm{pred}, P_{\rm pred})$"}
 
 
 def summary(ds):
@@ -369,9 +368,10 @@ def draw(a):
     ds = {g: json.load(open(f)) for g in GROUP_LABEL
           for f in [os.path.join(HERE, "data", f"mimic_measure_{g}.json")] if os.path.exists(f)}
     print(json.dumps(summary(ds), indent=1))
-    sp = os.path.join(HERE, "figs", "mimic_measure_all.spec.json")
-    json.dump(spec(ds), open(sp, "w"), indent=1)
-    subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
+    for arm in ARMS:     # one figure per network: the two matches side by side, then the copy question
+        sp = os.path.join(HERE, "figs", f"mimic_match_{arm}.spec.json")
+        json.dump(spec(ds, arm), open(sp, "w"), indent=1)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
 
 
 FETCH_SRC = r"""

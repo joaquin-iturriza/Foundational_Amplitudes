@@ -34,7 +34,7 @@ kind "box": horizontal box plots of each arm per group, groups top to bottom in 
   xscale, xlim, height, row_in (inches per group row, the plot box grows for it).
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
-kind "panels": one row of panels sharing y, records {panel, arm, x, y}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel}], panel_loc,
+kind "panels": one row of panels sharing y, records {panel, arm, x, y, yerr?, xerr?}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel}], panel_loc,
   xlabel, ylabel, xscale, yscale; the legend in the first panel; sharey false gives each panel its own y range (and
   y label), legend_each true a legend in every panel naming its own arms; an arm with "step": true is a histogram
   (records x the left bin edges and the last right edge, y repeated there).
@@ -306,7 +306,13 @@ def panels(ps, spec, recs):
                     _density(ps, ax, r, kw)
                 elif any("yerr" in d for d in r):   # as in metric: [below, above] per point, or one symmetric value
                     e = np.array([v if isinstance(v, (list, tuple)) else [v, v] for v in (d.get("yerr", 0) for d in r)], float).T
-                    ax.errorbar([d["x"] for d in r], [d["y"] for d in r], yerr=e, capsize=2, **kw)
+                    xe = np.array([v if isinstance(v, (list, tuple)) else [v, v] for v in (d.get("xerr", 0) for d in r)], float).T
+                    eb = ax.errorbar([d["x"] for d in r], [d["y"] for d in r], yerr=e,
+                                     xerr=xe if any("xerr" in d for d in r) else None,
+                                     capsize=0 if a.get("err_light") else 2, **kw)
+                    if a.get("err_light"):   # many points: thin faint bars, so the markers carry the reading
+                        for c in eb[2]:
+                            c.set_alpha(0.3), c.set_linewidth(0.5)
                 elif a.get("step"):   # a histogram: x the left bin edges plus the last right edge (its y repeated)
                     ax.step([d["x"] for d in r], [d["y"] for d in r], where="post", **dict(kw, marker=None))
                 else:
