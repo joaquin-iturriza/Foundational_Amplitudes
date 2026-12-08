@@ -95532,11 +95532,6 @@ entries:
     2: 'send_check false refusals (Joaquin 16:43 ''I will tell you one last time to fix the hook''): worker aa50f4192ec5b3e58
       fixes non-figure files, pdf twins, batch captions, label guard sha1; replays today''s refusals; then send Joaquin the
       commit'
-    5: 'plan.py: an owner told to close gets state ''closing'' (plan owner <entry> --state closing, set by the main session
-      when it sends the close); plan next then prints ''launch'' for that entry at once (the successor starts from the entry''s
-      last hand-off plus the closing owner''s newest finding), and plan_check''s stop condition refuses ending a turn while
-      an entry with ready steps has only a closing owner for more than 10 minutes; test replays 2026-12-08 (kit_twoloop_data
-      and fg_preproc owners told to close at 19:20 UTC, successors launched 21:43)'
     6: 'Outcome check in plan_check''s stop condition: for every approve/scope decision of Joaquin''s recorded today that
       names work (its covers), refuse ending a turn when more than 60 minutes have passed since the decision with neither
       a run submitted under that item (runs.db) nor a finding or hand-back recorded on its entry since the decision; list
@@ -95756,11 +95751,6 @@ entries:
       if:
       - 'all today''s valid refusals pass and the replay is clean: send Joaquin the commit'
       - 'a valid send still refuses: fix it before reporting'
-    5:
-      feeds: Joaquin 2026-12-08 '3 hours, absolutely nothing at all?'
-      if:
-      - 'test replays the case and the stop condition fires: done'
-      - 'the one-owner rule conflicts in plan.py: make ''closing'' not count as the live owner, with a test'
     6:
       feeds: Joaquin 2026-12-08 'explain to me why this time for sure it's fixed and it will not happen again'
       if:
