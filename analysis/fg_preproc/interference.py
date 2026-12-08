@@ -139,28 +139,40 @@ def fetch(a):
 FIG = [("dc_ddx_zh", r"$d\bar d\to ZH$"), ("dc_ddx_zz", r"$d\bar d\to ZZ$"), ("dc_ddx_zzh", r"$d\bar d\to ZZH$"),
        ("dc_ddx_zzz", r"$d\bar d\to ZZZ$"), ("dc_uux_zzz", r"$u\bar u\to ZZZ$"),
        ("dc_ddx_wpwmz", r"$d\bar d\to W^+W^-Z$")]   # by diagram count: 1, 2, 4, 9, 9, 16
+FIG_ANTI = [FIG[3], FIG[5]]   # the held-out ZZZ and its trained relative with the strongest cancellation
 
 
 def fig(a):
-    """Per process (rows), box plots over its events of T_g, its interference part ln(C/I) and the rest T_g - ln(C/I)."""
+    """Per process (panels): against the interference part x = ln(C/I) - med ln(C/I), per event T_g - med T_g and
+    (T_g - ln(C/I)) - its median: the second lies on y = -x where the interference is cancelled by what F_g leaves
+    out, the first stays flat where T_g does not follow the interference."""
     import subprocess
     recs = []
-    for g, (p, _) in enumerate(FIG):
+    for g, (p, _) in enumerate(FIG_ANTI):
         d = {k: np.array(v) for k, v in json.load(open(os.path.join(DATA, f"interf_{p}.json"))).items()
              if isinstance(v, list) and len(v) > 5}
         tg, ci = d["lnM2"] - d["lnFg"], d["lnC"] - d["lnI"]
-        for arm, y in (("T_g", tg), ("CI", ci), ("rest", tg - ci)):
-            recs += [{"arm": arm, "group": g, "y": round(float(v), 4)} for v in y]
-        print(p, "sd T_g %.2f  sd ln C/I %.2f  sd rest %.2f  corr %.2f  med T_g %.2f  med ln C/I %.2f" % (
-            tg.std(), ci.std(), (tg - ci).std(), np.corrcoef(ci, tg - ci)[0, 1] if ci.std() else 0, np.median(tg),
-            np.median(ci)))
-    spec = {"kind": "box", "out": os.path.join(HERE, "figs", "tg_interference"), "records": recs,
-            "groups": [lab for _, lab in FIG],
-            "arms": {"T_g": {"label": r"$T_g$", "color": "C1"}, "CI": {"label": r"$\ln(C/I)$", "color": "C2"},
-                     "rest": {"label": r"$T_g-\ln(C/I)$", "color": "C4"}},
-            "xlabel": r"$T_g,\ \ln(C/I),\ T_g-\ln(C/I)$", "legend": "upper left"}
+        x = ci - np.median(ci)
+        for arm, y in (("T_g", tg - np.median(tg)), ("rest", (tg - ci) - np.median(tg - ci))):
+            recs += [{"panel": g, "arm": arm, "x": round(float(u), 4), "y": round(float(v), 4)} for u, v in zip(x, y)]
+        lo, hi = float(x.min()), float(x.max())
+        recs += [{"panel": g, "arm": "diag", "x": lo, "y": -lo}, {"panel": g, "arm": "diag", "x": hi, "y": -hi}]
+    for p, _ in FIG:
+        d = {k: np.array(v) for k, v in json.load(open(os.path.join(DATA, f"interf_{p}.json"))).items()
+             if isinstance(v, list) and len(v) > 5}
+        tg, ci = d["lnM2"] - d["lnFg"], d["lnC"] - d["lnI"]
+        print(p, "sd T_g %.2f  sd ln C/I %.2f  sd rest %.2f  corr %.2f  corr(T_g, ln C/I) %.2f  med T_g %.2f  med ln C/I %.2f" % (
+            tg.std(), ci.std(), (tg - ci).std(), np.corrcoef(ci, tg - ci)[0, 1] if ci.std() else 0,
+            np.corrcoef(ci, tg)[0, 1] if ci.std() else 0, np.median(tg), np.median(ci)))
+    spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "tg_interference_anti"), "records": recs,
+            "panels": [{"label": lab} for _, lab in FIG_ANTI],
+            "arms": {"rest": {"label": r"$T=T_g-\ln(C/I)$", "color": "C4", "marker": "o", "line": "", "ms": 1.5},
+                     "T_g": {"label": r"$T=T_g$", "color": "C1", "marker": "o", "line": "", "ms": 1.5},
+                     "diag": {"label": r"$y=-x$", "color": "grey", "marker": None, "line": "--"}},
+            "xlabel": r"$\ln(C/I)-\mathrm{med}\,\ln(C/I)$", "ylabel": r"$T-\mathrm{med}\,T$",
+            "legend": "lower left"}
     os.makedirs(os.path.join(HERE, "figs"), exist_ok=True)
-    sp = os.path.join(HERE, "figs", "tg_interference.spec.json")
+    sp = os.path.join(HERE, "figs", "tg_interference_anti.spec.json")
     json.dump(spec, open(sp, "w"))
     subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
 
