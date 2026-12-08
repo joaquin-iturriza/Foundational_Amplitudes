@@ -41220,7 +41220,7 @@ entries:
     - 6
   owner:
     agent: ab7a9fbe9d4858e56
-    state: stopped
+    state: closed
     since: '2026-12-08T10:43:39+00:00'
     state_at: '2026-12-08T11:12:37.476000+00:00'
     context: 267165
@@ -42025,32 +42025,20 @@ entries:
     start: '2026-11-17T04:33:08+00:00'
     at: '2026-11-17T04:33:08+00:00'
   handoff:
-    state: '2026-12-08, owner ab60772f2d716fe5d closed at ~300k. Draft ~/drafts/fm_amplitudes_2026-12-08 (git, first commit
-      = Joaquin''s zip; work at commit 221541e of that repo; ./build.sh uses Windows TeX Live; baseline 84 pp with 2 pre-existing
-      errors from paper.tex line 19, b.log). DONE (replacements told to Joaquin): Benchmark metric sentence and network paragraph
-      rewritten; kit_median and kit_bulk and their text replaced by fig:kit_uug, fig:kit_uugg, fig:kit_tt with text (commit
-      221541e); pidqn replaced by interp_box (label fig:pidqn kept); a %CHECK remains on which encoding is lower on relabels
-      and one loop (analysis/catalog_case/figs/interp_box.data.json group medians 0.835/0.933, 0.476/0.581, 0.548/0.533, 0.639/0.602,
-      0.694/0.663, 3.18/4.63; arm order not checked); SM-redundancy sentence added (commit 221541e). Panels in figs/loops
-      built by figs/loops/make_figs.sh (tools/spec_override.py, FA commit 6819129e6). TODO: section sec:loops (referenced
-      by the KIT text, undefined, not checked in build) before sec:kit: one-loop definition from docs/results.tex:213-245,
-      V, B, V/B, U as formulas per process (loop_factor.py:1-28 and 160-190), figures m16/m16s and m13 (top loop as the threshold''s
-      origin: not checked); transfer-to-loops section after sec:kit: uuddg srch_curve, nll5s42 delta/kin d8, ft_tt panels,
-      two-loop transfer_medln_D, transfer_mse_D, delta, kin0/kin1 with KIT refs (bib keys in refs.bib at commit 221541e; D808);
-      the e+e- -> d d~ g parent curve stays out: Joaquin finds uuddg_ddg_curve.png unreadable next to his NLL figure, leave
-      it out until a comparable version exists (not checked further); then a fresh reviewer and hand back. Setup record: 20
-      lines (`python3 tools/plan.py show draft_rewrite`); checker agent aaf08db50ad2913f7 was running (not checked), record
-      its verdict with plan setup --checked-by. Plan of the additions: /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/draft_plan_1208.txt:1-60.'
-    decisions: 'Joaquin''s: D878, D879; replacements kit_median, kit_bulk, Benchmark paragraph, pidqn (''It is obviously replaced'',
-      ''Yes, that pid vs qn is replaced''); redundancy sentence (''2. yes''). Mine: KIT panels redrawn with legend inside
-      and one arm set and colours (Maitre arm = asymptotic-factor arm, data identical to finalA_all); t t~ bulk merges MLP
-      from finalA_all bulk (same run); ft t t~ panels keep only V/B-U fine-tuned and scratch; two-loop figures in their current
-      exact-truth versions; m13 arm relabelled input s_hat-4m_t^2.'
-    ruled_out: finalA_all t t~ figures (target R and V/B; superseded by tt_loopr V/B-U)
-    running: setup checker agent aaf08db50ad2913f7 (read-only); no jobs
-    files: ~/drafts/fm_amplitudes_2026-12-08/paper.tex; figs/loops/make_figs.sh; tools/spec_override.py; /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/draft_plan_1208.txt;
-      backups/draft_2026-12-08/
-    written: '2026-12-08T10:39:34+00:00'
+    state: '2026-12-08: D878/D879 additions finished and reviewed, fresh reviewer a8f811fe30919e5e9 PASS on draft commit 4b47d5c
+      of ~/drafts/fm_amplitudes_2026-12-08; built 96 pp, only the 2 pre-existing errors from paper.tex line 19 (b.log in the
+      draft dir). New sections sec:loops and sec:looptransfer and the KIT and pidqn corrections are in commits 2fd364f, 90b3e2b,
+      4b47d5c. Figures built by figs/loops/make_figs.sh (commit 90b3e2b). PDF and diff: `ls /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/draft_1208_reviewed.pdf
+      /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/draft_1208_vs_zip.diff`. Joaquin''s
+      reading of it: not checked. u u~ -> d d~ g delta/kin panels against numbers: not checked. IR scheme of the t t~ and
+      HH two-loop finite parts: not checked.'
+    decisions: 'Joaquin''s: D878-D881. Mine: section placement as draft_plan_1208.txt; two-loop V symbol kept and axes relabelled
+      to V; one style per arm in fine-tune figures; pidqn group renamed ''new processes'' (FA 922a45b0a); added bib refs from
+      INSPIRE.'
+    ruled_out: finalA_all t t~ figures (superseded by tt_loopr V/B-U)
+    running: none
+    files: ~/drafts/fm_amplitudes_2026-12-08/paper.tex; figs/loops/make_figs.sh; analysis/catalog_case/interp_read.py
+    written: '2026-12-08T11:13:28+00:00'
   step_why:
     3:
       feeds: whether and how the paper states the het-vs-MSE comparison
