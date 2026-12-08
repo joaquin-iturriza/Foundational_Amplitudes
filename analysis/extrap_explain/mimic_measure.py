@@ -313,7 +313,9 @@ def compute(a):
         out["probes"][pr] = rec
         print(f"{pr}: P_true {rec['P_true']} copy->{rec['copy']['P_pred']} " +
               " ".join(f"{arm} {rec[arm]['P_pred']}" for arm in reads), flush=True)
-    dst = a.out or os.path.join(os.environ.get("SCRATCH", "."), f"mimic_measure_{a.group}.json")
+    # the reweighted result never takes the plain step-3 name (repo review 2026-12-08)
+    dst = a.out or os.path.join(os.environ.get("SCRATCH", "."),
+                                f"mimic_measure{'_rw' if a.reweight else ''}_{a.group}.json")
     json.dump(out, open(dst, "w"))
     print("MIMIC_MEASURE_DONE", dst)
 
@@ -710,18 +712,22 @@ def share_both_spec():
     ds = {t: {g: json.load(open(f)) for g in GROUP_LABEL
               for f in [os.path.join(HERE, "data", f"mimic_measure{t}_{g}.json")] if os.path.exists(f)}
           for t in ("", "_rw")}
+    for t, d in ds.items():   # a plain file holding reweighted numbers (or the reverse) would swap the bars
+        assert all(bool(g.get("reweighted")) == (t == "_rw") for g in d.values()), t
     recs = [dict(r, set=k, panel=i) for i, arm in enumerate(ARMS) for k, t in enumerate(("", "_rw"))
             for r in share_spec(ds[t], arm)["records"]]
     sp = share_spec(ds[""], next(iter(ARMS)))
     sp.pop("process")
     return dict(sp, records=recs, out="analysis/extrap_explain/figs/mimic_share_both",
-                panels=[{"label": ARMS[a][0]} for a in ARMS],
+                panels=[{"label": ARMS[a][0]} for a in ARMS], legend_panel=1, legend="upper right",
+                process_loc="upper left",
                 sets=[{"label": "as generated"}, {"label": "reweighted", "hatch": "///"}])
 
 
 def draw(a):
     ds = {g: json.load(open(f)) for g in GROUP_LABEL
           for f in [os.path.join(HERE, "data", f"mimic_measure{a.tag}_{g}.json")] if os.path.exists(f)}
+    assert all(bool(d.get("reweighted")) == (a.tag == "_rw") for d in ds.values()), "tag and measure disagree"
     if a.tag == "_rw":
         sp = os.path.join(HERE, "figs", "mimic_share_both.spec.json")
         json.dump(share_both_spec(), open(sp, "w"), indent=1)

@@ -198,7 +198,7 @@ def u2_cells():
 def ft_u2_cells():
     """Step 16: g g -> t t~'s transfer arms on V2/B - U2 (step 12's yes): each fine-tune cell's own config with only the
     target (U2 subtracted, added back at evaluation), the whole test and the declared target switch changed."""
-    for D in TARGETS["ggtt"][5]:
+    for D in TARGETS["ggtt"][2]:
         for arm in ("ftT", "ftTL", "ftTLL"):   # every transfer arm of the V2/B design (D811)
             src = f"ho2_{arm}_ggtt_n{D}"
             c = load(src)
@@ -213,7 +213,7 @@ def ft_u2_cells():
 def ft_u2_p43_cells():
     """Step 20 (D896): the tree arm's parent-seed band on V2/B - U2: ho2_ftTU2_ggtt_n<D> with only the parent changed to
     ho2_pre_T_s43 (a --hp value is not siteconf-resolved, so the path lives in a config)."""
-    for D in TARGETS["ggtt"][5]:
+    for D in TARGETS["ggtt"][2]:
         c = load(f"ho2_ftTU2_ggtt_n{D}")
         c["fixed_params"]["fine_tune.pretrained_path"] = pre("ho2_pre_T_s43")
         write(f"ho2_ftTU2p43_ggtt_n{D}", c, f"kit_twoloop_data ftTU2p43 on kit_ho_gg_tt__vb2 - U2, D = {D}: "

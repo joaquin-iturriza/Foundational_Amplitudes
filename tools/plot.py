@@ -37,7 +37,8 @@ kind "stack": horizontal stacked bars, one bar per group (groups top to bottom, 
   arms stacked left to right in legend order; records {arm, group (index), y} (y a segment's length, e.g. a share);
   keys xlabel, xlim, height, row_in (as "box"); "sets" [{label, hatch}] draws two or more bars per group (records
   carry "set", its index), set i > 0 hatched, each set a legend key (e.g. one measure computed two ways);
-  "panels" [{label}] one panel per entry side by side (records carry "panel"), the label in each panel's corner.
+  "panels" [{label}] one panel per entry side by side (records carry "panel"), the label in each panel's corner
+  (process_loc), the legend in panel legend_panel (default 0).
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
 kind "panels": one row of panels sharing y, records {panel, arm, x, y, yerr?, xerr?}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel, yscale, ylim, yticks, vlines, xtop {ticks, ticklabels, label} (sharey false)}], legend_spare, panel_loc,
@@ -490,12 +491,12 @@ def stack(ps, spec, recs):
     if P:   # one panel per entry, records carry "panel"; groups shared on y, tick labels on the first panel only
         fig, axs = ps.figure(ncols=len(P), sharey=True)
         for i, (ax, pn) in enumerate(zip(axs, P)):
-            _stack_ax(ps, ax, spec, [d for d in recs if d.get("panel", 0) == i], legend=i == 0)
+            _stack_ax(ps, ax, spec, [d for d in recs if d.get("panel", 0) == i], legend=i == spec.get("legend_panel", 0))
             ps.process_label(ax, pn["label"], loc=spec.get("process_loc", "upper right"))
         axs[0].tick_params(axis="y", labelleft=True)
         for ax in axs[1:]:
             ax.tick_params(axis="y", labelleft=False)
-        return fig, axs[0], None
+        return fig, axs[spec.get("legend_panel", 0)], None
     fig, ax = ps.figure(**({"figsize": (ps.figsize(1, 1, "full")[0], spec["height"])} if spec.get("height") else {}))
     _stack_ax(ps, ax, spec, recs)
     return fig, ax, ax
