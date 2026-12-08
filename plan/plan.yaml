@@ -76116,6 +76116,12 @@ entries:
       [c/10,10c], D791/D792) and (d) (collapse -> Joaquin with the curve) were dropped for d4-d7, and d8 was searched differently
       from D820 (which ran 8 in [c/3,3c] and widened only on an edge best)'
     at: '2026-12-07T21:43:28+00:00'
+  - tried: 'Step 31 design revised once (2026-12-08 14:46 UTC): retrained L22 TF32-off parents x2 + 30 fixed-HP fine-tunes,
+      with the 14:35 FIX''s four changes (time per GPU model, JZ quota, composed config vs L22''s config.yaml, outcome branches)'
+    why: 'design-reviewer FIX: prior omitted sec:tf32-a100 (docs/results.tex ~19163: TF32 on/off agree within spread, V100
+      vs A100 differ, one-loop ee->bb 1.6e-3 V100 vs 4.18e-3 A100); L22 ran on A100 TF32 on, L22ddg on V100, so the confound
+      is TF32 plus GPU model; outcome lacked the case within band of both at 10^3 and what the mixed case changes'
+    at: '2026-12-08T14:52:59+00:00'
   asks:
   - ask: 'GPU budget: 158 GPU-h above 30 with no decision covering it. Joaquin, MK''s loop setup is ready to run. Base, as
       he set it, 84 GPU-h: 3 pretrainings T, T+L1, T+L2 (1 run each, 8.5 GPU-h) and, on the one-loop u u~ -> d d~ and u u~
