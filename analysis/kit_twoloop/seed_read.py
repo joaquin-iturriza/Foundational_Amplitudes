@@ -387,19 +387,28 @@ def bs():
                 recs.append({"panel": i, "arm": "pick", "x": int(pick["batch"]),
                              "y": pick["q_abs_ln"][1] if what == "medln" else pick["val_loss"]})
                 tried = {int(r["batch"]) for r in tr}
+                T = int(pick["iterations"])
+                if what == "medln":   # which batch won, per arm and D (Joaquin 2026-12-08 "does the same BS usually win?")
+                    best = min(tr, key=lambda r: r["q_abs_ln"][1])
+                    print("WIN " + json.dumps({"D": D, "arm": a, "steps": T, "offered": ch, "tried": sorted(tried),
+                                               "won_val": int(pick["batch"]), "won_medln": int(best["batch"]),
+                                               "won_is_min_offered": int(pick["batch"]) == ch[0],
+                                               "won_is_min_tried": int(pick["batch"]) == min(tried)}))
                 ys = [d["y"] for d in recs if d["panel"] == i]
                 pn = {"label": f"{SHORT[a]}, $D_{{\\rm train}}={D}$", "xticks": ch, "xticklabels": [str(c) for c in ch],
                       "vlines": [c for c in ch if c not in tried], "ylabel": ylab if a == "scr" else None,
-                      "yscale": ysc, "xlim": [ch[0] / 2, ch[-1] * 2]}
+                      "xtop": {"ticks": ch, "ticklabels": [str(round(T * c / D)) for c in ch],
+                               "label": r"epochs $=TB/D_{\rm train}$" if a == "scr" else None},
+                      "yscale": ysc}
                 if ysc == "log":
                     pn["yticks"] = _logticks(ys)
                 panels.append(pn)
         am = {f"lr{k}": {"label": b[2], "color": cols[k], "marker": "o", "line": ""} for k, b in enumerate(LR_BINS)}
-        am["pick"] = {"label": "search's pick", "color": "black", "marker": "o", "line": "", "open": True, "ms": 11}
+        am["pick"] = {"label": "lowest validation loss", "color": "black", "marker": "o", "line": "", "open": True, "ms": 11}
         am["key_untried"] = {"label": "offered, not tried", "color": "grey", "marker": None, "line": ":", "key": True}
         spec = {"kind": "panels", "out": os.path.join(OUT, f"uugg_bs_{what}"), "records": recs, "arms": am,
                 "panels": panels, "ncols": 4, "sharey": False, "xscale": "log", "xlabel": r"batch size $B$",
-                "legend": "upper left", "legend_spare": True, "panel_loc": "upper right"}
+                "legend": "upper left", "legend_panel": 0, "panel_loc": "lower right"}
         s._draw(spec, spec["out"])
 
 

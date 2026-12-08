@@ -38,7 +38,7 @@ kind "stack": horizontal stacked bars, one bar per group (groups top to bottom, 
   keys xlabel, xlim, height, row_in (as "box").
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
-kind "panels": one row of panels sharing y, records {panel, arm, x, y, yerr?, xerr?}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel, yscale, ylim, yticks, vlines (sharey false)}], legend_spare, panel_loc,
+kind "panels": one row of panels sharing y, records {panel, arm, x, y, yerr?, xerr?}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel, yscale, ylim, yticks, vlines, xtop {ticks, ticklabels, label} (sharey false)}], legend_spare, panel_loc,
   xlabel, ylabel, xscale, yscale; the legend in the first panel; sharey false gives each panel its own y range (and
   y label), legend_each true a legend in every panel naming its own arms; an arm with "step": true is a histogram
   (records x the left bin edges and the last right edge, y repeated there).
@@ -345,6 +345,14 @@ def panels(ps, spec, recs):
             ax.xaxis.set_major_formatter(mt.FuncFormatter(_lab))
             if pn.get("xticklabels"):   # named categories (e.g. a ladder of settings) in place of numbers
                 ax.set_xticklabels(pn["xticklabels"])
+        if pn.get("xtop"):   # a second x scale on top at the same positions (e.g. epochs of each batch size at fixed steps)
+            import matplotlib.ticker as mt
+            t = ax.secondary_xaxis("top")
+            t.set_xticks(pn["xtop"]["ticks"])
+            t.set_xticklabels(pn["xtop"]["ticklabels"])
+            t.xaxis.set_minor_locator(mt.NullLocator())
+            if pn["xtop"].get("label"):
+                t.set_xlabel(pn["xtop"]["label"])
         ps.process_label(ax, pn["label"], loc=spec.get("panel_loc", "upper right"))
     if share:
         _axes(axs[0], spec, "y", recs)
