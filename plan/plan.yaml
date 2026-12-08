@@ -40206,6 +40206,10 @@ entries:
       are not made public?
     said_at: 2026-12-08T14:16
     at: '2026-12-08T14:22:26+00:00'
+  - text: I really don't understand what's complicated from what was asked, nothing goes public in the repo that leaks the
+      two loop datasets numbers, end of discussion, what do you not understand?
+    said_at: 2026-12-08T16:10
+    at: '2026-12-08T16:30:57+00:00'
   setup:
     lines:
     - text: Earlier (Maitre) KIT models = the three packaged protocol-A runs runs/kit/kit_A_ee_{uug_me2,uugg_me2,tt_virt_finite}_n100000_t1831_hpo_asym_cont
