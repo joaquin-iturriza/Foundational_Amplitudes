@@ -81281,7 +81281,7 @@ entries:
       ~9 GPU-h under D844; start check eval_delta rel 1e-3. Check 5 searched: L22ddg, ftLddg, ee_ddg_nlo in docs/results.tex
       (none), sweeps_local (no *ddg* sweep), plan show, site decisions (D844 only).'
   step_waits:
-    '30': detach uuddg_ftLddg_drive (pid 1474814; the drive of the 3 ftLddgvbmsesrch searches, 24 trials on Jean Zay)
+    '30': FA-jeanzay-b76dd8d5 FA-jeanzay-f0eec295 FA-jeanzay-b132da7c FA-jeanzay-ef186324 FA-jeanzay-1fd884e2 FA-jeanzay-1c1c8da4
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -83080,7 +83080,7 @@ entries:
     '37': '2026-12-05T16:25:39+00:00'
     '1': '2026-12-05T18:12:40+00:00'
     '33': '2026-12-08T00:41:11+00:00'
-    '30': '2026-12-08T02:28:40+00:00'
+    '30': '2026-12-08T04:25:50+00:00'
     '31': '2026-12-07T20:59:39+00:00'
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
