@@ -436,7 +436,7 @@ def ug_tag(a, k, s):
     return t and t.replace("__", "/")
 
 
-UG_ARMS = ("scrvb", "ftLvb", "scrvbsrch", "ftLvbsrch", "scrvbmse", "ftLvbmse")
+UG_ARMS = ("scrvb", "ftLvb", "scrvbsrch", "ftLvbsrch", "scrvbmse", "ftLvbmse", "scrvbpropsrch", "ftLvbpropsrch")   # propsrch: step 33 repair (masks 1/1)
 
 
 def collect_uuddg():
