@@ -1,0 +1,98 @@
+"""A train pool made of rows of an existing one-loop pool, stored under the recipe entry's own store_tag (plan
+loop_transfer_uudd step 33, D844): the rows whose smallest invariant reaches a cut, or a random subset of the same
+size, so a parent can be trained on part of a pool's phase space without new generation.
+
+The source is the train pool `--name` of `--src` (a recipe yaml), the output the train pool the same name resolves to
+in `--dst` (whose entry carries `store_tag` and the subset's n_train), at the path and recipe id training asks for
+(datagen.pool_path / mg.variable_energy_recipe). The selection:
+  ymin:C    rows with y = min(min_ij s_ij, min_a 2 p_a.p_g)/s_hat >= C over the final pairs and the gluon-beam pairs
+            (analysis/loop_transfer_uudd/pool_coverage.measures y_min, y_ig; rows [beam, beam, q, q~, g]), n_train of
+            them drawn without replacement (--seed) when more pass, refused when fewer do
+  random    n_train rows of the whole pool drawn without replacement (--seed)
+Rows keep their source order. Written beside the pool: its .recipe.json (the source's physics block; derived_from
+names the source, its recipe id, the selection and the seed, all outside the recipe id) and the Born sidecar
+(.born.npy and its identity record, as datagen.finalize_dataset). The audit (tools/audit_pools.py) runs after.
+    python tools/subset_pool.py --src recipes/A.yaml --dst recipes/B.yaml --name ee_ddg_nlo --select ymin:0.05 [--seed 0]
+"""
+import argparse
+import json
+import os
+import sys
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT, os.path.join(ROOT, "analysis", "loop_transfer_uudd")]
+import datagen  # noqa: E402
+import mg5_pipeline_final as mg  # noqa: E402
+
+
+def entry(spec, name):
+    import yaml
+    doc = yaml.safe_load(open(spec))
+    return next(p for p in doc["processes"] if p["name"] == name)
+
+
+def train_path(spec, name):
+    e = entry(spec, name)
+    datagen.pool_path(name, e["sqrts"][0], e["sqrts"][1], "train", spec=spec)   # registers the spec's entries
+    rec = mg.variable_energy_recipe(name, float(e["sqrts"][0]), float(e["sqrts"][1]), int(e["n_train"]),
+                                    role="train", seed=42)
+    return mg.recipe_output_path(rec, datagen.dest_for_role("train")), rec
+
+
+def smallest_invariant(rows):
+    import pool_coverage as PC
+    m = PC.measures(rows)
+    return np.minimum(m["y_min"], m["y_ig"])
+
+
+def select(rows, how, n, seed):
+    rng = np.random.default_rng(seed)
+    if how == "random":
+        ok = np.arange(len(rows))
+    else:
+        assert how.startswith("ymin:"), how
+        ok = np.flatnonzero(smallest_invariant(rows) >= float(how[5:]))
+        print(f"SUBSET_PASS {len(ok)} of {len(rows)} ({len(ok) / len(rows):.4f}) at {how}", flush=True)
+    if len(ok) < n:
+        raise SystemExit(f"{how}: {len(ok)} rows pass, fewer than n_train {n}")
+    return np.sort(rng.choice(ok, n, replace=False))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--src", required=True)
+    ap.add_argument("--dst", required=True)
+    ap.add_argument("--name", required=True)
+    ap.add_argument("--select", required=True)
+    ap.add_argument("--seed", type=int, default=0)
+    a = ap.parse_args()
+    src, _ = train_path(a.src, a.name)
+    out, rec = train_path(a.dst, a.name)
+    assert rec.get("store_tag"), f"{a.dst}: {a.name} has no store_tag (the subset would take the catalog pool's path)"
+    assert out != src, out
+    side = json.load(open(src + ".recipe.json"))
+    data = np.load(src)
+    born = np.load(src[:-len(".npy")] + ".born.npy")
+    assert len(born) == len(data), (len(born), len(data))
+    idx = select(data, a.select, int(rec["n_events"]), a.seed)
+    tmp = out + ".tmp.npy"
+    np.save(tmp, data[idx])
+    os.replace(tmp, out)
+    np.save(out[:-len(".npy")] + ".born.npy", born[idx])
+    full = dict(rec)
+    full["physics"] = side.get("physics")
+    full["effective_seed"] = side.get("effective_seed")
+    full["derived_from"] = {"subset_of": os.path.basename(src), "source_recipe_id": side.get("recipe_id"),
+                            "select": a.select, "seed": a.seed, "n_source": int(len(data)),
+                            "tool": "tools/subset_pool.py"}
+    mg.write_recipe(out, full)
+    from keyed_aug import pool_identity
+    with open(out[:-len(".npy")] + ".born.npy.json", "w") as fh:   # after the .recipe.json it reads (finalize_dataset)
+        json.dump({"pool_identity": pool_identity(out), "n_rows": int(len(idx))}, fh)
+    print(f"SUBSET_DONE {out} rows {len(idx)} from {src}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

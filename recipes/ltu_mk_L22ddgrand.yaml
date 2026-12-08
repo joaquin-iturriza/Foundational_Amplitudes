@@ -1,0 +1,13 @@
+# plan loop_transfer_uudd step 33 (D844 'We need to understand why nothing is transfering here in this example'):
+# recipes/ltu_mk_L22ddg.yaml with its one-loop e+e- -> d d~ g train pool replaced by a subset of it, stored under its own
+# store_tag (train only; val/test stay the full pool's):
+# 30000 rows of the full pool drawn at random (tools/subset_pool.py --select random --seed 0): the size control of the
+# ymin05 subset (recipes/ltu_mk_L22ddghard.yaml).
+sampling: {mode: mixture}
+processes:
+  - {name: ee_uu_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ddbar_qcdborn_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ZZ_nlo, sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ttbar_qcdborn_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: gg_ttbar_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: ee_ddg_nlo, sqrts: [25, 1000], n_train: 30000, n_val: 5000, n_test: 5000, store_tag: rand30k, sampling: {mode: mixture, virt_mixture: true}}
