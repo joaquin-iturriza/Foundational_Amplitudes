@@ -29213,7 +29213,7 @@ entries:
     decision: D905
   owner:
     agent: a35689d30911880c3
-    state: working
+    state: closed
     since: '2026-12-08T15:27:03+00:00'
     state_at: '2026-12-08T16:11:12.735000+00:00'
     context: 290309
@@ -31840,21 +31840,12 @@ entries:
       dryrun/verify/)
     '25': step 30 (its dry-run report goes first, main session's order 2026-12-08)
   handoff:
-    state: '2026-12-08, owner ad2409bc04669d3e7 closing at ~204k context. Step 28 truth audit done: V/B-U arms clean, K_L
-      arms not subtraction runs (finding 2026-12-08T04:57, runs FA-ccin2p3-b1cee663 475fe2de 558f39a7). Step 27 figures handed
-      back and committed in afda2f922 (analysis/kit_benchmark/figs/rerun_final/tt_loopr_B/finaltt_looprB_ee_tt_virt_finite_threshold_beta.spec.json).
-      D889 applied: 127 kit_benchmark files committed afda2f922; plan guard narrowed to two-loop texts d9584b401. All confidentiality
-      asks withdrawn under D889 (`python3 tools/plan.py show kit_benchmark`). D868 linked to step 25 (`python3 tools/plan.py
-      unlinked` no longer lists it). Step 25 unblocked by D889, not started: insert backups/kit_writeup_final/sec_kit_final.draft.txt
-      into docs/results.tex as sec:kit-final, settle its 4 TODO claims, replace @<commit> with afda2f922, verify_claims, notes-editor,
-      plan done (not checked).'
-    decisions: 'Joaquin''s: D889 (first-release KIT results not confidential), D808/D809 (two-loop stays out of git). Mine:
-      audits moved to CC interactive GPUs per site pick after the JZ login node exceeded 58 s (reason: prepost stuck 1.3 h);
-      7257c9028 left as is (coordinator, D889).'
-    ruled_out: JZ login-node audit (over 58 s); local skip-worktree hiding of the held files (classifier refused, now moot)
+    state: x
+    decisions: x
+    ruled_out: x
     running: none
-    files: tools/plan.py tests/test_plan_kit_float.py analysis/kit_benchmark/ backups/kit_writeup_final/sec_kit_final.draft.txt
-    written: '2026-12-08T14:08:12+00:00'
+    files: x
+    written: '2026-12-08T16:29:31+00:00'
   designs:
   - at: '2026-11-10T03:47:41+00:00'
     question: 'Protocol A from scratch and protocol B on the KIT hard phase-space benchmark (Bakar''s slides): how does the
