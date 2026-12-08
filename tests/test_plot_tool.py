@@ -191,6 +191,30 @@ def test_box_and_diag_legend_clear(tmp_path):
     assert all(L < d["x"] < H and L < d["y"] < H for d in pts)
 
 
+def test_stack_legend_and_label_clear(tmp_path):
+    """mimic_share (extrap_explain 2026-12-08): long group names narrow the plot box at layout, so the legend and the
+    network label, measured before it, overlapped; every bar must also clear both"""
+    import tools.plot as tp
+    import plot_style as ps
+    seen, orig = {}, ps.save
+    ps.save = lambda fig, base, *a, **k: (seen.setdefault("f", fig), orig(fig, base, *a, **k))[1]
+    try:
+        recs = [{"arm": a, "group": g, "y": y} for g in range(4) for a, y in (("t", 0.5), ("u", 0.4), ("p", 0.1))]
+        tp.draw({"kind": "stack", "records": recs, "groups": ["Daniel's new processes", "b", "c", "all"],
+                 "arms": {"t": {"label": "closer to own truth", "color": "blue"}, "u": {"label": "undecided",
+                          "color": "grey"}, "p": {"label": "closer to pretraining", "color": "vermillion"}},
+                 "xlim": [0, 1], "xlabel": "$N/N_{\\rm g}$", "process": "quantum numbers", "process_loc": "upper right",
+                 "ncol": 1}, str(tmp_path / "stack"))
+    finally:
+        ps.save = orig
+    fig = seen["f"]
+    ax = fig.axes[0]
+    R = fig.canvas.get_renderer()
+    leg, lab = ax.get_legend().get_window_extent(R), ax._ps_label.get_window_extent(R)
+    assert not leg.overlaps(lab)
+    assert not any(p.get_window_extent(R).overlaps(b) for b in (leg, lab) for p in ax.patches)
+
+
 if __name__ == "__main__":
     import tempfile
     import pathlib

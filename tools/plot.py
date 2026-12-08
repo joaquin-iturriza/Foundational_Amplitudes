@@ -32,6 +32,9 @@ kind "box": horizontal box plots of each arm per group, groups top to bottom in 
   ticks), the arms side by side within a group; records {arm, group (index), y}; box = quartiles, middle line the
   median, whiskers the smallest and largest value (every value inside them: nothing drawn as an outlier); keys xlabel,
   xscale, xlim, height, row_in (inches per group row, the plot box grows for it).
+kind "stack": horizontal stacked bars, one bar per group (groups top to bottom, spec "groups" their y tick labels), the
+  arms stacked left to right in legend order; records {arm, group (index), y} (y a segment's length, e.g. a share);
+  keys xlabel, xlim, height, row_in (as "box").
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
 kind "panels": one row of panels sharing y, records {panel, arm, x, y, yerr?, xerr?}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel}], panel_loc,
@@ -375,6 +378,7 @@ def _legend_clear_of_label(ps, ax, proc_ax, spec):
         return
     pt = float(ps.mpl.font_manager.FontProperties(size=ps.mpl.rcParams["legend.fontsize"]).get_size_in_points())
     kw = {"ncol": spec["ncol"]} if spec.get("ncol") else {}
+    ps.layout(ax.figure)   # measured at the final plot box (long y tick labels narrow it: mimic_share 2026-12-08)
     while True:
         ax.figure.canvas.draw()
         r = ax.figure.canvas.get_renderer()
@@ -468,6 +472,30 @@ def box(ps, spec, recs):
 KINDS["box"] = box
 
 
+def stack(ps, spec, recs):
+    fig, ax = ps.figure(**({"figsize": (ps.figsize(1, 1, "full")[0], spec["height"])} if spec.get("height") else {}))
+    G = spec["groups"]
+    left = np.zeros(len(G))
+    for arm, a in spec["arms"].items():
+        y = np.zeros(len(G))
+        for d in recs:
+            if d["arm"] == arm:
+                y[d["group"]] += d["y"]
+        ax.barh(range(len(G)), y, left=left, height=0.7, color=_style(ps, a)["color"], label=a.get("label"))
+        left += y
+    ax.set_yticks(range(len(G)))
+    ax.set_yticklabels(G)
+    ax.set_ylim(len(G) - 0.5, -0.5)
+    ax._ps_h_mult = max(1.0, spec.get("row_in", 0) * len(G) / ps.PLOT_H_IN)
+    ax._ps_equal_limits = True   # the legend's room is a band above the first bar (_grow_top), as for "box"
+    ax.tick_params(axis="y", which="both", length=0)
+    _axes(ax, spec, "x")
+    return fig, ax, ax
+
+
+KINDS["stack"] = stack
+
+
 def diag(ps, spec, recs):
     P = spec["panels"]
     fig, axs = ps.figure(ncols=2, nrows=-(-len(P) // 2))
@@ -517,9 +545,9 @@ def _grow_top(ps, ax, step=0.1):
         ax.set_ylim(lo, hi - step * i)
         ax.figure.canvas.draw()
         R = ax.figure.canvas.get_renderer()
-        bb = ax.get_legend().get_window_extent(R)
-        # a box's whisker is a segment: its extent, not only its end points, must clear the legend
-        if not any(a.get_window_extent(R).overlaps(bb) for a in ax.get_lines() + [p for p in ax.patches
+        bbs = [m.get_window_extent(R) for m in (ax.get_legend(), getattr(ax, "_ps_label", None)) if m is not None]
+        # a box's whisker is a segment: its extent, not only its end points, must clear the legend and the label
+        if not any(a.get_window_extent(R).overlaps(bb) for bb in bbs for a in ax.get_lines() + [p for p in ax.patches
                    if not getattr(p, "_ps_background", False)]):
             return
 
@@ -542,7 +570,7 @@ def draw(spec, out=None):
     # a strip's legend names every arm; any other kind asks with "room": grow the y range until it clears the points
     if spec["kind"] == "diag":
         _open_equal(ps, fig.axes)
-    elif spec["kind"] == "box":
+    elif spec["kind"] in ("box", "stack"):
         _grow_top(ps, leg_ax)
     elif spec.get("fit_top"):
         _fit_top(proc_ax if spec.get("legend_cell") else leg_ax, pad=spec.get("fit_pad", 0.1))

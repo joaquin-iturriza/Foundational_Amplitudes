@@ -364,6 +364,34 @@ def summary(ds):
     return out
 
 
+def outcome(v, arm):
+    """the design's copy test per probe (design passed 2026-12-08T11:13): 'pretraining' = the prediction is nearer
+    its closest pretraining process than its own truth by more than the replicate spread, that closest process
+    resolved; 'truth' = it is at least as near its own truth (on or above y = x); else 'undecided'"""
+    a = v[arm]
+    if a["D_pred_Ppred_rep_bins"] >= a["D_pred_truth_rep"]:
+        return "truth"
+    return "pretraining" if resolved(v, arm) and a["D_pred_truth_rep"] - a["D_pred_Ppred_rep_bins"] > a["resolution"] \
+        else "undecided"
+
+
+def share_spec(ds, arm):
+    """tools/plot.py stack spec: per held-out group (and all of them) the share of its processes whose zero-shot
+    prediction is closer to its own truth / undecided / closer to a pretraining process (Joaquin 2026-12-08: the D2
+    scatter was 'incomprehensible'); every network on one 0-1 axis"""
+    P = probes_all(ds)
+    G = [g for g in GROUP_LABEL if g in ds]
+    rows = [(GROUP_LABEL[g], [v for gg, _, v in P if gg == g]) for g in G] + [("all", [v for _, _, v in P])]
+    recs = [{"arm": o, "group": i, "y": sum(outcome(v, arm) == o for v in S) / len(S)}
+            for i, (_, S) in enumerate(rows) for o in ("truth", "undecided", "pretraining")]
+    arms = {"truth": {"label": "closer to own truth", "color": "blue"},
+            "undecided": {"label": "undecided", "color": "grey"},
+            "pretraining": {"label": "closer to pretraining", "color": "vermillion"}}
+    return {"kind": "stack", "out": f"analysis/extrap_explain/figs/mimic_share_{arm}", "records": recs, "arms": arms,
+            "groups": [r for r, _ in rows], "xlim": [0, 1], "xlabel": r"$N_{\rm outcome}/N_{\rm group}$",
+            "process": ARMS[arm][0], "process_loc": "upper right", "row_in": 0.45, "ncol": 1}
+
+
 def draw(a):
     ds = {g: json.load(open(f)) for g in GROUP_LABEL
           for f in [os.path.join(HERE, "data", f"mimic_measure_{g}.json")] if os.path.exists(f)}
@@ -371,6 +399,9 @@ def draw(a):
     for arm in ARMS:     # one figure per network: the two matches side by side, then the copy question
         sp = os.path.join(HERE, "figs", f"mimic_match_{arm}.spec.json")
         json.dump(spec(ds, arm), open(sp, "w"), indent=1)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
+        sp = os.path.join(HERE, "figs", f"mimic_share_{arm}.spec.json")
+        json.dump(share_spec(ds, arm), open(sp, "w"), indent=1)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
 
 
