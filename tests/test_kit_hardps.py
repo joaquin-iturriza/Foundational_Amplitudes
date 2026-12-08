@@ -411,6 +411,18 @@ def section5_twoloop(rng):
     assert kh.resolve_sizes(name, 100, "rest", "all") == (100, 20, 40)
     assert kh.resolve_sizes(name, 90, "rest", "atmost:1000") == (90, 30, 40)
     assert kh.resolve_sizes(name, 90, 30, 40) == (90, 30, 40)
+    # replay of the 2026-12-08 design-review find: the pool check and the prebuild read the raw recipe entries with
+    # int(); register_recipe_processes now resolves a symbolic entry in place, so the pool check runs on a ho2-like recipe
+    e = {"name": name, "sqrts": [345, 1000], "n_train": 100, "n_val": "rest", "n_test": "atmost:1000"}
+    mg.register_recipe_processes([e])
+    assert (e["n_train"], e["n_val"], e["n_test"]) == (100, 20, 40), e
+    import yaml
+    sys.path.insert(0, os.path.join(ROOT, "sweep"))
+    from sweep_manager import _spec_fully_cached
+    rp = os.path.join(d, "ho2_like.yaml")
+    yaml.safe_dump({"processes": [{"name": name, "sqrts": [345, 1000], "n_train": 100, "n_val": "rest",
+                                   "n_test": "all"}]}, open(rp, "w"))
+    assert _spec_fully_cached(rp, 42) in (True, False)   # raised ValueError on int("rest") before the fix
     p = datagen.ensure_dataset(name, 345, 1000, 100, role="train", seed=42)
     rows, born = np.load(p), np.load(p[:-len(".npy")] + ".born.npy").reshape(-1)
     perm = kh.bulk_order("ho_gg_tt", 120)   # a grid-ordered file: train and val cut from a fixed permutation

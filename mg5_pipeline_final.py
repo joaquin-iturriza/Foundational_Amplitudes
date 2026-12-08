@@ -302,8 +302,12 @@ def register_recipe_processes(specs, default_sampling=None):
         base = s.get("base", name)
         if is_kit(base):
             register_kit(base)
+            from tools import kit_hardps
+            if any(isinstance(s.get(k), str) for k in ("n_train", "n_val", "n_test")):
+                # sizes written symbolically (D903): resolved from the file in place, so every later reader of the
+                # entry (sweep_manager._spec_fully_cached, prebuild_recipes, init_data) sees integers
+                s["n_train"], s["n_val"], s["n_test"] = kit_hardps.resolve_sizes(base, s["n_train"], s["n_val"], s["n_test"])
             if s.get("n_train") is not None and s.get("n_val") is not None:
-                from tools import kit_hardps
                 kit_hardps.check_disjoint(base, int(s["n_train"]), int(s["n_val"]),
                                           None if s.get("n_test") is None else int(s["n_test"]))
         if is_synthetic(base):
