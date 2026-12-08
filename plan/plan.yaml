@@ -100160,8 +100160,15 @@ entries:
     decision: D910
     covers:
     - fg_preproc
+  - said_at: '2026-12-08T17:40:28.352000+00:00'
+    text: 1. Not yet
+    decision: D912
+    answers_after: '2026-12-08T16:55:33+00:00'
+    covers:
+    - fg_preproc
   decisions:
   - D910
+  - D912
   next: 'Design a test of the level reading on Suprio''s setup: port his data.target_physics_fg switch (supriodubey/FM_Amp_branch_c
     21fba5a0e experiment.py) into trunk, then held-out d dbar/u ubar -> ZZZ with slim, F_R against F_g, at seeds beyond his
     seed 42, scoring the per-process median offset of ln(|M|^2_pred/|M|^2_true) beside its spread'
@@ -100191,7 +100198,9 @@ entries:
       though in a few cases with for example ZZZ in daniel's heldout it did poorly. Could you look into this preprocessing,
       and look into why that might be the case?"; no earlier result (searched docs/results.tex and plan for F_g, target_fg)
     blocks: nothing
-    blocks_steps: &id001 []
+    blocks_steps: []
+    answered_at: '2026-12-08T17:40:28.352000+00:00'
+    decision: D912
   brief_quotes:
   - text: Could you look into this preprocessing, and look into why that might be the case? My supervisor said it could be
       because now we are basically training only on the interference terms? Or something like that? So some processes may
@@ -100285,13 +100294,3 @@ entries:
     '1': '2026-12-09: resume after the figures are relayed; the design is this owner''s next work'
   step_waits_at:
     '1': '2026-12-08T17:04:04+00:00'
-  ask: 'Scope: judge Suprio''s F_g against F_R as a feature (CLAUDE.md feature rule): same model and catalog_daniel split,
-    F_R arm at the baseline''s best HPs against an F_g arm, 3 seeds each, read on held-out med|ln(|M|^2_pred/|M|^2_true)|
-    with MSE beside; cost to be estimated by the owner'
-  waiting_since: '2026-12-08T16:55:33+00:00'
-  searched: D910 asks to look into F_g and why ZZZ is poor, not to run trainings; no decision on a training comparison
-  ask_prior: D910 "Here is the latest addition to the preprocessing, from suprio. It does quite well apparently in most cases,
-    though in a few cases with for example ZZZ in daniel's heldout it did poorly. Could you look into this preprocessing,
-    and look into why that might be the case?"; no earlier result (searched docs/results.tex and plan for F_g, target_fg)
-  blocks: nothing
-  blocks_steps: *id001
