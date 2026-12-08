@@ -31800,6 +31800,13 @@ entries:
       afda2f922 after a scan found no listed two-loop value (tools/kit_forbidden.py list) and no two-loop pool name in them;
       the plan guard narrowed to two-loop texts and committed with its test as d9584b401 (steps 28, 29 closed: step 29''s
       redaction is not needed under D889).'
+  - at: '2026-12-08T15:21:48+00:00'
+    text: '2026-12-08 (owner addaffbf3cf25ccae) step 29 DONE: whole-history scan of every ref read by hand; hits in an analysis
+      file of the leaked commit, the send_check replay fixture (still at HEAD, removed and pushed in ed77552c7 with a refresh
+      filter and a replaying test) and the old text of the two-loop data entry of plan.yaml (not at HEAD); commit messages
+      clean. The leaked commit was pushed by the Stop hook auto_push.sh at the main session''s turn end, before the repo-reviewer
+      ran. Guard without tag exemption pushed (ae5402c3e); the constants-file move waits for a reviewer''s line in tools/kit_constants.reviewed.
+      Open for Joaquin: whether the two-loop files'' point counts and splits are confidential. [numbers in backups/kit_2026-12-04/plan_private_text.jsonl]'
   step_waits:
     '28': owner addaffbf3cf25ccae, after steps 29-30 (the leak work goes first, coordinator 2026-12-08)
     '29': 'the two local history scans running now (kit_forbidden.py history: all refs, and all refs since 2026-12-03 with
