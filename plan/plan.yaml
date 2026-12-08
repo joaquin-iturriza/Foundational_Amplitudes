@@ -95373,6 +95373,8 @@ entries:
     2: 'send_check false refusals (Joaquin 16:43 ''I will tell you one last time to fix the hook''): worker aa50f4192ec5b3e58
       fixes non-figure files, pdf twins, batch captions, label guard sha1; replays today''s refusals; then send Joaquin the
       commit'
+    3: plan.py ask refuses an ask on whether KIT two-loop data, numbers, sizes or splits may be public or are confidential
+      while D901/D903 are in force (naming the decision); a test replays the kit_benchmark ask of 2026-12-08
   done_when: null
   notes_ref: null
   match: zz_guard_*
@@ -95581,6 +95583,11 @@ entries:
       if:
       - 'all today''s valid refusals pass and the replay is clean: send Joaquin the commit'
       - 'a valid send still refuses: fix it before reporting'
+    3:
+      feeds: D903 "nothing goes public in the repo that leaks the two loop datasets numbers, end of discussion"
+      if:
+      - 'test replays the ask and it is refused: done'
+      - 'refusal misfires on an unrelated ask: narrow the pattern and add that case to the test'
   step_waits:
     '2': worker aa50f4192ec5b3e58
   handoff:
