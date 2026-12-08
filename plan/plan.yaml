@@ -40960,6 +40960,11 @@ entries:
     5: Ask Joaquin which of the twelve Secs. 3-6 draft figures with MSE axes (data saving, generation mix, pp coverage, steering,
       pIDs vs QN, unseen, target, Muon, k-shot, rung focus, KIT median, KIT bulk) get new median-|log ratio| versions, shown
       to him as separate files first (D642)
+    6: 'D878/D879 text phase: record the setup (run configs of loop_r m16/m13, kit_benchmark tt_loopr/finalA_all/ft_tt_vbsu,
+      loop_transfer_uudd srch/nll5s42, kit_twoloop scratch_read, catalog_case interp_box) and have it checked; draw the listed
+      figures in the draft''s style; write the new section and the KIT and encoding additions (one-loop definition from results.tex
+      par:loop_target_def, V, B, U, R, V2 defined, formulas on |M|^2/V/B); apply the replacements Joaquin was told; fresh
+      reviewer; hand back the reviewed draft'
   done_when: null
   notes_ref: null
   match: none
@@ -41201,7 +41206,7 @@ entries:
     agent: ab60772f2d716fe5d
     state: working
     since: '2026-12-08T10:04:01+00:00'
-    state_at: '2026-12-08T10:04:01+00:00'
+    state_at: '2026-12-08T10:08:25.345000+00:00'
     context: 148395
     context_at: '2026-12-08T10:08:34+00:00'
   step_waits:
@@ -42023,6 +42028,11 @@ entries:
       if:
       - 'he names figures: their owners draw them as separate files'
       - 'he says none: nothing redrawn'
+    6:
+      feeds: the draft holding the 2026-12-08 results
+      if:
+      - 'plan list sent and no objection: write as listed'
+      - 'Joaquin changes the list: write his version'
   links:
   - decision: D714
     clause: 'draft_rewrite: the twelve MSE figures of Secs. 3-6 redone in the median of |log(|M|^2_pred/|M|^2_true)| where
@@ -90077,9 +90087,9 @@ entries:
       - 'still unstable: ask Joaquin whether the answer may be the set within resolution of the closest'
   owner:
     agent: a32e28ee550616733
-    state: stopped
+    state: working
     since: '2026-12-07T21:23:36+00:00'
-    state_at: '2026-12-07T22:06:14.056000+00:00'
+    state_at: '2026-12-08T10:08:23.365000+00:00'
     context: 161926
     context_at: '2026-12-08T10:09:02+00:00'
   designs:
