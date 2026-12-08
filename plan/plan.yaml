@@ -29203,9 +29203,9 @@ entries:
     blocks_steps: &id001 []
   owner:
     agent: a35689d30911880c3
-    state: working
+    state: stopped
     since: '2026-12-08T15:27:03+00:00'
-    state_at: '2026-12-08T15:27:03+00:00'
+    state_at: '2026-12-08T15:41:41.696000+00:00'
     context: 199389
     context_at: '2026-12-08T15:40:52+00:00'
   findings:
@@ -85630,9 +85630,9 @@ entries:
     decision: D887
   owner:
     agent: a3484fd6d5b52334e
-    state: working
+    state: stopped
     since: '2026-12-08T14:03:40+00:00'
-    state_at: '2026-12-08T15:38:53.690000+00:00'
+    state_at: '2026-12-08T15:41:10.723000+00:00'
     context: 215877
     context_at: '2026-12-08T15:40:58+00:00'
   findings:
