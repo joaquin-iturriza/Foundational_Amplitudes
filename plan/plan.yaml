@@ -100608,3 +100608,15 @@ entries:
       either way.'
     sources: 0.12 <- measured seed spread of catalog_v4 runs (docs/results.tex shared.v4.all_no_b.all.spread claims, train_levels.py);
       0.06 <- that spread halved, estimate stated; 16770 steps <- D915 'quick, very quick' with trial_1333's measured curve
+    passed_at: '2026-12-08T22:33:09+00:00'
+    reviewer: 'Only the target moves between the arms (chunk lines differ in data.target_physics_fg alone); HETEROSC; the
+      settled catcase_v4 setup; lr 2.069e-2 from trial_1333''s 8.379e-3 by the D686/D687 law in both arms; one seed each per
+      D915 ''quick, very quick''. Check 2: on catalog_daniel the levels move with the target (ZZZ 0 -> 0.73-1.14, gg->ttH
+      0.31 -> 2.14, tg_all.json), and the catalog_v4 levels are now recomputed through the run''s own _physics_logF for every
+      process (the module-only fg_v4_check.json had 607/1153 train and 182/385 probe errors). Check 3: noise band 0.12 = the
+      catalog_v4 runs'' measured per-probe seed spread (docs/results.tex shared.v3.all_no_b.all.spread_v4=0.12; v4 pools 0.08),
+      0.06 on med|ln| stated as an estimate. Time: trial_1333 did 134156 steps in 18330 s, so about 0.64 h per arm; prebuild
+      2.3 h CPU. Disk: /sps/lpnhe 90G free of 512 (df read by me), SCRATCH on it, F_g features 2.7 GB, F_R arm reuses catcase''s
+      cache (same key). Read path runs/<name> with EVAL_SMOKE in the check. Searched results.tex, plan.yaml and decisions
+      for F_g, target_fg, target_physics_fg, Suprio, setup C, unitary gauge: no catalog_v4 F_g run. Note: the check field
+      still says d_g comes from fg_v4_check.json; the measure field''s run-path levels govern.'
