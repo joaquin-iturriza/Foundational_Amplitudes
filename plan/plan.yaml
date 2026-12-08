@@ -29124,7 +29124,7 @@ entries:
       them publically, cite the original calculations:'; D809 'Yes, as long as they are not in any way made public, they can
       go to the clusters.'; D827 '3. Yes, just leave it out from now on'; no earlier result
     blocks: the KIT write-up's commit (step 25)
-    blocks_steps: &id001
+    blocks_steps:
     - 25
   owner:
     agent: ad2409bc04669d3e7
@@ -31700,12 +31700,10 @@ entries:
     text: '2026-12-08 (owner a983b2026e13f3a9f) step 27 READ: kit_zoom collect ccj_c11bf82a7f16 -> rerun_final/kit_zoom_final_ttvirt_vb_B.json;
       versus (tag finaltt_looprB, ref V/B-U +hard) -> finaltt_looprB_vb_vs.log; threshold and Sudakov figures redrawn with
       V/B +hard / V/B bulk added (old series unchanged: send_check --changes lists only the two added). Median |ln(V_pred/V_true)|
-      core / deepest threshold beta 1.3e-4 / Sudakov 44.7 TeV: V/B +hard 6.30e-5 / 5.50 / 1.49, V/B bulk 4.78e-5 / 7.46 /
-      1.62 (R_B threshold 0.74, Sudakov 0.92: level within 4.24 and 3.35; core 1.32: cost beyond 1.23 and 1.18). V/B against
-      V/B-U, +hard: core 2.0x, threshold 9.4e6x, Sudakov 940x worse (beyond 4.24). Hard points do not lift V/B in either limit;
-      V/B-U stays the better target in protocol B as in A. plot_style canvas check skipped alpha-0 margin marks @8c82e54b4
-      (legend_cell figures failed to save after 06e088cfe). Captions scratchpad cap27_*.txt (check_caption OK). V/B-U series
-      wait on the truth audit (kit_predict --audit-truth @177d08c9f, 7 CPU jobs).'
+      core / deepest threshold / Sudakov bin per arm, R_B and the V/B against V/B-U ratios: KIT benchmark values, in backups/kit_2026-12-04/redact_patterns_kb_20261208.json.originals.json.
+      Hard points do not lift V/B in either limit; V/B-U stays the better target in protocol B as in A. plot_style canvas
+      check skipped alpha-0 margin marks @8c82e54b4 (legend_cell figures failed to save after 06e088cfe). Captions scratchpad
+      cap27_*.txt (check_caption OK). V/B-U series wait on the truth audit (kit_predict --audit-truth @177d08c9f, 7 CPU jobs).'
   - at: '2026-12-08T04:57:32+00:00'
     text: '2026-12-08 (owner ad2409bc04669d3e7) step 28 DONE. The six Jean Zay prepost audit jobs (FA-jeanzay-ba7553dd e3247aa6
       bd1b7096 2ef44ae3 e597cea5 4c95ce13) were cancelled after 1.3 h PENDING (Priority); a JZ login-node run did not end
@@ -40447,7 +40445,8 @@ entries:
     on them publically, cite the original calculations:'; D809 'Yes, as long as they are not in any way made public, they
     can go to the clusters.'; D827 '3. Yes, just leave it out from now on'; no earlier result
   blocks: the KIT write-up's commit (step 25)
-  blocks_steps: *id001
+  blocks_steps:
+  - 25
   links:
   - decision: D786
     clause: every process and stratum the benchmark scores
@@ -64130,7 +64129,7 @@ entries:
       <2.5% lr step, same seed and GPU model, follow one validation curve and split after ~175k steps; not GPU/site, commit
       or data; at n=4 the median error is smooth in lr and only the MSE scatters.'
     blocks: submitting arm B's 11 runs
-    blocks_steps: &id002
+    blocks_steps:
     - 35
   step_why:
     18:
@@ -75040,7 +75039,8 @@ entries:
     a <2.5% lr step, same seed and GPU model, follow one validation curve and split after ~175k steps; not GPU/site, commit
     or data; at n=4 the median error is smooth in lr and only the MSE scatters.'
   blocks: submitting arm B's 11 runs
-  blocks_steps: *id002
+  blocks_steps:
+  - 35
   checked_until: '2026-12-07T22:16:46+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
@@ -84139,7 +84139,7 @@ entries:
     searched: 'CLAUDE.md, site decisions: none settles the width of these pretrainings'
     prior: no decision (searched site decisions --project FA); no earlier result (searched docs/results.tex and plan findings)
     blocks: nothing
-    blocks_steps: &id003 []
+    blocks_steps: []
   owner:
     agent: ac5dcf48dd87bdd90
     state: stopped
@@ -87612,7 +87612,7 @@ entries:
     clause: catalog_case
     done: 2d2d53535
   blocks: nothing
-  blocks_steps: *id003
+  blocks_steps: []
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
@@ -89842,7 +89842,7 @@ entries:
       match"; earlier results: finding 2026-12-07 (steps 4 and 5: kNN and 4000-event profiles, closest process not reproduced
       on 3 of 3 and 2 of 3 hard probes)'
     blocks: step 3's design re-record, its review and the six group jobs
-    blocks_steps: &id004
+    blocks_steps:
     - 3
     - 6
     unwithdrawn:
@@ -92208,7 +92208,9 @@ entries:
     match"; earlier results: finding 2026-12-07 (steps 4 and 5: kNN and 4000-event profiles, closest process not reproduced
     on 3 of 3 and 2 of 3 hard probes)'
   blocks: step 3's design re-record, its review and the six group jobs
-  blocks_steps: *id004
+  blocks_steps:
+  - 3
+  - 6
   checked_until: '2026-12-07T22:16:50+00:00'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
@@ -93289,7 +93291,7 @@ entries:
     prior: D769 "Secondly, I don't care about the GPU hours in jeanzay, don't send back anything to me, if I say something
       runs, it runs wherever"; no earlier result (searched docs/results.tex and plan findings)
     blocks: the Jean Zay GPU-h submit check
-    blocks_steps: &id005
+    blocks_steps:
     - 3
   owner:
     agent: addb2549e8f369ea6
@@ -93396,7 +93398,8 @@ entries:
     clause: guardrails
     done: ee84547da
   blocks: the Jean Zay GPU-h submit check
-  blocks_steps: *id005
+  blocks_steps:
+  - 3
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
