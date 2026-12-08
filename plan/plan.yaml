@@ -81406,7 +81406,8 @@ entries:
       the default; d6 at 8 trials with the D791/D792 edge rule as every sibling search); control fine-tunes all on V100 (no
       TF32); measure moves 1.46/1.47 vs fine-tune seed bands 1.09/1.08 (uuddg_read.json @cae842603); loss HETEROSC parent
       / heterosc_mu_only MSE fine-tunes per D831/D837; test events the same 5000; budget under D844.'
-  step_waits: {}
+  step_waits:
+    '31': a2596419f9fe1e051
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -83300,6 +83301,7 @@ entries:
     '30': '2026-12-08T05:29:01+00:00'
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
+    '31': '2026-12-08T06:27:41+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
