@@ -64373,6 +64373,10 @@ entries:
     35: 'Arm B redesigned: all 10 in-band (5.3e-3..1.14e-2) Jean Zay/CC V100 HETEROSC lrs or the 8 with a stated rule; SPLIT
       = an adjacent gap >10x between sorted val_loss, NO-SPLIT = no adjacent gap >3.7x and max/min within 4.8x, diverged runs
       apart; cost 8-10 x 6.4 h = 52-64 GPU-h confirmed by Joaquin first'
+    36: 'Joaquin 2026-12-08 ''can''t we understand what''s going on without running new trainings?'': read the eval-only re-read
+      FA-ccin2p3-8544794c (tools/eval_delta.py on the best checkpoints of the six in-band Z+1g slim trials 2268/2403/2300/2256/2319/2192,
+      out $SCRATCH/zz_split_anatomy: per-event mu and trained sigma on val/test/train): where the high group''s val mu error
+      sits (by y_min, against sigma), then draw the split figure with zng_split_anatomy.py and hand it back'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -64959,6 +64963,14 @@ entries:
       if:
       - 'Joaquin confirms the cost: redesign, review, CPU check, submit'
       - 'Joaquin declines: arm A''s result alone is reported; the loss question stays open'
+    36:
+      feeds: why the Z+1g slim lr scan splits ~100x (Joaquin's 'Please check what's wrong with the z+ng lr scan'), answered
+        from existing runs
+      if:
+      - 'the high group''s error sits in few events with large sigma: the split is the heteroscedastic loss down-weighting
+        them, reported with the figure'
+      - 'the error is spread over all val events with train fit equal: a generalization gap opening in the anneal, reported
+        with the figure'
   owner:
     agent: a395a2b4328a85cdc
     state: working
