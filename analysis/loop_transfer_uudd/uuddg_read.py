@@ -49,7 +49,8 @@ NAME = {"scrvb": r"scratch, $V/B$", "ftLvb": "one-loop $2\\to2$\npretrained, $V/
         "scrvbmse": r"scratch, MSE, then $\sigma$", "ftLvbmse": r"pretrained, MSE, then $\sigma$",
         "scrvbmsesrch": r"scratch, MSE, searched", "ftLvbmsesrch": r"pretrained, MSE, searched",
         "scrvbpropsrch": r"scratch, $\eta$, $B$ searched", "ftLvbpropsrch": r"pretrained, $\eta$, $B$ searched"}
-NLL = {"scrvbsrch": r"scratch, NLL$(\mu,\sigma)$", "ftLvbsrch": r"pretrained, NLL$(\mu,\sigma)$"}   # the D831 figures
+NLL = {"scrvbsrch": r"scratch, NLL$(\mu,\sigma)$", "ftLvbsrch": r"pretrained, NLL$(\mu,\sigma)$",
+       "scrvbpropsrch": r"scratch, NLL$(\mu,\sigma)$", "ftLvbpropsrch": r"pretrained, NLL$(\mu,\sigma)$"}   # the D831 figures
 STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple", "marker": "P"},
        "scrvbsrch": {"color": "orange", "marker": "s"}, "ftLvbsrch": {"color": "purple", "marker": "P"},
        "scrvbmse": {"color": "orange", "marker": "s", "open": True, "line": "--"},
@@ -65,8 +66,8 @@ def seeds(a):
 
 
 def tag(a, k, s):
-    if a.endswith("mse"):   # the searched cell's best trial, rerun on MSE (D831)
-        t = s == 42 and tag(a[:-3] + "srch", k, 42)
+    if a.endswith("mse"):   # the searched cell's best trial, rerun on MSE (D831); step 34: the repaired (propsrch) bests
+        t = s == 42 and tag(a[:-3] + "propsrch", k, 42)
         return t and t + "_rerunmse"
     sw = f"ltumk_shstd_{a}{'16k' if k >= 7 else ''}_{P}_d{k}"
     if not a.endswith("srch"):
@@ -135,7 +136,7 @@ def read():
     # ratio num/den of 3-seed medians > 1: den is better; band: the larger of the two cells' seed max/min (design 00:32
     # outcomes (a) searched against fixed lr, (b) scratch against fine-tune)
     pairs = (("scrvb", "ftLvb"), ("scrvbsrch", "ftLvbsrch"), ("scrvb", "scrvbsrch"), ("ftLvb", "ftLvbsrch"),
-             ("scrvbsrch", "scrvbmse"), ("ftLvbsrch", "ftLvbmse"),
+             ("scrvbpropsrch", "scrvbmse"), ("ftLvbpropsrch", "ftLvbmse"),
              ("scrvbpropsrch", "ftLvbpropsrch"))   # step 33: the repaired searches, rule (b); D831: band = the NLL cell's 3-seed max/min
     for k in KS:
         for na, da in pairs:
@@ -181,7 +182,15 @@ def read():
         figures(z, cells, recs, prop, "_srch")
     else:
         figures(z, cells, recs, ("scrvbsrch", "ftLvbsrch"), "_srch")
-    figures(z, cells, recs, ("scrvbsrch", "scrvbmse", "ftLvbsrch", "ftLvbmse"), "_mse")
+    mse = ("scrvbpropsrch", "scrvbmse", "ftLvbpropsrch", "ftLvbmse")
+    if all(f"{a}/d{k}" in cells for a in mse for k in KS):
+        # step 34: the D831 reruns of the repaired bests replace the sent _mse figures; the sent version kept as _v1
+        import glob, shutil
+        for f in glob.glob(os.path.join(FIG, "uuddg_mse_*")):
+            b, e = os.path.basename(f).split(".", 1)
+            if not b.endswith("_v1") and not os.path.exists(os.path.join(FIG, f"{b}_v1.{e}")):
+                shutil.copy2(f, os.path.join(FIG, f"{b}_v1.{e}"))
+        figures(z, cells, recs, mse, "_mse")
     msesrch = ("scrvbsrch", "scrvbmsesrch", "ftLvbsrch", "ftLvbmsesrch")
     if any(f"{a}/d4" in cells for a in msesrch[1::2]):
         figures(z, cells, {"metric": [r for r in recs["metric"] if r["x"] <= 10 ** 3.01]}, msesrch, "_msesrch")
