@@ -100384,12 +100384,38 @@ entries:
     '1': '2026-12-08T17:04:04+00:00'
     '2': '2026-12-08T22:35:17+00:00'
   handoff:
-    state: x
-    decisions: x
-    ruled_out: x
-    running: x
-    files: x
-    written: '2026-12-08T22:48:20+00:00'
+    state: 'Step 2 (D915; plan text says D914, wrong number): design passed on its third version (`python3 tools/plan.py show
+      fg_preproc`); its check field still says levels come from fg_v4_check.json: stale wording, the measure field supersedes
+      it (levels to be recomputed through the run''s own _physics_logF on every train process and probe before the read is
+      analysed). Switch ported at 7b64dd56a, extended for catalog_v4 at 75ea3509b: tools/target_fg.py log_Fg_run takes the
+      run''s F_R parts, load_process maps sidecar legs to slots, NoFg where F_g is undefined, and experiment.py _physics_logF_g
+      keeps F_R there with one warning per process; tests/test_target_fg_switch.py and tests/test_mmap_key.py pass (7). Suprio''s
+      module alone on catalog_v4 (`python analysis/fg_preproc/fg_v4_check.py summary`, data/fg_v4_check.json): 62 us/event
+      median, 76 mean; 607/1153 train and 182/385 probe failures (orders 348+91, variant names 121+60, leg order 119+28, about
+      20 undefined: ghost loops, BSM, colourless line). Still to do once runs FA-ccin2p3-6ca79273 and FA-ccin2p3-e544e900
+      end clean: read the smoke log (F_g warnings, forward/backward); the read-path check, EVAL_SMOKE of scripts/job_catalog_v3_short.sh
+      arm catcase_read on the smoke run (CATCASE_RUN=runs/zz_smoke/<run>, H1 HD5 DAN, 200 events); read the prebuild log for
+      the processes that keep F_R (must reach Joaquin); then the two-arm submission: `site pick FA --jobs 2`, analysis/fg_preproc/chunks/fgpre_v4_R.txt
+      and fgpre_v4_g.txt through scripts/job_seed_batch.sh with --hdr=--time=03:00:00 (64G as catcase), plan target, then
+      catcase_read of each run (CATCASE_RUN=runs/fgpre_v4_target{R,Fg}_T16770_s42). Placement at about 23:00 (`site pick FA
+      --jobs 2 --hours 2 --mem 64G`): CC no 64G GPU slot, about 71 h wait; Jean Zay probe timed out; lxplus not verified.'
+    decisions: 'Joaquin''s D915: the catalog_v4 F_g/F_R pair. Mine: ''our catalog'' = catalog_v4 (brief and plan say so).
+      Mine: setup sweep/sweep_config_catcase_v4_qn.yaml (canonical catalog_v4 slim pretraining whose R settings equal F_g''s
+      F_R), 16770 steps = T/8 of catcase, lr 2.069e-2 = trial_1333''s 8.379e-3 carried by the lr-law step exponent, seed 42.
+      Mine: where F_g is undefined the process keeps F_R (re-justify; tell Joaquin). Mine: F_g''s F_R parts from the run instead
+      of Suprio''s stand-alone _his_exp. Known limits not fixed: the __mt300/__mt50/__mt600 variants get the SM top mass 173
+      in F_g''s propagators; Suprio''s catalog_daniel numbers (u ubar->ZZZ level 4.77) not recomputed after 75ea3509b (the
+      leg mapping acts only where the old code refused, so expected unchanged: not checked; recheck with `python analysis/fg_preproc/tg_read.py
+      fetch`).'
+    ruled_out: Missing diagram sidecars as the cause of fg_v4_check's failures (no error class in data/fg_v4_check.json was
+      a missing file).
+    running: FA-ccin2p3-6ca79273 (CPU launch smoke, scripts/job_config_smoke_cpu.sh, recipe analysis/fg_preproc/smoke_v4_fg.yaml)
+      and FA-ccin2p3-e544e900 (F_g memmap prebuild, scripts/job_mmap_prebuild.sh, target 2.3 h, limit 6 h); step 2 waits on
+      both
+    files: experiment.py _physics_logF_g; tools/target_fg.py; data_mmap.py features_key_doc; tests/test_target_fg_switch.py;
+      analysis/fg_preproc/fg_v4_check.py; analysis/fg_preproc/data/fg_v4_check.json; analysis/fg_preproc/smoke_v4_fg.yaml;
+      analysis/fg_preproc/chunks/; sweep/sweep_config_catcase_v4_qn.yaml; scripts/job_catalog_v3_short.sh (catcase_read)
+    written: '2026-12-08T22:48:49+00:00'
   designs:
   - at: '2026-12-08T22:04:52+00:00'
     question: 'D915 (Joaquin 2026-12-08, ''a quick, very quick pretraining on our catalog to see if and where it fails, along
