@@ -95030,6 +95030,7 @@ entries:
   step_waits:
     '4': the Jean Zay scan read (detach jz_scan_read, owner a15be3d92b2a125a8) folded into collect and the figures
     '3': detach lr_batch_redraw (figures and lr_rules.json at b93bea319), then the repo reviewer ae8050d8c1452a5e0
+    '5': Jean Zay CPU job 1494843 (site_scan.py) to end; re-read 2026-12-09
   handoff:
     state: 'Joaquin decided (2026-12-01, recorded by the coordinator): D685 cosine, warm-up 0.10, EMA off and not searched,
       Muon, L2 1e-8; Muon from scratch and fine-tuned keep lr searched with the window centred on the AdamW law x Muon''s
@@ -95162,6 +95163,8 @@ entries:
         - name: training.batchsize type: categorical choices: - ''31'' - ''125'' - ''500'''
       at: '2026-12-08T15:17:03+00:00'
       by: a30680473b2153d98
+  step_waits_at:
+    '5': '2026-12-08T15:18:34+00:00'
 - id: setup_guide
   title: repo setup guide and real config defaults for collaborators
   question: What does a run of each kind (from scratch, catalogue pretraining, fine-tune) use, and how are data generated
