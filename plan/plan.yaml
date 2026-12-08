@@ -28676,9 +28676,6 @@ entries:
       @<commit>, settle the 4 TODO claims (the 1.22/4.24 bar keys not in kit_zoom spread''s output; soft_x R_range indexing;
       the 1.19 ratio; the y_cut numbers, which need tools/kit_mc_madgraph.py summary keyed by run), run verify_claims, then
       add sec:kit-final to done_when and close.'
-    28: 'u u~ g g limit-class breakdown figure for Joaquin to forward to Bakar himself (Joaquin 2026-12-08 ''yes''; we never
-      contact Bakar): first-release data only (analysis/kit_benchmark/data/mc_ycut/, tools/kit_mc_madgraph.py ycutspecs ycut_classes),
-      figure rules, caption a KIT reader understands with no internal labels, cold read, hand back at once'
     30: 'Two-loop leak part 2: dry run of git filter-repo in a scratch clone removing the offending text and every scan hit,
       commit map, inventory and mapping tool (with test) for every reference to a rewritten SHA (runs.db, plan.yaml, results.tex
       src lines, analysis json commit fields, sweep configs, recipes, worktrees, retired branches, main, site checkouts),
@@ -31820,7 +31817,6 @@ entries:
       (asserted to sum to the bias). Cold read FIX applied (legend names, KIT range named, inline label); caption scratchpad
       fig28/caption.txt, check_caption OK.'
   step_waits:
-    '28': owner addaffbf3cf25ccae, after steps 29-30 (the leak work goes first, coordinator 2026-12-08)
     '30': step 29's scan result (the removal list); mapping tool tools/sha_remap.py and its test written, uncommitted
   handoff:
     state: '2026-12-08, owner ad2409bc04669d3e7 closing at ~204k context. Step 28 truth audit done: V/B-U arms clean, K_L
@@ -40156,11 +40152,6 @@ entries:
       if:
       - 'Joaquin allows committing KIT-benchmark results: insert, fix the TODO src/claims, verify_claims, plan done'
       - 'Joaquin keeps them out of git: the write-up stays in backups/, done_when without sec:kit-final, ask how to close'
-    28:
-      feeds: the y_cut Monte Carlo test sent to KIT
-      if:
-      - 'cold read passes: hand back to the main session for Joaquin'
-      - 'cold read fails: redraw and re-read'
     30:
       feeds: Joaquin 2026-12-08 'Removed, and make absolutely 100% sure that nothing breaks'
       if:
