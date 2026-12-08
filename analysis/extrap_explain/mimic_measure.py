@@ -302,7 +302,7 @@ def spec(ds):
     """tools/plot.py panels spec, one panel per network: per probe D2(pred, P_pred) against D2(pred, true) (pred on
     R1, truth on R2: independent samples like a candidate), y error bar = the probe's replicate spread; filled when
     the closest process is resolved, open when not; y = x: below it the prediction is nearer a pretraining process
-    than its own truth (copies). Linear axes, no point dropped"""
+    than its own truth (copies). Log axes, no point dropped"""
     P = probes_all(ds)
     recs, allv = [], []
     for i, arm in enumerate(ARMS):
@@ -314,15 +314,17 @@ def spec(ds):
             allv += [r["x"], r["y"] + r["yerr"], r["y"] - r["yerr"]]
     v = np.array(allv)
     assert np.isfinite(v).all(), "an infinite D2 reached the figure"
-    lo, hi = float(min(0, v.min())), float(v.max() * 1.05)
+    # log axes: the D2 span 5e-4 to ~4 and pile up at 0 on linear ones; the range from the plotted points themselves
+    pos = np.array([r[k] for r in recs for k in ("x", "y")])
+    lo, hi = float(pos.min() / 1.5), float(v.max() * 1.5)
     for i in range(len(ARMS)):
         recs += [{"panel": i, "arm": "diag", "x": lo, "y": lo}, {"panel": i, "arm": "diag", "x": hi, "y": hi}]
     arms = {"res": {"label": "closest resolved", "color": "blue", "marker": "o", "line": ""},
             "unres": {"label": "closest not resolved", "color": "orange", "marker": "o", "line": "", "open": True},
             "diag": {"label": "$y = x$", "color": "grey", "marker": None, "line": "--"}}
     return {"kind": "panels", "out": "analysis/extrap_explain/figs/mimic_measure_all", "records": recs, "arms": arms,
-            "panels": [{"label": ARMS[a][0]} for a in ARMS], "panel_loc": "lower right", "ncols": 2,
-            "xlim": [lo, hi], "ylim": [lo, hi],
+            "panels": [{"label": ARMS[a][0]} for a in ARMS], "panel_loc": "upper right", "ncols": 2,
+            "xlim": [lo, hi], "ylim": [lo, hi], "xscale": "log", "yscale": "log",
             "xlabel": r"$D^2(\mathrm{pred}, \mathrm{true})$", "ylabel": r"$D^2(\mathrm{pred}, P_{\rm pred})$"}
 
 
