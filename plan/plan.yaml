@@ -41769,6 +41769,11 @@ entries:
       11-12 backups/kit_figs_prev_mlpmaitre/tt_loopr (current rerun_final/tt_loopr adds MLP and Maitre); 13-14 loop_transfer_uudd
       uuddg_srch_curve_v1, uuddg_nll5s42_delta_d8_v1 (both since redrawn); 15-16 rerun_final/ft_tt_vbsu; 17-18 loop_r m13_med_vs_D/m13_shat10
       uubar_ddbar; 19-23 kit_twoloop scratch_read delta_* (rebuilt-truth versions) and kin1_ggtt_D2000.'
+  - at: '2026-12-08T10:32:37+00:00'
+    text: 'Main-session error 2026-12-08: told Joaquin Fig. kit_median ''is not obviously replaced'' because it carries arms
+      (factor-free transformer, raw-invariant MLP) the new KIT figures lack. Wrong reading of ''obviously replace'': a new
+      figure of the same benchmark and question replaces the old one; which arms it shows is a deliberate choice, never a
+      reason to keep the old one (his words 2026-12-08). Applies to every replacement call in this draft.'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
