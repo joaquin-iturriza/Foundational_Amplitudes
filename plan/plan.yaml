@@ -86142,6 +86142,9 @@ entries:
       redo). Checked: no trial of it queued or running on any site (site runs: nothing RUNNING/PENDING outside Jean Zay; the
       running Jean Zay runs are in no catcase driver_state.json; all its trials observed or in retry). Its end event E22983
       acked. Completed small-width trials kept: v4_qn/v4_pid trials 0-2, dan_pid trial 0.'
+    deferred:
+      why: told Joaquin in words this turn (driver stopped on his word; queued trials being cancelled)
+      at: '2026-12-08T14:41:45+00:00'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
