@@ -75205,9 +75205,6 @@ entries:
       one-loop e+e- -> d d~ g (QCD virtual, V/B) [generation design first: pool entry, probe, 50000/5000/5000], fine-tuned
       on MSE to u u~ -> d d~ g at D_train 10^2..10^3 against the L22 fine-tune and scratch; tests whether the missing real-emission
       region (35% of test events below the 2->2 pools'' smallest invariant, 94% of sum|V|) is why nothing transfers'
-    31: 'Step 40 stage B, d5 (D_train 10^2.5): ftLddgvbmsesrch d5 search widened to [c/10,10c], 16 trials (best trial_0527
-      at 0.96 of its window, D791/D792; commit 87d64b0ca), drive uuddg_ftLddg_d5_widen; on its end: edge/collapse check, seed-42
-      best test eval, seeds 43/44 reruns, mask audit, then the d5 cell joins the read'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -81340,8 +81337,6 @@ entries:
       (none), sweeps_local (no *ddg* sweep), plan show, site decisions (D844 only).'
   step_waits:
     '30': FA-jeanzay-7945fd0c FA-jeanzay-390d1280 FA-jeanzay-b739a2de FA-jeanzay-c8fa7456 FA-jeanzay-cf2f7b06
-    '31': FA-jeanzay-7945fd0c FA-jeanzay-390d1280 FA-jeanzay-b739a2de FA-jeanzay-c8fa7456 FA-jeanzay-cf2f7b06 (the d5 cell
-      is read; it joins the figure with the 10^3 controls)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -83589,11 +83584,6 @@ entries:
         soft/collinear region; the cheap-process transfer works once that region is in the pretraining'
       - 'still level with scratch: the missing region is not the (only) cause; look at the target (V/B against (V/B)/K of
         loop_r, D828)'
-    31:
-      feeds: 'D844: why nothing transfers'
-      if:
-      - 'best inside the widened window: seeds 43/44 of the best, d5 cell read with d4/d6'
-      - 'best again at an edge: reported with the lr curve, cell read as searched (D792 allows one widening)'
   links:
   - decision: D702
     clause: 'loop_transfer_uudd: Michael Kraemer''s setup (backups/mk_loop_targets/mk_storyline_2026-12-01.txt)'
