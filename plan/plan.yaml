@@ -75131,10 +75131,6 @@ entries:
       one-loop e+e- -> d d~ g (QCD virtual, V/B) [generation design first: pool entry, probe, 50000/5000/5000], fine-tuned
       on MSE to u u~ -> d d~ g at D_train 10^2..10^3 against the L22 fine-tune and scratch; tests whether the missing real-emission
       region (35% of test events below the 2->2 pools'' smallest invariant, 94% of sum|V|) is why nothing transfers'
-    33: 'Step 41 attempt 3: the ten repaired searches at D820''s procedure: 8 trials in [c/3,3c] with the D820 DyHPO seeds
-      at every D (d8 configs from d90c0b4d3, @35275c8e0), rule (c) edge extension by sweep/widen_lr.py + drive --n-trials
-      16 on any edge cell, rule (d) collapse to Joaquin with its curve; then seeds 43/44 and the redraw; GPU-h ceiling incl.
-      (c) worst case'
     34: 'Step 42 (D831 repair): the five scratch MSE-then-sigma reruns (scrvbsrch d4..d8 *_rerunmse) trained without the propagator
       input (mask_audit 2026-12-08: 0/1; fine-tune five 1/1); D831''s arms are ''each searched cell''s best rerun on MSE'',
       and the searched cells are now the propsrch bests, so the repair reruns D831 on the ten propsrch seed-42 bests (scripts/job_rerun_trial.sh
@@ -81194,10 +81190,6 @@ entries:
       mse (D831, D836/D839, D837 search noted in prior, D85/D89 mu-MSE selection unrelated).'
   step_waits:
     '30': FA-jeanzay-70195895 (ltu_pre_vb_L22ddg parent, resubmitted at --time=20:00:00; replaces cancelled FA-jeanzay-6663c983)
-    '33': 'FA-jeanzay-5deb8ada FA-jeanzay-9e8985a0 FA-jeanzay-747ab634 FA-jeanzay-94dc2d6c FA-jeanzay-892a7b0f FA-jeanzay-52d58977
-      FA-jeanzay-937c1d28 FA-jeanzay-45cb9cdd FA-jeanzay-e49eed60 FA-jeanzay-c7cff2b0 FA-jeanzay-5a3899e9 FA-jeanzay-aa59ee38
-      FA-jeanzay-05f02feb FA-jeanzay-daf58ba3 FA-jeanzay-fafb1c05 FA-jeanzay-5c723ba4 FA-jeanzay-717ee7d5 FA-jeanzay-7df7f5de
-      FA-jeanzay-eb01bb37 FA-jeanzay-593a1404 FA-jeanzay-a6fc8995 '
     '34': 'FA-jeanzay-f298fe77 FA-jeanzay-4af5d591 FA-jeanzay-c2154fbf FA-jeanzay-8e937ac8 FA-jeanzay-09859654 FA-jeanzay-2c4b175d
       FA-jeanzay-89baba08 FA-jeanzay-4fed352c FA-jeanzay-01e4f9ff FA-jeanzay-3ff08f82 '
   targets:
@@ -83326,13 +83318,6 @@ entries:
         soft/collinear region; the cheap-process transfer works once that region is in the pretraining'
       - 'still level with scratch: the missing region is not the (only) cause; look at the target (V/B against (V/B)/K of
         loop_r, D828)'
-    33:
-      feeds: whether the one-loop 2->2 pretraining transfers to u u~ -> d d~ g (D820 cells, setup with propagator input)
-      if:
-      - 'fine-tune better than scratch beyond the seed band at some D_train: transfer shown there, figures resent with changed
-        points'
-      - 'within the band or scratch better: no transfer shown with the input on; step 40 (parent with e+e- -> d d~ g) carries
-        the why-question'
     34:
       feeds: whether training mu on MSE then fitting sigma beats the NLL search, with the propagator input on (D831)
       if:
