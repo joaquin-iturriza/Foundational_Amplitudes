@@ -84782,12 +84782,19 @@ entries:
     answers_after: '2026-12-05T12:00:48+00:00'
     covers:
     - catalog_case
+  - said_at: '2026-12-08T13:58:53.982000+00:00'
+    text: redone, use lloca's best lr at the same size
+    decision: D887
+    answers_after: '2026-12-08T04:39:29+00:00'
+    covers:
+    - catalog_case
   decisions:
   - D629
   - D729
   - D735
   - D768
   - D835
+  - D887
   next:
     8: 'Step 6, the comparison, with the lr searched at the production length (Joaquin 2026-12-03 rejected T/4): L-GATr slim
       (D721), encoder off (D709), batch 8192, T = 134156 steps for search and production (D710), b-free Daniel catalogue (D646)
@@ -85195,6 +85202,8 @@ entries:
     prior: no decision (searched site decisions --project FA); no earlier result (searched docs/results.tex and plan findings)
     blocks: nothing
     blocks_steps: []
+    answered_at: '2026-12-08T13:58:53.982000+00:00'
+    decision: D887
   owner:
     agent: ac5dcf48dd87bdd90
     state: stopped
@@ -88502,11 +88511,6 @@ entries:
       checked_at: '2026-12-04T15:40:52+00:00'
     checked_by: a32c657b92ea01030
     checked_at: '2026-12-04T15:40:52+00:00'
-  ask: 'Scope: the catalogue comparison''s pretrainings ran at the small width; redo them at the large width, or let them
-    stand?'
-  waiting_since: '2026-12-08T04:39:29+00:00'
-  searched: 'CLAUDE.md, site decisions: none settles the width of these pretrainings'
-  ask_prior: no decision (searched site decisions --project FA); no earlier result (searched docs/results.tex and plan findings)
   links:
   - decision: D692
     clause: 'catalog_case comparison: the 8-trial DyHPO per cell dropped'
@@ -88666,8 +88670,6 @@ entries:
   - decision: D835
     clause: catalog_case
     done: 2d2d53535
-  blocks: nothing
-  blocks_steps: []
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
