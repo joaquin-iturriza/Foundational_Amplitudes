@@ -42111,6 +42111,9 @@ entries:
       make much sense
     said_at: 2026-12-08T12:03
     at: '2026-12-08T12:05:05+00:00'
+  - text: Fig 37 clips out of the page. The y lims of the ratio plots again make it impossible to read anything.
+    said_at: 2026-12-08T13:20
+    at: '2026-12-08T13:33:35+00:00'
   ask: 'Scope: which draft passages your 2026-12-08 results replace (you asked to be told first; plan in scratchpad draft_plan_1208.txt).
     Proposed: (E1) Fig. kit_bulk (MSE of log|M|^2 on the bulk, LLoCa with and without the factor, MLP on log and raw invariants)
     and its paragraph are replaced by the bulk panels of the new KIT figures (L-GATr slim on R or V/B-U, LLoCa + Maitre factor,
