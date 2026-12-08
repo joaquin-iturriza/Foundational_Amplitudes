@@ -31859,7 +31859,7 @@ entries:
       tools/audit_pools.py recipes/ho2_TLL_ggtt.yaml); the smoke reruns once the audit passes. Pool file names and sizes stay
       in the site logs (D901/D903).'
   step_waits:
-    '30': detach step30_dryrun_sizes pid 1967229 (dryrun.sh then verify.sh, D903 sizes in callback_run.py)
+    '30': detach step30_dryrun_sizes2 (dryrun.sh then verify.sh with the D903 size rule)
     '25': step 30 (its dry-run report goes first, main session's order 2026-12-08)
     '31': detach step31_cpu_reads (reads CPU jobs ccj_f6eb3c8c216e and ccj_0445c41eba29); then the smoke reruns
   handoff:
@@ -40668,7 +40668,7 @@ entries:
   step_waits_at:
     '29': '2026-12-08T15:07:51+00:00'
     '32': '2026-12-07T09:38:41+00:00'
-    '30': '2026-12-08T16:47:56+00:00'
+    '30': '2026-12-08T21:48:42+00:00'
     '33': '2026-12-07T09:38:43+00:00'
     '27': '2026-12-08T03:25:04+00:00'
     '28': '2026-12-08T15:07:59+00:00'
