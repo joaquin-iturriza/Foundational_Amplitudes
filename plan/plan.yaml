@@ -100092,8 +100092,13 @@ entries:
   match: FA-*-fgpre*
   evidence:
     runs: []
-    commit: null
-    paths: []
+    commit: 314ecd7d6
+    paths:
+    - analysis/fg_preproc/data/
+    - analysis/fg_preproc/figs/tg_interference.png
+    - analysis/fg_preproc/figs/tg_vs_tr_zzz.png
+    - analysis/fg_preproc/interference.py
+    - analysis/fg_preproc/tg_read.py
   dead_ends: []
   asks: []
   brief_quotes:
