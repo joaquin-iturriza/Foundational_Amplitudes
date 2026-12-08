@@ -81183,6 +81183,20 @@ entries:
       run is resubmitted after its log is read.'
     sources: setup and one run per cell <- D831; MSE overrides <- D831 and D837 (sweep/gen_ltu_uuddg.sh:16); TF32 off <- D829;
       band <- measured seed max/min (D820 design 2026-12-05 00:32); budget <- D844 (named work under 100 GPU-h).
+    passed_at: '2026-12-08T00:43:43+00:00'
+    reviewer: 'Step 34 (D831 repair on the propsrch seed-42 bests). One change: MSE keys (heterosc_mu_only, heterosc_select
+      mu_mse) on each propsrch best''s own config.yaml via job_rerun_trial.sh, same HPs/data/steps/warmup frac 0.1/TF32 off
+      as the NLL cell (propsrch config: allow_tf32 default false, cosanneal_warmup_frac 0.1 so is_dyhpo_run=false changes
+      nothing). Check 2: uuddg_read.json comparison shows med|ln| moving with MSE vs NLL beyond the seed band: scratch d4
+      1.63 (band 1.35), d5 1.36 (band 1.19), d6 1.11 (band 1.02), d7 0.573, d8 0.317 (0.0277/0.0484, 0.0095/0.0299). Check
+      3: one seed per cell is Joaquin''s D831 ''once'' (covers: one run per cell); NLL band from the propsrch seeds 42-44
+      (43/44 queued, step 33). Bests match sweeps_local summaries (trial_1352/1466/1871/1034/0990; 0288/1936/0012/1465/0043);
+      Jean Zay logs of trial_0990 and trial_0288 show masks 1/1 and 0.0855 / 0.109 s/iter at their own batches (design''s
+      0.0806 from batch-125 FA-jeanzay-a30f948b is within 1.35x; jobs fit the script''s 2 h). Readout: in-job eval_delta to
+      zz_delta, as the existing D831 *_rerunmse runs read by uuddg_read.py. Disk: 10 x 6.8 MB; Jean Zay WORK 287 GiB/5 TiB,
+      inodes 452k/500k (47k free). Loss is D831''s, target/preprocessing the step-33-passed propsrch configs. Searched: rerunmse,
+      MSE-then, MSE then, mu_only, sigma refit, propsrch, uuddg-mse in results.tex (only sec:uuddg-mse 11056); decisions for
+      mse (D831, D836/D839, D837 search noted in prior, D85/D89 mu-MSE selection unrelated).'
   step_waits:
     '30': FA-jeanzay-70195895 (ltu_pre_vb_L22ddg parent, resubmitted at --time=20:00:00; replaces cancelled FA-jeanzay-6663c983)
     '33': 'FA-jeanzay-5deb8ada FA-jeanzay-9e8985a0 FA-jeanzay-747ab634 FA-jeanzay-94dc2d6c FA-jeanzay-892a7b0f FA-jeanzay-52d58977
