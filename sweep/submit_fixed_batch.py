@@ -14,14 +14,15 @@ gets 43 and 44 (D914).
 Arms (plan kit_twoloop_data step 23): F = the kept trial at B2 (cells whose kept batch differs), tag fb; K = the kept
 trial as it ran (every cell; the matched control on the same per-seed draw, D908), tag kb; M = K with the checkpoint
 picked on the mu MSE (training.heterosc_select=mu_mse, D913; two-loop cells only), tag km. Hours per run: a V100's
-(v100_hours: the scheduler's start-to-end times of the cell's own jobs, sacct), wall limit 1.5x + 6 min. --move
+(v100_hours: the scheduler's start-to-end times of the cell's own jobs, sacct) for the GPU-h estimate; the wall limit
+is the work (work_hours, from --work, required to submit) x 1.5 + 15 min. --move
 SRC:DST runs a home site's cells on another after `site copy` of what --copies lists.
 
     python sweep/submit_fixed_batch.py --list [--study two-loop|one-loop] [--work <grep output> ...]   # cells, runs, GPU-h per site and arm
 --work: each site's `grep -H 'Finished training' runs/<sweep>/trial_*/out_0.log`: the training time of the searches'
 own trials, V100 as the hours (work_hours), printed beside as the batch's wall-time target (the work, no overhead).
     python sweep/submit_fixed_batch.py --arm F|K|M --study S [--move jeanzay:ccin2p3] --copies     # what moved runs read
-    python sweep/submit_fixed_batch.py --arm F|K|M --study S [--move SRC:DST] site:N ... [--dry-run] [--skip <an earlier output>]
+    python sweep/submit_fixed_batch.py --arm F|K|M --study S --work <grep> ... [--move SRC:DST] site:N ... [--dry-run] [--skip <an earlier output>]
 """
 import json
 import os
@@ -208,6 +209,15 @@ def jobs(which, arm):
                 yield c, p, s
 
 
+SUBMITTED = re.compile(r"^(\S+) (?:([FKM]) )?(\S+): FA-", re.M)
+
+
+def skipped(text):
+    """{"<sweep> <arm> <parent>s<seed>"} of the runs an earlier output submitted: the three-token lines this script
+    prints, and the two-token lines of its first version (arm F only, then)"""
+    return {f"{sw} {arm or 'F'} {ps}" for sw, arm, ps in SUBMITTED.findall(text)}
+
+
 def main():
     a = sys.argv[1:]
     WORK_FILES.extend(a[i + 1] for i, x in enumerate(a) if x == "--work")
@@ -254,22 +264,24 @@ def main():
     for x in a:
         if re.fullmatch(r"[a-z0-9]+:\d+", x):
             slots[x.split(":")[0]] += int(x.split(":")[1])
-    done = set()
-    if "--skip" in a:
-        done = set(re.findall(r"^(\S+ \S+ \S+): FA-", open(a[a.index("--skip") + 1]).read(), re.M))
+    done = skipped(open(a[a.index("--skip") + 1]).read()) if "--skip" in a else set()
     todo = [j for j in jobs(which, arm) if f"{j[0]['sweep']} {arm} {j[1]}s{j[2]}" not in done]
+    assert WORK_FILES, "the wall-time target is the runs' work time: pass --work <each site's 'Finished training' grep>"
     need = Counter(where(c, mv) for c, _, _ in todo)
     assert all(slots[s] == n for s, n in need.items()) and set(slots) <= set(need), \
         f"allotment {dict(slots)} != the runs' sites {dict(need)} (home site, or --move SRC:DST after site copy)"
     for c, p, s in todo:
-        h = arm_hours(c, arm)
+        h, w = arm_hours(c, arm), arm_hours(c, arm, True)
+        assert w, f"{c['sweep']}: no work time in the --work files (its searches' 'Finished training' lines)"
         what = {"F": "kept trial at the fixed batch (D904)", "K": "kept trial as run, per-run training draw (D908)",
                 "M": "kept trial, checkpoint on the mu MSE (D913)"}[arm]
         site = where(c, mv)
         args = ["site", "submit", site, "FA", "scripts/job_rerun_trial.sh", "--no-sync", "--allow-dirty",
                 "--allow-stale", "--item", "kit_twoloop_data",
                 "--note", f"{c['sweep']} arm {arm}: {what}, {p}s{s}",
-                "--hdr=--time=%02d:%02d:00" % divmod(round((h * 1.5 + 0.1) * 60), 60),
+                # the wall limit: the work (training steps at the measured V100 rate, 'Finished training') with room
+                # for start-up, data load and the read
+                "--hdr=--time=%02d:%02d:00" % divmod(round((w * 1.5 + 0.25) * 60), 60),
                 "--est-gpu-hours", "%.2f" % h, "--disk-gb", "0.1"]
         args += ["--allow-jeanzay"] if site == "jeanzay" else []
         args += ["--", c["trial"], P43 if p else "-", f"{ARMS[arm]}{p}s{s}", f"seed={s}"]
