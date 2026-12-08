@@ -82,15 +82,28 @@ def fetch(a):
     sys.path.insert(0, ROOT)
     from analysis.common.readers import site_python
     os.makedirs(DATA, exist_ok=True)
-    res = site_python(REMOTE, [a.procs, str(0 if a.procs == "all" else 4000)], "FGTG", job=True, timeout=3600,
+    group = a.procs if a.procs in ("all", "vvv") else None
+    procs = ",".join(vvv_family()) if a.procs == "vvv" else a.procs
+    res = site_python(REMOTE, [procs, str(0 if group else 4000)], "FGTG", job=True, timeout=3600,
                       job_timeout=5400)
-    if a.procs == "all":
-        json.dump(res, open(os.path.join(DATA, "tg_all.json"), "w"))
+    if group:
+        json.dump(res, open(os.path.join(DATA, f"tg_{group}.json"), "w"))
         print(len(res), "processes,", sum("error" in v for v in res.values()), "errors")
         return
     for k, v in res.items():
         json.dump(v, open(os.path.join(DATA, f"tg_{k}.json"), "w"))
         print(k, v.get("error") or {x: round(v[x]["q84"] - v[x]["q16"], 3) / 2 for x in ("T_R", "T_g")})
+
+
+def vvv_family():
+    """catalog_daniel's q q~' -> three massive electroweak bosons (W, Z, H; 42 processes: ZZZ, WWW, HHH, ZHH, WHH held out)"""
+    import yaml
+    sys.path.insert(0, ROOT)
+    import mg5_pipeline_final as mg
+    names = [e["name"] for e in yaml.safe_load(open(os.path.join(ROOT, "recipes/catalog_daniel_all.yaml")))["processes"]]
+    pd = {n: mg.PROCESSES[n]["pdg_ids"] for n in names}
+    return [n for n in names if len(pd[n]) == 5 and all(abs(x) <= 6 for x in pd[n][:2])
+            and all(abs(x) in (23, 24, 25) for x in pd[n][2:])]
 
 
 def hist(x, edges):
@@ -131,6 +144,8 @@ def selftest():
     e = np.linspace(-1, 1, 5)
     h = hist(np.array([-.9, -.1, .1, .9]), e)
     assert np.isclose((h * np.diff(e)).sum(), 1.0)
+    fam = vvv_family()
+    assert len(fam) == 42 and "dc_ddx_zzz" in fam and "dc_ddx_wpwmz" in fam, len(fam)
 
 
 if __name__ == "__main__":
