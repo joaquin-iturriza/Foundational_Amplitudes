@@ -84650,6 +84650,20 @@ entries:
       arguments: the two parents'' slurm ids). site pick for 30 jobs marks Jean Zay AVOID because of a maintenance reservation
       at 2026-12-09T12:00 and allots CC instead (~90 h, and no copy of the parents there). They go out when the parents end,
       after a fresh pick.'
+  - at: '2026-12-08T22:04:30+00:00'
+    text: '2026-12-08 ~23:10 CET (owner a9ab219c4534a3fb0). Both retrained parents COMPLETED clean, each on a Tesla V100-SXM2-16GB
+      with allow_tf32 false and ''built propagator masks for 5/5''. FA-jeanzay-3851f6e0: val_loss -8.1447, run dir runs/ltu_pre_vb_L22tf32off/trial_0095
+      (hp-idx 95, not trial_0000). FA-jeanzay-48019c5a: -8.0603, run dir runs/ltu_pre_vb_L22tf32off_s43/trial_0095. 30 fine-tunes
+      submitted on Jean Zay per site pick (pick30b, jeanzay 30 at once), low priority --nice=100000, --time=01:00:00, --allow-stale
+      at JZ ebb9184c99. Each is scripts/job_rerun_trial.sh -- runs/<ftLvbpropsrch best trial> runs/<parent>/trial_0095/models/model_run0_best.pt
+      off<parent seed>_<s> seed=<s>. Best trials: d4 trial_0288, d5 trial_1936, d6 trial_0012, d7 trial_1465 (16k), d8 trial_0043
+      (16k); seeds 42-44 per parent. Tags <best>_rerunoff42_<s> and _rerunoff43_<s>; reader arms still to be added to uuddg_read.py.
+      Run ids: FA-jeanzay-df974058 FA-jeanzay-0b80a060 FA-jeanzay-af5c164b FA-jeanzay-d184c712 FA-jeanzay-2fcecbb8 FA-jeanzay-bdf6f4eb
+      FA-jeanzay-ac2e4c41 FA-jeanzay-7ff4dd22 FA-jeanzay-074caecb FA-jeanzay-8ab91055 FA-jeanzay-9a890f13 FA-jeanzay-a9414481
+      FA-jeanzay-2d20184b FA-jeanzay-d751e89b FA-jeanzay-4eda3b7d FA-jeanzay-3b5343e6 FA-jeanzay-682e7b87 FA-jeanzay-c484cb1e
+      FA-jeanzay-bb76d01d FA-jeanzay-d7de5c86 FA-jeanzay-6a1fcf30 FA-jeanzay-c8d391e1 FA-jeanzay-05142b5c FA-jeanzay-148688ad
+      FA-jeanzay-f4ec85e8 FA-jeanzay-d2b65cbc FA-jeanzay-eb82b7d1 FA-jeanzay-3f4091e6 FA-jeanzay-44299e0c FA-jeanzay-513b3d27
+      . Submit script: scratchpad submit_ft31.sh.'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
