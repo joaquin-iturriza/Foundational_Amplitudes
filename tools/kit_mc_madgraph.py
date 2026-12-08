@@ -868,6 +868,24 @@ def cmd_ycutspecs(a):
               "xlabel": r"unresolved pairs ($s_{ij}/s<0.01$)", "ylabel": r"$\hat\sigma/\sigma$ in the class",
               "process": r"$e^+e^-\to u\bar ugg$", "process_loc": "upper left", "legend": "lower left", "legend_pt": "min",
               "hline": {"y": 1, "label": None}, "xlim": [-0.6, len(cl) - 0.4], "ylim": [-1.0, 1.45]})
+    # D898 (Joaquin 2026-12-08 'yes'): the class breakdown of KIT's bias on the model sent to them, for Joaquin to
+    # forward to KIT: sigma_hat_c/sigma_c per class (KIT's numbers beside) and each class's share of
+    # sigma_hat/sigma - 1, (sigma_c/sigma)(sigma_hat_c/sigma_c - 1), which sums to the bias over the classes
+    sent = next(k for k, lab, _, _ in YCUT_ARMS if k.endswith("hpo_asym_cont"))
+    e = J[y0][next(iter(runs(J[y0], sent)))]
+    C = e["classes"]
+    assert abs(sum(C[n]["share"] * (C[n]["ratio"] - 1) for n in C) - e["bias"]) < 1e-6, "class shares do not sum to the bias"
+    recs = [{"arm": "m", "x": j, "y": C[n]["ratio"], "yerr": C[n]["ratio_stat"]} for j, n in enumerate(cl)]
+    recs += [{"arm": "k", "x": j + 0.2, "y": BAKAR_CLASS[n][0], "yerr": BAKAR_CLASS[n][1]} for j, n in enumerate(cl) if n in BAKAR_CLASS]
+    recs += [{"arm": "m", "x": j, "y": C[n]["share"] * (C[n]["ratio"] - 1), "lower": True} for j, n in enumerate(cl)]
+    S.append({"kind": "metric", "out": out("ycut_breakdown_sent"), "records": recs,
+              "arms": {"m": {"label": "our MadEvent sample", "color": "orange", "marker": "D", "line": ""},
+                       "k": {"label": "KIT's numbers", "color": "orange", "marker": "D", "open": True, "line": ""}},
+              "xscale": "linear", "yscale": "linear", "xticks": list(range(len(cl))),
+              "xticklabels": [CLASS_SYM[n] for n in cl], "xlabel": r"unresolved pairs ($s_{ij}/s<0.01$)",
+              "ylabel": r"$\hat\sigma_c/\sigma_c$", "lower": {"ylabel": r"$\frac{\sigma_c}{\sigma}\left(\frac{\hat\sigma_c}{\sigma_c}-1\right)$", "ylim": [-0.19, 0.02]},
+              "process": r"$e^+e^-\to u\bar ugg$", "process_loc": "upper right", "legend": "lower left",
+              "hline": {"y": 1, "label": None}, "xlim": [-0.6, len(cl) - 0.4], "ylim": [0, 1.35]})
     # |Delta| per class, one figure each, in plot.py's delta kind (log10|Delta| on 0.1-decade edges, as D42 /
     # arXiv:2603.22407; Joaquin 2026-12-07: "use the absolute value of the delta and plot in a logscale")
     slug = lambda n: n.replace(" + ", "_").replace(" ", "_")
