@@ -100158,9 +100158,9 @@ entries:
     - fg_preproc
   decisions:
   - D910
-  next: 'Read the all-process T_g/T_R summaries (analysis/fg_preproc/tg_read.py fetch --procs all, CC CPU job ccj_b4cb8eed7b1c):
-    per held-out process, the gap between its median T_g and the medians of its trained neighbours (same final-state multiplicity
-    and boson content), beside the same gap under T_R; figure of the gaps, F_g against F_R'
+  next: 'Design a test of the level reading on Suprio''s setup: port his data.target_physics_fg switch (supriodubey/FM_Amp_branch_c
+    21fba5a0e experiment.py) into trunk, then held-out d dbar/u ubar -> ZZZ with slim, F_R against F_g, at seeds beyond his
+    seed 42, scoring the per-process median offset of ln(|M|^2_pred/|M|^2_true) beside its spread'
   done_when: null
   notes_ref: null
   match: FA-*-fgpre*
@@ -100271,14 +100271,13 @@ entries:
     checked_at: '2026-12-08T16:37:56+00:00'
   step_why:
     1:
-      feeds: whether F_g's per-process level (set by each process's diagram cancellation, ln(C/I) medians -0.3 to -3.8 on
-        the EW family) is what moves held-out processes like ZZZ away from their trained neighbours
+      feeds: whether ZZZ's F_g failure is a level extrapolation (median offset) and whether it stands above single-run noise
+        (his slim and LLoCa disagree on ln(MSE_B/MSE_A) with sd 2.2 over 15 processes; ZZZ's slim +2.85 is 1.6 sd)
       if:
-      - 'held-out gaps larger under F_g than F_R, ZZZ among the largest: the level is the cause; test a coherent F_g (interference
-        kept) or a per-process level that tracks it'
-      - 'gaps no larger under F_g: the level is not it; read the kinematic shape of T_g on ZZZ against its neighbours'
-  step_waits:
-    '1': analysis/fg_preproc/data/tg_all.json (written by tg_read.py fetch --procs all once CC CPU job ccj_b4cb8eed7b1c ends)
+      - 'median offset carries ZZZ''s error and repeats across seeds: the level reading holds; next, an F_g whose level carries
+        the interference (coherent sum) or a level input'
+      - 'offset small or not repeating: noise or shape; read T_g''s kinematic structure on ZZZ'
+  step_waits: {}
   step_waits_at:
     '1': '2026-12-08T16:51:44+00:00'
   ask: 'Scope: judge Suprio''s F_g against F_R as a feature (CLAUDE.md feature rule): same model and catalog_daniel split,
