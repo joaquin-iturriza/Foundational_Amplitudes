@@ -140,17 +140,54 @@ def fig(a):
               "w_max med", round(d[p]["w_max"]["med"], 3), "N_eff med", round(d[p]["N_eff"]["med"], 2))
 
 
+def outside(x, lo, hi):
+    """how far x lies outside [lo, hi] (0 inside)"""
+    return max(lo - x, x - hi, 0.0)
+
+
+def fig_family(a):
+    """q q~' -> three massive EW bosons: per process the median of T against its half-width (q84 - q16) / 2, one panel
+    per factor (F_R, F_g); trained, held out, and held-out ZZZ apart. A held-out median outside the trained medians'
+    range is a level the network must extrapolate to."""
+    d = json.load(open(os.path.join(DATA, "tg_vvv.json")))
+    hw = lambda v, k: (v[k]["q84"] - v[k]["q16"]) / 2
+    arm = lambda n, v: "zzz" if n.endswith("_zzz") else ("held" if v["split"] == "heldout" else "train")
+    recs = [{"panel": i, "arm": arm(n, v), "x": v[k]["med"], "y": hw(v, k)}
+            for i, k in enumerate(("T_R", "T_g")) for n, v in d.items()]
+    for k in ("T_R", "T_g"):
+        tr = [v[k]["med"] for v in d.values() if v["split"] != "heldout"]
+        lo, hi = min(tr), max(tr)
+        print(k, "trained medians %.2f to %.2f" % (lo, hi))
+        cls = {}
+        for n, v in d.items():
+            if v["split"] == "heldout":
+                cls.setdefault(n.split("_", 2)[2], []).append(outside(v[k]["med"], lo, hi))
+        print("   held-out distance outside that range, per final state (max over initial states):",
+              {c: round(max(x), 2) for c, x in sorted(cls.items())})
+    lab = {"T_R": r"$\mathrm{med}\,T_R$", "T_g": r"$\mathrm{med}\,T_g$"}
+    spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "tg_family_levels"), "records": recs,
+            "panels": [{"label": r"$F_R$", "xlabel": lab["T_R"]}, {"label": r"$F_g$", "xlabel": lab["T_g"]}],
+            "arms": {"train": {"label": "trained", "color": "C0", "marker": "o", "line": ""},
+                     "held": {"label": "held out", "color": "C2", "marker": "s", "line": "", "open": True},
+                     "zzz": {"label": r"$q\bar q\to ZZZ$ (held out)", "color": "C1", "marker": "*", "line": "", "ms": 9}},
+            "ylabel": r"$(q_{84}(T)-q_{16}(T))/2$", "legend": "upper left"}
+    sp = os.path.join(HERE, "figs", "tg_family_levels.spec.json")
+    json.dump(spec, open(sp, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
+
+
 def selftest():
     e = np.linspace(-1, 1, 5)
     h = hist(np.array([-.9, -.1, .1, .9]), e)
     assert np.isclose((h * np.diff(e)).sum(), 1.0)
     fam = vvv_family()
+    assert outside(1, 2, 3) == 1 and outside(2.5, 2, 3) == 0 and outside(4, 2, 3) == 1
     assert len(fam) == 42 and "dc_ddx_zzz" in fam and "dc_ddx_wpwmz" in fam, len(fam)
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["fetch", "fig", "selftest"])
+    ap.add_argument("cmd", choices=["fetch", "fig", "family", "selftest"])
     ap.add_argument("--procs", default="dc_ddx_zzz,dc_uux_zzz,dc_ddx_zz,dc_ddx_zh,dc_ddx_zzh,dc_ddx_wpwmz")
     a = ap.parse_args()
-    {"fetch": fetch, "fig": fig, "selftest": lambda a: selftest()}[a.cmd](a)
+    {"fetch": fetch, "fig": fig, "family": fig_family, "selftest": lambda a: selftest()}[a.cmd](a)
