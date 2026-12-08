@@ -95721,12 +95721,9 @@ entries:
     answered_at: '2026-12-08T10:35:37.111000+00:00'
     decision: D888
   owner:
-    agent: ac832f2e28cdc12e9
-    state: stopped
-    since: '2026-12-08T21:47:17+00:00'
-    state_at: '2026-12-08T21:46:25.280000+00:00'
-    context: 35784
-    context_at: '2026-12-08T21:50:12+00:00'
+    agent: afcb319bac7127bf8
+    state: working
+    since: '2026-12-08T21:53:50+00:00'
   step_why:
     2:
       feeds: which guards stop the failures without false refusals
