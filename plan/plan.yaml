@@ -82290,6 +82290,51 @@ entries:
       No sweep and no ordering. Check 5: searched docs/results.tex for L22ddg, ftLddg, ddgvbfix, rerunddg, ee_ddg, propsrch,
       uuddg_srch, ddbarg/uuddg (only sec:uuddg-mse ~11056, covered by prior (2)), the entry''s dead ends, and site decisions
       for ftLddg/L22ddg (none). Prior design 10:54 superseded; D840/D844 checked.'
+  - at: '2026-12-08T14:29:13+00:00'
+    question: 'Plan step 31, revised to Joaquin''s (b) (2026-12-08 ''(b) at low priority''; D886 ''Run but with low priority''):
+      is the new parent''s gain over the one-loop 2->2 parent L22 on u u~ -> d d~ g (step 32: 1.95x at 10^2.5, 1.38x at 10^3,
+      beyond bands 1.12/1.18) due to the added one-loop e+e- -> d d~ g pool or to the other difference between the two parents
+      (L22 trained with TF32 on, L22ddg off)? Retrain L22 twice with TF32 off (run seeds 42 and 43), the only change, then
+      fine-tune each on u u~ -> d d~ g exactly as the step-32 arm: at the ftLvbpropsrch bests'' lr and batch, D_train 10^2..10^4,
+      seeds 42/43/44 (2 parents + 30 fine-tunes). Configs sweep/sweep_config_ltu_pre_vb_L22tf32off.yaml and _s43.yaml @3eba69d00.
+      Fine-tune protocol changed from the step text''s MSE searches (ftLvbmsesrch d4-d6): the u u~ -> d d~ g figure now in
+      the draft (uuddg_srchddg_curve, Joaquin 2026-12-08 ''Replace the ddg fig for that new one.'') is the NLL fixed-HP one,
+      and Joaquin rejected new searches (''Why would you run the entire search again???''), so the control is matched to that
+      figure''s new arm. New cells only; no earlier cell is redone or dropped.'
+    prior: '(1) step 32 (finding 2026-12-08 ~13:30, uuddg_read.json @36fa2b758): L22ddg at the L22 bests'' HPs 0.588/0.190/0.0614/0.0278/0.0068
+      vs L22 fine-tune 0.546/0.370/0.0849/0.0270/0.0070 and scratch 0.517/0.414/0.0765/0.0284/0.0144 at 10^2..10^4. (2) step
+      40 MSE read: L22ddg 1.46/1.47x better than L22 at 10^2/10^2.5. (3) Retraining a parent alone moved the u u~ -> d d~
+      fine-tune by up to 1.64x at 10^2 and 1.01x at 10^2.5 (the open question''s figure, measured in this study), hence two
+      parents per Joaquin''s (b). (4) sec:tf32-eval in docs/results.tex (why TF32 is off, D829). Searched results.tex for
+      L22tf32off and an L22 retraining: none beyond (4); plan show; site decisions D829, D844, D884-D886.'
+    measure: 'Per D_train, 3-seed median [min,max] test med|ln(|V_pred|/|V_true|)| over the 5000 u u~ -> d d~ g test events
+      (V/B x exact Born), per retrained parent, read by uuddg_read.py (new arms per parent, tags <ftLvbpropsrch best>_rerunoff<p>_<s>),
+      against L22ddg (ftLddgvbfix) and L22 (ftLvbpropsrch). Parent check: each retrained parent''s per-process validation
+      NLL curves (uuddg_zeroshot.py parent) beside L22''s. Parents: sweep/trial_job.sh --detached --trial-idx 0 --t-steps
+      64000 --hp training.lr=0.00133 (L22''s and L22ddg''s lr, runs/ltu_pre_vb_L22*/trial_0000/config.yaml:118/136; drive.py
+      would sample 0.00103 now, so it is not used), --hdr=--nice=100000 (low priority, D886). Cost: parents 2 x 3.76 h (L22ddg
+      FA-jeanzay-70195895, same steps, one pool more) = 7.5 GPU-h; fine-tunes 30 runs as step 32 (3.9 GPU-h per 15) = 7.9
+      GPU-h; ~15.4 GPU-h total, within option (b)''s ~26 GPU-h and D844''s 100 (20.3 spent before).'
+    check: 'The measure moves with the parent at fixed fine-tune setup: step 32 L22 vs L22ddg 1.95x/1.38x at 10^2.5/10^3 beyond
+      bands 1.12/1.18 (uuddg_read.json ftLvbpropsrch_over_ftLddgvbfix). Config diff against sweep_config_ltu_pre_vb_L22.yaml:
+      sweep_name, TF32 by the config default (off, D829; L22 ran on), data.diagram_skip_loop_lines ''false'' (the masks L22
+      ran with, as L22ddg), data.require_audit ''true'' (a gate only; audit_pools.py --gate recipes/ltu_mk_L22.yaml on JZ:
+      0 pools without a passing audit), and for _s43 the run seed 43 (data.seed and DyHPO seed 42). D395 CPU check FA-jeanzay-e98d5276
+      (job_config_smoke_cpu.sh on the _s43 config) before the GPU jobs.'
+    fixed: 'Recipe ltu_mk_L22 (five one-loop 2->2 pools, 50000 train each), V/B with ee_uu_nlo on R, HETEROSC NLL, lgatr_slim
+      8 blocks, batch 16384, MuonAdamW, lr 0.00133, 64000 steps, cosine warmup 0.1, data.seed 42, float32. Fine-tunes: every
+      key of the control trial''s config.yaml, only the parent and seed change (as step 32).'
+    control: L22 (ltu_pre_vb_L22, TF32 on) and L22ddg (TF32 off, + e+e- -> d d~ g) with their fine-tunes ftLvbpropsrch and
+      ftLddgvbfix, 3 seeds at all five D_train, already read.
+    seeds: 'Parents: run seeds 42 and 43 (Joaquin''s (b)). Fine-tunes: 42, 43, 44 per parent per D_train (''3 seeds please'').'
+    outcome: 'Per D_train, band = the larger of the compared cells'' 3-seed max/min; the two retrained parents'' fine-tune
+      medians give the retraining spread. Both retrained-parent arms at L22ddg''s level (within band) at 10^2.5 and 10^3:
+      the gain came from the other parent difference, not the pool. Both at L22''s level, beyond band worse than L22ddg: the
+      e+e- -> d d~ g pool gives the gain. The two retrained parents disagreeing beyond the band: retraining spread as large
+      as the effect, reported so with the figure.'
+    sources: band <- measured 3-seed max/min (uuddg_read.py); two parents <- Joaquin '(b) at low priority' 2026-12-08; low
+      priority <- D886; 3 seeds <- Joaquin 2026-12-04; fixed HPs, no search <- Joaquin 'Why would you run the entire search
+      again???'; budget ~15.4 GPU-h <- D844 100 GPU-h and option (b)'s ~26 GPU-h
   step_waits:
     '31': a2596419f9fe1e051
   targets:
