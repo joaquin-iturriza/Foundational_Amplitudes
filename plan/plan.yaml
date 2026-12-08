@@ -95532,12 +95532,6 @@ entries:
     2: 'send_check false refusals (Joaquin 16:43 ''I will tell you one last time to fix the hook''): worker aa50f4192ec5b3e58
       fixes non-figure files, pdf twins, batch captions, label guard sha1; replays today''s refusals; then send Joaquin the
       commit'
-    6: 'Outcome check in plan_check''s stop condition: for every approve/scope decision of Joaquin''s recorded today that
-      names work (its covers), refuse ending a turn when more than 60 minutes have passed since the decision with neither
-      a run submitted under that item (runs.db) nor a finding or hand-back recorded on its entry since the decision; list
-      each such decision with its words and minutes elapsed. Test replays 2026-12-08: D908/D913/D915 (kit_twoloop_data) and
-      D914 (fg_preproc), approved 16:24-19:20 UTC with nothing submitted by 21:40, must refuse; a decision with a run or finding
-      after it must pass'
     7: 'tools/kit_forbidden.py rule 2 refuses generic numerical tolerances in two-loop-scope code (an rtol, a log floor, a
       plotting alpha in analysis/kit_twoloop/seed_read.py), blocking its commit and every site sync: allow such a literal
       only if listed in tools/kit_generic_constants.reviewed (value, why, reviewer, date; written by a reviewer, never the
@@ -95751,12 +95745,6 @@ entries:
       if:
       - 'all today''s valid refusals pass and the replay is clean: send Joaquin the commit'
       - 'a valid send still refuses: fix it before reporting'
-    6:
-      feeds: Joaquin 2026-12-08 'explain to me why this time for sure it's fixed and it will not happen again'
-      if:
-      - 'test replays tonight and refuses, the passing case passes: done'
-      - 'the check fires on work that legitimately has no runs (pure reads): count a finding or hand-back as progress and
-        add that case to the test'
     7:
       feeds: 'D901/D903: no KIT two-loop number public; a numerical tolerance is not KIT data'
       if:
