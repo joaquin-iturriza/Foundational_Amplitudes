@@ -28650,6 +28650,12 @@ entries:
     answers_after: '2026-12-04T17:47:16+00:00'
     covers:
     - kit_benchmark
+  - said_at: '2026-12-08T13:58:53.982000+00:00'
+    text: Are they about the two loops? if no, then they don't
+    decision: D889
+    answers_after: '2026-12-08T05:39:05+00:00'
+    covers:
+    - kit_benchmark
   decisions:
   - D363
   - D401
@@ -28662,6 +28668,7 @@ entries:
   - D806
   - D786
   - D828
+  - D889
   next:
     25: 'Insert the drafted write-up of steps 26-33 (backups/kit_writeup_final/sec_kit_final.draft.txt, gitignored; notes-editor
       FIX applied 2026-12-07) into docs/results.tex after sec:kit-package as sec:kit-final, once Joaquin says KIT-benchmark-derived
@@ -29160,10 +29167,12 @@ entries:
       them publically, cite the original calculations:"; no earlier result (searched docs/results.tex and plan findings)
     blocks: step 25 on the 2026-12-07T10:59 confidentiality question; step 28 on this classifier question; step 29 on the
       confidentiality question
-    blocks_steps: &id001
+    blocks_steps:
     - 25
     - 28
     - 29
+    answered_at: '2026-12-08T13:58:53.982000+00:00'
+    decision: D889
   owner:
     agent: ad2409bc04669d3e7
     state: stopped
@@ -40484,13 +40493,6 @@ entries:
     '30': '2026-12-07T08:24:11+00:00'
     '33': '2026-12-07T09:38:43+00:00'
     '27': '2026-12-08T03:25:04+00:00'
-  ask: 'Permission classifier refusal: committing and pushing the new plan.py guard and its test (tests/test_plan_kit_float.py),
-    which replays the 03:17 KIT finding with made-up numbers of the same shapes, was refused as possible sensitive-information
-    leakage. Allow that commit and push, or replace the replay with a neutral sentence carrying no KIT-like wording?'
-  waiting_since: '2026-12-08T05:39:05+00:00'
-  searched: CLAUDE.md (a permission-classifier refusal goes to Joaquin, never routed around); site decisions D808, D809
-  ask_prior: D808 "Please, treat these datasets confidentially and if you end up using them or discuss the findings based
-    on them publically, cite the original calculations:"; no earlier result (searched docs/results.tex and plan findings)
   links:
   - decision: D786
     clause: every process and stratum the benchmark scores
@@ -40540,9 +40542,6 @@ entries:
     clause: 'kit_benchmark: the MLP on log invariants added to the KIT extrapolation figures (training region marked beside
       the extrapolation strata)'
     step: 25
-  blocks: step 25 on the 2026-12-07T10:59 confidentiality question; step 28 on this classifier question; step 29 on the confidentiality
-    question
-  blocks_steps: *id001
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
@@ -41216,7 +41215,7 @@ entries:
       amplitudes, not log amplitudes in the formulas, etc''; earlier results: finding 2026-11-21 (Sec. 7 KIT written), finding
       2026-12-08 (figure provenance)'
     blocks: 'the text phase (step 6): replacements E1-E2 and the three choices'
-    blocks_steps: &id002
+    blocks_steps: &id001
     - 6
   owner:
     agent: a2fd8b4c29e244af0
@@ -42149,7 +42148,7 @@ entries:
     not log amplitudes in the formulas, etc''; earlier results: finding 2026-11-21 (Sec. 7 KIT written), finding 2026-12-08
     (figure provenance)'
   blocks: 'the text phase (step 6): replacements E1-E2 and the three choices'
-  blocks_steps: *id002
+  blocks_steps: *id001
   setup:
     lines:
     - text: 'One-loop V/B and V/B-U arms (loop_r m16/m16s): T = V/B - U, U added back at evaluation, V_pred = (T_pred+U) B
