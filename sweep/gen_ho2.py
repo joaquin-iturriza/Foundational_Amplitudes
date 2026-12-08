@@ -22,6 +22,7 @@ Parents and fine-tunes see only bulk_train rows of any two-loop file.
     python sweep/gen_ho2.py            # writes recipes/ho2_*.yaml and sweep/sweep_config_ho2_*.yaml
     python sweep/gen_ho2.py u2         # writes only the scrU2 configs, from the scratch cells' configs
     python sweep/gen_ho2.py ftu2       # writes only the g g -> t t~ fine-tune configs on V2/B - U2 (step 16)
+    python sweep/gen_ho2.py ftu2p43    # those of the tree arm from the seed-43 tree parent (step 20, D896)
 """
 import os
 import zlib
@@ -202,6 +203,16 @@ def ft_u2_cells():
                   f"data.target_loop_subtract=U2, fine_tune.target_switch=vbsu and its whole test")
 
 
+def ft_u2_p43_cells():
+    """Step 20 (D896): the tree arm's parent-seed band on V2/B - U2: ho2_ftTU2_ggtt_n<D> with only the parent changed to
+    ho2_pre_T_s43 (a --hp value is not siteconf-resolved, so the path lives in a config)."""
+    for D in TARGETS["ggtt"][5]:
+        c = load(f"ho2_ftTU2_ggtt_n{D}")
+        c["fixed_params"]["fine_tune.pretrained_path"] = pre("ho2_pre_T_s43")
+        write(f"ho2_ftTU2p43_ggtt_n{D}", c, f"kit_twoloop_data ftTU2p43 on kit_ho_gg_tt__vb2 - U2, D = {D}: "
+              f"ho2_ftTU2_ggtt_n{D} from the seed-43 tree parent ho2_pre_T_s43")
+
+
 def ft_batch_cells():
     """Tree-parent u u~ g g fine-tune searched again at D = 3162 and 10000 with the batch choices cut to the two
     smallest (seed_read.py @97f7c7398: its first search never tried B_min there; plan kit_twoloop_data, Joaquin
@@ -223,6 +234,9 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[1:] == ["u2"]:
         u2_cells()
+        sys.exit()
+    if sys.argv[1:] == ["ftu2p43"]:
+        ft_u2_p43_cells()
         sys.exit()
     if sys.argv[1:] == ["ftu2"]:
         ft_u2_cells()
