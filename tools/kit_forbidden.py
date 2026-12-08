@@ -15,7 +15,7 @@ notes_kit_twoloop.txt. The earlier benchmark sets (kit_vb_limits.json, vb_limits
 not listed. Only strings with at least 8 significant digits are listed (repr, %.10g, %.8g), minus every token also written in our tracked files at HEAD or in runs/, so short common numbers
 never match. Used by .claude/hooks/kit_value_guard.py and tools/plan.py.
 shortcut: a value rounded to fewer than 5 digits is not caught; extend build() if KIT values are ever quoted so."""
-import glob, json, os, re, subprocess, sys
+import functools, glob, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, "backups", "kit_2026-12-04")
@@ -134,6 +134,7 @@ REVIEWED = "tools/kit_constants.reviewed"
 GENERIC = os.environ.get("KIT_GENERIC_LIST") or os.path.join(ROOT, "tools", "kit_generic_constants.reviewed")
 
 
+@functools.lru_cache(maxsize=None)   # read once per process: unsourced() calls it per scanned line
 def generic_ok():
     """The listed tolerance strings that match no KIT value, size or rounding (empty when the list or sources are absent)."""
     try:
