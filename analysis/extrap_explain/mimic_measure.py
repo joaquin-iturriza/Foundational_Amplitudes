@@ -519,10 +519,13 @@ def scaling_fit(rec):
     se = float(np.sqrt(s2 * np.linalg.inv(A.T @ A)[0, 0]))
     beta = -float(coef[0])
     one = rec["F"]["1.0"]
-    gap, sp, n1 = one["gap"], one["resolution"], one["n_fit_half"]
+    # N_need from the gap and spread of compute's measure (the one that left the probe undecided), beta from the
+    # fixed-bin variant's spread against N (design review 2026-12-08, 2nd)
+    ref = rec.get("compute", one)
+    gap, sp, n1 = ref["gap"], ref["resolution"], one["n_fit_half"]
     need = n1 * (sp / gap) ** (1 / beta) if beta > 0 and gap > 0 and np.isfinite(sp) else float("inf")
     return {"beta": beta, "beta_se": se, "n_need": float(need), "n1": n1,
-            "resolved_F1": one["P_true"] == one["P_true_replicate"] and gap > sp}
+            "resolved_F1": ref["P_true"] == ref["P_true_replicate"] and gap > sp}
 
 
 def scaling_read(a):
