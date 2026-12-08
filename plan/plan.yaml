@@ -81383,6 +81383,29 @@ entries:
       TF32 off <- D829; edge widening <- D791/D792; budget <- D844 (named work under 100 GPU-h): parent ~3.4 GPU-h (L22ddg
       64000 steps 3.41 h V100) + 24 trials and 6 reruns at <= 0.3 h (D837/step-40 msesrch on JZ) <= 9 GPU-h + evals ~0.5 =
       ~13 GPU-h'
+    fix_at: '2026-12-08T06:27:25+00:00'
+    fix: '(1) Seeds against the measured spread, and prior: the change tested is a retrained parent, and this entry already
+      measured what retraining a parent alone does to the fine-tune: transfer_read.py''s parent_seed_factor (data/transfer_read.json,
+      cells/uubar_ddbar_qcdborn_nlo/parent_seed_factor: 1.64 at D_train 10^2, 1.01 at 10^2.5, 1.32 at 10^3; up to 5.4 on u
+      u~ -> Z Z), which the step-3/5 verdicts multiplied into their bands. The design''s band (fine-tune seed max/min, 1.09/1.08)
+      leaves it out and its prior does not name it. A TF32-off retrain is a new numerical trajectory, so with that factor
+      the L22-vs-L22ddg gap at 10^2 (1.46) is itself within parent-retrain noise (1.09 x 1.64 = 1.79), and ''within L22ddg''s
+      band -> the gain was TF32'' cannot separate TF32 from retraining. Fix: state the parent-retrain spread for this question
+      and put it in every band; if the inherited tree-parent factor makes 10^2 unresolvable, either read the verdict where
+      it resolves (10^2.5, factor 1.01) and say so, or measure the spread for this parent (e.g. a second TF32-off L22 parent
+      at seed 43 with the same three fine-tune searches, about +3.4 + 9 GPU-h, still under D844''s 100 GPU-h); a parent seed
+      beyond the sibling arms'' single parent seed goes to Joaquin as a question (what it costs, what it buys), not added
+      on our own. (2) Disk: no disk per job, no free disk read; Jean Zay is the likely site and its WORK file quota blocked
+      work two days ago (D847). Give the parent run dir and per-trial dir sizes from L22/ftLvbmsesrch, times the 24 trials
+      + 6 reruns + parent, against df and the inode quota read now. (3) Time per unit: the 3.4 GPU-h parent is L22ddg''s V100
+      fp32 rate on six pools including the 2->3 e+e- -> d d~ g; L22 itself ran 2h17m on A100 with TF32 (log of FA-jeanzay-8618318d),
+      and neither is the new setup (five 2->2 pools, fp32) on the GPU site pick will allot. State the wall-time target per
+      GPU model the parent can land on (V100 fp32 rate from a five-pool fp32 run, or the parent''s own first steps) and check
+      the sweep''s 06:51:00 limit against it. Checks that hold: one change (configs @316040b53 differ from L22/ftLvbmsesrch
+      only in sweep_name, comment, pretrained_path, the pinned diagram_skip_loop_lines false that L22 ran with, and TF32 via
+      the default; d6 at 8 trials with the D791/D792 edge rule as every sibling search); control fine-tunes all on V100 (no
+      TF32); measure moves 1.46/1.47 vs fine-tune seed bands 1.09/1.08 (uuddg_read.json @cae842603); loss HETEROSC parent
+      / heterosc_mu_only MSE fine-tunes per D831/D837; test events the same 5000; budget under D844.'
   step_waits: {}
   targets:
   - batch: ltuudd_vob_born
