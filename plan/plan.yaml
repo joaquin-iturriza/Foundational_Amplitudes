@@ -75135,6 +75135,11 @@ entries:
       at every D (d8 configs from d90c0b4d3, @35275c8e0), rule (c) edge extension by sweep/widen_lr.py + drive --n-trials
       16 on any edge cell, rule (d) collapse to Joaquin with its curve; then seeds 43/44 and the redraw; GPU-h ceiling incl.
       (c) worst case'
+    34: 'Step 42 (D831 repair): the five scratch MSE-then-sigma reruns (scrvbsrch d4..d8 *_rerunmse) trained without the propagator
+      input (mask_audit 2026-12-08: 0/1; fine-tune five 1/1); D831''s arms are ''each searched cell''s best rerun on MSE'',
+      and the searched cells are now the propsrch bests, so the repair reruns D831 on the ten propsrch seed-42 bests (scripts/job_rerun_trial.sh
+      with D831''s heterosc_mu_only overrides, masks 1/1, TF32 off); design and design review first, read beside the repaired
+      NLL cells'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -83224,6 +83229,13 @@ entries:
         points'
       - 'within the band or scratch better: no transfer shown with the input on; step 40 (parent with e+e- -> d d~ g) carries
         the why-question'
+    34:
+      feeds: whether training mu on MSE then fitting sigma beats the NLL search, with the propagator input on (D831)
+      if:
+      - 'MSE-then-sigma below the NLL cell beyond the seed band: sec:uuddg-mse conclusion stands on repaired cells, question
+        to Joaquin if it changes'
+      - 'within the band: no MSE advantage with the input on; the changed conclusion goes to Joaquin as a question with the
+        figure'
   links:
   - decision: D702
     clause: 'loop_transfer_uudd: Michael Kraemer''s setup (backups/mk_loop_targets/mk_storyline_2026-12-01.txt)'
