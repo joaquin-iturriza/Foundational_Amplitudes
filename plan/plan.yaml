@@ -100193,3 +100193,7 @@ entries:
       if:
       - 'ZZZ''s error is mostly a median offset: the level reading holds'
       - 'ZZZ''s error is per-event (shape): the level reading fails, read T_g''s kinematic structure'
+  step_waits:
+    '1': analysis/fg_preproc/data/tg_all.json (written by tg_read.py fetch --procs all once CC CPU job ccj_b4cb8eed7b1c ends)
+  step_waits_at:
+    '1': '2026-12-08T16:51:44+00:00'
