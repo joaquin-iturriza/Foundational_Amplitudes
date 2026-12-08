@@ -28676,6 +28676,9 @@ entries:
       @<commit>, settle the 4 TODO claims (the 1.22/4.24 bar keys not in kit_zoom spread''s output; soft_x R_range indexing;
       the 1.19 ratio; the y_cut numbers, which need tools/kit_mc_madgraph.py summary keyed by run), run verify_claims, then
       add sec:kit-final to done_when and close.'
+    28: 'u u~ g g limit-class breakdown figure for Joaquin to forward to Bakar himself (Joaquin 2026-12-08 ''yes''; we never
+      contact Bakar): first-release data only (analysis/kit_benchmark/data/mc_ycut/, tools/kit_mc_madgraph.py ycutspecs ycut_classes),
+      figure rules, caption a KIT reader understands with no internal labels, cold read, hand back at once'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -40123,6 +40126,11 @@ entries:
       if:
       - 'Joaquin allows committing KIT-benchmark results: insert, fix the TODO src/claims, verify_claims, plan done'
       - 'Joaquin keeps them out of git: the write-up stays in backups/, done_when without sec:kit-final, ask how to close'
+    28:
+      feeds: the y_cut Monte Carlo test sent to KIT
+      if:
+      - 'cold read passes: hand back to the main session for Joaquin'
+      - 'cold read fails: redraw and re-read'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
