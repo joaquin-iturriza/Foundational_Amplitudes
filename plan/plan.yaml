@@ -83074,6 +83074,23 @@ entries:
       window [4.568e-4, 4.568e-2] (sweep config lines 94-95): no edge; mask audit 16/16 trained 1/1 (mask_audit.py JZ login,
       scratchpad audit_d5w.txt). uuddg_read.py: arm ftLddgvbmsesrch, WIDENED searches read over all observed trials, pairs
       scrvbmsesrch/ftLddg and ftLvbmsesrch/ftLddg, figure set _ddg (uncommitted: repo-reviewer pillar due, review launched).'
+  - at: '2026-12-08T05:34:36+00:00'
+    text: '2026-12-08 ~07:00 CET (owner a435e294dc0d381e4). (1) E22750: widened 10^3 controls done 16/16 each, 0 failed; new
+      bests scratch trial_0330 0.07451 (was trial_1013 0.112; lr 0.0196 at 0.85 of [3.995e-4, 3.995e-2]), L22 fine-tune trial_2723
+      0.09492 (was trial_0932 0.105; lr 0.0173 at 0.80 of [4.434e-4, 4.434e-2]; runner-up trial_2322 0.0954 at lr 0.0441 =
+      0.999); no edge; masks 32/32 trained 1/1. Seed-42 eval FA-jeanzay-7945fd0c, seed 43/44 reruns FA-jeanzay-b739a2de/-c8fa7456
+      (scratch), -cf2f7b06/-390d1280 (L22). (2) d5 new parent: reruns FA-jeanzay-13476589/-9ed74f73 masks 1/1, 5000 test preds;
+      collected with d4/d6 (9/9, LTR_JOB=0 JZ login). (3) Reader defect fixed (0f14dbf98): uuddg_read read() scored the D837
+      control seed-42 cells from the 0/1 CC read (transfer_read_uuddg.npz) instead of the masked re-read (transfer_read_masks.npz):
+      scratch 10^2 s42 0.347 -> 0.389, L22 10^2 0.722 -> 0.580; load() now overlays the masked reads in every reader (test
+      tests/test_uuddg_read_load.py). Figures drawn by earlier reads (uuddg_msesrch_*) carried the 0/1 seed-42 control points.
+      (4) Interim read (data/uuddg_read.json @0f14dbf98), 3-seed median [min,max] test med|ln(|V_pred|/|V_true|)|: scratch
+      0.389 [0.364,0.395] / 0.159 [0.156,0.221]; L22 fine-tune 0.580 [0.559,0.582] / 0.231 [0.218,0.235]; + e+e- -> d d~ g
+      parent 0.398 [0.387,0.424] / 0.157 [0.155,0.159] / 0.0888 [0.0837,0.0904] at 10^2 / 10^2.5 (/10^3): new parent within
+      scratch''s band at 10^2 (0.979, band 1.09) and 10^2.5 (1.01, band 1.42), better than the L22 fine-tune beyond the band
+      (1.46, 1.47): outcome ''helps over L22 but does not transfer beyond scratch'' pending 10^3. (5) Truth change 34233c296
+      (exact float64 truth in experiment.py): the five d6 jobs run at JZ b9e5d6e5c which has it; the reader is unaffected:
+      vt is the pool''s exact V (transfer_read.py REMOTE, vt=v), vp = raw_pred x Born, raw_truth only matches the pool.'
   handoff:
     state: '2026-12-07 ~23:25 CET (owner ad22afd488ffd8b80). (1) Step 31 (step-0 mismatch) CLOSED: masked zero-shot FA-ccin2p3-fd99d5f0
       log:29 masks 1/1, log:210 val_loss_rebuilt 2.4462732 = trial_0956''s logged 2.446273. (2) Masked re-read of the D837
