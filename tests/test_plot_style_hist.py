@@ -97,5 +97,16 @@ def test_explicit_range_cutting_bins_warned():
     assert not any("on its edge" in w for w in ps.style_warnings(fig))
 
 
+def test_far_edge_tick_kept():
+    """replays kin1_ggtt_D2000 (fresh reviewer 2026-12-08): ratios 0.984-1.001 showed only the tick 1, the lower edge
+    rounded past the frame and dropped. 1 and the far edge are always labelled, each edge rounded toward 1"""
+    m = dict(label="m", edges=np.arange(6.0), truth=np.full(5, 100.0), pred=np.array([99.3, 99.5, 98.4, 99.1, 100.1]))
+    fig, ax = ps.figure()
+    r = ps.true_pred_hist(ax, [m])
+    ticks = list(r.get_yticks())
+    lo, hi = r.get_ylim()
+    assert 1.0 in ticks and any(0.984 <= t < 1 for t in ticks) and all(lo <= t <= hi for t in ticks)
+
+
 if __name__ == "__main__":
-    test_true_pred_hist(); test_ratio_range(); test_ratio_panel_follows_data(); test_outlier_keeps_bulk_readable(); test_zero_bin_shown_not_clipped(); test_explicit_range_cutting_bins_warned(); print("ok")
+    test_true_pred_hist(); test_ratio_range(); test_ratio_panel_follows_data(); test_outlier_keeps_bulk_readable(); test_zero_bin_shown_not_clipped(); test_explicit_range_cutting_bins_warned(); test_far_edge_tick_kept(); print("ok")

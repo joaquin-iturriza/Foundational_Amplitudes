@@ -179,7 +179,7 @@ def muon():
     g = pair_sets(ml.RUNS["muon"], ml.RUNS["adamw"], SETS, m.class_of())
     fig, axs = ps.figure(ncols=2, nrows=2)
     scatter_ax(axs[0][0], g, *((f"{Q_LAB},\nMuon optimizer", f"{Q_LAB},\nAdamW optimizer") if MED else
-                               (f"{MSE_LAB}, Muon optimizer", f"{MSE_LAB}, AdamW optimizer")), "paper_muon",
+                               (f"{MSE_LAB},\nMuon optimizer", f"{MSE_LAB},\nAdamW optimizer")), "paper_muon",   # two lines, as the median variant: one ran off the canvas
                legend="upper left")
     examples([axs[0][1], axs[1][0], axs[1][1]])
     ps.save(fig, os.path.join(FIGS, "paper_muon" + SUF))

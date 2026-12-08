@@ -728,13 +728,20 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
         zl, zh = float(fwd(ratio[0])), float(fwd(ratio[1]))
         pad = 0.1 * (zh - zl)
         r.set_ylim(float(inv(zl - pad)), float(inv(zh + pad)))
-        ticks, zs = [], []
-        for v in (1.0, ratio[0], ratio[1]):   # 1 and the data's edges; none closer than 0.3 of the panel to another
-            if v != 1.0:   # each edge to the decimals that tell it apart from 1
-                v = round(v, max(1, int(np.ceil(-np.log10(abs(v - 1))))))
-            z = float(fwd(v))
-            if zl - pad <= z <= zh + pad and all(abs(z - u) > 0.3 * (zh - zl + 2 * pad) for u in zs):
-                ticks.append(v); zs.append(z)
+        ticks, zs = [1.0], [0.0]
+        # 1, then the edge farther from 1, then the nearer one unless it would collide (fresh reviewer 2026-12-08: an
+        # edge tick rounded past the frame was dropped); each edge rounded toward 1, to the decimals that tell it apart
+        for v in sorted(ratio, key=lambda x: -abs(float(fwd(x)))):
+            if v == 1.0:
+                continue
+            nd = max(1, int(np.ceil(-np.log10(abs(v - 1)))))
+            t = (np.ceil if v < 1 else np.floor)(v * 10 ** nd) / 10 ** nd
+            while t == 1.0:
+                nd += 1
+                t = (np.ceil if v < 1 else np.floor)(v * 10 ** nd) / 10 ** nd
+            z = float(fwd(t))
+            if all(abs(z - u) > 0.3 * (zh - zl + 2 * pad) for u in zs):
+                ticks.append(t); zs.append(z)
         labels = [f"{v:.6f}".rstrip("0").rstrip(".") for v in ticks]
     else:
         pad = 0.1 * (ratio[1] - ratio[0])   # a small margin: every bin inside the frame, none on its edge
