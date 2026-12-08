@@ -31802,7 +31802,8 @@ entries:
       redaction is not needed under D889).'
   step_waits:
     '28': the next owner (a66e32e7a6227f5ac closed at its context limit)
-    '29': the next owner (a66e32e7a6227f5ac closed at its context limit)
+    '29': 'the two local history scans running now (kit_forbidden.py history: all refs, and all refs since 2026-12-03 with
+      the block rule), owner addaffbf3cf25ccae resumes on their end'
     '30': the next owner (a66e32e7a6227f5ac closed at its context limit)
   handoff:
     state: '2026-12-08, owner ad2409bc04669d3e7 closing at ~204k context. Step 28 truth audit done: V/B-U arms clean, K_L
@@ -40518,7 +40519,7 @@ entries:
     checked_by: a231e1dbc622d6179
     checked_at: '2026-12-04T13:40:31+00:00'
   step_waits_at:
-    '29': '2026-12-08T14:28:40+00:00'
+    '29': '2026-12-08T15:07:51+00:00'
     '32': '2026-12-07T09:38:41+00:00'
     '30': '2026-12-08T14:28:44+00:00'
     '33': '2026-12-07T09:38:43+00:00'
