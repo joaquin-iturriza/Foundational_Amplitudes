@@ -250,7 +250,7 @@ def plot(cmd, cmds):
 SUBMITS = re.compile(r"sweep_manager\.py\s+submit\b|\bsbatch\b|\bcondor_submit(?:_dag)?\b")
 GENERATOR = re.compile(r"generate_\w*sweeps?\w*\.py")
 VERDICT = re.compile(r"tools/plan\.py\b[^;&|\n]*\bdesign-(?:pass|fix)\b")
-REREAD = re.compile(r"(?:^|[\s;&|(])REREAD=['\"]?([A-Za-z0-9_.:,-]+)")
+REREAD = re.compile(r"(?:^|[\s;&|('\"])REREAD=['\"]?([A-Za-z0-9_.:,-]+)")
 
 
 def items_of(toks):

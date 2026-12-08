@@ -23,6 +23,9 @@ def test_reread():
     assert not G.reread_ok(p, {"designs": [{"fix_at": "t2"}]}, None, ["FA-jeanzay-f89b9e63"])
     m = G.REREAD.findall("REREAD=FA-jeanzay-f89b9e63,8d50fa41 site submit")
     assert m == ["FA-jeanzay-f89b9e63,8d50fa41"]
+    # the kit_twoloop_data re-read of 2026-12-08: REREAD only inside a quoted --note
+    q = G.REREAD.findall('site submit jeanzay FA j.sh --note "REREAD=FA-jeanzay-f89b9e63,8d50fa41 bulk_test reads" -- runs/x')
+    assert q == ["FA-jeanzay-f89b9e63,8d50fa41"]
 
 
 if __name__ == "__main__":
