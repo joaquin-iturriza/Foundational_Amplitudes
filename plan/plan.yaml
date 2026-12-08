@@ -93066,6 +93066,14 @@ entries:
       share, so a narrow-support candidate scored low (0 with one shared bin). Fixed 6cbba6bd7: D2 over the probe''s own filled
       bins, a candidate not filling them all is inf; selftest replays a narrow wrong-shape candidate. Step 6 rerun on the
       3 hard probes as CC 66212238 (66212029 at 78a21139b has the defect).'
+  - at: '2026-12-08T10:43:27+00:00'
+    text: '2026-12-08: mimic_groups read (CC 66264347/58/61/66/73/80, code 5be7c94f5): 368 probes, 343 measured, 25 more-legs
+      probes (2->5) have no pretraining process of their multiplicity (catalog_v4_train classes: 4_tree 62, 5_tree 231, 6_tree
+      647, 4_loop 24, 5_loop 68). Time: 5:50-9:47 elapsed (sacct), ~6 min pool load + ~1.4 s per probe (more legs 168 probes
+      9:47), under the design''s <=5 s estimate. Defect: D2(pred on R1, truth on R2) inf on 25 of 343 probes (an edge bin
+      with >=10 prediction events on R1 has <10 truth events on R2: a sampling fluctuation, not a missing range); fixed 965ba63d1:
+      x = D2(pred, true) and y = D2(pred, P_pred) both on the bins R2 also fills (rankings unchanged), selftest replays it.
+      Recompute: FA-ccin2p3-e900130e 159ce5fa 646dc144 382673ac f44c948c a3230649 (target 0.25 h). Pre-fix counts are superseded.'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
     '3': '2026-12-08T10:43:08+00:00'
