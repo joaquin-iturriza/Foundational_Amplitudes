@@ -41798,6 +41798,13 @@ entries:
     deferred:
       why: superseded by the TF32 removal and panel redraw now running; goes to him with that PDF
       at: '2026-12-08T12:54:51+00:00'
+  - at: '2026-12-08T12:57:43+00:00'
+    text: '2026-12-08 Joaquin ''Don''t even mention TF32'': TF32/precision sentences of the u u~ -> d d~ g setup and the Finally
+      clause removed, nothing in their place (paper.tex has 0 TF32 mentions; the KIT ''double precision'' and the bfloat16/float32-master-weights
+      section are untouched). Fig. loopft_uuddg: all four panels now the same three networks (uuddg_srchddg_* from 36fa2b758
+      specs, draft names and colours, ratio panels 0.8-1.25 via plot.py ratio data, so every bin is drawn); caption defines
+      the three once; kinematic sentence: few percent except from scratch (11%) and +ee->ddg (7%) in one bin at E_g/sqrt(s_hat)~0.4.
+      Draft cd2a6d5, 95ca0ff; reviewer a96a964bfdf56178c FIX (2) then PASS. PDF scratchpad draft_1208_uuddg_v2.pdf.'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
