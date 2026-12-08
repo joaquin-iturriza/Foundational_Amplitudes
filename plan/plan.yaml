@@ -94496,9 +94496,6 @@ entries:
     2: 'send_check false refusals (Joaquin 16:43 ''I will tell you one last time to fix the hook''): worker aa50f4192ec5b3e58
       fixes non-figure files, pdf twins, batch captions, label guard sha1; replays today''s refusals; then send Joaquin the
       commit'
-    3: Submit-time GPU-h check against the Jean Zay 10 GPU-h confirm line of CLAUDE.md:52 (arm A ran 13 GPU-h unconfirmed,
-      2026-12-08); D769 ('I don't care about the GPU hours in jeanzay') conflicts with that line, so its form waits on Joaquin's
-      answer to the CLAUDE.md:52 diff
   done_when: null
   notes_ref: null
   match: zz_guard_*
@@ -94705,11 +94702,6 @@ entries:
       if:
       - 'all today''s valid refusals pass and the replay is clean: send Joaquin the commit'
       - 'a valid send still refuses: fix it before reporting'
-    3:
-      feeds: whether the Jean Zay 10 GPU-h confirm line stays
-      if:
-      - 'Joaquin keeps the line: add the GPU-h count to submit_guard/site submit for jeanzay with a replay test'
-      - 'Joaquin approves the diff: drop the line, no check needed'
   step_waits:
     '2': worker aa50f4192ec5b3e58
   handoff:
