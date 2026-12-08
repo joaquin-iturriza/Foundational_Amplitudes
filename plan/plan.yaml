@@ -41818,6 +41818,12 @@ entries:
       panels, example_dist (Fig 13); captions say ''axis linear near 1 and logarithmic further out, holding every bin''. paper_muon
       not redrawn: its MSE variant fails ps.save layout (scatter y label outside canvas), outside the ratio fix. 97 pp, PDF
       scratchpad draft_1208_ratio_asinh.pdf.'
+  - at: '2026-12-08T13:58:02+00:00'
+    text: '2026-12-08 follow-up: reviewer a96a964bfdf56178c FIX (edge tick dropped on gg->tt cos theta; Muon figure left on
+      old clipped ratio) then PASS on draft b6c805f / FA 694652b26: 1 and the far data edge always labelled, rounded toward
+      1; Muon figure (fig:muon) redrawn on the asinh axis with scatter labels on two lines, caption updated. send_check no
+      longer refuses draft_figure.py output for a missing .layout.json (FA 0b16fc3d2, mechanical worker). Optional reviewer
+      note, not done (outside the ratio fix): truth black and from-scratch grey hard to tell apart in Figs 37/38.'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
