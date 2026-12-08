@@ -84038,6 +84038,10 @@ entries:
       drive killed, 14 trials placed on Jean Zay cancelled (scancel 1484408..1484637, site poll: CANCELLED); they had run
       4:01 (6 trials), 2:26 (5), 0:50 (3) by sacct = 2326 s = 0.65 GPU-h. Step 32 replaced: the new parent at the L22 fine-tune
       search bests'' lr and batch, 3 seeds (arm ftLddgvbfix, uuddg_read.py dfcb27803).'
+    deferred:
+      why: 'already sent: the main session''s message of 2026-12-08T11:22:17Z carries it (0.65 GPU-h, 14 trials cancelled,
+        replaced by 3 seeds at the L22 bests); plan sent --in did not find that message'
+      at: '2026-12-08T11:23:25+00:00'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
