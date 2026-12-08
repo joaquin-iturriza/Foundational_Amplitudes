@@ -94422,6 +94422,13 @@ entries:
     text: '2026-12-08: step 9 share figure redrawn per main session: both networks in one figure (mimic_share_both, plot.py
       stack panels @6dbe2c0c2), groups renamed flavour swaps (Daniel''s relabels) and new final states (Daniel''s new processes),
       bars ''pretraining as generated'' / ''pretraining reweighted to held-out kinematics''; check_caption OK, cold read PASS.'
+  - at: '2026-12-08T17:51:20+00:00'
+    text: '2026-12-08: share figure mimic_share_both relabelled per main session (outcomes: closer to own truth / not resolved
+      / closer to a pretraining process; bars: as generated / reweighted), legend in the right panel (@8200314ce); check_caption
+      OK; fresh cold read FAIL narrowly: it calls exactly those prescribed labels procedure words or long, nothing overlaps.
+      Repo review (repo-reviewer advanced) fixed: compute''s default out name by measure + tag assert; gen_ho2 ft_u2 TARGETS
+      index. Side effect: gen_ho2.py ftu2 ignored --dry-run and rewrote 77 sweep/sweep_config_ho2_*.yaml (eval_subsample 10000
+      -> ''null''), restore denied to this owner; left uncommitted for the main session.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
