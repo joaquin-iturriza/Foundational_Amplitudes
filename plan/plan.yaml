@@ -83003,6 +83003,9 @@ entries:
       for today.
     said_at: 2026-12-07T16:13
     at: '2026-12-08T01:28:31+00:00'
+  - text: We need to understand why nothing is transfering here in this example
+    said_at: 2026-12-06T02:43
+    at: '2026-12-08T02:17:19+00:00'
   setup:
     lines:
     - text: 'Pretraining (ltu_pre_shstd_TL1, same shape for _T, _slim_, _maitre_): one trial at fixed HPs, 64000 steps, written
