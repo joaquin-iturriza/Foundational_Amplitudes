@@ -91322,8 +91322,9 @@ entries:
     7: 'Step 7 (after step 6''s dead end): fewer bins per observable, 5 and 10 (20 bins held ~250 events per bin per half),
       and each observable''s own ranking beside the mean over the three (20 bins), same 3 hard probes, every validation event;
       three parallel CC CPU jobs'
-    8: 'Step 8 (D890, part 4): spread against events, mimic_measure.py scaling @73a76c846 on the 223 undecided probes + 3
-      hard probes, 6 CC CPU jobs; then stage B generation sized from N_need'
+    8: 'Step 8 stage B (D890, part 4): stage A read (median beta 0.70 [0.64, 0.76], N_need quartiles 4.3k/13.0k/45.8k events
+      per probe half, 212 finite): design the generation of more events for the probes with finite N_need and their candidates,
+      sized from N_need and costed from the generation probe, under the GPU-budget rule; design review, then submit'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -91500,10 +91501,10 @@ entries:
         re-record step 3''s design on it, reviewer a033035f21c160944, six group jobs'
       - 'still unstable: ask Joaquin whether the answer may be the set within resolution of the closest'
     8:
-      feeds: whether more events sharpen the closest-process measure enough to resolve the undecided half (D890)
+      feeds: can more events resolve the closest pretraining process (D877, D890)
       if:
-      - 'spread falls with N: design stage B generation from N_need, cost to the main session'
-      - 'spread flat in N: report to Joaquin with the spread-vs-N figure, no generation'
+      - 'cost within budget and design PASS: generate, then rerun compute on the larger pools'
+      - 'cost above the 30 GPU-h line with no decision covering it: confirm with Joaquin with the per-setting cost'
   owner:
     agent: a21af3d9d9817db00
     state: working
