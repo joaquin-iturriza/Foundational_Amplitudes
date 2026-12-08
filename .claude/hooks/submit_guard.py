@@ -129,7 +129,7 @@ def placement(cmd, scan):
             return ["placement: submission to '%s' for '%s' — %s. Placement is not the agent's call, and a batch is "
                     "spread over sites by headroom. Run:   site pick %s --jobs <trials> --groups <sweeps> --mem <G>   "
                     "(or: site submit auto %s <script> [-- args]) and submit only what the plan allots to each site "
-                    "(--allow-jeanzay ONLY if the user asked for Jean Zay)." % (site, project, verdict, project, project)]
+                    "(--allow-jeanzay: Jean Zay is used like every site that is up)." % (site, project, verdict, project, project)]
     return []
 
 

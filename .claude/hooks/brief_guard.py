@@ -220,11 +220,12 @@ def note(bad):
     return 0
 
 
-def big_owner(to, limit=200000):
+def big_owner(to, limit=None):
     """A resumed plan owner whose recorded context (plan show) is at or above `limit` closes after one call (2026-12-07)."""
     try:
         sys.path.insert(0, os.path.join(ROOT, "tools"))
         import plan
+        limit = limit or plan.CONTEXT_CLOSE
         for e in plan.load()[0]["entries"]:
             o = plan.owner_of(e)
             if o and o["agent"] == to and o.get("state") != "closed" and (o.get("context") or 0) >= limit:
