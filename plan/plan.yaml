@@ -97498,6 +97498,20 @@ entries:
       V/B-U 0.0011/0.00031/9.7e-5. Paired x = ln(med_TU/med_VB) -0.22 SE 0.22 over 9 pairs: level; no region worse. Outcome
       by the passed design: V/B stays g g -> t t~''s target and V/B - U is dropped on g g (both forms tried: at the V/B HPs,
       step 21, x +0.03 SE 0.20; at its own bests, x -0.22 SE 0.22). Figure figs/m23_med_vs_D_gg_ttbar_nlo.png.'
+  - at: '2026-12-08T03:14:23+00:00'
+    text: '2026-12-08 ~04:30 CET (owner a66673459873d8f46). Audit of the offset-arm truth in steps 22, 22s, 23 (V/B - U, V/B
+      - U_full, V/B - U at its own bests; 99 runs, 5000 test events each) after kit_twoloop_data found experiment._raw rebuilt
+      an offset arm''s raw truth as float32 T plus O: matched.py truthcheck @ec0d82392 (Jean Zay $SCRATCH/zz_delta, login
+      read) -> data/truthcheck_step22.json, _step22s.json, _step23.json @4d01aff85. Events with |raw_truth - V/B_pool|/|V/B_pool|
+      > 1e-4, outside the sign head''s abslog floor (rows transfer_read already matches in T space): d d~ V/B-U 0-1 per run,
+      V/B-U_full 2-6; Z g V/B-U 0, V/B-U_full 5-6; c c~ g V/B-U 0-2, V/B-U_full 4-7; g g V/B-U own-search 0; largest error
+      8.2e-4 relative, median 2e-8 to 4e-7. The other off rows (d d~ V/B-U 19-43 per run, g g 77-186) are the abslog floor''s
+      rows (raw truth raised to the floor by design). None of it reached a sent number or figure: matched.py scores vt = the
+      pool''s stored V (analysis/loop_transfer_uudd/transfer_read.py:95,106) and vp = raw_pred x Born, never raw_truth; raw_truth
+      only picks the pool (T-space match at rtol 1e-5, passed on 99 of 99) and the floored mask (read only in step 2). Outcome:
+      no re-read, no redraw; steps 22/22s/23 stand. raw_pred is float64 on disk (no storage ulp above 1e-4 on any event);
+      its rebuild from the float32 model output plus O is the model''s own output precision, which the truth fix does not
+      touch.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
