@@ -41202,6 +41202,27 @@ entries:
     blocks_steps: []
     answered_at: '2026-12-02T01:38:54.023000+00:00'
     decision: D731
+  - ask: 'Scope: which draft passages your 2026-12-08 results replace (you asked to be told first; plan in scratchpad draft_plan_1208.txt).
+      Proposed: (E1) Fig. kit_bulk (MSE of log|M|^2 on the bulk, LLoCa with and without the factor, MLP on log and raw invariants)
+      and its paragraph are replaced by the bulk panels of the new KIT figures (L-GATr slim on R or V/B-U, LLoCa + Maitre
+      factor, MLP on log invariants); (E2) the Benchmark paragraph describing our network as the muP LLoCa transformer on
+      log|M|^2 is rewritten for the current setup. Kept as you wrote them: Fig. kit_median and its text, Fig. pidqn, the Story
+      line. Questions: (1) Fig. kit_median plots the median of log|M|^2 against the truth and carries the transformer without
+      factor and the MLP on raw invariants, which the new figures lack: keep it beside the new per-limit error figures, or
+      replace it too? (2) u u~ -> d d~ g with one-loop e+e- -> d d~ g added to the pretraining (loop_transfer_uudd): add it
+      to the one-loop fine-tune figure or leave it out? (3) Your remark that Q, T3, B, L are redundant inside the SM and singlet/octet
+      would suffice: a sentence in the encoding paragraph, or not?'
+    at: '2026-12-08T10:11:44+00:00'
+    searched: 'site decisions --project FA (D878, D879, D808, D642, D604): none settles which draft passages the new results
+      replace; his relayed 2026-12-08 words require telling him first'
+    prior: 'D878 ''I need to add this, the rest of the kit extrapolation figures with mlp log invariants, maitre and the current
+      setup, the rest of the 1 loop fine tune vs scratch to the draft.''; D879 ''With well explained formulas and definitions
+      of what''s happening, the definition that michael asked for how 1 loop is defined,  Making sure we are talking about
+      amplitudes, not log amplitudes in the formulas, etc''; earlier results: finding 2026-11-21 (Sec. 7 KIT written), finding
+      2026-12-08 (figure provenance)'
+    blocks: 'the text phase (step 6): replacements E1-E2 and the three choices'
+    blocks_steps: &id002
+    - 6
   owner:
     agent: ab60772f2d716fe5d
     state: working
@@ -42067,6 +42088,26 @@ entries:
       the rest of the 1 loop fine tune vs scratch to the draft.
     said_at: 2026-12-08T10:02
     at: '2026-12-08T10:03:42+00:00'
+  ask: 'Scope: which draft passages your 2026-12-08 results replace (you asked to be told first; plan in scratchpad draft_plan_1208.txt).
+    Proposed: (E1) Fig. kit_bulk (MSE of log|M|^2 on the bulk, LLoCa with and without the factor, MLP on log and raw invariants)
+    and its paragraph are replaced by the bulk panels of the new KIT figures (L-GATr slim on R or V/B-U, LLoCa + Maitre factor,
+    MLP on log invariants); (E2) the Benchmark paragraph describing our network as the muP LLoCa transformer on log|M|^2 is
+    rewritten for the current setup. Kept as you wrote them: Fig. kit_median and its text, Fig. pidqn, the Story line. Questions:
+    (1) Fig. kit_median plots the median of log|M|^2 against the truth and carries the transformer without factor and the
+    MLP on raw invariants, which the new figures lack: keep it beside the new per-limit error figures, or replace it too?
+    (2) u u~ -> d d~ g with one-loop e+e- -> d d~ g added to the pretraining (loop_transfer_uudd): add it to the one-loop
+    fine-tune figure or leave it out? (3) Your remark that Q, T3, B, L are redundant inside the SM and singlet/octet would
+    suffice: a sentence in the encoding paragraph, or not?'
+  waiting_since: '2026-12-08T10:11:44+00:00'
+  searched: 'site decisions --project FA (D878, D879, D808, D642, D604): none settles which draft passages the new results
+    replace; his relayed 2026-12-08 words require telling him first'
+  ask_prior: 'D878 ''I need to add this, the rest of the kit extrapolation figures with mlp log invariants, maitre and the
+    current setup, the rest of the 1 loop fine tune vs scratch to the draft.''; D879 ''With well explained formulas and definitions
+    of what''s happening, the definition that michael asked for how 1 loop is defined,  Making sure we are talking about amplitudes,
+    not log amplitudes in the formulas, etc''; earlier results: finding 2026-11-21 (Sec. 7 KIT written), finding 2026-12-08
+    (figure provenance)'
+  blocks: 'the text phase (step 6): replacements E1-E2 and the three choices'
+  blocks_steps: *id002
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
@@ -75841,7 +75882,7 @@ entries:
     prior: finding 2026-12-08 (step 40 stage B read); sec:tf32-eval; D844 "1. No. We need to understand why nothing is transfering
       here in this example, this is how we continue with that"; D829 "We had already said that tf32 should not be used..."
     blocks: 'step 31 (the TF32-off control): design revision and submission'
-    blocks_steps: &id002
+    blocks_steps: &id003
     - 31
   owner:
     agent: a0afc62e6ba6e3c21
@@ -83900,7 +83941,7 @@ entries:
   ask_prior: finding 2026-12-08 (step 40 stage B read); sec:tf32-eval; D844 "1. No. We need to understand why nothing is transfering
     here in this example, this is how we continue with that"; D829 "We had already said that tf32 should not be used..."
   blocks: 'step 31 (the TF32-off control): design revision and submission'
-  blocks_steps: *id002
+  blocks_steps: *id003
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
