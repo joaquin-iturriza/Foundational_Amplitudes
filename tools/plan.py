@@ -3931,7 +3931,8 @@ def ask_prior_problem(ask, prior):
         if not dd:
             return "%s is not in the decisions registry (site decisions --project %s)" % (did, PROJECT)
         words = S()._norm(dd["quote"])
-        if not any(q and q in words for q in quotes):
+        # a decision shorter than QUOTE_RE's 12 characters ("No searches") is quoted whole, in double quotes
+        if not any(q and q in words for q in quotes) and '"%s"' % dd["quote"] not in prior:
             return ("%s is named without his words: quote them from the decision (\"%s\"), never read its covers in "
                     "their place" % (did, dd["quote"][:400]))
     return ""

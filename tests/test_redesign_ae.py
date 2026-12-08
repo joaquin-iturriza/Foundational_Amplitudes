@@ -137,6 +137,11 @@ def test_ask_refuses_a_decision_read_from_its_covers(tmp_path, monkeypatch):
     assert plan.ask_prior_problem(ASK, "no decision (searched site decisions for finite part, MadLoop); finding "
                                        "2026-11-18") == ""
     assert "not in the decisions registry" in plan.ask_prior_problem(ASK + " (D999)", "no decision; no earlier result")
+    # 2026-12-08: a decision of 11 characters ("No searches", D896) could never be quoted (QUOTE_RE wants 12)
+    short = dict(D111, quote="No searches")
+    monkeypatch.setattr(plan, "decision", lambda d: short if d == "D896" else None)
+    assert plan.ask_prior_problem(ASK, "D896 \"No searches\"; finding 2026-12-08") == ""
+    assert "named without his words" in plan.ask_prior_problem(ASK, "D896 settled it; finding 2026-12-08")
 
 
 def test_ask_records_and_lists_the_prior(tmp_path, monkeypatch):
