@@ -100534,3 +100534,21 @@ entries:
       either way.'
     sources: 0.12 <- measured seed spread of catalog_v4 runs (docs/results.tex shared.v4.all_no_b.all.spread claims, train_levels.py);
       0.06 <- that spread halved, estimate stated; 16770 steps <- D915 'quick, very quick' with trial_1333's measured curve
+    fix_at: '2026-12-08T22:31:19+00:00'
+    fix: 'Check 2/15 (the level axis is not the runs'' F_g and is missing for half the processes): the outcome reads log10(m_g/m_R)
+      against d_g, the distance of a probe''s T_g median from its trained neighbours'' medians, computed from analysis/fg_preproc/data/fg_v4_check.json.
+      That file is the stand-alone module path before 75ea3509b, and it holds an error instead of T quantiles for 607 of 1153
+      train processes and 182 of 385 probes (348+91 ''target_physics_orders: mixed-order entry'', 138+28 other AssertionErrors,
+      the __mt variant KeyErrors). So d_g cannot be computed for about half the probes or for many of their neighbours. Where
+      it does exist, it comes from a different F_R construction than the runs (the fix takes F_R''s parts, including the orders,
+      from the run). Fix: recompute T_R and T_g quantiles for every train process and probe through the run path (target_fg.log_Fg_run
+      via AmplitudeExperiment._physics_logF with the run''s overrides, e.g. fg_v4_check switched to the run path in a CPU
+      job, or read from the F_g prebuild''s features plus a probe pass). Mark the F_R-fallback processes. State how many probes
+      have d_g, and do this before the read is analysed (it need not hold the GPU runs). Check 14 (disk): sizes are now given
+      (2.7 GB of F_g features next to the 18.5 GB base), but the site and its free disk read now (site run <site> FA -- df
+      -h on the cache''s filesystem) are not; add both. The rest holds: the noise band 0.12 is the catalog_v4 runs'' measured
+      seed spread (docs/results.tex shared.v3.all_no_b.all.spread_v4=0.12, the larger of 0.08/0.12), and the 0.06 on med|ln|
+      is stated as an estimate. The wall time is sourced (trial_1333 134156 steps in 18330 s, so 16770 steps is about 0.64
+      h; prebuild 110.4M x 76 us = 2.3 h). The read path is runs/<name> with EVAL_SMOKE in the check, nothing waits on the
+      finished check, one change between the arms, HETEROSC, lr by the D686/D687 law, one seed per D915. The F_R fallback
+      on about 20 train processes is a stated extension and goes in the report to Joaquin.'
