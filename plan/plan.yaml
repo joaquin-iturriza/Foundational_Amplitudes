@@ -92295,6 +92295,45 @@ entries:
       setup (step 7 sacct: 6:19-6:26 for 3 probes, peak 2.10 GB): 6 GB, target 0.5 h, limit 2 h. The 5 s per probe is an estimate
       (3-probe jobs assumed load-dominated); the limit holds up to 40 s per probe on the more-legs group, and the first finished
       group''s log confirms it. Reads: 770 npz in CC tmp/zz_mimic_reads.'
+  - at: '2026-12-08T11:12:51+00:00'
+    question: 'Step 3, Joaquin 2026-12-07 17:22 (D877): ''Find the closest true_target vs true_pretraining match, and the
+      closest pred_target vs true_pretraining match''; 2026-12-08: ''and why would no process having 7 particles prevent those
+      processes from having a close match?''. For every held-out probe of the six PID-vs-QN groups (all 368, the 25 2->5 included):
+      the pretraining process, of any multiplicity and order, closest to its true distribution (P_true) and to each network''s
+      zero-shot prediction (P_pred), each with its gap to the runner-up against the replicate spread; whether the prediction
+      is nearer P_pred than its own truth (copies); how often the closest process has another multiplicity than the probe.'
+    prior: 'Same design passed 2026-12-08T10:13 (code 5be7c94f5) restricted candidates to the probe''s multiplicity and order:
+      run FA-ccin2p3-02ba9607..9894ac29, then the common-bins fix 965ba63d1 (FA-ccin2p3-e900130e..a3230649): 343 of 368 measured,
+      25 2->5 probes had no candidate; QN copy 19 / no copy 163 / undecided 161, PID 26/153/164; P_pred = P_true 172 (QN),
+      153 (PID); copy control 164/343. Not sent: Joaquin''s question showed the restriction was ours. results.tex sec:extrap-copy
+      per-event copy test (t t~ Z copies C_med 2.19, t t~ H 0.83 NO). Steps 4-7 dead ends on 3 hard probes (kNN, D2 at 4000
+      events, bin counts).'
+    measure: 'analysis/extrap_explain/mimic_measure.py compute @929f7af7f, one CC CPU job per group (6). As the passed design
+      except the candidate set: every pretraining process (catalog_v4_train.yaml entries without base, 1032 val pools) in
+      one class whatever its multiplicity or order; the 20 equal-population bins per observable (sum m_f/sqrt(s), ln y_min,
+      ln t_min, all defined at any multiplicity) over all candidates'' events; f = ln(|M|^2 s^(n-2)) with each process''s
+      own n (level removed by D2). Same D2 on the probe''s filled bins (candidate not filling them = no match), same R1/R2
+      halves, same replicate resolution, x = D2(pred R1, truth R2) and y = D2(pred, P_pred) on the bins R2 fills (965ba63d1).
+      Figure: same two panels, log axes. Counts as before plus P_true and P_pred of another multiplicity than the probe (summary).
+      Cost: from the 5be7c94f5 run (sacct 5:50-9:47 elapsed, ~6 min load + ~1.4 s/probe with <=647 candidates): 1032 candidates
+      -> <=2.3 s/probe, more legs (168 probes) ~13 min; memory: the same pools loaded as before (every job loaded all 1032),
+      6 GB request kept. Target 0.3 h, limit 2 h.'
+    check: 'Existing data: step 7 (CC 66212859, 20 bins, same-class candidates) found the probe''s own process at rank 0 in
+      both halves at 20 TeV (gap 0.278 > spread 0.230); the 5be7c94f5 run: own process for hard-region probes ranked by base_rank,
+      copy control 164/343. Adding the other multiplicities only adds candidates; whether one of another multiplicity takes
+      the top is the measured answer, read with base_rank and the copy control of this run.'
+    fixed: Networks and reads (seed 42, trial_1333 v4_qn and v4_pid, test split, CC zz_mimic_reads); 20 bins, NMIN 10, 1000
+      evaluation events; candidates = catalog_v4_train.yaml entries without base, whole val pools; subsample seed 0.
+    control: The probe's own truth on independent events (x); the truth's two-halves noise floor; the copy pseudo-prediction
+      (second-closest candidate's other half); the replicate of every ranking (resolution); for hard-region probes the rank
+      of their own base process.
+    seeds: Network seed 42 only (D641, D727); subsample seed 0.
+    outcome: 'Copies: below y = x by more than the probe''s resolution with the closest resolved. No copy: on or above y =
+      x. Otherwise undecided. Every probe drawn and counted; fraction with P_true / P_pred of another multiplicity reported.'
+    sources: Joaquin D877 and 2026-12-08 messages (the 7-particle question); resolution <- measured replicate spread; y =
+      x <- nearer a pretraining process than its own truth; 20 bins <- step 7; cost <- sacct of the 5be7c94f5 jobs.
+    cells: 'groups: interp, dan_new, legs, loop, hard, newcomb; network: v4_qn, v4_pid; candidates: every multiplicity and
+      order'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
