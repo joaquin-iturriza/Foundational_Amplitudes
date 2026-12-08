@@ -1683,7 +1683,7 @@ def step_prompt(e, reason, key=None):
 # the hooks of switch-over D (owner_context.py registered in .claude/settings.json), so the plan, its check and the
 # hooks change in one sitting; before it, plan next lists step agents as it did.
 CONTEXT_CLOSE = 300000        # tokens of an owner's context at which plan next says close (Joaquin, 2026-10-31: 500k for the main session, 300k for the others)
-OWNER_STATES = ("working", "stopped", "closed")
+OWNER_STATES = ("working", "stopped", "closed", "closing")
 HANDOFF_FIELDS = ("state", "decisions", "ruled_out", "running", "files")
 DESCRIBE_FIELDS = ("objective", "mechanism", "expected")
 
@@ -1741,8 +1741,8 @@ def owner_state(e, t=None):
     o = owner_of(e)
     if not o:
         return None
-    if o.get("state") == "closed":
-        return "closed"
+    if o.get("state") in ("closed", "closing"):   # closing (set when the close is sent) ends at its hand-off (closed)
+        return o["state"]
     a = subagent_activity(o["agent"])
     t = t or now()
     # A state recorded at state_at (plan owner --state, or the Stop check's bookkeeping: a SendMessage that resumed the
@@ -2077,11 +2077,15 @@ def owner_actions(d, st, t=None, msgs=None, events=None):
         if evs or r:
             src = "the hand-off of %s" % (e.get("handoff") or {}).get("written", "")[:16] if e.get("handoff") else \
                 "the entry (no hand-off yet)"
-            out.append((e, "launch", None, "%s; a fresh owner from %s: plan brief %s, then plan owner %s --agent <id>"
+            if os_ == "closing":
+                src += " plus the closing owner %s's newest finding" % o["agent"]
+            out.append((e, "launch", o["agent"] if os_ == "closing" else None, "%s; a fresh owner from %s: plan brief %s, then plan owner %s --agent <id>"
                         % ("open events " + ", ".join(x[0] for x in evs) if evs else r[0], src, e["id"], e["id"])))
         elif free_nexts(e):
             # 2026-11-30: hp_defaults, owner closed with next steps, no launch listed for 7 h (no event, no reason)
             h = (e.get("handoff") or {}).get("written", "")[:16] or "the entry (no hand-off yet)"
+            if os_ == "closing":
+                h += " plus the closing owner %s's newest finding" % o["agent"]
             out.append((e, "launch", None, "its owner closed and %d next steps wait; a fresh owner from the hand-off "
                         "of %s: plan brief %s, then plan owner %s --agent <id>" % (len(free_nexts(e)), h, e["id"], e["id"])))
     return out
@@ -4767,7 +4771,7 @@ def main(argv=None):
         A("n", type=int, help="the step's number"))
     cmd("owner", cmd_owner, "record the entry's owner (one agent for all its work), its state or its context", ID,
         A("--agent", help="the owner subagent's id (a new owner only when the previous one is not working)"),
-        A("--state", choices=OWNER_STATES, help="working | stopped | closed"),
+        A("--state", choices=OWNER_STATES, help="working | stopped | closed | closing (told to close: its successor launches at once)"),
         A("--context", type=int, help="the owner's context in tokens (tools/agent_context.py)"))
     cmd("handoff", cmd_handoff, "the owner's hand-off before it closes (the next owner starts from it)", ID,
         A("--state", help="where the work stands (required)"), A("--decisions", help="what was decided, and why"),

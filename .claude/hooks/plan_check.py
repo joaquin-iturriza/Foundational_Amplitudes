@@ -305,6 +305,12 @@ def owner_problems(d, st, msgs):
         elif act == "resume":
             out.append("%s: resume its owner %s (SendMessage): %s" % (e["id"], agent, why))
         elif act == "launch":
+            o = plan.owner_of(e) or {}
+            at = plan.parse(o.get("state_at"))
+            # 2026-12-08: closing owners left two entries without a successor for 2 h; plan next lists the launch at once
+            if agent and o.get("state") == "closing" and at and (plan.now() - at).total_seconds() < 600:
+                plan.NOTES.append("%s: owner %s is closing: launch its successor within 10 min: %s" % (e["id"], agent, why))
+                continue
             out.append("%s: no live owner: %s" % (e["id"], why))
         else:
             out.append("%s: %s (plan next --prompts gives its prompt; subagent_type design-reviewer, then plan review "
@@ -649,11 +655,11 @@ def main():
                     REFUSED[cond] = False
                 bad += b
             plan.NOTES.extend(unrecorded_questions(inp))      # a note, never a refusal (its docstring)
-        plan.NOTES.extend(notes)
             ul = plan.unlinked("2026-12-07T00:00")            # a note: clauses of new approvals with no plan work
             if ul:
                 plan.NOTES.append("decision clauses with no plan link (plan link D<n> --clause ... --entry ... "
                                   "--step|--done|--none): " + "; ".join("%s: %s" % (i, c) for i, _, c in ul))
+        plan.NOTES.extend(notes)
         if OPENER_STATE:
             plan._set_state("_opener", dict(OPENER_STATE))
     except Exception as ex:                       # fail closed: a guard that errors is a guard that is off
