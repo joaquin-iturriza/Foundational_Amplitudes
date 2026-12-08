@@ -64244,7 +64244,7 @@ entries:
     the new Sudakov and 1/beta terms); dipoles combined with the better of the other two; and the ''dumbest target'' proposals
     of D626 (every factor known from physics removed: couplings, symmetry and colour factors, propagator poles / Breit-Wigner,
     flux, thresholds, Born for loops), each either general (never hurts) or compartmentalised (switchable per structure).'
-  status: running
+  status: held
   quotes:
   - said_at: '2026-11-28T19:09:37.356000+00:00'
     text: But this has to be settled for once, so we stop poking at this.
@@ -75828,6 +75828,7 @@ entries:
   blocks_steps:
   - 35
   checked_until: '2026-12-07T22:16:46+00:00'
+  hold_decision: D902
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
@@ -95699,10 +95700,9 @@ entries:
     since: '2026-12-08T15:03:54+00:00'
     state_at: '2026-12-08T15:03:54+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
-  waiting_since: '2026-12-08T06:35:16+00:00'
-  blocks: step 16's submission only (its CPU check runs now)
-  blocks_steps:
-  - 16
+  waiting_since: '2026-12-08T15:21:39+00:00'
+  blocks: nothing
+  blocks_steps: []
 - id: loop_r
   title: An R-like target for one-loop amplitudes
   question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov
