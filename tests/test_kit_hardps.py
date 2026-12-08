@@ -566,6 +566,27 @@ def section7_seed_draw(tmp):
         rows.append(set(np.ravel(np.load(os.path.join(out, "preds_train.npz"))["pool_row"]).tolist()))
     assert rows[0] != set(range(50)) and rows[0] != rows[1], "a base_config build trains on the pool's first rows"
     print("section 7: a new run on a pre-D907 base config draws by its seed OK")
+    # any other launch path (job_data_saving.sh, job_pre_h5.sh, job_catalog_norm.sh, catalog_ft.py: run.py straight on
+    # a parent's config.yaml, no override): run.py itself makes the new run draw by its seed; a resume keeps its rows
+    rows = []
+    for seed in (7, 8):
+        out = os.path.join(tmp, f"run_draw_plain_s{seed}")
+        p = subprocess.run([sys.executable, os.path.join(ROOT, "run.py"), "--config-path", base, "--config-name",
+                            "config", f"run_dir={out}", "warm_start_idx=null", f"seed={seed}", "training.iterations=5"],
+                           cwd=ROOT, capture_output=True, text=True)
+        assert p.returncode == 0, p.stderr[-3000:]
+        rows.append(set(np.ravel(np.load(os.path.join(out, "preds_train.npz"))["pool_row"]).tolist()))
+    assert rows[0] != set(range(50)) and rows[0] != rows[1], "run.py on a pre-D907 config trains on the first rows"
+    from omegaconf import OmegaConf
+    from run import new_run_draws_by_seed
+    for ws, want in ((None, "seed"), (0, None)):
+        c2 = OmegaConf.create({"warm_start_idx": ws, "data": {"train_subsample": 50}})
+        new_run_draws_by_seed(c2)
+        assert c2.data.get("train_draw") == want, (ws, c2.data.get("train_draw"))
+    c2 = OmegaConf.create({"warm_start_idx": None, "data": {"train_draw": "prefix"}})
+    new_run_draws_by_seed(c2)
+    assert c2.data.train_draw == "prefix", "an explicit prefix (a rebuild) was overridden"
+    print("section 7: run.py makes any new run on a pre-D907 config draw by its seed; resumes and rebuilds keep rows OK")
     print("section 7: seeded train draw (D907) OK")
 
 
