@@ -81337,7 +81337,8 @@ entries:
       and parent path (git show HEAD, diffed); control kept as run (step 31 closed, mask audit 1/1); 3 seeds per Joaquin 2026-12-04;
       ~9 GPU-h under D844; start check eval_delta rel 1e-3. Check 5 searched: L22ddg, ftLddg, ee_ddg_nlo in docs/results.tex
       (none), sweeps_local (no *ddg* sweep), plan show, site decisions (D844 only).'
-  step_waits: {}
+  step_waits:
+    '31': 'a new owner: closed at the main session''s 200k context limit with this step ready to design (hand-off 2026-12-08)'
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -83231,7 +83232,7 @@ entries:
     '30': '2026-12-08T05:29:01+00:00'
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
-    '31': '2026-12-08T05:35:08+00:00'
+    '31': '2026-12-08T06:19:10+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
