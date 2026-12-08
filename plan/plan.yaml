@@ -40536,6 +40536,10 @@ entries:
     clause: 'kit_benchmark: the MLP on log invariants added to the KIT extrapolation figures (training region marked beside
       the extrapolation strata)'
     step: 25
+  - decision: D868
+    clause: 'kit_benchmark: the MLP on log invariants added to the KIT extrapolation figures (training region marked beside
+      the extrapolation strata)'
+    step: 25
   blocks: step 25 on the 2026-12-07T10:59 confidentiality question; step 28 on this classifier question; step 29 on the confidentiality
     question
   blocks_steps: *id001
