@@ -170,14 +170,19 @@ def parent():
         recs += [{"arm": p, "x": float(x), "y": float(y)} for x, y in zip(st, c) if np.isfinite(y)]
         recs.append({"arm": "kept", "x": float(st[j]), "y": float(c[j])})
     arms["kept"] = {"label": "kept checkpoint", "color": "black", "marker": "o", "line": ""}
-    _draw(f"uuddg_parent_nll{sfx}", arms, recs, r"$\mathrm{NLL}_{\rm val}$", "linear",
-          *(["one-loop pretraining"] if "ee_ddg_nlo" in procs else []))
+    if "ee_ddg_nlo" in procs:   # the pools name themselves in the legend (no process label over the curves); the legend
+        # below the curves (upper right it sat on them), y range from the curves (was -25..18, half empty)
+        lo, hi = min(r["y"] for r in recs), max(r["y"] for r in recs)
+        _draw(f"uuddg_parent_nll{sfx}", arms, recs, r"$\mathrm{NLL}_{\rm val}$", "linear", None,
+              legend="lower left", room=False, ylim=[lo - 1.1 * (hi - lo), hi + 0.1 * (hi - lo)])
+    else:
+        _draw(f"uuddg_parent_nll{sfx}", arms, recs, r"$\mathrm{NLL}_{\rm val}$", "linear")
 
 
-def _draw(name, arms, recs, ylabel, yscale, process="one-loop $2\\to2$ pretraining"):
+def _draw(name, arms, recs, ylabel, yscale, process="one-loop $2\\to2$ pretraining", **extra):
     spec = {"kind": "metric", "out": os.path.join(U.FIG, name), "arms": arms, "records": recs,
             "process": process, "xlabel": "training step", "yscale": yscale,
-            "ylabel": ylabel, "legend": "upper right", "room": True}
+            "ylabel": ylabel, "legend": "upper right", "room": True, **extra}
     f = os.path.join(U.SPECS, name + ".json")
     json.dump(spec, open(f, "w"), indent=0)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
