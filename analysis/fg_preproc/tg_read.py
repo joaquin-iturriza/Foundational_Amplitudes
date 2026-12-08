@@ -176,18 +176,52 @@ def fig_family(a):
     subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
 
 
+def species(pdgs):
+    """a process's class for neighbours: the counts of gluons, light quarks (b included), tops, charged leptons,
+    neutrinos, photons and massive electroweak bosons (W, Z, H) among its final particles"""
+    fin = [abs(p) for p in pdgs[2:]]
+    cls = ((21,), (1, 2, 3, 4, 5), (6,), (11, 13, 15), (12, 14, 16), (22,), (23, 24, 25))
+    return tuple(sum(p in c for p in fin) for c in cls)
+
+
+def levels(a):
+    """every catalog_daniel held-out process: how far its median T lies outside the range of its trained neighbours'
+    medians (same species counts), under F_R and under F_g"""
+    d = {k: v for k, v in json.load(open(os.path.join(DATA, "tg_all.json"))).items() if "error" not in v}
+    by = {}
+    for n, v in d.items():
+        by.setdefault(species(v["pdgs"]), []).append(n)
+    rows = []
+    for n, v in d.items():
+        if v["split"] != "heldout":
+            continue
+        nb = [m for m in by[species(v["pdgs"])] if d[m]["split"] != "heldout"]
+        if not nb:
+            continue
+        rows.append((n, len(nb)) + tuple(outside(v[k]["med"], min(d[m][k]["med"] for m in nb),
+                                                 max(d[m][k]["med"] for m in nb)) for k in ("T_R", "T_g")))
+    r = np.array([x[2:] for x in rows])
+    print(len(d), "processes read;", len(rows), "held out with trained neighbours")
+    print("outside the neighbours' range: F_R %d, F_g %d; median distance F_R %.2f F_g %.2f; mean F_R %.2f F_g %.2f"
+          % ((r[:, 0] > 0).sum(), (r[:, 1] > 0).sum(), np.median(r[:, 0]), np.median(r[:, 1]), r[:, 0].mean(), r[:, 1].mean()))
+    print("farther under F_g than F_R:", sum(x[3] > x[2] for x in rows), "nearer:", sum(x[3] < x[2] for x in rows))
+    for x in sorted(rows, key=lambda x: x[3] - x[2])[-12:]:
+        print("  %-22s neighbours %2d  distance F_R %.2f  F_g %.2f" % x)
+
+
 def selftest():
     e = np.linspace(-1, 1, 5)
     h = hist(np.array([-.9, -.1, .1, .9]), e)
     assert np.isclose((h * np.diff(e)).sum(), 1.0)
     fam = vvv_family()
+    assert species([1, -1, 23, 23, 23]) == (0, 0, 0, 0, 0, 0, 3) and species([21, 21, 6, -6, 22]) == (0, 0, 2, 0, 0, 1, 0)
     assert outside(1, 2, 3) == 1 and outside(2.5, 2, 3) == 0 and outside(4, 2, 3) == 1
     assert len(fam) == 42 and "dc_ddx_zzz" in fam and "dc_ddx_wpwmz" in fam, len(fam)
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["fetch", "fig", "family", "selftest"])
+    ap.add_argument("cmd", choices=["fetch", "fig", "family", "levels", "selftest"])
     ap.add_argument("--procs", default="dc_ddx_zzz,dc_uux_zzz,dc_ddx_zz,dc_ddx_zh,dc_ddx_zzh,dc_ddx_wpwmz")
     a = ap.parse_args()
-    {"fetch": fetch, "fig": fig, "family": fig_family, "selftest": lambda a: selftest()}[a.cmd](a)
+    {"fetch": fetch, "fig": fig, "family": fig_family, "levels": levels, "selftest": lambda a: selftest()}[a.cmd](a)
