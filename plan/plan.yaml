@@ -95514,6 +95514,8 @@ entries:
     2: 'send_check false refusals (Joaquin 16:43 ''I will tell you one last time to fix the hook''): worker aa50f4192ec5b3e58
       fixes non-figure files, pdf twins, batch captions, label guard sha1; replays today''s refusals; then send Joaquin the
       commit'
+    3: Restore the 76 sweep/sweep_config_ho2_*.yaml that sweep/gen_ho2.py ftu2 --dry-run rewrote (eval_subsample 10000 ->
+      'null') to HEAD; make gen_ho2.py honour --dry-run (write nothing), with a test
   done_when: null
   notes_ref: null
   match: zz_guard_*
@@ -95722,6 +95724,11 @@ entries:
       if:
       - 'all today''s valid refusals pass and the replay is clean: send Joaquin the commit'
       - 'a valid send still refuses: fix it before reporting'
+    3:
+      feeds: D903 work must not leave stray uncommitted configs that a sync or commit picks up
+      if:
+      - 'configs restored and the test shows --dry-run writes nothing: done'
+      - 'the generator at HEAD no longer reproduces its committed configs: report the diff to the kit_twoloop_data owner'
   step_waits:
     '2': worker aa50f4192ec5b3e58
   handoff:
