@@ -1363,7 +1363,13 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None, draw=None):
         for sg in meta["segs"]:
             k, P = need[(sg["role"], sg["name"])], sg["P"]
             ix = _sel(need, draw or {}, sg["role"], sg["name"])
-            k = k if isinstance(ix, slice) else int(ix[-1]) + 1 if len(ix) else 0   # a draw: the segment up to its last row
+            if not isinstance(ix, slice):   # a draw spread over the pool: only the drawn rows' pages, in chunks
+                for j in range(0, len(ix), 1 << 16):
+                    sub = ix[j:j + (1 << 16)]
+                    for a_, rows in (("mom", _pt(sub, sg["p0"], P)), ("pdg", _pt(sub, sg["p0"], P)),
+                                     ("rs", _ev(sub, sg["ev0"])), ("evp", _ev(sub, sg["ev0"]))):
+                        np.asarray(maps[a_][rows]).sum()
+                continue
             for a_, (lo, hi) in (("mom", (sg["p0"], sg["p0"] + k * P)), ("pdg", (sg["p0"], sg["p0"] + k * P)),
                                  ("rs", (sg["ev0"], sg["ev0"] + k)), ("evp", (sg["ev0"], sg["ev0"] + k))):
                 step = max(1, (64 << 20) // maps[a_][:1].nbytes) if maps[a_].shape[0] else 1
