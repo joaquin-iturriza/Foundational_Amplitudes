@@ -75729,9 +75729,9 @@ entries:
     decision: D844
   owner:
     agent: a7d6563cf9e5379cf
-    state: working
+    state: stopped
     since: '2026-12-08T02:17:34+00:00'
-    state_at: '2026-12-08T02:17:34+00:00'
+    state_at: '2026-12-08T02:31:13.881000+00:00'
     context: 161456
     context_at: '2026-12-08T02:27:52+00:00'
   designs:
@@ -93347,9 +93347,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: a27599e81cc2525c4
-    state: working
+    state: stopped
     since: '2026-12-08T02:28:12+00:00'
-    state_at: '2026-12-08T02:28:12+00:00'
+    state_at: '2026-12-08T02:32:55.808000+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
   waiting_since: '2026-12-07T15:43:50+00:00'
   blocks: nothing
