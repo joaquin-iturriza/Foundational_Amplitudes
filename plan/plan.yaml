@@ -93171,6 +93171,15 @@ entries:
       with >=10 prediction events on R1 has <10 truth events on R2: a sampling fluctuation, not a missing range); fixed 965ba63d1:
       x = D2(pred, true) and y = D2(pred, P_pred) both on the bins R2 also fills (rankings unchanged), selftest replays it.
       Recompute: FA-ccin2p3-e900130e 159ce5fa 646dc144 382673ac f44c948c a3230649 (target 0.25 h). Pre-fix counts are superseded.'
+  - at: '2026-12-08T11:11:07+00:00'
+    text: '2026-12-08: step 3 figure (mimic_measure.py draw @2b64a6680, data from recompute FA-ccin2p3-e900130e..a3230649
+      at 1397a045cc, figs/mimic_measure_all): 343 of 368 probes measured (25 2->5 probes have no same-multiplicity candidate).
+      Design outcome per probe (copy = below y=x by more than the replicate spread with P_pred resolved; no copy = on/above
+      y=x; rest undecided): quantum numbers copy 19 (5.5%), no copy 163 (47.5%), undecided 161 (46.9%), P_pred = P_true 172
+      (50.1%); PDG ids copy 26 (7.6%), no copy 153 (44.6%), undecided 164 (47.8%), P_pred = P_true 153 (44.6%). Prediction''s
+      closest resolved 75 (QN) / 72 (PID) of 343; truth''s closest resolved 83 of 343. Positive control (second-closest candidate''s
+      other half as a pseudo-prediction finds it) 164 of 343 (48%): the measure''s ranking resolves about half the cases at
+      best.'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
     '3': '2026-12-08T10:43:08+00:00'
