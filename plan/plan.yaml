@@ -100620,3 +100620,10 @@ entries:
       cache (same key). Read path runs/<name> with EVAL_SMOKE in the check. Searched results.tex, plan.yaml and decisions
       for F_g, target_fg, target_physics_fg, Suprio, setup C, unitary gauge: no catalog_v4 F_g run. Note: the check field
       still says d_g comes from fg_v4_check.json; the measure field''s run-path levels govern.'
+  targets:
+  - batch: fgpre_prebuild_Fg
+    wall_h: 2.3
+    jobs: 1
+    units: null
+    start: '2026-12-08T22:34:38+00:00'
+    at: '2026-12-08T22:34:38+00:00'
