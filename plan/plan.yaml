@@ -95516,6 +95516,9 @@ entries:
       commit'
     3: Restore the 76 sweep/sweep_config_ho2_*.yaml that sweep/gen_ho2.py ftu2 --dry-run rewrote (eval_subsample 10000 ->
       'null') to HEAD; make gen_ho2.py honour --dry-run (write nothing), with a test
+    4: submit_guard refuses an eval-only re-read carrying REREAD=<run id> because it checks the entry's latest design (a FIXed
+      one) instead of the design the re-read run was launched under; make it accept REREAD when every named run belongs to
+      a passed design, with a test replaying the kit_twoloop_data refusal of 2026-12-08 (FA-jeanzay-e078300a's resubmission)
   done_when: null
   notes_ref: null
   match: zz_guard_*
@@ -95729,6 +95732,11 @@ entries:
       if:
       - 'configs restored and the test shows --dry-run writes nothing: done'
       - 'the generator at HEAD no longer reproduces its committed configs: report the diff to the kit_twoloop_data owner'
+    4:
+      feeds: 'CLAUDE.md: an eval-only re-read of a run under its passed design carries REREAD=<run id>'
+      if:
+      - 'the replayed REREAD submission passes and a non-REREAD one under a FIXed design is still refused: done'
+      - 'the fix is not obvious: disable with tools/hook_incident.py and report'
   step_waits:
     '2': worker aa50f4192ec5b3e58
   handoff:
