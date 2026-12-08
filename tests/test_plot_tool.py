@@ -107,14 +107,16 @@ def test_kinds(tmp_path):
 
 def test_ratio_limits_hold_every_bin():
     """Replays kin0_qqtt (2026-12-07): one bin's ratio at 1.22, the rest within 4e-4 of 1. The 80th-percentile width
-    left that bin out of the frame; every bin's ratio, for every arm, must be inside the limits now."""
-    from tools.plot import bulk_ratio_width
+    left that bin out of the frame; every bin's ratio, for every arm, must be inside the limits, which are the data's
+    own (2026-12-08: no rounding up)."""
+    import plot_style as ps
     truth = [10.0] * 12
     arms = [{"pred": [12.2] + [10.0 * (1 + 4e-4 * (-1) ** i) for i in range(11)], "truth": truth},
             {"pred": [10.4] + [10.0 * (1 - 3e-4)] * 11, "truth": truth}]
-    w = bulk_ratio_width(arms)
-    assert all(1 - w < p / t < 1 + w for m in arms for p, t in zip(m["pred"], m["truth"]))
-    assert w <= 0.3 + 1e-12   # a small margin (1.15x, one digit up), not a blown-up frame
+    lo, hi = ps.ratio_range([np.array(m["pred"]) / np.array(m["truth"]) for m in arms])
+    assert all(lo <= p / t <= hi for m in arms for p, t in zip(m["pred"], m["truth"]))
+    assert abs(hi - 1.22) < 1e-9 and abs(lo - (1 - 4e-4)) < 1e-9
+
 
 def test_metric_fit_top_lines_and_legend_cell(tmp_path):
     """KIT extrapolation figures (fresh reader 2026-12-07): y tops 10^2-10^12 above the data for legend room alone.

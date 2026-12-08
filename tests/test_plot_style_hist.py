@@ -27,21 +27,75 @@ def test_true_pred_hist():
 
 
 def test_ratio_range():
-    """the range the bulk of the bins sets: one bin at 10x does not widen it (Joaquin 2026-11-17)"""
-    rats = [np.r_[np.full(19, 1.08), 10.0, np.nan]]
-    assert ps.ratio_range(rats) == (0.9, 1.1)
-    assert ps.ratio_range([np.full(10, 3.0)]) == (0.0, 3.0)
+    """the range its own data sets, 1 included (Joaquin 2026-12-08: the ratio y limits made it impossible to read
+    anything): a few-per-mille deviation fills the panel instead of sitting flat in 0.8-1.25 or a rounded-up 0.9-1.1"""
+    rats = [np.r_[np.full(19, 1.004), 0.997, np.nan]]
+    assert ps.ratio_range(rats) == (0.997, 1.004)
+    assert ps.ratio_range([np.full(10, 3.0)]) == (1.0, 3.0)
+    lo, hi = ps.ratio_range([np.ones(5)])
+    assert lo < 1 < hi and hi - lo < 1e-3
 
 
-def test_log_ratio_wide():
-    """a log ratio axis whose auto range reaches 1 - w <= 0 (an empty predicted bin) takes 1/(1+w) to 1+w"""
-    e = np.arange(4.0)
-    m = dict(label="m", edges=e, truth=np.array([5, 5, 5]), pred=np.array([0, 15, 15]))
+def test_ratio_panel_follows_data():
+    """replays uuddg_srchddg_kin_x_g_d8 (2026-12-08): ratios 0.89-1.01 drawn in 0.8-1.25 read flat. The auto range
+    spans the data with a small margin; a fixed range far wider than the data is flagged on save"""
+    e = np.arange(6.0)
+    t = np.full(5, 100.0)
+    m = dict(label="m", edges=e, truth=t, pred=np.array([89.1, 100.5, 101.0, 99.5, 100.0]))
+    fig, ax = ps.figure()
+    r = ps.true_pred_hist(ax, [m])
+    lo, hi = r.get_ylim()
+    assert 0.84 < lo < 0.891 and 1.01 < hi < 1.05   # a margin of a tenth of the panel on the asinh axis
+    assert not getattr(fig, "_ps_extra_warns", [])
+    fig, ax = ps.figure()
+    ps.true_pred_hist(ax, [m], ratio=(0.5, 1.5))
+    assert any("wider than its data" in w for w in ps.style_warnings(fig))
+
+
+def test_outlier_keeps_bulk_readable():
+    """replays example_dist (repo reviewer 2026-12-08): 19 bins at 1.004 and one at 11. Min/max on a linear axis made
+    the bulk a flat line (against Joaquin 2026-11-17: one large bin must not flatten the rest); the asinh axis keeps
+    the 11 inside the frame and puts the bulk's 0.4% at least a tenth of the panel away from 1"""
+    e = np.arange(21.0)
+    m = dict(label="m", edges=e, truth=np.full(20, 100.0), pred=np.r_[np.full(19, 100.4), 1100.0])
+    fig, ax = ps.figure()
+    r = ps.true_pred_hist(ax, [m])
+    lo, hi = r.get_ylim()
+    assert lo < 1 and hi > 11
+    t = r.transData.transform
+    frac = (t((0, 1.004))[1] - t((0, 1.0))[1]) / (t((0, hi))[1] - t((0, lo))[1])
+    assert frac > 0.1, frac
+
+
+def test_zero_bin_shown_not_clipped():
+    """replays the reviewer's case (2026-12-08): pred [0, 5, 100, 100, 100.4] against truth 100 on a log ratio axis
+    clipped the 0 and 0.05 bins onto a 0.996-1.004 edge. Every ratio, 0 included, is inside the frame, unclipped"""
+    e = np.arange(6.0)
+    m = dict(label="m", edges=e, truth=np.full(5, 100.0), pred=np.array([0, 5, 100, 100, 100.4]))
+    for log in (False, True):
+        fig, ax = ps.figure()
+        r = ps.true_pred_hist(ax, [m], log_ratio=log)
+        lo, hi = r.get_ylim()
+        assert lo < 0 < 0.05 < 1.004 < hi, (log, lo, hi)
+        assert np.allclose(r.patches[0].get_data().values, [0, 0.05, 1, 1, 1.004])
+    m["pred"] = np.array([1, 5, 100, 100, 100.4])           # no zero: a log axis over the positive ratios
     fig, ax = ps.figure()
     r = ps.true_pred_hist(ax, [m], log_ratio=True)
     lo, hi = r.get_ylim()
-    assert 0 < lo < 1 / 3 and hi > 3
+    assert r.get_yscale() == "log" and 0 < lo < 0.01 and hi > 1.004
+
+
+def test_explicit_range_cutting_bins_warned():
+    """repo reviewer 2026-12-08: pred [40, 100, 100, 100, 100.4] against truth 100 with ratio=(0.5, 1.5) put the 0.4 bin
+    on the edge with no warning (against Joaquin 2026-12-07: every bin inside the frame, no edge markers)"""
+    m = dict(label="m", edges=np.arange(6.0), truth=np.full(5, 100.0), pred=np.array([40, 100, 100, 100, 100.4]))
+    fig, ax = ps.figure()
+    ps.true_pred_hist(ax, [m], ratio=(0.5, 1.5))
+    assert any("on its edge" in w for w in ps.style_warnings(fig))
+    fig, ax = ps.figure()
+    ps.true_pred_hist(ax, [m])
+    assert not any("on its edge" in w for w in ps.style_warnings(fig))
 
 
 if __name__ == "__main__":
-    test_true_pred_hist(); test_ratio_range(); test_log_ratio_wide(); print("ok")
+    test_true_pred_hist(); test_ratio_range(); test_ratio_panel_follows_data(); test_outlier_keeps_bulk_readable(); test_zero_bin_shown_not_clipped(); test_explicit_range_cutting_bins_warned(); print("ok")

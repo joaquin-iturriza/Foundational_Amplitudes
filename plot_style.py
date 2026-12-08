@@ -625,15 +625,31 @@ def hist_ratio(ax):
     return r
 
 
-def ratio_range(rats, q=90):
-    """The pred/true range 1 -+ w that the bulk of the bins sets (Joaquin 2026-11-17: one large bin must not flatten
-    the rest): w = the q-th percentile over every bin of |pred/true - 1|, rounded up to 0.1, 0.2, 0.3, 0.5, 1, 2, 5;
-    the bins beyond are drawn at the edge."""
+def ratio_range(rats):
+    """The pred/true range its own data sets: the smallest to the largest ratio over every bin with true events, and 1
+    (Joaquin 2026-12-08: "The y lims of the ratio plots again make it impossible to read anything"; a fixed or rounded-up
+    width flattened deviations of a few per mille). true_pred_hist adds a small margin."""
+    d = np.concatenate([np.asarray(r, float).ravel() for r in rats] + [np.ones(1)])
+    d = d[np.isfinite(d)]
+    lo, hi = float(d.min()), float(d.max())
+    if hi - lo < 2e-4:   # every ratio at 1: a span the tick labels can still tell apart
+        lo, hi = min(lo, 1 - 1e-4), max(hi, 1 + 1e-4)
+    return (lo, hi)
+
+
+def ratio_width(rats, q=90):
+    """The bulk's width b that scales the asinh ratio axis: the q-th percentile over every bin of |pred/true - 1|,
+    rounded up to 1, 2 or 5 x 10^k (Joaquin 2026-11-17: the bulk of the bins sets the scale, one large bin must not
+    flatten the rest)."""
     d = np.abs(np.concatenate([np.asarray(r, float).ravel() for r in rats]) - 1)
     d = d[np.isfinite(d)]
-    w = np.percentile(d, q) if d.size else 0.5
-    w = next((v for v in (0.1, 0.2, 0.3, 0.5, 1, 2, 5) if v >= w), 5)
-    return (max(0.0, 1 - w), 1 + w)
+    w = max(float(np.percentile(d, q)) if d.size else 0.0, 1e-4)
+    k = 10.0 ** np.floor(np.log10(w))
+    return next(m * k for m in (1, 2, 5, 10) if m * k >= w * (1 - 1e-9))
+
+
+#: true_pred_hist: a ratio range more than this many times wider than its data (1 included) is flagged on save
+RATIO_SPAN_MAX = 2.5
 
 
 def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel=None, ratio_label=r"$N_{\rm pred}/N_{\rm true}$",
@@ -645,7 +661,10 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
     per bin, drawn in every bin with true events); `n` its event count, default sum(pred). `truth` = (edges, counts)
     of the truth line, default the first model's. The x range is the union of every filled bin of the truth and of
     every model, and every model is drawn (Joaquin 2026-11-16: "the range should be set to the largest of the two
-    ... picking one would hide a problem in the data or prediction"). Ratios beyond `ratio` are drawn at its edge
+    ... picking one would hide a problem in the data or prediction"). ratio="auto": an asinh axis centred on 1, linear
+    within the bulk's width (ratio_width) and logarithmic beyond, spanning every bin's ratio (ratio_range), so no bin
+    is clipped and none flattens the rest; with log_ratio, a log axis over the same bins unless one is 0 (then asinh).
+    An explicit `ratio` = (lo, hi) is a linear (or log) axis whose out-of-range ratios are drawn at its edge
     (beyond="edge") or left out (beyond="hide", Joaquin 2026-12-07: edge markers "make it hard to read").
     Returns the ratio axes."""
     te, tc = truth if truth is not None else (models[0]["edges"], models[0]["truth"])
@@ -663,27 +682,70 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
         e, q, t = np.asarray(m["edges"], float), np.asarray(m["pred"], float), np.asarray(m["truth"], float)
         with np.errstate(divide="ignore", invalid="ignore"):
             rats.append(np.where(t > 0, q / t, np.nan))   # every bin with true events
-    if ratio == "auto":
-        ratio = ratio_range(rats)
-        if log_ratio and ratio[0] <= 0:   # 1 - w <= 0 has no log axis: the multiplicative range 1/(1+w) to 1+w
-            ratio = (1 / ratio[1], ratio[1])
+    auto = ratio == "auto"
+    pos = np.concatenate([x[np.isfinite(x)] for x in rats])
+    if log_ratio and (pos <= 0).any():   # an empty predicted bin has no place on a log axis: the asinh axis shows it at 0
+        log_ratio, auto, ratio = False, True, "auto"
+    if auto:
+        ratio = ratio_range(rats)            # every bin with true events inside the frame
+        if log_ratio:
+            ratio = (min(ratio[0], 1 / ratio[1]), max(ratio[1], 1 / ratio[0]))
     for m, rat in zip(models, rats):
         st = m.get("style", {})
         ax.stairs(np.asarray(m["pred"], float), np.asarray(m["edges"], float), label=m["label"], **st)
-        # beyond the limits: drawn at the edge ("edge"), or left out ("hide": the caller names those bins); no drop to the axis at the ends
-        rr = np.clip(rat, *ratio) if beyond == "edge" else np.where((rat < ratio[0]) | (rat > ratio[1]), np.nan, rat)
+        # beyond explicit limits: drawn at the edge ("edge"), or left out ("hide": the caller names those bins)
+        rr = rat if auto else np.clip(rat, *ratio) if beyond == "edge" else np.where((rat < ratio[0]) | (rat > ratio[1]), np.nan, rat)
         r.stairs(rr, np.asarray(m["edges"], float), baseline=None, **st)
     r.axhline(1, color="k", lw=0.8)                     # the truth line, as thin as the papers' ratio reference
+    if not auto:
+        dlo, dhi = ratio_range(rats)
+        wide = (np.log(ratio[1] / ratio[0]) / max(np.log(dhi / dlo), 1e-12) if log_ratio and ratio[0] > 0 and dlo > 0
+                else (ratio[1] - ratio[0]) / (dhi - dlo))
+        if wide > RATIO_SPAN_MAX:   # a fixed range far wider than the data flattens it (Joaquin 2026-12-08)
+            ax.figure._ps_extra_warns = getattr(ax.figure, "_ps_extra_warns", []) + [
+                f"ratio panel {ratio[0]:g}-{ratio[1]:g} is {wide:.0f}x wider than its data ({dlo:.4g}-{dhi:.4g}): "
+                "leave ratio='auto' so the range follows the data"]
+        fin = np.concatenate([x[np.isfinite(x)] for x in rats])
+        cut = int(((fin < ratio[0]) | (fin > ratio[1])).sum())
+        if cut and beyond == "edge":   # every bin inside the frame, no edge markers (Joaquin 2026-12-07)
+            ax.figure._ps_extra_warns = getattr(ax.figure, "_ps_extra_warns", []) + [
+                f"ratio panel {ratio[0]:g}-{ratio[1]:g} puts {cut} bin(s) on its edge (data {fin.min():.4g}-"
+                f"{fin.max():.4g}): leave ratio='auto' so every bin is inside the frame"]
     if log_ratio:
         r.set_yscale("log")
         pad = (ratio[1] / ratio[0]) ** 0.03
         r.set_ylim(ratio[0] / pad, ratio[1] * pad)
+        ticks = [ratio[0], 1.0, ratio[1]]
+        labels = [f"{v:.2g}" for v in ticks]
+    elif auto:
+        # asinh axis centred on 1: linear within the bulk's width w, logarithmic beyond, so one large bin keeps its
+        # place in the frame without flattening the bulk (Joaquin 2026-11-17 and 2026-12-08; repo reviewer 2026-12-08)
+        b = ratio_width(rats)
+        w = b / 4                                    # linear core inside the bulk, so the bulk spans a fair share of the panel
+        fwd = lambda y: np.arcsinh((np.asarray(y, float) - 1) / w)
+        inv = lambda z: 1 + w * np.sinh(z)
+        r.set_yscale("function", functions=(fwd, inv))
+        zl, zh = float(fwd(ratio[0])), float(fwd(ratio[1]))
+        pad = 0.1 * (zh - zl)
+        r.set_ylim(float(inv(zl - pad)), float(inv(zh + pad)))
+        ticks, zs = [], []
+        for v in (1.0, ratio[0], ratio[1]):   # 1 and the data's edges; none closer than 0.3 of the panel to another
+            if v != 1.0:   # each edge to the decimals that tell it apart from 1
+                v = round(v, max(1, int(np.ceil(-np.log10(abs(v - 1))))))
+            z = float(fwd(v))
+            if zl - pad <= z <= zh + pad and all(abs(z - u) > 0.3 * (zh - zl + 2 * pad) for u in zs):
+                ticks.append(v); zs.append(z)
+        labels = [f"{v:.6f}".rstrip("0").rstrip(".") for v in ticks]
     else:
-        # edge-clipped lines inside the frame, not on it; with hidden out-of-range bins, a bin just inside the limit
-        # must not read as one sitting on the edge (fresh reader, 2026-12-07): a wider margin
-        pad = (0.12 if beyond == "hide" else 0.03) * (ratio[1] - ratio[0])
+        pad = 0.1 * (ratio[1] - ratio[0])   # a small margin: every bin inside the frame, none on its edge
         r.set_ylim(ratio[0] - pad, ratio[1] + pad)
-    r.set_yticks([ratio[0], 1, ratio[1]], [f"{v:g}" for v in (ratio[0], 1, ratio[1])])
+        span = ratio[1] - ratio[0]
+        nd = max(1, int(np.ceil(-np.log10(span))) + 1)   # decimals that tell the ticks apart
+        ticks = [ratio[0], 1.0, ratio[1]]
+        if min(abs(1 - ratio[0]), abs(ratio[1] - 1)) < 0.25 * span:   # 1 next to an edge: its label would collide
+            ticks = [ratio[0], ratio[1]]
+        labels = [f"{v:.{nd}f}".rstrip("0").rstrip(".") for v in ticks]
+    r.set_yticks(ticks, labels)
     r.yaxis.set_minor_locator(mpl.ticker.NullLocator())
     ax.set_xlim(lo, hi)
     ax.set_yscale("log"); ax.set_ylim(bottom=0.5); ax.set_ylabel("events")   # one-event bins above the frame

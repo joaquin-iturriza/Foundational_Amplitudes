@@ -46,10 +46,10 @@ kind "truepred": true against predicted histograms with the ratio panel (plot_st
   edges, pred, truth}; keys xlabel, xscale, log_ratio, ylabel and ratio_label (for weighted histograms).
 kind "delta" takes "delta", the LaTeX of Delta for another target than |M|^2, and "abs": true for |Delta| on a log x
   axis (records on log-spaced edges), y the fraction of each arm's events per unit log10|Delta| on a linear axis (D42).
-kind "truepred" takes "ratio": "bulk": ratio-panel limits 1 -+ 1.15 x the largest |pred/true - 1| over every bin with
-  true events and every arm, one digit up, so every ratio is inside the frame; the main panel's top trimmed to the data;
-  "ratio": "data": limits (never narrower than 0.8-1.25) from the smallest to the largest ratio over every bin with true events and 1, rounded out to
-  one significant digit; a log ratio axis when they span more than a decade."""
+kind "truepred": the ratio panel is an asinh axis centred on 1, linear within the bulk of the bins' |pred/true - 1|
+  and logarithmic beyond, spanning every bin with true events (plot_style.true_pred_hist; Joaquin 2026-11-17 and
+  2026-12-08); "log_ratio": true asks for a log axis instead (asinh when a bin's ratio is 0). The former "ratio":
+  "bulk" and "data" keys are accepted and mean the same."""
 import argparse
 import json
 import os
@@ -224,37 +224,14 @@ def strip(ps, spec, recs):
     return fig, ax, ax
 
 
-def bulk_ratio_width(models):
-    """kind truepred "ratio": "bulk": w = 1.15 x the largest |pred/true - 1| over every bin with true events and every
-    model ({pred, truth}), rounded up to one significant digit (short tick labels): every ratio inside the frame (an
-    80th-percentile width hid the bins that matter, kin0_qqtt's beta = 0.2 bin, Joaquin 2026-12-07)."""
-    dev = [abs(p / t - 1) for m in models for p, t in zip(m["pred"], m["truth"]) if t > 0]
-    w = 1.15 * max(dev, default=0.0) or 1e-3
-    return float(np.ceil(w / 10 ** np.floor(np.log10(w))) * 10 ** np.floor(np.log10(w)))
-
-
 def truepred(ps, spec, recs):
     fig, ax = ps.figure()
     by = {d["arm"]: d for d in recs}
     models = [{"label": s.get("label"), "edges": by[k]["edges"], "pred": by[k]["pred"], "truth": by[k]["truth"],
                "style": {"color": _style(ps, s)["color"], "linestyle": s.get("line", "-") or "-"}} for k, s in spec["arms"].items() if k in by]
-    rng = "auto"
-    if spec.get("ratio") == "bulk":   # limits holding every bin's ratio: 1 -+ 1.15 x the largest |pred/true - 1|, one digit up
-        w = bulk_ratio_width(models)
-        rng = (1 - w, 1 + w)
-    elif spec.get("ratio") == "data":   # limits from the data (Joaquin 2026-12-07 13:11): every bin's ratio and 1
-        rs = [p / t for m in models for p, t in zip(m["pred"], m["truth"]) if t > 0] + [1.0]
-        lo, hi = min(rs, default=1.0), max(rs)
-        lo, hi = min(lo, 0.8), max(hi, 1.25)   # never narrower than 0.8-1.25: tick labels of a tiny span collide
-        small = lo >= 0.8 and hi <= 1.25   # a ratio hugging 1 keeps 0.8-1.25 (one-digit rounding would give 2)
-        e_lo, e_hi = 10.0 ** np.floor(np.log10(lo)), 10.0 ** np.floor(np.log10(hi))
-        rng = (np.floor(lo / e_lo) * e_lo, np.ceil(hi / e_hi) * e_hi)   # one significant digit out: the tick labels are the limits
-        if small:
-            rng = (0.8, 1.25)
-        if rng[1] / rng[0] > 10:   # a spread over a decade on a log ratio axis
-            spec = dict(spec, log_ratio=True)
+    rng = "auto"   # asinh axis over every bin's ratio, scaled by the bulk (plot_style.true_pred_hist)
     r = ps.true_pred_hist(ax, models, ratio=rng, log_ratio=bool(spec.get("log_ratio")), xlabel=spec.get("xlabel"),
-                          beyond="hide" if spec.get("ratio") in ("bulk", "data") else "edge",
+                          beyond="edge",
                           **({"ratio_label": spec["ratio_label"]} if spec.get("ratio_label") else {}))
     if spec.get("xscale"):   # the ratio panel shares x (hist_ratio), so it follows
         ax.set_xscale(spec["xscale"])
