@@ -84058,6 +84058,17 @@ entries:
       why: 'already sent: the main session''s message of 2026-12-08T11:22:17Z carries it (0.65 GPU-h, 14 trials cancelled,
         replaced by 3 seeds at the L22 bests); plan sent --in did not find that message'
       at: '2026-12-08T11:23:25+00:00'
+  - at: '2026-12-08T12:22:49+00:00'
+    text: '2026-12-08 ~13:30 (owner a6185feb31515988e), step 32 read (E22949). 15 ftLddgvbfix runs (ltu_pre_vb_L22ddg fine-tuned
+      at the ftLvbpropsrch bests'' lr/batch, seeds 42-44, Jean Zay V100): masks 1/1 x15 (mask_audit.py JZ login), collected
+      15/15 (transfer_read collect LTR_JOB=0). uuddg_read.py read @36fa2b758 (data/uuddg_read.json), 3-seed median [min,max]
+      test med|ln(|V_pred|/|V_true|)| at 10^2..10^4: new parent 0.588[0.562,0.618], 0.190[0.172,0.190], 0.0614[0.0606,0.0694],
+      0.0278[0.0270,0.0302], 0.0068[0.0065,0.0073]; scratch 0.517, 0.414, 0.0765, 0.0284, 0.0144; L22 fine-tune 0.546, 0.370,
+      0.0849, 0.0270, 0.0070. Scratch/new 0.88 (band 1.23) within, 2.18 (1.11) new better, 1.25 (1.25) at the band edge, 1.02
+      (1.18) within, 2.12 (2.16) within; L22/new 0.93 within, 1.95 (1.12) new better, 1.38 (1.18) new better, 0.97 within,
+      1.03 within. Outcome: the new parent transfers beyond scratch at 10^2.5 (and marginally at 10^3) at the L22 fine-tune''s
+      HPs; nowhere worse than both arms, so no search follows. Caveat: parents differ in TF32 too (step 31). Figure figs_uuddg/uuddg_srchddg_curve
+      handed back.'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
