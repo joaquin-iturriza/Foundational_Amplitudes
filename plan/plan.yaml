@@ -29136,12 +29136,10 @@ entries:
     blocks_steps: &id001
     - 25
   owner:
-    agent: a983b2026e13f3a9f
+    agent: ad2409bc04669d3e7
     state: working
-    since: '2026-12-07T16:32:25+00:00'
-    state_at: '2026-12-08T03:24:43.688000+00:00'
-    context: 233755
-    context_at: '2026-12-08T03:24:45+00:00'
+    since: '2026-12-08T04:40:27+00:00'
+    state_at: '2026-12-08T04:40:27+00:00'
   findings:
   - at: '2026-11-10T03:33:04+00:00'
     text: 'Data: KIT package (888 MB tar, 2.7 GB with the tar) on CC at $DATA_DIR/kit_hardps/hardps_benchmark (fetched by
