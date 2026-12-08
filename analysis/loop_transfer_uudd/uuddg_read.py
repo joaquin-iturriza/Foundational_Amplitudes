@@ -267,10 +267,10 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
                "ftLddgvbfix": r"fine-tuned, $+\,e^+e^-\to d\bar d g$"}
         specs[0]["arms"] = {a: dict(arms[a], label=lab[a]) for a in arms}
     if sfx == "_srchoff":   # the arms differ only in the parent; s_p = the retrained parent's run seed
-        lab = {"scrvbpropsrch": "from scratch", "ftLvbpropsrch": r"fine-tuned, one-loop $2\to2$",
-               "ftLddgvbfix": r"fine-tuned, $+\,e^+e^-\to d\bar d g$",
-               "ftLoff42vbfix": r"fine-tuned, one-loop $2\to2$, $s_p=42$",
-               "ftLoff43vbfix": r"fine-tuned, one-loop $2\to2$, $s_p=43$"}
+        lab = {"scrvbpropsrch": "from scratch", "ftLvbpropsrch": r"$2\to2$, A100",
+               "ftLddgvbfix": r"$+\,e^+e^-\to d\bar d g$, V100",
+               "ftLoff42vbfix": r"$2\to2$, V100, $s_p=42$",
+               "ftLoff43vbfix": r"$2\to2$, V100, $s_p=43$"}
         specs[0]["arms"] = {a: dict(arms[a], label=lab[a]) for a in arms}
     if sfx == "_ddg":   # step 40: the arms differ only in the parent (none, one-loop 2->2, + e+e- -> d d~ g)
         lab = {"scrvbmsesrch": "from scratch", "ftLvbmsesrch": r"one-loop $2\to2$ pretrained",
