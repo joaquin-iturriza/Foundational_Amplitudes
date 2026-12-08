@@ -1,0 +1,1 @@
+sweep/sweep_config_catcase_v4_qn_large.yaml catcase_v4_qn_large_s44 134156 training.lr=0.003649139 seed=44

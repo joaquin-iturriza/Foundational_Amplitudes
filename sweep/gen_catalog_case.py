@@ -15,6 +15,9 @@ seeds 43 and 44 are added.
     python sweep/gen_catalog_case.py --production v4_qn=<best trial's lr> ...   # one-run chunk files per cell for
         seeds 43 and 44 at that lr, for scripts/job_seed_batch.sh (seed 42 is the best search trial)
     python sweep/gen_catalog_case.py --smoke         # the D395 smoke chunk: v4_qn and dan_pid, 50 steps each
+    python sweep/gen_catalog_case.py --large LR      # D887 redo at the large width (config/model/lgatr_slim_large.yaml, D869)
+        at one fixed lr: the 4 configs sweep/sweep_config_catcase_<cell>_large.yaml, one chunk per cell and seed 42-44,
+        and the D395 smoke chunk catcase_large_smoke.txt (300 steps)
 """
 import argparse, math, os, sys
 
@@ -85,6 +88,7 @@ def main():
     ap.add_argument("--production", nargs="*", metavar="CELL=LR",
                     help="each cell's best lr at the search horizon: write the seed-run chunk files instead")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--large", type=float, metavar="LR", help="D887: the large-width runs at this lr (LLoCa's best)")
     ap.add_argument("--prebuild-args", choices=sorted(CELLS), help="print a cell's overrides for job_mmap_prebuild.sh")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(HERE), "analysis", "catalog_case", "seed_chunks"))
     a = ap.parse_args()
@@ -94,6 +98,27 @@ def main():
         assert got == n, (cat, got, n)
     os.makedirs(a.out, exist_ok=True)
     c = law_c()
+    if a.large:   # D887: same cells, the large width, lr fixed (no search), seeds 42-44
+        for name in CELLS:
+            cfg = cell_config(name)
+            cfg["fixed_params"]["model"] = "lgatr_slim_large"
+            cfg["sweep_name"] = f"catcase_{name}_large"
+            path = os.path.join(HERE, f"sweep_config_catcase_{name}_large.yaml")
+            with open(path, "w") as f:
+                f.write("# Written by sweep/gen_catalog_case.py --large; do not edit by hand.\n")
+                yaml.safe_dump(cfg, f, sort_keys=False, width=200)
+            print(path)
+            for s in (42,) + SEEDS:
+                with open(os.path.join(a.out, f"catcase_{name}_large_s{s}.txt"), "w") as f:
+                    f.write(f"sweep/sweep_config_catcase_{name}_large.yaml catcase_{name}_large_s{s} {T} "
+                            f"training.lr={a.large:.7g} seed={s}\n")
+        with open(os.path.join(a.out, "catcase_large_smoke.txt"), "w") as f:
+            for name in ("v4_qn", "dan_pid"):
+                # 300 steps, 10 validations: the D395 smoke (GPU memory at batch 8192) whose Finished-training s/iter
+                # sets the batch's wall target (the design reviewer, 2026-12-08: no separate profile job)
+                f.write(f"sweep/sweep_config_catcase_{name}_large.yaml catcase_large_smoke_{name} 300 "
+                        f"training.lr={a.large:.7g} training.validate_frac=0.1\n")
+        return
     if a.smoke:   # both catalogues, both embeddings, through every stage (sigma fit, evaluation, plots)
         with open(os.path.join(a.out, "catcase_smoke.txt"), "w") as f:
             for name in ("v4_qn", "dan_pid"):

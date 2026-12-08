@@ -1,0 +1,2 @@
+sweep/sweep_config_catcase_v4_qn_large.yaml catcase_large_smoke_v4_qn 300 training.lr=0.003649139 training.validate_frac=0.1
+sweep/sweep_config_catcase_dan_pid_large.yaml catcase_large_smoke_dan_pid 300 training.lr=0.003649139 training.validate_frac=0.1
