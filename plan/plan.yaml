@@ -41795,6 +41795,9 @@ entries:
       ''edge of the seed spread at 10^3'' did not match the plotted bars (disjoint). Draft 6ac8e6a, 3638cae; fresh reviewer
       a96a964bfdf56178c FIX (6) then PASS. Other three panels unchanged (two arms). Figure drawn by tools/plot.py with another
       agent''s uncommitted additive ''stack'' kind present. PDF scratchpad draft_1208_uuddg.pdf.'
+    deferred:
+      why: superseded by the TF32 removal and panel redraw now running; goes to him with that PDF
+      at: '2026-12-08T12:54:51+00:00'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
