@@ -29092,6 +29092,11 @@ entries:
       on KIT-derived files)
     blocks: nothing
     blocks_steps: []
+    answered_at: '2026-12-08T14:05:16+00:00'
+    decision: D889
+    withdrawn_at: '2026-12-08T14:05:16+00:00'
+    withdrawn_why: 'D889 (''Are they about the two loops? if no, then they don''t''): KIT first-release benchmark results
+      are not confidential'
   - ask: 'Scope: a second target for the t t~ fine-tuning test, and a new pretraining for it. KIT e+e- -> t t~ one-loop virtual,
       fine-tuning test of the final setup (your ''rerun the kit tests with our final setup instead of maitre''): our fine-tune
       from the pretraining with t t~ held out uses the target R and is level with the earlier models at the limits but 4.9x
