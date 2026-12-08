@@ -93704,6 +93704,10 @@ entries:
       looking at
     said_at: 2026-12-08T13:44
     at: '2026-12-08T13:44:50+00:00'
+  - text: I don't understand what you mean by reweighting, what exactly are you doing? Sounds like you are just manipulating
+      the data to show what you want. Explain what you are doing and why it is correct.
+    said_at: 2026-12-08T14:16
+    at: '2026-12-08T14:18:20+00:00'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
