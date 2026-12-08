@@ -75837,6 +75837,12 @@ entries:
       reruns of each best; read with uuddg_read.py beside scratch, L22 and L22ddg. Design first (cost ~3.4 GPU-h parent +
       ~9 GPU-h searches and reruns, under D844). Tells whether the L22ddg gain over L22 (1.46x/1.47x at 10^2/10^2.5) comes
       from the e+e- -> d d~ g pool or from TF32.'
+    32: 'Step 41 (main session 2026-12-08 after Joaquin: ''But this figure does not correspond with the other figure, I have
+      no idea what you are showing here...''): fine-tune ltu_pre_vb_L22ddg (one-loop 2->2 + e+e- -> d d~ g) on u u~ -> d d~
+      g with the NLL search protocol of the sent from-scratch/fine-tuned figure (ftLvbpropsrch: 8-trial DyHPO lr+batch, HETEROSC
+      NLL selection, propagator input) at D_train 10^2..10^4 (ftLddgvbpropsrch d4-d6, ftLddgvbpropsrch16k d7-d8), seed 42
+      test eval of each best, seed 43/44 reruns; one figure in that figure''s layout with three arms (from scratch, fine-tuned
+      from the one-loop 2->2 parent, fine-tuned from the + e+e- -> d d~ g parent)'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -84498,6 +84504,11 @@ entries:
         report with the curve'
       - 'TF32-off L22 fine-tune still beyond the band worse than L22ddg: the e+e- -> d d~ g pool helps the start but still
         does not beat scratch; the target question goes to loop_r step 9 (D828)'
+    32:
+      feeds: 'D844: why nothing transfers to u u~ -> d d~ g, read on the footing of the figure Joaquin knows'
+      if:
+      - 'new arm beyond the band better than scratch at some D_train: transfer under the NLL protocol, reported with the figure'
+      - 'new arm within the band of scratch everywhere: no transfer under NLL either, as under MSE (step 40)'
   ask: 'Scope: a second parent seed beyond the siblings'' single parent seed (about 12.5 GPU-h more). Adding the one-loop
     e+e- -> d d~ g pool to the pretraining brought the fine-tuned u u~ -> d d~ g error from 1.46-1.47x worse than scratch
     down to scratch''s level at D_train 10^2 and 10^2.5, but not below it. The old parent trained with TF32 on and the new
