@@ -2,12 +2,12 @@
 "kind": "metric",
 "out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/uuddg_srch_region_x_g_d8",
 "arms": {
-"scrvbsrch": {
+"scrvbpropsrch": {
 "color": "orange",
 "marker": "s",
 "label": "scratch, $\\eta$, $B$ searched"
 },
-"ftLvbsrch": {
+"ftLvbpropsrch": {
 "color": "purple",
 "marker": "P",
 "label": "pretrained, $\\eta$, $B$ searched"
@@ -21,39 +21,39 @@
 "legend": "upper left",
 "records": [
 {
-"arm": "scrvbsrch",
+"arm": "scrvbpropsrch",
 "x": 0.18737420547599912,
-"y": 0.008161688577243304
+"y": 0.01004907439314046
 },
 {
-"arm": "scrvbsrch",
+"arm": "scrvbpropsrch",
 "x": 0.34534288391032303,
-"y": 0.009211818292188437
+"y": 0.016339703734853578
 },
 {
-"arm": "scrvbsrch",
+"arm": "scrvbpropsrch",
 "x": 0.4493109843514169,
-"y": 0.012050598775670305
+"y": 0.019972499458837854
 },
 {
-"arm": "ftLvbsrch",
+"arm": "ftLvbpropsrch",
 "x": 0.18737420547599912,
-"y": 0.006213109511552927
+"y": 0.0058437508643991165
 },
 {
-"arm": "ftLvbsrch",
+"arm": "ftLvbpropsrch",
 "x": 0.34534288391032303,
-"y": 0.007311571542979711
+"y": 0.006762909589176853
 },
 {
-"arm": "ftLvbsrch",
+"arm": "ftLvbpropsrch",
 "x": 0.4493109843514169,
-"y": 0.009369732502590818
+"y": 0.009405428882136654
 }
 ],
 "ylim": [
-0.004175314920914866,
-0.02851137293108219
+0.0027954212169472924,
+0.09869504771713049
 ],
 "process_loc": "lower right"
 }

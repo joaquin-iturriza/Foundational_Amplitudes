@@ -2,7 +2,7 @@
 "kind": "metric",
 "out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/uuddg_mse_region_x_g_d8",
 "arms": {
-"scrvbsrch": {
+"scrvbpropsrch": {
 "color": "orange",
 "marker": "s",
 "label": "scratch, NLL$(\\mu,\\sigma)$"
@@ -14,7 +14,7 @@
 "line": "--",
 "label": "scratch, MSE, then $\\sigma$"
 },
-"ftLvbsrch": {
+"ftLvbpropsrch": {
 "color": "purple",
 "marker": "P",
 "label": "pretrained, NLL$(\\mu,\\sigma)$"
@@ -35,69 +35,69 @@
 "legend": "upper left",
 "records": [
 {
-"arm": "scrvbsrch",
+"arm": "scrvbpropsrch",
 "x": 0.18737420547599912,
-"y": 0.008161688577243304
+"y": 0.01004907439314046
 },
 {
-"arm": "scrvbsrch",
+"arm": "scrvbpropsrch",
 "x": 0.34534288391032303,
-"y": 0.009211818292188437
+"y": 0.016339703734853578
 },
 {
-"arm": "scrvbsrch",
+"arm": "scrvbpropsrch",
 "x": 0.4493109843514169,
-"y": 0.012050598775670305
+"y": 0.019972499458837854
 },
 {
 "arm": "scrvbmse",
 "x": 0.18737420547599912,
-"y": 0.02745802245036775
+"y": 0.034230426276466094
 },
 {
 "arm": "scrvbmse",
 "x": 0.34534288391032303,
-"y": 0.028663929972772582
+"y": 0.04003854850770642
 },
 {
 "arm": "scrvbmse",
 "x": 0.4493109843514169,
-"y": 0.03463740855521003
+"y": 0.04710073517127003
 },
 {
-"arm": "ftLvbsrch",
+"arm": "ftLvbpropsrch",
 "x": 0.18737420547599912,
-"y": 0.006213109511552927
+"y": 0.0058437508643991165
 },
 {
-"arm": "ftLvbsrch",
+"arm": "ftLvbpropsrch",
 "x": 0.34534288391032303,
-"y": 0.007311571542979711
+"y": 0.006762909589176853
 },
 {
-"arm": "ftLvbsrch",
+"arm": "ftLvbpropsrch",
 "x": 0.4493109843514169,
-"y": 0.009369732502590818
+"y": 0.009405428882136654
 },
 {
 "arm": "ftLvbmse",
 "x": 0.18737420547599912,
-"y": 0.028987478251185732
+"y": 0.027425187876403023
 },
 {
 "arm": "ftLvbmse",
 "x": 0.34534288391032303,
-"y": 0.029933164647975984
+"y": 0.03170585457839689
 },
 {
 "arm": "ftLvbmse",
 "x": 0.4493109843514169,
-"y": 0.035636318714451214
+"y": 0.03666081595887785
 }
 ],
 "ylim": [
-0.002178505762059525,
-0.3451849148533357
+0.0016706677776809323,
+0.7100100192738427
 ],
 "process_loc": "lower right"
 }

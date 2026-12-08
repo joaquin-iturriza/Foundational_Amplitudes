@@ -2,7 +2,7 @@
 "kind": "metric",
 "out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/uuddg_mse_region_dR_g_d8",
 "arms": {
-"scrvbsrch": {
+"scrvbpropsrch": {
 "color": "orange",
 "marker": "s",
 "label": "scratch, NLL$(\\mu,\\sigma)$"
@@ -14,7 +14,7 @@
 "line": "--",
 "label": "scratch, MSE, then $\\sigma$"
 },
-"ftLvbsrch": {
+"ftLvbpropsrch": {
 "color": "purple",
 "marker": "P",
 "label": "pretrained, NLL$(\\mu,\\sigma)$"
@@ -35,69 +35,69 @@
 "legend": "upper left",
 "records": [
 {
-"arm": "scrvbsrch",
+"arm": "scrvbpropsrch",
 "x": 1.0212460840578461,
-"y": 0.009140402023695454
+"y": 0.010969185658204865
 },
 {
-"arm": "scrvbsrch",
+"arm": "scrvbpropsrch",
 "x": 1.8345517127844537,
-"y": 0.009088610987840652
+"y": 0.014807994963773302
 },
 {
-"arm": "scrvbsrch",
+"arm": "scrvbpropsrch",
 "x": 2.5993608009965192,
-"y": 0.010828850994225613
+"y": 0.018212692636968453
 },
 {
 "arm": "scrvbmse",
 "x": 1.0212460840578461,
-"y": 0.027570631560952654
+"y": 0.0366449627661217
 },
 {
 "arm": "scrvbmse",
 "x": 1.8345517127844537,
-"y": 0.0296172512960443
+"y": 0.039612510895718336
 },
 {
 "arm": "scrvbmse",
 "x": 2.5993608009965192,
-"y": 0.033498907071188716
+"y": 0.04266990648778976
 },
 {
-"arm": "ftLvbsrch",
+"arm": "ftLvbpropsrch",
 "x": 1.0212460840578461,
-"y": 0.006936079439422974
+"y": 0.006565848587745227
 },
 {
-"arm": "ftLvbsrch",
+"arm": "ftLvbpropsrch",
 "x": 1.8345517127844537,
-"y": 0.0070324152114669
+"y": 0.00688023021091151
 },
 {
-"arm": "ftLvbsrch",
+"arm": "ftLvbpropsrch",
 "x": 2.5993608009965192,
-"y": 0.008789813233325816
+"y": 0.007986076186006821
 },
 {
 "arm": "ftLvbmse",
 "x": 1.0212460840578461,
-"y": 0.030932248966356272
+"y": 0.029698697014763183
 },
 {
 "arm": "ftLvbmse",
 "x": 1.8345517127844537,
-"y": 0.030162514003342945
+"y": 0.03162156195793603
 },
 {
 "arm": "ftLvbmse",
 "x": 2.5993608009965192,
-"y": 0.03327078644282993
+"y": 0.03355228565769783
 }
 ],
 "ylim": [
-0.002696274539574062,
-0.25949093535005546
+0.00213595631823434,
+0.4861852366513844
 ],
 "process_loc": "lower right"
 }
