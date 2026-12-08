@@ -218,7 +218,7 @@ def figs():
     Ds = [1000, 3162, 10000, 90000]
     for i, D in enumerate(Ds):
         panels += [{"label": f"$D_{{\\rm train}}={D}$", "ylabel": VAL},
-                   {"label": f"$D_{{\\rm train}}={D}$", "ylabel": s.YLAB["med_abs_ln"]}]
+                   {"label": f"$D_{{\\rm train}}={D}$", "ylabel": s.YLAB["med_abs_ln"], "yscale": "log"}]
         for arm in ("scr", "ftT"):
             sp = {x["name"]: x for x in yaml.safe_load(open(os.path.join(
                 ROOT, "sweep", f"sweep_config_ho2_{arm}_uugg_n{D}.yaml")))["search_space"]}
@@ -241,7 +241,7 @@ def figs():
                                "open": True, "key": True} for k in range(4)})
     spec = {"kind": "panels", "out": os.path.join(OUT, "uugg_trials_lr"), "records": recs, "arms": arms,
             "panels": panels, "ncols": 2, "sharey": False, "xscale": "log", "yscale": "linear",
-            "xlabel": r"$\eta$", "legend": "upper right", "legend_panel": 7, "panel_loc": "lower right"}
+            "xlabel": r"$\eta$", "legend": "upper right", "legend_panel": 7, "panel_loc": "lower right", "room": True}
     s._draw(spec, spec["out"])
     # (3) u u~ g g: validation curves of the best trial's seeds, scratch beside the tree-parent fine-tune
     recs, panels = [], []
