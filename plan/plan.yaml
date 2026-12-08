@@ -93514,6 +93514,12 @@ entries:
   - text: I have no idea how to read the other figures you sent, this is incomprehensible
     said_at: 2026-12-08T12:37
     at: '2026-12-08T12:38:26+00:00'
+  - text: It's not clear at all what the y axis shows and why. Why does the ud to wzz randomly rise up in that last bin? the
+      dd to ZZZ with ud to wzz feels relevant, to some extent uu to gnunu too, but the others seen completely random. it would
+      be much more relevant if out of the "copied" processes we looked at one that had anything to do with the target we are
+      looking at
+    said_at: 2026-12-08T13:44
+    at: '2026-12-08T13:44:50+00:00'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
