@@ -386,9 +386,9 @@ def share_spec(ds, arm):
     rows = [(GROUP_LABEL[g], [v for gg, _, v in P if gg == g]) for g in G] + [("all", [v for _, _, v in P])]
     recs = [{"arm": o, "group": i, "y": sum(outcome(v, arm) == o for v in S) / len(S)}
             for i, (_, S) in enumerate(rows) for o in ("truth", "undecided", "pretraining")]
-    arms = {"truth": {"label": "closer to own truth", "color": "blue"},
+    arms = {"truth": {"label": "truth-like", "color": "blue"},
             "undecided": {"label": "undecided", "color": "grey"},
-            "pretraining": {"label": "closer to pretraining", "color": "vermillion"}}
+            "pretraining": {"label": "pretraining-like", "color": "vermillion"}}
     return {"kind": "stack", "out": f"analysis/extrap_explain/figs/mimic_share_{arm}", "records": recs, "arms": arms,
             "groups": [r for r, _ in rows], "xlim": [0, 1], "xlabel": r"$N_{\rm outcome}/N_{\rm group}$",
             "process": ARMS[arm][0], "process_loc": "upper right", "row_in": 0.45, "ncol": 1, "legend_pt": "min"}
@@ -410,7 +410,9 @@ def draw(a):
 # Main session 2026-12-08, after Joaquin found the D2 scatter "incomprehensible": a few held-out processes spanning
 # the outcomes, each shown as distributions: truth, the quantum-numbers network's zero-shot prediction and the
 # prediction's closest pretraining process (P_pred), along the observable where truth and P_pred differ most.
-EXAMPLES = [("loop", "v4_gg_zh_loop"), ("legs", "v4_epem_avevexzz"), ("interp", "dc_gs_svtvtx"), ("dan_new", "dc_ddx_zzz")]
+EXAMPLES = [("loop", "v4_gg_zh_loop"), ("legs", "v4_epem_avevexzz"), ("interp", "dc_gs_svtvtx"), ("dan_new", "dc_ddx_zzz"),
+            # cold read 2026-12-08: e-e+ -> gamma nu nu~ ZZ reads as neither copy nor no copy; the next clearest copies
+            ("loop", "v4_epem_ddxz_nlo"), ("loop", "v4_epem_ccxg_nlo"), ("dan_new", "dc_dux_wpwmwm"), ("interp", "dc_sxsx_gsxsx")]
 EX_ARM = "v4_qn"
 OBS = [r"$\sum m_f/\sqrt{s}$", r"$\ln y_{\min}$", r"$\ln t_{\min}$"]
 
@@ -481,12 +483,15 @@ def examples(a):
     probe on the observable where its truth and P_pred differ most"""
     from analysis.common.readers import site_python
     dst = os.path.join(HERE, "data", "mimic_examples.json")
-    if not os.path.exists(dst):
-        ds = {g: json.load(open(os.path.join(HERE, "data", f"mimic_measure_{g}.json"))) for g, _ in EXAMPLES}
-        pairs = [f"{p}:{ds[g]['probes'][p][EX_ARM]['P_pred']}" for g, p in EXAMPLES]
+    d = json.load(open(dst)) if os.path.exists(dst) else {"pairs": [], "profiles": {}}
+    ds = {g: json.load(open(os.path.join(HERE, "data", f"mimic_measure_{g}.json"))) for g, _ in EXAMPLES}
+    pairs = [f"{p}:{ds[g]['probes'][p][EX_ARM]['P_pred']}" for g, p in EXAMPLES]
+    new = [q for q in pairs if q.split(":")[0] not in d["profiles"]]
+    if new:   # only the probes not read yet (a CPU job: call again once it has ended)
         rd = ds[EXAMPLES[0][0]]["reads"][EX_ARM]
-        json.dump({"pairs": pairs, "profiles": site_python(EX_SRC, [rd] + pairs, "MIMICEX", job=True)}, open(dst, "w"))
-    d = json.load(open(dst))
+        d["profiles"].update(site_python(EX_SRC, [rd] + new, "MIMICEX", job=True))
+        json.dump(d, open(dst, "w"))
+    d["pairs"] = pairs
     for pair in d["pairs"]:
         pr, P = pair.split(":")
         r = d["profiles"][pr]
@@ -503,13 +508,16 @@ def examples(a):
                 recs.append({"arm": k, "x": o["x"][i], "y": y})
                 if k != "true":
                     recs.append({"arm": k, "x": o["x"][i], "y": y - (o["true"][i] - lev["true"]), "lower": True})
-        arms = {"true": {"label": "true", "color": "grey", "marker": None, "lw": 2.5},
-                "pred": {"label": "zero-shot prediction", "color": "blue", "marker": "o"},
-                "P": {"label": process_tex(P) + " true", "color": "vermillion", "marker": "s", "line": "--"}}
+        # cold read 2026-12-08: the prediction drawn on top (solid, filled), the pretraining process under it (dashed,
+        # open), so a copy reads as the blue line running along the orange one
+        arms = {"true": {"label": "true", "color": "grey", "marker": None, "lw": 2.5, "zorder": 1},
+                "P": {"label": process_tex(P) + " true", "color": "vermillion", "marker": "s", "line": "--",
+                      "open": True, "ms": 7, "zorder": 2},
+                "pred": {"label": "zero-shot prediction", "color": "blue", "marker": "o", "ms": 4, "zorder": 3}}
         sp = os.path.join(HERE, "figs", f"mimic_example_{pr}.spec.json")
         json.dump({"kind": "metric", "out": f"analysis/extrap_explain/figs/mimic_example_{pr}", "records": recs,
                    "arms": arms, "xlabel": OBS[j], "ylabel": r"$\delta = \langle\ln(|\mathcal{M}|^2 s^{n-2})\rangle - c$",
-                   "lower": {"ylabel": r"$\delta - \delta_{\rm true}$"}, "process": process_tex(pr), "room": True},
+                   "lower": {"ylabel": r"$\delta - \delta_{\rm true}$"}, "process": process_tex(pr), "process_loc": "lower left", "fit_top": True, "legend_pt": "min"},
                   open(sp, "w"), indent=1)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
         # the plotted gaps as one number each: rms over the probe's events of the level-removed difference of two curves
