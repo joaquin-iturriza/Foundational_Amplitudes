@@ -14,7 +14,8 @@ A reader writes the spec (data and labels, no matplotlib); this draws it. Spec k
             "density": true (kind "panels") draws an arm of many points as a 2D histogram (events per bin, log colour bar)
             under the lines
   process, process_loc   the process label and its corner;  legend   the legend's corner (default "upper left")
-kind "metric": records {arm, x, y, yerr? (a value, or [below, above])}; each arm's records sorted by x. Keys xlabel, ylabel, xscale, yscale
+kind "metric": records {arm, x, y, yerr? (a value, or [below, above]), lower?}; each arm's records sorted by x; records
+  with "lower": true go to a panel under the plot sharing x (key lower {ylabel, ylim?}, a dotted zero line). Keys xlabel, ylabel, xscale, yscale
   ("log"|"linear"|"symlog"; symlog for a curve crossing zero, e.g. a signed NLL; ylinthresh its linear band), cbar {label, colors, ticklabels} (a
   scanned parameter, one colour per value, as a colour bar; the arms use those colours), xlim, ylim ([lo, hi], null keeps a side), xticks (+ xticklabels), yticks (+ yticklabels), sci_y (scientific y ticks), hline {y, label},
   room (true: grow the y range until the legend clears the points, for a long legend), fit_top (true: the y top set so
@@ -109,6 +110,8 @@ def metric(ps, spec, recs):
     if spec.get("xspan"):   # a shaded x range named in the legend (e.g. the range the training events cover)
         s = spec["xspan"]
         ax.axvspan(s["lo"], s["hi"], color=ps.C.grey, alpha=0.2, lw=0, zorder=0, label=s.get("label"))._ps_background = True
+    low = [d for d in recs if d.get("lower")]
+    recs = [d for d in recs if not d.get("lower")]
     for arm, a in spec["arms"].items():
         r = sorted((d for d in recs if d["arm"] == arm), key=lambda d: d["x"])
         if not r:
@@ -147,6 +150,19 @@ def metric(ps, spec, recs):
         ax.set_yticklabels(spec.get("yticklabels") or [f"{t:g}" for t in spec["yticks"]])
     if spec.get("sci_y"):
         ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 0), useMathText=True)
+    if low:   # "lower": {ylabel, ylim?}: records with "lower": true in a panel under the plot sharing x (e.g. each arm
+        # against a reference arm), a dotted zero line
+        rx = ps.hist_ratio(ax)
+        for arm, a in spec["arms"].items():
+            r = sorted((d for d in low if d["arm"] == arm), key=lambda d: d["x"])
+            if r:
+                rx.plot([d["x"] for d in r], [d["y"] for d in r], **dict(_style(ps, a), label=None))
+        rx.axhline(0, color=ps.C.grey, ls=":", lw=1)
+        rx.set_ylabel(spec["lower"]["ylabel"])
+        if spec["lower"].get("ylim"):
+            rx.set_ylim(*spec["lower"]["ylim"])
+        rx.set_xlabel(ax.get_xlabel())
+        ax.set_xlabel("")
     if spare is not None:
         from matplotlib.lines import Line2D
         from matplotlib.patches import Rectangle

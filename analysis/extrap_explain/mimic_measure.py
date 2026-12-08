@@ -37,6 +37,8 @@ Positive control ('copy'): the second-closest candidate's other half of events a
     python analysis/extrap_explain/mimic_measure.py fetch   (local; a CC CPU job, call again) -> data/mimic_measure_<G>.json
     python analysis/extrap_explain/mimic_measure.py draw    (local) data/mimic_measure_<G>.json -> figs/mimic_measure_<G>
         (a tools/plot.py metric spec per group)
+    python analysis/extrap_explain/mimic_measure.py examples  (local; a CC CPU job, call again) -> data/mimic_examples.json,
+        figs/mimic_example_<probe> (truth, prediction and the prediction's closest pretraining process along one observable)
     python analysis/extrap_explain/mimic_measure.py selftest
 """
 import argparse, glob, json, os, subprocess, sys
@@ -405,6 +407,120 @@ def draw(a):
         subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
 
 
+# Main session 2026-12-08, after Joaquin found the D2 scatter "incomprehensible": a few held-out processes spanning
+# the outcomes, each shown as distributions: truth, the quantum-numbers network's zero-shot prediction and the
+# prediction's closest pretraining process (P_pred), along the observable where truth and P_pred differ most.
+EXAMPLES = [("loop", "v4_gg_zh_loop"), ("legs", "v4_epem_avevexzz"), ("interp", "dc_gs_svtvtx"), ("dan_new", "dc_ddx_zzz")]
+EX_ARM = "v4_qn"
+OBS = [r"$\sum m_f/\sqrt{s}$", r"$\ln y_{\min}$", r"$\ln t_{\min}$"]
+
+
+def ex_profiles(x, f, edges, nmin=NMIN):
+    """per observable j: per bin of edges[j] the event count, mean x_j and mean f (NaN under nmin events)"""
+    out = []
+    for j, e in enumerate(edges):
+        b = np.searchsorted(e, x[:, j])
+        c = np.bincount(b, minlength=len(e) + 1).astype(float)
+        mx = np.bincount(b, x[:, j], minlength=len(e) + 1) / np.maximum(c, 1)
+        mf = np.where(c >= nmin, np.bincount(b, f, minlength=len(e) + 1) / np.maximum(c, 1), np.nan)
+        out.append((c, mx, mf))
+    return out
+
+
+def examples_compute(reads_dir, pairs):
+    """on the site: for each probe:P, the profiles of f = ln(|M|^2 s^(n-2)) of the probe's truth and prediction (all its
+    read events) and of P's truth (its whole validation pool) in NBIN equal-population bins of the probe's own events
+    per observable, and each observable's level-removed squared distance between the truth and P (the D2 term)"""
+    from analysis.common.readers import find_pool
+    npz = {os.path.basename(f)[:-4]: f for f in glob.glob(os.path.join(reads_dir, "*", "*.npz")) if ".prev" not in f}
+    sq = dict(candidates(os.path.join(ROOT, "recipes/catalog_v4_train.yaml")))
+    out = {}
+    for pr, P in (q.split(":") for q in pairs):
+        z = np.load(npz[pr])
+        pool = str(z["pool"])
+        if not os.path.exists(pool):
+            pool = os.path.join(os.environ["DATA_DIR"], os.path.basename(pool))
+        mom, amp, npart = load_rows(pool, rows=np.asarray(z["pool_row"]))
+        x, s = kin(mom)
+        logF = np.asarray(z["logF"], np.float64) if len(z["logF"]) else np.zeros(len(x))
+        ft = dimless(np.asarray(z["t"], np.float64) - logF, s, npart)
+        fq = dimless(np.asarray(z["q"], np.float64) - logF, s, npart)
+        cm, ca, cn = load_rows(find_pool(P, sq[P], role="val"))
+        ok = ca > 0
+        cx, cs = kin(cm[ok])
+        fc = dimless(np.log(ca[ok]), cs, cn)
+        edges = [np.quantile(x[:, j], np.linspace(0, 1, NBIN + 1)[1:-1]) for j in range(x.shape[1])]
+        T, Q, C = (ex_profiles(xx, ff, edges) for xx, ff in ((x, ft), (x, fq), (cx, fc)))
+        rec = {"n_probe": len(x), "n_P": int(ok.sum()), "obs": []}
+        for j in range(x.shape[1]):
+            w = T[j][0] * np.isfinite(C[j][2]) * np.isfinite(T[j][2])
+            d = np.nan_to_num(T[j][2] - C[j][2])
+            d = d - (w * d).sum() / w.sum()
+            rec["obs"].append({"x": T[j][1].tolist(), "n": T[j][0].tolist(), "true": T[j][2].tolist(),
+                               "pred": Q[j][2].tolist(), "P": C[j][2].tolist(), "nP": C[j][0].tolist(),
+                               "d2_true_P": float((w * d * d).sum() / w.sum()), "share_P": float(w.sum() / len(x))})
+        out[pr] = rec
+    return out
+
+
+EX_SRC = r"""
+import json, sys
+from analysis.extrap_explain.mimic_measure import examples_compute
+print("MIMICEX " + json.dumps(examples_compute(sys.argv[1], sys.argv[2:])))
+"""
+
+
+def process_tex(name):
+    """$a b \\to c d ...$ from the process's PDG ids (mg5_pipeline_final.PROCESSES)"""
+    import mg5_pipeline_final as mg
+    from analysis.catalog_v4.muon_long import _TEX
+    tex = {**_TEX, 5: "b", 12: r"\nu_e", 14: r"\nu_\mu", 16: r"\nu_\tau", 15: r"\tau^-", -15: r"\tau^+"}
+    one = lambda i: tex[i] if i in tex else r"\bar " + tex[-i]
+    ids = mg.PROCESSES[name.removesuffix("_nlo")]["pdg_ids"]
+    loop = " (1-loop)" if name.endswith("_nlo") or name.endswith("_loop") else ""
+    return "$" + " ".join(map(one, ids[:2])) + r" \to " + " ".join(map(one, ids[2:])) + "$" + loop
+
+
+def examples(a):
+    """the example figures: fetch the profiles from CC (a CPU job: call again once it has ended), then one figure per
+    probe on the observable where its truth and P_pred differ most"""
+    from analysis.common.readers import site_python
+    dst = os.path.join(HERE, "data", "mimic_examples.json")
+    if not os.path.exists(dst):
+        ds = {g: json.load(open(os.path.join(HERE, "data", f"mimic_measure_{g}.json"))) for g, _ in EXAMPLES}
+        pairs = [f"{p}:{ds[g]['probes'][p][EX_ARM]['P_pred']}" for g, p in EXAMPLES]
+        rd = ds[EXAMPLES[0][0]]["reads"][EX_ARM]
+        json.dump({"pairs": pairs, "profiles": site_python(EX_SRC, [rd] + pairs, "MIMICEX", job=True)}, open(dst, "w"))
+    d = json.load(open(dst))
+    for pair in d["pairs"]:
+        pr, P = pair.split(":")
+        r = d["profiles"][pr]
+        j = int(np.argmax([o["d2_true_P"] for o in r["obs"]]))
+        o = r["obs"][j]
+        n = np.array(o["n"])
+        ok = np.isfinite(o["true"]) & np.isfinite(o["P"]) & (n >= NMIN)
+        w = n * ok
+        lev = {k: float(np.nansum(w * np.nan_to_num(o[k])) / w.sum()) for k in ("true", "pred", "P")}
+        recs = []
+        for k in ("true", "pred", "P"):
+            for i in np.flatnonzero(ok):
+                y = o[k][i] - lev[k]
+                recs.append({"arm": k, "x": o["x"][i], "y": y})
+                if k != "true":
+                    recs.append({"arm": k, "x": o["x"][i], "y": y - (o["true"][i] - lev["true"]), "lower": True})
+        arms = {"true": {"label": "true", "color": "grey", "marker": None, "lw": 2.5},
+                "pred": {"label": "zero-shot prediction", "color": "blue", "marker": "o"},
+                "P": {"label": process_tex(P) + " true", "color": "vermillion", "marker": "s", "line": "--"}}
+        sp = os.path.join(HERE, "figs", f"mimic_example_{pr}.spec.json")
+        json.dump({"kind": "metric", "out": f"analysis/extrap_explain/figs/mimic_example_{pr}", "records": recs,
+                   "arms": arms, "xlabel": OBS[j], "ylabel": r"$\delta = \langle\ln(|\mathcal{M}|^2 s^{n-2})\rangle - c$",
+                   "lower": {"ylabel": r"$\delta - \delta_{\rm true}$"}, "process": process_tex(pr), "room": True},
+                  open(sp, "w"), indent=1)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
+        print(pr, "P_pred", P, "observable", j, {k: round(v["d2_true_P"], 4) for k, v in zip("abc", r["obs"])},
+              "share of probe events in bins P fills", round(o["share_P"], 3))
+
+
 FETCH_SRC = r"""
 import json, os, sys
 out = {}
@@ -467,7 +583,7 @@ def selftest():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=("compute", "fetch", "draw", "selftest"))
+    ap.add_argument("mode", choices=("compute", "fetch", "draw", "examples", "selftest"))
     ap.add_argument("--group", choices=list(GROUP_LABEL))
     ap.add_argument("--reads", action="append", default=[])
     ap.add_argument("--probes", nargs="*", default=None, help="only these probes of the group (a timing run)")
@@ -475,4 +591,4 @@ if __name__ == "__main__":
     ap.add_argument("--nbin", type=int, default=NBIN, help="equal-population bins per observable (step 7)")
     a = ap.parse_args()
     NBIN = a.nbin
-    {"compute": compute, "fetch": fetch, "draw": draw, "selftest": lambda a: selftest()}[a.mode](a)
+    {"compute": compute, "fetch": fetch, "draw": draw, "examples": examples, "selftest": lambda a: selftest()}[a.mode](a)
