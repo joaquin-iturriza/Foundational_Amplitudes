@@ -41808,6 +41808,16 @@ entries:
     deferred:
       why: 'delivered: draft_1208_uuddg_v2.pdf sent to Joaquin with the TF32 removal stated in its caption and in the message'
       at: '2026-12-08T13:07:36+00:00'
+  - at: '2026-12-08T13:52:13+00:00'
+    text: '2026-12-08 Joaquin ''Fig 37 clips out of the page. The y lims of the ratio plots again make it impossible to read
+      anything.'': FA b0337a3c4 (repo-reviewer adba3d6820f8df70d PASS after FIX x2): ps.true_pred_hist ratio=''auto'' is an
+      asinh axis centred on 1 (linear within b/4, b = 90th pct of |pred/true-1| rounded 1/2/5), limits the data''s min/max
+      so no bin clipped; zero bins on a log axis fall back to asinh; explicit range cutting bins warns on save; tools/draft_figure.text_box
+      reads textwidth/textheight from a compiled stub (150 x 241.7 mm; old 250.5 lacked headsep). Draft e9e5139 (on 96da5eb''s
+      split of Fig 37 into fig:twoloop_kin/_b): redrawn ratio panels of the 8 two-loop kinematic panels, 2 uuddg kinematic
+      panels, example_dist (Fig 13); captions say ''axis linear near 1 and logarithmic further out, holding every bin''. paper_muon
+      not redrawn: its MSE variant fails ps.save layout (scatter y label outside canvas), outside the ratio fix. 97 pp, PDF
+      scratchpad draft_1208_ratio_asinh.pdf.'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
