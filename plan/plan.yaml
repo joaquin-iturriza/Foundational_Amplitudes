@@ -95514,8 +95514,6 @@ entries:
     2: 'send_check false refusals (Joaquin 16:43 ''I will tell you one last time to fix the hook''): worker aa50f4192ec5b3e58
       fixes non-figure files, pdf twins, batch captions, label guard sha1; replays today''s refusals; then send Joaquin the
       commit'
-    3: Restore the 76 sweep/sweep_config_ho2_*.yaml that sweep/gen_ho2.py ftu2 --dry-run rewrote (eval_subsample 10000 ->
-      'null') to HEAD; make gen_ho2.py honour --dry-run (write nothing), with a test
     4: submit_guard refuses an eval-only re-read carrying REREAD=<run id> because it checks the entry's latest design (a FIXed
       one) instead of the design the re-read run was launched under; make it accept REREAD when every named run belongs to
       a passed design, with a test replaying the kit_twoloop_data refusal of 2026-12-08 (FA-jeanzay-e078300a's resubmission)
@@ -95727,11 +95725,6 @@ entries:
       if:
       - 'all today''s valid refusals pass and the replay is clean: send Joaquin the commit'
       - 'a valid send still refuses: fix it before reporting'
-    3:
-      feeds: D903 work must not leave stray uncommitted configs that a sync or commit picks up
-      if:
-      - 'configs restored and the test shows --dry-run writes nothing: done'
-      - 'the generator at HEAD no longer reproduces its committed configs: report the diff to the kit_twoloop_data owner'
     4:
       feeds: 'CLAUDE.md: an eval-only re-read of a run under its passed design carries REREAD=<run id>'
       if:
