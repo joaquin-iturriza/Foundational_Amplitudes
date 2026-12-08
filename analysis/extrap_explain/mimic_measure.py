@@ -315,9 +315,13 @@ def spec(ds):
         for _, _, v in P:
             a = v[arm]
             r = {"panel": i, "arm": "res" if resolved(v, arm) else "unres", "x": a["D_pred_truth_rep"],
-                 "y": a["D_pred_Ppred_rep_bins"], "yerr": a["resolution"]}
+                 "y": a["D_pred_Ppred_rep_bins"]}
+            # no spread when none of the 10 closest has a finite replicate (their other halves miss a bin): the point
+            # stays, unresolved, without an error bar (one probe at 929f7af7f: v4_ddx_hssxz past the c30 cut, QN)
+            if np.isfinite(a["resolution"]):
+                r["yerr"] = a["resolution"]
             recs.append(r)
-            allv += [r["x"], r["y"] + r["yerr"], r["y"] - r["yerr"]]
+            allv += [r["x"], r["y"] + r.get("yerr", 0), r["y"] - r.get("yerr", 0)]
     v = np.array(allv)
     assert np.isfinite(v).all(), "an infinite D2 reached the figure"
     # log axes: the D2 span 5e-4 to ~4 and pile up at 0 on linear ones; the range from the plotted points themselves
