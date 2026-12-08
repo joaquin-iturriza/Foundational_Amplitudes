@@ -94689,12 +94689,10 @@ entries:
     answered_at: '2026-12-08T10:35:37.111000+00:00'
     decision: D888
   owner:
-    agent: addb2549e8f369ea6
+    agent: aadc2d461f43fd8cf
     state: working
-    since: '2026-12-07T14:56:59.366000+00:00'
-    state_at: '2026-12-08T14:02:22.187000+00:00'
-    context: 240005
-    context_at: '2026-12-08T14:03:08+00:00'
+    since: '2026-12-08T14:07:06+00:00'
+    state_at: '2026-12-08T14:07:06+00:00'
   step_why:
     2:
       feeds: which guards stop the failures without false refusals
