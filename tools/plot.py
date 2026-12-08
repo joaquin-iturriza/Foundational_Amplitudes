@@ -568,7 +568,7 @@ def bubble(ps, spec, recs):
     (colour value, with spec cbar), color (a plot_style.C name, without cbar; default grey), open (true: a ring),
     marker?}; keys panels [{label}], ncols (default 1: panels stacked one per row; 2: a grid read across), xlabel,
     ylabel, xscale, yscale, xlim, ylim, xticks (+ xticklabels), yticks, cbar {label, log, vmin, vmax} (optional: the
-    same colour bar beside each panel); legend keys [{label, s, open, marker?, color?}] in the first panel."""
+    same colour bar beside each panel); legend keys [{label, s, open, marker?, color?}] in panel legend_panel (default 0)."""
     import matplotlib as mpl
     P = spec["panels"]
     nc = spec.get("ncols", 1)
@@ -605,8 +605,8 @@ def bubble(ps, spec, recs):
     for k in spec.get("keys", []):
         c = getattr(ps.C, k.get("color", "grey"), k.get("color", "grey"))
         kw = ({"facecolors": "none", "edgecolors": c, "linewidths": 0.8} if k.get("open") else {"color": c, "linewidths": 0})
-        axs[0].scatter([], [], s=k["s"], marker=k.get("marker", "o"), label=k["label"], **kw)
-    return fig, axs[0], None
+        axs[spec.get("legend_panel", 0)].scatter([], [], s=k["s"], marker=k.get("marker", "o"), label=k["label"], **kw)
+    return fig, axs[spec.get("legend_panel", 0)], None
 
 
 KINDS["bubble"] = bubble

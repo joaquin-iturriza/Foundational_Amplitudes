@@ -204,7 +204,7 @@ def spec(R):
         "kind": "bubble", "out": "analysis/hp_defaults/figs/batch_choice", "ncols": 2,
         "panels": panels, "records": recs,
         "xlabel": r"$D_{\rm train}$", "ylabel": r"$B$", "xscale": "log", "yscale": "log",
-        "xlim": [60, 1.6e5], "ylim": [5, 1.2e5], "panel_loc": "lower right",
+        "xlim": [60, 1.6e5], "ylim": [5, 4e4], "panel_loc": "lower right", "legend_panel": 1,
         "keys": [{"label": "trial share 1/2", "s": AREA / 2, "open": True},
                  {"label": "win share 1/2", "s": AREA / 2}],
         "legend": "upper left",
