@@ -543,7 +543,39 @@ def scaling_read(a):
         json.dump({"parts": sorted(parts), "probes": {k: v for d in parts.values() for k, v in d["probes"].items()}},
                   open(dst, "w"))
     d = json.load(open(dst))
-    print(json.dumps(scaling_summary(d["probes"]), indent=1))
+    summ = scaling_summary(d["probes"])
+    print(json.dumps(summ, indent=1))
+    sp = os.path.join(HERE, "figs", "mimic_scaling_spread.spec.json")
+    json.dump(scaling_spec(d["probes"], summ), open(sp, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
+
+
+def scaling_spec(probes, summ):
+    """D890 stage A as a figure: per event fraction F the median over the fitted probes (bars: quartiles) of the
+    truth's half-to-half spread of D2 and of the noise D2(R1, R2), against the median events per probe half; the
+    median beta as N^-beta through the F = 1 median; the median gap of compute's ranking as the line the spread must
+    fall under"""
+    ok = [probes[p] for p in summ["per_probe"]]
+    recs = []
+    for F in sorted(ok[0]["F"], key=float):
+        n = float(np.median([r["F"][F]["n_fit_half"] for r in ok]))
+        for arm, key in (("spread", "resolution"), ("noise", "noise")):
+            v = np.array([r["F"][F][key] for r in ok])
+            q1, m, q3 = np.percentile(v[np.isfinite(v)], [25, 50, 75])
+            recs.append({"arm": arm, "x": n, "y": float(m), "yerr": [float(m - q1), float(q3 - m)]})
+    b = summ["median_beta"]
+    x1, y1 = max((r["x"], r["y"]) for r in recs if r["arm"] == "spread")
+    recs += [{"arm": "fit", "x": x, "y": y1 * (x / x1) ** -b} for x in (x1 / 8, x1 * 16)]
+    gap = float(np.median([r["compute"]["gap"] for r in ok if "compute" in r]))
+    recs += [{"arm": "gap", "x": x, "y": gap} for x in (x1 / 8, x1 * 16)]
+    return {"kind": "metric", "out": "analysis/extrap_explain/figs/mimic_scaling_spread", "records": recs,
+            "xscale": "log", "yscale": "log", "xlabel": r"$N_{\rm half}$", "ylabel": r"$D^2$",
+            "legend": "upper right",
+            "arms": {"noise": {"label": r"$D^2(\mathrm{true}_1, \mathrm{true}_2)$", "color": "grey", "marker": "s"},
+                     "spread": {"label": r"$\sigma_{D^2}$", "color": "blue", "marker": "o"},
+                     "fit": {"label": r"$\propto N_{\rm half}^{-%.2f}$" % b, "color": "blue", "marker": None,
+                             "line": ":"},
+                     "gap": {"label": r"$\Delta D^2$", "color": "vermillion", "marker": None, "line": "--"}}}
 
 
 def scaling_summary(probes):
