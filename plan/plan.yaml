@@ -75177,6 +75177,21 @@ entries:
       the NLL. Per-event mu and trained sigma (where the error sits, against sigma and y_min) come from the eval-only re-read
       FA-ccin2p3-8544794c (6 best checkpoints, CC interactive, 0.5 GPU-h; run dirs copied from Jean Zay). Arm B on hold (Joaquin
       2026-12-08).'
+  - at: '2026-12-08T15:36:29+00:00'
+    text: '2026-12-08. Step 36 read (zng_split_anatomy.py events/fig @29aa51bd7, data/zng_split_events.json, figs/zng_split_anatomy):
+      per-event Delta = ln(|M|^2_pred/|M|^2_true) and trained sigma of the six Z+1g slim saved models (mu at the best val
+      mu-MSE checkpoint, sigma after the sigma stage; read from each run''s sigma_stage/preds_*.npz on Jean Zay, the same
+      evaluation as the CC re-read FA-ccin2p3-8544794c: val MSE 1.1021e-7 equal in both). The high runs'' saved checkpoints
+      are 179k (lr 9.028e-3) and 175k (7.246e-3), where train is bad too (train mu-MSE 6.4e-8 / 8.0e-8 against 3-4e-10 for
+      the low runs at 2e5); only the best checkpoint is kept, so the 2e5 state (train 5.8e-10, val 5.9e-7) cannot be read
+      per event. At the saved checkpoints: val <Delta^2> 2.5e-9 / 3.3e-9 (high) against 2.9e-11..9.0e-11 (low), median |Delta|
+      2.2e-5 / 2.9e-5 against 0.9-1.1e-6 (20-30x); the excess is uniform over y_min (every decile 50-200x above the low runs;
+      the largest-y_min decile is the worst in all six), not in few events (top 1% of events carry 53-63% of the squared error
+      in the high runs, 83-96% in the low); sigma tracks it (mean pull^2 0.99-1.01 in all six, median sigma_Delta 2.3e-5 /
+      2.8e-5 against 1.3-1.6e-6), so the NLL sees it (-8.19 / -7.99 against -10.79..-10.99). Outcome: not the heteroscedastic
+      loss down-weighting few large-sigma events; the high runs'' selected models are uniformly worse on train and val alike.
+      Open: the logged val mu-MSE at the best step (1.79e-7) differs from the end-of-run evaluation of the same weights (1.10e-7),
+      not checked why.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
