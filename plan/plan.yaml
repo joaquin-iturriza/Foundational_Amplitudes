@@ -40137,6 +40137,9 @@ entries:
       sure we are still doing good there
     said_at: 2026-12-04T13:27
     at: '2026-12-04T13:28:48+00:00'
+  - text: Are they about the two loops? if no, then they don't
+    said_at: 2026-12-08T13:58
+    at: '2026-12-08T14:09:19+00:00'
   setup:
     lines:
     - text: Earlier (Maitre) KIT models = the three packaged protocol-A runs runs/kit/kit_A_ee_{uug_me2,uugg_me2,tt_virt_finite}_n100000_t1831_hpo_asym_cont
