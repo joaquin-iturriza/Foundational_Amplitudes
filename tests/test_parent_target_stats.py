@@ -220,9 +220,13 @@ def test_target_switch_vbsu_declared_only():
     chk(vb_stats, su, {"target_switch": "vbsu"}, False)   # V/B parent: declared
     chk(su_stats, su, {"target_switch": None}, False)     # same target
     chk(su_stats, su, None, False)                        # not a fine-tune (resume, scoring)
+    u2 = {"target_over_born": True, "target_loop_subtract": "U2"}
+    chk(r_stats, u2, {"target_switch": "vbsu"}, False)    # two-loop U2 (kit_twoloop_data step 16): R parent
+    chk(vb_stats, u2, {"target_switch": "vbsu"}, False)   # V/B parent
     for stats, cfg, ft in ((r_stats, su, {"target_switch": None}), (r_stats, su, {"target_switch": "vb"}),
                            (r_stats, su, None), (su_stats, {"target_over_born": True}, {"target_switch": "vbsu"}),
-                           (r_stats, {"target_over_born": True, "target_loop_subtract": "line"}, {"target_switch": "vbsu"})):
+                           (r_stats, {"target_over_born": True, "target_loop_subtract": "line"}, {"target_switch": "vbsu"}),
+                           (vb_stats, u2, {"target_switch": None}), (su_stats, u2, {"target_switch": "vbsu"})):
         try:
             chk(stats, cfg, ft, False)
             raise RuntimeError(f"accepted {stats} -> {cfg} with {ft}")

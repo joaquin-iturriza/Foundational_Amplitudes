@@ -273,7 +273,7 @@ def check_frozen_target_over_born(stats, data_cfg, ft, own):
     """The V/B target (data.target_over_born) must match the one the frozen stats were fitted on, unless the fine-tune
     refits its target (own) or declares the switch: fine_tune.target_switch=vb fine-tunes a parent fitted on R onto V/B
     under the parent's standardization (D748, D746), fine_tune.target_switch=vbsu onto V/B - U (data.target_over_born,
-    data.target_loop_subtract=U) from a parent without the subtraction (kit_benchmark step 33); any other mismatch is refused."""
+    data.target_loop_subtract=U, or U2: kit_twoloop_data step 16) from a parent without the subtraction (kit_benchmark step 33); any other mismatch is refused."""
     _vb_stats = bool(stats.get("target_over_born", False))
     _vb_cfg = bool(data_cfg.get("target_over_born", False))
     switch = str(ft.get("target_switch", None)) if ft is not None else "None"
@@ -300,9 +300,9 @@ def check_frozen_target_over_born(stats, data_cfg, ft, own):
                                                f"this run sets {_k_cfg} (a fine-tune onto V/B/K declares "
                                                f"fine_tune.target_switch=vbk)")
     _subs, _subc = stats.get("target_loop_subtract", None), data_cfg.get("target_loop_subtract", None)
-    assert _subs == _subc or (switch == "vbsu" and _subs is None and _subc == "U"), (
+    assert _subs == _subc or (switch == "vbsu" and _subs is None and _subc in ("U", "U2")), (
         f"frozen data stats were fitted with target_loop_subtract={_subs}, this run sets {_subc}"
-        + " (a fine-tune onto V/B - U from a parent without it declares fine_tune.target_switch=vbsu)")
+        + " (a fine-tune onto V/B - U or V/B - U2 from a parent without it declares fine_tune.target_switch=vbsu)")
     if own or _vb_stats == _vb_cfg or (switch in ("vb", "vbk", "vbsu") and _vb_cfg and not _vb_stats):
         return
     raise AssertionError(f"frozen data stats were fitted with target_over_born={_vb_stats}, this run sets {_vb_cfg}"
