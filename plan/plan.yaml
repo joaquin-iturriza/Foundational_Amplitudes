@@ -94995,6 +94995,18 @@ entries:
       hpdefaults (77d315161). Caveat on D686: in both catalog_v4 Muon pretraining searches (17056 and 68224 steps) the best
       lr is at the window''s top edge, 3.3x and 2.8x the AdamW law (lower bounds), so the law window at 68224 steps, [4.3e-4,
       3.9e-3], puts 3.65e-3 at its top edge; the 1.16 agreement rests only on the 4264-step catalog_v3 search.'
+  - at: '2026-12-08T15:17:26+00:00'
+    text: '2026-12-08 (943209eac, analysis/hp_defaults/batch_choice.py, data/batch_choice.json uncommitted: holds two-loop
+      KIT-derived values, D808 guard): the batch-searching searches. 402 finished (201 scratch, 201 fine-tune; 31 unfinished,
+      5 int_log ranges skipped), all drive.py; site dirs hold none (CC scan 2026-12-08; JZ 1228 sweep_config.yaml read, 0
+      search batch; lxplus no sweep written since 2026-11-30). (a) Every offered batch was tried in 30% of searches (scratch
+      0.31, fine-tune 0.30); the most-tried batch holds a median 0.75 of a search''s trials. (b) The smallest offered batch
+      wins 99/201 scratch, 112/201 fine-tune, against 81.8 and 92.6 expected if the best trial were any trial (p 1.5e-4, <5e-5);
+      clearest at D_train 100 (73%, 95%); at 3162-10000 the winner spreads over the ranks. (c) 30 twin searches at 8000 and
+      16000 steps (same process, arm, D_train): 8 with the same winner, 6 differing >=16x; mean log10 B*(16000)/B*(8000) -0.12
+      [-0.38, 0.16], so neither a fixed batch (0) nor fixed epochs (-0.30) is excluded. The pooled fit log10 B* on log10 D
+      and log10 t: scratch t slope -1.32 [-2.03, -0.57], fine-tune -0.57 [-1.20, 0.06], but t is tied to D by design and the
+      offered set scales with D.'
   step_why:
     3:
       feeds: 'D658/D685: the lr defaults still open after D685'
