@@ -31701,6 +31701,16 @@ entries:
       the protB spec of the same process and family; points unchanged (data.json identical, send_check --changes: none moved);
       priors backups/kit_figs_prev_bandlabel/; captions scratchpad capband_*.txt (check_caption OK 13/13). reply_deck/slide5_tt_coulomb
       keeps ''training range'': there it is the beta > 0.2 training cut of the fair-NLO setup, another quantity.'
+  - at: '2026-12-08T03:17:36+00:00'
+    text: '2026-12-08 (owner a983b2026e13f3a9f) step 27 READ: kit_zoom collect ccj_c11bf82a7f16 -> rerun_final/kit_zoom_final_ttvirt_vb_B.json;
+      versus (tag finaltt_looprB, ref V/B-U +hard) -> finaltt_looprB_vb_vs.log; threshold and Sudakov figures redrawn with
+      V/B +hard / V/B bulk added (old series unchanged: send_check --changes lists only the two added). Median |ln(V_pred/V_true)|
+      core / deepest threshold beta 1.3e-4 / Sudakov 44.7 TeV: V/B +hard 6.30e-5 / 5.50 / 1.49, V/B bulk 4.78e-5 / 7.46 /
+      1.62 (R_B threshold 0.74, Sudakov 0.92: level within 4.24 and 3.35; core 1.32: cost beyond 1.23 and 1.18). V/B against
+      V/B-U, +hard: core 2.0x, threshold 9.4e6x, Sudakov 940x worse (beyond 4.24). Hard points do not lift V/B in either limit;
+      V/B-U stays the better target in protocol B as in A. plot_style canvas check skipped alpha-0 margin marks @8c82e54b4
+      (legend_cell figures failed to save after 06e088cfe). Captions scratchpad cap27_*.txt (check_caption OK). V/B-U series
+      wait on the truth audit (kit_predict --audit-truth @177d08c9f, 7 CPU jobs).'
   step_waits:
     '27': analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_vb_B.json (kit_zoom collect ccj_c11bf82a7f16 on jeanzay,
       job 1437765 PENDING; read by repeating the collect call)
