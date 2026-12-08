@@ -17,7 +17,7 @@ import glob, hashlib, json, os, re, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scratch_read import OUT, PROC, YLAB, _centre, _draw, measure   # noqa: E402
+from scratch_read import HARD, HARD_PLAIN, OUT, PROC, YLAB, _centre, _draw, measure   # noqa: E402
 
 U2OUT = os.path.join(OUT, "u2")
 ARMS = {"scr": {"label": r"trained on $V_2/B$", "color": "grey", "marker": "o", "key": True},
@@ -94,7 +94,8 @@ def compare(procs, key="med_abs_ln"):
 def hard(procs):
     C = cells([os.path.join(OUT, "hard", "hard.jsonl"), os.path.join(U2OUT, "hard.jsonl")], "HARDREAD", "strata")
     recs, facts = [], {}
-    for i, proc in enumerate(procs):
+    pans = [h for h in HARD if h[0] in procs]   # (process, stratum prefix, x label): t t~ one panel, u u~ g g four
+    for proc in procs:
         Ds = sorted({k[2] for k in C if k[0] == proc and k[1] == "scrU2"})
         sts = sorted({st for k, v in C.items() if k[0] == proc and k[1] == "scrU2" for st in v})
         for st in sts:
@@ -107,6 +108,7 @@ def hard(procs):
                 y = np.array([C[(proc, arm, Ds[-1], s)][st]["med_abs_ln"] for s in (42, 43, 44)
                               if (proc, arm, Ds[-1], s) in C])
                 med = float(np.median(y))
+                i = next(j for j, (q, pre, _) in enumerate(pans) if q == proc and st.startswith(pre))
                 recs.append({"panel": i, "arm": arm, "x": _centre(st), "y": med, "yerr": [med - y.min(), y.max() - med]})
         n = {st: C[(proc, "scrU2", Ds[-1], 42)][st]["n"] for st in sts}
         facts[proc] = {"D": Ds[-1], "strata": n}
@@ -115,15 +117,16 @@ def hard(procs):
     spec = {"kind": "panels", "out": base, "records": recs, "xscale": "log", "yscale": "log", "ncols": 2,
             "legend": "upper left", "legend_panel": 0, "ylabel": YLAB["med_abs_ln"], "panel_loc": "lower right",
             "arms": {a: dict(st, line="") for a, st in ARMS.items()},
-            "panels": [{"label": lab[p], "xlabel": r"$\beta=\sqrt{1-4m_t^2/s}$"} for p in procs]}
+            "panels": [{"label": lab[p], "xlabel": xl} for p, _, xl in pans]}
     per = "; ".join(f"{PLAIN[p]} at D_train = {f['D']}: " + ", ".join(f"{st} ({k} points)" for st, k in f["strata"].items())
                     for p, f in facts.items())
     _draw(spec, base, "med_i|ln(|M|^2_pred,i/|M|^2_true,i)| over each of KIT's hard_test strata, not the bulk test set, "
-          "against beta = sqrt(1-4m_t^2/s), at the largest D_train, one panel per process (" + per + "). Each stratum "
-          "sits at the geometric centre of its beta bin (or its one value); every stratum lies outside the training "
+          "against the stratum's singular variable at the largest D_train, panels row by row: " + "; ".join(
+              f"{PLAIN[p]} against {HARD_PLAIN[pre]}" for p, pre, _ in pans) + " (" + per + "). Each stratum "
+          "sits at the geometric centre of its bin (or its one value); every stratum lies outside the training "
           "rows. Each marker is the median over seeds 42, 43, 44 of the 8-trial search's best hyperparameters, its bar "
           "the seeds' [min, max]. |M|^2 is KIT's two-loop target V_2 (its ratio V_2/B times the Born B); both arms are "
-          "scored on it, the V_2/B - U_2 arm with U_2 added back. " + LEGEND)
+          "scored on it, the V_2/B - U_2 arm with U_2 added back. " + legend(procs))
 
 
 PLAIN = {"ggtt": "g g -> t t~", "qqtt": "q q~ -> t t~", "uugg": "e+e- -> u u~ g g (leading colour)"}
@@ -141,12 +144,18 @@ def caption(procs, facts, key):
             f"the median over seeds {', '.join(map(str, seeds))} of the 8-trial search's best hyperparameters, the bar "
             f"spans the smallest to the largest seed; same rows, steps and search space in both arms; seed 42 of "
             f"\"trained on V_2/B\" ran with TF32 on, every other run with it off. Each panel has its own y range. "
-            + LEGEND)
+            + legend(procs))
 
 
-LEGEND = ("Legend: \"trained on V_2/B\" = from scratch on the two-loop target over the Born; \"trained on V_2/B-U_2\" "
-          "= from scratch on it minus U_2, the closed-form two-loop threshold logarithms of the t t~ finite remainder "
-          "(loop_factor.u2_tt).")
+U2_TEXT = {"tt": "the closed-form two-loop threshold logarithms of the t t~ finite remainder (loop_factor.u2_tt)",
+           "uugg": "H_1^2/2 plus the leading-colour soft and collinear two-loop logarithms (loop_factor.u2_uugg); for "
+                   "u u~ g g V_2/B is KIT's two-loop hard function H_2"}
+
+
+def legend(procs):
+    return ("Legend: \"trained on V_2/B\" = from scratch on the two-loop target over the Born; \"trained on V_2/B-U_2\" "
+            "= from scratch on it minus U_2, " + "; ".join(U2_TEXT[k] for k in dict.fromkeys("uugg" if p == "uugg" else "tt"
+                                                                                    for p in procs)) + ".")
 
 
 if __name__ == "__main__":
