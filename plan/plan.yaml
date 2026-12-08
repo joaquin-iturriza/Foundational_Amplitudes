@@ -82365,7 +82365,7 @@ entries:
       docs/results.tex for L22, tf32off, parent_seed_factor, parent seed, retrained parent, tf32 (sec:tf32-a100, sec:tf32-eval
       only, cited).'
   step_waits:
-    '31': a2596419f9fe1e051
+    '31': FA-jeanzay-e98d5276
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -84298,7 +84298,7 @@ entries:
     '30': '2026-12-08T05:29:01+00:00'
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
-    '31': '2026-12-08T06:27:41+00:00'
+    '31': '2026-12-08T14:36:26+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
