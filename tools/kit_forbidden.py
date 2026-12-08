@@ -144,7 +144,7 @@ def generic_ok():
     if not vals:
         return set()
     try:
-        bad = set(load() or ()) | {l.strip() for l in open(os.path.join(DIR, "leaked_values.txt"))} | sizes() | _rounded(_cand(), lo=1)
+        bad = set(load() or ()) | {l.strip() for l in open(os.path.join(DIR, "leaked_values.txt"))} | sizes() | _rounded(_cand(), lo=2)
     except (OSError, ValueError):
         return set()   # the KIT sources cannot be read: nothing is certain, nothing is exempted
     return {v for v in vals if v not in bad and ("%g" % float(v)) not in bad}

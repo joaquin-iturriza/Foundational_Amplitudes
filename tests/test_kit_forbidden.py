@@ -212,15 +212,16 @@ def test_generic_tolerances_need_a_reviewed_entry():
     old = (kf.GENERIC, kf.DIR, kf._cand)
     d = tempfile.mkdtemp()
     open(os.path.join(d, "leaked_values.txt"), "w").write("")
-    kf.DIR, kf._cand = d, lambda: [(0.3712345678, "x")]
+    kf.DIR, kf._cand = d, lambda: [(0.3712345678, "x"), (0.5123456789, "x"), (1.2345e-5, "x"), (1.2345e-12, "x")]   # 1-digit roundings: 0.5, 1e-5, 1e-12
     try:
         kf.GENERIC = os.path.join(d, "none")                       # no list: all refused
         assert all(kf.unsourced(fn, l) for l in lines)
         kf.GENERIC = os.path.join(d, "g.reviewed")
         open(kf.GENERIC, "w").write("# v\twhy\treviewer\tdate\n1e-5\trow match\trev\t2026-12-08\n1e-12\tlog floor\trev\t2026-12-08\n"
-                                    "0.5\talpha\trev\t2026-12-08\n0.37\tx\trev\t2026-12-08\n1e-6\tno reviewer\t\t\n")
+                                    "0.5\talpha\trev\t2026-12-08\n0.37\tx\trev\t2026-12-08\n0.51\tx\trev\t2026-12-08\n1e-6\tno reviewer\t\t\n")
         assert [bool(kf.unsourced(fn, l)) for l in lines] == [False, False, False, True]   # 0.37 rounds a KIT value
         assert kf.unsourced(fn, "x = 1e-6") and kf.unsourced(fn, "x = 0.25")                # incomplete / unlisted entry
+        assert kf.unsourced(fn, "x = 0.51")                                                  # a listed 2-digit rounding of a KIT value
     finally:
         kf.GENERIC, kf.DIR, kf._cand = old
 
