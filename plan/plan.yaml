@@ -90776,7 +90776,7 @@ entries:
     - FA-lxplus-7bcc1847
     - FA-lxplus-8c83af85
     - FA-lxplus-f5e99b56
-    commit: 1f568230c
+    commit: 38f2076a9
     paths:
     - analysis/catalog_daniel/data/factorised_2to4.json
     - analysis/extrap_explain/copy_collect.py
@@ -90785,6 +90785,7 @@ entries:
     - analysis/extrap_explain/data/copy_test.json
     - analysis/extrap_explain/data/cpu_census.json
     - analysis/extrap_explain/data/legs_test.json
+    - analysis/extrap_explain/data/mimic_examples.json
     - analysis/extrap_explain/figs/cap_copy_kin_dc_gg_ttxh_at_dc_uux_ttxh.txt
     - analysis/extrap_explain/figs/cap_mimic_kin_d4_gdx_dxaa_a.txt
     - analysis/extrap_explain/figs/copy_shape_errors.png
