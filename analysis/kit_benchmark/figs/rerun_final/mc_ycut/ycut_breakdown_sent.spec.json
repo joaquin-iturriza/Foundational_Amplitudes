@@ -131,13 +131,13 @@
  ],
  "arms": {
   "m": {
-   "label": "our MadEvent sample",
+   "label": "network on our MadEvent sample",
    "color": "orange",
    "marker": "D",
    "line": ""
   },
   "k": {
-   "label": "KIT's numbers",
+   "label": "KIT's numbers ($c$, $s$: their range)",
    "color": "orange",
    "marker": "D",
    "open": true,
@@ -169,15 +169,15 @@
  "xlabel": "unresolved pairs ($s_{ij}/s<0.01$)",
  "ylabel": "$\\hat\\sigma_c/\\sigma_c$",
  "lower": {
-  "ylabel": "$\\frac{\\sigma_c}{\\sigma}\\left(\\frac{\\hat\\sigma_c}{\\sigma_c}-1\\right)$",
+  "ylabel": "$(\\sigma_c/\\sigma)(\\hat\\sigma_c/\\sigma_c-1)$",
   "ylim": [
    -0.19,
    0.02
   ]
  },
  "process": "$e^+e^-\\to u\\bar ugg$",
- "process_loc": "upper right",
- "legend": "lower left",
+ "process_loc": "upper left",
+ "legend": "upper right",
  "hline": {
   "y": 1,
   "label": null
@@ -188,6 +188,6 @@
  ],
  "ylim": [
   0,
-  1.35
+  1.6
  ]
 }
