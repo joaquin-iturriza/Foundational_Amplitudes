@@ -93222,6 +93222,19 @@ entries:
     sources: 'D890 ''go ahead'' (more events to sharpen the measure); D877 (the measure); spread <- the measured replicate
       spread (step 3 definition); beta interval above 0 <- the measured bootstrap spread of the median beta; budget <- CLAUDE.md
       GPU budget (30 GPU-h): CPU only, 0 GPU-h'
+    passed_at: '2026-12-08T14:54:02+00:00'
+    reviewer: 'Re-check after the 2026-12-08 FIX, design 14:53, code 6e523646c: (1) scaling now writes a ''compute'' record
+      per probe, computed with compute''s own rules (R1 bins with >= NMIN events, candidates >= NMIN, same split, halves,
+      edges and probe slices). test_mimic_measure checks it against compute''s reweighted P_true, replicate and resolution
+      (to within 1e-12). The readout reports how many probes have the same closest process under the fixed-bin variant at
+      F = 1 and under compute, and the resolved count under both. N_need takes its gap and spread from compute''s measure
+      and its beta from the variant, a stated assumption that stage B''s own design re-checks. (2) The 14:16 quote is gone
+      from the sources. (A) reports plain and reweighted counts side by side with the edge-bin evidence (+1.66 against 0.10,
+      -3.99 against 1.08), and step 3''s counts are replaced only after Joaquin replies. (3) The command passes both arms''
+      reads, and the time per probe is read from the first part''s log. The measure responds (check 2): an O(1) first-bin
+      term against gaps of 0.011-0.026. Spread (check 3): one subsample seed over 223 probes, with a bootstrap interval of
+      the median beta. selftest OK and 3 tests pass locally. Check 5 searched ''mimic'', ''closest process'', ''closest pretraining'',
+      ''reweight'' in docs/results.tex, the plan''s dead ends (steps 4-7) and site decisions (D632, D877, D890).'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
