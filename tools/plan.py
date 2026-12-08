@@ -3866,13 +3866,13 @@ def ask_settled(ask, eid):
     return ""
 
 
-KIT_ASK = re.compile(r"(?=.*\b(KIT|two-?loop|benchmark)\b)(?=.*\b(public|publicly|confidential\w*|private|leak\w*)\b)", re.I | re.S)
+KIT_ASK = re.compile(r"(?=.*\b(KIT|two-?loop|benchmark)\b)(?=.*\b(may|can|could|allowed|should|whether|do|does|are|is)\b[^.?]*\b(public\w*|cite\w*|confidential\w*)\b)", re.I | re.S)
 
 
 def ask_kit_public(ask):
     """Why a question on whether KIT two-loop data, numbers, sizes or splits may be public is refused: D901/D903 settle it."""
     ds = [d for d in ("D901", "D903") if (dd := decision(d)) and dd.get("in_force")]
-    if ds and KIT_ASK.search(ask):
+    if ds and not ask.lstrip().startswith("Permission classifier refusal:") and KIT_ASK.search(ask):
         return "%s forbid KIT two-loop numbers in any public file; nothing of them goes public: act on it, never ask" % "/".join(ds)
     return ""
 

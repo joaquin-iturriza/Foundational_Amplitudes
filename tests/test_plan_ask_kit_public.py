@@ -19,3 +19,11 @@ def test_other_ask_and_no_decision(monkeypatch):
     assert not plan.ask_kit_public("Scope: whether the Muon default applies to the lloca sweep")
     monkeypatch.setattr(plan, "decision", lambda d: None)
     assert not plan.ask_kit_public(ASK)
+
+
+def test_classifier_refusal_ask_passes(monkeypatch):
+    monkeypatch.setattr(plan, "decision", lambda d: {"in_force": True})
+    a = ("Permission classifier refusal: the safety classifier refused letting tools/kit_forbidden.py skip its rounding "
+         "test for constants a reviewer listed as generic (0.5, 1e-5 in seed_read.py); listed constants equal to a KIT "
+         "value, a leaked value or a size would still be refused. Do you allow that change?")
+    assert not plan.ask_kit_public(a)
