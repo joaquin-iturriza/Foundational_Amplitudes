@@ -29178,8 +29178,8 @@ entries:
     state: stopped
     since: '2026-12-08T04:40:27+00:00'
     state_at: '2026-12-08T05:40:04.806000+00:00'
-    context: 192591
-    context_at: '2026-12-08T05:50:14+00:00'
+    context: 204081
+    context_at: '2026-12-08T14:03:47+00:00'
   findings:
   - at: '2026-11-10T03:33:04+00:00'
     text: 'Data: KIT package (888 MB tar, 2.7 GB with the tar) on CC at $DATA_DIR/kit_hardps/hardps_benchmark (fetched by
