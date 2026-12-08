@@ -82870,6 +82870,19 @@ entries:
       1/1, the 5 scratch runs (scrvbsrch d4..d8 trial_1271/1317/0904/0394/0565_rerunmse) trained 0/1: those scratch MSE cells
       are not read (design: a 0/1 run is not read); they were reruns of the old (0/1) search bests, so a repair reruns D831
       on the propsrch bests.'
+  - at: '2026-12-08T01:40:05+00:00'
+    text: '2026-12-08 ~03:00 CET (owner ac92b7e0646839bef), step 35 done: E22621 FA-jeanzay-a6fc8995 (eval_delta of the ten
+      propsrch seed-42 bests) logged ''built propagator masks for 1/1'' 10/10 and EVAL_DELTA_DONE 10/10. Collected by a Jean
+      Zay login read (transfer_read.py collect with new LTR_JOB=0 switch @082ca8e89, 10 tags, 24 s; the prepost CPU-job route
+      sat on Priority and was cancelled, jobs 1464578/1464627). Redrawn: uuddg_read.py nll5_s42 propsrch (15 figures figs_uuddg/uuddg_nll5s42_{delta,kin_x_g,kin_dR_g}_d{4..8},
+      sent version kept as _v1); numbers uuddg_read.py nll5_s42_numbers @15936ec4a -> data/uuddg_nll5s42.json. Test median
+      |ln(|V_pred|/|V_true|)| seed 42, scratch / fine-tuned at 10^2..10^4: 0.517/0.539, 0.414/0.364, 0.0754/0.0989, 0.0280/0.0213,
+      0.0070/0.0070 (sent, no input: 0.556/0.657, 0.393/0.288, 0.0883/0.0834, 0.0277/0.0248, 0.0068/0.0068). Kinematics, median
+      over 30 bins of |ln(pred/true sum|V|)| in E_g/sqrt(s_hat): scratch 0.764/1.067/0.031/0.006/0.003, fine-tuned 0.416/0.176/0.056/0.007/0.003;
+      in min DeltaR(g,q): scratch 0.354/0.590/0.025/0.011/0.004, fine-tuned 0.136/0.110/0.067/0.007/0.005: at 10^2-10^2.5
+      the scratch sum|V| sits 0.3-0.6x the truth in every bin, the fine-tune closer, while the per-event median |Delta| is
+      level. Also: uuddg_read.tag MSE arms repointed to <propsrch best>_rerunmse, pairs and _mse figures on the propsrch NLL
+      cells, old _mse figures kept as _v1 (d8dbde8f9), ready for step 34''s read.'
   handoff:
     state: '2026-12-07 ~23:25 CET (owner ad22afd488ffd8b80). (1) Step 31 (step-0 mismatch) CLOSED: masked zero-shot FA-ccin2p3-fd99d5f0
       log:29 masks 1/1, log:210 val_loss_rebuilt 2.4462732 = trial_0956''s logged 2.446273. (2) Masked re-read of the D837
