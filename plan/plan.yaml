@@ -64973,9 +64973,9 @@ entries:
         with the figure'
   owner:
     agent: a395a2b4328a85cdc
-    state: working
+    state: stopped
     since: '2026-12-07T16:46:51+00:00'
-    state_at: '2026-12-08T14:39:24.940000+00:00'
+    state_at: '2026-12-08T14:51:12.488000+00:00'
     context: 226652
     context_at: '2026-12-08T14:48:22+00:00'
   designs:
@@ -85436,7 +85436,7 @@ entries:
     agent: a3484fd6d5b52334e
     state: working
     since: '2026-12-08T14:03:40+00:00'
-    state_at: '2026-12-08T14:40:19.399000+00:00'
+    state_at: '2026-12-08T14:48:06.138000+00:00'
     context: 198260
     context_at: '2026-12-08T14:51:06+00:00'
   findings:
@@ -95368,7 +95368,7 @@ entries:
     agent: ad461eff8c489de26
     state: working
     since: '2026-12-08T14:19:57+00:00'
-    state_at: '2026-12-08T14:39:17.848000+00:00'
+    state_at: '2026-12-08T14:50:54.401000+00:00'
     context: 252308
     context_at: '2026-12-08T14:48:56+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
