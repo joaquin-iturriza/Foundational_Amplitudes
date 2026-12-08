@@ -28689,6 +28689,9 @@ entries:
       src lines, analysis json commit fields, sweep configs, recipes, worktrees, retired branches, main, site checkouts),
       verify tree, test suite, references; plan incl. running-job safety; GitHub Support purge request draft; no push; part
       3 waits on Joaquin''s confirm'
+    31: 'D903 launch-path check under the 16:56 passed design: read (a) pool check ccj_15092b98193a (site run --job again,
+      same command; pass = POOLCHECK True) and (b) smoke FA-ccin2p3-469220bb (site logs; rc 0, SMOKE_EXIT 0, RUN_DONE); record
+      only rc/markers (D901/D903)'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -40280,6 +40283,11 @@ entries:
       if:
       - 'dry run verifies: plan to Joaquin for confirm'
       - 'a reference does not resolve: fix the mapping tool, rerun'
+    31:
+      feeds: 'D903: the ho2 recipes keep no two-loop file size in git and still launch'
+      if:
+      - 'both pass: the ho2 searches and reruns may launch on the symbolic recipes; report to kit_twoloop_data'
+      - 'either fails: fix the line its traceback names, rerun both checks before any ho2 run'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
