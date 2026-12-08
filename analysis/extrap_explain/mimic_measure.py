@@ -696,9 +696,9 @@ def share_spec(ds, arm):
     rows = [(GROUP_LABEL[g], [v for gg, _, v in P if gg == g]) for g in G] + [("all", [v for _, _, v in P])]
     recs = [{"arm": o, "group": i, "y": sum(outcome(v, arm) == o for v in S) / len(S)}
             for i, (_, S) in enumerate(rows) for o in ("truth", "undecided", "pretraining")]
-    arms = {"truth": {"label": "truth-like", "color": "blue"},
-            "undecided": {"label": "undecided", "color": "grey"},
-            "pretraining": {"label": "pretraining-like", "color": "vermillion"}}
+    arms = {"truth": {"label": "closer to own truth", "color": "blue"},
+            "undecided": {"label": "not resolved", "color": "grey"},
+            "pretraining": {"label": "closer to a pretraining process", "color": "vermillion"}}
     return {"kind": "stack", "out": f"analysis/extrap_explain/figs/mimic_share_{arm}", "records": recs, "arms": arms,
             "groups": [r for r, _ in rows], "xlim": [0, 1], "xlabel": r"$N_{\rm outcome}/N_{\rm group}$",
             "process": ARMS[arm][0], "process_loc": "upper right", "row_in": 0.45, "ncol": 1, "legend_pt": "min"}
@@ -716,8 +716,7 @@ def share_both_spec():
     sp.pop("process")
     return dict(sp, records=recs, out="analysis/extrap_explain/figs/mimic_share_both",
                 panels=[{"label": ARMS[a][0]} for a in ARMS],
-                sets=[{"label": "pretraining as generated"},
-                      {"label": "pretraining reweighted\nto held-out kinematics", "hatch": "///"}])
+                sets=[{"label": "as generated"}, {"label": "reweighted", "hatch": "///"}])
 
 
 def draw(a):
