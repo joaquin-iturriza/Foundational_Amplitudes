@@ -82468,6 +82468,25 @@ entries:
     sources: band <- measured 3-seed max/min (uuddg_read.py); two parents <- Joaquin '(b) at low priority' 2026-12-08; low
       priority <- D886; 3 seeds <- Joaquin 2026-12-04; fixed HPs, no search <- Joaquin 'Why would you run the entire search
       again???'; budget ~15.4 GPU-h <- D844 100 GPU-h and option (b)'s ~26 GPU-h
+    fix_at: '2026-12-08T14:51:57+00:00'
+    fix: 'Earlier four points fixed (time per GPU model and 6 h limit, Jean Zay quota 211G/5T and 24.7k inodes free, key-by-key
+      diff against L22''s config.yaml in compose31.out matches the sweep config @3eba69d00, outcome branches). Two remain.
+      (1) Prior work (check 5): the prior cites only the TF32-at-evaluation paragraph and says nothing else was found. It
+      omits the training-side TF32 A/B in docs/results.tex (sec:tf32-a100, lines ~19149-19167, 2026-10-02): with TF32 on and
+      off in training, results agree within run-to-run spread, but V100 and A100 differ (one-loop e+e- -> b b~ 1.6e-3 on V100
+      against 4.18e-3 on A100 with TF32 off and on). That result bears directly on this design. L22 trained on an A100 with
+      TF32 on (l22.log TRIAL_GPU A100-SXM4-80GB); L22ddg trained on a Tesla V100. So the ''other difference'' is the GPU model
+      as much as TF32, and the retrained parents are not pinned. Fix: cite sec:tf32-a100 with its numbers and say how this
+      run differs. Restate the question as TF32 plus GPU model (numerics/hardware), not TF32 alone. For each outcome branch,
+      say what it means given the GPU each retrained parent lands on. For example, both on V100 at L22ddg''s level cannot
+      separate TF32 from V100 against A100. If one parent lands on A100 and the other on V100, the result separates the two
+      causes. Do not pin a GPU model (CLAUDE.md). (2) Outcome (check 4): an arm within the band of both L22ddg and L22 at
+      a D_train is possible at 10^3, where the gap is 1.38x and the band is at least 1.18x, and the band widens if the new
+      arms spread more. The current wording files that case under (i), which withdraws the pool claim from docs/results.tex.
+      Make it its own case: not resolved at that D_train, no verdict there. Also say what a mixed result changes next (different
+      branches at 10^2.5 and 10^3): which claim in docs/results.tex stays, and how it is worded. Unchanged and sound: measure
+      check (uuddg_read.json ftLvbpropsrch_over_ftLddgvbfix d5 1.949 band 1.121, d6 1.384 band 1.181), seeds, HETEROSC, only
+      TF32 (and seed for _s43) moves, readout via uuddg_read.py as step 32, about 15.4 GPU-h under D886 and Joaquin''s (b).'
   step_waits:
     '31': FA-jeanzay-e98d5276
   targets:
