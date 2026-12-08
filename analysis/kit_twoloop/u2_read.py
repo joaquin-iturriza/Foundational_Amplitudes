@@ -36,9 +36,10 @@ def collect(dirs):
                                       "truth_med": float(np.median(np.abs(t)))}))
 
 
-def same(a, b):
+def same(a, b, pool=None):
     """Why two arms' raw truths differ: the same pool rows in the same order, and how far the truths are apart, aligned
-    by pool row (relative difference; no KIT value printed)."""
+    by pool row (relative difference; no KIT value printed); pool (a V/B pool with its .born.npy): each arm against the
+    pool's own V/B, so which arm is off is read, not guessed."""
     pa, pb = np.load(os.path.join(a, "preds_test.npz")), np.load(os.path.join(b, "preds_test.npz"))
     ra, rb = np.ravel(pa["pool_row"]), np.ravel(pb["pool_row"])
     ta, tb = np.ravel(pa["raw_truth"]), np.ravel(pb["raw_truth"])
@@ -56,6 +57,12 @@ def same(a, b):
                 if "offset" in p.files:
                     q = np.abs(tb[np.argsort(rb)]) / np.abs(np.ravel(p["offset"])[np.argsort(r)])
                     out.update(t_over_O_med_off=float(np.median(q[off])), t_over_O_med_all=float(np.median(q)))
+    if pool:
+        vb = np.load(pool)[:, -1].astype(np.float64) / np.load(pool[:-len(".npy")] + ".born.npy").reshape(-1)
+        for k, t, r in (("a", ta, ra), ("b", tb, rb)):
+            e = np.abs(t / vb[r] - 1)
+            out[f"{k}_vs_pool"] = {"rel_max": float(e.max()), "n_above_1e6": int((e > 1e-6).sum()),
+                                   "pool_dtype": str(np.load(pool, mmap_mode="r").dtype)}
     print("SAME " + json.dumps(out))
 
 
@@ -191,8 +198,11 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["collect"]:
         collect(sys.argv[2:])
     elif sys.argv[1:2] == ["same"]:
-        for a, b in zip(sys.argv[2::2], sys.argv[3::2]):
-            same(a, b)
+        args = sys.argv[2:]
+        pool = args.pop(args.index("--pool") + 1) if "--pool" in args else None
+        args = [x for x in args if x != "--pool"]
+        for a, b in zip(args[::2], args[1::2]):
+            same(a, b, pool)
     elif sys.argv[1:2] == ["compare"]:
         compare(sys.argv[2:] or ["ggtt", "qqtt"])
         compare(sys.argv[2:] or ["ggtt", "qqtt"], "mse_ln")
