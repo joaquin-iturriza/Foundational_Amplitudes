@@ -489,7 +489,8 @@ def truthcheck(step):
     from common.readers import site_python
     st = STEPS[step]
     args = [f"{tag(step, a, p, k, s)}@{p}" for p in st["procs"] for a in st["arms"] if a != "vb" for k in KS for s in SEEDS]
-    got = site_python(TRUTHCHECK, args, "TRUTHCHECK", site=os.environ.get("LTR_SITE", "ccin2p3"))
+    # LTR_EVDIR: the $SCRATCH dir of the eval-only reads, as transfer_read (steps 22/23 read on CC from zz_delta_jz)
+    got = site_python(TRUTHCHECK.replace('"zz_delta"', repr(os.environ.get("LTR_EVDIR", "zz_delta"))), args, "TRUTHCHECK", site=os.environ.get("LTR_SITE", "ccin2p3"))
     res = {"src": f"analysis/loop_r/matched.py truthcheck --step {step}", "asked": len(args), "runs": got}
     json.dump(res, open(os.path.join(HERE, "data", f"truthcheck_step{step}.json"), "w"), indent=1)
     tot = sum(r.get("n_off_1e4", 0) for r in got.values())
