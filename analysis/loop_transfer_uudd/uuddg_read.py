@@ -430,15 +430,25 @@ def nll5():
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
 
-def nll5_s42():
+def nll5_s42(arms_of="srch"):
     """Joaquin 2026-12-07 (redraw of the two NLL arms): per D_train 10^2..10^4, on the 5000 test events of the seed-42
     runs only: the |Delta| = |ln(|V_pred|/|V_true|)| histogram (plot.py kind delta, "abs": Rice-rule log bins, one line
     per arm) and the true against predicted sum|V| in E_g/sqrt(s_hat) and min Delta R(g, q). Figures
-    figs_uuddg/uuddg_nll5s42_{delta,kin_x_g,kin_dR_g}_d{4..8}."""
+    figs_uuddg/uuddg_nll5s42_{delta,kin_x_g,kin_dR_g}_d{4..8}. `nll5_s42 propsrch` draws the step-33 repaired
+    searches (masks 1/1) into the same files; the version sent before is kept as <name>_v1 (.png, .pdf and the plot.py side files)."""
     z = np.load(T.NPZ)
-    SET = ("scrvbsrch", "ftLvbsrch")
+    SET = (f"scrvb{arms_of}", f"ftLvb{arms_of}")
     arms = {a: {"label": "from scratch" if a.startswith("scr") else "fine-tuned", "line": "-",
                 "color": "blue" if a.startswith("scr") else "vermillion", "marker": STY[a]["marker"]} for a in SET}
+    if arms_of != "srch":   # keep the sent version beside the redraw
+        import shutil
+        for k in KS:
+            for b in ("delta", "kin_x_g", "kin_dR_g"):
+                for ext in (".png", ".pdf", ".data.json", ".layout.json", ".legend.txt"):
+                    f = os.path.join(FIG, f"uuddg_nll5s42_{b}_d{k}{ext}")
+                    v1 = f.replace(ext, "_v1" + ext)
+                    if os.path.exists(f) and not os.path.exists(v1):
+                        shutil.copy2(f, v1)
     runs = {(a, k): tag(a, k, 42) for a in SET for k in KS}
     miss = [(a, k) for (a, k), t in runs.items() if not t or f"{t}/vt" not in z.files]
     assert not miss, f"predictions missing for {miss}"
@@ -490,4 +500,4 @@ def masks():
 
 
 if __name__ == "__main__":
-    {"collect": collect, "read": read, "claims": claims, "profile": profile, "curves": curves, "nll5": nll5, "nll5_s42": nll5_s42, "masks": masks}[sys.argv[1]]()
+    {"collect": collect, "read": read, "claims": claims, "profile": profile, "curves": curves, "nll5": nll5, "nll5_s42": nll5_s42, "masks": masks}[sys.argv[1]](*sys.argv[2:])
