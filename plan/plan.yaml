@@ -29216,9 +29216,9 @@ entries:
     decision: D905
   owner:
     agent: af24d02309d9023b5
-    state: stopped
+    state: working
     since: '2026-12-08T16:31:17.017000+00:00'
-    state_at: '2026-12-08T17:46:51.043000+00:00'
+    state_at: '2026-12-08T21:46:39.296000+00:00'
     context: 200120
     context_at: '2026-12-08T17:12:54+00:00'
   findings:
@@ -76733,9 +76733,9 @@ entries:
     decision: D886
   owner:
     agent: a9ab219c4534a3fb0
-    state: stopped
+    state: working
     since: '2026-12-08T14:39:04+00:00'
-    state_at: '2026-12-08T15:58:50.352000+00:00'
+    state_at: '2026-12-08T21:46:41.595000+00:00'
     context: 178290
     context_at: '2026-12-08T16:11:19+00:00'
   designs:
@@ -95716,8 +95716,9 @@ entries:
     decision: D888
   owner:
     agent: ac832f2e28cdc12e9
-    state: working
+    state: stopped
     since: '2026-12-08T21:47:17+00:00'
+    state_at: '2026-12-08T21:46:25.280000+00:00'
   step_why:
     2:
       feeds: which guards stop the failures without false refusals
