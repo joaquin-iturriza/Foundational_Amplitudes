@@ -29190,9 +29190,9 @@ entries:
     decision: D889
   owner:
     agent: ad2409bc04669d3e7
-    state: stopped
+    state: working
     since: '2026-12-08T04:40:27+00:00'
-    state_at: '2026-12-08T05:40:04.806000+00:00'
+    state_at: '2026-12-08T14:05:28.670000+00:00'
     context: 204081
     context_at: '2026-12-08T14:03:50+00:00'
   findings:
@@ -64936,9 +64936,9 @@ entries:
       - 'Joaquin declines: arm A''s result alone is reported; the loss question stays open'
   owner:
     agent: a395a2b4328a85cdc
-    state: working
+    state: stopped
     since: '2026-12-07T16:46:51+00:00'
-    state_at: '2026-12-08T13:43:28.206000+00:00'
+    state_at: '2026-12-08T13:51:25.336000+00:00'
     context: 199412
     context_at: '2026-12-08T14:02:05+00:00'
   designs:
@@ -90947,7 +90947,7 @@ entries:
     agent: a5fa5ef5cd40e837a
     state: working
     since: '2026-12-08T13:45:27+00:00'
-    state_at: '2026-12-08T13:45:27+00:00'
+    state_at: '2026-12-08T14:01:56.352000+00:00'
     context: 178459
     context_at: '2026-12-08T14:04:03+00:00'
   designs:
@@ -94653,9 +94653,9 @@ entries:
     decision: D888
   owner:
     agent: addb2549e8f369ea6
-    state: stopped
+    state: working
     since: '2026-12-07T14:56:59.366000+00:00'
-    state_at: '2026-12-07T15:23:05.908000+00:00'
+    state_at: '2026-12-08T14:02:22.187000+00:00'
     context: 240005
     context_at: '2026-12-08T14:03:08+00:00'
   step_why:
@@ -94810,7 +94810,7 @@ entries:
     agent: a21831242196b21cb
     state: working
     since: '2026-12-08T13:34:29+00:00'
-    state_at: '2026-12-08T13:34:29+00:00'
+    state_at: '2026-12-08T14:03:16.700000+00:00'
     context: 296305
     context_at: '2026-12-08T14:05:50+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
