@@ -41220,9 +41220,9 @@ entries:
     - 6
   owner:
     agent: ad0cea07e965c7d61
-    state: stopped
+    state: working
     since: '2026-12-08T12:05:34+00:00'
-    state_at: '2026-12-08T12:13:21.140000+00:00'
+    state_at: '2026-12-08T12:38:17.862000+00:00'
     context: 100960
     context_at: '2026-12-08T12:17:53+00:00'
   step_waits:
