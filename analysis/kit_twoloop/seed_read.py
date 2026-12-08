@@ -275,6 +275,10 @@ def figs():
                                           "batch": ch}))
     for i in range(len(Ds)):
         panels[2 * i + 1]["yticks"] = _logticks([r["y"] for r in recs if r["panel"] == 2 * i + 1])
+        xv = [r["x"] for r in recs if r["panel"] == 2 * i]
+        if np.log10(max(xv) / min(xv)) < 2:   # under two decades matplotlib labels every minor tick, overlapping
+            panels[2 * i]["xticks"] = panels[2 * i + 1]["xticks"] = [
+                t for t in _logticks(xv) if round(t / 10 ** np.floor(np.log10(t))) in (1, 5)]
     short = {"scr": "scratch", "ftT": "tree parent"}
     # colour = arm, marker = batch: drawn per (arm, batch) without labels, named by key-only legend entries
     arms = {f"{a}_b{k}": {"label": None, "color": s.ARMS[a]["color"], "marker": "osD^"[k], "line": "",
@@ -324,7 +328,8 @@ def figs():
            "(triangle) = each run's lowest validation point, the model that is scored. Every seed trains on the same "
            "D_train events. y is the standardized target, mu and sigma the network's predicted mean and width, "
            "BCE_sign the sign classifier's cross-entropy. Each panel's y range ends a little above the curves' "
-           "level before their kept checkpoint; the late rise after it runs off the top.")
+           "level between step 200 and their kept checkpoint; what lies above it (the first steps of the tree runs, "
+           "the late rise after the kept checkpoint) runs off the top.")
     s._draw(spec, spec["out"], cap)
 
 
