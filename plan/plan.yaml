@@ -91627,7 +91627,7 @@ entries:
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
-    '3': step 5 (binned check), then design re-recorded and reviewer a033035f21c160944
+    '3': FA-ccin2p3-168de2c3 FA-ccin2p3-02ba9607 FA-ccin2p3-9894ac29 FA-ccin2p3-47ac483f FA-ccin2p3-6320d41a FA-ccin2p3-67e589da
     '6': detach mimic_step6cov_check (CC CPU job 66212238, code 6cbba6bd7; 66212029 at 78a21139b predates the repo review's
       coverage fix)
     '7': detach mimic_step7_bins (CC CPU jobs 66212854 nbin 5, 66212857 nbin 10, 66212859 nbin 20 per-observable; code e9fd71110)
@@ -92489,7 +92489,7 @@ entries:
       3 hard probes as CC 66212238 (66212029 at 78a21139b has the defect).'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
-    '3': '2026-12-07T20:07:17+00:00'
+    '3': '2026-12-08T10:18:15+00:00'
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
     '6': '2026-12-07T21:31:51+00:00'
