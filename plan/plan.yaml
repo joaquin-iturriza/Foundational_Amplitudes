@@ -75131,11 +75131,6 @@ entries:
       one-loop e+e- -> d d~ g (QCD virtual, V/B) [generation design first: pool entry, probe, 50000/5000/5000], fine-tuned
       on MSE to u u~ -> d d~ g at D_train 10^2..10^3 against the L22 fine-tune and scratch; tests whether the missing real-emission
       region (35% of test events below the 2->2 pools'' smallest invariant, 94% of sum|V|) is why nothing transfers'
-    34: 'Step 42 (D831 repair): the five scratch MSE-then-sigma reruns (scrvbsrch d4..d8 *_rerunmse) trained without the propagator
-      input (mask_audit 2026-12-08: 0/1; fine-tune five 1/1); D831''s arms are ''each searched cell''s best rerun on MSE'',
-      and the searched cells are now the propsrch bests, so the repair reruns D831 on the ten propsrch seed-42 bests (scripts/job_rerun_trial.sh
-      with D831''s heterosc_mu_only overrides, masks 1/1, TF32 off); design and design review first, read beside the repaired
-      NLL cells'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -81190,8 +81185,6 @@ entries:
       mse (D831, D836/D839, D837 search noted in prior, D85/D89 mu-MSE selection unrelated).'
   step_waits:
     '30': FA-jeanzay-70195895 (ltu_pre_vb_L22ddg parent, resubmitted at --time=20:00:00; replaces cancelled FA-jeanzay-6663c983)
-    '34': 'FA-jeanzay-f298fe77 FA-jeanzay-4af5d591 FA-jeanzay-c2154fbf FA-jeanzay-8e937ac8 FA-jeanzay-09859654 FA-jeanzay-2c4b175d
-      FA-jeanzay-89baba08 FA-jeanzay-4fed352c FA-jeanzay-01e4f9ff FA-jeanzay-3ff08f82 '
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -83318,13 +83311,6 @@ entries:
         soft/collinear region; the cheap-process transfer works once that region is in the pretraining'
       - 'still level with scratch: the missing region is not the (only) cause; look at the target (V/B against (V/B)/K of
         loop_r, D828)'
-    34:
-      feeds: whether training mu on MSE then fitting sigma beats the NLL search, with the propagator input on (D831)
-      if:
-      - 'MSE-then-sigma below the NLL cell beyond the seed band: sec:uuddg-mse conclusion stands on repaired cells, question
-        to Joaquin if it changes'
-      - 'within the band: no MSE advantage with the input on; the changed conclusion goes to Joaquin as a question with the
-        figure'
   links:
   - decision: D702
     clause: 'loop_transfer_uudd: Michael Kraemer''s setup (backups/mk_loop_targets/mk_storyline_2026-12-01.txt)'
