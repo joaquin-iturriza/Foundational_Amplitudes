@@ -8,14 +8,15 @@ Network: our catalogue's pretraining (recipes/catalog_v4_train.yaml), quantum nu
 the six held-out groups of analysis/catalog_case/interp_read.py (data/interp_read.json per_probe: the same probes as the
 PID-vs-QN figures), each probe's test pool as tools/zero_shot_parent.py read it (<probe>.npz: t, q, logF, pool, pool_row).
 Candidates: every pretraining process (recipe entries with `base`, alpha_s and heavy-quark variants of a process, are
-left out), its validation pool, same number of final particles and same order (tree or one loop) as the probe.
+left out), its validation pool, of any number of final particles and any order (Joaquin 2026-12-08; before: the
+probe's own multiplicity and order only).
 
 Measure (design review 2026-12-07: a distance between event samples is decided by each pool's sampler, which the
 network cannot move, so the amplitude shape is compared as a function of the kinematics). On a common phase-space
 measure two kinematic distributions differ only through |M|^2, dsigma_A/dsigma_B = |M_A|^2/|M_B|^2. f = ln(|M|^2 s^(n-2))
 (dimensionless, n final particles) is profiled along each observable x_j of x = (sum m_f/sqrt(s), ln y_min, ln t_min)
 (y_min = min final-pair 2 p_i.p_j/s, t_min = min beam-final 2 p_a.p_i/s: threshold, collinear/soft, forward): its mean
-m_jb and squared standard error e_jb in NBIN = 20 equal-population bins of the class's candidate events. Then
+m_jb and squared standard error e_jb in NBIN = 20 equal-population bins of all candidates' events. Then
     D2(A, B) = mean_j sum_b w_jb (d_jb - sum_b' w_jb' d_jb')^2,  d_jb = m^A_jb - m^B_jb,
 over the bins A fills with >= NMIN = 10 events and the probe's evaluation events reach (B must fill every one of
 them, else D2 = inf: every finite D2 of a probe uses the same bins, so a candidate covering less of the probe's
@@ -134,7 +135,7 @@ def is_loop(name):
 
 
 def ckey(k):
-    return f"{k[0]}_{'loop' if k[1] else 'tree'}"
+    return k if isinstance(k, str) else f"{k[0]}_{'loop' if k[1] else 'tree'}"
 
 
 def ranked(d, names):
@@ -153,7 +154,7 @@ def compute(a):
     # every probe's npz per arm (the read folders hold one subfolder per probe set; .prev_* are superseded reads)
     npz = {arm: {os.path.basename(f)[:-4]: f for f in glob.glob(os.path.join(d, "*", "*.npz")) if ".prev" not in f}
            for arm, d in reads.items()}
-    raw, dropped, missing = {}, {}, []
+    raw, dropped, missing, cclass = {}, {}, [], {}
     for name, sq in candidates(os.path.join(ROOT, "recipes/catalog_v4_train.yaml")):
         p = find_pool(name, sq, role="val")
         if p is None:
@@ -166,7 +167,11 @@ def compute(a):
         x, s = kin(mom[ok])
         f = dimless(np.log(amp[ok]), s, npart)
         # two disjoint halves of the candidate's events: A is the measure, B its replicate (the ranking's resolution)
-        raw.setdefault((npart, is_loop(name)), []).append((name, x[::2], f[::2], x[1::2], f[1::2]))
+        # Joaquin 2026-12-08 ("why would no process having 7 particles prevent those processes from having a close
+        # match?"): the three observables exist at any multiplicity, so every probe is ranked against every
+        # pretraining process, all multiplicities and orders in one class (was: its own multiplicity and order only)
+        raw.setdefault("all", []).append((name, x[::2], f[::2], x[1::2], f[1::2]))
+        cclass[name] = ckey((npart, is_loop(name)))
     out = {"group": a.group, "n_eval": N_EVAL, "nbin": NBIN, "nmin": NMIN, "reads": reads,
            "missing_candidate_pools": missing, "candidate_events_dropped_nonpositive": dropped, "classes": {},
            "probes": {}}
@@ -180,6 +185,7 @@ def compute(a):
         out["classes"][ckey(k)] = {"n_candidates": len(lst), "scale": scale[k].tolist()}
     del raw
     out["candidate_names"] = {ckey(k): [n for n, *_ in v] for k, v in cand.items()}
+    out["candidate_class"] = cclass
     for pr in probes:
         if any(pr not in npz[arm] for arm in reads):
             out["probes"][pr] = {"error": "no read for an arm"}
@@ -193,7 +199,7 @@ def compute(a):
         rest = perm[N_EVAL:]
         R1, R2 = np.sort(rest[:len(rest) // 2]), np.sort(rest[len(rest) // 2:])   # step 6: the whole fit split
         mom, amp, npart = load_rows(pool, rows=prow)
-        k = (npart, is_loop(pr))
+        k = "all"
         if k not in cand:
             out["probes"][pr] = {"error": f"no candidate of class {ckey(k)}"}
             continue
@@ -202,7 +208,7 @@ def compute(a):
         logF = np.asarray(z0["logF"], np.float64) if len(z0["logF"]) else np.zeros(len(prow))
         t = np.asarray(z0["t"], np.float64) - logF
         R = R1                             # the measure on R1, its replicate on R2: always disjoint
-        rec = {"class": ckey(k), "n_events": len(prow), "n_fit": [len(R1), len(R2)], "pool": pool,
+        rec = {"class": ckey((npart, is_loop(pr))), "n_events": len(prow), "n_fit": [len(R1), len(R2)], "pool": pool,
                # the read's truth against the pool's |M|^2 at pool_row (float32 rounding of values ~10-50: ~1e-5)
                "align_max": float(np.max(np.abs(t - np.log(np.abs(amp)))))}
         ft = dimless(t, s, npart)
@@ -332,7 +338,10 @@ def summary(ds):
     """per network: probes, resolved, below y = x (copies), below by more than the replicate spread, P_pred = P_true;
     per group the same counts; the truth's own resolution"""
     P = probes_all(ds)
-    out = {"n": len(P), "errors": {f"{g}:{k}": v["error"] for g, d in ds.items() for k, v in d["probes"].items()
+    cc = {n: c for d in ds.values() for n, c in d.get("candidate_class", {}).items()}
+    mult = lambda c: c.split("_")[0]     # number of particles of a class key "<n>_tree|loop"
+    out = {"n": len(P),
+           "P_true_other_multiplicity": sum(mult(cc[v["P_true"]]) != mult(v["class"]) for _, _, v in P), "errors": {f"{g}:{k}": v["error"] for g, d in ds.items() for k, v in d["probes"].items()
                                    if "error" in v},
            "true_resolved": sum(v["P_true_replicate"] == v["P_true"] and v["D_true_2nd"] - v["D_true_Ptrue"] >
                                 v["resolution"] for _, _, v in P),
@@ -345,7 +354,8 @@ def summary(ds):
                        "copies_beyond_spread_resolved": sum(resolved(v, arm) and v[arm]["D_pred_truth_rep"] -
                                                             v[arm]["D_pred_Ppred_rep_bins"] > v[arm]["resolution"]
                                                             for v in S),
-                       "P_pred_is_P_true": sum(v[arm]["P_pred"] == v["P_true"] for v in S)}
+                       "P_pred_is_P_true": sum(v[arm]["P_pred"] == v["P_true"] for v in S),
+                       "P_pred_other_multiplicity": sum(mult(cc[v[arm]["P_pred"]]) != mult(v["class"]) for v in S)}
         out[arm] = c([v for _, _, v in P])
         out[arm]["groups"] = {g: c([v for gg, _, v in P if gg == g]) for g in ds}
     return out
