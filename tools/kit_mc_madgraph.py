@@ -781,9 +781,13 @@ def cmd_summary(a):
             if "eps2" not in v:
                 continue
             q = {"0.99": "q99", "0.999": "q999", "0.9999": "q9999", "max": "max"}
-            r = out.setdefault(v["process"], {})["surr" if k.endswith("/surrogate_sample") else "exact"] = {
+            # --by-run: one entry per run and y_cut (the y_cut samples hold several runs of one process)
+            name = "%s@%g" % (k.removesuffix("/surrogate_sample"), v.get("ycut", YB)) if a.by_run else v["process"]
+            r = out.setdefault(name, {})["surr" if k.endswith("/surrogate_sample") else "exact"] = {
                 "bias": v["bias"], "err": v.get("bias_err", v.get("bias_stat")), "n": v["n"], "sigma_pb": v["sigma_pb"],
                 **{"eps2_" + q[t]: x for t, x in v["eps2"].items()}, **{"rmax_" + q[t]: x for t, x in v["r_max"].items()}}
+            if a.by_run and "classes" in v:   # sigma_hat/sigma per limit class, keyed without spaces
+                r["classes"] = {n.replace(" + ", "_").replace(" ", "_"): c["ratio"] for n, c in v["classes"].items()}
             if "sigma_hat_pb" in v:
                 r.update(sigma_hat_pb=v["sigma_hat_pb"], sigma_hat_err_pb=v["sigma_hat_err_pb"], sigma_err_pb=v["sigma_err_pb"])
     for r in out.values():
@@ -928,7 +932,7 @@ def main():
     cb = sub.add_parser("combine"); cb.add_argument("proc", choices=PROC); cb.add_argument("--dir", required=True)
     cb.add_argument("parts", nargs="+", help="the part runs' --dir (a quoted glob is expanded)")
     cb.add_argument("--expect", type=int, help="the number of parts")
-    sm = sub.add_parser("summary"); sm.add_argument("json", nargs="+")
+    sm = sub.add_parser("summary"); sm.add_argument("json", nargs="+"); sm.add_argument("--by-run", action="store_true")
     sub.add_parser("selfcheck")
     yc = sub.add_parser("ycutspecs"); yc.add_argument("json", nargs="+"); yc.add_argument("--out", required=True)
     a = ap.parse_args()

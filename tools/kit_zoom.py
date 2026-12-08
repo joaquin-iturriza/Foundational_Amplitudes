@@ -271,6 +271,10 @@ def spread(key="lnmed"):   # key="mse": the same spread in log-MSE (a reference 
               " ".join(f"{r}={x['max_over_min']:.2f}" if x["max_over_min"] else f"{r}=n/a"
                        for r, x in v.items() if isinstance(x, dict) and "seeds" in x))
     print("SPREAD " + json.dumps(res))
+    # the bars (last JSON line, tools/verify_claims.py): the widest counted spread over the arms, core, whole bulk, hard bins
+    sp = [(r, x["max_over_min"]) for v in res.values() for r, x in v.items() if isinstance(x, dict) and x.get("max_over_min")]
+    print(json.dumps({"bar": {"core": max((m for r, m in sp if r == "core"), default=None), "bulk": max((m for r, m in sp if r == "bulk"), default=None),
+                              "hard": max((m for r, m in sp if r not in ("core", "bulk")), default=None)}}))
 
 
 def _seedmed(rows, k):
@@ -714,10 +718,11 @@ def versus(arms, ref, out_dir, tag):
                      for u, w in zip(B["x"], _seedmed(B["arms"][k], "lnmed"))]
         spec(specs, out_dir, tag, "bulk_" + v, p, recs, A, r"$\sqrt{s}$ [TeV]" if v == "sqrts" else XF[v], ylab(p), proc[p],
              span(have[0][1][0], v, 1e-3 if v == "sqrts" else 1.0))
-    os.makedirs(out_dir, exist_ok=True)
-    for sp in specs:
-        json.dump(sp, open(sp["out"] + ".spec.json", "w"), indent=1)
-        print("SPEC", sp["out"] + ".spec.json")
+    if out_dir:   # --figs "": the summary alone (a % src line of docs/results.tex never rewrites a sent figure's spec)
+        os.makedirs(out_dir, exist_ok=True)
+        for sp in specs:
+            json.dump(sp, open(sp["out"] + ".spec.json", "w"), indent=1)
+            print("SPEC", sp["out"] + ".spec.json")
     print(json.dumps(summ, default=float))
 
 
