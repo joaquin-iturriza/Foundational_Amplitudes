@@ -3,6 +3,8 @@ KIT two-loop target, D_train and seed, read on the same bulk_test events (pred =
 
     python analysis/kit_twoloop/u2_read.py collect <zz_delta dir> ...   # on the site (site run --job): one U2READ line each
     python3 analysis/kit_twoloop/u2_read.py compare ggtt qqtt           # local: paired x, verdict, figure from OUT/u2/*.jsonl
+    python3 analysis/kit_twoloop/u2_read.py hard ggtt qqtt              # per hard_test stratum: paired x, figure at the largest D
+(hard reads: scratch_read.py collect_hard lines, scrU2 in OUT/u2/hard.jsonl, scratch in OUT/hard/hard.jsonl)
 
 collect prints med|ln|, MSE(ln), wrong-sign share (scratch_read.measure) and truth_sha, a hash of the run's true values
 in event order, so both arms are checked to be scored on the same events and the same quantity. Values are KIT's
@@ -15,7 +17,7 @@ import glob, hashlib, json, os, re, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scratch_read import OUT, PROC, YLAB, _draw, measure   # noqa: E402
+from scratch_read import OUT, PROC, YLAB, _centre, _draw, measure   # noqa: E402
 
 U2OUT = os.path.join(OUT, "u2")
 ARMS = {"scr": {"label": r"trained on $V_2/B$", "color": "grey", "marker": "o", "key": True},
@@ -31,16 +33,19 @@ def collect(dirs):
                                       "truth_sha": hashlib.sha1(t.tobytes()).hexdigest()[:12]}))
 
 
-def cells():
-    """{(proc, arm, D, seed): record} from every U2READ line under U2OUT."""
+def cells(files=None, tag="U2READ", field=None):
+    """{(proc, arm, D, seed): record} from the <tag> lines of files (default every OUT/u2/*.jsonl); field: that key of
+    each record (HARDREAD: "strata", {stratum: record})."""
     C = {}
-    for f in sorted(glob.glob(os.path.join(U2OUT, "*.jsonl"))):
+    for f in files or sorted(glob.glob(os.path.join(U2OUT, "*.jsonl"))):
         for ln in open(f):
-            if not ln.startswith("U2READ "):
+            if not ln.startswith(tag + " "):
                 continue
             r = json.loads(ln.split(" ", 1)[1])
-            arm, proc, D, seed = NAME.match(r["dir"]).groups()
-            C[(proc, arm, int(D), int(seed or 42))] = r
+            m = NAME.match(r["dir"])
+            if m:
+                arm, proc, D, seed = m.groups()
+                C[(proc, arm, int(D), int(seed or 42))] = r[field] if field else r
     return C
 
 
@@ -86,6 +91,41 @@ def compare(procs, key="med_abs_ln"):
     _draw(spec, base, caption(procs, facts, key))
 
 
+def hard(procs):
+    C = cells([os.path.join(OUT, "hard", "hard.jsonl"), os.path.join(U2OUT, "hard.jsonl")], "HARDREAD", "strata")
+    recs, facts = [], {}
+    for i, proc in enumerate(procs):
+        Ds = sorted({k[2] for k in C if k[0] == proc and k[1] == "scrU2"})
+        sts = sorted({st for k, v in C.items() if k[0] == proc and k[1] == "scrU2" for st in v})
+        for st in sts:
+            xs = [float(np.log(C[(proc, "scrU2", D, s)][st]["med_abs_ln"] / C[(proc, "scr", D, s)][st]["med_abs_ln"]))
+                  for D in Ds for s in (42, 43, 44) if (proc, "scr", D, s) in C and (proc, "scrU2", D, s) in C]
+            m, se, v = verdict(xs)
+            print("HPAIRED " + json.dumps({"process": proc, "stratum": st, "n_pairs": len(xs), "mean_x": m, "se": se,
+                                           "reading": v}))
+            for arm in ARMS:
+                y = np.array([C[(proc, arm, Ds[-1], s)][st]["med_abs_ln"] for s in (42, 43, 44)
+                              if (proc, arm, Ds[-1], s) in C])
+                med = float(np.median(y))
+                recs.append({"panel": i, "arm": arm, "x": _centre(st), "y": med, "yerr": [med - y.min(), y.max() - med]})
+        n = {st: C[(proc, "scrU2", Ds[-1], 42)][st]["n"] for st in sts}
+        facts[proc] = {"D": Ds[-1], "strata": n}
+    lab = dict(PROC)
+    base = os.path.join(U2OUT, f"u2_hard_{'_'.join(procs)}")
+    spec = {"kind": "panels", "out": base, "records": recs, "xscale": "log", "yscale": "log", "ncols": 2,
+            "legend": "upper left", "legend_panel": 0, "ylabel": YLAB["med_abs_ln"], "panel_loc": "lower right",
+            "arms": {a: dict(st, line="") for a, st in ARMS.items()},
+            "panels": [{"label": lab[p], "xlabel": r"$\beta=\sqrt{1-4m_t^2/s}$"} for p in procs]}
+    per = "; ".join(f"{PLAIN[p]} at D_train = {f['D']}: " + ", ".join(f"{st} ({k} points)" for st, k in f["strata"].items())
+                    for p, f in facts.items())
+    _draw(spec, base, "med_i|ln(|M|^2_pred,i/|M|^2_true,i)| over each of KIT's hard_test strata, not the bulk test set, "
+          "against beta = sqrt(1-4m_t^2/s), at the largest D_train, one panel per process (" + per + "). Each stratum "
+          "sits at the geometric centre of its beta bin (or its one value); every stratum lies outside the training "
+          "rows. Each marker is the median over seeds 42, 43, 44 of the 8-trial search's best hyperparameters, its bar "
+          "the seeds' [min, max]. |M|^2 is KIT's two-loop target V_2 (its ratio V_2/B times the Born B); both arms are "
+          "scored on it, the V_2/B - U_2 arm with U_2 added back. " + LEGEND)
+
+
 PLAIN = {"ggtt": "g g -> t t~", "qqtt": "q q~ -> t t~", "uugg": "e+e- -> u u~ g g (leading colour)"}
 MEAS = {"med_abs_ln": "med_i|ln(|M|^2_pred,i/|M|^2_true,i)|",
         "mse_ln": "MSE(ln|M|^2) = mean_i ln^2(|M|^2_pred,i/|M|^2_true,i)"}
@@ -101,9 +141,12 @@ def caption(procs, facts, key):
             f"the median over seeds {', '.join(map(str, seeds))} of the 8-trial search's best hyperparameters, the bar "
             f"spans the smallest to the largest seed; same rows, steps and search space in both arms; seed 42 of "
             f"\"trained on V_2/B\" ran with TF32 on, every other run with it off. Each panel has its own y range. "
-            f"Legend: \"trained on V_2/B\" = from scratch on the two-loop target over the Born; \"trained on "
-            f"V_2/B-U_2\" = from scratch on it minus U_2, the closed-form two-loop threshold logarithms of the t t~ "
-            f"finite remainder (loop_factor.u2_tt).")
+            + LEGEND)
+
+
+LEGEND = ("Legend: \"trained on V_2/B\" = from scratch on the two-loop target over the Born; \"trained on V_2/B-U_2\" "
+          "= from scratch on it minus U_2, the closed-form two-loop threshold logarithms of the t t~ finite remainder "
+          "(loop_factor.u2_tt).")
 
 
 if __name__ == "__main__":
@@ -112,5 +155,7 @@ if __name__ == "__main__":
     elif sys.argv[1:2] == ["compare"]:
         compare(sys.argv[2:] or ["ggtt", "qqtt"])
         compare(sys.argv[2:] or ["ggtt", "qqtt"], "mse_ln")
+    elif sys.argv[1:2] == ["hard"]:
+        hard(sys.argv[2:] or ["ggtt", "qqtt"])
     else:
         sys.exit(__doc__)
