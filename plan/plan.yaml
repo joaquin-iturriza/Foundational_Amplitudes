@@ -94297,6 +94297,15 @@ entries:
       probe: QN 339/368, PID 331/368. Truth''s closest process changes on 87/368 (281 same); truth resolved 82 -> 77. One
       loop stays the most pretraining-like (QN 5 -> 4 of 22, PID 3 -> 3). Figs mimic_share_v4_qn_rw, mimic_share_v4_pid_rw
       beside the sent versions. Step 3''s counts replaced only after Joaquin replies (design).'
+  - at: '2026-12-08T16:30:54+00:00'
+    text: '2026-12-08: step 8 stage A read (FA-ccin2p3-b723c6d0 f9d18751 f553a295 3d396ba8 24849efd 35a7b549, data/mimic_scaling.json
+      @689b92832, scaling_read @545d96dce; fix: N_need computed in logs, a small beta overflowed): 215 of 223 fitted (8 HD5
+      one-loop not, under 3 finite spreads). Median beta 0.70, 95% bootstrap [0.64, 0.76]: more events sharpen the measure
+      (design''s yes). Median spread over probes 0.124 / 0.072 / 0.040 / 0.029 at N_half 562 / 1125 / 2250 / 4500; noise D2(R1,R2)
+      0.40 -> 0.049 (~1/N). Compute''s median gap 0.0128. N_need finite 212; quartiles 4.3k / 13.0k / 45.8k events per probe
+      half (N_need/N1 0.99 / 2.9 / 12.1; <= 2x: 92, <= 10x: 158). Fixed-bin variant at F=1 same closest as compute on 176/223
+      (P and replicate 155); resolved under compute 44/223. Fig mimic_scaling_spread. Next: stage B design (generation sized
+      from N_need) under the GPU-budget rule.'
   step_waits_at:
     '9': '2026-12-08T14:57:38+00:00'
     '4': '2026-12-07T19:34:40+00:00'
