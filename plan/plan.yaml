@@ -75738,9 +75738,9 @@ entries:
     decision: D844
   owner:
     agent: ac92b7e0646839bef
-    state: working
+    state: stopped
     since: '2026-12-08T01:28:49+00:00'
-    state_at: '2026-12-08T01:29:13+00:00'
+    state_at: '2026-12-08T01:40:11+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
