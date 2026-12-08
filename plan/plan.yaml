@@ -100484,3 +100484,53 @@ entries:
       catcase_v4 preprocessing, lr carried by the pretraining lr law (D686/D687) in both arms, one seed each within D915''s
       ''quick, very quick'', no prior catalog_v4 F_g run (searched results.tex, plan, decisions for F_g, target_fg, target_physics_fg,
       Suprio, setup C, unitary gauge).'
+  - at: '2026-12-08T22:30:10+00:00'
+    question: 'D915 (Joaquin 2026-12-08, ''a quick, very quick pretraining on our catalog to see if and where it fails, along
+      with another in the same conditions with the R preprocessing to compare''): pretrained on catalog_v4 with Suprio''s
+      F_g target, which held-out processes does the model miss, how much worse or better than the same pretraining with the
+      R target F_R, and do the processes where F_g loses sit where their F_g level lies outside the levels of their trained
+      neighbours (catalogue coverage) or also where it lies inside (the target itself)?'
+    prior: 'fg_preproc so far: on catalog_daniel''s 139 held-out processes, levels outside the trained neighbours'' span F_R
+      24, F_g 14; farthest under F_g gg->ttH 2.14, gg->ttgamma 1.26, five ZZZ 0.73-1.14 (analysis/fg_preproc/data/tg_all.json,
+      868fc5e9c). Suprio''s preview (his events, slim, seed 42): ZZZ MSE 1.62 -> 28.1 with F_g, not separable from his slim/LLoCa
+      noise. catalog_v4 F_R pretraining catcase_v4_qn_fullT trial_1333 (FA-ccin2p3-4d935e31, lr 8.379e-3, 134156 steps); its
+      held-out read per group 0.48-0.83 (trees), 3.2 (one loop). Seed noise on catalog_v4 probes: median over probes of |log10(MSE
+      seed 43 / seed 42)| 0.08-0.12 (docs/results.tex shared.v4/v3 spread claims near line 1343, train_levels.py @187ae4f7).
+      F_g on catalog_v4 (analysis/fg_preproc/data/fg_v4_check.json, 1153 train + 385 probes, module path): 62 us/event median,
+      76 mean, 355 max; failures of Suprio''s stand-alone module were its own F_R without the diagram orders (348), recipe
+      variant names (121), sidecar leg order (119); fixed at 75ea3509b by taking F_R''s parts from the run; F_g undefined
+      (ghost loop vertices, BSM vertices, colourless line between single coloured legs: about 20 train processes, list from
+      the smoke and prebuild log) keeps F_R, logged. No catalog_v4 F_g run exists.'
+    measure: 'Per held-out probe p (catcase_read sets H1 H2 H2p5 H5 HD5 H7E H7c DAN, 10^4 test events, scripts/job_catalog_v3_short.sh
+      arm catcase_read with CATCASE_RUN=runs/<run>, run_fixed_hp''s run_dir): m_g(p), m_R(p) = med|ln(|M|^2_pred/|M|^2_true)|;
+      per probe m_g against m_R by group, and log10(m_g/m_R) against the probe''s level distance d_g (and d_R) from its trained
+      neighbours'' T medians (same final-state species counts, tg_read.py levels, on fg_v4_check.json''s T quantiles, which
+      come from the module path; the probes that keep F_R are marked). Trained processes: per-process val med error of both
+      runs. MSE(log|M|^2) beside.'
+    check: 'On existing data the driver moves with the change: catalog_daniel''s level distances (24 vs 14 outside; gg->ttH
+      0.31 -> 2.14; ZZZ 0 -> 0.73-1.14), Suprio''s ZZZ 1.62 -> 28.1; on catalog_v4, fg_v4_check.json holds T_R and T_g quantiles
+      of every process F_g reached (d_g, d_R computed from it before reading the runs). Launch path: CPU smoke (scripts/job_config_smoke_cpu.sh,
+      2 steps, memmap off, recipe analysis/fg_preproc/smoke_v4_fg.yaml: 8 train processes, one per family the check met: mixed
+      orders, variant __mt300, e+e- leg order, ghost-loop NLO, loop, NLO, ZZZ, gluon) through composition, build, forward/backward;
+      then EVAL_SMOKE of the catcase_read path on that smoke run (H1 HD5 DAN, 200 events) so the F_g read of probes is exercised;
+      the F_g memmap features are built by a CPU prebuild (scripts/job_mmap_prebuild.sh, the run''s overrides), which runs
+      the F_g hook on every train event.'
+    fixed: 'sweep/sweep_config_catcase_v4_qn.yaml fixed_params (catalog_v4_train.yaml 1153 processes, all train events, lgatr_slim,
+      batch 8192, HETEROSC, MuonAdamW, cosine 0.1, eta_min 1e-8, muon wd 0.01, L2 1e-8, shared standardization, dimensionless
+      inputs, scalars, off-shellness, R settings with s0=1, memmap), seed 42, 16770 steps (T/8 of 134156, about 1.25 epochs;
+      trial_1333''s curve: val -1.64 to -1.73 there against -2.44 at the end, an estimate of trained errors about 2x the full
+      run''s), lr 2.069e-2 = 8.379e-3 x (134156/16770)^0.4346 (pretraining lr law, D686/D687), the same held-out read. Wall:
+      training 16770 x 0.137 s/step (trial_1333 V100) = 0.64 h, plus about 0.5 h loading and eval: --time 03:00:00 per arm;
+      F_g prebuild 110.4M events x 76 us = 2.3 h serial, --time 06:00:00, 16G; disk: F_g features 110.4M x 24 B = 2.7 GB next
+      to the 18.5 GB base cache the F_R arm already opens (catcase''s); the F_R arm reuses catcase''s features (same key;
+      its prebuild is the same idempotent job). Two held-out reads, about 1 h each. Total about 4.5 GPU-h.'
+    control: 'The same run with F_R (data.target_physics_fg off): identical config, data, split, steps, lr, seed; only ln
+      F in the target differs (F_g arm: F_R kept on the processes F_g does not define, listed).'
+    seeds: 42, one per arm (D915 'quick, very quick'); noise band from the measured catalog_v4 seed spread
+    outcome: 'A probe differs when |log10(m_g/m_R)| > 0.06 (half the measured MSE seed spread 0.12, m scaling as the square
+      root of the MSE: an estimate), with the MSE ratio against 0.12 beside. Yes (coverage): probes with log10(m_g/m_R) >
+      0.06 are those with d_g > 0, rising with d_g; inside-span probes within the band. No (target itself): F_g worse beyond
+      the band on inside-span probes (d_g = 0) or broadly on trained processes. Per-group medians of m_g and m_R reported
+      either way.'
+    sources: 0.12 <- measured seed spread of catalog_v4 runs (docs/results.tex shared.v4.all_no_b.all.spread claims, train_levels.py);
+      0.06 <- that spread halved, estimate stated; 16770 steps <- D915 'quick, very quick' with trial_1333's measured curve
