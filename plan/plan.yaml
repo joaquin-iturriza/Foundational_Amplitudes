@@ -81242,6 +81242,24 @@ entries:
       parent''s 3.4 GPU-h; start-check tolerance rel 1e-3 <- eval_delta.py:216'
     cells: 'parent: ltu_pre_vb_L22ddg; arm: ftLddgvbmsesrch; D_train: 10^2, 10^2.5, 10^3; seeds: 42, 43, 44; controls scrvbmsesrch,
       ftLvbmsesrch kept as run'
+    passed_at: '2026-12-08T02:27:07+00:00'
+    reviewer: 'Stage-B re-record of the step-40 design passed 2026-12-07T18:38; design unchanged. Ruling on stage (A), read
+      from FA-jeanzay-70195895 log (100 training validations, every 640 steps): five pools reach their minimum at the last
+      validation; ee_ddg_nlo falls 0.313 -> -5.003 at validation 85 (step 54400), then rises monotonically to -4.952 by validation
+      95 and stays -4.952/-4.953 to the end. The rise is REAL, not noise: it is monotone over 10 validations in the anneal,
+      ~50x the end-of-run jitter (0.001 over validations 95-100), while the other five keep falling in the same window (uubar_ddbar
+      -5.99 -> -6.61); the owner''s yardstick (mid-run jitter 0.2 at full lr) is the wrong one. Ruled acceptable for stage
+      B anyway: (1) its size, 0.051 nats in a Gaussian NLL ~ 5% in the fitted sigma of one of six pools (1% of its 5.3 fall),
+      is far below what decides YES/NO here (L22 fine-tune vs scratch 0.580 vs 0.389 at d4, a 1.5x gap; bands are seed max/min
+      of uuddg_read.py); (2) the parent is not the failure (A) guards against (the siblings'' mu-MSE ending 1.2-1.9x above
+      its minimum: here the pool sits at 99% of its fall); (3) the retrain branch has no change that keeps the design: same
+      setup reproduces it and per-process checkpoint selection is barred (aggregate val_loss_no_reg, CLAUDE.md), so asking
+      Joaquin is not needed (a repair/method call, tried not asked). Conditions: the result shows the ee_ddg_nlo NLL curve
+      with its +0.051 late rise stated, and a NO names it as an open caveat (parent mildly overfit on ee_ddg_nlo, 3556 epochs
+      on 50000 events). Checks: fine-tune configs d4-d6 diff against ftLvbmsesrch only in comment, sweep_name, DyHPO seed
+      and parent path (git show HEAD, diffed); control kept as run (step 31 closed, mask audit 1/1); 3 seeds per Joaquin 2026-12-04;
+      ~9 GPU-h under D844; start check eval_delta rel 1e-3. Check 5 searched: L22ddg, ftLddg, ee_ddg_nlo in docs/results.tex
+      (none), sweeps_local (no *ddg* sweep), plan show, site decisions (D844 only).'
   step_waits:
     '30': 'owner resume right after the 2026-12-08 figure hand-back: parent FA-jeanzay-70195895 COMPLETED (log: masks 6/6,
       RESULT_JSON val_loss -7.480); stage B (ftLddgvbmsesrch d4-d6 from it, L22 control ftLvbmsesrch rerun at its own configs)
