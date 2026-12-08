@@ -93422,6 +93422,17 @@ entries:
     deferred:
       why: process note on his comments; the answers go to him with the redrawn examples
       at: '2026-12-08T13:45:32+00:00'
+  - at: '2026-12-08T14:02:20+00:00'
+    text: '2026-12-08: Joaquin''s ''why does the ud to wzz randomly rise up in that last bin'' (13:44): an open-edge-bin artifact.
+      The first ln t_min bin of d d~ -> ZZZ (equal-population in its events, ln t_min -7.67 to ~-4.36) holds 500 probe events
+      at mean -4.78 but 2055 of u d~ -> W+ZZ''s 10000 at mean -5.65; f rises ~2 per unit ln t_min, so +1.6. Standard errors
+      0.065 (P) / 0.072 (truth): not too few events. P reweighted inside each bin to the probe''s x distribution (ex_matched,
+      10 sub-bins, ee52662e4): first-bin offset +1.6 -> +0.19, like its neighbours. Same effect shrank g s -> s nu nu~''s
+      truth-P gap on ln y_min from 0.91 to 0.28. Examples redrawn @38f2076a9 (CC CPU job 66321395): full y formula; copies
+      now related to their target, d g -> c~ s u Z from u g -> c c~ u Z (rms pred-P 0.20, pred-true 0.54) and g g -> gamma
+      c s~ W- from d g -> gamma u W- (0.18 vs 0.31); 16 QN pretraining-like probes listed with their relation in the hand-back.
+      Defect: mimic_measure.py compute''s D2 bins over all candidates'' events without reweighting inside bins, so its open
+      edge bins carry the same offset; effect on the rankings not measured.'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
     '4': '2026-12-07T19:34:40+00:00'
