@@ -100043,12 +100043,14 @@ entries:
     - fg_preproc
   decisions:
   - D910
-  next: 'Save target_fg.py (fetched 2026-12-08, scratchpad/suprio/target_fg.py) under a gitignored path; from existing data
-    and no training first: per process, the spread and kinematic structure of T_g = ln(|M|^2/F_g) against T_R = ln(|M|^2/F_R),
-    against the number of diagrams and identical bosons; on d d~ -> ZZZ and its well-predicted relatives, a direct test of
-    the interference reading (the coherent/incoherent ratio |sum_d A_d|^2 / sum_d |A_d|^2 where the MG5 standalone gives per-diagram
-    amplitudes, or the closest proxy); get Suprio''s per-process errors (F_g against F_R) from his branch; figure of T_g and
-    T_R on ZZZ beside a well-predicted process'
+  next:
+    1: Figure of T_g and T_R on d d~ -> ZZZ beside d d~ -> ZZ from our test pools (analysis/fg_preproc/tg_read.py, CC CPU
+      job), with each process's spread (q84-q16)/2 and F_g's diagram dominance w_max, N_eff
+    2: 'Exact interference test: MG5 standalone of d d~ -> ZZZ, ZZ, ZZH, W+W-Z, ZH with matrix.f patched to sum |AMP_d|^2
+      over helicities beside |sum_d AMP_d|^2; per event R = |sum A|^2 / sum |A|^2 and ln(sum|A_d|^2 / X_g), which of the two
+      carries T_g''s spread and level'
+    3: 'All catalog_daniel processes: T_g and T_R spread and median against the diagram count and identical bosons (tg_read.py
+      fetch --procs all)'
   done_when: null
   notes_ref: null
   match: FA-*-fgpre*
@@ -100139,3 +100141,23 @@ entries:
       checked_at: '2026-12-08T16:37:56+00:00'
     checked_by: ab4c0150d12686706
     checked_at: '2026-12-08T16:37:56+00:00'
+  step_why:
+    1:
+      feeds: whether F_g leaves ZZZ a wider or more structured target than its trained relatives (the first answer to Joaquin's
+        why)
+      if:
+      - 'T_g of ZZZ wider than T_R or than ZZ''s T_g: the per-event structure F_g leaves is the difficulty; test its interference
+        part next'
+      - 'T_g of ZZZ as narrow as elsewhere: the difficulty is the level (median) across processes, read the medians of the
+        family next'
+    2:
+      feeds: whether the supervisor's reading (T_g is mostly interference) holds
+      if:
+      - 'ln R carries most of T_g''s variance and level shift on ZZZ: the reading holds; F_g with interference (coherent sum)
+        is the fix to test'
+      - 'ln(sum|A|^2/X) carries it: the missing numerators/polarisations, not interference, are the problem'
+    3:
+      feeds: whether ZZZ is a case of a general pattern (many comparable diagrams, identical bosons)
+      if:
+      - 'spread or level offset of T_g grows with N_eff or identical bosons: general pattern'
+      - 'ZZZ alone: a process-specific cause'
