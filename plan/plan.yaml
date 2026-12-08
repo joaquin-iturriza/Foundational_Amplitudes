@@ -81308,6 +81308,8 @@ entries:
   step_waits:
     '30': FA-jeanzay-7945fd0c FA-jeanzay-390d1280 FA-jeanzay-b739a2de FA-jeanzay-c8fa7456 FA-jeanzay-cf2f7b06
     '32': FA-jeanzay-7945fd0c FA-jeanzay-390d1280 FA-jeanzay-b739a2de FA-jeanzay-c8fa7456 FA-jeanzay-cf2f7b06
+    '31': FA-jeanzay-7945fd0c FA-jeanzay-390d1280 FA-jeanzay-b739a2de FA-jeanzay-c8fa7456 FA-jeanzay-cf2f7b06 (the d5 cell
+      is read; it joins the figure with the 10^3 controls)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -83163,6 +83165,7 @@ entries:
     '30': '2026-12-08T05:29:01+00:00'
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
+    '31': '2026-12-08T05:35:08+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
