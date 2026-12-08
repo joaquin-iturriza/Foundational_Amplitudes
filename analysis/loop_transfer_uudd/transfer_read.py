@@ -209,7 +209,8 @@ def collect():
     # LTR_SITE=jeanzay reads test reads that live on Jean Zay's scratch in place (a CPU job there), no copy to CC
     # LTR_EVDIR: the $SCRATCH dir of the eval-only reads (default zz_delta; step 28: zz_totsel)
     got = site_python(REMOTE.replace('"zz_delta"', repr(os.environ.get("LTR_EVDIR", "zz_delta"))), [f"{t}@{p}" for t, p in sorted(want.items())], "LTREAD", timeout=1800,
-                      site=os.environ.get("LTR_SITE", "ccin2p3"), job=True)
+                      site=os.environ.get("LTR_SITE", "ccin2p3"),
+                      job=os.environ.get("LTR_JOB", "1") != "0")   # LTR_JOB=0: a few tags, a login read under a minute (D544)
     have = {}
     if os.path.exists(NPZ):
         old = np.load(NPZ)
