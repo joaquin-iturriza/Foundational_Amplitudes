@@ -3077,10 +3077,14 @@
 "y": -4.952216153696179
 }
 ],
-"process": "one-loop pretraining",
+"process": null,
 "xlabel": "training step",
 "yscale": "linear",
 "ylabel": "$\\mathrm{NLL}_{\\rm val}$",
-"legend": "upper right",
-"room": true
+"legend": "lower left",
+"room": false,
+"ylim": [
+-18.633516359783336,
+1.7759657626878471
+]
 }
