@@ -76455,9 +76455,9 @@ entries:
     - 31
   owner:
     agent: a6185feb31515988e
-    state: working
+    state: stopped
     since: '2026-12-08T11:11:44+00:00'
-    state_at: '2026-12-08T11:11:44+00:00'
+    state_at: '2026-12-08T11:36:09.357000+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
@@ -90890,9 +90890,9 @@ entries:
       - 'still unstable: ask Joaquin whether the answer may be the set within resolution of the closest'
   owner:
     agent: a9d72660da6da5461
-    state: working
+    state: stopped
     since: '2026-12-08T10:34:20+00:00'
-    state_at: '2026-12-08T11:11:09.010000+00:00'
+    state_at: '2026-12-08T11:16:20.041000+00:00'
     context: 139702
     context_at: '2026-12-08T11:11:19+00:00'
   designs:
