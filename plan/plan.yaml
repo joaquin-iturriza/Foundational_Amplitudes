@@ -100242,7 +100242,7 @@ entries:
     at: '2026-12-08T18:17:57+00:00'
   owner:
     agent: a82eac7c7caa64371
-    state: working
+    state: closed
     since: '2026-12-08T16:30:55+00:00'
     state_at: '2026-12-08T18:18:06.275000+00:00'
     context: 261139
@@ -100333,3 +100333,32 @@ entries:
     '1': '2026-12-09: resume after the figures are relayed; the design is this owner''s next work'
   step_waits_at:
     '1': '2026-12-08T17:04:04+00:00'
+  handoff:
+    state: 'Suprio''s F_g (tools/target_fg.py, his file unchanged, cd4c89d35) reproduces his slide numbers on our catalog_daniel
+      test pools (u ubar->ZZZ level/half-width F_R 8.11/1.11, F_g 4.77/0.39; his page 11: 8.12/1.11, 4.77/0.39; analysis/fg_preproc/data/tg_dc_uux_zzz.json).
+      Per event T_g is narrow and does not follow the interference: MadGraph per-diagram C/I (analysis/fg_preproc/interference.py,
+      matrix.f patch, |M|^2 matches pools <1e-6) gives sd ln(C/I) 1.72 on ddx ZZZ, anticorrelated -0.97 with T_g-ln(C/I),
+      T_g sd 0.43 (`python analysis/fg_preproc/interference.py fig`, data interf_*.json, b6ade549c). Level: in the 42 q qbar''->VVV
+      processes trained medians span 5.93-9.55 (F_R), 1.24-4.05 (F_g); held-out outside the span under F_R: HHH 4.55, ZHH
+      1.41, WHH 0.97, WWW 0.88, ZZZ 0; under F_g only ZZZ, 1.14 (`python analysis/fg_preproc/tg_read.py family`, data/tg_vvv.json,
+      c6ece3eff). All-catalogue (1491 processes, 139 held out, neighbours = same final species counts, `python analysis/fg_preproc/tg_read.py
+      levels`, data/tg_all.json, 868fc5e9c): outside neighbours'' span F_R 24, F_g 14; nearer under F_g 21, farther 12; farthest
+      under F_g: gg->ttH 2.14 (F_R 0.31), gg->ttgamma 1.26 (0.44), five ZZZ 0.73-1.14 (0). Suprio''s preview table (single
+      runs, seed 42): slim ZZZ 1.62->28.1, rms 5.3 = 13.6 T_g half-widths, so a level offset; slim vs LLoCa ln(MSE_B/MSE_A)
+      disagree with sd 2.2 over 15 processes, ZZZ 1.6 sd: not separable from noise (`python analysis/fg_preproc/suprio_table.py`,
+      8b3d787bc). Figures analysis/fg_preproc/figs/tg_family_levels.png and tg_interference_anti.png passed fresh cold reads
+      and were handed to the main session (sent to Joaquin: not checked); tg_vs_tr_zzz.png and tg_interference.png are superseded
+      (drawn by `tg_read.py fig` and an earlier interference.py fig, 314ecd7d6).'
+    decisions: 'Mine: interference measured helicity-summed C/I, single colour flow only (q qbar->EW bosons) so colour factors
+      cancel; gluon processes not covered. Mine: neighbours = trained processes with identical counts of g, light q, t, charged
+      lepton, nu, photon, massive EW boson in the final state (crude; re-justify). Mine: ''outside the trained span'' as the
+      level-extrapolation proxy, not a model''s prediction. Mine: tg_interference spec json not committed (remade by its fig
+      command). Joaquin''s D914: the new catalog_v4 F_g/F_R pretraining pair (step 2), for the next owner.'
+    ruled_out: T_g's per-event spread as the cause of ZZZ's failure (0.40 vs trained ZZ 0.27, ZZH 0.37). Literal reading 'T_g
+      is mostly interference' per event (corr T_g with ln C/I 0.16-0.52, T_g sd 0.43 vs ln C/I 1.72).
+    running: 'none (CC CPU jobs ccj_b4cb8eed7b1c, ccj_b98e7d08334f and the vvv read: ended and read)'
+    files: tools/target_fg.py; analysis/fg_preproc/tg_read.py (fetch [--procs list|vvv|all], fig, family, levels); analysis/fg_preproc/interference.py
+      (fetch, fig); analysis/fg_preproc/suprio_table.py; analysis/fg_preproc/data/; analysis/fg_preproc/figs/; backups/suprio_requests/
+      (2026-12-08_target_fg.py, 2026-12-08_heldout_and_Zng_targets.pdf, branch_c/SETUP_C.md); captions in scratchpad cap_fam.txt,
+      cap_anti.txt; analysis/common/readers.py site_python job_timeout (314ecd7d6)
+    written: '2026-12-08T18:19:20+00:00'
