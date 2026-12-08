@@ -1,4 +1,4 @@
-# fg_preproc: CPU smoke of data.target_physics_fg on four catalog_v4_train processes (entries copied from recipes/catalog_v4_train.yaml)
+# fg_preproc: CPU smoke of data.target_physics_fg on catalog_v4_train processes, one per family the F_g check met (entries copied from recipes/catalog_v4_train.yaml)
 sampling:
   mode: mixture
   f_fwd: 0.15
@@ -30,9 +30,9 @@ processes:
     fwd_cand: 0.3333333333333333
     f_default: 0.25
     default_source: dsh_bbx_aggz
-- name: v4_epem_wpwmz
+- name: v4_epem_abbx
   sqrts:
-  - 253
+  - 30
   - 6000
   n_train: 100000
   n_val: 10000
@@ -42,7 +42,7 @@ processes:
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
     f_default: 0.25
-    default_source: dsh_epem_wpwmz
+    default_source: dsh_epem_abbx
 - name: v4_uux_zzz
   sqrts:
   - 274
@@ -56,3 +56,37 @@ processes:
     fwd_cand: 0.3333333333333333
     f_default: 0.25
     default_source: dsh_uux_zzz
+- name: v4_bb_abtwm__mt300
+  base: v4_bb_abtwm
+  sqrts:
+  - 401
+  - 6000
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+  physics:
+    masses:
+      6: 300.0
+    widths:
+      6: 8.729709
+- name: v4_bb_bbz_nlo
+  sqrts:
+  - 112
+  - 6000
+  n_train: 50000
+  n_val: 5000
+  n_test: 5000
+- name: v4_bbx_ccx_qcdborn_nlo
+  sqrts:
+  - 20
+  - 6000
+  n_train: 50000
+  n_val: 5000
+  n_test: 5000
+- name: v4_ddx_hh_loop
+  sqrts:
+  - 250
+  - 6000
+  n_train: 50000
+  n_val: 5000
+  n_test: 5000

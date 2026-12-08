@@ -3315,24 +3315,43 @@ class AmplitudeExperiment(BaseExperiment):
         """data.target_physics_fg (off by default; Suprio's setup C, 21fba5a0e): the target divides by F_g of
         tools/target_fg.py instead of F_R: F_R's units, colour and IDEN, with the Standard-Model coupling values and the
         propagators of the process's kept diagrams in place of the coupling powers (and of R where no external gluon is
-        present). The run's own F_R (this switch off, the run's target_physics_* settings) must equal the module's F_R,
-        so the two factors share every convention; returns -ln F_g like _physics_logF."""
+        present). F_R's parts come from this run (target_fg.log_Fg_run): its orders read from the diagrams, its recipe
+        names, its sidecars. Where F_g is not defined (target_fg.NoFg: no sidecar, loop diagrams with ghosts, vertices
+        outside the SM card) the process keeps F_R, logged once (fg_preproc, 2026-12-08). Returns -ln F like
+        _physics_logF."""
         import sys
         tools = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools")
         if tools not in sys.path:
             sys.path.insert(0, tools)
         import target_fg
+        d = self.cfg.data
+        want = {"target_physics_antenna": True, "target_physics_orders": True, "target_physics_iden": True,
+                "target_physics_dim_only": True, "target_physics_dim_ref": "shat", "target_physics_eikonal": False,
+                "target_physics_hybrid": False}
+        bad = {k: d.get(k) for k, v in want.items() if d.get(k, "shat" if k == "target_physics_dim_ref" else False) != v}
+        assert not bad and abs(float(d.get("target_physics_s0", 289.0)) - 1.0) < 1e-12, \
+            f"target_physics_fg: F_g is built on F_R's catalogue settings (s0 1, {want}); this run has {bad}"
         assert alphas is not None, f"target_physics_fg: no per-event alpha_s for {name}"
         self._fg_inner = True
         try:
-            lnFR_run = -np.asarray(self._physics_logF(name, mom_phys, alphas=alphas), dtype=np.float64)
+            lnFR = -np.asarray(self._physics_logF(name, mom_phys, alphas=alphas), dtype=np.float64)
         finally:
             self._fg_inner = False
-        lf = target_fg.log_factors(name, mom_phys, alphas)
-        dev = float(np.max(np.abs(lf["F_R"] - lnFR_run)))
-        assert dev < 1e-9, (f"target_physics_fg: the module's F_R differs from the run's by {dev:.3g} for {name}; "
-                            f"the run's target_physics_* settings must be the catalogue's (s0 1, orders, antenna, iden)")
-        return -lf["F_g"]
+        pdgs = getattr(self, "_slot_pdgs_by_name", {}).get(name)
+        if pdgs is None:
+            import mg5_pipeline_final as mg
+            pdgs = [int(x) for x in mg.PROCESSES[name]["pdg_ids"]]
+        ddir = self.cfg.model.get("diagrams_dir", "data/diagrams")
+        ddir = ddir if os.path.isabs(ddir) else os.path.join(os.path.dirname(os.path.abspath(__file__)), ddir)
+        try:
+            return -target_fg.log_Fg_run(self, name, mom_phys, np.asarray(alphas, dtype=np.float64), lnFR, pdgs,
+                                         self._resolve_diagram_path(ddir, name))
+        except target_fg.NoFg as err:
+            seen = self.__dict__.setdefault("_fg_fallback", {})
+            if name not in seen:
+                seen[name] = str(err)
+                LOGGER.warning(f"target_physics_fg: {err}; {name} keeps F_R")
+            return -lnFR
 
     def _physics_logF(self, name, mom_phys, alphas=None):
         """log of the factor data.target_physics_factor multiplies |M|^2 by, per event: (s0 / s_hat)^(4-N) / C_p (s_hat, a

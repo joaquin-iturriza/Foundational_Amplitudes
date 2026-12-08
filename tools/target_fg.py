@@ -133,19 +133,41 @@ def vertex_log_c2(pdgs):
     return None
 
 
+class NoFg(AssertionError):
+    """F_g is not defined for this process: its sidecar holds diagrams the module does not read (loops with ghosts,
+    vertices outside the SM card, a colourless line between single coloured legs) or there is no sidecar."""
+
+
+def _slot_perm(name, ext, registry_pdgs):
+    """slot of each diagram leg: legs and slots matched by (pdg, in/out), in order among equal ones (identical
+    particles: the diagram set holds every assignment, so any one is the same sum)"""
+    slots = [(int(q), "in" if i < 2 else "out") for i, q in enumerate(registry_pdgs)]
+    free, perm = list(range(len(slots))), []
+    for _, pdg, st in ext:
+        j = next((j for j in free if slots[j] == (pdg, st)), None)
+        assert j is not None, f"{name}: legs {ext} != slots {tuple(registry_pdgs)}"
+        free.remove(j)
+        perm.append(j)
+    return perm
+
+
 @lru_cache(maxsize=None)
-def load_process(name, diagrams_dir=None, registry_pdgs=None):
+def load_process(name, diagrams_dir=None, registry_pdgs=None, path=None):
     """Per diagram: its coupling product (ln |g|^2 summed without alpha_s, the power of 4 pi alpha_s, the number of
     dimensionful vertices) and its internal lines (|pdg|, sign vector over the external slots). registry_pdgs (tuple)
-    checks that the diagram's legs follow the event slots."""
-    fn = os.path.join(diagrams_dir or DIAGRAMS, f"{name}.diagrams.json")
+    puts the diagram's legs in the event's slot order (catalog_v4's e+ e- sidecars list the e+ first); path: the
+    sidecar itself (the run's _resolve_diagram_path)."""
+    fn = path or os.path.join(diagrams_dir or DIAGRAMS, f"{name}.diagrams.json")
     d = json.load(open(fn))
-    assert d["n_subprocesses"] == 1, f"{name}: {d['n_subprocesses']} subprocesses"
+    if d["n_subprocesses"] != 1:
+        raise NoFg(f"{name}: {d['n_subprocesses']} subprocesses")
     sp = d["subprocesses"][0]
     ext = sorted((e["number"], e["pdg"], e["state"]) for e in sp["external"])
     nleg = len(ext)
-    if registry_pdgs is not None:
-        assert [p for _, p, _ in ext] == list(registry_pdgs), f"{name}: legs {ext} != slots {registry_pdgs}"
+    perm = list(range(nleg))
+    if registry_pdgs is not None and [p for _, p, _ in ext] != list(registry_pdgs):
+        perm = _slot_perm(name, ext, registry_pdgs)
+        ext = [ext[perm.index(j)] for j in range(nleg)]          # slot order from here on
     sign = np.array([-1.0 if st == "in" else 1.0 for _, _, st in ext])
     colourless_leg = np.isin(np.array([abs(p) for _, p, _ in ext]), list(COLOURLESS))
     diagrams = []
@@ -164,7 +186,8 @@ def load_process(name, diagrams_dir=None, registry_pdgs=None):
                 unmatched.append(sorted(abs(edges[k]["pdg"]) for _, k in adj[i]))
                 continue
             lc2 += c[0]; ngs += c[1]; ndim += c[2]
-        assert not unmatched, f"{name}: vertices not recognised {unmatched}"
+        if unmatched:
+            raise NoFg(f"{name}: vertices not recognised {unmatched}")
         lines = []
         for k, e in enumerate(edges):
             if e["external"]:
@@ -177,7 +200,7 @@ def load_process(name, diagrams_dir=None, registry_pdgs=None):
                     continue
                 seen.add(x)
                 if nodes[x]["kind"] == "external":
-                    legs[nodes[x]["leg_number"] - 1] = 1.0
+                    legs[perm[nodes[x]["leg_number"] - 1]] = 1.0
                 stack.extend(y for y, kk in adj[x] if kk != k)
             # ew_decay: one side of the line holds only outgoing particles (it can go on shell) and at least one of
             # them is colourless (a decay R does not describe: t -> b W, t -> t H)
@@ -188,7 +211,8 @@ def load_process(name, diagrams_dir=None, registry_pdgs=None):
             ncol = [int((~colourless_leg[m]).sum()) for m in (side, ~side)]
             colour_both = min(ncol) > 0
             if abs(e["pdg"]) in COLOURLESS:
-                assert all(n == 0 or n >= 2 for n in ncol), f"{name}: colourless line with {ncol} coloured legs"
+                if not all(n == 0 or n >= 2 for n in ncol):
+                    raise NoFg(f"{name}: colourless line with {ncol} coloured legs")
             lines.append((abs(e["pdg"]), legs * sign, ew_decay, colour_both))
         diagrams.append({"lc2": lc2, "ngs": ngs, "ndim": ndim, "lines": lines})
     pdgs = [p for _, p, _ in ext]
@@ -271,7 +295,20 @@ def log_factors(name, p, alpha_s):
     e = _his_exp(name)
     lnFR = -np.asarray(e._physics_logF(name, p, alphas=alpha_s), dtype=np.float64)
     pdgs = [int(x) for x in mg.PROCESSES[name]["pdg_ids"]]
-    proc = load_process(name, registry_pdgs=tuple(pdgs))
+    return _factors(e, name, p, alpha_s, lnFR, pdgs, load_process(name, registry_pdgs=tuple(pdgs)))
+
+
+def log_Fg_run(e, name, p, alpha_s, lnFR, pdgs, path):
+    """ln F_g inside a run (data.target_physics_fg): F_R's parts from the run's own experiment e (its lnFR, orders
+    read from the diagrams, recipe names), the diagrams from the run's sidecar path. Raises NoFg where F_g is not
+    defined."""
+    if path is None:
+        raise NoFg(f"{name}: no diagram sidecar")
+    p = np.asarray(p, dtype=np.float64)
+    return _factors(e, name, p, alpha_s, lnFR, pdgs, load_process(name, registry_pdgs=tuple(pdgs), path=path))["F_g"]
+
+
+def _factors(e, name, p, alpha_s, lnFR, pdgs, proc):
     trip = sum(1 <= abs(q) <= 6 and (q > 0) == (i > 1) for i, q in enumerate(pdgs))
     ng = sum(q == 21 for q in pdgs)
     lnR = np.asarray(e._antenna_log(name, p), dtype=np.float64) - (trip + ng) * math.log(3.0) \
