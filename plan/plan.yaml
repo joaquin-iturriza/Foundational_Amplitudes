@@ -42129,6 +42129,7 @@ entries:
         - _loop_off'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
     - text: 'V = c0|M0|^2: c0 the finite Laurent coefficient of MadLoop''s UV-renormalised 2Re(M0*M1) in units alpha_s/2pi
         |M0|^2, mu_R^2 = s_hat, (4pi)^eps/Gamma(1-eps) out, poles dropped, no I-operator subtraction, Born at fixed alpha_s
         0.118'
@@ -42161,6 +42162,7 @@ entries:
         carried it: the top'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
     - text: U_dl = sum_{I!=J} <T_I.T_J>/B ln^2(s_hat/|s_IJ|)/2 over massless coloured legs; U_sl adds <T_I.T_J>/B gamma_I/C_I
         ln(s_hat/|s_IJ|) when single_logs on; top pair U_C = -<T_t.T_tbar> pi^2/beta, U_S = C_F ln^2(s_hat/m_t^2)
       src: loop_factor.py:1-28
@@ -42183,6 +42185,7 @@ entries:
         -7 / 6, 1 / 6, CF]])  '
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
     - text: 'Forward terms: q q~ -> two vector bosons U += C_F(L^2-3L), L = ln(s_hat/min(|t|,|u|)); u u~ -> d d~ U += (7/6)
         ln^2(s_hat/|t|); soft term for q q~ g Borns -C_A(l_ig l_jg - l_ig l_ij - l_jg l_ij + l_ij^2)/(1+(x_g/0.7)^4)'
       src: loop_factor.py:160-177
@@ -42199,6 +42202,7 @@ entries:
         s, SW_Y, "fwd"))'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
     - text: 'loop_r m16 flags: target_loop_subtract=U, target_loop_factor_forward=true, soft_x0=0.7'
       src: analysis/loop_r/matched_runs.py:17-53
       cited: 'SU = ["data.target_loop_subtract=U", "data.target_loop_factor_forward=true", "data.target_loop_factor_soft_x0=0.7"]
@@ -42232,6 +42236,7 @@ entries:
         "v4_epem_ccxg_nlo"), {"vbsu": SU, "vbsl": SL}),'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
     - text: 'loop_r m16/m13 model: lgatr_slim 8 blocks, HETEROSC with sign head, MuonAdamW cosine warmup 0.1, float32 TF32
         off, best checkpoint; D = 10^(k/2), k=4..8; seeds 42-44; steps 2816 (d4-d6), 16000 (d7-d8); lr/batch from each D''s
         V/B scratch search, reused for both arms'
@@ -42246,6 +42251,8 @@ entries:
         data.train_subsample: 100'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
+      wrong: steps 2816/4576/8000 at d4/d5/d6, 16000 at d7/d8 (sweep_config_ltumk_shstd_scrvb_*_d4-6 fidelity_schedule; matched_runs.py:109)
     - text: 'loop_r test: 5000 events, sqrt(s) 25-1000 GeV (u u~ -> d d~); points 3-seed median, bars seed min-max; y = med|ln(|V_pred|/|V_true|)|'
       src: analysis/loop_r/matched.py:321-348
       cited: 'def _med(vals): """(3-seed median, [median - min, max - median]) of {seed: value}; None for a cell no seed reached
@@ -42263,6 +42270,7 @@ entries:
         per region variable at D_train = 10^2 and 10^4, med|ln| in the 12'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
     - text: 'Threshold input arm (m13): column s_cut-(m_a+m_b)^2 per cut through a top pair in a loop, sign*log1p|x| standardised,
         appended to every particle''s scalar features; own 16-trial search bests'
       src: experiment.py:1171-1262
@@ -42307,6 +42315,9 @@ entries:
         for r in roles: if offs[r]: o = np.stack(offs[r], axis=1)'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
+      wrong: one column per threshold pair in data.loop_threshold_pairs [[6,6]], the cut nearest its threshold fills it, 0
+        where none (experiment.py:1226-1263); 16-trial search not in source
     - text: 'KIT slim R arm: runs kit_A_ee_{uug,uugg}_me2_n100000_t1831_final_slim, 1831 steps, lr 0.0461 (scratch lr law),
         batch 16384, MuonAdamW, float64, HETEROSC, NLL selection, seed 42; 1e5 train/1e5 val bulk, 2e5 bulk test'
       src: analysis/kit_benchmark/data/rerun_final/runs_final_A.json:2-10
@@ -42314,6 +42325,7 @@ entries:
         [ "runs/kit/kit_A_ee_uugg_me2_n100000_t1831_final_slim" ]'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
     - text: 'KIT target R: ln T = ln|M|^2 + (N-4)(ln s_hat - ln s0) - orders + ln IDEN - ln(N_c^(L+n_g) R_ant), R_ant = s_hat^(n+1)
         sum over gluon orderings 1/(s_qg1...s_gnqbar)'
       src: experiment.py:3399-3446
@@ -42346,6 +42358,7 @@ entries:
         + 1), L - 1): b = (0,) + cut + (n,) terms.append(ls * (n + L) - sum(cs((ends[k][0],) + o[b[k]:b[k + 1]] + (ends[k][1],))'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
     - text: 'KIT LLoCa+Maitre arm: kit_A_<p>_n100000_t1831_hpo_asym_cont, input_asym_factor, lr searched per process, float64,
         1831 steps'
       src: analysis/kit_benchmark/data/rerun_final/maitre_config_uug_me2.yaml:81-239
@@ -42380,6 +42393,7 @@ entries:
         4 input_asym_factor: true'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
     - text: 'KIT MLP log invariants: log10 s_ij/s0 features, 3x128 leaky ReLU, Adam 2e-3 cosine, 300 epochs, batch 2048, MSE,
         float64, seeds 0-2 (median over seeds)'
       src: tools/kit_mlp_ladder.py:7-10
@@ -42390,6 +42404,7 @@ entries:
         each:'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
     - text: KIT per-bin value ln10*median|log10 pred - log10 true| over hard_test strata plus bulk_test, 5 bins per decade,
         bins < 20 events dropped; bulk band min-max of bulk_test
       src: tools/kit_zoom.py:84-131
@@ -42419,6 +42434,7 @@ entries:
         r["truth"].append(float(np.median(t[m]))) for a, P in preds.items():'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
     - text: 'KIT t t~ one loop: slim V/B-U (lr 0.0206 from the R search best), slim V/B (best of 8-trial lr search); U = C_F
         pi^2/beta + C_F ln^2(s_hat/m_t^2)'
       src: sweep/sweep_config_kit_final_ttvirt_vbsu.yaml:15-44
@@ -42432,6 +42448,8 @@ entries:
         data.target_loop_subtract: U'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
+      wrong: V/B-U lr 0.0206 is trial 1860 of the V/B search kit_final_ttvirt_vb, not the R search
     - text: 't t~ fine-tune: kit_A_ft_..._heldouttt_vbsu from parent dsave_parent_heldout_kittt_final4 (L-GATr slim, target
         R, 1411 catalog_v4 pools at 1e4 events, 104 one-loop, e+e- -> t t~ family and e+e- -> u u~ class held out), lr 0.01114
         (fine-tune law), 1831 steps, float64, seed 42; scratch = slim V/B-U run'
@@ -42441,6 +42459,7 @@ entries:
         #            T = ceil(5 x 1411e4 / 16384) = 4307, lr 1e-2 (T/3000)^-0.55 = 8.196e-3'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
     - text: 'u u~ -> d d~ g: target V/B, lgatr_slim 8 blocks float32, HETEROSC sign head, D 10^2..10^4 half decades, steps
         2816/4576/8000/16000/16000, 8-trial lr/batch DyHPO, best rerun seeds 43/44; 3-seed median, bars min-max; delta/kin
         seed 42, 5000 test events'
@@ -42497,6 +42516,8 @@ entries:
         - med["median"]], "n_seeds": len(m)})'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
+      wrong: at D=1e4 the search was widened to [c/10,10c], 16 trials (uuddg_read.py:12-13, 90-92)
     - text: 'u u~ -> d d~ g parent ltu_pre_vb_L22: one-loop 2->2 only (e+e- -> u u~, u u~ -> d d~, Z Z, t t~, g g -> t t~),
         64000 steps, ee_uu on R, others on V/B; fine-tune lr_scale 1, layer_decay 0.9'
       src: recipes/ltu_mk_L22.yaml:1-11
@@ -42511,6 +42532,7 @@ entries:
         5000}'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
     - text: 'Two loop: stored KIT ratio x Born, target_over_born trains on the ratio; e+e- -> u u~ g g (LC), g g -> t t~,
         q q~ -> t t~, g g -> H H; scratch on two-loop rows only, lgatr_slim, HETEROSC sign head'
       src: tools/kit_hardps.py:52-146
@@ -42553,6 +42575,7 @@ entries:
         unstripped (TWOLOOP) return 1.0'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
     - text: 'Two-loop parents: tree (22 tree datasets, 64000 steps) and tree+1-+2-loop (tree + 7 one-loop + other three KIT
         two-loop sets, target held out, 64000 steps); D per process; 8-trial search, best rerun seeds 43/44; bars seed min-max
         widened by parent-seed factor'
@@ -42598,6 +42621,7 @@ entries:
         = T + LOOPS + [kit_line(o) for o in TARGETS if o != t]'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
     - text: 'pID vs QN: catalog_v4 pretrainings with quantum numbers and with PDG ids, L-GATr slim, 134156 steps, seed 42;
         box point = one probe''s median |log ratio|; groups relabels 49, new processes 25, more legs 168, one loop 22, hard
         regions 60, new combinations 44'
@@ -42651,6 +42675,9 @@ entries:
         {}).get(ref)), key=lambda k: np.median(list(per_probe[k][ref].values()))) lab = NAMES'
       at: '2026-12-08T10:35:16+00:00'
       by: ab60772f2d716fe5d
+      checked_at: '2026-12-08T10:41:07+00:00'
+    checked_by: aaf08db50ad2913f7
+    checked_at: '2026-12-08T10:41:07+00:00'
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
