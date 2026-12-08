@@ -29140,7 +29140,7 @@ entries:
     agent: ad2409bc04669d3e7
     state: working
     since: '2026-12-08T04:40:27+00:00'
-    state_at: '2026-12-08T05:07:50.748000+00:00'
+    state_at: '2026-12-08T05:20:32.932000+00:00'
     context: 153948
     context_at: '2026-12-08T05:20:36+00:00'
   findings:
@@ -75766,9 +75766,9 @@ entries:
     decision: D844
   owner:
     agent: a435e294dc0d381e4
-    state: stopped
+    state: working
     since: '2026-12-08T04:40:25+00:00'
-    state_at: '2026-12-08T05:03:32.398000+00:00'
+    state_at: '2026-12-08T05:21:17.105000+00:00'
     context: 161700
     context_at: '2026-12-08T05:07:59+00:00'
   designs:
