@@ -92,7 +92,7 @@ def compare(procs, key="med_abs_ln"):
 
 
 def hard(procs):
-    C = cells([os.path.join(OUT, "hard", "hard.jsonl"), os.path.join(U2OUT, "hard.jsonl")], "HARDREAD", "strata")
+    C = cells([os.path.join(OUT, "hard", "hard.jsonl"), *glob.glob(os.path.join(U2OUT, "hard*.jsonl"))], "HARDREAD", "strata")
     recs, facts = [], {}
     pans = [h for h in HARD if h[0] in procs]   # (process, stratum prefix, x label): t t~ one panel, u u~ g g four
     for proc in procs:
@@ -142,9 +142,10 @@ def caption(procs, facts, key):
             f"one panel per process ({per}). |M|^2 is KIT's two-loop target V_2 (its ratio V_2/B times the Born B); "
             f"both arms are scored on V_2/B, the V_2/B - U_2 arm with U_2 added back to its prediction. Each point is "
             f"the median over seeds {', '.join(map(str, seeds))} of the 8-trial search's best hyperparameters, the bar "
-            f"spans the smallest to the largest seed; same rows, steps and search space in both arms; seed 42 of "
-            f"\"trained on V_2/B\" ran with TF32 on, every other run with it off. Each panel has its own y range. "
-            + legend(procs))
+            f"spans the smallest to the largest seed; same rows, steps and search space in both arms; "
+            # the kept u u~ g g scratch searches ran on A100 with TF32 (D830); the redone t t~ ones and every later run without
+            + ("seed 42 of \"trained on V_2/B\" ran with TF32 on, every other run with it off. " if "uugg" in procs
+               else "every run with TF32 off. ") + "Each panel has its own y range. " + legend(procs))
 
 
 U2_TEXT = {"tt": "the closed-form two-loop threshold logarithms of the t t~ finite remainder (loop_factor.u2_tt)",
