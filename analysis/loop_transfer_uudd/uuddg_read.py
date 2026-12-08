@@ -343,7 +343,19 @@ def claims():
                                     "ratio": r["ratio"], "band": r["band"],
                                     "ratio_s42": comp[f"{na}_over_{da}_s42/d{k}"]["ratio"]}
         for k in (7, 8):   # D831: the NLL search best rerun on MSE without a search (one seed), NLL 3-seed median / MSE
-            out[f"{short}_d831_d{k}"] = comp[f"{na}_over_{na[:-4]}mse/d{k}"]["ratio"]
+            r = comp.get(f"{na}_over_{na[:-4]}mse/d{k}")   # absent since read() pairs the repaired (propsrch) bests
+            if r:
+                out[f"{short}_d831_d{k}"] = r["ratio"]
+    if "ftLoff42vbfix/d5" in c:   # step 31: the retrained one-loop 2->2 parents against L22 and L22ddg (medians, ratios, bands)
+        arm = {"l22": "ftLvbpropsrch", "ddg": "ftLddgvbfix", "off42": "ftLoff42vbfix", "off43": "ftLoff43vbfix"}
+        for k in (5, 6):
+            o = {a: c[f"{v}/d{k}"]["med_abs_ln"]["median"] for a, v in arm.items()}
+            for p in ("off42", "off43"):
+                for na, da, key in ((arm["l22"], arm[p], f"l22_over_{p}"), (arm[p], arm["ddg"], f"{p}_over_ddg")):
+                    o[key] = comp[f"{na}_over_{da}/d{k}"]["ratio"]
+                    o[key + "_band"] = comp[f"{na}_over_{da}/d{k}"]["band"]
+            o["off42_over_off43"] = comp[f"ftLoff42vbfix_over_ftLoff43vbfix/d{k}"]["ratio"]
+            out[f"pool_d{k}"] = o
     print(json.dumps(out))
 
 
