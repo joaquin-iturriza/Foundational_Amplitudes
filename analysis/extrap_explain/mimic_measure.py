@@ -878,75 +878,90 @@ print("MIMICANAT " + json.dumps({"probe": pr, "P": P, "obs": j, "x": r(x[:, j]),
                                  "fP": r(fc)}))
 """
 
+ANAT = ["dc_ddx_zzz", "dc_gs_svtvtx"]   # the first also gets the edge-bin figure
+
+
 def anatomy(a):
-    """two figures from data/mimic_anatomy_dc_ddx_zzz.json (ANAT_SRC on CC, the same events as the example figure):
-    (1) inside the first ln t_min bin of d d~ -> ZZZ (its lowest 5% of events, open at the low end), each process's
-    events along ln t_min and f against ln t_min, the plain bin means marked; (2) the profile drawn as sent (P's plain
-    20-bin means), P on 100 bins of its own events at its own x, and P matched to the probe's x inside the 20 bins"""
-    d = json.load(open(os.path.join(HERE, "data", "mimic_anatomy_dc_ddx_zzz.json")))
-    x, t, q, xP, fP = (np.array(d[k], float) for k in ("x", "true", "pred", "xP", "fP"))
-    e = np.quantile(x, np.linspace(0, 1, NBIN + 1)[1:-1])
-    nP, nT = process_tex(d["P"]), process_tex(d["probe"])
-    in0, in0P = x <= e[0], xP <= e[0]
-    # (1) the first bin: events per unit ln t_min (each process normalised to its events in the bin), f in 10 slices
-    h = np.linspace(min(x.min(), xP.min()), e[0], 16)
-    recs = []
-    for arm, v in (("T", x[in0]), ("P", xP[in0P])):
-        c = np.histogram(v, h)[0] / len(v) / np.diff(h)
-        recs += [{"panel": 0, "arm": arm, "x": float(h[i]), "y": float(c[min(i, len(c) - 1)])} for i in range(len(h))]
-    for arm, xv, fv in (("T", x[in0], t[in0]), ("P", xP[in0P], fP[in0P])):
-        b = np.searchsorted(h[1:-1], xv)
-        c = np.bincount(b, minlength=len(h) - 1)
-        mx, mf = np.bincount(b, xv, len(h) - 1) / np.maximum(c, 1), np.bincount(b, fv, len(h) - 1) / np.maximum(c, 1)
-        recs += [{"panel": 1, "arm": arm + "f", "x": float(mx[i]), "y": float(mf[i])} for i in np.flatnonzero(c >= NMIN)]
-        recs.append({"panel": 1, "arm": arm + "m", "x": float(xv.mean()), "y": float(fv.mean())})
-    slope = {k: float(np.polyfit(xv, fv, 1)[0]) for k, xv, fv in (("T", x[in0], t[in0]), ("P", xP[in0P], fP[in0P]))}
-    arms = {"T": {"label": nT, "color": "grey", "marker": None, "step": True, "lw": 2.5},
-            "P": {"label": nP, "color": "vermillion", "marker": None, "line": "--", "step": True},
-            "Tf": {"label": None, "color": "grey", "marker": None, "lw": 2.5},
-            "Pf": {"label": None, "color": "vermillion", "marker": "s", "line": "--", "open": True},
-            "Tm": {"label": nT + ", bin mean", "color": "grey", "marker": "D", "line": "", "ms": 9},
-            "Pm": {"label": nP + ", bin mean", "color": "vermillion", "marker": "D", "line": "", "ms": 9}}
-    F = r"$f=\ln(|\mathcal{M}|^2 s^{n-2})$"
-    sp1 = {"kind": "panels", "out": "analysis/extrap_explain/figs/mimic_edge_bin_dc_ddx_zzz", "records": recs,
-           "arms": arms, "ncols": 2, "sharey": False, "legend_each": True, "panel_loc": "lower right",
-           "panels": [{"label": "", "ylabel": r"$\mathrm{d}N/(N\,\mathrm{d}\ln t_{\min})$"},
-                      {"label": "", "ylabel": F}],
-           "xlabel": r"$\ln t_{\min}$"}
-    # (2) delta = bin mean - its mean over the probe's events, three ways for P
-    T = ex_profiles(x[:, None], t, [e])[0]
-    Q = ex_profiles(x[:, None], q, [e])[0]
-    C = ex_profiles(xP[:, None], fP, [e])[0]
-    M_ = matched(x, xP, fP, e)[0]
-    eF = np.quantile(xP, np.linspace(0, 1, 101)[1:-1])
-    CF = ex_profiles(xP[:, None], fP, [eF])[0]
-    lev = lambda prof, edges: float(np.nanmean(prof[np.searchsorted(edges, x)]))   # mean over the probe's events
-    curves = {"true": (T[1], T[2] - lev(T[2], e)), "pred": (T[1], Q[2] - lev(Q[2], e)),
-              "P20": (T[1], C[2] - lev(C[2], e)), "P100": (CF[1], CF[2] - lev(CF[2], eF)),
-              "Prw": (T[1], M_ - lev(M_, e))}
-    recs2 = [{"arm": k, "x": float(xx), "y": float(yy)} for k, (xs, ys) in curves.items()
-             for xx, yy in zip(xs, ys) if np.isfinite(yy)]
-    arms2 = {"true": {"label": nT + " true", "color": "grey", "marker": None, "lw": 2.5, "zorder": 1},
-             "pred": {"label": "zero-shot prediction", "color": "blue", "marker": "o", "ms": 4, "zorder": 3},
-             "P20": {"label": nP + ", 20 bins, plain mean", "color": "vermillion", "marker": "s", "line": "",
-                     "open": True, "ms": 7, "zorder": 2},
-             "P100": {"label": nP + ", 100 bins of its own", "color": "orange", "marker": None, "line": "-",
-                      "zorder": 2},
-             "Prw": {"label": nP + ", 20 bins,\n" + r"events at the $\ln t_{\min}$ of " + nT, "color": "vermillion", "marker": "x", "line": "--",
-                     "ms": 7, "zorder": 2}}
-    sp2 = {"kind": "metric", "out": "analysis/extrap_explain/figs/mimic_binning_dc_ddx_zzz", "records": recs2,
-           "arms": arms2, "xlabel": r"$\ln t_{\min}$", "ylabel": YLAB, "legend": "upper right", "fit_top": True,
-           "legend_pt": "min"}
-    for sp in (sp1, sp2):
-        f = os.path.join(ROOT, sp["out"] + ".spec.json")
-        json.dump(sp, open(f, "w"), indent=1)
-        subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), f], check=True)
-    first = {k: round(float(curves[k][1][0]), 2) for k in curves}
-    print(json.dumps({"first_edge": float(e[0]), "probe_min": float(x.min()), "n_bin": [int(in0.sum()), int(in0P.sum())],
-                      "mean_x": [float(x[in0].mean()), float(xP[in0P].mean())],
-                      "mean_f": [float(t[in0].mean()), float(fP[in0P].mean())], "slope": slope,
-                      "P_below_probe_min": int((xP < x.min()).sum()), "delta_first_bin": first,
-                      "P20_minus_true_first": first["P20"] - first["true"], "Prw_minus_true_first": first["Prw"] - first["true"]}))
+    """from data/mimic_anatomy_<probe>.json (ANAT_SRC on CC, the same events as the example figures): (1) for d d~ ->
+    ZZZ, inside its first ln t_min bin (its lowest 5% of events, no lower edge), each process's events along ln t_min
+    and f against ln t_min, the bin means marked; (2) per example the profile with P three ways: its plain mean in the
+    probe's 20 bins, 100 bins of its own events at its own x, and read at the probe's x inside the 20 bins (matched)"""
+    for k, pr in enumerate(ANAT):
+        d = json.load(open(os.path.join(HERE, "data", f"mimic_anatomy_{pr}.json")))
+        j = d.get("obs", 2)
+        X = OBS[j]
+        x, t, q, xP, fP = (np.array(d[k_], float) for k_ in ("x", "true", "pred", "xP", "fP"))
+        e = np.quantile(x, np.linspace(0, 1, NBIN + 1)[1:-1])
+        nP, nT = process_tex(d["P"]), process_tex(d["probe"])
+        info = {"probe": pr, "P": d["P"], "first_edge": float(e[0]), "probe_min": float(x.min()),
+                "P_below_probe_min": int((xP < x.min()).sum())}
+        if k == 0:
+            in0, in0P = x <= e[0], xP <= e[0]
+            h = np.linspace(min(x.min(), xP.min()), e[0], 16)
+            recs = []
+            for arm, v in (("T", x[in0]), ("P", xP[in0P])):
+                c = np.histogram(v, h)[0] / len(v) / np.diff(h)
+                recs += [{"panel": 0, "arm": arm, "x": float(h[i]), "y": float(c[min(i, len(c) - 1)])}
+                         for i in range(len(h))]
+            for arm, xv, fv in (("T", x[in0], t[in0]), ("P", xP[in0P], fP[in0P])):
+                b_ = np.searchsorted(h[1:-1], xv)
+                c = np.bincount(b_, minlength=len(h) - 1)
+                mx = np.bincount(b_, xv, len(h) - 1) / np.maximum(c, 1)
+                mf = np.bincount(b_, fv, len(h) - 1) / np.maximum(c, 1)
+                recs += [{"panel": 1, "arm": arm + "f", "x": float(mx[i]), "y": float(mf[i])}
+                         for i in np.flatnonzero(c >= NMIN)]
+                recs.append({"panel": 1, "arm": arm + "m", "x": float(xv.mean()), "y": float(fv.mean())})
+            sl = {k_: float(np.polyfit(xv, fv, 1)[0]) for k_, xv, fv in (("T", x[in0], t[in0]), ("P", xP[in0P], fP[in0P]))}
+            arms = {"T": {"label": nT, "color": "grey", "marker": None, "step": True, "lw": 2.5},
+                    "P": {"label": nP, "color": "vermillion", "marker": None, "line": "--", "step": True},
+                    "Tf": {"label": nT, "color": "grey", "marker": None, "lw": 2.5},
+                    "Pf": {"label": nP, "color": "vermillion", "marker": "s", "line": "--", "open": True},
+                    "Tm": {"label": nT + ", bin mean", "color": "grey", "marker": "D", "line": "", "ms": 9},
+                    "Pm": {"label": nP + ", bin mean", "color": "vermillion", "marker": "D", "line": "", "ms": 9}}
+            sp1 = {"kind": "panels", "out": f"analysis/extrap_explain/figs/mimic_edge_bin_{pr}", "records": recs,
+                   "arms": arms, "ncols": 2, "sharey": False, "legend_each": True, "panel_loc": "lower right",
+                   "legend_pt": "min",
+                   "panels": [{"label": "", "ylabel": r"$\frac{1}{N}\,\frac{\mathrm{d}N}{\mathrm{d}\ln t_{\min}}$"},
+                              {"label": "", "ylabel": r"$f=\ln(|\mathcal{M}|^2 s^{n-2})$"}],
+                   "xlabel": X}
+            fT = np.polyval(np.polyfit(x[in0], t[in0], 1), xP[in0P].mean())   # the truth's line at P's mean x
+            info.update({"n_bin": [int(in0.sum()), int(in0P.sum())], "mean_x": [float(x[in0].mean()),
+                         float(xP[in0P].mean())], "mean_f": [float(t[in0].mean()), float(fP[in0P].mean())],
+                         "slope": sl, "P_minus_truth_at_P_mean_x": float(fP[in0P].mean() - fT)})
+            _plot(sp1)
+        T, Q, C = (ex_profiles(xx[:, None], ff, [e])[0] for xx, ff in ((x, t), (x, q), (xP, fP)))
+        M_ = matched(x, xP, fP, e)[0]
+        eF = np.quantile(xP, np.linspace(0, 1, 101)[1:-1])
+        CF = ex_profiles(xP[:, None], fP, [eF])[0]
+        lev = lambda prof, edges: float(np.nanmean(prof[np.searchsorted(edges, x)]))   # mean over the probe's events
+        curves = {"true": (T[1], T[2] - lev(T[2], e)), "pred": (T[1], Q[2] - lev(Q[2], e)),
+                  "P20": (T[1], C[2] - lev(C[2], e)), "P100": (CF[1], CF[2] - lev(CF[2], eF)),
+                  "Prw": (T[1], M_ - lev(M_, e))}
+        recs2 = [{"arm": k_, "x": float(xx), "y": float(yy)} for k_, (xs, ys) in curves.items()
+                 for xx, yy in zip(xs, ys) if np.isfinite(yy)]
+        arms2 = {"true": {"label": nT + " true", "color": "grey", "marker": None, "lw": 2.5, "zorder": 1},
+                 "pred": {"label": "zero-shot prediction", "color": "blue", "marker": "o", "ms": 4, "zorder": 2},
+                 "P20": {"label": nP + ", 20 bins", "color": "vermillion", "marker": "s", "line": "", "open": True,
+                         "ms": 7, "zorder": 3},
+                 "P100": {"label": nP + ", 100 bins", "color": "orange", "marker": None, "line": "-", "zorder": 2},
+                 "Prw": {"label": nP + ", 20 bins, reweighted", "color": "vermillion", "marker": "o", "line": "",
+                         "open": True, "ms": 11, "zorder": 4}}
+        sp2 = {"kind": "metric", "out": f"analysis/extrap_explain/figs/mimic_binning_{pr}", "records": recs2,
+               "arms": arms2, "xlabel": X, "ylabel": YLAB, "legend": "upper right", "fit_top": True,
+               "legend_pt": "min"}
+        _plot(sp2)
+        dP20 = np.array(curves["P20"][1]) - np.array(curves["true"][1])
+        dRw = np.array(curves["Prw"][1]) - np.array(curves["true"][1])
+        info.update({"P20_minus_true": np.round(dP20, 2).tolist(), "Prw_minus_true": np.round(dRw, 2).tolist(),
+                     "rms_P20_true": float(np.sqrt(np.nanmean((dP20 - np.nanmean(dP20)) ** 2))),
+                     "rms_Prw_true": float(np.sqrt(np.nanmean((dRw - np.nanmean(dRw)) ** 2)))})
+        print(json.dumps(info))
+
+
+def _plot(sp):
+    f = os.path.join(ROOT, sp["out"] + ".spec.json")
+    json.dump(sp, open(f, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), f], check=True)
 
 
 FETCH_SRC = r"""
