@@ -82127,6 +82127,63 @@ entries:
       bar 1.77 is the q90 of 411 2->2 runs (train_curves.py:573), not D820''s words: source line imprecise, number measured.
       Searched docs/results.tex for L22ddg, ftLddg, propsrch, uuddg_srch_curve, ddbarg, ee_ddg, propagator input, uuddg (found
       sec:uuddg-mse ~11056, the MSE-vs-NLL read, covered by prior (2)); plan show dead ends; site decisions D791/D792/D820/D829/D830/D831/D837/D840/D844.'
+  - at: '2026-12-08T11:19:00+00:00'
+    question: 'Plan step 32 redone (Joaquin 2026-12-08 ''Why would you run the entire search again???''; CLAUDE.md: a feature
+      is judged first at the baseline''s best HPs, done if better; else the same sweep for the feature): on the footing of
+      the sent figure uuddg_srch_curve (from scratch vs fine-tuned from the one-loop 2->2 parent ltu_pre_vb_L22, NLL-searched,
+      propagator input, D_train 10^2..10^4), does fine-tuning from the new parent ltu_pre_vb_L22ddg (one-loop 2->2 pools +
+      one-loop e+e- -> d d~ g), at the lr and batch of the L22 fine-tune search''s best trial in each cell, lower the u u~
+      -> d d~ g one-loop test error below scratch and below the L22 fine-tune? Arm ftLddgvbfix: scripts/job_rerun_trial.sh
+      -- runs/<ftLvbpropsrch sweep>/<best trial> runs/ltu_pre_vb_L22ddg/trial_0000/models/model_run0_best.pt ddg<s> seed=<s>,
+      best trials d4 trial_0288 (lr 0.00874, batch 12), d5 trial_1936 (0.00363, 9), d6 trial_0012 (0.00666, 31), d7 trial_1465
+      (0.00531, 24, ftLvbpropsrch16k), d8 trial_0043 (0.0100, 78, ftLvbpropsrch16k) (sweeps_local/<sweep>/summary.txt:5-6;
+      trial dirs from uuddg_read.tag(''ftLvbpropsrch'',k,42)). Replaces the passed 2026-12-08T10:54 design (new-parent 8-trial
+      NLL searches, stopped: 14 trials cancelled, 0.65 GPU-h by sacct).'
+    prior: '(1) step-33 read (finding 2026-12-08T02:09, data/uuddg_read.json): NLL searches with the propagator input, 3-seed
+      median [min,max] test med|ln(|V_pred|/|V_true|)| scratch 0.517[0.510,0.627], 0.414[0.391,0.435], 0.0765[0.0754,0.0940],
+      0.0284[0.0280,0.0332], 0.0144[0.0070,0.0152]; fine-tuned from L22 0.546[0.539,0.678], 0.370[0.364,0.408], 0.0849[0.0837,0.0989],
+      0.0270[0.0213,0.0272], 0.0070[0.0066,0.0081] at 10^2..10^4: within band at every D_train. (2) step-40 stage B (finding
+      2026-12-08T06:13): MSE searches, L22ddg fine-tune 0.398/0.157/0.0888 vs scratch 0.389/0.159/0.0653 and L22 0.580/0.231/0.0789
+      at 10^2/10^2.5/10^3: within scratch''s band at 10^2, 10^2.5, worse at 10^3; better than L22 by 1.46/1.47x. This design:
+      NLL (as Joaquin''s figure), at the L22 arm''s searched HPs instead of a new search, adds 10^3.5 and 10^4. (3) L22ddg
+      vs L22 differ in the added pool AND TF32 (L22 TF32 on A100, L22ddg fp32 V100): not separated here; step 31 with Joaquin.
+      Searched docs/results.tex for L22ddg, ftLddg, propsrch, uuddg_srch_curve (passed design 2026-12-08T10:54: none beyond
+      sec:uuddg-mse ~11056); plan show; site decisions D820, D831, D837, D844, D829, D791/D792.'
+    measure: 'Per cell 3-seed median [min,max] of test med|ln(|V_pred|/|V_true|)| over the 5000 u u~ -> d d~ g test events
+      (V/B prediction x exact Born), the in-job tools/eval_delta.py preds collected by transfer_read.py collect, read by analysis/loop_transfer_uudd/uuddg_read.py
+      arm ftLddgvbfix (dfcb27803; tag <control tag>_rerunddg<s>). Checks per run: ''built propagator masks for 1/1'' in the
+      log (mask_audit.py) and EVAL_DELTA_DONE 1/1. Cost: step rate 0.0806 s/step V100 TF32 off (FA-jeanzay-a30f948b) + ~3
+      min start and eval: per seed 6.8+9.1+13.7+24.5+24.5 min = 1.31 h, x3 seeds = 3.9 GPU-h (sibling reruns of the same trials
+      took 36-64 min submit-to-end incl. queue, runs.db: <= 9 GPU-h upper bound). Within D844''s 100 GPU-h (19.6 + 0.65 spent).
+      Disk: 15 run dirs ~2 MB each.'
+    check: 'The measure moves with the parent at fixed fine-tune setup: L22 vs L22ddg fine-tunes under the MSE search differ
+      1.46x/1.47x at 10^2/10^2.5 beyond seed bands 1.09/1.08 (uuddg_read.json ftLvbmsesrch_over_ftLddgvbmsesrch); the NLL
+      seed bands of the existing arms are 1.12-1.27 at 10^2..10^3.5 and 2.16 at 10^4 (scrvbpropsrch_over_ftLvbpropsrch). Launch
+      path: job_rerun_trial.sh already reran these same five trials at seeds 43/44 (FA-jeanzay-45cb9cdd etc., COMPLETED, masks
+      1/1) and fine-tune from this parent ran clean (ftLddgvbmsesrch 40 trials, eval_delta --zero-shot = logged step 0); the
+      only override added is fine_tune.pretrained_path (the script''s documented second argument), so no new D395 CPU check.
+      Trial configs present on JZ (ls runs/<sweep>/<trial>/config.yaml, 5/5), parent runs/ltu_pre_vb_L22ddg/trial_0000/models/model_run0_best.pt.gz
+      present.'
+    fixed: Everything of each control trial's own config.yaml (target V/B with ee_uu_nlo on R, HETEROSC NLL with sign head,
+      selection val_loss_no_reg nll, MuonAdamW, cosine warmup 0.1, steps 2816/4576/8000/16000/16000, layer_decay 0.9, lr_scale
+      1, parent_shared stats, lgatr_slim 8 blocks, float32, propagator input, data.train_subsample 100/316/1000/3162/10000
+      with data.seed 42, the same 5000 test events) and its searched lr and batch; TF32 off (the rerun script forces training.allow_tf32=false,
+      D829, as the controls' reruns). Only fine_tune.pretrained_path changes (L22 -> L22ddg) and the seed.
+    control: 'ftLvbpropsrch (fine-tuned from ltu_pre_vb_L22: seed 42 = the search trial, 43/44 = job_rerun_trial reruns) and
+      scrvbpropsrch (from scratch), 3 seeds at all five D_train, already read (data/uuddg_read.json). Site: Jean Zay V100
+      as the controls (site pick).'
+    seeds: '42, 43, 44 per D_train (all three by job_rerun_trial.sh, seed=<s>), as Joaquin''s ''3 seeds please''. Parent:
+      the one existing run.'
+    outcome: 'Per D_train, band = the larger of the two cells'' 3-seed max/min (uuddg_read.py pairs). New arm beyond the band
+      better than scratch: the new parent transfers there (figure to Joaquin). Within scratch''s band: no transfer beyond
+      scratch under NLL, as under MSE (step 40). Beyond both bands worse than scratch AND the L22 fine-tune at a D_train:
+      the HPs may not carry; a search at that D_train only is the next attempt (main session''s narrowing). Against the L22
+      fine-tune the same rule says whether the new parent changes the fine-tune under NLL (it did under MSE, 1.46/1.47). The
+      figure uuddg_srchddg_curve goes to the main session either way. A run without masks 1/1 or EVAL_DELTA_DONE is not read.'
+    sources: band <- measured 3-seed max/min of the compared cells (uuddg_read.py, steps 33/40); 3 seeds <- Joaquin 2026-12-04
+      '3 seeds please'; baseline's best HPs first <- CLAUDE.md feature rule and Joaquin 2026-12-08 'Why would you run the
+      entire search again???'; NLL protocol <- D820; TF32 off <- D829; budget 3.9 (<=9) GPU-h <- D844 100 GPU-h
+    cells: 'D_train: 10^2, 10^2.5, 10^3, 10^3.5, 10^4; seed: 42, 43, 44; parent: ltu_pre_vb_L22ddg'
   step_waits:
     '31': a2596419f9fe1e051
   targets:
