@@ -1,0 +1,131 @@
+"""fg_preproc: Suprio's F_g target T_g = ln(|M|^2 / F_g) against F_R's T_R = ln(|M|^2 / F_R) on the catalog_daniel pools.
+
+    python analysis/fg_preproc/tg_read.py fetch [--procs a,b,...]   CPU job on CC (call again once it has ended)
+    python analysis/fg_preproc/tg_read.py fig                        the T_g / T_R distributions figure
+    python analysis/fg_preproc/tg_read.py selftest
+
+Per process (test pool, every event): ln|M|^2, ln F_R and ln F_g of tools/target_fg.py (Suprio's file, unchanged), and
+per event the share of F_g's largest diagram term, w_max = max_d X_d / sum_d X_d, and N_eff = 1 / sum_d (X_d / X)^2
+(how many diagrams F_g sums at comparable weight). Written to data/tg_<proc>.json (summary and up to NKEEP events).
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+DATA = os.path.join(HERE, "data")
+FIG_PROCS = ["dc_ddx_zzz", "dc_ddx_zz"]
+
+REMOTE = r'''
+import json, sys, traceback
+import numpy as np
+sys.path.insert(0, "tools")
+import target_fg as tf
+import mg5_pipeline_final as mg
+from analysis.common.readers import find_pool, split_pool
+from data_mmap import load_alphas
+
+NKEEP = 4000
+
+def q(x, p):
+    return float(np.quantile(x, p))
+
+def one(name):
+    pool = find_pool(name, role="test")
+    pc = mg.PROCESSES[name]
+    n = len(pc["pdg_ids"])
+    mom, pid, amp = split_pool(np.load(pool), n)
+    a = np.asarray(load_alphas(pool), dtype=np.float64)
+    lf = tf.log_factors(name, mom, a)
+    proc = tf.load_process(name, registry_pdgs=tuple(int(x) for x in pc["pdg_ids"]))
+    tot = mom[:, 0] + mom[:, 1]
+    lshat = np.log(tf._mdot(tot, tot))
+    lgs2 = np.log(4 * np.pi * a)
+    t = np.stack([tf.log_props(mom, d, gluon_branch=proc["has_gluon"]) + d["lc2"] + d["ngs"] * lgs2 - d["ndim"] * lshat
+                  for d in proc["diagrams"]])
+    w = np.exp(t - t.max(0))
+    w /= w.sum(0)
+    lm = np.log(amp)
+    TR, TG = lm - lf["F_R"], lm - lf["F_g"]
+    out = {"n_diag": len(proc["diagrams"]), "has_gluon": proc["has_gluon"], "n": int(len(lm)),
+           "pdgs": [int(x) for x in pc["pdg_ids"]], "split": pc.get("split"), "test_group": pc.get("test_group")}
+    for k, v in (("T_R", TR), ("T_g", TG), ("lnM2", lm), ("w_max", w.max(0)), ("N_eff", 1 / (w ** 2).sum(0))):
+        out[k] = {"med": q(v, .5), "q16": q(v, .16), "q84": q(v, .84), "q02": q(v, .02), "q98": q(v, .98),
+                  "std": float(v.std())}
+    keep = np.random.default_rng(0).permutation(len(lm))[:NKEEP]
+    out["events"] = {"T_R": np.round(TR[keep], 4).tolist(), "T_g": np.round(TG[keep], 4).tolist(),
+                     "sqrt_shat": np.round(np.sqrt(np.exp(lshat[keep])), 2).tolist(),
+                     "w_max": np.round(w.max(0)[keep], 4).tolist()}
+    return out
+
+res = {}
+for name in sys.argv[1].split(","):
+    try:
+        res[name] = one(name)
+    except Exception as e:
+        res[name] = {"error": f"{type(e).__name__}: {e}"}
+print("FGTG " + json.dumps(res))
+'''
+
+
+def fetch(a):
+    sys.path.insert(0, ROOT)
+    from analysis.common.readers import site_python
+    os.makedirs(DATA, exist_ok=True)
+    res = site_python(REMOTE, [a.procs], "FGTG", job=True, timeout=3000)
+    for k, v in res.items():
+        json.dump(v, open(os.path.join(DATA, f"tg_{k}.json"), "w"))
+        print(k, v.get("error") or {x: round(v[x]["q84"] - v[x]["q16"], 3) / 2 for x in ("T_R", "T_g")})
+
+
+def hist(x, edges):
+    c, _ = np.histogram(x, edges)
+    return c / (c.sum() * np.diff(edges))
+
+
+def fig(a):
+    """Two panels (one per process): the per-event distributions of T_R and T_g, each centred on its median
+    (a constant level does not change what a network must learn per event; the medians are in the caption)."""
+    d = {p: json.load(open(os.path.join(DATA, f"tg_{p}.json"))) for p in FIG_PROCS}
+    cen = {p: {k: np.array(d[p]["events"][k]) - d[p][k]["med"] for k in ("T_R", "T_g")} for p in FIG_PROCS}
+    allv = np.concatenate([v for p in FIG_PROCS for v in cen[p].values()])
+    edges = np.linspace(allv.min(), allv.max(), 61)
+    recs = []
+    for p in FIG_PROCS:
+        for k in ("T_R", "T_g"):
+            y = hist(cen[p][k], edges)
+            recs += [{"panel": FIG_PROCS.index(p), "arm": k, "x": float(e), "y": float(v)}
+                     for e, v in zip(edges, list(y) + [y[-1]])]
+    lab = {"dc_ddx_zzz": r"$d\bar d\to ZZZ$", "dc_ddx_zz": r"$d\bar d\to ZZ$"}
+    spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "tg_vs_tr_zzz"),
+            "records": recs,
+            "arms": {"T_R": {"label": r"$T_R=\ln(|\mathcal{M}|^2/F_R)$", "color": "C0", "marker": None, "step": True},
+                     "T_g": {"label": r"$T_g=\ln(|\mathcal{M}|^2/F_g)$", "color": "C1", "marker": None, "step": True}},
+            "panels": [{"label": lab[p]} for p in FIG_PROCS],
+            "xlabel": r"$T-\mathrm{med}\,T$", "ylabel": "events per unit (normalised)", "yscale": "log"}
+    os.makedirs(os.path.join(HERE, "figs"), exist_ok=True)
+    sp = os.path.join(HERE, "figs", "tg_vs_tr_zzz.spec.json")
+    json.dump(spec, open(sp, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
+    for p in FIG_PROCS:
+        print(p, {k: (round(d[p][k]["med"], 3), round((d[p][k]["q84"] - d[p][k]["q16"]) / 2, 3)) for k in ("T_R", "T_g")},
+              "w_max med", round(d[p]["w_max"]["med"], 3), "N_eff med", round(d[p]["N_eff"]["med"], 2))
+
+
+def selftest():
+    e = np.linspace(-1, 1, 5)
+    h = hist(np.array([-.9, -.1, .1, .9]), e)
+    assert np.isclose((h * np.diff(e)).sum(), 1.0)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["fetch", "fig", "selftest"])
+    ap.add_argument("--procs", default="dc_ddx_zzz,dc_uux_zzz,dc_ddx_zz,dc_ddx_zh,dc_ddx_zzh,dc_ddx_wpwmz")
+    a = ap.parse_args()
+    {"fetch": fetch, "fig": fig, "selftest": lambda a: selftest()}[a.cmd](a)
