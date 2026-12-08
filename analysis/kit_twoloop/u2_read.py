@@ -6,8 +6,8 @@ KIT two-loop target, D_train and seed, read on the same bulk_test events (pred =
     python3 analysis/kit_twoloop/u2_read.py hard ggtt qqtt              # per hard_test stratum: paired x, figure at the largest D
 (hard reads: scratch_read.py collect_hard lines, scrU2 in OUT/u2/hard.jsonl, scratch in OUT/hard/hard.jsonl)
 
-collect prints med|ln|, MSE(ln), wrong-sign share (scratch_read.measure) and truth_sha, a hash of the run's true values
-in event order, so both arms are checked to be scored on the same events and the same quantity. Values are KIT's
+collect prints med|ln|, MSE(ln), wrong-sign share (scratch_read.measure) with rows_sha (a hash of the scored pool rows) and truth_med
+(median |truth|), so both arms are checked to be scored on the same events and the same quantity. Values are KIT's
 (D808/D809): they live only in the gitignored OUT/u2/ and on screen.
 Paired x = ln(med_scrU2 / med_scr) per (D, seed); verdict per target by the design: mean x below -2 SE is yes, |mean x|
 <= 2 SE level, above 2 SE worse (SE = std(x, ddof=1)/sqrt(n)).
@@ -28,9 +28,10 @@ NAME = re.compile(r"ho2_(scr|scrU2)_(\w+?)_n(\d+)(?:_perm)?__trial_\d+(?:_rerun(
 def collect(dirs):
     for d in dirs:
         p = np.load(os.path.join(d, "preds_test.npz"))
-        t = np.ravel(p["raw_truth"]).astype(np.float32)
+        t = np.ravel(p["raw_truth"])
         print("U2READ " + json.dumps({"dir": os.path.basename(d.rstrip("/")), **measure(p["raw_pred"], p["raw_truth"]),
-                                      "truth_sha": hashlib.sha1(t.tobytes()).hexdigest()[:12]}))
+                                      "rows_sha": hashlib.sha1(np.sort(np.ravel(p["pool_row"])).tobytes()).hexdigest()[:12],
+                                      "truth_med": float(np.median(np.abs(t)))}))
 
 
 def cells(files=None, tag="U2READ", field=None):
@@ -56,7 +57,9 @@ def paired(C, proc, key="med_abs_ln"):
         if p != proc or arm != "scrU2" or (p, "scr", D, s) not in C:
             continue
         c = C[(p, "scr", D, s)]
-        assert r["truth_sha"] == c["truth_sha"], f"{proc} D={D} seed={s}: the arms scored different truths"
+        # same events (pool rows) and the same quantity (U_2 added back in float32 moves only the last digits)
+        assert r["rows_sha"] == c["rows_sha"], f"{proc} D={D} seed={s}: the arms scored different events"
+        assert abs(r["truth_med"] / c["truth_med"] - 1) < 1e-4, f"{proc} D={D} seed={s}: the arms scored different truths"
         out.append((D, s, float(np.log(r[key] / c[key]))))
     return out
 
