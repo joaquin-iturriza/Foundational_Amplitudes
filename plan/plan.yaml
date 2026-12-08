@@ -31715,6 +31715,18 @@ entries:
       V/B-U stays the better target in protocol B as in A. plot_style canvas check skipped alpha-0 margin marks @8c82e54b4
       (legend_cell figures failed to save after 06e088cfe). Captions scratchpad cap27_*.txt (check_caption OK). V/B-U series
       wait on the truth audit (kit_predict --audit-truth @177d08c9f, 7 CPU jobs).'
+  - at: '2026-12-08T04:57:32+00:00'
+    text: '2026-12-08 (owner ad2409bc04669d3e7) step 28 DONE. The six Jean Zay prepost audit jobs (FA-jeanzay-ba7553dd e3247aa6
+      bd1b7096 2ef44ae3 e597cea5 4c95ce13) were cancelled after 1.3 h PENDING (Priority); a JZ login-node run did not end
+      within 58 s. Run dirs and their recipes (runs/kit/recipes/<run>.yaml, needed by kit_predict.run_target) copied JZ->CC
+      with site copy; tools/kit_predict.py --audit-truth rerun on CC interactive GPUs (site pick), code 0cdb56ac3a. V/B-U
+      arms: A vbsu lr1860 FA-ccin2p3-b1cee663, B vbsu FA-ccin2p3-475fe2de, B_bulk vbsu FA-ccin2p3-558f39a7, all COMPLETED;
+      with the fine-tune vbsu (FA-ccin2p3-8e41a93d) every event of every V/B-U arm has its rebuilt truth within 1e-6 of the
+      exact ln(V/B), far below every arm''s median error, so no arm is off and nothing is re-collected or redrawn (counts
+      in the job logs, not here: KIT data). K_L arms (A vbkl lr1860, B vbkl, B_bulk vbkl) are not subtraction runs (config.yaml
+      data.target_loop_subtract: null, target_over_born: true): they never rebuild V/B from T + O, so the float32 _raw bug
+      cannot reach them; their audit refuses by design (FA-ccin2p3-000e360c, b9822d2b AssertionError ''--audit-truth is for
+      subtraction runs''). The two held step-27 figures finaltt_looprB_* stand as drawn.'
   step_waits:
     '28': FA-ccin2p3-c310d09c FA-ccin2p3-a6d6dc7d FA-ccin2p3-471113f0 FA-ccin2p3-012b8803 FA-ccin2p3-99148f47 FA-ccin2p3-136af333
     '27': FA-jeanzay-ba7553dd FA-jeanzay-e3247aa6 FA-jeanzay-bd1b7096 FA-jeanzay-2ef44ae3 FA-jeanzay-e597cea5 FA-jeanzay-4c95ce13
