@@ -31853,6 +31853,7 @@ entries:
   step_waits:
     '30': detach step30_dryrun_sizes pid 1967229 (dryrun.sh then verify.sh, D903 sizes in callback_run.py)
     '25': step 30 (its dry-run report goes first, main session's order 2026-12-08)
+    '31': FA-ccin2p3-469220bb (and CPU job ccj_15092b98193a, read with the same site run --job command)
   handoff:
     state: '2026-12-08 owner a35689d30911880c3 closing at ~300k. STEP 30: the old-rule dry run and verify ended, outputs unread
       (`ls <session scratchpad>/dryrun/verify`), and are SUPERSEDED by D903; rerun both after the sizes join callback_run.py.
@@ -40664,6 +40665,7 @@ entries:
     '27': '2026-12-08T03:25:04+00:00'
     '28': '2026-12-08T15:07:59+00:00'
     '25': '2026-12-08T15:40:42+00:00'
+    '31': '2026-12-08T17:01:44+00:00'
   links:
   - decision: D786
     clause: every process and stratum the benchmark scores
