@@ -82761,8 +82761,7 @@ entries:
       the sweep config @3eba69d00. Loss is HETEROSC. Disk: 72 MB and about 1000 files against 211G of 5T and 24.7k free inodes.
       Time: 3.4 h on V100 with a 6 h limit. About 15.4 GPU-h under D886 and Joaquin''s (b). Searched: tf32, L22tf32off, ltu_pre_vb_L22,
       retrain parent in results.tex; the entry; decisions D829, D830, D844, D884-D886.'
-  step_waits:
-    '32': detach pick30b (site pick for the 30 fine-tunes), then submit_ft31.sh
+  step_waits: {}
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -84722,7 +84721,6 @@ entries:
     '30': '2026-12-08T05:29:01+00:00'
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
-    '32': '2026-12-08T21:52:51+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
