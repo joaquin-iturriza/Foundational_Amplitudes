@@ -299,7 +299,7 @@ def figs():
                                "open": True, "key": True} for k in range(4)})
     spec = {"kind": "panels", "out": os.path.join(OUT, "uugg_trials_lr"), "records": recs, "arms": arms,
             "panels": panels, "ncols": 2, "sharey": False, "xscale": "log", "yscale": "linear",
-            "xlabel": r"$\eta$", "legend": "lower left", "legend_panel": 3, "panel_loc": "lower right"}
+            "xlabel": r"$\eta$", "legend": "lower left", "legend_panel": 1, "panel_loc": "lower right"}
     cap = ("Left column: validation loss <(y-mu)^2/2sigma^2 + ln sigma>_val + BCE_sign at the kept checkpoint against "
            "learning rate eta; right column: median of |ln(|M|^2_pred/|M|^2_true)| on KIT's bulk test events (the test set outside the "
            "soft and collinear strata) against eta; one row per training-set size D_train = 1000, 3162, 10000, 90000, for e+e- -> u u~ g g (leading "
