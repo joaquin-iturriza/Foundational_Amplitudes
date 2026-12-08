@@ -512,7 +512,16 @@ def examples(a):
                    "lower": {"ylabel": r"$\delta - \delta_{\rm true}$"}, "process": process_tex(pr), "room": True},
                   open(sp, "w"), indent=1)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
-        print(pr, "P_pred", P, "observable", j, {k: round(v["d2_true_P"], 4) for k, v in zip("abc", r["obs"])},
+        # the plotted gaps as one number each: rms over the probe's events of the level-removed difference of two curves
+        v = {k: np.nan_to_num(np.array(o[k], float)) for k in ("true", "pred", "P")}
+        wn = w / w.sum()
+
+        def rms(a_, b_):
+            dd = v[a_] - v[b_]
+            dd = dd - (wn * dd).sum()
+            return round(float(np.sqrt((wn * dd * dd).sum())), 2)
+        print(pr, "P_pred", P, "observable", OBS[j], "events probe/P", r["n_probe"], r["n_P"], "bins", int(ok.sum()),
+              "rms pred-true", rms("pred", "true"), "P-true", rms("P", "true"), "pred-P", rms("pred", "P"),
               "share of probe events in bins P fills", round(o["share_P"], 3))
 
 
