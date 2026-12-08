@@ -90937,9 +90937,9 @@ entries:
       - 'spread flat in N: report to Joaquin with the spread-vs-N figure, no generation'
   owner:
     agent: a5fa5ef5cd40e837a
-    state: working
+    state: closed
     since: '2026-12-08T13:45:27+00:00'
-    state_at: '2026-12-08T14:01:56.352000+00:00'
+    state_at: '2026-12-08T14:11:51+00:00'
     context: 200249
     context_at: '2026-12-08T14:09:52+00:00'
   designs:
