@@ -21,6 +21,7 @@ Parents and fine-tunes see only bulk_train rows of any two-loop file.
 
     python sweep/gen_ho2.py            # writes recipes/ho2_*.yaml and sweep/sweep_config_ho2_*.yaml
     python sweep/gen_ho2.py u2         # writes only the scrU2 configs, from the scratch cells' configs
+    python sweep/gen_ho2.py ftu2       # writes only the g g -> t t~ fine-tune configs on V2/B - U2 (step 16)
 """
 import os
 import zlib
@@ -190,7 +191,7 @@ def ft_u2_cells():
     """Step 16: g g -> t t~'s transfer arms on V2/B - U2 (step 12's yes): each fine-tune cell's own config with only the
     target (U2 subtracted, added back at evaluation), the whole test and the declared target switch changed."""
     for D in TARGETS["ggtt"][5]:
-        for arm in ("ftT", "ftTLL"):   # the tree + one-loop arm stays out (D827)
+        for arm in ("ftT", "ftTL", "ftTLL"):   # every transfer arm of the V2/B design (D811)
             src = f"ho2_{arm}_ggtt_n{D}"
             c = load(src)
             fp = c["fixed_params"]

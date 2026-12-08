@@ -302,7 +302,7 @@ def check_frozen_target_over_born(stats, data_cfg, ft, own):
     _subs, _subc = stats.get("target_loop_subtract", None), data_cfg.get("target_loop_subtract", None)
     assert _subs == _subc or (switch == "vbsu" and _subs is None and _subc in ("U", "U2")), (
         f"frozen data stats were fitted with target_loop_subtract={_subs}, this run sets {_subc}"
-        + " (a fine-tune onto V/B - U from a parent without it declares fine_tune.target_switch=vbsu)")
+        + " (a fine-tune onto V/B - U or V/B - U2 from a parent without it declares fine_tune.target_switch=vbsu)")
     if own or _vb_stats == _vb_cfg or (switch in ("vb", "vbk", "vbsu") and _vb_cfg and not _vb_stats):
         return
     raise AssertionError(f"frozen data stats were fitted with target_over_born={_vb_stats}, this run sets {_vb_cfg}"
