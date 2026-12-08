@@ -39579,6 +39579,17 @@ entries:
       launch path. Fail: the traceback names the line; fix and rerun both before any ho2 run.'
     sources: the check <- CLAUDE.md launch-path rule (D395, D734) and D903; numbers kept out of plan text <- D901, D903; time
       <- the smoke script's 1 h limit; no GPU, no budget
+    passed_at: '2026-12-08T16:59:42+00:00'
+    reviewer: 'Re-check after FIX. Commit 99f833a2b makes register_recipe_processes resolve symbolic KIT sizes in place on
+      the recipe dicts. The read confirms that _spec_fully_cached (sweep_manager.py:197-206) and prebuild_recipes.py (180-185,
+      then 267-270) iterate those same dicts afterwards, so their int() reads get integers, and init_data resolves on its
+      own. The design now covers the whole launch path with two CPU jobs on CC-IN2P3, which holds the 4 ho_*.h5 (read 2026-12-08):
+      the pool check must print True, and the run.py smoke must give rc 0, SMOKE_EXIT 0 and RUN_DONE. The parent config is
+      HETEROSC, and the smoke script writes its own markers. Check 2: the measure is pass/fail. The old path raised on int(''rest'')
+      at mg5_pipeline_final.py:305-308; the new path is replayed in tests/test_kit_hardps.py section 5 (synthetic (100,''rest'',''atmost:1000'')
+      -> (100,20,40)). Check 3: not applicable. The resolved sizes stay out of plan text, commits and results.tex (D901, D903).
+      Searched for check 5: resolve_sizes, register_recipe_processes, _spec_fully_cached, n_val, the kit_benchmark and kit_twoloop_data
+      entries, D903/D905. No prior site check found. tools/check_pp_pools.py and tools/steer_pool.py are pp-only, accepted.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
