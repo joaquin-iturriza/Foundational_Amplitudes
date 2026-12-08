@@ -87,15 +87,15 @@ class Profile:
         self.n, self.m, self.se2 = np.array(n), np.array(m), np.array(se2)
 
 
-def D2(A, B, w, nmin=NMIN, per_obs=False):
+def D2(A, B, w, nmin=NMIN, per_obs=False, mask=None):
     """squared shape distance: per observable, over the bins A fills (>= nmin events) where w > 0, weighted by w
     (the probe's events per bin), the variance of the mean difference after its level is removed; averaged over the
     observables. B must fill every such bin, else inf (review of c839d5908: renormalising over the shared bins only
     let a candidate with narrower support score lower, down to 0 with one shared bin). B None: against zero (A a
-    difference profile). per_obs: the per-observable terms instead of their mean"""
+    difference profile). per_obs: the per-observable terms instead of their mean. mask: only these bins"""
     inf = [float("inf")] * len(w) if per_obs else float("inf")
     Bm, Bn = (0, A.n) if B is None else (B.m, B.n)
-    use = (A.n >= nmin) & (w > 0)
+    use = (A.n >= nmin) & (w > 0) & (True if mask is None else mask)
     if (Bn[use] < nmin).any():
         return inf                         # B does not cover the probe's range: no match
     out = []
@@ -256,6 +256,10 @@ def compute(a):
             qR = Profile(x[R], fq[R], Ed)
             dq = np.array([D2(qR, c, w) for _, c, _ in cand[k]])
             P, d1, P2, d2 = ranked(dq, names)
+            # the y = x comparison on the bins the truth's other half (R2) also fills: an edge bin with >= NMIN
+            # prediction events on R1 but fewer truth events on R2 made D2(pred, true) inf on 25 of 343 probes (a
+            # sampling fluctuation of one process, not a missing range); x and y then use the same bins
+            mR2 = t2.n >= NMIN
             # replicate of the prediction (R2 against each candidate's B half): its closest and its resolution
             dqb = np.array([D2(Profile(x[R2], fq[R2], Ed), c, w) for _, _, c in cand[k]])
             top = np.argsort(dq)[:10]
@@ -265,7 +269,8 @@ def compute(a):
                         "resolution": float(np.median(np.abs(dq[top] - dqb[top])[fin])) if fin.any() else float("inf"),
                         # pred on R1 against the truth on R2: two independent samples, the same footing as a
                         # candidate (D_pred_truth below shares its events and carries no sample noise)
-                        "D_pred_truth_rep": D2(qR, t2, w),
+                        "D_pred_truth_rep": D2(qR, t2, w, mask=mR2),
+                        "D_pred_Ppred_rep_bins": D2(qR, cand[k][names.index(P)][1], w, mask=mR2),
                         # pred and truth share their events: the profile of q - t, against zero
                         "D_pred_truth": D2(Profile(x[R], fq[R] - ft[R], Ed), None, w),
                         "D_pred_Ptrue": float(dq[it]),
@@ -304,7 +309,7 @@ def spec(ds):
         for _, _, v in P:
             a = v[arm]
             r = {"panel": i, "arm": "res" if resolved(v, arm) else "unres", "x": a["D_pred_truth_rep"],
-                 "y": a["D_pred_Ppred"], "yerr": a["resolution"]}
+                 "y": a["D_pred_Ppred_rep_bins"], "yerr": a["resolution"]}
             recs.append(r)
             allv += [r["x"], r["y"] + r["yerr"], r["y"] - r["yerr"]]
     v = np.array(allv)
@@ -332,11 +337,12 @@ def summary(ds):
            "copy_control_found": sum(v["copy"]["P_pred"] == v["P_true_2nd"] for _, _, v in P)}
     for arm in ARMS:
         c = lambda S: {"n": len(S), "resolved": sum(resolved(v, arm) for v in S),
-                       "copies": sum(v[arm]["D_pred_Ppred"] < v[arm]["D_pred_truth_rep"] for v in S),
-                       "copies_beyond_spread": sum(v[arm]["D_pred_truth_rep"] - v[arm]["D_pred_Ppred"] >
+                       "copies": sum(v[arm]["D_pred_Ppred_rep_bins"] < v[arm]["D_pred_truth_rep"] for v in S),
+                       "copies_beyond_spread": sum(v[arm]["D_pred_truth_rep"] - v[arm]["D_pred_Ppred_rep_bins"] >
                                                    v[arm]["resolution"] for v in S),
                        "copies_beyond_spread_resolved": sum(resolved(v, arm) and v[arm]["D_pred_truth_rep"] -
-                                                            v[arm]["D_pred_Ppred"] > v[arm]["resolution"] for v in S),
+                                                            v[arm]["D_pred_Ppred_rep_bins"] > v[arm]["resolution"]
+                                                            for v in S),
                        "P_pred_is_P_true": sum(v[arm]["P_pred"] == v["P_true"] for v in S)}
         out[arm] = c([v for _, _, v in P])
         out[arm]["groups"] = {g: c([v for gg, _, v in P if gg == g]) for g in ds}
@@ -403,6 +409,12 @@ def selftest():
     # (one bin per observable shared) scored D2 = 0; it must not beat a full-support candidate of the right shape
     un = rng.uniform(0, 0.04, size=(500, 3))          # inside the first bin of every observable
     assert D2(t_, Profile(u, fn(fa), E3), w) < D2(t_, Profile(un, 5 * un[:, 1], E3), w)
+    # 25 of 343 probes: the truth's other half one event short of NMIN in a bin the prediction fills -> inf;
+    # restricted to the bins both fill it is finite, and equal to the full D2 when nothing is missing
+    a_, b_ = Profile(u, fn(fa), E3), Profile(u, fn(fa), E3)
+    b_.n[0, 0] = NMIN - 1
+    assert D2(a_, b_, w) == float("inf") and np.isfinite(D2(a_, b_, w, mask=b_.n >= NMIN))
+    assert D2(a_, a_, w, mask=a_.n >= NMIN) == D2(a_, a_, w)
     print("selftest OK")
 
 
