@@ -31850,6 +31850,14 @@ entries:
       that are not KIT''s: analysis/kit_twoloop/checks.py m_HH bin-edge list and analysis/kit_twoloop/ours.py N_MAX (our pools''
       row cap); left as they are (rewriting them as products to pass was refused as evasion), kept verbatim by the rewrite
       (size_keep.txt). CPU composition check of ho2_TLL_ggtt designed, at design review.'
+  - at: '2026-12-08T17:45:27+00:00'
+    text: '2026-12-08 (owner af24d02309d9023b5) step 31 read: (b) smoke FA-ccin2p3-469220bb SMOKE_EXIT 1: the symbolic sizes
+      resolved and the pools were found, then data.require_audit refused 6 pools of recipes/ho2_TLL_ggtt.yaml as never audited
+      (tools/audit_pools.py); not a D903 fault, an audit gap of these pools. (a) pool check ccj_15092b98193a exit 2: my command''s
+      quoting broke on the site''s bash (syntax error near sys.path.insert), the code was never reached. Repairs: pool check
+      resubmitted with drive.py''s quoting as ccj_f6eb3c8c216e; audit of the recipe''s pools as CPU job ccj_0445c41eba29 (python
+      tools/audit_pools.py recipes/ho2_TLL_ggtt.yaml); the smoke reruns once the audit passes. Pool file names and sizes stay
+      in the site logs (D901/D903).'
   step_waits:
     '30': detach step30_dryrun_sizes pid 1967229 (dryrun.sh then verify.sh, D903 sizes in callback_run.py)
     '25': step 30 (its dry-run report goes first, main session's order 2026-12-08)
