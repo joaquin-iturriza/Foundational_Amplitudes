@@ -31811,6 +31811,14 @@ entries:
       clean. The leaked commit was pushed by the Stop hook auto_push.sh at the main session''s turn end, before the repo-reviewer
       ran. Guard without tag exemption pushed (ae5402c3e); the constants-file move waits for a reviewer''s line in tools/kit_constants.reviewed.
       Open for Joaquin: whether the two-loop files'' point counts and splits are confidential. [numbers in backups/kit_2026-12-04/plan_private_text.jsonl]'
+  - at: '2026-12-08T15:35:13+00:00'
+    text: '2026-12-08 (owner a35689d30911880c3) step 28 figure ready: analysis/kit_benchmark/figs/rerun_final/mc_ycut/ycut_breakdown_sent.png
+      (spec by tools/kit_mc_madgraph.py ycutspecs @a50afaea3, first-release u u~ g g MadEvent sample y_cut 1e-4, data analysis/kit_benchmark/data/mc_ycut/kit_mc_ycut1e-4.json).
+      Network sent to KIT (kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont): sigma_hat/sigma - 1 = -0.528 +- 0.001; per class
+      sigma_hat_c/sigma_c bulk 0.999, c 0.824, s 0.654, cc 0.319, sc 0.206, ccc 0.189, ss 0.178, other 0.39; contributions
+      (sigma_c/sigma)(ratio-1): sc -0.153, s -0.115, ccc -0.104, ss -0.077, cc -0.042, c -0.026, other -0.011, bulk 0.000
+      (asserted to sum to the bias). Cold read FIX applied (legend names, KIT range named, inline label); caption scratchpad
+      fig28/caption.txt, check_caption OK.'
   step_waits:
     '28': owner addaffbf3cf25ccae, after steps 29-30 (the leak work goes first, coordinator 2026-12-08)
     '30': step 29's scan result (the removal list); mapping tool tools/sha_remap.py and its test written, uncommitted
