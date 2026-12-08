@@ -31817,7 +31817,8 @@ entries:
       (asserted to sum to the bias). Cold read FIX applied (legend names, KIT range named, inline label); caption scratchpad
       fig28/caption.txt, check_caption OK.'
   step_waits:
-    '30': step 29's scan result (the removal list); mapping tool tools/sha_remap.py and its test written, uncommitted
+    '30': detach kit_filterrepo_verify (pid 1701867, chained after detach kit_filterrepo_dryrun; outputs in the session scratchpad
+      dryrun/verify/)
   handoff:
     state: '2026-12-08, owner ad2409bc04669d3e7 closing at ~204k context. Step 28 truth audit done: V/B-U arms clean, K_L
       arms not subtraction runs (finding 2026-12-08T04:57, runs FA-ccin2p3-b1cee663 475fe2de 558f39a7). Step 27 figures handed
@@ -40524,7 +40525,7 @@ entries:
   step_waits_at:
     '29': '2026-12-08T15:07:51+00:00'
     '32': '2026-12-07T09:38:41+00:00'
-    '30': '2026-12-08T15:07:55+00:00'
+    '30': '2026-12-08T15:40:05+00:00'
     '33': '2026-12-07T09:38:43+00:00'
     '27': '2026-12-08T03:25:04+00:00'
     '28': '2026-12-08T15:07:59+00:00'
