@@ -428,7 +428,8 @@ def bs():
                "the arm's 8-trial search over learning rate eta and B; its colour is eta's range, as in the legend. "
                "\"lowest validation loss\" (black ring) = the trial the search keeps. \"offered, not tried\" (dotted "
                "line) = a batch size the search could pick but never ran. The bottom-axis ticks are every batch size "
-               "offered at that D_train.")
+               "offered at that D_train. The scratch searches ran before TF32 matrix products were turned off (most of "
+               "their trials on A100 GPUs with TF32 on); the fine-tune searches ran with TF32 off.")
         s._draw(spec, spec["out"], cap)
 
 
