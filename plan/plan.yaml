@@ -76575,9 +76575,9 @@ entries:
     decision: D886
   owner:
     agent: a9ab219c4534a3fb0
-    state: working
+    state: stopped
     since: '2026-12-08T14:39:04+00:00'
-    state_at: '2026-12-08T14:39:04+00:00'
+    state_at: '2026-12-08T14:58:07.798000+00:00'
     context: 149287
     context_at: '2026-12-08T14:58:08+00:00'
   designs:
