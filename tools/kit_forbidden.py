@@ -3,6 +3,8 @@
 
     python3 tools/kit_forbidden.py build           write the gitignored list backups/kit_2026-12-04/forbidden_values.txt
     python3 tools/kit_forbidden.py staged|push     check the staged diff / the commits a push would send (exit 2 = refused)
+    python3 tools/kit_forbidden.py msg <file>      check a commit message (two-loop decimal rule only)
+Run by .githooks (pre-commit, commit-msg, pre-push) for every way of committing and pushing, and by kit_value_guard.py.
 
 Scope (D808): only the two-loop datasets KIT sent on 2026-12-04 (foundational.zip) and results derived from them.
 Sources: floats of the json under backups/kit_2026-12-04/ derived/ (not ours_site.json: one-loop benchmark), data/foundational/2-loop/ and figs/*.data.json, and the decimals of
@@ -98,6 +100,21 @@ def _has(rx, line):
     return ""
 
 
+# Second rule (Joaquin 2026-12-08, after 140e31a0e pushed a rounded KIT / BCF ratio the 8-digit list cannot hold): in
+# two-loop scope (a file under analysis/kit_twoloop/ or tests/test_kit_twoloop*, or any line naming the two loops) an
+# added decimal number is refused unless the line carries a "src:" tag naming where it comes from (e.g. "# src: arXiv:1312.6279").
+TWOLOOP_PATH = re.compile(r"^(?:analysis/kit_twoloop/|tests/test_kit_twoloop)")
+TWOLOOP_WORD = re.compile(r"two[- _]?loops?|2-loop|kit_twoloop|\bKIT\s*/\s*BCF|\bBCF\s*/\s*KIT", re.I)
+DEC = re.compile(r"(?<![\w.])[-+]?(?:\d*\.\d+|\d+\.?\d*[eE][-+]?\d+)(?![\w.])")
+SRC_TAG = re.compile(r"\bsrc:\s*\S")
+
+
+def unsourced(fn, line):
+    """True when `line` (of file `fn`) is in two-loop scope and adds a decimal number without a src: tag."""
+    line = re.sub(r"arXiv:\s*\d{4}\.\d{4,5}", "", line)   # an arXiv id is a source, not a value
+    return bool(DEC.search(line)) and not SRC_TAG.search(line) and bool(TWOLOOP_PATH.match(fn) or TWOLOOP_WORD.search(line))
+
+
 def hits_in_lines(lines, name="text", rx=None):
     """'name:line' for each line holding a listed value (never the value)."""
     rx = rx or load()
@@ -119,6 +136,8 @@ def hits_in_diff(diff, rx=None):
             src = _has(rx, l[1:])
             if src:
                 out.append("%s:%d (listed from %s)" % (fn, n, src))
+            elif unsourced(fn, l[1:]):
+                out.append("%s:%d (a decimal in two-loop scope without a src: tag)" % (fn, n))
         elif not l.startswith("-") and not l.startswith("\\"):
             n += 1
     return out
@@ -137,13 +156,22 @@ def check_staged(extra_head=False, paths=(), repo=None):
 
 def check_push(repo=None):
     up = _git(repo, "rev-parse", "--abbrev-ref", "@{u}").strip() or "origin/" + _git(repo, "branch", "--show-current").strip()
-    return hits_in_diff(_git(repo, "log", "-p", "-U0", "--format=", "%s..HEAD" % up))
+    msgs = [("commit message of %s:%d (a decimal naming the two loops without a src: tag)" % (c[:9], i))
+            for c, b in (x.split("\n", 1) for x in _git(repo, "log", "--format=%x00%H%n%B", "%s..HEAD" % up).split("\0")[1:])
+            for i, l in enumerate(b.splitlines(), 1) if unsourced("", l)]
+    return hits_in_diff(_git(repo, "log", "-p", "-U0", "--format=", "%s..HEAD" % up)) + msgs
 
 
 if __name__ == "__main__":
     c = sys.argv[1] if len(sys.argv) > 1 else ""
     if c == "build":
         print("kit_forbidden: %d strings written to %s" % (build(), LIST))
+    elif c == "msg":   # .githooks/commit-msg: the message file
+        h = ["commit message:%d (a decimal naming the two loops without a src: tag)" % i
+             for i, l in enumerate(open(sys.argv[2]).read().splitlines(), 1) if not l.startswith("#") and unsourced("", l)]
+        if h:
+            sys.stderr.write("kit_forbidden: refused, %s\n" % ", ".join(h))
+        sys.exit(2 if h else 0)
     elif c in ("staged", "push"):
         h = check_staged() if c == "staged" else check_push()
         if h:

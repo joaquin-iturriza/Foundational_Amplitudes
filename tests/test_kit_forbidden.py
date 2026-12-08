@@ -106,6 +106,29 @@ def test_worktree_and_main_isolation():
     assert _hook("git commit -m x", main) == 2
 
 
+# 140e31a0e's line, replayed with a made-up value (the real one is KIT's): a rounded ratio the 8-digit list cannot hold
+LEAK = "    alpha_s^2: U2 = BCF / (4 pi^2) (KIT / BCF = 1.234 at beta = 1/80\n"   # src: made up for the test
+
+
+def test_twoloop_rounded_ratio_refused():
+    d = "+++ b/analysis/kit_twoloop/u2.py\n@@ -16,0 +17,1 @@\n+" + LEAK
+    assert kf.hits_in_diff(d, rx={}) == ["analysis/kit_twoloop/u2.py:17 (a decimal in two-loop scope without a src: tag)"]
+    # the same words in any other file are caught by the KIT / BCF name, a two-loop test file by its path
+    assert kf.hits_in_diff("+++ b/tools/kit_x.py\n@@ -0,0 +1 @@\n+" + LEAK, rx={})
+    assert kf.hits_in_diff("+++ b/tests/test_kit_twoloop_u2.py\n@@ -0,0 +1 @@\n+    assert abs(r - 0.987) < 1e-3\n", rx={})   # src: made up
+    assert kf.unsourced("plan/plan.yaml", "two-loop t t~ median 0.42 at threshold")   # src: made up
+    assert kf.unsourced("", "kit_twoloop u2.py: ratio 1.03 on q q~")   # a commit message; src: made up
+    assert not kf.unsourced("analysis/kit_twoloop/u2.py", "  BCF, arXiv:1312.6279, Z factor arXiv:0908.3676")
+
+
+def test_twoloop_sourced_or_integer_passes():
+    ok = ["    CF = 4 / 3   # colour factor", "    c = 0.5772156649  # src: Euler-Mascheroni, arXiv:1312.6279 eq. (12)",
+          "    for i in range(80):", "  see arXiv:1312.6279 eqs (3.1)-(3.4)"]
+    assert kf.hits_in_diff("+++ b/analysis/kit_twoloop/u2.py\n@@ -0,0 +1,4 @@\n" + "".join("+%s\n" % l for l in ok), rx={}) \
+        == ["analysis/kit_twoloop/u2.py:4 (a decimal in two-loop scope without a src: tag)"]   # the eq. number 3.1 needs a tag too
+    assert not kf.unsourced("tools/kit_zoom.py", "one-loop median 0.42 at threshold")        # one loop: not in scope (D889)
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

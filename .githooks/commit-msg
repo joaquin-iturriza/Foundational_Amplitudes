@@ -5,4 +5,5 @@
 # git_verify_guard.py (which refuses the same in a `git commit -m` before it runs).
 top=$(git rev-parse --show-toplevel) || exit 1
 [ -f "$top/tools/attribution.py" ] || exit 0
+[ -f "$top/tools/kit_forbidden.py" ] && { python3 "$top/tools/kit_forbidden.py" msg "$1" || exit 1; }
 exec python3 "$top/tools/attribution.py" check-file "$1"
