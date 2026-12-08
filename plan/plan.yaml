@@ -29213,9 +29213,9 @@ entries:
     decision: D905
   owner:
     agent: a35689d30911880c3
-    state: stopped
+    state: working
     since: '2026-12-08T15:27:03+00:00'
-    state_at: '2026-12-08T15:41:41.696000+00:00'
+    state_at: '2026-12-08T16:11:12.735000+00:00'
     context: 227002
     context_at: '2026-12-08T16:12:15+00:00'
   findings:
@@ -76610,9 +76610,9 @@ entries:
     decision: D886
   owner:
     agent: a9ab219c4534a3fb0
-    state: working
+    state: stopped
     since: '2026-12-08T14:39:04+00:00'
-    state_at: '2026-12-08T15:56:35.629000+00:00'
+    state_at: '2026-12-08T15:58:50.352000+00:00'
     context: 178290
     context_at: '2026-12-08T16:11:19+00:00'
   designs:
