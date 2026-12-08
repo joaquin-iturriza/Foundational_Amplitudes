@@ -91324,9 +91324,6 @@ entries:
       three parallel CC CPU jobs'
     8: 'Step 8 (D890, part 4): spread against events, mimic_measure.py scaling @73a76c846 on the 223 undecided probes + 3
       hard probes, 6 CC CPU jobs; then stage B generation sized from N_need'
-    9: 'Step 9: step 3''s classification re-run with every candidate reweighted to the probe''s x inside each bin (mimic_measure.py
-      compute, default since 67c4ebbaa), 6 CC CPU jobs -> mimic_measure_rw_<G>.json; fetch/draw --tag _rw; counts plain vs
-      reweighted per group and network'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -91507,11 +91504,6 @@ entries:
       if:
       - 'spread falls with N: design stage B generation from N_need, cost to the main session'
       - 'spread flat in N: report to Joaquin with the spread-vs-N figure, no generation'
-    9:
-      feeds: does the copy / undecided / truth-like split of step 3 survive the open-edge-bin fix
-      if:
-      - 'counts move: share figures redrawn (_rw) and sent with the move per group'
-      - 'counts stay: reported as unchanged, no redraw'
   owner:
     agent: a21af3d9d9817db00
     state: working
