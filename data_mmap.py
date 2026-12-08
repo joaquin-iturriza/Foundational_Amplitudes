@@ -946,6 +946,21 @@ def _locked_build(final, need_bytes, root, build):
 # ----------------------------------------------------------------------------------------------------------------
 # Entry: find (or, in a prebuild job, build) the cache, then open it for this run
 # ----------------------------------------------------------------------------------------------------------------
+class TailExact:
+    """The exact float64 truth of the val and test roles, indexed like the arrays over every role (train first): an
+    index set inside the tail returns its truth, one reaching into train returns None (scored on the rebuilt truth,
+    preds_train.npz then says truth_kind 'rebuilt'). A train copy at catalog size would be ~1 GB of host RAM."""
+
+    def __init__(self, a, start):
+        self.a, self.start = a, int(start)
+
+    def __getitem__(self, idx):
+        idx = np.asarray(idx)
+        if idx.size and int(idx.min()) < self.start:
+            return None
+        return self.a[idx - self.start]
+
+
 def init_data_recipes_mmap(exp, c):
     """The memory-mapped twin of the tail of AmplitudeExperiment._init_data_recipes (from the per-role loads on).
     `c` holds the locals that function computed before: specs, names, roles, paths, use_pids, per_dataset, the
@@ -1176,11 +1191,13 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None):
                         f"{exp._dimless_mass_stats[0]:.3f}, std {exp._dimless_mass_stats[1]:.3f}")
 
     # ---- amplitudes: the target factor, then the shared transform / standardization (frozen or fitted here) ----
-    raw, fac = {}, {}
+    raw, fac, exact = {}, {}, {}
     for r in roles:
         for n in names:
             s, k = seg_of[(r, n)], need[(r, n)]
             a = np.asarray(amp[s["ev0"]:s["ev0"] + k], dtype=np.float64).reshape(-1, 1)
+            if r != "train":   # the exact float64 truth scored (T/F, as in memory); val/test only (host RAM)
+                exact[(r, n)] = a.reshape(-1).copy()
             if fac_on:
                 lf = np.zeros(k)
                 if phys_on:
@@ -1209,7 +1226,7 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None):
 
     # ---- per-event arrays in each role's shuffled order (rng seed 42 over train, val, test, as in memory) ----
     rng = np.random.default_rng(seed=42)
-    ev_rows, amps, pids, facs, counts = [], [], [], [], {}
+    ev_rows, amps, pids, facs, exs, counts = [], [], [], [], [], {}
     exp._role_perm = {}
     for r in roles:
         rr, aa, pp_, ff = [], [], [], []
@@ -1233,7 +1250,11 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None):
         pids.append(np.concatenate(pp_)[perm])
         if fac_on:
             facs.append(np.concatenate(ff)[perm])
+        if r != "train":
+            exs.append(np.concatenate([exact.pop((r, n)) for n in names])[perm])
     ev_rows = np.concatenate(ev_rows)
+    assert roles[0] == "train", roles   # the exact truth covers the roles after train: indices from counts["train"] on
+    exp.all_amp_exact = TailExact(np.concatenate(exs) if exs else np.zeros(0), counts["train"])
     exp.all_amplitudes = np.concatenate(amps, axis=0)
     exp.all_process_ids = np.concatenate(pids)
     exp.all_amp_factor = np.concatenate(facs) if fac_on else None

@@ -147,6 +147,10 @@ def _build(sweep_config, n_procs, out, extra):
     snap["proc_train_eval"] = {k: next(iter(v)) for k, v in exp.proc_train_eval_loaders.items()}
     snap["train_eval"] = next(iter(exp.train_eval_loader))
     snap["split_train"] = np.asarray(exp._split_indices["train"])
+    # the exact float64 truth scored (experiment truth_kind): val and test in both paths; train only in memory
+    ex = exp.all_amp_exact
+    snap["exact_val_test"] = np.concatenate([np.asarray(ex[exp._split_indices[r]]) for r in ("val", "test")])
+    snap["exact_train_none"] = ex[exp._split_indices["train"]] is None
     snap["mmap_dir"] = getattr(exp, "_mmap_dir", None)
     snap["pool_paths"] = {r: dict(v) for r, v in exp._pool_paths.items()}
     snap["run_dir"] = exp.cfg.run_dir
@@ -212,7 +216,7 @@ def _diagnose(A, B, label):
 def _compare(A, B, label):
     _diagnose(A, B, label)
     for k in A:
-        if k in ("mmap_dir", "run_dir", "train", "val", "proc_val", "proc_train_eval", "train_eval"):
+        if k in ("mmap_dir", "run_dir", "train", "val", "proc_val", "proc_train_eval", "train_eval", "exact_train_none"):
             continue
         a, b = A[k], B[k]
         if k == "rng":
@@ -228,13 +232,14 @@ def _compare(A, B, label):
             assert np.allclose(np.asarray(a, np.float64), np.asarray(b, np.float64), rtol=FACTOR_RTOL, atol=0), \
                 f"{label}: {k} differs beyond rtol {FACTOR_RTOL}: {a} vs {b}"
         elif k in ("particles_flat", "tokens_flat", "all_amplitudes", "all_process_ids",
-                   "all_order_labels", "split_train"):
+                   "all_order_labels", "split_train", "exact_val_test"):
             assert a.shape == b.shape and np.array_equal(a.astype(np.float64), b.astype(np.float64)), \
                 f"{label}: {k} differs"
         elif k == "perm":
             assert a.keys() == b.keys() and all(np.array_equal(a[r], b[r]) for r in a), f"{label}: perm differs"
         else:
             assert repr(_plain(a)) == repr(_plain(b)), f"{label}: {k} differs: {a} vs {b}"
+    assert not A["exact_train_none"] and B["exact_train_none"], f"{label}: train exact truth (memory has it, memmap not)"
     for i, (x, y) in enumerate(zip(A["train"], B["train"])):
         _eq_batch(x, y, f"{label}: train batch {i}")
     assert len(A["val"]) == len(B["val"])
@@ -251,6 +256,15 @@ def _compare(A, B, label):
     print(f"  {label}: identical ({A['N_events']} events, flags {A['flags']}, {A['particles_flat'].shape[0]} particles, "
           f"{A['n_train_batches']} train batches; 4 train batches, {len(A['val'])} val batches, "
           f"{len(A['proc_val'])} per-process loaders compared)")
+
+
+def test_tail_exact():
+    """data_mmap.TailExact: the val/test exact truth indexed like the arrays over every role; an index set reaching into
+    train gives None (that split is scored on the rebuilt truth and preds_train says truth_kind 'rebuilt')."""
+    from data_mmap import TailExact
+    t = TailExact(np.array([10.0, 11.0, 12.0, 13.0]), 5)   # 5 train events, then 4 val/test
+    assert t[np.array([5, 8, 6])].tolist() == [10.0, 13.0, 11.0]
+    assert t[np.array([4, 6])] is None and t[np.arange(5)] is None
 
 
 def section1_stub_labels():

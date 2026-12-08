@@ -34,9 +34,9 @@ from keyed_aug import pool_identity
 
 import psutil, os
 
-# the truth preds_<split>.npz scores (raw_truth): the exact float64 target per event since 34233c296; a file without the
-# key scored one rebuilt from the float32 standardized target, floored at s for sign-head abslog pools (readers refuse to mix)
-TRUTH_KIND = "exact"
+# preds_<split>.npz and results_per_proc carry truth_kind: "exact" where the split was scored on the exact float64
+# target per event (34233c296), else "rebuilt" (from the float32 standardized target, floored at s for sign-head abslog
+# pools; a memmap run's train split); a file without the key is a rebuilt one. Readers refuse to mix kinds.
 
 
 # TYPE_TOKEN_DICT — LEGACY, non-LLoCa path only (MLP / plain transformer). It is referenced in
@@ -4176,6 +4176,10 @@ class AmplitudeExperiment(BaseExperiment):
         proc_sign = {}    # name -> {split: (N,2) [predicted, true] sign > 0} (training.sign_head)
         proc_offset = {}  # name -> {split: (N,1) per-event additive target offset} (data.target_loop_subtract)
         proc_exact = {}   # name -> {split: (N,1) exact float64 truth T/F + O}, the truth every run scores
+        def _kind(names_, split):
+            """The truth _raw scores for these processes on this split: exact only when each has its exact copy."""
+            return "exact" if all(proc_exact.get(n, {}).get(split) is not None for n in names_) else "rebuilt"
+
         def _raw(name, split, arr, which="truth"):
             """Raw-space |M|² from a standardized-log array: undo the transform, then divide
             the target factor out (data.target_propagators) and, with the sign head, apply the
@@ -4288,8 +4292,10 @@ class AmplitudeExperiment(BaseExperiment):
                     O = offs[self._split_indices[split]]
                     assert O.shape[0] == pred.shape[0], (O.shape, pred.shape)
                     proc_offset.setdefault(name, {})[split] = O.reshape(-1, 1)
-                if getattr(self, "all_amp_exact", None) is not None:
-                    proc_exact.setdefault(name, {})[split] = self.all_amp_exact[self._split_indices[split]].reshape(-1, 1)
+                X = (self.all_amp_exact[self._split_indices[split]]
+                     if getattr(self, "all_amp_exact", None) is not None else None)
+                if X is not None:   # a memmap run's train split has none (data_mmap.TailExact)
+                    proc_exact.setdefault(name, {})[split] = X.reshape(-1, 1)
                 if signs is not None:
                     proc_sign.setdefault(name, {})[split] = signs
                 # always through _raw: it inverts with this pool's own transform (a single
@@ -4347,6 +4353,7 @@ class AmplitudeExperiment(BaseExperiment):
                     prepd_mean=pm, prepd_std=ps, prepd_trafos=tr,
                     raw_arrays=(_raw(name, split, truth, "truth"), _raw(name, split, pred, "pred")),
                 )[name]
+                self.results_per_proc[name][split]["truth_kind"] = _kind([name], split)
 
         # evaluation.save_predictions: dump the per-event (prediction, truth) pairs on the
         # standardized target per split, with the process id and the raw truth, to
@@ -4371,7 +4378,7 @@ class AmplitudeExperiment(BaseExperiment):
                     out = os.path.join(self.cfg.run_dir, f"preds_{split}.npz")
                     np.savez_compressed(out, pred=pred, truth=truth, raw_truth=raw_truth, raw_pred=raw_pred,
                                         process_id=np.zeros(pred.shape[0], int), names=np.array(names[:1]),
-                                        truth_kind=np.array(TRUTH_KIND), **extra)
+                                        truth_kind=np.array(_kind(names[:1], split)), **extra)
                     LOGGER.info(f"Saved {pred.shape[0]} {split} predictions to {out}")
                     continue
                 if not have:
@@ -4390,7 +4397,7 @@ class AmplitudeExperiment(BaseExperiment):
                     extra["sigma"] = np.concatenate([proc_preds[n][split][2] for n in have], axis=0)
                 np.savez_compressed(out, pred=pred, truth=truth, raw_truth=raw_truth,
                                     raw_pred=np.concatenate([_raw(n, split, proc_preds[n][split][0], "pred") for n in have], axis=0),
-                                    process_id=pid, names=np.array(names), truth_kind=np.array(TRUTH_KIND), **extra)
+                                    process_id=pid, names=np.array(names), truth_kind=np.array(_kind(have, split)), **extra)
                 LOGGER.info(f"Saved {pred.shape[0]} {split} predictions to {out}")
 
         # Optionally log noema metrics (no extra forward pass — just re-use arrays)
