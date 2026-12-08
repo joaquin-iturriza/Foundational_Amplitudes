@@ -424,6 +424,8 @@ COPY_CANDIDATES = [("dan_new", "dc_dux_wpwmwm"), ("interp", "dc_sxsx_gsxsx"), ("
                    ("loop", "v4_uux_ccxz_qcdborn_nlo"), ("newcomb", "v4_dg_cxsuz"), ("newcomb", "v4_ds_dggs"),
                    ("legs", "v4_usx_cxuwpz"), ("legs", "v4_us_cuwmz"), ("legs", "v4_us_dhswp"),
                    ("legs", "v4_gg_acsxwm")]
+# d d~ -> ZZZ stays on ln t_min, the observable of the figure Joaquin asked about (2026-12-08 13:44, "that last bin")
+EX_OBS = {"dc_ddx_zzz": 2}
 EX_ARM = "v4_qn"
 OBS = [r"$\sum m_f/\sqrt{s}$", r"$\ln y_{\min}$", r"$\ln t_{\min}$"]
 # Joaquin 2026-12-08: "It's not clear at all what the y axis shows and why": the whole formula on the axis. Each curve's
@@ -463,12 +465,20 @@ def ex_matched(xp, xc, fc, nbin, nsub=10, nmin=3, cover=0.8):
     return mean, cov
 
 
+def lim(y, pad=0.2):
+    """an axis range holding every value with `pad` of the span on each side (whole markers inside the frame)"""
+    lo, hi = min(y), max(y)
+    return [lo - pad * (hi - lo), hi + pad * (hi - lo)]
+
+
 def ex_gap(o, a, b, nmin=NMIN):
     """rms over the probe's events of the level-removed difference of profiles a and b (bins both fill); NaN when they
-    share under half the bins (e.g. sum m_f/sqrt(s) of a massless final state: one value, one bin)"""
+    share under half the bins or the probe's x spans under 1e-3
+    (sum m_f/sqrt(s) of a massless final state: float rounding)"""
     n = np.array(o["n"], float)
     w = n * (np.isfinite(o[a]) & np.isfinite(o[b]) & (n >= nmin))
-    if (w > 0).sum() < len(n) / 2:
+    lo, hi = o.get("x_range", (0, 1))
+    if (w > 0).sum() < len(n) / 2 or hi - lo < 1e-3:   # no spread: sum m_f/sqrt(s) of massless particles is rounding
         return np.nan
     d = np.nan_to_num(np.array(o[a], float) - np.array(o[b], float))
     d = d - (w * d).sum() / w.sum()
@@ -551,7 +561,7 @@ def examples(a):
         r = d["profiles"][pr]
         # P reweighted to the probe's x distribution inside each bin (ex_matched)
         obs = [dict(o, P=o.get("P_rw", o["P"])) for o in r["obs"]]
-        j = int(np.nanargmax([ex_gap(o, "true", "P") for o in obs]))   # where truth and P differ most
+        j = EX_OBS.get(pr, int(np.nanargmax([ex_gap(o, "true", "P") for o in obs])))   # where truth and P differ most
         o = obs[j]
         n = np.array(o["n"])
         ok = np.isfinite(o["true"]) & np.isfinite(o["P"]) & (n >= NMIN)
@@ -573,7 +583,7 @@ def examples(a):
         sp = os.path.join(HERE, "figs", f"mimic_example_{pr}.spec.json")
         json.dump({"kind": "metric", "out": f"analysis/extrap_explain/figs/mimic_example_{pr}", "records": recs,
                    "arms": arms, "xlabel": OBS[j], "ylabel": YLAB,
-                   "lower": {"ylabel": r"$\delta - \delta_{\rm true}$"}, "process": process_tex(pr), "legend": EX_LOC.get(pr, ("upper left",))[0],
+                   "lower": {"ylabel": r"$\delta - \delta_{\rm true}$", "ylim": lim([q["y"] for q in recs if q.get("lower")])}, "process": process_tex(pr), "legend": EX_LOC.get(pr, ("upper left",))[0],
                    "process_loc": EX_LOC.get(pr, (0, "lower left"))[1], "fit_top": True, "legend_pt": "min"},
                   open(sp, "w"), indent=1)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
