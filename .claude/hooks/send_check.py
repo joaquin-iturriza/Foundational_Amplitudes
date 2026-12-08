@@ -605,6 +605,8 @@ def legend_findings(tool_input, cwd, drafts=None):
             lay = None
         if lay is None and pset and stem.endswith("_legend"):
             pass                                   # the strip is a legend alone: no axes to lay out
+        elif lay is None and made_by_tool:
+            NOTES.append("%s: layout checked on its panels at save" % os.path.basename(p))   # draft_figure.py compiles saved panels, writes no .layout.json
         elif lay is None and _mtime(p) <= LAYOUT_SINCE:
             NOTES.append("%s: drawn before ps.save wrote layout records: layout not checked" % os.path.basename(p))
         elif lay is None:
