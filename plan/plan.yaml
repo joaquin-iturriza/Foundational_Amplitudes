@@ -91613,6 +91613,17 @@ entries:
     sources: Joaquin D877 (2026-12-07 17:22) and 2026-12-08 message; resolution <- measured replicate spread (two disjoint
       halves); y = x <- 'nearer a pretraining process than its own truth'; 20 bins <- step 7 (only setting resolving any hard
       probe); D2 <- the repo's shape error med|Delta - med Delta| in binned form (steps 5-7).
+    passed_at: '2026-12-08T10:13:25+00:00'
+    reviewer: 'Fourth review (design 2026-12-08T10:12, code 5be7c94f5): D877 and Joaquin''s 2026-12-08 words (checked in the
+      transcript) are answered on all 368 probes of the six groups, both arms, one seed (D641/D727). Check 2: step 7''s 20-bin
+      run (CC 66212859) finds the probe''s own process at rank 0 in both halves at 20 TeV (gap 0.278 > spread 0.230), with
+      truth noise 0.058-0.079 against candidate D2 0.11-1.3. Check 3/4: the per-probe replicate spread is the error bar; a
+      copy counts only below y = x by more than that spread with the closest process resolved, the rest is undecided; the
+      prediction-to-truth distance is read on independent halves. Check 5 searched: energy distance, closest pretrain/training,
+      nearest training, mimic, Wasserstein, the dead ends of steps 4-7, decisions D632/D641/D727/D877. Cost from the same
+      setup (step 7 sacct: 6:19-6:26 for 3 probes, peak 2.10 GB): 6 GB, target 0.5 h, limit 2 h. The 5 s per probe is an estimate
+      (3-probe jobs assumed load-dominated); the limit holds up to 40 s per probe on the more-legs group, and the first finished
+      group''s log confirms it. Reads: 770 npz in CC tmp/zz_mimic_reads.'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
