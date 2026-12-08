@@ -249,8 +249,9 @@ def caption_pair(proc, fm, fq):
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from checks import D2L
         nk = h5py.File(os.path.join(D2L, f"{STEM[proc]}.h5"), "r")["bulk_test"]["bulk"]["H2"].shape[0]
-        sub = (f" These {n} are a subsample of KIT's {nk} bulk test events (data.eval_subsample inherited from the "
-               f"one-loop template); the re-read on all {nk} is pending.")
+        if n < nk:   # the first reads scored a subsample (inherited data.eval_subsample); the step-11 re-read all of them
+            sub = (f" These {n} are a subsample of KIT's {nk} bulk test events (data.eval_subsample inherited from the "
+                   f"one-loop template); the re-read on all {nk} is pending.")
         sub += " The from-scratch seed-42 runs used reduced-precision (TF32) matmuls; every other run is full precision."
     fl = ""
     if proc == "gghh":
