@@ -79,6 +79,7 @@ fixed_params:
   data.target_over_born_tree_r: 'true'
   data.target_over_born_on_r: '[ee_uu_nlo]'
   data.diagram_skip_loop_lines: 'false'
+  data.require_audit: 'true'   # lr_law.require_audit (pretraining configs); a check only, the pools passed (audit_pools.py --gate on JZ 2026-12-08)
   data.processes_file: ${PROJECT_DIR}/recipes/ltu_mk_L22.yaml
 range_extension:
   enabled: false
