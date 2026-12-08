@@ -93242,6 +93242,13 @@ entries:
       plan for a Jean Zay disk watch): the Jean Zay file quota hit 497,952 of 500,000 on 12-05 and every job failed with Errno
       122, now 448,458'
     blocks: nothing; without it a Jean Zay quota is seen only when jobs fail
+    blocks_steps: []
+  - ask: 'Scope: reset the lxplus checkout to its latest commit (needs your relogin: ssh -O exit lxplus && ssh -fN lxplus,
+      then site run lxplus FA -- git reset --hard HEAD)?'
+    at: '2026-12-08T04:39:01+00:00'
+    searched: CLAUDE.md (never touch a cluster by hand; lxplus 2FA is the user's)
+    prior: no decision (searched site decisions --project FA); no earlier result (searched docs/results.tex and plan findings)
+    blocks: lxplus pruning and any lxplus job
     blocks_steps: &id005 []
   owner:
     agent: addb2549e8f369ea6
@@ -93283,18 +93290,11 @@ entries:
     '1': '2026-12-04T01:05:42+00:00'
     '3': '2026-12-04T01:05:43+00:00'
     '2': '2026-12-03T16:45:20+00:00'
-  ask: 'Scope: also run the disk watch on Jean Zay, a change to the supervisor settings you hold. The diff adds one line to
-    the maintain list of ~/.config/ccorch/projects.toml: "timeout 300 site --timeout 1190 run --recurring --item ''*'' jeanzay
-    FA -- python scripts/disk_watch.py"'
-  waiting_since: '2026-12-06T10:34:07+00:00'
-  searched: 'site decisions --project FA (D9 archive to STORE, D847 whole-site block) and CLAUDE.md (a fix needing a setting
-    he holds goes to him as a concrete diff): none puts a watch on Jean Zay'
-  ask_prior: 'D847 "First, do you not understand that the clean up of jeanzay has to be done now? Not youll tell me later
-    of it''s running or not. You must do it now, what do you not get?"; no earlier result (searched docs/results.tex and the
-    plan for a Jean Zay disk watch): the Jean Zay file quota hit 497,952 of 500,000 on 12-05 and every job failed with Errno
-    122, now 448,458'
-  blocks: nothing; without it a Jean Zay quota is seen only when jobs fail
-  blocks_steps: *id005
+  ask: 'Scope: reset the lxplus checkout to its latest commit (needs your relogin: ssh -O exit lxplus && ssh -fN lxplus, then
+    site run lxplus FA -- git reset --hard HEAD)?'
+  waiting_since: '2026-12-08T04:39:01+00:00'
+  searched: CLAUDE.md (never touch a cluster by hand; lxplus 2FA is the user's)
+  ask_prior: no decision (searched site decisions --project FA); no earlier result (searched docs/results.tex and plan findings)
   links:
   - decision: D745
     clause: agent output relayed unread
@@ -93347,7 +93347,8 @@ entries:
   - decision: D856
     clause: guardrails
     done: ee84547da
-  checked_until: '2026-12-07T22:16:52+00:00'
+  blocks: lxplus pruning and any lxplus job
+  blocks_steps: *id005
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
