@@ -93363,6 +93363,13 @@ entries:
       why: our own process note on his complaint, not a result; its content (redraw as distributions and a summary) was told
         to him in the same turn
       at: '2026-12-08T12:40:41+00:00'
+  - at: '2026-12-08T12:50:27+00:00'
+    text: '2026-12-08: after Joaquin''s ''incomprehensible'' (12:37), the copy outcome per held-out group as stacked shares
+      (mimic_measure.py draw @f12f8f55c, figs/mimic_share_v4_qn, mimic_share_v4_pid; outcome() = the passed design''s copy
+      test): all 368: quantum numbers closer to own truth 181 (49.2%), undecided 171 (46.5%), closer to a pretraining process
+      16 (4.3%); PDG ids 177 / 168 / 23 (6.3%). One loop stands out: QN 3 / 14 / 5 of 22, PID 3 / 16 / 3. Handed to the main
+      session. Example distributions (truth, prediction, P_pred along the most separating observable) for v4_gg_zh_loop, v4_epem_avevexzz,
+      dc_gs_svtvtx, dc_ddx_zzz: CC CPU job ccj_6987c52f1dc0 (66301970), code 20e2c6dbc.'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
     '4': '2026-12-07T19:34:40+00:00'
