@@ -29150,7 +29150,20 @@ entries:
     prior: D808 "Please, treat these datasets confidentially and if you end up using them or discuss the findings based on
       them publically, cite the original calculations:"; no earlier result (searched docs/results.tex and plan findings)
     blocks: nothing
-    blocks_steps: &id001 []
+    blocks_steps: []
+  - ask: 'Permission classifier refusal: committing and pushing the new plan.py guard and its test (tests/test_plan_kit_float.py),
+      which replays the 03:17 KIT finding with made-up numbers of the same shapes, was refused as possible sensitive-information
+      leakage. Allow that commit and push, or replace the replay with a neutral sentence carrying no KIT-like wording?'
+    at: '2026-12-08T05:39:05+00:00'
+    searched: CLAUDE.md (a permission-classifier refusal goes to Joaquin, never routed around); site decisions D808, D809
+    prior: D808 "Please, treat these datasets confidentially and if you end up using them or discuss the findings based on
+      them publically, cite the original calculations:"; no earlier result (searched docs/results.tex and plan findings)
+    blocks: step 25 on the 2026-12-07T10:59 confidentiality question; step 28 on this classifier question; step 29 on the
+      confidentiality question
+    blocks_steps: &id001
+    - 25
+    - 28
+    - 29
   owner:
     agent: ad2409bc04669d3e7
     state: working
@@ -40474,7 +40487,7 @@ entries:
   ask: 'Permission classifier refusal: committing and pushing the new plan.py guard and its test (tests/test_plan_kit_float.py),
     which replays the 03:17 KIT finding with made-up numbers of the same shapes, was refused as possible sensitive-information
     leakage. Allow that commit and push, or replace the replay with a neutral sentence carrying no KIT-like wording?'
-  waiting_since: '2026-12-08T05:34:15+00:00'
+  waiting_since: '2026-12-08T05:39:05+00:00'
   searched: CLAUDE.md (a permission-classifier refusal goes to Joaquin, never routed around); site decisions D808, D809
   ask_prior: D808 "Please, treat these datasets confidentially and if you end up using them or discuss the findings based
     on them publically, cite the original calculations:"; no earlier result (searched docs/results.tex and plan findings)
@@ -40519,7 +40532,8 @@ entries:
     clause: 'kit_benchmark: the protocol A comparison figures show the training region (the bulk range the models trained
       on) clearly marked beside the extrapolation strata'
     done: 155765bd4
-  blocks: nothing
+  blocks: step 25 on the 2026-12-07T10:59 confidentiality question; step 28 on this classifier question; step 29 on the confidentiality
+    question
   blocks_steps: *id001
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
