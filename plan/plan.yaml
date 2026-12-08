@@ -75164,6 +75164,7 @@ entries:
       from zng4_lr_widen)'
     '33': a fresh owner (this owner closed near its context limit, 2026-12-07; the main session relaunches)
     '35': the design reviewer (arm B revised design, config @30be04837)
+    '36': FA-ccin2p3-8544794c
   handoff:
     state: '2026-12-04 ~02:30. D771 Z+1g..3g lr-only searches (configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml
       @c1dc42933, design PASS; windows [c/3,3c], c = 2e-3 / 4e-3 / 6e-3 at n=1/2/3, same for both networks, reasons in each
@@ -75542,7 +75543,7 @@ entries:
     '32': '2026-12-07T14:09:30+00:00'
     '33': '2026-12-07T16:11:03+00:00'
     '35': '2026-12-07T16:50:47+00:00'
-    '36': '2026-12-07T16:53:09+00:00'
+    '36': '2026-12-08T14:48:17+00:00'
   brief_quotes:
   - text: Well, seems like the searches are not wide enough, that might also be why the one loop searches also looked flat
     said_at: 2026-12-04T14:43
