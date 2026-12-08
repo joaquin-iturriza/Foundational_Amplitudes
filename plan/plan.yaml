@@ -95514,9 +95514,6 @@ entries:
     2: 'send_check false refusals (Joaquin 16:43 ''I will tell you one last time to fix the hook''): worker aa50f4192ec5b3e58
       fixes non-figure files, pdf twins, batch captions, label guard sha1; replays today''s refusals; then send Joaquin the
       commit'
-    4: submit_guard refuses an eval-only re-read carrying REREAD=<run id> because it checks the entry's latest design (a FIXed
-      one) instead of the design the re-read run was launched under; make it accept REREAD when every named run belongs to
-      a passed design, with a test replaying the kit_twoloop_data refusal of 2026-12-08 (FA-jeanzay-e078300a's resubmission)
     5: 'plan.py: an owner told to close gets state ''closing'' (plan owner <entry> --state closing, set by the main session
       when it sends the close); plan next then prints ''launch'' for that entry at once (the successor starts from the entry''s
       last hand-off plus the closing owner''s newest finding), and plan_check''s stop condition refuses ending a turn while
@@ -95730,11 +95727,6 @@ entries:
       if:
       - 'all today''s valid refusals pass and the replay is clean: send Joaquin the commit'
       - 'a valid send still refuses: fix it before reporting'
-    4:
-      feeds: 'CLAUDE.md: an eval-only re-read of a run under its passed design carries REREAD=<run id>'
-      if:
-      - 'the replayed REREAD submission passes and a non-REREAD one under a FIXed design is still refused: done'
-      - 'the fix is not obvious: disable with tools/hook_incident.py and report'
     5:
       feeds: Joaquin 2026-12-08 '3 hours, absolutely nothing at all?'
       if:
