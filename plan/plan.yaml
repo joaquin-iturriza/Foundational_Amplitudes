@@ -82184,6 +82184,24 @@ entries:
       '3 seeds please'; baseline's best HPs first <- CLAUDE.md feature rule and Joaquin 2026-12-08 'Why would you run the
       entire search again???'; NLL protocol <- D820; TF32 off <- D829; budget 3.9 (<=9) GPU-h <- D844 100 GPU-h
     cells: 'D_train: 10^2, 10^2.5, 10^3, 10^3.5, 10^4; seed: 42, 43, 44; parent: ltu_pre_vb_L22ddg'
+    passed_at: '2026-12-08T11:22:15+00:00'
+    reviewer: 'Fine-tuning the new parent ltu_pre_vb_L22ddg at the lr and batch of the best trial of each fine-tuned-from-L22
+      NLL search, 15 reruns, is the smallest design that answers Joaquin''s ''Why would you run the entire search again???''
+      (the feature rule says the baseline''s best HPs come first). Best trials checked in sweeps_local summaries: d4 lr 0.00874
+      batch 12, d5 0.00363 batch 9, d6 0.00666 batch 31, d7 0.00531 batch 24, d8 0.0100 batch 78, matching the design. scripts/job_rerun_trial.sh:
+      argument 2 re-points fine_tune.pretrained_path, argument 3 names the run ddg<s>, TF32 is forced off. The arm differs
+      from the L22 fine-tune only in the parent and the seed. The two parents also differ in TF32; the design says so, and
+      step 31 (with Joaquin) separates it. The reader arm ftLddgvbfix is in uuddg_read.py at dfcb27803, tag <trial>_rerunddg<s>.
+      Check 2: uuddg_read.json ftLvbmsesrch_over_ftLddgvbmsesrch is 1.458 and 1.472 at 10^2 and 10^2.5, against bands 1.094
+      and 1.078, so changing the parent moves the measure. Check 3: the NLL bands (scrvbpropsrch_over_ftLvbpropsrch) are 1.26/1.12/1.25/1.27/2.16.
+      3 seeds follow Joaquin''s ''3 seeds please'', the same as both controls; at 10^4 a difference must exceed 2.16x, as
+      the band rule states. Time and readout: the same five trials were already rerun with the same script at seeds 43 and
+      44 (runs.db step33 propsrch, 36-66 min from submit to end including queue, all COMPLETED), so they fit the 2 h limit
+      and their preds are read by uuddg_read. Cost about 3.9 GPU-h, at most 9, within D844''s 100 GPU-h. Disk is about 30
+      MB. Loss is HETEROSC NLL as D820 and D71 require. Test events are the same 5000 u u~ -> d d~ g events as the controls.
+      No sweep and no ordering. Check 5: searched docs/results.tex for L22ddg, ftLddg, ddgvbfix, rerunddg, ee_ddg, propsrch,
+      uuddg_srch, ddbarg/uuddg (only sec:uuddg-mse ~11056, covered by prior (2)), the entry''s dead ends, and site decisions
+      for ftLddg/L22ddg (none). Prior design 10:54 superseded; D840/D844 checked.'
   step_waits:
     '31': a2596419f9fe1e051
   targets:
