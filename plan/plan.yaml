@@ -28676,9 +28676,6 @@ entries:
       @<commit>, settle the 4 TODO claims (the 1.22/4.24 bar keys not in kit_zoom spread''s output; soft_x R_range indexing;
       the 1.19 ratio; the y_cut numbers, which need tools/kit_mc_madgraph.py summary keyed by run), run verify_claims, then
       add sec:kit-final to done_when and close.'
-    29: Redact the numbers of the older kit_benchmark findings in plan/plan.yaml (e.g. 2026-12-05T04:28, the u u~ g core errors
-      and R) with plan redact into the gitignored backups/kit_2026-12-04/ file, if Joaquin's answer to the confidentiality
-      question (asked 2026-12-07T10:59) puts KIT benchmark-derived results under it
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -40145,12 +40142,6 @@ entries:
       if:
       - 'Joaquin allows committing KIT-benchmark results: insert, fix the TODO src/claims, verify_claims, plan done'
       - 'Joaquin keeps them out of git: the write-up stays in backups/, done_when without sec:kit-final, ask how to close'
-    29:
-      feeds: the confidentiality of KIT benchmark-derived results (D808 excludes the one-loop benchmark sets; open question
-        2026-12-07T10:59)
-      if:
-      - 'Joaquin: confidential: redact every kit_benchmark finding''s numbers, commit the plan'
-      - 'Joaquin: not confidential: drop this step'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
