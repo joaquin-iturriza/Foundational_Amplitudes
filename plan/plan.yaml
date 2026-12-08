@@ -42090,6 +42090,10 @@ entries:
       the rest of the 1 loop fine tune vs scratch to the draft.
     said_at: 2026-12-08T10:02
     at: '2026-12-08T10:03:42+00:00'
+  - text: there is no explanation as to why, we just say this is different for no reason and that it doesn't work, it doesn't
+      make much sense
+    said_at: 2026-12-08T12:03
+    at: '2026-12-08T12:05:05+00:00'
   ask: 'Scope: which draft passages your 2026-12-08 results replace (you asked to be told first; plan in scratchpad draft_plan_1208.txt).
     Proposed: (E1) Fig. kit_bulk (MSE of log|M|^2 on the bulk, LLoCa with and without the factor, MLP on log and raw invariants)
     and its paragraph are replaced by the bulk panels of the new KIT figures (L-GATr slim on R or V/B-U, LLoCa + Maitre factor,
