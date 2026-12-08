@@ -88358,6 +88358,9 @@ entries:
   - text: The full priority is the storyline in the draft
     said_at: 2026-12-04T13:40
     at: '2026-12-04T15:19:24+00:00'
+  - text: redone, use lloca's best lr at the same size
+    said_at: 2026-12-08T13:58
+    at: '2026-12-08T14:02:43+00:00'
   setup:
     lines:
     - text: 'Arms: 4 lr searches catcase_{v4,dan}_{qn,pid}_fullT written by sweep/gen_catalog_case.py; the four configs differ
