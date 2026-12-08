@@ -82872,6 +82872,12 @@ entries:
     units: null
     start: '2026-12-08T11:21:05+00:00'
     at: '2026-12-08T11:21:05+00:00'
+  - batch: L22tf32off_parents
+    wall_h: 3.8
+    jobs: 2
+    units: null
+    start: '2026-12-08T14:29:59+00:00'
+    at: '2026-12-08T14:29:59+00:00'
   findings:
   - at: '2026-11-28T20:38:20+00:00'
     text: 'Step 1 read (FA-ccin2p3-29a954c0, vb_cost.py/vb_cost_fig.py @c740ecbb9, figs/vb_cost.png). Controls pass: e+e-
