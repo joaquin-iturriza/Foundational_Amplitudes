@@ -208,7 +208,7 @@ def figs():
     arms = {f"s{sd}": {"label": l, "color": c, "marker": None, "line": "-"} for sd, (l, c, m) in SEED_STYLE.items()}
     spec = {"kind": "panels", "out": os.path.join(OUT, "wide_val_curves"), "records": recs, "arms": arms,
             "panels": panels, "ncols": 2, "sharey": False, "xlabel": "training step", "ylabel": VAL,
-            "yscale": "symlog", "legend": "upper right", "panel_loc": "lower left"}
+            "yscale": "symlog", "ylinthresh": 10, "legend": "upper right", "panel_loc": "lower left"}
     s._draw(spec, spec["out"])
     print("WIDE_CELLS " + json.dumps([list(k) for k in wide]))
     # (2) u u~ g g: every trial of both searches, lr against the search objective (left) and med|ln| (right)
@@ -247,14 +247,14 @@ def figs():
     recs, panels = [], []
     for i, D in enumerate([3162, 10000, 90000]):
         for j, arm in enumerate(("scr", "ftT")):
-            panels.append({"label": f"{arm_lab[arm]}, $D_{{\\rm train}}={D}$"})
+            panels.append({"label": f"{SHORT[arm]}, $D_{{\\rm train}}={D}$"})
             for sd, r in sorted(B.get(("uugg", arm, D), {}).items()):
                 for x, y in zip(*_curve(r)):
                     recs.append({"panel": 2 * i + j, "arm": f"s{sd}", "x": x, "y": y})
     arms = {f"s{sd}": {"label": l, "color": c, "marker": None, "line": "-"} for sd, (l, c, m) in SEED_STYLE.items()}
     spec = {"kind": "panels", "out": os.path.join(OUT, "uugg_val_curves"), "records": recs, "arms": arms,
             "panels": panels, "ncols": 2, "sharey": False, "xlabel": "training step", "ylabel": VAL,
-            "yscale": "symlog", "legend": "upper right", "panel_loc": "lower left"}
+            "yscale": "symlog", "ylinthresh": 10, "legend": "upper right", "panel_loc": "lower left"}
     s._draw(spec, spec["out"])
 
 
