@@ -40140,6 +40140,13 @@ entries:
   - text: Are they about the two loops? if no, then they don't
     said_at: 2026-12-08T13:58
     at: '2026-12-08T14:09:19+00:00'
+  - text: Removed, and make absolutely 100% sure that nothing breaks after you do it.
+    said_at: 2026-12-08T14:16
+    at: '2026-12-08T14:22:26+00:00'
+  - text: can you explain to me how you keep leaking two loop results? I'm tired of this, how do I have to tell you that they
+      are not made public?
+    said_at: 2026-12-08T14:16
+    at: '2026-12-08T14:22:26+00:00'
   setup:
     lines:
     - text: Earlier (Maitre) KIT models = the three packaged protocol-A runs runs/kit/kit_A_ee_{uug_me2,uugg_me2,tt_virt_finite}_n100000_t1831_hpo_asym_cont
