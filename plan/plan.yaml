@@ -76729,12 +76729,10 @@ entries:
     answered_at: '2026-12-08T13:58:53.982000+00:00'
     decision: D886
   owner:
-    agent: a9ab219c4534a3fb0
-    state: stopped
-    since: '2026-12-08T14:39:04+00:00'
-    state_at: '2026-12-08T23:31:17.193000+00:00'
-    context: 252244
-    context_at: '2026-12-08T23:42:47+00:00'
+    agent: a6e5755e0aa924c91
+    state: working
+    since: '2026-12-08T23:45:59.024000+00:00'
+    state_at: '2026-12-08T23:45:59.024000+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
@@ -95924,12 +95922,10 @@ entries:
   notes_ref: null
   match: kit_twoloop_*
   owner:
-    agent: a0b1e0f18ddbab473
-    state: closed
-    since: '2026-12-08T23:01:15.155000+00:00'
-    state_at: '2026-12-08T23:42:56+00:00'
-    context: 264550
-    context_at: '2026-12-08T23:42:47+00:00'
+    agent: a60d7544985f92d15
+    state: working
+    since: '2026-12-08T23:45:58.842000+00:00'
+    state_at: '2026-12-08T23:45:58.842000+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
   waiting_since: '2026-12-08T22:53:54+00:00'
   blocks_steps:
@@ -100291,12 +100287,10 @@ entries:
     said_at: 2026-12-08T18:16
     at: '2026-12-08T21:43:08+00:00'
   owner:
-    agent: a50a14ba63e77b586
-    state: closed
-    since: '2026-12-08T21:43:55+00:00'
-    state_at: '2026-12-08T22:46:55+00:00'
-    context: 257387
-    context_at: '2026-12-08T22:46:47+00:00'
+    agent: a5479ec6c7f617c8f
+    state: working
+    since: '2026-12-08T23:45:58.811000+00:00'
+    state_at: '2026-12-08T23:45:58.811000+00:00'
   setup:
     lines:
     - text: 'Suprio''s target is T_g = ln|M|^2 - ln F_g with ln F_g = (4-N) ln(s_hat/s0) + ln N_c^(L+n_g) - ln IDEN + ln X:
