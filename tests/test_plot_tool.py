@@ -213,3 +213,7 @@ def test_truepred_xscale_log():
     fig, ax, _ = truepred(ps, spec, [{"arm": "a", "edges": e, "pred": [1.0] * 10, "truth": [1.1] * 10}])
     assert ax.get_xscale() == "log"
     assert all(a.get_xscale() == "log" for a in ax.child_axes)
+    fig.canvas.draw()   # the main panel carries no x tick labels; the ratio panel only 1, 2, 5 x 10^e (no crowded minors)
+    assert not [t for t in ax.get_xticklabels(which="both") if t.get_visible() and t.get_text()]
+    labs = [t.get_text() for t in ax.child_axes[0].get_xticklabels(which="both") if t.get_visible() and t.get_text()]
+    assert labs and all(l.lstrip("0.").rstrip("0")[:1] in "125" for l in labs), labs

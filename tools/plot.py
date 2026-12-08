@@ -239,6 +239,13 @@ def truepred(ps, spec, recs):
                           **({"ratio_label": spec["ratio_label"]} if spec.get("ratio_label") else {}))
     if spec.get("xscale"):   # the ratio panel shares x (hist_ratio), so it follows
         ax.set_xscale(spec["xscale"])
+        if spec["xscale"] == "log":   # under two decades the log formatter labels every minor tick: 1, 2, 5 x 10^e only
+            import matplotlib.ticker as mt
+            for a in (ax, r):
+                a.xaxis.set_major_locator(mt.LogLocator(subs=(1, 2, 5)))
+                a.xaxis.set_major_formatter(mt.FuncFormatter(lambda v, _: f"{v:g}"))
+                a.xaxis.set_minor_formatter(mt.NullFormatter())
+        ax.tick_params(axis="x", which="both", labelbottom=False)   # the scale change re-labels the main panel
     if spec.get("xlabel"):   # the shared x label sits on the ratio axis: the main axes carries it hidden, so the legend file names it
         ax.set_xlabel(spec["xlabel"])
         ax.xaxis.label.set_visible(False)
