@@ -389,7 +389,7 @@ def share_spec(ds, arm):
             "pretraining": {"label": "closer to pretraining", "color": "vermillion"}}
     return {"kind": "stack", "out": f"analysis/extrap_explain/figs/mimic_share_{arm}", "records": recs, "arms": arms,
             "groups": [r for r, _ in rows], "xlim": [0, 1], "xlabel": r"$N_{\rm outcome}/N_{\rm group}$",
-            "process": ARMS[arm][0], "process_loc": "upper right", "row_in": 0.45, "ncol": 1}
+            "process": ARMS[arm][0], "process_loc": "upper right", "row_in": 0.45, "ncol": 1, "legend_pt": "min"}
 
 
 def draw(a):
