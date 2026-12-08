@@ -82885,6 +82885,24 @@ entries:
       the scratch sum|V| sits 0.3-0.6x the truth in every bin, the fine-tune closer, while the per-event median |Delta| is
       level. Also: uuddg_read.tag MSE arms repointed to <propsrch best>_rerunmse, pairs and _mse figures on the propsrch NLL
       cells, old _mse figures kept as _v1 (d8dbde8f9), ready for step 34''s read.'
+  - at: '2026-12-08T02:09:12+00:00'
+    text: '2026-12-08 (owner ac92b7e0646839bef), steps 33 and 34 read (E22632 acked). The 30 runs (propsrch seeds 43/44, ten
+      propsrch _rerunmse) all trained with ''built propagator masks for 1/1'' (mask_audit.py, JZ login, 30/30); in-job eval
+      preds collected by three JZ login reads (transfer_read LTR_JOB=0, 10 tags each; prepost CPU job 1464933 cancelled).
+      uuddg_read.py read @350eb6821 (data/uuddg_read.json): test med|ln(|V_pred|/|V_true|)| 3-seed median [min,max], scratch
+      NLL 0.517[0.510,0.628], 0.414[0.391,0.435], 0.0765[0.0754,0.094], 0.0284[0.028,0.0332], 0.0144[0.0070,0.0152]; fine-tuned
+      NLL 0.546[0.539,0.678], 0.370[0.364,0.408], 0.0849[0.0837,0.0989], 0.0270[0.0213,0.0272], 0.0070[0.0066,0.0081] at D_train
+      10^2..10^4: scratch over fine-tuned within the seed band at every D_train (ratios 0.95, 1.12, 0.90, 1.05, 2.05 vs bands
+      1.26, 1.12, 1.25, 1.27, 2.16): no transfer shown with the input on. D831 repaired (MSE seed 42: scratch 0.454, 0.326,
+      0.0925, 0.0429, 0.0396; pretrained 0.493, 0.241, 0.0785, 0.0421, 0.0317): NLL median over MSE: scratch 1.14 within,
+      1.27 beyond (MSE better), 0.83 within, 0.66 and 0.36 beyond (NLL better); pretrained 1.11 within, 1.54 beyond (MSE better),
+      1.08 within, 0.64 and 0.22 beyond (NLL better). Against the earlier D831 read (MSE better at 10^2-10^3) the MSE advantage
+      now holds beyond the band only at 10^2.5: a changed conclusion for sec:uuddg-mse 11073-11075, to Joaquin as a question
+      with uuddg_mse_curve before any text changes. Figures: uuddg_srch_curve, uuddg_mse_{curve,delta,kin_x_g,kin_dR_g,region_x_g,region_dR_g}_d{4,8},
+      uuddg_msefit_curves_{scrvb,ftLvb}_d{4..8} (sent versions _v1). Tool fixes: plot.py truepred honoured no xscale (57fe70722,
+      dd80a2d7e, test tests/test_plot_tool.py::test_truepred_xscale_log); uuddg_read figures() delta plots now |Delta| log
+      bins (D872, 701066db8) with room instead of fit_top (aaf196725: plot.py _fit_top left a 4-arm legend on the peak, not
+      fixed in plot.py).'
   handoff:
     state: '2026-12-07 ~23:25 CET (owner ad22afd488ffd8b80). (1) Step 31 (step-0 mismatch) CLOSED: masked zero-shot FA-ccin2p3-fd99d5f0
       log:29 masks 1/1, log:210 val_loss_rebuilt 2.4462732 = trial_0956''s logged 2.446273. (2) Masked re-read of the D837
