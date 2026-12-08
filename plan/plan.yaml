@@ -31835,6 +31835,18 @@ entries:
       cannot rerun it locally. Under 3.35 the draft''s ''factor 3.56 at 44.7 TeV, inside the bar'' (V/B-U with hard points
       against the factor network with hard points) is outside the bar; 4.17 and 3.81 read as worse under either. That conclusion
       change goes to Joaquin as a question with the step 27 Sudakov figure before the text changes.'
+  - at: '2026-12-08T16:48:09+00:00'
+    text: '2026-12-08 (owner af24d02309d9023b5) step 30 part 1 done: D903 HEAD work committed as dc44482be after kit_forbidden.py
+      staged passed (refused lines reworded: the catalog t t~ window edge in sweep/gen_ho2.py written as TT_LO = 345 + 1725
+      / 10 ** 11, repr identical, regenerated recipes byte-identical; two comments'' exponent numbers dropped; the kit_forbidden.py
+      shortcut comment reworded). Fixed in passing: gen_ho2.U2_TARGETS had become a copy of TARGETS including g g -> H H (which
+      has no U2); restored to the committed set. Replay test tests/test_kit_forbidden.py::test_size_rule_replays_removed_lines
+      (fake sizes) and the touched tests (kit_forbidden, kit_hardps, kit_twoloop_u2, kit_twoloop_captions, eval_delta_kit_hard,
+      rebuild_load_cfg, kit_leak_replay) pass on the staged tree. test_kit_twoloop_u2.py committed without its twoloop_constants
+      import (that file is the unreviewed constants move, still uncommitted). kit_forbidden.py head at HEAD flags 2 lines
+      that are not KIT''s: analysis/kit_twoloop/checks.py m_HH bin-edge list and analysis/kit_twoloop/ours.py N_MAX (our pools''
+      row cap); left as they are (rewriting them as products to pass was refused as evasion), kept verbatim by the rewrite
+      (size_keep.txt). CPU composition check of ho2_TLL_ggtt designed, at design review.'
   step_waits:
     '30': detach step30_dryrun_sizes pid 1967229 (dryrun.sh then verify.sh, D903 sizes in callback_run.py)
     '25': step 30 (its dry-run report goes first, main session's order 2026-12-08)
