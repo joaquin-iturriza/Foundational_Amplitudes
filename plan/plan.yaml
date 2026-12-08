@@ -88146,6 +88146,52 @@ entries:
       19). Outcome yes/no stated with a diagnosis path (key_doc diff). Prior searched: ''prebuild'', ''feat_'', ''memmap''
       in the entry and site decisions (D103, D550, D759 are disk moves, no conflict). Note for the owner: the script''s 2:00
       limit is untimed on format 3; record the build time.'
+  - at: '2026-12-08T14:12:26+00:00'
+    question: 'D887 (''redone, use lloca''s best lr at the same size'', answering whether the comparison''s pretrainings are
+      redone at the large width): the catalogue comparison''s four pretraining cells {catalog_v4, Daniel''s b-free catalogue}
+      x {quantum numbers, PDG ids} redone on L-GATr slim at the large width (config/model/lgatr_slim_large.yaml, 1,546,714
+      params, D869), every cell at one fixed lr = LLoCa''s best at the same size: trial 1262 of the catalog_v4 LLoCa search
+      cov_v4_long_hpo8_cc_68224 (LLoCa num_heads 8, 1,610,453 params; 68224 steps x batch 16384 = 10.2 epochs of catalog_v4),
+      training.lr 0.003649139 (read from runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262/config.yaml, local
+      mirror of FA-ccin2p3-1a46f3e0). Seeds 42, 43, 44 per cell = 12 runs of T=134156 steps at batch 8192 (sweep/sweep_config_catcase_<cell>_large.yaml,
+      chunks analysis/catalog_case/seed_chunks/catcase_<cell>_large_s<seed>.txt, gen_catalog_case.py --large 0.003649139).
+      Before the batch, in parallel: the D395 GPU smoke (catcase_large_smoke.txt: v4_qn and dan_pid, 50 steps through every
+      stage incl. sigma stage, evaluation, plots: the GPU-memory fit of the new width at batch 8192) and one 300-step step-time
+      profile per catalogue at batch 8192 (job_step_profile.sh catalog_case_slim_large) for the wall target and GPU-h. Then
+      the 12 runs go out whole at site pick''s width; above 100 GPU-h the GPU-h goes to Joaquin first (D887 names the work
+      but no cost). Then the zero-shot reads of step 11 (interp_read.py) on the large runs.'
+    prior: 'Small-width comparison (steps 8/10, plan show catalog_case): lr searches catcase_<cell>_fullT on lgatr_slim 38k
+      params; catalog_v4 QN best lr 0.00838 at the window top (loss -2.233/-2.388/-2.438 at 0.00129/0.00419/0.00838), searches
+      extended to [c,27c]; seed-42 zero-shot QN vs PDG ids (interp_read.json @eb8e550e8/110f22da1): relabels 0.83/0.93, more
+      legs 0.69/0.66, one loop 3.18/4.62. Trial 1262 itself: par:v4_length (results.tex 2669) 16x length YES; its lr at the
+      top of its own search window (caveat there). Step profile of the small slim at 8192: 139.2 ms (v4) / 135.7 ms (dan)
+      on V100 (finding 2026-12-01T23:00/23:33). D869 wrote the large config; no large-width catcase run exists (searched plan
+      show catalog_case, results.tex ''lgatr_slim_large'', ''catcase''). Differs: width 52/104 instead of 8/16 and a fixed
+      lr from LLoCa instead of each cell''s own search (D887).'
+    measure: 'The comparison''s measure, unchanged: per held-out probe med|log(|M|^2_pred/|M|^2_true)| zero-shot (analysis/catalog_case/interp_read.py),
+      per group and catalogue, with delta plots and kinematic distributions (D613); val_loss_no_reg at the best checkpoint
+      beside it. For the pre-batch jobs: smoke = finite loss, every stage ends, no CUDA OOM; profile = avg s/iter of the Finished-training
+      line at 8192.'
+    check: 'The measure moves with the pretraining catalogue and embedding on existing data: existing_cross.py (finding 2026-11-28):
+      seen by ours only 0.54 (Daniel''s) vs 0.13 (ours); interp_read seed 42: relabels QN 0.83 vs PDG ids 0.93, D +0.17 [0.10,
+      0.24].'
+    fixed: 'Everything of the passed step-8 cells: sweep/sweep_config_catcase_<cell>_large.yaml differs from sweep_config_catcase_<cell>.yaml
+      only in sweep_name and model (diff checked); data/recipes (catalog_v4_train.yaml, catalog_daniel_train_nob.yaml, D646),
+      inputs, target R, HETEROSC, MuonAdamW wd 0.01, cosine warmup 0.1 eta_min 1e-8, batch 8192, T 134156 (D710), memmap,
+      encoder off (D709), eval subsamples; lr 0.003649139 identical in all four cells (D887).'
+    control: 'Cells against each other at identical lr, width, T and seeds: catalog_v4 vs Daniel''s at each embedding; QN
+      vs PDG ids at each catalogue.'
+    seeds: 42, 43, 44 per cell (D633), 12 runs
+    outcome: 'Comparison (step 8''s rule, feeds D629): catalog_v4 clearly better on every extrapolation type: YES switch;
+      clearly worse on any type, or level on all: NO. Smoke yes: both runs train 50 steps with finite loss and end every stage;
+      no: CUDA OOM at 8192 on its GPU -> repair keeping the setup: training.batch_accumulation 2 (same batch, two micro-batches)
+      or a GPU-memory floor at submit, smoke rerun; any other failure read from its log. Profile: s/step x 134156 steps sets
+      the per-run wall target (plus ~0.5 h load, eval, sigma stage) and the 12-run GPU-h.'
+    sources: D887 (lr and redo), D869 (large width), D633 (seeds), D710 (T, batch), D646, D709, D629, D395 (smoke); no new
+      thresholds (step 8's rule); 100 GPU-h from CLAUDE.md's budget rule
+    cells: 'catalogue: v4, dan; embedding: qn, pid; width: large (replaces the small-width runs of steps 8/10 under D887);
+      seed: 42, 43, 44'
+    dropped_by: D887
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
