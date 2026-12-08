@@ -42113,6 +42113,547 @@ entries:
     (figure provenance)'
   blocks: 'the text phase (step 6): replacements E1-E2 and the three choices'
   blocks_steps: *id002
+  setup:
+    lines:
+    - text: 'One-loop V/B and V/B-U arms (loop_r m16/m16s): T = V/B - U, U added back at evaluation, V_pred = (T_pred+U) B
+        with B the exact Born sidecar'
+      src: experiment.py:2295-2317
+      cited: 'if _sub: # data.target_loop_subtract (plan loop_r step 16): T = V/B - O, O = U (the sum of U''s terms) # or
+        O = c + sum_k a_k U_k (least squares of V/B on each term over this process''s train # rows, kept in the frozen stats);
+        evaluation adds O back, so V = (T + O) B _Uk = np.column_stack([np.broadcast_to(np.asarray(_parts[k], np.float64),
+        (len(particles),)) for k in sorted(_parts)]) if _sub == "U": _loop_off = _Uk.sum(axis=1) else: self._loop_sub = getattr(self,
+        "_loop_sub", None) or {} if role == "train" and _lk not in self._loop_sub:   # frozen stats keep theirs _n = train_keep
+        or len(_Uk)   # only the rows the run trains on (as target_loop_line) _A = np.column_stack([np.ones(_n), _Uk[:_n]])
+        self._loop_sub[_lk] = {"terms": sorted(_parts), "coef": [float(v) for v in np.linalg.lstsq(_A, amplitudes[:_n, 0],
+        rcond=None)[0]]} assert _lk in self._loop_sub, f"data.target_loop_subtract=line: {name} has no train rows to fit on"
+        _fit = self._loop_sub[_lk] assert _fit["terms"] == sorted(_parts), (name, _fit["terms"], sorted(_parts)) _loop_off
+        = _fit["coef"][0] + _Uk @ np.asarray(_fit["coef"][1:]) LOGGER.info(f"target_loop_subtract: {role} {name}: c, a_k over
+        {_fit[''terms'']}: " f"{[round(v, 4) for v in _fit[''coef'']]}") _loop_off = _loop_off[:, None] amplitudes = amplitudes
+        - _loop_off'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: 'V = c0|M0|^2: c0 the finite Laurent coefficient of MadLoop''s UV-renormalised 2Re(M0*M1) in units alpha_s/2pi
+        |M0|^2, mu_R^2 = s_hat, (4pi)^eps/Gamma(1-eps) out, poles dropped, no I-operator subtraction, Born at fixed alpha_s
+        0.118'
+      src: docs/results.tex:213-245
+      cited: '\paragraph{What a one-loop target is (2026-11-28).}\label{par:loop_target_def} Every QCD-virtual pool (a one-loop
+        correction to a tree) is labelled by MadLoop''s standalone (\code{[virt=QCD]}, model \code{loop\_sm}, \code{loop\_sm-no\_b\_mass}
+        for catalog\_v4) through \code{tools/nlo\_virtual\_pipeline.py}, whose \code{GET\_ME\_FULL} returns at each event
+        the Born $|\mathcal M_0|^2$ and the Laurent coefficients of the UV-renormalised interference, \begin{equation} 2\,\mathrm{Re}\big(\mathcal
+        M_0^*\mathcal M_1\big) = \frac{\alpha_s}{2\pi}\,|\mathcal M_0|^2 \Big[\frac{c_2}{\epsilon^2}+\frac{c_1}{\epsilon}+c_0\Big],
+        \qquad \mu_R^2=\hat s , \label{eq:loop_laurent} \end{equation} in dimensional regularisation with the factor $(4\pi)^\epsilon/\Gamma(1-\epsilon)$
+        taken out (the BLHA convention MadLoop and GoSam share, \code{tools/nlo\_conventions.py}), $\hat s$ that of the incoming
+        pair, and massive quarks renormalised on shell (MadLoop''s default). The stored target is \begin{equation} V = c_0\,|\mathcal
+        M_0|^2 , \label{eq:loop_target} \end{equation} with no $\alpha_s/2\pi$ (the $\alpha_s$-stripped target of Def.~\ref{def:coup}).
+        $c_0$ is the finite coefficient with the poles dropped, not a remainder after subtracting an $I$ operator, so it depends
+        on the normalisation above: on $e^+e^-\to u\bar u$ it is the form-factor constant $C_F(\pi^2-8)$ at every event (par.~\ref{par:vob_pools}),
+        and it reproduces the collaborators'' GoSam values point by point (\code{tools/compare\_madloop\_vs\_dat.py}). $c_1$
+        is not kept; $c_2$ is checked at every event against the universal $-\sum_i C_i$ over the massless coloured legs,
+        and the event redrawn when it is off or MadLoop flags the point unstable (Sec.~\ref{sec:catalog}). The Born in Eq.~\eqref{eq:loop_target}
+        is evaluated at the fixed $\alpha_s=0.118$, not run to $\sqrt{\hat s}$: where the Born itself carries powers of $\alpha_s$
+        ($q\bar qg$, $u\bar u\to gg$, the four-quark entries) the target carries them at that value, and the pool''s per-event
+        $\alpha_s$ file holds the constant (\code{tools/write\_own\_alphas.py}). Only an $\alpha_s$ scan (\code{alphas\_prefactor})
+        restores the physical weight, $V\,\alpha_s(\sqrt{\hat s})/2\pi$ with the Born at the same running $\alpha_s$ (one-loop
+        running, $n_f=5$). A loop-induced entry (\code{[sqrvirt=...]}, no Born) stores $|\mathcal M_1|^2$ at the running $\alpha_s$,
+        an electroweak one stores its finite part over $\alpha/2\pi$. The term $\delta=C_F\big(3\ln(\hat s/m^2)+5\big)$ converts
+        a heavy-quark pair''s on-shell result to the collaborators'' $t\bar t$ reference (\code{heavy\_quark\_scheme\_shift});
+        until 2026-11-29 the generator added it, $V=(c_0+\delta)|\mathcal M_0|^2$, with $m$ the first massive final of any
+        kind (\code{stored\_shift\_mass}); since then (D111) it adds it nowhere, and the stored pools that carried it hold
+        their old value minus $\delta|\mathcal M_0|^2$, corrected from their Born sidecars or regenerated (\code{tools/unshift\_pools.py},
+        par.~\ref{par:ladder_data_check}; on CC and lxplus, not yet on Jean Zay). Of the $16$ hand-written QCD entries $7$
+        carried it: the top'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: U_dl = sum_{I!=J} <T_I.T_J>/B ln^2(s_hat/|s_IJ|)/2 over massless coloured legs; U_sl adds <T_I.T_J>/B gamma_I/C_I
+        ln(s_hat/|s_IJ|) when single_logs on; top pair U_C = -<T_t.T_tbar> pi^2/beta, U_S = C_F ln^2(s_hat/m_t^2)
+      src: loop_factor.py:1-28
+      cited: '"""The R-like one-loop factor K (plan loop_r; Joaquin 2026-12-04, D805: "we want something a la R that handles
+        loops").  data.target_loop_factor trains a one-loop pool on T = (V/B) / K, K = sqrt(1 + U^2) per event, every coefficient
+        closed form (nothing learned), mu^2 = s_hat as the pools'' one-loop convention (tools/nlo_conventions.py): U_dl =
+        sum over pairs I != J of massless coloured legs of <T_I.T_J>/B * ln^2(s_hat/|s_IJ|) / 2, the double logs of Catani-Seymour''s
+        I-operator; U_sl = sum over the same pairs of <T_I.T_J>/B * gamma_I/C_I * ln(s_hat/|s_IJ|), its single logs (single_logs=True,
+        plan loop_r step 16): the ln of (mu^2/s_IJ)^eps times gamma_I/eps at the pools'' mu^2 = s_hat (tools/nlo_conventions.py
+        knob 3), with the same (4 pi)^eps/Gamma(1-eps) pulled out as the I-operator''s; U_C  = -<T_t.T_tbar> pi^2 / beta for
+        a top pair (threshold colour fractions by the initial state); U_S  = C_F ln^2(s_hat/m_t^2) for a top pair. K >= 1
+        everywhere, K = 1 where U = 0 (two massless coloured legs and no top pair: plain V/B), K -> |U| in every limit. K
+        and B are exact per event, so the log-space error of T is that of V. """ import numpy as np  CF, CA = 4.0 / 3.0, 3.0
+        CAS = {"q": CF, "g": CA} # gamma_q = 3/2 C_F, gamma_g = (11 C_A - 4 T_F n_f)/6 at n_f = 5 (tools/nlo_conventions.py)
+        GAM = {"q": 1.5 * CF, "g": (11 * CA - 4 * 0.5 * 5) / 6.0} # -<T_t.T_tbar> of the top pair''s colour state at threshold
+        by the initial state: q q~ octet, g g 2/7 singlet + 5/7 # octet, colourless beams singlet (part 1: beta V/B -> this
+        times pi^2 on our pools, coulomb.png) COULOMB = {"qq": -1.0 / 6, "gg": 2.0 / 7 * CF + 5.0 / 7 * (CF - CA / 2), "none":
+        CF} # u u~ -> d d~ through one s-channel gluon: <T_I.T_J>/B in the row order (u, u~, d, d~) (analysis/loop_r/limits.py)
+        _UUDD = np.array([[CF, 1 / 6, -7 / 6, -1 / 3], [1 / 6, CF, -1 / 3, -7 / 6], [-7 / 6, -1 / 3, CF, 1 / 6], [-1 / 3,
+        -7 / 6, 1 / 6, CF]])  '
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: 'Forward terms: q q~ -> two vector bosons U += C_F(L^2-3L), L = ln(s_hat/min(|t|,|u|)); u u~ -> d d~ U += (7/6)
+        ln^2(s_hat/|t|); soft term for q q~ g Borns -C_A(l_ig l_jg - l_ig l_ij - l_jg l_ij + l_ij^2)/(1+(x_g/0.7)^4)'
+      src: loop_factor.py:160-177
+      cited: 't = _massless_type(pdg[I]) U += _part(parts, "sl", M[:, a, b] * GAM[t] / CAS[t] * L(I, J) * W(np.exp(-L(I, J)),
+        SW_Y, "dl")) ty = [_massless_type(pdg[i]) for i in col] if soft_x0 is not None and sorted(ty) == ["g", "q", "q"]:
+        g = col[ty.index("g")] i, j = [k for k in col if k != g] li, lj, lij = L(i, g), L(j, g), L(i, j) xg = 2 * _dot(p[:,
+        g], p[:, 0] + p[:, 1]) / s U += _part(parts, "soft", -CA * (li * lj - li * lij - lj * lij + lij ** 2) / (1 + (xg /
+        soft_x0) ** 4)) if forward and len(pdg) == 4 and not top: t_ = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
+        u_ = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3])) if [_massless_type(x) for x in pdg[:2]] == ["q", "q"] and
+        {abs(int(x)) for x in pdg[2:]} <= _VECTORS: Lf = np.log(s / np.minimum(t_, u_)) U += _part(parts, "fwd", CF * (Lf
+        ** 2 - 3 * Lf) * W(np.exp(-Lf), SW_Y, "fwd"))   # the massless limit; on u u~ -> Z Z the fitted single log is -2.7
+        to -3.4 against -4 elif [int(x) for x in pdg] == [2, -2, 1, -1]: # shortcut: the t side only (the u side''s limit
+        was measured, 0.32-0.51, not read from a paper) U += _part(parts, "fwd", 7.0 / 6.0 * np.log(s / t_) ** 2 * W(t_ /
+        s, SW_Y, "fwd"))'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: 'loop_r m16 flags: target_loop_subtract=U, target_loop_factor_forward=true, soft_x0=0.7'
+      src: analysis/loop_r/matched_runs.py:17-53
+      cited: 'SU = ["data.target_loop_subtract=U", "data.target_loop_factor_forward=true", "data.target_loop_factor_soft_x0=0.7"]
+        SL = ["data.target_loop_subtract=line", "data.target_loop_factor_forward=true", "data.target_loop_factor_soft_x0=0.7"]
+        STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step 5''s control too "2": (("uubar_ddbar_qcdborn_nlo",
+        "uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vb": [], "vbk": ["data.target_loop_factor=true", "data.target_loop_factor_forward=true"]}),
+        # step 2''s V/B baseline rerun with TF32 off (D829/D830): the precision-matched control of the K-arm lr search # (u
+        u~ -> d d~''s control is step 5''s lr_m5_vb_*, the same lines: not trained twice, repo-reviewer 2026-12-05) "2t":
+        (("uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vb": []}), # step 5''s V/B control is rerun beside its arm: step 2''s V/B runs
+        trained with TF32 on, new runs go without (D829, D830) "5": (("uubar_ddbar_qcdborn_nlo",), {"vb": [], "vbthr": ["data.loop_threshold_inputs=true"]}),
+        # step 12 (Joaquin 2026-12-05 on KIT''s gain): step 2''s D_train 10^4 pairs at float64, TF32 off (D829), KIT''s precision
+        "2d": (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vb": ["training.dtype=float64", "training.allow_tf32=false"],
+        "vbk": ["data.target_loop_factor=true", "data.target_loop_factor_forward=true", "training.dtype=float64", "training.allow_tf32=false"]}),
+        # step 13 (step 5''s NO branch): the threshold arm''s own lr-search bests at 3 seeds; the input, TF32 off and the
+        # loop-line masks are in the search configs'' fixed_params, so the arm adds no override "13": (("uubar_ddbar_qcdborn_nlo",),
+        {"vbthr": []}), # step 3 Part C''s control: Part A''s V/B bests (trained TF32 on) rerun at TF32 off (D829, the config
+        default), seed 42 "3t": (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), {"vb": []}), "3": (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"),
+        {"vb": [], "vbk": ["data.target_loop_factor=true"], "vbks": ["data.target_loop_factor=true", "data.target_loop_factor_soft_x0=0.7"]}),
+        # step 15 (step 14 part B, kterms_forms.json): K_L = sqrt(1 + (c + aU)^2), c and a fitted per process on its train
+        # rows, U with every term as part B read it (forward logs, soft current at x0 = 0.7), at each V/B cell''s best HPs;
+        # controls lr_m5_vb (d d~) and lr_m2t_vb (Z Z, g g -> t t~), TF32 off; 15s reruns its V/B control at 3 seeds "15":
+        (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vbkl": KL}), "15s": (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"),
+        {"vb": [], "vbkl": KL}), # step 2''s next attempt (design rev 1 of 2026-12-06 02:24): K_mix''s own lr-search bests
+        at 3 seeds, d4-d6 (D839); # K_mix, TF32 off and the loop-line masks are in the search configs'' fixed_params, so the
+        arm adds no override "2m": (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vbkmix": []}), # the TF32-off
+        V/B controls of Z Z and g g -> t t~ at d7, d8 (lr_m2t_vb covers d4-d6) "15c": (("uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vb":
+        []}),    # step 16 (step 14 part B''s subtraction): T = V/B - U (vbsu) and T = V/B - (c + sum_k a_k U_k) (vbsl, fitted
+        on the # run''s train rows), U as step 15''s (forward logs, soft current at x0 = 0.7 on the q q~ g Borns), at each
+        V/B cell''s # best HPs, d4-d8, both arms on every pool (Z Z''s line arm too, though its truth proxy read worse); controls
+        as step 15''s "16": (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"), {"vbsu": SU, "vbsl": SL}), "16s": (("uubar_Zg_nlo",
+        "v4_epem_ccxg_nlo"), {"vbsu": SU, "vbsl": SL}),'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: 'loop_r m16/m13 model: lgatr_slim 8 blocks, HETEROSC with sign head, MuonAdamW cosine warmup 0.1, float32 TF32
+        off, best checkpoint; D = 10^(k/2), k=4..8; seeds 42-44; steps 2816 (d4-d6), 16000 (d7-d8); lr/batch from each D''s
+        V/B scratch search, reused for both arms'
+      src: sweep/sweep_config_ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4.yaml:50-79
+      cited: 'model: lgatr_slim model.net.num_blocks: 8 seed: 42 training.batchsize: 16384 evaluation.batchsize: 16384 evaluation.train_subsample:
+        2000 training.loss: HETEROSC training.loss_aggregation: mean training.sign_head: ''true'' training.val_aggregation:
+        geometric_mean training.regularization: L2 training.scheduler: CosineAnnealingLR training.get_ID: ''false'' training.save_intermediate:
+        ''false'' training.validate_frac: ''0.01'' training.es_load_best_model: ''true'' training.dtype: float32 plot: ''true''
+        use_mlflow: ''false'' training.optimizer: MuonAdamW training.cosanneal_warmup_frac: 0.1 training.muon_weight_decay:
+        0.01 training.cosanneal_eta_min: 1.0e-08 training.regularization_lambda: 1.0e-08 ema: ''false'' fine_tune.layer_decay:
+        0.9 data.target_physics_dim_ref: shat data.target_over_born: ''true'' data.processes_file: ${PROJECT_DIR}/recipes/transfer_probe_uubar_ddbar_qcdborn_nlo.yaml
+        data.train_subsample: 100'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: 'loop_r test: 5000 events, sqrt(s) 25-1000 GeV (u u~ -> d d~); points 3-seed median, bars seed min-max; y = med|ln(|V_pred|/|V_true|)|'
+      src: analysis/loop_r/matched.py:321-348
+      cited: 'def _med(vals): """(3-seed median, [median - min, max - median]) of {seed: value}; None for a cell no seed reached
+        (an arm or D the step does not have). A cell with some but not all of SEEDS finite is refused, never drawn as a 3-seed
+        point.""" v = np.asarray([np.nan if x is None else x for x in vals.values()], float) if not len(v) or all(x is None
+        for x in vals.values()):   # no seed reached it, or a bin empty in every seed return None if len(v) < len(SEEDS) or
+        not np.isfinite(v).all(): raise ValueError(f"cell with {int(np.isfinite(v).sum())} of {len(SEEDS)} seeds finite: {vals}")
+        m = float(np.median(v)) return m, [m - float(v.min()), float(v.max()) - m]   def _draw(spec, base): os.makedirs(FIG,
+        exist_ok=True) spec["out"] = os.path.join(FIG, base) path = spec["out"] + ".spec.json" json.dump(spec, open(path,
+        "w"), indent=1) if subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), path]).returncode and \
+        spec.get("legend") == "lower left": # a falling curve whose low-D points fill the lower left: room grows a log axis
+        off the canvas (step 16 Z Z MSE) spec["legend"] = "upper right" json.dump(spec, open(path, "w"), indent=1) subprocess.run([sys.executable,
+        os.path.join(ROOT, "tools", "plot.py"), path], check=True)   def plot(step): """The step''s figures (tools/plot.py
+        specs, figs/m<step>_*): per process, med|ln| and MSE(ln|V|) against D_train (3-seed median, bars min to max over seeds);
+        per region variable at D_train = 10^2 and 10^4, med|ln| in the 12'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: 'Threshold input arm (m13): column s_cut-(m_a+m_b)^2 per cut through a top pair in a loop, sign*log1p|x| standardised,
+        appended to every particle''s scalar features; own 16-trial search bests'
+      src: experiment.py:1171-1262
+      cited: '"""Per-process internal-threshold cuts for data.loop_threshold_inputs (plan loop_r, D821, D828).  From each
+        one-loop process''s loop-diagram sidecar (tools/dump_diagrams.py, ``in_loop`` edges): every cut through two loop lines
+        of masses m_a + m_b > 0 whose |pdg| pair is listed in data.loop_threshold_pairs, as a signed slot mask (s_cut = (Σ
+        sign·p)²) and its threshold (m_a + m_b)², deduplicated over diagrams and the two sides of the cut. Returns a list
+        aligned with ``names`` of {column: [(mask, thr2)]}, None where the process has no loop sidecar or unmappable legs."""
+        import json from diagram_graphs import loop_threshold_cuts, leg_to_slot import mg5_pipeline_final as _mg pairs = [tuple(sorted(abs(int(x))
+        for x in p)) for p in self._loop_thr_pairs] diagrams_dir = self.cfg.model.get("diagrams_dir", "data/diagrams") if
+        not os.path.isabs(diagrams_dir): diagrams_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), diagrams_dir)
+        slot_map = getattr(self, "_slot_pdgs_by_name", {}) by_proc = [] for i, name in enumerate(names): path, slot_pdgs =
+        self._resolve_diagram_path(diagrams_dir, name), slot_map.get(name) # the internal b of a catalog_v4 one-loop pool
+        is massless (MadLoop''s loop_sm-no_b_mass, marked on the entry by # beam_masses {}, the same set of virt entries);
+        the table''s b is 4.7 ent = _mg.PROCESSES.get(getattr(self, "_recipe_base_by_name", {}).get(name, name)) or {} assert
+        path is not None or ent.get("kind") != "virt", \ f"data.loop_threshold_inputs: one-loop {name} has no diagram sidecar
+        (python tools/dump_diagrams.py --process ...)" if path is None: by_proc.append(None); continue payload = json.load(open(path))
+        sub = payload["subprocesses"][0] n_initial = sum(1 for leg in sub["external"] if leg["state"] == "in") legmap = leg_to_slot(sub["external"],
+        [int(x) for x in slot_pdgs or []], n_initial) # a one-loop pool whose cuts cannot be placed on its slots would feed
+        zeros without a trace ok = len(payload["subprocesses"]) == 1 and len(legmap) == len(sub["external"]) assert ok or
+        ent.get("kind") != "virt", \ f"data.loop_threshold_inputs: {name}''s sidecar {path} does not map onto its particle
+        slots {slot_pdgs}" if not ok:      # a tree process has no loop to cut by_proc.append(None); continue mo = {5: 0.0}
+        if ent.get("beam_masses") == {} else {} # a scanned internal mass (internal_mass_by_pid, as _setup_offshell_masks
+        reads it) moves its threshold too imp = getattr(self, "_internal_mass_by_proc", None) if imp and i < len(imp) and
+        imp[i]: mo.update({int(p): float(m) for p, m in zip(self._internal_mass_pdgs or [], imp[i])}) n_part = len(slot_pdgs)
+        sel, seen = {}, set() for g in sub["diagrams"]: for legs, pair, thr2 in loop_threshold_cuts(g, mass_override=mo):
+        if pair not in pairs: continue slots = frozenset(legmap[L] for L in legs) if 0 in slots:      # either side gives
+        the same s_cut: keep the one without slot 0 slots = frozenset(range(n_part)) - slots key = (slots, pair) if not slots
+        or key in seen: continue seen.add(key) row = np.zeros(n_part) for s in slots: row[s] = -1.0 if s < n_initial else
+        1.0 sel.setdefault(pairs.index(pair), []).append((row, float(thr2))) by_proc.append(sel) return by_proc  def _loop_threshold_columns(self,
+        names, roles, store, phys, dimless): """{(role, name): (N, n_pairs) s_cut - (m_a+m_b)^2} (divided by s_hat under dimensionless_inputs)
+        for data.loop_threshold_inputs. A cut is kept only where its threshold lies strictly inside the process''s s_cut range
+        over every role (a cut fixed at an external mass never crosses it); of several kept cuts of one pair the nearest to
+        its threshold fills the column, as the off-shellness slot takes the nearest pole; 0 where none.""" masks = self._setup_loop_threshold_masks(names)
+        n_col = len(self._loop_thr_pairs) out = {} for i, name in enumerate(names): sel = masks[i] or {} n_of = {r: len(store[(r,
+        name)]["com"]) for r in roles} cols = {r: np.zeros((n_of[r], n_col)) for r in roles} pp = {r: phys(store[(r, name)])
+        for r in roles} if sel else {} kept = [] for c, cuts in sel.items(): offs = {r: [] for r in roles} for mrow, thr2
+        in cuts: sc = {} for r in roles: q = np.einsum("s,nsc->nc", mrow, pp[r]) sc[r] = q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(axis=1)
+        lo = min(float(v.min()) for v in sc.values() if v.size) hi = max(float(v.max()) for v in sc.values() if v.size) if
+        not lo < thr2 < hi: continue kept.append((self._loop_thr_pairs[c], np.flatnonzero(mrow).tolist(), round(thr2 ** 0.5,
+        3))) for r in roles: s_ev = store[(r, name)]["rs"] ** 2 if dimless else 1.0 offs[r].append((sc[r] - thr2) / s_ev)
+        for r in roles: if offs[r]: o = np.stack(offs[r], axis=1)'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: 'KIT slim R arm: runs kit_A_ee_{uug,uugg}_me2_n100000_t1831_final_slim, 1831 steps, lr 0.0461 (scratch lr law),
+        batch 16384, MuonAdamW, float64, HETEROSC, NLL selection, seed 42; 1e5 train/1e5 val bulk, 2e5 bulk test'
+      src: analysis/kit_benchmark/data/rerun_final/runs_final_A.json:2-10
+      cited: '"ee_uug_me2": { "final": [ "runs/kit/kit_A_ee_uug_me2_n100000_t1831_final_slim" ] }, "ee_uugg_me2": { "final":
+        [ "runs/kit/kit_A_ee_uugg_me2_n100000_t1831_final_slim" ]'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: 'KIT target R: ln T = ln|M|^2 + (N-4)(ln s_hat - ln s0) - orders + ln IDEN - ln(N_c^(L+n_g) R_ant), R_ant = s_hat^(n+1)
+        sum over gluon orderings 1/(s_qg1...s_gnqbar)'
+      src: experiment.py:3399-3446
+      cited: 'return -((4 - mom_phys.shape[1] + n_eik) * (lref - self._phys_ls0) + leik + lord + self._phys_logc[name]) +
+        lcp + self._iden_log(name) - lant  def _antenna_log(self, name, mom_phys): """data.target_physics_antenna (preproc_settle
+        arm A2, Suprio''s target, backups/suprio_target/joaquin_2026-11-28.txt): per event log(N_c^(L + n_g) R), the target
+        subtracts it; 0 when the option is off. On one massless q qbar line plus n gluons R = s_hat^(n+1) sum over the n!
+        gluon orderings of 1/(s_{q g1} s_{g1 g2} ... s_{gn qbar}), s_ij = 2|p_i.p_j| (his text; with dim_ref=shat, dim_only,
+        orders and iden on the target is his T'' = log|M|^2 + (N-4) log s_hat - log K - log R). Every other process takes
+        the standard leading-colour antenna (preproc_settle step 8, coordinator 2026-11-30): colour charges by crossing (outgoing
+        quark and incoming antiquark a triplet, the other two an antitriplet), a line joins a triplet to an antitriplet, massive
+        or one-in-one-out lines on the same chain; several lines the product of one chain per line, summed over the triplet-antitriplet
+        pairings and over every split of the gluons into ordered sub-chains; no quark: the cyclic Parke-Taylor chain R = s_hat^n
+        sum over the (n-1)!/2 distinct cyclic orderings of 1/(s_{g1 g2} ... s_{gn g1}); no coloured particle: R = 1. The first
+        two slots are the beams.""" if not bool(self.cfg.data.get("target_physics_antenna", False)): return 0.0 import itertools
+        pdgs = getattr(self, "_slot_pdgs_by_name", {}).get(name) if pdgs is None: import mg5_pipeline_final as mg pdgs = [int(x)
+        for x in mg.PROCESSES[name]["pdg_ids"]] assert len(pdgs) == mom_phys.shape[1], (name, pdgs, mom_phys.shape) # triplets
+        / antitriplets after crossing the beams into the final state trip = [i for i, p in enumerate(pdgs) if 1 <= abs(p)
+        <= 6 and (p > 0) == (i > 1)] anti = [i for i, p in enumerate(pdgs) if 1 <= abs(p) <= 6 and (p > 0) != (i > 1)] gs
+        = [i for i, p in enumerate(pdgs) if p == 21] assert len(trip) == len(anti), f"data.target_physics_antenna: {name}
+        {pdgs}: unbalanced colour triplets" L, n = len(trip), len(gs) out = np.full(mom_phys.shape[0], (L + n) * np.log(3.0))
+        if L + n == 0: return out pp = mom_phys.astype(np.float64) lg = np.log(np.clip(2.0 * np.abs(np.einsum("npc,nqc->npq",
+        pp * np.array([1.0, -1.0, -1.0, -1.0]), pp)), 1e-300, None)) q = pp[:, 0] + pp[:, 1] ls = np.log(q[:, 0] ** 2 - (q[:,
+        1:] ** 2).sum(axis=1)) cs = lambda c: sum(lg[:, a, b] for a, b in zip(c[:-1], c[1:]))   # log(s_c0c1 s_c1c2 ...) if
+        L == 0:   # cyclic chains, g1 fixed first, each reflection once terms = [n * ls - cs((gs[0],) + o + (gs[0],)) for
+        o in itertools.permutations(gs[1:]) if len(o) < 2 or o[0] < o[-1]] return out + np.logaddexp.reduce(np.stack(terms),
+        axis=0) terms = [] for pair in itertools.permutations(anti):          # line k joins trip[k] and pair[k], lower slot
+        first ends = [(min(t, a), max(t, a)) for t, a in zip(trip, pair)] for o in itertools.permutations(gs):           #
+        the gluons in order, cut into L consecutive sub-chains for cut in itertools.combinations_with_replacement(range(n
+        + 1), L - 1): b = (0,) + cut + (n,) terms.append(ls * (n + L) - sum(cs((ends[k][0],) + o[b[k]:b[k + 1]] + (ends[k][1],))'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: 'KIT LLoCa+Maitre arm: kit_A_<p>_n100000_t1831_hpo_asym_cont, input_asym_factor, lr searched per process, float64,
+        1831 steps'
+      src: analysis/kit_benchmark/data/rerun_final/maitre_config_uug_me2.yaml:81-239
+      cited: 'iterations: 1831 optimizer: MuonAdamW lr: 0.01251006 batchsize: 16384 validate_every_n_steps: 100 validate_frac:
+        0.02 clip_grad_norm: 5 scheduler: WSD train_test_val: - 0.4 - 0.5 - 0.1 subsample: null es_patience: 100000000000000
+        es_load_best_model: true save_intermediate: false load_best_previous: true save_gradients: false save_weights: false
+        save_preds_intermediate: false get_ID: false clip_grad_value: null max_grad_norm: null diverge_patience: 50 log_every_n_steps:
+        1000 use_balanced_sampler: false per_process_accumulation: false accumulation_microbatch: null accumulation_steps:
+        4 accumulation_order: interleaved sampler_log_every_n_vals: 10 sampler_alpha_ema: 0.7 sampler_min_alpha_frac: 0.25
+        sampler_alpha_min: 0.05 sampler_sig_k: 2.0 sampler_warmup_vals: 10 sampler_probe_max: 15 sampler_reprobe_every: 20
+        sampler_alpha_window: 30 sampler_solo_alpha_path: null sampler_deficit_gamma: 1.5 sampler_deficit_cap: 2.0 sampler_plateau_floor:
+        0.3 num_workers: 2 betas: - 0.9 - 0.999 eps: 1.0e-08 weight_decay: 0 scheduler_scale: 1 cosanneal_warmup_steps: 0
+        cosanneal_warmup_frac: 0.1902839 cosanneal_eta_min: 1.045745e-08 reduceplateau_factor: 0.1 reduceplateau_patience:
+        50 onecycle_max_lr: 10 onecycle_pct_start: 0.3 mup_use_optim: true ema_decay: 0.9345431 float16: false enable_flash_sdp:
+        false enable_math_sdp: true enable_mem_efficient_sdp: false force_xformers: false allow_tf32: true fused_optimizer:
+        true loss: HETEROSC track_train_eval: true heterosc_select: mu_mse heterosc_beta: 0.0 heterosc_sigma_only: false heterosc_mu_only:
+        false heterosc_rank_curve: false rank_curve_max_events: 50000 loss_aggregation: mean excess_reference: null excess_beta:
+        0.0 sign_head: false sign_loss_weight: 1.0 loss_aggregation_tau: 0.0 val_aggregation: geometric_mean dtype: float64
+        regularization: L2 regularization_lambda: 4.881444e-07 result_path: /sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/kit/kit_A_ee_uug_me2_n100000_t1831_hpo_asym_cont/result.json
+        is_dyhpo_run: false increment_steps: null muon_weight_decay: 0.05224253 heterosc_sigma_stage_steps: 250 wsd_cooldown_frac:
+        0.125 plot: true plotting: histograms: true delta: true delta_prepd: true loss: true loss_log_scale: true plot_without_regularization:
+        true plot_mse_het: true per_process_pages: null model: _target_: wrappers.AmplitudeLLoCaWrapper token_size: 0 d_particle_hidden:
+        16 particle_encoder_hidden: 0 use_diagrams: true use_pair_bias: false pair_bias_hidden: 16 pair_bias_clamp: 4.0 pair_bias_max_props:
+        48 pair_bias_logit_cap: 8.0 diagram_scanned_mass: false use_diagram_virtuality: false virt_standardize: true virt_clamp:
+        4.0 virt_log_scale: 0.1 virt_mode: edge d_diag: 32 diagrams_dir: data/diagrams diagram_encoder: d_model: 64 n_heads:
+        4 n_layers: 3 k_pe: 8 max_diagrams: 512 diagram_encoder_impl: llm4lhc diagram_encoder_llm4lhc: mode: pooled hidden_size:
+        64 num_layers: 3 num_heads: 4 laplacian_pe_dim: 8 dropout: 0.0 edge_feature_mode: bias_kv max_diagrams: null bsm_labels:
+        true net: _target_: models.lloca.LLOCAMuPTransformer num_scalars: null hidden_channels_mlp: 128 num_layers_mlp: 2
+        in_channels: null attn_reps: 8x0n+2x1n out_channels: 1 num_blocks: 8 num_heads: 8 freeze_framesnet: false causal_mask:
+        false causal_frames: prefix causal_frames_min: 4 bayesian_last_layer: false bnn_prior_prec: 1.0 bnn_logsig2_init:
+        -9.0 checkpoint_blocks: false loss: ${training.loss} sigma_after_pool: true detach_sigma_backbone: false frames_gamma_max:
+        4 input_asym_factor: true'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: 'KIT MLP log invariants: log10 s_ij/s0 features, 3x128 leaky ReLU, Adam 2e-3 cosine, 300 epochs, batch 2048, MSE,
+        float64, seeds 0-2 (median over seeds)'
+      src: tools/kit_mlp_ladder.py:7-10
+      cited: 'baseline.py, read at the benchmark''s src: features = log10 of every pair invariant s_ij/s0 (s0 the largest
+        s_ij of the training sample; ''logthr'' adds log10((s_tt - 4 m^2)/s0)), standardized on bulk_train; target log10|M|^2
+        standardized; 3 hidden layers of 128, leaky ReLU (0.01), He-normal init, Adam (0.9, 0.999, 1e-8), lr 2e-3 cosine to
+        1e-6, 300 epochs of batch 2048 over the first n_train bulk_train events, MSE; float64. Arms (ARMS) change one thing
+        each:'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: KIT per-bin value ln10*median|log10 pred - log10 true| over hard_test strata plus bulk_test, 5 bins per decade,
+        bins < 20 events dropped; bulk band min-max of bulk_test
+      src: tools/kit_zoom.py:84-131
+      cited: 'PD, NMIN = 5, 20 def dot(a, b): return a[..., 0] * b[..., 0] - (a[..., 1:] * b[..., 1:]).sum(-1) def variables(stem,
+        p): P = p[:, 0] + p[:, 1]; s = dot(P, P); rs = np.sqrt(s) if stem == "ee_uug": q, qb, g = p[:, 2], p[:, 3], p[:, 4]
+        x, y = 2 * g[:, 0] / rs, np.minimum(2 * dot(q, g), 2 * dot(qb, g)) / s return {"x": x, "y": y, "a": y / x} if stem
+        == "ee_uugg": q, qb, g1, g2 = p[:, 2], p[:, 3], p[:, 4], p[:, 5] e = np.stack([g1[:, 0], g2[:, 0]], 1) ygg = 2 * dot(g1,
+        g2) / s yqg = np.stack([2 * dot(a, g) / s for g in (g1, g2) for a in (q, qb)], 1)   # (q g1, qb g1, q g2, qb g2) gj
+        = yqg.argmin(1) // 2                       # the gluon of the most collinear quark-gluon pair k = e.argmin(1)                               #
+        the softer gluon xs = 2 * e.min(1) / rs ymin = np.where(k == 0, np.minimum(yqg[:, :2].min(1), ygg), np.minimum(yqg[:,
+        2:].min(1), ygg)) return {"x": xs, "ygg": ygg, "yqg": yqg.min(1), "z": e.min(1) / e.sum(1), "xg": 2 * e[np.arange(len(e)),
+        gj] / rs, "a": ymin / xs, "yqg4": yqg, "xg2": 2 * e / rs[:, None]} if stem == "fa_ee_ttg":   # tools/kit_ttg.py: x
+        of the gluon, 1 - cos of its angle to the top, beta of the pair t, tb, g = p[:, 2], p[:, 3], p[:, 4] ctg = 1 - (t[:,
+        1:] * g[:, 1:]).sum(-1) / (np.linalg.norm(t[:, 1:], axis=1) * np.linalg.norm(g[:, 1:], axis=1)) tt = t + tb return
+        {"x": 2 * g[:, 0] / rs, "ctg": ctg, "beta": np.sqrt(np.clip(1 - 4 * dot(t, t) / dot(tt, tt), 1e-30, None))} t = p[:,
+        2] return {"beta": np.sqrt(np.clip(1 - 4 * dot(t, t) / s, 1e-30, None)), "sqrts": rs} def measures(d): r = np.abs(10.0
+        ** d - 1) # lnmed: median |ln(pred/true)| = ln(10) median |D| (D636, preproc_settle''s headline measure) return {"n":
+        int(d.size), "mse": float(np.mean(d ** 2)), "rel": float(np.mean(r)), "relmed": float(np.median(r)), "med": float(np.median(d)),
+        "lnmed": float(np.log(10.0) * np.median(np.abs(d)))} def binned(v, t, preds, lo=None, nlin=0): # nlin > 0: nlin equal
+        bins in v itself (a bulk variable spanning under a decade, the t t~ beta, gets as many bins # as the u u~ g (g) bulk
+        figures'' 5 a decade give them, 8) lv = v if nlin else np.log10(v) e = np.linspace(lv.min(), lv.max(), nlin + 1) if
+        nlin else np.arange(np.floor(lv.min() * PD) / PD, lv.max() + 1.0 / PD, 1.0 / PD) i = np.clip(np.digitize(lv, e) -
+        1, 0, len(e) - 2) if nlin else np.digitize(lv, e) - 1 up = (lambda z: float(z)) if nlin else (lambda z: float(10 **
+        z)) r = {"vmin": float(v.min()), "vmax": float(v.max()), "lo": [], "hi": [], "x": [], "truth": [], "arms": {a: [{"pred":
+        [], "mse": [], "rel": [], "relmed": [], "lnmed": [], "n": []} for _ in P] for a, P in preds.items()}} for b in range(len(e)
+        - 1): m = i == b if m.sum() < NMIN: continue r["lo"].append(up(e[b])); r["hi"].append(up(e[b + 1])) r["x"].append(float(np.median(v[m])));
+        r["truth"].append(float(np.median(t[m]))) for a, P in preds.items():'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: 'KIT t t~ one loop: slim V/B-U (lr 0.0206 from the R search best), slim V/B (best of 8-trial lr search); U = C_F
+        pi^2/beta + C_F ln^2(s_hat/m_t^2)'
+      src: sweep/sweep_config_kit_final_ttvirt_vbsu.yaml:15-44
+      cited: '# lr only searched (HPO rule 2/5): window [c/3, 3c] from the scratch lr law, 8 trials in waves 3/3/2. cluster:
+        scheduler: slurm auto_submit: false request_gpus: 1 mem: 11G   # peak RSS ~2 GB on the earlier KIT trials; <=12000
+        MB keeps lxplus at 4 CPUs (E6895) cpus_per_task: 4 time: "02:30:00"   # estimate ~1.2 h per trial (no slim float64
+        KIT run exists; read from the first trials), 2x room paths: null sweep_name: kit_final_ttvirt_vbsu n_trials: 8 dyhpo:
+        surrogate: gp n_candidates: 2000 objective_scale: auto seed: 42 n_startup: 3 total_budget: 10000 waves: [3, 3, 2]
+        fidelity_schedule: t_steps: [1831] fixed_params: model: lgatr_slim data.source: recipes data.processes_file: ${PROJECT_DIR}/sweep/kit_base/kit_A_ee_tt_virt_finite_n100000_t8000_softpairthr.recipe.yaml
+        data.train_subsample: ''null'' data.eval_subsample: ''null'' data.memmap: ''false'' data.target_over_born: ''true''
+        data.target_loop_subtract: U'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: 't t~ fine-tune: kit_A_ft_..._heldouttt_vbsu from parent dsave_parent_heldout_kittt_final4 (L-GATr slim, target
+        R, 1411 catalog_v4 pools at 1e4 events, 104 one-loop, e+e- -> t t~ family and e+e- -> u u~ class held out), lr 0.01114
+        (fine-tune law), 1831 steps, float64, seed 42; scratch = slim V/B-U run'
+      src: scripts/job_datasaving_parent.sh:11-13
+      cited: '#   heldout  1411 pools (recipes/gen_datasaving_parent.py, D400): the r4 parents'' 1133 plus catalog_v4''s 278
+        #            physical-mass top classes (the e+e- > t t~ family and e+e- > u u~''s class out; the LO fine-tunes'' parent):
+        #            T = ceil(5 x 1411e4 / 16384) = 4307, lr 1e-2 (T/3000)^-0.55 = 8.196e-3'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: 'u u~ -> d d~ g: target V/B, lgatr_slim 8 blocks float32, HETEROSC sign head, D 10^2..10^4 half decades, steps
+        2816/4576/8000/16000/16000, 8-trial lr/batch DyHPO, best rerun seeds 43/44; 3-seed median, bars min-max; delta/kin
+        seed 42, 5000 test events'
+      src: analysis/loop_transfer_uudd/uuddg_read.py:38-156
+      cited: 'P = "uubar_ddbarg_qcdborn_nlo" KS = (4, 5, 6, 7, 8) ARMS = ("scrvb", "ftLvb", "scrvbsrch", "ftLvbsrch", "scrvbmse",
+        "ftLvbmse", "scrvbmsesrch", "ftLvbmsesrch", "scrvbpropsrch", "ftLvbpropsrch",   # step 32: the D820 searches rerun
+        with the propagator input (masks 1/1) "ftLddgvbmsesrch")   # step 40 (D844): the D837 MSE search fine-tuned from ltu_pre_vb_L22ddg
+        (L22 + e+e- -> d d~ g)   def widened(sw): """A search widened past its first 8 trials (D791/D792; steps 31/32): its
+        config''s n_trials is above 8.""" import re f = os.path.join(ROOT, "sweep", f"sweep_config_{sw}.yaml") m = os.path.exists(f)
+        and re.search(r"^n_trials:\s*(\d+)", open(f).read(), re.M) return bool(m) and int(m.group(1)) > 8 SEEDS = (42, 43,
+        44) OUT = os.path.join(HERE, "data", "uuddg_read.json") SPECS = os.path.join(HERE, "data", "uuddg_specs") FIG = os.path.join(HERE,
+        "figs_uuddg") LAB = r"$u\bar u\to d\bar d g$, one loop" NAME = {"scrvb": r"scratch, $V/B$", "ftLvb": "one-loop $2\\to2$\npretrained,
+        $V/B$", "scrvbsrch": r"scratch, $\eta$, $B$ searched", "ftLvbsrch": r"pretrained, $\eta$, $B$ searched", "scrvbmse":
+        r"scratch, MSE, then $\sigma$", "ftLvbmse": r"pretrained, MSE, then $\sigma$", "scrvbmsesrch": r"scratch, MSE, searched",
+        "ftLvbmsesrch": r"pretrained, MSE, searched", "scrvbpropsrch": r"scratch, $\eta$, $B$ searched", "ftLvbpropsrch":
+        r"pretrained, $\eta$, $B$ searched", "ftLddgvbmsesrch": r"pretrained, MSE, searched, $+\,e^+e^-\to d\bar dg$"} NLL
+        = {"scrvbsrch": r"scratch, NLL$(\mu,\sigma)$", "ftLvbsrch": r"pretrained, NLL$(\mu,\sigma)$", "scrvbpropsrch": r"scratch,
+        NLL$(\mu,\sigma)$", "ftLvbpropsrch": r"pretrained, NLL$(\mu,\sigma)$"}   # the D831 figures STY = {"scrvb": {"color":
+        "orange", "marker": "s"}, "ftLvb": {"color": "purple", "marker": "P"}, "scrvbsrch": {"color": "orange", "marker":
+        "s"}, "ftLvbsrch": {"color": "purple", "marker": "P"}, "scrvbmse": {"color": "orange", "marker": "s", "open": True,
+        "line": "--"}, "ftLvbmse": {"color": "purple", "marker": "P", "open": True, "line": "--"}, "scrvbmsesrch": {"color":
+        "blue", "marker": "o", "line": "--"}, "ftLvbmsesrch": {"color": "green", "marker": "D", "line": "--"}, "scrvbpropsrch":
+        {"color": "orange", "marker": "s"}, "ftLvbpropsrch": {"color": "purple", "marker": "P"}, "ftLddgvbmsesrch": {"color":
+        "purple", "marker": "s", "line": "--"}} REG = {"x_g": r"$E_g/\sqrt{\hat s}$", "dR_g": r"$\min\Delta R(g,q)$"}   def
+        seeds(a): return (42,) if a.endswith("mse") else SEEDS   # D831: one run per cell; D837 search bests: seeds 42-44
+        (step 29)   def tag(a, k, s): if a.endswith("mse"):   # the searched cell''s best trial, rerun on MSE (D831); step
+        34: the repaired (propsrch) bests t = s == 42 and tag(a[:-3] + "propsrch", k, 42) return t and t + "_rerunmse" sw
+        = f"ltumk_shstd_{a}{''16k'' if k >= 7 else ''''}_{P}_d{k}" if not a.endswith("srch"): return f"{sw}__trial_{s:04d}"
+        tr = best_trial(sw, every=k == 8 or widened(sw)) return tr and f"{sw}__{tr}{'''' if s == 42 else f''_reruns{s}''}"   def
+        best_trial(sw, every=False): """A D820 search''s best trial dir (lowest val_loss_no_reg): among its first 8 (transfer_read.best),
+        or, for the 10^4 searches widened to 16 trials (step 36, D791/D792 extension), among all observed; None before any
+        result.""" if not every: b = T.best(sw) return b and b[0] import glob rs = [json.load(open(f)) for f in glob.glob(os.path.join(ROOT,
+        "sweeps_local", sw, "results", "*.json"))] rs = [r for r in rs if r.get("val_loss") is not None and np.isfinite(r["val_loss"])]
+        return os.path.basename(min(rs, key=lambda r: r["val_loss"])["run_dir"].rstrip("/")) if rs else None   def collect():
+        args = [f"{t}@{P}" for a in ARMS for k in KS for s in SEEDS if (t := tag(a, k, s))] # off CC''s login nodes the read
+        is a CPU job: the first call submits it and exits non-zero (CCJ_NO_RESULT); the # owner runs the same command again
+        once the job has ended (no waiting here) subprocess.run([sys.executable, os.path.join(HERE, "transfer_read.py"), "collect",
+        *args], check=True)   def load(): """The test reads by tag: transfer_read_uuddg.npz with the masked seed-42 re-reads
+        of the D837 MSE search bests (transfer_read_masks.npz, step 32) in place of their earlier CC read without the propagator
+        input (0/1), which scored runs trained with it on inputs they never saw.""" z = dict(np.load(T.NPZ).items()) mp =
+        T.NPZ.replace("_uuddg.npz", "_masks.npz") if os.path.exists(mp): z.update(np.load(mp).items()) return z   def terciles(x,
+        ad): e = np.quantile(x, [0, 1 / 3, 2 / 3, 1]) i = np.clip(np.digitize(x, e[1:-1]), 0, 2) return [float(np.median(x[i
+        == n])) for n in range(3)], [float(np.median(ad[i == n])) for n in range(3)]   def read(): z = load() cells, recs,
+        missing = {}, {"metric": [], "region": {r: [] for r in REG}}, [] for a in ARMS: for k in (KS[:3] if a.endswith("msesrch")
+        else KS):   # D840: the MSE search covers 10^2..10^3 only m, reg = {}, {r: [] for r in REG} for s in seeds(a): t =
+        tag(a, k, s) if not t or f"{t}/vt" not in z: missing.append(t) continue vt, vp, b = z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"]
+        m[s] = T.measures(vt, vp, b) km = PC.measures(z[f"{t}/mom"].reshape(len(vt), -1)) ad = np.abs(np.log(np.abs(vp) /
+        np.abs(vt))) for r in REG: reg[r].append(terciles(km[r], ad)) if not m: continue c = {key: T.seed_stats([v[key] for
+        v in m.values()]) for key in next(iter(m.values()))} c["seeds"] = sorted(m) c["seed42_med_abs_ln"] = m[42]["med_abs_ln"]
+        if 42 in m else None c["incomplete"] = len(m) < len(seeds(a))   # fewer seeds than the design''s three c["raw"] =
+        {s: str(z[f"{tag(a, k, s)}/raw"]) for s in m} c["terciles"] = {r: {"x": np.median([v[0] for v in reg[r]], 0).tolist(),
+        "med_abs_ln": np.median([v[1] for v in reg[r]], 0).tolist()} for r in REG} cells[f"{a}/d{k}"] = c med = c["med_abs_ln"]
+        recs["metric"].append({"arm": a, "x": 10 ** (k / 2), "y": med["median"], "yerr": [med["median"] - med["min"], med["max"]
+        - med["median"]], "n_seeds": len(m)})'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: 'u u~ -> d d~ g parent ltu_pre_vb_L22: one-loop 2->2 only (e+e- -> u u~, u u~ -> d d~, Z Z, t t~, g g -> t t~),
+        64000 steps, ee_uu on R, others on V/B; fine-tune lr_scale 1, layer_decay 0.9'
+      src: recipes/ltu_mk_L22.yaml:1-11
+      cited: '# plan loop_transfer_uudd step 29 (Kraemer 2026-12-04 (5), D782; backups/mk_loop_targets/mk_zulip_2026-12-04_0925.txt):
+        # "pretrain on one-loop 2 -> 2 (including uu -> dd)": the study''s one-loop QCD 2 -> 2 pools only, no trees, each
+        pool and # window as in recipes/ltu_mk_TL3.yaml and recipes/transfer_probe_gg_ttbar_nlo.yaml (sizes D102). Parent
+        of the # fine-tunes to one-loop u u~ -> d d~ g (recipes/transfer_probe_uubar_ddbarg_qcdborn_nlo.yaml). sampling: {mode:
+        mixture} processes: - {name: ee_uu_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000} - {name: uubar_ddbar_qcdborn_nlo,
+        sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000} - {name: uubar_ZZ_nlo, sqrts: [192, 1000], n_train:
+        50000, n_val: 5000, n_test: 5000} - {name: uubar_ttbar_qcdborn_nlo, sqrts: [345.00000001725, 1000], n_train: 50000,
+        n_val: 5000, n_test: 5000} - {name: gg_ttbar_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test:
+        5000}'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: 'Two loop: stored KIT ratio x Born, target_over_born trains on the ratio; e+e- -> u u~ g g (LC), g g -> t t~,
+        q q~ -> t t~, g g -> H H; scratch on two-loop rows only, lgatr_slim, HETEROSC sign head'
+      src: tools/kit_hardps.py:52-146
+      cited: '# names (D816). Their metadata carries no coupling powers, and each loop target is already a ratio to a Born
+        the file # holds: the pool stores ratio x Born, its Born sidecar is that Born, so data.target_over_born trains on
+        exactly the # file''s ratio. Targets: vb2 = the two-loop term over the Born, vb1 = the one-loop term over the Born.
+        # (stem, target): (order vector [loops, 0, alpha_s power of the Born, alpha power], the file''s target key, its Born
+        key) TWOLOOP = {("ho_gg_tt", "vb2"): ([2, 0, 2, 0], "ratio_to_born", "born_A"), ("ho_uu_tt", "vb2"): ([2, 0, 2, 0],
+        "ratio_to_born", "born_A"), ("ho_gg_hh", "vb2"): ([2, 0, 2, 2], "ratio_to_born", "born"),       # LO is loop-induced:
+        [1, 0, 2, 2] ("ho_ee_uugg", "vb2"): ([2, 0, 2, 2], "H2", "born_lc"), ("ho_ee_uugg", "vb1"): ([1, 0, 2, 2], "H1", "born_lc")}
+        # files whose bulk_train is stored on their kinematic grid (t t~: beta lines in ascending order; H H: m_HH lines),
+        so # its first n rows are one corner of phase space and its last n another: train and val are drawn through a fixed
+        # permutation of bulk_train instead (train its first n, val its last n), as every other pool''s rows are a random
+        sample GRID_ORDERED = {"ho_gg_tt", "ho_uu_tt", "ho_gg_hh"}   def bulk_order(stem, N): """The row order train and val
+        are cut from: a fixed permutation for a GRID_ORDERED file, None (file order) else.""" return np.random.default_rng(20261206).permutation(N)
+        if stem in GRID_ORDERED else None   DIAGRAMS_OF.update({("ho_gg_tt", "vb2"): "gg_ttbar", ("ho_uu_tt", "vb2"): "uubar_ttbar_qcdborn",
+        ("ho_gg_hh", "vb2"): "v3_gg_hh_loop", ("ho_ee_uugg", "vb2"): "ee_uugg", ("ho_ee_uugg", "vb1"): "ee_uugg"})   def twoloop(stem,
+        target): """(order, file target key, Born key) of a two-loop-file target, None for any other dataset.""" return TWOLOOP.get((stem,
+        target))   def file_keys(stem, target): """(the file''s key of `target`, the Born key it is multiplied by or None):
+        a two-loop target''s from TWOLOOP.""" tl = twoloop(stem, target) return (tl[1], tl[2]) if tl else (target, None)   def
+        is_loop_target(name): """A two-loop-file dataset whose target is a loop correction over its Born (trained on V/B,
+        never on R).""" return is_kit(name) and twoloop(*parse(name)[:2]) is not None   def kit_dir(): d = os.environ.get("KIT_HARDPS_DIR")
+        if d: return d return os.path.join(os.environ["DATA_DIR"], "kit_hardps", "hardps_benchmark", "data", "full")   def
+        is_kit(name): return str(name).startswith(PREFIX) and "__" in str(name)   def parse(name): """(file stem, target,
+        variant) of a dataset name; variant is None, ''hard'' or ''valtest''.""" assert is_kit(name), f"{name}: not a KIT
+        dataset name (kit_<file>__<target>[__hard|__valtest])" parts = str(name)[len(PREFIX):].split("__") if len(parts) ==
+        3 and parts[2] in (HARD, VALTEST): return parts[0], parts[1], parts[2] assert len(parts) == 2, f"{name}: kit_<file>__<target>[__hard|__valtest]"
+        return parts[0], parts[1], None   def h5_path(stem): if stem.startswith(("uq_", "uq2_")):   # zng_uq_benchmark''s
+        converted Zenodo 16793011 files (tools/zng_uq.py) return os.path.join(os.environ["DATA_DIR"], "zng_uq", f"{stem}.h5")
+        if stem.startswith("ho_"):       # the external two-loop files (TWOLOOP) return os.path.join(os.environ["DATA_DIR"],
+        "ho_amp", f"{stem}.h5") if stem.startswith("fa_"):       # our own files in KIT''s layout (tools/kit_ttg.py: fa_ee_ttg,
+        kit_benchmark step 39) return os.path.join(os.environ["DATA_DIR"], "kit_like", f"{stem}.h5") return os.path.join(kit_dir(),
+        f"{stem}.h5")   def metadata(stem): import h5py with h5py.File(h5_path(stem), "r") as f: return json.loads(f.attrs["metadata"])   def
+        beam_perm(pdgs): """The leg order putting the e- first, as the catalog''s e+e- entries (pdg_ids [11, -11, ...]); identity
+        otherwise.""" p = list(range(len(pdgs))) if len(pdgs) >= 2 and int(pdgs[0]) == -11 and int(pdgs[1]) == 11: p[0], p[1]
+        = 1, 0 return p   def target_info(meta, target): """(n_loops, alpha_s power, alpha power, alpha_s) of `target` from
+        the file''s metadata.""" t = meta["targets"][target] return int(t.get("n_loops", 0)), int(t["alpha_s_power"]), int(t["alpha_power"]),
+        float(meta["alpha_s"])   def strip_factor(meta, target): """What the stored target is divided by: (alpha_s / 2 pi)^n_loops
+        (1 at tree level).""" if "alpha_s_power" not in meta["targets"][target]:   # the two-loop files'' targets: stored
+        unstripped (TWOLOOP) return 1.0'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: 'Two-loop parents: tree (22 tree datasets, 64000 steps) and tree+1-+2-loop (tree + 7 one-loop + other three KIT
+        two-loop sets, target held out, 64000 steps); D per process; 8-trial search, best rerun seeds 43/44; bars seed min-max
+        widened by parent-seed factor'
+      src: sweep/gen_ho2.py:10-79
+      cited: 'ho2_ftTLL_<t>_n<D>  from ho2_pre_TLL_<t>: TL + the other three two-loop sets, <t> held out (D811) ho2_scrU2_<t>_n<D>  scratch
+        on V2/B - U2 (data.target_loop_subtract=U2, plan kit_twoloop_data step 12): the scratch cell''s own config (same search
+        seed, lr window, batches, steps, time), for the three targets with U2 != 0, its test read whole (data.eval_subsample
+        null, as gen_ho2 sets since 854b89027) Parents (64000 steps, one trial): ho2_pre_T (+ _s43) from ltu_pre_shstd_T,
+        ho2_pre_TL and ho2_pre_TLL_<t> from ltu_pre_vb_TL1, no search (D814): training.lr fixed at the pretraining lr law''s
+        centre, n_trials 1. Every template is read from sweep/ and only the keys the design lists change: processes_file,
+        train_subsample, pretrained_path, sweep_name, n_trials 8 over the lr law''s [c/10, 10c] with training.batchsize searched
+        over every choice of gen_transfer_pilot.batch_space at the cell''s D (D814), steps (2816 / 4576 / 8000 / 16000 at
+        D = 100 / 316 / <= 2000 / >= 3162, D758), time (x1.5 for the 6-leg u u~ g g until its first jobs give its rate). Parents
+        and fine-tunes see only bulk_train rows of any two-loop file.  python sweep/gen_ho2.py            # writes recipes/ho2_*.yaml
+        and sweep/sweep_config_ho2_*.yaml python sweep/gen_ho2.py u2         # writes only the scrU2 configs, from the scratch
+        cells'' configs python sweep/gen_ho2.py ftu2       # writes only the g g -> t t~ fine-tune configs on V2/B - U2 (step
+        16) """ import os import zlib  import yaml  HERE = os.path.dirname(os.path.abspath(__file__)) ROOT = os.path.dirname(HERE)
+        TPL = "ltumk_shstd_{arm}vb{k16}_gg_ttbar_nlo_d{k}" PRE = "${PROJECT_DIR}/runs/%s/%s/models/model_run0_best.pt" # the
+        grid-ordered two-loop files (tools/kit_hardps.GRID_ORDERED) were read in file order until ef7d72cf7: every run # reading
+        them is redone under a _perm name (the TLL parents and the scratch cells of these targets) PERM = {"ggtt", "qqtt",
+        "gghh"} # the targets with a nonzero two-loop U (loop_factor.u2_*; g g -> H H has none): plan kit_twoloop_data step
+        12 U2_TARGETS = {"uugg", "ggtt", "qqtt"}   def pre(parent): """A parent''s checkpoint: the _perm parents'' first run,
+        the others'' _r1 (they reran into it after the 2026-12-05 file-quota crash, run_trial.py:586-600).""" return PRE %
+        (parent, "trial_0000" if parent.endswith("_perm") else "trial_0000_r1")  # tag: (dataset, a nominal sqrts window (its
+        catalog Born''s: names the pool only, the loader reads rows by index; # the file''s own range stays out of git, D809),
+        bulk_train, val = its last n, bulk_test, D grid) TARGETS = { "uugg": ("kit_ho_ee_uugg__vb2", [1000, 1000], 100000,
+        10000, 20000, [100, 316, 1000, 3162, 10000, 90000]), "ggtt": ("kit_ho_gg_tt__vb2", [345.00000001725, 1000], 2352,
+        352, 336, [100, 316, 1000, 2000]), "qqtt": ("kit_ho_uu_tt__vb2", [345.00000001725, 1000], 2352, 352, 336, [100, 316,
+        1000, 2000]), "gghh": ("kit_ho_gg_hh__vb2", [262, 1000], 5404, 404, 600, [100, 316, 1000, 3162, 5000]), } TREES_ADD
+        = ["  - {name: ee_uug, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}", "  - {name: ee_uugg, sqrts:
+        [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}", "  - {name: v4_gg_hh_loop, sqrts: [250, 6000], n_train:
+        50000, n_val: 5000, n_test: 5000}"]   # g g -> H H LO (catalog_v4; no v3 pool exists on any site) LOOPS = ["  - {name:
+        ee_uu_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}", "  - {name: uubar_ZZ_nlo, sqrts: [192,
+        1000], n_train: 50000, n_val: 5000, n_test: 5000}", "  - {name: uubar_ttbar_qcdborn_nlo, sqrts: [345.00000001725,
+        1000], n_train: 50000, n_val: 5000, n_test: 5000}", "  - {name: uubar_ddbar_qcdborn_nlo, sqrts: [25, 1000], n_train:
+        50000, n_val: 5000, n_test: 5000}", "  - {name: gg_ttbar_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val:
+        5000, n_test: 5000}", "  - {name: ee_uug_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}", "  -
+        {name: kit_ho_ee_uugg__vb1, sqrts: [1000, 1000], n_train: 90000, n_val: 10000, n_test: 1000}"]   def kit_line(tag,
+        n_train=None, n_test=None): ds, w, N, nv, nt, _ = TARGETS[tag] return (f"  - {{name: {ds}, sqrts: [{w[0]}, {w[1]}],
+        n_train: {n_train or N - nv}, n_val: {nv}, " f"n_test: {n_test or min(nt, 1000)}}}")   def recipes(): tree = open(os.path.join(ROOT,
+        "recipes/ltu_mk_T.yaml")).read().rstrip("\n").split("\n") head = [l for l in tree if not l.startswith("  - ")] T =
+        [l for l in tree if l.startswith("  - ")] + TREES_ADD out = {"ho2_T": T, "ho2_TL": T + LOOPS} for t in TARGETS: out[f"ho2_TLL_{t}"]
+        = T + LOOPS + [kit_line(o) for o in TARGETS if o != t]'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
+    - text: 'pID vs QN: catalog_v4 pretrainings with quantum numbers and with PDG ids, L-GATr slim, 134156 steps, seed 42;
+        box point = one probe''s median |log ratio|; groups relabels 49, new processes 25, more legs 168, one loop 22, hard
+        regions 60, new combinations 44'
+      src: analysis/catalog_case/interp_read.py:47-159
+      cited: 'DAN_SET = "Daniel''s held-out" NBOOT = 10000   def group_probes(reach, twins): """{training: {group: [probes]},
+        training+''_seen'': [probes]} from embed_reach (b-free sets) and the relabel list.""" out = {} for c, key in TRAIN.items():
+        sets = reach[key]["sets"] g = {} for k, _, axes in GROUPS: if axes is None: pool = sets[DAN_SET] keep = (lambda n:
+        n in twins) if k == "interp" else (lambda n: n not in twins) names = {n: v for n, v in pool.items() if keep(n)} else:
+        names = {n: v for a in axes for n, v in sets[a].items()} # D834: only probes both embeddings read; a seen process
+        is apart only where the group extrapolates in # process: the hard regions extrapolate in phase space, so a trained
+        process is what they test keep = ("both", "seen") if k == "hard" else ("both",) g[k] = sorted(n for n, v in names.items()
+        if v in keep) g[k + "_seen"] = sorted(n for n, v in names.items() if v == "seen" and v not in keep) out[c] = g return
+        out   def read_dir(d): """{probe: (t, q)} of one zero_shot_parent.py --save-dir folder.""" r = {} for f in sorted(glob.glob(os.path.join(d,
+        "**", "*.npz"), recursive=True)):   # job_catalog_v3_short.sh: <dir>/<axis>/<probe>.npz if ".prev_" in f:   # an earlier
+        job''s reads, moved aside by the job continue with np.load(f) as z: r[os.path.basename(f)[:-4]] = (z["t"].astype(float),
+        z["q"].astype(float)) return r   def boot_median(x, rng, n=NBOOT): i = rng.integers(0, len(x), (n, len(x))) return
+        np.percentile(np.median(x[i], axis=1), [2.5, 97.5])   def analyse(reads, groups, rng): """reads {cell: {seed: {probe:
+        (t, q)}}} -> (result dict with per-probe m, group-median records).""" m = {c: {s: {p: float(np.median(np.abs(q - t)))
+        for p, (t, q) in r.items()} for s, r in reads[c].items()} for c in reads} res, recs = {"groups": {}, "per_probe":
+        {}}, [] for gi, (k, lab, _) in enumerate(GROUPS): res["groups"][k] = {"label": lab} for c in [c for c in CELLS if
+        reads.get(c)]:   # a cell not read yet is left out (Daniel''s follow) SEEDS = sorted(reads[c]) probes = [p for p in
+        groups[c.split("_")[0]][k] if all(p in m[c][s] for s in SEEDS)] missing = [p for p in groups[c.split("_")[0]][k] if
+        p not in probes] lm = np.array([np.mean([np.log10(m[c][s][p]) for s in SEEDS]) for p in probes]) res["per_probe"].setdefault(k,
+        {})[c] = {p: float(10 ** v) for p, v in zip(probes, lm)} if not len(lm): res["groups"][k][c] = {"n": 0, "missing":
+        missing} continue lo, hi = boot_median(lm, rng) med = float(np.median(lm)) res["groups"][k][c] = {"n": len(lm), "missing":
+        missing, "median_m": 10 ** med, "ci95": [10 ** lo, 10 ** hi]} recs.append({"panel": gi, "arm": c, "x": CELLS.index(c),
+        "y": 10 ** med, "yerr": [10 ** med - 10 ** lo, 10 ** hi - 10 ** med]}) for cat in TRAIN: qn, pid = cat + "_qn", cat
+        + "_pid" SEEDS = sorted(set(reads.get(qn, {})) & set(reads.get(pid, {})))   # seed-matched replicas pr = [p for p
+        in groups[cat][k] if all(p in m[a][s] for a in (qn, pid) for s in SEEDS)] if not pr or not SEEDS: res["groups"][k][cat
+        + "_D"] = {"n": 0} continue per = np.array([np.mean([np.log10(m[pid][s][p]) - np.log10(m[qn][s][p]) for s in SEEDS])
+        for p in pr]) D = float(np.median(per)) lo, hi = boot_median(per, rng) Ds = [float(np.median([np.log10(m[pid][s][p])
+        - np.log10(m[qn][s][p]) for p in pr])) for s in SEEDS] spread = float(np.std(Ds, ddof=1)) if len(Ds) > 1 else None   #
+        one seed: no spread yet v = ("same" if lo <= 0 <= hi else "interval excludes 0; seed spread not yet measured" if spread
+        is None else "differ" if abs(D) > spread else f"not resolved at {len(Ds)} seeds") res["groups"][k][cat + "_D"] = {"n":
+        len(pr), "D": D, "ci95": [float(lo), float(hi)], "D_per_seed": Ds, "seed_spread": spread, "verdict": v} return res,
+        recs   YL = r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"   # what each group''s
+        processes are, the figures'' names (Joaquin 2026-12-07: "please write proper names"), from their # definitions: heldout_twins.json
+        (make_heldout_twins.py), H1 / H2 / H2p5 / H5 (select_catalog_v4.py ''why'' texts), # H7E (sqrt(s_hat) 6-20 TeV, gen_catalog_v4.py)
+        and H7c (pT >= 30 GeV, make_catalog_v3_recipes.py); "\n" breaks a # scatter panel''s label (the box figure''s tick
+        labels are one line) NAMES = {"interp": "relabels", "dan_new": "Daniel''s held-out", "legs": r"$2\to4$, $2\to5$",
+        "loop": "one loop", "hard": r"$\sqrt{\hat s}\in[6,20]$ TeV," + "\n" + r"$p_T\geq30$ GeV", "newcomb": "new combinations"}   def
+        draw(per_probe, figs): """Joaquin 2026-12-07 ("please make reasonable plots"): figs/interp_box, per probe group the
+        distribution over probes of each arm''s m as horizontal box plots, the interpolation on top, the extrapolations below
+        it best to worst by the quantum-number arm''s median; figs/interp_scatter_<catalogue>, one panel per group in the
+        same order, one point per probe, m with PDG ids against m with quantum numbers, y = x drawn, one x = y range for every
+        panel.""" from tools.plot import draw as pdraw cells = [c for c in CELLS if any(c in v for v in per_probe.values())]
+        one = len({c.split("_")[0] for c in cells}) == 1   # one catalogue read: arms named by the embedding alone arms =
+        {c: dict(ARMS[c], label=ARMS[c]["label"].split(", ")[1] if one else ARMS[c]["label"]) for c in cells} ref = cells[0]
+        # the interpolation (Daniel''s relabels) on top, then the extrapolations best to worst by the first arm''s median
+        order = ["interp"] * bool(per_probe.get("interp", {}).get(ref)) + sorted((k for k, _, _ in GROUPS[1:] if per_probe.get(k,
+        {}).get(ref)), key=lambda k: np.median(list(per_probe[k][ref].values()))) lab = NAMES'
+      at: '2026-12-08T10:35:16+00:00'
+      by: ab60772f2d716fe5d
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
