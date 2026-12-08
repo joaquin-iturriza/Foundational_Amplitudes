@@ -95774,6 +95774,7 @@ entries:
       - 'a listed constant collides with a KIT value or rounding: refuse it and report'
   step_waits:
     '2': worker aa50f4192ec5b3e58
+    '7': 'a reviewer: mechanical worker writing the tools/kit_generic_constants.reviewed entries for seed_read.py'
   handoff:
     state: '2026-12-04 ~01:10 UTC (owner a712ae2f81c46383e, closed at the context limit). Merged and live: relay_check.py
       (Stop, main session, run from notchecked_check''s registered entry; e84d366bc, reworked since by others, 64b64e951 etc.;
@@ -95799,6 +95800,7 @@ entries:
     '1': '2026-12-04T01:05:42+00:00'
     '3': '2026-12-04T01:05:43+00:00'
     '2': '2026-12-03T16:45:20+00:00'
+    '7': '2026-12-08T22:08:44+00:00'
   links:
   - decision: D745
     clause: agent output relayed unread
