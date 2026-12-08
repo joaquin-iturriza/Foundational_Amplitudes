@@ -95096,6 +95096,51 @@ entries:
       do, can we say anything at the moment?
     said_at: 2026-12-08T14:57
     at: '2026-12-08T14:57:34+00:00'
+  setup:
+    lines:
+    - text: 'Batch searches (one-loop transfer and two-loop studies): training.batchsize categorical over B_max=min(16384,
+        D_train/2) and B_max/4, /16, /64, those >= 8, searched jointly with training.lr'
+      src: sweep/gen_transfer_pilot.py:207-216
+      cited: 'def batch(k): return int(min(16384, round(10 ** (k / 2)) / 2))   def batch_space(k): """The batch as one more
+        searched HP of a small-data cell (D649): the grid''s B = min(16384, D/2) and three steps of 4x below it, those under
+        8 dropped (a 64x span at D >= 10^3.5, as the Z+4g batch test''s 128 at D = 1e4 is D/78; experiment.py caps any batch
+        at half the train split).""" return {"name": "training.batchsize", "type": "categorical", "choices": [str(b) for b
+        in sorted(batch(k) // 4 ** j for j in range(4) if batch(k) // 4 ** j >= 8)]}'
+      at: '2026-12-08T15:17:03+00:00'
+      by: a30680473b2153d98
+    - text: 'The loader caps any batch at half the training split: B_eff = min(B, n_train/2)'
+      src: experiment.py:3947
+      cited: self.cfg.training.batchsize = int(min(self.cfg.training.batchsize, n_train / 2))
+      at: '2026-12-08T15:17:03+00:00'
+      by: a30680473b2153d98
+    - text: A search's best trial is its lowest val_loss_no_reg trial (results records over DyHPO observations)
+      src: analysis/hp_defaults/collect.py:171-172
+      cited: 'real = [t for t in trials if t.get("val_from") == "val_loss_no_reg"]   # never a penalty or a ratio when we
+        can best = min(real or trials, key=lambda t: t["val_loss"]) if trials else None'
+      at: '2026-12-08T15:17:03+00:00'
+      by: a30680473b2153d98
+    - text: 'Example batch search: 8 trials, single fidelity (one t_steps), batch choices 31/125/500 at D_train 1000'
+      src: sweep/sweep_config_ho2_scr_uugg_n1000.yaml:13-92
+      cited: 'n_trials: 8 dyhpo: n_candidates: 200 seed: 2023588072 n_startup: 3 total_budget: 10000 fidelity_schedule: t_steps:
+        - 8000 fixed_params: data.source: recipes data.require_cache: ''false'' data.eval_subsample: 10000 data.phase_space_on_pool:
+        ''true'' data.preprocess_per_dataset: ''true'' data.signedlog_quantile: 0.01 data.seed: 42 data.use_PIDs: ''false''
+        data.spin_onehot: ''true'' data.color_onehot: ''true'' data.prop_is_massless: ''true'' data.standardize_props: ''true''
+        data.generation_onehot: ''true'' data.generation_feature: ''true'' data.mass_from_momenta: ''false'' data.coupling_scalars:
+        ''true'' data.internal_mass_scalars: ''true'' data.offshell_per_event: ''true'' data.target_physics_factor: ''false''
+        data.target_physics_orders: ''false'' data.target_physics_antenna: ''false'' data.target_physics_dim_only: ''false''
+        data.target_physics_iden: ''false'' data.target_propagators: ''false'' data.target_propagator_tchannel: ''false''
+        data.target_propagator_tchannel_max_final: 2 data.internal_mass_pdgs: ''[23,6,25,24]'' model: lgatr_slim model.net.num_blocks:
+        8 seed: 42 training.batchsize: 16384 evaluation.batchsize: 16384 evaluation.train_subsample: 2000 training.loss: HETEROSC
+        training.loss_aggregation: mean training.sign_head: ''true'' training.val_aggregation: geometric_mean training.regularization:
+        L2 training.scheduler: CosineAnnealingLR training.get_ID: ''false'' training.save_intermediate: ''false'' training.validate_frac:
+        ''0.01'' training.es_load_best_model: ''true'' training.dtype: float32 plot: ''true'' use_mlflow: ''false'' training.optimizer:
+        MuonAdamW training.cosanneal_warmup_frac: 0.1 training.muon_weight_decay: 0.01 training.cosanneal_eta_min: 1.0e-08
+        training.regularization_lambda: 1.0e-08 ema: ''false'' fine_tune.layer_decay: 0.9 data.target_physics_dim_ref: shat
+        data.target_over_born: ''true'' data.processes_file: ${PROJECT_DIR}/recipes/ho2_probe_uugg.yaml data.train_subsample:
+        1000 range_extension: enabled: false search_space: - name: training.lr type: float_log low: 0.0002325 high: 0.06867
+        - name: training.batchsize type: categorical choices: - ''31'' - ''125'' - ''500'''
+      at: '2026-12-08T15:17:03+00:00'
+      by: a30680473b2153d98
 - id: setup_guide
   title: repo setup guide and real config defaults for collaborators
   question: What does a run of each kind (from scratch, catalogue pretraining, fine-tune) use, and how are data generated
