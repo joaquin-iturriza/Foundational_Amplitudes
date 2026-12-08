@@ -1,0 +1,1 @@
+sweep/sweep_config_catcase_v4_qn.yaml fgpre_v4_targetR_T16770_s42 16770 training.lr=0.02068655 seed=42
