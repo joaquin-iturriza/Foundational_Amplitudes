@@ -94559,9 +94559,9 @@ entries:
     decision: D722
   owner:
     agent: a30680473b2153d98
-    state: working
+    state: stopped
     since: '2026-12-08T14:58:27+00:00'
-    state_at: '2026-12-08T15:22:26.678000+00:00'
+    state_at: '2026-12-08T15:32:44.336000+00:00'
     context: 256567
     context_at: '2026-12-08T15:34:05+00:00'
   designs:
@@ -95733,7 +95733,7 @@ entries:
     agent: a45ae6c5977750488
     state: working
     since: '2026-12-08T15:03:54+00:00'
-    state_at: '2026-12-08T15:03:54+00:00'
+    state_at: '2026-12-08T15:33:55.740000+00:00'
     context: 217761
     context_at: '2026-12-08T15:34:09+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
