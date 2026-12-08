@@ -90906,7 +90906,7 @@ entries:
       - 'still unstable: ask Joaquin whether the answer may be the set within resolution of the closest'
   owner:
     agent: a9d72660da6da5461
-    state: working
+    state: closed
     since: '2026-12-08T10:34:20+00:00'
     state_at: '2026-12-08T12:02:32.878000+00:00'
     context: 185125
@@ -92638,19 +92638,22 @@ entries:
     start: '2026-12-08T11:13:36+00:00'
     at: '2026-12-08T11:13:36+00:00'
   handoff:
-    state: '2026-12-03: step 10 done and sent (reverse t t~ H: per event no copy either way, C_med 0.71 [0.65, 0.75]; distributions
-      undecided D [-0.073, 0.004]; results.tex 9ba41f597). Step 3 (census) closed at 7e7dee5ae: CC+lxplus+Jean Zay, 10313
-      jobs, 4585 diagram, 0 flagged A vs B, 176 unmeasured (finetune_mechanism 98, critical_batch 50, kit_benchmark 28), 9
-      data_saving parents unplaced on every site (939 parent-job pairs); routing handed to the main session. Repo-reviewer
-      af01f588db29164b8 was re-checking cpu_census fixes. Step 2 (storyline 4b) waits on qn_embedding 4a and D623.'
-    decisions: 'Joaquin''s: D632, D641/D727 one seed, D734. Mine: lean D by bootstrap with per-observable intervals; reverse
-      network drawn in the with-diagrams colour with squares; census families only A/B compared, B includes bisect-inferred
-      0026-0063, unmeasured listed apart; parents with no node placed by GPU memory (34.1 GB = V100).'
-    ruled_out: as before
+    state: '2026-12-08: step 3 (D877) measured on all 368 held-out probes against all 1032 pretraining processes of every
+      multiplicity and order: `mimic_measure.py compute` @929f7af7f, design passed 2026-12-08T11:13 by a033035f21c160944,
+      runs FA-ccin2p3-cb4bfeb3 a9acae64 eb155214 8c60025d f06afef2 35b6a62e, data analysis/extrap_explain/data/mimic_measure_<group>.json
+      @9f955f6b0. Figures analysis/extrap_explain/figs/mimic_match_v4_qn and mimic_match_v4_pid drawn @e4b6fc090 (left D2(pred,P_pred)
+      against D2(true,P_true), right against D2(pred,true) with y=x, marker P_pred = P_true), captions OK by `python3 tools/check_caption.py`,
+      handed to the main session; sent to Joaquin: not checked. Counts: `python analysis/extrap_explain/mimic_measure.py draw`
+      prints them (summary). Joaquin''s set-within-resolution question: `python3 tools/plan.py show extrap_explain` lists
+      it as open. Repo review of 1ee499003..e4b6fc090 (mimic_measure.py, tools/plot.py xerr/err_light): not checked.'
+    decisions: 'Joaquin''s: D877; D641/D727 one seed; his 2026-12-08 words: candidates of every multiplicity. Mine: x and
+      y on the bins the truth''s second half also fills (D2(pred,true) was inf on 25 probes from an edge-bin fluctuation,
+      965ba63d1); log axes (D2 spans 3e-4 to 5); a probe with undefined spread kept without a bar (f3db5f0ac); faint error
+      bars so the markers carry the reading; one figure per network (main session''s redraw request).'
+    ruled_out: same-multiplicity candidates (Joaquin 2026-12-08); steps 4-7 dead ends as recorded
     running: none
-    files: analysis/extrap_explain/cpu_census.py, data/cpu_census*.json*, tests/test_cpu_census.py, copy_test.py, mimic_kin.py,
-      figs/cap_*.txt, docs/results.tex sec:extrap-copy
-    written: '2026-12-03T11:02:05+00:00'
+    files: analysis/extrap_explain/mimic_measure.py; tools/plot.py; analysis/extrap_explain/data/mimic_measure_*.json; analysis/extrap_explain/figs/mimic_match_*
+    written: '2026-12-08T12:06:17+00:00'
   findings:
   - at: '2026-11-28T20:36:53+00:00'
     text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
