@@ -76466,9 +76466,9 @@ entries:
     - 31
   owner:
     agent: ae9673f023c781e9c
-    state: working
+    state: stopped
     since: '2026-12-08T10:38:32+00:00'
-    state_at: '2026-12-08T10:38:32+00:00'
+    state_at: '2026-12-08T11:00:34.292000+00:00'
     context: 194695
     context_at: '2026-12-08T11:07:40+00:00'
   designs:
@@ -90807,7 +90807,7 @@ entries:
     agent: a9d72660da6da5461
     state: working
     since: '2026-12-08T10:34:20+00:00'
-    state_at: '2026-12-08T10:34:20+00:00'
+    state_at: '2026-12-08T11:07:35.986000+00:00'
     context: 123558
     context_at: '2026-12-08T10:43:33+00:00'
   designs:
