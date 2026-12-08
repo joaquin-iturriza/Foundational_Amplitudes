@@ -135,7 +135,7 @@ YL = r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true
 # H7E (sqrt(s_hat) 6-20 TeV, gen_catalog_v4.py) and H7c (pT >= 30 GeV, make_catalog_v3_recipes.py); "\n" breaks a
 # scatter panel's label (the box figure's tick labels are one line)
 NAMES = {"interp": "relabels",
-         "dan_new": "Daniel's held-out",
+         "dan_new": "new processes",
          "legs": r"$2\to4$, $2\to5$",
          "loop": "one loop",
          "hard": r"$\sqrt{\hat s}\in[6,20]$ TeV," + "\n" + r"$p_T\geq30$ GeV",
