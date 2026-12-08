@@ -75806,6 +75806,22 @@ entries:
     blocks_steps: []
     answered_at: '2026-12-06T02:43:09.888000+00:00'
     decision: D844
+  - ask: 'Scope: a second parent seed beyond the siblings'' single parent seed (about 12.5 GPU-h more). Adding the one-loop
+      e+e- -> d d~ g pool to the pretraining brought the fine-tuned u u~ -> d d~ g error from 1.46-1.47x worse than scratch
+      down to scratch''s level at D_train 10^2 and 10^2.5, but not below it. The old parent trained with TF32 on and the new
+      one without, so to know which did it we retrain the old parent with TF32 off (about 13 GPU-h, under your 100 GPU-h for
+      this question). Retraining a parent alone moves the fine-tune result by up to 1.64x at 10^2 (measured on u u~ -> d d~
+      in this study; 1.01x at 10^2.5), larger than the effect at 10^2. Do you want (a) one retrained parent, read only at
+      10^2.5 where retraining noise is small, or (b) two retrained parents (seeds 42 and 43, ~26 GPU-h total) so the retraining
+      spread is measured and 10^2 can be read too?'
+    at: '2026-12-08T06:28:48+00:00'
+    searched: design-reviewer FIX 2026-12-08 (agent a2596419f9fe1e051); analysis/loop_transfer_uudd/data/transfer_read.json
+      parent_seed_factor; transfer_read.py ~330; uuddg_read.json @cae842603; site decisions D844, D829, D830
+    prior: finding 2026-12-08 (step 40 stage B read); sec:tf32-eval; D844 "1. No. We need to understand why nothing is transfering
+      here in this example, this is how we continue with that"; D829 "We had already said that tf32 should not be used..."
+    blocks: 'step 31 (the TF32-off control): design revision and submission'
+    blocks_steps: &id002
+    - 31
   owner:
     agent: a0afc62e6ba6e3c21
     state: working
@@ -83849,6 +83865,21 @@ entries:
         report with the curve'
       - 'TF32-off L22 fine-tune still beyond the band worse than L22ddg: the e+e- -> d d~ g pool helps the start but still
         does not beat scratch; the target question goes to loop_r step 9 (D828)'
+  ask: 'Scope: a second parent seed beyond the siblings'' single parent seed (about 12.5 GPU-h more). Adding the one-loop
+    e+e- -> d d~ g pool to the pretraining brought the fine-tuned u u~ -> d d~ g error from 1.46-1.47x worse than scratch
+    down to scratch''s level at D_train 10^2 and 10^2.5, but not below it. The old parent trained with TF32 on and the new
+    one without, so to know which did it we retrain the old parent with TF32 off (about 13 GPU-h, under your 100 GPU-h for
+    this question). Retraining a parent alone moves the fine-tune result by up to 1.64x at 10^2 (measured on u u~ -> d d~
+    in this study; 1.01x at 10^2.5), larger than the effect at 10^2. Do you want (a) one retrained parent, read only at 10^2.5
+    where retraining noise is small, or (b) two retrained parents (seeds 42 and 43, ~26 GPU-h total) so the retraining spread
+    is measured and 10^2 can be read too?'
+  waiting_since: '2026-12-08T06:28:48+00:00'
+  searched: design-reviewer FIX 2026-12-08 (agent a2596419f9fe1e051); analysis/loop_transfer_uudd/data/transfer_read.json
+    parent_seed_factor; transfer_read.py ~330; uuddg_read.json @cae842603; site decisions D844, D829, D830
+  ask_prior: finding 2026-12-08 (step 40 stage B read); sec:tf32-eval; D844 "1. No. We need to understand why nothing is transfering
+    here in this example, this is how we continue with that"; D829 "We had already said that tf32 should not be used..."
+  blocks: 'step 31 (the TF32-off control): design revision and submission'
+  blocks_steps: *id002
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
