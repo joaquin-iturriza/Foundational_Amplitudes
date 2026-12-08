@@ -1,0 +1,258 @@
+"""Seed spread and the u u~ g g tree-parent searches of the two-loop transfer study (plan kit_twoloop_data; Joaquin
+2026-12-08: "do different seeds sample a different training set? ... might be bad HPs? bad luck in the sampling?").
+
+    python3 analysis/kit_twoloop/seed_read.py collect     # Jean Zay login read of every ho2_{scr,ftT,ftTLL} run dir
+    python3 analysis/kit_twoloop/seed_read.py report      # per wide cell: outlier seed, its curve and its quantiles
+    python3 analysis/kit_twoloop/seed_read.py figs        # validation curves and the trials' lr against their errors
+
+Per run (collect): its seed, data.seed, data.train_subsample, lr, batch, steps, parent; the validation curve
+(the "Val loss: ... | step N" lines of out_0.log, step 0 left out, up to the sigma stage) and its best step; data_stats.json without the momentum keys
+(mom_*: the seed's random Lorentz frames move them): equal values (rtol 1e-6, keys both runs hold) mean equal target
+statistics; and
+the quantiles 25/50/75/90 % of |ln(|pred|/|true|)| over the run's own sigma_stage/preds_test.npz. The sigma stage
+freezes the trunk and mu (run.py sigma_stage_cfg), so it cannot move these quantiles.
+Outputs hold values on KIT's data (D808/D809): only under backups/ (gitignored); stdout only otherwise.
+"""
+import glob, json, os, re, sys
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "backups", "kit_2026-12-04", "scratch_read", "seeds")
+RUNS = os.path.join(OUT, "runs.json")
+
+READ = r'''
+import glob, hashlib, json, os, re, sys
+import numpy as np
+out = []
+for d in sorted(glob.glob("runs/ho2_*_n*/trial_*")):
+    m = re.match(r"runs/ho2_(scr|ftT|ftTLL)_(uugg|ggtt|qqtt|gghh)_n(\d+)(_perm)?/(trial_\d+)(\S*)$", d)
+    if not m or not os.path.exists(d + "/out_0.log") or not os.path.exists(d + "/data_stats.json"):
+        continue
+    steps, vals = [], []
+    for ln in open(d + "/out_0.log", errors="replace"):   # the main run's validations; the sigma stage restarts at 0
+        g = re.search(r"Val loss: (\S+) \| step (\d+)", ln)
+        if g:
+            if steps and int(g[2]) <= steps[-1]:
+                break
+            steps.append(int(g[2])); vals.append(float(g[1]))
+    cfg = open(d + "/config.yaml").read()
+    def key(block, k):   # a key of a top-level block of config.yaml (or the top level itself: block None)
+        txt = cfg if block is None else (re.search(r"^" + block + r":\n((?:[ #].*\n|\n)*)", cfg, re.M) or [None, ""])[1]
+        g = re.search(r"^" + ("  " if block else "") + k + r": *(.*)$", txt, re.M)
+        return g.group(1).strip() if g else None
+    st = json.load(open(d + "/data_stats.json"))
+    q = None
+    p = d + "/sigma_stage/preds_test.npz"
+    if os.path.exists(p):
+        z = np.load(p)
+        a = np.abs(np.log(np.abs(np.ravel(z["raw_pred"])) / np.abs(np.ravel(z["raw_truth"]))))
+        q = [float(np.quantile(a, f)) for f in (0.25, 0.5, 0.75, 0.9)] + [int(a.size)]
+    pr = None
+    p = d + "/sigma_stage/preds_train.npz"
+    if os.path.exists(p):
+        pr = int(np.max(np.load(p)["pool_row"]))
+    out.append({"dir": d[5:], "arm": m[1], "proc": m[2], "D": int(m[3]), "perm": bool(m[4]), "trial": m[5],
+                "suffix": m[6], "seed": key(None, "seed"), "data_seed": key("data", "seed"),
+                "train_subsample": key("data", "train_subsample"), "lr": key("training", "lr"),
+                "batch": key("training", "batchsize"), "iterations": key("training", "iterations"),
+                "parent": key("fine_tune", "pretrained_path"), "val_steps": steps[1:], "val_curve": vals[1:],
+                "best_step": steps[1:][int(np.argmin(vals[1:]))] if vals[1:] else None,
+                "val_loss": min(vals[1:]) if vals[1:] else None, "stats": {k: v for k, v in st.items() if not k.startswith("mom_")}, "q_abs_ln": q, "max_train_row": pr})
+print("SEEDREAD " + json.dumps(out))
+'''
+
+
+def collect():
+    from analysis.common.readers import site_python
+    runs = site_python(READ, [], "SEEDREAD", site="jeanzay", timeout=300, job=False)
+    os.makedirs(OUT, exist_ok=True)
+    json.dump(runs, open(RUNS, "w"))
+    print(f"collect: {len(runs)} run dirs -> {RUNS}")
+
+
+def seed_of(r):
+    """(kind, seed) of a run dir: ('s', 42..44) a seed of the best trial or a search trial (42), ('p', s) from the
+    seed-43 tree parent, as scratch_read.cells names them"""
+    m = re.match(r"_reruns?(4[34])b?$|_rerunp43s(4[234])$", r["suffix"])
+    if not r["suffix"]:
+        return "s", 42
+    if not m:
+        return None, None
+    return ("p", int(m[2])) if m[2] else ("s", int(m[1]))
+
+
+def load():
+    runs = json.load(open(RUNS))
+    for r in runs:
+        r["kind"], r["s"] = seed_of(r)
+    return runs
+
+
+def best_runs(runs):
+    """{(proc, arm, D): {seed: run}} of each cell's best trial and its seed reruns (scratch of a grid-ordered file:
+    its _perm search only, as scratch_read.cells), and the same from the seed-43 tree parent"""
+    import scratch_read as s
+    C, _ = s.cells("dir")
+    want = {v: k for k, sv in C.items() for v in sv.values()}
+    out = {}
+    for r in runs:
+        name = r["dir"].replace("/", "__")
+        if name in want:
+            out.setdefault(want[name], {})[r["s"]] = r
+    return out
+
+
+def _flat(v):
+    """The numbers of a data_stats value, flattened (strings and flags as themselves)"""
+    if isinstance(v, dict):
+        return [x for k in sorted(v) for x in _flat(v[k])]
+    if isinstance(v, (list, tuple)):
+        return [x for e in v for x in _flat(e)]
+    return [v]
+
+
+def same_stats(a, b, rtol=1e-6):
+    """Do two runs' target statistics agree on every key both hold (numbers within rtol, the rest equal)?"""
+    for k in set(a) & set(b):
+        x, y = _flat(a[k]), _flat(b[k])
+        if len(x) != len(y):
+            return False
+        for u, w in zip(x, y):
+            if isinstance(u, (int, float)) and isinstance(w, (int, float)) and not isinstance(u, bool):
+                if not np.isclose(u, w, rtol=rtol, atol=0):
+                    return False
+            elif u != w:
+                return False
+    return True
+
+
+def same_rows(runs):
+    """Every run of a cell (search trials and seed reruns alike) trains on the same rows: one data.seed and one
+    train_subsample per (proc, arm, D, file order, parent), target statistics equal to the first run's (same_stats),
+    and the train rows its preds_train read back all below D. Returns the number of cells checked and the failures."""
+    groups, bad = {}, []
+    for r in runs:
+        if r["kind"] is None:
+            continue
+        groups.setdefault((r["proc"], r["arm"], r["D"], r["perm"], r["parent"]), []).append(r)
+    for k, g in groups.items():
+        vals = {(r["data_seed"], r["train_subsample"]) for r in g}
+        st = all(same_stats(g[0]["stats"], r["stats"]) for r in g)
+        if len(vals) != 1 or not st or any(r["max_train_row"] is not None and r["max_train_row"] >= k[2] for r in g):
+            bad.append((k, sorted(vals, key=str), st, [r["max_train_row"] for r in g]))
+    return len(groups), bad
+
+
+def report():
+    import scratch_read as s
+    runs = load()
+    n, bad = same_rows(runs)
+    seeds = sorted({r["seed"] for r in runs if r["kind"]}, key=str)
+    print(f"ROWS cells (proc, arm, D, parent) checked: {n}; global seeds seen {seeds}; data.seed values "
+          f"{sorted({r['data_seed'] for r in runs})}; cells whose seeds differ in rows or target stats: {len(bad)}")
+    for b in bad:
+        print("  ROWS_DIFFER", b)
+    B = best_runs(runs)
+    C, P = s.cells()
+    for k, v in sorted(C.items()):
+        if len(v) < 3:
+            continue
+        y = np.array([v[sd] for sd in sorted(v)])
+        if y.max() / y.min() < 2:
+            continue
+        med = np.median(y)
+        out = max(sorted(v), key=lambda sd: abs(np.log(v[sd] / med)))
+        rs = B.get(k, {})
+        line = {"cell": k, "med_abs_ln": {sd: round(v[sd], 5) for sd in sorted(v)}, "outlier": out}
+        for sd, r in sorted(rs.items()):
+            c = np.array(r["val_curve"] or [np.nan])
+            line[sd] = {"best_val": r["val_loss"], "best_step": r["best_step"], "steps": r["iterations"],
+                        "last_over_best": float(c[-1] - np.nanmin(c)), "q": [round(x, 5) for x in r["q_abs_ln"][:4]]}
+        if len(rs) == 3:   # do the seeds rank the same on the validation set (the search objective) as on test?
+            line["order_test"] = sorted(v, key=v.get)
+            line["order_val"] = sorted(rs, key=lambda sd: rs[sd]["val_loss"])
+        print("WIDE " + json.dumps(line, default=str))
+    low = sum(1 for v in C.values() if len(v) == 3 and min(v, key=v.get) == 42)
+    print(f"SEED42_LOWEST {low} of {sum(1 for v in C.values() if len(v) == 3)} cells (chance 1/3)")
+
+
+def _curve(r):
+    return r["val_steps"], r["val_curve"]
+
+
+SHORT = {"scr": "scratch", "ftT": "tree", "ftTLL": "tree+1L+2L"}   # panel tags; the caption spells out each arm
+SEED_STYLE = {42: ("seed 42", "blue", "o"), 43: ("seed 43", "vermillion", "s"), 44: ("seed 44", "green", "^")}
+VAL = r"$\langle (y-\mu)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}+\mathrm{BCE}_{\rm sign}$"
+
+
+def figs():
+    import scratch_read as s
+    runs = load()
+    B = best_runs(runs)
+    C, _ = s.cells()
+    os.makedirs(OUT, exist_ok=True)
+    lab = dict(s.PROC)
+    arm_lab = {a: st["label"] for a, st in s.ARMS.items()}
+    # (1) validation curves of every seed of each cell whose 3 seeds span a factor >= 2 in med|ln|
+    wide = [k for k, v in sorted(C.items()) if len(v) == 3 and max(v.values()) / min(v.values()) >= 2]
+    recs, panels = [], []
+    for i, k in enumerate(wide):
+        proc, arm, D = k
+        panels.append({"label": f"{lab[proc]}, {SHORT[arm]}, {D}"})
+        for sd, r in sorted(B.get(k, {}).items()):
+            for x, y in zip(*_curve(r)):
+                recs.append({"panel": i, "arm": f"s{sd}", "x": x, "y": y})
+    arms = {f"s{sd}": {"label": l, "color": c, "marker": None, "line": "-"} for sd, (l, c, m) in SEED_STYLE.items()}
+    spec = {"kind": "panels", "out": os.path.join(OUT, "wide_val_curves"), "records": recs, "arms": arms,
+            "panels": panels, "ncols": 2, "sharey": False, "xlabel": "training step", "ylabel": VAL,
+            "yscale": "symlog", "legend": "upper right", "panel_loc": "lower left"}
+    s._draw(spec, spec["out"])
+    print("WIDE_CELLS " + json.dumps([list(k) for k in wide]))
+    # (2) u u~ g g: every trial of both searches, lr against the search objective (left) and med|ln| (right)
+    import yaml
+    recs, panels = [], []
+    BLAB = ["$B_{\\min}$", "$4B_{\\min}$", "$16B_{\\min}$", "$64B_{\\min}$"]
+    Ds = [1000, 3162, 10000, 90000]
+    for i, D in enumerate(Ds):
+        panels += [{"label": f"$D_{{\\rm train}}={D}$", "ylabel": VAL},
+                   {"label": f"$D_{{\\rm train}}={D}$", "ylabel": s.YLAB["med_abs_ln"]}]
+        for arm in ("scr", "ftT"):
+            sp = {x["name"]: x for x in yaml.safe_load(open(os.path.join(
+                ROOT, "sweep", f"sweep_config_ho2_{arm}_uugg_n{D}.yaml")))["search_space"]}
+            ch = [int(c) for c in sp["training.batchsize"]["choices"]]
+            for r in runs:
+                if r["proc"] == "uugg" and r["D"] == D and r["arm"] == arm and not r["suffix"]:
+                    k = ch.index(int(r["batch"]))
+                    recs.append({"panel": 2 * i, "arm": f"{arm}_b{k}", "x": float(r["lr"]), "y": r["val_loss"]})
+                    recs.append({"panel": 2 * i + 1, "arm": f"{arm}_b{k}", "x": float(r["lr"]), "y": r["q_abs_ln"][1]})
+            print("WINDOW " + json.dumps({"D": D, "arm": arm, "lr": [sp["training.lr"]["low"], sp["training.lr"]["high"]],
+                                          "batch": ch}))
+    short = {"scr": "scratch", "ftT": "tree parent"}
+    arms = {f"{a}_b{k}": {"label": f"{short[a]}, $B={BLAB[k][1:-1]}$", "color": s.ARMS[a]["color"],
+                          "marker": "osD^"[k], "line": "", "open": a == "scr"}
+            for a in ("scr", "ftT") for k in range(4)}
+    arms = {k: v for k, v in arms.items() if any(r["arm"] == k for r in recs)}
+    spec = {"kind": "panels", "out": os.path.join(OUT, "uugg_trials_lr"), "records": recs, "arms": arms,
+            "panels": panels, "ncols": 2, "sharey": False, "xscale": "log", "yscale": "linear",
+            "xlabel": r"$\eta$", "legend": "upper left", "panel_loc": "lower right"}
+    s._draw(spec, spec["out"])
+    # (3) u u~ g g: validation curves of the best trial's seeds, scratch beside the tree-parent fine-tune
+    recs, panels = [], []
+    for i, D in enumerate([3162, 10000, 90000]):
+        for j, arm in enumerate(("scr", "ftT")):
+            panels.append({"label": f"{arm_lab[arm]}, $D_{{\\rm train}}={D}$"})
+            for sd, r in sorted(B.get(("uugg", arm, D), {}).items()):
+                for x, y in zip(*_curve(r)):
+                    recs.append({"panel": 2 * i + j, "arm": f"s{sd}", "x": x, "y": y})
+    arms = {f"s{sd}": {"label": l, "color": c, "marker": None, "line": "-"} for sd, (l, c, m) in SEED_STYLE.items()}
+    spec = {"kind": "panels", "out": os.path.join(OUT, "uugg_val_curves"), "records": recs, "arms": arms,
+            "panels": panels, "ncols": 2, "sharey": False, "xlabel": "training step", "ylabel": VAL,
+            "yscale": "symlog", "legend": "upper right", "panel_loc": "lower left"}
+    s._draw(spec, spec["out"])
+
+
+if __name__ == "__main__":
+    {"collect": collect, "report": report, "figs": figs}[sys.argv[1]]()

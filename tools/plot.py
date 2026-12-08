@@ -287,7 +287,7 @@ def panels(ps, spec, recs):
     fig, axs = ps.figure(ncols=nc, nrows=nr, sharey=share)
     axs = np.atleast_1d(axs).ravel()
     spare = axs[len(P)] if len(axs) > len(P) and share and not each else None   # the spare box holds the legend alone
-    for ax in axs[len(P) + 1:]:
+    for ax in axs[len(P) + (spare is not None):]:   # the spare box kept only when it holds the legend
         fig.delaxes(ax)
     axs = axs[:len(P)]
     # one row of standard boxes is wider than the page: shown scaled down, as the 3x4 grids (Joaquin 2026-11-17);
