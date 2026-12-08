@@ -446,10 +446,61 @@ def plot(step):
                   "m2_step12_shat10_vb")
 
 
+TRUTHCHECK = r'''
+import glob, json, os, sys
+import numpy as np
+out = {}
+for arg in sys.argv[1:]:
+    t, probe = arg.split("@")
+    f = next((g for g in (os.path.join(os.environ["SCRATCH"], "zz_delta", t + x, "preds_test.npz") for x in ("", "_r1"))
+              if os.path.exists(g)), None)
+    if f is None:
+        continue
+    z = np.load(f)
+    tr, pr, row = z["raw_truth"].ravel(), z["raw_pred"].ravel(), z["pool_row"].ravel()
+    off = z["offset"].ravel().astype(np.float64) if "offset" in z.files else np.zeros(len(tr))
+    rec = {"pool": None, "dtype_truth": str(tr.dtype), "dtype_pred": str(pr.dtype), "n": int(len(tr))}
+    for p in sorted(glob.glob(os.path.join(os.environ["DATA_DIR"], "**", probe + "_*test*amplitudes.npy"), recursive=True)):
+        a = np.load(p, mmap_mode="r")
+        bp = p[:-4] + ".born.npy"
+        if a.shape[0] <= row.max() or not os.path.exists(bp):
+            continue
+        vb = np.asarray(a[row, -1], np.float64) / np.load(bp)[row].astype(np.float64)
+        d = np.abs(tr.astype(np.float64) - vb) / np.abs(vb)
+        tsp = np.isclose(tr.astype(np.float64) - off, vb - off, rtol=1e-5, atol=0)   # transfer_read's T-space match
+        if tsp.mean() < 0.95:
+            continue
+        # the prediction's own float storage: one ulp of the stored raw V/B over |V/B|
+        up = np.spacing(np.abs(pr)).astype(np.float64) / np.abs(vb)
+        rec.update(pool=os.path.basename(p), n_off_1e4=int((d > 1e-4).sum()), n_off_1e4_tmatched=int(((d > 1e-4) & tsp).sum()),
+                   rel_med=float(np.median(d)), rel_max=float(d.max()), n_pred_ulp_1e4=int((up > 1e-4).sum()),
+                   off_over_vb_med=float(np.median(np.abs(off) / np.abs(vb))))
+        break
+    out[t] = rec
+print("TRUTHCHECK " + json.dumps(out))
+'''
+
+
+def truthcheck(step):
+    """Offset arms (data.target_loop_subtract) only: each run's saved raw truth (preds_test.npz) against the pool's exact
+    V/B per event, |raw - V/B|/|V/B| > 1e-4 counted (n_off_1e4; _tmatched: among rows transfer_read matches in T space,
+    i.e. not the abslog floor), and the stored prediction's own float ulp over |V/B| above 1e-4 (n_pred_ulp_1e4).
+    CC CPU job (site_python): call again once it has ended. -> data/truthcheck_step<N>.json"""
+    from common.readers import site_python
+    st = STEPS[step]
+    args = [f"{tag(step, a, p, k, s)}@{p}" for p in st["procs"] for a in st["arms"] if a != "vb" for k in KS for s in SEEDS]
+    got = site_python(TRUTHCHECK, args, "TRUTHCHECK", site=os.environ.get("LTR_SITE", "ccin2p3"))
+    res = {"src": f"analysis/loop_r/matched.py truthcheck --step {step}", "asked": len(args), "runs": got}
+    json.dump(res, open(os.path.join(HERE, "data", f"truthcheck_step{step}.json"), "w"), indent=1)
+    tot = sum(r.get("n_off_1e4", 0) for r in got.values())
+    print(f"step {step}: {len(got)} of {len(args)} runs found, {sum(r['pool'] is not None for r in got.values())} matched "
+          f"a pool; events off by > 1e-4: {tot}; runs with any: {sum(r.get('n_off_1e4', 0) > 0 for r in got.values())}")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=("collect", "read", "plot"))
+    ap.add_argument("what", choices=("collect", "read", "plot", "truthcheck"))
     ap.add_argument("--step", choices=STEPS, required=True)
     a = ap.parse_args()
     KS, SEEDS = STEPS[a.step].get("ks", KS), STEPS[a.step].get("seeds", SEEDS)   # module globals: Part C's d4-d6, seed 42
-    {"collect": collect, "read": read, "plot": plot}[a.what](a.step)
+    {"collect": collect, "read": read, "plot": plot, "truthcheck": truthcheck}[a.what](a.step)
