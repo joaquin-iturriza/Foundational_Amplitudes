@@ -84474,6 +84474,22 @@ entries:
       1.03 within. Outcome: the new parent transfers beyond scratch at 10^2.5 (and marginally at 10^3) at the L22 fine-tune''s
       HPs; nowhere worse than both arms, so no search follows. Caveat: parents differ in TF32 too (step 31). Figure figs_uuddg/uuddg_srchddg_curve
       handed back.'
+  - at: '2026-12-08T15:08:55+00:00'
+    text: '2026-12-08 ~17:15 CET (owner a9ab219c4534a3fb0), step 31 attempt 2. The design was revised at 14:46 UTC on four
+      points. (a) Time per GPU model. (b) Jean Zay quota, read with lfs quota on project 20305284: 211G of 5T, 475299 of 500000
+      inodes. (c) The composed config against L22''s config.yaml (scratchpad compose31.out): the only setting changes are
+      allow_tf32, the seed (_s43 only), require_audit and diagram_skip_loop_lines false, which is L22''s behaviour; keys added
+      after L22 sit at their off values. (d) The outcome branches. The reviewer''s FIX said the prior missed sec:tf32-a100
+      and that TF32 is confounded with the GPU model: L22 trained on an A100 with TF32 on (FA-jeanzay-8618318d), L22ddg on
+      a V100 (FA-jeanzay-70195895). That FIX is recorded as a dead end, and attempt 2 (14:53) PASSED. Submitted on Jean Zay
+      (site pick: jeanzay, V100 partition), low priority --nice=100000, --time=06:00:00, chained afterok on the CPU check
+      FA-jeanzay-e98d5276 (slurm 1493150). --allow-stale runs them at the Jean Zay checkout ebb9184c99, which contains 3eba69d00
+      and has no run-path diff to trunk. Runs: FA-jeanzay-3851f6e0 (sweep/sweep_config_ltu_pre_vb_L22tf32off.yaml @3eba69d00,
+      slurm 1494787) and FA-jeanzay-48019c5a (sweep/sweep_config_ltu_pre_vb_L22tf32off_s43.yaml @3eba69d00, slurm 1494809),
+      both with --hp training.lr=0.00133 and --t-steps 64000. The 30 fine-tunes are not submitted (scratchpad submit_ft31.sh,
+      arguments: the two parents'' slurm ids). site pick for 30 jobs marks Jean Zay AVOID because of a maintenance reservation
+      at 2026-12-09T12:00 and allots CC instead (~90 h, and no copy of the parents there). They go out when the parents end,
+      after a fresh pick.'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
