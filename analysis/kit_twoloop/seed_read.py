@@ -276,9 +276,11 @@ def figs():
     for i in range(len(Ds)):
         panels[2 * i + 1]["yticks"] = _logticks([r["y"] for r in recs if r["panel"] == 2 * i + 1])
         xv = [r["x"] for r in recs if r["panel"] == 2 * i]
-        if np.log10(max(xv) / min(xv)) < 2:   # under two decades matplotlib labels every minor tick, overlapping
+        e = np.arange(np.ceil(np.log10(min(xv))), np.floor(np.log10(max(xv))) + 1)
+        if len(e) < 2:   # one decade tick inside: matplotlib labels every minor tick then, overlapping; 1 and 3 per decade
             panels[2 * i]["xticks"] = panels[2 * i + 1]["xticks"] = [
-                t for t in _logticks(xv) if round(t / 10 ** np.floor(np.log10(t))) in (1, 5)]
+                m * 10 ** k for k in range(int(e[0]) - 1, int(e[-1]) + 1) for m in (1, 3)
+                if min(xv) <= m * 10 ** k <= max(xv) * 3 / 2]
     short = {"scr": "scratch", "ftT": "tree parent"}
     # colour = arm, marker = batch: drawn per (arm, batch) without labels, named by key-only legend entries
     arms = {f"{a}_b{k}": {"label": None, "color": s.ARMS[a]["color"], "marker": "osD^"[k], "line": "",
