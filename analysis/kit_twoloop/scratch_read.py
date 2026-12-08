@@ -227,9 +227,12 @@ def transfer(key="med_abs_ln"):
     old = cells(key, f"{OLD}/*.jsonl")[0] if glob.glob(os.path.join(OUT, OLD, "*.jsonl")) else {}
     fl = noise_floor(key=key)
     recs, reach, fs = [], {}, []
+    widen = key == "med_abs_ln"   # the MSE bars: the 3-seed range only, the seed-43-parent runs drawn as their own points (owner, 2026-12-08: a question to Joaquin)
     for (proc, arm, D), v in sorted(C.items()):
         y = np.array(list(v.values()))
         med, lo, hi, f = bar(C, P, proc, arm, D)
+        if not widen:
+            lo, hi = float(y.min()), float(y.max())
         if f != 1:
             fs.append(f)
         print("CELL " + json.dumps({"process": proc, "arm": arm, "D": D, "seeds": sorted(v), "median": med,
@@ -239,12 +242,18 @@ def transfer(key="med_abs_ln"):
         recs.append({"panel": [p for p, _ in PROC].index(proc), "arm": arm, "x": D, "y": med,
                      "yerr": [med - lo, hi - med]})
     print("FLOOR " + json.dumps({"floor": fl, "first_D_reaching": reach}))
+    if not widen:
+        recs += [{"panel": [p for p, _ in PROC].index(proc), "arm": "ftT_p43", "x": D, "y": u}
+                 for (proc, D), v in sorted(P.items()) for u in v.values()]
     above = [float(np.median(list(v.values()))) / fl for (p, _, _), v in C.items() if p == "gghh"]
     Dh = max(D for (p, _, D) in C if p == "gghh")
     above_top = [float(np.median(list(v.values()))) / fl for (p, _, D), v in C.items() if p == "gghh" and D == Dh]
     recs += [{"panel": 3, "arm": "floor", "x": D, "y": fl} for D in sorted({D for (p, _, D) in C if p == "gghh"})]
     arms = {a: dict(st, key=True) for a, st in ARMS.items() if any(r["arm"] == a for r in recs)}   # each arm's points joined, as the one-loop study's
     med = key == "med_abs_ln"
+    if not widen:
+        arms["ftT_p43"] = {"label": "fine-tuned, tree parent\npretrained with seed 43", "color": ARMS["ftT"]["color"],
+                           "marker": ARMS["ftT"]["marker"], "line": "", "open": True, "key": True}
     arms["floor"] = {"label": "MC error of the true values" if med else FLOOR_LABEL, "color": "grey", "marker": "",
                      "line": ":", "key": True}   # its formula in the caption; key: named in the legend of the q q~ panel
     name = FIGNAME[key]
@@ -260,7 +269,7 @@ def transfer(key="med_abs_ln"):
     assert all(len(v) == 1 for v in ns.values()), f"runs of one target scored different event counts: {ns}"
     seeds = sorted({sd for v in C.values() for sd in v})
     facts = {"n": {p: v[0] for p, v in ns.items()}, "D": {p: sorted({D for (q, _, D) in C if q == p}) for p in STEM},
-             "steps": steps_by_D(C)[0], "trials": steps_by_D(C)[1], "seeds": seeds, "factor": [min(fs), max(fs)],
+             "steps": steps_by_D(C)[0], "trials": steps_by_D(C)[1], "seeds": seeds, "factor": [min(fs), max(fs)], "widen": widen,
              "key": key, "above": [min(above), max(above)],
              "above_top": [min(above_top), max(above_top)], "Dh": Dh, "floor": fl, "moved": moved(C, old)}
     spec["facts"] = facts   # read back by pairs() (the per-process figures of both measures)
@@ -360,16 +369,22 @@ def caption_transfer(f):
             f"training events, for the four KIT two-loop targets: {tg}. |M|^2 here is the trained two-loop target V, "
             f"KIT's ratio times its Born, so the measure is the same on the ratio r = V/Born.{lay} Each point is the median over "
             f"seeds {', '.join(map(str, sd))} of the {f['trials']}-trial search's best hyperparameters, each arm's points joined by "
-            f"a line; bars span the smallest to the largest seed, and for the fine-tuned arms they are widened by the "
+            f"a line; bars span the smallest to the largest seed" + (f", and for the fine-tuned arms they are widened by the "
             f"parent-seed factor (the tree-parent arm's 3-seed median from a seed-43 parent over that from the seed-42 "
-            f"parent, {f['factor'][0]:.1f} to {f['factor'][1]:.1f}). Training steps per D_train ({st}), so compute "
+            f"parent, {f['factor'][0]:.1f} to {f['factor'][1]:.1f})" if f.get("widen", True) else
+            "; open squares \"fine-tuned, tree parent pretrained with seed 43\" = the tree-parent arm's three seeds "
+            "fine-tuned from a tree parent pretrained with seed 43 instead of 42 (the filled tree-parent points use the "
+            "parent pretrained with seed 42), each run drawn") + f". Training steps per D_train ({st}), so compute "
             f"differs between D_train values. "
             f"{legend_text()} {fl}, epsilon_i the relative MC error KIT quotes for test point i and z_i a standard "
             f"normal draw, the error a perfect model would show against KIT's noisy values. In g g -> H H, at the largest "
             f"D_train = {f['Dh']} every arm sits {span(*f['above_top'])} times above that "
             f"line ({span(*f['above'])} times over all D_train): KIT's Monte Carlo uncertainty on "
             f"the true values alone produces most of that error, so no arm can improve much there."
-            + f" {CHANGE}{moved_text(f.get('moved', {}))}")
+            + (f" {CHANGE}{moved_text(f.get('moved', {}))}" if f.get("widen", True) else
+               " Changed points: no plotted median moved; the fine-tuned arms' bars now span the three seeds only "
+               f"(before: widened on both ends by the parent-seed factor, {f['factor'][0]:.1f} to {f['factor'][1]:.1f}); "
+               "new open squares \"fine-tuned, tree parent pretrained with seed 43\"."))
 
 
 PEREV = r"""
