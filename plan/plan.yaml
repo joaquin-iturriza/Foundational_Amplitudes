@@ -100118,9 +100118,9 @@ entries:
       by: a82eac7c7caa64371
     - text: 'Diagram files read: data/diagrams/dc_<p>.diagrams.json (FG_DIAGRAMS_DIR overrides); on CC they exist for dc_ddx_zzz,
         dc_ddx_zz, dc_ddx_zh, dc_ddx_zzh (site run ls, 2026-12-08)'
-      src: backups/suprio_requests/2026-12-08_target_fg.py:56
-      cited: ''
-      at: '2026-12-08T16:34:24+00:00'
+      src: backups/suprio_requests/2026-12-08_target_fg.py:58
+      cited: DIAGRAMS = os.environ.get("FG_DIAGRAMS_DIR", os.path.join(HERE, "data", "diagrams"))
+      at: '2026-12-08T16:35:07+00:00'
       by: a82eac7c7caa64371
     - text: Suprio trains on the LLM catalogue's own events (data.require_audit false), not our regenerated dc_ pools
       src: backups/suprio_requests/branch_c/SETUP_C.md:42
