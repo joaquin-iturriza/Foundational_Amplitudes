@@ -93681,6 +93681,15 @@ entries:
     deferred:
       why: 'delivered: four example figures and the message on axis, last bin and related copies this turn'
       at: '2026-12-08T14:07:49+00:00'
+  - at: '2026-12-08T14:28:43+00:00'
+    text: '2026-12-08: part 1 for Joaquin''s ''what exactly are you doing'' (14:16): figs mimic_edge_bin_dc_ddx_zzz and mimic_binning_dc_ddx_zzz
+      (mimic_measure.py anatomy @a975fdd79, per-event data CC CPU job 66333749, data/mimic_anatomy_dc_ddx_zzz.json). First
+      ln t_min bin of d d~ -> ZZZ (500 events, ln t_min < -4.21, open below): its events at mean -4.78, u d~ -> W+ZZ''s 2055
+      at -5.65 (67 below d d~ -> ZZZ''s lowest); f slope -2.07 / -1.88 per unit ln t_min; plain 20-bin offset to truth +1.66,
+      reweighted +0.10, 100 bins of u d~ -> W+ZZ''s own events pass through the reweighted point. Reweighting now matched():
+      3 equal-population slices per bin, slope-corrected, P events outside the probe''s range dropped (simulated worst-bin
+      offset 0.00 for linear f vs 0.27 plain 3 slices, 0.04 plain 10 slices; on d d~ -> ZZZ first bin 1.42 vs 1.41 with 10
+      slices).'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
     '4': '2026-12-07T19:34:40+00:00'
