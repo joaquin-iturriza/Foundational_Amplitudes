@@ -11,8 +11,14 @@ Seeds of a cell: 42 (the search's trial) plus the seed of every seed-rerun dir o
 dirs, e.g. _rerunshort_s<seed> or _rerunT<steps>s<seed>, belong to other studies). Hours per run: the median
 est_gpu_hours the registry holds for the cell's earlier jobs; wall limit 1.5x + 6 min.
 
-    python sweep/submit_fixed_batch.py --list [--study two-loop|one-loop]      # cells, runs, GPU-h per site
-    python sweep/submit_fixed_batch.py --study S jeanzay:N ccin2p3:M [--dry-run] [--skip <an earlier output>]
+Arms (plan kit_twoloop_data step 23): F = the kept trial at B2 (cells whose kept batch differs), tag fb; K = the kept
+trial as it ran (every cell; the matched control on the same per-seed draw, D908), tag kb; M = K with the checkpoint
+picked on the mu MSE (training.heterosc_select=mu_mse, D913; two-loop cells only), tag km. Hours per run: the median
+running time (registry running_seen to finished) of the search's trials at the arm's batch; a batch the search never
+ran takes the longest trial of the search at a batch at least as large, else the search's longest trial.
+
+    python sweep/submit_fixed_batch.py --list [--study two-loop|one-loop]      # cells, runs, GPU-h per site and arm
+    python sweep/submit_fixed_batch.py --arm F|K|M --study S jeanzay:N ccin2p3:M [--dry-run] [--skip <an earlier output>]
 """
 import json
 import os
@@ -61,7 +67,27 @@ def hours(names):
     return est
 
 
+def run_hours():
+    """{run id: hours from running_seen to finished} of every finished FA run in the registry."""
+    c = sqlite3.connect(os.path.expanduser("~/.local/share/ccorch/runs.db"))
+    return {i: (f - r) / 3600 for i, r, f in c.execute("select id, running_seen, finished from runs where project='FA'")
+            if r and f and f > r}
+
+
+def batch_hours(obs, rh, B):
+    """Hours per run at batch B from the search's own trials (module docstring)."""
+    by = defaultdict(list)
+    for t in obs:
+        if t.get("rid") in rh:
+            by[int(float(t["hp"]["training.batchsize"]))].append(rh[t["rid"]])
+    if by.get(B):
+        return statistics.median(by[B])
+    big = [h for b, v in by.items() if b >= B for h in v]
+    return max(big or [h for v in by.values() for h in v] or [None])
+
+
 def cells():
+    rh = run_hours()
     R = json.load(open(os.path.join(ROOT, "analysis", "hp_defaults", "data", "batch_choice.json")))["searches"]
     est, seeds = hours([r["sweep"] for r in R]), site_seeds()
     out = []
@@ -74,14 +100,26 @@ def cells():
         out.append({"sweep": r["sweep"], "study": study(r["sweep"]), "B2": B2, "rerun": r["best_batch"] != B2,
                     "trial": f"runs/{r['sweep']}/trial_{kept['hp_idx']:04d}", "site": kept["site"],
                     "seeds": sorted(seeds[(r["sweep"], kept["hp_idx"])] | {("", 42)}),
-                    "hours": statistics.median(est[r["sweep"]]) if est[r["sweep"]] else None})
+                    "hours": statistics.median(est[r["sweep"]]) if est[r["sweep"]] else None,
+                    "h_kept": batch_hours(obs, rh, r["best_batch"]), "h_B2": batch_hours(obs, rh, B2)})
     return out
 
 
-def jobs(which):
+ARMS = {"F": "fb", "K": "kb", "M": "km"}
+
+
+def in_arm(c, arm):
+    return {"F": c["rerun"], "K": True, "M": c["study"] == "two-loop"}[arm]
+
+
+def arm_hours(c, arm):
+    return (c["h_B2"] if arm == "F" else c["h_kept"]) or c["hours"]
+
+
+def jobs(which, arm):
     for c in cells():
-        if c["rerun"] and c["study"] == which:
-            assert c["hours"], c["sweep"]
+        if in_arm(c, arm) and c["study"] == which:
+            assert arm_hours(c, arm), c["sweep"]
             for p, s in c["seeds"]:
                 yield c, p, s
 
@@ -91,17 +129,24 @@ def main():
     which = a[a.index("--study") + 1] if "--study" in a else None
     if "--list" in a:
         C = [c for c in cells() if which in (None, c["study"])]
-        agg = defaultdict(lambda: [0, 0, 0.0])
+        agg = defaultdict(lambda: [0, 0, 0.0, 0.0])
         for c in C:
-            k = (c["study"], c["site"])
-            agg[k][0] += c["rerun"]
-            agg[k][1] += len(c["seeds"]) * c["rerun"]
-            agg[k][2] += len(c["seeds"]) * c["rerun"] * (c["hours"] or 0)
-        print(f"{len(C)} searches, {sum(c['rerun'] for c in C)} to rerun, {sum(not c['rerun'] for c in C)} already at the batch")
-        for k, (n, r, h) in sorted(agg.items()):
-            print(f"  {k[0]:9s} {k[1]:9s} cells {n:4d} runs {r:4d} GPU-h {h:6.1f}")
-        print("  no hours:", [c["sweep"] for c in C if c["hours"] is None])
+            for arm in ARMS:
+                if in_arm(c, arm):
+                    k = (arm, c["study"], c["site"])
+                    h = arm_hours(c, arm) or 0
+                    agg[k][0] += 1
+                    agg[k][1] += len(c["seeds"])
+                    agg[k][2] += len(c["seeds"]) * h
+                    agg[k][3] = max(agg[k][3], h)
+        print(f"{len(C)} searches, {sum(c['rerun'] for c in C)} to rerun at B2, {sum(not c['rerun'] for c in C)} already at the batch")
+        for k, (n, r, h, mx) in sorted(agg.items()):
+            print(f"  arm {k[0]} {k[1]:9s} {k[2]:9s} cells {n:4d} runs {r:4d} GPU-h {h:6.1f} longest run {mx:5.2f} h")
+        print("  no measured hours:", [c["sweep"] for c in C if not (c["h_kept"] and c["h_B2"])])
+        if "--json" in a:
+            json.dump(C, open(a[a.index("--json") + 1], "w"), indent=0)
         return
+    arm = a[a.index("--arm") + 1]
     dry = "--dry-run" in a
     slots = defaultdict(int)
     for x in a:
@@ -110,25 +155,28 @@ def main():
     done = set()
     if "--skip" in a:
         done = set(re.findall(r"^(\S+ \S+): FA-", open(a[a.index("--skip") + 1]).read(), re.M))
-    todo = [j for j in jobs(which) if f"{j[0]['sweep']} {j[1]}s{j[2]}" not in done]
+    todo = [j for j in jobs(which, arm) if f"{j[0]['sweep']} {arm} {j[1]}s{j[2]}" not in done]
     need = Counter(c["site"] for c, _, _ in todo)
     assert all(slots[s] == n for s, n in need.items()) and set(slots) <= set(need), \
         f"allotment {dict(slots)} != the runs' home sites {dict(need)} (a trial reruns where its config lives)"
     for c, p, s in todo:
-        h = c["hours"]
+        h = arm_hours(c, arm)
+        what = {"F": "kept trial at the fixed batch (D904)", "K": "kept trial as run, per-run training draw (D908)",
+                "M": "kept trial, checkpoint on the mu MSE (D913)"}[arm]
         args = ["site", "submit", c["site"], "FA", "scripts/job_rerun_trial.sh", "--no-sync", "--allow-dirty",
                 "--allow-stale", "--item", "kit_twoloop_data",
-                "--note", f"{c['sweep']} kept trial at the fixed batch, {p}seed {s} (D904)",
+                "--note", f"{c['sweep']} arm {arm}: {what}, {p}s{s}",
                 "--hdr=--time=%02d:%02d:00" % divmod(round((h * 1.5 + 0.1) * 60), 60),
                 "--est-gpu-hours", "%.2f" % h, "--disk-gb", "0.1"]
         args += ["--allow-jeanzay"] if c["site"] == "jeanzay" else []
-        args += ["--", c["trial"], P43 if p else "-", f"fb{p}s{s}", f"training.batchsize={c['B2']}", f"seed={s}"]
+        args += ["--", c["trial"], P43 if p else "-", f"{ARMS[arm]}{p}s{s}", f"seed={s}"]
+        args += {"F": [f"training.batchsize={c['B2']}"], "K": [], "M": ["training.heterosc_select=mu_mse"]}[arm]
         if dry:
             print(" ".join(args))
             continue
         out = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout
         m = re.search(r"\brun\s+(FA-\S+)", out)
-        print(f"{c['sweep']} {p}s{s}: {m.group(1) if m else 'NO RUN ID: ' + out[-400:]}", flush=True)
+        print(f"{c['sweep']} {arm} {p}s{s}: {m.group(1) if m else 'NO RUN ID: ' + out[-400:]}", flush=True)
 
 
 if __name__ == "__main__":
