@@ -130,31 +130,39 @@ def events():
 
 
 def fig():
-    """Two panels on the validation events: (a) <Delta^2> per y_min decile, (b) <Delta^2> per decile of the trained
-    sigma_Delta against <Delta^2> = sigma_Delta^2; one arm per run, named by its peak lr (the only setting that differs)."""
+    """Three panels on the validation events, one arm per run named by its peak lr (the only setting that differs):
+    median |Delta| and <Delta^2> per y_min decile, and <Delta^2> per decile of the trained sigma_Delta against
+    <Delta^2> = sigma_Delta^2. The two runs whose search objective ended ~2e-7: warm, filled; the four ~1e-9: cool, open."""
     d = json.load(open(os.path.join(HERE, "data", "zng_split_events.json")))
-    cols = {"trial_2268": "vermillion", "trial_2256": "orange", "trial_2403": "blue", "trial_2300": "sky",
-            "trial_2319": "green", "trial_2192": "purple"}
+    sty = {"trial_2268": ("vermillion", "o", False), "trial_2256": ("orange", "s", False),
+           "trial_2403": ("blue", "o", True), "trial_2300": ("sky", "s", True),
+           "trial_2319": ("green", "^", True), "trial_2192": ("#332288", "D", True)}
     lr = {r["trial"]: r["lr_peak"] for r in json.load(open(OUT)).values()}
-    order = sorted(cols, key=lambda t: lr[t])   # by peak lr: the two high runs sit among the low ones
+    order = sorted(sty, key=lambda t: lr[t])   # by peak lr: the two high runs sit among the low ones
     arms, recs = {}, []
     for t in order:
         m, e = ("%.3e" % lr[t]).split("e")
-        arms[t] = {"label": r"$\eta_{\rm peak}=%s\times10^{%d}$" % (m, int(e)), "color": cols[t], "marker": "o"}
+        c, mk, op = sty[t]
+        arms[t] = {"label": r"$\eta_{\rm peak}=%s\times10^{%d}$" % (m, int(e)), "color": c, "marker": mk, "open": op}
         v = d[t]["val"]
-        recs += [{"panel": 0, "arm": t, "x": b["x"], "y": b["mse_ln"]} for b in v["ymin_bins"]]
-        recs += [{"panel": 1, "arm": t, "x": float(np.log10(b["x"])), "y": b["mse_ln"]} for b in v["sigma_bins"]]
-    xs = [r["x"] for r in recs if r["panel"] == 1]
-    arms["calib"] = {"label": r"$\langle\Delta^2\rangle=\sigma_\Delta^2$", "color": "grey", "marker": None, "line": "--",
-                     "key": True}
-    recs += [{"panel": 1, "arm": "calib", "x": x, "y": 10 ** (2 * x)} for x in np.linspace(min(xs), max(xs), 20)]
-    ylab = r"$\langle\Delta^2\rangle$, $\Delta=\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$"
+        recs += [{"panel": 0, "arm": t, "x": b["x"], "y": b["lnmed"]} for b in v["ymin_bins"]]
+        recs += [{"panel": 1, "arm": t, "x": b["x"], "y": b["mse_ln"]} for b in v["ymin_bins"]]
+        recs += [{"panel": 2, "arm": t, "x": float(np.log10(b["x"])), "y": b["mse_ln"]} for b in v["sigma_bins"]]
+    xs = [r["x"] for r in recs if r["panel"] == 2]
+    arms["calib"] = {"label": r"$\langle\Delta^2\rangle=\sigma_\Delta^2$", "color": "grey", "marker": None, "line": "--"}
+    recs += [{"panel": 2, "arm": "calib", "x": x, "y": 10 ** (2 * x)} for x in np.linspace(min(xs), max(xs), 20)]
+    D = r"\Delta=\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})"
+    lim = lambda i, up=1.0: [min(r["y"] for r in recs if r["panel"] == i) / 1.5,
+                             max(r["y"] for r in recs if r["panel"] == i) * 1.5 * up]
+    xy = r"$\log_{10}y_{\min}$, $y_{\min}=\min_{i<j}2|p_i\cdot p_j|/\hat s$"
     spec = {"kind": "panels", "out": "analysis/preproc_settle/figs/zng_split_anatomy", "records": recs, "arms": arms,
-            "sharey": False, "yscale": "log", "ylabel": ylab, "process": None, "legend_panel": 0, "legend": "upper left", "room": True, "legend_pt": "min", "ncols": 1,
-            "panels": [{"label": r"$q\bar q\to Zg$",
-                        "xlabel": r"$\log_{10}y_{\min}$, $y_{\min}=\min_{i<j}2|p_i\cdot p_j|/\hat s$"},
-                       {"label": r"$q\bar q\to Zg$", "ylabel": ylab,
-                        "xlabel": r"$\log_{10}\sigma_\Delta$"}]}
+            "sharey": False, "yscale": "log", "process": None, "legend_spare": True,
+            "ncols": 2,
+            "panels": [{"label": r"$q\bar q\to Zg$", "xlabel": xy, "ylabel": r"$\mathrm{med}\,|\Delta|$, $%s$" % D,
+                        "ylim": lim(0)},
+                       {"label": r"$q\bar q\to Zg$", "xlabel": xy, "ylabel": r"$\langle\Delta^2\rangle$", "ylim": lim(1)},
+                       {"label": r"$q\bar q\to Zg$", "xlabel": r"$\log_{10}\sigma_\Delta$",
+                        "ylabel": r"$\langle\Delta^2\rangle$", "ylim": lim(2)}]}
     path = os.path.join(HERE, "data", "zng_split_anatomy.spec.json")
     json.dump(spec, open(path, "w"), indent=1)
     os.system(f"{sys.executable} {os.path.join(ROOT, 'tools', 'plot.py')} {path}")
