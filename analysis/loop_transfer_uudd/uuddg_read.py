@@ -135,7 +135,8 @@ def read():
     # ratio num/den of 3-seed medians > 1: den is better; band: the larger of the two cells' seed max/min (design 00:32
     # outcomes (a) searched against fixed lr, (b) scratch against fine-tune)
     pairs = (("scrvb", "ftLvb"), ("scrvbsrch", "ftLvbsrch"), ("scrvb", "scrvbsrch"), ("ftLvb", "ftLvbsrch"),
-             ("scrvbsrch", "scrvbmse"), ("ftLvbsrch", "ftLvbmse"))   # D831: band = the NLL cell's 3-seed max/min
+             ("scrvbsrch", "scrvbmse"), ("ftLvbsrch", "ftLvbmse"),
+             ("scrvbpropsrch", "ftLvbpropsrch"))   # step 33: the repaired searches, rule (b); D831: band = the NLL cell's 3-seed max/min
     for k in KS:
         for na, da in pairs:
             s, f = cells.get(f"{na}/d{k}"), cells.get(f"{da}/d{k}")
@@ -168,7 +169,18 @@ def read():
     for k, v in comp.items():
         print(f"{k}: med|ln| ratio {v['ratio']:.3g}, band {v['band']:.3g}: {v['verdict']}")
     figures(z, cells, recs)
-    figures(z, cells, recs, ("scrvbsrch", "ftLvbsrch"), "_srch")
+    prop = ("scrvbpropsrch", "ftLvbpropsrch")
+    if all(f"{a}/d{k}" in cells and not cells[f"{a}/d{k}"]["incomplete"] for a in prop for k in KS):
+        # step 33: the repaired searches (masks 1/1) replace the sent _srch figures; the sent version kept as _v1
+        import glob, shutil
+        for f in glob.glob(os.path.join(FIG, "uuddg_srch_*")):
+            b, e = os.path.basename(f).split(".", 1)
+            v1 = os.path.join(FIG, f"{b}_v1.{e}")
+            if not b.endswith("_v1") and not os.path.exists(v1):
+                shutil.copy2(f, v1)
+        figures(z, cells, recs, prop, "_srch")
+    else:
+        figures(z, cells, recs, ("scrvbsrch", "ftLvbsrch"), "_srch")
     figures(z, cells, recs, ("scrvbsrch", "scrvbmse", "ftLvbsrch", "ftLvbmse"), "_mse")
     msesrch = ("scrvbsrch", "scrvbmsesrch", "ftLvbsrch", "ftLvbmsesrch")
     if any(f"{a}/d4" in cells for a in msesrch[1::2]):
