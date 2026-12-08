@@ -28679,6 +28679,10 @@ entries:
     28: 'u u~ g g limit-class breakdown figure for Joaquin to forward to Bakar himself (Joaquin 2026-12-08 ''yes''; we never
       contact Bakar): first-release data only (analysis/kit_benchmark/data/mc_ycut/, tools/kit_mc_madgraph.py ycutspecs ycut_classes),
       figure rules, caption a KIT reader understands with no internal labels, cold read, hand back at once'
+    29: 'Two-loop leak 140e31a0e part 1 rest: trace which agent wrote and pushed the KIT / BCF ratio (transcripts naming it:
+      subagents a258923e623dcb41a, ab7575d0b04948ba1, afbd2b156cfd10907, addb2549e8f369ea6, ad2409bc04669d3e7; not checked
+      which) and scan every ref''s whole history (code, comments, plan text, commit messages) for other two-loop values, ratios,
+      rounded values, locations only; the commit/push check is done (80018457d)'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -40131,6 +40135,11 @@ entries:
       if:
       - 'cold read passes: hand back to the main session for Joaquin'
       - 'cold read fails: redraw and re-read'
+    29:
+      feeds: Joaquin 2026-12-08 'Removed, and make absolutely 100% sure that nothing breaks'
+      if:
+      - 'no other hit: the rewrite removes only 140e31a0e''s line'
+      - 'other hits: each goes into the rewrite''s removal list'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
