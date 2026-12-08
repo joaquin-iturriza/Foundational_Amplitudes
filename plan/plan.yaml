@@ -100240,6 +100240,10 @@ entries:
       with the R preprocessing to compare
     said_at: 2026-12-08T18:16
     at: '2026-12-08T18:17:57+00:00'
+  - text: Could you do a quick, very quick pretraining on our catalog to see if and where it fails, along with another in
+      the same conditions with the R preprocessing to compare
+    said_at: 2026-12-08T18:16
+    at: '2026-12-08T21:43:08+00:00'
   owner:
     agent: a82eac7c7caa64371
     state: closed
