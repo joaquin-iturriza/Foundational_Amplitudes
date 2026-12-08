@@ -41777,6 +41777,13 @@ entries:
       from paper.tex line 19. t t~ fine-tune worse than scratch above 2 TeV (0.075-0.089 vs 0.046-0.058, ft_tt_sudakov_sqrts.data.json);
       u u~ -> d d~ g fine-tune median half of scratch only at D=1e4, inside the scratch seed spread. PDF /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/draft_1208_reviewed.pdf,
       diff /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/draft_1208_vs_zip.diff.'
+  - at: '2026-12-08T12:12:54+00:00'
+    text: '2026-12-08 step 6 done: Threshold-input subsection of Sec. loops rewritten (draft ~/drafts/fm_amplitudes_2026-12-08
+      commits 8944c15, 539bf51, 58cff05): why an input and not in U (cusp set by the diagrams holding the top pair, process-dependent,
+      no Born-and-kinematics closed form; m_t on no external leg, as the internal resonances of Sec. opt_inputs); result from
+      m13 data.json: threshold bins 340/350 GeV error 2.9x/1.9x lower, the only bins with disjoint seed ranges; whole-sample
+      median worse at 1e3 beyond seed range (7.5e-3 vs 2.7e-3), no better above; next step input only near threshold. Fresh
+      reviewer ab60b75e93ffa2391 FIX (5), FIX (1), PASS. PDF scratchpad draft_1208_threshold.pdf, 96 pp.'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
