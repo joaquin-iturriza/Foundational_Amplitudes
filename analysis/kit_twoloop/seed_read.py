@@ -241,7 +241,7 @@ def figs():
                                "open": True, "key": True} for k in range(4)})
     spec = {"kind": "panels", "out": os.path.join(OUT, "uugg_trials_lr"), "records": recs, "arms": arms,
             "panels": panels, "ncols": 2, "sharey": False, "xscale": "log", "yscale": "linear",
-            "xlabel": r"$\eta$", "legend": "upper right", "legend_panel": 7, "panel_loc": "lower right", "room": True}
+            "xlabel": r"$\eta$", "legend": "center left", "legend_panel": 7, "panel_loc": "lower right"}
     s._draw(spec, spec["out"])
     # (3) u u~ g g: validation curves of the best trial's seeds, scratch beside the tree-parent fine-tune
     recs, panels = [], []
