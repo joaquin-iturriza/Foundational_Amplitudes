@@ -3824,6 +3824,17 @@ def ask_settled(ask, eid):
     return ""
 
 
+KIT_ASK = re.compile(r"(?=.*\b(KIT|two-?loop|benchmark)\b)(?=.*\b(public|publicly|confidential\w*|private|leak\w*)\b)", re.I | re.S)
+
+
+def ask_kit_public(ask):
+    """Why a question on whether KIT two-loop data, numbers, sizes or splits may be public is refused: D901/D903 settle it."""
+    ds = [d for d in ("D901", "D903") if (dd := decision(d)) and dd.get("in_force")]
+    if ds and KIT_ASK.search(ask):
+        return "%s forbid KIT two-loop numbers in any public file; nothing of them goes public: act on it, never ask" % "/".join(ds)
+    return ""
+
+
 NAMED_CAP = 100.0     # CLAUDE.md GPU budget: work a decision of his names goes ahead while it stays under 100 GPU-h
 
 
@@ -3912,7 +3923,7 @@ def cmd_ask(a):
     if a.holds_all is not None and len(a.holds_all.strip()) < HOLDS_ALL_MIN:
         sys.exit("plan: --holds-all must say why nothing else in the entry can move without the answer, in at least "
                  "%d characters (otherwise pass --blocks: only what needs the answer waits)" % HOLDS_ALL_MIN)
-    why = ask_settled(a.ask, a.id)
+    why = ask_settled(a.ask, a.id) or ask_kit_public(a.ask)
     if not why:
         d0, _ = load()
         e0 = entry(d0, a.id)
