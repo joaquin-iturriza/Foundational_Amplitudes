@@ -85,6 +85,9 @@ def test_scaling_fit():
     assert abs(r["beta"] - 0.5) < 1e-6 and abs(r["n_need"] - 4000 * 4) < 1e-3, r
     flat = {k: dict(v, resolution=0.2) for k, v in F.items()}
     assert M.scaling_fit({"F": flat})["n_need"] == float("inf")
+    # a barely falling spread far above a tiny gap overflowed a float power (stage A readout, 2026-12-08): inf
+    slow = {k: dict(v, resolution=0.2 * float(k) ** -0.001, gap=1e-6) for k, v in F.items()}
+    assert M.scaling_fit({"F": slow})["n_need"] == float("inf")
     s = M.scaling_summary({"p%d" % i: {"F": F} for i in range(5)} | {"q": {"F": {k: dict(v, resolution=float("inf"))
                                                                                  for k, v in F.items()}}})
     assert s["more_events_sharpen"] and s["not_fitted"] == ["q"] and s["n_fitted"] == 5, s

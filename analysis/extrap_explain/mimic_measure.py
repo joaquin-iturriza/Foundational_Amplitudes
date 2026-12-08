@@ -523,7 +523,10 @@ def scaling_fit(rec):
     # fixed-bin variant's spread against N (design review 2026-12-08, 2nd)
     ref = rec.get("compute", one)
     gap, sp, n1 = ref["gap"], ref["resolution"], one["n_fit_half"]
-    need = n1 * (sp / gap) ** (1 / beta) if beta > 0 and gap > 0 and np.isfinite(sp) else float("inf")
+    # in logs: a small beta overflows a float power (np.exp returns inf there)
+    with np.errstate(over="ignore"):
+        need = float(np.exp(np.log(n1) + np.log(sp / gap) / beta)) if beta > 0 and gap > 0 and np.isfinite(sp) \
+            else float("inf")
     return {"beta": beta, "beta_se": se, "n_need": float(need), "n1": n1,
             "resolved_F1": ref["P_true"] == ref["P_true_replicate"] and gap > sp}
 
