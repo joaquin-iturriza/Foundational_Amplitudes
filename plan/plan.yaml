@@ -95714,10 +95714,11 @@ entries:
     decision: D888
   owner:
     agent: a0fe6c754b9ba878b
-    state: working
+    state: stopped
     since: '2026-12-08T18:03:36+00:00'
     context: 41627
     context_at: '2026-12-08T18:17:38+00:00'
+    state_at: '2026-12-08T18:10:59.461000+00:00'
   step_why:
     2:
       feeds: which guards stop the failures without false refusals
@@ -95888,7 +95889,7 @@ entries:
     agent: a83bdba7a0fd1c45c
     state: working
     since: '2026-12-08T17:46:11+00:00'
-    state_at: '2026-12-08T17:46:11+00:00'
+    state_at: '2026-12-08T18:18:13.792000+00:00'
     context: 300737
     context_at: '2026-12-08T18:18:07+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
@@ -100241,9 +100242,9 @@ entries:
     at: '2026-12-08T18:17:57+00:00'
   owner:
     agent: a82eac7c7caa64371
-    state: stopped
+    state: working
     since: '2026-12-08T16:30:55+00:00'
-    state_at: '2026-12-08T17:04:53.121000+00:00'
+    state_at: '2026-12-08T18:18:06.275000+00:00'
     context: 261139
     context_at: '2026-12-08T17:12:57+00:00'
   setup:
