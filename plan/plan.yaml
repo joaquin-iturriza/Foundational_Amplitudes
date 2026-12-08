@@ -88192,6 +88192,32 @@ entries:
     cells: 'catalogue: v4, dan; embedding: qn, pid; width: large (replaces the small-width runs of steps 8/10 under D887);
       seed: 42, 43, 44'
     dropped_by: D887
+    fix_at: '2026-12-08T14:16:44+00:00'
+    fix: '(1) Common sense / nothing waits on unread work: the small-width lr-search driver is still alive locally (pid 2167036,
+      drive.py on sweep_config_catcase_{v4,dan}_{qn,pid}.yaml, --sites ccin2p3) with 11 trials in status retry (~8.7 GPU-h
+      each, ~96 GPU-h) that will requeue on CC and compete with the 12 large runs; under D887 (redone at the large width at
+      LLoCa''s lr) nothing reads that search. The design must stop it and withdraw or close steps 8/10 (or name the output
+      of it that a step still reads). (2) Separate probe and rate from another pool size: drop the 300-step job_step_profile.sh
+      catalog_case_slim_large job. It runs in memory on data.train_subsample=10000 per pool, not the batch''s memmap whole
+      pools, and the batch rule takes the rate from the GPU smoke when there is one. Run the D395 smoke at ~300 steps on the
+      exact chunks'' configs (sweep_config_catcase_<cell>_large.yaml, memmap, batch 8192) and read s/step from its Finished-training
+      line for the wall target and the GPU-h. (3) Layout and disk missing: the outcome says ''site pick''s width'' but names
+      no sites, --mem, CPUs, job script or --time. Jean Zay''s memmap stalls (step 9: 0.85 s/step at 60G) are unresolved,
+      so name the sites the 12 runs may go to (CC holds both memmap caches; lxplus only where its caches exist; Jean Zay only
+      after step 9''s fix) and the --mem from the small cells'' measured need on CC (40G). State the per-run wall at the smoke''s
+      rate x 134156 + ~0.5 h against each site''s wall cap, with the resume/chain plan if it exceeds one. Disk per run at
+      the large width (model plus optimizer state of 1.55M params, plots) x 12 plus the reads'' per-event predictions (~2
+      GB per the step-6 design) must fit CC /sps/lpnhe, 90 GB free read 2026-12-08. (4) Prior incomplete: it omits the only
+      runs at this width, the Z+ng searches of preproc_settle (D747/D749): best Z+4g lr LLoCa 7.157e-3 vs L-GATr slim at 52/104
+      6.908e-3, the one measurement that LLoCa''s best lr carries to the large slim (it supports D887). It also omits that
+      slim ran 1.4-1.8x LLoCa''s step time there (job_step_profile.sh zng_slim_speed); add that as the expected GPU-h range
+      (e.g. 12 x 134156 steps at that rate), so the >100 GPU-h ask to Joaquin can go out with the smoke rather than after
+      it. (5) lr across batch/steps: add one line that trial 1262 ran batch 16384 for 68224 steps and these cells run 8192
+      for 134156, with its lr used unscaled because D887 names it. Checks that hold: one change (width; lr fixed identically
+      in all four cells per D887; configs differ from the passed step-8 cells only in sweep_name and model, diff read); the
+      measure moves (existing_cross seen-by-ours-only 0.54 vs 0.13; interp_read.json relabels QN 0.835 vs PDG ids 0.933, D
+      +0.17 [0.10, 0.24], read); 3 seeds like the siblings (D633), and the bar is the 3-seed spread measured by this batch;
+      HETEROSC; settled inputs and target R; smoke justified by D734 (GPU memory at the new width).'
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
