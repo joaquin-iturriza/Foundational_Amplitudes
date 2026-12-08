@@ -64316,10 +64316,6 @@ entries:
       are observed stop the Z+4g driver, extend sweeps_local/zng4_lloca_lr_defaults to [4.937e-4, 4.937e-2] and zng4_slim_lr_defaults
       to [2.385e-4, 2.385e-2] (sweep/extend_sweep.py --n-new 500), edit both configs'' search_space and n_trials 16, commit,
       plan target zng4_lr_widen --wall 24 --jobs 6, restart drive.py with --n-trials 16 --wave-sizes 3,3,2,3,3,2'
-    32: 'Read the one-decade-up slim Z+4g extension (driver detach zng4_slim_lr_up, sweeps_local/zng4_slim_lr_defaults, config
-      @86626f581, design PASS 2026-12-07): classify MOVED (<1.43e-5) / BRACKETED (two trials above 2.27e-2 each >8.2e-5 or
-      diverged) / FLAT; score the lowest-val trial (zng_collab_prelim.py collect), redraw zng_lr_search, zng_lr_curves_slim,
-      zng_collab_lnratio_prelim and send'
     33: 'Joaquin 2026-12-07: "What is being searched in those z+ng plots? That is an absurd plot of performance vs lr, I have
       never seen anything like that, it''s not supposed to look like that". Answer what is searched (training.lr only, single
       fidelity 2e5 steps, seed 42, val mu-MSE at the best checkpoint) and find why trials at nearly equal lr and the same
@@ -64902,11 +64898,6 @@ entries:
       if:
       - 'bracketed: the Z+4g best is final, scored and redrawn'
       - 'best on a new edge: extend one more decade there (designed then)'
-    32:
-      feeds: 'LLoCa against L-GATr slim on Z+ng at searched lr (D672 b, D792): the slim Z+4g point'
-      if:
-      - 'BRACKETED or FLAT: slim Z+4g best final, set redrawn'
-      - 'MOVED to the new top edge: next decade designed'
     33:
       feeds: whether the Z+ng lr searches and the LLoCa vs slim comparison (D672 b, D792) can be read at one seed
       if:
@@ -75110,7 +75101,6 @@ entries:
       from zng4_lr_widen)'
     '30': 'the end of detach zng4_lr_widen2 (its DONE event): both Z+4g searches at 16 trials (relaunched 2026-12-05 20:57
       from zng4_lr_widen)'
-    '32': driver detach zng4_slim_lr_up (8 trials of zng4_slim_lr_defaults, waves 3,3,2)
     '33': a fresh owner (this owner closed near its context limit, 2026-12-07; the main session relaunches)
     '35': the design reviewer (arm B revised design, config @30be04837)
   handoff:
