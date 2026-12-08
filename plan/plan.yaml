@@ -39492,6 +39492,31 @@ entries:
       HETEROSC, parent stats (D746), rate 0.56 s/step from cd779dea at batch 16384 float64, disk 160 MB vs 97 GB free. Check
       5 terms: final_slimB_vb, kit_final_ttvirt_vb, ''V/B protocol B'', ''protocol B V/B'' in results.tex and plan.yaml; V/B,
       one loop, protocol B in site decisions: no V/B protocol-B run exists.'
+  - at: '2026-12-08T16:47:00+00:00'
+    question: 'D903 launch-path check (D395/D734): after dc44482be the ho2 recipes state the two-loop pools'' val and test
+      sizes symbolically (n_val: rest, n_test: atmost:1000 / all) and experiment.init_data resolves them from the private
+      h5 through tools/kit_hardps.resolve_sizes. Does a ho2 recipe still compose, load, build the model and run forward and
+      backward on a site? One CPU job, no GPU, no training result read.'
+    prior: 'Searched plan show kit_benchmark (hand-off 2026-12-08: ''a site CPU composition check of a ho2 recipe'' listed
+      as next, not run), plan show kit_twoloop_data, site decisions D903/D905: no composition check of the symbolic sizes
+      exists. Local test tests/test_kit_hardps.py checks resolve_sizes on a synthetic h5 (passes at dc44482be); the real files
+      exist only on the sites.'
+    measure: The job's exit code and its SMOKE/RUN_DONE lines (scripts/job_config_smoke.sh); in the log, the four kit_ho_*
+      pools of recipes/ho2_TLL_ggtt.yaml loaded with integer sizes (no traceback from resolve_sizes or int()).
+    check: 'The path moves with the change: before dc44482be the recipe held integers and resolve_sizes was never called;
+      after it every kit_ho_* entry of ho2_TLL_ggtt carries n_val: rest and n_test: atmost:1000, so init_data calls resolve_sizes
+      (experiment.py, the D903 hunk) and opens the h5; a wrong key or a missing h5 path raises there. Seen locally on the
+      synthetic h5: resolve_sizes(name, 100, ''rest'', ''all'') == (100, 20, 40) (tests/test_kit_hardps.py).'
+    fixed: 'sweep/sweep_config_ho2_pre_TLL_ggtt.yaml (recipe recipes/ho2_TLL_ggtt.yaml at dc44482be, site at 901f1829ff),
+      scripts/job_config_smoke_cpu.sh defaults: 2 steps, data.train_subsample=2000 data.eval_subsample=2000, batch 64, CPU
+      htc 4 CPUs 16 GB, 1 h limit (target 0.3 h: load of the recipe''s pools plus 2 steps and one validation on CPU).'
+    control: 'None needed: a pass/fail launch-path check; the same recipe composed with integers before dc44482be (the ho2_pre_TLL_ggtt
+      parent ran).'
+    seeds: One, the config's (42); a launch-path check, D395.
+    outcome: 'Pass: rc 0 with RUN_DONE: the symbolic sizes resolve on the site and the ho2 runs keep their launch path. Fail:
+      the traceback names the line; fix resolve_sizes or the recipe and rerun the check before any ho2 run.'
+    sources: the check itself <- CLAUDE.md launch-path rule (D395, D734) and D903 (sizes out of git); time limit <- job_config_smoke_cpu.sh's
+      own 1 h; no GPU, no budget
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
