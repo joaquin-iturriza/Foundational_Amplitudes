@@ -42698,10 +42698,10 @@ entries:
         them is redone under a _perm name (the TLL parents and the scratch cells of these targets) PERM = {"ggtt", "qqtt",
         "gghh"} # the targets with a nonzero two-loop U (loop_factor.u2_*; g g -> H H has none): plan kit_twoloop_data step
         12 U2_TARGETS = {"uugg", "ggtt", "qqtt"}   def pre(parent): """A parent''s checkpoint: the _perm parents'' first run,
-        the others'' _r1 (they reran into it after the 2026-12-05 file-quota crash, run_trial.py:586-600).""" return PRE %
-        (parent, "trial_0000" if parent.endswith("_perm") else "trial_0000_r1")  # tag: (dataset, a nominal sqrts window (its
-        catalog Born''s: names the pool only, the loader reads rows by index; # the file''s own range stays out of git, D809),
-        bulk_train, val = its last n, bulk_test, D grid) TARGETS = { <the four two-loop targets; their file sizes removed,
+        the others'' _r1 (they reran into it after the 2026-12-05 file-quota crash, run_trial.py''s retry).""" return PRE
+        % (parent, "trial_0000" if parent.endswith("_perm") else "trial_0000_r1")  # tag: (dataset, a nominal sqrts window
+        (its catalog Born''s: names the pool only, the loader reads rows by index; # the file''s own range stays out of git,
+        D809), bulk_train, val = its last n, bulk_test, D grid) TARGETS = { <the four two-loop targets; their file sizes removed,
         D903> } TREES_ADD = ["  - {name: ee_uug, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}", "  - {name:
         ee_uugg, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}", "  - {name: v4_gg_hh_loop, sqrts: [250,
         6000], n_train: 50000, n_val: 5000, n_test: 5000}"]   # g g -> H H LO (catalog_v4; no v3 pool exists on any site)
