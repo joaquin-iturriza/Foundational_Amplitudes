@@ -39,7 +39,8 @@ P = "uubar_ddbarg_qcdborn_nlo"
 KS = (4, 5, 6, 7, 8)
 ARMS = ("scrvb", "ftLvb", "scrvbsrch", "ftLvbsrch", "scrvbmse", "ftLvbmse", "scrvbmsesrch", "ftLvbmsesrch",
         "scrvbpropsrch", "ftLvbpropsrch",   # step 32: the D820 searches rerun with the propagator input (masks 1/1)
-        "ftLddgvbmsesrch")   # step 40 (D844): the D837 MSE search fine-tuned from ltu_pre_vb_L22ddg (L22 + e+e- -> d d~ g)
+        "ftLddgvbmsesrch",   # step 40 (D844): the D837 MSE search fine-tuned from ltu_pre_vb_L22ddg (L22 + e+e- -> d d~ g)
+        "ftLddgvbpropsrch")   # plan step 32 (2026-12-08): the ftLvbpropsrch NLL search fine-tuned from ltu_pre_vb_L22ddg
 
 
 def widened(sw):
@@ -58,7 +59,8 @@ NAME = {"scrvb": r"scratch, $V/B$", "ftLvb": "one-loop $2\\to2$\npretrained, $V/
         "scrvbmse": r"scratch, MSE, then $\sigma$", "ftLvbmse": r"pretrained, MSE, then $\sigma$",
         "scrvbmsesrch": r"scratch, MSE, searched", "ftLvbmsesrch": r"pretrained, MSE, searched",
         "scrvbpropsrch": r"scratch, $\eta$, $B$ searched", "ftLvbpropsrch": r"pretrained, $\eta$, $B$ searched",
-        "ftLddgvbmsesrch": r"pretrained, MSE, searched, $+\,e^+e^-\to d\bar dg$"}
+        "ftLddgvbmsesrch": r"pretrained, MSE, searched, $+\,e^+e^-\to d\bar dg$",
+        "ftLddgvbpropsrch": r"pretrained, $\eta$, $B$ searched, $+\,e^+e^-\to d\bar dg$"}
 NLL = {"scrvbsrch": r"scratch, NLL$(\mu,\sigma)$", "ftLvbsrch": r"pretrained, NLL$(\mu,\sigma)$",
        "scrvbpropsrch": r"scratch, NLL$(\mu,\sigma)$", "ftLvbpropsrch": r"pretrained, NLL$(\mu,\sigma)$"}   # the D831 figures
 STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple", "marker": "P"},
@@ -68,7 +70,8 @@ STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple",
        "scrvbmsesrch": {"color": "blue", "marker": "o", "line": "--"},
        "ftLvbmsesrch": {"color": "green", "marker": "D", "line": "--"},
        "scrvbpropsrch": {"color": "orange", "marker": "s"}, "ftLvbpropsrch": {"color": "purple", "marker": "P"},
-       "ftLddgvbmsesrch": {"color": "purple", "marker": "s", "line": "--"}}
+       "ftLddgvbmsesrch": {"color": "purple", "marker": "s", "line": "--"},
+       "ftLddgvbpropsrch": {"color": "green", "marker": "D"}}
 REG = {"x_g": r"$E_g/\sqrt{\hat s}$", "dR_g": r"$\min\Delta R(g,q)$"}
 
 
@@ -160,7 +163,8 @@ def read():
     pairs = (("scrvb", "ftLvb"), ("scrvbsrch", "ftLvbsrch"), ("scrvb", "scrvbsrch"), ("ftLvb", "ftLvbsrch"),
              ("scrvbpropsrch", "scrvbmse"), ("ftLvbpropsrch", "ftLvbmse"),
              ("scrvbpropsrch", "ftLvbpropsrch"),
-             ("scrvbmsesrch", "ftLddgvbmsesrch"), ("ftLvbmsesrch", "ftLddgvbmsesrch"))   # step 40 outcome rule; step 33: the repaired searches, rule (b); D831: band = the NLL cell's 3-seed max/min
+             ("scrvbmsesrch", "ftLddgvbmsesrch"), ("ftLvbmsesrch", "ftLddgvbmsesrch"),
+             ("scrvbpropsrch", "ftLddgvbpropsrch"), ("ftLvbpropsrch", "ftLddgvbpropsrch"))   # step 40 outcome rule; step 33: the repaired searches, rule (b); D831: band = the NLL cell's 3-seed max/min
     for k in KS:
         for na, da in pairs:
             s, f = cells.get(f"{na}/d{k}"), cells.get(f"{da}/d{k}")
@@ -220,6 +224,9 @@ def read():
     ddg = ("scrvbmsesrch", "ftLvbmsesrch", "ftLddgvbmsesrch")   # step 40: the new parent beside scratch and L22
     if all(f"{a}/d{k}" in cells and not cells[f"{a}/d{k}"]["incomplete"] for a in ddg for k in (4, 5, 6)):
         figures(z, cells, {"metric": [r for r in recs["metric"] if r["x"] <= 10 ** 3.01]}, ddg, "_ddg")
+    sddg = prop + ("ftLddgvbpropsrch",)   # plan step 32: the sent from-scratch/fine-tuned figure with the new parent's arm
+    if all(f"{a}/d{k}" in cells and not cells[f"{a}/d{k}"]["incomplete"] for a in sddg for k in KS):
+        figures(z, cells, recs, sddg, "_srchddg")
 
 
 def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
@@ -236,6 +243,10 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
               "ylabel": T.YLAB}]
     if sfx == "_srch":   # the legend of the version sent (68c9ec9d0, set in its spec): kept, never relabelled
         specs[0]["arms"] = {a: dict(arms[a], label="from scratch" if a.startswith("scr") else "fine-tuned") for a in arms}
+    if sfx == "_srchddg":   # the _srch figure's arms and styles as sent; the fine-tuned arms named by their parent
+        lab = {"scrvbpropsrch": "from scratch", "ftLvbpropsrch": r"fine-tuned, one-loop $2\to2$",
+               "ftLddgvbpropsrch": r"fine-tuned, $+\,e^+e^-\to d\bar d g$"}
+        specs[0]["arms"] = {a: dict(arms[a], label=lab[a]) for a in arms}
     if sfx == "_ddg":   # step 40: the arms differ only in the parent (none, one-loop 2->2, + e+e- -> d d~ g)
         lab = {"scrvbmsesrch": "from scratch", "ftLvbmsesrch": r"one-loop $2\to2$ pretrained",
                "ftLddgvbmsesrch": r"$+\,e^+e^-\to d\bar d g$ pretrained"}
