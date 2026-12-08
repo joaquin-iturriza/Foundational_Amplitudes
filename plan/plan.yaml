@@ -100002,3 +100002,35 @@ entries:
   - decision: D854
     clause: within the GPU budget
     step: 14
+- id: fg_preproc
+  title: 'Suprio''s F_g target preprocessing: why some held-out processes (d d~ -> ZZZ) do poorly'
+  question: Suprio's F_g divides |M|^2 by a sum over unitary-gauge tree diagrams of couplings^2 x propagator denominators
+    (tools/target_fg.py in supriodubey/FM_Amp_branch_c); it does well on most processes but poorly on some held-out ones such
+    as d d~ -> ZZZ in Daniel's held-out set. Why? In particular, is the supervisor's reading right that the residual target
+    ln(|M|^2/F_g) is mostly the interference between diagrams, which is harder for some processes?
+  status: running
+  quotes:
+  - said_at: '2026-12-08T16:28:45.444000+00:00'
+    text: Here is the latest addition to the preprocessing, from suprio. It does quite well apparently in most cases, though
+      in a few cases with for example ZZZ in daniel's heldout it did poorly. Could you look into this preprocessing, and look
+      into why that might be the case?
+    decision: D910
+    covers:
+    - fg_preproc
+  decisions:
+  - D910
+  next: 'Save target_fg.py (fetched 2026-12-08, scratchpad/suprio/target_fg.py) under a gitignored path; from existing data
+    and no training first: per process, the spread and kinematic structure of T_g = ln(|M|^2/F_g) against T_R = ln(|M|^2/F_R),
+    against the number of diagrams and identical bosons; on d d~ -> ZZZ and its well-predicted relatives, a direct test of
+    the interference reading (the coherent/incoherent ratio |sum_d A_d|^2 / sum_d |A_d|^2 where the MG5 standalone gives per-diagram
+    amplitudes, or the closest proxy); get Suprio''s per-process errors (F_g against F_R) from his branch; figure of T_g and
+    T_R on ZZZ beside a well-predicted process'
+  done_when: null
+  notes_ref: null
+  match: FA-*-fgpre*
+  evidence:
+    runs: []
+    commit: null
+    paths: []
+  dead_ends: []
+  asks: []
