@@ -93350,6 +93350,10 @@ entries:
     text: 'Joaquin 2026-12-08 on mimic_match_v4_qn/pid (D2 against D2 scatter): ''I have no idea how to read the other figures
       you sent, this is incomprehensible''. The cold read passed it on legibility; a scatter of abstract shape distances does
       not show him what copying looks like. Next figures show distributions, not distances.'
+    deferred:
+      why: our own process note on his complaint, not a result; its content (redraw as distributions and a summary) was told
+        to him in the same turn
+      at: '2026-12-08T12:40:41+00:00'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
     '4': '2026-12-07T19:34:40+00:00'
