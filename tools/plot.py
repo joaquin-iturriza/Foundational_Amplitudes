@@ -564,23 +564,29 @@ def _grow_top(ps, ax, step=0.1):
 
 
 def bubble(ps, spec, recs):
-    """Markers whose area and colour carry two more quantities, panels stacked one per row (each with the same colour
-    bar beside it). Records {panel, x, y, s (area, pt^2), c (colour value; null: grey), open (true: a ring of colour
-    c or grey), marker?}; keys panels [{label}], xlabel, ylabel, xscale, yscale, xlim, ylim, xticks (+ xticklabels),
-    yticks, cbar {label, log, vmin, vmax}; legend keys [{label, s, open, marker?}] drawn grey in the first panel."""
+    """Markers whose area (and optionally colour) carry more quantities. Records {panel, x, y, s (area, pt^2), c
+    (colour value, with spec cbar), color (a plot_style.C name, without cbar; default grey), open (true: a ring),
+    marker?}; keys panels [{label}], ncols (default 1: panels stacked one per row; 2: a grid read across), xlabel,
+    ylabel, xscale, yscale, xlim, ylim, xticks (+ xticklabels), yticks, cbar {label, log, vmin, vmax} (optional: the
+    same colour bar beside each panel); legend keys [{label, s, open, marker?, color?}] in the first panel."""
     import matplotlib as mpl
     P = spec["panels"]
-    fig, axs = ps.figure(nrows=len(P))
+    nc = spec.get("ncols", 1)
+    fig, axs = ps.figure(ncols=nc, nrows=-(-len(P) // nc))
     axs = np.atleast_1d(axs).ravel()
-    cb = spec.get("cbar") or {}
-    vals = [d["c"] for d in recs if d.get("c") is not None]
-    norm = (mpl.colors.LogNorm if cb.get("log") else mpl.colors.Normalize)(cb.get("vmin", min(vals)), cb.get("vmax", max(vals)))
-    cmap = mpl.colormaps["viridis"]
+    for ax in axs[len(P):]:
+        fig.delaxes(ax)
+    cb = spec.get("cbar")
+    if cb:
+        vals = [d["c"] for d in recs if d.get("c") is not None]
+        norm = (mpl.colors.LogNorm if cb.get("log") else mpl.colors.Normalize)(cb.get("vmin", min(vals)), cb.get("vmax", max(vals)))
+        cmap = mpl.colormaps["viridis"]
+    colr = lambda d: cmap(norm(d["c"])) if cb and d.get("c") is not None else getattr(ps.C, d.get("color", "grey"), d.get("color", "grey"))
     for i, (ax, pn) in enumerate(zip(axs, P)):
         for d in recs:
             if d["panel"] != i:
                 continue
-            col = ps.C.grey if d.get("c") is None else cmap(norm(d["c"]))
+            col = colr(d)
             kw = ({"facecolors": "none", "edgecolors": col, "linewidths": 0.8} if d.get("open") else {"color": col, "linewidths": 0})
             ax.scatter([d["x"]], [d["y"]], s=d["s"], marker=d.get("marker", "o"), zorder=2 + bool(d.get("open")), **kw)   # rings over disks
         for k in "xy":
@@ -594,9 +600,11 @@ def bubble(ps, spec, recs):
             ax.yaxis.set_minor_formatter(mpl.ticker.NullFormatter())
             ax.set_yticklabels([f"{t:g}" for t in spec["yticks"]])
         ps.process_label(ax, pn["label"], loc=spec.get("panel_loc", "upper right"))
-        ps.colorbar(ax, mpl.cm.ScalarMappable(norm=norm, cmap=cmap), cb.get("label", ""))
+        if cb:
+            ps.colorbar(ax, mpl.cm.ScalarMappable(norm=norm, cmap=cmap), cb.get("label", ""))
     for k in spec.get("keys", []):
-        kw = ({"facecolors": "none", "edgecolors": ps.C.grey, "linewidths": 0.8} if k.get("open") else {"color": ps.C.grey, "linewidths": 0})
+        c = getattr(ps.C, k.get("color", "grey"), k.get("color", "grey"))
+        kw = ({"facecolors": "none", "edgecolors": c, "linewidths": 0.8} if k.get("open") else {"color": c, "linewidths": 0})
         axs[0].scatter([], [], s=k["s"], marker=k.get("marker", "o"), label=k["label"], **kw)
     return fig, axs[0], None
 

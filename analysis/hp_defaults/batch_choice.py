@@ -16,7 +16,7 @@ slopes +1 and -1; a fixed batch is slopes 0), 95 % bootstrap over searches. A wi
 scales with D_train (B = min(16384, D_train/2) and B/4, B/16, B/64) already gives slope +1 in D_train below 32768
 events, so only t and D_train above 32768 separate the two readings.
 
-    python analysis/hp_defaults/batch_choice.py   ->  data/batch_choice.json, data/batch_choice_spec.json
+    python analysis/hp_defaults/batch_choice.py   ->  data/batch_choice.json, data/batch_choice_spec.json, data/batch_choice_epochs_spec.json
     python tools/plot.py analysis/hp_defaults/data/batch_choice_spec.json
 """
 import json, math, os, re
@@ -168,47 +168,68 @@ def summary(R):
 
 
 AREA = 260   # marker area (pt^2) of a share of 1
-T_MARK = {16000: "s"}   # 16000-step searches as squares, the rest circles
 SETTING_LABEL = {"scratch": "from scratch", "fine-tune": "fine-tuned"}
+SETTING_C = {"scratch": "orange", "fine-tune": "green"}
+STEPS = [("short", r"$t\leq 8000$"), ("long", r"$t=16000$")]   # t <= 8000: one step count per D_train
+
+
+def tgroup(t):
+    return "long" if t >= 16000 else "short"
 
 
 def spec(R):
-    """Per setting (panel) and (D_train, t) cell, at each offered batch B: a grey ring of area the share of the cell's
-    trials run at B (what B would win if the best trial were any trial) and a disk of area the share of the cell's
-    searches whose best trial ran at B, coloured by the epochs t * B_eff / D_train. Cells of two step counts at one
-    D_train are drawn 0.1 decade apart (the shorter left)."""
+    """Grid read across: rows from scratch / fine-tuned, columns t <= 8000 / t = 16000 (at one D_train a column holds
+    one step count). Per (D_train, t) cell and offered batch B: a grey ring of area the share of the cell's trials run at
+    B (what B would win if the best trial were any trial) and a disk of area the share of the cell's searches whose best
+    trial ran at B."""
     sets = [st for st in ("scratch", "fine-tune") if any(r["setting"] == st for r in R)]
-    recs = []
-    for i, st in enumerate(sets):
-        cells = defaultdict(list)
-        for r in R:
-            if r["setting"] == st:
-                cells[(r["D_train"], r["t_steps"])].append(r)
-        ts = defaultdict(set)
-        for D, t in cells:
-            ts[D].add(t)
-        for (D, t), q in cells.items():
-            x = D * (10 ** (0.1 * (1 if t == max(ts[D]) else -1)) if len(ts[D]) > 1 else 1)
-            n_tr = sum(sum(r["tried"].values()) for r in q)
-            for b in sorted({b for r in q for b in r["choices"]}):
-                tr = sum(r["tried"].get(str(b), 0) for r in q)
-                won = sum(r["best_batch"] == b for r in q)
-                ep = t * min(b, D / 2) / D
-                m = T_MARK.get(int(t), "o")
-                recs.append({"panel": i, "x": x, "y": b, "s": AREA * tr / n_tr, "c": None, "open": True, "marker": m})
-                if won:
-                    recs.append({"panel": i, "x": x, "y": b, "s": AREA * won / len(q), "c": ep, "marker": m})
+    recs, panels = [], []
+    for st in sets:
+        for g, glab in STEPS:
+            i = len(panels)
+            panels.append({"label": f"{SETTING_LABEL[st]}, {glab}"})
+            cells = defaultdict(list)
+            for r in R:
+                if r["setting"] == st and tgroup(r["t_steps"]) == g:
+                    cells[(r["D_train"], r["t_steps"])].append(r)
+            for (D, t), q in cells.items():
+                n_tr = sum(sum(r["tried"].values()) for r in q)
+                for B in sorted({B for r in q for B in r["choices"]}):
+                    tr = sum(r["tried"].get(str(B), 0) for r in q)
+                    won = sum(r["best_batch"] == B for r in q)
+                    recs.append({"panel": i, "x": D, "y": B, "s": AREA * tr / n_tr, "open": True})
+                    if won:
+                        recs.append({"panel": i, "x": D, "y": B, "s": AREA * won / len(q), "color": SETTING_C[st]})
     return {
-        "kind": "bubble", "out": "analysis/hp_defaults/figs/batch_choice",
-        "panels": [{"label": SETTING_LABEL[st]} for st in sets], "records": recs,
+        "kind": "bubble", "out": "analysis/hp_defaults/figs/batch_choice", "ncols": 2,
+        "panels": panels, "records": recs,
         "xlabel": r"$D_{\rm train}$", "ylabel": r"$B$", "xscale": "log", "yscale": "log",
-        "xlim": [60, 1.6e5], "ylim": [5, 1e6], "panel_loc": "lower right",
-        "cbar": {"label": r"$t\,B/D_{\rm train}$", "log": True},
+        "xlim": [60, 1.6e5], "ylim": [5, 1.2e5], "panel_loc": "lower right",
         "keys": [{"label": "trial share 1/2", "s": AREA / 2, "open": True},
-                 {"label": "win share 1/2", "s": AREA / 2},
-                 {"label": r"$t=16000$", "s": AREA / 4, "marker": "s"}],
+                 {"label": "win share 1/2", "s": AREA / 2}],
         "legend": "upper left",
     }
+
+
+def spec_epochs(R):
+    """The winners' epochs t B/D_train against D_train: per setting and step group, the median over searches and its
+    16-84 % range, the arms dodged by 5 % in D_train so the bars do not cover each other."""
+    recs, arms = [], {}
+    for j, st in enumerate(("scratch", "fine-tune")):
+        for k, (g, glab) in enumerate(STEPS):
+            arm = f"{st}_{g}"
+            arms[arm] = {"label": f"{SETTING_LABEL[st]}, {glab}", "color": SETTING_C[st], "marker": "os"[k],
+                         "open": k == 1, "line": "", "dx": 10 ** (0.02 * (2 * j + k - 1.5))}
+            cells = defaultdict(list)
+            for r in R:
+                if r["setting"] == st and tgroup(r["t_steps"]) == g:
+                    cells[r["D_train"]].append(r["best_epochs"])
+            for D, e in sorted(cells.items()):
+                m, lo, hi = (float(np.quantile(e, q)) for q in (0.5, 0.16, 0.84))
+                recs.append({"arm": arm, "x": D, "y": m, "yerr": [m - lo, hi - m]})
+    return {"kind": "metric", "out": "analysis/hp_defaults/figs/batch_choice_epochs", "records": recs, "arms": arms,
+            "xlabel": r"$D_{\rm train}$", "ylabel": r"$t\,B^*/D_{\rm train}$", "xscale": "log", "yscale": "log",
+            "legend": "upper left", "room": True}
 
 
 def main():
@@ -223,6 +244,7 @@ def main():
         for c in v["cells"]:
             print("   ", json.dumps(c))
     json.dump(spec(R), open(os.path.join(DATA, "batch_choice_spec.json"), "w"), indent=1)
+    json.dump(spec_epochs(R), open(os.path.join(DATA, "batch_choice_epochs_spec.json"), "w"), indent=1)
 
 
 if __name__ == "__main__":

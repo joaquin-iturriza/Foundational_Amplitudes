@@ -208,3 +208,5 @@ analysis/loop_r/data/kterms.json
 analysis/hp_defaults/data/batch_choice.json
 analysis/hp_defaults/data/batch_choice_spec.json
 analysis/hp_defaults/figs/batch_choice.layout.json
+analysis/hp_defaults/data/batch_choice_epochs_spec.json
+analysis/hp_defaults/figs/batch_choice_epochs.layout.json
