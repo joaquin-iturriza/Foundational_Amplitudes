@@ -82784,6 +82784,22 @@ entries:
       than a constant); level share mean(r)^2/mean(r^2) = 0.28; wrong sign 43.0%. Per E_g/sqrt(s_hat) decile, med ln|V/B|
       true 3.49 at x_g 0.09 falling to 1.65-1.81 above 0.24, zero-shot 2.40 at 0.09 rising to 2.6-3.0: the parent predicts
       the opposite trend in the soft-gluon region. Figure figs_uuddg/uuddg_zeroshot_x_g (caption check OK).'
+  - at: '2026-12-08T00:29:05+00:00'
+    text: '2026-12-08 ~02:30 CET (owner ad7f8d952348090ad). (1) E22557: the ten repaired NLL searches (drive uuddg_propsrch_drive2,
+      log ~/.local/share/ccorch/detached/20261207-224712_uuddg_propsrch_drive2.log) all ended 8 trials, 0 failed (log lines
+      01:10:00); mask_audit.py over all 80 trial logs on Jean Zay (login read, scratchpad audit_prop.out): 80/80 ''built propagator
+      masks for 1/1''. Rule (c): best lr position in its log window (sweep/lr_law.apply_lr_law windows; summary.txt best):
+      scratch d4 0.64, d5 0.16, d6 0.44, d7 0.50, d8 0.87; fine-tune d4 0.80, d5 0.40, d6 0.69, d7 0.64, d8 0.86: no edge
+      cell (10% zone), no extension. Rule (d) (train_curves.py uuddg-collapse @a10619036, data/uuddg_collapse.json): kept/min
+      mu-MSE scratch 1.08/1.24/1.20/1.15/1.05, fine-tune 1.13/1.40/1.49/1.25/1.06 at d4..d8, best_step/T 0.07-0.92: no collapse
+      (bar 1.77). Seed-42 best val_loss_no_reg scratch 0.409/0.216/(d6)/-2.292/-3.691, fine-tune 0.401/-0.083/-1.332/-2.569/-3.698.
+      Bests: scratch trial_1352/1466/1871/1034/0990, fine-tune trial_0288/1936/0012/1465/0043. (2) Mask audit of the MSE runs
+      (mask_audit.py, Jean Zay login reads; stale prepost jobs 1453763/1454074 pending on Priority 3 h, cancelled): D837 msesrch
+      18/18 trained 1/1, seeds 43/44 evaluated in-job on JZ 2026-12-05 17:58-18:09 (after the JZ sidecar of 12-05 13:31),
+      seed 42 re-read 1/1 (FA-ccin2p3-7ece38dd): the D837 MSE arm is clean. D831 *_rerunmse: the 5 fine-tune runs trained
+      1/1, the 5 scratch runs (scrvbsrch d4..d8 trial_1271/1317/0904/0394/0565_rerunmse) trained 0/1: those scratch MSE cells
+      are not read (design: a 0/1 run is not read); they were reruns of the old (0/1) search bests, so a repair reruns D831
+      on the propsrch bests.'
   handoff:
     state: '2026-12-07 ~23:25 CET (owner ad22afd488ffd8b80). (1) Step 31 (step-0 mismatch) CLOSED: masked zero-shot FA-ccin2p3-fd99d5f0
       log:29 masks 1/1, log:210 val_loss_rebuilt 2.4462732 = trial_0956''s logged 2.446273. (2) Masked re-read of the D837
