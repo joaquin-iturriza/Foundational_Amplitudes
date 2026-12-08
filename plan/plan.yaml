@@ -76102,7 +76102,13 @@ entries:
   - D841
   - D844
   - D886
-  next: null
+  next:
+    31: 'Step 33 (D844 ''why nothing transfers''): which part of the one-loop e+e- -> d d~ g pool gives the u u~ -> d d~ g
+      gain at D_train 10^2.5 that the one-loop 2->2 pools do not: retrain the L22ddg parent with its e+e- -> d d~ g train
+      pool cut to the 30000 rows whose smallest invariant (final pairs and gluon-beam) is >= 0.05 s_hat (inside the 2->2 pools''
+      reach; recipes/ltu_mk_L22ddghard.yaml) and, as its size control, 30000 random rows (ltu_mk_L22ddgrand.yaml); pools by
+      tools/subset_pool.py, audited on the site; each parent fine-tuned as ftLddgvbfix (ftLvbpropsrch bests'' lr/batch, D_train
+      10^2..10^4, seeds 42-44); read with uuddg_read.py (overall and per side of the cut, uuddg_read.py regions).'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -85292,6 +85298,15 @@ entries:
   - decision: D844
     clause: loop_transfer_uudd
     step: 31
+  step_why:
+    31:
+      feeds: 'D844: why the one-loop 2->2 pretraining transfers nothing to one-loop u u~ -> d d~ g'
+      if:
+      - 'hard-only parent at L22ddg''s level at 10^2.5: what the 2->2 pools lack is 2->3 one-loop events as such, not the
+        soft/collinear region; next cause test is on what in a 2->3 event transfers'
+      - 'hard-only at the 2->2 parents'' level and the random 30000 at L22ddg''s: the soft/collinear 2->3 events carry the
+        transfer (coverage the 2->2 pools cannot give)'
+      - 'both subsets at the 2->2 level: 30000 rows too few to give the gain; region unresolved, size question to Joaquin'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
