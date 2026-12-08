@@ -83148,6 +83148,21 @@ entries:
       replaced (delta/kin are seed-42 per-event plots: both MSE arms at 10^2 change; region is the 3-seed tercile median);
       the d6 ones change with the widened bests. All go back beside their sent versions with Changed points once the 10^3
       cell lands.'
+  - at: '2026-12-08T06:13:11+00:00'
+    text: '2026-12-08 ~08:30 CET (owner a0afc62e6ba6e3c21), step 40 stage B read complete (E22798). 10^3 controls (widened
+      bests scratch trial_0330, L22 trial_2723) masks 6/6 1/1 (mask_audit.py JZ login), collected 6/6 (transfer_read collect
+      LTR_JOB=0). uuddg_read.py read @daed071fd (data/uuddg_read.json), 3-seed median [min,max] test med|ln(|V_pred|/|V_true|)|
+      at 10^2/10^2.5/10^3: scratch 0.389[0.364,0.395] / 0.159[0.156,0.221] / 0.0653[0.0604,0.0653]; L22 fine-tune 0.580[0.559,0.582]
+      / 0.231[0.218,0.235] / 0.0789[0.0787,0.0827]; L22ddg fine-tune 0.398[0.387,0.424] / 0.157[0.155,0.159] / 0.0888[0.0837,0.0904].
+      Scratch/new 0.979 (band 1.09), 1.01 (1.42) within; 0.736 (1.08) scratch better beyond at 10^3. L22/new 1.46, 1.47 (band
+      1.08) new better; 0.888 L22 better beyond at 10^3. Outcome per the step-40 design: NO (within scratch''s band at d4
+      and d5: the missing real-emission region is not the (only) cause) and ''better than L22 only'' (pool helps, does not
+      transfer; TF32-off L22 control to be designed); at 10^3 negative transfer against both. Caveat: parent ee_ddg_nlo NLL
+      +0.051 late rise. Figure uuddg_ddg_curve handed back. Six sent uuddg_msesrch figures redrawn (corrected seed-42 reads,
+      widened 10^3 bests), sent versions rebuilt as _v1 from the reader @fb7e85e47 (curve/region data = sent records, delta_d6
+      byte-identical; delta_d4, kin_x_g_d4 unverified); tool fix daed071fd ps.keep_sent copies a sent png aside before overwrite
+      (tests/test_keep_sent.py). check_caption flags ''searched'' in the sent MSE labels: kept per Joaquin 2026-12-04 ''Don''t
+      change the label'', to the main session.'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
