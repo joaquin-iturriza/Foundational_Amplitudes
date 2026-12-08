@@ -31717,6 +31717,7 @@ entries:
       wait on the truth audit (kit_predict --audit-truth @177d08c9f, 7 CPU jobs).'
   step_waits:
     '28': FA-jeanzay-ba7553dd FA-jeanzay-e3247aa6 FA-jeanzay-bd1b7096 FA-jeanzay-2ef44ae3 FA-jeanzay-e597cea5 FA-jeanzay-4c95ce13
+    '27': FA-jeanzay-ba7553dd FA-jeanzay-e3247aa6 FA-jeanzay-bd1b7096 FA-jeanzay-2ef44ae3 FA-jeanzay-e597cea5 FA-jeanzay-4c95ce13
   handoff:
     state: '2026-12-07 ~15:30, owner a574753f1f490a206 closing at ~272k context. DONE today: (1) repo-reviewer hold on tools/kit_zoom.py
       kept(): seed median @742a61002, test tests/test_kit_zoom_kept.py::test_kept_seed_median, reviewer acbc83ee7f6f2a05a
@@ -40435,6 +40436,7 @@ entries:
     '28': '2026-12-08T03:18:48+00:00'
     '30': '2026-12-07T08:24:11+00:00'
     '33': '2026-12-07T09:38:43+00:00'
+    '27': '2026-12-08T03:25:04+00:00'
   ask: 'Scope: the KIT benchmark results we derive (our models'' errors and predictions on KIT''s test sets: analysis/kit_benchmark/data/**,
     the figure spec files) have been committed to trunk, and github.com/joaquin-iturriza/Foundational_Amplitudes is PUBLIC.
     Do these fall under the confidentiality you asked for? If yes we remove them from trunk''s tip (no history rewrite) and
