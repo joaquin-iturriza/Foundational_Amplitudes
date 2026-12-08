@@ -204,6 +204,18 @@ FIGNAME = {"med_abs_ln": "transfer_medln_D", "mse_ln": "transfer_mse_D"}
 FLOOR_LABEL = "KIT's MC error alone"   # the error an exact model shows against KIT's MC-noisy values (caption)
 
 
+def bar(C, P, proc, arm, D):
+    """(median, low, high, f) of a cell's bar in transfer(): its seeds' median and [min, max], a fine-tune arm's range
+    widened by the parent-seed factor f (arm 2 from the seed-43 tree parent over arm 2 from the seed-42 one, 3-seed
+    medians, inverted when below 1); f = 1 when not widened."""
+    y = np.array(list(C[(proc, arm, D)].values()))
+    f = 1
+    if arm != "scr" and len(P.get((proc, D), {})) == 3 and len(C.get((proc, "ftT", D), {})) == 3:
+        f = float(np.median(list(P[(proc, D)].values())) / np.median(list(C[(proc, "ftT", D)].values())))
+        f = max(f, 1 / f)
+    return float(np.median(y)), float(y.min()) / f, float(y.max()) * f, f
+
+
 def transfer(key="med_abs_ln"):
     """Per target, med|ln| (key="mse_ln": the MSE of ln|M|^2) against D_train for each arm: the median of its seeds (42-44) with the [min, max] range as
     bar; a fine-tune arm's range is widened by the parent-seed factor of its cell (arm 2 from the seed-43 tree parent
@@ -217,13 +229,9 @@ def transfer(key="med_abs_ln"):
     recs, reach, fs = [], {}, []
     for (proc, arm, D), v in sorted(C.items()):
         y = np.array(list(v.values()))
-        med, lo, hi = float(np.median(y)), float(y.min()), float(y.max())
-        f = 1.0
-        if arm != "scr" and len(P.get((proc, D), {})) == 3 and len(C.get((proc, "ftT", D), {})) == 3:
-            f = float(np.median(list(P[(proc, D)].values())) / np.median(list(C[(proc, "ftT", D)].values())))
-            f = max(f, 1 / f)
+        med, lo, hi, f = bar(C, P, proc, arm, D)
+        if f != 1:
             fs.append(f)
-        lo, hi = lo / f, hi * f
         print("CELL " + json.dumps({"process": proc, "arm": arm, "D": D, "seeds": sorted(v), "median": med,
                                     "min": float(y.min()), "max": float(y.max()), "parent_seed_factor": f}))
         if proc == "gghh" and float(y.min()) <= fl and len(v) == 3:  # the plotted seeds, not the widened band
