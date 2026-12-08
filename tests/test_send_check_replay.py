@@ -28,6 +28,13 @@ RIGHT = {2: "transfer_read.py was not committed at the send (13:41:58; committed
 RIGHT.update({i: "the in-order rule after the right refusal %d" % (30 if i < 43 else 43) for i in list(range(31, 43)) + [44, 45]})
 
 
+# a send of KIT's two-loop data: its figures or a caption naming the two loops (tools/kit_forbidden.py's words)
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import kit_forbidden  # noqa: E402
+TWOLOOP = re.compile(r"backups/kit_2026-12-04/(?:figs|ho_amp|data|derived|u2|order_read|scratch_read)/|analysis/kit_twoloop/|"
+                     + kit_forbidden.TWOLOOP_WORD.pattern, re.I)
+
+
 def files_of(x):
     if isinstance(x, str):
         return [x] if x.lower().endswith(FIG + (".txt",)) else []
@@ -62,8 +69,8 @@ def refresh():
                         res[x["tool_use_id"].encode()] = (bool(x.get("is_error")), c or "")
     acc, ref = [], []
     for k, u in sorted(uses.items(), key=lambda kv: kv[1]["t"]):
-        if k not in res:
-            continue
+        if k not in res or TWOLOOP.search(json.dumps(u["input"], ensure_ascii=False)):
+            continue          # KIT two-loop sends never enter git (D808/D809; Joaquin 2026-12-08 "We don't make them public, period")
         t = datetime.datetime.fromisoformat(u["t"].replace("Z", "+00:00")).timestamp()
         row = dict(t=t, input=u["input"])
         if not res[k][0]:
@@ -73,6 +80,7 @@ def refresh():
             n = len(ref) + 1
             ref.append(dict(row, n=n, reason=res[k][1][:3000], verdict="right" if n in RIGHT else "wrong",
                             why=RIGHT.get(n, "")))
+    assert not any(TWOLOOP.search(json.dumps(r["input"], ensure_ascii=False)) for r in acc + ref)
     os.makedirs(os.path.dirname(FIXTURE), exist_ok=True)
     json.dump({"accepted": acc, "refused_1203_1204": ref}, open(FIXTURE, "w"), indent=0)
     return len(acc), len(ref)
@@ -304,3 +312,11 @@ if __name__ == "__main__":
         print("accepted %d, refused on 12-03/12-04 %d" % refresh())
     else:
         sys.exit(pytest.main([__file__, "-q", "-s"]))
+
+
+def test_fixture_holds_no_two_loop_send():
+    """Replays the 2026-12-04 fixture, which carried 16 captions of KIT's two-loop figures into git (step 29 scan)."""
+    d = json.load(open(FIXTURE))
+    bad = [i for k in d for i, r in enumerate(d[k]) if TWOLOOP.search(json.dumps(r["input"], ensure_ascii=False))]
+    assert not bad, bad
+
