@@ -94419,6 +94419,8 @@ entries:
       from analysis/hp_defaults/lr_batch.py), sent by the main session'
     4: Send Joaquin the seven hp_defaults figures (lr cells x3, other_hps, optimizer_scheduler, lr_outliers, hp_sensitivity)
       with captions from scratchpad/caps2.json once the Jean Zay scan is folded in (detach jz_scan_read)
+    5: Fold the Jean Zay sweep scan of 2026-12-08 (site run --job --allow-stale jeanzay FA -- python analysis/hp_defaults/site_scan.py,
+      job 1494843) into data/scan_jeanzay.txt and rerun collect.py
   done_when: null
   notes_ref: null
   match: '*'
@@ -95020,6 +95022,11 @@ entries:
       if:
       - 'scan folded: redraw and send all seven in order'
       - 'scan fails: send as is, captions naming Jean Zay missing'
+    5:
+      feeds: the inventory every default is read from is complete
+      if:
+      - 'scan adds searches: rerun lr_batch.py, sensitivity.py, batch_choice.py and report what moved'
+      - 'nothing new: record it, no rerun'
   step_waits:
     '4': the Jean Zay scan read (detach jz_scan_read, owner a15be3d92b2a125a8) folded into collect and the figures
     '3': detach lr_batch_redraw (figures and lr_rules.json at b93bea319), then the repo reviewer ae8050d8c1452a5e0
