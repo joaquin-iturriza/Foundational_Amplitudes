@@ -31789,6 +31789,11 @@ entries:
       (V/B and V/B-U, +hard and bulk; redrawn 2026-12-08 04:16), captions in the session scratchpad cap27_threshold_beta.txt
       / cap27_sudakov_sqrts.txt; the truth audit (step 28) clears their V/B-U series as drawn. The main session''s fresh reader
       and the send remain; Joaquin''s comments reopen the step.'
+  - at: '2026-12-08T14:05:46+00:00'
+    text: '2026-12-08 (owner ad2409bc04669d3e7) D889 applied: the 127 kit_benchmark data and figure-spec files committed as
+      afda2f922 after a scan found no listed two-loop value (tools/kit_forbidden.py list) and no two-loop pool name in them;
+      the plan guard narrowed to two-loop texts and committed with its test as d9584b401 (steps 28, 29 closed: step 29''s
+      redaction is not needed under D889).'
   step_waits: {}
   handoff:
     state: '2026-12-07 ~15:30, owner a574753f1f490a206 closing at ~272k context. DONE today: (1) repo-reviewer hold on tools/kit_zoom.py
