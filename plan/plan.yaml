@@ -29159,6 +29159,11 @@ entries:
       docs/results.tex and plan findings)
     blocks: nothing
     blocks_steps: []
+    answered_at: '2026-12-08T14:05:21+00:00'
+    decision: D889
+    withdrawn_at: '2026-12-08T14:05:21+00:00'
+    withdrawn_why: 'D889 (''Are they about the two loops? if no, then they don''t''): KIT first-release benchmark results
+      are not confidential'
   - ask: 'Permission classifier refusal: committing and pushing the new plan.py guard and its test (tests/test_plan_kit_float.py),
       which replays the 03:17 KIT finding with made-up numbers of the same shapes, was refused as possible sensitive-information
       leakage. Allow that commit and push, or replace the replay with a neutral sentence carrying no KIT-like wording?'
