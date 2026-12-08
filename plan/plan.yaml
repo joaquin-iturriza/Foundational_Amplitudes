@@ -95925,7 +95925,7 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: a0b1e0f18ddbab473
-    state: closing
+    state: closed
     since: '2026-12-08T23:01:15.155000+00:00'
     state_at: '2026-12-08T23:42:56+00:00'
     context: 264550
