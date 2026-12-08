@@ -4,6 +4,7 @@
     python3 analysis/kit_twoloop/seed_read.py collect     # Jean Zay login read of every ho2_{scr,ftT,ftTLL} run dir
     python3 analysis/kit_twoloop/seed_read.py report      # per wide cell: outlier seed, its curve and its quantiles
     python3 analysis/kit_twoloop/seed_read.py figs        # validation curves and the trials' lr against their errors
+    python3 analysis/kit_twoloop/seed_read.py spread      # u u~ g g: per-seed errors, seed spread against D_train and kept step, per-event quantiles
 
 Per run (collect): its seed, data.seed, data.train_subsample, lr, batch, steps, parent; the validation curve
 (the "Val loss: ... | step N" lines of out_0.log, step 0 left out, up to the sigma stage) and its best step; data_stats.json without the momentum keys
@@ -432,5 +433,110 @@ def bs():
         s._draw(spec, spec["out"], cap)
 
 
+ONE_LOOP = os.path.join(ROOT, "analysis", "loop_transfer_uudd", "data", "transfer_read_smix.json")   # the one-loop study's last read (D799, D818)
+PEREV_UUGG = os.path.join(OUT, "perevent_uugg_allD.npz")   # scratch_read.perevent over the u u~ g g cells below D_train = 90000
+QS = [k / 20 for k in (2, 5, 10, 15, 18)]   # quantiles of panel (d)
+WIDE = 5 / 4   # a cell whose seed spread reaches this has a visibly wide bar: drawn in panel (d) (layout, not a KIT value)
+
+
+def _abs_ln(z, d):
+    """|ln(|pred|/|true|)| of run d per event, ordered by pool_row (so runs of one target align event by event)"""
+    o = np.argsort(np.ravel(z[f"{d}/pool_row"]), kind="stable")
+    return np.abs(np.log(np.abs(np.ravel(z[f"{d}/raw_pred"])[o]) / np.abs(np.ravel(z[f"{d}/raw_truth"])[o])))
+
+
+def spread():
+    """Why the u u~ g g two-loop seed bars are wide (Joaquin 2026-12-08: "I still wouldn't say you explained why the
+    seed noise is so large"): per arm and D_train, the three seeds' bulk_test med|ln| with their [min, max] bar; the
+    cell's seed spread max/min against D_train beside the one-loop study's cells (transfer_read_smix.json, arms
+    scr/ftT/ftTL); the spread against where the kept checkpoint sits in the run (best step over T, seeds' median); and
+    per cell the worst seed's |ln| quantiles over the best seed's on the same events. Stdout: per cell the seeds,
+    kept steps, lr, and per-event shares of the worst-minus-best gap carried by the top 1 % and 10 % of events."""
+    import scratch_read as s
+    runs = load()
+    B = best_runs(runs)
+    C, _ = s.cells()
+    Cd, _ = s.cells("dir")
+    z = {}
+    for f in (s.NPZ, PEREV_UUGG):
+        zz = np.load(f)
+        z.update({k: zz[k] for k in zz.files})
+    os.makedirs(OUT, exist_ok=True)
+    arms_, Ds = ["scr", "ftT", "ftTLL"], [100, 316, 1000, 3162, 10000, 90000]
+    dx = {"scr": 22 / 25, "ftT": 1, "ftTLL": 113 / 100}   # x dodge of the three arms in panel (a)
+    recs, cells = [], []
+    for a in arms_:
+        for D in Ds:
+            v, rs = C[("uugg", a, D)], B[("uugg", a, D)]
+            y = np.array([v[sd] for sd in sorted(v)])
+            med = float(np.median(y))
+            recs.append({"panel": 0, "arm": a, "x": D * dx[a], "y": med, "yerr": [med - y.min(), y.max() - med]})
+            recs += [{"panel": 0, "arm": f"pt_{a}", "x": D * dx[a], "y": float(u)} for u in y]
+            frac = float(np.median([r["best_step"] / int(r["iterations"]) for r in rs.values()]))
+            sp = float(y.max() / y.min())
+            recs.append({"panel": 1, "arm": a, "x": D, "y": sp})
+            recs.append({"panel": 2, "arm": a, "x": frac, "y": sp})
+            lo, hi = min(v, key=v.get), max(v, key=v.get)
+            ab, aw = _abs_ln(z, Cd[("uugg", a, D)][lo]), _abs_ln(z, Cd[("uugg", a, D)][hi])
+            assert ab.size == aw.size
+            qr = [float(np.quantile(aw, q) / np.quantile(ab, q)) for q in QS]
+            g = np.sort(np.abs(aw - ab))[::-1]
+            top = {p: float(g[:max(1, int(p * g.size))].sum() / g.sum()) for p in (1 / 100, 1 / 10)}
+            if sp >= WIDE:   # the cells whose bar is visibly wide: their quantile ratios in panel (d)
+                recs += [{"panel": 3, "arm": f"q_{a}_{D}", "x": q, "y": r} for q, r in zip(QS, qr)]
+            cells.append({"arm": a, "D": D, "spread": sp, "kept_frac": frac, "worse_share": float(np.mean(aw > ab)),
+                          "q_ratio": qr, "top_share": top, "lr": float(rs[42]["lr"]), "batch": rs[42]["batch"],
+                          "kept": {sd: r["best_step"] for sd, r in sorted(rs.items())}, "T": int(rs[42]["iterations"])})
+            print("CELL " + json.dumps({**cells[-1], "seeds": {sd: v[sd] for sd in sorted(v)}}))
+    one = json.load(open(ONE_LOOP))["cells"]
+    one_by_D = {}
+    for k, c in one.items():
+        p, a, d = k.split("/")
+        if a in ("scr", "ftT", "ftTL") and isinstance(c, dict) and "med_abs_ln" in c:
+            one_by_D.setdefault(round(10 ** (int(d[1:]) / 2)), []).append(c["med_abs_ln"]["max"] / c["med_abs_ln"]["min"])
+    for D, v in sorted(one_by_D.items()):
+        m = float(np.median(v))
+        recs.append({"panel": 1, "arm": "one", "x": D, "y": m, "yerr": [m - min(v), max(v) - m]})
+    print("ONE_LOOP " + json.dumps({D: sorted(v) for D, v in sorted(one_by_D.items())}))
+    am = {a: {**s.ARMS[a], "line": ""} for a in arms_}
+    am.update({f"pt_{a}": {"label": None, "color": s.ARMS[a]["color"], "marker": s.ARMS[a]["marker"], "line": "",
+                           "open": True} for a in arms_})
+    am.update({f"q_{a}_{D}": {"label": None, "color": s.ARMS[a]["color"], "marker": s.ARMS[a]["marker"], "line": "-"}
+               for a in arms_ for D in Ds})   # one line per cell
+    am = {k: v for k, v in am.items() if v.get("key") or any(r["arm"] == k for r in recs)}
+    am["one"] = {"label": "one-loop study, 3 processes", "color": "black", "marker": "D", "line": "", "open": True,
+                 "key": True}
+    SP = r"$\max_s m_s/\min_s m_s$"
+    panels = [{"label": "", "ylabel": s.YLAB["med_abs_ln"], "xlabel": r"$D_{\rm train}$", "yscale": "log"},
+              {"label": "", "ylabel": SP, "xlabel": r"$D_{\rm train}$", "yscale": "log", "yticks": [1, 2, 3, 5]},
+              {"label": "", "ylabel": SP, "xlabel": r"$t_{\rm kept}/T$"},
+              {"label": "", "ylabel": r"$Q_q^{\rm worst}/Q_q^{\rm best}$", "xlabel": r"$q$", "xticks": QS[:3] + QS[4:],
+               "xticklabels": ["%g" % q for q in QS[:3] + QS[4:]]}]   # log x (shared with the other panels): the q = 3/4 label would touch the last
+    spec = {"kind": "panels", "out": os.path.join(OUT, "uugg_seed_spread"), "records": recs, "arms": am,
+            "panels": panels, "ncols": 2, "sharey": False, "xscale": "log", "yscale": "linear",
+            "legend": "upper right", "legend_panel": 1, "panel_loc": "lower left"}
+    n = np.ravel(z[f"{Cd[('uugg', 'scr', 100)][42]}/raw_truth"]).size
+    wide = [c for c in cells if c["spread"] >= WIDE]
+    cap = ("e+e- -> u u~ g g at leading colour, two-loop target, KIT's %d bulk test events (the test set outside the "
+           "soft and collinear strata); every seed of a cell trains on the same D_train events at the same "
+           "hyperparameters, the seed changing only the initialization, the batch order and the random Lorentz frames. "
+           "Arms (legend): \"from scratch\" = trained on the two-loop events only; \"fine-tuned, tree parent\" = "
+           "fine-tuned from a model pretrained on 22 tree-level datasets; \"fine-tuned, tree + 1- + 2-loop parent\" = "
+           "from a model pretrained on those, 7 one-loop datasets and the other three KIT two-loop sets. "
+           "Top left: m_s = median over events of |ln(|M|^2_pred/|M|^2_true)| for seed s = 42, 43, 44 (open markers) against "
+           "training-set size D_train; filled marker the 3-seed median, bar the 3-seed [min, max], not widened by the parent-seed factor as in the transfer figure (the arms are shifted "
+           "slightly along x to stay apart). "
+           "Top right: the seed spread max_s m_s / min_s m_s of each cell against D_train; \"one-loop study, 3 processes\" = "
+           "the same ratio in the one-loop transfer study (u u~ -> d d~, u u~ -> Z Z, g g -> t t~ at one loop; from "
+           "scratch, fine-tuned from the tree parent and from the tree + one-loop parent), median over its 9 cells "
+           "with their [min, max] as bar. "
+           "Bottom left: the same seed spread against t_kept/T, the training step of the kept checkpoint (the lowest "
+           "validation loss) over the run's T steps, median over the three seeds. "
+           "Bottom right: for the %d cells whose spread is %g or more: the q-quantile of |ln(|M|^2_pred/|M|^2_true)| over the "
+           "events for the worst seed over that of the best seed on the same events, Q_q^worst/Q_q^best, against q = "
+           "%s; one line per cell in its arm's colour." % (n, len(wide), WIDE, ", ".join("%g" % q for q in QS)))
+    s._draw(spec, spec["out"], cap)
+
+
 if __name__ == "__main__":
-    {"collect": collect, "report": report, "figs": figs, "bs": bs}[sys.argv[1]]()
+    {"collect": collect, "report": report, "figs": figs, "bs": bs, "spread": spread}[sys.argv[1]]()
