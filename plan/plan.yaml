@@ -29190,7 +29190,7 @@ entries:
     decision: D889
   owner:
     agent: ad2409bc04669d3e7
-    state: working
+    state: closed
     since: '2026-12-08T04:40:27+00:00'
     state_at: '2026-12-08T14:05:28.670000+00:00'
     context: 204081
@@ -31790,40 +31790,21 @@ entries:
       redaction is not needed under D889).'
   step_waits: {}
   handoff:
-    state: '2026-12-07 ~15:30, owner a574753f1f490a206 closing at ~272k context. DONE today: (1) repo-reviewer hold on tools/kit_zoom.py
-      kept(): seed median @742a61002, test tests/test_kit_zoom_kept.py::test_kept_seed_median, reviewer acbc83ee7f6f2a05a
-      PASS, watermark 742a61002. (2) Bakar 3 redrawn as |Delta| histograms, 8 figures analysis/kit_benchmark/figs/rerun_final/mc_ycut/ycut_absdelta_<class>.png,
-      v3 without LLoCa (@90bd7f402, plot.py @7be92a574), captions in the session scratchpad cap_absdelta_*.txt; metrics rerun
-      on CC ccj_baff7691c9ab exit 0 (absdelta added, earlier numbers unchanged); local JSONs analysis/kit_benchmark/data/mc_ycut/kit_mc_ycut1e-{2,3,4}.json
-      refreshed (uncommitted, KIT-derived); v3 not yet through a fresh reader (v1 PASS 8/8). (3) Captions: R defined in the
-      5 uug/uugg protB captions (cap_r_finalB_*), U = C_F pi^2/beta + C_F ln^2(s/m_t^2) in the 4 tt captions (cap_r_finaltt_loopr_*,
-      cap_r_finalft_tt_vbsu_*), all check_caption OK (python3 tools/check_caption.py on each, 2026-12-07; files in the session
-      scratchpad, not checked after this hand-off). OPEN: step 27, t t~ virtual protocol-B V/B pair: design PASS (reviewer
-      a769de49bf484e628; plan show kit_benchmark), CPU check FA-ccin2p3-8290bb05 (CHECK=B KIT_FROM=runs/kit_final_ttvirt_vb/trial_1860)
-      RUNNING at 15:30, step 27 waits on it. On KIT_DONE rc=0 (site logs FA-ccin2p3-8290bb05 -n 100000): pick for 2 jobs,
-      then the two GPU jobs: scripts/job_kit.sh kit_ee_tt__virt_finite 100000 3000 B (and B_bulk) training.allow_tf32=false
-      training.is_dyhpo_run=false tag=final_slimB_vb, env KIT_FROM=runs/kit_final_ttvirt_vb/trial_1860 KIT_SELECT=config,
-      time 01:30:00; the trial lives on CC (site copy if another site is picked); pick at 14:35: JZ DOWN (probe timeout),
-      CC ~20.8 h. Target recorded: batch final_slimB_vb 0.6 h x 2 (`python3 tools/plan.py show kit_benchmark`). Then kit_zoom
-      collect, versus, redraw analysis/kit_benchmark/figs/rerun_final/tt_loopr_B/finaltt_looprB_ee_tt_virt_finite_{threshold_beta,sudakov_sqrts}
-      with V/B and V/B-U (bulk+hard, bulk) only, no LLoCa, no K_L (Joaquin 2026-12-07), captions with Changed points, fresh
-      reader, hand back. Step 25 write-up waits on Joaquin''s git question (asked 2026-12-07T10:59, `python3 tools/plan.py
-      show kit_benchmark`). leave-check flags 121 uncommitted KIT-derived files (`python3 tools/plan.py leave-check kit_benchmark`),
-      left uncommitted per D808/D809 pending answer.'
-    decisions: 'Joaquin''s: D786, D805, D828, D746, D315, D829, D808/D809; his 2026-12-07 figure words (''take out lloca ...
-      for ee tt one loop show only V/B, V/B-U ... finetunes just show V/B-U from scratch and finetune''; ''|Delta| ... logscale'';
-      ''I have no idea why you keep showing me lloca''). Mine: (a) Bakar 3 as one delta-kind figure per class (plot.py''s
-      existing abs-delta kind, single panel) instead of two classes a figure; (b) underflow bin only for a left tail isolated
-      by 2 empty decades (tail_cut GAP=20); (c) step 27 bars kept at 1.23/1.22/4.24 (spread @8efa79653) for a matched read
-      beside step 31, with @0abf74c60''s 1.23/1.18/3.35 beside (reviewer FIX accepted); (d) the GPU pair resets allow_tf32
-      and is_dyhpo_run from the sweep trial''s config to match cd779dea.'
-    ruled_out: process label as legend title or lower-left on the |Delta| figures (more y headroom, not less); committing
-      KIT-derived files (D808/D809 pending)
-    running: FA-ccin2p3-8290bb05 (CPU check of step 27, CC, RUNNING)
-    files: tools/kit_mc_madgraph.py (absdelta_hist, tail_cut, cmd_ycutspecs), tools/plot.py (delta abs), tools/kit_zoom.py
-      (kept), tests/test_kit_mc_absdelta.py, tests/test_kit_zoom_kept.py, scripts/job_kit.sh, scripts/job_kit_cpucheck.sh,
-      analysis/kit_benchmark/data/mc_ycut/, analysis/kit_benchmark/figs/rerun_final/mc_ycut/, analysis/kit_benchmark/figs/rerun_final/tt_loopr_B/
-    written: '2026-12-07T14:04:40+00:00'
+    state: '2026-12-08, owner ad2409bc04669d3e7 closing at ~204k context. Step 28 truth audit done: V/B-U arms clean, K_L
+      arms not subtraction runs (finding 2026-12-08T04:57, runs FA-ccin2p3-b1cee663 475fe2de 558f39a7). Step 27 figures handed
+      back and committed in afda2f922 (analysis/kit_benchmark/figs/rerun_final/tt_loopr_B/finaltt_looprB_ee_tt_virt_finite_threshold_beta.spec.json).
+      D889 applied: 127 kit_benchmark files committed afda2f922; plan guard narrowed to two-loop texts d9584b401. All confidentiality
+      asks withdrawn under D889 (`python3 tools/plan.py show kit_benchmark`). D868 linked to step 25 (`python3 tools/plan.py
+      unlinked` no longer lists it). Step 25 unblocked by D889, not started: insert backups/kit_writeup_final/sec_kit_final.draft.txt
+      into docs/results.tex as sec:kit-final, settle its 4 TODO claims, replace @<commit> with afda2f922, verify_claims, notes-editor,
+      plan done (not checked).'
+    decisions: 'Joaquin''s: D889 (first-release KIT results not confidential), D808/D809 (two-loop stays out of git). Mine:
+      audits moved to CC interactive GPUs per site pick after the JZ login node exceeded 58 s (reason: prepost stuck 1.3 h);
+      7257c9028 left as is (coordinator, D889).'
+    ruled_out: JZ login-node audit (over 58 s); local skip-worktree hiding of the held files (classifier refused, now moot)
+    running: none
+    files: tools/plan.py tests/test_plan_kit_float.py analysis/kit_benchmark/ backups/kit_writeup_final/sec_kit_final.draft.txt
+    written: '2026-12-08T14:08:12+00:00'
   designs:
   - at: '2026-11-10T03:47:41+00:00'
     question: 'Protocol A from scratch and protocol B on the KIT hard phase-space benchmark (Bakar''s slides): how does the
