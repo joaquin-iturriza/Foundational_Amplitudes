@@ -156,8 +156,8 @@ def fig():
                              max(r["y"] for r in recs if r["panel"] == i) * 1.5 * up]
     xy = r"$\log_{10}y_{\min}$, $y_{\min}=\min_{i<j}2|p_i\cdot p_j|/\hat s$"
     spec = {"kind": "panels", "out": "analysis/preproc_settle/figs/zng_split_anatomy", "records": recs, "arms": arms,
-            "sharey": False, "yscale": "log", "process": None, "legend_spare": True,
-            "ncols": 2,
+            "sharey": False, "yscale": "log", "process": None, "legend_panel": 2, "legend": "upper left", "room": True, "legend_pt": "min",
+            "ncols": 1,
             "panels": [{"label": r"$q\bar q\to Zg$", "xlabel": xy, "ylabel": r"$\mathrm{med}\,|\Delta|$, $%s$" % D,
                         "ylim": lim(0)},
                        {"label": r"$q\bar q\to Zg$", "xlabel": xy, "ylabel": r"$\langle\Delta^2\rangle$", "ylim": lim(1)},

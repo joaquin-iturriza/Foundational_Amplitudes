@@ -1250,8 +1250,11 @@
  "sharey": false,
  "yscale": "log",
  "process": null,
- "legend_spare": true,
- "ncols": 2,
+ "legend_panel": 2,
+ "legend": "upper left",
+ "room": true,
+ "legend_pt": "min",
+ "ncols": 1,
  "panels": [
   {
    "label": "$q\\bar q\\to Zg$",
