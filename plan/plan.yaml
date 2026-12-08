@@ -82139,6 +82139,7 @@ entries:
       sec:uuddg-mse ~11056, the MSE-vs-NLL read, covered by prior (2)); plan show dead ends; site decisions D791/D792/D820/D829/D830/D831/D837/D840/D844.'
   step_waits:
     '31': a2596419f9fe1e051
+    '32': detach uuddg_ftLddg_nll_drive (pid 3167424; drive.py of the five ftLddgvbpropsrch searches)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -84029,7 +84030,7 @@ entries:
     '27': '2026-12-04T10:34:15+00:00'
     '28': '2026-12-05T15:30:15+00:00'
     '29': '2026-12-05T16:59:17+00:00'
-    '32': '2026-12-08T05:28:58+00:00'
+    '32': '2026-12-08T10:59:08+00:00'
     '18': '2026-12-04T20:51:59+00:00'
     '36': '2026-12-05T11:50:26+00:00'
     '37': '2026-12-05T16:25:39+00:00'
