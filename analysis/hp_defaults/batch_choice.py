@@ -214,7 +214,7 @@ def spec(R):
 def spec_epochs(R):
     """The winners' epochs t B/D_train against D_train: per setting and step group, the median over searches and its
     16-84 % range, the arms dodged by 5 % in D_train so the bars do not cover each other."""
-    recs, arms = [], {"offered": {"label": "offered $t\\,B/D_{\\rm train}$", "color": "grey", "marker": None, "line": "", "lw": 7}}
+    recs, arms = [], {"offered": {"label": "offered $t\\,B/D_{\\rm train}$", "color": "#d0d0d0", "marker": None, "line": "", "lw": 7}}
     seen = set()
     for r in R:   # the range of epochs the offered batches give, one bar per (D_train, t), behind the medians
         k = (r["D_train"], r["t_steps"])
