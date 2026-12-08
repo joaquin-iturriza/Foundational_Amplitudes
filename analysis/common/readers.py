@@ -153,7 +153,7 @@ def ratio_stats(num, den):
             "n_num_lower": int((lr < 0).sum()), "gap": float(np.median(np.abs(lr)))}
 
 
-def site_python(script, args, marker, site="ccin2p3", timeout=900, job=None):
+def site_python(script, args, marker, site="ccin2p3", timeout=900, job=None, job_timeout=None):
     """Run a short read-only Python `script` on a site (site run, in the checkout, env active; on CC-IN2P3 as a CPU job,
     `site run --job`: the first call submits it and exits, a later one reads it) with `args`
     and return the JSON after the first output line starting with `marker` + " " (the script prints it). The script
@@ -165,6 +165,8 @@ def site_python(script, args, marker, site="ccin2p3", timeout=900, job=None):
     cmd = f"echo {b64} | base64 -d > {f} && PYTHONPATH=$PWD${{PYTHONPATH:+:$PYTHONPATH}} python {f} {' '.join(args)}; rm -f {f}"
     # CC's login nodes are not for scripts (its support, D544); job=True runs a long read as a CPU job on any Slurm site
     job = ["--job"] if (site == "ccin2p3" if job is None else job) else []
+    if job and job_timeout:   # the CPU job's own time limit (site run --job defaults to 120 s)
+        job += ["--timeout", str(job_timeout)]
     r = subprocess.run(["site", "--timeout", str(timeout), "run", *job, site, "FA", "--", cmd], capture_output=True,
                        text=True, timeout=timeout + 100)
     if job and r.returncode == 75 and "CCJ_NO_RESULT" in r.stdout:

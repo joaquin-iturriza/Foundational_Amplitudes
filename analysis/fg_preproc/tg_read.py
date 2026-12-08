@@ -104,10 +104,10 @@ def fig(a):
     lab = {"dc_ddx_zzz": r"$d\bar d\to ZZZ$", "dc_ddx_zz": r"$d\bar d\to ZZ$"}
     spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "tg_vs_tr_zzz"),
             "records": recs,
-            "arms": {"T_R": {"label": r"$T_R=\ln(|\mathcal{M}|^2/F_R)$", "color": "C0", "marker": None, "step": True},
-                     "T_g": {"label": r"$T_g=\ln(|\mathcal{M}|^2/F_g)$", "color": "C1", "marker": None, "step": True}},
+            "arms": {"T_R": {"label": r"$T_R$", "color": "C0", "marker": None, "step": True},
+                     "T_g": {"label": r"$T_g$", "color": "C1", "marker": None, "step": True}},
             "panels": [{"label": lab[p]} for p in FIG_PROCS],
-            "xlabel": r"$T-\mathrm{med}\,T$", "ylabel": "events per unit (normalised)", "yscale": "log"}
+            "xlabel": r"$T-\mathrm{med}\,T$", "ylabel": r"$\frac{1}{N}\,\frac{dN}{dT}$", "yscale": "log"}
     os.makedirs(os.path.join(HERE, "figs"), exist_ok=True)
     sp = os.path.join(HERE, "figs", "tg_vs_tr_zzz.spec.json")
     json.dump(spec, open(sp, "w"), indent=1)
