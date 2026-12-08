@@ -42046,6 +42046,11 @@ entries:
   - decision: D731
     clause: draft_rewrite
     none: 'scope: ''Dont care about the rest now'' on the Sec. 5.7 sentence; nothing to do'
+  brief_quotes:
+  - text: I need to add this, the rest of the kit extrapolation figures with mlp log invariants, maitre and the current setup,
+      the rest of the 1 loop fine tune vs scratch to the draft.
+    said_at: 2026-12-08T10:02
+    at: '2026-12-08T10:03:42+00:00'
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
