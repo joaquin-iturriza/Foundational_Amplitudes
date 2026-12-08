@@ -93348,6 +93348,10 @@ entries:
       177 (48.1%), undecided 168 (45.7%), P_pred = P_true 165 (44.8%), other multiplicity 36 (9.8%). P_true of another multiplicity
       33 (9.0%). Truth''s closest resolved 82/368; prediction''s 70 (QN) / 65 (PID). Positive control finds its process 178/368
       (48.4%). One probe (v4_ddx_hssxz c30, QN) has no defined spread (drawn without bar, unresolved).'
+  - at: '2026-12-08T12:38:20+00:00'
+    text: 'Joaquin 2026-12-08 on mimic_match_v4_qn/pid (D2 against D2 scatter): ''I have no idea how to read the other figures
+      you sent, this is incomprehensible''. The cold read passed it on legibility; a scatter of abstract shape distances does
+      not show him what copying looks like. Next figures show distributions, not distances.'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
     '4': '2026-12-07T19:34:40+00:00'
