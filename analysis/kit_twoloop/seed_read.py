@@ -403,13 +403,32 @@ def bs():
                 if ysc == "log":
                     pn["yticks"] = _logticks(ys)
                 panels.append(pn)
-        am = {f"lr{k}": {"label": b[2], "color": cols[k], "marker": "o", "line": ""} for k, b in enumerate(LR_BINS)}
-        am["pick"] = {"label": "lowest validation loss", "color": "black", "marker": "o", "line": "", "open": True, "ms": 11}
+        am = {f"lr{k}": {"label": None, "color": cols[k], "marker": "o", "line": ""} for k, b in enumerate(LR_BINS)}
+        am.update({f"key_lr{k}": {"label": b[2], "color": cols[k], "marker": "o", "line": "", "key": True}
+                   for k, b in enumerate(LR_BINS)})
+        am["pick"] = {"label": None, "color": "black", "marker": "o", "line": "", "open": True, "ms": 11}
+        am["key_pick"] = {"label": "lowest validation loss", "color": "black", "marker": "o", "line": "", "open": True,
+                          "ms": 11, "key": True}
         am["key_untried"] = {"label": "offered, not tried", "color": "grey", "marker": None, "line": ":", "key": True}
         spec = {"kind": "panels", "out": os.path.join(OUT, f"uugg_bs_{what}"), "records": recs, "arms": am,
                 "panels": panels, "ncols": 4, "sharey": False, "xscale": "log", "xlabel": r"batch size $B$",
                 "legend": "upper left", "legend_panel": 0, "panel_loc": "lower right"}
-        s._draw(spec, spec["out"])
+        ylw = ("median of |ln(|M|^2_pred/|M|^2_true)| on KIT's bulk test events (the test set outside the soft and "
+               "collinear strata)" if what == "medln" else "validation loss <(y-mu)^2/2sigma^2 + ln sigma>_val + BCE_sign "
+               "at the kept checkpoint, with y the standardized target, mu and sigma the network's predicted mean and "
+               "width and BCE_sign the sign classifier's cross-entropy; the fine-tunes keep their parent's "
+               "standardization of y, so values compare within a column only")
+        cap = (f"{ylw[0].upper() + ylw[1:]} against batch size B (bottom axis) and epochs = T B / D_train (top axis, T "
+               "the fixed number of training steps: 2816, 4576, 8000, 8000, 16000, 16000 from top to bottom), for "
+               "e+e- -> u u~ g g (leading colour, two-loop). One row per training-set size D_train = 100, 316, 1000, "
+               "3162, 10000, 90000; one column per arm: \"scratch\" = trained on the two-loop events only; \"tree\", "
+               "\"tree+1L\", \"tree+1L+2L\" = fine-tuned from a model pretrained on 22 tree-level datasets, on those "
+               "and 7 one-loop datasets, or on those and the other three KIT two-loop sets. Each point is one trial of "
+               "the arm's 8-trial search over learning rate eta and B; its colour is eta's range, as in the legend. "
+               "\"lowest validation loss\" (black ring) = the trial the search keeps. \"offered, not tried\" (dotted "
+               "line) = a batch size the search could pick but never ran. The bottom-axis ticks are every batch size "
+               "offered at that D_train.")
+        s._draw(spec, spec["out"], cap)
 
 
 if __name__ == "__main__":
