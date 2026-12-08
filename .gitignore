@@ -204,3 +204,7 @@ analysis/loop_transfer_uudd/data/transfer_read*.npz
 .claude/.typed_quotes.json
 analysis/loop_r/data/kcorr.json
 analysis/loop_r/data/kterms.json
+# hp_defaults batch read: holds values derived from the KIT two-loop data (D808, never pushed); remade by batch_choice.py
+analysis/hp_defaults/data/batch_choice.json
+analysis/hp_defaults/data/batch_choice_spec.json
+analysis/hp_defaults/figs/batch_choice.layout.json
