@@ -95065,6 +95065,11 @@ entries:
   - decision: D722
     clause: hp_defaults
     done: 2905713e4
+  brief_quotes:
+  - text: But don't only talk to me about the uugg two loop, I mean in general, how do the BS optimizations we sent actually
+      do, can we say anything at the moment?
+    said_at: 2026-12-08T14:57
+    at: '2026-12-08T14:57:34+00:00'
 - id: setup_guide
   title: repo setup guide and real config defaults for collaborators
   question: What does a run of each kind (from scratch, catalogue pretraining, fine-tune) use, and how are data generated
