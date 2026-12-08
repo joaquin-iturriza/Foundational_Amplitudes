@@ -490,14 +490,14 @@
    "marker": "s"
   },
   "a2": {
-   "label": "LLoCa, asymptotic factor",
-   "color": "blue",
-   "marker": "o"
+   "label": "LLoCa + Maitre factor",
+   "color": "orange",
+   "marker": "D"
   },
   "a6": {
    "label": "MLP, log invariants",
-   "color": "purple",
-   "marker": "x"
+   "color": "grey",
+   "marker": "v"
   }
  },
  "xscale": "log",
@@ -507,18 +507,16 @@
  "process": "$e^+e^-\\to u\\bar u gg$",
  "process_loc": "lower left",
  "legend": "upper left",
- "room": true,
- "ylim": [
-  0.0008559955759586382,
-  1.362224115438421
- ],
  "xlim": [
   6.297416667918694e-08,
   0.3432255455927601
  ],
  "xspan": {
-  "lo": 0.010217646517357995,
-  "hi": 0.1706990603117999,
-  "label": "training range"
- }
+  "lo": 0.010000212853205777,
+  "hi": 0.23120103212823317,
+  "label": "bulk events' range"
+ },
+ "fit_top": true,
+ "legend_cell": true,
+ "fit_pad": 0.06
 }

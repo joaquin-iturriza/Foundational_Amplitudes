@@ -1,0 +1,3 @@
+{"ee_tt_virt_finite": {
+ "B_vb": ["runs/kit/kit_B_ee_tt_virt_finite_n100000_t3000_final_slimB_vb"],
+ "B_bulk_vb": ["runs/kit/kit_B_bulk_ee_tt_virt_finite_n100000_t3000_final_slimB_vb"]}}

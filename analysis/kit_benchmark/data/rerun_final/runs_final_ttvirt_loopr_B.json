@@ -1,0 +1,5 @@
+{"ee_tt_virt_finite": {
+ "B_vbsu": ["runs/kit/kit_B_ee_tt_virt_finite_n100000_t3000_final_slimB_vbsu"],
+ "B_bulk_vbsu": ["runs/kit/kit_B_bulk_ee_tt_virt_finite_n100000_t3000_final_slimB_vbsu"],
+ "B_vbkl": ["runs/kit/kit_B_ee_tt_virt_finite_n100000_t3000_final_slimB_vbkl"],
+ "B_bulk_vbkl": ["runs/kit/kit_B_bulk_ee_tt_virt_finite_n100000_t3000_final_slimB_vbkl"]}}
