@@ -39,7 +39,7 @@ kind "panels": one row of panels sharing y, records {panel, arm, x, y}; keys pan
   y label), legend_each true a legend in every panel naming its own arms; an arm with "step": true is a histogram
   (records x the left bin edges and the last right edge, y repeated there).
 kind "truepred": true against predicted histograms with the ratio panel (plot_style.true_pred_hist). Records {arm,
-  edges, pred, truth}; keys xlabel, log_ratio, ylabel and ratio_label (for weighted histograms).
+  edges, pred, truth}; keys xlabel, xscale, log_ratio, ylabel and ratio_label (for weighted histograms).
 kind "delta" takes "delta", the LaTeX of Delta for another target than |M|^2, and "abs": true for |Delta| on a log x
   axis (records on log-spaced edges), y the fraction of each arm's events per unit log10|Delta| on a linear axis (D42).
 kind "truepred" takes "ratio": "bulk": ratio-panel limits 1 -+ 1.15 x the largest |pred/true - 1| over every bin with
@@ -237,6 +237,8 @@ def truepred(ps, spec, recs):
     r = ps.true_pred_hist(ax, models, ratio=rng, log_ratio=bool(spec.get("log_ratio")), xlabel=spec.get("xlabel"),
                           beyond="hide" if spec.get("ratio") in ("bulk", "data") else "edge",
                           **({"ratio_label": spec["ratio_label"]} if spec.get("ratio_label") else {}))
+    if spec.get("xscale"):   # the ratio panel shares x (hist_ratio), so it follows
+        ax.set_xscale(spec["xscale"])
     if spec.get("xlabel"):   # the shared x label sits on the ratio axis: the main axes carries it hidden, so the legend file names it
         ax.set_xlabel(spec["xlabel"])
         ax.xaxis.label.set_visible(False)

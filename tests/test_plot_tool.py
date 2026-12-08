@@ -200,3 +200,16 @@ if __name__ == "__main__":
     test_box_and_diag_legend_clear(pathlib.Path(tempfile.mkdtemp()))
     test_metric_fit_top_lines_and_legend_cell(pathlib.Path(tempfile.mkdtemp()))
     print("ok")
+
+
+def test_truepred_xscale_log():
+    """Replays uuddg_nll5s42_kin_x_g (2026-12-08): the spec set "xscale": "log" and truepred ignored it, drawing a
+    linear E_g/sqrt(s_hat) axis; the main and the ratio panel must both be log now."""
+    import plot_style as ps
+    from tools.plot import truepred
+    e = np.geomspace(0.02, 0.5, 11).tolist()
+    spec = {"kind": "truepred", "xscale": "log", "ratio": "data", "ylabel": "$S$", "xlabel": "$x$",
+            "arms": {"a": {"label": "LLoCa"}}}
+    fig, ax, _ = truepred(ps, spec, [{"arm": "a", "edges": e, "pred": [1.0] * 10, "truth": [1.1] * 10}])
+    assert ax.get_xscale() == "log"
+    assert all(a.get_xscale() == "log" for a in ax.child_axes)
