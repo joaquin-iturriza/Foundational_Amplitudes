@@ -75144,6 +75144,18 @@ entries:
       Slim Z+4g is flat within 1.1x from 6.4e-3 to 2.3e-2. Redrawn: figs/zng_lr_search (6 added slim Z+4g points), figs/zng_lr_curves_slim
       (new [70,240) lr bin; the 7.39e-2 curve spikes to 2.4e6 at step 27k and recovers to 1.0e-4; legend moved to Z+1g) @ab0e8823b,
       data fe9305bcf.'
+  - at: '2026-12-08T14:48:28+00:00'
+    text: '2026-12-08. Z+1g slim split, existing data only (zng_split_anatomy.py @7d76eed81, data/zng_split_anatomy.json):
+      pair FA-jeanzay-600e42c4 (lr 9.028e-3, high) against -bbff8628 (9.140e-3, low). Val mu-MSE wanders within 0.3-3x of
+      each other to ~180k; from ~181k (lr ~5e-4, ~5% of peak, in the cosine tail) the high run''s val mu-MSE rises 2.2e-7
+      -> 5.9e-7 while the low run''s falls 2.2e-7 -> 1.15e-9. Meanwhile the train-subsample mu-MSE (2000 train events) falls
+      alike in both (5.8e-10 vs 4.0e-10 at 2e5) and the val NLL stays matched (-10.86 vs -10.73 at 2e5). Per-step lr and pre-clip
+      grad norm are the same in both through the tail (median grad norm 1.8e3 at 160k -> 3e4 at 2e5 in both; no non-finite
+      step). So the high run fits its training events as well as the low run and its validation NLL is as good, but its validation
+      mean is ~500x worse: what differs is how the fit carries to unseen events, and only in the mean-squared error, not in
+      the NLL. Per-event mu and trained sigma (where the error sits, against sigma and y_min) come from the eval-only re-read
+      FA-ccin2p3-8544794c (6 best checkpoints, CC interactive, 0.5 GPU-h; run dirs copied from Jean Zay). Arm B on hold (Joaquin
+      2026-12-08).'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
