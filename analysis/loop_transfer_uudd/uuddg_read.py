@@ -505,6 +505,37 @@ def nll5_s42(arms_of="srch"):
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
 
+def nll5_s42_numbers():
+    """Step 35: the numbers under the nll5s42 figures, sent version (srch, no propagator input) against the redraw
+    (propsrch, masks 1/1), seed 42: med|Delta| per arm and D_train, and per kinematic figure the bin-wise pred/true of
+    sum|V| (its median |ln| over the 30 bins and the value in the first and last bin). Writes data/uuddg_nll5s42.json."""
+    z = np.load(T.NPZ)
+    out = {}
+    for ver in ("srch", "propsrch"):
+        for a0 in ("scrvb", "ftLvb"):
+            a = a0 + ver
+            for k in KS:
+                t = tag(a, k, 42)
+                vt, vp = z[f"{t}/vt"], z[f"{t}/vp"]
+                km = PC.measures(z[f"{t}/mom"].reshape(len(vt), -1))
+                c = {"run": t, "med_abs_delta": float(np.median(np.abs(np.log(np.abs(vp) / np.abs(vt)))))}
+                for key in REG:
+                    x = km[key]   # binning as nll5_s42 (edges from the scratch arm there; here each arm's own)
+                    ed = np.quantile(x, np.linspace(0, 1, 31)) if key == "x_g" else np.linspace(x.min(), x.max(), 31)
+                    r = np.histogram(x, ed, weights=np.abs(vp))[0] / np.histogram(x, ed, weights=np.abs(vt))[0]
+                    c[key] = {"med_abs_ln_ratio": float(np.median(np.abs(np.log(r)))), "first": float(r[0]), "last": float(r[-1])}
+                out[f"{ver}/{a0}/d{k}"] = c
+    json.dump({"src": "analysis/loop_transfer_uudd/uuddg_read.py nll5_s42_numbers", "cells": out},
+              open(os.path.join(HERE, "data", "uuddg_nll5s42.json"), "w"), indent=1)
+    for k in KS:
+        for a0 in ("scrvb", "ftLvb"):
+            o, n = out[f"srch/{a0}/d{k}"], out[f"propsrch/{a0}/d{k}"]
+            print(f"d{k} {a0}: med|D| {o['med_abs_delta']:.4f} -> {n['med_abs_delta']:.4f}; "
+                  + "; ".join(f"{key} med|ln p/t| {o[key]['med_abs_ln_ratio']:.3f}->{n[key]['med_abs_ln_ratio']:.3f} "
+                              f"first {o[key]['first']:.3f}->{n[key]['first']:.3f} last {o[key]['last']:.3f}->{n[key]['last']:.3f}"
+                              for key in REG))
+
+
 def masks():
     """Step 32 (2026-12-07): the D837 MSE search bests (seed 42) scored with the propagator input (masks 1/1,
     FA-ccin2p3-7ece38dd, out zz_delta_masks: LTR_FAM=ltumk_masks_ LTR_EVDIR=zz_delta_masks transfer_read.py collect)
@@ -523,4 +554,4 @@ def masks():
 
 
 if __name__ == "__main__":
-    {"collect": collect, "read": read, "claims": claims, "profile": profile, "curves": curves, "nll5": nll5, "nll5_s42": nll5_s42, "masks": masks}[sys.argv[1]](*sys.argv[2:])
+    {"collect": collect, "read": read, "claims": claims, "profile": profile, "curves": curves, "nll5": nll5, "nll5_s42": nll5_s42, "nll5_s42_numbers": nll5_s42_numbers, "masks": masks}[sys.argv[1]](*sys.argv[2:])

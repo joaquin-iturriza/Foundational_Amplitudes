@@ -1,0 +1,285 @@
+{
+ "src": "analysis/loop_transfer_uudd/uuddg_read.py nll5_s42_numbers",
+ "cells": {
+  "srch/scrvb/d4": {
+   "run": "ltumk_shstd_scrvbsrch_uubar_ddbarg_qcdborn_nlo_d4__trial_1271",
+   "med_abs_delta": 0.5556363127393996,
+   "x_g": {
+    "med_abs_ln_ratio": 0.7984278215369081,
+    "first": 0.673414559593884,
+    "last": 0.6585278336272029
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.28165174137586374,
+    "first": 0.399433225506026,
+    "last": 0.7577139207362193
+   }
+  },
+  "srch/scrvb/d5": {
+   "run": "ltumk_shstd_scrvbsrch_uubar_ddbarg_qcdborn_nlo_d5__trial_1317",
+   "med_abs_delta": 0.3932387804380374,
+   "x_g": {
+    "med_abs_ln_ratio": 0.7439031342286608,
+    "first": 0.6005109131292387,
+    "last": 0.7226027684707742
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.35886328566171133,
+    "first": 0.4071668648400605,
+    "last": 0.5195032342930199
+   }
+  },
+  "srch/scrvb/d6": {
+   "run": "ltumk_shstd_scrvbsrch_uubar_ddbarg_qcdborn_nlo_d6__trial_0904",
+   "med_abs_delta": 0.08834958657847441,
+   "x_g": {
+    "med_abs_ln_ratio": 0.05007311222544571,
+    "first": 0.9998339902143336,
+    "last": 0.7917788021355033
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.03942641267950529,
+    "first": 0.8935952403730124,
+    "last": 0.8526757503650509
+   }
+  },
+  "srch/scrvb/d7": {
+   "run": "ltumk_shstd_scrvbsrch16k_uubar_ddbarg_qcdborn_nlo_d7__trial_0394",
+   "med_abs_delta": 0.027740747637008473,
+   "x_g": {
+    "med_abs_ln_ratio": 0.02010445205950537,
+    "first": 0.9572704728673364,
+    "last": 0.8976135419350701
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.024957904364152714,
+    "first": 0.949629315297883,
+    "last": 0.894722646849
+   }
+  },
+  "srch/scrvb/d8": {
+   "run": "ltumk_shstd_scrvbsrch16k_uubar_ddbarg_qcdborn_nlo_d8__trial_0565",
+   "med_abs_delta": 0.0067797195293613985,
+   "x_g": {
+    "med_abs_ln_ratio": 0.001932577204763061,
+    "first": 0.9899821881789383,
+    "last": 0.9712573992723799
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.003950170243324979,
+    "first": 0.9897888225528576,
+    "last": 0.9730681390424191
+   }
+  },
+  "srch/ftLvb/d4": {
+   "run": "ltumk_shstd_ftLvbsrch_uubar_ddbarg_qcdborn_nlo_d4__trial_1248",
+   "med_abs_delta": 0.6569092350416792,
+   "x_g": {
+    "med_abs_ln_ratio": 0.8314523874764832,
+    "first": 0.08041275779827196,
+    "last": 0.6633509282084054
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.9020866041307518,
+    "first": 0.0942942305121106,
+    "last": 0.6440822132991004
+   }
+  },
+  "srch/ftLvb/d5": {
+   "run": "ltumk_shstd_ftLvbsrch_uubar_ddbarg_qcdborn_nlo_d5__trial_0285",
+   "med_abs_delta": 0.2875177688904418,
+   "x_g": {
+    "med_abs_ln_ratio": 0.43918825490697866,
+    "first": 0.8390782154783286,
+    "last": 0.6645548927505178
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.2451015128956785,
+    "first": 0.6179140875666426,
+    "last": 0.4736013019567076
+   }
+  },
+  "srch/ftLvb/d6": {
+   "run": "ltumk_shstd_ftLvbsrch_uubar_ddbarg_qcdborn_nlo_d6__trial_1123",
+   "med_abs_delta": 0.08338960352965208,
+   "x_g": {
+    "med_abs_ln_ratio": 0.04260621431337096,
+    "first": 0.8877527818471056,
+    "last": 0.8793854766657141
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.057295502829394745,
+    "first": 0.8737515216662667,
+    "last": 0.8442856718213179
+   }
+  },
+  "srch/ftLvb/d7": {
+   "run": "ltumk_shstd_ftLvbsrch16k_uubar_ddbarg_qcdborn_nlo_d7__trial_1774",
+   "med_abs_delta": 0.024840089699867722,
+   "x_g": {
+    "med_abs_ln_ratio": 0.016869546083981696,
+    "first": 0.9753528648716625,
+    "last": 0.9794011991742426
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.015121487080994134,
+    "first": 0.9530565397142999,
+    "last": 0.9082165219803016
+   }
+  },
+  "srch/ftLvb/d8": {
+   "run": "ltumk_shstd_ftLvbsrch16k_uubar_ddbarg_qcdborn_nlo_d8__trial_1844_r1",
+   "med_abs_delta": 0.006826989605993344,
+   "x_g": {
+    "med_abs_ln_ratio": 0.0022498868264444216,
+    "first": 0.9952590541608097,
+    "last": 0.9784024488676015
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.0031030602314103947,
+    "first": 0.9888264879158618,
+    "last": 0.9595151120741764
+   }
+  },
+  "propsrch/scrvb/d4": {
+   "run": "ltumk_shstd_scrvbpropsrch_uubar_ddbarg_qcdborn_nlo_d4__trial_1352",
+   "med_abs_delta": 0.517319651830777,
+   "x_g": {
+    "med_abs_ln_ratio": 0.764424507969093,
+    "first": 0.614577759712584,
+    "last": 0.6381048044708268
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.35440721811285103,
+    "first": 0.38820815923306906,
+    "last": 1.0145353583621917
+   }
+  },
+  "propsrch/scrvb/d5": {
+   "run": "ltumk_shstd_scrvbpropsrch_uubar_ddbarg_qcdborn_nlo_d5__trial_1466",
+   "med_abs_delta": 0.4135917116823214,
+   "x_g": {
+    "med_abs_ln_ratio": 1.0674739481765165,
+    "first": 0.5250215282959527,
+    "last": 0.6049954487510928
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.5899156080822743,
+    "first": 0.33328672608060766,
+    "last": 0.5449923761787614
+   }
+  },
+  "propsrch/scrvb/d6": {
+   "run": "ltumk_shstd_scrvbpropsrch_uubar_ddbarg_qcdborn_nlo_d6__trial_1871",
+   "med_abs_delta": 0.07543640074707048,
+   "x_g": {
+    "med_abs_ln_ratio": 0.030693774494782836,
+    "first": 0.8980492594597997,
+    "last": 0.8448732451500646
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.024615238715986955,
+    "first": 0.8374867636579877,
+    "last": 0.9795339804212865
+   }
+  },
+  "propsrch/scrvb/d7": {
+   "run": "ltumk_shstd_scrvbpropsrch16k_uubar_ddbarg_qcdborn_nlo_d7__trial_1034",
+   "med_abs_delta": 0.028032003796054517,
+   "x_g": {
+    "med_abs_ln_ratio": 0.006449074921905558,
+    "first": 0.978946600621198,
+    "last": 0.9472616183729554
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.010561905736283794,
+    "first": 0.9490927137261147,
+    "last": 0.917129893024621
+   }
+  },
+  "propsrch/scrvb/d8": {
+   "run": "ltumk_shstd_scrvbpropsrch16k_uubar_ddbarg_qcdborn_nlo_d8__trial_0990",
+   "med_abs_delta": 0.007010871895147009,
+   "x_g": {
+    "med_abs_ln_ratio": 0.0034645194797919216,
+    "first": 0.98173614378884,
+    "last": 0.9835953730646182
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.004202564616469252,
+    "first": 0.9767019561740093,
+    "last": 1.0065813628701648
+   }
+  },
+  "propsrch/ftLvb/d4": {
+   "run": "ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d4__trial_0288",
+   "med_abs_delta": 0.5390424287480038,
+   "x_g": {
+    "med_abs_ln_ratio": 0.416071684487053,
+    "first": 0.6635411693316338,
+    "last": 0.8077509079134877
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.13603683402292302,
+    "first": 0.46283224215839663,
+    "last": 0.9545587998106696
+   }
+  },
+  "propsrch/ftLvb/d5": {
+   "run": "ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d5__trial_1936",
+   "med_abs_delta": 0.36401834109868036,
+   "x_g": {
+    "med_abs_ln_ratio": 0.17633347482117684,
+    "first": 0.7088782194292522,
+    "last": 0.869995379250245
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.10961260262520484,
+    "first": 0.5814259971532546,
+    "last": 0.8443872499528555
+   }
+  },
+  "propsrch/ftLvb/d6": {
+   "run": "ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d6__trial_0012",
+   "med_abs_delta": 0.09887874829133922,
+   "x_g": {
+    "med_abs_ln_ratio": 0.055629752793578464,
+    "first": 0.9457766944559052,
+    "last": 0.8676160819229537
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.06748877420501662,
+    "first": 0.8289979634540575,
+    "last": 1.0094650640469054
+   }
+  },
+  "propsrch/ftLvb/d7": {
+   "run": "ltumk_shstd_ftLvbpropsrch16k_uubar_ddbarg_qcdborn_nlo_d7__trial_1465",
+   "med_abs_delta": 0.02133458570884228,
+   "x_g": {
+    "med_abs_ln_ratio": 0.00680776911495249,
+    "first": 0.9854379969420028,
+    "last": 0.9944568715401392
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.006695529469570926,
+    "first": 0.9556177982084374,
+    "last": 0.944684703901422
+   }
+  },
+  "propsrch/ftLvb/d8": {
+   "run": "ltumk_shstd_ftLvbpropsrch16k_uubar_ddbarg_qcdborn_nlo_d8__trial_0043",
+   "med_abs_delta": 0.007043356899939608,
+   "x_g": {
+    "med_abs_ln_ratio": 0.002820227510003554,
+    "first": 0.997609960846945,
+    "last": 0.98848504223636
+   },
+   "dR_g": {
+    "med_abs_ln_ratio": 0.004593595552381749,
+    "first": 0.9903877090235739,
+    "last": 0.9361497848873451
+   }
+  }
+ }
+}
