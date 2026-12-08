@@ -3,6 +3,7 @@ ltu_pre_vb_L22 read on its own, before any fine-tune.
 
     python analysis/loop_transfer_uudd/uuddg_zeroshot.py zeroshot   # after transfer_read collect of the _zs tag
     python analysis/loop_transfer_uudd/uuddg_zeroshot.py parent     # CC CPU job; call again once it has ended
+    python analysis/loop_transfer_uudd/uuddg_zeroshot.py parent runs/ltu_pre_vb_L22ddg/trial_0000 jeanzay _L22ddg   # another parent, site, output suffix
 
 zeroshot: the parent's zero-shot on the 5000 u u~ -> d d~ g test events (tools/eval_delta.py --zero-shot of the d4
 MSE-search fine-tune trial_0956, tag <run>_zs in data/transfer_read_masks.npz: LTR_FAM=ltumk_masks_ LTR_EVDIR=zz_delta_masks transfer_read.py collect). r = ln(|V_pred|/|V_true|):
@@ -128,8 +129,8 @@ print("UUDDGPARENT " + json.dumps({"keys": sorted(m), "metrics": {k: m[k] for k 
 '''
 LAB = {"ee_uu_nlo": r"$e^+e^-\to u\bar u$ ($R$)", "uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$",
        "uubar_ZZ_nlo": r"$u\bar u\to ZZ$", "uubar_ttbar_qcdborn_nlo": r"$u\bar u\to t\bar t$",
-       "gg_ttbar_nlo": r"$gg\to t\bar t$"}
-COLS = ["blue", "orange", "green", "vermillion", "purple"]
+       "gg_ttbar_nlo": r"$gg\to t\bar t$", "ee_ddg_nlo": r"$e^+e^-\to d\bar d g$"}
+COLS = ["blue", "orange", "green", "vermillion", "purple", "sky"]
 
 
 def diag(c, st):
@@ -147,7 +148,8 @@ def parent():
     differences. It ran outside a sweep, so no validation mu-MSE curve exists for it (design review 2026-12-07): only
     its final mu-MSE (MSE (prepd) train/val/test combined, out_0.log) is read, as context."""
     from common.readers import site_python
-    got = site_python(REMOTE, [PARENT], "UUDDGPARENT", site="ccin2p3", timeout=600)
+    run, site, sfx = (sys.argv[2:5] + [PARENT, "ccin2p3", ""][len(sys.argv[2:5]):])
+    got = site_python(REMOTE, [run], "UUDDGPARENT", site=site, timeout=600)
     m = got["metrics"]
     assert "val_steps" in m, f"no val_steps in per_process_metrics.json (keys {got['keys']})"
     assert got["final_mse_prepd"], "no 'MSE (prepd) ... combined' line in out_0.log"
@@ -160,7 +162,7 @@ def parent():
            "final_mse_prepd": got["final_mse_prepd"],
            "nll": {p: {**diag(c, st), "kept": float(c[j])} for p, c in procs.items()}, "nll_pooled": diag(v, st)}
     json.dump({**out, "curves": {p: list(map(float, c)) for p, c in procs.items()}, "steps": st.tolist()},
-              open(os.path.join(HERE, "data", "uuddg_parent.json"), "w"), indent=1)
+              open(os.path.join(HERE, "data", f"uuddg_parent{sfx}.json"), "w"), indent=1)
     print(json.dumps(out, indent=1))
     arms, recs = {}, []
     for (p, c), col in zip(procs.items(), COLS):
@@ -168,12 +170,13 @@ def parent():
         recs += [{"arm": p, "x": float(x), "y": float(y)} for x, y in zip(st, c) if np.isfinite(y)]
         recs.append({"arm": "kept", "x": float(st[j]), "y": float(c[j])})
     arms["kept"] = {"label": "kept checkpoint", "color": "black", "marker": "o", "line": ""}
-    _draw("uuddg_parent_nll", arms, recs, r"$\mathrm{NLL}_{\rm val}$", "linear")
+    _draw(f"uuddg_parent_nll{sfx}", arms, recs, r"$\mathrm{NLL}_{\rm val}$", "linear",
+          *(["one-loop pretraining"] if "ee_ddg_nlo" in procs else []))
 
 
-def _draw(name, arms, recs, ylabel, yscale):
+def _draw(name, arms, recs, ylabel, yscale, process="one-loop $2\\to2$ pretraining"):
     spec = {"kind": "metric", "out": os.path.join(U.FIG, name), "arms": arms, "records": recs,
-            "process": "one-loop $2\\to2$ pretraining", "xlabel": "training step", "yscale": yscale,
+            "process": process, "xlabel": "training step", "yscale": yscale,
             "ylabel": ylabel, "legend": "upper right", "room": True}
     f = os.path.join(U.SPECS, name + ".json")
     json.dump(spec, open(f, "w"), indent=0)
