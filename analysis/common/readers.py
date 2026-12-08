@@ -98,6 +98,21 @@ def split_pool(rows, n_particles):
 
 
 # ---------------------------------------------------------------- statistics
+def truth_kind(z):
+    """The truth a preds_<split>.npz scored (experiment.TRUTH_KIND): "exact" (float64 per event, since 34233c296), or
+    "rebuilt" for a file without the key (from the float32 standardized target, floored at s for sign-head abslog pools).
+
+    The rule of experiment.py's preds writer; readers comparing arms refuse to mix kinds (one_truth_kind)."""
+    return str(z["truth_kind"]) if "truth_kind" in z.files else "rebuilt"
+
+
+def one_truth_kind(kinds, where=""):
+    """The one truth kind of the records compared (a record without one: "rebuilt"); refuses a mix of kinds."""
+    k = {x or "rebuilt" for x in kinds}
+    assert len(k) <= 1, f"{where}: arms scored on different truths {sorted(k)}: re-read the rebuilt ones (eval_delta)"
+    return k.pop() if k else None
+
+
 def read_errors(q, t):
     """{mse, level, shape} of a prediction q against the truth t, both log|M|^2.
 

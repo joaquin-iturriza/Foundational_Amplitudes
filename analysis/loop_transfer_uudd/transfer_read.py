@@ -27,6 +27,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT); sys.path.insert(0, os.path.join(ROOT, "analysis"))
 # LTR_FAM=ltumk_shstd_ reads the D746 rerun (shared standardization, parent_shared) into its own files (_shstd);
 # the default ltumk_slim_ is the first run (L-GATr slim, D721; per-process standardization); ltumk_ the cancelled LLoCa
+from common.readers import one_truth_kind   # noqa: E402
 FAM = os.environ.get("LTR_FAM", "ltumk_slim_")
 SFX = "" if FAM == "ltumk_slim_" else "_" + FAM[len("ltumk_"):].rstrip("_")
 NPZ = os.path.join(HERE, "data", f"transfer_read{SFX}.npz")
@@ -86,7 +87,7 @@ for arg in sys.argv[1:]:
     z = np.load(f)
     tr, pr, row = z["raw_truth"].ravel().astype(np.float64), z["raw_pred"].ravel().astype(np.float64), z["pool_row"]
     off = z["offset"].ravel().astype(np.float64) if "offset" in z.files else 0.0   # data.target_loop_subtract: raw = T + O
-    rec = {"pool": None}
+    rec = {"pool": None, "truth_kind": str(z["truth_kind"]) if "truth_kind" in z.files else "rebuilt"}   # common.readers.truth_kind
     for p in sorted(glob.glob(os.path.join(os.environ["DATA_DIR"], "**", probe + "_*test*amplitudes.npy"), recursive=True)):
         a = np.load(p, mmap_mode="r")
         bp = p[:-4] + ".born.npy"
@@ -101,7 +102,7 @@ for arg in sys.argv[1:]:
             continue
         n = (a.shape[1] - 1) // 5
         mom = np.asarray(a[row, :4 * n], np.float64).reshape(-1, n, 4)
-        rec = {"pool": p, "raw": raw}
+        rec.update(pool=p, raw=raw)
         bio = io.BytesIO()
         np.savez_compressed(bio, vt=v, vp=pr * b if raw == "V/B" else pr, born=b, mom=mom,
                             floored=~np.isclose(tr - off, (v / b if raw == "V/B" else v) - off, rtol=1e-5, atol=0),   # the abslog floor's rows
@@ -223,6 +224,7 @@ def collect():
         for k in z.files:
             have[f"{t}/{k}"] = z[k]
         have[f"{t}/raw"] = np.array(rec["raw"])
+        have[f"{t}/truth_kind"] = np.array(rec.get("truth_kind", "rebuilt"))
     print(f"collected {sum(1 for r in got.values() if r.get('pool'))} of {len(want)} asked "
           f"({len(want) - len(got)} without preds_test.npz)")
     os.makedirs(os.path.dirname(NPZ), exist_ok=True)
@@ -242,6 +244,12 @@ def measures(vt, vp, b):
     lnr = np.log(np.abs(vp) / np.abs(vt))
     return {"med_abs_ln": float(np.median(np.abs(lnr))), "med_dvb": float(np.median(np.abs(vp - vt) / b)),
             "wrong_sign": float(np.mean(np.sign(vp) != np.sign(vt))), "mse_ln": float(np.mean(lnr ** 2))}
+
+
+def kind_of(z, t):
+    """The truth kind run t's raw_truth scored (common.readers.truth_kind); a tag collected without one: "rebuilt".
+    vt is the pool's own V either way; the kind decides what raw_truth and the floored mask mean."""
+    return str(z[f"{t}/truth_kind"]) if f"{t}/truth_kind" in z.files else "rebuilt"
 
 
 def runs_of(z, p, a, k, sfx_map):
@@ -315,8 +323,10 @@ def read():
                     m = {sd: measures(z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"]) for sd, t in rr.items()}
                     q = {key: seed_stats([m[s][key] for s in m]) for key in m[next(iter(m))]}
                     q["runs"] = rr; q["raw"] = {sd: str(z[f"{t}/raw"]) for sd, t in rr.items()}
+                    q["truth_kind"] = {sd: kind_of(z, t) for sd, t in rr.items()}
                     res["cells"][f"{p}/{a}{ctl}/d{k}"] = q
     C = res["cells"]
+    one_truth_kind([x for c in C.values() for x in c["truth_kind"].values()], "transfer_read read")   # one truth across arms
     for p in PROBES:
         for k in KS:   # parent-seed factor: arm 3 from T seed 43 over arm 3 from T seed 42, inverted when below 1
             x, y = C.get(f"{p}/ftT_T43/d{k}"), C.get(f"{p}/ftT/d{k}")
