@@ -81192,6 +81192,7 @@ entries:
       FA-jeanzay-94dc2d6c FA-jeanzay-892a7b0f FA-jeanzay-52d58977 FA-jeanzay-937c1d28 FA-jeanzay-45cb9cdd FA-jeanzay-e49eed60
       FA-jeanzay-c7cff2b0 FA-jeanzay-5a3899e9 FA-jeanzay-aa59ee38 FA-jeanzay-05f02feb FA-jeanzay-daf58ba3 FA-jeanzay-fafb1c05
       FA-jeanzay-5c723ba4 FA-jeanzay-717ee7d5 FA-jeanzay-7df7f5de FA-jeanzay-eb01bb37 FA-jeanzay-593a1404 FA-jeanzay-a6fc8995 '
+    '35': FA-jeanzay-a6fc8995
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -82930,6 +82931,7 @@ entries:
     '30': '2026-12-07T22:22:39+00:00'
     '31': '2026-12-07T20:59:39+00:00'
     '34': '2026-12-08T00:41:13+00:00'
+    '35': '2026-12-08T00:42:13+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
