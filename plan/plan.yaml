@@ -82761,8 +82761,7 @@ entries:
       the sweep config @3eba69d00. Loss is HETEROSC. Disk: 72 MB and about 1000 files against 211G of 5T and 24.7k free inodes.
       Time: 3.4 h on V100 with a 6 h limit. About 15.4 GPU-h under D886 and Joaquin''s (b). Searched: tf32, L22tf32off, ltu_pre_vb_L22,
       retrain parent in results.tex; the entry; decisions D829, D830, D844, D884-D886.'
-  step_waits:
-    '32': FA-jeanzay-3851f6e0 FA-jeanzay-48019c5a
+  step_waits: {}
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -84714,7 +84713,6 @@ entries:
     '27': '2026-12-04T10:34:15+00:00'
     '28': '2026-12-05T15:30:15+00:00'
     '29': '2026-12-05T16:59:17+00:00'
-    '32': '2026-12-08T15:08:29+00:00'
     '18': '2026-12-04T20:51:59+00:00'
     '36': '2026-12-05T11:50:26+00:00'
     '37': '2026-12-05T16:25:39+00:00'
