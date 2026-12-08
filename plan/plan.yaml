@@ -31711,9 +31711,7 @@ entries:
       V/B-U stays the better target in protocol B as in A. plot_style canvas check skipped alpha-0 margin marks @8c82e54b4
       (legend_cell figures failed to save after 06e088cfe). Captions scratchpad cap27_*.txt (check_caption OK). V/B-U series
       wait on the truth audit (kit_predict --audit-truth @177d08c9f, 7 CPU jobs).'
-  step_waits:
-    '27': analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_vb_B.json (kit_zoom collect ccj_c11bf82a7f16 on jeanzay,
-      job 1437765 PENDING; read by repeating the collect call)
+  step_waits: {}
   handoff:
     state: '2026-12-07 ~15:30, owner a574753f1f490a206 closing at ~272k context. DONE today: (1) repo-reviewer hold on tools/kit_zoom.py
       kept(): seed median @742a61002, test tests/test_kit_zoom_kept.py::test_kept_seed_median, reviewer acbc83ee7f6f2a05a
@@ -40426,7 +40424,6 @@ entries:
     '28': '2026-12-07T03:34:03+00:00'
     '30': '2026-12-07T08:24:11+00:00'
     '33': '2026-12-07T09:38:43+00:00'
-    '27': '2026-12-07T16:41:39+00:00'
   ask: 'Scope: the KIT benchmark results we derive (our models'' errors and predictions on KIT''s test sets: analysis/kit_benchmark/data/**,
     the figure spec files) have been committed to trunk, and github.com/joaquin-iturriza/Foundational_Amplitudes is PUBLIC.
     Do these fall under the confidentiality you asked for? If yes we remove them from trunk''s tip (no history rewrite) and
