@@ -231,13 +231,17 @@ def figs():
             print("WINDOW " + json.dumps({"D": D, "arm": arm, "lr": [sp["training.lr"]["low"], sp["training.lr"]["high"]],
                                           "batch": ch}))
     short = {"scr": "scratch", "ftT": "tree parent"}
-    arms = {f"{a}_b{k}": {"label": f"{short[a]}, $B={BLAB[k][1:-1]}$", "color": s.ARMS[a]["color"],
-                          "marker": "osD^"[k], "line": "", "open": a == "scr"}
-            for a in ("scr", "ftT") for k in range(4)}
+    # colour = arm, marker = batch: drawn per (arm, batch) without labels, named by key-only legend entries
+    arms = {f"{a}_b{k}": {"label": None, "color": s.ARMS[a]["color"], "marker": "osD^"[k], "line": "",
+                          "open": a == "scr"} for a in ("scr", "ftT") for k in range(4)}
     arms = {k: v for k, v in arms.items() if any(r["arm"] == k for r in recs)}
+    arms.update({f"key_{a}": {"label": short[a], "color": s.ARMS[a]["color"], "marker": "o", "line": "",
+                              "open": a == "scr", "key": True} for a in ("scr", "ftT")})
+    arms.update({f"key_b{k}": {"label": f"$B={BLAB[k][1:-1]}$", "color": "black", "marker": "osD^"[k], "line": "",
+                               "open": True, "key": True} for k in range(4)})
     spec = {"kind": "panels", "out": os.path.join(OUT, "uugg_trials_lr"), "records": recs, "arms": arms,
             "panels": panels, "ncols": 2, "sharey": False, "xscale": "log", "yscale": "linear",
-            "xlabel": r"$\eta$", "legend": "upper left", "panel_loc": "lower right"}
+            "xlabel": r"$\eta$", "legend": "upper right", "legend_panel": 7, "panel_loc": "lower right"}
     s._draw(spec, spec["out"])
     # (3) u u~ g g: validation curves of the best trial's seeds, scratch beside the tree-parent fine-tune
     recs, panels = [], []

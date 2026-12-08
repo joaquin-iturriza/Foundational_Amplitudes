@@ -286,7 +286,7 @@ def panels(ps, spec, recs):
     each = bool(spec.get("legend_each"))   # true: every panel's legend names its own arms (panels of different arms)
     fig, axs = ps.figure(ncols=nc, nrows=nr, sharey=share)
     axs = np.atleast_1d(axs).ravel()
-    spare = axs[len(P)] if len(axs) > len(P) and share and not each else None   # the spare box holds the legend alone
+    spare = axs[len(P)] if len(axs) > len(P) and not each else None   # the spare box holds the legend alone
     for ax in axs[len(P) + (spare is not None):]:   # the spare box kept only when it holds the legend
         fig.delaxes(ax)
     axs = axs[:len(P)]
