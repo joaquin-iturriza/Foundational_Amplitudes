@@ -349,7 +349,8 @@ out = {}
 for d in sys.argv[1:]:
     z = np.load(os.path.join(d, "preds_test.npz"))
     b = io.BytesIO()
-    np.savez_compressed(b, raw_pred=z["raw_pred"], raw_truth=z["raw_truth"], pool_row=z["pool_row"])
+    np.savez_compressed(b, raw_pred=z["raw_pred"], raw_truth=z["raw_truth"], pool_row=z["pool_row"],
+                        truth_kind=np.array(str(z["truth_kind"]) if "truth_kind" in z.files else "rebuilt"))
     out[os.path.basename(d)] = base64.b64encode(b.getvalue()).decode()
 print("PEREV " + json.dumps(out))
 """
@@ -369,25 +370,27 @@ def largest():
 
 def zz_dir(d):
     """The $SCRATCH dir holding run d's eval-only reads: u u~ g g's are re-read on the whole 20000-event bulk_test in
-    zz_delta_full (the first reads scored 10000, the inherited data.eval_subsample)."""
-    return "zz_delta_full" if "_uugg_" in d else "zz_delta"
+    zz_delta_full (the first reads scored 10000, the inherited data.eval_subsample); the scrU2 arm's reads (whole
+    test from the start) all sit in zz_delta."""
+    return "zz_delta_full" if "_uugg_" in d and "_scrU2_" not in d else "zz_delta"
 
 
-def perevent():
-    """Per-event raw_pred, raw_truth and pool_row of every run of largest(), read on Jean Zay (its $SCRATCH/zz_delta),
-    saved to NPZ (gitignored: KIT values, D809)."""
+def perevent(L=None, npz=None):
+    """Per-event raw_pred, raw_truth, pool_row and truth kind of every run of L (default largest()), read on Jean Zay
+    (its $SCRATCH/zz_delta), saved to npz (default NPZ; gitignored: KIT values, D809)."""
     import base64, io
     sys.path.insert(0, ROOT)
     from analysis.common.readers import site_python
-    L, _ = largest()
+    L = L or largest()[0]
+    npz = npz or NPZ
     dirs = sorted(d for v in L.values() for d in v.values())
     got = site_python(PEREV, [f"$SCRATCH/{zz_dir(d)}/{d}" for d in dirs], "PEREV", site="jeanzay", timeout=900, job=True)   # a CPU job, not the login node: the first call submits, a later one reads
     have = {}
     for d, b in got.items():
         z = np.load(io.BytesIO(base64.b64decode(b)))
         have.update({f"{d}/{k}": z[k] for k in z.files})
-    np.savez_compressed(NPZ, **have)
-    print(f"perevent: {len(got)} of {len(dirs)} runs -> {NPZ}")
+    np.savez_compressed(npz, **have)
+    print(f"perevent: {len(got)} of {len(dirs)} runs -> {npz}")
 
 
 def kin_vars(proc, g, rows):
@@ -455,14 +458,15 @@ def rule_text(n):
 def caption_delta(f):
     n, sd = f["n_events_per_run"], f["seeds"]
     zero = [a for a, k in f["zero"].items() if k]
-    z = (" " + "; ".join(f'{f["zero"][a]} event(s) of "{ARMS[a]["label"]}"' for a in zero) +
+    z = (" " + "; ".join(f'{f["zero"][a]} event(s) of "{f.get("labels", {}).get(a) or ARMS[a]["label"]}"' for a in zero) +
          " have |Delta| = 0 in double precision (no logarithm) and are counted in the lowest bin.") if zero else ""
     return (f"{PLAIN[f['process']]}, two-loop target, at the largest D_train = {f['D']}: the fraction of each arm's "
             f"events per unit log10|Delta|, (1/N) dN/dlog10|Delta|, against |Delta| = |ln(|V_pred|/|V_true|)| on a log "
             f"axis (as arXiv:2603.22407), over the {n} KIT bulk test events scored per run, the {len(sd)} seeds "
             f"({', '.join(map(str, sd))}) of each arm pooled ({len(sd) * n} entries per arm); {f['n_bins']} bins equally "
             f"spaced in log10|Delta| over the full range of all arms, nothing cut; linear y, so an empty bin lies on the "
-            f"axis and each arm is one continuous line. {rule_text(n)}{z} {V_TEXT} {legend_text()} {CHANGE}")
+            f"axis and each arm is one continuous line. {rule_text(n)}{z} {V_TEXT} {f.get('legend') or legend_text()} "
+            f"{f.get('change', CHANGE)}".rstrip())
 
 
 def caption_kin(f):
@@ -474,7 +478,8 @@ def caption_kin(f):
             f"summed over the same events); {b}; every event inside the x range. {rule_text(n)} Lower panel "
             f"Sigma_pred/Sigma_true per bin; its limits 1 -+ {w:g} are 1.15 times the largest |Sigma_pred/Sigma_true - 1| "
             f"over every bin and arm, rounded up to one digit, so every bin's ratio is drawn. {V_TEXT} Black "
-            f"line truth: Sigma of KIT's values. {legend_text()} {CHANGE} {RATIO_CHANGE}")
+            f"line truth: Sigma of KIT's values. {f.get('legend') or legend_text()} "
+            f"{f.get('change', CHANGE + ' ' + RATIO_CHANGE)}".rstrip())
 
 
 def bias_scatter(proc="qqtt"):
@@ -509,19 +514,28 @@ def bias_scatter(proc="qqtt"):
                                     "cos_ratio": [round(float(x), 5) for x in ratio]}))
 
 
-def deltakin():
+def deltakin(L=None, Dmax=None, npz=None, arm_style=None, prefix="", legend=None, change=None):
     """Per target at its largest D_train: the Delta histogram of every arm, the events of its three seeds pooled, and
     true against predicted sum |V| per bin of two kinematic variables (kin_vars), V the two-loop target (KIT's ratio
-    times its Born, the trained raw quantity). Rows located through pool_row in bulk_test, checked against the truth."""
+    times its Born, the trained raw quantity). Rows located through pool_row in bulk_test, checked against the truth.
+    L, Dmax, npz, arm_style: another arm set (u2_read: from scratch against on V_2/B - U_2), its figures named
+    <prefix>delta_..., <prefix>kin<i>_..., captions with that set's legend and change text; every arm of a figure
+    scored on one truth kind."""
     import h5py
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     sys.path.insert(0, ROOT)
     from checks import D2L
-    z = np.load(NPZ)
-    L, Dmax = largest()
+    z = np.load(npz or NPZ)
+    if L is None:
+        L, Dmax = largest()
+    arm_style = arm_style or ARMS
     lab = dict(PROC)
     for proc, stem in STEM.items():
-        arms = [a for a in ARMS if len(L.get((proc, a), {})) == 3]
+        arms = [a for a in arm_style if len(L.get((proc, a), {})) == 3]
+        if not arms:
+            continue
+        one_truth_kind([str(z[f"{d}/truth_kind"]) if f"{d}/truth_kind" in z.files else None
+                        for a in arms for d in L[(proc, a)].values()], f"deltakin {proc}")
         g = h5py.File(os.path.join(D2L, f"{stem}.h5"), "r")["bulk_test"]["bulk"]
         tkey, bkey = {"uugg": ("H2", "born_lc"), "gghh": ("ratio_to_born", "born")}.get(proc, ("ratio_to_born", "born_A"))
         R, B = g[tkey][:], g[bkey][:]
@@ -543,10 +557,12 @@ def deltakin():
         recs = [{"arm": a, "counts": np.histogram(np.maximum(np.abs(v), edges[0]), edges)[0].tolist(), "edges": edges.tolist()}
                 for a, v in lnr.items()]
         assert all(sum(r["counts"]) == lnr[r["arm"]].size for r in recs)
-        arms_st = {a: ARMS[a] for a in arms}
-        base = os.path.join(OUT, f"delta_{proc}_D{Dmax[proc]}")
+        arms_st = {a: arm_style[a] for a in arms}
+        base = os.path.join(OUT, f"{prefix}delta_{proc}_D{Dmax[proc]}")
         facts = {"process": proc, "D": Dmax[proc], "n_events_per_run": nev, "seeds": [42, 43, 44], "n_bins": nb,
-                 "zero": {a: int((v == 0).sum()) for a, v in lnr.items()}}
+                 "zero": {a: int((v == 0).sum()) for a, v in lnr.items()},
+                 **({"legend": legend} if legend else {}), **({"change": change} if change is not None else {}),
+                 "labels": {a: arm_style[a]["label"] for a in arms}}
         _draw({"kind": "delta", "abs": True, "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
                "delta": r"\Delta=\ln(|V_{\rm pred}|/|V_{\rm true}|)", "legend": "upper left",
                "fit_top": True, "facts": facts}, base, caption_delta(facts))
@@ -554,7 +570,7 @@ def deltakin():
             e = kin_edges(x, nb)
             recs = [{"arm": a, "edges": e.tolist(), "pred": np.histogram(x[rw], e, weights=np.abs(pr))[0].tolist(),
                      "truth": np.histogram(x[rw], e, weights=np.abs(tr))[0].tolist()} for a, (pr, tr, rw) in ev.items()]
-            base = os.path.join(OUT, f"kin{i}_{proc}_D{Dmax[proc]}")
+            base = os.path.join(OUT, f"{prefix}kin{i}_{proc}_D{Dmax[proc]}")
             from tools.plot import bulk_ratio_width
             w = bulk_ratio_width(recs)
             assert all(abs(p_ / t_ - 1) < w for r in recs for p_, t_ in zip(r["pred"], r["truth"]) if t_ > 0), base

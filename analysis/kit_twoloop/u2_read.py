@@ -142,7 +142,7 @@ def compare(procs, key="med_abs_ln"):
     lab = dict(PROC)
     base = os.path.join(U2OUT, f"u2_{key}_D_{'_'.join(procs)}")
     spec = {"kind": "panels", "room": True, "out": base, "records": recs, "xscale": "log", "yscale": "log",
-            "xlabel": r"$D_{\rm train}$", "sharey": False, "ncols": 2, "legend_panel": 0, "legend": "upper right",
+            "xlabel": r"$D_{\rm train}$", "sharey": False, "ncols": min(2, len(procs)), "legend_panel": 0, "legend": "upper right",
             "panel_loc": "lower left", "arms": ARMS, "panels": [{"label": lab[p], "ylabel": YLAB[key]} for p in procs]}
     _draw(spec, base, caption(procs, facts, key))
 
@@ -219,6 +219,28 @@ def legend(procs):
                                                                                     for p in procs)) + ".")
 
 
+def largest(procs):
+    """({(process, arm): {seed: eval dir}}, {process: D}) at each target's largest D_train, both arms, from the
+    U2READ lines (the delta and kinematic figures of the design)."""
+    C = cells()
+    Dmax = {p: max(D for (q, _, D, _) in C if q == p) for p in procs}
+    L = {}
+    for (p, arm, D, s), r in C.items():
+        if p in Dmax and D == Dmax[p]:
+            L.setdefault((p, arm), {})[s] = r["dir"]
+    return L, Dmax
+
+
+def deltakin(procs):
+    """Delta histograms and true-against-predicted kinematic distributions at the largest D_train, from scratch on
+    V_2/B against on V_2/B - U_2 (scratch_read.deltakin on this arm set): per-event reads fetched from Jean Zay into
+    OUT/u2/perevent.npz by `perevent` (a CPU job: call again to read), figures OUT/u2_delta_*, OUT/u2_kin*_*."""
+    import scratch_read as S
+    L, Dmax = largest(procs)
+    S.STEM = {p: S.STEM[p] for p in procs}
+    S.deltakin(L, Dmax, os.path.join(U2OUT, "perevent.npz"), ARMS, prefix="u2/u2_", legend=legend(procs), change="")
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["collect"]:
         collect(sys.argv[2:])
@@ -233,5 +255,11 @@ if __name__ == "__main__":
         compare(sys.argv[2:] or ["ggtt", "qqtt"], "mse_ln")
     elif sys.argv[1:2] == ["hard"]:
         hard(sys.argv[2:] or ["ggtt", "qqtt"])
+    elif sys.argv[1:2] == ["perevent"]:   # local: fetch the per-event reads of largest() (a Jean Zay CPU job)
+        import scratch_read as S
+        procs = sys.argv[2:] or ["ggtt", "qqtt", "uugg"]
+        S.perevent(largest(procs)[0], os.path.join(U2OUT, "perevent.npz"))
+    elif sys.argv[1:2] == ["deltakin"]:
+        deltakin(sys.argv[2:] or ["ggtt", "qqtt", "uugg"])
     else:
         sys.exit(__doc__)
