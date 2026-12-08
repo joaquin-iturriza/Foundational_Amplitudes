@@ -81299,7 +81299,6 @@ entries:
       (none), sweeps_local (no *ddg* sweep), plan show, site decisions (D844 only).'
   step_waits:
     '30': FA-jeanzay-7945fd0c FA-jeanzay-390d1280 FA-jeanzay-b739a2de FA-jeanzay-c8fa7456 FA-jeanzay-cf2f7b06
-    '31': FA-jeanzay-13476589 FA-jeanzay-9ed74f73
     '32': FA-jeanzay-7945fd0c FA-jeanzay-390d1280 FA-jeanzay-b739a2de FA-jeanzay-c8fa7456 FA-jeanzay-cf2f7b06
   targets:
   - batch: ltuudd_vob_born
@@ -83137,7 +83136,6 @@ entries:
     '1': '2026-12-05T18:12:40+00:00'
     '33': '2026-12-08T00:41:11+00:00'
     '30': '2026-12-08T05:29:01+00:00'
-    '31': '2026-12-08T05:02:32+00:00'
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
   brief_quotes:
