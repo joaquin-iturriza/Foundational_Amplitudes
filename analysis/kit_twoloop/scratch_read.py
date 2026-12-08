@@ -201,6 +201,7 @@ def cells(key="med_abs_ln", files="*.jsonl"):
 YLAB = {"med_abs_ln": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
         "mse_ln": r"$\mathrm{MSE}(\ln|\mathcal{M}|^2)$"}
 FIGNAME = {"med_abs_ln": "transfer_medln_D", "mse_ln": "transfer_mse_D"}
+RESCORED_UNSENT = {"med_abs_ln"}   # measures whose last sent figure predates the exact-truth re-score (MSE was sent re-scored @61ff8d9)
 FLOOR_LABEL = "KIT's MC error alone"   # the error an exact model shows against KIT's MC-noisy values (caption)
 
 
@@ -227,7 +228,7 @@ def transfer(key="med_abs_ln"):
     old = cells(key, f"{OLD}/*.jsonl")[0] if glob.glob(os.path.join(OUT, OLD, "*.jsonl")) else {}
     fl = noise_floor(key=key)
     recs, reach, fs = [], {}, []
-    widen = key == "med_abs_ln"   # the MSE bars: the 3-seed range only, the seed-43-parent runs drawn as their own points (owner, 2026-12-08: a question to Joaquin)
+    widen = False   # both measures: the 3-seed range only, the seed-43-parent runs drawn as their own points, one arm set (owner, 2026-12-08/09: a question to Joaquin)
     for (proc, arm, D), v in sorted(C.items()):
         y = np.array(list(v.values()))
         med, lo, hi, f = bar(C, P, proc, arm, D)
@@ -382,7 +383,8 @@ def caption_transfer(f):
             f"line ({span(*f['above'])} times over all D_train): KIT's Monte Carlo uncertainty on "
             f"the true values alone produces most of that error, so no arm can improve much there."
             + (f" {CHANGE}{moved_text(f.get('moved', {}))}" if f.get("widen", True) else
-               " Changed points: no plotted median moved; the fine-tuned arms' bars now span the three seeds only "
+               (f" {CHANGE}{moved_text(f.get('moved', {}))}" if f.get("key") in RESCORED_UNSENT else
+                " Changed points: no plotted median moved.") + " The fine-tuned arms' bars now span the three seeds only "
                f"(before: widened on both ends by the parent-seed factor, {f['factor'][0]:.1f} to {f['factor'][1]:.1f}); "
                "new open squares \"fine-tuned, tree parent pretrained with seed 43\"."))
 
