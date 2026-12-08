@@ -95525,6 +95525,11 @@ entries:
       each such decision with its words and minutes elapsed. Test replays 2026-12-08: D908/D913/D915 (kit_twoloop_data) and
       D914 (fg_preproc), approved 16:24-19:20 UTC with nothing submitted by 21:40, must refuse; a decision with a run or finding
       after it must pass'
+    7: 'tools/kit_forbidden.py rule 2 refuses generic numerical tolerances in two-loop-scope code (an rtol, a log floor, a
+      plotting alpha in analysis/kit_twoloop/seed_read.py), blocking its commit and every site sync: allow such a literal
+      only if listed in tools/kit_generic_constants.reviewed (value, why, reviewer, date; written by a reviewer, never the
+      file''s owner) AND it matches no KIT value or size or their roundings; KIT grid values written in code or captions are
+      not allowed and must be read from the data; test replays the refused seed_read.py lines'
   done_when: null
   notes_ref: null
   match: zz_guard_*
@@ -95744,6 +95749,11 @@ entries:
       - 'test replays tonight and refuses, the passing case passes: done'
       - 'the check fires on work that legitimately has no runs (pure reads): count a finding or hand-back as progress and
         add that case to the test'
+    7:
+      feeds: 'D901/D903: no KIT two-loop number public; a numerical tolerance is not KIT data'
+      if:
+      - 'seed_read.py commits with its tolerances listed and no grid value in the code: done'
+      - 'a listed constant collides with a KIT value or rounding: refuse it and report'
   step_waits:
     '2': worker aa50f4192ec5b3e58
   handoff:
