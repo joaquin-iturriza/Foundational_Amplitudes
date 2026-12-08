@@ -245,6 +245,9 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
     if sfx in ("_msesrch", "_ddg"):   # every D_train labelled, enough y ticks to read the values
         specs[0].update(xticks=[100, 10 ** 2.5, 1000], xticklabels=["$10^2$", "$10^{2.5}$", "$10^3$"],
                         yticks=[0.07, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0])
+    if sfx == "_ddg":   # legend above the points (lower left it sat on the 10^3 points), process label below
+        specs[0].update(ylim=[0.04, 3], legend="upper right", process_loc="lower left",
+                        yticks=[0.05, 0.07, 0.1, 0.2, 0.3, 0.5, 0.7, 1, 2])
     for k in ((4, 6) if sfx == "_msesrch" else (4, 5, 6) if sfx == "_ddg" else (4, 8)):
         runs = {a: tag(a, k, 42) for a in SET if tag(a, k, 42) and f"{tag(a, k, 42)}/vt" in z}
         if not runs:

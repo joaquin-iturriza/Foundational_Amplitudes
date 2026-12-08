@@ -1329,6 +1329,25 @@ def layout_record(fig, name: str = "figure") -> dict:
     return rec
 
 
+def keep_sent(base: str, record: str | None = None) -> str | None:
+    """Before `<base>.png` is overwritten: when that png was sent (its sha1 in .claude/.sent_figs), copy it and its
+    .pdf/.data.json/.legend.txt to `<base>_sent<sha1[:7]>.*`, so a redraw can go beside the version it replaces
+    (2026-12-08: a reader redrew six sent figures in place and the sent files were lost). Returns the copy's base."""
+    import hashlib, shutil
+    png = base + ".png"
+    record = record or os.path.join(os.path.dirname(os.path.abspath(__file__)), ".claude", ".sent_figs")
+    if not (os.path.exists(png) and os.path.exists(record)):
+        return None
+    sha = hashlib.sha1(open(png, "rb").read()).hexdigest()
+    if not any(line.startswith(sha + " ") for line in open(record, errors="replace")):
+        return None
+    dst = f"{base}_sent{sha[:7]}"
+    for ext in (".png", ".pdf", ".data.json", ".legend.txt"):
+        if os.path.exists(base + ext) and not os.path.exists(dst + ext):
+            shutil.copy2(base + ext, dst + ext)
+    return dst
+
+
 def save(fig, base: str, repo: str | None = None) -> str:
     """Save `fig` as BOTH `<base>.png` and `<base>.pdf` (repo convention, no exceptions).
 
@@ -1374,6 +1393,7 @@ def save(fig, base: str, repo: str | None = None) -> str:
     for w in warns:
         print(f"  !! {os.path.basename(base)}: {w}")
     rec = layout_record(fig, os.path.basename(base))
+    keep_sent(base)
     fig.savefig(base + ".png")
     fig.savefig(base + ".pdf")
     with open(base + ".layout.json", "w") as f:
