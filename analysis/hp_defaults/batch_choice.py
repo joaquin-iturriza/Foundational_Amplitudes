@@ -176,7 +176,7 @@ def spec(R):
     """Per setting (panel) and (D_train, t) cell, at each offered batch B: a grey ring of area the share of the cell's
     trials run at B (what B would win if the best trial were any trial) and a disk of area the share of the cell's
     searches whose best trial ran at B, coloured by the epochs t * B_eff / D_train. Cells of two step counts at one
-    D_train are drawn 0.06 decade apart (the shorter left)."""
+    D_train are drawn 0.1 decade apart (the shorter left)."""
     sets = [st for st in ("scratch", "fine-tune") if any(r["setting"] == st for r in R)]
     recs = []
     for i, st in enumerate(sets):
@@ -188,7 +188,7 @@ def spec(R):
         for D, t in cells:
             ts[D].add(t)
         for (D, t), q in cells.items():
-            x = D * (10 ** (0.06 * (1 if t == max(ts[D]) else -1)) if len(ts[D]) > 1 else 1)
+            x = D * (10 ** (0.1 * (1 if t == max(ts[D]) else -1)) if len(ts[D]) > 1 else 1)
             n_tr = sum(sum(r["tried"].values()) for r in q)
             for b in sorted({b for r in q for b in r["choices"]}):
                 tr = sum(r["tried"].get(str(b), 0) for r in q)
