@@ -82987,6 +82987,10 @@ entries:
       then doing the sigma refit at the end?
     said_at: 2026-12-05T11:13
     at: '2026-12-05T11:15:18+00:00'
+  - text: Can you redraw the figures with only the nll plots and all five D points? and with the proper delta plots as I asked
+      for today.
+    said_at: 2026-12-07T16:13
+    at: '2026-12-08T01:28:31+00:00'
   setup:
     lines:
     - text: 'Pretraining (ltu_pre_shstd_TL1, same shape for _T, _slim_, _maitre_): one trial at fixed HPs, 64000 steps, written
