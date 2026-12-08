@@ -678,6 +678,14 @@ class AmplitudeExperiment(BaseExperiment):
                                self._internal_mass_row(proc_idx)])
 
     def init_data(self):
+        if bool(self.cfg.data.get("target_physics_fg", False)):
+            # data.target_physics_fg (Suprio's setup C, supriodubey/FM_Amp_branch_c 21fba5a0e) replaces F_R inside the
+            # target factor, so it needs that factor on; tools/target_fg.py must read the repo's data/diagrams (the ones
+            # the cache keys), not a folder set by FG_DIAGRAMS_DIR
+            assert bool(self.cfg.data.get("target_physics_factor", False)), \
+                "data.target_physics_fg needs data.target_physics_factor=true (alone it would do nothing)"
+            assert os.environ.get("FG_DIAGRAMS_DIR") is None, \
+                "data.target_physics_fg: unset FG_DIAGRAMS_DIR in a run (F_g reads the repo's data/diagrams)"
         self._use_coupling_scalars = bool(self.cfg.data.get("coupling_scalars", False))
         self._use_internal_mass_scalars = bool(self.cfg.data.get("internal_mass_scalars", False))
         self._internal_mass_pdgs = [int(p) for p in (self.cfg.data.get("internal_mass_pdgs", []) or [])]
@@ -2103,7 +2111,7 @@ class AmplitudeExperiment(BaseExperiment):
                                ("target_physics_s0", 289.0),
                                ("target_physics_dim_ref", "shat"), ("target_physics_couplings", None),
                                ("target_physics_alpha_inv", 132.507), ("target_physics_iden", False),
-                               ("target_physics_antenna", False)):
+                               ("target_physics_antenna", False), ("target_physics_fg", False)):
                     # stats written before the key were fitted at its default
                     _a, _b = stats.get(_k, _d), self.cfg.data.get(_k, _d)
                     _same = (abs(float(_a) - float(_b)) < 1e-9 * max(1.0, abs(float(_a)))
@@ -3303,12 +3311,37 @@ class AmplitudeExperiment(BaseExperiment):
             E += L - np.nanmin(lS[:, k, :], 1)
         return np.column_stack([L, Lmin - L, E])
 
+    def _physics_logF_g(self, name, mom_phys, alphas):
+        """data.target_physics_fg (off by default; Suprio's setup C, 21fba5a0e): the target divides by F_g of
+        tools/target_fg.py instead of F_R: F_R's units, colour and IDEN, with the Standard-Model coupling values and the
+        propagators of the process's kept diagrams in place of the coupling powers (and of R where no external gluon is
+        present). The run's own F_R (this switch off, the run's target_physics_* settings) must equal the module's F_R,
+        so the two factors share every convention; returns -ln F_g like _physics_logF."""
+        import sys
+        tools = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools")
+        if tools not in sys.path:
+            sys.path.insert(0, tools)
+        import target_fg
+        assert alphas is not None, f"target_physics_fg: no per-event alpha_s for {name}"
+        self._fg_inner = True
+        try:
+            lnFR_run = -np.asarray(self._physics_logF(name, mom_phys, alphas=alphas), dtype=np.float64)
+        finally:
+            self._fg_inner = False
+        lf = target_fg.log_factors(name, mom_phys, alphas)
+        dev = float(np.max(np.abs(lf["F_R"] - lnFR_run)))
+        assert dev < 1e-9, (f"target_physics_fg: the module's F_R differs from the run's by {dev:.3g} for {name}; "
+                            f"the run's target_physics_* settings must be the catalogue's (s0 1, orders, antenna, iden)")
+        return -lf["F_g"]
+
     def _physics_logF(self, name, mom_phys, alphas=None):
         """log of the factor data.target_physics_factor multiplies |M|^2 by, per event: (s0 / s_hat)^(4-N) / C_p (s_hat, a
         fixed reference, or with target_physics_dim_ref=pairs the geometric mean of the 2 p_i.p_j), s_hat
         = (p1 + p2)^2 of the two incoming momenta (mom_phys: (N, P, 4) in GeV, any frame), N the particle count, C_p
         the leading tree diagram's coupling product (data.target_physics_couplings). One definition for the in-memory
         and the memory-mapped path."""
+        if bool(self.cfg.data.get("target_physics_fg", False)) and not getattr(self, "_fg_inner", False):
+            return self._physics_logF_g(name, mom_phys, alphas)
         if not hasattr(self, "_phys_logc"):
             cp = os.path.expandvars(str(self.cfg.data.get(
                 "target_physics_couplings", "analysis/catalog_daniel/data/diagram_couplings.json")))
@@ -3838,6 +3871,8 @@ class AmplitudeExperiment(BaseExperiment):
                 "target_physics_alpha_inv": float(self.cfg.data.get("target_physics_alpha_inv", 132.507)),
                 "target_physics_iden": bool(self.cfg.data.get("target_physics_iden", False)),
                 "target_physics_antenna": bool(self.cfg.data.get("target_physics_antenna", False)),
+                # data.target_physics_fg: recorded only when on, so the stats of every other run are unchanged
+                **({"target_physics_fg": True} if bool(self.cfg.data.get("target_physics_fg", False)) else {}),
                 "dimensionless_inputs": bool(self.cfg.data.get("dimensionless_inputs", False)),
                 "dimless_mass_stats": getattr(self, "_dimless_mass_stats", None),
                 "target_physics_dim_ref": str(self.cfg.data.get("target_physics_dim_ref", "shat")),
