@@ -76431,12 +76431,12 @@ entries:
     blocks_steps: &id003
     - 31
   owner:
-    agent: a0afc62e6ba6e3c21
+    agent: ae9673f023c781e9c
     state: working
-    since: '2026-12-08T05:51:47+00:00'
-    state_at: '2026-12-08T06:22:43.746000+00:00'
-    context: 226793
-    context_at: '2026-12-08T06:37:01+00:00'
+    since: '2026-12-08T10:38:32+00:00'
+    state_at: '2026-12-08T10:38:32+00:00'
+    context: 64455
+    context_at: '2026-12-08T10:38:51+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
