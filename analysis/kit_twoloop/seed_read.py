@@ -534,7 +534,7 @@ def spread():
            "validation loss) over the run's T steps, median over the three seeds. "
            "Bottom right: for the %d cells whose spread is %g or more: the q-quantile of |ln(|M|^2_pred/|M|^2_true)| over the "
            "events for the worst seed over that of the best seed on the same events, Q_q^worst/Q_q^best, against q = "
-           "%s; one line per cell in its arm's colour." % (n, len(wide), WIDE, ", ".join("%g" % q for q in QS)))
+           "%s on a log axis (the tick of the fourth q unlabelled); one line per cell in its arm's colour; every panel's x axis is logarithmic." % (n, len(wide), WIDE, ", ".join("%g" % q for q in QS)))
     s._draw(spec, spec["out"], cap)
 
 
