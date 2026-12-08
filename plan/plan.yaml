@@ -84789,12 +84789,11 @@ entries:
   - D835
   - D887
   next:
-    8: 'Step 6, the comparison, with the lr searched at the production length (Joaquin 2026-12-03 rejected T/4): L-GATr slim
-      (D721), encoder off (D709), batch 8192, T = 134156 steps for search and production (D710), b-free Daniel catalogue (D646)
-      and probes; 4 cells; lr search 4 trials per cell at T, seed 42, window [0.000964, 0.00868] (sweep/gen_catalog_case.py
-      @e850c9947, sweeps catcase_<cell>_fullT), best trial = seed-42 run; then seeds 43, 44 at that lr (gen_catalog_case.py
-      --production); zero-shot reads; ~115 GPU-h this phase, entry ~159 against D724''s ~135. Order: design review, Joaquin''s
-      GPU go (plan ask), search, seeds 43/44, reads.'
+    8: 'Step 6 redone at the large width (D887): 4 cells x seeds 42/43/44 on lgatr_slim_large (D869), lr 0.003649139 fixed
+      (LLoCa''s best at the same size: trial 1262 of cov_v4_long_hpo8_cc_68224), batch 8192, T 134156 (sweep/sweep_config_catcase_<cell>_large.yaml,
+      gen_catalog_case.py --large). Order: design review, the 300-step GPU smoke (catcase_large_smoke.txt), wall target from
+      its s/iter, GPU-h ask to Joaquin if above 100, then the 12 runs (job_seed_batch.sh), then zero-shot reads (step 11).
+      The small-width search (catcase_*_fullT) is superseded.'
     9: 'Jean Zay memmap throughput for the catcase trials: at 40G (11 CPUs) FA-jeanzay-d961a4b6 stalled 18-41 min every 3rd
       validation interval (0.41 s/step, sstat MaxRSS 40.05 of 41.25 GB, 94.9 GB read/h); find the cause (page-cache eviction
       of the 15 GB cache vs the memory request) with one CPU-side read of a Jean Zay job''s memory and reads, fix it in drive.py
@@ -88285,7 +88284,6 @@ entries:
   step_waits:
     '9': 2026-12-13 (Jean Zay out of the catcase searches; revisit node-local staging of the memmap cache only if Jean Zay
       is needed again)
-    '8': 'detach catcase_lr_fullT_drive24: Daniel''s QN trials 0-2 and pID trials 1-2, retried on CC'
     '11': 'steps 8/10 (detach catcase_lr_fullT_drive24 on CC): each cell''s best seed-42 trial, then seeds 43/44 and their
       zero-shot reads (catcase_read); interp_read.py then reruns on all 12 reads (site run --job writes $SCRATCH/interp_read.json;
       bring home, commit, --redraw)'
