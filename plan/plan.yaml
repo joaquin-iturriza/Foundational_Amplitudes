@@ -100408,3 +100408,46 @@ entries:
       (2026-12-08_target_fg.py, 2026-12-08_heldout_and_Zng_targets.pdf, branch_c/SETUP_C.md); captions in scratchpad cap_fam.txt,
       cap_anti.txt; analysis/common/readers.py site_python job_timeout (314ecd7d6)
     written: '2026-12-08T18:19:20+00:00'
+  designs:
+  - at: '2026-12-08T22:04:52+00:00'
+    question: 'D915 (Joaquin 2026-12-08, ''a quick, very quick pretraining on our catalog to see if and where it fails, along
+      with another in the same conditions with the R preprocessing to compare''): pretrained on catalog_v4 with Suprio''s
+      F_g target, which held-out processes does the model miss, how much worse or better than the same pretraining with the
+      R target F_R, and do the processes where F_g loses sit where their F_g level lies outside the levels of their trained
+      neighbours (catalogue coverage) or also where it lies inside (the target itself)?'
+    prior: 'fg_preproc so far (hand-off 2026-12-08): on catalog_daniel''s 139 held-out processes, levels outside the trained
+      neighbours'' span: F_R 24, F_g 14; nearer under F_g 21, farther 12; farthest under F_g gg->ttH 2.14, gg->ttgamma 1.26,
+      five ZZZ 0.73-1.14 (analysis/fg_preproc/data/tg_all.json, tg_read.py levels, 868fc5e9c); per event T_g is not the interference
+      (interference.py). Suprio''s preview (his LLM-catalogue events, slim, seed 42, single run): ZZZ MSE 1.62 -> 28.1 with
+      F_g, not separable from his slim/LLoCa noise (suprio_table.py). Catalog_v4 F_R pretraining: catcase_v4_qn_fullT trial_1333
+      (FA-ccin2p3-4d935e31, lr 8.379e-3, 134156 steps, val_loss_no_reg -2.438), its held-out read (catalog_case step 11, FA-jeanzay-99dbad58):
+      per-group median over probes of med|ln(|M|^2_pred/|M|^2_true)| 0.48-0.83 on tree groups, 3.2 one-loop. No catalog_v4
+      run with F_g exists (searched docs/results.tex, plan.yaml, sweep/*.yaml for target_physics_fg: none).'
+    measure: 'Per held-out probe p (catcase_read sets H1 H2 H2p5 H5 HD5 H7E H7c DAN, 10^4 test events, job_catalog_v3_short.sh
+      catcase_read path): m_g(p) and m_R(p) = med|ln(|M|^2_pred/|M|^2_true)| of the F_g and F_R pretrainings; plotted per
+      probe m_g against m_R (log axes) coloured by group, and log10(m_g/m_R) against the probe''s level distance under F_g,
+      d_g = distance of its median T_g from the [min, max] of its trained neighbours'' medians (0 inside; neighbours as tg_read.py
+      levels: same final-state species counts), with d_R beside it. Trained processes: per-process val med error of both runs
+      (per_process_metrics.json). MSE(log|M|^2) beside.'
+    check: 'The measure''s driver moves with the change on existing data: on catalog_daniel the per-process level distances
+      differ between F_g and F_R (24 vs 14 processes outside, gg->ttH 0.31 -> 2.14, ZZZ 0 -> 0.73-1.14; tg_all.json), and
+      Suprio''s ZZZ error moved 1.62 -> 28.1 with the target. On catalog_v4 itself, analysis/fg_preproc/fg_v4_check.py (CPU
+      job ccj_5de1f1b56b3a, before the GPU runs) gives T_R and T_g quantiles of every train process and probe, so d_g and
+      d_R per probe are known before training; a probe set where they do not differ would be reported, not run around.'
+    fixed: 'Everything of sweep/sweep_config_catcase_v4_qn.yaml''s fixed_params (catalog_v4_train.yaml 1153 processes, all
+      train events, lgatr_slim default width, batch 8192, HETEROSC, MuonAdamW, cosine warmup 0.1, eta_min 1e-8, muon wd 0.01,
+      L2 1e-8, shared standardization, dimensionless inputs, coupling and mass scalars, off-shellness, R settings antenna/orders/iden/dim_only/shat/s0=1,
+      memmap), seed 42, 16770 steps (T/8 of catcase''s 134156: about 1.25 epochs; trial_1333''s curve sits at val -1.64 to
+      -1.73 there against -2.44 at the end, an estimate of trained errors ~2x the full run''s, below the held-out tree groups''
+      0.48-0.83 and the level gaps of ~1 the comparison looks for), lr 2.069e-2 = trial_1333''s 8.379e-3 carried to 16770
+      steps by the pretraining lr law''s step exponent (sweep/lr_law.py, -0.4346, D686/D687), the same in both arms; the same
+      held-out read (probe sets of D833/D834).'
+    control: 'The same run with the R target F_R (data.target_physics_fg off): identical config, data, split, steps, lr and
+      seed; only ln F in the target differs.'
+    seeds: '42 (one seed per arm, D915 ''quick, very quick''; trained-process seed spread not measured here: a per-probe difference
+      is read against the spread of log10(m_g/m_R) over probes with d_g = d_R = 0)'
+    outcome: 'Yes (coverage reading): log10(m_g/m_R) > 0 only for probes with d_g > 0 and grows with d_g, inside-span probes
+      near 0. No (the target itself): F_g worse also for probes inside the span (d_g = 0), or broadly on trained processes.
+      Either way the per-group medians of m_g and m_R are reported.'
+    sources: 16770 steps <- D915 'quick, very quick' (Joaquin's words) with trial_1333's measured curve; 'near 0' <- the measured
+      spread of log10(m_g/m_R) over inside-span probes in the same runs (no fixed threshold)
