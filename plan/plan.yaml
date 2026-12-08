@@ -40960,13 +40960,6 @@ entries:
     5: Ask Joaquin which of the twelve Secs. 3-6 draft figures with MSE axes (data saving, generation mix, pp coverage, steering,
       pIDs vs QN, unseen, target, Muon, k-shot, rung focus, KIT median, KIT bulk) get new median-|log ratio| versions, shown
       to him as separate files first (D642)
-    6: 'Threshold-input paragraph (paper.tex ~1786-1792, Sec. loops): give the reason the threshold is an input and not subtracted,
-      and state the result as it is (better in the threshold bins, slightly worse elsewhere, a per-region input as the next
-      step), from Joaquin''s own words to collaborators (backups/draft_2026-12-08/joaquin_message_2026-12-08.txt: ''threshold
-      behaviors that are not easily removable from the amplitude and are very process dependent, but just as the offshellness,
-      it shows promise as an input ... could be a bit tuned by turning on and off the input in the regions where it matters'');
-      his 2026-12-08 12:03 complaint: ''there is no explanation as to why, we just say this is different for no reason and
-      that it doesn''t work''. Fresh reviewer passes it before it reaches him.'
   done_when: null
   notes_ref: null
   match: none
@@ -42055,11 +42048,6 @@ entries:
       if:
       - 'he names figures: their owners draw them as separate files'
       - 'he says none: nothing redrawn'
-    6:
-      feeds: the draft's threshold paragraph
-      if:
-      - 'reviewer passes: send him the rewritten paragraph and rebuilt PDF'
-      - 'reviewer FIX: revise once'
   links:
   - decision: D714
     clause: 'draft_rewrite: the twelve MSE figures of Secs. 3-6 redone in the median of |log(|M|^2_pred/|M|^2_true)| where
