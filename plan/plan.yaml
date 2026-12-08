@@ -31840,12 +31840,25 @@ entries:
       dryrun/verify/)
     '25': step 30 (its dry-run report goes first, main session's order 2026-12-08)
   handoff:
-    state: x
-    decisions: x
-    ruled_out: x
+    state: '2026-12-08 owner a35689d30911880c3 closing at ~300k. STEP 30: the old-rule dry run and verify ended, outputs unread
+      (`ls <session scratchpad>/dryrun/verify`), and are SUPERSEDED by D903; rerun both after the sizes join callback_run.py.
+      Execution plan draft and purge draft are in the session scratchpad (`ls <session scratchpad>/dryrun/execution_plan.txt
+      <session scratchpad>/github_purge_request_draft.txt`). D903 HEAD work is UNCOMMITTED (`git status --short tools sweep
+      recipes tests experiment.py analysis/kit_twoloop`): the pre-commit guard refused it on the old decimal rule at sweep/gen_ho2.py:42,
+      sweep/gen_ho2.py:57 and tools/kit_forbidden.py:157 (`python3 tools/kit_forbidden.py staged` after staging); reword,
+      commit by name, never push. Then: size-rule test in tests/test_kit_forbidden.py, analysis/kit_twoloop/ours.py:26 N_MAX,
+      a site CPU composition check of a ho2 recipe, sizes into callback_run.py, rerun dryrun.sh and verify.sh, hand back the
+      report (not checked). Plan text redacted with plan redact (`ls backups/kit_2026-12-04/redact_patterns_sizes_20261208.json`).
+      STEP 28 done (a50afaea3). STEP 25 waits on step 30 (`python3 tools/plan.py show kit_benchmark`, finding 2026-12-08 on
+      the bars).'
+    decisions: 'Joaquin''s: D899, D901, D903, D898. Mine: the study''s own training sizes and seeds are exempt from the size
+      list, because they coincide with some stratum sizes; val written as rest so recipes state no val size.'
+    ruled_out: a path-scoped size rule over recipes/ho2_* (it flags our tree pools' catalog sizes)
     running: none
-    files: x
-    written: '2026-12-08T16:29:31+00:00'
+    files: tools/kit_forbidden.py tools/kit_hardps.py experiment.py tools/rebuild_run.py sweep/gen_ho2.py recipes/ho2_*.yaml
+      tests/test_kit_hardps.py tests/test_kit_twoloop_u2.py tests/test_kit_twoloop_captions.py tools/eval_delta.py analysis/kit_twoloop/scratch_read.py
+      analysis/kit_twoloop/u2_read.py scratchpad dryrun/
+    written: '2026-12-08T16:29:59+00:00'
   designs:
   - at: '2026-11-10T03:47:41+00:00'
     question: 'Protocol A from scratch and protocol B on the KIT hard phase-space benchmark (Bakar''s slides): how does the
