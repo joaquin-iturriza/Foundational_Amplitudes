@@ -11128,6 +11128,58 @@ fine-tuned from the one-loop $2\to2$ pretraining.}
 % figure: analysis/loop_transfer_uudd/data/uuddg_specs/uuddg_msesrch_curve.json drawn by tools/plot.py @5a5a71154
 % allow: 42 44 because they are seeds
 \end{figure}
+
+\paragraph{Where the $e^+e^-\to d\bar dg$ parent's gain comes from (2026-12-09).}\label{par:uuddg-pool}
+Adding the one-loop $e^+e^-\to d\bar dg$ pool to the five one-loop $2\to2$ pools of the parent lowers the fine-tuned
+$u\bar u\to d\bar dg$ error at $D_{\rm train}=10^{2.5}$ from $0.370$ to $0.190$. The two parents also trained on
+different GPUs (the $2\to2$ parent on an A100, the new one on a V100), so the gain could come from the training
+numerics instead. We retrain the $2\to2$ parent twice on a V100 (run seeds $s_p=42,43$), every other setting kept, and
+fine-tune each exactly as the other two parents: the learning rate and batch of the $2\to2$ parent's search best at each
+$D_{\rm train}$, seeds 42 to 44, the same 5000 test events (Fig.~\ref{fig:uuddg_pool}). At $D_{\rm train}=10^{2.5}$
+both retrained parents land on the A100 $2\to2$ parent ($0.354$ and $0.330$; A100 over retrained $1.04$ and $1.12$,
+within the seed bands $1.12$ and $1.37$) and stay $1.87\times$ and $1.74\times$ above the $e^+e^-\to d\bar dg$ parent,
+beyond their bands ($1.11$, $1.37$). The gain at $10^{2.5}$ is the added process, not the GPU the parent trained on. At
+$D_{\rm train}=10^3$ the comparison does not resolve: the $s_p=42$ parent reaches the $e^+e^-\to d\bar dg$ parent's
+level ($0.0659$ against $0.0614$, ratio $1.07$, band $1.25$) while the $s_p=43$ parent stays at the A100 parent's
+($0.0736$ against $0.0849$, ratio $1.15$, band $1.18$), and the two retrained parents agree within their spread (ratio
+$0.895$, band $1.25$), so the retraining spread is as large as the gap. At $10^2$, $10^{3.5}$ and $10^4$ the two
+original parents' fine-tunes do not differ beyond their bands, and there is no gain to attribute.
+% src: python3 analysis/loop_transfer_uudd/uuddg_read.py claims @c4f17a00c
+% claim: pool_d5.l22=0.370
+% claim: pool_d5.ddg=0.190
+% claim: pool_d5.off42=0.354
+% claim: pool_d5.off43=0.330
+% claim: pool_d5.l22_over_off42=1.04
+% claim: pool_d5.l22_over_off43=1.12
+% claim: pool_d5.l22_over_off42_band=1.12
+% claim: pool_d5.l22_over_off43_band=1.37
+% claim: pool_d5.off42_over_ddg=1.87
+% claim: pool_d5.off43_over_ddg=1.74
+% claim: pool_d5.off42_over_ddg_band=1.11
+% claim: pool_d5.off43_over_ddg_band=1.37
+% claim: pool_d6.off42=0.0659
+% claim: pool_d6.ddg=0.0614
+% claim: pool_d6.off42_over_ddg=1.07
+% claim: pool_d6.off42_over_ddg_band=1.25
+% claim: pool_d6.off43=0.0736
+% claim: pool_d6.l22=0.0849
+% claim: pool_d6.l22_over_off43=1.15
+% claim: pool_d6.l22_over_off43_band=1.18
+% claim: pool_d6.off42_over_off43=0.895
+% allow: 42 43 44 5000 10^2 10^{2.5} 10^3 10^{3.5} 10^4 because they are seeds, the test size and the training sizes
+
+\begin{figure}[t]
+\centering
+\includegraphics{../analysis/loop_transfer_uudd/figs_uuddg/uuddg_srchoff_curve.pdf}
+\caption{One-loop $u\bar u\to d\bar dg$, $V/B$ times the exact Born: the test median of $|\ln(|V_{\rm pred}|/|V_{\rm
+true}|)|$ against $D_{\rm train}$, median of fine-tune seeds 42 to 44 (bars: min and max). From scratch: its own search's
+best; the others fine-tuned at the $2\to2$ parent's search best, differing only in the parent: the one-loop $2\to2$
+pretraining on an A100, the same plus $e^+e^-\to d\bar dg$ on a V100, and the $2\to2$ pretraining retrained on a V100
+with run seed $s_p$.}
+\label{fig:uuddg_pool}
+% figure: analysis/loop_transfer_uudd/data/uuddg_specs/uuddg_srchoff_curve.json drawn by tools/plot.py @c4f17a00c
+% allow: 42 44 because they are seeds
+\end{figure}
 % ==========================================================================
 \section{Architecture and encoding ablations}\label{sec:arch}
 % ==========================================================================
