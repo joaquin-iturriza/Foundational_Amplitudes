@@ -41225,7 +41225,7 @@ entries:
     - 6
   owner:
     agent: ab60772f2d716fe5d
-    state: working
+    state: closed
     since: '2026-12-08T10:04:01+00:00'
     state_at: '2026-12-08T10:38:29.892000+00:00'
     context: 300057
@@ -42020,35 +42020,32 @@ entries:
     start: '2026-11-17T04:33:08+00:00'
     at: '2026-11-17T04:33:08+00:00'
   handoff:
-    state: '2026-12-01. Step 5 (D714/D717 ''4. If possible yes''): ten of the twelve Secs. 3-6 MSE figures redrawn as separate
-      _med files (draft and originals untouched, D642): genmix (analysis/divergences/eeuu_genmix_fraction_sweep_med.png, PASS),
-      steering (analysis/divergences/figs/l2_uug_multiscale_med.png, fixed d14862146), pidqn/unseen/target-left/muon (analysis/catalog_v4/figs/paper_*_med.png,
-      fixed 0ed313722; worker aa13e1b2e51c84957 resumed to read step counts ''about 4k'' from each run''s config), kshot (analysis/catalog_v4/figs/paper_kshot_level_med.png),
-      rung_focus (analysis/transfer/figs/rung_focus_relm.png, transfer_relmeasure''s figure), kit_median/kit_bulk (analysis/kit_benchmark/figs/deck/kitvm_paper_*_med.png):
-      worker afa3b7435068f7b50 applying fixes (kshot y label offset-subtracted, floor as formula, headline claim dropped;
-      rung_focus caption/ylabel/step definitions; kit_median scope wording and fifth-decade bins; kit_bulk clipped marker,
-      |V| axis, missing MLP). NEXT: collect afa3b''s fixes, re-run a fresh cold read (PNG+caption only) on every changed figure,
-      continue the same figure reviewer a3c89658c610c918d with the fix commits, then hand the batch to the main session one
-      figure per point with caption and sentence. Captions: scratchpad med_captions.json (first versions), med_captions.txt
-      and target_caption.txt (aa13e''s fixed). Not redrawable: data_saving (32 of 56 cells lack predictions, checkpoints pruned;
-      reruns ~11 GPU-h, or all 56 ~19 GPU-h, needs design), ppcover (pp-only arm predictions deleted; 2 eval-only re-reads
-      REREAD=FA-ccin2p3-afc96598, -d26f13aa, ~3 GPU-h CC), target right panel (448 arms never saved predictions; 7 re-reads
-      + retrain of the nonlinear-embedding row, ~5 GPU-h Jean Zay, estimate). Finding for Joaquin as a question with the figure:
-      in the median, a few events of a new process remove the zero-shot bias on only 3 of 8 axes (top 0.55->0.46, one loop
-      0.49->0.37, 2->5 0.51->0.45 at K=64; K=1 worse everywhere); kit_median_med is a different quantity from the draft figure
-      (error per bin, no truth) - Joaquin to say whether it is in D714''s scope. Earlier today: 5(a) par:loop_target_def (FA
-      296d2e3bc), 5(b) draft 68fc9fb.'
-    decisions: 'Joaquin''s: D604, D642 (no draft figure redrawn; his sections), D714/D717 (redo where data allow; D717 is
-      a duplicate record of D714 made by plan answer). Mine: figures as separate _med files beside the originals; rung_focus
-      kept as transfer_relmeasure''s _relm file; muon examples kept as the draft''s (histograms do not depend on the measure);
-      no recompute submitted (D714 ''where the data allow''), costs listed for Joaquin.'
-    ruled_out: a partial data_saving figure from the 24 reruns (three points per curve, no fits)
-    running: workers afa3b7435068f7b50 (kshot, rung_focus, KIT fixes) and aa13e1b2e51c84957 (step-count check); no jobs
-    files: docs/results.tex par:loop_target_def; tools/nlo_conventions.py --census; draft paper.tex @68fc9fb; scratchpad med_captions.json,
-      med_captions.txt, target_caption.txt, draft_target_M.pdf/.diff; analysis/catalog_v4/paper_sec3_figs.py --med, med_reads.py,
-      kshot_level.py --paper-med; analysis/divergences/plot_genmix_sweep.py --med, plot_steering.py --med; tools/kit_zoom.py
-      paper-med
-    written: '2026-12-01T21:00:51+00:00'
+    state: '2026-12-08, owner ab60772f2d716fe5d closed at ~300k. Draft ~/drafts/fm_amplitudes_2026-12-08 (git, first commit
+      = Joaquin''s zip; work at commit 221541e of that repo; ./build.sh uses Windows TeX Live; baseline 84 pp with 2 pre-existing
+      errors from paper.tex line 19, b.log). DONE (replacements told to Joaquin): Benchmark metric sentence and network paragraph
+      rewritten; kit_median and kit_bulk and their text replaced by fig:kit_uug, fig:kit_uugg, fig:kit_tt with text (commit
+      221541e); pidqn replaced by interp_box (label fig:pidqn kept); a %CHECK remains on which encoding is lower on relabels
+      and one loop (analysis/catalog_case/figs/interp_box.data.json group medians 0.835/0.933, 0.476/0.581, 0.548/0.533, 0.639/0.602,
+      0.694/0.663, 3.18/4.63; arm order not checked); SM-redundancy sentence added (commit 221541e). Panels in figs/loops
+      built by figs/loops/make_figs.sh (tools/spec_override.py, FA commit 6819129e6). TODO: section sec:loops (referenced
+      by the KIT text, undefined, not checked in build) before sec:kit: one-loop definition from docs/results.tex:213-245,
+      V, B, V/B, U as formulas per process (loop_factor.py:1-28 and 160-190), figures m16/m16s and m13 (top loop as the threshold''s
+      origin: not checked); transfer-to-loops section after sec:kit: uuddg srch_curve, nll5s42 delta/kin d8, ft_tt panels,
+      two-loop transfer_medln_D, transfer_mse_D, delta, kin0/kin1 with KIT refs (bib keys in refs.bib at commit 221541e; D808);
+      the e+e- -> d d~ g parent curve stays out: Joaquin finds uuddg_ddg_curve.png unreadable next to his NLL figure, leave
+      it out until a comparable version exists (not checked further); then a fresh reviewer and hand back. Setup record: 20
+      lines (`python3 tools/plan.py show draft_rewrite`); checker agent aaf08db50ad2913f7 was running (not checked), record
+      its verdict with plan setup --checked-by. Plan of the additions: /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/draft_plan_1208.txt:1-60.'
+    decisions: 'Joaquin''s: D878, D879; replacements kit_median, kit_bulk, Benchmark paragraph, pidqn (''It is obviously replaced'',
+      ''Yes, that pid vs qn is replaced''); redundancy sentence (''2. yes''). Mine: KIT panels redrawn with legend inside
+      and one arm set and colours (Maitre arm = asymptotic-factor arm, data identical to finalA_all); t t~ bulk merges MLP
+      from finalA_all bulk (same run); ft t t~ panels keep only V/B-U fine-tuned and scratch; two-loop figures in their current
+      exact-truth versions; m13 arm relabelled input s_hat-4m_t^2.'
+    ruled_out: finalA_all t t~ figures (target R and V/B; superseded by tt_loopr V/B-U)
+    running: setup checker agent aaf08db50ad2913f7 (read-only); no jobs
+    files: ~/drafts/fm_amplitudes_2026-12-08/paper.tex; figs/loops/make_figs.sh; tools/spec_override.py; /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/draft_plan_1208.txt;
+      backups/draft_2026-12-08/
+    written: '2026-12-08T10:39:34+00:00'
   step_why:
     3:
       feeds: whether and how the paper states the het-vs-MSE comparison
