@@ -81290,6 +81290,7 @@ entries:
   step_waits:
     '30': FA-jeanzay-b76dd8d5 FA-jeanzay-f0eec295 FA-jeanzay-b132da7c FA-jeanzay-ef186324 FA-jeanzay-1fd884e2 FA-jeanzay-1c1c8da4
     '31': detach uuddg_ftLddg_d5_widen (pid 1592433; the d5 continuation to 16 trials)
+    '32': detach uuddg_msesrch_d6_widen (pid 1637966)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -83088,7 +83089,7 @@ entries:
     '27': '2026-12-04T10:34:15+00:00'
     '28': '2026-12-05T15:30:15+00:00'
     '29': '2026-12-05T16:59:17+00:00'
-    '32': '2026-12-07T21:17:32+00:00'
+    '32': '2026-12-08T04:27:18+00:00'
     '18': '2026-12-04T20:51:59+00:00'
     '36': '2026-12-05T11:50:26+00:00'
     '37': '2026-12-05T16:25:39+00:00'
