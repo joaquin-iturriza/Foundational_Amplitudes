@@ -38,7 +38,16 @@ import pool_coverage as PC  # noqa: E402
 P = "uubar_ddbarg_qcdborn_nlo"
 KS = (4, 5, 6, 7, 8)
 ARMS = ("scrvb", "ftLvb", "scrvbsrch", "ftLvbsrch", "scrvbmse", "ftLvbmse", "scrvbmsesrch", "ftLvbmsesrch",
-        "scrvbpropsrch", "ftLvbpropsrch")   # step 32: the D820 searches rerun with the propagator input (masks 1/1)
+        "scrvbpropsrch", "ftLvbpropsrch",   # step 32: the D820 searches rerun with the propagator input (masks 1/1)
+        "ftLddgvbmsesrch")   # step 40 (D844): the D837 MSE search fine-tuned from ltu_pre_vb_L22ddg (L22 + e+e- -> d d~ g)
+
+
+def widened(sw):
+    """A search widened past its first 8 trials (D791/D792; steps 31/32): its config's n_trials is above 8."""
+    import re
+    f = os.path.join(ROOT, "sweep", f"sweep_config_{sw}.yaml")
+    m = os.path.exists(f) and re.search(r"^n_trials:\s*(\d+)", open(f).read(), re.M)
+    return bool(m) and int(m.group(1)) > 8
 SEEDS = (42, 43, 44)
 OUT = os.path.join(HERE, "data", "uuddg_read.json")
 SPECS = os.path.join(HERE, "data", "uuddg_specs")
@@ -48,7 +57,8 @@ NAME = {"scrvb": r"scratch, $V/B$", "ftLvb": "one-loop $2\\to2$\npretrained, $V/
         "scrvbsrch": r"scratch, $\eta$, $B$ searched", "ftLvbsrch": r"pretrained, $\eta$, $B$ searched",
         "scrvbmse": r"scratch, MSE, then $\sigma$", "ftLvbmse": r"pretrained, MSE, then $\sigma$",
         "scrvbmsesrch": r"scratch, MSE, searched", "ftLvbmsesrch": r"pretrained, MSE, searched",
-        "scrvbpropsrch": r"scratch, $\eta$, $B$ searched", "ftLvbpropsrch": r"pretrained, $\eta$, $B$ searched"}
+        "scrvbpropsrch": r"scratch, $\eta$, $B$ searched", "ftLvbpropsrch": r"pretrained, $\eta$, $B$ searched",
+        "ftLddgvbmsesrch": r"pretrained, MSE, searched, $+\,e^+e^-\to d\bar dg$"}
 NLL = {"scrvbsrch": r"scratch, NLL$(\mu,\sigma)$", "ftLvbsrch": r"pretrained, NLL$(\mu,\sigma)$",
        "scrvbpropsrch": r"scratch, NLL$(\mu,\sigma)$", "ftLvbpropsrch": r"pretrained, NLL$(\mu,\sigma)$"}   # the D831 figures
 STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple", "marker": "P"},
@@ -57,7 +67,8 @@ STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple",
        "ftLvbmse": {"color": "purple", "marker": "P", "open": True, "line": "--"},
        "scrvbmsesrch": {"color": "blue", "marker": "o", "line": "--"},
        "ftLvbmsesrch": {"color": "green", "marker": "D", "line": "--"},
-       "scrvbpropsrch": {"color": "orange", "marker": "s"}, "ftLvbpropsrch": {"color": "purple", "marker": "P"}}
+       "scrvbpropsrch": {"color": "orange", "marker": "s"}, "ftLvbpropsrch": {"color": "purple", "marker": "P"},
+       "ftLddgvbmsesrch": {"color": "purple", "marker": "s", "line": "--"}}
 REG = {"x_g": r"$E_g/\sqrt{\hat s}$", "dR_g": r"$\min\Delta R(g,q)$"}
 
 
@@ -72,7 +83,7 @@ def tag(a, k, s):
     sw = f"ltumk_shstd_{a}{'16k' if k >= 7 else ''}_{P}_d{k}"
     if not a.endswith("srch"):
         return f"{sw}__trial_{s:04d}"
-    tr = best_trial(sw, every=k == 8)
+    tr = best_trial(sw, every=k == 8 or widened(sw))
     return tr and f"{sw}__{tr}{'' if s == 42 else f'_reruns{s}'}"
 
 
@@ -137,7 +148,8 @@ def read():
     # outcomes (a) searched against fixed lr, (b) scratch against fine-tune)
     pairs = (("scrvb", "ftLvb"), ("scrvbsrch", "ftLvbsrch"), ("scrvb", "scrvbsrch"), ("ftLvb", "ftLvbsrch"),
              ("scrvbpropsrch", "scrvbmse"), ("ftLvbpropsrch", "ftLvbmse"),
-             ("scrvbpropsrch", "ftLvbpropsrch"))   # step 33: the repaired searches, rule (b); D831: band = the NLL cell's 3-seed max/min
+             ("scrvbpropsrch", "ftLvbpropsrch"),
+             ("scrvbmsesrch", "ftLddgvbmsesrch"), ("ftLvbmsesrch", "ftLddgvbmsesrch"))   # step 40 outcome rule; step 33: the repaired searches, rule (b); D831: band = the NLL cell's 3-seed max/min
     for k in KS:
         for na, da in pairs:
             s, f = cells.get(f"{na}/d{k}"), cells.get(f"{da}/d{k}")
@@ -194,6 +206,9 @@ def read():
     msesrch = ("scrvbsrch", "scrvbmsesrch", "ftLvbsrch", "ftLvbmsesrch")
     if any(f"{a}/d4" in cells for a in msesrch[1::2]):
         figures(z, cells, {"metric": [r for r in recs["metric"] if r["x"] <= 10 ** 3.01]}, msesrch, "_msesrch")
+    ddg = ("scrvbmsesrch", "ftLvbmsesrch", "ftLddgvbmsesrch")   # step 40: the new parent beside scratch and L22
+    if all(f"{a}/d{k}" in cells and not cells[f"{a}/d{k}"]["incomplete"] for a in ddg for k in (4, 5, 6)):
+        figures(z, cells, {"metric": [r for r in recs["metric"] if r["x"] <= 10 ** 3.01]}, ddg, "_ddg")
 
 
 def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
@@ -210,10 +225,16 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
               "ylabel": T.YLAB}]
     if sfx == "_srch":   # the legend of the version sent (68c9ec9d0, set in its spec): kept, never relabelled
         specs[0]["arms"] = {a: dict(arms[a], label="from scratch" if a.startswith("scr") else "fine-tuned") for a in arms}
-    if sfx == "_msesrch":   # every D_train labelled, enough y ticks to read the values
+    if sfx == "_ddg":   # step 40: the arms differ only in the parent (none, one-loop 2->2, + e+e- -> d d~ g)
+        lab = {"scrvbmsesrch": "from scratch", "ftLvbmsesrch": r"one-loop $2\to2$ pretrained",
+               "ftLddgvbmsesrch": r"$+\,e^+e^-\to d\bar d g$ pretrained"}
+        col = {"scrvbmsesrch": "blue", "ftLvbmsesrch": "vermillion", "ftLddgvbmsesrch": "green"}
+        for a in arms:
+            arms[a].update(label=lab[a], color=col[a], line="-")
+    if sfx in ("_msesrch", "_ddg"):   # every D_train labelled, enough y ticks to read the values
         specs[0].update(xticks=[100, 10 ** 2.5, 1000], xticklabels=["$10^2$", "$10^{2.5}$", "$10^3$"],
                         yticks=[0.07, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0])
-    for k in ((4, 6) if sfx == "_msesrch" else (4, 8)):
+    for k in ((4, 6) if sfx == "_msesrch" else (4, 5, 6) if sfx == "_ddg" else (4, 8)):
         runs = {a: tag(a, k, 42) for a in SET if tag(a, k, 42) and f"{tag(a, k, 42)}/vt" in z.files}
         if not runs:
             continue
@@ -249,7 +270,7 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
             ys = [d["y"] for d in specs[-1]["records"]]   # headroom above the points for the legend and process label
             sp = max(max(ys) / min(ys), 1.5)   # room below the points for the process label, above for the legend
             specs[-1].update(ylim=[min(ys) / sp ** 0.6, max(ys) * sp ** 1.3], process_loc="lower right")
-            if sfx == "_msesrch":   # labelled y ticks inside the range (a log axis under a decade labels one otherwise)
+            if sfx in ("_msesrch", "_ddg"):   # labelled y ticks inside the range (a log axis under a decade labels one otherwise)
                 lo, hi = specs[-1]["ylim"]
                 specs[-1]["yticks"] = [t for t in (0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.2, 0.3, 0.5, 0.7, 1, 2, 3, 5)
                                        if lo <= t <= hi]
