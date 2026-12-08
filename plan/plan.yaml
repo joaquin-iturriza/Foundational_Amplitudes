@@ -81261,9 +81261,7 @@ entries:
       ~9 GPU-h under D844; start check eval_delta rel 1e-3. Check 5 searched: L22ddg, ftLddg, ee_ddg_nlo in docs/results.tex
       (none), sweeps_local (no *ddg* sweep), plan show, site decisions (D844 only).'
   step_waits:
-    '30': 'owner resume right after the 2026-12-08 figure hand-back: parent FA-jeanzay-70195895 COMPLETED (log: masks 6/6,
-      RESULT_JSON val_loss -7.480); stage B (ftLddgvbmsesrch d4-d6 from it, L22 control ftLvbmsesrch rerun at its own configs)
-      is ready to launch'
+    '30': detach uuddg_ftLddg_drive (pid 1474814; the drive of the 3 ftLddgvbmsesrch searches, 24 trials on Jean Zay)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -83042,7 +83040,7 @@ entries:
     '37': '2026-12-05T16:25:39+00:00'
     '1': '2026-12-05T18:12:40+00:00'
     '33': '2026-12-08T00:41:11+00:00'
-    '30': '2026-12-08T02:11:29+00:00'
+    '30': '2026-12-08T02:28:40+00:00'
     '31': '2026-12-07T20:59:39+00:00'
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
