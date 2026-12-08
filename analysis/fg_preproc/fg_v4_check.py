@@ -5,7 +5,8 @@ analysis/catalog_case/data/embed_reach.json, 'ours': H1 H2 H2p5 H5 HD5 H7E H7c, 
     python analysis/fg_preproc/fg_v4_check.py fetch     CPU job on CC (call again once it has ended)
 
 Per process, on the first NEV events of its val pool (test where it has no val): target_fg.log_factors timed, the
-number of diagrams, whether ln F_g is finite, or the error it raised. Written to data/fg_v4_check.json.
+number of diagrams, whether ln F_g is finite, the 16/50/84% quantiles of T_R = ln|M|^2 - ln F_R and T_g = ln|M|^2 -
+ln F_g (the levels the held-out reading compares with the trained neighbours'), or the error it raised. Written to data/fg_v4_check.json.
 """
 import json
 import os
@@ -36,7 +37,7 @@ def one(name):
         return {"error": "no val or test pool"}
     n = len(mg.PROCESSES[name]["pdg_ids"])
     rows = np.asarray(np.load(pool, mmap_mode="r")[:NEV])
-    mom, _, _ = split_pool(rows, n)
+    mom, _, amp = split_pool(rows, n)
     a = np.asarray(load_alphas(pool), dtype=np.float64)[:len(rows)]
     t0 = time.time()
     lf = tf.log_factors(name, mom, a)
@@ -44,7 +45,9 @@ def one(name):
     proc = tf.load_process(name)
     return {"n_diag": len(proc["diagrams"]), "has_gluon": proc["has_gluon"], "n": len(rows),
             "us_per_event": 1e6 * dt / len(rows), "finite": bool(np.isfinite(lf["F_g"]).all()),
-            "fg_minus_fr_med": float(np.median(lf["F_g"] - lf["F_R"]))}
+            "fg_minus_fr_med": float(np.median(lf["F_g"] - lf["F_R"])),
+            **{k: [float(x) for x in np.quantile(np.log(np.abs(amp)) - lf[f], [0.16, 0.5, 0.84])]
+               for k, f in (("T_R", "F_R"), ("T_g", "F_g"))}}
 
 res = {}
 for role, names in (("train", train), ("probe", probes)):
