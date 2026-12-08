@@ -413,7 +413,7 @@ def bs():
         am["key_untried"] = {"label": "offered, not tried", "color": "grey", "marker": None, "line": ":", "key": True}
         spec = {"kind": "panels", "out": os.path.join(OUT, f"uugg_bs_{what}"), "records": recs, "arms": am,
                 "panels": panels, "ncols": 3, "sharey": False, "xscale": "log", "xlabel": r"batch size $B$",
-                "legend": "upper left", "legend_panel": 0, "panel_loc": "lower right"}
+                "legend": "upper left", "legend_spare": True, "panel_loc": "lower right"}   # every panel's data fills its box: the legend alone in a box after them
         ylw = ("median of |ln(|M|^2_pred/|M|^2_true)| on KIT's bulk test events (the test set outside the soft and "
                "collinear strata)" if what == "medln" else "validation loss <(y-mu)^2/2sigma^2 + ln sigma>_val + BCE_sign "
                "at the kept checkpoint, with y the standardized target, mu and sigma the network's predicted mean and "
