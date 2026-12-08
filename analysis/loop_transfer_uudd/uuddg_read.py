@@ -106,6 +106,17 @@ def collect():
     subprocess.run([sys.executable, os.path.join(HERE, "transfer_read.py"), "collect", *args], check=True)
 
 
+def load():
+    """The test reads by tag: transfer_read_uuddg.npz with the masked seed-42 re-reads of the D837 MSE search bests
+    (transfer_read_masks.npz, step 32) in place of their earlier CC read without the propagator input (0/1), which
+    scored runs trained with it on inputs they never saw."""
+    z = dict(np.load(T.NPZ).items())
+    mp = T.NPZ.replace("_uuddg.npz", "_masks.npz")
+    if os.path.exists(mp):
+        z.update(np.load(mp).items())
+    return z
+
+
 def terciles(x, ad):
     e = np.quantile(x, [0, 1 / 3, 2 / 3, 1])
     i = np.clip(np.digitize(x, e[1:-1]), 0, 2)
@@ -113,14 +124,14 @@ def terciles(x, ad):
 
 
 def read():
-    z = np.load(T.NPZ)
+    z = load()
     cells, recs, missing = {}, {"metric": [], "region": {r: [] for r in REG}}, []
     for a in ARMS:
         for k in (KS[:3] if a.endswith("msesrch") else KS):   # D840: the MSE search covers 10^2..10^3 only
             m, reg = {}, {r: [] for r in REG}
             for s in seeds(a):
                 t = tag(a, k, s)
-                if not t or f"{t}/vt" not in z.files:
+                if not t or f"{t}/vt" not in z:
                     missing.append(t)
                     continue
                 vt, vp, b = z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"]
@@ -235,7 +246,7 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
         specs[0].update(xticks=[100, 10 ** 2.5, 1000], xticklabels=["$10^2$", "$10^{2.5}$", "$10^3$"],
                         yticks=[0.07, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0])
     for k in ((4, 6) if sfx == "_msesrch" else (4, 5, 6) if sfx == "_ddg" else (4, 8)):
-        runs = {a: tag(a, k, 42) for a in SET if tag(a, k, 42) and f"{tag(a, k, 42)}/vt" in z.files}
+        runs = {a: tag(a, k, 42) for a in SET if tag(a, k, 42) and f"{tag(a, k, 42)}/vt" in z}
         if not runs:
             continue
         d = {a: np.log(np.abs(z[f"{t}/vp"]) / np.abs(z[f"{t}/vt"])) for a, t in runs.items()}
@@ -302,7 +313,7 @@ def profile():
     events, true against each arm's prediction (the NLL and the MSE searches' bests, scratch and pretrained), one panel
     per D_train 10^2, 10^2.5, 10^3; per bin the median over seeds 42-44 of each seed's bin median (the truth is the same
     test events in every run). Figure figs_uuddg/uuddg_profile_x_g; numbers printed."""
-    z = np.load(T.NPZ)
+    z = load()
     t0 = tag("scrvbsrch", 4, 42)
     x0 = PC.measures(z[f"{t0}/mom"].reshape(len(z[f"{t0}/vt"]), -1))["x_g"]
     e = np.quantile(x0, np.linspace(0, 1, 11))   # bin edges from one run's test events, kept for every run
@@ -378,7 +389,7 @@ def nll5():
     on Rice-rule log-spaced bins, 12:44 'absolute value of the delta and plot in a logscale') and the true against
     predicted sum|V| in E_g/sqrt(s_hat) and min Delta R(g, q) (ratio limits holding every bin, 13:11); the delta and
     kinematic figures pool the three seeds' test events."""
-    z = np.load(T.NPZ)
+    z = load()
     cells = json.load(open(OUT))["cells"]
     SET = ("scrvbsrch", "ftLvbsrch")
     arms = {a: {"label": "from scratch" if a.startswith("scr") else "fine-tuned", "line": "-",
@@ -482,7 +493,7 @@ def nll5_s42(arms_of="srch"):
     per arm) and the true against predicted sum|V| in E_g/sqrt(s_hat) and min Delta R(g, q). Figures
     figs_uuddg/uuddg_nll5s42_{delta,kin_x_g,kin_dR_g}_d{4..8}. `nll5_s42 propsrch` draws the step-33 repaired
     searches (masks 1/1) into the same files; the version sent before is kept as <name>_v1 (.png, .pdf and the plot.py side files)."""
-    z = np.load(T.NPZ)
+    z = load()
     SET = (f"scrvb{arms_of}", f"ftLvb{arms_of}")
     arms = {a: {"label": "from scratch" if a.startswith("scr") else "fine-tuned", "line": "-",
                 "color": "blue" if a.startswith("scr") else "vermillion", "marker": STY[a]["marker"]} for a in SET}
@@ -496,7 +507,7 @@ def nll5_s42(arms_of="srch"):
                     if os.path.exists(f) and not os.path.exists(v1):
                         shutil.copy2(f, v1)
     runs = {(a, k): tag(a, k, 42) for a in SET for k in KS}
-    miss = [(a, k) for (a, k), t in runs.items() if not t or f"{t}/vt" not in z.files]
+    miss = [(a, k) for (a, k), t in runs.items() if not t or f"{t}/vt" not in z]
     assert not miss, f"predictions missing for {miss}"
     lnr = {(a, k): np.log(np.abs(z[f"{t}/vp"]) / np.abs(z[f"{t}/vt"])) for (a, k), t in runs.items()}
     nb = int(np.ceil(2 * len(next(iter(lnr.values()))) ** (1 / 3)))   # Rice rule
@@ -532,7 +543,7 @@ def nll5_s42_numbers():
     """Step 35: the numbers under the nll5s42 figures, sent version (srch, no propagator input) against the redraw
     (propsrch, masks 1/1), seed 42: med|Delta| per arm and D_train, and per kinematic figure the bin-wise pred/true of
     sum|V| (its median |ln| over the 30 bins and the value in the first and last bin). Writes data/uuddg_nll5s42.json."""
-    z = np.load(T.NPZ)
+    z = load()
     out = {}
     for ver in ("srch", "propsrch"):
         for a0 in ("scrvb", "ftLvb"):
