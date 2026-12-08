@@ -30,7 +30,7 @@ import mg5_pipeline_final as mg
 from analysis.common.readers import find_pool, split_pool
 from data_mmap import load_alphas
 
-NKEEP = 4000
+NKEEP = int(sys.argv[2])
 
 def q(x, p):
     return float(np.quantile(x, p))
@@ -58,13 +58,18 @@ def one(name):
         out[k] = {"med": q(v, .5), "q16": q(v, .16), "q84": q(v, .84), "q02": q(v, .02), "q98": q(v, .98),
                   "std": float(v.std())}
     keep = np.random.default_rng(0).permutation(len(lm))[:NKEEP]
-    out["events"] = {"T_R": np.round(TR[keep], 4).tolist(), "T_g": np.round(TG[keep], 4).tolist(),
-                     "sqrt_shat": np.round(np.sqrt(np.exp(lshat[keep])), 2).tolist(),
-                     "w_max": np.round(w.max(0)[keep], 4).tolist()}
+    if NKEEP:
+        out["events"] = {"T_R": np.round(TR[keep], 4).tolist(), "T_g": np.round(TG[keep], 4).tolist(),
+                         "sqrt_shat": np.round(np.sqrt(np.exp(lshat[keep])), 2).tolist(),
+                         "w_max": np.round(w.max(0)[keep], 4).tolist()}
     return out
 
+names = sys.argv[1].split(",")
+if names == ["all"]:
+    import yaml
+    names = [e["name"] for e in yaml.safe_load(open("recipes/catalog_daniel_all.yaml"))["processes"]]
 res = {}
-for name in sys.argv[1].split(","):
+for name in names:
     try:
         res[name] = one(name)
     except Exception as e:
@@ -77,7 +82,12 @@ def fetch(a):
     sys.path.insert(0, ROOT)
     from analysis.common.readers import site_python
     os.makedirs(DATA, exist_ok=True)
-    res = site_python(REMOTE, [a.procs], "FGTG", job=True, timeout=3000)
+    res = site_python(REMOTE, [a.procs, str(0 if a.procs == "all" else 4000)], "FGTG", job=True, timeout=3600,
+                      job_timeout=5400)
+    if a.procs == "all":
+        json.dump(res, open(os.path.join(DATA, "tg_all.json"), "w"))
+        print(len(res), "processes,", sum("error" in v for v in res.values()), "errors")
+        return
     for k, v in res.items():
         json.dump(v, open(os.path.join(DATA, f"tg_{k}.json"), "w"))
         print(k, v.get("error") or {x: round(v[x]["q84"] - v[x]["q16"], 3) / 2 for x in ("T_R", "T_g")})
