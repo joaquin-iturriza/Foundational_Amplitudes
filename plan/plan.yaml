@@ -28674,6 +28674,10 @@ entries:
       same setup as the V/B-U pair FA-jeanzay-cd779dea/df06be04; CPU check CHECK=B KIT_FROM=that trial first (a sweep-trial
       base is a new launch path); then kit_zoom collect and redraw tt_loopr_B threshold and sudakov with V/B and V/B-U (bulk+hard
       and bulk), no LLoCa, no K_L; captions with Changed points; fresh reader; hand back.'
+    28: 'Truth audit of every offset arm sent to Joaquin (main session 2026-12-08, kit_twoloop_data''s float32 _raw bug):
+      kit_predict --audit-truth @177d08c9f on the t t~ V/B-U and K_L arms (A vbsu/vbkl lr1860, B and B_bulk vbsu/vbkl on JZ:
+      FA-jeanzay-ba7553dd e3247aa6 bd1b7096 2ef44ae3 e597cea5 4c95ce13; fine-tune vbsu on CC FA-ccin2p3-8e41a93d done: 0 of
+      900000 off by > 1e-7, max |e| 3.5e-8)'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -40064,6 +40068,12 @@ entries:
       if:
       - 'pair done clean: collect, redraw, hand back'
       - 'CPU check or a run fails: read log, fix, rerun'
+    28:
+      feeds: whether the V/B-U numbers and figures sent stand
+      if:
+      - 'no event off by > 1e-4 and no stratum median moved beyond 1%: figures stand, counts to the main session'
+      - 'a run off: re-collect it from predictions_exact.h5 (same predictions, exact truth) and redraw every figure carrying
+        it'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
