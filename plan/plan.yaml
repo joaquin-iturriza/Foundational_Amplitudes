@@ -100277,9 +100277,10 @@ entries:
       - 'median offset carries ZZZ''s error and repeats across seeds: the level reading holds; next, an F_g whose level carries
         the interference (coherent sum) or a level input'
       - 'offset small or not repeating: noise or shape; read T_g''s kinematic structure on ZZZ'
-  step_waits: {}
+  step_waits:
+    '1': '2026-12-09: resume after the figures are relayed; the design is this owner''s next work'
   step_waits_at:
-    '1': '2026-12-08T16:51:44+00:00'
+    '1': '2026-12-08T17:04:04+00:00'
   ask: 'Scope: judge Suprio''s F_g against F_R as a feature (CLAUDE.md feature rule): same model and catalog_daniel split,
     F_R arm at the baseline''s best HPs against an F_g arm, 3 seeds each, read on held-out med|ln(|M|^2_pred/|M|^2_true)|
     with MSE beside; cost to be estimated by the owner'
