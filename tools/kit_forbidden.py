@@ -128,12 +128,37 @@ CONSTANTS = "twoloop_constants.py"
 REVIEWED = "tools/kit_constants.reviewed"
 
 
+# Generic numerical tolerances (an rtol, a log floor, a plotting alpha) in two-loop scope: allowed only when listed in
+# GENERIC ("value<TAB>why<TAB>reviewer<TAB>date", written by a reviewer, never the file's owner) AND matching no KIT
+# value, size or rounding of one. KIT grid values written in code or captions stay refused (read them from the data).
+GENERIC = os.environ.get("KIT_GENERIC_LIST") or os.path.join(ROOT, "tools", "kit_generic_constants.reviewed")
+
+
+def generic_ok():
+    """The listed tolerance strings that match no KIT value, size or rounding (empty when the list or sources are absent)."""
+    try:
+        rows = [l.rstrip("\n").split("\t") for l in open(GENERIC) if l.strip() and not l.startswith("#")]
+    except OSError:
+        return set()
+    vals = {r[0].lstrip("+-") for r in rows if len(r) >= 4 and all(x.strip() for x in r[:4])}
+    if not vals:
+        return set()
+    try:
+        bad = set(load() or ()) | {l.strip() for l in open(os.path.join(DIR, "leaked_values.txt"))} | sizes() | _rounded(_cand(), lo=1)
+    except (OSError, ValueError):
+        return set()   # the KIT sources cannot be read: nothing is certain, nothing is exempted
+    return {v for v in vals if v not in bad and ("%g" % float(v)) not in bad}
+
+
 def unsourced(fn, line):
     """True when `line` (of file `fn`) is in two-loop scope and holds a decimal number (no tag exempts it; the
     published-constants file is checked by constants_unreviewed instead). The name is kept for the callers."""
     if fn == CONSTANTS:
         return False
     line = re.sub(r"arXiv:\s*\d{4}\.\d{4,5}(?:v\d+)?", "", line)   # an arXiv id is a source, not a value
+    ok = generic_ok()
+    if ok:   # a reviewed generic tolerance (rtol, floor, alpha) is no KIT value: dropped before the decimal test
+        line = DEC.sub(lambda m: "" if m.group(0).lstrip("+-") in ok else m.group(0), line)
     return bool(DEC.search(line)) and bool(TWOLOOP_PATH.match(fn) or TWOLOOP_WORD.search(line))
 
 

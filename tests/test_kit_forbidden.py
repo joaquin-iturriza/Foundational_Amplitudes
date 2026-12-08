@@ -202,6 +202,29 @@ def test_size_rule_replays_removed_lines():
         kf.SIZES, kf._SZ = old, None
 
 
+def test_generic_tolerances_need_a_reviewed_entry():
+    """The seed_read.py lines rule 2 refused (rtol, log floor, plotting alpha): refused when unlisted, allowed when listed
+    by a reviewer and matching no KIT value or rounding; the empty list changes nothing."""
+    lines = ["    assert np.isclose(tr, R[rw], rtol=1e-5).mean() > s.ROW_MATCH, d",
+             "recs += [{\"y\": float(max(y, 1e-12))}]", "arms = {\"open\": True, \"alpha\": 0.5}",
+             "tol = 0.37   # also a rounding of a KIT value"]
+    fn = "analysis/kit_twoloop/seed_read.py"
+    old = (kf.GENERIC, kf.DIR, kf._cand)
+    d = tempfile.mkdtemp()
+    open(os.path.join(d, "leaked_values.txt"), "w").write("")
+    kf.DIR, kf._cand = d, lambda: [(0.3712345678, "x")]
+    try:
+        kf.GENERIC = os.path.join(d, "none")                       # no list: all refused
+        assert all(kf.unsourced(fn, l) for l in lines)
+        kf.GENERIC = os.path.join(d, "g.reviewed")
+        open(kf.GENERIC, "w").write("# v\twhy\treviewer\tdate\n1e-5\trow match\trev\t2026-12-08\n1e-12\tlog floor\trev\t2026-12-08\n"
+                                    "0.5\talpha\trev\t2026-12-08\n0.37\tx\trev\t2026-12-08\n1e-6\tno reviewer\t\t\n")
+        assert [bool(kf.unsourced(fn, l)) for l in lines] == [False, False, False, True]   # 0.37 rounds a KIT value
+        assert kf.unsourced(fn, "x = 1e-6") and kf.unsourced(fn, "x = 0.25")                # incomplete / unlisted entry
+    finally:
+        kf.GENERIC, kf.DIR, kf._cand = old
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):
