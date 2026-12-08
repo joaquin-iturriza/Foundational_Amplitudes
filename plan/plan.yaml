@@ -94413,12 +94413,19 @@ entries:
     answers_after: '2026-12-06T04:05:28+00:00'
     covers:
     - guardrails
+  - said_at: '2026-12-08T13:58:53.982000+00:00'
+    text: 'yes'
+    decision: D888
+    answers_after: '2026-12-08T04:51:35+00:00'
+    covers:
+    - guardrails
   decisions:
   - D745
   - D848
   - D852
   - D856
   - D857
+  - D888
   next:
     2: 'send_check false refusals (Joaquin 16:43 ''I will tell you one last time to fix the hook''): worker aa50f4192ec5b3e58
       fixes non-figure files, pdf twins, batch captions, label guard sha1; replays today''s refusals; then send Joaquin the
@@ -94619,6 +94626,8 @@ entries:
     blocks: the Jean Zay GPU-h submit check
     blocks_steps:
     - 3
+    answered_at: '2026-12-08T10:35:37.111000+00:00'
+    decision: D888
   owner:
     agent: addb2549e8f369ea6
     state: stopped
@@ -94664,13 +94673,6 @@ entries:
     '1': '2026-12-04T01:05:42+00:00'
     '3': '2026-12-04T01:05:43+00:00'
     '2': '2026-12-03T16:45:20+00:00'
-  ask: 'Scope: the Jean Zay GPU-h confirm line. CLAUDE.md:52 says to confirm above 10 GPU-h on Jean Zay, while your D769 says
-    Jean Zay hours need no confirm. Remove ''(10 on Jean Zay)'' from CLAUDE.md:52 (then no check is needed), or keep it (then
-    site submit gets a GPU-h count for Jean Zay)?'
-  waiting_since: '2026-12-08T04:51:35+00:00'
-  searched: CLAUDE.md:52, site decisions --project FA
-  ask_prior: D769 "Secondly, I don't care about the GPU hours in jeanzay, don't send back anything to me, if I say something
-    runs, it runs wherever"; no earlier result (searched docs/results.tex and plan findings)
   links:
   - decision: D745
     clause: agent output relayed unread
@@ -94723,9 +94725,6 @@ entries:
   - decision: D856
     clause: guardrails
     done: ee84547da
-  blocks: the Jean Zay GPU-h submit check
-  blocks_steps:
-  - 3
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
