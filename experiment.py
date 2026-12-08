@@ -2613,6 +2613,7 @@ class AmplitudeExperiment(BaseExperiment):
         role_alp = []        # per-event alpha_s (data.alphas_input)
         role_factor = []     # per-event target factor (data.target_propagators; 1 when off)
         role_offset = []     # per-event additive target offset (data.target_loop_subtract; 0 when off)
+        role_exact = []      # per-event exact target T/F + O in float64 (data.target_loop_subtract), the truth scored
         role_sign = []       # per-event sign target (1 for x >= 0), used by training.sign_head
         _near_w = float(self.cfg.training.get("sign_near_weight", 1.0) or 1.0) if getattr(self, "_sign_head", False) else 1.0
         _near_f = float(self.cfg.training.get("sign_near_factor", 10.0))
@@ -2631,6 +2632,7 @@ class AmplitudeExperiment(BaseExperiment):
             ev_thr = []
             ev_factor = []
             ev_offset = []
+            ev_exact = []
             ev_sign = []
             P_of = []
             # preprocess_amplitude's bare isfinite assert names no pool: list every bad one first (extrap_explain E10201)
@@ -2669,6 +2671,9 @@ class AmplitudeExperiment(BaseExperiment):
                                             dtype=np.float64).reshape(-1))
                 ev_offset.append(np.asarray(rec.get("amp_offset", np.zeros_like(rec["raw_amp"])),
                                             dtype=np.float64).reshape(-1))
+                # the truth rebuilt from the float32 standardized T plus O loses ~1e-7 |O|: where V/B << O (a sign
+                # change of V/B) that is most of V/B (kit_twoloop_data, u2_read.py same), so score on the exact one
+                ev_exact.append(np.asarray(rec["raw_amp"], dtype=np.float64).reshape(-1) / ev_factor[-1] + ev_offset[-1])
                 ev_sign.append((np.asarray(rec["raw_amp"]).reshape(-1) >= 0).astype(np.float32))
                 if role == "train" and _near_w > 1:
                     # training.sign_near_weight: the events within a factor sign_near_factor of zero (|x| below the
@@ -2740,6 +2745,7 @@ class AmplitudeExperiment(BaseExperiment):
             role_order.append(order[perm])
             role_factor.append(np.concatenate(ev_factor, axis=0)[perm])
             role_offset.append(np.concatenate(ev_offset, axis=0)[perm])
+            role_exact.append(np.concatenate(ev_exact, axis=0)[perm])
             role_sign.append(np.concatenate(ev_sign, axis=0)[perm])
             if _want_resarg:
                 role_resarg.append(np.concatenate(ev_resarg, axis=0)[perm])
@@ -2767,6 +2773,8 @@ class AmplitudeExperiment(BaseExperiment):
         self.all_amp_factor   = (np.concatenate(role_factor, axis=0)
                                  if getattr(self, "_target_factor_on", False) else None)
         self.all_amp_offset   = (np.concatenate(role_offset, axis=0)
+                                 if self.cfg.data.get("target_loop_subtract", None) else None)
+        self.all_amp_exact    = (np.concatenate(role_exact, axis=0)
                                  if self.cfg.data.get("target_loop_subtract", None) else None)
         if getattr(self, "_sign_head", False):
             # second target column: the sign; the per-process flag says where the sign loss
@@ -4162,6 +4170,7 @@ class AmplitudeExperiment(BaseExperiment):
         proc_factor = {}  # name -> {split: (N,1) per-event target factor} (data.target_propagators)
         proc_sign = {}    # name -> {split: (N,2) [predicted, true] sign > 0} (training.sign_head)
         proc_offset = {}  # name -> {split: (N,1) per-event additive target offset} (data.target_loop_subtract)
+        proc_exact = {}   # name -> {split: (N,1) exact float64 truth T/F + O} (data.target_loop_subtract)
         def _raw(name, split, arr, which="truth"):
             """Raw-space |M|² from a standardized-log array: undo the transform, then divide
             the target factor out (data.target_propagators) and, with the sign head, apply the
@@ -4182,6 +4191,9 @@ class AmplitudeExperiment(BaseExperiment):
             O = proc_offset.get(name, {}).get(split)
             if O is not None:   # data.target_loop_subtract: back to V/B = T + O
                 out = out + O.reshape(out.shape)
+            X = proc_exact.get(name, {}).get(split)
+            if which == "truth" and X is not None:   # the exact V/B, not T rebuilt from float32 plus O
+                out = X.reshape(out.shape)
             return out
 
         loaders_by_split = [
@@ -4214,6 +4226,8 @@ class AmplitudeExperiment(BaseExperiment):
                     assert F.shape[0] == pred.shape[0], (F.shape, pred.shape)
                 offs = getattr(self, "all_amp_offset", None)
                 O = offs[self._split_indices[split]] if offs is not None else None
+                ex = getattr(self, "all_amp_exact", None)
+                X = ex[self._split_indices[split]] if ex is not None else None
                 for p, name in enumerate(names):
                     if name not in loader_dict:
                         continue
@@ -4226,6 +4240,7 @@ class AmplitudeExperiment(BaseExperiment):
                         proc_factor.setdefault(name, {})[split] = F[m].reshape(-1, 1)
                     if O is not None:
                         proc_offset.setdefault(name, {})[split] = O[m].reshape(-1, 1)
+                        proc_exact.setdefault(name, {})[split] = X[m].reshape(-1, 1)
                     if signs is not None:
                         proc_sign.setdefault(name, {})[split] = signs[m]
         else:
@@ -4267,6 +4282,7 @@ class AmplitudeExperiment(BaseExperiment):
                     O = offs[self._split_indices[split]]
                     assert O.shape[0] == pred.shape[0], (O.shape, pred.shape)
                     proc_offset.setdefault(name, {})[split] = O.reshape(-1, 1)
+                    proc_exact.setdefault(name, {})[split] = self.all_amp_exact[self._split_indices[split]].reshape(-1, 1)
                 if signs is not None:
                     proc_sign.setdefault(name, {})[split] = signs
                 # always through _raw: it inverts with this pool's own transform (a single
