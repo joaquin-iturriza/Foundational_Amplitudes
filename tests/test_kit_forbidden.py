@@ -33,7 +33,7 @@ def test_step_rate_formula_passes():
 
 def test_build_skips_one_loop_benchmark():
     import inspect
-    src = inspect.getsource(kf.build)
+    src = inspect.getsource(kf._cand)
     assert "ours_site.json" in src and "data/foundational/2-loop" in src and '"data/**/*.json"' not in src
     assert kf.hits_in_diff("+++ b/a\n@@ -0,0 +1 @@\n+x = 1.2345678901\n") == []   # a one-loop value, unlisted: passes
 
@@ -106,27 +106,69 @@ def test_worktree_and_main_isolation():
     assert _hook("git commit -m x", main) == 2
 
 
+# Two-loop scope rule. Every made-up number is assembled at run time, so this file itself holds no decimal on a line
+# naming the two loops (the rule would refuse it); none of them is KIT's.
+DOT = "."
+V = "1" + DOT + "234"          # made up
+W = "0" + DOT + "987"          # made up
 # 140e31a0e's line, replayed with a made-up value (the real one is KIT's): a rounded ratio the 8-digit list cannot hold
-LEAK = "    alpha_s^2: U2 = BCF / (4 pi^2) (KIT / BCF = 1.234 at beta = 1/80\n"   # src: made up for the test
+LEAK = "    alpha_s^2: U2 = BCF / (4 pi^2) (KIT / BCF = %s at beta = 1/80\n" % V
 
 
 def test_twoloop_rounded_ratio_refused():
     d = "+++ b/analysis/kit_twoloop/u2.py\n@@ -16,0 +17,1 @@\n+" + LEAK
-    assert kf.hits_in_diff(d, rx={}) == ["analysis/kit_twoloop/u2.py:17 (a decimal in two-loop scope without a src: tag)"]
+    assert kf.hits_in_diff(d, rx={}) == ["analysis/kit_twoloop/u2.py:17 (a decimal in two-loop scope)"]
     # the same words in any other file are caught by the KIT / BCF name, a two-loop test file by its path
     assert kf.hits_in_diff("+++ b/tools/kit_x.py\n@@ -0,0 +1 @@\n+" + LEAK, rx={})
-    assert kf.hits_in_diff("+++ b/tests/test_kit_twoloop_u2.py\n@@ -0,0 +1 @@\n+    assert abs(r - 0.987) < 1e-3\n", rx={})   # src: made up
-    assert kf.unsourced("plan/plan.yaml", "two-loop t t~ median 0.42 at threshold")   # src: made up
-    assert kf.unsourced("", "kit_twoloop u2.py: ratio 1.03 on q q~")   # a commit message; src: made up
+    assert kf.hits_in_diff("+++ b/tests/test_kit_twoloop_u2.py\n@@ -0,0 +1 @@\n+    assert abs(r - %s) < 1\n" % W, rx={})
+    assert kf.unsourced("plan/plan.yaml", "two-loop t t~ median %s at threshold" % W)
+    assert kf.unsourced("", "kit_twoloop u2.py: ratio %s on q q~" % V)    # a commit message
+    assert kf.unsourced("plan/plan.yaml", "ho_gg_tt pool: median %s" % W)   # a line naming a two-loop pool
+    assert kf.unsourced("tools/kit_hardps.py", "    x = %s" % W)            # a two-loop tool, by its path
     assert not kf.unsourced("analysis/kit_twoloop/u2.py", "  BCF, arXiv:1312.6279, Z factor arXiv:0908.3676")
 
 
-def test_twoloop_sourced_or_integer_passes():
-    ok = ["    CF = 4 / 3   # colour factor", "    c = 0.5772156649  # src: Euler-Mascheroni, arXiv:1312.6279 eq. (12)",
-          "    for i in range(80):", "  see arXiv:1312.6279 eqs (3.1)-(3.4)"]
-    assert kf.hits_in_diff("+++ b/analysis/kit_twoloop/u2.py\n@@ -0,0 +1,4 @@\n" + "".join("+%s\n" % l for l in ok), rx={}) \
-        == ["analysis/kit_twoloop/u2.py:4 (a decimal in two-loop scope without a src: tag)"]   # the eq. number 3.1 needs a tag too
-    assert not kf.unsourced("tools/kit_zoom.py", "one-loop median 0.42 at threshold")        # one loop: not in scope (D889)
+def test_tagged_kit_like_number_refused():
+    """Joaquin 2026-12-08: no tag lets a KIT-derived number through (the old src: exemption is gone)."""
+    tagged = ["    r = %s   # src: arXiv:1312.6279 eq. (12)" % W, "    r = %s   # src: BCF" % V,
+              "KIT / BCF = %s (src: KIT email 2026-12-04)" % V]
+    d = "+++ b/analysis/kit_twoloop/u2.py\n@@ -0,0 +1,3 @@\n" + "".join("+%s\n" % l for l in tagged)
+    assert kf.hits_in_diff(d, rx={}) == ["analysis/kit_twoloop/u2.py:%d (a decimal in two-loop scope)" % i for i in (1, 2, 3)]
+    assert kf.unsourced("plan/plan.yaml", "two-loop ratio %s  # src: BCF" % V)
+    assert kf.unsourced("", tagged[2])
+
+
+def test_twoloop_integer_or_one_loop_passes():
+    ok = ["    CF = 4 / 3   # colour factor", "    for i in range(80):", "  see arXiv:1312.6279 eqs (3)-(4)"]
+    assert kf.hits_in_diff("+++ b/analysis/kit_twoloop/u2.py\n@@ -0,0 +1,3 @@\n" + "".join("+%s\n" % l for l in ok), rx={}) == []
+    assert not kf.unsourced("tools/kit_zoom.py", "one-loop median %s at threshold" % W)   # one loop: not in scope (D889)
+
+
+def test_constants_file_exempt_but_reviewed():
+    """twoloop_constants.py may hold published decimals; a change to it is refused unless its sha256 is reviewed."""
+    import hashlib
+    assert not kf.unsourced(kf.CONSTANTS, "GQ = %s   # two-loop gamma'_q" % W)
+    r = tempfile.mkdtemp()
+    g = lambda *a: subprocess.run(["git", "-C", r, "-c", "user.name=t", "-c", "user.email=t@t"] + list(a), check=True, capture_output=True)
+    g("init", "-q")
+    os.makedirs(os.path.join(r, "tools"))
+    open(os.path.join(r, kf.REVIEWED), "w").write("# sha256 reviewer date\n")
+    open(os.path.join(r, kf.CONSTANTS), "w").write("A = 1\n")
+    g("add", "-A"); g("commit", "-q", "--no-verify", "-m", "i")
+    assert kf.constants_unreviewed(r) == []                       # unchanged: nothing to review
+    body = ("A = %s\n" % W).encode()
+    open(os.path.join(r, kf.CONSTANTS), "wb").write(body)
+    g("add", kf.CONSTANTS)
+    h = kf.constants_unreviewed(r)
+    assert len(h) == 1 and "not in" in h[0]                       # changed, unreviewed: refused
+    g("stash", "-q")
+    open(os.path.join(r, kf.REVIEWED), "a").write("%s reviewer-x 2026-12-08\n" % hashlib.sha256(body).hexdigest())
+    g("commit", "-q", "--no-verify", "-am", "review")
+    g("stash", "pop", "-q"); g("add", kf.CONSTANTS)
+    assert kf.constants_unreviewed(r) == []                       # its hash reviewed at HEAD: passes
+    open(os.path.join(r, kf.CONSTANTS), "a").write("B = 2\n")
+    g("add", kf.CONSTANTS)
+    assert kf.constants_unreviewed(r)                             # any further edit: refused again
 
 
 if __name__ == "__main__":

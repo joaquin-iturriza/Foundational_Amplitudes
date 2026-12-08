@@ -4,6 +4,7 @@
     python3 tools/kit_forbidden.py build           write the gitignored list backups/kit_2026-12-04/forbidden_values.txt
     python3 tools/kit_forbidden.py staged|push     check the staged diff / the commits a push would send (exit 2 = refused)
     python3 tools/kit_forbidden.py msg <file>      check a commit message (two-loop decimal rule only)
+    python3 tools/kit_forbidden.py history [revs]  every history line a wider rule flags: rules, commit, file:line
 Run by .githooks (pre-commit, commit-msg, pre-push) for every way of committing and pushing, and by kit_value_guard.py.
 
 Scope (D808): only the two-loop datasets KIT sent on 2026-12-04 (foundational.zip) and results derived from them.
@@ -60,8 +61,8 @@ def _ours():
     return {t.lstrip("+-") for t in out}
 
 
-def build():
-    vals = {}     # string -> the backups/ file it came from
+def _cand():
+    """(value, source file) of every float in the two-loop sources, unfiltered."""
     cand = []
     for pat in ("derived/*.json", "data/foundational/2-loop/*.json", "figs/*.data.json"):
         for p in glob.glob(os.path.join(DIR, pat), recursive=True):
@@ -71,10 +72,20 @@ def build():
                 cand += [(x, os.path.relpath(p, DIR)) for x in _floats(json.load(f))]
     with open(os.path.join(DIR, "notes_kit_twoloop.txt")) as f:
         cand += [(float(t), "notes_kit_twoloop.txt") for t in re.findall(r"(?<![\w.])(?<!arxiv:)\d+\.\d+(?:[eE][-+]?\d+)?", re.sub(r"(?m)^% allow:.*$", "", f.read()), re.I)]
+    return cand
+
+
+def _strings(cand):
+    vals = {}     # string -> the backups/ file it came from
     for x, src in cand:
         for s in (repr(x), "%.10g" % x, "%.8g" % x):
             if _sig(s) >= MINSIG:
                 vals.setdefault(s.lstrip("-"), src)
+    return vals
+
+
+def build():
+    vals = _strings(_cand())
     ours = _ours()
     vals = {k: v for k, v in vals.items() if k not in ours}
     with open(LIST, "w") as f:
@@ -100,19 +111,41 @@ def _has(rx, line):
     return ""
 
 
-# Second rule (Joaquin 2026-12-08, after 140e31a0e pushed a rounded KIT / BCF ratio the 8-digit list cannot hold): in
-# two-loop scope (a file under analysis/kit_twoloop/ or tests/test_kit_twoloop*, or any line naming the two loops) an
-# added decimal number is refused unless the line carries a "src:" tag naming where it comes from (e.g. "# src: arXiv:1312.6279").
-TWOLOOP_PATH = re.compile(r"^(?:analysis/kit_twoloop/|tests/test_kit_twoloop)")
-TWOLOOP_WORD = re.compile(r"two[- _]?loops?|2-loop|kit_twoloop|\bKIT\s*/\s*BCF|\bBCF\s*/\s*KIT", re.I)
+# Second rule (Joaquin 2026-12-08, after 140e31a0e pushed a rounded KIT / BCF ratio the 8-digit list cannot hold; then:
+# "We don't make them public, period ... it's not your place to decide that you will just push things and cite them"):
+# in two-loop scope (a two-loop path, or any line naming the two loops, a two-loop pool or KIT / BCF) every added decimal
+# number is refused, with no tag that lets it through. Published-paper constants live in one file, CONSTANTS, the
+# only exemption; a change to it is refused unless the sha256 of its new content is in REVIEWED at HEAD (a line
+# "<sha256> <reviewer> <date>" committed by the review that read the new content, before the change).
+TWOLOOP_PATH = re.compile(r"^(?:analysis/kit_twoloop/|tests/test_kit_twoloop|tools/kit_hardps\.py$|tools/kit_twoloop|"
+                          r"sweep/gen_ho2\.py$|scripts/job_u2)")
+TWOLOOP_WORD = re.compile(r"two[- _]?loops?|2[- _]?loop|kit_twoloop|\bKIT\s*/\s*BCF|\bBCF\s*/\s*KIT|\bBCF\b|\bU2\b|"
+                          r"\bho_(?:gg_tt|uu_tt|ee_uugg|gg_hh)|ee_uugg_lc|gg_hh_|gg_tt_2|uu_tt_2|foundational\.zip", re.I)
 DEC = re.compile(r"(?<![\w.])[-+]?(?:\d*\.\d+|\d+\.?\d*[eE][-+]?\d+)(?![\w.])")
-SRC_TAG = re.compile(r"\bsrc:\s*\S")
+CONSTANTS = "twoloop_constants.py"
+REVIEWED = "tools/kit_constants.reviewed"
 
 
 def unsourced(fn, line):
-    """True when `line` (of file `fn`) is in two-loop scope and adds a decimal number without a src: tag."""
-    line = re.sub(r"arXiv:\s*\d{4}\.\d{4,5}", "", line)   # an arXiv id is a source, not a value
-    return bool(DEC.search(line)) and not SRC_TAG.search(line) and bool(TWOLOOP_PATH.match(fn) or TWOLOOP_WORD.search(line))
+    """True when `line` (of file `fn`) is in two-loop scope and holds a decimal number (no tag exempts it; the
+    published-constants file is checked by constants_unreviewed instead). The name is kept for the callers."""
+    if fn == CONSTANTS:
+        return False
+    line = re.sub(r"arXiv:\s*\d{4}\.\d{4,5}(?:v\d+)?", "", line)   # an arXiv id is a source, not a value
+    return bool(DEC.search(line)) and bool(TWOLOOP_PATH.match(fn) or TWOLOOP_WORD.search(line))
+
+
+def constants_unreviewed(repo=None, staged=True):
+    """A refusal when the staged (or working) CONSTANTS differs from HEAD and its sha256 is not in REVIEWED at HEAD."""
+    import hashlib
+    r = repo or ROOT
+    if not _git(r, "diff", "--cached" if staged else "HEAD", "--name-only", "--", CONSTANTS).strip():
+        return []
+    new = subprocess.run(["git", "-C", r, "show", ":" + CONSTANTS] if staged else ["cat", os.path.join(r, CONSTANTS)],
+                         capture_output=True).stdout
+    h = hashlib.sha256(new).hexdigest()
+    ok = {l.split()[0] for l in _git(r, "show", "HEAD:" + REVIEWED).splitlines() if l.strip() and not l.startswith("#")}
+    return [] if h in ok else ["%s (changed, sha256 %s not in %s at HEAD: review it first)" % (CONSTANTS, h[:12], REVIEWED)]
 
 
 def hits_in_lines(lines, name="text", rx=None):
@@ -137,7 +170,7 @@ def hits_in_diff(diff, rx=None):
             if src:
                 out.append("%s:%d (listed from %s)" % (fn, n, src))
             elif unsourced(fn, l[1:]):
-                out.append("%s:%d (a decimal in two-loop scope without a src: tag)" % (fn, n))
+                out.append("%s:%d (a decimal in two-loop scope)" % (fn, n))
         elif not l.startswith("-") and not l.startswith("\\"):
             n += 1
     return out
@@ -151,15 +184,83 @@ def check_staged(extra_head=False, paths=(), repo=None):
     """extra_head: a commit with -a or paths (against HEAD, limited to the paths when given). repo: the repository
     (or worktree) the git command acts on."""
     return hits_in_diff(_git(repo, "diff", "HEAD" if extra_head else "--cached", "-U0",
-                             *(["--"] + list(paths) if paths else [])))
+                             *(["--"] + list(paths) if paths else []))) + constants_unreviewed(repo, not extra_head)
 
 
 def check_push(repo=None):
     up = _git(repo, "rev-parse", "--abbrev-ref", "@{u}").strip() or "origin/" + _git(repo, "branch", "--show-current").strip()
-    msgs = [("commit message of %s:%d (a decimal naming the two loops without a src: tag)" % (c[:9], i))
+    msgs = [("commit message of %s:%d (a decimal naming the two loops)" % (c[:9], i))
             for c, b in (x.split("\n", 1) for x in _git(repo, "log", "--format=%x00%H%n%B", "%s..HEAD" % up).split("\0")[1:])
             for i, l in enumerate(b.splitlines(), 1) if unsourced("", l)]
     return hits_in_diff(_git(repo, "log", "-p", "-U0", "--format=", "%s..HEAD" % up)) + msgs
+
+
+# History scan (step 29, after 140e31a0e): every added line and commit-message line of the whole history of every ref.
+# Wider than the guard on purpose (a by-hand review reads every hit): the listed strings without dropping our own
+# tokens (a leak present at HEAD would be dropped by build()), the leaked strings and their roundings, the two-loop
+# scope rule, and a decimal on a line naming any two-loop pool, source or author.
+WIDE = re.compile(r"2[-_ ]?loop|two[- _]?loops?|\bU2\b|\bBCF\b|Czakon|B(?:ae|\u00e4|a)rnreuther|Fiedler|1312\.6279|"
+                  r"foundational\.zip|ee_uugg_lc|gg_hh|gg_tt_2|uu_tt_2", re.I)
+
+
+def _rounded(cand, lo=3, hi=7):
+    return {("%%.%dg" % n % abs(x)) for x, _ in cand for n in range(lo, hi + 1) if x}
+
+
+def classify(fn, line, rx, leaked, leaked_r, rnd):
+    """The rule names a history line trips ('' when none); never the value."""
+    toks = [m.group(0).lstrip("+-") for m in NUM.finditer(line)]
+    ctx = unsourced(fn, line) or (bool(DEC.search(line)) and bool(WIDE.search(line)))
+    out = []
+    if any(t in rx for t in toks):
+        out.append("listed")
+    if any(t in leaked for t in toks):
+        out.append("leaked")
+    elif ctx and any(t in leaked_r for t in toks):
+        out.append("leaked-rounded")
+    if ctx:
+        out.append("scope" if unsourced(fn, line) else "wide")
+        if any(t in rnd for t in toks):
+            out.append("rounds-a-source-value")
+    return ",".join(out)
+
+
+def history(revs=("--all",), repo=None):
+    """Yield (rules, commit, place, line) over `git log -p` of `revs` (first-parent diffs, so every line of every tree
+    is seen where it was added) and every commit message."""
+    cand = _cand()
+    rx = _strings(cand)
+    lk = [l.strip() for l in open(os.path.join(DIR, "leaked_values.txt")) if l.strip()]
+    leaked, leaked_r = set(lk), {("%%.%dg" % n % float(t)) for t in lk for n in range(3, 6)}
+    rnd = _rounded(cand)
+    p = subprocess.Popen(["git", "-C", repo or ROOT, "log", *revs, "-p", "-U0", "--no-renames", "--no-color",
+                          "--diff-merges=first-parent", "--format=%x01%H%n%B%x02"], stdout=subprocess.PIPE)
+    c, fn, n, inmsg, mi = "?", "?", 0, False, 0
+    for raw in p.stdout:
+        l = raw.decode("utf-8", "replace").rstrip("\n")
+        if l.startswith("\x01"):
+            c, inmsg, mi = l[1:], True, 0
+            continue
+        if inmsg:
+            if l.startswith("\x02"):
+                inmsg = False
+                continue
+            mi += 1
+            r = classify("", l, rx, leaked, leaked_r, rnd)
+            if r:
+                yield r, c, "commit message:%d" % mi, l
+            continue
+        if l.startswith("+++ "):
+            fn = l[6:] if l.startswith("+++ b/") else l[4:]
+        elif l.startswith("@@"):
+            m = re.search(r"\+(\d+)", l)
+            n = int(m.group(1)) - 1 if m else 0
+        elif l.startswith("+"):
+            n += 1
+            r = classify(fn, l[1:], rx, leaked, leaked_r, rnd)
+            if r:
+                yield r, c, "%s:%d" % (fn, n), l[1:]
+    p.wait()
 
 
 if __name__ == "__main__":
@@ -167,7 +268,7 @@ if __name__ == "__main__":
     if c == "build":
         print("kit_forbidden: %d strings written to %s" % (build(), LIST))
     elif c == "msg":   # .githooks/commit-msg: the message file
-        h = ["commit message:%d (a decimal naming the two loops without a src: tag)" % i
+        h = ["commit message:%d (a decimal naming the two loops)" % i
              for i, l in enumerate(open(sys.argv[2]).read().splitlines(), 1) if not l.startswith("#") and unsourced("", l)]
         if h:
             sys.stderr.write("kit_forbidden: refused, %s\n" % ", ".join(h))
@@ -177,5 +278,8 @@ if __name__ == "__main__":
         if h:
             sys.stderr.write("kit_forbidden: refused, KIT value at %s\n" % ", ".join(h))
         sys.exit(2 if h else 0)
+    elif c == "history":   # rules<TAB>commit<TAB>file:line, never the value; --lines adds the line (local review only)
+        for r, cm, place, l in history(tuple(a for a in sys.argv[2:] if a != "--lines") or ("--all",)):
+            print("%s\t%s\t%s%s" % (r, cm[:9], place, "\t" + l if "--lines" in sys.argv else ""))
     else:
         sys.exit(__doc__)

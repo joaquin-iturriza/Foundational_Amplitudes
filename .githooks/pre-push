@@ -1,6 +1,6 @@
 #!/bin/sh
 # git pre-push (core.hooksPath = .githooks): no confidential KIT value leaves the machine (D808): the commits a push
-# sends, their diffs and messages, by tools/kit_forbidden.py push (listed values; decimals in two-loop scope untagged).
+# sends, their diffs and messages, by tools/kit_forbidden.py push (listed values; every decimal in two-loop scope).
 top=$(git rev-parse --show-toplevel) || exit 1
 [ -f "$top/tools/kit_forbidden.py" ] || exit 0
 exec python3 "$top/tools/kit_forbidden.py" push

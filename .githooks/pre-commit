@@ -13,7 +13,7 @@ fi
 if git diff --cached --name-only | grep -qx '.claude/hooks/send_check.py' && [ -x "$top/.venv-cpu/bin/pytest" ]; then
     "$top/.venv-cpu/bin/pytest" -q "$top/tests/test_send_check_replay.py" || { echo "pre-commit: send_check.py refuses real sends (replay above)" >&2; exit 1; }
 fi
-# confidential KIT values (D808): a listed value, or a decimal in two-loop scope without a src: tag (tools/kit_forbidden.py)
+# confidential KIT values (D808): a listed value, or any decimal in two-loop scope, an unreviewed twoloop_constants.py (tools/kit_forbidden.py)
 [ -f "$top/tools/kit_forbidden.py" ] && { (cd "$top" && python3 tools/kit_forbidden.py staged) || exit 1; }
 git diff --cached --name-only | grep -qx 'docs/results.tex' || exit 0
 exec python3 "$top/tools/verify_claims.py" --root "$top" --staged
