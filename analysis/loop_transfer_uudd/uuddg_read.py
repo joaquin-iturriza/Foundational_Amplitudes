@@ -621,6 +621,33 @@ def nll5_s42_numbers():
                               for key in REG))
 
 
+def regions(cut="0.05"):
+    """D844 (plan step 33): where on the target the e+e- -> d d~ g parent's gain sits. Test events split by their smallest
+    invariant y = min(min_ij s_ij, min_a 2 p_a.p_g)/s_hat (final pairs and gluon-beam, pool_coverage.measures y_min/y_ig)
+    at `cut` (0.05: the smallest -t/s_hat the one-loop 2->2 parent pools reach under |cos theta| < 0.9): per arm and
+    D_train 10^2..10^3, the 3-seed median [min, max] of med|ln(|V_pred|/|V_true|)| on each side. data/uuddg_regions.json."""
+    z, c, out = load(), float(cut), {"cut": float(cut)}
+    for k in (4, 5, 6):
+        for a in ("scrvbpropsrch", "ftLvbpropsrch", "ftLoff42vbfix", "ftLoff43vbfix", "ftLddgvbfix"):
+            per = []
+            for s in SEEDS:
+                t = tag(a, k, s)
+                vt, vp = z[f"{t}/vt"], z[f"{t}/vp"]
+                m = PC.measures(z[f"{t}/mom"].reshape(len(vt), -1))
+                soft = np.minimum(m["y_min"], m["y_ig"]) < c
+                ad = np.abs(np.log(np.abs(vp) / np.abs(vt)))
+                per.append((np.median(ad[soft]), np.median(ad[~soft]), soft.mean()))
+            p = np.array(per)
+            out[f"{a}/d{k}"] = {r: {"median": float(np.median(p[:, i])), "min": float(p[:, i].min()),
+                                    "max": float(p[:, i].max())} for i, r in enumerate(("below", "above"))}
+            out[f"{a}/d{k}"]["frac_below"] = float(p[0, 2])
+            o = out[f"{a}/d{k}"]
+            print(f"REGIONS {a} d{k} below {o['below']['median']:.3f} [{o['below']['min']:.3f},{o['below']['max']:.3f}] "
+                  f"above {o['above']['median']:.3f} [{o['above']['min']:.3f},{o['above']['max']:.3f}] "
+                  f"frac_below {o['frac_below']:.3f}")
+    json.dump(out, open(os.path.join(HERE, "data", "uuddg_regions.json"), "w"), indent=1)
+
+
 def masks():
     """Step 32 (2026-12-07): the D837 MSE search bests (seed 42) scored with the propagator input (masks 1/1,
     FA-ccin2p3-7ece38dd, out zz_delta_masks: LTR_FAM=ltumk_masks_ LTR_EVDIR=zz_delta_masks transfer_read.py collect)
@@ -639,4 +666,4 @@ def masks():
 
 
 if __name__ == "__main__":
-    {"collect": collect, "read": read, "claims": claims, "profile": profile, "curves": curves, "nll5": nll5, "nll5_s42": nll5_s42, "nll5_s42_numbers": nll5_s42_numbers, "masks": masks}[sys.argv[1]](*sys.argv[2:])
+    {"collect": collect, "read": read, "claims": claims, "profile": profile, "curves": curves, "nll5": nll5, "nll5_s42": nll5_s42, "nll5_s42_numbers": nll5_s42_numbers, "masks": masks, "regions": regions}[sys.argv[1]](*sys.argv[2:])
