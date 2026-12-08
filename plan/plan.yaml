@@ -31816,6 +31816,14 @@ entries:
       (sigma_c/sigma)(ratio-1): sc -0.153, s -0.115, ccc -0.104, ss -0.077, cc -0.042, c -0.026, other -0.011, bulk 0.000
       (asserted to sum to the bias). Cold read FIX applied (legend names, KIT range named, inline label); caption scratchpad
       fig28/caption.txt, check_caption OK.'
+  - at: '2026-12-08T15:40:44+00:00'
+    text: '2026-12-08 (owner a35689d30911880c3) step 25 prep: TODO ''verify_claims indexes lists'' settled (tools/verify_claims.py
+      flatten indexes list items, so soft_x.R_range.1 resolves); TODO y_cut numbers: tools/kit_mc_madgraph.py summary --by-run
+      exists (keys <run>@<ycut>.exact.*). TODO bars: tools/kit_zoom.py spread at HEAD prints bar.core 1.23, bar.bulk 1.18,
+      bar.hard 3.35; the draft''s 1.22/4.24 are of @8efa79653, whose spread runs only as a CC CPU job (site_python), so verify_claims
+      cannot rerun it locally. Under 3.35 the draft''s ''factor 3.56 at 44.7 TeV, inside the bar'' (V/B-U with hard points
+      against the factor network with hard points) is outside the bar; 4.17 and 3.81 read as worse under either. That conclusion
+      change goes to Joaquin as a question with the step 27 Sudakov figure before the text changes.'
   step_waits:
     '30': detach kit_filterrepo_verify (pid 1701867, chained after detach kit_filterrepo_dryrun; outputs in the session scratchpad
       dryrun/verify/)
