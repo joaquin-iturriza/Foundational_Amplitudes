@@ -92338,7 +92338,7 @@ entries:
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
-    '3': FA-ccin2p3-e900130e FA-ccin2p3-159ce5fa FA-ccin2p3-646dc144 FA-ccin2p3-382673ac FA-ccin2p3-f44c948c FA-ccin2p3-a3230649
+    '3': FA-ccin2p3-cb4bfeb3 FA-ccin2p3-a9acae64 FA-ccin2p3-eb155214 FA-ccin2p3-8c60025d FA-ccin2p3-f06afef2 FA-ccin2p3-35b6a62e
     '6': detach mimic_step6cov_check (CC CPU job 66212238, code 6cbba6bd7; 66212029 at 78a21139b predates the repo review's
       coverage fix)
     '7': detach mimic_step7_bins (CC CPU jobs 66212854 nbin 5, 66212857 nbin 10, 66212859 nbin 20 per-observable; code e9fd71110)
@@ -93229,7 +93229,7 @@ entries:
       best.'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
-    '3': '2026-12-08T10:43:08+00:00'
+    '3': '2026-12-08T11:15:43+00:00'
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
     '6': '2026-12-07T21:31:51+00:00'
