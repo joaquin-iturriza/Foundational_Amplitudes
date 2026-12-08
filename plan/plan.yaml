@@ -76102,7 +76102,11 @@ entries:
   - D841
   - D844
   - D886
-  next: null
+  next:
+    31: 'Write step 31''s result into docs/results.tex beside step 32 (u u~ -> d d~ g section): the e+e- -> d d~ g pool gives
+      the fine-tune gain over the one-loop 2->2 parent at D_train = 10^2.5 only (retrained V100 parents at L22''s level, 1.87x/1.74x
+      worse than L22ddg); 10^3 unresolved (the two retrained parents split); figure figs_uuddg/uuddg_srchoff_curve; % src:
+      uuddg_read.py read @9a3cae3cb'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -85294,6 +85298,12 @@ entries:
   - decision: D844
     clause: loop_transfer_uudd
     step: 31
+  step_why:
+    31:
+      feeds: whether the L22ddg gain over L22 on u u~ -> d d~ g comes from the e+e- -> d d~ g pool
+      if:
+      - 'notes-editor passes: plan done path or next D844 step'
+      - 'notes-editor blocks: fix and re-check'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
