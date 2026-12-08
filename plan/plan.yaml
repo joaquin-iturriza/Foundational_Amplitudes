@@ -29144,6 +29144,11 @@ entries:
     blocks: the KIT write-up's commit (step 25)
     blocks_steps:
     - 25
+    answered_at: '2026-12-08T14:05:18+00:00'
+    decision: D889
+    withdrawn_at: '2026-12-08T14:05:18+00:00'
+    withdrawn_why: 'D889 (''Are they about the two loops? if no, then they don''t''): KIT first-release benchmark results
+      are not confidential'
   - ask: 'Scope: commit 7257c9028 pushed KIT-derived medians and ratios (a plan finding) to the public origin/trunk; d4f495212
       removed them. Rewrite history to drop them, or leave it as with 140e31a0e?'
     at: '2026-12-08T05:21:44+00:00'
