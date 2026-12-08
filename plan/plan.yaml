@@ -95843,6 +95843,12 @@ entries:
     answers_after: '2026-12-08T16:12:27+00:00'
     covers:
     - kit_twoloop_data
+  - said_at: '2026-12-08T17:40:28.352000+00:00'
+    text: It's fine to keep the set the same if all data is used
+    decision: D911
+    answers_after: '2026-12-08T16:58:42+00:00'
+    covers:
+    - kit_twoloop_data
   decisions:
   - D783
   - D796
@@ -95852,6 +95858,7 @@ entries:
   - D814
   - D827
   - D906
+  - D911
   done_when: null
   notes_ref: null
   match: kit_twoloop_*
@@ -95863,9 +95870,6 @@ entries:
     context: 243005
     context_at: '2026-12-08T16:54:39+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
-  waiting_since: '2026-12-08T16:58:42+00:00'
-  blocks: nothing
-  blocks_steps: []
 - id: loop_r
   title: An R-like target for one-loop amplitudes
   question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov
