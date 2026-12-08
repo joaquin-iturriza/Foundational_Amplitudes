@@ -93395,6 +93395,13 @@ entries:
       1-loop copies b b~->W+W- (pred-P 0.27, pred-true 1.15, sum m_f/sqrt s); e-e+->gamma nu nu~ ZZ leans to u u~->b b~ZZ
       (0.52 vs 1.38); g s->s nu_tau nu_tau~ follows its truth (0.11) not u u~->g nu_e nu_e~ (0.91, ln y_min); d d~->ZZZ follows
       its truth (0.04) not u d~->W+ZZ (0.37, ln t_min; P_pred = P_true). Handed to the main session with captions.'
+  - at: '2026-12-08T13:11:20+00:00'
+    text: '2026-12-08: cold read failed the two copy examples (overlap hid the prediction; e-e+ -> gamma nu nu~ ZZ ambiguous).
+      Redrawn @42431bd9c: prediction on top (solid, filled), pretraining process open/dashed underneath, legend and label
+      in empty corners so y follows the data. Second copy example now e+e- -> c c~ g at one loop (copies u d~ -> e+ g nu_e:
+      rms pred-P 0.27, pred-true 0.87, ln y_min), chosen over v4_epem_ddxz_nlo (0.51 vs 0.96), dc_dux_wpwmwm (0.30 vs 0.35)
+      and dc_sxsx_gsxsx (1.25 vs 0.61, not a copy on its separating observable). Share legend labels now truth-like / undecided
+      / pretraining-like, so the network label sits beside the legend.'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
     '4': '2026-12-07T19:34:40+00:00'
