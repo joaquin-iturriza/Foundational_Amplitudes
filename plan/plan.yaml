@@ -31804,7 +31804,7 @@ entries:
     '28': the next owner (a66e32e7a6227f5ac closed at its context limit)
     '29': 'the two local history scans running now (kit_forbidden.py history: all refs, and all refs since 2026-12-03 with
       the block rule), owner addaffbf3cf25ccae resumes on their end'
-    '30': the next owner (a66e32e7a6227f5ac closed at its context limit)
+    '30': step 29's scan result (the removal list); mapping tool tools/sha_remap.py and its test written, uncommitted
   handoff:
     state: '2026-12-08, owner ad2409bc04669d3e7 closing at ~204k context. Step 28 truth audit done: V/B-U arms clean, K_L
       arms not subtraction runs (finding 2026-12-08T04:57, runs FA-ccin2p3-b1cee663 475fe2de 558f39a7). Step 27 figures handed
@@ -40521,7 +40521,7 @@ entries:
   step_waits_at:
     '29': '2026-12-08T15:07:51+00:00'
     '32': '2026-12-07T09:38:41+00:00'
-    '30': '2026-12-08T14:28:44+00:00'
+    '30': '2026-12-08T15:07:55+00:00'
     '33': '2026-12-07T09:38:43+00:00'
     '27': '2026-12-08T03:25:04+00:00'
     '28': '2026-12-08T14:28:28+00:00'
