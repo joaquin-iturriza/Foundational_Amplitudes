@@ -29216,9 +29216,9 @@ entries:
     decision: D905
   owner:
     agent: af24d02309d9023b5
-    state: working
+    state: stopped
     since: '2026-12-08T16:31:17.017000+00:00'
-    state_at: '2026-12-08T17:43:54.023000+00:00'
+    state_at: '2026-12-08T17:46:51.043000+00:00'
     context: 200120
     context_at: '2026-12-08T17:12:54+00:00'
   findings:
@@ -91623,9 +91623,9 @@ entries:
       - 'cost above the 30 GPU-h line with no decision covering it: confirm with Joaquin with the per-setting cost'
   owner:
     agent: a21af3d9d9817db00
-    state: working
+    state: stopped
     since: '2026-12-08T16:21:35.378000+00:00'
-    state_at: '2026-12-08T17:42:48.134000+00:00'
+    state_at: '2026-12-08T17:51:56.113000+00:00'
     context: 209324
     context_at: '2026-12-08T18:02:03+00:00'
   designs:
