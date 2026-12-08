@@ -84659,6 +84659,20 @@ entries:
       FA-jeanzay-bb76d01d FA-jeanzay-d7de5c86 FA-jeanzay-6a1fcf30 FA-jeanzay-c8d391e1 FA-jeanzay-05142b5c FA-jeanzay-148688ad
       FA-jeanzay-f4ec85e8 FA-jeanzay-d2b65cbc FA-jeanzay-eb82b7d1 FA-jeanzay-3f4091e6 FA-jeanzay-44299e0c FA-jeanzay-513b3d27
       . Submit script: scratchpad submit_ft31.sh.'
+  - at: '2026-12-08T23:12:50+00:00'
+    text: '2026-12-09 (owner a9ab219c4534a3fb0), step 31 read (E23184). The 30 fine-tunes of the two retrained one-loop 2->2
+      parents ran on V100-SXM2-32GB, masks 1/1 in each (2 lines each, training and sigma stage), EVAL_DELTA_DONE in each (scratchpad
+      ft31_audit.txt); collected 30/30 (transfer_read collect LTR_JOB=0 JZ). Reader arms ftLoff42vbfix/ftLoff43vbfix @eefbb28df,
+      labels 0a9963ccf; read data/uuddg_read.json @9a3cae3cb. 3-seed median [min,max] test med|ln(|V_pred|/|V_true|)| at 10^2/10^2.5/10^3/10^3.5/10^4:
+      L22 (A100) 0.546/0.370/0.0850/0.0270/0.00704; L22ddg 0.588/0.190/0.0614/0.0278/0.00681; retrained s_p=42 0.747[0.714,0.820]/0.354[0.348,0.384]/0.0660[0.0618,0.0773]/0.0277/0.00734;
+      s_p=43 0.641/0.330[0.320,0.439]/0.0736[0.0715,0.0813]/0.0261/0.00732. Outcome at 10^2.5: both retrained at L22''s level
+      (L22/retrained 1.04 band 1.12, 1.12 band 1.37) and beyond the band worse than L22ddg (retrained/L22ddg 1.87 band 1.11,
+      1.74 band 1.37): branch (ii), the e+e- -> d d~ g pool gives the gain, and V100-vs-A100 numerics are ruled out there
+      (both retrained on V100). At 10^3: the two parents split (s_p=42 within L22ddg''s band 1.07/1.25 and beyond L22''s 1.29/1.25;
+      s_p=43 within L22''s 1.15/1.18 and beyond L22ddg''s 1.20/1.14) while agreeing with each other (0.895, band 1.25): not
+      resolved at 10^3, no verdict. Mixed case per design: pool claim at D_train = 10^2.5 only. At 10^2 s_p=42 is worse than
+      both (0.73 vs L22, band 1.26): no verdict there by design. Figure figs_uuddg/uuddg_srchoff_curve (drawn by figures()
+      from the committed read; check_caption OK).'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
