@@ -75872,6 +75872,7 @@ entries:
     - FA-ccin2p3-e6b1a0f4
     - FA-ccin2p3-ea2da54a
     - FA-ccin2p3-fd99d5f0
+    - FA-jeanzay-012788a2
     - FA-jeanzay-0288c0b1
     - FA-jeanzay-053e7900
     - FA-jeanzay-0b8dbd02
@@ -75892,7 +75893,7 @@ entries:
     - FA-jeanzay-ba9f5101
     - FA-jeanzay-c764e179
     - FA-jeanzay-ca1841dd
-    commit: eca7bd508
+    commit: 36fa2b758
     paths:
     - analysis/loop_transfer_uudd/data/pool_coverage_ymin.spec.json
     - analysis/loop_transfer_uudd/data/sigma_check.json
