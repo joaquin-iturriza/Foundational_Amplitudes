@@ -23,13 +23,31 @@ def test_read_and_plot_synthetic():
                     vt = rng.normal(1, 1, n); b = rng.uniform(1, 2, n)
                     have[f"{t}/vt"] = vt; have[f"{t}/vp"] = vt * np.exp(rng.normal(0, err / k, n))
                     have[f"{t}/born"] = b; have[f"{t}/mom"] = mom; have[f"{t}/raw"] = np.array("V")
+    t0 = next(k[:-3] for k in have if k.endswith("/vt"))
+    have[f"{t0}/truth_kind"] = np.array("exact")   # one exact-truth tag beside rebuilt ones (no key): read, not refused
     np.savez(T.NPZ, **have)
     T.read(); r = json.load(open(T.OUT))
+    assert r["truth_kinds"] == ["exact", "rebuilt"], r["truth_kinds"]
     s, ks = T.kin(mom)
     assert np.allclose(ks, c) and np.allclose(s, 2 * E)
     assert r["comparisons"]["uubar_ZZ_nlo: ftTL over ftT"]["answer"] in ("YES", "between", "NO")
     assert r["cells"]["uubar_ZZ_nlo/ftT/d4"]["saving_vs_scratch"] is None or r["cells"]["uubar_ZZ_nlo/ftT/d4"]["saving_vs_scratch"] > 0
     T.plot(); print(sorted(os.listdir(T.FIG))[:6], len(os.listdir(T.FIG)))
+
+
+def test_matched_floored_rows_need_rebuilt():
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "analysis", "loop_r"))
+    import matched
+    tmp = tempfile.mkdtemp(); f = tmp + "/z.npz"
+    np.savez(f, **{"a/floored": np.array([True, False]), "b/floored": np.array([False, False]), "b/truth_kind": np.array("exact")})
+    z = np.load(f)
+    assert matched.floored_rows(z, "a").tolist() == [True, False]
+    try:
+        matched.floored_rows(z, "b")
+    except AssertionError as e:
+        assert "rebuilt" in str(e)
+    else:
+        raise AssertionError("an exact-truth read's floored mask was taken")
 
 
 if __name__ == "__main__":

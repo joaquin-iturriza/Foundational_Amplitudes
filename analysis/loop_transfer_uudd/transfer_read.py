@@ -27,7 +27,6 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT); sys.path.insert(0, os.path.join(ROOT, "analysis"))
 # LTR_FAM=ltumk_shstd_ reads the D746 rerun (shared standardization, parent_shared) into its own files (_shstd);
 # the default ltumk_slim_ is the first run (L-GATr slim, D721; per-process standardization); ltumk_ the cancelled LLoCa
-from common.readers import one_truth_kind   # noqa: E402
 FAM = os.environ.get("LTR_FAM", "ltumk_slim_")
 SFX = "" if FAM == "ltumk_slim_" else "_" + FAM[len("ltumk_"):].rstrip("_")
 NPZ = os.path.join(HERE, "data", f"transfer_read{SFX}.npz")
@@ -326,7 +325,9 @@ def read():
                     q["truth_kind"] = {sd: kind_of(z, t) for sd, t in rr.items()}
                     res["cells"][f"{p}/{a}{ctl}/d{k}"] = q
     C = res["cells"]
-    one_truth_kind([x for c in C.values() for x in c["truth_kind"].values()], "transfer_read read")   # one truth across arms
+    # vt is the pool's own V, so the cells do not depend on the truth kind: recorded, not enforced (only matched's
+    # floored rows read raw_truth, and assert the kind there)
+    res["truth_kinds"] = sorted({x for c in C.values() for x in c["truth_kind"].values()})
     for p in PROBES:
         for k in KS:   # parent-seed factor: arm 3 from T seed 43 over arm 3 from T seed 42, inverted when below 1
             x, y = C.get(f"{p}/ftT_T43/d{k}"), C.get(f"{p}/ftT/d{k}")

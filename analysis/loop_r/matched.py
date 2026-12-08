@@ -193,11 +193,18 @@ def compare_bar(cells, a, b, key, ms):
             "verdict": f"{a} better" if mr < -ms else f"{a} worse" if mr > ms else "level"}
 
 
+def floored_rows(z, t):
+    """Run t's events whose raw truth was the sign head's abslog floor (transfer_read collect's mask). Only a rebuilt-truth
+    read has them: an exact one scores each event's own V/B, so its mask is all False, not the floor's rows."""
+    assert T.kind_of(z, t) == "rebuilt", f"{t}: the floored rows need the rebuilt truth's read"
+    return np.asarray(z[f"{t}/floored"], bool)
+
+
 def read(step):
     z = np.load(T.NPZ)
     st = STEPS[step]
     res = {"src": f"analysis/loop_r/matched.py read --step {step}", "procs": {}, "missing": []}
-    kinds = []   # the truth each run's raw_truth scored: one across arms (the floored mask exists only on "rebuilt")
+    kinds = []   # the truth each run's raw_truth scored (the floored mask exists only on "rebuilt")
     for proc in st["procs"]:
         cells = {}   # arm -> k -> key -> {seed: value}
         bins = {}
@@ -232,9 +239,7 @@ def read(step):
                     if step == "2" and proc == "uubar_ddbar_qcdborn_nlo" and a == "vb":   # step 12's contrast
                         # read with and without the events whose truth was the sign head's abslog floor (|V/B| below
                         # the train pool's 1% quantile), which pile up where V/B crosses zero, near 2 m_t
-                        # an exact-truth read has no floor in raw_truth: its mask would be all False, not the floor's rows
-                        assert T.kind_of(z, t) == "rebuilt", f"{t}: the floored rows need the rebuilt truth's read"
-                        fl = np.asarray(z[f"{t}/floored"], bool)
+                        fl = floored_rows(z, t)
                         for sfx, keep in (("", np.ones(len(ad), bool)), ("_nofloor", ~fl)):
                             x, a_ = reg["sqrt_shat"][keep], ad[keep]
                             (mw, nw), (mn, nn) = window_med(x, a_, W), window_med(x, a_, N)
@@ -272,7 +277,7 @@ def read(step):
             out["step12"]["verdict"] = ("raised at 2 m_t" if all(out["step12"].get(k, {}).get("raised")
                                                                  for k in ("all", "floor_left_out")) else "not raised")
         res["procs"][proc] = out
-    res["truth_kind"] = T.one_truth_kind(kinds, f"matched read --step {step}")   # every arm on one truth
+    res["truth_kinds"] = sorted(set(kinds))   # recorded: vt is the pool's own V; only the floored rows need "rebuilt"
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(res, open(OUT % step, "w"), indent=1)
     for proc, o in res["procs"].items():
