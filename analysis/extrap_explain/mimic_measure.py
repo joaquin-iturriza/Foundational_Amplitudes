@@ -647,14 +647,15 @@ def share_spec(ds, arm):
 
 def draw(a):
     ds = {g: json.load(open(f)) for g in GROUP_LABEL
-          for f in [os.path.join(HERE, "data", f"mimic_measure_{g}.json")] if os.path.exists(f)}
+          for f in [os.path.join(HERE, "data", f"mimic_measure{a.tag}_{g}.json")] if os.path.exists(f)}
     print(json.dumps(summary(ds), indent=1))
     for arm in ARMS:     # one figure per network: the two matches side by side, then the copy question
-        sp = os.path.join(HERE, "figs", f"mimic_match_{arm}.spec.json")
-        json.dump(spec(ds, arm), open(sp, "w"), indent=1)
+        sp = os.path.join(HERE, "figs", f"mimic_match_{arm}{a.tag}.spec.json")
+        json.dump(dict(spec(ds, arm), out=f"analysis/extrap_explain/figs/mimic_match_{arm}{a.tag}"), open(sp, "w"), indent=1)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
-        sp = os.path.join(HERE, "figs", f"mimic_share_{arm}.spec.json")
-        json.dump(share_spec(ds, arm), open(sp, "w"), indent=1)
+        sp = os.path.join(HERE, "figs", f"mimic_share_{arm}{a.tag}.spec.json")
+        json.dump(dict(share_spec(ds, arm), out=f"analysis/extrap_explain/figs/mimic_share_{arm}{a.tag}"), open(sp, "w"),
+                  indent=1)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
 
 
@@ -921,7 +922,7 @@ def anatomy(a):
             sp1 = {"kind": "panels", "out": f"analysis/extrap_explain/figs/mimic_edge_bin_{pr}", "records": recs,
                    "arms": arms, "ncols": 2, "sharey": False, "legend_each": True, "panel_loc": "lower right",
                    "legend_pt": "min",
-                   "panels": [{"label": "", "ylabel": r"$\frac{1}{N}\,\frac{\mathrm{d}N}{\mathrm{d}\ln t_{\min}}$"},
+                   "panels": [{"label": "", "ylabel": r"$N^{-1}\,\mathrm{d}N/\mathrm{d}\ln t_{\min}$"},
                               {"label": "", "ylabel": r"$f=\ln(|\mathcal{M}|^2 s^{n-2})$"}],
                    "xlabel": X}
             fT = np.polyval(np.polyfit(x[in0], t[in0], 1), xP[in0P].mean())   # the truth's line at P's mean x
@@ -937,8 +938,12 @@ def anatomy(a):
         curves = {"true": (T[1], T[2] - lev(T[2], e)), "pred": (T[1], Q[2] - lev(Q[2], e)),
                   "P20": (T[1], C[2] - lev(C[2], e)), "P100": (CF[1], CF[2] - lev(CF[2], eF)),
                   "Prw": (T[1], M_ - lev(M_, e))}
-        recs2 = [{"arm": k_, "x": float(xx), "y": float(yy)} for k_, (xs, ys) in curves.items()
+        recs2 = [{"panel": 0, "arm": k_, "x": float(xx), "y": float(yy)} for k_, (xs, ys) in curves.items()
                  for xx, yy in zip(xs, ys) if np.isfinite(yy)]
+        # cold read 2026-12-08: the 20 bins pile up in the 100-bin curve's wider range; each 20-bin curve minus the
+        # truth in a second panel, on its own x range (the 100-bin curve has no truth at its own x)
+        recs2 += [{"panel": 1, "arm": k_, "x": float(xx), "y": float(yy - yt)} for k_ in ("pred", "P20", "Prw")
+                  for xx, yy, yt in zip(curves[k_][0], curves[k_][1], curves["true"][1]) if np.isfinite(yy - yt)]
         arms2 = {"true": {"label": nT + " true", "color": "grey", "marker": None, "lw": 2.5, "zorder": 1},
                  "pred": {"label": "zero-shot prediction", "color": "blue", "marker": "o", "ms": 4, "zorder": 2},
                  "P20": {"label": nP + ", 20 bins", "color": "vermillion", "marker": "s", "line": "", "open": True,
@@ -946,9 +951,10 @@ def anatomy(a):
                  "P100": {"label": nP + ", 100 bins", "color": "orange", "marker": None, "line": "-", "zorder": 2},
                  "Prw": {"label": nP + ", 20 bins, reweighted", "color": "vermillion", "marker": "o", "line": "",
                          "open": True, "ms": 11, "zorder": 4}}
-        sp2 = {"kind": "metric", "out": f"analysis/extrap_explain/figs/mimic_binning_{pr}", "records": recs2,
-               "arms": arms2, "xlabel": X, "ylabel": YLAB, "legend": "upper right", "fit_top": True,
-               "legend_pt": "min"}
+        sp2 = {"kind": "panels", "out": f"analysis/extrap_explain/figs/mimic_binning_{pr}", "records": recs2,
+               "arms": arms2, "ncols": 2, "sharey": False, "xlabel": X, "legend": "upper right", "legend_pt": "min",
+               "panel_loc": "lower left",
+               "panels": [{"label": "", "ylabel": YLAB}, {"label": "", "ylabel": r"$\delta - \delta_{\rm true}$"}]}
         _plot(sp2)
         dP20 = np.array(curves["P20"][1]) - np.array(curves["true"][1])
         dRw = np.array(curves["Prw"][1]) - np.array(curves["true"][1])
@@ -967,8 +973,9 @@ def _plot(sp):
 FETCH_SRC = r"""
 import json, os, sys
 out = {}
-for g in sys.argv[1:]:
-    d = json.load(open(os.path.join(os.environ["SCRATCH"], f"mimic_measure_{g}.json")))
+tag = sys.argv[1].lstrip("=")
+for g in sys.argv[2:]:
+    d = json.load(open(os.path.join(os.environ["SCRATCH"], f"mimic_measure{tag}_{g}.json")))
     # the per-candidate D2 lists (hundreds per probe) stay on the site: draw and summary read only the scalars
     for v in d["probes"].values():
         for k in ("true", "true_replicate"):
@@ -984,8 +991,8 @@ print("MIMIC " + json.dumps(out))
 def fetch(a):
     """the six groups' results from CC's $SCRATCH (a CPU job: call again once it has ended) -> data/mimic_measure_<G>.json"""
     from analysis.common.readers import site_python
-    for g, d in site_python(FETCH_SRC, list(GROUP_LABEL), "MIMIC").items():
-        json.dump(d, open(os.path.join(HERE, "data", f"mimic_measure_{g}.json"), "w"))
+    for g, d in site_python(FETCH_SRC, ["=" + a.tag] + list(GROUP_LABEL), "MIMIC").items():
+        json.dump(d, open(os.path.join(HERE, "data", f"mimic_measure{a.tag}_{g}.json"), "w"))
         print(g, len(d["probes"]), "probes")
 
 
@@ -1072,6 +1079,7 @@ if __name__ == "__main__":
     ap.add_argument("--probes-file", default=None, help="scaling: one probe per line, this job's share part::parts")
     ap.add_argument("--part", type=int, default=0)
     ap.add_argument("--parts", type=int, default=1)
+    ap.add_argument("--tag", default="", help="fetch/draw: the result set, '' (step 3, plain) or '_rw' (reweighted)")
     ap.add_argument("--refetch", action="store_true", help="scaling_read: fetch the parts again")
     ap.add_argument("--plain", dest="reweight", action="store_false",
                     help="compute: candidates' plain bin means (step 3 as run at 929f7af7f), not read at the probe's x")
