@@ -76459,9 +76459,9 @@ entries:
     - 31
   owner:
     agent: a6185feb31515988e
-    state: working
+    state: stopped
     since: '2026-12-08T11:11:44+00:00'
-    state_at: '2026-12-08T12:17:35.381000+00:00'
+    state_at: '2026-12-08T12:23:25.066000+00:00'
     context: 170145
     context_at: '2026-12-08T12:33:52+00:00'
   designs:
