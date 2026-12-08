@@ -146,3 +146,14 @@ def test_u2_read_truth_match_per_event(tmp_path=None):
             assert "re-collect" in str(e), e
         else:
             raise AssertionError(f"{tag}: a line without per-event truth went through")
+        try:   # an exact-truth line (preds_test.npz with truth_kind) against a rebuilt one (no key): refused
+            u2_read.truth_match(dict(a, truth_kind="exact"), b, tag)
+        except AssertionError as e:
+            assert "different truths ['exact', 'rebuilt']" in str(e), e
+        else:
+            raise AssertionError(f"{tag}: an exact and a rebuilt truth were compared")
+        u2_read.truth_match(dict(a, truth_kind="exact"), dict(b, truth_kind="exact"), tag)   # one kind passes
+    # the kind comes from the file: truth_kind written by experiment.py, none = rebuilt
+    np.savez(os.path.join(dirs["a"], "preds_test.npz"), raw_truth=t[row], raw_pred=t[row], pool_row=row,
+             truth_kind=np.array("exact"))
+    assert [r["truth_kind"] for r in lines(u2_read.collect, "U2READ")] == ["exact", "rebuilt", "rebuilt"]

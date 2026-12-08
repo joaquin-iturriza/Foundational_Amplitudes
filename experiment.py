@@ -34,6 +34,10 @@ from keyed_aug import pool_identity
 
 import psutil, os
 
+# the truth preds_<split>.npz scores (raw_truth): the exact float64 target per event since 34233c296; a file without the
+# key scored one rebuilt from the float32 standardized target, floored at s for sign-head abslog pools (readers refuse to mix)
+TRUTH_KIND = "exact"
+
 
 # TYPE_TOKEN_DICT — LEGACY, non-LLoCa path only (MLP / plain transformer). It is referenced in
 # init_physics but its definition was dropped in the LLoCa refactor, so `model=mup_mlp` has been
@@ -4366,7 +4370,8 @@ class AmplitudeExperiment(BaseExperiment):
                         extra["offset"] = proc_offset[names[0]][split].ravel()
                     out = os.path.join(self.cfg.run_dir, f"preds_{split}.npz")
                     np.savez_compressed(out, pred=pred, truth=truth, raw_truth=raw_truth, raw_pred=raw_pred,
-                                        process_id=np.zeros(pred.shape[0], int), names=np.array(names[:1]), **extra)
+                                        process_id=np.zeros(pred.shape[0], int), names=np.array(names[:1]),
+                                        truth_kind=np.array(TRUTH_KIND), **extra)
                     LOGGER.info(f"Saved {pred.shape[0]} {split} predictions to {out}")
                     continue
                 if not have:
@@ -4385,7 +4390,7 @@ class AmplitudeExperiment(BaseExperiment):
                     extra["sigma"] = np.concatenate([proc_preds[n][split][2] for n in have], axis=0)
                 np.savez_compressed(out, pred=pred, truth=truth, raw_truth=raw_truth,
                                     raw_pred=np.concatenate([_raw(n, split, proc_preds[n][split][0], "pred") for n in have], axis=0),
-                                    process_id=pid, names=np.array(names), **extra)
+                                    process_id=pid, names=np.array(names), truth_kind=np.array(TRUTH_KIND), **extra)
                 LOGGER.info(f"Saved {pred.shape[0]} {split} predictions to {out}")
 
         # Optionally log noema metrics (no extra forward pass — just re-use arrays)

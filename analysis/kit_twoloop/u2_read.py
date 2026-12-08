@@ -19,7 +19,7 @@ import glob, hashlib, json, os, re, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scratch_read import HARD, HARD_PLAIN, OUT, PROC, YLAB, _centre, _draw, measure, truth_blob   # noqa: E402
+from scratch_read import one_truth_kind, HARD, HARD_PLAIN, OUT, PROC, YLAB, _centre, _draw, measure, truth_blob   # noqa: E402
 
 U2OUT = os.path.join(OUT, "u2")
 ARMS = {"scr": {"label": r"trained on $V_2/B$", "color": "grey", "marker": "o", "key": True},
@@ -80,6 +80,7 @@ def truth_match(r, c, where):
     |t_r/t_c - 1| <= TRUTH_TOL. A median check misses a few thousand events off (the scratch arm's float32 rebuild:
     660-1003 of 20000 u u~ g g events, up to x300, with the median unchanged)."""
     assert "truth_z" in r and "truth_z" in c, f"{where}: a line without per-event truth (re-collect it)"
+    one_truth_kind([r.get("truth_kind"), c.get("truth_kind")], where)
     assert np.array_equal(_unz(r["rows_z"], "<i8"), _unz(c["rows_z"], "<i8")), f"{where}: the arms scored different events"
     d = np.abs(_unz(r["truth_z"], "<f8") / _unz(c["truth_z"], "<f8") - 1)
     assert d.max() <= TRUTH_TOL, (f"{where}: the arms scored different truths on {int((d > TRUTH_TOL).sum())} of "
@@ -89,7 +90,7 @@ def truth_match(r, c, where):
 def cells(files=None, tag="U2READ", field=None):
     """{(proc, arm, D, seed): record} from the <tag> lines of files (default every OUT/u2/*.jsonl); field: that key of
     each record (HARDREAD: "strata", {stratum: record})."""
-    C = {}
+    C, kinds = {}, []
     for f in files or sorted(glob.glob(os.path.join(U2OUT, "*.jsonl"))):
         for ln in open(f):
             if not ln.startswith(tag + " "):
@@ -99,6 +100,8 @@ def cells(files=None, tag="U2READ", field=None):
             if m:
                 arm, proc, D, seed = m.groups()
                 C[(proc, arm, int(D), int(seed or 42))] = r[field] if field else r
+                kinds.append(r.get("truth_kind"))
+    one_truth_kind(kinds, tag)   # every arm compared on one truth
     return C
 
 

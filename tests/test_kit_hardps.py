@@ -14,6 +14,7 @@ Checks
 import _tmpdir  # noqa: F401  (temp files under one dir removed at exit)
 import json
 import os
+import re
 import sys
 import tempfile
 
@@ -443,11 +444,12 @@ def section5_twoloop(rng):
     print("section 5: two-loop file (ratio x Born, Born and U2 sidecars, val rows, no alpha_s, loop pool) OK")
 
 
-def section6_u2_truth(tmp, u2=True):
+def section6_u2_truth(tmp, u2=True, sign_head=False):
     """In float32, preds_test.npz scores the exact V/B of each pool row. u2 (data.target_loop_subtract=U2): rebuilt as
     the float32 standardized T plus U2 it lost ~1e-7 |U2| per event, most of V/B where V/B << U2. not u2 (the scratch
     arm on a signed pool, signedlog): rebuilt from the float32 standardized signedlog it lost the events near V/B = 0
-    (kit_twoloop_data: 660 of 20000 u u~ g g test events, up to x300). Synthetic data only."""
+    (kit_twoloop_data: 660 of 20000 u u~ g g test events, up to x300). sign_head (abslog:s, log(max(|x|, s))): the
+    rebuilt truth was s on every event with |V/B| < s; the exact one is V/B itself there. Synthetic data only."""
     import subprocess
     import h5py
     import yaml
@@ -459,14 +461,14 @@ def section6_u2_truth(tmp, u2=True):
     recipe = os.path.join(tmp, "kit_u2_run.yaml")
     yaml.safe_dump({"processes": [{"name": "kit_ho_gg_tt__vb2", "sqrts": [345, 1000],
                                    "n_train": 100, "n_val": 20, "n_test": 40}]}, open(recipe, "w"))
-    run = os.path.join(tmp, "run_u2" if u2 else "run_signed")
+    run = os.path.join(tmp, "run_u2" if u2 else ("run_sign_head" if sign_head else "run_signed"))
     ov = ["data.source=recipes", f"data.processes_file={recipe}", "model=lloca", f"run_dir={run}",
           "data.require_cache=true", "data.offshell_per_event=false", "data.internal_mass_scalars=false",
           "data.coupling_scalars=false", "model.use_diagrams=false", "data.target_over_born=true",
           *(["data.target_loop_subtract=U2"] if u2 else []), "data.preprocess_per_dataset=true", "data.eval_subsample=null",
           "evaluation.save_predictions=true", "training.batchsize=32", "evaluation.batchsize=32",
           "training.num_workers=0", "training.dtype=float32", "model.net.num_blocks=2", "model.net.num_heads=2",
-          "training.iterations=5", "plot=false", "use_mlflow=false", "count_flops=false", "seed=7"]
+          "training.iterations=5", *(["training.sign_head=true"] if sign_head else []), "plot=false", "use_mlflow=false", "count_flops=false", "seed=7"]
     p = subprocess.run([sys.executable, os.path.join(ROOT, "run.py")] + ov, cwd=ROOT, capture_output=True, text=True)
     assert p.returncode == 0, p.stderr[-3000:]
     z = np.load(os.path.join(run, "preds_test.npz"))
@@ -476,7 +478,13 @@ def section6_u2_truth(tmp, u2=True):
     assert np.abs(vb).min() < 1e-5 and (not u2 or np.abs(z["offset"]).max() > 1e-3), "no event where V/B << U2"
     # float64 (V/B - U2) + U2 leaves ~1e-16 |U2/(V/B)|: 1e-10 at V/B ~ 1e-6; the float32 rebuild was off by tens of %
     assert np.allclose(t, v, rtol=1e-9, atol=0), np.abs(t / v - 1).max()
-    print(f"section 6: {'U2 subtraction' if u2 else 'signed pool, no subtraction,'} scores the exact V/B in float32 OK")
+    assert str(z["truth_kind"]) == "exact", z.files   # readers refuse to compare it with a file without the key
+    if sign_head:   # events below the abslog floor s are scored on their own V/B, not on s
+        fl = re.findall(r"abslog:([0-9.eE+-]+)", open(os.path.join(run, "data_stats.json")).read())
+        assert fl, "the sign head did not resolve the signed pool to abslog:s"
+        below = np.abs(v) < float(fl[0])
+        assert below.any() and np.allclose(t[below], v[below], rtol=1e-9, atol=0), "no event below s, or scored as s"
+    print(f"section 6: {'U2 subtraction' if u2 else 'signed pool, sign head (abslog), no subtraction,' if sign_head else 'signed pool, no subtraction,'} scores the exact V/B in float32 OK")
 
 
 def main():
@@ -499,6 +507,7 @@ def main():
     section5_twoloop(rng)
     section6_u2_truth(tmp)
     section6_u2_truth(tmp, u2=False)
+    section6_u2_truth(tmp, u2=False, sign_head=True)
 
 
 if __name__ == "__main__":

@@ -17,6 +17,8 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "backups", "kit_2026-12-04", "scratch_read")
+sys.path.insert(0, ROOT)
+from analysis.common.readers import one_truth_kind, truth_kind   # noqa: E402
 PERM = {"ggtt", "qqtt", "gghh"}   # targets of tools/kit_hardps.GRID_ORDERED files: only their _perm reruns count
 
 
@@ -54,7 +56,8 @@ def truth_blob(p, sign=1.0):
     row = np.ravel(p["pool_row"])
     o = np.argsort(row, kind="stable")
     z = lambda a: base64.b64encode(zlib.compress(np.ascontiguousarray(a).tobytes())).decode()
-    return {"rows_z": z(row[o].astype("<i8")), "truth_z": z((np.ravel(p["raw_truth"]) * sign)[o].astype("<f8"))}
+    return {"rows_z": z(row[o].astype("<i8")), "truth_z": z((np.ravel(p["raw_truth"]) * sign)[o].astype("<f8")),
+            "truth_kind": truth_kind(p)}
 
 
 def collect_hard(dirs):
@@ -79,7 +82,8 @@ def collect_hard(dirs):
 def collect(dirs):
     for d in dirs:
         p = np.load(os.path.join(d, "preds_test.npz"))
-        print("SCRREAD " + json.dumps({"dir": os.path.basename(d.rstrip("/")), **measure(p["raw_pred"], p["raw_truth"])}))
+        print("SCRREAD " + json.dumps({"dir": os.path.basename(d.rstrip("/")), **measure(p["raw_pred"], p["raw_truth"]),
+                                       "truth_kind": truth_kind(p)}))
 
 
 PROC = [("uugg", r"$e^+e^-\to u\bar u gg$ (LC)"), ("ggtt", r"$gg\to t\bar t$"), ("qqtt", r"$q\bar q\to t\bar t$"),
@@ -150,7 +154,7 @@ def cells(key="med_abs_ln", files="*.jsonl"):
     """{(process, arm, D): {seed: med|ln|}} from every SCRREAD line under OUT, and {(process, D): {seed: ...}} of arm 2
     from the seed-43 tree parent (dirs _rerunp43s<seed>). Scratch of a grid-ordered file counts only its _perm runs.
     key="dir": the run's eval directory name instead of its med|ln|; files="hard/*.jsonl", key="strata": the HARDREAD lines."""
-    C, P = {}, {}
+    C, P, kinds = {}, {}, []
     for f in sorted(glob.glob(os.path.join(OUT, files))):
         for ln in open(f):
             d = json.loads(ln.split(" ", 1)[1])
@@ -163,10 +167,12 @@ def cells(key="med_abs_ln", files="*.jsonl"):
                 continue
             if arm == "scr" and proc in PERM and not perm:
                 continue
+            kinds.append(d.get("truth_kind"))
             if pseed:
                 P.setdefault((proc, int(n)), {})[int(pseed)] = d[key]
             else:
                 C.setdefault((proc, arm, int(n)), {})[int(seed or 42)] = d[key]
+    one_truth_kind(kinds, f"{OUT}/{files}")   # every arm compared on one truth
     return C, P
 
 
