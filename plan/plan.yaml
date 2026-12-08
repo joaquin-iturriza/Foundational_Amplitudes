@@ -31094,11 +31094,12 @@ entries:
     text: 'KIT (Bakar) email 2026-12-04, forwarded by Joaquin; whole text in backups/kit_2026-12-04/kit_email_2026-12-04.txt
       (gitignored, CONFIDENTIAL data, cite arXiv:1312.6279; 1907.06408, 1703.09252, 1608.04798, 1604.06447; 2602.18185, 2503.10595,
       2110.10111). New two-loop data in /mnt/c/Users/Joaquin/Downloads/foundational.zip (not extracted, not copied anywhere):
-      gg/qq->tt (BCF grid, 3360 pts/channel, Born included), gg->HH (hhgrid, 2m_t held out, >1.6 TeV test), ee->uugg leading
-      colour tree/1L/2L (~1.7e5 pts, benchmark momenta). Their MC test of our checkpoints: scores reproduce; uug unbiased
-      to few per mille, unweighting eff ~0.96 to y_cut 1e-4; uugg cross-section bias -0.2% / -26% / -60% at y_cut 1e-2/1e-3/1e-4
-      (naive MLP -0.1/+0.05/+3%), from overlapping limits (soft+collinear 0.13, double collinear 0.48, triple collinear 0.20
-      of true; single limits 0.7-0.85); preliminary, flat sampler. Not a decision of Joaquin''s; no work started.'
+      gg/qq->tt (BCF grid, pts/channel [count removed, D903], Born included), gg->HH (hhgrid, [split definitions removed,
+      D903]), ee->uugg leading colour tree/1L/2L (pts [count removed, D903], benchmark momenta). Their MC test of our checkpoints:
+      scores reproduce; uug unbiased to few per mille, unweighting eff ~0.96 to y_cut 1e-4; uugg cross-section bias -0.2%
+      / -26% / -60% at y_cut 1e-2/1e-3/1e-4 (naive MLP -0.1/+0.05/+3%), from overlapping limits (soft+collinear 0.13, double
+      collinear 0.48, triple collinear 0.20 of true; single limits 0.7-0.85); preliminary, flat sampler. Not a decision of
+      Joaquin''s; no work started.'
   - at: '2026-12-04T14:00:50+00:00'
     text: '2026-12-04 step 26: launch-path CPU checks of the final setup on CC passed for uug, t t~ virtual, t t~ Born (job_kit.sh
       mode A with KIT_PARENT=sweep/kit_base/kit_final_base, 2 steps, 2000 events; CC CPU jobs ccj_1f6038ba1185, ccj_86ef2657e34d,
@@ -41271,7 +41272,7 @@ entries:
       amplitudes, not log amplitudes in the formulas, etc''; earlier results: finding 2026-11-21 (Sec. 7 KIT written), finding
       2026-12-08 (figure provenance)'
     blocks: 'the text phase (step 6): replacements E1-E2 and the three choices'
-    blocks_steps: &id001
+    blocks_steps:
     - 6
   owner:
     agent: a2fd8b4c29e244af0
@@ -42207,7 +42208,8 @@ entries:
     not log amplitudes in the formulas, etc''; earlier results: finding 2026-11-21 (Sec. 7 KIT written), finding 2026-12-08
     (figure provenance)'
   blocks: 'the text phase (step 6): replacements E1-E2 and the three choices'
-  blocks_steps: *id001
+  blocks_steps:
+  - 6
   setup:
     lines:
     - text: 'One-loop V/B and V/B-U arms (loop_r m16/m16s): T = V/B - U, U added back at evaluation, V_pred = (T_pred+U) B
@@ -42699,15 +42701,12 @@ entries:
         the others'' _r1 (they reran into it after the 2026-12-05 file-quota crash, run_trial.py:586-600).""" return PRE %
         (parent, "trial_0000" if parent.endswith("_perm") else "trial_0000_r1")  # tag: (dataset, a nominal sqrts window (its
         catalog Born''s: names the pool only, the loader reads rows by index; # the file''s own range stays out of git, D809),
-        bulk_train, val = its last n, bulk_test, D grid) TARGETS = { "uugg": ("kit_ho_ee_uugg__vb2", [1000, 1000], 100000,
-        10000, 20000, [100, 316, 1000, 3162, 10000, 90000]), "ggtt": ("kit_ho_gg_tt__vb2", [345.00000001725, 1000], 2352,
-        352, 336, [100, 316, 1000, 2000]), "qqtt": ("kit_ho_uu_tt__vb2", [345.00000001725, 1000], 2352, 352, 336, [100, 316,
-        1000, 2000]), "gghh": ("kit_ho_gg_hh__vb2", [262, 1000], 5404, 404, 600, [100, 316, 1000, 3162, 5000]), } TREES_ADD
-        = ["  - {name: ee_uug, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}", "  - {name: ee_uugg, sqrts:
-        [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}", "  - {name: v4_gg_hh_loop, sqrts: [250, 6000], n_train:
-        50000, n_val: 5000, n_test: 5000}"]   # g g -> H H LO (catalog_v4; no v3 pool exists on any site) LOOPS = ["  - {name:
-        ee_uu_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}", "  - {name: uubar_ZZ_nlo, sqrts: [192,
-        1000], n_train: 50000, n_val: 5000, n_test: 5000}", "  - {name: uubar_ttbar_qcdborn_nlo, sqrts: [345.00000001725,
+        bulk_train, val = its last n, bulk_test, D grid) TARGETS = { <the four two-loop targets; their file sizes removed,
+        D903> } TREES_ADD = ["  - {name: ee_uug, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}", "  - {name:
+        ee_uugg, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}", "  - {name: v4_gg_hh_loop, sqrts: [250,
+        6000], n_train: 50000, n_val: 5000, n_test: 5000}"]   # g g -> H H LO (catalog_v4; no v3 pool exists on any site)
+        LOOPS = ["  - {name: ee_uu_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}", "  - {name: uubar_ZZ_nlo,
+        sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000}", "  - {name: uubar_ttbar_qcdborn_nlo, sqrts: [345.00000001725,
         1000], n_train: 50000, n_val: 5000, n_test: 5000}", "  - {name: uubar_ddbar_qcdborn_nlo, sqrts: [25, 1000], n_train:
         50000, n_val: 5000, n_test: 5000}", "  - {name: gg_ttbar_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val:
         5000, n_test: 5000}", "  - {name: ee_uug_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}", "  -
@@ -99671,10 +99670,10 @@ entries:
       step 15'' jobs COMPLETED (runs + evals, commits 0588af2a37, 0a631db370, 8815a398c4, 2fec0232ae, 414e3b236e, 2f94fdc761,
       515e373466, ... submitted from ~06:30 UTC, not by this owner). All of them predate f8e7d1af6 (kit_twoloop_data owner,
       repo-review fix, 2026-12-06 10:28 UTC): before it data.target_loop_line fitted c, a on the whole loaded train pool (phase_space_on_pool
-      loads it whole and cuts to train_keep later, experiment.py:2252), i.e. on up to 50000 train rows'' V/B, not the run''s
-      D_train rows. So every vbkl run of steps 15/15s used c, a from rows it does not train on; the V/B controls (lr_m5_vb,
-      lr_m2t_vb, lr_m15c_vb, lr_m15s_vb) carry no K_L and are unaffected. The vbkl arm needs rerunning at >= f8e7d1af6 under
-      new run names (the old dirs block the names) before its read counts; the chunk lines need no change (no code in them).'
+      loads it whole and cuts to train_keep later, experiment.py), i.e. on up to 50000 train rows'' V/B, not the run''s D_train
+      rows. So every vbkl run of steps 15/15s used c, a from rows it does not train on; the V/B controls (lr_m5_vb, lr_m2t_vb,
+      lr_m15c_vb, lr_m15s_vb) carry no K_L and are unaffected. The vbkl arm needs rerunning at >= f8e7d1af6 under new run
+      names (the old dirs block the names) before its read counts; the chunk lines need no change (no code in them).'
   - at: '2026-12-06T13:17:16+00:00'
     text: '2026-12-06 (owner a7b26a452bae6cc16). Step 3 Part C read (matched.py collect|read|plot --step 3c @016874bc3 ->
       data/matched_step3c.json @6f9ac9491; 24 of 24 runs; eval FA-jeanzay-c6368377). Each K arm''s lr-search best trial (seed
