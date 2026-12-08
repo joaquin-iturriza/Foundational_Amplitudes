@@ -251,7 +251,7 @@ def figs():
            "point, the model that is scored. Every seed trains on the same D_train events. y axis: "
            "<(y-mu)^2/2sigma^2 + ln sigma>_val + BCE_sign, with y the standardized target, mu and sigma the network's "
            "predicted mean and width and BCE_sign the sign classifier's cross-entropy. Each panel's y range covers the "
-           "curves from step 200 on without isolated spikes, which run off the top"
+           "curves from step 200 on without the spikes, which run off the top"
            + ("; the first steps also run off the top in " + "; ".join(off) + "." if off else "."))
     spec = {"kind": "panels", "out": os.path.join(OUT, "wide_val_curves"), "records": recs, "arms": arms,
             "panels": panels, "ncols": 2, "sharey": False, "xlabel": "training step", "ylabel": VAL,
