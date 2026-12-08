@@ -75729,9 +75729,9 @@ entries:
     decision: D844
   owner:
     agent: ac92b7e0646839bef
-    state: working
+    state: stopped
     since: '2026-12-08T01:28:49+00:00'
-    state_at: '2026-12-08T01:51:18+00:00'
+    state_at: '2026-12-08T02:12:42+00:00'
     context: 162871
     context_at: '2026-12-08T01:51:09+00:00'
   designs:
