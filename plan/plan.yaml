@@ -82126,6 +82126,17 @@ entries:
     sources: band <- measured seed max/min (uuddg_read.py, steps 33/40); 3 seeds <- Joaquin 2026-12-04 '3 seeds please'; NLL
       protocol <- D820; edge widening <- D791/D792; collapse bar 1.77 <- D820; TF32 off <- D829; budget ~15 GPU-h (<=31) <-
       D844
+    passed_at: '2026-12-08T10:57:53+00:00'
+    reviewer: 'Configs @257ac9d1d diffed: each of the five differs from its ftLvbpropsrch sibling only in comment, sweep_name
+      and fine_tune.pretrained_path (HETEROSC, 8 trials, 3 start-up, same lr law and batch sets); controls scrvbpropsrch/ftLvbpropsrch
+      all 8 trials, none widened (sweeps_local summaries). Check 2: uuddg_read.json @cae842603 ftLvbmsesrch_over_ftLddgvbmsesrch
+      1.458/1.472 at 10^2/10^2.5 against bands 1.094/1.078 (parent change moves the measure). Check 3: NLL bands scrvbpropsrch_over_ftLvbpropsrch
+      1.26/1.12/1.25/1.27/2.16, 3 seeds as Joaquin''s ''3 seeds please''; the 10^4 cell needs >2.16x, stated by the band rule.
+      Parent confound (added pool and TF32) stated, its control is step 31 with Joaquin. Cost ~15 (<=31) GPU-h within D844''s
+      100 with 19.6 spent; JZ fswork 4.8 TB free, 25.8k inodes free against ~1700 files (df -i read 2026-12-08). Collapse
+      bar 1.77 is the q90 of 411 2->2 runs (train_curves.py:573), not D820''s words: source line imprecise, number measured.
+      Searched docs/results.tex for L22ddg, ftLddg, propsrch, uuddg_srch_curve, ddbarg, ee_ddg, propagator input, uuddg (found
+      sec:uuddg-mse ~11056, the MSE-vs-NLL read, covered by prior (2)); plan show dead ends; site decisions D791/D792/D820/D829/D830/D831/D837/D840/D844.'
   step_waits:
     '31': a2596419f9fe1e051
   targets:
