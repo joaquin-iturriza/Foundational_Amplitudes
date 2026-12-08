@@ -67,3 +67,18 @@ def test_written_captions_match_the_data():
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+def test_same_truth_accepts_only_an_equal_truth():
+    """A keyless read (before fc1ee5bb8) counts as exact only when its truth equals an exact arm's on every event."""
+    t = np.array([1e-3, -2.0, 5.0])
+    z = {"a/pool_row": np.array([2, 0, 1]), "a/raw_truth": t[[2, 0, 1]],
+         "b/pool_row": np.array([0, 1, 2]), "b/raw_truth": t.copy(),
+         "c/pool_row": np.array([0, 1, 2]), "c/raw_truth": np.array([1.2e-3, -2.0, 5.0])}   # one event floored
+    assert S.same_truth(z, "a", "b") and not S.same_truth(z, "c", "b")
+
+
+def test_moved_reads_new_over_old_on_common_cells():
+    new = {("uugg", "scr", 100): {42: 2.0, 43: 2.0, 44: 2.0}, ("ggtt", "scr", 100): {42: 1.0}}
+    old = {("uugg", "scr", 100): {42: 1.0, 43: 1.0, 44: 1.0}, ("ggtt", "scr", 100): {42: 1.0, 43: 1.0}}
+    assert S.moved(new, old) == {"uugg": (2.0, 2.0)}
