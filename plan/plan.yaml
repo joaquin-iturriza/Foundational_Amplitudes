@@ -81183,6 +81183,65 @@ entries:
       inodes 452k/500k (47k free). Loss is D831''s, target/preprocessing the step-33-passed propsrch configs. Searched: rerunmse,
       MSE-then, MSE then, mu_only, sigma refit, propsrch, uuddg-mse in results.tex (only sec:uuddg-mse 11056); decisions for
       mse (D831, D836/D839, D837 search noted in prior, D85/D89 mu-MSE selection unrelated).'
+  - at: '2026-12-08T02:24:46+00:00'
+    question: 'Step 40 stage B (step 30; D844 ''We need to understand why nothing is transfering here in this example''),
+      under the step-40 design passed 2026-12-07T18:38: the MSE fine-tune searches ftLddgvbmsesrch d4, d5, d6 (u u~ -> d d~
+      g one loop, V/B, D_train 10^2, 10^2.5, 10^3) from the new parent ltu_pre_vb_L22ddg (L22''s five one-loop 2->2 pools
+      plus one-loop e+e- -> d d~ g), 8 trials each at seed 42, then each best rerun at seeds 43 and 44. This record reads
+      the parent against stage (A)''s rule and fixes launch details; the design itself is unchanged.'
+    prior: 'Step-40 design (passed 18:38, configs @9283eb63a): its prior stands (sec:uuddg-mse; D837 MSE searches scratch
+      0.364/0.159/0.079 vs L22 fine-tune 0.582/0.235/0.091 at d4-d6). Since then: step 31 closed (trial_0956''s step-0 2.446273
+      on JZ = masked rebuild FA-ccin2p3-fd99d5f0 2.4462732), so the L22 fine-tunes started right and ftLvbmsesrch is kept
+      as run (the design''s ''repaired only if step 31 shows a wrong start''); mask audit 2026-12-08: D837 msesrch 18/18 trained
+      masks 1/1, seed 42 re-read 1/1 (FA-ccin2p3-7ece38dd: scratch 0.389/0.156/0.082, L22 fine-tune 0.580/0.231/0.097). Repaired
+      NLL searches (propsrch, step 33): no transfer, scratch/fine-tune within band at every D_train. Parent stage A: FA-jeanzay-70195895
+      COMPLETED (commit a427251667, V100, TF32 off, 64000 steps in 3.41 h, 0.191 s/step; log:61 ''built propagator masks for
+      6/6''; kept checkpoint = last validation, combined val_loss_no_reg -7.4797). Searched: ftLddg, L22ddg, ee_ddg in plan
+      show, results.tex, sweeps_local (no ftLddg search exists).'
+    measure: 'As the step-40 design: per cell 3-seed median [min,max] of test med|ln(|V_pred|/|V_true|)| (5000 target test
+      events, V/B x exact Born, uuddg_read.py with arm ftLddgvbmsesrch) against scrvbmsesrch and ftLvbmsesrch; per-tercile,
+      MSE(ln|V|), wrong-sign, delta histograms and kinematic distributions beside. Before any fine-tune is read: the parent''s
+      six per-process validation NLL curves (uuddg_zeroshot.py parent, generalised to this parent on Jean Zay) and its per-process
+      post-sigma test med|ln|; the start check: tools/eval_delta.py --zero-shot (scripts/job_eval_delta.sh) on one trial per
+      cell asserts the rebuilt zero-shot equals that trial''s logged step 0 (eval_delta.py:216, rel 1e-3), and every other
+      trial of the cell logs the same step-0 value (same parent, same validation events); every log shows ''built propagator
+      masks for 1/1''.'
+    check: 'Parent against stage (A)''s rule ''six NLL curves falling to the end without a rise after their minimum'' (read
+      from FA-jeanzay-70195895''s 100 training validations, one every 640 steps): ee_uu_nlo, uubar_ddbar, uubar_ZZ, uubar_ttbar,
+      gg_ttbar reach their minimum at the last validation (-8.358, -6.647, -8.402, -8.090, -8.429; first 0.35/0.85/0.02/0.08/0.06).
+      ee_ddg_nlo falls from 0.313 to its minimum -5.003 at step ~54400 (validation 85) and ends at -4.952 (+0.051, monotone
+      through validations 85-95 in the anneal, then flat -4.952 to -4.953 to the end); its largest step-to-step rise after
+      step 38400 is 0.20 (mid-run noise, as the other five with 0.31-0.86). I read +0.051 (1% of the 5.3 fall, against mid-run
+      validation noise of 0.2) as the end of a converged curve, not the rise the rule guards against (the sibling pretrainings''
+      mu-MSE ending 1.2-1.9x above its minimum, 2026-12-02 finding); the reviewer rules. A retrain has no designed change
+      to make (same setup reproduces it; save_intermediate false keeps no ee_ddg-best checkpoint). Launch: sweep/drive.py
+      on the three configs (as the D837 msesrch and step-33 propsrch drives), waves 3,3,2; seed reruns scripts/job_rerun_trial.sh
+      -- runs/<sweep>/<best> - s43 seed=43 (s44 likewise), as D837. Control code: the D837 control ran at 43e088f930 on Jean
+      Zay V100 TF32 off; git log 43e088f930..HEAD on experiment.py, base_experiment.py, run.py, fine_tune.py, dataset.py,
+      wrappers.py, models/, config/, sweep/run_trial.py, sweep/trial_job.sh: 20 commits, all new keys defaulting off (target_loop_subtract
+      null, target_loop_line/single_logs/switch false), a comment, a new lgatr_slim_large config and the sidecar refusal bae8c947e,
+      none on this path, so no L22 control rerun is needed for code; same site class (V100 fp32).'
+    fixed: 'Every key of sweep_config_ltumk_shstd_ftLddgvbmsesrch_uubar_ddbarg_qcdborn_nlo_d4/d5/d6 @9283eb63a, which differ
+      from ftLvbmsesrch only by name, DyHPO seed and parent path (diff today): recipe, mixture pool, V/B with parent_shared
+      stats, offshell_stats parent, heterosc_mu_only, mu_mse selection, TF32 off, layer_decay 0.9, MuonAdamW, 2816/4576/8000
+      steps, 8-trial lr+batch search with the lr-law window; parent checkpoint runs/ltu_pre_vb_L22ddg/trial_0000/models/model_run0_best.pt(.gz)
+      on Jean Zay (the pre-sigma best at step 64000, as L22''s children load L22''s).'
+    control: scrvbmsesrch and ftLvbmsesrch d4-d6 (D837), 3 seeds each, same search, test events, site class and precision;
+      kept as run (step 31 showed the L22 start was right; code path unchanged since). Against ftLvbmsesrch the parent also
+      differs in TF32 (L22 trained TF32 on, D829), as the step-40 design states.
+    seeds: Search at seed 42 (8 trials per cell); best rerun at seeds 43 and 44 (Joaquin 2026-12-04 '3 seeds please').
+    outcome: 'As the step-40 design: start check fails -> nothing read, the fine-tune path fixed first. YES: ftLddgvbmsesrch
+      better than scrvbmsesrch beyond the band at d4 or d5 and better than ftLvbmsesrch beyond its band there. NO: within
+      scratch''s band at d4 and d5 -> the missing region is not (the only) cause; next the target (V/B against (V/B)/K, D828).
+      Better than ftLvbmsesrch only: the pool helps but does not transfer; a TF32-off L22 control then designed. Worse than
+      scratch beyond the band: negative transfer, with the curves. d6 beside. If the reviewer reads the ee_ddg_nlo +0.051
+      as a rise under (A): the searches wait and the parent question goes to Joaquin with its curve.'
+    sources: 'band <- measured seed max/min (uuddg_read.py rule, step-40 design); d4/d5 rule <- step 30''s ''if transfers'';
+      3 seeds <- Joaquin 2026-12-04; MSE <- D831/D837; TF32 off <- D829; budget <- D844 (named work under 100 GPU-h): 24 trials
+      + 6 reruns at <= 0.3 h (D837 msesrch on JZ: submit-to-finish 5.7-17.9 min, driver_state.json) = <= 9 GPU-h, plus the
+      parent''s 3.4 GPU-h; start-check tolerance rel 1e-3 <- eval_delta.py:216'
+    cells: 'parent: ltu_pre_vb_L22ddg; arm: ftLddgvbmsesrch; D_train: 10^2, 10^2.5, 10^3; seeds: 42, 43, 44; controls scrvbmsesrch,
+      ftLvbmsesrch kept as run'
   step_waits:
     '30': 'owner resume right after the 2026-12-08 figure hand-back: parent FA-jeanzay-70195895 COMPLETED (log: masks 6/6,
       RESULT_JSON val_loss -7.480); stage B (ftLddgvbmsesrch d4-d6 from it, L22 control ftLvbmsesrch rerun at its own configs)
