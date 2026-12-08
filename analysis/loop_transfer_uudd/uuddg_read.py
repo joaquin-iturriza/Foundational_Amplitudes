@@ -218,15 +218,17 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
         if not runs:
             continue
         d = {a: np.log(np.abs(z[f"{t}/vp"]) / np.abs(z[f"{t}/vt"])) for a, t in runs.items()}
-        e = np.linspace(min(v.min() for v in d.values()), max(v.max() for v in d.values()), 61)
-        eps = np.logspace(-4, np.log10(max(np.abs(v).max() for v in d.values())), 60)
-        specs.append({"kind": "delta", "out": os.path.join(FIG, f"uuddg{sfx}_delta_d{k}"), "arms": {a: arms[a] for a in SET}, "process": LAB.split(",")[0],
-                      "delta": r"\Delta=\ln(|V_{\rm pred}|/|V_{\rm true}|)",
-                      "records": [{"arm": a, "edges": e.tolist(), "counts": np.histogram(v, e)[0].tolist(),
-                                   "eps": eps.tolist(), "exceed": [float(np.mean(np.abs(v) > x)) for x in eps],
-                                   "med_abs": float(np.median(np.abs(v)))} for a, v in d.items()]})
-        if sfx == "_msesrch":   # linear P over the medians' decade, so arms whose medians differ by < 2x separate
-            specs[-1].update(eps_linear=True, eps_xlim=[0.01, 30], legend="upper left", legend_panel="left", room=True)   # legend over the log counts
+        # D872 (Joaquin 2026-12-07, "the proper delta plots"): |Delta| on Rice-rule log bins, one line per arm, as nll5_s42
+        v = {a: np.abs(x) for a, x in d.items()}
+        allv = np.concatenate(list(v.values()))
+        nb = int(np.ceil(2 * len(next(iter(v.values()))) ** (1 / 3)))   # Rice rule
+        e = np.logspace(np.log10(allv[allv > 0].min()), np.log10(allv.max()), nb + 1)
+        e[[0, -1]] *= [0.999, 1.001]   # float round-off must not lose the extreme events
+        specs.append({"kind": "delta", "abs": True, "out": os.path.join(FIG, f"uuddg{sfx}_delta_d{k}"), "arms": {a: arms[a] for a in SET},
+                      "process": LAB.split(",")[0], "delta": r"\Delta=\ln(|V_{\rm pred}|/|V_{\rm true}|)",
+                      "legend": "upper left", "fit_top": True,
+                      "records": [{"arm": a, "edges": e.tolist(), "counts": np.histogram(np.maximum(x, e[0]), e)[0].tolist()}
+                                  for a, x in v.items()]})
         km = {a: PC.measures(z[f"{t}/mom"].reshape(len(d[a]), -1)) for a, t in runs.items()}
         for key, xl in (("x_g", REG["x_g"]), ("dR_g", REG["dR_g"])):
             x0 = next(iter(km.values()))[key]
