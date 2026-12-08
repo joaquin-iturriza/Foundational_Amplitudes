@@ -94993,12 +94993,10 @@ entries:
   notes_ref: null
   match: kit_twoloop_*
   owner:
-    agent: ac3bf2b2c32ed348d
+    agent: ad461eff8c489de26
     state: working
-    since: '2026-12-08T14:10:09+00:00'
-    state_at: '2026-12-08T14:10:09+00:00'
-    context: 42283
-    context_at: '2026-12-08T14:19:29+00:00'
+    since: '2026-12-08T14:19:57+00:00'
+    state_at: '2026-12-08T14:19:57+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
   waiting_since: '2026-12-08T06:35:16+00:00'
   blocks: step 16's submission only (its CPU check runs now)
