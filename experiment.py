@@ -2613,7 +2613,7 @@ class AmplitudeExperiment(BaseExperiment):
         role_alp = []        # per-event alpha_s (data.alphas_input)
         role_factor = []     # per-event target factor (data.target_propagators; 1 when off)
         role_offset = []     # per-event additive target offset (data.target_loop_subtract; 0 when off)
-        role_exact = []      # per-event exact target T/F + O in float64 (data.target_loop_subtract), the truth scored
+        role_exact = []      # per-event exact target T/F + O in float64, the truth scored
         role_sign = []       # per-event sign target (1 for x >= 0), used by training.sign_head
         _near_w = float(self.cfg.training.get("sign_near_weight", 1.0) or 1.0) if getattr(self, "_sign_head", False) else 1.0
         _near_f = float(self.cfg.training.get("sign_near_factor", 10.0))
@@ -2774,8 +2774,9 @@ class AmplitudeExperiment(BaseExperiment):
                                  if getattr(self, "_target_factor_on", False) else None)
         self.all_amp_offset   = (np.concatenate(role_offset, axis=0)
                                  if self.cfg.data.get("target_loop_subtract", None) else None)
-        self.all_amp_exact    = (np.concatenate(role_exact, axis=0)
-                                 if self.cfg.data.get("target_loop_subtract", None) else None)
+        # every run scores the exact float64 truth: rebuilt from the float32 standardized target it loses the events
+        # near a zero of a signed pool (signedlog, mean far from 0: kit_twoloop_data, scratch u u~ g g up to x300)
+        self.all_amp_exact    = np.concatenate(role_exact, axis=0)
         if getattr(self, "_sign_head", False):
             # second target column: the sign; the per-process flag says where the sign loss
             # applies (the pools resolved to abslog, i.e. the sign-changing ones)
@@ -4170,7 +4171,7 @@ class AmplitudeExperiment(BaseExperiment):
         proc_factor = {}  # name -> {split: (N,1) per-event target factor} (data.target_propagators)
         proc_sign = {}    # name -> {split: (N,2) [predicted, true] sign > 0} (training.sign_head)
         proc_offset = {}  # name -> {split: (N,1) per-event additive target offset} (data.target_loop_subtract)
-        proc_exact = {}   # name -> {split: (N,1) exact float64 truth T/F + O} (data.target_loop_subtract)
+        proc_exact = {}   # name -> {split: (N,1) exact float64 truth T/F + O}, the truth every run scores
         def _raw(name, split, arr, which="truth"):
             """Raw-space |M|² from a standardized-log array: undo the transform, then divide
             the target factor out (data.target_propagators) and, with the sign head, apply the
@@ -4192,7 +4193,7 @@ class AmplitudeExperiment(BaseExperiment):
             if O is not None:   # data.target_loop_subtract: back to V/B = T + O
                 out = out + O.reshape(out.shape)
             X = proc_exact.get(name, {}).get(split)
-            if which == "truth" and X is not None:   # the exact V/B, not T rebuilt from float32 plus O
+            if which == "truth" and X is not None:   # the exact target, not rebuilt from the float32 standardized one
                 out = X.reshape(out.shape)
             return out
 
@@ -4240,6 +4241,7 @@ class AmplitudeExperiment(BaseExperiment):
                         proc_factor.setdefault(name, {})[split] = F[m].reshape(-1, 1)
                     if O is not None:
                         proc_offset.setdefault(name, {})[split] = O[m].reshape(-1, 1)
+                    if X is not None:
                         proc_exact.setdefault(name, {})[split] = X[m].reshape(-1, 1)
                     if signs is not None:
                         proc_sign.setdefault(name, {})[split] = signs[m]
@@ -4282,6 +4284,7 @@ class AmplitudeExperiment(BaseExperiment):
                     O = offs[self._split_indices[split]]
                     assert O.shape[0] == pred.shape[0], (O.shape, pred.shape)
                     proc_offset.setdefault(name, {})[split] = O.reshape(-1, 1)
+                if getattr(self, "all_amp_exact", None) is not None:
                     proc_exact.setdefault(name, {})[split] = self.all_amp_exact[self._split_indices[split]].reshape(-1, 1)
                 if signs is not None:
                     proc_sign.setdefault(name, {})[split] = signs

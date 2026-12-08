@@ -443,9 +443,11 @@ def section5_twoloop(rng):
     print("section 5: two-loop file (ratio x Born, Born and U2 sidecars, val rows, no alpha_s, loop pool) OK")
 
 
-def section6_u2_truth(tmp):
-    """data.target_loop_subtract=U2 in float32: preds_test.npz scores the exact V/B of each pool row. Rebuilt as the
-    float32 standardized T plus U2 it lost ~1e-7 |U2| per event, most of V/B where V/B << U2. Synthetic data only."""
+def section6_u2_truth(tmp, u2=True):
+    """In float32, preds_test.npz scores the exact V/B of each pool row. u2 (data.target_loop_subtract=U2): rebuilt as
+    the float32 standardized T plus U2 it lost ~1e-7 |U2| per event, most of V/B where V/B << U2. not u2 (the scratch
+    arm on a signed pool, signedlog): rebuilt from the float32 standardized signedlog it lost the events near V/B = 0
+    (kit_twoloop_data: 660 of 20000 u u~ g g test events, up to x300). Synthetic data only."""
     import subprocess
     import h5py
     import yaml
@@ -457,11 +459,11 @@ def section6_u2_truth(tmp):
     recipe = os.path.join(tmp, "kit_u2_run.yaml")
     yaml.safe_dump({"processes": [{"name": "kit_ho_gg_tt__vb2", "sqrts": [345, 1000],
                                    "n_train": 100, "n_val": 20, "n_test": 40}]}, open(recipe, "w"))
-    run = os.path.join(tmp, "run_u2")
+    run = os.path.join(tmp, "run_u2" if u2 else "run_signed")
     ov = ["data.source=recipes", f"data.processes_file={recipe}", "model=lloca", f"run_dir={run}",
           "data.require_cache=true", "data.offshell_per_event=false", "data.internal_mass_scalars=false",
           "data.coupling_scalars=false", "model.use_diagrams=false", "data.target_over_born=true",
-          "data.target_loop_subtract=U2", "data.preprocess_per_dataset=true", "data.eval_subsample=null",
+          *(["data.target_loop_subtract=U2"] if u2 else []), "data.preprocess_per_dataset=true", "data.eval_subsample=null",
           "evaluation.save_predictions=true", "training.batchsize=32", "evaluation.batchsize=32",
           "training.num_workers=0", "training.dtype=float32", "model.net.num_blocks=2", "model.net.num_heads=2",
           "training.iterations=5", "plot=false", "use_mlflow=false", "count_flops=false", "seed=7"]
@@ -471,10 +473,10 @@ def section6_u2_truth(tmp):
     pool = datagen.ensure_dataset("kit_ho_gg_tt__vb2", 345, 1000, 40, role="test", seed=42)
     vb = np.load(pool)[:, -1] / np.load(pool[:-len(".npy")] + ".born.npy").reshape(-1)
     t, v = np.ravel(z["raw_truth"]), vb[np.ravel(z["pool_row"])]
-    assert np.abs(vb).min() < 1e-5 and np.abs(z["offset"]).max() > 1e-3, "no event where V/B << U2"
+    assert np.abs(vb).min() < 1e-5 and (not u2 or np.abs(z["offset"]).max() > 1e-3), "no event where V/B << U2"
     # float64 (V/B - U2) + U2 leaves ~1e-16 |U2/(V/B)|: 1e-10 at V/B ~ 1e-6; the float32 rebuild was off by tens of %
     assert np.allclose(t, v, rtol=1e-9, atol=0), np.abs(t / v - 1).max()
-    print("section 6: U2 subtraction scores the exact V/B in float32 OK")
+    print(f"section 6: {'U2 subtraction' if u2 else 'signed pool, no subtraction,'} scores the exact V/B in float32 OK")
 
 
 def main():
@@ -496,6 +498,7 @@ def main():
     section4_prebuild(tmp)
     section5_twoloop(rng)
     section6_u2_truth(tmp)
+    section6_u2_truth(tmp, u2=False)
 
 
 if __name__ == "__main__":
