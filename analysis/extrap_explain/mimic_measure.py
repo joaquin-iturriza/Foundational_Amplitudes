@@ -410,12 +410,16 @@ def draw(a):
 # Main session 2026-12-08, after Joaquin found the D2 scatter "incomprehensible": a few held-out processes spanning
 # the outcomes, each shown as distributions: truth, the quantum-numbers network's zero-shot prediction and the
 # prediction's closest pretraining process (P_pred), along the observable where truth and P_pred differ most.
-EXAMPLES = [("loop", "v4_gg_zh_loop"), ("loop", "v4_epem_ccxg_nlo"), ("interp", "dc_gs_svtvtx"), ("dan_new", "dc_ddx_zzz")]
+EXAMPLES = [("newcomb", "v4_dg_cxsuz"), ("legs", "v4_gg_acsxwm"), ("interp", "dc_gs_svtvtx"), ("dan_new", "dc_ddx_zzz")]
+# Joaquin 2026-12-08 13:44 (copies unrelated to their target): the two copies are now the clearest of COPY_CANDIDATES
+# whose P_pred is related to the probe (d g -> c~ s u Z from u g -> c c~ u Z: same initial state, three quarks and a Z;
+# g g -> gamma c s~ W- from d g -> gamma u W-: a gluon in, gamma W- and a quark out); before: g g -> ZH (1-loop) from
+# b b~ -> W+W-, e+e- -> c c~ g (1-loop) from u d~ -> e+ g nu_e
 # cold read 2026-12-08: e-e+ -> gamma nu nu~ ZZ read as neither copy nor no copy; of the next copies read
 # (v4_epem_ddxz_nlo, v4_epem_ccxg_nlo, dc_dux_wpwmwm, dc_sxsx_gsxsx, data/mimic_examples.json) e+e- -> c c~ g at one
 # loop is the clearest; legend and process label placed in each figure's empty corners, so y follows the data
-EX_LOC = {"v4_gg_zh_loop": ("lower left", "upper right"), "v4_epem_ccxg_nlo": ("upper right", "lower left"),
-          "dc_gs_svtvtx": ("upper left", "lower right"), "dc_ddx_zzz": ("upper right", "lower left")}
+EX_LOC = {"dc_gs_svtvtx": ("upper right", "lower left"), "v4_dg_cxsuz": ("upper left", "lower left"), "v4_gg_acsxwm": ("upper left", "lower left"), "v4_gg_zh_loop": ("lower left", "upper right"), "v4_epem_ccxg_nlo": ("upper right", "lower left"),
+          "dc_ddx_zzz": ("upper right", "lower left")}
 
 # Joaquin 2026-12-08 13:44: "it would be much more relevant if out of the "copied" processes we looked at one that had
 # anything to do with the target": the quantum-numbers network's pretraining-like probes whose P_pred shares the
@@ -425,7 +429,7 @@ COPY_CANDIDATES = [("dan_new", "dc_dux_wpwmwm"), ("interp", "dc_sxsx_gsxsx"), ("
                    ("legs", "v4_usx_cxuwpz"), ("legs", "v4_us_cuwmz"), ("legs", "v4_us_dhswp"),
                    ("legs", "v4_gg_acsxwm")]
 # d d~ -> ZZZ stays on ln t_min, the observable of the figure Joaquin asked about (2026-12-08 13:44, "that last bin")
-EX_OBS = {"dc_ddx_zzz": 2}
+EX_OBS = {"dc_ddx_zzz": 2, "dc_gs_svtvtx": 1}   # g s -> s nu nu~ likewise on ln y_min, as sent
 EX_ARM = "v4_qn"
 OBS = [r"$\sum m_f/\sqrt{s}$", r"$\ln y_{\min}$", r"$\ln t_{\min}$"]
 # Joaquin 2026-12-08: "It's not clear at all what the y axis shows and why": the whole formula on the axis. Each curve's
@@ -571,9 +575,12 @@ def examples(a):
         for k in ("true", "pred", "P"):
             for i in np.flatnonzero(ok):
                 y = o[k][i] - lev[k]
-                recs.append({"arm": k, "x": o["x"][i], "y": y})
+                # P's standard error of its bin mean (per-event sd / sqrt(events)): its bin-to-bin noise is read off
+                # the bar (g s -> s nu nu~: ~330 events per bin at sd ~3)
+                e = {"yerr": o["sdP"][i] / np.sqrt(o["nP"][i])} if k == "P" and "sdP" in o else {}
+                recs.append({"arm": k, "x": o["x"][i], "y": y, **e})
                 if k != "true":
-                    recs.append({"arm": k, "x": o["x"][i], "y": y - (o["true"][i] - lev["true"]), "lower": True})
+                    recs.append({"arm": k, "x": o["x"][i], "y": y - (o["true"][i] - lev["true"]), "lower": True, **e})
         # cold read 2026-12-08: the prediction drawn on top (solid, filled), the pretraining process under it (dashed,
         # open), so a copy reads as the blue line running along the orange one
         arms = {"true": {"label": "true", "color": "grey", "marker": None, "lw": 2.5, "zorder": 1},
