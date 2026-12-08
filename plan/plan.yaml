@@ -41826,6 +41826,9 @@ entries:
       panels, example_dist (Fig 13); captions say ''axis linear near 1 and logarithmic further out, holding every bin''. paper_muon
       not redrawn: its MSE variant fails ps.save layout (scatter y label outside canvas), outside the ratio fix. 97 pp, PDF
       scratchpad draft_1208_ratio_asinh.pdf.'
+    deferred:
+      why: delivered as draft_1208_ratio_asinh.pdf with its caption this turn
+      at: '2026-12-08T14:07:46+00:00'
   - at: '2026-12-08T13:58:02+00:00'
     text: '2026-12-08 follow-up: reviewer a96a964bfdf56178c FIX (edge tick dropped on gg->tt cos theta; Muon figure left on
       old clipped ratio) then PASS on draft b6c805f / FA 694652b26: 1 and the far data edge always labelled, rounded toward
