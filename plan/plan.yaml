@@ -84014,6 +84014,12 @@ entries:
       byte-identical; delta_d4, kin_x_g_d4 unverified); tool fix daed071fd ps.keep_sent copies a sent png aside before overwrite
       (tests/test_keep_sent.py). check_caption flags ''searched'' in the sent MSE labels: kept per Joaquin 2026-12-04 ''Don''t
       change the label'', to the main session.'
+  - at: '2026-12-08T11:21:23+00:00'
+    text: '2026-12-08 ~12:20 (owner a6185feb31515988e): the new-parent NLL searches (ftLddgvbpropsrch d4-d6, ftLddgvbpropsrch16k
+      d7-d8; detach uuddg_ftLddg_nll_drive pid 3167424) stopped after Joaquin''s ''Why would you run the entire search again???'':
+      drive killed, 14 trials placed on Jean Zay cancelled (scancel 1484408..1484637, site poll: CANCELLED); they had run
+      4:01 (6 trials), 2:26 (5), 0:50 (3) by sacct = 2326 s = 0.65 GPU-h. Step 32 replaced: the new parent at the L22 fine-tune
+      search bests'' lr and batch, 3 seeds (arm ftLddgvbfix, uuddg_read.py dfcb27803).'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
