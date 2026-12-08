@@ -31801,7 +31801,7 @@ entries:
       the plan guard narrowed to two-loop texts and committed with its test as d9584b401 (steps 28, 29 closed: step 29''s
       redaction is not needed under D889).'
   step_waits:
-    '28': the next owner (a66e32e7a6227f5ac closed at its context limit)
+    '28': owner addaffbf3cf25ccae, after steps 29-30 (the leak work goes first, coordinator 2026-12-08)
     '29': 'the two local history scans running now (kit_forbidden.py history: all refs, and all refs since 2026-12-03 with
       the block rule), owner addaffbf3cf25ccae resumes on their end'
     '30': step 29's scan result (the removal list); mapping tool tools/sha_remap.py and its test written, uncommitted
@@ -40524,7 +40524,7 @@ entries:
     '30': '2026-12-08T15:07:55+00:00'
     '33': '2026-12-07T09:38:43+00:00'
     '27': '2026-12-08T03:25:04+00:00'
-    '28': '2026-12-08T14:28:28+00:00'
+    '28': '2026-12-08T15:07:59+00:00'
   links:
   - decision: D786
     clause: every process and stratum the benchmark scores
