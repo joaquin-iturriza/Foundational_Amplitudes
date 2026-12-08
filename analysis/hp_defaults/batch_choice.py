@@ -197,7 +197,7 @@ def spec(R):
                 for B in sorted({B for r in q for B in r["choices"]}):
                     tr = sum(r["tried"].get(str(B), 0) for r in q)
                     won = sum(r["best_batch"] == B for r in q)
-                    recs.append({"panel": i, "x": D, "y": B, "s": AREA * tr / n_tr, "open": True})
+                    recs.append({"panel": i, "x": D, "y": B, "s": AREA * tr / n_tr, "open": True, "color": "black"})
                     if won:
                         recs.append({"panel": i, "x": D, "y": B, "s": AREA * won / len(q), "color": SETTING_C[st]})
     return {
@@ -205,7 +205,7 @@ def spec(R):
         "panels": panels, "records": recs,
         "xlabel": r"$D_{\rm train}$", "ylabel": r"$B$", "xscale": "log", "yscale": "log",
         "xlim": [60, 1.6e5], "ylim": [5, 4e4], "panel_loc": "lower right", "legend_panel": 1,
-        "keys": [{"label": "trial share 1/2", "s": AREA / 2, "open": True},
+        "keys": [{"label": "trial share 1/2", "s": AREA / 2, "open": True, "color": "black"},
                  {"label": "win share 1/2", "s": AREA / 2}],
         "legend": "upper left",
     }
@@ -214,7 +214,17 @@ def spec(R):
 def spec_epochs(R):
     """The winners' epochs t B/D_train against D_train: per setting and step group, the median over searches and its
     16-84 % range, the arms dodged by 5 % in D_train so the bars do not cover each other."""
-    recs, arms = [], {}
+    recs, arms = [], {"offered": {"label": "offered $t\\,B/D_{\\rm train}$", "color": "grey", "marker": None, "line": "", "lw": 7}}
+    seen = set()
+    for r in R:   # the range of epochs the offered batches give, one bar per (D_train, t), behind the medians
+        k = (r["D_train"], r["t_steps"])
+        if k in seen:
+            continue
+        seen.add(k)
+        e = sorted(r["epochs"].values())
+        m = math.sqrt(e[0] * e[-1])
+        dx = 10 ** (0.03 * (1 if tgroup(r["t_steps"]) == "long" else -1)) if r["D_train"] in (3162.0, 10000.0) else 1
+        recs.append({"arm": "offered", "x": r["D_train"] * dx, "y": m, "yerr": [m - e[0], e[-1] - m]})
     for j, st in enumerate(("scratch", "fine-tune")):
         for k, (g, glab) in enumerate(STEPS):
             arm = f"{st}_{g}"
