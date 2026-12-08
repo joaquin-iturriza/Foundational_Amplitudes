@@ -29196,6 +29196,14 @@ entries:
     - 29
     answered_at: '2026-12-08T13:58:53.982000+00:00'
     decision: D889
+  - ask: 'Scope: are KIT''s two-loop dataset sizes and train/val/test splits (point counts, not amplitudes) confidential too?
+      Yes: code reads them from the private data and the rewrite also changes HEAD; no: HEAD stays byte-identical'
+    at: '2026-12-08T15:26:56+00:00'
+    searched: D808, D809, D889 and the 2026-12-08 forbid name values and results, not dataset sizes
+    prior: D808 "Please, treat these datasets confidentially and if you end up using them or discuss the findings based on
+      them publically, cite the original calculations:"; finding 2026-12-08 (history scan)
+    blocks: nothing
+    blocks_steps: &id001 []
   owner:
     agent: addaffbf3cf25ccae
     state: stopped
@@ -40570,6 +40578,14 @@ entries:
     clause: 'kit_benchmark: the MLP on log invariants added to the KIT extrapolation figures (training region marked beside
       the extrapolation strata)'
     step: 25
+  ask: 'Scope: are KIT''s two-loop dataset sizes and train/val/test splits (point counts, not amplitudes) confidential too?
+    Yes: code reads them from the private data and the rewrite also changes HEAD; no: HEAD stays byte-identical'
+  waiting_since: '2026-12-08T15:26:56+00:00'
+  searched: D808, D809, D889 and the 2026-12-08 forbid name values and results, not dataset sizes
+  ask_prior: D808 "Please, treat these datasets confidentially and if you end up using them or discuss the findings based
+    on them publically, cite the original calculations:"; finding 2026-12-08 (history scan)
+  blocks: nothing
+  blocks_steps: *id001
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
@@ -41243,7 +41259,7 @@ entries:
       amplitudes, not log amplitudes in the formulas, etc''; earlier results: finding 2026-11-21 (Sec. 7 KIT written), finding
       2026-12-08 (figure provenance)'
     blocks: 'the text phase (step 6): replacements E1-E2 and the three choices'
-    blocks_steps: &id001
+    blocks_steps: &id002
     - 6
   owner:
     agent: a2fd8b4c29e244af0
@@ -42179,7 +42195,7 @@ entries:
     not log amplitudes in the formulas, etc''; earlier results: finding 2026-11-21 (Sec. 7 KIT written), finding 2026-12-08
     (figure provenance)'
   blocks: 'the text phase (step 6): replacements E1-E2 and the three choices'
-  blocks_steps: *id001
+  blocks_steps: *id002
   setup:
     lines:
     - text: 'One-loop V/B and V/B-U arms (loop_r m16/m16s): T = V/B - U, U added back at evaluation, V_pred = (T_pred+U) B
