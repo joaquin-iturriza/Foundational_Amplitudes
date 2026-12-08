@@ -186,10 +186,28 @@ def u2_cells():
                   f"data.target_loop_subtract=U2 and its whole test")
 
 
+def ft_u2_cells():
+    """Step 16: g g -> t t~'s transfer arms on V2/B - U2 (step 12's yes): each fine-tune cell's own config with only the
+    target (U2 subtracted, added back at evaluation), the whole test and the declared target switch changed."""
+    for D in TARGETS["ggtt"][5]:
+        for arm in ("ftT", "ftTLL"):   # the tree + one-loop arm stays out (D827)
+            src = f"ho2_{arm}_ggtt_n{D}"
+            c = load(src)
+            fp = c["fixed_params"]
+            fp["data.target_loop_subtract"] = "U2"
+            fp["data.eval_subsample"] = "null"   # a Hydra override string, read as None
+            fp["fine_tune.target_switch"] = "vbsu"   # parent without the subtraction (R or V/B) onto V/B - U2
+            write(f"ho2_{arm}U2_ggtt_n{D}", c, f"kit_twoloop_data {arm}U2 on kit_ho_gg_tt__vb2 - U2, D = {D}: {src} with "
+                  f"data.target_loop_subtract=U2, fine_tune.target_switch=vbsu and its whole test")
+
+
 if __name__ == "__main__":
     import sys
     if sys.argv[1:] == ["u2"]:
         u2_cells()
+        sys.exit()
+    if sys.argv[1:] == ["ftu2"]:
+        ft_u2_cells()
         sys.exit()
     recipes()
     parents()
