@@ -93403,6 +93403,10 @@ entries:
       rms pred-P 0.27, pred-true 0.87, ln y_min), chosen over v4_epem_ddxz_nlo (0.51 vs 0.96), dc_dux_wpwmwm (0.30 vs 0.35)
       and dc_sxsx_gsxsx (1.25 vs 0.61, not a copy on its separating observable). Share legend labels now truth-like / undecided
       / pretraining-like, so the network label sits beside the legend.'
+  - at: '2026-12-08T13:45:29+00:00'
+    text: 'Joaquin 2026-12-08 on the mimic examples: y axis not self-explaining; asks why u d~ -> W+ZZ rises in the last t_min
+      bin; copy examples should be ones whose closest pretraining process is related to the target. Fresh owner a5fa5ef5cd40e837a
+      redoing axis, last-bin check, and example choice.'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
     '4': '2026-12-07T19:34:40+00:00'
