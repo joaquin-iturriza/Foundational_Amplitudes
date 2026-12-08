@@ -194,7 +194,7 @@ def _ylim(runs, upto_min, x0=200):
         lo = min(lo, y[k])
         hi = max(hi, y[m & (x <= x[k])].max() if upto_min else max(np.percentile(y[m], 97), y[-1]))
     pad = 0.08 * (hi - lo)   # src: plot margin (layout), not a KIT value
-    return [lo - pad, hi + (3 if upto_min else 1) * pad]
+    return [lo - (1 if upto_min else 3) * pad, hi + (3 if upto_min else 1) * pad]   # room below for a two-line tag
 
 
 def _linticks(yl):   # one tick format in every panel: integer steps of 1, 2, 5 or 10, four to six of them
@@ -299,7 +299,7 @@ def figs():
                                "open": True, "key": True} for k in range(4)})
     spec = {"kind": "panels", "out": os.path.join(OUT, "uugg_trials_lr"), "records": recs, "arms": arms,
             "panels": panels, "ncols": 2, "sharey": False, "xscale": "log", "yscale": "linear",
-            "xlabel": r"$\eta$", "legend": "lower left", "legend_panel": 1, "panel_loc": "lower right"}
+            "xlabel": r"$\eta$", "legend": "lower left", "legend_panel": 3, "panel_loc": "lower right"}
     cap = ("Left column: validation loss <(y-mu)^2/2sigma^2 + ln sigma>_val + BCE_sign at the kept checkpoint against "
            "learning rate eta; right column: median of |ln(|M|^2_pred/|M|^2_true)| on KIT's bulk test events (the test set outside the "
            "soft and collinear strata) against eta; one row per training-set size D_train = 1000, 3162, 10000, 90000, for e+e- -> u u~ g g (leading "

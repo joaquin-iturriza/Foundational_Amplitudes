@@ -325,7 +325,7 @@ def panels(ps, spec, recs):
             if pn.get("yticks"):   # this panel's labelled y ticks (a log axis under a decade labels one tick otherwise)
                 ax.set_yticks(pn["yticks"])
                 ax.yaxis.set_minor_formatter(__import__("matplotlib.ticker").ticker.NullFormatter())
-                ax.set_yticklabels([f"{t:g}" for t in pn["yticks"]])
+                ax.set_yticklabels([f"${t:g}$" for t in pn["yticks"]])   # math text: a true minus sign
             if each and i > 0:
                 ps.legend(ax, spec.get("legend", "upper left"))
         if pn.get("xticks") == []:   # arms side by side along x, named in the legend (as kind strip)
