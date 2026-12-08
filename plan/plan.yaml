@@ -100290,9 +100290,9 @@ entries:
     at: '2026-12-08T21:43:08+00:00'
   owner:
     agent: a50a14ba63e77b586
-    state: working
+    state: closing
     since: '2026-12-08T21:43:55+00:00'
-    state_at: '2026-12-08T22:24:34.951000+00:00'
+    state_at: '2026-12-08T22:46:55+00:00'
     context: 257387
     context_at: '2026-12-08T22:46:47+00:00'
   setup:
