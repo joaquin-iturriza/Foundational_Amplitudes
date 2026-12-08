@@ -41232,6 +41232,7 @@ entries:
     '3': '2026-12-15: deferred, marked for later on 2026-11-17; no run'
     '5': 'three worker agents (a915307af256d6c6a: data saving, genmix, steering; aa13e1b2e51c84957: ppcover, pidqn, unseen,
       target, muon; afa3b7435068f7b50: kshot, rung focus, KIT median, KIT bulk) redrawing in med|log(pred/true)| under D714'
+    '6': a8f811fe30919e5e9
   findings:
   - at: '2026-11-13T02:46:58+00:00'
     text: '2026-11-13 ~03:50 Joaquin: ''we should start actually doing the work on the draft with what we have ... Let''s
@@ -42676,6 +42677,8 @@ entries:
       checked_at: '2026-12-08T10:41:07+00:00'
     checked_by: aaf08db50ad2913f7
     checked_at: '2026-12-08T10:41:07+00:00'
+  step_waits_at:
+    '6': '2026-12-08T10:55:43+00:00'
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
