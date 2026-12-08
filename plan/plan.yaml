@@ -83026,6 +83026,16 @@ entries:
       site class. Old 3-seed uuddg_nll5_kin_* figures: not in results.tex nor .claude/.sent_figs, not redrawn. On the drive''s
       end: seed 43/44 reruns of each best (job_rerun_trial.sh), start check (job_eval_delta.sh --zero-shot on one trial per
       cell, all trials'' step-0 equal), mask audit 1/1, then uuddg_read.py with arm ftLddgvbmsesrch.'
+  - at: '2026-12-08T04:27:40+00:00'
+    text: '2026-12-08 ~05:30 CET (owner a7d6563cf9e5379cf), E22690 acked: ftLddgvbmsesrch searches done 8/8 each, 0 failed;
+      seed-42 search bests on validation mu-MSE d4 trial_0667 0.437, d5 trial_0527 0.203, d6 trial_1210 0.104 (sweeps_local
+      summaries; controls scrvbmsesrch 0.554/0.208/0.112, ftLvbmsesrch 0.715/0.258/0.105). Mask audit (mask_audit.py, JZ login,
+      scratchpad audit_ftLddg.txt) 24/24 trained 1/1. Logged step 0 identical within each cell over its 8 trials: 1.544960
+      (d4), 1.571016 (d5), 1.612952 (d6). lr positions in log window: d4 0.85, d5 0.96 (edge), d6 0.22; d5 widened (87d64b0ca,
+      step 31). Controls d6 at 0.97/1.00 never widened: widened (b4a184f1d, step 32). Submitted on Jean Zay (site pick): seed
+      43/44 reruns of d4 trial_0667 and d6 trial_1210 (FA-jeanzay-b76dd8d5, -f0eec295, -b132da7c, -ef186324), zero-shot start
+      check eval_delta --zero-shot on the three bests (FA-jeanzay-1fd884e2), seed-42 test eval of d4/d6 bests (FA-jeanzay-1c1c8da4);
+      step 30 waits on these six.'
   handoff:
     state: '2026-12-07 ~23:25 CET (owner ad22afd488ffd8b80). (1) Step 31 (step-0 mismatch) CLOSED: masked zero-shot FA-ccin2p3-fd99d5f0
       log:29 masks 1/1, log:210 val_loss_rebuilt 2.4462732 = trial_0956''s logged 2.446273. (2) Masked re-read of the D837
