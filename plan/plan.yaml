@@ -84824,7 +84824,7 @@ entries:
     - FA-ccin2p3-561a1ca4
     - FA-ccin2p3-589b85d2
     - FA-ccin2p3-82ad7785
-    commit: c50f6720a
+    commit: 6e91b90c2
     paths:
     - analysis/catalog_case/cpucheck_dan_nob10.yaml
     - analysis/catalog_case/dan_on_v4.py
@@ -84842,10 +84842,12 @@ entries:
     - analysis/catalog_case/figs/lr_search_best.png
     - analysis/catalog_case/figs/lr_search_curves.png
     - analysis/catalog_case/lr_search_read.py
+    - analysis/catalog_case/seed_chunks/catcase_large_smoke.txt
     - recipes/catalog_daniel_v4_train.yaml
     - recipes/gen_catalog_daniel.py
     - scripts/job_cc_move.sh
     - scripts/job_dancat_v4_gen.sh
+    - sweep/gen_catalog_case.py
     - tools/copy_digest.py
   dead_ends:
   - tried: Step-2 design on D692-D697 built on sweep/sweep_config_jeanzay_template.yaml with 'everything else the template'
