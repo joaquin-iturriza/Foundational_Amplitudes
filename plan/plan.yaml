@@ -92487,6 +92487,43 @@ entries:
       19 / none 163 / undecided 161. Cost is from the 5be7c94f5 run: about 6 min load plus about 1.4 s per probe at up to
       647 candidates, so up to 2.3 s at 1032. More legs then takes about 13 min; target 0.3 h, limit 2 h, 6 GB (all 1032 pools
       were already loaded). Check 5 terms as before; the new outcome adds the fraction whose closest process has another multiplicity.'
+  - at: '2026-12-08T14:06:47+00:00'
+    question: 'Part 4 of step 3, Joaquin D890 (''go ahead'', 2026-12-08, on generating more events for a subset of held-out
+      processes to sharpen the closeness measure): how many events per held-out process and per pretraining candidate does
+      the truth''s closest-process ranking need for its gap to the runner-up to exceed its half-to-half spread, on the 223
+      probes left undecided by either network (and the 3 hard probes with a known answer)? Stage A (this design, CPU, existing
+      events) measures the spread against the number of events; stage B (generation) is sized from it and gets its own design.'
+    prior: 'Step 3 (mimic_measure compute @929f7af7f, FA-ccin2p3-cb4bfeb3..35b6a62e): 171 of 368 undecided (QN), 168 (PID);
+      on undecided QN probes spread/gap median 2.5 (quartiles 1.2, 5.0). Steps 5->6 on the 3 hard probes (4000 -> ~5000 events
+      per half): spread 0.37->0.23, 0.053->0.121, 0.032->0.102, no 1/N fall (step 6 dead end). 2026-12-08 (this owner): open
+      edge bins compare a candidate at other x than the probe (d d~ -> ZZZ vs u d~ -> W+ZZ: +1.6 artefact, 0.19 after reweighting
+      inside bins); compute''s D2 has the same defect, which may be what kept the spread from falling.'
+    measure: 'analysis/extrap_explain/mimic_measure.py scaling @73a76c846: per probe its own 20 equal-population bins per
+      observable (from its 1000 evaluation events; sum m_f/sqrt(s) dropped where it has no spread), each of the 1032 candidates
+      (catalog_v4_train.yaml without base, whole val pools, random halves A/B) reweighted to the probe''s x inside each bin
+      (10 sub-bins, >=3 events each, >=80% covered, else no match), D2 as compute. At fractions F = 1/8, 1/4, 1/2, 1 of every
+      probe half (R1, R2 ~4500) and candidate half (~5000): P_true (R1 vs A), its replicate (R2 vs B), gap, spread = median
+      |D2 - D2_rep| over the 10 closest, noise D2(R1,R2). Fit spread ∝ F^-beta per probe; events needed N_need = N (spread/gap)^(1/beta)
+      per probe. 6 CC CPU jobs (scripts/job_cpu_cmd.sh, --part i --parts 6, ~37 probes each), probes in analysis/extrap_explain/data/mimic_scaling_probes.txt.
+      Cost: ~6 min pool load (sacct of the 5be7c94f5 jobs) plus an estimated ~30 s per probe (4 fractions x 2 x 1032 reweighted
+      profiles), ~25 min per job: target 0.5 h, limit 2 h, 6 GB.'
+    check: 'Steps 5/6 give the spread at only two N on the 3 hard probes (4000 vs 5000, confounded by the edge-bin defect),
+      hence this read over a factor 8 in N. selftest (Matched): a candidate of the probe''s shape sampled further forward
+      scores D2 < 0.05, another shape above it; on the examples the reweighting removed the d d~ -> ZZZ edge artefact (+1.6
+      -> +0.19).'
+    fixed: Truth ranking only (networks not used); candidates and pools as step 3; NBIN 20, NMIN 10, N_EVAL 1000, subsample
+      seed 0; one seed (D641/D727).
+    control: 'F = 1 against step 3''s compute (the reweighting alone: how many undecided resolve with no new event); the 3
+      hard probes whose base process is known (found at rank 0 in both halves = the measure works); truth noise D2(R1,R2)
+      per F.'
+    seeds: Subsample seed 0; network seed 42 not involved.
+    outcome: 'Reported per probe: beta and N_need, and the count resolved at F = 1. If the spread falls with N (beta > 0 beyond
+      its fit error), stage B is designed: generate N_need events for each probe and its candidates within the spread, costed
+      from the generation probe, submitted under the GPU-budget rule or its cost brought to the main session. If the spread
+      does not fall with N (beta consistent with 0), more events do not sharpen the measure: reported to Joaquin with the
+      figure of spread against N, no generation.'
+    sources: Joaquin D890 'go ahead'; D877 for the measure; spread <- the measured replicate spread (step 3 definition); budget
+      <- CLAUDE.md GPU budget (30 GPU-h).
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
