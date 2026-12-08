@@ -29216,9 +29216,9 @@ entries:
     decision: D905
   owner:
     agent: af24d02309d9023b5
-    state: working
+    state: stopped
     since: '2026-12-08T16:31:17.017000+00:00'
-    state_at: '2026-12-08T21:46:39.296000+00:00'
+    state_at: '2026-12-08T21:50:03.656000+00:00'
     context: 219745
     context_at: '2026-12-08T21:50:08+00:00'
   findings:
