@@ -83044,6 +83044,15 @@ entries:
       43/44 reruns of d4 trial_0667 and d6 trial_1210 (FA-jeanzay-b76dd8d5, -f0eec295, -b132da7c, -ef186324), zero-shot start
       check eval_delta --zero-shot on the three bests (FA-jeanzay-1fd884e2), seed-42 test eval of d4/d6 bests (FA-jeanzay-1c1c8da4);
       step 30 waits on these six.'
+  - at: '2026-12-08T04:46:24+00:00'
+    text: '2026-12-08 ~07:00 CET (owner a435e294dc0d381e4). E22704 acked: start check FA-jeanzay-1fd884e2 passes, eval_delta
+      --zero-shot val_loss_rebuilt 1.5449596/1.5710158/1.6129522 = logged step 0 1.544960/1.571016/1.612952 (d4 trial_0667,
+      d5 trial_0527, d6 trial_1210), masks 1/1 x3 (site logs); seed-42 test eval FA-jeanzay-1c1c8da4 d4 trial_0667 0.43730,
+      d6 trial_1210 0.10444 rebuilt = search bests 0.437/0.104, masks 1/1. E22707: d5 widened search (uuddg_ftLddg_d5_widen)
+      16 trials, 0 failed; best stays trial_0527 0.202586 (lr 0.01268, batch 39; summary.txt), at 0.72 of the widened log-lr
+      window [4.568e-4, 4.568e-2] (sweep config lines 94-95): no edge; mask audit 16/16 trained 1/1 (mask_audit.py JZ login,
+      scratchpad audit_d5w.txt). uuddg_read.py: arm ftLddgvbmsesrch, WIDENED searches read over all observed trials, pairs
+      scrvbmsesrch/ftLddg and ftLvbmsesrch/ftLddg, figure set _ddg (uncommitted: repo-reviewer pillar due, review launched).'
   handoff:
     state: '2026-12-07 ~23:25 CET (owner ad22afd488ffd8b80). (1) Step 31 (step-0 mismatch) CLOSED: masked zero-shot FA-ccin2p3-fd99d5f0
       log:29 masks 1/1, log:210 val_loss_rebuilt 2.4462732 = trial_0956''s logged 2.446273. (2) Masked re-read of the D837
