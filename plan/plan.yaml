@@ -29133,9 +29133,9 @@ entries:
     - 25
   owner:
     agent: a983b2026e13f3a9f
-    state: stopped
+    state: working
     since: '2026-12-07T16:32:25+00:00'
-    state_at: '2026-12-07T16:44:14.714000+00:00'
+    state_at: '2026-12-08T03:07:24.160000+00:00'
     context: 159977
     context_at: '2026-12-07T16:42:49+00:00'
   findings:
@@ -93349,7 +93349,7 @@ entries:
     agent: a27599e81cc2525c4
     state: working
     since: '2026-12-08T02:28:12+00:00'
-    state_at: '2026-12-08T02:52:25.987000+00:00'
+    state_at: '2026-12-08T03:06:53.208000+00:00'
     context: 174656
     context_at: '2026-12-08T03:06:56+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
