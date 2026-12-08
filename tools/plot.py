@@ -35,7 +35,8 @@ kind "box": horizontal box plots of each arm per group, groups top to bottom in 
   xscale, xlim, height, row_in (inches per group row, the plot box grows for it).
 kind "stack": horizontal stacked bars, one bar per group (groups top to bottom, spec "groups" their y tick labels), the
   arms stacked left to right in legend order; records {arm, group (index), y} (y a segment's length, e.g. a share);
-  keys xlabel, xlim, height, row_in (as "box").
+  keys xlabel, xlim, height, row_in (as "box"); "sets" [{label, hatch}] draws two or more bars per group (records
+  carry "set", its index), set i > 0 hatched, each set a legend key (e.g. one measure computed two ways).
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
 kind "panels": one row of panels sharing y, records {panel, arm, x, y, yerr?, xerr?}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel, yscale, ylim, yticks, vlines, xtop {ticks, ticklabels, label} (sharey false)}], legend_spare, panel_loc,
@@ -486,14 +487,22 @@ KINDS["box"] = box
 def stack(ps, spec, recs):
     fig, ax = ps.figure(**({"figsize": (ps.figsize(1, 1, "full")[0], spec["height"])} if spec.get("height") else {}))
     G = spec["groups"]
-    left = np.zeros(len(G))
-    for arm, a in spec["arms"].items():
-        y = np.zeros(len(G))
-        for d in recs:
-            if d["arm"] == arm:
-                y[d["group"]] += d["y"]
-        ax.barh(range(len(G)), y, left=left, height=0.7, color=_style(ps, a)["color"], label=a.get("label"))
-        left += y
+    S = spec.get("sets") or [{}]
+    h = 0.7 / len(S)
+    for k, st in enumerate(S):
+        pos = np.arange(len(G)) - 0.35 + h * (k + 0.5)
+        left = np.zeros(len(G))
+        for arm, a in spec["arms"].items():
+            y = np.zeros(len(G))
+            for d in recs:
+                if d["arm"] == arm and d.get("set", 0) == k:
+                    y[d["group"]] += d["y"]
+            ax.barh(pos, y, left=left, height=h * (0.92 if len(S) > 1 else 1), color=_style(ps, a)["color"], hatch=st.get("hatch"),
+                    **({"edgecolor": "white", "linewidth": 0} if len(S) > 1 else {}),
+                    label=a.get("label") if k == 0 else None)
+            left += y
+    for st in S if len(S) > 1 else ():
+        ax.barh([0], [0], color="white", edgecolor="black", hatch=st.get("hatch"), label=st["label"])
     ax.set_yticks(range(len(G)))
     ax.set_yticklabels(G)
     ax.set_ylim(len(G) - 0.5, -0.5)

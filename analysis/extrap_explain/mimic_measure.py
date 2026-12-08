@@ -704,9 +704,25 @@ def share_spec(ds, arm):
             "process": ARMS[arm][0], "process_loc": "upper right", "row_in": 0.45, "ncol": 1, "legend_pt": "min"}
 
 
+def share_both_spec(arm):
+    """the share figure with the step-3 (plain) and the reweighted measure as two bars per group, the reweighted one
+    hatched (cold read 2026-12-08: two separate files left the version unmarked on the figure)"""
+    sp = [share_spec({g: json.load(open(f)) for g in GROUP_LABEL
+                      for f in [os.path.join(HERE, "data", f"mimic_measure{t}_{g}.json")] if os.path.exists(f)}, arm)
+          for t in ("", "_rw")]
+    recs = [dict(r, set=k) for k, s in enumerate(sp) for r in s["records"]]
+    return dict(sp[0], records=recs, out=f"analysis/extrap_explain/figs/mimic_share_{arm}_both",
+                sets=[{"label": "own events"}, {"label": "at held-out kinematics", "hatch": "///"}])
+
+
 def draw(a):
     ds = {g: json.load(open(f)) for g in GROUP_LABEL
           for f in [os.path.join(HERE, "data", f"mimic_measure{a.tag}_{g}.json")] if os.path.exists(f)}
+    if a.tag == "_rw":
+        for arm in ARMS:
+            sp = os.path.join(HERE, "figs", f"mimic_share_{arm}_both.spec.json")
+            json.dump(share_both_spec(arm), open(sp, "w"), indent=1)
+            subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
     print(json.dumps(summary(ds), indent=1))
     for arm in ARMS:     # one figure per network: the two matches side by side, then the copy question
         sp = os.path.join(HERE, "figs", f"mimic_match_{arm}{a.tag}.spec.json")
