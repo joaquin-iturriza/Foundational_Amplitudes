@@ -42,6 +42,9 @@ kind "panels": one row of panels sharing y, records {panel, arm, x, y, yerr?, xe
   xlabel, ylabel, xscale, yscale; the legend in the first panel; sharey false gives each panel its own y range (and
   y label), legend_each true a legend in every panel naming its own arms; an arm with "step": true is a histogram
   (records x the left bin edges and the last right edge, y repeated there).
+kind "bubble": markers whose area and colour carry two more quantities (e.g. a share and a scanned value), panels
+  stacked one per row, each with the same colour bar; records {panel, x, y, s, c, open, marker?}; keys panels, cbar
+  {label, log, vmin, vmax}, keys [{label, s, open, marker?}] (legend keys of marker area and style); see bubble().
 kind "truepred": true against predicted histograms with the ratio panel (plot_style.true_pred_hist). Records {arm,
   edges, pred, truth}; keys xlabel, xscale, log_ratio, ylabel and ratio_label (for weighted histograms).
 kind "delta" takes "delta", the LaTeX of Delta for another target than |M|^2, and "abs": true for |Delta| on a log x
@@ -560,13 +563,54 @@ def _grow_top(ps, ax, step=0.1):
             return
 
 
+def bubble(ps, spec, recs):
+    """Markers whose area and colour carry two more quantities, panels stacked one per row (each with the same colour
+    bar beside it). Records {panel, x, y, s (area, pt^2), c (colour value; null: grey), open (true: a ring of colour
+    c or grey), marker?}; keys panels [{label}], xlabel, ylabel, xscale, yscale, xlim, ylim, xticks (+ xticklabels),
+    yticks, cbar {label, log, vmin, vmax}; legend keys [{label, s, open, marker?}] drawn grey in the first panel."""
+    import matplotlib as mpl
+    P = spec["panels"]
+    fig, axs = ps.figure(nrows=len(P))
+    axs = np.atleast_1d(axs).ravel()
+    cb = spec.get("cbar") or {}
+    vals = [d["c"] for d in recs if d.get("c") is not None]
+    norm = (mpl.colors.LogNorm if cb.get("log") else mpl.colors.Normalize)(cb.get("vmin", min(vals)), cb.get("vmax", max(vals)))
+    cmap = mpl.colormaps["viridis"]
+    for i, (ax, pn) in enumerate(zip(axs, P)):
+        for d in recs:
+            if d["panel"] != i:
+                continue
+            col = ps.C.grey if d.get("c") is None else cmap(norm(d["c"]))
+            kw = ({"facecolors": "none", "edgecolors": col, "linewidths": 0.8} if d.get("open") else {"color": col, "linewidths": 0})
+            ax.scatter([d["x"]], [d["y"]], s=d["s"], marker=d.get("marker", "o"), zorder=2 + bool(d.get("open")), **kw)   # rings over disks
+        for k in "xy":
+            _axes(ax, spec, k)
+        if spec.get("xticks"):
+            ax.set_xticks(spec["xticks"])
+            ax.xaxis.set_minor_formatter(mpl.ticker.NullFormatter())
+            ax.set_xticklabels(spec.get("xticklabels") or [f"{t:g}" for t in spec["xticks"]])
+        if spec.get("yticks"):
+            ax.set_yticks(spec["yticks"])
+            ax.yaxis.set_minor_formatter(mpl.ticker.NullFormatter())
+            ax.set_yticklabels([f"{t:g}" for t in spec["yticks"]])
+        ps.process_label(ax, pn["label"], loc=spec.get("panel_loc", "upper right"))
+        ps.colorbar(ax, mpl.cm.ScalarMappable(norm=norm, cmap=cmap), cb.get("label", ""))
+    for k in spec.get("keys", []):
+        kw = ({"facecolors": "none", "edgecolors": ps.C.grey, "linewidths": 0.8} if k.get("open") else {"color": ps.C.grey, "linewidths": 0})
+        axs[0].scatter([], [], s=k["s"], marker=k.get("marker", "o"), label=k["label"], **kw)
+    return fig, axs[0], None
+
+
+KINDS["bubble"] = bubble
+
+
 def draw(spec, out=None):
     import plot_style as ps
     ps.use()
     recs = spec["records"]
     if isinstance(recs, str):
         recs = json.load(open(_path(recs)))
-    missing = {d.get("arm") for d in recs} - set(spec["arms"]) - ({None} if spec["kind"] == "diag" else set())
+    missing = {d.get("arm") for d in recs} - set(spec.get("arms", {})) - ({None} if spec["kind"] in ("diag", "bubble") else set())
     assert not missing, f"records of arms the spec does not style: {sorted(missing)}"   # nothing dropped silently
     fig, leg_ax, proc_ax = KINDS[spec["kind"]](ps, spec, recs)
     kw = dict(**({"ncol": spec["ncol"]} if spec.get("ncol") else {}),

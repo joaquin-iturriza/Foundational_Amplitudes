@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""Which batch size wins in the searches that searched it (plan entry hp_defaults; Joaquin 2026-12-08: "how do the BS
+optimizations we sent actually do, can we say anything at the moment?").
+
+Rows: every finished search of data/inventory.json (collect.py) whose search space holds training.batchsize as a set of
+choices (a drive.py search is finished once its driver marked it done; a site search once it holds as many observed
+trials as its dyhpo.n_trials, default 8). Per search: the batch choices offered, the trials observed at each (a
+val_loss_no_reg) and the failed ones (drive.py trials that ended with no loss), the batch of the best trial (lowest
+val_loss_no_reg), its training steps t (one per search, single fidelity) and epochs t * B_eff / D_train, with
+B_eff = min(B, D_train / 2) (the loader's clamp, experiment.py _init_dataloader) and D_train the training events.
+
+Answers: (a) coverage: the share of searches that observed every offered batch at least once; (b) per setting and
+(D_train, t) cell: how often each rank of the offered batches wins (rank 0 = the smallest); (c) batch or epochs: the
+least squares of log10 B* on log10 D_train and log10 t per setting (a fixed number of epochs is B* ~ D_train / t,
+slopes +1 and -1; a fixed batch is slopes 0), 95 % bootstrap over searches. A winner at a fixed rank of a set that
+scales with D_train (B = min(16384, D_train/2) and B/4, B/16, B/64) already gives slope +1 in D_train below 32768
+events, so only t and D_train above 32768 separate the two readings.
+
+    python analysis/hp_defaults/batch_choice.py   ->  data/batch_choice.json, data/batch_choice_spec.json
+    python tools/plot.py analysis/hp_defaults/data/batch_choice_spec.json
+"""
+import json, math, os, re
+from collections import Counter, defaultdict
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+DATA = os.path.join(HERE, "data")
+
+
+def num(x):
+    try:
+        x = float(x)
+        return x if math.isfinite(x) else None
+    except Exception:
+        return None
+
+
+def choices(space):
+    e = next(e for e in space if e.get("name") == "training.batchsize")
+    return sorted({int(float(c)) for c in e["choices"]}) if e.get("choices") else None   # an int_log range has no set
+
+
+def driver(name):
+    f = os.path.join(ROOT, "sweeps_local", name, "driver_state.json")
+    return json.load(open(f)) if os.path.exists(f) else None
+
+
+def family(name):
+    return re.sub(r"_(n|d)\d+.*$", "", name)
+
+
+def rows():
+    inv = json.load(open(os.path.join(DATA, "inventory.json")))
+    out, skipped = [], Counter()
+    for r in inv:
+        if "training.batchsize" not in (r.get("swept") or []):
+            continue
+        ch = choices(r["space"])
+        bof = lambda t: int(float((t.get("hp") or {}).get("training.batchsize")))
+        st = driver(r["sweep"])
+        if st is not None:
+            done = bool(st.get("done_marked"))
+            failed = Counter(bof(t) for t in st["trials"].values()
+                             if num(t.get("val_loss")) is None and (t.get("hp") or {}).get("training.batchsize")
+                             and t.get("finished"))
+        else:
+            done = len(r["trials"]) >= int(((r.get("cfg") or {}).get("dyhpo") or {}).get("n_trials", 8))
+            failed = Counter()
+        real = [t for t in r["trials"] if t.get("val_from") == "val_loss_no_reg" and (t.get("hp") or {}).get("training.batchsize")]
+        why = ("unfinished" if not done else "no trial with a loss" if not real else "batch range, no choice set"
+               if ch is None else "no D_train or steps" if not (r.get("D_total") and r.get("t_steps")) else None)
+        if why:
+            skipped[why] += 1
+            continue
+        D, t = r["D_total"], r["t_steps"]
+        tried = Counter(bof(x) for x in real)
+        best = min(real, key=lambda x: x["val_loss"])
+        Bs = bof(best)
+        beff = lambda B: min(B, D / 2)
+        others = [x["val_loss"] for x in real if bof(x) != Bs]
+        out.append({
+            "sweep": r["sweep"], "family": family(r["sweep"]), "setting": r["setting"], "D_train": D, "t_steps": t,
+            "choices": ch, "tried": {str(b): tried.get(b, 0) for b in ch}, "failed": {str(b): failed.get(b, 0) for b in ch},
+            "n_trials": len(real), "best_batch": Bs, "best_rank": ch.index(Bs),
+            "best_epochs": t * beff(Bs) / D, "epochs": {str(b): t * beff(b) / D for b in ch},
+            "covered": all(tried.get(b, 0) > 0 for b in ch),
+            "smallest_wins": Bs == ch[0], "largest_wins": Bs == ch[-1],
+            # val_loss_no_reg of the best trial at another batch minus the best (HETEROSC losses can be negative)
+            "margin": (min(others) - best["val_loss"]) if others else None,
+        })
+    return out, skipped
+
+
+def fit(p):
+    x = np.array([[1, math.log10(r["D_train"]), math.log10(r["t_steps"])] for r in p])
+    y = np.array([math.log10(r["best_batch"]) for r in p])
+    if len(p) < 5 or len(set(x[:, 2])) < 2:
+        return None
+    coef = np.linalg.lstsq(x, y, rcond=None)[0]
+    rng = np.random.default_rng(0)
+    boot = []
+    for _ in range(1000):
+        i = rng.integers(0, len(p), len(p))
+        if len(set(x[i, 2])) > 1:
+            boot.append(np.linalg.lstsq(x[i], y[i], rcond=None)[0])
+    boot = np.array(boot)
+    return {"coef": [float(c) for c in coef],
+            "ci95": [[float(np.quantile(boot[:, j], q)) for q in (0.025, 0.975)] for j in range(3)]}
+
+
+def summary(R):
+    s = {"n": len(R), "by_setting": {}}
+    for st in sorted({r["setting"] for r in R}):
+        p = [r for r in R if r["setting"] == st]
+        cells = defaultdict(list)
+        for r in p:
+            cells[(r["D_train"], r["t_steps"])].append(r)
+        cell_out = []
+        for (D, t), q in sorted(cells.items()):
+            rk = Counter(r["best_rank"] for r in q)
+            cell_out.append({"D_train": D, "t_steps": t, "n": len(q), "rank_counts": dict(sorted(rk.items())),
+                             "modal_rank_share": rk.most_common(1)[0][1] / len(q), "smallest_share": rk.get(0, 0) / len(q),
+                             "covered_share": sum(r["covered"] for r in q) / len(q),
+                             "best_epochs_median": float(np.median([r["best_epochs"] for r in q]))})
+        ep = [r["best_epochs"] for r in p]
+        s["by_setting"][st] = {
+            "n": len(p), "covered_share": sum(r["covered"] for r in p) / len(p),
+            "smallest_wins_share": sum(r["smallest_wins"] for r in p) / len(p),
+            "largest_wins_share": sum(r["largest_wins"] for r in p) / len(p),
+            "rank_counts": dict(sorted(Counter(r["best_rank"] for r in p).items())),
+            "n_choices": dict(Counter(len(r["choices"]) for r in p)),
+            "trials_median": float(np.median([r["n_trials"] for r in p])),
+            "untried_choice_share": float(np.mean([v == 0 for r in p for v in r["tried"].values()])),
+            "best_epochs_median": float(np.median(ep)), "best_epochs_q16_84": [float(np.quantile(ep, q)) for q in (0.16, 0.84)],
+            "fit_log10B_on_1_log10D_log10t": fit(p), "n_D_over_32768": sum(r["D_train"] > 32768 for r in p),
+            "cells": cell_out,
+        }
+    return s
+
+
+AREA = 260   # marker area (pt^2) of a share of 1
+T_MARK = {16000: "s"}   # 16000-step searches as squares, the rest circles
+SETTING_LABEL = {"scratch": "from scratch", "fine-tune": "fine-tuned"}
+
+
+def spec(R):
+    """Per setting (panel) and (D_train, t) cell, at each offered batch B: a grey ring of area the share of the cell's
+    trials run at B (what B would win if the best trial were any trial) and a disk of area the share of the cell's
+    searches whose best trial ran at B, coloured by the epochs t * B_eff / D_train. Cells of two step counts at one
+    D_train are drawn 0.06 decade apart (the shorter left)."""
+    sets = [st for st in ("scratch", "fine-tune") if any(r["setting"] == st for r in R)]
+    recs = []
+    for i, st in enumerate(sets):
+        cells = defaultdict(list)
+        for r in R:
+            if r["setting"] == st:
+                cells[(r["D_train"], r["t_steps"])].append(r)
+        ts = defaultdict(set)
+        for D, t in cells:
+            ts[D].add(t)
+        for (D, t), q in cells.items():
+            x = D * (10 ** (0.06 * (1 if t == max(ts[D]) else -1)) if len(ts[D]) > 1 else 1)
+            n_tr = sum(sum(r["tried"].values()) for r in q)
+            for b in sorted({b for r in q for b in r["choices"]}):
+                tr = sum(r["tried"].get(str(b), 0) for r in q)
+                won = sum(r["best_batch"] == b for r in q)
+                ep = t * min(b, D / 2) / D
+                m = T_MARK.get(int(t), "o")
+                recs.append({"panel": i, "x": x, "y": b, "s": AREA * tr / n_tr, "c": None, "open": True, "marker": m})
+                if won:
+                    recs.append({"panel": i, "x": x, "y": b, "s": AREA * won / len(q), "c": ep, "marker": m})
+    return {
+        "kind": "bubble", "out": "analysis/hp_defaults/figs/batch_choice",
+        "panels": [{"label": SETTING_LABEL[st]} for st in sets], "records": recs,
+        "xlabel": r"$D_{\rm train}$", "ylabel": r"$B$", "xscale": "log", "yscale": "log",
+        "xlim": [60, 1.6e5], "ylim": [5, 1e6], "panel_loc": "lower right",
+        "cbar": {"label": r"$t\,B/D_{\rm train}$", "log": True},
+        "keys": [{"label": "trial share 1/2", "s": AREA / 2, "open": True},
+                 {"label": "win share 1/2", "s": AREA / 2},
+                 {"label": r"$t=16000$", "s": AREA / 4, "marker": "s"}],
+        "legend": "upper left",
+    }
+
+
+def main():
+    R, skipped = rows()
+    s = summary(R)
+    s["skipped"] = dict(skipped)
+    json.dump({"summary": s, "searches": R}, open(os.path.join(DATA, "batch_choice.json"), "w"), indent=1)
+    print(json.dumps({k: v for k, v in s.items() if k != "by_setting"}))
+    for st, v in s["by_setting"].items():
+        print(st, json.dumps({k: x for k, x in v.items() if k != "cells"}))
+        for c in v["cells"]:
+            print("   ", json.dumps(c))
+    json.dump(spec(R), open(os.path.join(DATA, "batch_choice_spec.json"), "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()
