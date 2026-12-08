@@ -41,3 +41,14 @@ def test_changed_data_same_legend_passes(tmp_path, monkeypatch):
     assert send_check.resend_findings({"files": [f]}, str(tmp_path))      # same legend, same data: a note
     lg.write_text(body + "# data: h2\n")
     assert not send_check.resend_findings({"files": [f]}, str(tmp_path))  # 4 points added
+
+
+def test_resent_unchanged_line_passes(tmp_path, monkeypatch):
+    monkeypatch.setattr(send_check, "SENT_STATE", str(tmp_path / "sent"))
+    f = fig(tmp_path, "corner", "a")
+    lg = tmp_path / "corner.legend.txt"
+    lg.write_text(lg.read_text() + "# data: h1\n")
+    send_check.record_sent([f], str(tmp_path))
+    assert send_check.resend_findings({"files": [f], "caption": "Corner plots."}, str(tmp_path))
+    cap = "Corner plots.\nResent unchanged: asked for yesterday, never seen."
+    assert not send_check.resend_findings({"files": [f], "caption": cap}, str(tmp_path))

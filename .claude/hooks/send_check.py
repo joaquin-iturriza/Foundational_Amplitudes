@@ -669,6 +669,9 @@ def resend_findings(tool_input, cwd):
     except OSError:
         return []
     out = []
+    # a caption line 'Resent unchanged: <why>' (a figure inside a result that carries it) lets an identical resend pass
+    if any(l.lstrip().startswith("Resent unchanged:") for c in _captions(tool_input) for l in c.replace("\\n", "\n").splitlines()):
+        return []
     for p in sent_files(tool_input, (".png",)):
         p = p if os.path.isabs(p) else os.path.join(cwd, p)
         h, d, b = legend_hash(p), data_line(p), os.path.basename(p)
