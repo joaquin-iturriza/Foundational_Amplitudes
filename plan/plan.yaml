@@ -100060,3 +100060,8 @@ entries:
       become somehow harder. Can you guess what she meant by that?
     said_at: 2026-12-08T16:28
     at: '2026-12-08T16:30:15+00:00'
+  owner:
+    agent: a82eac7c7caa64371
+    state: working
+    since: '2026-12-08T16:30:55+00:00'
+    state_at: '2026-12-08T16:30:55+00:00'
