@@ -93648,12 +93648,10 @@ entries:
       complicated and not better'' drops the fitted-line arm this seeds question carried; a narrower question (Z Z seeds 45-49
       for V/B - U and V/B only, 50 runs) is the next owner''s to ask if still wanted'
   owner:
-    agent: a15626168fb0f2e62
-    state: stopped
-    since: '2026-12-07T16:03:13+00:00'
-    state_at: '2026-12-07T18:41:10.836000+00:00'
-    context: 211388
-    context_at: '2026-12-07T18:52:12+00:00'
+    agent: a66673459873d8f46
+    state: working
+    since: '2026-12-08T03:07:34+00:00'
+    state_at: '2026-12-08T03:07:34+00:00'
   setup:
     lines:
     - text: 'Truth only, no model: the quantity read is V/B per event, the pool''s stored one-loop target (last column) over
