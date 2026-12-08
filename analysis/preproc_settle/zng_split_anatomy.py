@@ -136,7 +136,7 @@ def fig():
     cols = {"trial_2268": "vermillion", "trial_2256": "orange", "trial_2403": "blue", "trial_2300": "sky",
             "trial_2319": "green", "trial_2192": "purple"}
     lr = {r["trial"]: r["lr_peak"] for r in json.load(open(OUT)).values()}
-    order = sorted(cols, key=lambda t: -d[t]["val"]["mse_ln"])   # worst to best
+    order = sorted(cols, key=lambda t: lr[t])   # by peak lr: the two high runs sit among the low ones
     arms, recs = {}, []
     for t in order:
         m, e = ("%.3e" % lr[t]).split("e")
@@ -150,7 +150,7 @@ def fig():
     recs += [{"panel": 1, "arm": "calib", "x": x, "y": 10 ** (2 * x)} for x in np.linspace(min(xs), max(xs), 20)]
     ylab = r"$\langle\Delta^2\rangle$, $\Delta=\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$"
     spec = {"kind": "panels", "out": "analysis/preproc_settle/figs/zng_split_anatomy", "records": recs, "arms": arms,
-            "sharey": False, "yscale": "log", "ylabel": ylab, "process": None, "legend_spare": True, "ncols": 1,
+            "sharey": False, "yscale": "log", "ylabel": ylab, "process": None, "legend_panel": 0, "legend": "upper left", "room": True, "legend_pt": "min", "ncols": 1,
             "panels": [{"label": r"$q\bar q\to Zg$",
                         "xlabel": r"$\log_{10}y_{\min}$, $y_{\min}=\min_{i<j}2|p_i\cdot p_j|/\hat s$"},
                        {"label": r"$q\bar q\to Zg$", "ylabel": ylab,
