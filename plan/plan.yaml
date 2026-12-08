@@ -93252,6 +93252,13 @@ entries:
     searched: CLAUDE.md (never touch a cluster by hand; lxplus 2FA is the user's)
     prior: no decision (searched site decisions --project FA); no earlier result (searched docs/results.tex and plan findings)
     blocks: lxplus pruning and any lxplus job
+    blocks_steps: []
+  - ask: 'Scope: reset the lxplus checkout to its latest commit (needs your relogin: ssh -O exit lxplus && ssh -fN lxplus,
+      then site run lxplus FA -- git reset --hard HEAD)?'
+    at: '2026-12-08T04:39:45+00:00'
+    searched: CLAUDE.md (never touch a cluster by hand; lxplus 2FA is the user's)
+    prior: no decision (searched site decisions --project FA); no earlier result (searched docs/results.tex and plan findings)
+    blocks: nothing
     blocks_steps: &id005 []
   owner:
     agent: addb2549e8f369ea6
@@ -93295,7 +93302,7 @@ entries:
     '2': '2026-12-03T16:45:20+00:00'
   ask: 'Scope: reset the lxplus checkout to its latest commit (needs your relogin: ssh -O exit lxplus && ssh -fN lxplus, then
     site run lxplus FA -- git reset --hard HEAD)?'
-  waiting_since: '2026-12-08T04:39:01+00:00'
+  waiting_since: '2026-12-08T04:39:45+00:00'
   searched: CLAUDE.md (never touch a cluster by hand; lxplus 2FA is the user's)
   ask_prior: no decision (searched site decisions --project FA); no earlier result (searched docs/results.tex and plan findings)
   links:
@@ -93350,7 +93357,7 @@ entries:
   - decision: D856
     clause: guardrails
     done: ee84547da
-  blocks: lxplus pruning and any lxplus job
+  blocks: nothing
   blocks_steps: *id005
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
