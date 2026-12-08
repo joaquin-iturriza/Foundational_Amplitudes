@@ -10,7 +10,7 @@ cluster:
   time: 00:18:00
 paths: null
 sweep_name: ltumk_shstd_scrvbmsesrch_uubar_ddbarg_qcdborn_nlo_d6
-n_trials: 8
+n_trials: 16
 dyhpo:
   n_candidates: 2000
   seed: 1836384816
@@ -86,8 +86,8 @@ range_extension:
 search_space:
 - name: training.lr
   type: float_log
-  low: 0.0007749
-  high: 0.0206
+  low: 0.0003995  # widened from 0.0007749
+  high: 0.03995  # widened from 0.0206
 - name: training.batchsize
   type: categorical
   choices:
