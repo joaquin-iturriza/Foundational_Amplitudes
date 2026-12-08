@@ -367,7 +367,8 @@ def bs():
     runs = load()
     os.makedirs(OUT, exist_ok=True)
     Ds, arms_ = [100, 316, 1000, 3162, 10000, 90000], ["scr", "ftT", "ftTL", "ftTLL"]
-    cols = sequence(len(LR_BINS))
+    from matplotlib.colors import to_hex
+    cols = [to_hex(c) for c in sequence(len(LR_BINS))]
     for what, ylab, ysc in (("medln", s.YLAB["med_abs_ln"], "log"), ("objective", VAL, "linear")):
         recs, panels = [], []
         for D in Ds:
