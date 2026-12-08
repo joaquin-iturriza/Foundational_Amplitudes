@@ -84114,6 +84114,13 @@ entries:
       are relabelings, the held outs should truly be held outs'; D834 'Oh, I wrote interpolation twice, I meant interpolations
       and extrapolations that both can read'; finding 2026-12-07 of catalog_case (the box and scatter figures)
     blocks: nothing
+    blocks_steps: []
+  - ask: 'Scope: the catalogue comparison''s pretrainings ran at the small width; redo them at the large width, or let them
+      stand?'
+    at: '2026-12-08T04:39:29+00:00'
+    searched: 'CLAUDE.md, site decisions: none settles the width of these pretrainings'
+    prior: no decision (searched site decisions --project FA); no earlier result (searched docs/results.tex and plan findings)
+    blocks: nothing
     blocks_steps: &id003 []
   owner:
     agent: ac5dcf48dd87bdd90
@@ -87422,14 +87429,11 @@ entries:
       checked_at: '2026-12-04T15:40:52+00:00'
     checked_by: a32c657b92ea01030
     checked_at: '2026-12-04T15:40:52+00:00'
-  ask: 'Scope: for the particle-ID against quantum-number figures, should the two groups taken from Daniel''s split (''relabels'',
-    ''Daniel''s held-out'') stay, or go?'
-  waiting_since: '2026-12-07T16:59:58+00:00'
-  searched: 'site decisions: D488 and D695 set up the comparison with Daniel''s split; D832/D834 interpolation and extrapolation
-    probes both encodings can read; none says whether his groups stay in these figures'
-  ask_prior: D488 'Okay, but remember that in their case "Interpolation" is what we call a relabeling, so it's fine if there
-    are relabelings, the held outs should truly be held outs'; D834 'Oh, I wrote interpolation twice, I meant interpolations
-    and extrapolations that both can read'; finding 2026-12-07 of catalog_case (the box and scatter figures)
+  ask: 'Scope: the catalogue comparison''s pretrainings ran at the small width; redo them at the large width, or let them
+    stand?'
+  waiting_since: '2026-12-08T04:39:29+00:00'
+  searched: 'CLAUDE.md, site decisions: none settles the width of these pretrainings'
+  ask_prior: no decision (searched site decisions --project FA); no earlier result (searched docs/results.tex and plan findings)
   links:
   - decision: D692
     clause: 'catalog_case comparison: the 8-trial DyHPO per cell dropped'
@@ -87591,7 +87595,6 @@ entries:
     done: 2d2d53535
   blocks: nothing
   blocks_steps: *id003
-  checked_until: '2026-12-07T22:16:48+00:00'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
