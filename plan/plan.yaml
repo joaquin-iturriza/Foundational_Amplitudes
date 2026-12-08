@@ -100084,6 +100084,7 @@ entries:
       cited: ln F_g = (4 - N) ln(s_hat / s0) + ln N_c^(L + n_g) - ln IDEN + ln X
       at: '2026-12-08T16:34:24+00:00'
       by: a82eac7c7caa64371
+      checked_at: '2026-12-08T16:37:16+00:00'
     - text: 'Without external gluons X = sum over the process''s kept unitary-gauge tree diagrams of prod_v |g_v|^2 x prod_lines
         (s_hat/|q^2-m^2+i m G|)^w: an incoherent sum of squared coupling-times-denominator products (no numerators, no interference);
         log_X returns logsumexp over diagrams'
@@ -100091,22 +100092,26 @@ entries:
       cited: 'no external gluon:  X = sum_d  prod_v |g_v|^2 * prod_{internal lines e} (s_hat / |q_e^2 - m_e^2 + i m_e G_e|)^w_e'
       at: '2026-12-08T16:34:24+00:00'
       by: a82eac7c7caa64371
+      checked_at: '2026-12-08T16:37:16+00:00'
     - text: With external gluons X = R (F_R's antenna) times the MEAN over diagrams of the same product restricted to lines
         outside R
       src: backups/suprio_requests/2026-12-08_target_fg.py:244
       cited: return logsumexp(terms, axis=0) - math.log(len(terms))
       at: '2026-12-08T16:34:24+00:00'
       by: a82eac7c7caa64371
+      checked_at: '2026-12-08T16:37:16+00:00'
     - text: Propagator weight w = 2 for a boson line, 1 for a fermion line; each line contributes -0.5 w ln(|q^2-m^2|^2+(mG)^2)/s_hat^2
       src: backups/suprio_requests/2026-12-08_target_fg.py:223-224
       cited: w = 2.0 if pdg in BOSONS else 1.0 out -= 0.5 * w * np.log(np.maximum(d2, clip * shat ** 2) / shat ** 2)
       at: '2026-12-08T16:34:24+00:00'
       by: a82eac7c7caa64371
+      checked_at: '2026-12-08T16:37:16+00:00'
     - text: Dimensionful couplings (HHH, HWW, HZZ) enter as |g|^2/s_hat; HZZ |g|^2 = (g_Z m_Z)^2
       src: backups/suprio_requests/2026-12-08_target_fg.py:116
       cited: return 2 * math.log(GZ * MZ), 0, 1
       at: '2026-12-08T16:34:24+00:00'
       by: a82eac7c7caa64371
+      checked_at: '2026-12-08T16:37:16+00:00'
     - text: Suprio's F_R (the reference) is experiment._physics_logF with target_physics_factor, orders, antenna, dim_only,
         iden on, dim_ref shat, s0 = 1, eikonal and hybrid off
       src: backups/suprio_requests/2026-12-08_target_fg.py:255-258
@@ -100116,20 +100121,26 @@ entries:
         False})'
       at: '2026-12-08T16:34:24+00:00'
       by: a82eac7c7caa64371
+      checked_at: '2026-12-08T16:37:16+00:00'
     - text: 'Diagram files read: data/diagrams/dc_<p>.diagrams.json (FG_DIAGRAMS_DIR overrides); on CC they exist for dc_ddx_zzz,
         dc_ddx_zz, dc_ddx_zh, dc_ddx_zzh (site run ls, 2026-12-08)'
       src: backups/suprio_requests/2026-12-08_target_fg.py:58
       cited: DIAGRAMS = os.environ.get("FG_DIAGRAMS_DIR", os.path.join(HERE, "data", "diagrams"))
       at: '2026-12-08T16:35:07+00:00'
       by: a82eac7c7caa64371
+      checked_at: '2026-12-08T16:37:16+00:00'
     - text: Suprio trains on the LLM catalogue's own events (data.require_audit false), not our regenerated dc_ pools
       src: backups/suprio_requests/branch_c/SETUP_C.md:42
       cited: '- data.require_audit false. His audit relabels events with his MadGraph backend; our events are the LLM''s own.'
       at: '2026-12-08T16:34:42+00:00'
       by: a82eac7c7caa64371
+      checked_at: '2026-12-08T16:37:16+00:00'
     - text: 'Our dc_ddx_zzz pool on CC: pp 13 TeV MadEvent, test role only (find_pool role=test hit, role=train None); held
         out in recipes/catalog_daniel_heldout.yaml'
       src: recipes/catalog_daniel_heldout.yaml:70
       cited: '- {name: dc_ddx_zzz,                    sqrts: [13000, 13000], n_train: 100000, n_val: 10000, n_test: 10000}'
       at: '2026-12-08T16:34:24+00:00'
       by: a82eac7c7caa64371
+      checked_at: '2026-12-08T16:37:16+00:00'
+    checked_by: a529dd9e30d5451c7
+    checked_at: '2026-12-08T16:37:16+00:00'
