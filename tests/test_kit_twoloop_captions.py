@@ -1,5 +1,5 @@
 """The two-loop figures' captions (analysis/kit_twoloop/scratch_read.py) carry counts read from the plotted data, never
-typed: a caption once said 20000 u u~ g g test events where the runs scored 10000 (2026-12-07)."""
+typed: a caption once stated the design file's u u~ g g test count where the runs scored 10000 (2026-12-07)."""
 import inspect
 import os
 import re
@@ -28,7 +28,7 @@ def test_caption_states_the_given_count():
     f = {"process": "uugg", "D": 90000, "n_events_per_run": 10000, "seeds": [42, 43, 44], "n_bins": 44,
          "zero": {"scr": 0, "ftT": 1}}
     c = S.caption_delta(f)
-    assert "over the 10000 KIT bulk test events" in c and "30000 entries per arm" in c and "20000" not in c
+    assert "over the 10000 KIT bulk test events" in c and "30000 entries per arm" in c
 
 
 def test_span_tells_the_ends_apart():

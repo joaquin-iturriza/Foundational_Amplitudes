@@ -101,7 +101,7 @@ def test_u2_read_names_every_rerun():
 
 
 def test_u2_read_truth_match_per_event(tmp_path=None):
-    """Replays the 2026-12-08 case: the scratch arm scored 1003 of 20000 u u~ g g truths off (up to x1.7, from its
+    """Replays the 2026-12-08 case: the scratch arm scored 1003 u u~ g g truths off (up to x1.7, from its
     float32 rebuild) with the median |truth| unchanged, which the old median check let through. truth_match refuses it
     on the bulk lines (collect) and the hard lines (collect_hard), and passes truths equal to 1e-13. Synthetic data."""
     import contextlib, io, json, tempfile
@@ -111,8 +111,9 @@ def test_u2_read_truth_match_per_event(tmp_path=None):
     import u2_read
     tmp = str(tmp_path or tempfile.mkdtemp())
     rng = np.random.default_rng(0)
-    t = rng.standard_normal(20000) * np.exp(rng.standard_normal(20000))
-    row = rng.permutation(20000)
+    n = 16000   # synthetic; the site case's count is KIT's (D903)
+    t = rng.standard_normal(n) * np.exp(rng.standard_normal(n))
+    row = rng.permutation(n)
     off = t.copy()
     near = np.argsort(np.abs(t))[:1003]          # the events nearest a zero, as in the site case
     off[near] *= 1 + 0.7 * rng.random(1003)
@@ -121,7 +122,7 @@ def test_u2_read_truth_match_per_event(tmp_path=None):
         d = os.path.join(tmp, k)
         os.makedirs(d)
         np.savez(os.path.join(d, "preds_test.npz"), raw_truth=truth[row], raw_pred=truth[row], pool_row=row)
-        json.dump([["soft_x_1e-2", 12000], ["coll_y_1e-2", 8000]], open(os.path.join(d, "kit_hard_blocks.json"), "w"))
+        json.dump([["soft_x_1e-2", 9600], ["coll_y_1e-2", 6400]], open(os.path.join(d, "kit_hard_blocks.json"), "w"))
         dirs[k] = d
     assert abs(np.median(np.abs(off)) / np.median(np.abs(t)) - 1) < 1e-4    # the old check passed it
 
@@ -137,7 +138,7 @@ def test_u2_read_truth_match_per_event(tmp_path=None):
         try:
             u2_read.truth_match(c, b, tag)
         except AssertionError as e:
-            assert "1003 of 20000" in str(e), e
+            assert "1003 of %d" % n in str(e), e
         else:
             raise AssertionError(f"{tag}: 1003 events off went through")
         try:

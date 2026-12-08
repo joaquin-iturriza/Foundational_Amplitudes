@@ -52,7 +52,7 @@ sys.path.insert(0, ROOT)
 N_EVAL, NBIN, NMIN = 1000, 20, 10
 SEED = 0
 ARMS = {"v4_qn": ("quantum numbers", "blue", "o"), "v4_pid": ("PDG ids", "orange", "s")}
-GROUP_LABEL = {"interp": "Daniel's relabels", "dan_new": "Daniel's new processes", "legs": "more legs",
+GROUP_LABEL = {"interp": "flavour swaps", "dan_new": "new final states", "legs": "more legs",
                "loop": "one loop", "hard": "hard regions", "newcomb": "new combinations"}
 
 
@@ -543,7 +543,39 @@ def scaling_read(a):
         json.dump({"parts": sorted(parts), "probes": {k: v for d in parts.values() for k, v in d["probes"].items()}},
                   open(dst, "w"))
     d = json.load(open(dst))
-    print(json.dumps(scaling_summary(d["probes"]), indent=1))
+    summ = scaling_summary(d["probes"])
+    print(json.dumps(summ, indent=1))
+    sp = os.path.join(HERE, "figs", "mimic_scaling_spread.spec.json")
+    json.dump(scaling_spec(d["probes"], summ), open(sp, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
+
+
+def scaling_spec(probes, summ):
+    """D890 stage A as a figure: per event fraction F the median over the fitted probes (bars: quartiles) of the
+    truth's half-to-half spread of D2 and of the noise D2(R1, R2), against the median events per probe half; the
+    median beta as N^-beta through the F = 1 median; the median gap of compute's ranking as the line the spread must
+    fall under"""
+    ok = [probes[p] for p in summ["per_probe"]]
+    recs = []
+    for F in sorted(ok[0]["F"], key=float):
+        n = float(np.median([r["F"][F]["n_fit_half"] for r in ok]))
+        for arm, key in (("spread", "resolution"), ("noise", "noise")):
+            v = np.array([r["F"][F][key] for r in ok])
+            q1, m, q3 = np.percentile(v[np.isfinite(v)], [25, 50, 75])
+            recs.append({"arm": arm, "x": n, "y": float(m), "yerr": [float(m - q1), float(q3 - m)]})
+    b = summ["median_beta"]
+    x1, y1 = max((r["x"], r["y"]) for r in recs if r["arm"] == "spread")
+    recs += [{"arm": "fit", "x": x, "y": y1 * (x / x1) ** -b} for x in (x1 / 8, x1 * 16)]
+    gap = float(np.median([r["compute"]["gap"] for r in ok if "compute" in r]))
+    recs += [{"arm": "gap", "x": x, "y": gap} for x in (x1 / 8, x1 * 16)]
+    return {"kind": "metric", "out": "analysis/extrap_explain/figs/mimic_scaling_spread", "records": recs,
+            "xscale": "log", "yscale": "log", "xlabel": r"$N_{\rm half}$", "ylabel": r"$D^2$",
+            "legend": "upper right",
+            "arms": {"noise": {"label": r"$D^2(\mathrm{true}_1, \mathrm{true}_2)$", "color": "grey", "marker": "s"},
+                     "spread": {"label": r"$\sigma_{D^2}$", "color": "blue", "marker": "o"},
+                     "fit": {"label": r"$\propto N_{\rm half}^{-%.2f}$" % b, "color": "blue", "marker": None,
+                             "line": ":"},
+                     "gap": {"label": r"$\Delta D^2$", "color": "vermillion", "marker": None, "line": "--"}}}
 
 
 def scaling_summary(probes):
@@ -672,9 +704,29 @@ def share_spec(ds, arm):
             "process": ARMS[arm][0], "process_loc": "upper right", "row_in": 0.45, "ncol": 1, "legend_pt": "min"}
 
 
+def share_both_spec():
+    """the share figure, both networks side by side, the step-3 (plain) and the reweighted measure as two bars per
+    group, the reweighted one hatched (main session 2026-12-08: one figure, physics names for groups and bars)"""
+    ds = {t: {g: json.load(open(f)) for g in GROUP_LABEL
+              for f in [os.path.join(HERE, "data", f"mimic_measure{t}_{g}.json")] if os.path.exists(f)}
+          for t in ("", "_rw")}
+    recs = [dict(r, set=k, panel=i) for i, arm in enumerate(ARMS) for k, t in enumerate(("", "_rw"))
+            for r in share_spec(ds[t], arm)["records"]]
+    sp = share_spec(ds[""], next(iter(ARMS)))
+    sp.pop("process")
+    return dict(sp, records=recs, out="analysis/extrap_explain/figs/mimic_share_both",
+                panels=[{"label": ARMS[a][0]} for a in ARMS],
+                sets=[{"label": "pretraining as generated"},
+                      {"label": "pretraining reweighted\nto held-out kinematics", "hatch": "///"}])
+
+
 def draw(a):
     ds = {g: json.load(open(f)) for g in GROUP_LABEL
           for f in [os.path.join(HERE, "data", f"mimic_measure{a.tag}_{g}.json")] if os.path.exists(f)}
+    if a.tag == "_rw":
+        sp = os.path.join(HERE, "figs", "mimic_share_both.spec.json")
+        json.dump(share_both_spec(), open(sp, "w"), indent=1)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
     print(json.dumps(summary(ds), indent=1))
     for arm in ARMS:     # one figure per network: the two matches side by side, then the copy question
         sp = os.path.join(HERE, "figs", f"mimic_match_{arm}{a.tag}.spec.json")

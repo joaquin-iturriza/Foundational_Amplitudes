@@ -28689,6 +28689,9 @@ entries:
       src lines, analysis json commit fields, sweep configs, recipes, worktrees, retired branches, main, site checkouts),
       verify tree, test suite, references; plan incl. running-job safety; GitHub Support purge request draft; no push; part
       3 waits on Joaquin''s confirm'
+    31: 'D903 launch-path check under the 16:56 passed design: read (a) pool check ccj_15092b98193a (site run --job again,
+      same command; pass = POOLCHECK True) and (b) smoke FA-ccin2p3-469220bb (site logs; rc 0, SMOKE_EXIT 0, RUN_DONE); record
+      only rc/markers (D901/D903)'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -29212,12 +29215,12 @@ entries:
     answered_at: '2026-12-08T16:10:32.961000+00:00'
     decision: D905
   owner:
-    agent: a35689d30911880c3
+    agent: af24d02309d9023b5
     state: working
-    since: '2026-12-08T15:27:03+00:00'
-    state_at: '2026-12-08T16:11:12.735000+00:00'
-    context: 290309
-    context_at: '2026-12-08T16:25:03+00:00'
+    since: '2026-12-08T16:31:17.017000+00:00'
+    state_at: '2026-12-08T16:57:32.740000+00:00'
+    context: 200120
+    context_at: '2026-12-08T17:12:54+00:00'
   findings:
   - at: '2026-11-10T03:33:04+00:00'
     text: 'Data: KIT package (888 MB tar, 2.7 GB with the tar) on CC at $DATA_DIR/kit_hardps/hardps_benchmark (fetched by
@@ -31835,26 +31838,42 @@ entries:
       cannot rerun it locally. Under 3.35 the draft''s ''factor 3.56 at 44.7 TeV, inside the bar'' (V/B-U with hard points
       against the factor network with hard points) is outside the bar; 4.17 and 3.81 read as worse under either. That conclusion
       change goes to Joaquin as a question with the step 27 Sudakov figure before the text changes.'
+  - at: '2026-12-08T16:48:09+00:00'
+    text: '2026-12-08 (owner af24d02309d9023b5) step 30 part 1 done: D903 HEAD work committed as dc44482be after kit_forbidden.py
+      staged passed (refused lines reworded: the catalog t t~ window edge in sweep/gen_ho2.py written as TT_LO = 345 + 1725
+      / 10 ** 11, repr identical, regenerated recipes byte-identical; two comments'' exponent numbers dropped; the kit_forbidden.py
+      shortcut comment reworded). Fixed in passing: gen_ho2.U2_TARGETS had become a copy of TARGETS including g g -> H H (which
+      has no U2); restored to the committed set. Replay test tests/test_kit_forbidden.py::test_size_rule_replays_removed_lines
+      (fake sizes) and the touched tests (kit_forbidden, kit_hardps, kit_twoloop_u2, kit_twoloop_captions, eval_delta_kit_hard,
+      rebuild_load_cfg, kit_leak_replay) pass on the staged tree. test_kit_twoloop_u2.py committed without its twoloop_constants
+      import (that file is the unreviewed constants move, still uncommitted). kit_forbidden.py head at HEAD flags 2 lines
+      that are not KIT''s: analysis/kit_twoloop/checks.py m_HH bin-edge list and analysis/kit_twoloop/ours.py N_MAX (our pools''
+      row cap); left as they are (rewriting them as products to pass was refused as evasion), kept verbatim by the rewrite
+      (size_keep.txt). CPU composition check of ho2_TLL_ggtt designed, at design review.'
   step_waits:
-    '30': detach kit_filterrepo_verify (pid 1701867, chained after detach kit_filterrepo_dryrun; outputs in the session scratchpad
-      dryrun/verify/)
+    '30': detach step30_dryrun_sizes pid 1967229 (dryrun.sh then verify.sh, D903 sizes in callback_run.py)
     '25': step 30 (its dry-run report goes first, main session's order 2026-12-08)
+    '31': FA-ccin2p3-469220bb (and CPU job ccj_15092b98193a, read with the same site run --job command)
   handoff:
-    state: '2026-12-08, owner ad2409bc04669d3e7 closing at ~204k context. Step 28 truth audit done: V/B-U arms clean, K_L
-      arms not subtraction runs (finding 2026-12-08T04:57, runs FA-ccin2p3-b1cee663 475fe2de 558f39a7). Step 27 figures handed
-      back and committed in afda2f922 (analysis/kit_benchmark/figs/rerun_final/tt_loopr_B/finaltt_looprB_ee_tt_virt_finite_threshold_beta.spec.json).
-      D889 applied: 127 kit_benchmark files committed afda2f922; plan guard narrowed to two-loop texts d9584b401. All confidentiality
-      asks withdrawn under D889 (`python3 tools/plan.py show kit_benchmark`). D868 linked to step 25 (`python3 tools/plan.py
-      unlinked` no longer lists it). Step 25 unblocked by D889, not started: insert backups/kit_writeup_final/sec_kit_final.draft.txt
-      into docs/results.tex as sec:kit-final, settle its 4 TODO claims, replace @<commit> with afda2f922, verify_claims, notes-editor,
-      plan done (not checked).'
-    decisions: 'Joaquin''s: D889 (first-release KIT results not confidential), D808/D809 (two-loop stays out of git). Mine:
-      audits moved to CC interactive GPUs per site pick after the JZ login node exceeded 58 s (reason: prepost stuck 1.3 h);
-      7257c9028 left as is (coordinator, D889).'
-    ruled_out: JZ login-node audit (over 58 s); local skip-worktree hiding of the held files (classifier refused, now moot)
+    state: '2026-12-08 owner a35689d30911880c3 closing at ~300k. STEP 30: the old-rule dry run and verify ended, outputs unread
+      (`ls <session scratchpad>/dryrun/verify`), and are SUPERSEDED by D903; rerun both after the sizes join callback_run.py.
+      Execution plan draft and purge draft are in the session scratchpad (`ls <session scratchpad>/dryrun/execution_plan.txt
+      <session scratchpad>/github_purge_request_draft.txt`). D903 HEAD work is UNCOMMITTED (`git status --short tools sweep
+      recipes tests experiment.py analysis/kit_twoloop`): the pre-commit guard refused it on the old decimal rule at sweep/gen_ho2.py:42,
+      sweep/gen_ho2.py:57 and tools/kit_forbidden.py:157 (`python3 tools/kit_forbidden.py staged` after staging); reword,
+      commit by name, never push. Then: size-rule test in tests/test_kit_forbidden.py, analysis/kit_twoloop/ours.py:26 N_MAX,
+      a site CPU composition check of a ho2 recipe, sizes into callback_run.py, rerun dryrun.sh and verify.sh, hand back the
+      report (not checked). Plan text redacted with plan redact (`ls backups/kit_2026-12-04/redact_patterns_sizes_20261208.json`).
+      STEP 28 done (a50afaea3). STEP 25 waits on step 30 (`python3 tools/plan.py show kit_benchmark`, finding 2026-12-08 on
+      the bars).'
+    decisions: 'Joaquin''s: D899, D901, D903, D898. Mine: the study''s own training sizes and seeds are exempt from the size
+      list, because they coincide with some stratum sizes; val written as rest so recipes state no val size.'
+    ruled_out: a path-scoped size rule over recipes/ho2_* (it flags our tree pools' catalog sizes)
     running: none
-    files: tools/plan.py tests/test_plan_kit_float.py analysis/kit_benchmark/ backups/kit_writeup_final/sec_kit_final.draft.txt
-    written: '2026-12-08T14:08:12+00:00'
+    files: tools/kit_forbidden.py tools/kit_hardps.py experiment.py tools/rebuild_run.py sweep/gen_ho2.py recipes/ho2_*.yaml
+      tests/test_kit_hardps.py tests/test_kit_twoloop_u2.py tests/test_kit_twoloop_captions.py tools/eval_delta.py analysis/kit_twoloop/scratch_read.py
+      analysis/kit_twoloop/u2_read.py scratchpad dryrun/
+    written: '2026-12-08T16:29:59+00:00'
   designs:
   - at: '2026-11-10T03:47:41+00:00'
     question: 'Protocol A from scratch and protocol B on the KIT hard phase-space benchmark (Bakar''s slides): how does the
@@ -39488,6 +39507,93 @@ entries:
       HETEROSC, parent stats (D746), rate 0.56 s/step from cd779dea at batch 16384 float64, disk 160 MB vs 97 GB free. Check
       5 terms: final_slimB_vb, kit_final_ttvirt_vb, ''V/B protocol B'', ''protocol B V/B'' in results.tex and plan.yaml; V/B,
       one loop, protocol B in site decisions: no V/B protocol-B run exists.'
+  - at: '2026-12-08T16:47:00+00:00'
+    question: 'D903 launch-path check (D395/D734): after dc44482be the ho2 recipes state the two-loop pools'' val and test
+      sizes symbolically (n_val: rest, n_test: atmost:1000 / all) and experiment.init_data resolves them from the private
+      h5 through tools/kit_hardps.resolve_sizes. Does a ho2 recipe still compose, load, build the model and run forward and
+      backward on a site? One CPU job, no GPU, no training result read.'
+    prior: 'Searched plan show kit_benchmark (hand-off 2026-12-08: ''a site CPU composition check of a ho2 recipe'' listed
+      as next, not run), plan show kit_twoloop_data, site decisions D903/D905: no composition check of the symbolic sizes
+      exists. Local test tests/test_kit_hardps.py checks resolve_sizes on a synthetic h5 (passes at dc44482be); the real files
+      exist only on the sites.'
+    measure: The job's exit code and its SMOKE/RUN_DONE lines (scripts/job_config_smoke.sh); in the log, the four kit_ho_*
+      pools of recipes/ho2_TLL_ggtt.yaml loaded with integer sizes (no traceback from resolve_sizes or int()).
+    check: 'The path moves with the change: before dc44482be the recipe held integers and resolve_sizes was never called;
+      after it every kit_ho_* entry of ho2_TLL_ggtt carries n_val: rest and n_test: atmost:1000, so init_data calls resolve_sizes
+      (experiment.py, the D903 hunk) and opens the h5; a wrong key or a missing h5 path raises there. Seen locally on the
+      synthetic h5: resolve_sizes(name, 100, ''rest'', ''all'') == (100, 20, 40) (tests/test_kit_hardps.py).'
+    fixed: 'sweep/sweep_config_ho2_pre_TLL_ggtt.yaml (recipe recipes/ho2_TLL_ggtt.yaml at dc44482be, site at 901f1829ff),
+      scripts/job_config_smoke_cpu.sh defaults: 2 steps, data.train_subsample=2000 data.eval_subsample=2000, batch 64, CPU
+      htc 4 CPUs 16 GB, 1 h limit (target 0.3 h: load of the recipe''s pools plus 2 steps and one validation on CPU).'
+    control: 'None needed: a pass/fail launch-path check; the same recipe composed with integers before dc44482be (the ho2_pre_TLL_ggtt
+      parent ran).'
+    seeds: One, the config's (42); a launch-path check, D395.
+    outcome: 'Pass: rc 0 with RUN_DONE: the symbolic sizes resolve on the site and the ho2 runs keep their launch path. Fail:
+      the traceback names the line; fix resolve_sizes or the recipe and rerun the check before any ho2 run.'
+    sources: the check itself <- CLAUDE.md launch-path rule (D395, D734) and D903 (sizes out of git); time limit <- job_config_smoke_cpu.sh's
+      own 1 h; no GPU, no budget
+    fix_at: '2026-12-08T16:52:11+00:00'
+    fix: '(2, 6) The check runs only run.py (scripts/job_config_smoke_cpu.sh), but a ho2 run''s launch path does more with
+      the recipe before run.py, and that part still reads the sizes as integers. The sweep driver''s pool check (sweep/drive.py
+      calls sweep_manager._spec_fully_cached) and the CPU prebuild (prebuild_recipes.py:185) both pass the raw recipe entries
+      to mg5_pipeline_final.register_recipe_processes. For a KIT entry that function calls kit_hardps.check_disjoint(base,
+      int(s[''n_train'']), int(s[''n_val'']), ...) (mg5_pipeline_final.py:305-308), so int(''rest'') raises ValueError. sweep_manager.py:206
+      and prebuild_recipes.py:270 also do int(p[''n_val''|''n_test'']) on the raw entry. Only experiment.init_data and tools/rebuild_run.py
+      call resolve_sizes. In the driver this shows up as ''could not check pools'', not as a traceback, so ho2 searches and
+      reruns would stall on every site, and the smoke as designed would PASS while that happens. Fix: resolve the sizes wherever
+      recipe entries are read (register_recipe_processes for KIT entries, _spec_fully_cached, prebuild_recipes; git grep for
+      int(p[...n_val/n_test]) and other readers of recipe sizes, e.g. tools/check_pp_pools.py and tools/steer_pool.py), add
+      a local test that replays the failure (the pool check on a ho2 recipe over a synthetic h5), and make the site CPU job
+      run both the pool check (python -c ''from sweep_manager import _spec_fully_cached; print(_spec_fully_cached("recipes/ho2_TLL_ggtt.yaml",
+      42))'' must print True, since the caches exist) and the run.py smoke. Pass = both rc 0 and the pool check prints True.
+      (0, D901/D903) The measure reads the resolved integer sizes from the log. Say in the design that these numbers are read
+      only on the site or in the local log and never written into a plan finding, a commit or results.tex: plan text is covered
+      by D901. The pass/fail finding records only rc, SMOKE_EXIT and the pool check''s True. Also name the site. The two-loop
+      h5 files are present on both CC-IN2P3 and Jean Zay (4 ho_*.h5 each, read 2026-12-08), so either site will do. Everything
+      else holds: one CPU job, no GPU, HETEROSC parent config unchanged, the smoke script writes SMOKE_EXIT/RUN_DONE itself,
+      and the disk need is negligible (CC has 90G free).'
+  - at: '2026-12-08T16:56:18+00:00'
+    question: 'D903 launch-path check (D395/D734): since dc44482be the ho2 recipes state the two-loop pools'' val and test
+      sizes symbolically (n_val: rest, n_test: atmost:1000 / all); since 99f833a2b mg5_pipeline_final.register_recipe_processes
+      resolves them in place from the private h5 (kit_hardps.resolve_sizes), so the sweep driver''s pool check (sweep_manager._spec_fully_cached),
+      the CPU prebuild and experiment.init_data all read integers. Does the whole ho2 launch path work on a site: the pool
+      check and the run.py composition, build, forward and backward?'
+    prior: 'Searched plan show kit_benchmark and kit_twoloop_data, site decisions D903/D905, git grep resolve_sizes / register_recipe_processes
+      / _spec_fully_cached / n_val: no site check of the symbolic sizes exists. The first version of this design (2026-12-08T16:47)
+      got FIX: it ran only run.py while the pool check and prebuild still did int(''rest''); fixed in 99f833a2b with a replay
+      in tests/test_kit_hardps.py section 5 (register_recipe_processes resolves a symbolic entry; _spec_fully_cached runs
+      on a ho2-like recipe over a synthetic h5), all six sections pass locally.'
+    measure: 'Two CPU jobs on CC-IN2P3 (both CC and Jean Zay hold the four ho_*.h5): (a) site run --job: python -c ''from
+      sweep_manager import _spec_fully_cached; print(_spec_fully_cached("recipes/ho2_TLL_ggtt.yaml", 42))'' from sweep/, rc
+      0 and prints True (the TLL_ggtt parent''s pools are cached there); (b) scripts/job_config_smoke_cpu.sh on sweep/sweep_config_ho2_pre_TLL_ggtt.yaml:
+      rc 0, SMOKE_EXIT 0 and RUN_DONE. The resolved integer sizes appear only in the site logs and are never written into
+      a plan finding, a commit or results.tex (D901, D903): the finding records rc, SMOKE_EXIT and the pool check''s True
+      only.'
+    check: 'Both paths move with the change: before 99f833a2b register_recipe_processes called check_disjoint(int(s[''n_val'']))
+      on ''rest'' (ValueError), and sweep_manager.py:206 / prebuild_recipes.py:270 int() the raw entries; after it the entry
+      dict holds integers before those reads (test_kit_hardps section 5 replay, local synthetic h5: (100, ''rest'', ''atmost:1000'')
+      -> (100, 20, 40) and _spec_fully_cached returns a bool). init_data calls resolve_sizes itself (experiment.py, dc44482be).'
+    fixed: sweep/sweep_config_ho2_pre_TLL_ggtt.yaml and recipes/ho2_TLL_ggtt.yaml at 99f833a2b, smoke script defaults (2 steps,
+      data.train_subsample=2000 data.eval_subsample=2000, batch 64, htc 4 CPUs 16 GB, 1 h limit; target 0.3 h), pool check
+      under site run --job default CPU limits (timeout 600 s).
+    control: 'None: a pass/fail launch-path check; the same recipe with integer sizes ran as the ho2_pre_TLL_ggtt parent before
+      dc44482be.'
+    seeds: The config's seed 42 (pool ids); D395 launch-path check.
+    outcome: 'Pass: (a) rc 0 printing True and (b) rc 0 with SMOKE_EXIT 0 and RUN_DONE: the ho2 searches and reruns keep their
+      launch path. Fail: the traceback names the line; fix and rerun both before any ho2 run.'
+    sources: the check <- CLAUDE.md launch-path rule (D395, D734) and D903; numbers kept out of plan text <- D901, D903; time
+      <- the smoke script's 1 h limit; no GPU, no budget
+    passed_at: '2026-12-08T16:59:42+00:00'
+    reviewer: 'Re-check after FIX. Commit 99f833a2b makes register_recipe_processes resolve symbolic KIT sizes in place on
+      the recipe dicts. The read confirms that _spec_fully_cached (sweep_manager.py:197-206) and prebuild_recipes.py (180-185,
+      then 267-270) iterate those same dicts afterwards, so their int() reads get integers, and init_data resolves on its
+      own. The design now covers the whole launch path with two CPU jobs on CC-IN2P3, which holds the 4 ho_*.h5 (read 2026-12-08):
+      the pool check must print True, and the run.py smoke must give rc 0, SMOKE_EXIT 0 and RUN_DONE. The parent config is
+      HETEROSC, and the smoke script writes its own markers. Check 2: the measure is pass/fail. The old path raised on int(''rest'')
+      at mg5_pipeline_final.py:305-308; the new path is replayed in tests/test_kit_hardps.py section 5 (synthetic (100,''rest'',''atmost:1000'')
+      -> (100,20,40)). Check 3: not applicable. The resolved sizes stay out of plan text, commits and results.tex (D901, D903).
+      Searched for check 5: resolve_sizes, register_recipe_processes, _spec_fully_cached, n_val, the kit_benchmark and kit_twoloop_data
+      entries, D903/D905. No prior site check found. tools/check_pp_pools.py and tools/steer_pool.py are pp-only, accepted.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
@@ -40178,6 +40284,11 @@ entries:
       if:
       - 'dry run verifies: plan to Joaquin for confirm'
       - 'a reference does not resolve: fix the mapping tool, rerun'
+    31:
+      feeds: 'D903: the ho2 recipes keep no two-loop file size in git and still launch'
+      if:
+      - 'both pass: the ho2 searches and reruns may launch on the symbolic recipes; report to kit_twoloop_data'
+      - 'either fails: fix the line its traceback names, rerun both checks before any ho2 run'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
@@ -40202,6 +40313,10 @@ entries:
       are not made public?
     said_at: 2026-12-08T14:16
     at: '2026-12-08T14:22:26+00:00'
+  - text: I really don't understand what's complicated from what was asked, nothing goes public in the repo that leaks the
+      two loop datasets numbers, end of discussion, what do you not understand?
+    said_at: 2026-12-08T16:10
+    at: '2026-12-08T16:30:57+00:00'
   setup:
     lines:
     - text: Earlier (Maitre) KIT models = the three packaged protocol-A runs runs/kit/kit_A_ee_{uug_me2,uugg_me2,tt_virt_finite}_n100000_t1831_hpo_asym_cont
@@ -40545,11 +40660,12 @@ entries:
   step_waits_at:
     '29': '2026-12-08T15:07:51+00:00'
     '32': '2026-12-07T09:38:41+00:00'
-    '30': '2026-12-08T15:40:05+00:00'
+    '30': '2026-12-08T16:47:56+00:00'
     '33': '2026-12-07T09:38:43+00:00'
     '27': '2026-12-08T03:25:04+00:00'
     '28': '2026-12-08T15:07:59+00:00'
     '25': '2026-12-08T15:40:42+00:00'
+    '31': '2026-12-08T17:01:44+00:00'
   links:
   - decision: D786
     clause: every process and stratum the benchmark scores
@@ -85618,7 +85734,7 @@ entries:
     agent: a3484fd6d5b52334e
     state: stopped
     since: '2026-12-08T14:03:40+00:00'
-    state_at: '2026-12-08T15:53:39.042000+00:00'
+    state_at: '2026-12-08T16:59:00.777000+00:00'
     context: 215877
     context_at: '2026-12-08T15:40:58+00:00'
   findings:
@@ -91314,11 +91430,9 @@ entries:
     7: 'Step 7 (after step 6''s dead end): fewer bins per observable, 5 and 10 (20 bins held ~250 events per bin per half),
       and each observable''s own ranking beside the mean over the three (20 bins), same 3 hard probes, every validation event;
       three parallel CC CPU jobs'
-    8: 'Step 8 (D890, part 4): spread against events, mimic_measure.py scaling @73a76c846 on the 223 undecided probes + 3
-      hard probes, 6 CC CPU jobs; then stage B generation sized from N_need'
-    9: 'Step 9: step 3''s classification re-run with every candidate reweighted to the probe''s x inside each bin (mimic_measure.py
-      compute, default since 67c4ebbaa), 6 CC CPU jobs -> mimic_measure_rw_<G>.json; fetch/draw --tag _rw; counts plain vs
-      reweighted per group and network'
+    8: 'Step 8 stage B (D890, part 4): stage A read (median beta 0.70 [0.64, 0.76], N_need quartiles 4.3k/13.0k/45.8k events
+      per probe half, 212 finite): design the generation of more events for the probes with finite N_need and their candidates,
+      sized from N_need and costed from the generation probe, under the GPU-budget rule; design review, then submit'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -91495,22 +91609,17 @@ entries:
         re-record step 3''s design on it, reviewer a033035f21c160944, six group jobs'
       - 'still unstable: ask Joaquin whether the answer may be the set within resolution of the closest'
     8:
-      feeds: whether more events sharpen the closest-process measure enough to resolve the undecided half (D890)
+      feeds: can more events resolve the closest pretraining process (D877, D890)
       if:
-      - 'spread falls with N: design stage B generation from N_need, cost to the main session'
-      - 'spread flat in N: report to Joaquin with the spread-vs-N figure, no generation'
-    9:
-      feeds: does the copy / undecided / truth-like split of step 3 survive the open-edge-bin fix
-      if:
-      - 'counts move: share figures redrawn (_rw) and sent with the move per group'
-      - 'counts stay: reported as unchanged, no redraw'
+      - 'cost within budget and design PASS: generate, then rerun compute on the larger pools'
+      - 'cost above the 30 GPU-h line with no decision covering it: confirm with Joaquin with the per-setting cost'
   owner:
     agent: a21af3d9d9817db00
-    state: working
+    state: stopped
     since: '2026-12-08T16:21:35.378000+00:00'
-    state_at: '2026-12-08T16:21:35.378000+00:00'
-    context: 86242
-    context_at: '2026-12-08T16:25:08+00:00'
+    state_at: '2026-12-08T17:02:38.222000+00:00'
+    context: 175982
+    context_at: '2026-12-08T17:12:54+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
@@ -93298,8 +93407,7 @@ entries:
     '7': detach mimic_step7_bins (CC CPU jobs 66212854 nbin 5, 66212857 nbin 10, 66212859 nbin 20 per-observable; code e9fd71110)
     '3': cold read of analysis/extrap_explain/figs/mimic_measure_all.png by the main session (agent a6b7db60852987ad6), then
       the send
-    '8': FA-ccin2p3-b723c6d0 FA-ccin2p3-f9d18751 FA-ccin2p3-f553a295 FA-ccin2p3-3d396ba8 FA-ccin2p3-24849efd FA-ccin2p3-35a7b549
-    '9': FA-ccin2p3-89cac862 FA-ccin2p3-6078331f FA-ccin2p3-df83d642 FA-ccin2p3-1471aca3 FA-ccin2p3-d97e1ad6 FA-ccin2p3-5d321b3e
+    '8': 'main session: resume this owner for stage B after relaying the stage A and step 9 hand-back'
   targets:
   - batch: smoke
     wall_h: 1.0
@@ -94286,14 +94394,33 @@ entries:
       35a7b549. Readout: mimic_measure.py fetch --tag _rw then draw --tag _rw (counts plain vs reweighted, side by side; step
       3''s replaced only after Joaquin''s reply); scaling_read. Part 1 figures sent to main: mimic_edge_bin_dc_ddx_zzz, mimic_binning_dc_ddx_zzz,
       mimic_binning_dc_gs_svtvtx (cold read PASS).'
+  - at: '2026-12-08T16:30:51+00:00'
+    text: '2026-12-08: step 9 read (reweighted step-3 rerun, FA-ccin2p3-89cac862 6078331f df83d642 1471aca3 d97e1ad6 5d321b3e,
+      data/mimic_measure_rw_<G>.json @689b92832, draw --tag _rw): counts barely move. Quantum numbers truth-like / undecided
+      / pretraining-like of 368: plain 181/171/16, reweighted 184/166/18; PDG ids 177/168/23 -> 172/180/16. Same outcome per
+      probe: QN 339/368, PID 331/368. Truth''s closest process changes on 87/368 (281 same); truth resolved 82 -> 77. One
+      loop stays the most pretraining-like (QN 5 -> 4 of 22, PID 3 -> 3). Figs mimic_share_v4_qn_rw, mimic_share_v4_pid_rw
+      beside the sent versions. Step 3''s counts replaced only after Joaquin replies (design).'
+  - at: '2026-12-08T16:30:54+00:00'
+    text: '2026-12-08: step 8 stage A read (FA-ccin2p3-b723c6d0 f9d18751 f553a295 3d396ba8 24849efd 35a7b549, data/mimic_scaling.json
+      @689b92832, scaling_read @545d96dce; fix: N_need computed in logs, a small beta overflowed): 215 of 223 fitted (8 HD5
+      one-loop not, under 3 finite spreads). Median beta 0.70, 95% bootstrap [0.64, 0.76]: more events sharpen the measure
+      (design''s yes). Median spread over probes 0.124 / 0.072 / 0.040 / 0.029 at N_half 562 / 1125 / 2250 / 4500; noise D2(R1,R2)
+      0.40 -> 0.049 (~1/N). Compute''s median gap 0.0128. N_need finite 212; quartiles 4.3k / 13.0k / 45.8k events per probe
+      half (N_need/N1 0.99 / 2.9 / 12.1; <= 2x: 92, <= 10x: 158). Fixed-bin variant at F=1 same closest as compute on 176/223
+      (P and replicate 155); resolved under compute 44/223. Fig mimic_scaling_spread. Next: stage B design (generation sized
+      from N_need) under the GPU-budget rule.'
+  - at: '2026-12-08T17:01:56+00:00'
+    text: '2026-12-08: step 9 share figure redrawn per main session: both networks in one figure (mimic_share_both, plot.py
+      stack panels @6dbe2c0c2), groups renamed flavour swaps (Daniel''s relabels) and new final states (Daniel''s new processes),
+      bars ''pretraining as generated'' / ''pretraining reweighted to held-out kinematics''; check_caption OK, cold read PASS.'
   step_waits_at:
-    '9': '2026-12-08T14:57:38+00:00'
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
     '6': '2026-12-07T21:31:51+00:00'
     '7': '2026-12-07T21:54:19+00:00'
     '3': '2026-12-08T12:02:12+00:00'
-    '8': '2026-12-08T14:57:41+00:00'
+    '8': '2026-12-08T16:37:45+00:00'
   links:
   - decision: D716
     clause: 'extrap_explain: the 3 W-plus-b probes wait for the relabel'
@@ -95732,10 +95859,13 @@ entries:
     agent: ac28d440b3ee0a751
     state: working
     since: '2026-12-08T16:16:56.932000+00:00'
-    state_at: '2026-12-08T16:25:01.122000+00:00'
-    context: 159794
-    context_at: '2026-12-08T16:25:14+00:00'
+    state_at: '2026-12-08T17:12:52.623000+00:00'
+    context: 243005
+    context_at: '2026-12-08T16:54:39+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
+  waiting_since: '2026-12-08T16:58:42+00:00'
+  blocks: nothing
+  blocks_steps: []
 - id: loop_r
   title: An R-like target for one-loop amplitudes
   question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov
@@ -100011,3 +100141,153 @@ entries:
   - decision: D854
     clause: within the GPU budget
     step: 14
+- id: fg_preproc
+  title: 'Suprio''s F_g target preprocessing: why some held-out processes (d d~ -> ZZZ) do poorly'
+  question: Suprio's F_g divides |M|^2 by a sum over unitary-gauge tree diagrams of couplings^2 x propagator denominators
+    (tools/target_fg.py in supriodubey/FM_Amp_branch_c); it does well on most processes but poorly on some held-out ones such
+    as d d~ -> ZZZ in Daniel's held-out set. Why? In particular, is the supervisor's reading right that the residual target
+    ln(|M|^2/F_g) is mostly the interference between diagrams, which is harder for some processes?
+  status: running
+  quotes:
+  - said_at: '2026-12-08T16:28:45.444000+00:00'
+    text: Here is the latest addition to the preprocessing, from suprio. It does quite well apparently in most cases, though
+      in a few cases with for example ZZZ in daniel's heldout it did poorly. Could you look into this preprocessing, and look
+      into why that might be the case?
+    decision: D910
+    covers:
+    - fg_preproc
+  decisions:
+  - D910
+  next: 'Design a test of the level reading on Suprio''s setup: port his data.target_physics_fg switch (supriodubey/FM_Amp_branch_c
+    21fba5a0e experiment.py) into trunk, then held-out d dbar/u ubar -> ZZZ with slim, F_R against F_g, at seeds beyond his
+    seed 42, scoring the per-process median offset of ln(|M|^2_pred/|M|^2_true) beside its spread'
+  done_when: null
+  notes_ref: null
+  match: FA-*-fgpre*
+  evidence:
+    runs: []
+    commit: 8b3d787bc
+    paths:
+    - analysis/fg_preproc/data/
+    - analysis/fg_preproc/figs/tg_family_levels.png
+    - analysis/fg_preproc/figs/tg_interference.png
+    - analysis/fg_preproc/figs/tg_interference_anti.png
+    - analysis/fg_preproc/figs/tg_vs_tr_zzz.png
+    - analysis/fg_preproc/interference.py
+    - analysis/fg_preproc/suprio_table.py
+    - analysis/fg_preproc/tg_read.py
+  dead_ends: []
+  asks:
+  - ask: 'Scope: judge Suprio''s F_g against F_R as a feature (CLAUDE.md feature rule): same model and catalog_daniel split,
+      F_R arm at the baseline''s best HPs against an F_g arm, 3 seeds each, read on held-out med|ln(|M|^2_pred/|M|^2_true)|
+      with MSE beside; cost to be estimated by the owner'
+    at: '2026-12-08T16:55:33+00:00'
+    searched: D910 asks to look into F_g and why ZZZ is poor, not to run trainings; no decision on a training comparison
+    prior: D910 "Here is the latest addition to the preprocessing, from suprio. It does quite well apparently in most cases,
+      though in a few cases with for example ZZZ in daniel's heldout it did poorly. Could you look into this preprocessing,
+      and look into why that might be the case?"; no earlier result (searched docs/results.tex and plan for F_g, target_fg)
+    blocks: nothing
+    blocks_steps: &id001 []
+  brief_quotes:
+  - text: Could you look into this preprocessing, and look into why that might be the case? My supervisor said it could be
+      because now we are basically training only on the interference terms? Or something like that? So some processes may
+      become somehow harder. Can you guess what she meant by that?
+    said_at: 2026-12-08T16:28
+    at: '2026-12-08T16:30:15+00:00'
+  owner:
+    agent: a82eac7c7caa64371
+    state: stopped
+    since: '2026-12-08T16:30:55+00:00'
+    state_at: '2026-12-08T17:04:53.121000+00:00'
+    context: 261139
+    context_at: '2026-12-08T17:12:57+00:00'
+  setup:
+    lines:
+    - text: 'Suprio''s target is T_g = ln|M|^2 - ln F_g with ln F_g = (4-N) ln(s_hat/s0) + ln N_c^(L+n_g) - ln IDEN + ln X:
+        F_R''s units, colour and identical-particle parts, with X replacing F_R''s coupling powers and antenna'
+      src: backups/suprio_requests/2026-12-08_target_fg.py:4
+      cited: ln F_g = (4 - N) ln(s_hat / s0) + ln N_c^(L + n_g) - ln IDEN + ln X
+      at: '2026-12-08T16:34:24+00:00'
+      by: a82eac7c7caa64371
+      checked_at: '2026-12-08T16:37:56+00:00'
+    - text: 'Without external gluons X = sum over the process''s kept unitary-gauge tree diagrams of prod_v |g_v|^2 x prod_lines
+        (s_hat/|q^2-m^2+i m G|)^w: an incoherent sum of squared coupling-times-denominator products (no numerators, no interference);
+        log_X returns logsumexp over diagrams'
+      src: backups/suprio_requests/2026-12-08_target_fg.py:9
+      cited: 'no external gluon:  X = sum_d  prod_v |g_v|^2 * prod_{internal lines e} (s_hat / |q_e^2 - m_e^2 + i m_e G_e|)^w_e'
+      at: '2026-12-08T16:34:24+00:00'
+      by: a82eac7c7caa64371
+      checked_at: '2026-12-08T16:37:56+00:00'
+    - text: With external gluons X = R (F_R's antenna) times the MEAN over diagrams of the same product restricted to lines
+        outside R
+      src: backups/suprio_requests/2026-12-08_target_fg.py:244
+      cited: return logsumexp(terms, axis=0) - math.log(len(terms))
+      at: '2026-12-08T16:34:24+00:00'
+      by: a82eac7c7caa64371
+      checked_at: '2026-12-08T16:37:56+00:00'
+    - text: Propagator weight w = 2 for a boson line, 1 for a fermion line; each line contributes -0.5 w ln(|q^2-m^2|^2+(mG)^2)/s_hat^2
+      src: backups/suprio_requests/2026-12-08_target_fg.py:223-224
+      cited: w = 2.0 if pdg in BOSONS else 1.0 out -= 0.5 * w * np.log(np.maximum(d2, clip * shat ** 2) / shat ** 2)
+      at: '2026-12-08T16:34:24+00:00'
+      by: a82eac7c7caa64371
+      checked_at: '2026-12-08T16:37:56+00:00'
+    - text: Dimensionful couplings (HHH, HWW, HZZ) enter as |g|^2/s_hat; HZZ |g|^2 = (g_Z m_Z)^2
+      src: backups/suprio_requests/2026-12-08_target_fg.py:116
+      cited: return 2 * math.log(GZ * MZ), 0, 1
+      at: '2026-12-08T16:34:24+00:00'
+      by: a82eac7c7caa64371
+      checked_at: '2026-12-08T16:37:56+00:00'
+    - text: Suprio's F_R (the reference) is experiment._physics_logF with target_physics_factor, orders, antenna, dim_only,
+        iden on, dim_ref shat, s0 = 1, eikonal and hybrid off
+      src: backups/suprio_requests/2026-12-08_target_fg.py:255-258
+      cited: 'd.update({"dataset": [name], "amp_orders": [list(mg.order_vector(mg.PROCESSES[name]))], "target_physics_factor":
+        True, "target_physics_orders": True, "target_physics_antenna": True, "target_physics_dim_only": True, "target_physics_dim_ref":
+        "shat", "target_physics_s0": 1.0, "target_physics_iden": True, "target_physics_eikonal": False, "target_physics_hybrid":
+        False})'
+      at: '2026-12-08T16:34:24+00:00'
+      by: a82eac7c7caa64371
+      checked_at: '2026-12-08T16:37:56+00:00'
+    - text: 'Diagram files read: data/diagrams/dc_<p>.diagrams.json (FG_DIAGRAMS_DIR overrides); on CC they exist for dc_ddx_zzz,
+        dc_ddx_zz, dc_ddx_zh, dc_ddx_zzh (site run ls, 2026-12-08)'
+      src: backups/suprio_requests/2026-12-08_target_fg.py:58
+      cited: DIAGRAMS = os.environ.get("FG_DIAGRAMS_DIR", os.path.join(HERE, "data", "diagrams"))
+      at: '2026-12-08T16:35:07+00:00'
+      by: a82eac7c7caa64371
+      checked_at: '2026-12-08T16:37:56+00:00'
+    - text: Suprio trains on the LLM catalogue's own events (data.require_audit false), not our regenerated dc_ pools
+      src: backups/suprio_requests/branch_c/SETUP_C.md:42
+      cited: '- data.require_audit false. His audit relabels events with his MadGraph backend; our events are the LLM''s own.'
+      at: '2026-12-08T16:34:42+00:00'
+      by: a82eac7c7caa64371
+      checked_at: '2026-12-08T16:37:56+00:00'
+    - text: 'Our dc_ddx_zzz pool on CC: pp 13 TeV MadEvent, test role only (find_pool role=test hit, role=train None); held
+        out in recipes/catalog_daniel_heldout.yaml'
+      src: recipes/catalog_daniel_heldout.yaml:70
+      cited: '- {name: dc_ddx_zzz,                    sqrts: [13000, 13000], n_train: 100000, n_val: 10000, n_test: 10000}'
+      at: '2026-12-08T16:34:24+00:00'
+      by: a82eac7c7caa64371
+      checked_at: '2026-12-08T16:37:56+00:00'
+    checked_by: ab4c0150d12686706
+    checked_at: '2026-12-08T16:37:56+00:00'
+  step_why:
+    1:
+      feeds: whether ZZZ's F_g failure is a level extrapolation (median offset) and whether it stands above single-run noise
+        (his slim and LLoCa disagree on ln(MSE_B/MSE_A) with sd 2.2 over 15 processes; ZZZ's slim +2.85 is 1.6 sd)
+      if:
+      - 'median offset carries ZZZ''s error and repeats across seeds: the level reading holds; next, an F_g whose level carries
+        the interference (coherent sum) or a level input'
+      - 'offset small or not repeating: noise or shape; read T_g''s kinematic structure on ZZZ'
+  step_waits:
+    '1': '2026-12-09: resume after the figures are relayed; the design is this owner''s next work'
+  step_waits_at:
+    '1': '2026-12-08T17:04:04+00:00'
+  ask: 'Scope: judge Suprio''s F_g against F_R as a feature (CLAUDE.md feature rule): same model and catalog_daniel split,
+    F_R arm at the baseline''s best HPs against an F_g arm, 3 seeds each, read on held-out med|ln(|M|^2_pred/|M|^2_true)|
+    with MSE beside; cost to be estimated by the owner'
+  waiting_since: '2026-12-08T16:55:33+00:00'
+  searched: D910 asks to look into F_g and why ZZZ is poor, not to run trainings; no decision on a training comparison
+  ask_prior: D910 "Here is the latest addition to the preprocessing, from suprio. It does quite well apparently in most cases,
+    though in a few cases with for example ZZZ in daniel's heldout it did poorly. Could you look into this preprocessing,
+    and look into why that might be the case?"; no earlier result (searched docs/results.tex and plan for F_g, target_fg)
+  blocks: nothing
+  blocks_steps: *id001

@@ -171,14 +171,39 @@ def test_constants_file_exempt_but_reviewed():
     assert kf.constants_unreviewed(r)                             # any further edit: refused again
 
 
-if __name__ == "__main__":
-    for k, v in list(globals().items()):
-        if k.startswith("test_"):
-            v()
-    print("ok")
-
 
 def test_catalog_v4_gg_hh_loop_not_twoloop():
     """catalog_v4 v4_gg_hh_loop is a one-loop catalog process, not a two-loop pool; a real two-loop pool still is."""
     assert not kf.unsourced("analysis/extrap_explain/data/x.json", '"v4_gg_hh_loop": %s' % W)
     assert kf.unsourced("analysis/extrap_explain/data/x.json", '"gg_hh_lc": %s' % W)
+
+
+def test_size_rule_replays_removed_lines():
+    """D903: the removed recipe and generator lines that stated a two-loop file's sizes are refused (fake sizes here,
+    never KIT's), the design's training sizes and seeds and a line outside two-loop scope pass."""
+    old, kf.SIZES, kf._SZ = kf.SIZES, os.path.join(D, "forbidden_sizes.txt"), None
+    open(kf.SIZES, "w").write("7357\n735\n4321\n")
+    try:
+        gen = '    "ggtt": ("kit_ho_gg_tt__vb2", [TT_LO, 1000], 7357, 735, 4321, [100, 316, 1000, 2000]),'
+        rec = "  - {name: kit_ho_gg_tt__vb2, sqrts: [TT_LO, 1000], n_train: 2000, n_val: 735, n_test: 4321}"
+        cmt = "# kit_twoloop_data: two-loop target ggtt; val its last 735, test bulk_test"
+        d = ("+++ b/sweep/gen_ho2.py\n@@ -0,0 +1 @@\n+%s\n+++ b/recipes/ho2_TLL_ggtt.yaml\n@@ -0,0 +1,2 @@\n+%s\n+%s\n"
+             % (gen, cmt, rec))
+        assert kf.hits_in_diff(d, rx={}) == ["sweep/gen_ho2.py:1 (a two-loop file size)",
+                                             "recipes/ho2_TLL_ggtt.yaml:1 (a two-loop file size)",
+                                             "recipes/ho2_TLL_ggtt.yaml:2 (a two-loop file size)"]
+        assert "7357" not in "".join(kf.hits_in_diff(d, rx={}))
+        new = "  - {name: kit_ho_gg_tt__vb2, sqrts: [TT_LO, 1000], n_train: 2000, n_val: rest, n_test: atmost:1000}"
+        assert kf.hits_in_diff("+++ b/recipes/ho2_TLL_ggtt.yaml\n@@ -0,0 +1 @@\n+%s\n" % new, rx={}) == []
+        assert not kf.size_hit("sweep/gen_ho2.py", "    seeds = [42, 43, 44]")
+        assert not kf.size_hit("recipes/catalog.yaml", "  - {name: ee_uug, n_train: 7357}")   # not two-loop scope
+        assert kf.size_hit("", "kit_ho_gg_tt pool has 7357 points")                        # a commit message
+    finally:
+        kf.SIZES, kf._SZ = old, None
+
+
+if __name__ == "__main__":
+    for k, v in list(globals().items()):
+        if k.startswith("test_"):
+            v()
+    print("ok")

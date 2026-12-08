@@ -30,7 +30,7 @@ processes:
   - {name: uubar_ddbar_qcdborn_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
   - {name: gg_ttbar_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
   - {name: ee_uug_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
-  - {name: kit_ho_ee_uugg__vb1, sqrts: [1000, 1000], n_train: 90000, n_val: 10000, n_test: 1000}
-  - {name: kit_ho_ee_uugg__vb2, sqrts: [1000, 1000], n_train: 90000, n_val: 10000, n_test: 1000}
-  - {name: kit_ho_gg_tt__vb2, sqrts: [345.00000001725, 1000], n_train: 2000, n_val: 352, n_test: 336}
-  - {name: kit_ho_gg_hh__vb2, sqrts: [262, 1000], n_train: 5000, n_val: 404, n_test: 600}
+  - {name: kit_ho_ee_uugg__vb1, sqrts: [1000, 1000], n_train: 90000, n_val: rest, n_test: atmost:1000}
+  - {name: kit_ho_ee_uugg__vb2, sqrts: [1000, 1000], n_train: 90000, n_val: rest, n_test: atmost:1000}
+  - {name: kit_ho_gg_tt__vb2, sqrts: [345.00000001725, 1000], n_train: 2000, n_val: rest, n_test: atmost:1000}
+  - {name: kit_ho_gg_hh__vb2, sqrts: [262, 1000], n_train: 5000, n_val: rest, n_test: atmost:1000}

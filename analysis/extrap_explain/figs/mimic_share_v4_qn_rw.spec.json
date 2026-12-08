@@ -1,0 +1,144 @@
+{
+ "kind": "stack",
+ "out": "analysis/extrap_explain/figs/mimic_share_v4_qn_rw",
+ "records": [
+  {
+   "arm": "truth",
+   "group": 0,
+   "y": 0.673469387755102
+  },
+  {
+   "arm": "undecided",
+   "group": 0,
+   "y": 0.22448979591836735
+  },
+  {
+   "arm": "pretraining",
+   "group": 0,
+   "y": 0.10204081632653061
+  },
+  {
+   "arm": "truth",
+   "group": 1,
+   "y": 0.68
+  },
+  {
+   "arm": "undecided",
+   "group": 1,
+   "y": 0.32
+  },
+  {
+   "arm": "pretraining",
+   "group": 1,
+   "y": 0.0
+  },
+  {
+   "arm": "truth",
+   "group": 2,
+   "y": 0.4166666666666667
+  },
+  {
+   "arm": "undecided",
+   "group": 2,
+   "y": 0.5476190476190477
+  },
+  {
+   "arm": "pretraining",
+   "group": 2,
+   "y": 0.03571428571428571
+  },
+  {
+   "arm": "truth",
+   "group": 3,
+   "y": 0.13636363636363635
+  },
+  {
+   "arm": "undecided",
+   "group": 3,
+   "y": 0.6818181818181818
+  },
+  {
+   "arm": "pretraining",
+   "group": 3,
+   "y": 0.18181818181818182
+  },
+  {
+   "arm": "truth",
+   "group": 4,
+   "y": 0.5833333333333334
+  },
+  {
+   "arm": "undecided",
+   "group": 4,
+   "y": 0.4
+  },
+  {
+   "arm": "pretraining",
+   "group": 4,
+   "y": 0.016666666666666666
+  },
+  {
+   "arm": "truth",
+   "group": 5,
+   "y": 0.5909090909090909
+  },
+  {
+   "arm": "undecided",
+   "group": 5,
+   "y": 0.36363636363636365
+  },
+  {
+   "arm": "pretraining",
+   "group": 5,
+   "y": 0.045454545454545456
+  },
+  {
+   "arm": "truth",
+   "group": 6,
+   "y": 0.5
+  },
+  {
+   "arm": "undecided",
+   "group": 6,
+   "y": 0.45108695652173914
+  },
+  {
+   "arm": "pretraining",
+   "group": 6,
+   "y": 0.04891304347826087
+  }
+ ],
+ "arms": {
+  "truth": {
+   "label": "truth-like",
+   "color": "blue"
+  },
+  "undecided": {
+   "label": "undecided",
+   "color": "grey"
+  },
+  "pretraining": {
+   "label": "pretraining-like",
+   "color": "vermillion"
+  }
+ },
+ "groups": [
+  "Daniel's relabels",
+  "Daniel's new processes",
+  "more legs",
+  "one loop",
+  "hard regions",
+  "new combinations",
+  "all"
+ ],
+ "xlim": [
+  0,
+  1
+ ],
+ "xlabel": "$N_{\\rm outcome}/N_{\\rm group}$",
+ "process": "quantum numbers",
+ "process_loc": "upper right",
+ "row_in": 0.45,
+ "ncol": 1,
+ "legend_pt": "min"
+}

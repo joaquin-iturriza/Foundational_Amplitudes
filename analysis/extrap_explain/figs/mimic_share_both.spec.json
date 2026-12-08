@@ -1,0 +1,643 @@
+{
+ "kind": "stack",
+ "out": "analysis/extrap_explain/figs/mimic_share_both",
+ "records": [
+  {
+   "arm": "truth",
+   "group": 0,
+   "y": 0.6530612244897959,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "undecided",
+   "group": 0,
+   "y": 0.2857142857142857,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "pretraining",
+   "group": 0,
+   "y": 0.061224489795918366,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "truth",
+   "group": 1,
+   "y": 0.6,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "undecided",
+   "group": 1,
+   "y": 0.36,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "pretraining",
+   "group": 1,
+   "y": 0.04,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "truth",
+   "group": 2,
+   "y": 0.4226190476190476,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "undecided",
+   "group": 2,
+   "y": 0.5476190476190477,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "pretraining",
+   "group": 2,
+   "y": 0.02976190476190476,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "truth",
+   "group": 3,
+   "y": 0.13636363636363635,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "undecided",
+   "group": 3,
+   "y": 0.6363636363636364,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "pretraining",
+   "group": 3,
+   "y": 0.22727272727272727,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "truth",
+   "group": 4,
+   "y": 0.5833333333333334,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "undecided",
+   "group": 4,
+   "y": 0.4166666666666667,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "pretraining",
+   "group": 4,
+   "y": 0.0,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "truth",
+   "group": 5,
+   "y": 0.5681818181818182,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "undecided",
+   "group": 5,
+   "y": 0.38636363636363635,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "pretraining",
+   "group": 5,
+   "y": 0.045454545454545456,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "truth",
+   "group": 6,
+   "y": 0.49184782608695654,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "undecided",
+   "group": 6,
+   "y": 0.46467391304347827,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "pretraining",
+   "group": 6,
+   "y": 0.043478260869565216,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "truth",
+   "group": 0,
+   "y": 0.673469387755102,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "undecided",
+   "group": 0,
+   "y": 0.22448979591836735,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "pretraining",
+   "group": 0,
+   "y": 0.10204081632653061,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "truth",
+   "group": 1,
+   "y": 0.68,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "undecided",
+   "group": 1,
+   "y": 0.32,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "pretraining",
+   "group": 1,
+   "y": 0.0,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "truth",
+   "group": 2,
+   "y": 0.4166666666666667,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "undecided",
+   "group": 2,
+   "y": 0.5476190476190477,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "pretraining",
+   "group": 2,
+   "y": 0.03571428571428571,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "truth",
+   "group": 3,
+   "y": 0.13636363636363635,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "undecided",
+   "group": 3,
+   "y": 0.6818181818181818,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "pretraining",
+   "group": 3,
+   "y": 0.18181818181818182,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "truth",
+   "group": 4,
+   "y": 0.5833333333333334,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "undecided",
+   "group": 4,
+   "y": 0.4,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "pretraining",
+   "group": 4,
+   "y": 0.016666666666666666,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "truth",
+   "group": 5,
+   "y": 0.5909090909090909,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "undecided",
+   "group": 5,
+   "y": 0.36363636363636365,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "pretraining",
+   "group": 5,
+   "y": 0.045454545454545456,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "truth",
+   "group": 6,
+   "y": 0.5,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "undecided",
+   "group": 6,
+   "y": 0.45108695652173914,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "pretraining",
+   "group": 6,
+   "y": 0.04891304347826087,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "truth",
+   "group": 0,
+   "y": 0.6530612244897959,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "undecided",
+   "group": 0,
+   "y": 0.22448979591836735,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "pretraining",
+   "group": 0,
+   "y": 0.12244897959183673,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "truth",
+   "group": 1,
+   "y": 0.72,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "undecided",
+   "group": 1,
+   "y": 0.24,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "pretraining",
+   "group": 1,
+   "y": 0.04,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "truth",
+   "group": 2,
+   "y": 0.4226190476190476,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "undecided",
+   "group": 2,
+   "y": 0.5297619047619048,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "pretraining",
+   "group": 2,
+   "y": 0.047619047619047616,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "truth",
+   "group": 3,
+   "y": 0.13636363636363635,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "undecided",
+   "group": 3,
+   "y": 0.7272727272727273,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "pretraining",
+   "group": 3,
+   "y": 0.13636363636363635,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "truth",
+   "group": 4,
+   "y": 0.5333333333333333,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "undecided",
+   "group": 4,
+   "y": 0.4,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "pretraining",
+   "group": 4,
+   "y": 0.06666666666666667,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "truth",
+   "group": 5,
+   "y": 0.4772727272727273,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "undecided",
+   "group": 5,
+   "y": 0.5,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "pretraining",
+   "group": 5,
+   "y": 0.022727272727272728,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "truth",
+   "group": 6,
+   "y": 0.48097826086956524,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "undecided",
+   "group": 6,
+   "y": 0.45652173913043476,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "pretraining",
+   "group": 6,
+   "y": 0.0625,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "truth",
+   "group": 0,
+   "y": 0.6326530612244898,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "undecided",
+   "group": 0,
+   "y": 0.22448979591836735,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "pretraining",
+   "group": 0,
+   "y": 0.14285714285714285,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "truth",
+   "group": 1,
+   "y": 0.72,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "undecided",
+   "group": 1,
+   "y": 0.24,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "pretraining",
+   "group": 1,
+   "y": 0.04,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "truth",
+   "group": 2,
+   "y": 0.4107142857142857,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "undecided",
+   "group": 2,
+   "y": 0.5595238095238095,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "pretraining",
+   "group": 2,
+   "y": 0.02976190476190476,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "truth",
+   "group": 3,
+   "y": 0.13636363636363635,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "undecided",
+   "group": 3,
+   "y": 0.7272727272727273,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "pretraining",
+   "group": 3,
+   "y": 0.13636363636363635,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "truth",
+   "group": 4,
+   "y": 0.48333333333333334,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "undecided",
+   "group": 4,
+   "y": 0.5166666666666667,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "pretraining",
+   "group": 4,
+   "y": 0.0,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "truth",
+   "group": 5,
+   "y": 0.5,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "undecided",
+   "group": 5,
+   "y": 0.5,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "pretraining",
+   "group": 5,
+   "y": 0.0,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "truth",
+   "group": 6,
+   "y": 0.4673913043478261,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "undecided",
+   "group": 6,
+   "y": 0.4891304347826087,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "pretraining",
+   "group": 6,
+   "y": 0.043478260869565216,
+   "set": 1,
+   "panel": 1
+  }
+ ],
+ "arms": {
+  "truth": {
+   "label": "truth-like",
+   "color": "blue"
+  },
+  "undecided": {
+   "label": "undecided",
+   "color": "grey"
+  },
+  "pretraining": {
+   "label": "pretraining-like",
+   "color": "vermillion"
+  }
+ },
+ "groups": [
+  "flavour swaps",
+  "new final states",
+  "more legs",
+  "one loop",
+  "hard regions",
+  "new combinations",
+  "all"
+ ],
+ "xlim": [
+  0,
+  1
+ ],
+ "xlabel": "$N_{\\rm outcome}/N_{\\rm group}$",
+ "process_loc": "upper right",
+ "row_in": 0.45,
+ "ncol": 1,
+ "legend_pt": "min",
+ "panels": [
+  {
+   "label": "quantum numbers"
+  },
+  {
+   "label": "PDG ids"
+  }
+ ],
+ "sets": [
+  {
+   "label": "pretraining as generated"
+  },
+  {
+   "label": "pretraining reweighted\nto held-out kinematics",
+   "hatch": "///"
+  }
+ ]
+}

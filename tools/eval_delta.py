@@ -231,7 +231,7 @@ def main():
     ap.add_argument("--tf32", choices=("on", "off"), default=None, help="override training.allow_tf32")
     ap.add_argument("--kit-hard", action="store_true", help="test role = the KIT file's hard_test strata (docstring)")
     ap.add_argument("--whole-test", action="store_true",
-                    help="lift data.eval_subsample: score the recipe's whole test role (two-loop u u~ g g: 20000, not 10000)")
+                    help="lift data.eval_subsample: score the recipe's whole test role (two-loop u u~ g g: its whole bulk_test, not 10000)")
     ap.add_argument("--zero-shot", action="store_true",
                     help="a fine-tune run scored with its parent's weights as the fine-tune loaded them (its step 0), "
                          "written to <tag>_zs")

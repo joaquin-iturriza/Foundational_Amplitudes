@@ -1,0 +1,144 @@
+{
+ "kind": "stack",
+ "out": "analysis/extrap_explain/figs/mimic_share_v4_pid_rw",
+ "records": [
+  {
+   "arm": "truth",
+   "group": 0,
+   "y": 0.6326530612244898
+  },
+  {
+   "arm": "undecided",
+   "group": 0,
+   "y": 0.22448979591836735
+  },
+  {
+   "arm": "pretraining",
+   "group": 0,
+   "y": 0.14285714285714285
+  },
+  {
+   "arm": "truth",
+   "group": 1,
+   "y": 0.72
+  },
+  {
+   "arm": "undecided",
+   "group": 1,
+   "y": 0.24
+  },
+  {
+   "arm": "pretraining",
+   "group": 1,
+   "y": 0.04
+  },
+  {
+   "arm": "truth",
+   "group": 2,
+   "y": 0.4107142857142857
+  },
+  {
+   "arm": "undecided",
+   "group": 2,
+   "y": 0.5595238095238095
+  },
+  {
+   "arm": "pretraining",
+   "group": 2,
+   "y": 0.02976190476190476
+  },
+  {
+   "arm": "truth",
+   "group": 3,
+   "y": 0.13636363636363635
+  },
+  {
+   "arm": "undecided",
+   "group": 3,
+   "y": 0.7272727272727273
+  },
+  {
+   "arm": "pretraining",
+   "group": 3,
+   "y": 0.13636363636363635
+  },
+  {
+   "arm": "truth",
+   "group": 4,
+   "y": 0.48333333333333334
+  },
+  {
+   "arm": "undecided",
+   "group": 4,
+   "y": 0.5166666666666667
+  },
+  {
+   "arm": "pretraining",
+   "group": 4,
+   "y": 0.0
+  },
+  {
+   "arm": "truth",
+   "group": 5,
+   "y": 0.5
+  },
+  {
+   "arm": "undecided",
+   "group": 5,
+   "y": 0.5
+  },
+  {
+   "arm": "pretraining",
+   "group": 5,
+   "y": 0.0
+  },
+  {
+   "arm": "truth",
+   "group": 6,
+   "y": 0.4673913043478261
+  },
+  {
+   "arm": "undecided",
+   "group": 6,
+   "y": 0.4891304347826087
+  },
+  {
+   "arm": "pretraining",
+   "group": 6,
+   "y": 0.043478260869565216
+  }
+ ],
+ "arms": {
+  "truth": {
+   "label": "truth-like",
+   "color": "blue"
+  },
+  "undecided": {
+   "label": "undecided",
+   "color": "grey"
+  },
+  "pretraining": {
+   "label": "pretraining-like",
+   "color": "vermillion"
+  }
+ },
+ "groups": [
+  "Daniel's relabels",
+  "Daniel's new processes",
+  "more legs",
+  "one loop",
+  "hard regions",
+  "new combinations",
+  "all"
+ ],
+ "xlim": [
+  0,
+  1
+ ],
+ "xlabel": "$N_{\\rm outcome}/N_{\\rm group}$",
+ "process": "PDG ids",
+ "process_loc": "upper right",
+ "row_in": 0.45,
+ "ncol": 1,
+ "legend_pt": "min"
+}

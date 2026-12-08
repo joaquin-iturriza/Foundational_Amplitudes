@@ -407,6 +407,22 @@ def section5_twoloop(rng):
             g["cos_theta"] = rng.uniform(-1, 1, n)
     name = "kit_ho_gg_tt__vb2"
     assert mg.order_vector(mg.register_kit(name)) == [2, 0, 2, 0]
+    # D903: a recipe states no file size; "rest", "all" and "atmost:k" are read from the file (120 train, 40 test)
+    assert kh.resolve_sizes(name, 100, "rest", "all") == (100, 20, 40)
+    assert kh.resolve_sizes(name, 90, "rest", "atmost:1000") == (90, 30, 40)
+    assert kh.resolve_sizes(name, 90, 30, 40) == (90, 30, 40)
+    # replay of the 2026-12-08 design-review find: the pool check and the prebuild read the raw recipe entries with
+    # int(); register_recipe_processes now resolves a symbolic entry in place, so the pool check runs on a ho2-like recipe
+    e = {"name": name, "sqrts": [345, 1000], "n_train": 100, "n_val": "rest", "n_test": "atmost:1000"}
+    mg.register_recipe_processes([e])
+    assert (e["n_train"], e["n_val"], e["n_test"]) == (100, 20, 40), e
+    import yaml
+    sys.path.insert(0, os.path.join(ROOT, "sweep"))
+    from sweep_manager import _spec_fully_cached
+    rp = os.path.join(d, "ho2_like.yaml")
+    yaml.safe_dump({"processes": [{"name": name, "sqrts": [345, 1000], "n_train": 100, "n_val": "rest",
+                                   "n_test": "all"}]}, open(rp, "w"))
+    assert _spec_fully_cached(rp, 42) in (True, False)   # raised ValueError on int("rest") before the fix
     p = datagen.ensure_dataset(name, 345, 1000, 100, role="train", seed=42)
     rows, born = np.load(p), np.load(p[:-len(".npy")] + ".born.npy").reshape(-1)
     perm = kh.bulk_order("ho_gg_tt", 120)   # a grid-ordered file: train and val cut from a fixed permutation
@@ -448,7 +464,7 @@ def section6_u2_truth(tmp, u2=True, sign_head=False):
     """In float32, preds_test.npz scores the exact V/B of each pool row. u2 (data.target_loop_subtract=U2): rebuilt as
     the float32 standardized T plus U2 it lost ~1e-7 |U2| per event, most of V/B where V/B << U2. not u2 (the scratch
     arm on a signed pool, signedlog): rebuilt from the float32 standardized signedlog it lost the events near V/B = 0
-    (kit_twoloop_data: 660 of 20000 u u~ g g test events, up to x300). sign_head (abslog:s, log(max(|x|, s))): the
+    (kit_twoloop_data: 660 of the u u~ g g test events, up to x300). sign_head (abslog:s, log(max(|x|, s))): the
     rebuilt truth was s on every event with |V/B| < s; the exact one is V/B itself there. Synthetic data only."""
     import subprocess
     import h5py
