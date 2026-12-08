@@ -100451,3 +100451,31 @@ entries:
       Either way the per-group medians of m_g and m_R are reported.'
     sources: 16770 steps <- D915 'quick, very quick' (Joaquin's words) with trial_1333's measured curve; 'near 0' <- the measured
       spread of log10(m_g/m_R) over inside-span probes in the same runs (no fixed threshold)
+    fix_at: '2026-12-08T22:07:37+00:00'
+    fix: 'Check 3/4 (noise reference): ''near 0'' is the spread of log10(m_g/m_R) over the inside-span probes of the same
+      two runs; that spread holds the target''s own probe-to-probe effect, so a broad F_g shift inside the span (your No)
+      is judged against itself. A per-probe seed spread on catalog_v4 held-out probes is already measured: docs/results.tex
+      lines 1311-1360, median |log10(seed43/seed42)| 0.08-0.14 (MSE, catalog_v4 runs, full horizon). Cite it as the per-probe
+      noise band (say it is MSE at full horizon and how you carry it to med|ln| at T/8, or state it as an estimate), and phrase
+      Yes/No against it: Yes = probes with d_g>0 have log10(m_g/m_R) above that band and inside-span probes within it; No
+      = inside-span median shift or a share of inside-span probes beyond it. Prior field should name this seed spread too.
+      Check 14 (disk): F_g changes the memmap features key (data_mmap.py features_key_doc adds ''fg''+hash), so the F_g arm
+      builds a new cache over all train events of 1153 processes; the design names no site, no cache size (read the catcase_v4
+      cache''s size on its site) and no free disk (site run <site> FA -- df -h). Add them, and say whether the F_R arm reuses
+      catcase''s cache (same key, same site) or builds one. Check 13/15 (time): no wall-time target is stated. Training rate
+      from trial_1333 is the same setup (134156 steps in 18330 s, so 16770 steps ~38 min), but the F_g arm''s cache build
+      calls target_fg.log_factors per train event; its cost (fg_v4_check us_per_event) is not read yet. State the per-arm
+      target (cache build at us_per_event x train events + 16770 steps + sigma stage + read) and the --time from it. Check
+      15 (readout): the measure is read by job_catalog_v3_short.sh catcase_read, which expects CATCASE_RUN=runs/catcase_<cell>_fullT/trial_<hp>,
+      while job_seed_batch.sh / run_fixed_hp.py write to SWEEP_DIR/<name>; and the read re-runs init with data.memmap=false
+      on DAN (catalog_daniel) processes, where _physics_logF_g asserts the run''s F_R equals target_fg''s F_R. fg_v4_check
+      exercises target_fg alone, not that assert or the read. Show the read works on an F_g run: a CPU job (site run --job)
+      of the catcase_read path (EVAL_SMOKE) on the smoke run of smoke_v4_fg.yaml, listing the per-probe output file, and say
+      how CATCASE_RUN points at a run_fixed_hp directory. Name the D395/D734 CPU launch-path check (smoke_v4_fg.yaml: config
+      composition, model build, forward/backward on the site) in the design. Check 19 (ordering): the GPU runs are put after
+      fg_v4_check, but the stated reason (d_g, d_R known before training, ''reported, not run around'') is nothing the runs
+      read. Either send them together, or name what the runs need from it (every train process finite under F_g; us_per_event
+      for --time). Checks that hold: one change (only data.target_physics_fg differs between the chunk lines), HETEROSC, settled
+      catcase_v4 preprocessing, lr carried by the pretraining lr law (D686/D687) in both arms, one seed each within D915''s
+      ''quick, very quick'', no prior catalog_v4 F_g run (searched results.tex, plan, decisions for F_g, target_fg, target_physics_fg,
+      Suprio, setup C, unitary gauge).'
