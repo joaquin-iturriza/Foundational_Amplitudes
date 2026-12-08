@@ -90755,6 +90755,8 @@ entries:
     7: 'Step 7 (after step 6''s dead end): fewer bins per observable, 5 and 10 (20 bins held ~250 events per bin per half),
       and each observable''s own ranking beside the mean over the three (20 bins), same 3 hard probes, every validation event;
       three parallel CC CPU jobs'
+    8: 'Step 8 (D890, part 4): spread against events, mimic_measure.py scaling @73a76c846 on the 223 undecided probes + 3
+      hard probes, 6 CC CPU jobs; then stage B generation sized from N_need'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -90930,6 +90932,11 @@ entries:
       - 'closest process the same in both halves on every hard probe with gap above resolution at some bin count or observable:
         re-record step 3''s design on it, reviewer a033035f21c160944, six group jobs'
       - 'still unstable: ask Joaquin whether the answer may be the set within resolution of the closest'
+    8:
+      feeds: whether more events sharpen the closest-process measure enough to resolve the undecided half (D890)
+      if:
+      - 'spread falls with N: design stage B generation from N_need, cost to the main session'
+      - 'spread flat in N: report to Joaquin with the spread-vs-N figure, no generation'
   owner:
     agent: a5fa5ef5cd40e837a
     state: working
