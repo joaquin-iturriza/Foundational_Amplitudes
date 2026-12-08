@@ -94410,6 +94410,10 @@ entries:
       half (N_need/N1 0.99 / 2.9 / 12.1; <= 2x: 92, <= 10x: 158). Fixed-bin variant at F=1 same closest as compute on 176/223
       (P and replicate 155); resolved under compute 44/223. Fig mimic_scaling_spread. Next: stage B design (generation sized
       from N_need) under the GPU-budget rule.'
+  - at: '2026-12-08T17:01:56+00:00'
+    text: '2026-12-08: step 9 share figure redrawn per main session: both networks in one figure (mimic_share_both, plot.py
+      stack panels @6dbe2c0c2), groups renamed flavour swaps (Daniel''s relabels) and new final states (Daniel''s new processes),
+      bars ''pretraining as generated'' / ''pretraining reweighted to held-out kinematics''; check_caption OK, cold read PASS.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
