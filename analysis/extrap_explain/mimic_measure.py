@@ -52,7 +52,7 @@ sys.path.insert(0, ROOT)
 N_EVAL, NBIN, NMIN = 1000, 20, 10
 SEED = 0
 ARMS = {"v4_qn": ("quantum numbers", "blue", "o"), "v4_pid": ("PDG ids", "orange", "s")}
-GROUP_LABEL = {"interp": "Daniel's relabels", "dan_new": "Daniel's new processes", "legs": "more legs",
+GROUP_LABEL = {"interp": "flavour swaps", "dan_new": "new final states", "legs": "more legs",
                "loop": "one loop", "hard": "hard regions", "newcomb": "new combinations"}
 
 
@@ -704,25 +704,29 @@ def share_spec(ds, arm):
             "process": ARMS[arm][0], "process_loc": "upper right", "row_in": 0.45, "ncol": 1, "legend_pt": "min"}
 
 
-def share_both_spec(arm):
-    """the share figure with the step-3 (plain) and the reweighted measure as two bars per group, the reweighted one
-    hatched (cold read 2026-12-08: two separate files left the version unmarked on the figure)"""
-    sp = [share_spec({g: json.load(open(f)) for g in GROUP_LABEL
-                      for f in [os.path.join(HERE, "data", f"mimic_measure{t}_{g}.json")] if os.path.exists(f)}, arm)
-          for t in ("", "_rw")]
-    recs = [dict(r, set=k) for k, s in enumerate(sp) for r in s["records"]]
-    return dict(sp[0], records=recs, out=f"analysis/extrap_explain/figs/mimic_share_{arm}_both",
-                sets=[{"label": "own events"}, {"label": "at held-out kinematics", "hatch": "///"}])
+def share_both_spec():
+    """the share figure, both networks side by side, the step-3 (plain) and the reweighted measure as two bars per
+    group, the reweighted one hatched (main session 2026-12-08: one figure, physics names for groups and bars)"""
+    ds = {t: {g: json.load(open(f)) for g in GROUP_LABEL
+              for f in [os.path.join(HERE, "data", f"mimic_measure{t}_{g}.json")] if os.path.exists(f)}
+          for t in ("", "_rw")}
+    recs = [dict(r, set=k, panel=i) for i, arm in enumerate(ARMS) for k, t in enumerate(("", "_rw"))
+            for r in share_spec(ds[t], arm)["records"]]
+    sp = share_spec(ds[""], next(iter(ARMS)))
+    sp.pop("process")
+    return dict(sp, records=recs, out="analysis/extrap_explain/figs/mimic_share_both",
+                panels=[{"label": ARMS[a][0]} for a in ARMS],
+                sets=[{"label": "pretraining as generated"},
+                      {"label": "pretraining reweighted\nto held-out kinematics", "hatch": "///"}])
 
 
 def draw(a):
     ds = {g: json.load(open(f)) for g in GROUP_LABEL
           for f in [os.path.join(HERE, "data", f"mimic_measure{a.tag}_{g}.json")] if os.path.exists(f)}
     if a.tag == "_rw":
-        for arm in ARMS:
-            sp = os.path.join(HERE, "figs", f"mimic_share_{arm}_both.spec.json")
-            json.dump(share_both_spec(arm), open(sp, "w"), indent=1)
-            subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
+        sp = os.path.join(HERE, "figs", "mimic_share_both.spec.json")
+        json.dump(share_both_spec(), open(sp, "w"), indent=1)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
     print(json.dumps(summary(ds), indent=1))
     for arm in ARMS:     # one figure per network: the two matches side by side, then the copy question
         sp = os.path.join(HERE, "figs", f"mimic_match_{arm}{a.tag}.spec.json")

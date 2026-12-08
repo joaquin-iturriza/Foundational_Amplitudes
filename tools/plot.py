@@ -36,7 +36,8 @@ kind "box": horizontal box plots of each arm per group, groups top to bottom in 
 kind "stack": horizontal stacked bars, one bar per group (groups top to bottom, spec "groups" their y tick labels), the
   arms stacked left to right in legend order; records {arm, group (index), y} (y a segment's length, e.g. a share);
   keys xlabel, xlim, height, row_in (as "box"); "sets" [{label, hatch}] draws two or more bars per group (records
-  carry "set", its index), set i > 0 hatched, each set a legend key (e.g. one measure computed two ways).
+  carry "set", its index), set i > 0 hatched, each set a legend key (e.g. one measure computed two ways);
+  "panels" [{label}] one panel per entry side by side (records carry "panel"), the label in each panel's corner.
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
 kind "panels": one row of panels sharing y, records {panel, arm, x, y, yerr?, xerr?}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel, yscale, ylim, yticks, vlines, xtop {ticks, ticklabels, label} (sharey false)}], legend_spare, panel_loc,
@@ -485,7 +486,22 @@ KINDS["box"] = box
 
 
 def stack(ps, spec, recs):
+    P = spec.get("panels")
+    if P:   # one panel per entry, records carry "panel"; groups shared on y, tick labels on the first panel only
+        fig, axs = ps.figure(ncols=len(P), sharey=True)
+        for i, (ax, pn) in enumerate(zip(axs, P)):
+            _stack_ax(ps, ax, spec, [d for d in recs if d.get("panel", 0) == i], legend=i == 0)
+            ps.process_label(ax, pn["label"], loc=spec.get("process_loc", "upper right"))
+        axs[0].tick_params(axis="y", labelleft=True)
+        for ax in axs[1:]:
+            ax.tick_params(axis="y", labelleft=False)
+        return fig, axs[0], None
     fig, ax = ps.figure(**({"figsize": (ps.figsize(1, 1, "full")[0], spec["height"])} if spec.get("height") else {}))
+    _stack_ax(ps, ax, spec, recs)
+    return fig, ax, ax
+
+
+def _stack_ax(ps, ax, spec, recs, legend=True):
     G = spec["groups"]
     S = spec.get("sets") or [{}]
     h = 0.7 / len(S)
@@ -497,11 +513,11 @@ def stack(ps, spec, recs):
             for d in recs:
                 if d["arm"] == arm and d.get("set", 0) == k:
                     y[d["group"]] += d["y"]
-            ax.barh(pos, y, left=left, height=h * (0.92 if len(S) > 1 else 1), color=_style(ps, a)["color"], hatch=st.get("hatch"),
-                    **({"edgecolor": "white", "linewidth": 0} if len(S) > 1 else {}),
-                    label=a.get("label") if k == 0 else None)
+            ax.barh(pos, y, left=left, height=h * (0.92 if len(S) > 1 else 1), color=_style(ps, a)["color"],
+                    hatch=st.get("hatch"), **({"edgecolor": "white", "linewidth": 0} if len(S) > 1 else {}),
+                    label=a.get("label") if k == 0 and legend else None)
             left += y
-    for st in S if len(S) > 1 else ():
+    for st in S if len(S) > 1 and legend else ():
         ax.barh([0], [0], color="white", edgecolor="black", hatch=st.get("hatch"), label=st["label"])
     ax.set_yticks(range(len(G)))
     ax.set_yticklabels(G)
@@ -510,7 +526,6 @@ def stack(ps, spec, recs):
     ax._ps_equal_limits = True   # the legend's room is a band above the first bar (_grow_top), as for "box"
     ax.tick_params(axis="y", which="both", length=0)
     _axes(ax, spec, "x")
-    return fig, ax, ax
 
 
 KINDS["stack"] = stack
