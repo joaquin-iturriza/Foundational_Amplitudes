@@ -82761,7 +82761,12 @@ entries:
       the sweep config @3eba69d00. Loss is HETEROSC. Disk: 72 MB and about 1000 files against 211G of 5T and 24.7k free inodes.
       Time: 3.4 h on V100 with a 6 h limit. About 15.4 GPU-h under D886 and Joaquin''s (b). Searched: tf32, L22tf32off, ltu_pre_vb_L22,
       retrain parent in results.tex; the entry; decisions D829, D830, D844, D884-D886.'
-  step_waits: {}
+  step_waits:
+    '32': 'FA-jeanzay-df974058 FA-jeanzay-0b80a060 FA-jeanzay-af5c164b FA-jeanzay-d184c712 FA-jeanzay-2fcecbb8 FA-jeanzay-bdf6f4eb
+      FA-jeanzay-ac2e4c41 FA-jeanzay-7ff4dd22 FA-jeanzay-074caecb FA-jeanzay-8ab91055 FA-jeanzay-9a890f13 FA-jeanzay-a9414481
+      FA-jeanzay-2d20184b FA-jeanzay-d751e89b FA-jeanzay-4eda3b7d FA-jeanzay-3b5343e6 FA-jeanzay-682e7b87 FA-jeanzay-c484cb1e
+      FA-jeanzay-bb76d01d FA-jeanzay-d7de5c86 FA-jeanzay-6a1fcf30 FA-jeanzay-c8d391e1 FA-jeanzay-05142b5c FA-jeanzay-148688ad
+      FA-jeanzay-f4ec85e8 FA-jeanzay-d2b65cbc FA-jeanzay-eb82b7d1 FA-jeanzay-3f4091e6 FA-jeanzay-44299e0c FA-jeanzay-513b3d27 '
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -84721,6 +84726,7 @@ entries:
     '30': '2026-12-08T05:29:01+00:00'
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
+    '32': '2026-12-08T22:04:25+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
