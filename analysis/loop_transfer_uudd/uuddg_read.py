@@ -199,6 +199,8 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
               "records": [r for r in recs["metric"] if r["arm"] in arms], "arms": arms,
               "process": LAB, "legend": "lower left", "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log",
               "ylabel": T.YLAB}]
+    if sfx == "_srch":   # the legend of the version sent (68c9ec9d0, set in its spec): kept, never relabelled
+        specs[0]["arms"] = {a: dict(arms[a], label="from scratch" if a.startswith("scr") else "fine-tuned") for a in arms}
     if sfx == "_msesrch":   # every D_train labelled, enough y ticks to read the values
         specs[0].update(xticks=[100, 10 ** 2.5, 1000], xticklabels=["$10^2$", "$10^{2.5}$", "$10^3$"],
                         yticks=[0.07, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0])
