@@ -75186,13 +75186,14 @@ entries:
     - FA-jeanzay-ba9f5101
     - FA-jeanzay-c764e179
     - FA-jeanzay-ca1841dd
-    commit: bac869cbc
+    commit: 7ce72da6f
     paths:
     - analysis/loop_transfer_uudd/data/pool_coverage_ymin.spec.json
     - analysis/loop_transfer_uudd/data/sigma_check.json
     - analysis/loop_transfer_uudd/data/train_curves.json
     - analysis/loop_transfer_uudd/data/transfer_read.npz
     - analysis/loop_transfer_uudd/data/transfer_sofar.json
+    - analysis/loop_transfer_uudd/data/uuddg_collapse.json
     - analysis/loop_transfer_uudd/data/uuddg_read.json
     - analysis/loop_transfer_uudd/data/vb_cost.json
     - analysis/loop_transfer_uudd/data/vb_qcdborn.json
