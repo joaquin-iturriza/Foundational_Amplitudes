@@ -29215,7 +29215,7 @@ entries:
     agent: af24d02309d9023b5
     state: working
     since: '2026-12-08T16:31:17.017000+00:00'
-    state_at: '2026-12-08T16:31:17.017000+00:00'
+    state_at: '2026-12-08T16:57:32.740000+00:00'
     context: 186426
     context_at: '2026-12-08T16:54:28+00:00'
   findings:
@@ -85713,7 +85713,7 @@ entries:
     agent: a3484fd6d5b52334e
     state: stopped
     since: '2026-12-08T14:03:40+00:00'
-    state_at: '2026-12-08T16:33:57.320000+00:00'
+    state_at: '2026-12-08T16:59:00.777000+00:00'
     context: 215877
     context_at: '2026-12-08T15:40:58+00:00'
   findings:
@@ -91594,9 +91594,9 @@ entries:
       - 'cost above the 30 GPU-h line with no decision covering it: confirm with Joaquin with the per-setting cost'
   owner:
     agent: a21af3d9d9817db00
-    state: stopped
+    state: working
     since: '2026-12-08T16:21:35.378000+00:00'
-    state_at: '2026-12-08T16:39:06.617000+00:00'
+    state_at: '2026-12-08T16:58:14.696000+00:00'
     context: 156090
     context_at: '2026-12-08T16:54:33+00:00'
   designs:
