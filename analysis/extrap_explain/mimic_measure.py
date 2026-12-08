@@ -33,6 +33,7 @@ Positive control ('copy'): the second-closest candidate's other half of events a
 
     python analysis/extrap_explain/mimic_measure.py compute --group G --reads v4_qn=DIR --reads v4_pid=DIR  (site, CPU)
         -> $SCRATCH/mimic_measure_<G>.json
+    python analysis/extrap_explain/mimic_measure.py fetch   (local; a CC CPU job, call again) -> data/mimic_measure_<G>.json
     python analysis/extrap_explain/mimic_measure.py draw    (local) data/mimic_measure_<G>.json -> figs/mimic_measure_<G>
         (a tools/plot.py metric spec per group)
     python analysis/extrap_explain/mimic_measure.py selftest
@@ -351,6 +352,31 @@ def draw(a):
     subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
 
 
+FETCH_SRC = r"""
+import json, os, sys
+out = {}
+for g in sys.argv[1:]:
+    d = json.load(open(os.path.join(os.environ["SCRATCH"], f"mimic_measure_{g}.json")))
+    # the per-candidate D2 lists (hundreds per probe) stay on the site: draw and summary read only the scalars
+    for v in d["probes"].values():
+        for k in ("true", "true_replicate"):
+            v.pop(k, None)
+        for arm in d["reads"]:
+            if arm in v:
+                v[arm].pop("cand", None)
+    out[g] = d
+print("MIMIC " + json.dumps(out))
+"""
+
+
+def fetch(a):
+    """the six groups' results from CC's $SCRATCH (a CPU job: call again once it has ended) -> data/mimic_measure_<G>.json"""
+    from analysis.common.readers import site_python
+    for g, d in site_python(FETCH_SRC, list(GROUP_LABEL), "MIMIC").items():
+        json.dump(d, open(os.path.join(HERE, "data", f"mimic_measure_{g}.json"), "w"))
+        print(g, len(d["probes"]), "probes")
+
+
 def selftest():
     rng = np.random.default_rng(1)
     # a massless 2->2 event at s = 4, final pair back to back at 90 degrees: y_min = 1, t_min = 1/2, threshold 0
@@ -382,7 +408,7 @@ def selftest():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=("compute", "draw", "selftest"))
+    ap.add_argument("mode", choices=("compute", "fetch", "draw", "selftest"))
     ap.add_argument("--group", choices=list(GROUP_LABEL))
     ap.add_argument("--reads", action="append", default=[])
     ap.add_argument("--probes", nargs="*", default=None, help="only these probes of the group (a timing run)")
@@ -390,4 +416,4 @@ if __name__ == "__main__":
     ap.add_argument("--nbin", type=int, default=NBIN, help="equal-population bins per observable (step 7)")
     a = ap.parse_args()
     NBIN = a.nbin
-    {"compute": compute, "draw": draw, "selftest": lambda a: selftest()}[a.mode](a)
+    {"compute": compute, "fetch": fetch, "draw": draw, "selftest": lambda a: selftest()}[a.mode](a)
