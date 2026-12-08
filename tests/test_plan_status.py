@@ -81,10 +81,12 @@ def test_supervisor_stalled_event(tmp_path):
         row = c.execute("select item,kind,key,msg from events where acked is null").fetchone()
         assert row[:3] == ("catalog_coverage", "STALLED", "stalled:catalog_coverage"), row
         assert R.stalled_pass(m, c, "FA", pr) == 0              # one open event per key
-        for k in list(os.environ):
-            if k.startswith("PLAN_"):
-                del os.environ[k]
-        assert R.stalled_pass(m, c, "FA", pr) == 0              # live plan: nothing stalled, the event clears
+        pf = tmp_path / "plan" / "plan.yaml"                     # recovery on the fixture plan itself, never the live one
+        pd = yaml.safe_load(open(pf))
+        for e in pd["entries"]:
+            e["status"] = "done"
+        yaml.safe_dump(pd, open(pf, "w"))
+        assert R.stalled_pass(m, c, "FA", pr) == 0              # nothing stalled, the event clears
         assert c.execute("select count(*) from events where acked is null").fetchone()[0] == 0
     finally:
         os.environ.clear()

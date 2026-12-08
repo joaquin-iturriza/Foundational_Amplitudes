@@ -2858,10 +2858,17 @@ def recent_ended_sweeps(e, st, sweeps=None, hours=24):
     return out
 
 
+def _commit_time(sha):
+    try:
+        return int(subprocess.run(["git", "show", "-s", "--format=%ct", sha], cwd=ROOT, capture_output=True, text=True).stdout)
+    except (ValueError, OSError, TypeError):
+        return None
+
+
 def stale_approval(e, at=None):
     """2026-12-08 (D908/D913/D915 kit_twoloop_data, D914 fg_preproc, approved 16:24-19:20 UTC, nothing submitted by 21:40): text
     of the first in-force approve/scope decision of today naming the entry that is over 60 minutes old with no run submitted
-    under the item since and no finding or dead end of the entry dated after it, else None."""
+    under the item since and no finding, dead end, hand-back event (HANDBACK of the owner or naming the entry) or evidence commit after it, else None."""
     c, at = db(), at or now()
     if c is None:
         return None
@@ -2872,7 +2879,11 @@ def stale_approval(e, at=None):
         mins = int((at - t).total_seconds() // 60) if t else 0
         if not t or t.date() != at.date() or mins <= 60 or not covers_name({"covers": [x.strip() for x in (covers or "").split(",")]}, e["id"]):
             continue
+        o = (e.get("owner") or {}).get("agent") or "-"
         if c.execute("SELECT 1 FROM runs WHERE project=? AND item=? AND submitted>? LIMIT 1", (PROJECT, e["id"], t.timestamp())).fetchone() \
+                or c.execute("SELECT 1 FROM events WHERE project=? AND kind='HANDBACK' AND ts>? AND (key LIKE ? OR msg LIKE ?) LIMIT 1",
+                             (PROJECT, t.timestamp(), "handback:%s:%%" % o, "%" + e["id"] + "%")).fetchone() \
+                or (_commit_time((e.get("evidence") or {}).get("commit")) or 0) > t.timestamp() \
                 or any(isinstance(f, dict) and parse(f.get("at")) and parse(f["at"]) > t
                        for f in (e.get("findings") or []) + (e.get("dead_ends") or [])):
             continue
