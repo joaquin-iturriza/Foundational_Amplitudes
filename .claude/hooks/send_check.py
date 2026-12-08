@@ -536,6 +536,16 @@ def panel_strip(path):
     return strip if strip and os.path.exists(legend_file(strip)) else ""
 
 
+def table_note(ti):
+    """NOTE when a caption carries a markdown table (a '|---|' row or 3+ lines starting with '|'); 2026-12-08."""
+    for c in _captions(ti):
+        ls = [l.strip() for l in c.replace("\\n", "\n").splitlines()]
+        if any(re.match(r"\|[\s:|-]*-[\s:|-]*\|?$", l) for l in ls) or sum(l.startswith("|") for l in ls) >= 3:
+            return ['caption carries a table of plotted values; Joaquin 2026-12-08: "why are you sending me a table of '
+                    'the plotted values with the figure?" - the figure carries the numbers, say in words only what it shows']
+    return []
+
+
 def _captions(x):
     if isinstance(x, dict):
         return [c for k, v in x.items() for c in ([v] if k == "caption" and isinstance(v, str) else _captions(v))]
@@ -1047,6 +1057,7 @@ def evaluate(ev, terms, cwd):
     # line 'Asked again: "<his words>"' he typed says so
     resent = [] if _asked_again_ok(ti) else [l for l in resend_findings(ti, cwd)
                                              if not asked_in_last_message(ev, l.split()[0])]
+    NOTES.extend(table_note(ti))
     NOTES.extend(axes_findings(ti, cwd))
     lg, shown = legend_findings(ti, cwd)
     lg += objective_findings(ti, cwd, NOTES)
