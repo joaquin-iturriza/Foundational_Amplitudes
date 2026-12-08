@@ -203,6 +203,7 @@ def _logticks(v):   # 1-2-5 ticks inside the data's range, so a log axis under a
             for m in (1, 2, 5) if lo <= m * 10 ** e <= hi]
 
 
+PLAIN = {"ggtt": "g g -> t t~", "qqtt": "q q~ -> t t~", "gghh": "g g -> H H", "uugg": "e+e- -> u u~ g g"}   # caption text
 SHORT = {"scr": "scratch", "ftT": "tree", "ftTLL": "tree+1L+2L"}   # panel tags; the caption spells out each arm
 SEED_STYLE = {42: ("seed 42", "blue", "o"), 43: ("seed 43", "vermillion", "s"), 44: ("seed 44", "green", "^")}
 VAL = r"$\langle (y-\mu)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}+\mathrm{BCE}_{\rm sign}$"
@@ -226,7 +227,7 @@ def figs():
         yl = _ylim(rs, upto_min=False)
         panels.append({"label": f"{lab[proc]}, {SHORT[arm]}, $D_{{\\rm train}}={D}$", "ylim": yl})
         if any(y > yl[1] for r in rs for x, y in zip(*_curve(r)) if x < 200):
-            off.append(f"{lab[proc]}, {SHORT[arm]}, D_train = {D}")
+            off.append(f"{PLAIN[proc]}, {SHORT[arm]}, D_train = {D}")
         for sd, r in sorted(B.get(k, {}).items()):
             for x, y in zip(*_curve(r)):
                 recs.append({"panel": i, "arm": f"s{sd}", "x": x, "y": y})
@@ -244,8 +245,8 @@ def figs():
            "point, the model that is scored. Every seed trains on the same D_train events. y axis: "
            "<(y-mu)^2/2sigma^2 + ln sigma>_val + BCE_sign, with y the standardized target, mu and sigma the network's "
            "predicted mean and width and BCE_sign the sign classifier's cross-entropy. Each panel's y range covers the "
-           "curves from step 200 on; isolated spikes run off the top"
-           + (" (in " + "; ".join(off) + " also the start of training)." if off else "."))
+           "curves from step 200 on without isolated spikes, which run off the top"
+           + ("; the first steps also run off the top in " + "; ".join(off) + "." if off else "."))
     spec = {"kind": "panels", "out": os.path.join(OUT, "wide_val_curves"), "records": recs, "arms": arms,
             "panels": panels, "ncols": 2, "sharey": False, "xlabel": "training step", "ylabel": VAL,
             "yscale": "linear", "legend": "upper right", "panel_loc": "lower left"}
