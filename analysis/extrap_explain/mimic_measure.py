@@ -417,19 +417,30 @@ EXAMPLES = [("loop", "v4_gg_zh_loop"), ("loop", "v4_epem_ccxg_nlo"), ("interp", 
 EX_LOC = {"v4_gg_zh_loop": ("lower left", "upper right"), "v4_epem_ccxg_nlo": ("upper right", "lower left"),
           "dc_gs_svtvtx": ("upper left", "lower right"), "dc_ddx_zzz": ("upper right", "lower left")}
 
+# Joaquin 2026-12-08 13:44: "it would be much more relevant if out of the "copied" processes we looked at one that had
+# anything to do with the target": the quantum-numbers network's pretraining-like probes whose P_pred shares the
+# initial state, most final particles or the topology with the probe, read to pick the two clearest
+COPY_CANDIDATES = [("dan_new", "dc_dux_wpwmwm"), ("interp", "dc_sxsx_gsxsx"), ("interp", "dc_sxsx_sxsxa"),
+                   ("loop", "v4_uux_ccxz_qcdborn_nlo"), ("newcomb", "v4_dg_cxsuz"), ("newcomb", "v4_ds_dggs"),
+                   ("legs", "v4_usx_cxuwpz"), ("legs", "v4_us_cuwmz"), ("legs", "v4_us_dhswp"),
+                   ("legs", "v4_gg_acsxwm")]
 EX_ARM = "v4_qn"
 OBS = [r"$\sum m_f/\sqrt{s}$", r"$\ln y_{\min}$", r"$\ln t_{\min}$"]
 
 
-def ex_profiles(x, f, edges, nmin=NMIN):
-    """per observable j: per bin of edges[j] the event count, mean x_j and mean f (NaN under nmin events)"""
+def ex_profiles(x, f, edges, nmin=NMIN, keep=None):
+    """per observable j: per bin of edges[j] the event count, mean x_j, mean f (NaN under nmin events) and the standard
+    deviation of f; keep[j] (a mask of the events) restricts observable j to those events"""
     out = []
     for j, e in enumerate(edges):
-        b = np.searchsorted(e, x[:, j])
+        k = np.ones(len(x), bool) if keep is None else keep[j]
+        b = np.searchsorted(e, x[k, j])
         c = np.bincount(b, minlength=len(e) + 1).astype(float)
-        mx = np.bincount(b, x[:, j], minlength=len(e) + 1) / np.maximum(c, 1)
-        mf = np.where(c >= nmin, np.bincount(b, f, minlength=len(e) + 1) / np.maximum(c, 1), np.nan)
-        out.append((c, mx, mf))
+        mx = np.bincount(b, x[k, j], minlength=len(e) + 1) / np.maximum(c, 1)
+        s1, s2 = np.bincount(b, f[k], minlength=len(e) + 1), np.bincount(b, f[k] ** 2, minlength=len(e) + 1)
+        mf = np.where(c >= nmin, s1 / np.maximum(c, 1), np.nan)
+        sd = np.where(c >= nmin, np.sqrt(np.maximum(s2 / np.maximum(c, 1) - mf ** 2, 0)), np.nan)
+        out.append((c, mx, mf, sd))
     return out
 
 
@@ -457,6 +468,10 @@ def examples_compute(reads_dir, pairs):
         fc = dimless(np.log(ca[ok]), cs, cn)
         edges = [np.quantile(x[:, j], np.linspace(0, 1, NBIN + 1)[1:-1]) for j in range(x.shape[1])]
         T, Q, C = (ex_profiles(xx, ff, edges) for xx, ff in ((x, ft), (x, fq), (cx, fc)))
+        # the two edge bins are open: P's events there may lie beyond the probe's whole range (Joaquin 2026-12-08 on
+        # the last bin of d d~ -> ZZZ); P_in keeps only P's events inside the probe's range of each observable
+        CI = ex_profiles(cx, fc, edges, keep=[(cx[:, j] >= x[:, j].min()) & (cx[:, j] <= x[:, j].max())
+                                              for j in range(x.shape[1])])
         rec = {"n_probe": len(x), "n_P": int(ok.sum()), "obs": []}
         for j in range(x.shape[1]):
             w = T[j][0] * np.isfinite(C[j][2]) * np.isfinite(T[j][2])
@@ -464,6 +479,9 @@ def examples_compute(reads_dir, pairs):
             d = d - (w * d).sum() / w.sum()
             rec["obs"].append({"x": T[j][1].tolist(), "n": T[j][0].tolist(), "true": T[j][2].tolist(),
                                "pred": Q[j][2].tolist(), "P": C[j][2].tolist(), "nP": C[j][0].tolist(),
+                               "xP": C[j][1].tolist(), "sdP": C[j][3].tolist(), "sd_true": T[j][3].tolist(),
+                               "P_in": CI[j][2].tolist(), "nP_in": CI[j][0].tolist(), "xP_in": CI[j][1].tolist(),
+                               "sdP_in": CI[j][3].tolist(), "x_range": [float(x[:, j].min()), float(x[:, j].max())],
                                "d2_true_P": float((w * d * d).sum() / w.sum()), "share_P": float(w.sum() / len(x))})
         out[pr] = rec
     return out
@@ -488,9 +506,10 @@ def examples(a):
     from analysis.common.readers import site_python
     dst = os.path.join(HERE, "data", "mimic_examples.json")
     d = json.load(open(dst)) if os.path.exists(dst) else {"pairs": [], "profiles": {}}
-    ds = {g: json.load(open(os.path.join(HERE, "data", f"mimic_measure_{g}.json"))) for g, _ in EXAMPLES}
-    pairs = [f"{p}:{ds[g]['probes'][p][EX_ARM]['P_pred']}" for g, p in EXAMPLES]
-    new = [q for q in pairs if q.split(":")[0] not in d["profiles"]]
+    ds = {g: json.load(open(os.path.join(HERE, "data", f"mimic_measure_{g}.json"))) for g, _ in EXAMPLES + COPY_CANDIDATES}
+    pairs = [f"{p}:{ds[g]['probes'][p][EX_ARM]['P_pred']}" for g, p in dict.fromkeys(EXAMPLES + COPY_CANDIDATES)]
+    # read again a profile written before the in-range P profile (P_in) existed
+    new = [q for q in pairs if "P_in" not in d["profiles"].get(q.split(":")[0], {"obs": [{}]})["obs"][0]]
     if new:   # only the probes not read yet (a CPU job: call again once it has ended)
         rd = ds[EXAMPLES[0][0]]["reads"][EX_ARM]
         d["profiles"].update(site_python(EX_SRC, [rd] + new, "MIMICEX", job=True))
