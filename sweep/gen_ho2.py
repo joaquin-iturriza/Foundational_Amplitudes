@@ -78,6 +78,14 @@ def kit_line(tag, n_train=None, n_test=None):
             f"n_test: {n_test or 'atmost:1000'}}}")
 
 
+DRY = False
+
+
+def _w(path, text):
+    if not DRY:
+        open(path, "w").write(text)
+
+
 def recipes():
     tree = open(os.path.join(ROOT, "recipes/ltu_mk_T.yaml")).read().rstrip("\n").split("\n")
     head = [l for l in tree if not l.startswith("  - ")]
@@ -87,9 +95,9 @@ def recipes():
         out[f"ho2_TLL_{t}"] = T + LOOPS + [kit_line(o) for o in TARGETS if o != t]
     for name, lines in out.items():
         why = f"# kit_twoloop_data (D811, D812): parent {name}; written by sweep/gen_ho2.py, do not edit\n"
-        open(os.path.join(ROOT, f"recipes/{name}.yaml"), "w").write(why + "\n".join(head + lines) + "\n")
+        _w(os.path.join(ROOT, f"recipes/{name}.yaml"), why + "\n".join(head + lines) + "\n")
     for t, (ds, w, Ds) in TARGETS.items():
-        open(os.path.join(ROOT, f"recipes/ho2_probe_{t}.yaml"), "w").write(
+        _w(os.path.join(ROOT, f"recipes/ho2_probe_{t}.yaml"),
             f"# kit_twoloop_data: two-loop target {t}; the D grid trains on prefixes of bulk_train (data.train_subsample),"
             f" val the rest of bulk_train, test bulk_test; written by sweep/gen_ho2.py\nsampling: {{mode: mixture}}\nprocesses:\n"
             + kit_line(t, n_train=max(Ds), n_test="all") + "\n")
@@ -102,7 +110,7 @@ def load(name):
 def write(name, c, head):
     c["sweep_name"] = name
     p = os.path.join(HERE, f"sweep_config_{name}.yaml")
-    open(p, "w").write(f"# {head}\n# Written by sweep/gen_ho2.py.\n" + yaml.safe_dump(c, sort_keys=False))
+    _w(p, f"# {head}\n# Written by sweep/gen_ho2.py.\n" + yaml.safe_dump(c, sort_keys=False))
 
 
 def parents():
@@ -236,6 +244,9 @@ def ft_batch_cells():
 
 if __name__ == "__main__":
     import sys
+    if "--dry-run" in sys.argv:   # write nothing
+        DRY = True
+        sys.argv.remove("--dry-run")
     if sys.argv[1:] == ["ftb"]:
         ft_batch_cells()
         sys.exit()
