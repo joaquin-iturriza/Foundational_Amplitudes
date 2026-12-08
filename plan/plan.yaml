@@ -29126,6 +29126,16 @@ entries:
     blocks: the KIT write-up's commit (step 25)
     blocks_steps:
     - 25
+  - ask: 'Scope: commit 7257c9028 pushed KIT-derived medians and ratios (a plan finding) to the public origin/trunk; d4f495212
+      removed them. Rewrite history to drop them, or leave it as with 140e31a0e?'
+    at: '2026-12-08T05:21:44+00:00'
+    searched: 'CLAUDE.md (no history rewrite rule beyond D827) and site decisions D808, D809, D827: none says whether a pushed
+      KIT value must be scrubbed from history'
+    prior: D808 "Please, treat these datasets confidentially and if you end up using them or discuss the findings based on
+      them publically, cite the original calculations:"; D827 "3. Yes, just leave it out from now on"; no earlier result (searched
+      docs/results.tex and plan findings)
+    blocks: nothing
+    blocks_steps: &id001 []
   owner:
     agent: ad2409bc04669d3e7
     state: working
@@ -40435,18 +40445,14 @@ entries:
     '30': '2026-12-07T08:24:11+00:00'
     '33': '2026-12-07T09:38:43+00:00'
     '27': '2026-12-08T03:25:04+00:00'
-  ask: 'Scope: the KIT benchmark results we derive (our models'' errors and predictions on KIT''s test sets: analysis/kit_benchmark/data/**,
-    the figure spec files) have been committed to trunk, and github.com/joaquin-iturriza/Foundational_Amplitudes is PUBLIC.
-    Do these fall under the confidentiality you asked for? If yes we remove them from trunk''s tip (no history rewrite) and
-    keep them gitignored; if no they stay. The KIT write-up (step 25) is drafted and its numbers and data files wait on this.'
-  waiting_since: '2026-12-07T10:59:39+00:00'
-  searched: 'site decisions --project FA: D808, D809, D827; none says whether our derived benchmark numbers are covered'
-  ask_prior: D808 'Please, treat these datasets confidentially and if you end up using them or discuss the findings based
-    on them publically, cite the original calculations:'; D809 'Yes, as long as they are not in any way made public, they
-    can go to the clusters.'; D827 '3. Yes, just leave it out from now on'; no earlier result
-  blocks: the KIT write-up's commit (step 25)
-  blocks_steps:
-  - 25
+  ask: 'Scope: commit 7257c9028 pushed KIT-derived medians and ratios (a plan finding) to the public origin/trunk; d4f495212
+    removed them. Rewrite history to drop them, or leave it as with 140e31a0e?'
+  waiting_since: '2026-12-08T05:21:44+00:00'
+  searched: 'CLAUDE.md (no history rewrite rule beyond D827) and site decisions D808, D809, D827: none says whether a pushed
+    KIT value must be scrubbed from history'
+  ask_prior: D808 "Please, treat these datasets confidentially and if you end up using them or discuss the findings based
+    on them publically, cite the original calculations:"; D827 "3. Yes, just leave it out from now on"; no earlier result
+    (searched docs/results.tex and plan findings)
   links:
   - decision: D786
     clause: every process and stratum the benchmark scores
@@ -40488,7 +40494,8 @@ entries:
     clause: 'kit_benchmark: the protocol A comparison figures show the training region (the bulk range the models trained
       on) clearly marked beside the extrapolation strata'
     done: 155765bd4
-  checked_until: '2026-12-07T22:16:45+00:00'
+  blocks: nothing
+  blocks_steps: *id001
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
