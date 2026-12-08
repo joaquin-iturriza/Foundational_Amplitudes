@@ -75978,12 +75978,6 @@ entries:
   - D844
   - D886
   next:
-    31: 'Step 40 follow-up (D844, step-40 design''s ''better than L22 only'' branch): TF32-off control of the one-loop 2->2
-      parent: retrain ltu_pre_vb_L22 (recipe ltu_mk_L22, 64000 steps) with training.allow_tf32 false (D829), the only change,
-      then the MSE fine-tune searches as ftLvbmsesrch d4-d6 (8 trials, widened per D791/D792 on an edge best) and seed 43/44
-      reruns of each best; read with uuddg_read.py beside scratch, L22 and L22ddg. Design first (cost ~3.4 GPU-h parent +
-      ~9 GPU-h searches and reruns, under D844). Tells whether the L22ddg gain over L22 (1.46x/1.47x at 10^2/10^2.5) comes
-      from the e+e- -> d d~ g pool or from TF32.'
     32: 'Step 31 attempt 2: same runs, design restated as numerics/GPU-model (TF32 + V100 vs A100) against the pool, prior
       citing sec:tf32-a100, branches read per GPU each retrained parent lands on, a no-verdict branch for within-band-of-both,
       the mixed case''s results.tex wording; re-review then submit'
@@ -85153,13 +85147,6 @@ entries:
     clause: loop_transfer_uudd
     step: 31
   step_why:
-    31:
-      feeds: 'D844: why nothing transfers to u u~ -> d d~ g (is the L22ddg gain over L22 the pool or TF32)'
-      if:
-      - 'TF32-off L22 fine-tune at the L22ddg level (within its band) at d4 and d5: the gain was TF32, the pool adds nothing;
-        report with the curve'
-      - 'TF32-off L22 fine-tune still beyond the band worse than L22ddg: the e+e- -> d d~ g pool helps the start but still
-        does not beat scratch; the target question goes to loop_r step 9 (D828)'
     32:
       feeds: whether the L22ddg gain over L22 on u u~ -> d d~ g comes from the e+e- -> d d~ g pool
       if:
