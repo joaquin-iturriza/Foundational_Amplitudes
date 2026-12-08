@@ -93227,6 +93227,11 @@ entries:
       closest resolved 75 (QN) / 72 (PID) of 343; truth''s closest resolved 83 of 343. Positive control (second-closest candidate''s
       other half as a pseudo-prediction finds it) 164 of 343 (48%): the measure''s ranking resolves about half the cases at
       best.'
+  - at: '2026-12-08T11:15:45+00:00'
+    text: '2026-12-08: Joaquin asked why no 7-particle process should prevent a close match: candidates now every pretraining
+      process of every multiplicity and order (929f7af7f, design re-passed 11:13 by a033035f21c160944). The same-multiplicity
+      results (FA-ccin2p3-e900130e..a3230649) are superseded and not sent. Rerun: FA-ccin2p3-cb4bfeb3 FA-ccin2p3-a9acae64
+      FA-ccin2p3-eb155214 FA-ccin2p3-8c60025d FA-ccin2p3-f06afef2 FA-ccin2p3-35b6a62e (target 0.3 h, limit 2 h, 6 GB).'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
     '3': '2026-12-08T11:15:43+00:00'
