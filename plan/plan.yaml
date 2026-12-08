@@ -82335,6 +82335,37 @@ entries:
     sources: band <- measured 3-seed max/min (uuddg_read.py); two parents <- Joaquin '(b) at low priority' 2026-12-08; low
       priority <- D886; 3 seeds <- Joaquin 2026-12-04; fixed HPs, no search <- Joaquin 'Why would you run the entire search
       again???'; budget ~15.4 GPU-h <- D844 100 GPU-h and option (b)'s ~26 GPU-h
+    fix_at: '2026-12-08T14:35:38+00:00'
+    fix: '(1) Time per unit and job limit (check 15/13): the parents go out by site submit of sweep/trial_job.sh, whose own
+      header is --time=01:00:00, and the design''s command names only --hdr=--nice=100000, so as written both parents die
+      at 1 h of a ~3.8 h need. State --hdr=--time= (the config''s 06:51:00 or the need with room) in the command. The 3.76
+      h is L22ddg''s rate (six pools incl. the 2->3 e+e- -> d d~ g, V100 fp32), not this setup (five 2->2 pools, fp32); the
+      06:27 FIX (3) asked for this and it is still open: give the wall-time target per GPU model the parent can land on (L22ddg
+      as an upper bound on V100 is acceptable if said so; A100 fp32 has no measured rate: read it from the parent''s own first
+      steps, or name the site and GPU class site pick allots) and check the limit against it. (2) Disk (check 14), also open
+      from the 06:27 FIX (2): no disk per job or free disk/quota stated. Read on JZ today: L22ddg parent dir 5.8 MB, L22 280
+      KB; fine-tune dirs ~2 MB each (step-32 design). State 2 parents + 30 fine-tunes (~70 MB, ~1000 files) against the Jean
+      Zay WORK project quota and inode quota read now (idrquota, not df of /lustre/fswork, which shows the whole filesystem),
+      given D847. (3) Inherited settings (check 18): the diff is against sweep_config_ltu_pre_vb_L22.yaml, not L22''s run
+      config.yaml. Diffing runs/ltu_pre_vb_L22/trial_0000/config.yaml with runs/ltu_pre_vb_L22ddg/trial_0000/config.yaml on
+      JZ shows keys that did not exist when L22 ran (target_loop_factor*, target_loop_line, target_loop_subtract, loop_threshold_inputs/pairs/stats,
+      diagram_skip_loop_lines) besides allow_tf32 and the pool. List the composed config of the new parent (run.py --cfg job,
+      or the D395 CPU check''s composed config) against L22''s config.yaml key by key, each with its reason (defaults equal
+      to L22''s behaviour, TF32 the change, run seed 43 for _s43). (4) Outcome (check 4): (a) the in-between case is not covered:
+      both retrained-parent fine-tunes beyond the band from L22ddg AND beyond the band from L22 (part of the gain each); say
+      what it means. (b) Say what each branch changes for the entry next (D844: why nothing transfers; e.g. the pool branch
+      -> which step, the TF32 branch -> which step), as step 31''s own feeds lines did. (c) Joaquin picked (b) on the words
+      ''so the retraining spread is measured and 10^2 can be read too''; under the NLL fixed-HP protocol L22ddg has no gain
+      at 10^2 (ftLvbpropsrch_over_ftLddgvbfix d4 ratio 0.93, within 1.26), so the verdict is read at 10^2.5/10^3 only: state
+      that 10^2, 10^3.5 and 10^4 are drawn beside without a verdict and why, so the report to him says it. Checks that hold:
+      one change (configs @3eba69d00 differ from L22''s sweep config only in comment, sweep_name, the pinned diagram_skip_loop_lines
+      false, require_audit gate, and seed 43 in _s43; lr 0.00133 read at runs/ltu_pre_vb_L22*/trial_0000/config.yaml:118/136);
+      fine-tunes matched to ftLddgvbfix (same HPs, only parent and seed); measure moves: uuddg_read.json ftLvbpropsrch_over_ftLddgvbfix
+      1.949 (band 1.121) at 10^2.5, 1.384 (band 1.181) at 10^3; two parents and 3 seeds per Joaquin ''(b) at low priority''
+      (2026-12-08 14:16) and ''3 seeds please''; NLL protocol per ''We are showing only the NLL ones so it doesn''t matter''
+      and ''Why would you run the entire search again???''; HETEROSC; same 5000 test events; ~15.4 GPU-h within D844. Searched
+      docs/results.tex for L22, tf32off, parent_seed_factor, parent seed, retrained parent, tf32 (sec:tf32-a100, sec:tf32-eval
+      only, cited).'
   step_waits:
     '31': a2596419f9fe1e051
   targets:
