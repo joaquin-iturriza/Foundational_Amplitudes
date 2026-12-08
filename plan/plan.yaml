@@ -85315,9 +85315,9 @@ entries:
     decision: D887
   owner:
     agent: a3484fd6d5b52334e
-    state: working
+    state: stopped
     since: '2026-12-08T14:03:40+00:00'
-    state_at: '2026-12-08T14:03:40+00:00'
+    state_at: '2026-12-08T14:27:42.403000+00:00'
     context: 175590
     context_at: '2026-12-08T14:35:07+00:00'
   findings:
@@ -91185,7 +91185,7 @@ entries:
     agent: a3d10fbba62b49c82
     state: working
     since: '2026-12-08T14:20:00+00:00'
-    state_at: '2026-12-08T14:20:00+00:00'
+    state_at: '2026-12-08T14:35:39.534000+00:00'
     context: 195182
     context_at: '2026-12-08T14:35:17+00:00'
   designs:
