@@ -39528,6 +39528,26 @@ entries:
       the traceback names the line; fix resolve_sizes or the recipe and rerun the check before any ho2 run.'
     sources: the check itself <- CLAUDE.md launch-path rule (D395, D734) and D903 (sizes out of git); time limit <- job_config_smoke_cpu.sh's
       own 1 h; no GPU, no budget
+    fix_at: '2026-12-08T16:52:11+00:00'
+    fix: '(2, 6) The check runs only run.py (scripts/job_config_smoke_cpu.sh), but a ho2 run''s launch path does more with
+      the recipe before run.py, and that part still reads the sizes as integers. The sweep driver''s pool check (sweep/drive.py
+      calls sweep_manager._spec_fully_cached) and the CPU prebuild (prebuild_recipes.py:185) both pass the raw recipe entries
+      to mg5_pipeline_final.register_recipe_processes. For a KIT entry that function calls kit_hardps.check_disjoint(base,
+      int(s[''n_train'']), int(s[''n_val'']), ...) (mg5_pipeline_final.py:305-308), so int(''rest'') raises ValueError. sweep_manager.py:206
+      and prebuild_recipes.py:270 also do int(p[''n_val''|''n_test'']) on the raw entry. Only experiment.init_data and tools/rebuild_run.py
+      call resolve_sizes. In the driver this shows up as ''could not check pools'', not as a traceback, so ho2 searches and
+      reruns would stall on every site, and the smoke as designed would PASS while that happens. Fix: resolve the sizes wherever
+      recipe entries are read (register_recipe_processes for KIT entries, _spec_fully_cached, prebuild_recipes; git grep for
+      int(p[...n_val/n_test]) and other readers of recipe sizes, e.g. tools/check_pp_pools.py and tools/steer_pool.py), add
+      a local test that replays the failure (the pool check on a ho2 recipe over a synthetic h5), and make the site CPU job
+      run both the pool check (python -c ''from sweep_manager import _spec_fully_cached; print(_spec_fully_cached("recipes/ho2_TLL_ggtt.yaml",
+      42))'' must print True, since the caches exist) and the run.py smoke. Pass = both rc 0 and the pool check prints True.
+      (0, D901/D903) The measure reads the resolved integer sizes from the log. Say in the design that these numbers are read
+      only on the site or in the local log and never written into a plan finding, a commit or results.tex: plan text is covered
+      by D901. The pass/fail finding records only rc, SMOKE_EXIT and the pool check''s True. Also name the site. The two-loop
+      h5 files are present on both CC-IN2P3 and Jean Zay (4 ho_*.h5 each, read 2026-12-08), so either site will do. Everything
+      else holds: one CPU job, no GPU, HETEROSC parent config unchanged, the smoke script writes SMOKE_EXIT/RUN_DONE itself,
+      and the disk need is negligible (CC has 90G free).'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
