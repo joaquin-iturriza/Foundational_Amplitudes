@@ -257,7 +257,7 @@ def transfer(key="med_abs_ln"):
              "above_top": [min(above_top), max(above_top)], "Dh": Dh, "floor": fl, "moved": moved(C, old)}
     spec["facts"] = facts   # read back by pairs() (the per-process figures of both measures)
     json.dump(spec, open(path, "w"), indent=1)
-    open(os.path.join(OUT, name + ".caption.txt"), "w").write(caption_transfer(facts) + "\n")
+    write_caption(os.path.join(OUT, name), caption_transfer(facts))
     sys.stdout.flush()   # execv drops unflushed output
     os.execv(sys.executable, [sys.executable, os.path.join(ROOT, "tools", "plot.py"), path])
 
@@ -291,7 +291,6 @@ def caption_pair(proc, fm, fq):
         if n < nk:   # the first reads scored a subsample (inherited data.eval_subsample); the step-11 re-read all of them
             sub = (f" These {n} are a subsample of KIT's {nk} bulk test events (data.eval_subsample inherited from the "
                    f"one-loop template); the re-read on all {nk} is pending.")
-        sub += " The from-scratch seed-42 runs used reduced-precision (TF32) matmuls; every other run is full precision."
     fl = ""
     if proc == "gghh":
         fl = (f" Dotted line \"{FLOOR_LABEL}\": the error an exact model shows against KIT's values, which carry KIT's "
@@ -356,8 +355,7 @@ def caption_transfer(f):
             f"a line; bars span the smallest to the largest seed, and for the fine-tuned arms they are widened by the "
             f"parent-seed factor (the tree-parent arm's 3-seed median from a seed-43 parent over that from the seed-42 "
             f"parent, {f['factor'][0]:.1f} to {f['factor'][1]:.1f}). Training steps per D_train ({st}), so compute "
-            f"differs between D_train values. For u u~ g g the from-scratch seed-42 runs used reduced-precision (TF32) "
-            f"matmuls; every other run is full precision. "
+            f"differs between D_train values. "
             f"{legend_text()} {fl}, epsilon_i the relative MC error KIT quotes for test point i and z_i a standard "
             f"normal draw, the error a perfect model would show against KIT's noisy values. In g g -> H H, at the largest "
             f"D_train = {f['Dh']} every arm sits {span(*f['above_top'])} times above that "
@@ -749,11 +747,17 @@ def caption_hard_strata(name, idx, C, Dmax, chg=""):
             f"{legend_text()} {CHANGE}{chg}")
 
 
+def write_caption(base, caption):
+    """<base>.caption.txt; a caption for Joaquin never names the matmul precision (D885, Joaquin 2026-12-08)."""
+    assert "tf32" not in caption.lower(), "caption mentions the matmul precision (D885)"
+    open(base + ".caption.txt", "w").write(caption + "\n")
+
+
 def _draw(spec, base, caption=None):
     import subprocess
     json.dump(spec, open(base + ".spec.json", "w"))
     if caption:   # written from the facts read off the plotted data, never typed (tests/test_kit_twoloop_captions.py)
-        open(base + ".caption.txt", "w").write(caption + "\n")
+        write_caption(base, caption)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), base + ".spec.json"], check=True)
 
 

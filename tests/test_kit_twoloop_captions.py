@@ -82,3 +82,11 @@ def test_moved_reads_new_over_old_on_common_cells():
     new = {("uugg", "scr", 100): {42: 2.0, 43: 2.0, 44: 2.0}, ("ggtt", "scr", 100): {42: 1.0}}
     old = {("uugg", "scr", 100): {42: 1.0, 43: 1.0, 44: 1.0}, ("ggtt", "scr", 100): {42: 1.0, 43: 1.0}}
     assert S.moved(new, old) == {"uugg": (2.0, 2.0)}
+
+
+def test_no_caption_mentions_tf32(tmp_path):
+    """D885 ("Don't even mention TF32"): the uugg_bs captions said the scratch searches ran with TF32 on (2026-12-08);
+    write_caption (behind _draw and the transfer caption) refuses such a caption, so a redraw cannot write one."""
+    with pytest.raises(AssertionError):
+        S._draw({}, str(tmp_path / "x"), "The scratch searches ran with TF32 on.")
+    assert not (tmp_path / "x.caption.txt").exists()
