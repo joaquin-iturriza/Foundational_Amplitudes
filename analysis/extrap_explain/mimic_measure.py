@@ -255,7 +255,16 @@ def compute(a):
             qR = Profile(x[R], fq[R], Ed)
             dq = np.array([D2(qR, c, w) for _, c, _ in cand[k]])
             P, d1, P2, d2 = ranked(dq, names)
+            # replicate of the prediction (R2 against each candidate's B half): its closest and its resolution
+            dqb = np.array([D2(Profile(x[R2], fq[R2], Ed), c, w) for _, _, c in cand[k]])
+            top = np.argsort(dq)[:10]
+            fin = np.isfinite(dq[top]) & np.isfinite(dqb[top])
             rec[arm] = {"cand": dq.tolist(), "P_pred": P, "D_pred_Ppred": d1, "P_pred_2nd": P2, "D_pred_2nd": d2,
+                        "P_pred_replicate": names[int(np.argmin(dqb))],
+                        "resolution": float(np.median(np.abs(dq[top] - dqb[top])[fin])) if fin.any() else float("inf"),
+                        # pred on R1 against the truth on R2: two independent samples, the same footing as a
+                        # candidate (D_pred_truth below shares its events and carries no sample noise)
+                        "D_pred_truth_rep": D2(qR, t2, w),
                         # pred and truth share their events: the profile of q - t, against zero
                         "D_pred_truth": D2(Profile(x[R], fq[R] - ft[R], Ed), None, w),
                         "D_pred_Ptrue": float(dq[it]),
@@ -271,62 +280,75 @@ def compute(a):
     print("MIMIC_MEASURE_DONE", dst)
 
 
-def spec(d, g):
-    """tools/plot.py metric spec: per probe D2(pred, P_pred) against D2(true, P_pred), filled when P_pred = P_true;
-    linear axes (no point dropped)"""
-    P = {k: v for k, v in d["probes"].items() if "error" not in v}
-    arms, recs, allv = {}, [], []
-    for arm, (lab, c, mk) in ARMS.items():
-        for same, tag in ((True, "="), (False, r"\neq")):
-            key = f"{arm}_{'same' if same else 'other'}"
-            arms[key] = {"label": f"{lab}, $P_{{\\rm pred}} {tag} P_{{\\rm true}}$", "color": c, "marker": mk,
-                         "line": "", "open": not same}
-            for v in P.values():
-                if (v[arm]["P_pred"] == v["P_true"]) == same:
-                    recs.append({"arm": key, "x": v[arm]["D_true_Ppred"], "y": v[arm]["D_pred_Ppred"]})
-                    allv += [recs[-1]["x"], recs[-1]["y"]]
+def resolved(v, arm):
+    """the prediction's closest process is resolved: the same in both replicates and its gap to the runner-up above
+    the replicate spread (step 6/7 gate, applied per probe)"""
+    a = v[arm]
+    return a["P_pred_replicate"] == a["P_pred"] and a["D_pred_2nd"] - a["D_pred_Ppred"] > a["resolution"]
+
+
+def probes_all(ds):
+    """every probe of every group's file with a result, as (group, name, record)"""
+    return [(g, k, v) for g, d in ds.items() for k, v in d["probes"].items() if "error" not in v]
+
+
+def spec(ds):
+    """tools/plot.py panels spec, one panel per network: per probe D2(pred, P_pred) against D2(pred, true) (pred on
+    R1, truth on R2: independent samples like a candidate), y error bar = the probe's replicate spread; filled when
+    the closest process is resolved, open when not; y = x: below it the prediction is nearer a pretraining process
+    than its own truth (copies). Linear axes, no point dropped"""
+    P = probes_all(ds)
+    recs, allv = [], []
+    for i, arm in enumerate(ARMS):
+        for _, _, v in P:
+            a = v[arm]
+            r = {"panel": i, "arm": "res" if resolved(v, arm) else "unres", "x": a["D_pred_truth_rep"],
+                 "y": a["D_pred_Ppred"], "yerr": a["resolution"]}
+            recs.append(r)
+            allv += [r["x"], r["y"] + r["yerr"], r["y"] - r["yerr"]]
     v = np.array(allv)
-    pad = 0.05 * (v.max() - v.min())
-    lo, hi = float(v.min() - pad), float(v.max() + pad)
-    arms["diag"] = {"label": "$y = x$", "color": "grey", "marker": None, "line": "--"}
-    recs += [{"arm": "diag", "x": lo, "y": lo}, {"arm": "diag", "x": hi, "y": hi}]
-    return {"kind": "metric", "out": f"analysis/extrap_explain/figs/mimic_measure_{g}", "records": recs, "arms": arms,
+    assert np.isfinite(v).all(), "an infinite D2 reached the figure"
+    lo, hi = float(min(0, v.min())), float(v.max() * 1.05)
+    for i in range(len(ARMS)):
+        recs += [{"panel": i, "arm": "diag", "x": lo, "y": lo}, {"panel": i, "arm": "diag", "x": hi, "y": hi}]
+    arms = {"res": {"label": "closest resolved", "color": "blue", "marker": "o", "line": ""},
+            "unres": {"label": "closest not resolved", "color": "orange", "marker": "o", "line": "", "open": True},
+            "diag": {"label": "$y = x$", "color": "grey", "marker": None, "line": "--"}}
+    return {"kind": "panels", "out": "analysis/extrap_explain/figs/mimic_measure_all", "records": recs, "arms": arms,
+            "panels": [{"label": ARMS[a][0]} for a in ARMS], "panel_loc": "lower right", "ncols": 2,
             "xlim": [lo, hi], "ylim": [lo, hi],
-            "xlabel": r"$D^2(\mathrm{true}, P_{\rm pred})$", "ylabel": r"$D^2(\mathrm{pred}, P_{\rm pred})$",
-            "legend": "upper left"}
+            "xlabel": r"$D^2(\mathrm{pred}, \mathrm{true})$", "ylabel": r"$D^2(\mathrm{pred}, P_{\rm pred})$"}
 
 
-def summary(d):
-    """per arm: probes, P_pred = P_true, below y = x (D2(pred, P_pred) < D2(true, P_pred)), below by more than the
-    probe's replicate resolution, Spearman of D2(pred, true) with med|q - t|; hard-region base ranks"""
-    from scipy.stats import spearmanr
-    P = [v for v in d["probes"].values() if "error" not in v]
-    out = {"n": len(P), "errors": {k: v["error"] for k, v in d["probes"].items() if "error" in v},
-           "align_max": max(v["align_max"] for v in P), "noise_median": float(np.median([v["noise"] for v in P])),
-           "copy_control_found": sum(v["copy"]["P_pred"] == v["P_true_2nd"] for v in P),
-           "copy_control_below": sum(v["copy"]["D_pred_Ppred"] < v["copy"]["D_true_Ppred"] for v in P),
-           "base_ranks": [v["base_rank"] for v in P if "base_rank" in v],
-           "replicate_same_P_true": sum(v["P_true_replicate"] == v["P_true"] for v in P),
-           "resolution_median": float(np.median([v["resolution"] for v in P]))}
+def summary(ds):
+    """per network: probes, resolved, below y = x (copies), below by more than the replicate spread, P_pred = P_true;
+    per group the same counts; the truth's own resolution"""
+    P = probes_all(ds)
+    out = {"n": len(P), "errors": {f"{g}:{k}": v["error"] for g, d in ds.items() for k, v in d["probes"].items()
+                                   if "error" in v},
+           "true_resolved": sum(v["P_true_replicate"] == v["P_true"] and v["D_true_2nd"] - v["D_true_Ptrue"] >
+                                v["resolution"] for _, _, v in P),
+           "copy_control_found": sum(v["copy"]["P_pred"] == v["P_true_2nd"] for _, _, v in P)}
     for arm in ARMS:
-        e, ep = np.array([v[arm]["D_true_Ppred"] for v in P]), np.array([v[arm]["D_pred_Ppred"] for v in P])
-        nz = np.array([v["resolution"] for v in P])    # the estimator's spread across disjoint replicates
-        out[arm] = {"same": sum(v[arm]["P_pred"] == v["P_true"] for v in P), "below": int((ep < e).sum()),
-                    "below_beyond_resolution": int((e - ep > nz).sum()),
-                    "spearman_E_err": float(spearmanr([v[arm]["D_pred_truth"] for v in P],
-                                                       [v[arm]["med_abs_err"] for v in P])[0])}
+        c = lambda S: {"n": len(S), "resolved": sum(resolved(v, arm) for v in S),
+                       "copies": sum(v[arm]["D_pred_Ppred"] < v[arm]["D_pred_truth_rep"] for v in S),
+                       "copies_beyond_spread": sum(v[arm]["D_pred_truth_rep"] - v[arm]["D_pred_Ppred"] >
+                                                   v[arm]["resolution"] for v in S),
+                       "copies_beyond_spread_resolved": sum(resolved(v, arm) and v[arm]["D_pred_truth_rep"] -
+                                                            v[arm]["D_pred_Ppred"] > v[arm]["resolution"] for v in S),
+                       "P_pred_is_P_true": sum(v[arm]["P_pred"] == v["P_true"] for v in S)}
+        out[arm] = c([v for _, _, v in P])
+        out[arm]["groups"] = {g: c([v for gg, _, v in P if gg == g]) for g in ds}
     return out
 
 
 def draw(a):
-    for g in GROUP_LABEL:
-        f = os.path.join(HERE, "data", f"mimic_measure_{g}.json")
-        if not os.path.exists(f):
-            continue
-        print(g, json.dumps(summary(json.load(open(f)))))
-        sp = os.path.join(HERE, "figs", f"mimic_measure_{g}.spec.json")
-        json.dump(spec(json.load(open(f)), g), open(sp, "w"), indent=1)
-        subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
+    ds = {g: json.load(open(f)) for g in GROUP_LABEL
+          for f in [os.path.join(HERE, "data", f"mimic_measure_{g}.json")] if os.path.exists(f)}
+    print(json.dumps(summary(ds), indent=1))
+    sp = os.path.join(HERE, "figs", "mimic_measure_all.spec.json")
+    json.dump(spec(ds), open(sp, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
 
 
 def selftest():
