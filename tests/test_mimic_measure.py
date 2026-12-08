@@ -69,7 +69,10 @@ def test_compute_runs(tmp_path, reweight):
             M.scaling(b)
         sc = json.load(open(tmp_path / "sc.json"))["probes"]["probe"]["F"]
         assert set(sc) == {str(f) for f in M.SCALE_FRACS}
-        assert sc["1.0"]["P_true"] == r["P_true"] and sc["1.0"]["P_true_replicate"] == r["P_true_replicate"]
+        sx = json.load(open(tmp_path / "sc.json"))["probes"]["probe"]["compute"]
+        # scaling's compute-measure record is compute's reweighted truth ranking (same split, halves, bins, NMIN)
+        assert sx["P_true"] == r["P_true"] and sx["P_true_replicate"] == r["P_true_replicate"]
+        assert abs(sx["resolution"] - r["resolution"]) < 1e-12, (sx, r["resolution"])
         assert all(v["n_top1_finite"] == 3 for v in sc.values()), sc   # every candidate finite at every F
         assert M.scaling_summary({"probe": {"F": sc}})["n_probes"] == 1
 

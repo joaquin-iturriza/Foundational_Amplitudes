@@ -452,6 +452,18 @@ def scaling(a):
         # with N): those where R1 holds >= NMIN events even at the lowest F; a candidate needs >= SCALE_CMIN events
         # in each (a candidate drawn like the probe at F = 1/8 has ~NMIN there)
         fixed = Profile(x[R1], ft[R1], edges).n >= NMIN / min(SCALE_FRACS)
+        # design review 2026-12-08 (2nd): compute's own truth ranking (all bins R1 fills with >= NMIN, candidates
+        # >= NMIN events per bin) beside the fixed-bin variant, so F = 1 of the variant is compared with it per probe
+        tA, tB = Profile(x[R1], ft[R1], edges), Profile(x[R2], ft[R2], edges)
+        dx = np.array([D2(tA, Matched(None, xa, fa, edges, sls=sls), w) for _, xa, fa, _, _ in cands])
+        dxb = np.array([D2(tB, Matched(None, xb, fb, edges, sls=sls), w) for _, _, _, xb, fb in cands])
+        P, d1, P2, d2 = ranked(dx, names)
+        tx = np.argsort(dx)[:10]
+        fx = np.isfinite(dx[tx]) & np.isfinite(dxb[tx])
+        rec["compute"] = {"P_true": P, "P_true_replicate": names[int(np.argmin(dxb))], "gap": d2 - d1,
+                          "resolution": float(np.median(np.abs(dx[tx] - dxb[tx])[fx])) if fx.any() else float("inf"),
+                          "n_bins_compute": int(((tA.n >= NMIN) & (w > 0)).sum()),
+                          "n_bins_fixed": int((fixed & (w > 0)).sum())}
         for F in sorted(SCALE_FRACS, reverse=True):              # F = 1 first: its top 10 is tracked at every F
             r1, r2 = R1[:int(F * len(R1))], R2[:int(F * len(R2))]
             t1, t2 = Profile(x[r1], ft[r1], edges), Profile(x[r2], ft[r2], edges)
@@ -540,6 +552,15 @@ def scaling_summary(probes):
             "median_beta": float(np.median(b)) if len(b) else None, "median_beta_95": [float(lo), float(hi)],
             "more_events_sharpen": bool(lo > 0), "resolved_F1": sum(f["resolved_F1"] for f in ok.values()),
             "n_need_finite": int(np.isfinite(need).sum()),
+            # the fixed-bin variant at F = 1 against compute's measure (design review 2026-12-08, 2nd)
+            "F1_same_P_true_as_compute": sum(r["F"]["1.0"]["P_true"] == r["compute"]["P_true"]
+                                             for r in probes.values() if "compute" in r),
+            "F1_same_P_and_replicate_as_compute": sum(
+                (r["F"]["1.0"]["P_true"], r["F"]["1.0"]["P_true_replicate"]) ==
+                (r["compute"]["P_true"], r["compute"]["P_true_replicate"]) for r in probes.values() if "compute" in r),
+            "resolved_compute": sum(r["compute"]["P_true"] == r["compute"]["P_true_replicate"] and
+                                    r["compute"]["gap"] > r["compute"]["resolution"]
+                                    for r in probes.values() if "compute" in r),
             "n_need_quartiles": np.percentile(need[np.isfinite(need)], [25, 50, 75]).tolist()
             if np.isfinite(need).any() else None,
             "per_probe": ok}
