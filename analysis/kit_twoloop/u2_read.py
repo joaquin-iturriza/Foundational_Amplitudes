@@ -4,6 +4,7 @@ KIT two-loop target, D_train and seed, read on the same bulk_test events (pred =
     python analysis/kit_twoloop/u2_read.py collect <zz_delta dir> ...   # on the site (site run --job): one U2READ line each
     python3 analysis/kit_twoloop/u2_read.py compare ggtt qqtt           # local: paired x, verdict, figure from OUT/u2/*.jsonl
     python3 analysis/kit_twoloop/u2_read.py hard ggtt qqtt              # per hard_test stratum: paired x, figure at the largest D
+    python analysis/kit_twoloop/u2_read.py same <dir a> <dir b> ...     # on the site: do two arms' truths match, and how far
 (hard reads: scratch_read.py collect_hard lines, scrU2 in OUT/u2/hard.jsonl, scratch in OUT/hard/hard.jsonl)
 
 collect prints med|ln|, MSE(ln), wrong-sign share (scratch_read.measure) with rows_sha (a hash of the scored pool rows) and truth_med
@@ -22,7 +23,8 @@ from scratch_read import HARD, HARD_PLAIN, OUT, PROC, YLAB, _centre, _draw, meas
 U2OUT = os.path.join(OUT, "u2")
 ARMS = {"scr": {"label": r"trained on $V_2/B$", "color": "grey", "marker": "o", "key": True},
         "scrU2": {"label": r"trained on $V_2/B-U_2$", "color": "blue", "marker": "s", "key": True}}
-NAME = re.compile(r"ho2_(scr|scrU2)_(\w+?)_n(\d+)(?:_perm)?__trial_\d+(?:_rerun(4[34]))?$")
+# u u~ g g's scratch reruns are named _reruns43b/_reruns44b (scratch_read.py:100), the rest _rerun43/_rerun44
+NAME = re.compile(r"ho2_(scr|scrU2)_(\w+?)_n(\d+)(?:_perm)?__trial_\d+(?:_reruns?(4[34])b?)?$")
 
 
 def collect(dirs):
@@ -32,6 +34,22 @@ def collect(dirs):
         print("U2READ " + json.dumps({"dir": os.path.basename(d.rstrip("/")), **measure(p["raw_pred"], p["raw_truth"]),
                                       "rows_sha": hashlib.sha1(np.sort(np.ravel(p["pool_row"])).tobytes()).hexdigest()[:12],
                                       "truth_med": float(np.median(np.abs(t)))}))
+
+
+def same(a, b):
+    """Why two arms' raw truths differ: the same pool rows in the same order, and how far the truths are apart, aligned
+    by pool row (relative difference; no KIT value printed)."""
+    pa, pb = np.load(os.path.join(a, "preds_test.npz")), np.load(os.path.join(b, "preds_test.npz"))
+    ra, rb = np.ravel(pa["pool_row"]), np.ravel(pb["pool_row"])
+    ta, tb = np.ravel(pa["raw_truth"]), np.ravel(pb["raw_truth"])
+    out = {"a": os.path.basename(a.rstrip("/")), "b": os.path.basename(b.rstrip("/")), "dtype": [str(ta.dtype), str(tb.dtype)],
+           "n": [len(ra), len(rb)], "same_order": bool(len(ra) == len(rb) and (ra == rb).all()),
+           "same_rows": bool(np.array_equal(np.sort(ra), np.sort(rb)))}
+    if out["same_rows"]:
+        d = np.abs(ta[np.argsort(ra)] / tb[np.argsort(rb)] - 1)
+        out.update(rel_max=float(d.max()), rel_med=float(np.median(d)), n_above_1e4=int((d > 1e-4).sum()),
+                   exact=int((d == 0).sum()))
+    print("SAME " + json.dumps(out))
 
 
 def cells(files=None, tag="U2READ", field=None):
@@ -165,6 +183,9 @@ def legend(procs):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["collect"]:
         collect(sys.argv[2:])
+    elif sys.argv[1:2] == ["same"]:
+        for a, b in zip(sys.argv[2::2], sys.argv[3::2]):
+            same(a, b)
     elif sys.argv[1:2] == ["compare"]:
         compare(sys.argv[2:] or ["ggtt", "qqtt"])
         compare(sys.argv[2:] or ["ggtt", "qqtt"], "mse_ln")

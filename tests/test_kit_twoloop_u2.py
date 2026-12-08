@@ -89,3 +89,12 @@ if __name__ == "__main__":
     test_uugg_limits()
     test_stale_u2_sidecar_refused()
     print("ok")
+
+
+def test_u2_read_names_every_rerun():
+    """u2_read.NAME takes u u~ g g's scratch reruns (_reruns43b) as seeds 43/44, else the paired x drops them."""
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "analysis", "kit_twoloop"))
+    from u2_read import NAME
+    for d, seed in (("ho2_scr_uugg_n100__trial_0106_reruns43b", "43"), ("ho2_scrU2_uugg_n100__trial_0001_rerun44", "44"),
+                    ("ho2_scr_ggtt_n100_perm__trial_0109_rerun43", "43"), ("ho2_scr_ggtt_n100_perm__trial_0109", None)):
+        assert NAME.match(d).group(4) == seed, d
