@@ -100976,6 +100976,17 @@ entries:
     - 2
     answered_at: '2026-12-09T12:02:23.389000+00:00'
     decision: D919
+  - ask: 'Permission classifier refusal: adding one line to .claude/md_allowlist.txt so a new LaTeX file may be created. Your
+      request for a note explaining our changes to Suprio''s preprocessing needs that new file, backups/suprio_requests/2026-12-09_fg_our_changes.tex
+      (gitignored), to compile the PDF; the repository''s guard refuses any new .tex whose path is not on that list, and the
+      classifier refused the agent''s edit of the list. May the line be added (by you, or by the main session on your word)?
+      The note is drafted (scratchpad fg_our_changes_draft.txt) and compiles as soon as it is.'
+    at: '2026-12-09T16:58:45+00:00'
+    searched: md_guard hook text; .claude/md_allowlist.txt; site decisions --project FA
+    prior: 'no earlier result: searched the fg_preproc findings for a note to Suprio; no decision: searched site decisions
+      --project FA for an approval of this file'
+    blocks_steps: &id003
+    - 3
   brief_quotes:
   - text: Could you look into this preprocessing, and look into why that might be the case? My supervisor said it could be
       because now we are basically training only on the interference terms? Or something like that? So some processes may
@@ -101587,3 +101598,13 @@ entries:
       waits on the main session or Joaquin adding the allowlist line. Number for it from analysis/fg_preproc/ext30_split.py
       at 812eebde6: loop-induced median level under F_g, gluon-initiated (8, eq. 6) 8.78 against quark/lepton-initiated (8)
       3.97, gap 4.8 (not ~6); under F_R -1.66 and -2.06.'
+  ask: 'Permission classifier refusal: adding one line to .claude/md_allowlist.txt so a new LaTeX file may be created. Your
+    request for a note explaining our changes to Suprio''s preprocessing needs that new file, backups/suprio_requests/2026-12-09_fg_our_changes.tex
+    (gitignored), to compile the PDF; the repository''s guard refuses any new .tex whose path is not on that list, and the
+    classifier refused the agent''s edit of the list. May the line be added (by you, or by the main session on your word)?
+    The note is drafted (scratchpad fg_our_changes_draft.txt) and compiles as soon as it is.'
+  waiting_since: '2026-12-09T16:58:45+00:00'
+  searched: md_guard hook text; .claude/md_allowlist.txt; site decisions --project FA
+  ask_prior: 'no earlier result: searched the fg_preproc findings for a note to Suprio; no decision: searched site decisions
+    --project FA for an approval of this file'
+  blocks_steps: *id003
