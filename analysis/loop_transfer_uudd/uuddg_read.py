@@ -258,7 +258,7 @@ def read():
     soff = sddg + ("ftLoff42vbfix", "ftLoff43vbfix")   # step 31: the retrained parents beside L22 and L22ddg
     if all(f"{a}/d{k}" in cells and not cells[f"{a}/d{k}"]["incomplete"] for a in soff for k in KS):
         figures(z, cells, recs, soff, "_srchoff")
-    shard = ("ftLvbpropsrch", "ftLoff42vbfix", "ftLoff43vbfix", "ftLddgvbfix", "ftLddghardvbfix", "ftLddgrandvbfix")   # step 33
+    shard = ("scrvbpropsrch", "ftLvbpropsrch", "ftLoff42vbfix", "ftLoff43vbfix", "ftLddgvbfix", "ftLddghardvbfix", "ftLddgrandvbfix")   # step 33
     if all(f"{a}/d{k}" in cells and not cells[f"{a}/d{k}"]["incomplete"] for a in shard for k in KS):
         figures(z, cells, recs, shard, "_srchhard")
 
@@ -288,7 +288,7 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
                "ftLoff43vbfix": r"$2\to2$, V100, $s_p=43$"}
         specs[0]["arms"] = {a: dict(arms[a], label=lab[a]) for a in arms}
     if sfx == "_srchhard":   # step 33: the arms differ only in the parent's pools (and the 2->2 parent's GPU and seed)
-        lab = {"ftLvbpropsrch": r"$2\to2$, A100", "ftLoff42vbfix": r"$2\to2$, $s_p=42$", "ftLoff43vbfix": r"$2\to2$, $s_p=43$",
+        lab = {"scrvbpropsrch": "from scratch", "ftLvbpropsrch": r"$2\to2$, A100", "ftLoff42vbfix": r"$2\to2$, $s_p=42$", "ftLoff43vbfix": r"$2\to2$, $s_p=43$",
                "ftLddgvbfix": r"$+\,e^+e^-\to d\bar d g$, all 50k",
                "ftLddghardvbfix": r"$+\,e^+e^-\to d\bar d g$, $y\geq0.05$, 30k",
                "ftLddgrandvbfix": r"$+\,e^+e^-\to d\bar d g$, random 30k"}
