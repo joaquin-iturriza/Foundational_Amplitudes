@@ -85681,6 +85681,13 @@ entries:
     answers_after: '2026-12-08T04:39:29+00:00'
     covers:
     - catalog_case
+  - said_at: '2026-12-09T12:22:44.868000+00:00'
+    text: 6. What do you mean, are you talking about slim at lloca's width? Why are you asking me? I already approved this
+      many days ago, you are telling me this was never started and you are just now asking???
+    decision: D927
+    answers_after: '2026-12-09T00:15:43+00:00'
+    covers:
+    - catalog_case
   decisions:
   - D629
   - D729
@@ -85688,6 +85695,7 @@ entries:
   - D768
   - D835
   - D887
+  - D927
   next:
     8: 'Step 6 redone at the large width (D887): 4 cells x seeds 42/43/44 on lgatr_slim_large (D869), lr 0.003649139 fixed
       (LLoCa''s best at the same size: trial 1262 of cov_v4_long_hpo8_cc_68224), batch 8192, T 134156 (sweep/sweep_config_catcase_<cell>_large.yaml,
@@ -86101,8 +86109,10 @@ entries:
     prior: 'D887 ''redone, use lloca''s best lr at the same size'' (no cost named); finding 2026-12-09 (the large-width test
       run: fits 16.3 GB, trains, speed unreadable on Jean Zay)'
     blocks: the 12 large-width pretrainings and their zero-shot reads
-    blocks_steps: &id002
+    blocks_steps:
     - 8
+    answered_at: '2026-12-09T12:22:44.868000+00:00'
+    decision: D927
   owner:
     agent: a3484fd6d5b52334e
     state: stopped
@@ -89834,15 +89844,6 @@ entries:
   - decision: D835
     clause: catalog_case
     done: 2d2d53535
-  ask: 'GPU budget: may the 12 large-width catalogue-comparison runs (4 cells x seeds 42, 43, 44; 134,156 steps at batch 8192;
-    lr 0.003649139) spend up to ~360 GPU-h (estimate 15-30 h per run on a V100, 180-360 GPU-h in total)?'
-  waiting_since: '2026-12-09T00:15:43+00:00'
-  searched: 'site decisions --project FA: D887 names this work but no cost; CLAUDE.md GPU budget: a decision naming the work
-    covers it only under 100 GPU-h'
-  ask_prior: 'D887 ''redone, use lloca''s best lr at the same size'' (no cost named); finding 2026-12-09 (the large-width
-    test run: fits 16.3 GB, trains, speed unreadable on Jean Zay)'
-  blocks: the 12 large-width pretrainings and their zero-shot reads
-  blocks_steps: *id002
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
@@ -100985,7 +100986,7 @@ entries:
     searched: md_guard hook text; .claude/md_allowlist.txt; site decisions --project FA
     prior: 'no earlier result: searched the fg_preproc findings for a note to Suprio; no decision: searched site decisions
       --project FA for an approval of this file'
-    blocks_steps: &id003
+    blocks_steps: &id002
     - 3
   brief_quotes:
   - text: Could you look into this preprocessing, and look into why that might be the case? My supervisor said it could be
@@ -101608,4 +101609,4 @@ entries:
   searched: md_guard hook text; .claude/md_allowlist.txt; site decisions --project FA
   ask_prior: 'no earlier result: searched the fg_preproc findings for a note to Suprio; no decision: searched site decisions
     --project FA for an approval of this file'
-  blocks_steps: *id003
+  blocks_steps: *id002
