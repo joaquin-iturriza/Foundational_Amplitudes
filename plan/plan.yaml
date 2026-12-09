@@ -93854,6 +93854,48 @@ entries:
       (a fixed read, no training, no seeds beyond the 368 probes, no thresholds beyond sigma; terms searched: ''nearly closest'',
       ''set of pretraining'', ''within the spread'', ''within the resolution'', ''overlap'', ''S_true'' in results.tex, the
       plan and site decisions; only D877, D890 and D918 found).'
+  - at: '2026-12-09T12:10:22+00:00'
+    question: 'D918 (Joaquin 2026-12-09, ''4. Yes'' to: may the answer per held-out process be the set of pretraining processes
+      within the measure''s spread of the closest, with the copy test asking whether the prediction''s set and the truth''s
+      set overlap?): per held-out group and network, (a) does the zero-shot prediction''s set of nearly-closest pretraining
+      processes overlap the truth''s set more often than chance (D877''s two matches as sets), and (b) the copy outcome with
+      the set in place of the single closest: closer to own truth / closer to a pretraining process by more than the spread
+      / not resolved, against a false-copy null.'
+    prior: 'results.tex l.20532-20912 (pairs copy test, mimic_kin t t~ H lean; per-event, not this measure). Step 3 (compute
+      @929f7af7f, plain) and step 9 (reweighted, FA-ccin2p3-89cac862 6078331f df83d642 1471aca3 d97e1ad6 5d321b3e, data/mimic_measure_rw_<G>.json
+      @689b92832): single closest, QN 184/166/18 of 368 (plain 181/171/16), PID 172/180/16 (plain 177/168/23); truth''s closest
+      resolved 77/368 (plain 82). Steps 4-7 dead ends (single closest not reproducible). Step 8 stage A: spread falls as N^-0.70.
+      D877, D890, D918; nothing else on sets in results.tex, the plan or site decisions (reviewer''s check 5 2026-12-09 agrees).'
+    measure: 'Code mimic_measure.py @bad285b34 (SETS_SRC, near_set, sets_of, chance_overlap, sets_read). No recompute: the
+      plain (12:21-12:24) and reweighted (17:05-17:18) compute outputs on CC $SCRATCH hold every candidate''s D2 per probe
+      (''true'', ''true_replicate'', rec[arm][''cand'']), keys as compute wrote them. One CC CPU job (site_python, read-only,
+      after site sync) reads all 12: S_true = near_set(D2(true R1, P), sigma_true), S_pred(arm) = near_set(D2(pred R1, P),
+      sigma_pred): candidates within sigma of the closest finite D2, sigma = compute''s half-to-half spread (median |D2 -
+      D2_rep| over the 10 closest), undefined sigma -> no set. Per probe: overlap (S_true and S_pred share a process); outcome
+      as step 9''s outcome() without the single-closest gate; set sizes; null_copy = the truth''s second half R2 as a stand-in
+      prediction ''copies'' when noise D2(R1, R2) - min_P D2(R2, P_B) > sigma_true. Per group: chance overlap = each prediction
+      set against the truth sets of the group''s other probes (expected count = sum of per-probe rates, binomial spread sqrt(sum
+      p(1-p))). Readout per tag (plain, reweighted), group (6 + all) and network. First figure: per group and network overlap
+      share against its chance level and the outcome shares beside the null-copy share (both networks in one figure).'
+    check: 'The set moves with the change on existing data: single closest resolved on only 77/368 (step 9); on the gap-vs-spread
+      scalars (reviewer, fetched data) the gap to the second closest is below the spread on 257/368, so sets hold more than
+      one process there, which the chance level and null calibrate. Tests: test_sets_of, test_near_set (inf out, edge tie
+      in, undefined spread), test_chance_overlap; 6 pass.'
+    fixed: 'Everything of compute''s two runs: 1032 candidates (catalog_v4_train.yaml without base, whole val pools, even/odd
+      halves), probe reads QN and PID trial_1333 seed 42 test split, splits E/R1/R2, NBIN 20, NMIN 10, three observables,
+      D2, sigma definition; plain and reweighted as run.'
+    control: Chance overlap within each group (other probes' truth sets); false-copy null (truth's second half as the prediction);
+      replicate inside the set (P_true_replicate in S_true, P_pred_replicate in S_pred); plain against reweighted, same rule;
+      single-closest counts of steps 3 and 9 beside.
+    seeds: Network seed 42 (fixed reads, D641/D727); no subsampling.
+    outcome: 'Per group and network, plain and reweighted side by side. (a) yes: overlap count above its chance expectation
+      by more than the binomial spread (the prediction lands in its own truth''s neighbourhood of pretraining processes);
+      no: within it. (b) a group copies a pretraining process when its closer-to-a-pretraining-process count exceeds both
+      its closer-to-own-truth count and its null-copy count; otherwise not a copier. Set sizes and replicate-inside-set counts
+      reported as the measure''s own check.'
+    sources: 'sigma <- compute''s measured half-to-half spread (step 3 definition, D877); set rule and overlap <- D918; chance
+      level and its binomial spread <- the measured within-group overlap rate (design review 2026-12-09); null-copy rate <-
+      the measured truth-half null; budget: one CPU job, 0 GPU-h'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
