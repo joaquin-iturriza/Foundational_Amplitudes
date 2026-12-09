@@ -84921,6 +84921,19 @@ entries:
       resolved at 10^3, no verdict. Mixed case per design: pool claim at D_train = 10^2.5 only. At 10^2 s_p=42 is worse than
       both (0.73 vs L22, band 1.26): no verdict there by design. Figure figs_uuddg/uuddg_srchoff_curve (drawn by figures()
       from the committed read; check_caption OK).'
+  - at: '2026-12-09T00:16:47+00:00'
+    text: '2026-12-09 ~02:00 CET (owner a6e5755e0aa924c91), D844 step 33. Region read from existing data (uuddg_read.py regions
+      @f5bf607b0, data/uuddg_regions.json; test events split at smallest invariant y = min(s_ij, 2p_a.p_g)/s_hat = 0.05, 35.4%
+      below): at 10^2.5 the e+e- -> d d~ g parent''s fine-tune gains ~2x on both sides (below/above: L22ddg 0.167/0.191 vs
+      L22 0.334/0.391, retrained 2->2 0.347/0.350 and 0.332/0.330, scratch 0.409/0.380), so its gain is not confined to the
+      target''s soft/collinear events; at 10^2 the gain is on the soft side only (2->2 retrained 1.19-1.20 vs L22ddg 0.585
+      below; above 0.476-0.591 vs 0.572). Design step 33 (HARD: L22ddg with its e+e- -> d d~ g train pool cut to 30000 rows
+      at y >= 0.05; RAND: 30000 random rows) passed on the second review (first FIX: scratch, train_draw prefix, JZ disk).
+      Submitted on Jean Zay @5871f3435: build+audit FA-jeanzay-775ce14e (tools/subset_pool.py, audit_pools), CPU checks FA-jeanzay-b9d9bc54
+      / -46427c0e (afterok), parents FA-jeanzay-924db213 (L22ddghard) / -7608dc20 (L22ddgrand) afterok, 30 fine-tunes afterok
+      on their parent (scratchpad submit_ft33.sh: job_rerun_trial.sh of the ftLvbpropsrch bests, seeds 42-44, ++data.train_draw=prefix
+      since the controls predate D907). Reader arms ftLddghardvbfix/ftLddgrandvbfix and figure _srchhard in uuddg_read.py
+      (4e84b049b, 5871f3435).'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
