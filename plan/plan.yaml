@@ -96570,12 +96570,10 @@ entries:
   notes_ref: null
   match: kit_twoloop_*
   owner:
-    agent: aa2f28008115aef71
-    state: closed
-    since: '2026-12-09T07:28:00.754000+00:00'
-    state_at: '2026-12-09T13:18:52.662000+00:00'
-    context: 292007
-    context_at: '2026-12-09T13:07:40+00:00'
+    agent: a18a24c6536b4e09b
+    state: working
+    since: '2026-12-09T13:30:26.471000+00:00'
+    state_at: '2026-12-09T13:30:26.471000+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
 - id: loop_r
   title: An R-like target for one-loop amplitudes
