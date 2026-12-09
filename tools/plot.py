@@ -13,7 +13,7 @@ A reader writes the spec (data and labels, no matplotlib); this draws it. Spec k
             an arm with "key": true and no records is a legend key only (its label and line style, no data; kind "metric");
             "density": true (kind "panels") draws an arm of many points as a 2D histogram (events per bin, log colour bar)
             under the lines
-  process, process_loc   the process label and its corner;  legend   the legend's corner (default "upper left")
+  process, process_loc   the process label and its corner;  legend   the legend's corner (default "upper left"; "none": no legend in this panel)
 kind "metric": records {arm, x, y, yerr? (a value, or [below, above]), lower?}; each arm's records sorted by x; records
   with "lower": true go to a panel under the plot sharing x (key lower {ylabel, ylim?}, a dotted zero line). Keys xlabel, ylabel, xscale, yscale
   ("log"|"linear"|"symlog"; symlog for a curve crossing zero, e.g. a signed NLL; ylinthresh its linear band), cbar {label, colors, ticklabels} (a
@@ -648,10 +648,12 @@ def draw(spec, out=None):
     fig, leg_ax, proc_ax = KINDS[spec["kind"]](ps, spec, recs)
     kw = dict(**({"ncol": spec["ncol"]} if spec.get("ncol") else {}),
               **({"fontsize": ps.LEGEND_MIN_PT} if spec.get("legend_pt") == "min" else {}))
-    ps.legend(leg_ax, spec.get("legend", "upper left"), **kw)
+    if spec.get("legend") != "none":   # "none": this panel's legend is the figure's one legend, drawn in another panel
+        ps.legend(leg_ax, spec.get("legend", "upper left"), **kw)
     if spec.get("process") and proc_ax is not None:
         ps.process_label(proc_ax, spec["process"], loc=spec.get("process_loc", "upper right"))
-        _legend_clear_of_label(ps, leg_ax, proc_ax, spec)
+        if spec.get("legend") != "none":
+            _legend_clear_of_label(ps, leg_ax, proc_ax, spec)
     # a strip's legend names every arm; any other kind asks with "room": grow the y range until it clears the points
     if spec["kind"] == "diag":
         _open_equal(ps, fig.axes)

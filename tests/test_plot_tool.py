@@ -243,3 +243,24 @@ def test_truepred_xscale_log():
     assert not [t for t in ax.get_xticklabels(which="both") if t.get_visible() and t.get_text()]
     labs = [t.get_text() for t in ax.child_axes[0].get_xticklabels(which="both") if t.get_visible() and t.get_text()]
     assert labs and all(l.lstrip("0.").rstrip("0")[:1] in "125" for l in labs), labs
+
+
+def test_legend_none_draws_no_legend(tmp_path):
+    import matplotlib
+    matplotlib.use("Agg")
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import plot
+    import plot_style as ps
+    recs = [{"arm": "a", "x": x, "y": y} for x, y in [(1, 1e-3), (2, 1e-2), (3, 1e-1)]]
+    spec = {"kind": "metric", "records": recs, "arms": {"a": {"label": "arm a", "color": "blue", "marker": "o"}},
+            "xscale": "log", "yscale": "log", "xlabel": "$x$", "ylabel": "$y$", "process": "$e^+e^-\\to t\\bar t$",
+            "legend": "none", "fit_top": True, "fit_pad": 0.06}
+    fig = []
+    orig = ps.save
+    ps.save = lambda f, base: fig.append(f) or orig(f, base)
+    try:
+        plot.draw(spec, str(tmp_path / "f"))
+    finally:
+        ps.save = orig
+    ax = fig[0].axes[0]
+    assert ax.get_legend() is None and ax.get_ylim()[1] < 1e2
