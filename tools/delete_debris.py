@@ -26,7 +26,7 @@ CPU job (scripts/job_delete_debris.sh), never on a login node. Classes, each re-
   lxplus_copy  $PROJECT_DIR/runs_from_lxplus once copied back to lxplus (D676): only while $SCRATCH/zz_cc_disk/
            runs_from_lxplus.verified holds "<files> <bytes>" of the copy as checked on lxplus, equal to what is on disk now
   mmap_listed  the amp_mmap_cache keys named one per line in --list (D676: keys the cache_readers.py census shows no
-           reader of), kept if a live slurm job names the key (cache_guard.site_users); only with --classes mmap_listed
+           reader of), or one feature set inside a key (<key>/<caps>/feat_<hash>), kept if a live slurm job names the key (cache_guard.site_users); only with --classes mmap_listed
   run_preds  stored per-event model predictions in every run dir under $PROJECT_DIR/runs, runs_from_lxplus and the
            sweep dirs ($RESULTS_DIR, $SWEEP_DIR) (D678, 2026-12-01: "Then of course delete the model predictions, why woukd
            they be there??"; D149's keep superseded for them): preds_<split>.npz and sigma_<split>.npz (experiment.py
@@ -375,11 +375,15 @@ def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None, list
     if "mmap_listed" in classes and listed:
         for k in (ln.strip() for ln in open(listed)):
             p = os.path.join(scratch, "amp_mmap_cache", k)
-            if not k or k.startswith("#") or "/" in k:
+            # a whole key, or one derived-feature set inside it (<key>/<caps>/feat_<hash>: a target change such as
+            # fg_preproc's tree-diagram fix leaves the old set behind); kept while a live job names its key
+            parts = k.split("/")
+            if not k or k.startswith("#") or ".." in parts or not (
+                    len(parts) == 1 or (len(parts) == 3 and parts[2].startswith("feat_"))):
                 continue
             if not os.path.isdir(p):
                 print("ABSENT mmap key %s" % k)
-            elif site_users(k):
+            elif site_users(parts[0]):
                 print("KEPT mmap key %s: a live job names it" % k)
             else:
                 yield "mmap_listed", p
@@ -475,6 +479,8 @@ def main():
             assert os.path.dirname(p) == mg.WORK_DIR.rstrip("/") and p.endswith(("_standalone", "_events")), p
         elif c == "catft":
             assert os.path.dirname(p) == scratch and os.path.basename(p) in CATFT, p
+        elif c == "mmap_listed" and os.path.basename(p).startswith("feat_"):   # one feature set, two levels under a key
+            assert os.path.dirname(os.path.dirname(os.path.dirname(p))) == os.path.join(scratch, "amp_mmap_cache"), p
         else:
             assert os.path.dirname(p) in (scratch, os.path.join(scratch, "amp_mmap_cache")), p
     expect = {k: float(v) for k, v in (x.split("=") for x in a.expect_gib.split(","))}

@@ -1,0 +1,2 @@
+# fg_preproc: the F_g feature set built before the tree-diagram fix 9f48a3f1f (FA-ccin2p3-e544e900); replaced by feat_6a545c9688cfba337801f2a7
+fec6993b50a78cdd8b31c256/trainall_val200_test200/feat_c6a6221a81b226e8b06d863f

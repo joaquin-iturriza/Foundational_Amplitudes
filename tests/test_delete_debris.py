@@ -308,3 +308,18 @@ def test_listed_partial_run_dir_with_bang():
         open(lst, "w").write("!runs/part\n")
         _run(s, p, b, "--classes", "listed", "--list", lst, "--expect-gib", "listed=1")
         assert not os.path.exists(os.path.join(runs, "part")) and os.path.exists(os.path.join(runs, "other"))
+
+
+def test_listed_mmap_feature_set_only():
+    """one derived-feature set inside a key (fg_preproc's pre-fix F_g features): that set goes, its key's base and
+    sibling sets stay; any other nested path is ignored"""
+    with tempfile.TemporaryDirectory() as t:
+        s, p, b = _tree(t)
+        c = os.path.join(s, "amp_mmap_cache", "k3", "caps")
+        for d in ("feat_old", "feat_new", "base"):
+            os.makedirs(os.path.join(c, d))
+        lst = os.path.join(t, "keys.txt")
+        open(lst, "w").write("k3/caps/feat_old\nk3/caps/base\nk3/../k2/caps/feat_x\n")
+        _run(s, p, b, "--classes", "mmap_listed", "--list", lst, "--expect-gib", "mmap_listed=1")
+        assert not os.path.exists(os.path.join(c, "feat_old"))
+        assert os.path.exists(os.path.join(c, "feat_new")) and os.path.exists(os.path.join(c, "base"))
