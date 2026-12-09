@@ -42,7 +42,10 @@ ARMS = ("scrvb", "ftLvb", "scrvbsrch", "ftLvbsrch", "scrvbmse", "ftLvbmse", "scr
         "ftLddgvbmsesrch",   # step 40 (D844): the D837 MSE search fine-tuned from ltu_pre_vb_L22ddg (L22 + e+e- -> d d~ g)
         "ftLddgvbpropsrch",   # plan step 32 (2026-12-08): the ftLvbpropsrch NLL search fine-tuned from ltu_pre_vb_L22ddg (stopped)
         "ftLddgvbfix",   # step 32 redone: see below
-        "ftLoff42vbfix", "ftLoff43vbfix")   # step 31 (D886 (b)): ltu_pre_vb_L22 retrained twice (parent seeds 42, 43), fine-tuned as ftLddgvbfix
+        "ftLoff42vbfix", "ftLoff43vbfix",   # step 31 (below)
+        "ftLddghardvbfix", "ftLddgrandvbfix")   # step 33 (D844): L22ddg with its e+e- -> d d~ g train pool cut to 30000 rows at
+# smallest invariant >= 0.05 s_hat (hard) or 30000 random rows (rand), fine-tuned as ftLddgvbfix
+# step 31 (D886 (b)): ltu_pre_vb_L22 retrained twice (parent seeds 42, 43), fine-tuned as ftLddgvbfix
 # step 32 redone: ltu_pre_vb_L22ddg fine-tuned at the ftLvbpropsrch best's lr and batch, no search
 
 
@@ -65,7 +68,9 @@ NAME = {"scrvb": r"scratch, $V/B$", "ftLvb": "one-loop $2\\to2$\npretrained, $V/
         "ftLddgvbmsesrch": r"pretrained, MSE, searched, $+\,e^+e^-\to d\bar dg$",
         "ftLddgvbpropsrch": r"pretrained, $\eta$, $B$ searched, $+\,e^+e^-\to d\bar dg$",
         "ftLddgvbfix": r"pretrained, $+\,e^+e^-\to d\bar dg$",
-        "ftLoff42vbfix": r"pretrained, one-loop $2\to2$, $s_p=42$", "ftLoff43vbfix": r"pretrained, one-loop $2\to2$, $s_p=43$"}
+        "ftLoff42vbfix": r"pretrained, one-loop $2\to2$, $s_p=42$", "ftLoff43vbfix": r"pretrained, one-loop $2\to2$, $s_p=43$",
+        "ftLddghardvbfix": r"pretrained, $+\,e^+e^-\to d\bar dg$, $y\geq0.05$",
+        "ftLddgrandvbfix": r"pretrained, $+\,e^+e^-\to d\bar dg$, random"}
 NLL = {"scrvbsrch": r"scratch, NLL$(\mu,\sigma)$", "ftLvbsrch": r"pretrained, NLL$(\mu,\sigma)$",
        "scrvbpropsrch": r"scratch, NLL$(\mu,\sigma)$", "ftLvbpropsrch": r"pretrained, NLL$(\mu,\sigma)$"}   # the D831 figures
 STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple", "marker": "P"},
@@ -77,7 +82,8 @@ STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple",
        "scrvbpropsrch": {"color": "orange", "marker": "s"}, "ftLvbpropsrch": {"color": "purple", "marker": "P"},
        "ftLddgvbmsesrch": {"color": "purple", "marker": "s", "line": "--"},
        "ftLddgvbpropsrch": {"color": "green", "marker": "D"}, "ftLddgvbfix": {"color": "green", "marker": "D"},
-       "ftLoff42vbfix": {"color": "blue", "marker": "o"}, "ftLoff43vbfix": {"color": "sky", "marker": "^"}}
+       "ftLoff42vbfix": {"color": "blue", "marker": "o"}, "ftLoff43vbfix": {"color": "sky", "marker": "^"},
+       "ftLddghardvbfix": {"color": "vermillion", "marker": "v"}, "ftLddgrandvbfix": {"color": "orange", "marker": "s"}}
 REG = {"x_g": r"$E_g/\sqrt{\hat s}$", "dR_g": r"$\min\Delta R(g,q)$"}
 
 
@@ -89,6 +95,9 @@ def tag(a, k, s):
     if a.startswith("ftLoff"):   # the L22 fine-tune search's best rerun from retrained parent p (job_rerun_trial.sh n=off<p>_<s>)
         t = tag("ftLvbpropsrch", k, 42)
         return t and f"{t}_rerunoff{a[6:8]}_{s}"
+    if a in ("ftLddghardvbfix", "ftLddgrandvbfix"):   # step 33: job_rerun_trial.sh n=ddghard<s> / ddgrand<s>
+        t = tag("ftLvbpropsrch", k, 42)
+        return t and f"{t}_rerun{a[3:10]}{s}"
     if a == "ftLddgvbfix":   # the L22 fine-tune search's best trial rerun from the new parent (job_rerun_trial.sh n=ddg<s>)
         t = tag("ftLvbpropsrch", k, 42)
         return t and f"{t}_rerunddg{s}"
@@ -180,7 +189,10 @@ def read():
              ("scrvbpropsrch", "ftLddgvbfix"), ("ftLvbpropsrch", "ftLddgvbfix"),
              ("ftLvbpropsrch", "ftLoff42vbfix"), ("ftLoff42vbfix", "ftLddgvbfix"),
              ("ftLvbpropsrch", "ftLoff43vbfix"), ("ftLoff43vbfix", "ftLddgvbfix"),
-             ("ftLoff42vbfix", "ftLoff43vbfix"))   # step 31 outcome: each retrained parent against L22 and L22ddg, and each other   # step 40 outcome rule; step 33: the repaired searches, rule (b); D831: band = the NLL cell's 3-seed max/min
+             ("ftLoff42vbfix", "ftLoff43vbfix"),
+             ("ftLddghardvbfix", "ftLddgvbfix"), ("ftLddgrandvbfix", "ftLddgvbfix"), ("ftLddghardvbfix", "ftLddgrandvbfix"),
+             ("ftLvbpropsrch", "ftLddghardvbfix"), ("ftLoff42vbfix", "ftLddghardvbfix"), ("ftLoff43vbfix", "ftLddghardvbfix"),
+             ("ftLvbpropsrch", "ftLddgrandvbfix"), ("ftLoff42vbfix", "ftLddgrandvbfix"), ("ftLoff43vbfix", "ftLddgrandvbfix"))   # step 31 outcome: each retrained parent against L22 and L22ddg, and each other   # step 40 outcome rule; step 33: the repaired searches, rule (b); D831: band = the NLL cell's 3-seed max/min
     for k in KS:
         for na, da in pairs:
             s, f = cells.get(f"{na}/d{k}"), cells.get(f"{da}/d{k}")
@@ -246,6 +258,9 @@ def read():
     soff = sddg + ("ftLoff42vbfix", "ftLoff43vbfix")   # step 31: the retrained parents beside L22 and L22ddg
     if all(f"{a}/d{k}" in cells and not cells[f"{a}/d{k}"]["incomplete"] for a in soff for k in KS):
         figures(z, cells, recs, soff, "_srchoff")
+    shard = ("ftLvbpropsrch", "ftLoff42vbfix", "ftLoff43vbfix", "ftLddgvbfix", "ftLddghardvbfix", "ftLddgrandvbfix")   # step 33
+    if all(f"{a}/d{k}" in cells and not cells[f"{a}/d{k}"]["incomplete"] for a in shard for k in KS):
+        figures(z, cells, recs, shard, "_srchhard")
 
 
 def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
@@ -271,6 +286,12 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
                "ftLddgvbfix": r"$+\,e^+e^-\to d\bar d g$, V100",
                "ftLoff42vbfix": r"$2\to2$, V100, $s_p=42$",
                "ftLoff43vbfix": r"$2\to2$, V100, $s_p=43$"}
+        specs[0]["arms"] = {a: dict(arms[a], label=lab[a]) for a in arms}
+    if sfx == "_srchhard":   # step 33: the arms differ only in the parent's pools (and the 2->2 parent's GPU and seed)
+        lab = {"ftLvbpropsrch": r"$2\to2$, A100", "ftLoff42vbfix": r"$2\to2$, $s_p=42$", "ftLoff43vbfix": r"$2\to2$, $s_p=43$",
+               "ftLddgvbfix": r"$+\,e^+e^-\to d\bar d g$, all 50k",
+               "ftLddghardvbfix": r"$+\,e^+e^-\to d\bar d g$, $y\geq0.05$, 30k",
+               "ftLddgrandvbfix": r"$+\,e^+e^-\to d\bar d g$, random 30k"}
         specs[0]["arms"] = {a: dict(arms[a], label=lab[a]) for a in arms}
     if sfx == "_ddg":   # step 40: the arms differ only in the parent (none, one-loop 2->2, + e+e- -> d d~ g)
         lab = {"scrvbmsesrch": "from scratch", "ftLvbmsesrch": r"one-loop $2\to2$ pretrained",
@@ -628,7 +649,10 @@ def regions(cut="0.05"):
     D_train 10^2..10^3, the 3-seed median [min, max] of med|ln(|V_pred|/|V_true|)| on each side. data/uuddg_regions.json."""
     z, c, out = load(), float(cut), {"cut": float(cut)}
     for k in (4, 5, 6):
-        for a in ("scrvbpropsrch", "ftLvbpropsrch", "ftLoff42vbfix", "ftLoff43vbfix", "ftLddgvbfix"):
+        for a in ("scrvbpropsrch", "ftLvbpropsrch", "ftLoff42vbfix", "ftLoff43vbfix", "ftLddgvbfix",
+                  "ftLddghardvbfix", "ftLddgrandvbfix"):
+            if not all(f"{tag(a, k, s)}/vt" in z for s in SEEDS):   # step 33's arms until collected
+                continue
             per = []
             for s in SEEDS:
                 t = tag(a, k, s)
