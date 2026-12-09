@@ -93896,6 +93896,20 @@ entries:
     sources: 'sigma <- compute''s measured half-to-half spread (step 3 definition, D877); set rule and overlap <- D918; chance
       level and its binomial spread <- the measured within-group overlap rate (design review 2026-12-09); null-copy rate <-
       the measured truth-half null; budget: one CPU job, 0 GPU-h'
+    fix_at: '2026-12-09T12:11:07+00:00'
+    fix: 'Re-check of the design at bad285b34. Points (2) chance level and (3) set-rule test are fixed: chance_overlap compares
+      each prediction''s set with the other probes'' truth sets in the same group and gives an expected count with a binomial
+      spread; near_set is a module function and has its test; the 6 tests pass. One defect remains in the false-copy null
+      (checks 2 and 4). In SETS_SRC, null_copy is noise - min(true_replicate) > sigma_true, and noise is the stored D2(truth
+      R1, truth R2) over all bins, not masked to the bins R2 fills. In the fetched data it is infinite on 52 of 736 probe
+      records (plain plus reweighted). That is the edge-bin case that made D2(pred, true) infinite on 25 probes before 965ba63d1.
+      On those probes inf - min > sigma is True, so each one counts as a false copy. That inflates the null by up to about
+      26 probes per tag, against pretraining-like counts of 16-23, so the rule ''a group copies only above its null'' would
+      return no by construction. Fix: treat a non-finite noise as an undefined null (None, counted apart, as near_set does
+      for an undefined spread) and report how many. Add a test with noise = inf. Then report the null count over the probes
+      where it is defined, beside the pretraining count over the same probes. Everything else in the design holds: the single
+      CPU job that re-reads compute''s stored lists, chance overlap, outcome thresholds with sources, controls and the prior-work
+      search.'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
