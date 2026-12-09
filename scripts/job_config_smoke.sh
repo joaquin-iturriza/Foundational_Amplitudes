@@ -40,7 +40,7 @@ EOF
 # extra overrides get the same expansion: a quoted 'data.processes_file=${PROJECT_DIR}/...' reached Hydra unexpanded
 # and failed as an interpolation (FA-ccin2p3-4e47f21d, 2026-12-05)
 mapfile -t EXTRA < <(python -c 'import os, sys; [print(os.path.expandvars(a)) for a in sys.argv[1:]]' "$@")
-RUN=zz_smoke_$(basename "$CFG" .yaml)_${SLURM_JOB_ID:-$(date +%s)_$RANDOM}
+RUN=zz_smoke_$(basename "$CFG" .yaml)_${SLURM_JOB_ID:-$(date +%s)_$RANDOM}${SMOKE_SUFFIX:-}   # a caller running one config twice in one job (seed_draw check) names each run
 echo "SMOKE $CFG steps=$STEPS run=$RUN"
 # validate_frac=0: a config's validate_frac (a fraction of the run) would override validate_every_n_steps.
 # sigma stage: 2 validations, not 25 (each is a full validation pass: 25 took 2.5 h at 64 heads, FA-ccin2p3-1cdc28b2),

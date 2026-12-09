@@ -17,7 +17,7 @@ ok=0
 for CFG in "$@"; do
     runs=()
     for S in 42 43; do
-        out=$(bash scripts/job_config_smoke.sh "$CFG" 2 seed=$S evaluation.save_predictions=true 2>&1); rc=$?
+        out=$(SMOKE_SUFFIX=_s$S bash scripts/job_config_smoke.sh "$CFG" 2 seed=$S evaluation.save_predictions=true 2>&1); rc=$?
         echo "$out" | grep -E "SMOKE|train split cut|Error|Traceback" | tail -8
         run=$(echo "$out" | sed -n 's/^RUN_DONE //p')
         [ "$rc" = 0 ] && [ -n "$run" ] && runs+=("$run") || echo "SEEDDRAW_FAIL smoke $CFG seed=$S rc=$rc"
