@@ -41398,6 +41398,19 @@ entries:
     blocks: 'the text phase (step 6): replacements E1-E2 and the three choices'
     blocks_steps:
     - 6
+  - ask: 'Scope: keep or revert each of the four draft changes already in the working draft: Fig. 28 (bulk MSE) -> bulk panels
+      of Figs. 29-31; Fig. 27 (median log|M|^2 in the limits) -> limit panels of Figs. 29-31; Fig. 17 (pID vs QN MSE scatter)
+      -> the zero-shot box plot; the Benchmark paragraph rewritten for LLoCa + factor and L-GATr slim on R or V/B-U'
+    at: '2026-12-09T16:26:12+00:00'
+    searched: 'site decisions: D880/D881/D882 authorise replacing obviously replaced figures and pidqn; none names the Benchmark
+      paragraph or confirms these replacements after seeing them'
+    prior: 'D880 ''Okay, if these results obviously replace something in the draft, then just replace it instead of leaving
+      the old things there, but tell me first.''; D881 ''It is obviously replaced, what are you talking about, these are exactly
+      the same figures but intentionally deciding to show the configurations that matter, what is your understanding of replacing
+      something or not?''; D882 ''Yes, that pid vs qn is replaced.''; no earlier result (searched docs/results.tex for kit_bulk,
+      kit_median, pidqn: draft figures, not results)'
+    blocks: nothing
+    blocks_steps: &id001 []
   owner:
     agent: a2fd8b4c29e244af0
     state: closed
@@ -42316,27 +42329,17 @@ entries:
   - text: Fig 37 clips out of the page. The y lims of the ratio plots again make it impossible to read anything.
     said_at: 2026-12-08T13:20
     at: '2026-12-08T13:33:35+00:00'
-  ask: 'Scope: which draft passages your 2026-12-08 results replace (you asked to be told first; plan in scratchpad draft_plan_1208.txt).
-    Proposed: (E1) Fig. kit_bulk (MSE of log|M|^2 on the bulk, LLoCa with and without the factor, MLP on log and raw invariants)
-    and its paragraph are replaced by the bulk panels of the new KIT figures (L-GATr slim on R or V/B-U, LLoCa + Maitre factor,
-    MLP on log invariants); (E2) the Benchmark paragraph describing our network as the muP LLoCa transformer on log|M|^2 is
-    rewritten for the current setup. Kept as you wrote them: Fig. kit_median and its text, Fig. pidqn, the Story line. Questions:
-    (1) Fig. kit_median plots the median of log|M|^2 against the truth and carries the transformer without factor and the
-    MLP on raw invariants, which the new figures lack: keep it beside the new per-limit error figures, or replace it too?
-    (2) u u~ -> d d~ g with one-loop e+e- -> d d~ g added to the pretraining (loop_transfer_uudd): add it to the one-loop
-    fine-tune figure or leave it out? (3) Your remark that Q, T3, B, L are redundant inside the SM and singlet/octet would
-    suffice: a sentence in the encoding paragraph, or not?'
-  waiting_since: '2026-12-08T10:11:44+00:00'
-  searched: 'site decisions --project FA (D878, D879, D808, D642, D604): none settles which draft passages the new results
-    replace; his relayed 2026-12-08 words require telling him first'
-  ask_prior: 'D878 ''I need to add this, the rest of the kit extrapolation figures with mlp log invariants, maitre and the
-    current setup, the rest of the 1 loop fine tune vs scratch to the draft.''; D879 ''With well explained formulas and definitions
-    of what''s happening, the definition that michael asked for how 1 loop is defined,  Making sure we are talking about amplitudes,
-    not log amplitudes in the formulas, etc''; earlier results: finding 2026-11-21 (Sec. 7 KIT written), finding 2026-12-08
-    (figure provenance)'
-  blocks: 'the text phase (step 6): replacements E1-E2 and the three choices'
-  blocks_steps:
-  - 6
+  ask: 'Scope: keep or revert each of the four draft changes already in the working draft: Fig. 28 (bulk MSE) -> bulk panels
+    of Figs. 29-31; Fig. 27 (median log|M|^2 in the limits) -> limit panels of Figs. 29-31; Fig. 17 (pID vs QN MSE scatter)
+    -> the zero-shot box plot; the Benchmark paragraph rewritten for LLoCa + factor and L-GATr slim on R or V/B-U'
+  waiting_since: '2026-12-09T16:26:12+00:00'
+  searched: 'site decisions: D880/D881/D882 authorise replacing obviously replaced figures and pidqn; none names the Benchmark
+    paragraph or confirms these replacements after seeing them'
+  ask_prior: 'D880 ''Okay, if these results obviously replace something in the draft, then just replace it instead of leaving
+    the old things there, but tell me first.''; D881 ''It is obviously replaced, what are you talking about, these are exactly
+    the same figures but intentionally deciding to show the configurations that matter, what is your understanding of replacing
+    something or not?''; D882 ''Yes, that pid vs qn is replaced.''; no earlier result (searched docs/results.tex for kit_bulk,
+    kit_median, pidqn: draft figures, not results)'
   setup:
     lines:
     - text: 'One-loop V/B and V/B-U arms (loop_r m16/m16s): T = V/B - U, U added back at evaluation, V_pred = (T_pred+U) B
@@ -42904,6 +42907,8 @@ entries:
     checked_at: '2026-12-08T10:41:07+00:00'
   step_waits_at:
     '6': '2026-12-08T10:55:43+00:00'
+  blocks: nothing
+  blocks_steps: *id001
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
@@ -86096,7 +86101,7 @@ entries:
     prior: 'D887 ''redone, use lloca''s best lr at the same size'' (no cost named); finding 2026-12-09 (the large-width test
       run: fits 16.3 GB, trains, speed unreadable on Jean Zay)'
     blocks: the 12 large-width pretrainings and their zero-shot reads
-    blocks_steps: &id001
+    blocks_steps: &id002
     - 8
   owner:
     agent: a3484fd6d5b52334e
@@ -89837,7 +89842,7 @@ entries:
   ask_prior: 'D887 ''redone, use lloca''s best lr at the same size'' (no cost named); finding 2026-12-09 (the large-width
     test run: fits 16.3 GB, trains, speed unreadable on Jean Zay)'
   blocks: the 12 large-width pretrainings and their zero-shot reads
-  blocks_steps: *id001
+  blocks_steps: *id002
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
