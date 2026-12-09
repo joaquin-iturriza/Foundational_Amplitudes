@@ -5,6 +5,8 @@ each, read on the 5000 test events from tools/eval_delta.py's preds_test.npz.
 
     python analysis/loop_transfer_uudd/transfer_read.py collect [tag@probe ...]  # CC CPU job (call again to read): data/transfer_read.npz, untracked
     python analysis/loop_transfer_uudd/transfer_read.py read                     # data/transfer_read.json
+    LTR_SITE=jeanzay python analysis/loop_transfer_uudd/transfer_read.py batchcollect [tag@probe ...]  # step-29 fixed-batch runs (K, F; ltumk_ and lr_kfac_): data/transfer_read_batch.npz
+    python analysis/loop_transfer_uudd/transfer_read.py batchread                # data/transfer_read_batch.json
     python analysis/loop_transfer_uudd/transfer_read.py summarize                # data/transfer_figs.json (binned)
     python analysis/loop_transfer_uudd/transfer_read.py plot                     # figs/ltr_*
 
@@ -19,7 +21,7 @@ MSE(ln|V|) beside. Outcome (design): per comparison, target and D, the ratio of 
 the band max(larger arm's 3-seed max/min, relmeasure's search-to-search spread at that D), times the parent-seed factor
 for T+L against T; YES at 2 or more of the 5 D in its favour.
 """
-import base64, glob, io, json, os, sys
+import base64, glob, io, json, os, re, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -203,9 +205,9 @@ def tags():
     return want
 
 
-def collect():
+def collect(want=None):
     from common.readers import site_python
-    want = dict(a.split("@") for a in sys.argv[2:]) if len(sys.argv) > 2 else tags()
+    want = want or (dict(a.split("@") for a in sys.argv[2:]) if len(sys.argv) > 2 else tags())
     # LTR_SITE=jeanzay reads test reads that live on Jean Zay's scratch in place (a CPU job there), no copy to CC
     # LTR_EVDIR: the $SCRATCH dir of the eval-only reads (default zz_delta; step 28: zz_totsel)
     got = site_python(REMOTE.replace('"zz_delta"', repr(os.environ.get("LTR_EVDIR", "zz_delta"))), [f"{t}@{p}" for t, p in sorted(want.items())], "LTREAD", timeout=1800,
@@ -228,6 +230,50 @@ def collect():
           f"({len(want) - len(got)} without preds_test.npz)")
     os.makedirs(os.path.dirname(NPZ), exist_ok=True)
     np.savez_compressed(NPZ, **have)
+
+
+LOOP_PROBES = PROBES + ("uubar_ddbarg_qcdborn_nlo", "uubar_Zg_nlo", "v4_epem_ccxg_nlo")   # the batch's one-loop targets
+
+
+def probe_of(sweep):
+    """The one-loop target (test pool prefix) of a searched cell's sweep name, <family>_<arm>[16k]_<probe>_d<k> for any
+    family (ltumk_*, lr_kfac[_*]) and arm tag; None for a target outside LOOP_PROBES"""
+    return next((p for p in LOOP_PROBES if re.search(rf"_{p}_d\d+$", sweep)), None)
+
+
+BATCH_NPZ = os.path.join(HERE, "data", "transfer_read_batch.npz")   # KIT-free one-loop values; gitignored like NPZ
+BATCH_OUT = os.path.join(HERE, "data", "transfer_read_batch.json")
+BATCH_TAG = re.compile(r"^(.+)__(trial_\d+)_rerun(kb|fb|km)(p43)?s(4[234])$")
+
+
+def batch_tags():
+    """{eval tag: probe} of plan kit_twoloop_data step 29's one-loop fixed-batch runs (arms K, F: sweep/submit_fixed_batch
+    jobs, rerun dirs <trial>_rerun<kb|fb><p43>s<seed>, their eval_delta reads <sweep>__<run dir>), every ltumk_ and
+    lr_kfac_ family."""
+    sys.path.insert(0, os.path.join(ROOT, "sweep"))
+    import submit_fixed_batch as sfb
+    out = {}
+    for arm in ("K", "F"):
+        for c, p, s in sfb.jobs("one-loop", arm):
+            out[f"{c['sweep']}__{os.path.basename(c['trial'])}_rerun{sfb.ARMS[arm]}{p}s{s}"] = probe_of(c["sweep"])
+    return out
+
+
+def batch_read():
+    """Per fixed-batch one-loop run collected by batchcollect: its arm (K, F), sweep, seed and measures (med|ln|,
+    MSE(ln|V|), ...) on the target's whole test pool -> BATCH_OUT; the per-cell K/F comparison reads it."""
+    z = np.load(BATCH_NPZ)
+    recs = []
+    for t in sorted({f.split("/")[0] for f in z.files}):
+        m = BATCH_TAG.match(t)
+        if not m:
+            continue
+        recs.append({"tag": t, "sweep": m[1], "trial": m[2], "arm": {"kb": "K", "fb": "F", "km": "M"}[m[3]],
+                     "p43": bool(m[4]), "seed": int(m[5]), "truth_kind": kind_of(z, t), "n": int(z[f"{t}/vt"].size),
+                     **measures(z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"])})
+    json.dump(recs, open(BATCH_OUT, "w"), indent=0)
+    print(f"batch_read: {len(recs)} runs -> {BATCH_OUT}")
+    return recs
 
 
 def kin(mom):
@@ -1168,4 +1214,5 @@ def smixfig():
 
 
 if __name__ == "__main__":
-    {"smixfig": smixfig, "shortcmp": shortcmp, "totsel": totsel, "signs": signs, "collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress, "lrsearch": lrsearch, "lrflat": lrflat, "vbbests": vbbests}[sys.argv[1]]()
+    {"smixfig": smixfig, "shortcmp": shortcmp, "totsel": totsel, "signs": signs, "collect": collect, "read": read, "batchread": batch_read,
+     "batchcollect": lambda: (globals().update(NPZ=BATCH_NPZ), collect(dict(a.split("@") for a in sys.argv[2:]) or batch_tags())), "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress, "lrsearch": lrsearch, "lrflat": lrflat, "vbbests": vbbests}[sys.argv[1]]()
