@@ -324,6 +324,9 @@ def _read(recipe):
            "var_logm2": float(np.var(t)), "val_loss_affine": affine,
            "affine_ab": [float(c) for c in coef], "twin": twins.get(probe), "transform": str(tr[0]),
            "physics": pool_physics.record(physics_chk)}
+    fb = exp._fg_fallback()
+    if fb is not None:   # data.target_physics_fg: why this probe's target keeps F_R (None: its target is F_g)
+        rec["target_physics_fg_fallback"] = fb.get(probe)
     # abslog: the truth is clipped at log s (s the probe's 1% quantile of |x| on its train split, data.signedlog_quantile),
     # the prediction is not; the share of val events at that floor is part of what the MSE means
     floor = np.log(float(str(tr[0]).split(":", 1)[1])) if str(tr[0]).startswith("abslog:") else None
