@@ -96286,6 +96286,8 @@ entries:
     state: stopped
     since: '2026-12-09T05:42:19.676000+00:00'
     state_at: '2026-12-09T05:52:32.938000+00:00'
+    context: 165347
+    context_at: '2026-12-09T05:58:36+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
   waiting_since: '2026-12-08T22:53:54+00:00'
   blocks_steps:
