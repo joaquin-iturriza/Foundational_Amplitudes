@@ -100652,3 +100652,12 @@ entries:
     text: 'catalog_daniel recheck after 75ea3509b (tg_read.py fetch --procs all, CPU job ccj_b4cb8eed7b1c at 78a78fd84): data/tg_all.json
       byte-identical to 868fc5e9c''s: 1491 processes, 0 errors, max |change| of the T_R and T_g medians 0.0; u ubar->ZZZ T_g
       median 4.771, d dbar->ZZZ 5.133. The leg mapping of 75ea3509b changes nothing on catalog_daniel.'
+  - at: '2026-12-09T00:03:05+00:00'
+    text: 'Bug found and fixed at 9f48a3f1f: tools/target_fg.load_process summed every diagram of a sidecar, loop diagrams
+      included; on a one-loop sidecar a loop line splits nothing, so its momentum came out zero and its propagator sat at
+      the 1e-24 clip (about +27.6 per massless loop line in ln X). F_g is defined on the tree diagrams (module docstring),
+      so it now reads the tree diagrams only and raises NoFg for a loop-induced process (no tree). Seen in the read-path smoke
+      FA-ccin2p3-7c232d78: hd_ddx_aaa_nlo bias +104 in ln|M|^2. The first F_g prebuild (FA-ccin2p3-e544e900, 3492 s) was built
+      with the bug; its features key holds target_fg.py''s hash, so the rebuild FA-ccin2p3-4d3f50c3 writes a new feature set.
+      Effect: the 26 one-loop QCD entries that fell back (ghost vertex [21,82,82]) now get F_g on their Born trees, every
+      other one-loop entry gets a sane F_g, loop-induced entries keep F_R.'
