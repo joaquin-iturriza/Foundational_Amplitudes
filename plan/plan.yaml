@@ -93833,6 +93833,27 @@ entries:
       median set sizes and the replicate-inside-set counts as the measure''s own check.'
     sources: 'sigma <- compute''s measured half-to-half spread (step 3 definition, D877); the set rule and overlap <- D918
       (Joaquin''s ''4. Yes'' to the question as asked); budget: one CPU job, 0 GPU-h'
+    fix_at: '2026-12-09T12:09:12+00:00'
+    fix: 'Re-reading the stored D2 lists in one CPU job, instead of the six group jobs, is right: the plain files ($SCRATCH/mimic_measure_<G>.json,
+      written 2026-12-08 12:21-12:24, after the all-multiplicity rerun) and the reweighted ones (mimic_measure_rw_<G>.json,
+      17:05-17:18) exist on CC and hold true, true_replicate and cand; the keys SETS_SRC reads match compute(); test_sets_of
+      passes. Three things to fix before it runs, all in the same CPU job at no extra cost. (1) Outcome, overlap has no chance
+      level (check 4): sets hold every candidate within D_min + sigma, and from the fetched data the median sigma is 0.030
+      against a median D_min of 0.073 (sigma/D_min 0.36) and a median gap of 0.013 (gap < sigma on 257 of 368 probes), so
+      sets can be tens of processes wide and two such sets overlap often by chance. Any overlap share then reads as yes. Add
+      a chance reference from the same lists: per group, each prediction''s set against the truth sets of the other probes
+      of that group (or the hypergeometric expectation from the two set sizes out of the covering candidates). State yes =
+      overlap share above chance by more than its binomial spread, no = at or below it. (2) Copy outcome without the gate,
+      no false-copy control (checks 2 and 4): dropping the resolved gate makes ''pretraining'' compare the minimum over 1032
+      noisy candidates with one independent truth distance, and the minimum is biased low. Add the null the stored lists already
+      give: use the truth''s R2 half as a pseudo-prediction and count the probes where noise - min(true_replicate) > sigma_true.
+      That is the rate at which the rule calls a copy for a sample that is its own truth. Report it beside the pretraining
+      share, and read a group''s copy only above it. (3) The check field says ''SETS_SRC''s set rule checked on a toy D list
+      (inf candidates excluded)'', but no test does this. test_sets_of covers only sets_of. Add a small test of the near()
+      rule (inf candidates, undefined sigma, a tie at min+sigma), or drop the claim. Checks 1, 3, 5-19 hold or do not apply
+      (a fixed read, no training, no seeds beyond the 368 probes, no thresholds beyond sigma; terms searched: ''nearly closest'',
+      ''set of pretraining'', ''within the spread'', ''within the resolution'', ''overlap'', ''S_true'' in results.tex, the
+      plan and site decisions; only D877, D890 and D918 found).'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
