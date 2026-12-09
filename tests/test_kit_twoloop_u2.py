@@ -84,10 +84,26 @@ def test_stale_u2_sidecar_refused():
             setattr(lf2, c, old)
 
 
+def test_srch_cells_arms_and_seeds():
+    """u2_read.srch_cells (step 33, D920): a searched arm's kept trial is seed 42 and its _reruns43/44 seeds 43/44, under the
+    step-22 arm name; scrU2 counts only its step-29 K reruns (_rerunkbs<seed>), never its search trials. Synthetic."""
+    import json, tempfile
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "analysis", "kit_twoloop"))
+    import u2_read
+    f = os.path.join(tempfile.mkdtemp(), "bulk.jsonl")
+    dirs = ["ho2_ftTU2srch_ggtt_n316__trial_0079", "ho2_ftTU2srch_ggtt_n316__trial_0079_reruns43",
+            "ho2_ftTLLU2srch_ggtt_n316__trial_0001_reruns44", "ho2_scrU2_ggtt_n316__trial_0012_rerunkbs42",
+            "ho2_scrU2_ggtt_n316__trial_0012", "ho2_scrU2_ggtt_n316__trial_0012_rerunfbs43", "ho2_ftTU2_ggtt_n316__trial_0042"]
+    open(f, "w").write("".join("U2READ " + json.dumps({"dir": d, "truth_kind": "exact"}) + "\n" for d in dirs))
+    assert set(u2_read.srch_cells([f], "U2READ")) == {("ggtt", "ftTU2", 316, 42), ("ggtt", "ftTU2", 316, 43),
+                                                     ("ggtt", "ftTLLU2", 316, 44), ("ggtt", "scrU2", 316, 42)}
+
+
 if __name__ == "__main__":
     test_coulomb_limit()
     test_uugg_limits()
     test_stale_u2_sidecar_refused()
+    test_srch_cells_arms_and_seeds()
     print("ok")
 
 

@@ -113,6 +113,31 @@ def cells(files=None, tag="U2READ", field=None, arms=("scr", "scrU2"), one_kind=
     return C
 
 
+# step 33 (D920): the fine-tunes searched on V_2/B - U_2 (kept trial = seed 42, its _reruns43/_reruns44) against step 29's
+# arm K of scrU2 (the scrU2 search's kept trial rerun at seeds 42-44 with the D907 per-seed draw, _rerunkbs<seed>)
+SRCH = re.compile(r"ho2_(scrU2|ftTU2srch|ftTLLU2srch)_(\w+?)_n(\d+)(?:_perm)?__trial_\d+(?:_rerun(kb)?s(4[234]))?$")
+SRCHOUT = os.path.join(U2OUT, "srch")   # their reads: bulk.jsonl (U2READ), hard.jsonl (HARDREAD), arms and control in each
+
+
+def srch_cells(files, tag):
+    """{(proc, arm, D, seed): record} of step 33, the searched arms under the step-22 arm names (ftTU2, ftTLLU2) so the
+    figures keep one arm set; scrU2 only from its K reruns, a searched arm only from its kept trial and seed reruns
+    (the collect reads no other trial). Every read on one truth kind."""
+    C, kinds = {}, []
+    for f in files:
+        for ln in open(f):
+            if not ln.startswith(tag + " "):
+                continue
+            r = json.loads(ln.split(" ", 1)[1])
+            m = SRCH.match(r["dir"])
+            if not m or (m[1] == "scrU2") != bool(m[4]):
+                continue
+            C[(m[2], m[1].replace("srch", ""), int(m[3]), int(m[5] or 42))] = r
+            kinds.append(r.get("truth_kind"))
+    one_truth_kind(kinds, tag)
+    return C
+
+
 TOL = same_truth.__defaults__[0]   # scratch_read.same_truth's relative tolerance on two truths of one event
 FTOUT = os.path.join(U2OUT, "ft")   # step 22's reads: the fine-tunes (bulk, hard) and scrU2's exact-truth re-reads (ctrl, hard_ctrl)
 
@@ -219,11 +244,14 @@ def hard(procs):
           "scored on it, the V_2/B - U_2 arm with U_2 added back. " + legend(procs))
 
 
-def ft(proc, key="med_abs_ln"):
+def ft(proc, key="med_abs_ln", srch=False):
     """Step 22: the fine-tunes on V_2/B - U_2 against from scratch on it (scrU2), per parent, D_train and seed, on the
-    same bulk_test events: PAIRED per arm (x = ln(arm / scrU2), verdict as compare), figure OUT/u2/u2ft_<key>_D_<proc>."""
-    allarms = ("scrU2", *FT_ARMS, *FT_HIDDEN)
-    C = ft_cells([os.path.join(FTOUT, "bulk.jsonl"), os.path.join(FTOUT, "ctrl.jsonl")], "U2READ")
+    same bulk_test events: PAIRED per arm (x = ln(arm / scrU2), verdict as compare), figure OUT/u2/u2ft_<key>_D_<proc>.
+    srch (step 33, D920): the fine-tunes searched on V_2/B - U_2 against step 29's scrU2 arm K (srch_cells), read (a)
+    over seeds 42-44 and (b) over seeds 43-44 alone (no selection on either side), figure in OUT/u2/srch."""
+    allarms = ("scrU2", *FT_ARMS, *([] if srch else FT_HIDDEN))
+    C = (srch_cells([os.path.join(SRCHOUT, "bulk.jsonl")], "U2READ") if srch else
+         ft_cells([os.path.join(FTOUT, "bulk.jsonl"), os.path.join(FTOUT, "ctrl.jsonl")], "U2READ"))
     recs, xs_all = [], {}
     for arm in [a for a in allarms if a != "scrU2"]:
         xs = paired(C, proc, key, arm, "scrU2")
@@ -232,6 +260,11 @@ def ft(proc, key="med_abs_ln"):
             xs_all[arm] = xs
             print("PAIRED " + json.dumps({"process": proc, "arm": arm, "key": key, "n_pairs": len(xs), "mean_x": m,
                                           "se": se, "verdict": v, "x": xs}))
+            xb = [x for _, s, x in xs if s != 42]
+            if srch and len(xb) > 1:   # read (b): the seeds no search selected, on either side
+                mb, seb, vb = verdict(xb)
+                print("PAIRED_B " + json.dumps({"process": proc, "arm": arm, "key": key, "n_pairs": len(xb),
+                                                "mean_x": mb, "se": seb, "verdict": vb}))
     for arm in FT_ARMS:
         for D in sorted({D for (p, a, D, _) in C if p == proc and a == arm}):
             y = np.array([C[k][key] for k in C if k[:3] == (proc, arm, D)])
@@ -241,17 +274,18 @@ def ft(proc, key="med_abs_ln"):
     facts = {"D": sorted({k[2] for k in ks}), "seeds": sorted({k[3] for k in ks}), "n": sorted({C[k]["n"] for k in ks})}
     assert len(facts["n"]) == 1, f"{proc}: arms scored different event counts {facts['n']}"
     import yaml
-    tr = {yaml.safe_load(open(g))["n_trials"] for a in ("scrU2", "ftT", "ftTLL") for D in facts["D"]
+    tr = {yaml.safe_load(open(g))["n_trials"] for a in ("scrU2", *(("ftTU2srch", "ftTLLU2srch") if srch else ("ftT", "ftTLL")))
+          for D in facts["D"]
           for g in glob.glob(os.path.join(ROOT, "sweep",
                                           f"sweep_config_ho2_{a}_{proc}_n{D}*.yaml"))}
     assert len(tr) == 1, f"searches of different sizes: {tr}"
     facts["trials"] = tr.pop()
-    base = os.path.join(FTOUT, f"u2ft_{key}_D_{proc}")
+    base = os.path.join(SRCHOUT if srch else FTOUT, f"u2ft_{key}_D_{proc}")
     spec = {"kind": "panels", "room": True, "out": base, "records": recs, "xscale": "log", "yscale": "log",
             "xlabel": r"$D_{\rm train}$", "ylabel": YLAB[key], "ncols": 1, "legend_panel": 0, "legend": "upper right",
             "panel_loc": "lower left", "arms": {a: st for a, st in FT_ARMS.items() if any(r["arm"] == a for r in recs)},
             "panels": [{"label": dict(PROC)[proc]}]}
-    _draw(spec, base, caption_ft(proc, facts, key))
+    _draw(spec, base, caption_ft(proc, facts, key, srch))
     return xs_all
 
 
@@ -299,18 +333,24 @@ def legend_ft(proc):
     import scratch_read as S
     return (S.legend_text().replace('"from scratch" = trained on the target\'s two-loop rows only',
                                     '"from scratch" = trained on the target\'s two-loop rows only (every arm here trains on V_2/B - U_2)') +
-            ' Every fine-tuned arm starts from one pretraining (seed 42) of its parent; the seed-43 tree parent of the '
-            'version first sent is removed. U_2 is ' + U2_TEXT["uugg" if proc == "uugg" else "tt"] + ".")
+            ' Every fine-tuned arm starts from one pretraining (seed 42) of its parent. U_2 is ' + U2_TEXT["uugg" if proc == "uugg" else "tt"] + ".")
 
 
-def caption_ft(proc, f, key):
+SRCH_TEXT = ("from scratch at the best trial of its own {t}-trial search on V_2/B - U_2, rerun at each seed with that "
+             "seed's training rows; each fine-tuned arm at the best trial of its own {t}-trial search of learning rate and "
+             "batch on V_2/B - U_2 (seed 42), rerun at seeds 43 and 44 with their training rows; at each D_train and seed "
+             "every arm trains on the same rows")
+
+
+def caption_ft(proc, f, key, srch=False):
     return (f"{MEAS[key]} on KIT's two-loop bulk test events ({f['n'][0]} per run) against D_train, the number of "
             f"two-loop training events ({', '.join(map(str, f['D']))}), {PLAIN[proc]}. |M|^2 is KIT's two-loop target "
             f"V_2 (its ratio V_2/B times the Born B); every arm is trained on V_2/B - U_2 and scored with U_2 added back "
             f"to its prediction. Each point is the median over seeds {', '.join(map(str, f['seeds']))}, its bar the "
-            f"smallest to the largest seed: from scratch at the best trial of its own {f['trials']}-trial search on "
+            f"smallest to the largest seed: " + (SRCH_TEXT.format(t=f['trials']) if srch else
+            f"from scratch at the best trial of its own {f['trials']}-trial search on "
             f"V_2/B - U_2, each fine-tuned arm at the learning rate and batch of the same arm's best trial in its "
-            f"{f['trials']}-trial search on V_2/B (no search on V_2/B - U_2); each arm's "
+            f"{f['trials']}-trial search on V_2/B (no search on V_2/B - U_2)") + "; each arm's "
             f"points joined by a line. " + legend_ft(proc))
 
 
@@ -384,6 +424,9 @@ if __name__ == "__main__":
         ft("ggtt")
         ft("ggtt", "mse_ln")
         ft_hard("ggtt")
+    elif sys.argv[1:2] == ["srch"]:   # step 33 (D920): the searched fine-tunes (hard strata: u2ft_hard_fig.py ggtt --srch)
+        ft("ggtt", srch=True)
+        ft("ggtt", "mse_ln", srch=True)
     elif sys.argv[1:2] == ["perevent"]:   # local: fetch the per-event reads of largest() (a Jean Zay CPU job)
         import scratch_read as S
         procs = [a for a in sys.argv[2:] if a != "--login"] or ["ggtt", "qqtt", "uugg"]
