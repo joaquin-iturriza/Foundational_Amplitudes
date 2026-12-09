@@ -41400,7 +41400,7 @@ entries:
     - 6
   owner:
     agent: a2fd8b4c29e244af0
-    state: working
+    state: closed
     since: '2026-12-08T13:34:27+00:00'
     state_at: '2026-12-09T12:28:19.395000+00:00'
     context: 255498
@@ -42253,20 +42253,23 @@ entries:
     start: '2026-11-17T04:33:08+00:00'
     at: '2026-11-17T04:33:08+00:00'
   handoff:
-    state: '2026-12-08: D878/D879 additions finished and reviewed, fresh reviewer a8f811fe30919e5e9 PASS on draft commit 4b47d5c
-      of ~/drafts/fm_amplitudes_2026-12-08; built 96 pp, only the 2 pre-existing errors from paper.tex line 19 (b.log in the
-      draft dir). New sections sec:loops and sec:looptransfer and the KIT and pidqn corrections are in commits 2fd364f, 90b3e2b,
-      4b47d5c. Figures built by figs/loops/make_figs.sh (commit 90b3e2b). PDF and diff: `ls /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/draft_1208_reviewed.pdf
-      /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/draft_1208_vs_zip.diff`. Joaquin''s
-      reading of it: not checked. u u~ -> d d~ g delta/kin panels against numbers: not checked. IR scheme of the t t~ and
-      HH two-loop finite parts: not checked.'
-    decisions: 'Joaquin''s: D878-D881. Mine: section placement as draft_plan_1208.txt; two-loop V symbol kept and axes relabelled
-      to V; one style per arm in fine-tune figures; pidqn group renamed ''new processes'' (FA 922a45b0a); added bib refs from
-      INSPIRE.'
-    ruled_out: finalA_all t t~ figures (superseded by tt_loopr V/B-U)
+    state: '2026-12-09: Fig 37 split (draft 96da5eb); ratio panels on an asinh axis (FA b0337a3c4, 694652b26; repo-reviewer
+      adba3d6820f8df70d PASS), redrawn in Figs 13, 21, 32, 37, 38 (draft e9e5139, b6c805f; reviewer a96a964bfdf56178c PASS);
+      PDF /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/draft_1208_ratio_asinh.pdf.
+      Replacement pairs for Joaquin''s 2026-12-09 ask in /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/repl/
+      (old_* from his zip 12a7195 built in /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/zipbuild;
+      current draft_fig_*; captions in *.caption.txt). Draft 221541e had already applied kit_median, kit_bulk, pidqn and Benchmark-paragraph
+      replacements before his answer: keep or revert is his call. kit_tt threshold panel y top refit (draft 6dc66e8). Not
+      done: KIT fixed ratio ranges in tools/kit_paper_figs.py:264, tools/kit_vs_mlp.py:326 (now warn); truth vs from-scratch
+      grey in Figs 37/38; page-fit flags on fig:target_zgggg, target, inputs, rung_focus, finale_synth not re-run at 241.7
+      mm; tests/test_figure_setup.py::test_vbeta_caption_refused failing, not checked.'
+    decisions: 'Joaquin''s: D878-D881. Mine: asinh ratio axis (repo reviewer''s proposal, meets his 2026-11-17 and 2026-12-07
+      rules); Muon scatter labels on two lines to pass layout; kit_tt threshold legend upper right with fit_top.'
+    ruled_out: linear min/max ratio range (one outlier flattens the bulk); log ratio axis with zero bins (clips them)
     running: none
-    files: ~/drafts/fm_amplitudes_2026-12-08/paper.tex; figs/loops/make_figs.sh; analysis/catalog_case/interp_read.py
-    written: '2026-12-08T11:13:28+00:00'
+    files: plot_style.py; tools/plot.py; tools/draft_figure.py; ~/drafts/fm_amplitudes_2026-12-08/paper.tex; figs/loops/make_figs.sh;
+      /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/repl/
+    written: '2026-12-09T12:31:46+00:00'
   step_why:
     3:
       feeds: whether and how the paper states the het-vs-MSE comparison
