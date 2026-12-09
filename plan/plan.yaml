@@ -86040,9 +86040,9 @@ entries:
     - 8
   owner:
     agent: a3484fd6d5b52334e
-    state: working
+    state: stopped
     since: '2026-12-08T14:03:40+00:00'
-    state_at: '2026-12-09T00:13:53.986000+00:00'
+    state_at: '2026-12-09T00:16:20.686000+00:00'
     context: 230547
     context_at: '2026-12-09T00:18:20+00:00'
   findings:
