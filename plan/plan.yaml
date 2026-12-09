@@ -86015,6 +86015,16 @@ entries:
     blocks_steps: []
     answered_at: '2026-12-08T13:58:53.982000+00:00'
     decision: D887
+  - ask: 'GPU budget: may the 12 large-width catalogue-comparison runs (4 cells x seeds 42, 43, 44; 134,156 steps at batch
+      8192; lr 0.003649139) spend up to ~360 GPU-h (estimate 15-30 h per run on a V100, 180-360 GPU-h in total)?'
+    at: '2026-12-09T00:15:43+00:00'
+    searched: 'site decisions --project FA: D887 names this work but no cost; CLAUDE.md GPU budget: a decision naming the
+      work covers it only under 100 GPU-h'
+    prior: 'D887 ''redone, use lloca''s best lr at the same size'' (no cost named); finding 2026-12-09 (the large-width test
+      run: fits 16.3 GB, trains, speed unreadable on Jean Zay)'
+    blocks: the 12 large-width pretrainings and their zero-shot reads
+    blocks_steps: &id001
+    - 8
   owner:
     agent: a3484fd6d5b52334e
     state: working
@@ -89637,6 +89647,15 @@ entries:
   - decision: D835
     clause: catalog_case
     done: 2d2d53535
+  ask: 'GPU budget: may the 12 large-width catalogue-comparison runs (4 cells x seeds 42, 43, 44; 134,156 steps at batch 8192;
+    lr 0.003649139) spend up to ~360 GPU-h (estimate 15-30 h per run on a V100, 180-360 GPU-h in total)?'
+  waiting_since: '2026-12-09T00:15:43+00:00'
+  searched: 'site decisions --project FA: D887 names this work but no cost; CLAUDE.md GPU budget: a decision naming the work
+    covers it only under 100 GPU-h'
+  ask_prior: 'D887 ''redone, use lloca''s best lr at the same size'' (no cost named); finding 2026-12-09 (the large-width
+    test run: fits 16.3 GB, trains, speed unreadable on Jean Zay)'
+  blocks: the 12 large-width pretrainings and their zero-shot reads
+  blocks_steps: *id001
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
@@ -96007,7 +96026,7 @@ entries:
     searched: 'CLAUDE.md and site decisions: none settles a tool change the classifier refused'
     prior: no decision (searched site decisions for kit_forbidden, rounding, generic constants); no earlier result (searched
       docs/results.tex and plan findings for kit_forbidden)
-    blocks_steps: &id001
+    blocks_steps: &id002
     - 7
   owner:
     agent: afcb319bac7127bf8
@@ -96119,7 +96138,7 @@ entries:
   searched: 'CLAUDE.md and site decisions: none settles a tool change the classifier refused'
   ask_prior: no decision (searched site decisions for kit_forbidden, rounding, generic constants); no earlier result (searched
     docs/results.tex and plan findings for kit_forbidden)
-  blocks_steps: *id001
+  blocks_steps: *id002
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
@@ -100581,7 +100600,7 @@ entries:
       44 training processes kept F_R before the tree-diagram fix); no earlier result on catalog_v4 F_g runs'
     blocks: the GPU pair (two arms) and the F_g arm's target on these processes; the F_g feature rebuild, the run-path levels
       and the read-path checks go on
-    blocks_steps: &id002
+    blocks_steps: &id003
     - 2
   brief_quotes:
   - text: Could you look into this preprocessing, and look into why that might be the case? My supervisor said it could be
@@ -101000,4 +101019,4 @@ entries:
     44 training processes kept F_R before the tree-diagram fix); no earlier result on catalog_v4 F_g runs'
   blocks: the GPU pair (two arms) and the F_g arm's target on these processes; the F_g feature rebuild, the run-path levels
     and the read-path checks go on
-  blocks_steps: *id002
+  blocks_steps: *id003
