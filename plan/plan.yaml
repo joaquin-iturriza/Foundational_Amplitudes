@@ -82762,6 +82762,93 @@ entries:
       the sweep config @3eba69d00. Loss is HETEROSC. Disk: 72 MB and about 1000 files against 211G of 5T and 24.7k free inodes.
       Time: 3.4 h on V100 with a 6 h limit. About 15.4 GPU-h under D886 and Joaquin''s (b). Searched: tf32, L22tf32off, ltu_pre_vb_L22,
       retrain parent in results.tex; the entry; decisions D829, D830, D844, D884-D886.'
+  - at: '2026-12-09T00:04:20+00:00'
+    question: 'Plan step 33 (D844 2026-12-06 ''We need to understand why nothing is transfering here in this example''). The
+      one-loop 2->2 parent (L22: five one-loop 2->2 pools) gives no gain on one-loop u u~ -> d d~ g beyond seed noise; adding
+      the one-loop e+e- -> d d~ g pool (L22ddg, 50000 train rows) gives 1.87x/1.74x at D_train 10^2.5 against the two V100-retrained
+      2->2 parents (step 31, par:uuddg-pool). Which property of that 2->3 pool, absent from the 2->2 pools, carries the transfer:
+      (A) coverage, its soft and collinear events (smallest invariant y = min(min_ij s_ij, min_a 2p_a.p_g)/s_hat below 0.05,
+      where no 2->2 pool reaches: |cos theta|<0.9 gives -t/s_hat >= 0.05), or (B) multiplicity, 2->3 one-loop events as such,
+      at kinematics the 2->2 pools also cover? Two new parents, each L22ddg with only its e+e- -> d d~ g train pool replaced:
+      HARD = 30000 rows of it with y >= 0.05 (recipes/ltu_mk_L22ddghard.yaml); RAND = 30000 random rows of it (ltu_mk_L22ddgrand.yaml),
+      the size and batch-share control of HARD (the default sampler draws pools in proportion to their size, fa-data). Both
+      made by tools/subset_pool.py @3ec627391 from the existing pool (no generation), stored under their own store_tag (train
+      only; val and test stay the full pool''s), audited on the site (tools/audit_pools.py) before training. Each fine-tuned
+      on u u~ -> d d~ g exactly as ftLddgvbfix (step 32) and the step-31 arms: job_rerun_trial.sh of the ftLvbpropsrch search
+      bests (d4 trial_0288, d5 trial_1936, d6 trial_0012, d7 trial_1465 16k, d8 trial_0043 16k) with the new parent, seeds
+      42/43/44: 2 parents + 30 fine-tunes. Configs sweep/sweep_config_ltu_pre_vb_L22ddghard.yaml and _L22ddgrand.yaml @3ec627391.'
+    prior: '(1) 2026-12-06 finding (uuddg_read.py profile): 35.4% of the 5000 target test events have y < 0.05 and carry 94%
+      of sum|V|; their median ln|V/B| 2.73 vs 1.59; at 10^2 the 2->2-pretrained arm missed the soft-gluon rise. (2) 2026-12-07
+      zero-shot of L22 (uuddg_zeroshot.json): med|r| 1.381, shifted 1.080 vs 0.624 for the best constant, opposite x_g trend
+      in the soft region. (3) D876 corner plot (stu_corner.json): 2->2 pools flat in t/s_hat in [-0.95,-0.05], target reaches
+      -0.003. (4) step 30 coverage (pool_coverage_smix.json @e8338a82f): e+e- -> d d~ g test quantiles match the target''s
+      (y_min median 0.096 vs 0.094, q0.1 0.0183 vs 0.0177). (5) step 40 MSE read: L22ddg within scratch''s band at 10^2/10^2.5.
+      (6) step 32 NLL fixed-HP read (uuddg_read.json @36fa2b758): L22ddg 0.190 vs L22 0.370 vs scratch 0.414 at 10^2.5; 1.38x
+      over L22 at 10^3. (7) step 31 (par:uuddg-pool, results.tex 11132-11171): both V100-retrained 2->2 parents at L22''s
+      level at 10^2.5 (0.354, 0.330) and 1.87x/1.74x above L22ddg beyond bands 1.11/1.37: the pool, not the GPU; 10^3 not
+      resolved (parent-retraining spread as large as the gap). (8) catalog_v4 tree multiplicity gap (par:v4_shape_gap ~2083,
+      par:v4_dipole ~2330): at tree level the soft-dipole factor did not explain held-out multiplicity pools'' residual; a
+      different setting (tree, zero-shot, many processes), no subset test. This design differs from all: it splits the added
+      pool by phase-space region at fixed parent setup. Searched results.tex for ee_ddg, uuddg, y_{min}, multiplicity transfer,
+      soft collinear transfer; plan show loop_transfer_uudd; site decisions D782, D785, D818, D820, D837, D844, D884-D886,
+      D895: nothing has split the pool.'
+    measure: 'Per D_train, 3-seed median [min,max] of test med|ln(|V_pred|/|V_true|)| on the 5000 u u~ -> d d~ g test events
+      (V_pred = V/B prediction x exact Born), arms ftLddghardvbfix and ftLddgrandvbfix added to uuddg_read.py (tags <ftLvbpropsrch
+      best>_rerunddghard<s>, _rerunddgrand<s>), against ftLddgvbfix (L22ddg) and the 2->2 parents ftLvbpropsrch (L22), ftLoff42vbfix,
+      ftLoff43vbfix. Beside it the same measure on each side of y = 0.05 (uuddg_read.py regions @f5bf607b0, data/uuddg_regions.json).
+      Parent check: each new parent''s per-process validation NLL curves (uuddg_zeroshot.py parent) beside L22ddg''s, and
+      SUBSET_PASS (rows of the 50000 at y >= 0.05) from the build log. Time per unit (work only): parent 64000 steps on V100
+      fp32 3.41 h = L22ddg FA-jeanzay-70195895 (same setup with 50000 instead of 30000 rows in the sixth pool; the step rate
+      is set by batch 16384, not pool size); the step-31 V100 parents took 3.33 h (FA-jeanzay-3851f6e0). Fine-tunes as step
+      31: 30 fine-tunes and 2 parents were 15.4 GPU-h, so ~0.29 h per fine-tune (d4-d6 short, d7-d8 16000 steps). Target:
+      parents 3.4 h, limit 06:00:00; fine-tunes 0.5 h, limit 01:00:00. Total ~2 x 3.4 + 30 x 0.29 = 15.5 GPU-h, under 30 and
+      under D844''s 100. Disk: two pools 30000 x 26 float64 = 6.2 MB each + Born 0.24 MB; parent dir 5.8 MB (L22ddg); fine-tune
+      dirs as step 31 (72 MB for 2 parents + 30 fine-tunes, measured). Placement: site pick 2026-12-09 ~01:30 allots both
+      parents to Jean Zay V100 (done in ~4 h); the fine-tunes need the ftLvbpropsrch best trial dirs, which are on Jean Zay.
+      Launch path change (a store_tag subset pool, require_audit on): build (subset_pool) and audit (audit_pools.py on both
+      recipes) as one CPU job on Jean Zay, then one CPU check per config (scripts/job_config_smoke_cpu.sh, D395), then the
+      parents afterok on the checks, then the fine-tunes afterok on their parent.'
+    check: 'Existing data move with the tested change. Overall, step 31/32 (uuddg_read.json @9a3cae3cb): adding the full pool
+      moves 10^2.5 from 0.354/0.330/0.370 (three 2->2 parents) to 0.190, ratios 1.74-1.95 beyond bands 1.11-1.37. Per region
+      (uuddg_read.py regions @f5bf607b0, data/uuddg_regions.json), at 10^2.5, below / above y = 0.05: L22 0.334 [0.279,0.471]
+      / 0.391 [0.383,0.412]; retrained 2->2 s_p=42 0.347 / 0.350, s_p=43 0.332 / 0.330; L22ddg 0.167 [0.164,0.188] / 0.191
+      [0.175,0.204]: the gain is ~2x on both sides, so the target''s hard events (64.6%) gain as much as its soft ones, which
+      is what separates (A) from (B): under (A) a parent without the pool''s soft rows should lose the gain on the soft side
+      at least. At 10^2 the 2->2 parents'' soft side is 1.19-1.20 (retrained) vs L22ddg 0.585, a gain confined to the soft
+      side there; at 10^3 0.054 vs 0.060-0.086 below, 0.072 vs 0.070-0.085 above.'
+    fixed: 'Everything of L22ddg''s sweep config (sweep_config_ltu_pre_vb_L22ddg.yaml): the five one-loop 2->2 pools at 50000
+      train rows, V/B with ee_uu_nlo on R, HETEROSC with sign head, lgatr_slim 8 blocks, batch 16384, MuonAdamW, lr 0.00133
+      (--hp training.lr=0.00133, as L22, L22ddg and the step-31 parents), 64000 steps, cosine with warmup 0.1, data.seed 42,
+      seed 42, float32 with TF32 off, diagram_skip_loop_lines false; e+e- -> d d~ g val and test pools the full ones (store_tag
+      is train only, mg5_pipeline_final.py:5098). Changes: the e+e- -> d d~ g train pool (30000 subset rows, the selection
+      the only difference between HARD and RAND) and data.require_audit true (a gate only, lr_law.require_audit for pretraining
+      configs, as L22tf32off). Fine-tunes: every key of the control trial''s config.yaml, only the parent path and seed change
+      (job_rerun_trial.sh, as steps 31/32).'
+    control: L22ddg (full 50000-row pool) fine-tuned as ftLddgvbfix, and the 2->2 parents' fine-tunes ftLvbpropsrch (L22,
+      A100), ftLoff42vbfix, ftLoff43vbfix (V100 retrains), all already read at the five D_train and 3 seeds. RAND is HARD's
+      matched control (same row count and batch share, same subset tool and seed, rows drawn from the whole pool).
+    seeds: 'Parents: one each, run seed 42 (as L22ddg); the parent-retraining spread is taken from step 31''s two retrained
+      2->2 parents and L22 at 10^2.5: max/min 0.370/0.330 = 1.12. Fine-tunes: 42, 43, 44 per parent per D_train (''3 seeds
+      please'', D818).'
+    outcome: 'Verdict at D_train 10^2.5 only (the one D_train where the full pool''s gain is resolved, step 31); 10^2, 10^3,
+      10^3.5, 10^4 drawn beside with no verdict (10^3 unresolved in step 31, the others no gain to attribute), said so. Band
+      per comparison = the larger of the two cells'' 3-seed max/min and the parent-retraining spread 1.12. ''L22ddg level''
+      = within the band of ftLddgvbfix; ''2->2 level'' = within the band of at least one 2->2 parent (L22, off42, off43) and
+      beyond ftLddgvbfix''s. (a) HARD at L22ddg''s level: the transfer does not need the soft/collinear 2->3 events; what
+      the 2->2 pools lack is 2->3 one-loop events themselves (B); the region read says whether HARD''s gain holds on both
+      sides of the cut. (b) HARD at the 2->2 level and RAND at L22ddg''s level: the soft/collinear events carry the transfer
+      (A), even onto hard target events if the region read shows the hard side lost too. (c) HARD and RAND both at the 2->2
+      level: 30000 rows are too few for the gain; region unresolved; the size question goes to Joaquin. (d) HARD beyond the
+      bands of both L22ddg and the 2->2 parents, between them: both carry part; ratios reported, no single cause. (e) RAND
+      within neither L22ddg''s band nor the 2->2 level, or worse than the 2->2 parents beyond band: no verdict; reported.
+      Each result opens with D844''s words and the figure of the five D_train with the new arms beside L22ddg and the 2->2
+      parents.'
+    sources: 'cut 0.05 <- measured: the smallest -t/s_hat the 2->2 pools reach at |cos theta|<0.9 (finding 2026-12-06 (4),
+      stu_corner.json); 30000 rows <- measured: target test share above the cut 0.646 x 50000 = 32300, e+e- -> d d~ g quantiles
+      measured equal to the target''s (finding 2026-12-07 18:12), rounded down so both subsets match (subset_pool refuses
+      if fewer pass); band <- measured 3-seed max/min and step 31''s measured parent-retraining spread 1.12; 3 seeds <- D818;
+      fixed HPs, no search <- Joaquin 2026-12-08 ''Why would you run the entire search again???''; budget <- D844 under 100
+      GPU-h (D824), ~15.5 GPU-h; cause test scope <- D844.'
   step_waits: {}
   targets:
   - batch: ltuudd_vob_born
