@@ -100577,9 +100577,17 @@ entries:
     answers_after: '2026-12-08T16:55:33+00:00'
     covers:
     - fg_preproc
+  - said_at: '2026-12-09T12:02:23.389000+00:00'
+    text: 5. We can't have a preprocessing that doesn't work for loop induced, adapt it to everything. Suprio also sent the
+      attached pdf after we talked
+    decision: D919
+    answers_after: '2026-12-09T00:04:51+00:00'
+    covers:
+    - fg_preproc
   decisions:
   - D910
   - D912
+  - D919
   next:
     1: 'Design a test of the level reading on Suprio''s setup: port his data.target_physics_fg switch (supriodubey/FM_Amp_branch_c
       21fba5a0e experiment.py) into trunk, then held-out d dbar/u ubar -> ZZZ with slim, F_R against F_g, at seeds beyond
@@ -100659,8 +100667,10 @@ entries:
       44 training processes kept F_R before the tree-diagram fix); no earlier result on catalog_v4 F_g runs'
     blocks: the GPU pair (two arms) and the F_g arm's target on these processes; the F_g feature rebuild, the run-path levels
       and the read-path checks go on
-    blocks_steps: &id003
+    blocks_steps:
     - 2
+    answered_at: '2026-12-09T12:02:23.389000+00:00'
+    decision: D919
   brief_quotes:
   - text: Could you look into this preprocessing, and look into why that might be the case? My supervisor said it could be
       because now we are basically training only on the interference terms? Or something like that? So some processes may
@@ -101056,35 +101066,3 @@ entries:
       set per 7889f96ed; 2.47 GiB, manifest $SCRATCH/zz_cc_disk/deleted_fg_feat.tsv; /sps/lpnhe free 86275 -> 88802 MB). Running:
       fg_levels.py fetch on the fixed code (slurm 66391363); read it with ''python analysis/fg_preproc/fg_levels.py fetch''
       then commit data/fg_levels.json. Step 2 waits on the Scope ask only.'
-  ask: 'Scope: in the quick catalog_v4 pretraining pair you asked for (F_g against F_R), Suprio''s F_g cannot be built for
-    28 of the 1153 training processes and 2 of the 868 held-out probes; the code currently trains those on F_R inside the
-    F_g arm, which makes that arm a mixed F_g/F_R target. Measured with analysis/fg_preproc/fg_levels.py fallback at 3c4d5d4ba
-    (data/fg_fallback.json), after a bug fix (9f48a3f1f: F_g summed one-loop sidecars'' loop diagrams as trees; it now sums
-    the tree diagrams only, so the 26 one-loop QCD entries that failed before now get F_g on their Born diagrams; the ''about
-    20'' you were told was an unmeasured guess, the first measured count was 44 before this fix). By family: (1) loop-induced,
-    no tree diagram for F_g to sum: 16 training processes (g g -> photon photon, photon photon g, Z photon, Z Z, W+ W-, H
-    g, H H, H H H; d dbar and u ubar -> H g, H H, H H H; e+ e- -> H H, H H H) and both held-out ones (g g -> Z H in the H5
-    and HD5 sets). F_g cannot be extended to these without inventing a new convention (treating the quark loop as an effective
-    vertex), which would no longer be Suprio''s F_g. (2) Z'' model, 6 processes (e+ e- -> Y1 photon, mu+ mu-, u ubar; u ubar
-    -> Y1 g, Y1 Z, mu+ mu-): the Z'' vertices are not in F_g''s Standard Model coupling table. Extendable with a small change:
-    add the Z'' couplings and mass and width at the generated point (gVl 0.3, gAl 0.1, gVq 0.25, M 500 GeV, width 18.64 GeV).
-    (3) Two-Higgs-doublet model, 6 processes (e+ e- -> H+ H-, H+ H- photon, h2 h3; u dbar -> H+ h2; u ubar -> H+ H-, h2 h3
-    g): the extra scalars'' vertices are not in the table. Extendable, with more work: the couplings of h2, h3 and H+- to
-    fermions, gauge bosons and each other read from the model''s files at the generated point (H+- 200, h2 250, h3 300 GeV,
-    second-doublet Yukawas zero). Which do you want: (a) the F_g arm keeps F_R on these 28 training processes and 2 probes,
-    each listed in the run''s data_stats.json and results so every number says which target it trained on; (b) drop them from
-    both arms (1125 training processes; this changes the catalog you asked for and costs a new 18.5 GB base cache built before
-    the runs, about 1 h of CPU); or (c) extend F_g to the Z'' and two-Higgs-doublet families (12 processes) and keep F_R only
-    on the 16 loop-induced ones and the 2 gg -> ZH probes? My recommendation is (c) for the Z'' family and (a) for the rest,
-    since the loop-induced processes have no F_g to build.'
-  waiting_since: '2026-12-09T00:04:51+00:00'
-  searched: 'CLAUDE.md (What you may do: a repair never changes the setup I asked for, the target included; a change of target
-    is the user''s call); site decisions --project FA: D910, D912, D915 name the F_g study and the pair but say nothing about
-    processes where F_g is undefined; plan fg_preproc design (its control field states the fallback as ours, never his)'
-  ask_prior: 'D915: "But then that''s not a problem of the preprocessing itself, but rather the catalog not having examples.
-    Could you do a quick, very quick pretraining on our catalog to see if and where it fails, along with another in the same
-    conditions with the R preprocessing to compare"; earlier result: finding 2026-12-09 (prebuild log mmap_prebuild_66387074.out:
-    44 training processes kept F_R before the tree-diagram fix); no earlier result on catalog_v4 F_g runs'
-  blocks: the GPU pair (two arms) and the F_g arm's target on these processes; the F_g feature rebuild, the run-path levels
-    and the read-path checks go on
-  blocks_steps: *id003
