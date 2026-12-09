@@ -101544,3 +101544,4 @@ entries:
     text: 'D925/D926 (Joaquin 2026-12-09): no test runs before a study''s jobs; the F_g extension is checked by the unit tests
       and the committed level check (data/fg_ext30.json) only. The pair goes out straight after the prebuild FA-ccin2p3-39d1bd59,
       no smoke and no read-path probe; costs are stated, not asked (pair about 4.5 GPU-h, prebuild 0.7 h CPU).'
+    sent: 2026-12-09T12:42
