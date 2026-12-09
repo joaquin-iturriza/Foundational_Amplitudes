@@ -12,6 +12,8 @@ import h5py
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
+import twoloop_constants as TC  # noqa: E402  (published constants: the one file allowed to hold them)
 # the data sits in the main checkout's gitignored backups/, also when this runs from a worktree
 _common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=HERE,
                          capture_output=True, text=True, check=True).stdout.strip()
@@ -71,7 +73,7 @@ def threshold_bcf(channel, b, c, R):
     symmetric octet weighted by their Born at threshold, Eq. (28): 2/7 and 5/7). Their amplitudes are in alpha_s/(2 pi),
     so R = (2 pi)^-2 x their braces x pi^2 C. What is left, minus a fit of the beta^0 logs (ln^2, ln, const, with
     cos theta), is read as its rms: at the data's 5 digits for an exact match."""
-    CF, CA, nl, nh, l2, pi = 4 / 3, 3.0, 5, 1, np.log(2), np.pi
+    CF, CA, nl, nh, l2, pi = TC.CF, TC.CA, 5, 1, np.log(2), np.pi
     m = b <= 0.1
     b, c, R = b[m], c[m], R[m]
     L = np.log(b)
@@ -185,7 +187,7 @@ def hh():
     return r
 
 
-def alpha_s(mu, amz=0.118, mz=91.1876, nf=5):
+def alpha_s(mu, amz=TC.AMZ, mz=TC.MZ, nf=5):
     """Two-loop running alpha_s (nf=5, no thresholds), the reference for the implied alpha_s of the HH grid."""
     b0, b1 = (33 - 2 * nf) / (12 * np.pi), (153 - 19 * nf) / (24 * np.pi ** 2)
     L = np.log(mu ** 2 / mz ** 2)
@@ -247,7 +249,7 @@ def uugg():
     # LC/FC lies in [1, N_c^2/(N_c^2-2)] = [1, 9/7] and B_LC/|M|^2_FC = c x LC/FC with c the libraries' normalisation
     r["born_lc_over_mg"].update({"max_over_min": float(q.max() / q.min()), "colour_envelope": 9 / 7,
                                  # an estimate of c: a Born with no couplings, photon exchange only, at MadGraph's alpha and alpha_s
-                                 "c_if_no_couplings_photon_only": float(1 / ((4 * np.pi / 132.507) ** 2 * (4 * np.pi * 0.118) ** 2 * (2 / 3) ** 2))})
+                                 "c_if_no_couplings_photon_only": float(1 / ((4 * np.pi / TC.ALPHA_EM_INV) ** 2 * (4 * np.pi * TC.AMZ) ** 2 * (2 / 3) ** 2))})
     # singular_var against the momenta; bulk cut
     sv = {}
     for k, g in G.items():

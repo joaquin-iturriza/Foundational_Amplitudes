@@ -74,7 +74,7 @@ def test_stale_u2_sidecar_refused():
         except AssertionError as e:
             assert not ok and "another U2 formula" in str(e), e
     assert u2_version("ho_ee_uugg") != u2_version("ho_gg_tt")
-    import loop_factor as lf2
+    import twoloop_constants as lf2   # u2_tt/u2_uugg read their constants here since the move out of loop_factor
     for c in ("KCUSP", "B0", "KAP", "CA"):   # a changed constant is another formula
         v0, old = {st: u2_version(st) for st in ("ho_ee_uugg", "ho_gg_tt")}, getattr(lf2, c)
         setattr(lf2, c, old * 1.01)
