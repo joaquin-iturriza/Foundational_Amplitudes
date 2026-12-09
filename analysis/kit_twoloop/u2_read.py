@@ -19,13 +19,19 @@ import glob, hashlib, json, os, re, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scratch_read import one_truth_kind, HARD, HARD_PLAIN, OUT, PROC, YLAB, _centre, _draw, measure, truth_blob   # noqa: E402
+from scratch_read import same_truth, one_truth_kind, HARD, HARD_PLAIN, OUT, PROC, ROOT, YLAB, _centre, _draw, measure, truth_blob   # noqa: E402
 
 U2OUT = os.path.join(OUT, "u2")
 ARMS = {"scr": {"label": r"trained on $V_2/B$", "color": "grey", "marker": "o", "key": True},
         "scrU2": {"label": r"trained on $V_2/B-U_2$", "color": "blue", "marker": "s", "key": True}}
 # u u~ g g's scratch reruns are named _reruns43b/_reruns44b (scratch_read.py:100), the rest _rerun43/_rerun44
-NAME = re.compile(r"ho2_(scr|scrU2)_(\w+?)_n(\d+)(?:_perm)?__trial_\d+(?:_reruns?(4[34])b?)?$")
+NAME = re.compile(r"ho2_(scr|scrU2|ftTU2|ftTLU2|ftTLLU2|ftTU2p43)_(\w+?)_n(\d+)(?:_perm)?__trial_(\d+)(?:_reruns?(4[34])b?)?$")
+# the fine-tunes on V_2/B - U_2 (step 21): one run per seed, its trial number the seed (runs/ho2_ftTU2_ggtt_n316/trial_0043)
+FT_ARMS = {"scrU2": {"label": r"from scratch", "color": "grey", "marker": "o", "key": True},
+           "ftTU2": {"label": "fine-tuned, tree parent", "color": "blue", "marker": "s", "key": True},
+           "ftTLLU2": {"label": "fine-tuned, tree + 1- + 2-loop parent", "color": "green", "marker": "^", "key": True}}
+# ftTU2p43 (the seed-43 tree parent) is read by no figure: D922 'we pretrain once and that's it'
+FT_HIDDEN = {"ftTLU2"}   # scratch_read.HIDDEN: the tree + one-loop parent is out of every two-loop figure (Joaquin 2026-12-07)
 
 
 def collect(dirs):
@@ -87,9 +93,9 @@ def truth_match(r, c, where):
                                   f"{d.size} events (max relative difference {d.max():.3g})")
 
 
-def cells(files=None, tag="U2READ", field=None):
-    """{(proc, arm, D, seed): record} from the <tag> lines of files (default every OUT/u2/*.jsonl); field: that key of
-    each record (HARDREAD: "strata", {stratum: record})."""
+def cells(files=None, tag="U2READ", field=None, arms=("scr", "scrU2"), one_kind=True):
+    """{(proc, arm, D, seed): record} from the <tag> lines of files (default every OUT/u2/*.jsonl) of the named arms;
+    field: that key of each record (HARDREAD: "strata", {stratum: record})."""
     C, kinds = {}, []
     for f in files or sorted(glob.glob(os.path.join(U2OUT, "*.jsonl"))):
         for ln in open(f):
@@ -97,22 +103,46 @@ def cells(files=None, tag="U2READ", field=None):
                 continue
             r = json.loads(ln.split(" ", 1)[1])
             m = NAME.match(r["dir"])
-            if m:
-                arm, proc, D, seed = m.groups()
-                C[(proc, arm, int(D), int(seed or 42))] = r[field] if field else r
+            if m and m.group(1) in arms:
+                arm, proc, D, trial, seed = m.groups()
+                seed = int(trial) if arm.startswith("ft") else int(seed or 42)
+                C[(proc, arm, int(D), seed)] = r[field] if field else r
                 kinds.append(r.get("truth_kind"))
-    one_truth_kind(kinds, tag)   # every arm compared on one truth
+    if one_kind:
+        one_truth_kind(kinds, tag)   # every arm compared on one truth
     return C
 
 
-def paired(C, proc, key="med_abs_ln"):
-    """[(D, seed, x)] over the (D, seed) pairs both arms hold, asserting both scored the same truth."""
-    out = []
-    for (p, arm, D, s), r in sorted(C.items()):
-        if p != proc or arm != "scrU2" or (p, "scr", D, s) not in C:
+TOL = same_truth.__defaults__[0]   # scratch_read.same_truth's relative tolerance on two truths of one event
+FTOUT = os.path.join(U2OUT, "ft")   # step 22's reads: the fine-tunes (bulk, hard) and scrU2's exact-truth re-reads (ctrl, hard_ctrl)
+
+
+def ft_cells(files, tag):
+    """cells() of the fine-tune arms and scrU2 from files; a scrU2 read without a truth kind (the exact-truth re-reads
+    of e30cdc839, written before the key) counts as exact only when its truth equals, event by event within same_truth's tolerance, an
+    exact fine-tune read of the same D_train and seed (as scratch_read.deltakin), else it is refused."""
+    C = cells(files, tag, arms=("scrU2", *FT_ARMS, *FT_HIDDEN), one_kind=False)
+    for (p, a, D, s), r in C.items():
+        if r.get("truth_kind") == "exact":
             continue
-        c = C[(p, "scr", D, s)]
-        truth_match(r, c, f"{proc} D={D} seed={s}")   # same events, same truth, event by event
+        ref = next((C[k] for k in C if k[0] == p and k[2] == D and k[3] == s and C[k].get("truth_kind") == "exact"), None)
+        assert ref is not None, f"{p} {a} D={D} seed={s}: a read on the rebuilt truth with no exact read to check it against"
+        assert np.array_equal(_unz(r["rows_z"], "<i8"), _unz(ref["rows_z"], "<i8")), f"{p} {a} D={D} seed={s}: other events"
+        d = np.abs(_unz(r["truth_z"], "<f8") / _unz(ref["truth_z"], "<f8") - 1)
+        assert d.max() <= TOL, f"{p} {a} D={D} seed={s}: truth off the exact one by {d.max():.3g}: re-read it (eval_delta)"
+        r["truth_kind"] = "exact"
+    one_truth_kind([r.get("truth_kind") for r in C.values()], tag)
+    return C
+
+
+def paired(C, proc, key="med_abs_ln", arm="scrU2", ref="scr"):
+    """[(D, seed, x)], x = ln(arm / ref) over the (D, seed) pairs both arms hold, asserting both scored the same truth."""
+    out = []
+    for (p, a, D, s), r in sorted(C.items()):
+        if p != proc or a != arm or (p, ref, D, s) not in C:
+            continue
+        c = C[(p, ref, D, s)]
+        truth_match(r, c, f"{proc} {arm} D={D} seed={s}")   # same events, same truth, event by event
         out.append((D, s, float(np.log(r[key] / c[key]))))
     return out
 
@@ -189,6 +219,101 @@ def hard(procs):
           "scored on it, the V_2/B - U_2 arm with U_2 added back. " + legend(procs))
 
 
+def ft(proc, key="med_abs_ln"):
+    """Step 22: the fine-tunes on V_2/B - U_2 against from scratch on it (scrU2), per parent, D_train and seed, on the
+    same bulk_test events: PAIRED per arm (x = ln(arm / scrU2), verdict as compare), figure OUT/u2/u2ft_<key>_D_<proc>."""
+    allarms = ("scrU2", *FT_ARMS, *FT_HIDDEN)
+    C = ft_cells([os.path.join(FTOUT, "bulk.jsonl"), os.path.join(FTOUT, "ctrl.jsonl")], "U2READ")
+    recs, xs_all = [], {}
+    for arm in [a for a in allarms if a != "scrU2"]:
+        xs = paired(C, proc, key, arm, "scrU2")
+        if xs:
+            m, se, v = verdict([x for _, _, x in xs])
+            xs_all[arm] = xs
+            print("PAIRED " + json.dumps({"process": proc, "arm": arm, "key": key, "n_pairs": len(xs), "mean_x": m,
+                                          "se": se, "verdict": v, "x": xs}))
+    for arm in FT_ARMS:
+        for D in sorted({D for (p, a, D, _) in C if p == proc and a == arm}):
+            y = np.array([C[k][key] for k in C if k[:3] == (proc, arm, D)])
+            med = float(np.median(y))
+            recs.append({"panel": 0, "arm": arm, "x": D, "y": med, "yerr": [med - y.min(), y.max() - med]})
+    ks = [k for k in C if k[0] == proc and k[1] in FT_ARMS]
+    facts = {"D": sorted({k[2] for k in ks}), "seeds": sorted({k[3] for k in ks}), "n": sorted({C[k]["n"] for k in ks})}
+    assert len(facts["n"]) == 1, f"{proc}: arms scored different event counts {facts['n']}"
+    import yaml
+    tr = {yaml.safe_load(open(g))["n_trials"] for a in ("scrU2", "ftT", "ftTLL") for D in facts["D"]
+          for g in glob.glob(os.path.join(ROOT, "sweep",
+                                          f"sweep_config_ho2_{a}_{proc}_n{D}*.yaml"))}
+    assert len(tr) == 1, f"searches of different sizes: {tr}"
+    facts["trials"] = tr.pop()
+    base = os.path.join(FTOUT, f"u2ft_{key}_D_{proc}")
+    spec = {"kind": "panels", "room": True, "out": base, "records": recs, "xscale": "log", "yscale": "log",
+            "xlabel": r"$D_{\rm train}$", "ylabel": YLAB[key], "ncols": 1, "legend_panel": 0, "legend": "upper right",
+            "panel_loc": "lower left", "arms": {a: st for a, st in FT_ARMS.items() if any(r["arm"] == a for r in recs)},
+            "panels": [{"label": dict(PROC)[proc]}]}
+    _draw(spec, base, caption_ft(proc, facts, key))
+    return xs_all
+
+
+def ft_hard(proc):
+    """Step 22 on KIT's hard_test strata: HPAIRED per fine-tune arm and stratum against scrU2 (x = ln(arm / scrU2) of
+    the stratum's med|ln| over every (D, seed) pair, same truth event by event); figure at the largest D_train."""
+    allarms = ("scrU2", *FT_ARMS, *FT_HIDDEN)
+    R = ft_cells([os.path.join(FTOUT, "hard.jsonl"), os.path.join(FTOUT, "hard_ctrl.jsonl")], "HARDREAD")
+    for (p, a, D, s), r in R.items():
+        if p == proc and a != "scrU2" and (p, "scrU2", D, s) in R:
+            truth_match(r, R[(p, "scrU2", D, s)], f"hard {p} {a} D={D} seed={s}")
+    C = {k: r["strata"] for k, r in R.items() if k[0] == proc}
+    Ds = sorted({k[2] for k in C if k[1] != "scrU2"})
+    sts = sorted({st for k, v in C.items() if k[1] != "scrU2" for st in v})
+    recs = []
+    for st in sts:
+        for arm in [a for a in allarms if a != "scrU2"]:
+            xs = [float(np.log(C[(proc, arm, D, s)][st]["med_abs_ln"] / C[(proc, "scrU2", D, s)][st]["med_abs_ln"]))
+                  for D in Ds for s in (42, 43, 44) if (proc, arm, D, s) in C and (proc, "scrU2", D, s) in C]
+            if xs:
+                m, se, v = verdict(xs)
+                print("HPAIRED " + json.dumps({"process": proc, "arm": arm, "stratum": st, "n_pairs": len(xs),
+                                               "mean_x": m, "se": se, "reading": v}))
+        for arm in FT_ARMS:
+            y = np.array([C[(proc, arm, Ds[-1], s)][st]["med_abs_ln"] for s in (42, 43, 44) if (proc, arm, Ds[-1], s) in C])
+            if y.size:
+                med = float(np.median(y))
+                recs.append({"panel": 0, "arm": arm, "x": _centre(st), "y": med, "yerr": [med - y.min(), y.max() - med]})
+    n = {st: C[(proc, "scrU2", Ds[-1], 42)][st]["n"] for st in sts}
+    pan = next(xl for q, _, xl in HARD if q == proc)
+    base = os.path.join(FTOUT, f"u2ft_hard_{proc}")
+    spec = {"kind": "panels", "out": base, "records": recs, "xscale": "log", "yscale": "log", "ncols": 1,
+            "legend": "upper left", "legend_panel": 0, "ylabel": YLAB["med_abs_ln"], "panel_loc": "lower right",
+            "arms": {a: dict(st, line="") for a, st in FT_ARMS.items() if any(r["arm"] == a for r in recs)},
+            "panels": [{"label": dict(PROC)[proc], "xlabel": pan}]}
+    _draw(spec, base, "med_i|ln(|M|^2_pred,i/|M|^2_true,i)| over each of KIT's hard_test strata, not the bulk test set, "
+          f"against {HARD_PLAIN['']} for {PLAIN[proc]} at the largest D_train = {Ds[-1]} (" +
+          ", ".join(f"{st} ({k} points)" for st, k in n.items()) + "). Each stratum sits at the geometric centre of its "
+          "bin (or its one value); every stratum lies outside the training rows. Each marker is the median over seeds "
+          "42, 43, 44, its bar the seeds' [min, max]; every arm is trained on V_2/B - U_2 and scored on KIT's two-loop "
+          "target V_2 with U_2 added back. " + legend_ft(proc))
+
+
+def legend_ft(proc):
+    import scratch_read as S
+    return (S.legend_text().replace('"from scratch" = trained on the target\'s two-loop rows only',
+                                    '"from scratch" = trained on the target\'s two-loop rows only (every arm here trains on V_2/B - U_2)') +
+            ' Every fine-tuned arm starts from one pretraining (seed 42) of its parent; the seed-43 tree parent of the '
+            'version first sent is removed. U_2 is ' + U2_TEXT["uugg" if proc == "uugg" else "tt"] + ".")
+
+
+def caption_ft(proc, f, key):
+    return (f"{MEAS[key]} on KIT's two-loop bulk test events ({f['n'][0]} per run) against D_train, the number of "
+            f"two-loop training events ({', '.join(map(str, f['D']))}), {PLAIN[proc]}. |M|^2 is KIT's two-loop target "
+            f"V_2 (its ratio V_2/B times the Born B); every arm is trained on V_2/B - U_2 and scored with U_2 added back "
+            f"to its prediction. Each point is the median over seeds {', '.join(map(str, f['seeds']))}, its bar the "
+            f"smallest to the largest seed: from scratch at the best trial of its own {f['trials']}-trial search on "
+            f"V_2/B - U_2, each fine-tuned arm at the learning rate and batch of the same arm's best trial in its "
+            f"{f['trials']}-trial search on V_2/B (no search on V_2/B - U_2); each arm's "
+            f"points joined by a line. " + legend_ft(proc))
+
+
 PLAIN = {"ggtt": "g g -> t t~", "qqtt": "q q~ -> t t~", "uugg": "e+e- -> u u~ g g (leading colour)"}
 MEAS = {"med_abs_ln": "med_i|ln(|M|^2_pred,i/|M|^2_true,i)|",
         "mse_ln": "MSE(ln|M|^2) = mean_i ln^2(|M|^2_pred,i/|M|^2_true,i)"}
@@ -255,6 +380,10 @@ if __name__ == "__main__":
         compare(sys.argv[2:] or ["ggtt", "qqtt"], "mse_ln")
     elif sys.argv[1:2] == ["hard"]:
         hard(sys.argv[2:] or ["ggtt", "qqtt"])
+    elif sys.argv[1:2] == ["ft"]:
+        ft("ggtt")
+        ft("ggtt", "mse_ln")
+        ft_hard("ggtt")
     elif sys.argv[1:2] == ["perevent"]:   # local: fetch the per-event reads of largest() (a Jean Zay CPU job)
         import scratch_read as S
         procs = [a for a in sys.argv[2:] if a != "--login"] or ["ggtt", "qqtt", "uugg"]

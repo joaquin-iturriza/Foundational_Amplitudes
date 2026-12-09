@@ -246,7 +246,7 @@ def transfer(key="med_abs_ln"):
     old = cells(key, f"{OLD}/*.jsonl")[0] if glob.glob(os.path.join(OUT, OLD, "*.jsonl")) else {}
     fl = noise_floor(key=key)
     recs, reach, fs = [], {}, []
-    widen = False   # both measures: the 3-seed range only, the seed-43-parent runs drawn as their own points, one arm set (owner, 2026-12-08/09: a question to Joaquin)
+    widen = False   # D922 'we pretrain once': bars over seeds 42-44 of the one parent, no seed-43-parent points
     for (proc, arm, D), v in sorted(C.items()):
         y = np.array(list(v.values()))
         med, lo, hi, f = bar(C, P, proc, arm, D)
@@ -261,18 +261,13 @@ def transfer(key="med_abs_ln"):
         recs.append({"panel": [p for p, _ in PROC].index(proc), "arm": arm, "x": D, "y": med,
                      "yerr": [med - lo, hi - med]})
     print("FLOOR " + json.dumps({"floor": fl, "first_D_reaching": reach}))
-    if not widen:
-        recs += [{"panel": [p for p, _ in PROC].index(proc), "arm": "ftT_p43", "x": D, "y": u}
-                 for (proc, D), v in sorted(P.items()) for u in v.values()]
+    # D922: the seed-43 tree parent is dropped; P only sizes the old widening named in the change line
     above = [float(np.median(list(v.values()))) / fl for (p, _, _), v in C.items() if p == "gghh"]
     Dh = max(D for (p, _, D) in C if p == "gghh")
     above_top = [float(np.median(list(v.values()))) / fl for (p, _, D), v in C.items() if p == "gghh" and D == Dh]
     recs += [{"panel": 3, "arm": "floor", "x": D, "y": fl} for D in sorted({D for (p, _, D) in C if p == "gghh"})]
     arms = {a: dict(st, key=True) for a, st in ARMS.items() if any(r["arm"] == a for r in recs)}   # each arm's points joined, as the one-loop study's
     med = key == "med_abs_ln"
-    if not widen:
-        arms["ftT_p43"] = {"label": "fine-tuned, tree parent\npretrained with seed 43", "color": ARMS["ftT"]["color"],
-                           "marker": ARMS["ftT"]["marker"], "line": "", "open": True, "key": True}
     arms["floor"] = {"label": "MC error of the true values" if med else FLOOR_LABEL, "color": "grey", "marker": "",
                      "line": ":", "key": True}   # its formula in the caption; key: named in the legend of the q q~ panel
     name = FIGNAME[key]
@@ -342,9 +337,9 @@ def caption_pair(proc, fm, fq):
             f"the trained two-loop target V, KIT's ratio times its Born, so both measures are the same on the ratio. "
             f"Each point is the median over seeds {', '.join(map(str, sd))} of the {fm['trials']}-trial search's best "
             f"hyperparameters, at its true D_train, each arm's points joined by a line; bars span the smallest to the "
-            f"largest seed, widened for the fine-tuned arms by the parent-seed factor (the tree-parent arm's 3-seed "
-            f"median from a seed-43 parent over that from the seed-42 parent, {span(*fm['factor'])} in the median, "
-            f"{span(*fq['factor'])} in the MSE, over all targets). Training steps per D_train ({st}), so compute differs "
+            f"largest seed, every fine-tuned arm from one pretraining (seed 42) of its parent. Before, the fine-tuned "
+            f"arms' bars were widened by a parent-seed factor ({span(*fm['factor'])} in the median, "
+            f"{span(*fq['factor'])} in the MSE); now they span the seeds only. Training steps per D_train ({st}), so compute differs "
             f"between D_train values. Each panel has its own y range. {legend_text()}{fl}"
             + (f" {CHANGE} Each point moved by a factor (new over old) of {fac(*fm['moved'][proc])} in the left panel "
                f"and {fac(*fq['moved'][proc])} in the right." if proc in fm.get("moved", {}) else ""))
@@ -391,9 +386,7 @@ def caption_transfer(f):
             f"a line; bars span the smallest to the largest seed" + (f", and for the fine-tuned arms they are widened by the "
             f"parent-seed factor (the tree-parent arm's 3-seed median from a seed-43 parent over that from the seed-42 "
             f"parent, {f['factor'][0]:.1f} to {f['factor'][1]:.1f})" if f.get("widen", True) else
-            "; open squares \"fine-tuned, tree parent pretrained with seed 43\" = the tree-parent arm's three seeds "
-            "fine-tuned from a tree parent pretrained with seed 43 instead of 42 (the filled tree-parent points use the "
-            "parent pretrained with seed 42), each run drawn") + f". Training steps per D_train ({st}), so compute "
+            "; every fine-tuned arm starts from one pretraining (seed 42) of its parent") + f". Training steps per D_train ({st}), so compute "
             f"differs between D_train values. "
             f"{legend_text()} {fl}, epsilon_i the relative MC error KIT quotes for test point i and z_i a standard "
             f"normal draw, the error a perfect model would show against KIT's noisy values. In g g -> H H, at the largest "
@@ -402,9 +395,9 @@ def caption_transfer(f):
             f"the true values alone produces most of that error, so no arm can improve much there."
             + (f" {CHANGE}{moved_text(f.get('moved', {}))}" if f.get("widen", True) else
                (f" {CHANGE}{moved_text(f.get('moved', {}))}" if f.get("key") in RESCORED_UNSENT else
-                " Changed points: no plotted median moved.") + " The fine-tuned arms' bars now span the three seeds only "
-               f"(before: widened on both ends by the parent-seed factor, {f['factor'][0]:.1f} to {f['factor'][1]:.1f}); "
-               "new open squares \"fine-tuned, tree parent pretrained with seed 43\"."))
+                " Changed points: no plotted median moved.") + " The fine-tuned arms' bars span seeds 42, 43, 44 from the one parent "
+               f"(the version first sent widened them by a parent-seed factor of {f['factor'][0]:.1f} to {f['factor'][1]:.1f}); "
+               "the open squares \"fine-tuned, tree parent pretrained with seed 43\" are removed (no second pretraining)."))
 
 
 PEREV = r"""
