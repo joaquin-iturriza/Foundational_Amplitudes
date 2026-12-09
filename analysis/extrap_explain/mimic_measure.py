@@ -1072,6 +1072,76 @@ print("MIMIC " + json.dumps(out))
 """
 
 
+# D918 (Joaquin 2026-12-09, "4. Yes"): the answer per held-out process is the set of pretraining processes within the
+# measure's half-to-half spread of the closest, not the single closest. Read on CC from compute's own per-candidate
+# D2 lists ($SCRATCH/mimic_measure<tag>_<G>.json, kept there by FETCH_SRC), plain and reweighted
+SETS_SRC = r"""
+import json, os, sys
+import numpy as np
+out = {}
+for tag in ("", "_rw"):
+    for g in sys.argv[1:]:
+        d = json.load(open(os.path.join(os.environ["SCRATCH"], f"mimic_measure{tag}_{g}.json")))
+        names = np.array(d["candidate_names"]["all"])
+        def near(D, res):
+            D = np.asarray(D, float)
+            if not np.isfinite(res):
+                return None                 # spread undefined: no set
+            return names[D <= np.nanmin(np.where(np.isfinite(D), D, np.nan)) + res].tolist()
+        pr = {}
+        for k, v in d["probes"].items():
+            if "error" in v or "true" not in v:
+                continue
+            r = {"S_true": near(v["true"], v["resolution"])}
+            for arm in d["reads"]:
+                r[arm] = near(v[arm]["cand"], v[arm]["resolution"])
+            pr[k] = r
+        out[f"{tag}:{g}"] = pr
+print("MIMICSETS " + json.dumps(out))
+"""
+
+
+def sets_of(v, S, arm):
+    """per probe and network under D918: the truth's set S_true and the prediction's set S_pred (pretraining processes
+    within the half-to-half spread of each one's closest); 'overlap' = the two sets share a process; the copy outcome
+    with the set in place of the single closest: 'pretraining' when the prediction is nearer its closest pretraining
+    process than its own truth by more than the spread (the set makes the closest-process identity question moot),
+    'truth' when at least as near its own truth, else 'undecided'; controls: each replicate's closest inside its set"""
+    a, St, Sp = v[arm], S["S_true"], S[arm]
+    o = ("truth" if a["D_pred_Ppred_rep_bins"] >= a["D_pred_truth_rep"] else
+         "pretraining" if a["D_pred_truth_rep"] - a["D_pred_Ppred_rep_bins"] > a["resolution"] else "undecided")
+    return {"outcome": o, "overlap": None if St is None or Sp is None else bool(set(St) & set(Sp)),
+            "n_true": None if St is None else len(St), "n_pred": None if Sp is None else len(Sp),
+            "rep_true_in": None if St is None else v["P_true_replicate"] in St,
+            "rep_pred_in": None if Sp is None else a["P_pred_replicate"] in Sp}
+
+
+def sets_read(a):
+    """fetch the sets (CC CPU job: call again once ended) into data/mimic_sets.json, then per tag, group and network
+    the counts of the D918 measure (sets_of)"""
+    from analysis.common.readers import site_python
+    dst = os.path.join(HERE, "data", "mimic_sets.json")
+    if not os.path.exists(dst) or a.refetch:
+        json.dump(site_python(SETS_SRC, list(GROUP_LABEL), "MIMICSETS", job=True), open(dst, "w"))
+    S = json.load(open(dst))
+    out = {}
+    for tag in ("", "_rw"):
+        ds = {g: json.load(open(os.path.join(HERE, "data", f"mimic_measure{tag}_{g}.json"))) for g in GROUP_LABEL}
+        for arm in ARMS:
+            rows = {g: [sets_of(v, S[f"{tag}:{g}"][k], arm) for k, v in d["probes"].items()
+                        if "error" not in v and k in S[f"{tag}:{g}"]] for g, d in ds.items()}
+            rows["all"] = [r for g in GROUP_LABEL for r in rows[g]]
+            out[f"{tag or 'plain'}:{arm}"] = {g: {
+                "n": len(R), **{o: sum(r["outcome"] == o for r in R) for o in ("truth", "undecided", "pretraining")},
+                "overlap": sum(r["overlap"] is True for r in R), "set_undefined": sum(r["overlap"] is None for r in R),
+                "median_n_true": float(np.median([r["n_true"] for r in R if r["n_true"] is not None])),
+                "median_n_pred": float(np.median([r["n_pred"] for r in R if r["n_pred"] is not None])),
+                "rep_true_in": sum(r["rep_true_in"] is True for r in R),
+                "rep_pred_in": sum(r["rep_pred_in"] is True for r in R)} for g, R in rows.items()}
+    print(json.dumps(out, indent=1))
+    return out, S
+
+
 def fetch(a):
     """the six groups' results from CC's $SCRATCH (a CPU job: call again once it has ended) -> data/mimic_measure_<G>.json"""
     from analysis.common.readers import site_python
@@ -1155,7 +1225,7 @@ def selftest():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=("compute", "fetch", "draw", "examples", "selftest", "scaling", "anatomy",
-                                         "scaling_read"))
+                                         "scaling_read", "sets"))
     ap.add_argument("--group", choices=list(GROUP_LABEL))
     ap.add_argument("--reads", action="append", default=[])
     ap.add_argument("--probes", nargs="*", default=None, help="only these probes of the group (a timing run)")
@@ -1170,4 +1240,4 @@ if __name__ == "__main__":
     ap.add_argument("--nbin", type=int, default=NBIN, help="equal-population bins per observable (step 7)")
     a = ap.parse_args()
     NBIN = a.nbin
-    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "selftest": lambda a: selftest()}[a.mode](a)
+    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "sets": sets_read, "selftest": lambda a: selftest()}[a.mode](a)

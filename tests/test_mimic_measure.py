@@ -93,9 +93,22 @@ def test_scaling_fit():
     assert s["more_events_sharpen"] and s["not_fitted"] == ["q"] and s["n_fitted"] == 5, s
 
 
+def test_sets_of():
+    """D918: the set replaces the single closest; overlap and the copy outcome read from the stored distances"""
+    v = {"P_true_replicate": "b", "m": {"D_pred_Ppred_rep_bins": 0.1, "D_pred_truth_rep": 0.5, "resolution": 0.2,
+                                        "P_pred_replicate": "c"}}
+    r = M.sets_of(v, {"S_true": ["a", "b"], "m": ["b", "c"]}, "m")
+    assert r == {"outcome": "pretraining", "overlap": True, "n_true": 2, "n_pred": 2, "rep_true_in": True,
+                 "rep_pred_in": True}, r
+    v["m"]["D_pred_truth_rep"] = 0.25
+    r = M.sets_of(v, {"S_true": ["a"], "m": None}, "m")
+    assert r["outcome"] == "undecided" and r["overlap"] is None and not r["rep_true_in"], r
+
+
 if __name__ == "__main__":
     import tempfile, pathlib
     test_scaling_fit()
+    test_sets_of()
     for rw in (True, False):
         test_compute_runs(pathlib.Path(tempfile.mkdtemp()), rw)
     print("ok")
