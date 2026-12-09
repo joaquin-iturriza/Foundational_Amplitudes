@@ -101540,3 +101540,7 @@ entries:
       2-98% -4.70 to 6.89, max 11.87. The gg loop-induced sit ~6 above the quark-initiated ones: eq. 6 averages the diagrams
       where eq. 5 sums them (the note''s ''two branches'' issue, not taken). Launch smoke FA-ccin2p3-ae425e96 (11 processes
       incl. v4_gg_hh_loop, v4_zp_ee_mumu, v4_thdm_uux_h2h3g): SMOKE_EXIT 0, offshell masks 11/11, fwd/bwd and sigma stage.'
+  - at: '2026-12-09T12:38:25+00:00'
+    text: 'D925/D926 (Joaquin 2026-12-09): no test runs before a study''s jobs; the F_g extension is checked by the unit tests
+      and the committed level check (data/fg_ext30.json) only. The pair goes out straight after the prebuild FA-ccin2p3-39d1bd59,
+      no smoke and no read-path probe; costs are stated, not asked (pair about 4.5 GPU-h, prebuild 0.7 h CPU).'
