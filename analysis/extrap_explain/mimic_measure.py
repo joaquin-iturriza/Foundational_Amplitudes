@@ -1165,13 +1165,14 @@ def sets_read(a):
                          if "error" not in v and k in S[f"{tag}:{g}"]] for g, d in ds.items()}
             ch = {g: chance_overlap(pairs[g]) for g in GROUP_LABEL}
             ch["all"] = (sum(c[0] for c in ch.values()), float(np.sqrt(sum(c[1] ** 2 for c in ch.values()))))
-            prs = {g: [sets_of(v, S[f"{tag}:{g}"][k], arm)["outcome"] == "pretraining" for k, v in d["probes"].items()
+            ocs = {g: [sets_of(v, S[f"{tag}:{g}"][k], arm)["outcome"] for k, v in d["probes"].items()
                        if "error" not in v and k in S[f"{tag}:{g}"]] for g, d in ds.items()}
-            prs["all"] = [x for g in GROUP_LABEL for x in prs[g]]
+            ocs["all"] = [x for g in GROUP_LABEL for x in ocs[g]]
             out[f"{tag or 'plain'}:{arm}"] = {g: {
                 # null and pretraining-like counted over the same probes, those with a defined null
                 "null_defined": sum(x is not None for x in nulls[g]), "null_copy": sum(x is True for x in nulls[g]),
-                "pretraining_null_defined": sum(p for p, x in zip(prs[g], nulls[g]) if x is not None), "overlap_chance": ch[g][0], "overlap_chance_spread": ch[g][1],
+                **{f"{o}_null_defined": sum(c == o for c, x in zip(ocs[g], nulls[g]) if x is not None)
+                   for o in ("truth", "undecided", "pretraining")}, "overlap_chance": ch[g][0], "overlap_chance_spread": ch[g][1],
                 "n": len(R), **{o: sum(r["outcome"] == o for r in R) for o in ("truth", "undecided", "pretraining")},
                 "overlap": sum(r["overlap"] is True for r in R), "set_undefined": sum(r["overlap"] is None for r in R),
                 "median_n_true": float(np.median([r["n_true"] for r in R if r["n_true"] is not None])),
