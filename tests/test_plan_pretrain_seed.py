@@ -22,6 +22,7 @@ def test_kit_twoloop_second_parent_refused():
 def test_allowlisted_decision_and_plain_design_pass():
     plan._pretrain_seed_ok(dict(V, fixed="tree arm also 42-44 from the seed-43 parent"), "D895 (loop_transfer_uudd)")
     plan._pretrain_seed_ok(dict(V, fixed="seeds 42-44, one parent"), "")
+    plan._pretrain_seed_ok(dict(V, fixed="fine-tuned from the seed-42 parent", control="the seed 42 parent"), "")   # the one allowed pretraining
 
 
 def test_default_seed_chunk_file_name_passes_but_s43_parent_refused():
