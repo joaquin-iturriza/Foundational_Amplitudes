@@ -351,6 +351,8 @@ def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None, list
             elif pred and not any(f.endswith(WEIGHTS) for _, _, fs in os.walk(src) for f in fs):
                 print("KEPT listed %s: no kept model in %s to remake it" % (rel, src))
             else:
+                if rerun and os.path.islink(p):   # a FA_RUNS_ON_SCRATCH run: its dir on SCRATCH, then the link
+                    yield "listed", os.path.realpath(p)
                 yield "listed", p
     if "catft" in classes:
         live = live_text()
@@ -463,6 +465,8 @@ def main():
             kit = os.path.join(os.environ["PROJECT_DIR"], "runs", "kit")
             assert os.path.isdir(p) and (os.path.dirname(p) == kit or os.path.dirname(p) == os.path.dirname(kit) or (
                                          os.path.dirname(os.path.dirname(p)) == os.path.dirname(kit)
+                                         and "_rerun" in os.path.basename(p)) or (
+                                         os.path.dirname(os.path.dirname(p)) == os.path.join(scratch, "runs")
                                          and "_rerun" in os.path.basename(p)) or (os.path.basename(p) == "preds"
                                          and os.path.dirname(os.path.dirname(p)) == kit)
                                          or (os.path.dirname(p) == scratch

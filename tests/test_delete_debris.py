@@ -280,6 +280,21 @@ def test_listed_failed_rerun_dir_without_model_only():
         assert os.path.exists(os.path.join(p, "runs/good/trial_1_reruns43")) and "holds a model" in out
 
 
+def test_listed_failed_scratch_rerun_link_and_target():
+    """a FA_RUNS_ON_SCRATCH rerun (runs/<sweep>/<trial>_rerun* -> $SCRATCH/runs/...) that failed before a model: both
+    the link and its SCRATCH dir go, so job_rerun_trial.sh's exists-check lets the resubmission run (2026-12-09)"""
+    with tempfile.TemporaryDirectory() as t:
+        s, p, b = _tree(t)
+        tgt = os.path.join(s, "runs/sw/trial_1_rerunfbs42")
+        os.makedirs(os.path.join(tgt, "models")); os.makedirs(os.path.join(p, "runs/sw"))
+        open(os.path.join(tgt, "out_0.log"), "w").write("FileNotFoundError")
+        os.symlink(tgt, os.path.join(p, "runs/sw/trial_1_rerunfbs42"))
+        lst = os.path.join(t, "list.txt")
+        open(lst, "w").write("runs/sw/trial_1_rerunfbs42\n")
+        _run(s, p, b, "--classes", "listed", "--list", lst, "--expect-gib", "listed=1")
+        assert not os.path.lexists(os.path.join(p, "runs/sw/trial_1_rerunfbs42")) and not os.path.exists(tgt)
+
+
 def test_stale_alphas_only_wrong_length():
     import numpy as np
     with tempfile.TemporaryDirectory() as t:
