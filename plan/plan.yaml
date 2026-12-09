@@ -95878,6 +95878,12 @@ entries:
     answers_after: '2026-12-08T04:51:35+00:00'
     covers:
     - guardrails
+  - said_at: '2026-12-09T12:02:23.389000+00:00'
+    text: 1. Yes
+    decision: D917
+    answers_after: '2026-12-08T22:28:11+00:00'
+    covers:
+    - guardrails
   decisions:
   - D745
   - D848
@@ -95885,6 +95891,7 @@ entries:
   - D856
   - D857
   - D888
+  - D917
   next:
     2: 'send_check false refusals (Joaquin 16:43 ''I will tell you one last time to fix the hook''): worker aa50f4192ec5b3e58
       fixes non-figure files, pdf twins, batch captions, label guard sha1; replays today''s refusals; then send Joaquin the
@@ -96096,8 +96103,10 @@ entries:
     searched: 'CLAUDE.md and site decisions: none settles a tool change the classifier refused'
     prior: no decision (searched site decisions for kit_forbidden, rounding, generic constants); no earlier result (searched
       docs/results.tex and plan findings for kit_forbidden)
-    blocks_steps: &id003
+    blocks_steps:
     - 7
+    answered_at: '2026-12-09T12:02:23.389000+00:00'
+    decision: D917
   owner:
     agent: afcb319bac7127bf8
     state: working
@@ -96201,14 +96210,6 @@ entries:
   - at: '2026-12-08T16:13:47+00:00'
     text: 'plan ask now refuses asks on whether KIT two-loop data may be public while D901/D903 stand (2853ff4f5; tests/test_plan_ask_kit_public.py
       replays the 2026-12-08 kit_benchmark ask). Keyword match: a differently worded ask could pass.'
-  ask: 'Permission classifier refusal: the safety classifier refused letting tools/kit_forbidden.py skip its rounding test
-    for constants a reviewer listed as generic (0.5, 1e-5, 1e-12, 0.25, 0.75, 0.9, 0.08, 1.15, 1e-6 in seed_read.py); listed
-    constants equal to a KIT value, a leaked value or a size would still be refused. Do you allow that change?'
-  waiting_since: '2026-12-08T22:28:11+00:00'
-  searched: 'CLAUDE.md and site decisions: none settles a tool change the classifier refused'
-  ask_prior: no decision (searched site decisions for kit_forbidden, rounding, generic constants); no earlier result (searched
-    docs/results.tex and plan findings for kit_forbidden)
-  blocks_steps: *id003
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
@@ -100670,7 +100671,7 @@ entries:
       44 training processes kept F_R before the tree-diagram fix); no earlier result on catalog_v4 F_g runs'
     blocks: the GPU pair (two arms) and the F_g arm's target on these processes; the F_g feature rebuild, the run-path levels
       and the read-path checks go on
-    blocks_steps: &id004
+    blocks_steps: &id003
     - 2
   brief_quotes:
   - text: Could you look into this preprocessing, and look into why that might be the case? My supervisor said it could be
@@ -101098,4 +101099,4 @@ entries:
     44 training processes kept F_R before the tree-diagram fix); no earlier result on catalog_v4 F_g runs'
   blocks: the GPU pair (two arms) and the F_g arm's target on these processes; the F_g feature rebuild, the run-path levels
     and the read-path checks go on
-  blocks_steps: *id004
+  blocks_steps: *id003
