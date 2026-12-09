@@ -89200,6 +89200,40 @@ entries:
       of reads against CC 90 GB free. Expected 180-360 GPU-h goes to Joaquin with the smoke''s rate. Stopping the small-width
       driver (pid 2167036) is the main session''s, before the batch. Searched: results.tex lgatr_slim_large/catcase/large
       width/slim lr, plan.yaml, site decisions slim (found D747/D749, D869, now in prior).'
+  - at: '2026-12-09T12:28:18+00:00'
+    question: 'D887 redo at the large width, one pretraining per cell (D922 ''we pretrain once and that''s it''; D924 go):
+      the 4 cells {catalog_v4, Daniel''s b-free catalogue} x {quantum numbers, PDG ids} on lgatr_slim_large (1,546,714 params,
+      D869), seed 42, lr 0.003649139 (LLoCa''s best at the same size: trial 1262 of cov_v4_long_hpo8_cc_68224, D887; batch
+      16384 x 68224 steps there, used unscaled at batch 8192 x 134156 steps because D887 names it), T 134156, batch 8192.
+      Configs sweep/sweep_config_catcase_<cell>_large.yaml and chunk files analysis/catalog_case/seed_chunks/catcase_<cell>_large_s<seed>.txt
+      at seed 42 @6e91b90c2, run by scripts/job_seed_batch.sh (one run per job). Smoke (finding 2026-12-09, FA-jeanzay-75b1b5c5):
+      v4_qn fits (16.3 GB GPU peak), trains (val_loss_no_reg 0.382 -> -0.951); its step time is Jean Zay''s memmap stall,
+      so the step time, Daniel''s PDG-id cell and the sigma-stage evaluation are read from these 4 runs'' own first hours
+      (the batch rule''s ''its own first jobs''). Then step 11''s zero-shot reads on the 4 runs.'
+    prior: 'Passed design of 2026-12-08 unchanged but for one pretraining per cell (D922). Small-width comparison (stopped
+      on Joaquin''s word): catalog_v4 QN best lr 0.00838; zero-shot QN vs PDG ids relabels 0.83/0.93, more legs 0.69/0.66,
+      one loop 3.18/4.62 (interp_read.json). Z+ng: best Z+4g lr 7.157e-3 LLoCa, 6.908e-3 slim at 52/104 (D747, D749). Small
+      slim at 8192 on V100 0.139 s/step.'
+    measure: 'Unchanged: per held-out probe med|log(|M|^2_pred/|M|^2_true)| zero-shot (interp_read.py) per group and catalogue,
+      delta plots and kinematic distributions (D613); val_loss_no_reg at the best checkpoint beside it.'
+    check: 'existing_cross.json: held-out processes only our catalogue saw, ours 0.13 vs Daniel''s 0.54; interp_read.json
+      relabels QN 0.835 vs PDG ids 0.933, log10 ratio +0.17 [0.10, 0.24].'
+    fixed: 'Everything of the passed 2026-12-08 design: the _large configs differ from the passed small cells only in sweep_name
+      and model; lr 0.003649139 in all four cells; data, inputs, target R, HETEROSC, MuonAdamW, schedule, batch 8192, T 134156,
+      memmap, encoder off.'
+    control: 'Cells against each other at identical lr, width, T and seed: catalog_v4 vs Daniel''s at each embedding; QN vs
+      PDG ids at each catalogue.'
+    seeds: 42, one pretraining per cell (D922); differences are read against the per-probe bootstrap intervals of interp_read.py
+    outcome: 'Step 8''s rule (feeds D629): catalog_v4 clearly better on every extrapolation type (per-probe bootstrap interval
+      of the difference excludes 0): YES switch; clearly worse on any type, or level on all: NO. Runs: 4 jobs, scripts/job_seed_batch.sh,
+      --mem 40G, 5 CPUs, sites CC and lxplus where site pick allots (Jean Zay excluded: its memmap stall made the smoke 11.4
+      s/step, ~420 h per run, step 9); wall target 31 h per run (estimate: up to 30 h of steps on a V100 at 3-6x the small
+      width''s 0.139 s/step, plus ~0.5 h load/eval/sigma stage), --hdr=--time=40:00:00 (CC partitions'' time limit infinite,
+      sinfo 2026-12-09); 4 x 31 = ~124 GPU-h, approved by D924. A first run whose measured rate puts it past 2x the target
+      is a finding to fix before it reaches Joaquin. Disk ~0.2 GB per run.'
+    sources: D887, D869, D922, D924, D629, D646, D709, D710
+    cells: 'catalogue: v4, dan; embedding: qn, pid; width: large; seed: 42'
+    dropped_by: D922
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
