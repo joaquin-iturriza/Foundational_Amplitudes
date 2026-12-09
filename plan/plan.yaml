@@ -101545,3 +101545,8 @@ entries:
       and the committed level check (data/fg_ext30.json) only. The pair goes out straight after the prebuild FA-ccin2p3-39d1bd59,
       no smoke and no read-path probe; costs are stated, not asked (pair about 4.5 GPU-h, prebuild 0.7 h CPU).'
     sent: 2026-12-09T12:42
+  - at: '2026-12-09T14:02:43+00:00'
+    text: 'Repo-reviewer (2026-12-09): commit 6d5b3b0e9 changed F_g on every catalog_v4 process (each process''s own card:
+      top 172.5, massless b, b-Yukawa diagrams dropped); F_g numbers and caches from before it are not comparable; data/fg_levels.json
+      and fg_fallback.json must be re-read before use. Not checked: whether the loop-induced diagram files flag their loop
+      lines (the ext30 read shows it).'
