@@ -21,5 +21,13 @@ def test_select(monkeypatch):
         S.select(rows, "ymin:0.19", 300, 0)
 
 
+def test_cut_sidecars(tmp_path):
+    src, out = str(tmp_path / "a.npy"), str(tmp_path / "b.npy")
+    np.save(str(tmp_path / "a.alphas.npy"), np.arange(10.0))
+    S.cut_sidecars(src, out, np.array([1, 4, 7]), 10)
+    assert np.array_equal(np.load(str(tmp_path / "b.alphas.npy")), [1.0, 4.0, 7.0])
+    assert not os.path.exists(str(tmp_path / "b.aqcdup.npy"))
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))

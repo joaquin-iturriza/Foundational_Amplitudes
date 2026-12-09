@@ -11,7 +11,8 @@ in `--dst` (whose entry carries `store_tag` and the subset's n_train), at the pa
   random    n_train rows of the whole pool drawn without replacement (--seed)
 Rows keep their source order. Written beside the pool: its .recipe.json (the source's physics block; derived_from
 names the source, its recipe id, the selection and the seed, all outside the recipe id) and the Born sidecar
-(.born.npy and its identity record, as datagen.finalize_dataset). The audit (tools/audit_pools.py) runs after.
+(.born.npy and its identity record, as datagen.finalize_dataset), and the source's per-row
+.alphas.npy / .aqcdup.npy where present, cut to the same rows. The audit (tools/audit_pools.py) runs after.
     python tools/subset_pool.py --src recipes/A.yaml --dst recipes/B.yaml --name ee_ddg_nlo --select ymin:0.05 [--seed 0]
 """
 import argparse
@@ -60,6 +61,17 @@ def select(rows, how, n, seed):
     return np.sort(rng.choice(ok, n, replace=False))
 
 
+def cut_sidecars(src, out, idx, n):
+    """The source's per-row sidecars the audit and training read (mg5_pipeline_final.py:6321), cut to idx; without
+    them the subset fails audit_pools' 'no alphas sidecar' (step 33 build FA-jeanzay-775ce14e, 2026-12-09)."""
+    for ext in (".alphas.npy", ".aqcdup.npy"):
+        f = src[:-len(".npy")] + ext
+        if os.path.exists(f):
+            x = np.load(f)
+            assert len(x) == n, (ext, len(x), n)
+            np.save(out[:-len(".npy")] + ext, x[idx])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True)
@@ -81,6 +93,7 @@ def main():
     np.save(tmp, data[idx])
     os.replace(tmp, out)
     np.save(out[:-len(".npy")] + ".born.npy", born[idx])
+    cut_sidecars(src, out, idx, len(data))
     full = dict(rec)
     full["physics"] = side.get("physics")
     full["effective_seed"] = side.get("effective_seed")
