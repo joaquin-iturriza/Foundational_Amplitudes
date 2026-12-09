@@ -97,7 +97,45 @@ def test_u2_read_names_every_rerun():
     from u2_read import NAME
     for d, seed in (("ho2_scr_uugg_n100__trial_0106_reruns43b", "43"), ("ho2_scrU2_uugg_n100__trial_0001_rerun44", "44"),
                     ("ho2_scr_ggtt_n100_perm__trial_0109_rerun43", "43"), ("ho2_scr_ggtt_n100_perm__trial_0109", None)):
-        assert NAME.match(d).group(4) == seed, d
+        assert NAME.match(d).group(5) == seed, d
+    m = NAME.match("ho2_ftTU2p43_ggtt_n316__trial_0043")   # a step-21 fine-tune: its trial number is its seed
+    assert m.group(1) == "ftTU2p43" and m.group(4) == "0043", m.groups()
+
+
+def test_u2_read_ft_cells_keyless_truth():
+    """u2_read.ft_cells takes a scrU2 read without a truth kind (written before the key) as exact only when its truth
+    equals an exact fine-tune read of the same D_train and seed event by event within 1e-9, and refuses one off by
+    1e-6 (the float32 rebuild's scale). Synthetic data."""
+    import json, tempfile
+    import numpy as np
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "analysis", "kit_twoloop"))
+    import scratch_read
+    import u2_read
+    tmp = tempfile.mkdtemp()
+    t = np.random.default_rng(1).standard_normal(500)
+    row = np.arange(500)
+
+    def line(d, truth, kind):
+        f = os.path.join(tmp, "p.npz")
+        np.savez(f, pool_row=row, raw_truth=truth)
+        b = scratch_read.truth_blob(np.load(f))
+        b["truth_kind"] = kind
+        if kind is None:
+            b.pop("truth_kind")
+        return "U2READ " + json.dumps({"dir": d, "n": 500, "med_abs_ln": 0.1, **b}) + "\n"
+    ft = os.path.join(tmp, "bulk.jsonl")
+    open(ft, "w").write(line("ho2_ftTU2_ggtt_n316__trial_0042", t, "exact"))
+    good, bad = os.path.join(tmp, "ctrl.jsonl"), os.path.join(tmp, "ctrl_bad.jsonl")
+    open(good, "w").write(line("ho2_scrU2_ggtt_n316__trial_0042", t * (1 + 1e-12), None))
+    open(bad, "w").write(line("ho2_scrU2_ggtt_n316__trial_0042", t * (1 + 1e-6), None))
+    C = u2_read.ft_cells([ft, good], "U2READ")
+    assert C[("ggtt", "scrU2", 316, 42)]["truth_kind"] == "exact" and C[("ggtt", "ftTU2", 316, 42)]
+    try:
+        u2_read.ft_cells([ft, bad], "U2READ")
+    except AssertionError as e:
+        assert "re-read" in str(e)
+    else:
+        raise AssertionError("a rebuilt truth 1e-6 off was taken as exact")
 
 
 def test_u2_read_truth_match_per_event(tmp_path=None):

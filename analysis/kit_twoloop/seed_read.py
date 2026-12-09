@@ -3,8 +3,10 @@
 
     python3 analysis/kit_twoloop/seed_read.py collect     # Jean Zay login read of every ho2_{scr,ftT,ftTLL} run dir
     python3 analysis/kit_twoloop/seed_read.py report      # per wide cell: outlier seed, its curve and its quantiles
+    python3 analysis/kit_twoloop/seed_read.py rows        # D907 runs: seeds differ in rows, rows nest across D, val/test fixed
     python3 analysis/kit_twoloop/seed_read.py figs        # validation curves and the trials' lr against their errors
     python3 analysis/kit_twoloop/seed_read.py tll         # q q~ -> t t~ 2000, g g -> t t~ 100: tree+1L+2L seeds against the plotted bar
+    python3 analysis/kit_twoloop/seed_read.py mse         # q q~ -> t t~ 2000, g g -> t t~ 316: MSE seeds against the bar, per-event error against beta, cos theta
     python3 analysis/kit_twoloop/seed_read.py spread      # u u~ g g: per-seed errors, seed spread against D_train and kept step, per-event quantiles
 
 Per run (collect): its seed, data.seed, data.train_subsample, lr, batch, steps, parent; the validation curve
@@ -52,24 +54,31 @@ for d in sorted(glob.glob("runs/ho2_*_n*/trial_*")):
         z = np.load(p)
         a = np.abs(np.log(np.abs(np.ravel(z["raw_pred"])) / np.abs(np.ravel(z["raw_truth"]))))
         q = [float(np.quantile(a, f)) for f in (0.25, 0.5, 0.75, 0.9)] + [int(a.size)]
-    pr = None
+    pr, rows, hs = None, None, {}
     p = d + "/sigma_stage/preds_train.npz"
     if os.path.exists(p):
         pr = int(np.max(np.load(p)["pool_row"]))
+        if key("data", "train_draw") == "seed":   # D907 runs: the rows themselves (step 25's rule)
+            rows = sorted(int(x) for x in np.load(p)["pool_row"])
+    for role in ("val", "test"):   # the eval sets' identity: a hash of their sorted truths
+        p = d + "/sigma_stage/preds_" + role + ".npz"
+        if os.path.exists(p):
+            hs[role] = hashlib.sha1(np.sort(np.ravel(np.load(p)["raw_truth"])).tobytes()).hexdigest()[:16]
     out.append({"dir": d[5:], "arm": m[1], "proc": m[2], "D": int(m[3]), "perm": bool(m[4]), "trial": m[5],
                 "suffix": m[6], "seed": key(None, "seed"), "data_seed": key("data", "seed"),
                 "train_subsample": key("data", "train_subsample"), "lr": key("training", "lr"),
                 "batch": key("training", "batchsize"), "iterations": key("training", "iterations"),
                 "parent": key("fine_tune", "pretrained_path"), "val_steps": steps[1:], "val_curve": vals[1:],
                 "best_step": steps[1:][int(np.argmin(vals[1:]))] if vals[1:] else None,
-                "val_loss": min(vals[1:]) if vals[1:] else None, "stats": {k: v for k, v in st.items() if not k.startswith("mom_")}, "q_abs_ln": q, "max_train_row": pr})
+                "val_loss": min(vals[1:]) if vals[1:] else None, "stats": {k: v for k, v in st.items() if not k.startswith("mom_")}, "q_abs_ln": q, "max_train_row": pr,
+                "train_draw": key("data", "train_draw"), "train_rows": rows, "eval_hash": hs})
 print("SEEDREAD " + json.dumps(out))
 '''
 
 
 def collect():
     from analysis.common.readers import site_python
-    runs = site_python(READ, [], "SEEDREAD", site="jeanzay", timeout=300, job=False)
+    runs = site_python(READ, [], "SEEDREAD", site="jeanzay", timeout=300, job=True, job_timeout=1800)   # a read of every run dir: a CPU job (D544)
     os.makedirs(OUT, exist_ok=True)
     json.dump(runs, open(RUNS, "w"))
     print(f"collect: {len(runs)} run dirs -> {RUNS}")
@@ -146,6 +155,54 @@ def same_rows(runs):
         if len(vals) != 1 or not st or any(r["max_train_row"] is not None and r["max_train_row"] >= k[2] for r in g):
             bad.append((k, sorted(vals, key=str), st, [r["max_train_row"] for r in g]))
     return len(groups), bad
+
+
+def same_rows_d907(runs, eval_cap=10000):
+    """Step 25, the D907 rule over the runs drawn by their seed (data.train_draw=seed): (1) seeds of one cell train on
+    different rows, unless the rows are the whole pool (0..D-1: the largest D_train, D911); (2) at one seed, a cell's rows
+    at D sit inside its rows at every larger D (draws nest); (3) val and test are the same events in every run of a
+    process. Rows are read back from preds_train (pool_row), the whole training set while D <= the eval cap
+    (evaluation.train_subsample, 10000 per process); cells above it are left out of (1) and (2).
+    Returns {rule: [failures]}."""
+    # a zz* rerun is a launch-path probe (its own eval_subsample), never a study run
+    R = [r for r in runs if r.get("train_draw") == "seed" and r.get("train_rows") is not None and "zz" not in r["suffix"]]
+    bad = {"same_across_seeds": [], "not_nested": [], "eval_differs": []}
+    fam = {}
+    for r in R:
+        m = re.match(r"_rerun([a-z]+?)(p43)?s(4\d)$", r["suffix"])
+        tag, seed = (m[1] + (m[2] or ""), int(m[3])) if m else (r["suffix"], r["seed"])
+        if r["D"] <= eval_cap and len(r["train_rows"]) == r["D"]:
+            fam.setdefault((r["proc"], r["arm"], r["perm"], r["parent"], tag), {}).setdefault(r["D"], {})[seed] = r
+    for k, byD in fam.items():
+        for D, bys in byD.items():
+            sets = {sd: tuple(r["train_rows"]) for sd, r in bys.items()}
+            whole = all(v == tuple(range(D)) for v in sets.values())
+            if len(sets) > 1 and len(set(sets.values())) < len(sets) and not whole:
+                bad["same_across_seeds"].append((k, D, sorted(sets)))
+        for D in byD:
+            for D2 in byD:
+                if D < D2:
+                    for sd in set(byD[D]) & set(byD[D2]):
+                        if not set(byD[D][sd]["train_rows"]) <= set(byD[D2][sd]["train_rows"]):
+                            bad["not_nested"].append((k, sd, D, D2))
+    for role in ("val", "test"):
+        seen = {}
+        for r in R:
+            h = r["eval_hash"].get(role)
+            if h:
+                seen.setdefault((r["proc"], r["perm"]), set()).add(h)
+        bad["eval_differs"] += [(k, role, sorted(v)) for k, v in seen.items() if len(v) > 1]
+    return bad
+
+
+def rows():
+    """Step 25: the D907 rule over every collected run drawn by its seed"""
+    bad = same_rows_d907(load())
+    n = sum(1 for r in load() if r.get("train_draw") == "seed")
+    print(f"ROWS_D907 runs drawn by seed: {n}; " + "; ".join(f"{k}: {len(v)}" for k, v in bad.items()))
+    for k, v in bad.items():
+        for b in v:
+            print("  " + k.upper(), b)
 
 
 def report():
@@ -580,13 +637,13 @@ def tll():
             print("TLLCURVE " + json.dumps({"proc": proc, "D": D, "seed": sd, "T": r["iterations"], "kept": xs[k],
                                             "min": ys[k], "last": ys[-1]}))
     arms = {f"p{sd}": {"label": l, "color": c, "marker": m, "line": ""} for sd, (l, c, m) in SEED_STYLE.items()}
-    arms["bar"] = {"label": "bar of the $D_{\\rm train}$ figure", "color": "black", "marker": "_", "line": ""}
+    arms["bar"] = {"label": "3-seed range $\\times$ parent-seed factor", "color": "black", "marker": "_", "line": ""}
     arms.update({f"s{sd}": {"label": None, "color": c, "marker": None, "line": "-"} for sd, (l, c, m) in SEED_STYLE.items()})
     arms.update({f"m{sd}": {"label": None, "color": c, "marker": "v", "line": ""} for sd, (l, c, m) in SEED_STYLE.items()})
     arms["key_min"] = {"label": "kept checkpoint", "color": "black", "marker": "v", "line": "", "key": True}
     spec = {"kind": "panels", "out": os.path.join(OUT, "tll_seed_bars"), "records": recs, "arms": arms,
             "panels": panels, "ncols": 2, "sharey": False, "xlabel": "", "yscale": "linear",
-            "legend": "upper left", "legend_panel": 0, "panel_loc": "lower left", "room": True}
+            "legend": "upper left", "legend_panel": 0, "panel_loc": "lower left", "room": True, "ncol": 2}
     fx = "; ".join(f"{PLAIN[p]} at D_train = {D}: seeds span {a:.1f}x, parent-seed factor {f:.2f}, bar {b:.1f}x"
                    for p, D, a, f, b in facts)
     cap = ("Top row: median over KIT's bulk test events of |ln(|M|^2_pred/|M|^2_true)| for each seed (markers, "
@@ -606,6 +663,137 @@ def tll():
            "the first steps run off the top. " + fx + ".")
     s._draw(spec, spec["out"], cap)
 
+MSE_CELLS = [("qqtt", 2000), ("ggtt", 316)]   # the widest tree+1L+2L bars of transfer_mse_D (Joaquin 2026-12-08)
+PEREV_316 = os.path.join(OUT, "perevent_ggtt_n316.npz")   # scratch_read.perevent of the g g -> t t~ D_train = 316 cells (Jean Zay login read)
+
+
+def _se(z, d, R):
+    """(pool rows, squared error (ln|pred| - ln|true|)^2) of run d per event; rows checked against the file's ratio"""
+    import scratch_read as s
+    rw = np.ravel(z[f"{d}/pool_row"])
+    tr = np.ravel(z[f"{d}/raw_truth"])
+    assert np.isclose(tr, R[rw], rtol=1e-5).mean() > s.ROW_MATCH, d
+    return rw, np.log(np.abs(np.ravel(z[f"{d}/raw_pred"])) / np.abs(tr)) ** 2
+
+
+def mse():
+    """Joaquin 2026-12-08 'The spread I was talking about is in the mse plots': per cell of MSE_CELLS, each arm's
+    per-seed MSE(ln|M|^2) beside its seeds' [min, max] and the bar transfer_mse_D draws (scratch_read.bar on
+    cells('mse_ln'), widened by the parent-seed factor), the tree arm's seed-43-parent runs as their own points
+    (figure tll_mse_bars); and per tree+1L+2L seed the per-event squared error against beta and cos theta
+    (tll_mse_events). Values to stdout and the gitignored captions only (D809)."""
+    import h5py
+    import scratch_read as s
+    from checks import D2L
+    C, P = s.cells("mse_ln")
+    Cm, _ = s.cells()
+    Cd, _ = s.cells("dir")
+    z = {}
+    for f in (s.NPZ, PEREV_316):
+        zz = np.load(f)
+        z.update({k: zz[k] for k in zz.files})
+    lab = dict(s.PROC)
+    AR = ["scr", "ftT", "ftTLL"]
+    recs, panels, facts = [], [], []
+    for i, (proc, D) in enumerate(MSE_CELLS):
+        vals = []
+        for j, arm in enumerate(AR):
+            v = C[(proc, arm, D)]
+            recs += [{"panel": i, "arm": f"p{sd}", "x": 4 * j, "y": y} for sd, y in sorted(v.items())]
+            y = np.array(list(v.values()))
+            med, lo, hi, f = s.bar(C, P, proc, arm, D)
+            recs.append({"panel": i, "arm": "range", "x": 4 * j + 1, "y": med, "yerr": [med - y.min(), y.max() - med]})
+            if f > 1:
+                recs.append({"panel": i, "arm": "bar", "x": 4 * j + 2, "y": med, "yerr": [med - lo, hi - med]})
+            if arm == "ftT":
+                recs += [{"panel": i, "arm": f"q{sd}", "x": 4 * j, "y": y} for sd, y in sorted(P[(proc, D)].items())]
+                vals += list(P[(proc, D)].values())
+            vals += [lo, hi]
+            m = Cm[(proc, arm, D)]
+            fc = {"proc": proc, "D": D, "arm": arm, "mse": v, "med_abs_ln": m, "mse_span": y.max() / y.min(),
+                  "med_span": max(m.values()) / min(m.values()), "f": f, "bar_span": hi / lo,
+                  "p43_mse": P[(proc, D)] if arm == "ftT" else None}
+            print("MSECELL " + json.dumps(fc))
+            facts.append(fc)
+        panels.append({"label": lab[proc], "yscale": "log", "ylabel": s.YLAB["mse_ln"],   # D_train in the caption
+                       "xticks": [1, 5, 9], "xticklabels": [SHORT[a] for a in AR]})
+    arms = {f"p{sd}": {"label": l, "color": c, "marker": m, "line": ""} for sd, (l, c, m) in SEED_STYLE.items()}
+    arms.update({f"q{sd}": {"label": l + ", seed-43 parent" if sd == 42 else None, "color": c, "marker": m, "line": "",
+                            "open": True} for sd, (l, c, m) in SEED_STYLE.items()})
+    arms["q42"]["label"] = "open: tree, parent pretrained\nwith seed 43"
+    arms["range"] = {"label": "seeds' median, [min, max]", "color": "black", "marker": "_", "line": ""}
+    arms["bar"] = {"label": "3-seed range $\\times$ parent-seed factor", "color": "grey", "marker": "_", "line": ""}
+    spec = {"kind": "panels", "out": os.path.join(OUT, "tll_mse_bars"), "records": recs, "arms": arms,
+            "panels": panels, "ncols": 2, "sharey": False, "xlabel": "", "yscale": "linear",
+            "legend": "upper left", "legend_panel": 0, "panel_loc": "lower left", "room": True, "ncol": 2}
+    def g(proc, D, arm):
+        return next(c for c in facts if (c["proc"], c["D"], c["arm"]) == (proc, D, arm))
+    fx = "; ".join(f"{PLAIN[p]} at D_train = {D}: tree+1L+2L seeds span {g(p, D, 'ftTLL')['mse_span']:.0f}x in MSE "
+                   f"and {g(p, D, 'ftTLL')['med_span']:.1f}x in the median of |ln(|M|^2_pred/|M|^2_true)|, f = "
+                   f"{g(p, D, 'ftTLL')['f']:.1f}, drawn bar {g(p, D, 'ftTLL')['bar_span']:.0f}x"
+                   for p, D in MSE_CELLS)
+    cap = ("MSE(ln|M|^2) = mean over KIT's bulk test events of (ln|M|^2_pred - ln|M|^2_true)^2 for each seed of each "
+           "arm (filled markers \"seed 42\", \"seed 43\", \"seed 44\": three trainings at the search's best "
+           "hyperparameters, every seed on the same D_train events), against the arm. \"open: tree, parent pretrained with seed 43\": "
+           "open markers in the seeds' colours on the tree arm = the same three fine-tunes from a tree parent "
+           "pretrained with seed 43 instead of 42 (the filled tree markers use the parent pretrained with seed 42). \"seeds' median, [min, max]\" = the filled seeds' median and range; "
+           "\"3-seed range x parent-seed factor\" = the point and bar the MSE figure against D_train draws: the "
+           "filled seeds' median, with their [min, max] divided (lower end) and multiplied (upper end) by the parent-seed factor f = (3-seed median of the open markers)/(3-seed median of the tree "
+           "arm's filled markers), inverted when below 1, applied to both fine-tuned arms. Left: q q~ -> t t~ at "
+           "D_train = 2000; right: g g -> t t~ at D_train = 316. Arms: \"scratch\" = trained on the target's two-loop "
+           "events only; \"tree\" = fine-tuned from a model pretrained on 22 tree-level datasets; \"tree+1L+2L\" = "
+           "fine-tuned from a model pretrained on those, 7 one-loop datasets and the other three KIT two-loop sets. "
+           + fx + ".")
+    s._draw(spec, spec["out"], cap)
+
+    recs, panels, ev = [], [], []
+    for i, (proc, D) in enumerate(MSE_CELLS):
+        grp = h5py.File(os.path.join(D2L, f"{s.STEM[proc]}.h5"), "r")["bulk_test"]["bulk"]
+        R = grp["ratio_to_born"][:]
+        kv = s.kin_vars(proc, grp, np.arange(R.size))
+        for sd, d in sorted(Cd[(proc, "ftTLL", D)].items()):
+            rw, e = _se(z, d, R)
+            o = np.argsort(e)[::-1]
+            k = max(1, e.size // 100)
+            ev.append({"proc": proc, "D": D, "seed": sd, "n": int(e.size), "mse": float(e.mean()),
+                       "top1pct_share": float(e[o[:k]].sum() / e.sum()),
+                       "top_beta": [float(kv[0][1][r]) for r in rw[o[:k]]],
+                       "top_cos": [float(kv[1][1][r]) for r in rw[o[:k]]],
+                       # the lowest test beta line (below bulk_train's window, read from the file), as the caption names it
+                       "beta_lo": float(kv[0][1].min()), "share_beta_lo": float(e[kv[0][1][rw] == kv[0][1].min()].sum() / e.sum())})
+            print("MSEEV " + json.dumps(ev[-1]))
+            for j in range(2):
+                recs += [{"panel": 2 * i + j, "arm": f"e{sd}", "x": float(kv[j][1][r]), "y": float(max(y, 1e-12))}
+                         for r, y in zip(rw, e)]
+        for j in range(2):
+            panels.append({"label": lab[proc], "yscale": "log", "xlabel": kv[j][0],
+                           "ylabel": r"$(\ln|\mathcal{M}|^2_{\rm pred}-\ln|\mathcal{M}|^2_{\rm true})^2$"})
+    # per process: its lowest test beta line and its training window's lowest beta, the first checked below the second
+    btr = {p: float(h5py.File(os.path.join(D2L, f"{s.STEM[p]}.h5"), "r")["bulk_train"]["bulk"]["singular_var"][:].min())
+           for p, _ in MSE_CELLS}
+    blo = {e["proc"]: e["beta_lo"] for e in ev}
+    for p in btr:
+        assert blo[p] < btr[p], f"{p}: the lowest test beta {blo[p]:g} is inside the training window (from {btr[p]:.4g})"
+    nz = sum(1 for r in recs if r["y"] == 1e-12) // 2   # each event is in two panels
+    arms = {f"e{sd}": {"label": l, "color": c, "marker": m, "line": "", "open": True, "alpha": 0.5}
+            for sd, (l, c, m) in SEED_STYLE.items()}
+    spec = {"kind": "panels", "out": os.path.join(OUT, "tll_mse_events"), "records": recs, "arms": arms,
+            "panels": panels, "ncols": 2, "sharey": False, "yscale": "linear",
+            "legend": "upper left", "legend_panel": 2, "panel_loc": "upper right", "room": True}
+    fx = "; ".join(f"{PLAIN[e['proc']]} seed {e['seed']}: MSE {e['mse']:.2g}, the largest 1% of events carry "
+                   f"{100 * e['top1pct_share']:.0f}% of it, the beta = {e['beta_lo']:g} events {100 * e['share_beta_lo']:.0f}%"
+                   for e in ev)
+    cap = ("Per-event squared error (ln|M|^2_pred - ln|M|^2_true)^2 over KIT's bulk test events for the three seeds "
+           "(\"seed 42\", \"seed 43\", \"seed 44\", open markers) of the arm fine-tuned from the tree + 1- + 2-loop "
+           "parent (pretrained on 22 tree-level datasets, 7 one-loop datasets and the other three KIT two-loop sets), "
+           "against beta = sqrt(1-4m_t^2/s) (left) and cos theta, the top scattering angle in the partonic centre-of-"
+           "mass frame (right). Top row: q q~ -> t t~ at D_train = 2000; bottom row: g g -> t t~ at D_train = 316. "
+           + " ".join(f"{PLAIN[p]}: its beta = {blo[p]:g} test events lie below every training event's beta "
+                      f"(bulk_train from {btr[p]:.4g})." for p, _ in MSE_CELLS) +
+           " The mean of each seed's points is its MSE(ln|M|^2). %d events with a squared error below 1e-12 are drawn at 1e-12. " % nz
+           + fx + ".")
+    s._draw(spec, spec["out"], cap)
+
 
 if __name__ == "__main__":
-    {"collect": collect, "report": report, "figs": figs, "bs": bs, "spread": spread, "tll": tll}[sys.argv[1]]()
+    {"collect": collect, "report": report, "rows": rows, "figs": figs, "bs": bs, "spread": spread, "tll": tll, "mse": mse}[sys.argv[1]]()
