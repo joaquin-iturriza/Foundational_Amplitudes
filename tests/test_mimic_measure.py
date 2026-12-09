@@ -105,10 +105,26 @@ def test_sets_of():
     assert r["outcome"] == "undecided" and r["overlap"] is None and not r["rep_true_in"], r
 
 
+def test_near_set():
+    """D918's set rule: inf candidates out, a tie at the edge in, undefined spread or no finite candidate -> None"""
+    n = ["a", "b", "c", "d"]
+    assert M.near_set(n, [0.3, 0.4, float("inf"), 0.5], 0.1) == ["a", "b"]
+    assert M.near_set(n, [0.3, 0.4, float("inf"), 0.5], float("inf")) is None
+    assert M.near_set(n, [float("inf")] * 4, 0.1) is None
+
+
+def test_chance_overlap():
+    """each prediction set against the other probes' truth sets: disjoint sets give 0, identical ones 1 each"""
+    assert M.chance_overlap([(["a"], ["a"]), (["b"], ["b"])]) == (0.0, 0.0)
+    assert M.chance_overlap([(["a"], ["a"]), (["a"], ["a"]), (None, ["a"])]) == (2.0, 0.0)
+
+
 if __name__ == "__main__":
     import tempfile, pathlib
     test_scaling_fit()
     test_sets_of()
+    test_near_set()
+    test_chance_overlap()
     for rw in (True, False):
         test_compute_runs(pathlib.Path(tempfile.mkdtemp()), rw)
     print("ok")

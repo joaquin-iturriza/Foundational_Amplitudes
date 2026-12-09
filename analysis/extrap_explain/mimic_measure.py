@@ -1078,27 +1078,46 @@ print("MIMIC " + json.dumps(out))
 SETS_SRC = r"""
 import json, os, sys
 import numpy as np
+from analysis.extrap_explain.mimic_measure import near_set
 out = {}
 for tag in ("", "_rw"):
     for g in sys.argv[1:]:
         d = json.load(open(os.path.join(os.environ["SCRATCH"], f"mimic_measure{tag}_{g}.json")))
-        names = np.array(d["candidate_names"]["all"])
-        def near(D, res):
-            D = np.asarray(D, float)
-            if not np.isfinite(res):
-                return None                 # spread undefined: no set
-            return names[D <= np.nanmin(np.where(np.isfinite(D), D, np.nan)) + res].tolist()
+        names = d["candidate_names"]["all"]
         pr = {}
         for k, v in d["probes"].items():
             if "error" in v or "true" not in v:
                 continue
-            r = {"S_true": near(v["true"], v["resolution"])}
+            r = {"S_true": near_set(names, v["true"], v["resolution"])}
             for arm in d["reads"]:
-                r[arm] = near(v[arm]["cand"], v[arm]["resolution"])
+                r[arm] = near_set(names, v[arm]["cand"], v[arm]["resolution"])
+            # false-copy null (design review 2026-12-09): the truth's other half R2 as a stand-in prediction; it
+            # 'copies' when its distance to its own R1 truth exceeds its closest candidate's by more than the spread
+            rep = np.asarray(v["true_replicate"], float)
+            r["null_copy"] = bool(np.isfinite(rep).any() and v["noise"] - np.nanmin(np.where(np.isfinite(rep), rep,
+                                                                                          np.nan)) > v["resolution"])
             pr[k] = r
         out[f"{tag}:{g}"] = pr
 print("MIMICSETS " + json.dumps(out))
 """
+
+
+def near_set(names, D, res):
+    """D918: the candidates within res of the closest finite D2 (inf = the candidate does not cover the probe's bins);
+    None when the spread res is undefined or no candidate is finite"""
+    D = np.asarray(D, float)
+    if not np.isfinite(res) or not np.isfinite(D).any():
+        return None
+    return [n for n, x in zip(names, D) if x <= D[np.isfinite(D)].min() + res]
+
+
+def chance_overlap(pairs):
+    """the overlap expected by chance within a group (design review 2026-12-09): each prediction's set against the
+    truth sets of the group's other probes; returns (expected count, binomial spread) over the probes with both sets"""
+    P = [(st, sp) for st, sp in pairs if st is not None and sp is not None]
+    p = [np.mean([bool(set(sp) & set(st2)) for j, (st2, _) in enumerate(P) if j != i]) for i, (_, sp) in enumerate(P)
+         if len(P) > 1]
+    return float(np.sum(p)), float(np.sqrt(np.sum([q * (1 - q) for q in p])))
 
 
 def sets_of(v, S, arm):
@@ -1131,7 +1150,15 @@ def sets_read(a):
             rows = {g: [sets_of(v, S[f"{tag}:{g}"][k], arm) for k, v in d["probes"].items()
                         if "error" not in v and k in S[f"{tag}:{g}"]] for g, d in ds.items()}
             rows["all"] = [r for g in GROUP_LABEL for r in rows[g]]
+            nulls = {g: [S[f"{tag}:{g}"][k]["null_copy"] for k, v in d["probes"].items()
+                         if "error" not in v and k in S[f"{tag}:{g}"]] for g, d in ds.items()}
+            nulls["all"] = [x for g in GROUP_LABEL for x in nulls[g]]
+            pairs = {g: [(S[f"{tag}:{g}"][k]["S_true"], S[f"{tag}:{g}"][k][arm]) for k, v in d["probes"].items()
+                         if "error" not in v and k in S[f"{tag}:{g}"]] for g, d in ds.items()}
+            ch = {g: chance_overlap(pairs[g]) for g in GROUP_LABEL}
+            ch["all"] = (sum(c[0] for c in ch.values()), float(np.sqrt(sum(c[1] ** 2 for c in ch.values()))))
             out[f"{tag or 'plain'}:{arm}"] = {g: {
+                "null_copy": sum(nulls[g]), "overlap_chance": ch[g][0], "overlap_chance_spread": ch[g][1],
                 "n": len(R), **{o: sum(r["outcome"] == o for r in R) for o in ("truth", "undecided", "pretraining")},
                 "overlap": sum(r["overlap"] is True for r in R), "set_undefined": sum(r["overlap"] is None for r in R),
                 "median_n_true": float(np.median([r["n_true"] for r in R if r["n_true"] is not None])),
