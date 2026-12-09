@@ -29,3 +29,8 @@ def test_cost_ask_not_answered_by_scope_ask():
     assert plan.cost_vs_scope(scope, cost)
     assert not plan.cost_vs_scope(cost, cost + ", again")   # a repeat after a GPU-budget answer stays refused
     assert not plan.cost_vs_scope(scope, "Scope: another scope ask")
+
+
+def test_budget_ask_is_a_cost_note_not_a_question():   # D926
+    why = plan.budget_go("GPU budget: about 200 GPU-h above 30 with no decision covering it", "e", [])
+    assert "D926" in why and "200" in why

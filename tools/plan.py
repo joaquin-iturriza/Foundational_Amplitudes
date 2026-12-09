@@ -3915,19 +3915,15 @@ def price_low(ask):
 
 
 def budget_go(ask, eid, decisions):
-    """(guardrails v, D852) A GPU-budget ask on work a decision in force names is no question when its
-    price's range reaches below NAMED_CAP: an estimate of 101 GPU-h (93 to 114) held D747's Z+4g wave 2 from 11:10 to
-    12:15 on 2026-12-03. '' when the ask stands. `decisions` [(id, dict)] of the decisions in force to read."""
+    """D926 (2026-12-09, "don't ask for costs. Do tell me the costs"): a GPU-budget ask is never a question to him. ''
+    when the ask is no budget ask; else the cost note `plan ask` prints instead of recording the question. (Before
+    D926, guardrails v / D852 settled only asks on work a decision names with a price below NAMED_CAP.)"""
     if not ask.lstrip().startswith("GPU budget:"):
         return ""
     lo = price_low(ask)
-    named = [did for did, dd in decisions if dd and dd.get("in_force") and re.search(r"\b%s\b" % did, ask)
-             and names_it(dd, did, eid)]
-    if lo is None or lo >= NAMED_CAP or not named:
-        return ""
-    return ("%s names this work and the price reaches %g GPU-h, below %g: submit it, setting the item's estimate to the "
-            "top of the range (site item set FA %s --est-gpu-hours <top>), and report what ran" % (
-                named[0], lo, NAMED_CAP, eid))
+    return ("D926: GPU cost is told, not asked: submit it, set the item's estimate (site item set FA %s --est-gpu-hours "
+            "<total>) and state the cost%s in the message reporting the submission" % (
+                eid, "" if lo is None else " (about %g GPU-h)" % lo))
 
 
 # D778 (d), audit 2026-12-04: questions went to Joaquin with his decisions read from their covers ("D111 settled this for
