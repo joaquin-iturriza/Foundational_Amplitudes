@@ -162,5 +162,16 @@ def test_leg_order(tmp_path):
     np.testing.assert_allclose(target_fg.log_X(p, al, pa), target_fg.log_X(p, al, pb))
 
 
+def test_features_key_follows_card():
+    """the F_g features key moves with a process's card (a heavy-quark variant's mass), not only target_fg.py"""
+    import types
+    import data_mmap
+    spec = {"name": "x", "base": "v4_gg_ttx"}
+    e0 = types.SimpleNamespace(_recipe_specs=[spec])
+    e1 = types.SimpleNamespace(_recipe_specs=[{**spec, "physics": {"masses": {6: 300.0}, "widths": {6: 8.729709}}}])
+    assert data_mmap._fg_key(e0, ["x"]) != data_mmap._fg_key(e1, ["x"])
+    assert data_mmap._fg_key(e0, ["x"]) == data_mmap._fg_key(types.SimpleNamespace(_recipe_specs=[dict(spec)]), ["x"])
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))

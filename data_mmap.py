@@ -476,6 +476,16 @@ def _has_loop(path):
         return any(sub.get("n_loop", 0) for sub in json.load(f)["subprocesses"])
 
 
+def _fg_key(exp, names):
+    """data.target_physics_fg's part of the features key: target_fg.py's bytes and each process's card"""
+    tools = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import target_fg
+    cards = json.dumps([target_fg.run_card(exp, n) for n in names])
+    return hashlib.sha256(open(os.path.join(tools, "target_fg.py"), "rb").read() + cards.encode()).hexdigest()[:16]
+
+
 def features_key_doc(exp, names, want_offshell, sidecars):
     """What the derived per-event inputs are computed from (besides the base arrays): the target factor's
     definition and the off-shellness masks' inputs. Their standardization is the run's, at open."""
@@ -497,10 +507,9 @@ def features_key_doc(exp, names, want_offshell, sidecars):
                  # appended only when on, so every existing cache keeps its key
                  + (["iden"] if bool(cfg.data.get("target_physics_iden", False)) else [])
                  + (["antenna"] if bool(cfg.data.get("target_physics_antenna", False)) else [])
-                 # data.target_physics_fg: F_g of tools/target_fg.py, keyed by its bytes and its UFO card table's
-                 + (["fg", hashlib.sha256(b"".join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools",
-                                                                     f), "rb").read()
-                                                   for f in ("target_fg.py", "target_fg_ufo.json"))).hexdigest()[:16]]
+                 # data.target_physics_fg: F_g of tools/target_fg.py, keyed by its bytes and every process's card as F_g
+                 # reads it (target_fg.run_card: masses, widths, Yukawas, a non-SM model's UFO vertex table)
+                 + (["fg", _fg_key(exp, names)]
                     if bool(cfg.data.get("target_physics_fg", False)) else [])
                  if phys_on else None),
         "orders_in": _orders_inputs(exp, names) if orders_on else None,

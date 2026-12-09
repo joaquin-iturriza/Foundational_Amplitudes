@@ -2,6 +2,8 @@
 where F_g is not defined (their target keeps F_R).
 
     python analysis/fg_preproc/fg_levels.py fetch [CONFIG]   CPU job on CC (call again once it has ended)
+    python analysis/fg_preproc/fg_levels.py ext30 [CONFIG]   CPU job on CC: the 30 processes F_g's extension (D919)
+                                                              covers, on their training events, to data/fg_ext30.json
     python analysis/fg_preproc/fg_levels.py summary          the fallback list by family
     python analysis/fg_preproc/fg_levels.py fallback [CONFIG] CPU job on CC: the fallback list alone, from the sidecars
                                                               (_fg_fallback's rule; no events), to data/fg_fallback.json
@@ -37,6 +39,8 @@ from analysis.common.readers import find_pool, split_pool
 from data_mmap import load_alphas
 
 cfg0, NEV, sets = OmegaConf.load(sys.argv[1]), int(sys.argv[2]), json.loads(sys.argv[3])
+only = set(json.loads(sys.argv[4])) if len(sys.argv) > 4 and sys.argv[4] != "all" else None
+train_roles = json.loads(sys.argv[5]) if len(sys.argv) > 5 else ["val", "test"]
 assert cfg0.data.get("target_physics_fg", False), "CONFIG must be an F_g run's"
 Q = [0.02, 0.16, 0.5, 0.84, 0.98]
 
@@ -81,10 +85,10 @@ for tag, recipe in sets:
     specs = {s["name"]: s for s in e._recipe_specs}
     side = e._fg_fallback()
     for name in e.cfg.data.dataset:
-        if tag != "train" and name in train:
+        if (tag != "train" and name in train) or (only is not None and name not in only):
             continue
         try:
-            r = one(e, name, specs[name], ["val", "test"] if tag == "train" else ["test", "val"])
+            r = one(e, name, specs[name], train_roles if tag == "train" else ["test", "val"])
         except Exception as err:
             r = {"error": f"{type(err).__name__}: {str(err)[:300]}"}
         r["fallback_sidecar"] = side.get(name)
@@ -154,15 +158,31 @@ def fallback(config=SMOKE):
             print(f"  {f}: {len(ks)}: {' '.join(ks)}")
 
 
-def fetch(config=SMOKE):
+def fetch(config=SMOKE, only=None, out=OUT, roles=("val", "test")):
+    """only: the process names to read (None: all); roles: the pools a training process is read from, in order"""
     sys.path.insert(0, ROOT)
+    import subprocess
     from analysis.common.readers import site_python
+    head = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%h", "--", "tools/target_fg.py", "tools/target_fg_ufo.json", "experiment.py", "mg5_pipeline_final.py", "data_mmap.py", "analysis/fg_preproc/fg_levels.py"], capture_output=True, text=True).stdout.strip()
     sets = [["train", TRAIN]] + [[k, v] for k, v in HELD.items()]
-    res = site_python(REMOTE, [config, "5000", "'" + json.dumps(sets) + "'"], "FGLEV", job=True, timeout=600,
-                      job_timeout=10800)
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    json.dump({"config": config, "nev": 5000, "processes": res}, open(OUT, "w"), indent=0)
-    summary()
+    # the last commit of the code read rides along (an unread argument) so a later checkout's read is a new job, not an earlier one's result
+    res = site_python(REMOTE, [config, "5000", "'" + json.dumps(sets) + "'",
+                               "'" + json.dumps(sorted(only)) + "'" if only else "all", "'" + json.dumps(list(roles)) + "'",
+                               head], "FGLEV", job=True, timeout=600, job_timeout=10800)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    json.dump({"config": config, "nev": 5000, "roles": list(roles), "commit": head, "processes": res},
+              open(out, "w"), indent=0)
+    summary(out)
+
+
+EXT = os.path.join(HERE, "data", "fg_ext30.json")
+
+
+def ext30(config=SMOKE):
+    """D919's check: the 30 processes F_g did not define before its extension (data/fg_fallback.json: 16 loop-induced,
+    6 Z', 6 2HDM training processes and 2 held-out probes), T_R and T_g on their training events (held-out: test)"""
+    fb = json.load(open(os.path.join(HERE, "data", "fg_fallback.json")))["processes"]
+    fetch(config, only=[k for k, v in fb.items() if v["why"]], out=EXT, roles=("train", "val"))
 
 
 def family(reason):
@@ -171,9 +191,9 @@ def family(reason):
     return r.split(" [")[0].split(" with ")[0] if r else r
 
 
-def summary():
+def summary(path=OUT):
     from collections import Counter, defaultdict
-    d = json.load(open(OUT))["processes"]
+    d = json.load(open(path))["processes"]
     for role, keep in (("train", lambda r: "train" in r["sets"]), ("held-out", lambda r: "train" not in r["sets"])):
         r = {k: v for k, v in d.items() if keep(v)}
         err = {k: v["error"] for k, v in r.items() if "error" in v}
@@ -194,6 +214,8 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["fetch"] and len(a) <= 2:
         fetch(*a[1:])
+    elif a[:1] == ["ext30"] and len(a) <= 2:
+        ext30(*a[1:])
     elif a[:1] == ["fallback"] and len(a) <= 2:
         fallback(*a[1:])
     elif a == ["summary"]:

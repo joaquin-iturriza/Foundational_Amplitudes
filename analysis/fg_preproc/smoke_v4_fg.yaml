@@ -1,4 +1,4 @@
-# fg_preproc: CPU smoke of data.target_physics_fg on catalog_v4_train processes, one per family the F_g check met (entries copied from recipes/catalog_v4_train.yaml)
+# fg_preproc: CPU smoke of data.target_physics_fg on catalog_v4_train processes, one per family the F_g check met, and since D919 one loop-induced, one Z' and one 2HDM process (entries copied from recipes/catalog_v4_train.yaml)
 sampling:
   mode: mixture
   f_fwd: 0.15
@@ -84,6 +84,27 @@ processes:
   n_val: 5000
   n_test: 5000
 - name: v4_ddx_hh_loop
+  sqrts:
+  - 250
+  - 6000
+  n_train: 50000
+  n_val: 5000
+  n_test: 5000
+- name: v4_thdm_uux_h2h3g
+  sqrts:
+  - 561
+  - 6000
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_zp_ee_mumu
+  sqrts:
+  - 20
+  - 6000
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_hh_loop
   sqrts:
   - 250
   - 6000

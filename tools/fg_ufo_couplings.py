@@ -60,6 +60,45 @@ CHIRAL = {"Gamma": ONE, "Identity": ONE, "ProjM": lambda *a: Chi(1, 0), "ProjP":
           "Gamma5": lambda *a: Chi(-1, 1), "P": ONE, "Metric": ONE, "Epsilon": ONE, "Sigma": ONE, "complex": complex}
 
 
+def momenta(structure):
+    """the number of momenta P(mu, i) in each term of a Lorentz structure (its degree: every term has the same), read by
+    scaling all momenta by 3 (generic values per index, so P(3,1) - P(3,2) does not cancel)"""
+    def gen(k):     # a generic value per function and index list, so no sum of terms cancels by accident
+        return lambda *a: 1 + 0.1 * ((hash((k,) + a) % 997) / 997)
+
+    def f(t):
+        ns = {k: gen(k) for k in ("Gamma", "Identity", "Metric", "Epsilon", "Sigma", "ProjM", "ProjP", "Gamma5")}
+        ns.update(complex=complex, P=lambda m, i: t * gen("P")(m, i))
+        return abs(complex(eval(structure, ns)))
+    return int(round(math.log(f(3.0) / f(1.0)) / math.log(3.0)))
+
+
+def restriction(model_dir, mods):
+    """{external parameter: value} of the model's restrict_default.dat ({} without one), matched by LHA block and code"""
+    f = os.path.join(model_dir, "restrict_default.dat")
+    if not os.path.exists(f):
+        return {}
+    by = {(p.lhablock.lower(), tuple(p.lhacode)): p.name for p in mods["parameters"].all_parameters
+          if p.nature == "external"}
+    out, block = {}, None
+    for line in open(f):
+        w = line.split("#")[0].split()
+        if not w:
+            continue
+        if w[0].lower() == "block":
+            block = w[1].lower()
+        elif w[0].lower() == "decay":
+            block = None
+            name = by.get(("decay", (int(w[1]),)))
+            if name:
+                out[name] = float(w[2])
+        elif block is not None:
+            name = by.get((block, tuple(int(x) for x in w[:-1])))
+            if name:
+                out[name] = float(w[-1])
+    return out
+
+
 def evaluate(model_dir, patches):
     """(namespace of parameter and coupling values, the model's modules) at the card: defaults with `patches`"""
     sys.path[:0] = [model_dir, os.path.dirname(model_dir)]
@@ -71,7 +110,10 @@ def evaluate(model_dir, patches):
     ext = {p.name.lower(): p.name for p in mods["parameters"].all_parameters if p.nature == "external"}
     miss = [k for k in patches if k.lower() not in ext]
     assert not miss, f"{os.path.basename(model_dir)}: patches name no external parameter: {miss}"
-    pv = {ext[k.lower()]: float(v) for k, v in patches.items()}
+    # MadGraph imports a model with its restrict_default.dat where it has one (the sm: CKM = 1, its masses), then the
+    # entry's patches; DMsimp_s_spin1 and 2HDM have none, so their parameters.py defaults stand
+    pv = restriction(model_dir, mods)
+    pv.update({ext[k.lower()]: float(v) for k, v in patches.items()})
     for p in mods["parameters"].all_parameters:
         ns[p.name] = pv.get(p.name, p.value) if p.nature == "external" else eval(p.value, ns)
     for c in mods["couplings"].all_couplings:
@@ -98,9 +140,9 @@ def vertex_table(ns, mods):
             g2 = (abs(cl) ** 2 + abs(cr) ** 2) / 2
         else:
             g2 = max(abs(c) ** 2 for c in cs.values())
-        nmom = max(int("P(" in v.lorentz[li].structure) for (_, li) in cs)
-        ndim = 4 - sum(dims[s] for s in spins) - nmom
-        assert ndim in (0, 1), f"{v.name}: coupling of mass dimension {ndim}"
+        nmom = max(momenta(v.lorentz[li].structure) for (_, li) in cs)
+        ndim = 4 - sum(dims[s] for s in spins) - nmom            # an effective vertex (two momenta): -1
+        assert ndim == int(ndim), f"{v.name}: coupling of mass dimension {ndim}"
         key = ",".join(map(str, pdgs))
         lg = math.log(g2) if g2 > 0 else float("-inf")
         prev = out.get(key)
@@ -156,8 +198,8 @@ def fetch():
     from analysis.common.readers import site_python
     script = open(os.path.abspath(__file__)).read().replace('if __name__ == "__main__":', 'if True:')
     import subprocess
-    head = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
-    # the commit rides along so a later checkout's build is a new job, not the earlier one's result
+    head = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%h", "--", "tools/target_fg.py", "tools/fg_ufo_couplings.py", "mg5_pipeline_final.py"], capture_output=True, text=True).stdout.strip()
+    # the last commit of the code read rides along so a later checkout's build is a new job, not the earlier one's result
     res = site_python(script, ["build", head], "FGUFO", job=True, timeout=600, job_timeout=900)
     res["commit"] = head
     json.dump(res, open(OUT, "w"), indent=1, sort_keys=True)

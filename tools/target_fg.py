@@ -208,6 +208,8 @@ def ufo_card_key(entry):
 
 @lru_cache(maxsize=1)
 def _ufo():
+    if not os.path.exists(UFO):
+        raise NoFg(f"no {os.path.basename(UFO)}: python tools/fg_ufo_couplings.py fetch")
     return json.load(open(UFO))
 
 
