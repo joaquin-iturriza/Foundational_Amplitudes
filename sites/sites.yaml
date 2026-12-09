@@ -74,6 +74,7 @@ jeanzay:
     gpu_flag:  "--gres=gpu:{n}"
     max_time:  "20:00:00"          # qos_gpu-t3 per-job maximum (sacctmgr show qos format=name,maxwall); `site submit` refuses more
     # no qos, no mem: Jean Zay rejects both. Host RAM scales with --cpus-per-task.
+    host_mem_per_cpu: 4G           # gpu_p13 about 4 GB per CPU (FA-jeanzay-7e603f54 OOM at 4 cpus); `site pick` turns --mem into CPUs with it
   cpu:
     partition: prepost               # weight 0: does not touch the GPU allocation
     account:   itg@v100
