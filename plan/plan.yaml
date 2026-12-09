@@ -91797,9 +91797,16 @@ entries:
     - extra legs
     - closest process
     - explainability))
+  - said_at: '2026-12-09T12:02:23.389000+00:00'
+    text: 4. Yes
+    decision: D918
+    answers_after: '2026-12-07T21:41:21+00:00'
+    covers:
+    - extrap_explain
   decisions:
   - D632
   - D877
+  - D918
   next:
     2: 'Storyline 4b: the extrapolations of qn_embedding''s 4a setups (each conditioning) to t t~ H and multi-H, with kinematic
       distributions, zero-shot and fine-tuned; the ''two camps'' read on each: bulk accuracy and data saving (cross-section
@@ -91967,6 +91974,8 @@ entries:
       why: withdrawn only until step 7 (bin count) was tried; step 7 failed too (CC 66212854/57/59), so the question goes
         to Joaquin as planned; updated numbers in the owner's hand-back
       was: D877
+    answered_at: '2026-12-08T10:35:37.111000+00:00'
+    decision: D918
   step_why:
     2:
       feeds: the paper's 'putting things together' section (D632, D622)
@@ -94885,27 +94894,6 @@ entries:
       by: ac7314b33caada241
     checked_by: a83289243a5f9f855
     checked_at: '2026-12-07T17:38:50+00:00'
-  ask: 'Scope: the set of nearly-closest pretraining processes instead of the single closest one you asked for. You asked
-    (2026-12-07): "Find the closest true_target vs true_pretraining match, and the closest pred_target vs true_pretraining
-    match". The measure compares the shape of |M|^2 along three kinematic variables at the held-out process''s own events.
-    Even with every validation event of every candidate (10000 per process), it does not reliably pick one closest process.
-    On 3 test cases with a known answer (a pretraining process at 20 TeV or past a forward cut), two independent halves of
-    the events give the same closest process on only 1 of 3. On the other two, the top processes are closer together (gaps
-    0.011 and 0.026) than the measure''s half-to-half spread (0.12 and 0.10). May the answer per held-out process be the set
-    of pretraining processes within that spread of the closest, with the copy test asking whether the prediction''s set and
-    the truth''s set overlap? Keeping a single closest process needs more events per candidate (new generation, not costed
-    yet) or coarser bins.'
-  waiting_since: '2026-12-07T21:41:21+00:00'
-  searched: 'CLAUDE.md (no rule on how many closest processes); site decisions --project FA: D877 names ''the closest'' match,
-    no decision on a set; plan step 6 names this question as its unstable branch'
-  ask_prior: 'D877: "Find the closest true_target vs true_pretraining match, and the closest pred_target vs true_pretraining
-    match"; earlier results: finding 2026-12-07 (steps 4 and 5: kNN and 4000-event profiles, closest process not reproduced
-    on 3 of 3 and 2 of 3 hard probes)'
-  blocks: step 3's design re-record, its review and the six group jobs
-  blocks_steps:
-  - 3
-  - 6
-  checked_until: '2026-12-07T22:16:50+00:00'
   brief_quotes:
   - text: Find the closest true_target vs true_pretraining match, and the closest pred_target vs true_pretraining match
     said_at: 2026-12-07T17:22
