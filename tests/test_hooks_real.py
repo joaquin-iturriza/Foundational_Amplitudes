@@ -858,21 +858,22 @@ def submit_budget():
     sub = lambda cmd: _rc([sys.executable, os.path.join(HOOKS, "submit_guard.py")],
                           {"tool_name": "Bash", "tool_input": {"command": cmd}}, env)
     for what, cmd, want in (
-            ("35 GPU-h for an item recorded at 20", "site submit auto FA %s --item small --est-gpu-hours 35" % gpu, 2),
+            ("35 GPU-h for an item recorded at 20", "site submit auto FA %s --item small --est-gpu-hours 35" % gpu, 0),
             ("20 GPU-h on Jean Zay, as on CC (D769)", "site submit jeanzay FA %s --item jz --est-gpu-hours 20" % gpu, 0),
             ("20 GPU-h through auto --allow-jeanzay", "site submit auto FA %s --item jz --allow-jeanzay "
                                                      "--est-gpu-hours 20" % gpu, 0),
             ("the second of two 20 GPU-h submissions 30 min apart", "site submit auto FA %s --item split "
-                                                                    "--est-gpu-hours 20" % gpu, 2),
+                                                                    "--est-gpu-hours 20" % gpu, 0),
+            ("200 GPU-h passes with its cost noted (D926)", "site submit auto FA %s --item small --est-gpu-hours 200" % gpu, 0),
             ("a GPU job without --est-gpu-hours", "site submit auto FA %s --item small" % gpu, 2),
             ("CPU generation workers without an estimate", "site submit ccin2p3 FA %s --item cpu --env Q=x" % cpu, 0),
             ("35 GPU-h for an item recorded at 35", "site submit auto FA %s --item approved --est-gpu-hours 35" % gpu, 0),
             ("10 GPU-h for an unrecorded item", "site submit auto FA %s --item jz --est-gpu-hours 10" % gpu, 0),
             ("a --check dry run", "site submit auto FA %s --item small --check" % gpu, 0),
             ("two 20 GPU-h submissions in one command", "site submit auto FA %s --item jz --est-gpu-hours 20; "
-                                                        "site submit auto FA %s --item jz --est-gpu-hours 20" % (gpu, gpu), 2),
+                                                        "site submit auto FA %s --item jz --est-gpu-hours 20" % (gpu, gpu), 0),
             ("a 4 GPU-h submission in a loop of 10 (seq 10)", "for i in $(seq 10); do site submit auto FA %s --item jz "
-                                                             "--est-gpu-hours 4; done" % gpu, 2),
+                                                             "--est-gpu-hours 4; done" % gpu, 0),
             ("a 4 GPU-h submission in a loop of 5 ({1..5})", "for i in {1..5}; do site submit auto FA %s --item jz "
                                                             "--est-gpu-hours 4; done" % gpu, 0),
             ("a GPU submission in a loop whose count is not readable", "for f in $(ls cfg); do site submit auto FA %s "
@@ -881,7 +882,7 @@ def submit_budget():
             ("one GPU submit whose --note says 'for the parallel test'",
              "site submit auto FA %s --item jz --est-gpu-hours 1 --note \"probe for the parallel test\"" % gpu, 0),
             ("6 GPU-h in nested loops of 3 x 2 (36 GPU-h)", "for i in 1 2 3; do for j in $(seq 2); do site submit auto "
-                                                           "FA %s --item jz --est-gpu-hours 6; done; done" % gpu, 2),
+                                                           "FA %s --item jz --est-gpu-hours 6; done; done" % gpu, 0),
             ("an unrelated seq 100 before a loop of one", "seq 100 >/dev/null; for i in 1; do site submit auto FA %s "
                                                           "--item jz --est-gpu-hours 12; done" % gpu, 0),
             ("seq 3 | xargs of 6 GPU-h (18)", "seq 3 | xargs -I{} site submit auto FA %s --item jz --est-gpu-hours 6"
