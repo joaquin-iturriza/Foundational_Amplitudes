@@ -89294,6 +89294,15 @@ entries:
       (bar 0.054)
     cells: 'catalogue: v4, dan; embedding: qn, pid; width: large; seed: 42'
     dropped_by: D922
+    passed_at: '2026-12-09T12:30:33+00:00'
+    reviewer: 'Re-check after FIX: outcome now widens the per-probe bootstrap interval of the log10 difference by each axis''s
+      measured seed spread (dan_on_v4_seed_spread.json: v4 pair 0.037-0.099 by axis, 0.053 all; bar 0.054), with differences
+      inside that band read as level; source cited. Sigma-stage evaluation is read when the first run ends; the smoke log
+      (FA-jeanzay-75b1b5c5, line 35, 00:34:27) loads the saved sigma_stage/models/model_run0_best.pt, so a failed evaluation
+      costs a re-evaluation, not the pretraining. One change: width, lr 0.003649139 in all cells per D887, one seed per D922.
+      Measure moves: existing_cross 0.13 vs 0.54; relabels QN 0.835 vs PDG ids 0.933. HETEROSC, settled inputs. CC/lxplus
+      only (Jean Zay memmap stall 11.4 s/step); wall 31 h, --time 40h, ~124 GPU-h under D924. Searched: results.tex lgatr_slim_large/catcase/large
+      width/slim lr, plan.yaml, site decisions slim (D747/D749/D869).'
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
