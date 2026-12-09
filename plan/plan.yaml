@@ -101099,10 +101099,10 @@ entries:
       - 'a modification conflicts with F_star: say so in the note and to Joaquin'
   step_waits:
     '1': the step-2 pair's held-out read (whether the level test is still needed); held by D912 "1. Not yet" until then
-    '2': FA-jeanzay-7e603f54 FA-jeanzay-6fb3d203
+    '2': FA-jeanzay-520f6398 FA-jeanzay-d12f6c21
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
-    '2': '2026-12-09T16:10:44+00:00'
+    '2': '2026-12-09T21:31:45+00:00'
   handoff:
     state: 'D919 extension done and checked at 4df9f6666; pair not submitted (`python3 tools/plan.py show fg_preproc`). Code:
       tools/target_fg.py (process_card, loop-induced in load_process, UFO lookup), tools/fg_ufo_couplings.py -> tools/target_fg_ufo.json
