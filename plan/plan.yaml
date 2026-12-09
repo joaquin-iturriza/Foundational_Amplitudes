@@ -100984,9 +100984,9 @@ entries:
     at: '2026-12-08T21:43:08+00:00'
   owner:
     agent: aaff3bb33e735f737
-    state: working
+    state: stopped
     since: '2026-12-09T15:58:23.245000+00:00'
-    state_at: '2026-12-09T15:58:23.245000+00:00'
+    state_at: '2026-12-09T16:12:12.466000+00:00'
     context: 116891
     context_at: '2026-12-09T16:22:21+00:00'
   setup:
