@@ -100895,6 +100895,10 @@ entries:
       conditions with F_R (same model, data, split, steps, seed, HPs), to see if and where F_g fails on held-out processes
       and whether it tracks the catalogue lacking examples near them (the level-extrapolation reading); port his data.target_physics_fg
       switch from 21fba5a0e into trunk first'
+    3: 'Write a short note for Suprio (LaTeX to PDF, in the style of his notes, kept in gitignored backups/suprio_requests/)
+      explaining the F_g modifications on our side: the tree-only fix (9f48a3f1f), the loop-induced extension, Z''/2HDM couplings
+      from UFO cards, per-process cards (top 172.5), no F_R fallback, with the ext30 level/spread numbers; read against his
+      note of 2026-12-09 (2026-12-09_fg_note1.txt, F_star)'
   done_when: null
   notes_ref: null
   match: FA-*-fgpre*
@@ -101074,6 +101078,11 @@ entries:
       if:
       - 'F_g worse only where held-out levels sit outside the trained span: the catalogue-coverage reading holds'
       - 'F_g worse broadly or where levels are inside the span: the target itself is at fault'
+    3:
+      feeds: 'Joaquin 2026-12-09: ''can you write something explaining the modifications we did on our side?'''
+      if:
+      - 'note drafted: main session sends it to Joaquin'
+      - 'a modification conflicts with F_star: say so in the note and to Joaquin'
   step_waits:
     '1': the step-2 pair's held-out read (whether the level test is still needed); held by D912 "1. Not yet" until then
     '2': FA-jeanzay-7e603f54 FA-jeanzay-6fb3d203
