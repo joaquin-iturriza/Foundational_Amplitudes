@@ -101598,6 +101598,7 @@ entries:
       waits on the main session or Joaquin adding the allowlist line. Number for it from analysis/fg_preproc/ext30_split.py
       at 812eebde6: loop-induced median level under F_g, gluon-initiated (8, eq. 6) 8.78 against quark/lepton-initiated (8)
       3.97, gap 4.8 (not ~6); under F_R -1.66 and -2.06.'
+    sent: 2026-12-09T17:07
   ask: 'Permission classifier refusal: adding one line to .claude/md_allowlist.txt so a new LaTeX file may be created. Your
     request for a note explaining our changes to Suprio''s preprocessing needs that new file, backups/suprio_requests/2026-12-09_fg_our_changes.tex
     (gitignored), to compile the PDF; the repository''s guard refuses any new .tex whose path is not on that list, and the
