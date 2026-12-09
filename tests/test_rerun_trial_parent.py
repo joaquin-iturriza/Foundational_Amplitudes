@@ -83,3 +83,17 @@ def test_started_run_kept(tmp_path):
 def test_recent_dir_kept(tmp_path):
     r, called, scr = _run_with(tmp_path, ["out_0.log"], 1)
     assert r.returncode == 1 and not called and scr.exists()
+
+
+def test_own_target_stats_carried_to_parent_shared(tmp_path):
+    """a trial searched before D746 (target_stats: own) reruns on the parent's pooled statistics"""
+    _run(tmp_path, ["data_stats.json"])
+    cfg = tmp_path / "proj" / "runs" / "ft" / "trial_0001" / "config.yaml"
+    cfg.write_text(cfg.read_text().replace("  map_head: true\n", "  map_head: true\n  target_stats: own\n"))
+    (tmp_path / "bin" / "python").write_text(f'#!/bin/bash\necho "$@" >> "{tmp_path}/python_calls"\n')
+    env = {**os.environ, "CCORCH_PROJECT_DIR": str(tmp_path / "proj"), "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}"}
+    (tmp_path / "python_calls").unlink()
+    r = subprocess.run(["bash", os.path.join(ROOT, "scripts", "job_rerun_trial.sh"), "runs/ft/trial_0001", "-", "s44",
+                        "seed=44"], env=env, capture_output=True, text=True)
+    run_call = (tmp_path / "python_calls").read_text().splitlines()[0]
+    assert "fine_tune.target_stats=parent_shared" in run_call, r.stdout + r.stderr
