@@ -47,16 +47,17 @@ def rows():
 
 def main():
     rs = rows()
+    ns = [len({r["name"] for r in rs if r["group"] == g}) for g in range(len(GROUPS))]
     for g, lab in enumerate(GROUPS):
-        n = len({r["name"] for r in rs if r["group"] == g})
+        n = ns[g]
         for k in ("level", "spread"):
             m = {a: np.median([r[k] for r in rs if r["group"] == g and r["arm"] == a]) for a in ("T_R", "T_g")}
             print(f"{lab:32s} n={n:4d} {k:6s} median T_R {m['T_R']:7.2f}  T_g {m['T_g']:7.2f}")
     arms = {"T_R": {"label": r"$F_R$", "color": "blue"}, "T_g": {"label": r"$F_g$", "color": "vermillion"}}
     for k, xl in (("level", r"$\mathrm{med}\,T$,  $T=\ln(|\mathcal{M}|^2/F)$"),
                   ("spread", r"$(q_{84}-q_{16})/2$ of $T=\ln(|\mathcal{M}|^2/F)$")):
-        spec = {"kind": "box", "out": f"analysis/fg_preproc/figs/ext30_{k}", "arms": arms, "groups": GROUPS,
-                "xlabel": xl, "legend": "lower right",
+        spec = {"kind": "box", "out": f"analysis/fg_preproc/figs/ext30_{k}", "arms": arms, "groups": [f"{lab} ({n})" for lab, n in zip(GROUPS, ns)],
+                "xlabel": xl,
                 "records": [{"arm": r["arm"], "group": r["group"], "y": r[k]} for r in rs]}
         path = os.path.join(HERE, "data", f"ext30_{k}.spec.json")
         json.dump(spec, open(path, "w"), indent=0)
