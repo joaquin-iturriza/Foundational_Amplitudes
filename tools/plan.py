@@ -2012,6 +2012,22 @@ def free_nexts(e):
             or LAUNCH_WAIT_RE.search(str(w.get(k) or w.get(str(k))))]
 
 
+def live_detached(entry, prefix="ack_"):
+    """Labels of live detached jobs (tools/detach.py) of `entry` whose label starts with `prefix`: read from /proc,
+    the wrapper's argv is `detach <log> <label> <entry> ...`; a pid that is gone is not listed."""
+    out = []
+    for f in glob.glob("/proc/[0-9]*/cmdline"):
+        try:
+            a = open(f, "rb").read().decode(errors="replace").split("\0")
+        except OSError:
+            continue
+        if "detach" in a[:4] and a[0] == "bash":
+            i = a.index("detach")
+            if len(a) > i + 3 and a[i + 3] == entry and a[i + 2].startswith(prefix):
+                out.append(a[i + 2])
+    return out
+
+
 def owner_actions(d, st, t=None, msgs=None, events=None):
     """[(entry, action, agent, reason)] per running entry, one action at most: 'resume' (an open event of its work,
     or a reason to move, with its owner stopped), 'launch' (something to do and no live owner: a fresh owner from the
@@ -2048,6 +2064,13 @@ def owner_actions(d, st, t=None, msgs=None, events=None):
             continue
         a = subagent_activity(o["agent"]) if os_ == "stopped" else None
         last = a[0] if a else None
+        if os_ == "stopped" and evs:
+            # 2026-12-09: late events of a quota wave refused every stop while a detached ack_ loop of the entry acked them
+            # (an owner resumed or writing within STEP_MIN is already 'working', above)
+            if live_detached(e["id"]):
+                note("%s: a live detached ack_ job %s acks its open events %s" % (
+                    e["id"], ", ".join(live_detached(e["id"])), ", ".join(x[0] for x in evs)))
+                continue
         r = entry_reason(e, st, msgs, t, d, checks, sweeps)
         ld = last_design(e)
         if not r and not open_question(e) and not e.get("step_waits") and ld and ld.get("fix_at") and not ld.get("passed_at") and not ld.get("withdrawn_at") and \
