@@ -89234,6 +89234,25 @@ entries:
     sources: D887, D869, D922, D924, D629, D646, D709, D710
     cells: 'catalogue: v4, dan; embedding: qn, pid; width: large; seed: 42'
     dropped_by: D922
+    fix_at: '2026-12-09T12:29:15+00:00'
+    fix: '(1) Seed noise left out of the yes/no rule (checks 3 and 4). With one pretraining per cell (D922, Joaquin''s call,
+      accepted), the outcome calls a type ''clearly better'' when the per-probe bootstrap interval of the difference excludes
+      0. That interval resamples probes only and holds no seed-to-seed noise, yet that noise is already measured for this
+      measure: analysis/catalog_case/data/dan_on_v4_seed_spread.json, median over probes of |log10| of the seed-pair ratio
+      of per-probe errors, catalog_v4 pair 0.037-0.099 by axis (all 0.053), catalog_v3 pair 0.019-0.096 (all 0.054), bar 0.054.
+      The same kind of spread was used before (par:v4_length widened its bootstrap by the seed pair''s |ln R|; the step-2
+      design used half of par:v4_vs_v3''s 0.12). Fix: clearly better or worse = the bootstrap interval excludes 0 after widening
+      on each side by the measured seed spread of that axis (or the 0.054 bar where an axis has none), with dan_on_v4_seed_spread.json
+      cited in sources. State that the cells are single seeds per D922, so a difference inside that band is level, not resolved.
+      (2) Wrong statement to correct (no new job). The design says the sigma-stage evaluation is ''read from these 4 runs''
+      own first hours''. That stage runs only at the end of each ~31 h run, so the first hours cannot show it. Say it is read
+      at the end of the first run to finish, and confirm the trained model is saved before evaluation, so a failure there
+      costs a re-evaluation, not the pretraining. The risk is small: the sigma stage trained 250 steps at the large width
+      in the smoke (GPU peak 16.3 GB), and the forward-only evaluation at batch 16384 needs less memory than training at 8192
+      with gradients. Everything else holds: one change against matched cells (width; lr 0.003649139 everywhere per D887,
+      carry-over from batch 16384 x 68224 steps stated); the measure moves (existing_cross 0.13 vs 0.54; relabels 0.835 vs
+      0.933); HETEROSC; settled inputs; CC/lxplus only (Jean Zay smoke 11.4 s/step, memmap stall); wall 31 h, --time 40h,
+      ~124 GPU-h under D924; rate read from the runs'' first jobs.'
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
