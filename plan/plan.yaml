@@ -96282,12 +96282,10 @@ entries:
   notes_ref: null
   match: kit_twoloop_*
   owner:
-    agent: a73e582f31b1ee462
-    state: closing
-    since: '2026-12-09T05:42:19.676000+00:00'
-    state_at: '2026-12-09T07:25:41+00:00'
-    context: 255486
-    context_at: '2026-12-09T07:27:58+00:00'
+    agent: aa2f28008115aef71
+    state: working
+    since: '2026-12-09T07:28:00.754000+00:00'
+    state_at: '2026-12-09T07:28:00.754000+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
   waiting_since: '2026-12-08T22:53:54+00:00'
   blocks_steps:
