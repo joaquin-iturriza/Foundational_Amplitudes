@@ -82849,6 +82849,29 @@ entries:
       if fewer pass); band <- measured 3-seed max/min and step 31''s measured parent-retraining spread 1.12; 3 seeds <- D818;
       fixed HPs, no search <- Joaquin 2026-12-08 ''Why would you run the entire search again???''; budget <- D844 under 100
       GPU-h (D824), ~15.5 GPU-h; cause test scope <- D844.'
+    fix_at: '2026-12-09T00:07:45+00:00'
+    fix: '(1) Comparison the entry''s question names is left out (check 7): the entry asks against scratch, D844 asks why
+      nothing transfers (transfer means beating scratch), and the D884 figure has three lines with scratch. The design reads
+      and draws only L22ddg and the three 2->2 parents. Fix: add the existing from-scratch arm (scrvbpropsrch, already in
+      data/uuddg_read.json and data/uuddg_regions.json; at 10^2.5 it is 0.409 below / 0.380 above y=0.05) to the measure,
+      the region read and the figure, and give the outcome a line for each new parent against scratch''s band. This adds no
+      jobs. (2) The fine-tune setup is not fully written in the design (checks 1 and 18): the owner''s addendum says the new
+      fine-tunes pass +data.train_draw=prefix so they train on the same first rows as the controls. Those controls ran at
+      Jean Zay checkouts b9e5d6e5c and ebb9184c99, which predate D907; at today''s trunk, scripts/job_rerun_trial.sh:37-42
+      with a seed override would draw rows by seed. That key is not in the recorded fixed field, which says only the parent
+      path and seed change. Fix: record it in fixed, with its reason, as the one key added to the control trial''s config.yaml.
+      Also state that the new parents'' 30000-row pools are their full n_train, so no draw applies to them. (3) Disk (check
+      14): per-job disk is given (about 110 MB in total) but not the site''s free disk now. Fix: read the Jean Zay WORK and
+      SCRATCH quota (site run jeanzay FA -- df or the site''s quota command) and state it in the design. Everything else holds.
+      The only config change from sweep_config_ltu_pre_vb_L22ddg.yaml is processes_file plus require_audit (diffed at 3ec627391),
+      and the HARD and RAND recipes differ only in the ee_ddg_nlo store_tag. The measure moves: 0.354, 0.330 and 0.370 drop
+      to 0.190 at 10^2.5, and the region file shows the gain about 2x on both sides of y=0.05 (0.167/0.191 against 0.33-0.35/0.33-0.39).
+      Bands are 1.11-1.37, set against a 1.74-1.95x effect, with a 1.12 parent spread, as in docs/results.tex par:uuddg-pool.
+      Fixed HPs follow Joaquin''s ''Why would you run the entire search again???'' (plan.yaml 84886), and HETEROSC with the
+      sign head matches D71. Prior search, for the next revision: docs/results.tex ~11718-11850 (tree-level e+e- -> u u~ g
+      with y_min<c held out of pretraining, add-back fine-tunes: a flat-trained model does not extrapolate into the unseen
+      soft/collinear region, and 5% add-back recovers it 24x). It is not the same question, but it predicts that the HARD
+      parent mispredicts the soft region, so cite it in prior.'
   step_waits: {}
   targets:
   - batch: ltuudd_vob_born
