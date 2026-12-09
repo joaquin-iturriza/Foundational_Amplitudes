@@ -196,6 +196,7 @@ class MmapSource:
         self.osh_eps, self.F = osh_eps, int(F)
         self.logF = None    # (virtual rows,) float32 log of the data factor, set by init_data_recipes_mmap
         self.alp = None     # data.alphas_input: the per-event alpha_s map, set by init_data_recipes_mmap
+        self.key_rows = None   # a seeded train draw: each virtual row's augmentation index (its place in the selection)
 
     def osh_transformed(self, base_rows):
         """sign(o) log1p|o| of the raw off-shellness of `base_rows` (o / eps under dimensionless_inputs), float64"""
@@ -212,7 +213,8 @@ class MmapSource:
         csum = np.cumsum(P)
         total = int(csum[-1]) if len(csum) else 0
         gather = np.repeat(np.asarray(self.evp[r]) - (csum - P), P) + np.arange(total, dtype=np.int64)
-        T = keyed_aug.trafo_components(self.seed, self.seg_uid[seg], r - self.seg_ev0[seg])
+        T = keyed_aug.trafo_components(self.seed, self.seg_uid[seg],
+                                       r - self.seg_ev0[seg] if self.key_rows is None else self.key_rows[vrows])
         ev_of = np.repeat(np.arange(len(r)), P)
         T = [[t[ev_of] for t in row] for row in T]
         mom = keyed_aug.apply_components(T, np.asarray(self.mom[gather])).astype(np.float32)
@@ -546,6 +548,40 @@ def _need(cap_for, names, roles, paths):
     return out
 
 
+def _train_draw(exp, need, full, names):
+    """{name: sorted pool rows} of each train pool a seeded draw (data.train_draw=seed, D907) keeps part of, by the
+    in-memory path's rule (experiment._train_rows); pools read as their first rows are absent"""
+    out = {}
+    for n in names:
+        r = exp._train_rows(full[("train", n)], need[("train", n)])
+        if isinstance(r, np.ndarray):
+            out[n] = r
+    return out
+
+
+def _sel(need, draw, r, n):
+    """The rows the run reads of segment (r, n), counted from the segment's start: a seeded train draw's index array,
+    else a slice of its first need[(r, n)] (a contiguous read)"""
+    return draw[n] if r == "train" and n in draw else slice(0, need[(r, n)])
+
+
+def _ev(ix, base):
+    """Event rows of the base maps of selection ix in a segment starting at base"""
+    return slice(base + ix.start, base + ix.stop) if isinstance(ix, slice) else base + ix
+
+
+def _pt(ix, p0, P):
+    """Particle rows of the base maps of selection ix in a segment of P particles per event starting at p0"""
+    return (slice(p0 + ix.start * P, p0 + ix.stop * P) if isinstance(ix, slice)
+            else (p0 + ix[:, None] * P + np.arange(P)).reshape(-1))
+
+
+def _draw_key(draw, names):
+    """{} without a draw (older keys stay valid), else the hash of every drawn row set"""
+    return {"train_draw": _hash({n: hashlib.sha256(draw[n].tobytes()).hexdigest() for n in names if n in draw})} \
+        if draw else {}
+
+
 def _depth_name(cap_for, roles):
     return "_".join(f"{r}{_cap(cap_for[r]) if _cap(cap_for[r]) is not None else 'all'}" for r in roles)
 
@@ -855,7 +891,7 @@ def _build_features(exp, c, d, meta, fd, fkey_doc, want_offshell):
 TP_FORMAT = 1                  # the format of tp_<tk>/logTP.npy (_build_tp); bump with any change to what it writes
 
 
-def tp_key_doc(exp, names, masks, need):
+def tp_key_doc(exp, names, masks, need, draw=None):
     """What data.target_propagators' factor is computed from (besides the base arrays): the masks (pdg, signed leg
     mask, M²), the widths, the straddle fraction and the train events the straddle is read on"""
     tp = exp._tp_settings()
@@ -871,12 +907,13 @@ def tp_key_doc(exp, names, masks, need):
         "pool_widths": [tp["pool_widths"].get(n, {}) for n in names],
         "straddle": tp["straddle"],
         "train_need": [int(need[("train", n)]) for n in names],
+        **_draw_key(draw, names),
         "masks": [None if m is None else {str(p): [[_key_floats(list(mrow)), _key_floats([mm])[0]] for mrow, mm in lst]
                                           for p, lst in sorted(m.items())} for m in (masks or [None] * len(names))],
     })
 
 
-def _build_tp(exp, c, d, meta, td, tkd, masks, need):
+def _build_tp(exp, c, d, meta, td, tkd, masks, need, draw=None):
     """Write log F of data.target_propagators for every stored event into td (logTP): the propagators straddling their
     pole on the run's train selection (experiment._tp_props), their Breit-Wigner factor per event (_tp_logF)"""
     names = c["names"]
@@ -887,7 +924,7 @@ def _build_tp(exp, c, d, meta, td, tkd, masks, need):
     props = {}
     for i, n in enumerate(names):
         s, k = seg_of[("train", n)], need[("train", n)]
-        pp = np.asarray(mom[s["p0"]:s["p0"] + k * s["P"]]).reshape(k, s["P"], 4).astype(np.float64)
+        pp = np.asarray(mom[_pt(_sel(need, draw or {}, "train", n), s["p0"], s["P"])]).reshape(k, s["P"], 4).astype(np.float64)
         props[n] = exp._tp_props(n, masks[i] if masks else None, pp, tp, len(names))
     for sg in meta["segs"]:
         for i in range(0, sg["n"], BUILD_CHUNK):
@@ -998,23 +1035,21 @@ def init_data_recipes_mmap(exp, c):
     kdoc = base_key_doc(cfg, names, roles, paths)
     kdir = os.path.join(root, _hash(kdoc))
     need = _need(c["cap_for"], names, roles, paths)
-    # shortcut: the cache holds each pool's first rows, so a seeded train draw (data.train_draw=seed, D907) of part of a
-    # pool is implemented on the in-memory path only; extend the gather here when a memmap run needs one
-    full = _need({"train": None}, names, ("train",), paths)
-    assert (str(cfg.data.get("train_draw", "prefix")) != "seed" or cfg.get("seed", None) is None
-            or all(need[("train", n)] == full[("train", n)] for n in names)), (
-        "data.memmap: data.train_draw=seed with data.train_subsample below a pool's size is implemented on the "
-        "in-memory path only: set data.memmap=false, or ++data.train_draw=prefix for the pool's first rows")
-    found = _find_depth(kdir, need)
+    # a seeded train draw (D907) of part of a pool reads rows anywhere in it: the cache holds that pool whole and the
+    # run gathers the drawn rows by index
+    draw = _train_draw(exp, need, _need({"train": None}, names, ("train",), paths), names)
+    depth = {**need, **{("train", n): pool_rows(paths["train"][n]) for n in draw}}
+    exp._train_rows_of = {**getattr(exp, "_train_rows_of", {}), **draw}   # save_predictions maps train pool_row by it
+    found = _find_depth(kdir, depth)
     rebuild = ("PYTHONPATH=. python run.py <this run's overrides> ++data.memmap=true ++data.memmap_prebuild=true "
                "(scripts/job_mmap_prebuild.sh)")
     if found is None:
         if not prebuild:
             raise RuntimeError(f"data.memmap: no cache of this run's pools at {kdir} deep enough for its caps; build "
                                f"it with a CPU prebuild job first: {rebuild}")
-        d = os.path.join(kdir, _depth_name(c["cap_for"], roles))
-        nb = _base_bytes(need, names, roles, paths)[0]
-        meta = _locked_build(d, nb, root, lambda st: _build_base(exp, c, st, need, kdoc))
+        d = os.path.join(kdir, _depth_name({**c["cap_for"], "train": None} if draw else c["cap_for"], roles))
+        nb = _base_bytes(depth, names, roles, paths)[0]
+        meta = _locked_build(d, nb, root, lambda st: _build_base(exp, c, st, depth, kdoc))
         with open(os.path.join(kdir, "key_doc.json"), "w") as f:
             json.dump(kdoc, f, indent=1)
     else:
@@ -1044,22 +1079,22 @@ def init_data_recipes_mmap(exp, c):
     tdir = None
     if tp_on:
         masks = exp._setup_offshell_masks(names, pdgs=exp._tp_settings()["pdgs"]) if exp._tp_settings()["pdgs"] else None
-        tkd = tp_key_doc(exp, names, masks, need)
+        tkd = tp_key_doc(exp, names, masks, need, draw)
         tdir = os.path.join(d, "tp_" + _hash(tkd))
         if not os.path.exists(os.path.join(tdir, "meta.json")):
             if not prebuild:
                 raise RuntimeError(f"data.memmap: the cache {d} has no target_propagators factor for this run "
                                    f"({tdir}); build it with a CPU prebuild job first: {rebuild}")
-            _locked_build(tdir, meta["N"] * 8, root, lambda st: _build_tp(exp, c, d, meta, st, tkd, masks, need))
+            _locked_build(tdir, meta["N"] * 8, root, lambda st: _build_tp(exp, c, d, meta, st, tkd, masks, need, draw))
     if prebuild:
         if c["mom_div"] is None and cfg.get("seed", None) is not None:
             # the GPU run's momentum scale for the seed this prebuild was given (so the run does not hold its GPU
             # for the augmentation passes)
-            mom_stats(d, meta, names, need, int(cfg.seed), bool(cfg.data.get("dimensionless_inputs", False)))
+            mom_stats(d, meta, names, need, int(cfg.seed), bool(cfg.data.get("dimensionless_inputs", False)), draw)
         LOGGER.info(f"data.memmap_prebuild: the cache {d} is ready{f' (derived inputs {fdir})' if fdir else ''}; "
                     f"exiting before the model")
         sys.exit(0)
-    _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir)
+    _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir, draw)
 
 
 def _keep_touching(d):
@@ -1077,7 +1112,7 @@ def _keep_touching(d):
     threading.Thread(target=beat, name="memmap-last-used", daemon=True).start()
 
 
-def mom_stats(d, meta, names, need, seed, dimless):
+def mom_stats(d, meta, names, need, seed, dimless, draw=None):
     """(mom_div, mom_mean, mom_std) of a run's train selection at `seed`: np.std of its momenta as the network reads
     them before the scale, then the mean and std after it, bitwise as the in-memory path reduces them. Kept beside
     the cache in mom_stats/<key>.json (keyed by the selection, the seed and dimensionless_inputs): the prebuild job
@@ -1085,20 +1120,21 @@ def mom_stats(d, meta, names, need, seed, dimless):
     augmentation passes over the train selection, threaded) and leaves it for the next."""
     seg_of = {(s["role"], s["name"]): s for s in meta["segs"]}
     sk = _hash({"seed": int(seed), "dimless": bool(dimless), "need": [need[("train", n)] for n in names],
-                "format": MMAP_VERSION})
+                "format": MMAP_VERSION, **_draw_key(draw, names)})
     sp = os.path.join(d, "mom_stats", sk + ".json")
     if os.path.exists(sp):
         return tuple(json.load(open(sp)))
     mom, rs = _open(d, "mom"), _open(d, "rs")
 
-    def piece(job):
-        s, i, j = job
+    def piece(job):   # events i..j of the selection, keyed by their place in it (as the in-memory path's load)
+        s, ix, i, j = job
         P = s["P"]
-        com = np.asarray(mom[s["p0"] + i * P:s["p0"] + j * P]).reshape(j - i, P, 4)
-        r_ = np.asarray(rs[s["ev0"] + i:s["ev0"] + j]) if dimless else None
+        sub = slice(i, j) if isinstance(ix, slice) else ix[i:j]
+        com = np.asarray(mom[_pt(sub, s["p0"], P)]).reshape(j - i, P, 4)
+        r_ = np.asarray(rs[_ev(sub, s["ev0"])]) if dimless else None
         return keyed_aug.model_momenta(com, seed, s["uid"], i, r_).reshape(-1, 4)
     step_ev = 1 << 16
-    jobs = [(seg_of[("train", n)], i, min(need[("train", n)], i + step_ev))
+    jobs = [(seg_of[("train", n)], _sel(need, draw or {}, "train", n), i, min(need[("train", n)], i + step_ev))
             for n in names for i in range(0, need[("train", n)], step_ev)]
 
     def chunks():               # in order, computed by a few threads ahead (numpy releases the GIL)
@@ -1118,7 +1154,7 @@ def mom_stats(d, meta, names, need, seed, dimless):
     return out
 
 
-def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None):
+def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None, draw=None):
     """Point the experiment at the cache for this run: the selection, the tokens, the statistics (its own, or
     frozen), the per-event arrays in the role's shuffled order, and the batch source."""
     from particle_ids import global_encode, species_pdgs
@@ -1150,8 +1186,9 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None):
     seen = []
     for r in roles:
         for n in names:
-            k = need[(r, n)]
-            u = [p for p, first in seg_of[(r, n)]["pdg_first"] if first < k]
+            k, s, ix = need[(r, n)], seg_of[(r, n)], _sel(need, draw or {}, r, n)
+            u = ([p for p, first in s["pdg_first"] if first < k] if isinstance(ix, slice)
+                 else np.unique(np.asarray(pdg[_pt(ix, s["p0"], s["P"])])).tolist())
             if u:
                 exp.tokenizer.register_and_encode(np.asarray(u, dtype=int))
                 seen += u
@@ -1169,7 +1206,7 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None):
     seed = exp._aug_seed()
     mom_div, mom_mean, mom_std = c["mom_div"], c["mom_mean"], c["mom_std"]
     if mom_div is None:
-        mom_div, mom_mean, mom_std = mom_stats(d, meta, names, need, seed, dimless)
+        mom_div, mom_mean, mom_std = mom_stats(d, meta, names, need, seed, dimless, draw)
     exp.mom_mean, exp.mom_std, exp.mom_div = [mom_mean], [mom_std], float(mom_div)
 
     # ---- dimensionless_inputs: the mass column's statistics over the massive train particles ----
@@ -1186,10 +1223,10 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None):
             n1 = s1 = s2 = 0.0
             for n in names:
                 s = seg_of[("train", n)]
-                k, P = need[("train", n)], s["P"]
-                pg = np.asarray(pdg[s["p0"]:s["p0"] + k * P])
+                k, P, ix = need[("train", n)], s["P"], _sel(need, draw or {}, "train", n)
+                pg = np.asarray(pdg[_pt(ix, s["p0"], P)])
                 t = tok_lut[pidx[n]][np.searchsorted(tok_U, pg)].reshape(k, P)
-                r_ = np.asarray(rs[s["ev0"]:s["ev0"] + k])
+                r_ = np.asarray(rs[_ev(ix, s["ev0"])])
                 v = (raw_lm[t] - np.log10(r_)[:, None])[(raw_lm[t] >= MASS_MASSLESS_LOG10_THR) & (t > 0)]
                 n1 += v.size; s1 += float(v.sum()); s2 += float((v.astype(np.float64) ** 2).sum())
             mu = s1 / n1 if n1 else 0.0
@@ -1206,15 +1243,16 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None):
     for r in roles:
         for n in names:
             s, k = seg_of[(r, n)], need[(r, n)]
-            a = np.asarray(amp[s["ev0"]:s["ev0"] + k], dtype=np.float64).reshape(-1, 1)
+            ev = _ev(_sel(need, draw or {}, r, n), s["ev0"])
+            a = np.asarray(amp[ev], dtype=np.float64).reshape(-1, 1)
             if r != "train":   # the exact float64 truth scored (T/F, as in memory); val/test only (host RAM)
                 exact[(r, n)] = a.reshape(-1).copy()
             if fac_on:
                 lf = np.zeros(k)
                 if phys_on:
-                    lf += np.asarray(logF[s["ev0"]:s["ev0"] + k])
+                    lf += np.asarray(logF[ev])
                 if logTP is not None:
-                    lf += np.asarray(logTP[s["ev0"]:s["ev0"] + k])
+                    lf += np.asarray(logTP[ev])
                 F = np.exp(lf).reshape(a.shape)
                 fac[(r, n)] = F
                 a = a * F
@@ -1237,10 +1275,10 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None):
 
     # ---- per-event arrays in each role's shuffled order (rng seed 42 over train, val, test, as in memory) ----
     rng = np.random.default_rng(seed=42)
-    ev_rows, amps, pids, facs, exs, counts = [], [], [], [], [], {}
+    ev_rows, keys, amps, pids, facs, exs, counts = [], [], [], [], [], [], {}
     exp._role_perm = {}
     for r in roles:
-        rr, aa, pp_, ff = [], [], [], []
+        rr, kk, aa, pp_, ff = [], [], [], [], []
         for n in names:
             i = pidx[n]
             s, k = seg_of[(r, n)], need[(r, n)]
@@ -1249,7 +1287,9 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None):
             tr = trafos_pp[i] if trafos_pp else amp_trafos
             ap, _, _ = preprocess_amplitude(raw.pop((r, n)), trafos=tr, mean=m, std=sd_)
             aa.append(ap)
-            rr.append(s["ev0"] + np.arange(k, dtype=np.int64))
+            ix = _sel(need, draw or {}, r, n)
+            rr.append(s["ev0"] + (np.arange(k, dtype=np.int64) if isinstance(ix, slice) else ix.astype(np.int64)))
+            kk.append(np.arange(k, dtype=np.int64))   # the augmentation's index: the event's place in the selection
             pp_.append(np.full(k, i, dtype=np.int32))
             if fac_on:
                 ff.append(fac.pop((r, n)).reshape(-1))
@@ -1257,6 +1297,7 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None):
         exp._role_perm[r] = perm
         counts[r] = len(perm)
         ev_rows.append(np.concatenate(rr)[perm])
+        keys.append(np.concatenate(kk)[perm])
         amps.append(np.concatenate(aa, axis=0)[perm].astype(np.float32))
         pids.append(np.concatenate(pp_)[perm])
         if fac_on:
@@ -1264,6 +1305,7 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None):
         if r != "train":
             exs.append(np.concatenate([exact.pop((r, n)) for n in names])[perm])
     ev_rows = np.concatenate(ev_rows)
+    keys = np.concatenate(keys) if draw else None   # a prefix's place equals its row in the segment: no array kept
     assert roles[0] == "train", roles   # the exact truth covers the roles after train: indices from counts["train"] on
     exp.all_amp_exact = TailExact(np.concatenate(exs) if exs else np.zeros(0), counts["train"])
     exp.all_amplitudes = np.concatenate(amps, axis=0)
@@ -1277,6 +1319,7 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None):
     osh_stats, eps = None, float(cfg.data.get("dimless_offshell_eps", 1e-6))
     src = MmapSource(d, fdir if fdir is not None else d, meta, ev_rows, seed, mom_div, dimless, tok_U, tok_lut,
                      order_rows, None, eps, F)
+    src.key_rows = keys
     if str(cfg.model.get("input_asym_regular_target", "none")) == "emission" and exp.all_amp_factor is not None:
         src.logF = np.log(exp.all_amp_factor).astype(np.float32)
     if want_offshell:
@@ -1300,8 +1343,8 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None):
         src.alp_scale = float(cfg.data.get("alphas_input_scale", 0.169))
         # every event the run reads needs its own alpha_s (the input the LLM run saw), refused here, not at a later step
         for sg in meta["segs"]:
-            k = need.get((sg["role"], sg["name"]), 0) if sg["name"] in pidx else 0
-            assert not np.isnan(src.alp[sg["ev0"]:sg["ev0"] + k]).any(), \
+            ix = _sel(need, draw or {}, sg["role"], sg["name"]) if (sg["role"], sg["name"]) in need else slice(0, 0)
+            assert not np.isnan(src.alp[_ev(ix, sg["ev0"])]).any(), \
                 f"data.alphas_input: events without a per-event alpha_s in {sg['role']}/{sg['name']}"
         F += 1
         LOGGER.info(f"alphas_input ON (memmap): (ln alpha_s + {src.alp_shift}) / {src.alp_scale} as order column {F - 1}")
@@ -1319,6 +1362,14 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None):
         maps = {a_: _open(d, a_) for a_ in ("mom", "pdg", "rs", "evp")}
         for sg in meta["segs"]:
             k, P = need[(sg["role"], sg["name"])], sg["P"]
+            ix = _sel(need, draw or {}, sg["role"], sg["name"])
+            if not isinstance(ix, slice):   # a draw spread over the pool: only the drawn rows' pages, in chunks
+                for j in range(0, len(ix), 1 << 16):
+                    sub = ix[j:j + (1 << 16)]
+                    for a_, rows in (("mom", _pt(sub, sg["p0"], P)), ("pdg", _pt(sub, sg["p0"], P)),
+                                     ("rs", _ev(sub, sg["ev0"])), ("evp", _ev(sub, sg["ev0"]))):
+                        np.asarray(maps[a_][rows]).sum()
+                continue
             for a_, (lo, hi) in (("mom", (sg["p0"], sg["p0"] + k * P)), ("pdg", (sg["p0"], sg["p0"] + k * P)),
                                  ("rs", (sg["ev0"], sg["ev0"] + k)), ("evp", (sg["ev0"], sg["ev0"] + k))):
                 step = max(1, (64 << 20) // maps[a_][:1].nbytes) if maps[a_].shape[0] else 1

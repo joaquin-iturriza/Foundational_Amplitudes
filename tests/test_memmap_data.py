@@ -365,6 +365,26 @@ def section2_end_to_end(sweep_config, n_procs, out):
         _compare(A, B, f"seed {seed}: in memory vs memmap")
         snaps[seed] = (A, B)
     assert snaps[42][1]["mmap_dir"] == snaps[43][1]["mmap_dir"], "two seeds must open one cache"
+    # a seeded train draw (data.train_draw=seed, D907) of part of each train pool: the memmap run gathers the drawn
+    # rows from a cache holding the train pools whole, and matches the in-memory draw seed by seed
+    drawn = ["++data.train_subsample=1000", "++data.eval_subsample=200", "++data.train_draw=seed"]
+    A3 = _build(sweep_config, n_procs, os.path.join(out, "off_prefix"), drawn[:2] + ["++data.train_draw=prefix", "seed=42"])
+    B3 = _build(sweep_config, n_procs, os.path.join(out, "on_prefix"), on + drawn[:2] + ["++data.train_draw=prefix", "seed=42"])
+    _compare(A3, B3, "first rows (train_draw=prefix): in memory vs memmap")
+    try:
+        _build(sweep_config, n_procs, os.path.join(out, "prebuild_drawn"), on + drawn + ["seed=42", "++data.memmap_prebuild=true"])
+    except SystemExit as e:
+        assert e.code in (0, None), e.code
+    dr = {}
+    for seed in (42, 43):
+        A2 = _build(sweep_config, n_procs, os.path.join(out, f"off_drawn{seed}"), drawn + [f"seed={seed}"])
+        B2 = _build(sweep_config, n_procs, os.path.join(out, f"on_drawn{seed}"), on + drawn + [f"seed={seed}"])
+        _compare(A2, B2, f"seeded draw, seed {seed}: in memory vs memmap")
+        dr[seed] = B2
+    nt = dr[42]["_role_counts"][0]
+    assert np.array_equal(dr[42]["exact_val_test"], dr[43]["exact_val_test"]), "seeded draw: val/test differ across seeds"
+    assert not np.array_equal(np.sort(dr[42]["all_amplitudes"][:nt], axis=None), np.sort(dr[43]["all_amplitudes"][:nt], axis=None)), \
+        "seeded draw: seeds 42 and 43 train on the same events"
     _stubbed_train_pools(sweep_config, n_procs, out, on, snaps[42][1])
     assert not np.array_equal(snaps[42][0]["particles_flat"], snaps[43][0]["particles_flat"]), \
         "seeds 42 and 43 drew the same augmentation"
