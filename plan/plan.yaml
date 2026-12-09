@@ -100515,10 +100515,10 @@ entries:
       - 'F_g worse only where held-out levels sit outside the trained span: the catalogue-coverage reading holds'
       - 'F_g worse broadly or where levels are inside the span: the target itself is at fault'
   step_waits:
-    '1': '2026-12-09: resume after the figures are relayed; the design is this owner''s next work'
+    '1': the step-2 pair's held-out read (whether the level test is still needed); held by D912 "1. Not yet" until then
     '2': FA-ccin2p3-6ca79273 FA-ccin2p3-e544e900
   step_waits_at:
-    '1': '2026-12-08T17:04:04+00:00'
+    '1': '2026-12-09T00:06:12+00:00'
     '2': '2026-12-08T22:35:17+00:00'
   handoff:
     state: 'Step 2 (D915; plan text says D914, wrong number): design passed on its third version (`python3 tools/plan.py show
