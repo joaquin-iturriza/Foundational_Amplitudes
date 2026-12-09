@@ -76088,6 +76088,13 @@ entries:
     answers_after: '2026-12-08T06:28:48+00:00'
     covers:
     - loop_transfer_uudd
+  - said_at: '2026-12-09T12:22:44.868000+00:00'
+    text: 8. There is no reason to rerun the old runs just to shuffle the data, they are their own shuffle, please think about
+      what you are asking
+    decision: D921
+    answers_after: '2026-12-09T03:55:38+00:00'
+    covers:
+    - loop_transfer_uudd
   decisions:
   - D628
   - D736
@@ -76102,6 +76109,7 @@ entries:
   - D841
   - D844
   - D886
+  - D921
   next:
     31: 'Step 33 (D844 ''why nothing transfers''): which part of the one-loop e+e- -> d d~ g pool gives the u u~ -> d d~ g
       gain at D_train 10^2.5 that the one-loop 2->2 pools do not: retrain the L22ddg parent with its e+e- -> d d~ g train
@@ -76743,8 +76751,10 @@ entries:
       controls keeps their rows'
     prior: 'D907: ''Okay, then change that, from now on seeds define the shuffle too.''; D844: ''We need to understand why
       nothing is transfering here in this example''; finding 2026-12-09 (step 33 design)'
-    blocks_steps: &id001
+    blocks_steps:
     - 31
+    answered_at: '2026-12-09T12:22:44.868000+00:00'
+    decision: D921
   owner:
     agent: ab68a50c2c1e856f8
     state: stopped
@@ -85614,16 +85624,6 @@ entries:
       - 'hard-only at the 2->2 parents'' level and the random 30000 at L22ddg''s: the soft/collinear 2->3 events carry the
         transfer (coverage the 2->2 pools cannot give)'
       - 'both subsets at the 2->2 level: 30000 rows too few to give the gain; region unresolved, size question to Joaquin'
-  ask: 'Scope: the step-33 u u~ -> d d~ g fine-tunes (hard and random e+e- -> d d~ g pool-cut parents, 30 runs) pass ++data.train_draw=prefix,
-    keeping the first rows of the pool so they see the same training events as their pre-D907 controls; your 2026-12-08 rule
-    says seeds define the shuffle. Keep prefix for this comparison, or run them on seeded draws with their controls rerun
-    the same way?'
-  waiting_since: '2026-12-09T03:55:38+00:00'
-  searched: 'CLAUDE.md and site decisions: D907 sets the rule from now on; none says whether a comparison against pre-D907
-    controls keeps their rows'
-  ask_prior: 'D907: ''Okay, then change that, from now on seeds define the shuffle too.''; D844: ''We need to understand why
-    nothing is transfering here in this example''; finding 2026-12-09 (step 33 design)'
-  blocks_steps: *id001
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
@@ -86093,7 +86093,7 @@ entries:
     prior: 'D887 ''redone, use lloca''s best lr at the same size'' (no cost named); finding 2026-12-09 (the large-width test
       run: fits 16.3 GB, trains, speed unreadable on Jean Zay)'
     blocks: the 12 large-width pretrainings and their zero-shot reads
-    blocks_steps: &id002
+    blocks_steps: &id001
     - 8
   owner:
     agent: a3484fd6d5b52334e
@@ -89725,7 +89725,7 @@ entries:
   ask_prior: 'D887 ''redone, use lloca''s best lr at the same size'' (no cost named); finding 2026-12-09 (the large-width
     test run: fits 16.3 GB, trains, speed unreadable on Jean Zay)'
   blocks: the 12 large-width pretrainings and their zero-shot reads
-  blocks_steps: *id002
+  blocks_steps: *id001
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
