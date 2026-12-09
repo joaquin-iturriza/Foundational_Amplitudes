@@ -732,7 +732,14 @@ def mixed_generation(paths, z_max=5.0, n_bins=10, any_version=False):
             if mg.is_kit(name):
                 continue   # a KIT pool is a slice of KIT's fixed HDF5 file, no generator; with __hard its roles mix bulk and hard rows in different shares by design
             try:
-                sha = (json.load(open(pth + ".recipe.json")).get("provenance") or {}).get("pipeline_sha256")
+                side = json.load(open(pth + ".recipe.json"))
+                src = (side.get("derived_from") or {}).get("subset_of")
+                if role == "train" and src and os.path.exists(os.path.join(os.path.dirname(pth), src)):
+                    # a tools/subset_pool.py pool cuts phase space by design, which shifts its labels: its source
+                    # pool is the one compared (step 33's y >= 0.05 cut read z = -8 against val, CC 66391505)
+                    pth = os.path.join(os.path.dirname(pth), src)
+                    side = json.load(open(pth + ".recipe.json"))
+                sha = (side.get("provenance") or {}).get("pipeline_sha256")
             except (OSError, ValueError):
                 continue
             if sha:

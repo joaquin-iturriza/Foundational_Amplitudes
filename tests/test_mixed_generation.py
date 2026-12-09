@@ -41,5 +41,19 @@ def test_mixed_generation():
         assert abs(r["p"]["val"]["z"]) < 5, r
 
 
+def test_subset_pool_compares_its_source():
+    """A tools/subset_pool.py train pool (derived_from.subset_of) is shifted by its phase-space cut by design: its
+    source is compared instead (step 33, CC 66391505: the y >= 0.05 subset read z = -8 against val)."""
+    with tempfile.TemporaryDirectory() as d:
+        src = _pool(d, "src", "a" * 64, 20000, 0.0, 1)
+        sub = _pool(d, "sub", "a" * 64, 20000, -0.3, 5)       # the cut's label shift
+        json.dump({"provenance": {"pipeline_sha256": "a" * 64}, "derived_from": {"subset_of": "src.npy"}},
+                  open(sub + ".recipe.json", "w"))
+        val = _pool(d, "val", "b" * 64, 5000, 0.0, 3)
+        assert datagen.mixed_generation({"train": {"p": sub}, "val": {"p": val}}) == {}
+        json.dump({"provenance": {"pipeline_sha256": "a" * 64}}, open(sub + ".recipe.json", "w"))
+        assert set(datagen.mixed_generation({"train": {"p": sub}, "val": {"p": val}})) == {"p"}   # without: flagged
+
+
 if __name__ == "__main__":
-    test_mixed_generation(); print("ok")
+    test_mixed_generation(); test_subset_pool_compares_its_source(); print("ok")
