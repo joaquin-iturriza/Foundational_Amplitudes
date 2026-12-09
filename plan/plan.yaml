@@ -101428,3 +101428,16 @@ entries:
       set per 7889f96ed; 2.47 GiB, manifest $SCRATCH/zz_cc_disk/deleted_fg_feat.tsv; /sps/lpnhe free 86275 -> 88802 MB). Running:
       fg_levels.py fetch on the fixed code (slurm 66391363); read it with ''python analysis/fg_preproc/fg_levels.py fetch''
       then commit data/fg_levels.json. Step 2 waits on the Scope ask only.'
+  - at: '2026-12-09T12:32:11+00:00'
+    text: 'D919 extension of F_g (commits 6d5b3b0e9, 4df9f6666): loop-induced from unitary-gauge one-loop diagrams as effective
+      vertices with (16 pi^2)^-2, Z''/2HDM couplings from their UFO cards (tools/target_fg_ufo.json; the rule reproduces the
+      module''s SM table on 41/48 sm vertices, the 7 others CKM off-diagonal at CKM=1 and the WWZA normalisation), each process''s
+      generator card (v4 top 172.5, massless b, heavy variants); an F_g run refuses an undefined process. Check data/fg_ext30.json
+      (fg_levels.py ext30, 5000 events each; find_pool found no train pools on CC, so val pools, same distribution): 30/30
+      defined, finite, 0 keep F_R. Median T_g: gluon-initiated loop-induced 4.75 to 11.79 (gg->aag 11.79, gg->zz 10.62, gg->aa
+      9.71; T_R -3.73 to 2.92), quark/lepton-initiated loop-induced 3.60 to 4.61 (hg -0.70), held-out gg->ZH 6.54 and 7.50
+      (T_R -3.63, -2.18); Z'' 1.21 to 2.09 with spread (q84-q16)/2 down from 2.1-2.45 to 0.39-1.21 (Y1 resonance), 2HDM -1.53
+      to -0.47, spreads unchanged except h2h3g 1.32 -> 1.56. Other training processes'' T_g medians before the extension:
+      2-98% -4.70 to 6.89, max 11.87. The gg loop-induced sit ~6 above the quark-initiated ones: eq. 6 averages the diagrams
+      where eq. 5 sums them (the note''s ''two branches'' issue, not taken). Launch smoke FA-ccin2p3-ae425e96 (11 processes
+      incl. v4_gg_hh_loop, v4_zp_ee_mumu, v4_thdm_uux_h2h3g): SMOKE_EXIT 0, offshell masks 11/11, fwd/bwd and sigma stage.'
