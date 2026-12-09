@@ -23,6 +23,7 @@ Parents and fine-tunes see only bulk_train rows of any two-loop file.
     python sweep/gen_ho2.py u2         # writes only the scrU2 configs, from the scratch cells' configs
     python sweep/gen_ho2.py ftu2       # writes only the g g -> t t~ fine-tune configs on V2/B - U2 (step 16)
     python sweep/gen_ho2.py ftu2p43    # those of the tree arm from the seed-43 tree parent (step 20, D896)
+    python sweep/gen_ho2.py ftu2srch   # the D920 searches of the tree and tree+1L+2L arms on V2/B - U2 (step 34)
 """
 import os
 import zlib
@@ -228,6 +229,17 @@ def ft_u2_p43_cells():
               f"ho2_ftTU2_ggtt_n{D} from the seed-43 tree parent ho2_pre_T_s43")
 
 
+def ft_u2_search_cells():
+    """Step 34 (D920 'Search then'): the tree and tree + 1L + 2L arms on V2/B - U2 searched like the scratch arm
+    (scrU2): the step-16 config as is (its search space, trials, DyHPO seed, steps and parent), only the name changed,
+    since step 22 ran it as single runs at the V2/B best trial and holds runs/ho2_<arm>U2_ggtt_n<D>/trial_004x."""
+    for D in TARGETS["ggtt"][2]:
+        for arm in ("ftT", "ftTLL"):   # D920: the tree parent and the tree + 1L + 2L parent only (D922: one pretraining)
+            src = f"ho2_{arm}U2_ggtt_n{D}"
+            write(f"ho2_{arm}U2srch_ggtt_n{D}", load(src), f"kit_twoloop_data {arm}U2srch on kit_ho_gg_tt__vb2 - U2, "
+                  f"D = {D}: the {src} search (D920)")
+
+
 def ft_batch_cells():
     """Tree-parent u u~ g g fine-tune searched again at D = 3162 and 10000 with the batch choices cut to the two
     smallest (seed_read.py @97f7c7398: its first search never tried B_min there; plan kit_twoloop_data, Joaquin
@@ -255,6 +267,9 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[1:] == ["ftu2p43"]:
         ft_u2_p43_cells()
+        sys.exit()
+    if sys.argv[1:] == ["ftu2srch"]:
+        ft_u2_search_cells()
         sys.exit()
     if sys.argv[1:] == ["ftu2"]:
         ft_u2_cells()
