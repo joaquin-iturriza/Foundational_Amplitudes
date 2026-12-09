@@ -55,3 +55,26 @@ if __name__ == "__main__":
     test_skip_parses_both_formats()
     test_partial_allotment()
     print("OK")
+
+
+def test_part_splits_disjoint():
+    """--part I/N: N calls submit disjoint runs that together are the whole arm."""
+    import io, contextlib
+    C = [{"study": "two-loop", "rerun": True, "seeds": [("", 42), ("", 43), ("", 44)], "site": "jeanzay", "sweep": f"sw{i}",
+          "trial": f"runs/sw{i}/trial_0000", "B2": 8, "h_kept": 0.1, "h_B2": 0.1, "w_kept": 0.1, "w_B2": 0.1}
+         for i in range(3)]
+    old = sfb.cells, sys.argv
+    sfb.cells = lambda: C
+    try:
+        got = []
+        for i in range(2):
+            sys.argv = ["x", "--arm", "K", "--study", "two-loop", "--work", "w", "--dry-run", "--part", f"{i}/2",
+                        "jeanzay:%d" % (5 - i)]
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                sfb.main()
+            got.append([l for l in out.getvalue().splitlines() if "site submit" in l])
+        assert len(got[0]) == 5 and len(got[1]) == 4
+        assert not set(got[0]) & set(got[1])
+    finally:
+        sfb.cells, sys.argv = old

@@ -24,6 +24,7 @@ own trials, V100 as the hours (work_hours), printed beside as the batch's wall-t
     python sweep/submit_fixed_batch.py --arm F|K|M --study S [--move jeanzay:ccin2p3] --copies     # what moved runs read
     python sweep/submit_fixed_batch.py --arm F|K|M --study S --work <grep> ... [--move SRC:DST] site:N ... [--dry-run] [--skip <an earlier output>]
 site:N submits at most N of the site's runs (a capped queue); the rest go by the same call again with --skip <its output>.
+--part I/N: only every N-th run from the I-th (0-based), so N calls submit side by side, disjoint.
 --scratch-runs SITE: that site's runs write their run dir under $SCRATCH with a symlink in runs/ (FA_RUNS_ON_SCRATCH).
 """
 import json
@@ -274,6 +275,9 @@ def main():
     scratch_sites = {a[i + 1] for i, x in enumerate(a) if x == "--scratch-runs"}
     done = skipped(open(a[a.index("--skip") + 1]).read()) if "--skip" in a else set()
     todo = [j for j in jobs(which, arm) if f"{j[0]['sweep']} {arm} {j[1]}s{j[2]}" not in done]
+    if "--part" in a:   # --part I/N: every N-th run from the I-th, so N submitters run side by side (16 s per submit)
+        i, n = map(int, a[a.index("--part") + 1].split("/"))
+        todo = todo[i::n]
     assert WORK_FILES, "the wall-time target is the runs' work time: pass --work <each site's 'Finished training' grep>"
     need = Counter(x for c, _, _ in todo for x in sites_of(c, mv))   # runs each site may take
     # a capped site (CC: 100 jobs per user) takes part of its runs; the rest go by a later call with --skip
