@@ -86100,9 +86100,9 @@ entries:
     - 8
   owner:
     agent: a3484fd6d5b52334e
-    state: working
+    state: stopped
     since: '2026-12-08T14:03:40+00:00'
-    state_at: '2026-12-09T12:37:20.234000+00:00'
+    state_at: '2026-12-09T12:40:11.052000+00:00'
     context: 252738
     context_at: '2026-12-09T12:38:00+00:00'
   findings:
