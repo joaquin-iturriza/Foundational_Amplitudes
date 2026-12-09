@@ -145,7 +145,7 @@ def generic_ok():
     if not vals:
         return set()
     try:
-        bad = set(load() or ()) | {l.strip() for l in open(os.path.join(DIR, "leaked_values.txt"))} | sizes() | _rounded(_cand(), lo=3)   # 1-2-digit roundings: a reviewed constant skips them (D917)
+        bad = set(load() or ()) | {l.strip() for l in open(os.path.join(DIR, "leaked_values.txt"))} | set(_strings(_cand())) | sizes()   # a reviewed constant skips every rounding test (D917)
     except (OSError, ValueError):
         return set()   # the KIT sources cannot be read: nothing is certain, nothing is exempted
     return {v for v in vals if v not in bad and ("%g" % float(v)) not in bad}

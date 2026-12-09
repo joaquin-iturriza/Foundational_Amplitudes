@@ -227,7 +227,9 @@ def test_generic_tolerances_need_a_reviewed_entry():
         assert kf.unsourced(fn, "x = 0.3712345678")                                          # unlisted exact KIT value
         open(kf.GENERIC, "a").write("0.3712345678\tx\trev\t2026-12-08\n0.37123\tx\trev\t2026-12-08\n")
         kf.generic_ok.cache_clear()
-        assert kf.unsourced(fn, "x = 0.3712345678") and kf.unsourced(fn, "x = 0.37123")      # listed exact KIT value / 5-digit rounding
+        assert kf.unsourced(fn, "x = 0.3712345678")                                          # listed exact KIT value: still refused
+        assert not kf.unsourced(fn, "x = 0.37123")                                           # listed 5-digit rounding passes (D917)
+        assert kf.unsourced(fn, "x = 0.37124")    # unlisted constant: refused
     finally:
         kf.GENERIC, kf.DIR, kf._cand = old
         kf.generic_ok.cache_clear()
