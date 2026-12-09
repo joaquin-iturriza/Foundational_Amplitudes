@@ -1,0 +1,24 @@
+"""scratch_read.batch_cells drops the seed-43-parent runs (D922) and keys cells without a parent flag."""
+import json, os, sys, tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "analysis", "kit_twoloop"))
+import scratch_read  # noqa: E402
+
+
+def test_batch_cells_drops_p43():
+    with tempfile.TemporaryDirectory() as d:
+        rows = [("ho2_ftT_ggtt_n100__trial_3_rerunkbs43", 1.0), ("ho2_ftT_ggtt_n100__trial_3_rerunkbp43s43", 9.0),
+                ("ho2_scr_ggtt_n100__trial_1_rerunfbs44", 2.0)]
+        with open(os.path.join(d, "a.jsonl"), "w") as f:
+            for name, v in rows:
+                f.write("X " + json.dumps({"dir": name, "med_abs_ln": v, "truth_kind": "exact"}) + "\n")
+        old, scratch_read.OUT = scratch_read.OUT, d
+        try:
+            B = scratch_read.batch_cells()
+        finally:
+            scratch_read.OUT = old
+    assert B == {("K", "ggtt", "ftT", 100): {43: 1.0}, ("F", "ggtt", "scr", 100): {44: 2.0}}
+
+
+if __name__ == "__main__":
+    test_batch_cells_drops_p43(); print("ok")
