@@ -100343,11 +100343,15 @@ entries:
   notes_ref: null
   match: FA-*-fgpre*
   evidence:
-    runs: []
-    commit: 75ef7a274
+    runs:
+    - FA-ccin2p3-4d3f50c3
+    - FA-ccin2p3-7c232d78
+    commit: cb0cdca28
     paths:
     - analysis/fg_preproc/chunks/
     - analysis/fg_preproc/data/
+    - analysis/fg_preproc/data/fg_fallback.json
+    - analysis/fg_preproc/fg_levels.py
     - analysis/fg_preproc/fg_v4_check.py
     - analysis/fg_preproc/figs/tg_family_levels.png
     - analysis/fg_preproc/figs/tg_interference.png
@@ -100359,6 +100363,7 @@ entries:
     - analysis/fg_preproc/tg_read.py
     - data_mmap.py
     - tests/test_target_fg_switch.py
+    - tools/target_fg.py
   dead_ends: []
   asks:
   - ask: 'Scope: judge Suprio''s F_g against F_R as a feature (CLAUDE.md feature rule): same model and catalog_daniel split,
