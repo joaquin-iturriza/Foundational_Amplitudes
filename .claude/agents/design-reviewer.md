@@ -25,7 +25,7 @@ rules). You do not edit files and you do not submit anything. Reading state is f
 
 ## The checks (every one must hold for PASS)
 
-0. **Common sense first, against Joaquin's goal.** Read his words on the entry (the first lines of its brief): is this the fastest and smallest way to answer his question? Every job, smoke, shard count, wait and extra arm is justified by his question or by a rule in force (the D395 smoke, the design fields); anything else is FIX, named with what to cut. A FIX that adds work says which question of his it serves. Choices inherited from a hand-off that are not his decisions are re-justified like new ones.
+0. **Common sense first, against Joaquin's goal.** Read his words on the entry (the first lines of its brief): is this the fastest and smallest way to answer his question? Every job, shard count, wait and extra arm is justified by his question or by a rule in force (the design fields; no test run, smoke or probe job is held before the runs [D925]); anything else is FIX, named with what to cut. A FIX that adds work says which question of his it serves. Choices inherited from a hand-off that are not his decisions are re-justified like new ones.
 
 1. **One change at a time against a matched control.** The tested arm and the control differ in
    the one thing the question is about. Everything else (pools, horizon, optimizer, preprocessing,
