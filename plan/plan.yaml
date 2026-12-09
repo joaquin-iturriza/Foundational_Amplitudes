@@ -101606,6 +101606,16 @@ entries:
       at 812eebde6: loop-induced median level under F_g, gluon-initiated (8, eq. 6) 8.78 against quark/lepton-initiated (8)
       3.97, gap 4.8 (not ~6); under F_R -1.66 and -2.06.'
     sent: 2026-12-09T17:07
+  - at: '2026-12-09T21:32:02+00:00'
+    text: '2026-12-09 ~19:00: first pair try broke on Jean Zay, no training ran. F_R FA-jeanzay-7e603f54 (slurm 1571316, gpu_p13,
+      4 CPUs): OUT_OF_MEMORY after 49 min, oom_kill at amplitude preprocessing (sacct; log ends SEED_FAILED); 4 CPUs on gpu_p13
+      give 16 GB host RAM, while site pick had reported ''63-102 fit 64G/4cpu'' on jeanzay/v100 (its JZ memory model is wrong
+      for gpu_p13). F_g FA-jeanzay-6fb3d203 (slurm 1571358): RuntimeError data_mmap.py:1085, the JZ cache fec6993b50a78cdd8b31c256/trainall_val200_test200
+      has no derived inputs feat_87dc156aec83d1dc7c9cf2fb (the F_g prebuild had run on CC only). Fix: F_g prebuild on JZ FA-jeanzay-b8fad37c
+      (slurm 1587410, the failed run''s own config.yaml, --time 02:00:00); both arms resubmitted with --cpus-per-task=16 (64
+      GB on gpu_p13), same chunks and code (tools/target_fg.py, data_mmap.py, experiment.py unchanged since 4df9f6666): F_R
+      FA-jeanzay-520f6398 (slurm 1587592), F_g FA-jeanzay-d12f6c21 (slurm 1587600, afterok:1587410). SLURM start estimate
+      12-11 ~11:46.'
   ask: 'Permission classifier refusal: adding one line to .claude/md_allowlist.txt so a new LaTeX file may be created. Your
     request for a note explaining our changes to Suprio''s preprocessing needs that new file, backups/suprio_requests/2026-12-09_fg_our_changes.tex
     (gitignored), to compile the PDF; the repository''s guard refuses any new .tex whose path is not on that list, and the
