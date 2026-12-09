@@ -146,14 +146,29 @@ def live_text():
     if r.returncode:
         return None
     out = []
-    for j in r.stdout.split():
+    ids = r.stdout.split()
+    recs = {}
+    if len(ids) > 50:   # one scontrol call for a long queue: one per job took past the CPU job's limit (~4000 jobs, 2026-12-09)
         try:
-            r = subprocess.run(["scontrol", "show", "job", "-o", j], capture_output=True, text=True, timeout=60)
+            r = subprocess.run(["scontrol", "show", "job", "-o"], capture_output=True, text=True, timeout=300)
         except Exception:
             return None
-        if r.returncode:       # a job that ended since squeue leaves no record and names no dir
-            continue
-        info = r.stdout
+        if r.returncode:
+            return None
+        recs = {m.group(1): ln for ln in r.stdout.splitlines() for m in [re.match(r"JobId=(\S+)", ln)] if m}
+    for j in ids:
+        if recs:
+            if j not in recs:  # ended since squeue
+                continue
+            info = recs[j]
+        else:
+            try:
+                r = subprocess.run(["scontrol", "show", "job", "-o", j], capture_output=True, text=True, timeout=60)
+            except Exception:
+                return None
+            if r.returncode:       # a job that ended since squeue leaves no record and names no dir
+                continue
+            info = r.stdout
         out.append(info)
         m = re.search(r"StdOut=(\S+)", info)
         try:

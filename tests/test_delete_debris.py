@@ -338,3 +338,17 @@ def test_listed_mmap_feature_set_only():
         _run(s, p, b, "--classes", "mmap_listed", "--list", lst, "--expect-gib", "mmap_listed=1")
         assert not os.path.exists(os.path.join(c, "feat_old"))
         assert os.path.exists(os.path.join(c, "feat_new")) and os.path.exists(os.path.join(c, "base"))
+
+
+def test_live_text_long_queue_one_scontrol_call(tmp_path, monkeypatch):
+    """over 50 queued jobs: one 'scontrol show job -o' read for all, each job's record kept by its JobId"""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("dd", TOOL); dd = importlib.util.module_from_spec(spec); spec.loader.exec_module(dd)
+    b = tmp_path / "bin"; b.mkdir()
+    (b / "squeue").write_text("#!/bin/sh\nseq 1 60\n")
+    (b / "scontrol").write_text("#!/bin/sh\n[ -n \"$4\" ] && exit 9\necho 'JobId=7 Command=run_trial_7_named StdOut=/nonexistent'\necho 'JobId=999 Command=other StdOut=/nonexistent'\n")
+    for f in b.iterdir():
+        f.chmod(0o755)
+    monkeypatch.setenv("PATH", str(b) + os.pathsep + os.environ["PATH"])
+    txt = dd.live_text()
+    assert "run_trial_7_named" in txt and "other" not in txt
