@@ -101383,6 +101383,23 @@ entries:
     sources: 0.12 <- measured seed spread of catalog_v4 runs (docs/results.tex shared.v4.all_no_b.all.spread claims); 0.06
       <- that spread halved, m scaling as sqrt(MSE), an estimate; 16770 steps <- D915 'quick, very quick' with trial_1333's
       curve
+    fix_at: '2026-12-09T12:32:57+00:00'
+    fix: 'Checks 3 and 4 (seeds against spread; outcome thresholds): the per-probe band 0.06 is the MEDIAN of the seed-to-seed
+      noise converted from MSE by an unchecked sqrt estimate, so about half of the probes exceed it on noise alone and the
+      yes/no split (above-band probes are the d_g>0 ones; inside-span probes within the band) is decided by noise, biased
+      toward ''no''. The noise of the exact measure is on disk and needs no estimate: per-probe saved predictions of the catalog_v4
+      seed pairs analysis/catalog_v3/data/short_reads/v4_dimensionless_muon{,_seed2,_seed3}/H*/*.npz (t, q) give |log10(m_seed_a/m_seed_b)|
+      with m = med|q-t| over 701 probes: median 0.05, 84th percentile 0.13, 90th 0.16, 95th 0.20 (reviewer''s quick read,
+      all three pairs agree). Fix: compute that distribution with a committed tool (e.g. a mode of fg_levels.py or tg_read.py
+      on those npz, numbers into analysis/fg_preproc/data), take the per-probe band from its upper quantile (state which,
+      about 0.16-0.20, source those runs) instead of 0.06, judge groups (inside-span, outside-span, loop-induced, Z'', 2HDM,
+      trained) by the group median of signed log10(m_g/m_R) against the same group statistic on the seed pairs, and say what
+      ''rising with d_g'' means as a number (e.g. rank correlation of log10(m_g/m_R) with d_g, against the correlation the
+      seed-pair null gives). No extra runs or seeds (one pretraining per arm stands, D922). The rest holds: one change (data.target_physics_fg
+      on every process) against an identical F_R run (chunks fgpre_v4_R/g differ only in that flag), HETEROSC, lr by the stated
+      D686/D687 law on both arms, read path shown by FA-ccin2p3-7c232d78, the extension (loop-induced effective vertex, UFO
+      couplings, per-process card) stated against Suprio''s note with known issues 1-3 left out for a stated reason and issue
+      4 taken as the note''s own section-3 rule, about 4.5 GPU-h.'
   targets:
   - batch: fgpre_prebuild_Fg
     wall_h: 2.3
