@@ -186,13 +186,18 @@ def arm_hours(c, arm, work=False):
 
 
 def moves(a):
-    """--move SRC:DST (repeatable): the cells whose kept trial lives on SRC run on DST, after `site copy` of what
-    --copies lists (their trial dirs and parents; pools by the recipes)."""
-    return dict(a[i + 1].split(":") for i, x in enumerate(a) if x == "--move")
+    """--move SRC:DST[,DST2...] (repeatable): the cells whose kept trial lives on SRC run on the DSTs (SRC may be one
+    of them), after `site copy` of what --copies lists (their trial dirs and parents; pools by the recipes)."""
+    return {k: v.split(",") for k, v in (a[i + 1].split(":") for i, x in enumerate(a) if x == "--move")}
+
+
+def sites_of(c, mv):
+    """the sites a cell's runs may go to, in order: its move's DSTs, else its home site"""
+    return mv.get(c["site"], [c["site"]])
 
 
 def where(c, mv):
-    return mv.get(c["site"], c["site"])
+    return sites_of(c, mv)[0]
 
 
 def parent(c):
@@ -226,11 +231,11 @@ def main():
     mv = moves(a)
     if "--copies" in a:   # what the moved runs of --arm read from their home site
         arm = a[a.index("--arm") + 1]
-        C = [c for c in cells() if which in (None, c["study"]) and in_arm(c, arm) and where(c, mv) != c["site"]]
+        C = [c for c in cells() if which in (None, c["study"]) and in_arm(c, arm) and sites_of(c, mv) != [c["site"]]]
         for src in sorted({c["site"] for c in C}):
             S = [c for c in C if c["site"] == src]
-            print(src, mv[src], "trials:", " ".join(sorted({c["trial"] for c in S})))
-            print(src, mv[src], "parents:", " ".join(sorted({parent(c) for c in S if parent(c)} |
+            print(src, ",".join(mv[src]), "trials:", " ".join(sorted({c["trial"] for c in S})))
+            print(src, ",".join(mv[src]), "parents:", " ".join(sorted({parent(c) for c in S if parent(c)} |
                                                            ({P43.split("/models")[0]} if any(p for c in S for p, _ in c["seeds"]) else set()))))
         return
     if "--list" in a:
@@ -268,19 +273,19 @@ def main():
     done = skipped(open(a[a.index("--skip") + 1]).read()) if "--skip" in a else set()
     todo = [j for j in jobs(which, arm) if f"{j[0]['sweep']} {arm} {j[1]}s{j[2]}" not in done]
     assert WORK_FILES, "the wall-time target is the runs' work time: pass --work <each site's 'Finished training' grep>"
-    need = Counter(where(c, mv) for c, _, _ in todo)
+    need = Counter(x for c, _, _ in todo for x in sites_of(c, mv))   # runs each site may take
     # a capped site (CC: 100 jobs per user) takes part of its runs; the rest go by a later call with --skip
-    assert all(slots[s] <= n for s, n in need.items()) and set(slots) <= set(need), \
+    assert all(slots[s] <= need[s] for s in slots) and sum(slots.values()) <= len(todo), \
         f"allotment {dict(slots)} exceeds the runs' sites {dict(need)} (home site, or --move SRC:DST after site copy)"
     for c, p, s in todo:
-        if slots[where(c, mv)] <= 0:
+        site = next((x for x in sites_of(c, mv) if slots[x] > 0), None)
+        if site is None:
             continue
-        slots[where(c, mv)] -= 1
+        slots[site] -= 1
         h, w = arm_hours(c, arm), arm_hours(c, arm, True)
         assert w, f"{c['sweep']}: no work time in the --work files (its searches' 'Finished training' lines)"
         what = {"F": "kept trial at the fixed batch (D904)", "K": "kept trial as run, per-run training draw (D908)",
                 "M": "kept trial, checkpoint on the mu MSE (D913)"}[arm]
-        site = where(c, mv)
         args = ["site", "submit", site, "FA", "scripts/job_rerun_trial.sh", "--no-sync", "--allow-dirty",
                 "--allow-stale", "--item", "kit_twoloop_data",
                 "--note", f"{c['sweep']} arm {arm}: {what}, {p}s{s}",

@@ -32,6 +32,15 @@ def test_partial_allotment(capsys=None):
         sys.argv = ["x", "--arm", "K", "--study", "two-loop", "--work", "w", "--dry-run", "ccin2p3:5"]
         with pytest.raises(AssertionError):
             sfb.main()
+        # moved runs spread over several sites by their allotment
+        sys.argv = ["x", "--arm", "K", "--study", "two-loop", "--work", "w", "--dry-run", "--move",
+                    "ccin2p3:lxplus,jeanzay", "lxplus:1", "jeanzay:3"]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            sfb.main()
+        o = out.getvalue()
+        assert o.count("site submit lxplus") == 1 and o.count("site submit jeanzay") == 3 and "ccin2p3" not in o
+        assert o.count("--allow-jeanzay") == 3
     finally:
         sfb.cells, sys.argv = old
         sfb.WORK_FILES.clear()
