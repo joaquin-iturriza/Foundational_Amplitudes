@@ -76757,9 +76757,9 @@ entries:
     decision: D921
   owner:
     agent: ab68a50c2c1e856f8
-    state: stopped
+    state: working
     since: '2026-12-09T00:35:37.659000+00:00'
-    state_at: '2026-12-09T07:42:12.649000+00:00'
+    state_at: '2026-12-09T12:26:31.910000+00:00'
     context: 168814
     context_at: '2026-12-09T01:48:00+00:00'
   designs:
@@ -86097,9 +86097,9 @@ entries:
     - 8
   owner:
     agent: a3484fd6d5b52334e
-    state: stopped
+    state: working
     since: '2026-12-08T14:03:40+00:00'
-    state_at: '2026-12-09T00:16:20.686000+00:00'
+    state_at: '2026-12-09T12:26:22.881000+00:00'
     context: 230547
     context_at: '2026-12-09T00:18:20+00:00'
   findings:
@@ -92007,9 +92007,9 @@ entries:
       - 'cost above the 30 GPU-h line with no decision covering it: confirm with Joaquin with the per-setting cost'
   owner:
     agent: a21af3d9d9817db00
-    state: working
+    state: stopped
     since: '2026-12-08T16:21:35.378000+00:00'
-    state_at: '2026-12-09T12:18:37.222000+00:00'
+    state_at: '2026-12-09T12:21:49.594000+00:00'
     context: 271397
     context_at: '2026-12-09T12:26:47+00:00'
   designs:
@@ -96461,7 +96461,7 @@ entries:
     agent: aa2f28008115aef71
     state: working
     since: '2026-12-09T07:28:00.754000+00:00'
-    state_at: '2026-12-09T07:51:10.751000+00:00'
+    state_at: '2026-12-09T12:26:29.149000+00:00'
     context: 111741
     context_at: '2026-12-09T07:50:40+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
