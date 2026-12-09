@@ -93910,6 +93910,40 @@ entries:
       where it is defined, beside the pretraining count over the same probes. Everything else in the design holds: the single
       CPU job that re-reads compute''s stored lists, chance overlap, outcome thresholds with sources, controls and the prior-work
       search.'
+  - at: '2026-12-09T12:12:04+00:00'
+    question: 'D918 (Joaquin 2026-12-09, ''4. Yes'' to: may the answer per held-out process be the set of pretraining processes
+      within the measure''s spread of the closest, with the copy test asking whether the prediction''s set and the truth''s
+      set overlap?): per held-out group and network, (a) does the zero-shot prediction''s set of nearly-closest pretraining
+      processes overlap the truth''s set more often than chance (D877''s two matches as sets), and (b) the copy outcome with
+      the set in place of the single closest, against a false-copy null.'
+    prior: As the design of 2026-12-09 (results.tex l.20532-20912; steps 3 and 9 single-closest counts QN 184/166/18, PID
+      172/180/16 reweighted, plain 181/171/16 and 177/168/23; truth's closest resolved 77/368; steps 4-7 dead ends; step 8
+      beta 0.70; D877, D890, D918; nothing else on sets).
+    measure: 'Code mimic_measure.py @c7ee13cea (SETS_SRC, near_set, null_copy, sets_of, chance_overlap, sets_read). One CC
+      CPU job (site_python, read-only, after site sync) on the stored plain and reweighted compute outputs ($SCRATCH mimic_measure{,_rw}_<G>.json:
+      ''true'', ''true_replicate'', rec[arm][''cand'']): S_true, S_pred = near_set (candidates within compute''s spread sigma
+      of the closest finite D2; undefined sigma -> None); overlap; outcome = step 9''s outcome() without the single-closest
+      gate; null_copy = the truth''s R2 as a stand-in prediction copies when noise D2(R1,R2) - min_P D2(R2, P_B) > sigma_true,
+      None (counted apart) when the noise is inf (edge bin one half fills, 52 of 736 records), sigma undefined or no finite
+      candidate; chance overlap per group from the other probes'' truth sets (expected count, binomial spread). Readout per
+      tag, group (6 + all), network: outcome counts, overlap against chance, null_defined, null_copy and pretraining-like
+      over the same null-defined probes, set sizes, replicate-inside-set counts. First figure: overlap share against chance
+      and outcome shares beside the null share, both networks in one figure.'
+    check: 'Single closest resolved on only 77/368 (step 9); gap below spread on 257/368 (reviewer, fetched scalars), so sets
+      hold several processes there, calibrated by chance level and null. Tests: test_sets_of, test_near_set, test_chance_overlap,
+      test_null_copy (inf noise -> None); 7 pass.'
+    fixed: 'Everything of compute''s two runs: 1032 candidates, probe reads QN and PID trial_1333 seed 42 test split, splits
+      E/R1/R2, NBIN 20, NMIN 10, three observables, D2, sigma; plain and reweighted as run.'
+    control: Chance overlap within each group; false-copy null (truth's second half); replicate inside the set; plain against
+      reweighted, same rule; single-closest counts of steps 3 and 9 beside.
+    seeds: Network seed 42 (fixed reads, D641/D727); no subsampling.
+    outcome: 'Per group and network, plain and reweighted side by side. (a) yes: overlap count above its chance expectation
+      by more than the binomial spread; no: within it. (b) a group copies when, over its probes with a defined null, its closer-to-a-pretraining-process
+      count exceeds both its closer-to-own-truth count and its null-copy count; otherwise not a copier. Set sizes and replicate-inside-set
+      counts as the measure''s own check.'
+    sources: 'sigma <- compute''s measured half-to-half spread (D877); set rule and overlap <- D918; chance level and binomial
+      spread <- the measured within-group overlap rate; null-copy rate <- the measured truth-half null; budget: one CPU job,
+      0 GPU-h'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
