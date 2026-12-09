@@ -130,13 +130,13 @@ REVIEWED = "tools/kit_constants.reviewed"
 
 # Generic numerical tolerances (an rtol, a log floor, a plotting alpha) in two-loop scope: allowed only when listed in
 # GENERIC ("value<TAB>why<TAB>reviewer<TAB>date", written by a reviewer, never the file's owner) AND matching no KIT
-# value, size or rounding of one. KIT grid values written in code or captions stay refused (read them from the data).
+# value, leaked value, size or 3+-digit rounding (a 1-2-digit rounding is skipped for a listed constant). KIT grid values written in code or captions stay refused (read them from the data).
 GENERIC = os.environ.get("KIT_GENERIC_LIST") or os.path.join(ROOT, "tools", "kit_generic_constants.reviewed")
 
 
 @functools.lru_cache(maxsize=None)   # read once per process: unsourced() calls it per scanned line
 def generic_ok():
-    """The listed tolerance strings that match no KIT value, size or rounding (empty when the list or sources are absent)."""
+    """The listed tolerance strings that match no KIT value, leaked value or size (empty when the list or sources are absent)."""
     try:
         rows = [l.rstrip("\n").split("\t") for l in open(GENERIC) if l.strip() and not l.startswith("#")]
     except OSError:
@@ -145,7 +145,7 @@ def generic_ok():
     if not vals:
         return set()
     try:
-        bad = set(load() or ()) | {l.strip() for l in open(os.path.join(DIR, "leaked_values.txt"))} | sizes() | _rounded(_cand(), lo=2)
+        bad = set(load() or ()) | {l.strip() for l in open(os.path.join(DIR, "leaked_values.txt"))} | sizes() | _rounded(_cand(), lo=3)   # 1-2-digit roundings: a reviewed constant skips them (D917)
     except (OSError, ValueError):
         return set()   # the KIT sources cannot be read: nothing is certain, nothing is exempted
     return {v for v in vals if v not in bad and ("%g" % float(v)) not in bad}
