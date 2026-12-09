@@ -89343,6 +89343,7 @@ entries:
   step_waits:
     '8': FA-ccin2p3-a74f53c1 FA-ccin2p3-7f8f1b0d FA-ccin2p3-ad538b04 FA-ccin2p3-140fbec9
     '11': FA-ccin2p3-a74f53c1 FA-ccin2p3-7f8f1b0d FA-ccin2p3-ad538b04 FA-ccin2p3-140fbec9
+    '9': 'step 8 (the four pretrainings: JZ needed only if CC cannot run them)'
   handoff:
     state: '2026-12-05 ~17:15 (owner afedac6cf12512c3f, closing near the context limit). Step 11 (D834): catalog_v4 seed-42
       part complete for both embeddings (reads FA-jeanzay-99dbad58 QN, FA-jeanzay-8bfd7298 pID, HD5 re-reads FA-jeanzay-ec2fb3fb
@@ -89517,7 +89518,7 @@ entries:
     at: '2026-12-09T12:28:34+00:00'
   step_waits_at:
     '7': '2026-12-03T04:34:34+00:00'
-    '9': '2026-12-06T20:16:12+00:00'
+    '9': '2026-12-09T21:28:21+00:00'
     '8': '2026-12-09T21:27:26+00:00'
     '10': '2026-12-06T21:22:51+00:00'
     '11': '2026-12-09T21:27:34+00:00'
