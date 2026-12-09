@@ -100984,9 +100984,9 @@ entries:
     at: '2026-12-08T21:43:08+00:00'
   owner:
     agent: ad39390e696551cd9
-    state: working
+    state: closed
     since: '2026-12-09T12:04:55+00:00'
-    state_at: '2026-12-09T12:04:55+00:00'
+    state_at: '2026-12-09T12:36:27+00:00'
     context: 266486
     context_at: '2026-12-09T12:28:38+00:00'
   setup:
