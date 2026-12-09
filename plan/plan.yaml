@@ -101527,6 +101527,12 @@ entries:
     units: null
     start: '2026-12-09T16:03:54+00:00'
     at: '2026-12-09T16:03:54+00:00'
+  - batch: fgpre_v4_pair_r2
+    wall_h: 2.8
+    jobs: 2
+    units: null
+    start: '2026-12-09T21:30:38+00:00'
+    at: '2026-12-09T21:30:38+00:00'
   findings:
   - at: '2026-12-09T00:03:03+00:00'
     text: 'catalog_daniel recheck after 75ea3509b (tg_read.py fetch --procs all, CPU job ccj_b4cb8eed7b1c at 78a78fd84): data/tg_all.json
