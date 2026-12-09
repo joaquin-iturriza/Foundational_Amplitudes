@@ -93964,8 +93964,6 @@ entries:
     '6': detach mimic_step6cov_check (CC CPU job 66212238, code 6cbba6bd7; 66212029 at 78a21139b predates the repo review's
       coverage fix)
     '7': detach mimic_step7_bins (CC CPU jobs 66212854 nbin 5, 66212857 nbin 10, 66212859 nbin 20 per-observable; code e9fd71110)
-    '3': detached watcher sets_read (reads CC CPU job ccj_507c52ec9fbd, 66430453, via mimic_measure.py sets; its DONE/FAIL
-      event resumes this owner)
     '8': 'main session: resume this owner for stage B after relaying the stage A and step 9 hand-back'
   targets:
   - batch: smoke
@@ -94999,7 +94997,6 @@ entries:
     '5': '2026-12-07T20:42:07+00:00'
     '6': '2026-12-07T21:31:51+00:00'
     '7': '2026-12-07T21:54:19+00:00'
-    '3': '2026-12-09T12:18:51+00:00'
     '8': '2026-12-08T16:37:45+00:00'
   links:
   - decision: D716
