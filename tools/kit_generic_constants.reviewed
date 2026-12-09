@@ -14,3 +14,8 @@
 1.05	axis padding factor (layout)	u2ft-hard-fig-reviewer	2026-12-09
 1.15	axis padding factor (layout)	u2ft-hard-fig-reviewer	2026-12-09
 1.25	axis padding factor (layout)	u2ft-hard-fig-reviewer	2026-12-09
+1e-5	rtol of the row-match check of ratio vs truth (seed_read.py:675, tolerance)	kit-guard-reviewer-2	2026-12-09
+1e-12	plot floor of a squared error on a log axis and its caption count (seed_read.py:766,777,793, plotting floor); also synthetic rtol perturbation (test_kit_twoloop_u2.py:125,129)	kit-guard-reviewer-2	2026-12-09
+1e-9	match tolerance named in a test docstring (test_kit_twoloop_u2.py:107, tolerance)	kit-guard-reviewer-2	2026-12-09
+1e-6	float32-scale synthetic perturbation and its message (test_kit_twoloop_u2.py:108,130,138, synthetic test value)	kit-guard-reviewer-2	2026-12-09
+0.1	synthetic med_abs_ln filler in a test record (test_kit_twoloop_u2.py:125, synthetic)	kit-guard-reviewer-2	2026-12-09
