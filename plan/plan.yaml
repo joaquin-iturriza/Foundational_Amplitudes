@@ -96574,8 +96574,8 @@ entries:
     state: working
     since: '2026-12-09T07:28:00.754000+00:00'
     state_at: '2026-12-09T12:37:43.522000+00:00'
-    context: 195270
-    context_at: '2026-12-09T12:41:00+00:00'
+    context: 250191
+    context_at: '2026-12-09T12:56:04+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
 - id: loop_r
   title: An R-like target for one-loop amplitudes
