@@ -85697,11 +85697,12 @@ entries:
   - D887
   - D927
   next:
-    8: 'Step 6 redone at the large width (D887): 4 cells x seeds 42/43/44 on lgatr_slim_large (D869), lr 0.003649139 fixed
-      (LLoCa''s best at the same size: trial 1262 of cov_v4_long_hpo8_cc_68224), batch 8192, T 134156 (sweep/sweep_config_catcase_<cell>_large.yaml,
-      gen_catalog_case.py --large). Order: design review, the 300-step GPU smoke (catcase_large_smoke.txt), wall target from
-      its s/iter, GPU-h ask to Joaquin if above 100, then the 12 runs (job_seed_batch.sh), then zero-shot reads (step 11).
-      The small-width search (catcase_*_fullT) is superseded.'
+    8: 'Step 6 redone at the large width (D887, D924), one pretraining per cell (D922: ''we pretrain once and that''s it'';
+      seeds 43/44 withdrawn): 4 cells, seed 42, lgatr_slim_large (D869), lr 0.003649139 (LLoCa''s best at the same size: trial
+      1262 of cov_v4_long_hpo8_cc_68224), batch 8192, T 134156; runs FA-ccin2p3-a74f53c1 (v4 QN), -7f8f1b0d (v4 PDG ids),
+      -ad538b04 (Daniel QN), -140fbec9 (Daniel PDG ids), configs sweep/sweep_config_catcase_<cell>_large.yaml + seed_chunks/catcase_<cell>_large_s42.txt
+      @6e91b90c2; wall target 31 h each; read the step time from their first hours, the sigma-stage evaluation when the first
+      ends; then the zero-shot reads (step 11).'
     9: 'Jean Zay memmap throughput for the catcase trials: at 40G (11 CPUs) FA-jeanzay-d961a4b6 stalled 18-41 min every 3rd
       validation interval (0.41 s/step, sstat MaxRSS 40.05 of 41.25 GB, 94.9 GB read/h); find the cause (page-cache eviction
       of the 15 GB cache vs the memory request) with one CPU-side read of a Jean Zay job''s memory and reads, fix it in drive.py
@@ -89325,7 +89326,8 @@ entries:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
       if:
-      - 'catalog_v4 clearly better (G > bar) on every extrapolation type: YES, switch'
+      - 'catalog_v4 clearly better (interval widened by the measured seed spread excludes 0) on every extrapolation type:
+        YES, switch'
       - 'clearly worse on any type or level on all: NO'
     9:
       feeds: where the step-6 pretrainings (lr search, seeds 43/44) can run within their wall limits
