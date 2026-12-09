@@ -84951,6 +84951,16 @@ entries:
       On their end: mask audit (1/1), transfer_read collect LTR_JOB=0 (tags *_rerunddghard<s>, *_rerunddgrand<s>), uuddg_read.py
       read and regions, parent curves (uuddg_zeroshot.py parent runs/ltu_pre_vb_L22ddg{hard,rand}/trial_0000), SUBSET_PASS
       from FA-jeanzay-775ce14e''s log, then the outcome per the 00:08 design.'
+  - at: '2026-12-09T01:16:02+00:00'
+    text: '2026-12-09 (owner ab68a50c2c1e856f8): step 33 build FA-jeanzay-775ce14e failed its audit gate: both subset pools
+      ''no alphas sidecar'' (log AUDIT lines; rows 30000 each, nonfinite 0). Cause: tools/subset_pool.py cut .born.npy but
+      not the source''s .alphas.npy. Fixed 70fca6873 (cut_sidecars, tests/test_subset_pool.py::test_cut_sidecars). Dead JZ
+      chain (2 checks, 2 parents, 30 fine-tunes) scancelled. site pick: Jean Zay AVOID (maintenance 2026-12-09 12:00), parents
+      allotted to CC (~57 h). Resubmitted on CC @7889f96ed (contains the fix; only job_rerun_trial.sh''s opt-in FA_RUNS_ON_SCRATCH
+      differs from trunk): build FA-ccin2p3-203a6375, CPU checks -ae4e1faa/-fa955a01, parents -447d0090 (hard) / -4ea0714a
+      (rand), --time 08:00, target 5 h. Five control trial dirs copied JZ->CC. Fine-tunes not out yet: pick allotted them
+      to Jean Zay, which cannot chain afterok on CC jobs; they go out by site pick when the parents end (scratchpad submit_ft33_cc.sh,
+      the original args incl. ++data.train_draw=prefix pending Joaquin''s D907 answer).'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
