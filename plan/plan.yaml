@@ -100736,11 +100736,10 @@ entries:
       - 'F_g worse broadly or where levels are inside the span: the target itself is at fault'
   step_waits:
     '1': the step-2 pair's held-out read (whether the level test is still needed); held by D912 "1. Not yet" until then
-    '2': Joaquin's answer to the open Scope ask on the 28 training and 2 probe processes F_g cannot build; and the F_g feature
-      rebuild FA-ccin2p3-4d3f50c3
+    '2': Joaquin's answer to the open Scope ask (F_g fallback on 28 training processes and 2 probes)
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
-    '2': '2026-12-09T00:57:07+00:00'
+    '2': '2026-12-09T01:03:19+00:00'
   handoff:
     state: 'Step 2 (D915; plan text says D914, wrong number): design passed on its third version (`python3 tools/plan.py show
       fg_preproc`); its check field still says levels come from fg_v4_check.json: stale wording, the measure field supersedes
