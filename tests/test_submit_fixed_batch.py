@@ -78,3 +78,20 @@ def test_part_splits_disjoint():
         assert not set(got[0]) & set(got[1])
     finally:
         sfb.cells, sys.argv = old
+
+
+def test_missing_reads_ls_errors():
+    """missing(): the globs ls cannot access are the absent inputs (the 2026-12-09 Jean Zay parent gap)"""
+    import types
+    c = {"trial": "runs/sw/trial_0001", "sweep": "x"}
+    old = sfb.subprocess.run, sfb.parent
+    sfb.parent = lambda c: "runs/ltu_pre_maitre_TL3/trial_0000"
+    sfb.subprocess.run = lambda *a, **k: types.SimpleNamespace(stdout=(
+        "ls: cannot access 'runs/ltu_pre_maitre_TL3/trial_0000/models/model_run0_best.pt*': No such file or directory\n"))
+    try:
+        paths = sfb.inputs(c, "")
+        assert paths == ["runs/sw/trial_0001/config.yaml", "runs/ltu_pre_maitre_TL3/trial_0000/models/model_run0_best.pt*"]
+        assert sfb.missing("jeanzay", paths) == [paths[1]]
+        assert sfb.inputs(c, "p43")[1].startswith("runs/ho2_pre_T_s43/")
+    finally:
+        sfb.subprocess.run, sfb.parent = old

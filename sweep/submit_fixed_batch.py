@@ -209,6 +209,20 @@ def parent(c):
     return m.group(1) if m else None
 
 
+def inputs(c, p):
+    """the files a run reads from its site's checkout: the kept trial's config and its parent's model"""
+    par = P43.split("/models")[0] if p else parent(c)
+    return [f"{c['trial']}/config.yaml"] + ([f"{par}/models/model_run0_best.pt*"] if par else [])
+
+
+def missing(site, paths):
+    """the paths (globs) absent on the site, read in one login-node ls (2026-12-09: three one-loop parents present only
+    on CC failed nine Jean Zay runs at init, as --copies lists only moved cells' parents)"""
+    out = subprocess.run(["site", "run", site, "FA", "--", "ls -1d " + " ".join(sorted(paths)) + " >/dev/null"],
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300).stdout
+    return sorted(set(re.findall(r"cannot access '([^']+)'", out)))
+
+
 def jobs(which, arm):
     for c in cells():
         if in_arm(c, arm) and c["study"] == which:
@@ -283,6 +297,10 @@ def main():
     # a capped site (CC: 100 jobs per user) takes part of its runs; the rest go by a later call with --skip
     assert all(slots[s] <= need[s] for s in slots) and sum(slots.values()) <= len(todo), \
         f"allotment {dict(slots)} exceeds the runs' sites {dict(need)} (home site, or --move SRC:DST after site copy)"
+    if not dry:   # every run's trial config and parent on each site it may go to, before any submit
+        for site in slots:
+            gone = missing(site, {x for c, p, _ in todo if site in sites_of(c, mv) for x in inputs(c, p)})
+            assert not gone, f"{site} lacks {gone}: site copy them first"
     for c, p, s in todo:
         site = next((x for x in sites_of(c, mv) if slots[x] > 0), None)
         if site is None:
