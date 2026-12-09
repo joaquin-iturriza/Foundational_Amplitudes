@@ -41400,9 +41400,9 @@ entries:
     - 6
   owner:
     agent: a2fd8b4c29e244af0
-    state: stopped
+    state: working
     since: '2026-12-08T13:34:27+00:00'
-    state_at: '2026-12-09T12:07:58.937000+00:00'
+    state_at: '2026-12-09T12:28:19.395000+00:00'
     context: 255498
     context_at: '2026-12-09T12:18:40+00:00'
   step_waits:
@@ -76757,9 +76757,9 @@ entries:
     decision: D921
   owner:
     agent: ab68a50c2c1e856f8
-    state: working
+    state: stopped
     since: '2026-12-09T00:35:37.659000+00:00'
-    state_at: '2026-12-09T12:26:31.910000+00:00'
+    state_at: '2026-12-09T12:28:40.547000+00:00'
     context: 188109
     context_at: '2026-12-09T12:28:24+00:00'
   designs:
