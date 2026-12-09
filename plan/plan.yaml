@@ -85703,10 +85703,10 @@ entries:
       -ad538b04 (Daniel QN), -140fbec9 (Daniel PDG ids), configs sweep/sweep_config_catcase_<cell>_large.yaml + seed_chunks/catcase_<cell>_large_s42.txt
       @6e91b90c2; wall target 31 h each; read the step time from their first hours, the sigma-stage evaluation when the first
       ends; then the zero-shot reads (step 11).'
-    9: 'Jean Zay memmap throughput for the catcase trials: at 40G (11 CPUs) FA-jeanzay-d961a4b6 stalled 18-41 min every 3rd
-      validation interval (0.41 s/step, sstat MaxRSS 40.05 of 41.25 GB, 94.9 GB read/h); find the cause (page-cache eviction
-      of the 15 GB cache vs the memory request) with one CPU-side read of a Jean Zay job''s memory and reads, fix it in drive.py
-      or sites, then put jeanzay back in the driver''s --sites'
+    9: 'Jean Zay memmap throughput for the catcase runs: small width at 40G (11 CPUs) FA-jeanzay-d961a4b6 stalled (0.41-0.85
+      s/step); the large-width smoke FA-jeanzay-75b1b5c5 ran 11.4 s/step (A100); find the cause (page-cache eviction of the
+      cache vs the memory request, Lustre reads) with one CPU-side read of a Jean Zay job''s memory and reads, fix it in sites
+      or the data path, then allow jeanzay for the catcase runs'
     11: 'Interpolation against extrapolation, pIDs against quantum numbers (Joaquin 2026-12-05: ''It would be nice to have
       a comparison for interpolation and the possible interpolations with pids and QN''): from step 6''s zero-shot reads of
       the four cells (seeds 42-44), per probe median |log(|M|^2_pred/|M|^2_true)| sorted by what each embedding can read (analysis/catalog_case/embed_reach.py
@@ -89330,11 +89330,10 @@ entries:
         YES, switch'
       - 'clearly worse on any type or level on all: NO'
     9:
-      feeds: where the step-6 pretrainings (lr search, seeds 43/44) can run within their wall limits
+      feeds: where the catcase pretrainings and their reads can run within their wall limits
       if:
-      - 'a larger memory request or node-local cache brings JZ to <0.15 s/step: jeanzay back in --sites for the guided trials
-        and seeds 43/44'
-      - 'no fix holds: the step-6 runs stay on CC and lxplus, with the wall time recomputed from CC''s 0.138 s/step'
+      - 'a fix brings JZ to the CC step rate: jeanzay allowed for catcase runs and reads'
+      - 'no fix holds: catcase runs stay on CC and lxplus'
     11:
       feeds: 'D364/D629: whether quantum numbers interpolate where pIDs cannot, and how both embeddings compare on interpolation
         vs extrapolation on each catalogue'
@@ -89343,8 +89342,6 @@ entries:
         to read them'
       - 'not allowed: the figure carries interpolation (both) and extrapolation per arm only'
   step_waits:
-    '9': 2026-12-13 (Jean Zay out of the catcase searches; revisit node-local staging of the memmap cache only if Jean Zay
-      is needed again)
     '11': 'steps 8/10 (detach catcase_lr_fullT_drive24 on CC): each cell''s best seed-42 trial, then seeds 43/44 and their
       zero-shot reads (catcase_read); interp_read.py then reruns on all 12 reads (site run --job writes $SCRATCH/interp_read.json;
       bring home, commit, --redraw)'
