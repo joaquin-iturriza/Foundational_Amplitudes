@@ -94985,6 +94985,15 @@ entries:
       inf-noise null undefined), code 57c435e4a synced to CC; one CC CPU read job ccj_507c52ec9fbd (66430453) of the stored
       plain and reweighted compute outputs, read by ''mimic_measure.py sets'' (data/mimic_sets.json). Six group jobs not needed:
       compute stored every candidate''s D2 (reviewer agreed).'
+  - at: '2026-12-09T12:20:48+00:00'
+    text: '2026-12-09: D918 sets read (ccj_507c52ec9fbd, data/mimic_sets.json, sets_read @3de57673a; fig mimic_share_sets).
+      Sets are small: median 2 (truth) and 3 (prediction) pretraining processes. Overlap of prediction and truth sets, reweighted:
+      QN 301/368 against chance 14.8 +- 3.5, PID 303 against 14.8 +- 3.5; above chance in every group; lowest one loop (QN
+      4/22 vs 0.3, PID 6/22 vs 0.6). Copy outcome with the set (reweighted, closer to own truth / not resolved / closer to
+      a pretraining process): QN 184/84/100, PID 172/78/118 (plain QN 181/86/101, PID 177/72/119); single-closest step 9 had
+      18 and 16 pretraining-like. False-copy null 12 of 342 defined. Copier groups (pretraining-like > truth-like and > null
+      over null-defined probes): one loop only, QN 9 vs 2 truth-like (null 1, of 12), PID 10 vs 2; every other group not a
+      copier. Replicate''s closest inside its set: truth 250/368, prediction 249 (QN) / 260 (PID).'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
