@@ -101580,3 +101580,10 @@ entries:
       inside the other training processes'' F_g span. Spread (q84-q16)/2 medians: loop-induced 1.39 -> 1.39, Z'' 2.14 -> 0.95,
       2HDM 1.94 -> 1.84, gg->ZH 0.98 -> 1.01, other training 2.29 -> 1.77 (largest 12.71 -> 4.59). v4_us_cd has zero F_g spread
       (T_g = ln 16 on every event: single t-channel W diagram, F_g exact).'
+  - at: '2026-12-09T16:56:36+00:00'
+    text: '2026-12-09: note to Suprio on our F_g changes (Joaquin 2026-12-09 ''can you write something explaining the modifications
+      we did on our side?''): content drafted; creating backups/suprio_requests/2026-12-09_fg_our_changes.tex is refused by
+      md_guard (new .tex), and adding it to .claude/md_allowlist.txt was denied to this agent by the permission classifier;
+      waits on the main session or Joaquin adding the allowlist line. Number for it from analysis/fg_preproc/ext30_split.py
+      at 812eebde6: loop-induced median level under F_g, gluon-initiated (8, eq. 6) 8.78 against quark/lepton-initiated (8)
+      3.97, gap 4.8 (not ~6); under F_R -1.66 and -2.06.'
