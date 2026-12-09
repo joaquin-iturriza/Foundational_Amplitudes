@@ -1180,7 +1180,27 @@ def sets_read(a):
                 "rep_true_in": sum(r["rep_true_in"] is True for r in R),
                 "rep_pred_in": sum(r["rep_pred_in"] is True for r in R)} for g, R in rows.items()}
     print(json.dumps(out, indent=1))
+    sp = sets_spec(S)
+    spp = os.path.join(HERE, "figs", "mimic_share_sets.spec.json")
+    json.dump(sp, open(spp, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), spp], check=True)
     return out, S
+
+
+def sets_spec(S):
+    """D918's copy outcome per group in mimic_share_both's layout (both networks, plain and reweighted bars), the
+    outcome read with the set in place of the single closest (sets_of)"""
+    sp = share_both_spec()
+    recs = []
+    for i, arm in enumerate(ARMS):
+        for k, tag in enumerate(("", "_rw")):
+            ds = {g: json.load(open(os.path.join(HERE, "data", f"mimic_measure{tag}_{g}.json"))) for g in GROUP_LABEL}
+            rows = [[sets_of(v, S[f"{tag}:{g}"][n], arm)["outcome"] for n, v in ds[g]["probes"].items()
+                     if "error" not in v and n in S[f"{tag}:{g}"]] for g in GROUP_LABEL]
+            rows.append([o for r in rows for o in r])
+            recs += [{"arm": o, "group": j, "y": r.count(o) / len(r), "set": k, "panel": i}
+                     for j, r in enumerate(rows) for o in ("truth", "undecided", "pretraining")]
+    return dict(sp, records=recs, out="analysis/extrap_explain/figs/mimic_share_sets")
 
 
 def fetch(a):
