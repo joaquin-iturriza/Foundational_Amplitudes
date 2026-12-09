@@ -82992,12 +82992,9 @@ entries:
       collinear region, pool subset; site decisions D844, D884-D886, D895-D897, D907; the y_min add-back study (~11718-11850)
       is now cited.'
   step_waits:
-    '31': 'step 33''s 30 fine-tunes, afterok on the hard/rand parents (chain intermediates recorded --intermediate): FA-jeanzay-c11a9c76
-      FA-jeanzay-543e2d8d FA-jeanzay-481e56ec FA-jeanzay-5726ebbe FA-jeanzay-20572aed FA-jeanzay-b3beeae2 FA-jeanzay-bca2cdcf
-      FA-jeanzay-5b8c2b86 FA-jeanzay-9128cbf6 FA-jeanzay-88ffdea7 FA-jeanzay-a0a0962d FA-jeanzay-f9b67c35 FA-jeanzay-975e7092
-      FA-jeanzay-136a6efb FA-jeanzay-f0d7e97d FA-jeanzay-a9b1598b FA-jeanzay-074d8e21 FA-jeanzay-98776cab FA-jeanzay-c1c89df1
-      FA-jeanzay-d0d71f1d FA-jeanzay-d2590b74 FA-jeanzay-24ecfa02 FA-jeanzay-61519b07 FA-jeanzay-034b36f9 FA-jeanzay-86569fc6
-      FA-jeanzay-1c5ae023 FA-jeanzay-91a140f6 FA-jeanzay-4fa6339c FA-jeanzay-d2d2c627 FA-jeanzay-91b50168'
+    '31': 'step 33''s two parents on CC (FA-ccin2p3-447d0090 L22ddghard, FA-ccin2p3-4ea0714a L22ddgrand; afterok on build
+      FA-ccin2p3-203a6375 and CPU checks), then the 30 fine-tunes (scratchpad submit_ft33_cc.sh, placed by site pick when
+      the parents end: pick allotted them to Jean Zay at 2026-12-09, which cannot chain on CC jobs)'
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -85030,7 +85027,7 @@ entries:
     '30': '2026-12-08T05:29:01+00:00'
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
-    '31': '2026-12-09T00:38:41+00:00'
+    '31': '2026-12-09T01:14:38+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
