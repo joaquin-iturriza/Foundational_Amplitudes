@@ -352,8 +352,8 @@ def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None, list
             rerun = not pred and os.path.dirname(os.path.dirname(p)) == os.path.join(os.environ["PROJECT_DIR"], "runs") \
                 and "_rerun" in os.path.basename(p)      # a failed rerun dir runs/<sweep>/<trial>_rerun*
             assert partial or os.path.dirname(p) != os.path.join(os.environ["PROJECT_DIR"], "runs"), rel
-            if partial:
-                assert os.path.dirname(p) == os.path.join(os.environ["PROJECT_DIR"], "runs"), rel
+            if partial:   # a killed run under runs/, or a rerun the quota cut mid-training (its best.pt is partial)
+                assert os.path.dirname(p) == os.path.join(os.environ["PROJECT_DIR"], "runs") or rerun, rel
                 run = os.path.basename(p)
             if rerun:
                 run = os.path.basename(p)

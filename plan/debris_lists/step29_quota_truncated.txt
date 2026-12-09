@@ -1,0 +1,16 @@
+# step 32 (2026-12-09): two-loop K reruns the Jean Zay WORK quota cut mid-training at ~05:30 (Errno 122 on train_steps.tmp.npz; sacct COMPLETED because the eval then read the partial best model); deleted so the redo reruns them whole
+!runs/ho2_scrU2_uugg_n10000/trial_0007_rerunkbs42
+!runs/ho2_scrU2_uugg_n10000/trial_0007_rerunkbs43
+!runs/ho2_scrU2_uugg_n10000/trial_0007_rerunkbs44
+!runs/ho2_scrU2_uugg_n3162/trial_0129_rerunkbs42
+!runs/ho2_scrU2_uugg_n3162/trial_0129_rerunkbs43
+!runs/ho2_scrU2_uugg_n3162/trial_0129_rerunkbs44
+!runs/ho2_scrU2_uugg_n90000/trial_0032_rerunkbs42
+!runs/ho2_scrU2_uugg_n90000/trial_0032_rerunkbs43
+!runs/ho2_scrU2_uugg_n90000/trial_0032_rerunkbs44
+!runs/ho2_scr_gghh_n100/trial_0041_rerunkbs42
+!runs/ho2_scr_gghh_n100/trial_0041_rerunkbs43
+!runs/ho2_scr_gghh_n100/trial_0041_rerunkbs44
+!runs/ho2_scr_gghh_n1000/trial_0133_rerunkbs42
+!runs/ho2_scr_gghh_n1000/trial_0133_rerunkbs43
+!runs/ho2_scr_gghh_n1000_perm/trial_0069_rerunkbs42

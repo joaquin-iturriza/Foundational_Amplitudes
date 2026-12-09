@@ -295,6 +295,21 @@ def test_listed_failed_scratch_rerun_link_and_target():
         assert not os.path.lexists(os.path.join(p, "runs/sw/trial_1_rerunfbs42")) and not os.path.exists(tgt)
 
 
+def test_listed_bang_rerun_dir_with_partial_model():
+    """'!runs/<sweep>/<trial>_rerun*': a rerun the WORK quota cut mid-training (its best.pt partial, its eval read the
+    partial model; FA-jeanzay-133ee7d0, 2026-12-09) goes with its model so the redo can run; without '!' it stays"""
+    with tempfile.TemporaryDirectory() as t:
+        s, p, b = _tree(t)
+        for d in ("cut/trial_1_rerunkbs43/models", "keep/trial_1_rerunkbs43/models"):
+            os.makedirs(os.path.join(p, "runs", d))
+            open(os.path.join(p, "runs", d, "model_run0_best.pt"), "w").write("w")
+        lst = os.path.join(t, "list.txt")
+        open(lst, "w").write("!runs/cut/trial_1_rerunkbs43\nruns/keep/trial_1_rerunkbs43\n")
+        out = _run(s, p, b, "--classes", "listed", "--list", lst, "--expect-gib", "listed=1")
+        assert not os.path.exists(os.path.join(p, "runs/cut/trial_1_rerunkbs43"))
+        assert os.path.exists(os.path.join(p, "runs/keep/trial_1_rerunkbs43")) and "holds a model" in out
+
+
 def test_stale_alphas_only_wrong_length():
     import numpy as np
     with tempfile.TemporaryDirectory() as t:
