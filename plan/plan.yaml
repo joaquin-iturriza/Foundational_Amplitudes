@@ -93944,6 +93944,20 @@ entries:
     sources: 'sigma <- compute''s measured half-to-half spread (D877); set rule and overlap <- D918; chance level and binomial
       spread <- the measured within-group overlap rate; null-copy rate <- the measured truth-half null; budget: one CPU job,
       0 GPU-h'
+    passed_at: '2026-12-09T12:12:28+00:00'
+    reviewer: 'Third review, code at c7ee13cea; tests/test_mimic_measure.py 7 pass. Re-reading compute''s stored per-candidate
+      D2 lists in one CPU job is right, and no recompute is needed. The plain files on CC scratch were written 2026-12-08
+      12:21-12:24, after the all-multiplicity rerun; the reweighted ones 17:05-17:18. Their keys match compute(). Measure
+      moves with the change: from the fetched data, the gap to the second-closest process is below the spread on 257 of 368
+      probes (median spread 0.030, median gap 0.013, median distance to the closest 0.073), so the set differs from the single
+      closest. Two controls calibrate the outcome: chance overlap within each group, with its binomial spread, and a false-copy
+      null from the truth''s second half. The null is now None where the noise is infinite (52 of 736 records), so it is no
+      longer inflated. Seeds: a fixed read of 368 probes, no seed axis. Outcome yes/no stated for overlap and copy; thresholds
+      come from the measured spread, the measured chance level and the null. Note for the code: the design compares the pretraining
+      count with the truth count over the probes where the null is defined, but sets_read counts the truth outcome over all
+      probes; report both counts on the same probes. Terms searched for prior work: nearly closest, set of pretraining, within
+      the spread, within the resolution, overlap, S_true, in results.tex, the plan and site decisions; only D877, D890 and
+      D918 found.'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
