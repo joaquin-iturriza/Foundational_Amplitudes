@@ -24,6 +24,7 @@ own trials, V100 as the hours (work_hours), printed beside as the batch's wall-t
     python sweep/submit_fixed_batch.py --arm F|K|M --study S [--move jeanzay:ccin2p3] --copies     # what moved runs read
     python sweep/submit_fixed_batch.py --arm F|K|M --study S --work <grep> ... [--move SRC:DST] site:N ... [--dry-run] [--skip <an earlier output>]
 site:N submits at most N of the site's runs (a capped queue); the rest go by the same call again with --skip <its output>.
+--scratch-runs SITE: that site's runs write their run dir under $SCRATCH with a symlink in runs/ (FA_RUNS_ON_SCRATCH).
 """
 import json
 import os
@@ -270,6 +271,7 @@ def main():
     for x in a:
         if re.fullmatch(r"[a-z0-9]+:\d+", x):
             slots[x.split(":")[0]] += int(x.split(":")[1])
+    scratch_sites = {a[i + 1] for i, x in enumerate(a) if x == "--scratch-runs"}
     done = skipped(open(a[a.index("--skip") + 1]).read()) if "--skip" in a else set()
     todo = [j for j in jobs(which, arm) if f"{j[0]['sweep']} {arm} {j[1]}s{j[2]}" not in done]
     assert WORK_FILES, "the wall-time target is the runs' work time: pass --work <each site's 'Finished training' grep>"
@@ -294,6 +296,8 @@ def main():
                 "--hdr=--time=%02d:%02d:00" % divmod(round((w * 1.5 + 0.25) * 60), 60),
                 "--est-gpu-hours", "%.2f" % h, "--disk-gb", "0.1"]
         args += ["--allow-jeanzay"] if site == "jeanzay" else []
+        # --scratch-runs SITE: the run dir on SCRATCH, a symlink in runs/ (scripts/job_rerun_trial.sh; WORK out of inodes)
+        args += ["--env", "FA_RUNS_ON_SCRATCH=1"] if site in scratch_sites else []
         args += ["--", c["trial"], P43 if p else "-", f"{ARMS[arm]}{p}s{s}", f"seed={s}"]
         args += {"F": [f"training.batchsize={c['B2']}"], "K": [], "M": ["training.heterosc_select=mu_mse"]}[arm]
         if dry:

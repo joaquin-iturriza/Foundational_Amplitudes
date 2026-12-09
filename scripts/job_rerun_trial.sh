@@ -40,11 +40,20 @@ grep -q "pretrained_path:" "$T/config.yaml" && ! grep -q "map_head:" "$T/config.
 if ! printf '%s\n' "${EXTRA[@]}" | grep -qE "^\+*(seed|data\.train_draw)=" && ! grep -q "train_draw:" "$T/config.yaml"; then
     PARENT+=(+data.train_draw=prefix)
 fi
+# FA_RUNS_ON_SCRATCH=1 (site submit --env): the run dir lives under $SCRATCH/runs/ and runs/ holds a symlink to it,
+# one WORK file instead of ~34 (Jean Zay WORK out of inodes, 2026-12-09); archived to STORE once read, before the
+# SCRATCH purge (scripts/archive_runs.sh, item jz_archive_store)
+RR="$R"
+if [ "${FA_RUNS_ON_SCRATCH:-0}" = 1 ]; then
+    RR="$SCRATCH/${R#$PROJECT_DIR/}"
+    test -e "$RR" && { echo "$RR exists"; exit 1; }
+    mkdir -p "$(dirname "$RR")" && ln -s "$RR" "$R" || { echo "cannot link $R -> $RR"; exit 1; }
+fi
 # Hydra's own files (.hydra/, run.log) on the node's local disk: EOS refused new files there twice (I/O error 5,
 # FA-lxplus-9f778f21, 4b765eb0, a18ab984) before the run started
-python run.py --config-path "$T" --config-name config run_dir="$R" warm_start_idx=null \
+python run.py --config-path "$T" --config-name config run_dir="$RR" warm_start_idx=null \
     hydra.run.dir="${_CONDOR_SCRATCH_DIR:-${TMPDIR:-/tmp}}/hydra_rerun_$$" \
-    base_dir="$PROJECT_DIR" training.is_dyhpo_run=false plot=true training.result_path="$R/result.json" training.allow_tf32=false \
+    base_dir="$PROJECT_DIR" training.is_dyhpo_run=false plot=true training.result_path="$RR/result.json" training.allow_tf32=false \
     "${PARENT[@]}" "${EXTRA[@]}"   # TF32 off whatever the trial's own config says (D829)
 OUT=$(python tools/eval_delta.py --out-dir "$SCRATCH/zz_delta" "$R"); echo "$OUT"
 # the supervisor's end marker: RUN_SUMMARY carries no rc field, so a clean rerun says so here

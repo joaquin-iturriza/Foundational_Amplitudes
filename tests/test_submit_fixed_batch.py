@@ -41,6 +41,11 @@ def test_partial_allotment(capsys=None):
         o = out.getvalue()
         assert o.count("site submit lxplus") == 1 and o.count("site submit jeanzay") == 3 and "ccin2p3" not in o
         assert o.count("--allow-jeanzay") == 3
+        sys.argv += ["--scratch-runs", "jeanzay"]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            sfb.main()
+        assert out.getvalue().count("FA_RUNS_ON_SCRATCH=1") == 3
     finally:
         sfb.cells, sys.argv = old
         sfb.WORK_FILES.clear()
