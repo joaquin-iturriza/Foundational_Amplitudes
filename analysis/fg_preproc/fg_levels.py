@@ -3,6 +3,8 @@ where F_g is not defined (their target keeps F_R).
 
     python analysis/fg_preproc/fg_levels.py fetch [CONFIG]   CPU job on CC (call again once it has ended)
     python analysis/fg_preproc/fg_levels.py summary          the fallback list by family
+    python analysis/fg_preproc/fg_levels.py fallback [CONFIG] CPU job on CC: the fallback list alone, from the sidecars
+                                                              (_fg_fallback's rule; no events), to data/fg_fallback.json
 
 CONFIG: a run's config.yaml with data.target_physics_fg on (default: the launch smoke's, FA-ccin2p3-6ca79273, the
 F_g arm's setup on 8 processes). For the training recipe and every held-out recipe of the catcase_read
@@ -98,6 +100,60 @@ print("FGLEV " + json.dumps(res))
 '''
 
 
+FALLBACK = r'''
+import json, os, sys, logging
+from omegaconf import OmegaConf, open_dict
+logging.disable(logging.WARNING)
+import experiment as X
+sys.path.insert(0, "tools")
+import target_fg
+
+cfg0, sets = OmegaConf.load(sys.argv[1]), json.loads(sys.argv[2])
+out = {}
+for tag, recipe in sets:
+    cfg = cfg0.copy()
+    with open_dict(cfg):
+        cfg.data.processes_file = os.path.abspath(recipe)
+        cfg.data.source = "recipes"
+    e = X.AmplitudeExperiment(cfg)
+    X.resolve_target_keys(e.cfg)
+    X.resolve_model_block(e.cfg)
+    e._resolve_recipe_config()
+    for name in e.cfg.data.dataset:
+        try:
+            pdgs, path = e._fg_legs_path(name)
+            if path is None:
+                raise target_fg.NoFg(f"{name}: no diagram sidecar")
+            target_fg.load_process(name, registry_pdgs=tuple(pdgs), path=path)
+            why = None
+        except target_fg.NoFg as err:
+            why = str(err)
+        except Exception as err:
+            why = f"ERROR {type(err).__name__}: {str(err)[:200]}"
+        out.setdefault(name, {"sets": [], "why": why})["sets"].append(tag)
+print("FGFB " + json.dumps(out))
+'''
+
+
+def fallback(config=SMOKE):
+    sys.path.insert(0, ROOT)
+    from analysis.common.readers import site_python
+    sets = [["train", TRAIN]] + [[k, v] for k, v in HELD.items()]
+    res = site_python(FALLBACK, [config, "'" + json.dumps(sets) + "'"], "FGFB", job=True, timeout=600,
+                      job_timeout=1800)
+    json.dump({"config": config, "processes": res}, open(os.path.join(HERE, "data", "fg_fallback.json"), "w"), indent=0)
+    from collections import defaultdict
+    for role, keep in (("train", lambda r: "train" in r["sets"]), ("held-out", lambda r: "train" not in r["sets"])):
+        r = {k: v for k, v in res.items() if keep(v)}
+        by = defaultdict(list)
+        for k, v in sorted(r.items()):
+            if v["why"]:
+                by[family(v["why"])].append(k)
+        print(f"{role}: {len(r)} processes, {sum(map(len, by.values()))} keep F_R")
+        for f, ks in by.items():
+            print(f"  {f}: {len(ks)}: {' '.join(ks)}")
+
+
 def fetch(config=SMOKE):
     sys.path.insert(0, ROOT)
     from analysis.common.readers import site_python
@@ -138,6 +194,8 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["fetch"] and len(a) <= 2:
         fetch(*a[1:])
+    elif a[:1] == ["fallback"] and len(a) <= 2:
+        fallback(*a[1:])
     elif a == ["summary"]:
         summary()
     else:
