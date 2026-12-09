@@ -3246,7 +3246,7 @@ def _sources_ok(outcome, sources):
                  "noise, a cost he set): %s" % "; ".join(bad))
 
 
-SECOND_PRETRAIN = re.compile(r"parent[- ]seed|pretrained with seed|seed[- ]4\d parent|_s4\d|second seed of the pretraining"
+SECOND_PRETRAIN = re.compile(r"parent[- ]seed|pretrained with seed|seed[- ]4\d parent|_s4[013-9](?![\d.])|second seed of the pretraining"
                              r"|retrained parents", re.I)
 
 

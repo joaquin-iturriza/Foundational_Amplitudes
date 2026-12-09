@@ -22,3 +22,14 @@ def test_kit_twoloop_second_parent_refused():
 def test_allowlisted_decision_and_plain_design_pass():
     plan._pretrain_seed_ok(dict(V, fixed="tree arm also 42-44 from the seed-43 parent"), "D895 (loop_transfer_uudd)")
     plan._pretrain_seed_ok(dict(V, fixed="seeds 42-44, one parent"), "")
+
+
+def test_default_seed_chunk_file_name_passes_but_s43_parent_refused():
+    plan._pretrain_seed_ok(dict(V, fixed="chunk catcase_v4_qn_large_s42.txt, parent x_s42"), "")
+    plan._pretrain_seed_ok(dict(V, fixed="chunk list a_s43.txt"), "")
+    try:
+        plan._pretrain_seed_ok(dict(V, fixed="parent kit_twoloop_s43"), "")
+    except SystemExit as e:
+        assert "D922" in str(e)
+    else:
+        raise AssertionError
