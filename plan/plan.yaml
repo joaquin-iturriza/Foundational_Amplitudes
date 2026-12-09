@@ -94980,6 +94980,11 @@ entries:
       Repo review (repo-reviewer advanced) fixed: compute''s default out name by measure + tag assert; gen_ho2 ft_u2 TARGETS
       index. Side effect: gen_ho2.py ftu2 ignored --dry-run and rewrote 77 sweep/sweep_config_ho2_*.yaml (eval_subsample 10000
       -> ''null''), restore denied to this owner; left uncommitted for the main session.'
+  - at: '2026-12-09T12:13:22+00:00'
+    text: '2026-12-09: D918 sets design PASS (a9989ab981494046a, 3rd version after two FIX: chance overlap, false-copy null,
+      inf-noise null undefined), code 57c435e4a synced to CC; one CC CPU read job ccj_507c52ec9fbd (66430453) of the stored
+      plain and reweighted compute outputs, read by ''mimic_measure.py sets'' (data/mimic_sets.json). Six group jobs not needed:
+      compute stored every candidate''s D2 (reviewer agreed).'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
