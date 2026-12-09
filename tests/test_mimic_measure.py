@@ -119,12 +119,20 @@ def test_chance_overlap():
     assert M.chance_overlap([(["a"], ["a"]), (["a"], ["a"]), (None, ["a"])]) == (2.0, 0.0)
 
 
+def test_null_copy():
+    """inf noise (edge bin one half fills) or undefined spread: no null (None), never a false copy"""
+    assert M.null_copy(float("inf"), [0.1, 0.2], 0.05) is None
+    assert M.null_copy(0.3, [0.1, float("inf")], float("inf")) is None
+    assert M.null_copy(0.3, [0.1, float("inf")], 0.05) is True and M.null_copy(0.12, [0.1], 0.05) is False
+
+
 if __name__ == "__main__":
     import tempfile, pathlib
     test_scaling_fit()
     test_sets_of()
     test_near_set()
     test_chance_overlap()
+    test_null_copy()
     for rw in (True, False):
         test_compute_runs(pathlib.Path(tempfile.mkdtemp()), rw)
     print("ok")

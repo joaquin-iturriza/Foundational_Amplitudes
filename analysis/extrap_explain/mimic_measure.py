@@ -1078,7 +1078,7 @@ print("MIMIC " + json.dumps(out))
 SETS_SRC = r"""
 import json, os, sys
 import numpy as np
-from analysis.extrap_explain.mimic_measure import near_set
+from analysis.extrap_explain.mimic_measure import near_set, null_copy
 out = {}
 for tag in ("", "_rw"):
     for g in sys.argv[1:]:
@@ -1093,9 +1093,7 @@ for tag in ("", "_rw"):
                 r[arm] = near_set(names, v[arm]["cand"], v[arm]["resolution"])
             # false-copy null (design review 2026-12-09): the truth's other half R2 as a stand-in prediction; it
             # 'copies' when its distance to its own R1 truth exceeds its closest candidate's by more than the spread
-            rep = np.asarray(v["true_replicate"], float)
-            r["null_copy"] = bool(np.isfinite(rep).any() and v["noise"] - np.nanmin(np.where(np.isfinite(rep), rep,
-                                                                                          np.nan)) > v["resolution"])
+            r["null_copy"] = null_copy(v["noise"], v["true_replicate"], v["resolution"])
             pr[k] = r
         out[f"{tag}:{g}"] = pr
 print("MIMICSETS " + json.dumps(out))
@@ -1109,6 +1107,16 @@ def near_set(names, D, res):
     if not np.isfinite(res) or not np.isfinite(D).any():
         return None
     return [n for n, x in zip(names, D) if x <= D[np.isfinite(D)].min() + res]
+
+
+def null_copy(noise, rep, res):
+    """the false-copy null of one probe: the truth's second half as a stand-in prediction 'copies' when its distance
+    to its own first half exceeds its closest candidate's by more than the spread; None (counted apart) when the noise
+    is inf (an edge bin only one half fills, 965ba63d1), the spread undefined or no candidate finite"""
+    rep = np.asarray(rep, float)
+    if not (np.isfinite(noise) and np.isfinite(res) and np.isfinite(rep).any()):
+        return None
+    return bool(noise - rep[np.isfinite(rep)].min() > res)
 
 
 def chance_overlap(pairs):
@@ -1157,8 +1165,13 @@ def sets_read(a):
                          if "error" not in v and k in S[f"{tag}:{g}"]] for g, d in ds.items()}
             ch = {g: chance_overlap(pairs[g]) for g in GROUP_LABEL}
             ch["all"] = (sum(c[0] for c in ch.values()), float(np.sqrt(sum(c[1] ** 2 for c in ch.values()))))
+            prs = {g: [sets_of(v, S[f"{tag}:{g}"][k], arm)["outcome"] == "pretraining" for k, v in d["probes"].items()
+                       if "error" not in v and k in S[f"{tag}:{g}"]] for g, d in ds.items()}
+            prs["all"] = [x for g in GROUP_LABEL for x in prs[g]]
             out[f"{tag or 'plain'}:{arm}"] = {g: {
-                "null_copy": sum(nulls[g]), "overlap_chance": ch[g][0], "overlap_chance_spread": ch[g][1],
+                # null and pretraining-like counted over the same probes, those with a defined null
+                "null_defined": sum(x is not None for x in nulls[g]), "null_copy": sum(x is True for x in nulls[g]),
+                "pretraining_null_defined": sum(p for p, x in zip(prs[g], nulls[g]) if x is not None), "overlap_chance": ch[g][0], "overlap_chance_spread": ch[g][1],
                 "n": len(R), **{o: sum(r["outcome"] == o for r in R) for o in ("truth", "undecided", "pretraining")},
                 "overlap": sum(r["overlap"] is True for r in R), "set_undefined": sum(r["overlap"] is None for r in R),
                 "median_n_true": float(np.median([r["n_true"] for r in R if r["n_true"] is not None])),
