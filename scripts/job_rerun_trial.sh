@@ -23,7 +23,20 @@ R="${T}_rerun${3:-}"
 P2="${2:-}"   # the parent re-point, read before the shift below clears the positionals
 shift 3 2>/dev/null || shift $#
 EXTRA=("${@/#data.processes_file=recipes\//data.processes_file=$PROJECT_DIR/recipes/}")
-test -e "$R" && { echo "$R exists"; exit 1; }
+if [ -e "$R" ] || [ -L "$R" ]; then
+    # a failed start of this same rerun (no stats, no checkpoint, untouched for 15 min): our own debris, removed with a
+    # manifest line so the resubmission runs (2026-12-09: 78 starts that died on incomplete parents); anything else stays
+    RL=$(readlink -f "$R")
+    if [ ! -e "$RL/data_stats.json" ] && [ -z "$(find "$RL" -name '*.pt*' -print -quit 2>/dev/null)" ] \
+        && [ -z "$(find "$RL" -newermt '-15 min' -print -quit 2>/dev/null)" ]; then
+        mkdir -p "$SCRATCH/zz_cc_disk"
+        printf '%s\t%s\t%s\n' "$(date -Is)" "$(du -sb "$RL" 2>/dev/null | cut -f1)" "$RL" >> "$SCRATCH/zz_cc_disk/deleted_failed_starts.tsv"
+        echo "removing failed start $R ($RL): $(find "$RL" -type f 2>/dev/null | wc -l) files"
+        rm -rf "$RL"; rm -f "$R"
+    else
+        echo "$R exists"; exit 1
+    fi
+fi
 PARENT=()
 # a copied trial names the other site's recipe path: re-root it on this checkout
 PF=$(grep -m1 "processes_file:" "$T/config.yaml" | sed "s/.*processes_file: *//")
