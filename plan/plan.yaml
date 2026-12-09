@@ -101554,3 +101554,13 @@ entries:
       top 172.5, massless b, b-Yukawa diagrams dropped); F_g numbers and caches from before it are not comparable; data/fg_levels.json
       and fg_fallback.json must be re-read before use. Not checked: whether the loop-induced diagram files flag their loop
       lines (the ext30 read shows it).'
+  - at: '2026-12-09T16:08:02+00:00'
+    text: '2026-12-09 ~17:20: full run-path levels on the D919 code read (ccj_ebd90d0aff96, analysis/fg_preproc/data/fg_levels.json
+      at 26e4de40b): train 1153 and held-out 868 processes, 0 errors, 0 keep F_R, 0 non-finite; its 30 extension processes
+      equal data/fg_ext30.json exactly (max |diff| of med T_g 0.0). Figures analysis/fg_preproc/figs/ext30_level and ext30_spread
+      (ext30_fig.py at 7cefe8a95). Level (group medians F_R -> F_g): loop-induced (16) -2.06 -> 4.61 (F_g range -0.70 to 11.79),
+      Z'' (6) 1.42 -> 1.55, 2HDM (6) -0.53 -> -0.72, held-out gg->ZH (2) -2.91 -> 7.02 (6.54, 7.50), other training (1125)
+      4.20 -> 0.91 with span -8.86..17.95 (F_R) -> -5.64..11.87 (F_g): every extension process and both held-out gg->ZH sit
+      inside the other training processes'' F_g span. Spread (q84-q16)/2 medians: loop-induced 1.39 -> 1.39, Z'' 2.14 -> 0.95,
+      2HDM 1.94 -> 1.84, gg->ZH 0.98 -> 1.01, other training 2.29 -> 1.77 (largest 12.71 -> 4.59). v4_us_cd has zero F_g spread
+      (T_g = ln 16 on every event: single t-channel W diagram, F_g exact).'
