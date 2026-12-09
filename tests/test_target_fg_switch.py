@@ -4,6 +4,7 @@ define (no sidecar) keeps F_R; a sidecar whose legs come in another order than t
 gives the same F_g as one in slot order; a run off F_R's catalogue settings is refused; the processes that keep F_R are
 listed (_fg_fallback, for data_stats.json and the results)."""
 import json
+import math
 import os
 import sys
 
@@ -35,9 +36,11 @@ def _exp(fg, **data):
     return e
 
 
-def test_no_sidecar_keeps_FR():
+def test_no_sidecar_refused():
+    """D919: no process keeps F_R inside an F_g run"""
     p, a = _events(), np.full(4, 0.118)
-    np.testing.assert_allclose(_exp(True)._physics_logF(NAME, p, alphas=a), _exp(False)._physics_logF(NAME, p, alphas=a))
+    with pytest.raises(target_fg.NoFg, match="every process"):
+        _exp(True)._physics_logF(NAME, p, alphas=a)
 
 
 def test_fallback_listed():
@@ -82,8 +85,68 @@ def test_loop_diagrams_left_out(tmp_path):
     assert len(both["diagrams"]) == len(tree["diagrams"]) == 2
     d["subprocesses"][0]["diagrams"] = [loop]
     json.dump(d, open(a, "w"))
-    with pytest.raises(target_fg.NoFg, match="no tree diagram"):
+    with pytest.raises(target_fg.NoFg, match="no physical one-loop diagram"):      # its only diagram has a ghost line
         target_fg.load_process("l", registry_pdgs=slots, path=str(a))
+
+
+def _gg_hh(path, goldstone=False, bloop=False):
+    """g g -> H H through a quark triangle and an s-channel H (a loop-induced sidecar: loop diagrams only, loop
+    lines flagged); goldstone: a second diagram with a Goldstone line; bloop: a second one with a b loop"""
+    ext = [{"number": i + 1, "pdg": q, "state": "in" if i < 2 else "out"} for i, q in enumerate((21, 21, 25, 25))]
+
+    def diagram(qk, extra=None):
+        nodes = [{"kind": "external", "leg_number": i + 1} for i in range(4)] + [{"kind": "vertex"}] * 4
+        edges = [{"u": 0, "v": 4, "pdg": 21, "external": True}, {"u": 1, "v": 5, "pdg": 21, "external": True},
+                 {"u": 2, "v": 7, "pdg": 25, "external": True}, {"u": 3, "v": 7, "pdg": 25, "external": True},
+                 {"u": 4, "v": 5, "pdg": qk, "external": False, "in_loop": True},
+                 {"u": 5, "v": 6, "pdg": qk, "external": False, "in_loop": True},
+                 {"u": 6, "v": 4, "pdg": qk, "external": False, "in_loop": True},
+                 {"u": 6, "v": 7, "pdg": extra or 25, "external": False, "in_loop": False}]
+        return {"nodes": nodes, "edges": edges, "diagram_type": "loop"}
+    dg = [diagram(6)] + ([diagram(6, 251)] if goldstone else []) + ([diagram(5)] if bloop else [])
+    json.dump({"n_subprocesses": 1, "subprocesses": [{"external": ext, "diagrams": dg}]}, open(path, "w"))
+
+
+def test_loop_induced(tmp_path):
+    """a loop-induced process: one-loop diagrams in unitary gauge (a Goldstone line drops its diagram), all vertices'
+    couplings times (16 pi^2)^-2, the propagators of the lines off the loop only; external gluons: R times the mean"""
+    a = tmp_path / "gghh.json"
+    _gg_hh(a, goldstone=True)
+    slots = (21, 21, 25, 25)
+    card = target_fg.process_card({"beam_masses": {}})          # catalog_v4: MT = ymt = 172.5
+    proc = target_fg.load_process("gghh", registry_pdgs=slots, path=str(a), card=card)
+    assert proc["loop_induced"] and proc["has_gluon"] and len(proc["diagrams"]) == 1
+    (dg,) = proc["diagrams"]
+    assert [ln[0] for ln in dg["lines"]] == [25]                # the s-channel H; the top lines are on the loop
+    lc2 = 2 * math.log(172.5 / target_fg.VEV) + 2 * math.log(3 * target_fg.MH ** 2 / target_fg.VEV) \
+        - 2 * math.log(16 * math.pi ** 2)
+    assert dg["ngs"] == 2 and dg["ndim"] == 1 and abs(dg["lc2"] - lc2) < 1e-12
+    p, al = _events(m=125.0), np.full(4, 0.118)
+    shat = (2 * 500.0) ** 2
+    prop = -np.log(((shat - 125.0 ** 2) ** 2 + (125.0 * target_fg.WIDTH[25]) ** 2) / shat ** 2)    # w = 2
+    want = lc2 + 2 * np.log(4 * np.pi * 0.118) - np.log(shat) + prop
+    np.testing.assert_allclose(target_fg.log_X(p, al, proc), want, rtol=1e-12)
+
+
+def test_zero_coupling_drops_diagram(tmp_path):
+    """the five-flavour card has no b Yukawa: a b-loop diagram is not in the generated |M|^2; with b Yukawa it counts"""
+    a = tmp_path / "gghh_b.json"
+    _gg_hh(a, bloop=True)
+    slots = (21, 21, 25, 25)
+    v4 = target_fg.load_process("v4", registry_pdgs=slots, path=str(a), card=target_fg.process_card({"beam_masses": {}}))
+    dan = target_fg.load_process("dan", registry_pdgs=slots, path=str(a), card=target_fg.process_card(None))
+    assert len(v4["diagrams"]) == 1 and len(dan["diagrams"]) == 2
+
+
+def test_process_card():
+    """the generator's card: catalog_daniel's constants, catalog_v4's top and massless b, a heavy-quark variant's mass,
+    Yukawa and width from its recipe physics"""
+    c0 = json.loads(target_fg.process_card(None))
+    assert c0["mass"]["6"] == 173.0 and c0["mass"]["5"] == 4.7
+    c4 = json.loads(target_fg.process_card({"beam_masses": {}}))
+    assert c4["mass"]["6"] == c4["yukawa"]["6"] == 172.5 and c4["mass"]["5"] == c4["yukawa"]["5"] == 0.0
+    ch = json.loads(target_fg.process_card({"beam_masses": {}}, {"masses": {6: 300.0}, "widths": {6: 8.729709}}))
+    assert ch["mass"]["6"] == ch["yukawa"]["6"] == 300.0 and ch["width"]["6"] == 8.729709
 
 
 def test_leg_order(tmp_path):

@@ -497,9 +497,10 @@ def features_key_doc(exp, names, want_offshell, sidecars):
                  # appended only when on, so every existing cache keeps its key
                  + (["iden"] if bool(cfg.data.get("target_physics_iden", False)) else [])
                  + (["antenna"] if bool(cfg.data.get("target_physics_antenna", False)) else [])
-                 # data.target_physics_fg: F_g of tools/target_fg.py, keyed by that file's bytes
-                 + (["fg", hashlib.sha256(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools",
-                                                            "target_fg.py"), "rb").read()).hexdigest()[:16]]
+                 # data.target_physics_fg: F_g of tools/target_fg.py, keyed by its bytes and its UFO card table's
+                 + (["fg", hashlib.sha256(b"".join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools",
+                                                                     f), "rb").read()
+                                                   for f in ("target_fg.py", "target_fg_ufo.json"))).hexdigest()[:16]]
                     if bool(cfg.data.get("target_physics_fg", False)) else [])
                  if phys_on else None),
         "orders_in": _orders_inputs(exp, names) if orders_on else None,

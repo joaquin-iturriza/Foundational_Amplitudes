@@ -15,7 +15,6 @@ target_fg.vertex_log_c2's table ("sm_check"), so the rule is checked against the
 """
 import cmath
 import glob
-import hashlib
 import importlib
 import json
 import math
@@ -121,15 +120,16 @@ def particle_table(ns, mods):
 
 
 def build():
-    sys.path.insert(0, os.getcwd())
+    sys.path[:0] = [os.getcwd(), os.path.join(os.getcwd(), "tools")]   # the checkout (site_python runs a copy in $SCRATCH)
     import mg5_pipeline_final as mg
+    import target_fg
     root = os.environ.get("MG5_WORK_DIR", os.path.expandvars("$WORK/mg5amcnlo"))
     cards, procs = {}, {}
     for name, e in sorted(mg.PROCESSES.items()):
         if e.get("model") not in MODELS:
             continue
-        patches = {k: v for k, v in (e.get("param_card_patches") or {}).items()}
-        key = e["model"] + "_" + hashlib.sha1(json.dumps(patches, sort_keys=True).encode()).hexdigest()[:8]
+        patches = dict(e.get("param_card_patches") or {})
+        key = target_fg.ufo_card_key(e)
         procs[name] = key
         if key not in cards:
             cards[key] = {"model": e["model"], "patches": patches}
@@ -145,8 +145,6 @@ def build():
     for m in ("parameters", "couplings", "vertices", "particles", "function_library", "object_library", "lorentz"):
         sys.modules.pop(m, None)
     ns, mods = evaluate(os.path.join(root, "models", "sm"), {})
-    sys.path.insert(0, os.path.join(os.getcwd(), "tools"))      # the checkout (site_python runs a copy in $SCRATCH)
-    import target_fg
     sm = vertex_table(ns, mods)
     res["sm_check"] = {k: [v[0], v[1], (lambda t: None if t is None else [t[0], t[2]])(
         target_fg.vertex_log_c2([int(x) for x in k.split(",")]))] for k, v in sm.items()}

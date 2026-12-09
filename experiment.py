@@ -3316,9 +3316,10 @@ class AmplitudeExperiment(BaseExperiment):
         tools/target_fg.py instead of F_R: F_R's units, colour and IDEN, with the Standard-Model coupling values and the
         propagators of the process's kept diagrams in place of the coupling powers (and of R where no external gluon is
         present). F_R's parts come from this run (target_fg.log_Fg_run): its orders read from the diagrams, its recipe
-        names, its sidecars. Where F_g is not defined (target_fg.NoFg: no sidecar, loop diagrams with ghosts, vertices
-        outside the SM card) the process keeps F_R, logged once (fg_preproc, 2026-12-08). Returns -ln F like
-        _physics_logF."""
+        names, its sidecars, its generator card. F_g is defined on every catalog_v4 process, loop-induced and non-SM
+        ones included; where it is not (target_fg.NoFg: no sidecar, a vertex outside the card) the run stops: no process
+        keeps F_R inside an F_g run (D919, Joaquin 2026-12-09: "We can't have a preprocessing that doesn't work for loop
+        induced, adapt it to everything"). Returns -ln F like _physics_logF."""
         import sys
         tools = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools")
         if tools not in sys.path:
@@ -3341,11 +3342,7 @@ class AmplitudeExperiment(BaseExperiment):
         try:
             return -target_fg.log_Fg_run(self, name, mom_phys, np.asarray(alphas, dtype=np.float64), lnFR, pdgs, path)
         except target_fg.NoFg as err:
-            seen = self.__dict__.setdefault("_fg_fallback", {})
-            if name not in seen:
-                seen[name] = str(err)
-                LOGGER.warning(f"target_physics_fg: {err}; {name} keeps F_R")
-            return -lnFR
+            raise target_fg.NoFg(f"target_physics_fg: {err}; F_g must be defined on every process (D919)") from err
 
     def _fg_legs_path(self, name):
         """(slot PDG ids, diagram sidecar path) F_g of a process is built from (_physics_logF_g)."""
@@ -3358,10 +3355,10 @@ class AmplitudeExperiment(BaseExperiment):
         return pdgs, self._resolve_diagram_path(ddir, name)
 
     def _fg_fallback(self):
-        """data.target_physics_fg: {process: why F_g is not defined} over the run's processes, those whose target keeps
-        F_R (target_fg.NoFg is raised from the sidecar alone, so no events are needed; on the memmap path the targets
-        come from the prebuild and the run itself never meets the fallback). None when the switch is off. Written to
-        data_stats.json and the run's results (fg_preproc, 2026-12-09)."""
+        """data.target_physics_fg: {process: why F_g is not defined} over the run's processes (target_fg.NoFg is raised
+        from the sidecar and the card alone, so no events are needed); empty in a run that built its targets, since
+        _physics_logF_g refuses such a process (D919). None when the switch is off. Written to data_stats.json and the
+        run's results (fg_preproc, 2026-12-09)."""
         if not bool(self.cfg.data.get("target_physics_fg", False)):
             return None
         import sys
@@ -3375,7 +3372,7 @@ class AmplitudeExperiment(BaseExperiment):
             try:
                 if path is None:
                     raise target_fg.NoFg(f"{name}: no diagram sidecar")
-                target_fg.load_process(name, registry_pdgs=tuple(pdgs), path=path)
+                target_fg.load_process(name, registry_pdgs=tuple(pdgs), path=path, card=target_fg.run_card(self, name))
             except target_fg.NoFg as err:
                 out[str(name)] = str(err)
         return out
