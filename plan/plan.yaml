@@ -101472,6 +101472,17 @@ entries:
       seed pairs (analysis/fg_preproc/seed_noise.py, data/seed_noise.json); 0.05 <- the largest |median signed log10 ratio|
       over probe sets of those seed pairs, 0.048 (same file); rho threshold <- the seed pairs' own |rho| against d_g, measured
       at read time; 16770 steps <- D915 'quick, very quick' with trial_1333's curve
+    passed_at: '2026-12-09T12:34:50+00:00'
+    reviewer: 'Re-check after FIX: thresholds now from the measured seed noise of the measure itself, analysis/fg_preproc/seed_noise.py
+      @04a69ce05 data/seed_noise.json read: pooled |log10 m ratio| over 3 catalog_v4 seed pairs 50% 0.055, 90% 0.208 (per-probe
+      band 0.21), largest |set median| 0.048 (group band 0.05), Spearman null from the same pairs at read time. Check 2: level
+      moves with the target (tg_all.json ZZZ 0->0.73-1.14, gg->ttH 0.31->2.14; Suprio held-out ZZZ MSE 1.62->28.1). One change
+      (chunks fgpre_v4_R/g differ only in data.target_physics_fg), HETEROSC, lr law on both arms, read path FA-ccin2p3-7c232d78,
+      launch smoke FA-ccin2p3-ae425e96 SMOKE_EXIT 0 and ext30 30/30 finite per owner; one seed per arm per D922; extension
+      stated against Suprio''s note (issues 1-3 left out with reason, issue 4 as the note''s card rule). Searched results.tex,
+      plan, decisions for F_g, target_fg, physics_fg, fgpre, Suprio, Suprio''s extension, loop-induced, Breit-Wigner, propagator
+      factor, R as in eq. 3: no prior F_g run. Residual: small groups (Z'', 2HDM, 2 loop-induced probes) are noisier than
+      the 0.05 set-median band; report their n.'
   targets:
   - batch: fgpre_prebuild_Fg
     wall_h: 2.3
