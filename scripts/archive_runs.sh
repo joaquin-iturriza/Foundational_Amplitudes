@@ -15,6 +15,10 @@
 # A finished sweep's checkpoint_index points into its runs: restore the family before any --extend of it.
 #     site submit <site> FA scripts/archive_runs.sh -- [--top sweeps] <dest_dir> <family> [<family> ...]
 #     site submit <site> FA scripts/archive_runs.sh -- --auto <dest_dir> <keep-prefix> [...]   (@STORE@ in dest = $STORE)
+#     site submit <site> FA scripts/archive_runs.sh -- --keep <list> <dest_dir> <family> [...]
+# --keep <list>: archive a finished search's trial dirs but not the ones still read: each family directory stays, and
+# of its subdirectories every one is archived except a rerun (*_rerun*), a trial with a rerun beside it, a symlink, and
+# a path listed in <list> (one per line, as $TOP/<dir>/<trial>); the tar is <family>_unkept.tar.
 set -uo pipefail
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
@@ -24,6 +28,8 @@ source "$_CCORCH_ROOT/sites/activate.sh"
 # --top sweeps (first argument): families of sweeps/ instead of runs/ (same tar, verify, remove).
 TOP=runs
 if [ "${1:-}" = "--top" ]; then TOP=$2; shift 2; fi
+KEEP=""
+if [ "${1:-}" = "--keep" ]; then KEEP=$(realpath "$2"); shift 2; fi
 AUTO=0
 if [ "${1:-}" = "--auto" ]; then AUTO=1; shift; fi
 DEST=$(realpath -m "${1//@STORE@/$STORE}"); shift
@@ -49,8 +55,17 @@ for fam in "$@"; do
     if [ $AUTO = 1 ]; then   # a kept directory never goes into another family's archive
         dirs=$(for d in $dirs; do s=0; for k in "${keep[@]}"; do [[ "$d" == "$k"* ]] && s=1; done; [ $s = 0 ] && echo "$d"; done)
     fi
-    if [ -z "$dirs" ]; then echo "$fam: no directories"; continue; fi
     out="$DEST/$fam.tar"
+    if [ -n "$KEEP" ]; then   # the family's unkept trial dirs; the sweep dirs and the kept trials stay
+        dirs=$(for d in $dirs; do for c in "$d"/*; do
+            [ -d "$c" ] && [ ! -L "$c" ] || continue
+            [[ "${c##*/}" == *_rerun* ]] && continue
+            compgen -G "${c}_rerun*" > /dev/null && continue
+            grep -qxF "$TOP/$c" "$KEEP" && continue
+            echo "$c"; done; done)
+        out="$DEST/${fam}_unkept.tar"
+    fi
+    if [ -z "$dirs" ]; then echo "$fam: no directories"; continue; fi
     if [ -e "$out" ]; then echo "$fam: $out exists, skipped"; continue; fi
     n_dirs=$(echo "$dirs" | wc -l)
     n_files=$(find $dirs | wc -l)
