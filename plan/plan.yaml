@@ -82979,6 +82979,16 @@ entries:
       fixed HPs, no search <- Joaquin 2026-12-08 ''Why would you run the entire search again???''; budget <- D844 under 100
       GPU-h (D824), ~15.5 GPU-h; cause test scope <- D844.; scratch comparison <- the entry''s question (''against scratch'')
       and D884''s three-line figure; disk <- measured lfs quota 2026-12-09.'
+    passed_at: '2026-12-09T00:09:34+00:00'
+    reviewer: 'Re-check after FIX: scratch (scrvbpropsrch) is now in the measure, region read, control, figure (5871f3435)
+      and outcome (L22ddg 0.190 vs scratch 0.414 at 10^2.5 = 2.18x, band 1.11); ++data.train_draw=prefix recorded with its
+      reason (controls at pre-D907 checkouts b9e5d6e5c/ebb9184c99, job_rerun_trial.sh:37-42); JZ WORK 211.7G of 5T, 20.9k
+      inodes free vs ~110 MB/~1000 files. Configs differ from L22ddg only in processes_file and require_audit (diffed @3ec627391),
+      and HARD/RAND differ only in the ee_ddg_nlo store_tag. Check 2: full pool moves 10^2.5 0.330-0.370 -> 0.190, ~2x on
+      both sides of y=0.05 (uuddg_regions.json @f5bf607b0). Check 3: bands 1.11-1.37 and parent spread 1.12 vs 1.74-1.95x
+      effect, 3 seeds (D818). Check 5 searched results.tex for ee_ddg, uuddg, y_min/ymin, soft+transfer, multiplicity+transfer,
+      collinear region, pool subset; site decisions D844, D884-D886, D895-D897, D907; the y_min add-back study (~11718-11850)
+      is now cited.'
   step_waits: {}
   targets:
   - batch: ltuudd_vob_born
