@@ -96262,9 +96262,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: a8f3b6f699741e4ec
-    state: stopped
+    state: closing
     since: '2026-12-09T01:22:39.638000+00:00'
-    state_at: '2026-12-09T03:54:44.984000+00:00'
+    state_at: '2026-12-09T03:55:17+00:00'
     context: 246080
     context_at: '2026-12-09T03:42:17+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
