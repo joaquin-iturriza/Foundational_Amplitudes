@@ -23,6 +23,7 @@ SRC:DST runs a home site's cells on another after `site copy` of what --copies l
 own trials, V100 as the hours (work_hours), printed beside as the batch's wall-time target (the work, no overhead).
     python sweep/submit_fixed_batch.py --arm F|K|M --study S [--move jeanzay:ccin2p3] --copies     # what moved runs read
     python sweep/submit_fixed_batch.py --arm F|K|M --study S --work <grep> ... [--move SRC:DST] site:N ... [--dry-run] [--skip <an earlier output>]
+site:N submits at most N of the site's runs (a capped queue); the rest go by the same call again with --skip <its output>.
 """
 import json
 import os
@@ -268,9 +269,13 @@ def main():
     todo = [j for j in jobs(which, arm) if f"{j[0]['sweep']} {arm} {j[1]}s{j[2]}" not in done]
     assert WORK_FILES, "the wall-time target is the runs' work time: pass --work <each site's 'Finished training' grep>"
     need = Counter(where(c, mv) for c, _, _ in todo)
-    assert all(slots[s] == n for s, n in need.items()) and set(slots) <= set(need), \
-        f"allotment {dict(slots)} != the runs' sites {dict(need)} (home site, or --move SRC:DST after site copy)"
+    # a capped site (CC: 100 jobs per user) takes part of its runs; the rest go by a later call with --skip
+    assert all(slots[s] <= n for s, n in need.items()) and set(slots) <= set(need), \
+        f"allotment {dict(slots)} exceeds the runs' sites {dict(need)} (home site, or --move SRC:DST after site copy)"
     for c, p, s in todo:
+        if slots[where(c, mv)] <= 0:
+            continue
+        slots[where(c, mv)] -= 1
         h, w = arm_hours(c, arm), arm_hours(c, arm, True)
         assert w, f"{c['sweep']}: no work time in the --work files (its searches' 'Finished training' lines)"
         what = {"F": "kept trial at the fixed batch (D904)", "K": "kept trial as run, per-run training draw (D908)",

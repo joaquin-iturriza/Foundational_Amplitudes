@@ -14,6 +14,30 @@ def test_skip_parses_both_formats():
     assert sfb.skipped(text) == {"ho2_scr_ggtt_n316 K s43", "ho2_ftT_ggtt_n100 F p43s44"}
 
 
+def test_partial_allotment(capsys=None):
+    """site:N below the site's runs submits N of them (a capped queue); above them is refused."""
+    import io, contextlib, pytest
+    C = [{"study": "two-loop", "rerun": True, "seeds": [("", 42), ("", 43)], "site": "ccin2p3", "sweep": f"sw{i}",
+          "trial": f"runs/sw{i}/trial_0000", "B2": 8, "h_kept": 0.1, "h_B2": 0.1, "w_kept": 0.1, "w_B2": 0.1}
+         for i in range(2)]
+    old = sfb.cells, sys.argv
+    sfb.cells = lambda: C
+    try:
+        for n, want in ((3, 3), (4, 4)):
+            sys.argv = ["x", "--arm", "K", "--study", "two-loop", "--work", "w", "--dry-run", f"ccin2p3:{n}"]
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                sfb.main()
+            assert out.getvalue().count("site submit ccin2p3") == want
+        sys.argv = ["x", "--arm", "K", "--study", "two-loop", "--work", "w", "--dry-run", "ccin2p3:5"]
+        with pytest.raises(AssertionError):
+            sfb.main()
+    finally:
+        sfb.cells, sys.argv = old
+        sfb.WORK_FILES.clear()
+
+
 if __name__ == "__main__":
     test_skip_parses_both_formats()
+    test_partial_allotment()
     print("OK")
