@@ -20,3 +20,12 @@ def test_other_range():
     assert plan.other_range(old, new)
     assert not plan.other_range(old, old)
     assert not plan.other_range("Which data?", new)
+
+
+def test_cost_ask_not_answered_by_scope_ask():
+    # catalog_case 2026-12-09: scope answer (D887) must not refuse a new GPU-budget ask
+    scope = "Scope: which catalog pools does the b-free comparison use?"
+    cost = "GPU budget: about 135 GPU-h above 30 with no decision covering it"
+    assert plan.cost_vs_scope(scope, cost)
+    assert not plan.cost_vs_scope(cost, cost + ", again")   # a repeat after a GPU-budget answer stays refused
+    assert not plan.cost_vs_scope(scope, "Scope: another scope ask")
