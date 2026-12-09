@@ -1,0 +1,3 @@
+# Decisions of Joaquin that approve a second pretraining seed, with the entry each covers (D922: pretrain once).
+D707 loop_transfer_uudd
+D895 loop_transfer_uudd

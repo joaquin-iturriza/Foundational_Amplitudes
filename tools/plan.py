@@ -3246,6 +3246,22 @@ def _sources_ok(outcome, sources):
                  "noise, a cost he set): %s" % "; ".join(bad))
 
 
+SECOND_PRETRAIN = re.compile(r"parent[- ]seed|pretrained with seed|seed[- ]4\d parent|_s4\d|second seed of the pretraining"
+                             r"|retrained parents", re.I)
+
+
+def _pretrain_seed_ok(vals, sources):
+    """D922: a second pretraining seed was copied from loop_transfer_uudd (D707) into kit_twoloop_data; refuse it
+    unless --sources cites a decision of plan/pretrain_seed_decisions.txt."""
+    if not any(SECOND_PRETRAIN.search(vals[k]) for k in ("fixed", "seeds", "control", "question", "measure")):
+        return
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plan", "pretrain_seed_decisions.txt")
+    ok = {l.split()[0] for l in open(f) if l.strip() and not l.startswith("#")}
+    if not ok & set(re.findall(r"\bD\d+\b", sources or "")):
+        sys.exit("plan: D922: one pretraining per parent; a second pretraining seed needs a decision of Joaquin "
+                 "naming it (plan/pretrain_seed_decisions.txt)")
+
+
 def _prior_ok(prior):
     """A design names the work already done on its question before it proposes more (2026-10-26: a pp-trained arm
     existed, was written up and named by the entry's decisions as the reference, yet a comparison was written without
@@ -3364,6 +3380,7 @@ def cmd_design(a):
         sys.exit("plan: a design needs every field; empty: %s" % ", ".join("--" + k for k in empty))
     _prior_ok(vals["prior"])
     _sources_ok(vals["outcome"], a.sources)
+    _pretrain_seed_ok(vals, a.sources)
     if len(vals["check"]) < CHECK_MIN:
         sys.exit("plan: --check must say how it was verified, on existing data, that the measure moves with the "
                  "tested change (which runs or pools, what moved and by how much), in at least %d characters"
