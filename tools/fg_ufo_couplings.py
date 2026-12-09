@@ -155,7 +155,11 @@ def fetch():
     sys.path.insert(0, ROOT)
     from analysis.common.readers import site_python
     script = open(os.path.abspath(__file__)).read().replace('if __name__ == "__main__":', 'if True:')
-    res = site_python(script, ["build"], "FGUFO", job=True, timeout=600, job_timeout=900)
+    import subprocess
+    head = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    # the commit rides along so a later checkout's build is a new job, not the earlier one's result
+    res = site_python(script, ["build", head], "FGUFO", job=True, timeout=600, job_timeout=900)
+    res["commit"] = head
     json.dump(res, open(OUT, "w"), indent=1, sort_keys=True)
     bad = {k: v for k, v in res["sm_check"].items() if v[2] is not None and
            (abs(v[0] - v[2][0]) > 1e-6 or v[1] != v[2][1])}
