@@ -32,6 +32,11 @@ PF=$(grep -m1 "processes_file:" "$T/config.yaml" | sed "s/.*processes_file: *//"
 # a trial moved from another site (site copy) names its parent under that site's checkout: re-root it under runs/ here
 PP=$(grep -m1 "pretrained_path:" "$T/config.yaml" | sed "s/.*pretrained_path: *//")
 { [ -z "$P2" ] || [ "$P2" = "-" ]; } && [ -n "$PP" ] && [ "$PP" != null ] && [ ! -e "$PP" ] && PARENT+=(fine_tune.pretrained_path="$PROJECT_DIR/runs/${PP##*/runs/}")
+# the effective parent must be a whole run (data_stats.json, tokenizer), not a checkpoint-only copy: fail before
+# any run dir is made, so a resubmit after completing the parent is not refused by "$R exists" (2026-12-09: 78
+# redo825 fine-tunes on Jean Zay, parents ltu_pre_maitre_T/TL3, ltu_pre_vb_TL1 holding only models/)
+PT=$(printf '%s\n' "${PARENT[@]}" "${EXTRA[@]}" | sed -n 's/^fine_tune.pretrained_path=//p' | tail -1); PT="${PT:-$PP}"
+[ -n "$PT" ] && [ "$PT" != null ] && { test -f "$(dirname "$(dirname "$PT")")/data_stats.json" || { echo "parent $(dirname "$(dirname "$PT")") has no data_stats.json (incomplete copy?)"; exit 1; }; }
 # a fine-tune from before the head map (2026-11-12) loaded the parent's readout unchanged: rerun it the same way
 grep -q "pretrained_path:" "$T/config.yaml" && ! grep -q "map_head:" "$T/config.yaml" && PARENT+=(+fine_tune.map_head=false)
 # a seed rerun is a new run: it draws its training rows by its seed (D907; run.py sets it on a pre-D907 config) unless
