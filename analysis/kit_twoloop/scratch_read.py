@@ -198,6 +198,24 @@ def cells(key="med_abs_ln", files="*.jsonl"):
     return C, P
 
 
+def batch_cells(key="med_abs_ln", files="*.jsonl"):
+    """Step 29's fixed-batch runs (sweep/submit_fixed_batch.py: <trial>_rerun<tag>[p43]s<seed>, tag kb = arm K, the kept
+    trial as run; fb = F, at the second-smallest batch; km = M, checkpoint on the mu MSE): {(batch arm, from the seed-43
+    tree parent, process, arm, D): {seed: value}}, kept apart from cells(), whose runs used the first train rows (D908)."""
+    B, kinds = {}, []
+    for f in sorted(glob.glob(os.path.join(OUT, files))):
+        for ln in open(f):
+            d = json.loads(ln.split(" ", 1)[1])
+            m = re.match(r"ho2_(scr|ftT|ftTL|ftTLL)_(\w+?)_n(\d+)(_perm)?__trial_\d+_rerun(kb|fb|km)(p43)?s(4[234])$", d["dir"])
+            if not m or key not in d:
+                continue
+            arm, proc, n, perm, tag, p43, seed = m.groups()
+            kinds.append(d.get("truth_kind"))
+            B.setdefault(({"kb": "K", "fb": "F", "km": "M"}[tag], bool(p43), proc, arm, int(n)), {})[int(seed)] = d[key]
+    one_truth_kind(kinds, f"{OUT}/{files}")
+    return B
+
+
 YLAB = {"med_abs_ln": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
         "mse_ln": r"$\mathrm{MSE}(\ln|\mathcal{M}|^2)$"}
 FIGNAME = {"med_abs_ln": "transfer_medln_D", "mse_ln": "transfer_mse_D"}
