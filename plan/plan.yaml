@@ -84960,6 +84960,15 @@ entries:
       (rand), --time 08:00, target 5 h. Five control trial dirs copied JZ->CC. Fine-tunes not out yet: pick allotted them
       to Jean Zay, which cannot chain afterok on CC jobs; they go out by site pick when the parents end (scratchpad submit_ft33_cc.sh,
       the original args incl. ++data.train_draw=prefix pending Joaquin''s D907 answer).'
+  - at: '2026-12-09T01:42:13+00:00'
+    text: '2026-12-09 (owner ab68a50c2c1e856f8): CC build FA-ccin2p3-203a6375 passed (AUDIT_GATE ok, both subsets audited,
+      70fca6873 works). Hard CPU check FA-ccin2p3-ae4e1faa failed: datagen.mixed_generation flagged ee_ddg_nlo, train y>=0.05
+      subset (gen 9af1a36e) vs val/test (d321b194) median ln|M|^2 shift -0.30/-0.34, z -7.8/-8.2: a false positive, the cut
+      shifts labels by design (rand check FA-ccin2p3-fa955a01 SMOKE_EXIT 0 on the same generator versions). Fixed c14420844:
+      a subset_pool train pool is compared through its source (derived_from.subset_of), tests/test_mixed_generation.py. Dead
+      hard parent 66391510 cancelled; hard check FA-ccin2p3-dba12b5a and hard parent FA-ccin2p3-8ef42943 (afterok, site pick:
+      CC ~42.7 h) resubmitted @c14420844; rand parent FA-ccin2p3-4ea0714a stays (PENDING Resources, @7889f96ed: differs only
+      by this check and job_rerun_trial''s opt-in).'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
