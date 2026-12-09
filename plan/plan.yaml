@@ -84934,6 +84934,14 @@ entries:
       on their parent (scratchpad submit_ft33.sh: job_rerun_trial.sh of the ftLvbpropsrch bests, seeds 42-44, ++data.train_draw=prefix
       since the controls predate D907). Reader arms ftLddghardvbfix/ftLddgrandvbfix and figure _srchhard in uuddg_read.py
       (4e84b049b, 5871f3435).'
+  - at: '2026-12-09T00:26:06+00:00'
+    text: '2026-12-09 (owner a6e5755e0aa924c91): all 30 step-33 fine-tunes submitted on Jean Zay afterok on their parent (hard:
+      parent slurm 1521588, rand: 1521591): 22 at JZ @5871f3435/d851a98765, the last 8 (rand d6 s43/44, d7, d8) refused for
+      a stale checkout mid-batch (another agent''s sync), resubmitted --allow-stale at d851a98765 (contains 5871f3435; no
+      diff to the run path: run.py, experiment.py, fine_tune.py, models, config, job_rerun_trial.sh, eval_delta.py, datagen.py).
+      On their end: mask audit (1/1), transfer_read collect LTR_JOB=0 (tags *_rerunddghard<s>, *_rerunddgrand<s>), uuddg_read.py
+      read and regions, parent curves (uuddg_zeroshot.py parent runs/ltu_pre_vb_L22ddg{hard,rand}/trial_0000), SUBSET_PASS
+      from FA-jeanzay-775ce14e''s log, then the outcome per the 00:08 design.'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
