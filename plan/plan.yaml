@@ -101893,6 +101893,20 @@ entries:
       experiment.py logF is precomputed in the memmap path (data_mmap.py:873) and at load (experiment.py:2593), neither per
       step; next: profile one F_g validation and a few steps on CPU (.venv-cpu, smoke recipe analysis/fg_preproc/smoke_v4_fg.yaml)
       with and without data.target_physics_fg, find the call that evaluates target_fg per batch.'
+  - at: '2026-12-10T09:06:24+00:00'
+    text: '2026-12-10: step 4 cause. The F_g arm FA-jeanzay-d12f6c21 was slow everywhere it touched the memmap, not in any
+      F_g computation: no per-step F_g code (target_physics_fg is read at experiment.py:685/2118/3390/3922/6116 only; _physics_logF
+      runs only at the feature build data_mmap.py:873 and the in-memory load experiment.py:2593; MmapSource.gather data_mmap.py:208
+      has no F_g branch; chunks fgpre_v4_R/g differ only in ++data.target_physics_fg). Its log against F_R FA-jeanzay-9b43a495:
+      mix_compose 23.7 s vs 8.9 s, dimensionless stats 243 s vs 99 s (base cache only), off-shellness stats (random pass over
+      feat/osh) 43.6 min vs 4.3 min, then ~50 s/step (2 h per 167 steps) vs 0.14 s: 8192 random event reads per batch going
+      to Lustre, i.e. the memmap''s pages not staying in the page cache. sacct: both arms got ReqMem 32000M at 16 CPUs (2000M/CPU;
+      the 4-CPU try 1571316 got 8000M), not the 64G the design asks; F_g on gpu_p13 r6i0n0 (V100-16GB node, 191 GB shared)
+      summed MaxRSS 17.8 GB, F_R on gpu_p2 jean-zay-ia814 (384 GB) 45.5 GB. sites/sites.yaml host_mem_per_cpu said 4G, so
+      site pick --mem 64G gave 16 CPUs = 32 GB. Fixed at b2e8ebd44 (2G: site pick --mem 64G now asks 32 CPUs). Not checked:
+      why the F_R arm did not thrash at the same 32 GB on gpu_p2 (a run at the memory edge; the node differs). No local CPU
+      profile: the local data/ holds no pools (0 .npy), and the slowness is the node''s page cache, which a CPU profile cannot
+      show.'
   ask: 'Permission classifier refusal: adding one line to .claude/md_allowlist.txt so a new LaTeX file may be created. Your
     request for a note explaining our changes to Suprio''s preprocessing needs that new file, backups/suprio_requests/2026-12-09_fg_our_changes.tex
     (gitignored), to compile the PDF; the repository''s guard refuses any new .tex whose path is not on that list, and the
