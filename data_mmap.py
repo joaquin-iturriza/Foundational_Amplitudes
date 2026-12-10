@@ -1164,6 +1164,81 @@ def mom_stats(d, meta, names, need, seed, dimless, draw=None):
     return out
 
 
+def _cgroup_mem_bytes():
+    """The tightest memory limit of this process's cgroup and its parents (v2 memory.max, v1 memory.limit_in_bytes),
+    None when none is set or readable"""
+    lims = []
+    try:
+        for line in open("/proc/self/cgroup"):
+            _, ctrl, path = line.rstrip("\n").split(":", 2)
+            if ctrl not in ("", "memory"):
+                continue
+            base, fname = (("/sys/fs/cgroup", "memory.max") if ctrl == "" else
+                           ("/sys/fs/cgroup/memory", "memory.limit_in_bytes"))
+            while True:
+                f = os.path.join(base + path, fname)
+                if os.path.exists(f):
+                    v = open(f).read().strip()
+                    if v.isdigit() and int(v) < (1 << 60):
+                        lims.append(int(v))
+                if path in ("/", ""):
+                    break
+                path = os.path.dirname(path)
+    except OSError:
+        return None
+    return min(lims) if lims else None
+
+
+def _job_mem_bytes():
+    """The job's host-memory limit: its cgroup's, else SLURM's (SLURM_MEM_PER_NODE, else SLURM_MEM_PER_CPU x CPUs, in
+    MB), None when neither is known"""
+    cg = _cgroup_mem_bytes()
+    if cg is not None:
+        return cg
+    mb = os.environ.get("SLURM_MEM_PER_NODE")
+    if mb is None and os.environ.get("SLURM_MEM_PER_CPU"):
+        mb = int(os.environ["SLURM_MEM_PER_CPU"]) * int(os.environ.get("SLURM_CPUS_ON_NODE", "1"))
+    return int(mb) * (1 << 20) if mb is not None else None
+
+
+def _rss_bytes():
+    with open("/proc/self/statm") as f:
+        return int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE")
+
+
+RAM_MARGIN = 8 << 30   # left for the dataloader workers, evaluation and torch beside the copied arrays
+
+
+def _to_ram(src):
+    """data.memmap_in_ram: the batch source's per-batch maps (momenta, PDG ids, sqrt(s), event offsets, off-shellness,
+    alpha_s) read whole into process memory, shared with the forked dataloader workers. On Lustre the page cache of a
+    map is dropped now and then and every shuffled batch then faults thousands of single pages: fg_preproc's arms
+    stalled 1 to 29 min between validations (FA-jeanzay-9b43a495, -d12f6c21, -9aa30e7e) where a sequential read of
+    the whole cache takes seconds. Done only when the copies, the process's memory and RAM_MARGIN fit the job's
+    memory (cgroup, else SLURM, else MemAvailable); the maps stay otherwise. Maps already copied are skipped (it runs
+    once before the off-shellness statistics, whose shuffled pass over osh faults the same way, and once after
+    alpha_s). Returns whether every map is in memory."""
+    names = [n for n in ("mom", "pdg", "rs", "evp", "osh", "alp") if isinstance(getattr(src, n, None), np.memmap)]
+    if not names:
+        return True
+    need = sum(getattr(src, n).nbytes for n in names)
+    limit = _job_mem_bytes()
+    if limit is None:
+        with open("/proc/meminfo") as f:
+            avail = next(int(l.split()[1]) << 10 for l in f if l.startswith("MemAvailable"))
+        limit = avail + _rss_bytes()
+    if _rss_bytes() + need + RAM_MARGIN > limit:
+        LOGGER.info(f"data.memmap_in_ram: {need / 1e9:.1f} GB of maps do not fit the job's {limit / 1e9:.1f} GB beside "
+                    f"{_rss_bytes() / 1e9:.1f} GB in use; batches read the maps (page cache)")
+        return False
+    t = time.time()
+    for n in names:
+        setattr(src, n, np.array(getattr(src, n)))
+    LOGGER.info(f"data.memmap_in_ram: {need / 1e9:.1f} GB of maps ({', '.join(names)}) read into memory in "
+                f"{time.time() - t:.0f} s (job memory {limit / 1e9:.1f} GB)")
+    return True
+
+
 def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None, draw=None):
     """Point the experiment at the cache for this run: the selection, the tokens, the statistics (its own, or
     frozen), the per-event arrays in the role's shuffled order, and the batch source."""
@@ -1332,8 +1407,11 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None, draw=None):
     src.key_rows = keys
     if str(cfg.model.get("input_asym_regular_target", "none")) == "emission" and exp.all_amp_factor is not None:
         src.logF = np.log(exp.all_amp_factor).astype(np.float32)
+    ram_on = bool(cfg.data.get("memmap_in_ram", True))
     if want_offshell:
         src.osh = _open(fdir, "osh")
+        if ram_on:
+            _to_ram(src)
         n_pdg = src.osh.shape[1]
         step = CHUNK // max(n_pdg, 1)
         mean0, std0 = rows_mean_std(lambda: (src.osh_transformed(ev_rows[i:i + step])
@@ -1364,7 +1442,8 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None, draw=None):
     exp._role_counts = tuple(int(counts[r]) for r in roles)
     exp._mmap_dir = d
     nbytes = _du(d)
-    if bool(cfg.data.get("memmap_prefetch", True)):
+    in_ram = ram_on and _to_ram(src)
+    if bool(cfg.data.get("memmap_prefetch", True)) and not in_ram:
         # one sequential read of the run's selection (a prefix of every segment; the cache may be deeper): the
         # pages then sit in the page cache (file-backed, shared with the workers, reclaimable), and the shuffled
         # batches do not fault them in one random page at a time
