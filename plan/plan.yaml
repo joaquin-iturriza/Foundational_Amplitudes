@@ -76302,6 +76302,15 @@ entries:
       vs A100 differ, one-loop ee->bb 1.6e-3 V100 vs 4.18e-3 A100); L22 ran on A100 TF32 on, L22ddg on V100, so the confound
       is TF32 plus GPU model; outcome lacked the case within band of both at 10^3 and what the mixed case changes'
     at: '2026-12-08T14:52:59+00:00'
+  - tried: 'Step 33 hard parent ltu_pre_vb_L22ddghard (FA-ccin2p3-8ef42943, CC @c14420844): e+e- -> d d~ g train pool cut
+      to y >= 0.05, val/test pools the full ones (design 2026-12-09 00:08), checkpoint on pooled val_loss_no_reg'
+    why: 'The selection kept step 5760 of 64000 (data/uuddg_parent_L22ddghard.json @f9a7f685c): its e+e- -> d d~ g validation
+      NLL, read on the full pool whose soft events the parent never saw, is lowest at 5760 (-0.85) and rises to +1267 by 64000,
+      so the pooled minimum sits there while the five 2->2 processes are far from trained (kept -2.7 to -4.0 against their
+      own minima -6.7 to -8.4 at 64000). The random-pool parent kept step 64000 (all six at their minima, ee_ddg -4.76). Fine-tuning
+      from the hard parent would compare a parent at 9% of training against a trained one, not the pool''s phase-space content;
+      the final 64000-step model was not kept (detached trial deletes model_run0.pt).'
+    at: '2026-12-10T05:05:52+00:00'
   asks:
   - ask: 'GPU budget: 158 GPU-h above 30 with no decision covering it. Joaquin, MK''s loop setup is ready to run. Base, as
       he set it, 84 GPU-h: 3 pretrainings T, T+L1, T+L2 (1 run each, 8.5 GPU-h) and, on the one-loop u u~ -> d d~ and u u~
