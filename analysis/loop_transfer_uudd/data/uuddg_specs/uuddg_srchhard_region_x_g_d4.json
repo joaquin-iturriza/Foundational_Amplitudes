@@ -1,0 +1,160 @@
+{
+"kind": "metric",
+"out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/uuddg_srchhard_region_x_g_d4",
+"arms": {
+"scrvbpropsrch": {
+"color": "orange",
+"marker": "s",
+"label": "from scratch"
+},
+"ftLvbpropsrch": {
+"color": "purple",
+"marker": "P",
+"label": "$2\\to2$, A100"
+},
+"ftLoff42vbfix": {
+"color": "blue",
+"marker": "o",
+"label": "$2\\to2$, $s_p=42$"
+},
+"ftLoff43vbfix": {
+"color": "sky",
+"marker": "^",
+"label": "$2\\to2$, $s_p=43$"
+},
+"ftLddgvbfix": {
+"color": "green",
+"marker": "D",
+"label": "$+\\,e^+e^-\\to d\\bar d g$, all 50k"
+},
+"ftLddghardvbfix": {
+"color": "vermillion",
+"marker": "v",
+"label": "$+\\,e^+e^-\\to d\\bar d g$, $y\\geq0.05$, 30k"
+},
+"ftLddgrandvbfix": {
+"color": "grey",
+"marker": "X",
+"label": "$+\\,e^+e^-\\to d\\bar d g$, random 30k"
+}
+},
+"process": "$u\\bar u\\to d\\bar d g$, one loop",
+"xlabel": "$E_g/\\sqrt{\\hat s}$",
+"ylabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$",
+"yscale": "log",
+"xscale": "log",
+"legend": "upper left",
+"records": [
+{
+"arm": "scrvbpropsrch",
+"x": 0.18737420547599912,
+"y": 0.5760681779405787
+},
+{
+"arm": "scrvbpropsrch",
+"x": 0.34534288391032303,
+"y": 0.4946179144189259
+},
+{
+"arm": "scrvbpropsrch",
+"x": 0.4493109843514169,
+"y": 0.49099862888366647
+},
+{
+"arm": "ftLvbpropsrch",
+"x": 0.18737420547599912,
+"y": 0.5755817943172891
+},
+{
+"arm": "ftLvbpropsrch",
+"x": 0.34534288391032303,
+"y": 0.5569722051410044
+},
+{
+"arm": "ftLvbpropsrch",
+"x": 0.4493109843514169,
+"y": 0.5128714169938278
+},
+{
+"arm": "ftLoff42vbfix",
+"x": 0.18737420547599912,
+"y": 1.1052096664346205
+},
+{
+"arm": "ftLoff42vbfix",
+"x": 0.34534288391032303,
+"y": 0.6256373731979712
+},
+{
+"arm": "ftLoff42vbfix",
+"x": 0.4493109843514169,
+"y": 0.6239305564768338
+},
+{
+"arm": "ftLoff43vbfix",
+"x": 0.18737420547599912,
+"y": 1.108305951763133
+},
+{
+"arm": "ftLoff43vbfix",
+"x": 0.34534288391032303,
+"y": 0.521982276413621
+},
+{
+"arm": "ftLoff43vbfix",
+"x": 0.4493109843514169,
+"y": 0.5220544356781377
+},
+{
+"arm": "ftLddgvbfix",
+"x": 0.18737420547599912,
+"y": 0.5441478412455315
+},
+{
+"arm": "ftLddgvbfix",
+"x": 0.34534288391032303,
+"y": 0.6510255681071953
+},
+{
+"arm": "ftLddgvbfix",
+"x": 0.4493109843514169,
+"y": 0.5925173177286203
+},
+{
+"arm": "ftLddghardvbfix",
+"x": 0.18737420547599912,
+"y": 0.5454481895637372
+},
+{
+"arm": "ftLddghardvbfix",
+"x": 0.34534288391032303,
+"y": 0.6461506748779782
+},
+{
+"arm": "ftLddghardvbfix",
+"x": 0.4493109843514169,
+"y": 0.5292880730760804
+},
+{
+"arm": "ftLddgrandvbfix",
+"x": 0.18737420547599912,
+"y": 0.5257223904603436
+},
+{
+"arm": "ftLddgrandvbfix",
+"x": 0.34534288391032303,
+"y": 0.623801133043755
+},
+{
+"arm": "ftLddgrandvbfix",
+"x": 0.4493109843514169,
+"y": 0.544544459914765
+}
+],
+"ylim": [
+0.301253879010229,
+3.1938378795728215
+],
+"process_loc": "lower right",
+"legend_pt": "min"
+}
