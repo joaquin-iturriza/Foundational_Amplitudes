@@ -76,6 +76,13 @@ def cut_sidecars(src, out, idx, n):
             np.save(out[:-len(".npy")] + ext, x[idx])
 
 
+def require_sidecars(src, side):
+    """A source whose recipe says per-event alpha_s but has no .alphas.npy would give a cut without one, refused by the
+    audit gate (step 34 build FA-jeanzay-13ca6604: Jean Zay's rand30k predated cut_sidecars, 70fca6873)."""
+    if side.get("per_event_alphas") and not os.path.exists(src[:-len(".npy")] + ".alphas.npy"):
+        raise SystemExit(f"{src}: per_event_alphas but no .alphas.npy sidecar; rebuild or copy the source's sidecar first")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True)
@@ -95,6 +102,7 @@ def main():
     assert rec.get("store_tag"), f"{a.dst}: {a.name} has no {a.role} store tag (the subset would take the catalog pool's path)"
     assert out != src, out
     side = json.load(open(src + ".recipe.json"))
+    require_sidecars(src, side)
     data = np.load(src)
     born = np.load(src[:-len(".npy")] + ".born.npy")
     assert len(born) == len(data), (len(born), len(data))

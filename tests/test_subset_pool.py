@@ -110,3 +110,14 @@ def test_experiment_spec_keeps_pool_tags():
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+def test_require_sidecars(tmp_path):
+    """A source with per-event alpha_s and no .alphas.npy is refused (step 34 build FA-jeanzay-13ca6604)."""
+    src = str(tmp_path / "p.npy")
+    np.save(src, np.zeros((3, 2)))
+    S.require_sidecars(src, {})                       # no per-event alpha_s: nothing to cut
+    with pytest.raises(SystemExit):
+        S.require_sidecars(src, {"per_event_alphas": True})
+    np.save(src[:-4] + ".alphas.npy", np.zeros(3))
+    S.require_sidecars(src, {"per_event_alphas": True})
