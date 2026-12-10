@@ -102255,6 +102255,16 @@ entries:
       the batch maps into process memory (shared with forked workers) when they fit the job''s cgroup/SLURM memory with 8
       GB margin, before the off-shellness pass; tests/test_memmap_in_ram.py. My earlier reading (thrashing at 32 GB) explained
       d12f6c21''s worse case but not the stalls: they remain at 64 GB.'
+  - at: '2026-12-10T14:50:00+00:00'
+    text: '2026-12-10: F_g arm FA-jeanzay-92bd0413 SEED_DONE (slurm 1626536, code e5e3c216e): log ''data.memmap_in_ram: 15.8
+      GB of maps (mom, pdg, rs, evp, osh) read into memory in 14 s (job memory 67.1 GB)'', cache opened in 94 s (was 2692
+      s and 22 min), 16770 steps in 40.26 min (0.136 s/step, F_R arm 0.3375 s/step on page-cache maps), against the 1.5 h
+      target. Curves from the logs'' val_loss_no_reg (HETEROSC NLL; the two arms'' targets differ, so their levels are not
+      comparable): 101 validations each, both falling through the run with the best at the last validation (F_R -2.196, F_g
+      -2.068), largest rise between validations 0.164 (F_R) and 0.147 (F_g), 3 and 2 rises above 0.1. Step 2 reads submitted
+      on Jean Zay (scripts/job_catalog_v3_short.sh catcase_read eval, CATCASE_RUN=runs/fgpre_v4_target{Fg,R}_T16770_s42, code
+      e05e78f08): F_g FA-jeanzay-d15f7506 (slurm 1633946), F_R FA-jeanzay-a09bc227 (slurm 1634000), target 1.2 h each (step-11
+      reads 0.23 h, HD5 reread 1.08 h), --time 03:00:00, 6 GPU-h limit in all.'
   ask: 'Permission classifier refusal: adding one line to .claude/md_allowlist.txt so a new LaTeX file may be created. Your
     request for a note explaining our changes to Suprio''s preprocessing needs that new file, backups/suprio_requests/2026-12-09_fg_our_changes.tex
     (gitignored), to compile the PDF; the repository''s guard refuses any new .tex whose path is not on that list, and the
