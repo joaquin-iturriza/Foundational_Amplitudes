@@ -83231,8 +83231,7 @@ entries:
       results.tex: ddghard, ymin05, val pool cut, validation pool cut, own support, subset_pool, early checkpoint, kept step,
       val_store_tag, hard parent, hard-pool, out-of-support (none); decisions on checkpoint selection (D62, D85, D89) not
       bearing.'
-  step_waits:
-    '32': FA-jeanzay-f7e5bf16
+  step_waits: {}
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -85334,7 +85333,6 @@ entries:
     '30': '2026-12-08T05:29:01+00:00'
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
-    '32': '2026-12-10T07:09:58+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
