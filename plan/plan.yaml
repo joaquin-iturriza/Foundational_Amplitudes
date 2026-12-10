@@ -83229,10 +83229,8 @@ entries:
       val_store_tag, hard parent, hard-pool, out-of-support (none); decisions on checkpoint selection (D62, D85, D89) not
       bearing.'
   step_waits:
-    '31': 'step 33 random-pool half: 15 fine-tunes on Jean Zay FA-jeanzay-8d790872 FA-jeanzay-182c9b4c FA-jeanzay-1005b457
-      FA-jeanzay-257ab4cd FA-jeanzay-96d75c4c FA-jeanzay-d79e880f FA-jeanzay-765a32a7 FA-jeanzay-b4f25f06 FA-jeanzay-8e367075
-      FA-jeanzay-00ffa2f4 FA-jeanzay-e40dcc0a FA-jeanzay-b1daf230 FA-jeanzay-0d633adf FA-jeanzay-b5a63925 FA-jeanzay-cf3a3098  (hard
-      half waits on step 32''s retrained parent)'
+    '31': FA-jeanzay-27a8a19b (step 32's hard parent; the random half is read, figs_uuddg/uuddg_srchrand_*; the hard/random
+      outcome needs the hard half's 15 fine-tunes)
     '32': FA-jeanzay-27a8a19b
   targets:
   - batch: ltuudd_vob_born
@@ -85319,7 +85317,7 @@ entries:
     '30': '2026-12-08T05:29:01+00:00'
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
-    '31': '2026-12-10T05:12:23+00:00'
+    '31': '2026-12-10T06:46:37+00:00'
     '32': '2026-12-10T06:29:47+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
