@@ -98,10 +98,6 @@ def test_ensure_dataset_never_overwrites_other_size(tmp_path):
     assert open(out, "rb").read() == before
 
 
-if __name__ == "__main__":
-    sys.exit(pytest.main([__file__, "-q"]))
-
-
 def test_experiment_spec_keeps_pool_tags():
     """The experiment's recipe specs carry every pool-location key register_recipe_processes reads: dropping
     val_store_tag and subset made FA-jeanzay-27a8a19b read the uncut val pool at the cut's n_val (2026-12-10)."""
@@ -110,3 +106,7 @@ def test_experiment_spec_keeps_pool_tags():
     src = inspect.getsource(experiment.AmplitudeExperiment._resolve_recipe_config)
     for key in ("store_tag", "val_store_tag", "subset"):
         assert f'"{key}": ' in src and f'p.get("{key}"' in src, key
+
+
+if __name__ == "__main__":
+    sys.exit(pytest.main([__file__, "-q"]))
