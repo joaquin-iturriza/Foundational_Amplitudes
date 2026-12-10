@@ -102252,6 +102252,20 @@ entries:
       on Jean Zay (scripts/job_catalog_v3_short.sh catcase_read eval, CATCASE_RUN=runs/fgpre_v4_target{Fg,R}_T16770_s42, code
       e05e78f08): F_g FA-jeanzay-d15f7506 (slurm 1633946), F_R FA-jeanzay-a09bc227 (slurm 1634000), target 1.2 h each (step-11
       reads 0.23 h, HD5 reread 1.08 h), --time 03:00:00, 6 GPU-h limit in all.'
+  - at: '2026-12-10T15:23:16+00:00'
+    text: '2026-12-10: step 2 pair read (analysis/fg_preproc/pair_read.py at 616516b1e, data/pair_fgpre_v4{,_summary}.json
+      at 235c59d6b; reads FA-jeanzay-d15f7506 F_g and FA-jeanzay-a09bc227 F_R, both COMPLETED). Measure m = med|ln(|M|^2_pred/|M|^2_true)|,
+      held-out probes of the design''s 8 sets (385, b-free, 2000 events each: the reads ran on the val split, 2000 events,
+      HD5 on test 2000, not the design''s 1e4 test; the seed noise was measured at 2000 val events, so the thresholds match),
+      trained processes on 200 val events of the sigma-stage model. Median log10(m_g/m_R) per group (threshold 0.05): held
+      out d_g=0 -0.079 (n=261, F_g better), d_g>0 -0.037 (n=91, within), held-out loop-induced gg->ZH +0.507 (n=2; m_g 6.85/12.1
+      vs m_R 1.91/4.19), held out with no trained neighbour +0.333 (n=31, 25 of them 2->5, H2p5), trained all -0.061 (n=1153;
+      Z'' -0.312, 2HDM -0.094, loop-induced -0.027). Spearman rho(log10 ratio, d_g) over d_g>0 0.171 (n=91) against the seed
+      pairs'' max|rho| 0.200 on the same population: no trend beyond seed noise. Design verdict: neither (yes needs d_g>0
+      worse by >0.05; no needs d_g=0 or trained worse by >0.05; F_g is better on both). Joaquin''s case d dbar->ZZZ (DAN):
+      m_g 0.215 vs m_R 0.624 (F_g 2.9x better, d_g=0); u ubar->ZZZ 0.027 vs 0.020. Where F_g loses: 2->5 held out (no trained
+      2->5 neighbour) and held-out loop-induced gg->ZH. H3 (95) and H6 (5) were read too but are not in the design: not scored.
+      Figures figs/pair_fgpre_v4_m, figs/pair_fgpre_v4_ratio_dg (captions pass check_caption).'
   ask: 'Permission classifier refusal: adding one line to .claude/md_allowlist.txt so a new LaTeX file may be created. Your
     request for a note explaining our changes to Suprio''s preprocessing needs that new file, backups/suprio_requests/2026-12-09_fg_our_changes.tex
     (gitignored), to compile the PDF; the repository''s guard refuses any new .tex whose path is not on that list, and the
