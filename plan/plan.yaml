@@ -85232,6 +85232,17 @@ entries:
       site pick (CC wait ~34 h, JZ ~0.5 h), parent files copied CC->JZ (md5 identical), prefix draw (D921), FA_RUNS_ON_SCRATCH=1
       (JZ WORK quota), JZ @653a59b5b (no diff to the run path against trunk). Configs composed locally with Hydra --cfg job
       (D925): pretrained_path, seed, train_draw prefix, iterations 2816 at d4.'
+  - at: '2026-12-10T06:31:21+00:00'
+    text: '2026-12-10 (owner a4310ce2265808376). Step 33 random half read (E27161): 15/15 fine-tunes of ltu_pre_vb_L22ddgrand
+      (30000 random e+e- -> d d~ g rows) masks 1/1, EVAL_DELTA_DONE, collected. 3-seed median [min,max] test med|ln(|V_pred|/|V_true|)|
+      at 10^2/10^2.5/10^3/10^3.5/10^4: 0.553 [0.429,0.602] / 0.192 [0.174,0.204] / 0.0661 / 0.0271 / 0.0072 (data/uuddg_read.json).
+      At 10^2.5 random/full-pool L22ddg 1.01 (band 1.17, within); 2->2 parents over random 1.93 (L22), 1.84, 1.72 (retrained
+      s_p 42, 43), each beyond band: 30000 random rows carry the whole gain, so the ''subsets too few'' branch is out for
+      the random cut. Regions at 10^2.5 (uuddg_read.py regions): random below/above y=0.05 0.172/0.208 vs L22ddg 0.167/0.191
+      vs 2->2 0.33-0.35/0.33-0.39. Hard/random comparison waits on step 32. Step 32: n_val 3255 (ad5952625); site pick allotted
+      Jean Zay; build of both ee_ddg cuts + audit FA-jeanzay-de973bd5, parent FA-jeanzay-27a8a19b afterok (4 GPU-h, --time
+      06:00, SLURM start estimate 2026-12-11 18:53); a CC build FA-ccin2p3-ec06abdd went out before the pick (val cut on CC
+      too).'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
