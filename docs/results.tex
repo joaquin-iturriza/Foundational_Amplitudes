@@ -258,6 +258,55 @@ exactly. Every such pool was relabelled at $\Gamma_t=1.4915$\,GeV by \code{tools
 beside it (Sec.~\ref{sec:extrap-copy}); runs trained before the relabel saw the zero-width labels on those processes. The network sees $\log|V|$, or its signed log on a pool that
 changes sign (Eq.~\eqref{eq:trafo}): the log is the encoding only.
 
+\subsection{Suprio's diagram factor $F_g$ against $F_R$ in a catalog\_v4 pretraining (2026-12-10)}\label{sec:fg-pair}
+Suprio's target $T_g=\ln(|\mathcal M|^2/F_g)$ replaces $F_R$'s coupling powers and antenna by an incoherent sum over
+the process's unitary-gauge tree diagrams of couplings squared times propagator denominators; extended by us to every
+catalog\_v4 process (loop-induced, $Z'$, 2HDM; D919), it was asked whether it fails on held-out processes such as
+$d\bar d\to ZZZ$, and whether those failures sit where a probe's $T_g$ level lies outside its trained neighbours' (D915).
+Two pretrainings identical but for the target ($\mu$P L-GATr slim, catalog\_v4's training recipe, the step-2 design of
+\code{fg\_preproc}, one seed each) were read zero-shot on the design's held-out sets and on their own validation events
+(\code{analysis/fg\_preproc/pair\_read.py}). $m=\mathrm{med}\,|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ per
+process; $d_g$ is how far a probe's median $T_g$ lies outside the range of the median $T_g$ of the trained processes with
+its final-state particle counts. $T_g$ is the better target almost everywhere: the median $\log_{10}(m_g/m_R)$ is
+$-0.079$ over the $261$ held-out probes inside that range, $-0.037$ over the $91$ outside it and $-0.061$ over the $1153$
+trained processes; $d\bar d\to ZZZ$ itself drops from $m_R=0.624$ to $m_g=0.215$. Its rank correlation with $d_g$ over the
+probes outside, $0.17$, stays within the $0.20$ that pairs of seeds of one setup give on the same probes, so the
+level-coverage reading has no support here; the design's outcome is neither branch (no group worse beyond the seed
+spread of a group median, $0.05$, where $d_g$ is defined). $T_g$ loses in two places outside the rule: the $31$ held-out
+probes with no trained process of their particle counts, mostly $2\to5$, at $+0.333$, and held-out $gg\to ZH$ at one loop,
+$m_g=6.85$ and $12.1$ against $m_R=1.91$ and $4.19$ on its two pool sets (Fig.~\ref{fig:fg_pair}).
+% src: python3 analysis/fg_preproc/pair_read.py analyse @9a937e7c1
+% claim: groups.held_in.med_lr=-0.079
+% claim: groups.held_in.n=261
+% claim: groups.held_out.med_lr=-0.037
+% claim: groups.held_out.n=91
+% claim: groups.train.med_lr=-0.061
+% claim: groups.train.n=1153
+% claim: probe.dc_ddx_zzz.m_R=0.624
+% claim: probe.dc_ddx_zzz.m_g=0.215
+% claim: rho=0.17
+% claim: null_rho=0.20
+% claim: groups.held_none.n=31
+% claim: groups.held_none.med_lr=0.333
+% claim: probe.v4_gg_zh_loop.m_g=6.85
+% claim: probe.hd_gg_zh_loop.m_g=12.1
+% claim: probe.v4_gg_zh_loop.m_R=1.91
+% claim: probe.hd_gg_zh_loop.m_R=4.19
+% allow: 0.05 because the design's group threshold, a set value
+% allow: 2HDM
+% allow: 2 because the square of |M|^2
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{../analysis/fg_preproc/figs/pair_fgpre_v4_m.pdf}
+\includegraphics[width=0.36\linewidth]{../analysis/fg_preproc/figs/pair_fgpre_v4_ratio_dg.pdf}
+\caption{catalog\_v4 pretrainings on $T_g$ and on $T_R$, one seed each. Left: per process $m$ under $T_g$ against $m$
+under $T_R$, held out inside and outside the trained neighbours' $T_g$ range, held out with no trained neighbour, and
+trained; points below $y=x$ favour $T_g$. Right: $\log_{10}(m_g/m_R)$ of the held-out probes against $d_g$, the dashed
+lines the seed spread of a single probe.}
+\label{fig:fg_pair}
+\end{figure}
+
 \section{The process catalog}\label{sec:catalog}
 The joint pretraining sets so far were hand-picked: the $8$- and $25$-process sets, and the
 $448$-set of Sec.~\ref{sec:bigrun}, which is $25$ bases times parameter scans. For the re-run
