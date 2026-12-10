@@ -101373,10 +101373,6 @@ entries:
       explaining the F_g modifications on our side: the tree-only fix (9f48a3f1f), the loop-induced extension, Z''/2HDM couplings
       from UFO cards, per-process cards (top 172.5), no F_R fallback, with the ext30 level/spread numbers; read against his
       note of 2026-12-09 (2026-12-09_fg_note1.txt, F_star)'
-    4: 'Find and fix why the F_g arm runs ~2 h per validation interval where the F_R arm runs 0.34 s/step (FA-jeanzay-d12f6c21
-      TIMEOUT, finding 2026-12-10): profile an F_g run''s steps and one validation on CPU with and without data.target_physics_fg,
-      fix where every F_g run picks it up, then rerun only the F_g arm (chunk analysis/fg_preproc/chunks/fgpre_v4_g.txt, --cpus-per-task=16,
-      the JZ F_g features exist) and read the pair (step 2) against F_R''s FA-jeanzay-9b43a495'
   done_when: null
   notes_ref: null
   match: FA-*-fgpre*
@@ -101572,16 +101568,9 @@ entries:
       if:
       - 'note drafted: main session sends it to Joaquin'
       - 'a modification conflicts with F_star: say so in the note and to Joaquin'
-    4:
-      feeds: step 2's read (D915 pair)
-      if:
-      - 'the slowdown is an F_g evaluation per batch or per validation: move it to the memmap features (precomputed) and rerun
-        the F_g arm'
-      - 'it is the node or I/O (same code fast elsewhere): rerun the F_g arm as is with its time from F_R''s 0.34 s/step'
   step_waits:
     '1': the step-2 pair's held-out read (whether the level test is still needed); held by D912 "1. Not yet" until then
     '2': FA-jeanzay-d15f7506 FA-jeanzay-a09bc227
-    '4': FA-jeanzay-d15f7506 FA-jeanzay-a09bc227 (fixed and the F_g arm ran at 0.136 s/step; closes with step 2's read)
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
     '2': '2026-12-10T14:49:07+00:00'
