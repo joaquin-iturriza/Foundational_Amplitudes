@@ -3,12 +3,30 @@ exists' on the dir its OOM-killed first try left); a dir holding a model is left
 (FA-jeanzay-d12f6c21 timed out holding a best-so-far model)."""
 import os
 import sys
+import time
+_real = time.time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sweep"))
 from run_fixed_hp import set_aside_stale
 
 
-def test_stale_moved_model_kept(tmp_path):
+def _age(d):
+    old = time.time() - 3600
+    for f in [d, *d.rglob("*")]:
+        os.utime(f, (old, old))
+
+
+def test_recent_dir_not_moved(tmp_path):
+    d = tmp_path / "run"
+    d.mkdir()
+    (d / "log").write_text("x")
+    assert set_aside_stale(str(d)) is None and d.exists()   # a live run's dir: modified just now
+    _age(d)
+    assert set_aside_stale(str(d)) == f"{d}.failed1"
+
+
+def test_stale_moved_model_kept(tmp_path, monkeypatch):
+    monkeypatch.setattr(time, "time", lambda: _real() + 3600)   # the dirs are older than 15 min
     d = tmp_path / "run"
     (d / "models").mkdir(parents=True)
     (d / "config.yaml").write_text("x")

@@ -5,7 +5,7 @@ sweep trial would be; its result JSON (val_loss = the best checkpoint's val_loss
 <sweep_dir>/<name>/results/fixed.json.
     python sweep/run_fixed_hp.py --config sweep/<cfg>.yaml --name <cell name> --steps T key=value [key=value ...]
 """
-import argparse, os, subprocess, sys
+import argparse, os, subprocess, sys, time
 import yaml
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(HERE)]
 import siteconf
@@ -20,6 +20,11 @@ def set_aside_stale(run_dir, result=None):
     m = os.path.join(run_dir, "models")
     done = os.path.exists(result) if result else (os.path.isdir(m) and os.listdir(m))
     if not os.path.isdir(run_dir) or done:
+        return None
+    # a live run of the same name (submitted twice) keeps writing: no marker file exists, so the mtime rule
+    newest = max(os.path.getmtime(os.path.join(run_dir, f)) for f in ["", *os.listdir(run_dir)])
+    if time.time() - newest < 900:
+        print(f"run_fixed_hp: {run_dir} modified in the last 15 min, not moved aside (a live run?)", flush=True)
         return None
     k = 1
     while os.path.exists(f"{run_dir}.failed{k}"):
