@@ -83279,6 +83279,30 @@ entries:
       retrained 2->2 parents at 10^2.5 (A100 over s_p=43 1.12, par:uuddg-pool); seed band <- measured spread: each cell''s
       own 3-seed max/min (uuddg_read.read comparison, D831); first quarter <- measured: the first hard parent''s unusable
       kept step 5760 of 64000 against trained parents kept at 64000 (data/uuddg_parent_L22ddghard.json, uuddg_parent_L22ddgrand.json)'
+    fix_at: '2026-12-10T13:41:50+00:00'
+    fix: '(1) Outcome has a hole (check 4): the three branches leave out the case where the soft-only cell is within B of
+      the random 30k AND within band of the 2->2 parents. That case is likely, not hypothetical: random is 0.192 and the 2->2
+      parents 0.330-0.370 (ratio 1.72-1.93), and a 3-seed band can reach 1.44 (the hard cell''s own max/min, uuddg_read.json
+      d5). For example soft = 0.26 gives 1.35 against random and 1.27-1.42 against the 2->2 parents, both inside. Add an UNRESOLVED
+      branch (within both: no verdict, reported with the regions split) and say what it changes. Also define ''its band''
+      in the YES branch (B as defined, or each pair''s own max/min plus 1.12). (2) Row count moves with the axis (checks 1/11):
+      the soft-only parent has 10506 e+e- -> d d~ g rows against the random parent''s 30000. Under the uniform sampler that
+      is about 3x less e+e- -> d d~ g exposure. Step 33 only showed that 50k -> 30k is harmless (random/all 1.01, band 1.17);
+      30k -> 10.5k was never measured. So a NO or MIXED cannot tell ''the soft rows need the hard rows'' from ''too few rows''.
+      A YES is unaffected. Fix it one of two ways. (a) Add a row-count control in the same batch: a parent with 10506 rows
+      drawn at random from the rand30k pool (subset_pool --select random, seed 0, same val treatment as the random parent),
+      plus its 15 fine-tunes. That is about 11.5 GPU-h more, about 23 in total, within D844''s 100, and it serves D844''s
+      ''understand why''. (b) Reword NO and MIXED to ''at 10506 rows the soft rows do not carry it; the row count is not separated'',
+      and make the row-count control that branch''s next design. (3) Gate threshold with no source (check 4): ''kept step
+      past the first quarter of training'' cites 5760/64000 (9%) and 64000 (100%), and neither gives 25%. The 0.40-nat 2->2
+      gate (sourced and confirmed: u u~ -> Z Z -8.40 vs -8.00 in uuddg_parent_L22ddg.json / _L22ddgrand.json) already rejects
+      an untrained parent like the first hard one (its 2->2 kept at -2.7 to -4.0). Drop the quarter rule or source its number.
+      (4) Name the data-build step (check 14/19): who builds the rand30kymax05 train and ymax05 val subsets on Jean Zay before
+      the parent (a CPU build + audit job, as in step 32, with the parent afterok on it). datagen refuses to generate a subset
+      pool (datagen.py:570-585), so the parent will fail without the build. The step-32 val overwrite shows this build path
+      has broken before. Everything else holds: the measure responds (hard 0.343 [0.265,0.381] vs random 0.192 [0.174,0.204],
+      ratio 1.78, band 1.44, uuddg_read.json); the 0.40 nats and 1.12 are sourced; the config diff is name+recipe only; HETEROSC;
+      same test pool; one parent seed (D922); fine-tunes at the ftLvbpropsrch bests with prefix draw (D921).'
   step_waits: {}
   targets:
   - batch: ltuudd_vob_born
