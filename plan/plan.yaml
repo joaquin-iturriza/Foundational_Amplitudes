@@ -85448,6 +85448,18 @@ entries:
       recipe id mismatch), so a wrong n_val overwrites a cached pool. (3) tools/subset_pool.py gains ymax:C (rows y < C) and
       datagen.mixed_generation follows a cut of a cut back to the generated pool (6923cd43f; tests test_subset_pool.py::test_select,
       test_mixed_generation.py::test_subset_pool_compares_its_source).'
+  - at: '2026-12-10T14:01:11+00:00'
+    text: '2026-12-10 (owner a5bbf4b7d0a731061). Step 34 (D844) submitted on Jean Zay (site pick jeanzay) under the design
+      passed 2026-12-10 13:45 (revision 1 after the 13:41 FIX: row-count control added, band B_XY = max(seed max/min, 1.12),
+      UNRESOLVED branch, quarter rule dropped, build named). Build+audit FA-jeanzay-13ca6604 (slurm 1628659: subset_pool cuts
+      soft train 10506 / soft val 1745 / rand10k train 10506 from the random 30k, audit gate on both recipes); parents afterok:
+      soft-only ltu_pre_vb_L22ddgsoft FA-jeanzay-741e8597 (1628704), row-count control ltu_pre_vb_L22ddgrand10k FA-jeanzay-664c144f
+      (1628722), --time 06:00, target 4 h; 15 fine-tunes each afterok on its parent (scratchpad submit_ft34_jz.sh: ftLvbpropsrch
+      bests d4-d8, seeds 42-44, prefix draw, FA_RUNS_ON_SCRATCH=1, tags _rerunddgsoft<s> / _rerunddgrand10k<s>), --time 01:00,
+      target 0.5 h. Configs @e05e78f08: sweep/sweep_config_ltu_pre_vb_L22ddgsoft.yaml + recipes/ltu_mk_L22ddgsoft.yaml, sweep/sweep_config_ltu_pre_vb_L22ddgrand10k.yaml
+      + recipes/ltu_mk_L22ddgrand10k.yaml. Cost 2 x 4 + 30 x 0.5 = 23 GPU-h. On their end: mask audit, transfer_read collect
+      (LTR_FAM=ltumk_uuddg_ LTR_SITE=jeanzay LTR_JOB=0, arms ftLddgsoftvbfix, ftLddgrand10kvbfix), parent gate (uuddg_zeroshot.py
+      parent on both), uuddg_read.py read (draws _srchsoft), regions, claims split_d5, outcome per the design.'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
