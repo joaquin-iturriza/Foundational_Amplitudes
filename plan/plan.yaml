@@ -76118,7 +76118,11 @@ entries:
   - D844
   - D886
   - D921
-  next: null
+  next:
+    32: 'Step 34 (D844): soft-only parent ltu_pre_vb_L22ddgsoft = the random-30k parent with its e+e- -> d d~ g pool cut to
+      its own 10506 rows at y < 0.05 (val cut to y < 0.05, 1745 rows), one parent (seed 42) + 15 fine-tunes (ftLvbpropsrch
+      bests, d4-d8, seeds 42-44): do the soft/collinear rows alone carry the u u~ -> d d~ g gain at D_train 10^2.5, or only
+      with the hard rows beside them'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -85893,6 +85897,15 @@ entries:
   - decision: D844
     clause: loop_transfer_uudd
     step: 31
+  step_why:
+    32:
+      feeds: 'D844: why the transfer happens / what in e+e- -> d d~ g transfers'
+      if:
+      - 'soft-only within band of random 30k and beyond the 2->2 parents: the soft/collinear rows alone carry the gain; next,
+        test what in them (soft-gluon factorisation against the 2->2 pools)'
+      - 'soft-only at the 2->2 parents'' level: the soft rows transfer only beside the hard rows; the gain needs the 2->3
+        process over its whole phase space'
+      - 'between: the soft rows carry part of it, reported with the split'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
