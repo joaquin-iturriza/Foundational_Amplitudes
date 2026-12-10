@@ -32,8 +32,8 @@ def fig(tmp_path):
     return str(tmp_path / "f.png")
 
 
-def test_refuses_undefined_entries(fig):
-    assert cc.refusals(fig, r"(a) Loss against step. Legend: $u\bar u\to t\bar t$.")
+def test_undefined_entries_are_a_note_not_a_refusal(fig):     # send_check 2026-12-04: caption wording never refuses
+    assert cc.refusals(fig, r"(a) Loss against step. Legend: $u\bar u\to t\bar t$.") == []
 
 
 def test_accepts_defined_entries(fig):
