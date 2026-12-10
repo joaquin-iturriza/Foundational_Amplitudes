@@ -11,4 +11,4 @@ processes:
   - {name: uubar_ZZ_nlo, sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
   - {name: uubar_ttbar_qcdborn_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
   - {name: gg_ttbar_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
-  - {name: ee_ddg_nlo, sqrts: [25, 1000], n_train: 30000, n_val: 5000, n_test: 5000, store_tag: ymin05, sampling: {mode: mixture, virt_mixture: true}}
+  - {name: ee_ddg_nlo, sqrts: [25, 1000], n_train: 30000, n_val: 5000, n_test: 5000, store_tag: ymin05, subset: {src: recipes/ltu_mk_L22ddg.yaml, select: "ymin:0.05", seed: 0}, sampling: {mode: mixture, virt_mixture: true}}

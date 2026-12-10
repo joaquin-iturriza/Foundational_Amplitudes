@@ -34,12 +34,12 @@ def entry(spec, name):
     return next(p for p in doc["processes"] if p["name"] == name)
 
 
-def train_path(spec, name):
+def train_path(spec, name, role="train"):
     e = entry(spec, name)
-    datagen.pool_path(name, e["sqrts"][0], e["sqrts"][1], "train", spec=spec)   # registers the spec's entries
-    rec = mg.variable_energy_recipe(name, float(e["sqrts"][0]), float(e["sqrts"][1]), int(e["n_train"]),
-                                    role="train", seed=42)
-    return mg.recipe_output_path(rec, datagen.dest_for_role("train")), rec
+    datagen.pool_path(name, e["sqrts"][0], e["sqrts"][1], role, spec=spec)   # registers the spec's entries
+    rec = mg.variable_energy_recipe(name, float(e["sqrts"][0]), float(e["sqrts"][1]), int(e["n_" + role]),
+                                    role=role, seed=42)
+    return mg.recipe_output_path(rec, datagen.dest_for_role(role)), rec
 
 
 def smallest_invariant(rows):
@@ -56,6 +56,8 @@ def select(rows, how, n, seed):
         assert how.startswith("ymin:"), how
         ok = np.flatnonzero(smallest_invariant(rows) >= float(how[5:]))
         print(f"SUBSET_PASS {len(ok)} of {len(rows)} ({len(ok) / len(rows):.4f}) at {how}", flush=True)
+    if n is None:          # every passing row (--all)
+        return ok
     if len(ok) < n:
         raise SystemExit(f"{how}: {len(ok)} rows pass, fewer than n_train {n}")
     return np.sort(rng.choice(ok, n, replace=False))
@@ -79,16 +81,24 @@ def main():
     ap.add_argument("--name", required=True)
     ap.add_argument("--select", required=True)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--role", default="train", choices=("train", "val"))   # val: the entry's val_store_tag
+    ap.add_argument("--all", action="store_true", help="keep every passing row; the entry's n_<role> must equal their count")
+    ap.add_argument("--count", action="store_true", help="print SUBSET_PASS for the source and stop")
     a = ap.parse_args()
-    src, _ = train_path(a.src, a.name)
-    out, rec = train_path(a.dst, a.name)
-    assert rec.get("store_tag"), f"{a.dst}: {a.name} has no store_tag (the subset would take the catalog pool's path)"
+    src, _ = train_path(a.src, a.name, a.role)
+    if a.count:
+        select(np.load(src), a.select, 0, a.seed)
+        return
+    out, rec = train_path(a.dst, a.name, a.role)
+    assert rec.get("store_tag"), f"{a.dst}: {a.name} has no {a.role} store tag (the subset would take the catalog pool's path)"
     assert out != src, out
     side = json.load(open(src + ".recipe.json"))
     data = np.load(src)
     born = np.load(src[:-len(".npy")] + ".born.npy")
     assert len(born) == len(data), (len(born), len(data))
-    idx = select(data, a.select, int(rec["n_events"]), a.seed)
+    idx = select(data, a.select, None if a.all else int(rec["n_events"]), a.seed)
+    if len(idx) != int(rec["n_events"]):
+        raise SystemExit(f"--all: {len(idx)} rows pass; set the entry's n_{a.role} to {len(idx)} in {a.dst}")
     tmp = out + ".tmp.npy"
     np.save(tmp, data[idx])
     os.replace(tmp, out)

@@ -327,6 +327,19 @@ def register_recipe_processes(specs, default_sampling=None):
         elif name in PROCESSES:
             # the tag is the entry's own: never inherited from a base registered earlier (v4_gg_ttx__thr from v4_gg_ttx)
             PROCESSES[name].pop("store_tag", None)
+        if name in PROCESSES:
+            # `val_store_tag`: the val pool under its own file name too (a tools/subset_pool.py cut of the frozen val pool,
+            # so checkpoint selection reads the parent's own train support; loop_transfer_uudd step 33); entry's own
+            if s.get("val_store_tag"):
+                PROCESSES[name]["val_store_tag"] = str(s["val_store_tag"])
+            else:
+                PROCESSES[name].pop("val_store_tag", None)
+            # `subset`: the tagged pools are tools/subset_pool.py cuts of another recipe's pools ({src, select, seed}),
+            # never generated (datagen.ensure_dataset refuses and names the command); the entry's own
+            if s.get("subset"):
+                PROCESSES[name]["subset"] = dict(s["subset"])
+            else:
+                PROCESSES[name].pop("subset", None)
         samp = s.get("sampling") or default_sampling
         if samp is not None and name in PROCESSES:
             PROCESSES[name]["sampling"] = dict(samp)
@@ -5098,6 +5111,8 @@ def variable_energy_recipe(process, sqrts_min, sqrts_max, n_events,
     if cfg.get("store_tag") and role not in ("val", "test"):
         # train only: a frozen val/test pool of the same spec is the catalog's own file (one physical sample per spec)
         recipe["store_tag"] = cfg["store_tag"]
+    elif role == "val" and cfg.get("val_store_tag"):
+        recipe["store_tag"] = cfg["val_store_tag"]
     if cfg.get("beam_masses") is not None:
         recipe["beam_masses"] = {str(k): float(v) for k, v in sorted(cfg["beam_masses"].items())}
     ceil_div    = lambda a, b: -(-a // b)

@@ -567,6 +567,22 @@ def ensure_dataset(process, sqrts_min, sqrts_max, n_events, role, seed,
         kit_hardps.ensure_born(recipe, out)
         kit_hardps.ensure_u2(recipe, out)   # data.target_loop_subtract=U2 (two-loop targets only)
         return out
+    sub = (mg.PROCESSES.get(process) or {}).get("subset")
+    if sub and recipe.get("store_tag"):
+        # a subset_pool cut stored under the entry's tag: generating here would write an uncut pool under the cut's
+        # name (repo review 2026-12-10, loop_transfer_uudd step 32), so a missing one is refused
+        cmd = (f"python tools/subset_pool.py --src {sub['src']} --dst <this recipe> --name {process} --role {role} "
+               f"--select {sub['select']} --seed {sub.get('seed', 0)}")
+        if not os.path.exists(out):
+            raise RuntimeError(f"{out}: a subset pool is never generated; build it with {cmd}")
+        try:
+            ok = bool((json.load(open(out + ".recipe.json")).get("derived_from") or {}).get("subset_of"))
+        except (OSError, ValueError):
+            ok = False
+        assert ok, f"{out}: the entry declares a subset but the stored pool has no derived_from.subset_of"
+        if not _is_cached(out, wanted):
+            # a stale cut (the entry's size or spec moved since): regenerating would overwrite it with uncut rows
+            raise RuntimeError(f"{out}: the stored subset is not the entry's (recipe id {wanted}); rebuild it with {cmd}")
     if _is_cached(out, wanted):
         return out
     if float((recipe.get("sampling") or {}).get("f_default", 0)) > 0:
@@ -734,8 +750,8 @@ def mixed_generation(paths, z_max=5.0, n_bins=10, any_version=False):
             try:
                 side = json.load(open(pth + ".recipe.json"))
                 src = (side.get("derived_from") or {}).get("subset_of")
-                if role == "train" and src and os.path.exists(os.path.join(os.path.dirname(pth), src)):
-                    # a tools/subset_pool.py pool cuts phase space by design, which shifts its labels: its source
+                if src and os.path.exists(os.path.join(os.path.dirname(pth), src)):
+                    # a tools/subset_pool.py pool (train or val) cuts phase space by design, which shifts its labels: its source
                     # pool is the one compared (step 33's y >= 0.05 cut read z = -8 against val, CC 66391505)
                     pth = os.path.join(os.path.dirname(pth), src)
                     side = json.load(open(pth + ".recipe.json"))

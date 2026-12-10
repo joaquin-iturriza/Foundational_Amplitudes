@@ -1,0 +1,13 @@
+# plan loop_transfer_uudd step 32 (second attempt of step 33's hard parent, D844): recipes/ltu_mk_L22ddghard.yaml with its
+# e+e- -> d d~ g validation pool cut too, to the same y >= 0.05 (every passing row of the 5000-row val pool, n_val their count,
+# tools/subset_pool.py --role val --all --select ymin:0.05, under val_store_tag), so the NLL checkpoint selection reads
+# the parent's own train support. The first hard parent (full val) kept step 5760 of 64000: its validation NLL on the soft
+# events it never saw rose from -0.85 to +1267 (data/uuddg_parent_L22ddghard.json). Test stays the full pool.
+sampling: {mode: mixture}
+processes:
+  - {name: ee_uu_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ddbar_qcdborn_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ZZ_nlo, sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ttbar_qcdborn_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: gg_ttbar_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: ee_ddg_nlo, sqrts: [25, 1000], n_train: 30000, n_val: 3000, n_test: 5000, store_tag: ymin05, val_store_tag: ymin05, subset: {src: recipes/ltu_mk_L22ddg.yaml, select: "ymin:0.05", seed: 0}, sampling: {mode: mixture, virt_mixture: true}}

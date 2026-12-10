@@ -1,4 +1,5 @@
 """tools/subset_pool.select: the ymin cut keeps only rows at or above it, draws n of them, refuses when fewer pass."""
+import json
 import os
 import sys
 
@@ -27,6 +28,57 @@ def test_cut_sidecars(tmp_path):
     S.cut_sidecars(src, out, np.array([1, 4, 7]), 10)
     assert np.array_equal(np.load(str(tmp_path / "b.alphas.npy")), [1.0, 4.0, 7.0])
     assert not os.path.exists(str(tmp_path / "b.aqcdup.npy"))
+
+
+def test_val_store_tag_path():
+    """An entry's val_store_tag names its val pool's file (subset_pool --role val); train keeps store_tag, test neither."""
+    import mg5_pipeline_final as mg
+    base = {"name": "ee_ddg_nlo", "sqrts": [25, 1000], "n_train": 30000, "n_val": 3000, "n_test": 5000,
+            "sampling": {"mode": "mixture", "virt_mixture": True}}
+    paths = {}
+    for tags in ({}, {"store_tag": "ymin05", "val_store_tag": "ymin05"}):
+        mg.register_recipe_processes([{**base, **tags}])
+        paths[bool(tags)] = {r: mg.recipe_output_path(mg.variable_energy_recipe("ee_ddg_nlo", 25.0, 1000.0, 10, role=r,
+                                                                                  seed=42), "/d") for r in ("train", "val", "test")}
+    assert paths[True]["val"].endswith("_ymin05_amplitudes.npy") and paths[True]["train"].endswith("_ymin05_amplitudes.npy")
+    assert paths[True]["test"] == paths[False]["test"] and paths[False]["val"] != paths[True]["val"]
+    mg.register_recipe_processes([base])   # tags are the entry's own: dropped when absent
+    assert "val_store_tag" not in mg.PROCESSES["ee_ddg_nlo"]
+
+
+def test_select_all(monkeypatch):
+    y = np.linspace(0, 0.2, 1000)
+    monkeypatch.setattr(S, "smallest_invariant", lambda rows: y)
+    assert np.array_equal(S.select(np.zeros((1000, 3)), "ymin:0.05", None, 0), np.flatnonzero(y >= 0.05))
+
+
+def test_subset_entry_never_generated(tmp_path):
+    """An entry declaring `subset` refuses to generate its tagged pool (it would write an uncut pool under the cut's
+    name, repo review 2026-12-10) and refuses a stored one that is not a subset_pool cut."""
+    import datagen
+    import mg5_pipeline_final as mg
+    mg.register_recipe_processes([{"name": "ee_ddg_nlo", "sqrts": [25, 1000], "n_train": 30000, "n_val": 3000,
+                                   "n_test": 5000, "store_tag": "ymin05", "val_store_tag": "ymin05",
+                                   "subset": {"src": "recipes/ltu_mk_L22ddg.yaml", "select": "ymin:0.05", "seed": 0},
+                                   "sampling": {"mode": "mixture", "virt_mixture": True}}])
+    try:
+        for role in ("train", "val"):
+            with pytest.raises(RuntimeError, match="subset_pool.py"):
+                datagen.ensure_dataset("ee_ddg_nlo", 25.0, 1000.0, 3000, role, 42, str(tmp_path), require_cache=False)
+        rec = mg.variable_energy_recipe("ee_ddg_nlo", 25.0, 1000.0, 3000, role="val", seed=42)
+        out = mg.recipe_output_path(rec, str(tmp_path))
+        np.save(out, np.zeros((3, 3)))
+        json.dump({"recipe_id": "x"}, open(out + ".recipe.json", "w"))
+        with pytest.raises(AssertionError, match="derived_from"):
+            datagen.ensure_dataset("ee_ddg_nlo", 25.0, 1000.0, 3000, "val", 42, str(tmp_path), require_cache=False)
+        json.dump({"recipe_id": "stale", "derived_from": {"subset_of": "src.npy"}}, open(out + ".recipe.json", "w"))
+        before = open(out, "rb").read()
+        with pytest.raises(RuntimeError, match="not the entry's"):
+            datagen.ensure_dataset("ee_ddg_nlo", 25.0, 1000.0, 3000, "val", 42, str(tmp_path), require_cache=False)
+        assert open(out, "rb").read() == before   # the stored cut is left untouched
+    finally:
+        mg.register_recipe_processes([{"name": "ee_ddg_nlo", "sqrts": [25, 1000], "n_train": 50000, "n_val": 5000,
+                                       "n_test": 5000, "sampling": {"mode": "mixture", "virt_mixture": True}}])
 
 
 if __name__ == "__main__":
