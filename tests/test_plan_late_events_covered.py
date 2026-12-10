@@ -45,3 +45,19 @@ def test_covered_or_refused(tmp_path, monkeypatch):
         p.kill()
     a, plan = _run(tmp_path, monkeypatch, stale, False)
     assert a and a[0][1] == "resume"
+
+
+def test_entry_status_acking_not_stalled(tmp_path, monkeypatch):
+    stale = lambda t: (t - dt.timedelta(hours=2), True)
+    _, plan = _run(tmp_path, monkeypatch, stale, False)
+    t = dt.datetime(2026, 12, 9, 15, 0, tzinfo=dt.timezone.utc)
+    d = {"entries": [{"id": "ent", "status": "running", "next": {1: "A"},
+                      "owner": {"agent": "aowner", "state": "stopped", "state_at": t.isoformat()}}]}
+    ev = {"ent": [("E1", t, "E1 RUN x")]}
+    assert plan.entry_status(d, {}, events=ev)[0][1] == "STALLED"
+    p = subprocess.Popen(["bash", "-c", "sleep 30; true", "detach", "/x.log", "ack_late", "ent"])
+    try:
+        time.sleep(0.3)
+        assert plan.entry_status(d, {}, events=ev)[0][1] == "MOVING"
+    finally:
+        p.kill()

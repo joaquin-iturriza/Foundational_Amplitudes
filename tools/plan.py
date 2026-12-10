@@ -2941,10 +2941,13 @@ def entry_status(d, st, events=None):
             if sa:
                 out.append((eid, "STALLED", "owner %s working but %s" % (o["agent"], sa)))
                 continue
+        evs = events.get(eid) or []
+        acking = live_detached(eid) if evs else []     # a live detached ack_ job is working the open events (as in owner_actions)
+        if acking:
+            parts.append("detached %s acking events %s" % (", ".join(acking), ", ".join(x[0] for x in evs[:5])))
         if parts:
             out.append((eid, "MOVING", "; ".join(parts)))
             continue
-        evs = events.get(eid) or []
         why = []
         if evs:
             why.append("open events %s with no owner working (%s)" % (", ".join(x[0] for x in evs[:5]),
