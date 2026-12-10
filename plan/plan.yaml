@@ -101378,7 +101378,7 @@ entries:
     - FA-ccin2p3-7c232d78
     - FA-jeanzay-a09bc227
     - FA-jeanzay-d15f7506
-    commit: 235c59d6b
+    commit: 5e6df5c30
     paths:
     - analysis/fg_preproc/chunks/
     - analysis/fg_preproc/data/
@@ -101396,6 +101396,7 @@ entries:
     - analysis/fg_preproc/suprio_table.py
     - analysis/fg_preproc/tg_read.py
     - data_mmap.py
+    - docs/results.tex
     - sites/sites.yaml
     - sweep/run_fixed_hp.py
     - tests/test_target_fg_switch.py
