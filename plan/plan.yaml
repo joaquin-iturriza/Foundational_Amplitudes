@@ -83223,6 +83223,62 @@ entries:
       results.tex: ddghard, ymin05, val pool cut, validation pool cut, own support, subset_pool, early checkpoint, kept step,
       val_store_tag, hard parent, hard-pool, out-of-support (none); decisions on checkpoint selection (D62, D85, D89) not
       bearing.'
+  - at: '2026-12-10T13:39:47+00:00'
+    question: 'Step 34 (D844 ''We need to understand why nothing is transfering here in this example''). Step 33 found the
+      u u~ -> d d~ g gain at D_train 10^2.5 comes with the soft/collinear (y < 0.05) one-loop e+e- -> d d~ g rows: random
+      30k rows 0.192, hard-only (y >= 0.05) 30k 0.343, the 2->2 parents 0.330-0.370 (par:uuddg-split). Do the soft/collinear
+      rows alone carry the gain, or only together with the hard rows of the same process? Parent: the random-30k parent with
+      its e+e- -> d d~ g train pool cut to its own 10506 rows at y < 0.05 (the random parent less its 19494 hard rows).'
+    prior: 'docs/results.tex par:uuddg-split (dc6a980b2, step 33: hard vs random 30k, figure fig:uuddg_split) and par:uuddg-pool
+      (step 31: the gain at 10^2.5 is the added process, not the GPU); plan step 33/32 designs (hard parent, val cut to own
+      support after the first hard parent kept step 5760). Searched results.tex for soft-only, soft only, ymax, y < 0.05,
+      soft rows, soft and collinear rows: only step 33''s text. site decisions --project FA: D844 (the investigation, 100
+      GPU-h), D818 (3 seeds), D921 (prefix draw, no reruns to reshuffle), D922 (pretrain once, one parent), D926 (costs stated,
+      not asked). This design differs from step 33 only in the e+e- -> d d~ g rows kept: the complement of the hard cut, taken
+      inside the random 30k.'
+    measure: 'Parent: kept step and per-process val NLL at it (uuddg_zeroshot.py parent). Then step 33''s measure unchanged:
+      test median |ln(|V_pred|/|V_true|)| on the 5000 u u~ -> d d~ g test events, 3-seed median [min,max], at D_train 10^2..10^4,
+      overall and below/above y = 0.05 (uuddg_read.py read, regions; claims split_d<k>.soft, soft_over_rand, l22/off42/off43_over_soft
+      with bands; arm ftLddgsoftvbfix @da6b812e3).'
+    check: 'The measure moves with the e+e- -> d d~ g rows kept, at fixed parent setup: at 10^2.5 random 30k 0.192 vs hard
+      30k 0.343 (ratio 1.78, band 1.44), data/uuddg_read.json @40531b2e8. The soft rows exist in the count the design states:
+      10506 of the random 30000 at y < 0.05 and 1745 of the 5000 val rows (tools/subset_pool.py --count on Jean Zay, 2026-12-10;
+      the complement 3255 equals the hard val cut''s n_val); JZ''s rand30k file md5 86d26875 equals CC''s, the file the random
+      parent trained on.'
+    fixed: 'Everything of sweep_config_ltu_pre_vb_L22ddgrand.yaml (diff: name and recipe only, sweep_config_ltu_pre_vb_L22ddgsoft.yaml
+      @da6b812e3): five one-loop 2->2 pools at 50000 train rows, V/B, HETEROSC with sign head, lgatr_slim 8 blocks, batch
+      16384, MuonAdamW lr 0.00133, 64000 steps, cosine warmup 0.1, data.seed 42, seed 42, float32 TF32 off, uniform sampler
+      (use_balanced_sampler false: the e+e- -> d d~ g share of rows drops from 30000/280000 to 10506/260506, each soft row
+      drawn 1.07x as often as in the random parent). Change: e+e- -> d d~ g train = the random 30k''s rows with y < 0.05 (tools/subset_pool.py
+      --src recipes/ltu_mk_L22ddgrand.yaml --select ymax:0.05 --all, 10506), val = the full val pool''s y < 0.05 rows (--role
+      val --all, 1745; own support, the step-32 lesson), test full (recipes/ltu_mk_L22ddgsoft.yaml). ymax selection 6923cd43f
+      (test). Fine-tunes exactly as step 33/32: job_rerun_trial.sh of the ftLvbpropsrch bests (d4 trial_0288, d5 trial_1936,
+      d6 trial_0012, d7 16k trial_1465, d8 16k trial_0043), seeds 42-44, ++data.train_draw=prefix (D921), FA_RUNS_ON_SCRATCH=1,
+      parent runs/ltu_pre_vb_L22ddgsoft/trial_0000*/models/model_run0_best.pt. Composition checked locally (generate_sweep.py
+      --dry-run, D925). Placement: site pick allots Jean Zay (V100, ~0 h wait). Wall time: parent same setup as the hard parents
+      (first hard parent training 219.37 min, the val-cut one on JZ V100 4.35 h submit-to-end): target 4 h, --time 06:00;
+      fine-tunes 0.42-0.47 h each measured for the step-32 hard half on JZ: target 0.5 h, --time 01:00. Cost 4 + 15 x 0.5
+      = 11.5 GPU-h within D844''s 100. Disk: parent ~15 MB on WORK (inodes 480539/500000 used, a run dir is tens of files),
+      fine-tunes a few MB each on SCRATCH (1.05/50 TiB, inodes 79186/100000), subset pools ~2 MB (idr_quota_user, 2026-12-10).'
+    control: 'The random-30k parent ltu_pre_vb_L22ddgrand (FA-ccin2p3-4ea0714a) and its 15 fine-tunes (the matched control:
+      same rows plus the hard ones); the hard-only parent ltu_pre_vb_L22ddghardvalcut (FA-jeanzay-f7e5bf16) and its 15; the
+      all-50k L22ddg fine-tunes; the 2->2 parents (L22 A100, retrained s_p 42/43) and scratch, as in step 33.'
+    seeds: 'Parent: one run, seed 42 (D922). Fine-tunes: 42, 43, 44 per D_train (D818).'
+    outcome: 'Gate: the parent is usable if each of its five 2->2 val NLLs at the kept step is within 0.40 nats of the random
+      parent''s (-8.43, -6.66, -8.00, -8.05, -8.08) and its kept step is past the first quarter of training; else recorded
+      with its curve and the next attempt designed. Then at D_train 10^2.5, with r = soft/random and B = max(the two cells''
+      3-seed max/min, 1.12): YES (soft rows alone carry it): r within B and each 2->2 parent over soft beyond its band; the
+      19494 hard rows add nothing; next, what in the soft rows transfers (their soft-gluon factorisation against the 2->2
+      pools). NO (soft rows need the hard rows): soft within the band of the 2->2 parents and beyond random by B: the gain
+      needs e+e- -> d d~ g over its whole phase space. MIXED: beyond B from both random and the 2->2 parents: the soft rows
+      carry part of it, reported with the below/above split. The other D_train are read beside with the same rule; step 33
+      found no parent separated there.'
+    sources: '0.40 nats <- measured spread: the largest 2->2 val NLL difference between two trained parents with the same
+      2->2 pools (L22ddg vs random parent, u u~ -> Z Z -8.40 vs -8.00, data/uuddg_parent_L22ddg.json and uuddg_parent_L22ddgrand.json
+      @f9a7f685c), the gate step 32''s review passed; 1.12 <- measured spread: the parent-retraining spread of step 31''s
+      retrained 2->2 parents at 10^2.5 (A100 over s_p=43 1.12, par:uuddg-pool); seed band <- measured spread: each cell''s
+      own 3-seed max/min (uuddg_read.read comparison, D831); first quarter <- measured: the first hard parent''s unusable
+      kept step 5760 of 64000 against trained parents kept at 64000 (data/uuddg_parent_L22ddghard.json, uuddg_parent_L22ddgrand.json)'
   step_waits: {}
   targets:
   - batch: ltuudd_vob_born
