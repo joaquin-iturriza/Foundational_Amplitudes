@@ -1212,6 +1212,11 @@ def _rss_bytes():
 RAM_MARGIN = 8 << 30   # left for the dataloader workers, evaluation and torch beside the copied arrays
 
 
+def _local_world_size():
+    """processes of this job on this node: env LOCAL_WORLD_SIZE (torchrun), default 1"""
+    return max(1, int(os.environ.get("LOCAL_WORLD_SIZE", 1)))
+
+
 def _to_ram(src):
     """data.memmap_in_ram: the batch source's per-batch maps (momenta, PDG ids, sqrt(s), event offsets, off-shellness,
     alpha_s) read whole into process memory, shared with the forked dataloader workers. On Lustre the page cache of a
@@ -1224,7 +1229,8 @@ def _to_ram(src):
     names = [n for n in ("mom", "pdg", "rs", "evp", "osh", "alp") if isinstance(getattr(src, n, None), np.memmap)]
     if not names:
         return True
-    need = sum(getattr(src, n).nbytes for n in names)
+    # every rank of the node copies the arrays: the job's memory must hold them once per process on the node
+    need = sum(getattr(src, n).nbytes for n in names) * _local_world_size()
     limit = _job_mem_bytes()
     if limit is None:
         with open("/proc/meminfo") as f:

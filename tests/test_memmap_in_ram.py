@@ -36,6 +36,16 @@ def test_left_as_maps_when_it_does_not_fit(tmp_path, monkeypatch):
     assert isinstance(src.mom, np.memmap)
 
 
+def test_fit_counts_one_copy_per_local_rank(tmp_path, monkeypatch):
+    src = _src(tmp_path)
+    need = sum(getattr(src, n).nbytes for n in ("mom", "pdg", "rs", "evp"))
+    monkeypatch.setattr(data_mmap, "_job_mem_bytes", lambda: data_mmap._rss_bytes() + data_mmap.RAM_MARGIN + 2 * need)
+    monkeypatch.setenv("LOCAL_WORLD_SIZE", "1")
+    assert data_mmap._to_ram(_src(tmp_path))
+    monkeypatch.setenv("LOCAL_WORLD_SIZE", "4")
+    assert not data_mmap._to_ram(src)      # four copies no longer fit
+
+
 def test_cgroup_limit_readable():
     lim = data_mmap._cgroup_mem_bytes()
     assert lim is None or lim > 0
