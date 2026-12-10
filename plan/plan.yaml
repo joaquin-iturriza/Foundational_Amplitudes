@@ -83303,6 +83303,72 @@ entries:
       has broken before. Everything else holds: the measure responds (hard 0.343 [0.265,0.381] vs random 0.192 [0.174,0.204],
       ratio 1.78, band 1.44, uuddg_read.json); the 0.40 nats and 1.12 are sourced; the config diff is name+recipe only; HETEROSC;
       same test pool; one parent seed (D922); fine-tunes at the ftLvbpropsrch bests with prefix draw (D921).'
+  - at: '2026-12-10T13:45:01+00:00'
+    question: 'Step 34 (D844 ''We need to understand why nothing is transfering here in this example''), revision 1 after
+      the 13:41 FIX. Step 33 found the u u~ -> d d~ g gain at D_train 10^2.5 comes with the soft/collinear (y < 0.05) one-loop
+      e+e- -> d d~ g rows: random 30k rows 0.192, hard-only (y >= 0.05) 30k 0.343, the 2->2 parents 0.330-0.370 (par:uuddg-split).
+      Do the soft/collinear rows alone carry the gain, or only together with the hard rows of the same process? Two parents
+      in one batch: SOFT = the random-30k parent with its e+e- -> d d~ g train pool cut to its own 10506 rows at y < 0.05;
+      R10K = the row-count control, 10506 rows drawn at random from the same random 30k (its soft/hard mix, SOFT''s count).'
+    prior: 'docs/results.tex par:uuddg-split (dc6a980b2, step 33: hard vs random 30k, figure fig:uuddg_split; random/all-50k
+      1.01 band 1.17, the only row-count point measured) and par:uuddg-pool (step 31: the gain at 10^2.5 is the added process,
+      not the GPU); plan step 33/32 designs (hard parent, val cut to own support after the first hard parent kept step 5760).
+      Searched results.tex for soft-only, soft only, ymax, y < 0.05, soft rows, soft and collinear rows, 10506, rows too few,
+      size control: only step 33''s text. site decisions --project FA: D844 (the investigation, 100 GPU-h), D818 (3 seeds),
+      D921 (prefix draw), D922 (pretrain once, one parent per arm), D926 (costs stated, not asked). Differs from step 33 only
+      in the e+e- -> d d~ g rows kept.'
+    measure: 'Parent: kept step and per-process val NLL at it (uuddg_zeroshot.py parent). Then step 33''s measure unchanged:
+      test median |ln(|V_pred|/|V_true|)| on the 5000 u u~ -> d d~ g test events, 3-seed median [min,max], at D_train 10^2..10^4,
+      overall and below/above y = 0.05 (uuddg_read.py read, regions; claims split_d<k>: soft, r10k, soft_over_rand, soft_over_r10k,
+      r10k_over_rand, l22/off42/off43_over_soft and _over_r10k, with bands; arms ftLddgsoftvbfix, ftLddgrand10kvbfix @e05e78f08).'
+    check: 'The measure moves with the e+e- -> d d~ g rows kept, at fixed parent setup: at 10^2.5 random 30k 0.192 vs hard
+      30k 0.343 (ratio 1.78, band 1.44), data/uuddg_read.json @40531b2e8. Counts: 10506 of the random 30000 at y < 0.05 and
+      1745 of the 5000 val rows (tools/subset_pool.py --count on Jean Zay, 2026-12-10; the complement 3255 equals the hard
+      val cut''s n_val); JZ''s rand30k md5 86d26875 equals CC''s, the file the random parent trained on. JZ''s full ee_ddg
+      val pool restored today from CC (5000 rows; it had been overwritten by FA-jeanzay-27a8a19b).'
+    fixed: 'Everything of sweep_config_ltu_pre_vb_L22ddgrand.yaml; each new config differs only in name and recipe (sweep_config_ltu_pre_vb_L22ddgsoft.yaml
+      @da6b812e3, _L22ddgrand10k.yaml @e05e78f08): five one-loop 2->2 pools at 50000 train rows, V/B, HETEROSC with sign head,
+      lgatr_slim 8 blocks, batch 16384, MuonAdamW lr 0.00133, 64000 steps, cosine warmup 0.1, data.seed 42, seed 42, float32
+      TF32 off, uniform sampler. Changes: SOFT (recipes/ltu_mk_L22ddgsoft.yaml): e+e- -> d d~ g train = the random 30k''s
+      rows with y < 0.05 (subset_pool --src recipes/ltu_mk_L22ddgrand.yaml --select ymax:0.05 --all, 10506), val = the full
+      val pool''s 1745 rows at y < 0.05 (own support, the step-32 lesson), test full. R10K (recipes/ltu_mk_L22ddgrand10k.yaml):
+      train = 10506 rows of the random 30k drawn at random (--select random --seed 0), val and test the full pools as the
+      random parent. Both have 10506 e+e- -> d d~ g rows, so SOFT vs R10K differs only in which rows. Build: one CPU job on
+      Jean Zay (scripts/job_cpu_cmd.sh, --time 02:00) runs the three subset_pool cuts (SOFT train, SOFT val, R10K train) then
+      AUDIT_RECIPES=''recipes/ltu_mk_L22ddgsoft.yaml recipes/ltu_mk_L22ddgrand10k.yaml'' bash scripts/job_audit_pools.sh and
+      audit_pools.py --gate on both; both parents afterok on it; datagen refuses a missing subset (datagen.py:570-585). Fine-tunes
+      exactly as step 33/32: job_rerun_trial.sh of the ftLvbpropsrch bests (d4 trial_0288, d5 trial_1936, d6 trial_0012, d7
+      16k trial_1465, d8 16k trial_0043), seeds 42-44, ++data.train_draw=prefix (D921), FA_RUNS_ON_SCRATCH=1, afterok on their
+      parent, parent runs/ltu_pre_vb_L22ddg{soft,rand10k}/trial_0000/models/model_run0_best.pt. Composition checked locally
+      (generate_sweep.py --dry-run of both, D925). Placement: site pick allots Jean Zay (V100, ~0 h wait). Wall time: parents
+      as the hard parents (training 219.37 min, the val-cut one 4.35 h submit-to-end on JZ V100): target 4 h, --time 06:00;
+      fine-tunes 0.42-0.47 h measured for step 32''s hard half on JZ: target 0.5 h, --time 01:00. Cost 2 x 4 + 30 x 0.5 =
+      23 GPU-h within D844''s 100. Disk: parents ~15 MB each on WORK (inodes 480539/500000), fine-tunes a few MB on SCRATCH
+      (1.05/50 TiB, inodes 79186/100000), subsets ~4 MB (idr_quota_user, 2026-12-10).'
+    control: R10K is the matched row-count control of SOFT (same 10506 count, the random mix of soft and hard). The random-30k
+      parent ltu_pre_vb_L22ddgrand (FA-ccin2p3-4ea0714a) and its 15 fine-tunes; the hard-only parent ltu_pre_vb_L22ddghardvalcut
+      (FA-jeanzay-f7e5bf16) and its 15; the all-50k L22ddg fine-tunes; the 2->2 parents (L22 A100, retrained s_p 42/43) and
+      scratch, as in step 33.
+    seeds: 'Parents: one run each, seed 42 (D922). Fine-tunes: 42, 43, 44 per D_train per parent (D818).'
+    outcome: 'Gate per parent: usable if each of its five 2->2 val NLLs at the kept step is within 0.40 nats of the random
+      parent''s (-8.43, -6.66, -8.00, -8.05, -8.08); else recorded with its curve and the next attempt designed. Read at D_train
+      10^2.5. For two cells X, Y: ''X beyond Y'' if X/Y > B_XY and ''within'' otherwise, B_XY = max(X''s and Y''s 3-seed max/min,
+      1.12); ''at the 2->2 level'' = within each of the three 2->2 parents. Row count first: R10K within the random 30k =
+      10506 rows are enough; R10K at the 2->2 level and beyond random = the row count limits. YES (soft rows alone carry it):
+      SOFT within R10K and beyond each 2->2 parent; the hard rows add nothing; next, what in the soft rows transfers (their
+      soft-gluon factorisation against the 2->2 pools). NO (soft rows need the hard rows): SOFT at the 2->2 level while R10K
+      is beyond the 2->2 parents (beyond SOFT): the gain needs e+e- -> d d~ g across its phase space. COUNT-LIMITED: R10K
+      at the 2->2 level: 10506 rows are too few to carry the gain whatever they are, SOFT vs hard is not separated at this
+      count; next, the soft-only cut at a count that carries it (a larger soft pool) designed then. MIXED: SOFT beyond both
+      R10K and the 2->2 parents: the soft rows carry part of the gain, reported with the below/above split. UNRESOLVED: SOFT
+      within both R10K and the 2->2 parents (the bands overlap): no verdict, reported with the regions split and the delta
+      plots; the next design adds fine-tune seeds only on Joaquin''s word (D818 fixes three). The other D_train are read beside
+      under the same rule; step 33 found no parent separated there.'
+    sources: '0.40 nats <- measured spread: the largest 2->2 val NLL difference between two trained parents with the same
+      2->2 pools (L22ddg vs random parent, u u~ -> Z Z -8.40 vs -8.00, data/uuddg_parent_L22ddg.json and uuddg_parent_L22ddgrand.json
+      @f9a7f685c); 1.12 <- measured spread: the parent-retraining spread of step 31''s retrained 2->2 parents at 10^2.5 (A100
+      over s_p=43 1.12, par:uuddg-pool); 3-seed max/min <- measured spread: each cell''s own seed band (uuddg_read.read comparison,
+      D831)'
   step_waits: {}
   targets:
   - batch: ltuudd_vob_born
