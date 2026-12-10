@@ -12,18 +12,20 @@ import siteconf
 from run_trial import build_command
 
 
-def set_aside_stale(run_dir):
-    """A run dir left by an attempt that died before saving a model (nothing under models/) makes run.py refuse
-    ("already exists"): it is moved aside, never deleted, so a resubmission starts fresh (fg_preproc,
-    FA-jeanzay-520f6398). A dir holding a model is left alone. Returns the new path, or None."""
+def set_aside_stale(run_dir, result=None):
+    """A run dir left by an attempt that did not finish makes run.py refuse ("already exists"): it is moved aside,
+    never deleted, so a resubmission starts fresh. Unfinished: its result file `result` is missing (FA-jeanzay-d12f6c21
+    timed out holding a best-so-far model), or, with no result file named, nothing under models/ (FA-jeanzay-520f6398,
+    OOM-killed). A finished run is left alone. Returns the new path, or None."""
     m = os.path.join(run_dir, "models")
-    if not os.path.isdir(run_dir) or (os.path.isdir(m) and os.listdir(m)):
+    done = os.path.exists(result) if result else (os.path.isdir(m) and os.listdir(m))
+    if not os.path.isdir(run_dir) or done:
         return None
     k = 1
     while os.path.exists(f"{run_dir}.failed{k}"):
         k += 1
     os.rename(run_dir, f"{run_dir}.failed{k}")
-    print(f"run_fixed_hp: stale run dir without a model moved to {run_dir}.failed{k}", flush=True)
+    print(f"run_fixed_hp: unfinished run dir moved to {run_dir}.failed{k}", flush=True)
     return f"{run_dir}.failed{k}"
 
 
@@ -47,7 +49,8 @@ if __name__ == "__main__":
     hp = {k: _val(v) for k, v in (x.split("=", 1) for x in a.hp)}
     out = os.path.join(siteconf.SWEEP_DIR, a.name); os.makedirs(os.path.join(out, "results"), exist_ok=True)
     run_dir = os.path.join(siteconf.PROJECT_DIR, "runs", a.name)
-    set_aside_stale(run_dir)
-    cmd = build_command(cfg, hp, run_dir, 0, os.path.join(out, "results", "fixed.json"), a.steps, increment_steps=a.steps)
+    result = os.path.join(out, "results", "fixed.json")
+    set_aside_stale(run_dir, result)
+    cmd = build_command(cfg, hp, run_dir, 0, result, a.steps, increment_steps=a.steps)
     print(" ".join(cmd), flush=True)
     sys.exit(subprocess.call(cmd))

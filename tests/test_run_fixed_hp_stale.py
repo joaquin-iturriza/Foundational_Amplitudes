@@ -1,5 +1,6 @@
 """run_fixed_hp.set_aside_stale: a run dir without a model is moved aside (FA-jeanzay-520f6398 refused 'already
-exists' on the dir its OOM-killed first try left); a dir holding a model is left alone."""
+exists' on the dir its OOM-killed first try left); a dir holding a model is left alone; with a result file named, a dir is moved aside unless the run finished
+(FA-jeanzay-d12f6c21 timed out holding a best-so-far model)."""
 import os
 import sys
 
@@ -18,6 +19,12 @@ def test_stale_moved_model_kept(tmp_path):
     (d / "models" / "model_run0.pt").write_text("m")
     assert set_aside_stale(str(d)) is None and d.exists()       # a model: left alone
     assert set_aside_stale(str(tmp_path / "none")) is None      # no dir: nothing
+    res = tmp_path / "fixed.json"
+    assert set_aside_stale(str(d), str(res)) == f"{d}.failed3"   # a model but no result (a TIMEOUT): moved aside
+    (d / "models").mkdir(parents=True)
+    (d / "models" / "model_run0.pt").write_text("m")
+    res.write_text("{}")
+    assert set_aside_stale(str(d), str(res)) is None and d.exists()   # finished: left alone
 
 
 if __name__ == "__main__":
