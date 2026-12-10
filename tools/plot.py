@@ -27,6 +27,7 @@ kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, its his
   arXiv:2603.22407. Records {arm, edges, counts}; other record fields are ignored.
 kind "diag": y = x scatters, one panel per group, two columns (figure-style: never 3 across); records {panel, x, y};
   keys panels [{label}] (the label in the upper left corner), point {label, color, marker} (the one point style),
+  or arms {arm: style} for several point styles (records carry "arm"; "key": true puts a data-free arm in the legend),
   diag_label, xlabel, ylabel, xscale, yscale; every panel on one x = y range, opened both ways in steps until no
   label or legend (lower right, first panel) covers a point; y = x dashed grey, corner to corner.
 kind "box": horizontal box plots of each arm per group, groups top to bottom in spec "groups" (their labels the y
@@ -541,9 +542,14 @@ def diag(ps, spec, recs):
     for i, (ax, pn) in enumerate(zip(axs, P)):
         r = [d for d in recs if d["panel"] == i]
         ax.plot([1, 1], [1, 1], color=ps.C.grey, ls="--", marker="None", label=spec.get("diag_label"), zorder=1)
-        kw = _style(ps, spec["point"])
-        kw["linestyle"] = "None"
-        ax.plot([d["x"] for d in r], [d["y"] for d in r], **kw)
+        # "arms" (optional): several point styles, records carry "arm"; a "key" arm is a legend entry in the first panel
+        arms = spec.get("arms") or {None: spec["point"]}
+        for arm, a in arms.items():
+            ra = [d for d in r if d.get("arm") == arm]
+            if ra or (i == 0 and a.get("key")):
+                kw = _style(ps, a)
+                kw["linestyle"] = "None"
+                ax.plot([d["x"] for d in ra], [d["y"] for d in ra], **kw)
         for k in "xy":
             _axes(ax, spec, k)
         ax._ps_equal_limits = True   # ps.make_room leaves the limits: _open_equal sets them

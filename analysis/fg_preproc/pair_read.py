@@ -195,30 +195,33 @@ def figures(rows, tag):
     # the loop-induced and BSM processes marked inside their panel
     pan = {"held_in": 0, "held_loop": 0, "held_out": 1, "held_none": 2}
     pts = [x for x in rows if x["m_g"] > 0 and x["m_R"] > 0]
-    arm = lambda x: ("loop" if x["name"].endswith("_loop") else "bsm" if x["group"] in ("train_zp", "train_thdm")
-                     else "proc")
+    # Joaquin's example (2026-12-08, "ZZZ in daniel's heldout") marked apart
+    named = {("DAN", "dc_ddx_zzz"): "ddzzz", ("DAN", "dc_uux_zzz"): "uuzzz"}
+    arm = lambda x: named.get((x["axis"], x["name"])) or ("loop" if x["name"].endswith("_loop") else
+                                                          "bsm" if x["group"] in ("train_zp", "train_thdm") else "proc")
     recs = [{"panel": pan.get(x["group"], 3), "arm": arm(x), "x": x["m_R"], "y": x["m_g"]} for x in pts]
-    lo = 0.5 * min(min(x["m_g"], x["m_R"]) for x in pts)
-    hi = 2 * max(max(x["m_g"], x["m_R"]) for x in pts)
-    recs += [{"panel": i, "arm": "diag", "x": v, "y": v} for i in range(4) for v in (lo, hi)]
-    spec = {"kind": "panels", "out": out + "_m", "records": recs, "ncols": 2, "panel_loc": "lower right",
+    # kind diag: one x = y range on every panel from the data, opened until no label or legend covers a point
+    spec = {"kind": "diag", "out": out + "_m", "records": recs,
             "panels": [{"label": r"held out, $d_g=0$"}, {"label": r"held out, $d_g>0$"},
                        {"label": "held out, no trained neighbour"}, {"label": "trained"}],
-            "arms": {"proc": {"label": "process", "color": "C0", "marker": "o", "line": ""},
-                     "loop": {"label": "loop-induced", "color": "C2", "marker": "*", "line": "", "ms": 9},
-                     "bsm": {"label": r"$Z'$ or 2HDM", "color": "C3", "marker": "s", "line": "", "key": True},
-                     "diag": {"label": r"$y=x$", "color": "grey", "marker": None, "line": "--"}},
-            "xlabel": f"${lab}$, $T_R$", "ylabel": f"${lab}$, $T_g$", "xscale": "log", "yscale": "log",
-            "xlim": [lo, hi], "ylim": [lo, hi], "legend": "upper left"}
+            "arms": {"proc": {"label": "process", "color": "C0", "marker": "o"},
+                     "loop": {"label": "loop-induced", "color": "C2", "marker": "*", "ms": 9},
+                     "bsm": {"label": r"$Z'$ or 2HDM", "color": "C3", "marker": "s", "key": True},
+                     "ddzzz": {"label": r"$d\bar d\to ZZZ$", "color": "C1", "marker": "D", "ms": 7},
+                     "uuzzz": {"label": r"$u\bar u\to ZZZ$", "color": "C4", "marker": "v", "ms": 8}},
+            "diag_label": r"$y=x$", "xlabel": f"${lab}$, $T_R$", "ylabel": f"${lab}$, $T_g$",
+            "xscale": "log", "yscale": "log", "legend": "lower right", "ncol": 2, "legend_pt": "min"}
     held = [x for x in rows if x["group"].startswith("held_") and x["lr"] is not None and x["d_g"] is not None]
     arms = {"held_out": {"label": r"held out, $d_g>0$", "color": "C1", "marker": "s", "line": ""},
             "held_in": {"label": r"held out, $d_g=0$", "color": "C0", "marker": "o", "line": "", "open": True},
             "held_loop": {"label": "held out, loop-induced", "color": "C2", "marker": "*", "line": "", "ms": 9},
             "band": {"label": r"seed spread, $\pm0.21$", "color": "grey", "marker": None, "line": "--"},
             "band_lo": {"label": None, "color": "grey", "marker": None, "line": "--"}}
-    r2 = [{"arm": x["group"], "x": x["d_g"], "y": x["lr"]} for x in held]
+    # the d_g = 0 points spread over x in [-0.3, -0.05] (seeded), left of the d_g > 0 ones: one column is unreadable
+    jit = np.random.default_rng(0).uniform(-0.3, -0.05, len(held))
+    r2 = [{"arm": x["group"], "x": float(j) if x["d_g"] == 0 else x["d_g"], "y": x["lr"]} for x, j in zip(held, jit)]
     if held:
-        lo, hi = min(x["d_g"] for x in held), max(x["d_g"] for x in held)
+        lo, hi = -0.3, max(x["d_g"] for x in held)
         r2 += [{"arm": b, "x": v, "y": s * PROBE_TH} for b, s in (("band", 1), ("band_lo", -1)) for v in (lo, hi)]
     spec2 = {"kind": "metric", "out": out + "_ratio_dg", "records": r2,
              "arms": {k: v for k, v in arms.items() if any(r["arm"] == k for r in r2)},
