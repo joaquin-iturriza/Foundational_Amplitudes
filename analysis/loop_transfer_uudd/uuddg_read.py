@@ -261,6 +261,9 @@ def read():
     shard = ("scrvbpropsrch", "ftLvbpropsrch", "ftLoff42vbfix", "ftLoff43vbfix", "ftLddgvbfix", "ftLddghardvbfix", "ftLddgrandvbfix")   # step 33
     if all(f"{a}/d{k}" in cells and not cells[f"{a}/d{k}"]["incomplete"] for a in shard for k in KS):
         figures(z, cells, recs, shard, "_srchhard")
+    srand = tuple(a for a in shard if a != "ftLddghardvbfix")   # step 33 random half, read while the hard parent retrains (step 32)
+    if all(f"{a}/d{k}" in cells and not cells[f"{a}/d{k}"]["incomplete"] for a in srand for k in KS):
+        figures(z, cells, recs, srand, "_srchrand")
 
 
 def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
@@ -287,7 +290,7 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
                "ftLoff42vbfix": r"$2\to2$, V100, $s_p=42$",
                "ftLoff43vbfix": r"$2\to2$, V100, $s_p=43$"}
         specs[0]["arms"] = {a: dict(arms[a], label=lab[a]) for a in arms}
-    if sfx == "_srchhard":   # step 33: the arms differ only in the parent's pools (and the 2->2 parent's GPU and seed)
+    if sfx in ("_srchhard", "_srchrand"):   # step 33: the arms differ only in the parent's pools (and the 2->2 parent's GPU and seed)
         lab = {"scrvbpropsrch": "from scratch", "ftLvbpropsrch": r"$2\to2$, A100", "ftLoff42vbfix": r"$2\to2$, $s_p=42$", "ftLoff43vbfix": r"$2\to2$, $s_p=43$",
                "ftLddgvbfix": r"$+\,e^+e^-\to d\bar d g$, all 50k",
                "ftLddghardvbfix": r"$+\,e^+e^-\to d\bar d g$, $y\geq0.05$, 30k",
@@ -305,7 +308,7 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
     if sfx == "_ddg":   # legend above the points (lower left it sat on the 10^3 points), process label below
         specs[0].update(ylim=[0.04, 3], legend="upper right", process_loc="lower left",
                         yticks=[0.05, 0.07, 0.1, 0.2, 0.3, 0.5, 0.7, 1, 2])
-    for k in ((4, 6) if sfx == "_msesrch" else (4, 5, 6) if sfx == "_ddg" else () if sfx == "_srchoff" else (4, 8)):
+    for k in ((4, 6) if sfx == "_msesrch" else (4, 5, 6) if sfx == "_ddg" else () if sfx == "_srchoff" else (5,) if sfx == "_srchrand" else (4, 8)):
         runs = {a: tag(a, k, 42) for a in SET if tag(a, k, 42) and f"{tag(a, k, 42)}/vt" in z}
         if not runs:
             continue
