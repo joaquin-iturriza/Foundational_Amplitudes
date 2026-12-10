@@ -101913,6 +101913,12 @@ entries:
       why the F_R arm did not thrash at the same 32 GB on gpu_p2 (a run at the memory edge; the node differs). No local CPU
       profile: the local data/ holds no pools (0 .npy), and the slowness is the node''s page cache, which a CPU profile cannot
       show.'
+  - at: '2026-12-10T09:11:16+00:00'
+    text: 'Correction to the 2026-12-10T09:06 finding: the F_R arm''s step time is 0.34 s/step (16770 steps in 97.15 min,
+      FA-jeanzay-9b43a495), not 0.14 s; the F_g arm''s ~50 s/step is ~150x it. Also: the unfinished F_g run dir on Jean Zay
+      holds models/model_run0_best.pt (07:00 and 09:02), so run_fixed_hp.set_aside_stale left it in place and a rerun would
+      refuse ''already exists''; fixed at c16012bbd (an unfinished dir, i.e. no results/fixed.json, is moved aside to .failed<k>,
+      never deleted; tests/test_run_fixed_hp_stale.py passes).'
   ask: 'Permission classifier refusal: adding one line to .claude/md_allowlist.txt so a new LaTeX file may be created. Your
     request for a note explaining our changes to Suprio''s preprocessing needs that new file, backups/suprio_requests/2026-12-09_fg_our_changes.tex
     (gitignored), to compile the PDF; the repository''s guard refuses any new .tex whose path is not on that list, and the
