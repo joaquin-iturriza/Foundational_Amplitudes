@@ -552,6 +552,25 @@ def _captions(x):
     return [c for v in x for c in _captions(v)] if isinstance(x, list) else []
 
 
+TF32_SINCE = 1796730660.0    # D885, 2026-12-08T12:51
+
+
+def tf32_findings(tool_input, cwd):
+    """D885 ("Don't even mention TF32"): a refusal for a caption, or a sent figure's legend file, that says TF32."""
+    if time.time() < TF32_SINCE:
+        return []                                  # sends before the decision are replayed unchanged
+    bad = ["caption mentions TF32: Joaquin's D885 is \"Don't even mention TF32\"; remove it" for c in _captions(tool_input)
+           if re.search("tf32", c, re.I)]
+    for p in sent_files(tool_input, (".png", ".pdf")):
+        p = p if os.path.isabs(p) else os.path.join(cwd, p)
+        try:
+            if re.search("tf32", open(legend_file(p), encoding="utf-8").read(), re.I):
+                bad.append("%s: legend file mentions TF32: D885 is \"Don't even mention TF32\"; redraw without it" % p)
+        except OSError:
+            pass
+    return bad
+
+
 # when ps.save began writing each record (git log -S on plot_style.py): a figure older than that cannot have one
 LEGEND_SINCE = 1794861266    # cfe97bf57, 2026-11-16 21:34:26 +0100: <base>.legend.txt
 LAYOUT_SINCE = 1796001962    # 0970189d2, 2026-11-30 02:26:02 +0100: <base>.layout.json
@@ -1070,6 +1089,7 @@ def evaluate(ev, terms, cwd):
     fatal += [l for l in bad if "no sibling .pdf" in l]
     fatal += forbidden_figs(sent_files(ti))
     fatal += resent
+    fatal += tf32_findings(ti, cwd)
     NOTES.extend(l for l in lg + bad if l not in fatal)
     if fatal:
         sys.stderr.write("send_check: " + "\n  ".join(fatal) + "\n")

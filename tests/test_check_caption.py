@@ -45,3 +45,15 @@ def test_data_hash_line_not_a_legend_entry(tmp_path):
     (tmp_path / "f.legend.txt").write_text("# producer: /x/a.py abc123\n# data: 46a8b41683d69b8e\nylabel: events\nlabel one\n")
     labels = sc.read_legend(str(tmp_path / "f.png"))[3]
     assert labels == ["label one"]
+
+
+def test_refuses_tf32_in_caption(fig):                     # D885: "Don't even mention TF32"
+    bad = cc.refusals(fig, GOOD + " Retrained on a V100 with TF32 off.")
+    assert any("D885" in l for l in bad)
+    assert cc.refusals(fig, GOOD + " Retrained on a V100.") == []
+
+
+def test_refuses_tf32_in_legend_file(fig):
+    lg = fig[:-4] + ".legend.txt"
+    open(lg, "a").write("tf32 off\n")
+    assert any("D885" in l for l in cc.refusals(fig, GOOD))

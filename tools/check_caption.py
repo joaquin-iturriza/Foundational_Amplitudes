@@ -28,6 +28,7 @@ def refusals(path, caption):
     bad = [l for p in sc.sent_files(ti) for l in sc.check(p, sc.glossary())]
     sc.NOTES.clear()
     sc.NOTES.extend(sc.axes_findings(ti, os.getcwd()))       # notes, never refusals (send_check 2026-12-04)
+    bad += sc.tf32_findings(ti, os.getcwd())
     bad += sc.legend_findings(ti, os.getcwd())[0]
     bad += sc.objective_findings(ti, os.getcwd(), sc.NOTES)
     return bad
