@@ -83111,6 +83111,24 @@ entries:
       kept their last step 64000 (data/uuddg_parent_L22ddg.json, uuddg_parent_L22ddgrand.json @f9a7f685c). 1 nat: 2.5x the
       measured spread 0.40 nats, the largest 2->2 validation NLL difference between L22ddg and the random-pool parent at their
       kept steps (u u~ -> Z Z -8.40 vs -8.00, same files).'
+    fix_at: '2026-12-10T05:22:38+00:00'
+    fix: '(1) Outcome thresholds without a source that gives them (check 4): the kept-step bar 32000 is ''half the run'',
+      a number of ours (the cited files give kept step 64000 for both trained siblings, and their e+e- -> d d~ g minima at
+      54400 and 55040, not 32000); the 2->2 gate of 1 nat is 2.5x the measured 0.40-nat spread, and the 2.5x is ours. Fix:
+      gate each 2->2 validation NLL at the kept step within the measured 0.40 nats of the random parent''s (uuddg_parent_L22ddg.json
+      vs uuddg_parent_L22ddgrand.json, u u~ -> Z Z -8.40 vs -8.00), and either drop the kept-step bar or source it on the
+      siblings'' numbers. (2) The No branch cannot be carried out as written (checks 0 and 4): ''ask Joaquin whether to read
+      the hard parent at its final model'' - the trial deletes its final model at the top fidelity (sweep/run_trial.py _drop_last_model,
+      the user''s 2026-10-09 disk call), as it did for the first hard parent, so a yes would need a third 64000-step parent
+      run. State that cost (about 6.9 h on one GPU, the first hard parent''s limit) in the No branch''s question, so Joaquin
+      answers knowing it. (3) Disk and wall-time target not stated (checks 14, 15): state the wall-time target from the first
+      hard parent FA-ccin2p3-8ef42943 (same setup, same batch, pools and precision; config limit 06:51) and disk per run against
+      CC free disk now (85 GB free of 512 on /sps/lpnhe, read 2026-12-10); the 15 fine-tunes'' disk and time from the random
+      half''s runs. Minor: the header comment of sweep/sweep_config_ltu_pre_vb_L22ddghardvalcut.yaml still says only the train
+      pool is cut; name the val cut. Everything else holds: one change (val pool cut to the train support, as the random parent''s
+      val is its own), the check reads in data/uuddg_parent_L22ddghard.json (e+e- -> d d~ g val NLL -0.85 at 5760, +1267 at
+      64000, 2->2 at their minima at 64000) against the random parent at the same 30000 rows kept 64000; seeds per D922/D818;
+      no prior found.'
   step_waits:
     '31': 'step 33 random-pool half: 15 fine-tunes on Jean Zay FA-jeanzay-8d790872 FA-jeanzay-182c9b4c FA-jeanzay-1005b457
       FA-jeanzay-257ab4cd FA-jeanzay-96d75c4c FA-jeanzay-d79e880f FA-jeanzay-765a32a7 FA-jeanzay-b4f25f06 FA-jeanzay-8e367075
