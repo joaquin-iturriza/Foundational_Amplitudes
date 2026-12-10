@@ -83033,9 +83033,7 @@ entries:
       effect, 3 seeds (D818). Check 5 searched results.tex for ee_ddg, uuddg, y_min/ymin, soft+transfer, multiplicity+transfer,
       collinear region, pool subset; site decisions D844, D884-D886, D895-D897, D907; the y_min add-back study (~11718-11850)
       is now cited.'
-  step_waits:
-    '31': step 33's two parents on CC (FA-ccin2p3-8ef42943 L22ddghard afterok on check FA-ccin2p3-dba12b5a; FA-ccin2p3-4ea0714a
-      L22ddgrand), then the 30 fine-tunes (scratchpad submit_ft33_cc.sh, placed by site pick when the parents end)
+  step_waits: {}
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -85104,7 +85102,6 @@ entries:
     '30': '2026-12-08T05:29:01+00:00'
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
-    '31': '2026-12-09T01:42:10+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
