@@ -101850,6 +101850,19 @@ entries:
       seed pairs (analysis/fg_preproc/seed_noise.py, data/seed_noise.json); 0.05 <- the largest |median signed log10 ratio|
       over probe sets of those seed pairs, 0.048 (same file); rho threshold <- the seed pairs' own |rho| against d_g, measured
       at read time; 16770 steps <- D915 'quick, very quick' with trial_1333's curve
+    passed_at: '2026-12-10T13:09:24+00:00'
+    reviewer: 'Re-check of the 2026-12-09 passed design, only the ''fixed'' field changed. Wall time: 16770 x 0.15 s/step
+      (the unstalled 25 s per 167 steps of the F_g run itself FA-jeanzay-9aa30e7e, same chunk, batch 8192, pool and V100 as
+      the F_R arm) = 0.7 h + 0.5 h open, target 1.5 h, --time 3 h. That keeps 2x room against the 3 h timeout that stopped
+      9aa30e7e at 7454 steps. Repairs read: c3f6f5d89 data_mmap._to_ram does np.array(memmap) on mom/pdg/rs/evp/osh/alp: same
+      dtype and values, batch order untouched, only prefetch is skipped, so the F_R control that ran on page-cache maps stays
+      matched. One change only: the chunks fgpre_v4_R/g differ only in ++data.target_physics_fg. b2e8ebd44 (2 GB per CPU,
+      32 CPUs = 62.5 GB) and c16012bbd (unfinished dir moved aside) touch the launch path only. Checks 2 and 3 carry over
+      from the pass: level move ZZZ 0 to 0.73-1.14 in tg_all.json; seed noise of the per-probe median error, 90% quantile
+      0.21 and group 0.048 (seed_noise.json). Searched docs/results.tex and decisions for F_g, target_physics_fg, memmap_in_ram,
+      page cache, Lustre: no repeat (D915, D919, D925, D926 in force). Watch: the copy needs about 16 GB plus RSS plus 8 GB
+      under the 62.5 GB cgroup. If the log says ''do not fit'', the run falls back to page-cache maps and the stalls come
+      back.'
   targets:
   - batch: fgpre_prebuild_Fg
     wall_h: 2.3
