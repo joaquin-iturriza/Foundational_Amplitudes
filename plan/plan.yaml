@@ -101361,11 +101361,11 @@ entries:
       - 'it is the node or I/O (same code fast elsewhere): rerun the F_g arm as is with its time from F_R''s 0.34 s/step'
   step_waits:
     '1': the step-2 pair's held-out read (whether the level test is still needed); held by D912 "1. Not yet" until then
-    '2': FA-jeanzay-9aa30e7e
+    '2': FA-jeanzay-92bd0413
     '4': FA-jeanzay-9aa30e7e
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
-    '2': '2026-12-10T09:40:14+00:00'
+    '2': '2026-12-10T13:13:32+00:00'
     '4': '2026-12-10T09:40:21+00:00'
   handoff:
     state: 'D919 extension done and checked at 4df9f6666; pair not submitted (`python3 tools/plan.py show fg_preproc`). Code:
