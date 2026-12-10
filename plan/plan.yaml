@@ -83391,11 +83391,9 @@ entries:
       soft only, ymax, y < 0.05, soft rows, size control, 10506, rows too few), plan dead ends, and site decisions (soft,
       collinear, subset, ddg): only par:uuddg-split, which the design cites.'
   step_waits:
-    '32': 'FA-jeanzay-335137f9 FA-jeanzay-f453e25f FA-jeanzay-ec567c5a FA-jeanzay-ae5c65c6 FA-jeanzay-7c307e5b FA-jeanzay-c5cd29ea
-      FA-jeanzay-1b56c46f FA-jeanzay-b392f320 FA-jeanzay-c5ee7ec7 FA-jeanzay-2e00250d FA-jeanzay-108df993 FA-jeanzay-141cb9ff
-      FA-jeanzay-ce2aad23 FA-jeanzay-96e171c4 FA-jeanzay-c7045ea1 FA-jeanzay-98f387ec FA-jeanzay-7df6e795 FA-jeanzay-fd42130f
-      FA-jeanzay-85f6cd30 FA-jeanzay-78eb99bd FA-jeanzay-6eb7a1fd FA-jeanzay-bad708e1 FA-jeanzay-bcd99098 FA-jeanzay-17cfbf69
-      FA-jeanzay-23fe45ab FA-jeanzay-8f801263 FA-jeanzay-c092b635 FA-jeanzay-9734eb77 FA-jeanzay-a1f4db0e FA-jeanzay-00256b12 '
+    '32': FA-jeanzay-bccdaae4 FA-jeanzay-4157b382 FA-jeanzay-a9041372 FA-jeanzay-a3654c9d FA-jeanzay-db928cd2 FA-jeanzay-1c967f02
+      FA-jeanzay-ba042830 FA-jeanzay-05f484ed FA-jeanzay-4a2a5d3a FA-jeanzay-e938a036 FA-jeanzay-3634754b FA-jeanzay-8fd0feaa
+      FA-jeanzay-276cf252 FA-jeanzay-b556538a FA-jeanzay-cf404257  FA-jeanzay-63341997
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -85545,7 +85543,7 @@ entries:
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
     '31': '2026-12-10T11:52:46+00:00'
-    '32': '2026-12-10T14:00:53+00:00'
+    '32': '2026-12-10T21:00:18+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
