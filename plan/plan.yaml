@@ -101360,13 +101360,13 @@ entries:
       - 'it is the node or I/O (same code fast elsewhere): rerun the F_g arm as is with its time from F_R''s 0.34 s/step'
   step_waits:
     '1': the step-2 pair's held-out read (whether the level test is still needed); held by D912 "1. Not yet" until then
-    '2': FA-jeanzay-9b43a495 FA-jeanzay-d12f6c21
+    '2': 'the F_g arm rerun of step 4 (not yet submitted: Jean Zay sync blocked); F_R arm FA-jeanzay-9b43a495 done'
     '4': 'Jean Zay sync of c16012bbd (2026-12-10 ~10:10-10:30, two tries: the site''s fetch of origin times out, ''git ls-remote
       origin'' 124 after 40 s; the bundle/push through the relay lpnclaude03 stalls); then submit: site submit jeanzay FA
       scripts/job_seed_batch.sh --item fg_preproc --est-gpu-hours 3 --hdr=--time=03:00:00 --hdr=--cpus-per-task=32 -- analysis/fg_preproc/chunks/fgpre_v4_g.txt'
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
-    '2': '2026-12-09T23:08:18+00:00'
+    '2': '2026-12-10T09:21:45+00:00'
     '4': '2026-12-10T09:21:37+00:00'
   handoff:
     state: 'D919 extension done and checked at 4df9f6666; pair not submitted (`python3 tools/plan.py show fg_preproc`). Code:
