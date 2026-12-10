@@ -83217,6 +83217,19 @@ entries:
       nats: the measured spread, the largest 2->2 validation NLL difference between the two trained parents with the same
       2->2 pools (L22ddg and the random-pool parent, u u~ -> Z Z -8.40 vs -8.00, read from data/uuddg_parent_L22ddg.json and
       data/uuddg_parent_L22ddgrand.json at f9a7f685c).'
+    passed_at: '2026-12-10T05:25:42+00:00'
+    reviewer: 'Re-check of the 05:24 revision. One change against the random parent: only the e+e- -> d d~ g val pool is cut
+      to y >= 0.05, every passing row (sweep config @8ae30bde6 differs from the first hard parent''s only in name and recipe;
+      subset_pool --all refuses an n_val that is not the passing count, ensure_dataset refuses a missing or stale cut). Check
+      2: uuddg_parent_L22ddghard.json, full-pool ee_ddg val NLL -0.85 at 5760 -> +1267 at 64000 while the 2->2 reach their
+      minima at 64000; the random parent at the same 30000 rows, val on its own support, kept 64000. Check 3/4: one parent
+      (D922), 3 fine-tune seeds (D818); gate = each 2->2 val NLL within the measured 0.40 nats (u u~ -> Z Z -8.40 vs -8.00,
+      L22ddg vs random parent) of the random parent''s; it separates the first hard parent''s kept 5760 (-2.7..-4.0) from
+      trained (its own 64000 values within 0.22); no branch states the third-run cost (final model deleted by run_trial.py
+      _drop_last_model). Time 219.37 min of the first hard parent read in its log, target 4 h, CC 85 GB free vs ~15 MB. Searched
+      results.tex: ddghard, ymin05, val pool cut, validation pool cut, own support, subset_pool, early checkpoint, kept step,
+      val_store_tag, hard parent, hard-pool, out-of-support (none); decisions on checkpoint selection (D62, D85, D89) not
+      bearing.'
   step_waits:
     '31': 'step 33 random-pool half: 15 fine-tunes on Jean Zay FA-jeanzay-8d790872 FA-jeanzay-182c9b4c FA-jeanzay-1005b457
       FA-jeanzay-257ab4cd FA-jeanzay-96d75c4c FA-jeanzay-d79e880f FA-jeanzay-765a32a7 FA-jeanzay-b4f25f06 FA-jeanzay-8e367075
