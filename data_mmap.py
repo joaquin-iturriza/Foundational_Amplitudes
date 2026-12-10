@@ -1202,8 +1202,11 @@ def _job_mem_bytes():
 
 
 def _rss_bytes():
+    """this process's anonymous resident memory (statm resident minus file-backed shared pages: a map's cached pages
+    are not counted, they are what the copy replaces)"""
     with open("/proc/self/statm") as f:
-        return int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE")
+        v = f.read().split()
+    return (int(v[1]) - int(v[2])) * os.sysconf("SC_PAGE_SIZE")
 
 
 RAM_MARGIN = 8 << 30   # left for the dataloader workers, evaluation and torch beside the copied arrays
