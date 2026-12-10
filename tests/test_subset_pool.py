@@ -83,6 +83,21 @@ def test_subset_entry_never_generated(tmp_path):
                                        "n_test": 5000, "sampling": {"mode": "mixture", "virt_mixture": True}}])
 
 
+def test_ensure_dataset_never_overwrites_other_size(tmp_path):
+    """An existing 5000-row pool and a request for 3255 (Jean Zay, 2026-12-10): refused, the file byte-identical."""
+    import datagen
+    import mg5_pipeline_final as mg
+    mg.register_recipe_processes([{"name": "ee_ddg_nlo", "sqrts": [25, 1000], "n_train": 50000, "n_val": 5000,
+                                   "n_test": 5000, "sampling": {"mode": "mixture", "virt_mixture": True}}])
+    out = mg.recipe_output_path(mg.variable_energy_recipe("ee_ddg_nlo", 25.0, 1000.0, 5000, role="val", seed=42), str(tmp_path))
+    np.save(out, np.zeros((5000, 3)))
+    json.dump({"recipe_id": "old", "n_events": 5000}, open(out + ".recipe.json", "w"))
+    before = open(out, "rb").read()
+    with pytest.raises(RuntimeError, match="n_events=5000, the request is 3255"):
+        datagen.ensure_dataset("ee_ddg_nlo", 25.0, 1000.0, 3255, "val", 42, str(tmp_path))
+    assert open(out, "rb").read() == before
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
 

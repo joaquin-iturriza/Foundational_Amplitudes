@@ -585,6 +585,18 @@ def ensure_dataset(process, sqrts_min, sqrts_max, n_events, role, seed,
             raise RuntimeError(f"{out}: the stored subset is not the entry's (recipe id {wanted}); rebuild it with {cmd}")
     if _is_cached(out, wanted):
         return out
+    if os.path.exists(out):
+        # the pool's name carries no size: regenerating would overwrite a pool of another size (Jean Zay, 2026-12-10:
+        # a 5000-row one-loop pool replaced by 3255 rows); a smaller read is a cut (tools/subset_pool.py), never this
+        try:
+            stored = json.load(open(out + ".recipe.json")).get("n_events")
+        except (OSError, ValueError):
+            stored = None
+        if stored is None:
+            stored = len(np.load(out, mmap_mode="r"))
+        if int(stored) != int(n_events):
+            raise RuntimeError(f"{out}: a pool of this name exists with n_events={stored}, the request is {n_events}; "
+                               f"it is never overwritten (cut a smaller one with tools/subset_pool.py)")
     if float((recipe.get("sampling") or {}).get("f_default", 0)) > 0:
         # a default-share mixture is composed at load from the entry's catalog_v4 pool and its default_source's lhe
         # pools (mix_compose.py; the user, 2026-10-31: no stored copy per mixture); a stored one is still read above
