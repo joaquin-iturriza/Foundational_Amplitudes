@@ -2941,15 +2941,13 @@ def entry_status(d, st, events=None):
             if sa:
                 out.append((eid, "STALLED", "owner %s working but %s" % (o["agent"], sa)))
                 continue
-        evs = events.get(eid) or []
-        acking = live_detached(eid) if evs else []     # a live detached ack_ job is working the open events (as in owner_actions)
-        if acking:
-            parts.append("detached %s acking events %s" % (", ".join(acking), ", ".join(x[0] for x in evs[:5])))
         if parts:
             out.append((eid, "MOVING", "; ".join(parts)))
             continue
+        evs = events.get(eid) or []
+        acking = live_detached(eid) if evs else []     # a live detached ack_ job works the open events (as in owner_actions): not a reason
         why = []
-        if evs:
+        if evs and not acking:
             why.append("open events %s with no owner working (%s)" % (", ".join(x[0] for x in evs[:5]),
                        "owner %s stopped, not resumed" % o["agent"] if o else "no owner launched"))
         over = [(k, w, wait_over(w, e, d)) for k, w in sorted((e.get("step_waits") or {}).items(), key=lambda kv: str(kv[0]))]
@@ -2975,6 +2973,9 @@ def entry_status(d, st, events=None):
             recent = recent_ended_sweeps(e, st)
             if recent:
                 why.append("; ".join(recent))
+        if not why and acking:
+            out.append((eid, "MOVING", "detached %s acking events %s" % (", ".join(acking), ", ".join(x[0] for x in evs[:5]))))
+            continue
         if not why:
             why.append("no step has a job" if not (e.get("step_waits") or {}) else
                        "its waits name no live run, and nothing is working")

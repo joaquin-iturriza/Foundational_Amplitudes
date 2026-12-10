@@ -59,5 +59,10 @@ def test_entry_status_acking_not_stalled(tmp_path, monkeypatch):
     try:
         time.sleep(0.3)
         assert plan.entry_status(d, {}, events=ev)[0][1] == "MOVING"
+        # other stall reasons still count: a step waiting on a run that ended
+        monkeypatch.setattr(plan, "waited_runs_ended", lambda w: True)
+        d["entries"][0]["step_waits"] = {"1": "FA-ccin2p3-fd7cf028"}
+        r = plan.entry_status(d, {}, events=ev)[0]
+        assert r[1] == "STALLED" and "ended" in r[2] and "open events" not in r[2], r
     finally:
         p.kill()
