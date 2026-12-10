@@ -1,5 +1,5 @@
 {
- "kind": "panels",
+ "kind": "diag",
  "out": "/home/joaquin/work/FA/analysis/fg_preproc/figs/pair_fgpre_v4_m",
  "records": [
   {
@@ -82,7 +82,7 @@
   },
   {
    "panel": 0,
-   "arm": "proc",
+   "arm": "ddzzz",
    "x": 0.6235702037811279,
    "y": 0.21548748016357422
   },
@@ -484,7 +484,7 @@
   },
   {
    "panel": 0,
-   "arm": "proc",
+   "arm": "uuzzz",
    "x": 0.02007436752319336,
    "y": 0.026676416397094727
   },
@@ -9229,58 +9229,8 @@
    "arm": "bsm",
    "x": 1.2631005111852995,
    "y": 0.6552791111201184
-  },
-  {
-   "panel": 0,
-   "arm": "diag",
-   "x": 4.6814912320058966e-05,
-   "y": 4.6814912320058966e-05
-  },
-  {
-   "panel": 0,
-   "arm": "diag",
-   "x": 29.819875240325928,
-   "y": 29.819875240325928
-  },
-  {
-   "panel": 1,
-   "arm": "diag",
-   "x": 4.6814912320058966e-05,
-   "y": 4.6814912320058966e-05
-  },
-  {
-   "panel": 1,
-   "arm": "diag",
-   "x": 29.819875240325928,
-   "y": 29.819875240325928
-  },
-  {
-   "panel": 2,
-   "arm": "diag",
-   "x": 4.6814912320058966e-05,
-   "y": 4.6814912320058966e-05
-  },
-  {
-   "panel": 2,
-   "arm": "diag",
-   "x": 29.819875240325928,
-   "y": 29.819875240325928
-  },
-  {
-   "panel": 3,
-   "arm": "diag",
-   "x": 4.6814912320058966e-05,
-   "y": 4.6814912320058966e-05
-  },
-  {
-   "panel": 3,
-   "arm": "diag",
-   "x": 29.819875240325928,
-   "y": 29.819875240325928
   }
  ],
- "ncols": 2,
- "panel_loc": "lower right",
  "panels": [
   {
    "label": "held out, $d_g=0$"
@@ -9299,41 +9249,39 @@
   "proc": {
    "label": "process",
    "color": "C0",
-   "marker": "o",
-   "line": ""
+   "marker": "o"
   },
   "loop": {
    "label": "loop-induced",
    "color": "C2",
    "marker": "*",
-   "line": "",
    "ms": 9
   },
   "bsm": {
    "label": "$Z'$ or 2HDM",
    "color": "C3",
    "marker": "s",
-   "line": "",
    "key": true
   },
-  "diag": {
-   "label": "$y=x$",
-   "color": "grey",
-   "marker": null,
-   "line": "--"
+  "ddzzz": {
+   "label": "$d\\bar d\\to ZZZ$",
+   "color": "C1",
+   "marker": "D",
+   "ms": 7
+  },
+  "uuzzz": {
+   "label": "$u\\bar u\\to ZZZ$",
+   "color": "C4",
+   "marker": "v",
+   "ms": 8
   }
  },
+ "diag_label": "$y=x$",
  "xlabel": "$\\mathrm{med}\\,|\\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$, $T_R$",
  "ylabel": "$\\mathrm{med}\\,|\\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$, $T_g$",
  "xscale": "log",
  "yscale": "log",
- "xlim": [
-  4.6814912320058966e-05,
-  29.819875240325928
- ],
- "ylim": [
-  4.6814912320058966e-05,
-  29.819875240325928
- ],
- "legend": "upper left"
+ "legend": "lower right",
+ "ncol": 2,
+ "legend_pt": "min"
 }
