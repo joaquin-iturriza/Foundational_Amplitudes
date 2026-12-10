@@ -43,7 +43,9 @@ ARMS = ("scrvb", "ftLvb", "scrvbsrch", "ftLvbsrch", "scrvbmse", "ftLvbmse", "scr
         "ftLddgvbpropsrch",   # plan step 32 (2026-12-08): the ftLvbpropsrch NLL search fine-tuned from ltu_pre_vb_L22ddg (stopped)
         "ftLddgvbfix",   # step 32 redone: see below
         "ftLoff42vbfix", "ftLoff43vbfix",   # step 31 (below)
-        "ftLddghardvbfix", "ftLddgrandvbfix")   # step 33 (D844): L22ddg with its e+e- -> d d~ g train pool cut to 30000 rows at
+        "ftLddghardvbfix", "ftLddgrandvbfix",
+        "ftLddgsoftvbfix")   # step 34 (D844): the random 30000's soft and collinear rows alone (y < 0.05, 10506 rows)
+# step 33 (D844): L22ddg with its e+e- -> d d~ g train pool cut to 30000 rows at
 # smallest invariant >= 0.05 s_hat (hard) or 30000 random rows (rand), fine-tuned as ftLddgvbfix
 # step 31 (D886 (b)): ltu_pre_vb_L22 retrained twice (parent seeds 42, 43), fine-tuned as ftLddgvbfix
 # step 32 redone: ltu_pre_vb_L22ddg fine-tuned at the ftLvbpropsrch best's lr and batch, no search
@@ -70,7 +72,8 @@ NAME = {"scrvb": r"scratch, $V/B$", "ftLvb": "one-loop $2\\to2$\npretrained, $V/
         "ftLddgvbfix": r"pretrained, $+\,e^+e^-\to d\bar dg$",
         "ftLoff42vbfix": r"pretrained, one-loop $2\to2$, $s_p=42$", "ftLoff43vbfix": r"pretrained, one-loop $2\to2$, $s_p=43$",
         "ftLddghardvbfix": r"pretrained, $+\,e^+e^-\to d\bar dg$, $y\geq0.05$",
-        "ftLddgrandvbfix": r"pretrained, $+\,e^+e^-\to d\bar dg$, random"}
+        "ftLddgrandvbfix": r"pretrained, $+\,e^+e^-\to d\bar dg$, random",
+        "ftLddgsoftvbfix": r"pretrained, $+\,e^+e^-\to d\bar dg$, $y<0.05$"}
 NLL = {"scrvbsrch": r"scratch, NLL$(\mu,\sigma)$", "ftLvbsrch": r"pretrained, NLL$(\mu,\sigma)$",
        "scrvbpropsrch": r"scratch, NLL$(\mu,\sigma)$", "ftLvbpropsrch": r"pretrained, NLL$(\mu,\sigma)$"}   # the D831 figures
 STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple", "marker": "P"},
@@ -83,7 +86,8 @@ STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple",
        "ftLddgvbmsesrch": {"color": "purple", "marker": "s", "line": "--"},
        "ftLddgvbpropsrch": {"color": "green", "marker": "D"}, "ftLddgvbfix": {"color": "green", "marker": "D"},
        "ftLoff42vbfix": {"color": "blue", "marker": "o"}, "ftLoff43vbfix": {"color": "sky", "marker": "^"},
-       "ftLddghardvbfix": {"color": "vermillion", "marker": "v"}, "ftLddgrandvbfix": {"color": "grey", "marker": "X"}}   # not scratch's orange square
+       "ftLddghardvbfix": {"color": "vermillion", "marker": "v"}, "ftLddgrandvbfix": {"color": "grey", "marker": "X"},
+       "ftLddgsoftvbfix": {"color": "black", "marker": "*"}}   # not scratch's orange square
 REG = {"x_g": r"$E_g/\sqrt{\hat s}$", "dR_g": r"$\min\Delta R(g,q)$"}
 
 
@@ -95,7 +99,7 @@ def tag(a, k, s):
     if a.startswith("ftLoff"):   # the L22 fine-tune search's best rerun from retrained parent p (job_rerun_trial.sh n=off<p>_<s>)
         t = tag("ftLvbpropsrch", k, 42)
         return t and f"{t}_rerunoff{a[6:8]}_{s}"
-    if a in ("ftLddghardvbfix", "ftLddgrandvbfix"):   # step 33: job_rerun_trial.sh n=ddghard<s> / ddgrand<s>
+    if a in ("ftLddghardvbfix", "ftLddgrandvbfix", "ftLddgsoftvbfix"):   # steps 33/34: job_rerun_trial.sh n=ddghard<s> / ddgrand<s> / ddgsoft<s>
         t = tag("ftLvbpropsrch", k, 42)
         return t and f"{t}_rerun{a[3:10]}{s}"
     if a == "ftLddgvbfix":   # the L22 fine-tune search's best trial rerun from the new parent (job_rerun_trial.sh n=ddg<s>)
@@ -192,7 +196,9 @@ def read():
              ("ftLoff42vbfix", "ftLoff43vbfix"),
              ("ftLddghardvbfix", "ftLddgvbfix"), ("ftLddgrandvbfix", "ftLddgvbfix"), ("ftLddghardvbfix", "ftLddgrandvbfix"),
              ("ftLvbpropsrch", "ftLddghardvbfix"), ("ftLoff42vbfix", "ftLddghardvbfix"), ("ftLoff43vbfix", "ftLddghardvbfix"),
-             ("ftLvbpropsrch", "ftLddgrandvbfix"), ("ftLoff42vbfix", "ftLddgrandvbfix"), ("ftLoff43vbfix", "ftLddgrandvbfix"))   # step 31 outcome: each retrained parent against L22 and L22ddg, and each other   # step 40 outcome rule; step 33: the repaired searches, rule (b); D831: band = the NLL cell's 3-seed max/min
+             ("ftLvbpropsrch", "ftLddgrandvbfix"), ("ftLoff42vbfix", "ftLddgrandvbfix"), ("ftLoff43vbfix", "ftLddgrandvbfix"),
+             ("ftLddgsoftvbfix", "ftLddgrandvbfix"), ("ftLddghardvbfix", "ftLddgsoftvbfix"), ("ftLddgsoftvbfix", "ftLddgvbfix"),
+             ("ftLvbpropsrch", "ftLddgsoftvbfix"), ("ftLoff42vbfix", "ftLddgsoftvbfix"), ("ftLoff43vbfix", "ftLddgsoftvbfix"))   # step 34   # step 31 outcome: each retrained parent against L22 and L22ddg, and each other   # step 40 outcome rule; step 33: the repaired searches, rule (b); D831: band = the NLL cell's 3-seed max/min
     for k in KS:
         for na, da in pairs:
             s, f = cells.get(f"{na}/d{k}"), cells.get(f"{da}/d{k}")
@@ -261,6 +267,9 @@ def read():
     shard = ("scrvbpropsrch", "ftLvbpropsrch", "ftLoff42vbfix", "ftLoff43vbfix", "ftLddgvbfix", "ftLddgrandvbfix", "ftLddghardvbfix")   # step 33 (the sent _srchrand order, hard last)
     if all(f"{a}/d{k}" in cells and not cells[f"{a}/d{k}"]["incomplete"] for a in shard for k in KS):
         figures(z, cells, recs, shard, "_srchhard")
+    ssoft = shard + ("ftLddgsoftvbfix",)   # step 34: the soft-only parent beside the step-33 set
+    if all(f"{a}/d{k}" in cells and not cells[f"{a}/d{k}"]["incomplete"] for a in ssoft for k in KS):
+        figures(z, cells, recs, ssoft, "_srchsoft")
     srand = tuple(a for a in shard if a != "ftLddghardvbfix")   # step 33 random half, read while the hard parent retrains (step 32)
     if all(f"{a}/d{k}" in cells and not cells[f"{a}/d{k}"]["incomplete"] for a in srand for k in KS):
         figures(z, cells, recs, srand, "_srchrand")
@@ -290,11 +299,12 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
                "ftLoff42vbfix": r"$2\to2$, V100, $s_p=42$",
                "ftLoff43vbfix": r"$2\to2$, V100, $s_p=43$"}
         specs[0]["arms"] = {a: dict(arms[a], label=lab[a]) for a in arms}
-    if sfx in ("_srchhard", "_srchrand"):   # step 33: the arms differ only in the parent's pools (and the 2->2 parent's GPU and seed)
+    if sfx in ("_srchhard", "_srchrand", "_srchsoft"):   # steps 33/34: the arms differ only in the parent's pools (and the 2->2 parent's GPU and seed)
         lab = {"scrvbpropsrch": "from scratch", "ftLvbpropsrch": r"$2\to2$, A100", "ftLoff42vbfix": r"$2\to2$, $s_p=42$", "ftLoff43vbfix": r"$2\to2$, $s_p=43$",
                "ftLddgvbfix": r"$+\,e^+e^-\to d\bar d g$, all 50k",
                "ftLddghardvbfix": r"$+\,e^+e^-\to d\bar d g$, $y\geq0.05$, 30k",
-               "ftLddgrandvbfix": r"$+\,e^+e^-\to d\bar d g$, random 30k"}
+               "ftLddgrandvbfix": r"$+\,e^+e^-\to d\bar d g$, random 30k",
+               "ftLddgsoftvbfix": r"$+\,e^+e^-\to d\bar d g$, $y<0.05$ of random 30k"}
         for a in arms:   # every panel of the set names the arms by their parent's pools
             arms[a]["label"] = lab[a]
         specs[0]["arms"] = arms
@@ -312,7 +322,7 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
     if sfx == "_ddg":   # legend above the points (lower left it sat on the 10^3 points), process label below
         specs[0].update(ylim=[0.04, 3], legend="upper right", process_loc="lower left",
                         yticks=[0.05, 0.07, 0.1, 0.2, 0.3, 0.5, 0.7, 1, 2])
-    for k in ((4, 6) if sfx == "_msesrch" else (4, 5, 6) if sfx == "_ddg" else () if sfx == "_srchoff" else (5,) if sfx in ("_srchrand", "_srchhard") else (4, 8)):
+    for k in ((4, 6) if sfx == "_msesrch" else (4, 5, 6) if sfx == "_ddg" else () if sfx == "_srchoff" else (5,) if sfx in ("_srchrand", "_srchhard", "_srchsoft") else (4, 8)):
         runs = {a: tag(a, k, 42) for a in SET if tag(a, k, 42) and f"{tag(a, k, 42)}/vt" in z}
         if not runs:
             continue
@@ -352,7 +362,7 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
                 lo, hi = specs[-1]["ylim"]
                 specs[-1]["yticks"] = [t for t in (0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.2, 0.3, 0.5, 0.7, 1, 2, 3, 5)
                                        if lo <= t <= hi]
-    if sfx in ("_srchhard", "_srchrand"):   # the long legend at the smallest font in every panel
+    if sfx in ("_srchhard", "_srchrand", "_srchsoft"):   # the long legend at the smallest font in every panel
         for sp in specs:
             sp["legend_pt"] = "min"
             if sp["kind"] == "delta":   # room grew y below 0 and the label sat on the peak: y from 0, top 2.8x the peak, legend right above it, label left over the empty bins
@@ -406,6 +416,15 @@ def claims():
                     o[a + "_below"], o[a + "_above"] = (reg[f"{arm[a]}/d{k}"][s]["median"] for s in ("below", "above"))
             if f"{arm['hard']}/d{k}" in reg:
                 o["frac_below"] = reg[f"{arm['hard']}/d{k}"]["frac_below"]
+            if f"ftLddgsoftvbfix/d{k}" in c:   # step 34: the random 30000's soft rows alone
+                o["soft"] = c[f"ftLddgsoftvbfix/d{k}"]["med_abs_ln"]["median"]
+                o["soft_min"], o["soft_max"] = (c[f"ftLddgsoftvbfix/d{k}"]["med_abs_ln"][q] for q in ("min", "max"))
+                for na, da in (("soft", "rand"), ("hard", "soft"), ("soft", "ddg"), ("l22", "soft"), ("off42", "soft"),
+                               ("off43", "soft")):
+                    r = comp[f"{arm.get(na, 'ftLddgsoftvbfix')}_over_{arm.get(da, 'ftLddgsoftvbfix')}/d{k}"]
+                    o[f"{na}_over_{da}"], o[f"{na}_over_{da}_band"] = r["ratio"], r["band"]
+                if f"ftLddgsoftvbfix/d{k}" in reg:
+                    o["soft_below"], o["soft_above"] = (reg[f"ftLddgsoftvbfix/d{k}"][q]["median"] for q in ("below", "above"))
             out[f"split_d{k}"] = o
     print(json.dumps(out))
 
@@ -680,7 +699,7 @@ def regions(cut="0.05"):
     z, c, out = load(), float(cut), {"cut": float(cut)}
     for k in (4, 5, 6):
         for a in ("scrvbpropsrch", "ftLvbpropsrch", "ftLoff42vbfix", "ftLoff43vbfix", "ftLddgvbfix",
-                  "ftLddghardvbfix", "ftLddgrandvbfix"):
+                  "ftLddghardvbfix", "ftLddgrandvbfix", "ftLddgsoftvbfix"):
             if not all(f"{tag(a, k, s)}/vt" in z for s in SEEDS):   # step 33's arms until collected
                 continue
             per = []

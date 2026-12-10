@@ -1,0 +1,14 @@
+# plan loop_transfer_uudd step 34 (D844 'We need to understand why nothing is transfering here in this example'):
+# recipes/ltu_mk_L22ddgrand.yaml with its e+e- -> d d~ g train pool cut to its own soft and collinear rows: every row of the
+# random 30000 (rand30k) with smallest invariant y < 0.05 s_hat (10506 rows, tools/subset_pool.py --src this rand recipe
+# --select ymax:0.05 --all), i.e. the random parent's pool less its hard rows; the e+e- -> d d~ g val pool cut to every
+# val row at y < 0.05 (1745 of 5000, --role val --all) so the NLL checkpoint selection reads the parent's own train
+# support (step 32's lesson); test stays the full pool.
+sampling: {mode: mixture}
+processes:
+  - {name: ee_uu_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ddbar_qcdborn_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ZZ_nlo, sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ttbar_qcdborn_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: gg_ttbar_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: ee_ddg_nlo, sqrts: [25, 1000], n_train: 10506, n_val: 1745, n_test: 5000, store_tag: rand30kymax05, val_store_tag: ymax05, subset: {src: recipes/ltu_mk_L22ddgrand.yaml, select: "ymax:0.05", seed: 0}, sampling: {mode: mixture, virt_mixture: true}}
