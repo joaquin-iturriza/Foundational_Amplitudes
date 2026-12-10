@@ -101166,7 +101166,7 @@ entries:
     runs:
     - FA-ccin2p3-4d3f50c3
     - FA-ccin2p3-7c232d78
-    commit: cb0cdca28
+    commit: c16012bbd
     paths:
     - analysis/fg_preproc/chunks/
     - analysis/fg_preproc/data/
@@ -101182,6 +101182,8 @@ entries:
     - analysis/fg_preproc/suprio_table.py
     - analysis/fg_preproc/tg_read.py
     - data_mmap.py
+    - sites/sites.yaml
+    - sweep/run_fixed_hp.py
     - tests/test_target_fg_switch.py
     - tools/target_fg.py
   dead_ends: []
