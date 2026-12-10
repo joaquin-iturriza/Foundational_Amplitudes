@@ -83,7 +83,7 @@ STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple",
        "ftLddgvbmsesrch": {"color": "purple", "marker": "s", "line": "--"},
        "ftLddgvbpropsrch": {"color": "green", "marker": "D"}, "ftLddgvbfix": {"color": "green", "marker": "D"},
        "ftLoff42vbfix": {"color": "blue", "marker": "o"}, "ftLoff43vbfix": {"color": "sky", "marker": "^"},
-       "ftLddghardvbfix": {"color": "vermillion", "marker": "v"}, "ftLddgrandvbfix": {"color": "orange", "marker": "s"}}
+       "ftLddghardvbfix": {"color": "vermillion", "marker": "v"}, "ftLddgrandvbfix": {"color": "grey", "marker": "X"}}   # not scratch's orange square
 REG = {"x_g": r"$E_g/\sqrt{\hat s}$", "dR_g": r"$\min\Delta R(g,q)$"}
 
 
@@ -295,7 +295,11 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
                "ftLddgvbfix": r"$+\,e^+e^-\to d\bar d g$, all 50k",
                "ftLddghardvbfix": r"$+\,e^+e^-\to d\bar d g$, $y\geq0.05$, 30k",
                "ftLddgrandvbfix": r"$+\,e^+e^-\to d\bar d g$, random 30k"}
-        specs[0]["arms"] = {a: dict(arms[a], label=lab[a]) for a in arms}
+        for a in arms:   # every panel of the set names the arms by their parent's pools
+            arms[a]["label"] = lab[a]
+        specs[0]["arms"] = arms
+        # six or seven long labels: smallest legend font, upper right above the falling curves (lower left overflowed)
+        specs[0].update(legend="upper right", ylim=[0.003, 20], legend_pt="min", process_loc="lower left")
     if sfx == "_ddg":   # step 40: the arms differ only in the parent (none, one-loop 2->2, + e+e- -> d d~ g)
         lab = {"scrvbmsesrch": "from scratch", "ftLvbmsesrch": r"one-loop $2\to2$ pretrained",
                "ftLddgvbmsesrch": r"$+\,e^+e^-\to d\bar d g$ pretrained"}
@@ -348,6 +352,9 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
                 lo, hi = specs[-1]["ylim"]
                 specs[-1]["yticks"] = [t for t in (0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.2, 0.3, 0.5, 0.7, 1, 2, 3, 5)
                                        if lo <= t <= hi]
+    if sfx in ("_srchhard", "_srchrand"):   # the long legend at the smallest font in every panel
+        for sp in specs:
+            sp["legend_pt"] = "min"
     for s in specs:
         f = os.path.join(SPECS, os.path.basename(s["out"]) + ".json")
         json.dump(s, open(f, "w"), indent=0)
