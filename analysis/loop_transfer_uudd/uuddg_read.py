@@ -389,6 +389,24 @@ def claims():
                     o[key + "_band"] = comp[f"{na}_over_{da}/d{k}"]["band"]
             o["off42_over_off43"] = comp[f"ftLoff42vbfix_over_ftLoff43vbfix/d{k}"]["ratio"]
             out[f"pool_d{k}"] = o
+    if "ftLddghardvbfix/d5" in c:   # step 33 (D844): hard (y >= 0.05) and random 30k e+e- -> d d~ g rows in the parent
+        arm = {"scr": "scrvbpropsrch", "l22": "ftLvbpropsrch", "off42": "ftLoff42vbfix", "off43": "ftLoff43vbfix",
+               "ddg": "ftLddgvbfix", "rand": "ftLddgrandvbfix", "hard": "ftLddghardvbfix"}
+        reg = json.load(open(os.path.join(HERE, "data", "uuddg_regions.json")))
+        for k in (4, 5, 6, 7, 8):
+            o = {a: c[f"{v}/d{k}"]["med_abs_ln"]["median"] for a, v in arm.items()}
+            for a in ("hard", "rand"):
+                o[a + "_min"], o[a + "_max"] = (c[f"{arm[a]}/d{k}"]["med_abs_ln"][q] for q in ("min", "max"))
+            for na, da in (("hard", "rand"), ("rand", "ddg"), ("hard", "ddg"), ("l22", "hard"), ("off42", "hard"),
+                           ("off43", "hard"), ("l22", "rand"), ("off42", "rand"), ("off43", "rand")):
+                r = comp[f"{arm[na]}_over_{arm[da]}/d{k}"]
+                o[f"{na}_over_{da}"], o[f"{na}_over_{da}_band"] = r["ratio"], r["band"]
+            for a in ("hard", "rand", "ddg", "l22", "off42", "off43", "scr"):
+                if f"{arm[a]}/d{k}" in reg:
+                    o[a + "_below"], o[a + "_above"] = (reg[f"{arm[a]}/d{k}"][s]["median"] for s in ("below", "above"))
+            if f"{arm['hard']}/d{k}" in reg:
+                o["frac_below"] = reg[f"{arm['hard']}/d{k}"]["frac_below"]
+            out[f"split_d{k}"] = o
     print(json.dumps(out))
 
 
