@@ -205,8 +205,8 @@ def delta(ps, spec, recs):
         a.set_xlim(min(E) / 1.26, max(E) * 1.26)   # the edges plus 0.1 decade: a wider log margin put a 10^-20 tick off the canvas, none a 10^0 edge tick
         a.set_xlabel("$|" + sym.replace("=", "|=|", 1) + "|$" if "=" in sym else "$|" + sym + "|$")
         a.set_ylabel(r"$\frac{1}{N}\,dN/d\log_{10}|\Delta|$")
-        a.set_ylim(0, 1.05 * max(max(np.asarray(d["counts"], float) / sum(d["counts"]) / np.diff(np.log10(d["edges"])))
-                                 for d in recs))   # to the tallest peak (Joaquin 2026-12-07 on empty y range above it)
+        a.set_ylim(*spec.get("ylim") or (0, 1.05 * max(max(np.asarray(d["counts"], float) / sum(d["counts"]) / np.diff(np.log10(d["edges"])))
+                                 for d in recs)))   # to the tallest peak (Joaquin 2026-12-07 on empty y range above it); a spec ylim wins
         return fig, a, a
     a.set_yscale("log")
     a.set_xlabel("$" + sym + "$")

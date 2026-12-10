@@ -355,6 +355,8 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
     if sfx in ("_srchhard", "_srchrand"):   # the long legend at the smallest font in every panel
         for sp in specs:
             sp["legend_pt"] = "min"
+            if sp["kind"] == "delta":   # room grew y below 0 and the label sat on the peak: y from 0, top 2.8x the peak, legend right above it, label left over the empty bins
+                sp.update(room=False, legend="upper right", process_loc="upper left", ylim=[0, 2.8 * max(max(np.asarray(r["counts"]) / sum(r["counts"]) / np.diff(np.log10(r["edges"]))) for r in sp["records"])])
     for s in specs:
         f = os.path.join(SPECS, os.path.basename(s["out"]) + ".json")
         json.dump(s, open(f, "w"), indent=0)
