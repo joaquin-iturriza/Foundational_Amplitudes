@@ -480,6 +480,10 @@ class AmplitudeExperiment(BaseExperiment):
                 "sampling":  p.get("sampling", None),
                 "sqrts_measure": p.get("sqrts_measure", None),     # an entry's own measure (log_beta: kit threshold pools)
                 "store_tag": p.get("store_tag", None),     # the pool's own file name (mg.register_recipe_processes)
+                # a val pool under its own file name and the subset_pool cut both tagged pools are (register_recipe_processes);
+                # dropped here, a run read the uncut val pool at the cut's size (FA-jeanzay-27a8a19b, loop_transfer_uudd step 32)
+                "val_store_tag": p.get("val_store_tag", None),
+                "subset":    p.get("subset", None),
                 # monitor process (scored at validation, never trained on; see _monitor_names below)
                 "monitor":   bool(p.get("monitor", False)),
                 # a monitor's train events used in training (default 0): a replay buffer of the old processes, drawn
