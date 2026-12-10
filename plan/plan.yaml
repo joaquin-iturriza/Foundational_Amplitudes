@@ -76125,6 +76125,10 @@ entries:
       reach; recipes/ltu_mk_L22ddghard.yaml) and, as its size control, 30000 random rows (ltu_mk_L22ddgrand.yaml); pools by
       tools/subset_pool.py, audited on the site; each parent fine-tuned as ftLddgvbfix (ftLvbpropsrch bests'' lr/batch, D_train
       10^2..10^4, seeds 42-44); read with uuddg_read.py (overall and per side of the cut, uuddg_read.py regions).'
+    32: 'Step 33 hard parent, second attempt: retrain ltu_pre_vb_L22ddghard with its e+e- -> d d~ g validation pool cut to
+      the same y >= 0.05 as its train pool (tools/subset_pool.py extended to the val role, own store_tag), so the NLL checkpoint
+      selection reads the parent''s own support as the random parent''s does; everything else as the passed 2026-12-09 design;
+      then its 15 fine-tunes (submit_ft33_cc.sh, hard half, prefix draw, D921).'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -85641,6 +85645,13 @@ entries:
       - 'hard-only at the 2->2 parents'' level and the random 30000 at L22ddg''s: the soft/collinear 2->3 events carry the
         transfer (coverage the 2->2 pools cannot give)'
       - 'both subsets at the 2->2 level: 30000 rows too few to give the gain; region unresolved, size question to Joaquin'
+    32:
+      feeds: 'D844: why the one-loop 2->2 pretraining transfers nothing to one-loop u u~ -> d d~ g'
+      if:
+      - 'hard parent keeps a late checkpoint (>= 50% of steps) with the 2->2 processes near the random parent''s NLL: send
+        its 15 fine-tunes and read step 33''s outcome'
+      - 'the cut val still keeps an early checkpoint: record it, ask Joaquin whether the hard parent is read at its final
+        model'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
