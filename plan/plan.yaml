@@ -83369,6 +83369,19 @@ entries:
       @f9a7f685c); 1.12 <- measured spread: the parent-retraining spread of step 31''s retrained 2->2 parents at 10^2.5 (A100
       over s_p=43 1.12, par:uuddg-pool); 3-seed max/min <- measured spread: each cell''s own seed band (uuddg_read.read comparison,
       D831)'
+    passed_at: '2026-12-10T13:45:38+00:00'
+    reviewer: 'Revision 1 checked against the 13:41 FIX; all four points fixed. Row-count control R10K added: 10506 random
+      rows of the random 30k, recipe and config @e05e78f08; each config differs from L22ddgrand only in name and recipe. SOFT
+      vs R10K now differ only in which rows are kept; R10K''s full val pool is its own train support, as SOFT''s cut val pool
+      is. Branches YES/NO/COUNT-LIMITED/MIXED/UNRESOLVED use one band, B_XY = max(seed max/min, 1.12). Quarter rule dropped.
+      Data build is one JZ CPU job (3 subset_pool cuts + audit gate), both parents afterok; datagen refuses a missing subset
+      (datagen.py:570-585). Check 2: hard 0.343 [0.265,0.381] vs random 0.192 [0.174,0.204] at 10^2.5, ratio 1.78, band 1.44
+      (uuddg_read.json). Check 3: 3 seeds; the separation to resolve is ~1.7-1.9x against bands <=1.44. Gate 0.40 nats confirmed
+      from the u u~ -> Z Z kept NLLs -8.40 vs -8.00 (uuddg_parent_L22ddg/_L22ddgrand.json); 1.12 from par:uuddg-pool. HETEROSC;
+      same u u~ -> d d~ g test pool; one parent seed each (D922); 23 GPU-h within D844''s 100. Note for the read: a SOFT cell
+      within some 2->2 parents and beyond others matches no branch; read it as UNRESOLVED. Searched results.tex (soft-only,
+      soft only, ymax, y < 0.05, soft rows, size control, 10506, rows too few), plan dead ends, and site decisions (soft,
+      collinear, subset, ddg): only par:uuddg-split, which the design cites.'
   step_waits: {}
   targets:
   - batch: ltuudd_vob_born
