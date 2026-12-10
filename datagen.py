@@ -750,11 +750,12 @@ def mixed_generation(paths, z_max=5.0, n_bins=10, any_version=False):
             try:
                 side = json.load(open(pth + ".recipe.json"))
                 src = (side.get("derived_from") or {}).get("subset_of")
-                if src and os.path.exists(os.path.join(os.path.dirname(pth), src)):
+                while src and os.path.exists(os.path.join(os.path.dirname(pth), src)):   # a cut of a cut: back to the generated pool
                     # a tools/subset_pool.py pool (train or val) cuts phase space by design, which shifts its labels: its source
                     # pool is the one compared (step 33's y >= 0.05 cut read z = -8 against val, CC 66391505)
                     pth = os.path.join(os.path.dirname(pth), src)
                     side = json.load(open(pth + ".recipe.json"))
+                    src = (side.get("derived_from") or {}).get("subset_of")
                 sha = (side.get("provenance") or {}).get("pipeline_sha256")
             except (OSError, ValueError):
                 continue

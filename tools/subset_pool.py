@@ -8,6 +8,7 @@ in `--dst` (whose entry carries `store_tag` and the subset's n_train), at the pa
   ymin:C    rows with y = min(min_ij s_ij, min_a 2 p_a.p_g)/s_hat >= C over the final pairs and the gluon-beam pairs
             (analysis/loop_transfer_uudd/pool_coverage.measures y_min, y_ig; rows [beam, beam, q, q~, g]), n_train of
             them drawn without replacement (--seed) when more pass, refused when fewer do
+  ymax:C    the complement: rows with y < C (the soft and collinear rows), drawn the same way
   random    n_train rows of the whole pool drawn without replacement (--seed)
 Rows keep their source order. Written beside the pool: its .recipe.json (the source's physics block; derived_from
 names the source, its recipe id, the selection and the seed, all outside the recipe id) and the Born sidecar
@@ -53,8 +54,9 @@ def select(rows, how, n, seed):
     if how == "random":
         ok = np.arange(len(rows))
     else:
-        assert how.startswith("ymin:"), how
-        ok = np.flatnonzero(smallest_invariant(rows) >= float(how[5:]))
+        assert how.startswith(("ymin:", "ymax:")), how
+        y = smallest_invariant(rows)
+        ok = np.flatnonzero(y >= float(how[5:]) if how.startswith("ymin:") else y < float(how[5:]))
         print(f"SUBSET_PASS {len(ok)} of {len(rows)} ({len(ok) / len(rows):.4f}) at {how}", flush=True)
     if n is None:          # every passing row (--all)
         return ok

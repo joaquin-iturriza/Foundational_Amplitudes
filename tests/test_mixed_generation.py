@@ -53,6 +53,12 @@ def test_subset_pool_compares_its_source():
         assert datagen.mixed_generation({"train": {"p": sub}, "val": {"p": val}}) == {}
         json.dump({"provenance": {"pipeline_sha256": "a" * 64}}, open(sub + ".recipe.json", "w"))
         assert set(datagen.mixed_generation({"train": {"p": sub}, "val": {"p": val}})) == {"p"}   # without: flagged
+        # a cut of a cut (step 33's soft rows of the random 30k): followed back to the generated pool
+        json.dump({"derived_from": {"subset_of": "src.npy"}}, open(sub + ".recipe.json", "w"))   # no provenance, like a subset
+        sub2 = _pool(d, "sub2", "a" * 64, 20000, -0.3, 7)
+        json.dump({"derived_from": {"subset_of": "sub.npy"}}, open(sub2 + ".recipe.json", "w"))
+        val2 = _pool(d, "val2", "b" * 64, 5000, -0.3, 9)
+        assert set(datagen.mixed_generation({"train": {"p": sub2}, "val": {"p": val2}})) == {"p"}   # src's sha is read
 
 
 if __name__ == "__main__":

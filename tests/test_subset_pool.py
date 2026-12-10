@@ -20,6 +20,8 @@ def test_select(monkeypatch):
     assert len(set(r)) == 300 and (y[r] < 0.05).any()
     with pytest.raises(SystemExit):
         S.select(rows, "ymin:0.19", 300, 0)
+    soft = S.select(rows, "ymax:0.05", None, 0)   # the complement, every passing row (--all)
+    assert y[soft].max() < 0.05 and len(soft) + len(S.select(rows, "ymin:0.05", None, 0)) == 1000
 
 
 def test_cut_sidecars(tmp_path):
