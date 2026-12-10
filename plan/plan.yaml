@@ -101936,6 +101936,17 @@ entries:
       holds models/model_run0_best.pt (07:00 and 09:02), so run_fixed_hp.set_aside_stale left it in place and a rerun would
       refuse ''already exists''; fixed at c16012bbd (an unfinished dir, i.e. no results/fixed.json, is moved aside to .failed<k>,
       never deleted; tests/test_run_fixed_hp_stale.py passes).'
+  - at: '2026-12-10T13:06:51+00:00'
+    text: '2026-12-10: F_g rerun FA-jeanzay-9aa30e7e (slurm 1614672, gpu_p2 jean-zay-ia826, ReqMem 62.50G at 32 CPUs, MaxRSS
+      41.8 GB) TIMEOUT at 3 h after 7454+ of 16770 steps: memory was no longer short, yet 13 of 51 validation intervals stalled
+      1.5-29 min (6390 s of 7415 s); unstalled intervals 25 s per 167 steps (0.15 s/step); cache open 22 min (off-shellness
+      pass 11:12->11:35) vs F_R 4 min. The F_R arm FA-jeanzay-9b43a495 shows the same stalls (1-7.5 min, 24 of them), so the
+      cause is not F_g: shuffled batches fault single pages of the Lustre memmap (mom 9.8 GB, pdg 2.5 GB, osh 1.8 GB, rs/evp
+      0.9 GB each) once its page cache is dropped, where a sequential read of the cache takes ~10 s (prefetch 9 s). Not checked:
+      what drops the pages (Lustre lock LRU or the node''s memory). Fix c3f6f5d89: data.memmap_in_ram (default true) copies
+      the batch maps into process memory (shared with forked workers) when they fit the job''s cgroup/SLURM memory with 8
+      GB margin, before the off-shellness pass; tests/test_memmap_in_ram.py. My earlier reading (thrashing at 32 GB) explained
+      d12f6c21''s worse case but not the stalls: they remain at 64 GB.'
   ask: 'Permission classifier refusal: adding one line to .claude/md_allowlist.txt so a new LaTeX file may be created. Your
     request for a note explaining our changes to Suprio''s preprocessing needs that new file, backups/suprio_requests/2026-12-09_fg_our_changes.tex
     (gitignored), to compile the PDF; the repository''s guard refuses any new .tex whose path is not on that list, and the
