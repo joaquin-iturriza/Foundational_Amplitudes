@@ -101589,12 +101589,31 @@ entries:
     '2': '2026-12-10T14:49:07+00:00'
     '4': '2026-12-10T14:50:45+00:00'
   handoff:
-    state: x
-    decisions: y
-    ruled_out: z
-    running: none
-    files: f
-    written: '2026-12-10T14:51:43+00:00'
+    state: 'Pair trained: F_R FA-jeanzay-9b43a495 and F_g FA-jeanzay-92bd0413 (runs/fgpre_v4_target{R,Fg}_T16770_s42 on Jean
+      Zay, both with sigma_stage); curves checked from the logs (finding 2026-12-10 ''F_g arm FA-jeanzay-92bd0413 SEED_DONE'').
+      The held-out reads of the pair are queued on Jean Zay: F_g FA-jeanzay-d15f7506 (slurm 1633946), F_R FA-jeanzay-a09bc227
+      (slurm 1634000), launched as `site submit jeanzay FA scripts/job_catalog_v3_short.sh --env CATCASE_RUN=runs/<dir> --
+      catcase_read eval` (axes + HD5 + DAN, b-free probes, test split 1e4; ZERO_SHOT lines in the logs, predictions under
+      $SCRATCH/zz_catcase_read_runs_<dir>). Next when both end: read them under the passed design (`python3 tools/plan.py
+      show fg_preproc`: m = med|ln(|M|^2_pred/|M|^2_true)| per probe, log10(m_g/m_R) per group with its n, against d_g from
+      analysis/fg_preproc/data/fg_levels.json; bands 0.21 per probe and 0.05 per group from analysis/fg_preproc/data/seed_noise.json;
+      Spearman null from the seed pairs at read time). No committed reader for this pair yet; not checked whether analysis/fg_preproc/seed_noise.py''s
+      reader of catcase_read outputs can be reused (read it first). Figures per fa-figures, captions through `python3 tools/check_caption.py
+      <png> "<caption>"`, then the write-up (not started: not checked). The slowness work is finished: cause and fixes in
+      the 2026-12-10 findings (b2e8ebd44 Jean Zay 2 GB/CPU, c16012bbd unfinished run dir moved aside, c3f6f5d89 + e5e3c216e
+      data.memmap_in_ram); drop that next step once the pair is read. The note to Suprio waits on Joaquin''s allowlist answer
+      (`python3 tools/plan.py show fg_preproc`, open question 2026-12-09T16:58); the Suprio-setup seeds test is held by D912
+      (`site decisions --project FA`).'
+    decisions: 'Joaquin''s: D915 (the pair), D919 (F_g on every process), D912 (Suprio-setup test not yet), D925/D926 (no
+      test jobs, costs stated). Mine (re-justify): data.memmap_in_ram default true for every run (copies the batch maps when
+      they fit the job memory with 8 GB margin; same values, so the F_R arm on page-cache maps stays comparable; design reviewer
+      PASS 2026-12-10); reads on Jean Zay where both runs live, --time 3 h for a 1.2 h target.'
+    ruled_out: F_R fallback inside the F_g arm (D919); host memory alone as the cause of the stalls (they stayed at 64 GB
+      in FA-jeanzay-9aa30e7e)
+    running: FA-jeanzay-d15f7506 (F_g read), FA-jeanzay-a09bc227 (F_R read)
+    files: data_mmap.py (_to_ram, _job_mem_bytes, _cgroup_mem_bytes); tests/test_memmap_in_ram.py; sweep/run_fixed_hp.py;
+      sites/sites.yaml; analysis/fg_preproc/chunks/fgpre_v4_{R,g}.txt; analysis/fg_preproc/seed_noise.py; analysis/fg_preproc/data/fg_levels.json
+    written: '2026-12-10T14:52:17+00:00'
   designs:
   - at: '2026-12-08T22:04:52+00:00'
     question: 'D915 (Joaquin 2026-12-08, ''a quick, very quick pretraining on our catalog to see if and where it fails, along
