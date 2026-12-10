@@ -85256,6 +85256,16 @@ entries:
       -4.996, min -5.109 at 52480. Early spikes: 2->2 val NLL rises of 1.2-1.7 nats at steps 12k-23k (u u~ -> d d~ +1.59 at
       12160, g g -> t t~ +1.67 at 23040), the random parent has the same kind (g g -> t t~ +1.64 at 16000); both fall steadily
       after and end at their minima. Final val mu-MSE 0.0054 (random 0.0037). 15 fine-tunes sent on Jean Zay per site pick.'
+  - at: '2026-12-10T13:10:02+00:00'
+    text: '2026-12-10 (owner a4310ce2265808376). Step 33 outcome (D844). Hard-only parent''s 15 fine-tunes (masks 1/1, EVAL_DELTA_DONE,
+      collected 15/15). 3-seed median [min,max] test med|ln(|V_pred|/|V_true|)| at 10^2.5: hard y>=0.05 30k 0.343 [0.265,0.381];
+      random 30k 0.192 [0.174,0.204]; all 50k 0.190; 2->2 parents 0.370/0.354/0.330; scratch 0.414. hard/random 1.78 (band
+      1.44, beyond; beyond the 1.12 parent-retraining factor); 2->2/hard 1.08, 1.03, 0.96 (within). Branch: hard-only at the
+      2->2 parents'' level and random 30k at L22ddg''s: the soft/collinear 2->3 rows (y < 0.05, outside the 2->2 pools'' reach)
+      carry the transfer. Regions at 10^2.5 (data/uuddg_regions.json): hard below/above y=0.05 0.308/0.356 vs random 0.172/0.208:
+      the hard parent loses the gain on both sides of the cut, also on hard target events. Other D_train: all within bands
+      (10^2 0.574; 10^3 0.0714; 10^3.5 0.0256; 10^4 0.0073). data/uuddg_read.json; figures figs_uuddg/uuddg_srchhard_curve,
+      _delta_d5.'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
