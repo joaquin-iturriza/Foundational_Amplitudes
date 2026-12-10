@@ -85017,6 +85017,17 @@ entries:
       hard parent 66391510 cancelled; hard check FA-ccin2p3-dba12b5a and hard parent FA-ccin2p3-8ef42943 (afterok, site pick:
       CC ~42.7 h) resubmitted @c14420844; rand parent FA-ccin2p3-4ea0714a stays (PENDING Resources, @7889f96ed: differs only
       by this check and job_rerun_trial''s opt-in).'
+  - at: '2026-12-10T05:11:40+00:00'
+    text: '2026-12-10 (owner ab68a50c2c1e856f8): step 33 parents done on CC (3.66 h hard). Curves (uuddg_zeroshot.py parent,
+      data/uuddg_parent_L22ddg{hard,rand}.json @f9a7f685c): random-pool parent kept step 64000 of 64000, every process at
+      its minimum (ee_ddg val NLL -4.76, min -4.79 at 55040; 2->2 -6.7 to -8.4), max rise 0.55 nats, val mu-MSE 0.0037. Hard-pool
+      parent kept step 5760: its ee_ddg val NLL, on the full pool whose soft events it never trained on, is lowest at 5760
+      (-0.85) and climbs to +1267 by 64000, pulling the pooled minimum there while the 2->2 processes are at -2.7 to -4.0
+      (their own minima -6.7 to -8.4 at 64000); val mu-MSE 0.030. The hard parent is not a trained parent: dead end recorded,
+      next attempt is its retrain with the val pool cut to its own support. Random half sent: 15 fine-tunes on Jean Zay per
+      site pick (CC wait ~34 h, JZ ~0.5 h), parent files copied CC->JZ (md5 identical), prefix draw (D921), FA_RUNS_ON_SCRATCH=1
+      (JZ WORK quota), JZ @653a59b5b (no diff to the run path against trunk). Configs composed locally with Hydra --cfg job
+      (D925): pretrained_path, seed, train_draw prefix, iterations 2816 at d4.'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
