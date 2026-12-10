@@ -85249,6 +85249,16 @@ entries:
       Jean Zay; build of both ee_ddg cuts + audit FA-jeanzay-de973bd5, parent FA-jeanzay-27a8a19b afterok (4 GPU-h, --time
       06:00, SLURM start estimate 2026-12-11 18:53); a CC build FA-ccin2p3-ec06abdd went out before the pick (val cut on CC
       too).'
+  - at: '2026-12-10T11:49:51+00:00'
+    text: '2026-12-10 (owner a4310ce2265808376). Step 32 hard-pool parent ltu_pre_vb_L22ddghardvalcut (FA-jeanzay-f7e5bf16,
+      run dir runs/ltu_pre_vb_L22ddghardvalcut/trial_0000_r1; its log reads the ee_ddg val pool from ..._val_smix_ymin05,
+      3255 rows; masks 6/6). Curves (uuddg_zeroshot.py parent, data/uuddg_parent_L22ddghardvalcut.json): kept step 64000,
+      each 2->2 at its minimum there. Gate (design 2026-12-10 05:24): kept val NLL hard vs random parent: e+e- -> u u~ -8.384
+      vs -8.428 (+0.043), u u~ -> d d~ -6.725 vs -6.659 (-0.066), u u~ -> Z Z -8.056 vs -8.004, u u~ -> t t~ -8.241 vs -8.046,
+      g g -> t t~ -8.410 vs -8.081: all within 0.40 nats (the hard parent''s equal or lower): PASS. ee_ddg (own cut support)
+      -4.996, min -5.109 at 52480. Early spikes: 2->2 val NLL rises of 1.2-1.7 nats at steps 12k-23k (u u~ -> d d~ +1.59 at
+      12160, g g -> t t~ +1.67 at 23040), the random parent has the same kind (g g -> t t~ +1.64 at 16000); both fall steadily
+      after and end at their minima. Final val mu-MSE 0.0054 (random 0.0037). 15 fine-tunes sent on Jean Zay per site pick.'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
