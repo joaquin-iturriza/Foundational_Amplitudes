@@ -85255,6 +85255,19 @@ entries:
       the hard parent loses the gain on both sides of the cut, also on hard target events. Other D_train: all within bands
       (10^2 0.574; 10^3 0.0714; 10^3.5 0.0256; 10^4 0.0073). data/uuddg_read.json; figures figs_uuddg/uuddg_srchhard_curve,
       _delta_d5.'
+  - at: '2026-12-10T13:38:20+00:00'
+    text: '2026-12-10 (owner a5bbf4b7d0a731061). (1) Step 33 written into docs/results.tex par:uuddg-split + fig:uuddg_split
+      (dc6a980b2; claims from uuddg_read.py claims @43d1fb797, verify_claims 0 problems). (2) Data repair: Jean Zay''s full
+      one-loop e+e- -> d d~ g val pool (datasets/ee_ddg_nlo_25-1000GeV_val_smix_amplitudes.npy) had been overwritten at 2026-12-10
+      07:41 by a fresh 3255-event MadLoop pool (its .recipe.json: n_events 3255, created 07:41:35, recipe_id 569930872b873216),
+      the failed parent FA-jeanzay-27a8a19b (spec dropped val_store_tag, so it asked the uncut name at n_val 3255; cause fixed
+      2313a80c5); its alphas sidecar stayed at 5000 rows. No run read it since (the hard parent read val_smix_ymin05, fine-tunes
+      read only u u~ -> d d~ g). Restored from CC''s intact 5000-row pool (site copy ccin2p3 -> jeanzay --overwrite: .npy,
+      .recipe.json, .born.npy, .born.npy.json, .alphas.npy); recount on JZ: 5000 rows, 3255 at y >= 0.05 (= the cut''s n_val),
+      1745 below. Not fixed: datagen still regenerates under an existing pool''s name when an entry asks a different n (any
+      recipe id mismatch), so a wrong n_val overwrites a cached pool. (3) tools/subset_pool.py gains ymax:C (rows y < C) and
+      datagen.mixed_generation follows a cut of a cut back to the generated pool (6923cd43f; tests test_subset_pool.py::test_select,
+      test_mixed_generation.py::test_subset_pool_compares_its_source).'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
