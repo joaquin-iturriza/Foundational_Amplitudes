@@ -101482,8 +101482,8 @@ entries:
     state: working
     since: '2026-12-10T15:10:52+00:00'
     state_at: '2026-12-10T15:38:35.294000+00:00'
-    context: 199410
-    context_at: '2026-12-10T15:38:18+00:00'
+    context: 218841
+    context_at: '2026-12-10T15:51:59+00:00'
   setup:
     lines:
     - text: 'Suprio''s target is T_g = ln|M|^2 - ln F_g with ln F_g = (4-N) ln(s_hat/s0) + ln N_c^(L+n_g) - ln IDEN + ln X:
