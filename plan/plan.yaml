@@ -101875,6 +101875,16 @@ entries:
       every later seed run picks it up: sweep/run_fixed_hp.py set_aside_stale moves a run dir without a model to <dir>.failed<k>
       (never deletes; a dir holding a model is left alone), commit 653a59b5b, tests/test_run_fixed_hp_stale.py passes; Jean
       Zay synced to 653a59b5b, so the pending F_g arm FA-jeanzay-d12f6c21 picks it up too.'
+  - at: '2026-12-10T08:44:18+00:00'
+    text: '2026-12-10: F_R arm FA-jeanzay-9b43a495 done (SEED_DONE; 16770 steps in 97.15 min, 0.3375 s/step on V100-SXM2-32GB;
+      first Val loss 23 s after iteration 1). F_g arm FA-jeanzay-d12f6c21 (slurm 1587600, V100-SXM2-16GB, code 653a59b5b,
+      after the JZ F_g prebuild FA-jeanzay-b8fad37c) TIMEOUT at 06:00:00: memmap open 2692 s (04:38:53), offshell_per_event
+      set-up 03:55->04:38, training from 04:40:12, iteration 1 32.98 s, then ''Val loss'' only at 07:00:17 (val_loss_no_reg
+      0.0439) and 09:02:21 (-0.412), cancelled 09:30:39. Something F_g-only costs ~2 h per validation interval (either the
+      validation or the 167 training steps between): >2x margin, a finding to fix before the F_g arm reruns. Not yet located:
+      experiment.py logF is precomputed in the memmap path (data_mmap.py:873) and at load (experiment.py:2593), neither per
+      step; next: profile one F_g validation and a few steps on CPU (.venv-cpu, smoke recipe analysis/fg_preproc/smoke_v4_fg.yaml)
+      with and without data.target_physics_fg, find the call that evaluates target_fg per batch.'
   ask: 'Permission classifier refusal: adding one line to .claude/md_allowlist.txt so a new LaTeX file may be created. Your
     request for a note explaining our changes to Suprio''s preprocessing needs that new file, backups/suprio_requests/2026-12-09_fg_our_changes.tex
     (gitignored), to compile the PDF; the repository''s guard refuses any new .tex whose path is not on that list, and the
