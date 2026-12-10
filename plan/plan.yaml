@@ -101774,6 +101774,82 @@ entries:
       plan, decisions for F_g, target_fg, physics_fg, fgpre, Suprio, Suprio''s extension, loop-induced, Breit-Wigner, propagator
       factor, R as in eq. 3: no prior F_g run. Residual: small groups (Z'', 2HDM, 2 loop-induced probes) are noisier than
       the 0.05 set-median band; report their n.'
+  - at: '2026-12-10T13:07:28+00:00'
+    question: 'D915 (Joaquin 2026-12-08, ''a quick, very quick pretraining on our catalog to see if and where it fails, along
+      with another in the same conditions with the R preprocessing to compare'') with D919 (2026-12-09, ''We can''t have a
+      preprocessing that doesn''t work for loop induced, adapt it to everything''): with Suprio''s F_g extended to every catalog_v4
+      process (no process keeps F_R), which held-out processes does a catalog_v4 pretraining on T_g miss, how much worse or
+      better than the same pretraining on T_R, and do the losses sit where a probe''s T_g level lies outside its trained neighbours''
+      (catalogue coverage) or also inside (the target)? Specification: Suprio''s note backups/suprio_requests/2026-12-09_fg_note.txt
+      (eqs. 4-6), carried as is. The extension, and which of the note''s four known issues and outlook it takes: (i) loop-induced
+      (16 train + 2 held-out gg->ZH): X over the one-loop diagrams in unitary gauge (diagrams with a Goldstone 250/251 or
+      ghost line, MadLoop''s Feynman-gauge pieces, dropped), each loop an effective vertex: prod over all its vertices |g_v|^2
+      times (16 pi^2)^-2, times eq. 5''s propagator factor of every line off the loop; loop lines carry none (their momentum
+      is integrated, no q^2 is fixed); eq. 5 (sum) without external gluons, eq. 6 (R times the mean, lines outside R) with
+      them, the note''s own branch rule. (ii) Z'' (6) and 2HDM (6): every vertex without a gluon, masses and widths from the
+      UFO model at the entry''s own card (tools/fg_ufo_couplings.py -> tools/target_fg_ufo.json), the note''s helicity convention
+      |g|^2 = (|c_L|^2+|c_R|^2)/2; the same rule on MadGraph''s sm model reproduces the module''s SM table on its 41 shared
+      vertices (sm_check). (iii) Known issue 4, top mass: TAKEN, because the note''s section 3 says the values come from the
+      generator''s card and catalog_v4''s card has MT = ymt = 172.5, WT 1.4915, a massless b without Yukawa, and the heavy-quark
+      variants their mass and LO width: each process now reads its own card (process_card). Known issues 1 (resonant-top w=1
+      vs the massive-fermion factor), 2 (two branches) and 3 (lines in neither part), and the outlook''s single rule and massive-fermion
+      factor: NOT taken: the note offers them as changes whose effect is still to be measured (''The next step is to measure...''),
+      D915 compares Suprio''s F_g as he defined it with F_R, and D919 asks for coverage of every process, not a new rule;
+      taking them would change the factor on the 63 top and 72 four-quark processes and the pair would no longer test his
+      F_g.'
+    prior: 'fg_preproc: catalog_daniel 139 held-out, levels outside the trained span F_R 24 / F_g 14 (data/tg_all.json); Suprio''s
+      preview ZZZ MSE 1.62 -> 28.1 (his events, seed 42). catalog_v4 F_R pretraining trial_1333 (FA-ccin2p3-4d935e31) held-out
+      per group 0.48-0.83 trees, 3.2 one loop. Seed spread of catalog_v4 probes 0.08-0.12 in |log10 MSE ratio| (docs/results.tex
+      shared.v4 spread claims); of m = med|ln pred - ln true| itself, per probe median 0.055, 90% 0.21 (seed_noise.py). The
+      pair''s previous design (passed 2026-12-08 22:33) kept F_R on 28 train + 2 held-out processes; D919 rules that out;
+      its feature set feat_6a545c9688cfba337801f2a7 is stale (key moves with target_fg.py and every card). data/fg_levels_before_ext.json:
+      run-path levels before the extension (1153 train, 0 errors, 28 keep F_R). Searched docs/results.tex, plan, decisions
+      for F_g, target_fg, loop-induced, Suprio, UFO, 2HDM, Z'': no F_g run and no F_g on loop-induced or BSM processes exists.'
+    measure: '(1) Extension check (CPU, tools committed): fg_levels.py ext30 on the 30 processes'' training events (held-out:
+      test), 5000 each: per process med T and (q84-q16)/2 of T_R = ln|M|^2 - ln F_R and T_g = ln|M|^2 - ln F_g through the
+      run''s own _physics_logF; fg_levels.py fetch on every train process and probe (the context and the pair''s d_g); figures
+      figs/ext30_level and figs/ext30_spread (ext30_fig.py): per group (loop-induced, Z'', 2HDM, held-out gg->ZH, every other
+      training process) the boxes of both. (2) The pair, as the passed design: per held-out probe p (catcase_read sets H1
+      H2 H2p5 H5 HD5 H7E H7c DAN, 10^4 test events) m_g(p), m_R(p) = med|ln(|M|^2_pred/|M|^2_true)|, by group, and log10(m_g/m_R)
+      against d_g, d_R (level distance from the trained neighbours'' T medians, from fg_levels.json at this code); trained
+      processes'' val med error of both runs; MSE(log|M|^2) beside.'
+    check: 'The level moves with the target on existing data: catalog_daniel ZZZ 0 -> 0.73-1.14 and gg->ttH 0.31 -> 2.14 (tg_all.json);
+      before the extension the 30 processes had T_g = T_R by construction (fg_levels_before_ext.json ''same''), so ext30 shows
+      the extension''s own move. The extension is checked before the pair: every one of the 30 builds (no NoFg, finite T_g),
+      and each process''s T_g median is reported with its distance from the range of the other training processes'' T_g medians;
+      the UFO rule''s sm_check (41/48 equal, the 7 others CKM off-diagonal at CKM=1 and the W W Z gamma normalisation, neither
+      in a sidecar of the 12). Launch path: the CPU launch smoke (scripts/job_config_smoke_cpu.sh, recipe analysis/fg_preproc/smoke_v4_fg.yaml
+      plus one loop-induced, one Z'', one 2HDM process) through composition, build, forward/backward on the new code; tests/test_target_fg_switch.py
+      (loop-induced effective vertex by hand, Goldstone diagram dropped, zero b Yukawa drops its diagram, cards, features
+      key moving with a card).'
+    fixed: 'As the passed design: sweep/sweep_config_catcase_v4_qn.yaml fixed_params (catalog_v4_train.yaml 1153 processes,
+      lgatr_slim, batch 8192, HETEROSC, MuonAdamW, cosine, shared standardization, F_R settings with s0=1, memmap), seed 42,
+      16770 steps, lr 2.069e-2 (D686/D687 law from trial_1333), the same held-out read; chunks analysis/fg_preproc/chunks/fgpre_v4_{R,g}.txt.
+      F_g features rebuilt by scripts/job_mmap_prebuild.sh (2260 s for the last build; CPU), F_R arm reuses catcase''s features.
+      Wall (F_g arm rerun): 16770 x 0.15 s/step (the unstalled rate of FA-jeanzay-9aa30e7e and of F_R 9b43a495: 25 s per 167
+      steps with validation) = 0.7 h + 0.5 h open/eval -> target 1.5 h, --time 03:00:00, 32 CPUs = 64 GB on Jean Zay (2 GB/CPU,
+      sacct); reads about 1 h each; total about 4.5 GPU-h. Launch-path repairs inside the approval, the target unchanged:
+      sites.yaml host memory 2 GB/CPU (b2e8ebd44), unfinished run dir moved aside (c16012bbd), batch maps read into memory
+      when they fit (data.memmap_in_ram, c3f6f5d89: it changes where the same arrays are read from, not their values; the
+      F_R arm ran on page-cache maps, identical numbers).'
+    control: 'The same run on F_R (data.target_physics_fg off): identical config, data, split, steps, lr, seed; only ln F
+      differs, now on every process.'
+    seeds: 42, one per arm (D915 'quick, very quick'); noise band from the measured catalog_v4 seed spread
+    outcome: 'Extension: passes when all 30 give finite T_g with no NoFg and the pair can run with no fallback; each group''s
+      T_g medians are reported with their distance from the range (min to max) of the other training processes'' T_g medians
+      (a finding, not a stop: D919 asks for coverage). Pair, one seed per arm, so judged against the measured seed noise of
+      m itself (analysis/fg_preproc/seed_noise.py at 04a69ce05, data/seed_noise.json): a single probe differs when |log10(m_g/m_R)|
+      > 0.21 (the 90% quantile of the seed pairs'' per-probe |log10 m ratio|, pooled over 3 pairs, 6295 probe reads); a group
+      (probes inside the trained span d_g = 0, outside d_g > 0, loop-induced, Z'', 2HDM, trained processes) differs when its
+      median signed log10(m_g/m_R) exceeds 0.05 in size (the largest |median| over probe sets of the seed pairs, 0.048). Yes
+      (coverage): the d_g > 0 group''s median exceeds +0.05, the d_g = 0 group''s stays within 0.05, and log10(m_g/m_R) rises
+      with d_g: Spearman rho over probes with d_g > 0 above the largest |rho| the three seed pairs'' log10 m ratios give against
+      the same d_g (computed by the same read). No (target itself): the d_g = 0 group or the trained processes worse by more
+      than 0.05. Per-group medians of m_g and m_R reported either way, loop-induced and BSM apart.'
+    sources: 0.21 <- measured seed noise of med|ln pred - ln true| per probe, 90% quantile of |log10 ratio| over 3 catalog_v4
+      seed pairs (analysis/fg_preproc/seed_noise.py, data/seed_noise.json); 0.05 <- the largest |median signed log10 ratio|
+      over probe sets of those seed pairs, 0.048 (same file); rho threshold <- the seed pairs' own |rho| against d_g, measured
+      at read time; 16770 steps <- D915 'quick, very quick' with trial_1333's curve
   targets:
   - batch: fgpre_prebuild_Fg
     wall_h: 2.3
