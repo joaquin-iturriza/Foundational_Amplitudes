@@ -83129,6 +83129,50 @@ entries:
       val is its own), the check reads in data/uuddg_parent_L22ddghard.json (e+e- -> d d~ g val NLL -0.85 at 5760, +1267 at
       64000, 2->2 at their minima at 64000) against the random parent at the same 30000 rows kept 64000; seeds per D922/D818;
       no prior found.'
+  - at: '2026-12-10T05:24:26+00:00'
+    question: 'Step 32 (second attempt of step 33''s hard parent; D844 ''We need to understand why nothing is transfering
+      here in this example''): the same question as step 33 (does the e+e- -> d d~ g pool''s gain on u u~ -> d d~ g at D_train
+      10^2.5 come from its hard region, y >= 0.05, inside the 2->2 pools'' reach, or from its soft/collinear rows), with a
+      hard-pool parent whose kept checkpoint is a trained model. The first hard parent kept step 5760 of 64000 because its
+      e+e- -> d d~ g validation, on the full pool, includes the soft events it never trains on.'
+    prior: 'Step 33 design passed 2026-12-09 00:08 (hard and random 30000-row cuts, full val/test). Parents read 2026-12-10
+      (uuddg_zeroshot.py parent, data/uuddg_parent_L22ddg{hard,rand}.json @f9a7f685c): random parent kept 64000 (ee_ddg val
+      NLL -4.76, 2->2 -6.7..-8.4); hard parent kept 5760 (ee_ddg val NLL -0.85 there, +1267 at 64000; 2->2 -2.7..-4.0 kept
+      vs -6.7..-8.4 minima). The random parent''s 15 fine-tunes are on Jean Zay. docs/results.tex: no prior work on validation
+      pools cut to a train support. site decisions: D844, D818 (3 seeds), D921 (prefix draw), D922 (pretrain once: one parent,
+      seed 42).'
+    measure: 'Parent: kept step and per-process validation NLL at it (uuddg_zeroshot.py parent). Then step 33''s measure unchanged:
+      test median |ln(|V_pred|/|V_true|)| on u u~ -> d d~ g, overall and below/above y = 0.05 (uuddg_read.py read, regions),
+      hard against random and the full-pool L22ddg, at D_train 10^2..10^4, 3 fine-tune seeds.'
+    check: 'The selection measure moves with the val cut on existing data: the first hard parent''s ee_ddg val NLL (full pool)
+      rises from -0.85 at 5760 to +1267 at 64000 while its 2->2 NLLs fall to -6.7..-8.4 at 64000 (data/uuddg_parent_L22ddghard.json);
+      the rise is the never-seen soft region (its train y >= 0.05, val 35% below), so a val pool cut to y >= 0.05 removes
+      the term that set the minimum at 5760. The random parent, whose val is its own support, kept 64000.'
+    fixed: 'Everything of sweep_config_ltu_pre_vb_L22ddghard.yaml (step 33''s passed design): the five one-loop 2->2 pools
+      at 50000 train rows, the same 30000-row ee_ddg train subset file (ee_ddg_nlo_25-1000GeV_train_smix_ymin05, y >= 0.05,
+      seed 0), V/B, HETEROSC with sign head, lgatr_slim 8 blocks, batch 16384, MuonAdamW, lr 0.00133, 64000 steps, cosine
+      warmup 0.1, data.seed 42, seed 42, float32 TF32 off; selection on pooled val_loss_no_reg (unchanged rule). Changes:
+      the ee_ddg val pool is every row of the full 5000-row val pool with y >= 0.05 (tools/subset_pool.py --role val --all
+      --select ymin:0.05, n_val set to that count read first by subset_pool --count, ~3250 at the train pool''s 0.650 fraction),
+      recipes/ltu_mk_L22ddghardvalcut.yaml; test stays full. Fine-tunes: step 33''s hard half unchanged (ftLvbpropsrch bests,
+      seeds 42-44, ++data.train_draw=prefix per D921), parent path runs/ltu_pre_vb_L22ddghardvalcut/trial_0000. Wall time
+      and disk: parent, same setup as the first hard parent FA-ccin2p3-8ef42943, whose training took 3.66 h (''Finished experiment
+      ... after 219.37min''): target 4 h, --time 06:00, one GPU, ~15 MB run dir (the random parent''s trial dir) against 85
+      GB free on CC /sps/lpnhe (read 2026-12-10). Fine-tunes: as the random half (step33_ft_rand, 0.5 h target), 15 x 0.5
+      h, a few MB each. Code @4b8d0e046 (repo reviewer passed).'
+    control: The random-pool parent ltu_pre_vb_L22ddgrand (FA-ccin2p3-4ea0714a, kept 64000) and its 15 fine-tunes; the full-pool
+      L22ddg fine-tunes; scratch and L22 controls of step 31/32 (as step 33).
+    seeds: 'Parent: one run, seed 42 (D922 ''we pretrain once and that''s it''). Fine-tunes: 42, 43, 44 per D_train (D818).'
+    outcome: 'Parent usable (yes) if each of its five 2->2 validation NLLs at the kept step is within 0.40 nats of the random-pool
+      parent''s at its kept step (-8.43, -6.66, -8.00, -8.05, -8.08 for e+e- -> u u~, u u~ -> d d~, u u~ -> Z Z, u u~ -> t
+      t~, g g -> t t~), then its 15 fine-tunes go and step 33''s outcome rule applies (hard vs random at 10^2.5 beyond the
+      parent-retraining factor 1.12). No (any 2->2 NLL more than 0.40 nats above): recorded with the curve, and Joaquin is
+      asked whether to train a third hard parent read at its final 64000-step model (the trial deletes its final model, run_trial.py
+      _drop_last_model, so it is a new run, ~3.7 h on one GPU, limit 6 h).'
+    sources: '1.12: step 33''s passed design, the measured parent-retraining spread of step 31''s parents at 10^2.5. 0.40
+      nats: the measured spread, the largest 2->2 validation NLL difference between the two trained parents with the same
+      2->2 pools (L22ddg and the random-pool parent, u u~ -> Z Z -8.40 vs -8.00, read from data/uuddg_parent_L22ddg.json and
+      data/uuddg_parent_L22ddgrand.json at f9a7f685c).'
   step_waits:
     '31': 'step 33 random-pool half: 15 fine-tunes on Jean Zay FA-jeanzay-8d790872 FA-jeanzay-182c9b4c FA-jeanzay-1005b457
       FA-jeanzay-257ab4cd FA-jeanzay-96d75c4c FA-jeanzay-d79e880f FA-jeanzay-765a32a7 FA-jeanzay-b4f25f06 FA-jeanzay-8e367075
