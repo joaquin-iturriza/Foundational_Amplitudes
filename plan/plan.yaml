@@ -101365,13 +101365,11 @@ entries:
   step_waits:
     '1': the step-2 pair's held-out read (whether the level test is still needed); held by D912 "1. Not yet" until then
     '2': FA-jeanzay-9aa30e7e
-    '4': 'Jean Zay sync of c16012bbd (2026-12-10 ~10:10-10:30, two tries: the site''s fetch of origin times out, ''git ls-remote
-      origin'' 124 after 40 s; the bundle/push through the relay lpnclaude03 stalls); then submit: site submit jeanzay FA
-      scripts/job_seed_batch.sh --item fg_preproc --est-gpu-hours 3 --hdr=--time=03:00:00 --hdr=--cpus-per-task=32 -- analysis/fg_preproc/chunks/fgpre_v4_g.txt'
+    '4': FA-jeanzay-9aa30e7e
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
     '2': '2026-12-10T09:40:14+00:00'
-    '4': '2026-12-10T09:21:37+00:00'
+    '4': '2026-12-10T09:40:21+00:00'
   handoff:
     state: 'D919 extension done and checked at 4df9f6666; pair not submitted (`python3 tools/plan.py show fg_preproc`). Code:
       tools/target_fg.py (process_card, loop-induced in load_process, UFO lookup), tools/fg_ufo_couplings.py -> tools/target_fg_ufo.json
