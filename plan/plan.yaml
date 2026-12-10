@@ -83235,8 +83235,7 @@ entries:
       FA-jeanzay-257ab4cd FA-jeanzay-96d75c4c FA-jeanzay-d79e880f FA-jeanzay-765a32a7 FA-jeanzay-b4f25f06 FA-jeanzay-8e367075
       FA-jeanzay-00ffa2f4 FA-jeanzay-e40dcc0a FA-jeanzay-b1daf230 FA-jeanzay-0d633adf FA-jeanzay-b5a63925 FA-jeanzay-cf3a3098  (hard
       half waits on step 32''s retrained parent)'
-    '32': agent af61bdcca82238e30 (design re-check of step 32) and the val-cut count CPU job on CC (site run --job subset_pool
-      --count, slurm 66546686)
+    '32': detach valcut_count (the val-cut count CPU job on CC, slurm 66546686); design passed 2026-12-10
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -85306,7 +85305,7 @@ entries:
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
     '31': '2026-12-10T05:12:23+00:00'
-    '32': '2026-12-10T05:25:53+00:00'
+    '32': '2026-12-10T05:26:24+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
