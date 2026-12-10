@@ -76779,9 +76779,9 @@ entries:
     decision: D921
   owner:
     agent: a5bbf4b7d0a731061
-    state: working
+    state: stopped
     since: '2026-12-10T13:19:00+00:00'
-    state_at: '2026-12-10T20:37:16.627000+00:00'
+    state_at: '2026-12-10T21:01:49.769000+00:00'
     context: 243844
     context_at: '2026-12-10T14:12:27+00:00'
   designs:
