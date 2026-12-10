@@ -263,7 +263,13 @@ def analyse(a, pair=None, levels=None, noise=None, null=None, draw=True):
     summ = {"pair": {k: pair[k] for k in ("g", "r", "site", "commit")}, "probe_th": PROBE_TH, "group_th": GROUP_TH, "design_sets": DESIGN_SETS, "extra_sets": extra,
             "groups": S, "rho": rho, "null_pairs": null_pairs if null is None else None, "verdict": verdict,
             "missing": missing, "rows": rows}
-    if draw:
+    if draw:   # the last {...} line: the numbers docs/results.tex quotes (tools/verify_claims.py)
+        probe = {x["name"]: {"m_g": x["m_g"], "m_R": x["m_R"], "d_g": x["d_g"]} for x in rows if x["axis"] in ("DAN", "H5", "HD5")}
+        print(json.dumps({"groups": {g: {k: s[k] for k in ("n", "med_lr", "med_m_g", "med_m_R")} for g, s in S.items()},
+                          "rho": rho["rho"], "rho_n": rho["n"], "null_rho": null_rho, "verdict": verdict,
+                          "n_probes": len([x for x in rows if x["axis"] != "val"]), "extra_sets": extra,
+                          "probe": {k: probe[k] for k in ("dc_ddx_zzz", "dc_uux_zzz", "v4_gg_zh_loop", "hd_gg_zh_loop")
+                                    if k in probe}}))
         json.dump(summ, open(os.path.join(DATA, f"pair_{a.tag}_summary.json"), "w"), indent=1)
         figures(rows, a.tag)
     return summ
