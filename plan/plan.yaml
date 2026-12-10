@@ -101365,10 +101365,6 @@ entries:
     1: 'Design a test of the level reading on Suprio''s setup: port his data.target_physics_fg switch (supriodubey/FM_Amp_branch_c
       21fba5a0e experiment.py) into trunk, then held-out d dbar/u ubar -> ZZZ with slim, F_R against F_g, at seeds beyond
       his seed 42, scoring the per-process median offset of ln(|M|^2_pred/|M|^2_true) beside its spread'
-    2: 'Quick pretraining pair on catalog_v4 (D914): one short pretraining with Suprio''s F_g target and one in identical
-      conditions with F_R (same model, data, split, steps, seed, HPs), to see if and where F_g fails on held-out processes
-      and whether it tracks the catalogue lacking examples near them (the level-extrapolation reading); port his data.target_physics_fg
-      switch from 21fba5a0e into trunk first'
     3: 'Write a short note for Suprio (LaTeX to PDF, in the style of his notes, kept in gitignored backups/suprio_requests/)
       explaining the F_g modifications on our side: the tree-only fix (9f48a3f1f), the loop-induced extension, Z''/2HDM couplings
       from UFO cards, per-process cards (top 172.5), no F_R fallback, with the ext30 level/spread numbers; read against his
@@ -101561,12 +101557,6 @@ entries:
       - 'median offset carries ZZZ''s error and repeats across seeds: the level reading holds; next, an F_g whose level carries
         the interference (coherent sum) or a level input'
       - 'offset small or not repeating: noise or shape; read T_g''s kinematic structure on ZZZ'
-    2:
-      feeds: D914 "Could you do a quick, very quick pretraining on our catalog to see if and where it fails, along with another
-        in the same conditions with the R preprocessing to compare"
-      if:
-      - 'F_g worse only where held-out levels sit outside the trained span: the catalogue-coverage reading holds'
-      - 'F_g worse broadly or where levels are inside the span: the target itself is at fault'
     3:
       feeds: 'Joaquin 2026-12-09: ''can you write something explaining the modifications we did on our side?'''
       if:
@@ -101574,7 +101564,6 @@ entries:
       - 'a modification conflicts with F_star: say so in the note and to Joaquin'
   step_waits:
     '1': the step-2 pair's held-out read (whether the level test is still needed); held by D912 "1. Not yet" until then
-    '2': FA-jeanzay-d15f7506 FA-jeanzay-a09bc227
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
     '2': '2026-12-10T14:49:07+00:00'
