@@ -101261,9 +101261,9 @@ entries:
     at: '2026-12-08T21:43:08+00:00'
   owner:
     agent: aa90aaa124bbc237f
-    state: working
+    state: stopped
     since: '2026-12-10T08:56:02+00:00'
-    state_at: '2026-12-10T12:59:06+00:00'
+    state_at: '2026-12-10T13:13:56+00:00'
     context: 198306
     context_at: '2026-12-10T11:41:18+00:00'
   setup:
