@@ -258,7 +258,7 @@ def read():
     soff = sddg + ("ftLoff42vbfix", "ftLoff43vbfix")   # step 31: the retrained parents beside L22 and L22ddg
     if all(f"{a}/d{k}" in cells and not cells[f"{a}/d{k}"]["incomplete"] for a in soff for k in KS):
         figures(z, cells, recs, soff, "_srchoff")
-    shard = ("scrvbpropsrch", "ftLvbpropsrch", "ftLoff42vbfix", "ftLoff43vbfix", "ftLddgvbfix", "ftLddghardvbfix", "ftLddgrandvbfix")   # step 33
+    shard = ("scrvbpropsrch", "ftLvbpropsrch", "ftLoff42vbfix", "ftLoff43vbfix", "ftLddgvbfix", "ftLddgrandvbfix", "ftLddghardvbfix")   # step 33 (the sent _srchrand order, hard last)
     if all(f"{a}/d{k}" in cells and not cells[f"{a}/d{k}"]["incomplete"] for a in shard for k in KS):
         figures(z, cells, recs, shard, "_srchhard")
     srand = tuple(a for a in shard if a != "ftLddghardvbfix")   # step 33 random half, read while the hard parent retrains (step 32)
@@ -312,7 +312,7 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
     if sfx == "_ddg":   # legend above the points (lower left it sat on the 10^3 points), process label below
         specs[0].update(ylim=[0.04, 3], legend="upper right", process_loc="lower left",
                         yticks=[0.05, 0.07, 0.1, 0.2, 0.3, 0.5, 0.7, 1, 2])
-    for k in ((4, 6) if sfx == "_msesrch" else (4, 5, 6) if sfx == "_ddg" else () if sfx == "_srchoff" else (5,) if sfx == "_srchrand" else (4, 8)):
+    for k in ((4, 6) if sfx == "_msesrch" else (4, 5, 6) if sfx == "_ddg" else () if sfx == "_srchoff" else (5,) if sfx in ("_srchrand", "_srchhard") else (4, 8)):
         runs = {a: tag(a, k, 42) for a in SET if tag(a, k, 42) and f"{tag(a, k, 42)}/vt" in z}
         if not runs:
             continue
