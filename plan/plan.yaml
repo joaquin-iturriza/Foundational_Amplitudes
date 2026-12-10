@@ -101380,11 +101380,14 @@ entries:
     runs:
     - FA-ccin2p3-4d3f50c3
     - FA-ccin2p3-7c232d78
-    commit: c16012bbd
+    - FA-jeanzay-a09bc227
+    - FA-jeanzay-d15f7506
+    commit: 235c59d6b
     paths:
     - analysis/fg_preproc/chunks/
     - analysis/fg_preproc/data/
     - analysis/fg_preproc/data/fg_fallback.json
+    - analysis/fg_preproc/data/pair_fgpre_v4_summary.json
     - analysis/fg_preproc/fg_levels.py
     - analysis/fg_preproc/fg_v4_check.py
     - analysis/fg_preproc/figs/tg_family_levels.png
@@ -101392,6 +101395,7 @@ entries:
     - analysis/fg_preproc/figs/tg_interference_anti.png
     - analysis/fg_preproc/figs/tg_vs_tr_zzz.png
     - analysis/fg_preproc/interference.py
+    - analysis/fg_preproc/pair_read.py
     - analysis/fg_preproc/smoke_v4_fg.yaml
     - analysis/fg_preproc/suprio_table.py
     - analysis/fg_preproc/tg_read.py
