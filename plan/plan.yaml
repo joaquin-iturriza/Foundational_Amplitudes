@@ -83418,8 +83418,7 @@ entries:
       soft only, ymax, y < 0.05, soft rows, size control, 10506, rows too few), plan dead ends, and site decisions (soft,
       collinear, subset, ddg): only par:uuddg-split, which the design cites.'
   step_waits:
-    '33': 'agent a2f3207cc288e7ce5 (claudemd-keeper, verdict block: its 10 fixes to the rule files need applying and its pass
-      before any commit)'
+    '33': agent ae3b5560096e4ebd8 (notes-editor review of the step-34 write-up par:uuddg-soft; data committed e17e875e9)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -85580,7 +85579,7 @@ entries:
     '36': '2026-12-05T11:50:26+00:00'
     '37': '2026-12-05T16:25:39+00:00'
     '1': '2026-12-05T18:12:40+00:00'
-    '33': '2026-12-11T05:36:22+00:00'
+    '33': '2026-12-11T05:52:17+00:00'
     '30': '2026-12-08T05:29:01+00:00'
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
