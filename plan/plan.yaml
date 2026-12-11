@@ -83421,6 +83421,8 @@ entries:
       FA-jeanzay-4fa23e01 FA-jeanzay-7b368978 FA-jeanzay-bb644e66 FA-jeanzay-bccdaae4 FA-jeanzay-4157b382 FA-jeanzay-a9041372
       FA-jeanzay-a3654c9d FA-jeanzay-db928cd2 FA-jeanzay-1c967f02 FA-jeanzay-ba042830 FA-jeanzay-05f484ed FA-jeanzay-4a2a5d3a
       FA-jeanzay-e938a036 FA-jeanzay-3634754b FA-jeanzay-8fd0feaa FA-jeanzay-276cf252 FA-jeanzay-b556538a FA-jeanzay-cf404257 '
+    '33': 'agent a2f3207cc288e7ce5 (claudemd-keeper, verdict block: its 10 fixes to the rule files need applying and its pass
+      before any commit)'
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -85581,7 +85583,7 @@ entries:
     '36': '2026-12-05T11:50:26+00:00'
     '37': '2026-12-05T16:25:39+00:00'
     '1': '2026-12-05T18:12:40+00:00'
-    '33': '2026-12-08T00:41:11+00:00'
+    '33': '2026-12-11T05:36:22+00:00'
     '30': '2026-12-08T05:29:01+00:00'
     '34': '2026-12-08T00:48:52+00:00'
     '35': '2026-12-08T00:42:13+00:00'
