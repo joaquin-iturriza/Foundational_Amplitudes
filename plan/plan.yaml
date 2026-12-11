@@ -86181,6 +86181,8 @@ entries:
       with Daniel''s own interpolation relabels (D488) and his new processes apart; figure per arm, log scale, interpolation
       and extrapolation side by side. In the b-free sets no probe is qn_only for either training; the only qn_only probes
       are the 58 b processes of Daniel''s held-out split for his b-free training, dropped by D646: asked of Joaquin.'
+    12: 'Readout of steps 8/11 redesigned at f546843e6: floor 21 (DANID 9 + 12 probes seen by both), physics-mismatch allowance
+      on every axis for Daniel-catalogue parents; re-review, then the four CC reads, interp_read, catcase_dist'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -89969,6 +89971,11 @@ entries:
       - 'qn_only probes allowed (b held-out of Daniel''s): read them with both QN cells and report the pID cells as unable
         to read them'
       - 'not allowed: the figure carries interpolation (both) and extrapolation per arm only'
+    12:
+      feeds: D629 (switch to catalog_v4) and D364 (PDG ids and quantum numbers behave the same)
+      if:
+      - 'PASS: submit the four reads and read them under steps 8 and 11'
+      - 'FIX: fix and re-review; a design question goes to Joaquin with plan ask'
   step_waits:
     '8': FA-ccin2p3-a74f53c1 FA-ccin2p3-7f8f1b0d FA-ccin2p3-ad538b04 FA-ccin2p3-140fbec9
     '11': FA-ccin2p3-a74f53c1 FA-ccin2p3-7f8f1b0d FA-ccin2p3-ad538b04 FA-ccin2p3-140fbec9
