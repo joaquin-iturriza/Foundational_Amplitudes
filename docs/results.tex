@@ -264,7 +264,7 @@ the process's unitary-gauge tree diagrams of couplings squared times propagator 
 catalog\_v4 process (loop-induced, $Z'$, 2HDM; D919), it was asked whether it fails on held-out processes such as
 $d\bar d\to ZZZ$, and whether those failures sit where a probe's $T_g$ level lies outside its trained neighbours' (D915).
 Two pretrainings identical but for the target ($\mu$P L-GATr slim, catalog\_v4's training recipe, the step-2 design of
-\code{fg\_preproc}, one seed each) were read zero-shot on the design's held-out sets and on their own validation events
+\code{fg\_preproc}, one seed each) were read on the design's held-out sets, zero-shot, and on their own validation events
 (\code{analysis/fg\_preproc/pair\_read.py}). $m=\mathrm{med}\,|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ per
 process; $d_g$ is how far a probe's median $T_g$ lies outside the range of the median $T_g$ of the trained processes with
 its final-state particle counts. $T_g$ is the better target almost everywhere: the median $\log_{10}(m_g/m_R)$ is
@@ -11117,7 +11117,7 @@ $[0.330, 0.393]$ to $0.159$ $[0.154, 0.221]$ at $10^{2.5}$: NLL over MSE $1.53$ 
 against bands $1.35$ and $1.19$. At $10^3$ ($0.0898$ to $0.0794$) the design's rule also reads MSE better, $1.13$
 against the band $1.025$ (seed 42 alone $1.03$), but the MSE seeds alone span $[0.0647, 0.0859]$, wider than the gain,
 so that margin is not resolved. Fine-tuned, the two losses agree within the band at all three sizes: $1.13$, $1.22$,
-$0.913$ (seed 42 alone $0.910$, $1.12$, $0.897$) against $1.16$, $1.26$, $1.17$ (fig.~\ref{fig:uuddg_mse}). The outcome
+$0.913$ (seed 42 alone $0.910$, $1.12$, $0.897$) against $1.16$, $1.26$, $1.17$ (Fig.~\ref{fig:uuddg_mse}). The outcome
 is the design's ``MSE better'' branch for scratch at all three sizes, unresolved at $10^3$, and ``within'' for the
 fine-tune; with MSE, scratch falls below the fine-tune at $10^2$ ($0.364$ against $0.582$) and $10^{2.5}$ ($0.159$
 against $0.235$). Not run: the MSE search at $10^{3.5}$ and $10^4$. There the D831 reruns (each NLL search's best
@@ -11300,6 +11300,56 @@ smallest invariant $y\geq0.05$.}
 \label{fig:uuddg_split}
 % figure: analysis/loop_transfer_uudd/data/uuddg_specs/uuddg_srchhard_curve.json drawn by tools/plot.py @40531b2e8
 % allow: 42 44 30k 0.05 because they are seeds, pool sizes and the cut
+\end{figure}
+
+\paragraph{The soft and collinear rows alone (2026-12-11).}\label{par:uuddg-soft}
+Two more parents differ from the random 30k parent only in its $e^+e^-\to d\bar dg$ pool: its $10506$ rows with
+$y<0.05$, the validation pool cut the same way, and $10506$ rows drawn at random from the same $30000$, which keep
+their soft and hard mix and match the soft cut's count. The random 10.5k parent's five $2\to2$ validation losses at
+its kept checkpoint are at or below the random 30k parent's. The soft-only parent's lie $0.458$ and $0.426$ nats above
+them on $e^+e^-\to u\bar u$ and $gg\to t\bar t$, beyond the $0.40$ spread between two trained parents with the same
+$2\to2$ pools: it fits the $2\to2$ pools worse, which if anything would lower what it transfers. At $D_{\rm train}=10^{2.5}$
+the two land level (Fig.~\ref{fig:uuddg_soft}): $0.247$ (seeds $0.200$ to $0.260$) from the soft rows, $0.241$
+($0.194$ to $0.276$) from the random rows, ratio $1.02$ (band $1.42$). The random 10.5k parent stays within the
+random 30k parent's band (ratio $1.26$, band $1.42$). The soft-only parent sits below two of the $2\to2$ parents by
+$1.50$ and $1.43$ (band $1.30$) but within the band of the third ($1.33$, band $1.37$), and the hard 30k parent lies
+above it by $1.39$ within its band $1.44$. Three fine-tune seeds do not separate the soft rows alone from the $2\to2$
+level, so the design's outcome is unresolved: no verdict on whether they carry the gain without the hard rows. Split at the same $y=0.05$, the
+soft-only parent's error is $0.246$ below and $0.245$ above, the random 10.5k parent's $0.206$ and $0.266$.
+% src: python3 analysis/loop_transfer_uudd/uuddg_read.py claims @e17e875e9
+% claim: split_d5.soft=0.247
+% claim: split_d5.soft_min=0.200
+% claim: split_d5.soft_max=0.260
+% claim: split_d5.r10k=0.241
+% claim: split_d5.r10k_min=0.194
+% claim: split_d5.r10k_max=0.276
+% claim: split_d5.soft_over_r10k=1.02
+% claim: split_d5.soft_over_r10k_band=1.42
+% claim: split_d5.r10k_over_rand=1.26
+% claim: split_d5.r10k_over_rand_band=1.42
+% claim: split_d5.l22_over_soft=1.50
+% claim: split_d5.off42_over_soft=1.43
+% claim: split_d5.l22_over_soft_band=1.30
+% claim: split_d5.off43_over_soft=1.33
+% claim: split_d5.off43_over_soft_band=1.37
+% claim: split_d5.hard_over_soft=1.39
+% claim: split_d5.hard_over_soft_band=1.44
+% claim: split_d5.soft_below=0.246
+% claim: split_d5.soft_above=0.245
+% claim: split_d5.r10k_below=0.206
+% claim: split_d5.r10k_above=0.266
+% allow: 10^{2.5} 10506 30000 30k 10.5k 0.05 0.458 0.426 0.40 2 because they are pool sizes, the cut, the parents' 2->2 validation-loss gaps (data/uuddg_parent_L22ddgsoft.json against data/uuddg_parent_L22ddgrand.json: e+e- -> u u~ -7.970 vs -8.428, g g -> t t~ -7.655 vs -8.081) and the design's parent-spread gate
+
+\begin{figure}[t]
+\centering
+\includegraphics{../analysis/loop_transfer_uudd/figs_uuddg/uuddg_srchsoft_curve.pdf}
+\caption{One-loop $u\bar u\to d\bar dg$, $V/B$ times the exact Born: the test median of $|\ln(|V_{\rm pred}|/|V_{\rm
+true}|)|$ against $D_{\rm train}$, median of fine-tune seeds 42 to 44 (bars: min and max). As Fig.~\ref{fig:uuddg_split},
+with two more parents: the $2\to2$ pools plus the 10.5k $e^+e^-\to d\bar dg$ rows of the random 30k with $y<0.05$,
+and plus 10.5k rows drawn at random from the same 30k.}
+\label{fig:uuddg_soft}
+% figure: analysis/loop_transfer_uudd/data/uuddg_specs/uuddg_srchsoft_curve.json drawn by tools/plot.py @ffa011ecb
+% allow: 42 44 10.5k 30k 0.05 because they are seeds, pool sizes and the cut
 \end{figure}
 % ==========================================================================
 \section{Architecture and encoding ablations}\label{sec:arch}
