@@ -8,7 +8,7 @@ comparison counts (interp_read.json groups.<type>.cat_qn.probes), and on it, for
   true against predicted distributions of log10|M|^2 and of sqrt(s_hat) weighted by |M|^2 (kind truepred).
 Events: the read folder's <probe>.npz (t, q) and the scored events' rows of the pool it names (pool, pool_row; the
 first rows of the probe's test pool where the npz has none); |M|^2_pred = |M|^2_true exp(q - t) (q - t is the log ratio whatever t's offset);
-the rows are refused unless t and the pool's ln|M|^2 rank-correlate above 0.99.
+the rows are refused unless t - logF (= ln|M|^2, zero_shot_parent.py) and the pool's ln|M|^2 rank-correlate above 0.99.
 
     python analysis/catalog_case/catcase_dist.py --json interp_read.json --reads v4_qn=DIR ... (on CC; writes
         $SCRATCH/catcase_dist.json)
@@ -59,14 +59,15 @@ def collect(res, reads):
                 if c == CELLS[0]:
                     pool = str(z["pool"]) if "pool" in z.files else ""
                     prow = z["pool_row"] if "pool_row" in z.files else np.zeros(0, np.int64)
+                    logF = z["logF"].astype(float) if "logF" in z.files and len(z["logF"]) else 0.0   # t - logF = ln|M|^2
         n = len(ev[CELLS[0]][0])
         # the scored events' own pool rows (zero_shot_parent.py pool, pool_row); else the first rows of the test pool
         src = np.load(pool if pool else find_pool(p, role="test"), mmap_mode="r")
         rows = np.asarray(src[np.sort(prow)])[np.argsort(np.argsort(prow))] if len(prow) == n else np.asarray(src[:n])
         npart = (rows.shape[1] - 1) // 5
         mom, _, amp = split_pool(rows, npart)
-        r = rank_corr(ev[CELLS[0]][0], np.log(amp))
-        assert r > 0.99, f"{p}: npz events do not match the pool's first rows (rank corr {r:.3f})"
+        r = rank_corr(ev[CELLS[0]][0] - logF, np.log(amp))
+        assert r > 0.99, f"{p}: npz events do not match the pool rows (rank corr {r:.3f})"
         P = mom[:, 0] + mom[:, 1]
         shat = np.sqrt(np.maximum(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1), 0))
         e_d = np.linspace(-3, 3, 61)
