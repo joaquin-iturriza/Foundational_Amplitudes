@@ -86186,12 +86186,17 @@ entries:
   match: catcase_*
   evidence:
     runs:
+    - FA-ccin2p3-217a278d
     - FA-ccin2p3-35c23a84
+    - FA-ccin2p3-556ba891
     - FA-ccin2p3-561a1ca4
     - FA-ccin2p3-589b85d2
+    - FA-ccin2p3-6e0d9b84
     - FA-ccin2p3-82ad7785
-    commit: 6e91b90c2
+    - FA-ccin2p3-d94755c3
+    commit: f546843e6
     paths:
+    - analysis/catalog_case/catcase_dist.py
     - analysis/catalog_case/cpucheck_dan_nob10.yaml
     - analysis/catalog_case/dan_on_v4.py
     - analysis/catalog_case/data/dan_on_v4.json
@@ -86207,6 +86212,7 @@ entries:
     - analysis/catalog_case/figs/interp_scatter_v4.png
     - analysis/catalog_case/figs/lr_search_best.png
     - analysis/catalog_case/figs/lr_search_curves.png
+    - analysis/catalog_case/interp_read.py
     - analysis/catalog_case/lr_search_read.py
     - analysis/catalog_case/seed_chunks/catcase_large_smoke.txt
     - recipes/catalog_daniel_v4_train.yaml
