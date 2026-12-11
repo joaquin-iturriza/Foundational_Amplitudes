@@ -86650,6 +86650,8 @@ entries:
     state: working
     since: '2026-12-11T13:19:14+00:00'
     state_at: '2026-12-11T13:19:14+00:00'
+    context: 205234
+    context_at: '2026-12-11T13:39:55+00:00'
   findings:
   - at: '2026-11-28T19:48:18+00:00'
     text: 'Step 1 collection (CPU, no new run). What exists on both sides: (a) catalog_v4 trial 1262 (68224 steps, width 8)
@@ -103053,8 +103055,8 @@ entries:
     state: stopped
     since: '2026-12-11T13:15:53+00:00'
     state_at: '2026-12-11T13:28:58.380000+00:00'
-    context: 90003
-    context_at: '2026-12-11T13:19:01+00:00'
+    context: 194049
+    context_at: '2026-12-11T13:40:14+00:00'
   setup:
     lines:
     - text: 'no runs: a slide deck from existing figures'
