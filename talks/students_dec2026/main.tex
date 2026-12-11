@@ -19,7 +19,7 @@
 \usepackage{tikz}
 \usetikzlibrary{positioning,fit,backgrounds,calc,decorations.pathmorphing}
 
-\graphicspath{{figs/csi/}{figs/his/}{figs/}}
+\graphicspath{{figs/csi/}{figs/his/}{figs/fm/}{figs/}}
 
 \definecolor{navy}{RGB}{38,38,110}
 \definecolor{good}{RGB}{20,120,40}
@@ -281,7 +281,9 @@
 %---------------------------------------------------------------- LLOCA Z+4g
 \begin{frame}{LLoCa en $q\bar q\to Z+4g$}
   \centering
-  \includegraphics[height=0.78\textheight,keepaspectratio]{lloca_zgggg.pdf}
+  \includegraphics[height=0.72\textheight,width=0.48\linewidth,keepaspectratio]{lloca_zgggg.pdf}\hfill
+  \includegraphics[height=0.72\textheight,width=0.48\linewidth,keepaspectratio]{zg_lloca_mlp.pdf}\\[0.3em]
+  \footnotesize Aunque las curvas lucen un poco distintas, el escaleo depende del número de partículas y no de la arquitectura.
 \end{frame}
 
 %---------------------------------------------------------------- 10. EXPONENTS
@@ -316,6 +318,70 @@
       \includegraphics[height=0.7\textheight,width=\linewidth,keepaspectratio]{alphas_panels.png}
     \end{column}
   \end{columns}
+\end{frame}
+
+%================================================================ FOUNDATION MODELS
+\begin{frame}{¿Para qué un modelo fundacional?}
+  \begin{columns}[T]
+    \begin{column}{0.36\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item Una sola red entrenada con muchos procesos aprende la física que comparten.
+        \item Después se adapta (fine-tuning) a un proceso nuevo, o a más loops, con pocos eventos: justo donde cada evento es caro.
+        \item Para llegar a la misma precisión se necesitan entre 5 y 11 veces menos eventos que entrenando desde cero.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.64\textwidth}
+      \centering
+      \includegraphics[height=0.78\textheight,width=\linewidth,keepaspectratio]{old_setup_examples.pdf}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Preprocessing: sacar lo que ya sabemos}
+  \begin{columns}[T]
+    \begin{column}{0.36\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item $|\mathcal M|^2$ cubre muchísimos órdenes de magnitud, y distintos para cada número de partículas.
+        \item Dividimos por los factores que ya conocemos: acoplamientos, dimensión, el comportamiento cuando un gluón es blando o colineal.
+        \item La red aprende lo que queda, un número de orden uno.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.64\textwidth}
+      \centering
+      \includegraphics[height=0.36\textheight,width=0.6\linewidth,keepaspectratio]{amplitudes.pdf}\\[0.3em]
+      \includegraphics[height=0.36\textheight,width=\linewidth,keepaspectratio]{target_zgggg_row.pdf}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Extrapolar a más partículas}
+  \begin{columns}[T]
+    \begin{column}{0.4\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item Entrenamos con $q\bar q\to Z+ng$ para $n\le 4$ y vamos a $n=5$, donde generar eventos es muy caro.
+        \item Con lo aprendido de $n\le 4$, el error en $n=5$ es mucho menor que entrenando solo con $n=5$, incluso sin ningún evento de $n=5$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.6\textwidth}
+      \centering
+      \includegraphics[height=0.75\textheight,width=\linewidth,keepaspectratio]{data_efficiency_n5.pdf}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%---------------------------------------------------------------- CONCLUSIONS
+\begin{frame}{Conclusiones}
+  \begin{itemize}
+    \item Las redes neuronales son muy buenos modelos sustitutos de amplitudes, mucho mejores que interpolar.
+    \item Su error sigue leyes de escala limpias en datos, cómputo y tamaño de la red; el cuello de botella son los datos.
+    \item El exponente lo fija la física: depende del número de partículas, $d=3n_f-4$, y no de la arquitectura.
+    \item Las incertezas de la red están bien calibradas.
+    \item Usar las simetrías (invariantes o redes equivariantes) ayuda.
+    \item Un modelo fundacional preentrenado ahorra datos en procesos nuevos y a más loops.
+  \end{itemize}
 \end{frame}
 
 %================================================================ BACKUP
