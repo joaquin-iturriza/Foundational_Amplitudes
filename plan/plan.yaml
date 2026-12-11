@@ -90212,6 +90212,28 @@ entries:
       GPU-h; disk ~0.15 GB. Figures after: one CPU job (interp_read.py on CC), drawn at home.'
     sources: D629, D646, D834, D922, D924; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json (bar
       0.054)
+    fix_at: '2026-12-11T13:29:23+00:00'
+    fix: 'Route judged as the owner corrected it (catcase_read, mode eval, V3_AXES=''PP4 HD4'', same read folders; interp_read.py
+      floor adds PP4/HD4): that route is fine, the reads land beside the earlier probes and only those axes are moved aside.
+      FIX on what the floor is read on (checks 1, 16): the type probes whose C the floor is subtracted from, and the present
+      18-probe floor (DANID, H axes), are catalog-sampled pools (recipes catalog_v4_heldout_H1/H2/H7E.yaml, catalog_v4_dan_identical.yaml:
+      sampling mixture, sqrt(s) 40-6000 GeV). PP4 and HD4 are 13 TeV pools with the generator''s default sampling (recipes/catalog_v4_pp_test.yaml,
+      catalog_v4_heldout_default_test.yaml: sqrts 13000-13000, no sampling block), which is the energy and sampling of Daniel''s
+      own 13 TeV training pools. So on PP4 his model is not tested on the sqrt(s)/sampling convention that is part of every
+      type''s C. The enlarged floor would be about 133 of 151 probes from that other distribution and would measure a smaller
+      convention gap than the one inside C, which biases the floor and the NO/YES. The design gives no reason for this. Fix:
+      read the floor on the types'' distribution, the catalog-sampled test splits of the catalog_v4 training entries both
+      trainings hold. This is a DANID-style recipe for the processes seen by Daniel''s training (the 126 PP4 + 7 HD4 seen-by-both
+      map to catalog_v4 training classes; their mixture test pools exist as our training''s test split, read like the TR axis).
+      Alternatively keep PP4/HD4 only beside the floor as a diagnostic, or state why the 13 TeV default-sampled gap equals
+      the gap in the types'' C, with a check on existing data. Also (check 4): the design reports the PP4/HD4-only floor ''to
+      show whether the two floors agree'' but gives no outcome if they disagree. State the rule (e.g. if the parts'' intervals
+      do not overlap, the pooled floor is not one quantity, and which floor governs). Minor (check 15): PP4 and HD4 test pools
+      hold n_test 2000, not 1e4, so ZS_EVN=10000 reads 2000 per probe there; state it. HD4''s 7 seen-by-both probes are __as130
+      (alpha_s 0.13, the H6 extrapolation for both models): exclude them from a convention floor or say why. Checks 2, 3,
+      5, 18, 19 otherwise hold: the floor quantity moves (step-3 seen-by-both PP4 0.71 vs 0.011; present C0 +0.56 [-0.13,1.43],
+      n 18, interp_read.json), the band is 0.054 from dan_on_v4_seed_spread.json, one seed per cell (D922). Searched docs/results.tex
+      (convention floor, seen by both, calibration, PP4, default-sampled), plan evidence/dead ends, D629/D646/D922.'
   step_waits:
     '4': a fresh owner (this owner closed at the context limit; hand-off 2026-12-11)
   handoff:
