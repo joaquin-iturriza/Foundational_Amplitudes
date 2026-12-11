@@ -85466,6 +85466,22 @@ entries:
       + recipes/ltu_mk_L22ddgrand10k.yaml. Cost 2 x 4 + 30 x 0.5 = 23 GPU-h. On their end: mask audit, transfer_read collect
       (LTR_FAM=ltumk_uuddg_ LTR_SITE=jeanzay LTR_JOB=0, arms ftLddgsoftvbfix, ftLddgrand10kvbfix), parent gate (uuddg_zeroshot.py
       parent on both), uuddg_read.py read (draws _srchsoft), regions, claims split_d5, outcome per the design.'
+  - at: '2026-12-11T05:24:09+00:00'
+    text: '2026-12-11 (owner afe81b64abb510416). Step 34 read (E27297). Checks: 30/30 fine-tunes logged ''built propagator
+      masks for 1/1'' (train and eval) and EVAL_DELTA_DONE, each loading its own parent (ltu_pre_vb_L22ddgsoft / _L22ddgrand10k
+      trial_0000 model_run0_best.pt; site logs, scratchpad s34_runs.txt); collected 30/30 (transfer_read.py collect, LTR_JOB=0).
+      Parent gate (uuddg_zeroshot.py parent, data/uuddg_parent_L22ddg{soft,rand10k}.json): R10K kept 64000, 2->2 val NLL -8.443/-6.817/-8.318/-8.292/-8.294
+      (ee_uu, uu_dd, uu_ZZ, uu_tt, gg_tt), all at or below the random parent''s: PASS. SOFT kept 62720, -7.970/-6.529/-7.885/-7.653/-7.655:
+      ee_uu +0.458 and gg_tt +0.426 above the random parent''s, beyond 0.40: FAIL (uu_tt +0.393 within); ee_ddg (own soft
+      val cut) -4.424. Read (uuddg_read.py read, data/uuddg_read.json), 3-seed median [min,max] test med|ln(|V_pred|/|V_true|)|
+      at 10^2.5: SOFT 0.247 [0.200,0.260], R10K 0.242 [0.194,0.276], random 30k 0.192, hard 30k 0.343, 2->2 parents 0.370/0.354/0.330,
+      scratch 0.414. Rule: R10K/random 1.26 (band 1.42) within: 10506 rows enough; SOFT/R10K 1.02 (1.42) within; 2->2 over
+      SOFT 1.50 (1.30) beyond, 1.43 (1.30) beyond, s_p=43 1.34 (1.37) within: SOFT within one 2->2 parent and beyond two =
+      UNRESOLVED per the design note. hard/SOFT 1.39 (1.44) within. Regions 10^2.5 below/above y=0.05: SOFT 0.246/0.245, R10K
+      0.206/0.266, random 0.172/0.208, hard 0.308/0.356. Other D_train: SOFT/R10K 0.82, 1.05, 1.12, 1.27 at 10^2, 10^3, 10^3.5,
+      10^4 (bands 1.23, 1.80, 1.26, 1.19; 10^4 just beyond). Figure fix 3923c8229: soft arm label shortened to ''y<0.05, 10.5k''
+      (never sent), nine-arm delta panel y top 6.5x the peak (at 3.6x the legend sat on the peak and make_room pushed y below
+      0).'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
