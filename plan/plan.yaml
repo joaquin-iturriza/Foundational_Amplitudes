@@ -102670,8 +102670,10 @@ entries:
   match: zz_none_students_talk
   evidence:
     runs: []
-    commit: null
-    paths: []
+    commit: c5b70434e
+    paths:
+    - talks/students_dec2026/main.tex
+    - talks/students_dec2026/make_figs.py
   dead_ends: []
   asks: []
   brief_quotes:
