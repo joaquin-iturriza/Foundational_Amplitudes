@@ -428,6 +428,9 @@ def claims():
                 pairs = [("soft", "rand"), ("hard", "soft"), ("soft", "ddg"), ("l22", "soft"), ("off42", "soft"), ("off43", "soft")]
                 if f"ftLddgrand10kvbfix/d{k}" in c:   # the row-count control
                     o["r10k"] = c[f"ftLddgrand10kvbfix/d{k}"]["med_abs_ln"]["median"]
+                    o["r10k_min"], o["r10k_max"] = (c[f"ftLddgrand10kvbfix/d{k}"]["med_abs_ln"][q] for q in ("min", "max"))
+                    if f"ftLddgrand10kvbfix/d{k}" in reg:
+                        o["r10k_below"], o["r10k_above"] = (reg[f"ftLddgrand10kvbfix/d{k}"][q]["median"] for q in ("below", "above"))
                     pairs += [("soft", "r10k"), ("r10k", "rand"), ("l22", "r10k"), ("off42", "r10k"), ("off43", "r10k")]
                 for na, da in pairs:
                     r = comp[f"{ar[na]}_over_{ar[da]}/d{k}"]
