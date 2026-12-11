@@ -14,3 +14,4 @@ talks/progress_nov2026/main.tex
 talks/kit_nov2026/main.tex
 talks/kit_reply_nov2026/main.tex
 talks/progress_dec2026/main.tex
+talks/students_dec2026/main.tex
