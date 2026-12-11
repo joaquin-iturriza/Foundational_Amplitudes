@@ -89,7 +89,7 @@ STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple",
        "ftLddgvbpropsrch": {"color": "green", "marker": "D"}, "ftLddgvbfix": {"color": "green", "marker": "D"},
        "ftLoff42vbfix": {"color": "blue", "marker": "o"}, "ftLoff43vbfix": {"color": "sky", "marker": "^"},
        "ftLddghardvbfix": {"color": "vermillion", "marker": "v"}, "ftLddgrandvbfix": {"color": "grey", "marker": "X"},
-       "ftLddgsoftvbfix": {"color": "black", "marker": "*"}, "ftLddgrand10kvbfix": {"color": "yellow", "marker": "h"}}   # not scratch's orange square
+       "ftLddgsoftvbfix": {"color": "#882255", "marker": "*"}, "ftLddgrand10kvbfix": {"color": "yellow", "marker": "h"}}   # not scratch's orange square
 REG = {"x_g": r"$E_g/\sqrt{\hat s}$", "dR_g": r"$\min\Delta R(g,q)$"}
 
 
