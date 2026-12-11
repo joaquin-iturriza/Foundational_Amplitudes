@@ -76777,6 +76777,29 @@ entries:
     - 31
     answered_at: '2026-12-09T12:22:44.868000+00:00'
     decision: D921
+  - ask: 'Scope: three more fine-tune seeds than your 3 (D818), at D_train 10^2.5 only. The soft-only test (e+e- -> d d~ g
+      pretraining cut to its 10506 events at y < 0.05, against 10506 random events of the same 30000) ends without a verdict:
+      soft-only 0.247 [0.200, 0.260] and random 10.5k 0.242 [0.194, 0.276] (3-seed median [min, max] of med|ln(|V_pred|/|V_true|)|)
+      are level with each other, both below the three 2->2-only parents (0.370, 0.354, 0.330) but within the seed band of
+      one of them (s_p=43: 1.34 against band 1.37). Do you want three more fine-tune seeds (45-47) at 10^2.5 for the soft-only,
+      random 10.5k and the three 2->2 parents'' cells (15 fine-tunes, ~7.5 GPU-h on Jean Zay), judged on the 6-seed medians
+      with the band from the spread of the median (a 6-seed max/min only widens)? If not, step 34 closes as: 10.5k soft rows
+      transfer as much as 10.5k random rows, both about halfway between the 2->2 parents and the random 30k, and 30k hard
+      rows transfer nothing over the 2->2 parents.'
+    at: '2026-12-11T05:29:59+00:00'
+    searched: 'Design of 2026-12-10 13:45 (UNRESOLVED branch: ''the next design adds fine-tune seeds only on Joaquin''s word
+      (D818 fixes three)''); site decisions --project FA: D818 (3 seeds), D922 (pretrain once: no second soft-only parent),
+      D844 (the investigation, 100 GPU-h, 23 + 7.5 within).'
+    prior: 'D818: "1. 3 seeds please"; D922: "2. Sorry, I don''t really get what you mean, there are three seeds per pretraining
+      and each one gets three seeds? That doesn''t make sense and it''s not what I asked for. Please don''t do that under
+      any circumstances unless I very explicitly ask, we don''t have the resources to be doing all that, we pretrain once
+      and that''s it."; D844: "1. No. We need to understand why nothing is transfering here in this example, this is how we
+      continue with that". Earlier result: docs/results.tex par:uuddg-split (step 33: random 30k 0.192, y>=0.05 30k 0.343,
+      2->2 parents 0.330-0.370 at 10^2.5); finding 2026-12-11 (step 34 read).'
+    blocks: Step 34's verdict on whether the soft/collinear rows alone carry the gain; the write-up of step 34 into par:uuddg-split
+      goes ahead now as no verdict.
+    blocks_steps: &id002
+    - 32
   owner:
     agent: afe81b64abb510416
     state: working
@@ -86117,6 +86140,28 @@ entries:
       - 'soft-only at the 2->2 parents'' level: the soft rows transfer only beside the hard rows; the gain needs the 2->3
         process over its whole phase space'
       - 'between: the soft rows carry part of it, reported with the split'
+  ask: 'Scope: three more fine-tune seeds than your 3 (D818), at D_train 10^2.5 only. The soft-only test (e+e- -> d d~ g pretraining
+    cut to its 10506 events at y < 0.05, against 10506 random events of the same 30000) ends without a verdict: soft-only
+    0.247 [0.200, 0.260] and random 10.5k 0.242 [0.194, 0.276] (3-seed median [min, max] of med|ln(|V_pred|/|V_true|)|) are
+    level with each other, both below the three 2->2-only parents (0.370, 0.354, 0.330) but within the seed band of one of
+    them (s_p=43: 1.34 against band 1.37). Do you want three more fine-tune seeds (45-47) at 10^2.5 for the soft-only, random
+    10.5k and the three 2->2 parents'' cells (15 fine-tunes, ~7.5 GPU-h on Jean Zay), judged on the 6-seed medians with the
+    band from the spread of the median (a 6-seed max/min only widens)? If not, step 34 closes as: 10.5k soft rows transfer
+    as much as 10.5k random rows, both about halfway between the 2->2 parents and the random 30k, and 30k hard rows transfer
+    nothing over the 2->2 parents.'
+  waiting_since: '2026-12-11T05:29:59+00:00'
+  searched: 'Design of 2026-12-10 13:45 (UNRESOLVED branch: ''the next design adds fine-tune seeds only on Joaquin''s word
+    (D818 fixes three)''); site decisions --project FA: D818 (3 seeds), D922 (pretrain once: no second soft-only parent),
+    D844 (the investigation, 100 GPU-h, 23 + 7.5 within).'
+  ask_prior: 'D818: "1. 3 seeds please"; D922: "2. Sorry, I don''t really get what you mean, there are three seeds per pretraining
+    and each one gets three seeds? That doesn''t make sense and it''s not what I asked for. Please don''t do that under any
+    circumstances unless I very explicitly ask, we don''t have the resources to be doing all that, we pretrain once and that''s
+    it."; D844: "1. No. We need to understand why nothing is transfering here in this example, this is how we continue with
+    that". Earlier result: docs/results.tex par:uuddg-split (step 33: random 30k 0.192, y>=0.05 30k 0.343, 2->2 parents 0.330-0.370
+    at 10^2.5); finding 2026-12-11 (step 34 read).'
+  blocks: Step 34's verdict on whether the soft/collinear rows alone carry the gain; the write-up of step 34 into par:uuddg-split
+    goes ahead now as no verdict.
+  blocks_steps: *id002
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
@@ -101739,7 +101784,7 @@ entries:
     searched: md_guard hook text; .claude/md_allowlist.txt; site decisions --project FA
     prior: 'no earlier result: searched the fg_preproc findings for a note to Suprio; no decision: searched site decisions
       --project FA for an approval of this file'
-    blocks_steps: &id002
+    blocks_steps: &id003
     - 3
   brief_quotes:
   - text: Could you look into this preprocessing, and look into why that might be the case? My supervisor said it could be
@@ -102550,4 +102595,4 @@ entries:
   searched: md_guard hook text; .claude/md_allowlist.txt; site decisions --project FA
   ask_prior: 'no earlier result: searched the fg_preproc findings for a note to Suprio; no decision: searched site decisions
     --project FA for an approval of this file'
-  blocks_steps: *id002
+  blocks_steps: *id003
