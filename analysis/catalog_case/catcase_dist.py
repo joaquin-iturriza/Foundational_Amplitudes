@@ -50,25 +50,29 @@ def collect(res, reads):
         p = median_probe(res, k)
         if p is None:
             continue
-        ev = {}
+        ev, lF = {}, {}
         for c in CELLS:
             f = glob.glob(os.path.join(reads[c], "**", p + ".npz"), recursive=True)
             f = [x for x in f if ".prev_" not in x]
             with np.load(f[0]) as z:
                 ev[c] = (z["t"].astype(float), z["q"].astype(float))
+                lF[c] = z["logF"].astype(float) if "logF" in z.files and len(z["logF"]) else 0.0   # t - logF = ln|M|^2
+                pc = str(z["pool"]) if "pool" in z.files else ""
+                rc = z["pool_row"] if "pool_row" in z.files else np.zeros(0, np.int64)
                 if c == CELLS[0]:
-                    pool = str(z["pool"]) if "pool" in z.files else ""
-                    prow = z["pool_row"] if "pool_row" in z.files else np.zeros(0, np.int64)
-                    logF = z["logF"].astype(float) if "logF" in z.files and len(z["logF"]) else 0.0   # t - logF = ln|M|^2
+                    pool, prow = pc, rc
+                else:   # every arm scored the same events of the same pool (review 2026-12-11)
+                    assert pc == pool and np.array_equal(rc, prow), f"{p}: {c} scored other rows than {CELLS[0]}"
         n = len(ev[CELLS[0]][0])
         # the scored events' own pool rows (zero_shot_parent.py pool, pool_row); else the first rows of the test pool
         src = np.load(pool if pool else find_pool(p, role="test"), mmap_mode="r")
         rows = np.asarray(src[np.sort(prow)])[np.argsort(np.argsort(prow))] if len(prow) == n else np.asarray(src[:n])
         npart = (rows.shape[1] - 1) // 5
-        mom, _, amp = split_pool(rows, npart)
+        mom, pdg, amp = split_pool(rows, npart)
         amp = np.abs(amp)   # a signed one-loop pool (HD5): the scorer reads its magnitude
-        r = rank_corr(ev[CELLS[0]][0] - logF, np.log(amp))
-        assert r > 0.99, f"{p}: npz events do not match the pool rows (rank corr {r:.3f})"
+        for c in CELLS:   # and each arm's truth is that pool's |M|^2 on those rows
+            r = rank_corr(ev[c][0] - lF[c], np.log(amp))
+            assert r > 0.99, f"{p}: {c}'s npz events do not match the pool rows (rank corr {r:.3f})"
         P = mom[:, 0] + mom[:, 1]
         # sqrt(s_hat) takes particles 0 and 1 as the incoming pair: checked per pool, both along the beam (pT ~ 0)
         # and balancing the rest (p0 + p1 = sum of the others)
@@ -77,16 +81,17 @@ def collect(res, reads):
         bal = float(np.abs(P - mom[:, 2:].sum(1)).max() / E)
         assert pt_in < 1e-6 and bal < 1e-4, f"{p}: particles 0, 1 are not the incoming pair (pT/E {pt_in:.2g}, imbalance {bal:.2g})"
         shat = np.sqrt(np.maximum(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1), 0))
-        e_d = np.linspace(-3, 3, 61)
+        dall = np.concatenate([ev[c][1] - ev[c][0] for c in CELLS])
+        e_d = np.linspace(dall.min(), dall.max(), 61)   # every event of every arm on the axis, none clipped
         lm = np.log10(amp)
         e_l = np.linspace(*np.percentile(lm, [0.1, 99.9]), 41)
         e_s = np.linspace(shat.min(), shat.max(), 41)
-        rec = {"probe": p, "n": n, "incoming_check": {"pT_over_E": pt_in, "imbalance_over_E": bal}, "delta": [], "lm2": [], "shat": []}
+        rec = {"probe": p, "pdg": pdg[0].tolist(), "n": n, "incoming_check": {"pT_over_E": pt_in, "imbalance_over_E": bal}, "delta": [], "lm2": [], "shat": []}
         for c in CELLS:
             t, q = ev[c]
             d = q - t
             rec["delta"].append({"arm": c, "edges": e_d.tolist(),
-                                 "counts": np.histogram(np.clip(d, e_d[0], e_d[-1]), e_d)[0].tolist()})
+                                 "counts": np.histogram(d, e_d)[0].tolist()})
             pred = amp * np.exp(d)
             rec["lm2"].append({"arm": c, "edges": e_l.tolist(), "truth": np.histogram(lm, e_l)[0].tolist(),
                                "pred": np.histogram(np.log10(pred), e_l)[0].tolist()})
@@ -96,18 +101,35 @@ def collect(res, reads):
     return out
 
 
+TEX = {1: "d", 2: "u", 3: "s", 4: "c", 5: "b", 6: "t", 11: "e^-", 13: r"\mu^-", 15: r"\tau^-", 12: r"\nu_e",
+       14: r"\nu_\mu", 16: r"\nu_\tau", 21: "g", 22: r"\gamma", 23: "Z", 24: "W^+", 25: "H"}
+
+
+def tex(pdg):
+    """The process as LaTeX from its PDG ids, the first two incoming (checked in collect)."""
+    def one(i):
+        a = TEX[abs(i)]
+        if i > 0 or abs(i) in (21, 22, 23, 25):
+            return a
+        if abs(i) <= 6 or abs(i) in (12, 14, 16):
+            return r"\bar " + a if len(a) == 1 else r"\bar{" + a + "}"
+        return a.replace("-", "+") if "-" in a else a.replace("+", "-")
+    p = [one(int(i)) for i in pdg]
+    return "$" + " ".join(p[:2]) + r"\to " + " ".join(p[2:]) + "$"
+
+
 def draw(d):
     from tools.plot import draw as pdraw
     for k, r in d.items():
         name = NAMES[k].replace("\n", " ")
         base = f"{HERE}/figs/catcase_%s_{k}"
         pdraw({"kind": "delta", "out": base % "delta", "records": r["delta"], "arms": {c: ARMS[c] for c in CELLS},
-               "process": r["probe"], "legend": "upper left"})
+               "process": tex(r["pdg"]), "legend": "upper left"})
         pdraw({"kind": "truepred", "out": base % "lm2", "records": r["lm2"], "arms": {c: ARMS[c] for c in CELLS},
-               "xlabel": r"$\log_{10}|\mathcal{M}|^2$", "process": r["probe"]})
+               "xlabel": r"$\log_{10}|\mathcal{M}|^2$", "process": tex(r["pdg"])})
         pdraw({"kind": "truepred", "out": base % "shat", "records": r["shat"], "arms": {c: ARMS[c] for c in CELLS},
                "xlabel": r"$\sqrt{\hat s}$ [GeV]", "ylabel": r"$\sum|\mathcal{M}|^2$ per bin",
-               "ratio_label": "pred / true", "process": r["probe"]})
+               "ratio_label": "pred / true", "process": tex(r["pdg"])})
         print(k, name, r["probe"], r["n"])
 
 

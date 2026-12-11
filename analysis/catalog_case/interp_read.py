@@ -159,7 +159,12 @@ def analyse(reads, groups, rng, spreads=None):
         a, b = "v4_" + emb, "dan_" + emb
         S = sorted(set(reads.get(a, {})) & set(reads.get(b, {})))
         fl = [p for p in groups.get("floor", []) if S and all(p in m[c][s] for c in (a, b) for s in S)]
-        res.setdefault("floor", {})[emb] = cat_stat(fl, m, a, b, S, rng, float(spreads["bar"]))
+        res.setdefault("floor", {})[emb] = F = cat_stat(fl, m, a, b, S, rng, float(spreads["bar"]))
+        for k, _, _ in GROUPS:   # step 8's rule: a type counts only beyond the floor, widened intervals apart
+            g = res["groups"][k].get("cat_" + emb, {})
+            if g.get("n") and F.get("n"):
+                g["beyond_floor"] = bool(g["ci95"][0] - g["band"] > F["ci95"][1] + F["band"])
+                g["C_minus_floor"] = g["C"] - F["C"]
     return res, recs
 
 
@@ -197,7 +202,7 @@ NAMES = {"interp": "relabels",
          "newcomb": "new combinations"}
 
 
-def draw(per_probe, figs):
+def draw(per_probe, figs, groups=None):
     """Joaquin 2026-12-07 ("please make reasonable plots"): figs/interp_box, per probe group the distribution over
     probes of each arm's m as horizontal box plots, the interpolation on top, the extrapolations below it best to worst
     by the quantum-number arm's median;
@@ -237,8 +242,12 @@ def draw(per_probe, figs):
     for emb, name in (("qn", "QN"), ("pid", "PDG")):   # step 8: Daniel's catalogue against ours, probes both groups hold
         a, b = "v4_" + emb, "dan_" + emb
         ks = [k for k in order if a in per_probe[k] and b in per_probe[k]]
+        # only the probes the comparison counts (same class for both trainings: the hard regions' 16 of 60)
+        cnt = {k: set(per_probe[k][a]) if groups is None else set(groups.get(k, {}).get("cat_" + emb, {}).get("probes", []))
+               for k in ks}
+        ks = [k for k in ks if cnt[k]]   # a group the comparison counts no probe of gets no panel
         r = [{"panel": i, "x": per_probe[k][a][p], "y": per_probe[k][b][p]} for i, k in enumerate(ks)
-             for p in per_probe[k][a] if p in per_probe[k][b]]
+             for p in per_probe[k][a] if p in per_probe[k][b] and p in cnt[k]]
         if not r:
             continue
         pdraw({"kind": "diag", "out": f"{figs}/catalog_scatter_{emb}", "records": r, "arms": {},
@@ -278,6 +287,8 @@ def selftest():
         assert g["interp"][cat + "_D"]["verdict"] == "differ", g["interp"][cat + "_D"]
         assert g["legs"][cat + "_D"]["verdict"] == "level", g["legs"][cat + "_D"]
     assert all(g[k]["cat_" + e]["verdict"] == "level" for k, _, _ in GROUPS for e in ("qn", "pid") if k != "interp")
+    assert all("beyond_floor" in g[k]["cat_qn"] for k, _, _ in GROUPS), "floor rule missing"
+    assert not any(g[k]["cat_qn"]["beyond_floor"] for k, _, _ in GROUPS)   # no effect: nothing beyond the floor
     assert g["hard"]["cat_qn"]["n"] == 15 and g["hard"]["cat_qn_apart"]["n"] == 5, g["hard"]["cat_qn"]["n"]
     # the convention floor holds only probes both trainings saw (review 2026-12-11: Daniel's-only probes leaked in)
     real = group_probes(json.load(open(f"{HERE}/data/embed_reach.json")),
@@ -303,7 +314,7 @@ def main():
         return selftest()
     if a.redraw:
         res = json.load(open(out_json()))
-        return draw(res["per_probe"], f"{HERE}/figs")
+        return draw(res["per_probe"], f"{HERE}/figs", res["groups"])
     reads = {c: {} for c in CELLS}
     for kv in a.reads:
         cs, d = kv.split("=", 1)
@@ -323,7 +334,7 @@ def main():
     json.dump(res, open(out_json(), "w"), indent=1)
     import siteconf
     if siteconf.SITE == "local":   # a site draws nothing: the figures' layout files are tracked; --redraw at home
-        draw(res["per_probe"], f"{HERE}/figs")
+        draw(res["per_probe"], f"{HERE}/figs", res["groups"])
     for k, lab, _ in GROUPS:
         for cat in TRAIN:
             r = res["groups"][k][cat + "_D"]
@@ -334,7 +345,8 @@ def main():
             r = res["groups"][k].get("cat_" + e, {})
             if r.get("n"):
                 print(f"{lab:24s} Daniel/ours {e:3s} n={r['n']:3d} C={r['C']:+.3f} [{r['ci95'][0]:+.3f},{r['ci95'][1]:+.3f}]"
-                      f" band {r['band']:.3f}: {r['verdict']}")
+                      f" band {r['band']:.3f}: {r['verdict']}; C-C0 {r.get('C_minus_floor', float('nan')):+.3f},"
+                      f" beyond the floor: {r.get('beyond_floor')}")
             r = res["groups"][k].get("cat_" + e + "_apart", {})
             if r.get("n"):
                 print(f"{lab:24s}   apart (class differs) {e:3s} n={r['n']:3d} C={r['C']:+.3f}")
