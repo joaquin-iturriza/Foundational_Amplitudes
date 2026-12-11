@@ -57,11 +57,10 @@
 \begin{frame}[plain]
   \vfill
   \begin{center}
-    {\Large\bfseries\color{navy} Leyes de escala para modelos sustitutos de amplitudes}\\[1.4em]
+    {\Large\bfseries\color{navy} Enseñándole QFT a las máquinas}\\[1.4em]
     {\large Joaqu\'in Iturriza Ramirez}\\[0.4em]
-    {\footnotesize con Anja Butter, Bertrand Laforge, V\'ictor Bres\'o Pla y Henning Bahl}\\[0.3em]
     {\footnotesize LPNHE, Sorbonne Universit\'e / CNRS-IN2P3}\\[0.8em]
-    {\footnotesize\color{gray} arXiv:2601.13308}\\[1.6em]
+    {\footnotesize\color{gray} FIFACON 2026}\\[1.6em]
     \includegraphics[height=0.09\textheight]{p1-004.png}\hspace{1.2em}%
     \includegraphics[height=0.09\textheight]{p1-005.png}\hspace{1.2em}%
     \includegraphics[height=0.09\textheight]{p1-000.png}\hspace{1.2em}%
@@ -349,8 +348,8 @@
           \[ F_{\rm dim} = (4\pi\alpha_s)^{n_s}(4\pi\alpha)^{n_e}\,\hat s^{\,4-N} \]
         \item \textbf{Radiación blanda y colineal} (antena):
           \[ R = \hat s^{\,n_g+1}\!\!\sum_{\rm ord.}\frac{1}{s_{qg_1}s_{g_1g_2}\cdots s_{g_{n_g}\bar q}} \]
-        \item \textbf{Estructuras singulares conocidas} $D_t$ (dipolos, Coulomb $1/\beta$, Sudakov $\log^2$), con coeficientes que aprende la red:
-          \[ |\mathcal M|^2 = \sum_t e^{c_t(x)} D_t(x) + e^{r(x)} \]
+        \item \textbf{A un loop:} dividimos por la amplitud a orden más bajo (Born) $B$ y restamos las partes singulares conocidas, Coulomb cerca del umbral y Sudakov a alta energía:
+          \[ T = \frac{V}{B} - U, \qquad U = C_F\frac{\pi^2}{\beta} + C_F\log^2\frac{s}{m_t^2} \]
       \end{itemize}
     \end{column}
     \begin{column}{0.53\textwidth}
@@ -378,9 +377,9 @@
   \end{columns}
   \vskip0.3em
   \centering
-  \includegraphics[height=0.56\textheight,width=0.32\linewidth,keepaspectratio]{zs_lm2_newcomb.pdf}\hfill
-  \includegraphics[height=0.56\textheight,width=0.32\linewidth,keepaspectratio]{zs_lm2_legs.pdf}\hfill
-  \includegraphics[height=0.56\textheight,width=0.32\linewidth,keepaspectratio]{zs_lm2_dan_new.pdf}\\[0.2em]
+  \includegraphics[height=0.52\textheight]{zs_lm2_newcomb.pdf}\hspace{0.3em}
+  \includegraphics[height=0.52\textheight]{zs_lm2_legs.pdf}\hspace{0.3em}
+  \includegraphics[height=0.52\textheight]{zs_lm2_dan_new.pdf}\\[0.2em]
   Zero-shot: procesos que la red nunca vio en el entrenamiento.
 \end{frame}
 
