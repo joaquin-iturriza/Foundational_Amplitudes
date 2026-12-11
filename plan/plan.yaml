@@ -86227,6 +86227,10 @@ entries:
     4: 'Tighter convention floor for step 8: the floor C0 on 18 probes (+0.56 [-0.13,1.43]) is what no extrapolation type
       clears; read the 126 PP4 probes both trainings saw (embed_reach.json; EE4 0, HD4 7) with the four large-width pretrainings
       (catcase_read with PP4 added to CROSS), recompute C - C0 under the passed rule; design and review first'
+    5: 'Step-4 floor, third attempt: DT = the 125 base SM b-free catalog_v4 training entries identical to a process of Daniel''s
+      training, written WITHOUT f_default/default_source (the plain catalog-mixture pool''s test split, mix_compose.control_config:
+      the same entry without the default share), read by catcase_read mode eval V3_AXES=DT on the four large-width pretrainings;
+      C0'' decides step 8''s floor rule; design and review first'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -90872,6 +90876,12 @@ entries:
       if:
       - 'every tree type clears the tighter floor: report to Joaquin as the D629 answer, one loop level'
       - 'no type clears it: the gain on our axes is within pool conventions; report NO'
+    5:
+      feeds: 'D629: is catalog_v4 clearly better than Daniel''s catalogue beyond the pool-convention floor on every extrapolation
+        type (switch worth it)'
+      if:
+      - 'every type''s C - C0'' clear of 0 with widened intervals apart: step 8 YES, switch worth it, write-up'
+      - 'any type within or below the floor: step 8 NO stands on a tight floor, reported with each type''s state'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
