@@ -19,7 +19,7 @@ def z4g(ax):
 # left: Z+4g, MLP against LLoCa
 fig, ax = ps.figure()
 z4g(ax); frame(ax)
-ax.legend(loc="lower left", bbox_to_anchor=(0, 1.02), ncol=2, frameon=False)
+ax.legend(loc="lower left", bbox_to_anchor=(0, 1.02), ncol=1, frameon=False)
 ps.save(fig, OUT + "zgggg_lloca_mlp")
 
 # right: the same two curves with Z+1..3g (MLP) faded behind them
@@ -27,5 +27,5 @@ fig, ax = ps.figure()
 for key, lab, col in [(blue, r"$Zg$", ps.C.blue), (green, r"$Zgg$", ps.C.green), (purple, r"$Zggg$", ps.C.purple)]:
     x, y = zip(*d["zg"][key][0]); ax.plot(x, y, "o-", color=col, alpha=0.3, label=lab + ", MLP")
 z4g(ax); frame(ax)
-ax.legend(loc="lower left", bbox_to_anchor=(0, 1.02), ncol=3, frameon=False)
+ax.legend(loc="lower left", bbox_to_anchor=(0, 1.02), ncol=2, frameon=False)
 ps.save(fig, OUT + "zg_lloca_mlp")
