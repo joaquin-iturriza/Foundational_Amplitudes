@@ -89930,6 +89930,25 @@ entries:
       (2026-12-11). Figures after: one CPU job.'
     sources: D629, D646, D834, D364, D846, D887, D922, D924; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json
       (bar 0.054)
+    fix_at: '2026-12-11T03:12:04+00:00'
+    fix: 'Re-check of the 2026-12-11 03:10 design @fb4f963cf: points 1, 3, 4, 5 and 6 of the last review are fixed (prior
+      carries step 3 and its calibration finding; catalogue comparison on probes of the same class, hard regions 16, others
+      apart; step 8 at quantum numbers with mixed = NO naming where ours wins; step 11 mapped to D364; per-probe delta and
+      true-vs-predicted figures; disk 0.6 GB vs 87.9 GB free; selftest passes locally). Two remain. (A) The convention floor
+      is not what the design says (check 2/4): interp_read.group_probes ''floor'' = DANID plus every probe of our axes whose
+      class for Daniel''s training is ''seen'', whatever its class for ours. By embed_reach.json, of the 44 such axis probes
+      only 12 are seen by both (H5 5, HD5 5, H7E 1, H7c 1); 32 are unseen by our training (H1 12, H5 8, HD5 8, H7E 2, H7c
+      2). On those Daniel''s model has trained on the process and ours has not, so they pull C_0 toward Daniel, make C - C_0
+      larger and bias the verdict toward YES. Fix: floor = probes seen by both trainings (cls v4 == cls dan == ''seen'') plus
+      DANID''s 9, i.e. 21 probes, and say n and the selftest case for it. (B) Daniel''s cells'' reads are not shown to produce
+      output (check 15): tools/zero_shot_parent.py refuses a probe whose pool physics differs from the parent''s training
+      catalogue (MT, alpha_s rule, coupling-order clause; pool_physics.TrainingReference built from catalog_daniel_train_nob.yaml)
+      unless --allow-physics-mismatch or ZS_ALLOW_PHYSICS_MISMATCH is given, and the job does not exit on a refusal (a ZERO_SHOT
+      error line, the probe missing). In the catcase_read arm the allowance is added only for the DAN axis; step 3''s dan_c_best
+      arm needed it (XDAN) on every axis for a Daniel-catalogue parent reading our pools. The small-width reads ran catalog_v4
+      cells only. Fix: in catcase_read, when the parent''s processes_file is Daniel''s recipe, pass the allowance with its
+      reason on every axis (DANID included), as dan_c_best does; check it locally (D925, no test job) and say in the design
+      that each read job''s log lists zero ''physics mismatch'' refusals, read before interp_read runs.'
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
