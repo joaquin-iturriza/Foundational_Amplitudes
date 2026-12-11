@@ -33,7 +33,7 @@
 "label": "$+\\,e^+e^-\\to d\\bar d g$, random 30k"
 },
 "ftLddghardvbfix": {
-"color": "vermillion",
+"color": "#8C510A",
 "marker": "v",
 "label": "$+\\,e^+e^-\\to d\\bar d g$, $y\\geq0.05$, 30k"
 }

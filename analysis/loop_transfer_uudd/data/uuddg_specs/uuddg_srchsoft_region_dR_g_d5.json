@@ -1,0 +1,198 @@
+{
+"kind": "metric",
+"out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/uuddg_srchsoft_region_dR_g_d5",
+"arms": {
+"scrvbpropsrch": {
+"color": "orange",
+"marker": "s",
+"label": "from scratch"
+},
+"ftLvbpropsrch": {
+"color": "purple",
+"marker": "P",
+"label": "$2\\to2$, A100"
+},
+"ftLoff42vbfix": {
+"color": "blue",
+"marker": "o",
+"label": "$2\\to2$, $s_p=42$"
+},
+"ftLoff43vbfix": {
+"color": "sky",
+"marker": "^",
+"label": "$2\\to2$, $s_p=43$"
+},
+"ftLddgvbfix": {
+"color": "green",
+"marker": "D",
+"label": "$+\\,e^+e^-\\to d\\bar d g$, all 50k"
+},
+"ftLddgrandvbfix": {
+"color": "grey",
+"marker": "X",
+"label": "$+\\,e^+e^-\\to d\\bar d g$, random 30k"
+},
+"ftLddghardvbfix": {
+"color": "#8C510A",
+"marker": "v",
+"label": "$+\\,e^+e^-\\to d\\bar d g$, $y\\geq0.05$, 30k"
+},
+"ftLddgsoftvbfix": {
+"color": "#882255",
+"marker": "*",
+"label": "$+\\,e^+e^-\\to d\\bar d g$, $y<0.05$, 10.5k"
+},
+"ftLddgrand10kvbfix": {
+"color": "#332288",
+"marker": "h",
+"label": "$+\\,e^+e^-\\to d\\bar d g$, random 10.5k"
+}
+},
+"process": "$u\\bar u\\to d\\bar d g$, one loop",
+"xlabel": "$\\min\\Delta R(g,q)$",
+"ylabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$",
+"yscale": "log",
+"xscale": "linear",
+"legend": "upper left",
+"records": [
+{
+"arm": "scrvbpropsrch",
+"x": 1.0212460840578461,
+"y": 0.4458273232031357
+},
+{
+"arm": "scrvbpropsrch",
+"x": 1.8345517127844537,
+"y": 0.39257830069427174
+},
+{
+"arm": "scrvbpropsrch",
+"x": 2.5993608009965192,
+"y": 0.3538693600109571
+},
+{
+"arm": "ftLvbpropsrch",
+"x": 1.0212460840578461,
+"y": 0.4155376991021047
+},
+{
+"arm": "ftLvbpropsrch",
+"x": 1.8345517127844537,
+"y": 0.3900574844460679
+},
+{
+"arm": "ftLvbpropsrch",
+"x": 2.5993608009965192,
+"y": 0.3268251230619249
+},
+{
+"arm": "ftLoff42vbfix",
+"x": 1.0212460840578461,
+"y": 0.40194887995320333
+},
+{
+"arm": "ftLoff42vbfix",
+"x": 1.8345517127844537,
+"y": 0.38246496596031326
+},
+{
+"arm": "ftLoff42vbfix",
+"x": 2.5993608009965192,
+"y": 0.28507108740871795
+},
+{
+"arm": "ftLoff43vbfix",
+"x": 1.0212460840578461,
+"y": 0.3566596540902133
+},
+{
+"arm": "ftLoff43vbfix",
+"x": 1.8345517127844537,
+"y": 0.337221039846181
+},
+{
+"arm": "ftLoff43vbfix",
+"x": 2.5993608009965192,
+"y": 0.3119020082562066
+},
+{
+"arm": "ftLddgvbfix",
+"x": 1.0212460840578461,
+"y": 0.1890591336630219
+},
+{
+"arm": "ftLddgvbfix",
+"x": 1.8345517127844537,
+"y": 0.17438325193727208
+},
+{
+"arm": "ftLddgvbfix",
+"x": 2.5993608009965192,
+"y": 0.17122431544251757
+},
+{
+"arm": "ftLddgrandvbfix",
+"x": 1.0212460840578461,
+"y": 0.19750105557458486
+},
+{
+"arm": "ftLddgrandvbfix",
+"x": 1.8345517127844537,
+"y": 0.18512607647704044
+},
+{
+"arm": "ftLddgrandvbfix",
+"x": 2.5993608009965192,
+"y": 0.1818821186236616
+},
+{
+"arm": "ftLddghardvbfix",
+"x": 1.0212460840578461,
+"y": 0.3212097248266772
+},
+{
+"arm": "ftLddghardvbfix",
+"x": 1.8345517127844537,
+"y": 0.3939908978788749
+},
+{
+"arm": "ftLddghardvbfix",
+"x": 2.5993608009965192,
+"y": 0.3032520194150466
+},
+{
+"arm": "ftLddgsoftvbfix",
+"x": 1.0212460840578461,
+"y": 0.27207338328686903
+},
+{
+"arm": "ftLddgsoftvbfix",
+"x": 1.8345517127844537,
+"y": 0.22610711082949564
+},
+{
+"arm": "ftLddgsoftvbfix",
+"x": 2.5993608009965192,
+"y": 0.22140325894869167
+},
+{
+"arm": "ftLddgrand10kvbfix",
+"x": 1.0212460840578461,
+"y": 0.24596873123314625
+},
+{
+"arm": "ftLddgrand10kvbfix",
+"x": 1.8345517127844537,
+"y": 0.2575794606506553
+},
+{
+"arm": "ftLddgrand10kvbfix",
+"x": 2.5993608009965192,
+"y": 0.2106214867304077
+}
+],
+"process_loc": "lower right",
+"legend_pt": "min",
+"legend_cell": true,
+"room": false
+}
