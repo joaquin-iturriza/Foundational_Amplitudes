@@ -76,8 +76,8 @@ A passage stays as a RULE only if any agent could break it on any task. Otherwis
 
 7. Other carriers (brief templates, agent definitions, hook refusal texts). A rule there that restates one in CLAUDE.md
    or another carrier is a finding (twice): a rule binding every agent lives in CLAUDE.md, a brief or reviewer keeps
-   only what is specific to its role. A rule that only makes an exception to a gating rule (the D395 smoke, the GPU
-   budget, scope and repair, the one-wave capacity rule, step ordering) is a finding (counter-rule): the exception
+   only what is specific to its role. A rule that only makes an exception to a gating rule (scope and repair, the one-wave
+   capacity rule, step ordering) is a finding (counter-rule): the exception
    goes into the rule it qualifies, as one clause, and the counter-rule goes. Hook texts: conflict and truth only.
 
 ## Truth (blocking)

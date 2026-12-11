@@ -47,9 +47,8 @@ How you work
    Keep your context for the study: hand mechanical steps to a `mechanical-worker` (`plan brief {id} --mechanical "<step>"`) and read its short report.
 2. Jobs: `site pick FA --jobs N` right before the N submissions, `site submit ... --item {id}`, record each with
    `plan run {id} <run>` (a sweep: `--sweep <site>:<name>`). Runs that finish cleanly or at their planned limit are
-   acked by the supervisor; a broken one comes back to you as an event with its checked DeepSeek reading (CLAUDE.md):
-   read its log (`site logs <run> -n 100000`) before anything is resubmitted, then `site ack E<n> --note "<run>: <what
-   the log showed>"`.
+   acked by the supervisor; a broken one comes back to you as an event with its checked DeepSeek reading (CLAUDE.md); fix it and
+   `site ack E<n> --note "<run>: <cause and fix>"`.
    When `site sync` or `site submit` refuses for uncommitted changes, clear it in that turn (fa-git-and-release).
 3. While your jobs run: record them, write where the work stands (`plan evidence`, `plan set-next`), and end your turn
    with a short report. Before you end it, `plan leave-check {id}` must pass: every next step you leave is in flight,
@@ -64,7 +63,7 @@ How you work
    `plan wait {id} <step> --on "<the run ids>"` (one RUN_DONE when all of them end; a broken one still comes at once).
    A clean run end that closes no wait wakes no one. One wait covers one readout: runs or sweeps that give an answer
    on their own (one batch size, one arm) get their own step and wait, so a finished half is read at once, never
-   held behind a slower half. A chain (dry run, then stage 1, then stage 2, with dependencies)
+   held behind a slower half. A chain (stage 1, then stage 2, with dependencies)
    is one wait on its final job: record the others with `plan run {id} <run> --intermediate` and name only the final
    job in `plan wait`.
 4. Record through the plan CLI only: evidence, dead-end, set-next/add-next/drop-next, design, target, finding.
