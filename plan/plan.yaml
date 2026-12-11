@@ -102718,7 +102718,19 @@ entries:
     - talks/students_dec2026/main.tex
     - talks/students_dec2026/make_figs.py
   dead_ends: []
-  asks: []
+  asks:
+  - ask: 'Scope: adding slides on going up to foundation models, which your message left until you see the length. The deck
+      has 22 slides plus 2 backups (11 explaining machine learning, amplitudes, uncertainties and symmetries; 11 on the scaling
+      laws). Is that the right amount for 15 minutes, and do you want a few foundation-model slides added after the exponents
+      slide?'
+    at: '2026-12-11T13:28:03+00:00'
+    searched: 'his outline in backups/talk_requests/2026-12-11_students_talk.txt; site decisions --project FA: only D929 covers
+      this talk and leaves the foundation-model part to after he sees the length'
+    prior: 'D929: "Do that for now, let''s see how much that is already and if we have time to mention a bit about going up
+      to foundation models"; no earlier result'
+    blocks: adding the foundation-model slides
+    blocks_steps: &id004
+    - 1
   brief_quotes:
   - text: Do that for now, let's see how much that is already and if we have time to mention a bit about going up to foundation
       models
@@ -102759,3 +102771,14 @@ entries:
         to mention a bit about going up to foundation models
       at: '2026-12-11T13:16:23+00:00'
       by: ad527649172a972ee
+  ask: 'Scope: adding slides on going up to foundation models, which your message left until you see the length. The deck
+    has 22 slides plus 2 backups (11 explaining machine learning, amplitudes, uncertainties and symmetries; 11 on the scaling
+    laws). Is that the right amount for 15 minutes, and do you want a few foundation-model slides added after the exponents
+    slide?'
+  waiting_since: '2026-12-11T13:28:03+00:00'
+  searched: 'his outline in backups/talk_requests/2026-12-11_students_talk.txt; site decisions --project FA: only D929 covers
+    this talk and leaves the foundation-model part to after he sees the length'
+  ask_prior: 'D929: "Do that for now, let''s see how much that is already and if we have time to mention a bit about going
+    up to foundation models"; no earlier result'
+  blocks: adding the foundation-model slides
+  blocks_steps: *id004
