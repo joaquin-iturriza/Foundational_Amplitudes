@@ -112,9 +112,10 @@ def health(y, every):
 
 
 def production():
+    from interp_read import ARMS
     rows, spec = [], {"kind": "metric", "out": "analysis/catalog_case/figs/production_curves", "records": [],
-                      "arms": {c: {"label": CELLS[c], "color": COLORS[c], "marker": None} for c in PRODUCTION},
-                      "xlabel": r"$t$", "ylabel": r"$L_{\rm val}(t)$", "legend": "upper right"}
+                      "arms": {c: dict(ARMS[c], marker=None) for c in PRODUCTION},   # step 11's arm names and colours
+                      "xlabel": r"$t$", "ylabel": r"$L_{\rm val}(t)$", "legend": "upper right", "legend_pt": "min"}
     for c, (rid, name) in PRODUCTION.items():
         base = glob.glob(f"{MIRROR}/{rid}/**/runs/{name}", recursive=True)[0]
         r = {"cell": c, "rid": rid, "run": name}
