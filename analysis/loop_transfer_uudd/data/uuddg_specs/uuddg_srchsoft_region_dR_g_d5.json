@@ -28,7 +28,7 @@
 "label": "$+\\,e^+e^-\\to d\\bar d g$, all 50k"
 },
 "ftLddgrandvbfix": {
-"color": "grey",
+"color": "vermillion",
 "marker": "X",
 "label": "$+\\,e^+e^-\\to d\\bar d g$, random 30k"
 },
@@ -38,12 +38,12 @@
 "label": "$+\\,e^+e^-\\to d\\bar d g$, $y\\geq0.05$, 30k"
 },
 "ftLddgsoftvbfix": {
-"color": "#882255",
+"color": "#000000",
 "marker": "*",
 "label": "$+\\,e^+e^-\\to d\\bar d g$, $y<0.05$, 10.5k"
 },
 "ftLddgrand10kvbfix": {
-"color": "#332288",
+"color": "#999933",
 "marker": "h",
 "label": "$+\\,e^+e^-\\to d\\bar d g$, random 10.5k"
 }
@@ -191,8 +191,12 @@
 "y": 0.2106214867304077
 }
 ],
+"ylim": [
+0.11009040777673254,
+4.367327886841523
+],
 "process_loc": "lower right",
 "legend_pt": "min",
-"legend_cell": true,
+"ncol": 2,
 "room": false
 }
