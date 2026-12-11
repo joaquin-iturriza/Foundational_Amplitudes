@@ -89844,6 +89844,34 @@ entries:
       6 GPU-h, under D924.'
     sources: D629, D646, D834, D887, D922, D924; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json
       (bar 0.054)
+    fix_at: '2026-12-11T03:08:11+00:00'
+    fix: '(1) Prior incomplete (check 5): searched results.tex (catcase, catalog_case, Daniel''s catalog, pretrained on Daniel,
+      dan_on_v4, existing_cross, interp_read, large width, lgatr_slim_large, seen by both: no catalog_case result there),
+      the entry''s findings and site decisions. The prior omits step 3, the most direct earlier read of this question: data/dan_on_v4.json
+      (Daniel-pretrained LLoCa trial_1860 against ours on our b-free axes: H1 1.39 vs 0.113, H2 2.26 vs 0.179, H5 1.64 vs
+      2.02, HD5 3.37 vs 3.23, one-loop sign inconsistent) and its calibration finding (2026-11-30): on probes Daniel''s training
+      holds, his model still reads our pools far worse (PP4 0.71 vs 0.011, H1 0.87 vs 0.077), so part of every gap on our
+      axes is pool convention (cuts, sqrt(s) range, coupling orders, alpha_s rule), not breadth; that finding says these reads
+      need the seen-by-both calibration (DANID axis or the seen split). Add it to prior with its numbers. (2) Convention calibration
+      missing (checks 2 and 6; the entry asks for ''a test both camps accept'', D629 ''properly shows''): the Daniel cells
+      train on his published pools (recipes/catalog_daniel_train_nob.yaml, D646), our axes are in our conventions, Daniel''s
+      held-out in his. Add DANID (recipes/catalog_v4_dan_identical.yaml, 9 probes) to the reads'' V3_AXES (same jobs, minutes
+      of extra reading), name the probes seen by Daniel''s training on our axes (embed_reach: H1 12, H5/HD5 13+13, H7 3+3)
+      as the convention floor, and state in the outcome how C on each type is read against that floor. (3) Hard-regions C
+      is a process-coverage test, not a phase-space one (check 1/2): interp_read.py keeps ''seen'' probes in the hard group,
+      so C runs on all 60 H7E/H7c probes, of which 40 are processes our training holds and Daniel''s does not (embed_reach
+      cross-tab: (seen,both) 20+20, (both,both) 7+7, (seen,seen) 1+1, (both,seen) 2+2). State the rule: C on hard regions
+      over probes of the same class for both trainings (16), or the 40 reported apart and not counted as phase-space extrapolation;
+      say n per type (one loop C has only 6 probes both-both). (4) Outcome (check 4): step 8 does not say which embedding''s
+      C decides (both, either, QN only) nor what ''mixed'' changes for D629; step 11 gives no yes/no consequence: say what
+      level vs differ changes for D364 (''I''d like to see the claim that pIDs and quantum numbers behave the same be tested
+      again on our latest setup''). (5) Measure (D613, CLAUDE.md results rule): the passed 2026-12-09 design read delta plots
+      and kinematic distributions; this one lists only interp_box and scatter figures; restore them and name the saved per-event
+      file they are drawn from (zero_shot_parent npz t,q plus the probe pools'' momenta). (6) Disk (check 14): not stated;
+      give per job from the small-width read folders (zz_catcase_read_*) and CC /sps/lpnhe free now (87.9 GB read 2026-12-11).
+      Checked and fine: interp_read.json relabels 0.835/0.933, D +0.17 [0.097, 0.244]; seed bar 0.054 and per-axis 0.038-0.099
+      in dan_on_v4_seed_spread.json; run dirs runs/catcase_<cell>_large_s42 with sigma stage on CC; HETEROSC; one seed per
+      D922; 4 eval jobs, 1.5 h target, 4 h limit, ~6 GPU-h.'
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
