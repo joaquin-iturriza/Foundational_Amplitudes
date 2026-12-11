@@ -86670,8 +86670,8 @@ entries:
     state: stopped
     since: '2026-12-11T02:50:11+00:00'
     state_at: '2026-12-11T05:27:08.681000+00:00'
-    context: 206433
-    context_at: '2026-12-11T03:30:16+00:00'
+    context: 247586
+    context_at: '2026-12-11T05:40:01+00:00'
   findings:
   - at: '2026-11-28T19:48:18+00:00'
     text: 'Step 1 collection (CPU, no new run). What exists on both sides: (a) catalog_v4 trial 1262 (68224 steps, width 8)
