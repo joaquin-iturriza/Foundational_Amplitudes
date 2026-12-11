@@ -340,46 +340,48 @@
 
 \begin{frame}{Preprocessing: sacar lo que ya sabemos}
   \begin{columns}[T]
-    \begin{column}{0.44\textwidth}
+    \begin{column}{0.47\textwidth}
       \scriptsize
       \begin{itemize}
-        \item Sacamos del target todo lo que sabemos codificar fácilmente desde la física, y dejamos que la red aprenda el resto:
-          \[ T = \log\frac{|\mathcal M|^2}{F} \]
-        \item Acoplamientos y dimensión:
+        \item Sacamos del target todo lo que sabemos codificar fácilmente desde la física, y la red aprende el resto:
+          $\;T = \log\big(|\mathcal M|^2/F\big)$.
+        \item \textbf{Dimensión de masa:} con $N$ partículas en total, $|\mathcal M|^2$ tiene dimensión $[\text{masa}]^{2(4-N)}$: adimensional para $2\to2$, $1/\hat s$ para $2\to3$, $1/\hat s^{2}$ para $2\to4$, \dots\ Sacamos eso y los acoplamientos:
           \[ F_{\rm dim} = (4\pi\alpha_s)^{n_s}(4\pi\alpha)^{n_e}\,\hat s^{\,4-N} \]
-        \item Radiación de gluones blandos y colineales (antena):
-          \[ R = \hat s^{\,n_g+1}\sum_{\rm ordenamientos}\frac{1}{s_{qg_1}s_{g_1g_2}\cdots s_{g_{n_g}\bar q}} \]
-        \item Estructuras singulares conocidas $D_t$ (dipolos, Coulomb $1/\beta$, Sudakov $\log^2$), con coeficientes que aprende la red:
+        \item \textbf{Radiación blanda y colineal} (antena):
+          \[ R = \hat s^{\,n_g+1}\!\!\sum_{\rm ord.}\frac{1}{s_{qg_1}s_{g_1g_2}\cdots s_{g_{n_g}\bar q}} \]
+        \item \textbf{Estructuras singulares conocidas} $D_t$ (dipolos, Coulomb $1/\beta$, Sudakov $\log^2$), con coeficientes que aprende la red:
           \[ |\mathcal M|^2 = \sum_t e^{c_t(x)} D_t(x) + e^{r(x)} \]
       \end{itemize}
     \end{column}
-    \begin{column}{0.56\textwidth}
+    \begin{column}{0.53\textwidth}
       \centering
-      \includegraphics[height=0.4\textheight,width=\linewidth,keepaspectratio]{slide6_uug_limits.pdf}\\[0.2em]
-      \includegraphics[height=0.4\textheight,width=\linewidth,keepaspectratio]{slide5_tt_coulomb.pdf}
+      \includegraphics[height=0.4\textheight,width=\linewidth,keepaspectratio]{kit_uug_me2_soft_x.pdf}\\[0.2em]
+      \includegraphics[height=0.4\textheight,width=\linewidth,keepaspectratio]{kit_tt_threshold_beta.pdf}
     \end{column}
   \end{columns}
 \end{frame}
 
 \begin{frame}{Embedding con números cuánticos}
+  \scriptsize
   \begin{columns}[T]
-    \begin{column}{0.4\textwidth}
-      \scriptsize
+    \begin{column}{0.5\textwidth}
       \begin{itemize}
         \item La red tiene que distinguir los procesos entre sí.
         \item Un one-hot de procesos o de partículas no extrapola: una partícula nueva no tiene entrada.
-        \item Lo natural es describir cada partícula por sus números cuánticos,
-          \[ x_i=\Bigl(Q,\;s,\;\log\tfrac{m}{\sqrt{\hat s}},\;T_3,\;B,\;L,\;\text{color},\;n_\text{gen}\Bigr), \]
-          que además permite codificar partículas fuera del Modelo Estándar.
-        \item Zero-shot: predecimos procesos que la red nunca vio.
       \end{itemize}
     \end{column}
-    \begin{column}{0.6\textwidth}
-      \centering
-      \includegraphics[height=0.42\textheight,width=\linewidth,keepaspectratio]{interp_box.pdf}\\[0.2em]
-      \includegraphics[height=0.36\textheight,width=\linewidth,keepaspectratio]{paper_unseen.pdf}
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item Lo natural es describir cada partícula por sus números cuánticos, $\bigl(Q,\,s,\,\log\tfrac{m}{\sqrt{\hat s}},\,T_3,\,B,\,L,\,\text{color},\,n_\text{gen}\bigr)$: permite codificar partículas fuera del Modelo Estándar.
+      \end{itemize}
     \end{column}
   \end{columns}
+  \vskip0.3em
+  \centering
+  \includegraphics[height=0.56\textheight,width=0.32\linewidth,keepaspectratio]{zs_lm2_newcomb.pdf}\hfill
+  \includegraphics[height=0.56\textheight,width=0.32\linewidth,keepaspectratio]{zs_lm2_legs.pdf}\hfill
+  \includegraphics[height=0.56\textheight,width=0.32\linewidth,keepaspectratio]{zs_lm2_dan_new.pdf}\\[0.2em]
+  Zero-shot: procesos que la red nunca vio en el entrenamiento.
 \end{frame}
 
 %---------------------------------------------------------------- CONCLUSIONS
