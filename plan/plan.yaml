@@ -90513,6 +90513,18 @@ entries:
       on CC), drawn at home.'
     sources: D629, D646, D834, D922, D924; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json (bar
       0.054)
+    passed_at: '2026-12-11T13:41:00+00:00'
+    reviewer: 'Re-check after FIX, all three items fixed. (1) The outcome now says step 8 stays NO (one loop C -0.36 [-0.66,0.35]
+      is level before any floor), and the decision is per tree type, beyond / within / below its own floor; stale next 4 dropped.
+      (2) Second floor on Daniel''s own 13 TeV test pools for Daniel''s new processes. Recomputed: recipes/catalog_v4_heldout_DT.yaml
+      and recipes/catalog_v4_heldout_DTD.yaml hold the same 125 PDG process sets; DT has no f_default/default_source and the
+      top-level catalog mixture; DTD entries are all in catalog_daniel_train_nob.yaml, 13000 GeV, n_test 1e4. The match is
+      139 identical, 14 variants dropped, 125 b-free, recomputed with mg_pdg. (3) Code changes named: the job script''s DTD
+      prefix map and --allow-physics-mismatch; interp_read.py''s per-type floors from the two recipes, old 18-probe floor
+      beside, selftest. Measure moves: 18-probe floor +0.56 (interp_read.json @9322e3fc1), step-3 calibration log10 ~1.8.
+      Band 0.054 (dan_on_v4_seed_spread.json). ~1 GPU-h, 4 eval jobs. Note to the owner: the reads need only the job-script
+      edit, so they must not wait on the interp_read.py edit. Searched results.tex for convention floor / DANID / dan_identical
+      / seen by both / identical to a (nothing), plan dead ends, and site decisions D629/D922/D924.'
   step_waits:
     '5': the design reviewer (third-attempt step-4 design, recorded 2026-12-11)
   handoff:
