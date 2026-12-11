@@ -1,0 +1,153 @@
+%=========================================================================
+%  Scaling laws for amplitude surrogates, 15 minute talk for students
+%  Joaquin Iturriza Ramirez
+%  Compile (twice):  pdflatex -interaction=nonstopmode main.tex
+%  Schematics: python talks/students_dec2026/make_figs.py; the other figures
+%  come from arXiv:2601.13308 (ours), 2001.08361, 2412.09534, 2505.20280.
+%=========================================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usefonttheme{professionalfonts}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+
+\graphicspath{{figs/}}
+
+\definecolor{navy}{RGB}{38,38,110}
+
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{structure}{fg=navy}
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamertemplate{frametitle}{%
+  \vskip0.6em\hbox{\hspace{0.2em}\usebeamerfont{frametitle}\insertframetitle}%
+  \vskip0.12em\hbox{\hspace{0.2em}\textcolor{navy}{\rule{0.965\paperwidth}{0.8pt}}}\vskip0.2em}
+
+\setbeamertemplate{footline}{%
+  \hfill\usebeamerfont{normal text}\color{gray}\scriptsize\insertframenumber\hspace{1em}\vspace{0.6em}}
+
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+
+\newcommand{\fig}[1]{\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{#1}}
+\newcommand{\two}[2]{\includegraphics[width=0.49\textwidth,height=0.72\textheight,keepaspectratio]{#1}\hfill\includegraphics[width=0.49\textwidth,height=0.72\textheight,keepaspectratio]{#2}}
+\newcommand{\src}[1]{\vfill\raggedleft{\tiny\color{gray}#1}}
+
+\begin{document}
+
+%================================================================ machine learning
+\begin{frame}{Neural networks}
+  \centering\fig{nn_schematic.pdf}
+\end{frame}
+
+\begin{frame}{Activation functions}
+  \centering\fig{activations.pdf}
+\end{frame}
+
+\begin{frame}{Training}
+  \centering\fig{training.pdf}
+\end{frame}
+
+\begin{frame}{Hyperparameters}
+  \centering\fig{learning_rate.pdf}
+\end{frame}
+
+%================================================================ amplitudes
+\begin{frame}{Scattering amplitudes}
+  \centering\fig{amplitude.pdf}
+\end{frame}
+
+\begin{frame}{Cost grows fast with the number of particles}
+  \centering\fig{diagram_count.pdf}
+\end{frame}
+
+\begin{frame}{Interpolation against neural networks, $q\bar q\to t\bar tH$}
+  \centering\two{bspline-f1.pdf}{ml-f1.pdf}
+  \src{V.~Bres\'o et al., arXiv:2412.09534}
+\end{frame}
+
+%================================================================ uncertainties
+\begin{frame}{Uncertainties}
+  \centering
+  \includegraphics[width=\textwidth,height=0.60\textheight,keepaspectratio]{het_gauss.pdf}\\[0.6em]
+  $\displaystyle L_{\rm het}=\Big\langle \frac{(A_{\rm true}(x)-\bar A(x))^2}{2\sigma(x)^2}+\log\sigma(x)\Big\rangle_x$
+\end{frame}
+
+\begin{frame}{Calibration}
+  \centering\two{pull_plot_comp_nomargin.pdf}{pull_plot_sampl_nomargin.pdf}
+\end{frame}
+
+%================================================================ symmetries
+\begin{frame}{Symmetries}
+  \centering\fig{symmetry.pdf}
+\end{frame}
+
+\begin{frame}{LLoCa and L-GATr}
+  \centering
+  \raisebox{-0.5\height}{\includegraphics[width=0.52\textwidth,height=0.74\textheight,keepaspectratio]{Lorentz_Frame_trafo_V8.pdf}}\hfill
+  \raisebox{-0.5\height}{\includegraphics[width=0.44\textwidth,height=0.74\textheight,keepaspectratio]{lgatr_schematic.pdf}}
+  \src{LLoCa figure from J.~Spinner et al., arXiv:2505.20280}
+\end{frame}
+
+%================================================================ scaling laws
+\begin{frame}{Scaling laws}
+  \centering\fig{SimplePowerLaws.pdf}
+  \src{J.~Kaplan et al., arXiv:2001.08361}
+\end{frame}
+
+\begin{frame}{Scaling laws}
+  \centering\fig{zg_cleaned_mup_mlp_MSE_SAMPLESIZEBIEN1e4EPOCHS_MSE_FINAL_fits.pdf}
+\end{frame}
+
+\begin{frame}{Processes}
+  \centering\fig{processes.pdf}
+\end{frame}
+
+\begin{frame}{$q\bar q\to t\bar tH$, training data}
+  \centering\fig{qq_tth_mup_mlp_MSE_SAMPLESIZEBIEN1e4EPOCHS_mse_FINAL_fits.pdf}
+\end{frame}
+
+\begin{frame}{$q\bar q\to t\bar tH$, compute}
+  \centering\fig{qq_tth_mup_mlp_MSE_ITERATIONSBIEN_MSE_FINAL_fits.pdf}
+\end{frame}
+
+\begin{frame}{$q\bar q\to t\bar tH$, network size}
+  \centering\fig{qq_tth_mup_mlp_MSE_PARAMETERS_MSE_FINAL_fits.pdf}
+\end{frame}
+
+\begin{frame}{$Z$ plus gluons}
+  \centering\two{SLOPE_COMPARISON_ITERATIONSBIEN_zg_MSE.pdf}{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_zg_MSE.pdf}
+\end{frame}
+
+\begin{frame}{Two photons plus gluons}
+  \centering\two{SLOPE_COMPARISON_ITERATIONSBIEN_aag_MSE.pdf}{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_aag_MSE.pdf}
+\end{frame}
+
+\begin{frame}{$W$ and $Z$ bosons plus gluons}
+  \centering\two{SLOPE_COMPARISON_ITERATIONSBIEN_wz_MSE.pdf}{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_wz_MSE.pdf}
+\end{frame}
+
+\begin{frame}{Degrees of freedom}
+  \centering\fig{dof.pdf}
+\end{frame}
+
+\begin{frame}{Exponents against final-state particles}
+  \centering\fig{alphas_combined_external_particles_reversed.pdf}
+\end{frame}
+
+%================================================================ backup
+\appendix
+
+\begin{frame}{Backup, $\mu$P learning rate transfer}
+  \centering\fig{qq_tth_mup_mlp_MSE_muP_TEST_MSE_FINAL_fits.pdf}
+\end{frame}
+
+\begin{frame}{Backup, intrinsic dimension}
+  \centering\two{qq_tth_mup_mlp_MSE_SAMPLESIZEBIEN1e4EPOCHS_FINAL_IDs.pdf}{qq_tth_mup_mlp_MSE_PARAMETERS_FINAL_IDs.pdf}
+\end{frame}
+
+\end{document}
