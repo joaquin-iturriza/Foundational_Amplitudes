@@ -279,6 +279,9 @@ def read():
         figures(z, cells, recs, srand, "_srchrand")
 
 
+SOFT_COL = {"ftLddgrandvbfix": "vermillion", "ftLddgsoftvbfix": "#000000", "ftLddgrand10kvbfix": "#999933"}   # step 34 v3: random 30k vs all 50k, y<0.05 vs the A100 parent, random 10.5k vs s_p=42 told apart in the region panels and the ranked arms
+
+
 def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
     """The fixed-lr figures (as sent 2026-12-04), or with SET = the searched arms and sfx "_srch" the D820 ones (the searched arms only)."""
     os.makedirs(SPECS, exist_ok=True)
@@ -374,12 +377,29 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
     if sfx in ("_srchhard", "_srchrand", "_srchsoft"):   # the long legend at the smallest font in every panel
         for sp in specs:
             sp["legend_pt"] = "min"
+            if sfx == "_srchsoft" and sp["kind"] == "metric" and "_region_" in sp["out"]:   # step 34 v3: legend inside the axes, two columns
+                # two columns of these names do not fit the fixed 2.4 in plot box (ps.legend drops to one), so nine rows: the data in the
+                # axes' band 0.14-0.46 (the process label below, the legend above), y from the data
+                ys = [r["y"] for r in sp["records"]]
+                T_ = np.log10(max(ys) / min(ys)) / 0.32
+                lo_ = np.log10(min(ys)) - 0.14 * T_
+                sp.update(ncol=2, legend="upper left", room=False, legend_pt="min", process_loc="lower right",
+                          ylim=[10 ** lo_, 10 ** (lo_ + T_)])
+                for a, c in SOFT_COL.items():
+                    sp["arms"][a] = dict(sp["arms"][a], color=c)
+                continue
             if sfx == "_srchsoft" and (sp["kind"] == "delta" or sp["out"].endswith("region_dR_g_d5")):   # nine arms: legend in its own box, y from the data
                 sp.pop("ylim", None)
                 sp.update(legend_cell=True, legend="upper left", room=False, process_loc="upper left" if sp["kind"] == "delta" else "lower right")
                 continue
             if sp["kind"] == "delta":   # room grew y below 0 and the label sat on the peak: y from 0, top 2.8x the peak, legend right above it, label left over the empty bins; nine arms (step 34) need 6.5x: at 3.6x the legend sat on the peak and the label under it
                 sp.update(room=False, legend="upper right", process_loc="upper left", ylim=[0, (2.8 if len(sp["records"]) <= 6 else 3.6 if len(sp["records"]) <= 7 else 6.5) * max(max(np.asarray(r["counts"]) / sum(r["counts"]) / np.diff(np.log10(r["edges"]))) for r in sp["records"])])
+    if sfx == "_srchsoft":   # step 34 v3: one point per arm at D_train = 10^2.5, the 3-seed median with [min, max]
+        c5 = {a: json.load(open(OUT))["cells"][f"{a}/d5"]["med_abs_ln"] for a in SET}
+        specs.append({"kind": "ranked", "out": os.path.join(FIG, "uuddg_srchsoft_d5_arms"), "process": LAB, "process_loc": "lower right",
+                      "xlabel": T.YLAB, "xscale": "log", "legend": "none", "height": 4.2,
+                      "arms": {a: dict(arms[a], color=SOFT_COL.get(a, arms[a]["color"])) for a in SET},
+                      "records": [{"arm": a, "x": m["median"], "xerr": [m["median"] - m["min"], m["max"] - m["median"]]} for a, m in c5.items()]})
     for s in specs:
         f = os.path.join(SPECS, os.path.basename(s["out"]) + ".json")
         json.dump(s, open(f, "w"), indent=0)

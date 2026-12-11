@@ -42,6 +42,8 @@ kind "stack": horizontal stacked bars, one bar per group (groups top to bottom, 
   (process_loc), the legend in panel legend_panel (default 0).
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
+kind "ranked": one point per arm (records {arm, x, xerr [below, above]}), arms best (smallest x) at the top, each named by its
+  label on the y axis (no legend); keys xlabel, xscale, xlim, height.
 kind "panels": one row of panels sharing y, records {panel, arm, x, y, yerr?, xerr?}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel, yscale, ylim, yticks, vlines, xtop {ticks, ticklabels, label} (sharey false)}], legend_spare, panel_loc,
   xlabel, ylabel, xscale, yscale; the legend in the first panel; sharey false gives each panel its own y range (and
   y label), legend_each true a legend in every panel naming its own arms; an arm with "step": true is a histogram
@@ -504,6 +506,24 @@ def box(ps, spec, recs):
 
 
 KINDS["box"] = box
+
+
+def ranked(ps, spec, recs):
+    fig, ax = ps.figure(**({"figsize": (ps.figsize(1, 1, "full")[0], spec["height"])} if spec.get("height") else {}))
+    rs = sorted(recs, key=lambda d: d["x"])
+    for i, d in enumerate(rs):
+        kw = _style(ps, spec["arms"][d["arm"]])
+        kw.update(linestyle="None", label=None)
+        ax.errorbar([d["x"]], [i], xerr=np.array(d["xerr"], float).reshape(2, 1), capsize=2, **kw)
+    ax.set_yticks(range(len(rs)))
+    ax.set_yticklabels([spec["arms"][d["arm"]]["label"] for d in rs])
+    ax.set_ylim(len(rs) - 0.5, -0.5)
+    ax.tick_params(axis="y", which="both", length=0)
+    _axes(ax, spec, "x")
+    return fig, ax, ax
+
+
+KINDS["ranked"] = ranked
 
 
 def stack(ps, spec, recs):
