@@ -70,12 +70,18 @@ def collect(res, reads):
         r = rank_corr(ev[CELLS[0]][0] - logF, np.log(amp))
         assert r > 0.99, f"{p}: npz events do not match the pool rows (rank corr {r:.3f})"
         P = mom[:, 0] + mom[:, 1]
+        # sqrt(s_hat) takes particles 0 and 1 as the incoming pair: checked per pool, both along the beam (pT ~ 0)
+        # and balancing the rest (p0 + p1 = sum of the others)
+        E = np.abs(P[:, 0]).max()
+        pt_in = float(np.abs(mom[:, :2, 1:3]).max() / E)
+        bal = float(np.abs(P - mom[:, 2:].sum(1)).max() / E)
+        assert pt_in < 1e-6 and bal < 1e-4, f"{p}: particles 0, 1 are not the incoming pair (pT/E {pt_in:.2g}, imbalance {bal:.2g})"
         shat = np.sqrt(np.maximum(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1), 0))
         e_d = np.linspace(-3, 3, 61)
         lm = np.log10(amp)
         e_l = np.linspace(*np.percentile(lm, [0.1, 99.9]), 41)
         e_s = np.linspace(shat.min(), shat.max(), 41)
-        rec = {"probe": p, "n": n, "delta": [], "lm2": [], "shat": []}
+        rec = {"probe": p, "n": n, "incoming_check": {"pT_over_E": pt_in, "imbalance_over_E": bal}, "delta": [], "lm2": [], "shat": []}
         for c in CELLS:
             t, q = ev[c]
             d = q - t
