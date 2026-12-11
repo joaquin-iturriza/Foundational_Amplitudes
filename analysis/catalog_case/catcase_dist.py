@@ -66,6 +66,7 @@ def collect(res, reads):
         rows = np.asarray(src[np.sort(prow)])[np.argsort(np.argsort(prow))] if len(prow) == n else np.asarray(src[:n])
         npart = (rows.shape[1] - 1) // 5
         mom, _, amp = split_pool(rows, npart)
+        amp = np.abs(amp)   # a signed one-loop pool (HD5): the scorer reads its magnitude
         r = rank_corr(ev[CELLS[0]][0] - logF, np.log(amp))
         assert r > 0.99, f"{p}: npz events do not match the pool rows (rank corr {r:.3f})"
         P = mom[:, 0] + mom[:, 1]
