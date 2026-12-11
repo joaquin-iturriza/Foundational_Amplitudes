@@ -90414,6 +90414,33 @@ entries:
       ~1 GPU-h; disk ~0.15 GB. Figures after: one CPU job (interp_read.py on CC), drawn at home.'
     sources: D629, D646, D834, D922, D924; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json (bar
       0.054)
+    fix_at: '2026-12-11T13:37:42+00:00'
+    fix: '(1) Outcome cannot change step 8 (common sense, outcome stated for yes and no). Under step 8''s passed rule (YES
+      only when catalog_v4 is clearly better on every extrapolation type), the one-loop type is already level before any floor:
+      C = -0.36 [-0.66, 0.35] (interp_read.json @9322e3fc1). For it to clear the floor, the floor''s upper edge would have
+      to fall below about -0.77 (-0.66 - 0.054 > F_hi + 0.054). Every floor measured so far is positive (+0.56 on the 18 probes;
+      step 3''s PP4 calibration log10 ~1.8). So the design''s ''step 8 YES'' branch cannot happen, and step 8 is NO whatever
+      C0'' gives. Fix: say this in the outcome. Make the job''s yes/no per type: for each tree type (more legs, hard regions,
+      new combinations, Daniel''s new processes) state beyond / within / below C0'', with the rule''s widened intervals, and
+      what each result changes in the D629 report to Joaquin (which types gain beyond pool conventions). Drop the step-8 YES
+      branch, or source a different aggregate. Withdraw the stale ''next 4'' (the PP4 version). It carries another rule (''every
+      tree type clears ... one loop level'') with no source. (2) Floor convention against one type (matched control, test
+      events drawn as the question asks). The control says the DT floor is ''on the same sampling convention as every type''s
+      probes''. That is false for the Daniel''s-new-processes type. Its probes are the DAN axis, axis_recipe DAN -> recipes/catalog_daniel_heldout.yaml,
+      Daniel''s 13 TeV default-sampled pp pools. A catalog-mixture floor (40-6000 GeV) does not calibrate that type. Fix,
+      either: (a) add a floor in his convention for that type. Read Daniel''s own test pools of the same 125 identical processes
+      (their dc_ entries in recipes/catalog_daniel_train_nob.yaml, n_test 1e4) as a second axis in the same four eval jobs,
+      after checking those test pools exist on CC (find_pool role test). (b) Or exclude that type from the DT floor with a
+      stated reason. (3) The readout path is not named. interp_read.py''s floor is hard-wired to recipes/catalog_v4_dan_identical.yaml
+      plus the seen-by-both probes of our axes (group_probes, ~lines 72-80), and the rule (~158-167) uses one floor for every
+      group. Fix: name the change. The floor probes come from recipes/catalog_v4_heldout_DT.yaml (and the 13 TeV floor of
+      (2) for Daniel''s new processes). The old 18-probe floor is kept beside as a second record. The selftest is updated.
+      Checked and fine: 139 identical / 14 variants / 125 kept, all b-free, all f_default 0.25 in catalog_v4_train.yaml, 0
+      overlap with DANID (recomputed with v4_heldout_overlap.mg_pdg). control_config drops only f_default/default_source,
+      and H1''s recipe has the same top-level mixture with no f_default. The default branch of axis_recipe maps DT to recipes/catalog_v4_heldout_DT.yaml,
+      and --allow-physics-mismatch covers non-DAN axes for Daniel parents (line 1073). The band is 0.054 from dan_on_v4_seed_spread.json.
+      Cost ~1 GPU-h. Searched results.tex (convention floor, DANID, dan_identical, seen by both, identical to a): nothing.
+      Plan step-8 rule: passed outcome at plan.yaml ~89904.'
   step_waits:
     '5': the design reviewer (third-attempt step-4 design, recorded 2026-12-11)
   handoff:
