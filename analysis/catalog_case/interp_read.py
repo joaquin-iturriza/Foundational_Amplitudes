@@ -86,8 +86,9 @@ def boot_median(x, rng, n=NBOOT):
     return np.percentile(np.median(x[i], axis=1), [2.5, 97.5])
 
 
-def analyse(reads, groups, rng):
+def analyse(reads, groups, rng, spreads=None):
     """reads {cell: {seed: {probe: (t, q)}}} -> (result dict with per-probe m, group-median records)."""
+    spreads = spreads or json.load(open(f"{HERE}/data/dan_on_v4_seed_spread.json"))
     m = {c: {s: {p: float(np.median(np.abs(q - t))) for p, (t, q) in r.items()} for s, r in reads[c].items()}
          for c in reads}
     res, recs = {"groups": {}, "per_probe": {}}, []
@@ -120,11 +121,38 @@ def analyse(reads, groups, rng):
             lo, hi = boot_median(per, rng)
             Ds = [float(np.median([np.log10(m[pid][s][p]) - np.log10(m[qn][s][p]) for p in pr])) for s in SEEDS]
             spread = float(np.std(Ds, ddof=1)) if len(Ds) > 1 else None   # one seed: no spread yet
-            v = ("same" if lo <= 0 <= hi else "interval excludes 0; seed spread not yet measured" if spread is None
-                 else "differ" if abs(D) > spread else f"not resolved at {len(Ds)} seeds")
+            if spread is None:   # one pretraining per cell (D922): the interval widened by the measured seed spread
+                w = band(k, spreads)
+                v = "differ" if (lo - w > 0 or hi + w < 0) else "level"
+            else:
+                w = None
+                v = ("same" if lo <= 0 <= hi else "differ" if abs(D) > spread else f"not resolved at {len(Ds)} seeds")
             res["groups"][k][cat + "_D"] = {"n": len(pr), "D": D, "ci95": [float(lo), float(hi)],
-                                           "D_per_seed": Ds, "seed_spread": spread, "verdict": v}
+                                           "D_per_seed": Ds, "seed_spread": spread, "band": w, "verdict": v}
+        # step 8's rule (feeds D629): Daniel's catalogue against ours at each embedding, on the probes both
+        # trainings' groups hold; C = median over probes of log10(m_Daniel / m_ours), > 0 where ours is better
+        for emb in ("qn", "pid"):
+            a, b = "v4_" + emb, "dan_" + emb
+            S = sorted(set(reads.get(a, {})) & set(reads.get(b, {})))
+            pr = [p for p in groups["v4"][k] if p in groups["dan"][k] and all(p in m[c][s] for c in (a, b) for s in S)]
+            if not pr or not S:
+                res["groups"][k]["cat_" + emb] = {"n": 0}
+                continue
+            per = np.array([np.mean([np.log10(m[b][s][p]) - np.log10(m[a][s][p]) for s in S]) for p in pr])
+            lo, hi = boot_median(per, rng)
+            w = band(k, spreads)
+            res["groups"][k]["cat_" + emb] = {
+                "n": len(pr), "C": float(np.median(per)), "ci95": [float(lo), float(hi)], "band": w,
+                "verdict": "ours better" if lo - w > 0 else "ours worse" if hi + w < 0 else "level"}
     return res, recs
+
+
+def band(k, spreads):
+    """The seed spread of a group (design 2026-12-09): the largest of its axes' measured spreads of the catalog_v4
+    seed pair (data/dan_on_v4_seed_spread.json), the bar where no axis of the group has one."""
+    ax = [a for g, _, axes in GROUPS if g == k for a in (axes or [])]
+    v = [spreads["v4"]["axes"][a]["spread"] for a in ax if a in spreads["v4"]["axes"]]
+    return float(max(v)) if v else float(spreads["bar"])
 
 
 YL = r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
@@ -179,6 +207,17 @@ def draw(per_probe, figs):
                "panels": [{"label": lab[k]} for k in ks], "point": {"label": "one process", "color": "blue", "ms": 3, "alpha": 0.6},
                "diag_label": "$y=x$", "xscale": "log", "yscale": "log", "xlabel": QX, "ylabel": QY,
                "legend": "lower right"})
+    for emb, name in (("qn", "QN"), ("pid", "PDG")):   # step 8: Daniel's catalogue against ours, probes both groups hold
+        a, b = "v4_" + emb, "dan_" + emb
+        ks = [k for k in order if a in per_probe[k] and b in per_probe[k]]
+        r = [{"panel": i, "x": per_probe[k][a][p], "y": per_probe[k][b][p]} for i, k in enumerate(ks)
+             for p in per_probe[k][a] if p in per_probe[k][b]]
+        if not r:
+            continue
+        pdraw({"kind": "diag", "out": f"{figs}/catalog_scatter_{emb}", "records": r, "arms": {},
+               "panels": [{"label": lab[k]} for k in ks], "point": {"label": "one process", "color": "blue", "ms": 3, "alpha": 0.6},
+               "diag_label": "$y=x$", "xscale": "log", "yscale": "log",
+               "xlabel": YL[:-1] + r"_{\rm ours}$", "ylabel": YL[:-1] + r"_{\rm Daniel}$", "legend": "lower right"})
 
 
 def selftest():
@@ -203,6 +242,12 @@ def selftest():
         assert abs(g["interp"][cat + "_D"]["D"] - np.log10(2)) < 0.05
         assert g["legs"][cat + "_D"]["verdict"] in ("same", "not resolved at 3 seeds"), g["legs"][cat + "_D"]
     assert len(recs) == len(GROUPS) * len(CELLS)
+    one = {c: {42: reads[c][42]} for c in CELLS}   # one pretraining per cell (D922): verdicts on the widened interval
+    g = analyse(one, groups, rng)[0]["groups"]
+    for cat in TRAIN:
+        assert g["interp"][cat + "_D"]["verdict"] == "differ", g["interp"][cat + "_D"]
+        assert g["legs"][cat + "_D"]["verdict"] == "level", g["legs"][cat + "_D"]
+    assert all(g[k]["cat_" + e]["verdict"] == "level" for k, _, _ in GROUPS for e in ("qn", "pid") if k != "interp")
     print("selftest ok")
 
 
@@ -248,7 +293,12 @@ def main():
             r = res["groups"][k][cat + "_D"]
             if r.get("n"):
                 print(f"{lab:24s} {cat:4s} n={r['n']:3d} D={r['D']:+.3f} [{r['ci95'][0]:+.3f},{r['ci95'][1]:+.3f}]"
-                      f" seed spread {r['seed_spread']}: {r['verdict']}")
+                      f" seed spread {r['seed_spread']} band {r.get('band')}: {r['verdict']}")
+        for e in ("qn", "pid"):
+            r = res["groups"][k]["cat_" + e]
+            if r.get("n"):
+                print(f"{lab:24s} Daniel/ours {e:3s} n={r['n']:3d} C={r['C']:+.3f} [{r['ci95'][0]:+.3f},{r['ci95'][1]:+.3f}]"
+                      f" band {r['band']:.3f}: {r['verdict']}")
 
 
 if __name__ == "__main__":
