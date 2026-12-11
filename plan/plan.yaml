@@ -90334,6 +90334,25 @@ entries:
       ~0.15 GB. Figures after: one CPU job (interp_read.py on CC), drawn at home.'
     sources: D629, D646, D834, D922, D924; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json (bar
       0.054)
+    fix_at: '2026-12-11T13:32:49+00:00'
+    fix: 'Re-check of the 13:31 design (DT floor). Most of it now holds. The floor is on catalog_v4 entries both trainings
+      trained, read on their own test pools, with the same read route (catcase_read, mode eval, V3_AXES=DT; the default axis_recipe
+      branch maps it). PP4/HD4 are dropped, and C0'' (the new floor) decides, with the old 18-probe floor shown beside. Two
+      things still fail. (1) Check 16, sampling: the design says the DT pools have the types'' sampling (mixture, 40-6000
+      GeV), but every mixture entry of recipes/catalog_v4_train.yaml (912 of 912) carries f_default: 0.25 with a default_source
+      dsh_ pool. So 25% of each role, test included, is MadEvent default-sampled events at fixed collider energies, the sampling
+      of Daniel''s own pools. The type probes (catalog_v4_heldout_H1/H2/H7E.yaml) have no f_default. The floor would again
+      partly read Daniel''s home distribution, the mismatch of the last FIX diluted to a quarter. Fix: write the DT entries
+      without f_default/default_source (the pure catalog-mixture base pool''s test split, as the held-out axes are read) and
+      state it. Or state why the 25% share belongs in the floor. Note: the old 18-probe floor''s DANID entries carry the share
+      too (catalog_v4_dan_identical.yaml, 9 f_default), so it differs from C0'' in this as well; say so where the two floors
+      are compared. (2) Floor set as recorded: the recorded 139 include 14 non-identical physics entries: top-mass variants
+      __mt50/300/600, alpha_s variants __as090/__as150, the Z'' entry v4_zp_uux_mumu. The owner has already found this and
+      plans 125 base SM entries (no ''__'' variant, no zp_). The recorded design must carry it, with the count the generator
+      writes. Otherwise unchanged from the last check and holding. The floor quantity moves: present C0 +0.56 [-0.13,1.43]
+      on 18 probes, step-3 seen-by-both PP4 0.71 vs 0.011. Band 0.054 (dan_on_v4_seed_spread.json), one pretraining per cell
+      (D922). Test pools on CC: 139 of 139 per the owner''s find_pool check (I did not check it). Searched docs/results.tex
+      (convention floor, seen by both, calibration, PP4, default-sampled, f_default), plan evidence and dead ends, D629/D646/D922.'
   step_waits:
     '4': a fresh owner (this owner closed at the context limit; hand-off 2026-12-11)
   handoff:
