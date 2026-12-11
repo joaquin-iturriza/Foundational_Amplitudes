@@ -90016,6 +90016,17 @@ entries:
       (2026-12-11). Figures after: one CPU job.'
     sources: D629, D646, D834, D364, D846, D887, D922, D924; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json
       (bar 0.054)
+    passed_at: '2026-12-11T03:14:52+00:00'
+    reviewer: 'Re-check after two FIX rounds @f546843e6: convention floor is DANID 9 + the 12 axis probes seen by both trainings
+      (21, computed from embed_reach.json; selftest asserts every floor probe seen by both, passes locally); catcase_read
+      sets XDAN for a parent of Daniel''s recipe so --allow-physics-mismatch goes on every axis (DAN keeps its own), XDAN''s
+      other uses (NOB filter, EVAL_SMOKE guard) harmless; reads'' logs checked for refusals before interp_read. Catalogue
+      comparison only on probes of the same class (hard 16, loop 6, others apart); step 8 at quantum numbers, mixed = NO;
+      step 11 mapped to D364. Measure moves: relabels QN 0.835 vs PDG ids 0.933, D +0.17 [0.097, 0.244] (interp_read.json);
+      step 3 catalogue gaps ~1 in log10 (H1 1.39 vs 0.113) against the 0.054 bar and per-axis spreads 0.038-0.099 (dan_on_v4_seed_spread.json);
+      one seed per D922. HETEROSC; 4 eval jobs on CC, 1.5 h target, 4 h limit, ~6 GPU-h under D924; disk 0.6 GB vs 87.9 GB
+      free. Searched: results.tex catcase, catalog_case, Daniel''s catalog, pretrained on Daniel, dan_on_v4, existing_cross,
+      interp_read, large width, lgatr_slim_large, seen by both; plan findings; site decisions.'
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
