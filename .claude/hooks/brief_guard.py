@@ -212,6 +212,16 @@ def seq_check(text):
             "reads>\"` (in a message: a line `Order: part i waits on part j; reads: <output>`)" % t[max(0, m.start() - 25):m.end() + 25].strip()]
 
 
+TALK = re.compile(r"\b(?:talks?|decks?|slides?|presentations?)\b", re.I)
+
+
+def talk_check(text):
+    """Note (2026-12-11): a talk brief sent to the weekly-deck style, never to his real talks; he rejected the deck."""
+    if TALK.search(text) and "previous_presentations" not in text:
+        return ["a talk brief names his own talks in /home/joaquin/previous_presentations/ as the model"]
+    return []
+
+
 def note(bad):
     """Judgments about wording reach the main session as context, never as a refusal (CLAUDE.md, 2026-12-04)."""
     if bad:
@@ -248,7 +258,7 @@ def main():
         # the main session's messages to its agents (an agent's own messages go up, not out to work)
         if inp.get("agent_id") or ti.get("to") == "main":
             return 0
-        return note(words_check(ti.get("message") or "") + seq_check(ti.get("message") or "") + big_owner(ti.get("to")))
+        return note(words_check(ti.get("message") or "") + talk_check(ti.get("message") or "") + seq_check(ti.get("message") or "") + big_owner(ti.get("to")))
     bad_model = model_mismatch(ti)
     if bad_model:
         sys.stderr.write(bad_model)
@@ -264,7 +274,7 @@ def main():
         return mech_check(prompt)
     if block_re(b).search(norm(prompt)) and not inp.get("agent_id"):
         tt = task_text(ti, prompt)
-        note(words_check(tt, brief=True) + seq_check(tt))     # wording is a note, never a refusal (2026-12-04)
+        note(words_check(tt, brief=True) + seq_check(tt) + talk_check(tt))     # wording is a note, never a refusal (2026-12-04)
     if not block_re(b).search(norm(prompt)):
         sys.stderr.write("brief_guard: this brief lacks the rules block of plan/step_prompt.txt (CLAUDE.md: a brief to "
                          "an agent starts from it). Build it with `python3 tools/plan.py brief <entry> --add "
