@@ -90419,6 +90419,7 @@ entries:
       0.054)
   step_waits:
     '4': a fresh owner (this owner closed at the context limit; hand-off 2026-12-11)
+    '5': the design reviewer (third-attempt step-4 design, recorded 2026-12-11)
   handoff:
     state: '2026-12-05 ~17:15 (owner afedac6cf12512c3f, closing near the context limit). Step 11 (D834): catalog_v4 seed-42
       part complete for both embeddings (reads FA-jeanzay-99dbad58 QN, FA-jeanzay-8bfd7298 pID, HD5 re-reads FA-jeanzay-ec2fb3fb
@@ -90605,6 +90606,7 @@ entries:
     '11': '2026-12-11T05:24:33+00:00'
     '12': '2026-12-06T03:58:59+00:00'
     '4': '2026-12-11T06:09:10+00:00'
+    '5': '2026-12-11T13:35:51+00:00'
   brief_quotes:
   - text: The full priority is the storyline in the draft
     said_at: 2026-12-04T13:40
