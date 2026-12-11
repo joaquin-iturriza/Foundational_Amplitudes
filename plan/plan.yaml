@@ -102635,3 +102635,31 @@ entries:
     state: working
     since: '2026-12-11T13:15:53+00:00'
     state_at: '2026-12-11T13:15:53+00:00'
+  setup:
+    lines:
+    - text: 'no runs: a slide deck from existing figures'
+      src: backups/talk_requests/2026-12-11_students_talk.txt:1-25
+      cited: Okay, slight change of pace for a second.  I need to prepare a 15 minutes presentation about the scaling laws,
+        and if there is time some of the results here as well. We have many examples of different talk that I gave, with different
+        levels of detail. This time the talk is relatively informal and aimed to students and phd students from other fields
+        of physics, so not people necessarily familiar with QFT, ML, and so on. So instead of dumping results and technical
+        details about how those results were gotten, I believe it's much more important to take the time and explain what's
+        going on.  I'd probably start with a very basic ML introduction, what is a neural network, activation functions, training,
+        etc. That then the job becomess getting the correct hyperparameters (and we don't mention anything else about that,
+        muP goes to the backups for now).  Then a very very simple explanation of what scattering amplitudes are, why they
+        get expensive to calculate, that interpolation is a very poor solution, and that NNs fix most problems with them.  Then
+        a mention about uncertainties, how we get het loss, how to show if the uncertainties are calibrated  The slide about
+        symmetries in ML, that we want to go from the four momenta as inputs to getting an amplitude at the other side. We
+        can use the symmetries by only passing the invariants, or by encoding the symmetries themselves in the network by
+        making every network operation commute with a lorentz transform, so then the entire network commutes and two events
+        connected by a lorentz transform give the same output.  Slide explaining side by side very briefly what LLoCa and
+        LGATr do. Very simple, for lloca that we learn the frames, and so then in the local frame we can freely apply transformations,
+        put particles in common frame to apply attention, for lgatr we don't mix inappropriately different geometric objects,
+        replace scalar product in attention by lorentz product  Scaling laws introduction, show one of my plots, and the typical
+        ones from other fields  Setup slide showing the processes  Results with the scalings for D C and N for tth  Plots
+        where we show the scalings for each family of processes  Plot of exponents vs number of final particles, count degrees
+        of freedom in a 2 to N particle collision mention about the theoretical estimation of intrinsic dimensionality and
+        exponents (ID measurement goes to backups)  Do that for now, let's see how much that is already and if we have time
+        to mention a bit about going up to foundation models
+      at: '2026-12-11T13:16:23+00:00'
+      by: ad527649172a972ee
