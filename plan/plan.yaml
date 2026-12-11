@@ -90157,6 +90157,49 @@ entries:
       after: one CPU job (interp_read.py on CC), drawn at home.'
     sources: D629, D646, D834, D922, D924; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json (bar
       0.054)
+  - at: '2026-12-11T13:27:09+00:00'
+    question: 'Step 4 (D629, tighter convention floor): with the floor C0 = median over probes of log10(m_Daniel/m_ours) measured
+      on many more processes both trainings saw, does any extrapolation type''s catalogue difference C clear the floor under
+      the passed rule? The present floor (18 b-free probes: DANID 9 + H5/HD5/H7E/H7c 12 seen by both, minus 3 b-processes)
+      is +0.56 [-0.13, 1.43] at quantum numbers; its 1.56-wide interval is what no type clears, so step 8''s NO rests on the
+      floor''s width, not on the types. Four eval-only re-reads (REREAD) of the four finished large-width pretrainings FA-ccin2p3-a74f53c1
+      (catalog_v4 quantum numbers), -7f8f1b0d (catalog_v4 PDG ids), -ad538b04 (Daniel''s quantum numbers), -140fbec9 (Daniel''s
+      PDG ids), sigma-stage models, on the b-free probes of PP4 and HD4 that both trainings saw (embed_reach.json: PP4 126,
+      HD4 7, before the b filter), test split, 1e4 events per probe, the same read job (scripts/job_catalog_v3_short.sh, a
+      catcase_floor case = catcase_read with CROSS=(PP4 HD4) and NOB=1, Daniel parents with --allow-physics-mismatch as in
+      catcase_read).'
+    prior: 'Passed readout design of 2026-12-11 03:14 and its reads FA-ccin2p3-7785dc45/-10399e60/-69df8989/-cde3dbcd (interp_read.json
+      @9322e3fc1): C0 at quantum numbers +0.56 [-0.13,1.43] (n 18), PDG ids +0.44 [-0.21,1.26]; C per type QN: Daniel''s new
+      +0.44 [0.06,0.60], more legs +0.82 [0.76,0.88], one loop -0.36 [-0.66,0.35], hard +1.12 [0.69,1.18], new combinations
+      +1.09 [0.86,1.29]; C-C0 +0.26..+0.57 on three types, none beyond the floor. Step 3 calibration (dan_on_v4.json, finding
+      2026-11-30, LLoCa parents): on processes Daniel''s training holds, PP4 0.71 vs 0.011 (log10 ratio ~1.8), H1 0.87 vs
+      0.077: the convention gap at small width was larger than the present C0. Searched docs/results.tex (convention floor,
+      catcase, catalog_case, PP4): no catalog_case result; plan show catalog_case findings; site decisions (D629, D922, D924).'
+    measure: 'Per probe m = med|log(|M|^2_pred/|M|^2_true)| zero shot (interp_read.py). Floor C0'' = median over the enlarged
+      floor set (the present 18 plus the b-free PP4/HD4 probes seen by both, each probe kept only where all four reads hold
+      it) of log10(m_Daniel/m_ours), paired probe-bootstrap 95% interval, at quantum numbers (decision) and PDG ids (beside);
+      per type C - C0'' and the passed rule recomputed. Also C0 on the PP4/HD4 part alone beside the old 18, to show whether
+      the two floors agree. Figure: the catalogue scatter of the floor probes (m_Daniel against m_ours, y=x), quantum numbers
+      and PDG ids.'
+    check: 'The floor moves with the catalogue on existing data: step 3''s PP4 calibration 0.71 vs 0.011 (log10 1.8) and the
+      present 18-probe floor +0.56 (dan_on_v4.json, interp_read.json). The width: with 18 probes the interval is 1.56; the
+      enlarged set (~130) is expected to shrink it roughly by sqrt(18/130) ~ 0.37 (estimate, assumes the per-probe spread
+      stays).'
+    fixed: The four runs as trained (no retraining), their sigma-stage models; read job and settings of the passed readout
+      (test split, 1e4 events per probe, b-free D646, --allow-physics-mismatch for Daniel parents); the type groups and their
+      C as read (no re-read of the axes); the passed rule (widened intervals not overlapping).
+    control: Each probe read by all four pretrainings; catalogue against catalogue at each embedding on identical probes;
+      the enlarged floor against the present 18-probe floor.
+    seeds: 42, one pretraining per cell (D922); seed band from the measured seed spread (bar 0.054).
+    outcome: 'YES for a type (beyond the floor): C - C0'' > 0 with intervals widened by the band not overlapping; step 8 YES
+      (switch worth it, D629) only when all five types are beyond the floor; otherwise NO naming each type''s state. If C0''
+      is larger than the present C0 (as step 3''s PP4 calibration suggests), the NO stands on a tighter floor; if C0'' is
+      small and tight, the three types now at C-C0 +0.26..+0.57 may clear it. Runs: 4 eval jobs, CC by site pick, wall target
+      0.25 h each (the last reads, FA-ccin2p3-7785dc45, read 877 probe lines in 0.24 h by its V3_WALL estimate, 0.4 s per
+      probe plus 1.5 min start; ~140 probes here ~0.1 h; the log''s 06:24-06:38 load alone was 14 min), --time 01:00:00, ~1
+      GPU-h; disk ~0.15 GB. Figures after: one CPU job (interp_read.py on CC), drawn at home.'
+    sources: D629, D646, D834, D922, D924; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json (bar
+      0.054)
   step_waits:
     '4': a fresh owner (this owner closed at the context limit; hand-off 2026-12-11)
   handoff:
