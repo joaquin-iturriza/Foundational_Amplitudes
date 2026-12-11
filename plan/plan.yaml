@@ -86224,9 +86224,6 @@ entries:
   - D887
   - D927
   next:
-    4: 'Tighter convention floor for step 8: the floor C0 on 18 probes (+0.56 [-0.13,1.43]) is what no extrapolation type
-      clears; read the 126 PP4 probes both trainings saw (embed_reach.json; EE4 0, HD4 7) with the four large-width pretrainings
-      (catcase_read with PP4 added to CROSS), recompute C - C0 under the passed rule; design and review first'
     5: 'Step-4 floor, third attempt: DT = the 125 base SM b-free catalog_v4 training entries identical to a process of Daniel''s
       training, written WITHOUT f_default/default_source (the plain catalog-mixture pool''s test split, mix_compose.control_config:
       the same entry without the default share), read by catcase_read mode eval V3_AXES=DT on the four large-width pretrainings;
@@ -90418,7 +90415,6 @@ entries:
     sources: D629, D646, D834, D922, D924; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json (bar
       0.054)
   step_waits:
-    '4': a fresh owner (this owner closed at the context limit; hand-off 2026-12-11)
     '5': the design reviewer (third-attempt step-4 design, recorded 2026-12-11)
   handoff:
     state: '2026-12-05 ~17:15 (owner afedac6cf12512c3f, closing near the context limit). Step 11 (D834): catalog_v4 seed-42
@@ -90926,12 +90922,6 @@ entries:
     clause: catalog_case
     done: 2d2d53535
   step_why:
-    4:
-      feeds: 'D629: whether catalog_v4''s gain over Daniel''s catalogue on the extrapolation types exceeds what pool conventions
-        alone give'
-      if:
-      - 'every tree type clears the tighter floor: report to Joaquin as the D629 answer, one loop level'
-      - 'no type clears it: the gain on our axes is within pool conventions; report NO'
     5:
       feeds: 'D629: is catalog_v4 clearly better than Daniel''s catalogue beyond the pool-convention floor on every extrapolation
         type (switch worth it)'
