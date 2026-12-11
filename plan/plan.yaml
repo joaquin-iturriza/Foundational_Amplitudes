@@ -76804,9 +76804,9 @@ entries:
     - 32
   owner:
     agent: afe81b64abb510416
-    state: working
+    state: stopped
     since: '2026-12-11T05:07:00+00:00'
-    state_at: '2026-12-11T05:41:43.079000+00:00'
+    state_at: '2026-12-11T05:55:48.215000+00:00'
     context: 249445
     context_at: '2026-12-11T05:53:25+00:00'
   designs:
