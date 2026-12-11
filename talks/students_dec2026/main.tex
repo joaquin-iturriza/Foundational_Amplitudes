@@ -14,6 +14,7 @@
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{positioning,fit,backgrounds,calc}
@@ -59,8 +60,13 @@
     {\Large\bfseries\color{navy} Leyes de escala para modelos sustitutos de amplitudes}\\[1.4em]
     {\large Joaqu\'in Iturriza Ramirez}\\[0.4em]
     {\footnotesize con Anja Butter, Bertrand Laforge, V\'ictor Bres\'o Pla y Henning Bahl}\\[0.3em]
-    {\footnotesize LPNHE, Sorbonne Universit\'e / CNRS-IN2P3}\\[1.0em]
-    {\footnotesize\color{gray} arXiv:2601.13308}
+    {\footnotesize LPNHE, Sorbonne Universit\'e / CNRS-IN2P3}\\[0.8em]
+    {\footnotesize\color{gray} arXiv:2601.13308}\\[1.6em]
+    \includegraphics[height=0.09\textheight]{p1-004.png}\hspace{1.2em}%
+    \includegraphics[height=0.09\textheight]{p1-005.png}\hspace{1.2em}%
+    \includegraphics[height=0.09\textheight]{p1-000.png}\hspace{1.2em}%
+    \includegraphics[height=0.09\textheight]{p1-006.png}\hspace{1.2em}%
+    \includegraphics[height=0.11\textheight]{p1-002.png}
   \end{center}
   \vfill
 \end{frame}
@@ -71,88 +77,105 @@
     \begin{column}{0.5\textwidth}
       \footnotesize
       \begin{itemize}
-        \item \textbf{Red neuronal:} capas de neuronas; cada neurona hace una suma pesada de sus entradas,
+        \item \textbf{Red neuronal:} capas de neuronas. Cada neurona hace una suma pesada de sus entradas $x_j$ con pesos $w_j$ y bias $b$, y le aplica una \textbf{función de activación} $\phi$:
           \[ h = \phi\Big(\sum_j w_j x_j + b\Big) \]
-        \item \textbf{Función de activación} $\phi$: la no linealidad que le permite a la red aproximar cualquier función.
-        \item \textbf{Entrenamiento:} se mide el error con una loss y se ajustan los pesos $w,b$ por descenso por gradiente.
+        \item \textbf{Entrenamiento:} se mide el error con una función costo (loss), se calcula el gradiente respecto a $w$ y $b$ y hacemos gradient descent,
+          \[ w \to w - \eta\,\frac{\partial \mathcal{L}}{\partial w}, \qquad b \to b - \eta\,\frac{\partial \mathcal{L}}{\partial b} . \]
+        \item Learning rate $\eta$, batch size, regularización, etc.\ son \textbf{hiperparámetros} a tunear.
       \end{itemize}
     \end{column}
     \begin{column}{0.5\textwidth}
       \centering
-      \begin{tikzpicture}[scale=0.62, every node/.style={circle,draw=navy,thick,minimum size=6mm,inner sep=0}]
-        \foreach \i/\y in {1/1,2/2,3/3} \node (i\i) at (0,\y) {};
-        \foreach \i/\y in {1/0.5,2/1.5,3/2.5,4/3.5} \node (h\i) at (2,\y) {};
-        \foreach \i/\y in {1/1.5,2/2.5} \node (o\i) at (4,\y) {};
-        \foreach \a in {1,2,3}\foreach \b in {1,2,3,4} \draw[gray!50] (i\a)--(h\b);
-        \foreach \a in {1,2,3,4}\foreach \b in {1,2} \draw[gray!50] (h\a)--(o\b);
-        \node[draw=none] at (0,4.4) {\scriptsize entrada};
-        \node[draw=none] at (2,4.4) {\scriptsize capa oculta};
-        \node[draw=none] at (4,4.4) {\scriptsize salida};
-      \end{tikzpicture}\\[0.4em]
-      \includegraphics[height=0.25\textheight,keepaspectratio]{activations.pdf}
+      \begin{tikzpicture}[>=latex,scale=0.9,
+          nd/.style={circle,draw=navy,thick,minimum size=7mm,inner sep=0}]
+        \foreach \j/\y in {1/2.4,2/1.2,3/0} \node[nd] (x\j) at (0,\y) {$x_{\j}$};
+        \node[nd,minimum size=11mm] (h) at (3,1.2) {$\phi$};
+        \draw[->,gray] (x1) -- node[above,sloped,black] {\scriptsize $w_1$} (h);
+        \draw[->,gray] (x2) -- node[above,black] {\scriptsize $w_2$} (h);
+        \draw[->,gray] (x3) -- node[below,sloped,black] {\scriptsize $w_3$} (h);
+        \node (b) at (3,2.6) {\scriptsize $b$}; \draw[->,gray] (b) -- (h);
+        \node (out) at (5,1.2) {$h$}; \draw[->,thick] (h) -- (out);
+      \end{tikzpicture}\\[0.6em]
+      \includegraphics[height=0.33\textheight,keepaspectratio]{activations.pdf}
     \end{column}
   \end{columns}
-  \takeaway{El trabajo pasa a ser encontrar los hiperparámetros correctos.}
 \end{frame}
 
 %---------------------------------------------------------------- 2. AMPLITUDES
 \begin{frame}{Amplitudes de scattering}
   \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
+    \begin{column}{0.45\textwidth}
       \footnotesize
       \begin{itemize}
         \item Chocan partículas y salen partículas: la amplitud \Amp{} da la probabilidad de cada resultado.
-        \item Son caras de calcular: el número de diagramas de Feynman crece muy rápido con la cantidad de partículas ($gg\to n\,g$: 4, 25, 220, 2485, 34300 para $n=2,\dots,6$).
+        \item Son caras de calcular:
+          \begin{itemize}
+            \item el número de diagramas de Feynman crece muy rápido con la cantidad de partículas ($gg\to n\,g$: 4, 25, 220, 2485, 34300 para $n=2,\dots,6$);
+            \item a más loops también se vuelven mucho más caras.
+          \end{itemize}
         \item Interpolar es una mala solución.
         \item Las redes neuronales arreglan la mayoría de esos problemas.
       \end{itemize}
     \end{column}
-    \begin{column}{0.5\textwidth}
+    \begin{column}{0.55\textwidth}
       \centering
-      \includegraphics[height=0.62\textheight,width=\linewidth,keepaspectratio]{p3-000.png}
+      \includegraphics[height=0.78\textheight,width=\linewidth,keepaspectratio]{p3-000.png}
     \end{column}
   \end{columns}
 \end{frame}
 
-%---------------------------------------------------------------- 3. UNCERTAINTIES
-\begin{frame}{Incertezas}
+%---------------------------------------------------------------- 3. LOSS & UNCERTAINTIES
+\begin{frame}{Loss e incertezas}
   \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.52\textwidth}
       \footnotesize
       \begin{itemize}
-        \item La red predice la amplitud $\bar A$ y su incerteza $\sigma$, minimizando la loss heterocedástica:
-      \end{itemize}
-      \[ \mathcal{L}_{\rm het} = \left\langle \frac{(A_{\rm true}-\bar A)^2}{2\sigma^2} + \log\sigma \right\rangle \]
-      \begin{itemize}
-        \item Si están bien calibradas, el pull $t=(\bar A-A_{\rm true})/\sigma$ sigue una $\mathcal{N}(0,1)$.
+        \item Asumimos que la probabilidad de que la amplitud valga $A$ en el punto $x$ es una gaussiana, con media $\bar A(x)$ e incerteza $\sigma(x)$ que predice la red:
+          \[ p(A|x) = \frac{1}{\sqrt{2\pi}\,\sigma(x)}\exp\!\left(-\frac{(A-\bar A(x))^2}{2\sigma^2(x)}\right) \]
+        \item Maximizar la likelihood $=$ minimizar $-\log p$ sobre los datos:
+          \[ \mathcal{L}_{\rm het} = \left\langle \frac{(A_{\rm true}-\bar A)^2}{2\sigma^2} + \log\sigma \right\rangle \]
+        \item Si ignoramos la incerteza ($\sigma$ constante) queda la MSE, $\mathcal{L}_{\rm MSE}=\langle (A_{\rm true}-\bar A)^2\rangle$.
+        \item Si las incertezas están bien calibradas, el pull $t=(\bar A-A_{\rm true})/\sigma$ sigue una $\mathcal{N}(0,1)$.
       \end{itemize}
     \end{column}
-    \begin{column}{0.52\textwidth}
+    \begin{column}{0.48\textwidth}
       \centering
-      \includegraphics[height=0.62\textheight,width=\linewidth,keepaspectratio]{pull_plot_sampl_nomargin.pdf}
+      \includegraphics[height=0.75\textheight,width=\linewidth,keepaspectratio]{pull_plot_sampl_nomargin.pdf}
     \end{column}
   \end{columns}
 \end{frame}
 
 %---------------------------------------------------------------- 4. SYMMETRIES
 \begin{frame}{Simetrías en machine learning}
-  \footnotesize
-  \centering
-  \begin{tikzpicture}[>=latex, box/.style={draw=navy,thick,rounded corners=3pt,minimum height=8mm,align=center,inner sep=4pt}]
-    \node (p) {cuadrimomentos $p_1,\dots,p_n$};
-    \node[box,right=1.2cm of p] (nn) {red neuronal};
-    \node[right=1.2cm of nn] (a) {amplitud \Amp{}};
-    \draw[->,thick] (p)--(nn); \draw[->,thick] (nn)--(a);
-  \end{tikzpicture}
-  \vskip1.2em
   \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \textbf{\textcolor{navy}{Opción 1:}} pasarle a la red solo los \textbf{invariantes} $p_i\cdot p_j$.
+    \begin{column}{0.6\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item Queremos ir de los cuadrimomentos $p_1,\dots,p_n$ a la amplitud \Amp{}, que es invariante de Lorentz.
+        \item La red gasta recursos en aprender la estructura de los datos: si se la damos, aprende mucho mejor (ejemplo a la derecha).
+        \item \textbf{Invariantes:} le pasamos a la red solo
+          \[ p_i\cdot p_j = E_iE_j - \vec p_i\cdot\vec p_j , \]
+          que no cambian bajo una transformación de Lorentz.
+        \item \textbf{Equivarianza:} cada operación de la red conmuta con una transformación de Lorentz $\Lambda$, entonces toda la red conmuta y dos eventos conectados por $\Lambda$ dan la misma salida:
+      \end{itemize}
+      \centering
+      \begin{tikzpicture}[>=latex]
+        \node (p) at (0,1.3) {$p$};
+        \node (lp) at (0,0) {$\Lambda p$};
+        \node (a) at (3,1.3) {$\mathcal{N}(p)$};
+        \node (la) at (3,0) {$\mathcal{N}(\Lambda p)=\Lambda\,\mathcal{N}(p)$};
+        \draw[->,thick] (p) -- node[above] {\scriptsize red $\mathcal{N}$} (a);
+        \draw[->,thick] (lp) -- node[below] {\scriptsize red $\mathcal{N}$} (la);
+        \draw[->,thick,dashed] (p) -- node[left] {\scriptsize $\Lambda$} (lp);
+        \draw[->,thick,dashed] (a) -- node[right] {\scriptsize $\Lambda$} (la);
+      \end{tikzpicture}
     \end{column}
-    \begin{column}{0.52\textwidth}
-      \textbf{\textcolor{navy}{Opción 2:}} meter la simetría en la red: \textbf{cada operación conmuta} con una transformación de Lorentz $\Lambda$, entonces toda la red conmuta,
-      \[ \ell(\Lambda x) = \Lambda\,\ell(x)\ \text{para cada capa} \;\Rightarrow\; f(\Lambda p) = f(p), \]
-      y dos eventos conectados por una transformación de Lorentz dan la misma salida.
+    \begin{column}{0.4\textwidth}
+      \centering
+      {\scriptsize entrenada con $(x_1,x_2)$}\\
+      \includegraphics[height=0.33\textheight]{p6-000.png}\\[0.2em]
+      {\scriptsize entrenada con $(\sin x_1,\sin x_2)$}\\
+      \includegraphics[height=0.33\textheight]{p6-001.png}
     \end{column}
   \end{columns}
 \end{frame}
@@ -162,24 +185,25 @@
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \footnotesize
-      \textbf{\textcolor{navy}{LLoCa}}
+      \textbf{\textcolor{navy}{LLoCa}} (Lorentz Local Canonicalization)
       \begin{itemize}
-        \item Aprendemos un sistema de referencia para cada partícula.
-        \item En el sistema local podemos aplicar cualquier transformación.
-        \item Para la attention, ponemos las partículas en un sistema común.
+        \item La red aprende un sistema de referencia para cada partícula, que se transforma junto con el evento.
+        \item Vistas desde su sistema local, las cantidades no cambian si le aplicamos una transformación de Lorentz al evento: ahí podemos usar cualquier red y cualquier operación sin romper la simetría.
+        \item Para la attention, que compara partículas, primero las ponemos en un sistema común.
       \end{itemize}
       \centering
       \includegraphics[width=\linewidth]{lloca_pipeline.png}
     \end{column}
     \begin{column}{0.5\textwidth}
       \footnotesize
-      \textbf{\textcolor{navy}{L-GATr}}
+      \textbf{\textcolor{navy}{L-GATr}} (Lorentz Geometric Algebra Transformer)
       \begin{itemize}
-        \item No mezclamos indebidamente objetos geométricos distintos (escalares, vectores, \dots).
+        \item Un álgebra geométrica permite multiplicar vectores entre sí. Los objetos geométricos son escalares, vectores (como $p^\mu$), bivectores (planos, como $F^{\mu\nu}$), trivectores y pseudoescalares; juntos forman un multivector de 16 componentes.
+        \item Cada tipo se transforma distinto bajo Lorentz: las capas lineales solo mezclan objetos del mismo tipo, y los distintos tipos se combinan solo con el producto geométrico, que respeta la simetría.
         \item En la attention, el producto escalar se reemplaza por el producto de Lorentz.
       \end{itemize}
       \centering
-      \includegraphics[width=\linewidth]{p30-000.png}
+      \includegraphics[width=0.9\linewidth]{p30-000.png}
     \end{column}
   \end{columns}
 \end{frame}
@@ -187,56 +211,82 @@
 %---------------------------------------------------------------- 6. SCALING LAWS
 \begin{frame}{Leyes de escala}
   \centering
-  \includegraphics[height=0.62\textheight,width=0.36\linewidth,keepaspectratio]{tth_C.pdf}\hfill
-  \includegraphics[height=0.3\textheight,width=0.3\linewidth,keepaspectratio]{p4-000.png}\hfill
-  \includegraphics[height=0.3\textheight,width=0.3\linewidth,keepaspectratio]{p4-002.png}
-  \vskip0.4em
-  \footnotesize El error baja como una ley de potencias en los datos, el cómputo y el tamaño de la red; lo mismo se ve en modelos de lenguaje y en clasificación de jets.
+  \includegraphics[height=0.4\textheight,width=0.32\linewidth,keepaspectratio]{p4-000.png}\hfill
+  \includegraphics[height=0.4\textheight,width=0.32\linewidth,keepaspectratio]{p4-001.png}\hfill
+  \includegraphics[height=0.4\textheight,width=0.32\linewidth,keepaspectratio]{p4-002.png}\\[0.2em]
+  {\scriptsize\color{gray} \hfill modelos de lenguaje \hfill clasificación de imágenes \hfill clasificación de jets \hfill}\\[0.6em]
+  \footnotesize
+  El rendimiento mejora de forma predecible, como una ley de potencias, con el tamaño del dataset $D$, el cómputo $C$ y el número de parámetros $N$:
+  \[ L(X,Y,Z) = \left(X_c/X\right)^{\alpha_X} + K(Y,Z) \]
+  El exponente de la ley de potencias podría estar relacionado con la dimensión intrínseca de los datos.\\[0.4em]
+  {\tiny\color{gray} arXiv:2001.08361, arXiv:1712.00409, arXiv:2312.02264, arXiv:2102.06701}
 \end{frame}
 
 %---------------------------------------------------------------- 7. SETUP
 \begin{frame}{Setup: los procesos}
-  \footnotesize
-  \begin{itemize}
-    \item Datos generados con MadGraph, amplitudes a orden más bajo.
-    \item $q\bar q\to t\bar tH$
-    \item $q\bar q\to Z+ng$, \quad $n=1,\dots,4$
-    \item $q\bar q\to WZ+ng$, \quad $q\bar q\to WWZ$
-    \item $gg\to\gamma\gamma+ng$
-  \end{itemize}
+  \begin{columns}[T]
+    \begin{column}{0.4\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item Datos generados con MadGraph, amplitudes a orden más bajo.
+        \item Caso principal: $q\bar q\to t\bar tH$.
+        \item $q\bar q\to Z+ng$, \quad $n=1,\dots,4$
+        \item $q\bar q\to WZ+ng$, \quad $q\bar q\to WWZ$
+        \item $gg\to\gamma\gamma+ng$
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.6\textwidth}
+      \centering
+      \includegraphics[height=0.75\textheight,width=\linewidth,keepaspectratio]{processes.pdf}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 %---------------------------------------------------------------- 8. ttH
 \begin{frame}{$q\bar q \to t\bar t H$: escaleo con $D$, $C$ y $N$}
   \centering
-  \includegraphics[height=0.7\textheight,width=0.32\linewidth,keepaspectratio]{tth_D.pdf}\hfill
-  \includegraphics[height=0.7\textheight,width=0.32\linewidth,keepaspectratio]{tth_C.pdf}\hfill
-  \includegraphics[height=0.7\textheight,width=0.32\linewidth,keepaspectratio]{tth_N.pdf}
+  \includegraphics[height=0.75\textheight,width=0.32\linewidth,keepaspectratio]{tth_D.pdf}\hfill
+  \includegraphics[height=0.75\textheight,width=0.32\linewidth,keepaspectratio]{tth_C.pdf}\hfill
+  \includegraphics[height=0.75\textheight,width=0.32\linewidth,keepaspectratio]{tth_N.pdf}
 \end{frame}
 
 %---------------------------------------------------------------- 9. FAMILIES
 \begin{frame}{Escaleo para cada familia de procesos}
   \centering
-  \includegraphics[height=0.38\textheight,width=0.32\linewidth,keepaspectratio]{SLOPE_COMPARISON_ITERATIONSBIEN_zg_MSE.pdf}\hfill
-  \includegraphics[height=0.38\textheight,width=0.32\linewidth,keepaspectratio]{SLOPE_COMPARISON_ITERATIONSBIEN_aag_MSE.pdf}\hfill
-  \includegraphics[height=0.38\textheight,width=0.32\linewidth,keepaspectratio]{SLOPE_COMPARISON_ITERATIONSBIEN_wz_MSE.pdf}\\
-  \includegraphics[height=0.38\textheight,width=0.32\linewidth,keepaspectratio]{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_zg_MSE.pdf}\hfill
-  \includegraphics[height=0.38\textheight,width=0.32\linewidth,keepaspectratio]{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_aag_MSE.pdf}\hfill
-  \includegraphics[height=0.38\textheight,width=0.32\linewidth,keepaspectratio]{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_wz_MSE.pdf}
+  \begin{tabular}{@{}m{0.09\linewidth}@{}m{0.9\linewidth}@{}}
+    {\footnotesize\bfseries\color{navy} Cómputo} &
+    \includegraphics[height=0.4\textheight,width=0.3\linewidth,keepaspectratio]{SLOPE_COMPARISON_ITERATIONSBIEN_zg_MSE.pdf}\hfill
+    \includegraphics[height=0.4\textheight,width=0.3\linewidth,keepaspectratio]{SLOPE_COMPARISON_ITERATIONSBIEN_aag_MSE.pdf}\hfill
+    \includegraphics[height=0.4\textheight,width=0.3\linewidth,keepaspectratio]{SLOPE_COMPARISON_ITERATIONSBIEN_wz_MSE.pdf} \\
+    {\footnotesize\bfseries\color{navy} $D_{\rm train}$} &
+    \includegraphics[height=0.4\textheight,width=0.3\linewidth,keepaspectratio]{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_zg_MSE.pdf}\hfill
+    \includegraphics[height=0.4\textheight,width=0.3\linewidth,keepaspectratio]{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_aag_MSE.pdf}\hfill
+    \includegraphics[height=0.4\textheight,width=0.3\linewidth,keepaspectratio]{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_wz_MSE.pdf}
+  \end{tabular}
 \end{frame}
 
 %---------------------------------------------------------------- 10. EXPONENTS
 \begin{frame}{Exponentes y número de partículas finales}
   \begin{columns}[T]
-    \begin{column}{0.42\textwidth}
-      \footnotesize
+    \begin{column}{0.48\textwidth}
+      \scriptsize
+      \textbf{Grados de libertad} de una colisión $2\to n_f$:
       \begin{itemize}
-        \item Grados de libertad de una colisión $2\to n_f$: $3n_f$ componentes de momento, menos 4 por conservación de energía y momento,
-          \[ d = 3\,n_f - 4 . \]
-        \item Estimación teórica: el exponente está acotado por la dimensión intrínseca, $\alpha \gtrsim 4/d$.
+        \item cada partícula final tiene un cuadrimomento (4 números), pero está on-shell, $p^2=m^2$: quedan 3;
+        \item conservación de energía y momento entre estado inicial y final: 4 ecuaciones menos;
       \end{itemize}
+      \[ d = 3\,n_f - 4 . \]
+      \textbf{Predicción teórica:}
+      \begin{itemize}
+        \item los datos viven en una variedad de dimensión $d$ (la dimensión intrínseca);
+        \item con $D$ puntos, la distancia típica entre vecinos es $\ell\sim D^{-1/d}$;
+        \item una red con activaciones lineales por tramos aproxima la función con error $\sim\ell^2$, así que la MSE va como $\ell^4$:
+          \[ L \propto D^{-4/d} \quad\Rightarrow\quad \alpha \gtrsim 4/d . \]
+        \item Más partículas, menor exponente: más difícil de aprender.
+      \end{itemize}
+      {\tiny\color{gray} arXiv:2004.10802, arXiv:2102.06701}
     \end{column}
-    \begin{column}{0.58\textwidth}
+    \begin{column}{0.52\textwidth}
       \centering
       {\scriptsize
        \textcolor{cZ}{$\bullet$}\,$Z{+}ng$\quad
@@ -244,7 +294,7 @@
        \textcolor{cAA}{$\bullet$}\,$\gamma\gamma{+}ng$\quad
        \textcolor{cWWZ}{$\bullet$}\,$WWZ$\quad
        \textcolor{cttH}{$\bullet$}\,$t\bar tH$}\\[3pt]
-      \includegraphics[height=0.6\textheight,width=\linewidth,keepaspectratio]{alphas_panels.png}
+      \includegraphics[height=0.7\textheight,width=\linewidth,keepaspectratio]{alphas_panels.png}
     \end{column}
   \end{columns}
 \end{frame}
@@ -254,13 +304,13 @@
 
 \begin{frame}{Backup: $\mu$P}
   \centering
-  \includegraphics[height=0.7\textheight,keepaspectratio]{qq_tth_mup_mlp_MSE_muP_TEST_MSE_FINAL_fits.pdf}
+  \includegraphics[height=0.8\textheight,keepaspectratio]{qq_tth_mup_mlp_MSE_muP_TEST_MSE_FINAL_fits.pdf}
 \end{frame}
 
 \begin{frame}{Backup: dimensión intrínseca medida}
   \centering
-  \includegraphics[height=0.7\textheight,width=0.45\linewidth,keepaspectratio]{qq_tth_mup_mlp_MSE_SAMPLESIZEBIEN1e4EPOCHS_FINAL_IDs.pdf}\hfill
-  \includegraphics[height=0.7\textheight,width=0.45\linewidth,keepaspectratio]{qq_tth_mup_mlp_MSE_PARAMETERS_FINAL_IDs.pdf}
+  \includegraphics[height=0.8\textheight,width=0.48\linewidth,keepaspectratio]{qq_tth_mup_mlp_MSE_SAMPLESIZEBIEN1e4EPOCHS_FINAL_IDs.pdf}\hfill
+  \includegraphics[height=0.8\textheight,width=0.48\linewidth,keepaspectratio]{qq_tth_mup_mlp_MSE_PARAMETERS_FINAL_IDs.pdf}
 \end{frame}
 
 \end{document}
