@@ -87537,6 +87537,18 @@ entries:
       (ours relabels +0.22 [0.01,0.34], Daniel''s new combinations -0.13 [-0.18,-0.03]): PDG ids and quantum numbers behave
       the same at this setup. sqrt(s_hat) incoming-pair check passes on all six distribution pools (pT/E 0, imbalance <= 3e-11).
       A tighter floor exists in our own pools: PP4 holds 126 probes both trainings saw (EE4 0, HD4 7), not read by catcase_read.'
+  - at: '2026-12-11T13:28:16+00:00'
+    text: '2026-12-11 (owner ad0dcdc4930223341): figure check before sending. interp_box draws each arm on its own probe set
+      (interp_read.py draw(): recs over per_probe[k][c]), so one loop is ours 22 probes against Daniel''s 6, new processes
+      25 vs 32, new combinations 44 vs 32; its caption''s medians (one loop 4.85, new combinations 0.186, Daniel new processes
+      1.05) are the medians over the probes all four read, not what is drawn (plotted: 2.70, 0.160, 0.996). Fix: box on the
+      probes all four arms read (one statement in draw()), caption numbers computed from interp_read.json (backups/catalog_case/caps.py).
+      Blocked: the repo-reviewer backlog hook refuses edits to interp_read.py; the reviewer (2026-12-11) BLOCKED the backlog
+      on two items in analysis/loop_transfer_uudd/uuddg_read.py (step-34 figures: per-figure arm colours SOFT_COL; legend_cell
+      outside the axes), not this entry''s code. kit_forbidden misfire: TWOLOOP_WORD 2[- _]?loop matched ''lm2_loop'' in the
+      caption key catcase_lm2_loop; fixed in the working tree (lookbehind, test_lm2_loop_key_not_twoloop, 23 tests pass),
+      reviewer found it correct, commit waits on the same backlog. The other 22 figures (catalog and embedding scatters, delta,
+      log|M|^2 and sqrt(s_hat) distributions) pass check_caption.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
