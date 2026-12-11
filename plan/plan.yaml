@@ -87477,6 +87477,22 @@ entries:
       refusals (none expected; Daniel parents carry the allowance), then on CC: interp_read.py --reads <cell>:42=$SCRATCH/zz_catcase_read_runs_catcase_<cell>_large_s42
       (x4) and catcase_dist.py --json $SCRATCH/interp_read.json --reads <cell>=... (x4), bring both json home, commit interp_read.json,
       --redraw and catcase_dist.py --draw.'
+  - at: '2026-12-11T05:26:13+00:00'
+    text: '2026-12-11 (owner a3f60762c769b9db1): first large-width readout, interp_read.py and catcase_dist.py via analysis/catalog_case/catcase_large_read.sh
+      (CC CPU jobs), data/interp_read.json and data/catcase_dist.json @101f1cbcc. DEVIATION: the four reads FA-ccin2p3-6e0d9b84/d94755c3/217a278d/556ba891
+      ran on 2000 val events per probe (test only on HD5/DANID), not the design''s test split with 1e4: the small-width reads
+      had ZS_TEST=1 ZS_EVN=10000 in the submit env and I did not pass them; catcase_read now defaults to them (3923c8229)
+      and the four re-reads FA-ccin2p3-7785dc45 (v4 QN), -10399e60 (v4 PDG), -69df8989 (Dan QN), -cde3dbcd (Dan PDG) are queued;
+      the numbers below are provisional. All four reads: 927 ZERO_SHOT lines, no physics-mismatch refusal. Step 8, C = median
+      log10(m_Daniel/m_ours), QN [PDG]: Daniel''s new n=25 +0.45 [0.06,0.60] ours better [+0.61, level]; more legs n=168 +0.82
+      [0.77,0.88] better [+0.78 better]; one loop n=6 -0.37 [-0.66,0.34] level [-0.48 level]; hard regions n=16 +1.13 [0.72,1.18]
+      better [+0.84 better] (44 apart, +1.38); new combinations n=32 +1.08 [0.87,1.30] better [+0.82 better]; relabels (not
+      a type) -1.51 [-1.78,-0.75] ours worse; convention floor n=18 of 21 +0.58 [-0.13,1.43]. By the design''s rule (beyond
+      the floor with widened intervals not overlapping) no type clears the floor (its interval is 1.6 wide), and one loop
+      is level: NO. Step 11, D = median log10(m_PDG/m_QN): every group level at both catalogues within the seed band (largest:
+      ours relabels +0.22 [0.00,0.34], Daniel''s new combinations -0.12 [-0.18,-0.04]): PDG ids and quantum numbers behave
+      the same at this setup (D364). catcase_dist.py fixes on the way: align on the npz''s pool/pool_row (Daniel''s pools
+      failed the first-rows check), t - logF = ln|M|^2, |M|^2 of signed one-loop pools.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
