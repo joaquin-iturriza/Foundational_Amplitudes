@@ -76171,7 +76171,7 @@ entries:
     - FA-jeanzay-ba9f5101
     - FA-jeanzay-c764e179
     - FA-jeanzay-ca1841dd
-    commit: e17e875e9
+    commit: af355718b
     paths:
     - analysis/loop_transfer_uudd/data/pool_coverage_ymin.spec.json
     - analysis/loop_transfer_uudd/data/sigma_check.json
@@ -76193,6 +76193,7 @@ entries:
     - analysis/loop_transfer_uudd/vb_cost.py
     - analysis/loop_transfer_uudd/vb_cost_fig.py
     - analysis/loop_transfer_uudd/vb_qcdborn.py
+    - docs/results.tex
     - recipes/loop_transfer_uudd_ew_pools.yaml
     - recipes/ltu_mk_L22ddgrand10k.yaml
     - recipes/ltu_mk_L22ddgsoft.yaml
