@@ -89803,6 +89803,44 @@ entries:
       Measure moves: existing_cross 0.13 vs 0.54; relabels QN 0.835 vs PDG ids 0.933. HETEROSC, settled inputs. CC/lxplus
       only (Jean Zay memmap stall 11.4 s/step); wall 31 h, --time 40h, ~124 GPU-h under D924. Searched: results.tex lgatr_slim_large/catcase/large
       width/slim lr, plan.yaml, site decisions slim (D747/D749/D869).'
+  - at: '2026-12-11T03:03:16+00:00'
+    question: 'Steps 8 and 11 readout of the four finished large-width pretrainings (D887, D922, D924; FA-ccin2p3-a74f53c1
+      catalog_v4 quantum numbers, -7f8f1b0d catalog_v4 PDG ids, -ad538b04 Daniel''s quantum numbers, -140fbec9 Daniel''s PDG
+      ids; lgatr_slim_large, seed 42, lr 0.003649139, batch 8192, T 134156; curves and sigma stages read 2026-12-11, finding
+      of that date): four eval-only zero-shot reads (scripts/job_catalog_v3_short.sh catcase_read eval, CATCASE_RUN=runs/catcase_<cell>_large_s42,
+      each run''s own sigma-stage model, the job used for the small-width reads FA-jeanzay-99dbad58/8bfd7298), on the b-free
+      probes of catalog_v4''s axes, HD5 and Daniel''s b-free held-out split, test split 1e4 events per probe. Feeds D629 (step
+      8: is catalog_v4 clearly better than Daniel''s catalogue on every extrapolation type) and Joaquin''s 2026-12-05 request
+      (step 11: interpolations and extrapolations both embeddings can read, PDG ids against quantum numbers).'
+    prior: 'The passed design of 2026-12-09 (this entry) for these runs, unchanged; small-width reads (interp_read.json @eb8e550e8,
+      catalog_v4 seed 42): relabels QN 0.835 / PDG ids 0.933, more legs 0.694/0.663, one loop 3.18/4.63, hard 0.548/0.533,
+      new combinations 0.476/0.581, Daniel''s new 0.639/0.602; existing_cross.json (held-out processes only ours saw: ours
+      0.13 vs Daniel''s 0.54). Searched results.tex (catcase, large width, interp_read), plan.yaml, site decisions.'
+    measure: 'Per probe m = med|log(|M|^2_pred/|M|^2_true)| zero shot (analysis/catalog_case/interp_read.py @259424ff3); per
+      group: QN vs PDG ids D = median over probes of log10(m_PDG/m_QN) per catalogue; Daniel''s against ours C = median over
+      the probes both trainings'' groups hold of log10(m_Daniel/m_ours) per embedding; each with its paired probe-bootstrap
+      95% interval; figures interp_box (all four arms), interp_scatter_<catalogue>, catalog_scatter_<embedding>; val_loss_no_reg
+      at the best checkpoint beside it.'
+    check: 'Same measure as the passed design: existing_cross.json held-out processes only our catalogue saw, ours 0.13 vs
+      Daniel''s 0.54 (moves with the catalogue); interp_read.json relabels QN 0.835 vs PDG ids 0.933, log10 ratio +0.17 [0.10,
+      0.24] (moves with the embedding). interp_read.py --selftest (one-seed verdicts, synthetic 2x effect on the interpolation
+      found, no effect elsewhere read level) passes @259424ff3.'
+    fixed: 'The four runs as trained (no retraining): width, lr, seed, T, batch, data, inputs, target R, HETEROSC, sigma stage;
+      the read job, probe sets (data/embed_reach.json, b-free, D646, D834), test split, 1e4 events per probe identical for
+      the four.'
+    control: 'Cells against each other at identical lr, width, T and seed: catalog_v4 vs Daniel''s at each embedding; QN vs
+      PDG ids at each catalogue.'
+    seeds: 42, one pretraining per cell (D922); seed noise from analysis/catalog_case/data/dan_on_v4_seed_spread.json
+    outcome: 'A difference is clear only when its bootstrap interval, widened on each side by the group''s measured seed spread
+      (largest of its axes'' spreads of the catalog_v4 seed pair in dan_on_v4_seed_spread.json; the bar 0.054 where the group
+      has none), excludes 0; otherwise level. Step 8 (D629): catalog_v4 clearly better on every extrapolation type (Daniel''s
+      new processes, more legs, one loop, hard regions, new combinations): YES switch; clearly worse on any, or level on all:
+      NO; mixed: reported as mixed with each type. Step 11: per catalogue and group the QN-PDG verdict. Runs: 4 eval jobs
+      on CC (site pick 2026-12-11 allots CC 4 jobs; lxplus not verified; Jean Zay waits 47-193 h), wall target 1.5 h each
+      (small-width reads ~10-15 min on A100 plus the HD5 pools; the large width ~3.8x the small step time), --time 04:00:00,
+      6 GPU-h, under D924.'
+    sources: D629, D646, D834, D887, D922, D924; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json
+      (bar 0.054)
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
