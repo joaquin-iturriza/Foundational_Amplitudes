@@ -86222,6 +86222,12 @@ entries:
       target_physics_s0, sign_head, bsm_labels, catalog physics inputs), so the cells would not train on the settled catalog
       setup step 3''s models and the catalog A2 cell ran on'
     at: '2026-12-01T15:56:37+00:00'
+  - tried: Readout design of 2026-12-11 03:10 (code fb4f963cf), the revision after the first FIX
+    why: 'Design review FIX twice: the convention floor took every probe of our axes Daniel''s training saw (53, of which
+      32 our training never saw: pulls the floor toward Daniel''s model); catcase_read gave the physics-mismatch allowance
+      only on the DAN axis, so Daniel-catalogue parents would have had their probes refused silently on our axes and DANID.
+      Both fixed in f546843e6'
+    at: '2026-12-11T03:13:42+00:00'
   asks:
   - ask: 'Scope: Daniel''s catalogue regenerated in our conventions instead of his published pools. Joaquin, for the catalog
       comparison you asked for on 2026-11-28 ("design a test that properly shows that for the types of extrapolations that
