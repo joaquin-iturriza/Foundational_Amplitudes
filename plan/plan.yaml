@@ -86280,6 +86280,12 @@ entries:
       only on the DAN axis, so Daniel-catalogue parents would have had their probes refused silently on our axes and DANID.
       Both fixed in f546843e6'
     at: '2026-12-11T03:13:42+00:00'
+  - tried: 'Step-4 floor designs of 2026-12-11 12:50 (PP4/HD4 probes seen by both) and 13:31 (DT: catalog_v4 training entries
+      identical to a process of Daniel''s training, read on their test pools as recipes/catalog_v4_train.yaml has them)'
+    why: 'Design review FIX twice: PP4/HD4 are 13 TeV default-sampled pools (Daniel''s home distribution, not the types''
+      catalog mixture); the DT entries as the training recipe has them carry f_default 0.25 (a quarter of every test pool
+      default-sampled, mix_compose.py) and the recorded set held 14 non-identical entries (__mt*, __as*, zp_)'
+    at: '2026-12-11T13:33:40+00:00'
   asks:
   - ask: 'Scope: Daniel''s catalogue regenerated in our conventions instead of his published pools. Joaquin, for the catalog
       comparison you asked for on 2026-11-28 ("design a test that properly shows that for the types of extrapolations that
