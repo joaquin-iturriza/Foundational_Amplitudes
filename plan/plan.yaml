@@ -86223,7 +86223,10 @@ entries:
   - D835
   - D887
   - D927
-  next: null
+  next:
+    4: 'Tighter convention floor for step 8: the floor C0 on 18 probes (+0.56 [-0.13,1.43]) is what no extrapolation type
+      clears; read the 126 PP4 probes both trainings saw (embed_reach.json; EE4 0, HD4 7) with the four large-width pretrainings
+      (catcase_read with PP4 added to CROSS), recompute C - C0 under the passed rule; design and review first'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -90618,6 +90621,13 @@ entries:
   - decision: D835
     clause: catalog_case
     done: 2d2d53535
+  step_why:
+    4:
+      feeds: 'D629: whether catalog_v4''s gain over Daniel''s catalogue on the extrapolation types exceeds what pool conventions
+        alone give'
+      if:
+      - 'every tree type clears the tighter floor: report to Joaquin as the D629 answer, one loop level'
+      - 'no type clears it: the gain on our axes is within pool conventions; report NO'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
