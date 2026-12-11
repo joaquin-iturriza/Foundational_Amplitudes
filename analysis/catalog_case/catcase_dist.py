@@ -6,8 +6,8 @@ Per type, the probe whose C = log10(m_Daniel/m_ours) at quantum numbers is the t
 comparison counts (interp_read.json groups.<type>.cat_qn.probes), and on it, for the four arms:
   the histogram of Delta = ln(|M|^2_pred/|M|^2_true) per event (tools/plot.py kind delta; one probe, never pooled: D846);
   true against predicted distributions of log10|M|^2 and of sqrt(s_hat) weighted by |M|^2 (kind truepred).
-Events: the read folder's <probe>.npz (t, q: the first 1e4 test rows, zero_shot_parent.py --eval-subsample) and the same
-first rows of the probe's test pool; |M|^2_pred = |M|^2_true exp(q - t) (q - t is the log ratio whatever t's offset);
+Events: the read folder's <probe>.npz (t, q) and the scored events' rows of the pool it names (pool, pool_row; the
+first rows of the probe's test pool where the npz has none); |M|^2_pred = |M|^2_true exp(q - t) (q - t is the log ratio whatever t's offset);
 the rows are refused unless t and the pool's ln|M|^2 rank-correlate above 0.99.
 
     python analysis/catalog_case/catcase_dist.py --json interp_read.json --reads v4_qn=DIR ... (on CC; writes
@@ -56,8 +56,13 @@ def collect(res, reads):
             f = [x for x in f if ".prev_" not in x]
             with np.load(f[0]) as z:
                 ev[c] = (z["t"].astype(float), z["q"].astype(float))
+                if c == CELLS[0]:
+                    pool = str(z["pool"]) if "pool" in z.files else ""
+                    prow = z["pool_row"] if "pool_row" in z.files else np.zeros(0, np.int64)
         n = len(ev[CELLS[0]][0])
-        rows = np.load(find_pool(p, role="test"), mmap_mode="r")[:n]
+        # the scored events' own pool rows (zero_shot_parent.py pool, pool_row); else the first rows of the test pool
+        src = np.load(pool if pool else find_pool(p, role="test"), mmap_mode="r")
+        rows = np.asarray(src[np.sort(prow)])[np.argsort(np.argsort(prow))] if len(prow) == n else np.asarray(src[:n])
         npart = (rows.shape[1] - 1) // 5
         mom, _, amp = split_pool(rows, npart)
         r = rank_corr(ev[CELLS[0]][0], np.log(amp))

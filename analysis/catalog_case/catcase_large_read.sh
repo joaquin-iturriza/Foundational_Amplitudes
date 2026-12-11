@@ -8,5 +8,5 @@ for c in v4_qn v4_pid dan_qn dan_pid; do
     f="$SCRATCH/zz_catcase_read_runs_catcase_${c}_large_s42"
     R+=(--reads "$c:42=$f"); D+=(--reads "$c=$f")
 done
-python -u analysis/catalog_case/interp_read.py "${R[@]}"
+[ -n "${DIST_ONLY:-}" ] || python -u analysis/catalog_case/interp_read.py "${R[@]}"
 python -u analysis/catalog_case/catcase_dist.py --json "$SCRATCH/interp_read.json" "${D[@]}"
