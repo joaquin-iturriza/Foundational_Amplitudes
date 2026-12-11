@@ -281,8 +281,8 @@
 %---------------------------------------------------------------- LLOCA Z+4g
 \begin{frame}{LLoCa en $q\bar q\to Z+4g$}
   \centering
-  \includegraphics[height=0.72\textheight,width=0.48\linewidth,keepaspectratio]{lloca_zgggg.pdf}\hfill
-  \includegraphics[height=0.72\textheight,width=0.48\linewidth,keepaspectratio]{zg_lloca_mlp.pdf}\\[0.3em]
+  \includegraphics[height=0.74\textheight,width=0.48\linewidth,keepaspectratio]{zgggg_lloca_mlp.pdf}\hfill
+  \includegraphics[height=0.74\textheight,width=0.48\linewidth,keepaspectratio]{zg_lloca_mlp.pdf}\\[0.2em]
   \footnotesize Aunque las curvas lucen un poco distintas, el escaleo depende del número de partículas y no de la arquitectura.
 \end{frame}
 
@@ -340,34 +340,44 @@
 
 \begin{frame}{Preprocessing: sacar lo que ya sabemos}
   \begin{columns}[T]
-    \begin{column}{0.36\textwidth}
-      \footnotesize
+    \begin{column}{0.44\textwidth}
+      \scriptsize
       \begin{itemize}
-        \item $|\mathcal M|^2$ cubre muchísimos órdenes de magnitud, y distintos para cada número de partículas.
-        \item Dividimos por los factores que ya conocemos: acoplamientos, dimensión, el comportamiento cuando un gluón es blando o colineal.
-        \item La red aprende lo que queda, un número de orden uno.
+        \item Sacamos del target todo lo que sabemos codificar fácilmente desde la física, y dejamos que la red aprenda el resto:
+          \[ T = \log\frac{|\mathcal M|^2}{F} \]
+        \item Acoplamientos y dimensión:
+          \[ F_{\rm dim} = (4\pi\alpha_s)^{n_s}(4\pi\alpha)^{n_e}\,\hat s^{\,4-N} \]
+        \item Radiación de gluones blandos y colineales (antena):
+          \[ R = \hat s^{\,n_g+1}\sum_{\rm ordenamientos}\frac{1}{s_{qg_1}s_{g_1g_2}\cdots s_{g_{n_g}\bar q}} \]
+        \item Estructuras singulares conocidas $D_t$ (dipolos, Coulomb $1/\beta$, Sudakov $\log^2$), con coeficientes que aprende la red:
+          \[ |\mathcal M|^2 = \sum_t e^{c_t(x)} D_t(x) + e^{r(x)} \]
       \end{itemize}
     \end{column}
-    \begin{column}{0.64\textwidth}
+    \begin{column}{0.56\textwidth}
       \centering
-      \includegraphics[height=0.36\textheight,width=0.6\linewidth,keepaspectratio]{amplitudes.pdf}\\[0.3em]
-      \includegraphics[height=0.36\textheight,width=\linewidth,keepaspectratio]{target_zgggg_row.pdf}
+      \includegraphics[height=0.4\textheight,width=\linewidth,keepaspectratio]{slide6_uug_limits.pdf}\\[0.2em]
+      \includegraphics[height=0.4\textheight,width=\linewidth,keepaspectratio]{slide5_tt_coulomb.pdf}
     \end{column}
   \end{columns}
 \end{frame}
 
-\begin{frame}{Extrapolar a más partículas}
+\begin{frame}{Embedding con números cuánticos}
   \begin{columns}[T]
     \begin{column}{0.4\textwidth}
-      \footnotesize
+      \scriptsize
       \begin{itemize}
-        \item Entrenamos con $q\bar q\to Z+ng$ para $n\le 4$ y vamos a $n=5$, donde generar eventos es muy caro.
-        \item Con lo aprendido de $n\le 4$, el error en $n=5$ es mucho menor que entrenando solo con $n=5$, incluso sin ningún evento de $n=5$.
+        \item La red tiene que distinguir los procesos entre sí.
+        \item Un one-hot de procesos o de partículas no extrapola: una partícula nueva no tiene entrada.
+        \item Lo natural es describir cada partícula por sus números cuánticos,
+          \[ x_i=\Bigl(Q,\;s,\;\log\tfrac{m}{\sqrt{\hat s}},\;T_3,\;B,\;L,\;\text{color},\;n_\text{gen}\Bigr), \]
+          que además permite codificar partículas fuera del Modelo Estándar.
+        \item Zero-shot: predecimos procesos que la red nunca vio.
       \end{itemize}
     \end{column}
     \begin{column}{0.6\textwidth}
       \centering
-      \includegraphics[height=0.75\textheight,width=\linewidth,keepaspectratio]{data_efficiency_n5.pdf}
+      \includegraphics[height=0.42\textheight,width=\linewidth,keepaspectratio]{interp_box.pdf}\\[0.2em]
+      \includegraphics[height=0.36\textheight,width=\linewidth,keepaspectratio]{paper_unseen.pdf}
     \end{column}
   \end{columns}
 \end{frame}
