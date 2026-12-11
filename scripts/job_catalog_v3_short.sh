@@ -585,7 +585,8 @@ case "$ARM" in
     catcase_read)           CAT=v4; CROSS=(HD5 DAN DANID); HET=1; NOB=1
                             OUT_FIXED="${CATCASE_RUN:?CATCASE_RUN=runs/catcase_<cell>_fullT/trial_<hp>}"
                             TRAIN="$PROJECT_DIR/recipes/$(python -c "import os, sys, yaml; print(os.path.basename(yaml.safe_load(open(sys.argv[1]))['data']['processes_file']))" "$OUT_FIXED/config.yaml")"   # its config holds the training site's absolute path
-                            case "$TRAIN" in *catalog_daniel*) XDAN=1 ;; esac ;;   # a parent of Daniel's catalogue: its physics differs from our pools (step 3)
+                            case "$TRAIN" in *catalog_daniel*) XDAN=1 ;; esac
+                            : "${ZS_TEST:=1}"; : "${ZS_EVN:=10000}" ;;   # the design's test split, 1e4 events per probe (2026-12-11 reads ran on 2000 val events without it)   # a parent of Daniel's catalogue: its physics differs from our pools (step 3)
     *) echo "unknown arm $ARM"; exit 1 ;;
 esac
 if [ -n "$WS_PARENT" ]; then
