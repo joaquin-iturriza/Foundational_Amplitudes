@@ -87453,6 +87453,16 @@ entries:
       true); fg_preproc''s finding 2026-12-10: F_g arm FA-jeanzay-92bd0413 read 15.8 GB of maps into memory in 14 s and trained
       at 0.136 s/step on Jean Zay against 0.3375 s/step for its F_R arm on page-cache maps. No catcase training remains to
       place there (D922: one pretraining per cell, all four done on CC). Dropped.'
+  - at: '2026-12-11T03:18:01+00:00'
+    text: '2026-12-11 (owner a3f60762c769b9db1): readout design passed (e5d617788, after two FIX rounds: step-3 prior, DANID
+      convention floor of 21 probes seen by both, same-class rule for the catalogue comparison (hard regions 16 of 60), outcome
+      at quantum numbers, delta and distribution figures, physics-mismatch allowance for Daniel parents). Four zero-shot reads
+      submitted on CC (site pick: CC 4 jobs, first start ~19 h), code e5d617788, scripts/job_catalog_v3_short.sh catcase_read
+      eval, --time 04:00:00, target 1.5 h each, 6 GPU-h: FA-ccin2p3-6e0d9b84 (v4 QN, CATCASE_RUN=runs/catcase_v4_qn_large_s42),
+      -d94755c3 (v4 PDG ids), -217a278d (Daniel QN), -556ba891 (Daniel PDG ids). When they end: check each log for physics-mismatch
+      refusals (none expected; Daniel parents carry the allowance), then on CC: interp_read.py --reads <cell>:42=$SCRATCH/zz_catcase_read_runs_catcase_<cell>_large_s42
+      (x4) and catcase_dist.py --json $SCRATCH/interp_read.json --reads <cell>=... (x4), bring both json home, commit interp_read.json,
+      --redraw and catcase_dist.py --draw.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
