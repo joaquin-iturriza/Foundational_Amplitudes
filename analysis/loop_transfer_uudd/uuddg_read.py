@@ -379,10 +379,10 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
             sp["legend_pt"] = "min"
             if sfx == "_srchsoft" and sp["kind"] == "metric" and "_region_" in sp["out"]:   # step 34 v3: legend inside the axes, two columns
                 # two columns of these names do not fit the fixed 2.4 in plot box (ps.legend drops to one), so nine rows: the data in the
-                # axes' band 0.14-0.46 (the process label below, the legend above), y from the data
+                # axes' band 0.12-0.38 (the process label below, the legend above), y from the data
                 ys = [r["y"] for r in sp["records"]]
-                T_ = np.log10(max(ys) / min(ys)) / 0.32
-                lo_ = np.log10(min(ys)) - 0.14 * T_
+                T_ = np.log10(max(ys) / min(ys)) / 0.26
+                lo_ = np.log10(min(ys)) - 0.12 * T_
                 sp.update(ncol=2, legend="upper left", room=False, legend_pt="min", process_loc="lower right",
                           ylim=[10 ** lo_, 10 ** (lo_ + T_)])
                 for a, c in SOFT_COL.items():
