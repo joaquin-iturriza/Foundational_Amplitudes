@@ -17,7 +17,7 @@
 \usepackage{array}
 \usepackage{xcolor}
 \usepackage{tikz}
-\usetikzlibrary{positioning,fit,backgrounds,calc}
+\usetikzlibrary{positioning,fit,backgrounds,calc,decorations.pathmorphing}
 
 \graphicspath{{figs/csi/}{figs/his/}{figs/}}
 
@@ -104,22 +104,35 @@
 %---------------------------------------------------------------- 2. AMPLITUDES
 \begin{frame}{Amplitudes de scattering}
   \begin{columns}[T]
-    \begin{column}{0.45\textwidth}
-      \footnotesize
+    \begin{column}{0.5\textwidth}
+      \scriptsize
       \begin{itemize}
         \item Chocan partículas y salen partículas: la amplitud \Amp{} da la probabilidad de cada resultado.
         \item Son caras de calcular:
           \begin{itemize}
             \item el número de diagramas de Feynman crece muy rápido con la cantidad de partículas ($gg\to n\,g$: 4, 25, 220, 2485, 34300 para $n=2,\dots,6$);
-            \item a más loops también se vuelven mucho más caras.
+            \item a más loops también se vuelven mucho más caras: cada loop es una integral sobre un momento que no se observa.
           \end{itemize}
-        \item Interpolar es una mala solución.
-        \item Las redes neuronales arreglan la mayoría de esos problemas.
+        \item Interpolar es una mala solución; las redes neuronales arreglan la mayoría de esos problemas.
       \end{itemize}
+      \vskip0.5em
+      \begin{minipage}{0.42\linewidth}\centering
+      \begin{tikzpicture}[scale=0.55,>=latex,thick]
+        \draw (-1.6,0.9) -- (-0.7,0); \draw (-1.6,-0.9) -- (-0.7,0);
+        \draw[decorate,decoration={snake,amplitude=1.5pt,segment length=5pt}] (-0.7,0) -- (0.3,0);
+        \draw (0.9,0) circle (0.6);
+        \draw[decorate,decoration={snake,amplitude=1.5pt,segment length=5pt}] (1.5,0) -- (2.5,0);
+        \draw (2.5,0) -- (3.4,0.9); \draw (2.5,0) -- (3.4,-0.9);
+        \node at (0.9,0.85) {\scriptsize $k$};
+      \end{tikzpicture}
+      \end{minipage}\hfill
+      \begin{minipage}{0.56\linewidth}\centering
+      $\displaystyle \int\!\frac{d^4k}{(2\pi)^4}\,\frac{1}{(k^2-m^2)\,((k+p)^2-m^2)}$
+      \end{minipage}
     \end{column}
-    \begin{column}{0.55\textwidth}
+    \begin{column}{0.5\textwidth}
       \centering
-      \includegraphics[height=0.78\textheight,width=\linewidth,keepaspectratio]{p3-000.png}
+      \includegraphics[height=0.75\textheight,width=\linewidth,keepaspectratio]{p3-000_tl.png}
     \end{column}
   \end{columns}
 \end{frame}
@@ -189,7 +202,7 @@
       \begin{itemize}
         \item La red aprende un sistema de referencia para cada partícula, que se transforma junto con el evento.
         \item Vistas desde su sistema local, las cantidades no cambian si le aplicamos una transformación de Lorentz al evento: ahí podemos usar cualquier red y cualquier operación sin romper la simetría.
-        \item Para la attention, que compara partículas, primero las ponemos en un sistema común.
+        \item Para el mecanismo de atención, que compara partículas, primero las ponemos en un sistema común.
       \end{itemize}
       \centering
       \includegraphics[width=\linewidth]{lloca_pipeline.png}
@@ -200,7 +213,7 @@
       \begin{itemize}
         \item Un álgebra geométrica permite multiplicar vectores entre sí. Los objetos geométricos son escalares, vectores (como $p^\mu$), bivectores (planos, como $F^{\mu\nu}$), trivectores y pseudoescalares; juntos forman un multivector de 16 componentes.
         \item Cada tipo se transforma distinto bajo Lorentz: las capas lineales solo mezclan objetos del mismo tipo, y los distintos tipos se combinan solo con el producto geométrico, que respeta la simetría.
-        \item En la attention, el producto escalar se reemplaza por el producto de Lorentz.
+        \item En el mecanismo de atención, el producto escalar se reemplaza por el producto de Lorentz.
       \end{itemize}
       \centering
       \includegraphics[width=0.9\linewidth]{p30-000.png}
@@ -263,6 +276,12 @@
     \includegraphics[height=0.4\textheight,width=0.3\linewidth,keepaspectratio]{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_aag_MSE.pdf}\hfill
     \includegraphics[height=0.4\textheight,width=0.3\linewidth,keepaspectratio]{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_wz_MSE.pdf}
   \end{tabular}
+\end{frame}
+
+%---------------------------------------------------------------- LLOCA Z+4g
+\begin{frame}{LLoCa en $q\bar q\to Z+4g$}
+  \centering
+  \includegraphics[height=0.78\textheight,keepaspectratio]{lloca_zgggg.pdf}
 \end{frame}
 
 %---------------------------------------------------------------- 10. EXPONENTS
