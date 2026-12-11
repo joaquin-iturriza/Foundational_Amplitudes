@@ -308,7 +308,7 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
                "ftLddgvbfix": r"$+\,e^+e^-\to d\bar d g$, all 50k",
                "ftLddghardvbfix": r"$+\,e^+e^-\to d\bar d g$, $y\geq0.05$, 30k",
                "ftLddgrandvbfix": r"$+\,e^+e^-\to d\bar d g$, random 30k",
-               "ftLddgsoftvbfix": r"$+\,e^+e^-\to d\bar d g$, $y<0.05$ of random 30k",
+               "ftLddgsoftvbfix": r"$+\,e^+e^-\to d\bar d g$, $y<0.05$, 10.5k",
                "ftLddgrand10kvbfix": r"$+\,e^+e^-\to d\bar d g$, random 10.5k"}
         for a in arms:   # every panel of the set names the arms by their parent's pools
             arms[a]["label"] = lab[a]
@@ -370,8 +370,8 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
     if sfx in ("_srchhard", "_srchrand", "_srchsoft"):   # the long legend at the smallest font in every panel
         for sp in specs:
             sp["legend_pt"] = "min"
-            if sp["kind"] == "delta":   # room grew y below 0 and the label sat on the peak: y from 0, top 2.8x the peak, legend right above it, label left over the empty bins
-                sp.update(room=False, legend="upper right", process_loc="upper left", ylim=[0, (2.8 if len(sp["records"]) <= 6 else 3.6) * max(max(np.asarray(r["counts"]) / sum(r["counts"]) / np.diff(np.log10(r["edges"]))) for r in sp["records"])])
+            if sp["kind"] == "delta":   # room grew y below 0 and the label sat on the peak: y from 0, top 2.8x the peak, legend right above it, label left over the empty bins; nine arms (step 34) need 6.5x: at 3.6x the legend sat on the peak and the label under it
+                sp.update(room=False, legend="upper right", process_loc="upper left", ylim=[0, (2.8 if len(sp["records"]) <= 6 else 3.6 if len(sp["records"]) <= 7 else 6.5) * max(max(np.asarray(r["counts"]) / sum(r["counts"]) / np.diff(np.log10(r["edges"]))) for r in sp["records"])])
     for s in specs:
         f = os.path.join(SPECS, os.path.basename(s["out"]) + ".json")
         json.dump(s, open(f, "w"), indent=0)
