@@ -89957,6 +89957,65 @@ entries:
       cells only. Fix: in catcase_read, when the parent''s processes_file is Daniel''s recipe, pass the allowance with its
       reason on every axis (DANID included), as dan_c_best does; check it locally (D925, no test job) and say in the design
       that each read job''s log lists zero ''physics mismatch'' refusals, read before interp_read runs.'
+  - at: '2026-12-11T03:14:19+00:00'
+    question: 'Steps 8 and 11 readout of the four finished large-width pretrainings (D887, D922, D924; FA-ccin2p3-a74f53c1
+      catalog_v4 quantum numbers, -7f8f1b0d catalog_v4 PDG ids, -ad538b04 Daniel''s quantum numbers, -140fbec9 Daniel''s PDG
+      ids; lgatr_slim_large, seed 42, lr 0.003649139, batch 8192, T 134156; curves and sigma stages read 2026-12-11): four
+      eval-only zero-shot reads (scripts/job_catalog_v3_short.sh catcase_read eval @f546843e6, CATCASE_RUN=runs/catcase_<cell>_large_s42,
+      each run''s sigma-stage model) on the b-free probes of catalog_v4''s axes, HD5, Daniel''s b-free held-out split and
+      DANID (the 9 catalog_v4 entries identical to processes of Daniel''s split, the convention calibration), test split,
+      1e4 events per probe; a parent of Daniel''s catalogue reads every axis with --allow-physics-mismatch (its pools'' physics
+      differs from ours, as for step 3''s dan_c_best), so none of its probes is refused; each read log is checked for no physics-mismatch
+      refusal before interp_read runs. Feeds D629 (step 8: is catalog_v4 clearly better than Daniel''s catalogue on every
+      extrapolation type) and D834/D364 (step 11: PDG ids against quantum numbers on what both can read).'
+    prior: 'Passed design of 2026-12-09 for these runs. Step 3 (data/dan_on_v4.json): LLoCa pretrained on Daniel''s catalogue
+      (trial_1860) against ours (trial 1262) on our b-free axes, median over probes of m: H1 1.39 vs 0.113, H2 2.26 vs 0.179,
+      H5 1.64 vs 2.02, HD5 3.37 vs 3.23, one-loop sign inconsistent; its calibration finding (2026-11-30): on processes Daniel''s
+      training holds his model still reads our pools far worse (PP4 0.71 vs 0.011, H1 0.87 vs 0.077), so part of every gap
+      on our axes is pool convention (cuts, sqrt(s) range, coupling orders, alpha_s rule), not breadth: hence the floor below.
+      Small-width reads (interp_read.json @eb8e550e8, catalog_v4 seed 42): relabels QN 0.835 / PDG ids 0.933, more legs 0.694/0.663,
+      one loop 3.18/4.63, hard 0.548/0.533, new combinations 0.476/0.581, Daniel''s new 0.639/0.602; existing_cross.json (only-ours-saw
+      held-out: ours 0.13 vs Daniel''s 0.54). Searched results.tex (catcase, catalog_case, Daniel''s catalog, dan_on_v4, interp_read,
+      large width, lgatr_slim_large): no catalog_case result; plan.yaml; site decisions.'
+    measure: 'Per probe m = med|log(|M|^2_pred/|M|^2_true)| zero shot (analysis/catalog_case/interp_read.py @f546843e6). Step
+      8: per type and embedding C = median over probes of log10(m_Daniel/m_ours) (> 0: ours better), on the probes both trainings''
+      groups hold and of the same embed_reach class for both (n: Daniel''s new 25, more legs 168, one loop 6, hard regions
+      16 (the 44 of differing class reported apart, a coverage read, not counted), new combinations 32; relabels 49 shown,
+      not an extrapolation type); convention floor C_0 on the 21 probes both trainings hold (DANID 9 plus the 12 probes of
+      our axes seen by both trainings: H5 5, HD5 5, H7E 1, H7c 1). Step 11: per catalogue and group D = median over probes
+      of log10(m_PDG/m_QN). Each with its paired probe-bootstrap 95% interval. Figures: interp_box (four arms), interp_scatter_<catalogue>,
+      catalog_scatter_<embedding>; and per type, on the probe whose C is the type''s median, the Delta = ln(|M|^2_pred/|M|^2_true)
+      histogram of the four arms (tools/plot.py kind delta, per probe, not pooled: D846 forbids the pooled figure) and the
+      true-against-predicted distributions with ratio panel (ps.true_pred_hist) of log|M|^2 and sqrt(s_hat) weighted by |M|^2_true
+      and |M|^2_pred, drawn from the read folders'' <probe>.npz (t, q_own: first 1e4 test rows, zero_shot_parent.py --eval-subsample)
+      and the same first 1e4 rows of the probe''s test pool (momenta, analysis/common find_pool/split_pool), a CPU job on
+      CC; val_loss_no_reg at the best checkpoint beside it.'
+    check: 'existing_cross.json: only-ours-saw held-out ours 0.13 vs Daniel''s 0.54 (moves with the catalogue); interp_read.json
+      relabels QN 0.835 vs PDG ids 0.933, log10 ratio +0.17 [0.10, 0.24] (moves with the embedding); dan_on_v4.json H1 1.39
+      vs 0.113 (catalogue gap ~1 in log10, far above the 0.054 bar). interp_read.py --selftest @f546843e6 passes (one-seed
+      verdicts; same-class rule keeps 15 of 20 hard probes and reports 5 apart; floor holds only probes both trainings saw,
+      21, asserted on the real embed_reach.json).'
+    fixed: The four runs as trained (no retraining); the read job, probe sets (data/embed_reach.json, b-free, D646, D834),
+      test split, 1e4 events per probe, identical for the four.
+    control: 'Cells against each other at identical lr, width, T and seed: catalog_v4 vs Daniel''s at each embedding; QN vs
+      PDG ids at each catalogue; the catalogue difference against its convention floor C_0.'
+    seeds: 42, one pretraining per cell (D922); seed noise from analysis/catalog_case/data/dan_on_v4_seed_spread.json (measured
+      on catalog_v4 pairs; Daniel's cells have none, the same band is used)
+    outcome: 'A difference is clear only when its bootstrap interval, widened on each side by the group''s measured seed spread
+      (largest of its axes'' spreads in dan_on_v4_seed_spread.json; the bar 0.054 where the group has none), excludes 0; otherwise
+      level. Step 8 (D629), decided at the quantum-number embedding (the canonical input, use_PIDs false), PDG ids reported
+      beside: a type counts for our catalogue only when C is clear and C exceeds the floor C_0 (C - C_0 > 0 with the widened
+      intervals not overlapping), i.e. the gain is more than our pool conventions give; YES (switch worth it) when that holds
+      on every extrapolation type (Daniel''s new processes, more legs, one loop, hard regions, new combinations); otherwise
+      NO, reported with each type''s state (better beyond floor, within floor, level, worse), a mixed result being a NO for
+      ''every type'' that names where ours wins. Step 11 (D364 ''tested again on our latest setup''): level on every group
+      of a catalogue = PDG ids and quantum numbers behave the same there (claim holds at this setup); differ on a group =
+      the claim fails on that group, with its sign. Runs: 4 eval jobs on CC (site pick 2026-12-11 allots CC 4 jobs; lxplus
+      not verified; Jean Zay waits 47-193 h), wall target 1.5 h each, --time 04:00:00, 6 GPU-h under D924. Disk: each read
+      folder holds ~780 probes x 1e4 events x 5 float32 arrays <= 0.16 GB, 0.6 GB for four, against 87.9 GB free on CC /sps
+      (2026-12-11). Figures after: one CPU job.'
+    sources: D629, D646, D834, D364, D846, D887, D922, D924; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json
+      (bar 0.054)
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
