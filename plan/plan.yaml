@@ -102590,3 +102590,38 @@ entries:
   ask_prior: 'no earlier result: searched the fg_preproc findings for a note to Suprio; no decision: searched site decisions
     --project FA for an approval of this file'
   blocks_steps: *id003
+- id: students_talk
+  title: 15-minute scaling-laws talk for students from other fields
+  question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
+    it helps for scattering amplitudes, how uncertainties and symmetries enter, and what our scaling laws show?
+  status: running
+  quotes:
+  - said_at: '2026-12-11T13:12:47.555000+00:00'
+    text: Do that for now, let's see how much that is already and if we have time to mention a bit about going up to foundation
+      models
+    decision: D929
+    covers:
+    - 'students_talk: a 15-minute informal talk for students and PhD students from other fields on scaling laws'
+    - outline as in Joaquin's 2026-12-11 message (ML intro
+    - amplitudes
+    - uncertainties
+    - symmetries
+    - LLoCa and L-GATr
+    - scaling laws
+    - setup
+    - ttH D/C/N scalings
+    - per-family scalings
+    - exponents against final-state multiplicity; muP and ID measurement in backups)
+  decisions:
+  - D929
+  next: Build the beamer deck in Joaquin's outline order (2026-12-11 message, D929), reusing explanatory slides and figures
+    from talks/*; muP and the intrinsic-dimension measurement in backups; build, look at every page, send the PDF
+  done_when: null
+  notes_ref: null
+  match: zz_none_students_talk
+  evidence:
+    runs: []
+    commit: null
+    paths: []
+  dead_ends: []
+  asks: []
