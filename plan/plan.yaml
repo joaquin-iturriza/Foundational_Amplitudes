@@ -87423,6 +87423,19 @@ entries:
       cancelled the job during the sigma stage''s evaluation (TIMEOUT 00:58); dan_pid never ran. Still unchecked: sigma-stage
       evaluation/plots and Daniel''s PDG-id cell at the large width; step time on CC. Next: the 12-run batch on CC/lxplus
       (not Jean Zay: step 9), step time and the unchecked stages read from its own first jobs, after Joaquin''s GPU go.'
+  - at: '2026-12-11T02:59:39+00:00'
+    text: '2026-12-11 (owner a3f60762c769b9db1): step 8 curves and sigma stage read (analysis/catalog_case/lr_search_read.py
+      --production @2b17d16b0, data/production_curves.json, figs/production_curves.png; tier-0 of FA-ccin2p3-a74f53c1/7f8f1b0d/ad538b04/140fbec9,
+      cell per run from seed_batch_664339{56,59,60,61}.out). All four COMPLETED, 134156 steps, 101 validations every 1341
+      steps, best val_loss_no_reg (HETEROSC NLL) at or one before the last validation: v4 QN -4.5665 (wall 20.3 h, 0.528 s/step),
+      v4 PDG ids -4.5785 (19.9 h), Daniel QN -7.1702 (18.6 h, 0.484 s/step), Daniel PDG ids -7.2234 (18.6 h); all under the
+      31 h target. catalog_v4 curves smooth (largest rise over the running minimum 0.064 QN, 0.124 PDG ids, 2-3 single-reading
+      spikes > 0.05). Daniel''s two curves jitter through the middle of training: 26 (QN) and 25 (PDG ids) isolated single-reading
+      spikes > 0.05, largest rise 0.60 / 0.81 nats, until ~114k steps, then smooth through the anneal to the best at the end;
+      the same validation-NLL spikes as the small-batch scan (finding 2026-12-01 (a)); selection takes the last checkpoint,
+      so no spiked checkpoint is used; mechanism (sigma collapse on a few events vs mu) not read: no mu-MSE curve in per_process_metrics.json.
+      Sigma stages: 250 steps, no traceback, val NLL falling 0.002-0.03 to flat, preds_{val,test,train}.npz and per_process_metrics
+      written for all four (out_0.log).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
