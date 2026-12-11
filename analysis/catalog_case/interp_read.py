@@ -331,11 +331,11 @@ def main():
                 print(f"{lab:24s} {cat:4s} n={r['n']:3d} D={r['D']:+.3f} [{r['ci95'][0]:+.3f},{r['ci95'][1]:+.3f}]"
                       f" seed spread {r['seed_spread']} band {r.get('band')}: {r['verdict']}")
         for e in ("qn", "pid"):
-            r = res["groups"][k]["cat_" + e]
+            r = res["groups"][k].get("cat_" + e, {})
             if r.get("n"):
                 print(f"{lab:24s} Daniel/ours {e:3s} n={r['n']:3d} C={r['C']:+.3f} [{r['ci95'][0]:+.3f},{r['ci95'][1]:+.3f}]"
                       f" band {r['band']:.3f}: {r['verdict']}")
-            r = res["groups"][k]["cat_" + e + "_apart"]
+            r = res["groups"][k].get("cat_" + e + "_apart", {})
             if r.get("n"):
                 print(f"{lab:24s}   apart (class differs) {e:3s} n={r['n']:3d} C={r['C']:+.3f}")
     for e, r in res.get("floor", {}).items():
