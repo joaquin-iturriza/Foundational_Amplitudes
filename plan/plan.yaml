@@ -86647,9 +86647,9 @@ entries:
     decision: D927
   owner:
     agent: ad0dcdc4930223341
-    state: working
+    state: stopped
     since: '2026-12-11T13:19:14+00:00'
-    state_at: '2026-12-11T13:19:14+00:00'
+    state_at: '2026-12-11T13:45:18.648000+00:00'
     context: 205234
     context_at: '2026-12-11T13:39:55+00:00'
   findings:
@@ -103070,9 +103070,9 @@ entries:
     at: '2026-12-11T13:14:55+00:00'
   owner:
     agent: ad527649172a972ee
-    state: working
+    state: stopped
     since: '2026-12-11T13:15:53+00:00'
-    state_at: '2026-12-11T13:39:52.191000+00:00'
+    state_at: '2026-12-11T13:44:00.529000+00:00'
     context: 207212
     context_at: '2026-12-11T13:40:48+00:00'
   setup:
