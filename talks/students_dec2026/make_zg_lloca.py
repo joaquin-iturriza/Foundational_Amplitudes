@@ -12,5 +12,5 @@ x, y = zip(*d["lloca"][green][0]); ax.plot(x, y, "s--", color=ps.C.vermillion, l
 ax.set_xscale("log"); ax.set_yscale("log")
 ax.set_xlabel(r"$D_{\rm train}$"); ax.set_ylabel(r"$\langle(A_{\rm NN}-A_{\rm true})^2\rangle_{\rm test}$")
 ps.legend(ax, "lower left")
-ax.set_ylim(1e-11, 10); ax._ps_fit_top = True  # legend sits in the empty lower left, so make_room must not grow the range
+ax.set_ylim(1e-15, 10); ax._ps_fit_top = True  # legend sits in the empty lower left, so make_room must not grow the range
 ps.save(fig, "/home/joaquin/work/FA/talks/students_dec2026/figs/zg_lloca_mlp")
