@@ -97369,7 +97369,8 @@ entries:
     context: 141338
     context_at: '2026-12-10T06:17:46+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
-  waiting_since: '2026-12-09T19:16:43+00:00'
+  waiting_since: '2026-12-11T13:16:49+00:00'
+  blocks: step 34 of kit_twoloop_data
   blocks_steps:
   - 34
 - id: loop_r
