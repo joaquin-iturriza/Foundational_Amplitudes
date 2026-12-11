@@ -65,16 +65,16 @@
   \vfill
 \end{frame}
 
-%---------------------------------------------------------------- ML
-\begin{frame}{¿Qué es una red neuronal?}
+%---------------------------------------------------------------- 1. ML
+\begin{frame}{Machine learning en una slide}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \footnotesize
       \begin{itemize}
-        \item Una función con muchos parámetros que ajustamos a partir de ejemplos.
-        \item Cada neurona: suma pesada de sus entradas y una \textbf{función de activación} $\phi$,
+        \item \textbf{Red neuronal:} capas de neuronas; cada neurona hace una suma pesada de sus entradas,
           \[ h = \phi\Big(\sum_j w_j x_j + b\Big) \]
-        \item \textbf{Entrenar:} medir cuánto se equivoca la red (la loss) y mover los pesos para que se equivoque menos.
+        \item \textbf{Función de activación} $\phi$: la no linealidad que le permite a la red aproximar cualquier función.
+        \item \textbf{Entrenamiento:} se mide el error con una loss y se ajustan los pesos $w,b$ por descenso por gradiente.
       \end{itemize}
     \end{column}
     \begin{column}{0.5\textwidth}
@@ -95,213 +95,148 @@
   \takeaway{El trabajo pasa a ser encontrar los hiperparámetros correctos.}
 \end{frame}
 
-%---------------------------------------------------------------- AMPLITUDE
+%---------------------------------------------------------------- 2. AMPLITUDES
 \begin{frame}{Amplitudes de scattering}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \footnotesize
       \begin{itemize}
-        \item Chocan partículas, salen partículas: \Amp{} da la \textbf{probabilidad} de cada resultado.
-        \item Va de los momentos de las partículas a un número positivo.
-        \item \textbf{Caro de calcular:} $gg\to n\,g$ tiene 4, 25, 220, 2485, 34300, \dots\ diagramas de Feynman para $n=2,\dots,6$.
-        \item Interpolar anda mal: oscila entre nodos, no mejora con más datos, sufre con muchas dimensiones.
-        \item Las redes siguen mejorando con más datos.
+        \item Chocan partículas y salen partículas: la amplitud \Amp{} da la probabilidad de cada resultado.
+        \item Son caras de calcular: el número de diagramas de Feynman crece muy rápido con la cantidad de partículas ($gg\to n\,g$: 4, 25, 220, 2485, 34300 para $n=2,\dots,6$).
+        \item Interpolar es una mala solución.
+        \item Las redes neuronales arreglan la mayoría de esos problemas.
       \end{itemize}
     \end{column}
     \begin{column}{0.5\textwidth}
       \centering
-      \includegraphics[height=0.3\textheight,keepaspectratio]{amp_surface_pts.png}\\[0.2em]
-      \includegraphics[height=0.32\textheight,width=\linewidth,keepaspectratio]{p3-000.png}
+      \includegraphics[height=0.62\textheight,width=\linewidth,keepaspectratio]{p3-000.png}
     \end{column}
   \end{columns}
-  \takeaway{Las redes neuronales resuelven casi todos los problemas de la interpolación.}
 \end{frame}
 
-%---------------------------------------------------------------- UNCERTAINTIES
+%---------------------------------------------------------------- 3. UNCERTAINTIES
 \begin{frame}{Incertezas}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \footnotesize
       \begin{itemize}
-        \item La red predice la amplitud $\bar A$ \emph{y} su incerteza $\sigma$.
-        \item Loss heterocedástica (likelihood gaussiana):
+        \item La red predice la amplitud $\bar A$ y su incerteza $\sigma$, minimizando la loss heterocedástica:
       \end{itemize}
       \[ \mathcal{L}_{\rm het} = \left\langle \frac{(A_{\rm true}-\bar A)^2}{2\sigma^2} + \log\sigma \right\rangle \]
       \begin{itemize}
-        \item Calibrada si el pull $t=(\bar A-A_{\rm true})/\sigma$ sigue una $\mathcal{N}(0,1)$.
+        \item Si están bien calibradas, el pull $t=(\bar A-A_{\rm true})/\sigma$ sigue una $\mathcal{N}(0,1)$.
       \end{itemize}
     \end{column}
     \begin{column}{0.52\textwidth}
       \centering
-      \includegraphics[height=0.55\textheight,width=\linewidth,keepaspectratio]{pull_plot_sampl_nomargin.pdf}
+      \includegraphics[height=0.62\textheight,width=\linewidth,keepaspectratio]{pull_plot_sampl_nomargin.pdf}
     \end{column}
   \end{columns}
-  \takeaway{Incertezas bien calibradas para datasets suficientemente grandes.}
 \end{frame}
 
-%---------------------------------------------------------------- SYMMETRIES
-\begin{frame}{Darle la física a la red: simetrías}
+%---------------------------------------------------------------- 4. SYMMETRIES
+\begin{frame}{Simetrías en machine learning}
+  \footnotesize
+  \centering
+  \begin{tikzpicture}[>=latex, box/.style={draw=navy,thick,rounded corners=3pt,minimum height=8mm,align=center,inner sep=4pt}]
+    \node (p) {cuadrimomentos $p_1,\dots,p_n$};
+    \node[box,right=1.2cm of p] (nn) {red neuronal};
+    \node[right=1.2cm of nn] (a) {amplitud \Amp{}};
+    \draw[->,thick] (p)--(nn); \draw[->,thick] (nn)--(a);
+  \end{tikzpicture}
+  \vskip1.2em
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{\textcolor{navy}{Opción 1:}} pasarle a la red solo los \textbf{invariantes} $p_i\cdot p_j$.
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \textbf{\textcolor{navy}{Opción 2:}} meter la simetría en la red: \textbf{cada operación conmuta} con una transformación de Lorentz $\Lambda$, entonces toda la red conmuta,
+      \[ \ell(\Lambda x) = \Lambda\,\ell(x)\ \text{para cada capa} \;\Rightarrow\; f(\Lambda p) = f(p), \]
+      y dos eventos conectados por una transformación de Lorentz dan la misma salida.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%---------------------------------------------------------------- 5. LLOCA / LGATR
+\begin{frame}{LLoCa y L-GATr}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \footnotesize
+      \textbf{\textcolor{navy}{LLoCa}}
       \begin{itemize}
-        \item Las redes gastan capacidad en \textbf{aprender la estructura de los datos}; si se la damos de entrada, aprenden mejor al mismo costo.
-        \item Vamos de los cuadrimomentos $p_i$ a $|\mathcal{A}|^2$, que es \textbf{invariante de Lorentz}. Dos formas de usarlo:
-          \begin{itemize}
-            \item pasarle a la red solo \textbf{invariantes} $p_i\cdot p_j$;
-            \item hacer que \textbf{cada operación conmute} con una transformación de Lorentz $\Lambda$: entonces toda la red conmuta, y dos eventos relacionados por $\Lambda$ dan la misma salida.
-          \end{itemize}
-      \end{itemize}
-      \centering
-      \includegraphics[width=0.55\linewidth]{p30-002.png}
-    \end{column}
-    \begin{column}{0.5\textwidth}
-      \centering
-      \includegraphics[height=0.40\textheight]{spiral_raw.png}\hfill
-      \includegraphics[height=0.40\textheight]{spiral_sin.png}\\[0.3em]
-      {\scriptsize\color{gray} \textbf{Juguete:} misma red, mismos datos en espiral. Entradas crudas $(x_1,x_2)$ (izquierda)
-      contra $(\sin x_1,\sin x_2)$, que respetan la estructura (derecha): la loss de test baja $\sim 8\times$.}
-    \end{column}
-  \end{columns}
-  \takeaway{Codificar la simetría da un mejor surrogate sin costo extra.}
-\end{frame}
-
-%---------------------------------------------------------------- LLOCA / LGATR
-\begin{frame}{Dos redes equivariantes de Lorentz: LLoCa y L-GATr}
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \footnotesize
-      \textbf{\textcolor{navy}{LLoCa}} (Lorentz local canonicalization)
-      \begin{itemize}
-        \item La red aprende un \textbf{sistema de referencia local} para cada partícula.
-        \item Dentro de su propio sistema vale todo: cualquier red, cualquier operación.
-        \item Para comparar partículas (attention), primero se llevan a un \textbf{sistema común}.
+        \item Aprendemos un sistema de referencia para cada partícula.
+        \item En el sistema local podemos aplicar cualquier transformación.
+        \item Para la attention, ponemos las partículas en un sistema común.
       \end{itemize}
       \centering
       \includegraphics[width=\linewidth]{lloca_pipeline.png}
     \end{column}
     \begin{column}{0.5\textwidth}
       \footnotesize
-      \textbf{\textcolor{navy}{L-GATr}} (Lorentz geometric algebra transformer)
+      \textbf{\textcolor{navy}{L-GATr}}
       \begin{itemize}
-        \item Escalares, vectores, \dots\ son objetos geométricos distintos: las capas \textbf{nunca los mezclan de forma indebida}.
-        \item La attention usa el \textbf{producto de Lorentz} $q^0k^0-\vec q\cdot\vec k$ en lugar del producto escalar usual.
+        \item No mezclamos indebidamente objetos geométricos distintos (escalares, vectores, \dots).
+        \item En la attention, el producto escalar se reemplaza por el producto de Lorentz.
       \end{itemize}
       \centering
       \includegraphics[width=\linewidth]{p30-000.png}
     \end{column}
   \end{columns}
-  \takeaway{Las dos hacen que la red conmute con las transformaciones de Lorentz.}
 \end{frame}
 
-%---------------------------------------------------------------- SCALING LAWS
-\begin{frame}{Leyes de escala: el rendimiento es predecible}
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \footnotesize
-      \begin{itemize}
-        \item Si aumentamos los \textbf{datos} $D$, el \textbf{cómputo} $C$ o el \textbf{tamaño} $N$, el error baja como una \textbf{ley de potencias}.
-      \end{itemize}
-      \vskip-0.2em
-      \[ \boxed{\,L(X,Y,Z) = \left(X_c/X\right)^{\alpha_X} + K(Y,Z)\,} \]
-      \begin{itemize}
-        \item Una recta en log-log, hasta un plateau que fijan los otros recursos.
-        \item Con la pendiente $\alpha$ podemos \textbf{predecir} qué recursos hacen falta para una precisión dada, antes de gastarlos.
-      \end{itemize}
-      \centering
-      \includegraphics[height=0.2\textheight,keepaspectratio]{tth_C.pdf}
-    \end{column}
-    \begin{column}{0.5\textwidth}
-      \centering
-      \includegraphics[height=0.25\textheight,width=0.48\linewidth,keepaspectratio]{p4-000.png}\hfill
-      \includegraphics[height=0.25\textheight,width=0.48\linewidth,keepaspectratio]{p4-001.png}\\[0.3em]
-      \includegraphics[height=0.25\textheight,width=0.48\linewidth,keepaspectratio]{p4-002.png}\\[0.1em]
-      {\scriptsize\color{gray} modelos de lenguaje, clasificación de imágenes, clasificación de jets (arXiv:2001.08361, 1712.00409, 2312.02264).}
-    \end{column}
-  \end{columns}
-  \takeaway{Leyes de escala parecidas aparecen en muchas aplicaciones del deep learning.}
+%---------------------------------------------------------------- 6. SCALING LAWS
+\begin{frame}{Leyes de escala}
+  \centering
+  \includegraphics[height=0.62\textheight,width=0.36\linewidth,keepaspectratio]{tth_C.pdf}\hfill
+  \includegraphics[height=0.3\textheight,width=0.3\linewidth,keepaspectratio]{p4-000.png}\hfill
+  \includegraphics[height=0.3\textheight,width=0.3\linewidth,keepaspectratio]{p4-002.png}
+  \vskip0.4em
+  \footnotesize El error baja como una ley de potencias en los datos, el cómputo y el tamaño de la red; lo mismo se ve en modelos de lenguaje y en clasificación de jets.
 \end{frame}
 
-%---------------------------------------------------------------- SETUP
+%---------------------------------------------------------------- 7. SETUP
 \begin{frame}{Setup: los procesos}
   \footnotesize
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \begin{itemize}
-        \item Todos los datos generados con MadGraph, amplitudes a orden más bajo.
-        \item Caso de estudio principal: $q\bar q\to t\bar tH$.
-        \item Familias con cada vez más partículas:
-          \begin{itemize}
-            \item $Z$ con jets: $q\bar q\to Z+ng$, $n=1,\dots,4$;
-            \item $WZ$ con jets: $q\bar q\to WZ+ng$;
-            \item $WWZ$: $q\bar q\to WWZ$;
-            \item dos fotones con jets: $gg\to\gamma\gamma+ng$.
-          \end{itemize}
-        \item Redes: MLP sobre invariantes, y LLoCa.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.5\textwidth}
-      \centering
-      \includegraphics[width=\linewidth]{processes.pdf}
-    \end{column}
-  \end{columns}
-  \takeaway{Un conjunto variado de procesos, con características físicas muy distintas.}
-\end{frame}
-
-%---------------------------------------------------------------- ttH
-\begin{frame}{Resultado: escaleo limpio para $q\bar q \to t\bar t H$}
-  \centering
-  \includegraphics[height=0.42\textheight,width=0.32\linewidth,keepaspectratio]{tth_D.pdf}\hfill
-  \includegraphics[height=0.42\textheight,width=0.32\linewidth,keepaspectratio]{tth_C.pdf}\hfill
-  \includegraphics[height=0.42\textheight,width=0.32\linewidth,keepaspectratio]{tth_N.pdf}\\[0.3em]
-  {\scriptsize\color{gray} error en función del tamaño del dataset $D$ (izquierda), del cómputo $C$ (centro) y del tamaño de la red $N$ (derecha). Líneas: leyes de potencias ajustadas.}
-  \vskip0.4em
-  \footnotesize
   \begin{itemize}
-    \item Leyes de potencias a lo largo de \textbf{muchos órdenes de magnitud} en los tres casos.
-    \item \textbf{Mandan los datos:} con pocos datos nada ayuda; arriba de $\sim\!10^4$ parámetros, el tamaño casi no importa.
+    \item Datos generados con MadGraph, amplitudes a orden más bajo.
+    \item $q\bar q\to t\bar tH$
+    \item $q\bar q\to Z+ng$, \quad $n=1,\dots,4$
+    \item $q\bar q\to WZ+ng$, \quad $q\bar q\to WWZ$
+    \item $gg\to\gamma\gamma+ng$
   \end{itemize}
-  \takeaway{Leyes de potencias muy limpias, y el cuello de botella son los \emph{datos}, no el tamaño del modelo.}
 \end{frame}
 
-%---------------------------------------------------------------- FAMILIES
-\begin{frame}{Escaleo: $Z$ más gluones}
+%---------------------------------------------------------------- 8. ttH
+\begin{frame}{$q\bar q \to t\bar t H$: escaleo con $D$, $C$ y $N$}
   \centering
-  \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{SLOPE_COMPARISON_ITERATIONSBIEN_zg_MSE.pdf}\hfill
-  \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_zg_MSE.pdf}\\[0.3em]
-  {\scriptsize\color{gray} $q\bar q\to Z+ng$: error en función del cómputo (izquierda) y del tamaño del dataset (derecha).}
-  \takeaway{Los procesos más simples mejoran mucho más rápido.}
+  \includegraphics[height=0.7\textheight,width=0.32\linewidth,keepaspectratio]{tth_D.pdf}\hfill
+  \includegraphics[height=0.7\textheight,width=0.32\linewidth,keepaspectratio]{tth_C.pdf}\hfill
+  \includegraphics[height=0.7\textheight,width=0.32\linewidth,keepaspectratio]{tth_N.pdf}
 \end{frame}
 
-\begin{frame}{Escaleo: dos fotones más gluones}
+%---------------------------------------------------------------- 9. FAMILIES
+\begin{frame}{Escaleo para cada familia de procesos}
   \centering
-  \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{SLOPE_COMPARISON_ITERATIONSBIEN_aag_MSE.pdf}\hfill
-  \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_aag_MSE.pdf}\\[0.3em]
-  {\scriptsize\color{gray} $gg\to\gamma\gamma+ng$: error en función del cómputo (izquierda) y del tamaño del dataset (derecha).}
-  \takeaway{El patrón se mantiene con más partículas.}
+  \includegraphics[height=0.38\textheight,width=0.32\linewidth,keepaspectratio]{SLOPE_COMPARISON_ITERATIONSBIEN_zg_MSE.pdf}\hfill
+  \includegraphics[height=0.38\textheight,width=0.32\linewidth,keepaspectratio]{SLOPE_COMPARISON_ITERATIONSBIEN_aag_MSE.pdf}\hfill
+  \includegraphics[height=0.38\textheight,width=0.32\linewidth,keepaspectratio]{SLOPE_COMPARISON_ITERATIONSBIEN_wz_MSE.pdf}\\
+  \includegraphics[height=0.38\textheight,width=0.32\linewidth,keepaspectratio]{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_zg_MSE.pdf}\hfill
+  \includegraphics[height=0.38\textheight,width=0.32\linewidth,keepaspectratio]{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_aag_MSE.pdf}\hfill
+  \includegraphics[height=0.38\textheight,width=0.32\linewidth,keepaspectratio]{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_wz_MSE.pdf}
 \end{frame}
 
-\begin{frame}{Escaleo: bosones $W$ y $Z$ más gluones}
-  \centering
-  \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{SLOPE_COMPARISON_ITERATIONSBIEN_wz_MSE.pdf}\hfill
-  \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_wz_MSE.pdf}\\[0.3em]
-  {\scriptsize\color{gray} $q\bar q\to WZ+ng$ y $WWZ$: error en función del cómputo (izquierda) y del tamaño del dataset (derecha).}
-  \takeaway{Aunque físicamente son procesos muy distintos, se comportan parecido.}
-\end{frame}
-
-%---------------------------------------------------------------- DOF
-\begin{frame}{La pendiente la fija la física}
+%---------------------------------------------------------------- 10. EXPONENTS
+\begin{frame}{Exponentes y número de partículas finales}
   \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.42\textwidth}
       \footnotesize
       \begin{itemize}
-        \item Teoría: el exponente está acotado por la \textbf{dimensión intrínseca} $d$ de los datos, $\alpha \gtrsim 4/d$.
-        \item Para una amplitud, $d$ se \textbf{conoce de antemano}: en una colisión $2\to n_f$ hay $3n_f$ componentes de momento, menos 4 por conservación de energía y momento,
+        \item Grados de libertad de una colisión $2\to n_f$: $3n_f$ componentes de momento, menos 4 por conservación de energía y momento,
           \[ d = 3\,n_f - 4 . \]
-        \item Más partículas $\Rightarrow$ menor pendiente $\Rightarrow$ más difícil de aprender, y se puede cuantificar antes.
+        \item Estimación teórica: el exponente está acotado por la dimensión intrínseca, $\alpha \gtrsim 4/d$.
       \end{itemize}
     \end{column}
-    \begin{column}{0.52\textwidth}
+    \begin{column}{0.58\textwidth}
       \centering
       {\scriptsize
        \textcolor{cZ}{$\bullet$}\,$Z{+}ng$\quad
@@ -309,47 +244,23 @@
        \textcolor{cAA}{$\bullet$}\,$\gamma\gamma{+}ng$\quad
        \textcolor{cWWZ}{$\bullet$}\,$WWZ$\quad
        \textcolor{cttH}{$\bullet$}\,$t\bar tH$}\\[3pt]
-      \includegraphics[height=0.4\textheight,width=\linewidth,keepaspectratio]{alphas_panels.png}\\[0.1em]
-      {\scriptsize\color{gray} exponentes ajustados en función de la cantidad de partículas en el estado final; gris: debajo de la cota.}
+      \includegraphics[height=0.6\textheight,width=\linewidth,keepaspectratio]{alphas_panels.png}
     \end{column}
   \end{columns}
-  \takeaway{Un número físico, $d=3n_f-4$, predice cómo escalea el surrogate.}
 \end{frame}
-
-%---------------------------------------------------------------- THANKS
-\begin{frame}[plain]\centering\vfill {\color{navy}\Large\bfseries ¡Gracias!}\vfill\end{frame}
 
 %================================================================ BACKUP
 \begin{frame}[plain]\centering\vfill {\color{gray}\large Backup}\vfill\end{frame}
 
-\begin{frame}{Backup: $\mu$P, entrenamiento estable para cualquier ancho}
+\begin{frame}{Backup: $\mu$P}
   \centering
-  \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{coord_sp.pdf}\hfill
-  \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{coord_mup.pdf}\\[0.3em]
-  {\scriptsize\color{gray} coordinate check: con la parametrización estándar (izquierda) las activaciones se corren con el ancho;
-  con $\mu$P (derecha) se mantienen estables, y el learning rate se transfiere entre tamaños de modelo.}
-\end{frame}
-
-\begin{frame}{Backup: $\mu$P, el learning rate se transfiere}
-  \centering
-  \includegraphics[height=0.6\textheight,keepaspectratio]{qq_tth_mup_mlp_MSE_muP_TEST_MSE_FINAL_fits.pdf}\\[0.3em]
-  {\scriptsize\color{gray} $q\bar q\to t\bar tH$: error en función del learning rate para tres anchos de red; el óptimo no se mueve.}
-  \takeaway{Optimizamos los hiperparámetros una vez en un modelo chico y barato, y los usamos en todos los tamaños.}
+  \includegraphics[height=0.7\textheight,keepaspectratio]{qq_tth_mup_mlp_MSE_muP_TEST_MSE_FINAL_fits.pdf}
 \end{frame}
 
 \begin{frame}{Backup: dimensión intrínseca medida}
   \centering
-  \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{qq_tth_mup_mlp_MSE_SAMPLESIZEBIEN1e4EPOCHS_FINAL_IDs.pdf}\hfill
-  \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{qq_tth_mup_mlp_MSE_PARAMETERS_FINAL_IDs.pdf}\\[0.3em]
-  {\scriptsize\color{gray} $q\bar q\to t\bar tH$: dimensión intrínseca de la representación interna de la red, en función del tamaño del dataset (izquierda) y del tamaño de la red (derecha).}
-  \takeaway{La representación de la red recupera el $d$ esperado.}
-\end{frame}
-
-\begin{frame}{Backup: LLoCa equivariante contra el MLP}
-  \centering
-  \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{lloca_tth.pdf}\hfill
-  \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{lloca_zgggg.pdf}\\[0.3em]
-  {\scriptsize\color{gray} mismo exponente de escaleo; LLoCa ayuda más en el proceso simétrico con muchos gluones (derecha).}
+  \includegraphics[height=0.7\textheight,width=0.45\linewidth,keepaspectratio]{qq_tth_mup_mlp_MSE_SAMPLESIZEBIEN1e4EPOCHS_FINAL_IDs.pdf}\hfill
+  \includegraphics[height=0.7\textheight,width=0.45\linewidth,keepaspectratio]{qq_tth_mup_mlp_MSE_PARAMETERS_FINAL_IDs.pdf}
 \end{frame}
 
 \end{document}
