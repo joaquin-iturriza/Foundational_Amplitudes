@@ -65,23 +65,19 @@
   \vfill
 \end{frame}
 
-%---------------------------------------------------------------- ML: NETWORK
-\begin{frame}{Un poco de machine learning: ¿qué es una red neuronal?}
+%---------------------------------------------------------------- ML
+\begin{frame}{¿Qué es una red neuronal?}
   \begin{columns}[T]
-    \begin{column}{0.56\textwidth}
+    \begin{column}{0.5\textwidth}
       \footnotesize
       \begin{itemize}
-        \item \textbf{Machine learning:} ajustar una función muy flexible a partir de ejemplos, sin escribir la fórmula a mano.
-        \item \textbf{Red neuronal (MLP):} capas de ``neuronas'' apiladas.
-          \begin{itemize}
-            \item cada neurona hace una suma pesada y después aplica una no linealidad,
-            \[ h = \phi\Big(\sum_j w_j x_j + b\Big) \]
-            \item ancho $=$ neuronas por capa, profundidad $=$ cantidad de capas.
-          \end{itemize}
-        \item \textbf{Función de activación} $\phi$ (ReLU, GELU, tanh, \dots): sin ella, toda la red es una única transformación lineal.
+        \item Una función con muchos parámetros que ajustamos a partir de ejemplos.
+        \item Cada neurona: suma pesada de sus entradas y una \textbf{función de activación} $\phi$,
+          \[ h = \phi\Big(\sum_j w_j x_j + b\Big) \]
+        \item \textbf{Entrenar:} medir cuánto se equivoca la red (la loss) y mover los pesos para que se equivoque menos.
       \end{itemize}
     \end{column}
-    \begin{column}{0.44\textwidth}
+    \begin{column}{0.5\textwidth}
       \centering
       \begin{tikzpicture}[scale=0.62, every node/.style={circle,draw=navy,thick,minimum size=6mm,inner sep=0}]
         \foreach \i/\y in {1/1,2/2,3/3} \node (i\i) at (0,\y) {};
@@ -96,114 +92,50 @@
       \includegraphics[height=0.25\textheight,keepaspectratio]{activations.pdf}
     \end{column}
   \end{columns}
-  \takeaway{Un MLP es un aproximador de funciones general que se entrena con datos.}
-\end{frame}
-
-%---------------------------------------------------------------- ML: TRAINING
-\begin{frame}{Entrenar una red neuronal}
-  \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
-      \footnotesize
-      \begin{itemize}
-        \item Los pesos $\theta=\{w,b\}$ arrancan al azar.
-        \item La \textbf{loss} (función de pérdida) mide cuánto se equivoca la red en los ejemplos de entrenamiento, por ejemplo
-          \[ \mathcal{L}_{\rm MSE}=\big\langle (A_{\rm true}(x)-A_{\rm NN}(x))^2\big\rangle_{x\sim D_{\rm train}} \]
-        \item \textbf{Descenso por gradiente:} mover los pesos ``cuesta abajo'', $\theta \to \theta - \eta\,\nabla_\theta\mathcal{L}$.
-        \item Todo lo demás hay que elegirlo: learning rate $\eta$, batch size, ancho, profundidad, scheduler, \dots: los \textbf{hiperparámetros}.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \centering
-      \includegraphics[width=\linewidth]{learning_rate.pdf}\\[0.1em]
-      {\scriptsize\color{gray} el mismo descenso con un learning rate muy chico, razonable y muy grande.}
-    \end{column}
-  \end{columns}
-  \takeaway{Encontrar los hiperparámetros correctos para cada problema sigue siendo el desafío central.}
+  \takeaway{El trabajo pasa a ser encontrar los hiperparámetros correctos.}
 \end{frame}
 
 %---------------------------------------------------------------- AMPLITUDE
-\begin{frame}{¿Qué es una amplitud de scattering?}
+\begin{frame}{Amplitudes de scattering}
   \begin{columns}[T]
-    \begin{column}{0.56\textwidth}
+    \begin{column}{0.5\textwidth}
       \footnotesize
       \begin{itemize}
-        \item Chocan partículas, salen partículas. \Amp{} da la \textbf{probabilidad} de cada resultado.
-        \item \textbf{Entrada:} los momentos de las partículas que entran y salen (un punto del ``espacio de fases'').
-        \item \textbf{Salida:} un número positivo.
-        \item Es el primer ingrediente de cada evento simulado en el LHC.
-        \item \textbf{El costo explota} con más partículas en el estado final o a más loops: $g g\to n\,g$ tiene
-          4, 25, 220, 2485, 34300, \dots\ diagramas de Feynman para $n=2,3,4,5,6$.
+        \item Chocan partículas, salen partículas: \Amp{} da la \textbf{probabilidad} de cada resultado.
+        \item Va de los momentos de las partículas a un número positivo.
+        \item \textbf{Caro de calcular:} $gg\to n\,g$ tiene 4, 25, 220, 2485, 34300, \dots\ diagramas de Feynman para $n=2,\dots,6$.
+        \item Interpolar anda mal: oscila entre nodos, no mejora con más datos, sufre con muchas dimensiones.
+        \item Las redes siguen mejorando con más datos.
       \end{itemize}
-      \vskip0.3em
-      \centering\fbox{\footnotesize momentos de las partículas $\;\longrightarrow\;$ \Amp{}}
     \end{column}
-    \begin{column}{0.44\textwidth}
+    \begin{column}{0.5\textwidth}
       \centering
-      \includegraphics[width=0.80\linewidth]{amp_surface_pts.png}\\[0.1em]
-      {\scriptsize\color{gray} \Amp{} sobre un corte del espacio de fases; \textcolor{warn}{puntos} $=$ datos de entrenamiento.}
+      \includegraphics[height=0.3\textheight,keepaspectratio]{amp_surface_pts.png}\\[0.2em]
+      \includegraphics[height=0.32\textheight,width=\linewidth,keepaspectratio]{p3-000.png}
     \end{column}
   \end{columns}
-  \takeaway{Un surrogate de amplitudes es una red que va de los momentos de las partículas a \Amp{}.}
+  \takeaway{Las redes neuronales resuelven casi todos los problemas de la interpolación.}
 \end{frame}
 
-%---------------------------------------------------------------- INTERPOLATION
-\begin{frame}{¿Y por qué no interpolar?}
+%---------------------------------------------------------------- UNCERTAINTIES
+\begin{frame}{Incertezas}
   \begin{columns}[T]
-    \begin{column}{0.42\textwidth}
+    \begin{column}{0.48\textwidth}
       \footnotesize
       \begin{itemize}
-        \item Calcular la amplitud (lenta) en un conjunto de puntos e interpolar entre ellos.
-        \item Interpolación clásica:
-          \begin{itemize}
-            \item fenómeno de Runge: oscilaciones salvajes entre nodos;
-            \item difícil incorporar datos nuevos;
-            \item maldición de la dimensionalidad.
-          \end{itemize}
-        \item Las redes siguen mejorando como una recta en log-log; los splines se estancan.
-      \end{itemize}
-      \centering
-      \includegraphics[height=0.15\textheight]{p19-000.png}
-    \end{column}
-    \begin{column}{0.58\textwidth}
-      \centering
-      \includegraphics[height=0.55\textheight,width=\linewidth,keepaspectratio]{p3-000.png}\\[0.1em]
-      {\scriptsize\color{gray} error de aproximación en función de la cantidad de puntos de entrenamiento, $q\bar q\to t\bar tH$ (arXiv:2412.09534).}
-    \end{column}
-  \end{columns}
-  \takeaway{El machine learning resuelve todos estos problemas.}
-\end{frame}
-
-%---------------------------------------------------------------- HET LOSS
-\begin{frame}{Una barra de error: la loss heterocedástica}
-  \begin{columns}[T]
-    \begin{column}{0.56\textwidth}
-      \footnotesize
-      \begin{itemize}
-        \item MSE común: la red predice solo la amplitud.
-        \item \textbf{Heterocedástica:} la red predice la amplitud $\bar A$ \emph{y} una incerteza $\sigma$ para cada punto.
-        \item Suponemos una likelihood gaussiana, $p(A|x)=\mathcal{N}(\bar A(x),\sigma^2(x))$, y minimizamos menos su logaritmo:
+        \item La red predice la amplitud $\bar A$ \emph{y} su incerteza $\sigma$.
+        \item Loss heterocedástica (likelihood gaussiana):
       \end{itemize}
       \[ \mathcal{L}_{\rm het} = \left\langle \frac{(A_{\rm true}-\bar A)^2}{2\sigma^2} + \log\sigma \right\rangle \]
       \begin{itemize}
-        \item La red aprende \textbf{dónde está segura y dónde no}.
-        \item Para chequear la calibración: el pull $t=(A_{\rm NN}-A_{\rm true})/\sigma$ tiene que seguir una $\mathcal{N}(0,1)$.
+        \item Calibrada si el pull $t=(\bar A-A_{\rm true})/\sigma$ sigue una $\mathcal{N}(0,1)$.
       \end{itemize}
     \end{column}
-    \begin{column}{0.44\textwidth}
+    \begin{column}{0.52\textwidth}
       \centering
-      \includegraphics[height=0.5\textheight,width=0.92\linewidth,keepaspectratio]{pull.pdf}\\[0.2em]
-      \centerline{\scriptsize\color{gray} los pulls siguen una $\mathcal{N}(0,1)$.}
+      \includegraphics[height=0.55\textheight,width=\linewidth,keepaspectratio]{pull_plot_sampl_nomargin.pdf}
     \end{column}
   \end{columns}
-  \takeaway{Una salida más: un surrogate calibrado que sabe cuánto confiar en sí mismo.}
-\end{frame}
-
-%---------------------------------------------------------------- CALIBRATION
-\begin{frame}{¿Las incertezas están bien calibradas?}
-  \centering
-  \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{pull_plot_comp_nomargin.pdf}\hfill
-  \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{pull_plot_sampl_nomargin.pdf}\\[0.3em]
-  {\scriptsize\color{gray} $q\bar q\to t\bar tH$: distribuciones de pulls contra $\mathcal{N}(0,1)$ para tres presupuestos de cómputo (izquierda) y tres tamaños de dataset (derecha).}
   \takeaway{Incertezas bien calibradas para datasets suficientemente grandes.}
 \end{frame}
 
