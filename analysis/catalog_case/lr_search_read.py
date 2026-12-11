@@ -7,7 +7,11 @@ reading above both neighbours by more than SPIKE). Trials from sweeps_local/catc
 curves from site fetch's tier-0 mirror (plots_0/per_process_metrics.json of the trial, not its sigma stage).
 
     python3 analysis/catalog_case/lr_search_read.py
-writes data/lr_search_read.json and the plot specs data/lr_search_{best,curves}.spec.json (tools/plot.py)."""
+writes data/lr_search_read.json and the plot specs data/lr_search_{best,curves}.spec.json (tools/plot.py).
+
+    python3 analysis/catalog_case/lr_search_read.py --production
+reads the four large-width pretrainings of step 8 instead (PRODUCTION: run id -> run dir; curves of the run and of its
+sigma stage, the same spike test), writes data/production_curves.json and the spec data/production_curves.spec.json."""
 import glob
 import json
 import os
@@ -19,6 +23,10 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 MIRROR = os.path.expanduser("~/.local/share/ccorch/artifacts/FA")   # site fetch's tier-0 mirror, <run id>/...
 CELLS = {"v4_qn": "ours, QN", "v4_pid": "ours, pID", "dan_qn": "Daniel's, QN", "dan_pid": "Daniel's, pID"}
 COLORS = {"v4_qn": "blue", "v4_pid": "lightblue", "dan_qn": "red", "dan_pid": "orange"}
+PRODUCTION = {"v4_qn": ("FA-ccin2p3-a74f53c1", "catcase_v4_qn_large_s42"),   # seed_batch_<job>.out of each run
+              "v4_pid": ("FA-ccin2p3-7f8f1b0d", "catcase_v4_pid_large_s42"),
+              "dan_qn": ("FA-ccin2p3-ad538b04", "catcase_dan_qn_large_s42"),
+              "dan_pid": ("FA-ccin2p3-140fbec9", "catcase_dan_pid_large_s42")}
 SPIKE = 0.05   # in val_loss_no_reg units (NLL); the cells' start-up spread is 0.15-0.21
 
 
@@ -91,7 +99,44 @@ def specs(rows):
     return best, cur
 
 
+def health(y, every):
+    """Best, its step, last minus best, spikes (a reading above both neighbours by more than SPIKE) and the
+    largest rise of a reading over the lowest reading before it."""
+    i = int(np.argmin(y))
+    mid = y[1:-1]
+    spikes = np.where((mid - y[:-2] > SPIKE) & (mid - y[2:] > SPIKE))[0] + 1
+    rise = y[1:] - np.minimum.accumulate(y)[:-1]
+    return dict(best=float(y[i]), best_step=(i + 1) * every, last_minus_best=float(y[-1] - y[i]),
+                spikes=[[int((k + 1) * every), float(y[k] - y[k - 1])] for k in spikes],
+                max_rise=float(rise.max()), max_rise_step=int((int(rise.argmax()) + 2) * every))
+
+
+def production():
+    rows, spec = [], {"kind": "metric", "out": "analysis/catalog_case/figs/production_curves", "records": [],
+                      "arms": {c: {"label": CELLS[c], "color": COLORS[c], "marker": None} for c in PRODUCTION},
+                      "xlabel": r"$t$", "ylabel": r"$L_{\rm val}(t)$", "legend": "upper right"}
+    for c, (rid, name) in PRODUCTION.items():
+        base = glob.glob(f"{MIRROR}/{rid}/**/runs/{name}", recursive=True)[0]
+        r = {"cell": c, "rid": rid, "run": name}
+        for stage, sub in (("run", ""), ("sigma", "/sigma_stage")):
+            d = json.load(open(f"{base}{sub}/plots_0/per_process_metrics.json"))
+            y, every = np.asarray(d["val_loss_no_reg"], float), int(d["validate_every_n_steps"])
+            r[stage] = dict(health(y, every), n_val=len(y), every=every, first=float(y[0]), last=float(y[-1]))
+            if stage == "run":
+                spec["records"] += [{"arm": c, "x": (k + 1) * every, "y": v} for k, v in enumerate(y.tolist())]
+        rows.append(r)
+        print(f"{c:8s} {rid} run: first {r['run']['first']:.3f} best {r['run']['best']:.4f} at {r['run']['best_step']}"
+              f" of {r['run']['n_val'] * r['run']['every']}, last-best {r['run']['last_minus_best']:+.4f}, max rise"
+              f" {r['run']['max_rise']:+.4f} at {r['run']['max_rise_step']}, spikes {r['run']['spikes']}; sigma stage:"
+              f" {r['sigma']['first']:.4f} -> {r['sigma']['last']:.4f}, spikes {r['sigma']['spikes']}")
+    json.dump(rows, open(f"{HERE}/data/production_curves.json", "w"), indent=1)
+    json.dump(spec, open(f"{HERE}/data/production_curves.spec.json", "w"), indent=1)
+
+
 def main():
+    import sys
+    if "--production" in sys.argv:
+        return production()
     rows = read()
     print("searched lr window [%.6g, %.6g] (the caption's; not drawn)" % window())
     os.makedirs(f"{HERE}/data", exist_ok=True)
