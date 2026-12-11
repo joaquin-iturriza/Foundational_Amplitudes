@@ -221,7 +221,7 @@ def draw(per_probe, figs):
               for c in cells) + "".join(f" {cat}: pid>qn {sum(pp[cat + '_pid'][p] > pp[cat + '_qn'][p] for p in both)}"
               for cat in TRAIN if cat + "_pid" in pp and cat + "_qn" in pp))
     pdraw({"kind": "box", "out": f"{figs}/interp_box", "records": recs, "arms": arms, "groups": [lab[k] for k in order],
-           "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.7})
+           "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.7, "legend_pt": "min"})
     QX, QY = YL[:-1] + r"_{\rm QN}$", YL[:-1] + r"_{\rm PDG}$"
     for cat in TRAIN:
         qn, pid = cat + "_qn", cat + "_pid"
