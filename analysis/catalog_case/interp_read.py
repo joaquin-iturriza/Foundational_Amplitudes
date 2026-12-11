@@ -67,6 +67,14 @@ def group_probes(reach, twins):
             g[k] = sorted(n for n, v in names.items() if v in keep)
             g[k + "_seen"] = sorted(n for n, v in names.items() if v == "seen" and v not in keep)
         out[c] = g
+    # each probe's class per training (our axes and Daniel's held-out), for the catalogue comparison
+    out["cls"] = {c: {n: v for st in reach[key]["sets"].values() for n, v in st.items()} for c, key in TRAIN.items()}
+    # the convention floor (design 2026-12-11): probes both trainings hold, read in our pool conventions: DANID
+    # (catalog_v4 entries identical to a process of Daniel's split) and the probes of our axes Daniel's training saw
+    import yaml
+    danid = [e["name"] for e in yaml.safe_load(open(f"{ROOT}/recipes/catalog_v4_dan_identical.yaml"))["processes"]]
+    axes = [a for _, _, ax in GROUPS for a in (ax or [])]
+    out["floor"] = sorted(set(danid) | {n for a in axes for n, v in reach[TRAIN["dan"]]["sets"][a].items() if v == "seen"})
     return out
 
 
@@ -134,17 +142,34 @@ def analyse(reads, groups, rng, spreads=None):
         for emb in ("qn", "pid"):
             a, b = "v4_" + emb, "dan_" + emb
             S = sorted(set(reads.get(a, {})) & set(reads.get(b, {})))
-            pr = [p for p in groups["v4"][k] if p in groups["dan"][k] and all(p in m[c][s] for c in (a, b) for s in S)]
-            if not pr or not S:
+            if not S:
                 res["groups"][k]["cat_" + emb] = {"n": 0}
                 continue
-            per = np.array([np.mean([np.log10(m[b][s][p]) - np.log10(m[a][s][p]) for s in S]) for p in pr])
-            lo, hi = boot_median(per, rng)
-            w = band(k, spreads)
-            res["groups"][k]["cat_" + emb] = {
-                "n": len(pr), "C": float(np.median(per)), "ci95": [float(lo), float(hi)], "band": w,
-                "verdict": "ours better" if lo - w > 0 else "ours worse" if hi + w < 0 else "level"}
+            cls = groups["cls"]
+            # a probe counts only where it is the same class for both trainings (the hard regions keep seen probes:
+            # a probe only ours saw would test process coverage there, not phase space); the rest reported apart
+            pr = [p for p in groups["v4"][k] if p in groups["dan"][k] and all(p in m[c][s] for c in (a, b) for s in S)]
+            same = [p for p in pr if cls["v4"].get(p) == cls["dan"].get(p)]
+            apart = [p for p in pr if p not in same]
+            res["groups"][k]["cat_" + emb] = cat_stat(same, m, a, b, S, rng, band(k, spreads))
+            res["groups"][k]["cat_" + emb + "_apart"] = cat_stat(apart, m, a, b, S, rng, band(k, spreads))
+    for emb in ("qn", "pid"):   # the convention floor: C where both trainings hold the process
+        a, b = "v4_" + emb, "dan_" + emb
+        S = sorted(set(reads.get(a, {})) & set(reads.get(b, {})))
+        fl = [p for p in groups.get("floor", []) if S and all(p in m[c][s] for c in (a, b) for s in S)]
+        res.setdefault("floor", {})[emb] = cat_stat(fl, m, a, b, S, rng, float(spreads["bar"]))
     return res, recs
+
+
+def cat_stat(pr, m, a, b, S, rng, w):
+    """C = median over probes of log10(m_Daniel / m_ours) (> 0: ours better), its probe-bootstrap 95% interval,
+    the verdict on the interval widened by w on each side."""
+    if not pr:
+        return {"n": 0}
+    per = np.array([np.mean([np.log10(m[b][s][p]) - np.log10(m[a][s][p]) for s in S]) for p in pr])
+    lo, hi = boot_median(per, rng)
+    return {"n": len(pr), "probes": list(pr), "C": float(np.median(per)), "ci95": [float(lo), float(hi)], "band": w,
+            "verdict": "ours better" if lo - w > 0 else "ours worse" if hi + w < 0 else "level"}
 
 
 def band(k, spreads):
@@ -224,6 +249,9 @@ def selftest():
     """Synthetic reads: pIDs 2x worse than quantum numbers on the interpolation, equal elsewhere."""
     rng = np.random.default_rng(0)
     groups = {c: {k: [f"{k}_{i}" for i in range(20)] for k, _, _ in GROUPS} for c in TRAIN}
+    groups["cls"] = {c: {f"{k}_{i}": "both" for k, _, _ in GROUPS for i in range(20)} for c in TRAIN}
+    groups["cls"]["dan"].update({f"hard_{i}": "seen" for i in range(5)})   # 5 hard probes only Daniel's training saw
+    groups["floor"] = [f"newcomb_{i}" for i in range(5)]
     reads = {}
     for c in CELLS:
         reads[c] = {}
@@ -248,6 +276,7 @@ def selftest():
         assert g["interp"][cat + "_D"]["verdict"] == "differ", g["interp"][cat + "_D"]
         assert g["legs"][cat + "_D"]["verdict"] == "level", g["legs"][cat + "_D"]
     assert all(g[k]["cat_" + e]["verdict"] == "level" for k, _, _ in GROUPS for e in ("qn", "pid") if k != "interp")
+    assert g["hard"]["cat_qn"]["n"] == 15 and g["hard"]["cat_qn_apart"]["n"] == 5, g["hard"]["cat_qn"]["n"]
     print("selftest ok")
 
 
@@ -281,6 +310,7 @@ def main():
     twins = json.load(open(f"{ROOT}/analysis/catalog_daniel/heldout_twins.json"))
     groups = group_probes(reach, twins)
     res, recs = analyse(reads, groups, np.random.default_rng(42))
+    res["floor_probes"] = groups["floor"]
     res["seen_apart"] = {c: {k: groups[c][k + "_seen"] for k, _, _ in GROUPS} for c in TRAIN}
     res["reads"] = a.reads
     res["records"] = recs   # what the group figures plot (per_probe: the probe figures), for --redraw at home
@@ -299,6 +329,12 @@ def main():
             if r.get("n"):
                 print(f"{lab:24s} Daniel/ours {e:3s} n={r['n']:3d} C={r['C']:+.3f} [{r['ci95'][0]:+.3f},{r['ci95'][1]:+.3f}]"
                       f" band {r['band']:.3f}: {r['verdict']}")
+            r = res["groups"][k]["cat_" + e + "_apart"]
+            if r.get("n"):
+                print(f"{lab:24s}   apart (class differs) {e:3s} n={r['n']:3d} C={r['C']:+.3f}")
+    for e, r in res.get("floor", {}).items():
+        if r.get("n"):
+            print(f"convention floor {e:3s} n={r['n']:3d} C={r['C']:+.3f} [{r['ci95'][0]:+.3f},{r['ci95'][1]:+.3f}]")
 
 
 if __name__ == "__main__":

@@ -581,8 +581,8 @@ case "$ARM" in
                             OUT_FIXED=runs/llmcmp_c_qperp/trial_1860
                             TRAIN="$PROJECT_DIR/recipes/catalog_daniel_train.yaml" ;;
     # catalog_case step 11 (D834): one step-6 pretraining (a sweep trial's run dir, CATCASE_RUN, its own sigma stage) read
-    # zero-shot, mode eval only, on the b-free probes (D646) of catalog_v4's axes and Daniel's held-out split (V3_AXES)
-    catcase_read)           CAT=v4; CROSS=(HD5 DAN); HET=1; NOB=1
+    # zero-shot, mode eval only, on the b-free probes (D646) of catalog_v4's axes and Daniel's held-out split (V3_AXES), plus DANID (the convention floor of the catalogue comparison, design 2026-12-11)
+    catcase_read)           CAT=v4; CROSS=(HD5 DAN DANID); HET=1; NOB=1
                             OUT_FIXED="${CATCASE_RUN:?CATCASE_RUN=runs/catcase_<cell>_fullT/trial_<hp>}"
                             TRAIN="$PROJECT_DIR/recipes/$(python -c "import os, sys, yaml; print(os.path.basename(yaml.safe_load(open(sys.argv[1]))['data']['processes_file']))" "$OUT_FIXED/config.yaml")" ;;   # its config holds the training site's absolute path
     *) echo "unknown arm $ARM"; exit 1 ;;
