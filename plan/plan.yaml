@@ -76123,10 +76123,6 @@ entries:
       its own 10506 rows at y < 0.05 (val cut to y < 0.05, 1745 rows), one parent (seed 42) + 15 fine-tunes (ftLvbpropsrch
       bests, d4-d8, seeds 42-44): do the soft/collinear rows alone carry the u u~ -> d d~ g gain at D_train 10^2.5, or only
       with the hard rows beside them'
-    33: 'Step 34 write-up: commit the step-34 read data (uuddg_read.json, uuddg_regions.json, uuddg_parent_L22ddg{soft,rand10k}.json,
-      srchsoft specs; uncommitted because the review-backlog hook blocks every commit while the claudemd-keeper pillar is
-      overdue) and add the soft-only and random-10.5k parents to par:uuddg-split and fig:uuddg_split (uuddg_srchsoft_curve),
-      claims from uuddg_read.py claims @8b5c1da95, with the parent gate miss of the soft-only parent'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -86140,12 +86136,6 @@ entries:
       - 'soft-only at the 2->2 parents'' level: the soft rows transfer only beside the hard rows; the gain needs the 2->3
         process over its whole phase space'
       - 'between: the soft rows carry part of it, reported with the split'
-    33:
-      feeds: 'D844: what in e+e- -> d d~ g transfers'
-      if:
-      - 'Joaquin adds seeds: the write-up waits for their read'
-      - 'no more seeds: written as no verdict (soft 10.5k level with random 10.5k, both between the 2->2 parents and random
-        30k)'
   ask: 'Scope: three more fine-tune seeds than your 3 (D818), at D_train 10^2.5 only. The soft-only test (e+e- -> d d~ g pretraining
     cut to its 10506 events at y < 0.05, against 10506 random events of the same 30000) ends without a verdict: soft-only
     0.247 [0.200, 0.260] and random 10.5k 0.242 [0.194, 0.276] (3-seed median [min, max] of med|ln(|V_pred|/|V_true|)|) are
