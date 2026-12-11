@@ -87535,6 +87535,20 @@ entries:
       ours relabels +0.22 [0.00,0.34], Daniel''s new combinations -0.12 [-0.18,-0.04]): PDG ids and quantum numbers behave
       the same at this setup (D364). catcase_dist.py fixes on the way: align on the npz''s pool/pool_row (Daniel''s pools
       failed the first-rows check), t - logF = ln|M|^2, |M|^2 of signed one-loop pools.'
+  - at: '2026-12-11T06:07:24+00:00'
+    text: '2026-12-11 (owner a3f60762c769b9db1): steps 8 and 11 read on the test-split re-reads FA-ccin2p3-7785dc45 (v4 QN),
+      -10399e60 (v4 PDG), -69df8989 (Daniel QN), -cde3dbcd (Daniel PDG) (1e4 test events per probe, 491 probe lines each,
+      no physics-mismatch refusal), interp_read.py @728243eaa via catcase_large_read.sh, data/interp_read.json and data/catcase_dist.json
+      @9322e3fc1. Step 8 (D629), C = median log10(m_Daniel/m_ours), quantum numbers [PDG ids]: Daniel''s new n=25 +0.44 [0.06,0.60]
+      ours better [+0.62 level]; more legs n=168 +0.82 [0.76,0.88] [+0.78]; one loop n=6 -0.36 [-0.66,0.35] level [-0.48 level];
+      hard regions n=16 +1.12 [0.69,1.18] [+0.86] (44 apart +1.39); new combinations n=32 +1.09 [0.86,1.29] [+0.83]; relabels
+      -1.50 [-1.79,-0.75] ours worse (Daniel''s model median m 0.013 against ours 0.352); convention floor C0 n=18 (3 b-processes
+      of DANID out, D646) +0.56 [-0.13,1.43] [+0.44]. Beyond the floor (design rule): none (C - C0 +0.26 legs, +0.57 hard,
+      +0.53 new combinations, -0.11 Daniel''s new, -0.91 one loop): by the passed rule NO; the floor''s interval (1.56 wide
+      on 18 probes) is what no type clears. Step 11 (D364): D = median log10(m_PDG/m_QN) level in every group at both catalogues
+      (ours relabels +0.22 [0.01,0.34], Daniel''s new combinations -0.13 [-0.18,-0.03]): PDG ids and quantum numbers behave
+      the same at this setup. sqrt(s_hat) incoming-pair check passes on all six distribution pools (pT/E 0, imbalance <= 3e-11).
+      A tighter floor exists in our own pools: PP4 holds 126 probes both trainings saw (EE4 0, HD4 7), not read by catcase_read.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
