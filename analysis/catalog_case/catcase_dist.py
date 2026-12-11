@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Delta histograms and true-against-predicted distributions of the four large-width catalogue cells, per
+extrapolation type (catalog_case steps 8/11, design 2026-12-11; D613).
+
+Per type, the probe whose C = log10(m_Daniel/m_ours) at quantum numbers is the type's median over the probes the
+comparison counts (interp_read.json groups.<type>.cat_qn.probes), and on it, for the four arms:
+  the histogram of Delta = ln(|M|^2_pred/|M|^2_true) per event (tools/plot.py kind delta; one probe, never pooled: D846);
+  true against predicted distributions of log10|M|^2 and of sqrt(s_hat) weighted by |M|^2 (kind truepred).
+Events: the read folder's <probe>.npz (t, q: the first 1e4 test rows, zero_shot_parent.py --eval-subsample) and the same
+first rows of the probe's test pool; |M|^2_pred = |M|^2_true exp(q - t) (q - t is the log ratio whatever t's offset);
+the rows are refused unless t and the pool's ln|M|^2 rank-correlate above 0.99.
+
+    python analysis/catalog_case/catcase_dist.py --json interp_read.json --reads v4_qn=DIR ... (on CC; writes
+        $SCRATCH/catcase_dist.json)
+    python analysis/catalog_case/catcase_dist.py --draw catcase_dist.json   (at home: figs/catcase_{delta,lm2,shat}_<type>)
+"""
+import argparse, json, os, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, HERE)
+from interp_read import ARMS, CELLS, GROUPS, NAMES  # noqa: E402
+
+DL = r"$\Delta=\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$"
+
+
+def median_probe(res, k):
+    c = res["groups"][k].get("cat_qn", {})
+    if not c.get("n"):
+        return None
+    pp = res["per_probe"][k]
+    C = {p: np.log10(pp["dan_qn"][p] / pp["v4_qn"][p]) for p in c["probes"]}
+    med = np.median(list(C.values()))
+    return min(C, key=lambda p: abs(C[p] - med))
+
+
+def rank_corr(a, b):
+    ra, rb = np.argsort(np.argsort(a)), np.argsort(np.argsort(b))
+    return float(np.corrcoef(ra, rb)[0, 1])
+
+
+def collect(res, reads):
+    from analysis.common.readers import find_pool, split_pool
+    import glob
+    out = {}
+    for k, _, _ in GROUPS:
+        p = median_probe(res, k)
+        if p is None:
+            continue
+        ev = {}
+        for c in CELLS:
+            f = glob.glob(os.path.join(reads[c], "**", p + ".npz"), recursive=True)
+            f = [x for x in f if ".prev_" not in x]
+            with np.load(f[0]) as z:
+                ev[c] = (z["t"].astype(float), z["q"].astype(float))
+        n = len(ev[CELLS[0]][0])
+        rows = np.load(find_pool(p, role="test"), mmap_mode="r")[:n]
+        npart = (rows.shape[1] - 1) // 5
+        mom, _, amp = split_pool(rows, npart)
+        r = rank_corr(ev[CELLS[0]][0], np.log(amp))
+        assert r > 0.99, f"{p}: npz events do not match the pool's first rows (rank corr {r:.3f})"
+        P = mom[:, 0] + mom[:, 1]
+        shat = np.sqrt(np.maximum(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1), 0))
+        e_d = np.linspace(-3, 3, 61)
+        lm = np.log10(amp)
+        e_l = np.linspace(*np.percentile(lm, [0.1, 99.9]), 41)
+        e_s = np.linspace(shat.min(), shat.max(), 41)
+        rec = {"probe": p, "n": n, "delta": [], "lm2": [], "shat": []}
+        for c in CELLS:
+            t, q = ev[c]
+            d = q - t
+            rec["delta"].append({"arm": c, "edges": e_d.tolist(),
+                                 "counts": np.histogram(np.clip(d, e_d[0], e_d[-1]), e_d)[0].tolist()})
+            pred = amp * np.exp(d)
+            rec["lm2"].append({"arm": c, "edges": e_l.tolist(), "truth": np.histogram(lm, e_l)[0].tolist(),
+                               "pred": np.histogram(np.log10(pred), e_l)[0].tolist()})
+            rec["shat"].append({"arm": c, "edges": e_s.tolist(), "truth": np.histogram(shat, e_s, weights=amp)[0].tolist(),
+                                "pred": np.histogram(shat, e_s, weights=pred)[0].tolist()})
+        out[k] = rec
+    return out
+
+
+def draw(d):
+    from tools.plot import draw as pdraw
+    for k, r in d.items():
+        name = NAMES[k].replace("\n", " ")
+        base = f"{HERE}/figs/catcase_%s_{k}"
+        pdraw({"kind": "delta", "out": base % "delta", "records": r["delta"], "arms": {c: ARMS[c] for c in CELLS},
+               "process": r["probe"], "legend": "upper left"})
+        pdraw({"kind": "truepred", "out": base % "lm2", "records": r["lm2"], "arms": {c: ARMS[c] for c in CELLS},
+               "xlabel": r"$\log_{10}|\mathcal{M}|^2$", "process": r["probe"]})
+        pdraw({"kind": "truepred", "out": base % "shat", "records": r["shat"], "arms": {c: ARMS[c] for c in CELLS},
+               "xlabel": r"$\sqrt{\hat s}$ [GeV]", "ylabel": r"$\sum|\mathcal{M}|^2$ per bin",
+               "ratio_label": "pred / true", "process": r["probe"]})
+        print(k, name, r["probe"], r["n"])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json")
+    ap.add_argument("--reads", action="append", default=[], metavar="CELL=DIR")
+    ap.add_argument("--draw")
+    a = ap.parse_args()
+    if a.draw:
+        return draw(json.load(open(a.draw)))
+    import siteconf
+    reads = dict(kv.split("=", 1) for kv in a.reads)
+    out = collect(json.load(open(a.json)), reads)
+    dst = os.path.join(siteconf.SCRATCH, "catcase_dist.json")
+    json.dump(out, open(dst, "w"))
+    print("wrote", dst)
+
+
+if __name__ == "__main__":
+    main()
