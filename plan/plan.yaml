@@ -102630,3 +102630,8 @@ entries:
       models
     said_at: 2026-12-11T13:12
     at: '2026-12-11T13:14:55+00:00'
+  owner:
+    agent: ad527649172a972ee
+    state: working
+    since: '2026-12-11T13:15:53+00:00'
+    state_at: '2026-12-11T13:15:53+00:00'
