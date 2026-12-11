@@ -56,9 +56,9 @@
 \begin{frame}[plain]
   \vfill
   \begin{center}
-    {\Large\bfseries\color{navy} Scaling laws for amplitude surrogates}\\[1.4em]
+    {\Large\bfseries\color{navy} Leyes de escala para modelos sustitutos de amplitudes}\\[1.4em]
     {\large Joaqu\'in Iturriza Ramirez}\\[0.4em]
-    {\footnotesize with Anja Butter, Bertrand Laforge, V\'ictor Bres\'o Pla and Henning Bahl}\\[0.3em]
+    {\footnotesize con Anja Butter, Bertrand Laforge, V\'ictor Bres\'o Pla y Henning Bahl}\\[0.3em]
     {\footnotesize LPNHE, Sorbonne Universit\'e / CNRS-IN2P3}\\[1.0em]
     {\footnotesize\color{gray} arXiv:2601.13308}
   \end{center}
@@ -66,19 +66,19 @@
 \end{frame}
 
 %---------------------------------------------------------------- ML: NETWORK
-\begin{frame}{A short primer: what is a neural network?}
+\begin{frame}{Un poco de machine learning: ¿qué es una red neuronal?}
   \begin{columns}[T]
     \begin{column}{0.56\textwidth}
       \footnotesize
       \begin{itemize}
-        \item \textbf{Machine learning:} fit a flexible function to examples, with no hand-written formula.
-        \item \textbf{Neural network (MLP):} stacked layers of ``neurons''.
+        \item \textbf{Machine learning:} ajustar una función muy flexible a partir de ejemplos, sin escribir la fórmula a mano.
+        \item \textbf{Red neuronal (MLP):} capas de ``neuronas'' apiladas.
           \begin{itemize}
-            \item each neuron: weighted sum, then a nonlinearity,
+            \item cada neurona hace una suma pesada y después aplica una no linealidad,
             \[ h = \phi\Big(\sum_j w_j x_j + b\Big) \]
-            \item width $=$ neurons per layer, depth $=$ number of layers.
+            \item ancho $=$ neuronas por capa, profundidad $=$ cantidad de capas.
           \end{itemize}
-        \item \textbf{Activation function} $\phi$ (ReLU, GELU, tanh, \dots): without it the whole network is just one linear map.
+        \item \textbf{Función de activación} $\phi$ (ReLU, GELU, tanh, \dots): sin ella, toda la red es una única transformación lineal.
       \end{itemize}
     \end{column}
     \begin{column}{0.44\textwidth}
@@ -89,135 +89,135 @@
         \foreach \i/\y in {1/1.5,2/2.5} \node (o\i) at (4,\y) {};
         \foreach \a in {1,2,3}\foreach \b in {1,2,3,4} \draw[gray!50] (i\a)--(h\b);
         \foreach \a in {1,2,3,4}\foreach \b in {1,2} \draw[gray!50] (h\a)--(o\b);
-        \node[draw=none] at (0,4.4) {\scriptsize input};
-        \node[draw=none] at (2,4.4) {\scriptsize hidden};
-        \node[draw=none] at (4,4.4) {\scriptsize output};
+        \node[draw=none] at (0,4.4) {\scriptsize entrada};
+        \node[draw=none] at (2,4.4) {\scriptsize capa oculta};
+        \node[draw=none] at (4,4.4) {\scriptsize salida};
       \end{tikzpicture}\\[0.4em]
       \includegraphics[height=0.25\textheight,keepaspectratio]{activations.pdf}
     \end{column}
   \end{columns}
-  \takeaway{An MLP is a trainable, general-purpose function approximator.}
+  \takeaway{Un MLP es un aproximador de funciones general que se entrena con datos.}
 \end{frame}
 
 %---------------------------------------------------------------- ML: TRAINING
-\begin{frame}{Training a neural network}
+\begin{frame}{Entrenar una red neuronal}
   \begin{columns}[T]
     \begin{column}{0.52\textwidth}
       \footnotesize
       \begin{itemize}
-        \item The weights $\theta=\{w,b\}$ start random.
-        \item A \textbf{loss} measures how wrong the network is on the training examples, e.g.
+        \item Los pesos $\theta=\{w,b\}$ arrancan al azar.
+        \item La \textbf{loss} (función de pérdida) mide cuánto se equivoca la red en los ejemplos de entrenamiento, por ejemplo
           \[ \mathcal{L}_{\rm MSE}=\big\langle (A_{\rm true}(x)-A_{\rm NN}(x))^2\big\rangle_{x\sim D_{\rm train}} \]
-        \item \textbf{Gradient descent:} step the weights downhill, $\theta \to \theta - \eta\,\nabla_\theta\mathcal{L}$.
-        \item Everything else is a choice: learning rate $\eta$, batch size, width, depth, schedule, \dots: the \textbf{hyperparameters}.
+        \item \textbf{Descenso por gradiente:} mover los pesos ``cuesta abajo'', $\theta \to \theta - \eta\,\nabla_\theta\mathcal{L}$.
+        \item Todo lo demás hay que elegirlo: learning rate $\eta$, batch size, ancho, profundidad, scheduler, \dots: los \textbf{hiperparámetros}.
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
       \centering
       \includegraphics[width=\linewidth]{learning_rate.pdf}\\[0.1em]
-      {\scriptsize\color{gray} the same descent with a learning rate too small, about right, and too large.}
+      {\scriptsize\color{gray} el mismo descenso con un learning rate muy chico, razonable y muy grande.}
     \end{column}
   \end{columns}
-  \takeaway{Finding the right hyperparameters for the task at hand remains the central challenge.}
+  \takeaway{Encontrar los hiperparámetros correctos para cada problema sigue siendo el desafío central.}
 \end{frame}
 
 %---------------------------------------------------------------- AMPLITUDE
-\begin{frame}{What is a scattering amplitude?}
+\begin{frame}{¿Qué es una amplitud de scattering?}
   \begin{columns}[T]
     \begin{column}{0.56\textwidth}
       \footnotesize
       \begin{itemize}
-        \item Particles collide, particles come out. \Amp{} sets the \textbf{probability} of an outcome.
-        \item \textbf{Input:} momenta of in/out particles (a point in ``phase space'').
-        \item \textbf{Output:} one positive number.
-        \item First ingredient of every simulated LHC event.
-        \item \textbf{Cost explodes} with more final-state particles or higher (loop) orders: $g g\to n\,g$ has
-          4, 25, 220, 2485, 34300, \dots\ Feynman diagrams for $n=2,3,4,5,6$.
+        \item Chocan partículas, salen partículas. \Amp{} da la \textbf{probabilidad} de cada resultado.
+        \item \textbf{Entrada:} los momentos de las partículas que entran y salen (un punto del ``espacio de fases'').
+        \item \textbf{Salida:} un número positivo.
+        \item Es el primer ingrediente de cada evento simulado en el LHC.
+        \item \textbf{El costo explota} con más partículas en el estado final o a más loops: $g g\to n\,g$ tiene
+          4, 25, 220, 2485, 34300, \dots\ diagramas de Feynman para $n=2,3,4,5,6$.
       \end{itemize}
       \vskip0.3em
-      \centering\fbox{\footnotesize particle momenta $\;\longrightarrow\;$ \Amp{}}
+      \centering\fbox{\footnotesize momentos de las partículas $\;\longrightarrow\;$ \Amp{}}
     \end{column}
     \begin{column}{0.44\textwidth}
       \centering
       \includegraphics[width=0.80\linewidth]{amp_surface_pts.png}\\[0.1em]
-      {\scriptsize\color{gray} \Amp{} over a phase-space slice; \textcolor{warn}{dots} $=$ training samples.}
+      {\scriptsize\color{gray} \Amp{} sobre un corte del espacio de fases; \textcolor{warn}{puntos} $=$ datos de entrenamiento.}
     \end{column}
   \end{columns}
-  \takeaway{An amplitude surrogate is a NN mapping particle momenta to \Amp{}.}
+  \takeaway{Un surrogate de amplitudes es una red que va de los momentos de las partículas a \Amp{}.}
 \end{frame}
 
 %---------------------------------------------------------------- INTERPOLATION
-\begin{frame}{Why not just interpolate?}
+\begin{frame}{¿Y por qué no interpolar?}
   \begin{columns}[T]
     \begin{column}{0.42\textwidth}
       \footnotesize
       \begin{itemize}
-        \item Evaluate the slow amplitude on a set of points, interpolate in between.
-        \item Classical interpolation:
+        \item Calcular la amplitud (lenta) en un conjunto de puntos e interpolar entre ellos.
+        \item Interpolación clásica:
           \begin{itemize}
-            \item Runge's phenomenon: wild oscillations between nodes;
-            \item hard to incorporate new data;
-            \item curse of dimensionality.
+            \item fenómeno de Runge: oscilaciones salvajes entre nodos;
+            \item difícil incorporar datos nuevos;
+            \item maldición de la dimensionalidad.
           \end{itemize}
-        \item Neural networks keep improving as a straight line in log-log; splines plateau.
+        \item Las redes siguen mejorando como una recta en log-log; los splines se estancan.
       \end{itemize}
       \centering
-      \includegraphics[height=0.17\textheight]{p19-000.png}
+      \includegraphics[height=0.15\textheight]{p19-000.png}
     \end{column}
     \begin{column}{0.58\textwidth}
       \centering
       \includegraphics[height=0.55\textheight,width=\linewidth,keepaspectratio]{p3-000.png}\\[0.1em]
-      {\scriptsize\color{gray} approximation error against number of training points, $q\bar q\to t\bar tH$ (arXiv:2412.09534).}
+      {\scriptsize\color{gray} error de aproximación en función de la cantidad de puntos de entrenamiento, $q\bar q\to t\bar tH$ (arXiv:2412.09534).}
     \end{column}
   \end{columns}
-  \takeaway{Machine learning addresses all these issues.}
+  \takeaway{El machine learning resuelve todos estos problemas.}
 \end{frame}
 
 %---------------------------------------------------------------- HET LOSS
-\begin{frame}{Adding an error bar: the heteroscedastic loss}
+\begin{frame}{Una barra de error: la loss heterocedástica}
   \begin{columns}[T]
     \begin{column}{0.56\textwidth}
       \footnotesize
       \begin{itemize}
-        \item Plain MSE: predicts the amplitude only.
-        \item \textbf{Heteroscedastic:} predict amplitude $\bar A$ \emph{and} a per-point uncertainty $\sigma$.
-        \item Assume a Gaussian likelihood, $p(A|x)=\mathcal{N}(\bar A(x),\sigma^2(x))$, minimise its negative log:
+        \item MSE común: la red predice solo la amplitud.
+        \item \textbf{Heterocedástica:} la red predice la amplitud $\bar A$ \emph{y} una incerteza $\sigma$ para cada punto.
+        \item Suponemos una likelihood gaussiana, $p(A|x)=\mathcal{N}(\bar A(x),\sigma^2(x))$, y minimizamos menos su logaritmo:
       \end{itemize}
       \[ \mathcal{L}_{\rm het} = \left\langle \frac{(A_{\rm true}-\bar A)^2}{2\sigma^2} + \log\sigma \right\rangle \]
       \begin{itemize}
-        \item Network learns \textbf{where it is (un)certain}.
-        \item Calibration check: the pull $t=(A_{\rm NN}-A_{\rm true})/\sigma$ should be $\mathcal{N}(0,1)$.
+        \item La red aprende \textbf{dónde está segura y dónde no}.
+        \item Para chequear la calibración: el pull $t=(A_{\rm NN}-A_{\rm true})/\sigma$ tiene que seguir una $\mathcal{N}(0,1)$.
       \end{itemize}
     \end{column}
     \begin{column}{0.44\textwidth}
       \centering
       \includegraphics[height=0.5\textheight,width=0.92\linewidth,keepaspectratio]{pull.pdf}\\[0.2em]
-      \centerline{\scriptsize\color{gray} pulls follow $\mathcal{N}(0,1)$.}
+      \centerline{\scriptsize\color{gray} los pulls siguen una $\mathcal{N}(0,1)$.}
     \end{column}
   \end{columns}
-  \takeaway{One extra output: a calibrated, uncertainty-aware surrogate.}
+  \takeaway{Una salida más: un surrogate calibrado que sabe cuánto confiar en sí mismo.}
 \end{frame}
 
 %---------------------------------------------------------------- CALIBRATION
-\begin{frame}{Are the uncertainties calibrated?}
+\begin{frame}{¿Las incertezas están bien calibradas?}
   \centering
   \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{pull_plot_comp_nomargin.pdf}\hfill
   \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{pull_plot_sampl_nomargin.pdf}\\[0.3em]
-  {\scriptsize\color{gray} $q\bar q\to t\bar tH$: pull distributions against $\mathcal{N}(0,1)$ for three compute budgets (left) and three dataset sizes (right).}
-  \takeaway{Well calibrated uncertainties for large enough dataset sizes.}
+  {\scriptsize\color{gray} $q\bar q\to t\bar tH$: distribuciones de pulls contra $\mathcal{N}(0,1)$ para tres presupuestos de cómputo (izquierda) y tres tamaños de dataset (derecha).}
+  \takeaway{Incertezas bien calibradas para datasets suficientemente grandes.}
 \end{frame}
 
 %---------------------------------------------------------------- SYMMETRIES
-\begin{frame}{Giving the network the physics: symmetries}
+\begin{frame}{Darle la física a la red: simetrías}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \footnotesize
       \begin{itemize}
-        \item Networks spend capacity \textbf{learning the data structure}; built-in structure means better learning at the same cost.
-        \item We go from the four-momenta $p_i$ to $|\mathcal{A}|^2$, which is \textbf{Lorentz invariant}. Two ways to use it:
+        \item Las redes gastan capacidad en \textbf{aprender la estructura de los datos}; si se la damos de entrada, aprenden mejor al mismo costo.
+        \item Vamos de los cuadrimomentos $p_i$ a $|\mathcal{A}|^2$, que es \textbf{invariante de Lorentz}. Dos formas de usarlo:
           \begin{itemize}
-            \item pass only \textbf{invariants} $p_i\cdot p_j$ to the network;
-            \item make \textbf{every operation commute} with a Lorentz transformation $\Lambda$: then the whole network does, and two events related by $\Lambda$ give the same output.
+            \item pasarle a la red solo \textbf{invariantes} $p_i\cdot p_j$;
+            \item hacer que \textbf{cada operación conmute} con una transformación de Lorentz $\Lambda$: entonces toda la red conmuta, y dos eventos relacionados por $\Lambda$ dan la misma salida.
           \end{itemize}
       \end{itemize}
       \centering
@@ -227,23 +227,23 @@
       \centering
       \includegraphics[height=0.40\textheight]{spiral_raw.png}\hfill
       \includegraphics[height=0.40\textheight]{spiral_sin.png}\\[0.3em]
-      {\scriptsize\color{gray} \textbf{Toy:} same net, same spiral data. Raw inputs $(x_1,x_2)$ (left)
-      against structure-aware $(\sin x_1,\sin x_2)$ (right): test loss drops $\sim 8\times$.}
+      {\scriptsize\color{gray} \textbf{Juguete:} misma red, mismos datos en espiral. Entradas crudas $(x_1,x_2)$ (izquierda)
+      contra $(\sin x_1,\sin x_2)$, que respetan la estructura (derecha): la loss de test baja $\sim 8\times$.}
     \end{column}
   \end{columns}
-  \takeaway{Encoding the symmetry buys a better surrogate at no extra cost.}
+  \takeaway{Codificar la simetría da un mejor surrogate sin costo extra.}
 \end{frame}
 
 %---------------------------------------------------------------- LLOCA / LGATR
-\begin{frame}{Two Lorentz-equivariant networks: LLoCa and L-GATr}
+\begin{frame}{Dos redes equivariantes de Lorentz: LLoCa y L-GATr}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \footnotesize
       \textbf{\textcolor{navy}{LLoCa}} (Lorentz local canonicalization)
       \begin{itemize}
-        \item Learn a \textbf{local frame} for each particle.
-        \item Inside its own frame anything goes: any network, any operation.
-        \item To compare particles (attention), bring them into a \textbf{common frame} first.
+        \item La red aprende un \textbf{sistema de referencia local} para cada partícula.
+        \item Dentro de su propio sistema vale todo: cualquier red, cualquier operación.
+        \item Para comparar partículas (attention), primero se llevan a un \textbf{sistema común}.
       \end{itemize}
       \centering
       \includegraphics[width=\linewidth]{lloca_pipeline.png}
@@ -252,60 +252,60 @@
       \footnotesize
       \textbf{\textcolor{navy}{L-GATr}} (Lorentz geometric algebra transformer)
       \begin{itemize}
-        \item Scalars, vectors, \dots\ are different geometric objects: layers \textbf{never mix them inappropriately}.
-        \item Attention uses the \textbf{Lorentz product} $q^0k^0-\vec q\cdot\vec k$ instead of the usual scalar product.
+        \item Escalares, vectores, \dots\ son objetos geométricos distintos: las capas \textbf{nunca los mezclan de forma indebida}.
+        \item La attention usa el \textbf{producto de Lorentz} $q^0k^0-\vec q\cdot\vec k$ en lugar del producto escalar usual.
       \end{itemize}
       \centering
       \includegraphics[width=\linewidth]{p30-000.png}
     \end{column}
   \end{columns}
-  \takeaway{Both make the network commute with Lorentz transformations.}
+  \takeaway{Las dos hacen que la red conmute con las transformaciones de Lorentz.}
 \end{frame}
 
 %---------------------------------------------------------------- SCALING LAWS
-\begin{frame}{Scaling laws: performance is predictable}
+\begin{frame}{Leyes de escala: el rendimiento es predecible}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \footnotesize
       \begin{itemize}
-        \item Grow \textbf{data} $D$, \textbf{compute} $C$, or \textbf{size} $N$: error falls as a \textbf{power law}.
+        \item Si aumentamos los \textbf{datos} $D$, el \textbf{cómputo} $C$ o el \textbf{tamaño} $N$, el error baja como una \textbf{ley de potencias}.
       \end{itemize}
       \vskip-0.2em
       \[ \boxed{\,L(X,Y,Z) = \left(X_c/X\right)^{\alpha_X} + K(Y,Z)\,} \]
       \begin{itemize}
-        \item Straight line in log-log, then a plateau set by the other resources.
-        \item Slope $\alpha$ $\Rightarrow$ \textbf{predict} the resources for a precision target, before spending them.
+        \item Una recta en log-log, hasta un plateau que fijan los otros recursos.
+        \item Con la pendiente $\alpha$ podemos \textbf{predecir} qué recursos hacen falta para una precisión dada, antes de gastarlos.
       \end{itemize}
       \centering
-      \includegraphics[height=0.24\textheight,keepaspectratio]{tth_C.pdf}
+      \includegraphics[height=0.2\textheight,keepaspectratio]{tth_C.pdf}
     \end{column}
     \begin{column}{0.5\textwidth}
       \centering
       \includegraphics[height=0.25\textheight,width=0.48\linewidth,keepaspectratio]{p4-000.png}\hfill
       \includegraphics[height=0.25\textheight,width=0.48\linewidth,keepaspectratio]{p4-001.png}\\[0.3em]
       \includegraphics[height=0.25\textheight,width=0.48\linewidth,keepaspectratio]{p4-002.png}\\[0.1em]
-      {\scriptsize\color{gray} language models, image classification, jet classification (arXiv:2001.08361, 1712.00409, 2312.02264).}
+      {\scriptsize\color{gray} modelos de lenguaje, clasificación de imágenes, clasificación de jets (arXiv:2001.08361, 1712.00409, 2312.02264).}
     \end{column}
   \end{columns}
-  \takeaway{Similar scaling behaviours have been observed in many applications of deep learning.}
+  \takeaway{Leyes de escala parecidas aparecen en muchas aplicaciones del deep learning.}
 \end{frame}
 
 %---------------------------------------------------------------- SETUP
-\begin{frame}{Setup: the processes}
+\begin{frame}{Setup: los procesos}
   \footnotesize
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \begin{itemize}
-        \item All data generated with MadGraph, amplitudes at lowest order.
-        \item Main case study: $q\bar q\to t\bar tH$.
-        \item Families with more and more particles:
+        \item Todos los datos generados con MadGraph, amplitudes a orden más bajo.
+        \item Caso de estudio principal: $q\bar q\to t\bar tH$.
+        \item Familias con cada vez más partículas:
           \begin{itemize}
-            \item jet-associated $Z$: $q\bar q\to Z+ng$, $n=1,\dots,4$;
-            \item jet-associated $WZ$: $q\bar q\to WZ+ng$;
+            \item $Z$ con jets: $q\bar q\to Z+ng$, $n=1,\dots,4$;
+            \item $WZ$ con jets: $q\bar q\to WZ+ng$;
             \item $WWZ$: $q\bar q\to WWZ$;
-            \item jet-associated di-photon: $gg\to\gamma\gamma+ng$.
+            \item dos fotones con jets: $gg\to\gamma\gamma+ng$.
           \end{itemize}
-        \item Networks: MLP on invariants, and LLoCa.
+        \item Redes: MLP sobre invariantes, y LLoCa.
       \end{itemize}
     \end{column}
     \begin{column}{0.5\textwidth}
@@ -313,60 +313,60 @@
       \includegraphics[width=\linewidth]{processes.pdf}
     \end{column}
   \end{columns}
-  \takeaway{A diverse set of processes covering a broad range of physical characteristics.}
+  \takeaway{Un conjunto variado de procesos, con características físicas muy distintas.}
 \end{frame}
 
 %---------------------------------------------------------------- ttH
-\begin{frame}{Result: clean scaling for $q\bar q \to t\bar t H$}
+\begin{frame}{Resultado: escaleo limpio para $q\bar q \to t\bar t H$}
   \centering
   \includegraphics[height=0.42\textheight,width=0.32\linewidth,keepaspectratio]{tth_D.pdf}\hfill
   \includegraphics[height=0.42\textheight,width=0.32\linewidth,keepaspectratio]{tth_C.pdf}\hfill
   \includegraphics[height=0.42\textheight,width=0.32\linewidth,keepaspectratio]{tth_N.pdf}\\[0.3em]
-  {\scriptsize\color{gray} error against dataset size $D$ (left), compute $C$ (middle), network size $N$ (right). Lines: fitted power laws.}
+  {\scriptsize\color{gray} error en función del tamaño del dataset $D$ (izquierda), del cómputo $C$ (centro) y del tamaño de la red $N$ (derecha). Líneas: leyes de potencias ajustadas.}
   \vskip0.4em
   \footnotesize
   \begin{itemize}
-    \item Power laws across \textbf{many orders of magnitude} in all three.
-    \item \textbf{Data dominates:} starve $D$ and nothing helps; beyond $\sim\!10^4$ parameters, size barely matters.
+    \item Leyes de potencias a lo largo de \textbf{muchos órdenes de magnitud} en los tres casos.
+    \item \textbf{Mandan los datos:} con pocos datos nada ayuda; arriba de $\sim\!10^4$ parámetros, el tamaño casi no importa.
   \end{itemize}
-  \takeaway{Very clean power laws, and \emph{data}, not model size, is the bottleneck.}
+  \takeaway{Leyes de potencias muy limpias, y el cuello de botella son los \emph{datos}, no el tamaño del modelo.}
 \end{frame}
 
 %---------------------------------------------------------------- FAMILIES
-\begin{frame}{Scalings: $Z$ plus gluons}
+\begin{frame}{Escaleo: $Z$ más gluones}
   \centering
   \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{SLOPE_COMPARISON_ITERATIONSBIEN_zg_MSE.pdf}\hfill
   \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_zg_MSE.pdf}\\[0.3em]
-  {\scriptsize\color{gray} $q\bar q\to Z+ng$: error against compute (left) and dataset size (right).}
-  \takeaway{Simpler processes improve much faster.}
+  {\scriptsize\color{gray} $q\bar q\to Z+ng$: error en función del cómputo (izquierda) y del tamaño del dataset (derecha).}
+  \takeaway{Los procesos más simples mejoran mucho más rápido.}
 \end{frame}
 
-\begin{frame}{Scalings: two photons plus gluons}
+\begin{frame}{Escaleo: dos fotones más gluones}
   \centering
   \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{SLOPE_COMPARISON_ITERATIONSBIEN_aag_MSE.pdf}\hfill
   \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_aag_MSE.pdf}\\[0.3em]
-  {\scriptsize\color{gray} $gg\to\gamma\gamma+ng$: error against compute (left) and dataset size (right).}
-  \takeaway{The pattern holds with more particles.}
+  {\scriptsize\color{gray} $gg\to\gamma\gamma+ng$: error en función del cómputo (izquierda) y del tamaño del dataset (derecha).}
+  \takeaway{El patrón se mantiene con más partículas.}
 \end{frame}
 
-\begin{frame}{Scalings: $W$ and $Z$ bosons plus gluons}
+\begin{frame}{Escaleo: bosones $W$ y $Z$ más gluones}
   \centering
   \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{SLOPE_COMPARISON_ITERATIONSBIEN_wz_MSE.pdf}\hfill
   \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{SLOPE_COMPARISON_SAMPLESIZEBIEN1e4EPOCHS_wz_MSE.pdf}\\[0.3em]
-  {\scriptsize\color{gray} $q\bar q\to WZ+ng$ and $WWZ$: error against compute (left) and dataset size (right).}
-  \takeaway{Despite being physically very different processes, they behave similarly.}
+  {\scriptsize\color{gray} $q\bar q\to WZ+ng$ y $WWZ$: error en función del cómputo (izquierda) y del tamaño del dataset (derecha).}
+  \takeaway{Aunque físicamente son procesos muy distintos, se comportan parecido.}
 \end{frame}
 
 %---------------------------------------------------------------- DOF
-\begin{frame}{The slope is fixed by the physics}
+\begin{frame}{La pendiente la fija la física}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \footnotesize
       \begin{itemize}
-        \item Theory: the exponent is bounded by the \textbf{intrinsic dimension} $d$ of the data, $\alpha \gtrsim 4/d$.
-        \item For an amplitude $d$ is \textbf{known in advance}: in a $2\to n_f$ collision, $3n_f$ momentum components, minus 4 for energy and momentum conservation,
+        \item Teoría: el exponente está acotado por la \textbf{dimensión intrínseca} $d$ de los datos, $\alpha \gtrsim 4/d$.
+        \item Para una amplitud, $d$ se \textbf{conoce de antemano}: en una colisión $2\to n_f$ hay $3n_f$ componentes de momento, menos 4 por conservación de energía y momento,
           \[ d = 3\,n_f - 4 . \]
-        \item More particles $\Rightarrow$ smaller slope $\Rightarrow$ harder to learn, quantifiable beforehand.
+        \item Más partículas $\Rightarrow$ menor pendiente $\Rightarrow$ más difícil de aprender, y se puede cuantificar antes.
       \end{itemize}
     \end{column}
     \begin{column}{0.52\textwidth}
@@ -378,46 +378,46 @@
        \textcolor{cWWZ}{$\bullet$}\,$WWZ$\quad
        \textcolor{cttH}{$\bullet$}\,$t\bar tH$}\\[3pt]
       \includegraphics[height=0.4\textheight,width=\linewidth,keepaspectratio]{alphas_panels.png}\\[0.1em]
-      {\scriptsize\color{gray} fitted exponents against the number of final-state particles; grey: below the bound.}
+      {\scriptsize\color{gray} exponentes ajustados en función de la cantidad de partículas en el estado final; gris: debajo de la cota.}
     \end{column}
   \end{columns}
-  \takeaway{A physical number, $d=3n_f-4$, predicts how the surrogate scales.}
+  \takeaway{Un número físico, $d=3n_f-4$, predice cómo escalea el surrogate.}
 \end{frame}
 
 %---------------------------------------------------------------- THANKS
-\begin{frame}[plain]\centering\vfill {\color{navy}\Large\bfseries Thank you}\vfill\end{frame}
+\begin{frame}[plain]\centering\vfill {\color{navy}\Large\bfseries ¡Gracias!}\vfill\end{frame}
 
 %================================================================ BACKUP
 \begin{frame}[plain]\centering\vfill {\color{gray}\large Backup}\vfill\end{frame}
 
-\begin{frame}{Backup: $\mu$P, stable training across network widths}
+\begin{frame}{Backup: $\mu$P, entrenamiento estable para cualquier ancho}
   \centering
   \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{coord_sp.pdf}\hfill
   \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{coord_mup.pdf}\\[0.3em]
-  {\scriptsize\color{gray} coordinate check: standard parametrization (left) drifts with width;
-  $\mu$P (right) keeps activations stable, so the learning rate transfers across model sizes.}
+  {\scriptsize\color{gray} coordinate check: con la parametrización estándar (izquierda) las activaciones se corren con el ancho;
+  con $\mu$P (derecha) se mantienen estables, y el learning rate se transfiere entre tamaños de modelo.}
 \end{frame}
 
-\begin{frame}{Backup: $\mu$P, the learning rate transfers}
+\begin{frame}{Backup: $\mu$P, el learning rate se transfiere}
   \centering
   \includegraphics[height=0.6\textheight,keepaspectratio]{qq_tth_mup_mlp_MSE_muP_TEST_MSE_FINAL_fits.pdf}\\[0.3em]
-  {\scriptsize\color{gray} $q\bar q\to t\bar tH$: error against learning rate for three network widths; the optimum stays put.}
-  \takeaway{Optimize the hyperparameters on a small, cheap model once, and use them at every size.}
+  {\scriptsize\color{gray} $q\bar q\to t\bar tH$: error en función del learning rate para tres anchos de red; el óptimo no se mueve.}
+  \takeaway{Optimizamos los hiperparámetros una vez en un modelo chico y barato, y los usamos en todos los tamaños.}
 \end{frame}
 
-\begin{frame}{Backup: measured intrinsic dimension}
+\begin{frame}{Backup: dimensión intrínseca medida}
   \centering
   \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{qq_tth_mup_mlp_MSE_SAMPLESIZEBIEN1e4EPOCHS_FINAL_IDs.pdf}\hfill
   \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{qq_tth_mup_mlp_MSE_PARAMETERS_FINAL_IDs.pdf}\\[0.3em]
-  {\scriptsize\color{gray} $q\bar q\to t\bar tH$: intrinsic dimension of the network's internal representation, against dataset size (left) and network size (right).}
-  \takeaway{The network's representation recovers the expected $d$.}
+  {\scriptsize\color{gray} $q\bar q\to t\bar tH$: dimensión intrínseca de la representación interna de la red, en función del tamaño del dataset (izquierda) y del tamaño de la red (derecha).}
+  \takeaway{La representación de la red recupera el $d$ esperado.}
 \end{frame}
 
-\begin{frame}{Backup: equivariant LLoCa against the MLP}
+\begin{frame}{Backup: LLoCa equivariante contra el MLP}
   \centering
   \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{lloca_tth.pdf}\hfill
   \includegraphics[height=0.6\textheight,width=0.45\linewidth,keepaspectratio]{lloca_zgggg.pdf}\\[0.3em]
-  {\scriptsize\color{gray} same scaling exponent; LLoCa helps most on the symmetric, many-gluon process (right).}
+  {\scriptsize\color{gray} mismo exponente de escaleo; LLoCa ayuda más en el proceso simétrico con muchos gluones (derecha).}
 \end{frame}
 
 \end{document}
