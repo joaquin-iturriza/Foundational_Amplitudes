@@ -101779,6 +101779,16 @@ entries:
     searched: md_guard hook text; .claude/md_allowlist.txt; site decisions --project FA
     prior: 'no earlier result: searched the fg_preproc findings for a note to Suprio; no decision: searched site decisions
       --project FA for an approval of this file'
+    blocks_steps:
+    - 3
+  - ask: 'Permission classifier refusal: the md_guard refuses the new file backups/suprio_requests/2026-12-09_fg_our_changes.tex
+      (the note to Suprio) until its path is on .claude/md_allowlist.txt; will you add the line?'
+    at: '2026-12-11T13:17:00+00:00'
+    searched: 'CLAUDE.md: a new .tex needs his approval through .claude/md_allowlist.txt; site decisions --project FA for
+      md_allowlist'
+    prior: 'no decision (searched site decisions for allowlist and Suprio); his request 2026-12-09: ''can you write something
+      explaining the modifications we did on our side?''; earlier result sec:fg-pair'
+    blocks: step 3 (the note)
     blocks_steps: &id003
     - 3
   brief_quotes:
@@ -102581,15 +102591,13 @@ entries:
       m_g 0.215 vs m_R 0.624 (F_g 2.9x better, d_g=0); u ubar->ZZZ 0.027 vs 0.020. Where F_g loses: 2->5 held out (no trained
       2->5 neighbour) and held-out loop-induced gg->ZH. H3 (95) and H6 (5) were read too but are not in the design: not scored.
       Figures figs/pair_fgpre_v4_m, figs/pair_fgpre_v4_ratio_dg (captions pass check_caption).'
-  ask: 'Permission classifier refusal: adding one line to .claude/md_allowlist.txt so a new LaTeX file may be created. Your
-    request for a note explaining our changes to Suprio''s preprocessing needs that new file, backups/suprio_requests/2026-12-09_fg_our_changes.tex
-    (gitignored), to compile the PDF; the repository''s guard refuses any new .tex whose path is not on that list, and the
-    classifier refused the agent''s edit of the list. May the line be added (by you, or by the main session on your word)?
-    The note is drafted (scratchpad fg_our_changes_draft.txt) and compiles as soon as it is.'
-  waiting_since: '2026-12-09T16:58:45+00:00'
-  searched: md_guard hook text; .claude/md_allowlist.txt; site decisions --project FA
-  ask_prior: 'no earlier result: searched the fg_preproc findings for a note to Suprio; no decision: searched site decisions
-    --project FA for an approval of this file'
+  ask: 'Permission classifier refusal: the md_guard refuses the new file backups/suprio_requests/2026-12-09_fg_our_changes.tex
+    (the note to Suprio) until its path is on .claude/md_allowlist.txt; will you add the line?'
+  waiting_since: '2026-12-11T13:17:00+00:00'
+  searched: 'CLAUDE.md: a new .tex needs his approval through .claude/md_allowlist.txt; site decisions --project FA for md_allowlist'
+  ask_prior: 'no decision (searched site decisions for allowlist and Suprio); his request 2026-12-09: ''can you write something
+    explaining the modifications we did on our side?''; earlier result sec:fg-pair'
+  blocks: step 3 (the note)
   blocks_steps: *id003
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
