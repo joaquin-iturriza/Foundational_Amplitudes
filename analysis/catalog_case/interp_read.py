@@ -70,11 +70,13 @@ def group_probes(reach, twins):
     # each probe's class per training (our axes and Daniel's held-out), for the catalogue comparison
     out["cls"] = {c: {n: v for st in reach[key]["sets"].values() for n, v in st.items()} for c, key in TRAIN.items()}
     # the convention floor (design 2026-12-11): probes both trainings hold, read in our pool conventions: DANID
-    # (catalog_v4 entries identical to a process of Daniel's split) and the probes of our axes Daniel's training saw
+    # (catalog_v4 entries identical to a process of Daniel's split) and the probes of our axes both trainings saw
     import yaml
     danid = [e["name"] for e in yaml.safe_load(open(f"{ROOT}/recipes/catalog_v4_dan_identical.yaml"))["processes"]]
     axes = [a for _, _, ax in GROUPS for a in (ax or [])]
-    out["floor"] = sorted(set(danid) | {n for a in axes for n, v in reach[TRAIN["dan"]]["sets"][a].items() if v == "seen"})
+    # seen by both trainings, never by Daniel's alone (that would pull the floor toward his model)
+    out["floor"] = sorted(set(danid) | {n for a in axes for n, v in reach[TRAIN["dan"]]["sets"][a].items()
+                                         if v == "seen" and reach[TRAIN["v4"]]["sets"][a].get(n) == "seen"})
     return out
 
 
@@ -277,6 +279,10 @@ def selftest():
         assert g["legs"][cat + "_D"]["verdict"] == "level", g["legs"][cat + "_D"]
     assert all(g[k]["cat_" + e]["verdict"] == "level" for k, _, _ in GROUPS for e in ("qn", "pid") if k != "interp")
     assert g["hard"]["cat_qn"]["n"] == 15 and g["hard"]["cat_qn_apart"]["n"] == 5, g["hard"]["cat_qn"]["n"]
+    # the convention floor holds only probes both trainings saw (review 2026-12-11: Daniel's-only probes leaked in)
+    real = group_probes(json.load(open(f"{HERE}/data/embed_reach.json")),
+                        json.load(open(f"{ROOT}/analysis/catalog_daniel/heldout_twins.json")))
+    assert all(real["cls"][c].get(p, "seen") == "seen" for c in TRAIN for p in real["floor"]), real["floor"]
     print("selftest ok")
 
 
