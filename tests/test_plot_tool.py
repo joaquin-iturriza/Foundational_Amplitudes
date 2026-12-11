@@ -264,3 +264,22 @@ def test_legend_none_draws_no_legend(tmp_path):
         ps.save = orig
     ax = fig[0].axes[0]
     assert ax.get_legend() is None and ax.get_ylim()[1] < 1e2
+
+
+def test_legend_cell_delta_and_errorbars(tmp_path):
+    """legend_cell on a delta histogram (step-34 nine-arm panel) and on metric arms with error bars (an
+    ErrorbarContainer handle crashed the proxy): the legend box names every arm."""
+    import tools.plot as tp
+    arms = {f"a{i}": {"label": f"arm {i}", "color": c} for i, c in enumerate(("orange", "#8C510A", "#332288"))}
+    e = np.logspace(-3, 1, 9).tolist()
+    d = {"kind": "delta", "abs": True, "process": "$x$", "process_loc": "upper left", "legend": "upper left",
+         "legend_cell": True, "arms": arms,
+         "records": [{"arm": a, "edges": e, "counts": [1, 2, 5, 9, 12, 7, 3, 1]} for a in arms]}
+    tp.draw(d, str(tmp_path / "delta"))
+    m = {"kind": "metric", "legend": "upper left", "legend_cell": True, "arms": {a: dict(s, marker="o") for a, s in arms.items()},
+         "xlabel": "$x$", "ylabel": "$y$", "yscale": "log",
+         "records": [{"arm": a, "x": x, "y": 1.0 / x, "yerr": [0.01, 0.02]} for a in arms for x in (1, 2, 3)]}
+    tp.draw(m, str(tmp_path / "metric"))
+    for n in ("delta", "metric"):
+        lines = (tmp_path / f"{n}.legend.txt").read_text().splitlines()
+        assert all(f"arm {i}" in lines for i in range(3)), lines

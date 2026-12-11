@@ -171,25 +171,44 @@ def metric(ps, spec, recs):
         rx.set_xlabel(ax.get_xlabel())
         ax.set_xlabel("")
     if spare is not None:
-        from matplotlib.lines import Line2D
-        from matplotlib.patches import Rectangle
-        for hh, lab in zip(*ax.get_legend_handles_labels()):   # a proxy of each labelled artist (band, arms) in the legend box
-            if isinstance(hh, Line2D):
-                spare.plot([], [], label=lab, color=hh.get_color(), marker=hh.get_marker(), ls=hh.get_linestyle(),
-                           lw=hh.get_linewidth(), ms=hh.get_markersize())
-            else:
-                spare.add_patch(Rectangle((0, 0), 0, 0, facecolor=hh.get_facecolor(), lw=0, label=lab))
-        # its frame, ticks and grid hidden but the axes kept on (save refuses a legend in an axes turned off)
-        spare.tick_params(which="both", left=False, labelleft=False, bottom=False, labelbottom=False)
-        for sp in spare.spines.values():
-            sp.set_visible(False)
-        spare.grid(False)
+        _legend_box(spare, ax)
         return fig, spare, ax
     return fig, ax, ax
 
 
+def _legend_box(spare, ax):
+    """legend_cell: a proxy of each labelled artist of ax (band, arms, step lines) in the spare box, which holds the legend alone"""
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Rectangle, StepPatch
+    from matplotlib.container import ErrorbarContainer
+    for hh, lab in zip(*ax.get_legend_handles_labels()):
+        if isinstance(hh, ErrorbarContainer):   # an arm drawn with error bars: its data line
+            hh = hh[0]
+        if isinstance(hh, Line2D):
+            spare.plot([], [], label=lab, color=hh.get_color(), marker=hh.get_marker(), ls=hh.get_linestyle(),
+                       lw=hh.get_linewidth(), ms=hh.get_markersize())
+        elif isinstance(hh, StepPatch) and not hh.get_fill():   # an unfilled histogram: its line
+            spare.plot([], [], label=lab, color=hh.get_edgecolor(), ls=hh.get_linestyle(), lw=hh.get_linewidth())
+        else:
+            spare.add_patch(Rectangle((0, 0), 0, 0, facecolor=hh.get_facecolor(), lw=0, label=lab))
+    # its frame, ticks and grid hidden but the axes kept on (save refuses a legend in an axes turned off)
+    spare.tick_params(which="both", left=False, labelleft=False, bottom=False, labelbottom=False)
+    for sp in spare.spines.values():
+        sp.set_visible(False)
+    spare.grid(False)
+
+
 def delta(ps, spec, recs):
+    if spec.get("legend_cell"):   # the legend alone in a second box beside the plot (as metric)
+        fig, (a, spare) = ps.figure(ncols=2)
+        f, _, pa = _delta_body(ps, spec, recs, fig, a)
+        _legend_box(spare, a)
+        return f, spare, pa
     fig, a = ps.figure()
+    return _delta_body(ps, spec, recs, fig, a)
+
+
+def _delta_body(ps, spec, recs, fig, a):
     by = {d["arm"]: d for d in recs}
     for arm, s in spec["arms"].items():
         if arm not in by:

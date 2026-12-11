@@ -88,8 +88,8 @@ STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple",
        "ftLddgvbmsesrch": {"color": "purple", "marker": "s", "line": "--"},
        "ftLddgvbpropsrch": {"color": "green", "marker": "D"}, "ftLddgvbfix": {"color": "green", "marker": "D"},
        "ftLoff42vbfix": {"color": "blue", "marker": "o"}, "ftLoff43vbfix": {"color": "sky", "marker": "^"},
-       "ftLddghardvbfix": {"color": "vermillion", "marker": "v"}, "ftLddgrandvbfix": {"color": "grey", "marker": "X"},
-       "ftLddgsoftvbfix": {"color": "#882255", "marker": "*"}, "ftLddgrand10kvbfix": {"color": "yellow", "marker": "h"}}   # not scratch's orange square
+       "ftLddghardvbfix": {"color": "#8C510A", "marker": "v"}, "ftLddgrandvbfix": {"color": "grey", "marker": "X"},   # brown: vermillion read as scratch's orange
+       "ftLddgsoftvbfix": {"color": "#882255", "marker": "*"}, "ftLddgrand10kvbfix": {"color": "#332288", "marker": "h"}}   # indigo: yellow was faint   # not scratch's orange square
 REG = {"x_g": r"$E_g/\sqrt{\hat s}$", "dR_g": r"$\min\Delta R(g,q)$"}
 
 
@@ -315,6 +315,9 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
         specs[0]["arms"] = arms
         # six or seven long labels: smallest legend font, upper right above the falling curves (lower left overflowed)
         specs[0].update(legend="upper right", ylim=[0.003, 20], legend_pt="min", process_loc="lower left")
+        if sfx == "_srchsoft":   # nine arms: the legend in its own box beside the plot, y from the data (make_room had grown it to 1e5)
+            specs[0].pop("ylim")
+            specs[0].update(legend_cell=True, legend="upper left")
     if sfx == "_ddg":   # step 40: the arms differ only in the parent (none, one-loop 2->2, + e+e- -> d d~ g)
         lab = {"scrvbmsesrch": "from scratch", "ftLvbmsesrch": r"one-loop $2\to2$ pretrained",
                "ftLddgvbmsesrch": r"$+\,e^+e^-\to d\bar d g$ pretrained"}
@@ -336,7 +339,8 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
         v = {a: np.abs(x) for a, x in d.items()}
         allv = np.concatenate(list(v.values()))
         nb = int(np.ceil(2 * len(next(iter(v.values()))) ** (1 / 3)))   # Rice rule
-        e = np.logspace(np.log10(allv[allv > 0].min()), np.log10(allv.max()), nb + 1)
+        lo = np.quantile(allv, 0.001) if sfx == "_srchsoft" else allv[allv > 0].min()   # step 34: x from the 0.1% quantile, the few events under it counted in the first bin (np.maximum below), not three empty decades
+        e = np.logspace(np.log10(lo), np.log10(allv.max()), nb + 1)
         e[[0, -1]] *= [0.999, 1.001]   # float round-off must not lose the extreme events
         specs.append({"kind": "delta", "abs": True, "out": os.path.join(FIG, f"uuddg{sfx}_delta_d{k}"), "arms": {a: arms[a] for a in SET},
                       "process": LAB.split(",")[0], "delta": r"\Delta=\ln(|V_{\rm pred}|/|V_{\rm true}|)",
@@ -370,6 +374,10 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
     if sfx in ("_srchhard", "_srchrand", "_srchsoft"):   # the long legend at the smallest font in every panel
         for sp in specs:
             sp["legend_pt"] = "min"
+            if sfx == "_srchsoft" and (sp["kind"] == "delta" or sp["out"].endswith("region_dR_g_d5")):   # nine arms: legend in its own box, y from the data
+                sp.pop("ylim", None)
+                sp.update(legend_cell=True, legend="upper left", room=False, process_loc="upper left" if sp["kind"] == "delta" else "lower right")
+                continue
             if sp["kind"] == "delta":   # room grew y below 0 and the label sat on the peak: y from 0, top 2.8x the peak, legend right above it, label left over the empty bins; nine arms (step 34) need 6.5x: at 3.6x the legend sat on the peak and the label under it
                 sp.update(room=False, legend="upper right", process_loc="upper left", ylim=[0, (2.8 if len(sp["records"]) <= 6 else 3.6 if len(sp["records"]) <= 7 else 6.5) * max(max(np.asarray(r["counts"]) / sum(r["counts"]) / np.diff(np.log10(r["edges"]))) for r in sp["records"])])
     for s in specs:
