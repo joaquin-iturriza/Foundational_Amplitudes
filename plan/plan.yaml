@@ -86223,14 +86223,7 @@ entries:
   - D835
   - D887
   - D927
-  next:
-    11: 'Interpolation against extrapolation, pIDs against quantum numbers (Joaquin 2026-12-05: ''It would be nice to have
-      a comparison for interpolation and the possible interpolations with pids and QN''): from the zero-shot reads of the
-      four large-width cells (seed 42, one pretraining per cell, D922), per probe median |log(|M|^2_pred/|M|^2_true)| sorted
-      by what each embedding can read (analysis/catalog_case/embed_reach.py @0cc76d77a: seen / both / qn_only / outside),
-      with Daniel''s own interpolation relabels (D488) and his new processes apart; figure per arm, log scale, interpolation
-      and extrapolation side by side. In the b-free sets no probe is qn_only for either training; the only qn_only probes
-      are the 58 b processes of Daniel''s held-out split for his b-free training, dropped by D646: asked of Joaquin.'
+  next: null
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -90121,16 +90114,7 @@ entries:
       one seed per D922. HETEROSC; 4 eval jobs on CC, 1.5 h target, 4 h limit, ~6 GPU-h under D924; disk 0.6 GB vs 87.9 GB
       free. Searched: results.tex catcase, catalog_case, Daniel''s catalog, pretrained on Daniel, dan_on_v4, existing_cross,
       interp_read, large width, lgatr_slim_large, seen by both; plan findings; site decisions.'
-  step_why:
-    11:
-      feeds: 'D364/D629: whether quantum numbers interpolate where pIDs cannot, and how both embeddings compare on interpolation
-        vs extrapolation on each catalogue'
-      if:
-      - 'qn_only probes allowed (b held-out of Daniel''s): read them with both QN cells and report the pID cells as unable
-        to read them'
-      - 'not allowed: the figure carries interpolation (both) and extrapolation per arm only'
-  step_waits:
-    '11': FA-ccin2p3-7785dc45 FA-ccin2p3-10399e60 FA-ccin2p3-69df8989 FA-ccin2p3-cde3dbcd
+  step_waits: {}
   handoff:
     state: '2026-12-05 ~17:15 (owner afedac6cf12512c3f, closing near the context limit). Step 11 (D834): catalog_v4 seed-42
       part complete for both embeddings (reads FA-jeanzay-99dbad58 QN, FA-jeanzay-8bfd7298 pID, HD5 re-reads FA-jeanzay-ec2fb3fb
