@@ -90283,6 +90283,57 @@ entries:
       ~0.15 GB. Figures after: one CPU job (interp_read.py on CC), drawn at home.'
     sources: D629, D646, D834, D922, D924; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json (bar
       0.054)
+  - at: '2026-12-11T13:32:39+00:00'
+    question: 'Step 4 (D629, tighter convention floor), revised after the design review FIX of 2026-12-11 (PP4/HD4 are 13
+      TeV default-sampled pools, another distribution than the types'' catalog-sampled probes): with the floor C0 = median
+      over probes of log10(m_Daniel/m_ours) measured on many processes both trainings trained, in the types'' own pool convention,
+      does any extrapolation type''s catalogue difference C clear the floor under the passed rule? The present floor (18 b-free
+      probes) is +0.56 [-0.13, 1.43] at quantum numbers; its 1.56-wide interval is what no type clears. Floor set: the 139
+      catalog_v4 training entries (recipes/catalog_v4_train.yaml, the four runs'' training recipe; tree entries, no _nlo/_loop)
+      whose process is identical (same PDG multiset in and out) to a process of Daniel''s training recipe (recipes/catalog_daniel_train_nob.yaml,
+      process strings from analysis/catalog_daniel/classes_default.json, matched with v4_heldout_overlap.py''s mg_pdg), all
+      b-free, excluding entries whose physics is not Daniel''s process (the top-mass variants __mt*, alpha_s variants __as*,
+      the Z'' entry zp_: 14), read on their own catalog-sampled test pools (mixture sampling, sqrt(s) 40-6000 GeV like the
+      types'' probes), 1e4 test events each. Counted locally: 139 of 1153 entries identical, 125 after the exclusion; all
+      139 have a test pool on CC (find_pool, role test, site run 2026-12-11). Generated as recipe recipes/catalog_v4_heldout_DT.yaml
+      by a committed generator (the DANID builder of analysis/catalog_daniel/v4_heldout_overlap.py extended to Daniel''s training
+      recipe); read as axis DT by the existing catcase_read case, mode eval, V3_AXES=DT (scripts/job_catalog_v3_short.sh:793
+      selects the axes; the default axis_recipe branch maps DT to recipes/catalog_v4_heldout_DT.yaml, so no script change),
+      NOB=1, XDAN and --allow-physics-mismatch for Daniel parents, ZS_TEST=1, ZS_EVN=10000; four eval-only re-reads (REREAD)
+      of FA-ccin2p3-a74f53c1 (catalog_v4 quantum numbers), -7f8f1b0d (catalog_v4 PDG ids), -ad538b04 (Daniel''s quantum numbers),
+      -140fbec9 (Daniel''s PDG ids), sigma-stage models, into the same read folders. PP4/HD4 are not read.'
+    prior: 'Passed readout design of 2026-12-11 03:14 and its reads FA-ccin2p3-7785dc45/-10399e60/-69df8989/-cde3dbcd (interp_read.json
+      @9322e3fc1): C0 at quantum numbers +0.56 [-0.13,1.43] (n 18), PDG ids +0.44 [-0.21,1.26]; C per type QN: Daniel''s new
+      +0.44 [0.06,0.60], more legs +0.82 [0.76,0.88], one loop -0.36 [-0.66,0.35], hard +1.12 [0.69,1.18], new combinations
+      +1.09 [0.86,1.29]; C-C0 +0.26..+0.57 on three types, none beyond the floor. Step 3 calibration (dan_on_v4.json, finding
+      2026-11-30, LLoCa parents): on processes Daniel''s training holds, PP4 0.71 vs 0.011 (log10 ratio ~1.8), H1 0.87 vs
+      0.077: the convention gap at small width was larger than the present C0. Searched docs/results.tex (convention floor,
+      catcase, catalog_case, PP4): no catalog_case result; plan show catalog_case findings; site decisions (D629, D922, D924).'
+    measure: 'Per probe m = med|log(|M|^2_pred/|M|^2_true)| zero shot (interp_read.py). Floor C0'' = median over the 125 DT
+      probes (each kept only where all four reads hold it) of log10(m_Daniel/m_ours), paired probe-bootstrap 95% interval,
+      at quantum numbers (decision) and PDG ids (beside); per type C - C0'' and the passed rule recomputed with C0''. The
+      old 18-probe floor reported beside. Figure: the catalogue scatter of the floor probes (m_Daniel against m_ours, y=x),
+      quantum numbers and PDG ids.'
+    check: 'The floor moves with the catalogue on existing data: the present 18-probe floor +0.56 (interp_read.json @9322e3fc1,
+      catalog-sampled DANID and axis probes); step 3''s PP4 calibration 0.71 vs 0.011 (log10 1.8, plan finding 2026-11-30,
+      LLoCa parents). The width: 18 probes give an interval 1.56 wide; 125 are expected to shrink it by about sqrt(18/125)
+      ~ 0.38 (estimate, assumes the per-probe spread stays).'
+    fixed: The four runs as trained (no retraining), their sigma-stage models; read job and settings of the passed readout
+      (test split, 1e4 events per probe, b-free D646, --allow-physics-mismatch for Daniel parents); the type groups and their
+      C as read (no re-read of the axes); the passed rule (widened intervals not overlapping).
+    control: Each probe read by all four pretrainings; catalogue against catalogue at each embedding on identical probes;
+      the floor on the same sampling convention (catalog_v4 mixture, 40-6000 GeV) as every type's probes.
+    seeds: 42, one pretraining per cell (D922); seed band from the measured seed spread (bar 0.054).
+    outcome: 'A type is beyond the floor when C - C0'' > 0 with both intervals widened by the band and not overlapping; step
+      8 YES (switch worth it, D629) only when all five types are beyond the floor; otherwise NO naming each type''s state.
+      The floor that decides is C0'' (125 probes, same sampling convention as the types, both trainings trained the identical
+      process); the old 18-probe C0 is shown beside: if their widened intervals do not overlap, that is reported as a finding
+      (the 18 included DANID entries Daniel held out and phase-space probes), and C0'' still decides for the reasons above.
+      Runs: 4 eval jobs, placed by site pick, wall target 0.25 h each (the last reads, FA-ccin2p3-7785dc45, logged V3_WALL
+      0.24 h for 877 probe lines at 0.4 s per probe plus 1.5 min start; 125 probes here), --time 01:00:00, ~1 GPU-h; disk
+      ~0.15 GB. Figures after: one CPU job (interp_read.py on CC), drawn at home.'
+    sources: D629, D646, D834, D922, D924; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json (bar
+      0.054)
   step_waits:
     '4': a fresh owner (this owner closed at the context limit; hand-off 2026-12-11)
   handoff:
