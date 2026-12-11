@@ -85,17 +85,30 @@
     \end{column}
     \begin{column}{0.5\textwidth}
       \centering
-      \begin{tikzpicture}[>=latex,scale=0.9,
-          nd/.style={circle,draw=navy,thick,minimum size=7mm,inner sep=0}]
-        \foreach \j/\y in {1/2.4,2/1.2,3/0} \node[nd] (x\j) at (0,\y) {$x_{\j}$};
-        \node[nd,minimum size=11mm] (h) at (3,1.2) {$\phi$};
-        \draw[->,gray] (x1) -- node[above,sloped,black] {\scriptsize $w_1$} (h);
-        \draw[->,gray] (x2) -- node[above,black] {\scriptsize $w_2$} (h);
-        \draw[->,gray] (x3) -- node[below,sloped,black] {\scriptsize $w_3$} (h);
-        \node (b) at (3,2.6) {\scriptsize $b$}; \draw[->,gray] (b) -- (h);
-        \node (out) at (5,1.2) {$h$}; \draw[->,thick] (h) -- (out);
-      \end{tikzpicture}\\[0.6em]
-      \includegraphics[height=0.33\textheight,keepaspectratio]{activations.pdf}
+      \resizebox{\linewidth}{!}{%
+      \begin{tikzpicture}[scale=0.5, every node/.style={circle,draw=navy,thick,minimum size=4mm,inner sep=0}]
+        \foreach \i/\y in {1/1,2/2,3/3} \node (i\i) at (0,\y) {};
+        \foreach \i/\y in {1/0.5,2/1.5,3/2.5,4/3.5} \node (h\i) at (1.8,\y) {};
+        \foreach \i/\y in {1/0.5,2/1.5,3/2.5,4/3.5} \node (k\i) at (3.6,\y) {};
+        \node (o1) at (5.4,2) {};
+        \foreach \a in {1,2,3}\foreach \b in {1,2,3,4} \draw[gray!50] (i\a)--(h\b);
+        \foreach \a in {1,2,3,4}\foreach \b in {1,2,3,4} \draw[gray!50] (h\a)--(k\b);
+        \foreach \a in {1,2,3,4} \draw[gray!50] (k\a)--(o1);
+        \node[draw=none] at (0,4.3) {\tiny entrada};
+        \node[draw=none] at (2.7,4.3) {\tiny capas ocultas};
+        \node[draw=none] at (5.4,4.3) {\tiny salida};
+      \end{tikzpicture}\hspace{0.8em}%
+      \begin{tikzpicture}[>=latex,scale=0.7,
+          nd/.style={circle,draw=navy,thick,minimum size=6mm,inner sep=0}]
+        \foreach \j/\y in {1/2.4,2/1.2,3/0} \node[nd] (x\j) at (0,\y) {\scriptsize $x_{\j}$};
+        \node[nd,minimum size=9mm] (h) at (3,1.2) {$\phi$};
+        \draw[->,gray] (x1) -- node[above,sloped,black] {\tiny $w_1$} (h);
+        \draw[->,gray] (x2) -- node[above,black] {\tiny $w_2$} (h);
+        \draw[->,gray] (x3) -- node[below,sloped,black] {\tiny $w_3$} (h);
+        \node (b) at (3,2.6) {\tiny $b$}; \draw[->,gray] (b) -- (h);
+        \node (out) at (4.6,1.2) {$h$}; \draw[->,thick] (h) -- (out);
+      \end{tikzpicture}}\\[0.6em]
+      \includegraphics[height=0.36\textheight,keepaspectratio]{activations.pdf}
     \end{column}
   \end{columns}
 \end{frame}
