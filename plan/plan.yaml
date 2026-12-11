@@ -87436,6 +87436,13 @@ entries:
       so no spiked checkpoint is used; mechanism (sigma collapse on a few events vs mu) not read: no mu-MSE curve in per_process_metrics.json.
       Sigma stages: 250 steps, no traceback, val NLL falling 0.002-0.03 to flat, preds_{val,test,train}.npz and per_process_metrics
       written for all four (out_0.log).'
+  - at: '2026-12-11T03:05:05+00:00'
+    text: '2026-12-11 (owner a3f60762c769b9db1): step 9 (Jean Zay memmap stall) closed: its cause and fix came from fg_preproc,
+      commit c3f6f5d89 (2026-12-10, ''data_mmap: read the batch maps into memory when they fit the job (data.memmap_in_ram,
+      default on): Lustre page-cache drops stalled shuffled batches for minutes''; config/amplitudes.yaml:85 memmap_in_ram:
+      true); fg_preproc''s finding 2026-12-10: F_g arm FA-jeanzay-92bd0413 read 15.8 GB of maps into memory in 14 s and trained
+      at 0.136 s/step on Jean Zay against 0.3375 s/step for its F_R arm on page-cache maps. No catcase training remains to
+      place there (D922: one pretraining per cell, all four done on CC). Dropped.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
