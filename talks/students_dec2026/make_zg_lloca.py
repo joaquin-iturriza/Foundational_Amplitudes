@@ -17,8 +17,8 @@ d = json.load(open("data/zg_points.json"))
 blue, green, purple, pink = "(0.122, 0.467, 0.706)", "(0.173, 0.627, 0.173)", "(0.58, 0.404, 0.741)", "(0.89, 0.467, 0.761)"
 OUT = "/home/joaquin/work/FA/talks/students_dec2026/figs/"
 
-def frame(ax):
-    ax.set_xscale("log"); ax.set_yscale("log"); ax.set_ylim(1e-11, 5)
+def frame(ax, ylo):
+    ax.set_xscale("log"); ax.set_yscale("log"); ax.set_ylim(ylo, 5)
     ax.set_xlabel(r"$D_{\rm train}$"); ax.set_ylabel(r"$\langle(A_{\rm NN}-A_{\rm true})^2\rangle_{\rm test}$")
 
 def z4g(ax):
@@ -27,7 +27,7 @@ def z4g(ax):
 
 # left: Z+4g, MLP against LLoCa
 fig, ax = panel()
-z4g(ax); frame(ax)
+z4g(ax); frame(ax, 3e-6)
 ax.legend(loc="lower left", bbox_to_anchor=(0, 1.02), ncol=1, frameon=False, fontsize=10)
 save(fig, "zgggg_lloca_mlp")
 
@@ -35,6 +35,6 @@ save(fig, "zgggg_lloca_mlp")
 fig, ax = panel()
 for key, lab, col in [(blue, r"$Zg$", ps.C.blue), (green, r"$Zgg$", ps.C.green), (purple, r"$Zggg$", ps.C.purple)]:
     x, y = zip(*d["zg"][key][0]); ax.plot(x, y, "o-", color=col, alpha=0.3, label=lab + ", MLP")
-z4g(ax); frame(ax)
+z4g(ax); frame(ax, 1e-11)
 ax.legend(loc="lower left", bbox_to_anchor=(0, 1.02), ncol=2, frameon=False, fontsize=10)
 save(fig, "zg_lloca_mlp")
