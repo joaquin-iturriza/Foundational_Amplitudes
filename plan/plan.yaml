@@ -98028,6 +98028,10 @@ entries:
     prior: no decision (searched site decisions --all for disk_watch); no earlier result
     blocks: nothing; only the Jean Zay alarm
     blocks_steps: []
+    answered_at: '2026-12-13T17:25:39+00:00'
+    decision: D894
+    withdrawn_at: '2026-12-13T17:25:39+00:00'
+    withdrawn_why: D894 'yes' approves the disk watch on Jean Zay; the line is in ~/.config/ccorch/projects.toml:28
   - ask: 'Scope: bring back the relay check retired on 12-03 (D770), as a check that an agent''s claim of what you received
       matches the send record?'
     at: '2026-12-06T07:07:12+00:00'
