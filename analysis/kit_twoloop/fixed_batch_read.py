@@ -285,8 +285,8 @@ def arm_parts(sweep, probe):
         target = "$V/(BK_L)$" if fx.get("data.target_loop_line") == "true" else r"$V/(BK_{\rm soft})$"
     ex = []
     ex += {"ltumk_slim": ["per-process std."], "ltumk_maitre": ["Maitre target"]}.get(fam, [])
-    ex += ["propagator masks"] if "propsrch" in tok else []
-    ex += ["16000 steps"] if "16k" in tok else []
+    ex += ["prop. masks"] if "propsrch" in tok else []
+    ex += ["16k steps"] if "16k" in tok else []
     mse = fx.get("training.heterosc_mu_only") == "true"
     ex += [r"MSE($\mu$) loss"] if mse else []
     return who, target, ex, MSE1 if mse else NLL1
@@ -295,7 +295,7 @@ def arm_parts(sweep, probe):
 def arm_plain(parts):
     who, target, ex, _ = parts
     return ", ".join([who.replace(r"$d\bar dg$", "d d~ g"), "target " + TARGET1_PLAIN[target]]
-                     + [e.replace(r"MSE($\mu$)", "MSE(mu)") for e in ex])
+                     + [e.replace(r"MSE($\mu$)", "MSE(mu)").replace("prop.", "propagator").replace("16k", "16000") for e in ex])
 
 
 def curve_figs():
@@ -342,7 +342,7 @@ def curve_figs():
             for sd in (42, 43, 44):
                 arms[f"{arm}{sd}"] = {"label": lab if sd == 42 else None, "color": col, "marker": None, "line": "-"}
             arms[f"m{arm}"] = {"label": None, "color": col, "marker": "v", "line": ""}
-        arms["key_min"] = {"label": "min val_loss_no_reg", "color": "black", "marker": "v", "line": "", "key": True}
+        arms["key_min"] = {"label": r"min val\_loss\_no\_reg", "color": "black", "marker": "v", "line": "", "key": True}
         base = os.path.join(FIG, f"one_loop_F_curves_{p}")
         rel = (f"B2 is larger than B* in panels {', '.join(map(str, up))}" if up else "") + \
               ("; " if up and down else "") + (f"B2 is smaller than B* in panels {', '.join(map(str, down))}" if down else "")
@@ -361,7 +361,8 @@ def curve_figs():
                "isolated spikes, which run off the top. Panel labels: training (scratch, or fine-tuned from the tree, "
                "tree + one-loop (tree+1L) or one-loop (1L) pretraining), the target (V the one-loop virtual, B the Born, "
                "K a loop factor, U the universal part), D_train and what else sets the cell apart (standardization per "
-               "process instead of pooled, the Maitre target, diagram propagator masks, 16000 steps, the MSE(mu) loss). "
+               "process instead of pooled, the Maitre target, prop. masks = diagram propagator masks, 16k steps = 16000 "
+               "training steps, the MSE(mu) loss). "
                "Panels: " + "; ".join(lines) + ".")
         spec = {"kind": "panels", "out": base, "records": recs, "arms": arms, "panels": panels, "ncols": 2,
                 "sharey": False, "xlabel": "training step", "ylabel": NLL1, "yscale": "linear",
