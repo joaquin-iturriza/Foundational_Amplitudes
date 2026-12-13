@@ -97633,8 +97633,7 @@ entries:
       if:
       - 'seed_read.py commits with its tolerances listed and no grid value in the code: done'
       - 'a listed constant collides with a KIT value or rounding: refuse it and report'
-  step_waits:
-    '2': worker aa50f4192ec5b3e58
+  step_waits: {}
   handoff:
     state: '2026-12-04 ~01:10 UTC (owner a712ae2f81c46383e, closed at the context limit). Merged and live: relay_check.py
       (Stop, main session, run from notchecked_check''s registered entry; e84d366bc, reworked since by others, 64b64e951 etc.;
@@ -97659,7 +97658,6 @@ entries:
   step_waits_at:
     '1': '2026-12-04T01:05:42+00:00'
     '3': '2026-12-04T01:05:43+00:00'
-    '2': '2026-12-13T16:58:49+00:00'
   links:
   - decision: D745
     clause: agent output relayed unread
