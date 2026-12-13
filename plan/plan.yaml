@@ -63393,12 +63393,10 @@ entries:
     blocks: nothing
     blocks_steps: &id003 []
   owner:
-    agent: a23b289489fe60a43
-    state: closed
-    since: '2026-11-29T06:36:24.474000+00:00'
-    state_at: '2026-12-13T19:14:36.864000+00:00'
-    context: 277585
-    context_at: '2026-12-13T16:56:11+00:00'
+    agent: adb7fb57c41a3cbdb
+    state: working
+    since: '2026-12-13T21:11:04+00:00'
+    state_at: '2026-12-13T21:11:04+00:00'
   designs:
   - at: '2026-11-28T19:42:16+00:00'
     question: Do the stored targets of the one-loop ee_dd_nlo and ee_bb_nlo pools (train, val, test) equal what their generator's
