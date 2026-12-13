@@ -64849,6 +64849,15 @@ entries:
       day) logged and traced before any rerun.'
     sources: 1.2x <- measured eval reproduction spread (108 Jean Zay tf32off/recorded ratios, passed design); GPU cost 3 jobs
       x 0.5 h = 1.5 GPU-h <- D926 (stated, not asked)
+    passed_at: '2026-12-13T21:39:55+00:00'
+    reviewer: 'Re-check after FIX 21:37: restore of the 48 archived trial dirs from STORE/runs_archive/tp3_*fte_ee_bb_nlo.tar
+      (read on Jean Zay: tars exist, 1.6-2.0 GB each) as CPU job FA-jeanzay-0ad704d9 with plain tar -xf (mtimes kept for experiment._parent_span),
+      mtime check vs pools'' provenance.unshifted.date 2026-11-29 (read), GPU jobs ordered after it; WORK 481782/500000 inodes,
+      +~700 fits. Check 2: reshift reproduced records 0.996x (lxplus ee_bb_nlo d6 trial_0026) and 0.0016041 vs 0.0016040 (CC
+      scr trial_0030); check 3: eval-only re-reads, 1.2x bar from 108 Jean Zay tf32off/recorded ratios. Searched design history
+      and decisions for relmeasure, bbnlo, ee_bb_nlo, reshift, 1.2x, archive, STORE, D111. Notes: the restore was submitted
+      before this pass; tools/delete_debris.py''s listed class takes only runs/kit/<run>, so the stated cleanup route needs
+      that tool extended (or the dirs left; inodes fit).'
   targets:
   - batch: relm_cpu_eval
     wall_h: 1.0
