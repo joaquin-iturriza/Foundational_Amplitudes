@@ -156,27 +156,33 @@ def test_case3_routine_with_live_job_wakes(tmp_path):
 
 
 def test_case3_worker_leave_check(tmp_path):
-    """A worker that started work on an entry it does not own (its Bash call names --item) is leave-checked on it when
-    the owner is not working; a wait naming the worker itself is covered (its hand-back is the wake)."""
+    """A non-owner agent is refused only for a run it submitted (the `  run <id>  (` line in its own transcript) that is
+    live, filed on a running entry whose owner is not working, and in none of its waits; a command that only names the
+    entry (a grep of `--item X`) refuses nothing (repo-reviewer a64aac10 on 2c8b71ca6)."""
     import json
     env = world(tmp_path)
     agent = "a1c8639c5f719e9eb"
+    c = sqlite3.connect(env["PLAN_RUNS_DB"])
+    c.execute("insert into runs (id, project, site, state, item, job, submitted) values ('FA-ccin2p3-1a2b3c4d', 'FA', "
+              "'ccin2p3', 'PENDING', 'catalog_coverage', 'ccj_ab99a020c2d9', ?)", (int(time.time()),))
+    c.commit()
     _edit(tmp_path, "catalog_coverage", next={29: "Read the CPU job."}, step_waits={}, step_waits_at={})
     t = tmp_path / "agent.jsonl"
-    call = {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {
-        "command": "site run --job ccin2p3 FA --item catalog_coverage -- python3 tools/fb_collect.py"}}]}}
-    t.write_text(json.dumps(call) + "\n")
+    grep = {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {
+        "command": "grep -n -- '--item catalog_coverage' plan/plan.yaml"}}]}}
+    res = {"type": "user", "message": {"content": [{"type": "tool_result", "content":
+           "  job ccj_ab99a020c2d9: submitted, job 66925165\n  run FA-ccin2p3-1a2b3c4d  (CPU job 66925165 on ccin2p3"}]}}
     inp = {"hook_event_name": "SubagentStop", "agent_id": agent, "agent_transcript_path": str(t)}
     hook = [sys.executable, os.path.join(ROOT, ".claude", "hooks", "plan_check.py")]
-    r = subprocess.run(hook, input=json.dumps(inp), env=env, capture_output=True, text=True)
-    assert r.returncode == 2 and "catalog_coverage" in r.stderr and "step 29" in r.stderr, r.stderr
-    _edit(tmp_path, "catalog_coverage", step_waits={29: "worker %s's hand-back" % agent})
-    r = subprocess.run(hook, input=json.dumps(inp), env=env, capture_output=True, text=True)
-    assert r.returncode == 0, r.stderr
-    t.write_text("")                                           # a worker that started nothing on it passes
-    _edit(tmp_path, "catalog_coverage", step_waits={})
-    r = subprocess.run(hook, input=json.dumps(inp), env=env, capture_output=True, text=True)
-    assert r.returncode == 0, r.stderr
+    run = lambda: subprocess.run(hook, input=json.dumps(inp), env=env, capture_output=True, text=True)
+    t.write_text(json.dumps(grep) + "\n")
+    r = run()
+    assert r.returncode == 0, r.stderr                         # only named the entry: passes
+    t.write_text(json.dumps(grep) + "\n" + json.dumps(res) + "\n")
+    r = run()
+    assert r.returncode == 2 and "FA-ccin2p3-1a2b3c4d" in r.stderr and "catalog_coverage" in r.stderr, r.stderr
+    _edit(tmp_path, "catalog_coverage", step_waits={29: "FA-ccin2p3-1a2b3c4d"})
+    assert run().returncode == 0                               # waited on: its end wakes the owner
 
 
 if __name__ == "__main__":

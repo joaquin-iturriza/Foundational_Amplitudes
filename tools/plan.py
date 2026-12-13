@@ -1955,7 +1955,7 @@ def entry_reason(e, st, msgs, t, d, checks, sweeps):
 LAUNCH_WAIT_RE = re.compile(r"new owner|next owner", re.I)
 
 
-def leave_problems(eid, t=None, me=None):
+def leave_problems(eid, t=None):
     """What an owner leaving its turn has not covered: every next step of the running entry `eid` that is neither in
     flight, nor under `plan wait` (a date wait included), nor held by an open question, in one list. An owner ends its
     turn only when this is empty (2026-11-09: steps 18, 19 and 21 were left 'ready, no one working' though they waited
@@ -1974,7 +1974,7 @@ def leave_problems(eid, t=None, me=None):
         w = (e.get("step_waits") or {}).get(str(k)) or (e.get("step_waits") or {}).get(k)
         if w and LAUNCH_WAIT_RE.search(str(w)):
             w = None   # 2026-12-07: "the next owner: hand-off ..." left on a live owner's steps 30/31 passed leave-check for a day
-        if k in held or (w and me and me in str(w)):   # a non-owner leaving: a wait on itself ends with its hand-back
+        if k in held:
             continue
         if w and not checked_wait(w, t, e, st):
             # 2026-12-13: kit_twoloop_data's "the 825 redo runs (scratchpad redo825_*.out)" and catalog_case's "site pick

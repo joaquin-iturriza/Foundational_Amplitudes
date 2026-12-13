@@ -32,7 +32,7 @@ ledger_guard, plan_guard, continuous_guard and slurm_waiter_guard. The turn cann
     fits a single entry is recorded on it here, with a note: plan.reconcile_sweeps).
 An item check that cannot reach its site counts as in flight and is reported as a note, never as a block.
 It fails closed: an error in the check blocks too. Env for tests: see tools/plan.py, and PLAN_EVENTS_CMD."""
-import datetime as dt, json, os, re, shlex, subprocess, sys
+import datetime as dt, json, os, re, shlex, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(HERE, "tools"))
@@ -532,43 +532,30 @@ def report_once(st, once):
     return new
 
 
-WORK_RE = re.compile(r"--(?:item|entry)[ =]['\"]?([\w-]+)|tools/plan\.py\s+(?:wait|run|target)\s+['\"]?([\w-]+)")
+SUBMIT_LINE = re.compile(r"\brun ((?:FA|amplitude_dsi)-[a-z0-9]+-[0-9a-f]{8})  \(")   # site submit / site run --job print it
+LIVE_DAYS = 7
 
 
-def worked_entries(inp):
-    """Entries the stopping agent started work on, read from its own Bash calls: `--item X` / `--entry X` (site submit,
-    site run, detach.py) or `plan wait|run|target X`. 2026-12-13: worker a1c8639c5f719e9eb resubmitted a CPU job of
-    an entry it did not own and stopped with nothing waiting on it; only recorded owners were checked."""
+def started_runs(inp):
+    """Run ids the stopping agent submitted: the `  run <id>  (` line that `site submit` and `site run --job --item`
+    print, read from its own transcript (a fact of the submission, never a command's wording)."""
     t = inp.get("agent_transcript_path")
     if not t and inp.get("transcript_path") and inp.get("session_id"):
         t = os.path.join(os.path.dirname(inp["transcript_path"]), inp["session_id"], "subagents",
                          "agent-%s.jsonl" % inp["agent_id"])
-    out = set()
     try:
-        lines = open(t, errors="replace") if t else []
+        return set(SUBMIT_LINE.findall(open(t, errors="replace").read())) if t else set()
     except OSError:
-        return out
-    for line in lines:
-        if '"tool_use"' not in line:
-            continue
-        try:
-            content = (json.loads(line).get("message") or {}).get("content") or []
-        except ValueError:
-            continue
-        for c in content if isinstance(content, list) else []:
-            if isinstance(c, dict) and c.get("type") == "tool_use" and c.get("name") == "Bash":
-                for a, b in WORK_RE.findall(str((c.get("input") or {}).get("command") or "")):
-                    out.add(a or b)
-    return out - {"*"}
+        return set()
 
 
 def leave_check(inp):
     """SubagentStop (D337): the only check at an agent's stop. An agent that is a running entry's recorded owner ends
     its turn only with every next step of its entry in flight, under `plan wait` (a date wait included) or held by an
     open question, all the uncovered ones named in one refusal (2026-11-09: steps 18, 19 and 21 left uncovered, the
-    main session refused once per step). Since 2026-12-13 also any other agent that started work on a running entry
-    (worked_entries) whose owner is not working; a wait naming the stopping agent counts as covered for it (its
-    hand-back is that wait's wake). Any other agent passes: the main session's gate is not applied to agents."""
+    main session refused once per step). Any other agent is refused only for a run it submitted itself that is live in
+    the registry, filed on a running entry whose owner is not working, and named by none of that entry's waits
+    (2026-12-13: worker a1c8639c5f719e9eb resubmitted a CPU job and stopped with nothing waiting on it)."""
     aid = inp.get("agent_id")
     if not aid:
         return 0
@@ -576,20 +563,32 @@ def leave_check(inp):
         import plan
         d, _st = plan.load()
         bad = []
-        worked = None
+        mine_runs = None
         for e in d["entries"]:
             if e.get("status") != "running":
                 continue
-            mine = (e.get("owner") or {}).get("agent") == aid
-            if not mine:
-                worked = worked_entries(inp) if worked is None else worked
-                if e["id"] not in worked or plan.owner_state(e) == "working":
-                    continue
-            left = plan.leave_problems(e["id"], me=None if mine else aid)
-            if left:
-                bad.append("%s: steps you leave uncovered; put each in flight, under `plan wait %s <step> --on "
-                           "<run ids | a date YYYY-MM-DD | what it waits on>`, or drop it (plan drop-next): %s" % (
-                               e["id"], e["id"], "; ".join(left)))
+            if (e.get("owner") or {}).get("agent") == aid:
+                left = plan.leave_problems(e["id"])
+                if left:
+                    bad.append("%s: steps you leave uncovered; put each in flight, under `plan wait %s <step> --on "
+                               "<run ids | a date YYYY-MM-DD | what it waits on>`, or drop it (plan drop-next): %s" % (
+                                   e["id"], e["id"], "; ".join(left)))
+                continue
+            if mine_runs is None:
+                ids = sorted(started_runs(inp))
+                c = plan.db() if ids else None
+                mine_runs = {} if c is None else {r: (item, state) for r, item, state, sub in c.execute(
+                    "SELECT id, item, state, submitted FROM runs WHERE id IN (%s)" % ",".join("?" * len(ids)), ids)
+                    if plan.live(state) and (sub or 0) > time.time() - LIVE_DAYS * 86400}
+            mine = sorted(r for r, (item, _s) in mine_runs.items() if item == e["id"])
+            if not mine or plan.owner_state(e) == "working":
+                continue
+            waited = {r for w in (e.get("step_waits") or {}).values() if w for r in plan.wait_run_ids(w)}
+            loose = [r for r in mine if r not in waited]
+            if loose:
+                bad.append("%s: you started %s, live, and no step of %s waits on it: `plan wait %s <step> --on \"%s\"` "
+                           "(its end then wakes the owner), or cancel it" % (
+                               e["id"], ", ".join(loose), e["id"], e["id"], " ".join(loose)))
     except Exception as ex:
         # fail closed only for an agent that could be an owner (its id in the plan's raw text): a reviewer or worker
         # cannot repair the plan, so it passes (repo-reviewer on 9fa60369)
