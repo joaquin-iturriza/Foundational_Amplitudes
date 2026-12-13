@@ -90722,6 +90722,11 @@ entries:
   - text: redone, use lloca's best lr at the same size
     said_at: 2026-12-08T13:58
     at: '2026-12-08T14:02:43+00:00'
+  - text: I do believe that his dataset is too narrow and not useful for the use cases we care about, but we should design
+      a test that properly shows that for the types of extrapolations that we expect from a foundational model, our catalog
+      shows a clear improvement
+    said_at: 2026-11-28T19:09
+    at: '2026-12-13T15:52:36+00:00'
   setup:
     lines:
     - text: 'Arms: 4 lr searches catcase_{v4,dan}_{qn,pid}_fullT written by sweep/gen_catalog_case.py; the four configs differ
