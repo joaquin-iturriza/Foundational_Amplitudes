@@ -682,7 +682,8 @@ def unsorted_runs(ids):
     except Exception:
         on = False
     c = db()
-    if not on or c is None or not ids:
+    if not on or c is None or not ids or not c.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='events'").fetchone():  # no events table: nothing sorts
         return set()
     seen = {(k or "").split(":")[0] for (k,) in c.execute("select key from events where kind='RUN'")}
     return {r for r in ids if r not in seen}
@@ -1363,8 +1364,10 @@ def bad_steps(st):
 
 
 # ---------------------------------------------------------------- what can move now
-def last_step(st, eid, e=None, key=None):
-    """The latest recorded step that is a real step agent of the entry (with `key`, of that step of it)."""
+def last_step(st, eid, e=None, key=None, started=False):
+    """The latest recorded step that is a real step agent of the entry (with `key`, of that step of it); with
+    `started`, the start of one that has not handed back (the in-flight window and a launch: a handed-back agent's
+    last record must not reopen them)."""
     # a step agent's last record counts, not only its start: runs that ended while it was working were its to read
     # (2026-10-29: 83 worker runs read and acked by the step's agent were demanded again because they ended after
     # it started)
@@ -1373,6 +1376,10 @@ def last_step(st, eid, e=None, key=None):
         if step_problem(st, eid, s) or (key is not None and rec_of(e, s) != key):
             continue
         a = subagent_activity(s.get("agent"))
+        if started:
+            if not (a and a[1]):
+                steps.append(parse(s["at"]))
+            continue
         steps.append(max(parse(s["at"]), a[0]) if a and a[0] else parse(s["at"]))
     return max(steps) if steps else None
 
@@ -1458,7 +1465,9 @@ def why_moves(e, st, msgs, t, d=None, checks=None, sweeps=None, key=None):
             (checks or {}).get(e["id"], 0) if checks is not None else item_check_active(e["id"])
         if active is None or active > 0:          # None: the check could not run; counted in flight, with a note
             return None
-        if ls and 0 <= (t - ls).total_seconds() / 60 <= STEP_MIN:
+        ls0 = max([x for x in (last_step(st, e["id"], e, key, started=True), parse((d or {}).get("migrated_at"))) if x],
+                  default=None)
+        if ls0 and 0 <= (t - ls0).total_seconds() / 60 <= STEP_MIN:
             return None
         # a step agent still writing its transcript is in flight; one that handed back is not
         acts = [a for a in (subagent_activity(x.get("agent")) for x in (st.get(e["id"]) or {}).get("steps") or []
@@ -1469,7 +1478,7 @@ def why_moves(e, st, msgs, t, d=None, checks=None, sweeps=None, key=None):
         # the last run ended, whichever is later
         fins = [parse(fin) for r, state, fin in rows if fin] + [f for _, f, _ in sw_end]
         quiet = [last if handed else last + dt.timedelta(minutes=STEP_MIN) for last, handed in acts]
-        marks = [x for x in [ls + dt.timedelta(minutes=STEP_MIN) if ls else None] + fins + quiet if x]
+        marks = [x for x in [ls0 + dt.timedelta(minutes=STEP_MIN) if ls0 else None] + fins + quiet if x]
         return "nothing in flight: " + (step_text(e, key) or "take the next step"), (max(marks) if marks else None)
     if s == "waiting_user":
         return replied(e, msgs)
@@ -1624,7 +1633,7 @@ def next_steps_keyed(d, st, t=None, msgs=None):
                 continue
             if r:
                 reason, since = r
-                ls = last_step(st, e["id"], e, k) if k is not None else None
+                ls = last_step(st, e["id"], e, k, started=True) if k is not None else None
                 # a step agent still working on the step is its launch, whenever it started (one started before the
                 # reason arose cannot be launched again: the demand would be unsatisfiable)
                 launched = e.get("status") == "running" and (
@@ -2692,6 +2701,8 @@ CLAIMS_CACHE = os.path.join(os.path.dirname(STATE_FILE), ".claims_cache.json")  
 
 def _set_state(key, value):
     """One key of the state file, under the lock, without rewriting plan.yaml."""
+    if not os.path.exists(PLAN_FILE):                 # never create plan/ where no plan exists
+        return
     with open(PLAN_FILE + ".lock", "a") as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
         st = json.load(open(STATE_FILE)) if os.path.exists(STATE_FILE) else {}

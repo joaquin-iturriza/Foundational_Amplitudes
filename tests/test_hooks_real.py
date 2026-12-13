@@ -908,11 +908,12 @@ def submit_budget():
     code = ("import sys; sys.path.insert(0, %r); import submit_guard as g\n"
             "def boom(*a): raise RuntimeError('x')\n"
             "g.hpo = boom\n"
-            "print(len(g.problems({'tool_input': {'command': sys.argv[1]}})))" % HOOKS)
+            "print(len(g.problems({'tool_input': {'command': sys.argv[1]}})), any('crashed' in n for n in g.NOTES))" % HOOKS)
     crash = lambda cmd: subprocess.run([sys.executable, "-c", code, cmd], capture_output=True, text=True,
                                        env=dict(env, SUBMIT_ONLY="")).stdout.strip()
-    scenario("B2: a check that crashes refuses a command that submits and passes one that does not (the others still run)",
-             crash("site submit auto FA j.sh --item x") != "0" and crash("ls -la") == "0",
+    # fail open since 1dd11c333: a crashed check lets a submission through with a note (and an incident)
+    scenario("B2: a check that crashes lets a command that submits through with a note, and one that does not (the others still run)",
+             crash("site submit auto FA j.sh --item x") == "0 True" and crash("ls -la").startswith("0"),
              (crash("site submit auto FA j.sh --item x"), crash("ls -la")))
 
 

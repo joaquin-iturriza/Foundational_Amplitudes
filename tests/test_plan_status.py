@@ -33,7 +33,7 @@ def world(tmp_path):
               "('D228', 'FA', 'approve', 'fix setup problems during the weekend hold', '2026-10-30T10:00:00+00:00', "
               "'agent_redesign', 1700000000, 1)")
     c.commit()
-    env = dict(os.environ, PLAN_TEST="1", PLAN_ROOT=str(tmp_path), PLAN_RUNS_DB=str(db), PLAN_EVENTS_CMD="true",
+    env = dict(os.environ, PLAN_TEST="1", PLAN_OWNER_MODE="1", PLAN_ROOT=str(tmp_path), PLAN_RUNS_DB=str(db), PLAN_EVENTS_CMD="true",
                PLAN_SITE_MODULE=shutil.which("site"))
     return env
 

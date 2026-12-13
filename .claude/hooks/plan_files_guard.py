@@ -187,6 +187,11 @@ def bash_refusal(cmd):
     for seg in segs:
         while seg and seg[0] in KEYWORDS:           # a loop's or conditional's keyword is no command
             seg = seg[1:]
+        ws = cmd_words(seg)
+        if ws and os.path.basename(ws[0]) in SHELLS and "-c" in ws[1:-1]:   # sh -c '<program>': read as a command
+            why = bash_refusal(ws[ws.index("-c") + 1])
+            if why:
+                return why
         if not mentions(seg):
             continue
         targets = [seg[i + 1] for i, t in enumerate(seg[:-1]) if re.fullmatch(r"\d?(?:>|>>|>\||<>)", t)]

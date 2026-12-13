@@ -230,8 +230,9 @@ def liveness():
              w.check()[0] == 0, w.check()[1])
     w = World([E("sw")], items=[("sw", "echo '{\"units\": {\"tp3_x\": {\"expected\": 8, \"done\": 8, \"active\": 0}}}'")])
     scenario("M1: a check with no active unit is not", w.check()[0] == 2, w.check()[1])
-    # B1: a step is a real subagent, started after the reason arose
-    w = World([E("pp")], runs=[("FA-ccin2p3-r1", "COMPLETED", "pp", epoch(90), epoch(5))], state={"pp": step(20)},
+    # B1: a step is a real subagent, started after the reason arose (the recorded step agent is quiet: a working one is
+    # the step's launch and is never demanded again, daa9d1fef 2026-10-29)
+    w = World([E("pp")], runs=[("FA-ccin2p3-r1", "COMPLETED", "pp", epoch(90), epoch(5))], state={"pp": step(40)},
               agents=[("a1good", ago(2), "pp"), ("a0old", ago(10), "pp")])
     rc, err = w.check()
     scenario("a job ended after the last step lists a step", rc == 2 and "runs ended: FA-ccin2p3-r1" in err, err)
@@ -241,11 +242,13 @@ def liveness():
     scenario("B1: plan step with a name that is no subagent is refused", rc != 0 and "no subagent" in out
              and w.check()[0] == 2, out)
     rc, out = w.plan_cmd("step", "pp", "--agent", "a0old")
-    scenario("B1: a subagent started before the run ended is refused", rc != 0 and "before the reason" in out, out)
+    # daa9d1fef (2026-10-29): plan step records any agent working on a step; one started before the reason is a note
+    scenario("B1: a subagent started before the run ended is recorded with a note", rc == 0 and "before the reason" in out,
+             out)
     rc, out = w.plan_cmd("step", "pp", "--agent", "a1good")
     scenario("B1: a subagent started after it is recorded and clears the step", rc == 0 and w.check()[0] == 0, out)
-    # a working step agent owns the runs it submitted and the runs that ended before its last record; after its
-    # handback they are listed again
+    # a working step agent owns the runs it submitted and the runs that ended before its last record (bfd44922a); while
+    # it works no step is demanded of the entry (daa9d1fef), and after its handback only what ended later is listed
     r1 = [("FA-ccin2p3-r1", "COMPLETED", "pp", epoch(90), epoch(5))]
     w = World([E("pp")], runs=r1, state={"pp": step(20, "wk3")}, agents=[("wk3", ago(20), "pp", [(ago(2), "work")])])
     rc, err = w.check()
@@ -260,10 +263,9 @@ def liveness():
     w = World([E("pp")], runs=r1 + [("FA-ccin2p3-r2", "FAILED", "pp", epoch(90), epoch(3))],
               state={"pp": step(20, "wk5")}, agents=[("wk5", ago(20), "pp", [(ago(4), "work")])])
     rc, err = w.check()
-    scenario("with a working step agent and one run it does not own, every ended run is listed",
-             rc == 2 and "runs ended: FA-ccin2p3-r1, FA-ccin2p3-r2" in err, err)
-    # the step started for that reason moves the entry's last step past both runs: the owned one must reach it too,
-    # so it is not lost when the working agent hands back
+    scenario("with a working step agent and one run it does not own, no step is demanded while it works (daa9d1fef)",
+             rc == 0, err)
+    # r1 ended before A's last record, so it is A's to read (bfd44922a); B's reason names only r2
     w = World([E("pp")], runs=r1 + [("FA-ccin2p3-r2", "FAILED", "pp", epoch(90), epoch(3))],
               state={"pp": step(20, "wkA")}, agents=[("wkA", ago(20), "pp", [(ago(4), "work")]), ("wkB", ago(1), "pp")])
     rc, err = w.check()
@@ -275,19 +277,20 @@ def liveness():
         f.write(J({"type": "user", "timestamp": ago(0), "message": {"role": "user", "content": [
             {"type": "tool_result", "tool_use_id": "tu2", "content": "ok"}]}}) + "\n")
     rc3, err3 = w.check()
-    scenario("A owns r1, r2 is not: both listed, B's recorded reason names r1, and after A hands back B is in flight",
-             rc == 2 and "runs ended: FA-ccin2p3-r1, FA-ccin2p3-r2" in err and rc2 == 0
-             and reason == ["runs ended: FA-ccin2p3-r1, FA-ccin2p3-r2"] and rc3 == 0, err + out2 + str(reason) + err3)
+    scenario("A owns r1, r2 is not: nothing demanded while A works, B's recorded reason names both, and after A hands "
+             "back B is in flight", rc == 0 and rc2 == 0
+             and reason == ["runs ended: FA-ccin2p3-r2"] and rc3 == 0, err + out2 + str(reason) + err3)
     w = World([E("pp")], runs=r1, state={"pp": step(20, "hb3")},
               agents=[("hb3", ago(20), "pp", [(ago(2), "work"), (ago(1), "handback")])])
     rc, err = w.check()
     rc2, out2 = w.plan_cmd("next", "--prompts")
-    scenario("once it hands back, the run that ended during its step is listed",
-             rc == 2 and "runs ended: FA-ccin2p3-r1" in err and rc2 == 1
-             and "Why you were started: runs ended: FA-ccin2p3-r1" in out2, err + out2)
+    scenario("once it hands back, the run that ended during its step stays its own (bfd44922a): nothing in flight is listed",
+             rc == 2 and "nothing in flight" in err and "runs ended" not in err and rc2 == 1
+             and "Why you were started: nothing in flight" in out2, err + out2)
     w = World([E("lowd")], state={"lowd": step(50)}, agents=[("a2early", ago(40), "lowd")])
     rc, out = w.plan_cmd("step", "lowd", "--agent", "a2early")
-    scenario("B1: nothing in flight since 20 min ago: a subagent started 40 min ago is refused", rc != 0, out)
+    scenario("B1: nothing in flight since 20 min ago: a subagent started 40 min ago is recorded with a note (daa9d1fef)",
+             rc == 0 and "before the reason" in out, out)
     ask = "Should the readout run on every rung now?"
     wait = dict(status="waiting_user", ask=ask, waiting_since=ago(30), asks=[{"ask": ask, "at": ago(30)}])
     w = World([E("ng", **wait)], agents=[("a3", ago(1), "ng")],
@@ -335,8 +338,9 @@ def event_ownership():
     w = World([E("cov")], state={"cov": step(10, "wk2")}, events=ev("other_item"))
     rc, err = w.check()
     scenario("an event whose item is not a plan entry still blocks", rc == 2 and "open event" in err, err)
+    # forged: recorded at a time that is not its subagent's start (another entry's prompt is only a note, daa9d1fef)
     w = World([E("cov")], state={"cov": step(10, "forged9")},
-              agents=[("forged9", ago(10), "other", [(ago(2), "work")])], events=ev("cov"))
+              agents=[("forged9", ago(12), "cov", [(ago(2), "work")])], events=ev("cov"))
     rc, err = w.check()
     scenario("a forged step does not exempt the entry's event", rc == 2 and "open event" in err, err)
     w = World([E("cov")], state={"cov": step(10, "wk3")}, events="  E1622  10-26 01:07 FA")
@@ -409,7 +413,8 @@ def answers():
         e = w.entries()["ps"]
         scenario("answer --kind hold on a question blocking %s: %s" % (bs, "whole entry held" if held else "step 2 dropped"),
                  rc == 0 and "ask" not in e and (e["status"] == "held") == held
-                 and (held or (e["next"] == {"1": "one", "3": "three"} and "D900" in e["dead_ends"][0]["why"]
+                 and (held or ({str(k): v for k, v in e["next"].items()} == {"1": "one", "3": "three"}  # plan writes int keys
+                               and "D900" in e["dead_ends"][0]["why"]
                                and e["dead_ends"][0]["tried"] == "two")), out + str(e))
     w = World([E("ng", **wait())], transcript=say[:1] + [(ago(3), "user", "Unrelated: how is the pp generation going")])
     r = subprocess.run([sys.executable, CHECK], input="{}", env=w.env, capture_output=True, text=True)
@@ -505,7 +510,7 @@ def questions():
                                                  "at every rung?")])
     rc, err = w.check()
     scenario("a message asking an answered question again is a note, never a block",
-             "asked again" in err and "asked again" not in err.split("DISPATCH-CONDITIONS")[0], err)
+             rc == 0 and "asked again" in err, err)
 
 
 def holds():
@@ -716,10 +721,14 @@ def one_agent_per_step():
     w = World([E("pp"), E("lowd")], runs=runs, state={"pp": step(20), "lowd": step(20)},
               agents=[("b1", ago(2), "pp")])
     rc, out = w.plan_cmd("step", "lowd", "--agent", "b1")
-    scenario("2: a subagent started with another entry's step prompt is refused", rc != 0 and "step prompt" in out, out)
+    # daa9d1fef (2026-10-29): plan step records any agent working on a step; another entry's prompt is a note
+    scenario("2: a subagent started with another entry's step prompt is recorded with a note", rc == 0
+             and "step prompt" in out, out)
     rc, out = w.plan_cmd("step", "pp", "--agent", "b1")
     rc2, out2 = w.plan_cmd("step", "pp", "--agent", "b1")
-    scenario("2: one subagent is one step: recording it again is refused", rc == 0 and rc2 != 0
+    n = sum(x["agent"] == "b1" for v in json.load(open(w.state)).values() if isinstance(v, dict)
+            for x in v.get("steps") or [])
+    scenario("2: one subagent is one step: recording it again adds nothing, with a note", rc2 == 0 and n == 1
              and "already recorded" in out2, out + out2)
     w = World([E("pp"), E("lowd")], state={"pp": step(5, "dup"), "lowd": step(5, "dup")})
     rc, err = w.check()
@@ -1031,8 +1040,9 @@ def fourth_lower():
     rc, out = hook(GUARD_FILES, {"tool_name": "Bash", "tool_input": {"command": "cat /tmp/y > plan/plan.yaml"}})
     scenario("lower: a redirect into a plan file is still refused", rc == 2, out)
     rc_src = open(os.path.join(ROOT, ".claude", "hooks", "reply_check.py")).read()
-    scenario("lower: reply_check keeps 'do not ask what a decision in force settles', without the self-explanation rule",
-             "must not ask the researcher to decide something the decisions above already settle" in rc_src
+    # ef9230f3e (2026-10-29) dropped the already-settled rule (wrong on every firing): only answered questions are checked
+    scenario("lower: reply_check carries neither the already-settled rule nor the self-explanation rule",
+             "must not ask the researcher to decide something the decisions above already settle" not in rc_src
              and "self-explanation" not in rc_src)
     import importlib.util, tempfile
     spec = importlib.util.spec_from_file_location("reply_check", os.path.join(ROOT, ".claude", "hooks", "reply_check.py"))
@@ -1076,9 +1086,7 @@ def reask_once():
                                                  "at every rung?")])
     rc1, err1 = w.check()
     rc2, err2 = w.check()
-    scenario("2: a re-ask is a note, never a block",
-             "asked again" in err1 and "asked again" not in err1.split("DISPATCH-CONDITIONS")[0],
-             err1 + err2)
+    scenario("2: a re-ask is a note, never a block", rc1 == 0 and "asked again" in err1, err1 + err2)
     w = World([E("lowd", asks=done_ask)], state={"lowd": step(1)},
               transcript=[(ago(10), "assistant", 'Joaquin, you asked me before: "Should the small study also run the '
                                                  'frozen lower blocks at every rung?" Your answer was yes; it runs.')])
@@ -1624,8 +1632,9 @@ def sweeps():
     rc, out = w.plan_cmd("step", "mu", "--agent", "mu_s0")
     rc2, out2 = w.plan_cmd("step", "mu", "--agent", "mu_s1")
     rc3, err3 = w.check()
-    scenario("sweeps: a step agent started before the sweep was seen ended is refused, one started after clears it",
-             rc != 0 and "before the reason" in out and rc2 == 0 and rc3 == 0, out + out2 + err3)
+    # daa9d1fef (2026-10-29): plan step records any agent working on a step; one started before the reason is a note
+    scenario("sweeps: a step agent started before the sweep was seen ended is recorded with a note, one started after "
+             "clears it", rc == 0 and "before the reason" in out and rc2 == 0 and rc3 == 0, out + out2 + err3)
     w = sweep_world([E("mu")], {"mu_search_a": F(live=0)}, state=st, ended={"mu_search_a": ago(25)},
                     cache_at=ago(30))
     w.check()
@@ -1881,8 +1890,10 @@ def designs():
     rs = wf.plan_cmd("step", "sg", "--agent", "rv1")
     rc, out = wf.plan_cmd("review", "sg", "--agent", "rv1")
     rc3, err3 = wf.check()
-    scenario("design: fallback, the reviewer is recorded with plan review (never as a step) and, while it works, the "
-             "entry waits on its verdict", rs[0] != 0 and rc == 0 and "design to review" not in err3,
+    # daa9d1fef (2026-10-29): plan step records any working agent, so a reviewer recorded as a step is a note
+    scenario("design: fallback, the reviewer is recorded with plan review (as a step only with a note) and, while it "
+             "works, the entry waits on its verdict", rs[0] == 0 and "step prompt" in rs[1] and rc == 0
+             and "design to review" not in err3,
              rs[1] + out + err3)
     for who in (None, "general-purpose"):
         rc, out = sub("python3 tools/plan.py design-pass sg --reviewer ok", who)
@@ -1941,8 +1952,9 @@ def designs():
     open(w3.plan, "w").write("entries: [: broken")
     r3 = hook(DESIGN_GUARD, {"tool_name": "Bash", "tool_input": {"command": cmds["submit"]}}, env=w3.env)
     r4 = hook(DESIGN_GUARD, {"tool_name": "Bash", "tool_input": {"command": "site poll"}}, env=w3.env)
-    scenario("design: an error while checking a submission refuses it; a non-submission still passes",
-             r3[0] == 2 and "could not check" in r3[1] and r4[0] == 0, r3[1] + r4[1])
+    # fail open since 1dd11c333 (the gates part of agent_redesign, 2026-12-13): a crash lets the call through, with a note
+    scenario("design: an error while checking a submission lets it through with a note; a non-submission still passes",
+             r3[0] == 0 and "crashed" in r3[1] and r4[0] == 0, r3[1] + r4[1])
     for i in range(1, len(DESIGN), 2):
         args = list(DESIGN)
         args[i] = "   "
@@ -2099,7 +2111,8 @@ def parallel_steps():
     m["message"]["content"] += "\nYour step (number 1 of the entry's next steps): analyse the density gap"
     open(pa, "w").write(json.dumps(m) + "\n")
     rc4, o4 = w.plan_cmd("step", "par", "--agent", "a2", "--next", "2")
-    scenario("plan step refuses an agent started with another step's prompt", rc4 != 0 and "step 1, not 2" in o4, o4)
+    scenario("plan step records an agent started with another step's prompt with a note (daa9d1fef)",
+             rc4 == 0 and "prompt of step 1" in o4, o4)
     w.plan_cmd("run", "par", "FA-ccin2p3-x9", "--next", "2")
     scenario("plan run --next records which step the job belongs to",
              json.load(open(w.state))["par"].get("run_steps") == {"FA-ccin2p3-x9": 2})
@@ -2189,13 +2202,17 @@ SEND = os.path.join(ROOT, ".claude", "hooks", "send_check.py")
 
 
 def sent_figures():
-    """send_check.py (2026-10-27, the user: "no cryptic unexplained names"): a figure or deck sent with SendUserFile
-    is refused when its text holds a code; a glossary term passes; a clean figure passes."""
+    """send_check.py (2026-10-27, the user: "no cryptic unexplained names"): a code in a figure's text is a note naming
+    it, a glossary term is not; since 200120207 (Joaquin 2026-12-04: "FIX THE HOOK") only a fact read for certain
+    refuses (a missing .pdf twin), every finding about wording is a note; only the repo's figure dirs are linted."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     d = tempfile.mkdtemp()
     os.makedirs(os.path.join(d, "docs"))
+    fd = os.path.join(d, "analysis", "t")         # under the project's analysis/: the dirs send_check lints
+    os.makedirs(fd)
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=d, SEND_SENT_STATE=os.path.join(d, "sent"))
 
     def fig(name, xlabel, ylabel="median MSE", legend=None):
         f, ax = plt.subplots(figsize=(3, 2))
@@ -2203,59 +2220,63 @@ def sent_figures():
         ax.set_xlabel(xlabel); ax.set_ylabel(ylabel)
         if legend:
             ax.legend()
-        f.savefig(os.path.join(d, name + ".pdf"), bbox_inches="tight"); f.savefig(os.path.join(d, name + ".png"))
+        f.savefig(os.path.join(fd, name + ".pdf"), bbox_inches="tight"); f.savefig(os.path.join(fd, name + ".png"))
         plt.close(f)
-        return os.path.join(d, name + ".pdf")
+        # the legend file plot_style.save writes beside it: the labels as written, read by every rule
+        open(os.path.join(fd, name + ".legend.txt"), "w").write(
+            "xlabel: %s\nylabel: %s\n%s" % (xlabel, ylabel, legend + "\n" if legend else ""))
+        return os.path.join(fd, name + ".pdf")
 
     def send(path, glossary=""):
         open(os.path.join(d, "docs", "glossary.txt"), "w").write(glossary)
         r = subprocess.run([sys.executable, SEND], input=J({"tool_name": "SendUserFile", "cwd": d,
                                                               "tool_input": {"files": [path]}}),
-                           capture_output=True, text=True, env=dict(os.environ, CLAUDE_PROJECT_DIR=d))
-        return r.returncode, r.stderr
+                           capture_output=True, text=True, env=env)
+        return r.returncode, r.stderr + r.stdout
 
     rc, err = send(fig("arm", "training events", legend="tp3_baseline"))
-    scenario("a figure with an arm name is refused, naming the string and the page",
-             rc == 2 and "'tp3_baseline'" in err and "page 1" in err and "recipe or arm prefix" in err, err)
+    scenario("a figure with an arm name is a note, naming the string and the page",
+             rc == 0 and "'tp3_baseline'" in err and "page 1" in err and "recipe or arm prefix" in err, err)
     rc, err = send(fig("codes", "held-out axis H2p5, my call D145"))
-    scenario("held-out axis and decision codes are refused", rc == 2 and "'H2p5'" in err and "'D145'" in err, err)
+    scenario("held-out axis and decision codes are noted", rc == 0 and "'H2p5'" in err and "'D145'" in err, err)
     stub = os.path.join(d, "stub.txt")
     open(stub, "w").write("from FA-ccin2p3-cb09b906, trial_0012 at 3abde40c\nconfig val_loss_no_reg\n")
-    r = subprocess.run([sys.executable, SEND, "--scan", stub], capture_output=True, text=True,
-                       env=dict(os.environ, CLAUDE_PROJECT_DIR=d))
-    scenario("run ids, trial names, hashes and snake_case identifiers are found (text stub)",
-             r.returncode == 1 and all(x in r.stdout for x in ("'FA-ccin2p3-cb09b906'", "'trial_0012'", "'3abde40c'",
+    r = subprocess.run([sys.executable, SEND, "--scan", stub], capture_output=True, text=True, env=env)
+    # page text is read only by the rules certain on it (run id, arm prefix, underscore): a hash only in labels
+    scenario("run ids, trial names and snake_case identifiers are found on page text (text stub)",
+             r.returncode == 1 and all(x in r.stdout for x in ("'FA-ccin2p3-cb09b906'", "'trial_0012'",
                                                                "'val_loss_no_reg'")), r.stdout)
     stub2 = os.path.join(d, "stub2.txt")
     open(stub2, "w").write("min2pi min2jpi max3x log2 s\n")
-    r2 = subprocess.run([sys.executable, SEND, "--scan", stub2], capture_output=True, text=True,
-                        env=dict(os.environ, CLAUDE_PROJECT_DIR=d))
+    r2 = subprocess.run([sys.executable, SEND, "--scan", stub2], capture_output=True, text=True, env=env)
     open(stub2, "w").write("run hp1860 and v4_het_default25 and tp3\n")
-    r3 = subprocess.run([sys.executable, SEND, "--scan", stub2], capture_output=True, text=True,
-                        env=dict(os.environ, CLAUDE_PROJECT_DIR=d))
-    scenario("mathtext residue (min2pi) passes, real codes (hp1860, v4_het_default25) are still found",
-             r2.returncode == 0 and r3.returncode == 1 and "'hp1860'" in r3.stdout and "'v4_het_default25'" in r3.stdout,
-             [r2.stdout, r3.stdout])
+    r3 = subprocess.run([sys.executable, SEND, "--scan", stub2], capture_output=True, text=True, env=env)
+    rc4, err4 = send(fig("hp", "run hp1860"))
+    scenario("mathtext residue (min2pi) passes, real codes (hp1860 in a label, v4_het_default25) are still found",
+             r2.returncode == 0 and r3.returncode == 1 and "'v4_het_default25'" in r3.stdout and "'hp1860'" in err4,
+             [r2.stdout, r3.stdout, err4])
     rc, err = send(fig("ratio", "error ratio"))
     rc2, err2 = send(fig("ratio_ok", "error, fine-tune over scratch"))
     rc3, err3 = send(fig("slash_ok", "fine-tune / scratch"))
-    scenario("a ratio that does not say what over what is refused; one that does passes",
-             rc == 2 and "ratio or gain" in err and rc2 == 0 and rc3 == 0, [err, err2, err3])
-    p = fig("gloss", "catalog_v3, seed 42")
-    rc, err = send(p)
-    rc2, err2 = send(p, "catalog_v3\tthe third catalog\n")
-    scenario("a code is refused until the glossary lists it, then passes", rc == 2 and rc2 == 0, [err, err2])
-    rc3, err3 = send(p, "# PROPOSED, NOT YET ACCEPTED\ncatalog_v3\tthe third catalog\n")
-    scenario("a term below the glossary's PROPOSED marker is still refused", rc3 == 2, err3)
+    scenario("a ratio that does not say what over what is noted; one that does is not",
+             rc == 0 and "ratio or gain" in err and rc2 == 0 and "ratio or gain" not in err2 and rc3 == 0
+             and "ratio or gain" not in err3, [err, err2, err3])
+    rc, err = send(fig("gloss", "catalog_v3, seed 42"))
+    rc2, err2 = send(fig("gloss2", "catalog_v3, seed 42"), "catalog_v3\tthe third catalog\n")
+    scenario("a code is noted until the glossary lists it, then not", rc == 0 and "'catalog_v3'" in err and rc2 == 0
+             and "'catalog_v3'" not in err2, [err, err2])
+    rc3, err3 = send(fig("gloss3", "catalog_v3, seed 42"), "# PROPOSED, NOT YET ACCEPTED\ncatalog_v3\tthe third catalog\n")
+    scenario("a term below the glossary's PROPOSED marker is still noted", rc3 == 0 and "'catalog_v3'" in err3, err3)
     rc, err = send(fig("clean", "training events D", "MSE, dimensionless target", legend="with the context vector"))
-    scenario("a clean figure passes", rc == 0, err)
-    rc, err = send(os.path.join(d, "clean.png"))
-    os.remove(os.path.join(d, "arm.pdf"))
-    rc2, err2 = send(os.path.join(d, "arm.png"))
-    scenario("a .png is read through its sibling .pdf, and refused without one",
+    scenario("a clean figure passes with no code noted", rc == 0 and "page 1" not in err and "label '" not in err, err)
+    fig("clean2", "training events D", "MSE, dimensionless target", legend="with the context vector")
+    rc, err = send(os.path.join(fd, "clean2.png"))
+    os.remove(os.path.join(fd, "arm.pdf"))
+    rc2, err2 = send(os.path.join(fd, "arm.png"))
+    scenario("a .png is read through its sibling .pdf, and refused without one (a fact)",
              rc == 0 and rc2 == 2 and "no sibling .pdf" in err2, [err, err2])
-    r = subprocess.run([sys.executable, SEND], input=J({"tool_name": "Read", "tool_input": {"file_path": p}}),
-                       capture_output=True, text=True, env=dict(os.environ, CLAUDE_PROJECT_DIR=d))
+    r = subprocess.run([sys.executable, SEND], input=J({"tool_name": "Read", "tool_input": {"file_path": stub}}),
+                       capture_output=True, text=True, env=env)
     scenario("another tool is left alone", r.returncode == 0, r.stderr)
     shutil.rmtree(d)
 
@@ -2302,13 +2323,13 @@ CC_NOTICE = ("The main session does not operate on CC-IN2P3 while its login noti
 
 def idle_wait():
     """2026-10-29: every entry waited on its own question for 7 hours with the supervisor stopped; the stop check
-    refuses that idle turn."""
+    notes it in plan next (a note since daa9d1fef: restarting the watch is not the turn's to do)."""
     held = lambda eid: E(eid, status="waiting_user", ask=CC_NOTICE, waiting_since=ago(20), holds_all="x" * 40)
     sent = [(ago(19), "assistant", "Joaquin, " + CC_NOTICE)]
     w = World([held("a"), held("b")], transcript=sent, supervisor=False)
     rc, err = w.check()
-    scenario("the stop check blocks when every entry waits on the user and no supervisor runs",
-             rc == 2 and "site supervise" in err and "every live entry waits on the user" in err, err)
+    scenario("the stop check notes (never blocks) when every entry waits on the user and no supervisor runs",
+             rc == 0 and "site supervise" in err and "every live entry waits on the user" in err, err)
     rc, err = World([held("a"), held("b")], transcript=sent).check()
     scenario("with the supervisor running it passes", rc == 0, err)
     part = E("c", ask=CC_NOTICE, waiting_since=ago(20), next="regenerate the pp pools on CC-IN2P3",
@@ -2316,7 +2337,7 @@ def idle_wait():
     w = World([held("a"), part], transcript=sent, state={"c": step(1)}, supervisor=False)
     rc, err = w.check()
     scenario("a running entry whose question blocks all its next steps counts as waiting",
-             rc == 2 and "every live entry waits" in err, err)
+             rc == 0 and "every live entry waits" in err, err)
     w = World([held("a"), E("d")], transcript=sent, state={"d": step(1)}, supervisor=False)
     rc, err = w.check()
     scenario("one entry that can move keeps the turn free of that block", "every live entry waits" not in err, err)

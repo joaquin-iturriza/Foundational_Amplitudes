@@ -667,7 +667,8 @@ def legend_findings(tool_input, cwd, drafts=None):
 
 
 REFUSED_TTL = 120   # seconds a refused figure blocks later sends
-SENT_STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".sent_figs")
+# SEND_SENT_STATE: a test's own record (a test send must never enter the live delivery record: 186 /tmp lines by 2026-12-13)
+SENT_STATE = os.environ.get("SEND_SENT_STATE") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".sent_figs")
 
 
 def legend_hash(path):

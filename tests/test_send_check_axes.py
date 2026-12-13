@@ -8,7 +8,8 @@ HOOK = os.path.join(os.path.dirname(__file__), "..", ".claude", "hooks", "send_c
 def run(path, caption):
     ev = {"tool_name": "SendUserFile", "cwd": "/", "tool_input": {"file_path": path, "caption": caption}}
     root = path.split("/analysis/")[0] if "/analysis/" in path else os.environ.get("CLAUDE_PROJECT_DIR", "")
-    env = {**os.environ, "CLAUDE_PROJECT_DIR": root} if root else None   # the hook lints only the checkout's figure dirs
+    env = {**os.environ, "CLAUDE_PROJECT_DIR": root} if root else dict(os.environ)   # the hook lints only the checkout's figure dirs
+    env["SEND_SENT_STATE"] = os.path.join(os.path.dirname(path), ".sent_figs_test")   # never the live delivery record
     return subprocess.run([sys.executable, HOOK], input=json.dumps(ev), capture_output=True, text=True, env=env)
 
 

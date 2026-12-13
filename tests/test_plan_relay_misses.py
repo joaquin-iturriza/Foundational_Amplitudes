@@ -84,12 +84,13 @@ def test_sent_names_a_finding(tmp_path):
         plan.cmd_sent(argparse.Namespace(id="ent", at="2026-12-03T13:52", into=None, deferred="a reason long enough"))
 
 
-def test_handoff_with_30_unsent_reruns_refused(tmp_path, monkeypatch):
+def test_handoff_with_30_unsent_reruns_noted(tmp_path, monkeypatch, capsys):
+    # a note since 8fa919db0 (agent_redesign gates, 2026-12-13): whether a submission is ready is a guess from wording
     plan = load(tmp_path); put(tmp_path)
     monkeypatch.setattr(plan, "uncited", lambda t: [])     # evidence per claim: tests/test_redesign_ae.py
-    with pytest.raises(SystemExit) as x:
-        handoff(plan, STATE_B6F9)
-    assert "ready and unsent" in str(x.value) and "submit the 30 seed 43/44 reruns" in str(x.value)
+    handoff(plan, STATE_B6F9)
+    err = capsys.readouterr().err
+    assert "ready and unsent" in err and "submit the 30 seed 43/44 reruns" in err
     handoff(plan, STATE_B6F9, unsent="Jean Zay down since 23:00, retried twice")   # something outside the turn
     d, _ = plan.load()
     assert d["entries"][0]["handoff"]["unsent"].startswith("Jean Zay down")
