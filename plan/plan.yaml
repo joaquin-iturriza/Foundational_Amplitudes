@@ -63725,8 +63725,7 @@ entries:
     at: '2026-11-30T00:40:50+00:00'
   step_waits:
     '4': FA-jeanzay-1e93ef9a
-    '5': 'Jean Zay inventory CPU job ccj_9b0ac6311248 (its reader list: runs, recipes and caches naming a shifted pool on
-      Jean Zay), read by detached jz_inventory_read'
+    '5': FA-jeanzay-1e93ef9a
     '3': FA-jeanzay-1e93ef9a
   step_why:
     3:
@@ -63908,7 +63907,7 @@ entries:
     written: '2026-11-29T03:38:04+00:00'
   step_waits_at:
     '3': '2026-12-13T19:15:42+00:00'
-    '5': '2026-12-13T17:00:02+00:00'
+    '5': '2026-12-13T19:15:59+00:00'
     '4': '2026-12-13T19:15:50+00:00'
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
