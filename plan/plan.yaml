@@ -98119,6 +98119,33 @@ entries:
   - at: '2026-12-08T16:13:47+00:00'
     text: 'plan ask now refuses asks on whether KIT two-loop data may be public while D901/D903 stand (2853ff4f5; tests/test_plan_ask_kit_public.py
       replays the 2026-12-08 kit_benchmark ask). Keyword match: a differently worded ask could pass.'
+  setup:
+    lines:
+    - text: 'No run family: the entry''s item globs only zz_guard_* and site runs lists no FA run matching it; its work is
+        hooks, tools and tests'
+      src: plan/plan.yaml:97800
+      cited: '- guardrails'
+      at: '2026-12-13T17:22:15+00:00'
+      by: ab75320d08b87f6ce
+    - text: 'The figure resend check (D857 part 1) is in send_check.py: an unchanged resend is refused unless his last message
+        asks again or the caption has a ''Resent unchanged:'' line'
+      src: .claude/hooks/send_check.py:1077
+      cited: '# D857: an unchanged resend (same bytes, legend, data) is refused unless his last message asks for it again
+        or a caption'
+      at: '2026-12-13T17:22:15+00:00'
+      by: ab75320d08b87f6ce
+    - text: 'The post-compaction check (D857 part 2) is a Stop refusal in stop_conditions.py: a message to Joaquin after the
+        last compaction boundary waits on site digest, plan next and site decisions'
+      src: .claude/hooks/stop_conditions.py:395
+      cited: '"""Refusal (D857, 2026-12-06): a message to Joaquin after the last compaction boundary in the transcript tail,
+        while no'
+      at: '2026-12-13T17:22:15+00:00'
+      by: ab75320d08b87f6ce
+    - text: brief_guard runs on Agent and SendMessage (D848)
+      src: .claude/settings.json:186
+      cited: '"matcher": "Agent|SendMessage",'
+      at: '2026-12-13T17:22:15+00:00'
+      by: ab75320d08b87f6ce
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
