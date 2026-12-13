@@ -100,9 +100,10 @@ def main():
     sets = [("interp", "relabels", lambda n: not ov[n]["identical"], lambda n: draft["interp"][n][0]),
             ("extrap", "truly held out", lambda n: not ov[n]["relabel"], lambda n: (has_b(n), draft["extrap"][n][0]))]
     fig, axs = ps.figure(ncols=2)
+    fig2, axs2 = ps.figure(ncols=2)   # the same sets in med|log(pred/true)|, the arms with events (not Suprio's)
     out = {"arms": [a[0] for a in arms], "sets": {}}
     new = arms[-1][1]
-    for ax, (g, lab, keep, order) in zip(axs, sets):
+    for ax, ax2, (g, lab, keep, order) in zip(axs, axs2, sets):
         names = sorted((n for n in draft[g] if keep(n)), key=order)
         x = np.arange(1, len(names) + 1)
         rec = {"processes": names, "with_b": [n for n in names if has_b(n)], "mse": {}, "median": {},
@@ -120,6 +121,8 @@ def main():
                 ma = medabs(packs[a])
                 v = [ma[n] for n in names if n in ma and np.isfinite(ma[n])]
                 rec["median_medabs"][a] = float(np.median(v)) if v else None
+                if k in shown:
+                    ax2.plot(x, [ma.get(n, np.nan) for n in names], mk, color=c, ls="none", label=a, alpha=0.85)
             if a != NEW:
                 for sub, sel in (("all", lambda n: True), ("no_b", lambda n: not has_b(n)), ("b", has_b)):
                     ns = [n for n in names if sel(n) and n in m and n in new]
@@ -131,6 +134,10 @@ def main():
         ax.set_xlabel("held-out process")
         ax.set_ylabel(r"MSE$(\log|\mathcal{M}|^2)$")
         ps.process_label(ax, lab, loc="lower right" if g == "interp" else "upper right")   # the legend holds the interp panel's top
+        ax2.set_yscale("log")
+        ax2.set_xlabel("held-out process")
+        ax2.set_ylabel(r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
+        ps.process_label(ax2, lab, loc="lower right" if g == "interp" else "upper right")
         out["sets"][g] = rec
         print(f"{g} ({len(names)}, {len(rec['with_b'])} with a b): median " +
               ", ".join(f"{a} {v:.3g}" for a, v in rec["median"].items()) +
@@ -155,9 +162,13 @@ def main():
               f"on its own pool {c['v4_entry']} {c['on_own']:.3g}")
     ps.legend(axs[0], "upper left")
     ps.make_room(axs[0])
+    ps.legend(axs2[0], "upper left")
+    ps.make_room(axs2[0])
     if full:
         json.dump(out, open(os.path.join(D, "dan_per_process.json"), "w"), indent=1)
     ps.save(fig, os.path.join(HERE, "figs", "dan_per_process" if full else "dan_per_process_" + "_vs_".join(shown)))
+    if full:
+        ps.save(fig2, os.path.join(HERE, "figs", "dan_per_process_medabs"))
     # the claims summary (tools/verify_claims.py reads the last JSON line), arms by their --arms names
     short = dict(zip((a[0] for a in arms), KEYS))
     print(json.dumps({"sets": {g: {"n": len(r["processes"]), "n_b": len(r["with_b"]),
@@ -167,7 +178,8 @@ def main():
                                    "ratio": {short[a]: {s: dict(zip(("med", "lo", "hi", "n"), x)) for s, x in v.items() if x}
                                              for a, v in r["new_over_arm_log10"].items()}}
                                for g, r in out["sets"].items()},
-                      "cal": cal}))
+                      "cal": cal,
+                      "identical": {n: {short[a]: v for a, v in d.items()} for n, d in out["identical_interp"].items()}}))
 
 
 if __name__ == "__main__":
