@@ -3,7 +3,7 @@ D904 'run with a fixed batch size, and the lr found', D906 'all of them', D913 '
 on mse'): per searched cell, its kept trial rerun at seeds 42-44 as it ran (K), at the second-smallest offered batch
 (F) and, two-loop only, with the checkpoint picked on the mu MSE (M).
 
-    python3 analysis/kit_twoloop/fixed_batch_read.py     # verdicts to stdout, figures under OUT/fixed_batch
+    python3 analysis/kit_twoloop/fixed_batch_read.py     # verdicts and seed bars to stdout, figures under OUT/fixed_batch
 
 Inputs: two-loop, the SCRREAD lines of every run in OUT/fixed_batch.jsonl (scratch_read.py collect on Jean Zay, read
 by scratch_read.batch_cells, seed-43-parent runs dropped, D922); one-loop, transfer_read.py batchcollect's
@@ -110,6 +110,49 @@ def figure(study, key, comps):
     return spec["out"] + ".png"
 
 
+def seedbars(key):
+    """D908's seed bars redrawn on K (every seed its own training draw, D907; at a grid's largest D_train the pool is the
+    training set, D911): per target, each arm's 3-seed median against D_train, bars [min, max], the earlier runs (the
+    first D_train rows for every seed, scratch_read.cells) as open markers at the same points. One panel per target."""
+    K = two_loop(key)["K"]
+    old = s.cells(key)[0]
+    procs = [p for p, _ in s.PROC]
+    recs, facts = [], []
+    for (proc, arm, D), v in sorted(K.items()):
+        if arm not in s.ARMS or arm in s.HIDDEN:
+            continue
+        for tag, src in (("K", v), ("old", old.get((proc, arm, D)))):
+            if not src or len(src) < 3:
+                continue
+            y = np.array(list(src.values()))
+            m = float(np.median(y))
+            recs.append({"panel": procs.index(proc), "arm": f"{tag}_{arm}", "x": D, "y": m,
+                         "yerr": [m - float(y.min()), float(y.max()) - m]})
+        facts.append({"proc": proc, "arm": arm, "D": D, "K": sorted(v.values()),
+                      "old": sorted(old.get((proc, arm, D), {}).values()),
+                      "K_span": max(v.values()) / min(v.values()),
+                      "old_span": (lambda o: max(o) / min(o) if len(o) == 3 else None)(list(old.get((proc, arm, D), {}).values()))})
+    arms = {}
+    for a, st in s.ARMS.items():
+        if a not in s.HIDDEN:
+            arms[f"K_{a}"] = dict(st)
+            arms[f"old_{a}"] = dict(st, label=None, open=True, line=":")
+    arms["oldkey"] = {"label": "open, dotted: one training set\nfor all seeds (earlier runs)", "color": "black",
+                      "marker": "o", "open": True, "line": ":", "key": True}
+    spec = {"kind": "panels", "room": True, "out": os.path.join(FIG, f"seedbars_{key}"), "records": recs,
+            "xscale": "log", "yscale": "log", "xlabel": r"$D_{\rm train}$", "arms": arms, "ncols": 2, "sharey": False,
+            "panels": [{"label": lab, "ylabel": s.YLAB[key]} for _, lab in s.PROC], "legend_panel": 2,
+            "legend": "upper right", "panel_loc": "lower left"}
+    os.makedirs(FIG, exist_ok=True)
+    path = spec["out"] + ".spec.json"
+    json.dump(spec, open(path, "w"), indent=0)
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), path], check=True)
+    for f in facts:
+        print("SEEDBAR " + json.dumps({"key": key, **f}))
+    return spec["out"] + ".png"
+
+
 def main():
     for study, load, arms in (("two_loop", two_loop, ("F", "M")), ("one_loop", one_loop, ("F",))):
         for key in ("med_abs_ln", "mse_ln"):
@@ -126,6 +169,8 @@ def main():
                             print("CELL " + json.dumps({"study": study, "arm": arm, "cell": str(c), "verdict": v,
                                                         "K": sorted(k), arm: sorted(a)}))
             print("FIG", figure(study, key, comps))
+    for key in ("med_abs_ln", "mse_ln"):
+        print("FIG", seedbars(key))
 
 
 if __name__ == "__main__":
