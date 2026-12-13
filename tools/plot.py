@@ -25,7 +25,7 @@ kind "metric": records {arm, x, y, yerr? (a value, or [below, above]), lower?}; 
   (the figure's height in inches, for a long legend), xspan {lo, hi, label} (a shaded x range in the legend).
 kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, its histogram (log counts) per arm, as in
   arXiv:2603.22407. Records {arm, edges, counts}; other record fields are ignored.
-kind "diag": y = x scatters, one panel per group, two columns (figure-style: never 3 across); records {panel, x, y};
+kind "diag": y = x scatters, one panel per group, two columns (figure-style: never 3 across); records {panel, x, y, xerr?, yerr? ([below, above])};
   keys panels [{label}] (the label in the upper left corner), point {label, color, marker} (the one point style),
   or arms {arm: style} for several point styles (records carry "arm"; "key": true puts a data-free arm in the legend),
   diag_label, xlabel, ylabel, xscale, yscale; every panel on one x = y range, opened both ways in steps until no
@@ -588,7 +588,13 @@ def diag(ps, spec, recs):
             if ra or (i == 0 and a.get("key")):
                 kw = _style(ps, a)
                 kw["linestyle"] = "None"
-                ax.plot([d["x"] for d in ra], [d["y"] for d in ra], **kw)
+                if any("xerr" in d or "yerr" in d for d in ra):   # [below, above] per point, as in "panels"
+                    e = {k: np.array([d.get(k, [0, 0]) for d in ra], float).T for k in ("xerr", "yerr")}
+                    eb = ax.errorbar([d["x"] for d in ra], [d["y"] for d in ra], capsize=0, **e, **kw)
+                    for c in eb[2]:
+                        c.set_alpha(0.4), c.set_linewidth(0.6)
+                else:
+                    ax.plot([d["x"] for d in ra], [d["y"] for d in ra], **kw)
         for k in "xy":
             _axes(ax, spec, k)
         ax._ps_equal_limits = True   # ps.make_room leaves the limits: _open_equal sets them
@@ -603,6 +609,8 @@ def _open_equal(ps, axs, step=0.05):
     """y = x panels: one range on every axis of every panel, from the data, opened both ways (5% of its span in
     decades per step) until no legend or panel label covers a point."""
     P = np.array([xy for ax in axs for ln in ax.get_lines()[1:] for xy in ln.get_xydata()], float)
+    E = [xy for ax in axs for c in ax.collections if hasattr(c, "get_segments") for g in c.get_segments() for xy in g]
+    P = np.concatenate([P, np.array(E, float).reshape(-1, 2)])   # error bars inside the range too
     lo, hi = float(np.nanmin(P)), float(np.nanmax(P))
     fig = axs[0].figure
     ps.layout(fig)   # measured at the final plot boxes

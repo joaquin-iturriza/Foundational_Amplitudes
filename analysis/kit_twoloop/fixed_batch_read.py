@@ -1,0 +1,132 @@
+"""The fixed-batch and checkpoint-selection reruns of plan kit_twoloop_data step 29 (design passed 2026-12-09T01:13;
+D904 'run with a fixed batch size, and the lr found', D906 'all of them', D913 'training on nll but saving checkpoint
+on mse'): per searched cell, its kept trial rerun at seeds 42-44 as it ran (K), at the second-smallest offered batch
+(F) and, two-loop only, with the checkpoint picked on the mu MSE (M).
+
+    python3 analysis/kit_twoloop/fixed_batch_read.py     # verdicts to stdout, figures under OUT/fixed_batch
+
+Inputs: two-loop, the SCRREAD lines of every run in OUT/fixed_batch.jsonl (scratch_read.py collect on Jean Zay, read
+by scratch_read.batch_cells, seed-43-parent runs dropped, D922); one-loop, transfer_read.py batchcollect's
+data/transfer_read_batch.json. Per cell and arm: the 3-seed median and [min, max] of the test median |ln(pred/true)|
+(MSE of ln beside). Outcome (design): SAME when the arm's and K's [min, max] overlap, else LOWER (better) or HIGHER
+(worse); under no effect two 3-seed ranges miss each other with probability 2*3!3!/6! = 1/10, so 1/20 of cells read
+HIGHER by chance. Per study (read apart): F adopted when its HIGHER count is at most the 95% quantile of
+Bin(cells, 1/20); M adopted when LOWER minus HIGHER exceeds that same quantile. Two-loop values are KIT's (D808/D809):
+stdout and the gitignored OUT only.
+"""
+import json, os, sys
+from math import comb
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import scratch_read as s   # noqa: E402
+
+ROOT = s.ROOT
+FIG = os.path.join(s.OUT, "fixed_batch")
+LOOP1 = os.path.join(ROOT, "analysis", "loop_transfer_uudd", "data", "transfer_read_batch.json")
+YLAB1 = {"med_abs_ln": r"$\mathrm{med}\,|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$", "mse_ln": r"$\mathrm{MSE}(\ln|V|)$"}
+P_CHANCE = 2 * 6 * 6 / 720 / 2   # one side of 2*3!3!/6!
+
+
+def q95(n, p=P_CHANCE):
+    """The smallest k with P(Bin(n, p) <= k) >= 19/20."""
+    c = 0
+    for k in range(n + 1):
+        c += comb(n, k) * p ** k * (1 - p) ** (n - k)
+        if c >= 19 / 20:
+            return k
+    return n
+
+
+def verdict(a, k):
+    """SAME, LOWER or HIGHER of arm seeds a against K seeds k (lists), by their [min, max] ranges."""
+    if max(a) < min(k):
+        return "LOWER"
+    if min(a) > max(k):
+        return "HIGHER"
+    return "SAME"
+
+
+def two_loop(key):
+    B = s.batch_cells(key, "fixed_batch.jsonl")
+    return {arm: {c[1:]: v for c, v in B.items() if c[0] == arm} for arm in ("K", "F", "M")}
+
+
+def one_loop(key):
+    out = {"K": {}, "F": {}}
+    for r in json.load(open(LOOP1)):
+        if not r["p43"] and r["arm"] in out:   # D922: no seed-43-parent runs
+            out[r["arm"]].setdefault(r["sweep"], {})[r["seed"]] = r[key]
+    return out
+
+
+def compare(C, arm):
+    """Per cell holding both arms at three seeds: (cell, K seeds, arm seeds, verdict); cells short of seeds apart."""
+    rows, short = [], []
+    for c in sorted(set(C[arm]) & set(C["K"]), key=str):
+        a, k = C[arm][c], C["K"][c]
+        if len(a) < 3 or len(k) < 3:
+            short.append((c, sorted(k), sorted(a)))
+            continue
+        rows.append((c, list(k.values()), list(a.values()), verdict(list(a.values()), list(k.values()))))
+    return rows, short
+
+
+def summary(rows, arm):
+    n = len(rows)
+    cnt = {v: sum(r[3] == v for r in rows) for v in ("LOWER", "SAME", "HIGHER")}
+    q = q95(n)
+    adopt = cnt["HIGHER"] <= q if arm == "F" else cnt["LOWER"] - cnt["HIGHER"] > q
+    ratio = [np.median(r[2]) / np.median(r[1]) for r in rows]
+    return {"cells": n, **cnt, "q95": q, "adopt": bool(adopt), "ratio_median": float(np.median(ratio)),
+            "ratio_q10_q90": [float(np.quantile(ratio, 1 / 10)), float(np.quantile(ratio, 9 / 10))]}
+
+
+STYLE = {"SAME": {"label": "ranges overlap", "color": "grey", "marker": "o"},
+         "LOWER": {"label": "lower than kept", "color": "green", "marker": "v"},
+         "HIGHER": {"label": "higher than kept", "color": "red", "marker": "^"}}
+PANEL = {"F": r"second-smallest batch $B_2$", "M": r"checkpoint on MSE of $\mu$"}
+
+
+def figure(study, key, comps):
+    """One y = x panel per comparison: the changed arm's 3-seed median (bars [min, max]) against K's."""
+    recs = []
+    for i, (arm, rows) in enumerate(comps):
+        for c, k, a, v in rows:
+            mk, ma = float(np.median(k)), float(np.median(a))
+            recs.append({"panel": i, "arm": v, "x": mk, "y": ma, "xerr": [mk - min(k), max(k) - mk],
+                         "yerr": [ma - min(a), max(a) - ma]})
+    lab = s.YLAB[key] if study == "two_loop" else YLAB1[key]
+    spec = {"kind": "diag", "out": os.path.join(FIG, f"{study}_{key}"), "records": recs,
+            "panels": [{"label": PANEL[a]} for a, _ in comps], "arms": STYLE, "diag_label": "equal",
+            "xscale": "log", "yscale": "log", "xlabel": lab + ", kept trial", "ylabel": lab + ", changed"}
+    os.makedirs(FIG, exist_ok=True)
+    path = spec["out"] + ".spec.json"
+    json.dump(spec, open(path, "w"), indent=0)
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), path], check=True)
+    return spec["out"] + ".png"
+
+
+def main():
+    for study, load, arms in (("two_loop", two_loop, ("F", "M")), ("one_loop", one_loop, ("F",))):
+        for key in ("med_abs_ln", "mse_ln"):
+            C = load(key)
+            comps = []
+            for arm in arms:
+                rows, short = compare(C, arm)
+                comps.append((arm, rows))
+                print("SUMMARY " + json.dumps({"study": study, "key": key, "arm": arm, **summary(rows, arm),
+                                               "short_cells": [str(x[0]) for x in short]}))
+                if key == "med_abs_ln":
+                    for c, k, a, v in rows:
+                        if v != "SAME":
+                            print("CELL " + json.dumps({"study": study, "arm": arm, "cell": str(c), "verdict": v,
+                                                        "K": sorted(k), arm: sorted(a)}))
+            print("FIG", figure(study, key, comps))
+
+
+if __name__ == "__main__":
+    main()

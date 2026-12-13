@@ -8,7 +8,7 @@ import scratch_read  # noqa: E402
 def test_batch_cells_drops_p43():
     with tempfile.TemporaryDirectory() as d:
         rows = [("ho2_ftT_ggtt_n100__trial_3_rerunkbs43", 1.0), ("ho2_ftT_ggtt_n100__trial_3_rerunkbp43s43", 9.0),
-                ("ho2_scr_ggtt_n100__trial_1_rerunfbs44", 2.0)]
+                ("ho2_scr_ggtt_n100__trial_1_rerunfbs44", 2.0), ("ho2_scrU2_qqtt_n316__trial_5_rerunkms42", 3.0)]
         with open(os.path.join(d, "a.jsonl"), "w") as f:
             for name, v in rows:
                 f.write("X " + json.dumps({"dir": name, "med_abs_ln": v, "truth_kind": "exact"}) + "\n")
@@ -17,7 +17,8 @@ def test_batch_cells_drops_p43():
             B = scratch_read.batch_cells()
         finally:
             scratch_read.OUT = old
-    assert B == {("K", "ggtt", "ftT", 100): {43: 1.0}, ("F", "ggtt", "scr", 100): {44: 2.0}}
+    assert B == {("K", "ggtt", "ftT", 100): {43: 1.0}, ("F", "ggtt", "scr", 100): {44: 2.0},
+                 ("M", "qqtt", "scrU2", 316): {42: 3.0}}
 
 
 if __name__ == "__main__":

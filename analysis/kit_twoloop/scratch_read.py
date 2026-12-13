@@ -200,14 +200,15 @@ def cells(key="med_abs_ln", files="*.jsonl"):
 
 def batch_cells(key="med_abs_ln", files="*.jsonl"):
     """Step 29's fixed-batch runs (sweep/submit_fixed_batch.py: <trial>_rerun<tag>[p43]s<seed>, tag kb = arm K, the kept
-    trial as run; fb = F, at the second-smallest batch; km = M, checkpoint on the mu MSE): {(batch arm, process, arm, D):
+    trial as run; fb = F, at the second-smallest batch; km = M, checkpoint on the mu MSE; arm scrU2 trained on V2/B - U2,
+    U2 added back by eval_delta): {(batch arm, process, arm, D):
     {seed: value}}, kept apart from cells(), whose runs used the first train rows (D908). Runs from the seed-43 tree
     parent (p43) are dropped: D922 'we pretrain once and that's it'."""
     B, kinds = {}, []
     for f in sorted(glob.glob(os.path.join(OUT, files))):
         for ln in open(f):
             d = json.loads(ln.split(" ", 1)[1])
-            m = re.match(r"ho2_(scr|ftT|ftTL|ftTLL)_(\w+?)_n(\d+)(_perm)?__trial_\d+_rerun(kb|fb|km)(p43)?s(4[234])$", d["dir"])
+            m = re.match(r"ho2_(scr|scrU2|ftT|ftTL|ftTLL)_(\w+?)_n(\d+)(_perm)?__trial_\d+_rerun(kb|fb|km)(p43)?s(4[234])$", d["dir"])
             if not m or key not in d or m[6]:   # m[6]: from the seed-43 tree parent (D922)
                 continue
             arm, proc, n, perm, tag, p43, seed = m.groups()
