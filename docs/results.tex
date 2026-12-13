@@ -7903,6 +7903,116 @@ $43$ that are not (zero-shot proper).}
 \label{fig:heldout_zero_shot}
 \end{figure}
 
+\paragraph{catalog\_v4's best pretraining on this held-out split (2026-11-17).}\label{par:dan_zeroshot_v4} The question:
+how does trial 1262, our best catalog\_v4 pretraining (\S\ref{sec:catalog}), do zero-shot on the held-out processes of
+this split, against Suprio's particle-ID embedding and the arms trained on this catalog, with the relabels apart from the
+processes held out of both trainings (``in their case `Interpolation' is what we call a relabeling, so it's fine if there
+are relabelings, the held outs should truly be held outs''). Trial 1262's $\sigma$ stage read every one of the $139$
+held-out pools with no data of them (\code{scripts/job\_catalog\_v3\_short.sh v4\_het\_long\_best}, axis DAN, run
+\code{FA-lxplus-50f4fc6b}; the first $2000$ validation events, the pools and events every other arm read; no map
+fitted). Daniel's pools carry a massive $b$, catalog\_v4's a massless one, so the read allows that physics
+difference and is calibrated on the catalog\_v4 training trees identical to one of Daniel's processes, read on their own
+test pools (axis DANID; \code{v4\_heldout\_overlap.py}). Sets (\code{analysis/catalog\_daniel/dan\_per\_process.py},
+Fig.~\ref{fig:dan_per_process}): Daniel's interpolation processes, all relabels, less the five identical to a
+catalog\_v4 training entry; and his extrapolation processes with no relabel in catalog\_v4's training, the truly held out.
+On the $91$ relabels the median over processes of $\mathrm{MSE}(\log|\mathcal M|^2)$ is $3.03$ for catalog\_v4,
+against $0.080$ for the particle-ID embedding, $0.114$ for the per-process standardization, $0.066$ for the shared one
+and $0.046$ for the dimensionless inputs with coupling orders; in the median of
+$\mathrm{med}\,|\log(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ (the particle-ID arm has per-process MSEs only)
+$1.34$ against $0.248$, $0.117$ and $0.072$. On the $9$ truly held out: $15.9$ against $2.24$, $1.12$, $1.72$ and
+$1.05$ ($\mathrm{med}\,|\log|$ $3.86$ against $1.03$, $0.976$, $0.777$). The external $b$ decides it. Per process, the
+median of $\log_{10}$ of catalog\_v4's MSE over the particle-ID embedding's (process bootstrap, $68\%$) is $+0.38$
+$[-0.11,+0.67]$ on the $44$ relabels without a $b$ and $+1.96$ $[+1.91,+2.01]$ on the $47$ with one; on the truly held
+out $+0.04$ $[-0.83,+0.05]$ without a $b$ ($3$) and $+0.75$ $[+0.56,+1.11]$ with one ($6$). The calibration says why:
+of the $9$ identical trees, the $6$ without a $b$ read as well on Daniel's pools as on catalog\_v4's own
+($\mathrm{MSE}$ $2.55\times10^{-5}$ to $0.119$ against $9.52\times10^{-5}$ to $0.0657$), while the $3$ with $b\bar b$
+go from $6.50\times10^{-5}$ to $9.04\times10^{-4}$ on their own pools to $0.0175$ to $0.197$ on Daniel's: the $b$ mass
+costs up to three decades on a process the network was trained on. What it costs is mostly level: after the best
+affine map the truly held out are at $0.389$ against $0.335$ for the dimensionless arm, the relabels at $0.386$ against
+$0.041$. So a pretraining on another catalog does not transfer to this split's held-out processes better than the
+networks trained on its own catalog; without a $b$ it is level with the particle-ID embedding, and the comparison with a
+$b$ measures the two catalogs' $b$ mass, not zero-shot transfer. One seed per arm. The read predates the per-run
+Laplacian basis below: its diagram graphs took the eigenbasis of the GPU node that read them, not one recorded at
+training; trial 1262's other reads moved by a few per cent when redone with its training basis (\S\ref{sec:extrap-copy}).
+% src: python3 analysis/catalog_daniel/dan_per_process.py @1503f0daa
+% claim: sets.interp.n=91
+% claim: sets.interp.median.new=3.03
+% claim: sets.interp.median.pid=0.080
+% claim: sets.interp.median.perproc=0.114
+% claim: sets.interp.median.shared=0.066
+% claim: sets.interp.median.dimless=0.046
+% claim: sets.interp.medabs.new=1.34
+% claim: sets.interp.medabs.perproc=0.248
+% claim: sets.interp.medabs.shared=0.117
+% claim: sets.interp.medabs.dimless=0.072
+% claim: sets.extrap.n=9
+% claim: sets.extrap.median.new=15.9
+% claim: sets.extrap.median.pid=2.24
+% claim: sets.extrap.median.perproc=1.12
+% claim: sets.extrap.median.shared=1.72
+% claim: sets.extrap.median.dimless=1.05
+% claim: sets.extrap.medabs.new=3.86
+% claim: sets.extrap.medabs.perproc=1.03
+% claim: sets.extrap.medabs.shared=0.976
+% claim: sets.extrap.medabs.dimless=0.777
+% claim: sets.interp.ratio.pid.no_b.med=0.38
+% claim: sets.interp.ratio.pid.no_b.lo=-0.11
+% claim: sets.interp.ratio.pid.no_b.hi=0.67
+% claim: sets.interp.ratio.pid.no_b.n=44
+% claim: sets.interp.ratio.pid.b.med=1.96
+% claim: sets.interp.ratio.pid.b.lo=1.91
+% claim: sets.interp.ratio.pid.b.hi=2.01
+% claim: sets.interp.ratio.pid.b.n=47
+% claim: sets.extrap.ratio.pid.no_b.med=0.04
+% claim: sets.extrap.ratio.pid.no_b.lo=-0.83
+% claim: sets.extrap.ratio.pid.no_b.hi=0.05
+% claim: sets.extrap.ratio.pid.no_b.n=3
+% claim: sets.extrap.ratio.pid.b.med=0.75
+% claim: sets.extrap.ratio.pid.b.lo=0.56
+% claim: sets.extrap.ratio.pid.b.hi=1.11
+% claim: sets.extrap.ratio.pid.b.n=6
+% claim: cal.dc_uux_zzz.on_daniel=2.55e-5
+% claim: cal.dc_udx_htapvt.on_daniel=0.119
+% claim: cal.dc_uux_zzz.on_own=9.52e-5
+% claim: cal.dc_udx_htapvt.on_own=0.0657
+% claim: cal.dc_bbx_zhh.on_own=6.50e-5
+% claim: cal.dc_bbx_htamtap.on_own=9.04e-4
+% claim: cal.dc_bbx_zzz.on_daniel=0.0175
+% claim: cal.dc_bbx_zhh.on_daniel=0.197
+% claim: sets.extrap.affine.new=0.389
+% claim: sets.extrap.affine.dimless=0.335
+% claim: sets.interp.affine.new=0.386
+% claim: sets.interp.affine.dimless=0.041
+% allow: 1262 139 2000 9 3 6 68 2 because the exponent of the squared amplitude and they are the trial's number, the split's size, the events read per pool, the counts of identical trees and of b-free / b processes, and the bootstrap's coverage level
+
+\paragraph{A diagram network's prediction depended on the CPU that built its diagram set (2026-11-17).}\label{par:lap_pe_basis}
+Chasing why the CPU evaluator for Suprio (\code{evaluate\_daniels\_catalog}) read the dimensionless network lower than
+its stored GPU read on $b\bar b\to HH$: not the device, the precision, the attention kernel or the augmentation (a
+layer-by-layer dump on one node, \code{FA-lxplus-fee0d906}: GPU with and without TF32, dense attention and that node's
+CPU all equal the stored read), but the diagram encoder's Laplacian positional encoding. \code{laplacian\_pe} takes the
+eigenvectors of each diagram graph's Laplacian from \code{np.linalg.eigh}; the catalog's graphs have degenerate
+eigenvalues, and the basis of a degenerate eigenspace is whatever the machine's BLAS kernel returns, so the local
+machine and the CC login node fed the network other PEs than the training nodes did. The read takes the design's
+``another CPU path'' outcome, located below the modules, in the eigensolver. Fixed in the evaluator
+(\code{4522c3ba}, \code{425f10d2}): the PEs come from a table built on a GPU node
+(\code{evaluate\_daniels\_catalog/model/lap\_pe.json}), and the local CPU then reproduces the stored GPU read event by
+event (\code{check\_reproduction.py}). Since then every run saves the basis it trained with and every fine-tune or read
+loads it (\code{3a5ebbffe}, \code{experiment.\_lap\_pe\_basis}).
+
+\begin{figure}[H]
+\centering
+\includegraphics{../analysis/catalog_daniel/figs/dan_per_process.pdf}
+\caption{Zero-shot $\mathrm{MSE}(\log|\mathcal M|^2)$ against the held-out process, on arXiv:2606.23791's held-out
+split, first $2000$ validation events per process, no map fitted; processes in the order of the collaborators' draft
+figure. Left: the $91$ interpolation processes, all relabels of a training process, less the five identical to a
+catalog\_v4 training entry; right: the $9$ extrapolation processes with no relabel in either training. Particle-ID
+embedding (Suprio): the collaborators' draft numbers; per-process standardization, shared standardization,
+dimensionless + coupling orders: our networks trained on arXiv:2606.23791's catalog; pretrained on the new catalog:
+catalog\_v4's trial 1262 ($\sigma$ stage). One seed each.}
+\label{fig:dan_per_process}
+% allow: 2 2606.23791 2000 91 9 1262 because the exponent of the squared amplitude, the arXiv id, the events per process, the set sizes (par.~\ref{par:dan_zeroshot_v4}) and the trial's number
+\end{figure}
+
 \paragraph{Predicting a process's normalization from the process (2026-10-22, D81).} A model normalized per process has
 no prediction in $\log|\mathcal M|^2$ for a process without data: it needs that process's mean $\mu_p$ and spread
 $\sigma_p$ of $\log|\mathcal M|^2$. The design agreed (D81, the statistics-predictor design): a map from the process alone to
