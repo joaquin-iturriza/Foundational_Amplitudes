@@ -718,6 +718,12 @@
       47
      ]
     }
+   },
+   "median_medabs": {
+    "per-process standardization": 0.24800923246431972,
+    "shared standardization": 0.11658477783203125,
+    "dimensionless + coupling orders": 0.07180869579315186,
+    "pretrained on the new catalog": 1.337181806564331
    }
   },
   "extrap": {
@@ -898,6 +904,12 @@
       6
      ]
     }
+   },
+   "median_medabs": {
+    "per-process standardization": 1.0325513632983299,
+    "shared standardization": 0.9759535789489746,
+    "dimensionless + coupling orders": 0.7768062949180603,
+    "pretrained on the new catalog": 3.8613698482513428
    }
   }
  },
