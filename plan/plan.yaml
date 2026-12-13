@@ -96340,6 +96340,11 @@ entries:
       18 and 16 pretraining-like. False-copy null 12 of 342 defined. Copier groups (pretraining-like > truth-like and > null
       over null-defined probes): one loop only, QN 9 vs 2 truth-like (null 1, of 12), PID 10 vs 2; every other group not a
       copier. Replicate''s closest inside its set: truth 250/368, prediction 249 (QN) / 260 (PID).'
+  - at: '2026-12-13T17:00:39+00:00'
+    text: '2026-12-13: D918 overlap figure mimic_overlap_sets (@ddc29d062, data/mimic_sets.json, reweighted): prediction set
+      shares a pretraining process with its own truth set on QN 301/368 (82%), PID 303/368, against chance 14.8/368 (4%) each;
+      per group 73-97% against 2-23% chance, one loop the exception at 4/22 (QN) and 6/22 (PID) against ~0.3-0.6 chance. check_caption
+      OK, cold read PASS.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
