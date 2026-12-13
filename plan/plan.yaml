@@ -45745,10 +45745,12 @@ entries:
     - FA-lxplus-50f4fc6b
     - FA-lxplus-86b24e3b
     - FA-lxplus-fee0d906
-    commit: 425f10d2
+    commit: c2441b4bc
     paths:
     - analysis/catalog_daniel/dan_per_process.py
+    - analysis/catalog_daniel/data/dan_per_process.json
     - analysis/catalog_daniel/data/v4_heldout_overlap.json
+    - docs/results.tex
     - evaluate_daniels_catalog/README
     - evaluate_daniels_catalog/check_reproduction.py
     - evaluate_daniels_catalog/layer_dump.py
