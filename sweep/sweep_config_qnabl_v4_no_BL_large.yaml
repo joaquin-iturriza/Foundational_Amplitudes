@@ -1,4 +1,4 @@
-# Written by sweep/gen_catalog_case.py --large; do not edit by hand.
+# Copied by hand from sweep/sweep_config_catcase_v4_qn_large.yaml (written by sweep/gen_catalog_case.py --large); differs only in sweep_name and the ++data.* ablation keys at the end of fixed_params.
 cluster:
   scheduler: slurm
   auto_submit: false
