@@ -93158,10 +93158,6 @@ entries:
     2: 'Storyline 4b: the extrapolations of qn_embedding''s 4a setups (each conditioning) to t t~ H and multi-H, with kinematic
       distributions, zero-shot and fine-tuned; the ''two camps'' read on each: bulk accuracy and data saving (cross-section
       users) and the limits and low-data regime (pheno/KIT).'
-    3: 'Mimicking measure (Joaquin 2026-12-07 17:22): one distance between kinematic distributions (e.g. energy distance on
-      the per-event invariants over s_hat, same-multiplicity processes); per held-out process the closest pretraining process
-      to (a) its true target distribution and (b) its zero-shot predicted distribution; figure per held-out group; handed
-      back the moment drawn'
     6: 'Step 6: more events per profile: every validation event of each candidate (two halves of the full pool, not 2x4000)
       and the probe''s full fit split, same 3 hard probes; resolution should fall as 1/N'
     7: 'Step 7 (after step 6''s dead end): fewer bins per observable, 5 and 10 (20 bins held ~250 events per bin per half),
@@ -93329,11 +93325,6 @@ entries:
       if:
       - 'a conditioning fixes the copy-the-neighbour behaviour: it is the argument for it'
       - 'none does: reported with the closest-process analysis as the explanation'
-    3:
-      feeds: is the zero-shot prediction mimicking a close pretraining process?
-      if:
-      - '(b) is a close pretraining process and the prediction sits nearer it than the truth does: the model copies it'
-      - '(b) equals (a) or the prediction sits near the truth: no copying'
     6:
       feeds: can the mimicking measure resolve which pretraining process is closest (step 3's gate)
       if:
@@ -95312,7 +95303,6 @@ entries:
       coverage fix)
     '7': detach mimic_step7_bins (CC CPU jobs 66212854 nbin 5, 66212857 nbin 10, 66212859 nbin 20 per-observable; code e9fd71110)
     '8': 'main session: resume this owner for stage B after relaying the stage A and step 9 hand-back'
-    '3': 'main session: relay the D918 set result and resume this owner for the overlap-against-chance figure'
   targets:
   - batch: smoke
     wall_h: 1.0
