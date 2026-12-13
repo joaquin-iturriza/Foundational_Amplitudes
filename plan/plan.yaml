@@ -15835,8 +15835,6 @@ entries:
       send_check fix 9b6c0d6ba is in
     39: Send Joaquin the list of the 25 owed items set aside on 2026-12-04 (superseded, already sent, D788), each with its
       reason (scratchpad owed_triage.tsv), so he can pull any back
-    40: 'Read the CPU-job wake check FA-ccin2p3-c6f9a513 (hostname; date -u on CC, design passed 2026-12-13): RUN_DONE ccj:FA-ccin2p3-c6f9a513
-      in site events and the saved ccj_results/FA-ccin2p3-c6f9a513.out'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16583,11 +16581,6 @@ entries:
       if:
       - 'list sent: he pulls back what he wants'
       - 'he wants none: done'
-    40:
-      feeds: whether a CPU job's end now wakes its owner (liveness part 1, item 2)
-      if:
-      - 'RUN_DONE opened and the file holds the hostname: report part 1 done with the event'
-      - 'no event or no file within one pass after COMPLETED: fix site_runends.ccj_end and rerun the job'
   step_waits:
     '11': '2026-12-20: re-check steps 14, 28 and the others it waits on (close once they settle)'
     '12': '2026-12-14: re-check whether a new main session has started (agent definitions load at session start), then measure
@@ -16602,8 +16595,6 @@ entries:
       the cold read a1515552db10fd724 handed back 2026-12-04T15:15'
     '39': '2026-12-14: re-check whether the owed_triage list (scratchpad owed_triage.tsv, 25 items set aside 2026-12-04) was
       sent; the agent named before, a55411519380bbcc7, was a send_check fix, not this list'
-    '40': '2026-12-13T20:10: the supervisor''s next pass (reloads on the 19:14 code) sorts the end of the CPU job of Slurm
-      66929192 (ended COMPLETED 19:31) into RUN_DONE; the event also resumes this owner'
   owner:
     agent: a4e3ceb60799a7d8f
     state: working
