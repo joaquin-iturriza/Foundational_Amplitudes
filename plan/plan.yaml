@@ -91788,6 +91788,16 @@ entries:
       interp_read.py band()); training-split band: stand-in, the hard-regions measured spread; no lr sweep after WORSE: D887,
       D922; ''they go if they do nothing'': D630; ''noticeable disadvantage'': Joaquin 2026-11-27 meeting notes; level ->
       simplest unless BSM: D630, D634; one seed: D922; measure D613, D614, D636; setup D706, D721, D869; cost reported D926.'
+    passed_at: '2026-12-13T17:14:59+00:00'
+    reviewer: 'Re-check of the 2026-12-13T17:14 design on the six FIX items: per-group bands now interp_read.py band() (0.054/0.054/0.044/0.099/0.048/0.045,
+      H3 0.090, training split stand-in 0.048 with reason); smallest WORSE-able D per group recomputed from interp_read.json
+      lower half-widths (relabels 0.207+0.054=0.26, more legs 0.022+0.044=0.07, one loop 0.048+0.099=0.15: match); check 2:
+      large-width relabels D 0.22 [0.013,0.343], 4264-step pair R 0.79-1.16; check 3: one seed per D922 against the measured
+      catalog_v4 seed-pair spreads; arm configs @eba7d0e1c differ from the QN control only in sweep_name and drop_properties/species_onehot;
+      no lr sweep after WORSE sourced to D887 and D922; CC 83 GB free vs ~4 GB, memmap key holds no encoding setting; fine-tunes
+      out of the question, plan ask recorded. Prior now names tab:enc, tab:bigrun_arms, sec:catv2-census, prin:zeroshot. Terms
+      searched: pidqn, use_PIDs, def:enc, tab:enc, one-hot, onehot, baryon, lepton number, generation column, quantum number,
+      drop_properties, species_onehot, pID; plan qn_embedding, catalog_case; site decisions (pid, quantum, fine-tun, noticeable).'
   step_waits:
     '2': preproc_settle's adopted target (D624; 'the best preprocessing') and catalog_case's Daniel-split cells and llm_compare's
       runs it reads
