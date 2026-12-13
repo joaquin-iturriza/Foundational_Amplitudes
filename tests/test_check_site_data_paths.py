@@ -1,6 +1,7 @@
 """check_site_data --paths: a default-share mixture lists its component pools, and one recipe's sampling never
-carries into the next recipe of the same call."""
-import os, subprocess, sys, tempfile
+carries into the next recipe of the same call; its cached check plan still reads the data live and is rebuilt when
+a file it read changes."""
+import json, os, subprocess, sys, tempfile
 import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = {"name": "v4_bb_abbh", "sqrts": [155, 6000], "n_train": 100, "n_val": 10, "n_test": 10}
@@ -8,7 +9,7 @@ MIX = {"mode": "mixture", "f_fwd": 0.15, "fwd_cand": 1 / 3, "f_default": 0.25, "
 
 
 def run(t, *args):
-    env = dict(os.environ, SCRATCH=t, DATA_DIR=t)
+    env = dict(os.environ, SCRATCH=t, DATA_DIR=t, AMP_SITE_DATA_CACHE=os.path.join(t, "cache.json"))
     return subprocess.run([sys.executable, "tools/check_site_data.py", *args], cwd=ROOT, env=env,
                           capture_output=True, text=True).stdout
 
@@ -47,5 +48,23 @@ def test_alphas_sidecar_and_parts():
         assert "PRESENT_val 2 files, 0.000 GB" in out and "PRESENT_train 0 files" in out
 
 
+def test_cached_plan():
+    """a warm run prints what the cold one did, sees a pool written since (the filesystem is read every run), and a
+    changed recipe rebuilds the plan"""
+    with tempfile.TemporaryDirectory() as t:
+        b = os.path.join(t, "b.yaml")
+        yaml.safe_dump({"processes": [P]}, open(b, "w"))
+        cold = run(t, "--list", b)
+        assert "3 pools not prebuilt" in line_of(cold, b)
+        assert run(t, "--list", b) == "".join(l + "\n" for l in cold.splitlines() if "SAMPLING" not in l)
+        (e,) = json.load(open(os.path.join(t, "cache.json")))
+        val = next(c for c in e["plan"][0]["checks"] if c.get("role") == "val")
+        open(val["path"], "wb").write(b"x")
+        json.dump({"recipe_id": val["rid"]}, open(val["path"] + ".recipe.json", "w"))
+        assert "2 pools not prebuilt" in line_of(run(t, b), b)               # the new pool, read through the cache
+        yaml.safe_dump({"processes": [dict(P, n_val=20)]}, open(b, "w"))     # another val pool: the plan is rebuilt
+        assert "3 pools not prebuilt" in line_of(run(t, b), b)
+
+
 if __name__ == "__main__":
-    test_mixture_components_and_no_carry_over(); test_alphas_sidecar_and_parts(); print("ok")
+    test_mixture_components_and_no_carry_over(); test_alphas_sidecar_and_parts(); test_cached_plan(); print("ok")
