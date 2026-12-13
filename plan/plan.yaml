@@ -15844,6 +15844,8 @@ entries:
       send_check fix 9b6c0d6ba is in
     39: Send Joaquin the list of the 25 owed items set aside on 2026-12-04 (superseded, already sent, D788), each with its
       reason (scratchpad owed_triage.tsv), so he can pull any back
+    40: 'Read the CPU-job wake check FA-ccin2p3-c6f9a513 (hostname; date -u on CC, design passed 2026-12-13): RUN_DONE ccj:FA-ccin2p3-c6f9a513
+      in site events and the saved ccj_results/FA-ccin2p3-c6f9a513.out'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16581,6 +16583,11 @@ entries:
       if:
       - 'list sent: he pulls back what he wants'
       - 'he wants none: done'
+    40:
+      feeds: whether a CPU job's end now wakes its owner (liveness part 1, item 2)
+      if:
+      - 'RUN_DONE opened and the file holds the hostname: report part 1 done with the event'
+      - 'no event or no file within one pass after COMPLETED: fix site_runends.ccj_end and rerun the job'
   step_waits:
     '11': step 14, the deck cold-read agent, held under D261/D268
     '12': the next session's first mechanical-worker (agent definitions load at session start)
