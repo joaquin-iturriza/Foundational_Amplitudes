@@ -156,7 +156,7 @@ def check(c):
     """(uncached, noalphas, nosidecar, [(file, part)]) of one check, read from the filesystem"""
     if "cars" in c:
         cars = [f for f in c["cars"] if os.path.exists(f)]
-        return [], [], ([] if cars else [c["name"]]), [(f, "diagrams") for f in cars]
+        return [], [], ([] if cars else [c["name"]]), [(f, "diagrams") for f in cars] if PATHS else []
     uncached, noalphas, files = [], [], []
     pool = c
     if "composed" in c and not is_cached(c["path"], c["rid"]):

@@ -46,6 +46,15 @@ def test_alphas_sidecar_and_parts():
         out = run(t, "--paths", b)
         assert f"POOL {al}" in out.splitlines()
         assert "PRESENT_val 2 files, 0.000 GB" in out and "PRESENT_train 0 files" in out
+        car = os.path.join(ROOT, "data", "diagrams", "v4_bb_abbh.diagrams.json")
+        made = not os.path.exists(car)
+        if made:
+            os.makedirs(os.path.dirname(car), exist_ok=True); open(car, "w").write("{}")
+        try:   # a sidecar is listed only under --paths, never in the status lines setup.sh --verify prints
+            assert f"SIDECAR {car}" in run(t, "--paths", b).splitlines() and "SIDECAR" not in run(t, b)
+        finally:
+            if made:
+                os.remove(car)
 
 
 def test_cached_plan():
