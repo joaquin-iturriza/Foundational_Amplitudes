@@ -50,3 +50,14 @@ def test_fact_checks_still_refuse(monkeypatch):
     assert g.problems({"tool_input": {"command": "sbatch job.sh"}})               # raw sbatch: still refused
     monkeypatch.setenv("SUBMIT_ONLY", "design")
     assert g.design("python3 tools/plan.py design-pass x", {"agent_type": "general-purpose"}, [])   # verdict caller
+
+
+def test_reserve_and_spend_registered():
+    """3f627e429 (the parallel-refusal unit leak) was merged but only `refund` was registered (settings.json:219):
+    PreToolUse reserves, PostToolUse and PostToolUseFailure spend or release."""
+    import json
+    h = json.load(open(os.path.join(ROOT, ".claude", "settings.json")))["hooks"]
+    cmds = lambda ev: [x["command"] for b in h[ev] for x in b["hooks"] if "submit_guard.py" in x["command"]]
+    assert [c.split("submit_guard.py")[1].strip() for c in cmds("PreToolUse")] == ["reserve"]
+    assert [c.split("submit_guard.py")[1].strip() for c in cmds("PostToolUse")] == ["spend"]
+    assert [c.split("submit_guard.py")[1].strip() for c in cmds("PostToolUseFailure")] == ["spend"]
