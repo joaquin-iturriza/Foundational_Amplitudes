@@ -93945,22 +93945,13 @@ entries:
         if self.val_loss_no_reg else self.val_loss'
       at: '2026-12-13T17:38:21+00:00'
       by: a5200939b455fdd76
-    - text: 'Reported model and predictions: the sigma stage (run.py sigma_stage_cfg) warm-starts from the best checkpoint
-        with trunk and mu frozen and writes <run>/sigma_stage/preds_{val,test}.npz, read by analysis/ft_edge/reread.py'
-      src: run.py:15-30
-      cited: 'def sigma_stage_cfg(cfg): """The config of the sigma-only stage that ends a HETEROSC run (training.heterosc_sigma_stage_steps,
-        D70): the run''s own config, warm-started from its best checkpoint, with the trunk and mu frozen (heterosc_sigma_only)
-        and the D69 sweep''s best settings. None when the run is not a HETEROSC run or the stage is off. A heterosc_mu_only
-        run (plain MSE on mu, sigma without gradient) gets the stage too: MSE training, then the sigma fit (D831).""" t =
-        cfg.training steps = int(t.get("heterosc_sigma_stage_steps", 250))     # 250 also for a config written before the
-        key (D70) if (str(t.get("loss")) != "HETEROSC" or steps <= 0 or t.get("heterosc_sigma_only", False) or not cfg.get("run_dir")):
-        return None s = OmegaConf.create(OmegaConf.to_container(cfg, resolve=False)) with open_dict(s): s.run_dir = os.path.join(cfg.run_dir,
-        "sigma_stage") s.run_name = None s.warm_start_idx = None # the run resolved data.amp_trafos in place (its representative,
-        ''signedlog:<s>'' once a training pool is'
-      at: '2026-12-13T17:36:15+00:00'
+    - text: 'Reported model: the sigma stage (run.py sigma_stage_cfg) warm-starts from the best checkpoint with trunk and
+        mu frozen under <run>/sigma_stage; its preds_{val,test}.npz are what reread.py reads'
+      src: analysis/ft_edge/reread.py:3-4
+      cited: ' Predictions: <run>/sigma_stage/preds_{val,test}.npz (HETEROSC runs: the sigma stage scores the mu head frozen
+        at its'
+      at: '2026-12-13T17:38:31+00:00'
       by: a5200939b455fdd76
-      checked_at: '2026-12-13T17:37:48+00:00'
-      wrong: preds files are named in reread.py:3-4, not run.py
     - text: 'Test metric: reread.py joins the predictions to the frozen pool rows and readout.py reads median |ln(pred/true)|
         on all test events and per region (10% largest true |M|^2, 50% smallest, 10% smallest y_min, rest)'
       src: analysis/ft_edge/reread.py:1-12
