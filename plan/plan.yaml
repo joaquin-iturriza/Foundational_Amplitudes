@@ -63959,6 +63959,113 @@ entries:
   ask_prior: no decision names resetting a site checkout; no earlier result (searched results.tex for lxplus checkout)
   blocks: nothing
   blocks_steps: *id003
+  setup:
+    lines:
+    - text: 'Shifted entries: an entry''s pools stored (c0 + delta) x Born before D111 when stored_shift_mass gives m > 0:
+        0 for _v3, loop-induced, electroweak and no_shift entries, else the first massive final of any kind (W, Z, H, tau
+        too)'
+      src: tools/nlo_virtual_pipeline.py:555-562
+      cited: 'def stored_shift_mass(cfg): """The m of the shift C_F(3 ln(s/m^2) + 5) that pools of this entry generated before
+        the D111 fix carry (their stored target is (c0 + shift) * Born): 0 for catalog_v3 (_v3), loop-induced, electroweak
+        and no_shift entries, otherwise the first massive final of any kind (a W, Z, H or tau too). Read only to correct those
+        pools.""" # no_shift: MadLoop''s own finite part (D111), kit_benchmark''s one-loop top pairs, in the KIT target''s
+        convention if cfg.get("_v3") or cfg.get("loopind") or cfg.get("ew") or cfg.get("no_shift"): return 0.0 return next((m
+        for m in cfg["m_finals"] if m and m > 0), 0.0)'
+      at: '2026-12-13T21:18:22+00:00'
+      by: adb7fb57c41a3cbdb
+    - text: delta x Born x f = C_F (3 ln(s/m^2) + 5) x Born x the alpha_s factor, s from the incoming pair of each row
+      src: tools/unshift_pools.py:168-173
+      cited: 'def shift_term(d, born, m, pre, amz): """delta x Born x f per row of a pool: what the shifted pools stored on
+        top of MadLoop''s c0 x Born.""" import nlo_conventions as C p = d[:, :8].reshape(-1, 2, 4).sum(1) s = p[:, 0] ** 2
+        - (p[:, 1:] ** 2).sum(1)          # nlo_madloop.evaluate''s s, from the incoming pair return C.CF * (3.0 * np.log(s
+        / m ** 2) + 5.0) * born * _factor(np.sqrt(s), pre, amz)'
+      at: '2026-12-13T21:18:22+00:00'
+      by: adb7fb57c41a3cbdb
+    - text: Inventory (UNSHIFT_MODE=inventory) lists every pool under DATA_DIR and the train cache whose recipe.json names
+        a shifted entry; corrected means recipe.json mass_shift == none; sidecar means a Born sidecar whose pool_identity
+        equals the pool's
+      src: tools/unshift_pools.py:55-86
+      cited: 'def _sidecar_ok(pool): from keyed_aug import pool_identity from nlo_virtual_pipeline import born_path b = born_path(pool)
+        if not (os.path.exists(b) and os.path.exists(b + ".json")): return False rec = json.load(open(b + ".json")) return
+        rec.get("pool_identity") == pool_identity(pool)   def inventory(): ent = _shifted_entries() rows, seen = [], set()
+        for root in _roots(): for side in glob.glob(os.path.join(root, "**", "*.recipe.json"), recursive=True): pool = side[:-len(".recipe.json")]
+        if not pool.endswith(".npy") or not os.path.exists(pool) or os.path.realpath(pool) in seen: continue try: r = json.load(open(side))
+        except (OSError, ValueError): continue if r.get("process") not in ent: continue seen.add(os.path.realpath(pool)) n
+        = int(np.load(pool, mmap_mode="r").shape[0]) rows.append({"pool": pool, "process": r["process"], "virt_base": ent[r["process"]][0],
+        "m": ent[r["process"]][1], "rows": n, "role": r.get("role"), "prefactor": bool(r.get("alphas_prefactor")), "alphas_mz":
+        float(r.get("alphas_mz", 0.118)), "derived": bool(r.get("derived_from")), "corrected": r.get("mass_shift") == "none",
+        "sidecar": _sidecar_ok(pool), "bytes": os.path.getsize(pool)}) return rows'
+      at: '2026-12-13T21:18:22+00:00'
+      by: adb7fb57c41a3cbdb
+    - text: run mode corrects only the inventory's pools with corrected false
+      src: tools/unshift_pools.py:291
+      cited: todo = [e for e in inventory() if not e["corrected"] and (not only or fnmatch.fnmatch(e["process"], only))]
+      at: '2026-12-13T21:18:22+00:00'
+      by: adb7fb57c41a3cbdb
+    - text: correct() writes mass_shift none, the new recipe_id and the Born identity only after the 200-row MadLoop re-evaluation
+        check passes (no unusable row, none above 1e-6); else the stored pool is put back
+      src: tools/unshift_pools.py:236-252
+      cited: 'r["mass_shift"] = "none" r["recipe_id"] = mg.recipe_id(r) if isinstance(r.get("provenance"), dict): r["provenance"]["unshifted"]
+        = {"by": "tools/unshift_pools.py", "m": m, "sha256_shifted": rec["sha_shifted"], "date": time.strftime("%Y-%m-%d")}
+        rec["recipe_id"] = r["recipe_id"] c = _born_of(vb, pool, tag + ".check.npz", n=N_CHECK, pre=e["prefactor"], amz=e["alphas_mz"])
+        rec["check"] = {k: c.get(k) for k in ("n_evaluated", "n_unusable", "max_rel", "n_rel_above_1e-6")} if c["n_unusable"]
+        == 0 and c["n_rel_above_1e-6"] == 0: # the new id and the Born sidecar''s identity go in only after the check: a failed
+        pool never carries them json.dump(r, open(side + ".tmp", "w"), indent=1) os.replace(side + ".tmp", side) json.dump({"pool_identity":
+        pool_identity(pool), "n_rows": int(d.shape[0])}, open(born_path(pool) + ".json", "w")) os.remove(orig) rec["status"]
+        = "corrected" else: os.replace(pool, pool + ".unshifted")   # the corrected column kept for tracing; the stored pool
+        back in place'
+      at: '2026-12-13T21:18:22+00:00'
+      by: adb7fb57c41a3cbdb
+    - text: The fixed generator writes mass_shift none on every new pool of a shifted entry (virt_generator 2)
+      src: mg5_pipeline_final.py:5077-5082
+      cited: 'recipe["virt_generator"] = 2 # D111 on every pool: an entry whose older pools stored (c0 + delta) x Born now
+        stores MadLoop''s own c0 x Born; # the key keeps a shifted pool (or a copy of one) from ever standing in for its corrected
+        or rebuilt twin from tools.nlo_virtual_pipeline import VIRT_PROCESSES, stored_shift_mass if cfg.get("virt_base") in
+        VIRT_PROCESSES and stored_shift_mass(VIRT_PROCESSES[cfg["virt_base"]]) > 0: recipe["mass_shift"] = "none"'
+      at: '2026-12-13T21:18:22+00:00'
+      by: adb7fb57c41a3cbdb
+    - text: caches() flags every amp_mmap_cache key whose key_doc names a shifted entry, whatever the pools' state; the key_doc
+        holds each pool's identity, recipe_id first
+      src: tools/unshift_pools.py:89-104
+      cited: 'def caches(): """Each memmap cache (\$SCRATCH/amp_mmap_cache/<key>, data_mmap''s key_doc.json) holding a process
+        whose pools stored the shift: its key, the shifted processes in it, its size in GiB. Its key is the pools'' content
+        identities, so after the correction no run opens it again: a run on those pools needs a new prebuild.""" ent, out
+        = _shifted_entries(), [] for kd in glob.glob(os.path.join(os.environ.get("SCRATCH", ""), "amp_mmap_cache", "*", "key_doc.json")):
+        try: names = json.load(open(kd)).get("names", []) except (OSError, ValueError): continue hit = sorted(set(names) &
+        set(ent)) if hit: d = os.path.dirname(kd) gib = sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(d)
+        for f in fs) / 2 ** 30 out.append({"key": os.path.basename(d), "shifted": hit, "n_names": len(names), "gib": round(gib,
+        2)}) return out'
+      at: '2026-12-13T21:18:22+00:00'
+      by: adb7fb57c41a3cbdb
+    - text: 'data_mmap''s key_doc: names, roles, and per role each pool''s pool_identity [recipe_id, size, sha of head and
+        tail]'
+      src: data_mmap.py:437-447
+      cited: 'def base_key_doc(cfg, names, roles, paths): """What the base arrays are made of: the pools'' content, their
+        layout and the format. Nothing a run chooses.""" porder = str(cfg.data.get("particle_order", "none")) return { "format":
+        MMAP_VERSION, "roles": list(roles), "names": list(names), "pools": {r: [pool_identity(paths[r][n]) for n in names]
+        for r in roles}, "alphas": {r: [_alphas_identity(paths[r][n]) for n in names] for r in roles}, "particle_order": porder,
+        # particle_order=shuffle draws the slot order from data.seed (a data choice, not the run''s seed)'
+      at: '2026-12-13T21:18:22+00:00'
+      by: adb7fb57c41a3cbdb
+    - text: 'Job modes of scripts/job_unshift_pools.sh: inventory, trace, revert-failed, rebuild (prebuild_recipes --rebuild
+        then write_own_alphas), run'
+      src: scripts/job_unshift_pools.sh:12-29
+      cited: '# UNSHIFT_MODE: run (default), inventory, trace (analysis/transfer/unshift_trace.py), revert-failed, rebuild.
+        _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}" source
+        "$_CCORCH_ROOT/sites/activate.sh" export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 SETUPTOOLS_USE_DISTUTILS=stdlib
+        cd "$PROJECT_DIR" case "${UNSHIFT_MODE:-run}" in inventory)     python tools/unshift_pools.py inventory || exit 1
+        ;; trace)         python analysis/transfer/unshift_trace.py || exit 1 ;; revert-failed) python tools/unshift_pools.py
+        revert-failed || exit 1 ;; rebuild)       # regenerate with the fixed generator the pools of UNSHIFT_SPEC named in
+        UNSHIFT_REBUILD (roles UNSHIFT_ROLES; # the old files go to datasets/quarantine), as the batch''s non-reproducing
+        pools are; # MadEvent run dirs on node-local $TMPDIR, never the shared /sps (D180, as job_lhe_parts.sh) [ -n "$TMPDIR"
+        ] && [ -d "$TMPDIR" ] && export AMP_LHE_WORK_DIR="${AMP_LHE_WORK_DIR:-$TMPDIR/lhe_work_${SLURM_JOB_ID:-$$}}" python
+        prebuild_recipes.py "$UNSHIFT_SPEC" --workers "${SLURM_CPUS_PER_TASK:-8}" --rebuild-roles "${UNSHIFT_ROLES:-val,test}"
+        \ $(for n in $UNSHIFT_REBUILD; do echo --rebuild "$n"; done) || exit 1 python tools/write_own_alphas.py "$UNSHIFT_SPEC"
+        || exit 1 ;; run)           python tools/unshift_pools.py run --part "${UNSHIFT_PART:-0}" --of "${UNSHIFT_OF:-1}"
+        ${UNSHIFT_ONLY:+--only "$UNSHIFT_ONLY"} || exit 1 ;; *)             echo "unknown UNSHIFT_MODE=$UNSHIFT_MODE (inventory|trace|revert-failed|rebuild|run)";
+        exit 2 ;;'
+      at: '2026-12-13T21:18:22+00:00'
+      by: adb7fb57c41a3cbdb
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
