@@ -97801,10 +97801,6 @@ entries:
   - D838
   - D860
   next:
-    2: 'Matched test of T = (V/B)/K against plain V/B: K at each V/B scratch baseline''s best HPs (u u~ -> d d~ QCD Born:
-      U_dl exact; g g -> t t~: Coulomb + Sudakov; u u~ -> Z Z as a K = 1 null), same D, steps and seeds, read on med|ln(V_pred/V_true)|
-      in the bulk and in part 1''s limit bins; design, review, CPU launch-path check, submit. The baseline bests come from
-      loop_transfer_uudd''s widened V/B lr searches (its step 32)'
     9: 'Transfer study on the new target (D828): one-loop 2->2 pretraining then u u~ -> d d~ g fine-tune against scratch at
       each D_train, target V/B - U in place of D828''s (V/B)/K, once Joaquin says so and loop_transfer_uudd''s optimisation
       (D820) gives the HPs'
@@ -100982,11 +100978,6 @@ entries:
       sweeps_local, site runs, and the entry''s evidence/dead ends: only step 21 (at the V/B HPs, level) and step 20 (Z Z)
       found, both cited in prior.'
   step_why:
-    2:
-      feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
-      if:
-      - 'K better beyond the seed spread: report with per-region figures, extend to the three-coloured catalog pools'
-      - 'not better at the baseline''s HPs: the same sweep for K, best against best'
     9:
       feeds: 'D828: does the loop target help one-loop transfer'
       if:
@@ -100997,9 +100988,7 @@ entries:
       if:
       - 'V/B - U better on the catalog: adopt it as the one-loop target where U is non-zero'
       - 'not better: report per-process figures, keep V/B'
-  step_waits:
-    '2': step 15 (K_mix read done, level on all three by its bar, finding 2026-12-06; K's next form is decided on step 15's
-      K_L read)
+  step_waits: {}
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
