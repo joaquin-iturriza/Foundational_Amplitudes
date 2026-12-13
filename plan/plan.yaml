@@ -15835,6 +15835,8 @@ entries:
       send_check fix 9b6c0d6ba is in
     39: Send Joaquin the list of the 25 owed items set aside on 2026-12-04 (superseded, already sent, D788), each with its
       reason (scratchpad owed_triage.tsv), so he can pull any back
+    40: 'Weekly: rerun the failure-history extraction on Joaquin''s messages (commit the scratchpad extract.py/build.py as
+      a tool first) and send him the per-class failure counts per week against the earlier weeks'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16584,6 +16586,11 @@ entries:
       if:
       - 'list sent: he pulls back what he wants'
       - 'he wants none: done'
+    40:
+      feeds: 'D951-era redesign: whether the liveness and gates changes of 2026-12-13 reduce each failure class'
+      if:
+      - 'a class falls: keep the change behind it'
+      - 'a class holds or rises: trace it in the record and change the mechanism, no new rule'
   step_waits:
     '11': '2026-12-20: re-check steps 14, 28 and the others it waits on (close once they settle)'
     '12': '2026-12-14: re-check whether a new main session has started (agent definitions load at session start), then measure
