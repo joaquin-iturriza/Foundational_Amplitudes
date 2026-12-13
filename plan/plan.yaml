@@ -97849,7 +97849,8 @@ entries:
       References: Catani hep-ph/9802439; Catani-Seymour hep-ph/9605323; Catani-Grazzini hep-ph/0007142; Kosower hep-ph/9901201;
       Bern-Del Duca-Kilgore-Schmidt hep-ph/9903516; Catani-Dittmaier-Trocsanyi hep-ph/0011222; Mitov-Moch hep-ph/0612149'
     9: 'Transfer study on the new target (D828): one-loop 2->2 pretraining then u u~ -> d d~ g fine-tune against scratch at
-      each D_train, target (V/B)/K, after loop_transfer_uudd''s optimisation (D820) gives the HPs'
+      each D_train, target V/B - U in place of D828''s (V/B)/K, once Joaquin says so and loop_transfer_uudd''s optimisation
+      (D820) gives the HPs'
     10: 'Catalog extension (D828) on the target that worked: T = V/B - U (U = double logs; Coulomb + Sudakov with heavy finals;
       soft x0 0.7, forward) on the catalog''s one-loop pools where U is non-zero, against plain V/B at the catalog''s HPs,
       read on med|ln(V_pred/V_true)| per process and region; designed once Joaquin says the catalog goes ahead on V/B - U
@@ -101042,9 +101043,9 @@ entries:
       - 'the switched arm beats the double-log factor in the soft bins without losing elsewhere: adopt it'
       - 'no gain: keep the double-log factor'
     9:
-      feeds: 'D828: does the factor help one-loop transfer'
+      feeds: 'D828: does the loop target help one-loop transfer'
       if:
-      - 'K arms beat V/B arms beyond seed spread: adopt K for loop transfer'
+      - 'V/B - U arms beat V/B arms beyond seed spread: adopt it for loop transfer'
       - 'no gain: report per-region figures, keep V/B'
     10:
       feeds: 'D828: the loop target on the catalog''s one-loop pools'
@@ -101058,7 +101059,6 @@ entries:
       - 'no K form narrows the spread: report per-term figures with what V/B''s non-universal part is, and the subtraction
         form V/B - U beside it'
   step_waits:
-    '9': entry loop_transfer_uudd (D820 optimisation)
     '3': step 15 (Part C read done, level on both pools, finding 2026-12-06; whether the switched soft term goes on into K_L
       is designed after step 15's read)
     '2': step 15 (K_mix read done, level on all three by its bar, finding 2026-12-06; K's next form is decided on step 15's
