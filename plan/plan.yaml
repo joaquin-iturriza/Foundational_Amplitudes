@@ -46335,16 +46335,14 @@ entries:
       by: aedbe71b204f0be5f
       checked_at: '2026-12-13T17:13:31+00:00'
     - text: q uses the parent's shared target standardization when its stats are shared (affine_multiplicity or shared_standardization),
-        else none (per_process)
+        else a --twins probe's training-process stats (kind twin), else none (per_process)
       src: tools/zero_shot_parent.py:313-320
       cited: 'if pstats.get("affine_multiplicity") or pstats.get("shared_standardization"): # the statistics a fine-tune with
         fine_tune.target_stats=parent_shared standardizes the probe with (mu_c,), (sd_c,), kind = parent_target_standardization(pstats,
         [N]) elif probe in twins: i = parent_index[twins[probe]] mu_c, sd_c, kind = float(pstats["prepd_mean"][i]), float(pstats["prepd_std"][i]),
         "twin" else: mu_c = sd_c = None; kind = "per_process"'
-      at: '2026-12-13T17:09:50+00:00'
+      at: '2026-12-13T17:13:52+00:00'
       by: aedbe71b204f0be5f
-      checked_at: '2026-12-13T17:13:31+00:00'
-      wrong: omits the twins branch (a --twins probe uses its training process's stats, kind twin)
     - text: 'Per set and arm: median MSE over processes, median after the affine map (q_aff), median of the per-process median
         |q - t| (arms with events), and catalog_v4 over each other arm split all / no_b / b'
       src: analysis/catalog_daniel/dan_per_process.py:108-127
