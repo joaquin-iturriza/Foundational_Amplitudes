@@ -17586,6 +17586,28 @@ entries:
       names each miss. Code read: cmd_submit --interactive (site 825-931), srun_detached (site_gate.py 335), interactive_pick
       (site 2225-2292). Searched: interactive and srun in the decisions (D589 only), site runs for FA (probe, interactive,
       agent_redesign: no earlier interactive run), git log of scripts/ (submit_interactive.sh removed in a0367ad38).'
+  - at: '2026-12-13T18:25:03+00:00'
+    question: 'Does a CPU job started with ''site run --job ccin2p3 FA --item agent_redesign'' now get a registry row, and
+      does its end (supervisor pass on the new code, site_runends.ccj_end) save its result locally and open a RUN_DONE event
+      on agent_redesign? (main session''s narrowing 2026-12-13, part 1 item 2: ''site events showing a CPU job''s end producing
+      an event'')'
+    prior: 'liveness_map.txt (scratchpad, 2026-12-13): site run --job had no runs.db row and no end event (site:2659-2734);
+      hp_defaults Jean Zay job 1494843 ended unseen and its result was discarded as CCJ_STALE after 24 h. Unit replay tests/test_liveness.py::test_case4
+      (fake ssh) passes at 8fa919db0. No live CPU-job end event before: the events table holds none of kind RUN_DONE with
+      key ccj:* (searched: site events --all for ccj:).'
+    measure: 'site runs --id <run> row (job ccj_<key>, numeric sched_id, item agent_redesign); after the job ends, the supervisor''s
+      log line ''(CPU job) ended COMPLETED, exit 0: saved'', the file ~/.local/share/ccorch/ccj_results/<run>.out holding
+      the command''s output, and site events showing RUN_DONE key ccj:<run> on agent_redesign'
+    check: 'Infrastructure check, no training: the command is ''hostname; date -u'' (prints the node and time); the same lines
+      in the saved file show the result reached the local machine'
+    fixed: site run --job defaults on CC (cpu block of sites.yaml, --timeout 120 s, 1 CPU); the supervisor's 20-min pass;
+      code at trunk 8fa919db0 and ~/.local/bin/site, site_runends.py as of 2026-12-13 19:15
+    control: 'none needed: pass/fail infrastructure check; the replay test covers the failure branch (open RUN on exit 1)'
+    seeds: one job
+    outcome: 'yes, all of: registry row with numeric Slurm id at submission; RUN_DONE ccj:<run> opened within one supervisor
+      pass (20 min) after COMPLETED; saved file holds the hostname line -> the CPU-job wake is live. no: whichever misses
+      (row, saved file, event) is fixed in site/site_runends.py and the job rerun.'
+    sources: 120 s <- site run --job's default timeout; 20 min <- the supervisor's pass interval
   targets:
   - batch: lxplus_probe
     wall_h: 0.17
