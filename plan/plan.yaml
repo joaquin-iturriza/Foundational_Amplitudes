@@ -31938,8 +31938,7 @@ entries:
       by tests/test_kit_hardps.py. For kit_twoloop_data: if a ho2 run''s require_audit refuses dd_dd or ee_uugg, scripts/job_audit_pools.sh
       on the recipe builds their standalones and stamps them.'
   step_waits:
-    '30': 'detach step30_dryrun_sizes3 (dryrun.sh then verify.sh: keeps empty commits, remap scan on the old tip, tests to
-      the end)'
+    '30': detach step30_verify4 (verify.sh of the 2026-12-13 dry run, sha_remap @ab77c771a)
     '25': step 30 (its dry-run report goes first, main session's order 2026-12-08)
   handoff:
     state: '2026-12-08 owner a35689d30911880c3 closing at ~300k. STEP 30: the old-rule dry run and verify ended, outputs unread
@@ -40742,7 +40741,7 @@ entries:
   step_waits_at:
     '29': '2026-12-08T15:07:51+00:00'
     '32': '2026-12-07T09:38:41+00:00'
-    '30': '2026-12-13T07:37:28+00:00'
+    '30': '2026-12-13T18:36:22+00:00'
     '33': '2026-12-07T09:38:43+00:00'
     '27': '2026-12-08T03:25:04+00:00'
     '28': '2026-12-08T15:07:59+00:00'
