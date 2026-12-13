@@ -91426,12 +91426,10 @@ entries:
       - 'Joaquin: fine-tune them: design the grid (targets, D_train, seeds) at catalog_case''s held-out targets, review, run'
       - 'Joaquin: leave it out: the verdict rests on the zero-shot groups and the training classes'
   owner:
-    agent: aef51aa47d0dd71f1
-    state: closed
-    since: '2026-11-30T01:55:16+00:00'
-    state_at: '2026-12-13T17:22:39+00:00'
-    context: 281491
-    context_at: '2026-12-13T17:20:36+00:00'
+    agent: ab6ed79b16aa4b5f9
+    state: working
+    since: '2026-12-13T17:26:12+00:00'
+    state_at: '2026-12-13T17:26:12+00:00'
   findings:
   - at: '2026-11-28T19:40:46+00:00'
     text: 'Encoding audit (analysis/qn_embedding/encoding_audit.py @be095ac4c, canonical encoding, 36 catalog_v4 species incl.
