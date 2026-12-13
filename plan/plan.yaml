@@ -16597,7 +16597,7 @@ entries:
       sent; the agent named before, a55411519380bbcc7, was a send_check fix, not this list'
   owner:
     agent: a4e3ceb60799a7d8f
-    state: working
+    state: closed
     since: '2026-12-13T18:05:40+00:00'
     state_at: '2026-12-13T18:52:56.499000+00:00'
     context: 254099
@@ -18305,34 +18305,24 @@ entries:
       an unregistered CPU job of before the fix); transfer_relmeasure 4; extrap_explain 8; fg_preproc 1. Their owners'' next
       leave-check refuses them. agent_redesign 14 and 28 are held by its open ask.'
   handoff:
-    state: 'Rebuilt 2026-12-04 by the next owner adb83e7412643ed9d from the last two messages of owner a5c1ba0a95639d61f (its
-      own plan handoff did not record), each claim re-read. Step 37 code is on branch owed-gate in worktrees/wt-owed at cfcc7663c,
-      095f16ecb, 41a600be3 and 3193abf24, not merged into trunk (`git branch --contains cfcc7663c` lists only owed-gate).
-      Repo-reviewer a2b4656b7585b4536 returned FIX with four points (subagents/agent-a2b4656b7585b4536.jsonl): carried_by
-      can mark a finding sent from shared numbers and plan next persists it; scratchpad and out/ images count as owed; figures
-      matched by file name only and one bad record line drops the rest; --owed without a transcript lists more than the gate.
-      The reviewer''s replay counted 45 owed figures on the real spool (`grep -c ''45 owed figures'' ~/.claude/projects/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/subagents/agent-a2b4656b7585b4536.jsonl`).
-      Live outside git: .claude/.sent_figs back-filled with 30 sends (`wc -l .claude/.sent_figs` 606 against 576 in /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/owed/sent_figs.bak-20261204).
-      The site tool''s ack check reads .claude/.skipped_figs (~/.local/bin/site:3355; backup ~/.local/bin/site.bak-20261204-owed,
-      which lacks that line). Scenario suite: trunk passes 415 of 476 (`tail -1 /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/owed/scen_trunk.log`);
-      the branch-only failure ''plan next lists the reply until it is answered'' is in /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/owed/scen.log
-      and was not rerun after 3193abf24 (not checked). The audit of asks (about 296 over 7 days, 251 done, 27 ongoing, 6 forgotten,
-      about 12 not started) is in /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/owed/asks_a/timeline.txt
-      and /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/owed/asks_b (not checked
-      line by line). The uncommitted edit to .claude/hooks/stop_conditions.py named in the 12:05 hand-off is gone (`git diff
-      --stat HEAD -- .claude/hooks/stop_conditions.py` empty).'
-    decisions: 'Joaquin''s: D778 (build a to e), and his 2026-12-04 words this step serves (''Not only figures, you are already
-      not allowed to leave work undone...''). The previous owner''s (reasons from its messages): a figure stays owed after
-      a later message of his and when its producer is uncommitted (the 7-day audit found both dropped owed figures); a finding
-      is settled only by a message carrying its numbers or plan sent --in/--deferred; REPLY lists one line per message of
-      his, not per open question (his 13:10 message showed as a reply to six).'
-    ruled_out: Counting a hand-back's figures only until Joaquin's next message (one word of his dropped them); skipping figures
-      whose producer is uncommitted.
-    running: none
-    files: 'worktrees/wt-owed: tools/plan.py (carried_by, unsent_findings, cmd_sent, cmd_next), .claude/hooks/stop_conditions.py
-      (owed_figures, _handled, skip_figure, --owed), .claude/hooks/plan_check.py (unsent_findings), .claude/hooks/send_check.py
-      (record_sent), tests/test_dispatch_conditions.py, tests/test_plan_relay_misses.py, tests/test_setup_scenarios.py; /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/owed'
-    written: '2026-12-04T14:05:22+00:00'
+    state: 'Liveness part 1 built and live: commits 2096ce2ff, 2c8b71ca6, 8fa919db0, b4df6977e, 1aacddfb8, 51e2b44d1, b0f5c4a0a;
+      ~/.local/bin/site and site_runends.py edited outside git (backups *.bak-20261213). Live check passed: CPU job FA-ccin2p3-c6f9a513
+      -> RUN_DONE E27361 (acked) and ~/.local/share/ccorch/ccj_results/FA-ccin2p3-c6f9a513.out. tests/test_liveness.py 6 pass
+      (`.venv-cpu/bin/python -m pytest tests/test_liveness.py`). tests/test_setup_scenarios.py: 417/479 at eb594277b (worktree
+      wt-scenbase), 426/480 at b0f5c4a0a; the one new failure, ''B1: plan step with a name that is no subagent is refused''
+      (its w.check()[0]==2 part), is not traced (not checked whether the gates agent''s fail-open 1dd11c333 causes it); the
+      five the main session named fail identically at eb594277b (scratchpad fb vs fh2). Repo-reviewer a64aac10651ba691a continued
+      to re-review from 348e2ce45 (running). Worktree worktrees/wt-scenbase not removed: remove_worktree.sh keeps it for .claude/.sent_figs
+      (untracked). Open ask holds steps 11, 14, 28; steps 12, 30, 35, 38, 39 date-wait 2026-12-14.'
+    decisions: 'Joaquin''s: D778 and his 2026-12-13T17:39 words (the brief). Mine: waits naming another entry are refused
+      (the brief listed only run id, date, working agent, live detach; a whole-entry done is too coarse a wake); a hold decision
+      in force counts as checked (his word ends it); a non-owner''s stop is refused only for its own live submitted runs (repo-reviewer
+      point 3); CPU jobs with --item ''*'' or --recurring are not registered (upkeep would flood the registry).'
+    ruled_out: a raw-command regex to find which entries a non-owner worked on (refused greps; repo-reviewer a64aac10)
+    running: repo-reviewer a64aac10651ba691a re-review from 348e2ce45
+    files: tools/plan.py, .claude/hooks/plan_check.py, .claude/hooks/notification_absorb.py, tests/test_liveness.py, ~/.local/bin/site,
+      ~/.local/bin/site_runends.py, ~/.claude/context/site-tool.txt, plan/step_prompt.txt
+    written: '2026-12-13T19:11:58+00:00'
   brief_quotes:
   - text: You clearly don't understand, I don't care about the loop owner in particular, this is a problem with everything
       you are doing. And if the owners "turn over constantly" and are unable to properly resume work, that is your fault,
