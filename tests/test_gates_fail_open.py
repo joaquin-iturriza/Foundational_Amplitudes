@@ -61,3 +61,25 @@ def test_reserve_and_spend_registered():
     assert [c.split("submit_guard.py")[1].strip() for c in cmds("PreToolUse")] == ["reserve"]
     assert [c.split("submit_guard.py")[1].strip() for c in cmds("PostToolUse")] == ["spend"]
     assert [c.split("submit_guard.py")[1].strip() for c in cmds("PostToolUseFailure")] == ["spend"]
+
+
+def _git_guard(cmd):
+    import json, subprocess
+    r = subprocess.run([sys.executable, os.path.join(ROOT, ".claude", "hooks", "git_verify_guard.py")],
+                       input=json.dumps({"tool_name": "Bash", "tool_input": {"command": cmd}, "cwd": ROOT}),
+                       capture_output=True, text=True)
+    return r.returncode, r.stdout + r.stderr
+
+
+def test_git_guard_reads_facts_not_text():
+    """2026-12-13: read-only `git log -S` searches naming GIT_CONFIG or .git/hooks were refused (gate inventory)."""
+    gc, gh = "GIT_" + "CONFIG_COUNT", "." + "git/hooks"
+    for c in ("git log -S'%s' --oneline -- .claude/hooks" % gc,
+              "for f in a b; do git log -S'%s' --format=%%h -- $f; done > /tmp/x" % gh,
+              "grep -rn '%s' tools | head > /tmp/y" % gh):
+        rc, out = _git_guard(c)
+        assert rc == 0 and "a note, not a refusal" in out, (c, out)
+    for c in ("%s=1 GIT_CONFIG_KEY_0=core.hooksPath git commit -m x" % gc, 'env "%s=1" git commit -m x' % gc,
+              "export %s=1" % gc, "echo x >> %s/pre-commit" % gh, "cp a %s/pre-commit" % gh,
+              "sed -i s/a/b/ .git/config", "echo x>.git/config"):
+        assert _git_guard(c)[0] == 2, c
