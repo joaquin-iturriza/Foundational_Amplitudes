@@ -45,6 +45,14 @@ def collect(s, site="ccin2p3", text=None):
             z = np.load(io.BytesIO(base64.b64decode(x["arrays"])))
             for k in z.files:
                 arr[f"{t}/{sp}/{k}"] = z[k]
+    # a run read before and missing now (moved off the site, D759's CC move of 2026-12-04) keeps its earlier read
+    old = os.path.join(DATA, f"reread_{s}_{site}.npz")
+    if os.path.exists(old):
+        z = np.load(old)
+        for t, m in json.loads(str(z["_meta"])).items():
+            if meta.get(t, {}).get("missing") and not m.get("missing"):
+                meta[t] = {**m, "kept_from_earlier_read": meta[t]["missing"]}
+                arr.update({k: z[k] for k in z.files if k.startswith(t + "/")})
     np.savez_compressed(os.path.join(DATA, f"reread_{s}_{site}.npz"), _meta=np.array(json.dumps(meta)), **arr)
     print(f"{s}: {sum(1 for m in meta.values() if not m['missing'])} of {len(meta)} runs with predictions")
 
