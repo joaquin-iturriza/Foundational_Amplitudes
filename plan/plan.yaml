@@ -91800,8 +91800,8 @@ entries:
       searched: pidqn, use_PIDs, def:enc, tab:enc, one-hot, onehot, baryon, lepton number, generation column, quantum number,
       drop_properties, species_onehot, pID; plan qn_embedding, catalog_case; site decisions (pid, quantum, fine-tun, noticeable).'
   step_waits:
-    '2': preproc_settle's adopted target (D624; 'the best preprocessing') and catalog_case's Daniel-split cells and llm_compare's
-      runs it reads
+    '2': 'FA-ccin2p3-7295590f FA-ccin2p3-b1bbb159 FA-ccin2p3-83b14ed5 FA-ccin2p3-70817771: arm (ii)''s quantum-number vectors
+      are the encoding the ablation keeps'
     '1': FA-ccin2p3-7295590f FA-ccin2p3-b1bbb159 FA-ccin2p3-83b14ed5 FA-ccin2p3-70817771 (no B,L / no B,L,spin / species token
       / species token+mass pretrainings); then their catcase_read eval reads
   handoff:
@@ -91854,6 +91854,7 @@ entries:
   blocks_steps: *id003
   step_waits_at:
     '1': '2026-12-13T17:18:16+00:00'
+    '2': '2026-12-13T17:18:25+00:00'
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
