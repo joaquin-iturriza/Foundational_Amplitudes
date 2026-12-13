@@ -63918,6 +63918,27 @@ entries:
       recipe (53 written, 0 left). Left: 6 MISSING on lxplus, v4_bbx_awpwm_nlo and v4_bbx_epvewm_nlo every role, absent from
       lxplus''s unshift inventory (never generated there, not a correction gap); other catalog_v4 recipes'' alpha_s on lxplus
       not checked beyond catalog_v4_train (clean). lxplus correction done except the 4 catalog_v2-table pools left under D106.'
+  - at: '2026-12-13T21:18:59+00:00'
+    text: '2026-12-13: Jean Zay inventory FA-jeanzay-1e93ef9a (tools/unshift_pools.py inventory at the site''s 400abe215):
+      243 one-loop pools of shifted entries (DATA_DIR and the train cache, 3962400 rows, 79 MadLoop bases), every one already
+      mass_shift none (corrected=true): 0 to correct, so no Jean Zay correction batch (step 4 has nothing to run). 217 carry
+      a matching Born sidecar (identity bound by correct() after its check, or the fixed generator); 26 hand-written pools
+      without one (ee_bb_nlo, ee_ttbar_nlo, ee_ttbarg_nlo, ee_bbbarg_nlo, uubar_ZZ_nlo, uubar_ZaZ_nlo, uubar_ttbar_nlo, udbar_Wgg_nlo,
+      udbar_tbbar_nlo, hd_udx_ccxwp_nlo, hd_uux_wpwm_nlo val/test) rest on the label alone; uubar_ZZ_nlo train''s recipe.json
+      carries provenance.unshifted (tools/unshift_pools.py, m 91.188, 2026-11-29), i.e. CC''s corrected copy. Arrival on Jean
+      Zay: pool ctimes 2026-12-02 07:36 to 2026-12-05 15:53 (233 on 12-02); recipe.json mtimes 2026-11-29 (218), 12-02 (11
+      hd_ test), 12-04 (uubar_ZZ_nlo train) (copied with mtimes kept). Cache: one amp_mmap_cache key fec6993b50a78cdd8b31c256
+      (22.14 GiB, 1153 names, catalog_v4_train, key_doc 2026-12-02 16:01) names 58 shifted entries, but all 174 of their name
+      x role identities in its key_doc carry the corrected recipe ids (mass_shift none on the site): built on the corrected
+      pools, valid, nothing to rebuild or delete. Readers (inventory readers: config.yaml naming a recipe that holds a shifted
+      entry, any age): 3475 run/trial dirs over 25 recipes; 70 have a config.yaml older than the corrected pools'' arrival
+      (2026-12-02 07:36) and so read the pools as they were before: transfer_probe_uubar_ZZ_nlo 30, transfer_probe_ee_bb_nlo
+      24, transfer_ladder_r9 3, catalog_v4_datasaving_parent_heldout 3, ltu_mk_TL1 2, ltu_mk_TL3 2, catalog_v4_datasaving_parent_heldoutbbzz
+      2, catalog_v4_default25_train 2, transfer_finale 1, transfer_star_threshold 1; the other 3405 started after (largest
+      transfer_probe_uubar_ZZ_nlo 2284, transfer_probe_uubar_Zg_nlo 812, ltu_smix_uubar_ZZ_nlo 211, catalog_v4_train 36).
+      Reads: scratchpad scripts via analysis/common site_python on the Jean Zay login node (key_doc against recipe.json; config.yaml
+      mtime against pool st_ctime). Not checked: what the pre-12-02 Jean Zay runs'' pools held (no quarantine copy found for
+      uubar_ZZ_nlo train).'
   handoff:
     state: 'D111 (remove the mass-scheme shift delta) is applied on CC and lxplus, Jean Zay remaining. CC: every shifted one-loop
       pool corrected (stored - delta*Born*f) or regenerated; alpha_s sidecars whole (recount 0 missing). lxplus: 592 corrected
