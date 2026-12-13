@@ -98288,7 +98288,8 @@ entries:
   - D888
   - D917
   next: null
-  done_when: null
+  done_when: grep -q 'label{sec:guardrails}' docs/results.tex && .venv-cpu/bin/python -m pytest -q tests/test_sent_claims.py
+    tests/test_guardrails_d857.py tests/test_decided_defaults.py
   notes_ref: sec:guardrails
   match: zz_guard_*
   evidence:
@@ -98639,6 +98640,7 @@ entries:
       checked_at: '2026-12-13T17:30:37+00:00'
     checked_by: a2a3962e41b325e01
     checked_at: '2026-12-13T17:30:37+00:00'
+  checked_before: 756c53c04
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
