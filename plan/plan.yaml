@@ -16608,9 +16608,9 @@ entries:
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
   owner:
     agent: a2713db63127cdd87
-    state: stopped
+    state: working
     since: '2026-12-13T20:49:04+00:00'
-    state_at: '2026-12-13T21:05:11.594000+00:00'
+    state_at: '2026-12-13T21:20:16.265000+00:00'
     context: 117168
     context_at: '2026-12-13T21:05:32+00:00'
   designs:
@@ -29324,9 +29324,9 @@ entries:
     decision: D905
   owner:
     agent: af24d02309d9023b5
-    state: stopped
+    state: working
     since: '2026-12-08T16:31:17.017000+00:00'
-    state_at: '2026-12-13T18:40:39.388000+00:00'
+    state_at: '2026-12-13T21:20:17.952000+00:00'
     context: 295367
     context_at: '2026-12-13T18:53:14+00:00'
   findings:
@@ -64126,9 +64126,9 @@ entries:
   asks: []
   owner:
     agent: ae24d6d130bfe2604
-    state: working
+    state: stopped
     since: '2026-11-30T14:10:52.985000+00:00'
-    state_at: '2026-12-13T21:10:14.813000+00:00'
+    state_at: '2026-12-13T21:13:49.853000+00:00'
     context: 197207
     context_at: '2026-12-13T17:11:47+00:00'
   designs:
