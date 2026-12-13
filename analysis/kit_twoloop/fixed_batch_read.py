@@ -158,9 +158,9 @@ def caption2(key, arm, rows):
 
 
 def hh_ylim(recs):
-    """y range of the g g -> H H panel (index 3): the data's span, 3 times its top for the legend (upper right)."""
+    """y range of the g g -> H H panel (index 3): the data's span, twice its top for the legend (upper right)."""
     r3 = [r for r in recs if r["panel"] == 3]
-    return [min(r["y"] - r["yerr"][0] for r in r3) * 9 / 10, 3 * max(r["y"] + r["yerr"][1] for r in r3)]
+    return [min(r["y"] - r["yerr"][0] for r in r3) * 9 / 10, 2 * max(r["y"] + r["yerr"][1] for r in r3)]
 
 
 def seedbars(key):
@@ -200,7 +200,7 @@ def seedbars(key):
                         **({"ylim": hh_ylim(recs)} if key == "med_abs_ln" and lab == s.PROC[3][1] else {})}   # g g -> H H: the legend's room above its points
                        for _, lab in s.PROC],
             "legend_panel": 3 if key == "med_abs_ln" else 0, "legend_pt": "min",   # the panel whose upper right is free of points (no empty decade grown for it)
-            "legend": "upper right", "panel_loc": "lower left"}
+            "legend": "upper right", "panel_loc": "lower left", **({} if key == "med_abs_ln" else {"legend_spare": True})}   # mse: no panel has a free corner, the legend gets a box
     os.makedirs(FIG, exist_ok=True)
     meas = "Median of |ln(|M|^2_pred/|M|^2_true)|" if key == "med_abs_ln" else "MSE(ln|M|^2)"
     s.write_caption(spec["out"], (
@@ -288,7 +288,7 @@ def arm_parts(sweep, probe):
     a = re.match(r"(scr|ft(TL|T|L))", tok)
     who = "scratch" if a[1] == "scr" else {"T": "fine-tuned, tree", "TL": "fine-tuned, tree+1L", "L": "fine-tuned, 1L"}[a[2]]
     if a[1] != "scr" and "Lddg" in tok:
-        who += r"+$ee\to d\bar dg$"   # parent ltu_pre_vb_L22ddg: recipes/ltu_mk_L22ddg.yaml, the 1L pools plus e+e- -> d d~ g
+        who += r"+$e^+e^-\to d\bar dg$"   # parent ltu_pre_vb_L22ddg: recipes/ltu_mk_L22ddg.yaml, the 1L pools plus e+e- -> d d~ g
     word = fam.split("_", 1)[1] if "_" in fam else ""   # ltumk_<study> or lr_kfac[_<variant>]
     target = next((lab for tg, lab in TARGET1 if tg in tok or tg == word), "$V$")
     if fam.startswith("lr_kfac") and fx.get("data.target_loop_factor") == "true":
@@ -304,7 +304,7 @@ def arm_parts(sweep, probe):
 
 def arm_plain(parts):
     who, target, ex, _ = parts
-    return ", ".join([who.replace(r"$ee\to d\bar dg$", "e+e- -> d d~ g"), "target " + TARGET1_PLAIN[target]]
+    return ", ".join([who.replace(r"$e^+e^-\to d\bar dg$", "e+e- -> d d~ g"), "target " + TARGET1_PLAIN[target]]
                      + [e.replace(r"MSE($\mu$)", "MSE(mu)").replace("prop.", "propagator").replace("16k", "16000") for e in ex])
 
 
@@ -367,8 +367,8 @@ def curve_figs():
         for arm, col, lab in (("K", "blue", "batch $B^*$"), ("F", "vermillion", r"batch $B_2$")):
             for sd in (42, 43, 44):
                 arms[f"{arm}{sd}"] = {"label": lab if sd == 42 else None, "color": col, "marker": None, "line": "-"}
-            arms[f"m{arm}"] = {"label": None, "color": col, "marker": "v", "line": ""}
-        arms["key_min"] = {"label": r"$\min L_{\rm val}$", "color": "black", "marker": "v", "line": "", "key": True}
+            arms[f"m{arm}"] = {"label": None, "color": col, "marker": "v", "line": "", "zorder": 5}   # the minima above the curves
+        arms["key_min"] = {"label": r"$\min L_{\rm val}$", "color": "black", "marker": "v", "line": "", "key": True, "zorder": 5}
         base = os.path.join(FIG, f"one_loop_F_curves_{p}")
         rel = (f"B2 is larger than B* in panels {', '.join(map(str, up))}" if up else "") + \
               ("; " if up and down else "") + (f"B2 is smaller than B* in panels {', '.join(map(str, down))}" if down else "")
@@ -384,9 +384,11 @@ def curve_figs():
                   "<(y-mu)^2>_val + BCE_sign" if mse else "")
                + "; y is the standardized target, mu and sigma the network's predicted mean and width, BCE_sign the "
                "sign classifier's cross-entropy. Each panel's y range is capped: it covers every curve from step 200 up to "
-               "its minimum (min L_val), with room above; the rise after the minimum, of either batch, runs off the top. "
+               "its minimum (min L_val), with room above; a rise after the minimum, of either batch, is drawn up to the top of "
+               "that range and runs off it beyond, so it shows in full only where it stays below the height reached before the "
+               "minimum. "
                "Panel labels: training (scratch, or fine-tuned from the tree, "
-               "tree + one-loop (tree+1L) or one-loop (1L) pretraining; 1L+ee->d d~ g = the one-loop 2 -> 2 pretraining "
+               "tree + one-loop (tree+1L) or one-loop (1L) pretraining; 1L+e+e- -> d d~ g = the one-loop 2 -> 2 pretraining "
                "plus the one-loop e+e- -> d d~ g pool, recipes/ltu_mk_L22ddg.yaml), the target (V the one-loop virtual, "
                "B the Born, U the universal part; K a loop factor divided out of V/B: K from the universal double logs "
                "U_dl, K_soft = that plus the switched soft-current term (its switch point data.target_loop_factor_soft_x0), K_L = K_soft plus the forward term "
