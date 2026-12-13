@@ -39,7 +39,7 @@ NEW = "pretrained on the new catalog"
 DISP = {"per-process standardization": "Daniel's catalogue, per-process std.",   # legend names only; keys stay for the JSON
         "shared standardization": "Daniel's catalogue, shared std.",
         "dimensionless + coupling orders": "Daniel's catalogue, dimensionless",
-        NEW: r"catalog$\_$v4, zero shot",
+        NEW: r"catalog v4, zero shot",
         "particle-ID embedding (Suprio)": "Daniel's catalogue, particle IDs"}
 
 
