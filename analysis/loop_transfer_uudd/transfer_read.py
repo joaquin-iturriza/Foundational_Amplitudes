@@ -5,7 +5,7 @@ each, read on the 5000 test events from tools/eval_delta.py's preds_test.npz.
 
     python analysis/loop_transfer_uudd/transfer_read.py collect [tag@probe ...]  # CC CPU job (call again to read): data/transfer_read.npz, untracked
     python analysis/loop_transfer_uudd/transfer_read.py read                     # data/transfer_read.json
-    LTR_SITE=jeanzay python analysis/loop_transfer_uudd/transfer_read.py batchcollect [tag@probe ...]  # step-29 fixed-batch runs (K, F; ltumk_ and lr_kfac_): data/transfer_read_batch.npz
+    LTR_SITE=jeanzay python analysis/loop_transfer_uudd/transfer_read.py batchcollect  # step-29 fixed-batch runs (K, F; ltumk_ and lr_kfac_): measures on the site, data/transfer_read_batch.json
     python analysis/loop_transfer_uudd/transfer_read.py batchread                # data/transfer_read_batch.json
     python analysis/loop_transfer_uudd/transfer_read.py summarize                # data/transfer_figs.json (binned)
     python analysis/loop_transfer_uudd/transfer_read.py plot                     # figs/ltr_*
@@ -62,6 +62,7 @@ REMOTE = r'''
 import base64, glob, io, json, os, sys
 import numpy as np
 out = {}
+LEAN = False   # batch_collect: each run's measures only (no per-event arrays); args are zz_delta globs @probe
 
 
 def same(tr, x):
@@ -78,7 +79,9 @@ assert same(_t, _x) and not same(_t * 1.25, _x) and not same(-_t, _x)
 _o = np.full(100, 3.0); _o[0] = 0.5   # row 0: x - O = -0.01, T floored to -0.5, raw 0.0: matched only in T space
 _xo = _x.copy(); _xo[0] = 0.49; _to = _xo * (1 + 1e-6); _to[0] = _o[0] - 0.5
 assert same(_to - _o, _xo - _o) and not same(_to, _xo)
-for arg in sys.argv[1:]:
+ARGS = [os.path.basename(x) + "@" + a.split("@")[1] for a in sys.argv[1:]
+        for x in sorted(glob.glob(os.path.join(os.environ["SCRATCH"], "zz_delta", a.split("@")[0])))] if LEAN else sys.argv[1:]
+for arg in ARGS:
     t, probe = arg.split("@")
     f = os.path.join(os.environ["SCRATCH"], "zz_delta", t, "preds_test.npz")
     if not os.path.exists(f):   # a run retried after a node fault lives in trial_N_r1 (job_rerun_trial.sh)
@@ -104,6 +107,13 @@ for arg in sys.argv[1:]:
         n = (a.shape[1] - 1) // 5
         mom = np.asarray(a[row, :4 * n], np.float64).reshape(-1, n, 4)
         rec.update(pool=p, raw=raw)
+        if LEAN:   # measures() below, on V (a V/B run's prediction times B)
+            vp = pr * b if raw == "V/B" else pr
+            lnr = np.log(np.abs(vp) / np.abs(v))
+            rec["m"] = {"med_abs_ln": float(np.median(np.abs(lnr))), "med_dvb": float(np.median(np.abs(vp - v) / b)),
+                        "wrong_sign": float(np.mean(np.sign(vp) != np.sign(v))), "mse_ln": float(np.mean(lnr ** 2)),
+                        "n": int(v.size)}
+            break
         bio = io.BytesIO()
         np.savez_compressed(bio, vt=v, vp=pr * b if raw == "V/B" else pr, born=b, mom=mom,
                             floored=~np.isclose(tr - off, (v / b if raw == "V/B" else v) - off, rtol=1e-5, atol=0),   # the abslog floor's rows
@@ -257,6 +267,29 @@ def batch_tags():
         for c, p, s in sfb.jobs("one-loop", arm):
             out[f"{c['sweep']}__{os.path.basename(c['trial'])}_rerun{sfb.ARMS[arm]}{p}s{s}"] = probe_of(c["sweep"])
     return out
+
+
+def batch_collect():
+    """batchcollect: the measures of every step-29 one-loop fixed-batch run, computed on the site (REMOTE with LEAN:
+    ~1400 runs' per-event arrays do not fit one read; one zz_delta glob per target) -> BATCH_OUT, batch_read's records;
+    the runs batch_tags() expects and the read lacks are listed."""
+    from common.readers import site_python
+    want = batch_tags()
+    pats = [f"'*_{p}_d*__trial_*_rerun[kf][bm]*s4[234]@{p}'" for p in sorted(set(want.values()))]
+    got = site_python(REMOTE.replace("LEAN = False", "LEAN = True"), pats, "LTREAD", timeout=3600,
+                      site=os.environ.get("LTR_SITE", "ccin2p3"), job=True, job_timeout=3600)
+    recs = []
+    for t, rec in sorted(got.items()):
+        m = BATCH_TAG.match(t)
+        if rec.get("pool") is None or not m:
+            print(f"{t}: raw truth matches no test pool as V or V/B (rtol 1e-5 off the abslog floor)")
+            continue
+        recs.append({"tag": t, "sweep": m[1], "trial": m[2], "arm": {"kb": "K", "fb": "F", "km": "M"}[m[3]],
+                     "p43": bool(m[4]), "seed": int(m[5]), "truth_kind": rec["truth_kind"], **rec["m"]})
+    json.dump(recs, open(BATCH_OUT, "w"), indent=0)
+    miss = sorted(set(want) - {r["tag"] for r in recs})
+    print(f"batchcollect: {len(recs)} runs -> {BATCH_OUT}; {len(miss)} of {len(want)} expected missing", *miss[:20], sep="\n")
+    return recs
 
 
 def batch_read():
@@ -1215,4 +1248,4 @@ def smixfig():
 
 if __name__ == "__main__":
     {"smixfig": smixfig, "shortcmp": shortcmp, "totsel": totsel, "signs": signs, "collect": collect, "read": read, "batchread": batch_read,
-     "batchcollect": lambda: (globals().update(NPZ=BATCH_NPZ), collect(dict(a.split("@") for a in sys.argv[2:]) or batch_tags())), "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress, "lrsearch": lrsearch, "lrflat": lrflat, "vbbests": vbbests}[sys.argv[1]]()
+     "batchcollect": batch_collect, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress, "lrsearch": lrsearch, "lrflat": lrflat, "vbbests": vbbests}[sys.argv[1]]()
