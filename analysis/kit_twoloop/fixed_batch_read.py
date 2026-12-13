@@ -3,7 +3,7 @@ D904 'run with a fixed batch size, and the lr found', D906 'all of them', D913 '
 on mse'): per searched cell, its kept trial rerun at seeds 42-44 as it ran (K), at the second-smallest offered batch
 (F) and, two-loop only, with the checkpoint picked on the mu MSE (M).
 
-    python3 analysis/kit_twoloop/fixed_batch_read.py     # verdicts and seed bars to stdout, figures under OUT/fixed_batch
+    python3 analysis/kit_twoloop/fixed_batch_read.py [two_loop|one_loop]   # verdicts and seed bars to stdout, figures under OUT/fixed_batch
 
 Inputs: two-loop, the SCRREAD lines of every run in OUT/fixed_batch.jsonl (scratch_read.py collect on Jean Zay, read
 by scratch_read.batch_cells, seed-43-parent runs dropped, D922); one-loop, transfer_read.py batchcollect's
@@ -84,9 +84,9 @@ def summary(rows, arm):
             "ratio_q10_q90": [float(np.quantile(ratio, 1 / 10)), float(np.quantile(ratio, 9 / 10))]}
 
 
-STYLE = {"SAME": {"label": "ranges overlap", "color": "grey", "marker": "o"},
-         "LOWER": {"label": "lower than kept", "color": "green", "marker": "v"},
-         "HIGHER": {"label": "higher than kept", "color": "red", "marker": "^"}}
+STYLE = {"SAME": {"label": "overlap", "color": "grey", "marker": "o"},
+         "LOWER": {"label": "lower", "color": "green", "marker": "v"},
+         "HIGHER": {"label": "higher", "color": "red", "marker": "^"}}
 PANEL = {"F": r"second-smallest batch $B_2$", "M": r"checkpoint on MSE of $\mu$"}
 
 
@@ -100,7 +100,7 @@ def figure(study, key, comps):
                          "yerr": [ma - min(a), max(a) - ma]})
     lab = s.YLAB[key] if study == "two_loop" else YLAB1[key]
     spec = {"kind": "diag", "out": os.path.join(FIG, f"{study}_{key}"), "records": recs,
-            "panels": [{"label": PANEL[a]} for a, _ in comps], "arms": STYLE, "diag_label": "equal",
+            "panels": [{"label": PANEL[a]} for a, _ in comps], "arms": STYLE, "diag_label": None, "legend": "lower right", "legend_pt": "min",
             "xscale": "log", "yscale": "log", "xlabel": lab + ", kept trial", "ylabel": lab + ", changed"}
     os.makedirs(FIG, exist_ok=True)
     path = spec["out"] + ".spec.json"
@@ -154,7 +154,10 @@ def seedbars(key):
 
 
 def main():
+    want = sys.argv[1:] or ["two_loop", "one_loop"]   # one study alone: its collect ended first
     for study, load, arms in (("two_loop", two_loop, ("F", "M")), ("one_loop", one_loop, ("F",))):
+        if study not in want:
+            continue
         for key in ("med_abs_ln", "mse_ln"):
             C = load(key)
             comps = []
@@ -169,7 +172,7 @@ def main():
                             print("CELL " + json.dumps({"study": study, "arm": arm, "cell": str(c), "verdict": v,
                                                         "K": sorted(k), arm: sorted(a)}))
             print("FIG", figure(study, key, comps))
-    for key in ("med_abs_ln", "mse_ln"):
+    for key in ("med_abs_ln", "mse_ln") if "two_loop" in want else ():
         print("FIG", seedbars(key))
 
 
