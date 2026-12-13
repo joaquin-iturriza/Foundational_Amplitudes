@@ -16571,7 +16571,8 @@ entries:
       - 'no event or no file within one pass after COMPLETED: fix site_runends.ccj_end and rerun the job'
   step_waits:
     '11': '2026-12-20: re-check steps 14, 28 and the others it waits on (close once they settle)'
-    '12': the next session's first mechanical-worker (agent definitions load at session start)
+    '12': '2026-12-14: re-check whether a new main session has started (agent definitions load at session start), then measure
+      its first mechanical-worker'
     '14': 'Joaquin bringing back the deck cold-read agent (D261: ''we will do it later'')'
     '28': the main session's go after this owner's 2026-11-19 report (an interactive terminal session with Code Mode on must
       be started by hand)
@@ -18331,6 +18332,7 @@ entries:
     '39': '2026-12-04T15:18:24+00:00'
     '40': '2026-12-13T18:28:30+00:00'
     '11': '2026-12-13T18:29:05+00:00'
+    '12': '2026-12-13T18:29:15+00:00'
   setup:
     lines:
     - text: The main session's Stop runs plan_check.py through dispatch.py (settings.json:38, under Stop); figures_handed_back
