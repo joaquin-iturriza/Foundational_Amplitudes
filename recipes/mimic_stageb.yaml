@@ -3669,6 +3669,18 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_gg_aa_loop
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 24000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_gg_aabbx
   sqrts:
   - 40
@@ -3802,6 +3814,18 @@ processes:
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
   n_train: 38000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_gg_hhh_loop
+  sqrts:
+  - 375
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 4000
   n_val: 0
   n_test: 0
   store_tag: mimicB

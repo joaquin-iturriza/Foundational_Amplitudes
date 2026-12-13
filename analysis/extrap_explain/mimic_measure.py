@@ -1271,17 +1271,15 @@ def stageb(a):
     d = json.load(open(os.path.join(HERE, "data", "mimic_scaling.json")))
     per = scaling_summary(d["probes"])["per_probe"]
     out = {"n_probes_stage_a": len(per), "n_top10_read": sum(p in top10 for p in per)}
+    nv = {c: e["n_val"] for c, (e, _) in stageb_sources({c for v in top10.values() for c in v},
+                                                        [os.path.join(ROOT, f) for f in STAGEB_SOURCES]).items()}
     for fmax in (2, 5, 10):
         probes, cands = stageb_need(per, top10, fmax)
         pev = sum(max(fac - 1, 0) * d["probes"][p]["n_events"] for p, fac in probes.items())
         out[f"fmax{fmax}"] = {"n_probes": len(probes), "n_candidates": len(cands),
                               "probe_extra_events": float(pev),
-                              # validation pools: trees 1e4, one-loop 5e3 events (D102)
-                              "candidate_extra_events": float(sum(max(fac - 1, 0) * (5e3 if is_loop(c) else 1e4)
-                                                                  for c, fac in cands.items())),
-                              "n_loop_candidates": sum(is_loop(c) for c in cands),
-                              "loop_candidate_extra_events": float(sum(max(fac - 1, 0) * 5e3 for c, fac in
-                                                                       cands.items() if is_loop(c))),
+                              # a candidate's validation pool size: its generating entry's n_val
+                              "candidate_extra_events": float(sum(max(fac - 1, 0) * int(nv[c]) for c, fac in cands.items())),
                               "by_prefix": {k: sum(p.split("_")[0] == k for p in probes) for k in ("v4", "dc", "hd")}}
     print(json.dumps(out))
 
@@ -1292,27 +1290,32 @@ STAGEB_SOURCES = ("recipes/catalog_v4_gen_stage1.yaml", "recipes/catalog_v4_gen_
 STAGEB_TAG = "mimicB"
 
 
-def stageb_entries(extra, sources):
-    """stage B's generation entries: each pool's generating recipe entry (the first source holding it; the recipe's
-    top-level sampling under the entry's own, the load-time default share dropped: the stored pools carry none) as a
-    train-role pool of its extra events (rounded up to 1000) under its own file name (store_tag), no val or test pool.
-    The train role's seed stream is independent of the val and test pools' (mg5_pipeline_final ROLE_SEED_OFFSET)"""
+def stageb_sources(names, sources):
+    """{name: (its generating recipe entry, that recipe's top-level sampling)}: the first source holding it"""
     import yaml
     out = {}
     for f in sources:
         y = yaml.safe_load(open(f)) or {}
-        top = y.get("sampling") or {}
         for e in y.get("processes") or []:
-            n = e.get("name")
-            if n in extra and n not in out:
-                smp = {k: v for k, v in {**top, **(e.get("sampling") or {})}.items()
-                       if k not in ("f_default", "default_source")}
-                q = {k: v for k, v in e.items() if k not in ("sampling", "n_train", "n_val", "n_test")}
-                out[n] = {**q, **({"sampling": smp} if smp else {}), "n_train": int(-(-extra[n] // 1000) * 1000),
-                          "n_val": 0, "n_test": 0, "store_tag": STAGEB_TAG}
-    missing = sorted(set(extra) - set(out))
+            if e.get("name") in names and e["name"] not in out:
+                out[e["name"]] = (e, y.get("sampling") or {})
+    missing = sorted(set(names) - set(out))
     assert not missing, f"no generating recipe entry for {missing}"
-    return [out[n] for n in sorted(out)]
+    return out
+
+
+def stageb_entries(extra, sources):
+    """stage B's generation entries: each pool's generating recipe entry (stageb_sources; the recipe's top-level
+    sampling under the entry's own, the load-time default share dropped: the stored pools carry none) as a train-role
+    pool of its extra events (rounded up to 1000) under its own file name (store_tag), no val or test pool. The train
+    role's seed stream is independent of the val and test pools' (mg5_pipeline_final ROLE_SEED_OFFSET)"""
+    out = []
+    for n, (e, top) in sorted(stageb_sources(set(extra), sources).items()):
+        smp = {k: v for k, v in {**top, **(e.get("sampling") or {})}.items() if k not in ("f_default", "default_source")}
+        q = {k: v for k, v in e.items() if k not in ("sampling", "n_train", "n_val", "n_test")}
+        out.append({**q, **({"sampling": smp} if smp else {}), "n_train": int(-(-extra[n] // 1000) * 1000),
+                    "n_val": 0, "n_test": 0, "store_tag": STAGEB_TAG})
+    return out
 
 
 def stageb_recipe(a):
@@ -1323,14 +1326,21 @@ def stageb_recipe(a):
     per = scaling_summary(d["probes"])["per_probe"]
     probes, cands = stageb_need(per, json.load(open(os.path.join(HERE, "data", "mimic_stageb.json"))), a.fmax)
     extra = {p: (f - 1) * d["probes"][p]["n_events"] for p, f in probes.items() if f > 1}
-    extra.update({c: (f - 1) * (5e3 if is_loop(c) else 1e4) for c, f in cands.items() if f > 1})
+    srcs = [os.path.join(ROOT, f) for f in STAGEB_SOURCES]
+    # a candidate's stored validation pool size is its generating entry's own n_val (trees 1e4, one-loop and
+    # loop-induced 5e3), never guessed from its name
+    src = stageb_sources(set(extra) | {c for c, f in cands.items() if f > 1}, srcs)
+    extra.update({c: (f - 1) * int(src[c][0]["n_val"]) for c, f in cands.items() if f > 1})
     # pools whose stored sidecar's recipe id the entry does not reproduce (stageb_check) get no new events: new events
     # of another spec would not share the stored ones' distribution
     ck = os.path.join(HERE, "data", "mimic_stageb_check.json")
     drop = sorted({k.split(":")[0] for k, v in json.load(open(ck)).items() if not v[0]}) if os.path.exists(ck) else []
     extra = {k: v for k, v in extra.items() if k not in drop}
-    ents = stageb_entries(extra, [os.path.join(ROOT, f) for f in STAGEB_SOURCES])
+    ents = stageb_entries(extra, srcs)
     dst = os.path.join(ROOT, "recipes", "mimic_stageb.yaml")
+    # the stored roles' counts, for stageb_check's identity read (the recipe id holds the event count)
+    json.dump({n: [int(src[n][0]["n_val"]), int(src[n][0]["n_test"])] for n in extra},
+              open(os.path.join(HERE, "data", "mimic_stageb_stored.json"), "w"), indent=0, sort_keys=True)
     with open(dst, "w") as fh:
         fh.write(f"# extrap_explain step 8 stage B (D890): mimic_measure.py stageb_recipe --fmax {a.fmax}\n")
         yaml.safe_dump({"processes": ents}, fh, sort_keys=False)
@@ -1339,7 +1349,7 @@ def stageb_recipe(a):
                       "events": sum(e["n_train"] for e in ents), "dropped_by_check": drop, "out": dst}))
 
 
-# stage B's identity check (run on CC): each entry, with its stored roles' counts back (trees 1e4, one-loop 5e3, D102),
+# stage B's identity check (run on CC): each entry, with its stored roles' counts back (data/mimic_stageb_stored.json),
 # must resolve to the stored val/test pool with the sidecar's own recipe id, so the new events share its distribution
 STAGEB_CHECK_SRC = r"""
 import json, os, sys, tempfile, yaml
@@ -1347,9 +1357,9 @@ sys.path.insert(0, os.getcwd())
 from tools.audit_pools import recipe_pools
 import mg5_pipeline_final as mg
 ents = yaml.safe_load(open("recipes/mimic_stageb.yaml"))["processes"]
+stored = json.load(open("analysis/extrap_explain/data/mimic_stageb_stored.json"))
 for e in ents:
-    n = 5000 if e["name"].endswith("_nlo") else 10000
-    e.update(n_train=0, n_val=n, n_test=n)
+    e.update(n_train=0, n_val=stored[e["name"]][0], n_test=stored[e["name"]][1])
     e.pop("store_tag", None)
 f = tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False)
 yaml.safe_dump({"processes": ents}, f); f.close()
