@@ -86890,9 +86890,9 @@ entries:
     decision: D927
   owner:
     agent: a299f1cf4cd1d6179
-    state: working
+    state: stopped
     since: '2026-12-13T15:53:30+00:00'
-    state_at: '2026-12-13T17:32:33.584000+00:00'
+    state_at: '2026-12-13T17:41:38.601000+00:00'
     context: 216651
     context_at: '2026-12-13T17:41:16+00:00'
   findings:
@@ -91444,7 +91444,7 @@ entries:
     agent: ab6ed79b16aa4b5f9
     state: working
     since: '2026-12-13T17:26:12+00:00'
-    state_at: '2026-12-13T17:26:12+00:00'
+    state_at: '2026-12-13T17:42:55.798000+00:00'
     context: 171195
     context_at: '2026-12-13T17:41:40+00:00'
   findings:
@@ -98519,9 +98519,9 @@ entries:
     decision: D917
   owner:
     agent: ab75320d08b87f6ce
-    state: stopped
+    state: working
     since: '2026-12-13T17:17:27+00:00'
-    state_at: '2026-12-13T17:39:25+00:00'
+    state_at: '2026-12-13T17:42:57.211000+00:00'
     context: 148661
     context_at: '2026-12-13T17:43:34+00:00'
   step_waits:
