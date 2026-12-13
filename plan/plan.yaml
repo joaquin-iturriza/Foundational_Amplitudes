@@ -64811,6 +64811,44 @@ entries:
       else holds: same measure, 1.2x precision check (108 Jean Zay tf32off/recorded ratios), reshift reproduced 0.996x on
       lxplus''s ee_bb_nlo trial, scratch control already evaluated, 20/20/9 trials per job at the measured 33-35 trials in
       22-25 min, 1 h limit.'
+  - at: '2026-12-13T21:39:12+00:00'
+    question: 'The held part of the 2026-11-30 12:02 passed design (same question: rung_focus, rung_focus_paper, finale_synth_paper
+      redrawn in median |ln(|M|^2_pred/|M|^2_true)|, D627/D636/D655): the 49 Jean Zay one-loop e+e- -> b bbar best trials
+      (relmeasure_lists/ladder_jeanzay_bbnlo_{0,1,2}.txt: 20+20+9), held until Jean Zay''s pools carried the D111 correction.
+      Jean Zay DATA_DIR ee_bb_nlo_25-1000GeV val/test are CC''s corrected copies (recipe mass_shift none, provenance.unshifted
+      2026-11-29, read today); their Born sidecars were copied from CC today and their identity records match (val True, test
+      True). RESTORE (after review FIX 21:37): 48 of the 49 trial dirs were packed on 2026-12-03 into STORE/runs_archive/tp3_{uu64,r1,r2,r3,r5,r6,r7,r8}fte_ee_bb_nlo.tar;
+      Jean Zay CPU job FA-jeanzay-0ad704d9 (site run --job, this item) extracts only the 48 listed trial dirs with plain tar
+      -xf -C runs (no -m/--touch: original mtimes kept, as experiment._parent_span reads them); each trial dir is self-contained
+      (config.yaml, data_stats.json, models/, 14 inodes, 58 MB for the present finfte d8 trial_0114), so no family-root file
+      is needed. Cost on Jean Zay WORK, read today (lfs quota): 481782 of 500000 inodes, 212.5 GB of 5 TB used; the restore
+      adds ~48 x 14 = ~700 inodes and ~3 GB. The restored dirs stay until the figures are read, then are removed again with
+      tools/delete_debris.py --manifest (the tars keep them). Before the GPU jobs: one restored trial''s models/model_run0_best.pt*
+      mtime read to predate 2026-11-29 (the present finfte trial''s reads 2026-10-06). The 3 GPU jobs go out after the restore
+      (they read its output). Wall target 0.5 h per job, limit 1 h, from this setup''s own Jean Zay jobs (33-35 trials in
+      22-25 min, 2026-11-30).'
+    prior: 'Passed designs 2026-11-30 10:23 and 12:02 and their batches (771 + 123 evaluations read, relmeasure_cells.json);
+      lxplus''s one ee_bb_nlo trial read with the reshift (tp3_finfte_ee_bb_nlo_d6 trial_0026: 0.996x; finding 2026-11-30T10:44).
+      ladder_data_check finding 2026-12-13T21:18 (Jean Zay inventory: 243 pools mass_shift none); this entry''s finding 2026-12-13T21:37
+      (DATA_DIR vs WORK/datasets, Born copy, the archive). Searched results.tex (relmeasure, ee_bb_nlo, reshift), site decisions
+      (D111, D627, D655), relmeasure_lists.'
+    measure: 'As passed: median over test events of |ln(pred/true)| per trial (tools/eval_delta.py, reshift_mass_scheme: the
+      stored shift delta*Born*f added back because each trial ended before 2026-11-29), collect_delta.py -> delta_data/jeanzay_bbnlo.npz,
+      relm_delta.med; rebuilt validation MSE within 1.2x of the recorded one, else listed apart.'
+    check: 'The reshift path reproduced the record on corrected pools: lxplus tp3_finfte_ee_bb_nlo_d6 trial_0026 0.996x; CC
+      tp3_scr_ee_bb_nlo_d6 trial_0030 0.0016041 vs 0.0016040. The 49 cells move the figures: rung_focus_relm''s e+e- -> b
+      bbar (1-loop) panel draws ladder steps 1-8 only at 10^3.5 and the paper figure''s finale at 10^3.5 is missing (captions
+      name them HELD: 48 and 7 cells, 2026-11-30 15:38).'
+    fixed: Trial per cell by cells.py's MSE selection (the lists, unchanged since c1188cb4f); each trial's config, checkpoint,
+      data stats, file mtimes (restored as archived); EMA as validated; no training; fp32 (tf32 off).
+    control: Scratch on e+e- -> b bbar (1-loop) at the same D, already evaluated (CC).
+    seeds: 'None: re-reads of existing trials, one seed each, as the MSE figures; band S(p,k) of relmeasure_cells.json beside.'
+    outcome: 'Yes: each trial''s rebuilt val MSE within 1.2x of its record; the b bbar one-loop cells of rung_focus_relm,
+      rung_focus_paper_relm and finale_synth_paper_relm drawn, figures redrawn and handed back. No: a trial off 1.2x listed
+      apart with its ratio and named on the panel; a trial not restored or a refused reshift (overlap with the correction
+      day) logged and traced before any rerun.'
+    sources: 1.2x <- measured eval reproduction spread (108 Jean Zay tf32off/recorded ratios, passed design); GPU cost 3 jobs
+      x 0.5 h = 1.5 GPU-h <- D926 (stated, not asked)
   targets:
   - batch: relm_cpu_eval
     wall_h: 1.0
