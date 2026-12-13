@@ -84,7 +84,7 @@ def collect(res, reads):
         dall = np.concatenate([ev[c][1] - ev[c][0] for c in CELLS])
         e_d = np.linspace(dall.min(), dall.max(), 61)   # every event of every arm on the axis, none clipped
         lm = np.log10(amp)
-        lall = np.concatenate([lm] + [lm + (ev[c][1] - ev[c][0]) / np.log(10) for c in CELLS])
+        lall = np.concatenate([lm] + [np.log10(amp * np.exp(ev[c][1] - ev[c][0])) for c in CELLS])   # as binned below
         e_l = np.linspace(lall.min(), lall.max(), 41)   # truth and every arm's prediction on the axis, none dropped
         e_s = np.linspace(shat.min(), shat.max(), 41)
         rec = {"probe": p, "pdg": pdg[0].tolist(), "n": n, "incoming_check": {"pT_over_E": pt_in, "imbalance_over_E": bal}, "delta": [], "lm2": [], "shat": []}
