@@ -2258,16 +2258,16 @@ def cmd_handoff(a):
     """The owner's hand-off: what the next owner needs, written before it closes (near CONTEXT_CLOSE)."""
     if not (a.state or "").strip() or not (a.running or "").strip():
         sys.exit("plan: a hand-off needs --state (where the work stands) and --running (what is in flight, or 'none')")
+    # regexes over prose: notes, never refusals (agent_redesign 2026-12-13); the hand-off is written either way
     ready = ready_unsent(a.state)
     if ready and not (a.unsent or "").strip():
-        sys.exit("plan: the hand-off leaves a submission ready and unsent: %s\nSubmit it now and record the runs (plan "
-                 "run), then write the hand-off with them under --running; or, when something outside the turn holds "
-                 "it, say what with --unsent \"<what holds it>\"" % "; ".join(x[:200] for x in ready))
+        judged("the hand-off may leave a submission ready and unsent: %s\nIf so, submit it now and record the runs (plan "
+               "run), or say what holds it with --unsent \"<what holds it>\"" % "; ".join(x[:200] for x in ready))
     bare = uncited(a.state)
     if bare:
-        sys.exit("plan: each claim of --state carries its evidence (D778 (b): the next owner takes the hand-off as fact): "
-                 "a file:line, a `command` whose output shows it, a commit or a run id, or the words 'not checked'. "
-                 "Without one:\n" + "\n".join("  - " + x[:200] for x in bare))
+        judged("each claim of --state should carry its evidence (D778 (b): the next owner takes the hand-off as fact): "
+               "a file:line, a `command` whose output shows it, a commit or a run id, or the words 'not checked'. "
+               "These read as without one:\n" + "\n".join("  - " + x[:200] for x in bare))
     d0, st0 = load()
     left = owner_unmapped(entry(d0, a.id), d0, st0)
     if left:
@@ -2957,8 +2957,11 @@ def _names(w, label):
 def checked_wait(w, t=None, e=None, st=None):
     """A wait whose end wakes someone: it names a run id (RUN_DONE), a date (wait_date), an agent that is working now,
     or, with its entry `e`, a live detached job of the entry (`detach <label>`: DONE/FAIL at its end) or a sweep
-    recorded on it (`plan run --sweep`: the supervisor's sweep RUN_DONE)."""
+    recorded on it (`plan run --sweep`: the supervisor's sweep RUN_DONE), or a hold of Joaquin's in force (D<n>, kind
+    hold: only his word releases it, and his word reaches the main session)."""
     if wait_run_ids(w) or wait_date(w) or any(agent_working(a, t) for a in set(AGENT_ID_RE.findall(str(w)))):
+        return True
+    if any((dd or {}).get("kind") == "hold" and dd.get("in_force") for dd in map(decision, re.findall(r"\bD\d+\b", str(w)))):
         return True
     if e is None:
         return False
@@ -3245,17 +3248,22 @@ def ask_reason(ask):
     return None
 
 
+def judged(msg):
+    """a regex over prose is a judgment: a note on stderr, never a refusal (agent_redesign 2026-12-13)."""
+    print("plan: note: " + msg, file=sys.stderr)
+
+
 def _ask_ok(ask):
-    if len(words(ask)) < 3:
+    if len(words(ask)) < 3:            # the send check finds the ask in a message by these words: a fact it needs
         sys.exit("plan: the question needs at least three words of five letters or more, to be found in a message")
     if ASK_OWN_DEBRIS.search(ask or ""):
-        sys.exit("plan: not asked: deleting our own cheap-to-rebuild debris (a duplicate cache, zz_probe_*) is done and "
+        judged("deleting our own cheap-to-rebuild debris (a duplicate cache, zz_probe_*) is done and "
                  "reported, never put to the user (~/work/CLAUDE.md); delete it with site run and report it")
     if re.search(r"<<|EOF|\n|`[^`]{81,}`", ask or ""):
-        sys.exit("plan: an ask is read by the user on screen: no raw command (<<, EOF, a newline, a backticked span over "
+        judged("an ask is read by the user on screen: no raw command (<<, EOF, a newline, a backticked span over "
                  "80 characters); write the refused call in plain words")
     if not ask_reason(ask):
-        sys.exit("plan: an ask must state first the one reason it is the user's call, as its opening words: "
+        judged("an ask should state first the one reason it is the user's call, as its opening words: "
                  "'Scope: <the scope change>' | 'GPU budget: <N GPU-h> above 30 (any site, D769) with no decision "
                  "covering it' | 'Permission classifier refusal: <what the refused action does, in plain words>' | 'Your hold: "
                  "<his hold and the items it covers>'. Anything else is made, not asked (CLAUDE.md, Talking to me): "
@@ -3384,11 +3392,11 @@ def _prior_ok(prior):
             "searched", "search", "terms", "term", "for", "in", "the", "and", "of", "on", "with", "docs", "results.tex",
             "plan", "show", "site", "decisions")]
         if len(terms) < PRIOR_TERMS:
-            sys.exit("plan: --prior says none found but names no search terms: list what was searched for in "
+            judged("--prior says none found but names no search terms: list what was searched for in "
                      "docs/results.tex, plan show and site decisions (process, arm, data, quantity names), at least "
                      "%d terms" % PRIOR_TERMS)
     elif len(prior) < PRIOR_MIN:
-        sys.exit("plan: --prior must name the prior work found on this question (searched in docs/results.tex, plan "
+        judged("--prior must name the prior work found on this question (searched in docs/results.tex, plan "
                  "show, site decisions), each with its result and how this design differs, or \"none found\" with the "
                  "search terms; at least %d characters" % PRIOR_MIN)
 
@@ -4047,12 +4055,12 @@ NO_DECISION = re.compile(r"\bno decision\b", re.I)
 def ask_prior_problem(ask, prior):
     """Why --prior does not carry the decisions and earlier results on the question ('' when it does)."""
     prior = prior or ""
-    if not EARLIER_RESULT.search(prior):
-        return ("--prior names no earlier result: a docs/results.tex label (sec:/par:/fig:), 'finding YYYY-MM-DD' of a "
-                "plan finding, or 'no earlier result' with what was searched")
+    if not EARLIER_RESULT.search(prior):      # regexes over prose: notes (agent_redesign 2026-12-13)
+        judged("--prior names no earlier result: a docs/results.tex label (sec:/par:/fig:), 'finding YYYY-MM-DD' of a "
+               "plan finding, or 'no earlier result' with what was searched")
     named = sorted(set(re.findall(r"\bD\d{1,4}\b", ask + " " + prior)), key=lambda x: int(x[1:]))
     if not named and not NO_DECISION.search(prior):
-        return "--prior names no decision of his on it: each as D<n> with his words quoted, or 'no decision' with what was searched"
+        judged("--prior names no decision of his on it: each as D<n> with his words quoted, or 'no decision' with what was searched")
     quotes = [S()._norm(m.group(1) or m.group(2)) for m in QUOTE_RE.finditer(prior)]
     for did in named:
         dd = decision(did)
@@ -4505,7 +4513,7 @@ def cmd_wait(a):
         if a.n not in blocked_steps(e) and not checked_wait(a.on, e=e, st=st):
             # 2026-12-13: a warning here let kit_twoloop_data and catalog_case wait for days on texts nothing ended
             sys.exit("plan: %s step %d waits on %r, whose end wakes no one: it names no run id, no date, no working agent, "
-                     "no live `detach <label>` of %s and no sweep recorded on it. Name the run ids (a CPU job: `site run "
+                     "no live `detach <label>` of %s, no sweep recorded on it and no hold of Joaquin's in force. Name the run ids (a CPU job: `site run "
                      "--job --item %s` registers one and prints its id), a date YYYY-MM-DD with the condition, a working "
                      "agent's id, or run the poll under tools/detach.py --entry %s and name its label"
                      % (a.id, a.n, a.on[:80], a.id, a.id, a.id))

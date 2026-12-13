@@ -65,6 +65,13 @@ def test_case2_undated_wait(tmp_path):
     assert r.returncode != 0 and "wakes no one" in r.stderr, r.stdout + r.stderr
     r = _plan(env, "wait", "catalog_coverage", "11", "--on", "2026-12-14: site pick allots ccin2p3")
     assert r.returncode == 0, r.stderr                        # a leading date is a date wait: it comes due
+    c = sqlite3.connect(env["PLAN_RUNS_DB"])
+    c.execute("insert into decisions (id, project, kind, quote, said_at, covers, recorded, in_force) values ('D9', 'FA', "
+              "'hold', 'the cold read agent stays held', '2026-11-04T18:44:00+00:00', 'catalog_coverage', 1, 1)")
+    c.commit()
+    assert _plan(env, "wait", "catalog_coverage", "14", "--on", "held under D9").returncode == 0   # his hold: his word ends it
+    c.execute("update decisions set in_force=0 where id='D9'"); c.commit()
+    assert _plan(env, "wait", "catalog_coverage", "14", "--on", "held under D9").returncode != 0
 
 
 def test_healthy_run_wait(tmp_path):
