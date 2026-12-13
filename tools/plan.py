@@ -491,6 +491,15 @@ def overlap(ask, text):
     return bool(w) and len(w & words(text)) >= 0.6 * len(w)
 
 
+def repeat_ask(old, new):
+    """New repeats old: one-way overlap when the two have similar length, both ways when one is under half the other
+    (a short old ask must not block a long different one)."""
+    a, b = len(words(old)), len(words(new))
+    if min(a, b) < 0.5 * max(a, b):
+        return overlap(old, new) and overlap(new, old)
+    return overlap(old, new) or overlap(new, old)
+
+
 ASK_STOP = {"the", "and", "for", "that", "this", "with", "from", "are", "was", "has", "have", "not", "but", "you",
             "your", "can", "will", "should", "would", "could", "does", "which", "what", "when", "then", "than", "its",
             "into", "over", "any", "all", "one", "per", "via", "also", "may", "use", "run", "need", "want", "ask"}
@@ -4076,7 +4085,7 @@ def cmd_ask(a):
         held_entry = e.get("status") == "held"     # a held entry stays held; the question is recorded on it
         if held_entry and a.holds_all is not None:
             sys.exit("plan: %s is held; a question on it names what it blocks (--blocks), not --holds-all" % a.id)
-        again = [(o, x) for o, x in answered_asks(d) if o["id"] == a.id and (overlap(x["ask"], a.ask) or overlap(a.ask, x["ask"]))
+        again = [(o, x) for o, x in answered_asks(d) if o["id"] == a.id and repeat_ask(x["ask"], a.ask)
                  and not part_reask(x["ask"], a.ask) and not other_budget(x["ask"], a.ask) and not cost_vs_scope(x["ask"], a.ask)
                  and not other_range(x["ask"], a.ask)]
         if again:
