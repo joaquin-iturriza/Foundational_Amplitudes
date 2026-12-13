@@ -64665,7 +64665,9 @@ entries:
     units: null
     start: '2026-11-30T13:20:54+00:00'
     at: '2026-11-30T13:20:54+00:00'
-  step_waits: {}
+  step_waits:
+    '4': '2026-12-14: ladder_data_check''s D111 correction batch of the Jean Zay one-loop pools (ee_bb_nlo_25-1000GeV val/test),
+      started by its new owner after inventory FA-jeanzay-1e93ef9a; re-point at that batch''s run ids when they exist'
   handoff:
     state: '2026-11-30 15:10. All evaluable 8k-addendum cells are in: CC CPU job 17/17 (the finale u ubar -> g g 10^3.5 trial
       first failed because its checkpoint .pt.gz was missing from the CC copy; re-copied from lxplus, re-evaluated) -> delta_data/ccin2p3_8kd7.npz;
@@ -64767,7 +64769,8 @@ entries:
       if:
       - 'pools corrected: submit, read with the reshift as on lxplus'
       - 'correction not done: these cells stay absent from the figures, named in the caption'
-  step_waits_at: {}
+  step_waits_at:
+    '4': '2026-12-13T21:10:42+00:00'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
