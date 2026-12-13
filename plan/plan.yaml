@@ -63338,9 +63338,7 @@ entries:
     - parallelized; the ee->dd vs ee->bb distributions check)
   decisions:
   - D622
-  next:
-    3: '2 inventory: a CPU job lists every stored one-loop pool on each site whose entry stored_shift_mass gives m>0 (hand-written
-      7, catalog_v4 159; DATA_DIR and the train cache), with rows, Born sidecar present and matching, alphas_prefactor'
+  next: null
   done_when: null
   notes_ref: null
   match: ladcheck_*
@@ -63757,14 +63755,7 @@ entries:
     units: null
     start: '2026-11-30T00:40:50+00:00'
     at: '2026-11-30T00:40:50+00:00'
-  step_waits:
-    '3': FA-jeanzay-1e93ef9a
-  step_why:
-    3:
-      feeds: which pools need a Born re-evaluation before they can be corrected
-      if:
-      - 'every pool has a matching sidecar: correct all from sidecars'
-      - 'some lack one: MadLoop re-evaluation (born_of_pool) writes it, CPU jobs laid out by site pick'
+  step_waits: {}
   findings:
   - at: '2026-11-28T23:24:30+00:00'
     text: '2026-11-29: D111 switch (scheme_shift_mass 0 + recipe key mass_shift=none, a new recipe_id for the 217 shifted
