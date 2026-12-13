@@ -126,6 +126,15 @@ def test_null_copy():
     assert M.null_copy(0.3, [0.1, float("inf")], 0.05) is True and M.null_copy(0.12, [0.1], 0.05) is False
 
 
+def test_stageb_need():
+    """stage B keeps the probes within the factor cap and sizes each candidate at its largest probe's factor"""
+    from analysis.extrap_explain.mimic_measure import stageb_need
+    per = {"a": {"n_need": 9000, "n1": 4500}, "b": {"n_need": float("inf"), "n1": 4500},
+           "c": {"n_need": 90000, "n1": 4500}, "d": {"n_need": 18000, "n1": 4500}}
+    probes, cands = stageb_need(per, {"a": ["x", "y"], "d": ["y"]}, 5)
+    assert probes == {"a": 2.0, "d": 4.0} and cands == {"x": 2.0, "y": 4.0}
+
+
 if __name__ == "__main__":
     import tempfile, pathlib
     test_scaling_fit()
@@ -133,6 +142,7 @@ if __name__ == "__main__":
     test_near_set()
     test_chance_overlap()
     test_null_copy()
+    test_stageb_need()
     for rw in (True, False):
         test_compute_runs(pathlib.Path(tempfile.mkdtemp()), rw)
     print("ok")

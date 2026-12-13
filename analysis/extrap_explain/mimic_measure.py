@@ -1229,6 +1229,58 @@ def sets_spec(S):
     return dict(sp, records=recs, out="analysis/extrap_explain/figs/mimic_share_sets")
 
 
+# step 8 stage B (D890, Joaquin "go ahead" 2026-12-08: more events for a subset of held-out processes): which pools
+# need how many events. The truth's ten closest candidates per probe are read on CC from compute's stored D2 lists
+STAGEB_SRC = r"""
+import json, os, sys
+import numpy as np
+out = {}
+for g in sys.argv[1:]:
+    d = json.load(open(os.path.join(os.environ["SCRATCH"], f"mimic_measure_rw_{g}.json")))
+    names = d["candidate_names"]["all"]
+    for k, v in d["probes"].items():
+        if "true" in v:
+            D = np.asarray(v["true"], float)
+            out[k] = [names[i] for i in np.argsort(D)[:10] if np.isfinite(D[i])]
+print("MIMICSTAGEB " + json.dumps(out))
+"""
+
+
+def stageb_need(per_probe, top10, fmax):
+    """the probes whose spread falls below their gap within fmax times their events (N_need / N1 <= fmax) and the
+    pools that needs: each such probe's pool and each of its truth's ten closest candidates' validation pools at that
+    factor (stage A subsampled both sides by the same F); a candidate shared by several probes takes the largest"""
+    probes = {p: f["n_need"] / f["n1"] for p, f in per_probe.items() if np.isfinite(f["n_need"])
+              and f["n_need"] / f["n1"] <= fmax}
+    cands = {}
+    for p, fac in probes.items():
+        for c in top10.get(p, []):
+            cands[c] = max(cands.get(c, 1.0), fac)
+    return probes, cands
+
+
+def stageb(a):
+    """stage B's sizing: data/mimic_stageb.json (the CC read, a CPU job: call again once ended), then per factor cap the
+    probes kept and the extra events: a probe's pool grows from its events to factor x them, a candidate's
+    validation pool likewise"""
+    from analysis.common.readers import site_python
+    dst = os.path.join(HERE, "data", "mimic_stageb.json")
+    if not os.path.exists(dst) or a.refetch:
+        json.dump(site_python(STAGEB_SRC, list(GROUP_LABEL), "MIMICSTAGEB", job=True), open(dst, "w"))
+    top10 = json.load(open(dst))
+    d = json.load(open(os.path.join(HERE, "data", "mimic_scaling.json")))
+    per = scaling_summary(d["probes"])["per_probe"]
+    out = {"n_probes_stage_a": len(per), "n_top10_read": sum(p in top10 for p in per)}
+    for fmax in (2, 5, 10):
+        probes, cands = stageb_need(per, top10, fmax)
+        pev = sum((fac - 1) * d["probes"][p]["n_events"] for p, fac in probes.items())
+        out[f"fmax{fmax}"] = {"n_probes": len(probes), "n_candidates": len(cands),
+                              "probe_extra_events": float(pev),
+                              "candidate_extra_events": float(sum((fac - 1) * 1e4 for fac in cands.values())),
+                              "by_prefix": {k: sum(p.split("_")[0] == k for p in probes) for k in ("v4", "dc", "hd")}}
+    print(json.dumps(out))
+
+
 def fetch(a):
     """the six groups' results from CC's $SCRATCH (a CPU job: call again once it has ended) -> data/mimic_measure_<G>.json"""
     from analysis.common.readers import site_python
@@ -1312,7 +1364,7 @@ def selftest():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=("compute", "fetch", "draw", "examples", "selftest", "scaling", "anatomy",
-                                         "scaling_read", "sets"))
+                                         "scaling_read", "sets", "stageb"))
     ap.add_argument("--group", choices=list(GROUP_LABEL))
     ap.add_argument("--reads", action="append", default=[])
     ap.add_argument("--probes", nargs="*", default=None, help="only these probes of the group (a timing run)")
@@ -1321,10 +1373,10 @@ if __name__ == "__main__":
     ap.add_argument("--part", type=int, default=0)
     ap.add_argument("--parts", type=int, default=1)
     ap.add_argument("--tag", default="", help="fetch/draw: the result set, '' (step 3, plain) or '_rw' (reweighted)")
-    ap.add_argument("--refetch", action="store_true", help="scaling_read: fetch the parts again")
+    ap.add_argument("--refetch", action="store_true", help="scaling_read, stageb: fetch again")
     ap.add_argument("--plain", dest="reweight", action="store_false",
                     help="compute: candidates' plain bin means (step 3 as run at 929f7af7f), not read at the probe's x")
     ap.add_argument("--nbin", type=int, default=NBIN, help="equal-population bins per observable (step 7)")
     a = ap.parse_args()
     NBIN = a.nbin
-    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "sets": sets_read, "selftest": lambda a: selftest()}[a.mode](a)
+    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "sets": sets_read, "stageb": stageb, "selftest": lambda a: selftest()}[a.mode](a)
