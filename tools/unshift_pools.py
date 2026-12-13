@@ -81,26 +81,32 @@ def inventory():
             rows.append({"pool": pool, "process": r["process"], "virt_base": ent[r["process"]][0],
                          "m": ent[r["process"]][1], "rows": n, "role": r.get("role"),
                          "prefactor": bool(r.get("alphas_prefactor")), "alphas_mz": float(r.get("alphas_mz", 0.118)),
-                         "derived": bool(r.get("derived_from")), "corrected": r.get("mass_shift") == "none",
+                         "derived": bool(r.get("derived_from")), "recipe_id": r.get("recipe_id"), "corrected": r.get("mass_shift") == "none",
                          "sidecar": _sidecar_ok(pool), "bytes": os.path.getsize(pool)})
     return rows
 
 
-def caches():
-    """Each memmap cache (\$SCRATCH/amp_mmap_cache/<key>, data_mmap's key_doc.json) holding a process whose pools stored
-    the shift: its key, the shifted processes in it, its size in GiB. Its key is the pools' content identities, so after
-    the correction no run opens it again: a run on those pools needs a new prebuild."""
+def caches(rows):
+    """Each memmap cache (\$SCRATCH/amp_mmap_cache/<key>, data_mmap's key_doc.json) built on a shifted pool: its key, the
+    shifted-entry processes whose key_doc identity carries a recipe id no corrected pool here has (`shifted`), how many
+    such processes' identities do carry a corrected id (`n_corrected`), its size in GiB. A key built on the corrected
+    pools (a later prebuild, or Jean Zay's copies) is not listed: mmap_shifted (tools/delete_debris.py) deletes what is."""
     ent, out = _shifted_entries(), []
+    ok = {r["recipe_id"] for r in rows if r["corrected"]}
     for kd in glob.glob(os.path.join(os.environ.get("SCRATCH", ""), "amp_mmap_cache", "*", "key_doc.json")):
         try:
-            names = json.load(open(kd)).get("names", [])
+            doc = json.load(open(kd))
         except (OSError, ValueError):
             continue
-        hit = sorted(set(names) & set(ent))
+        names = doc.get("names", [])
+        ids = {n: [(doc.get("pools", {}).get(r) or [None] * len(names))[i] for r in doc.get("roles", [])]
+               for i, n in enumerate(names) if n in ent}
+        hit = sorted(n for n, v in ids.items() if any(not x or x[0] not in ok for x in v))
         if hit:
             d = os.path.dirname(kd)
             gib = sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(d) for f in fs) / 2 ** 30
-            out.append({"key": os.path.basename(d), "shifted": hit, "n_names": len(names), "gib": round(gib, 2)})
+            out.append({"key": os.path.basename(d), "shifted": hit, "n_corrected": len(ids) - len(hit),
+                        "n_names": len(names), "gib": round(gib, 2)})
     return out
 
 
@@ -340,7 +346,8 @@ if __name__ == "__main__":
     r.add_argument("--workers", type=int, default=int(os.environ.get("SLURM_CPUS_PER_TASK", "4")))
     A = ap.parse_args()
     if A.cmd == "inventory":
-        doc = {"pools": inventory(), "caches": caches(), "readers": readers()}
+        rows = inventory()
+        doc = {"pools": rows, "caches": caches(rows), "readers": readers()}
         out = os.path.join(os.environ["SCRATCH"], "zz_unshift", "inventory.json")
         os.makedirs(os.path.dirname(out), exist_ok=True)
         json.dump(doc, open(out, "w"), indent=1)
