@@ -16579,7 +16579,8 @@ entries:
     '30': '2026-12-14: re-read parts 1-4 against the D778 a-e build (finding 2026-12-04T11:59) and part 3''s check (2026-12-03T00:12);
       close or name what is left'
     '35': '2026-12-14: its 2026-12-10 re-measure date has come; run token_share.py --refusals on 2026-12-04..12-11'
-    '38': a1515552db10fd724
+    '38': '2026-12-14: re-check against the owed-figure gate (stop_conditions.py --owed) whether these figures were sent;
+      the cold read a1515552db10fd724 handed back 2026-12-04T15:15'
     '39': a55411519380bbcc7
     '40': FA-ccin2p3-c6f9a513
   owner:
@@ -18329,7 +18330,7 @@ entries:
   step_waits_at:
     '36': '2026-12-04T10:25:38+00:00'
     '37': '2026-12-04T14:25:13+00:00'
-    '38': '2026-12-04T15:15:27+00:00'
+    '38': '2026-12-13T18:29:48+00:00'
     '39': '2026-12-04T15:18:24+00:00'
     '40': '2026-12-13T18:28:30+00:00'
     '11': '2026-12-13T18:29:05+00:00'
