@@ -63345,7 +63345,8 @@ entries:
   decisions:
   - D622
   next: null
-  done_when: null
+  done_when: python3 analysis/transfer/unshift_status.py | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["jz"]["uncorrected"]==0
+    and d["cc"]["check_neg"]>0' && grep -q 'The correction on every site' docs/results.tex
   notes_ref: par:ladder_data_check
   match: ladcheck_*
   evidence:
@@ -64081,6 +64082,7 @@ entries:
       checked_at: '2026-12-13T21:19:26+00:00'
     checked_by: a98c980f21f09c347
     checked_at: '2026-12-13T21:19:26+00:00'
+  checked_before: '481813702'
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
