@@ -98287,9 +98287,7 @@ entries:
   - D857
   - D888
   - D917
-  next:
-    7: Merge branch sentclaim (46aa60361, stop_conditions.sent_claims, D857 part 3) into trunk on the repo-reviewer's pass,
-      commit the sec:guardrails write-up, then plan done
+  next: null
   done_when: null
   notes_ref: null
   match: zz_guard_*
@@ -98524,8 +98522,7 @@ entries:
     state_at: '2026-12-13T17:45:35+00:00'
     context: 148661
     context_at: '2026-12-13T17:43:34+00:00'
-  step_waits:
-    '7': repo-reviewer a1a26f5680dbe24a5 recording the pass of sentclaim tip 2b6e4195b
+  step_waits: {}
   handoff:
     state: '2026-12-04 ~01:10 UTC (owner a712ae2f81c46383e, closed at the context limit). Merged and live: relay_check.py
       (Stop, main session, run from notchecked_check''s registered entry; e84d366bc, reworked since by others, 64b64e951 etc.;
@@ -98647,12 +98644,6 @@ entries:
       checked_at: '2026-12-13T17:30:37+00:00'
     checked_by: a2a3962e41b325e01
     checked_at: '2026-12-13T17:30:37+00:00'
-  step_why:
-    7:
-      feeds: 'D857 part 3: an agent''s claim of what Joaquin received is checked against the send record before it is relayed'
-      if:
-      - 'reviewer PASS: merge, commit the write-up, plan done'
-      - 'reviewer BLOCK: fix on the branch, continue the same reviewer with the fix commit'
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
