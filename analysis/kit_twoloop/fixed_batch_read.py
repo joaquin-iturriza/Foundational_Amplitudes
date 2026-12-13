@@ -189,7 +189,8 @@ def seedbars(key):
                       "marker": "o", "open": True, "line": ":", "key": True}
     spec = {"kind": "panels", "room": True, "out": os.path.join(FIG, f"seedbars_{key}"), "records": recs,
             "xscale": "log", "yscale": "log", "xlabel": r"$D_{\rm train}$", "arms": arms, "ncols": 2, "sharey": False,
-            "panels": [{"label": lab, "ylabel": s.YLAB[key]} for _, lab in s.PROC], "legend_panel": 0,
+            "panels": [{"label": lab, "ylabel": s.YLAB[key]} for _, lab in s.PROC],
+            "legend_panel": 3 if key == "med_abs_ln" else 0, "legend_pt": "min",   # the panel whose upper right is free of points (no empty decade grown for it)
             "legend": "upper right", "panel_loc": "lower left"}
     os.makedirs(FIG, exist_ok=True)
     meas = "Median of |ln(|M|^2_pred/|M|^2_true)|" if key == "med_abs_ln" else "MSE(ln|M|^2)"
