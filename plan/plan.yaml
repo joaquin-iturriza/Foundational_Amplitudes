@@ -41126,8 +41126,7 @@ entries:
     start: '2026-11-10T08:56:26+00:00'
     at: '2026-11-10T08:56:26+00:00'
   step_waits:
-    '1': 'a reviewer: repo-reviewer abd295aba46b735ea (BLOCK on kit_benchmark''s job_kit.sh parent-checkpoint pick and data_saving
-      plot_calibration.py; virtual_over_born''s code clean, nit fixed @df68313f); close after its re-check passes'
+    '1': af3a4d7ffee09e755 (notes-editor re-check of ca7709860 + 5f10cd0f4); then plan done virtual_over_born --writeup 5f10cd0f4
   handoff:
     state: 'Cause settled and written up (results.tex par:vob_june @c16ed102; analysis/virtual_over_born/june_targets.py @d9b38f1c):
       the June V/B ''failure'' was read in standardized units. ee->uu V/B is the constant C_F(pi^2-8) (rel std 5e-13), standardized
@@ -41156,6 +41155,8 @@ entries:
       tests/test_target_over_born.py, analysis/virtual_over_born/june_targets.py, docs/results.tex par:vob_june
     written: '2026-11-10T03:45:01+00:00'
   checked_before: 2f5cc25a~1
+  step_waits_at:
+    '1': '2026-12-13T18:35:50+00:00'
 - id: draft_rewrite
   title: rewrite of the paper draft around the new story
   question: 'Rewrite the draft (the 2026-11-10 zip) into the story of D365/D354: pretraining works (data saved at 1e-4), the
