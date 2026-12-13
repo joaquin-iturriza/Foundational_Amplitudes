@@ -97158,6 +97158,9 @@ entries:
       pretraining) and D687 (''1. yes, center the window and keep search 2. yes'') were carried into sweep/lr_law.py (lr window
       [c/3, 3c], tests/test_lr_law.py) and fa-canonical-setup; dropped. Jean Zay scan job 1494843''s result was discarded
       unread after 24 h (CCJ_STALE); resubmitted as job 1819386.'
+    deferred:
+      why: 'bookkeeping: his D686/D687 answers already carried into lr_law.py; no new result'
+      at: '2026-12-13T17:06:12+00:00'
   step_why:
     4:
       feeds: 'D658: the defaults Joaquin and we agree on'
