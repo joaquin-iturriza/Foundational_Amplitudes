@@ -63341,9 +63341,6 @@ entries:
   next:
     3: '2 inventory: a CPU job lists every stored one-loop pool on each site whose entry stored_shift_mass gives m>0 (hand-written
       7, catalog_v4 159; DATA_DIR and the train cache), with rows, Born sidecar present and matching, alphas_prefactor'
-    4: '3 correction: each shifted pool rewritten as stored - delta*Born (times alpha_s/2pi where the pool carries the prefactor),
-      originals kept beside with a manifest until a reproduction check passes (re-evaluation of a sample with the fixed evaluator
-      equals the corrected column to 1e-6)'
   done_when: null
   notes_ref: null
   match: ladcheck_*
@@ -63761,7 +63758,6 @@ entries:
     start: '2026-11-30T00:40:50+00:00'
     at: '2026-11-30T00:40:50+00:00'
   step_waits:
-    '4': FA-jeanzay-1e93ef9a
     '3': FA-jeanzay-1e93ef9a
   step_why:
     3:
@@ -63769,11 +63765,6 @@ entries:
       if:
       - 'every pool has a matching sidecar: correct all from sidecars'
       - 'some lack one: MadLoop re-evaluation (born_of_pool) writes it, CPU jobs laid out by site pick'
-    4:
-      feeds: every stored one-loop pool holds MadLoop's own finite part
-      if:
-      - 'all pass: originals deleted with manifest'
-      - 'a pool fails: kept original, traced'
   findings:
   - at: '2026-11-28T23:24:30+00:00'
     text: '2026-11-29: D111 switch (scheme_shift_mass 0 + recipe key mass_shift=none, a new recipe_id for the 217 shifted
