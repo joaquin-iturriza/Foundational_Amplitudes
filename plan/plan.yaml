@@ -63994,6 +63994,7 @@ entries:
         for m in cfg["m_finals"] if m and m > 0), 0.0)'
       at: '2026-12-13T21:18:22+00:00'
       by: adb7fb57c41a3cbdb
+      checked_at: '2026-12-13T21:19:26+00:00'
     - text: delta x Born x f = C_F (3 ln(s/m^2) + 5) x Born x the alpha_s factor, s from the incoming pair of each row
       src: tools/unshift_pools.py:168-173
       cited: 'def shift_term(d, born, m, pre, amz): """delta x Born x f per row of a pool: what the shifted pools stored on
@@ -64002,6 +64003,7 @@ entries:
         / m ** 2) + 5.0) * born * _factor(np.sqrt(s), pre, amz)'
       at: '2026-12-13T21:18:22+00:00'
       by: adb7fb57c41a3cbdb
+      checked_at: '2026-12-13T21:19:26+00:00'
     - text: Inventory (UNSHIFT_MODE=inventory) lists every pool under DATA_DIR and the train cache whose recipe.json names
         a shifted entry; corrected means recipe.json mass_shift == none; sidecar means a Born sidecar whose pool_identity
         equals the pool's
@@ -64018,11 +64020,13 @@ entries:
         "sidecar": _sidecar_ok(pool), "bytes": os.path.getsize(pool)}) return rows'
       at: '2026-12-13T21:18:22+00:00'
       by: adb7fb57c41a3cbdb
+      checked_at: '2026-12-13T21:19:26+00:00'
     - text: run mode corrects only the inventory's pools with corrected false
       src: tools/unshift_pools.py:291
       cited: todo = [e for e in inventory() if not e["corrected"] and (not only or fnmatch.fnmatch(e["process"], only))]
       at: '2026-12-13T21:18:22+00:00'
       by: adb7fb57c41a3cbdb
+      checked_at: '2026-12-13T21:19:26+00:00'
     - text: correct() writes mass_shift none, the new recipe_id and the Born identity only after the 200-row MadLoop re-evaluation
         check passes (no unusable row, none above 1e-6); else the stored pool is put back
       src: tools/unshift_pools.py:236-252
@@ -64037,6 +64041,7 @@ entries:
         back in place'
       at: '2026-12-13T21:18:22+00:00'
       by: adb7fb57c41a3cbdb
+      checked_at: '2026-12-13T21:19:26+00:00'
     - text: The fixed generator writes mass_shift none on every new pool of a shifted entry (virt_generator 2)
       src: mg5_pipeline_final.py:5077-5082
       cited: 'recipe["virt_generator"] = 2 # D111 on every pool: an entry whose older pools stored (c0 + delta) x Born now
@@ -64045,6 +64050,7 @@ entries:
         VIRT_PROCESSES and stored_shift_mass(VIRT_PROCESSES[cfg["virt_base"]]) > 0: recipe["mass_shift"] = "none"'
       at: '2026-12-13T21:18:22+00:00'
       by: adb7fb57c41a3cbdb
+      checked_at: '2026-12-13T21:19:26+00:00'
     - text: caches() flags every amp_mmap_cache key whose key_doc names a shifted entry, whatever the pools' state; the key_doc
         holds each pool's identity, recipe_id first
       src: tools/unshift_pools.py:89-104
@@ -64058,6 +64064,7 @@ entries:
         2)}) return out'
       at: '2026-12-13T21:18:22+00:00'
       by: adb7fb57c41a3cbdb
+      checked_at: '2026-12-13T21:19:26+00:00'
     - text: 'data_mmap''s key_doc: format, roles, names, per role each pool''s pool_identity ([recipe_id, size, sha256 of
         the first and last 64 KiB]; a pool composed at load uses its stub''s identity) and alpha_s identity, particle_order'
       src: data_mmap.py:437-447
@@ -64068,6 +64075,7 @@ entries:
         # particle_order=shuffle draws the slot order from data.seed (a data choice, not the run''s seed)'
       at: '2026-12-13T21:19:20+00:00'
       by: adb7fb57c41a3cbdb
+      checked_at: '2026-12-13T21:19:26+00:00'
     - text: 'Job modes of scripts/job_unshift_pools.sh: inventory, trace, revert-failed, rebuild (prebuild_recipes --rebuild
         then write_own_alphas), run'
       src: scripts/job_unshift_pools.sh:12-29
@@ -64087,6 +64095,9 @@ entries:
         exit 2 ;;'
       at: '2026-12-13T21:18:22+00:00'
       by: adb7fb57c41a3cbdb
+      checked_at: '2026-12-13T21:19:26+00:00'
+    checked_by: a98c980f21f09c347
+    checked_at: '2026-12-13T21:19:26+00:00'
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
