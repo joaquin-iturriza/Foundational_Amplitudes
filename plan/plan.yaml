@@ -46330,17 +46330,20 @@ entries:
         "twin" else: mu_c = sd_c = None; kind = "per_process"'
       at: '2026-12-13T17:09:50+00:00'
       by: aedbe71b204f0be5f
-    - text: 'Per set and arm: median MSE over processes, median after the affine map (q_aff), and catalog_v4 over each other
-        arm split all / no_b / b'
-      src: analysis/catalog_daniel/dan_per_process.py:103-116
-      cited: 'out = {"arms": [a[0] for a in arms], "sets": {}} new = arms[-1][1] for ax, (g, lab, keep, order) in zip(axs,
-        sets): names = sorted((n for n in draft[g] if keep(n)), key=order) x = np.arange(1, len(names) + 1) rec = {"processes":
-        names, "with_b": [n for n in names if has_b(n)], "mse": {}, "median": {}, "median_affine": {}, "unscored": {}, "new_over_arm_log10":
-        {}, "median_medabs": {}}   # per arm with events (not Suprio''s: per-process MSE only), median over processes for
-        k, (a, m, mk, c) in zip(KEYS, arms): y = np.array([m.get(n, np.nan) for n in names]) rec["mse"][a] = [None if not
-        np.isfinite(v) else v for v in y] rec["unscored"][a] = [n for n, v in zip(names, y) if not np.isfinite(v)] rec["median"][a]
-        = float(np.median(y[np.isfinite(y)])) if np.isfinite(y).any() else None if a in aff:'
-      at: '2026-12-13T17:09:50+00:00'
+    - text: 'Per set and arm: median MSE over processes, median after the affine map (q_aff), median of the per-process median
+        |q - t| (arms with events), and catalog_v4 over each other arm split all / no_b / b'
+      src: analysis/catalog_daniel/dan_per_process.py:108-127
+      cited: 'rec = {"processes": names, "with_b": [n for n in names if has_b(n)], "mse": {}, "median": {}, "median_affine":
+        {}, "unscored": {}, "new_over_arm_log10": {}, "median_medabs": {}}   # per arm with events (not Suprio''s: per-process
+        MSE only), median over processes for k, (a, m, mk, c) in zip(KEYS, arms): y = np.array([m.get(n, np.nan) for n in
+        names]) rec["mse"][a] = [None if not np.isfinite(v) else v for v in y] rec["unscored"][a] = [n for n, v in zip(names,
+        y) if not np.isfinite(v)] rec["median"][a] = float(np.median(y[np.isfinite(y)])) if np.isfinite(y).any() else None
+        if a in aff: ya = np.array([aff[a].get(n, np.nan) for n in names]) rec["median_affine"][a] = float(np.median(ya[np.isfinite(ya)]))
+        if np.isfinite(ya).any() else None if a in packs: ma = medabs(packs[a]) v = [ma[n] for n in names if n in ma and np.isfinite(ma[n])]
+        rec["median_medabs"][a] = float(np.median(v)) if v else None if a != NEW: for sub, sel in (("all", lambda n: True),
+        ("no_b", lambda n: not has_b(n)), ("b", has_b)): ns = [n for n in names if sel(n) and n in m and n in new] rec["new_over_arm_log10"].setdefault(a,
+        {})[sub] = boot_median_log_ratio( [new[n] for n in ns], [m[n] for n in ns])'
+      at: '2026-12-13T17:12:01+00:00'
       by: aedbe71b204f0be5f
     - text: Overlap sets read from data/v4_heldout_overlap.json
       src: analysis/catalog_daniel/dan_per_process.py:84
