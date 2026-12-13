@@ -35,4 +35,4 @@ cd "$PROJECT_DIR"
 
 (SLURM runs a copy of the script from its spool, so `$0` cannot locate the checkout; `site submit` exports
 `CCORCH_SITE` and `CCORCH_PROJECT_DIR`.)
-- When `site sync` or `site submit` refuses for uncommitted changes, clear it, in that turn: commit your own files; for other agents' uncommitted files, pass `--allow-dirty`; never stash them; never end a turn with a step waiting on a blocker that no event will clear.
+- `site sync`/`site submit` ship only committed `trunk`: commit your own files first; other agents' uncommitted files are noted, never refused; never stash them.

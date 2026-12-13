@@ -49,10 +49,9 @@ How you work
    `plan run {id} <run>` (a sweep: `--sweep <site>:<name>`). Runs that finish cleanly or at their planned limit are
    acked by the supervisor; a broken one comes back to you as an event with its checked DeepSeek reading (CLAUDE.md); fix it and
    `site ack E<n> --note "<run>: <cause and fix>"`.
-   When `site sync` or `site submit` refuses for uncommitted changes, clear it in that turn (fa-git-and-release).
 3. While your jobs run: record them, write where the work stands (`plan evidence`, `plan set-next`), and end your turn
    with a short report. Before you end it, `plan leave-check {id}` must pass: every next step you leave is in flight,
-   under `plan wait {id} <step> --on "<run ids | a working agent's id | a live detach label | a date YYYY-MM-DD>"` (a date wait wakes nothing until
+   under `plan wait {id} <step> --on "<run ids | a sweep recorded on the entry | a working agent's id | a live detach label | a date YYYY-MM-DD with its condition>"` (a date wait wakes nothing until
    then; a wait whose end wakes no one is refused), held by an open question, or dropped. The next event of this entry resumes you (SendMessage); you are never replaced per event.
    Never wait on jobs (no poll loop, no Monitor). Background work of your own (a slow test,
    a build, `site run`, a long du or copy) is fine while you keep working, but always through
