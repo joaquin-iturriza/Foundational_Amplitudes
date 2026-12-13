@@ -1180,11 +1180,37 @@ def sets_read(a):
                 "rep_true_in": sum(r["rep_true_in"] is True for r in R),
                 "rep_pred_in": sum(r["rep_pred_in"] is True for r in R)} for g, R in rows.items()}
     print(json.dumps(out, indent=1))
-    sp = sets_spec(S)
-    spp = os.path.join(HERE, "figs", "mimic_share_sets.spec.json")
-    json.dump(sp, open(spp, "w"), indent=1)
-    subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), spp], check=True)
+    for name, sp in (("mimic_share_sets", sets_spec(S)), ("mimic_overlap_sets", overlap_spec(S))):
+        spp = os.path.join(HERE, "figs", f"{name}.spec.json")
+        json.dump(sp, open(spp, "w"), indent=1)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), spp], check=True)
     return out, S
+
+
+def overlap_spec(S, tag="_rw"):
+    """D918's match question per group, both networks: the share of held-out processes whose prediction set shares a
+    pretraining process with its truth set (solid) against the share expected by chance, each prediction set paired
+    with the truth sets of the group's other processes (hatched); the reweighted measure"""
+    sp = share_both_spec()
+    ds = {g: json.load(open(os.path.join(HERE, "data", f"mimic_measure{tag}_{g}.json"))) for g in GROUP_LABEL}
+    recs = []
+    for i, arm in enumerate(ARMS):
+        pairs = [[(S[f"{tag}:{g}"][n]["S_true"], S[f"{tag}:{g}"][n][arm]) for n, v in ds[g]["probes"].items()
+                  if "error" not in v and n in S[f"{tag}:{g}"]] for g in GROUP_LABEL]
+        pairs.append([p for r in pairs for p in r])
+        for j, P in enumerate(pairs):
+            P = [p for p in P if p[0] is not None and p[1] is not None]
+            obs = sum(bool(set(a) & set(b)) for a, b in P) / len(P)
+            # the 'all' row's chance is the sum of the groups' (pairs within a group only)
+            ch = (sum(chance_overlap(q)[0] for q in pairs[:-1]) if j == len(pairs) - 1 else chance_overlap(P)[0]) / len(P)
+            for k, y in enumerate((obs, ch)):
+                recs += [{"arm": "overlap", "group": j, "y": y, "set": k, "panel": i},
+                         {"arm": "disjoint", "group": j, "y": 1 - y, "set": k, "panel": i}]
+    return dict(sp, records=recs, out="analysis/extrap_explain/figs/mimic_overlap_sets",
+                xlabel=r"$N_{S_{\rm pred}\cap S_{\rm true}\neq\emptyset}/N_{\rm group}$",
+                arms={"overlap": {"label": "sets share a process", "color": "blue"},
+                      "disjoint": {"label": "disjoint sets", "color": "grey"}},
+                sets=[{"label": "own truth"}, {"label": "other processes' truths", "hatch": "///"}])
 
 
 def sets_spec(S):
