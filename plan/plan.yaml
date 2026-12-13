@@ -31951,7 +31951,7 @@ entries:
       on the recipe builds their standalones and stamps them.'
   step_waits:
     '30': detach step30_verify4 (verify.sh of the 2026-12-13 dry run, sha_remap @ab77c771a)
-    '25': step 30 (its dry-run report goes first, main session's order 2026-12-08)
+    '25': detach step30_verify4 (the history rewrite of step 30 runs before the write-up adds KIT benchmark numbers to results.tex)
   handoff:
     state: '2026-12-08 owner a35689d30911880c3 closing at ~300k. STEP 30: the old-rule dry run and verify ended, outputs unread
       (`ls <session scratchpad>/dryrun/verify`), and are SUPERSEDED by D903; rerun both after the sizes join callback_run.py.
@@ -40757,7 +40757,7 @@ entries:
     '33': '2026-12-07T09:38:43+00:00'
     '27': '2026-12-08T03:25:04+00:00'
     '28': '2026-12-08T15:07:59+00:00'
-    '25': '2026-12-08T15:40:42+00:00'
+    '25': '2026-12-13T18:37:29+00:00'
   links:
   - decision: D786
     clause: every process and stratum the benchmark scores
