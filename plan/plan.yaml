@@ -97405,6 +97405,13 @@ entries:
       Step 8 stage B sized: stageb @2618ae726 (158 probes with N_need <= 10x, 104 needing events; 518 candidates), recipe
       recipes/mimic_stageb.yaml @9f07f8fbc (622 entries, 20.23M events, train-role store_tag mimicB), identity check 1244/1248
       stored pools reproduce their recipe id (2 loop-induced candidates dropped). Design recorded, in review.'
+  - at: '2026-12-13T19:18:32+00:00'
+    text: '2026-12-13: repo-review FIX (a64aac10651ba691a) on stage B sizing fixed at 572592903/8c6be2494: pool sizes from
+      each generating entry''s n_val/n_test (data/mimic_stageb_stored.json), not an _nlo guess; identity check rerun 1248/1248
+      match, v4_gg_aa_loop and v4_gg_hhh_loop kept; recipe 624 entries, 20.259M events. Reviewer continued with the commits.
+      The design''s four FIX points (per-probe candidate factor in B3, sidecar wall times and MadEvent ~1e6 sizing, disk,
+      B2/B3 readout code with a dry run) stay open on step 8. The sent set PNGs were rewritten at 19:55 CET by a sets rerun
+      during commit fa7a169ca; plotted records identical, now byte-identical to the sent versions again.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
