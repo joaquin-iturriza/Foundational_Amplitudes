@@ -63724,8 +63724,7 @@ entries:
     start: '2026-11-30T00:40:50+00:00'
     at: '2026-11-30T00:40:50+00:00'
   step_waits:
-    '4': Jean Zay inventory CPU job ccj_9b0ac6311248 (CC and lxplus corrected; Jean Zay's correction batch is laid out from
-      that inventory), read by detached jz_inventory_read
+    '4': FA-jeanzay-1e93ef9a
     '5': 'Jean Zay inventory CPU job ccj_9b0ac6311248 (its reader list: runs, recipes and caches naming a shifted pool on
       Jean Zay), read by detached jz_inventory_read'
     '3': FA-jeanzay-1e93ef9a
@@ -63910,7 +63909,7 @@ entries:
   step_waits_at:
     '3': '2026-12-13T19:15:42+00:00'
     '5': '2026-12-13T17:00:02+00:00'
-    '4': '2026-12-13T17:01:00+00:00'
+    '4': '2026-12-13T19:15:50+00:00'
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
