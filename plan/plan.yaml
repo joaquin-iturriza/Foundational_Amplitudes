@@ -64294,9 +64294,8 @@ entries:
     start: '2026-11-30T13:20:54+00:00'
     at: '2026-11-30T13:20:54+00:00'
   step_waits:
-    '4': 'ladder_data_check''s Jean Zay D111 correction of the ee_bb_nlo pools (Born sidecars, mass_shift none; not started
-      as of 2026-12-01: that entry''s next steps 3-5 inventory/correction/readers, Jean Zay not yet done) and a route for
-      Jean Zay jobs past site pick''s catalog_v4 setup AVOID (finding 2026-11-30 15:20)'
+    '4': 'agent a23b289489fe60a43 (ladder_data_check owner, working): its Jean Zay D111 correction of ee_bb_nlo_25-1000GeV
+      val/test (read on Jean Zay 2026-12-13: recipe.json has no mass_shift key, no Born sidecar, so uncorrected)'
   handoff:
     state: '2026-11-30 15:10. All evaluable 8k-addendum cells are in: CC CPU job 17/17 (the finale u ubar -> g g 10^3.5 trial
       first failed because its checkpoint .pt.gz was missing from the CC copy; re-copied from lxplus, re-evaluated) -> delta_data/ccin2p3_8kd7.npz;
@@ -64398,6 +64397,8 @@ entries:
       if:
       - 'pools corrected: submit, read with the reshift as on lxplus'
       - 'correction not done: these cells stay absent from the figures, named in the caption'
+  step_waits_at:
+    '4': '2026-12-13T17:00:10+00:00'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
