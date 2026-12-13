@@ -26,7 +26,7 @@ kind "metric": records {arm, x, y, yerr? (a value, or [below, above]), lower?}; 
 kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, its histogram (log counts) per arm, as in
   arXiv:2603.22407. Records {arm, edges, counts}; other record fields are ignored.
 kind "diag": y = x scatters, one panel per group, two columns (figure-style: never 3 across); records {panel, x, y, xerr?, yerr? ([below, above])};
-  keys panels [{label}] (the label in the upper left corner), point {label, color, marker} (the one point style),
+  keys panels [{label, loc?}] (the label in the upper left corner unless loc names another), point {label, color, marker} (the one point style),
   or arms {arm: style} for several point styles (records carry "arm"; "key": true puts a data-free arm in the legend),
   diag_label, xlabel, ylabel, xscale, yscale; every panel on one x = y range, opened both ways in steps until no
   label or legend (lower right, first panel) covers a point; y = x dashed grey, corner to corner.
@@ -598,7 +598,7 @@ def diag(ps, spec, recs):
         for k in "xy":
             _axes(ax, spec, k)
         ax._ps_equal_limits = True   # ps.make_room leaves the limits: _open_equal sets them
-        ps.process_label(ax, pn["label"], loc="upper left")
+        ps.process_label(ax, pn["label"], loc=pn.get("loc", "upper left"))   # a panel may place its label where its points are not
     return fig, axs[0], None
 
 

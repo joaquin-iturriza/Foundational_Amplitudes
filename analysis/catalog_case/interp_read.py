@@ -280,10 +280,12 @@ def draw(per_probe, figs, groups=None):
     if r:
         pl = {"DT": "our pools", "DTD": "Daniel's pools", "qn": "quantum numbers", "pid": "PDG ids"}
         pdraw({"kind": "diag", "out": f"{figs}/floor_scatter", "records": r, "arms": {},
-               "panels": [{"label": f"{pl[f]},\n{pl[e]}"} for f, e in ks],
+               # top row (our pools): every point above y = x, so the labels go to the empty side of the diagonal
+               "panels": [{"label": f"{pl[f]},\n{pl[e]}", "loc": ("upper right" if i == 0 else "lower right") if f == "DT" else "upper left"}
+                          for i, (f, e) in enumerate(ks)],   # panel 0's lower right holds the legend
                "point": {"label": "one process", "color": "blue", "ms": 3, "alpha": 0.6},
                "diag_label": "$y=x$", "xscale": "log", "yscale": "log",
-               "xlabel": YL[:-1] + r"_{\rm ours}$", "ylabel": YL[:-1] + r"_{\rm Daniel}$", "legend": "lower right"})
+               "xlabel": YL + ", our catalogue", "ylabel": "Daniel's catalogue,\n" + YL, "legend": "lower right"})
 
 
 def selftest():
