@@ -546,10 +546,10 @@ def scaling_read(a):
                   open(dst, "w"))
     d = json.load(open(dst))
     summ = scaling_summary(d["probes"])
-    print(json.dumps(summ, indent=1))
     sp = os.path.join(HERE, "figs", "mimic_scaling_spread.spec.json")
     json.dump(scaling_spec(d["probes"], summ), open(sp, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
+    print(json.dumps(summ))  # one line, after plot.py's output: tools/verify_claims.py reads the last {...} line
 
 
 def scaling_spec(probes, summ):
@@ -1179,11 +1179,11 @@ def sets_read(a):
                 "median_n_pred": float(np.median([r["n_pred"] for r in R if r["n_pred"] is not None])),
                 "rep_true_in": sum(r["rep_true_in"] is True for r in R),
                 "rep_pred_in": sum(r["rep_pred_in"] is True for r in R)} for g, R in rows.items()}
-    print(json.dumps(out, indent=1))
     for name, sp in (("mimic_share_sets", sets_spec(S)), ("mimic_overlap_sets", overlap_spec(S))):
         spp = os.path.join(HERE, "figs", f"{name}.spec.json")
         json.dump(sp, open(spp, "w"), indent=1)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), spp], check=True)
+    print(json.dumps(out))  # one line, after plot.py's output: tools/verify_claims.py reads the last {...} line
     return out, S
 
 
