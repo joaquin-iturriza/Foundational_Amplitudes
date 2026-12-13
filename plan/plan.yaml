@@ -93466,9 +93466,7 @@ entries:
     files: analysis/ft_edge/{trajectory,submit_step2,cells,readout,reread}.py, job_traj.sh, step2_design.sh, step3_design.sh,
       data/step2_runs.json, data/readout.json, sweep/sweep_config_ftedge_s2*_*.yaml, sweep/sweep_config_ftedge_s3_*.yaml
     written: '2026-11-30T03:22:46+00:00'
-  step_waits:
-    '3': detached retry-collect s3_collect_retry pid 2039238 (every 15 min, 24 h cap; log ~/.local/share/ccorch/detached/20261218-181849_s3_collect_retry.log)
-      of the CC re-read job of the 2 edge-wave trials; then steps 4-6
+  step_waits: {}
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -93567,8 +93565,7 @@ entries:
       the band, no gain beyond it). Edge wave of the t t~ fine-tune search (lr_scale [0.0632, 31.6]): 2 observed, val MSE
       3.5e-4 and 8.3e-5, far above the best 7.69e-6 (trial 613 stays the val-MSE best: the edge was not a bound); 1 diverged
       at step 1874 (FA-ccin2p3-7aa096cf, 50 non-finite-gradient steps), listed apart; their median re-read pending.'
-  step_waits_at:
-    '3': '2026-12-13T17:18:58+00:00'
+  step_waits_at: {}
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
