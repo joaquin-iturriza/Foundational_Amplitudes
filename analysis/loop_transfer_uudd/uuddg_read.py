@@ -88,8 +88,8 @@ STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple",
        "ftLddgvbmsesrch": {"color": "purple", "marker": "s", "line": "--"},
        "ftLddgvbpropsrch": {"color": "green", "marker": "D"}, "ftLddgvbfix": {"color": "green", "marker": "D"},
        "ftLoff42vbfix": {"color": "blue", "marker": "o"}, "ftLoff43vbfix": {"color": "sky", "marker": "^"},
-       "ftLddghardvbfix": {"color": "#8C510A", "marker": "v"}, "ftLddgrandvbfix": {"color": "grey", "marker": "X"},   # brown: vermillion read as scratch's orange
-       "ftLddgsoftvbfix": {"color": "#882255", "marker": "*"}, "ftLddgrand10kvbfix": {"color": "#332288", "marker": "h"}}   # indigo: yellow was faint   # not scratch's orange square
+       "ftLddghardvbfix": {"color": "#8C510A", "marker": "v"}, "ftLddgrandvbfix": {"color": "vermillion", "marker": "X"},   # brown: vermillion read as scratch's orange
+       "ftLddgsoftvbfix": {"color": "#882255", "marker": "*"}, "ftLddgrand10kvbfix": {"color": "#999933", "marker": "h"}}   # olive; nine srchsoft arms, no black (the truth line)   # not scratch's orange square
 REG = {"x_g": r"$E_g/\sqrt{\hat s}$", "dR_g": r"$\min\Delta R(g,q)$"}
 
 
@@ -279,7 +279,6 @@ def read():
         figures(z, cells, recs, srand, "_srchrand")
 
 
-SOFT_COL = {"ftLddgrandvbfix": "vermillion", "ftLddgsoftvbfix": "#000000", "ftLddgrand10kvbfix": "#999933"}   # step 34 v3: random 30k vs all 50k, y<0.05 vs the A100 parent, random 10.5k vs s_p=42 told apart in the region panels and the ranked arms
 
 
 def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
@@ -320,7 +319,7 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
         specs[0].update(legend="upper right", ylim=[0.003, 20], legend_pt="min", process_loc="lower left")
         if sfx == "_srchsoft":   # nine arms: the legend in its own box beside the plot, y from the data (make_room had grown it to 1e5)
             specs[0].pop("ylim")
-            specs[0].update(legend_cell=True, legend="upper left")
+            specs[0].update(legend="upper right")
     if sfx == "_ddg":   # step 40: the arms differ only in the parent (none, one-loop 2->2, + e+e- -> d d~ g)
         lab = {"scrvbmsesrch": "from scratch", "ftLvbmsesrch": r"one-loop $2\to2$ pretrained",
                "ftLddgvbmsesrch": r"$+\,e^+e^-\to d\bar d g$ pretrained"}
@@ -385,12 +384,6 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
                 lo_ = np.log10(min(ys)) - 0.12 * T_
                 sp.update(ncol=2, legend="upper left", room=False, legend_pt="min", process_loc="lower right",
                           ylim=[10 ** lo_, 10 ** (lo_ + T_)])
-                for a, c in SOFT_COL.items():
-                    sp["arms"][a] = dict(sp["arms"][a], color=c)
-                continue
-            if sfx == "_srchsoft" and (sp["kind"] == "delta" or sp["out"].endswith("region_dR_g_d5")):   # nine arms: legend in its own box, y from the data
-                sp.pop("ylim", None)
-                sp.update(legend_cell=True, legend="upper left", room=False, process_loc="upper left" if sp["kind"] == "delta" else "lower right")
                 continue
             if sp["kind"] == "delta":   # room grew y below 0 and the label sat on the peak: y from 0, top 2.8x the peak, legend right above it, label left over the empty bins; nine arms (step 34) need 6.5x: at 3.6x the legend sat on the peak and the label under it
                 sp.update(room=False, legend="upper right", process_loc="upper left", ylim=[0, (2.8 if len(sp["records"]) <= 6 else 3.6 if len(sp["records"]) <= 7 else 6.5) * max(max(np.asarray(r["counts"]) / sum(r["counts"]) / np.diff(np.log10(r["edges"]))) for r in sp["records"])])
@@ -398,7 +391,7 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
         c5 = {a: json.load(open(OUT))["cells"][f"{a}/d5"]["med_abs_ln"] for a in SET}
         specs.append({"kind": "ranked", "out": os.path.join(FIG, "uuddg_srchsoft_d5_arms"), "process": LAB, "process_loc": "lower right",
                       "xlabel": T.YLAB, "xscale": "log", "legend": "none", "height": 4.2,
-                      "arms": {a: dict(arms[a], color=SOFT_COL.get(a, arms[a]["color"])) for a in SET},
+                      "arms": {a: arms[a] for a in SET},
                       "records": [{"arm": a, "x": m["median"], "xerr": [m["median"] - m["min"], m["max"] - m["median"]]} for a, m in c5.items()]})
     for s in specs:
         f = os.path.join(SPECS, os.path.basename(s["out"]) + ".json")

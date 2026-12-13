@@ -480,7 +480,7 @@
 "label": "$+\\,e^+e^-\\to d\\bar d g$, all 50k"
 },
 "ftLddgrandvbfix": {
-"color": "grey",
+"color": "vermillion",
 "marker": "X",
 "label": "$+\\,e^+e^-\\to d\\bar d g$, random 30k"
 },
@@ -495,18 +495,17 @@
 "label": "$+\\,e^+e^-\\to d\\bar d g$, $y<0.05$, 10.5k"
 },
 "ftLddgrand10kvbfix": {
-"color": "#332288",
+"color": "#999933",
 "marker": "h",
 "label": "$+\\,e^+e^-\\to d\\bar d g$, random 10.5k"
 }
 },
 "process": "$u\\bar u\\to d\\bar d g$, one loop",
-"legend": "upper left",
+"legend": "upper right",
 "xlabel": "$D_{\\rm train}$",
 "xscale": "log",
 "yscale": "log",
 "ylabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$",
 "legend_pt": "min",
-"process_loc": "lower left",
-"legend_cell": true
+"process_loc": "lower left"
 }

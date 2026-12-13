@@ -44,7 +44,7 @@
 "label": "$+\\,e^+e^-\\to d\\bar d g$, $y\\geq0.05$, 30k"
 },
 "ftLddgsoftvbfix": {
-"color": "#000000",
+"color": "#882255",
 "marker": "*",
 "label": "$+\\,e^+e^-\\to d\\bar d g$, $y<0.05$, 10.5k"
 },

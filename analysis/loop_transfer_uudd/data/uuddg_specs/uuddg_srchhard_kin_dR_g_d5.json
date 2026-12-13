@@ -28,7 +28,7 @@
 "label": "$+\\,e^+e^-\\to d\\bar d g$, all 50k"
 },
 "ftLddgrandvbfix": {
-"color": "grey",
+"color": "vermillion",
 "marker": "X",
 "label": "$+\\,e^+e^-\\to d\\bar d g$, random 30k"
 },
