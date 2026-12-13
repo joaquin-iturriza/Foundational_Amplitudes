@@ -121,7 +121,7 @@ def _has(rx, line):
 # "<sha256> <reviewer> <date>" committed by the review that read the new content, before the change).
 TWOLOOP_PATH = re.compile(r"^(?:analysis/kit_twoloop/|tests/test_kit_twoloop|tools/kit_hardps\.py$|tools/kit_twoloop|"
                           r"sweep/gen_ho2\.py$|scripts/job_u2)")
-TWOLOOP_WORD = re.compile(r"two[- _]?loops?|2[- _]?loop|kit_twoloop|\bKIT\s*/\s*BCF|\bBCF\s*/\s*KIT|\bBCF\b|\bU2\b|"
+TWOLOOP_WORD = re.compile(r"two[- _]?loops?|(?<![A-Za-z0-9])2[- _]?loop|kit_twoloop|\bKIT\s*/\s*BCF|\bBCF\s*/\s*KIT|\bBCF\b|\bU2\b|"
                           r"\bho_(?:gg_tt|uu_tt|ee_uugg|gg_hh)|ee_uugg_lc|(?<!v4_)gg_hh_|gg_tt_2|uu_tt_2|foundational\.zip", re.I)
 DEC = re.compile(r"(?<![\w.])[-+]?(?:\d*\.\d+|\d+\.?\d*[eE][-+]?\d+)(?![\w.])")
 CONSTANTS = "twoloop_constants.py"
@@ -182,7 +182,7 @@ def constants_unreviewed(repo=None, staged=True):
 # the study's design (a val size); the design's own values (its training sizes, seeds 42-44) are not counts of KIT's
 # and pass. In two-loop scope (TWOLOOP_PATH, or a line naming the two loops or a two-loop pool) a standalone integer in SIZES is refused. shortcut: a size written in exponent or k notation is not caught.
 SIZES = os.path.join(os.path.dirname(LIST), "forbidden_sizes.txt")
-SIZE_WORD = re.compile(r"two[- _]?loops?|2[- _]?loop|kit_twoloop|kit_ho_|\bho2_|\bho_(?:gg_tt|uu_tt|ee_uugg|gg_hh)\b|"
+SIZE_WORD = re.compile(r"two[- _]?loops?|(?<![A-Za-z0-9])2[- _]?loop|kit_twoloop|kit_ho_|\bho2_|\bho_(?:gg_tt|uu_tt|ee_uugg|gg_hh)\b|"
                        r"\bU2\b|\bvb2\b|\bV_?2\s*/\s*B|\bBCF\b|foundational\.zip|ee_uugg_lc", re.I)
 INT = re.compile(r"(?<![\w.])\d+(?![\w.])")
 DESIGN_SEEDS = {42, 43, 44}

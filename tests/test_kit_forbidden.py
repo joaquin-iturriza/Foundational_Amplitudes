@@ -172,6 +172,12 @@ def test_constants_file_exempt_but_reviewed():
 
 
 
+def test_lm2_loop_key_not_twoloop():
+    # "lm2_loop" (log|M|^2, loop) in a catalog_case caption key is no "2 loop" (it flagged the caption numbers)
+    assert not kf.unsourced("backups/catalog_case/caps.json", '  "catcase_lm2_loop": "bins %s and 1e4",' % W)
+    assert kf.unsourced("tools/x.py", "the 2_loop value %s" % W)
+
+
 def test_catalog_v4_gg_hh_loop_not_twoloop():
     """catalog_v4 v4_gg_hh_loop is a one-loop catalog process, not a two-loop pool; a real two-loop pool still is."""
     assert not kf.unsourced("analysis/extrap_explain/data/x.json", '"v4_gg_hh_loop": %s' % W)
