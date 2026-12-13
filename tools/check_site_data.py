@@ -10,7 +10,7 @@ a run and a sweep trial import. Prints one line per recipe and exits non-zero if
 --list prints every pool not prebuilt, one `MISSING <process>/<role>` line each, after the recipe's line.
 Each pool whose recipe says per_event_alphas true, or whose entry's alpha_s power is not 0, must carry <pool>.alphas.npy
 (what a run with data.target_physics_orders reads); --list lists the ones without (`NOALPHAS <process>/<role>`).
---warm only builds and caches the check plan (what `site sync` runs, so the next verify is warm).
+--warm only builds and caches the check plan (a CPU job `site sync` submits: projects.toml post_sync_job).
 --paths prints every pool's files instead (the .npy, its .recipe.json and its .alphas.npy where present, `POOL <path>`, prebuilt or not), and
 every sidecar found (`SIDECAR <path>`), deduplicated over the recipes, for sizing and `site copy`; then the bytes present
 in all and per part (`PRESENT_train|val|test|diagrams`).
