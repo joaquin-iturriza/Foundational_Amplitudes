@@ -18284,6 +18284,10 @@ entries:
       not start work that was asked for.
     said_at: 2026-12-04T13:19
     at: '2026-12-04T13:57:20+00:00'
+  - text: it's your job to set things up so that you can do what I'm asking, work on the things I ask, make sure things that
+      can get work done are worked on, bring back the results
+    said_at: 2026-12-13T16:43
+    at: '2026-12-13T16:44:55+00:00'
   step_waits_at:
     '36': '2026-12-04T10:25:38+00:00'
     '37': '2026-12-04T14:25:13+00:00'
