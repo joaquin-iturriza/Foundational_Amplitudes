@@ -36,12 +36,21 @@ def test_free_text_refused(tmp_path, on):
     assert "names nothing a tool can read" in str(x.value)
 
 
-@pytest.mark.parametrize("on", ["FA-ccin2p3-12cb7292", "detach zngarch_prod6", "repo-reviewer aa2f7de38f319a5b0",
-                                "step 2 (its figures)", "other's adopted target", "on or after 2026-12-15", "E13191 acked",
-                                "repo-reviewer pass over fe50d1b28..b9f39e9f2"])
+@pytest.mark.parametrize("on", ["FA-ccin2p3-12cb7292", "on or after 2026-12-15"])
 def test_checkable_passes(tmp_path, on):
     plan = load(tmp_path); put(tmp_path, {"id": "other", "status": "running"})
     wait(plan, 1, on)
+
+
+# readable, but nothing at their end wakes the owner (2026-12-13 liveness): refused unless the detach is live or the
+# agent is working (tests/test_liveness.py)
+@pytest.mark.parametrize("on", ["detach zngarch_prod6", "repo-reviewer aa2f7de38f319a5b0", "step 2 (its figures)",
+                                "other's adopted target", "E13191 acked", "repo-reviewer pass over fe50d1b28..b9f39e9f2"])
+def test_readable_but_wakes_no_one_refused(tmp_path, on):
+    plan = load(tmp_path); put(tmp_path, {"id": "other", "status": "running"})
+    with pytest.raises(SystemExit) as x:
+        wait(plan, 1, on)
+    assert "wakes no one" in str(x.value)
 
 
 def test_stale_decision_wait_over(tmp_path, monkeypatch):

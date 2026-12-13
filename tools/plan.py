@@ -1974,7 +1974,16 @@ def leave_problems(eid, t=None):
         w = (e.get("step_waits") or {}).get(str(k)) or (e.get("step_waits") or {}).get(k)
         if w and LAUNCH_WAIT_RE.search(str(w)):
             w = None   # 2026-12-07: "the next owner: hand-off ..." left on a live owner's steps 30/31 passed leave-check for a day
-        if k in held or (w and not waited_runs_ended(w) and not wait_due(w, t)):   # an owner leaves on runs, not on wait_over's reading
+        if k in held:
+            continue
+        if w and not checked_wait(w, t, e, st):
+            # 2026-12-13: kit_twoloop_data's "the 825 redo runs (scratchpad redo825_*.out)" and catalog_case's "site pick
+            # allots ccin2p3 (...)" passed here; nothing ever ended them
+            out.append("step %s: its wait (%s) names nothing whose end wakes you: name its run ids (a CPU job's too: "
+                       "site run --job --item registers one), a date YYYY-MM-DD, a working agent id, a live `detach "
+                       "<label>` or a recorded sweep" % (k, str(w)[:80]))
+            continue
+        if w and not waited_runs_ended(w) and not wait_due(w, t):   # an owner leaves on runs, not on wait_over's reading
             continue
         r = why_moves(e, st, msgs, t, d, checks, sweeps, key=k)
         if r and r[0].startswith("nothing in flight"):
@@ -2941,26 +2950,41 @@ def waited_runs_live(text):
     return any(live(s_) for s_, in c.execute("SELECT state FROM runs WHERE id IN (%s)" % ",".join("?" * len(ids)), ids))
 
 
-def checked_wait(w, t=None):
-    """A wait something reads: it names a run id, a date (wait_date), or an agent that is working now."""
-    return bool(wait_run_ids(w) or wait_date(w) or any(agent_working(a, t) for a in set(AGENT_ID_RE.findall(str(w)))))
+def _names(w, label):
+    return re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(label), str(w))
 
 
-def unchecked_waits(e, live_steps=None):
+def checked_wait(w, t=None, e=None, st=None):
+    """A wait whose end wakes someone: it names a run id (RUN_DONE), a date (wait_date), an agent that is working now,
+    or, with its entry `e`, a live detached job of the entry (`detach <label>`: DONE/FAIL at its end) or a sweep
+    recorded on it (`plan run --sweep`: the supervisor's sweep RUN_DONE)."""
+    if wait_run_ids(w) or wait_date(w) or any(agent_working(a, t) for a in set(AGENT_ID_RE.findall(str(w)))):
+        return True
+    if e is None:
+        return False
+    if any(_names(w, lab) for lab in live_detached(e["id"], prefix="")):
+        return True
+    return any(_names(w, x["name"]) for x in sweeps_of(st if st is not None else load()[1], e["id"]))
+
+
+def unchecked_waits(e, live_steps=None, st=None):
     """[(step, text)] of the entry's step waits on live steps that nothing checks (checked_wait false)."""
     keys = {str(k) for k in step_keys(e)} if live_steps is None else live_steps
     return [(k, str(w)) for k, w in sorted((e.get("step_waits") or {}).items(), key=lambda kv: str(kv[0]))
-            if w and str(k) in keys and not checked_wait(w)]
+            if w and str(k) in keys and not checked_wait(w, e=e, st=st)]
 
 
-def free_wait_quiet(e, st, o, t=None, hours=FREE_WAIT_H):
-    """True when the entry's last sign of life (a step wait recorded, its owner's last transcript write, a run of it
-    submitted or ended) is over `hours` ago, or unknown."""
+def free_wait_quiet(e, st, o, t=None, hours=FREE_WAIT_H, step=None):
+    """True when the wait on `step` was recorded over `hours` ago, or at an unknown time. Per wait (2026-12-13): nothing
+    else of the entry resets its clock (kit_twoloop_data step 29's 4-day-old wait was hidden by step 32's wait, an
+    owner write and a detach of that afternoon). With no step: the entry's last sign of life (any wait recorded, its
+    owner's last transcript write, a run of it submitted or ended)."""
     t = t or now()
-    signs = [parse(x) for x in (e.get("step_waits_at") or {}).values()]
-    a = subagent_activity(o["agent"]) if o else None
+    at = e.get("step_waits_at") or {}
+    signs = [parse(x) for k, x in at.items() if step is None or str(k) == str(step)]
+    a = subagent_activity(o["agent"]) if o and step is None else None
     signs.append(a[0] if a else None)
-    c = db()
+    c = db() if step is None else None
     if c is not None:
         signs += [parse(x) for x, in c.execute("SELECT max(coalesce(finished, submitted)) FROM runs WHERE project=? AND "
                                                "item=?", (PROJECT, e["id"]))]
@@ -3021,8 +3045,8 @@ def entry_status(d, st, events=None):
                  if w and (not wait_run_ids(w) or waited_runs_live(w)) and not wait_due(w)]
         # 2026-12-13: kit_twoloop_data waited on "the 825 redo runs of step 32 (scratchpad redo825_*.out)" and catalog_case
         # on "site pick allots ccin2p3 (...)": no run id, no date, no agent, so WAITING forever while nothing ran for days
-        free = unchecked_waits(e, live_steps)
-        if free and not live_detached(eid, prefix="") and free_wait_quiet(e, st, o):
+        free = [(k, w) for k, w in unchecked_waits(e, live_steps, st) if free_wait_quiet(e, st, o, step=k)]
+        if free:
             why.append("free-text wait, nothing checks it: " + "; ".join("step %s: %s" % (k, w[:120]) for k, w in free))
             timed = []
         if timed and not evs and not ended and not due:       # a wait that names no run (a day of clean running): not a stall
@@ -4478,6 +4502,13 @@ def cmd_wait(a):
             sys.exit("plan: %s step %d waits on %r, which names nothing a tool can read. Name it: run ids, a decision or "
                      "event id, an agent id, `detach <name>`, a step or entry, a date YYYY-MM-DD, or a path the step "
                      "reads; work that waits on nothing of these is not waiting (do it, or drop it)" % (a.id, a.n, a.on[:80]))
+        if a.n not in blocked_steps(e) and not checked_wait(a.on, e=e, st=st):
+            # 2026-12-13: a warning here let kit_twoloop_data and catalog_case wait for days on texts nothing ended
+            sys.exit("plan: %s step %d waits on %r, whose end wakes no one: it names no run id, no date, no working agent, "
+                     "no live `detach <label>` of %s and no sweep recorded on it. Name the run ids (a CPU job: `site run "
+                     "--job --item %s` registers one and prints its id), a date YYYY-MM-DD with the condition, a working "
+                     "agent's id, or run the poll under tools/detach.py --entry %s and name its label"
+                     % (a.id, a.n, a.on[:80], a.id, a.id, a.id))
         e.setdefault("step_waits", {})[str(a.n)] = a.on
         e.setdefault("step_waits_at", {})[str(a.n)] = now().isoformat()
     print("plan: %s step %d waits on: %s" % (a.id, a.n, a.on))
@@ -4485,10 +4516,6 @@ def cmd_wait(a):
     # what the supervisor will read: its RUN_DONE comes when these runs (per batch) have ended
     print("plan: the supervisor reads %d run(s) in it%s" % (len(ids), (": " + " ".join(ids)) if ids else
           " (no run id: no RUN_DONE will come for this wait)"))
-    if not checked_wait(a.on):
-        print("plan: warning: this wait names no run id, no date and no working agent, so nothing checks it: plan status "
-              "reads %s STALLED (free-text wait) after %d h with nothing of the entry running or working"
-              % (a.id, FREE_WAIT_H))
 
 
 def cmd_unwait(a):

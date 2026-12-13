@@ -126,7 +126,7 @@ def test_subagent_stop_owner_passes_with_waits_and_a_date_wait():
     setup_module()
     with plan.transaction() as (d, st):
         e = plan.entry(d, "agent_redesign")
-        e["step_waits"] = {str(k): "x" for k, _ in plan.nexts(e)}
+        e["step_waits"] = {str(k): "FA-ccin2p3-0badc0de" for k, _ in plan.nexts(e)}   # a run id: its end wakes
         e["step_waits"]["21"] = "on or after 2099-01-01"         # a date not yet come: quiet
     rc, err = hook(OWNER)
     assert rc == 0, err
@@ -199,7 +199,7 @@ def test_open_detach_failure_blocks_leaving():
     setup_module()
     with plan.transaction() as (d, st):
         e = plan.entry(d, "agent_redesign")
-        e["step_waits"] = {str(k): "x" for k, _ in plan.nexts(e)}
+        e["step_waits"] = {str(k): "FA-ccin2p3-0badc0de" for k, _ in plan.nexts(e)}   # a run id: its end wakes
     old = plan.events_by_item
     try:
         plan.events_by_item = lambda strict=False: {"agent_redesign": [("E14396", None, E14396)]}

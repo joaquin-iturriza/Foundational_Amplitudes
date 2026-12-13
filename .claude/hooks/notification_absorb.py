@@ -180,7 +180,42 @@ def mid_turn(transcript):
     return False
 
 
-def spool(prompt, agent, site=("site",)):
+SUBMITTED = re.compile(r"\brun ((?:FA|amplitude_dsi)-[a-z0-9]+-[0-9a-f]{8})  \(|\b(ccj_[0-9a-f]{12})\b")
+ENDED = ("COMPLETED", "FAILED", "TIMEOUT", "CANCELLED", "OUT_OF_MEMORY", "NODE_FAIL", "PREEMPTED", "BOOT_FAIL",
+         "DEADLINE", "REMOVED")
+LIVE_DAYS = 7     # a registry row left live longer is a registry gap, not work in flight
+
+
+def live_work(agent, transcript, prompt=""):
+    """Registry runs still live that the agent submitted (the `  run <id>  (` line site submit and site run --job print,
+    in its transcript) or its report names (a run id or a CPU job's ccj_ key): a registry fact, never the report's
+    wording (2026-12-13: worker a1c8639c5f719e9eb handed back "ROUTINE: ... Resume me when it has ended" with its CPU
+    job queued; auto-acked, nothing would wake)."""
+    text = prompt
+    sub = os.path.join(os.path.dirname(transcript or ""), os.path.basename(transcript or "")[:-6], "subagents",
+                       "agent-%s.jsonl" % agent) if transcript and transcript.endswith(".jsonl") else None
+    try:
+        text += open(sub, errors="replace").read() if sub else ""
+    except OSError:
+        pass
+    found = SUBMITTED.findall(text) + [(r, "") for r in re.findall(r"\b(?:FA|amplitude_dsi)-[a-z0-9]+-[0-9a-f]{8}\b", prompt)]
+    ids, keys = sorted({r for r, _ in found if r}), sorted({k for _, k in found if k})
+    if not ids and not keys:
+        return []
+    try:
+        import sqlite3
+        c = sqlite3.connect("file:%s?mode=ro" % os.path.join(CCORCH, "runs.db"), uri=True)
+        rows = c.execute("SELECT id FROM runs WHERE (id IN (%s) OR job IN (%s)) AND COALESCE(state,'') NOT IN (%s) "
+                         "AND submitted > ?" % (",".join("?" * len(ids)) or "''", ",".join("?" * len(keys)) or "''",
+                                                ",".join("?" * len(ENDED))),
+                         ids + keys + list(ENDED) + [time.time() - LIVE_DAYS * 86400]).fetchall()
+        c.close()
+    except Exception:
+        return []
+    return sorted(r for r, in rows)
+
+
+def spool(prompt, agent, site=("site",), transcript=None):
     """(ok, event line): the report written to the spool and opened as a HANDBACK event."""
     d = os.path.join(CCORCH, "spool", PROJECT)
     os.makedirs(d, exist_ok=True)
@@ -192,6 +227,9 @@ def spool(prompt, agent, site=("site",)):
     first = " ".join((body[0] if body else "").split())[:160]
     # a ROUTINE: hand-back never reaches the user: opened already acked, so it neither wakes the waiter nor needs an ack
     routine = ["--acked-note", "routine hand-back, auto-acked"] if first.startswith("ROUTINE:") else []
+    live = live_work(agent, transcript, prompt) if routine else []
+    if live:      # its work is still in flight: a normal hand-back, so its owner is resumed when it is read
+        routine, first = [], ("(ROUTINE, but %s still live) " % ", ".join(live[:4]) + first)[:200]
     r = subprocess.run(list(site) + ["event", "--project", PROJECT, "--kind", "HANDBACK", "--key",
                                      "handback:%s:%s" % (agent, h), "--msg",
                                      "hand-back from %s: %s | report: %s" % (agent, first, path)] + routine,
@@ -226,7 +264,7 @@ def main():
         except OSError:
             pass
     if agent and waiter_alive() and not mid_turn(d.get("transcript_path")):
-        ok, line = spool(prompt, agent)
+        ok, line = spool(prompt, agent, transcript=d.get("transcript_path"))
         if ok:
             print(json.dumps({"decision": "block", "reason": "hand-back of %s spooled for the 10-minute batch (%s); "
                               "the events waiter delivers it" % (agent, line)}))

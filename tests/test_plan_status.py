@@ -227,12 +227,12 @@ def test_live_run_wait_stays_waiting(tmp_path):
     assert " WAITING " in line and "STALLED" not in line, line
 
 
-def test_plan_wait_warns_on_unchecked_wait(tmp_path):
+def test_plan_wait_refuses_unchecked_wait(tmp_path):
     env = world(tmp_path)
     plan = [sys.executable, os.path.join(REPO, "tools", "plan.py")]
     r = subprocess.run(plan + ["wait", "multi_step", "1", "--on", "step 2's figures, tools/plan.py redrawn"], env=env,
                        capture_output=True, text=True)
-    assert r.returncode == 0 and "nothing checks it" in r.stdout, r.stdout + r.stderr
+    assert r.returncode != 0 and "wakes no one" in r.stderr, r.stdout + r.stderr
     r = subprocess.run(plan + ["wait", "multi_step", "2", "--on", "FA-ccin2p3-f8d114ce"], env=env,
                        capture_output=True, text=True)
-    assert r.returncode == 0 and "nothing checks it" not in r.stdout, r.stdout + r.stderr
+    assert r.returncode == 0 and "wakes no one" not in r.stdout + r.stderr, r.stdout + r.stderr
