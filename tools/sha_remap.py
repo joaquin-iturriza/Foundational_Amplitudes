@@ -47,7 +47,7 @@ class Remap:
         out = []
         for n, line in enumerate(text.split("\n"), 1):
             for mt in TOKEN.finditer(line):
-                if RUN_ID.search(line[:mt.start()]):
+                if RUN_ID.search(line[max(0, mt.start() - 40):mt.start()]):   # a window: the whole prefix made long lines quadratic
                     continue
                 new, note = self.lookup(mt.group(1))
                 if new or note:

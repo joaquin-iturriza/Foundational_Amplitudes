@@ -55,6 +55,17 @@ def test_db_and_cli(capsys=None):
     assert sr.main(["apply", p, f]) == 0 and open(f).read() == "@aaaaaaaaa\n"
 
 
+def test_long_line_linear():
+    """Replays 2026-12-13: a long one-line file with many hex tokens took hours (the run-id test read the whole prefix)."""
+    import time
+    r, _, _ = _remap()
+    line = " ".join(["FA-ccin2p3-140e31a0", "@140e31a0e", "0123456789ab"] * 20000)
+    t = time.time()
+    out = r.refs(line)
+    assert time.time() - t < 10, time.time() - t
+    assert len(out) == 20000 and all(o[3] == "140e31a0e" for o in out)
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):
