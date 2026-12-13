@@ -3,6 +3,7 @@ D904 'run with a fixed batch size, and the lr found', D906 'all of them', D913 '
 on mse'): per searched cell, its kept trial rerun at seeds 42-44 as it ran (K), at the second-smallest offered batch
 (F) and, two-loop only, with the checkpoint picked on the mu MSE (M).
 
+    python3 analysis/kit_twoloop/fixed_batch_read.py curves     # Jean Zay CPU job: validation curves of the one-loop higher cells
     python3 analysis/kit_twoloop/fixed_batch_read.py [two_loop|one_loop]   # verdicts and seed bars to stdout, figures under OUT/fixed_batch
 
 Inputs: two-loop, the SCRREAD lines of every run in OUT/fixed_batch.jsonl (scratch_read.py collect on Jean Zay, read
@@ -153,7 +154,41 @@ def seedbars(key):
     return spec["out"] + ".png"
 
 
+CURVES = os.path.join(ROOT, "analysis", "loop_transfer_uudd", "data", "fixed_batch_curves.json")   # one-loop: ours
+CURVE_READ = r'''
+import glob, json, re, sys
+out = {}
+for pat in sys.argv[1:]:
+    for d in sorted(glob.glob(pat)):
+        steps, vals = [], []
+        try:
+            for ln in open(d + "/out_0.log", errors="replace"):   # the main run's validations; the sigma stage restarts at 0
+                g = re.search(r"Val loss: (\S+) \| step (\d+)", ln)
+                if g:
+                    if steps and int(g[2]) <= steps[-1]:
+                        break
+                    steps.append(int(g[2])); vals.append(float(g[1]))
+        except OSError:
+            continue
+        out[d.split("/")[1] + "__" + d.split("/")[2]] = [steps[1:], vals[1:]]   # step 0 left out, as seed_read
+print("CURVEREAD " + json.dumps(out))
+'''
+
+
+def collect_curves(cells):
+    """The validation curves (out_0.log 'Val loss' lines, the main stage) of every K and F run of the one-loop cells
+    named, read on Jean Zay as a CPU job -> CURVES"""
+    from analysis.common.readers import site_python
+    pats = [f"runs/{c}/trial_*_rerun[kf]bs4[234]*" for c in cells]
+    got = site_python(CURVE_READ, pats, "CURVEREAD", site="jeanzay", timeout=10 * 60, job=True, job_timeout=30 * 60)
+    json.dump(got, open(CURVES, "w"))
+    print(f"collect_curves: {len(got)} runs -> {CURVES}")
+
+
 def main():
+    if sys.argv[1:2] == ["curves"]:   # the one-loop cells F reads higher in
+        rows, _ = compare(one_loop("med_abs_ln"), "F")
+        return collect_curves(sorted(c for c, _, _, v in rows if v == "HIGHER"))
     want = sys.argv[1:] or ["two_loop", "one_loop"]   # one study alone: its collect ended first
     for study, load, arms in (("two_loop", two_loop, ("F", "M")), ("one_loop", one_loop, ("F",))):
         if study not in want:
