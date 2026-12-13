@@ -83,3 +83,12 @@ def test_git_guard_reads_facts_not_text():
               "export %s=1" % gc, "echo x >> %s/pre-commit" % gh, "cp a %s/pre-commit" % gh,
               "sed -i s/a/b/ .git/config", "echo x>.git/config"):
         assert _git_guard(c)[0] == 2, c
+
+
+def test_md_guard_spares_the_session_scratchpad():
+    """2026-12-13: md_guard refused gate_inventory.md in the session scratchpad; a new .md in the repo stays refused."""
+    import json, subprocess
+    run = lambda f: subprocess.run(["bash", os.path.join(ROOT, ".claude", "hooks", "md_guard.sh")], capture_output=True,
+                                   text=True, input=json.dumps({"tool_name": "Write", "tool_input": {"file_path": f}})).returncode
+    assert run("/tmp/claude-1000/-home-joaquin-work-FA/71602535/scratchpad/gate_inventory.md") == 0
+    assert run(os.path.join(ROOT, "notes", "zz_new_findings.md")) == 2
