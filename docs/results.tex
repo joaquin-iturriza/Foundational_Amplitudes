@@ -21377,9 +21377,8 @@ figure check runs once, at sending.
 later decision settles it (\code{c7eaf283b}); an entry whose approval has gone an hour without a run, finding or
 hand-back is STALLED and blocks the main session's turn (\code{7a1ccaf15}, \code{af6d4a103}); \code{plan handoff} refuses
 a hand-off with submissions ready but not sent (\code{43f1b7232}).
-\item Unchecked statements: the main session cannot state a run's state to the user without a live read of it in that
-turn (\code{055b79c41}); after a compaction its first message to him waits on \code{site digest}, \code{plan next} and
-\code{site decisions} (\code{2185a7cdd}, D857); and a line telling him that he has a figure, or that it was not sent, is
+\item Unchecked statements: after a compaction the main session's first message to the user waits on
+\code{site digest}, \code{plan next} and \code{site decisions} (\code{2185a7cdd}, D857); and a line telling him that he has a figure, or that it was not sent, is
 refused when the send record (\code{.claude/.sent\_figs}, and the transcripts' sends before the record began) says
 otherwise (\code{stop\_conditions.sent\_claims}, D857). Its test replays the three such claims of 2026-11-21 and
 2026-11-24, all true, and the same lines with the facts reversed. A claim about a text finding (the slim verdict, said on
@@ -21388,9 +21387,11 @@ otherwise (\code{stop\_conditions.sent\_claims}, D857). Its test replays the thr
 (\code{e84d366bc}) and retired on the user's D770 (\code{4fefda2d7}); what stays is the figure claim check above and
 the Stop check that every figure an agent hands back for the user is sent or deferred with a reason.
 \end{itemize}
-Removed as noise: the reply check stays disabled (D765), the relay and ``not checked'' hooks are gone (D770), and the
+Removed as noise: the reply check stays disabled (D765), the relay and ``not checked'' hooks are gone (D770), and with
+the latter the check that the main session reads a run's state live before stating it to the user (\code{055b79c41},
+retired by \code{4fefda2d7}); the
 result-table, bare-ack, brief-wording, caption-symbol and changed-points checks became notes, never refusals, after
-they blocked correct work (\code{0deec591a}, \code{d1cdbd37c}, \code{200120207}). The rule that a mistake is fixed only by a
+they blocked correct work (\code{0deec591a}, \code{c1de3eea9}, \code{d1cdbd37c}, \code{200120207}). The rule that a mistake is fixed only by a
 check or a tool change with a replay test, never by a rule edit alone, is in \code{CLAUDE.md} (D849, \code{8dbb7e48b}).
 
 \section{Methodological principles}\label{sec:principles}
