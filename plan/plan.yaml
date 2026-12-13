@@ -40851,7 +40851,7 @@ entries:
   question: Why does training on V/B (finite one-loop virtual over the exact Born) not work for us when the literature finds
     it better than learning V alone, and what makes it work (D366)? It also gives the from-scratch V/B baseline with exact
     Born that the KIT NLO protocol asks for.
-  status: running
+  status: done
   quotes:
   - said_at: '2026-11-10T02:08:07.285000+00:00'
     text: In parallel to this we should really figure out why training on vitual/born doesn't work for us, or make it work,
@@ -41156,6 +41156,7 @@ entries:
   checked_before: 2f5cc25a~1
   step_waits_at:
     '1': '2026-12-13T18:35:50+00:00'
+  writeup: 2f5cc25a
 - id: draft_rewrite
   title: rewrite of the paper draft around the new story
   question: 'Rewrite the draft (the 2026-11-10 zip) into the story of D365/D354: pretraining works (data saved at 1e-4), the
