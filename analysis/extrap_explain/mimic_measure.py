@@ -1286,6 +1286,54 @@ def stageb(a):
     print(json.dumps(out))
 
 
+STAGEB_SOURCES = ("recipes/catalog_v4_gen_stage1.yaml", "recipes/catalog_v4_gen_stage2.yaml",
+                  "recipes/catalog_v4_gen_stage3.yaml", "recipes/catalog_v4_gen_stage4.yaml",
+                  "recipes/catalog_v4_gen_stage5.yaml", "recipes/catalog_daniel_all.yaml")
+STAGEB_TAG = "mimicB"
+
+
+def stageb_entries(extra, sources):
+    """stage B's generation entries: each pool's generating recipe entry (the first source holding it; the recipe's
+    top-level sampling under the entry's own, the load-time default share dropped: the stored pools carry none) as a
+    train-role pool of its extra events (rounded up to 1000) under its own file name (store_tag), no val or test pool.
+    The train role's seed stream is independent of the val and test pools' (mg5_pipeline_final ROLE_SEED_OFFSET)"""
+    import yaml
+    out = {}
+    for f in sources:
+        y = yaml.safe_load(open(f)) or {}
+        top = y.get("sampling") or {}
+        for e in y.get("processes") or []:
+            n = e.get("name")
+            if n in extra and n not in out:
+                smp = {k: v for k, v in {**top, **(e.get("sampling") or {})}.items()
+                       if k not in ("f_default", "default_source")}
+                q = {k: v for k, v in e.items() if k not in ("sampling", "n_train", "n_val", "n_test")}
+                out[n] = {**q, **({"sampling": smp} if smp else {}), "n_train": int(-(-extra[n] // 1000) * 1000),
+                          "n_val": 0, "n_test": 0, "store_tag": STAGEB_TAG}
+    missing = sorted(set(extra) - set(out))
+    assert not missing, f"no generating recipe entry for {missing}"
+    return [out[n] for n in sorted(out)]
+
+
+def stageb_recipe(a):
+    """write recipes/mimic_stageb.yaml: the pools stage B grows (stageb_need at the factor cap a.fmax, only those
+    whose factor is above 1), a probe's test pool to factor x its events, a candidate's validation pool likewise"""
+    import yaml
+    d = json.load(open(os.path.join(HERE, "data", "mimic_scaling.json")))
+    per = scaling_summary(d["probes"])["per_probe"]
+    probes, cands = stageb_need(per, json.load(open(os.path.join(HERE, "data", "mimic_stageb.json"))), a.fmax)
+    extra = {p: (f - 1) * d["probes"][p]["n_events"] for p, f in probes.items() if f > 1}
+    extra.update({c: (f - 1) * (5e3 if is_loop(c) else 1e4) for c, f in cands.items() if f > 1})
+    ents = stageb_entries(extra, [os.path.join(ROOT, f) for f in STAGEB_SOURCES])
+    dst = os.path.join(ROOT, "recipes", "mimic_stageb.yaml")
+    with open(dst, "w") as fh:
+        fh.write(f"# extrap_explain step 8 stage B (D890): mimic_measure.py stageb_recipe --fmax {a.fmax}\n")
+        yaml.safe_dump({"processes": ents}, fh, sort_keys=False)
+    print(json.dumps({"n_entries": len(ents), "n_probes": sum(p in extra for p in probes),
+                      "n_candidates": sum(c in extra for c in cands),
+                      "events": sum(e["n_train"] for e in ents), "out": dst}))
+
+
 def fetch(a):
     """the six groups' results from CC's $SCRATCH (a CPU job: call again once it has ended) -> data/mimic_measure_<G>.json"""
     from analysis.common.readers import site_python
@@ -1369,7 +1417,7 @@ def selftest():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=("compute", "fetch", "draw", "examples", "selftest", "scaling", "anatomy",
-                                         "scaling_read", "sets", "stageb"))
+                                         "scaling_read", "sets", "stageb", "stageb_recipe"))
     ap.add_argument("--group", choices=list(GROUP_LABEL))
     ap.add_argument("--reads", action="append", default=[])
     ap.add_argument("--probes", nargs="*", default=None, help="only these probes of the group (a timing run)")
@@ -1381,7 +1429,8 @@ if __name__ == "__main__":
     ap.add_argument("--refetch", action="store_true", help="scaling_read, stageb: fetch again")
     ap.add_argument("--plain", dest="reweight", action="store_false",
                     help="compute: candidates' plain bin means (step 3 as run at 929f7af7f), not read at the probe's x")
+    ap.add_argument("--fmax", type=float, default=10, help="stageb_recipe: the factor cap on a pool's events")
     ap.add_argument("--nbin", type=int, default=NBIN, help="equal-population bins per observable (step 7)")
     a = ap.parse_args()
     NBIN = a.nbin
-    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "sets": sets_read, "stageb": stageb, "selftest": lambda a: selftest()}[a.mode](a)
+    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "sets": sets_read, "stageb": stageb, "stageb_recipe": stageb_recipe, "selftest": lambda a: selftest()}[a.mode](a)

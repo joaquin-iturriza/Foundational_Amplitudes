@@ -135,6 +135,26 @@ def test_stageb_need():
     assert probes == {"a": 2.0, "d": 4.0} and cands == {"x": 2.0, "y": 4.0}
 
 
+def test_stageb_entries(tmp_path=None):
+    """an entry takes its recipe's sampling, loses the load-time default share, becomes a tagged train pool"""
+    import pathlib, tempfile, yaml
+    from analysis.extrap_explain.mimic_measure import stageb_entries
+    d = pathlib.Path(tmp_path or tempfile.mkdtemp())
+    (d / "a.yaml").write_text(yaml.safe_dump({"sampling": {"mode": "mixture", "f_fwd": 0.15}, "processes": [
+        {"name": "x", "sqrts": [10, 6000], "n_train": 100000, "n_val": 10000, "n_test": 10000,
+         "sampling": {"f_default": 0.25, "default_source": "dsh_x"}}]}))
+    (d / "b.yaml").write_text(yaml.safe_dump({"processes": [{"name": "x", "sqrts": [1, 2]}, {"name": "y", "sqrts": [3, 4]}]}))
+    e = stageb_entries({"x": 12345.6, "y": 1000}, [str(d / "a.yaml"), str(d / "b.yaml")])
+    assert e[0] == {"name": "x", "sqrts": [10, 6000], "sampling": {"mode": "mixture", "f_fwd": 0.15},
+                    "n_train": 13000, "n_val": 0, "n_test": 0, "store_tag": "mimicB"}, e[0]
+    assert e[1]["name"] == "y" and e[1]["sqrts"] == [3, 4] and "sampling" not in e[1] and e[1]["n_train"] == 1000
+    try:
+        stageb_entries({"z": 1}, [str(d / "a.yaml")])
+        raise AssertionError("a pool with no recipe entry must be refused")
+    except AssertionError as err:
+        assert "no generating recipe entry" in str(err)
+
+
 if __name__ == "__main__":
     import tempfile, pathlib
     test_scaling_fit()
@@ -143,6 +163,7 @@ if __name__ == "__main__":
     test_chance_overlap()
     test_null_copy()
     test_stageb_need()
+    test_stageb_entries()
     for rw in (True, False):
         test_compute_runs(pathlib.Path(tempfile.mkdtemp()), rw)
     print("ok")
