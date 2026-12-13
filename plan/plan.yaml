@@ -64058,15 +64058,15 @@ entries:
         2)}) return out'
       at: '2026-12-13T21:18:22+00:00'
       by: adb7fb57c41a3cbdb
-    - text: 'data_mmap''s key_doc: names, roles, and per role each pool''s pool_identity [recipe_id, size, sha of head and
-        tail]'
+    - text: 'data_mmap''s key_doc: format, roles, names, per role each pool''s pool_identity ([recipe_id, size, sha256 of
+        the first and last 64 KiB]; a pool composed at load uses its stub''s identity) and alpha_s identity, particle_order'
       src: data_mmap.py:437-447
       cited: 'def base_key_doc(cfg, names, roles, paths): """What the base arrays are made of: the pools'' content, their
         layout and the format. Nothing a run chooses.""" porder = str(cfg.data.get("particle_order", "none")) return { "format":
         MMAP_VERSION, "roles": list(roles), "names": list(names), "pools": {r: [pool_identity(paths[r][n]) for n in names]
         for r in roles}, "alphas": {r: [_alphas_identity(paths[r][n]) for n in names] for r in roles}, "particle_order": porder,
         # particle_order=shuffle draws the slot order from data.seed (a data choice, not the run''s seed)'
-      at: '2026-12-13T21:18:22+00:00'
+      at: '2026-12-13T21:19:20+00:00'
       by: adb7fb57c41a3cbdb
     - text: 'Job modes of scripts/job_unshift_pools.sh: inventory, trace, revert-failed, rebuild (prebuild_recipes --rebuild
         then write_own_alphas), run'
