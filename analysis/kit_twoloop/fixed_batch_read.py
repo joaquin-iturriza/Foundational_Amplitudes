@@ -93,9 +93,9 @@ AXIS = {"F": (r"batch $B^*$", r"batch $B_2$ (second smallest)"),
 
 def style(arm):
     w, sep = (WHO[arm] + " ", ",\n") if arm == "F" else ("", ", ")   # M: the y axis names the arm, one-line entries
-    return {"HIGHER": {"label": f"{w}worse{sep}beyond seed range", "color": "red", "marker": "^"},
-            "LOWER": {"label": f"{w}better{sep}beyond seed range", "color": "green", "marker": "v"},
-            "SAME": {"label": "within seed range", "color": "grey", "marker": "o"}}
+    return {"HIGHER": {"label": f"{w}worse{sep}beyond seed range", "color": "red", "marker": "^", "zorder": 4},
+            "LOWER": {"label": f"{w}better{sep}beyond seed range", "color": "green", "marker": "v", "zorder": 4},
+            "SAME": {"label": "within seed range", "color": "grey", "marker": "o", "zorder": 2}}   # counted cells stay above the grey ones
 
 
 def figure(study, key, arm, rows):
@@ -157,6 +157,12 @@ def caption2(key, arm, rows):
             "those and 7 one-loop datasets; tree + 1- + 2-loop parent: those and the other three KIT two-loop sets.")
 
 
+def hh_ylim(recs):
+    """y range of the g g -> H H panel (index 3): the data's span, 3 times its top for the legend (upper right)."""
+    r3 = [r for r in recs if r["panel"] == 3]
+    return [min(r["y"] - r["yerr"][0] for r in r3) * 9 / 10, 3 * max(r["y"] + r["yerr"][1] for r in r3)]
+
+
 def seedbars(key):
     """D908's seed bars redrawn on K (every seed its own training draw, D907; at a grid's largest D_train the pool is the
     training set, D911): per target, each arm's 3-seed median against D_train, bars [min, max], the earlier runs (the
@@ -190,7 +196,9 @@ def seedbars(key):
                       "marker": "o", "open": True, "line": ":", "key": True}
     spec = {"kind": "panels", "room": True, "out": os.path.join(FIG, f"seedbars_{key}"), "records": recs,
             "xscale": "log", "yscale": "log", "xlabel": r"$D_{\rm train}$", "arms": arms, "ncols": 2, "sharey": False,
-            "panels": [{"label": lab, "ylabel": s.YLAB[key]} for _, lab in s.PROC],
+            "panels": [{"label": lab, "ylabel": s.YLAB[key],
+                        **({"ylim": hh_ylim(recs)} if key == "med_abs_ln" and lab == s.PROC[3][1] else {})}   # g g -> H H: the legend's room above its points
+                       for _, lab in s.PROC],
             "legend_panel": 3 if key == "med_abs_ln" else 0, "legend_pt": "min",   # the panel whose upper right is free of points (no empty decade grown for it)
             "legend": "upper right", "panel_loc": "lower left"}
     os.makedirs(FIG, exist_ok=True)
@@ -313,6 +321,9 @@ def upto_min_ylim(runs, x0=200):
     return [lo - pad, hi + 3 * pad]
 
 
+LEG_SPARE = ("v4_epem_ccxg_nlo", "uubar_Zg_nlo")
+
+
 def curve_figs():
     """curvefig: the validation curves of the one-loop cells where B2 reads HIGHER (worse beyond the seed range), each
     cell a panel with its K (searched batch) and F (B2) runs at seeds 42-44, each run's minimum marked; one figure per
@@ -384,8 +395,9 @@ def curve_figs():
                "training steps, the MSE(mu) loss). "
                "Panels: " + "; ".join(lines) + ".")
         spec = {"kind": "panels", "out": base, "records": recs, "arms": arms, "panels": panels, "ncols": 2,
-                "sharey": False, "xlabel": "training step", "ylabel": NLL1, "yscale": "linear",
-                "legend": "upper right", "panel_loc": "lower left", "legend_panel": 0}
+                "sharey": False, "room": True, "xlabel": "training step", "ylabel": NLL1, "yscale": "linear",
+                "legend": "upper right", "panel_loc": "lower left", "legend_panel": 0,
+                **({"legend_spare": True} if p in LEG_SPARE else {})}   # these two have curves under any corner of panel 1: the legend gets its own box
         os.makedirs(FIG, exist_ok=True)
         s._draw(spec, base, cap)
         print("FIG", base + ".png")
