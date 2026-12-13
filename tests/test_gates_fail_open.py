@@ -81,7 +81,9 @@ def test_git_guard_reads_facts_not_text():
         assert rc == 0 and "a note, not a refusal" in out, (c, out)
     for c in ("%s=1 GIT_CONFIG_KEY_0=core.hooksPath git commit -m x" % gc, 'env "%s=1" git commit -m x' % gc,
               "export %s=1" % gc, "echo x >> %s/pre-commit" % gh, "cp a %s/pre-commit" % gh,
-              "sed -i s/a/b/ .git/config", "echo x>.git/config"):
+              "sed -i s/a/b/ .git/config", "echo x>.git/config",
+              "bash -c 'echo x > %s/pre-commit'" % gh, "eval 'echo x > %s/pre-commit'" % gh,
+              "sh -c \"cp a %s/pre-commit\"" % gh):          # nested shells and eval still read (repo-reviewer)
         assert _git_guard(c)[0] == 2, c
 
 

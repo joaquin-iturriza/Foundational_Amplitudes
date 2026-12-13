@@ -25,7 +25,8 @@ STATE = os.path.join(ROOT, ".claude", ".review_state")
 LOG = os.path.join(STATE, "lock_calls.log")
 PILLARS = ("repo-reviewer", "notes-editor", "claudemd-keeper")
 LOCK_TTL_S = 180 * 60
-IDLE_S = 30 * 60          # a holder whose transcript is quiet this long is dead (agent_redesign 2026-12-13: 180 min)
+IDLE_S = 30 * 60          # a holder still working (not handed back) whose transcript is quiet this long is dead: the
+#                           plan's own working/stopped line (tools/plan.py STEP_MIN = 30, owner_state); was 180 min
 TRANSCRIPTS = os.environ.get("REVIEW_TRANSCRIPTS") or os.path.expanduser("~/.claude/projects")
 
 
@@ -38,9 +39,22 @@ def held(lock, aid):
     if now - t >= LOCK_TTL_S:
         return False
     import glob
-    seen = [os.path.getmtime(f) for f in glob.glob(os.path.join(TRANSCRIPTS, "*", "*", "subagents",
-                                                                "agent-%s.jsonl" % aid))] if aid else []
-    return now - max(seen + [t]) < IDLE_S
+    fs = glob.glob(os.path.join(TRANSCRIPTS, "*", "*", "subagents", "agent-%s.jsonl" % aid)) if aid else []
+    if any(handed_back(f) for f in fs):
+        return True       # stopped by design on its verdict (a FIX whose fixes are applied): the lock holds to its TTL
+    return now - max([os.path.getmtime(f) for f in fs] + [t]) < IDLE_S
+
+
+def handed_back(path):
+    """the transcript's last tool call is SubagentHandback: the reviewer ended its run with a verdict."""
+    try:
+        with open(path, "rb") as f:
+            f.seek(max(0, os.path.getsize(path) - 200000))
+            tail = f.read().decode("utf-8", "replace")
+    except OSError:
+        return False
+    names = re.findall(r'"type":\s*"tool_use"[^{}]*?"name":\s*"(\w+)"', tail)
+    return bool(names) and names[-1] == "SubagentHandback"
 PAT = re.compile(r"review_backlog\.sh\s+(begin|advance)\b(?:\s+([A-Za-z_-]+))?")
 DATA_PROGS = {"grep", "egrep", "fgrep", "rg", "git"}     # their arguments are patterns and messages
 DATA_FEEDERS = {"cat", "tee", "git"}                     # a heredoc body fed to them is text written or committed

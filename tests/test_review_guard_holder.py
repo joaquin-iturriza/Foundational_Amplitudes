@@ -48,6 +48,11 @@ def test_dead_holder_expires_after_30_min_quiet(monkeypatch):
         open(os.path.join(st, "claudemd-keeper.holder"), "w").write("a177\n")
         os.utime(t, None)                                                # the holder writes again: alive
         assert call(m, "a313", "begin") == 2
+        # a holder that handed back its verdict (a FIX being applied) is quiet by design: the lock holds (repo-reviewer)
+        open(t, "w").write('{"message": {"content": [{"type": "tool_use", "id": "t1", "name": "SubagentHandback", '
+                           '"input": {"message": "FIX"}}]}}\n')
+        os.utime(lock, (old, old)); os.utime(t, (old, old))
+        assert call(m, "a313", "begin") == 2
 
 
 if __name__ == "__main__":

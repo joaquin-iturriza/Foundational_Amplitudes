@@ -1171,7 +1171,7 @@ def cache_delete(segs, users=None):
 
 # ------------------------------------------------------------------ data deletion by hand (2026-11-11)
 DATA_PATH = re.compile(r"amp_data_cache|\bdatasets\b|DATA_DIR|lhe_work|mg5amcnlo|\bruns\b")
-DATA_RM = re.compile(r"\b(rm|rmdir|unlink|rmtree)\b|-delete\b")      # a delete command: refused
+DATA_RM = re.compile(r"\b(rm|rmdir|unlink|rmtree|removedirs)\b|-delete\b|\bremove\s*\(|\bos\.remove\b")   # a delete: refused
 DATA_RM_WORD = re.compile(r"\b(remove|shutil)\b")                     # a word that may be prose or an option: a note
 PRUNE_TOOLS = re.compile(r"prune_site\.sh|sweep/prune\.py|prune_copies\.py")
 

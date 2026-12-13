@@ -143,3 +143,7 @@ def test_remove_word_is_a_note_not_a_refusal():
     g.NOTES.clear()
     assert g.data_delete(cmdparse.commands(c)) == [] and any("remove/shutil" in n for n in g.NOTES)
     assert g.data_delete(cmdparse.commands("site run ccin2p3 FA -- rm -rf runs/catalog_v4"))
+    for c in ("site run ccin2p3 FA -- python3 -c 'import os; os.remove(\"runs/x/model.pt\")'",
+              "site run ccin2p3 FA -- python3 -c 'import os; os.removedirs(\"runs/x\")'",
+              "site run ccin2p3 FA -- python3 -c 'import pathlib; [p.remove() for p in pathlib.Path(\"runs\").glob(\"*\")]'"):
+        assert g.data_delete(cmdparse.commands(c)), c                       # a delete call stays refused
