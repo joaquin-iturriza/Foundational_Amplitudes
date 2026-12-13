@@ -46279,12 +46279,13 @@ entries:
       at: '2026-12-13T17:04:51+00:00'
       by: aedbe71b204f0be5f
     - text: 'Sets: relabels = Daniel''s interp processes minus the 5 identical to a catalog_v4 training entry; truly held
-        out = Daniel''s extrap processes with no relabel in catalog_v4''s training (v4_heldout_overlap.json)'
-      src: analysis/catalog_daniel/dan_per_process.py:84-86
-      cited: 'ov = json.load(open(os.path.join(D, "v4_heldout_overlap.json")))["processes"] packs = {"per-process standardization":
-        hp58(), "shared standardization": pack("catalog_norm_B"), "dimensionless + coupling orders": pack("catalog_short_DlessInOrd_sigstage"),
-        NEW: pack("v4_trial1262_dan")}'
-      at: '2026-12-13T17:04:25+00:00'
+        out = Daniel''s extrap processes with no relabel in catalog_v4''s training (v4_heldout_overlap.json); has a b = an
+        external b or b~'
+      src: analysis/catalog_daniel/dan_per_process.py:93-95
+      cited: 'has_b = lambda n: any(t in ("b", "b~") for t in ov[n]["process"].replace(">", " ").split()) sets = [("interp",
+        "relabels", lambda n: not ov[n]["identical"], lambda n: draft["interp"][n][0]), ("extrap", "truly held out", lambda
+        n: not ov[n]["relabel"], lambda n: (has_b(n), draft["extrap"][n][0]))]'
+      at: '2026-12-13T17:05:04+00:00'
       by: aedbe71b204f0be5f
     - text: 'Comparison arms: Suprio''s particle-ID embedding from talks/progress_oct2026b/data/draft_pid_by_process.json
         (per-process MSE only), hp58 per-process standardization, catalog_norm_B shared standardization, catalog_short_DlessInOrd_sigstage
