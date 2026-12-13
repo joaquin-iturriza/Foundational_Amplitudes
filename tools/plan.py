@@ -656,7 +656,10 @@ def acked_runs(ids, e=None):
     out = set()
     c = db()
     if c is not None:
-        rows = c.execute("select key, coalesce(msg, ''), coalesce(ack_note, '') from events where acked is not null")
+        try:
+            rows = c.execute("select key, coalesce(msg, ''), coalesce(ack_note, '') from events where acked is not null").fetchall()
+        except sqlite3.Error:      # a registry without the ledger's events table (a test world, a fresh install): none acked
+            rows = []
         texts = [(k or "").split(":")[0] + " " + m + " " + n for k, m, n in rows]
         for r in ids:
             if any(any(x in t for x in names(r)) for t in texts):
@@ -2973,8 +2976,9 @@ def checked_wait(w, t=None, e=None, st=None):
 def unchecked_waits(e, live_steps=None, st=None):
     """[(step, text)] of the entry's step waits on live steps that nothing checks (checked_wait false)."""
     keys = {str(k) for k in step_keys(e)} if live_steps is None else live_steps
+    held = {str(k) for k in blocked_steps(e)}     # a step its open question holds waits on the user, not on the text
     return [(k, str(w)) for k, w in sorted((e.get("step_waits") or {}).items(), key=lambda kv: str(kv[0]))
-            if w and str(k) in keys and not checked_wait(w, e=e, st=st)]
+            if w and str(k) in keys and str(k) not in held and not checked_wait(w, e=e, st=st)]
 
 
 def free_wait_quiet(e, st, o, t=None, hours=FREE_WAIT_H, step=None):
