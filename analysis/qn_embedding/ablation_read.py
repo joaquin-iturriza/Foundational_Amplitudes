@@ -1,0 +1,287 @@
+#!/usr/bin/env python3
+"""Plan qn_embedding, the encoding ablation at catalog_case's large-width catalog_v4 cell (design passed 2026-12-13,
+`python3 tools/plan.py show qn_embedding`; D630, D633): does each particle-encoding entry earn its place, and do
+quantum numbers beat per-species tokens inside the SM.
+
+Arms (seed 42, one pretraining each, D922): the controls catcase_v4_qn_large_s42 (all quantum numbers) and
+catcase_v4_pid_large_s42 (tokenizer one-hot of the PDG id), and four pretrainings that differ from them only in
+data.drop_properties / data.species_onehot (sweep/sweep_config_qnabl_v4_*_large.yaml): (b) no_BL, (d) no_BL_spin
+against the QN control; (e) species, (f) species_mass against the pID control.
+Measure (D636): per probe m = median |ln(|M|^2_pred/|M|^2_true)|, MSE(ln|M|^2) beside, at the final model after the
+sigma fit (D276): zero shot from each run's catcase_read folder ($SCRATCH/zz_catcase_read_runs_<run>/<axis>/<probe>.npz,
+scripts/job_catalog_v3_short.sh catcase_read, test split, 1e4 events), groups as interp_read.py (b-free, 'both' only,
+D646, D834) plus H3 (the top at 50/300/600 GeV, every probe of the folder) and the training processes' own test split
+(runs/<run>/sigma_stage/preds_test.npz, pp and e+e- apart; the two BSM training families thdm_, zp_ are in neither).
+Per comparison and group: D = median over probes of log10(m_arm/m_ref), paired probe-bootstrap 95% interval (10000
+resamples); WORSE (BETTER) when the interval widened on each side by the group's band (interp_read.band: the measured
+catalog_v4 seed-pair spread; H3 its own axis spread; training split the hard regions' band, a stand-in) lies wholly
+above (below) 0, else LEVEL. The design's outcome rules are applied in decisions().
+Figures: per group the per-probe m of every arm (box, interp_box's layout), and for 3 probes per group (the 16/50/84%
+quantiles of the mean of the four arm-against-control log ratios) the Delta histogram and true against predicted
+log10|M|^2 and sqrt(s_hat) (zero-shot groups only: the training split's npz holds no momenta).
+
+    python analysis/qn_embedding/ablation_read.py read [--as ARM=RUN ...] [--out NAME]
+        a CPU job on CC (the first call submits, the same call again once it ended reads it) -> out/<NAME>.json, figs
+        --as replaces an arm's run (the self-check: --as no_BL=catcase_v4_qn_large_s42 ... must read LEVEL)
+    python analysis/qn_embedding/ablation_read.py draw [--out NAME]     figures from out/<NAME>.json
+    python analysis/qn_embedding/ablation_read.py selftest
+"""
+import argparse, glob, json, os, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path[:0] = [ROOT, os.path.join(ROOT, "analysis", "catalog_case")]
+
+RUNS = {"qn": "catcase_v4_qn_large_s42", "no_BL": "qnabl_v4_no_BL_large_s42",
+        "no_BL_spin": "qnabl_v4_no_BL_spin_large_s42", "pid": "catcase_v4_pid_large_s42",
+        "species": "qnabl_v4_species_large_s42", "species_mass": "qnabl_v4_species_mass_large_s42"}
+QN_SIDE, PID_SIDE = ("qn", "no_BL", "no_BL_spin"), ("pid", "species", "species_mass")
+# figure names say what differs between the arms (CLAUDE.md); PDG-id arms open and dashed, as interp_read
+ARMS = {"qn": {"label": "all quantum numbers", "color": "blue", "marker": "o"},
+        "no_BL": {"label": "without $B$, $L$", "color": "sky", "marker": "^"},
+        "no_BL_spin": {"label": "without $B$, $L$, spin", "color": "green", "marker": "v"},
+        "pid": {"label": "PDG id, token", "color": "orange", "marker": "s", "open": True, "line": "--"},
+        "species": {"label": "PDG id, linear", "color": "vermillion", "marker": "D", "open": True, "line": "--"},
+        "species_mass": {"label": "PDG id + mass, linear", "color": "purple", "marker": "P", "open": True,
+                         "line": "--"}}
+# (arm, reference): the design's comparisons; pid against qn reproduces interp_read.json's v4_D (a cross-check)
+COMPARE = [("no_BL", "qn"), ("no_BL_spin", "qn"), ("species", "pid"), ("species_mass", "pid"),
+           ("species_mass", "species"), ("pid", "qn")]
+ARM_VS_CTRL = COMPARE[:4]
+ZS_EXTRA = [("H3", "top at 50, 300, 600 GeV", ["H3"])]
+TRAIN_GROUPS = [("train_pp", "training processes, $pp$"), ("train_ee", "training processes, $e^+e^-$")]
+NBOOT = 10000
+
+
+def zs_groups():
+    """[(key, label, axes)] of the zero-shot groups: interp_read's six, then H3."""
+    from interp_read import GROUPS
+    return list(GROUPS) + ZS_EXTRA
+
+
+def bands():
+    """{group: band} (design 2026-12-13, seeds field)."""
+    from interp_read import GROUPS, band
+    sp = json.load(open(os.path.join(ROOT, "analysis/catalog_case/data/dan_on_v4_seed_spread.json")))
+    b = {k: band(k, sp) for k, _, _ in GROUPS}
+    b["H3"] = float(sp["v4"]["axes"]["H3"]["spread"])
+    for k, _ in TRAIN_GROUPS:   # no measured spread of the training split: the hard regions' (trained processes)
+        b[k] = b["hard"]
+    return b
+
+
+def train_class(name):
+    """'train_ee', 'train_pp' or None (BSM training families) from a catalog_v4 training name v4_<initial>_<rest>."""
+    ini = name.split("_")[1]
+    return "train_ee" if ini == "epem" else None if ini in ("thdm", "zp") else "train_pp"
+
+
+# ---------------------------------------------------------------- site side
+def remote(runs_json):
+    """On CC: per arm and group {probe: [m, mse]}, the 3 picked probes' histograms; prints ABLREAD <json>."""
+    import siteconf
+    from interp_read import read_dir, group_probes
+    from catcase_dist import probe_hists
+    runs = json.loads(runs_json)
+    reach = json.load(open(os.path.join(ROOT, "analysis/catalog_case/data/embed_reach.json")))
+    twins = json.load(open(os.path.join(ROOT, "analysis/catalog_daniel/heldout_twins.json")))
+    gp = group_probes(reach, twins)["v4"]
+    dirs = {a: os.path.join(siteconf.SCRATCH, "zz_catcase_read_runs_" + r) for a, r in runs.items()}
+    pp, missing = {}, {}
+    for a, d in dirs.items():
+        rd = read_dir(d)
+        mm = {p: [float(np.median(np.abs(q - t))), float(np.mean((q - t) ** 2))] for p, (t, q) in rd.items()}
+        h3 = {os.path.basename(f)[:-4] for f in glob.glob(os.path.join(d, "H3", "*.npz"))}
+        for k, _, _ in zs_groups():
+            want = sorted(h3) if k == "H3" else gp[k]
+            pp.setdefault(k, {})[a] = {p: mm[p] for p in want if p in mm}
+            missing.setdefault(k, {})[a] = [p for p in want if p not in mm]
+        z = np.load(os.path.join(siteconf.PROJECT_DIR, "runs", runs[a], "sigma_stage", "preds_test.npz"))
+        r = np.log(np.abs(z["raw_pred"].ravel())) - np.log(np.abs(z["raw_truth"].ravel()))   # ln(pred/true)
+        names, pid = [str(n) for n in z["names"]], z["process_id"].ravel()
+        for i in np.unique(pid):
+            k = train_class(names[i])
+            if k:
+                ri = r[pid == i]
+                pp.setdefault(k, {}).setdefault(a, {})[names[i]] = [float(np.median(np.abs(ri))), float(np.mean(ri ** 2))]
+    hist = {}
+    for k, _, _ in zs_groups():
+        picks = pick_probes(pp[k])
+        hist[k] = [probe_hists(p, dirs, list(dirs)) for p in picks]
+    out = {"runs": runs, "dirs": dirs, "per_probe": pp, "missing": missing, "hists": hist}
+    json.dump(out, open(os.path.join(siteconf.SCRATCH, "ablation_read.json"), "w"))
+    print("ABLREAD " + json.dumps(out))
+
+
+def pick_probes(g):
+    """The probes at the 16/50/84% quantiles of the mean over the arm-against-control comparisons of log10 m ratio,
+    among the probes every arm read."""
+    arms = list(g)
+    common = sorted(set.intersection(*(set(g[a]) for a in arms)))
+    pairs = [(a, b) for a, b in ARM_VS_CTRL if a in g and b in g] or [(arms[0], arms[0])]
+    if not common:
+        return []
+    s = {p: np.mean([np.log10(g[a][p][0] / g[b][p][0]) for a, b in pairs]) for p in common}
+    o = sorted(common, key=lambda p: s[p])
+    return list(dict.fromkeys(o[min(int(q * len(o)), len(o) - 1)] for q in (0.16, 0.5, 0.84)))
+
+
+# ---------------------------------------------------------------- local side
+def boot95(x, rng):
+    i = rng.integers(0, len(x), (NBOOT, len(x)))
+    return [float(v) for v in np.percentile(np.median(x[i], axis=1), [2.5, 97.5])]
+
+
+def compare(g, a, b, w, rng, col=0):
+    """D = median over the probes both read of log10(value_a/value_b), its bootstrap 95%, verdict at band w."""
+    pr = sorted(set(g.get(a, {})) & set(g.get(b, {})))
+    if not pr:
+        return {"n": 0}
+    x = np.array([np.log10(g[a][p][col] / g[b][p][col]) for p in pr])
+    lo, hi = boot95(x, rng)
+    v = "WORSE" if lo - w > 0 else "BETTER" if hi + w < 0 else "LEVEL"
+    return {"n": len(pr), "D": float(np.median(x)), "ci95": [lo, hi], "band": w, "verdict": v}
+
+
+def analyse(pp, rng=None):
+    rng = rng or np.random.default_rng(42)
+    B = bands()
+    res = {}
+    for k, g in pp.items():
+        r = res[k] = {"band": B[k], "n": {a: len(v) for a, v in g.items()},
+                      "median_m": {a: float(np.median([m for m, _ in v.values()])) for a, v in g.items() if v}}
+        for a, b in COMPARE:
+            if a in g and b in g:
+                r[f"{a}/{b}"] = compare(g, a, b, B[k], rng)
+                r[f"{a}/{b}_mse"] = compare(g, a, b, B[k], rng, col=1)   # beside only (D614)
+        # best of each side: the arm of lowest median log10 m over the probes all arms of both sides read
+        sides = [s for s in (QN_SIDE, PID_SIDE) if any(a in g for a in s)]
+        if len(sides) == 2:
+            common = sorted(set.intersection(*(set(g[a]) for s in sides for a in s if a in g)))
+            best = [min((a for a in s if a in g), key=lambda a: np.median([np.log10(g[a][p][0]) for p in common]))
+                    for s in sides]
+            r["best"] = {"qn": best[0], "pid": best[1]}
+            r["pid_best/qn_best"] = compare(g, best[1], best[0], B[k], rng)
+    return res, decisions(res)
+
+
+def decisions(res):
+    """The design's outcome rules (2026-12-13)."""
+    d = {}
+    for a, lab in (("no_BL", "B, L and the four zero columns"), ("no_BL_spin", "B, L, the zero columns and spin")):
+        worse = [k for k in res if res[k].get(f"{a}/qn", {}).get("verdict") == "WORSE"]
+        d[a] = (f"{lab}: removed from the canonical encoding (no group WORSE)" if not worse
+                else f"{lab}: kept, WORSE on " + ", ".join(worse))
+    e_off = [k for k in res if res[k].get("species/pid", {}).get("verdict") not in (None, "LEVEL")]
+    d["species_vs_token"] = ("species one-hot through the property encoder reads as the token: LEVEL on every group"
+                             if not e_off else "encoder path differs from the token on " + ", ".join(e_off)
+                             + ": (f) is read against (e) only")
+    v = {k: res[k].get("pid_best/qn_best", {}).get("verdict") for k in res}
+    qn_b = [k for k, x in v.items() if x == "WORSE"]    # pID best worse = QN better
+    pid_b = [k for k, x in v.items() if x == "BETTER"]
+    d["qn_vs_pid"] = ("QN kept: better on " + ", ".join(qn_b) + ", worse on none" if qn_b and not pid_b else
+                      "pIDs: better on " + ", ".join(pid_b) + ", worse on none" if pid_b and not qn_b else
+                      "level on every group: pIDs, the simplest, unless the BSM test (D634) separates them"
+                      if not qn_b and not pid_b else
+                      "mixed (QN better on " + ", ".join(qn_b) + "; pIDs better on " + ", ".join(pid_b)
+                      + "): the per-group figure to Joaquin, his call")
+    return d
+
+
+def draw(o, name):
+    from tools.plot import draw as pdraw
+    from interp_read import NAMES, YL
+    from catcase_dist import tex
+    figs = os.path.join(HERE, "figs")
+    os.makedirs(figs, exist_ok=True)
+    pp = o["per_probe"]
+    arms = [a for a in ARMS if any(a in g for g in pp.values())]
+    lab = dict(NAMES, H3="top at 50, 300, 600 GeV", **dict(TRAIN_GROUPS))
+    lab = {k: v.replace("\n", " ") for k, v in lab.items()}
+    keys = [k for k in pp if all(pp[k].get(a) for a in arms)]
+    order = sorted(keys, key=lambda k: np.median([m for m, _ in pp[k]["qn"].values()]))   # best to worst
+    common = {k: sorted(set.intersection(*(set(pp[k][a]) for a in arms))) for k in order}
+    recs = [{"arm": a, "group": i, "y": pp[k][a][p][0]} for i, k in enumerate(order) for a in arms for p in common[k]]
+    pdraw({"kind": "box", "out": f"{figs}/{name}_box", "records": recs, "arms": {a: ARMS[a] for a in arms},
+           "groups": [lab[k] for k in order], "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.7,
+           "legend_pt": "min"})
+    for k, hs in o.get("hists", {}).items():
+        for j, r in enumerate(hs):
+            st = {a: ARMS[a] for a in arms}
+            base = f"{figs}/{name}_%s_{k}_{j}"
+            pdraw({"kind": "delta", "out": base % "delta", "records": r["delta"], "arms": st,
+                   "process": tex(r["pdg"]), "legend": "upper left"})
+            pdraw({"kind": "truepred", "out": base % "lm2", "records": r["lm2"], "arms": st,
+                   "xlabel": r"$\log_{10}|\mathcal{M}|^2$", "process": tex(r["pdg"])})
+            pdraw({"kind": "truepred", "out": base % "shat", "records": r["shat"], "arms": st,
+                   "xlabel": r"$\sqrt{\hat s}$ [GeV]", "ylabel": r"$\sum|\mathcal{M}|^2$ per bin",
+                   "ratio_label": "pred / true", "process": tex(r["pdg"])})
+
+
+def report(res, dec):
+    for k, r in res.items():
+        for c in [c for c in r if "/" in c and not c.endswith("_mse")]:
+            x = r[c]
+            if x.get("n"):
+                print(f"{k:9s} {c:24s} n={x['n']:3d} D={x['D']:+.3f} [{x['ci95'][0]:+.3f},{x['ci95'][1]:+.3f}]"
+                      f" band {x['band']:.3f}: {x['verdict']}  (MSE D {r[c + '_mse']['D']:+.3f})"
+                      if c + "_mse" in r else f"{k:9s} {c:24s} n={x['n']:3d} D={x['D']:+.3f}: {x['verdict']}")
+    for k, v in dec.items():
+        print(f"DECISION {k}: {v}")
+
+
+def selftest():
+    """An arm against itself reads D = 0, LEVEL; an arm 2x worse on one group reads WORSE there only; the
+    outcome rules on synthetic verdicts."""
+    rng = np.random.default_rng(0)
+    gk = [k for k, _, _ in zs_groups()] + [k for k, _ in TRAIN_GROUPS]
+    base = {k: {f"{k}_{i}": float(np.exp(rng.normal(-2, 0.5))) for i in range(30)} for k in gk}
+    pp = {}
+    for k in gk:
+        pp[k] = {}
+        for a in ARMS:
+            f = 2.0 if (a == "no_BL_spin" and k == "legs") else 1.0
+            pp[k][a] = {p: [m * f * (1 if a in ("qn", "no_BL") else np.exp(rng.normal(0, 0.01))), m * m]
+                        for p, m in base[k].items()}
+    res, dec = analyse(pp, rng)
+    assert all(res[k]["no_BL/qn"]["D"] == 0 and res[k]["no_BL/qn"]["verdict"] == "LEVEL" for k in gk)
+    assert res["legs"]["no_BL_spin/qn"]["verdict"] == "WORSE"
+    assert all(res[k]["no_BL_spin/qn"]["verdict"] == "LEVEL" for k in gk if k != "legs")
+    assert dec["no_BL"].endswith("(no group WORSE)") and dec["no_BL_spin"].endswith("WORSE on legs"), dec
+    assert dec["qn_vs_pid"].startswith("level on every group"), dec
+    assert pick_probes(pp["legs"]) and len(pick_probes(pp["legs"])) <= 3
+    assert train_class("v4_epem_mumu") == "train_ee" and train_class("v4_bbx_aggg") == "train_pp" \
+        and train_class("v4_zp_x") is None
+    print("selftest ok")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["read", "draw", "selftest", "remote"])
+    ap.add_argument("--as", dest="alias", action="append", default=[], metavar="ARM=RUN")
+    ap.add_argument("--out", default="ablation_read")
+    ap.add_argument("--runs", help="remote: the arm -> run map as JSON")
+    a = ap.parse_args()
+    if a.cmd == "selftest":
+        return selftest()
+    if a.cmd == "remote":
+        return remote(a.runs)
+    path = os.path.join(HERE, "out", a.out + ".json")
+    if a.cmd == "read":
+        from analysis.common.readers import site_python
+        runs = dict(RUNS, **dict(kv.split("=", 1) for kv in a.alias))
+        src = ("import sys; sys.path.insert(0, 'analysis/qn_embedding'); import ablation_read as A; "
+               "A.remote(sys.argv[1])")
+        o = site_python(src, ["'" + json.dumps(runs) + "'"], "ABLREAD", timeout=600, job_timeout=3600)
+        o["result"], o["decisions"] = analyse(o["per_probe"])
+        json.dump(o, open(path, "w"), indent=0)
+        print("->", path)
+    o = json.load(open(path))
+    report(o["result"], o["decisions"])
+    draw(o, a.out)
+
+
+if __name__ == "__main__":
+    main()

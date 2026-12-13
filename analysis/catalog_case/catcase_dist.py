@@ -43,64 +43,69 @@ def rank_corr(a, b):
 
 
 def collect(res, reads):
-    from analysis.common.readers import find_pool, split_pool
-    import glob
     out = {}
     for k, _, _ in GROUPS:
         p = median_probe(res, k)
-        if p is None:
-            continue
-        ev, lF = {}, {}
-        for c in CELLS:
-            f = glob.glob(os.path.join(reads[c], "**", p + ".npz"), recursive=True)
-            f = [x for x in f if ".prev_" not in x]
-            with np.load(f[0]) as z:
-                ev[c] = (z["t"].astype(float), z["q"].astype(float))
-                lF[c] = z["logF"].astype(float) if "logF" in z.files and len(z["logF"]) else 0.0   # t - logF = ln|M|^2
-                pc = str(z["pool"]) if "pool" in z.files else ""
-                rc = z["pool_row"] if "pool_row" in z.files else np.zeros(0, np.int64)
-                if c == CELLS[0]:
-                    pool, prow = pc, rc
-                else:   # every arm scored the same events of the same pool (review 2026-12-11)
-                    assert pc == pool and np.array_equal(rc, prow), f"{p}: {c} scored other rows than {CELLS[0]}"
-        n = len(ev[CELLS[0]][0])
-        # the scored events' own pool rows (zero_shot_parent.py pool, pool_row); else the first rows of the test pool
-        src = np.load(pool if pool else find_pool(p, role="test"), mmap_mode="r")
-        rows = np.asarray(src[np.sort(prow)])[np.argsort(np.argsort(prow))] if len(prow) == n else np.asarray(src[:n])
-        npart = (rows.shape[1] - 1) // 5
-        mom, pdg, amp = split_pool(rows, npart)
-        amp = np.abs(amp)   # a signed one-loop pool (HD5): the scorer reads its magnitude
-        for c in CELLS:   # and each arm's truth is that pool's |M|^2 on those rows
-            r = rank_corr(ev[c][0] - lF[c], np.log(amp))
-            assert r > 0.99, f"{p}: {c}'s npz events do not match the pool rows (rank corr {r:.3f})"
-        P = mom[:, 0] + mom[:, 1]
-        # sqrt(s_hat) takes particles 0 and 1 as the incoming pair: checked per pool, both along the beam (pT ~ 0)
-        # and balancing the rest (p0 + p1 = sum of the others)
-        E = np.abs(P[:, 0]).max()
-        pt_in = float(np.abs(mom[:, :2, 1:3]).max() / E)
-        bal = float(np.abs(P - mom[:, 2:].sum(1)).max() / E)
-        assert pt_in < 1e-6 and bal < 1e-4, f"{p}: particles 0, 1 are not the incoming pair (pT/E {pt_in:.2g}, imbalance {bal:.2g})"
-        shat = np.sqrt(np.maximum(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1), 0))
-        dall = np.concatenate([ev[c][1] - ev[c][0] for c in CELLS])
-        e_d = np.linspace(dall.min(), dall.max(), 61)   # every event of every arm on the axis, none clipped
-        lm = np.log10(amp)
-        lall = np.concatenate([lm] + [np.log10(amp * np.exp(ev[c][1] - ev[c][0])) for c in CELLS])   # as binned below
-        e_l = np.linspace(lall.min(), lall.max(), 41)   # truth and every arm's prediction on the axis, none dropped
-        e_s = np.linspace(shat.min(), shat.max(), 41)
-        rec = {"probe": p, "pdg": pdg[0].tolist(), "n": n, "incoming_check": {"pT_over_E": pt_in, "imbalance_over_E": bal}, "delta": [], "lm2": [], "shat": []}
-        for c in CELLS:
-            t, q = ev[c]
-            d = q - t
-            rec["delta"].append({"arm": c, "edges": e_d.tolist(),
-                                 "counts": np.histogram(d, e_d)[0].tolist()})
-            pred = amp * np.exp(d)
-            rec["lm2"].append({"arm": c, "edges": e_l.tolist(), "truth": np.histogram(lm, e_l)[0].tolist(),
-                               "pred": np.histogram(np.log10(pred), e_l)[0].tolist()})
-            assert sum(rec["lm2"][-1]["pred"]) == sum(rec["lm2"][-1]["truth"]) == len(lm), f"{p} {c}: events off the log10|M|^2 axis"
-            rec["shat"].append({"arm": c, "edges": e_s.tolist(), "truth": np.histogram(shat, e_s, weights=amp)[0].tolist(),
-                                "pred": np.histogram(shat, e_s, weights=pred)[0].tolist()})
-        out[k] = rec
+        if p is not None:
+            out[k] = probe_hists(p, reads, CELLS)
     return out
+
+
+def probe_hists(p, reads, cells):
+    """One probe's histograms for the arms `cells` (reads: {arm: read folder}): Delta per event, true against
+    predicted log10|M|^2 and sqrt(s_hat) weighted by |M|^2 (also analysis/qn_embedding/ablation_read.py)."""
+    from analysis.common.readers import find_pool, split_pool
+    import glob
+    ev, lF = {}, {}
+    for c in cells:
+        f = glob.glob(os.path.join(reads[c], "**", p + ".npz"), recursive=True)
+        f = [x for x in f if ".prev_" not in x]
+        with np.load(f[0]) as z:
+            ev[c] = (z["t"].astype(float), z["q"].astype(float))
+            lF[c] = z["logF"].astype(float) if "logF" in z.files and len(z["logF"]) else 0.0   # t - logF = ln|M|^2
+            pc = str(z["pool"]) if "pool" in z.files else ""
+            rc = z["pool_row"] if "pool_row" in z.files else np.zeros(0, np.int64)
+            if c == cells[0]:
+                pool, prow = pc, rc
+            else:   # every arm scored the same events of the same pool (review 2026-12-11)
+                assert pc == pool and np.array_equal(rc, prow), f"{p}: {c} scored other rows than {cells[0]}"
+    n = len(ev[cells[0]][0])
+    # the scored events' own pool rows (zero_shot_parent.py pool, pool_row); else the first rows of the test pool
+    src = np.load(pool if pool else find_pool(p, role="test"), mmap_mode="r")
+    rows = np.asarray(src[np.sort(prow)])[np.argsort(np.argsort(prow))] if len(prow) == n else np.asarray(src[:n])
+    npart = (rows.shape[1] - 1) // 5
+    mom, pdg, amp = split_pool(rows, npart)
+    amp = np.abs(amp)   # a signed one-loop pool (HD5): the scorer reads its magnitude
+    for c in cells:   # and each arm's truth is that pool's |M|^2 on those rows
+        r = rank_corr(ev[c][0] - lF[c], np.log(amp))
+        assert r > 0.99, f"{p}: {c}'s npz events do not match the pool rows (rank corr {r:.3f})"
+    P = mom[:, 0] + mom[:, 1]
+    # sqrt(s_hat) takes particles 0 and 1 as the incoming pair: checked per pool, both along the beam (pT ~ 0)
+    # and balancing the rest (p0 + p1 = sum of the others)
+    E = np.abs(P[:, 0]).max()
+    pt_in = float(np.abs(mom[:, :2, 1:3]).max() / E)
+    bal = float(np.abs(P - mom[:, 2:].sum(1)).max() / E)
+    assert pt_in < 1e-6 and bal < 1e-4, f"{p}: particles 0, 1 are not the incoming pair (pT/E {pt_in:.2g}, imbalance {bal:.2g})"
+    shat = np.sqrt(np.maximum(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1), 0))
+    dall = np.concatenate([ev[c][1] - ev[c][0] for c in cells])
+    e_d = np.linspace(dall.min(), dall.max(), 61)   # every event of every arm on the axis, none clipped
+    lm = np.log10(amp)
+    lall = np.concatenate([lm] + [np.log10(amp * np.exp(ev[c][1] - ev[c][0])) for c in cells])   # as binned below
+    e_l = np.linspace(lall.min(), lall.max(), 41)   # truth and every arm's prediction on the axis, none dropped
+    e_s = np.linspace(shat.min(), shat.max(), 41)
+    rec = {"probe": p, "pdg": pdg[0].tolist(), "n": n, "incoming_check": {"pT_over_E": pt_in, "imbalance_over_E": bal}, "delta": [], "lm2": [], "shat": []}
+    for c in cells:
+        t, q = ev[c]
+        d = q - t
+        rec["delta"].append({"arm": c, "edges": e_d.tolist(),
+                             "counts": np.histogram(d, e_d)[0].tolist()})
+        pred = amp * np.exp(d)
+        rec["lm2"].append({"arm": c, "edges": e_l.tolist(), "truth": np.histogram(lm, e_l)[0].tolist(),
+                           "pred": np.histogram(np.log10(pred), e_l)[0].tolist()})
+        assert sum(rec["lm2"][-1]["pred"]) == sum(rec["lm2"][-1]["truth"]) == len(lm), f"{p} {c}: events off the log10|M|^2 axis"
+        rec["shat"].append({"arm": c, "edges": e_s.tolist(), "truth": np.histogram(shat, e_s, weights=amp)[0].tolist(),
+                            "pred": np.histogram(shat, e_s, weights=pred)[0].tolist()})
+    return rec
 
 
 TEX = {1: "d", 2: "u", 3: "s", 4: "c", 5: "b", 6: "t", 11: "e^-", 13: r"\mu^-", 15: r"\tau^-", 12: r"\nu_e",
