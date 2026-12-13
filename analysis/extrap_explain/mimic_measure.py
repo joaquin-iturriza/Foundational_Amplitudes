@@ -1324,6 +1324,11 @@ def stageb_recipe(a):
     probes, cands = stageb_need(per, json.load(open(os.path.join(HERE, "data", "mimic_stageb.json"))), a.fmax)
     extra = {p: (f - 1) * d["probes"][p]["n_events"] for p, f in probes.items() if f > 1}
     extra.update({c: (f - 1) * (5e3 if is_loop(c) else 1e4) for c, f in cands.items() if f > 1})
+    # pools whose stored sidecar's recipe id the entry does not reproduce (stageb_check) get no new events: new events
+    # of another spec would not share the stored ones' distribution
+    ck = os.path.join(HERE, "data", "mimic_stageb_check.json")
+    drop = sorted({k.split(":")[0] for k, v in json.load(open(ck)).items() if not v[0]}) if os.path.exists(ck) else []
+    extra = {k: v for k, v in extra.items() if k not in drop}
     ents = stageb_entries(extra, [os.path.join(ROOT, f) for f in STAGEB_SOURCES])
     dst = os.path.join(ROOT, "recipes", "mimic_stageb.yaml")
     with open(dst, "w") as fh:
@@ -1331,7 +1336,7 @@ def stageb_recipe(a):
         yaml.safe_dump({"processes": ents}, fh, sort_keys=False)
     print(json.dumps({"n_entries": len(ents), "n_probes": sum(p in extra for p in probes),
                       "n_candidates": sum(c in extra for c in cands),
-                      "events": sum(e["n_train"] for e in ents), "out": dst}))
+                      "events": sum(e["n_train"] for e in ents), "dropped_by_check": drop, "out": dst}))
 
 
 # stage B's identity check (run on CC): each entry, with its stored roles' counts back (trees 1e4, one-loop 5e3, D102),
