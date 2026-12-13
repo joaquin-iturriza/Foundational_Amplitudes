@@ -21266,6 +21266,129 @@ $\cos\theta_t$, with the network's curve over the truth below; bottom, the media
 $|\log(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ per bin.}\label{fig:extrap_copy_kin_tth_rev}
 \end{figure}
 
+\paragraph{The closest pretraining process, and whether the prediction copies it (2026-12-07 to 2026-12-13).}
+Joaquin, 2026-12-07: ``pick a measure of how close the kinematic distributions are to each other, to find from the
+pretraining datasets the closest process to a given held out process and see if indeed the zero shot distribution
+copies it? Find the closest true\_target vs true\_pretraining match, and the closest pred\_target vs true\_pretraining
+match'' (D877). The pairs above fix the neighbour by hand; here every pretraining process is a candidate. Networks:
+our catalogue's pretraining with quantum numbers and with PDG ids (trial 1333, seed 42), zero-shot on the test split
+of the held-out processes of the six groups of the PID-against-QN read. On a common phase-space measure two
+distributions differ only through $|\mathcal M|^2$, so the measure compares the amplitude shape along the kinematics,
+not the pools' event histograms (set by each pool's sampler): $f=\ln(|\mathcal M|^2 s^{n-2})$ is profiled, its mean per
+bin, along $\sum m_f/\sqrt s$, $\ln y_{\min}$ and $\ln t_{\min}$ in equal-population bins, and $D^2(A,B)$ is the
+event-weighted variance of the profile difference $m^A_b-m^B_b$ with its level removed, averaged over the three
+observables, each pretraining process reweighted inside every bin to the held-out process's distribution of the
+observable. The candidates are the pretraining processes of every multiplicity and order. The spread $\sigma_{D^2}$
+is the median $|D^2-D^2_{\rm rep}|$ over the truth's ten closest, between two disjoint halves of the events. A single
+closest process does not reproduce between the halves: on three hard probes no nearest-neighbour or profile variant
+(bins, observables, all validation events) resolved it on all three (dead ends of steps 4 to 7), and over the stage-A
+probes the truth's closest is the same in both halves with a gap above the spread on only 44 of 223. More events
+sharpen it: per probe $\sigma_{D^2}\propto N_{\rm half}^{-\beta}$, median $\beta=0.70$, $95\%$ bootstrap $[0.64,
+0.76]$ over the 215 probes with three or more finite spreads (fig.~\ref{fig:extrap_mimic_scaling}), and the spread
+falls below the measured gap at $N_{\rm half}$ quartiles 4.3k, 13.0k and 45.8k events (212 probes finite); generating
+them is the open step.
+% src: python3 analysis/extrap_explain/mimic_measure.py scaling_read @194d4eaf2
+% claim: resolved_compute=44
+% claim: n_probes=223
+% claim: median_beta=0.70
+% claim: median_beta_95.0=0.64
+% claim: median_beta_95.1=0.76
+% claim: n_fitted=215
+% claim: n_need_quartiles.0=4.3k
+% claim: n_need_quartiles.1=13.0k
+% claim: n_need_quartiles.2=45.8k
+% claim: n_need_finite=212
+% allow: 1333 42 because they are the trial and the training seed
+% allow: 2 because it is the exponent of the squared amplitude and of s
+% allow: 95 because it is the interval's level
+% allow: 4 7 because they are plan step numbers
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.5\textwidth]{../analysis/extrap_explain/figs/mimic_scaling_spread.pdf}
+\caption{Our catalogue's pretraining with quantum numbers, seed 42, the stage-A held-out processes: $D^2$ against the
+events per probe half $N_{\rm half}$ (each point the median over the probes at one event fraction, bars the
+quartiles). $\sigma_{D^2}$: the truth's half-to-half spread of $D^2$ (median $|D^2-D^2_{\rm rep}|$ over its ten
+closest pretraining processes); $D^2(\mathrm{true}_1,\mathrm{true}_2)$: the distance between the truth's two halves;
+$\propto N_{\rm half}^{-\beta}$: the median per-probe fit through the last point; $\Delta D^2$: the median gap between
+the truth's closest and second-closest pretraining process.}\label{fig:extrap_mimic_scaling}
+\end{figure}
+
+\paragraph{The set of nearly-closest pretraining processes (D918, 2026-12-09 to 2026-12-13).} With a single closest
+out of reach at these event counts, Joaquin's ``4. Yes'' (2026-12-09) takes as the answer per held-out process the set
+of pretraining processes within $\sigma_{D^2}$ of the closest, $S_{\rm true}$ for the truth and $S_{\rm pred}$ for the
+prediction, read from the stored $D^2$ of every candidate (one CPU job, no recompute). The sets are small, a median of
+2 processes for the truth and 3 for the prediction. Match: $S_{\rm pred}$ shares a process with $S_{\rm true}$ on 301
+of 368 held-out processes with quantum numbers and 303 with PDG ids, against $14.8\pm3.5$ for each expected by chance
+(each prediction set paired with the truth sets of its group's other processes): the prediction lands near the same
+pretraining processes as its own truth (fig.~\ref{fig:extrap_mimic_overlap}). Every group is above chance, one loop
+the least, 4 of 22 (quantum numbers) and 6 (PDG ids) against $0.3$ and $0.6$. Copy: the prediction is closer to its
+closest pretraining process than to its own truth by more than $\sigma_{D^2}$ on 100 (quantum numbers) and 118 (PDG
+ids) of 368, at least as close to its own truth on 184 and 172, and in between on 84 and 78
+(fig.~\ref{fig:extrap_mimic_share}); the truth's second half put in place of the prediction ``copies'' on 12 of the
+342 processes where this null is defined. By the design's rule (more processes closer to a pretraining process than
+to their own truth, and than the null, over the null-defined ones) only one loop copies: 9 against 2 closer to their
+own truth and 1 null of 12 with quantum numbers, 10 against 2 and 1 with PDG ids; every other group is no copier. Read
+as generated instead of reweighted the counts barely move: overlap 303 and 291, closer to own truth 181 and 177, in
+between 86 and 72, closer to a pretraining process 101 and 119. So the design's yes branch for the match, in every
+group, and its no branch for copying outside one loop: tree-level predictions of unseen processes take the shape of
+the pretraining processes their truth resembles without collapsing onto them, while one-loop predictions sit near
+pretraining processes their own truth is not near. The two conditionings give the same picture.
+% src: python3 analysis/extrap_explain/mimic_measure.py sets @194d4eaf2
+% claim: _rw:v4_qn.all.median_n_true=2
+% claim: _rw:v4_qn.all.median_n_pred=3
+% claim: _rw:v4_qn.all.overlap=301
+% claim: _rw:v4_qn.all.n=368
+% claim: _rw:v4_pid.all.overlap=303
+% claim: _rw:v4_qn.all.overlap_chance=14.8
+% claim: _rw:v4_qn.all.overlap_chance_spread=3.5
+% claim: _rw:v4_pid.all.overlap_chance=14.8
+% claim: _rw:v4_pid.all.overlap_chance_spread=3.5
+% claim: _rw:v4_qn.loop.overlap=4
+% claim: _rw:v4_qn.loop.n=22
+% claim: _rw:v4_pid.loop.overlap=6
+% claim: _rw:v4_qn.loop.overlap_chance=0.3
+% claim: _rw:v4_pid.loop.overlap_chance=0.6
+% claim: _rw:v4_qn.all.pretraining=100
+% claim: _rw:v4_pid.all.pretraining=118
+% claim: _rw:v4_qn.all.truth=184
+% claim: _rw:v4_pid.all.truth=172
+% claim: _rw:v4_qn.all.undecided=84
+% claim: _rw:v4_pid.all.undecided=78
+% claim: _rw:v4_qn.all.null_copy=12
+% claim: _rw:v4_qn.all.null_defined=342
+% claim: _rw:v4_qn.loop.pretraining_null_defined=9
+% claim: _rw:v4_qn.loop.truth_null_defined=2
+% claim: _rw:v4_qn.loop.null_copy=1
+% claim: _rw:v4_qn.loop.null_defined=12
+% claim: _rw:v4_pid.loop.pretraining_null_defined=10
+% claim: _rw:v4_pid.loop.truth_null_defined=2
+% claim: _rw:v4_pid.loop.null_copy=1
+% claim: plain:v4_qn.all.overlap=303
+% claim: plain:v4_pid.all.overlap=291
+% claim: plain:v4_qn.all.truth=181
+% claim: plain:v4_pid.all.truth=177
+% claim: plain:v4_qn.all.undecided=86
+% claim: plain:v4_pid.all.undecided=72
+% claim: plain:v4_qn.all.pretraining=101
+% claim: plain:v4_pid.all.pretraining=119
+% allow: 4 because it is the user's numbered option
+% allow: 42 because it is the training seed
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/mimic_overlap_sets.pdf}
+\caption{Our catalogue's pretraining, left quantum numbers, right PDG ids, seed 42, zero-shot on the test split of the
+held-out processes, reweighted measure: per group, the share $N_{S_{\rm pred}\cap S_{\rm true}\neq\emptyset}/N_{\rm
+group}$ of processes whose prediction set and truth set share a pretraining process (sets share a process) or not
+(disjoint sets); own truth: each prediction set against its own truth set; other processes' truths: against the truth
+sets of the group's other processes, the share expected by chance.}\label{fig:extrap_mimic_overlap}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/mimic_share_sets.pdf}
+\caption{As fig.~\ref{fig:extrap_mimic_overlap}: per group, the share $N_{\rm outcome}/N_{\rm group}$ of processes
+whose prediction is closer to own truth (at least as close in $D^2$ as to its closest pretraining process), closer to
+a pretraining process (closer to it than to its own truth by more than $\sigma_{D^2}$) or not resolved (in between);
+as generated: each pretraining process's profile from its own events per bin; reweighted: its events reweighted inside
+every bin to the held-out process's distribution of the observable.}\label{fig:extrap_mimic_share}
+\end{figure}
+
 \section{CC-IN2P3 upkeep as CPU jobs, off the login node}\label{sec:cc_login_jobs}
 CC-IN2P3's user support asked on 2026-11-24 that no non-interactive script run on its login nodes (D544). The
 supervisor's three upkeep commands there (the disk watch, the queue feeder, the prune) now run as one-CPU jobs on the
