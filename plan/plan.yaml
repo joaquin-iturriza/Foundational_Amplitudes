@@ -22093,6 +22093,12 @@ entries:
       analysis/divergences/sigma_gen_design_check.py @ccede377 (branch sigma-gen3): July uugg base seed spread 1.14 (logflat);
       worst sigma^3 / sigma^10 seed over best base seed 0.83 / 0.82. The July loop''s Jean Zay paths and BASE22 must be rebuilt
       on siteconf; the round boundary is the existing exp._cycle monkeypatch.'
+  - at: '2026-12-13T16:56:51+00:00'
+    text: 'Closed on Joaquin''s decisions: the fold and write-up of the July heterosc/l2-gen work (D338) are done (sigma-gen
+      merge 95c90f29, july-port merge 13cbb9e3, results.tex sec:div-sampling with src/claim lines, last write-up commit 2460ee07);
+      sigma-driven generation itself (D339) is deferred by D715 (2026-12-01, "5. Nothing for now") and D845 (2026-12-06, "we
+      are not doing this for now"). The step-3 comparison design stays a dead end (never asked for); its unmerged, untested
+      partial code is on branch sigma-gen3 (worktrees/wt-sigma-gen3, tip c10155c2) for when he takes it up.'
   step_waits: {}
   handoff:
     state: 'Steps 1 and 2 done (July heterosc/l2-gen work on trunk, results recorded, origin/heterosc, l2-gen, adaptive-ir
