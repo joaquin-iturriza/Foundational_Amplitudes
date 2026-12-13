@@ -93566,6 +93566,12 @@ entries:
       3.5e-4 and 8.3e-5, far above the best 7.69e-6 (trial 613 stays the val-MSE best: the edge was not a bound); 1 diverged
       at step 1874 (FA-ccin2p3-7aa096cf, 50 non-finite-gradient steps), listed apart; their median re-read pending.'
   step_waits_at: {}
+  brief_quotes:
+  - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
+      do across the training, really really look into anything and everything you can think of that can explain what's happening,
+      don't run a few tests varying the lr, look at the results, say nothing and call it a day.
+    said_at: 2026-11-28T19:09
+    at: '2026-12-13T17:22:31+00:00'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
