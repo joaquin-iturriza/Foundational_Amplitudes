@@ -4497,7 +4497,7 @@ $V/B$ is the constant $C_F(\pi^2-8)$, relative std $1.91\times10^{-12}$
 % allow: 42 43 44 8000 16384 50000 5000 8 1600 because they are seeds, steps, the batch size, pool sizes, the trial count and the step of a spike
 % allow: 10^{-10} 4000 because they are the design's threshold and June's horizon in steps
 \paragraph{$V/B$ against $V$ at current defaults (2026-11-10, D366).}\label{par:vob_now} Why learning the virtual
-over the Born fails for us, and making it work (plan \code{virtual\_over\_born}). The question: at the
+over the Born looked like a failure for us, and whether it works at current defaults (plan \code{virtual\_over\_born}). The question: at the
 template's setup (LLoCa $\mu$P, MuonAdamW, HETEROSC, batch $16384$, $8000$ steps, from scratch, $50000$ training
 events), does training on $V/B$ give a lower MSE of $\log|V|$ than training on $V$? Design: per process one DyHPO
 sweep on $V$ ($8$ trials, seed $42$; \code{sweep/sweep\_config\_vob\_\{tt,uu\}\_V.yaml}); its best configuration rerun
