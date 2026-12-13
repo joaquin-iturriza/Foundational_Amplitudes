@@ -21890,7 +21890,7 @@ entries:
   question: Does the July divergence-study work on origin/heterosc and origin/l2-gen (sigma head and inspection, starved-base
     L1 sigma-reweighted fine-tuning, online L2 adaptive generation, 91+95 files, mostly analysis/divergences) carry over to
     the current HETEROSC loss, what did its studies find, and how is generation driven by the predicted sigma built on it?
-  status: running
+  status: done
   quotes:
   - said_at: '2026-12-06T02:43:09.888000+00:00'
     text: 2. I don't understand how many times I have to say again that we are not doing this for now
@@ -22321,6 +22321,7 @@ entries:
     clause: sigma_generation
     none: 'scope: the comparison study (its step 3) stopped and not run'
   checked_before: 95c90f29^
+  writeup: 720ad86c6
 - id: pretrain_data_saving
   title: 'pretraining saves target data: dataset-size scaling, fine-tuned against scratch, on the current catalog setup'
   question: 'On the current setup (big catalog, every accumulated optimization, the fixed single-fidelity DyHPO), how much
