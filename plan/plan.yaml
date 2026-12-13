@@ -91894,8 +91894,8 @@ entries:
   step_waits:
     '2': 'FA-ccin2p3-7295590f FA-ccin2p3-b1bbb159 FA-ccin2p3-83b14ed5 FA-ccin2p3-70817771: arm (ii)''s quantum-number vectors
       are the encoding the ablation keeps'
-    '1': FA-ccin2p3-7295590f FA-ccin2p3-b1bbb159 FA-ccin2p3-83b14ed5 FA-ccin2p3-70817771 (no B,L / no B,L,spin / species token
-      / species token+mass pretrainings); then their catcase_read eval reads
+    '1': 'FA-ccin2p3-7295590f FA-ccin2p3-b1bbb159 FA-ccin2p3-83b14ed5 FA-ccin2p3-70817771 (the four ablation pretrainings;
+      on their end: submit their catcase_read reads, then ablation_read.py read)'
   handoff:
     state: 'CPU audit done and committed (analysis/qn_embedding/encoding_audit.py @be095ac4c; out/encoding_audit.json, encoding_table.tsv,
       qn_entry_audit.png). Ablation design PASSED 2026-11-28T20:04 (third review). Ablation flags data.drop_properties / data.species_onehot
@@ -91952,7 +91952,7 @@ entries:
     unless I very explicitly ask, we don''t have the resources to be doing all that, we pretrain once and that''s it." (one
     parent each); no decision on fine-tuning these cells'
   step_waits_at:
-    '1': '2026-12-13T17:18:16+00:00'
+    '1': '2026-12-13T17:42:20+00:00'
     '2': '2026-12-13T17:18:25+00:00'
   blocks_steps: *id003
   setup:
