@@ -12067,7 +12067,7 @@ in-region data than $u\bar u g$.
 \subsection{Deeper/cleverer sampling, optimal allocation, and heteroscedastic
 uncertainty}\label{sec:div-sampling}
 
-Building $\sigma$-driven generation into the catalog generator is deferred by Joaquin (D715, D845); its partial, untested code is kept on branch \texttt{sigma-gen3} at \texttt{c10155c2}.
+Sec.~\ref{sec:div-sampling} stops short of building $\sigma$-driven generation into the catalog generator, which is deferred by Joaquin (D715, D845); its partial, untested code is kept on branch \texttt{sigma-gen3} at \texttt{c10155c2}.
 
 \emph{Settled picture of this line of work. The training-density question resolves into three
 layers, which we call \textbf{coverage}, \textbf{emphasis} and \textbf{steering}.
@@ -21225,8 +21225,8 @@ lxplus has room for it (deleted in the second pass below). Of the re-scan's desi
 A second pass (2026-12-01 to 2026-12-06) freed 40.99\,GiB more on CC. With CC at 6.31\,GiB free, CC's copy of the
 lxplus trial dirs went once the copy back to lxplus was verified, together with the superseded catalog fine-tune
 scratch dirs (D676, 31.99\,GiB, 38.46\,GiB free after); the caches again had no unread entry. The stored per-event
-predictions of the run directories followed (D678, 8.27\,GiB), keeping those that a live job, a committed reader of
-open work or the last day's jobs name, then those that open entries only named (D712, 0.73\,GiB); on lxplus the same rule
+predictions of the run directories followed (D678, 8.27\,GiB), keeping those that a live job or a committed reader of
+open work names and those written in the last day, then those that open entries only named (D712, 0.73\,GiB); on lxplus the same rule
 deleted 0.96\,GiB. CC stood at 24.75\,GiB free after the last deletion, below the 38.46\,GiB after D676 because other jobs
 wrote in between. Jean Zay's limit is files rather than bytes: its WORK space stood at 493452 of 500000 files, and
 24 finished transfer-program sweep families (1486 sweep directories, 47955 files) were archived to STORE, one tar per
