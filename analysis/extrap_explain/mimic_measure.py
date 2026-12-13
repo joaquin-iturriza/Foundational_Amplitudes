@@ -1276,7 +1276,12 @@ def stageb(a):
         pev = sum(max(fac - 1, 0) * d["probes"][p]["n_events"] for p, fac in probes.items())
         out[f"fmax{fmax}"] = {"n_probes": len(probes), "n_candidates": len(cands),
                               "probe_extra_events": float(pev),
-                              "candidate_extra_events": float(sum(max(fac - 1, 0) * 1e4 for fac in cands.values())),
+                              # validation pools: trees 1e4, one-loop 5e3 events (D102)
+                              "candidate_extra_events": float(sum(max(fac - 1, 0) * (5e3 if is_loop(c) else 1e4)
+                                                                  for c, fac in cands.items())),
+                              "n_loop_candidates": sum(is_loop(c) for c in cands),
+                              "loop_candidate_extra_events": float(sum(max(fac - 1, 0) * 5e3 for c, fac in
+                                                                       cands.items() if is_loop(c))),
                               "by_prefix": {k: sum(p.split("_")[0] == k for p in probes) for k in ("v4", "dc", "hd")}}
     print(json.dumps(out))
 
