@@ -98078,6 +98078,10 @@ entries:
     prior: no decision (searched site decisions --project FA); no earlier result (searched docs/results.tex and plan findings)
     blocks: nothing
     blocks_steps: []
+    answered_at: '2026-12-13T17:26:45+00:00'
+    decision: D893
+    withdrawn_at: '2026-12-13T17:26:45+00:00'
+    withdrawn_why: duplicate of 04:39:01; D893 approves it
   - ask: 'Scope: the Jean Zay GPU-h confirm line. CLAUDE.md:52 says to confirm above 10 GPU-h on Jean Zay, while your D769
       says Jean Zay hours need no confirm. Remove ''(10 on Jean Zay)'' from CLAUDE.md:52 (then no check is needed), or keep
       it (then site submit gets a GPU-h count for Jean Zay)?'
