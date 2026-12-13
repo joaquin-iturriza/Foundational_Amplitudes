@@ -1,0 +1,3 @@
+# lfs quota -p 20305284 /lustre/fswork, read by site run on jeanzay (cc_disk owner transcript)
+before 2026-12-06T22:40  /lustre/fswork 217164144  5368709120 5368709120       -  493452   500000  500000       -
+after 2026-12-06T22:18Z-run-end  /lustre/fswork 216839220  5368709120 5368709120       -  445973   500000  500000       -

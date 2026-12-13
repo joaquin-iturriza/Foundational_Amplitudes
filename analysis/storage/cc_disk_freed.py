@@ -5,6 +5,9 @@ and df's used (or free) MiB before and after, as GiB. The zero-shot prediction p
 prune pass (scripts/prune_site.sh, preds class of tools/delete_debris.py); their df comes from the jobs that ran just
 before and after (the dry runs, the deletion job that found nothing left).
     python3 analysis/storage/cc_disk_freed.py
+The second pass (2026-12-01 to 2026-12-06, data/cc_disk_2026-12/) adds under "dec": per deletion the GiB its log lists
+as deleted and the free GiB of the df lines just before and after it; the Jean Zay sweep archive's files (the jobs'
+"originals removed" lines) and its WORK file quota before and after.
 """
 import json, os, re
 
@@ -46,4 +49,29 @@ end = dfs("d606_delete_ccj_92867486f0bd.out")[-1][1]
 out["d606"] = {"dirs": n, "kept": kept, "gib": round(s, 2), "free_before_gib": g(after), "free_after_gib": g(end)}
 out["total_listed_gib"] = round(out["d550"]["listed_gib"] + out["frees"]["df_freed_gib"] + out["d556"]["listed_gib"]
                                 + out["d605"]["gib"] + out["d606"]["gib"], 1)
+D2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "cc_disk_2026-12")
+DEL = re.compile(r"^deleted \w+: \d+ entries, ([0-9.]+) GiB", re.M)
+
+
+def around(f):
+    """(GiB deleted, free GiB before, free GiB after) of one deletion log: df lines just before and after its deletions"""
+    t = open(os.path.join(D2, f), errors="replace").read()
+    dels = list(DEL.finditer(t))
+    pre = [m for m in DF.finditer(t) if m.start() < dels[0].start()]
+    post = [m for m in DF.finditer(t) if m.start() > dels[-1].end()]
+    return (round(sum(float(m.group(1)) for m in dels), 2), g(int(pre[-1].group(3))) if pre else None,
+            g(int(post[0].group(3))) if post else None)
+
+
+dec = {}
+for k, f in (("d676", "d676_delete_ccj_3d8bd3853218.log"), ("d678_cc", "FA-ccin2p3-d3d5ab67.out.txt"),
+             ("d712_cc", "FA-ccin2p3-c4590a4b.out.txt"), ("d678_lxplus", "FA-lxplus-6812c5aa.out.txt")):
+    a, b, c = around(f)
+    dec[k] = {"gib": a, "free_before_gib": b, "free_after_gib": c}
+fams = re.findall(r"^(\S+): (\d+) directories, (\d+) files", open(os.path.join(D2, "jz_archive_sweeps_1399179_1399181.out")).read(), re.M)
+q = [int(l.split()[-4]) for l in open(os.path.join(D2, "jz_quota_2026-12-06.txt")) if "/lustre/fswork" in l and not l.startswith("#")]
+dec["jz_archive"] = {"families": len(fams), "dirs": sum(int(x[1]) for x in fams), "files": sum(int(x[2]) for x in fams),
+                     "quota_before": q[0], "quota_after": q[1]}
+dec["cc_total_gib"] = round(dec["d676"]["gib"] + dec["d678_cc"]["gib"] + dec["d712_cc"]["gib"], 2)
+out["dec"] = dec
 print(json.dumps(out))
