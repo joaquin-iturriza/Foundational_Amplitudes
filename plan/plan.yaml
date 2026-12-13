@@ -97838,9 +97838,10 @@ entries:
       Bern-Del Duca-Kilgore-Schmidt hep-ph/9903516; Catani-Dittmaier-Trocsanyi hep-ph/0011222; Mitov-Moch hep-ph/0612149'
     9: 'Transfer study on the new target (D828): one-loop 2->2 pretraining then u u~ -> d d~ g fine-tune against scratch at
       each D_train, target (V/B)/K, after loop_transfer_uudd''s optimisation (D820) gives the HPs'
-    10: 'Catalog extension (D828): once step 2''s matched test reads K better, train V/B/K (terms per process, switched soft,
-      forward, colour-correlated Borns from step 8, threshold inputs where step 5''s read shows structure) on the catalog''s
-      one-loop pools against plain V/B at the catalog''s HPs; designed after step 2''s read'
+    10: 'Catalog extension (D828) on the target that worked: T = V/B - U (U = double logs; Coulomb + Sudakov with heavy finals;
+      soft x0 0.7, forward) on the catalog''s one-loop pools where U is non-zero, against plain V/B at the catalog''s HPs,
+      read on med|ln(V_pred/V_true)| per process and region; designed once Joaquin says the catalog goes ahead on V/B - U
+      in place of D828''s (V/B)/K'
     14: 'K investigation (D854, Joaquin 2026-12-06: ''Still, there is clearly something lt working with the K factor, you
       need to investigate kt and iterate to get something that works''): (A) truth read on six pools (KIT e+e- -> t t~, g
       g -> t t~, u u~ -> d d~, u u~ -> Z Z, u u~ -> Z g, e+e- -> c c~ g; analysis/loop_r/kterms.py): term by term, which terms
@@ -101034,9 +101035,9 @@ entries:
       - 'K arms beat V/B arms beyond seed spread: adopt K for loop transfer'
       - 'no gain: report per-region figures, keep V/B'
     10:
-      feeds: 'D828: the factor on the catalog''s one-loop pools'
+      feeds: 'D828: the loop target on the catalog''s one-loop pools'
       if:
-      - 'K better on the catalog: adopt it as the one-loop target'
+      - 'V/B - U better on the catalog: adopt it as the one-loop target where U is non-zero'
       - 'not better: report per-process figures, keep V/B'
     14:
       feeds: 'D854: why K fails on our pools and which K works'
@@ -101046,7 +101047,6 @@ entries:
         form V/B - U beside it'
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
-    '10': step 2
     '3': step 15 (Part C read done, level on both pools, finding 2026-12-06; whether the switched soft term goes on into K_L
       is designed after step 15's read)
     '2': step 15 (K_mix read done, level on all three by its bar, finding 2026-12-06; K's next form is decided on step 15's
