@@ -63404,7 +63404,8 @@ entries:
   step_waits:
     '4': 'the CC part is done (418 corrected, catalog pools rebuilt); remaining: lxplus parts (step 6) and the 4 non-catalog
       CC pools (v4_udx_awpz val, v4_uux_awpwm val, v4_udx_ccxwp val/test, uubar_ttbar_nlo all roles) to regenerate; 2026-11-30'
-    '5': 'step 3''s Jean Zay inventory (readers: CC and lxplus listed in finding 2026-11-29T02:32)'
+    '5': 'Jean Zay inventory CPU job ccj_9b0ac6311248 (its reader list: runs, recipes and caches naming a shifted pool on
+      Jean Zay), read by detached jz_inventory_read'
     '3': Jean Zay inventory CPU job ccj_9b0ac6311248 (slurm 1819385, tools/unshift_pools.py inventory at the site's 400abe215),
       read by detached jz_inventory_read
   step_why:
@@ -63587,6 +63588,7 @@ entries:
     written: '2026-11-29T03:38:04+00:00'
   step_waits_at:
     '3': '2026-12-13T16:59:52+00:00'
+    '5': '2026-12-13T17:00:02+00:00'
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
