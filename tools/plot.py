@@ -598,7 +598,8 @@ def diag(ps, spec, recs):
         for k in "xy":
             _axes(ax, spec, k)
         ax._ps_equal_limits = True   # ps.make_room leaves the limits: _open_equal sets them
-        ps.process_label(ax, pn["label"], loc=pn.get("loc", "upper left"))   # a panel may place its label where its points are not
+        if pn.get("label"):   # a single-panel figure may carry no label
+            ps.process_label(ax, pn["label"], loc=pn.get("loc", "upper left"))   # a panel may place its label where its points are not
     return fig, axs[0], None
 
 

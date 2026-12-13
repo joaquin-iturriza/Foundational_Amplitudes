@@ -86,10 +86,9 @@ def summary(rows, arm):
             "ratio_q10_q90": [float(np.quantile(ratio, 1 / 10)), float(np.quantile(ratio, 9 / 10))]}
 
 
-WHO = {"F": "$B_2$", "M": "MSE checkpoint"}   # the changed arm, as the legend names it
+WHO = {"F": "$B_2$", "M": r"checkpoint by min MSE($\mu$)"}   # the changed arm, as the legend names it
 AXIS = {"F": (r"batch $B^*$", r"batch $B_2$ (second smallest)"),
-        "M": ("checkpoint on NLL", r"checkpoint on MSE of $\mu$")}   # (x: the kept trial as run, y: the changed arm)
-PANEL = {"two_loop": "two loop", "one_loop": "one loop"}
+        "M": ("checkpoint by min NLL", r"checkpoint by min MSE($\mu$)")}   # (x: the kept trial as run, y: the changed arm)
 
 
 def style(arm):
@@ -108,7 +107,7 @@ def figure(study, key, arm, rows):
                      "yerr": [ma - min(a), max(a) - ma]})
     lab = s.YLAB[key] if study == "two_loop" else YLAB1[key]
     spec = {"kind": "diag", "out": os.path.join(FIG, f"{study}_{arm}_{key}"), "records": recs,
-            "panels": [{"label": PANEL[study], "loc": "lower right"}], "arms": style(arm), "diag_label": None, "legend": "upper left",
+            "panels": [{"label": None}], "arms": style(arm), "diag_label": None, "legend": "upper left",
             "legend_pt": "min", "xscale": "log", "yscale": "log",
             "xlabel": lab + "\n" + AXIS[arm][0], "ylabel": AXIS[arm][1] + "\n" + lab}
     os.makedirs(FIG, exist_ok=True)
@@ -145,15 +144,15 @@ def caption2(key, arm, rows):
                 "the same run's setup with the checkpoint picked on the validation NLL, the default (x axis), one point "
                 "per two-loop searched cell; both train on the NLL and fit sigma after the kept checkpoint; batch, "
                 "learning rate, steps and every other setting equal")
-        leg = ("\"MSE checkpoint worse, beyond seed range\" = all three seeds picked on the MSE above all three picked "
-               "on the NLL; \"MSE checkpoint better, beyond seed range\" = all three below")
+        leg = ("\"checkpoint by min MSE(mu) worse, beyond seed range\" = all three seeds picked on the MSE above all "
+               "three picked on the NLL; \"checkpoint by min MSE(mu) better, beyond seed range\" = all three below")
     return (f"{meas[0].upper() + meas[1:]} on KIT's bulk test events {what} ({len(rows)} cells: {procs}). "
             "Each point is the median over seeds 42, 43, 44 (each seed its own training draw; at a target's largest "
             "D_train the training set is the whole pool for every seed); bars span the smallest to the largest seed on "
             f"each axis. The dashed line is y = x. Legend: {leg}; \"within seed range\" = the two 3-seed ranges "
             f"overlap. Counts: worse {n['HIGHER']}, better {n['LOWER']}, within {n['SAME']}; under no effect a cell "
             f"reads worse (or better) by chance 1 time in 20, so {q95(len(rows))} of {len(rows)} at the 95% level. "
-            "\"two loop\" names the study. Tree parent: pretrained on 22 tree-level datasets; tree + 1-loop parent: "
+            "Tree parent: pretrained on 22 tree-level datasets; tree + 1-loop parent: "
             "those and 7 one-loop datasets; tree + 1- + 2-loop parent: those and the other three KIT two-loop sets.")
 
 
@@ -184,23 +183,24 @@ def seedbars(key):
         if a not in s.HIDDEN:
             arms[f"K_{a}"] = dict(st)
             arms[f"old_{a}"] = dict(st, label=None, open=True, line=":")
-    arms["oldkey"] = {"label": "open, dotted: one training set\nfor all seeds (earlier runs)", "color": "black",
+    arms["newkey"] = {"label": "filled, solid: per-seed training draw", "color": "black", "marker": "o", "line": "-",
+                      "key": True}
+    arms["oldkey"] = {"label": "open, dotted: shared training draw", "color": "black",
                       "marker": "o", "open": True, "line": ":", "key": True}
     spec = {"kind": "panels", "room": True, "out": os.path.join(FIG, f"seedbars_{key}"), "records": recs,
             "xscale": "log", "yscale": "log", "xlabel": r"$D_{\rm train}$", "arms": arms, "ncols": 2, "sharey": False,
-            "panels": [{"label": lab, "ylabel": s.YLAB[key]} for _, lab in s.PROC], "legend_panel": 2,
+            "panels": [{"label": lab, "ylabel": s.YLAB[key]} for _, lab in s.PROC], "legend_panel": 0,
             "legend": "upper right", "panel_loc": "lower left"}
     os.makedirs(FIG, exist_ok=True)
     meas = "Median of |ln(|M|^2_pred/|M|^2_true)|" if key == "med_abs_ln" else "MSE(ln|M|^2)"
-    shown = ", ".join(st["label"].replace("\n", " ") for a, st in s.ARMS.items() if a not in s.HIDDEN)
     s.write_caption(spec["out"], (
         f"{meas} on KIT's bulk test events against the training-set size D_train, one panel per two-loop target "
-        "(e+e- -> u u~ g g at leading colour, g g -> t t~, q q~ -> t t~, g g -> H H). Filled markers, solid lines: "
-        "each cell's searched kept trial rerun at seeds 42, 43, 44, each seed drawing its own D_train training events "
+        "(e+e- -> u u~ g g at leading colour, g g -> t t~, q q~ -> t t~, g g -> H H). \"filled, solid: per-seed "
+        "training draw\" = each cell's searched kept trial rerun at seeds 42, 43, 44, each seed drawing its own D_train training events "
         "from the pool (at a target's largest D_train the pool is the training set, the same for every seed); "
-        "\"open, dotted: one training set for all seeds (earlier runs)\" = the earlier runs of the same trials, "
-        "where every seed trained on the same first D_train events. Marker = median of the three seeds, bar = "
-        f"smallest to largest seed. Arms ({shown}): \"from scratch\" = trained on the target's two-loop events only; "
+        "\"open, dotted: shared training draw\" = the earlier runs of the same trials, where every seed trained on "
+        "the same first D_train events. Marker = median of the three seeds, bar = "
+        "smallest to largest seed. Colours, the three arms: \"from scratch\" = trained on the target's two-loop events only; "
         "\"fine-tuned, tree parent\" = fine-tuned from a model pretrained on 22 tree-level datasets; \"fine-tuned, "
         "tree + 1- + 2-loop parent\" = fine-tuned from a model pretrained on those, 7 one-loop datasets and the other "
         "three KIT two-loop sets. Each run is scored at its best checkpoint by val_loss_no_reg after the sigma fit."))
@@ -259,20 +259,49 @@ PLAIN1 = {"v4_epem_ccxg_nlo": "e+e- -> c c~ g", "uubar_Zg_nlo": "u u~ -> Z g", "
 PARENT1 = {"T": "tree-level", "TL": "tree + one-loop", "L": "one-loop"}
 
 
-def arm_words(sweep, probe):
-    """What a one-loop cell trains, read off its arm token (<family>_<arm>_<probe>_d<k>): from scratch or fine-tuned
-    from which pretraining, on V or V/B."""
-    import re
-    tok = sweep[:sweep.index("_" + probe)].split("_")[-1]
+TARGET1 = (("vbsu", "$V/B-U$"), ("vbksoft", r"$V/(BK_{\rm soft})$"), ("vbkl", "$V/(BK_L)$"), ("vbk", "$V/(BK)$"),
+           ("vb", "$V/B$"))   # the loop_r labels (analysis/loop_r/matched.py ARM), longest tag first
+TARGET1_PLAIN = {"$V/B-U$": "V/B - U", r"$V/(BK_{\rm soft})$": "V/(B K_soft)", "$V/(BK_L)$": "V/(B K_L)",
+                 "$V/(BK)$": "V/(B K)", "$V/B$": "V/B", "$V$": "V"}
+NLL1 = r"$\langle (y-\mu)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}+\mathrm{BCE}_{\rm sign}$"
+MSE1 = r"$\langle (y-\mu)^2\rangle_{\rm val}+\mathrm{BCE}_{\rm sign}$"   # heterosc_mu_only: trains mu on the MSE (experiment.py _per_event_loss)
+
+
+def arm_parts(sweep, probe):
+    """(who, target, extras, loss) of a one-loop cell, read off its name <family>_<arm>_<probe>_d<k> and its sweep
+    config: from scratch or fine-tuned from which pretraining; the target (V, V/B, V/(BK)...); what else sets it apart
+    (standardization of the study, the Maitre target, diagram propagator masks, 16000 steps, the MSE loss); its loss."""
+    import re, yaml
+    fam, tok = sweep[:sweep.index("_" + probe)].rsplit("_", 1)
+    cfg = yaml.safe_load(open(os.path.join(ROOT, "sweep", f"sweep_config_{sweep}.yaml")))
+    fx = {k: str(v).strip("'").lower() for k, v in (cfg.get("fixed_params") or {}).items()}
     a = re.match(r"(scr|ft(TL|T|L))", tok)
-    who = "from scratch" if a[1] == "scr" else f"fine-tuned from {PARENT1[a[2]]} pretraining"
-    return who + (", on V/B" if "vb" in tok else ", on V")
+    who = "scratch" if a[1] == "scr" else {"T": "fine-tuned, tree", "TL": "fine-tuned, tree+1L", "L": "fine-tuned, 1L"}[a[2]]
+    if a[1] != "scr" and "Lddg" in tok:
+        who += r"+$d\bar dg$"   # parent ltu_pre_vb_L22ddg: the one-loop pretraining with u u~ -> d d~ g
+    word = fam.split("_", 1)[1] if "_" in fam else ""   # ltumk_<study> or lr_kfac[_<variant>]
+    target = next((lab for tg, lab in TARGET1 if tg in tok or tg == word), "$V$")
+    if fam.startswith("lr_kfac") and fx.get("data.target_loop_factor") == "true":
+        target = "$V/(BK_L)$" if fx.get("data.target_loop_line") == "true" else r"$V/(BK_{\rm soft})$"
+    ex = []
+    ex += {"ltumk_slim": ["per-process std."], "ltumk_maitre": ["Maitre target"]}.get(fam, [])
+    ex += ["propagator masks"] if "propsrch" in tok else []
+    ex += ["16000 steps"] if "16k" in tok else []
+    mse = fx.get("training.heterosc_mu_only") == "true"
+    ex += [r"MSE($\mu$) loss"] if mse else []
+    return who, target, ex, MSE1 if mse else NLL1
+
+
+def arm_plain(parts):
+    who, target, ex, _ = parts
+    return ", ".join([who.replace(r"$d\bar dg$", "d d~ g"), "target " + TARGET1_PLAIN[target]]
+                     + [e.replace(r"MSE($\mu$)", "MSE(mu)") for e in ex])
 
 
 def curve_figs():
     """curvefig: the validation curves of the one-loop cells where B2 reads HIGHER (worse beyond the seed range), each
-    cell a panel with its K (searched batch) and F (B2) runs at seeds 42-44, each run's kept checkpoint marked; one
-    figure per process (the passed step-23 design: 'worse, listed with its validation curves')."""
+    cell a panel with its K (searched batch) and F (B2) runs at seeds 42-44, each run's minimum marked; one figure per
+    process (the passed step-23 design: 'worse, listed with its validation curves')."""
     sys.path.insert(0, os.path.join(ROOT, "analysis", "loop_transfer_uudd"))
     import seed_read as sr   # noqa: E402 (this directory)
     from transfer_read import probe_of
@@ -285,10 +314,12 @@ def curve_figs():
         by.setdefault(probe_of(c), []).append(c)
     stats = []
     for p, cs in by.items():
-        cs.sort(key=lambda c: (arm_words(c, p), srch[c]["D_train"], c))
-        recs, panels, lines = [], [], []
+        P = {c: arm_parts(c, p) for c in cs}
+        cs.sort(key=lambda c: (arm_plain(P[c]), srch[c]["D_train"], c))
+        recs, panels, lines, up, down = [], [], [], [], []
         for i, c in enumerate(cs, 1):
             runs = []
+            Bs, B2 = srch[c]["best_batch"], srch[c]["choices"][1]
             for arm, tag in (("K", "kb"), ("F", "fb")):
                 for sd in (42, 43, 44):
                     k = next(k for k in cur if k.startswith(c + "__") and k.endswith(f"_rerun{tag}s{sd}"))
@@ -297,42 +328,56 @@ def curve_figs():
                     recs += [{"panel": i - 1, "arm": f"{arm}{sd}", "x": a, "y": b} for a, b in zip(x, y)]
                     j = int(np.argmin(y))
                     recs.append({"panel": i - 1, "arm": f"m{arm}", "x": x[j], "y": y[j]})
-                    stats.append({"cell": c, "arm": arm, "seed": sd, "best_frac": x[j] / x[-1], "rise": y[-1] - y[j]})
+                    stats.append({"cell": c, "arm": arm, "seed": sd, "best_frac": x[j] / x[-1], "rise": y[-1] - y[j],
+                                  "nll": P[c][3] == NLL1, "B2_over_Bstar": B2 / Bs})
+            (up if B2 > Bs else down).append(i)
             yl = sr._ylim(runs, upto_min=False)
             D = srch[c]["D_train"]
-            panels.append({"label": f"({i}) $D_{{\\rm train}}={D:.0f}$", "ylim": yl, "ylabel": sr.VAL})
-            ch = srch[c]["choices"]
-            lines.append(f"({i}) {arm_words(c, p)}, D_train = {D:.0f}, B* = {srch[c]['best_batch']}, B2 = {ch[1]} [{c}]")
+            who, target, ex, ylab = P[c]
+            panels.append({"label": f"({i}) {who}, {target}\n" + ", ".join([f"$D_{{\\rm train}}={D:.0f}$"] + ex),
+                           "ylim": yl, "ylabel": ylab})
+            lines.append(f"({i}) {arm_plain(P[c])}, D_train = {D:.0f}, B* = {Bs}, B2 = {B2} [{c}]")
         arms = {}
         for arm, col, lab in (("K", "blue", "batch $B^*$"), ("F", "vermillion", r"batch $B_2$")):
             for sd in (42, 43, 44):
                 arms[f"{arm}{sd}"] = {"label": lab if sd == 42 else None, "color": col, "marker": None, "line": "-"}
             arms[f"m{arm}"] = {"label": None, "color": col, "marker": "v", "line": ""}
-        arms["key_min"] = {"label": "kept checkpoint", "color": "black", "marker": "v", "line": "", "key": True}
+        arms["key_min"] = {"label": "min val_loss_no_reg", "color": "black", "marker": "v", "line": "", "key": True}
         base = os.path.join(FIG, f"one_loop_F_curves_{p}")
+        rel = (f"B2 is larger than B* in panels {', '.join(map(str, up))}" if up else "") + \
+              ("; " if up and down else "") + (f"B2 is smaller than B* in panels {', '.join(map(str, down))}" if down else "")
+        mse = [str(i) for i, c in enumerate(cs, 1) if P[c][3] == MSE1]
         cap = (f"Validation loss against training step for {PLAIN1[p]} at one loop, one panel per searched cell where "
-               "training at the second-smallest offered batch B2 ends worse than at the searched batch B* beyond the "
-               "three seeds' range in the median of |ln(|V_pred|/|V_true|)| on the test events. Legend: \"batch B*\" "
-               "(blue) = the search's kept trial rerun at the batch the search picked, B*, seeds 42, 43, 44; \"batch B2\" (vermillion) = "
-               "the same trial and learning rate at B2, same seeds and steps; \"kept checkpoint\" (triangle) = each run's "
-               "lowest validation point, the model that is scored. Each seed draws its own D_train training events. "
-               "y axis: <(y-mu)^2/2sigma^2 + ln sigma>_val + BCE_sign, with y the standardized target, mu and sigma the "
-               "network's predicted mean and width and BCE_sign the sign classifier's cross-entropy. Each panel's y "
-               "range covers the curves from step 200 on without isolated spikes, which run off the top. Panels: "
-               + "; ".join(lines) + ".")
+               "training at the second-smallest offered batch B2 ends worse than at the batch B* the search picked, "
+               "beyond the three seeds' range in the median of |ln(|V_pred|/|V_true|)| on the test events. Legend: "
+               "\"batch B*\" (blue) = the search's kept trial rerun at B*, seeds 42, 43, 44; \"batch B2\" (vermillion) = "
+               "the same trial and learning rate at B2, same seeds and steps; \"min val_loss_no_reg\" (triangle) = each "
+               "run's lowest validation point, the model that is scored. " + rel + ". Each seed draws its own D_train "
+               "training events. y axis: <(y-mu)^2/2sigma^2 + ln sigma>_val + BCE_sign (the NLL the runs train on)"
+               + (f", except panel{'s' if len(mse) > 1 else ''} {', '.join(mse)}, trained on the MSE of mu: "
+                  "<(y-mu)^2>_val + BCE_sign" if mse else "")
+               + "; y is the standardized target, mu and sigma the network's predicted mean and width, BCE_sign the "
+               "sign classifier's cross-entropy. Each panel's y range covers the curves from step 200 on without "
+               "isolated spikes, which run off the top. Panel labels: training (scratch, or fine-tuned from the tree, "
+               "tree + one-loop (tree+1L) or one-loop (1L) pretraining), the target (V the one-loop virtual, B the Born, "
+               "K a loop factor, U the universal part), D_train and what else sets the cell apart (standardization per "
+               "process instead of pooled, the Maitre target, diagram propagator masks, 16000 steps, the MSE(mu) loss). "
+               "Panels: " + "; ".join(lines) + ".")
         spec = {"kind": "panels", "out": base, "records": recs, "arms": arms, "panels": panels, "ncols": 2,
-                "sharey": False, "xlabel": "training step", "ylabel": sr.VAL, "yscale": "linear",
+                "sharey": False, "xlabel": "training step", "ylabel": NLL1, "yscale": "linear",
                 "legend": "upper right", "panel_loc": "lower left", "legend_panel": 0}
         os.makedirs(FIG, exist_ok=True)
         s._draw(spec, base, cap)
         print("FIG", base + ".png")
     for arm in ("K", "F"):
-        f = np.array([r["best_frac"] for r in stats if r["arm"] == arm])
-        r = np.array([r["rise"] for r in stats if r["arm"] == arm])   # last minus lowest validation loss, nats
-        print("BESTFRAC " + json.dumps({"arm": arm, "runs": len(f), "median": float(np.median(f)),
-                                        "share_last_tenth": float(np.mean(f > 0.9)), "share_first_half": float(np.mean(f < 0.5)),
-                                        "share_last_above_best_by_1": float(np.mean(r > 1)),
-                                        "rise_median": float(np.median(r))}))
+        for side, sel in (("all", lambda r: True), ("B2>B*", lambda r: r["B2_over_Bstar"] > 1), ("B2<B*", lambda r: r["B2_over_Bstar"] < 1)):
+            g = [r for r in stats if r["arm"] == arm and sel(r)]
+            f = np.array([r["best_frac"] for r in g])
+            rr = np.array([r["rise"] for r in g if r["nll"]])   # last minus lowest validation NLL, nats (NLL runs only)
+            print("BESTFRAC " + json.dumps({"arm": arm, "cells": side, "runs": len(f), "median": float(np.median(f)),
+                                            "share_last_tenth": float(np.mean(f > 0.9)), "share_first_half": float(np.mean(f < 0.5)),
+                                            "nll_runs": len(rr), "share_last_above_best_by_1": float(np.mean(rr > 1)),
+                                            "rise_median": float(np.median(rr))}))
 
 
 def main():
