@@ -1557,9 +1557,10 @@ def reviewed_content():
     rb("init")
     open(md, "a").write("a new rule\n")
     before = due()
-    refused = rb("bashpre", stdin=commit).returncode
+    noted = lambda: 2 if "REVIEW DUE" in rb("bashpre", stdin=commit).stdout else 0   # a note since 2026-12-13
+    refused = noted()
     rb("begin", "claudemd-keeper"); rb("advance", "claudemd-keeper")
-    allowed = rb("bashpre", stdin=commit).returncode
+    allowed = noted()
     g("commit", "-qam", "rule")
     after = due()
     scenario("review backlog: a CLAUDE.md edit reviewed uncommitted, then committed, is not due again",
@@ -1567,8 +1568,8 @@ def reviewed_content():
              before + "\n" + after)
     open(md, "a").write("another rule\n")
     again = due()
-    scenario("review backlog: a further CLAUDE.md edit after that commit is due, and its commit refused",
-             "DUE" in again and rb("bashpre", stdin=commit).returncode == 2, again)
+    scenario("review backlog: a further CLAUDE.md edit after that commit is due, and its commit noted",
+             "DUE" in again and noted() == 2, again)
 
 
 SM = os.path.join(ROOT, "sweep", "sweep_manager.py")
@@ -2588,12 +2589,13 @@ def command_reading():
                                        capture_output=True, text=True, cwd=root, env=genv)
     r1 = gate(wt)
     scenario("review gate: an edit in a worktree is judged on the main checkout's watermark, not its stale copy",
-             r1.returncode == 0, r1.stdout + r1.stderr)
+             r1.returncode == 0 and "REVIEW DUE" not in r1.stdout, r1.stdout + r1.stderr)
     for name in ("repo-reviewer",):
         open(os.path.join(st, name), "w").write("%s 0 0\n" % old)
     r2, r3 = gate(wt), gate(repo)
-    scenario("review gate: a real backlog of 700 lines still refuses the edit, in the worktree and the main checkout",
-             r2.returncode == 2 and r3.returncode == 2 and "repo-reviewer" in r2.stderr, r2.stdout + r2.stderr)
+    scenario("review gate: a real backlog of 700 lines notes the edit (never refuses), in the worktree and the main "
+             "checkout", r2.returncode == 0 and r3.returncode == 0 and "REVIEW DUE" in r2.stdout + r3.stdout
+             and "repo-reviewer" in r2.stdout, r2.stdout + r2.stderr)
 
     # 7. the step prompt asks for a placement before every named submission
     tpl = open(os.path.join(ROOT, "plan", "step_prompt_legacy.txt")).read()

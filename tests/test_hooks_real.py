@@ -1025,8 +1025,8 @@ def _repo_with_backlog(prefix):
 
 def review_modes():
     """B4 and switch-over E: the Stop nudge (`check`) and `bashpost` are gone: no registration in
-    .claude/settings.json names them and the script answers them with its usage; gate and bashpre still refuse an
-    overdue pillar."""
+    .claude/settings.json names them and the script answers them with its usage; gate and bashpre note an overdue
+    pillar."""
     repo, g, rb = _repo_with_backlog("rb4_")
     open(os.path.join(repo, "a.py"), "a").write("".join("y%d = %d\n" % (i, i) for i in range(600)))
     commit = J({"tool_name": "Bash", "tool_input": {"command": "git commit -qam x"}})
@@ -1034,11 +1034,12 @@ def review_modes():
     c, bp = rb("check", stdin="{}"), rb("bashpost", stdin=commit)
     pre, gate = rb("bashpre", stdin=commit), rb("gate", stdin=edit)
     reg = open(os.path.join(ROOT, ".claude", "settings.json")).read()
-    scenario("B4: an overdue pillar: check and bashpost are unregistered and unknown (usage), bashpre refuses its "
-             "commit, gate its edit",
+    scenario("B4: an overdue pillar: check and bashpost are unregistered and unknown (usage), bashpre notes its "
+             "commit and gate its edit, neither refuses (agent_redesign 2026-12-13)",
              "review_backlog.sh check" not in reg and "review_backlog.sh bashpost" not in reg
-             and "usage" in c.stderr and "usage" in bp.stderr and pre.returncode == 2 and gate.returncode == 2,
-             (c.stderr[:200], bp.stderr[:200], pre.returncode, gate.returncode))
+             and "usage" in c.stderr and "usage" in bp.stderr and pre.returncode == 0 and gate.returncode == 0
+             and "REVIEW DUE" in pre.stdout and "REVIEW DUE" in gate.stdout,
+             (c.stderr[:200], bp.stderr[:200], pre.returncode, gate.returncode, pre.stdout[:200]))
 
 
 def review_paths():
