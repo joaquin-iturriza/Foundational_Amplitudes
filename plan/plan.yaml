@@ -18237,6 +18237,14 @@ entries:
       Stop now refuses until each owed figure is sent or deferred with a reason: 37 owed at merge (python3 .claude/hooks/stop_conditions.py
       --owed). Findings answering Joaquin stay listed until plan sent --in/--deferred; a message carrying a finding''s new
       numbers is only a suggestion. Evidence nit fixed at 476fc06cd (a URL''s port is no file:line).'
+  - at: '2026-12-13T16:56:28+00:00'
+    text: '2026-12-13 stall-detector fix (10a662938, main session''s order replacing the progress.py brief): entry_status
+      (tools/plan.py) now reads a step wait naming no run id, no date and no working agent as STALLED (''free-text wait, nothing
+      checks it'') once the entry''s last sign of life (wait recorded, owner transcript, run submitted/ended) is over 6 h
+      old; a wait on a live run of another item stays WAITING (it read STALLED before); plan wait warns on an unchecked wait.
+      Live plan status: 13 entries WAITING -> STALLED; catalog_case and kit_twoloop_data stay WAITING until 6 h after their
+      owners'' 16:08-16:10 activity. The uncommitted unread_runs Stop condition was dropped as redundant. Tests: tests/test_plan_status.py
+      9 pass, 10 related plan/stop test files 45 pass (.venv-cpu).'
   handoff:
     state: 'Rebuilt 2026-12-04 by the next owner adb83e7412643ed9d from the last two messages of owner a5c1ba0a95639d61f (its
       own plan handoff did not record), each claim re-read. Step 37 code is on branch owed-gate in worktrees/wt-owed at cfcc7663c,
