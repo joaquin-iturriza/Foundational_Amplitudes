@@ -59697,7 +59697,6 @@ entries:
     - scripts/job_ccdisk_d556.sh
     - scripts/job_disk_inventory.sh
     - scripts/job_storage_frees.sh
-    - tools/sweep_prune.py
   dead_ends:
   - tried: D556 cache census with the in-use recipes taken from 'plan show' text of the entries with an owner (commit 6feea6e1f,
       analysis/storage/open_recipes_2026-11-25.txt, 52 stems + datasaving glob)
