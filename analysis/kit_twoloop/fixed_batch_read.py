@@ -300,20 +300,6 @@ def arm_plain(parts):
                      + [e.replace(r"MSE($\mu$)", "MSE(mu)").replace("prop.", "propagator").replace("16k", "16000") for e in ex])
 
 
-def cap_ylim(k_runs, f_runs, x0=200):
-    """A curve panel's y range: the B* runs from step x0 on without isolated spikes (seed_read._ylim's rule) and the B2
-    runs from x0 up to their minimum, so a B2 blow-up after its minimum runs off the top instead of flattening both."""
-    lo, hi = np.inf, -np.inf
-    for r, upto in [(r, False) for r in k_runs] + [(r, True) for r in f_runs]:
-        x, y = np.asarray(r["val_steps"]), np.asarray(r["val_curve"])
-        k, m = int(np.argmin(y)), x >= x0
-        lo = min(lo, y[k])
-        hi = max(hi, y[m & (x <= x[k])].max() if upto and (m & (x <= x[k])).any() else
-                 max(np.percentile(y[m], 97), y[-1]) if not upto else y[k])
-    pad = (hi - lo) / 12   # plot margin (layout)
-    return [lo - 3 * pad, hi + pad]
-
-
 def curve_figs():
     """curvefig: the validation curves of the one-loop cells where B2 reads HIGHER (worse beyond the seed range), each
     cell a panel with its K (searched batch) and F (B2) runs at seeds 42-44, each run's minimum marked; one figure per
@@ -347,7 +333,7 @@ def curve_figs():
                     stats.append({"cell": c, "arm": arm, "seed": sd, "best_frac": x[j] / x[-1], "rise": y[-1] - y[j],
                                   "nll": P[c][3] == NLL1, "B2_over_Bstar": B2 / Bs})
             (up if B2 > Bs else down).append(i)
-            yl = cap_ylim(runs[:3], runs[3:])
+            yl = sr._ylim(runs, upto_min=True)   # each curve up to its minimum: a later blow-up runs off the top
             D = srch[c]["D_train"]
             who, target, ex, ylab = P[c]
             panels.append({"label": f"({i}) {who}, {target}\n$D_{{\\rm train}}={D:.0f}$" + ("\n" + ", ".join(ex) if ex else ""),
@@ -373,9 +359,8 @@ def curve_figs():
                + (f", except panel{'s' if len(mse) > 1 else ''} {', '.join(mse)}, trained on the MSE of mu: "
                   "<(y-mu)^2>_val + BCE_sign" if mse else "")
                + "; y is the standardized target, mu and sigma the network's predicted mean and width, BCE_sign the "
-               "sign classifier's cross-entropy. Each panel's y range is capped: it covers the B* curves from step 200 on "
-               "without isolated spikes and the B2 curves from step 200 up to their minimum; B2's later rise and any "
-               "spike run off the top (the rise in numbers: last minus lowest validation loss, per run, in the hand-back). "
+               "sign classifier's cross-entropy. Each panel's y range is capped: it covers every curve from step 200 up to "
+               "its minimum (min L_val), with room above; the rise after the minimum, of either batch, runs off the top. "
                "Panel labels: training (scratch, or fine-tuned from the tree, "
                "tree + one-loop (tree+1L) or one-loop (1L) pretraining; 1L+ee->d d~ g = the one-loop 2 -> 2 pretraining "
                "plus the one-loop e+e- -> d d~ g pool, recipes/ltu_mk_L22ddg.yaml), the target (V the one-loop virtual, "
