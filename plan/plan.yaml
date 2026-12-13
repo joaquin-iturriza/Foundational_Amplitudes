@@ -98519,9 +98519,9 @@ entries:
     decision: D917
   owner:
     agent: ab75320d08b87f6ce
-    state: working
+    state: stopped
     since: '2026-12-13T17:17:27+00:00'
-    state_at: '2026-12-13T17:42:57.211000+00:00'
+    state_at: '2026-12-13T17:45:01+00:00'
     context: 148661
     context_at: '2026-12-13T17:43:34+00:00'
   step_waits:
