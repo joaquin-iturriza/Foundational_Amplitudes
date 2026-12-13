@@ -98065,6 +98065,10 @@ entries:
     prior: no decision (searched site decisions --project FA); no earlier result (searched docs/results.tex and plan findings)
     blocks: lxplus pruning and any lxplus job
     blocks_steps: []
+    answered_at: '2026-12-13T17:26:27+00:00'
+    decision: D893
+    withdrawn_at: '2026-12-13T17:26:27+00:00'
+    withdrawn_why: D893 'yes, lxplus up again' approves the reset
   - ask: 'Scope: reset the lxplus checkout to its latest commit (needs your relogin: ssh -O exit lxplus && ssh -fN lxplus,
       then site run lxplus FA -- git reset --hard HEAD)?'
     at: '2026-12-08T04:39:45+00:00'
