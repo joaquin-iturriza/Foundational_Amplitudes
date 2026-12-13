@@ -16578,8 +16578,7 @@ entries:
       be started by hand)
     '30': '2026-12-14: re-read parts 1-4 against the D778 a-e build (finding 2026-12-04T11:59) and part 3''s check (2026-12-03T00:12);
       close or name what is left'
-    '35': the guardrails entry's fixes to submit_guard placement (--check counted as a submission) and the reserve/spend registration,
-      then 2026-12-10 re-measure
+    '35': '2026-12-14: its 2026-12-10 re-measure date has come; run token_share.py --refusals on 2026-12-04..12-11'
     '38': a1515552db10fd724
     '39': a55411519380bbcc7
     '40': FA-ccin2p3-c6f9a513
@@ -18334,6 +18333,7 @@ entries:
     '11': '2026-12-13T18:29:05+00:00'
     '12': '2026-12-13T18:29:15+00:00'
     '30': '2026-12-13T18:29:22+00:00'
+    '35': '2026-12-13T18:29:32+00:00'
   setup:
     lines:
     - text: The main session's Stop runs plan_check.py through dispatch.py (settings.json:38, under Stop); figures_handed_back
