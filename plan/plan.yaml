@@ -93952,23 +93952,18 @@ entries:
         at its'
       at: '2026-12-13T17:38:31+00:00'
       by: a5200939b455fdd76
-    - text: 'Test metric: reread.py joins the predictions to the frozen pool rows and readout.py reads median |ln(pred/true)|
-        on all test events and per region (10% largest true |M|^2, 50% smallest, 10% smallest y_min, rest)'
-      src: analysis/ft_edge/reread.py:1-12
-      cited: '"""Plan ft_edge step 1, the site half: per run of data/cells.json, its per-event predictions at the best checkpoint,
-        joined to the pool events they score, packed small for the home half (readout.py).  Predictions: <run>/sigma_stage/preds_{val,test}.npz
-        (HETEROSC runs: the sigma stage scores the mu head frozen at its best checkpoint, the run''s reported model, D276),
-        else $SCRATCH/zz_delta/<sweep>__<trial>/preds_*.npz (tools/eval_delta.py). A run with neither is listed as missing.
-        The pool: of the recipe''s processes (config.yaml data.processes_file), the frozen pool of that role whose |M|^2 at
-        pool_row equals the saved truth on every event (rtol TOL); its momenta give the regions. Per event: ln|M|^2_true,
-        r = ln(pred/true), sqrt(s_hat) (the two incoming), y_min = min over every pair of legs of |s_ij| / s_hat (features()),
-        and the final-state particles'' count; per split, the whole split''s standardised MSE, MSE(ln) and median |Delta|
-        (`full`, the check against the recorded values).  site run --job ccin2p3 FA -- python analysis/ft_edge/reread.py <set>
-        [<set> ...]   (CC''s runs of the sets)'
-      at: '2026-12-13T17:36:15+00:00'
+    - text: 'Test metric: readout.py reads median |ln(pred/true)| on all test events and per region (10% largest true |M|^2,
+        50% smallest, 10% smallest y_min, rest)'
+      src: analysis/ft_edge/readout.py:82-92
+      cited: 'REG = {"top10_M2": r"10% largest $|\mathcal{M}|^2$", "singular10_ymin": r"10% smallest $\mathrm{min}_{ij}|s_{ij}|/\hat
+        s$", "rest": "all other events", "bottom50_M2": r"50% smallest $|\mathcal{M}|^2$"} REGC = ("vermillion", "blue", "green",
+        "purple") YR = r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$" ARM = {"ft": ("fine-tuned",
+        "vermillion", "o"), "scr": ("from scratch", "blue", "s")}   # Regions (D613/D614: "performance in different kinematic
+        regions"). source of 10%: par:ladder_nlo_hists''s split of # the 10% largest |M|^2 (the pole events that dominate
+        MSE), kept for comparability; the 10% smallest y_min the same # share so the two tails weigh alike; 50%: the median
+        split of |M|^2 (below and above the median event). TOP, SING, LOW = 0.1, 0.1, 0.5'
+      at: '2026-12-13T17:38:41+00:00'
       by: a5200939b455fdd76
-      checked_at: '2026-12-13T17:37:48+00:00'
-      wrong: median and regions are in readout.py:5-9,82-92
     checked_by: af71385debac9f8ab
     checked_at: '2026-12-13T17:37:48+00:00'
 - id: extrap_explain
