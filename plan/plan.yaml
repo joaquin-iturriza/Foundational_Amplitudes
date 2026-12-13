@@ -15829,12 +15829,6 @@ entries:
     35: 'Refusal cost after the D558 fixes (133a1b102, 2026-11-25): python3 tools/token_share.py --refusals --since 2026-11-26T00:00
       --until 2026-12-03T00:00, per role and check against the 2026-11-09..23 window (13.7% of all tokens upper, 5.0% lower;
       main session 32.1%, owners 6.5%); per day, since the windows differ in length; add the after-window to par:refusal-cost'
-    36: 'Audit of wrong statements (Joaquin 2026-12-04: ''this is a problem with everything you are doing ... You were asked
-      many times to set up things in a way to make the setup work''): from the transcripts of the last 7 days, every statement
-      Joaquin called wrong or a lie, each traced to the agent that first wrote it, what it had read and not read, what brief
-      and hand-off it started from, its context size; the pattern across them; the setup changes (brief template, hand-off
-      form, owner lifetime and context use, main-session relay) that the traced causes call for, each tied to the cases it
-      would have stopped'
     38: Send Joaquin the held figures and findings, each cold-read, one per message (ft_edge traj x2 + arms, dan_on_v4 delta/dist
       PP4, hp_defaults lr_sens_batch/scale_wd_steps, zng_collab context/nll_lloca_n2/curves_slim with the 177x finding 2026-12-03T22:41,
       target_v4 x6 after v1-legend redraw, tt_ratio_hist after its caption fix, the curve-label cause finding 2026-12-03T16:15);
@@ -16560,11 +16554,6 @@ entries:
         step'
       - 'a fixed check still misfires or a new misfire enters the top ten: fix it through a mechanical-worker and measure
         again'
-    36:
-      feeds: what to change in how every agent is set up so statements reaching Joaquin are right
-      if:
-      - 'a pattern found: the changes go to Joaquin with the traced cases'
-      - 'no common cause: each case''s cause and fix listed'
     38:
       feeds: Joaquin 2026-12-04 'don't send me anything until the hook is fixed'
       if:
@@ -16590,7 +16579,6 @@ entries:
       probe_site tries ssh before DOWN), 2026-11-24
     '35': the guardrails entry's fixes to submit_guard placement (--check counted as a submission) and the reserve/spend registration,
       then 2026-12-10 re-measure
-    '36': four transcript-tracing forks of this owner (ad0abf938c2ae9147, a6257b16cdcb6cfd0, a0c0b8a12c66a99c4, a3eb492b0777ea3b0)
     '38': a1515552db10fd724
     '39': a55411519380bbcc7
     '40': FA-ccin2p3-c6f9a513
