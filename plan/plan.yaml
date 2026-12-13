@@ -93849,6 +93849,120 @@ entries:
       don't run a few tests varying the lr, look at the results, say nothing and call it a day.
     said_at: 2026-11-28T19:09
     at: '2026-12-13T17:22:31+00:00'
+  setup:
+    lines:
+    - text: 'Step-3 searches: sweep/sweep_config_ftedge_s3_{ft,scr}_{bbx_zz,ee_ttbar_nlo}.yaml (+ _002 edge wave for the t
+        t~ one-loop fine-tune), DyHPO single fidelity t_steps [8500], driven by sweep/drive.py; fixed data.train_subsample
+        3162, eval_subsample null, seed 42, plot true, HETEROSC with heterosc_select mu_mse'
+      src: sweep/sweep_config_ftedge_s3_ft_ee_ttbar_nlo_002.yaml:21-48
+      cited: 'objective_scale: auto seed: 731904417 n_startup: 3 total_budget: 10000 waves: - 3 fidelity_schedule: t_steps:
+        - 8500 fixed_params: data.source: recipes data.processes_file: ${PROJECT_DIR}/recipes/catalog_v4_datasaving_ee_ttbar_nlo.yaml
+        data.train_subsample: 3162 data.eval_subsample: ''null'' data.phase_space_on_pool: ''true'' data.memmap: ''false''
+        training.heterosc_select: mu_mse evaluation.train_subsample: 2000 seed: 42 plot: ''true'' warm_start_idx: ''null''
+        data.target_over_born: ''true'' data.target_physics_factor: ''false'' data.target_physics_orders: ''false'' training.lr:
+        0.007817 fine_tune.pretrained_path: ${PROJECT_DIR}/runs/data_saving/dsave_parent_treesin_r4/models/model_run0_best.pt
+        fine_tune.target_stats: own fine_tune.offshell_stats: parent'
+      at: '2026-12-13T17:36:15+00:00'
+      by: a5200939b455fdd76
+    - text: 'Fine-tune arm: base_config and fine_tune.pretrained_path = runs/data_saving/dsave_parent_treesin_r4 (t t~ one
+        loop), target_stats own, offshell_stats parent, data.target_over_born true; searched batchsize int_log [128,3162],
+        fine_tune.lr_scale (edge wave [0.0632,31.6]) on fixed training.lr 0.007817, layer_decay, muon_wd, reg, warmup, eta_min,
+        ema'
+      src: sweep/sweep_config_ftedge_s3_ft_ee_ttbar_nlo_002.yaml:13-88
+      cited: 'time: 00:17:00 paths: null sweep_name: ftedge_s3_ft_ee_ttbar_nlo_002 base_config: ${PROJECT_DIR}/runs/data_saving/dsave_parent_treesin_r4
+        n_trials: 3 dyhpo: surrogate: gp n_candidates: 2000 objective_scale: auto seed: 731904417 n_startup: 3 total_budget:
+        10000 waves: - 3 fidelity_schedule: t_steps: - 8500 fixed_params: data.source: recipes data.processes_file: ${PROJECT_DIR}/recipes/catalog_v4_datasaving_ee_ttbar_nlo.yaml
+        data.train_subsample: 3162 data.eval_subsample: ''null'' data.phase_space_on_pool: ''true'' data.memmap: ''false''
+        training.heterosc_select: mu_mse evaluation.train_subsample: 2000 seed: 42 plot: ''true'' warm_start_idx: ''null''
+        data.target_over_born: ''true'' data.target_physics_factor: ''false'' data.target_physics_orders: ''false'' training.lr:
+        0.007817 fine_tune.pretrained_path: ${PROJECT_DIR}/runs/data_saving/dsave_parent_treesin_r4/models/model_run0_best.pt
+        fine_tune.target_stats: own fine_tune.offshell_stats: parent range_extension: enabled: false search_space: - name:
+        training.batchsize type: int_log low: 128 high: 3162 - name: fine_tune.lr_scale type: float_log low: 0.0632 high:
+        31.6 - name: fine_tune.layer_decay type: float_uniform low: 0.75 high: 1.0 - name: training.muon_weight_decay type:
+        float_log low: 0.001 high: 0.3 - name: training.regularization_lambda type: float_log low: 1.0e-10 high: 1.0e-06 -
+        name: training.cosanneal_warmup_frac type: float_uniform low: 0.05 high: 0.2 - name: training.cosanneal_eta_min type:
+        float_log low: 1.0e-10 high: 1.0e-07 - name: ema type: categorical choices: - ''false'' - ''true'' - name: training.ema_decay
+        type: float_uniform low: 0.9 high: 0.999'
+      at: '2026-12-13T17:36:15+00:00'
+      by: a5200939b455fdd76
+    - text: 'Fine-tune lr: with layer_decay != 1 the param groups are build_ft_param_groups(base_lr=training.lr, lr_scale,
+        layer_decay); without, lr = training.lr x lr_scale'
+      src: base_experiment.py:718-733
+      cited: 'if ( ft is not None and ft.get("pretrained_path", None) is not None and (ft.get("layer_decay", 1.0) != 1.0 or
+        ft.get("freeze_blocks", [])) ): from fine_tune import build_ft_param_groups param_groups = build_ft_param_groups(
+        self.model, base_lr=self.cfg.training.lr, lr_scale=ft.get("lr_scale", 1.0), layer_decay=ft.get("layer_decay", 1.0),
+        ) elif ft is not None and ft.get("pretrained_path", None) is not None: # Fine-tuning without LLRD: global lr_scale
+        only lr = self.cfg.training.lr * ft.get("lr_scale", 1.0) param_groups = [{"params": list(self.model.parameters()),
+        "lr": lr}]'
+      at: '2026-12-13T17:36:15+00:00'
+      by: a5200939b455fdd76
+    - text: 'Batch is capped at n_train/2: training.batchsize = min(batchsize, n_train/2), so D_train=3162 runs at most batch
+        1581'
+      src: experiment.py:4064
+      cited: self.cfg.training.batchsize = int(min(self.cfg.training.batchsize, n_train / 2))
+      at: '2026-12-13T17:36:15+00:00'
+      by: a5200939b455fdd76
+    - text: 'A trial''s run (trial_1641''s config.yaml, copied from CC): MuonAdamW, CosineAnnealingLR, 8500 iterations, loss
+        HETEROSC, heterosc_select mu_mse, es_load_best_model true, sigma stage 250 steps'
+      src: /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/trial_1641_config.yaml:82-170
+      cited: 'iterations: 8500 optimizer: MuonAdamW lr: 0.007817 batchsize: 1078 validate_every_n_steps: 100 validate_frac:
+        0.02 clip_grad_norm: 5 scheduler: CosineAnnealingLR train_test_val: - 0.4 - 0.5 - 0.1 subsample: null es_patience:
+        100000000000000 es_load_best_model: true save_intermediate: false load_best_previous: true save_gradients: false save_weights:
+        false save_preds_intermediate: false get_ID: false clip_grad_value: null max_grad_norm: null diverge_patience: 50
+        log_every_n_steps: 1000 use_balanced_sampler: false per_process_accumulation: false accumulation_microbatch: null
+        accumulation_steps: 4 accumulation_order: interleaved sampler_log_every_n_vals: 10 sampler_alpha_ema: 0.7 sampler_min_alpha_frac:
+        0.25 sampler_alpha_min: 0.05 sampler_sig_k: 2.0 sampler_warmup_vals: 10 sampler_probe_max: 15 sampler_reprobe_every:
+        20 sampler_alpha_window: 30 sampler_solo_alpha_path: null sampler_deficit_gamma: 1.5 sampler_deficit_cap: 2.0 sampler_plateau_floor:
+        0.3 num_workers: 2 betas: - 0.9 - 0.999 eps: 1.0e-08 weight_decay: 0 scheduler_scale: 1 cosanneal_warmup_steps: 0
+        cosanneal_warmup_frac: 0.1101235 cosanneal_eta_min: 2.179103e-09 reduceplateau_factor: 0.1 reduceplateau_patience:
+        50 onecycle_max_lr: 10 onecycle_pct_start: 0.3 mup_use_optim: true ema_decay: 0.9507618 float16: false enable_flash_sdp:
+        false enable_math_sdp: true enable_mem_efficient_sdp: false force_xformers: false allow_tf32: true fused_optimizer:
+        true loss: HETEROSC track_train_eval: true heterosc_select: mu_mse heterosc_beta: 0.0 heterosc_sigma_only: false heterosc_mu_only:
+        false heterosc_rank_curve: false rank_curve_max_events: 50000 loss_aggregation: mean excess_reference: null excess_beta:
+        0.0 sign_head: false sign_loss_weight: 1.0 loss_aggregation_tau: 0.0 val_aggregation: geometric_mean dtype: float32
+        regularization: L2 regularization_lambda: 1.007785e-09 result_path: /sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s3_ft_ee_ttbar_nlo_002/results/hp1641_t8500_1796014154.json
+        is_dyhpo_run: true increment_steps: 8500 muon_weight_decay: 0.1313576 heterosc_sigma_stage_steps: 250'
+      at: '2026-12-13T17:36:15+00:00'
+      by: a5200939b455fdd76
+    - text: Checkpoint selection under HETEROSC mu_mse compares the validation mu MSE (the search objective val_loss_no_reg
+        recorded per trial)
+      src: base_experiment.py:1122-1128
+      cited: 'if self.warm_start and bool(self.cfg.training.get("resume_seed_best", False)) and self.is_main_process(): v0
+        = self._validate_start() # the quantity the selection below compares: the mu MSE under HETEROSC''s mu_mse selection,
+        else no-reg if (self.cfg.training.loss == "HETEROSC" and str(self.cfg.training.get("heterosc_select", "mu_mse")) ==
+        "mu_mse" and not self.cfg.training.get("heterosc_sigma_only", False)): v0 = getattr(self, "_start_val_mse", None)
+        if v0 is not None:'
+      at: '2026-12-13T17:36:15+00:00'
+      by: a5200939b455fdd76
+    - text: 'Reported model and predictions: the sigma stage (run.py sigma_stage_cfg) warm-starts from the best checkpoint
+        with trunk and mu frozen and writes <run>/sigma_stage/preds_{val,test}.npz, read by analysis/ft_edge/reread.py'
+      src: run.py:15-30
+      cited: 'def sigma_stage_cfg(cfg): """The config of the sigma-only stage that ends a HETEROSC run (training.heterosc_sigma_stage_steps,
+        D70): the run''s own config, warm-started from its best checkpoint, with the trunk and mu frozen (heterosc_sigma_only)
+        and the D69 sweep''s best settings. None when the run is not a HETEROSC run or the stage is off. A heterosc_mu_only
+        run (plain MSE on mu, sigma without gradient) gets the stage too: MSE training, then the sigma fit (D831).""" t =
+        cfg.training steps = int(t.get("heterosc_sigma_stage_steps", 250))     # 250 also for a config written before the
+        key (D70) if (str(t.get("loss")) != "HETEROSC" or steps <= 0 or t.get("heterosc_sigma_only", False) or not cfg.get("run_dir")):
+        return None s = OmegaConf.create(OmegaConf.to_container(cfg, resolve=False)) with open_dict(s): s.run_dir = os.path.join(cfg.run_dir,
+        "sigma_stage") s.run_name = None s.warm_start_idx = None # the run resolved data.amp_trafos in place (its representative,
+        ''signedlog:<s>'' once a training pool is'
+      at: '2026-12-13T17:36:15+00:00'
+      by: a5200939b455fdd76
+    - text: 'Test metric: reread.py joins the predictions to the frozen pool rows and readout.py reads median |ln(pred/true)|
+        on all test events and per region (10% largest true |M|^2, 50% smallest, 10% smallest y_min, rest)'
+      src: analysis/ft_edge/reread.py:1-12
+      cited: '"""Plan ft_edge step 1, the site half: per run of data/cells.json, its per-event predictions at the best checkpoint,
+        joined to the pool events they score, packed small for the home half (readout.py).  Predictions: <run>/sigma_stage/preds_{val,test}.npz
+        (HETEROSC runs: the sigma stage scores the mu head frozen at its best checkpoint, the run''s reported model, D276),
+        else $SCRATCH/zz_delta/<sweep>__<trial>/preds_*.npz (tools/eval_delta.py). A run with neither is listed as missing.
+        The pool: of the recipe''s processes (config.yaml data.processes_file), the frozen pool of that role whose |M|^2 at
+        pool_row equals the saved truth on every event (rtol TOL); its momenta give the regions. Per event: ln|M|^2_true,
+        r = ln(pred/true), sqrt(s_hat) (the two incoming), y_min = min over every pair of legs of |s_ij| / s_hat (features()),
+        and the final-state particles'' count; per split, the whole split''s standardised MSE, MSE(ln) and median |Delta|
+        (`full`, the check against the recorded values).  site run --job ccin2p3 FA -- python analysis/ft_edge/reread.py <set>
+        [<set> ...]   (CC''s runs of the sets)'
+      at: '2026-12-13T17:36:15+00:00'
+      by: a5200939b455fdd76
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
