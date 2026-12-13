@@ -170,7 +170,9 @@ def test_case3_worker_leave_check(tmp_path):
     t = tmp_path / "agent.jsonl"
     grep = {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {
         "command": "grep -n -- '--item catalog_coverage' plan/plan.yaml"}}]}}
-    res = {"type": "user", "message": {"content": [{"type": "tool_result", "content":
+    sub = {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Bash", "input": {
+        "command": "site run --job ccin2p3 FA --item catalog_coverage -- python3 tools/fb_collect.py"}}]}}
+    res = {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content":
            "  job ccj_ab99a020c2d9: submitted, job 66925165\n  run FA-ccin2p3-1a2b3c4d  (CPU job 66925165 on ccin2p3"}]}}
     inp = {"hook_event_name": "SubagentStop", "agent_id": agent, "agent_transcript_path": str(t)}
     hook = [sys.executable, os.path.join(ROOT, ".claude", "hooks", "plan_check.py")]
@@ -178,7 +180,10 @@ def test_case3_worker_leave_check(tmp_path):
     t.write_text(json.dumps(grep) + "\n")
     r = run()
     assert r.returncode == 0, r.stderr                         # only named the entry: passes
-    t.write_text(json.dumps(grep) + "\n" + json.dumps(res) + "\n")
+    t.write_text(json.dumps(grep) + "\n" + json.dumps(dict(res, message={"content": [dict(
+        res["message"]["content"][0], tool_use_id="t0")]})) + "\n")
+    assert run().returncode == 0                               # another call's output naming the run: not its submission
+    t.write_text(json.dumps(grep) + "\n" + json.dumps(sub) + "\n" + json.dumps(res) + "\n")
     r = run()
     assert r.returncode == 2 and "FA-ccin2p3-1a2b3c4d" in r.stderr and "catalog_coverage" in r.stderr, r.stderr
     _edit(tmp_path, "catalog_coverage", step_waits={29: "FA-ccin2p3-1a2b3c4d"})

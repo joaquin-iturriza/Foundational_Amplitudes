@@ -544,9 +544,24 @@ def started_runs(inp):
         t = os.path.join(os.path.dirname(inp["transcript_path"]), inp["session_id"], "subagents",
                          "agent-%s.jsonl" % inp["agent_id"])
     try:
-        return set(SUBMIT_LINE.findall(open(t, errors="replace").read())) if t else set()
+        lines = open(t, errors="replace").readlines() if t else []
     except OSError:
         return set()
+    subs, out = set(), set()     # only the output of its own `site submit` / `site run` calls (not a grep of others')
+    for line in lines:
+        try:
+            content = (json.loads(line).get("message") or {}).get("content") or []
+        except ValueError:
+            continue
+        for c in content if isinstance(content, list) else []:
+            if not isinstance(c, dict):
+                continue
+            if c.get("type") == "tool_use" and re.search(r"(?:^|[;&|(]\s*|\s)site\s+(?:submit|run)\b",
+                                                         str((c.get("input") or {}).get("command") or "")):
+                subs.add(c.get("id"))
+            elif c.get("type") == "tool_result" and c.get("tool_use_id") in subs:
+                out |= set(SUBMIT_LINE.findall(json.dumps(c.get("content"))))
+    return out
 
 
 def leave_check(inp):
