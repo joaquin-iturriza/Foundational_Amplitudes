@@ -91529,6 +91529,61 @@ entries:
       Daniel in results.tex; the plan entries qn_embedding and catalog_case; site decisions D613-D638. To be re-reviewed when
       preproc_settle''s target and critical_batch''s batch are named, or if catalog_case''s design changes (its cells are
       the controls).'
+  - at: '2026-12-13T17:06:29+00:00'
+    question: 'Does each particle-encoding entry earn its place (D630), and with the redundant ones removed do quantum numbers
+      (QN) beat per-species tokens (pIDs) inside the SM (D633), at today''s setup: catalog_case''s large-width catalog_v4
+      cell (L-GATr slim large, D721/D869; target R, D706)? CPU audit (analysis/qn_embedding/encoding_audit.py @be095ac4c):
+      B and one of Q/T3/L exactly linear in the rest (rank 11 kept, 36 species distinct), 4 all-zero columns (spin_is_1.5,
+      spin_is_2, spin_overflow, color_overflow), spin separating no pair alone. Four new pretrainings beside catalog_case''s
+      two catalog_v4 cells, which are the controls and are not rerun: (b) QN minus B, L and the zero columns; (d) (b) minus
+      spin; (e) one token per species through the QN encoder, no mass columns; (f) (e) plus the mass columns (log10 m, massless
+      flag).'
+    prior: 'fig:pidqn pair (4264 steps, LLoCa width 8, seed 42; FA-ccin2p3-1805e04b pid / 65103811 qn) re-read in median |ln
+      ratio| (pidqn_lnmed.py @ae43b365a, results.tex @b567ecfbd): R = token/QN 0.90 [0.88,0.92] pp, 0.83 [0.76,0.94] e+e-,
+      0.94 [0.92,0.98] held out, 0.79 [0.71,0.86] MadEvent held out, 1.16 [1.09,1.22] H3. catalog_case large-width cells (interp_read.json
+      @9322e3fc1, seed 42, test split 1e4): D = median over probes of log10(m_pID/m_QN) on catalog_v4: Daniel''s relabels
+      0.22 [0.013,0.343] (49), Daniel''s new 0.083 [-0.114,0.237] (25), more legs 0.013 [-0.009,0.032] (168), one loop -0.011
+      [-0.059,0.012] (22), hard regions -0.018 [-0.042,0.008] (60), new combinations 0.031 [-0.038,0.101] (44); all level
+      within the band 0.054. No single-entry ablation exists (searched results.tex: pidqn, use_PIDs, def:enc, tab:enc, quantum
+      number, drop_properties; plan entries qn_embedding, catalog_case; site decisions D613-D927).'
+    measure: 'Per probe m = median |ln(|M|^2_pred/|M|^2_true)| (D636) at the final model after the sigma fit (D276), zero
+      shot on the test split, 1e4 events per probe (scripts/job_catalog_v3_short.sh catcase_read eval, ZS_TEST=1 ZS_EVN=10000,
+      the controls'' read settings: FA-ccin2p3-6e0d9b84 QN, -d94755c3 pID). Groups as catalog_case''s interp_read.py (b-free,
+      D646; probes both embeddings read, D834): Daniel''s relabels, Daniel''s new processes, more legs (H2, H2p5), one loop
+      (H5, HD5), hard regions (H7E, H7c), new combinations (H1); plus H3 (top at 50/300/600 GeV, read by the same job) and
+      the training classes'' own test split (sigma_stage/preds_test.npz, pp and e+e- apart). Per arm and group: D = median
+      over probes of log10(m_arm/m_control), paired probe-bootstrap 95% interval. MSE(ln|M|^2) beside. Figures: per group
+      the per-probe m of each arm beside its control (log scale, interp_box layout), delta histograms and true-vs-predicted
+      kinematic distributions (ps.true_pred_hist) for 3 processes per group.'
+    check: 'On existing data the measure moves with the encoding: the 4264-step pair''s R in median |ln ratio| lies at 0.79-0.94
+      on four axes and 1.16 on H3, each bootstrap 68% excluding 1 (pidqn_lnmed.json @32224ae37); at large width the QN-pID
+      D on Daniel''s relabels is 0.22 with its 95% interval [0.013,0.343] excluding 0 (interp_read.json @9322e3fc1).'
+    fixed: 'Everything of catalog_case''s catalog_v4 cells (sweep/sweep_config_catcase_v4_{qn,pid}_large.yaml @6e91b90c2):
+      model lgatr_slim_large, 134156 steps, batch 8192, lr 3.649139e-3, MuonAdamW, target R (target_physics_antenna, dim_ref
+      shat, dim_only, orders, iden), HETEROSC with its sigma stage, recipe catalog_v4_train.yaml, memmap, internal_mass_pdgs
+      [23,6,25,24], seed 42; job scripts/job_seed_batch.sh with the controls'' --mem 40G --time 40:00:00. Arm configs sweep/sweep_config_qnabl_v4_*_large.yaml
+      @eba7d0e1c differ from the QN control''s only in sweep_name and data.drop_properties / data.species_onehot (diffed;
+      Hydra --cfg job composed locally for all four, tables 14/11/43/45 columns). Reads: the controls'' catcase_read job and
+      settings.'
+    control: '(b), (d): catalog_case''s catalog_v4 QN cell catcase_v4_qn_large_s42 (FA-ccin2p3-a74f53c1, read FA-ccin2p3-6e0d9b84);
+      (e), (f): its catalog_v4 pID cell catcase_v4_pid_large_s42 (FA-ccin2p3-7f8f1b0d, read FA-ccin2p3-d94755c3). Same seed,
+      same probes, same read settings.'
+    seeds: '42 only: one pretraining per arm (D922: ''we pretrain once and that''s it''), as the controls; the band 0.054
+      in log10 m is catalog_case''s measured seed spread (analysis/catalog_case/data/dan_on_v4_seed_spread.json).'
+    outcome: 'Per arm and group: WORSE (BETTER) when D''s 95% interval, widened by the band 0.054 on each side, lies wholly
+      above (below) 0; otherwise LEVEL. Removal arms (b), (d) against the QN cell: LEVEL on every group -> the removed entries
+      go from the canonical encoding (D630); WORSE on a group -> kept, naming the group. QN against pIDs: best of (QN cell,
+      b, d) against best of (pID cell, e, f) by the same rule per group: QN kept if better on at least one group and worse
+      on none (''noticeable disadvantage'', Joaquin 2026-11-27); pIDs if the reverse; level on every group -> pIDs, the simplest,
+      unless the BSM test (D634) separates them; mixed -> the per-group figure to Joaquin, his call. (f) against (e) says
+      what the mass columns carry (H3 the group they should move). Fine-tunes are not in this batch: catalog_case''s cells
+      have no fine-tunes, so the fine-tune axis lacks its control; asked of Joaquin. Cost: 4 pretrainings x 20.5 h (the controls''
+      elapsed 20.4 h on V100, sacct 66433956) = 82 GPU-h + 4 reads x 1.6 h (FA-ccin2p3-6e0d9b84) = 6.4: ~89 GPU-h, reported
+      (D926). Disk: 0.16 GB per run dir (control''s) + ~0.8 GB per read; memmap cache shared with the controls (same recipe).'
+    sources: 'band 0.054 and its widening of the interval: the measured seed spread, catalog_case (dan_on_v4_seed_spread.json;
+      D834''s comparison); ''they go if they do nothing'': D630; ''noticeable disadvantage'': Joaquin 2026-11-27 meeting notes;
+      level -> simplest unless BSM: D630, D634; one seed: D922; measure D613, D614, D636; setup D706, D721, D869; cost reported
+      D926.'
   step_waits:
     '2': preproc_settle's adopted target (D624; 'the best preprocessing') and catalog_case's Daniel-split cells and llm_compare's
       runs it reads
