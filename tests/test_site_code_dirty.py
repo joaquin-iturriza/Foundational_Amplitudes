@@ -18,3 +18,26 @@ def test_code_dirty(tmp_path):
     os.remove(tmp_path / "new/t.sh"); assert d() == ""
     (tmp_path / "config.yaml").write_text("a: 1"); assert "config.yaml" in d(); os.remove(tmp_path / "config.yaml")
     (tmp_path / "a.py").write_text("x=2\n"); assert "a.py" in d()   # modified tracked
+
+
+def test_sync_ships_committed_head_with_dirty_files(tmp_path, monkeypatch, capsys):
+    """agent_redesign 2026-12-13 (45 'working copy has uncommitted changes' refusals): a dirty checkout no longer
+    refuses `site sync`; it pushes the committed branch and notes what it did not ship."""
+    import argparse, pytest
+    g = lambda *a: subprocess.run(["git", "-C", str(tmp_path)] + list(a), check=True, capture_output=True)
+    g("init", "-q"); (tmp_path / "a.py").write_text("x=1\n"); g("add", "."); g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "i")
+    (tmp_path / "a.py").write_text("x=2\n")                           # another agent's edit, uncommitted
+    s = _site()
+    monkeypatch.setattr(s, "project_of", lambda p: {"local": str(tmp_path)})
+    monkeypatch.setattr(s, "site_of", lambda x: {"root": "/r", "ssh": "h"})
+    pushed = []
+
+    def local(cmd, check=True):
+        if "push" in cmd:
+            pushed.append(cmd)
+            raise SystemExit("stop after the push")                  # the site half is not run here
+        return subprocess.run(cmd, capture_output=True, text=True).stdout
+    monkeypatch.setattr(s, "local", local)
+    with pytest.raises(SystemExit, match="stop after the push"):
+        s.cmd_sync(argparse.Namespace(site="x", project="FA", branch="master", allow_dirty=False, check=False, timeout=5))
+    assert pushed and "not shipped" in capsys.readouterr().err
