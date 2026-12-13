@@ -87807,6 +87807,18 @@ entries:
       0.25 gave ''pick: none'' twice (sites/setup.sh --verify timed out >180 s on ccin2p3, lxplus, jeanzay); site submit --check
       to ccin2p3 passed (0.3 GB, --time 01:00:00). catcase_lm2_* need a CC re-run of catcase_dist.py. The repo-reviewer watermark
       is still held on another owner''s transfer_read.py _r1 glob and on 7 staged students-talk PNGs.'
+  - at: '2026-12-13T17:37:18+00:00'
+    text: '2026-12-13 (owner a299f1cf4cd1d6179): step 5 read (reads FA-ccin2p3-87299879/15bee501/cf8c76fd/9b2b533c, CPU ccj_845e1ac994d0,
+      data/interp_read.json @753aa7aeb). Floors, C = median log10(m_Daniel/m_ours), quantum numbers [PDG ids]: DT (125 processes
+      both trained, our pools) +1.257 [1.164,1.606] [+1.165 [0.969,1.519]], Daniel worse on all 125 (median m 0.682 vs 0.0144);
+      DTD (same 125, Daniel''s 13 TeV pools) -0.170 [-0.440,-0.003] [-0.089 [-0.209,0.031]], Daniel better on 75/125, ours
+      m>0.3 on 37 of them (QCD-like dc_ddx_uux, dc_ddx_guux, dc_uc_guc, ...; cause not read). Per type against its own floor,
+      passed rule (widened intervals apart), QN: more legs C 0.816 [0.764,0.880] BELOW DT (C-C0 -0.44); hard regions 1.120
+      [0.694,1.182] WITHIN (-0.14); new combinations 1.088 [0.864,1.292] WITHIN (-0.17); one loop -0.359 BELOW (-1.62); Daniel''s
+      new processes +0.441 [0.062,0.595] WITHIN DTD (+0.61, lower widened edge 0.008 vs floor upper 0.051); relabels -1.504
+      BELOW DTD. PDG ids the same states. No type is beyond its floor: on our pools Daniel''s model is ~18x worse even on
+      processes it trained, and its gap on our extrapolation probes is no larger. Step 8 (D629) stays NO; D834 unchanged (every
+      D level).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
