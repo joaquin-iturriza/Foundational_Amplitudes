@@ -911,10 +911,14 @@ def submit_budget():
             "print(len(g.problems({'tool_input': {'command': sys.argv[1]}})), any('crashed' in n for n in g.NOTES))" % HOOKS)
     crash = lambda cmd: subprocess.run([sys.executable, "-c", code, cmd], capture_output=True, text=True,
                                        env=dict(env, SUBMIT_ONLY="")).stdout.strip()
-    # fail open since 1dd11c333: a crashed check lets a submission through with a note (and an incident)
-    scenario("B2: a check that crashes lets a command that submits through with a note, and one that does not (the others still run)",
-             crash("site submit auto FA j.sh --item x") == "0 True" and crash("ls -la").startswith("0"),
-             (crash("site submit auto FA j.sh --item x"), crash("ls -la")))
+    plain = lambda cmd: subprocess.run([sys.executable, "-c", code.replace("g.hpo = boom\n", ""), cmd],
+                                       capture_output=True, text=True, env=dict(env, SUBMIT_ONLY="")).stdout.strip()
+    # fail open since 1dd11c333: a crashed check adds no refusal, only a note (the other checks' refusals stand)
+    sub_ = "site submit auto FA j.sh --item x"
+    scenario("B2: a check that crashes adds no refusal to a command that submits, only a note, and passes one that "
+             "does not (the others still run)",
+             crash(sub_) == plain(sub_).split()[0] + " True" and crash("ls -la").startswith("0"),
+             (crash(sub_), plain(sub_), crash("ls -la")))
 
 
 SCEN_MAP_PATCH = r'''
