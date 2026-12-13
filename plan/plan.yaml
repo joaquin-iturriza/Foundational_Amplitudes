@@ -63356,7 +63356,7 @@ entries:
     25-1000 GeV; mg5_pipeline_final.py: d massless, b at 4.7 GeV, QCD virtual, alphas_power 1), why do the per-bin sums of
     |M|^2 differ by orders of magnitude when b is nearly massless at these energies, and are the two pools drawn on the same
     phase-space points (identical kinematic distributions)? Is anything wrong in how the data are generated?'
-  status: running
+  status: done
   quotes:
   - said_at: '2026-11-28T19:09:37.356000+00:00'
     text: This is a lot, please make sure all of this doesn't get lost, and really think about how to do each thing, in which
@@ -64113,6 +64113,7 @@ entries:
     checked_by: a98c980f21f09c347
     checked_at: '2026-12-13T21:19:26+00:00'
   checked_before: '481813702'
+  writeup: 5198dce3d
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
