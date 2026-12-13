@@ -63370,6 +63370,14 @@ entries:
     withdrawn_at: '2026-11-28T22:00:21+00:00'
     withdrawn_why: 'D111 (''do whatever is correct and simpler''): MadLoop''s own finite part, no mass-scheme shift on any
       leg; delta is our generator''s add-on, dropped everywhere'
+  - ask: 'Permission classifier refusal: may the lxplus checkout be reset to its own branch tip (git reset --hard 5fc13a965
+      there, then site sync)? Its files sit at trunk commit ee84547da of 2026-12-06 though the branch moved on; every staged
+      change matches a trunk commit, and its 12 untracked files stay.'
+    at: '2026-12-13T20:51:12+00:00'
+    searched: 'site decisions --project FA for lxplus, reset, checkout: none settles it'
+    prior: no decision names resetting a site checkout; no earlier result (searched results.tex for lxplus checkout)
+    blocks: nothing
+    blocks_steps: &id003 []
   owner:
     agent: a23b289489fe60a43
     state: closed
@@ -63931,6 +63939,14 @@ entries:
     '3': '2026-12-13T19:15:42+00:00'
     '5': '2026-12-13T19:15:59+00:00'
     '4': '2026-12-13T19:15:50+00:00'
+  ask: 'Permission classifier refusal: may the lxplus checkout be reset to its own branch tip (git reset --hard 5fc13a965
+    there, then site sync)? Its files sit at trunk commit ee84547da of 2026-12-06 though the branch moved on; every staged
+    change matches a trunk commit, and its 12 untracked files stay.'
+  waiting_since: '2026-12-13T20:51:12+00:00'
+  searched: 'site decisions --project FA for lxplus, reset, checkout: none settles it'
+  ask_prior: no decision names resetting a site checkout; no earlier result (searched results.tex for lxplus checkout)
+  blocks: nothing
+  blocks_steps: *id003
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
@@ -77164,7 +77180,7 @@ entries:
     searched: site decisions (D818, D922), CLAUDE.md scope rule
     prior: 'D818: "1. 3 seeds please"; earlier result par:uuddg-soft'
     blocks: step 34 verdict
-    blocks_steps: &id003
+    blocks_steps: &id004
     - 32
   owner:
     agent: afe81b64abb510416
@@ -86507,7 +86523,7 @@ entries:
   searched: site decisions (D818, D922), CLAUDE.md scope rule
   ask_prior: 'D818: "1. 3 seeds please"; earlier result par:uuddg-soft'
   blocks: step 34 verdict
-  blocks_steps: *id003
+  blocks_steps: *id004
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
@@ -91524,7 +91540,7 @@ entries:
       constants, does that make charge irrelevant?" (no fine-tuning named); D922 "Please don''t do that under any circumstances
       unless I very explicitly ask, we don''t have the resources to be doing all that, we pretrain once and that''s it." (one
       parent each); no decision on fine-tuning these cells'
-    blocks_steps: &id004
+    blocks_steps: &id005
     - 3
   step_why:
     2:
@@ -92064,7 +92080,7 @@ entries:
   step_waits_at:
     '1': '2026-12-13T17:42:20+00:00'
     '2': '2026-12-13T17:18:25+00:00'
-  blocks_steps: *id004
+  blocks_steps: *id005
   setup:
     lines:
     - text: 'Arms: four fixed-HP pretrainings, one per chunk file analysis/qn_embedding/chunks_qnabl_v4_{no_BL,no_BL_spin,species,species_mass}_large.txt,
@@ -92361,7 +92377,7 @@ entries:
       in different kinematic regions, compare different methods."; earlier results: finding 2026-11-30 (step 2: on b b~ ->
       Z Z the val-MSE objective picks the losing HPs), finding 2026-12-13 (search picks)'
     blocks: 'the entry''s next work: trajectory study under the MSE pick or a switch of the pick'
-    blocks_steps: &id005 []
+    blocks_steps: &id006 []
   owner:
     agent: a5200939b455fdd76
     state: stopped
@@ -94133,7 +94149,7 @@ entries:
     in different kinematic regions, compare different methods."; earlier results: finding 2026-11-30 (step 2: on b b~ -> Z
     Z the val-MSE objective picks the losing HPs), finding 2026-12-13 (search picks)'
   blocks: 'the entry''s next work: trajectory study under the MSE pick or a switch of the pick'
-  blocks_steps: *id005
+  blocks_steps: *id006
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
@@ -99241,7 +99257,7 @@ entries:
       and not better''. Earlier results: finding 2026-12-07T18:39 (single logs, g g own search), matched_step16.json/16s.json
       @3bde01c38 (V/B - U against V/B), matched_step21.json, matched_step23.json'
     blocks: the catalog extension and the transfer study on the new target
-    blocks_steps: &id006
+    blocks_steps: &id007
     - 9
     - 10
   owner:
@@ -103224,7 +103240,7 @@ entries:
     complicated and not better''. Earlier results: finding 2026-12-07T18:39 (single logs, g g own search), matched_step16.json/16s.json
     @3bde01c38 (V/B - U against V/B), matched_step21.json, matched_step23.json'
   blocks: the catalog extension and the transfer study on the new target
-  blocks_steps: *id006
+  blocks_steps: *id007
 - id: fg_preproc
   title: 'Suprio''s F_g target preprocessing: why some held-out processes (d d~ -> ZZZ) do poorly'
   question: Suprio's F_g divides |M|^2 by a sum over unitary-gauge tree diagrams of couplings^2 x propagator denominators
@@ -103385,7 +103401,7 @@ entries:
       fails, along with another in the same conditions with the R preprocessing to compare"; earlier result: docs/results.tex
       sec:fg-pair (finding 2026-12-10); question 2 first asked 2026-12-09T16:58 and 2026-12-11T13:17'
     blocks: step 1 waits on question 1, step 3 on question 2
-    blocks_steps: &id007
+    blocks_steps: &id008
     - 1
     - 3
   brief_quotes:
@@ -104205,7 +104221,7 @@ entries:
     along with another in the same conditions with the R preprocessing to compare"; earlier result: docs/results.tex sec:fg-pair
     (finding 2026-12-10); question 2 first asked 2026-12-09T16:58 and 2026-12-11T13:17'
   blocks: step 1 waits on question 1, step 3 on question 2
-  blocks_steps: *id007
+  blocks_steps: *id008
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
@@ -104253,7 +104269,7 @@ entries:
     prior: 'D929: "Do that for now, let''s see how much that is already and if we have time to mention a bit about going up
       to foundation models"; no earlier result'
     blocks: adding the foundation-model slides
-    blocks_steps: &id008
+    blocks_steps: &id009
     - 1
   brief_quotes:
   - text: Do that for now, let's see how much that is already and if we have time to mention a bit about going up to foundation
@@ -104305,4 +104321,4 @@ entries:
   ask_prior: 'D929: "Do that for now, let''s see how much that is already and if we have time to mention a bit about going
     up to foundation models"; no earlier result'
   blocks: adding the foundation-model slides
-  blocks_steps: *id008
+  blocks_steps: *id009
