@@ -46245,7 +46245,7 @@ entries:
       by: aedbe71b204f0be5f
       checked_at: '2026-12-13T17:13:31+00:00'
     - text: 'Scoring: tools/zero_shot_parent.py on the first --eval-subsample rows of the scored split; per probe npz with
-        truth t, prediction q (in log|M|^2, inverted exactly) and q_aff (best affine map)'
+        truth t, prediction q (log|M|^2) and q_aff (best affine map)'
       src: tools/zero_shot_parent.py:12-20
       cited: 'representation only, inverted exactly). Scored on the probe''s validation split (--split test: its test split,
         a pool no run selected a checkpoint on; the first --eval-subsample rows of either). Prints one ZERO_SHOT JSON line
@@ -46256,10 +46256,8 @@ entries:
         q, all in log|M|^2 on the scored split (--split; the Delta plots and per-process MSEs are built from these). Physics
         check (tools/pool_physics.py): before a probe is scored, its pool''s physics block (model with restriction, MB, ymb,
         MT, ymt, WT, WZ, WW, WH as its backend read them, coupling-order clause, order vector, alpha_s rule) and the b''s'
-      at: '2026-12-13T17:07:32+00:00'
+      at: '2026-12-13T17:13:42+00:00'
       by: aedbe71b204f0be5f
-      checked_at: '2026-12-13T17:13:31+00:00'
-      wrong: '''inverted exactly'' is said of the probe''s own statistics, not of q'
     - text: Eval-subsample default 2000
       src: tools/zero_shot_parent.py:56
       cited: ap.add_argument("--eval-subsample", type=int, default=2000, help="held-out events per probe (the first rows of
