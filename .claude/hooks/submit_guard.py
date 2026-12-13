@@ -1171,7 +1171,8 @@ def cache_delete(segs, users=None):
 
 # ------------------------------------------------------------------ data deletion by hand (2026-11-11)
 DATA_PATH = re.compile(r"amp_data_cache|\bdatasets\b|DATA_DIR|lhe_work|mg5amcnlo|\bruns\b")
-DATA_RM = re.compile(r"\b(rm|rmdir|unlink|rmtree|remove|shutil)\b|-delete\b")
+DATA_RM = re.compile(r"\b(rm|rmdir|unlink|rmtree)\b|-delete\b")      # a delete command: refused
+DATA_RM_WORD = re.compile(r"\b(remove|shutil)\b")                     # a word that may be prose or an option: a note
 PRUNE_TOOLS = re.compile(r"prune_site\.sh|sweep/prune\.py|prune_copies\.py")
 
 
@@ -1185,7 +1186,12 @@ def data_delete(segs):
         remote = " ".join(toks[toks.index("--") + 1:])
         # our own debris (last component zz_*) is ours to delete; amp_mmap_cache is cache_delete's
         scan = " ".join(w for w in re.split(r"[\s'\"]+", remote) if not os.path.basename(w.rstrip("/")).startswith("zz_"))
-        if DATA_PATH.search(scan) and DATA_RM.search(scan) and not PRUNE_TOOLS.search(remote):
+        if DATA_PATH.search(scan) and not DATA_RM.search(scan) and DATA_RM_WORD.search(scan) \
+                and not PRUNE_TOOLS.search(remote):     # a keyword match is a judgment (agent_redesign 2026-12-13)
+            NOTES.append("data: `%s` names a data path and the word remove/shutil; if it deletes data on the site, "
+                         "only the pruning tools may (scripts/prune_site.sh, sweep/prune.py, tools/prune_copies.py)"
+                         % remote[:90])
+        elif DATA_PATH.search(scan) and DATA_RM.search(scan) and not PRUNE_TOOLS.search(remote):
             out.append("data: `%s` deletes under a data path on a site by hand; data on a site is deleted only by the project's "
                        "pruning tools (scripts/prune_site.sh, sweep/prune.py, tools/prune_copies.py) (results: under a recorded decision), "
                        "never by hand" % remote[:90])

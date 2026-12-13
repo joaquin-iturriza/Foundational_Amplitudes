@@ -672,7 +672,8 @@ def main():
                             ("post_compact_reads", lambda i: sc_f.post_compact_reads(i)[0]),
                             ("sent_claims", lambda i: sc_f.sent_claims(i)[0])):
                 b = [] if sc_f.disabled("plan_check.py:" + cond, hooks) else f(inp)
-                if cond in ("result_table", "bare_acks"):     # a judgment (content, workflow): a note, never a refusal (2026-12-04)
+                if cond in ("result_table", "bare_acks", "sent_claims"):  # a judgment (content, workflow; sent_claims a regex
+                    # over prose, agent_redesign 2026-12-13): a note, never a refusal (2026-12-04)
                     plan.NOTES.extend(b)
                     b = []
                 if b:

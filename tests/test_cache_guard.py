@@ -135,3 +135,11 @@ def test_site_users_reads_condor_stdout_where_there_is_no_squeue(tmp_path, monke
     run = lambda *a, **k: type("R", (), {"stdout": "7 %s j.out\n8 %s none.out\n" % (tmp_path, tmp_path)})()
     monkeypatch.setattr(cg.subprocess, "run", run)
     assert cg.site_users("KEYUSED") == ["7"] and cg.site_users("OTHER") == []
+
+
+def test_remove_word_is_a_note_not_a_refusal():
+    # agent_redesign 2026-12-13: the word `remove` beside a data path is a judgment; a delete command stays refused
+    c = "site run ccin2p3 FA -- python3 tools/dedup.py --remove-duplicates runs/catalog_v4"
+    g.NOTES.clear()
+    assert g.data_delete(cmdparse.commands(c)) == [] and any("remove/shutil" in n for n in g.NOTES)
+    assert g.data_delete(cmdparse.commands("site run ccin2p3 FA -- rm -rf runs/catalog_v4"))
