@@ -94162,9 +94162,16 @@ entries:
     2: 'Storyline 4b: the extrapolations of qn_embedding''s 4a setups (each conditioning) to t t~ H and multi-H, with kinematic
       distributions, zero-shot and fine-tuned; the ''two camps'' read on each: bulk accuracy and data saving (cross-section
       users) and the limits and low-data regime (pheno/KIT).'
-    8: 'Step 8 stage B (D890, part 4): stage A read (median beta 0.70 [0.64, 0.76], N_need quartiles 4.3k/13.0k/45.8k events
-      per probe half, 212 finite): design the generation of more events for the probes with finite N_need and their candidates,
-      sized from N_need and costed from the generation probe, under the GPU-budget rule; design review, then submit'
+    8: 'Step 8 stage B (D890): revise the design recorded 2026-12-13T19:00 per its FIX (design-reviewer a284268665bec0f5e):
+      (1) B3 reads every candidate of a probe at that probe''s own factor, truncating its halves as stage A did (the 54 factor<=1
+      probes then reproduce stage A exactly), and says why candidates outside the top 10 left at stored events cannot decide
+      the closest or runner-up; (2) per-pool generation times from the stored sidecars (tools/lhe_rates.py, par:v4_regen_time),
+      the 8 Daniel MadEvent probes sized as lhe_n_requested/lhe_pp_recipe cut a train block (~1e6 MadEvent events, not 186k),
+      slowest pool on its own shard, shard count from site pick, plan target; (3) disk per shard and total (~5 GB pools, ~33
+      GB backends if events dirs kept) against CC free disk at submission (83 GB on 2026-12-13) and whether events dirs are
+      deleted; (4) write B3''s grown-pool path (compute''s find_pool never matches a train-role _mimicB file) and B2''s mimicB
+      read (tools/zero_shot_parent.py --split takes only val/test), shown by a .venv-cpu dry run on a small fixture writing
+      P_true, replicate, gap, resolution. Sizing code and recipe: mimic_measure.py stageb/stageb_recipe/stageb_check @9f07f8fbc.'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -94327,8 +94334,9 @@ entries:
     8:
       feeds: can more events resolve the closest pretraining process (D877, D890)
       if:
-      - 'cost within budget and design PASS: generate, then rerun compute on the larger pools'
-      - 'cost above the 30 GPU-h line with no decision covering it: confirm with Joaquin with the per-setting cost'
+      - 'design PASS: submit B1 generation of recipes/mimic_stageb.yaml whole at site pick''s width, then B2 reads and B3
+        recompute'
+      - 'design FIX again: record the dead end with plan dead-end --next and design the next attempt'
   owner:
     agent: ac884a0ce49d28592
     state: working
@@ -96364,7 +96372,6 @@ entries:
   step_waits:
     '2': FA-ccin2p3-7295590f FA-ccin2p3-b1bbb159 FA-ccin2p3-83b14ed5 FA-ccin2p3-70817771 (qn_embedding's four ablation pretrainings,
       the conditioning arms 4b extrapolates)
-    '8': 'main session: resume this owner for stage B after relaying the stage A and step 9 hand-back'
   targets:
   - batch: smoke
     wall_h: 1.0
