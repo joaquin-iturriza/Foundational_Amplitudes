@@ -24,7 +24,7 @@ SEED = 42                      # data.seed of every catalog run
 # the path variables only, ~40 s of CPU (catalog loads, recipe ids); it is cached keyed on the (size, mtime) of every
 # file it read and those variables, and the filesystem checks themselves always run (verify: >180 s on CC, 2026-12-13)
 CACHE = os.environ.get("AMP_SITE_DATA_CACHE") or os.path.join(ROOT, ".check_site_data_cache.json")
-ENV_KEYS = ("DATA_DIR", "SCRATCH", "WORK", "JOBSCRATCH", "SWEEP_DIR", "CCORCH_SITE")
+ENV_KEYS = ("DATA_DIR", "SCRATCH", "WORK", "SWEEP_DIR", "CCORCH_SITE")
 
 LIST = "--list" in sys.argv[1:]
 PATHS = "--paths" in sys.argv[1:]
@@ -33,7 +33,9 @@ SPECS = [s if os.path.isabs(s) else os.path.join(ROOT, s) for s in (ARGS or DEFA
 
 
 def env_key():
-    return {k: v for k, v in sorted(os.environ.items()) if k in ENV_KEYS or k.startswith("AMP_")}
+    # JOBSCRATCH (per job) places train pools only where SCRATCH is unset (datagen.train_cache_dir)
+    keys = ENV_KEYS + (() if os.environ.get("SCRATCH") else ("JOBSCRATCH",))
+    return {k: v for k, v in sorted(os.environ.items()) if k in keys or k.startswith("AMP_")}
 
 
 def stamp(f):
