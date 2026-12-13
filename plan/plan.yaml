@@ -31991,6 +31991,11 @@ entries:
       config.yaml (Jean Zay STORE cc_moved/runs/kit/kit_pretrain_{heldout,fair_nlo}) select on training.heterosc_select: nll
       with es_load_best_model true, so their checkpoint is the lowest val_loss_no_reg, and segment 2''s best is below segment
       1''s in both; the A_ft fine-tunes took the overall best.'
+  - at: '2026-12-13T21:22:00+00:00'
+    text: '2026-12-13 (owner af24d02309d9023b5) step 30 dry run + verify DONE (scratchpad dryrun/, size rule, empty commits
+      kept): every ref but two keeps a byte-identical tip tree; the two branches whose tips hold the sizes change; remap complete
+      (no id missing, none ambiguous); tests identical on the old and new trunk tips; rescan leaves only the two kept lines
+      under the size rule. Report handed back for Joaquin''s go. [numbers in backups/kit_2026-12-04/plan_private_text.jsonl]'
   step_waits:
     '30': detach step30_verify4 (verify.sh of the 2026-12-13 dry run, sha_remap @ab77c771a)
     '25': detach step30_verify4 (the history rewrite of step 30 runs before the write-up adds KIT benchmark numbers to results.tex)
