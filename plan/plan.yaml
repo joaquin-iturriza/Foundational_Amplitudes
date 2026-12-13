@@ -21983,7 +21983,7 @@ entries:
     agent: a237615c421bbf029
     state: stopped
     since: '2026-11-10T01:09:45+00:00'
-    state_at: '2026-11-29T03:56:26.618000+00:00'
+    state_at: '2026-12-13T16:57:58.908000+00:00'
     context: 300312
     context_at: '2026-12-13T16:57:00+00:00'
   findings:
@@ -59777,9 +59777,9 @@ entries:
     decision: D718
   owner:
     agent: aa4019f43b8566613
-    state: stopped
+    state: working
     since: '2026-12-06T21:18:49+00:00'
-    state_at: '2026-12-06T22:19:34.498000+00:00'
+    state_at: '2026-12-13T17:00:45.835000+00:00'
     context: 207563
     context_at: '2026-12-13T17:02:46+00:00'
   designs:
@@ -63036,7 +63036,7 @@ entries:
     agent: a23b289489fe60a43
     state: stopped
     since: '2026-11-29T06:36:24.474000+00:00'
-    state_at: '2026-12-01T00:30:17.363000+00:00'
+    state_at: '2026-12-13T17:02:54.925000+00:00'
     context: 277585
     context_at: '2026-12-13T16:56:11+00:00'
   designs:
@@ -63642,7 +63642,7 @@ entries:
     agent: ae24d6d130bfe2604
     state: stopped
     since: '2026-11-30T14:10:52.985000+00:00'
-    state_at: '2026-12-01T00:14:45.103000+00:00'
+    state_at: '2026-12-13T17:01:19.406000+00:00'
     context: 186775
     context_at: '2026-12-13T16:56:37+00:00'
   designs:
@@ -86657,9 +86657,9 @@ entries:
     decision: D927
   owner:
     agent: a299f1cf4cd1d6179
-    state: working
+    state: stopped
     since: '2026-12-13T15:53:30+00:00'
-    state_at: '2026-12-13T16:52:46.539000+00:00'
+    state_at: '2026-12-13T16:56:56.256000+00:00'
     context: 176977
     context_at: '2026-12-13T16:54:58+00:00'
   findings:
@@ -91505,9 +91505,9 @@ entries:
   asks: []
   owner:
     agent: a4bb95fa15050cf66
-    state: stopped
+    state: working
     since: '2026-11-30T04:26:26.146000+00:00'
-    state_at: '2026-11-30T04:56:01.902000+00:00'
+    state_at: '2026-12-13T16:54:44.832000+00:00'
     context: 283340
     context_at: '2026-12-13T16:59:35+00:00'
   step_why:
@@ -93327,9 +93327,9 @@ entries:
       - 'cost above the 30 GPU-h line with no decision covering it: confirm with Joaquin with the per-setting cost'
   owner:
     agent: a21af3d9d9817db00
-    state: stopped
+    state: working
     since: '2026-12-08T16:21:35.378000+00:00'
-    state_at: '2026-12-09T12:21:49.594000+00:00'
+    state_at: '2026-12-13T16:54:47.133000+00:00'
     context: 271397
     context_at: '2026-12-09T12:26:47+00:00'
   designs:
@@ -96552,7 +96552,7 @@ entries:
     agent: a30680473b2153d98
     state: stopped
     since: '2026-12-08T14:58:27+00:00'
-    state_at: '2026-12-08T15:32:44.336000+00:00'
+    state_at: '2026-12-13T17:03:22.707000+00:00'
     context: 268299
     context_at: '2026-12-13T16:57:57+00:00'
   designs:
@@ -97594,11 +97594,11 @@ entries:
     decision: D917
   owner:
     agent: afcb319bac7127bf8
-    state: working
+    state: stopped
     since: '2026-12-08T21:53:50+00:00'
     context: 86491
     context_at: '2026-12-13T16:58:07+00:00'
-    state_at: '2026-12-08T22:07:09.458000+00:00'
+    state_at: '2026-12-13T17:00:38.800000+00:00'
   step_why:
     2:
       feeds: which guards stop the failures without false refusals
@@ -98057,9 +98057,9 @@ entries:
       for V/B - U and V/B only, 50 runs) is the next owner''s to ask if still wanted'
   owner:
     agent: a66673459873d8f46
-    state: stopped
+    state: working
     since: '2026-12-08T03:07:34+00:00'
-    state_at: '2026-12-08T03:14:48.096000+00:00'
+    state_at: '2026-12-13T16:54:54.142000+00:00'
     context: 139589
     context_at: '2026-12-13T16:58:25+00:00'
   setup:
@@ -102176,9 +102176,9 @@ entries:
     at: '2026-12-08T21:43:08+00:00'
   owner:
     agent: ab51490404b5869d7
-    state: stopped
+    state: working
     since: '2026-12-10T15:10:52+00:00'
-    state_at: '2026-12-10T15:41:47.656000+00:00'
+    state_at: '2026-12-13T16:54:56.333000+00:00'
     context: 218841
     context_at: '2026-12-10T15:52:07+00:00'
   setup:
