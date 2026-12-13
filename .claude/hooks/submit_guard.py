@@ -352,9 +352,8 @@ def design(cmd, inp, subs):
                                             "was sent back by the design reviewer: " + last.get("fix", "")
                                             if last.get("fix_at") else "waits for the design reviewer's verdict"))))
         hours = plan.DESIGN_H
-    except BaseException as ex:                    # plan.py exits through sys.exit on a broken plan
-        return ["design: could not check this submission's design (%s: %s). Fix the plan, then submit again."
-                % (type(ex).__name__, ex)]
+    except BaseException:                          # plan.py exits through sys.exit on a broken plan: fails open
+        return fail_open("design")
     if not bad:
         return []
     return ["design: a job for a plan entry needs its design recorded within %d h and passed by the design reviewer; "
@@ -1295,13 +1294,9 @@ def problems(inp):
             continue
         try:
             (NOTES if name in NOTE_CHECKS else out).extend(f())
-        except Exception as e:
-            if name in ("cache", "datadelete") and CACHE_RM.search(scan):
-                out.append("%s: the check failed (%s: %s) on a command that deletes; refused until it can be read"
-                           % (name, type(e).__name__, e))
-            elif SUBMITTING.search(scan):
-                out.append("%s: the check failed (%s: %s) on a command that submits; refused until it can be read"
-                           % (name, type(e).__name__, e))
+        except Exception:                           # fails open: a crash is not a fact (agent_redesign 2026-12-13)
+            if SUBMITTING.search(scan) or (name in ("cache", "datadelete") and CACHE_RM.search(scan)):
+                fail_open(name, inp)
     if not out and (not only or "placement" in only) and RESERVE:
         # registered as `reserve` (with `spend` after the command): the unit is held, spent only once the command ran
         try:
@@ -1326,6 +1321,26 @@ def problems(inp):
     return out
 
 
+def fail_open(name, inp=None):
+    """a check that crashed lets the call through: a kept incident with the traceback (dispatch.crashed opens its
+    ALERT, once a day per error) and the traceback as a note; returns no refusal."""
+    import traceback
+    tb = traceback.format_exc()
+    try:
+        import dispatch
+        if os.environ.get("SUBMIT_TEST") == "1":            # tests: an incident only in their own hooks dir
+            if not os.environ.get("SUBMIT_HOOKS_DIR"):
+                raise RuntimeError("no test hooks dir")
+            dispatch.SITE = os.environ.get("SUBMIT_SITE") or "true"
+        dispatch.crashed("submit_guard.py", "%s check: %s" % (name, tb), inp or INP,
+                         hooks_dir=os.environ.get("SUBMIT_HOOKS_DIR") or HOOKS)
+    except Exception:
+        pass
+    NOTES.append("%s: the check crashed and let this call through (incident opened): %s" % (name, tb[-800:]))
+    return []
+
+
+INP = {}
 NOTE_CHECKS = {"hpo"}       # judgments about content: their lines go to NOTES (additionalContext), never to a refusal
 NOTES = []
 RESERVE = False             # set by `submit_guard.py reserve` (PreToolUse); the flag sits in the hook command, so a
@@ -1463,6 +1478,7 @@ def main():
         return spend(inp)
     global RESERVE
     RESERVE = "reserve" in sys.argv[1:]
+    INP.update(inp)
     bad = problems(inp)
     if bad:
         sys.stderr.write("BLOCKED by submit_guard:\n" + "\n".join("  " + b for b in bad) + "\n")

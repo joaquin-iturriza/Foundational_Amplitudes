@@ -608,6 +608,29 @@ def unsent_findings(inp):
             "--deferred \"<why it does not go to him>\": %s" % (len(us), "; ".join(one(e, f) for e, f in us))]
 
 
+def fail_open(hook, inp):
+    """the turn ends: a kept incident with the traceback (ALERT to the main session, dispatch.crashed) and the
+    traceback as a note for `plan next`; nothing on the screen (a passing stop prints nothing)."""
+    import traceback
+    tb = traceback.format_exc()
+    try:
+        import dispatch
+        test = os.environ.get("PLAN_TEST") == "1"
+        hd = os.path.join(os.environ.get("PLAN_ROOT") or HERE, ".claude", "hooks") if test else dispatch.HERE
+        if test:
+            dispatch.SITE = os.environ.get("PLAN_SITE") or "true"
+            os.makedirs(hd, exist_ok=True)
+        dispatch.crashed(hook, tb, inp, hooks_dir=hd)
+    except Exception:
+        pass
+    try:
+        import plan
+        plan._set_state("_stop_notes", ["%s crashed and let the turn end (incident opened): %s" % (hook, tb[-1500:])])
+    except Exception:
+        pass
+    return 0
+
+
 def main():
     try:
         try:
@@ -663,9 +686,8 @@ def main():
         plan.NOTES.extend(notes)
         if OPENER_STATE:
             plan._set_state("_opener", dict(OPENER_STATE))
-    except Exception as ex:                       # fail closed: a guard that errors is a guard that is off
-        sys.stderr.write("plan check failed (%r); fix it before ending the turn\n" % ex)
-        return 2
+    except Exception:                             # fails open: a crash is not a fact (agent_redesign 2026-12-13)
+        return fail_open("plan_check.py", locals().get("inp"))
     import plan
     if bad:
         if plan.NOTES:                            # notes go to plan next, never to the user's screen with a block

@@ -564,7 +564,13 @@ def done():
     w = World([E("x")], state={"x": step(1)})
     w.env["PLAN_EVENTS_CMD"] = "false"
     rc, err = w.check()
-    scenario("a broken event query blocks (fails closed)", rc == 2 and "plan check failed" in err, err)
+    inc = os.path.join(w.d, ".claude", "hooks", "incidents.jsonl")
+    rec = open(inc).read() if os.path.exists(inc) else ""
+    scenario("a broken event query lets the turn end, with an incident and its traceback in plan next (fails open)",
+             rc == 0 and "crashed and failed open" in rec and "plan_check.py crashed" in err, err + rec)
+    rc, err = w.check()
+    scenario("the same crash files one incident a day", rc == 0 and open(inc).read().count("crashed and failed open") == 1,
+             open(inc).read())
 
 
 def migration():

@@ -116,15 +116,17 @@ def test_time_budget_spent_blocks_unread_runs(tmp_path):
     assert u and "time budget" in u[0][3]
 
 
-def test_cache_check_error_refuses_rm_but_not_ls(monkeypatch):
+def test_cache_check_error_fails_open_with_a_note(monkeypatch):
+    # a crash is not a fact (agent_redesign 2026-12-13): the rm goes through, noted; the ls is not noted at all
     monkeypatch.setenv("SUBMIT_TEST", "1")
     monkeypatch.setenv("SUBMIT_ONLY", "cache")
     monkeypatch.setattr(g, "cache_delete", lambda segs: 1 / 0)
     rm = {"tool_input": {"command": "site run ccin2p3 FA --item x -- rm -rf %s%s" % (BASE, USED)}}
     ls = {"tool_input": {"command": "ls /tmp"}}
-    out = g.problems(rm)
-    assert out and "deletes" in out[0], out
-    assert g.problems(ls) == []
+    g.NOTES.clear()
+    assert g.problems(rm) == [] and any("crashed" in n for n in g.NOTES)
+    g.NOTES.clear()
+    assert g.problems(ls) == [] and not g.NOTES
 
 
 def test_site_users_reads_condor_stdout_where_there_is_no_squeue(tmp_path, monkeypatch):

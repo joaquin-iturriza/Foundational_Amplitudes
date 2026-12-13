@@ -1,0 +1,52 @@
+"""agent_redesign part 1 (2026-12-13): a guard that crashes lets the call through with an incident (a crash is not a
+fact), while its checks that read a fact still refuse."""
+import _tmpdir  # noqa: F401
+import importlib, os, sys, tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
+import submit_guard as g  # noqa: E402
+
+SUB = "site submit ccin2p3 FA scripts/job_probe.sh --item agent_redesign --est-gpu-hours 0.2"
+
+
+def _env(monkeypatch):
+    importlib.reload(g)                 # other test files replace g.design and g.data at module level
+    hd = tempfile.mkdtemp()
+    monkeypatch.setenv("SUBMIT_TEST", "1")
+    monkeypatch.setenv("SUBMIT_SITE", "true")
+    monkeypatch.setenv("SUBMIT_HOOKS_DIR", hd)
+    return hd
+
+
+def test_crashing_check_fails_open(monkeypatch):
+    """I-2b02a95f (2026-12-05): a check that raised on a submission refused it; now it passes with an incident."""
+    hd = _env(monkeypatch)
+    monkeypatch.setenv("SUBMIT_ONLY", "data")
+    monkeypatch.setattr(g, "data", lambda segs: 1 / 0)
+    g.NOTES.clear()
+    assert g.problems({"tool_input": {"command": SUB}}) == []
+    assert any("crashed and let this call through" in n for n in g.NOTES)
+    rec = open(os.path.join(hd, "incidents.jsonl")).read()
+    assert "crashed and failed open" in rec and "ZeroDivisionError" in rec
+    g.problems({"tool_input": {"command": SUB}})          # the same crash: one incident a day
+    assert open(os.path.join(hd, "incidents.jsonl")).read().count("crashed and failed open") == 1
+
+
+def test_broken_plan_fails_open_on_design(monkeypatch):
+    """a broken plan.yaml (I-db9f10e4, 2026-12-04) refused every submission's design check; now it passes."""
+    _env(monkeypatch)
+
+    def broken():
+        raise SystemExit("plan.yaml does not parse")
+    monkeypatch.setattr(g, "_plan", broken)
+    g.NOTES.clear()
+    assert g.design(SUB, {}, [["agent_redesign"]]) == [] and g.NOTES
+
+
+def test_fact_checks_still_refuse(monkeypatch):
+    _env(monkeypatch)
+    monkeypatch.setenv("SUBMIT_ONLY", "placement")
+    assert g.problems({"tool_input": {"command": "sbatch job.sh"}})               # raw sbatch: still refused
+    monkeypatch.setenv("SUBMIT_ONLY", "design")
+    assert g.design("python3 tools/plan.py design-pass x", {"agent_type": "general-purpose"}, [])   # verdict caller

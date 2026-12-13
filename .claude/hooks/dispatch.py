@@ -130,7 +130,9 @@ def incident_msg(rec, user_level=False):
     call = rec.get("call")
     tool = ("%s %s" % (call[0], _one_line(json.dumps(call[1], sort_keys=True), 600))) if call else \
         "none (a %s refusal: the turn could not end)" % (rec.get("event") or "manual")
-    state = "disabled, the call went through" if rec.get("disabled") else "still on, still refusing"
+    state = "disabled, the call went through" if rec.get("disabled") else \
+        "failed open, the call went through" if str(rec.get("why", "")).startswith("crashed and failed open") \
+        else "still on, still refusing"
     tool_flag = " --user" if user_level else ""
     return ("HOOK INCIDENT %s, for a mechanical-worker the main session launches with this event (not addressed to "
             "the user; the main session never edits a hook): %s [%s], %s; refused %s "
@@ -186,6 +188,20 @@ def report(hook, why, hooks_dir=HERE, session=None, last_refusal=None, project_d
     session; the guard stays on and keeps refusing."""
     with _Lock(os.path.join(hooks_dir, "disabled.json")):
         return _record(hook, why, hooks_dir, session, last_refusal, project_dir, inp, count, False)
+
+
+def crashed(hook, tb, inp=None, hooks_dir=HERE, project_dir=None):
+    """a guard that crashed let the call through (a crash is not a fact, agent_redesign 2026-12-13): one kept
+    incident and ALERT per hook and error line per day; returns the record, or None when that day's is filed."""
+    lines = [x for x in str(tb or "").strip().splitlines() if x.strip()]
+    why = "crashed and failed open: " + (lines[-1].strip() if lines else "no traceback")[:300]
+    day = _now()[:10]
+    if any(r.get("hook") == hook and r.get("why") == why and str(r.get("time", ""))[:10] == day
+           for r in incidents(hooks_dir)):
+        return None
+    inp = inp if isinstance(inp, dict) else {}
+    return report(hook, why, hooks_dir, session=inp.get("session_id"), last_refusal=str(tb)[-3000:],
+                  project_dir=project_dir, inp=inp)
 
 
 def last_refusal(hook, state_path=None, hooks_dir=HERE):
