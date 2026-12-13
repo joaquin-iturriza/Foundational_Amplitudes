@@ -15846,7 +15846,7 @@ entries:
     - FA-ccin2p3-979df241
     - FA-ccin2p3-b0d50405
     - FA-ccin2p3-c6f9a513
-    commit: 8fa919db0
+    commit: 9108b03a7
     paths:
     - .claude/hooks/context_guard.py
     - .claude/hooks/notification_absorb.py
@@ -16098,6 +16098,9 @@ entries:
     - tests/test_handback_batch.py
     - tests/test_owner_handoff.py
     - tests/test_plan_ledger_sync.py
+    - tests/test_setup_scenarios.py 480/480 at a0968bbd9 (was 426/480); repo-reviewer a64aac10 PASS at a0968bbd9; test_hooks_real
+      138/153 at a0968bbd9, its 15 failures outside this change (site budget/disk-gb gate tests, context_guard model tests,
+      B2 112-command replay failing since 19:58)
     - tools/model_trial.py
     - tools/plan.py
     - tools/push_replay.py
