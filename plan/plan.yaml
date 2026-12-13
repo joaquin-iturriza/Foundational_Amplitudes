@@ -91937,6 +91937,192 @@ entries:
     '1': '2026-12-13T17:18:16+00:00'
     '2': '2026-12-13T17:18:25+00:00'
   blocks_steps: *id003
+  setup:
+    lines:
+    - text: 'Arms: four fixed-HP pretrainings, one per chunk file analysis/qn_embedding/chunks_qnabl_v4_{no_BL,no_BL_spin,species,species_mass}_large.txt,
+        each line ''config name 134156 training.lr=0.003649139 seed=42'', run by scripts/job_seed_batch.sh through sweep/run_fixed_hp.py
+        (a run whose results/fixed.json exists is skipped); run name qnabl_v4_<arm>_large_s42'
+      src: analysis/qn_embedding/chunks_qnabl_v4_no_BL_large.txt:1
+      cited: sweep/sweep_config_qnabl_v4_no_BL_large.yaml qnabl_v4_no_BL_large_s42 134156 training.lr=0.003649139 seed=42
+      at: '2026-12-13T17:28:50+00:00'
+      by: ab6ed79b16aa4b5f9
+    - text: job_seed_batch.sh runs each chunk line as python sweep/run_fixed_hp.py --config CFG --name NAME --steps STEPS
+        HP evaluation.train_subsample=2000, failing the job on any failed run
+      src: scripts/job_seed_batch.sh:20-28
+      cited: '[ -f "$CHUNK" ] || { echo "SEED_FAILED chunk missing: $CHUNK"; exit 2; } while read -r CFG NAME STEPS HP; do
+        [ -z "$CFG" ] && continue if [ -f "$W/$NAME/results/fixed.json" ]; then echo "SEED_SKIP $NAME (done)"; continue; fi
+        echo "SEED_RUN $NAME" python sweep/run_fixed_hp.py --config "$CFG" --name "$NAME" --steps "$STEPS" $HP evaluation.train_subsample=2000
+        \ && echo "SEED_DONE $NAME" || { echo "SEED_FAILED $NAME"; FAIL=1; } done < "$CHUNK" exit $FAIL   # a failed run fails
+        the job, so the supervisor never reads it as a clean end'
+      at: '2026-12-13T17:28:50+00:00'
+      by: ab6ed79b16aa4b5f9
+    - text: 'Arm configs differ from the QN control sweep/sweep_config_catcase_v4_qn_large.yaml only in sweep_name and one
+        or two ++data keys: no_BL drop_properties [baryon_number,lepton_number,spin_is_1.5,spin_is_2,spin_overflow,color_overflow];
+        no_BL_spin the same with spin_is_*; species species_onehot true + drop_properties [log10_mass_gev,is_massless]; species_mass
+        species_onehot true. The pID control differs from the QN control only in data.use_PIDs true'
+      src: sweep/sweep_config_qnabl_v4_no_BL_large.yaml:10-66
+      cited: 'sweep_name: qnabl_v4_no_BL_large n_trials: 6 dyhpo: surrogate: gp n_candidates: 2000 objective_scale: auto seed:
+        42 n_startup: 3 total_budget: 10000 waves: - 3 - 2 - 1 fidelity_schedule: t_steps: - 134156 fixed_params: data.data_path:
+        ${PROJECT_DIR}/data/ model: lgatr_slim_large plot: ''true'' training.batchsize: 8192 evaluation.batchsize: 16384 training.validate_frac:
+        ''0.01'' training.get_ID: ''false'' training.regularization: L2 training.save_intermediate: ''false'' training.scheduler:
+        CosineAnnealingLR training.cosanneal_warmup_frac: 0.1 training.regularization_lambda: 1.0e-08 ema: ''false'' fine_tune.layer_decay:
+        0.9 training.muon_weight_decay: 0.01 training.cosanneal_eta_min: 1.0e-08 training.optimizer: MuonAdamW data.source:
+        recipes data.coupling_scalars: ''true'' data.internal_mass_scalars: ''true'' data.offshell_per_event: ''true'' data.shared_standardization:
+        ''true'' ++data.dimensionless_inputs: ''true'' ++data.target_physics_s0: 1.0 data.eval_subsample: 200 evaluation.train_subsample:
+        2000 training.loss: HETEROSC training.loss_aggregation: mean seed: 42 ++data.target_physics_antenna: ''true'' ++data.target_physics_dim_ref:
+        shat ++data.target_physics_dim_only: ''true'' ++data.target_physics_orders: ''true'' ++data.target_physics_iden: ''true''
+        data.internal_mass_pdgs: ''[23,6,25,24]'' data.require_audit: ''true'' data.memmap: ''true'' data.processes_file:
+        ${PROJECT_DIR}/recipes/catalog_v4_train.yaml data.use_PIDs: ''false'' ++data.drop_properties: ''[baryon_number,lepton_number,spin_is_1.5,spin_is_2,spin_overflow,color_overflow]'''
+      at: '2026-12-13T17:28:50+00:00'
+      by: ab6ed79b16aa4b5f9
+    - text: 'Fixed in all six cells: model lgatr_slim_large, batch 8192, MuonAdamW (muon_weight_decay 0.01), CosineAnnealingLR
+        warmup 0.1 eta_min 1e-8, L2 1e-8, loss HETEROSC with loss_aggregation mean, validate_frac 0.01, recipe recipes/catalog_v4_train.yaml,
+        memmap, target_physics_antenna/dim_ref shat/dim_only/orders/iden, internal_mass_pdgs [23,6,25,24], seed 42, 134156
+        steps, plot true'
+      src: sweep/sweep_config_qnabl_v4_no_BL_large.yaml:23-65
+      cited: 'fidelity_schedule: t_steps: - 134156 fixed_params: data.data_path: ${PROJECT_DIR}/data/ model: lgatr_slim_large
+        plot: ''true'' training.batchsize: 8192 evaluation.batchsize: 16384 training.validate_frac: ''0.01'' training.get_ID:
+        ''false'' training.regularization: L2 training.save_intermediate: ''false'' training.scheduler: CosineAnnealingLR
+        training.cosanneal_warmup_frac: 0.1 training.regularization_lambda: 1.0e-08 ema: ''false'' fine_tune.layer_decay:
+        0.9 training.muon_weight_decay: 0.01 training.cosanneal_eta_min: 1.0e-08 training.optimizer: MuonAdamW data.source:
+        recipes data.coupling_scalars: ''true'' data.internal_mass_scalars: ''true'' data.offshell_per_event: ''true'' data.shared_standardization:
+        ''true'' ++data.dimensionless_inputs: ''true'' ++data.target_physics_s0: 1.0 data.eval_subsample: 200 evaluation.train_subsample:
+        2000 training.loss: HETEROSC training.loss_aggregation: mean seed: 42 ++data.target_physics_antenna: ''true'' ++data.target_physics_dim_ref:
+        shat ++data.target_physics_dim_only: ''true'' ++data.target_physics_orders: ''true'' ++data.target_physics_iden: ''true''
+        data.internal_mass_pdgs: ''[23,6,25,24]'' data.require_audit: ''true'' data.memmap: ''true'' data.processes_file:
+        ${PROJECT_DIR}/recipes/catalog_v4_train.yaml data.use_PIDs: ''false'''
+      at: '2026-12-13T17:28:50+00:00'
+      by: ab6ed79b16aa4b5f9
+    - text: data.drop_properties removes built property columns by exact name or prefix ending in *, after every other transform
+        (and after species_onehot); a name matching no column fails an assert
+      src: particle_ids.py:549-555
+      cited: 'if drop_properties: hit = lambda n: any(n == d or (d.endswith("*") and n.startswith(d[:-1])) for d in drop_properties)
+        unknown = [d for d in drop_properties if not any(n == d or (d.endswith("*") and n.startswith(d[:-1])) for n in names)]
+        assert not unknown, f"drop_properties: no built column matches {unknown} (columns: {names})" cols = [j for j, n in
+        enumerate(names) if not hit(n)] mat, names = mat[:, cols], [names[j] for j in cols]'
+      at: '2026-12-13T17:28:50+00:00'
+      by: ab6ed79b16aa4b5f9
+    - text: 'data.species_onehot replaces every property column except log10_mass_gev and is_massless with one species_is_<pdg>
+        column per table row (eye without its first column: padding row 0 stays all-zero), the kept mass columns appended'
+      src: particle_ids.py:544-548
+      cited: 'if species_onehot: keep = [j for j, n in enumerate(names) if n in ("log10_mass_gev", "is_massless")] eye = np.eye(mat.shape[0],
+        dtype=np.float32)[:, 1:]          # row 0 = padding stays all-zero mat = np.concatenate([eye, mat[:, keep]], axis=1)
+        names = [f"species_is_{p}" for p in _sorted_pdgs] + [names[j] for j in keep]'
+      at: '2026-12-13T17:28:50+00:00'
+      by: ab6ed79b16aa4b5f9
+    - text: The ablation keys are read by experiment._prop_ablation_kw (cfg.data.drop_properties, cfg.data.species_onehot)
+        and logged in the 'Particle encoding' line as species1hot / drop:<names>
+      src: experiment.py:918-922
+      cited: 'def _prop_ablation_kw(self): """data.drop_properties / data.species_onehot (plan qn_embedding''s ablation):
+        columns of the property table removed, or every column but the mass ones replaced by a per-species token (particle_ids.build_property_matrix)."""
+        return {"drop_properties": tuple(self.cfg.data.get("drop_properties", None) or ()), "species_onehot": bool(self.cfg.data.get("species_onehot",
+        False))}'
+      at: '2026-12-13T17:28:50+00:00'
+      by: ab6ed79b16aa4b5f9
+    - text: 'Zero-shot read (control reads FA-ccin2p3-6e0d9b84 QN, -d94755c3 pID): scripts/job_catalog_v3_short.sh arm catcase_read,
+        CATCASE_RUN=<run dir>, CAT=v4, CROSS=(HD5 DAN DANID), HET=1 (sigma stage model), NOB=1 (b-free), ZS_TEST=1 and ZS_EVN=10000
+        by default (test split, 1e4 events per probe); output $SCRATCH/zz_catcase_read_<CATCASE_RUN with / as _>/<axis>/<probe>.npz'
+      src: scripts/job_catalog_v3_short.sh:583-615
+      cited: '# catalog_case step 11 (D834): one step-6 pretraining (a sweep trial''s run dir, CATCASE_RUN, its own sigma
+        stage) read # zero-shot, mode eval only, on the b-free probes (D646) of catalog_v4''s axes and Daniel''s held-out
+        split (V3_AXES), plus DANID (the convention floor of the catalogue comparison, design 2026-12-11) catcase_read)           CAT=v4;
+        CROSS=(HD5 DAN DANID); HET=1; NOB=1 OUT_FIXED="${CATCASE_RUN:?CATCASE_RUN=runs/catcase_<cell>_fullT/trial_<hp>}" TRAIN="$PROJECT_DIR/recipes/$(python
+        -c "import os, sys, yaml; print(os.path.basename(yaml.safe_load(open(sys.argv[1]))[''data''][''processes_file'']))"
+        "$OUT_FIXED/config.yaml")"   # its config holds the training site''s absolute path case "$TRAIN" in *catalog_daniel*)
+        XDAN=1 ;; esac : "${ZS_TEST:=1}"; : "${ZS_EVN:=10000}" ;;   # the design''s test split, 1e4 events per probe (2026-12-11
+        reads ran on 2000 val events without it)   # a parent of Daniel''s catalogue: its physics differs from our pools (step
+        3) *) echo "unknown arm $ARM"; exit 1 ;; esac if [ -n "$WS_PARENT" ]; then case "$K" in 533|1066|2132) ;; 267) case
+        "$ARM" in v4_het_wsx_share50_k267) ;; *) echo "warm_start arm $ARM: K 267 only for v4_het_wsx_share50_k267"; exit
+        1 ;; esac ;; *) echo "warm_start arm $ARM: K must be 533, 1066 or 2132"; exit 1 ;; esac ITERS_FIXED=$K WS_PT="$PROJECT_DIR/runs/catalog_v4_short/$WS_PARENT/models/$WS_CKPT.pt.gz"
+        [ -e "$WS_PT" ] || [ -e "${WS_PT%.gz}" ] || { echo "warm_start arm $ARM: no parent model $WS_PT"; exit 1; } [ -e "$WS_PT"
+        ] || WS_PT="${WS_PT%.gz}" # the parent must be the finished het control (its sigma stage promoted into models/, D276);
+        an MSE parent # (WS_MSE) has no sigma stage and must have none: its final model is its best checkpoint if [ -n "$WS_MSE"
+        ]; then [ ! -e "$PROJECT_DIR/runs/catalog_v4_short/$WS_PARENT/sigma_stage" ] || { echo "warm_start arm $ARM: MSE parent
+        $WS_PARENT has a sigma stage"; exit 1; } else [ -n "$WS_PRE_SIGMA" ] || [ -e "$PROJECT_DIR/runs/catalog_v4_short/$WS_PARENT/sigma_stage"
+        ] || { echo "warm_start arm $ARM: $WS_PARENT has no sigma stage"; exit 1; } fi NORM+=(++fine_tune.pretrained_path="$WS_PT"
+        ++fine_tune.lr_scale=${WS_LR_SCALE:-1.0} ++fine_tune.layer_decay=${WS_LD:-1.0} ++fine_tune.target_stats=${WS_TSTATS:-parent}
+        ++fine_tune.offshell_stats=parent) [ -n "$WS_FILL" ] && NORM+=(++fine_tune.moment_fill_steps=$WS_FILL) [ -n "$WS_MUWARM"
+        ] && NORM+=(++fine_tune.muon_warmup_steps=$WS_MUWARM) [ -n "$WS_ADWARM" ] && NORM+=(++fine_tune.adamw_warmup_steps=$WS_ADWARM)
+        [ -n "$WS_OPTSTATE" ] && NORM+=(++fine_tune.load_optimizer_state=true) echo "WARM_START parent=$WS_PARENT pt=$WS_PT
+        steps=$K recipe=$(basename "$TRAIN") lr_scale=${WS_LR_SCALE:-1.0} layer_decay=${WS_LD:-1.0} moment_fill=${WS_FILL:-0}
+        muon_warmup=${WS_MUWARM:-0} adamw_warmup=${WS_ADWARM:-0} optimizer_state=${WS_OPTSTATE:-0} target_stats=${WS_TSTATS:-parent}"
+        fi OUT="$PROJECT_DIR/${OUT_FIXED:-runs/catalog_${CAT}_short/$ARM}"; PRED="$SCRATCH/zz_${CAT}_short_$ARM" [ -n "$SIGMA_FROM"
+        ] && PRED="$SCRATCH/zz_v4_long_best_${LONG_BEST//\//_}" [ "$ARM" = catcase_read ] && PRED="$SCRATCH/zz_catcase_read_${CATCASE_RUN//\//_}"   #
+        one folder per read run'
+      at: '2026-12-13T17:28:50+00:00'
+      by: ab6ed79b16aa4b5f9
+    - text: 'The read''s axes: H1 H2 H2p5 H3 H5 H6 H7E H7c plus the CROSS axes (HD5 DAN DANID)'
+      src: scripts/job_catalog_v3_short.sh:643
+      cited: AXES=(H1 H2 H2p5 H3 H5 H6 H7E H7c "${CROSS[@]}"); [ "$ARM" = dimensionless_twin ] && AXES+=(H3p H4)
+      at: '2026-12-13T17:28:50+00:00'
+      by: ab6ed79b16aa4b5f9
+    - text: Per probe m = median over events of |q - t| with t, q the true and predicted log|M|^2 from the probe's npz, i.e.
+        median |log(|M|^2_pred/|M|^2_true)|
+      src: analysis/catalog_case/interp_read.py:90-109
+      cited: 'def read_dir(d): """{probe: (t, q)} of one zero_shot_parent.py --save-dir folder.""" r = {} for f in sorted(glob.glob(os.path.join(d,
+        "**", "*.npz"), recursive=True)):   # job_catalog_v3_short.sh: <dir>/<axis>/<probe>.npz if ".prev_" in f:   # an earlier
+        job''s reads, moved aside by the job continue with np.load(f) as z: r[os.path.basename(f)[:-4]] = (z["t"].astype(float),
+        z["q"].astype(float)) return r   def boot_median(x, rng, n=NBOOT): i = rng.integers(0, len(x), (n, len(x))) return
+        np.percentile(np.median(x[i], axis=1), [2.5, 97.5])   def analyse(reads, groups, rng, spreads=None): """reads {cell:
+        {seed: {probe: (t, q)}}} -> (result dict with per-probe m, group-median records).""" spreads = spreads or json.load(open(f"{HERE}/data/dan_on_v4_seed_spread.json"))
+        m = {c: {s: {p: float(np.median(np.abs(q - t))) for p, (t, q) in r.items()} for s, r in reads[c].items()}'
+      at: '2026-12-13T17:28:50+00:00'
+      by: ab6ed79b16aa4b5f9
+    - text: 'Probe groups (catalog_v4 training): Daniel''s relabels (his held-out set, names in heldout_twins.json), Daniel''s
+        new processes (the rest of it), more legs H2+H2p5, one loop H5+HD5, hard regions H7E+H7c, new combinations H1; only
+        probes of class ''both'' (every external id trained), the hard regions also ''seen''; sets from analysis/catalog_case/data/embed_reach.json'
+      src: analysis/catalog_case/interp_read.py:44-72
+      cited: 'GROUPS = [("interp", "Daniel''s relabels", None), ("dan_new", "Daniel''s new processes", None), ("legs", "more
+        legs", ["H2", "H2p5"]), ("loop", "one loop", ["H5", "HD5"]), ("hard", "hard regions", ["H7E", "H7c"]), ("newcomb",
+        "new combinations", ["H1"])] DAN_SET = "Daniel''s held-out" FLOORS = ("DT", "DTD") # each type against the floor read
+        in its own sampling: Daniel''s split (relabels, his new processes) against DTD FLOOR_OF = {"interp": "DTD", "dan_new":
+        "DTD"}   # every other group: DT NBOOT = 10000   def group_probes(reach, twins): """{training: {group: [probes]},
+        training+''_seen'': [probes]} from embed_reach (b-free sets) and the relabel list.""" out = {} for c, key in TRAIN.items():
+        sets = reach[key]["sets"] g = {} for k, _, axes in GROUPS: if axes is None: pool = sets[DAN_SET] keep = (lambda n:
+        n in twins) if k == "interp" else (lambda n: n not in twins) names = {n: v for n, v in pool.items() if keep(n)} else:
+        names = {n: v for a in axes for n, v in sets[a].items()} # D834: only probes both embeddings read; a seen process
+        is apart only where the group extrapolates in # process: the hard regions extrapolate in phase space, so a trained
+        process is what they test keep = ("both", "seen") if k == "hard" else ("both",) g[k] = sorted(n for n, v in names.items()
+        if v in keep) g[k + "_seen"] = sorted(n for n, v in names.items() if v == "seen" and v not in keep) out[c] = g'
+      at: '2026-12-13T17:28:50+00:00'
+      by: ab6ed79b16aa4b5f9
+    - text: 'Per-group band for one-pretraining-per-cell verdicts: the largest measured catalog_v4 seed-pair spread of the
+        group''s axes in data/dan_on_v4_seed_spread.json, else its ''bar''; verdict ''differ'' when the probe-bootstrap 95%
+        interval widened by the band on each side excludes 0'
+      src: analysis/catalog_case/interp_read.py:141-204
+      cited: 'if spread is None:   # one pretraining per cell (D922): the interval widened by the measured seed spread w =
+        band(k, spreads) v = "differ" if (lo - w > 0 or hi + w < 0) else "level" else: w = None v = ("same" if lo <= 0 <=
+        hi else "differ" if abs(D) > spread else f"not resolved at {len(Ds)} seeds") res["groups"][k][cat + "_D"] = {"n":
+        len(pr), "D": D, "ci95": [float(lo), float(hi)], "D_per_seed": Ds, "seed_spread": spread, "band": w, "verdict": v}
+        # step 8''s rule (feeds D629): Daniel''s catalogue against ours at each embedding, on the probes both # trainings''
+        groups hold; C = median over probes of log10(m_Daniel / m_ours), > 0 where ours is better for emb in ("qn", "pid"):
+        a, b = "v4_" + emb, "dan_" + emb S = sorted(set(reads.get(a, {})) & set(reads.get(b, {}))) if not S: res["groups"][k]["cat_"
+        + emb] = {"n": 0} continue cls = groups["cls"] # a probe counts only where it is the same class for both trainings
+        (the hard regions keep seen probes: # a probe only ours saw would test process coverage there, not phase space); the
+        rest reported apart pr = [p for p in groups["v4"][k] if p in groups["dan"][k] and all(p in m[c][s] for c in (a, b)
+        for s in S)] same = [p for p in pr if cls["v4"].get(p) == cls["dan"].get(p)] apart = [p for p in pr if p not in same]
+        res["groups"][k]["cat_" + emb] = cat_stat(same, m, a, b, S, rng, band(k, spreads)) res["groups"][k]["cat_" + emb +
+        "_apart"] = cat_stat(apart, m, a, b, S, rng, band(k, spreads)) for f in FLOORS:   # the floors'' per-probe m (for
+        their catalogue scatter) for c in [c for c in CELLS if reads.get(c)]: S = sorted(reads[c]) res["per_probe"].setdefault(f,
+        {})[c] = {p: float(10 ** np.mean([np.log10(m[c][s][p]) for s in S])) for p in groups.get(f, []) if all(p in m[c][s]
+        for s in S)} for emb in ("qn", "pid"):   # the convention floors: C where both trainings hold the process a, b = "v4_"
+        + emb, "dan_" + emb S = sorted(set(reads.get(a, {})) & set(reads.get(b, {}))) F = {} for f, key in (("floor", "floor"),)
+        + tuple((f, "floor_" + f) for f in FLOORS):   # the 18-probe floor beside fl = [p for p in groups.get(f, []) if S
+        and all(p in m[c][s] for c in (a, b) for s in S)] F[f] = cat_stat(fl, m, a, b, S, rng, float(spreads["bar"])) res.setdefault(key,
+        {})[emb] = F[f] for k, _, _ in GROUPS:   # step 8''s rule: a type counts only beyond its floor, widened intervals
+        apart g = res["groups"][k].get("cat_" + emb, {}) for f, sfx in ((FLOOR_OF.get(k, "DT"), ""), ("floor", "_old")): if
+        g.get("n") and F[f].get("n"): g["floor" + sfx] = f g["beyond_floor" + sfx] = bool(g["ci95"][0] - g["band"] > F[f]["ci95"][1]
+        + F[f]["band"]) g["C_minus_floor" + sfx] = g["C"] - F[f]["C"] return res, recs   def cat_stat(pr, m, a, b, S, rng,
+        w): """C = median over probes of log10(m_Daniel / m_ours) (> 0: ours better), its probe-bootstrap 95% interval, the
+        verdict on the interval widened by w on each side.""" if not pr: return {"n": 0} per = np.array([np.mean([np.log10(m[b][s][p])
+        - np.log10(m[a][s][p]) for s in S]) for p in pr]) lo, hi = boot_median(per, rng) return {"n": len(pr), "probes": list(pr),
+        "C": float(np.median(per)), "ci95": [float(lo), float(hi)], "band": w, "verdict": "ours better" if lo - w > 0 else
+        "ours worse" if hi + w < 0 else "level"}   def band(k, spreads): """The seed spread of a group (design 2026-12-09):
+        the largest of its axes'' measured spreads of the catalog_v4 seed pair (data/dan_on_v4_seed_spread.json), the bar
+        where no axis of the group has one.""" ax = [a for g, _, axes in GROUPS if g == k for a in (axes or [])] v = [spreads["v4"]["axes"][a]["spread"]
+        for a in ax if a in spreads["v4"]["axes"]] return float(max(v)) if v else float(spreads["bar"])'
+      at: '2026-12-13T17:28:50+00:00'
+      by: ab6ed79b16aa4b5f9
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
