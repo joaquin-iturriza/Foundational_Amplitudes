@@ -64795,6 +64795,22 @@ entries:
       any rerun.'
     sources: 1.2x <- measured eval reproduction spread (108 Jean Zay tf32off/recorded ratios, passed design); GPU cost 3 jobs
       x 0.5 h = 1.5 GPU-h <- D926 (stated, not asked)
+    fix_at: '2026-12-13T21:37:58+00:00'
+    fix: 'Check 0/14/15 (the jobs cannot read what they score): 48 of the 49 listed run directories are no longer in Jean
+      Zay''s runs/ (read today: test -e over the three lists, 48 missing; only one present). They were packed by scripts/archive_runs.sh
+      on 2026-12-03 into $STORE/runs_archive/<family>.tar (tp3_r1fte/r2fte/r3fte/r5fte/r6fte/r7fte/r8fte/uu64fte_ee_bb_nlo.tar,
+      1.6-2.0 GB each, ~15 GB) and removed. As designed, eval_delta.py would fail on every one of them. Fix: add a restore
+      step before the 3 jobs: extract only the 48 listed trial members (plus each family''s root files eval_delta reads) with
+      plain tar -xf -C runs (no -m/--touch: tools/eval_delta''s reshift dates each trial by the mtimes of data_stats.json,
+      config.yaml and models/model_run0_best.pt in experiment._parent_span, so the extraction must keep the original mtimes,
+      else the reshift is skipped or refused), as a CPU job (site run --job) under this entry''s item, not on the login node.
+      State its disk and inode cost on Jean Zay WORK (read df and the inode quota now; Jean Zay''s inode quota is near full)
+      and whether the restored trials are removed again after the read (they stay in the tars). Then the 3 GPU jobs read the
+      restored dirs (they need that output, so the ordering is justified). Also check on one restored trial that its checkpoint
+      mtime predates 2026-11-29 (Jean Zay''s val/test recipe.json provenance.unshifted.date reads 2026-11-29). Everything
+      else holds: same measure, 1.2x precision check (108 Jean Zay tf32off/recorded ratios), reshift reproduced 0.996x on
+      lxplus''s ee_bb_nlo trial, scratch control already evaluated, 20/20/9 trials per job at the measured 33-35 trials in
+      22-25 min, 1 h limit.'
   targets:
   - batch: relm_cpu_eval
     wall_h: 1.0
