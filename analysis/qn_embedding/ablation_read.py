@@ -92,6 +92,7 @@ def remote(runs_json):
     pp, missing = {}, {}
     for a, d in dirs.items():
         rd = read_dir(d)
+        assert rd, f"{a}: no read in {d} (its catcase_read job has not run or wrote nothing)"
         mm = {p: [float(np.median(np.abs(q - t))), float(np.mean((q - t) ** 2))] for p, (t, q) in rd.items()}
         h3 = {os.path.basename(f)[:-4] for f in glob.glob(os.path.join(d, "H3", "*.npz"))}
         for k, _, _ in zs_groups():
@@ -170,6 +171,11 @@ def analyse(pp, rng=None):
 def decisions(res):
     """The design's outcome rules (2026-12-13)."""
     d = {}
+    # a decision only where every group holds the comparison (review 2026-12-13: a missing read read as LEVEL)
+    empty = {c: [k for k in res if not res[k].get(c, {}).get("n")] for c in ("no_BL/qn", "no_BL_spin/qn",
+                                                                           "species/pid", "pid_best/qn_best")}
+    if any(empty.values()):
+        return {"NO DECISION": "groups without data: " + "; ".join(f"{c}: {', '.join(v)}" for c, v in empty.items() if v)}
     for a, lab in (("no_BL", "B, L and the four zero columns"), ("no_BL_spin", "B, L, the zero columns and spin")):
         worse = [k for k in res if res[k].get(f"{a}/qn", {}).get("verdict") == "WORSE"]
         d[a] = (f"{lab}: removed from the canonical encoding (no group WORSE)" if not worse
@@ -251,6 +257,8 @@ def selftest():
     assert all(res[k]["no_BL_spin/qn"]["verdict"] == "LEVEL" for k in gk if k != "legs")
     assert dec["no_BL"].endswith("(no group WORSE)") and dec["no_BL_spin"].endswith("WORSE on legs"), dec
     assert dec["qn_vs_pid"].startswith("level on every group"), dec
+    del pp["legs"]["no_BL"]   # an arm with no read on a group: no decision, the group named
+    assert list(analyse(pp, rng)[1]) == ["NO DECISION"] and "legs" in analyse(pp, rng)[1]["NO DECISION"]
     assert pick_probes(pp["legs"]) and len(pick_probes(pp["legs"])) <= 3
     assert train_class("v4_epem_mumu") == "train_ee" and train_class("v4_bbx_aggg") == "train_pp" \
         and train_class("v4_zp_x") is None
