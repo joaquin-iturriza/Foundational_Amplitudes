@@ -59563,10 +59563,7 @@ entries:
   - D718
   - D719
   - D720
-  next:
-    8: 'Joaquin 2026-12-01 (''Yes, it''s fine to delete those''; ''Then of course delete the model predictions''): copy runs_from_lxplus
-      back to lxplus and delete CC''s copy; delete unread CC cache entries and tmp/zz_catft_* scratch; delete stored per-event
-      predictions on CC and lxplus except those a running job reads; manifests; worker a276f2db9a966a540'
+  next: null
   done_when: null
   notes_ref: null
   match: cc_disk_*,zz_probe_*
@@ -61023,8 +61020,7 @@ entries:
       2026-12-13). Not done: the main session''s 2026-12-01 addition (about 1 GiB, 416 rows of lxplus amp_data_cache, mostly
       kit_uq_zg* n500000; 30 kit_uq_zg entries still in /eos/user/j/joiturri/tmp/amp_data_cache): D676 covers CC only, and
       lxplus EOS (790.98 GB of 1.00 TB after D713) is not short, so it is not debris in the way; left, not asked.'
-  step_waits:
-    '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
+  step_waits: {}
   targets:
   - batch: disk_inventory
     wall_h: 1.0
@@ -61149,12 +61145,6 @@ entries:
       scripts/job_runs_usage.sh}; lxplus /eos/user/j/joiturri/tmp/{zz_sweep_prune,zz_sweep_prune2,zz_sweep_prune3,runs_usage.tsv};
       ~/.local/bin/site (branch quoting fix, backup site.bak-20261201-quotebranch)
     written: '2026-12-01T05:01:29+00:00'
-  step_why:
-    8:
-      feeds: 'Joaquin''s 2026-12-01 deletion decisions: how much CC and lxplus space they free'
-      if:
-      - 'done: GB freed and free space per site reported to Joaquin'
-      - 'a deletion refused: the refusal and its cause reported'
   step_waits_at: {}
   links:
   - decision: D676
