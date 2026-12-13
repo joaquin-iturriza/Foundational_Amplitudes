@@ -59666,7 +59666,7 @@ entries:
   question: 'What is using the disk on CC (checkout runs/sweeps, datasets, memmap caches, scratch, MG5 work dirs), against
     which quotas, and what can be deleted: our cheap-to-rebuild debris at once, costly results only through scripts/prune_site.sh
     under a decision of Joaquin''s?'
-  status: running
+  status: done
   quotes:
   - said_at: '2026-11-24T14:11:52.477000+00:00'
     text: Look into what is using up space in CC and what can be deleted
@@ -61396,6 +61396,7 @@ entries:
     clause: item jz_archive_store) and confirms the file count drop in the same turn
     none: 'done: Jean Zay archive FA-jeanzay-d97c8a05 COMPLETED 2026-12-06 03:14 (item jz_archive_store), more on 12-06 21:40'
   checked_before: 896e683e9
+  writeup: 4f95a95a5
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
@@ -102528,8 +102529,8 @@ entries:
     state: working
     since: '2026-12-10T15:10:52+00:00'
     state_at: '2026-12-13T16:54:56.333000+00:00'
-    context: 218841
-    context_at: '2026-12-10T15:52:07+00:00'
+    context: 246642
+    context_at: '2026-12-13T17:12:59+00:00'
   setup:
     lines:
     - text: 'Suprio''s target is T_g = ln|M|^2 - ln F_g with ln F_g = (4-N) ln(s_hat/s0) + ln N_c^(L+n_g) - ln IDEN + ln X:
