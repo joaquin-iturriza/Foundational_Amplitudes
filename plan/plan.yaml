@@ -91667,6 +91667,43 @@ entries:
       D834''s comparison); ''they go if they do nothing'': D630; ''noticeable disadvantage'': Joaquin 2026-11-27 meeting notes;
       level -> simplest unless BSM: D630, D634; one seed: D922; measure D613, D614, D636; setup D706, D721, D869; cost reported
       D926.'
+    fix_at: '2026-12-13T17:12:46+00:00'
+    fix: '(1) Seeds/threshold source (checks 3, 4): the outcome widens every group''s interval by a flat 0.054, which is the
+      catalog_v3 pair''s ''bar'' in analysis/catalog_case/data/dan_on_v4_seed_spread.json, not the spread measured for these
+      groups. catalog_case''s own read of the same controls (interp_read.py band(), interp_read.json @9322e3fc1) uses per-group
+      catalog_v4 seed-pair spreads: one loop 0.099 (H5), more legs 0.044, hard regions 0.048, new combinations 0.045, Daniel''s
+      two groups 0.054; the H3 axis has its own 0.090. So the design''s one-loop and H3 bands are about half the measured
+      spread, and the training classes'' test split (sigma_stage/preds_test.npz) has no measured spread at all. Fix: use interp_read.band()
+      per group, 0.090 for H3, and for the training-class split either measure the spread from the existing catalog_v4 seed
+      pair (v4_dimensionless_muon and _seed2 test predictions) or say which measured spread stands in and why. Also state,
+      per group, the smallest D the rule can call WORSE (the controls'' 95% half-width plus the band): under this rule the
+      large-width QN-vs-pID D of 0.22 on Daniel''s relabels reads LEVEL (interp_read.json verdict ''level''), so LEVEL ->
+      ''removed'' means ''no effect above that size'', and the outcome must say so. (2) Prior (check 5): the prior says no
+      single-entry ablation exists, but docs/results.tex has the encoding-channel ablation of tab:enc (spin one-hot, massless
+      flag, standardization, colour one-hot, MLP embedder, 20 DyHPO trials per arm, 5 seeds, 25 processes), tab:bigrun_arms
+      (448 processes, no colour one-hot: geometric mean +18%, median +25%), the generation-column test (the paragraph ''Test
+      of the fix at the catalog''s scale'', d/s and u/c twins), and prin:zeroshot (one-hot PIDs cannot represent an unseen
+      particle). Name them with their results and say how this design differs (other columns, today''s setup). Searched: pidqn,
+      use_PIDs, def:enc, tab:enc, one-hot, onehot, baryon, lepton number, generation column, quantum number, drop_properties,
+      species_onehot, pID in results.tex; plan show qn_embedding and catalog_case; site decisions (pid, quantum, fine-tun,
+      noticeable). (3) Common sense / repeat (checks 0, 5): arm (e), one token per species with no mass columns, is the existing
+      pID cell (catcase_v4_pid_large_s42) through another code path (species_onehot table rows through the property encoder
+      against the ParticleTokenizer one-hot); 20.5 GPU-h. Either cut it and read (f) against the pID cell, saying the one
+      other difference (the encoder path), or keep it and say what it answers that the pID cell does not (it isolates the
+      mass columns for (f), and (e) against the pID cell checks the two paths agree). (4) HPs (checks 1, 17 and the feature
+      rule, D633): all arms run at the controls'' lr 3.649e-3 with no plan for the NO branch. D633 asks for HPOs around working
+      points; the feature rule asks, on a NO, the same sweep for both. State either the sweep that follows a WORSE (removal
+      kept, or pIDs losing) before it is read as a verdict, or the reason none runs (Joaquin''s 2026-12-08 ''redone, use lloca''s
+      best lr at the same size'' set catalog_case''s controls without a search, and D922''s resources), quoted. (5) Disk (check
+      14): free disk is not read in the design; CC /sps/lpnhe shows 83 GB free today (df, 2026-12-13), against about 4 GB
+      for 4 run dirs and 4 reads; the memmap key (data_mmap.base_key_doc) holds no encoding setting, so the controls'' cache
+      is shared. Write both into the design. (6) Fine-tunes: the question field still lists fine-tuning while the design drops
+      it as ''asked of Joaquin'', and no plan ask is recorded on the entry. Fine-tuning is not in D630''s or D633''s words,
+      so either take it out of the question or record the ask with plan ask. Checks that hold: one change per arm (arm configs
+      @eba7d0e1c differ from sweep_config_catcase_v4_qn_large.yaml only in sweep_name and drop_properties / species_onehot;
+      the pID control differs only in use_PIDs), HETEROSC, target R (D706), L-GATr slim large (D869), one seed (D922), cost
+      reported (D926), the step rate from the controls'' own 20.4 h, preds_test.npz written by the control (log of FA-ccin2p3-a74f53c1),
+      and the ablation code merged on trunk (ba4dece69).'
   step_waits:
     '2': preproc_settle's adopted target (D624; 'the best preprocessing') and catalog_case's Daniel-split cells and llm_compare's
       runs it reads
