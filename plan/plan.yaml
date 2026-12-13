@@ -46229,13 +46229,14 @@ entries:
         DAN''s processes, on their own test pools (calibration) DANID) echo recipes/catalog_v4_dan_identical.yaml ;;'
       at: '2026-12-13T17:06:58+00:00'
       by: aedbe71b204f0be5f
-    - text: 'DAN probes are read with --allow-physics-mismatch (Daniel''s pools: massive b, his alpha_s rule, coupling kind,
-        MT), DANID as the calibration'
-      src: scripts/job_catalog_v3_short.sh:1068-1071
+    - text: 'DAN probes are read with --allow-physics-mismatch (Daniel''s pools differ from catalog_v4''s physics: massive
+        b, his alpha_s rule, coupling kind, MT), DANID being the calibration'
+      src: scripts/job_catalog_v3_short.sh:1068-1072
       cited: '# one-loop pools of H3p); a positive pool''s target is log|M|^2 either way SM=(--signed-magnitude) # DAN: Daniel''s
         pools differ from catalog_v4''s physics by design (massive b, his alpha_s rule, coupling kind, MT); # that cross-catalog
-        difference is what the read measures, with DANID as its calibration'
-      at: '2026-12-13T17:04:25+00:00'
+        difference is what the read measures, with DANID as its calibration [ "$A" = DAN ] && SM+=(--allow-physics-mismatch
+        "DAN: cross-catalog read of arXiv:2606.23791''s held-out pools (plan dan_zeroshot_v4)")'
+      at: '2026-12-13T17:07:14+00:00'
       by: aedbe71b204f0be5f
     - text: 'Scoring: tools/zero_shot_parent.py, first 2000 events of the scored split per probe (--eval-subsample default
         2000); per probe npz with truth t, prediction q (parent''s shared target statistics, inverted exactly, no fit) and
