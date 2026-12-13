@@ -342,7 +342,7 @@ def curve_figs():
             for sd in (42, 43, 44):
                 arms[f"{arm}{sd}"] = {"label": lab if sd == 42 else None, "color": col, "marker": None, "line": "-"}
             arms[f"m{arm}"] = {"label": None, "color": col, "marker": "v", "line": ""}
-        arms["key_min"] = {"label": r"min val\_loss\_no\_reg", "color": "black", "marker": "v", "line": "", "key": True}
+        arms["key_min"] = {"label": r"min $\mathrm{val\_loss\_no\_reg}$", "color": "black", "marker": "v", "line": "", "key": True}
         base = os.path.join(FIG, f"one_loop_F_curves_{p}")
         rel = (f"B2 is larger than B* in panels {', '.join(map(str, up))}" if up else "") + \
               ("; " if up and down else "") + (f"B2 is smaller than B* in panels {', '.join(map(str, down))}" if down else "")
