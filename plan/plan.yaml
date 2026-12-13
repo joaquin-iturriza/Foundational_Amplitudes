@@ -40829,8 +40829,8 @@ entries:
     state: stopped
     since: '2026-11-10T03:53:00+00:00'
     state_at: '2026-12-13T15:57:07+00:00'
-    context: 206484
-    context_at: '2026-11-10T09:58:06+00:00'
+    context: 242122
+    context_at: '2026-12-13T15:57:46+00:00'
   designs:
   - at: '2026-11-10T02:29:27+00:00'
     question: 'Is the earlier V/B attempt''s failure a property of the target itself: is V/B (stored one-loop virtual over
