@@ -94339,9 +94339,9 @@ entries:
       - 'design FIX again: record the dead end with plan dead-end --next and design the next attempt'
   owner:
     agent: ac884a0ce49d28592
-    state: closed
+    state: closing
     since: '2026-12-13T18:30:32+00:00'
-    state_at: '2026-12-13T18:30:32+00:00'
+    state_at: '2026-12-13T19:09:48+00:00'
     context: 200849
     context_at: '2026-12-13T18:53:26+00:00'
   designs:
