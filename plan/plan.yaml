@@ -16576,8 +16576,8 @@ entries:
     '14': 'Joaquin bringing back the deck cold-read agent (D261: ''we will do it later'')'
     '28': the main session's go after this owner's 2026-11-19 report (an interactive terminal session with Code Mode on must
       be started by hand)
-    '30': the main session resuming this owner for part (3) routing (single run failures folded into their batch's result;
-      probe_site tries ssh before DOWN), 2026-11-24
+    '30': '2026-12-14: re-read parts 1-4 against the D778 a-e build (finding 2026-12-04T11:59) and part 3''s check (2026-12-03T00:12);
+      close or name what is left'
     '35': the guardrails entry's fixes to submit_guard placement (--check counted as a submission) and the reserve/spend registration,
       then 2026-12-10 re-measure
     '38': a1515552db10fd724
@@ -18333,6 +18333,7 @@ entries:
     '40': '2026-12-13T18:28:30+00:00'
     '11': '2026-12-13T18:29:05+00:00'
     '12': '2026-12-13T18:29:15+00:00'
+    '30': '2026-12-13T18:29:22+00:00'
   setup:
     lines:
     - text: The main session's Stop runs plan_check.py through dispatch.py (settings.json:38, under Stop); figures_handed_back
