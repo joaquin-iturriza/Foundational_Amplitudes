@@ -18299,6 +18299,11 @@ entries:
       site run --job --item registers the job and its end is saved locally and opens RUN_DONE/RUN; idle_pass removed. Live:
       FA-ccin2p3-c6f9a513 (hostname on CC) -> E27361 RUN_DONE 19:44, output in ~/.local/share/ccorch/ccj_results. 13 running
       entries'' waits are now unchecked (plan status) and will be refused at their owners'' next leave-check.'
+  - at: '2026-12-13T18:47:00+00:00'
+    text: '2026-12-13 correction to the liveness finding above: the count ''13 running entries'' was wrong. A whole read of
+      unchecked_waits over the running entries at 19:47 gives 4 other entries: ladder_data_check steps 3, 4, 5 (ccj_9b0ac6311248,
+      an unregistered CPU job of before the fix); transfer_relmeasure 4; extrap_explain 8; fg_preproc 1. Their owners'' next
+      leave-check refuses them. agent_redesign 14 and 28 are held by its open ask.'
   handoff:
     state: 'Rebuilt 2026-12-04 by the next owner adb83e7412643ed9d from the last two messages of owner a5c1ba0a95639d61f (its
       own plan handoff did not record), each claim re-read. Step 37 code is on branch owed-gate in worktrees/wt-owed at cfcc7663c,
