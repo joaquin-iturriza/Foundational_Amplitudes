@@ -46346,9 +46346,9 @@ entries:
       at: '2026-12-13T17:12:01+00:00'
       by: aedbe71b204f0be5f
     - text: Overlap sets read from data/v4_heldout_overlap.json
-      src: analysis/catalog_daniel/dan_per_process.py:84
-      cited: ap = argparse.ArgumentParser()
-      at: '2026-12-13T17:09:50+00:00'
+      src: analysis/catalog_daniel/dan_per_process.py:90
+      cited: ov = json.load(open(os.path.join(D, "v4_heldout_overlap.json")))["processes"]
+      at: '2026-12-13T17:12:11+00:00'
       by: aedbe71b204f0be5f
 - id: finetune_mechanism
   title: Why fine-tuning loses its head start
