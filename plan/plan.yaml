@@ -98051,6 +98051,10 @@ entries:
       122, now 448,458'
     blocks: nothing; without it a Jean Zay quota is seen only when jobs fail
     blocks_steps: []
+    answered_at: '2026-12-13T17:26:00+00:00'
+    decision: D894
+    withdrawn_at: '2026-12-13T17:26:00+00:00'
+    withdrawn_why: same question as 07:07; D894 approves it, the line is in projects.toml:28
   - ask: 'Scope: reset the lxplus checkout to its latest commit (needs your relogin: ssh -O exit lxplus && ssh -fN lxplus,
       then site run lxplus FA -- git reset --hard HEAD)?'
     at: '2026-12-08T04:39:01+00:00'
