@@ -63354,9 +63354,9 @@ entries:
       leg; delta is our generator''s add-on, dropped everywhere'
   owner:
     agent: a23b289489fe60a43
-    state: stopped
+    state: working
     since: '2026-11-29T06:36:24.474000+00:00'
-    state_at: '2026-12-13T17:16:27.068000+00:00'
+    state_at: '2026-12-13T19:14:36.864000+00:00'
     context: 277585
     context_at: '2026-12-13T16:56:11+00:00'
   designs:
@@ -94327,9 +94327,9 @@ entries:
       - 'design FIX again: record the dead end with plan dead-end --next and design the next attempt'
   owner:
     agent: ac884a0ce49d28592
-    state: closing
+    state: working
     since: '2026-12-13T18:30:32+00:00'
-    state_at: '2026-12-13T19:09:48+00:00'
+    state_at: '2026-12-13T19:14:32.070000+00:00'
     context: 239199
     context_at: '2026-12-13T19:14:45+00:00'
   designs:
