@@ -96282,6 +96282,53 @@ entries:
       probes; report both counts on the same probes. Terms searched for prior work: nearly closest, set of pretraining, within
       the spread, within the resolution, overlap, S_true, in results.tex, the plan and site decisions; only D877, D890 and
       D918 found.'
+  - at: '2026-12-13T19:00:00+00:00'
+    question: 'Step 8 stage B (D890, Joaquin 2026-12-08 ''go ahead'' to generating more events for a subset of held-out processes
+      to sharpen the closeness measure of D877): with each pool grown to the events stage A''s fit says it needs, is the truth''s
+      closest pretraining process resolved (the same in both disjoint halves, gap to the runner-up above the half-to-half
+      spread), and what then is the copy outcome (single closest where resolved; D918''s sets beside)?'
+    prior: 'results.tex sec:extrap-copy, paragraphs ''The closest pretraining process...'' and ''The set of nearly-closest...''
+      (c72d88f92): single closest resolved on 44 of 223 stage-A probes; stage A median beta 0.70 [0.64, 0.76] (215 fitted),
+      N_need quartiles 4.3k/13.0k/45.8k per half, 212 finite; D918 sets: overlap QN 301/368, PID 303/368 vs chance 14.8; copy
+      QN 184/84/100, PID 172/78/118; only one loop copies. Steps 4-7 dead ends (no bin count, observable or kNN resolves the
+      closest on 3 hard probes). No earlier generation for this measure (searched: stage B, N_need, mimicB, more events, D890
+      in results.tex, plan, decisions).'
+    measure: 'Subset (D890 ''a subset''): the 158 stage-A probes whose N_need is at most 10x their events (stageb_need fmax
+      10: 10x a 1e4 validation pool is the 1e5 train-pool size of D102; beyond it N_need runs to 1e15), 44 of them already
+      resolved, 54 with factor <= 1 (no new events). Pools grown: 104 probes'' test pools to factor x their events, the truth''s
+      ten closest candidates of each (518 pretraining validation pools; 2 loop-induced dropped by the identity check) to the
+      largest factor among their probes; 622 entries, 20.23M new events (186k MadEvent for 8 Daniel probes, 106k one-loop),
+      recipes/mimic_stageb.yaml @9f07f8fbc written by mimic_measure.py stageb_recipe: each pool''s generating entry (catalog_v4_gen_stage1-5,
+      catalog_daniel_all) as a train-role pool (independent seed stream, ROLE_SEED_OFFSET) under store_tag mimicB. B1 generation:
+      scripts/job_catalog_v4_regen.sh V4REGEN_RECIPES=recipes/mimic_stageb.yaml, sharded V4REGEN_N to the width site pick
+      gives (CPU, CC where the pools are). B2: zero-shot reads of v4_qn and v4_pid trial_1333 on the 104 probes'' mimicB pools
+      (tools/zero_shot_parent.py as the stage-A reads, same parents and preprocessing). B3: compute''s measure (reweighted,
+      NBIN 20, NMIN 10, three observables, same bin rule) with each probe''s events = stored test + mimicB (E stays the stored
+      1000 evaluation events; R1/R2 halves of the rest) and each candidate''s halves = even/odd rows of stored val + mimicB;
+      per probe P_true, replicate, gap, spread; then the copy outcome and D918 sets on the grown probes.'
+    check: 'Stage A (data/mimic_scaling.json, scaling_read @194d4eaf2): subsampling probe and candidates together by F = 1/8..1
+      moves the spread as N^-0.70 (median, 215 probes) while the gap stays (median 0.0128), so N moves the measure. Identity:
+      stageb_check (data/mimic_stageb_check.json @9f07f8fbc): 1244 of 1248 stored val/test pools reproduce their sidecar''s
+      recipe id from the stage-B entry with roles restored; the 4 mismatches (v4_gg_aa_loop, v4_gg_hhh_loop, rebuilt at other
+      widths) are dropped. tests/test_mimic_measure.py (stageb_need, stageb_entries) 9 pass.'
+    fixed: Networks v4_qn and v4_pid trial_1333 seed 42 (D641/D727), the 1032-candidate list, the measure (reweighted D2,
+      bins, NMIN, observables, evaluation events E), the generator commit and each pool's spec (recipe id checked), seed 42
+      train-role stream.
+    control: 'The same probes at their stored events (stage A F=1, compute): resolved 44 of 158; the false-copy null (truth''s
+      second half) and chance overlap as in D918''s read; the 54 probes needing no events as an unchanged control (their counts
+      should not move beyond the noise of the larger candidate pools).'
+    seeds: Network seed 42, no second seed (D727); generation seed 42 train-role stream; no subsampling.
+    outcome: 'Yes (more events resolve the closest): the resolved count among the 158 exceeds stage A''s 44 by more than 2
+      binomial sigma (sqrt(158 p (1-p)), p = 44/158: 5.6, so above 55); then the copy outcome is read on the resolved probes
+      with the single closest (pretraining-like / truth-like / undecided against the null) beside D918''s sets. No: resolved
+      count within that band: the closest is not event-limited at 10x, D918''s sets stand as the answer and stage B is reported
+      as that. Counts per group and network, reweighted measure only.'
+    sources: 'N_need, beta and the gap <- stage A''s measured fit (D890); factor cap 10 <- D102 (train size 1e5 over the 1e4
+      validation pool); resolved rule and spread <- the measured half-to-half spread (D877 design); sets <- D918; 2-sigma
+      band <- the binomial spread of stage A''s measured rate; cost stated, not confirmed (D926): an estimate of 3.6 core-h
+      for 20.2M events at catalog_v4''s 39 core-h per 218M tree events (results.tex l.18693) plus about 4 core-h of backend
+      compiles at the measured 22.8 s median (par:v4_regen_time), one-loop and MadEvent rates read from the first jobs; GPU:
+      B2 under 2 GPU-h, B1 and B3 none (D926).'
   step_waits:
     '2': FA-ccin2p3-7295590f FA-ccin2p3-b1bbb159 FA-ccin2p3-83b14ed5 FA-ccin2p3-70817771 (qn_embedding's four ablation pretrainings,
       the conditioning arms 4b extrapolates)
