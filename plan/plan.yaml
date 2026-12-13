@@ -96239,8 +96239,8 @@ entries:
       the spread, within the resolution, overlap, S_true, in results.tex, the plan and site decisions; only D877, D890 and
       D918 found.'
   step_waits:
-    '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
-      GPU job
+    '2': FA-ccin2p3-7295590f FA-ccin2p3-b1bbb159 FA-ccin2p3-83b14ed5 FA-ccin2p3-70817771 (qn_embedding's four ablation pretrainings,
+      the conditioning arms 4b extrapolates)
     '8': 'main session: resume this owner for stage B after relaying the stage A and step 9 hand-back'
   targets:
   - batch: smoke
@@ -97282,6 +97282,7 @@ entries:
     '7': '2026-12-07T21:54:19+00:00'
     '8': '2026-12-08T16:37:45+00:00'
     '3': '2026-12-09T12:21:15+00:00'
+    '2': '2026-12-13T18:31:45+00:00'
   links:
   - decision: D716
     clause: 'extrap_explain: the 3 W-plus-b probes wait for the relabel'
