@@ -16600,9 +16600,9 @@ entries:
       sent; the agent named before, a55411519380bbcc7, was a send_check fix, not this list'
   owner:
     agent: a065bf1b7a907d066
-    state: working
+    state: stopped
     since: '2026-12-13T19:15:15+00:00'
-    state_at: '2026-12-13T19:15:15+00:00'
+    state_at: '2026-12-13T20:00:06.483000+00:00'
     context: 128621
     context_at: '2026-12-13T19:28:23+00:00'
   designs:
