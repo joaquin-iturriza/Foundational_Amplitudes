@@ -96329,6 +96329,38 @@ entries:
       for 20.2M events at catalog_v4''s 39 core-h per 218M tree events (results.tex l.18693) plus about 4 core-h of backend
       compiles at the measured 22.8 s median (par:v4_regen_time), one-loop and MadEvent rates read from the first jobs; GPU:
       B2 under 2 GPU-h, B1 and B3 none (D926).'
+    fix_at: '2026-12-13T19:07:10+00:00'
+    fix: '(1) One change at a time (check 1): a candidate shared by several probes takes the largest factor among them, so
+      within one probe its ten candidates sit at different event counts: 116 of the 158 probes have a top-10 candidate grown
+      more than 1.5x the probe''s own factor (median of the largest ratio 3.0, max 9.0; stageb_need on data/mimic_scaling.json
+      + mimic_stageb.json), and 50 of the 54 ''unchanged control'' probes have grown candidates, so the control is not unchanged.
+      D2 is not debiased: its noise offset falls about as 1/N (stage A: D2(true_1,true_2) 0.40 -> 0.049 from N_half 562 to
+      4500), so a candidate at 3x the events of its neighbour gains of order 0.01-0.02 in D2, as large as the median gap 0.0128:
+      the closest would partly be picked by who got more events. Fix: in B3 read every candidate of a probe at that probe''s
+      own factor (truncate its halves to factor x the stored val events, as stage A subsampled both sides by one F), so the
+      54 control probes reproduce stage A''s compute exactly; state that candidates outside the truth''s top 10 stay at stored
+      events and why that cannot decide the closest or the runner-up. (2) Wall time and layout (checks 13, 15): no wall-time
+      target and no slowest pool are stated; one-loop and MadEvent rates are left to ''the first jobs'' although the stored
+      pools'' sidecars give per-pool times now (tools/lhe_rates.py, par:v4_regen_time; tree per-event times by n_final in
+      results.tex). The MadEvent cost is understated: an lhe_pp train block is cut from one MadEvent run of n_requested =
+      the whole layout (val+test+train 1.2e5 plus margin, lhe_n_requested / lhe_pp_recipe in mg5_pipeline_final.py), so the
+      8 Daniel probes need 8 full runs (about 1e6 MadEvent events), not 186k. Fix: per-pool time from the sidecars of the
+      same pools, the slowest pool on its own shard, the shard count from site pick for one wave, the target recorded with
+      plan target, and the corrected MadEvent and one-loop cost. (3) Disk (check 14): not stated. At about 240 B per event
+      (results.tex disk claims: 53 GB of pools for the catalog) the 20.2M events are about 5 GB, but 622 rebuilt backends
+      at 51 MB of events directory plus 2.3 MB standalone are about 33 GB if the events directories are kept, against 83 GB
+      free on /sps/lpnhe now (df at review, shared with other jobs). Fix: state disk per shard and total against the free
+      disk read at submission, and whether the regen path deletes the events directories (D208) as it goes. (4) Readout not
+      shown (check 15): no committed code reads the mimicB pools: compute takes the stored test/val pools via find_pool (role
+      val/test; a train-role _mimicB file is never matched), and zero_shot_parent reads a probe''s val or test split from
+      its recipe. Fix: write B3''s grown-pool path (stored test + mimicB per probe, stored val + mimicB per candidate, truncated
+      per (1)) and B2''s read of the mimicB pools, and show with a .venv-cpu dry run on a small fixture that they write P_true,
+      replicate, gap and resolution per probe; B1 does not wait on this (nothing in B1 reads it). Passing: check 2 (stage
+      A resolved count, fixed-bin variant, rises 6 / 13 / 17 / 40 of 223 at F = 1/8, 1/4, 1/2, 1, spread ~N^-0.70, median
+      beta 0.70 [0.64, 0.76]); identity check 1244/1248 recipe ids, the 4 loop-induced mismatches dropped; Daniel train blocks
+      are disjoint rows of the same shuffled run, so independent of the stored val/test; outcome bar 55 from the binomial
+      of 44/158 is sourced and lenient; prior searched (stage B, N_need, mimicB, more events, closest pretraining, D890 in
+      results.tex, plan, decisions): only stage A and the D918 sets, both cited.'
   step_waits:
     '2': FA-ccin2p3-7295590f FA-ccin2p3-b1bbb159 FA-ccin2p3-83b14ed5 FA-ccin2p3-70817771 (qn_embedding's four ablation pretrainings,
       the conditioning arms 4b extrapolates)
