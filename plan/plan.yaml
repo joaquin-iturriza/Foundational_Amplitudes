@@ -46196,17 +46196,15 @@ entries:
       - 'a claim does not reproduce: fix the number at its source tool and redo the paragraph'
   setup:
     lines:
-    - text: 'Parent: trial_1262 of the catalog_v4 long search cov_v4_long_hpo8_cc_68224 (HETEROSC loss, recipe catalog_v4_default25_train),
-        read through its sigma-only stage of 250 steps run by arm v4_het_long_best in runs/catalog_v4_long/best_<sweep>_<trial>;
-        the read parent is that dir''s sigma_stage'
-      src: scripts/job_catalog_v3_short.sh:568-575
-      cited: '# LONG_BEST=<sweep>/<trial> (runs/<sweep>/<trial>, trained with the sigma stage off). Mode eval only: the trial''s
-        # config, tokenizer, stats and best checkpoint are copied to runs/catalog_v4_long/best_<sweep>_<trial> (the trial
-        # dir is left as it is), run.py''s sigma-only stage (250 steps, the arms'' setting) runs there on the trial''s own
-        # data path, then every axis of the 1x width cells is read from its sigma stage v4_het_long_best)       CAT=v4; CROSS=(PP4
-        EE4); HET=1 LB="${LONG_BEST:?LONG_BEST=<sweep>/<trial> for v4_het_long_best}" SIGMA_FROM="runs/$LB"; OUT_FIXED="runs/catalog_v4_long/best_${LB//\//_}"
-        TRAIN="$PROJECT_DIR/recipes/catalog_v4_default25_train.yaml" ;;'
-      at: '2026-12-13T17:04:25+00:00'
+    - text: 'Parent: trial_1262 of the catalog_v4 long search cov_v4_long_hpo8_cc_68224, read through its sigma stage via
+        arm v4_het_long_best (mode eval), axes DAN and DANID'
+      src: analysis/catalog_daniel/dan_per_process.py:13-18
+      cited: 'catalog_v4 pretraining: data/v4_trial1262_dan.npz, trial_1262 of cov_v4_long_hpo8_cc_68224 (its sigma stage),
+        axis DAN of scripts/job_catalog_v3_short.sh v4_het_long_best eval; and data/v4_trial1262_danid.npz, axis DANID (its
+        own test pools of the catalog_v4 training trees identical to one of Daniel''s processes, the calibration of the cross-catalog
+        read); each brought home with site run ccin2p3 FA -- python analysis/catalog_daniel/collect_heldout_preds.py \ ''$SCRATCH/zz_v4_long_best_cov_v4_long_hpo8_cc_68224_trial_1262/<DAN|DANID>''   (base64
+        after __B64__)'
+      at: '2026-12-13T17:06:38+00:00'
       by: aedbe71b204f0be5f
     - text: The sigma stage loads the trial's own config.yaml, asserts training.loss HETEROSC, sets heterosc_sigma_stage_steps
         250, is_dyhpo_run false
