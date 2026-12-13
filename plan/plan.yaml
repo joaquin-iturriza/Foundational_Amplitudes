@@ -63728,8 +63728,7 @@ entries:
       that inventory), read by detached jz_inventory_read
     '5': 'Jean Zay inventory CPU job ccj_9b0ac6311248 (its reader list: runs, recipes and caches naming a shifted pool on
       Jean Zay), read by detached jz_inventory_read'
-    '3': Jean Zay inventory CPU job ccj_9b0ac6311248 (slurm 1819385, tools/unshift_pools.py inventory at the site's 400abe215),
-      read by detached jz_inventory_read
+    '3': FA-jeanzay-1e93ef9a
   step_why:
     3:
       feeds: which pools need a Born re-evaluation before they can be corrected
@@ -63909,7 +63908,7 @@ entries:
       tools/write_own_alphas.py
     written: '2026-11-29T03:38:04+00:00'
   step_waits_at:
-    '3': '2026-12-13T16:59:52+00:00'
+    '3': '2026-12-13T19:15:42+00:00'
     '5': '2026-12-13T17:00:02+00:00'
     '4': '2026-12-13T17:01:00+00:00'
 - id: transfer_relmeasure
