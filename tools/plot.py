@@ -605,9 +605,10 @@ def diag(ps, spec, recs):
 KINDS["diag"] = diag
 
 
-def _open_equal(ps, axs, step=0.05):
-    """y = x panels: one range on every axis of every panel, from the data, opened both ways (5% of its span in
-    decades per step) until no legend or panel label covers a point."""
+def _open_equal(ps, axs, step=0.05, toward="lower right"):
+    """y = x panels: one range on every axis of every panel, from the data, opened (5% of its span in decades per
+    step) until no legend or panel label covers a point: on the legend's side only (upper: the top, lower: the
+    bottom), as the points sit along y = x and room on that side clears its corner."""
     P = np.array([xy for ax in axs for ln in ax.get_lines()[1:] for xy in ln.get_xydata()], float)
     E = [xy for ax in axs for c in ax.collections if hasattr(c, "get_segments") for g in c.get_segments() for xy in g]
     P = np.concatenate([P, np.array(E, float).reshape(-1, 2)])   # error bars inside the range too
@@ -615,7 +616,8 @@ def _open_equal(ps, axs, step=0.05):
     fig = axs[0].figure
     ps.layout(fig)   # measured at the final plot boxes
     for i in range(40):
-        L, H = lo / (hi / lo) ** (0.04 + step * i), hi * (hi / lo) ** (0.04 + step * i)
+        up, dn = (step * i, 0) if toward.startswith("upper") else (0, step * i)
+        L, H = lo / (hi / lo) ** (0.04 + dn), hi * (hi / lo) ** (0.04 + up)
         for ax in axs:
             ax.set_xlim(L, H); ax.set_ylim(L, H); ax.get_lines()[0].set_data([L, H], [L, H])
         fig.canvas.draw()
@@ -709,7 +711,7 @@ def draw(spec, out=None):
             _legend_clear_of_label(ps, leg_ax, proc_ax, spec)
     # a strip's legend names every arm; any other kind asks with "room": grow the y range until it clears the points
     if spec["kind"] == "diag":
-        _open_equal(ps, fig.axes)
+        _open_equal(ps, fig.axes, toward=spec.get("legend", "lower right"))
     elif spec["kind"] in ("box", "stack"):
         _grow_top(ps, leg_ax)
     elif spec.get("fit_top"):

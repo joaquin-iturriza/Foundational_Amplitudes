@@ -93,8 +93,8 @@ PANEL = {"two_loop": "two loop", "one_loop": "one loop"}
 
 def style(arm):
     w = WHO[arm]
-    return {"HIGHER": {"label": f"{w} worse beyond seed range", "color": "red", "marker": "^"},
-            "LOWER": {"label": f"{w} better beyond seed range", "color": "green", "marker": "v"},
+    return {"HIGHER": {"label": f"{w} worse,\nbeyond seed range", "color": "red", "marker": "^"},
+            "LOWER": {"label": f"{w} better,\nbeyond seed range", "color": "green", "marker": "v"},
             "SAME": {"label": "within seed range", "color": "grey", "marker": "o"}}
 
 
@@ -107,7 +107,7 @@ def figure(study, key, arm, rows):
                      "yerr": [ma - min(a), max(a) - ma]})
     lab = s.YLAB[key] if study == "two_loop" else YLAB1[key]
     spec = {"kind": "diag", "out": os.path.join(FIG, f"{study}_{arm}_{key}"), "records": recs,
-            "panels": [{"label": PANEL[study]}], "arms": style(arm), "diag_label": None, "legend": "lower right",
+            "panels": [{"label": PANEL[study], "loc": "lower right"}], "arms": style(arm), "diag_label": None, "legend": "upper left",
             "legend_pt": "min", "xscale": "log", "yscale": "log",
             "xlabel": lab + "\n" + AXIS[arm][0], "ylabel": AXIS[arm][1] + "\n" + lab}
     os.makedirs(FIG, exist_ok=True)
