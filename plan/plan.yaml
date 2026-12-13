@@ -59724,9 +59724,7 @@ entries:
   - D718
   - D719
   - D720
-  next:
-    2: 'Close: notes-editor review of the sec:cc_disk second-pass paragraph (c2bc02061, 48d6dcccc), then plan done cc_disk
-      --writeup 48d6dcccc'
+  next: null
   done_when: 'grep -q ''label{sec:cc_disk}'' docs/results.tex && grep -q ''claim: dec.jz_archive.files=47955'' docs/results.tex
     && python3 analysis/storage/cc_disk_freed.py | grep -q ''"files": 47955'''
   notes_ref: sec:cc_disk
@@ -61183,8 +61181,7 @@ entries:
       2026-12-13). Not done: the main session''s 2026-12-01 addition (about 1 GiB, 416 rows of lxplus amp_data_cache, mostly
       kit_uq_zg* n500000; 30 kit_uq_zg entries still in /eos/user/j/joiturri/tmp/amp_data_cache): D676 covers CC only, and
       lxplus EOS (790.98 GB of 1.00 TB after D713) is not short, so it is not debris in the way; left, not asked.'
-  step_waits:
-    '2': a803f04d43f82e793
+  step_waits: {}
   targets:
   - batch: disk_inventory
     wall_h: 1.0
@@ -61399,12 +61396,6 @@ entries:
     clause: item jz_archive_store) and confirms the file count drop in the same turn
     none: 'done: Jean Zay archive FA-jeanzay-d97c8a05 COMPLETED 2026-12-06 03:14 (item jz_archive_store), more on 12-06 21:40'
   checked_before: 896e683e9
-  step_why:
-    2:
-      feeds: the close of cc_disk
-      if:
-      - 'PASS: plan done'
-      - 'BLOCK: apply its fixes, re-check with the same reviewer'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
