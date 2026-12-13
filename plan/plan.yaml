@@ -41459,9 +41459,9 @@ entries:
     - 5
   owner:
     agent: adb6d0e696d6d725f
-    state: working
+    state: stopped
     since: '2026-12-13T17:17:45+00:00'
-    state_at: '2026-12-13T17:17:45+00:00'
+    state_at: '2026-12-13T17:24:55.953000+00:00'
     context: 114222
     context_at: '2026-12-13T17:22:48+00:00'
   step_waits:
@@ -45816,9 +45816,9 @@ entries:
     decision: D488
   owner:
     agent: aedbe71b204f0be5f
-    state: working
+    state: stopped
     since: '2026-12-13T17:01:54+00:00'
-    state_at: '2026-12-13T17:01:54+00:00'
+    state_at: '2026-12-13T17:24:58.859000+00:00'
     context: 166351
     context_at: '2026-12-13T17:22:56+00:00'
   designs:
