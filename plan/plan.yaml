@@ -46277,9 +46277,9 @@ entries:
         n: not ov[n]["relabel"], lambda n: (has_b(n), draft["extrap"][n][0]))]'
       at: '2026-12-13T17:07:56+00:00'
       by: aedbe71b204f0be5f
-    - text: 'Comparison arms: Suprio''s particle-ID embedding from talks/progress_oct2026b/data/draft_pid_by_process.json
-        (per-process MSE only), hp58 per-process standardization, catalog_norm_B shared standardization, catalog_short_DlessInOrd_sigstage
-        dimensionless + coupling orders, all on the same pools'
+    - text: 'Comparison arms: Suprio''s particle-ID embedding (draft figure''s numbers), hp58 per-process standardization,
+        catalog_norm_B shared standardization, catalog_short_DlessInOrd_sigstage dimensionless + coupling orders, all on the
+        same pools (first 2000 val events of recipes/catalog_daniel_heldout.yaml, no map fitted)'
       src: analysis/catalog_daniel/dan_per_process.py:4-14
       cited: '(talks/progress_oct2026b/make_figs.py fig_per_process) with our catalog_v4 pretraining added.  Arms, all read
         on the same pools (first 2000 val events of recipes/catalog_daniel_heldout.yaml, no map fitted): Suprio''s particle-ID
@@ -46290,7 +46290,7 @@ entries:
         dimensionless + coupling orders: data/catalog_short_DlessInOrd_sigstage.npz (Daniel''s catalog, 5 epochs of 1e4) catalog_v4
         pretraining: data/v4_trial1262_dan.npz, trial_1262 of cov_v4_long_hpo8_cc_68224 (its sigma stage), axis DAN of scripts/job_catalog_v3_short.sh
         v4_het_long_best eval; and data/v4_trial1262_danid.npz, axis DANID (its'
-      at: '2026-12-13T17:04:25+00:00'
+      at: '2026-12-13T17:09:22+00:00'
       by: aedbe71b204f0be5f
 - id: finetune_mechanism
   title: Why fine-tuning loses its head start
