@@ -61014,6 +61014,15 @@ entries:
       3433, r3fte 3334, r7fte 3111, r8fte 3108, r6fte 3108, r5fte 3108, finfte 2493, r4ftp 2455, r9ftp 2399, ftph 2001, uufte
       1176, r4fte 1176, fth 1144, synfte 900, sthresholdfte 518, ssudakovfte 518, ssoftfte 370, sresonancefte 296, sisrfte
       296, sdeadconefte 296, calib 129. Quota 493,452 -> 445,973 of 500,000 files.'
+  - at: '2026-12-13T16:58:17+00:00'
+    text: '2026-12-13 step 8 (D676 ''Yes, it''s fine to delete those'', D678, D712) is complete, read from worker a276f2db9a966a540''s
+      transcript (last turn 2026-12-01T03:53) and live listings: runs_from_lxplus 19.79 GiB and tmp/zz_catft_* 12.20 GiB deleted
+      on CC (delete_debris.py --classes catft,lxplus_copy, manifest SCRATCH/zz_cc_disk/deleted_d676.tsv; ls on CC 2026-12-13:
+      neither exists); CC amp_data_cache/amp_mmap_cache census ccj_b88517dc91eb: 0 unread rows, 0 freed; stored predictions:
+      CC 8.27 + 0.73 GiB, lxplus 0.96 GiB (findings 2026-12-01). CC /sps/lpnhe now 85,007 MiB free of 524,288 (84% used, df
+      2026-12-13). Not done: the main session''s 2026-12-01 addition (about 1 GiB, 416 rows of lxplus amp_data_cache, mostly
+      kit_uq_zg* n500000; 30 kit_uq_zg entries still in /eos/user/j/joiturri/tmp/amp_data_cache): D676 covers CC only, and
+      lxplus EOS (790.98 GB of 1.00 TB after D713) is not short, so it is not debris in the way; left, not asked.'
   step_waits:
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
   targets:
