@@ -21355,6 +21355,43 @@ family checked entry by entry against the disk before the directories were remov
 sweeps that held jobs or that open entries read stayed. Of the design outcomes this is the yes branch.
 % plan cc_disk (What uses disk on CC and what can be deleted): the inventory and the deletions, sec:cc_disk
 
+\section{Mechanical guards against the failures of 2026-11-29 to 2026-12-03}\label{sec:guardrails}
+The review of 2026-11-29 to 2026-12-03 (\code{backups/review\_2026-12-03.txt}) traced the user's complaints of those
+days to six mechanisms: questions asked that a decision already settled, agent output relayed unread, setups that
+differed from decisions, figure rules broken, work stalled on free-text waits, and statements made unchecked. He asked
+that they be made impossible (``And okay, please design things so that these can't happen again'', D745). Each one
+now meets a check that reads a fact, at the point where the mistake would be made.
+\begin{itemize}
+\item Settled questions: \code{plan ask} refuses a question naming a setting of \code{config/decided.yaml} without its
+decision, a GPU go inside the item's estimate (\code{60020a13b}), and the publication of the KIT two-loop numbers while
+D901 and D903 stand (\code{2853ff4f5}; a keyword match, so a differently worded question can pass).
+\item Setups against decisions: \code{config/decided.yaml} maps each decided setting to its decision, and
+\code{tests/test\_decided\_defaults.py} and \code{lr\_law.require\_audit} hold \code{config/}, the sweep template and every
+new sweep config to it (\code{c47991366}).
+\item Figure rules: \code{ps.save} flags bookkeeping words in legends and axes, and \code{send\_check} refuses such a
+figure (\code{aff1d136b}); an unchanged resend is refused unless the user asked for it again or its caption says why
+(\code{26a82d123}, \code{d1cb40f16}, D857). On the user's D851 there is no check when an agent reads a figure: the
+figure check runs once, at sending.
+\item Stalled work: \code{plan wait} refuses a condition no tool can read and reports a wait over when its runs end or a
+later decision settles it (\code{c7eaf283b}); an entry whose approval has gone an hour without a run, finding or
+hand-back is STALLED and blocks the main session's turn (\code{7a1ccaf15}, \code{af6d4a103}); \code{plan handoff} refuses
+a hand-off with submissions ready but not sent (\code{43f1b7232}).
+\item Unchecked statements: the main session cannot state a run's state to the user without a live read of it in that
+turn (\code{055b79c41}); after a compaction its first message to him waits on \code{site digest}, \code{plan next} and
+\code{site decisions} (\code{2185a7cdd}, D857); and a line telling him that he has a figure, or that it was not sent, is
+refused when the send record (\code{.claude/.sent\_figs}, and the transcripts' sends before the record began) says
+otherwise (\code{stop\_conditions.sent\_claims}, D857). Its test replays the three such claims of 2026-11-21 and
+2026-11-24, all true, and the same lines with the facts reversed. A claim about a text finding (the slim verdict, said on
+2026-12-03 to be unsent when it had gone that afternoon) is not covered: findings have no send record to read.
+\item Relayed output: the relay and ``not checked'' hooks that matched an agent's prose against reads were built
+(\code{e84d366bc}) and retired on the user's D770 (\code{4fefda2d7}); what stays is the figure claim check above and
+the Stop check that every figure an agent hands back for the user is sent or deferred with a reason.
+\end{itemize}
+Removed as noise: the reply check stays disabled (D765), the relay and ``not checked'' hooks are gone (D770), and the
+result-table, bare-ack, brief-wording, caption-symbol and changed-points checks became notes, never refusals, after
+they blocked correct work (\code{0deec591a}, \code{d1cdbd37c}, \code{200120207}). The rule that a mistake is fixed only by a
+check or a tool change with a replay test, never by a rule edit alone, is in \code{CLAUDE.md} (D849, \code{8dbb7e48b}).
+
 \section{Methodological principles}\label{sec:principles}
 % ==========================================================================
 
