@@ -63425,9 +63425,9 @@ entries:
     blocks_steps: &id004 []
   owner:
     agent: adb7fb57c41a3cbdb
-    state: working
+    state: stopped
     since: '2026-12-13T21:11:04+00:00'
-    state_at: '2026-12-13T21:24:58.631000+00:00'
+    state_at: '2026-12-13T21:27:57.406000+00:00'
     context: 139004
     context_at: '2026-12-13T21:22:23+00:00'
   designs:
@@ -99227,9 +99227,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: a920d10e3a7dd8d4e
-    state: stopped
+    state: working
     since: '2026-12-13T21:23:20+00:00'
-    state_at: '2026-12-13T21:39:06.839000+00:00'
+    state_at: '2026-12-13T21:55:26.751000+00:00'
     context: 195599
     context_at: '2026-12-13T21:44:14+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
