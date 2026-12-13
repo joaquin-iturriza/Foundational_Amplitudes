@@ -16596,12 +16596,10 @@ entries:
     '39': '2026-12-14: re-check whether the owed_triage list (scratchpad owed_triage.tsv, 25 items set aside 2026-12-04) was
       sent; the agent named before, a55411519380bbcc7, was a send_check fix, not this list'
   owner:
-    agent: a4e3ceb60799a7d8f
-    state: closed
-    since: '2026-12-13T18:05:40+00:00'
-    state_at: '2026-12-13T18:52:56.499000+00:00'
-    context: 254099
-    context_at: '2026-12-13T18:53:02+00:00'
+    agent: a065bf1b7a907d066
+    state: working
+    since: '2026-12-13T19:15:15+00:00'
+    state_at: '2026-12-13T19:15:15+00:00'
   designs:
   - at: '2026-10-30T19:52:22+00:00'
     question: 'Can lxplus''s HTCondor GPU nodes run FA jobs: does the env activate, the GPU show, the xformers attention kernel
