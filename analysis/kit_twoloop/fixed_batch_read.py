@@ -92,9 +92,9 @@ AXIS = {"F": (r"batch $B^*$", r"batch $B_2$ (second smallest)"),
 
 
 def style(arm):
-    w = WHO[arm]
-    return {"HIGHER": {"label": f"{w} worse,\nbeyond seed range", "color": "red", "marker": "^"},
-            "LOWER": {"label": f"{w} better,\nbeyond seed range", "color": "green", "marker": "v"},
+    w, sep = (WHO[arm] + " ", ",\n") if arm == "F" else ("", ", ")   # M: the y axis names the arm, one-line entries
+    return {"HIGHER": {"label": f"{w}worse{sep}beyond seed range", "color": "red", "marker": "^"},
+            "LOWER": {"label": f"{w}better{sep}beyond seed range", "color": "green", "marker": "v"},
             "SAME": {"label": "within seed range", "color": "grey", "marker": "o"}}
 
 
@@ -108,7 +108,7 @@ def figure(study, key, arm, rows):
     lab = s.YLAB[key] if study == "two_loop" else YLAB1[key]
     spec = {"kind": "diag", "out": os.path.join(FIG, f"{study}_{arm}_{key}"), "records": recs,
             "panels": [{"label": None}], "arms": style(arm), "diag_label": None,
-            "legend": "lower right" if arm == "M" else "upper left",   # M: points on or under y = x at large x leave the lower right free
+            "legend": "upper left",
             "legend_pt": "min", "xscale": "log", "yscale": "log",
             "xlabel": lab + "\n" + AXIS[arm][0], "ylabel": AXIS[arm][1] + "\n" + lab}
     os.makedirs(FIG, exist_ok=True)
@@ -145,8 +145,8 @@ def caption2(key, arm, rows):
                 "the same run's setup with the checkpoint picked on the validation NLL, the default (x axis), one point "
                 "per two-loop searched cell; both train on the NLL and fit sigma after the kept checkpoint; batch, "
                 "learning rate, steps and every other setting equal")
-        leg = ("\"checkpoint by min MSE(mu) worse, beyond seed range\" = all three seeds picked on the MSE above all "
-               "three picked on the NLL; \"checkpoint by min MSE(mu) better, beyond seed range\" = all three below")
+        leg = ("\"worse, beyond seed range\" = all three seeds with the checkpoint by min MSE(mu) above all three "
+               "with the checkpoint by min NLL; \"better, beyond seed range\" = all three below")
     return (f"{meas[0].upper() + meas[1:]} on KIT's bulk test events {what} ({len(rows)} cells: {procs}). "
             "Each point is the median over seeds 42, 43, 44 (each seed its own training draw; at a target's largest "
             "D_train the training set is the whole pool for every seed); bars span the smallest to the largest seed on "
