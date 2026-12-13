@@ -18304,6 +18304,16 @@ entries:
       unchecked_waits over the running entries at 19:47 gives 4 other entries: ladder_data_check steps 3, 4, 5 (ccj_9b0ac6311248,
       an unregistered CPU job of before the fix); transfer_relmeasure 4; extrap_explain 8; fg_preproc 1. Their owners'' next
       leave-check refuses them. agent_redesign 14 and 28 are held by its open ask.'
+  - at: '2026-12-13T19:51:28+00:00'
+    text: '2026-12-13 scenario suite: tests/test_setup_scenarios.py 426/480 -> 480/480 at a0968bbd9 (`.venv-cpu/bin/python
+      tests/test_setup_scenarios.py`). Code defects fixed: STALLED gate fired in step mode (plan_check.py, now owner mode
+      only); a handed-back step agent''s last record held the in-flight window 30 min and counted as its own launch (plan.py
+      why_moves/next_steps_keyed, now the step start of a non-handed-back agent); unsorted_runs traceback on a registry without
+      an events table (9 plan next tracebacks); _set_state crashed with no plan; plan_files_guard missed sh -c writes; send_check
+      test sends wrote into the live .claude/.sent_figs (171 /tmp/fa_tests_* lines removed, backup scratchpad sent_figs.bak-20261213-tmpclean;
+      SEND_SENT_STATE override). The rest were tests stale against daa9d1fef, bfd44922a, ef9230f3e, 200120207, 8fa919db0,
+      1dd11c333 (updated, each naming the commit). B1 ''no subagent'' was not the fail-open change: its world''s step agent
+      was working, so no step was demanded (daa9d1fef). Re-check sent to repo-reviewer a64aac10651ba691a.'
   handoff:
     state: 'Liveness part 1 built and live: commits 2096ce2ff, 2c8b71ca6, 8fa919db0, b4df6977e, 1aacddfb8, 51e2b44d1, b0f5c4a0a;
       ~/.local/bin/site and site_runends.py edited outside git (backups *.bak-20261213). Live check passed: CPU job FA-ccin2p3-c6f9a513
