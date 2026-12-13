@@ -29336,7 +29336,7 @@ entries:
     - 30
   owner:
     agent: af24d02309d9023b5
-    state: working
+    state: closed
     since: '2026-12-08T16:31:17.017000+00:00'
     state_at: '2026-12-13T21:23:18.198000+00:00'
     context: 303977
@@ -32011,25 +32011,29 @@ entries:
   step_waits:
     '25': detach step30_verify4 (the history rewrite of step 30 runs before the write-up adds KIT benchmark numbers to results.tex)
   handoff:
-    state: '2026-12-08 owner a35689d30911880c3 closing at ~300k. STEP 30: the old-rule dry run and verify ended, outputs unread
-      (`ls <session scratchpad>/dryrun/verify`), and are SUPERSEDED by D903; rerun both after the sizes join callback_run.py.
-      Execution plan draft and purge draft are in the session scratchpad (`ls <session scratchpad>/dryrun/execution_plan.txt
-      <session scratchpad>/github_purge_request_draft.txt`). D903 HEAD work is UNCOMMITTED (`git status --short tools sweep
-      recipes tests experiment.py analysis/kit_twoloop`): the pre-commit guard refused it on the old decimal rule at sweep/gen_ho2.py:42,
-      sweep/gen_ho2.py:57 and tools/kit_forbidden.py:157 (`python3 tools/kit_forbidden.py staged` after staging); reword,
-      commit by name, never push. Then: size-rule test in tests/test_kit_forbidden.py, analysis/kit_twoloop/ours.py:26 N_MAX,
-      a site CPU composition check of a ho2 recipe, sizes into callback_run.py, rerun dryrun.sh and verify.sh, hand back the
-      report (not checked). Plan text redacted with plan redact (`ls backups/kit_2026-12-04/redact_patterns_sizes_20261208.json`).
-      STEP 28 done (a50afaea3). STEP 25 waits on step 30 (`python3 tools/plan.py show kit_benchmark`, finding 2026-12-08 on
-      the bars).'
-    decisions: 'Joaquin''s: D899, D901, D903, D898. Mine: the study''s own training sizes and seeds are exempt from the size
-      list, because they coincide with some stratum sizes; val written as rest so recipes state no val size.'
-    ruled_out: a path-scoped size rule over recipes/ho2_* (it flags our tree pools' catalog sizes)
+    state: '2026-12-13 owner af24d02309d9023b5 closing at ~300k. STEP 30: dry run and verify DONE and read (finding 2026-12-13,
+      numbers in its private part): /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/dryrun/
+      holds callback_run.py (D903 size rule, line-memoized, blobs since 2026-12-03, --prune-empty never), dryrun.sh, verify.sh,
+      verify/ (outputs), execution_plan.txt; purge draft /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/github_purge_request_draft.txt.
+      The real run waits on Joaquin''s go (plan ask on steps 30, 25; python3 tools/plan.py show kit_benchmark). Before the
+      real run: rerun dryrun.sh and verify.sh at the frozen tip (execution_plan step 2), fill the purge draft''s old ids from
+      verify/scan_old.txt, and run on the guard rule committed then (an uncommitted kit_forbidden.py narrowing by another
+      agent existed 2026-12-13, not mine). Commits of this owner: dc44482be (D903 sizes out of git), 99f833a2b (register_recipe_processes
+      resolves symbolic sizes), ab77c771a (sha_remap linear). STEP 31 closed (pool check True; audit 90/96, dd_dd and ee_uugg
+      fail for an uncompiled standalone). job_kit.sh last-segment repo-reviewer finding answered (finding 2026-12-13: parents
+      select on nll, segment-2 best is the overall best); the reviewer that raised it was not found (aabb7f6e9a328fce3 says
+      not its). STEP 25 waits on step 30.'
+    decisions: 'Joaquin''s: D899, D901, D903, D925. Mine: the two lines whose integers equal a two-loop size but are ours
+      (checks.py m_HH bin edges, ours.py N_MAX) are kept verbatim by the rewrite (size_keep.txt) so trunk''s tip tree stays
+      identical; a redacted size becomes D903_REDACTED so old code fails loudly; empty commits kept so every old id maps;
+      the site run.py smoke not rerun under D925.'
+    ruled_out: rewriting the coincident literals as products (refused as evasion); the whole-blob per-line size scan (5 h,
+      stopped)
     running: none
-    files: tools/kit_forbidden.py tools/kit_hardps.py experiment.py tools/rebuild_run.py sweep/gen_ho2.py recipes/ho2_*.yaml
-      tests/test_kit_hardps.py tests/test_kit_twoloop_u2.py tests/test_kit_twoloop_captions.py tools/eval_delta.py analysis/kit_twoloop/scratch_read.py
-      analysis/kit_twoloop/u2_read.py scratchpad dryrun/
-    written: '2026-12-08T16:29:59+00:00'
+    files: tools/kit_forbidden.py tools/kit_hardps.py mg5_pipeline_final.py sweep/gen_ho2.py recipes/ho2_*.yaml tools/sha_remap.py
+      tests/test_kit_forbidden.py tests/test_kit_hardps.py tests/test_sha_remap.py /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/dryrun/
+      /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/github_purge_request_draft.txt
+    written: '2026-12-13T21:24:38+00:00'
   designs:
   - at: '2026-11-10T03:47:41+00:00'
     question: 'Protocol A from scratch and protocol B on the KIT hard phase-space benchmark (Bakar''s slides): how does the
