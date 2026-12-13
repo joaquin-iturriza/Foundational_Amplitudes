@@ -92241,9 +92241,9 @@ entries:
   asks: []
   owner:
     agent: a5200939b455fdd76
-    state: working
+    state: stopped
     since: '2026-12-13T17:23:31+00:00'
-    state_at: '2026-12-13T17:23:44+00:00'
+    state_at: '2026-12-13T17:42:50+00:00'
     context: 145111
     context_at: '2026-12-13T17:31:26+00:00'
   designs:
