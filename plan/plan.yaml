@@ -97062,7 +97062,7 @@ entries:
       - 'scan adds searches: rerun lr_batch.py, sensitivity.py, batch_choice.py and report what moved'
       - 'nothing new: record it, no rerun'
   step_waits:
-    '4': the Jean Zay scan read (detach jz_scan_read, owner a15be3d92b2a125a8) folded into collect and the figures
+    '4': '2026-12-14: step 5''s fold of Jean Zay job 1819386 (site_scan.py), then redraw and send'
     '5': '2026-12-14: read Jean Zay CPU job 1819386 (site_scan.py, resubmitted 2026-12-13 after 1494843''s result went stale)
       with the same site run --job command'
   handoff:
@@ -97199,6 +97199,7 @@ entries:
       by: a30680473b2153d98
   step_waits_at:
     '5': '2026-12-13T17:01:28+00:00'
+    '4': '2026-12-13T17:02:03+00:00'
 - id: setup_guide
   title: repo setup guide and real config defaults for collaborators
   question: What does a run of each kind (from scratch, catalogue pretraining, fine-tune) use, and how are data generated
