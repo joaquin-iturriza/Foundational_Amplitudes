@@ -31958,6 +31958,11 @@ entries:
       resume_seed_best (FA-ccin2p3-78b8190c, -03ea3719) have segment-2 best val_loss_no_reg -4.1148 / -4.1013 against segment-1
       -3.2195 / -3.3593 (out_0.log, out_1.log on Jean Zay STORE cc_moved/runs/kit), so the checkpoint taken is the overall
       best; resumes since 1a4bfcd0d / caeda81a5 seed it by design; mu MSE not compared.'
+  - at: '2026-12-13T18:39:27+00:00'
+    text: '2026-12-13 (owner af24d02309d9023b5) job_kit.sh last-segment finding closed on its condition: both resumed parents''
+      config.yaml (Jean Zay STORE cc_moved/runs/kit/kit_pretrain_{heldout,fair_nlo}) select on training.heterosc_select: nll
+      with es_load_best_model true, so their checkpoint is the lowest val_loss_no_reg, and segment 2''s best is below segment
+      1''s in both; the A_ft fine-tunes took the overall best.'
   step_waits:
     '30': detach step30_verify4 (verify.sh of the 2026-12-13 dry run, sha_remap @ab77c771a)
     '25': detach step30_verify4 (the history rewrite of step 30 runs before the write-up adds KIT benchmark numbers to results.tex)
