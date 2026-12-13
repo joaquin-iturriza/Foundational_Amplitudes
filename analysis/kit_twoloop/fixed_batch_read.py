@@ -321,6 +321,18 @@ def upto_min_ylim(runs, x0=200):
     return [lo - pad, hi + 3 * pad]
 
 
+CAPPED = {("gg_ttbar_nlo", 1), ("gg_ttbar_nlo", 12), ("uubar_ddbarg_qcdborn_nlo", 8), ("uubar_ZZ_nlo", 3)}   # spikes stretch the range
+
+
+def min_ylim(runs):
+    """y range from the two arms' lowest minima (runs: 3 K then 3 F): d = the gap between them (at least 1/20 of the
+    higher one's size), from the lower minimum - d to the higher minimum + 3 d. shortcut: 3 x the higher minimum read as
+    3 gaps above it, because these losses are negative."""
+    m = sorted(min(min(r["val_curve"]) for r in rs) for rs in (runs[:3], runs[3:]))
+    d = max(m[1] - m[0], abs(m[1]) / 20)
+    return [m[0] - d, m[1] + 3 * d]
+
+
 LEG_SPARE = ("v4_epem_ccxg_nlo", "uubar_Zg_nlo")
 
 
@@ -342,7 +354,7 @@ def curve_figs():
     for p, cs in by.items():
         P = {c: arm_parts(c, p) for c in cs}
         cs.sort(key=lambda c: (arm_plain(P[c]), srch[c]["D_train"], c))
-        recs, panels, lines, up, down = [], [], [], [], []
+        recs, panels, lines, up, down, capped = [], [], [], [], [], []
         for i, c in enumerate(cs, 1):
             runs = []
             Bs, B2 = srch[c]["best_batch"], srch[c]["choices"][1]
@@ -357,10 +369,13 @@ def curve_figs():
                     stats.append({"cell": c, "arm": arm, "seed": sd, "best_frac": x[j] / x[-1], "rise": y[-1] - y[j],
                                   "nll": P[c][3] == NLL1, "B2_over_Bstar": B2 / Bs})
             (up if B2 > Bs else down).append(i)
-            yl = upto_min_ylim(runs)
+            yl = min_ylim(runs) if (p, i) in CAPPED else upto_min_ylim(runs)
+            if (p, i) in CAPPED:
+                capped.append(i)
             D = srch[c]["D_train"]
             who, target, ex, ylab = P[c]
-            panels.append({"label": f"({i}) {who}, {target}\n$D_{{\\rm train}}={D:.0f}$" + ("\n" + ", ".join(ex) if ex else ""),
+            brk = "\n" if "\\to d\\bar dg$" in who else " "   # a long label ran into the frame: the target on its own line
+            panels.append({"label": f"({i}) {who},{brk}{target}\n$D_{{\\rm train}}={D:.0f}$" + ("\n" + ", ".join(ex) if ex else ""),
                            "ylim": yl, "ylabel": ylab})
             lines.append(f"({i}) {arm_plain(P[c])}, D_train = {D:.0f}, B* = {Bs}, B2 = {B2} [{c}]")
         arms = {}
@@ -395,7 +410,10 @@ def curve_figs():
                "and the fitted loop line), D_train and what else sets the cell apart (standardization per "
                "process instead of pooled, the Maitre target, prop. masks = diagram propagator masks, 16k steps = 16000 "
                "training steps, the MSE(mu) loss). "
-               "Panels: " + "; ".join(lines) + ".")
+               "Panels: " + "; ".join(lines) + "."
+               + (f" Panel{'s' if len(capped) > 1 else ''} {', '.join(map(str, capped))} {'have their' if len(capped) > 1 else 'has its'} y range set from the "
+                  "lowest minima of the two batches (lower minus d, to higher plus 3 d, d = the gap between them, at "
+                  "least a twentieth of the higher), because spikes stretch the range otherwise." if capped else ""))
         spec = {"kind": "panels", "out": base, "records": recs, "arms": arms, "panels": panels, "ncols": 2,
                 "sharey": False, "room": True, "xlabel": "training step", "ylabel": NLL1, "yscale": "linear",
                 "legend": "upper right", "panel_loc": "lower left", "legend_panel": 0,
