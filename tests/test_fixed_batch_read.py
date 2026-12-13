@@ -15,7 +15,7 @@ def test_verdict_and_bar(tmp_path):
     sm = f.summary(rows, "F")
     assert sm["HIGHER"] == 1 and sm["cells"] == 2 and sm["adopt"]
     f.FIG = str(tmp_path)
-    png = f.figure("two_loop", "med_abs_ln", [("F", rows), ("M", rows)])
+    png = f.figure("two_loop", "med_abs_ln", "F", rows)
     assert os.path.exists(png) and os.path.exists(png[:-4] + ".pdf")
 
 

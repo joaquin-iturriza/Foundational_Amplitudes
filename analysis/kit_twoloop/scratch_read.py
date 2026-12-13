@@ -198,7 +198,7 @@ def cells(key="med_abs_ln", files="*.jsonl"):
     return C, P
 
 
-def batch_cells(key="med_abs_ln", files="*.jsonl"):
+def batch_cells(key="med_abs_ln", files="*.jsonl"):   # dup-ok: other run names and keys (batch arm), cells() must keep its own
     """Step 29's fixed-batch runs (sweep/submit_fixed_batch.py: <trial>_rerun<tag>[p43]s<seed>, tag kb = arm K, the kept
     trial as run; fb = F, at the second-smallest batch; km = M, checkpoint on the mu MSE; arm scrU2 trained on V2/B - U2,
     U2 added back by eval_delta): {(batch arm, process, arm, D):
@@ -212,6 +212,8 @@ def batch_cells(key="med_abs_ln", files="*.jsonl"):
             if not m or key not in d or m[6]:   # m[6]: from the seed-43 tree parent (D922)
                 continue
             arm, proc, n, perm, tag, p43, seed = m.groups()
+            if arm == "scr" and proc in PERM and not perm:   # read in file order before ef7d72cf7, as cells()
+                continue
             kinds.append(d.get("truth_kind"))
             B.setdefault(({"kb": "K", "fb": "F", "km": "M"}[tag], proc, arm, int(n)), {})[int(seed)] = d[key]
     one_truth_kind(kinds, f"{OUT}/{files}")

@@ -8,8 +8,9 @@ import scratch_read  # noqa: E402
 def test_batch_cells_drops_p43():
     with tempfile.TemporaryDirectory() as d:
         rows = [("ho2_ftT_ggtt_n100__trial_3_rerunkbs43", 1.0), ("ho2_ftT_ggtt_n100__trial_3_rerunkbp43s43", 9.0),
-                ("ho2_scr_ggtt_n100__trial_1_rerunfbs44", 2.0), ("ho2_scrU2_qqtt_n316__trial_5_rerunkms42", 3.0),
-                ("ho2_scr_gghh_n100__trial_7_r1_rerunkbs42", 4.0), ("ho2_scr_gghh_n100__trial_7_r1_rerunkbs43_r1", 5.0)]
+                ("ho2_scr_ggtt_n100_perm__trial_1_rerunfbs44", 2.0), ("ho2_scrU2_qqtt_n316__trial_5_rerunkms42", 3.0),
+                ("ho2_scr_gghh_n100_perm__trial_7_r1_rerunkbs42", 4.0), ("ho2_scr_gghh_n100_perm__trial_7_r1_rerunkbs43_r1", 5.0),
+                ("ho2_scr_gghh_n100__trial_2_rerunkbs42", 8.0)]   # file-order search (pre ef7d72cf7): dropped
         with open(os.path.join(d, "a.jsonl"), "w") as f:
             for name, v in rows:
                 f.write("X " + json.dumps({"dir": name, "med_abs_ln": v, "truth_kind": "exact"}) + "\n")

@@ -85,24 +85,31 @@ def summary(rows, arm):
             "ratio_q10_q90": [float(np.quantile(ratio, 1 / 10)), float(np.quantile(ratio, 9 / 10))]}
 
 
-STYLE = {"SAME": {"label": "overlap", "color": "grey", "marker": "o"},
-         "LOWER": {"label": "lower", "color": "green", "marker": "v"},
-         "HIGHER": {"label": "higher", "color": "red", "marker": "^"}}
-PANEL = {"F": r"second-smallest batch $B_2$", "M": r"checkpoint on MSE of $\mu$"}
+WHO = {"F": "$B_2$", "M": "MSE checkpoint"}   # the changed arm, as the legend names it
+AXIS = {"F": ("searched batch", r"batch $B_2$ (second smallest)"),
+        "M": ("checkpoint on NLL", r"checkpoint on MSE of $\mu$")}   # (x: the kept trial as run, y: the changed arm)
+PANEL = {"two_loop": "two loop", "one_loop": "one loop"}
 
 
-def figure(study, key, comps):
-    """One y = x panel per comparison: the changed arm's 3-seed median (bars [min, max]) against K's."""
+def style(arm):
+    w = WHO[arm]
+    return {"HIGHER": {"label": f"{w} worse beyond seed range", "color": "red", "marker": "^"},
+            "LOWER": {"label": f"{w} better beyond seed range", "color": "green", "marker": "v"},
+            "SAME": {"label": "within seed range", "color": "grey", "marker": "o"}}
+
+
+def figure(study, key, arm, rows):
+    """One y = x panel: the changed arm's 3-seed median (bars [min, max]) against K's, one point per cell."""
     recs = []
-    for i, (arm, rows) in enumerate(comps):
-        for c, k, a, v in rows:
-            mk, ma = float(np.median(k)), float(np.median(a))
-            recs.append({"panel": i, "arm": v, "x": mk, "y": ma, "xerr": [mk - min(k), max(k) - mk],
-                         "yerr": [ma - min(a), max(a) - ma]})
+    for c, k, a, v in rows:
+        mk, ma = float(np.median(k)), float(np.median(a))
+        recs.append({"panel": 0, "arm": v, "x": mk, "y": ma, "xerr": [mk - min(k), max(k) - mk],
+                     "yerr": [ma - min(a), max(a) - ma]})
     lab = s.YLAB[key] if study == "two_loop" else YLAB1[key]
-    spec = {"kind": "diag", "out": os.path.join(FIG, f"{study}_{key}"), "records": recs,
-            "panels": [{"label": PANEL[a]} for a, _ in comps], "arms": STYLE, "diag_label": None, "legend": "lower right", "legend_pt": "min",
-            "xscale": "log", "yscale": "log", "xlabel": lab + ", kept trial", "ylabel": lab + ", changed"}
+    spec = {"kind": "diag", "out": os.path.join(FIG, f"{study}_{arm}_{key}"), "records": recs,
+            "panels": [{"label": PANEL[study]}], "arms": style(arm), "diag_label": None, "legend": "lower right",
+            "legend_pt": "min", "xscale": "log", "yscale": "log",
+            "xlabel": lab + ", " + AXIS[arm][0], "ylabel": lab + ", " + AXIS[arm][1]}
     os.makedirs(FIG, exist_ok=True)
     path = spec["out"] + ".spec.json"
     json.dump(spec, open(path, "w"), indent=0)
@@ -195,10 +202,8 @@ def main():
             continue
         for key in ("med_abs_ln", "mse_ln"):
             C = load(key)
-            comps = []
             for arm in arms:
                 rows, short = compare(C, arm)
-                comps.append((arm, rows))
                 print("SUMMARY " + json.dumps({"study": study, "key": key, "arm": arm, **summary(rows, arm),
                                                "short_cells": [str(x[0]) for x in short]}))
                 if key == "med_abs_ln":
@@ -206,7 +211,7 @@ def main():
                         if v != "SAME":
                             print("CELL " + json.dumps({"study": study, "arm": arm, "cell": str(c), "verdict": v,
                                                         "K": sorted(k), arm: sorted(a)}))
-            print("FIG", figure(study, key, comps))
+                print("FIG", figure(study, key, arm, rows))
     for key in ("med_abs_ln", "mse_ln") if "two_loop" in want else ():
         print("FIG", seedbars(key))
 
