@@ -93190,9 +93190,10 @@ entries:
       data/step2_runs.json, data/readout.json, sweep/sweep_config_ftedge_s2*_*.yaml, sweep/sweep_config_ftedge_s3_*.yaml
     written: '2026-11-30T03:22:46+00:00'
   step_waits:
-    '3': repo-reviewer agent a6c6222d501047b57 (the review-backlog hook blocks the commit of search_read.py and cells.json
-      with the 2 edge-wave trials); then commit, site sync ccin2p3, detach 'readout.py collect s3' and re-run search_read.py
-      --figs
+    '3': 'repo-reviewer agent a6c6222d501047b57: its re-check of search_read.py (findings 1 and 3 fixed, uncommitted). Its
+      finding 2, the qnabl_v4 sweep configs, belongs to another owner. After its pass: commit search_read.py, cells.json,
+      search_read.json and the spec; site sync ccin2p3; detach ''readout.py collect s3'' (edge-wave trials ft_t1641 and ft_t1704);
+      search_read.py --figs; the t t~ batch-searched median pick is provisional until then'
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -93292,7 +93293,7 @@ entries:
       3.5e-4 and 8.3e-5, far above the best 7.69e-6 (trial 613 stays the val-MSE best: the edge was not a bound); 1 diverged
       at step 1874 (FA-ccin2p3-7aa096cf, 50 non-finite-gradient steps), listed apart; their median re-read pending.'
   step_waits_at:
-    '3': '2026-12-13T17:04:03+00:00'
+    '3': '2026-12-13T17:06:46+00:00'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
