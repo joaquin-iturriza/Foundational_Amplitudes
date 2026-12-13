@@ -36,6 +36,11 @@ import plot_style as ps  # noqa: E402
 
 D = os.path.join(HERE, "data")
 NEW = "pretrained on the new catalog"
+DISP = {"per-process standardization": "Daniel's catalogue, per-process std.",   # legend names only; keys stay for the JSON
+        "shared standardization": "Daniel's catalogue, shared std.",
+        "dimensionless + coupling orders": "Daniel's catalogue, dimensionless",
+        NEW: r"catalog$\_$v4, zero shot",
+        "particle-ID embedding (Suprio)": "Daniel's catalogue, particle IDs"}
 
 
 def pack(f):
@@ -97,8 +102,8 @@ def main():
             (NEW, mse(packs[NEW]), "s", ps.C.green)]
     aff = {a: mse(z, "q_aff") for a, z in packs.items()}
     has_b = lambda n: any(t in ("b", "b~") for t in ov[n]["process"].replace(">", " ").split())
-    sets = [("interp", "relabels", lambda n: not ov[n]["identical"], lambda n: draft["interp"][n][0]),
-            ("extrap", "truly held out", lambda n: not ov[n]["relabel"], lambda n: (has_b(n), draft["extrap"][n][0]))]
+    sets = [("interp", "seen particle content", lambda n: not ov[n]["identical"], lambda n: draft["interp"][n][0]),
+            ("extrap", "unseen processes", lambda n: not ov[n]["relabel"], lambda n: (has_b(n), draft["extrap"][n][0]))]
     fig, axs = ps.figure(ncols=2)
     fig2, axs2 = ps.figure(ncols=2)   # the same sets in med|log(pred/true)|, the arms with events (not Suprio's)
     out = {"arms": [a[0] for a in arms], "sets": {}}
@@ -122,22 +127,22 @@ def main():
                 v = [ma[n] for n in names if n in ma and np.isfinite(ma[n])]
                 rec["median_medabs"][a] = float(np.median(v)) if v else None
                 if k in shown:
-                    ax2.plot(x, [ma.get(n, np.nan) for n in names], mk, color=c, ls="none", label=a, alpha=0.85)
+                    ax2.plot(x, [ma.get(n, np.nan) for n in names], mk, color=c, ls="none", label=DISP.get(a, a), alpha=0.85)
             if a != NEW:
                 for sub, sel in (("all", lambda n: True), ("no_b", lambda n: not has_b(n)), ("b", has_b)):
                     ns = [n for n in names if sel(n) and n in m and n in new]
                     rec["new_over_arm_log10"].setdefault(a, {})[sub] = boot_median_log_ratio(
                         [new[n] for n in ns], [m[n] for n in ns])
             if k in shown:
-                ax.plot(x, y, mk, color=c, ls="none", label=a, alpha=0.85)
+                ax.plot(x, y, mk, color=c, ls="none", label=DISP.get(a, a), alpha=0.85)
         ax.set_yscale("log")
         ax.set_xlabel("held-out process")
         ax.set_ylabel(r"MSE$(\log|\mathcal{M}|^2)$")
-        ps.process_label(ax, lab, loc="lower right" if g == "interp" else "upper right")   # the legend holds the interp panel's top
+        ps.process_label(ax, lab, loc="lower right")   # the legend holds the interp panel's top
         ax2.set_yscale("log")
         ax2.set_xlabel("held-out process")
         ax2.set_ylabel(r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
-        ps.process_label(ax2, lab, loc="lower right" if g == "interp" else "upper right")
+        ps.process_label(ax2, lab, loc="lower right")
         out["sets"][g] = rec
         print(f"{g} ({len(names)}, {len(rec['with_b'])} with a b): median " +
               ", ".join(f"{a} {v:.3g}" for a, v in rec["median"].items()) +
@@ -160,10 +165,10 @@ def main():
     for n, c in cal.items():
         print(f"calibration {n} ({ov[n]['process']}): on Daniel's pool {c['on_daniel']:.3g}, "
               f"on its own pool {c['v4_entry']} {c['on_own']:.3g}")
-    ps.legend(axs[0], "upper left")
-    ps.make_room(axs[0])
-    ps.legend(axs2[0], "upper left")
-    ps.make_room(axs2[0])
+    ps.legend(axs[1], "upper left")
+    ps.make_room(axs[1])
+    ps.legend(axs2[1], "upper left")
+    ps.make_room(axs2[1])
     if full:
         json.dump(out, open(os.path.join(D, "dan_per_process.json"), "w"), indent=1)
     ps.save(fig, os.path.join(HERE, "figs", "dan_per_process" if full else "dan_per_process_" + "_vs_".join(shown)))
