@@ -93971,6 +93971,12 @@ entries:
         split of |M|^2 (below and above the median event). TOP, SING, LOW = 0.1, 0.1, 0.5'
       at: '2026-12-13T17:38:41+00:00'
       by: a5200939b455fdd76
+    - text: reread.py reads the sigma stage's <run>/sigma_stage/preds_{val,test}.npz (the mu head frozen at the best checkpoint)
+      src: analysis/ft_edge/reread.py:3-4
+      cited: ' Predictions: <run>/sigma_stage/preds_{val,test}.npz (HETEROSC runs: the sigma stage scores the mu head frozen
+        at its'
+      at: '2026-12-13T17:39:58+00:00'
+      by: a5200939b455fdd76
     checked_by: af71385debac9f8ab
     checked_at: '2026-12-13T17:37:48+00:00'
 - id: extrap_explain
