@@ -1334,6 +1334,38 @@ def stageb_recipe(a):
                       "events": sum(e["n_train"] for e in ents), "out": dst}))
 
 
+# stage B's identity check (run on CC): each entry, with its stored roles' counts back (trees 1e4, one-loop 5e3, D102),
+# must resolve to the stored val/test pool with the sidecar's own recipe id, so the new events share its distribution
+STAGEB_CHECK_SRC = r"""
+import json, os, sys, tempfile, yaml
+sys.path.insert(0, os.getcwd())
+from tools.audit_pools import recipe_pools
+import mg5_pipeline_final as mg
+ents = yaml.safe_load(open("recipes/mimic_stageb.yaml"))["processes"]
+for e in ents:
+    n = 5000 if e["name"].endswith("_nlo") else 10000
+    e.update(n_train=0, n_val=n, n_test=n)
+    e.pop("store_tag", None)
+f = tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False)
+yaml.safe_dump({"processes": ents}, f); f.close()
+out = {}
+for name, role, path, rec, _ in recipe_pools(f.name):
+    sc = path + ".recipe.json"
+    have = json.load(open(sc)).get("recipe_id") if os.path.exists(sc) else None
+    out[f"{name}:{role}"] = [have == mg.recipe_id(rec), os.path.basename(path), have]
+print("MIMICSTAGEBCHECK " + json.dumps(out))
+"""
+
+
+def stageb_check(a):
+    """the identity check of recipes/mimic_stageb.yaml on CC (a CPU job: call again once ended)"""
+    from analysis.common.readers import site_python
+    r = site_python(STAGEB_CHECK_SRC, [], "MIMICSTAGEBCHECK", job=True, job_timeout=1800)
+    bad = {k: v for k, v in r.items() if not v[0]}
+    json.dump(r, open(os.path.join(HERE, "data", "mimic_stageb_check.json"), "w"))
+    print(json.dumps({"n": len(r), "n_match": len(r) - len(bad), "mismatch": bad}))
+
+
 def fetch(a):
     """the six groups' results from CC's $SCRATCH (a CPU job: call again once it has ended) -> data/mimic_measure_<G>.json"""
     from analysis.common.readers import site_python
@@ -1417,7 +1449,7 @@ def selftest():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=("compute", "fetch", "draw", "examples", "selftest", "scaling", "anatomy",
-                                         "scaling_read", "sets", "stageb", "stageb_recipe"))
+                                         "scaling_read", "sets", "stageb", "stageb_recipe", "stageb_check"))
     ap.add_argument("--group", choices=list(GROUP_LABEL))
     ap.add_argument("--reads", action="append", default=[])
     ap.add_argument("--probes", nargs="*", default=None, help="only these probes of the group (a timing run)")
@@ -1433,4 +1465,4 @@ if __name__ == "__main__":
     ap.add_argument("--nbin", type=int, default=NBIN, help="equal-population bins per observable (step 7)")
     a = ap.parse_args()
     NBIN = a.nbin
-    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "sets": sets_read, "stageb": stageb, "stageb_recipe": stageb_recipe, "selftest": lambda a: selftest()}[a.mode](a)
+    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "sets": sets_read, "stageb": stageb, "stageb_recipe": stageb_recipe, "stageb_check": stageb_check, "selftest": lambda a: selftest()}[a.mode](a)
