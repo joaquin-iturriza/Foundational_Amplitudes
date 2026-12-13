@@ -93835,6 +93835,17 @@ entries:
       the band, no gain beyond it). Edge wave of the t t~ fine-tune search (lr_scale [0.0632, 31.6]): 2 observed, val MSE
       3.5e-4 and 8.3e-5, far above the best 7.69e-6 (trial 613 stays the val-MSE best: the edge was not a bound); 1 diverged
       at step 1874 (FA-ccin2p3-7aa096cf, 50 non-finite-gradient steps), listed apart; their median re-read pending.'
+  - at: '2026-12-13T17:41:48+00:00'
+    text: '2026-12-13 step 3 edge wave read (search_read.py @b7710abf3, data/search_read.json, fig ft_edge_search_picks):
+      all 33 step-3 trials re-read from their own predictions. The 2 observed edge-wave trials of the t t~ one-loop fine-tune
+      search (lr_scale window [0.0632, 31.6]): trial 1641 (lr_scale 0.119, batch 1078) val MSE 8.3e-5, val median 2.25e-5,
+      test median 2.29e-5; trial 1704 (lr_scale 2.16, batch 282) 3.5e-4, 1.42e-4, 1.34e-4. Neither moves either pick: by val
+      MSE ft trial 613 9.85e-5 vs scr trial 1920 1.46e-5, G=scr/ft 0.148 (loss); by val median ft trial 101 1.06e-5 vs scr
+      trial 1009 8.46e-6, G 0.80 (within); the median pick is no longer provisional. The runs were not pruned: the 2026-12-04
+      CC move (D759, scripts/job_cc_move.sh srcsel, $SCRATCH/zz_ccmove_r3/deleted.tsv) moved every ftedge_* run dir to Jean
+      Zay STORE cc_moved/runs, md5-checked; tools/cc_move_select.py had no open-entry check (fixed @c59ffc88d, test tests/test_cc_move_select.py);
+      the local reread_s3 file had then been overwritten by a read finding 0 of 33 (readout.collect now keeps an earlier read,
+      @447bb3019). The 5 ftedge_s3_* families were copied back to CC (site copy, 0.3 GB).'
   step_waits_at: {}
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
