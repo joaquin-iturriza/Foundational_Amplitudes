@@ -18287,6 +18287,18 @@ entries:
       Live plan status: 13 entries WAITING -> STALLED; catalog_case and kit_twoloop_data stay WAITING until 6 h after their
       owners'' 16:08-16:10 activity. The uncommitted unread_runs Stop condition was dropped as redundant. Tests: tests/test_plan_status.py
       9 pass, 10 related plan/stop test files 45 pass (.venv-cpu).'
+  - at: '2026-12-13T18:36:58+00:00'
+    text: '2026-12-13 part 1 gates (W2): (1) plan_check.py and submit_guard.py fail open on a crash: the call goes through,
+      dispatch.crashed files one kept incident and ALERT a day per error, traceback as a note (1dd11c333); (2) review_backlog.sh
+      gate and bashpre note an overdue pillar instead of refusing; review stays hard at merge (git_verify_guard unreviewed_merge)
+      and plan done (unreviewed_commits) (71e505c5c); (3) site sync ships the committed branch and notes uncommitted code
+      (~/.local/bin/site cmd_sync, backup site.bak-20261213-w2sync; test 67492b8d6); (4) submit_guard reserve/spend registered
+      in .claude/settings.json (348e2ce45); (5) notes instead of refusals: plan_check sent_claims, submit_guard datadelete
+      remove/shutil keyword (a delete command on a data path stays refused) (fed13487a), git_verify_guard GIT_CONFIG only
+      where set and .git/config|hooks only as write target (8dac80739), plan.py ask form/opening words, handoff ready/evidence,
+      --prior regexes (code in 8fa919db0, tests cd2f31483), site ack owed-figure regex (test e4a10839d), md_guard spares the
+      session scratchpad (b6828ad45); (6) review_guard lock holder dead after 30 min of transcript quiet (bee5ee9cb). Each
+      with a test replaying the ended refusal and one still refused.'
   handoff:
     state: 'Rebuilt 2026-12-04 by the next owner adb83e7412643ed9d from the last two messages of owner a5c1ba0a95639d61f (its
       own plan handoff did not record), each claim re-read. Step 37 code is on branch owed-gate in worktrees/wt-owed at cfcc7663c,
