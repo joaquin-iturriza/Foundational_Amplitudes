@@ -10,6 +10,7 @@ a run and a sweep trial import. Prints one line per recipe and exits non-zero if
 --list prints every pool not prebuilt, one `MISSING <process>/<role>` line each, after the recipe's line.
 Each pool whose recipe says per_event_alphas true, or whose entry's alpha_s power is not 0, must carry <pool>.alphas.npy
 (what a run with data.target_physics_orders reads); --list lists the ones without (`NOALPHAS <process>/<role>`).
+--warm only builds and caches the check plan (what `site sync` runs, so the next verify is warm).
 --paths prints every pool's files instead (the .npy, its .recipe.json and its .alphas.npy where present, `POOL <path>`, prebuilt or not), and
 every sidecar found (`SIDECAR <path>`), deduplicated over the recipes, for sizing and `site copy`; then the bytes present
 in all and per part (`PRESENT_train|val|test|diagrams`).
@@ -28,7 +29,8 @@ ENV_KEYS = ("DATA_DIR", "SCRATCH", "WORK", "SWEEP_DIR", "CCORCH_SITE")
 
 LIST = "--list" in sys.argv[1:]
 PATHS = "--paths" in sys.argv[1:]
-ARGS = [a for a in sys.argv[1:] if a not in ("--list", "--paths", "--alphas")]
+WARM = "--warm" in sys.argv[1:]   # build and cache the plan only (site sync, so the next verify is warm)
+ARGS = [a for a in sys.argv[1:] if a not in ("--list", "--paths", "--alphas", "--warm")]
 SPECS = [s if os.path.isabs(s) else os.path.join(ROOT, s) for s in (ARGS or DEFAULT)]
 
 
@@ -196,6 +198,9 @@ def main():
     if plan is None:
         plan, opened = build_plan()
         save_plan(plan, opened)
+    if WARM:
+        print(f"plan cached: {sum(len(r['checks']) for r in plan)} checks")
+        return 0
     ex = ThreadPoolExecutor(64)   # stat/open on network storage (sps, lustre, EOS): latency-bound, in parallel
     # what a training run imports, and what every DyHPO sweep's run_trial imports on top; lloca.mup exists only
     # in the mup-parametrization build (requirements.txt), not in the PyPI release. Its parents' imports (torch:

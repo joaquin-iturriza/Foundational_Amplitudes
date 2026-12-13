@@ -3,6 +3,7 @@
 # Contract (run by `site env`, checked by `site pick`): with sites/activate.sh sourced,
 #   bash sites/setup.sh            prepare this site for the project (idempotent)
 #   bash sites/setup.sh --verify   fast, read-only: exit 0 iff runnable, one status line
+#   bash sites/setup.sh --warm     background: cache --verify's check plan (run by site sync)
 set -u
 
 MG5_VER="${MG5_VER:-3.7.0}"                    # CC-IN2P3 runs 3.7.0; Jean Zay 3.6.7
@@ -34,6 +35,13 @@ verify() {
   echo "ok: MG5 $(sed -n 's/^version = //p' "$ROOT/VERSION" 2>/dev/null | head -1), gfortran, $data"
 }
 [ "${1:-}" = "--verify" ] && { verify; exit $?; }
+# after a site sync (projects.toml post_sync): rebuild check_site_data's cached plan in the background, so the next
+# `site pick` verify reads it warm (a cold plan took over 120 s on Jean Zay's login node, against pick's 180 s)
+if [ "${1:-}" = "--warm" ]; then
+  nohup env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python "$PROJECT_DIR/tools/check_site_data.py" --warm \
+    >"$PROJECT_DIR/.check_site_data_cache.json.warm.log" 2>&1 </dev/null &
+  echo "warming the verify plan (pid $!)"; exit 0
+fi
 
 mkdir -p "${DATA_DIR:-$WORK/datasets}" "${SCRATCH:-$WORK}/amp_data_cache"
 if [ ! -x "$BIN" ]; then

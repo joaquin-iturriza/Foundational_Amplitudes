@@ -82,5 +82,16 @@ def test_cached_plan():
         assert "3 pools not prebuilt" in line_of(run(t, b), b)
 
 
+def test_warm():
+    """--warm (site sync's post_sync) caches the plan and checks nothing; the next run reads it"""
+    with tempfile.TemporaryDirectory() as t:
+        b = os.path.join(t, "b.yaml")
+        yaml.safe_dump({"processes": [P]}, open(b, "w"))
+        out = run(t, "--warm", b)
+        assert "plan cached: 4 checks" in out and "pools not prebuilt" not in out
+        (e,) = json.load(open(os.path.join(t, "cache.json")))
+        assert "SAMPLING" not in run(t, b) and "3 pools not prebuilt" in line_of(run(t, b), b)
+
+
 if __name__ == "__main__":
-    test_mixture_components_and_no_carry_over(); test_alphas_sidecar_and_parts(); test_cached_plan(); print("ok")
+    test_mixture_components_and_no_carry_over(); test_alphas_sidecar_and_parts(); test_cached_plan(); test_warm(); print("ok")
