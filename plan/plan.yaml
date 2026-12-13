@@ -17608,6 +17608,18 @@ entries:
       pass (20 min) after COMPLETED; saved file holds the hostname line -> the CPU-job wake is live. no: whichever misses
       (row, saved file, event) is fixed in site/site_runends.py and the job rerun.'
     sources: 120 s <- site run --job's default timeout; 20 min <- the supervisor's pass interval
+    passed_at: '2026-12-13T18:27:09+00:00'
+    reviewer: 'Infrastructure pass/fail check, one 1-CPU 120 s job holding nothing behind it (D925/D928 not touched: it is
+      the check of the CPU-job end fix itself, and the replay test fakes ssh, the poll and the CC banner, which only a live
+      end exercises). Read run_as_job (site:2690-2768, registers row with numeric sched_id when --item is not ''*'' and not
+      --recurring), ccj_end/run_end dispatch (site_runends.py:380-426, RUN_DONE key ccj:<rid>, saved file via ccj_saved),
+      supervisor reload on code mtime change (site:4994-5000, supervisor pid 3019996 picks up the 19:08/19:14 code), FA run_ends
+      enabled (projects.toml), item agent_redesign active. Checks 2/3: measure is the event itself, binary, one job suffices;
+      tests/test_liveness.py::test_case4 asserts the same row/file/event on fakes. Outcome thresholds sourced (120 s default
+      timeout, 20 min pass). Check 5 searched: ''ccj'', ''run --job'', ''CPU job'' in docs/results.tex (sec:cc_login_jobs
+      covers recurring upkeep jobs with no item, not registered end events), site events --all for ''ccj:'' (0), site runs
+      for ccj (none), site decisions for cpu job/probe/test job (D928 only, not applicable). Checks 1, 8-18 not applicable
+      (no training, no sweep, trivial disk).'
   targets:
   - batch: lxplus_probe
     wall_h: 0.17
