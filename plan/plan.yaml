@@ -40865,7 +40865,9 @@ entries:
   - D366
   next: 'Close: repo-reviewer pass over the code backlog (plots.py @7aa4659c, job_vob_seed.sh, seed_mse.py, pool_targets.py,
     job_vob_born.sh), then plan done --writeup 2f5cc25a (par:vob_pools, par:vob_now).'
-  done_when: null
+  done_when: grep -q 'label{par:vob_now}' docs/results.tex && test -f analysis/virtual_over_born/figs/vob_seeds.pdf && python3
+    analysis/virtual_over_born/seed_mse.py --cached | tail -1 | python3 -c "import json,sys; d=json.loads(sys.stdin.read())['summary'];
+    sys.exit(0 if d['ee_ttbar']['all_VB_below_V'] == 1 and d['ee_uu']['VB_max'] < 1e-10 else 1)"
   notes_ref: par:vob_now
   match: vob_*
   evidence:
@@ -41153,6 +41155,7 @@ entries:
       (born_of_pool identity record), scripts/job_vob_born.sh, recipes/vob_ee_{uu,ttbar}_nlo.yaml, sweep/sweep_config_vob_{tt_V,tt_VB,uu_V}.yaml,
       tests/test_target_over_born.py, analysis/virtual_over_born/june_targets.py, docs/results.tex par:vob_june
     written: '2026-11-10T03:45:01+00:00'
+  checked_before: 2f5cc25a~1
 - id: draft_rewrite
   title: rewrite of the paper draft around the new story
   question: 'Rewrite the draft (the 2026-11-10 zip) into the story of D365/D354: pretraining works (data saved at 1e-4), the
