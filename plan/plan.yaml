@@ -40865,7 +40865,7 @@ entries:
   next: 'Close: repo-reviewer pass over the code backlog (plots.py @7aa4659c, job_vob_seed.sh, seed_mse.py, pool_targets.py,
     job_vob_born.sh), then plan done --writeup 2f5cc25a (par:vob_pools, par:vob_now).'
   done_when: null
-  notes_ref: null
+  notes_ref: par:vob_now
   match: vob_*
   evidence:
     runs:
