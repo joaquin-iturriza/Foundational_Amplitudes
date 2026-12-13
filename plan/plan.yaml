@@ -98293,10 +98293,10 @@ entries:
   match: zz_guard_*
   evidence:
     runs: []
-    commit: 6b171a191
+    commit: 94d969b07
     paths:
     - .claude/hooks/plot_script_guard.py
-    - .claude/hooks/relay_check.py
+    - .claude/hooks/stop_conditions.py
     - sweep/drive.py
     - tests/test_brief_guard_words.py
     - tests/test_budget_range.py
@@ -98305,14 +98305,9 @@ entries:
     - tests/test_placement_driver_pick.py
     - tests/test_plan_ask_no_search_refusal.py
     - tests/test_plot_tool.py
-    - tests/test_relay_check.py
-    - tests/test_state_claims.py
+    - tests/test_sent_claims.py
     - tests/test_submit_interactive.py
     - tools/plot.py
-    - worktrees/wt-relaycheck/.claude/hooks/notchecked_check.py
-    - worktrees/wt-relaycheck/.claude/hooks/relay_check.py
-    - worktrees/wt-relaycheck/plot_style.py
-    - worktrees/wt-relaycheck/tests/test_relay_check.py
   dead_ends: []
   asks:
   - ask: 'Scope: two settings Joaquin holds. (1) Register the figure read gate in .claude/settings.json (PreToolUse Read ->
