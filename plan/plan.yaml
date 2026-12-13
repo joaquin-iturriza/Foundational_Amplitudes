@@ -91947,6 +91947,7 @@ entries:
       cited: sweep/sweep_config_qnabl_v4_no_BL_large.yaml qnabl_v4_no_BL_large_s42 134156 training.lr=0.003649139 seed=42
       at: '2026-12-13T17:28:50+00:00'
       by: ab6ed79b16aa4b5f9
+      checked_at: '2026-12-13T17:30:11+00:00'
     - text: job_seed_batch.sh runs each chunk line as python sweep/run_fixed_hp.py --config CFG --name NAME --steps STEPS
         HP evaluation.train_subsample=2000, failing the job on any failed run
       src: scripts/job_seed_batch.sh:20-28
@@ -91957,6 +91958,7 @@ entries:
         the job, so the supervisor never reads it as a clean end'
       at: '2026-12-13T17:28:50+00:00'
       by: ab6ed79b16aa4b5f9
+      checked_at: '2026-12-13T17:30:11+00:00'
     - text: 'Arm configs differ from the QN control sweep/sweep_config_catcase_v4_qn_large.yaml only in sweep_name and one
         or two ++data keys: no_BL drop_properties [baryon_number,lepton_number,spin_is_1.5,spin_is_2,spin_overflow,color_overflow];
         no_BL_spin the same with spin_is_*; species species_onehot true + drop_properties [log10_mass_gev,is_massless]; species_mass
@@ -91976,6 +91978,7 @@ entries:
         ${PROJECT_DIR}/recipes/catalog_v4_train.yaml data.use_PIDs: ''false'' ++data.drop_properties: ''[baryon_number,lepton_number,spin_is_1.5,spin_is_2,spin_overflow,color_overflow]'''
       at: '2026-12-13T17:28:50+00:00'
       by: ab6ed79b16aa4b5f9
+      checked_at: '2026-12-13T17:30:11+00:00'
     - text: 'Fixed in all six cells: model lgatr_slim_large, batch 8192, MuonAdamW (muon_weight_decay 0.01), CosineAnnealingLR
         warmup 0.1 eta_min 1e-8, L2 1e-8, loss HETEROSC with loss_aggregation mean, validate_frac 0.01, recipe recipes/catalog_v4_train.yaml,
         memmap, target_physics_antenna/dim_ref shat/dim_only/orders/iden, internal_mass_pdgs [23,6,25,24], seed 42, 134156
@@ -91994,6 +91997,7 @@ entries:
         ${PROJECT_DIR}/recipes/catalog_v4_train.yaml data.use_PIDs: ''false'''
       at: '2026-12-13T17:28:50+00:00'
       by: ab6ed79b16aa4b5f9
+      checked_at: '2026-12-13T17:30:11+00:00'
     - text: data.drop_properties removes built property columns by exact name or prefix ending in *, after every other transform
         (and after species_onehot); a name matching no column fails an assert
       src: particle_ids.py:549-555
@@ -92003,6 +92007,7 @@ entries:
         enumerate(names) if not hit(n)] mat, names = mat[:, cols], [names[j] for j in cols]'
       at: '2026-12-13T17:28:50+00:00'
       by: ab6ed79b16aa4b5f9
+      checked_at: '2026-12-13T17:30:11+00:00'
     - text: 'data.species_onehot replaces every property column except log10_mass_gev and is_massless with one species_is_<pdg>
         column per table row (eye without its first column: padding row 0 stays all-zero), the kept mass columns appended'
       src: particle_ids.py:544-548
@@ -92011,6 +92016,7 @@ entries:
         names = [f"species_is_{p}" for p in _sorted_pdgs] + [names[j] for j in keep]'
       at: '2026-12-13T17:28:50+00:00'
       by: ab6ed79b16aa4b5f9
+      checked_at: '2026-12-13T17:30:11+00:00'
     - text: The ablation keys are read by experiment._prop_ablation_kw (cfg.data.drop_properties, cfg.data.species_onehot)
         and logged in the 'Particle encoding' line as species1hot / drop:<names>
       src: experiment.py:918-922
@@ -92020,6 +92026,8 @@ entries:
         False))}'
       at: '2026-12-13T17:28:50+00:00'
       by: ab6ed79b16aa4b5f9
+      checked_at: '2026-12-13T17:30:11+00:00'
+      wrong: the Particle encoding log line is at experiment.py:993-998, outside the cited 918-922
     - text: 'Zero-shot read (control reads FA-ccin2p3-6e0d9b84 QN, -d94755c3 pID): scripts/job_catalog_v3_short.sh arm catcase_read,
         CATCASE_RUN=<run dir>, CAT=v4, CROSS=(HD5 DAN DANID), HET=1 (sigma stage model), NOB=1 (b-free), ZS_TEST=1 and ZS_EVN=10000
         by default (test split, 1e4 events per probe); output $SCRATCH/zz_catcase_read_<CATCASE_RUN with / as _>/<axis>/<probe>.npz'
@@ -92052,11 +92060,13 @@ entries:
         one folder per read run'
       at: '2026-12-13T17:28:50+00:00'
       by: ab6ed79b16aa4b5f9
+      checked_at: '2026-12-13T17:30:11+00:00'
     - text: 'The read''s axes: H1 H2 H2p5 H3 H5 H6 H7E H7c plus the CROSS axes (HD5 DAN DANID)'
       src: scripts/job_catalog_v3_short.sh:643
       cited: AXES=(H1 H2 H2p5 H3 H5 H6 H7E H7c "${CROSS[@]}"); [ "$ARM" = dimensionless_twin ] && AXES+=(H3p H4)
       at: '2026-12-13T17:28:50+00:00'
       by: ab6ed79b16aa4b5f9
+      checked_at: '2026-12-13T17:30:11+00:00'
     - text: Per probe m = median over events of |q - t| with t, q the true and predicted log|M|^2 from the probe's npz, i.e.
         median |log(|M|^2_pred/|M|^2_true)|
       src: analysis/catalog_case/interp_read.py:90-109
@@ -92069,6 +92079,7 @@ entries:
         m = {c: {s: {p: float(np.median(np.abs(q - t))) for p, (t, q) in r.items()} for s, r in reads[c].items()}'
       at: '2026-12-13T17:28:50+00:00'
       by: ab6ed79b16aa4b5f9
+      checked_at: '2026-12-13T17:30:11+00:00'
     - text: 'Probe groups (catalog_v4 training): Daniel''s relabels (his held-out set, names in heldout_twins.json), Daniel''s
         new processes (the rest of it), more legs H2+H2p5, one loop H5+HD5, hard regions H7E+H7c, new combinations H1; only
         probes of class ''both'' (every external id trained), the hard regions also ''seen''; sets from analysis/catalog_case/data/embed_reach.json'
@@ -92087,6 +92098,7 @@ entries:
         if v in keep) g[k + "_seen"] = sorted(n for n, v in names.items() if v == "seen" and v not in keep) out[c] = g'
       at: '2026-12-13T17:28:50+00:00'
       by: ab6ed79b16aa4b5f9
+      checked_at: '2026-12-13T17:30:11+00:00'
     - text: 'Per-group band for one-pretraining-per-cell verdicts: the largest measured catalog_v4 seed-pair spread of the
         group''s axes in data/dan_on_v4_seed_spread.json, else its ''bar''; verdict ''differ'' when the probe-bootstrap 95%
         interval widened by the band on each side excludes 0'
@@ -92124,6 +92136,9 @@ entries:
         for a in ax if a in spreads["v4"]["axes"]] return float(max(v)) if v else float(spreads["bar"])'
       at: '2026-12-13T17:28:50+00:00'
       by: ab6ed79b16aa4b5f9
+      checked_at: '2026-12-13T17:30:11+00:00'
+    checked_by: ae0cd17a987356dfb
+    checked_at: '2026-12-13T17:30:11+00:00'
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
