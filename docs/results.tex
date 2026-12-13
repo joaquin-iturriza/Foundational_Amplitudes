@@ -7920,7 +7920,7 @@ against $0.080$ for the particle-ID embedding, $0.114$ for the per-process stand
 and $0.046$ for the dimensionless inputs with coupling orders; in the median of
 $\mathrm{med}\,|\log(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ (the particle-ID arm has per-process MSEs only)
 $1.34$ against $0.248$, $0.117$ and $0.072$. On the $9$ truly held out: $15.9$ against $2.24$, $1.12$, $1.72$ and
-$1.05$ ($\mathrm{med}\,|\log|$ $3.86$ against $1.03$, $0.976$, $0.777$). The external $b$ decides it. Per process, the
+$1.05$ ($\mathrm{med}\,|\log|$ $3.86$ against $1.03$, $0.976$, $0.777$). The massive $b$ of Daniel's pools decides it. Per process, the
 median of $\log_{10}$ of catalog\_v4's MSE over the particle-ID embedding's (process bootstrap, $68\%$) is $+0.38$
 $[-0.11,+0.67]$ on the $44$ relabels without a $b$ and $+1.96$ $[+1.91,+2.01]$ on the $47$ with one; on the truly held
 out $+0.04$ $[-0.83,+0.05]$ without a $b$ ($3$) and $+0.75$ $[+0.56,+1.11]$ with one ($6$). The calibration says why:
@@ -7986,14 +7986,13 @@ training; trial 1262's other reads moved by a few per cent when redone with its 
 % allow: 1262 139 2000 9 3 6 68 2 because the exponent of the squared amplitude and they are the trial's number, the split's size, the events read per pool, the counts of identical trees and of b-free / b processes, and the bootstrap's coverage level
 
 \paragraph{A diagram network's prediction depended on the CPU that built its diagram set (2026-11-17).}\label{par:lap_pe_basis}
-Chasing why the CPU evaluator for Suprio (\code{evaluate\_daniels\_catalog}) read the dimensionless network lower than
-its stored GPU read on $b\bar b\to HH$: not the device, the precision, the attention kernel or the augmentation (a
+The CPU evaluator for Suprio (\code{evaluate\_daniels\_catalog}) read the dimensionless network lower than
+its stored GPU read on $b\bar b\to HH$. The cause was not the device, the precision, the attention kernel or the augmentation (a
 layer-by-layer dump on one node, \code{FA-lxplus-fee0d906}: GPU with and without TF32, dense attention and that node's
 CPU all equal the stored read), but the diagram encoder's Laplacian positional encoding. \code{laplacian\_pe} takes the
 eigenvectors of each diagram graph's Laplacian from \code{np.linalg.eigh}; the catalog's graphs have degenerate
 eigenvalues, and the basis of a degenerate eigenspace is whatever the machine's BLAS kernel returns, so the local
-machine and the CC login node fed the network other PEs than the training nodes did. The read takes the design's
-``another CPU path'' outcome, located below the modules, in the eigensolver. Fixed in the evaluator
+machine and the CC login node fed the network other PEs than the training nodes did. The cause lies below the network's modules, in the eigensolver. Fixed in the evaluator
 (\code{4522c3ba}, \code{425f10d2}): the PEs come from a table built on a GPU node
 (\code{evaluate\_daniels\_catalog/model/lap\_pe.json}), and the local CPU then reproduces the stored GPU read event by
 event (\code{check\_reproduction.py}). Since then every run saves the basis it trained with and every fine-tune or read
