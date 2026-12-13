@@ -18290,6 +18290,15 @@ entries:
       --prior regexes (code in 8fa919db0, tests cd2f31483), site ack owed-figure regex (test e4a10839d), md_guard spares the
       session scratchpad (b6828ad45); (6) review_guard lock holder dead after 30 min of transcript quiet (bee5ee9cb). Each
       with a test replaying the ended refusal and one still refused.'
+  - at: '2026-12-13T18:45:57+00:00'
+    text: '2026-12-13 liveness part 1 built and live (2096ce2ff, 2c8b71ca6, 8fa919db0, b4df6977e, 1aacddfb8, 51e2b44d1; site/site_runends.py
+      outside git, backups *.bak-20261213; repo-reviewer a64aac10 PASS at 6d8cd3764, claudemd-keeper ab29fc61 PASS at 6232e87b1):
+      plan wait refuses a wait whose end wakes no one (run id, date, working agent, live detach label, recorded sweep, or
+      Joaquin''s hold in force are accepted); leave-check counts such a wait uncovered; a non-owner''s stop is refused for
+      a live run it submitted that no wait names; per-wait 6 h clock; a ROUTINE hand-back with live registry work opens unacked;
+      site run --job --item registers the job and its end is saved locally and opens RUN_DONE/RUN; idle_pass removed. Live:
+      FA-ccin2p3-c6f9a513 (hostname on CC) -> E27361 RUN_DONE 19:44, output in ~/.local/share/ccorch/ccj_results. 13 running
+      entries'' waits are now unchecked (plan status) and will be refused at their owners'' next leave-check.'
   handoff:
     state: 'Rebuilt 2026-12-04 by the next owner adb83e7412643ed9d from the last two messages of owner a5c1ba0a95639d61f (its
       own plan handoff did not record), each claim re-read. Step 37 code is on branch owed-gate in worktrees/wt-owed at cfcc7663c,
