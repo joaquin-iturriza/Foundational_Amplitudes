@@ -91244,7 +91244,24 @@ entries:
     - analysis/qn_embedding/out/qn_entry_audit.png
     - analysis/qn_embedding/pidqn_lnmed.py
   dead_ends: []
-  asks: []
+  asks:
+  - ask: 'Scope: the fine-tune axis of the encoding ablation has no reference to compare against. Joaquin, you asked that
+      every entry of the quantum-number embedding earn its place, and that the comparison with PDG ids include fine-tuning
+      (2026-11-28). The two pretrainings that serve as the reference for this test (catalog_case''s large-width catalog_v4
+      runs, quantum numbers and PDG ids) were never fine-tuned. Should I fine-tune all six (the two references and the four
+      ablation arms, one parent each) on catalog_case''s four held-out targets at D_train 1e2, 1e3 and 1e4? That is 72 fine-tunes,
+      about 22 GPU-h (an estimate, assuming ~0.3 h per large-width fine-tune). Or should the fine-tune axis be left out? Then
+      the verdict on each entry rests on the zero-shot groups and the training classes only, so an entry that matters only
+      after fine-tuning would go undetected. The zero-shot ablation pretrainings go out now either way.'
+    at: '2026-12-13T17:08:52+00:00'
+    searched: site decisions --project FA (D630, D633, D692, D922, D926); catalog_case's plan entry (no fine-tune steps or
+      runs of the large-width cells); runs.db item catalog_case
+    prior: 'no earlier result: no fine-tune of catalog_case''s large-width cells exists (searched catalog_case''s plan entry
+      and runs.db item catalog_case); finding 2026-12-01 of catalog_case: its fine-tune grid was questioned and not run. Decisions:
+      D922 ''we pretrain once and that''s it'' (one parent each, no second-seed parent); no decision on fine-tuning these
+      cells (searched site decisions --project FA for fine-tune, catalog_case, qn_embedding)'
+    blocks_steps: &id003
+    - 3
   step_why:
     2:
       feeds: which conditioning the final foundation model uses (D630, D622)
@@ -91621,6 +91638,22 @@ entries:
     units: null
     start: '2026-11-30T01:59:18+00:00'
     at: '2026-11-30T01:59:18+00:00'
+  ask: 'Scope: the fine-tune axis of the encoding ablation has no reference to compare against. Joaquin, you asked that every
+    entry of the quantum-number embedding earn its place, and that the comparison with PDG ids include fine-tuning (2026-11-28).
+    The two pretrainings that serve as the reference for this test (catalog_case''s large-width catalog_v4 runs, quantum numbers
+    and PDG ids) were never fine-tuned. Should I fine-tune all six (the two references and the four ablation arms, one parent
+    each) on catalog_case''s four held-out targets at D_train 1e2, 1e3 and 1e4? That is 72 fine-tunes, about 22 GPU-h (an
+    estimate, assuming ~0.3 h per large-width fine-tune). Or should the fine-tune axis be left out? Then the verdict on each
+    entry rests on the zero-shot groups and the training classes only, so an entry that matters only after fine-tuning would
+    go undetected. The zero-shot ablation pretrainings go out now either way.'
+  waiting_since: '2026-12-13T17:08:52+00:00'
+  searched: site decisions --project FA (D630, D633, D692, D922, D926); catalog_case's plan entry (no fine-tune steps or runs
+    of the large-width cells); runs.db item catalog_case
+  ask_prior: 'no earlier result: no fine-tune of catalog_case''s large-width cells exists (searched catalog_case''s plan entry
+    and runs.db item catalog_case); finding 2026-12-01 of catalog_case: its fine-tune grid was questioned and not run. Decisions:
+    D922 ''we pretrain once and that''s it'' (one parent each, no second-seed parent); no decision on fine-tuning these cells
+    (searched site decisions --project FA for fine-tune, catalog_case, qn_embedding)'
+  blocks_steps: *id003
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
@@ -102359,7 +102392,7 @@ entries:
       fails, along with another in the same conditions with the R preprocessing to compare"; earlier result: docs/results.tex
       sec:fg-pair (finding 2026-12-10); question 2 first asked 2026-12-09T16:58 and 2026-12-11T13:17'
     blocks: step 1 waits on question 1, step 3 on question 2
-    blocks_steps: &id003
+    blocks_steps: &id004
     - 1
     - 3
   brief_quotes:
@@ -103179,7 +103212,7 @@ entries:
     along with another in the same conditions with the R preprocessing to compare"; earlier result: docs/results.tex sec:fg-pair
     (finding 2026-12-10); question 2 first asked 2026-12-09T16:58 and 2026-12-11T13:17'
   blocks: step 1 waits on question 1, step 3 on question 2
-  blocks_steps: *id003
+  blocks_steps: *id004
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
@@ -103227,7 +103260,7 @@ entries:
     prior: 'D929: "Do that for now, let''s see how much that is already and if we have time to mention a bit about going up
       to foundation models"; no earlier result'
     blocks: adding the foundation-model slides
-    blocks_steps: &id004
+    blocks_steps: &id005
     - 1
   brief_quotes:
   - text: Do that for now, let's see how much that is already and if we have time to mention a bit about going up to foundation
@@ -103279,4 +103312,4 @@ entries:
   ask_prior: 'D929: "Do that for now, let''s see how much that is already and if we have time to mention a bit about going
     up to foundation models"; no earlier result'
   blocks: adding the foundation-model slides
-  blocks_steps: *id004
+  blocks_steps: *id005
