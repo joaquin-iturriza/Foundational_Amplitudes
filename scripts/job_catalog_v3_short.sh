@@ -1054,7 +1054,7 @@ print(' '.join(([f for f in fs if neg(f)][:1] + [f for f in fs if not neg(f)][:1
     python - "$CAT" "$A" "$AR" "$([ -n "$EVAL_SMOKE" ] && echo smoke || echo "$MODE")" "${P[@]}" <<'PY' || exit 1
 import os, sys, yaml
 cat, axis, ar, mode, files = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5:]
-pfx = {"XV3": "v3_", "XV4": "v4_", "PP": "pp13_", "PP4": ("pp13v4_", "pp13_"), "EE4": "ee4_", "HD4": "hd_", "HD5": "hd_", "DAN": "dc_", "DANID": "v4_"}.get(axis, f"{cat}_")
+pfx = {"XV3": "v3_", "XV4": "v4_", "PP": "pp13_", "PP4": ("pp13v4_", "pp13_"), "EE4": "ee4_", "HD4": "hd_", "HD5": "hd_", "DAN": "dc_", "DANID": "v4_", "DTD": "dc_"}.get(axis, f"{cat}_")
 names = {p["name"] for p in yaml.safe_load(open(ar))["processes"]}
 got = [os.path.basename(f)[:-len(".yaml")] for f in files]
 bad = sorted(n for n in got if n not in names or not n.startswith(pfx))
@@ -1070,7 +1070,9 @@ PY
     # DAN: Daniel's pools differ from catalog_v4's physics by design (massive b, his alpha_s rule, coupling kind, MT);
     # that cross-catalog difference is what the read measures, with DANID as its calibration
     [ "$A" = DAN ] && SM+=(--allow-physics-mismatch "DAN: cross-catalog read of arXiv:2606.23791's held-out pools (plan dan_zeroshot_v4)")
-    [ -n "$XDAN" ] && [ "$A" != DAN ] && SM+=(--allow-physics-mismatch "$A: a parent pretrained on arXiv:2606.23791's catalogue read on catalog_v4's b-free probes (plan catalog_case step 3, D646)")
+    # DTD: the 125 processes both catalogues trained, on Daniel's own test pools (catalog_case step 4's floor)
+    [ "$A" = DTD ] && SM+=(--allow-physics-mismatch "DTD: arXiv:2606.23791's pools of processes both catalogues trained (plan catalog_case step 4)")
+    [ -n "$XDAN" ] && [ "$A" != DAN ] && [ "$A" != DTD ] && SM+=(--allow-physics-mismatch "$A: a parent pretrained on arXiv:2606.23791's catalogue read on catalog_v4's b-free probes (plan catalog_case step 3, D646)")
     python tools/zero_shot_parent.py --parent "$READ_PARENT" --save-dir "$PRED/$A" --split "$SPLIT" ${ZS_EVN:+--eval-subsample "$ZS_EVN"} "${SM[@]}" "${P[@]}" | sed -u "s/^/$A /"
     [ "${PIPESTATUS[0]}" = 0 ] || exit 1
     # H5's sign-changing pools: the sign head's own scoring too (magnitude and wrong-sign share, the signed A/B's metrics)

@@ -45,6 +45,9 @@ GROUPS = [("interp", "Daniel's relabels", None), ("dan_new", "Daniel's new proce
           ("legs", "more legs", ["H2", "H2p5"]), ("loop", "one loop", ["H5", "HD5"]),
           ("hard", "hard regions", ["H7E", "H7c"]), ("newcomb", "new combinations", ["H1"])]
 DAN_SET = "Daniel's held-out"
+FLOORS = ("DT", "DTD")
+# each type against the floor read in its own sampling: Daniel's split (relabels, his new processes) against DTD
+FLOOR_OF = {"interp": "DTD", "dan_new": "DTD"}   # every other group: DT
 NBOOT = 10000
 
 
@@ -77,6 +80,10 @@ def group_probes(reach, twins):
     # seen by both trainings, never by Daniel's alone (that would pull the floor toward his model)
     out["floor"] = sorted(set(danid) | {n for a in axes for n, v in reach[TRAIN["dan"]]["sets"][a].items()
                                          if v == "seen" and reach[TRAIN["v4"]]["sets"][a].get(n) == "seen"})
+    # step 4's floors (design 2026-12-11 13:39): the 125 processes both trainings trained, on our catalog-mixture
+    # pools (DT, the sampling of our axes) and on Daniel's 13 TeV pools (DTD, the sampling of his held-out split)
+    for f in FLOORS:
+        out[f] = [e["name"] for e in yaml.safe_load(open(f"{ROOT}/recipes/catalog_v4_heldout_{f}.yaml"))["processes"]]
     return out
 
 
@@ -155,16 +162,26 @@ def analyse(reads, groups, rng, spreads=None):
             apart = [p for p in pr if p not in same]
             res["groups"][k]["cat_" + emb] = cat_stat(same, m, a, b, S, rng, band(k, spreads))
             res["groups"][k]["cat_" + emb + "_apart"] = cat_stat(apart, m, a, b, S, rng, band(k, spreads))
-    for emb in ("qn", "pid"):   # the convention floor: C where both trainings hold the process
+    for f in FLOORS:   # the floors' per-probe m (for their catalogue scatter)
+        for c in [c for c in CELLS if reads.get(c)]:
+            S = sorted(reads[c])
+            res["per_probe"].setdefault(f, {})[c] = {p: float(10 ** np.mean([np.log10(m[c][s][p]) for s in S]))
+                                                    for p in groups.get(f, []) if all(p in m[c][s] for s in S)}
+    for emb in ("qn", "pid"):   # the convention floors: C where both trainings hold the process
         a, b = "v4_" + emb, "dan_" + emb
         S = sorted(set(reads.get(a, {})) & set(reads.get(b, {})))
-        fl = [p for p in groups.get("floor", []) if S and all(p in m[c][s] for c in (a, b) for s in S)]
-        res.setdefault("floor", {})[emb] = F = cat_stat(fl, m, a, b, S, rng, float(spreads["bar"]))
-        for k, _, _ in GROUPS:   # step 8's rule: a type counts only beyond the floor, widened intervals apart
+        F = {}
+        for f, key in (("floor", "floor"),) + tuple((f, "floor_" + f) for f in FLOORS):   # the 18-probe floor beside
+            fl = [p for p in groups.get(f, []) if S and all(p in m[c][s] for c in (a, b) for s in S)]
+            F[f] = cat_stat(fl, m, a, b, S, rng, float(spreads["bar"]))
+            res.setdefault(key, {})[emb] = F[f]
+        for k, _, _ in GROUPS:   # step 8's rule: a type counts only beyond its floor, widened intervals apart
             g = res["groups"][k].get("cat_" + emb, {})
-            if g.get("n") and F.get("n"):
-                g["beyond_floor"] = bool(g["ci95"][0] - g["band"] > F["ci95"][1] + F["band"])
-                g["C_minus_floor"] = g["C"] - F["C"]
+            for f, sfx in ((FLOOR_OF.get(k, "DT"), ""), ("floor", "_old")):
+                if g.get("n") and F[f].get("n"):
+                    g["floor" + sfx] = f
+                    g["beyond_floor" + sfx] = bool(g["ci95"][0] - g["band"] > F[f]["ci95"][1] + F[f]["band"])
+                    g["C_minus_floor" + sfx] = g["C"] - F[f]["C"]
     return res, recs
 
 
@@ -217,8 +234,10 @@ def draw(per_probe, figs, groups=None):
     order = ["interp"] * bool(per_probe.get("interp", {}).get(ref)) + sorted((k for k, _, _ in GROUPS[1:] if per_probe.get(k, {}).get(ref)),
                                 key=lambda k: np.median(list(per_probe[k][ref].values())))
     lab = NAMES
-    recs = [{"arm": c, "group": g, "y": v} for g, k in enumerate(order) for c in cells
-            for v in per_probe[k].get(c, {}).values()]
+    # every arm on the probes all arms read (2026-12-11: each arm's own set drew 22 one-loop probes against 6)
+    common = {k: [p for p in per_probe[k][ref] if all(p in per_probe[k].get(c, {}) for c in cells)] for k in order}
+    recs = [{"arm": c, "group": g, "y": per_probe[k][c][p]} for g, k in enumerate(order) for c in cells
+            for p in common[k]]
     for k in order:   # the caption's numbers: probes, each arm's median over probes, probes where PDG ids do worse
         pp = per_probe[k]
         both = [p for p in pp[ref] if all(p in pp[c] for c in cells)]
@@ -254,6 +273,17 @@ def draw(per_probe, figs, groups=None):
                "panels": [{"label": lab[k]} for k in ks], "point": {"label": "one process", "color": "blue", "ms": 3, "alpha": 0.6},
                "diag_label": "$y=x$", "xscale": "log", "yscale": "log",
                "xlabel": YL[:-1] + r"_{\rm ours}$", "ylabel": YL[:-1] + r"_{\rm Daniel}$", "legend": "lower right"})
+    # step 4: the floors' processes (trained by both), Daniel's catalogue against ours, one panel per embedding and pools
+    ks = [(f, e) for f in FLOORS for e in ("qn", "pid") if per_probe.get(f, {}).get("v4_" + e) and per_probe[f].get("dan_" + e)]
+    r = [{"panel": i, "x": per_probe[f]["v4_" + e][p], "y": per_probe[f]["dan_" + e][p]} for i, (f, e) in enumerate(ks)
+         for p in per_probe[f]["v4_" + e] if p in per_probe[f]["dan_" + e]]
+    if r:
+        pl = {"DT": "our pools", "DTD": "Daniel's pools", "qn": "quantum numbers", "pid": "PDG ids"}
+        pdraw({"kind": "diag", "out": f"{figs}/floor_scatter", "records": r, "arms": {},
+               "panels": [{"label": f"{pl[f]},\n{pl[e]}"} for f, e in ks],
+               "point": {"label": "one process", "color": "blue", "ms": 3, "alpha": 0.6},
+               "diag_label": "$y=x$", "xscale": "log", "yscale": "log",
+               "xlabel": YL[:-1] + r"_{\rm ours}$", "ylabel": YL[:-1] + r"_{\rm Daniel}$", "legend": "lower right"})
 
 
 def selftest():
@@ -263,6 +293,7 @@ def selftest():
     groups["cls"] = {c: {f"{k}_{i}": "both" for k, _, _ in GROUPS for i in range(20)} for c in TRAIN}
     groups["cls"]["dan"].update({f"hard_{i}": "seen" for i in range(5)})   # 5 hard probes only Daniel's training saw
     groups["floor"] = [f"newcomb_{i}" for i in range(5)]
+    groups["DT"], groups["DTD"] = [f"legs_{i}" for i in range(20)], [f"dan_new_{i}" for i in range(20)]
     reads = {}
     for c in CELLS:
         reads[c] = {}
@@ -289,11 +320,15 @@ def selftest():
     assert all(g[k]["cat_" + e]["verdict"] == "level" for k, _, _ in GROUPS for e in ("qn", "pid") if k != "interp")
     assert all("beyond_floor" in g[k]["cat_qn"] for k, _, _ in GROUPS), "floor rule missing"
     assert not any(g[k]["cat_qn"]["beyond_floor"] for k, _, _ in GROUPS)   # no effect: nothing beyond the floor
+    assert all(g[k]["cat_qn"]["floor"] == ("DTD" if k in ("interp", "dan_new") else "DT") for k, _, _ in GROUPS)
+    assert all("beyond_floor_old" in g[k]["cat_qn"] for k, _, _ in GROUPS), "old floor not beside"
     assert g["hard"]["cat_qn"]["n"] == 15 and g["hard"]["cat_qn_apart"]["n"] == 5, g["hard"]["cat_qn"]["n"]
     # the convention floor holds only probes both trainings saw (review 2026-12-11: Daniel's-only probes leaked in)
     real = group_probes(json.load(open(f"{HERE}/data/embed_reach.json")),
                         json.load(open(f"{ROOT}/analysis/catalog_daniel/heldout_twins.json")))
     assert all(real["cls"][c].get(p, "seen") == "seen" for c in TRAIN for p in real["floor"]), real["floor"]
+    assert len(real["DT"]) == len(real["DTD"]) == 125 and all(p.startswith("v4_") for p in real["DT"]) \
+        and all(p.startswith("dc_") for p in real["DTD"]), (len(real["DT"]), len(real["DTD"]))
     print("selftest ok")
 
 
@@ -327,7 +362,7 @@ def main():
     twins = json.load(open(f"{ROOT}/analysis/catalog_daniel/heldout_twins.json"))
     groups = group_probes(reach, twins)
     res, recs = analyse(reads, groups, np.random.default_rng(42))
-    res["floor_probes"] = groups["floor"]
+    res["floor_probes"] = {f: groups[f] for f in ("floor",) + FLOORS}
     res["seen_apart"] = {c: {k: groups[c][k + "_seen"] for k, _, _ in GROUPS} for c in TRAIN}
     res["reads"] = a.reads
     res["records"] = recs   # what the group figures plot (per_probe: the probe figures), for --redraw at home
@@ -345,14 +380,16 @@ def main():
             r = res["groups"][k].get("cat_" + e, {})
             if r.get("n"):
                 print(f"{lab:24s} Daniel/ours {e:3s} n={r['n']:3d} C={r['C']:+.3f} [{r['ci95'][0]:+.3f},{r['ci95'][1]:+.3f}]"
-                      f" band {r['band']:.3f}: {r['verdict']}; C-C0 {r.get('C_minus_floor', float('nan')):+.3f},"
-                      f" beyond the floor: {r.get('beyond_floor')}")
+                      f" band {r['band']:.3f}: {r['verdict']}; against {r.get('floor')}: C-C0 {r.get('C_minus_floor', float('nan')):+.3f},"
+                      f" beyond: {r.get('beyond_floor')}; 18-probe floor: C-C0 {r.get('C_minus_floor_old', float('nan')):+.3f},"
+                      f" beyond: {r.get('beyond_floor_old')}")
             r = res["groups"][k].get("cat_" + e + "_apart", {})
             if r.get("n"):
                 print(f"{lab:24s}   apart (class differs) {e:3s} n={r['n']:3d} C={r['C']:+.3f}")
-    for e, r in res.get("floor", {}).items():
-        if r.get("n"):
-            print(f"convention floor {e:3s} n={r['n']:3d} C={r['C']:+.3f} [{r['ci95'][0]:+.3f},{r['ci95'][1]:+.3f}]")
+    for key in ("floor",) + tuple("floor_" + f for f in FLOORS):
+        for e, r in res.get(key, {}).items():
+            if r.get("n"):
+                print(f"{key:9s} {e:3s} n={r['n']:3d} C={r['C']:+.3f} [{r['ci95'][0]:+.3f},{r['ci95'][1]:+.3f}]")
 
 
 if __name__ == "__main__":

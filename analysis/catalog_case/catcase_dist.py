@@ -84,7 +84,8 @@ def collect(res, reads):
         dall = np.concatenate([ev[c][1] - ev[c][0] for c in CELLS])
         e_d = np.linspace(dall.min(), dall.max(), 61)   # every event of every arm on the axis, none clipped
         lm = np.log10(amp)
-        e_l = np.linspace(*np.percentile(lm, [0.1, 99.9]), 41)
+        lall = np.concatenate([lm] + [lm + (ev[c][1] - ev[c][0]) / np.log(10) for c in CELLS])
+        e_l = np.linspace(lall.min(), lall.max(), 41)   # truth and every arm's prediction on the axis, none dropped
         e_s = np.linspace(shat.min(), shat.max(), 41)
         rec = {"probe": p, "pdg": pdg[0].tolist(), "n": n, "incoming_check": {"pT_over_E": pt_in, "imbalance_over_E": bal}, "delta": [], "lm2": [], "shat": []}
         for c in CELLS:
@@ -95,6 +96,7 @@ def collect(res, reads):
             pred = amp * np.exp(d)
             rec["lm2"].append({"arm": c, "edges": e_l.tolist(), "truth": np.histogram(lm, e_l)[0].tolist(),
                                "pred": np.histogram(np.log10(pred), e_l)[0].tolist()})
+            assert sum(rec["lm2"][-1]["pred"]) == sum(rec["lm2"][-1]["truth"]) == len(lm), f"{p} {c}: events off the log10|M|^2 axis"
             rec["shat"].append({"arm": c, "edges": e_s.tolist(), "truth": np.histogram(shat, e_s, weights=amp)[0].tolist(),
                                 "pred": np.histogram(shat, e_s, weights=pred)[0].tolist()})
         out[k] = rec
