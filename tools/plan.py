@@ -1854,7 +1854,7 @@ def waited_runs_ended(text):
                                                     "NODE_FAIL") for v in got.values())
 
 
-WAIT_TOKEN_RE = re.compile(r"%s|\b[DE]\d+\b|\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b|\ba[0-9a-f]{16}\b|\bdetach(?:ed)?\s+\w|\bsteps?\s+\d+|\b20\d\d-\d\d-\d\d\b"
+WAIT_TOKEN_RE = re.compile(r"%s|\b[DE]\d+\b|\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b|\ba[0-9a-f]{16}\b|\bdetach(?:ed)?\s+\w|\bsteps?\s+\d+|\b20\d\d-\d\d-\d\d(?:\b|T\d)"
                            % RUN_ID_RE)
 
 

@@ -36,7 +36,8 @@ def test_free_text_refused(tmp_path, on):
     assert "names nothing a tool can read" in str(x.value)
 
 
-@pytest.mark.parametrize("on", ["FA-ccin2p3-12cb7292", "on or after 2026-12-15"])
+@pytest.mark.parametrize("on", ["FA-ccin2p3-12cb7292", "on or after 2026-12-15",
+                                "2026-12-13T20:10: the supervisor's next pass sorts the CPU job's end"])  # a datetime
 def test_checkable_passes(tmp_path, on):
     plan = load(tmp_path); put(tmp_path, {"id": "other", "status": "running"})
     wait(plan, 1, on)
