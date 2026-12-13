@@ -91460,6 +91460,14 @@ entries:
       [0.92,0.98] (0.90), HD4+HD5 0.79 [0.71,0.86] (0.70), H3 1.16 [1.09,1.22] (1.17). Same direction as MSE on every panel,
       smaller margins on pp/held; one seed each. Outcome branch: they differ -> restated beside fig:pidqn; QN-vs-pID verdict
       still rests on catalog_case''s seeded cells.'
+  - at: '2026-12-13T17:42:10+00:00'
+    text: 'Read tool analysis/qn_embedding/ablation_read.py @d7043145d (repo review finding 6 fixed; re-check sent to the
+      same reviewer). Self-check on the two control reads (CPU job ccj_cbf043f14cb7, out/ablation_selfcheck.json): each arm
+      pointed at its own control reads D = 0 exactly, LEVEL, on all 9 groups (n: relabels 49, Daniel''s new 25, more legs
+      168, one loop 22, hard regions 60, new combinations 44, H3 95, training pp 1011, training e+e- 130); the pID-against-QN
+      control comparison reproduces interp_read.json''s v4_D exactly (relabels +0.220 [0.013,0.343], Daniel''s new +0.083,
+      more legs +0.013, one loop -0.011, hard regions -0.018, new combinations +0.031); new beside it: H3 +0.091 [0.026,0.143]
+      (band 0.090, LEVEL), training pp -0.009 [-0.013,-0.004], training e+e- -0.014 [-0.028,-0.001] (band 0.048, LEVEL).'
   designs:
   - at: '2026-11-28T19:49:24+00:00'
     question: Does each encoding entry earn its place (D630) and, with the redundant ones removed, does the quantum-number
