@@ -38,7 +38,9 @@ verify() {
 # after a site sync (projects.toml post_sync): rebuild check_site_data's cached plan in the background, so the next
 # `site pick` verify reads it warm (a cold plan took over 120 s on Jean Zay's login node, against pick's 180 s)
 if [ "${1:-}" = "--warm" ]; then
-  nohup env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python "$PROJECT_DIR/tools/check_site_data.py" --warm \
+  # the log's last line is how long the plan took (a cold verify takes that plus the live checks)
+  nohup env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 bash -c \
+    't=$(date +%s); python "$0/tools/check_site_data.py" --warm; echo "warm took $(( $(date +%s) - t )) s"' "$PROJECT_DIR" \
     >"$PROJECT_DIR/.check_site_data_cache.json.warm.log" 2>&1 </dev/null &
   echo "warming the verify plan (pid $!)"; exit 0
 fi
