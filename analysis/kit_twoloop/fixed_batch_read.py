@@ -87,7 +87,7 @@ def summary(rows, arm):
 
 
 WHO = {"F": "$B_2$", "M": "MSE checkpoint"}   # the changed arm, as the legend names it
-AXIS = {"F": ("searched batch", r"batch $B_2$ (second smallest)"),
+AXIS = {"F": (r"batch $B^*$", r"batch $B_2$ (second smallest)"),
         "M": ("checkpoint on NLL", r"checkpoint on MSE of $\mu$")}   # (x: the kept trial as run, y: the changed arm)
 PANEL = {"two_loop": "two loop", "one_loop": "one loop"}
 
@@ -112,11 +112,49 @@ def figure(study, key, arm, rows):
             "legend_pt": "min", "xscale": "log", "yscale": "log",
             "xlabel": lab + "\n" + AXIS[arm][0], "ylabel": AXIS[arm][1] + "\n" + lab}
     os.makedirs(FIG, exist_ok=True)
+    if study == "two_loop":   # one-loop captions carry their study list, written with the read (one_loop_F_*.caption.txt)
+        s.write_caption(spec["out"], caption2(key, arm, rows))
     path = spec["out"] + ".spec.json"
     json.dump(spec, open(path, "w"), indent=0)
     import subprocess
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), path], check=True)
     return spec["out"] + ".png"
+
+
+ARM2 = {"scr": "from scratch", "scrU2": "from scratch on V2/B - U2 (U2 added back for scoring)",
+        "ftT": "fine-tuned from the tree parent", "ftTL": "fine-tuned from the tree + 1-loop parent",
+        "ftTLL": "fine-tuned from the tree + 1- + 2-loop parent"}
+PLAIN2 = {"uugg": "e+e- -> u u~ g g (leading colour)", "ggtt": "g g -> t t~", "qqtt": "q q~ -> t t~", "gghh": "g g -> H H"}
+
+
+def caption2(key, arm, rows):
+    """The caption of a two-loop y = x figure, its counts read off the plotted rows."""
+    n = {v: sum(r[3] == v for r in rows) for v in ("HIGHER", "LOWER", "SAME")}
+    meas = ("the median of |ln(|M|^2_pred/|M|^2_true)|" if key == "med_abs_ln" else "MSE(ln|M|^2)")
+    procs = "; ".join(f"{PLAIN2[p]}: " + ", ".join(f"{ARM2[a]} at D_train = " + "/".join(str(D) for D in sorted(
+        {c[2] for c, *_ in rows if c[0] == p and c[1] == a})) for a in ARM2 if any(c[0] == p and c[1] == a for c, *_ in rows))
+        for p in PLAIN2 if any(c[0] == p for c, *_ in rows))
+    if arm == "F":
+        what = ("at the second-smallest offered batch B2 (y axis) against the same at the batch B* the search picked "
+                "(x axis), one point per two-loop searched cell whose B* differs from B2; learning rate, steps and every "
+                "other setting equal")
+        leg = ("\"B2 worse, beyond seed range\" = all three B2 seeds above all three B* seeds; \"B2 better, beyond "
+               "seed range\" = all three below")
+    else:
+        what = ("with the checkpoint picked on the validation MSE of mu, the network's predicted mean (y axis), against "
+                "the same run's setup with the checkpoint picked on the validation NLL, the default (x axis), one point "
+                "per two-loop searched cell; both train on the NLL and fit sigma after the kept checkpoint; batch, "
+                "learning rate, steps and every other setting equal")
+        leg = ("\"MSE checkpoint worse, beyond seed range\" = all three seeds picked on the MSE above all three picked "
+               "on the NLL; \"MSE checkpoint better, beyond seed range\" = all three below")
+    return (f"{meas[0].upper() + meas[1:]} on KIT's bulk test events {what} ({len(rows)} cells: {procs}). "
+            "Each point is the median over seeds 42, 43, 44 (each seed its own training draw; at a target's largest "
+            "D_train the training set is the whole pool for every seed); bars span the smallest to the largest seed on "
+            f"each axis. The dashed line is y = x. Legend: {leg}; \"within seed range\" = the two 3-seed ranges "
+            f"overlap. Counts: worse {n['HIGHER']}, better {n['LOWER']}, within {n['SAME']}; under no effect a cell "
+            f"reads worse (or better) by chance 1 time in 20, so {q95(len(rows))} of {len(rows)} at the 95% level. "
+            "\"two loop\" names the study. Tree parent: pretrained on 22 tree-level datasets; tree + 1-loop parent: "
+            "those and 7 one-loop datasets; tree + 1- + 2-loop parent: those and the other three KIT two-loop sets.")
 
 
 def seedbars(key):
@@ -153,12 +191,32 @@ def seedbars(key):
             "panels": [{"label": lab, "ylabel": s.YLAB[key]} for _, lab in s.PROC], "legend_panel": 2,
             "legend": "upper right", "panel_loc": "lower left"}
     os.makedirs(FIG, exist_ok=True)
+    meas = "Median of |ln(|M|^2_pred/|M|^2_true)|" if key == "med_abs_ln" else "MSE(ln|M|^2)"
+    shown = ", ".join(st["label"].replace("\n", " ") for a, st in s.ARMS.items() if a not in s.HIDDEN)
+    s.write_caption(spec["out"], (
+        f"{meas} on KIT's bulk test events against the training-set size D_train, one panel per two-loop target "
+        "(e+e- -> u u~ g g at leading colour, g g -> t t~, q q~ -> t t~, g g -> H H). Filled markers, solid lines: "
+        "each cell's searched kept trial rerun at seeds 42, 43, 44, each seed drawing its own D_train training events "
+        "from the pool (at a target's largest D_train the pool is the training set, the same for every seed); "
+        "\"open, dotted: one training set for all seeds (earlier runs)\" = the earlier runs of the same trials, "
+        "where every seed trained on the same first D_train events. Marker = median of the three seeds, bar = "
+        f"smallest to largest seed. Arms ({shown}): \"from scratch\" = trained on the target's two-loop events only; "
+        "\"fine-tuned, tree parent\" = fine-tuned from a model pretrained on 22 tree-level datasets; \"fine-tuned, "
+        "tree + 1- + 2-loop parent\" = fine-tuned from a model pretrained on those, 7 one-loop datasets and the other "
+        "three KIT two-loop sets. Each run is scored at its best checkpoint by val_loss_no_reg after the sigma fit."))
     path = spec["out"] + ".spec.json"
     json.dump(spec, open(path, "w"), indent=0)
     import subprocess
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), path], check=True)
     for f in facts:
         print("SEEDBAR " + json.dumps({"key": key, **f}))
+    top = {p: max(f["D"] for f in facts if f["proc"] == p) for p in {f["proc"] for f in facts}}
+    for where, sel in (("largest D_train", lambda f: f["D"] == top[f["proc"]]), ("below", lambda f: f["D"] < top[f["proc"]])):
+        g = [f for f in facts if sel(f) and f["old_span"]]   # D911: at the largest D_train every seed has the one training set
+        print("SEEDSPAN " + json.dumps({"key": key, "where": where, "cells": len(g),
+                                        "K_span_median": float(np.median([f["K_span"] for f in g])),
+                                        "old_span_median": float(np.median([f["old_span"] for f in g])),
+                                        "K_wider": sum(f["K_span"] > f["old_span"] for f in g)}))
     return spec["out"] + ".png"
 
 
