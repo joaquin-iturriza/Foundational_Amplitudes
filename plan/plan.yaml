@@ -59669,7 +59669,8 @@ entries:
   - D719
   - D720
   next: null
-  done_when: null
+  done_when: 'grep -q ''label{sec:cc_disk}'' docs/results.tex && grep -q ''claim: dec.jz_archive.files=47955'' docs/results.tex
+    && python3 analysis/storage/cc_disk_freed.py | grep -q ''"files": 47955'''
   notes_ref: sec:cc_disk
   match: cc_disk_*,zz_probe_*
   evidence:
@@ -61337,6 +61338,7 @@ entries:
   - decision: D847
     clause: item jz_archive_store) and confirms the file count drop in the same turn
     none: 'done: Jean Zay archive FA-jeanzay-d97c8a05 COMPLETED 2026-12-06 03:14 (item jz_archive_store), more on 12-06 21:40'
+  checked_before: 896e683e9
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
