@@ -98037,6 +98037,11 @@ entries:
     prior: D770 "Yes, please do that"; no earlier result
     blocks: nothing
     blocks_steps: []
+    answered_at: '2026-12-13T17:26:18+00:00'
+    decision: D857
+    withdrawn_at: '2026-12-13T17:26:18+00:00'
+    withdrawn_why: 'D857 ''Yes'' (12-06 04:06) approved part (3): an agent''s claim of what he received checked against the
+      send record; later than D770'
   - ask: 'Scope: also run the disk watch on Jean Zay, a change to the supervisor settings you hold. The diff adds one line
       to the maintain list of ~/.config/ccorch/projects.toml: "timeout 300 site --timeout 1190 run --recurring --item ''*''
       jeanzay FA -- python scripts/disk_watch.py"'
