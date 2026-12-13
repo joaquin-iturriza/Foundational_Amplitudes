@@ -31858,6 +31858,17 @@ entries:
       resubmitted with drive.py''s quoting as ccj_f6eb3c8c216e; audit of the recipe''s pools as CPU job ccj_0445c41eba29 (python
       tools/audit_pools.py recipes/ho2_TLL_ggtt.yaml); the smoke reruns once the audit passes. Pool file names and sizes stay
       in the site logs (D901/D903).'
+  - at: '2026-12-13T07:36:50+00:00'
+    text: '2026-12-13 (owner af24d02309d9023b5) step 31 DONE: the sweep driver''s pool check on recipes/ho2_TLL_ggtt.yaml
+      printed POOLCHECK True on CC (CPU job ccj_f6eb3c8c216e, code 25754c64c7 with 99f833a2b): the symbolic two-loop sizes
+      resolve on the site through register_recipe_processes. The audit of the recipe''s pools (ccj_0445c41eba29, python tools/audit_pools.py
+      recipes/ho2_TLL_ggtt.yaml): 96 pools, 90 pass, the two-loop pools the smoke had refused as never audited among them;
+      6 fail: the catalog trees dd_dd and ee_uugg (train, val, test), ''card absent'' and ''no backend'' because their standalone
+      is not compiled on CC and AUDIT_BUILD_DIR was unset (scripts/job_audit_pools.sh sets it). A stamp is written only on
+      a pass (tools/audit_pools.py:392), so no earlier stamp was changed. The run.py smoke is not rerun: D925 (''no CPU or
+      GPU test job is held before them'') replaces the site launch-path check; the composition and forward path are covered
+      by tests/test_kit_hardps.py. For kit_twoloop_data: if a ho2 run''s require_audit refuses dd_dd or ee_uugg, scripts/job_audit_pools.sh
+      on the recipe builds their standalones and stamps them.'
   step_waits:
     '30': detach step30_dryrun_sizes2 (dryrun.sh then verify.sh with the D903 size rule)
     '25': step 30 (its dry-run report goes first, main session's order 2026-12-08)
