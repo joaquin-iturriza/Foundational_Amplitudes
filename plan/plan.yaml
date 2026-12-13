@@ -21902,7 +21902,8 @@ entries:
   - D344
   - D845
   next: null
-  done_when: null
+  done_when: grep -q 'label{sec:div-sampling}' docs/results.tex && test -f analysis/divergences/steering_numbers.py && test
+    -f analysis/divergences/adaptive_ir.py
   notes_ref: sec:div-sampling
   match: FA-*sigma_gen*,sigma_gen_*
   evidence:
@@ -22316,6 +22317,7 @@ entries:
   - decision: D845
     clause: sigma_generation
     none: 'scope: the comparison study (its step 3) stopped and not run'
+  checked_before: 95c90f29^
 - id: pretrain_data_saving
   title: 'pretraining saves target data: dataset-size scaling, fine-tuned against scratch, on the current catalog setup'
   question: 'On the current setup (big catalog, every accumulated optimization, the fixed single-fidelity DyHPO), how much
