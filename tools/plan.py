@@ -2029,10 +2029,12 @@ def cmd_leave_check(a):
 
 
 def free_nexts(e):
-    """Next steps with no step_waits entry, or whose wait text names the launch of an owner."""
+    """Next steps with no step_waits entry, or whose wait text names the launch of an owner; a step the open question
+    holds (blocks_steps) waits on the user and is not one."""
     w = e.get("step_waits") or {}
-    return [(k, v) for k, v in nexts(e) if not (w.get(k) or w.get(str(k)))
-            or LAUNCH_WAIT_RE.search(str(w.get(k) or w.get(str(k))))]
+    held = blocked_steps(e)
+    return [(k, v) for k, v in nexts(e) if k not in held and (not (w.get(k) or w.get(str(k)))
+            or LAUNCH_WAIT_RE.search(str(w.get(k) or w.get(str(k)))))]
 
 
 def live_detached(entry, prefix="ack_"):
@@ -4622,7 +4624,7 @@ def cmd_next(a):
     for e in d["entries"]:
         if open_question(e):                     # D534: an unanswered hold is listed on every wake with its age
             print("OPEN %s: %.0f h unanswered, blocks %s: %s%s" % (
-                e["id"], ask_age_h(e), e.get("blocks") or "not recorded", e["ask"][:160],
+                e["id"], ask_age_h(e), e.get("blocks") or ("steps %s" % e["blocks_steps"] if e.get("blocks_steps") else "not recorded"), e["ask"][:160],
                 " | sent with it (his decisions and earlier results): " + e["ask_prior"] if e.get("ask_prior") else ""))
     for e, f in unsent:                          # an answer to him that sits only on the plan
         c = carried_by(f, msgs)
