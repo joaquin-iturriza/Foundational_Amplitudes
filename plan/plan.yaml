@@ -16602,7 +16602,8 @@ entries:
       the cold read a1515552db10fd724 handed back 2026-12-04T15:15'
     '39': '2026-12-14: re-check whether the owed_triage list (scratchpad owed_triage.tsv, 25 items set aside 2026-12-04) was
       sent; the agent named before, a55411519380bbcc7, was a send_check fix, not this list'
-    '40': FA-ccin2p3-c6f9a513
+    '40': '2026-12-13T20:10: the supervisor''s next pass (reloads on the 19:14 code) sorts the end of the CPU job of Slurm
+      66929192 (ended COMPLETED 19:31) into RUN_DONE; the event also resumes this owner'
   owner:
     agent: a4e3ceb60799a7d8f
     state: working
@@ -18352,7 +18353,7 @@ entries:
     '37': '2026-12-04T14:25:13+00:00'
     '38': '2026-12-13T18:29:48+00:00'
     '39': '2026-12-13T18:30:47+00:00'
-    '40': '2026-12-13T18:28:30+00:00'
+    '40': '2026-12-13T18:33:58+00:00'
     '11': '2026-12-13T18:29:05+00:00'
     '12': '2026-12-13T18:29:15+00:00'
     '30': '2026-12-13T18:29:22+00:00'
