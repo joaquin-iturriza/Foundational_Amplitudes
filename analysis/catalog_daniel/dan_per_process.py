@@ -59,6 +59,12 @@ def mse(z, key="q"):
             for k in z if k.endswith("__t") and k[:-3] + "__" + key in z}
 
 
+def medabs(z, key="q"):
+    """{process: median over events of |log(|M|^2_pred/|M|^2_true)| = |q - t|}, the house metric beside the MSE"""
+    return {k[:-3]: float(np.median(np.abs(z[k[:-3] + "__" + key].astype(float) - z[k].astype(float))))
+            for k in z if k.endswith("__t") and k[:-3] + "__" + key in z}
+
+
 def boot_median_log_ratio(a, b, n=2000, seed=0):
     """median over processes of log10(a/b) and its process-bootstrap 16/84% quantiles"""
     r = np.log10(np.asarray(a) / np.asarray(b))
@@ -100,7 +106,8 @@ def main():
         names = sorted((n for n in draft[g] if keep(n)), key=order)
         x = np.arange(1, len(names) + 1)
         rec = {"processes": names, "with_b": [n for n in names if has_b(n)], "mse": {}, "median": {},
-               "median_affine": {}, "unscored": {}, "new_over_arm_log10": {}}
+               "median_affine": {}, "unscored": {}, "new_over_arm_log10": {},
+               "median_medabs": {}}   # per arm with events (not Suprio's: per-process MSE only), median over processes
         for k, (a, m, mk, c) in zip(KEYS, arms):
             y = np.array([m.get(n, np.nan) for n in names])
             rec["mse"][a] = [None if not np.isfinite(v) else v for v in y]
@@ -109,6 +116,10 @@ def main():
             if a in aff:
                 ya = np.array([aff[a].get(n, np.nan) for n in names])
                 rec["median_affine"][a] = float(np.median(ya[np.isfinite(ya)])) if np.isfinite(ya).any() else None
+            if a in packs:
+                ma = medabs(packs[a])
+                v = [ma[n] for n in names if n in ma and np.isfinite(ma[n])]
+                rec["median_medabs"][a] = float(np.median(v)) if v else None
             if a != NEW:
                 for sub, sel in (("all", lambda n: True), ("no_b", lambda n: not has_b(n)), ("b", has_b)):
                     ns = [n for n in names if sel(n) and n in m and n in new]
@@ -124,6 +135,7 @@ def main():
         print(f"{g} ({len(names)}, {len(rec['with_b'])} with a b): median " +
               ", ".join(f"{a} {v:.3g}" for a, v in rec["median"].items()) +
               "; after the best affine map " + ", ".join(f"{a} {v:.3g}" for a, v in rec["median_affine"].items() if v) +
+              "; median of med|log(pred/true)| " + ", ".join(f"{a} {v:.3g}" for a, v in rec["median_medabs"].items() if v) +
               "; unscored " + str({a: v for a, v in rec["unscored"].items() if v}))
         for a, v in rec["new_over_arm_log10"].items():
             print(f"   log10(new / {a}): " + ", ".join(f"{s} {r[0]:+.2f} [{r[1]:+.2f}, {r[2]:+.2f}] n={r[3]}"
