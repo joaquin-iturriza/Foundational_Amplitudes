@@ -389,22 +389,26 @@ def _tail_records(path, nbytes=4 << 20):
 
 # D857 (3), 2026-12-06: a claim to Joaquin of which figures he has, checked against the send record
 _CLAIM_PNG = re.compile(r"[\w.\-]+\.png\b")
+_AGAIN = r"(?!\s+(?:again|this time|now)\b)"              # "not sent again": it was sent before
 _CLAIM_NEG = re.compile(r"\b(?:not(?: yet)?(?: been)? sent|never(?: been)? sent|unsent|(?:hasn't|has not|wasn't|was not|isn't|"
-                        r"haven't|have not|weren't|were not)(?: yet)?(?: been)? sent|not sent yet)\b", re.I)
-_CLAIM_POS = re.compile(r"\b(?:already sent|(?:was|were) sent|sent (?:to you|earlier|yesterday|last night|this morning|today)|"
-                        r"you (?:already )?(?:have|got|received|were sent)|already have)\b", re.I)
+                        r"haven't|have not|weren't|were not)(?: yet)?(?: been)? sent)" + _AGAIN + r"\b", re.I)
+# only words about what he received: a bare "you have" or "was sent" says nothing of it (repo-reviewer 2026-12-13)
+_CLAIM_POS = re.compile(r"\b(?:already sent|sent (?:to you|earlier|yesterday|last night|this morning|today)|already have|"
+                        r"you were sent|you received)\b", re.I)
 
 
-def _sent_ever(name, transcripts):
+def _sent_ever(name, transcripts, budget=20):
     """True when a SendUserFile call in a main-session transcript sent a file of this name (sends before .sent_figs began,
-    2026-11-24 23:29)."""
+    2026-11-24 23:29). Every line naming the file is read, not the first (a Read of the figure comes before its send);
+    a read that fails or outlasts `budget` seconds is no certain fact: True, no refusal."""
+    import shlex
     for t in transcripts:
+        cmd = "grep -F -e %s %s | grep -m 1 -F SendUserFile" % (shlex.quote("/" + name + '"'), shlex.quote(t))
         try:
-            r = subprocess.run(["grep", "-F", "-m", "1", "-e", "/" + name + '"', t], capture_output=True, text=True,
-                               timeout=60)
+            r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=budget)
         except (OSError, subprocess.TimeoutExpired):
-            return True                               # cannot read: no certain fact, no refusal
-        if any("SendUserFile" in l for l in r.stdout.splitlines()):
+            return True
+        if r.stdout.strip():
             return True
     return False
 
@@ -429,21 +433,23 @@ def sent_claims(inp, records=None, state=SENT_STATE, transcripts=None):
             if isinstance(b, dict) and b.get("type") == "tool_use" and "SendUserFile" in (b.get("name") or ""):
                 now |= {os.path.basename(f) for f in (b.get("input") or {}).get("files") or []}
     claims = []
-    for line in "\n".join(texts).splitlines():
+    for line in re.split(r"[\n;]|(?<=[.!?])\s+", "\n".join(texts)):    # a clause's claim covers its own .png names only
         neg, pos = bool(_CLAIM_NEG.search(line)), bool(_CLAIM_POS.search(line))
         if neg != pos:
             claims += [(n, neg, line.strip()) for n in _CLAIM_PNG.findall(line)]
     if not claims:
         return [], []
     from urllib.parse import unquote
-    rec, names = {}, set()                            # name -> (sha1, full path) of its latest send; every name sent
+    rec, names, paths = {}, set(), {}                 # name -> (sha1, full path) of its latest send; every name sent
     try:
         for l in open(state):
             x = l.split()
             if len(x) >= 3 and x[1].lower().endswith(".png"):
                 names.add(x[1])
                 if len(x) < 4 or x[3] != "skip":          # an old 'skip' line: its meaning unread, no certain fact
-                    rec[x[1]] = (x[0], unquote(x[6]) if len(x) > 6 else "")
+                    path = unquote(x[6]) if len(x) > 6 else ""
+                    paths.setdefault(x[1], set()).add(path)
+                    rec[x[1]] = (x[0], path)
     except OSError:
         pass
     if transcripts is None:
@@ -451,7 +457,7 @@ def sent_claims(inp, records=None, state=SENT_STATE, transcripts=None):
         transcripts = glob.glob(os.path.expanduser("~/.claude/projects/*-FA/*.jsonl"))
     bad = []
     for n, neg, line in claims:
-        if neg and n in rec and rec[n][1]:
+        if neg and n in rec and rec[n][1] and len(paths[n]) == 1:     # a name sent from two paths: not certain
             try:
                 same = hashlib.sha1(open(rec[n][1], "rb").read()).hexdigest() == rec[n][0]
             except OSError:

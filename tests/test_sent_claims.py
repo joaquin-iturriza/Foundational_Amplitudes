@@ -72,3 +72,33 @@ def test_agents_and_unclaimed_lines_pass(tmp_path):
     w = world(tmp_path, {})
     assert sc.sent_claims({"agent_id": "a1"}, records=say(LIST_0557), **w) == ([], [])
     assert sc.sent_claims({}, records=say("Joaquin, the new figure is zng_new.png."), **w) == ([], [])
+
+
+def test_reviewer_cases_pass(tmp_path):
+    """The repo-reviewer's 2026-12-13 false refusals: 'not sent again', a bare 'you have' / 'were sent', a .png in
+    another clause, a name sent from two paths."""
+    w = world(tmp_path, {"zng_collab_lnratio_prelim.png": b"x", "a.png": b"x"})
+    for text in ("Joaquin, zng_collab_lnratio_prelim.png is not sent again: unchanged since yesterday.",
+                 "Joaquin, if you have time, look at qn_new_draft.png when it lands.",
+                 "Joaquin, the jobs were sent to CC; they write qn_loss_new.png.",
+                 "Joaquin, a.png was sent earlier; b.png, its follow-up, goes next turn."):
+        assert sc.sent_claims({}, records=say(text), **w) == ([], []), text
+    (tmp_path / "other").mkdir()
+    (tmp_path / "other" / "a.png").write_bytes(b"y")
+    with open(w["state"], "a") as f:
+        f.write("%s a.png 1795562999 - - - %s\n" % ("0" * 40, tmp_path / "other" / "a.png"))
+    (tmp_path / "other" / "a.png").write_bytes(b"x")
+    import hashlib
+    lines = open(w["state"]).read().replace("0" * 40, hashlib.sha1(b"x").hexdigest())
+    open(w["state"], "w").write(lines)
+    assert sc.sent_claims({}, records=say("Joaquin, the new a.png is not sent yet."), **w) == ([], [])
+
+
+def test_read_before_send_in_the_transcript_counts(tmp_path):
+    w = world(tmp_path, {})
+    read = {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read",
+                                                          "input": {"file_path": "/a/figs/d539.png"}}]}}
+    send = {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "SendUserFile",
+                                                          "input": {"files": ["/a/figs/d539.png"]}}]}}
+    (tmp_path / "t.jsonl").write_text(json.dumps(read) + "\n" + json.dumps(send) + "\n")
+    assert sc.sent_claims({}, records=say(D539_2010), **w) == ([], [])
