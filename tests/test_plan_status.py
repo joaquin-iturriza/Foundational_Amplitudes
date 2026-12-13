@@ -95,8 +95,10 @@ def test_supervisor_stalled_event(tmp_path):
 
 def test_timed_wait_is_waiting(tmp_path):
     """agent_redesign's step waits on a day of clean running (names no run), its owner reads as stopped in the scratch
-    world: WAITING, not STALLED; the supervisor and the gate ignore it."""
+    world: WAITING, not STALLED, while the wait is recent (recorded now); the supervisor and the gate ignore it."""
+    import datetime
     env = world(tmp_path)
+    _edit(tmp_path, "agent_redesign", step_waits_at={"12": datetime.datetime.now(datetime.timezone.utc).isoformat()})
     out = subprocess.run([sys.executable, os.path.join(REPO, "tools", "plan.py"), "status"], env=env,
                          capture_output=True, text=True).stdout
     line = next(l for l in out.splitlines() if l.startswith("agent_redesign"))
@@ -182,3 +184,55 @@ def test_open_ask_without_next_steps_is_not_stalled(tmp_path):
                          capture_output=True, text=True).stdout
     line = next(l for l in out.splitlines() if l.startswith("catalog_coverage"))
     assert "WAITING ON YOU" in line and "STALLED" not in line, out
+
+
+def _edit(tmp_path, eid, **kw):
+    p = tmp_path / "plan" / "plan.yaml"
+    d = yaml.safe_load(open(p))
+    next(x for x in d["entries"] if x["id"] == eid).update(kw)
+    yaml.safe_dump(d, open(p, "w"))
+
+
+def _status(env, eid):
+    out = subprocess.run([sys.executable, os.path.join(REPO, "tools", "plan.py"), "status"], env=env,
+                         capture_output=True, text=True).stdout
+    return next(l for l in out.splitlines() if l.startswith(eid))
+
+
+def test_free_text_waits_go_stalled(tmp_path):
+    """2026-12-10..13 replay: kit_twoloop_data's and catalog_case's waits name no run id, no date and no working agent;
+    recorded days ago with nothing of the entry running, they are STALLED, never WAITING."""
+    env = world(tmp_path)
+    old = "2026-12-10T12:00:00+00:00"
+    _edit(tmp_path, "catalog_coverage", next={32: "Step 29 redo."},
+          step_waits={32: "the 825 redo runs of step 32 (scratchpad redo825_*p*.out; step 32's wait)"},
+          step_waits_at={"32": old})
+    _edit(tmp_path, "agent_redesign", step_waits={12: "site pick allots ccin2p3 (sites/setup.sh --verify under 180 s), "
+                                                  "2026-12-14"}, step_waits_at={"12": old})
+    for eid in ("catalog_coverage", "agent_redesign"):
+        line = _status(env, eid)
+        assert "STALLED" in line and "free-text wait, nothing checks it" in line, line
+
+
+def test_live_run_wait_stays_waiting(tmp_path):
+    """A wait naming a live run (of another item) is WAITING, however old."""
+    env = world(tmp_path)
+    c = sqlite3.connect(env["PLAN_RUNS_DB"])
+    c.execute("insert into runs (id, project, site, state, item) values ('FA-ccin2p3-0badc0de', 'FA', 'ccin2p3', "
+              "'RUNNING', 'other')")
+    c.commit()
+    _edit(tmp_path, "catalog_coverage", next={11: "Step eleven."}, step_waits={11: "wait on FA-ccin2p3-0badc0de"},
+          step_waits_at={"11": "2026-12-01T00:00:00+00:00"})
+    line = _status(env, "catalog_coverage")
+    assert " WAITING " in line and "STALLED" not in line, line
+
+
+def test_plan_wait_warns_on_unchecked_wait(tmp_path):
+    env = world(tmp_path)
+    plan = [sys.executable, os.path.join(REPO, "tools", "plan.py")]
+    r = subprocess.run(plan + ["wait", "multi_step", "1", "--on", "step 2's figures, tools/plan.py redrawn"], env=env,
+                       capture_output=True, text=True)
+    assert r.returncode == 0 and "nothing checks it" in r.stdout, r.stdout + r.stderr
+    r = subprocess.run(plan + ["wait", "multi_step", "2", "--on", "FA-ccin2p3-f8d114ce"], env=env,
+                       capture_output=True, text=True)
+    assert r.returncode == 0 and "nothing checks it" not in r.stdout, r.stdout + r.stderr

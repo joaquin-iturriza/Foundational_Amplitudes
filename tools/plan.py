@@ -2915,6 +2915,50 @@ def stale_approval(e, at=None):
     return None
 
 
+FREE_WAIT_H = 6               # a wait nothing checks turns STALLED after this long with nothing of the entry running or working
+AGENT_ID_RE = re.compile(r"\ba[0-9a-f]{16}\b")
+
+
+def agent_working(agent_id, t=None):
+    a = subagent_activity(agent_id)
+    return bool(a and not a[1] and ((t or now()) - a[0]).total_seconds() / 60 <= STEP_MIN)
+
+
+def waited_runs_live(text):
+    """A wait naming a run that is live in the registry (of any item: runs_of reads only the entry's own)."""
+    ids, c = wait_run_ids(text), db()
+    if not ids or c is None:
+        return False
+    return any(live(s_) for s_, in c.execute("SELECT state FROM runs WHERE id IN (%s)" % ",".join("?" * len(ids)), ids))
+
+
+def checked_wait(w, t=None):
+    """A wait something reads: it names a run id, a date (wait_date), or an agent that is working now."""
+    return bool(wait_run_ids(w) or wait_date(w) or any(agent_working(a, t) for a in set(AGENT_ID_RE.findall(str(w)))))
+
+
+def unchecked_waits(e, live_steps=None):
+    """[(step, text)] of the entry's step waits on live steps that nothing checks (checked_wait false)."""
+    keys = {str(k) for k in step_keys(e)} if live_steps is None else live_steps
+    return [(k, str(w)) for k, w in sorted((e.get("step_waits") or {}).items(), key=lambda kv: str(kv[0]))
+            if w and str(k) in keys and not checked_wait(w)]
+
+
+def free_wait_quiet(e, st, o, t=None, hours=FREE_WAIT_H):
+    """True when the entry's last sign of life (a step wait recorded, its owner's last transcript write, a run of it
+    submitted or ended) is over `hours` ago, or unknown."""
+    t = t or now()
+    signs = [parse(x) for x in (e.get("step_waits_at") or {}).values()]
+    a = subagent_activity(o["agent"]) if o else None
+    signs.append(a[0] if a else None)
+    c = db()
+    if c is not None:
+        signs += [parse(x) for x, in c.execute("SELECT max(coalesce(finished, submitted)) FROM runs WHERE project=? AND "
+                                               "item=?", (PROJECT, e["id"]))]
+    signs = [x for x in signs if x]
+    return not signs or (t - max(signs)).total_seconds() > hours * 3600
+
+
 def entry_status(d, st, events=None):
     """[(entry id, 'MOVING'|'WAITING'|'WAITING ON YOU'|'STALLED', text)] for each running or waiting_user entry, in exactly one
     state, from live sources only: the run registry (job states), the owner's transcript, the entry's open ask and the
@@ -2965,7 +3009,13 @@ def entry_status(d, st, events=None):
         if due:
             why.append("steps %s waited until a date that has come" % ", ".join(due))
         timed = [str(w) for _k, w in sorted((e.get("step_waits") or {}).items(), key=lambda kv: str(kv[0]))
-                 if w and not wait_run_ids(w) and not wait_due(w)]
+                 if w and (not wait_run_ids(w) or waited_runs_live(w)) and not wait_due(w)]
+        # 2026-12-13: kit_twoloop_data waited on "the 825 redo runs of step 32 (scratchpad redo825_*.out)" and catalog_case
+        # on "site pick allots ccin2p3 (...)": no run id, no date, no agent, so WAITING forever while nothing ran for days
+        free = unchecked_waits(e, live_steps)
+        if free and not live_detached(eid, prefix="") and free_wait_quiet(e, st, o):
+            why.append("free-text wait, nothing checks it: " + "; ".join("step %s: %s" % (k, w[:120]) for k, w in free))
+            timed = []
         if timed and not evs and not ended and not due:       # a wait that names no run (a day of clean running): not a stall
             out.append((eid, "WAITING", "; ".join(timed)))
             continue
@@ -4426,6 +4476,10 @@ def cmd_wait(a):
     # what the supervisor will read: its RUN_DONE comes when these runs (per batch) have ended
     print("plan: the supervisor reads %d run(s) in it%s" % (len(ids), (": " + " ".join(ids)) if ids else
           " (no run id: no RUN_DONE will come for this wait)"))
+    if not checked_wait(a.on):
+        print("plan: warning: this wait names no run id, no date and no working agent, so nothing checks it: plan status "
+              "reads %s STALLED (free-text wait) after %d h with nothing of the entry running or working"
+              % (a.id, FREE_WAIT_H))
 
 
 def cmd_unwait(a):
