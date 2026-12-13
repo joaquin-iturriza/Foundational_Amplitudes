@@ -148,6 +148,30 @@ def test_case3_routine_with_live_job_wakes(tmp_path):
     assert "--acked-note" in (tmp_path / "args").read_text()       # nothing live: routine again
 
 
+def test_case3_worker_leave_check(tmp_path):
+    """A worker that started work on an entry it does not own (its Bash call names --item) is leave-checked on it when
+    the owner is not working; a wait naming the worker itself is covered (its hand-back is the wake)."""
+    import json
+    env = world(tmp_path)
+    agent = "a1c8639c5f719e9eb"
+    _edit(tmp_path, "catalog_coverage", next={29: "Read the CPU job."}, step_waits={}, step_waits_at={})
+    t = tmp_path / "agent.jsonl"
+    call = {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {
+        "command": "site run --job ccin2p3 FA --item catalog_coverage -- python3 tools/fb_collect.py"}}]}}
+    t.write_text(json.dumps(call) + "\n")
+    inp = {"hook_event_name": "SubagentStop", "agent_id": agent, "agent_transcript_path": str(t)}
+    hook = [sys.executable, os.path.join(ROOT, ".claude", "hooks", "plan_check.py")]
+    r = subprocess.run(hook, input=json.dumps(inp), env=env, capture_output=True, text=True)
+    assert r.returncode == 2 and "catalog_coverage" in r.stderr and "step 29" in r.stderr, r.stderr
+    _edit(tmp_path, "catalog_coverage", step_waits={29: "worker %s's hand-back" % agent})
+    r = subprocess.run(hook, input=json.dumps(inp), env=env, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    t.write_text("")                                           # a worker that started nothing on it passes
+    _edit(tmp_path, "catalog_coverage", step_waits={})
+    r = subprocess.run(hook, input=json.dumps(inp), env=env, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+
+
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))

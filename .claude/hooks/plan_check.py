@@ -532,11 +532,43 @@ def report_once(st, once):
     return new
 
 
+WORK_RE = re.compile(r"--(?:item|entry)[ =]['\"]?([\w-]+)|tools/plan\.py\s+(?:wait|run|target)\s+['\"]?([\w-]+)")
+
+
+def worked_entries(inp):
+    """Entries the stopping agent started work on, read from its own Bash calls: `--item X` / `--entry X` (site submit,
+    site run, detach.py) or `plan wait|run|target X`. 2026-12-13: worker a1c8639c5f719e9eb resubmitted a CPU job of
+    an entry it did not own and stopped with nothing waiting on it; only recorded owners were checked."""
+    t = inp.get("agent_transcript_path")
+    if not t and inp.get("transcript_path") and inp.get("session_id"):
+        t = os.path.join(os.path.dirname(inp["transcript_path"]), inp["session_id"], "subagents",
+                         "agent-%s.jsonl" % inp["agent_id"])
+    out = set()
+    try:
+        lines = open(t, errors="replace") if t else []
+    except OSError:
+        return out
+    for line in lines:
+        if '"tool_use"' not in line:
+            continue
+        try:
+            content = (json.loads(line).get("message") or {}).get("content") or []
+        except ValueError:
+            continue
+        for c in content if isinstance(content, list) else []:
+            if isinstance(c, dict) and c.get("type") == "tool_use" and c.get("name") == "Bash":
+                for a, b in WORK_RE.findall(str((c.get("input") or {}).get("command") or "")):
+                    out.add(a or b)
+    return out - {"*"}
+
+
 def leave_check(inp):
     """SubagentStop (D337): the only check at an agent's stop. An agent that is a running entry's recorded owner ends
     its turn only with every next step of its entry in flight, under `plan wait` (a date wait included) or held by an
     open question, all the uncovered ones named in one refusal (2026-11-09: steps 18, 19 and 21 left uncovered, the
-    main session refused once per step). Any other agent passes: the main session's gate is not applied to agents."""
+    main session refused once per step). Since 2026-12-13 also any other agent that started work on a running entry
+    (worked_entries) whose owner is not working; a wait naming the stopping agent counts as covered for it (its
+    hand-back is that wait's wake). Any other agent passes: the main session's gate is not applied to agents."""
     aid = inp.get("agent_id")
     if not aid:
         return 0
@@ -544,13 +576,20 @@ def leave_check(inp):
         import plan
         d, _st = plan.load()
         bad = []
+        worked = None
         for e in d["entries"]:
-            if e.get("status") == "running" and (e.get("owner") or {}).get("agent") == aid:
-                left = plan.leave_problems(e["id"])
-                if left:
-                    bad.append("%s: steps you leave uncovered; put each in flight, under `plan wait %s <step> --on "
-                               "<run ids | a date YYYY-MM-DD | what it waits on>`, or drop it (plan drop-next): %s" % (
-                                   e["id"], e["id"], "; ".join(left)))
+            if e.get("status") != "running":
+                continue
+            mine = (e.get("owner") or {}).get("agent") == aid
+            if not mine:
+                worked = worked_entries(inp) if worked is None else worked
+                if e["id"] not in worked or plan.owner_state(e) == "working":
+                    continue
+            left = plan.leave_problems(e["id"], me=None if mine else aid)
+            if left:
+                bad.append("%s: steps you leave uncovered; put each in flight, under `plan wait %s <step> --on "
+                           "<run ids | a date YYYY-MM-DD | what it waits on>`, or drop it (plan drop-next): %s" % (
+                               e["id"], e["id"], "; ".join(left)))
     except Exception as ex:
         # fail closed only for an agent that could be an owner (its id in the plan's raw text): a reviewer or worker
         # cannot repair the plan, so it passes (repo-reviewer on 9fa60369)
