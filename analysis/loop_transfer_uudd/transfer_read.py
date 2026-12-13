@@ -59,7 +59,7 @@ YLAB = r"$\mathrm{med}\,|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$"
 DVB = r"$\mathrm{med}\,|V_{\rm pred}-V_{\rm true}|/B$"
 
 REMOTE = r'''
-import base64, glob, io, json, os, sys
+import base64, glob, io, json, os, re, sys
 import numpy as np
 out = {}
 LEAN = False   # batch_collect: each run's measures only (no per-event arrays); args are zz_delta globs @probe
@@ -79,8 +79,9 @@ assert same(_t, _x) and not same(_t * 1.25, _x) and not same(-_t, _x)
 _o = np.full(100, 3.0); _o[0] = 0.5   # row 0: x - O = -0.01, T floored to -0.5, raw 0.0: matched only in T space
 _xo = _x.copy(); _xo[0] = 0.49; _to = _xo * (1 + 1e-6); _to[0] = _o[0] - 0.5
 assert same(_to - _o, _xo - _o) and not same(_to, _xo)
-ARGS = [os.path.basename(x) + "@" + a.split("@")[1] for a in sys.argv[1:]
-        for x in sorted(glob.glob(os.path.join(os.environ["SCRATCH"], "zz_delta", a.split("@")[0])))] if LEAN else sys.argv[1:]
+# a run retried after a node fault keeps its eval in <tag>_r1: the tag without it (the loop's fallback finds the dir)
+ARGS = sorted({re.sub(r"_r1$", "", os.path.basename(x)) + "@" + a.split("@")[1] for a in sys.argv[1:]
+               for x in glob.glob(os.path.join(os.environ["SCRATCH"], "zz_delta", a.split("@")[0]))}) if LEAN else sys.argv[1:]
 for arg in ARGS:
     t, probe = arg.split("@")
     f = os.path.join(os.environ["SCRATCH"], "zz_delta", t, "preds_test.npz")
@@ -253,7 +254,7 @@ def probe_of(sweep):
 
 BATCH_NPZ = os.path.join(HERE, "data", "transfer_read_batch.npz")   # KIT-free one-loop values; gitignored like NPZ
 BATCH_OUT = os.path.join(HERE, "data", "transfer_read_batch.json")
-BATCH_TAG = re.compile(r"^(.+)__(trial_\d+)_rerun(kb|fb|km)(p43)?s(4[234])$")
+BATCH_TAG = re.compile(r"^(.+)__(trial_\d+(?:_r\d+)?)_rerun(kb|fb|km)(p43)?s(4[234])$")
 
 
 def batch_tags():
@@ -275,7 +276,7 @@ def batch_collect():
     the runs batch_tags() expects and the read lacks are listed."""
     from common.readers import site_python
     want = batch_tags()
-    pats = [f"'*_{p}_d*__trial_*_rerun[kf][bm]*s4[234]@{p}'" for p in sorted(set(want.values()))]
+    pats = [f"'*_{p}_d*__trial_*_rerun[kf][bm]*s4[234]{r}@{p}'" for p in sorted(set(want.values())) for r in ("", "_r1")]
     got = site_python(REMOTE.replace("LEAN = False", "LEAN = True"), pats, "LTREAD", timeout=3600,
                       site=os.environ.get("LTR_SITE", "ccin2p3"), job=True, job_timeout=3600)
     recs = []

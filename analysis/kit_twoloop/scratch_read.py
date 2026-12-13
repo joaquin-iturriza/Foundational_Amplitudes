@@ -208,7 +208,7 @@ def batch_cells(key="med_abs_ln", files="*.jsonl"):
     for f in sorted(glob.glob(os.path.join(OUT, files))):
         for ln in open(f):
             d = json.loads(ln.split(" ", 1)[1])
-            m = re.match(r"ho2_(scr|scrU2|ftT|ftTL|ftTLL)_(\w+?)_n(\d+)(_perm)?__trial_\d+_rerun(kb|fb|km)(p43)?s(4[234])$", d["dir"])
+            m = re.match(r"ho2_(scr|scrU2|ftT|ftTL|ftTLL)_(\w+?)_n(\d+)(_perm)?__trial_\d+(?:_r\d+)?_rerun(kb|fb|km)(p43)?s(4[234])(?:_r1)?$", d["dir"])
             if not m or key not in d or m[6]:   # m[6]: from the seed-43 tree parent (D922)
                 continue
             arm, proc, n, perm, tag, p43, seed = m.groups()
