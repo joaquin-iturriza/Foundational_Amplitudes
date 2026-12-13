@@ -41,3 +41,18 @@ def test_sync_ships_committed_head_with_dirty_files(tmp_path, monkeypatch, capsy
     with pytest.raises(SystemExit, match="stop after the push"):
         s.cmd_sync(argparse.Namespace(site="x", project="FA", branch="master", allow_dirty=False, check=False, timeout=5))
     assert pushed and "not shipped" in capsys.readouterr().err
+
+
+def test_ack_handback_owed_figure_is_a_note(monkeypatch, capsys):
+    """agent_redesign 2026-12-13: site ack's owed-figure check is a regex over the hand-back's prose: a note now (the
+    Stop gate's figures_handed_back keeps owing the figure); the ack goes on to its next check (here --note)."""
+    import argparse, sqlite3, pytest
+    s = _site()
+    c = sqlite3.connect(":memory:")
+    c.execute("CREATE TABLE events (id INTEGER, ts TEXT, project TEXT, item TEXT, kind TEXT, msg TEXT)")
+    c.execute("INSERT INTO events VALUES (1, '2026-12-13', 'FA', 'x', 'HANDBACK', 'figure analysis/x/f.png')")
+    monkeypatch.setattr(s, "ldb", lambda: c)
+    monkeypatch.setattr(s, "unsent_figs", lambda proj, msg: ["analysis/x/f.png"])
+    with pytest.raises(SystemExit) as x:
+        s.cmd_ack(argparse.Namespace(events=["E1"], note=None, no_writeup=None, unsent_ok=None))
+    assert "figures not yet sent" not in str(x.value) and "still owed at the Stop" in capsys.readouterr().err
