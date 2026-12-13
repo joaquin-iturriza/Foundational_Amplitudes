@@ -109,7 +109,7 @@ def figure(study, key, arm, rows):
     spec = {"kind": "diag", "out": os.path.join(FIG, f"{study}_{arm}_{key}"), "records": recs,
             "panels": [{"label": PANEL[study]}], "arms": style(arm), "diag_label": None, "legend": "lower right",
             "legend_pt": "min", "xscale": "log", "yscale": "log",
-            "xlabel": lab + ", " + AXIS[arm][0], "ylabel": lab + ", " + AXIS[arm][1]}
+            "xlabel": lab + "\n" + AXIS[arm][0], "ylabel": AXIS[arm][1] + "\n" + lab}
     os.makedirs(FIG, exist_ok=True)
     path = spec["out"] + ".spec.json"
     json.dump(spec, open(path, "w"), indent=0)
