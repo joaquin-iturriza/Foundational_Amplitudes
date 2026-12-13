@@ -1273,10 +1273,10 @@ def stageb(a):
     out = {"n_probes_stage_a": len(per), "n_top10_read": sum(p in top10 for p in per)}
     for fmax in (2, 5, 10):
         probes, cands = stageb_need(per, top10, fmax)
-        pev = sum((fac - 1) * d["probes"][p]["n_events"] for p, fac in probes.items())
+        pev = sum(max(fac - 1, 0) * d["probes"][p]["n_events"] for p, fac in probes.items())
         out[f"fmax{fmax}"] = {"n_probes": len(probes), "n_candidates": len(cands),
                               "probe_extra_events": float(pev),
-                              "candidate_extra_events": float(sum((fac - 1) * 1e4 for fac in cands.values())),
+                              "candidate_extra_events": float(sum(max(fac - 1, 0) * 1e4 for fac in cands.values())),
                               "by_prefix": {k: sum(p.split("_")[0] == k for p in probes) for k in ("v4", "dc", "hd")}}
     print(json.dumps(out))
 
