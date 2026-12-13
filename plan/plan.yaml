@@ -21983,8 +21983,8 @@ entries:
     state: stopped
     since: '2026-11-10T01:09:45+00:00'
     state_at: '2026-11-29T03:56:26.618000+00:00'
-    context: 292371
-    context_at: '2026-12-13T16:55:09+00:00'
+    context: 300312
+    context_at: '2026-12-13T16:57:00+00:00'
   findings:
   - at: '2026-11-09T23:36:11+00:00'
     text: 'Inventory (2026-11-10, owner a74fb932): origin/l2-gen = 79 commits over trunk (67 of them origin/heterosc''s, 2026-07-11..07-18,
