@@ -46258,24 +46258,27 @@ entries:
         --split)")
       at: '2026-12-13T17:04:25+00:00'
       by: aedbe71b204f0be5f
-    - text: Per process MSE of log|M|^2 of q against t; process-bootstrap 68% interval (2000 resamples, seed 0, 16/84% quantiles)
-        of the median per-process log10 ratio
-      src: analysis/catalog_daniel/dan_per_process.py:56-72
+    - text: Per process MSE of log|M|^2 of q against t, and median over events of |q - t|; process-bootstrap 68% interval
+        (2000 resamples, seed 0, 16/84% quantiles) of the median per-process log10 ratio
+      src: analysis/catalog_daniel/dan_per_process.py:56-76
       cited: 'def mse(z, key="q"): """{process: MSE of log|M|^2 of prediction `key`}; non-finite kept (listed, never dropped)"""
         return {k[:-3]: float(np.mean((z[k[:-3] + "__" + key].astype(float) - z[k].astype(float)) ** 2)) for k in z if k.endswith("__t")
-        and k[:-3] + "__" + key in z}   def boot_median_log_ratio(a, b, n=2000, seed=0): """median over processes of log10(a/b)
-        and its process-bootstrap 16/84% quantiles""" r = np.log10(np.asarray(a) / np.asarray(b)) r = r[np.isfinite(r)] if
-        not len(r): return None rng = np.random.default_rng(seed) bs = np.median(r[rng.integers(0, len(r), (n, len(r)))],
-        axis=1) return [float(np.median(r)), float(np.quantile(bs, 0.16)), float(np.quantile(bs, 0.84)), len(r)]  '
-      at: '2026-12-13T17:07:46+00:00'
+        and k[:-3] + "__" + key in z}   def medabs(z, key="q"): """{process: median over events of |log(|M|^2_pred/|M|^2_true)|
+        = |q - t|}, the house metric beside the MSE""" return {k[:-3]: float(np.median(np.abs(z[k[:-3] + "__" + key].astype(float)
+        - z[k].astype(float)))) for k in z if k.endswith("__t") and k[:-3] + "__" + key in z}   def boot_median_log_ratio(a,
+        b, n=2000, seed=0): """median over processes of log10(a/b) and its process-bootstrap 16/84% quantiles""" r = np.log10(np.asarray(a)
+        / np.asarray(b)) r = r[np.isfinite(r)] if not len(r): return None rng = np.random.default_rng(seed) bs = np.median(r[rng.integers(0,
+        len(r), (n, len(r)))], axis=1) return [float(np.median(r)), float(np.quantile(bs, 0.16)), float(np.quantile(bs, 0.84)),
+        len(r)]'
+      at: '2026-12-13T17:11:01+00:00'
       by: aedbe71b204f0be5f
     - text: 'Sets: relabels = Daniel''s interp processes not identical to a catalog_v4 training entry; truly held out = Daniel''s
         extrap processes with no relabel in catalog_v4''s training; has a b = an external b or b~'
-      src: analysis/catalog_daniel/dan_per_process.py:93-95
+      src: analysis/catalog_daniel/dan_per_process.py:99-101
       cited: 'has_b = lambda n: any(t in ("b", "b~") for t in ov[n]["process"].replace(">", " ").split()) sets = [("interp",
         "relabels", lambda n: not ov[n]["identical"], lambda n: draft["interp"][n][0]), ("extrap", "truly held out", lambda
         n: not ov[n]["relabel"], lambda n: (has_b(n), draft["extrap"][n][0]))]'
-      at: '2026-12-13T17:07:56+00:00'
+      at: '2026-12-13T17:11:23+00:00'
       by: aedbe71b204f0be5f
     - text: 'Comparison arms: Suprio''s particle-ID embedding (draft figure''s numbers), hp58 per-process standardization,
         catalog_norm_B shared standardization, catalog_short_DlessInOrd_sigstage dimensionless + coupling orders, all on the
