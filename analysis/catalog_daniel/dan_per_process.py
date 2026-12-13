@@ -158,6 +158,16 @@ def main():
     if full:
         json.dump(out, open(os.path.join(D, "dan_per_process.json"), "w"), indent=1)
     ps.save(fig, os.path.join(HERE, "figs", "dan_per_process" if full else "dan_per_process_" + "_vs_".join(shown)))
+    # the claims summary (tools/verify_claims.py reads the last JSON line), arms by their --arms names
+    short = dict(zip((a[0] for a in arms), KEYS))
+    print(json.dumps({"sets": {g: {"n": len(r["processes"]), "n_b": len(r["with_b"]),
+                                   "median": {short[a]: v for a, v in r["median"].items()},
+                                   "affine": {short[a]: v for a, v in r["median_affine"].items()},
+                                   "medabs": {short[a]: v for a, v in r["median_medabs"].items()},
+                                   "ratio": {short[a]: {s: dict(zip(("med", "lo", "hi", "n"), x)) for s, x in v.items() if x}
+                                             for a, v in r["new_over_arm_log10"].items()}}
+                               for g, r in out["sets"].items()},
+                      "cal": cal}))
 
 
 if __name__ == "__main__":
