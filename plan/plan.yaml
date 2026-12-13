@@ -93863,6 +93863,7 @@ entries:
         fine_tune.target_stats: own fine_tune.offshell_stats: parent'
       at: '2026-12-13T17:36:15+00:00'
       by: a5200939b455fdd76
+      checked_at: '2026-12-13T17:37:48+00:00'
     - text: 'Fine-tune arm: base_config and fine_tune.pretrained_path = runs/data_saving/dsave_parent_treesin_r4 (t t~ one
         loop), target_stats own, offshell_stats parent, data.target_over_born true; searched batchsize int_log [128,3162],
         fine_tune.lr_scale (edge wave [0.0632,31.6]) on fixed training.lr 0.007817, layer_decay, muon_wd, reg, warmup, eta_min,
@@ -93884,6 +93885,8 @@ entries:
         type: float_uniform low: 0.9 high: 0.999'
       at: '2026-12-13T17:36:15+00:00'
       by: a5200939b455fdd76
+      checked_at: '2026-12-13T17:37:48+00:00'
+      wrong: pretrained_path is the parent's models/model_run0_best.pt, not the run dir
     - text: 'Fine-tune lr: with layer_decay != 1 the param groups are build_ft_param_groups(base_lr=training.lr, lr_scale,
         layer_decay); without, lr = training.lr x lr_scale'
       src: base_experiment.py:718-733
@@ -93895,12 +93898,14 @@ entries:
         "lr": lr}]'
       at: '2026-12-13T17:36:15+00:00'
       by: a5200939b455fdd76
+      checked_at: '2026-12-13T17:37:48+00:00'
     - text: 'Batch is capped at n_train/2: training.batchsize = min(batchsize, n_train/2), so D_train=3162 runs at most batch
         1581'
       src: experiment.py:4064
       cited: self.cfg.training.batchsize = int(min(self.cfg.training.batchsize, n_train / 2))
       at: '2026-12-13T17:36:15+00:00'
       by: a5200939b455fdd76
+      checked_at: '2026-12-13T17:37:48+00:00'
     - text: 'A trial''s run (trial_1641''s config.yaml, copied from CC): MuonAdamW, CosineAnnealingLR, 8500 iterations, loss
         HETEROSC, heterosc_select mu_mse, es_load_best_model true, sigma stage 250 steps'
       src: /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/trial_1641_config.yaml:82-170
@@ -93923,6 +93928,7 @@ entries:
         is_dyhpo_run: true increment_steps: 8500 muon_weight_decay: 0.1313576 heterosc_sigma_stage_steps: 250'
       at: '2026-12-13T17:36:15+00:00'
       by: a5200939b455fdd76
+      checked_at: '2026-12-13T17:37:48+00:00'
     - text: Checkpoint selection under HETEROSC mu_mse compares the validation mu MSE (the search objective val_loss_no_reg
         recorded per trial)
       src: base_experiment.py:1122-1128
@@ -93933,6 +93939,8 @@ entries:
         if v0 is not None:'
       at: '2026-12-13T17:36:15+00:00'
       by: a5200939b455fdd76
+      checked_at: '2026-12-13T17:37:48+00:00'
+      wrong: cited lines are the resume_seed_best path; the recorded selection is in experiment.py:6097-6099
     - text: 'Reported model and predictions: the sigma stage (run.py sigma_stage_cfg) warm-starts from the best checkpoint
         with trunk and mu frozen and writes <run>/sigma_stage/preds_{val,test}.npz, read by analysis/ft_edge/reread.py'
       src: run.py:15-30
@@ -93947,6 +93955,8 @@ entries:
         ''signedlog:<s>'' once a training pool is'
       at: '2026-12-13T17:36:15+00:00'
       by: a5200939b455fdd76
+      checked_at: '2026-12-13T17:37:48+00:00'
+      wrong: preds files are named in reread.py:3-4, not run.py
     - text: 'Test metric: reread.py joins the predictions to the frozen pool rows and readout.py reads median |ln(pred/true)|
         on all test events and per region (10% largest true |M|^2, 50% smallest, 10% smallest y_min, rest)'
       src: analysis/ft_edge/reread.py:1-12
@@ -93962,6 +93972,10 @@ entries:
         [<set> ...]   (CC''s runs of the sets)'
       at: '2026-12-13T17:36:15+00:00'
       by: a5200939b455fdd76
+      checked_at: '2026-12-13T17:37:48+00:00'
+      wrong: median and regions are in readout.py:5-9,82-92
+    checked_by: af71385debac9f8ab
+    checked_at: '2026-12-13T17:37:48+00:00'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
