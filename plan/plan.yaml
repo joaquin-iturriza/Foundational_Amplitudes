@@ -16608,9 +16608,9 @@ entries:
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
   owner:
     agent: a2713db63127cdd87
-    state: working
+    state: stopped
     since: '2026-12-13T20:49:04+00:00'
-    state_at: '2026-12-13T20:49:04+00:00'
+    state_at: '2026-12-13T21:05:11.594000+00:00'
     context: 117168
     context_at: '2026-12-13T21:05:32+00:00'
   designs:
@@ -87025,9 +87025,9 @@ entries:
     decision: D927
   owner:
     agent: a299f1cf4cd1d6179
-    state: working
+    state: stopped
     since: '2026-12-13T15:53:30+00:00'
-    state_at: '2026-12-13T20:51:44.855000+00:00'
+    state_at: '2026-12-13T21:00:00.881000+00:00'
     context: 244377
     context_at: '2026-12-13T21:05:40+00:00'
   findings:
