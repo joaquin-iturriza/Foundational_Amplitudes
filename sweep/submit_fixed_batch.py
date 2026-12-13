@@ -163,8 +163,8 @@ def cells():
         kept = min(o, key=lambda t: t["val_loss"])
         assert int(float(kept["hp"]["training.batchsize"])) == r["best_batch"], (r["sweep"], kept["hp"])
         sd = sorted(seeds[(r["sweep"], kept["hp_idx"])] | {("", 42)})
-        if study(r["sweep"]) == "one-loop" and sd == [("", 42)]:
-            sd = [("", 42), ("", 43), ("", 44)]   # D914 'Yes, add those extra seeds.': one-seed one-loop cells to 3
+        if study(r["sweep"]) == "one-loop":   # D914 'Yes, add those extra seeds.': every one-loop cell to seeds 42-44
+            sd = sorted(set(sd) | {("", 43), ("", 44)})   # (a two-seed cell, 42 and 43, lacked 44 before 2026-12-13)
         out.append({"sweep": r["sweep"], "study": study(r["sweep"]), "B2": B2, "rerun": r["best_batch"] != B2,
                     "trial": f"runs/{r['sweep']}/trial_{kept['hp_idx']:04d}", "site": kept["site"], "seeds": sd,
                     "h_kept": v100_hours(tv[r["sweep"]], ta[r["sweep"]], ratio, r["best_batch"]),
