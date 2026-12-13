@@ -16597,12 +16597,10 @@ entries:
     '38': a1515552db10fd724
     '39': a55411519380bbcc7
   owner:
-    agent: adb83e7412643ed9d
-    state: stopped
-    since: '2026-12-04T13:57:37+00:00'
-    state_at: '2026-12-04T14:50:24.550000+00:00'
-    context: 224321
-    context_at: '2026-12-04T14:53:01+00:00'
+    agent: a634af4e124d73715
+    state: working
+    since: '2026-12-13T16:49:11+00:00'
+    state_at: '2026-12-13T16:49:11+00:00'
   designs:
   - at: '2026-10-30T19:52:22+00:00'
     question: 'Can lxplus''s HTCondor GPU nodes run FA jobs: does the env activate, the GPU show, the xformers attention kernel
