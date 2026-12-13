@@ -46258,9 +46258,8 @@ entries:
         --split)")
       at: '2026-12-13T17:04:25+00:00'
       by: aedbe71b204f0be5f
-    - text: 'Metric of the figure: per process MSE of log|M|^2 of q against t; per set the median over processes; median after
-        the affine map from q_aff; process-bootstrap 68% interval (2000 resamples, seed 0) of the median per-process log10
-        ratio of catalog_v4 over each other arm, split by whether the process has an external b'
+    - text: Per process MSE of log|M|^2 of q against t; process-bootstrap 68% interval (2000 resamples, seed 0, 16/84% quantiles)
+        of the median per-process log10 ratio
       src: analysis/catalog_daniel/dan_per_process.py:56-72
       cited: 'def mse(z, key="q"): """{process: MSE of log|M|^2 of prediction `key`}; non-finite kept (listed, never dropped)"""
         return {k[:-3]: float(np.mean((z[k[:-3] + "__" + key].astype(float) - z[k].astype(float)) ** 2)) for k in z if k.endswith("__t")
@@ -46268,7 +46267,7 @@ entries:
         and its process-bootstrap 16/84% quantiles""" r = np.log10(np.asarray(a) / np.asarray(b)) r = r[np.isfinite(r)] if
         not len(r): return None rng = np.random.default_rng(seed) bs = np.median(r[rng.integers(0, len(r), (n, len(r)))],
         axis=1) return [float(np.median(r)), float(np.quantile(bs, 0.16)), float(np.quantile(bs, 0.84)), len(r)]  '
-      at: '2026-12-13T17:04:51+00:00'
+      at: '2026-12-13T17:07:46+00:00'
       by: aedbe71b204f0be5f
     - text: 'Sets: relabels = Daniel''s interp processes minus the 5 identical to a catalog_v4 training entry; truly held
         out = Daniel''s extrap processes with no relabel in catalog_v4''s training (v4_heldout_overlap.json); has a b = an
