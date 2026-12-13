@@ -63354,7 +63354,7 @@ entries:
       leg; delta is our generator''s add-on, dropped everywhere'
   owner:
     agent: a23b289489fe60a43
-    state: working
+    state: closed
     since: '2026-11-29T06:36:24.474000+00:00'
     state_at: '2026-12-13T19:14:36.864000+00:00'
     context: 277585
@@ -63881,30 +63881,34 @@ entries:
       lxplus''s unshift inventory (never generated there, not a correction gap); other catalog_v4 recipes'' alpha_s on lxplus
       not checked beyond catalog_v4_train (clean). lxplus correction done except the 4 catalog_v2-table pools left under D106.'
   handoff:
-    state: 'D111 on every one-loop pool. CC: corrected, and the non-reproducing pools rebuilt with the fixed generator (zz_unshift_rebuild*.yaml;
-      check_site_data passed before the alpha_s check existed). lxplus: all 16 parts done (610 records: 592 corrected, 16
-      no_sidecar, 2 check_failed, listed in finding 04:40); next there: trace (UNSHIFT_MODE=trace) and rebuild the no_sidecar
-      pools with UNSHIFT_MODE=rebuild, as on CC; blocked because submit_guard refuses lxplus while site pick marks it AVOID,
-      and AVOID is check_site_data finding those very pools (old id) plus now missing alpha_s: needs a route (e.g. setup.sh
-      --verify AVOID excepting a job that repairs data, or the main session''s call). Alpha_s: CC CPU job ccj_451d48c07fe2
-      restores the missing .alphas.npy (write_own_alphas over catalog_v4_train and the 3 rebuild recipes) and re-runs check_site_data;
-      read it with the same site run --job command (in scratchpad alphas_read.sh; detached cc_alphas_restore_read reads it
-      at ~04:43) and tell the main session whether CC''s pools are whole (no NOALPHAS / MISSING). Jean Zay: inventory, correction,
-      readers wait on the site (date 2026-11-30). Write-up in docs/results.tex (par:loop_target_def says the stored target
-      is (c0+delta)Born: to be updated with the correction; par:ladder_data_check) not written.'
-    decisions: 'Joaquin''s D111 (remove delta), extended to every pool by the main session. Mine: part split frozen on the
-      site''s inventory.json and one --force-build retry after a failed certify (E10077, EOS truncated builds). Mine: the
-      CC pools outside catalog_v4_train regenerated rather than corrected (exact by construction, CPU only, as the previous
-      owner did). Mine: lxplus parts submitted directly although site pick said AVOID (the AVOID was the uncorrected pools
-      these jobs fix). Mine: check_site_data now always requires alpha_s where alpha_s power != 0 (may turn sites AVOID until
-      their sidecars are written).'
-    ruled_out: 'tools/recover_alphas.py for the catalog_v4 _nlo pools: it reruns MadEvent for lhe_pp pools only; our own pools''
-      alpha_s is recomputed exactly by write_own_alphas (constant 0.118 for stripped virtuals).'
-    running: CC CPU job ccj_451d48c07fe2 (slurm 65093622, alpha_s restore); detached cc_alphas_restore_read
-    files: tools/unshift_pools.py, datagen.py (ensure_virt_backend retry), scripts/job_unshift_pools.sh (rebuild mode), recipes/zz_unshift_rebuild_outside.yaml,
-      recipes/zz_unshift_rebuild_ttbar.yaml, prebuild_recipes.py (write_alphas), tools/check_site_data.py (needs_alphas),
-      tools/write_own_alphas.py
-    written: '2026-11-29T03:38:04+00:00'
+    state: 'D111 (remove the mass-scheme shift delta) is applied on CC and lxplus, Jean Zay remaining. CC: every shifted one-loop
+      pool corrected (stored - delta*Born*f) or regenerated; alpha_s sidecars whole (recount 0 missing). lxplus: 592 corrected
+      at the batch, 13 non-reproducing pools replaced by CC''s fixed copies (site copy, originals in lxplus datasets/quarantine/zz_unshift_lxplus),
+      2 catalog_v4 train pools rebuilt (FA-lxplus-e9cfde3f), 53 missing alpha_s written on catalog_v4_gen_signext; the 4 catalog_v2-table
+      pools (uubar_WpWma_nlo, udbar_WpZa_nlo val/test) left uncorrected under D106. Negatives after the correction (finding
+      2026-11-29, analysis/transfer/negative_pools_check.py at ac817a986): 1690243 of 5343400 events <= 0 in 324 of 419 CC
+      pools; all 29888 such check rows equal MadLoop''s own value (max rel 6.2e-8): MadLoop''s c0 is negative, not a bug;
+      frozen-log parents should be scored against the target they were trained on (stored + delta*Born*f) or on the magnitude
+      (zero_shot_parent --signed-magnitude). Jean Zay: inventory CPU job FA-jeanzay-1e93ef9a (registered run, at the site''s
+      400abe215, --allow-stale); steps 3 (inventory), 4 (Jean Zay correction batch, laid out from that inventory with scripts/job_unshift_pools.sh,
+      needs a fresh design review: the last passed design is the lxplus v4 rebuild) and 5 (Jean Zay readers) wait on it. Write-up:
+      par:loop_target_def, par:ladder_data_check and par:ladder_relmeasure agree (0780508c3, 54eb43cc7: (c0+delta)Born until
+      2026-11-29, c0 Born since, CC and lxplus); still to add: the negatives finding, the lxplus D106 pools, Jean Zay once
+      done; then plan done.'
+    decisions: 'Joaquin''s: D111 (remove delta), extended to every pool by the main session; D106 (catalog_v2 not regenerated:
+      the 4 lxplus v2-table pools stay). Mine: lxplus non-reproducing pools replaced by CC''s corrected/regenerated copies
+      via site copy rather than rebuilt there (same recipe ids, exact by construction; originals quarantined, not deleted).
+      Mine: setup.sh --verify drops library warnings from its status line (45d8be0aa; the torch warning hid check_site_data''s
+      finding). Mine: the Jean Zay inventory runs at the site''s commit (--allow-stale) because sync times out; the inventory
+      path is unchanged since. Mine: write_own_alphas on lxplus only for catalog_v4_gen_signext (catalog_v4_train already
+      clean); other recipes there not checked.'
+    ruled_out: a correction bug as cause of the <=0 events (MadLoop re-evaluation matches every <=0 check row); rebuilding
+      the catalog_v2-table pools on lxplus (D106, design-reviewer FIX 2026-11-30)
+    running: FA-jeanzay-1e93ef9a (Jean Zay CPU job 1823578, tools/unshift_pools.py inventory); its end opens RUN_DONE on ladder_data_check
+    files: tools/unshift_pools.py, analysis/transfer/negative_pools_check.py, analysis/transfer/unshift_trace.py, scripts/job_unshift_pools.sh,
+      recipes/zz_unshift_rebuild*.yaml (incl. zz_unshift_rebuild_lxplus_v4.yaml), sites/setup.sh, tools/write_own_alphas.py,
+      tools/check_site_data.py, docs/results.tex (par:loop_target_def, par:ladder_data_check, par:ladder_relmeasure)
+    written: '2026-12-13T19:17:30+00:00'
   step_waits_at:
     '3': '2026-12-13T19:15:42+00:00'
     '5': '2026-12-13T19:15:59+00:00'
