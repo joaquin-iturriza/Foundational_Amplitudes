@@ -91332,6 +91332,31 @@ entries:
       and runs.db item catalog_case); finding 2026-12-01 of catalog_case: its fine-tune grid was questioned and not run. Decisions:
       D922 ''we pretrain once and that''s it'' (one parent each, no second-seed parent); no decision on fine-tuning these
       cells (searched site decisions --project FA for fine-tune, catalog_case, qn_embedding)'
+    blocks_steps:
+    - 3
+  - ask: 'Scope: the fine-tune axis of the encoding ablation has no reference to compare against. Joaquin, on 2026-11-28 you
+      wrote: "They want the quantum numbers embedding very well explained, every number there should earn it''s place, with
+      a very clear reason as to why they are there, which particles they differentiate from each other, and if they don''t
+      do anything, then they go, keep in mind if any of the preprocessing we are doing, like for example dividing by the coupling
+      constants, does that make charge irrelevant?" (D630). The plan entry built from it lists fine-tuning among the axes
+      on which quantum numbers are compared with PDG ids, but your words do not name fine-tuning: the axis comes from the
+      plan. The two pretrainings that serve as the reference for this test (catalog_case''s large-width catalog_v4 runs, quantum
+      numbers and PDG ids) were never fine-tuned. Should I fine-tune all six (the two references and the four ablation arms,
+      one parent each) on catalog_case''s four held-out targets at D_train 1e2, 1e3 and 1e4? That is 72 fine-tunes, about
+      22 GPU-h (an estimate, assuming ~0.3 h per large-width fine-tune). Or should the fine-tune axis be left out? Then the
+      verdict on each entry rests on the zero-shot groups and the training classes only, so an entry that matters only after
+      fine-tuning would go undetected. The four zero-shot ablation pretrainings are already submitted.'
+    at: '2026-12-13T17:19:50+00:00'
+    searched: site decisions --project FA (fine-tune, catalog_case, qn_embedding, quantum, pid); catalog_case's plan entry
+      (no fine-tune steps or runs of the large-width cells); runs.db item catalog_case
+    prior: 'no earlier result: no fine-tune of catalog_case''s large-width cells exists (searched catalog_case''s plan entry
+      and runs.db item catalog_case); finding 2026-12-01 of catalog_case: its fine-tune grid was questioned and not run. Decisions:
+      D630 "They want the quantum numbers embedding very well explained, every number there should earn it''s place, with
+      a very clear reason as to why they are there, which particles they differentiate from each other, and if they don''t
+      do anything, then they go, keep in mind if any of the preprocessing we are doing, like for example dividing by the coupling
+      constants, does that make charge irrelevant?" (no fine-tuning named); D922 "Please don''t do that under any circumstances
+      unless I very explicitly ask, we don''t have the resources to be doing all that, we pretrain once and that''s it." (one
+      parent each); no decision on fine-tuning these cells'
     blocks_steps: &id003
     - 3
   step_why:
@@ -91838,25 +91863,33 @@ entries:
     units: null
     start: '2026-12-13T17:15:28+00:00'
     at: '2026-12-13T17:15:28+00:00'
-  ask: 'Scope: the fine-tune axis of the encoding ablation has no reference to compare against. Joaquin, you asked that every
-    entry of the quantum-number embedding earn its place, and that the comparison with PDG ids include fine-tuning (2026-11-28).
+  ask: 'Scope: the fine-tune axis of the encoding ablation has no reference to compare against. Joaquin, on 2026-11-28 you
+    wrote: "They want the quantum numbers embedding very well explained, every number there should earn it''s place, with
+    a very clear reason as to why they are there, which particles they differentiate from each other, and if they don''t do
+    anything, then they go, keep in mind if any of the preprocessing we are doing, like for example dividing by the coupling
+    constants, does that make charge irrelevant?" (D630). The plan entry built from it lists fine-tuning among the axes on
+    which quantum numbers are compared with PDG ids, but your words do not name fine-tuning: the axis comes from the plan.
     The two pretrainings that serve as the reference for this test (catalog_case''s large-width catalog_v4 runs, quantum numbers
     and PDG ids) were never fine-tuned. Should I fine-tune all six (the two references and the four ablation arms, one parent
     each) on catalog_case''s four held-out targets at D_train 1e2, 1e3 and 1e4? That is 72 fine-tunes, about 22 GPU-h (an
     estimate, assuming ~0.3 h per large-width fine-tune). Or should the fine-tune axis be left out? Then the verdict on each
     entry rests on the zero-shot groups and the training classes only, so an entry that matters only after fine-tuning would
-    go undetected. The zero-shot ablation pretrainings go out now either way.'
-  waiting_since: '2026-12-13T17:08:52+00:00'
-  searched: site decisions --project FA (D630, D633, D692, D922, D926); catalog_case's plan entry (no fine-tune steps or runs
-    of the large-width cells); runs.db item catalog_case
+    go undetected. The four zero-shot ablation pretrainings are already submitted.'
+  waiting_since: '2026-12-13T17:19:50+00:00'
+  searched: site decisions --project FA (fine-tune, catalog_case, qn_embedding, quantum, pid); catalog_case's plan entry (no
+    fine-tune steps or runs of the large-width cells); runs.db item catalog_case
   ask_prior: 'no earlier result: no fine-tune of catalog_case''s large-width cells exists (searched catalog_case''s plan entry
     and runs.db item catalog_case); finding 2026-12-01 of catalog_case: its fine-tune grid was questioned and not run. Decisions:
-    D922 ''we pretrain once and that''s it'' (one parent each, no second-seed parent); no decision on fine-tuning these cells
-    (searched site decisions --project FA for fine-tune, catalog_case, qn_embedding)'
-  blocks_steps: *id003
+    D630 "They want the quantum numbers embedding very well explained, every number there should earn it''s place, with a
+    very clear reason as to why they are there, which particles they differentiate from each other, and if they don''t do
+    anything, then they go, keep in mind if any of the preprocessing we are doing, like for example dividing by the coupling
+    constants, does that make charge irrelevant?" (no fine-tuning named); D922 "Please don''t do that under any circumstances
+    unless I very explicitly ask, we don''t have the resources to be doing all that, we pretrain once and that''s it." (one
+    parent each); no decision on fine-tuning these cells'
   step_waits_at:
     '1': '2026-12-13T17:18:16+00:00'
     '2': '2026-12-13T17:18:25+00:00'
+  blocks_steps: *id003
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
