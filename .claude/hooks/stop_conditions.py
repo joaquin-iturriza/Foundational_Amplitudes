@@ -387,6 +387,84 @@ def _tail_records(path, nbytes=4 << 20):
     return out
 
 
+# D857 (3), 2026-12-06: a claim to Joaquin of which figures he has, checked against the send record
+_CLAIM_PNG = re.compile(r"[\w.\-]+\.png\b")
+_CLAIM_NEG = re.compile(r"\b(?:not(?: yet)?(?: been)? sent|never(?: been)? sent|unsent|(?:hasn't|has not|wasn't|was not|isn't|"
+                        r"haven't|have not|weren't|were not)(?: yet)?(?: been)? sent|not sent yet)\b", re.I)
+_CLAIM_POS = re.compile(r"\b(?:already sent|(?:was|were) sent|sent (?:to you|earlier|yesterday|last night|this morning|today)|"
+                        r"you (?:already )?(?:have|got|received|were sent)|already have)\b", re.I)
+
+
+def _sent_ever(name, transcripts):
+    """True when a SendUserFile call in a main-session transcript sent a file of this name (sends before .sent_figs began,
+    2026-11-24 23:29)."""
+    for t in transcripts:
+        try:
+            r = subprocess.run(["grep", "-F", "-m", "1", "-e", "/" + name + '"', t], capture_output=True, text=True,
+                               timeout=60)
+        except (OSError, subprocess.TimeoutExpired):
+            return True                               # cannot read: no certain fact, no refusal
+        if any("SendUserFile" in l for l in r.stdout.splitlines()):
+            return True
+    return False
+
+
+def sent_claims(inp, records=None, state=SENT_STATE, transcripts=None):
+    """Refusal (D857 (3)): a line of this turn's text to Joaquin that names a .png and says it was sent / he has it, when
+    no file of that name was ever sent (.sent_figs, this turn's SendUserFile calls, the main-session transcripts); or that
+    says it was not sent, when the record's latest send of that name holds the bytes on disk now. A line saying both
+    ("not resent: you already have it") or neither is no claim."""
+    if inp.get("agent_id") or inp.get("agent_type"):
+        return [], []
+    records = _tail_records(inp.get("transcript_path") or "") if records is None else records
+    texts, now = [], set()
+    for r in records:
+        if turn_of([r])[0]:
+            texts, now = [], set()
+        if r.get("type") != "assistant":
+            continue
+        c = (r.get("message") or {}).get("content")
+        texts += [t for t in _texts(c) if starts_with_opener(t)]
+        for b in c if isinstance(c, list) else []:
+            if isinstance(b, dict) and b.get("type") == "tool_use" and "SendUserFile" in (b.get("name") or ""):
+                now |= {os.path.basename(f) for f in (b.get("input") or {}).get("files") or []}
+    claims = []
+    for line in "\n".join(texts).splitlines():
+        neg, pos = bool(_CLAIM_NEG.search(line)), bool(_CLAIM_POS.search(line))
+        if neg != pos:
+            claims += [(n, neg, line.strip()) for n in _CLAIM_PNG.findall(line)]
+    if not claims:
+        return [], []
+    from urllib.parse import unquote
+    rec, names = {}, set()                            # name -> (sha1, full path) of its latest send; every name sent
+    try:
+        for l in open(state):
+            x = l.split()
+            if len(x) >= 3 and x[1].lower().endswith(".png"):
+                names.add(x[1])
+                if len(x) < 4 or x[3] != "skip":          # an old 'skip' line: its meaning unread, no certain fact
+                    rec[x[1]] = (x[0], unquote(x[6]) if len(x) > 6 else "")
+    except OSError:
+        pass
+    if transcripts is None:
+        import glob
+        transcripts = glob.glob(os.path.expanduser("~/.claude/projects/*-FA/*.jsonl"))
+    bad = []
+    for n, neg, line in claims:
+        if neg and n in rec and rec[n][1]:
+            try:
+                same = hashlib.sha1(open(rec[n][1], "rb").read()).hexdigest() == rec[n][0]
+            except OSError:
+                same = False
+            if same:
+                bad.append("%s: the message says it was not sent, but these exact bytes were sent (.sent_figs): %s"
+                           % (n, line[:160]))
+        elif not neg and n not in names and n not in now and not _sent_ever(n, transcripts):
+            bad.append("%s: the message says he has it, but no file of that name was ever sent (.sent_figs, the "
+                       "transcripts' SendUserFile calls): %s" % (n, line[:160]))
+    return bad, []
+
+
 POST_COMPACT_READS = (("site digest", r"\bsite\s+digest\b"), ("plan next", r"\bplan(?:\.py)?\s+next\b"),
                       ("site decisions", r"\bsite\s+decisions\b"))
 
