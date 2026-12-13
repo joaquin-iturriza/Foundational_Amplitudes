@@ -91217,6 +91217,10 @@ entries:
       reference (llm_compare''s runs), on catalog_v4 and Daniel''s interpolation split (shared with catalog_case), searched
       HPs around the working points, 3 seeds; 4b''s extrapolations of the same setups (t t~ H, multi-H) with kinematic distributions
       go to extrap_explain.'
+    3: 'Fine-tune axis of the encoding ablation (D630/D633 asked fine-tuning among the axes): catalog_case''s large-width
+      catalog_v4 cells, the ablation''s controls, have no fine-tunes, so the four ablation arms'' fine-tunes would have no
+      matched control. Waits on Joaquin: fine-tune the two controls and the four arms (one parent each, D922) on catalog_case''s
+      held-out targets, or leave the fine-tune axis out.'
   done_when: null
   notes_ref: null
   match: qnemb_*
@@ -91250,6 +91254,11 @@ entries:
         encoding'
       - 'QN-reduced beats pIDs (and pIDs+mass) beyond the seed spread on held-out/extrapolation axes: QN kept as the SM conditioning'
       - 'pIDs level or better on every axis: the simplest (pIDs) unless the BSM test (nonsm, D634) separates them'
+    3:
+      feeds: whether an encoding entry matters once the model is fine-tuned (D630, D633)
+      if:
+      - 'Joaquin: fine-tune them: design the grid (targets, D_train, seeds) at catalog_case''s held-out targets, review, run'
+      - 'Joaquin: leave it out: the verdict rests on the zero-shot groups and the training classes'
   owner:
     agent: aef51aa47d0dd71f1
     state: working
