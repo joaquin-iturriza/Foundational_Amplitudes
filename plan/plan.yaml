@@ -91802,8 +91802,8 @@ entries:
   step_waits:
     '2': preproc_settle's adopted target (D624; 'the best preprocessing') and catalog_case's Daniel-split cells and llm_compare's
       runs it reads
-    '1': preproc_settle's adopted target (D624) and catalog_case's catalog_v4 QN and pID control cells (its step 2 batch);
-      qn-ablation merged into trunk @ba4dece69
+    '1': FA-ccin2p3-7295590f FA-ccin2p3-b1bbb159 FA-ccin2p3-83b14ed5 FA-ccin2p3-70817771 (no B,L / no B,L,spin / species token
+      / species token+mass pretrainings); then their catcase_read eval reads
   handoff:
     state: 'CPU audit done and committed (analysis/qn_embedding/encoding_audit.py @be095ac4c; out/encoding_audit.json, encoding_table.tsv,
       qn_entry_audit.png). Ablation design PASSED 2026-11-28T20:04 (third review). Ablation flags data.drop_properties / data.species_onehot
@@ -91852,6 +91852,8 @@ entries:
     D922 ''we pretrain once and that''s it'' (one parent each, no second-seed parent); no decision on fine-tuning these cells
     (searched site decisions --project FA for fine-tune, catalog_case, qn_embedding)'
   blocks_steps: *id003
+  step_waits_at:
+    '1': '2026-12-13T17:18:16+00:00'
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
