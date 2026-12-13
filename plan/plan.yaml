@@ -94263,12 +94263,10 @@ entries:
       - 'cost within budget and design PASS: generate, then rerun compute on the larger pools'
       - 'cost above the 30 GPU-h line with no decision covering it: confirm with Joaquin with the per-setting cost'
   owner:
-    agent: a21af3d9d9817db00
-    state: closed
-    since: '2026-12-08T16:21:35.378000+00:00'
-    state_at: '2026-12-13T16:54:47.133000+00:00'
-    context: 271397
-    context_at: '2026-12-09T12:26:47+00:00'
+    agent: ac884a0ce49d28592
+    state: working
+    since: '2026-12-13T18:30:32+00:00'
+    state_at: '2026-12-13T18:30:32+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
