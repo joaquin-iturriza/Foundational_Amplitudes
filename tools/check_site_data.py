@@ -57,10 +57,11 @@ def cached_plan():
 
 
 def save_plan(plan, opened):
-    # the interpreter's and the env's packages are left out (the env is checked live, above)
+    # the interpreter's and the env's packages are left out (the env is checked live); a file it tried and did not
+    # find is keyed too (stamp None), so its appearing rebuilds the plan
     lib = tuple(os.path.join(p, "") for p in {sys.prefix, sys.base_prefix, *sysconfig.get_paths().values()} if p)
     files = {os.path.abspath(f) for f in opened} | {getattr(m, "__file__", None) or "" for m in list(sys.modules.values())}
-    files = {f for f in files if f.startswith("/") and os.path.exists(f) and "__pycache__" not in f
+    files = {f for f in files if f.startswith("/") and "__pycache__" not in f
              and not f.startswith(lib + ("/proc/", "/dev/", "/sys/"))} | set(SPECS)
     entry = {"specs": SPECS, "env": env_key(), "files": {f: stamp(f) for f in sorted(files)}, "plan": plan}
     try:
@@ -152,6 +153,15 @@ def pool_files(path):
     return [path, path + ".recipe.json"] + ([al] if os.path.exists(al) else [])
 
 
+def npy_rows(f):
+    """the first dimension of a .npy, read from its header (a memmap of a large pool costs far more on network storage)"""
+    with open(f, "rb") as fh:
+        v = np.lib.format.read_magic(fh)
+        if v in ((1, 0), (2, 0)):
+            return (np.lib.format.read_array_header_1_0 if v == (1, 0) else np.lib.format.read_array_header_2_0)(fh)[0][0]
+    return np.load(f, mmap_mode="r").shape[0]
+
+
 def check(c):
     """(uncached, noalphas, nosidecar, [(file, part)]) of one check, read from the filesystem"""
     if "cars" in c:
@@ -172,20 +182,13 @@ def check(c):
         uncached.append(pool["label"])
     elif pool["alphas"] and not os.path.exists(al):
         noalphas.append(pool["label"])
-    elif pool["alphas"] and (len(np.load(al, mmap_mode="r"))
-                             != ((pool_stub(path) or {}).get("shape") or np.load(path, mmap_mode="r").shape)[0]):
+    elif pool["alphas"] and npy_rows(al) != ((pool_stub(path) or {}).get("shape") or [npy_rows(path)])[0]:
         noalphas.append(f"{pool['label']} (alpha_s sidecar of another length than its pool)")
     return uncached, noalphas, [], files
 
 
 def main():
     ok = True
-    # what a training run imports, and what every DyHPO sweep's run_trial imports on top; lloca.mup exists only
-    # in the mup-parametrization build (requirements.txt), not in the PyPI release
-    env_missing = [m for m in ("torch", "lloca", "lloca.mup", "lgatr.layers.slim_layers", "xformers", "gpytorch", "sklearn", "scipy")
-                   if importlib.util.find_spec(m) is None]
-    if env_missing:
-        print(f"env: missing {' '.join(env_missing)}"); ok = False
     global np, pool_stub
     import numpy as np
     from keyed_aug import pool_stub
@@ -193,28 +196,39 @@ def main():
     if plan is None:
         plan, opened = build_plan()
         save_plan(plan, opened)
+    ex = ThreadPoolExecutor(64)   # stat/open on network storage (sps, lustre, EOS): latency-bound, in parallel
+    # what a training run imports, and what every DyHPO sweep's run_trial imports on top; lloca.mup exists only
+    # in the mup-parametrization build (requirements.txt), not in the PyPI release. Its parents' imports (torch:
+    # 24 s on JZ's lustre) overlap the pool checks; after the plan, whose build imports torch itself (no two threads
+    # importing it)
+    env = ex.submit(lambda: [m for m in ("torch", "lloca", "lloca.mup", "lgatr.layers.slim_layers", "xformers", "gpytorch",
+                                         "sklearn", "scipy") if importlib.util.find_spec(m) is None])
+    results = [list(ex.map(check, r["checks"])) for r in plan]
+    env_missing = env.result()
+    ex.shutdown()
+    if env_missing:
+        print(f"env: missing {' '.join(env_missing)}"); ok = False
     seen = {}   # file -> the part it belongs to (train, val, test, diagrams)
-    with ThreadPoolExecutor(32) as ex:   # stat/open on network storage (sps, lustre, EOS): latency-bound, in parallel
-        for r in plan:
-            uncached, noalphas, nosidecar = [], [], []
-            for u, a, s, files in ex.map(check, r["checks"]):
-                uncached += u; noalphas += a; nosidecar += s
-                for f, part in files:
-                    if f not in seen:
-                        seen[f] = part; print(f"{'SIDECAR' if part == 'diagrams' else 'POOL'} {f}")
-            line = f"{os.path.basename(r['spec'])}: {r['n']} processes"
-            if uncached:
-                line += f", {len(uncached)} pools not prebuilt (e.g. {', '.join(uncached[:3])})"; ok = False
-            if noalphas:
-                line += f", {len(noalphas)} pools without per-event alpha_s (e.g. {', '.join(noalphas[:3])})"; ok = False
-            if nosidecar:
-                line += f", {len(nosidecar)} without a diagram sidecar (e.g. {', '.join(nosidecar[:3])})"; ok = False
-            print(line + ("" if (uncached or nosidecar or noalphas) else ", pools prebuilt, sidecars present"))
-            if LIST:
-                for u in uncached:
-                    print(f"MISSING {u}")
-                for u in noalphas:
-                    print(f"NOALPHAS {u}")
+    for r, res in zip(plan, results):
+        uncached, noalphas, nosidecar = [], [], []
+        for u, a, s, files in res:
+            uncached += u; noalphas += a; nosidecar += s
+            for f, part in files:
+                if f not in seen:
+                    seen[f] = part; print(f"{'SIDECAR' if part == 'diagrams' else 'POOL'} {f}")
+        line = f"{os.path.basename(r['spec'])}: {r['n']} processes"
+        if uncached:
+            line += f", {len(uncached)} pools not prebuilt (e.g. {', '.join(uncached[:3])})"; ok = False
+        if noalphas:
+            line += f", {len(noalphas)} pools without per-event alpha_s (e.g. {', '.join(noalphas[:3])})"; ok = False
+        if nosidecar:
+            line += f", {len(nosidecar)} without a diagram sidecar (e.g. {', '.join(nosidecar[:3])})"; ok = False
+        print(line + ("" if (uncached or nosidecar or noalphas) else ", pools prebuilt, sidecars present"))
+        if LIST:
+            for u in uncached:
+                print(f"MISSING {u}")
+            for u in noalphas:
+                print(f"NOALPHAS {u}")
     if PATHS:   # what is on this site of the listed files: count and bytes
         have = [f for f in seen if os.path.exists(f)]
         print(f"PRESENT {len(have)} of {len(seen)} files, {sum(os.path.getsize(f) for f in have) / 1e9:.2f} GB")

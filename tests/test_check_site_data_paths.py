@@ -2,6 +2,7 @@
 carries into the next recipe of the same call; its cached check plan still reads the data live and is rebuilt when
 a file it read changes."""
 import json, os, subprocess, sys, tempfile
+import numpy as np
 import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = {"name": "v4_bb_abbh", "sqrts": [155, 6000], "n_train": 100, "n_val": 10, "n_test": 10}
@@ -68,9 +69,15 @@ def test_cached_plan():
         assert run(t, "--list", b) == "".join(l + "\n" for l in cold.splitlines() if "SAMPLING" not in l)
         (e,) = json.load(open(os.path.join(t, "cache.json")))
         val = next(c for c in e["plan"][0]["checks"] if c.get("role") == "val")
-        open(val["path"], "wb").write(b"x")
+        np.save(val["path"], np.zeros((3, 5)))
         json.dump({"recipe_id": val["rid"]}, open(val["path"] + ".recipe.json", "w"))
-        assert "2 pools not prebuilt" in line_of(run(t, b), b)               # the new pool, read through the cache
+        assert val["alphas"]                                                  # its alpha_s sidecar is checked
+        np.save(val["path"][:-len(".npy")] + ".alphas.npy", np.zeros(2))
+        out = line_of(run(t, "--list", b), b)                                # the new pool, read through the cache
+        assert "2 pools not prebuilt" in out and "1 pools without per-event alpha_s" in out and "another length" in out
+        np.save(val["path"][:-len(".npy")] + ".alphas.npy", np.zeros(3))     # rows read from the .npy headers
+        out = line_of(run(t, b), b)
+        assert "2 pools not prebuilt" in out and "alpha_s" not in out
         yaml.safe_dump({"processes": [dict(P, n_val=20)]}, open(b, "w"))     # another val pool: the plan is rebuilt
         assert "3 pools not prebuilt" in line_of(run(t, b), b)
 
