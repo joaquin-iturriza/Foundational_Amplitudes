@@ -98344,7 +98344,8 @@ entries:
     state_at: '2026-12-13T17:32:49.458000+00:00'
     context: 131082
     context_at: '2026-12-13T17:31:36+00:00'
-  step_waits: {}
+  step_waits:
+    '7': repo-reviewer a1a26f5680dbe24a5
   handoff:
     state: '2026-12-04 ~01:10 UTC (owner a712ae2f81c46383e, closed at the context limit). Merged and live: relay_check.py
       (Stop, main session, run from notchecked_check''s registered entry; e84d366bc, reworked since by others, 64b64e951 etc.;
@@ -98369,6 +98370,7 @@ entries:
   step_waits_at:
     '1': '2026-12-04T01:05:42+00:00'
     '3': '2026-12-04T01:05:43+00:00'
+    '7': '2026-12-13T17:33:46+00:00'
   links:
   - decision: D745
     clause: agent output relayed unread
