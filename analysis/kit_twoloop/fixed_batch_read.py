@@ -107,7 +107,8 @@ def figure(study, key, arm, rows):
                      "yerr": [ma - min(a), max(a) - ma]})
     lab = s.YLAB[key] if study == "two_loop" else YLAB1[key]
     spec = {"kind": "diag", "out": os.path.join(FIG, f"{study}_{arm}_{key}"), "records": recs,
-            "panels": [{"label": None}], "arms": style(arm), "diag_label": None, "legend": "upper left",
+            "panels": [{"label": None}], "arms": style(arm), "diag_label": None,
+            "legend": "lower right" if arm == "M" else "upper left",   # M: points on or under y = x at large x leave the lower right free
             "legend_pt": "min", "xscale": "log", "yscale": "log",
             "xlabel": lab + "\n" + AXIS[arm][0], "ylabel": AXIS[arm][1] + "\n" + lab}
     os.makedirs(FIG, exist_ok=True)
@@ -279,7 +280,7 @@ def arm_parts(sweep, probe):
     a = re.match(r"(scr|ft(TL|T|L))", tok)
     who = "scratch" if a[1] == "scr" else {"T": "fine-tuned, tree", "TL": "fine-tuned, tree+1L", "L": "fine-tuned, 1L"}[a[2]]
     if a[1] != "scr" and "Lddg" in tok:
-        who += r"+$d\bar dg$"   # parent ltu_pre_vb_L22ddg: the one-loop pretraining with u u~ -> d d~ g
+        who += r"+$ee\to d\bar dg$"   # parent ltu_pre_vb_L22ddg: recipes/ltu_mk_L22ddg.yaml, the 1L pools plus e+e- -> d d~ g
     word = fam.split("_", 1)[1] if "_" in fam else ""   # ltumk_<study> or lr_kfac[_<variant>]
     target = next((lab for tg, lab in TARGET1 if tg in tok or tg == word), "$V$")
     if fam.startswith("lr_kfac") and fx.get("data.target_loop_factor") == "true":
@@ -295,8 +296,22 @@ def arm_parts(sweep, probe):
 
 def arm_plain(parts):
     who, target, ex, _ = parts
-    return ", ".join([who.replace(r"$d\bar dg$", "d d~ g"), "target " + TARGET1_PLAIN[target]]
+    return ", ".join([who.replace(r"$ee\to d\bar dg$", "e+e- -> d d~ g"), "target " + TARGET1_PLAIN[target]]
                      + [e.replace(r"MSE($\mu$)", "MSE(mu)").replace("prop.", "propagator").replace("16k", "16000") for e in ex])
+
+
+def cap_ylim(k_runs, f_runs, x0=200):
+    """A curve panel's y range: the B* runs from step x0 on without isolated spikes (seed_read._ylim's rule) and the B2
+    runs from x0 up to their minimum, so a B2 blow-up after its minimum runs off the top instead of flattening both."""
+    lo, hi = np.inf, -np.inf
+    for r, upto in [(r, False) for r in k_runs] + [(r, True) for r in f_runs]:
+        x, y = np.asarray(r["val_steps"]), np.asarray(r["val_curve"])
+        k, m = int(np.argmin(y)), x >= x0
+        lo = min(lo, y[k])
+        hi = max(hi, y[m & (x <= x[k])].max() if upto and (m & (x <= x[k])).any() else
+                 max(np.percentile(y[m], 97), y[-1]) if not upto else y[k])
+    pad = (hi - lo) / 12   # plot margin (layout)
+    return [lo - 3 * pad, hi + pad]
 
 
 def curve_figs():
@@ -332,10 +347,10 @@ def curve_figs():
                     stats.append({"cell": c, "arm": arm, "seed": sd, "best_frac": x[j] / x[-1], "rise": y[-1] - y[j],
                                   "nll": P[c][3] == NLL1, "B2_over_Bstar": B2 / Bs})
             (up if B2 > Bs else down).append(i)
-            yl = sr._ylim(runs, upto_min=False)
+            yl = cap_ylim(runs[:3], runs[3:])
             D = srch[c]["D_train"]
             who, target, ex, ylab = P[c]
-            panels.append({"label": f"({i}) {who}, {target}\n" + ", ".join([f"$D_{{\\rm train}}={D:.0f}$"] + ex),
+            panels.append({"label": f"({i}) {who}, {target}\n$D_{{\\rm train}}={D:.0f}$" + ("\n" + ", ".join(ex) if ex else ""),
                            "ylim": yl, "ylabel": ylab})
             lines.append(f"({i}) {arm_plain(P[c])}, D_train = {D:.0f}, B* = {Bs}, B2 = {B2} [{c}]")
         arms = {}
@@ -358,10 +373,15 @@ def curve_figs():
                + (f", except panel{'s' if len(mse) > 1 else ''} {', '.join(mse)}, trained on the MSE of mu: "
                   "<(y-mu)^2>_val + BCE_sign" if mse else "")
                + "; y is the standardized target, mu and sigma the network's predicted mean and width, BCE_sign the "
-               "sign classifier's cross-entropy. Each panel's y range covers the curves from step 200 on without "
-               "isolated spikes, which run off the top. Panel labels: training (scratch, or fine-tuned from the tree, "
-               "tree + one-loop (tree+1L) or one-loop (1L) pretraining), the target (V the one-loop virtual, B the Born, "
-               "K a loop factor, U the universal part), D_train and what else sets the cell apart (standardization per "
+               "sign classifier's cross-entropy. Each panel's y range is capped: it covers the B* curves from step 200 on "
+               "without isolated spikes and the B2 curves from step 200 up to their minimum; B2's later rise and any "
+               "spike run off the top (the rise in numbers: last minus lowest validation loss, per run, in the hand-back). "
+               "Panel labels: training (scratch, or fine-tuned from the tree, "
+               "tree + one-loop (tree+1L) or one-loop (1L) pretraining; 1L+ee->d d~ g = the one-loop 2 -> 2 pretraining "
+               "plus the one-loop e+e- -> d d~ g pool, recipes/ltu_mk_L22ddg.yaml), the target (V the one-loop virtual, "
+               "B the Born, U the universal part; K a loop factor divided out of V/B: K from the universal double logs "
+               "U_dl, K_soft = that plus the switched soft-current term (its switch point data.target_loop_factor_soft_x0), K_L = K_soft plus the forward term "
+               "and the fitted loop line), D_train and what else sets the cell apart (standardization per "
                "process instead of pooled, the Maitre target, prop. masks = diagram propagator masks, 16k steps = 16000 "
                "training steps, the MSE(mu) loss). "
                "Panels: " + "; ".join(lines) + ".")
