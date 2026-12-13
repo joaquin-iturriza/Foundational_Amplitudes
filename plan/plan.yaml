@@ -96372,7 +96372,8 @@ entries:
   step_waits:
     '2': FA-ccin2p3-7295590f FA-ccin2p3-b1bbb159 FA-ccin2p3-83b14ed5 FA-ccin2p3-70817771 (qn_embedding's four ablation pretrainings,
       the conditioning arms 4b extrapolates)
-    '8': 2026-12-14 (the next owner revises stage B's design per its FIX; launched on this owner's closing)
+    '8': 2026-12-14 the revised stage-B design (four FIX points of a284268665bec0f5e in the step text), the successor's first
+      work
   targets:
   - batch: smoke
     wall_h: 1.0
@@ -97420,7 +97421,7 @@ entries:
     '5': '2026-12-07T20:42:07+00:00'
     '6': '2026-12-07T21:31:51+00:00'
     '7': '2026-12-07T21:54:19+00:00'
-    '8': '2026-12-13T19:10:42+00:00'
+    '8': '2026-12-13T19:11:50+00:00'
     '3': '2026-12-09T12:21:15+00:00'
     '2': '2026-12-13T18:31:45+00:00'
   links:
