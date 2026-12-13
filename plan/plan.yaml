@@ -18336,6 +18336,9 @@ entries:
       ... --check | tail'') -> guard fixed to skip --check/--help/-h (92ad757f7, tests/test_submit_data_check.py 8 pass),
       test counts both decided differences apart, submit_replay 4/4. repo-reviewer a64aac10651ba691a re-check PASS of 7cde0e6c3,
       92ad757f7 and the outside-git site/site_gate.py cost-note edits (watermark 171b1b3fa).'
+  - at: '2026-12-13T21:20:31+00:00'
+    text: '2026-12-13 tests/test_hooks_real.py whole: 155/155 at 92ad757f7 (A3 scenarios_via_dispatch 2/2 via detach hooks_real_a3,
+      E27395; other 20 groups 153/153); was 138/153 at a0968bbd9'
   handoff:
     state: 'tests/test_setup_scenarios.py 480/480 at a0968bbd9 (`.venv-cpu/bin/python tests/test_setup_scenarios.py`), repo-reviewer
       a64aac10651ba691a PASS at 9108b03a7. tests/test_hooks_real.py was 138/153 at a0968bbd9; at 7cde0e6c3 the stop_conditions
