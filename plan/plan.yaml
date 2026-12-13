@@ -65011,6 +65011,11 @@ entries:
       48 of the 49 trial dirs were archived after 2026-11-30 into STORE/runs_archive/<family>.tar (8 families tp3_{uu64,r1,r2,r3,r5,r6,r7,r8}fte_ee_bb_nlo;
       tp3_finfte''s trial still in runs/): restored by Jean Zay CPU job FA-jeanzay-0ad704d9 (tar -x of the named trial dirs
       only; tars kept).'
+  - at: '2026-12-13T21:40:25+00:00'
+    text: '2026-12-13: the bbnlo re-read design passed review (re-check after FIX). The restore CPU job FA-jeanzay-0ad704d9
+      went out before that pass; it only extracts the archived trial dirs (plain tar -xf, mtimes kept) and scores nothing.
+      After the read, tools/delete_debris.py cannot remove the restored runs/tp3_* dirs (its listed class takes only runs/kit/<run>):
+      they stay (about 700 inodes of the 18218 left on Jean Zay WORK, which fits), and the tars remain the archive.'
   checked_before: 84e810794
   history:
   - at: '2026-11-30T09:20:05+00:00'
