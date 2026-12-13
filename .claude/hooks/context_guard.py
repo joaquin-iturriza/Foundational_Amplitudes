@@ -397,7 +397,8 @@ def main():
         # the 1.3x bound: a stuck refusal can never let the context pass ~650k at a 500k window
         # an unmapped message of his (a fact) holds every auto-compaction up to the bound; the model's items (a reading,
         # 2026-12-04) never hold it: they are carried into the new context
-        if not um or context_tokens(inp.get("transcript_path")) > 1.3 * window_tokens():
+        # at most once per cycle: a second auto-compaction after a refusal goes through (REFUSED was written, never read)
+        if not um or os.path.exists(REFUSED) or context_tokens(inp.get("transcript_path")) > 1.3 * window_tokens():
             open(CARRY, "w").write("\n".join("  - " + g for g in got) + "\n")   # let it through; nothing is lost
             return 0
         open(REFUSED, "w").close()

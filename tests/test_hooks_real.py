@@ -645,9 +645,17 @@ def stop_conditions():
             "commitments": [{"quote": "I'll run the ablation after the verdict.", "why": "w"},
                             {"quote": "a sentence that is nowhere in the window", "why": "w"}]}
     inp = {"transcript_path": tr}
+    # since 660f7fad6 (Joaquin 2026-12-04, certain facts only) the refusal is a message of his no plan record maps
+    # (unmapped_lines, read from the plan); the model's items are notes. A fixed unmapped message here, not the live plan
+    sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
+    import context_guard as cg
+    UM = 'a message of Joaquin\'s on no plan step, answer or ask: 2026-10-31T01:00 "Run the mixture arms on both seeds."'
+    um_now = [[UM]]
+    saved_um = cg.unmapped_lines
+    cg.unmapped_lines = lambda path, lines=None: list(um_now[0])
     c0, _ = sc.context(inp, d, ask=found(miss), steps="")
     open(os.path.join(d, ".claude", ".compact_wanted"), "w").close()
-    c1, _ = sc.context(inp, d, ask=found(miss), steps="")
+    c1, n1 = sc.context(inp, d, ask=found(miss), steps="")
     c2, _ = sc.context(inp, d, ask=found(miss), steps="")
     c3, _ = sc.context({"stop_hook_active": True, "transcript_path": tr}, d, ask=found(miss), steps="")
     open(tr, "a").write(json.dumps(rec(3, "assistant", "Recorded.")) + "\n")
@@ -655,11 +663,12 @@ def stop_conditions():
     open(tr, "a").write(json.dumps(rec(4, "assistant", "More.")) + "\n")
     c5, _ = sc.context(inp, d, ask=lambda prompt: None, steps="")
     scenario("B1: context_guard's Stop branch: no compaction wanted -> nothing; wanted -> one refusal naming the "
-             "question, the answer and the commitment (a quote not in the window dropped); the same transcript state "
-             "-> not again; stop_hook_active -> nothing; the model finds nothing, or fails -> passes",
-             not c0 and len(c1) == 1 and all(x in c1[0] for x in ("no `plan ask`", "no `site decide`",
-                                                                  "no plan step")) and "nowhere" not in c1[0]
-             and not c2 and not c3 and not c4 and not c5, (c0, c1, c2, c3, c4, c5))
+             "unmapped message, the model's question, answer and commitment as a note (a quote not in the window "
+             "dropped); the same transcript state -> not again; stop_hook_active -> nothing; the model finds nothing, "
+             "or fails -> passes",
+             not c0 and len(c1) == 1 and UM in c1[0] and "no `plan ask`" not in c1[0]
+             and n1 and all(x in n1[0] for x in ("no `plan ask`", "no `site decide`", "no plan step"))
+             and "nowhere" not in n1[0] and not c2 and not c3 and not c4 and not c5, (c0, c1, n1, c2, c3, c4, c5))
     tr2 = tr + ".later"
     shutil.copy(tr, tr2)
     open(tr2, "a").write(json.dumps(rec(5, "assistant", "Again.")) + "\n")
@@ -678,8 +687,6 @@ def stop_conditions():
              "omission or reworded quotes, pass with a note; after the markers are cleared it refuses again",
              not c6 and n6 and "no `plan ask`" in n6[0] and not c7 and n7 and len(c8) == 1 and not c9 and n9,
              (c6, n6, c7, n7, c8, c9, n9))
-    sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
-    import context_guard as cg
     u, says, recs = cg.window(tr)
     p_ = cg.check_prompt(u, says, recs, steps="STEPS")
     scenario("B1: the check's window starts at the last compaction and holds the user's message, the assistant's "
@@ -691,19 +698,34 @@ def stop_conditions():
     cg.WANTED, cg.CHECKED, cg.FLUSHED, cg.REFUSED, cg.CARRY = (os.path.join(d, ".claude", x) for x in ("w2", "c2", "f2", "r2", "y2"))
     cg.plan_text = lambda: ""
     pre = []
-    for v in (miss, {"questions": [], "answers": [], "commitments": []}, None):
+    nothing = {"questions": [], "answers": [], "commitments": []}
+    # (model verdict, unmapped messages, clear the cycle's REFUSED marker first): an unmapped message (a fact) holds
+    # the first auto-compaction of a cycle; the second goes through with CARRY (once per cycle); the model's items
+    # alone never hold it (660f7fad6); nothing found passes
+    for v, um, fresh in ((miss, [UM], True), (miss, [UM], False), (miss, [], True), (nothing, [], True),
+                         (None, [], True)):
+        if fresh:
+            if os.path.exists(cg.REFUSED):
+                os.unlink(cg.REFUSED)
+        um_now[0] = um
         reply_check.ask_model = lambda prompt, v=v: v
         sys.stdin, sys.stderr = io.StringIO(json.dumps({"hook_event_name": "PreCompact", "trigger": "auto",
                                                         "transcript_path": tr})), io.StringIO()
         pre.append((cg.main(), sys.stderr.getvalue()))
+        if len(pre) == 2:                     # what the second (let through) compaction carried
+            carried = open(cg.CARRY).read() if os.path.exists(cg.CARRY) else ""
+    um_now[0] = [UM]
     sys.stdin = io.StringIO(json.dumps({"hook_event_name": "PreCompact", "trigger": "manual", "transcript_path": tr}))
     reply_check.ask_model = lambda prompt: miss
     pre.append((cg.main(), ""))
     (cg.WANTED, cg.CHECKED, cg.FLUSHED, reply_check.ask_model, cg.plan_text, sys.stdin, sys.stderr,
      cg.REFUSED, cg.CARRY) = saved
-    scenario("B1: PreCompact (auto) is held with the list while something is unrecorded; it goes through when "
-             "nothing is, when the model fails, and on a manual /compact",
-             pre[0][0] == 2 and "no `plan ask`" in pre[0][1] and [x[0] for x in pre[1:]] == [0, 0, 0], pre)
+    cg.unmapped_lines = saved_um
+    scenario("B1: PreCompact (auto) is held once per cycle with the list while a message of his is unmapped; the "
+             "second goes through carrying the list; the model's items alone, nothing found, a failed model and a "
+             "manual /compact go through",
+             pre[0][0] == 2 and UM in pre[0][1] and "no `plan ask`" in pre[0][1] and pre[1][0] == 0 and UM in carried
+             and [x[0] for x in pre[2:]] == [0, 0, 0, 0], (pre, carried))
     for code, err, want, what in (
             (0, "", 0, "passes"),
             (2, "site ledger: this turn cannot end yet.\nFA has active work items and the supervisor is not running "
@@ -1262,7 +1284,8 @@ class SiteBox:
         open(os.path.join(self.home, ".config", "ccorch", "sites.toml"), "w").write(txt)
         open(os.path.join(self.home, ".config", "ccorch", "projects.toml"), "w").write(
             '[projects.FA]\nlocal = "%s"\nbranch = "trunk"\nremote_name = "Foundational_Amplitudes"\nledger = true\n'
-            % ROOT)
+            'login_scripts = %s\n' % (ROOT, json.dumps(tomllib.load(open(os.path.expanduser(
+                "~/.config/ccorch/projects.toml"), "rb"))["projects"]["FA"].get("login_scripts", []))))   # as live: submitters run on the login node
         open(os.path.join(self.bin, "site"), "w").write(SHIM.replace("#!/usr/bin/env python3", "#!" + sys.executable)
                                                 .replace("SITE_PATH", SITE_TOOL))
         for name, body in (("sbatch", FAKE_SBATCH), ("condor_submit", FAKE_CONDOR), ("squeue", "#!/bin/sh\n"),
@@ -1276,6 +1299,8 @@ class SiteBox:
         self.site("items")                                     # creates the ledger's tables
 
     def site(self, *a, env=None):
+        if a[:1] == ("submit",) and "--disk-gb" not in a:
+            a += ("--disk-gb", "0")       # D384: a GPU job declares its disk; these fake jobs write nothing
         return subprocess.run(["site"] + list(a), capture_output=True, text=True, env=dict(self.env, **(env or {})),
                               cwd=ROOT, timeout=600)
 
@@ -1378,7 +1403,7 @@ def budget_gate():
     jobs = os.path.join(b.d, "jobs8.txt")
     open(jobs, "w").write("".join("3 cellA%d cellB%d\n" % (k, k) for k in range(8)))
     r = subprocess.run(["bash", os.path.join(ROOT, "scripts", "launch_het_shared.sh")], capture_output=True, text=True,
-                       env=dict(b.env, JOBS=jobs, ITEM="het_test"), cwd=ROOT, timeout=900)
+                       env=dict(b.env, JOBS=jobs, ITEM="het_test", DISK_GB="0"), cwd=ROOT, timeout=900)
     sub, win = b.submitted(), b.window()
     scenario("(b) a launch script submitting 8 jobs (launch_het_shared.sh, 8 x 1 GPU x 3 h = 24 GPU-h): all 8 pass the "
              "gate and each is counted (site-side window and the laptop's gpu_window)",
@@ -1388,11 +1413,12 @@ def budget_gate():
     jobs2 = os.path.join(b.d, "jobs8b.txt")
     open(jobs2, "w").write("".join("3 cellC%d cellD%d\n" % (k, k) for k in range(8)))
     r = subprocess.run(["bash", os.path.join(ROOT, "scripts", "launch_het_shared.sh")], capture_output=True, text=True,
-                       env=dict(b.env, JOBS=jobs2, ITEM="het_test"), cwd=ROOT, timeout=900)
-    scenario("(b) the same launch script again within the hour (8 more): 2 pass (30 GPU-h), the 3rd is refused at 33 "
-             "GPU-h by the site's gate, the script keeps the 6 for a later pass (exit 75)",
-             r.returncode == 75 and "submitted 2, left 6" in r.stdout and len(b.submitted()) == 10
-             and "site gate: sbatch refused" in r.stdout + r.stderr and "33.0 GPU-h for het_test" in r.stdout + r.stderr,
+                       env=dict(b.env, JOBS=jobs2, ITEM="het_test", DISK_GB="0"), cwd=ROOT, timeout=900)
+    # D926 (Joaquin 2026-12-09): above 30 GPU-h in 60 min the gate prints the cost, never refuses
+    scenario("(b) the same launch script again within the hour (8 more): all 8 go in, the 3rd and later with a cost "
+             "note from 33 GPU-h (D926: never a refusal)",
+             r.returncode == 0 and "submitted 8, left 0" in r.stdout and len(b.submitted()) == 16
+             and "not refused (D926)" in r.stdout + r.stderr and "33.0 GPU-h for het_test" in r.stdout + r.stderr,
              (r.returncode, r.stdout[-2000:], r.stderr[-800:]))
 
     # 2. a sweep_manager submission through `site run`: 10 trials x 1 GPU x 4 h
@@ -1411,16 +1437,16 @@ def budget_gate():
                "--seq-batches", "1")
     sub = b.submitted()
     scenario("(b) a sweep_manager submission (`site run --item ... sweep_manager.py submit`, 10 trials x 1 GPU x 4 h = "
-             "40 GPU-h, no estimate recorded): 7 go in (28 GPU-h), the 8th is refused by the gate (32 > 30), and the "
-             "laptop's ledger records the 7", len(sub) == 7 and "site gate: sbatch refused" in r.stdout
-             and "32.0 GPU-h for hpo_test" in r.stdout and len(b.window()) == 7 and r.returncode != 0,
+             "40 GPU-h, no estimate recorded): all 10 go in, the 8th and later with a cost note (32 > 30, D926), and "
+             "the laptop's ledger records the 10", len(sub) == 10 and "not refused (D926)" in r.stdout + r.stderr
+             and "32.0 GPU-h for hpo_test" in r.stdout + r.stderr and len(b.window()) == 10 and r.returncode == 0,
              (r.returncode, r.stdout[-2500:], r.stderr[-800:], sub))
     b.item("hpo_cov", est=45, match="hpo_cov")
     sd = sweep("hpo_cov")
     r = b.site("run", "--item", "hpo_cov", "ccin2p3", "FA", "--", "python", "sweep/sweep_manager.py", "submit", sd,
                "--seq-batches", "1")
     scenario("(b) the same sweep under an item whose recorded estimate is 45 GPU-h: all 10 trials go in (40 GPU-h, "
-             "over 30 but covered)", r.returncode == 0 and len(b.submitted()) == 17 and "refused" not in r.stdout,
+             "over 30 but covered)", r.returncode == 0 and len(b.submitted()) == 20 and "sbatch refused" not in r.stdout,
              (r.returncode, r.stdout[-2000:], r.stderr[-800:]))
 
     # 3. a single small job: scripts/job_probe.sh (1 GPU, 10 min)
@@ -1428,9 +1454,10 @@ def budget_gate():
     b.item("probe_test")
     r = b.site("submit", "ccin2p3", "FA", "scripts/job_probe.sh", "--item", "probe_test", "--est-gpu-hours", "0.2")
     win = b.window()
-    scenario("(b) a single small job (`site submit` of job_probe.sh, 1 GPU x 10 min): passes the gate, its run is "
-             "registered, 0.17 GPU-h counted", r.returncode == 0 and "run FA-ccin2p3-" in r.stdout and len(win) == 1
-             and abs(win[0]["gpu_h"] - 1 / 6.0) < 1e-3, (r.returncode, r.stdout[-1500:], r.stderr[-800:], win))
+    # D569: a declared --est-gpu-hours is what counts (0.2), not the time limit (1/6 h)
+    scenario("(b) a single small job (`site submit` of job_probe.sh, 1 GPU x 10 min, declared 0.2): passes the gate, "
+             "its run is registered, 0.2 GPU-h counted", r.returncode == 0 and "run FA-ccin2p3-" in r.stdout
+             and len(win) == 1 and abs(win[0]["gpu_h"] - 0.2) < 1e-3, (r.returncode, r.stdout[-1500:], r.stderr[-800:], win))
     r = b.site("run", "--item", "probe_test", "ccin2p3", "FA", "--", "sbatch", "--parsable", "--partition=cpu",
                "--time=10:00:00", "--wrap", "true")
     scenario("(b) a CPU job (sbatch --wrap with no GPU, 10 h) passes and counts 0", r.returncode == 0
@@ -1448,25 +1475,27 @@ def budget_gate():
     b.item("big_none")
     rcs = {}
     for iid in ("big_est", "big_none"):
-        rcs[iid] = [b.site("submit", "ccin2p3", "FA", "scripts/job_het_delta.sh", "--item", iid, "--est-gpu-hours",
-                           "12", "--hdr=--time=12:00:00").returncode for _ in range(3)]
+        rcs[iid] = [(lambda x: (x.returncode, "not refused (D926)" in x.stdout + x.stderr))(
+            b.site("submit", "ccin2p3", "FA", "scripts/job_het_delta.sh", "--item", iid, "--est-gpu-hours", "12",
+                   "--hdr=--time=12:00:00")) for _ in range(3)]
     scenario("(b) over the limit, covered by the item's estimate: 3 x 12 GPU-h = 36 for an item recorded at 40 all go "
-             "in; for an item with no estimate the third (36 > 30) is refused",
-             rcs["big_est"] == [0, 0, 0] and rcs["big_none"][:2] == [0, 0] and rcs["big_none"][2] != 0, rcs)
+             "in; for an item with no estimate too; the third (36 > 30) of each carries the cost note (D926)",
+             rcs["big_est"] == [(0, False), (0, False), (0, True)] and rcs["big_none"] == [(0, False), (0, False), (0, True)], rcs)
     b = SiteBox()
     b.item("jz_test")
     r = [b.site("submit", "jeanzay", "FA", "scripts/job_het_delta.sh", "--item", "jz_test", "--est-gpu-hours", "3")
          for _ in range(4)]
-    scenario("(b) Jean Zay: 4 x 3 GPU-h, the 4th (12 > 10 there) is refused", [x.returncode for x in r][:3] == [0, 0, 0] and r[3].returncode != 0
-             and "limit 10 there" in r[3].stdout + r[3].stderr, [(x.returncode, x.stdout[-400:], x.stderr[-400:]) for x in r])
+    scenario("(b) Jean Zay: 4 x 3 GPU-h all go in, the 4th (12 > 10 there) with a cost note (D926)",
+             [x.returncode for x in r] == [0, 0, 0, 0] and "limit 10 there" in r[3].stdout + r[3].stderr
+             and "not refused (D926)" in r[3].stdout + r[3].stderr, [(x.returncode, x.stdout[-400:], x.stderr[-400:]) for x in r])
     b = SiteBox()
     b.item("x_site")
     for _ in range(8):
         b.site("submit", "ccin2p3", "FA", "scripts/job_het_delta.sh", "--item", "x_site", "--est-gpu-hours", "3")
     r = b.site("submit", "lxplus", "FA", "scripts/job_het_delta.sh", "--item", "x_site", "--est-gpu-hours", "8")
-    scenario("(b) the window spans sites: 24 GPU-h on CC-IN2P3, then a condor job on lxplus (1 GPU, workday = 8 h) is "
-             "refused at 32 (24 elsewhere)", r.returncode != 0 and "24.0 elsewhere" in r.stdout + r.stderr
-             and len(b.submitted()) == 8, (r.returncode, r.stdout[-1200:], b.submitted()[-2:]))
+    scenario("(b) the window spans sites: 24 GPU-h on CC-IN2P3, then a condor job on lxplus (1 GPU, 8 GPU-h) goes in "
+             "with a cost note at 32 (24 elsewhere, D926)", r.returncode == 0 and "24.0 elsewhere" in r.stdout + r.stderr
+             and len(b.submitted()) == 9, (r.returncode, r.stdout[-1200:], b.submitted()[-2:]))
     # review finding 2: the CC feeder's upkeep (`site run --item '*'`) counts its trials for the sweep's own item only
     b = SiteBox()
     b.item("tp3", match="tp3_*")
@@ -1476,9 +1505,10 @@ def budget_gate():
                "--seq-batches", "1")
     r2 = b.site("submit", "ccin2p3", "FA", "scripts/job_het_delta.sh", "--item", "other", "--est-gpu-hours", "3")
     win = b.window()
-    scenario("(b) upkeep under --item '*': a sweep's trials count for its own item (tp3, 7 of 8 in at 28 GPU-h), and "
-             "a submission of another item in the same hour is not charged with them", len(b.submitted()) == 8
-             and r2.returncode == 0 and all(json.loads(w["items"]) == ["tp3"] for w in win[:7])
+    scenario("(b) upkeep under --item '*': a sweep's trials count for its own item (tp3, all 8 in, 32 GPU-h), and "
+             "a submission of another item in the same hour is not charged with them", len(b.submitted()) == 9
+             and r2.returncode == 0 and all(json.loads(w["items"]) == ["tp3"] for w in win[:8])
+             and "for other" in r2.stdout + r2.stderr and "not refused" not in r2.stdout + r2.stderr
              and json.loads(win[-1]["items"]) == ["other"], (r.stdout[-800:], r2.stdout[-400:], r2.stderr[-400:], win))
     # review finding 3: a work command whose gate cannot be installed submits nothing, whatever its words
     b = SiteBox()

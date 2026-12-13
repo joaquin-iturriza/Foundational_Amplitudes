@@ -21,8 +21,9 @@ for site in ccin2p3; do          # the cells and parents are complete on CC only
     for ((k = 0; k < ${n:-0} && i < ${#LEFT[@]}; k++, i++)); do
         read -r t cells <<< "${LEFT[$i]}"
         # shellcheck disable=SC2086
+        # DISK_GB: the job's peak disk (site refuses a GPU job without --disk-gb, D384); unset, site says so
         site submit "$site" FA scripts/job_het_delta.sh --item "${ITEM:-het_shared}" --est-gpu-hours "$t" \
-            --note "het Delta cells ($FLAG)" -- $FLAG $cells && { echo "$cells" >> "$DONE"; ok=$((ok + 1)); }
+            ${DISK_GB:+--disk-gb "$DISK_GB"} --note "het Delta cells ($FLAG)" -- $FLAG $cells && { echo "$cells" >> "$DONE"; ok=$((ok + 1)); }
     done
 done
 left=$(( ${#LEFT[@]} - ok ))
