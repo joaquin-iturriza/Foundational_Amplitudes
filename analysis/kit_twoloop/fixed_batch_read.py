@@ -88,7 +88,7 @@ def summary(rows, arm):
 
 WHO = {"F": "$B_2$", "M": r"checkpoint by min MSE($\mu$)"}   # the changed arm, as the legend names it
 AXIS = {"F": (r"batch $B^*$", r"batch $B_2$ (second smallest)"),
-        "M": ("checkpoint by min NLL", r"checkpoint by min MSE($\mu$)")}   # (x: the kept trial as run, y: the changed arm)
+        "M": ("checkpoint on NLL", r"checkpoint on MSE($\mu$)")}   # (x: the kept trial as run, y: the changed arm)
 
 
 def style(arm):
@@ -342,7 +342,7 @@ def curve_figs():
             for sd in (42, 43, 44):
                 arms[f"{arm}{sd}"] = {"label": lab if sd == 42 else None, "color": col, "marker": None, "line": "-"}
             arms[f"m{arm}"] = {"label": None, "color": col, "marker": "v", "line": ""}
-        arms["key_min"] = {"label": r"min $\mathrm{val\_loss\_no\_reg}$", "color": "black", "marker": "v", "line": "", "key": True}
+        arms["key_min"] = {"label": r"$\min L_{\rm val}$", "color": "black", "marker": "v", "line": "", "key": True}
         base = os.path.join(FIG, f"one_loop_F_curves_{p}")
         rel = (f"B2 is larger than B* in panels {', '.join(map(str, up))}" if up else "") + \
               ("; " if up and down else "") + (f"B2 is smaller than B* in panels {', '.join(map(str, down))}" if down else "")
@@ -351,8 +351,8 @@ def curve_figs():
                "training at the second-smallest offered batch B2 ends worse than at the batch B* the search picked, "
                "beyond the three seeds' range in the median of |ln(|V_pred|/|V_true|)| on the test events. Legend: "
                "\"batch B*\" (blue) = the search's kept trial rerun at B*, seeds 42, 43, 44; \"batch B2\" (vermillion) = "
-               "the same trial and learning rate at B2, same seeds and steps; \"min val_loss_no_reg\" (triangle) = each "
-               "run's lowest validation point, the model that is scored. " + rel + ". Each seed draws its own D_train "
+               "the same trial and learning rate at B2, same seeds and steps; \"min L_val\" (triangle) = each run's lowest "
+               "validation loss L_val (val_loss_no_reg, the y axis), the checkpoint that is scored. " + rel + ". Each seed draws its own D_train "
                "training events. y axis: <(y-mu)^2/2sigma^2 + ln sigma>_val + BCE_sign (the NLL the runs train on)"
                + (f", except panel{'s' if len(mse) > 1 else ''} {', '.join(mse)}, trained on the MSE of mu: "
                   "<(y-mu)^2>_val + BCE_sign" if mse else "")
