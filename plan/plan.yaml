@@ -97830,13 +97830,6 @@ entries:
       soft x0 0.7, forward) on the catalog''s one-loop pools where U is non-zero, against plain V/B at the catalog''s HPs,
       read on med|ln(V_pred/V_true)| per process and region; designed once Joaquin says the catalog goes ahead on V/B - U
       in place of D828''s (V/B)/K'
-    14: 'K investigation (D854, Joaquin 2026-12-06: ''Still, there is clearly something lt working with the K factor, you
-      need to investigate kt and iterate to get something that works''): (A) truth read on six pools (KIT e+e- -> t t~, g
-      g -> t t~, u u~ -> d d~, u u~ -> Z Z, u u~ -> Z g, e+e- -> c c~ g; analysis/loop_r/kterms.py): term by term, which terms
-      of U carry or spoil the tracking of V/B, the fitted coefficient of each term against its expected 1 (normalisation,
-      alpha_s/2pi, sign, scheme: finite part, IR poles, mu_R, Coulomb/Sudakov forms), the process constant and V/B''s sign;
-      (B) iterate K''s definition on the truth until the spread of the target falls on every pool; (C) the best K candidates
-      trained against V/B at the V/B HPs (step 2/3 cells), then searched if level'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -101027,18 +101020,11 @@ entries:
       if:
       - 'V/B - U better on the catalog: adopt it as the one-loop target where U is non-zero'
       - 'not better: report per-process figures, keep V/B'
-    14:
-      feeds: 'D854: why K fails on our pools and which K works'
-      if:
-      - 'a term or normalisation explains the failure and a revised K narrows the truth spread on our pools: train it (C)'
-      - 'no K form narrows the spread: report per-term figures with what V/B''s non-universal part is, and the subtraction
-        form V/B - U beside it'
   step_waits:
     '3': step 15 (Part C read done, level on both pools, finding 2026-12-06; whether the switched soft term goes on into K_L
       is designed after step 15's read)
     '2': step 15 (K_mix read done, level on all three by its bar, finding 2026-12-06; K's next form is decided on step 15's
       K_L read)
-    '14': detach m13_reruns_requeue (the owner's next wake; part B design of the target forms goes then)
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
