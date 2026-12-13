@@ -22100,6 +22100,9 @@ entries:
       sigma-driven generation itself (D339) is deferred by D715 (2026-12-01, "5. Nothing for now") and D845 (2026-12-06, "we
       are not doing this for now"). The step-3 comparison design stays a dead end (never asked for); its unmerged, untested
       partial code is on branch sigma-gen3 (worktrees/wt-sigma-gen3, tip c10155c2) for when he takes it up.'
+    deferred:
+      why: closing on Joaquin's own deferral (D715, D845); nothing new for him
+      at: '2026-12-13T17:06:03+00:00'
   step_waits: {}
   handoff:
     state: 'Steps 1 and 2 done (July heterosc/l2-gen work on trunk, results recorded, origin/heterosc, l2-gen, adaptive-ir
