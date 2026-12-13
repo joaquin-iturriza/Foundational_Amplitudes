@@ -45736,7 +45736,7 @@ entries:
   next:
     2: 'Write up in docs/results.tex: trial 1262 zero-shot on Daniel''s held-out split (dan_per_process, 9e02875a), the b-mass
       calibration, and the CPU evaluator''s Laplacian-PE fix (425f10d2), with src/claim lines; then plan done'
-  done_when: null
+  done_when: 'grep -q ''label{par:dan_zeroshot_v4}'' docs/results.tex && grep -q ''claim: sets.extrap.ratio.pid.b.med'' docs/results.tex'
   notes_ref: par:dan_zeroshot_v4
   match: dan_zs_v4*
   evidence:
@@ -46367,6 +46367,7 @@ entries:
       checked_at: '2026-12-13T17:13:31+00:00'
     checked_by: ad668e300d04c5894
     checked_at: '2026-12-13T17:13:31+00:00'
+  checked_before: 6a3bb74f1~1
 - id: finetune_mechanism
   title: Why fine-tuning loses its head start
   question: Does the restart of a converged parent (full lr, fresh optimizer) destroy a fine-tune's head start, and does a
