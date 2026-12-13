@@ -97366,6 +97366,13 @@ entries:
       shares a pretraining process with its own truth set on QN 301/368 (82%), PID 303/368, against chance 14.8/368 (4%) each;
       per group 73-97% against 2-23% chance, one loop the exception at 4/22 (QN) and 6/22 (PID) against ~0.3-0.6 chance. check_caption
       OK, cold read PASS.'
+  - at: '2026-12-13T19:00:50+00:00'
+    text: '2026-12-13: results.tex write-up of the mimicking measure committed c72d88f92 (paragraphs ''The closest pretraining
+      process...'' with stage A''s scaling, and ''The set of nearly-closest pretraining processes (D918)'', figures mimic_scaling_spread,
+      mimic_overlap_sets, mimic_share_sets; verify_claims 0 problems; sets/scaling_read now print one JSON line @194d4eaf2).
+      Step 8 stage B sized: stageb @2618ae726 (158 probes with N_need <= 10x, 104 needing events; 518 candidates), recipe
+      recipes/mimic_stageb.yaml @9f07f8fbc (622 entries, 20.23M events, train-role store_tag mimicB), identity check 1244/1248
+      stored pools reproduce their recipe id (2 loop-induced candidates dropped). Design recorded, in review.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
