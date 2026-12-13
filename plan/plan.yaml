@@ -15847,7 +15847,8 @@ entries:
     - FA-ccin2p3-6d9a278c
     - FA-ccin2p3-979df241
     - FA-ccin2p3-b0d50405
-    commit: cfcc7663c
+    - FA-ccin2p3-c6f9a513
+    commit: 8fa919db0
     paths:
     - .claude/hooks/context_guard.py
     - .claude/hooks/notification_absorb.py
@@ -16030,6 +16031,11 @@ entries:
       passed: 1 turn-starting and 1 queued delivery with no hand-back of that agent in the transcript before it, 177 other
       agent notifications (inline report, waiting, killed), and all 4966 other prompts (typed 1397, hand-backs 966, Stop feedback
       870, background commands 1195, waiter 148, goal check-ins 195, nudges 131, compactions 64)'
+    - 'liveness part 1 (2026-12-13): 2096ce2ff, 2c8b71ca6, 8fa919db0 (plan wait refuses waits whose end wakes no one; leave-check
+      counts them uncovered and applies to non-owner agents that started work on an entry; per-wait 6 h clock; ROUTINE hand-back
+      with live registry work opens unacked), ~/.local/bin/site run_as_job/ccj_saved/ccj_kept/cmd_logs + idle_pass removed,
+      ~/.local/bin/site_runends.py ccj_end (backups *.bak-20261213); tests/test_liveness.py 7 pass; live CPU job FA-ccin2p3-c6f9a513
+      registered (Slurm 66929192), COMPLETED 19:31, its RUN_DONE awaited at step 40'
     - 'main-session state at the 2026-10-30 ~19:30 compaction: token pilot (Joaquin: cap 40% of the 5 h window, from 5%):
       baseline 16:55 UTC, scratchpad tokens_since.py and token_cap.json, weighted (in 1, out 5, cache write 1.25, read 0.1),
       0.536M per percent, stop at 15M; used 11.8M. Pending for Joaquin: CLAUDE.md owner close 300k->150k diff (proposed, unanswered);
