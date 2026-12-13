@@ -98427,9 +98427,9 @@ entries:
     lines:
     - text: 'No run family: the entry''s item globs only zz_guard_* and site runs lists no FA run matching it; its work is
         hooks, tools and tests'
-      src: plan/plan.yaml:97800
-      cited: '- guardrails'
-      at: '2026-12-13T17:22:15+00:00'
+      src: plan/plan.yaml:98113
+      cited: 'match: zz_guard_*'
+      at: '2026-12-13T17:30:28+00:00'
       by: ab75320d08b87f6ce
     - text: 'The figure resend check (D857 part 1) is in send_check.py: an unchanged resend is refused unless his last message
         asks again or the caption has a ''Resent unchanged:'' line'
