@@ -2782,6 +2782,30 @@
 "set": "s3",
 "target": "ee_ttbar_nlo",
 "D": 3162.0,
+"arm": "ft_t1704",
+"seed": 42,
+"run_dir": "runs/ftedge_s3_ft_ee_ttbar_nlo_002/trial_1704",
+"site": "ccin2p3",
+"recorded": {
+"val_mse_std": 0.0003499761555758596
+}
+},
+{
+"set": "s3",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "ft_t1641",
+"seed": 42,
+"run_dir": "runs/ftedge_s3_ft_ee_ttbar_nlo_002/trial_1641",
+"site": "ccin2p3",
+"recorded": {
+"val_mse_std": 8.295737234220724e-05
+}
+},
+{
+"set": "s3",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
 "arm": "scr_t1923",
 "seed": 42,
 "run_dir": "runs/ftedge_s3_scr_ee_ttbar_nlo/trial_1923",

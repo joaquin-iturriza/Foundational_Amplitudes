@@ -1,0 +1,91 @@
+"""Plan ft_edge steps 3 and 5b: every observed trial of a fine-tune and a scratch search, read in median |ln(pred/true)|.
+
+Per search: each trial's recorded validation MSE (val_loss_no_reg, the search's objective), its validation and test
+median |ln| (readout.load, the sigma stage's predictions), and per region on test; the trial the search picks (lowest
+validation MSE) against the trial the validation median would pick. Per pair of searches (one target, one protocol):
+G = scratch / fine-tune of the picked trials' test median |ln|, each pick, against readout.band(3162).
+    python3 analysis/ft_edge/search_read.py   -> data/search_read.json, figs/ft_edge_search_picks (tools/plot.py)
+"""
+import json, os, subprocess, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import readout as R  # noqa: E402
+
+# (cell set, target, protocol label): the batch-searched step-3 searches, the full-batch corrected t t~ re-runs
+PAIRS = (("s3", "bbx_zz", "batch searched"), ("s3", "ee_ttbar_nlo", "batch searched"),
+         ("s2rsrch", "ee_ttbar_nlo", "full batch"))
+
+
+def trials(s, target):
+    rec = {f"{c['set']}|{c['target']}|{c['D']:g}|{c['arm']}|s{c['seed']}": c["recorded"]["val_mse_std"]
+           for c in json.load(open(os.path.join(HERE, "data", "cells.json"))) if c["set"] == s and c["target"] == target}
+    _, te = R.load(s, "test")
+    _, va = R.load(s, "val")
+    out, missing = {}, {}
+    for t in rec:   # every trial of the cells, one without predictions listed apart
+        if t not in te or t not in va:
+            missing[t] = {"val_mse": rec[t]}
+            continue
+        v = te[t]
+        reg = R.regions(v["lnt"], v["r"], v.get("ymin"))
+        out[t] = {"init": t.split("|")[3].split("_t")[0], "val_mse": rec[t],
+                  "val_med": float(np.median(np.abs(va[t]["r"]))), "test": {k: x["med_r"] for k, x in reg.items()}}
+    return out, missing
+
+
+def read():
+    res = {}
+    for s, tg, proto in PAIRS:
+        tr, miss = trials(s, tg)
+        D = next(c["D"] for c in json.load(open(os.path.join(HERE, "data", "cells.json"))) if c["set"] == s and c["target"] == tg)
+        row = {"n": {i: sum(v["init"] == i for v in tr.values()) for i in ("ft", "scr")}, "pick": {}, "trials": tr,
+               "missing": miss, "band": R.band(D)}
+        for by in ("val_mse", "val_med"):
+            p = {i: min((t for t, v in tr.items() if v["init"] == i), key=lambda t: tr[t][by]) for i in ("ft", "scr")}
+            G = {reg: tr[p["scr"]]["test"][reg] / tr[p["ft"]]["test"][reg] for reg in tr[p["ft"]]["test"]}
+            row["pick"][by] = {"trial": p, "test_all": {i: tr[p[i]]["test"]["all"] for i in p}, "G": G,
+                               "class": R.cls(G["all"], row["band"]),
+                               # a trial without predictions could be the median's pick: provisional until re-read
+                               "provisional": bool(miss) and by == "val_med"}
+        row["same_pick"] = {i: row["pick"]["val_mse"]["trial"][i] == row["pick"]["val_med"]["trial"][i] for i in ("ft", "scr")}
+        res[f"{s}|{tg}"] = row
+    return res
+
+
+ARMS = {"ft": ("fine-tuned", "vermillion", "o"), "scr": ("from scratch", "blue", "s")}
+
+
+def spec(res):
+    recs, arms = [], {}
+    for k, (i, (lab, col, mk)) in enumerate(ARMS.items()):
+        arms[i] = {"label": lab, "color": col, "marker": mk, "line": ""}
+        arms[i + "_mse"] = {"label": lab + r", lowest $\mathrm{MSE}_{\rm val}$", "color": col, "marker": mk, "line": "", "open": True, "ms": 13}
+    for j, (s, tg, proto) in enumerate(PAIRS):
+        row = res[f"{s}|{tg}"]
+        for t, v in row["trials"].items():
+            recs.append({"panel": j, "arm": v["init"], "x": v["val_mse"], "y": v["test"]["all"]})
+        for i in ("ft", "scr"):
+            t = row["pick"]["val_mse"]["trial"][i]
+            recs.append({"panel": j, "arm": i + "_mse", "x": row["trials"][t]["val_mse"], "y": row["trials"][t]["test"]["all"]})
+    return {"kind": "panels", "out": os.path.join(HERE, "figs", "ft_edge_search_picks"), "records": recs, "arms": arms,
+            "sharey": False, "xscale": "log", "yscale": "log",
+            "xlabel": r"$\mathrm{MSE}_{\rm val}(\ln|\mathcal{M}|^2)$", "ylabel": R.YR,
+            "panels": [{"label": R.TARGETS[tg]} for _, tg, proto in PAIRS]}   # the protocol (batch searched / full) in the caption: the process label names the process only
+
+
+if __name__ == "__main__":
+    res = read()
+    json.dump(res, open(os.path.join(HERE, "data", "search_read.json"), "w"), indent=1)
+    for k, row in res.items():
+        print(k, row["n"], "same pick:", row["same_pick"], "without predictions:", row["missing"])
+        for by, p in row["pick"].items():
+            print(f"  by {by}: ft {p['trial']['ft']} {p['test_all']['ft']:.3g}  scr {p['trial']['scr']} {p['test_all']['scr']:.3g}"
+                  f"  G=scr/ft {p['G']['all']:.3f} {p['class']}{' (provisional)' if p['provisional'] else ''}  regions " + " ".join(f"{r}:{g:.2f}" for r, g in p["G"].items()))
+    if "--figs" in sys.argv:
+        f = os.path.join(HERE, "data", "search_picks_spec.json")
+        json.dump(spec(res), open(f, "w"), indent=0)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
