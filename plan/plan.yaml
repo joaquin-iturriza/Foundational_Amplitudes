@@ -98423,6 +98423,12 @@ entries:
   - at: '2026-12-08T16:13:47+00:00'
     text: 'plan ask now refuses asks on whether KIT two-loop data may be public while D901/D903 stand (2853ff4f5; tests/test_plan_ask_kit_public.py
       replays the 2026-12-08 kit_benchmark ask). Keyword match: a differently worded ask could pass.'
+  - at: '2026-12-13T17:32:02+00:00'
+    text: 'D857 part 3 (claims to Joaquin of which figures he has, checked against the send record) was approved 12-06 but
+      never built; built as stop_conditions.sent_claims (branch sentclaim 46aa60361, under repo-reviewer). Of the 6 such claims
+      in main-session messages (11-21..11-24), all were true against .sent_figs and the transcripts'' SendUserFile calls.
+      lxplus: site sync fails (bundle fetch: pack-bf36bc3c...pack ''far too short''; git count-objects: 7035 garbage entries,
+      ls shows ? for many pack files), checkout at 5fc13a965; D893''s reset not done.'
   setup:
     lines:
     - text: 'No run family: the entry''s item globs only zz_guard_* and site runs lists no FA run matching it; its work is
