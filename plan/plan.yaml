@@ -46238,9 +46238,8 @@ entries:
         "DAN: cross-catalog read of arXiv:2606.23791''s held-out pools (plan dan_zeroshot_v4)")'
       at: '2026-12-13T17:07:14+00:00'
       by: aedbe71b204f0be5f
-    - text: 'Scoring: tools/zero_shot_parent.py, first 2000 events of the scored split per probe (--eval-subsample default
-        2000); per probe npz with truth t, prediction q (parent''s shared target statistics, inverted exactly, no fit) and
-        q_aff (best affine map)'
+    - text: 'Scoring: tools/zero_shot_parent.py on the first --eval-subsample rows of the scored split; per probe npz with
+        truth t, prediction q (in log|M|^2, inverted exactly) and q_aff (best affine map)'
       src: tools/zero_shot_parent.py:12-20
       cited: 'representation only, inverted exactly). Scored on the probe''s validation split (--split test: its test split,
         a pool no run selected a checkpoint on; the first --eval-subsample rows of either). Prints one ZERO_SHOT JSON line
@@ -46251,7 +46250,7 @@ entries:
         q, all in log|M|^2 on the scored split (--split; the Delta plots and per-process MSEs are built from these). Physics
         check (tools/pool_physics.py): before a probe is scored, its pool''s physics block (model with restriction, MB, ymb,
         MT, ymt, WT, WZ, WW, WH as its backend read them, coupling-order clause, order vector, alpha_s rule) and the b''s'
-      at: '2026-12-13T17:04:25+00:00'
+      at: '2026-12-13T17:07:32+00:00'
       by: aedbe71b204f0be5f
     - text: Eval-subsample default 2000
       src: tools/zero_shot_parent.py:56
