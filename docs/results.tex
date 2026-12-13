@@ -7911,10 +7911,11 @@ are relabelings, the held outs should truly be held outs''). Trial 1262's $\sigm
 held-out pools with no data of them (\code{scripts/job\_catalog\_v3\_short.sh v4\_het\_long\_best}, axis DAN, run
 \code{FA-lxplus-50f4fc6b}; the first $2000$ validation events, the pools and events every other arm read; no map
 fitted). Daniel's pools carry a massive $b$, catalog\_v4's a massless one, so the read allows that physics
-difference and is calibrated on the catalog\_v4 training trees identical to one of Daniel's processes, read on their own
-test pools (axis DANID; \code{v4\_heldout\_overlap.py}). Sets (\code{analysis/catalog\_daniel/dan\_per\_process.py},
-Fig.~\ref{fig:dan_per_process}): Daniel's interpolation processes, all relabels, less the five identical to a
-catalog\_v4 training entry; and his extrapolation processes with no relabel in catalog\_v4's training, the truly held out.
+difference and is calibrated on the catalog\_v4 training trees with the particle content of one of Daniel's
+extrapolation processes, read on their own test pools (axis DANID; \code{v4\_heldout\_overlap.py}, whose match ignores
+coupling orders, cuts and sampling). Sets (\code{analysis/catalog\_daniel/dan\_per\_process.py},
+Fig.~\ref{fig:dan_per_process}): Daniel's interpolation processes, all relabels, less the five with the
+particle content of a catalog\_v4 training entry (apart, below); and his extrapolation processes with no relabel in catalog\_v4's training, the truly held out.
 On the $91$ relabels the median over processes of $\mathrm{MSE}(\log|\mathcal M|^2)$ is $3.03$ for catalog\_v4,
 against $0.080$ for the particle-ID embedding, $0.114$ for the per-process standardization, $0.066$ for the shared one
 and $0.046$ for the dimensionless inputs with coupling orders; in the median of
@@ -7924,17 +7925,26 @@ $1.05$ ($\mathrm{med}\,|\log|$ $3.86$ against $1.03$, $0.976$, $0.777$). The mas
 median of $\log_{10}$ of catalog\_v4's MSE over the particle-ID embedding's (process bootstrap, $68\%$) is $+0.38$
 $[-0.11,+0.67]$ on the $44$ relabels without a $b$ and $+1.96$ $[+1.91,+2.01]$ on the $47$ with one; on the truly held
 out $+0.04$ $[-0.83,+0.05]$ without a $b$ ($3$) and $+0.75$ $[+0.56,+1.11]$ with one ($6$). The calibration says why:
-of the $9$ identical trees, the $6$ without a $b$ read as well on Daniel's pools as on catalog\_v4's own
+of the $9$ matched trees, the $6$ without a $b$ read on Daniel's pools never more than twice as high as on catalog\_v4's own
 ($\mathrm{MSE}$ $2.55\times10^{-5}$ to $0.119$ against $9.52\times10^{-5}$ to $0.0657$), while the $3$ with $b\bar b$
 go from $6.50\times10^{-5}$ to $9.04\times10^{-4}$ on their own pools to $0.0175$ to $0.197$ on Daniel's: the $b$ mass
-costs up to three decades on a process the network was trained on. What it costs is mostly level: after the best
+costs up to three and a half decades on a process the network was trained on. The $b$ mass is not the only difference
+of the two catalogs: the five relabels left out above, all $ds$ trees without a $b$ whose particle content catalog\_v4
+trains on, read at $0.0036$ ($ds\to dsH$) to $12.4$ ($ds\to ds$) for catalog\_v4 against $0.013$ to $0.12$ for the
+particle-ID embedding, so on these trees something the match ignores (coupling orders, cuts or sampling, not separated
+here) costs up to three decades. What it costs is mostly level: after the best
 affine map the truly held out are at $0.389$ against $0.335$ for the dimensionless arm, the relabels at $0.386$ against
 $0.041$. So a pretraining on another catalog does not transfer to this split's held-out processes better than the
-networks trained on its own catalog; without a $b$ it is level with the particle-ID embedding, and the comparison with a
-$b$ measures the two catalogs' $b$ mass, not zero-shot transfer. One seed per arm. The read predates the per-run
+networks trained on its own catalog. On the $b$ trees the gap is the two catalogs' $b$ mass, not zero-shot transfer;
+without a $b$ the held-out processes read level with the particle-ID embedding, but the $ds$ trees show that the
+catalogs differ there too, by a cause not yet found. One seed per arm. The read predates the per-run
 Laplacian basis below: its diagram graphs took the eigenbasis of the GPU node that read them, not one recorded at
 training; trial 1262's other reads moved by a few per cent when redone with its training basis (\S\ref{sec:extrap-copy}).
-% src: python3 analysis/catalog_daniel/dan_per_process.py @1503f0daa
+% src: python3 analysis/catalog_daniel/dan_per_process.py @a018012d8
+% claim: identical.dc_ds_dsh.new=0.0036
+% claim: identical.dc_ds_ds.new=12.4
+% claim: identical.dc_ds_ds.pid=0.013
+% claim: identical.dc_ds_dsa.pid=0.12
 % claim: sets.interp.n=91
 % claim: sets.interp.median.new=3.03
 % claim: sets.interp.median.pid=0.080
@@ -8000,14 +8010,16 @@ loads it (\code{3a5ebbffe}, \code{experiment.\_lap\_pe\_basis}).
 
 \begin{figure}[H]
 \centering
-\includegraphics{../analysis/catalog_daniel/figs/dan_per_process.pdf}
-\caption{Zero-shot $\mathrm{MSE}(\log|\mathcal M|^2)$ against the held-out process, on arXiv:2606.23791's held-out
-split, first $2000$ validation events per process, no map fitted; processes in the order of the collaborators' draft
-figure. Left: the $91$ interpolation processes, all relabels of a training process, less the five identical to a
-catalog\_v4 training entry; right: the $9$ extrapolation processes with no relabel in either training. Particle-ID
-embedding (Suprio): the collaborators' draft numbers; per-process standardization, shared standardization,
-dimensionless + coupling orders: our networks trained on arXiv:2606.23791's catalog; pretrained on the new catalog:
-catalog\_v4's trial 1262 ($\sigma$ stage). One seed each.}
+\includegraphics{../analysis/catalog_daniel/figs/dan_per_process.pdf} \\[1ex]
+\includegraphics{../analysis/catalog_daniel/figs/dan_per_process_medabs.pdf}
+\caption{Zero-shot errors against the held-out process, on arXiv:2606.23791's held-out split, first $2000$ validation
+events per process, no map fitted; processes in the order of the collaborators' draft figure. Top:
+$\mathrm{MSE}(\log|\mathcal M|^2)$; bottom: $\mathrm{med}\,|\log(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$,
+for the arms with per-event predictions. Left: the $91$ interpolation processes, all relabels of a training process,
+less the five with the particle content of a catalog\_v4 training entry; right: the $9$ extrapolation processes with no
+relabel in catalog\_v4's training. Particle-ID embedding (Suprio): the collaborators' draft numbers; per-process
+standardization, shared standardization, dimensionless + coupling orders: our networks trained on arXiv:2606.23791's
+catalog; pretrained on the new catalog: catalog\_v4's trial 1262 ($\sigma$ stage). One seed each.}
 \label{fig:dan_per_process}
 % allow: 2 2606.23791 2000 91 9 1262 because the exponent of the squared amplitude, the arXiv id, the events per process, the set sizes (par.~\ref{par:dan_zeroshot_v4}) and the trial's number
 \end{figure}
