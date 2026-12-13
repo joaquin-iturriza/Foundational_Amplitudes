@@ -91476,12 +91476,6 @@ entries:
       added to the search space (int_log [128, 3162]), 8 trials each as the stage-2 searches (4 searches, ~9 GPU-h); each
       best read against the other in median |ln(|M|^2_pred/|M|^2_true)|, all and per region, beside step 2''s full-batch arms;
       design, design review, then submit at site pick''s width'
-    6: 'Step 5b (CPU, eval-only re-read, D631): the same question on the searches whose trials still hold their predictions:
-      every observed trial of the two corrected t t~ one-loop full-batch searches (ftedge_s2r_*, 15 trials, cells set s2rsrch)
-      and of the four batch-searched step-3 searches (ftedge_s3_*, 31 trials + the 3 of the edge wave, cells set s3), read
-      in validation and test median |ln(|M|^2_pred/|M|^2_true)|: per search, the trial picked by val MSE (val_loss_no_reg)
-      against the trial picked by validation median; does the median-picked fine-tune keep the edge over the median-picked
-      scratch (G against band 2.38)'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -91526,14 +91520,6 @@ entries:
       - 'the fine-tune keeps or gains the edge with the batch searched: the full-batch protocol caused the loss; step 2''s
         arms are re-read for what the batch changes along the trajectory (update size, memorisation), and the batch goes into
         every later fine-tune cell'
-    6:
-      feeds: whether the fine-tune's lost edge is the selection objective's (val MSE carried by a few validation events) rather
-        than the fine-tune's
-      if:
-      - 'the median-picked fine-tune beats the median-picked scratch beyond the band where the MSE-picked one does not: the
-        edge is lost to the search''s objective; the finding goes to Joaquin beside his open question on the pick'
-      - 'the two picks agree or the median-picked fine-tune still loses: the objective is not what loses the edge on these
-        searches'
   designs:
   - at: '2026-11-28T20:16:43+00:00'
     question: 'Step 2 (the edge is lost in the relative measure too: step 1, analysis/ft_edge/readout.py: at D_train >= 1000
@@ -93039,7 +93025,6 @@ entries:
     written: '2026-11-30T03:22:46+00:00'
   step_waits:
     '3': detach ftedge_s3x (edge wave ftedge_s3_ft_ee_ttbar_nlo_002, 3 trials on CC; re-read of every step-3 trial)
-    '6': detach ftedge_s3x (CC CPU re-reads of the s3 and s2rsrch trials)
   targets:
   - batch: step2_smoke
     wall_h: 0.25
