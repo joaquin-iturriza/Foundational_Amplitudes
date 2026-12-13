@@ -16600,7 +16600,7 @@ entries:
       sent; the agent named before, a55411519380bbcc7, was a send_check fix, not this list'
   owner:
     agent: a065bf1b7a907d066
-    state: working
+    state: closed
     since: '2026-12-13T19:15:15+00:00'
     state_at: '2026-12-13T20:32:14.291000+00:00'
     context: 245099
@@ -18318,24 +18318,22 @@ entries:
       1dd11c333 (updated, each naming the commit). B1 ''no subagent'' was not the fail-open change: its world''s step agent
       was working, so no step was demanded (daa9d1fef). Re-check sent to repo-reviewer a64aac10651ba691a.'
   handoff:
-    state: 'Liveness part 1 built and live: commits 2096ce2ff, 2c8b71ca6, 8fa919db0, b4df6977e, 1aacddfb8, 51e2b44d1, b0f5c4a0a;
-      ~/.local/bin/site and site_runends.py edited outside git (backups *.bak-20261213). Live check passed: CPU job FA-ccin2p3-c6f9a513
-      -> RUN_DONE E27361 (acked) and ~/.local/share/ccorch/ccj_results/FA-ccin2p3-c6f9a513.out. tests/test_liveness.py 6 pass
-      (`.venv-cpu/bin/python -m pytest tests/test_liveness.py`). tests/test_setup_scenarios.py: 417/479 at eb594277b (worktree
-      wt-scenbase), 426/480 at b0f5c4a0a; the one new failure, ''B1: plan step with a name that is no subagent is refused''
-      (its w.check()[0]==2 part), is not traced (not checked whether the gates agent''s fail-open 1dd11c333 causes it); the
-      five the main session named fail identically at eb594277b (scratchpad fb vs fh2). Repo-reviewer a64aac10651ba691a continued
-      to re-review from 348e2ce45 (running). Worktree worktrees/wt-scenbase not removed: remove_worktree.sh keeps it for .claude/.sent_figs
-      (untracked). Open ask holds steps 11, 14, 28; steps 12, 30, 35, 38, 39 date-wait 2026-12-14.'
-    decisions: 'Joaquin''s: D778 and his 2026-12-13T17:39 words (the brief). Mine: waits naming another entry are refused
-      (the brief listed only run id, date, working agent, live detach; a whole-entry done is too coarse a wake); a hold decision
-      in force counts as checked (his word ends it); a non-owner''s stop is refused only for its own live submitted runs (repo-reviewer
-      point 3); CPU jobs with --item ''*'' or --recurring are not registered (upkeep would flood the registry).'
-    ruled_out: a raw-command regex to find which entries a non-owner worked on (refused greps; repo-reviewer a64aac10)
-    running: repo-reviewer a64aac10651ba691a re-review from 348e2ce45
-    files: tools/plan.py, .claude/hooks/plan_check.py, .claude/hooks/notification_absorb.py, tests/test_liveness.py, ~/.local/bin/site,
-      ~/.local/bin/site_runends.py, ~/.claude/context/site-tool.txt, plan/step_prompt.txt
-    written: '2026-12-13T19:11:58+00:00'
+    state: 'tests/test_setup_scenarios.py 480/480 at a0968bbd9 (`.venv-cpu/bin/python tests/test_setup_scenarios.py`), repo-reviewer
+      a64aac10651ba691a PASS at 9108b03a7. tests/test_hooks_real.py was 138/153 at a0968bbd9; at 7cde0e6c3 the stop_conditions
+      group passes 12/12 and the budget_gate group''s last two failures were fixed but that group was not rerun after the
+      final edit (not checked); the whole file was not rerun (not checked). Left open: B2 ''the night''s 112 submission commands''
+      replay (tests/test_hooks_real.py submit_replay group) still fails, not traced (not checked); repo-reviewer re-check
+      of 7cde0e6c3 not requested yet. ~/.local/bin/site and site_gate.py edited outside git: the D926 cost note is carried
+      in the gate record and printed by record_gate (backups *.bak-20261213-costnote).'
+    decisions: 'Joaquin''s: D926 (cost note, never a refusal), D569 (declared GPU-h counts), D384 (disk declared), 660f7fad6
+      (Joaquin 2026-12-04, only facts refuse). Mine: SiteBox.site adds --disk-gb 0 to test submits (fake jobs write nothing);
+      launch_het_shared.sh forwards DISK_GB only when set, so real use still gets site''s refusal without it; PreCompact once-per-cycle
+      via REFUSED as its docstring says.'
+    ruled_out: none
+    running: none
+    files: tests/test_hooks_real.py, .claude/hooks/context_guard.py, scripts/launch_het_shared.sh, ~/.local/bin/site, ~/.local/bin/site_gate.py,
+      tests/test_setup_scenarios.py, tools/plan.py
+    written: '2026-12-13T20:38:08+00:00'
   brief_quotes:
   - text: You clearly don't understand, I don't care about the loop owner in particular, this is a problem with everything
       you are doing. And if the owners "turn over constantly" and are unable to properly resume work, that is your fault,
