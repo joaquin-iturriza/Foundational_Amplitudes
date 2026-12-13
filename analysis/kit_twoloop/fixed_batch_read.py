@@ -300,6 +300,19 @@ def arm_plain(parts):
                      + [e.replace(r"MSE($\mu$)", "MSE(mu)").replace("prop.", "propagator").replace("16k", "16000") for e in ex])
 
 
+def upto_min_ylim(runs, x0=200):
+    """A curve panel's y range: every curve from step x0 up to its minimum (seed_read._ylim upto_min, which fails
+    when a minimum sits before x0: such a curve gives its minimum alone), room above; a later blow-up runs off the top."""
+    lo, hi = np.inf, -np.inf
+    for r in runs:
+        x, y = np.asarray(r["val_steps"]), np.asarray(r["val_curve"])
+        k = int(np.argmin(y))
+        m = (x >= x0) & (x <= x[k])
+        lo, hi = min(lo, y[k]), max(hi, y[m].max() if m.any() else y[k])
+    pad = (hi - lo) / 12   # plot margin (layout)
+    return [lo - pad, hi + 3 * pad]
+
+
 def curve_figs():
     """curvefig: the validation curves of the one-loop cells where B2 reads HIGHER (worse beyond the seed range), each
     cell a panel with its K (searched batch) and F (B2) runs at seeds 42-44, each run's minimum marked; one figure per
@@ -333,7 +346,7 @@ def curve_figs():
                     stats.append({"cell": c, "arm": arm, "seed": sd, "best_frac": x[j] / x[-1], "rise": y[-1] - y[j],
                                   "nll": P[c][3] == NLL1, "B2_over_Bstar": B2 / Bs})
             (up if B2 > Bs else down).append(i)
-            yl = sr._ylim(runs, upto_min=True)   # each curve up to its minimum: a later blow-up runs off the top
+            yl = upto_min_ylim(runs)
             D = srch[c]["D_train"]
             who, target, ex, ylab = P[c]
             panels.append({"label": f"({i}) {who}, {target}\n$D_{{\\rm train}}={D:.0f}$" + ("\n" + ", ".join(ex) if ex else ""),
