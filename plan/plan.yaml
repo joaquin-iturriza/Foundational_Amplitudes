@@ -46205,6 +46205,7 @@ entries:
         after __B64__)'
       at: '2026-12-13T17:06:38+00:00'
       by: aedbe71b204f0be5f
+      checked_at: '2026-12-13T17:13:31+00:00'
     - text: The sigma stage loads the trial's own config.yaml, asserts training.loss HETEROSC, sets heterosc_sigma_stage_steps
         250, is_dyhpo_run false
       src: scripts/job_catalog_v3_short.sh:908-925
@@ -46219,17 +46220,20 @@ entries:
         reported to the sweep cfg.training.increment_steps = None'
       at: '2026-12-13T17:04:25+00:00'
       by: aedbe71b204f0be5f
+      checked_at: '2026-12-13T17:13:31+00:00'
     - text: Read parent is OUT/sigma_stage for a HET arm
       src: scripts/job_catalog_v3_short.sh:968
       cited: READ_PARENT="$OUT"; [ -n "$HET" ] && READ_PARENT="$OUT/sigma_stage"
       at: '2026-12-13T17:04:25+00:00'
       by: aedbe71b204f0be5f
+      checked_at: '2026-12-13T17:13:31+00:00'
     - text: DAN axis reads recipes/catalog_daniel_heldout.yaml, DANID reads recipes/catalog_v4_dan_identical.yaml
       src: scripts/job_catalog_v3_short.sh:632-634
       cited: 'DAN) echo recipes/catalog_daniel_heldout.yaml ;; # DANID: the catalog_v4 training entries identical to one of
         DAN''s processes, on their own test pools (calibration) DANID) echo recipes/catalog_v4_dan_identical.yaml ;;'
       at: '2026-12-13T17:06:58+00:00'
       by: aedbe71b204f0be5f
+      checked_at: '2026-12-13T17:13:31+00:00'
     - text: 'DAN probes are read with --allow-physics-mismatch (Daniel''s pools differ from catalog_v4''s physics: massive
         b, his alpha_s rule, coupling kind, MT), DANID being the calibration'
       src: scripts/job_catalog_v3_short.sh:1068-1072
@@ -46239,6 +46243,7 @@ entries:
         "DAN: cross-catalog read of arXiv:2606.23791''s held-out pools (plan dan_zeroshot_v4)")'
       at: '2026-12-13T17:07:14+00:00'
       by: aedbe71b204f0be5f
+      checked_at: '2026-12-13T17:13:31+00:00'
     - text: 'Scoring: tools/zero_shot_parent.py on the first --eval-subsample rows of the scored split; per probe npz with
         truth t, prediction q (in log|M|^2, inverted exactly) and q_aff (best affine map)'
       src: tools/zero_shot_parent.py:12-20
@@ -46253,12 +46258,15 @@ entries:
         MT, ymt, WT, WZ, WW, WH as its backend read them, coupling-order clause, order vector, alpha_s rule) and the b''s'
       at: '2026-12-13T17:07:32+00:00'
       by: aedbe71b204f0be5f
+      checked_at: '2026-12-13T17:13:31+00:00'
+      wrong: '''inverted exactly'' is said of the probe''s own statistics, not of q'
     - text: Eval-subsample default 2000
       src: tools/zero_shot_parent.py:56
       cited: ap.add_argument("--eval-subsample", type=int, default=2000, help="held-out events per probe (the first rows of
         --split)")
       at: '2026-12-13T17:04:25+00:00'
       by: aedbe71b204f0be5f
+      checked_at: '2026-12-13T17:13:31+00:00'
     - text: Per process MSE of log|M|^2 of q against t, and median over events of |q - t|; process-bootstrap 68% interval
         (2000 resamples, seed 0, 16/84% quantiles) of the median per-process log10 ratio
       src: analysis/catalog_daniel/dan_per_process.py:56-76
@@ -46273,6 +46281,7 @@ entries:
         len(r)]'
       at: '2026-12-13T17:11:01+00:00'
       by: aedbe71b204f0be5f
+      checked_at: '2026-12-13T17:13:31+00:00'
     - text: 'Sets: relabels = Daniel''s interp processes not identical to a catalog_v4 training entry; truly held out = Daniel''s
         extrap processes with no relabel in catalog_v4''s training; has a b = an external b or b~'
       src: analysis/catalog_daniel/dan_per_process.py:99-101
@@ -46281,6 +46290,7 @@ entries:
         n: not ov[n]["relabel"], lambda n: (has_b(n), draft["extrap"][n][0]))]'
       at: '2026-12-13T17:11:23+00:00'
       by: aedbe71b204f0be5f
+      checked_at: '2026-12-13T17:13:31+00:00'
     - text: 'Comparison arms: Suprio''s particle-ID embedding (draft figure''s numbers), hp58 per-process standardization,
         catalog_norm_B shared standardization, catalog_short_DlessInOrd_sigstage dimensionless + coupling orders, all on the
         same pools (first 2000 val events of recipes/catalog_daniel_heldout.yaml, no map fitted)'
@@ -46296,16 +46306,19 @@ entries:
         v4_het_long_best eval; and data/v4_trial1262_danid.npz, axis DANID (its'
       at: '2026-12-13T17:09:22+00:00'
       by: aedbe71b204f0be5f
+      checked_at: '2026-12-13T17:13:31+00:00'
     - text: The sigma-only stage asserts the trial's training.loss is HETEROSC
       src: scripts/job_catalog_v3_short.sh:920
       cited: assert str(cfg.training.loss) == "HETEROSC", cfg.training.loss
       at: '2026-12-13T17:09:50+00:00'
       by: aedbe71b204f0be5f
+      checked_at: '2026-12-13T17:13:31+00:00'
     - text: DAN probes are written with n_train 0
       src: scripts/job_catalog_v3_short.sh:1027-1028
       cited: 'if sys.argv[3] == "DAN" or os.environ.get("CATCASE_RUN"): p = {**p, "n_train": 0}'
       at: '2026-12-13T17:09:50+00:00'
       by: aedbe71b204f0be5f
+      checked_at: '2026-12-13T17:13:31+00:00'
     - text: 'catalog_daniel_heldout.yaml: Daniel''s published test_split.json (149 folders) minus the 10 2->1 processes =
         139'
       src: recipes/catalog_daniel_heldout.yaml:1-3
@@ -46314,6 +46327,7 @@ entries:
         is the relabel-free subset.'
       at: '2026-12-13T17:09:50+00:00'
       by: aedbe71b204f0be5f
+      checked_at: '2026-12-13T17:13:31+00:00'
     - text: 'catalog_v4_dan_identical.yaml: the catalog_v4 training entries identical to a held-out process of Daniel''s split,
         from v4_heldout_overlap.py'
       src: recipes/catalog_v4_dan_identical.yaml:1-2
@@ -46321,6 +46335,7 @@ entries:
         # held-out process of Daniel''s split (dan_zeroshot_v4''s calibration read, axis DANID); do not edit'
       at: '2026-12-13T17:09:50+00:00'
       by: aedbe71b204f0be5f
+      checked_at: '2026-12-13T17:13:31+00:00'
     - text: q uses the parent's shared target standardization when its stats are shared (affine_multiplicity or shared_standardization),
         else none (per_process)
       src: tools/zero_shot_parent.py:313-320
@@ -46330,6 +46345,8 @@ entries:
         "twin" else: mu_c = sd_c = None; kind = "per_process"'
       at: '2026-12-13T17:09:50+00:00'
       by: aedbe71b204f0be5f
+      checked_at: '2026-12-13T17:13:31+00:00'
+      wrong: omits the twins branch (a --twins probe uses its training process's stats, kind twin)
     - text: 'Per set and arm: median MSE over processes, median after the affine map (q_aff), median of the per-process median
         |q - t| (arms with events), and catalog_v4 over each other arm split all / no_b / b'
       src: analysis/catalog_daniel/dan_per_process.py:108-127
@@ -46345,11 +46362,15 @@ entries:
         {})[sub] = boot_median_log_ratio( [new[n] for n in ns], [m[n] for n in ns])'
       at: '2026-12-13T17:12:01+00:00'
       by: aedbe71b204f0be5f
+      checked_at: '2026-12-13T17:13:31+00:00'
     - text: Overlap sets read from data/v4_heldout_overlap.json
       src: analysis/catalog_daniel/dan_per_process.py:90
       cited: ov = json.load(open(os.path.join(D, "v4_heldout_overlap.json")))["processes"]
       at: '2026-12-13T17:12:11+00:00'
       by: aedbe71b204f0be5f
+      checked_at: '2026-12-13T17:13:31+00:00'
+    checked_by: ad668e300d04c5894
+    checked_at: '2026-12-13T17:13:31+00:00'
 - id: finetune_mechanism
   title: Why fine-tuning loses its head start
   question: Does the restart of a converged parent (full lr, fresh optimizer) destroy a fine-tune's head start, and does a
