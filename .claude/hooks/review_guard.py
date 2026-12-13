@@ -13,7 +13,7 @@ works one backlog.
                       or a blocking verdict whose fixes are being applied) and a recorded reviewer holds it; the
                       refusal names the agent to continue with SendMessage (the user, 2026-10-29: "Why as a line in
                       claude md instead of making it mechanical?"). A stale lock (180 min, review_backlog.sh
-                      LOCK_TTL_MIN) lets a fresh reviewer through.
+                      LOCK_TTL_MIN), or one whose reviewer's transcript has been quiet 30 min, lets a fresh one through.
 Python on purpose: a crash exits 1, which does not block."""
 import datetime, json, os, re, sys, time
 
@@ -25,6 +25,22 @@ STATE = os.path.join(ROOT, ".claude", ".review_state")
 LOG = os.path.join(STATE, "lock_calls.log")
 PILLARS = ("repo-reviewer", "notes-editor", "claudemd-keeper")
 LOCK_TTL_S = 180 * 60
+IDLE_S = 30 * 60          # a holder whose transcript is quiet this long is dead (agent_redesign 2026-12-13: 180 min)
+TRANSCRIPTS = os.environ.get("REVIEW_TRANSCRIPTS") or os.path.expanduser("~/.claude/projects")
+
+
+def held(lock, aid):
+    """the lock holds: under LOCK_TTL_S old, and its holder active within IDLE_S (its transcript written, or the lock
+    itself taken, that recently); a dead reviewer's lock no longer blocks the next one for 3 h."""
+    if not os.path.exists(lock):
+        return False
+    now, t = time.time(), os.path.getmtime(lock)
+    if now - t >= LOCK_TTL_S:
+        return False
+    import glob
+    seen = [os.path.getmtime(f) for f in glob.glob(os.path.join(TRANSCRIPTS, "*", "*", "subagents",
+                                                                "agent-%s.jsonl" % aid))] if aid else []
+    return now - max(seen + [t]) < IDLE_S
 PAT = re.compile(r"review_backlog\.sh\s+(begin|advance)\b(?:\s+([A-Za-z_-]+))?")
 DATA_PROGS = {"grep", "egrep", "fgrep", "rg", "git"}     # their arguments are patterns and messages
 DATA_FEEDERS = {"cat", "tee", "git"}                     # a heredoc body fed to them is text written or committed
@@ -82,12 +98,12 @@ def bash(inp):
     me = inp.get("agent_id") or ""
     for verb, target in calls:            # one reviewer per backlog, resumed ones included (2026-11-24: two
         lock, holder = (os.path.join(STATE, target + x) for x in (".lock", ".holder"))   # resumed keepers both began)
-        held = os.path.exists(lock) and time.time() - os.path.getmtime(lock) < LOCK_TTL_S
-        other = open(holder).read().strip() if held and os.path.exists(holder) else ""
+        other = open(holder).read().strip() if os.path.exists(lock) and os.path.exists(holder) else ""
+        other = other if other and held(lock, other) else ""
         if other and other != me:
             print(f"BLOCKED by review_guard: the {target} lock is held by the reviewer {other}; '{verb}' from {me or '?'} "
                   f"would review or release another reviewer's backlog. The caller continues {other} (SendMessage) "
-                  f"instead, or waits for its advance or the 180-min expiry.", file=sys.stderr)
+                  f"instead, or waits for its advance, or for 30 min without activity in its transcript.", file=sys.stderr)
             return 2
         if verb == "begin" and me:
             open(holder, "w").write(me + "\n")
@@ -106,13 +122,16 @@ def agent(inp):
             open(rec, "w").write(m.group(1) + "\n")
         return 0
     lock = os.path.join(STATE, who + ".lock")
-    if not (os.path.exists(lock) and os.path.exists(rec) and time.time() - os.path.getmtime(lock) < LOCK_TTL_S):
+    if not (os.path.exists(lock) and os.path.exists(rec)):
         return 0
     aid = open(rec).read().strip()
+    if not held(lock, aid):
+        return 0
     sys.stderr.write(
         "review_guard: the %s pillar's lock is held by the reviewer %s (a review in progress, or a blocking verdict "
         "whose fixes are being applied). Continue it instead of launching a new one: SendMessage to %s, naming the fix "
-        "commits. A fresh reviewer goes through once the lock is released (advance) or stale (180 min).\n"
+        "commits. A fresh reviewer goes through once the lock is released (advance), or after 30 min without activity in "
+        "the reviewer's transcript.\n"
         % (who, aid, aid))
     return 2
 
