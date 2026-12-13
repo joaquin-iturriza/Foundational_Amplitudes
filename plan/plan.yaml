@@ -91999,7 +91999,7 @@ entries:
     since: '2026-12-13T17:23:31+00:00'
     state_at: '2026-12-13T17:23:44+00:00'
     context: 83037
-    context_at: '2026-12-13T17:25:24+00:00'
+    context_at: '2026-12-13T17:25:32+00:00'
   step_why:
     3:
       feeds: whether the fine-tune's lost edge at D_train = 3162 survives when both arms search the batch size (D649), or
