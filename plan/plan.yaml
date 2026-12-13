@@ -61180,7 +61180,8 @@ entries:
       2026-12-13). Not done: the main session''s 2026-12-01 addition (about 1 GiB, 416 rows of lxplus amp_data_cache, mostly
       kit_uq_zg* n500000; 30 kit_uq_zg entries still in /eos/user/j/joiturri/tmp/amp_data_cache): D676 covers CC only, and
       lxplus EOS (790.98 GB of 1.00 TB after D713) is not short, so it is not debris in the way; left, not asked.'
-  step_waits: {}
+  step_waits:
+    '2': a803f04d43f82e793
   targets:
   - batch: disk_inventory
     wall_h: 1.0
@@ -61305,7 +61306,8 @@ entries:
       scripts/job_runs_usage.sh}; lxplus /eos/user/j/joiturri/tmp/{zz_sweep_prune,zz_sweep_prune2,zz_sweep_prune3,runs_usage.tsv};
       ~/.local/bin/site (branch quoting fix, backup site.bak-20261201-quotebranch)
     written: '2026-12-01T05:01:29+00:00'
-  step_waits_at: {}
+  step_waits_at:
+    '2': '2026-12-13T17:11:54+00:00'
   links:
   - decision: D676
     clause: and the tmp/zz_catft_* scratch dirs once no open work reads them
