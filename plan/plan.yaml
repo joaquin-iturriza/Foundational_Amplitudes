@@ -64904,8 +64904,7 @@ entries:
     units: null
     start: '2026-11-30T13:20:54+00:00'
     at: '2026-11-30T13:20:54+00:00'
-  step_waits:
-    '4': design reviewer a9b3fae939502a7d2 on the Jean Zay e+e- -> b bbar re-read design (recorded 2026-12-13)
+  step_waits: {}
   handoff:
     state: '2026-11-30 15:10. All evaluable 8k-addendum cells are in: CC CPU job 17/17 (the finale u ubar -> g g 10^3.5 trial
       first failed because its checkpoint .pt.gz was missing from the CC copy; re-copied from lxplus, re-evaluated) -> delta_data/ccin2p3_8kd7.npz;
@@ -65014,8 +65013,7 @@ entries:
       if:
       - 'pools corrected: submit, read with the reshift as on lxplus'
       - 'correction not done: these cells stay absent from the figures, named in the caption'
-  step_waits_at:
-    '4': '2026-12-13T21:34:32+00:00'
+  step_waits_at: {}
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
