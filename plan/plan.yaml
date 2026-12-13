@@ -16581,7 +16581,8 @@ entries:
     '35': '2026-12-14: its 2026-12-10 re-measure date has come; run token_share.py --refusals on 2026-12-04..12-11'
     '38': '2026-12-14: re-check against the owed-figure gate (stop_conditions.py --owed) whether these figures were sent;
       the cold read a1515552db10fd724 handed back 2026-12-04T15:15'
-    '39': a55411519380bbcc7
+    '39': '2026-12-14: re-check whether the owed_triage list (scratchpad owed_triage.tsv, 25 items set aside 2026-12-04) was
+      sent; the agent named before, a55411519380bbcc7, was a send_check fix, not this list'
     '40': FA-ccin2p3-c6f9a513
   owner:
     agent: a4e3ceb60799a7d8f
@@ -18331,7 +18332,7 @@ entries:
     '36': '2026-12-04T10:25:38+00:00'
     '37': '2026-12-04T14:25:13+00:00'
     '38': '2026-12-13T18:29:48+00:00'
-    '39': '2026-12-04T15:18:24+00:00'
+    '39': '2026-12-13T18:30:47+00:00'
     '40': '2026-12-13T18:28:30+00:00'
     '11': '2026-12-13T18:29:05+00:00'
     '12': '2026-12-13T18:29:15+00:00'
