@@ -4,6 +4,7 @@ on mse'): per searched cell, its kept trial rerun at seeds 42-44 as it ran (K), 
 (F) and, two-loop only, with the checkpoint picked on the mu MSE (M).
 
     python3 analysis/kit_twoloop/fixed_batch_read.py curves     # Jean Zay CPU job: validation curves of the one-loop higher cells
+    python3 analysis/kit_twoloop/fixed_batch_read.py curvefig   # those curves, one figure per process, under OUT/fixed_batch
     python3 analysis/kit_twoloop/fixed_batch_read.py [two_loop|one_loop]   # verdicts and seed bars to stdout, figures under OUT/fixed_batch
 
 Inputs: two-loop, the SCRREAD lines of every run in OUT/fixed_batch.jsonl (scratch_read.py collect on Jean Zay, read
@@ -192,10 +193,96 @@ def collect_curves(cells):
     print(f"collect_curves: {len(got)} runs -> {CURVES}")
 
 
+PROC1 = {"v4_epem_ccxg_nlo": r"$e^+e^-\to c\bar c g$", "uubar_Zg_nlo": r"$u\bar u\to Zg$", "gg_ttbar_nlo": r"$gg\to t\bar t$",
+         "uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$", "uubar_ddbarg_qcdborn_nlo": r"$u\bar u\to d\bar d g$",
+         "uubar_ZZ_nlo": r"$u\bar u\to ZZ$"}
+PLAIN1 = {"v4_epem_ccxg_nlo": "e+e- -> c c~ g", "uubar_Zg_nlo": "u u~ -> Z g", "gg_ttbar_nlo": "g g -> t t~",
+          "uubar_ddbar_qcdborn_nlo": "u u~ -> d d~", "uubar_ddbarg_qcdborn_nlo": "u u~ -> d d~ g", "uubar_ZZ_nlo": "u u~ -> Z Z"}
+PARENT1 = {"T": "tree-level", "TL": "tree + one-loop", "L": "one-loop"}
+
+
+def arm_words(sweep, probe):
+    """What a one-loop cell trains, read off its arm token (<family>_<arm>_<probe>_d<k>): from scratch or fine-tuned
+    from which pretraining, on V or V/B."""
+    import re
+    tok = sweep[:sweep.index("_" + probe)].split("_")[-1]
+    a = re.match(r"(scr|ft(TL|T|L))", tok)
+    who = "from scratch" if a[1] == "scr" else f"fine-tuned from {PARENT1[a[2]]} pretraining"
+    return who + (", on V/B" if "vb" in tok else ", on V")
+
+
+def curve_figs():
+    """curvefig: the validation curves of the one-loop cells where B2 reads HIGHER (worse beyond the seed range), each
+    cell a panel with its K (searched batch) and F (B2) runs at seeds 42-44, each run's kept checkpoint marked; one
+    figure per process (the passed step-23 design: 'worse, listed with its validation curves')."""
+    sys.path.insert(0, os.path.join(ROOT, "analysis", "loop_transfer_uudd"))
+    import seed_read as sr   # noqa: E402 (this directory)
+    from transfer_read import probe_of
+    cur = json.load(open(CURVES))
+    srch = {x["sweep"]: x for x in json.load(open(os.path.join(ROOT, "analysis", "hp_defaults", "data", "batch_choice.json")))["searches"]}
+    rows, _ = compare(one_loop("med_abs_ln"), "F")
+    cells = [c for c, _, _, v in rows if v == "HIGHER"]
+    by = {}
+    for c in cells:
+        by.setdefault(probe_of(c), []).append(c)
+    stats = []
+    for p, cs in by.items():
+        cs.sort(key=lambda c: (arm_words(c, p), srch[c]["D_train"], c))
+        recs, panels, lines = [], [], []
+        for i, c in enumerate(cs, 1):
+            runs = []
+            for arm, tag in (("K", "kb"), ("F", "fb")):
+                for sd in (42, 43, 44):
+                    k = next(k for k in cur if k.startswith(c + "__") and k.endswith(f"_rerun{tag}s{sd}"))
+                    x, y = cur[k]
+                    runs.append({"val_steps": x, "val_curve": y})
+                    recs += [{"panel": i - 1, "arm": f"{arm}{sd}", "x": a, "y": b} for a, b in zip(x, y)]
+                    j = int(np.argmin(y))
+                    recs.append({"panel": i - 1, "arm": f"m{arm}", "x": x[j], "y": y[j]})
+                    stats.append({"cell": c, "arm": arm, "seed": sd, "best_frac": x[j] / x[-1], "rise": y[-1] - y[j]})
+            yl = sr._ylim(runs, upto_min=False)
+            D = srch[c]["D_train"]
+            panels.append({"label": f"({i}) $D_{{\\rm train}}={D:.0f}$", "ylim": yl, "ylabel": sr.VAL})
+            ch = srch[c]["choices"]
+            lines.append(f"({i}) {arm_words(c, p)}, D_train = {D:.0f}, B* = {srch[c]['best_batch']}, B2 = {ch[1]} [{c}]")
+        arms = {}
+        for arm, col, lab in (("K", "blue", "batch $B^*$"), ("F", "vermillion", r"batch $B_2$")):
+            for sd in (42, 43, 44):
+                arms[f"{arm}{sd}"] = {"label": lab if sd == 42 else None, "color": col, "marker": None, "line": "-"}
+            arms[f"m{arm}"] = {"label": None, "color": col, "marker": "v", "line": ""}
+        arms["key_min"] = {"label": "kept checkpoint", "color": "black", "marker": "v", "line": "", "key": True}
+        base = os.path.join(FIG, f"one_loop_F_curves_{p}")
+        cap = (f"Validation loss against training step for {PLAIN1[p]} at one loop, one panel per searched cell where "
+               "training at the second-smallest offered batch B2 ends worse than at the searched batch B* beyond the "
+               "three seeds' range in the median of |ln(|V_pred|/|V_true|)| on the test events. Legend: \"batch B*\" "
+               "(blue) = the search's kept trial rerun at the batch the search picked, B*, seeds 42, 43, 44; \"batch B2\" (vermillion) = "
+               "the same trial and learning rate at B2, same seeds and steps; \"kept checkpoint\" (triangle) = each run's "
+               "lowest validation point, the model that is scored. Each seed draws its own D_train training events. "
+               "y axis: <(y-mu)^2/2sigma^2 + ln sigma>_val + BCE_sign, with y the standardized target, mu and sigma the "
+               "network's predicted mean and width and BCE_sign the sign classifier's cross-entropy. Each panel's y "
+               "range covers the curves from step 200 on without isolated spikes, which run off the top. Panels: "
+               + "; ".join(lines) + ".")
+        spec = {"kind": "panels", "out": base, "records": recs, "arms": arms, "panels": panels, "ncols": 2,
+                "sharey": False, "xlabel": "training step", "ylabel": sr.VAL, "yscale": "linear",
+                "legend": "upper right", "panel_loc": "lower left", "legend_panel": 0}
+        os.makedirs(FIG, exist_ok=True)
+        s._draw(spec, base, cap)
+        print("FIG", base + ".png")
+    for arm in ("K", "F"):
+        f = np.array([r["best_frac"] for r in stats if r["arm"] == arm])
+        r = np.array([r["rise"] for r in stats if r["arm"] == arm])   # last minus lowest validation loss, nats
+        print("BESTFRAC " + json.dumps({"arm": arm, "runs": len(f), "median": float(np.median(f)),
+                                        "share_last_tenth": float(np.mean(f > 0.9)), "share_first_half": float(np.mean(f < 0.5)),
+                                        "share_last_above_best_by_1": float(np.mean(r > 1)),
+                                        "rise_median": float(np.median(r))}))
+
+
 def main():
     if sys.argv[1:2] == ["curves"]:   # the one-loop cells F reads higher in
         rows, _ = compare(one_loop("med_abs_ln"), "F")
         return collect_curves(sorted(c for c, _, _, v in rows if v == "HIGHER"))
+    if sys.argv[1:2] == ["curvefig"]:
+        return curve_figs()
     want = sys.argv[1:] or ["two_loop", "one_loop"]   # one study alone: its collect ended first
     for study, load, arms in (("two_loop", two_loop, ("F", "M")), ("one_loop", one_loop, ("F",))):
         if study not in want:
