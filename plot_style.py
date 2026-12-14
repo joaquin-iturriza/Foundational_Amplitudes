@@ -648,7 +648,7 @@ def ratio_range(rats):
 #: the legend entry of the frame-edge markers of a log ratio panel (bins with true events and no predicted one)
 NO_PRED_LABEL = "arm predicting none in the bin"
 #: the legend entry of a ratio bin drawn as a dot (no ratio bin on either side of it; check_caption refuses "ratio" in a label)
-LONE_LABEL = "bin with no bin beside it"
+LONE_LABEL = "isolated bin"   # final cold read 2026-12-14: "bin with no bin beside it" did not read
 #: a log ratio panel is drawn at RATIO_TALL_H of its axes, a tick per decade
 #: (cold read 2026-12-14: on a quarter-height 1..1e4 panel with ticks 1 and 1e3 a factor-of-3 drift read flat)
 RATIO_TALL_H = 0.5
@@ -807,7 +807,9 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
                 f"{fin.max():.4g}): leave ratio='auto' so every bin is inside the frame"]
     if log_ratio:
         r.set_yscale("log")
-        pad = 1.6   # a fifth of a decade past the enclosing powers: a line on the end tick clears the frame
+        # past the enclosing powers by 8% of the span (at least a fifth of a decade), so a bin on the end value clears the
+        # frame (final cold read 2026-12-14: on a 6-decade panel a fifth of a decade put ratios of 1.02 on the frame, read as clipped)
+        pad = min(3.0, max(1.6, 10.0 ** (0.08 * np.log10(ratio[1] / ratio[0]))))   # under half a decade: no empty decade
         lo_f = ratio[0] / pad
         if zero:   # a band under the lowest ratio, one marker row per arm empty somewhere (fourth cold read 2026-12-14:
             # rows inside the data range read as ratio values); its share of the panel from the panel's height
@@ -815,8 +817,11 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
             h_pt = (ax.get_position().height * ax.figure.get_figheight() * 72 * getattr(ax, "_ps_h_mult", 1.0)
                     * (RATIO_TALL_H if tall else 0.25))
             F = min(0.3, (3 + 3.2 * k) / max(h_pt, 1.0))
-            L, H = np.log10(ratio[0]), np.log10(ratio[1] * pad)
-            lo_f = min(lo_f, 10.0 ** ((L - F * H) / (1 - F)))
+            # the band ends a pad under the lowest ratio, cut off from the ratio axis by a line, with no ratio tick in it
+            # (final cold read 2026-12-14: a marker at 1e-3.5 read as a ratio value)
+            L, H = np.log10(ratio[0] / pad), np.log10(ratio[1] * pad)
+            lo_f = 10.0 ** ((L - F * H) / (1 - F))
+            r.axhline(10.0 ** L, color="0.4", lw=0.6, zorder=5)
         r.set_ylim(lo_f, ratio[1] * pad)
         ticks = log_ticks(*ratio, most=7)   # the range ends on powers of ten: one tick per decade
         thin = []

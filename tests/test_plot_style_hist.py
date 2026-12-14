@@ -215,7 +215,7 @@ def test_log_ratio_round_ticks():
         pos = np.array(pred) / 100
         floor = 10.0 ** np.floor(np.log10(min(pos[pos > 0])))   # out to the enclosing power of ten, no further
         # no empty band; with an empty predicted bin, the marker band under the data (fourth cold read) and no more
-        assert lo < min(pos[pos > 0]) and hi > max(pos) and lo > floor / (10 if 0 in pred else 2), (pred, lo, hi)
+        assert lo < min(pos[pos > 0]) and hi > max(pos) and lo > floor / (10 if 0 in pred else 10 ** 0.5), (pred, lo, hi)   # under half a decade past it (final cold read: an 8% margin)
 
 
 def test_log_ratio_wide_span_readable():
@@ -251,3 +251,25 @@ def test_log_ratio_wide_span_readable():
     assert len(tri) == 2 and abs(ys[0] - ys[1]) > 2, ys
     y1 = r.transData.transform((0.5, 1.0))[1]   # every marker row under the lowest ratio drawn (here 1): never read as a value
     assert all(y + 2 < y1 for y in ys), (ys, y1)
+
+
+def test_log_ratio_final_cold_read():
+    """Final cold read 2026-12-14 of qn_embedding: (a) the no-prediction band is cut off from the ratio axis by a line,
+    every ratio tick above it; (c) ratios of 1.02 on a 6-decade panel clear the frame by 5% of the panel."""
+    e = np.arange(9.0)
+    t = np.full(8, 100.0)
+    empty = dict(label="a", edges=e, truth=t, pred=np.array([0, 100, 100, 100, 100, 100, 100, 1e5], float))
+    fig, ax = ps.figure()
+    r = ps.true_pred_hist(ax, [empty], log_ratio=True)
+    sep = [l.get_ydata()[0] for l in r.lines if l.get_linestyle() == "-" and len(l.get_ydata()) == 2
+           and l.get_ydata()[0] == l.get_ydata()[1] and l.get_ydata()[0] != 1]
+    assert len(sep) == 1 and sep[0] < 1.0
+    tri = [l for l in r.lines if l.get_marker() == "v"]
+    assert tri and all(l.get_ydata()[0] < sep[0] for l in tri)
+    assert min(r.get_yticks()) > sep[0], r.get_yticks()
+    near = dict(label="b", edges=e, truth=t, pred=np.array([102, 150, 300, 1e3, 1e4, 1e5, 1e7, 1e8], float))
+    fig, ax = ps.figure()
+    r = ps.true_pred_hist(ax, [near], log_ratio=True)
+    lo, hi = np.log10(r.get_ylim())
+    assert (np.log10(1.02) - lo) / (hi - lo) > 0.05
+    assert ps.LONE_LABEL == "isolated bin"

@@ -52,9 +52,11 @@ ARMS = {"qn": {"label": "all quantum numbers", "color": "blue", "marker": "o", "
         "no_BL": {"label": "without $B$, $L$", "color": "sky", "marker": "^"},
         "no_BL_spin": {"label": "without $B$, $L$, spin", "color": "green", "marker": "v"},
         "pid": {"label": "PDG id, token", "color": "orange", "marker": "s", "open": True, "line": "--"},
-        "species": {"label": "PDG id, linear", "color": "vermillion", "marker": "D", "open": True, "line": "--"},
+        # each PDG-id arm its own dash, so one lying on another shows through its gaps (final cold read 2026-12-14:
+        # "PDG id + mass, linear" invisible under the others on the Delta histogram)
+        "species": {"label": "PDG id, linear", "color": "vermillion", "marker": "D", "open": True, "line": "-."},
         "species_mass": {"label": "PDG id + mass, linear", "color": "purple", "marker": "P", "open": True,
-                         "line": "--"}}
+                         "line": ":", "lw": 2.0, "zorder": 3}}
 for a, (_, lab, c) in ENTRIES.items():   # read against the D630 table arm (without B, L)
     ARMS[a] = {"label": lab, "color": c, "marker": "o"}
 # (arm, reference): the design's comparisons; pid against qn reproduces interp_read.json's v4_D (a cross-check)
