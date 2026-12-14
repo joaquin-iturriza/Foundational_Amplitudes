@@ -127,8 +127,14 @@ def gate(specs):
             s = json.load(open(st))
             if not s.get("ok"):
                 bad.append((path, "audit failed")); continue
-            if s.get("key") != stamp_key(path):
-                bad.append((path, "changed since its audit"))
+            key = stamp_key(path)
+            if s.get("key") != key:
+                old = s.get("key") or {}
+                # a stamp of the first audit (before 38bb36aa9) keys alpha_s on [size, mtime]: the pool may be unchanged
+                fmt = isinstance(old.get("alphas"), list) and old.get("identity") == key["identity"] \
+                    and old.get("mtime_ns") == key["mtime_ns"]
+                bad.append((path, "stamp of an older audit format (pool bytes unchanged): re-audit" if fmt
+                            else "changed since its audit"))
     return bad
 
 

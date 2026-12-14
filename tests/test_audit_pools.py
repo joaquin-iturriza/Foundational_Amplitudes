@@ -27,6 +27,10 @@ def test_gate_stamp(tmp_path, monkeypatch):
     assert ap.gate(["x"]) == [(pool, "changed since its audit")]
     json.dump({"ok": False, "key": ap.stamp_key(pool)}, open(pool + ".audit.json", "w"))
     assert ap.gate(["x"]) == [(pool, "audit failed")]
+    # fg_preproc 2026-12-14: CC stamps written before 38bb36aa9 (alpha_s keyed [size, mtime]) read as a rewrite
+    k = ap.stamp_key(pool); k["alphas"] = [80, 1]
+    json.dump({"ok": True, "key": k}, open(pool + ".audit.json", "w"))
+    assert ap.gate(["x"]) == [(pool, "stamp of an older audit format (pool bytes unchanged): re-audit")]
 
 
 def test_spread():
