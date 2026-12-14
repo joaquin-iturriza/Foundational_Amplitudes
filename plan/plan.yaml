@@ -93209,6 +93209,12 @@ entries:
       t~) as new searches with their own names, with the same space and budget. Read each pick against the step-3 scratch
       picks (val-MSE and val-median) in test median |ln| per region. Design, review, then submit at site pick''s width once
       step 6 is read.'
+    5: 'Step 8 (the path''s first part, the target standardization, one change; D746 keeps fine-tunes off own): on e+e- ->
+      t t~ one loop and b b~ -> Z Z, D_train 3162, 8500 steps, seeds 42-44, scratch at S''s step-3 settings with the target
+      standardized by the parent''s pooled (mu, sigma) (a new data.target_stats_from <run dir> knob for runs without a parent,
+      experiment.init_data, in a worktree with a test) against step 6''s S (the standardization alone) and step 6''s N@S against
+      it (the rest of the path: tokenizer, off-shellness statistics, head map); test median |ln| per region and the trajectory
+      measure; design, review, submit at site pick''s width'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -95660,6 +95666,13 @@ entries:
       - 'the fine-tune pick under parent_shared is within S: the step-3 loss was the own standardization''s; reported with
         step 6''s fixed-HP read'
       - 'it still loses beyond the band 2.38: the loss is not the standardization''s; step 6''s decomposition names its part'
+    5:
+      feeds: why the fine-tune path loses the edge on e+e- -> t t~ one loop under parent_shared (D631, D746)
+      if:
+      - 'scratch with the parent''s standardization loses against S beyond s: the standardization is the path''s loss; the
+        fine-tune''s target standardization under D746 goes to Joaquin as a finding with its figure (the decision is his)'
+      - 'within S: the standardization is not it; the next part of the path (tokenizer, off-shellness statistics, head map)
+        is designed, one change each'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
