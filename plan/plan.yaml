@@ -92345,8 +92345,12 @@ entries:
       and runs.db item catalog_case); finding 2026-12-01 of catalog_case: its fine-tune grid was questioned and not run. Decisions:
       D922 ''we pretrain once and that''s it'' (one parent each, no second-seed parent); no decision on fine-tuning these
       cells (searched site decisions --project FA for fine-tune, catalog_case, qn_embedding)'
-    blocks_steps: &id006
+    blocks_steps:
     - 3
+    answered_at: '2026-12-14T11:17:38+00:00'
+    decision: dropped
+    withdrawn_at: '2026-12-14T11:17:38+00:00'
+    withdrawn_why: 'Joaquin 2026-12-14 ''What?'': the fine-tune axis dropped, step 3 removed'
   - ask: 'Scope: the fine-tune axis of the encoding ablation has no reference to compare against. Joaquin, on 2026-11-28 you
       wrote: "They want the quantum numbers embedding very well explained, every number there should earn it''s place, with
       a very clear reason as to why they are there, which particles they differentiate from each other, and if they don''t
@@ -93116,22 +93120,6 @@ entries:
       checked_at: '2026-12-13T17:30:11+00:00'
     checked_by: ae0cd17a987356dfb
     checked_at: '2026-12-13T17:30:11+00:00'
-  ask: 'Scope: the fine-tune axis of the encoding ablation has no reference to compare against. Joaquin, you asked that every
-    entry of the quantum-number embedding earn its place, and that the comparison with PDG ids include fine-tuning (2026-11-28).
-    The two pretrainings that serve as the reference for this test (catalog_case''s large-width catalog_v4 runs, quantum numbers
-    and PDG ids) were never fine-tuned. Should I fine-tune all six (the two references and the four ablation arms, one parent
-    each) on catalog_case''s four held-out targets at D_train 1e2, 1e3 and 1e4? That is 72 fine-tunes, about 22 GPU-h (an
-    estimate, assuming ~0.3 h per large-width fine-tune). Or should the fine-tune axis be left out? Then the verdict on each
-    entry rests on the zero-shot groups and the training classes only, so an entry that matters only after fine-tuning would
-    go undetected. The zero-shot ablation pretrainings go out now either way.'
-  waiting_since: '2026-12-13T17:08:52+00:00'
-  searched: site decisions --project FA (D630, D633, D692, D922, D926); catalog_case's plan entry (no fine-tune steps or runs
-    of the large-width cells); runs.db item catalog_case
-  ask_prior: 'no earlier result: no fine-tune of catalog_case''s large-width cells exists (searched catalog_case''s plan entry
-    and runs.db item catalog_case); finding 2026-12-01 of catalog_case: its fine-tune grid was questioned and not run. Decisions:
-    D922 ''we pretrain once and that''s it'' (one parent each, no second-seed parent); no decision on fine-tuning these cells
-    (searched site decisions --project FA for fine-tune, catalog_case, qn_embedding)'
-  blocks_steps: *id006
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
@@ -100184,7 +100172,7 @@ entries:
       and not better''. Earlier results: finding 2026-12-07T18:39 (single logs, g g own search), matched_step16.json/16s.json
       @3bde01c38 (V/B - U against V/B), matched_step21.json, matched_step23.json'
     blocks: the catalog extension and the transfer study on the new target
-    blocks_steps: &id007
+    blocks_steps: &id006
     - 9
     - 10
   owner:
@@ -104167,7 +104155,7 @@ entries:
     complicated and not better''. Earlier results: finding 2026-12-07T18:39 (single logs, g g own search), matched_step16.json/16s.json
     @3bde01c38 (V/B - U against V/B), matched_step21.json, matched_step23.json'
   blocks: the catalog extension and the transfer study on the new target
-  blocks_steps: *id007
+  blocks_steps: *id006
 - id: fg_preproc
   title: 'Suprio''s F_g target preprocessing: why some held-out processes (d d~ -> ZZZ) do poorly'
   question: Suprio's F_g divides |M|^2 by a sum over unitary-gauge tree diagrams of couplings^2 x propagator denominators
@@ -104328,7 +104316,7 @@ entries:
       fails, along with another in the same conditions with the R preprocessing to compare"; earlier result: docs/results.tex
       sec:fg-pair (finding 2026-12-10); question 2 first asked 2026-12-09T16:58 and 2026-12-11T13:17'
     blocks: step 1 waits on question 1, step 3 on question 2
-    blocks_steps: &id008
+    blocks_steps: &id007
     - 1
     - 3
   - ask: 'Permission classifier refusal: only you can add the md_allowlist line for the note to Suprio. Type: ! echo ''backups/suprio_requests/2026-12-09_fg_our_changes.tex   #
@@ -105194,7 +105182,7 @@ entries:
     along with another in the same conditions with the R preprocessing to compare"; earlier result: docs/results.tex sec:fg-pair
     (finding 2026-12-10); question 2 first asked 2026-12-09T16:58 and 2026-12-11T13:17'
   blocks: step 1 waits on question 1, step 3 on question 2
-  blocks_steps: *id008
+  blocks_steps: *id007
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
