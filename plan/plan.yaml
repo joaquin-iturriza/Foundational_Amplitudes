@@ -86993,7 +86993,7 @@ entries:
     between particles; expected to favour the quantum-number embedding over pIDs) and our held-out probes, each pretraining
     at its own searched HPs around the working points, several seeds (D633), read in median |Delta|, delta plots and kinematic
     distributions (D613), zero-shot and after fine-tuning?'
-  status: running
+  status: done
   quotes:
   - said_at: '2026-11-28T19:09:37.356000+00:00'
     text: I do believe that his dataset is too narrow and not useful for the use cases we care about, but we should design
@@ -92100,6 +92100,7 @@ entries:
     clause: catalog_case
     done: 2d2d53535
   checked_before: d48772cd3
+  writeup: 724fd0d56
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
