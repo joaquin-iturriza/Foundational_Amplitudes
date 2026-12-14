@@ -1,6 +1,5 @@
 # loop_r step 10: the memmap V/B parity check's pools (tests/test_memmap_data.py section 2), cut from
-# recipes/catalog_v4_train.yaml: three trees, one-loop with U (heavy final: Z), U = 0, colour-correlated Borns (g g -> g g,
-# u d -> a d u), and one loop-induced entry
+# recipes/catalog_v4_train.yaml: three trees, one-loop with U (heavy final: Z), U = 0, (the cc_born pools join once their sidecars exist on CC), and one loop-induced entry
 sampling:
   mode: mixture
   f_fwd: 0.15
@@ -56,20 +55,6 @@ processes:
 - name: v4_uux_taptam_nlo
   sqrts:
   - 21
-  - 6000
-  n_train: 50000
-  n_val: 5000
-  n_test: 5000
-- name: v4_gg_gg_nlo
-  sqrts:
-  - 20
-  - 6000
-  n_train: 50000
-  n_val: 5000
-  n_test: 5000
-- name: v4_ud_adu_nlo
-  sqrts:
-  - 30
   - 6000
   n_train: 50000
   n_val: 5000
