@@ -40,3 +40,25 @@ def test_newest_mtime_skips_vanished_file(tmp_path, monkeypatch):
         return real(p)
     monkeypatch.setattr(os.path, "getmtime", flaky)
     assert prune.newest_mtime(str(tmp_path)) == real(str(tmp_path / "a"))
+
+
+def test_prune_copies_survives_vanished_file(tmp_path, monkeypatch, capsys):
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
+    import prune_copies
+    for n, v in ((1, 1.0), (2, 2.0)):
+        td = tmp_path / "runs" / "sw" / ("trial_%d" % n)
+        (td / "models").mkdir(parents=True)
+        (td / "models" / "model_run1.pt").write_text("x")
+        (td / "config.yaml").write_text("training: {iterations: 5}\n")
+        (td / "out_1.log").write_text("val_loss_no_reg: %s\n" % v)
+        (td / "gone.txt").write_text("x")
+    real = os.path.getmtime
+    def flaky(p):
+        if p.endswith("gone.txt"):
+            raise FileNotFoundError(p)
+        return real(p)
+    monkeypatch.setattr(os.path, "getmtime", flaky)
+    monkeypatch.setattr(prune_copies, "referenced", lambda: set())
+    monkeypatch.setattr(sys, "argv", ["prune_copies", str(tmp_path / "runs")])
+    prune_copies.main()
+    assert "2 trials with models" in capsys.readouterr().out

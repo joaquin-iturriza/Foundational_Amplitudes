@@ -110,7 +110,7 @@ def main():
                 continue
             sz = sum(os.path.getsize(f) for f in mf)
             tail = "%s/%s" % (sweep, os.path.basename(td))
-            newest = max(os.path.getmtime(os.path.join(dp, f)) for dp, _, fs in os.walk(td) for f in fs)
+            newest = __import__("prune").newest_mtime(td)  # sweep/ is on sys.path via referenced()
             if td == best:
                 why = "the sweep's best (val %.4g)" % done[td]
             elif tail in refs:
