@@ -4090,6 +4090,30 @@ def ask_prior_problem(ask, prior):
     return ""
 
 
+def decisions_in_force():
+    c = db()
+    rows = c.execute("SELECT id, covers, quote FROM decisions WHERE project=? AND in_force=1", (PROJECT,)).fetchall() if c else []
+    return [(i, {"covers": [x.strip() for x in (cv or "").split(",")], "quote": q or ""}) for i, cv, q in rows]
+
+
+def content_words(s):
+    return {w for w in re.findall(r"[a-z0-9]{4,}", (s or "").lower()) if w not in ASK_STOP}
+
+
+def ask_decision_notes(ask, eid, prior):
+    """(refusal, notes): a decision in force naming the entry in its covers that --prior does not cite; and each
+    decision whose quote or covers shares >=2 content words with the ask (D904 on the hp_defaults batch ask, 2026-12-14)."""
+    cited = set(re.findall(r"\bD\d{1,4}\b", prior or ""))
+    miss, notes, aw = [], [], content_words(ask)
+    for did, dd in decisions_in_force():
+        if covers_name(dd, eid) and did not in cited:
+            miss.append(did)
+        if len(aw & (content_words(dd["quote"]) | content_words(" ".join(dd["covers"])))) >= 2:
+            notes.append("%s: \"%s\" (covers: %s)" % (did, dd["quote"][:300], ", ".join(dd["covers"])[:120]))
+    return ("%s names %s in its covers and --prior does not cite it: quote it in --prior (or say why it does not "
+            "apply)" % (", ".join(miss), eid) if miss else ""), notes
+
+
 def cmd_ask(a):
     """An open question on the entry. Only what needs the answer waits (CLAUDE.md 0g): the entry stays running, routed
     by plan next, and its step prompt names the question and what it blocks. --holds-all (the whole entry waits)
@@ -4100,6 +4124,11 @@ def cmd_ask(a):
     if ask_under_limit_note(a.ask, a.id):
         print(ask_under_limit_note(a.ask, a.id), file=sys.stderr)
     why = ask_prior_problem(a.ask, a.prior)
+    if why:
+        sys.exit("plan: not asked: " + why)
+    why, notes = ask_decision_notes(a.ask, a.id, a.prior)
+    for n in notes:
+        print("note, a decision in force on this question: " + n, file=sys.stderr)
     if why:
         sys.exit("plan: not asked: " + why)
     bsteps = None
@@ -4206,6 +4235,17 @@ def cmd_link(a):
         l = {"decision": a.decision, "clause": a.clause}
         l.update({k: v for k, v in (("step", a.step), ("done", a.done), ("none", a.none)) if v is not None})
         entry(d, a.entry).setdefault("links", []).append(l)
+
+
+def cmd_questions(a):
+    n = 0
+    for e in load()[0]["entries"]:
+        if open_question(e):
+            n += 1
+            print("%d. %s (asked %s, blocks %s): %s" % (n, e["id"], e["waiting_since"][:16], e.get("blocks") or (
+                "steps %s" % e["blocks_steps"] if e.get("blocks_steps") else "not recorded"), e["ask"]))
+    if not n:
+        print("no open questions")
 
 
 def cmd_unlinked(a):
@@ -4913,6 +4953,7 @@ def main(argv=None):
         A("--clause", required=True, help="the covers clause"), A("--entry", required=True, help="the entry id"),
         A("--step", type=int, help="the entry's step that does it"), A("--done", help="the commit that did it"),
         A("--none", help="why no plan work is needed"))
+    cmd("questions", cmd_questions, "every OPEN question to the user across entries, numbered, each in full")
     cmd("unlinked", cmd_unlinked, "covers clauses of approve/scope decisions in force with no plan link",
         A("--since", help="only decisions said on or after this date"))
     cmd("unanswered", cmd_unanswered, "the user's messages since the open question do not answer it (it stays open)",

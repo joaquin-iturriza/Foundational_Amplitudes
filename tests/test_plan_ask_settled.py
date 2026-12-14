@@ -43,3 +43,14 @@ def test_open_questions_pass(monkeypatch):
     assert plan.ask_settled("Scope: extend the L-GATr slim search to 16 trials like LLoCa (102 GPU-h)?", "preproc_settle") == ""
     assert plan.ask_settled("Scope: change training.optimizer back to AdamW (D685) for the KIT rerun?", "x") == ""
 
+
+
+def test_ask_decision_note_and_covers_refusal(monkeypatch):
+    d904 = {"covers": ["kit_twoloop_data"], "quote": "stay towards the lower end of those ranges, perhaps the second smallest batch size, fixed"}
+    monkeypatch.setattr(plan, "decisions_in_force", lambda: [("D904", d904)])
+    ask = "Scope: which batch size ranges for the hp_defaults batch: lower end or second smallest?"
+    why, notes = plan.ask_decision_notes(ask, "hp_defaults", "D1 \"x\"")
+    assert why == "" and notes and notes[0].startswith("D904")      # not in covers: only a note
+    why, _ = plan.ask_decision_notes(ask, "kit_twoloop_data", "D1 \"x\"")
+    assert "D904" in why                                            # named in covers, not cited: refused
+    assert plan.ask_decision_notes(ask, "kit_twoloop_data", "D904 \"stay towards\"")[0] == ""   # cited: passes
