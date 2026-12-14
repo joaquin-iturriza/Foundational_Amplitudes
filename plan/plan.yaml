@@ -15826,11 +15826,6 @@ entries:
       reason (scratchpad owed_triage.tsv), so he can pull any back
     40: 'Weekly: rerun the failure-history extraction on Joaquin''s messages (commit the scratchpad extract.py/build.py as
       a tool first) and send him the per-class failure counts per week against the earlier weeks'
-    41: 'Restore every check downgraded on 2026-12-13 as a refusal with its recorded misfire fixed (misfire test and original-incident
-      test each); review-gate refusal; fail-closed on a submit or delete crash; repo-reviewer narrowing rule with a fixture;
-      repo-reviewer re-check; per-check table to the main session (Joaquin 2026-12-14). Done at 56b4436c8: sent_claims, data_delete
-      words, plan.py judgments, git_verify, md_guard. Left: site ack owed regex, review gate, fail-closed, reviewer rule,
-      re-check, table'
     42: 'Per D936 (''think about what to keep, what to change and why ... and then do it''; Joaquin 2026-12-14 rejected the
       ask on the reverts): for each proposed change of the 2026-12-14 per-check write-up (entries 6 git_verify mentions, 8
       reviewer lock 30 min, 11 site sync ships committed HEAD, 12 piped submit skips --check/--help, 13 repeat-ask overlap
@@ -16601,11 +16596,6 @@ entries:
       if:
       - 'a class falls: keep the change behind it'
       - 'a class holds or rises: trace it in the record and change the mechanism, no new rule'
-    41:
-      feeds: whether the redesign's gates still stop the harms they were built against
-      if:
-      - 'every original incident still refuses and every recorded misfire passes: report the table'
-      - 'a replay fails: fix the check and replay again before the table'
     42:
       feeds: 'D936: which of the restored checks keep their pre-13 code and which take a misfire fix'
       if:
@@ -16621,8 +16611,6 @@ entries:
     '38': '2026-12-15: re-check .claude/.sent_figs for the 10 held figures (main session sends them)'
     '39': '2026-12-15: the main session sends the set-aside list (scratchpad set_aside_list.txt); re-check the main transcript'
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
-    '41': repo-reviewer a64aac10651ba691a's re-check of restore13 at 68594c88f; then merge into trunk and copy the dispatcher
-      back
   owner:
     agent: ab55ae5bb519969b4
     state: working
