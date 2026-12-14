@@ -87048,7 +87048,7 @@ entries:
   - D887
   - D927
   next: null
-  done_when: null
+  done_when: grep -q 'label{sec:catcase}' docs/results.tex && python3 analysis/catalog_case/catcase_facts.py >/dev/null
   notes_ref: sec:catcase
   match: catcase_*
   evidence:
@@ -92099,6 +92099,7 @@ entries:
   - decision: D835
     clause: catalog_case
     done: 2d2d53535
+  checked_before: d48772cd3
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
