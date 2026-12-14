@@ -210,6 +210,7 @@ def delta(ps, spec, recs):
         _legend_box(spare, a)
         return f, spare, pa
     fig, a = ps.figure()
+    a._ps_h_mult = spec.get("h_mult", 1.0)   # "h_mult": a taller plot box, so a long legend takes less of it
     return _delta_body(ps, spec, recs, fig, a)
 
 
@@ -259,6 +260,7 @@ def strip(ps, spec, recs):
 
 def truepred(ps, spec, recs):
     fig, ax = ps.figure()
+    ax._ps_h_mult = spec.get("h_mult", 1.0)   # as delta's
     by = {d["arm"]: d for d in recs}
     models = [{"label": s.get("label"), "edges": by[k]["edges"], "pred": by[k]["pred"], "truth": by[k]["truth"],
                "style": {"color": _style(ps, s)["color"], "linestyle": s.get("line", "-") or "-"}} for k, s in spec["arms"].items() if k in by]
@@ -443,7 +445,9 @@ def _fit_top(ax, pad=0.1):
     (only the bins or points under each box count) and under the frame: no headroom beyond what they need (Joaquin
     2026-12-07: "I really don't understand the y axes limits"). Returns the y span it set, in axis-transform units."""
     from matplotlib.patches import StepPatch
+    import plot_style as ps
     fig = ax.figure
+    ps.layout(fig)   # measured at the final plot box (an h_mult box is taller: the legend takes less of it)
     fig.canvas.draw()
     rd = fig.canvas.get_renderer()
     tr = ax.yaxis.get_transform()
