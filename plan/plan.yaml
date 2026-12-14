@@ -99318,6 +99318,45 @@ entries:
       design under D630, D633; measure D613, D636; one seed D922, D641, D727; cost D926; pruning D19, D605; notes l.56 <-
       Joaquin''s words (''all the results and tests that I mention have to hold for fine tuning too''); all 19 + 19 probes
       <- step 2''s families (D834: probes both embeddings read).'
+    fix_at: '2026-12-14T17:06:38+00:00'
+    fix: 'Re-check of the 2026-12-14T17:00 step 10 design. Fixed against the second FIX: part (a) now runs on all 19 + 19
+      probes of step 2''s families (storyline4b.json @c19b6abcb: 19 t t~ H incl. dc_gg_ttxh, 19 multi-H incl. 7 dc_), resolution
+      counted in targets; gen_s4b_ft.py @22bcd90fb reproduces 436 sweeps, 525.4 GPU-h (108 drawn 272.9, 328 extra 252.6),
+      80 held; Jean Zay read again now: 189.8G of 5T, 357,916 of 500,000 files, so ~205 GB / ~57k files in flight fit; placement
+      1284 JZ / 24 CC from site pick. Still failing: (3, 4) part (a) still cannot call the effects it follows. Apply the design''s
+      own rule (95% interval over the 19 targets widened by 0.158 each side) to step 2''s zero-shot intervals: multi-H without
+      spin vs QN [+0.102,+0.867] -> lower -0.056, LEVEL; multi-H without spin vs without B,L [+0.118,+0.820] -> LEVEL; t t~
+      H without B,L,spin vs without B,L [-0.396,-0.092] -> upper +0.066, LEVEL. So a fine-tuned effect exactly equal to the
+      zero-shot one reads LEVEL, and ''does it survive fine-tuning'' is unanswerable. The 0.45 multi-H estimate uses the pid/qn
+      half-width (0.29), but the tested comparison''s own zero-shot lower half is 0.425 (smallest callable ~0.58 > 0.527).
+      The cause is the widening: 0.158 is one fine-tune cell''s seed max/min (seeds 42-44 of the fine-tune, same parent; results.tex
+      l.11810-11811), noise independent per target that the bootstrap over 19 targets already holds; adding it whole to a
+      median over 19 targets double-counts it. What is not averaged over targets is the parent''s own seed (one parent per
+      arm, D922), which step 2 bounded with band 0.090. Fix: take the widening from what is correlated across targets (step
+      2''s 0.090, its source cited) or show from data why a single-cell fine-tune band applies to a median over targets; recompute
+      the smallest callable D per comparison from that comparison''s own zero-shot interval, and show the rule calls the three
+      zero-shot effects on the zero-shot data (with 0.090: lower +0.012, +0.028, upper -0.002, callable). (3, scope) the 328
+      extra sweeps run 3 trials while their sibling cells of the same comparison (the 5 drawn targets) run 8: fewer trials
+      than the sibling cells is Joaquin''s call (FA CLAUDE.md scope), and no quote or decision on the entry names it (results.tex
+      l.17151 is a measured reason, not his word). Ask him, recorded with plan ask: ''part (a) on the 33 extra t t~ H and
+      multi-H targets at 3 trials per cell (the start-up wave; at D<=100 the median trial is 1.2-1.3x the best, results.tex
+      l.17151) costs ~253 GPU-h; at the drawn targets'' 8 trials ~673 GPU-h (+~420)''; the 108 drawn sweeps go now. Whatever
+      he picks, read (a) on every target at the same selection: the best of each sweep''s 3 start-up trials (the drawn sweeps''
+      first wave is the same random start-up, n_startup 3), so no target of (a) is selected over more trials than another.
+      (5/wording) ''19 is every held-out t t~ H probe of the catalogue'' is not so: recipes/catalog_v4_heldout_H3.yaml also
+      holds v4_bbx_httx, v4_bbx_ahttx, v4_bbx_ghttx, v4_bbx_httxz, v4_bg_bhttx (and v4_bbx_hhttx for multi-H), out under D834
+      (b processes out for pID against QN). Say ''every held-out probe both embeddings read (D834)''; for the QN-side comparisons
+      (without B,L / without spin against QN, without B,L,spin against without B,L) D834 does not exclude them: either add
+      them there (n 24) or say why the zero-shot set is kept. (15) the rate 0.15 s/step is twice another model''s calibration
+      (trial 1262), and the whole first wave (1284 trials) goes at once, so ''corrected from the first trials'' corrects nothing
+      already queued. Read the large model''s step rate from the parents'' own logs (runs/catcase_v4_qn_large_s42 etc., lgatr_slim_large
+      at batch 8192, an upper bound per step for batch <= 500) or from a finished large-width fine-tune, and set T(D) x rate
+      and --hdr=--time= from it. Checks that hold: one change per comparison (parents differ only in drop_properties/species_onehot;
+      scratch per side); m responds (zero-shot +0.527, -0.195; par:uuddg-split 1.72-1.92 vs 1.17-1.37); HETEROSC and parent
+      preprocessing inherited; lr re-tuned per cell by lr_law; keys against parent config.yaml listed; test events are step
+      2''s pools; species t t~ H cells held on qn_embedding''s open retrain question; disk and inodes fit on both sites. Searched:
+      results.tex for storyline 4b, fine-tun with t t~ H / httx / multi-Higgs, qnabl/catcase/_large_s42 fine; site decisions
+      for fine-tune, 4b, ttH, multi-H, trials; entry dead ends; no prior fine-tune of these cells found.'
   step_waits:
     '2': FA-ccin2p3-edff11d5
     '8': 2026-12-15 the revised stage-B design with its four FIX points done (B3 per-probe candidate factor, sidecar wall
