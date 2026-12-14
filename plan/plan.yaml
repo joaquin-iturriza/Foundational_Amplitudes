@@ -41724,9 +41724,9 @@ entries:
     - 5
   owner:
     agent: adb6d0e696d6d725f
-    state: stopped
+    state: working
     since: '2026-12-13T17:17:45+00:00'
-    state_at: '2026-12-14T11:11:18.064000+00:00'
+    state_at: '2026-12-14T11:15:25.626000+00:00'
     context: 217722
     context_at: '2026-12-14T11:20:21+00:00'
   step_waits:
@@ -100293,9 +100293,9 @@ entries:
     - 10
   owner:
     agent: a66673459873d8f46
-    state: working
+    state: stopped
     since: '2026-12-08T03:07:34+00:00'
-    state_at: '2026-12-14T11:06:48.861000+00:00'
+    state_at: '2026-12-14T11:15:27.920000+00:00'
     context: 231764
     context_at: '2026-12-14T11:15:59+00:00'
   setup:
