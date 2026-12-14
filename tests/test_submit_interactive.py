@@ -74,3 +74,14 @@ if __name__ == "__main__":
         if k.startswith("test_"):
             f()
     print("ok")
+
+
+def test_user_submit_cap_reached_no_refusal():
+    # 2026-12-14: 4 --interactive evals accepted, the 5th hit QOSMaxSubmitJobPerUserLimit while 6 GPUs were free
+    os.environ["SUBMIT_INTERACTIVE_USED"] = "4"
+    try:
+        assert run(REPLAY, "ccin2p3=6") == []
+        os.environ["SUBMIT_INTERACTIVE_USED"] = "0"
+        assert len(run(REPLAY, "ccin2p3=6")) == 1
+    finally:
+        del os.environ["SUBMIT_INTERACTIVE_USED"]

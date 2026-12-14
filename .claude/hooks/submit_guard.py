@@ -425,7 +425,30 @@ EVAL_NAME = re.compile(r"(?:^|/)[^/\s]*(?:eval|score|zero_shot)[^/\s]*\.(?:sh|py
 INTERACTIVE_MAX_GPUH = 1.0
 
 
+INTERACTIVE_USER_CAP = 4   # CC's interactive QOS: QOSMaxSubmitJobPerUserLimit, 2026-12-14 (FA-ccin2p3-fb3a0415 and 3 more)
+
+
 def interactive_free(site):
+    """GPUs the partition offers now, capped by the user's remaining interactive submit slots."""
+    free = _interactive_free(site)
+    fake = os.environ.get("SUBMIT_INTERACTIVE_USED")
+    if fake is not None:
+        used = int(fake)
+    elif free <= 0 or os.environ.get("SUBMIT_TEST") == "1":
+        return free
+    else:
+        try:
+            import importlib.machinery, shutil
+            st = importlib.machinery.SourceFileLoader("site_tool", shutil.which("site")).load_module()
+            sc = st.site_of(site)
+            rc, out = st.run_ssh(sc, "squeue -h -u $USER -p %s -o %%i" % sc["interactive_partition"], timeout=60)
+            used = 0 if rc else len(out.split())
+        except Exception:
+            used = 0
+    return max(0, min(free, INTERACTIVE_USER_CAP - used))
+
+
+def _interactive_free(site):
     """Free GPUs now on `site`'s interactive partition, 0 when it has none or cannot be read; SUBMIT_INTERACTIVE_FREE
     ("ccin2p3=2,...") stands in for the read in tests."""
     fake = os.environ.get("SUBMIT_INTERACTIVE_FREE")
