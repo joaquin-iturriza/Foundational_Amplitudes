@@ -77847,6 +77847,11 @@ entries:
     blocks: step 34's design (the single retrain)
     blocks_steps:
     - 34
+    answered_at: '2026-12-14T21:57:14+00:00'
+    decision: D818
+    withdrawn_at: '2026-12-14T21:57:14+00:00'
+    withdrawn_why: 'Joaquin 2026-12-04T23:52: "1. 3 seeds please" (D818), answering the main session''s 23:45 question whether
+      ''retrain only once'' meant seed 42 or seeds 42-44'
   - ask: 'Your hold: D785 holds the u u~ -> d d~ g runs at the law''s learning rate, no search (item loop_transfer_uudd).
       What we got: the fine-tune from the one-loop 2->2 pretraining is level with scratch at 10^2, worse at 10^2.5 (med|ln|
       0.63 against 0.37, beyond the seed spread), level within the spread at 10^3 and 10^3.5, and better only at 10^4 (0.031
