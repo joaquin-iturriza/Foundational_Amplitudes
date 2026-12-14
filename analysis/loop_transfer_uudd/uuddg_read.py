@@ -812,7 +812,7 @@ def seedsfig():
 # Joaquin 2026-12-14 "can you show me the results?" (the soft-only verdict read seed by seed): every seed its own point
 # the three 2->2 parents are three trainings of one setup (A100; V100 run seeds 42, 43): named as runs, not by GPU
 SEED_ARMS = (("scrvbpropsrch", "from scratch"), ("ftLvbpropsrch", r"$2\to2$, pretraining seed 1"), ("ftLoff42vbfix", r"$2\to2$, pretraining seed 2"),
-             ("ftLoff43vbfix", r"$2\to2$, pretraining seed 3"), ("ftLddgsoftvbfix", r"$2\to2$ + 10.5k, $y<0.05$"),
+             ("ftLoff43vbfix", r"$2\to2$, pretraining seed 3"), ("ftLddgsoftvbfix", "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or coll. gluon)"),
              ("ftLddgrandvbfix", r"$2\to2$ + 30k random"))
 SEED_MK = {42: "o", 43: "^", 44: "s"}   # one shape per fine-tune seed, so a seed is followed across the curves
 
@@ -847,7 +847,7 @@ def seedcurve():
     for s in SEEDS:   # legend keys of the seed shapes
         arms[f"key{s}"] = {"color": "grey", "marker": SEED_MK[s], "open": True, "line": "", "label": f"seed {s}", "key": True}
     spec = {"kind": "metric", "out": os.path.join(FIG, "uuddg_seed_curve"), "records": recs, "arms": arms, "process": LAB,
-            "legend": "lower left", "process_loc": "upper right", "legend_pt": "min", "ncol": 2, "fit_top": True,
+            "legend": "lower left", "process_loc": "upper right", "legend_pt": "min", "ncol": 2, "ylim": [2e-4, 1.2], "fixed_y": True,
             "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log",
             "ylabel": r"$\epsilon=" + T.YLAB.strip("$") + "$", "lower": {"ylabel": r"$\ln(\epsilon/\epsilon_0)$"}}
     f = os.path.join(SPECS, "uuddg_seed_curve.json")

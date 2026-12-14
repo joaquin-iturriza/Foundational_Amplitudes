@@ -292,73 +292,73 @@
 },
 {
 "panel": 0,
-"row": "$2\\to2$ + 10.5k, $y<0.05$",
+"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
 "arm": "seed42",
 "x": 0.21007191739587647
 },
 {
 "panel": 1,
-"row": "$2\\to2$ + 10.5k, $y<0.05$",
+"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
 "arm": "seed42",
 "x": 0.2513609370524353
 },
 {
 "panel": 2,
-"row": "$2\\to2$ + 10.5k, $y<0.05$",
+"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
 "arm": "seed42",
 "x": 0.24548011314789722
 },
 {
 "panel": 0,
-"row": "$2\\to2$ + 10.5k, $y<0.05$",
+"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
 "arm": "seed43",
 "x": 0.15299006292733563
 },
 {
 "panel": 1,
-"row": "$2\\to2$ + 10.5k, $y<0.05$",
+"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
 "arm": "seed43",
 "x": 0.17971738754494315
 },
 {
 "panel": 2,
-"row": "$2\\to2$ + 10.5k, $y<0.05$",
+"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
 "arm": "seed43",
 "x": 0.21413392001064221
 },
 {
 "panel": 0,
-"row": "$2\\to2$ + 10.5k, $y<0.05$",
+"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
 "arm": "seed44",
 "x": 0.24216078752733955
 },
 {
 "panel": 1,
-"row": "$2\\to2$ + 10.5k, $y<0.05$",
+"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
 "arm": "seed44",
 "x": 0.2464852770104374
 },
 {
 "panel": 2,
-"row": "$2\\to2$ + 10.5k, $y<0.05$",
+"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
 "arm": "seed44",
 "x": 0.2748998707490505
 },
 {
 "panel": 0,
-"row": "$2\\to2$ + 10.5k, $y<0.05$",
+"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
 "arm": "med",
 "x": 0.21007191739587647
 },
 {
 "panel": 1,
-"row": "$2\\to2$ + 10.5k, $y<0.05$",
+"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
 "arm": "med",
 "x": 0.2464852770104374
 },
 {
 "panel": 2,
-"row": "$2\\to2$ + 10.5k, $y<0.05$",
+"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
 "arm": "med",
 "x": 0.24548011314789722
 },
@@ -458,19 +458,22 @@
 "color": "blue",
 "marker": "o",
 "open": true,
-"label": "seed 42"
+"label": "seed 42",
+"dy": -0.2
 },
 "seed43": {
 "color": "blue",
 "marker": "^",
 "open": true,
-"label": "seed 43"
+"label": "seed 43",
+"dy": 0.0
 },
 "seed44": {
 "color": "blue",
 "marker": "s",
 "open": true,
-"label": "seed 44"
+"label": "seed 44",
+"dy": 0.2
 },
 "med": {
 "color": "vermillion",

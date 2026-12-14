@@ -21,6 +21,11 @@
   "coll": 1701,
   "hard": 3228
  },
+ "frac_y_below_cut": {
+  "soft": 1.0,
+  "coll": 1.0,
+  "hard": 0.0
+ },
  "ftLvbpropsrch": {
   "soft": [
    0.2365326925724734,

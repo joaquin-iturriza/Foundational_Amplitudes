@@ -19,7 +19,7 @@ kind "metric": records {arm, x, y, yerr? (a value, or [below, above]), lower?}; 
   ("log"|"linear"|"symlog"; symlog for a curve crossing zero, e.g. a signed NLL; ylinthresh its linear band), cbar {label, colors, ticklabels} (a
   scanned parameter, one colour per value, as a colour bar; the arms use those colours), xlim, ylim ([lo, hi], null keeps a side), xticks (+ xticklabels), yticks (+ yticklabels), sci_y (scientific y ticks), hline {y, label},
   room (true: grow the y range until the legend clears the points, for a long legend), fit_top (true: the y top set so
-  the data's maximum sits just under the legend, no other headroom; fit_pad its margin in axes fraction, default 0.1), ncol (legend columns),
+  the data's maximum sits just under the legend, no other headroom; fit_pad its margin in axes fraction, default 0.1), ncol (legend columns), fixed_y (true: the spec ylim kept, no growth for the legend),
   legend_cell (true: the legend alone in a second box beside the plot), legend_pt ("min": the legend at plot_style's
   smallest font, LEGEND_MIN_PT), height
   (the figure's height in inches, for a long legend), xspan {lo, hi, label} (a shaded x range in the legend).
@@ -848,6 +848,8 @@ def draw(spec, out=None):
         for ax in fig.axes:
             if getattr(ax, "_ps_label", None) is not None:
                 _grow_top(ps, ax)
+    elif spec.get("fixed_y"):   # "fixed_y": the spec's ylim as given, make_room (also run by ps.save) not growing it
+        leg_ax._ps_fit_top = True
     elif spec.get("fit_top"):
         _fit_top(proc_ax if spec.get("legend_cell") else leg_ax, pad=spec.get("fit_pad", 0.1))
     elif spec["kind"] == "strip" or spec.get("room"):

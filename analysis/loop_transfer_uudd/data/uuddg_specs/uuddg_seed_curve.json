@@ -1304,7 +1304,7 @@
 "color": "orange",
 "marker": "o",
 "label": null,
-"dx": 0.81752303794365,
+"dx": 0.797076490590297,
 "open": true,
 "line": ""
 },
@@ -1320,7 +1320,7 @@
 "color": "orange",
 "marker": "s",
 "label": null,
-"dx": 0.81752303794365,
+"dx": 0.8384940786218072,
 "open": true,
 "line": ""
 },
@@ -1334,7 +1334,7 @@
 "color": "purple",
 "marker": "o",
 "label": null,
-"dx": 0.8861352236594998,
+"dx": 0.8639726606843914,
 "open": true,
 "line": ""
 },
@@ -1350,7 +1350,7 @@
 "color": "purple",
 "marker": "s",
 "label": null,
-"dx": 0.8861352236594998,
+"dx": 0.9088662990655879,
 "open": true,
 "line": ""
 },
@@ -1364,7 +1364,7 @@
 "color": "blue",
 "marker": "o",
 "label": null,
-"dx": 0.9605058183867307,
+"dx": 0.9364832198943208,
 "open": true,
 "line": ""
 },
@@ -1380,7 +1380,7 @@
 "color": "blue",
 "marker": "s",
 "label": null,
-"dx": 0.9605058183867307,
+"dx": 0.985144642804035,
 "open": true,
 "line": ""
 },
@@ -1394,7 +1394,7 @@
 "color": "sky",
 "marker": "o",
 "label": null,
-"dx": 1.0411181076233396,
+"dx": 1.0150793665726914,
 "open": true,
 "line": ""
 },
@@ -1410,21 +1410,21 @@
 "color": "sky",
 "marker": "s",
 "label": null,
-"dx": 1.0411181076233396,
+"dx": 1.0678247925390987,
 "open": true,
 "line": ""
 },
 "ftLddgsoftvbfix": {
 "color": "#882255",
 "marker": "",
-"label": "$2\\to2$ + 10.5k, $y<0.05$",
+"label": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or coll. gluon)",
 "dx": 1.1284959375277617
 },
 "ftLddgsoftvbfix/42": {
 "color": "#882255",
 "marker": "o",
 "label": null,
-"dx": 1.1284959375277617,
+"dx": 1.1002718452957354,
 "open": true,
 "line": ""
 },
@@ -1440,7 +1440,7 @@
 "color": "#882255",
 "marker": "s",
 "label": null,
-"dx": 1.1284959375277617,
+"dx": 1.157444032092237,
 "open": true,
 "line": ""
 },
@@ -1454,7 +1454,7 @@
 "color": "vermillion",
 "marker": "o",
 "label": null,
-"dx": 1.2232071190499316,
+"dx": 1.1926142658558214,
 "open": true,
 "line": ""
 },
@@ -1470,7 +1470,7 @@
 "color": "vermillion",
 "marker": "s",
 "label": null,
-"dx": 1.2232071190499316,
+"dx": 1.2545847378579973,
 "open": true,
 "line": ""
 },
@@ -1500,10 +1500,15 @@
 }
 },
 "process": "$u\\bar u\\to d\\bar d g$, one loop",
-"legend": "upper right",
-"process_loc": "lower left",
+"legend": "lower left",
+"process_loc": "upper right",
 "legend_pt": "min",
 "ncol": 2,
+"ylim": [
+0.0002,
+1.2
+],
+"fixed_y": true,
 "xlabel": "$D_{\\rm train}$",
 "xscale": "log",
 "yscale": "log",
