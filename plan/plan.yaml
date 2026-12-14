@@ -87064,7 +87064,7 @@ entries:
     - FA-ccin2p3-82ad7785
     - FA-ccin2p3-ba14d732
     - FA-ccin2p3-d94755c3
-    commit: b1e7b8eb5
+    commit: 47805b348
     paths:
     - analysis/catalog_case/catcase_dist.py
     - analysis/catalog_case/catcase_facts.py
@@ -87080,7 +87080,6 @@ entries:
     - analysis/catalog_case/figs/dan_on_v4_axes.png
     - analysis/catalog_case/figs/dtd_level_shape.caption.txt
     - analysis/catalog_case/figs/interp_box.png
-    - analysis/catalog_case/figs/interp_probes_interp_v4.png
     - analysis/catalog_case/figs/interp_scatter_v4.png
     - analysis/catalog_case/figs/lr_search_best.png
     - analysis/catalog_case/figs/lr_search_curves.png
