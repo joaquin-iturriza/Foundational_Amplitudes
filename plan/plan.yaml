@@ -94636,7 +94636,7 @@ entries:
       - 'design FIX again: record the dead end with plan dead-end --next and design the next attempt'
   owner:
     agent: ac884a0ce49d28592
-    state: stopped
+    state: closed
     since: '2026-12-13T18:30:32+00:00'
     state_at: '2026-12-13T19:19:53.941000+00:00'
     context: 265124
@@ -96865,25 +96865,22 @@ entries:
     start: '2026-12-08T14:54:31+00:00'
     at: '2026-12-08T14:54:31+00:00'
   handoff:
-    state: '2026-12-13 (owner ac884a0ce49d28592). Mimicking result written up in docs/results.tex sec:extrap-copy, paragraphs
-      ''The closest pretraining process, and whether the prediction copies it'' and ''The set of nearly-closest pretraining
-      processes (D918)'', commit c72d88f92, figures mimic_scaling_spread / mimic_overlap_sets / mimic_share_sets, verify_claims
-      0 problems (srcs: mimic_measure.py sets and scaling_read @194d4eaf2, which now print one JSON line). Step 2 waits on
-      qn_embedding''s four ablation pretrainings FA-ccin2p3-7295590f b1bbb159 83b14ed5 70817771. Step 8 stage B: sizing data/mimic_stageb.json
-      (CC read ccj_a0d50313c5a3; truth''s top-10 candidates per probe), recipes/mimic_stageb.yaml @9f07f8fbc (622 entries,
-      20.23M events, 104 probes + 518 candidates, fmax 10), identity check data/mimic_stageb_check.json 1244/1248 match (v4_gg_aa_loop,
-      v4_gg_hhh_loop dropped). Design recorded 2026-12-13T19:00 got FIX (a284268665bec0f5e): four points are step 8''s text;
-      nothing submitted. Not done: B2 zero-shot read of mimicB pools, B3 grown-pool compute, wall/disk from sidecars.'
-    decisions: 'Joaquin''s: D877, D890 (subset generation approved), D918, D641/D727, D926 (cost stated, not asked). Mine:
-      factor cap 10 (10x val = D102 train size; beyond it N_need runs to 1e15), candidates = truth''s top-10 per probe, new
-      events as train-role pools under store_tag mimicB (independent seed stream), 2-sigma binomial bar over stage A''s 44/158;
-      results.tex text interprets the one-loop exception as predictions near pretraining processes their truth is not near.'
+    state: '2026-12-14 (owner ac884a0ce49d28592, closing at ~265k). Write-up done: docs/results.tex sec:extrap-copy, two paragraphs
+      (closest pretraining process with stage A; D918 sets), c72d88f92, verify_claims 0. Step 2 waits on FA-ccin2p3-7295590f
+      b1bbb159 83b14ed5 70817771. Step 8 stage B: sizing and recipe done and repo-reviewed (572592903, 8c6be2494): recipes/mimic_stageb.yaml
+      624 entries 20.259M events (104 probes, 520 candidates, fmax 10), sizes from each generating entry''s n_val/n_test (data/mimic_stageb_stored.json),
+      identity check 1248/1248 (data/mimic_stageb_check.json). Design 2026-12-13T19:00 got FIX (a284268665bec0f5e); its four
+      points are step 8''s text, none done; the design''s ''rebuilt at other widths'' was wrong (old size guess; see finding).
+      Nothing submitted. Sent PNGs mimic_share_sets/mimic_overlap_sets are byte-identical to the sent versions (a verify_claims
+      sets rerun at 19:55 CET 2026-12-13 had re-rendered them, records unchanged).'
+    decisions: 'Joaquin''s: D877, D890, D918, D641/D727, D926. Mine: factor cap 10 (D102''s 1e5 train size over 1e4 val),
+      candidates = truth''s top-10 per probe, train-role store_tag mimicB pools (independent seed stream), yes bar 2 binomial
+      sigma over stage A''s 44/158 (above 55).'
     ruled_out: single-closest ranking at stored events (steps 4-7); same-multiplicity candidates (Joaquin 2026-12-08)
     running: none
-    files: analysis/extrap_explain/mimic_measure.py; tests/test_mimic_measure.py; recipes/mimic_stageb.yaml; analysis/extrap_explain/data/mimic_stageb.json;
-      analysis/extrap_explain/data/mimic_stageb_check.json; analysis/extrap_explain/data/mimic_scaling.json; analysis/extrap_explain/data/mimic_sets.json;
-      docs/results.tex
-    written: '2026-12-13T19:09:39+00:00'
+    files: analysis/extrap_explain/mimic_measure.py; tests/test_mimic_measure.py; recipes/mimic_stageb.yaml; analysis/extrap_explain/data/mimic_stageb*.json;
+      analysis/extrap_explain/data/mimic_scaling.json; docs/results.tex
+    written: '2026-12-14T00:12:53+00:00'
   findings:
   - at: '2026-11-28T20:36:53+00:00'
     text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
