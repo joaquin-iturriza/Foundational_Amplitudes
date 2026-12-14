@@ -93277,7 +93277,7 @@ entries:
     agent: ad2c17c3f3c9c584d
     state: working
     since: '2026-12-14T14:14:02+00:00'
-    state_at: '2026-12-14T14:14:02+00:00'
+    state_at: '2026-12-14T14:26:39.745000+00:00'
     context: 74580
     context_at: '2026-12-14T14:26:51+00:00'
   designs:
@@ -96233,9 +96233,9 @@ entries:
       - 'level after fine-tuning: the conditioning does not matter for these families at small D, stated with the resolution'
   owner:
     agent: a9f4d3e3ba4bd739f
-    state: working
+    state: stopped
     since: '2026-12-14T13:53:33+00:00'
-    state_at: '2026-12-14T13:53:33+00:00'
+    state_at: '2026-12-14T14:16:13.623000+00:00'
     context: 262203
     context_at: '2026-12-14T14:13:51+00:00'
   designs:
