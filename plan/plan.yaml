@@ -92515,12 +92515,10 @@ entries:
       - 'Joaquin: retrain them: design, review, run, read H3 against the token cell'
       - 'Joaquin: no: H3 stays apart for the species arms and the mass-column question rests on the quantum-number arms'
   owner:
-    agent: a4da3bcfd20477ed3
-    state: closed
-    since: '2026-12-14T16:07:16+00:00'
-    state_at: '2026-12-14T17:16:50+00:00'
-    context: 295408
-    context_at: '2026-12-14T16:56:46+00:00'
+    agent: a8735d643ac62712a
+    state: working
+    since: '2026-12-14T17:17:58+00:00'
+    state_at: '2026-12-14T17:17:58+00:00'
   findings:
   - at: '2026-11-28T19:40:46+00:00'
     text: 'Encoding audit (analysis/qn_embedding/encoding_audit.py @be095ac4c, canonical encoding, 36 catalog_v4 species incl.
