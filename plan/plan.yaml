@@ -107173,6 +107173,50 @@ entries:
       page cache, Lustre: no repeat (D915, D919, D925, D926 in force). Watch: the copy needs about 16 GB plus RSS plus 8 GB
       under the 62.5 GB cgroup. If the log says ''do not fit'', the run falls back to page-cache maps and the stalls come
       back.'
+  - at: '2026-12-14T17:16:58+00:00'
+    question: 'Joaquin 2026-12-14: ''why loop induced works so poorly''. In the catalog_v4 F_g/F_R pair, both runs fit the
+      16 trained loop-induced processes (val med|Delta| 0.01-0.25, med Delta within 0.21 of 0 in both: pair_fgpre_v4b.json),
+      but the T_g run misses held-out g g -> Z H at one loop by med Delta -6.85 (catalog_v4 pool) and -12.06 (13 TeV MadEvent
+      pool), the T_R run by +1.91 and +4.19. Does each run place a loop-induced process by its loop flag (the order feature
+      L_QCD = 1, shared by Z H and the five trained g g loop-induced processes with order [1,0,2,2]) or by its particle content?
+      And, with the 13 TeV pool now given its own order vector (6a06a45d1: it was read with [1,0,0,2], alpha_s power 0, for
+      its twin''s [1,0,2,2]; the T_R target''s monomial too), how much of that pool''s extra error was that defect?'
+    prior: 'docs/results.tex sec:fg-pair and par ''Where T_g loses, and why'' (fails.py claims @39c51c4bb): gg->ZH''s coupling
+      part 10.19/9.73 inside the trained loop-induced q10-q90 8.06-12.30, its loss left unexplained; per_event.py (data/per_event.json):
+      Delta_g slope -0.97/-3.29 in ln s_hat, Delta_R 0.27/1.51. Searched docs/results.tex, plan show fg_preproc and site decisions
+      for loop flag, L_QCD, order feature, gg_zh: no read of a network''s response to its order features exists; D919 asks
+      F_g to work for loop-induced. This design adds no training: eval-only reads of the pair''s two runs (REREAD=FA-jeanzay-92bd0413
+      F_g, REREAD=FA-jeanzay-9b43a495 F_R) on 7 probes, as is and with L_QCD 0.'
+    measure: 'Per probe and run (analysis/fg_preproc/loopflag.py analyse, data/loopflag.json): m = med|Delta| and med Delta,
+      Delta = q - t (predicted minus true T, i.e. ln(|M|^2_pred/|M|^2_true)), as read and with L_QCD = 0; the flag''s shift
+      med(q_flagoff - q_asis) over the same events (pool rows checked equal). Probes, test split, 2000 events (zero_shot_parent.py
+      --split test --signed-magnitude, as catcase_read): v4_gg_zh_loop, hd_gg_zh_loop (held out), v4_gg_aa_loop, v4_gg_za_loop,
+      v4_gg_zz_loop, v4_gg_wpwm_loop, v4_gg_hh_loop (trained, order [1,0,2,2]); recipes analysis/fg_preproc/recipes/loopflag/{asis,flagoff}/.
+      Figure figs/loopflag_levels: per probe the run''s med T_pred against med T_true, as read and flag off, one panel per
+      target.'
+    check: 'The level the network gives responds to the order features on existing data: the same g g -> Z H read on the 13
+      TeV pool, whose order vector was [1,0,0,2], against the catalog_v4 pool''s [1,0,2,2], at the same sqrt(s_hat) 320-470
+      GeV and the same ln|M|^2 (-10.2 against -10.3): med Delta_g -10.9 to -12.6 against -6.5, med Delta_R +3.7 to +4.9 against
+      +0.4 to +1.1 (data/per_event.json, the read log catalog_v3_short_1633946.out: (''hd_gg_zh_loop'', [1, 0, 2, 2], [1,
+      0, 0, 2])). So a change of the order vector moves each run''s level by 3 to 6, the size of the losses asked about.'
+    fixed: Both runs' sigma-stage models as read (runs/fgpre_v4_target{Fg,R}_T16770_s42/sigma_stage, seed 42), their config,
+      the probes' pools, momenta and particles, the rest of the order vector; scored as catcase_read (--signed-magnitude,
+      the parent's pooled standardization), test split, the first 2000 events; code at the submitted commit (6a06a45d1 and
+      later).
+    control: 'Each probe read as is (the flag on) by the same run on the same events; the five trained processes are the control
+      for the held-out Z H: same order vector [1,0,2,2], same initial state, learned in training.'
+    seeds: 'None new: one read per run and variant, deterministic on fixed events (the pair is seed 42, one per arm, D915)'
+    outcome: 'Per run, flag as a rule: Z H''s shift lies inside the range (min to max) of the five trained processes'' shifts,
+      and the run''s Z H miss is then not from ignoring the flag. Placed by content: the trained processes'' shifts are larger
+      in size than Z H''s (Z H''s |shift| below the smallest trained |shift|), i.e. the run learned the loop-induced level
+      per process and gives the new one no jump; the T_g run''s loss on Z H then reads as F_g''s loop factor putting the loop-induced
+      levels far from where content puts them. Either way reported per run, with each probe''s med T_pred against med T_true.
+      13 TeV pool: its as-is m_g and m_R against the earlier reads (12.06, 4.19) and the catalog_v4 pool''s (6.85, 1.91):
+      the defect accounts for the extra error where the new |log10(m/m_v4)| is below 0.21 (the single-probe seed band); otherwise
+      the pool differs by more than its order vector.'
+    sources: '0.21 <- the single-probe seed band of med|Delta| (seed_noise.json, the pair''s design); the range rule <- the
+      five trained processes'' own shifts, measured in the same read; 2000 events and the test split <- the pair''s held-out
+      reads (HD5: test only)'
   targets:
   - batch: fgpre_prebuild_Fg
     wall_h: 2.3
