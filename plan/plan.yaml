@@ -87309,9 +87309,9 @@ entries:
     decision: D927
   owner:
     agent: a44f6f63d68a94de3
-    state: working
+    state: stopped
     since: '2026-12-14T00:40:55+00:00'
-    state_at: '2026-12-14T01:22:02.461000+00:00'
+    state_at: '2026-12-14T01:48:47.507000+00:00'
     context: 257484
     context_at: '2026-12-14T01:53:15+00:00'
   findings:
