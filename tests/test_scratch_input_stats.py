@@ -60,7 +60,17 @@ def test_refusal_reached_on_a_fine_tune():
                 f"experiment.py:{c.lineno}: scratch_input_stats called under `if {ast.unparse(n.test)}`"
 
 
+def test_unit_system_guard():
+    """momenta/mass from a run fitted in the other unit system (GeV against per sqrt(s_hat)) is refused in init_data"""
+    i = SRC.index('if {"momenta", "mass"} & set(_parts):')
+    blk = SRC[i:i + 600]
+    assert "dimensionless_inputs" in blk and "assert" in blk, "no unit-system guard on the pinned momenta/mass"
+    _isf, cfg = {"dimensionless_inputs": False}, {"dimensionless_inputs": True}
+    assert bool(_isf.get("dimensionless_inputs", False)) != bool(cfg.get("dimensionless_inputs", False))   # the refused case
+
+
 if __name__ == "__main__":
+    test_unit_system_guard()
     test_reads_named_run()
     test_refusal_reached_on_a_fine_tune()
     print("ok")

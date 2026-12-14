@@ -2270,6 +2270,10 @@ class AmplitudeExperiment(BaseExperiment):
             amp_trafos = None
             amp_trafos_pp = None
             prepd_means = prepd_stds = None
+            if {"momenta", "mass"} & set(_parts):   # the frozen branch's guard: a scale from the other unit system
+                assert bool(_isf.get("dimensionless_inputs", False)) == bool(self.cfg.data.get("dimensionless_inputs", False)), (
+                    f"data.input_stats_from {self.cfg.data.input_stats_from} was fitted with dimensionless_inputs="
+                    f"{_isf.get('dimensionless_inputs', False)}, this run sets {self.cfg.data.get('dimensionless_inputs', False)}")
             if "momenta" in _parts:
                 mom_div, mom_mean, mom_std = (float(_isf[k]) for k in ("mom_div", "mom_mean", "mom_std"))
             if "mass" in _parts:
