@@ -106371,6 +106371,11 @@ entries:
   - text: Here is the latest addition to the preprocessing, from suprio.
     said_at: 2026-12-08T16:28
     at: '2026-12-14T09:51:28+00:00'
+  - text: I'm a bit lost about the F_g vs F_R, I understand that for processes with gluons there is basically no gain, which
+      makes sense since F_R already handled most of that, and F_g doesn't do much on top of it. For the others, it's not clear
+      to me what's happening still from what you sent, or why loop induced works so poorly
+    said_at: 2026-12-14T16:54
+    at: '2026-12-14T16:57:20+00:00'
   owner:
     agent: ae6738cd37637fd47
     state: closed
