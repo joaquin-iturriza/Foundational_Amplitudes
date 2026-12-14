@@ -16625,8 +16625,8 @@ entries:
     state: working
     since: '2026-12-14T11:41:25+00:00'
     state_at: '2026-12-14T12:01:51.393000+00:00'
-    context: 137832
-    context_at: '2026-12-14T12:02:57+00:00'
+    context: 153072
+    context_at: '2026-12-14T12:07:50+00:00'
   designs:
   - at: '2026-10-30T19:52:22+00:00'
     question: 'Can lxplus''s HTCondor GPU nodes run FA jobs: does the env activate, the GPU show, the xformers attention kernel
@@ -41739,9 +41739,9 @@ entries:
     - 5
   owner:
     agent: aa8e4f36a177532ad
-    state: working
+    state: stopped
     since: '2026-12-14T11:41:33+00:00'
-    state_at: '2026-12-14T11:41:33+00:00'
+    state_at: '2026-12-14T12:03:31.674000+00:00'
     context: 223407
     context_at: '2026-12-14T12:02:04+00:00'
   step_waits:
@@ -93257,6 +93257,8 @@ entries:
     state: working
     since: '2026-12-14T12:03:52+00:00'
     state_at: '2026-12-14T12:03:52+00:00'
+    context: 135653
+    context_at: '2026-12-14T12:07:59+00:00'
   designs:
   - at: '2026-11-28T20:16:43+00:00'
     question: 'Step 2 (the edge is lost in the relative measure too: step 1, analysis/ft_edge/readout.py: at D_train >= 1000
@@ -104560,9 +104562,9 @@ entries:
     agent: a60e27a276c08c279
     state: working
     since: '2026-12-14T11:04:33+00:00'
-    state_at: '2026-12-14T11:55:56.929000+00:00'
-    context: 277523
-    context_at: '2026-12-14T12:02:18+00:00'
+    state_at: '2026-12-14T12:08:16.142000+00:00'
+    context: 301571
+    context_at: '2026-12-14T12:08:07+00:00'
   setup:
     lines:
     - text: 'Suprio''s target is T_g = ln|M|^2 - ln F_g with ln F_g = (4-N) ln(s_hat/s0) + ln N_c^(L+n_g) - ln IDEN + ln X:
