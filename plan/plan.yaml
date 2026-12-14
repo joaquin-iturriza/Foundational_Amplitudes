@@ -18343,6 +18343,16 @@ entries:
       owner 21.4. The window ends before the 2026-12-13 gate changes (fail-open, review-overdue note, notes instead of refusals
       8fa919db0/fed13487a), so the outcome rule (refusals per day fall) is read on the window after them; re-measure 2026-12-21
       on 2026-12-14..12-21. Tool fix f1be01b3d: the refusal figure''s axis read ''14 days'' for any window.'
+  - at: '2026-12-14T00:20:34+00:00'
+    text: '2026-12-14 steps 38/39 re-checked: python3 .claude/hooks/stop_conditions.py --owed prints nothing (0 owed). Of
+      step 38''s held figures, .claude/.skipped_figs defers 10 as ''held by Joaquin 2026-12-04 ... send after the send_check
+      label fix lands'' (ft_edge_s2_traj_bbx_zz, ft_edge_s2_traj_ee_ttbar_nlo, ft_edge_s2_arms_bbx_zz, dan_on_v4_delta_PP4,
+      dan_on_v4_dist_PP4, lr_sens_batch, scale_wd_steps, zng_collab_curves_slim, zng_collab_nll_lloca_n2; the fix 9b6c0d6ba
+      is in) and tt_ratio_hist for a caption/figure fix after its cold read; lr_sens_batch, scale_wd_steps, zng_collab_nll_lloca_n2
+      and tt_ratio_hist have no line in .claude/.sent_figs. Step 39''s list was never sent: no assistant text in the main
+      transcript 71602535 (whole file) mentions owed_triage or the set-aside items; the list is written, 28 items (17 superseded,
+      6 already sent, 5 not resumed under D788) with reasons, in scratchpad set_aside_list.txt from owed_triage.tsv; 6 UNDECIDED
+      target_v4 rows are held for a redraw, not set aside. Both are the main session''s to send.'
   handoff:
     state: 'tests/test_setup_scenarios.py 480/480 at a0968bbd9 (`.venv-cpu/bin/python tests/test_setup_scenarios.py`), repo-reviewer
       a64aac10651ba691a PASS at 9108b03a7. tests/test_hooks_real.py was 138/153 at a0968bbd9; at 7cde0e6c3 the stop_conditions
