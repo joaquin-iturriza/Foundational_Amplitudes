@@ -140,7 +140,7 @@ def physics(pool):
     return json.load(open(f)).get("physics", {}) if os.path.exists(f) else {}
 
 
-def cause(reads):
+def cause(reads, out_name="dtd_cause.json", label=True):
     """catalog_case step 4 (design 2026-12-14): per DTD process (Daniel's 13 TeV test pool), the order stamp of that
     pool against its catalog_v4 twin's (EW maximum of the order vector: MadGraph's minimal QED order admits fewer
     electroweak powers than QED<=b when they differ) and, per event, whether it lies inside catalog_v4's acceptance
@@ -189,7 +189,7 @@ def cause(reads):
         rec["mismatch"] = (None if rec["ov_dc"] is None or rec["ov_v4"] is None
                            else int(rec["ov_dc"][3]) < int(rec["ov_v4"][3]))
         try:
-            rec["label"] = relabel(mg, n, tw["name"], mom[:N_LABEL], pdg[0], pool, prow[:N_LABEL])
+            rec["label"] = {} if not label else relabel(mg, n, tw["name"], mom[:N_LABEL], pdg[0], pool, prow[:N_LABEL])
         except Exception as ex:   # recorded, never dropped (pp_physics_check.py's rule)
             rec["label"] = {"error": repr(ex)[:300]}
         rec["born_dc"], rec["born_v4"] = born(n), born(tw["name"])
@@ -212,7 +212,7 @@ def cause(reads):
                     rec[c]["twin"] = split(w["q"].astype(float) - w["t"].astype(float))
         out[n] = rec
     import siteconf
-    dst = os.path.join(siteconf.SCRATCH, "dtd_cause.json")
+    dst = os.path.join(siteconf.SCRATCH, out_name)
     json.dump({"dr_edges": DR_EDGES, "processes": out}, open(dst, "w"), indent=1)
     miss = sum("missing" in v for v in out.values())
     print("wrote", dst, "processes", len(out), "missing", miss,
@@ -265,11 +265,13 @@ def main():
     ap.add_argument("--reads", action="append", default=[], metavar="CELL=DIR")
     ap.add_argument("--draw", help="data/dtd_bias.json: draw figs/dtd_level_shape")
     ap.add_argument("--cause", action="store_true", help="step 4: orders against cuts, $SCRATCH/dtd_cause.json")
+    ap.add_argument("--out", default="dtd_cause.json", help="--cause: the output's name under $SCRATCH (a variant read)")
+    ap.add_argument("--no-relabel", action="store_true", help="--cause: skip the standalone rescore (a re-read of the same rows)")
     a = ap.parse_args()
     if a.cause and a.draw:
         return draw_cause(a.draw)
     if a.cause:
-        return cause(dict(kv.split("=", 1) for kv in a.reads))
+        return cause(dict(kv.split("=", 1) for kv in a.reads), a.out, not a.no_relabel)
     if a.draw:
         return draw(a.draw)
     dt = [e["name"] for e in yaml.safe_load(open(f"{ROOT}/recipes/catalog_v4_heldout_DT.yaml"))["processes"]]
