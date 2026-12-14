@@ -11,6 +11,12 @@ explain why?"): where the catalog_v4 F_g / F_R pair's F_g arm loses, and the tar
                                                    c_d = ln prod_v |g_v|^2 (alpha_s 0.118, dimensionful couplings at
                                                    s_hat = 1 TeV^2) -> data/fg_diagrams.json: n_diag, has_gluon, max c,
                                                    ln mean_d e^c (the gluon branch's), ln sum_d e^c (the gluon-free one)
+    python analysis/fg_preproc/fails.py factors    CPU job on CC (call again once it has ended): per process, on its
+                                                   first 500 events (fg_levels.py's pools), ln F_g - ln F_R split by
+                                                   target_fg._factors into the propagator part ln F_P - ln F_R (F_P: F_R's
+                                                   coupling powers with F_g's propagators) and the coupling part
+                                                   ln F_g - ln F_P (the vertex values in place of the powers); their
+                                                   2/16/50/84/98% quantiles -> data/fg_factors.json
     python analysis/fg_preproc/fails.py selftest
 
 Delta = ln(|M|^2_pred/|M|^2_true) per event; per probe the read's 2000 events (pair_read.py fetch, data/pair_fgpre_v4b.json:
@@ -187,14 +193,87 @@ print("FGDIAG " + json.dumps(out))
 '''
 
 
-def diagrams():
+def site_job(script, marker, out, extra=(), job_timeout=3600):
+    """a CPU job on CC over the training and every held-out recipe (fg_levels.py's sets, the launch smoke's config);
+    the result to data/<out>"""
     sys.path[:0] = [ROOT, HERE]
     from fg_levels import HELD, SMOKE, TRAIN
     from analysis.common.readers import site_python
     sets = [["train", TRAIN]] + [[k, v] for k, v in HELD.items()]
-    res = site_python(DIAG, [SMOKE, "'" + json.dumps(sets) + "'"], "FGDIAG", job=True, timeout=600, job_timeout=3600)
-    json.dump({"config": SMOKE, "processes": res}, open(os.path.join(DATA, "fg_diagrams.json"), "w"), indent=0)
+    res = site_python(script, [SMOKE, *extra, "'" + json.dumps(sets) + "'"], marker, job=True, timeout=600,
+                      job_timeout=job_timeout)
+    json.dump({"config": SMOKE, "args": list(extra), "processes": res}, open(os.path.join(DATA, out), "w"), indent=0)
+    return res
+
+
+def diagrams():
+    res = site_job(DIAG, "FGDIAG", "fg_diagrams.json")
     print(len(res), "processes,", sum("error" in v for v in res.values()), "errors")
+
+
+FACT = r'''
+import json, os, sys, logging
+import numpy as np
+from omegaconf import OmegaConf, open_dict
+logging.disable(logging.WARNING)
+import experiment as X
+from analysis.common.readers import find_pool, split_pool
+from data_mmap import load_alphas
+sys.path.insert(0, "tools")
+import target_fg
+cfg0, NEV, sets = OmegaConf.load(sys.argv[1]), int(sys.argv[2]), json.loads(sys.argv[3])
+Q = [0.02, 0.16, 0.5, 0.84, 0.98]
+res = {}
+for tag, recipe in sets:
+    cfg = cfg0.copy()
+    with open_dict(cfg):
+        cfg.data.processes_file = os.path.abspath(recipe)
+        cfg.data.source = "recipes"
+    e = X.AmplitudeExperiment(cfg)
+    X.resolve_target_keys(e.cfg)
+    X.resolve_model_block(e.cfg)
+    e._resolve_recipe_config()
+    e._slot_pdgs_by_name = {}
+    specs = {s["name"]: s for s in e._recipe_specs}
+    for name in e.cfg.data.dataset:
+        if name in res:
+            res[name]["sets"].append(tag)
+            continue
+        r = {"sets": [tag]}
+        try:
+            sq = tuple(specs[name]["sqrts"]) if specs[name].get("sqrts") else None
+            roles = ["val", "test"] if tag == "train" else ["test", "val"]
+            pool = next((p for ro in roles for p in [find_pool(name, sqrts=sq, role=ro, any_window=True)] if p), None)
+            rows = np.load(pool, mmap_mode="r")
+            n = (rows.shape[1] - 1) // 5
+            mom, pid, amp = split_pool(np.asarray(rows[:NEV]), n)
+            al = np.asarray(load_alphas(pool), dtype=np.float64)[:len(amp)]
+            e._slot_pdgs_by_name[name] = [int(x) for x in pid[0]]
+            e._fg_inner = True
+            try:
+                lnFR = -np.asarray(e._physics_logF(name, mom, alphas=al), dtype=np.float64)
+            finally:
+                e._fg_inner = False
+            pdgs, path = e._fg_legs_path(name)
+            proc = target_fg.load_process(name, registry_pdgs=tuple(pdgs), path=path, card=target_fg.run_card(e, name))
+            f = target_fg._factors(e, name, np.asarray(mom, np.float64), al, lnFR, pdgs, proc)
+            lnFg_run = -np.asarray(e._physics_logF(name, mom, alphas=al), dtype=np.float64)
+            r.update({"n": int(len(amp)), "has_gluon": bool(proc["has_gluon"]),
+                      "check_max": float(np.abs(f["F_g"] - lnFg_run).max()),   # _factors' F_g against the run's
+                      "prop": [float(x) for x in np.quantile(f["F_P"] - f["F_R"], Q)],
+                      "coup": [float(x) for x in np.quantile(f["F_g"] - f["F_P"], Q)],
+                      "total": [float(x) for x in np.quantile(f["F_g"] - f["F_R"], Q)]})
+        except Exception as err:
+            r["error"] = f"{type(err).__name__}: {str(err)[:200]}"
+        res[name] = r
+print("FGFACT " + json.dumps(res))
+'''
+
+
+def factors():
+    res = site_job(FACT, "FGFACT", "fg_factors.json", extra=("500",), job_timeout=10800)
+    bad = [k for k, v in res.items() if "error" in v or v["check_max"] > 1e-6]
+    print(len(res), "processes;", len(bad), "with an error or _factors' F_g off the run's:", bad[:10])
 
 
 def selftest():
@@ -205,4 +284,4 @@ def selftest():
 
 
 if __name__ == "__main__":
-    {"offsets": offsets, "spread": spread, "events": events, "diagrams": diagrams, "selftest": selftest}[sys.argv[1]]()
+    {"offsets": offsets, "spread": spread, "events": events, "diagrams": diagrams, "factors": factors, "selftest": selftest}[sys.argv[1]]()
