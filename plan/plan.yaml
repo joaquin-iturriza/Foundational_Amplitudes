@@ -105796,6 +105796,44 @@ entries:
     sources: 2 SE bar <- the measured noise of the paired read itself, the bar of every loop_r matched read (steps 15-23);
       parent offset 0.027 <- measured ftLoff42 vs ftLoff43 paired x (transfer_read_uuddg.npz); one parent <- D922; scope <-
       D828; target <- D946; HPs <- D820; 100 GPU-h cap <- D824, D825; cost reported <- D926; TF32 off <- D829
+    fix_at: '2026-12-14T18:39:12+00:00'
+    fix: 'Check 1/11 (one change; list every setting that differs): (i) GPU class: the fine-tune control''s V/B parent (FA-jeanzay-3851f6e0,
+      RUN_SUMMARY gpu Tesla V100-SXM2-16GB) and its fine-tunes (e.g. FA-jeanzay-2d20184b, V100-SXM2-32GB) ran on V100; the
+      new V/B - U parent and fine-tunes go through Jean Zay''s default variant, A100 gpu_p5 (sites/sites.yaml). The design
+      says ''parents of the same seed 42 on the same config'' and never names this second difference. State it, with its measured
+      size (results.tex par:uuddg-pool: A100 over V100 parent at D_train 10^2.5 ratio 1.04 and 1.12, inside the seed bands
+      1.12 and 1.37; ftLvbpropsrch (A100 parent) against ftLoff42vbfix per D: ln ratio -0.31/+0.04/+0.25/-0.03/-0.04), and
+      say how the (a) and (c) bars cover it (the parent-offset term 0.027 is smaller than these per-D gaps; either argue why
+      the pooled mean is the right scale, or widen the term to the A100-vs-V100 parent gap measured on the pooled x). Jobs
+      are not pinned to a GPU model, so stating and bounding it is the fix. (ii) Train rows: the scratch run lines (sweep
+      config + current defaults) draw train rows by seed (config/amplitudes.yaml data.train_draw: seed, since 2026-12-08 17:35,
+      D907), while the fine-tunes rerun old trial configs without the key, which read as prefix (experiment._train_rows),
+      both the V/B controls and the new V/B - U ones. (a) and (b) are each matched, but (c)''s per-target gain ln(med_ft/med_scr)
+      then mixes pretraining with a different draw of the 10^2..10^4 train events. Either pin data.train_draw=prefix on the
+      30 scratch lines (as the V/B transfer study, all prefix) or state that G_T is read only as the difference G_VB-U - G_VB
+      and is not shown as a gain on its own. Check 5 (prior, searched independently): the prior omits two results on this
+      very question. (1) D876''s corner plot (''to see if there is anything to transfer'', Joaquin 2026-12-07; loop_transfer_uudd
+      step 32, stu_corner.json, figs_uuddg/uuddg_stu_corner): under V/B - U the target u u~ -> d d~ g sits at median 12.0
+      [-1.76, 15.7] against the 2->2 pools'' u u~ -> d d~ 2.40, Z Z 5.21, u u~ -> t t~ 13.8, g g -> t t~ 8.00 (''U removes
+      the target''s negative tail and puts it at the top-pair level, not at u u~ -> d d~''). (2) kit_benchmark step 33 (2026-12-07,
+      FA-ccin2p3-e68265bd): a V/B - U fine-tune of KIT e+e- -> t t~ from the R parent is level with V/B - U from scratch (core
+      1.14x inside 1.23, threshold 0.87, Sudakov 1.30), i.e. a measured pretraining gain on V/B - U, the quantity of part
+      (c). Add both with their numbers and say what each predicts for (a) and (c). Your plan search (''rerunvbsu'', ''ltu_pre_vbsu'',
+      ''ddbarg'' with ''vbsu'') was too narrow to find them; I searched ''V/B - U'', ''V/B-U'', ''vbsu'', ''corner'', ''D876'',
+      ''uuddg'', ''ddbarg'' in plan/plan.yaml and docs/results.tex. Check 15 (rate from the same setup): the 0.0806 s/step
+      behind the scratch and fine-tune targets names no run; name it (batch, GPU; e.g. the d8 V/B fine-tune FA-jeanzay-2d20184b,
+      batch 78, V100). The parent''s 4.0 h is FA-jeanzay-3851f6e0''s submit-to-end, which includes the queue (CLAUDE.md: the
+      target is the work''s time, never a rate that includes overhead); read its training time from its log and give the A100
+      time you expect. Checks that hold: 0 (one parent, D922; 45 runs, about 18 GPU-h, no test job, D928); 2 (kterms_ddg.json
+      read: spread of ln|T| 1.062 to 0.347, noise proxy 0.0804 to 0.0458; trained med|ln| moved with V/B - U at the V/B bests
+      on u u~ -> d d~ x -0.31 SE 0.10, Z g -0.69 SE 0.16, c c~ g -0.75 SE 0.12, matched_step16/16s.json); 3 (3 fine-tune and
+      3 scratch seeds as the siblings; parent offset ftLoff42 against ftLoff43 matches uuddg_read.json: d4..d8 medians 0.747/0.354/0.066/0.028/0.0073
+      against 0.641/0.330/0.074/0.026/0.0073); 4 (2 SE and 0.027 sourced); 7 (D828''s 2->2 pretrain then fine-tune against
+      scratch is covered); 9 (HETEROSC in both arms'' RUN_SUMMARY); 10 (V/B - U per D946, the same three flags as steps 16/22,
+      shared parent standardization); 12, 13, 17 (not applicable, HPs carried, no batch, step or optimizer change); 14 (fsn1
+      1% used; ddg cc_born sidecars on Jean Zay for train in amp_data_cache and for val/test in datasets; the parent''s five
+      2->2 pools take loop_factor''s closed forms); 16 (test_smix mixture, as every V/B arm); 18 (the three keys over trial_0095
+      and the ftLvbpropsrch bests); 19 (afterok only on the parent checkpoint and the scratch evals).'
   step_why:
     9:
       feeds: 'D828: does the loop target help one-loop transfer'
