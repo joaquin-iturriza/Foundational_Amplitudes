@@ -42337,6 +42337,9 @@ entries:
       (asinh ratio axis) after the 1 Dec send; caption says so. Recommendation: swap 14, 16, 18, 21 with text numbers updated;
       20 left panel only, right stays MSE; 22 swap with the subsection rewritten (his call: conclusion changes); 23 keep MSE
       (161 cells missing in the median version).'
+    deferred:
+      why: its owner is preparing the figure pairs and plain text; sent to Joaquin with them
+      at: '2026-12-14T11:11:37+00:00'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
