@@ -96838,12 +96838,10 @@ entries:
       - 'all LEVEL at the stated resolution: the zero-shot effects do not survive fine-tuning above that factor; report the
         data saving and distributions'
   owner:
-    agent: a3bc7bd8ac2332a99
-    state: closed
-    since: '2026-12-14T16:22:51+00:00'
-    state_at: '2026-12-14T17:22:10+00:00'
-    context: 325968
-    context_at: '2026-12-14T17:16:35+00:00'
+    agent: aee245a4fb441d492
+    state: working
+    since: '2026-12-14T17:24:45+00:00'
+    state_at: '2026-12-14T17:24:45+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
