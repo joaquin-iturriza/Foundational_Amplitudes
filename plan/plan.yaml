@@ -98483,6 +98483,14 @@ entries:
       tracked copies restored to HEAD because the inventory holds KIT rows): lr rules change only for fine-tune Muon: cosine
       33 -> 34 searches, lr x scale at 1000 steps 3.97e-3 -> 4.62e-3; WSD 26 -> 25 searches, its fit now returns 33 at 3000
       steps (broken, not a rule: fix before any figure shows it). Sensitivity summary diff not checked.'
+  - at: '2026-12-14T00:37:10+00:00'
+    text: '2026-12-14 (7df9ded79): lr rule fine-tune Muon WSD fixed: rules() now never offers B_eff and D_train together when
+      |corr(log B_eff, log D_train)| >= 0.9 (joint_fit''s cut); the rule became log10 lr = -1.00 - 0.22 log10 t - 0.17 log10
+      B_eff (25 searches, sd 0.170), 7.35e-3 at 3000 steps (was 33); no other rule changed on the folded inventory. Test tests/test_lr_batch_rules.py
+      fails on the old code, passes on the new. Batch figures on 412 searches cold-read twice: epochs figure READABLE as captioned;
+      batch figure caption contradicted ("wins scatter over all offered batches" while the largest offered batch wins none
+      in 6 of 12 cells from D_train 3162 on), answer sentence rewritten with per-D_train counts (scratchpad bs_caption.txt),
+      re-read READABLE.'
   step_why:
     4:
       feeds: 'D658: the defaults Joaquin and we agree on'
