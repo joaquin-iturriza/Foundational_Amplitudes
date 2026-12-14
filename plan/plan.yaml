@@ -104687,7 +104687,7 @@ entries:
     at: '2026-12-14T09:51:28+00:00'
   owner:
     agent: ae6738cd37637fd47
-    state: working
+    state: closed
     since: '2026-12-14T12:13:00.273000+00:00'
     state_at: '2026-12-14T12:13:00.273000+00:00'
     context: 95438
@@ -104783,51 +104783,20 @@ entries:
     '2': '2026-12-14T10:59:30+00:00'
     '4': '2026-12-14T10:42:36+00:00'
   handoff:
-    state: 'Step 2 analysis done; figures fixed after the cold read; paragraph written in docs/results.tex, uncommitted, notes-editor
-      verdict FIX (`git diff docs/results.tex`).
-
-      Fix C done: fails_spread on A''s groups, x label (q84(T)-q16(T))/2, arms named as A (`python3 analysis/fg_preproc/fails.py
-      spread`, d4ab7c200).
-
-      Fix D done: one-loop group added, legend in right panel; a smaller empty band below remains (`python3 analysis/fg_preproc/fails.py
-      content`, d4ab7c200).
-
-      Fix E done: all 8 groups, symlog ticks -10..10 via plot.py box xticks (89de03446); gg->ZH coupling values 9.73 and 10.19
-      (`python3 analysis/fg_preproc/fails.py claims`, d4ab7c200).
-
-      Fix A done: new paired figure fails_offset_pairs, F_g offset smaller on 150/208 no-gluon probes, median log10 ratio
-      -0.378 (`python3 analysis/fg_preproc/fails.py pairs`, d4ab7c200).
-
-      One-loop loss checked and stated unexplained: content miss 1.63 vs 1.60, Spearman -0.092 (`python3 analysis/fg_preproc/fails.py
-      content`, d4ab7c200).
-
-      Figure specs committed (e824430cc); captions passed check_caption and sit in scratchpad cap{A,B,C,D,E,A2}.txt, which
-      may be gone (not checked later); caption D still says ''tree probes'' though it now holds the one-loop arm (not checked
-      fixed).
-
-      Paragraph verify_claims 0 problems (`python3 tools/verify_claims.py --worktree`); notes-editor ab7b2e015ffaf8ed2 applied
-      8 mechanical edits and blocks on: (1) content fit covers 1137 non-loop-induced trained processes incl. 92 _nlo, wording
-      and content() docstring to fix; (2) 29 no-neighbour = previous 31 less 2 one-loop, 208+116 = 352 less 28: say so; (3a)
-      quote content miss beside coupling parts of the 3 worst probes or reword; (3b) ''at the median, F_g is close to F_R
-      times a constant'' (135/388 narrower by 10%); (3c) lead the no-gluon win with summary.nog.med_log10_ratio=-0.116, 69
-      better 5 worse; non-blocking: define R, add claims spread.glu.med_log10_sd_g_over_sd_R, summary.loop1.worse, summary.zh.worse;
-      reconcile previous paragraph''s ''better almost everywhere'' (its report in this session, agent ab7b2e015ffaf8ed2).
-
-      Next: apply these, rerun verify_claims, SendMessage the same notes-editor for re-check, commit docs/results.tex, hand
-      figures, captions and text to the main session for the second cold read.
-
-      Correction to my first hand-back: gg->ZH coupling parts are 9.73 and 10.19, not 9.8-10.1 (`python3 analysis/fg_preproc/fails.py
-      claims`).'
+    state: 'Step 2 written up: docs/results.tex paragraph ''Where T_g loses, and why'' with fig:fg_fails, committed 128781624
+      (verify_claims --worktree 0 problems; notes-editor ab7b2e015ffaf8ed2 PASS on re-check). fails.py claims at 39c51c4bb
+      add the named probes'' content miss, T_g-T_R and propagator part; the content-fit docstrings now say it covers the 1137
+      non-loop-induced trained processes. The six figures'' captions pass check_caption (`python3 tools/check_caption.py analysis/fg_preproc/figs/<fig>.png
+      <caption>`, captions in scratchpad capA,capA2,capB,capC,capD,capE.txt; capD fixed for the one-loop arm). The cold read
+      of the six figures by the main session before they go to Joaquin: not checked. Steps 1 and 3 are held by the open question
+      (`python3 tools/plan.py leave-check fg_preproc`).'
     decisions: 'Joaquin''s: D915, D919, D912, D925/D926. Mine (re-justify): content fit (linear ridge 0.1 of trained med T
       on species counts) as the proxy for ''predictable from particle content''; one-loop and gg->ZH losses reported as unexplained;
-      per-event diag figure dropped (diag kind is log-only).'
-    ruled_out: Dilution of mixed coupling orders by F_g's mean over diagrams (ln max - ln mean <= 1.99, r -0.22 with T_g -
-      T_R; fails.py diagrams).
-    running: none of mine; stale unregistered Jean Zay CPU job 1855722 (old per_event.py, harmless, unused)
-    files: analysis/fg_preproc/fails.py; analysis/fg_preproc/per_event.py; analysis/fg_preproc/pair_read.py; analysis/fg_preproc/data/{pair_fgpre_v4b,fg_factors,fg_diagrams,per_event}.json;
-      analysis/fg_preproc/figs/fails_{offset,shape,offset_pairs,spread,content,parts}.png; tools/plot.py; docs/results.tex
-      (uncommitted paragraph)
-    written: '2026-12-14T12:11:26+00:00'
+      per-event diag figure dropped.'
+    ruled_out: Dilution of mixed coupling orders by F_g's mean over diagrams (fails.py diagrams).
+    running: none of mine; stale unregistered Jean Zay CPU job 1855722 (harmless)
+    files: analysis/fg_preproc/fails.py; analysis/fg_preproc/figs/fails_*.png; docs/results.tex (sec:fg-pair, fig:fg_fails)
+    written: '2026-12-14T12:19:18+00:00'
   designs:
   - at: '2026-12-08T22:04:52+00:00'
     question: 'D915 (Joaquin 2026-12-08, ''a quick, very quick pretraining on our catalog to see if and where it fails, along
