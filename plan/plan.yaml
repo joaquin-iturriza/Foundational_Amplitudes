@@ -15826,6 +15826,9 @@ entries:
       reason (scratchpad owed_triage.tsv), so he can pull any back
     40: 'Weekly: rerun the failure-history extraction on Joaquin''s messages (commit the scratchpad extract.py/build.py as
       a tool first) and send him the per-class failure counts per week against the earlier weeks'
+    41: 'git_verify main() interpreter gap (repo-reviewer a64aac10 follow-up on step 42): branch gvinterp in worktrees/wt-gvinterp
+      at d50c68484; merge when test_setup_scenarios shows only trunk''s 8 failures and the code reviewer passes; remove the
+      worktree with scripts/remove_worktree.sh'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16070,6 +16073,8 @@ entries:
       120 s); the agent gets a short note of its own, the markers stay. Tests: tests/test_compacted_agent.py 4/4 (6 detection
       cases); tools/compaction_replay.py over every recorded SessionStart:compact since 10-29: 57/57 (19 compactions x 3 hook
       calls, 7 agent and 12 main)'
+    - 'step 41: gvinterp 3606cc08a (find -delete/-exec writer, shred, unlink; one program list for main()''s gate) passed
+      by repo-reviewer ada78ac24006052ba (advanced to 3606cc08a, lock released); merge waits on detach gvinterp_suites2'
     - 'step 42 entry 6: a0d6fe203 on ar42 narrows git_verify''s mention rule to the mention''s own pipeline (stretch between
       top-level ; && || & newline, loops/groups/process substitutions inside; file written then read by a later writer; substitution
       keeps whole-command rule): 28 bypasses + 19 new flow bypasses refused (pytest tests/test_check_harms.py 11 passed);
@@ -16600,6 +16605,11 @@ entries:
       if:
       - 'a class falls: keep the change behind it'
       - 'a class holds or rises: trace it in the record and change the mechanism, no new rule'
+    41:
+      feeds: 'D121/D936: whether git_verify refuses a hooks-dir listing piped into an interpreter, with no new misfire'
+      if:
+      - 'suites show only trunk''s 8 failures and the reviewer passes: merge, remove the worktree'
+      - 'a new failure or a FIX: fix it on the branch and re-check the same reviewer'
   step_waits:
     '11': '2026-12-20: re-check steps 14, 28 and the others it waits on (close once they settle)'
     '14': 'Joaquin bringing back the deck cold-read agent (D261: ''we will do it later'')'
@@ -16610,13 +16620,14 @@ entries:
     '38': '2026-12-15: re-check .claude/.sent_figs for the 10 held figures (main session sends them)'
     '39': '2026-12-15: the main session sends the set-aside list (scratchpad set_aside_list.txt); re-check the main transcript'
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
+    '41': detach gvinterp_suites2
   owner:
     agent: aa10f45a11e7bcace
     state: working
     since: '2026-12-14T11:41:25+00:00'
-    state_at: '2026-12-14T12:15:29.983000+00:00'
-    context: 165726
-    context_at: '2026-12-14T12:12:45+00:00'
+    state_at: '2026-12-14T12:37:00.688000+00:00'
+    context: 197101
+    context_at: '2026-12-14T12:33:48+00:00'
   designs:
   - at: '2026-10-30T19:52:22+00:00'
     question: 'Can lxplus''s HTCondor GPU nodes run FA jobs: does the env activate, the GPU show, the xformers attention kernel
@@ -18508,7 +18519,7 @@ entries:
     '12': '2026-12-13T18:29:15+00:00'
     '30': '2026-12-13T18:29:22+00:00'
     '35': '2026-12-14T00:20:10+00:00'
-    '41': '2026-12-14T10:42:02+00:00'
+    '41': '2026-12-14T12:23:03+00:00'
     '42': '2026-12-14T12:10:14+00:00'
   setup:
     lines:
@@ -41757,7 +41768,7 @@ entries:
     agent: aa8e4f36a177532ad
     state: stopped
     since: '2026-12-14T11:41:33+00:00'
-    state_at: '2026-12-14T12:03:31.674000+00:00'
+    state_at: '2026-12-14T12:05:34.887000+00:00'
     context: 223407
     context_at: '2026-12-14T12:02:04+00:00'
   step_waits:
@@ -93206,7 +93217,7 @@ entries:
   match: ftedge_*
   evidence:
     runs: []
-    commit: 9bcc0f010
+    commit: ffca4ec45
     paths:
     - analysis/ft_edge/cells.py
     - analysis/ft_edge/data/cells.json
@@ -93222,6 +93233,8 @@ entries:
     - analysis/ft_edge/step6_design.sh
     - analysis/ft_edge/submit_step2.py
     - analysis/ft_edge/trajectory.py
+    - experiment.py
+    - sweep/run_trial.py
     - sweep/sweep_config_ftedge_s3_ft_ee_ttbar_nlo_002.yaml
   dead_ends:
   - tried: 'Step 5: eval-only re-read of the 14 observed trials of the two stage-2 b b~ -> Z Z searches at D_train=3162 (cells
@@ -93255,11 +93268,11 @@ entries:
       HPO objective stay on val_loss_no_reg'
   owner:
     agent: a231f8f5793177366
-    state: working
+    state: stopped
     since: '2026-12-14T12:03:52+00:00'
-    state_at: '2026-12-14T12:03:52+00:00'
-    context: 181478
-    context_at: '2026-12-14T12:15:32+00:00'
+    state_at: '2026-12-14T12:34:11.451000+00:00'
+    context: 227177
+    context_at: '2026-12-14T12:33:57+00:00'
   designs:
   - at: '2026-11-28T20:16:43+00:00'
     question: 'Step 2 (the edge is lost in the relative measure too: step 1, analysis/ft_edge/readout.py: at D_train >= 1000
@@ -95031,6 +95044,177 @@ entries:
       parent stats <- runs/data_saving/dsave_parent_{treesin_r4,heldoutbbzz}/data_stats.json on CC, read 2026-12-14; precedent
       ab9157f4a (own -> parent_shared at rerun). Cost of the resubmission: 18 runs x 0.4 h = 7.2 GPU-h.'
     cells: 'n: 4; target: bbx_zz, ee_ttbar_nlo; arm: S, F, NatS, FatS, SatF; seed: 42, 43, 44'
+    fix_at: '2026-12-14T12:23:35+00:00'
+    fix: '1) One change per pair (checks 1, 11): N@S runs on F''s config, so under the amendment it standardizes the target
+      with the parent''s pooled mu/sigma (parent_shared) while S keeps its own train-split stats. The path pair N@S/S now
+      differs in path AND target standardization; under own (step 2, N@S/S 1.02) it differed in path only. State it in fixed/outcome:
+      ''path'' now includes the parent''s standardization, and the parts designed next after a path loss include standardization
+      as one part. Give the standardized target''s mean and sigma under the parent''s stats against own for both targets (run
+      logs print ''parent_shared: ... means ..., sigma ...''). Wording is enough, no new arm. 2) Unnamed inherited setting
+      and the seed-42 claim (check 18, seeds): every one of the 30 runs has data.train_draw null -> seed (sweep/run_trial.py
+      adds ++data.train_draw=seed; CONFIG_DIFF in the logs of FA-ccin2p3-a7b34a25 and 2d932c74). With D_train 3162 drawn from
+      a larger pool (experiment._train_rows), seed 42 trains on other rows than trial 354/1920/307/613, so ''S''s seed 42
+      still repeats trial 354 or 1920'' is false. Name the key in the inherited-differences list. Reword: no seed-42 run repeats
+      its source trial, and the S comparison is train rows plus nondeterminism. Say that this batch''s seed spread s includes
+      the training-row draw, which step 2''s spreads quoted in the seeds field (prefix rows) did not. 3) Kept scratch runs:
+      the TF32 argument holds (all logs read show Tesla V100-PCIE-32GB, Volta has no TF32 units, and D830 keeps TF32 runs
+      anyway). But ''all 12 runs that ran are kept'' hides that 2 of them failed: S@F t t~ one loop seeds 42 and 43 (FA-ccin2p3-2d932c74,
+      556dfbc3) diverged, val median 0.055 at step 607 then 0.157 at 885 and 1.23 at 1291, run.py exit 1. Name them as blow-ups
+      listed apart, with where, under the outcome''s rule. Say whether they are read on their saved checkpoints or how the
+      S@F t t~ pair is read with 1 of 3 seeds. 4) Marking under own: the design says the step-3 findings are marked on the
+      entry as measured under own, but findings 2026-12-13T17:02 and T17:41 carry no such mark; only step 7''s feeds line
+      says so. Step 2''s runs also ran under own (the same diff changes sweep_config_ftedge_s2*_ft_*.yaml), and their numbers
+      ground this design''s prior, check and seeds; findings 2026-11-30T04:11 and T04:49 are unmarked too. Add the mark on
+      the entry for steps 2 and 3, or reword the claim. 5) Waiting (check 19): step 7 (re-run of the two fine-tune searches
+      under parent_shared) is to be submitted ''once step 6 is read'', but it reads nothing from step 6, whose read is only
+      reported beside it. It goes out with or right after this batch, as the design and review of step 7 allow. Passes: the
+      resubmission of the 18 whole under new indices (dry run lists trial 9613-9735, submit_step2 now asserts no target_stats
+      own); F''s step-3 picks standing, with the re-search as step 7; parent_shared and target_switch vb named and matching
+      D746/D748 and the uncommitted experiment.r_factor_switched (tests/test_parent_target_stats.py 9 passed).'
+  - at: '2026-12-14T12:24:38+00:00'
+    question: 'Step 6 (D631: ''investigate the training trajectory, what the weights do across the training, really really
+      look into anything and everything you can think of that can explain what''s happening''; picks stay on val_loss_no_reg,
+      CLAUDE.md [D613, D614, D636]). Step 3 found the fine-tune losing the edge with the batch searched in both arms'' searches,
+      picked by validation MSE: b b~ -> Z Z tree scratch/fine-tune test median |ln(|M|^2_pred/|M|^2_true)| 0.215, e+e- ->
+      t t~ one loop 0.148 (band 2.38). At those picks, across 3 seeds: (1) which of the fine-tune path, the parent''s weights
+      and the fine-tune search''s chosen hyperparameters (now including the batch) loses the edge; (2) when along the run
+      it is lost and what goes with it (distance from the parent and update size per layer group, CKA per block against the
+      parent, a ridge head refit on the frozen trunk, train against validation, the loss along the line from start to best,
+      the lr and warmup and the optimizer state at the restart)? (Amended 2026-12-14: the fine-tune arms run under D746''s
+      parent_shared target standardization; the step-3 loss they decompose, G 0.215 and 0.148, was measured under own. A G=S/F
+      that differs from step 3''s therefore mixes the standardization change with the seed spread, and this is reported with
+      it.)'
+    prior: 'This entry: step 2 (design @430d2a404, finding 2026-11-30T04:11 and T04:49, data/step2_read.json): the same five
+      arms at the full-batch (1581) stage-2 picks. b b~ -> Z Z: F@S/S 0.357 (fine-tune at scratch''s HPs gains 2.8x), path
+      N@S/S 1.02 within, weights F@S/N@S 0.35; the loss is F''s HPs (F/F@S 443; lr 0.0206 blew up 5 of 6 runs at the warmup
+      peak; CKA blocks 1-4 to parent 0.34-0.6, distance 5.4 vs 0.7). t t~ one loop (corrected pools): G=S/F 1.30 within across
+      seeds although the searches'' picks lost 0.24; the val-MSE checkpoint selection picked checkpoints 5-37x worse in median
+      than final weights in 5 of 15 runs (single events carry the val MSE); 3-seed max/min at the best checkpoint up to 29.4
+      (N@S) and 33.3 (F@S), at the final weights 1.08-3.68; no zero-shot edge on this target (val median at step 0: parent
+      0.132, fresh init 0.133); at S''s HPs the parent''s weights neither help nor hurt at the final weights (F@S 1.57e-5,
+      N@S 1.22e-5, S 1.50e-5). On t t~ one loop there is therefore no starting edge to keep: what this target asks is why
+      the fine-tune ends worse than scratch when the parent gives no head start, which can come only from the path, the chosen
+      HPs (batch included now) or the selection; the five arms separate exactly these, and D631 (''anything and everything
+      you can think of'') asks for every such explanation, so this half is kept. Step 3 (finding 2026-12-13, search_read.py
+      @b7710abf3): the batch-searched val-MSE picks lose on both targets (0.215, 0.148); under the median pick they are within
+      (1.60, 0.80); 33 of 33 trials read. Searched docs/results.tex (fine-tune, trajectory, CKA, restart, batch searched)
+      and site decisions D631 D636 D649: no run of the five arms at batch-searched picks exists.'
+    measure: 'As step 2''s passed design, unchanged: per run at its best checkpoint (val_loss_no_reg, sigma stage as trained,
+      D276) test median |ln| all and per region (10% largest true |M|^2, 50% smallest, 10% smallest y_min, rest; readout.py),
+      MSE(ln|M|^2) beside it, and at the final weights; along the run (trajectory.py in the same job: step 0 and 24 log-spaced
+      checkpoints over 1..8500) val and train median |ln|, per layer group ||theta_k-theta_0||/||theta_0|| and step update
+      size, linear CKA per block against the parent on 2000 val events, ridge head refit (linear_readout ridge_loo), optimizer
+      state norms, the scheduled lr; once per run val median along theta(alpha) from start to best, 21 alphas.'
+    check: 'The arms move the measure on existing data: step 2 at the full-batch picks moved the 3-seed test median by F/F@S
+      443 and F@S/S 0.357 on b b~ -> Z Z and by 29-33x across arms on t t~ one loop, CKA from 0.34 to 0.97 between F and F@S;
+      step 3''s picks differ from step 2''s in HPs (b b~ -> Z Z F: batch 197, lr_scale 1.96, warmup 0.054 against batch 1581,
+      lr_scale 2.64, warmup 0.106; t t~ F: batch 1597 capped at 1581, lr_scale 9.56 x lr 0.007817 = 0.0747 with layer_decay
+      0.872 against lr_scale 5.86) and lose by 0.215 and 0.148 at one seed, so the arms here can separate path, weights and
+      HPs where step 2 cannot (step 2''s picks were other HPs). Launch path: step 2''s (job_traj.sh, trajectory.py), 30 runs
+      through it, same code; submit_step2.py --picks s3 --dry composes all 30 (only the design''s keys set; source trials
+      runs/ftedge_s3_*/trial_0307, 0354, 0613, 1920, copied back to CC 2026-12-13 and read there).'
+    fixed: 'Per target everything of the step-3 cell: recipe, D_train 3162, val and test events, 8500 steps, MuonAdamW cosine,
+      HETEROSC mu_mse selection and the sigma stage, the parents (dsave_parent_heldoutbbzz; dsave_parent_treesin_r4), corrected
+      one-loop pools on CC. Runs go through sweep/sweep_config_ftedge_s6_{ft,scr}_{bbx_zz,ee_ttbar_nlo}.yaml, the ftedge_s3
+      configs with only sweep_name changed. Inherited settings that differ from the source trials'' config.yaml: seed (43,
+      44), training.save_model_at_steps(_dir), paths, warm_start_idx null, and allow_tf32 false (D829, the current default;
+      the step-3 trials ran before it). Arm HPs (submit_step2.py arm_hp): S = scratch pick''s HPs (b b~ ZZ trial 354: batch
+      476, lr 4.10e-3; t t~ trial 1920: batch 221, lr 1.46e-2), F = fine-tune pick''s (trial 307: batch 197, lr_scale 1.96;
+      trial 613: batch 1597, lr_scale 9.56, layer_decay 0.872); N@S and F@S on F''s config with S''s lr (as lr_scale = S lr
+      / 0.007817), batch, muon_wd, reg, warmup, eta_min, ema, ema_decay, layer_decay 1, N@S shrink_perturb [0,1]; S@F on S''s
+      config with lr 0.007817 x F''s lr_scale and F''s batch and shared HPs (F''s layer_decay not carried, as step 2). AMENDMENT
+      2026-12-14 (after the first submission): D746 carried to the fine-tune arms. 18 of the 30 runs (F, N@S, F@S on both
+      targets: FA-ccin2p3-9d4b01d8 83a19784 e48e7f77 cf7ef64b d3cc0b89 d3744eb1 48aa91bf 030330d3 4ce7b54c 16f39dfb 3a8907de
+      7dbb4bda 18e5c544 baba26cf e354ffb2 72a77ebc 070c0c2c 511150da) were refused at start by experiment.refuse_per_process_std
+      (D746: fine_tune.target_stats=own) because the s6 configs copied step 3''s pre-D746 `own`. Inherited settings that now
+      differ from the fine-tune source trials (b b~ -> Z Z trial 307, t t~ one loop trial 613, both searched under own): fine_tune.target_stats
+      parent_shared (both targets are ones the parent never saw: b b~ -> Z Z is held out of dsave_parent_heldoutbbzz, and
+      the t t~ one-loop V/B target was never in dsave_parent_treesin_r4), and for t t~ one loop fine_tune.target_switch vb
+      (D748: the parent''s data_stats have target_over_born false and target_physics_factor true; experiment.r_factor_switched
+      accepts the factor''s mismatch only with the declared switch). The target is the same quantity as before (b b~ -> Z
+      Z R; t t~ one loop V/B, no factor), but it is now standardized with the parent''s pooled mu/sigma (prepd_mean 0.217
+      / 0.220) instead of the run''s own train-split mu/sigma. The scratch arms S and S@F are unchanged (no parent). TF32:
+      the design says allow_tf32 false, but all 30 first-wave runs inherited training.allow_tf32 true from their base_config
+      (the parents'' pre-D829 config.yaml, read on CC). All 12 runs that ran, the scratch arms, ran on Tesla V100-PCIE-32GB
+      (RUN_SUMMARY gpu), which has no TF32 units, so their arithmetic is the FP32 the design asks for and they are kept. sweep/run_trial.py
+      now sets ++training.allow_tf32=false on every base_config build, so the 18 resubmissions run with TF32 off on any GPU.
+      F''s HPs stay the step-3 val-MSE picks (searched under own): the question is which of path, weights and the picked HPs
+      loses the edge at those picks, and the picks are kept. Whether the fine-tune search itself picks other HPs under parent_shared
+      is a separate next step (both step-3 fine-tune searches re-run under parent_shared), not part of this batch. The step-2
+      and step-3 findings on this entry (2026-11-30T04:11, T04:49, 2026-12-13T17:02, T17:41, the edge wave included) were
+      all measured under own; this design states it and the step-6 read reports it beside every comparison with them (the
+      findings themselves are not edited). Size of the standardization change (data_stats.json on CC, read 2026-12-14): b
+      b~ -> Z Z own (trial 307) mu 1.759, sigma 2.309; parent pooled (dsave_parent_heldoutbbzz) mu 0.217, sigma 5.480. t t~
+      one loop own (trial 613) mu 3.250, sigma 0.1442; parent pooled (dsave_parent_treesin_r4) mu 0.220, sigma 5.474: the
+      V/B target''s standardized spread shrinks 38x (0.144/5.47 = 0.026) and its centre moves to (3.25-0.22)/5.47 = 0.55.
+      The F, N@S and F@S arms all carry it; S and S@F do not. Hence N@S/S now differs in path AND target standardization (in
+      step 2, under own, it differed in path only, 1.02): ''path'' in the outcome now includes the parent''s standardization,
+      and if N@S/S loses, the standardization is the first of the path''s parts designed next (one change each). data.train_draw:
+      null in the source trials, seed in all 30 runs (sweep/run_trial.py adds ++data.train_draw=seed to a base_config build,
+      D907; CONFIG_DIFF in the logs of FA-ccin2p3-a7b34a25 and 2d932c74): each seed draws its own 3162 training rows from
+      the pool (experiment._train_rows).'
+    control: 'Per target five arms x 3 seeds: S (reference), F, N@S, F@S, S@F. N@S/S isolates the path, F@S/N@S the weights,
+      F/F@S the fine-tune''s chosen HPs given the parent, S@F/S the same HPs given scratch''s init. F''s trajectory is read
+      against S''s and N@S''s at the same checkpoints, as step 2.'
+    seeds: '42, 43, 44 per arm and target: 5 x 2 x 3 = 30 runs. Seed 42 of F and S repeats the step-3 picks (reported beside
+      the trial''s own value, not a stop condition: step 2 measured reruns at identical config 4.4x apart on t t~ one loop
+      through the val-MSE checkpoint pick). Resolution per target and pair, from step 2''s measured spreads: b b~ -> Z Z arm
+      spreads 1.10-2.62 (S@F 31.5, entering only S@F/S) against a step-3 effect of 1/0.215 = 4.7x: path, weights and HP pairs
+      resolvable at 3 seeds. t t~ one loop at the best checkpoint: spreads up to 33 against 1/0.148 = 6.8x, so N@S/S and F@S/N@S
+      there are not resolvable at 3 seeds if the spreads repeat; the same pairs are therefore also read at the step-8500 weights
+      (the trajectory measure''s last checkpoint, val median |ln|, no selection; step 2''s spreads there 1.08-3.68, below
+      6.8x), which reads what training did to the weights, not the reported model (the reported model stays the best checkpoint
+      plus sigma stage, D276, and its test median is reported as the primary read). If a t t~ pair stays unresolved in both
+      reads, more seeds go to Joaquin as a question with its cost (each extra seed of the five arms 5 runs x 0.4 h = 2 GPU-h),
+      before any run. AMENDMENT 2026-12-14: no seed-42 run repeats its source trial: the source trials drew the training rows
+      as prefix (train_draw null) and the 30 runs draw them by seed (D907), and the fine-tune arms also changed standardization.
+      Each seed-42 value is reported beside its trial''s, not as a reproduction. This batch''s seed spread s includes the
+      training-row draw, which step 2''s quoted spreads (1.10-3.68, same first rows for every seed) did not; s is read from
+      this batch, as the sources say. The 18 fine-tune runs are resubmitted whole under new trial indices (submit_step2.py
+      --idx-add 3).'
+    outcome: 'As step 2''s passed design: per target G = S/F 3-seed geometric mean test median against the band 2.38; per
+      pair A/B beyond s = the larger of the two arms'' seed max/min, within otherwise; per region the same. F within S across
+      seeds: the step-3 loss is the single-seed pick (reported with the spread), k_x undefined, (a)-(f) not read; the decomposition
+      still reported. F losing: N@S/S beyond s above 1 -> the path loses it (its parts designed next, one change each); F@S/N@S
+      below 1/s -> the weights help; F/F@S beyond s above 1 -> the fine-tune search''s chosen HPs lose it; every pair reported,
+      none dropped. Trajectory at k_x (first checkpoint where F''s val median is above S''s 3-seed max and stays so for two
+      more): (a) features overwritten, (b) the trunk keeps it, (c) memorisation, (d) left the basin, (e) the restart''s lr
+      (same-HP pairs only), (f) the optimizer state, each with step 2''s rule and threshold verbatim (step2_design.sh). Runs
+      that blow up are listed apart with where, read on their saved checkpoints. Amended: the S/F and F/F@S pairs are read
+      as before. If F''s 3-seed mean under parent_shared is within S while step 3''s own-standardized pick lost, this is reported
+      as ''the step-3 loss does not survive D746 at fixed HPs'', with both numbers. Blow-ups so far: S@F on t t~ one loop,
+      seeds 42 (FA-ccin2p3-2d932c74, aborted at step 2079, val median 0.055 at step 607, 0.157 at 885, 1.23 at 1291) and 43
+      (556dfbc3, aborted at step 1209, 0.218 at 885), both 50 non-finite-gradient steps after the warmup''s peak (812 steps);
+      listed apart with where, their trajectory.json read to the last saved checkpoint, not resubmitted. S@F/S on t t~ one
+      loop is then read with the surviving seed(s) (seed 44, FA-ccin2p3-9ceb32ee, running): reported as ''scratch at F''s
+      HPs blew up in 2 of 3 seeds'', with the survivor''s value and no spread (pair unresolved); more seeds for it go to Joaquin
+      as a question with their cost, before any run.'
+    sources: 'band 2.38 <- readout.band(3162) (transfer_relmeasure''s seed and search spreads); s <- this batch''s measured
+      seed spreads; 24 checkpoints, 21 alphas, 2000 CKA and 5000 val events, sep bound 3, CKA range condition <- step 2''s
+      passed design (step2_design.sh @430d2a404); picks by val_loss_no_reg <- CLAUDE.md [D613, D614, D636]; step-8500 read
+      spreads 1.08-3.68 <- step2_read.json (finding 2026-11-30T04:49). Cost: the four source trials ran these exact configs
+      and batches in 808-922 s from submission to end, training and sigma stage without the reader (registry FA-ccin2p3-bb5fa0f0,
+      e82472c5, deb11e46, 3fc83ac1); the reader adds <= 0.1 h (step 2''s jobs of this launch path 846-1464 s in all, FA-ccin2p3-0f0ebec0,
+      7e530341); target 0.4 h per run, limit 50 min; 30 runs = 12 GPU-h, under 30. Disk: ~30 MB kept per run (step 2), 30
+      runs ~1 GB, transient checkpoints ~0.2 GB per job in node-local TMPDIR; CC /sps/lpnhe 83 GB free (df 2026-12-13). t
+      t~ one-loop runs on CC only (corrected pools and the parent there); b b~ -> Z Z on any site site pick offers that holds
+      its parent and the step-3 source trials (CC). D746 (fine_tune.target_stats own refused; parent_shared for an unseen
+      target) and D748 (target_switch vb) <- site decisions and experiment.py refuse_per_process_std, check_frozen_target_over_born;
+      parent stats <- runs/data_saving/dsave_parent_{treesin_r4,heldoutbbzz}/data_stats.json on CC, read 2026-12-14; precedent
+      ab9157f4a (own -> parent_shared at rerun). Cost of the resubmission: 18 runs x 0.4 h = 7.2 GPU-h.'
+    cells: 'n: 4; target: bbx_zz, ee_ttbar_nlo; arm: S, F, NatS, FatS, SatF; seed: 42, 43, 44'
+    passed_at: '2026-12-14T12:25:27+00:00'
+    reviewer: 'Re-check of the 2026-12-14 amendment after FIX. Inherited differences named against trials 307/613/354/1920:
+      target_stats parent_shared, target_switch vb (t t~), allow_tf32 false, data.train_draw null->seed (CONFIG_DIFF FA-ccin2p3-a7b34a25,
+      2d932c74). N@S/S stated as path plus standardization; standardization is the first part designed next. Standardization
+      size given (b b~ ZZ own 1.759/2.309 vs parent 0.217/5.480; t t~ own 3.250/0.1442 vs parent 0.220/5.474, spread 38x smaller).
+      Seed 42 reworded: no run repeats its trial; s includes the training-row draw. Scratch runs kept: V100 logs, no TF32
+      units, and D830. S@F t t~ seeds 42/43 blow-ups listed apart with steps; pair unresolved; more seeds go to Joaquin. Findings
+      of steps 2-3 stated as measured under own. 18 resubmitted whole at new indices (dry run trial 9613-9735, own refused
+      by submit_step2). Checks 2-3 unchanged from the 11:20 pass (step 2 F/F@S 443, F@S/S 0.357; step-3 effects 4.7x and 6.8x
+      against spreads 1.10-3.68 at step 8500). Searched: parent_shared, target_stats, own standardi, ft_edge in docs/results.tex;
+      entry findings, dead ends and steps; D746 D748 D829 D830 D907. Note: step 7''s entry text still says ''once step 6 is
+      read''; fix that in step 7''s own design.'
   handoff:
     state: '2026-11-30 ~04:10 UTC. Step 2 design PASSED @430d2a404 (reviewer a9da864a4074560ca, 4 rounds), step 3 PASSED @e4df95ff6.
       Smoke FA-ccin2p3-074eb794 passed every stage (CKA vs parent: fresh init 0.59-0.69, fine-tune bests 0.86-0.97 blocks
@@ -95057,12 +95241,12 @@ entries:
       data/step2_runs.json, data/readout.json, sweep/sweep_config_ftedge_s2*_*.yaml, sweep/sweep_config_ftedge_s3_*.yaml
     written: '2026-11-30T03:22:46+00:00'
   step_waits:
-    '2': FA-ccin2p3-ab9c823e FA-ccin2p3-c72c439f FA-ccin2p3-e348663e FA-ccin2p3-9d4b01d8 FA-ccin2p3-83a19784 FA-ccin2p3-e48e7f77
-      FA-ccin2p3-cf7ef64b FA-ccin2p3-d3cc0b89 FA-ccin2p3-d3744eb1 FA-ccin2p3-48aa91bf FA-ccin2p3-030330d3 FA-ccin2p3-4ce7b54c
-      FA-ccin2p3-6b1fb62c FA-ccin2p3-a51ed3dc FA-ccin2p3-0c4570ae
-    '3': FA-ccin2p3-a7b34a25 FA-ccin2p3-0e5efc19 FA-ccin2p3-afddb8d2 FA-ccin2p3-16f39dfb FA-ccin2p3-18e5c544 FA-ccin2p3-baba26cf
-      FA-ccin2p3-e354ffb2 FA-ccin2p3-72a77ebc FA-ccin2p3-070c0c2c FA-ccin2p3-511150da FA-ccin2p3-2d932c74 FA-ccin2p3-556dfbc3
-      FA-ccin2p3-9ceb32ee FA-ccin2p3-3a8907de FA-ccin2p3-7dbb4bda
+    '2': FA-ccin2p3-18af8e08 FA-ccin2p3-6da87598 FA-ccin2p3-89a33d40 FA-ccin2p3-b2e35ce1 FA-ccin2p3-1df1e40e FA-ccin2p3-3d23a74a
+      FA-ccin2p3-7dd1f728 FA-ccin2p3-d8eb716f FA-ccin2p3-1c03bf75
+    '3': FA-ccin2p3-dbb8d70d FA-ccin2p3-a04dec07 FA-ccin2p3-c30dda14 FA-ccin2p3-51854c36 FA-ccin2p3-ec7337a0 FA-ccin2p3-d534153c
+      FA-ccin2p3-016a0a69 FA-ccin2p3-97a3be3e FA-ccin2p3-31082c60 FA-ccin2p3-9ceb32ee
+    '4': FA-ccin2p3-18af8e08 FA-ccin2p3-6da87598 FA-ccin2p3-89a33d40 FA-ccin2p3-b2e35ce1 FA-ccin2p3-1df1e40e FA-ccin2p3-3d23a74a
+      FA-ccin2p3-7dd1f728 FA-ccin2p3-d8eb716f FA-ccin2p3-1c03bf75
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -95112,6 +95296,12 @@ entries:
     units: null
     start: '2026-12-14T11:25:54+00:00'
     at: '2026-12-14T11:25:54+00:00'
+  - batch: step6_ft_resub
+    wall_h: 0.4
+    jobs: 18
+    units: null
+    start: '2026-12-14T12:29:10+00:00'
+    at: '2026-12-14T12:29:10+00:00'
   findings:
   - at: '2026-11-30T03:46:27+00:00'
     text: '2026-11-30 step 2 b b~ -> Z Z: the F arm (fine-tune at its search best, trial_1678''s HPs: lr_scale 2.64 -> lr
@@ -95179,8 +95369,9 @@ entries:
       the local reread_s3 file had then been overwritten by a read finding 0 of 33 (readout.collect now keeps an earlier read,
       @447bb3019). The 5 ftedge_s3_* families were copied back to CC (site copy, 0.3 GB).'
   step_waits_at:
-    '2': '2026-12-14T11:30:28+00:00'
-    '3': '2026-12-14T11:30:50+00:00'
+    '2': '2026-12-14T12:32:38+00:00'
+    '3': '2026-12-14T12:32:44+00:00'
+    '4': '2026-12-14T12:32:51+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
       do across the training, really really look into anything and everything you can think of that can explain what's happening,
@@ -104514,7 +104705,7 @@ entries:
     - FA-ccin2p3-7c232d78
     - FA-jeanzay-a09bc227
     - FA-jeanzay-d15f7506
-    commit: 39c51c4bb
+    commit: '128781624'
     paths:
     - analysis/fg_preproc/chunks/
     - analysis/fg_preproc/data/
@@ -104681,7 +104872,7 @@ entries:
     at: '2026-12-14T09:51:28+00:00'
   owner:
     agent: ae6738cd37637fd47
-    state: working
+    state: closed
     since: '2026-12-14T12:13:00.273000+00:00'
     state_at: '2026-12-14T12:13:00.273000+00:00'
     context: 95438
@@ -104777,51 +104968,20 @@ entries:
     '2': '2026-12-14T10:59:30+00:00'
     '4': '2026-12-14T10:42:36+00:00'
   handoff:
-    state: 'Step 2 analysis done; figures fixed after the cold read; paragraph written in docs/results.tex, uncommitted, notes-editor
-      verdict FIX (`git diff docs/results.tex`).
-
-      Fix C done: fails_spread on A''s groups, x label (q84(T)-q16(T))/2, arms named as A (`python3 analysis/fg_preproc/fails.py
-      spread`, d4ab7c200).
-
-      Fix D done: one-loop group added, legend in right panel; a smaller empty band below remains (`python3 analysis/fg_preproc/fails.py
-      content`, d4ab7c200).
-
-      Fix E done: all 8 groups, symlog ticks -10..10 via plot.py box xticks (89de03446); gg->ZH coupling values 9.73 and 10.19
-      (`python3 analysis/fg_preproc/fails.py claims`, d4ab7c200).
-
-      Fix A done: new paired figure fails_offset_pairs, F_g offset smaller on 150/208 no-gluon probes, median log10 ratio
-      -0.378 (`python3 analysis/fg_preproc/fails.py pairs`, d4ab7c200).
-
-      One-loop loss checked and stated unexplained: content miss 1.63 vs 1.60, Spearman -0.092 (`python3 analysis/fg_preproc/fails.py
-      content`, d4ab7c200).
-
-      Figure specs committed (e824430cc); captions passed check_caption and sit in scratchpad cap{A,B,C,D,E,A2}.txt, which
-      may be gone (not checked later); caption D still says ''tree probes'' though it now holds the one-loop arm (not checked
-      fixed).
-
-      Paragraph verify_claims 0 problems (`python3 tools/verify_claims.py --worktree`); notes-editor ab7b2e015ffaf8ed2 applied
-      8 mechanical edits and blocks on: (1) content fit covers 1137 non-loop-induced trained processes incl. 92 _nlo, wording
-      and content() docstring to fix; (2) 29 no-neighbour = previous 31 less 2 one-loop, 208+116 = 352 less 28: say so; (3a)
-      quote content miss beside coupling parts of the 3 worst probes or reword; (3b) ''at the median, F_g is close to F_R
-      times a constant'' (135/388 narrower by 10%); (3c) lead the no-gluon win with summary.nog.med_log10_ratio=-0.116, 69
-      better 5 worse; non-blocking: define R, add claims spread.glu.med_log10_sd_g_over_sd_R, summary.loop1.worse, summary.zh.worse;
-      reconcile previous paragraph''s ''better almost everywhere'' (its report in this session, agent ab7b2e015ffaf8ed2).
-
-      Next: apply these, rerun verify_claims, SendMessage the same notes-editor for re-check, commit docs/results.tex, hand
-      figures, captions and text to the main session for the second cold read.
-
-      Correction to my first hand-back: gg->ZH coupling parts are 9.73 and 10.19, not 9.8-10.1 (`python3 analysis/fg_preproc/fails.py
-      claims`).'
+    state: 'Step 2 written up: docs/results.tex paragraph ''Where T_g loses, and why'' with fig:fg_fails, committed 128781624
+      (verify_claims --worktree 0 problems; notes-editor ab7b2e015ffaf8ed2 PASS on re-check). fails.py claims at 39c51c4bb
+      add the named probes'' content miss, T_g-T_R and propagator part; the content-fit docstrings now say it covers the 1137
+      non-loop-induced trained processes. The six figures'' captions pass check_caption (`python3 tools/check_caption.py analysis/fg_preproc/figs/<fig>.png
+      <caption>`, captions in scratchpad capA,capA2,capB,capC,capD,capE.txt; capD fixed for the one-loop arm). The cold read
+      of the six figures by the main session before they go to Joaquin: not checked. Steps 1 and 3 are held by the open question
+      (`python3 tools/plan.py leave-check fg_preproc`).'
     decisions: 'Joaquin''s: D915, D919, D912, D925/D926. Mine (re-justify): content fit (linear ridge 0.1 of trained med T
       on species counts) as the proxy for ''predictable from particle content''; one-loop and gg->ZH losses reported as unexplained;
-      per-event diag figure dropped (diag kind is log-only).'
-    ruled_out: Dilution of mixed coupling orders by F_g's mean over diagrams (ln max - ln mean <= 1.99, r -0.22 with T_g -
-      T_R; fails.py diagrams).
-    running: none of mine; stale unregistered Jean Zay CPU job 1855722 (old per_event.py, harmless, unused)
-    files: analysis/fg_preproc/fails.py; analysis/fg_preproc/per_event.py; analysis/fg_preproc/pair_read.py; analysis/fg_preproc/data/{pair_fgpre_v4b,fg_factors,fg_diagrams,per_event}.json;
-      analysis/fg_preproc/figs/fails_{offset,shape,offset_pairs,spread,content,parts}.png; tools/plot.py; docs/results.tex
-      (uncommitted paragraph)
-    written: '2026-12-14T12:11:26+00:00'
+      per-event diag figure dropped.'
+    ruled_out: Dilution of mixed coupling orders by F_g's mean over diagrams (fails.py diagrams).
+    running: none of mine; stale unregistered Jean Zay CPU job 1855722 (harmless)
+    files: analysis/fg_preproc/fails.py; analysis/fg_preproc/figs/fails_*.png; docs/results.tex (sec:fg-pair, fig:fg_fails)
+    written: '2026-12-14T12:19:18+00:00'
   designs:
   - at: '2026-12-08T22:04:52+00:00'
     question: 'D915 (Joaquin 2026-12-08, ''a quick, very quick pretraining on our catalog to see if and where it fails, along

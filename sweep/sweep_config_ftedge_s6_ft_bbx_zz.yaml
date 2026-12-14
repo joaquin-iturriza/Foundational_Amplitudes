@@ -1,3 +1,4 @@
+# D746 carried 2026-12-14 (plan ft_edge): target_stats own -> parent_shared (the target is one the parent never saw); trials run before this date ran with own (their config.yaml)
 # plan ft_edge step 6 (design 2026-12-14): the step-3 config with only sweep_name changed; fixed-HP arm runs go through it (submit_step2.py --picks s3)
 # plan ft_edge step 3 (D649): sweep/sweep_config_dsave_s2_ft_bbx_zz_d7_t8500.yaml with training.batchsize searched (int_log [128, 3162]), the lr window's low edge 5x lower (sqrt(3162/128) ~ 5: the square-root lr-batch scaling, an assumption) and its own name; nothing else differs
 # pretrain_data_saving stage 2: bbx_zz D=3162 ft T=8500; est 0.29 GPU-h per trial.
@@ -41,7 +42,7 @@ fixed_params:
   warm_start_idx: 'null'
   training.lr: 0.007817
   fine_tune.pretrained_path: ${PROJECT_DIR}/runs/data_saving/dsave_parent_heldoutbbzz/models/model_run0_best.pt
-  fine_tune.target_stats: own
+  fine_tune.target_stats: parent_shared
   fine_tune.offshell_stats: parent
   fine_tune.layer_decay: 1.0
 range_extension:

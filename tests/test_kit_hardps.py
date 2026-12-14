@@ -560,6 +560,7 @@ def section7_seed_draw(tmp):
                              "fixed_params": {"seed": seed, "plot": "false", "use_mlflow": "false"}},
                             {}, out, 0, os.path.join(out, "result.json"), 5, increment_steps=5)
         assert "++data.train_draw=seed" in cmd, "a base_config build does not set the seeded draw"
+        assert "++training.allow_tf32=false" in cmd, "a base_config build inherits the base run's TF32 (D829)"
         cmd = [x for x in cmd if x != "training.is_dyhpo_run=true"] + ["training.is_dyhpo_run=false"]
         p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
         assert p.returncode == 0, p.stderr[-3000:]

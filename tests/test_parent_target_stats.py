@@ -44,8 +44,8 @@ def _method():
          "preprocess_amplitude": preprocessing.preprocess_amplitude,
          "fit_affine_multiplicity": multiplicity_extrap.fit_affine_multiplicity,
          "parent_target_standardization": parent_target_standardization}
-    ref = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "refuse_per_process_std")
-    exec(compile(ast.Module([ref, fn], []), "experiment.py", "exec"), g)
+    top = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name in ("refuse_per_process_std", "kit_base_name")]
+    exec(compile(ast.Module(top + [fn], []), "experiment.py", "exec"), g)
     return g["_resolve_amp_preprocessing"]
 
 
@@ -239,3 +239,20 @@ if __name__ == "__main__":
         if k.startswith("test_"):
             f()
             print("ok", k)
+
+
+def test_r_factor_switch_declared_only():
+    """An R parent (factor on, R target) under a V/B fine-tune with parent statistics: the factor turned off by
+    resolve_target_keys is accepted only with the declared switch (ft_edge step 6, 2026-12-14: R parent
+    dsave_parent_treesin_r4 onto e+e- -> t t~ one loop V/B under parent_shared was refused)"""
+    src = open(os.path.join(ROOT, "experiment.py")).read()
+    fns = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "r_factor_switched"]
+    g = {}
+    exec(compile(ast.Module(fns, []), "experiment.py", "exec"), g)
+    f = g["r_factor_switched"]
+    r_stats = {"target_over_born": False, "target_physics_factor": True}
+    vb = {"target_over_born": True, "target_physics_factor": False}
+    assert f(r_stats, vb, {"target_switch": "vb"})
+    assert not f(r_stats, vb, {"target_switch": None}) and not f(r_stats, vb, None)       # undeclared
+    assert not f(r_stats, {"target_over_born": False, "target_physics_factor": False}, {"target_switch": "vb"})   # R off on an R target
+    assert not f({"target_over_born": True, "target_physics_factor": True}, vb, {"target_switch": "vb"})   # a V/B parent
