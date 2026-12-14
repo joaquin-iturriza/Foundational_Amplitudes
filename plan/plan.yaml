@@ -105146,8 +105146,7 @@ entries:
     - exponents against final-state multiplicity; muP and ID measurement in backups)
   decisions:
   - D929
-  next: Build the beamer deck in Joaquin's outline order (2026-12-11 message, D929), reusing explanatory slides and figures
-    from talks/*; muP and the intrinsic-dimension measurement in backups; build, look at every page, send the PDF
+  next: null
   done_when: null
   notes_ref: null
   match: zz_none_students_talk
