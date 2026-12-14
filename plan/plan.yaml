@@ -106449,6 +106449,12 @@ entries:
     units: null
     start: '2026-12-14T20:41:36+00:00'
     at: '2026-12-14T20:41:36+00:00'
+  - batch: m10_ccborn
+    wall_h: 0.6
+    jobs: 4
+    units: null
+    start: '2026-12-14T20:41:43+00:00'
+    at: '2026-12-14T20:41:43+00:00'
   handoff:
     state: 'Owner a72737245e75a1779 closed at ~305k, 2026-12-14 ~21:30 CET. (A) Step 9: design Step 9 rev 2 PASSED 18:41 (plan
       show loop_r); submitted on Jean Zay by analysis/loop_r/chunks_check/m9_submit.sh (parent trial_0095_rerunvbsu slurm
