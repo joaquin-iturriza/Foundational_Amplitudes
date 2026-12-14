@@ -16615,7 +16615,7 @@ entries:
       a64aac10651ba691a
   owner:
     agent: a46322d1877865ea2
-    state: working
+    state: closed
     since: '2026-12-14T11:05:41+00:00'
     state_at: '2026-12-14T11:38:19.030000+00:00'
     context: 301999
@@ -18429,36 +18429,31 @@ entries:
       (padded re-ask passes), context_guard REFUSED read (92e96e14c made unmapped messages hold every compaction up to 1.3x).
       Suites under detach ar42_suites; repo-reviewer a64aac10651ba691a sent the branch.'
   handoff:
-    state: 'Every check weakened on 2026-12-13/14 is back to its pre-13 code on trunk at merge 7c9ddf33c (repo-reviewer a64aac10651ba691a
-      PASS, watermark 7c9ddf33c): review_guard, submit_guard, git_verify_guard, md_guard, design_guard, context_guard, review_backlog.sh
-      byte-identical to f14ddc332 (`git diff f14ddc332 7c9ddf33c -- .claude/hooks/review_backlog.sh` empty). ~/.local/bin/site
-      again refuses an ack of a hand-back naming unsent figures, runs idle_pass from the supervisor and refuses a sync of
-      a dirty checkout, as in ~/.local/bin/site.bak-20261213 (`diff ~/.local/bin/site.bak-20261213 ~/.local/bin/site` shows
-      only CPU-job liveness, post_sync_job, the D926 cost-note relay). ~/.claude/hooks/dispatch.py equals .claude/hooks/dispatch.py
-      (`cmp`). Kept: e61d96f71, 4ac76291a, 87a8fd95e (re-applied 68594c88f), liveness 2096ce2ff 2c8b71ca6 1aacddfb8 51e2b44d1
-      b4df6977e 10a662938 b0f5c4a0a. Tests on the branch: tests/test_setup_scenarios.py 440/479 against 417/479 at f14ddc332
-      (scratchpad r13/scen.log, r13/scen_pre13.log; 5 branch-only failures, all step-mode STALLED worlds); tests/test_hooks_real.py
-      150/153 (r13/hooks_real.log: A4 fixed since by the dispatcher copy, not rerun; B1 context_guard''s restored once-per-cycle
-      bug; B2 the 92ad757f7 revert). Next: step 42 (per-check harm tests, then each change, one commit per check, then the
-      reviewer) under D936; Joaquin 2026-12-14 rejected the ask on the reverts (withdrawn 2026-12-14T10:58) and said he never
-      asked for ''no change without his yes''. The per-check write-up (origin, wrong refusals with counts, proposed change,
-      harm test, 17 entries) is my SendMessage to main of 2026-12-14 (subagents/agent-ab55ae5bb519969b4.jsonl, ''PER-CHECK
-      WRITE-UP''); counts from `python3 tools/token_share.py --refusals --since 2026-11-26T00:00 --until 2026-12-14T00:00`
-      (scratchpad refusals_1126_1213.txt). Steps 35, 38, 39, 40 as before (not checked this turn).'
-    decisions: 'Joaquin''s: D936 (decide what to keep and change, why, and do it); D857 (3) sent_claims refuses; D778 a-e;
-      his 2026-12-14 complaint that checks were changed without proving the original harm is still caught. Main session''s:
-      keep e61d96f71, 4ac76291a, 87a8fd95e as lost-state fixes. Mine: also reverted 67492b8d6, 92ad757f7, 7711a8652, a0968bbd9''s
-      STALLED owner-mode line and 7cde0e6c3''s context_guard line as 12-13 narrowings of pre-13 checks (reason: the order
-      was ''every check weakened''); these are entries 11, 12, 13, 15, 16 of step 42 and need their harm test first. Mine:
-      idle_pass is in ~/.local/bin/site, not site_runends.py.'
-    ruled_out: Asking Joaquin which reverts to keep or which changes go in (he rejected the question, 2026-12-14). Misfire
-      fixes without a replay test of the check's original harm (his 10:02 complaint).
-    running: none
-    files: .claude/hooks/review_backlog.sh, .claude/hooks/review_guard.py, .claude/hooks/submit_guard.py, .claude/hooks/design_guard.py,
-      .claude/hooks/git_verify_guard.py, .claude/hooks/context_guard.py, .claude/hooks/plan_check.py, .claude/hooks/dispatch.py,
-      tools/plan.py, ~/.local/bin/site (backups site.bak-20261213, site.bak-20261214-ackowed, site.bak-20261214-presync),
-      tests/test_setup_scenarios.py, tests/test_hooks_real.py, scratchpad r13/
-    written: '2026-12-14T11:01:30+00:00'
+    state: 'Step 42 is on branch ar42 (worktrees/wt-ar42, commits 70d3329c3..b03ffa231), not merged. The harm tests and recorded
+      misfires are in tests/test_check_harms.py (commit 70d3329c3 onward). Applied: entry 12 piped --check/--help pass (fb8aa2821);
+      entry 15 STALLED gate owner mode only (4bad246b8); entry 17 idle_pass per entry in ~/.local/bin/site (backup site.bak-20261214-idleentry,
+      test 302a70899, live now); entry 6 git_verify (70d3329c3, 7e612c96f, b03ffa231). Entry 6: the 28 bypasses, the reviewer''s
+      four pipe cases among them, are all refused (`pytest tests/test_check_harms.py -k git_verify` in the worktree, 2 passed
+      at b03ffa231). Only 2 of its 10 recorded misfires pass since b03ffa231 (FLOW_WRITE keeps trunk''s refusal on any writer/xargs/shell/read
+      word in the code). Kept unchanged with their harm tests, because the harm got through with the change: 8 reviewer lock
+      (4300e9fd3), 11 sync dirty (d67fc625d), 13 repeat ask (e2eeeaf23), 16 context_guard (f6e481b1a). Repo-reviewer a64aac10651ba691a
+      passed every entry except 6, and its lock is held. It has not re-checked b03ffa231 (not checked). Suites: detach ar42_suites
+      started at 302a70899, before the entry-6 fixes (log ~/.local/share/ccorch/detached/20261214-123404_ar42_suites.log);
+      result not checked. Next: narrow FLOW_WRITE to the mention''s own pipeline so more misfires pass with the 28 bypasses
+      still refused; rerun both suites at the tip; continue the reviewer with the tip; merge on its PASS; remove the worktree
+      with scripts/remove_worktree.sh.'
+    decisions: 'Joaquin''s: D936 and his 2026-12-14 complaint that checks were changed without proving the original harm is
+      still caught: a change goes in only if its harm test still refuses. Mine: dropped 8, 11, 13 and 16 because the replay
+      showed the harm passing (reason: the brief''s rule). Mine: FLOW_WRITE kept broad (the reviewer''s simpler option), to
+      close its hole safely at the context limit.'
+    ruled_out: bee5ee9cb 30-min quiet release (12 recorded holders on a fix-first verdict, 69-156 min quiet); 67492b8d6 sync
+      shipping committed HEAD (6 refusals were the caller's own code); 7711a8652 one-way repeat rule (a padded re-ask passes);
+      7cde0e6c3 REFUSED read (92e96e14c's design); a question-sentence overlap for repeat asks (did not separate the cases).
+    running: detach ar42_suites (test_setup_scenarios, test_hooks_real, pytest of the touched tests)
+    files: 'worktrees/wt-ar42: .claude/hooks/git_verify_guard.py, tests/test_check_harms.py, tests/fixtures/check_misfires/,
+      tests/test_hooks_real.py, tools/plan.py (repeat_ask); ~/.local/bin/site idle_pass; scratchpad ar42/ (refx.py extractor,
+      verdicts_gv.py)'
+    written: '2026-12-14T11:39:14+00:00'
   brief_quotes:
   - text: You clearly don't understand, I don't care about the loop owner in particular, this is a problem with everything
       you are doing. And if the owners "turn over constantly" and are unable to properly resume work, that is your fault,
