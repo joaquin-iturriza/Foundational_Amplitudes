@@ -62483,6 +62483,11 @@ entries:
       it matter?'' asks, it does not choose); 2026-11-14T04:31 (a pasted LaTeX template)'
     blocks: the LICENSE file only
     blocks_steps: []
+    answered_at: '2026-12-14T21:58:40+00:00'
+    decision: D548
+    withdrawn_at: '2026-12-14T21:58:40+00:00'
+    withdrawn_why: 'Joaquin 2026-11-24T23:35: "I don''t think I''ve ever intentionally decided the license of any of my public
+      repos, I don''t understand why you are making such a big deal about it, just use whatever the other repos use" (D548)'
   - ask: 'Scope: testing the kit''s cluster-side submission gate on CC. It needs one sentence typed by Joaquin (e.g. ''run
       the toy once on CC'') in a Claude session started in the toy checkout (scratchpad kithome/work/toy), because the kit''s
       ledger only accepts his own typed words. Do you want it tested, or the README lists the gate as untested on a cluster?'
