@@ -31,6 +31,8 @@ import fails  # noqa: E402
 
 Q = {1: -1 / 3, 2: 2 / 3, 3: -1 / 3, 4: 2 / 3, 5: -1 / 3, 11: -1, 12: 0, 13: -1, 14: 0, 15: -1, 16: 0}
 MASS = {"Z": 91.188, "W": 80.419}
+WIDTH = {"Z": 2.441404, "W": 2.0476}   # catalog_v4's card (fa-catalog-reference); the pole window is |m - M| < n Gamma, n scanned
+NGAMMA = (1, 2, 5)
 RUNS = {"g": "runs/fgpre_v4_targetFg_T16770_s42", "R": "runs/fgpre_v4_targetR_T16770_s42"}
 # (axis, probe): the largest gain of each pool with a W and with a Z decay pair, and one probe without a pair
 PROBES = [("DAN", "dc_ssx_wpemvex"), ("H2", "v4_ddx_ssxvevex")]
@@ -132,19 +134,20 @@ def fetch():
 
 
 def _binned(x, y, edges):
-    """per bin of x: (centre, median of y, q16, q84), bins with at least 10 events"""
+    """per bin of x holding events: (centre, median of y, q16, q84, count); every such bin is kept (the figure marks
+    bins under 10 events open, never drops them)"""
     out = []
     for lo, hi in zip(edges[:-1], edges[1:]):
         k = (x >= lo) & (x < hi)
-        if k.sum() >= 10:
-            out.append((float(np.sqrt(lo * hi)), *(float(np.quantile(y[k], q)) for q in (0.5, 0.16, 0.84))))
+        if k.any():
+            out.append((float(np.sqrt(lo * hi)), *(float(np.quantile(y[k], q)) for q in (0.5, 0.16, 0.84)), int(k.sum())))
     return out
 
 
 def why(draw=True):
     """figs/noglu_why: per probe of PROBES (one panel each), the true T (binned median, 16-84% bars) and each run's
     prediction (binned median line) against XKEY's quantity (the W pair's mass, or sqrt(s_hat)), both targets; prints
-    per probe and target med Delta on and off the first decay pair's pole (|m - M_V| < 5 GeV)"""
+    per probe and target med Delta on and off the first decay pair's pole (|m - M_V| < n Gamma_V, n in NGAMMA)"""
     E = json.load(open(os.path.join(DATA, "noglu_events.json")))["probes"]
     recs, panels, out = [], [], {}
     for i, (ax, p) in enumerate(PROBES):
@@ -157,18 +160,23 @@ def why(draw=True):
         panels.append({"label": PLABEL[p], "xlabel": xl})
         for a in "gR":
             t, q = np.array(v["t_" + a]), np.array(v["q_" + a])
-            on = np.abs(mp - MASS[b]) < 5.0
-            out[f"{p}/{a}"] = {"n": int(len(t)), "frac_on_pole": round(float(on.mean()), 3),
-                               "bias_on": round(float(np.median((q - t)[on])), 3) if on.any() else None,
-                               "bias_off": round(float(np.median((q - t)[~on])), 3) if (~on).any() else None,
-                               "sd_T_true": round(float((np.quantile(t, .84) - np.quantile(t, .16)) / 2), 3)}
-            for c, med, lo, hi in _binned(m, t, edges):
-                recs.append({"panel": i, "arm": f"true_{a}", "x": c, "y": med, "yerr": [med - lo, hi - med]})
-            for c, med, lo, hi in _binned(m, q, edges):
+            rec = {"n": int(len(t)), "sd_T_true": round(float((np.quantile(t, .84) - np.quantile(t, .16)) / 2), 3)}
+            for ng in NGAMMA:   # the pole read as a scan over the window's width in units of the boson's width
+                on = np.abs(mp - MASS[b]) < ng * WIDTH[b]
+                rec[f"{ng}G"] = {"frac_on_pole": round(float(on.mean()), 3),
+                                 "bias_on": round(float(np.median((q - t)[on])), 3) if on.any() else None,
+                                 "bias_off": round(float(np.median((q - t)[~on])), 3) if (~on).any() else None}
+            out[f"{p}/{a}"] = rec
+            for c, med, lo, hi, k in _binned(m, t, edges):
+                recs.append({"panel": i, "arm": f"true_{a}" + ("_few" if k < 10 else ""), "x": c, "y": med,
+                             "yerr": [med - lo, hi - med]})
+            for c, med, lo, hi, k in _binned(m, q, edges):
                 recs.append({"panel": i, "arm": f"pred_{a}", "x": c, "y": med})
     arms = {"true_R": {"label": r"$T_R$ true", "color": "C1", "marker": "o", "line": "", "open": True, "ms": 3},
             "pred_R": {"label": r"$T_R$ predicted", "color": "C1", "marker": None},
             "true_g": {"label": r"$T_g$ true", "color": "C0", "marker": "o", "line": "", "ms": 3},
+            "true_R_few": {"label": r"$T_R$ true, $<10$ events", "color": "C1", "marker": "x", "line": "", "ms": 3},
+            "true_g_few": {"label": r"$T_g$ true, $<10$ events", "color": "C0", "marker": "x", "line": "", "ms": 3},
             "pred_g": {"label": r"$T_g$ predicted", "color": "C0", "marker": None}}
     if draw:
         fails.draw({"kind": "panels", "out": os.path.join(FIGS, "noglu_why"), "arms": arms, "records": recs,
