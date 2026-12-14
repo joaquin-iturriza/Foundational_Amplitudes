@@ -86883,11 +86883,7 @@ entries:
   - D835
   - D887
   - D927
-  next:
-    4: 'Step 4, orders against cuts: per DTD process, the order stamp of Daniel''s pool against its catalog_v4 twin (EW maximum
-      of the order vector) and per event catalog_v4''s acceptance (V4_CUTS: Delta R>0.4) and min Delta R; r_in = log10(m on
-      in-acceptance events / m on our twin pool), mismatched against matched stamp; dtd_bias.py --cause as a CPU job on CC
-      (design 2026-12-14)'
+  next: null
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -91408,8 +91404,7 @@ entries:
       tag change; rate 0.25 h from those reads, disk 0.2 GB, about 0.5 GPU-h; CPU and GPU jobs go out together. Searched:
       minimal QED, order mismatch, QED<=b in results.tex; relabel_pools, pp_physics_check, pp_physics_rescore; D117, D629,
       D646, D922; the entry''s dead ends.'
-  step_waits:
-    '4': FA-ccin2p3-188ca212
+  step_waits: {}
   handoff:
     state: '2026-12-14 (owner a299f1cf4cd1d6179, closing near the context limit). Step 5 floor done: interp_read.json @753aa7aeb
       (reads FA-ccin2p3-87299879/15bee501/cf8c76fd/9b2b533c): floor on our pools C0'' +1.257 [1.164,1.606] QN, on Daniel''s
@@ -91942,15 +91937,6 @@ entries:
   - decision: D835
     clause: catalog_case
     done: 2d2d53535
-  step_why:
-    4:
-      feeds: 'D629: whether the catalogue gap on Daniel''s own pools (the step-5 DTD floor) measures a label convention (coupling
-        orders) or a cut convention (Delta R), i.e. what the floor that the extrapolation types are judged against is made
-        of'
-      if:
-      - 'mismatched r_in above matched: the coupling orders cause it; the DTD floor reads labels of another function'
-      - 'mismatched r_in within matched, r_all not: Daniel''s missing Delta R cut causes it; the DTD floor reads events outside
-        our acceptance'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
