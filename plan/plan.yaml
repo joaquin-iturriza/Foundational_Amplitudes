@@ -106431,14 +106431,37 @@ entries:
     start: '2026-12-14T18:44:00+00:00'
     at: '2026-12-14T18:44:00+00:00'
   handoff:
-    state: 'a
-
-      b'
-    decisions: x
-    ruled_out: x
-    running: x
-    files: x
-    written: '2026-12-14T20:17:47+00:00'
+    state: 'Owner a72737245e75a1779 closed at ~305k, 2026-12-14 ~21:30 CET. (A) Step 9: design Step 9 rev 2 PASSED 18:41 (plan
+      show loop_r); submitted on Jean Zay by analysis/loop_r/chunks_check/m9_submit.sh (parent trial_0095_rerunvbsu slurm
+      1882291 @5c570c7541, 15 fine-tunes afterok) and m15_fill.sh (30 scratch lines analysis/loop_r/chunks/lr_m9_*, each with
+      eval_delta); site pick put the 3 d4 V/B scratch controls on CC (detach m9_cc_fill), the rest on JZ (detach m9_submit2,
+      idempotent re-run after a restart killed the first detach at 14/15 fine-tunes and 18/27 JZ pairs, ~/.local/share/ccorch/detached/20261214-194420_m9_submit.log.1).
+      Next when m9_submit2 ends, not done yet (not checked): plan run for every ''loop_r step 9'' run, plan wait 9 on the
+      fine-tune and eval ids, site copy of the CC d4 evals to JZ, then `python3 analysis/loop_r/matched.py collect --step
+      9`. (B) Step 10: memmap V/B path merged 7222698e9 (experiment._one_loop_target shared by both paths; repo-reviewer aca4ac06335a3d133
+      passed 1e4d477a5 after a double-K fix) on condition of the parity CPU job FA-ccin2p3-570c3846 (analysis/loop_r/chunks_check/m10_parity.sh
+      @4e97884b9: three PARITY_OK lines, else revert the data_mmap part). Readiness (analysis/loop_r/cat_loop_ready.py, run
+      FA-ccin2p3-d1ce593d, CC analysis/loop_r/data/cat_loop_ready_cc.json): 34 U, 24 U0, 16 loop-induced, 34 without Born
+      sidecar (23 of them need cc_born). Memmap cache ready on CC (run FA-ccin2p3-09ab488d). analysis/loop_r/chunks_check/m10_sidecars.sh
+      (e0fe9eeea2) written, NOT submitted. Design Step 10 rev 1 got FIX from a24dcf59372dbf3a9 (plan show loop_r): (1) Level
+      or Worse -> the same 6-trial catcase_v4_qn lr search for BOTH arms, best against best (~2x33 GPU-h), plus the mixed
+      branch (mean better, more pools worse); (2) Worse -> question to Joaquin with figures, V/B-U stays (D946); (3) prior:
+      add docs/results.tex par:vob_now (D366) and D757, fix the line-10812 description; (4) D725 (''r alone for now'', top-pair
+      one-loop) argued as overridden by D946 or asked; (5) list every key scripts/job_rerun_trial.sh:64,80 changes against
+      trial_1333 (allow_tf32 false, is_dyhpo_run false, plot true, +data.train_draw=prefix); (6) commit a catalogue readout
+      script (x(p) per one-loop pool from two eval_delta outputs, offset added back, U=0 noise band, region bins, tree mean
+      x) shown on a catalogue eval_delta output; (7) the parity job gates nothing of the pair (D928); the pair waits on the
+      sidecars and the readiness re-run; CC free disk not checked by me (reviewer read 64 GB).'
+    decisions: 'Joaquin: D946, D828, D922, D824, D825, D375, D829. Mine: loop-induced pools on R in both arms (no Born, V/B
+      undefined); constant-V/B pools on R (D375 carried); read on the run''s own 200 test rows per pool; parity recipe without
+      cc pools until their sidecars exist; step 9 scratch split CC/JZ by site pick.'
+    ruled_out: K, K_mix, K_L (D860); fitted-line subtraction (D860); V/B-U_full (step 22); V/B-U on Z Z and g g -> t t~ (steps
+      20, 21, 23)
+    running: 'step 9: detach m9_submit2 and detach m9_cc_fill with their jobs; step 10: parity CPU job FA-ccin2p3-570c3846'
+    files: experiment.py, data_mmap.py, tests/test_memmap_data.py, analysis/loop_r/cat_loop_ready.py, analysis/loop_r/recipes/mmap_vb_check.yaml,
+      analysis/loop_r/chunks_check/m9_submit.sh, m10_sidecars.sh, m10_parity.sh, m15_fill.sh; worktrees/loopr_mmap_vb (merged;
+      remove with scripts/remove_worktree.sh after parity)
+    written: '2026-12-14T20:19:11+00:00'
   findings:
   - at: '2026-12-05T01:49:20+00:00'
     text: 'Step 8 done, design''s YES on every pool: colour-correlated Born sidecars <pool>.cc_born.npy written on CC for
