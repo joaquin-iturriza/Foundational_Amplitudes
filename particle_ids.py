@@ -524,7 +524,7 @@ def build_property_matrix(spin_onehot=False, color_onehot=False,
     is exactly ``(GLOBAL_PROPERTY_MATRIX, PARTICLE_FEATURE_NAMES)``;
     ``generation_feature=False`` drops the generation column altogether.
     ``drop_properties``: built columns removed by name, or by prefix ending in ``*`` (``spin_is_*``), after every
-    transform (data.drop_properties; plan qn_embedding's ablation). ``species_onehot``: every column but the mass
+    transform, before species_onehot (data.drop_properties; plan qn_embedding's ablation). ``species_onehot``: every column but the mass
     ones (``log10_mass_gev``, ``is_massless``, unless dropped) replaced by one ``species_is_<pdg>`` column per table
     row, i.e. a per-species token through the same encoder (data.species_onehot)."""
     mat, names = GLOBAL_PROPERTY_MATRIX, list(PARTICLE_FEATURE_NAMES)
@@ -541,11 +541,6 @@ def build_property_matrix(spin_onehot=False, color_onehot=False,
         mat, names = add_is_massless_flag(mat, names)
     if standardize:
         mat, names = standardize_property_columns(mat, names)
-    if species_onehot:
-        keep = [j for j, n in enumerate(names) if n in ("log10_mass_gev", "is_massless")]
-        eye = np.eye(mat.shape[0], dtype=np.float32)[:, 1:]          # row 0 = padding stays all-zero
-        mat = np.concatenate([eye, mat[:, keep]], axis=1)
-        names = [f"species_is_{p}" for p in _sorted_pdgs] + [names[j] for j in keep]
     if drop_properties:
         hit = lambda n: any(n == d or (d.endswith("*") and n.startswith(d[:-1])) for d in drop_properties)
         unknown = [d for d in drop_properties if not any(n == d or (d.endswith("*") and n.startswith(d[:-1]))
@@ -553,6 +548,11 @@ def build_property_matrix(spin_onehot=False, color_onehot=False,
         assert not unknown, f"drop_properties: no built column matches {unknown} (columns: {names})"
         cols = [j for j, n in enumerate(names) if not hit(n)]
         mat, names = mat[:, cols], [names[j] for j in cols]
+    if species_onehot:
+        keep = [j for j, n in enumerate(names) if n in ("log10_mass_gev", "is_massless")]
+        eye = np.eye(mat.shape[0], dtype=np.float32)[:, 1:]          # row 0 = padding stays all-zero
+        mat = np.concatenate([eye, mat[:, keep]], axis=1)
+        names = [f"species_is_{p}" for p in _sorted_pdgs] + [names[j] for j in keep]
     return mat, names
 
 

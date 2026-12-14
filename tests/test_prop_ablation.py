@@ -50,6 +50,13 @@ def test_species_onehot():
     assert np.array_equal(m2, np.eye(P.GLOBAL_N_ENTRIES, dtype=np.float32)[:, 1:])
 
 
+def test_species_onehot_with_d630_default():
+    """species_onehot with the D630 drop list builds (drop first, then one-hot); the species_mass table is unchanged"""
+    m, n = P.build_property_matrix(**CANON, species_onehot=True, drop_properties=tuple(NEW_DEFAULT))
+    m0, n0 = P.build_property_matrix(**CANON, species_onehot=True)
+    assert n == n0 and np.array_equal(m, m0)
+
+
 def test_mass_spec():
     for kw in ({}, {"species_onehot": True}, {"drop_properties": ("baryon_number",)}):
         _, n = P.build_property_matrix(**CANON, **kw)
@@ -84,8 +91,8 @@ def test_config_default_is_d630():
 def test_old_parent_keeps_its_table(tmp_path):
     """load test (step 4): a fine-tune of a parent built before the default (no drop_properties in its config.yaml)
     builds the parent's full table, so the parent's particle-encoder weight (in-dim = table width) loads; a parent
-    with an ablation table (species_onehot, its own drops) passes those on; a warm start (a resume of the run itself)
-    is left as configured"""
+    with an ablation table (species_onehot, its own drops) passes those on; a resumed fine-tune (warm_start_idx)
+    takes it too"""
     from experiment import resolve_property_keys
     kw = lambda c: dict(drop_properties=tuple(c.data.drop_properties), species_onehot=bool(c.data.species_onehot))
     full = P.build_property_matrix(**CANON)[0].shape[1]
@@ -101,9 +108,9 @@ def test_old_parent_keeps_its_table(tmp_path):
     c = _child(str(tmp_path / "new"), {"drop_properties": NEW_DEFAULT})
     resolve_property_keys(c)
     assert list(c.data.drop_properties) == NEW_DEFAULT
-    c = _child(str(tmp_path / "warm"), {}, warm=0)
+    c = _child(str(tmp_path / "warm"), {}, warm=0)   # a resumed fine-tune also takes its parent's table
     resolve_property_keys(c)
-    assert list(c.data.drop_properties) == NEW_DEFAULT
+    assert list(c.data.drop_properties) == [] and c.data.species_onehot is False
 
 class StubNet(nn.Module):
     def __init__(self, d):

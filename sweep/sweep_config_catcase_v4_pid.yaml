@@ -63,6 +63,7 @@ fixed_params:
   data.memmap: 'true'
   data.processes_file: ${PROJECT_DIR}/recipes/catalog_v4_train.yaml
   data.use_PIDs: 'true'
+  ++data.drop_properties: '[]'
 search_space:
 - name: training.lr
   type: float_log

@@ -19,9 +19,9 @@ Config `config/model/lloca.yaml`:
 ### Particle encoding (important design choice)
 Two modes, selected by `data.use_PIDs`:
 - **`use_PIDs: false` (default, preferred)** — each PDG id maps via a fixed
-  global table `GLOBAL_PROPERTY_MATRIX` (in `particle_ids.py`) to a 9-D physical
-  property vector (charge, spin, log-mass, T3, B, L, colour charge, Casimir,
-  generation), then a learned `Linear(n_features → d_particle_hidden=16)`. The
+  global table `GLOBAL_PROPERTY_MATRIX` (in `particle_ids.py`) to a physical
+  property vector (charge, spin, log-mass, T3, colour charge, Casimir, generation, one-hots and mass flag; B, L and the
+  four all-zero columns dropped by default, `data.drop_properties`, D630; a fine-tune keeps its parent's table), then a learned `Linear(n_features → d_particle_hidden=16)`. The
   table's masses are the **generator's** (u, d, s, c, e, μ massless; b 4.7, t 172.5),
   never PDG values, and the generation column is what tells d from s and u from c.
   `in_channels` depends only on `d_particle_hidden`, **not** on the vocabulary,

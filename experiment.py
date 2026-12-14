@@ -250,7 +250,7 @@ def resolve_property_keys(cfg):
     parent's particle encoder takes that table's width, D630's new default would not load into it)."""
     ft = cfg.get("fine_tune", None)
     pp = ft.get("pretrained_path", None) if ft is not None else None
-    if not pp or cfg.get("warm_start_idx", None) is not None:
+    if not pp:
         return
     pcfg = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(pp))), "config.yaml")
     if not os.path.exists(pcfg):

@@ -99,7 +99,7 @@ data:
   - log
   - standardization
  incl_fvs: false
- use_PIDs: false  # false: 9D physical property vector; true: one-hot PDG token index (legacy)
+ use_PIDs: false  # false: physical property vector (see data.drop_properties); true: one-hot PDG token index (legacy)
  # Smart-encoding transforms of the physical property vector (use_PIDs: false only).
  # These widen the encoder's INPUT, not n_scalars (see particle_ids.build_property_matrix),
  # so changing them invalidates warm-start from checkpoints trained under a different set.
