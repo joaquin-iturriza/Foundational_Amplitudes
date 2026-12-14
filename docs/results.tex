@@ -20876,7 +20876,7 @@ seen particles ($32$). A difference between catalogues is a clear improvement on
 the $125$ tree processes both catalogues trained (b-free, the same particles in and out), on our pools for our types
 and on Daniel's pools for his, and the widened intervals of type and floor must not overlap (the passed design of
 2026-12-11).
-% src: python3 analysis/catalog_case/catcase_facts.py @cf0e327aa
+% src: python3 analysis/catalog_case/catcase_facts.py @30fddaf90
 % claim: legs.qn.band=0.044
 % claim: loop.qn.band=0.099
 % claim: interp.qn.n=49
@@ -20894,7 +20894,7 @@ same processes the sign turns: $C=-0.17$ $[-0.44,-0.0033]$ (PDG ids $-0.089$), h
 median $m$ $0.0097$ against our $0.038$ (Fig.~\ref{fig:catcase_floors}). So each model is better on its own catalogue's pools
 of processes both trained, Daniel's on ours by far more ($C=+1.26$) than ours on his ($-0.17$), and every
 extrapolation read on a catalogue's pools carries that difference before it extrapolates anything.
-% src: python3 analysis/catalog_case/catcase_facts.py @cf0e327aa
+% src: python3 analysis/catalog_case/catcase_facts.py @30fddaf90
 % claim: floor_DT.qn.n=125
 % claim: floor_DT.m.dan_better=0
 % claim: floor_DT.qn.C=1.26
@@ -20918,7 +20918,7 @@ extrapolation read on a catalogue's pools carries that difference before it extr
 processes both catalogues trained. Top: our test pools; bottom: Daniel's 13\,TeV test pools of the same processes;
 left quantum numbers, right PDG ids. Points above $y=x$ are processes our catalogue reads better.}\label{fig:catcase_floors}
 % drawn by: python3 analysis/catalog_case/interp_read.py --redraw, tools/plot.py
-% src: python3 analysis/catalog_case/catcase_facts.py @cf0e327aa
+% src: python3 analysis/catalog_case/catcase_facts.py @30fddaf90
 % claim: floor_DT.qn.n=125
 % allow: 13 0.4 because they are the pools' collider energy and our Delta R cut
 \end{figure}
@@ -20936,7 +20936,7 @@ $[-1.78,-0.75]$, $C-C_0=-1.33$. With PDG ids every type sits on the same side of
 type is beyond its floor and the design's answer is no: Daniel's model trails ours on our extrapolation probes by no more
 than on our pools of the processes it trained ($C-C_0$ from $-0.14$ to $-1.62$), and on his pools our lead on his new processes ($0.61$ above the floor) lies
 inside the intervals.
-% src: python3 analysis/catalog_case/catcase_facts.py @cf0e327aa
+% src: python3 analysis/catalog_case/catcase_facts.py @30fddaf90
 % claim: hard.box.v4_qn=0.153
 % claim: hard.box.dan_qn=2.27
 % claim: hard.box.n=60
@@ -20991,7 +20991,7 @@ Daniel's interpolation split was expected to favour the quantum-number embedding
 $D=\mathrm{med}\,\log_{10}(m_{\rm PDG}/m_{\rm QN})$ per type and training, every type is level by the passed rule (its
 interval widened by the seed band holds zero) at both catalogues; the largest values are $+0.22$ $[0.013,0.34]$ on Daniel's relabels with our catalogue and $-0.13$
 $[-0.18,-0.026]$ on new combinations with his. At this setup the two embeddings read the extrapolations alike.
-% src: python3 analysis/catalog_case/catcase_facts.py @cf0e327aa
+% src: python3 analysis/catalog_case/catcase_facts.py @30fddaf90
 % claim: interp.D_v4.D=0.22
 % claim: interp.D_v4.lo=0.013
 % claim: interp.D_v4.hi=0.34
@@ -21008,8 +21008,11 @@ is $0.00599$ ($0.0344$), the shape $0.0123$ ($0.0397$), $34$ of $125$. Daniel's 
 ($0.031$), shape $0.00874$ ($0.293$), $24$ of $125$; on ours level $0.323$ ($2.1$), shape $0.522$ ($1.41$), $44$ of
 $125$. So our model's loss on Daniel's pools is mostly a per-process offset, large on a tail of the processes, while
 Daniel's model on ours is wrong in level and shape on most of them.
-% src: python3 analysis/catalog_case/catcase_facts.py @cf0e327aa
-% claim: floor_DT.qn.n=125
+% src: python3 analysis/catalog_case/catcase_facts.py @30fddaf90
+% claim: ls.v4_qn.dan_pools.n=125
+% claim: ls.v4_qn.our_pools.n=125
+% claim: ls.dan_qn.dan_pools.n=125
+% claim: ls.dan_qn.our_pools.n=125
 % claim: ls.v4_qn.dan_pools.level=0.031
 % claim: ls.v4_qn.dan_pools.level_q90=1.84
 % claim: ls.v4_qn.dan_pools.shape=0.0241
@@ -21039,7 +21042,7 @@ the $125$ tree processes both catalogues trained, on Daniel's 13\,TeV test pools
 our catalogue, right on Daniel's (quantum numbers). Right of $y=x$ the error is a per-process
 offset; a level below $10^{-4}$ is drawn at $10^{-4}$.}\label{fig:catcase_levelshape}
 % drawn by: python3 analysis/catalog_case/dtd_bias.py --draw analysis/catalog_case/data/dtd_bias.json, tools/plot.py
-% src: python3 analysis/catalog_case/catcase_facts.py @cf0e327aa
+% src: python3 analysis/catalog_case/catcase_facts.py @30fddaf90
 % claim: floor_DT.qn.n=125
 % allow: 13 0.4 10^{-4} because they are the pools' collider energy, our Delta R cut and the drawing floor of the log axis
 \end{figure}
@@ -21064,9 +21067,13 @@ lists, not physics, labels or cuts, and our model is wrong by a median $1.69$ in
 features name diagrams it did not train with for that process. Daniel's held-out split is read through his diagram
 files too; it has not been re-read with diagrams in our convention, so how much of the relabels' $C=-1.50$ is the same
 convention is not measured.
-% src: python3 analysis/catalog_case/catcase_facts.py @cf0e327aa
+% src: python3 analysis/catalog_case/catcase_facts.py @30fddaf90
 % claim: cause.v4_qn.differ.n=37
 % claim: cause.v4_qn.agree.n=88
+% claim: twindiag.v4_qn.differ.n=37
+% claim: twindiag.v4_qn.agree.n=88
+% claim: twindiag.dan_qn.differ.n=37
+% claim: twindiag.dan_qn.agree.n=88
 % claim: floor_DT.qn.n=125
 % claim: cause.v4_qn.differ.r_all.0=2.25
 % claim: cause.v4_qn.differ.r_all.1=2.12
@@ -21102,7 +21109,7 @@ inputs built from our catalogue's diagrams of the same process. Left the pretrai
 Daniel's (quantum numbers). ``Coupling orders differ'': the processes whose two diagram files give different sets of
 Born coupling orders.}\label{fig:catcase_twindiag}
 % drawn by: python3 analysis/catalog_case/dtd_bias.py --cause --draw analysis/catalog_case/data/dtd_cause.json, tools/plot.py
-% src: python3 analysis/catalog_case/catcase_facts.py @cf0e327aa
+% src: python3 analysis/catalog_case/catcase_facts.py @30fddaf90
 % claim: floor_DT.qn.n=125
 % allow: 13 0.4 because they are the pools' collider energy and our Delta R cut
 \end{figure}
@@ -21113,7 +21120,7 @@ Born coupling orders.}\label{fig:catcase_twindiag}
 catalogue's $\Delta R$ cut applies to, median over the processes of each coupling-order group per bin (bars: quartiles);
 left the pretraining on our catalogue, right on Daniel's. No event lies below $\Delta R=0.4$.}\label{fig:catcase_dr}
 % drawn by: python3 analysis/catalog_case/dtd_bias.py --cause --draw analysis/catalog_case/data/dtd_cause.json, tools/plot.py
-% src: python3 analysis/catalog_case/catcase_facts.py @cf0e327aa
+% src: python3 analysis/catalog_case/catcase_facts.py @30fddaf90
 % allow: 13 0.4 because they are the pools' collider energy and our Delta R cut
 \end{figure}
 
