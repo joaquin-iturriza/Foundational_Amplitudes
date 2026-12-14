@@ -98389,6 +98389,7 @@ entries:
   - D658
   - D722
   - D904
+  - D686
   next:
     4: Main session sends Joaquin the nine hp_defaults figures (lr_cells_pretraining/scratch/finetune, other_hps, optimizer_scheduler,
       lr_outliers, hp_sensitivity, batch_choice, batch_choice_epochs) with captions from /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/caps_hpd_1214.json
@@ -98478,8 +98479,13 @@ entries:
       paper text uploads (lr transfer under muP); 2026-11-06T19:52 is damping AdamW under Muon; 2026-11-17T04:27 is process
       choice for a Muon/Adam split; 2026-11-11T02:09, 2026-10-26T18:58, 2026-11-28T21:58, 2026-09-24T10:58 and 2026-11-13T04:16
       do not mention lr'
-    blocks_steps: &id007
+    blocks_steps:
     - 3
+    answered_at: '2026-12-14T11:14:25+00:00'
+    decision: D686
+    withdrawn_at: '2026-12-14T11:14:25+00:00'
+    withdrawn_why: D686 'I think we can use the law we derive from adam if that's the case' (pretraining keeps the AdamW law)
+      with D687 'yes, center the window and keep search' (other settings keep searching around it)
   - ask: 'Scope: whether config/default.yaml also switches to Muon and layer decay 0.9 (now only the sweep templates do),
       and whether Muon pretraining is centred on the AdamW lr law or about 3x above it'
     at: '2026-12-01T14:35:35+00:00'
@@ -99173,21 +99179,6 @@ entries:
   step_waits_at:
     '5': '2026-12-13T17:01:28+00:00'
     '4': '2026-12-14T00:18:04+00:00'
-  ask: 'Scope: this would change your decision of 2026-12-01, 11:18 that the Muon pretraining lr follows the AdamW law. That
-    decision rests on one 4264-step catalog_v3 search, which agreed with the law to within 1.16x. The two catalog_v4 Muon
-    pretraining searches (17056 and 68224 steps, 8 trials each) both put their best lr at the top edge of their window: 7.8e-3
-    and 3.65e-3, which is 3.3x and 2.8x the AdamW law, and both are only lower bounds. A law-centred window [c/3, 3c] at 68224
-    steps is [4.3e-4, 3.9e-3], so the best known value sits at its top edge. Should Muon pretraining keep the AdamW law, or
-    be centred at the law times about 3?'
-  waiting_since: '2026-12-01T13:01:08+00:00'
-  searched: 'site decisions --project FA read: D685, D686, D687 set the defaults and the law, and none weighs the catalog_v4
-    searches at their window edge. Joaquin''s messages read, none sets a Muon pretraining lr: 2026-12-01T11:18 is D686 itself;
-    2026-10-26T02:03 suggests trying Muon; 2026-11-17T01:19 is optimizer labels; 2026-11-14T04:31 and 2026-11-10T02:08 are
-    paper text uploads (lr transfer under muP); 2026-11-06T19:52 is damping AdamW under Muon; 2026-11-17T04:27 is process
-    choice for a Muon/Adam split; 2026-11-11T02:09, 2026-10-26T18:58, 2026-11-28T21:58, 2026-09-24T10:58 and 2026-11-13T04:16
-    do not mention lr'
-  ask_prior: null
-  blocks_steps: *id007
 - id: setup_guide
   title: repo setup guide and real config defaults for collaborators
   question: What does a run of each kind (from scratch, catalogue pretraining, fine-tune) use, and how are data generated
@@ -100114,7 +100105,7 @@ entries:
       and not better''. Earlier results: finding 2026-12-07T18:39 (single logs, g g own search), matched_step16.json/16s.json
       @3bde01c38 (V/B - U against V/B), matched_step21.json, matched_step23.json'
     blocks: the catalog extension and the transfer study on the new target
-    blocks_steps: &id008
+    blocks_steps: &id007
     - 9
     - 10
   owner:
@@ -104097,7 +104088,7 @@ entries:
     complicated and not better''. Earlier results: finding 2026-12-07T18:39 (single logs, g g own search), matched_step16.json/16s.json
     @3bde01c38 (V/B - U against V/B), matched_step21.json, matched_step23.json'
   blocks: the catalog extension and the transfer study on the new target
-  blocks_steps: *id008
+  blocks_steps: *id007
 - id: fg_preproc
   title: 'Suprio''s F_g target preprocessing: why some held-out processes (d d~ -> ZZZ) do poorly'
   question: Suprio's F_g divides |M|^2 by a sum over unitary-gauge tree diagrams of couplings^2 x propagator denominators
@@ -104258,7 +104249,7 @@ entries:
       fails, along with another in the same conditions with the R preprocessing to compare"; earlier result: docs/results.tex
       sec:fg-pair (finding 2026-12-10); question 2 first asked 2026-12-09T16:58 and 2026-12-11T13:17'
     blocks: step 1 waits on question 1, step 3 on question 2
-    blocks_steps: &id009
+    blocks_steps: &id008
     - 1
     - 3
   - ask: 'Permission classifier refusal: only you can add the md_allowlist line for the note to Suprio. Type: ! echo ''backups/suprio_requests/2026-12-09_fg_our_changes.tex   #
@@ -105124,7 +105115,7 @@ entries:
     along with another in the same conditions with the R preprocessing to compare"; earlier result: docs/results.tex sec:fg-pair
     (finding 2026-12-10); question 2 first asked 2026-12-09T16:58 and 2026-12-11T13:17'
   blocks: step 1 waits on question 1, step 3 on question 2
-  blocks_steps: *id009
+  blocks_steps: *id008
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
