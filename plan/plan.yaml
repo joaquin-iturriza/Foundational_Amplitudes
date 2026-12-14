@@ -98640,6 +98640,12 @@ entries:
     units: null
     start: '2026-12-08T14:54:31+00:00'
     at: '2026-12-08T14:54:31+00:00'
+  - batch: storyline4b_read
+    wall_h: 0.25
+    jobs: 1
+    units: null
+    start: '2026-12-14T14:14:56+00:00'
+    at: '2026-12-14T14:14:56+00:00'
   handoff:
     state: '2026-12-14 (owner ac884a0ce49d28592, closing at ~278k). FIRST: step 2''s runs, qn_embedding''s four ablation pretrainings
       FA-ccin2p3-70817771, 7295590f, 83b14ed5, b1bbb159, have ended (`site poll` 2026-12-14: COMPLETED, all four); read them
