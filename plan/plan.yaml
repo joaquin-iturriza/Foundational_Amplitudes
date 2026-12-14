@@ -98460,6 +98460,11 @@ entries:
       now gives 5189 searches (was 5181) and batch_choice 412 finished batch searches (was 402, the 10 new ones all fine-tuned);
       the conclusions do not move (smallest batch above its trial share in both settings, coverage 0.31, the 30 twin pairs
       unchanged). Figures redrawn, captions updated.'
+  - at: '2026-12-14T00:20:22+00:00'
+    text: '2026-12-14 rerun on the folded inventory (outputs kept in /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/hp_folded_1214/,
+      tracked copies restored to HEAD because the inventory holds KIT rows): lr rules change only for fine-tune Muon: cosine
+      33 -> 34 searches, lr x scale at 1000 steps 3.97e-3 -> 4.62e-3; WSD 26 -> 25 searches, its fit now returns 33 at 3000
+      steps (broken, not a rule: fix before any figure shows it). Sensitivity summary diff not checked.'
   step_why:
     4:
       feeds: 'D658: the defaults Joaquin and we agree on'
