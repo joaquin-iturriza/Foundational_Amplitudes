@@ -87301,7 +87301,7 @@ entries:
     decision: D927
   owner:
     agent: a299f1cf4cd1d6179
-    state: working
+    state: closed
     since: '2026-12-13T15:53:30+00:00'
     state_at: '2026-12-14T00:25:23.031000+00:00'
     context: 280227
@@ -91213,26 +91213,24 @@ entries:
       / seen by both / identical to a (nothing), plan dead ends, and site decisions D629/D922/D924.'
   step_waits: {}
   handoff:
-    state: '2026-12-05 ~17:15 (owner afedac6cf12512c3f, closing near the context limit). Step 11 (D834): catalog_v4 seed-42
-      part complete for both embeddings (reads FA-jeanzay-99dbad58 QN, FA-jeanzay-8bfd7298 pID, HD5 re-reads FA-jeanzay-ec2fb3fb
-      / bda17659 after the 2 HD5 test pools were copied from CC and restamped, ccj_76103a4eb730). analysis/catalog_case/interp_read.py
-      @d7495e3f3; data/interp_read.json @eb8e550e8: relabels 49 QN 0.83 / pID 0.93, D +0.17 [0.10, 0.24]; Daniel''s new 25
-      0.64/0.60; more legs 168 0.69/0.66; one loop 22 3.18/4.62; hard regions 60 (seen probes kept, phase-space axis) 0.548/0.533;
-      new combinations 44 0.48/0.58; every D interval but the relabels holds 0; seed spread needs seeds 43/44. All 8 figures
-      were handed back to the coordinator (not checked whether sent to Joaquin). On a site interp_read.py writes only $SCRATCH/interp_read.json
-      (analysis/catalog_case/interp_read.py:184, out_json); bring it home, commit, --redraw. Steps 8/10/9: not re-read by
-      me (not checked).'
-    decisions: 'Joaquin''s: D629, D646, D696, D724, D769, D829, D830, D833, D834. Coordinator''s: hard regions keep the probes
-      of trained processes. Mine: group figure as a 1x2 (Daniel''s split) + 2x2 (our axes) canvas on one y range (at most
-      2x2, legend inside; send_check refuses ps.panels files); PDG-id arms orange/green, dashed, open; HD5 pools fixed by
-      copying CC''s audited pools and stamps, then copy_digest restamp.'
-    ruled_out: auditing pools on Jean Zay (no MadGraph backend there); drawing on a site (tracked json and layout files dirty
-      the checkout and block site sync).
-    running: the lr-search trials of steps 8/10 (driver catcase_lr_fullT_drive22, 9 JZ trials); nothing of step 11.
-    files: analysis/catalog_case/interp_read.py, analysis/catalog_case/data/interp_read.json, analysis/catalog_case/figs/interp_*,
-      tools/plot.py (delta kind), analysis/catalog_case/embed_reach.py, analysis/catalog_case/lr_search_read.py, sweep/gen_catalog_case.py,
-      sweeps_local/catcase_*_fullT/
-    written: '2026-12-05T16:28:15+00:00'
+    state: '2026-12-14 (owner a299f1cf4cd1d6179, closing near the context limit). Step 5 floor done: interp_read.json @753aa7aeb
+      (reads FA-ccin2p3-87299879/15bee501/cf8c76fd/9b2b533c): floor on our pools C0'' +1.257 [1.164,1.606] QN, on Daniel''s
+      pools -0.170 [-0.440,-0.003]; per type: legs below, hard within, new combinations within, one loop below, Daniel''s
+      new within, relabels below; D629 NO, D834 unchanged; result handed back with floor_scatter (25dd0f764), interp_box,
+      catcase_lm2_* (captions backups/catalog_case/caps.py, all check_caption OK). Step 4 (dtd_bias, @ca4ae12df, data/dtd_bias.json):
+      the 37 bad DTD processes carry level 1.64 and shape 0.93 (ours on our pools 0.007); they are the coupling-order-mismatched
+      ones; figure figs/dtd_level_shape.png (caption in the step-4 hand-back, check_caption OK). Next: step 5 (orders vs cuts),
+      CPU, design first.'
+    decisions: 'Joaquin''s: D629, D646, D834, D922, D924. Mine: floors per type (Daniel''s split against Daniel''s pools,
+      the rest against ours) as the passed design; floor_scatter labels placed per panel (plot.py diag loc) after the cold
+      read; 37 = m>0.3 threshold for ''badly read'' (a gap in the per-process m, 0.3 sits between the clusters at ~0.02 and
+      ~1).'
+    ruled_out: alpha_s sidecar difference alone (same for good and bad processes); pure normalisation (shape 0.93 is large).
+    running: none
+    files: analysis/catalog_case/interp_read.py, analysis/catalog_case/dtd_bias.py, analysis/catalog_case/catcase_dist.py,
+      analysis/catalog_case/data/{interp_read,catcase_dist,dtd_bias}.json, recipes/catalog_v4_heldout_{DT,DTD}.yaml, backups/catalog_case/caps.py,
+      tools/plot.py (diag loc)
+    written: '2026-12-14T00:28:10+00:00'
   targets:
   - batch: catcase_dan_on_v4_smoke
     wall_h: 0.25
