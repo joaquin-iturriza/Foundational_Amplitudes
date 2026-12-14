@@ -61,7 +61,8 @@ for a, (_, lab, c) in ENTRIES.items():   # read against the D630 table arm (with
 COMPARE = [("no_BL", "qn"), ("no_BL_spin", "qn"), ("species", "pid"), ("species_mass", "pid"),
            ("species_mass", "species"), ("pid", "qn")]
 COMPARE += [(a, "no_BL") for a in ENTRIES] + [("no_BL_spin", "no_BL")]
-ARM_VS_CTRL = COMPARE[:4] + [(a, "no_BL") for a in ENTRIES] + [("no_BL_spin", "no_BL")]
+# per set, the arm-against-control pairs that pick its example probes (the ablation set's as read at b615c79a7)
+ARM_VS_CTRL = {"ablation": COMPARE[:4], "entries": [(a, "no_BL") for a in ENTRIES] + [("no_BL_spin", "no_BL")]}
 ZS_EXTRA = [("H3", "external top at 172.5 GeV", ["H3"])]
 # the box's x label: the median |ln ratio| as the Delta figures write it (Delta = ln ratio)
 YL = r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
@@ -93,7 +94,7 @@ def train_class(name):
 
 
 # ---------------------------------------------------------------- site side
-def remote(runs_json):
+def remote(runs_json, set_name="ablation"):
     """On CC: per arm and group {probe: [m, mse]}, the 3 picked probes' histograms; prints ABLREAD <json>."""
     import siteconf
     from interp_read import read_dir, group_probes
@@ -123,19 +124,19 @@ def remote(runs_json):
                 pp.setdefault(k, {}).setdefault(a, {})[names[i]] = [float(np.median(np.abs(ri))), float(np.mean(ri ** 2))]
     hist = {}
     for k, _, _ in zs_groups():
-        picks = pick_probes(pp[k])
+        picks = pick_probes(pp[k], ARM_VS_CTRL[set_name])
         hist[k] = [probe_hists(p, dirs, list(dirs)) for p in picks]
     out = {"runs": runs, "dirs": dirs, "per_probe": pp, "missing": missing, "hists": hist}
     json.dump(out, open(os.path.join(siteconf.SCRATCH, "ablation_read.json"), "w"))
     print("ABLREAD " + json.dumps(out))
 
 
-def pick_probes(g):
-    """The probes at the 16/50/84% quantiles of the mean over the arm-against-control comparisons of log10 m ratio,
+def pick_probes(g, pairs):
+    """The probes at the 16/50/84% quantiles of the mean over the set's arm-against-control `pairs` of log10 m ratio,
     among the probes every arm read."""
     arms = list(g)
     common = sorted(set.intersection(*(set(g[a]) for a in arms)))
-    pairs = [(a, b) for a, b in ARM_VS_CTRL if a in g and b in g] or [(arms[0], arms[0])]
+    pairs = [(a, b) for a, b in pairs if a in g and b in g] or [(arms[0], arms[0])]
     if not common:
         return []
     s = {p: np.mean([np.log10(g[a][p][0] / g[b][p][0]) for a, b in pairs]) for p in common}
@@ -327,7 +328,11 @@ def selftest():
     assert dec["qn_vs_pid"].startswith("level on every group"), dec
     del pp["legs"]["no_BL"]   # an arm with no read on a group: no decision, the group named
     assert list(analyse(pp, rng)[1]) == ["NO DECISION"] and "legs" in analyse(pp, rng)[1]["NO DECISION"]
-    assert pick_probes(pp["legs"]) and len(pick_probes(pp["legs"])) <= 3
+    assert pick_probes(pp["legs"], ARM_VS_CTRL["ablation"]) and len(pick_probes(pp["legs"], ARM_VS_CTRL["ablation"])) <= 3
+    # the ablation set's example probes are the ones its read drew (out/ablation_read.json @b615c79a7)
+    o = json.load(open(os.path.join(HERE, "out", "ablation_read.json")))
+    for k, h in o["hists"].items():
+        assert pick_probes(o["per_probe"][k], ARM_VS_CTRL["ablation"]) == [x["probe"] for x in h], k
     assert train_class("v4_epem_mumu") == "train_ee" and train_class("v4_bbx_aggg") == "train_pp" \
         and train_class("v4_zp_x") is None
     print("selftest ok")
@@ -344,15 +349,15 @@ def main():
     if a.cmd == "selftest":
         return selftest()
     if a.cmd == "remote":
-        return remote(a.runs)
+        return remote(a.runs, a.set)
     a.out = a.out or {"ablation": "ablation_read", "entries": "entries_read"}[a.set]
     path = os.path.join(HERE, "out", a.out + ".json")
     if a.cmd == "read":
         from analysis.common.readers import site_python
         runs = dict({k: RUNS[k] for k in SETS[a.set]}, **dict(kv.split("=", 1) for kv in a.alias))
         src = ("import sys; sys.path.insert(0, 'analysis/qn_embedding'); import ablation_read as A; "
-               "A.remote(sys.argv[1])")
-        o = site_python(src, ["'" + json.dumps(runs) + "'"], "ABLREAD", timeout=600, job_timeout=3600)
+               "A.remote(sys.argv[1], sys.argv[2])")
+        o = site_python(src, ["'" + json.dumps(runs) + "'", a.set], "ABLREAD", timeout=600, job_timeout=3600)
         o["result"], o["decisions"] = analyse(o["per_probe"])
         json.dump(o, open(path, "w"), indent=0)
         print("->", path)
