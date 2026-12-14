@@ -88233,6 +88233,16 @@ entries:
       BELOW DTD. PDG ids the same states. No type is beyond its floor: on our pools Daniel''s model is ~18x worse even on
       processes it trained, and its gap on our extrapolation probes is no larger. Step 8 (D629) stays NO; D834 unchanged (every
       D level).'
+  - at: '2026-12-14T00:26:57+00:00'
+    text: '2026-12-14 (owner a299f1cf4cd1d6179): step 4 read (analysis/catalog_case/dtd_bias.py @ca4ae12df, data/dtd_bias.json
+      from FA-ccin2p3-266e3fd2, figs/dtd_level_shape). The 37 processes our catalog_v4 model reads at m>0.3 on Daniel''s 13
+      TeV pools: median m 1.69, |med Delta| 1.64 (|level|/m median 0.99, level > shape on 31 of 37), shape med|Delta-med Delta|
+      0.93; the same processes on our pools: shape 0.0074. The other 88: m 0.018, level 0.016, shape 0.012. So the error is
+      a per-process level offset and a large shape both, not normalisation alone. Daniel''s model on the same pools: m ~0.01.
+      alpha_s sidecars: Daniel''s pools median ~0.13, ours ~0.086 for good and bad alike, so the alpha_s rule alone does not
+      separate them. Bad = processes whose catalog_v4 coupling order (QED<=b, EW diagrams and interference) differs from MadGraph''s
+      minimal-QED default (ud->ud, uu->guu, ud->udZ); good multi-parton = orders coincide (gg->gg, us->dc, ud~->cs~, Higgs).
+      Not read: whether Daniel''s run card''s cuts (pT>10, |eta|<5, no Delta R cut, D117) put jet pairs below our Delta R>0.4.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
