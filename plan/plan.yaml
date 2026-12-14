@@ -92451,7 +92451,7 @@ entries:
     agent: ab6ed79b16aa4b5f9
     state: working
     since: '2026-12-13T17:26:12+00:00'
-    state_at: '2026-12-13T17:42:55.798000+00:00'
+    state_at: '2026-12-14T13:50:18.467000+00:00'
     context: 171195
     context_at: '2026-12-13T17:41:40+00:00'
   findings:
@@ -93265,7 +93265,7 @@ entries:
     agent: a055df9c90a040366
     state: working
     since: '2026-12-14T13:25:59+00:00'
-    state_at: '2026-12-14T13:25:59+00:00'
+    state_at: '2026-12-14T13:50:16.412000+00:00'
     context: 222887
     context_at: '2026-12-14T13:50:22+00:00'
   designs:
@@ -95947,9 +95947,9 @@ entries:
       - 'design FIX again: record the dead end with plan dead-end --next and design the next attempt'
   owner:
     agent: ac884a0ce49d28592
-    state: stopped
+    state: working
     since: '2026-12-13T18:30:32+00:00'
-    state_at: '2026-12-14T00:13:34.035000+00:00'
+    state_at: '2026-12-14T13:50:20.214000+00:00'
     context: 277879
     context_at: '2026-12-14T00:25:40+00:00'
   designs:
