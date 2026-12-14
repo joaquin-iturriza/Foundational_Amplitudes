@@ -486,7 +486,9 @@ def scaling(a):
                                 "D_true_Ptrue": d1, "noise": D2(t1, t2, w, nmin=1, mask=fixed), "resolution": spread(top1),
                                 "resolution_own_top": spread(top), "n_top1_finite": int(np.isfinite(d[top1]).sum()),
                                 "n_fit_half": len(r1), "n_cand_half": int(F * min(len(c[2]) for c in cands)),
-                                "n_finite": int(np.isfinite(d).sum())}
+                                "n_finite": int(np.isfinite(d).sum()),
+                                # step 8 FIX (1): whether a smaller F's top 10 holds the larger F's closest and runner-up
+                                "top10": [names[i] for i in top], "top10_replicate": [names[i] for i in np.argsort(db)[:10]]}
         rec["n_fixed_bins"] = fixed.sum(1).tolist()
         rec["seconds"] = round(time.time() - t0, 1)
         out["probes"][pr] = rec
