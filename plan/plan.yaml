@@ -42340,6 +42340,14 @@ entries:
     deferred:
       why: its owner is preparing the figure pairs and plain text; sent to Joaquin with them
       at: '2026-12-14T11:11:37+00:00'
+  - at: '2026-12-14T11:31:51+00:00'
+    text: '2026-12-14 cold-read fixes of the median draft figures (FA 34bfaa507): genmix, steer, unseen, target, muon (true_pred_hist
+      shared_ratios: one ratio axis per figure), kshot redrawn; captions with change lines in scratchpad medpairs/med_<fig>.caption.txt,
+      check_caption OK. Ladder check: u u~ -> g g green (e+e- -> u u~ only) flat at D>=10^3.5 because those two cells ran
+      8k steps (open points) against 32k for scratch and the others; it is green only because in the median grid it is the
+      one pretraining with every cell (r1-r8 each miss a cell, r9 has only D=1e4), so overall() ranks it alone; in MSE the
+      same cells also flatten (1.71e-7, 1.99e-7). e+e- -> W+W- green (steps 1-7) stops at 10^3 because its 32k cells tp3_r7fte32k_ee_WW_d7/_d8
+      have no evaluation (among the 161).'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
