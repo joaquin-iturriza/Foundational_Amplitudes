@@ -96014,6 +96014,17 @@ entries:
       D685, D711, D738 <- site decisions. Cost: step 6''s b b~ ZZ runs of the same launch path ran 846-1464 s end to end:
       target 0.4 h per run, 6 runs = 2.4 GPU-h; disk ~30 MB kept per run, measured on step 6''s runs.'
     cells: 'target: bbx_zz; arm: ft, scr; seeds: 42, 43, 44'
+    passed_at: '2026-12-14T16:42:44+00:00'
+    reviewer: 'Step 10 b b~ ZZ step-7 picks'' 3-seed reruns: 2 arms x seeds 42-44 = 6 runs, the same count as step 6''s siblings,
+      which step 7''s passed rerun rule calls for. Configs differ from the step-7 ones only in sweep_name (diff read); the
+      arms differ in init plus each pick''s batch and lr, which is the stated best-against-best feature rule, with each lr
+      from its own search. Check 2: search_read_s7.json gives trial 363 at 7.06e-5 against trial 497 at 2.29e-4, G=3.249,
+      regions 2.34-3.29. Check 3: step6_read.json gives the S seed spread 8.94e-5/5.37e-5=1.67 (F@S 1.96), both below 3.25.
+      Thresholds s and 1/s come from this batch''s measured spread. Loss is HETEROSC mu_mse. The fine-tune uses parent_shared
+      per the fine-tune standardization decision [D746]. Timing: the exact-setup trials 363 (CC) and 497 (Jean Zay) took 913
+      s and 1331 s from submission to finish, against the job limit 00:50:00. Disk: 6 x 30 MB against 82 GB free on CC /sps/lpnhe.
+      Searched results.tex (ft_edge, ftedge, trial 363), the entry''s findings and dead end, and site decisions (ft_edge,
+      D631 D685 D711 D738 D746 D907): no multi-seed run of these picks.'
   handoff:
     state: 'Step 7a b b~ ZZ READ (finding 2026-12-14 step 7a, data/search_read_s7.json @2416d06c1): by val MSE G=scr/ft 3.25
       (a gain beyond 2.38), by val median 1.32 within; the scratch pick is 3x step 6''s S. The design rule (G within 2.38x
