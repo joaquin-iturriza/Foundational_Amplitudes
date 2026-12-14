@@ -87306,7 +87306,7 @@ entries:
     decision: D927
   owner:
     agent: a44f6f63d68a94de3
-    state: working
+    state: closed
     since: '2026-12-14T00:40:55+00:00'
     state_at: '2026-12-14T02:04:49.279000+00:00'
     context: 257484
@@ -91405,24 +91405,28 @@ entries:
       D646, D922; the entry''s dead ends.'
   step_waits: {}
   handoff:
-    state: '2026-12-14 (owner a299f1cf4cd1d6179, closing near the context limit). Step 5 floor done: interp_read.json @753aa7aeb
-      (reads FA-ccin2p3-87299879/15bee501/cf8c76fd/9b2b533c): floor on our pools C0'' +1.257 [1.164,1.606] QN, on Daniel''s
-      pools -0.170 [-0.440,-0.003]; per type: legs below, hard within, new combinations within, one loop below, Daniel''s
-      new within, relabels below; D629 NO, D834 unchanged; result handed back with floor_scatter (25dd0f764), interp_box,
-      catcase_lm2_* (captions backups/catalog_case/caps.py, all check_caption OK). Step 4 (dtd_bias, @ca4ae12df, data/dtd_bias.json):
-      the 37 bad DTD processes carry level 1.64 and shape 0.93 (ours on our pools 0.007); they are the coupling-order-mismatched
-      ones; figure figs/dtd_level_shape.png (caption in the step-4 hand-back, check_caption OK). Next: step 5 (orders vs cuts),
-      CPU, design first.'
-    decisions: 'Joaquin''s: D629, D646, D834, D922, D924. Mine: floors per type (Daniel''s split against Daniel''s pools,
-      the rest against ours) as the passed design; floor_scatter labels placed per panel (plot.py diag loc) after the cold
-      read; 37 = m>0.3 threshold for ''badly read'' (a gap in the per-process m, 0.3 sits between the clusters at ~0.02 and
-      ~1).'
-    ruled_out: alpha_s sidecar difference alone (same for good and bad processes); pure normalisation (shape 0.93 is large).
+    state: '2026-12-14 (owner a44f6f63d68a94de3, closing near the context limit). Step 4 done (finding 2026-12-14, this owner):
+      the level offset of our catalog_v4 model on 37 of Daniel''s 125 DTD pools is the diagram-built model inputs (order features,
+      off-shell masks from Daniel''s minimal-QED sidecar), not labels (med|ln(v4/label)| 0.006) nor cuts (no event below Delta
+      R 0.4, f_in 1.0): re-read with the twins'' diagrams m 1.69 -> 0.0118 (r_twindiag 0.20 [-0.03,0.35] vs matched 0.040
+      [-0.031,0.086]); converse for Daniel''s model 0.0084 -> 2.32 (data/dtd_cause.json @1b01cc33a, data/dtd_cause_twindiag.json,
+      data/dtd_cause_facts.json @361d2e298; figure figs/dtd_cause_dr, caption @b10862f39). dtd_level_shape fixed (caption
+      computed by dtd_bias.py caption() @07e0dc63c; repo review passed); tools/plot.py _open_equal opens y per panel only
+      as the box needs (e59c4d2ae, 90fd05343). The ''37 with m>0.3'' of the earlier hand-off was unsourced (correction finding);
+      the 37 now are the Born-order-set mismatches, a computed rule. D629 stays NO (step 8); the step-5 DTD floor (-0.170)
+      reads an input convention, which the write-up must say. No next step on the entry: write-up in docs/results.tex and
+      plan done are open (not started).'
+    decisions: 'Joaquin''s: D629, D646, D834, D922, D924. Mine: stamp = Born (QCD,QED) order sets of the two diagram sidecars
+      differ (what the inputs are built from; the order-vector rule kept beside as mismatch_ov); labels rescored on the first
+      2000 rows per pool (pp_physics_check read 200); dtd_level_shape left panel ''trained on our catalogue'' (check_caption
+      refuses catalog_v4 on a figure; the series'' name in interp_read.py); diag y ranges per panel (x shared).'
+    ruled_out: 'Daniel''s cuts (Delta R) as the cause: no event below 0.4 in any DTD pool; the label function change (QED<=b
+      vs minimal QED) at ~0.006 in ln; alpha_s sidecar alone (earlier).'
     running: none
-    files: analysis/catalog_case/interp_read.py, analysis/catalog_case/dtd_bias.py, analysis/catalog_case/catcase_dist.py,
-      analysis/catalog_case/data/{interp_read,catcase_dist,dtd_bias}.json, recipes/catalog_v4_heldout_{DT,DTD}.yaml, backups/catalog_case/caps.py,
-      tools/plot.py (diag loc)
-    written: '2026-12-14T00:28:10+00:00'
+    files: analysis/catalog_case/dtd_bias.py (--cause, --draw, caption), analysis/catalog_case/data/{dtd_cause,dtd_cause_twindiag,dtd_cause_facts,dtd_diagrams_of,dtd_bias}.json,
+      analysis/catalog_case/figs/{dtd_cause_dr,dtd_level_shape}.caption.txt, tools/zero_shot_parent.py (--diagrams-of), scripts/job_catalog_v3_short.sh
+      (CATCASE_TAG), tools/plot.py (_open_equal), tests/test_plot_tool.py
+    written: '2026-12-14T02:11:54+00:00'
   targets:
   - batch: catcase_dan_on_v4_smoke
     wall_h: 0.25
