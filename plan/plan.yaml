@@ -97970,12 +97970,10 @@ entries:
     answered_at: '2026-12-01T20:03:30.427000+00:00'
     decision: D722
   owner:
-    agent: a30680473b2153d98
-    state: closed
-    since: '2026-12-08T14:58:27+00:00'
-    state_at: '2026-12-14T00:11:41.337000+00:00'
-    context: 268299
-    context_at: '2026-12-13T16:57:57+00:00'
+    agent: a3236988c2169f06a
+    state: working
+    since: '2026-12-14T00:27:10+00:00'
+    state_at: '2026-12-14T00:27:10+00:00'
   designs:
   - at: '2026-11-30T14:44:08+00:00'
     question: 'How do the best HPs (lr, lr_scale, batch, warm-up, L2 lambda, EMA, Muon weight decay) of every DyHPO search
