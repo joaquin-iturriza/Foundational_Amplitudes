@@ -108040,7 +108040,7 @@ entries:
       near the context limit)
     '4': FA-jeanzay-39340829
     '6': detach fgft_full_main14
-    '7': FA-ccin2p3-5cf8a8e9 FA-ccin2p3-e037063a
+    '7': FA-ccin2p3-76800041
     '5': detach fgft_full_floors4
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
@@ -108048,7 +108048,7 @@ entries:
     '4': '2026-12-14T23:11:23+00:00'
     '3': '2026-12-14T18:33:35+00:00'
     '6': '2026-12-14T21:16:45+00:00'
-    '7': '2026-12-14T21:18:07+00:00'
+    '7': '2026-12-14T23:11:29+00:00'
     '5': '2026-12-14T21:16:52+00:00'
   handoff:
     state: 'Part B (Joaquin d dbar->ZZZ show me): figs/zzz_delta passed the main session cold read; figs/zzz_regions v4 sent
