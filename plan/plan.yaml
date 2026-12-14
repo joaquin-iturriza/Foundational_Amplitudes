@@ -100669,9 +100669,14 @@ entries:
       and not better''. Earlier results: finding 2026-12-07T18:39 (single logs, g g own search), matched_step16.json/16s.json
       @3bde01c38 (V/B - U against V/B), matched_step21.json, matched_step23.json'
     blocks: the catalog extension and the transfer study on the new target
-    blocks_steps: &id006
+    blocks_steps:
     - 9
     - 10
+    answered_at: '2026-12-14T13:13:18+00:00'
+    decision: dropped
+    withdrawn_at: '2026-12-14T13:13:18+00:00'
+    withdrawn_why: 'Joaquin 2026-12-14 ''The catalog extension? What are you talking about?'': replaced by the standalone
+      question sent with five figures'
   owner:
     agent: a66673459873d8f46
     state: stopped
@@ -104631,28 +104636,6 @@ entries:
   - decision: D854
     clause: within the GPU budget
     step: 14
-  ask: 'Scope: the target of the catalog extension and the one-loop transfer study, (V/B)/K as you approved it, would become
-    V/B - U. You approved both on (V/B)/K (2026-12-05, ''Yes, that''s perfect, move on with that then''). Dividing never beat
-    plain V/B: K, K_mix and K_L were level or worse on every one of our pools, and you dropped K_L and the fitted line on
-    2026-12-07. Subtracting the universal part instead, V/B - U with U = the double logs (Coulomb and Sudakov with tops),
-    beats V/B on three pools: u u~ -> d d~ 1.4x (paired ln ratio -0.31, SE 0.10), u u~ -> Z g 2.0x (-0.69, SE 0.16), e+e-
-    -> c c~ g 2.1x (-0.75, SE 0.13). It is level on u u~ -> Z Z (+0.58, SE 0.36) and on g g -> t t~, both at V/B''s HPs (+0.03,
-    SE 0.20) and at its own searched HPs (-0.22, SE 0.22). Adding the I-operator''s single logs did not help: level on d d~,
-    worse on Z g and c c~ g. Should the catalog extension and the transfer study use V/B - U in place of (V/B)/K, with V/B
-    kept where U is zero or level (Z Z, g g -> t t~)? If not, the entry closes with its write-up and V/B stays the one-loop
-    target.'
-  waiting_since: '2026-12-13T17:10:07+00:00'
-  searched: 'CLAUDE.md ''A repair never changes the setup I asked for (inputs, target, ...): such a change is my call''; site
-    decisions --project FA, every loop_r decision (D805, D819, D821, D822, D824, D825, D828, D838, D839, D854, D860): D828
-    approves the catalog extension and transfer study on (V/B)/K, D854 asks to iterate on K until it works, D860 drops K_L
-    and the fitted line; none names the subtraction V/B - U as the target for the catalog or transfer'
-  ask_prior: 'D828 ''Yes, that''s perfect, move on with that then'' (the (V/B)/K plan incl. catalog extension and transfer
-    study); D854 ''Still, there is clearly something lt working with the K factor, you need to investigate kt and iterate
-    to get something that works''; D860 ''In general I have no idea what are K_L, or the V/B-c-\sum(...), they are overly
-    complicated and not better''. Earlier results: finding 2026-12-07T18:39 (single logs, g g own search), matched_step16.json/16s.json
-    @3bde01c38 (V/B - U against V/B), matched_step21.json, matched_step23.json'
-  blocks: the catalog extension and the transfer study on the new target
-  blocks_steps: *id006
 - id: fg_preproc
   title: 'Suprio''s F_g target preprocessing: why some held-out processes (d d~ -> ZZZ) do poorly'
   question: Suprio's F_g divides |M|^2 by a sum over unitary-gauge tree diagrams of couplings^2 x propagator denominators
@@ -104818,7 +104801,7 @@ entries:
       fails, along with another in the same conditions with the R preprocessing to compare"; earlier result: docs/results.tex
       sec:fg-pair (finding 2026-12-10); question 2 first asked 2026-12-09T16:58 and 2026-12-11T13:17'
     blocks: step 1 waits on question 1, step 3 on question 2
-    blocks_steps: &id007
+    blocks_steps: &id006
     - 1
     - 3
   - ask: 'Permission classifier refusal: only you can add the md_allowlist line for the note to Suprio. Type: ! echo ''backups/suprio_requests/2026-12-09_fg_our_changes.tex   #
@@ -105705,7 +105688,7 @@ entries:
     along with another in the same conditions with the R preprocessing to compare"; earlier result: docs/results.tex sec:fg-pair
     (finding 2026-12-10); question 2 first asked 2026-12-09T16:58 and 2026-12-11T13:17'
   blocks: step 1 waits on question 1, step 3 on question 2
-  blocks_steps: *id007
+  blocks_steps: *id006
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
