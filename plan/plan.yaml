@@ -95915,6 +95915,15 @@ entries:
       under own (D746: ''fine-tunes never standardize the target with its own statistics''); it is designed from the scratch
       side: scratch at S''s settings standardized with the parent''s pooled (mu, sigma) against S (the standardization alone)
       and N@S against it (the rest of the path).'
+  - at: '2026-12-14T15:18:38+00:00'
+    text: '2026-12-14 step 8 read (step2_read.py FTEDGE_STEP=6 @37cf1f253, data/step6_read.json @2fc1bbb7c; figs ft_edge_s6_arms_*,
+      ft_edge_s6_traj_* with the SP arm). Test median |ln| 3-seed gmeans (spread), best checkpoint: t t~ one loop (V/B): S
+      2.29e-5 (2.36), SP 1.10e-4 (2.01), N@S 3.13e-4 (2.05). SP/S 4.82 beyond s 2.36 (A worse; every region 4.39-4.90); N@S/SP
+      2.84 beyond 2.05 (every region 2.68-3.36); product 13.7 = N@S/S. Final weights (step 8500 val median): S 1.74e-5, SP
+      1.10e-4 (6.3x), N@S 2.97e-4 (2.7x SP). Design branch ''both beyond'': the parent''s standardization (pooled mu 0.220,
+      sigma 5.474 on a target of own spread 0.144) costs a random init 4.8x by itself and the rest of the path a further 2.8x.
+      b b~ ZZ: S 7.54e-5 (1.67), SP 6.02e-5 (1.84), N@S 9.27e-5 (1.85); SP/S 0.80 within, N@S/SP 1.54 within, every region
+      within. No SP run blew up; SP trajectories read with prepd_std 5.474 (t t~) and 5.480 (b b~ ZZ), the parent''s.'
   step_waits_at:
     '2': '2026-12-14T15:04:10+00:00'
     '3': '2026-12-14T12:32:44+00:00'
