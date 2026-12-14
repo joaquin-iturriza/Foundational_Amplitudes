@@ -101420,6 +101420,14 @@ entries:
       (par:v4_regen_time); largest tree pool 87k events (~1 min); the dc_ MadEvent runs 111-285 core-s each (lhe_rates, previous
       owner); tree and one-loop sidecars hold no timing; disk ~4.9 GB pools + up to ~33 GB backends vs CC /sps/lpnhe 63 GB
       free (df 2026-12-14 22:15). Next: read the top-10 counts, record the revised design, review.'
+  - at: '2026-12-14T23:00:14+00:00'
+    text: '2026-12-14: step 8 FIX point 1 evidence (stage A reread with top-10 names, ccfd5aeaf; FA-ccin2p3-ea586122 92ff3a09
+      3d96bf57 be06a625 93d6c3a1 43601ec3; counted on CC from $SCRATCH/mimic_scaling_*of6.json): of 223 probes, the closest
+      process at all stored events (F=1) is inside the top 10 read at F=1/2 on 210 (both closest and runner-up on 195), at
+      F=1/4 on 184 (146), at F=1/8 on 150 (101). So a top 10 read at fewer events misses the closest at 2x the events on 13
+      of 223 probes and the top two on 28: the stage-B design''s growth of the truth''s top 10 only cannot be claimed to hold
+      the closest at up to 10x. The next design grows a wider candidate set (the containment against list length is the next
+      read: top 20/30 at F=1/8 vs F=1) or every candidate at the probe''s factor.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
