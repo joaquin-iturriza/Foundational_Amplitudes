@@ -34,7 +34,7 @@ kind "diag": y = x scatters, one panel per group, two columns (figure-style: nev
 kind "box": horizontal box plots of each arm per group, groups top to bottom in spec "groups" (their labels the y
   ticks), the arms side by side within a group; records {arm, group (index), y}; box = quartiles, middle line the
   median, whiskers the smallest and largest value (every value inside them: nothing drawn as an outlier); keys xlabel,
-  xscale, xlim, height, row_in (inches per group row, the plot box grows for it).
+  xscale, xlim, xticks (+ xticklabels), height, row_in (inches per group row, the plot box grows for it).
 kind "stack": horizontal stacked bars, one bar per group (groups top to bottom, spec "groups" their y tick labels), the
   arms stacked left to right in legend order; records {arm, group (index), y} (y a segment's length, e.g. a share);
   keys xlabel, xlim, height, row_in (as "box"); "sets" [{label, hatch}] draws two or more bars per group (records
@@ -503,6 +503,10 @@ def box(ps, spec, recs):
     ax._ps_equal_limits = True   # ps.make_room leaves the group rows: the legend's room is a band above the first group (_grow_top)
     ax.tick_params(axis="y", which="both", length=0)
     _axes(ax, spec, "x")
+    if spec.get("xticks"):   # explicit x ticks (a symlog axis's default ticks run together)
+        ax.set_xticks(spec["xticks"])
+        if spec.get("xticklabels"):
+            ax.set_xticklabels(spec["xticklabels"])
     return fig, ax, ax
 
 
