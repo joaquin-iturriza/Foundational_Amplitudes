@@ -6,7 +6,7 @@ cluster:
   cpus_per_task: 4
   time: 02:00:00
 paths: null
-sweep_name: fgft_v4qn_v4_uux_addxgz
+sweep_name: fgft_full_v4qn_v4_uux_addxgz
 base_config: ${PROJECT_DIR}/runs/catcase_v4_qn_large_s42/sigma_stage
 n_trials: 8
 dyhpo:
@@ -45,6 +45,9 @@ fixed_params:
   training.cosanneal_warmup_frac: 0.1
   ema: 'false'
   fine_tune.layer_decay: 0.9
+  training.heterosc_sigma_only: 'false'
+  plotting.sigma_only: 'false'
+  training.validate_frac: 0.02
 range_extension:
   enabled: false
 search_space:

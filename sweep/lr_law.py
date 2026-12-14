@@ -17,6 +17,7 @@ Muon factors: lr_rules.json "muon_on_adamw_law" summary median_ratio (Muon best 
 bests); pretraining takes the AdamW law unchanged (D686).
 """
 import math
+import os
 
 LAWS = {   # log10 lr coefficients (lr_rules.json at b93bea319), steps range of the AdamW fit, Muon factor
     "pretraining": dict(const=-0.7873, t=-0.4346, t2=0.0, D=0.0, B=0.0, steps=(500, 129590), muon=1.0),
@@ -53,7 +54,15 @@ def lr_centre(setting, t_steps, d_train=None, optimizer="MuonAdamW", batchsize=1
 
 def require_explicit_defaults(cfg, where=""):
     """Refuse a sweep config without base_config that leaves training.optimizer (and, with a parent, fine_tune.layer_decay)
-    to config/default.yaml: it became MuonAdamW / 0.9 (D685/D687/D722), so an older AdamW sweep would silently change."""
+    to config/default.yaml: it became MuonAdamW / 0.9 (D685/D687/D722), so an older AdamW sweep would silently change.
+    Also refuse a base_config that is a HETEROSC run's sigma_stage dir without training.heterosc_sigma_only set: that
+    config.yaml carries the stage's heterosc_sigma_only true, so every trial would train only the sigma rows (fg_preproc
+    fgft_*, 2026-12-14: 22 fine-tune searches ran with mu frozen)."""
+    if cfg and os.path.basename(str(cfg.get("base_config") or "").rstrip("/")) == "sigma_stage" \
+            and "training.heterosc_sigma_only" not in (cfg.get("fixed_params") or {}):
+        raise SystemExit("%sbase_config is a sigma_stage dir, whose config.yaml trains only sigma (heterosc_sigma_only "
+                         "true): set training.heterosc_sigma_only (false for a fine-tune) and plotting.sigma_only in "
+                         "fixed_params, or base it on the run's own dir" % (where + ": " if where else ""))
     if not cfg or cfg.get("base_config"):
         return cfg
     fixed = cfg.get("fixed_params") or {}

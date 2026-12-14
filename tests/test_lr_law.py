@@ -117,6 +117,15 @@ def test_require_explicit_defaults():
     require_explicit_defaults(TPL)
 
 
+def test_sigma_stage_base_needs_sigma_only_set():
+    """fg_preproc 2026-12-14: fgft_* searches based on <parent>/sigma_stage trained only sigma (mu frozen)."""
+    from sweep.lr_law import require_explicit_defaults
+    with pytest.raises(SystemExit, match="sigma_stage"):
+        require_explicit_defaults({"base_config": "${PROJECT_DIR}/runs/p/sigma_stage", "fixed_params": {}})
+    require_explicit_defaults({"base_config": "/runs/p/sigma_stage/",
+                               "fixed_params": {"training.heterosc_sigma_only": "false"}})
+
+
 def test_require_audit_refuses_settled_search():
     from sweep.lr_law import require_audit
     require_audit(copy.deepcopy(TPL))

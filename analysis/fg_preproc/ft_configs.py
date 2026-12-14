@@ -51,11 +51,17 @@ def recipe(case):
 def config(parent, case, rec):
     c = yaml.safe_load(open(TEMPLATE))
     _, run, t = PARENTS[parent]
-    c["sweep_name"] = f"fgft_{parent}_{case}"
+    # fgft_full_: the first fgft_ searches inherited the sigma stage's heterosc_sigma_only and trained only sigma
+    c["sweep_name"] = f"fgft_full_{parent}_{case}"
     c["base_config"] = "${PROJECT_DIR}/" + run
     c["cluster"]["time"] = t
     f = c["fixed_params"]
     f["data.processes_file"] = "${PROJECT_DIR}/" + rec
+    # undo the sigma stage's own settings (run.sigma_stage_cfg) that the template's base (a main run) does not carry:
+    # train mu and sigma, plot mu, validate as often as the template's fine-tunes did (validate_frac 0.02, ftedge_s7)
+    f["training.heterosc_sigma_only"] = "false"
+    f["plotting.sigma_only"] = "false"
+    f["training.validate_frac"] = 0.02
     # the sigma stage's best checkpoint (D276: promote_final_model put it in models/; as every fine-tune config)
     f["fine_tune.pretrained_path"] = "${PROJECT_DIR}/" + run + "/models/model_run0_best.pt"
     out = os.path.join(ROOT, "sweep", f"sweep_config_fgft_{parent}_{case}.yaml")
