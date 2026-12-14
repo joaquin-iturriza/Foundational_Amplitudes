@@ -1327,7 +1327,7 @@
 "ftLvbpropsrch": {
 "color": "purple",
 "marker": "",
-"label": "$2\\to2$, run 1",
+"label": "$2\\to2$, pretraining seed 1",
 "dx": 0.8861352236594998
 },
 "ftLvbpropsrch/42": {
@@ -1357,7 +1357,7 @@
 "ftLoff42vbfix": {
 "color": "blue",
 "marker": "",
-"label": "$2\\to2$, run 2",
+"label": "$2\\to2$, pretraining seed 2",
 "dx": 0.9605058183867307
 },
 "ftLoff42vbfix/42": {
@@ -1387,7 +1387,7 @@
 "ftLoff43vbfix": {
 "color": "sky",
 "marker": "",
-"label": "$2\\to2$, run 3",
+"label": "$2\\to2$, pretraining seed 3",
 "dx": 1.0411181076233396
 },
 "ftLoff43vbfix/42": {

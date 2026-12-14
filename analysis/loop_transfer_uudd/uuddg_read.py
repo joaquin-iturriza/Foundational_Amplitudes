@@ -811,8 +811,8 @@ def seedsfig():
 
 # Joaquin 2026-12-14 "can you show me the results?" (the soft-only verdict read seed by seed): every seed its own point
 # the three 2->2 parents are three trainings of one setup (A100; V100 run seeds 42, 43): named as runs, not by GPU
-SEED_ARMS = (("scrvbpropsrch", "from scratch"), ("ftLvbpropsrch", r"$2\to2$, run 1"), ("ftLoff42vbfix", r"$2\to2$, run 2"),
-             ("ftLoff43vbfix", r"$2\to2$, run 3"), ("ftLddgsoftvbfix", r"$2\to2$ + 10.5k, $y<0.05$"),
+SEED_ARMS = (("scrvbpropsrch", "from scratch"), ("ftLvbpropsrch", r"$2\to2$, pretraining seed 1"), ("ftLoff42vbfix", r"$2\to2$, pretraining seed 2"),
+             ("ftLoff43vbfix", r"$2\to2$, pretraining seed 3"), ("ftLddgsoftvbfix", r"$2\to2$ + 10.5k, $y<0.05$"),
              ("ftLddgrandvbfix", r"$2\to2$ + 30k random"))
 SEED_MK = {42: "o", 43: "^", 44: "s"}   # one shape per fine-tune seed, so a seed is followed across the curves
 
@@ -882,7 +882,7 @@ def regions3(cut="0.05"):
             "panels": [{"label": lab} for r, lab in R], "xlabel": T.YLAB, "xscale": "linear",   # under a decade: log minor labels crowded
             "row_in": 0.3, "row_pt": 10, "panel_loc": "upper left", "legend": "upper right", "band": 2.0,
             "arms": {**{f"seed{s}": {"color": "blue", "marker": SEED_MK[s], "open": True, "label": f"seed {s}"} for s in SEEDS},
-                     "med": {"color": "vermillion", "marker": "|", "label": "median"}}}
+                     "med": {"color": "vermillion", "marker": "|", "label": "median", "zorder": 4}}}
     f = os.path.join(SPECS, "uuddg_seed_regions.json")
     json.dump(spec, open(f, "w"), indent=0)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)

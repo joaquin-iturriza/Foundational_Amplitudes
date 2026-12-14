@@ -76,217 +76,217 @@
 },
 {
 "panel": 0,
-"row": "$2\\to2$, run 1",
+"row": "$2\\to2$, pretraining seed 1",
 "arm": "seed42",
 "x": 0.2365326925724734
 },
 {
 "panel": 1,
-"row": "$2\\to2$, run 1",
+"row": "$2\\to2$, pretraining seed 1",
 "arm": "seed42",
 "x": 0.27958996983199835
 },
 {
 "panel": 2,
-"row": "$2\\to2$, run 1",
+"row": "$2\\to2$, pretraining seed 1",
 "arm": "seed42",
 "x": 0.41216096492752347
 },
 {
 "panel": 0,
-"row": "$2\\to2$, run 1",
+"row": "$2\\to2$, pretraining seed 1",
 "arm": "seed43",
 "x": 0.3184559268862552
 },
 {
 "panel": 1,
-"row": "$2\\to2$, run 1",
+"row": "$2\\to2$, pretraining seed 1",
 "arm": "seed43",
 "x": 0.48183036588035816
 },
 {
 "panel": 2,
-"row": "$2\\to2$, run 1",
+"row": "$2\\to2$, pretraining seed 1",
 "arm": "seed43",
 "x": 0.3829335191385841
 },
 {
 "panel": 0,
-"row": "$2\\to2$, run 1",
+"row": "$2\\to2$, pretraining seed 1",
 "arm": "seed44",
 "x": 0.18493325024146295
 },
 {
 "panel": 1,
-"row": "$2\\to2$, run 1",
+"row": "$2\\to2$, pretraining seed 1",
 "arm": "seed44",
 "x": 0.34127567621024363
 },
 {
 "panel": 2,
-"row": "$2\\to2$, run 1",
+"row": "$2\\to2$, pretraining seed 1",
 "arm": "seed44",
 "x": 0.39138960846853404
 },
 {
 "panel": 0,
-"row": "$2\\to2$, run 1",
+"row": "$2\\to2$, pretraining seed 1",
 "arm": "med",
 "x": 0.2365326925724734
 },
 {
 "panel": 1,
-"row": "$2\\to2$, run 1",
+"row": "$2\\to2$, pretraining seed 1",
 "arm": "med",
 "x": 0.34127567621024363
 },
 {
 "panel": 2,
-"row": "$2\\to2$, run 1",
+"row": "$2\\to2$, pretraining seed 1",
 "arm": "med",
 "x": 0.39138960846853404
 },
 {
 "panel": 0,
-"row": "$2\\to2$, run 2",
+"row": "$2\\to2$, pretraining seed 2",
 "arm": "seed42",
 "x": 0.20028799522609064
 },
 {
 "panel": 1,
-"row": "$2\\to2$, run 2",
+"row": "$2\\to2$, pretraining seed 2",
 "arm": "seed42",
 "x": 0.35220142568793467
 },
 {
 "panel": 2,
-"row": "$2\\to2$, run 2",
+"row": "$2\\to2$, pretraining seed 2",
 "arm": "seed42",
 "x": 0.35010726863181674
 },
 {
 "panel": 0,
-"row": "$2\\to2$, run 2",
+"row": "$2\\to2$, pretraining seed 2",
 "arm": "seed43",
 "x": 0.2482521130862797
 },
 {
 "panel": 1,
-"row": "$2\\to2$, run 2",
+"row": "$2\\to2$, pretraining seed 2",
 "arm": "seed43",
 "x": 0.33275359256698206
 },
 {
 "panel": 2,
-"row": "$2\\to2$, run 2",
+"row": "$2\\to2$, pretraining seed 2",
 "arm": "seed43",
 "x": 0.3729529469371411
 },
 {
 "panel": 0,
-"row": "$2\\to2$, run 2",
+"row": "$2\\to2$, pretraining seed 2",
 "arm": "seed44",
 "x": 0.2586818535778992
 },
 {
 "panel": 1,
-"row": "$2\\to2$, run 2",
+"row": "$2\\to2$, pretraining seed 2",
 "arm": "seed44",
 "x": 0.4754629364630913
 },
 {
 "panel": 2,
-"row": "$2\\to2$, run 2",
+"row": "$2\\to2$, pretraining seed 2",
 "arm": "seed44",
 "x": 0.3386871184508351
 },
 {
 "panel": 0,
-"row": "$2\\to2$, run 2",
+"row": "$2\\to2$, pretraining seed 2",
 "arm": "med",
 "x": 0.2482521130862797
 },
 {
 "panel": 1,
-"row": "$2\\to2$, run 2",
+"row": "$2\\to2$, pretraining seed 2",
 "arm": "med",
 "x": 0.35220142568793467
 },
 {
 "panel": 2,
-"row": "$2\\to2$, run 2",
+"row": "$2\\to2$, pretraining seed 2",
 "arm": "med",
 "x": 0.35010726863181674
 },
 {
 "panel": 0,
-"row": "$2\\to2$, run 3",
+"row": "$2\\to2$, pretraining seed 3",
 "arm": "seed42",
 "x": 0.32545937012209014
 },
 {
 "panel": 1,
-"row": "$2\\to2$, run 3",
+"row": "$2\\to2$, pretraining seed 3",
 "arm": "seed42",
 "x": 0.33198449787973056
 },
 {
 "panel": 2,
-"row": "$2\\to2$, run 3",
+"row": "$2\\to2$, pretraining seed 3",
 "arm": "seed42",
 "x": 0.3295681846338623
 },
 {
 "panel": 0,
-"row": "$2\\to2$, run 3",
+"row": "$2\\to2$, pretraining seed 3",
 "arm": "seed43",
 "x": 0.24080449816418467
 },
 {
 "panel": 1,
-"row": "$2\\to2$, run 3",
+"row": "$2\\to2$, pretraining seed 3",
 "arm": "seed43",
 "x": 0.3393293933010723
 },
 {
 "panel": 2,
-"row": "$2\\to2$, run 3",
+"row": "$2\\to2$, pretraining seed 3",
 "arm": "seed43",
 "x": 0.5250515684216861
 },
 {
 "panel": 0,
-"row": "$2\\to2$, run 3",
+"row": "$2\\to2$, pretraining seed 3",
 "arm": "seed44",
 "x": 0.2454887599441938
 },
 {
 "panel": 1,
-"row": "$2\\to2$, run 3",
+"row": "$2\\to2$, pretraining seed 3",
 "arm": "seed44",
 "x": 0.3070928527035066
 },
 {
 "panel": 2,
-"row": "$2\\to2$, run 3",
+"row": "$2\\to2$, pretraining seed 3",
 "arm": "seed44",
 "x": 0.3297542880538973
 },
 {
 "panel": 0,
-"row": "$2\\to2$, run 3",
+"row": "$2\\to2$, pretraining seed 3",
 "arm": "med",
 "x": 0.2454887599441938
 },
 {
 "panel": 1,
-"row": "$2\\to2$, run 3",
+"row": "$2\\to2$, pretraining seed 3",
 "arm": "med",
 "x": 0.33198449787973056
 },
 {
 "panel": 2,
-"row": "$2\\to2$, run 3",
+"row": "$2\\to2$, pretraining seed 3",
 "arm": "med",
 "x": 0.3297542880538973
 },
@@ -475,7 +475,8 @@
 "med": {
 "color": "vermillion",
 "marker": "|",
-"label": "median"
+"label": "median",
+"zorder": 4
 }
 }
 }
