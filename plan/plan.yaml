@@ -16623,9 +16623,9 @@ entries:
     '41': detach gvinterp_suites2
   owner:
     agent: aa10f45a11e7bcace
-    state: working
+    state: stopped
     since: '2026-12-14T11:41:25+00:00'
-    state_at: '2026-12-14T12:15:29.983000+00:00'
+    state_at: '2026-12-14T12:23:48.638000+00:00'
     context: 197101
     context_at: '2026-12-14T12:33:48+00:00'
   designs:
@@ -41768,7 +41768,7 @@ entries:
     agent: aa8e4f36a177532ad
     state: stopped
     since: '2026-12-14T11:41:33+00:00'
-    state_at: '2026-12-14T12:03:31.674000+00:00'
+    state_at: '2026-12-14T12:05:34.887000+00:00'
     context: 223407
     context_at: '2026-12-14T12:02:04+00:00'
   step_waits:
@@ -93270,7 +93270,7 @@ entries:
     agent: a231f8f5793177366
     state: stopped
     since: '2026-12-14T12:03:52+00:00'
-    state_at: '2026-12-14T12:33:27+00:00'
+    state_at: '2026-12-14T12:34:11.451000+00:00'
     context: 227177
     context_at: '2026-12-14T12:33:57+00:00'
   designs:
