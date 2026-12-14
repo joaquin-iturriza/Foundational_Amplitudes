@@ -107642,7 +107642,7 @@ entries:
     '4': ac42e68c5ff25e0a8
     '6': detach fgft_full_main14
     '7': ac42e68c5ff25e0a8
-    '5': detach fgft_floors2
+    '5': detach fgft_full_floors4
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
     '2': '2026-12-14T10:59:30+00:00'
@@ -107650,7 +107650,7 @@ entries:
     '3': '2026-12-14T18:33:35+00:00'
     '6': '2026-12-14T21:16:45+00:00'
     '7': '2026-12-14T21:16:16+00:00'
-    '5': '2026-12-14T20:48:31+00:00'
+    '5': '2026-12-14T21:16:52+00:00'
   handoff:
     state: 'Part B (Joaquin d dbar->ZZZ show me): figs/zzz_delta passed the main session cold read; figs/zzz_regions v4 sent
       (analysis/fg_preproc/zzz_show.py @a098b6e6e; captions in scratchpad zzz_*.caption.txt); y range not capped at 1.5 because
