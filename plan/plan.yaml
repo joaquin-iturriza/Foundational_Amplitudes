@@ -98946,6 +98946,24 @@ entries:
       protocol <- D685, D687, D700, D722, D738, D746, D276; outcome rule <- qn_embedding's design under D630, D633; measure
       D613, D636; one seed D922, D641, D727; cost D926; pruning D19, D605; notes l.56 <- Joaquin's words ('all the results
       and tests that I mention have to hold for fine tuning too').
+    fix_at: '2026-12-14T16:10:03+00:00'
+    fix: 'Re-check of the 2026-12-14T16:09 design. Fixed: species-arm t t~ H sweeps wait on Joaquin''s retrain answer, with
+      both branches stated; the check now cites m (multi-H without spin +0.527; par:uuddg-split 1.72-1.92 against 1.17-1.37);
+      band 1.44 quoted right; per D descriptive; lower bound for (b); the keys changed against the parent config listed; readout
+      preds_test.npz with pool_row (experiment.py:4540-4560, single-process branch, read); gen_s4b_ft.py and the five recipes
+      at 98696f57e. Still failing: (3) part (a) cannot see the effects it tests. By the design''s own estimate the smallest
+      D its rule can call is 0.51 on t t~ H (x3.2) and 0.58 on multi-H (x3.8). The zero-shot effects to follow through fine-tuning
+      are 0.527 (multi-H without spin) and 0.23 (species over pid on t t~ H), both below it, so a LEVEL there cannot say whether
+      fine-tuning washed them out. The estimate is optimistic too: it scales step 2''s half-widths by sqrt(19/n) as if the
+      6 or 9 cells were independent probes, but the 3 D of one target are correlated, so the effective n is closer to 2 and
+      3 targets. The resolution is set by the number of targets, which is our choice (5 drawn of step 2''s 19 + 19), not Joaquin''s.
+      Fix: lay (a) out so its smallest callable D is below 0.23 on t t~ H and 0.527 on multi-H, or say why a coarser read
+      answers his question. One way: more of step 2''s probes per family, the effective n counted in targets. If cost is the
+      limit, the fine-tune landscape (results.tex l.17151: up to D=10^2 the median trial is 1.2-1.3x the cell''s best, below
+      the 1.44 band) is a measured reason to run the extra targets at fewer trials at D <= 100. Recompute the resolution counting
+      targets, not cells. (b) and (c) stand as designed. (14) Most trials land on Jean Zay (site pick: 618 at once against
+      CC''s 6), but only CC''s free disk was read (80 GB). Read Jean Zay''s free disk and inode quota now (site run jeanzay
+      FA -- df / its quota tool), put the in-flight disk against it, and give how the in-flight trials split between the sites.'
   step_waits:
     '2': 2026-12-15 the main session's cold read of the 4b zero-shot figures (handed back 2026-12-14); then the results.tex
       write-up
