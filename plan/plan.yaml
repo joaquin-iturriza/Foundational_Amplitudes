@@ -62436,6 +62436,12 @@ entries:
     blocks: the on-cluster proof of the kit with the toy job, and publishing it
     blocks_steps:
     - 1
+    answered_at: '2026-12-14T21:58:26+00:00'
+    decision: D547
+    withdrawn_at: '2026-12-14T21:58:26+00:00'
+    withdrawn_why: 'Joaquin 2026-11-24T19:53: "1. yes 2. https://github.com/joaquin-iturriza/orchestrator-kit 3. public 4.
+      Does it matter? 5. I don''t see why not" (D547: name, place, visibility and the toy repo answered; license then settled
+      by D548)'
   - ask: 'Scope: publishing the orchestrator kit (~/work/orchestrator-kit, built locally). (1) Name: orchestrator-kit? (2)
       Where: your GitHub, a lab/group organisation, or the lab GitLab? (3) Private with invited colleagues, or public? (4)
       License: MIT, Apache-2.0, or none for now? (5) May I create a private repo for the toy example so a cluster can clone
