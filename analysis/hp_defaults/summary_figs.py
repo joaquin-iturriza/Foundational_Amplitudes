@@ -280,12 +280,12 @@ def outlier_fig(rows):
         x = np.array([q["cell_median"] for q in o]); y = np.array([q["best_lr"] for q in o])
         lo = np.array([q["band"][0] for q in o]); hi = np.array([q["band"][1] for q in o])
         ax.errorbar(x, y, yerr=[y - lo, hi - y], fmt="o", color=c, alpha=0.6, label=SETTING_NAME[st])
-    lim = [min(min(q["band"][0], q["cell_median"]) for q in out) / 2, max(max(q["band"][1], q["cell_median"]) for q in out) * 2]
+    lim = [min(min(q["band"][0], q["cell_median"]) for q in out) / 2, max(max(q["band"][1], q["cell_median"]) for q in out) * 300]   # the top 2.5 decades hold the legend
     ax.plot(lim, lim, color="k", label=r"$\eta^* = \mathrm{med}_{\rm cell}\,\eta^*$")
     ax.set_xlim(lim); ax.set_ylim(lim); ax._ps_equal_limits = True
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel(r"$\mathrm{med}_{\rm cell}\,\eta^*$"); ax.set_ylabel(r"$\eta^*$")
-    ps.layout(fig); ps.legend_free(ax)   # the lower right lies below the diagonal, away from most points
+    ps.legend(ax, "upper left")
     ps.save(fig, os.path.join(FIGS, "lr_outliers"))
     return out
 
