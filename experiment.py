@@ -2082,6 +2082,7 @@ class AmplitudeExperiment(BaseExperiment):
         stats_path = os.path.join(self.cfg.run_dir, "data_stats.json")
         ft         = self.cfg.get("fine_tune", None)
         ft_path    = ft.get("pretrained_path", None) if ft is not None else None
+        _tsf       = scratch_target_stats(self.cfg.data, ft_path, self.warm_start)   # before the branches: refuses a fine-tune
         stats_src  = None
         if self.warm_start and os.path.exists(stats_path):
             stats_src = stats_path
@@ -2215,7 +2216,6 @@ class AmplitudeExperiment(BaseExperiment):
             amp_trafos = None
             amp_trafos_pp = None
             prepd_means = prepd_stds = None
-            _tsf = scratch_target_stats(self.cfg.data, ft_path, self.warm_start)
             if _tsf is not None:   # applied in _resolve_amp_preprocessing, as a parent_shared fine-tune's
                 self._ft_parent_target_stats = _tsf
                 LOGGER.info(f"data.target_stats_from: the target standardized with "
