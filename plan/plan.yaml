@@ -98621,7 +98621,8 @@ entries:
   next:
     2: Write the agreed defaults into docs/results.tex from the nine figures already sent and Joaquin's decisions (D685, D686,
       D687, D904, D426, D700), with % src and % claim lines; notes-editor; then plan done
-  done_when: null
+  done_when: 'grep -q ''label{sec:hpdefaults}'' docs/results.tex && python3 analysis/hp_defaults/defaults_summary.py | grep
+    -q ''"n_searches": 5010'''
   notes_ref: sec:hpdefaults
   match: '*'
   evidence:
@@ -99406,6 +99407,7 @@ entries:
       if:
       - 'passed: plan done'
       - 'FIX: revise'
+  checked_before: 4572863da
 - id: setup_guide
   title: repo setup guide and real config defaults for collaborators
   question: What does a run of each kind (from scratch, catalogue pretraining, fine-tune) use, and how are data generated
