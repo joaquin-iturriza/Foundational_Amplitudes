@@ -47213,6 +47213,12 @@ entries:
     blocks: whether the three cut runs are restored
     blocks_steps:
     - 3
+    answered_at: '2026-12-14T22:03:34+00:00'
+    decision: D529
+    withdrawn_at: '2026-12-14T22:03:34+00:00'
+    withdrawn_why: 'Joaquin 2026-11-23T15:24: "I asked you to investigate the problem, it''s extremely obvious that this implies
+      testing different configurations, it''s never a question then if you should send a run or not" (D529), with D520 2026-11-22T02:55
+      "if something is over the 30h limit ... send it anyway": the cut R1/R3/R4 runs of the investigation go'
   - ask: 'Scope: fine-tuning loses on Z+4g because the W parent carries two input flags (momentum log-rescale, pair logs)
       that make the model 2.3x worse from scratch on this process. Run (a) the one-flag-at-a-time test (about 2 GPU-h at fixed
       HPs, up to about 15 GPU-h with searches), (b) a parent retrained without the flags, or (c) leave the parent as it is?
