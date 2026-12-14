@@ -93117,6 +93117,7 @@ entries:
     - then the training trajectory))
   decisions:
   - D631
+  - D636
   next: null
   done_when: null
   notes_ref: null
@@ -93162,7 +93163,12 @@ entries:
       in different kinematic regions, compare different methods."; earlier results: finding 2026-11-30 (step 2: on b b~ ->
       Z Z the val-MSE objective picks the losing HPs), finding 2026-12-13 (search picks)'
     blocks: 'the entry''s next work: trajectory study under the MSE pick or a switch of the pick'
-    blocks_steps: &id007 []
+    blocks_steps: []
+    answered_at: '2026-12-14T10:55:43+00:00'
+    decision: D636
+    withdrawn_at: '2026-12-14T10:55:43+00:00'
+    withdrawn_why: 'CLAUDE.md [D613, D614, D636]: results are shown and judged in the median; checkpoint selection and the
+      HPO objective stay on val_loss_no_reg'
   owner:
     agent: a5200939b455fdd76
     state: stopped
@@ -94917,24 +94923,6 @@ entries:
       checked_at: '2026-12-13T17:40:09+00:00'
     checked_by: af71385debac9f8ab
     checked_at: '2026-12-13T17:40:09+00:00'
-  ask: 'Scope: picking each search''s trial and checkpoint by the validation median |ln(|M|^2_pred/|M|^2_true)| instead of
-    val_loss_no_reg, which CLAUDE.md fixes for checkpoint selection and the HPO objective. In all three fine-tune-against-scratch
-    search pairs at 3162 training events (b b~ -> Z Z tree with the batch searched; e+e- -> t t~ one loop with the batch searched;
-    the same at full batch), the fine-tune loses beyond the band when each search picks by validation MSE (scratch/fine-tune
-    test median 0.15-0.24) and is level with scratch when it picks by the validation median (0.48-1.60, band 2.38). Should
-    these searches pick by the validation median from now on, or stay on val_loss_no_reg with the trajectory work going on
-    under that pick?'
-  waiting_since: '2026-12-13T17:43:45+00:00'
-  searched: CLAUDE.md (checkpoint selection and the HPO objective stay on val_loss_no_reg [D613, D614, D636]); site decisions
-    D613 D614 D631 D636; no decision on the selection measure for searches
-  ask_prior: 'D631: "if this is not it, and we really are not keeping the edge, then investigate the training trajectory,
-    what the weights do across the training, really really look into anything and everything you can think of that can explain
-    what''s happening, don''t run a few tests varying the lr, look at the results, say nothing and call it a day."; D613:
-    "In general what we want is really look at the relative measures, delta plots, kinematic distributions and performance
-    in different kinematic regions, compare different methods."; earlier results: finding 2026-11-30 (step 2: on b b~ -> Z
-    Z the val-MSE objective picks the losing HPs), finding 2026-12-13 (search picks)'
-  blocks: 'the entry''s next work: trajectory study under the MSE pick or a switch of the pick'
-  blocks_steps: *id007
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
@@ -98478,7 +98466,7 @@ entries:
     at: '2026-12-14T01:14:22+00:00'
     searched: site decisions --project FA, plan show hp_defaults
     prior: finding 2026-12-08 (batch_choice.py on 402 searches, 943209eac); redrawn on 412 searches 2026-12-14
-    blocks_steps: &id008
+    blocks_steps: &id007
     - 4
   owner:
     agent: a3236988c2169f06a
@@ -99150,7 +99138,7 @@ entries:
   waiting_since: '2026-12-14T01:14:22+00:00'
   searched: site decisions --project FA, plan show hp_defaults
   ask_prior: finding 2026-12-08 (batch_choice.py on 402 searches, 943209eac); redrawn on 412 searches 2026-12-14
-  blocks_steps: *id008
+  blocks_steps: *id007
 - id: setup_guide
   title: repo setup guide and real config defaults for collaborators
   question: What does a run of each kind (from scratch, catalogue pretraining, fine-tune) use, and how are data generated
@@ -100077,7 +100065,7 @@ entries:
       and not better''. Earlier results: finding 2026-12-07T18:39 (single logs, g g own search), matched_step16.json/16s.json
       @3bde01c38 (V/B - U against V/B), matched_step21.json, matched_step23.json'
     blocks: the catalog extension and the transfer study on the new target
-    blocks_steps: &id009
+    blocks_steps: &id008
     - 9
     - 10
   owner:
@@ -104060,7 +104048,7 @@ entries:
     complicated and not better''. Earlier results: finding 2026-12-07T18:39 (single logs, g g own search), matched_step16.json/16s.json
     @3bde01c38 (V/B - U against V/B), matched_step21.json, matched_step23.json'
   blocks: the catalog extension and the transfer study on the new target
-  blocks_steps: *id009
+  blocks_steps: *id008
 - id: fg_preproc
   title: 'Suprio''s F_g target preprocessing: why some held-out processes (d d~ -> ZZZ) do poorly'
   question: Suprio's F_g divides |M|^2 by a sum over unitary-gauge tree diagrams of couplings^2 x propagator denominators
@@ -104236,7 +104224,7 @@ entries:
       none'
     prior: no decision (searched site decisions for 'Suprio' and 'allowlist'); no earlier result
     blocks: step 3, the note to Suprio
-    blocks_steps: &id010
+    blocks_steps: &id009
     - 3
   brief_quotes:
   - text: Could you look into this preprocessing, and look into why that might be the case? My supervisor said it could be
@@ -105057,7 +105045,7 @@ entries:
     none'
   ask_prior: no decision (searched site decisions for 'Suprio' and 'allowlist'); no earlier result
   blocks: step 3, the note to Suprio
-  blocks_steps: *id010
+  blocks_steps: *id009
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
@@ -105105,7 +105093,7 @@ entries:
     prior: 'D929: "Do that for now, let''s see how much that is already and if we have time to mention a bit about going up
       to foundation models"; no earlier result'
     blocks: adding the foundation-model slides
-    blocks_steps: &id011
+    blocks_steps: &id010
     - 1
   brief_quotes:
   - text: Do that for now, let's see how much that is already and if we have time to mention a bit about going up to foundation
@@ -105157,4 +105145,4 @@ entries:
   ask_prior: 'D929: "Do that for now, let''s see how much that is already and if we have time to mention a bit about going
     up to foundation models"; no earlier result'
   blocks: adding the foundation-model slides
-  blocks_steps: *id011
+  blocks_steps: *id010
