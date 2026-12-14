@@ -92486,9 +92486,9 @@ entries:
       - 'an old parent''s fine-tune loads the new table: fix the inheritance before the default changes'
   owner:
     agent: ab6ed79b16aa4b5f9
-    state: working
+    state: closed
     since: '2026-12-13T17:26:12+00:00'
-    state_at: '2026-12-14T14:58:29.059000+00:00'
+    state_at: '2026-12-14T15:06:48+00:00'
     context: 283803
     context_at: '2026-12-14T14:55:12+00:00'
   findings:
