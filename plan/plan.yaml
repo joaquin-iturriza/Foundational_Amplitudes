@@ -101022,6 +101022,22 @@ entries:
       the 5.2 h wave): the 600 sweeps now run on 10 drivers (detach s4bft_drive10b, round-robin shards of 60), --retry-failed
       ''require_audit|run.py exited'' (all 28 failure logs hold the require_audit refusal); they submit once the gate passes
       (rechecked every 20 min). Orphan FA-jeanzay-dd3a45d4 cancelled. Rate from first trials: none has run, not measured.'
+  - at: '2026-12-14T21:13:03+00:00'
+    text: '2026-12-14 22:20: step 10: driver shard 7 of s4bft_drive10b died at start on another agent''s mid-edit of sweep/lr_law.py
+      (NameError os, fixed in a4f6996a6); restarted alone as detach s4bft_drive_shard7. The audit gate holds the trials as
+      designed (log: AUDIT_REFUSED ... never audited; trials not placed there); audit shard FA-jeanzay-af0ea43a passed 5 of
+      5 pools, 7 shards pending on JZ. Step 8 (stage B FIX) progress: point 4 done: B3 grown-pool path in compute (93f03e868:
+      probe''s mimicB read joins R1/R2, E unchanged; every candidate at the probe''s own factor from stored val + its mimicB
+      pool, cut to F x; bins from stored events, so factor <= 1 probes reproduce compute exactly, fixture test_stageb_compute
+      asserts it and writes P_true, replicate, gap, resolution at F=2), find_pool tag= for store-tag pools, B2 recipe recipes/mimic_stageb_probes.yaml
+      (104 probes, n_val=n_test=0, read --split val from the train-role mimicB pool, test_stageb_read_role; f158e4353). Point
+      1''s evidence: stage A rerun with each F''s top-10 names (scaling @2fc..., FA-ccin2p3-ea586122 92ff3a09 3d96bf57 be06a625
+      93d6c3a1 43601ec3, REREAD of stage A) to count how often F=1''s closest and runner-up lie in the F=1/2, 1/4, 1/8 top
+      10. Points 2-3 read: 624 entries, 20.26M events (19.94M tree in 605 entries, 134k one-loop in 11, 186k MadEvent in 8
+      dc_ probes); tree ~0.64 ms/event (results.tex:19196, 39 core-h / 218M) -> ~3.6 core-h + 624 compiles x 22.8 s ~4 core-h
+      (par:v4_regen_time); largest tree pool 87k events (~1 min); the dc_ MadEvent runs 111-285 core-s each (lhe_rates, previous
+      owner); tree and one-loop sidecars hold no timing; disk ~4.9 GB pools + up to ~33 GB backends vs CC /sps/lpnhe 63 GB
+      free (df 2026-12-14 22:15). Next: read the top-10 counts, record the revised design, review.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
