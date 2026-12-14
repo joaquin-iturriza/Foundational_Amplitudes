@@ -189,3 +189,24 @@ def test_log_ratio_round_ticks():
         lo, hi = r.get_ylim()
         pos = np.array(pred) / 100
         assert lo < min(pos[pos > 0]) and hi > max(pos) and lo > min(pos[pos > 0]) / 10, (pred, lo, hi)   # no empty band
+
+
+def test_log_ratio_wide_span_readable():
+    """replays the third cold read of 2026-12-14 (qn_embedding shat_hard_2, lm2_hard_2): a 1..1e4 log ratio panel at a
+    quarter height carried ticks 1 and 1e3 only, so the good arms' factor-of-3 drift read flat, and a lone ratio bin
+    read as a clipped line. Over two decades the panel is taller with a tick per decade; a lone bin is a marker."""
+    e = np.arange(9.0)
+    t = np.full(8, 100.0)
+    good = dict(label="good", edges=e, truth=t, pred=np.array([100, 120, 150, 200, 250, 300, 300, 300], float))
+    bad = dict(label="bad", edges=e, truth=t, pred=np.full(8, 1e6))
+    fig, ax = ps.figure()
+    r = ps.true_pred_hist(ax, [good, bad], log_ratio=True)
+    assert r.get_position().height > 0.4 * ax.get_position().height
+    assert {1.0, 10.0, 100.0, 1000.0, 1e4} <= set(r.get_yticks()), r.get_yticks()
+    assert r.get_ylim()[1] > 1e4 * 1.5   # the largest ratio clears the frame
+    lone = dict(label="lone", edges=e, truth=np.array([100, 100, 0, 0, 0, 100, 0, 0], float),
+                pred=np.array([100, 100, 0, 0, 0, 300, 0, 0], float))
+    fig, ax = ps.figure()
+    r = ps.true_pred_hist(ax, [lone], log_ratio=True)
+    mk = [l for l in r.lines if l.get_marker() == "o"]
+    assert len(mk) == 1 and np.allclose(mk[0].get_xdata(), [5.5]) and np.allclose(mk[0].get_ydata(), [3.0])
