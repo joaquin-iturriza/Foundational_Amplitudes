@@ -16613,12 +16613,10 @@ entries:
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
     '42': the next owner, launched from the 2026-12-14 hand-off (owner ab55ae5bb519969b4 closed at 276k tokens)
   owner:
-    agent: ab55ae5bb519969b4
-    state: closed
-    since: '2026-12-14T10:17:47+00:00'
-    state_at: '2026-12-14T10:57:47.697000+00:00'
-    context: 279821
-    context_at: '2026-12-14T10:58:58+00:00'
+    agent: a46322d1877865ea2
+    state: working
+    since: '2026-12-14T11:05:41+00:00'
+    state_at: '2026-12-14T11:05:41+00:00'
   designs:
   - at: '2026-10-30T19:52:22+00:00'
     question: 'Can lxplus''s HTCondor GPU nodes run FA jobs: does the env activate, the GPU show, the xformers attention kernel
