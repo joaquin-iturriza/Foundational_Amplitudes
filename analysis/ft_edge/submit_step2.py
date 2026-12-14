@@ -152,12 +152,12 @@ def main():
     for j in jobs(a.smoke, a.targets):
         j["idx"] += a.idx_add
         tag = f"{j['target']} {j['arm']} {j['seed']}"
+        if a.only and not re.search(a.only, tag):
+            continue
         # t t~ one loop: the corrected one-loop pools and their Born sidecars are on CC and, since 2026-12-14, on Jean Zay
         # (md5 equal); a scratch arm (S, SP, SP+) needs only the parent's data_stats.json and tokenizer, on both
         assert j["target"] not in RERUN or a.site == "ccin2p3" or (a.site == "jeanzay" and j["arm"].startswith("S")), \
             f"{tag}: runs on ccin2p3 (a fine-tune arm needs the parent's model, on CC only)"
-        if a.only and not re.search(a.only, tag):
-            continue
         assert set(j["hp"]) <= set(shared()) | {"training.lr", "fine_tune.lr_scale", "fine_tune.layer_decay",
                                               "fine_tune.shrink_perturb"}, j["hp"]
         # D746 before submission (2026-12-14: 18 step-6 fine-tunes went out on a copied `own` and were refused at start)
