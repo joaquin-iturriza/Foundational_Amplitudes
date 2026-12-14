@@ -317,9 +317,11 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
         specs[0]["arms"] = arms
         # six or seven long labels: smallest legend font, upper right above the falling curves (lower left overflowed)
         specs[0].update(legend="upper right", ylim=[0.003, 20], legend_pt="min", process_loc="lower left")
-        if sfx == "_srchsoft":   # nine arms: the legend in its own box beside the plot, y from the data (make_room had grown it to 1e5)
+        if sfx == "_srchsoft":   # nine arms: legend lower left under the falling curves, arms dodged in x so the seed bars separate
             specs[0].pop("ylim")
-            specs[0].update(legend="upper right")
+            specs[0].update(legend="lower left", process_loc="upper right")
+            for i, a in enumerate(arms):
+                arms[a]["dx"] = 10 ** (0.022 * (i - (len(arms) - 1) / 2))
     if sfx == "_ddg":   # step 40: the arms differ only in the parent (none, one-loop 2->2, + e+e- -> d d~ g)
         lab = {"scrvbmsesrch": "from scratch", "ftLvbmsesrch": r"one-loop $2\to2$ pretrained",
                "ftLddgvbmsesrch": r"$+\,e^+e^-\to d\bar d g$ pretrained"}
