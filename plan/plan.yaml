@@ -99983,6 +99983,12 @@ entries:
     units: null
     start: '2026-12-14T16:32:27+00:00'
     at: '2026-12-14T16:32:27+00:00'
+  - batch: s4bft
+    wall_h: 16.0
+    jobs: 1800
+    units: s4bft_*
+    start: '2026-12-14T18:40:03+00:00'
+    at: '2026-12-14T18:40:03+00:00'
   handoff:
     state: 'STEP 2 figures (12: box, thirds, shat/msys of v4_gg_httx, v4_ddx_httx, dc_ssx_zhh, v4_ddx_hhwpwm, v4_epem_hhvevex):
       two cold-read rounds fixed, at the main session''s third cold read (not checked: its result); storyline4b.py @a8ceb667a,
