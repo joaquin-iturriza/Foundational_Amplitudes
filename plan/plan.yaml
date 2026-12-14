@@ -41788,9 +41788,9 @@ entries:
     - 5
   owner:
     agent: aa8e4f36a177532ad
-    state: stopped
+    state: working
     since: '2026-12-14T11:41:33+00:00'
-    state_at: '2026-12-14T17:22:56.505000+00:00'
+    state_at: '2026-12-14T17:29:32.804000+00:00'
     context: 288880
     context_at: '2026-12-14T17:24:08+00:00'
   step_waits:
@@ -96878,7 +96878,7 @@ entries:
     agent: aee245a4fb441d492
     state: working
     since: '2026-12-14T17:24:45+00:00'
-    state_at: '2026-12-14T17:24:45+00:00'
+    state_at: '2026-12-14T17:29:30.385000+00:00'
     context: 123322
     context_at: '2026-12-14T17:31:20+00:00'
   designs:
@@ -106684,7 +106684,7 @@ entries:
     agent: aba70c9e8ce7e92a0
     state: working
     since: '2026-12-14T16:57:52+00:00'
-    state_at: '2026-12-14T16:57:52+00:00'
+    state_at: '2026-12-14T17:31:18.099000+00:00'
     context: 302377
     context_at: '2026-12-14T17:30:17+00:00'
   setup:
