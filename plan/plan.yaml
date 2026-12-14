@@ -86882,6 +86882,10 @@ entries:
       of the order vector) and per event catalog_v4''s acceptance (V4_CUTS: Delta R>0.4) and min Delta R; r_in = log10(m on
       in-acceptance events / m on our twin pool), mismatched against matched stamp; dtd_bias.py --cause as a CPU job on CC
       (design 2026-12-14)'
+    5: 'Step 4 (a2), diagram-built inputs: read the DTD re-reads with each probe''s catalog_v4 twin''s diagrams (FA-ccin2p3-ba14d732
+      v4_qn, FA-ccin2p3-5ebcaee6 dan_qn, folders zz_catcase_read_runs_catcase_<cell>_large_s42_twindiag) against the original
+      DTD reads: r_twindiag = log10(m_twindiag / m_twin) per stamp group (dtd_bias.py --cause on the tagged folders, or a
+      reader of it)'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -91926,6 +91930,12 @@ entries:
       - 'mismatched r_in above matched: the coupling orders cause it; the DTD floor reads labels of another function'
       - 'mismatched r_in within matched, r_all not: Daniel''s missing Delta R cut causes it; the DTD floor reads events outside
         our acceptance'
+    5:
+      feeds: 'D629: whether the catalogue gap on Daniel''s own pools (the step-5 DTD floor) comes from the model inputs built
+        from Daniel''s minimal-QED diagram sidecars rather than from the labels or the cuts'
+      if:
+      - 'r_twindiag of the stamp-differ group falls into the matched interval: the diagram-built inputs cause the error'
+      - 'r_twindiag unchanged: the inputs do not; the labels, the cuts or the alpha_s rule remain'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
