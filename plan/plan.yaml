@@ -88136,6 +88136,11 @@ entries:
       and extrapolations that both can read'; finding 2026-12-07 of catalog_case (the box and scatter figures)
     blocks: nothing
     blocks_steps: []
+    answered_at: '2026-12-14T21:58:55+00:00'
+    decision: D892
+    withdrawn_at: '2026-12-14T21:58:55+00:00'
+    withdrawn_why: 'Joaquin 2026-12-08T13:58: "fine if they go" (D892: the two groups from Daniel''s split may be removed
+      from the particle-ID against quantum-number figures)'
   - ask: 'Scope: the catalogue comparison''s pretrainings ran at the small width; redo them at the large width, or let them
       stand?'
     at: '2026-12-08T04:39:29+00:00'
