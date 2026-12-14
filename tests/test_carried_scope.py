@@ -73,6 +73,13 @@ def test_prose_zng_is_no_cell_without_n_axis(monkeypatch):
                                       fixed="batch 128", control="scr", seeds="42"), cells, None) == ""
 
 
+def test_prose_zng_is_a_cell_without_cells(monkeypatch):
+    e = world(monkeypatch)
+    e["designs"][0].update(question="Step 1, D674: fine-tune against scratch; q q~ -> Z+4g arm, Z+4g batch-128 best")
+    assert plan.carried_scope(e, dict(D747_DESIGN, question="D747 rerun step 1 on bbx_zz", measure="med|ln|",
+                                      fixed="batch 128", control="scr", seeds="42"), None, None)
+
+
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))

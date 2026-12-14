@@ -3473,9 +3473,9 @@ def carried_scope(e, vals, cells, dropped_by, before=None):
     new = parse_cells(cells) if cells else design_cells(vals)
     old = {}
     for x in earlier:
-        # prose Z+Ng is a cell only when the new design has an n axis (it may just cite the arm)
+        # with --cells, prose Z+Ng is a cell only when the new design has an n axis (it may just cite the arm)
         for k, v in (parse_cells(x["cells"]) if x.get("cells") else
-                     {k: v for k, v in design_cells(x).items() if k in new}).items():
+                     {k: v for k, v in design_cells(x).items() if not cells or k in new}).items():
             old.setdefault(k, set()).update(v)
     if not old:
         return ""
