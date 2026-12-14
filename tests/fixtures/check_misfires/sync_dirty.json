@@ -1,0 +1,2377 @@
+[
+ {
+  "ts": "2026-11-26T01:27:21",
+  "caller": "agent-af3bc45721454618c",
+  "dirty": [
+   "analysis/critical_batch/figs/pretrain_update_bdl.pdf",
+   "analysis/selective_rescale/data/support_kit_nu.json",
+   "analysis/selective_rescale/data/support_nu.json",
+   "analysis/critical_batch/data/ft_bcrit_ep50.json",
+   "analysis/critical_batch/data/ft_bcrit_ep50_raw.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-26T02:30:47",
+  "caller": "agent-afcf66cbd5366b5c2",
+  "dirty": [
+   "analysis/critical_batch/figs/pretrain_update_bdl.pdf",
+   "analysis/critical_batch/figs/zng4g_update_bdl.pdf",
+   "analysis/critical_batch/data/ft_bcrit_ep50.json",
+   "analysis/critical_batch/data/ft_bcrit_ep50_raw.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-26T02:31:23",
+  "caller": "agent-afcf66cbd5366b5c2",
+  "dirty": [
+   "analysis/critical_batch/figs/pretrain_update_bdl.pdf",
+   "analysis/critical_batch/figs/zng4g_update_bdl.pdf",
+   "analysis/critical_batch/data/ft_bcrit_ep50.json",
+   "analysis/critical_batch/data/ft_bcrit_ep50_raw.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-26T03:44:11",
+  "caller": "agent-a8f9a3b8d28dab422",
+  "dirty": [
+   "analysis/critical_batch/data/ft_bcrit_ep50.json",
+   "analysis/critical_batch/data/ft_bcrit_ep50_raw.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-26T03:53:01",
+  "caller": "agent-a8f9a3b8d28dab422",
+  "dirty": [
+   ".claude/.compact_refused"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-26T05:08:22",
+  "caller": "agent-a8f9a3b8d28dab422",
+  "dirty": [
+   ".claude/.compact_carry"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-26T11:43:23",
+  "caller": "agent-a2a4b030ad0d119ce",
+  "dirty": [
+   "analysis/kit_benchmark/data/kit_hpo_tt_divform_rezero.json"
+  ],
+  "edited_by_caller": [
+   "analysis/kit_benchmark/data/kit_hpo_tt_divform_rezero.json"
+  ]
+ },
+ {
+  "ts": "2026-11-26T14:37:33",
+  "caller": "agent-aca73c11d45c78e03",
+  "dirty": [
+   "recipes/transfer_finale_kit_heldout_qqg.yaml"
+  ],
+  "edited_by_caller": [
+   "recipes/transfer_finale_kit_heldout_qqg.yaml"
+  ]
+ },
+ {
+  "ts": "2026-11-26T15:24:27",
+  "caller": "agent-a5e0d67ea7865caa5",
+  "dirty": [
+   "analysis/kit_benchmark/data/kit_bakar_figs_a2.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-26T16:44:50",
+  "caller": "agent-ab9a95f4397f48dfd",
+  "dirty": [
+   "tools/kit_bakar_figs.py",
+   "tools/kit_figures.py",
+   "tools/kit_vs_mlp.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-26T19:20:10",
+  "caller": "agent-a546a68f43a1fa51a",
+  "dirty": [
+   ".gitignore",
+   "analysis/catalog_daniel/perevent_anchored_fig.py",
+   "analysis/llm_compare/shape_dists.py",
+   "analysis/catalog_daniel/data/perevent_anchored.json",
+   "analysis/llm_compare/export_for_suprio.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-26T20:17:36",
+  "caller": "agent-aa94e9be80f28965a",
+  "dirty": [
+   "CLAUDE.md",
+   "[--set",
+   "id"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-27T02:26:46",
+  "caller": "agent-a91889ef4874423bf",
+  "dirty": [
+   "analysis/catalog_v4/data/kshot_curves.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-27T02:44:49",
+  "caller": "agent-a083210ef0f4bef83",
+  "dirty": [
+   "CLAUDE.md",
+   "{list,status,sync,submit,decide,undecide,decisions,item,items,event,events,ack,launch,queue,stalled,digest,supervise,guard,selftest,pick,poll,runs,logs,fetch,where,env,run,copy,reconnect,shell}",
+   "..."
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-27T03:24:54",
+  "caller": "agent-a49915a0b9c865804",
+  "dirty": [
+   "CLAUDE.md"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-27T03:25:24",
+  "caller": "agent-a49915a0b9c865804",
+  "dirty": [
+   "CLAUDE.md"
+  ],
+  "edited_by_caller": [
+   "CLAUDE.md"
+  ]
+ },
+ {
+  "ts": "2026-11-27T03:25:33",
+  "caller": "agent-a13474af29f05ca9b",
+  "dirty": [
+   "CLAUDE.md",
+   "{list,status,sync,submit,decide,undecide,decisions,item,items,event,events,ack,launch,queue,stalled,digest,supervise,guard,selftest,pick,poll,runs,logs,fetch,where,env,run,copy,reconnect,shell}",
+   "..."
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-27T04:25:05",
+  "caller": "agent-a23c74133db12abe0",
+  "dirty": [
+   ".claude/hooks/submit_guard.py",
+   "tests/test_submit_data_check.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-27T04:26:00",
+  "caller": "agent-a23c74133db12abe0",
+  "dirty": [
+   ".claude/hooks/submit_guard.py",
+   "tests/test_submit_data_check.py"
+  ],
+  "edited_by_caller": [
+   ".claude/hooks/submit_guard.py",
+   "tests/test_submit_data_check.py"
+  ]
+ },
+ {
+  "ts": "2026-11-27T11:41:33",
+  "caller": "agent-a9632b46e8d54038b",
+  "dirty": [
+   "talks/kit_reply_nov2026/main.tex"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-27T13:19:35",
+  "caller": "agent-a03669eda3075b32e",
+  "dirty": [
+   "analysis/transfer/ladder_nlo_hists.py",
+   "docs/results.tex",
+   "analysis/transfer/data/emission_target.npz",
+   "analysis/transfer/data/ladder_nlo_hists.npz"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-27T13:37:30",
+  "caller": "agent-aafa207bb2b2e29b6",
+  "dirty": [
+   "analysis/transfer/data/emission_target.npz",
+   "analysis/transfer/data/ladder_nlo_hists.npz"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-27T19:14:50",
+  "caller": "agent-a9175c3092ed6c0f5",
+  "dirty": [
+   "tests/test_supervisor_c.py",
+   "tests/test_supervisor_c.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-27T19:14:55",
+  "caller": "agent-a9175c3092ed6c0f5",
+  "dirty": [
+   "tests/test_supervisor_c.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-27T23:41:59",
+  "caller": "agent-abff01bfc84c9bfbb",
+  "dirty": [
+   "tests/test_supervisor_c.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-28T05:55:35",
+  "caller": "agent-a5f1d1a226203e5a6",
+  "dirty": [
+   "tools/kit_readout.py",
+   "tools/kit_threshold_scan.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-28T19:42:06",
+  "caller": "agent-a6b0d4ade4c5bc92f",
+  "dirty": [
+   "mg5_pipeline_final.py",
+   "tools/nlo_virtual_pipeline.py",
+   "analysis/catalog_case/",
+   "analysis/qn_embedding/out/",
+   "analysis/transfer/ladder_data_check.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-28T19:42:54",
+  "caller": "agent-a6b0d4ade4c5bc92f",
+  "dirty": [
+   "analysis/catalog_case/data/existing_cross.json",
+   "analysis/catalog_case/existing_cross.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-28T19:45:58",
+  "caller": "agent-a0f8c3602df46b6ba",
+  "dirty": [
+   "analysis/critical_batch/cbs_read.py",
+   "mg5_pipeline_final.py",
+   "tools/nlo_virtual_pipeline.py",
+   "analysis/loop_transfer_uudd/",
+   "analysis/preproc_settle/",
+   "analysis/qn_embedding/out/"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-28T19:48:05",
+  "caller": "agent-a231d80259adce7f9",
+  "dirty": [
+   "analysis/loop_transfer_uudd/",
+   "analysis/qn_embedding/out/"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-28T19:49:21",
+  "caller": "agent-a1cfa5036fa7264f6",
+  "dirty": [
+   "analysis/critical_batch/cbs_read.py",
+   "mg5_pipeline_final.py",
+   "tools/eval_delta.py",
+   "tools/nlo_virtual_pipeline.py",
+   "analysis/ft_edge/readout.py",
+   "analysis/loop_transfer_uudd/",
+   "analysis/qn_embedding/out/"
+  ],
+  "edited_by_caller": [
+   "mg5_pipeline_final.py",
+   "tools/nlo_virtual_pipeline.py"
+  ]
+ },
+ {
+  "ts": "2026-11-28T19:56:01",
+  "caller": "agent-ae90382808ab8ecc6",
+  "dirty": [
+   "analysis/critical_batch/data/cbs_readout.json",
+   "analysis/ft_edge/readout.py",
+   "tools/zero_shot_parent.py",
+   "analysis/extrap_explain/",
+   "analysis/qn_embedding/out/",
+   "scripts/job_extrap_copy.sh"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-28T20:18:13",
+  "caller": "agent-a8559a3a5a0621a38",
+  "dirty": [
+   "analysis/ft_edge/readout.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-28T20:18:21",
+  "caller": "agent-a8559a3a5a0621a38",
+  "dirty": [
+   "docs/results.tex"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-28T20:19:49",
+  "caller": "agent-a8559a3a5a0621a38",
+  "dirty": [
+   "analysis/ft_edge/readout.py"
+  ],
+  "edited_by_caller": [
+   "analysis/ft_edge/readout.py"
+  ]
+ },
+ {
+  "ts": "2026-11-28T21:17:18",
+  "caller": "agent-a73d6c694d1b7694a",
+  "dirty": [
+   "analysis/transfer/relmeasure_cells.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-28T21:18:23",
+  "caller": "agent-a73d6c694d1b7694a",
+  "dirty": [
+   "analysis/transfer/relmeasure_cells.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-28T22:46:47",
+  "caller": "agent-af7e0f73bc6949f88",
+  "dirty": [
+   "analysis/zng_uq/benchmark.py",
+   "tools/kit_zoom.py",
+   "tools/unshift_pools.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-28T23:12:47",
+  "caller": "agent-af5b376f3d5408fcd",
+  "dirty": [
+   "analysis/transfer/relmeasure_cells.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-29T00:52:56",
+  "caller": "agent-a4f040a18623c28f7",
+  "dirty": [
+   "analysis/critical_batch/data/pretrain_precond.json",
+   "analysis/critical_batch/figs/pretrain_precond.pdf",
+   "analysis/transfer/transfer_relmeasure.py",
+   "analysis/transfer/relmeasure_cells.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-29T00:58:14",
+  "caller": "agent-a54d4eb6c71ec853a",
+  "dirty": [
+   "analysis/critical_batch/data/pretrain_precond.json",
+   "analysis/critical_batch/figs/pretrain_precond.pdf",
+   "analysis/transfer/relmeasure_cells.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-29T02:23:13",
+  "caller": "agent-a0c6dd693e7eb0efa",
+  "dirty": [
+   "analysis/critical_batch/data/pretrain_precond.json",
+   "analysis/critical_batch/figs/pretrain_precond.pdf",
+   "analysis/critical_batch/data/pretrain_precond.json",
+   "analysis/critical_batch/figs/pretrain_precond.pdf"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-29T03:07:15",
+  "caller": "agent-ab83a21a63fdf668c",
+  "dirty": [
+   "analysis/critical_batch/data/pretrain_precond.json",
+   "analysis/critical_batch/figs/pretrain_precond.pdf"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-29T08:34:01",
+  "caller": "agent-a99255e5ff856491c",
+  "dirty": [
+   ".claude/context/fa-canonical-setup.txt",
+   "docs/results.tex"
+  ],
+  "edited_by_caller": [
+   "docs/results.tex"
+  ]
+ },
+ {
+  "ts": "2026-11-29T10:00:26",
+  "caller": "agent-a53c44f3254ebc2d1",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "docs/results.tex"
+  ],
+  "edited_by_caller": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "docs/results.tex"
+  ]
+ },
+ {
+  "ts": "2026-11-29T14:18:51",
+  "caller": "agent-ab2be0aaa761e8025",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-29T18:55:32",
+  "caller": "agent-ac5bac3d79cdb598d",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ]
+ },
+ {
+  "ts": "2026-11-29T20:52:05",
+  "caller": "agent-a47cbddc47d38b0a7",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T00:12:27",
+  "caller": "agent-a23b289489fe60a43",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T00:41:32",
+  "caller": "agent-a23b289489fe60a43",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T01:20:41",
+  "caller": "agent-a6d5267196a1657e9",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T01:49:09",
+  "caller": "agent-ad9a49481bbd31bb1",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/extrap_explain/data/copy_test.json",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/extrap_explain/figs/"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T01:59:31",
+  "caller": "agent-aef51aa47d0dd71f1",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/extrap_explain/copy_test.py",
+   "analysis/extrap_explain/data/copy_test.json",
+   "tools/plan.py",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layou"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T02:10:57",
+  "caller": "agent-a00503532b9024d57",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/extrap_explain/data/copy_test.json",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/extrap_explain/figs/",
+   "analysis/prepr"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T02:17:50",
+  "caller": "agent-a44102d6d7328a60c",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/extrap_explain/copy_collect.py",
+   "analysis/extrap_explain/copy_test.py",
+   "analysis/extrap_explain/data/copy_test.json",
+   "docs/results.tex"
+  ],
+  "edited_by_caller": [
+   "docs/results.tex"
+  ]
+ },
+ {
+  "ts": "2026-11-30T02:28:54",
+  "caller": "agent-a837b11aa8283ed88",
+  "dirty": [
+   ".claude/hooks/submit_guard.py",
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/extrap_explain/copy_collect.py",
+   "analysis/extrap_explain/copy_test.py",
+   "analysis/extrap_explain/data/copy_test.json",
+   "analysis/extrap_explain/neighbour_pools.py",
+   "docs/results.tex",
+   "scripts/job_extrap_copy.sh"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T02:29:10",
+  "caller": "agent-a837b11aa8283ed88",
+  "dirty": [
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/extrap_explain/figs/",
+   "analysis/extrap_explain/legs_test.py",
+   "analysis/transfer/figs/"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T02:56:27",
+  "caller": "agent-a552bf0a5dd12076a",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/extrap_explain/data/copy_test.json",
+   "analysis/ft_edge/readout.py",
+   "analysis/transfer/transfer_relmeasure.py",
+   "talks/progress_dec2026/main.tex",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T02:57:39",
+  "caller": "agent-a0d1f8d9fd63fbb7d",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/extrap_explain/data/copy_test.json",
+   "analysis/ft_edge/readout.py",
+   "analysis/transfer/transfer_relmeasure.py",
+   "talks/progress_dec2026/main.tex",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T03:40:29",
+  "caller": "agent-a774b4d5ba24f5d4b",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/extrap_explain/data/copy_test.json",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/extrap_explain/figs/",
+   "analysis/ft_ed"
+  ],
+  "edited_by_caller": [
+   "analysis/ft_ed"
+  ]
+ },
+ {
+  "ts": "2026-11-30T09:57:34",
+  "caller": "agent-a2e067ac2e71ccb54",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/preproc_settle/data/catft_runs_cc.json",
+   "analysis/preproc_settle/read.py",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T10:25:34",
+  "caller": "agent-a2e067ac2e71ccb54",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/extrap_explain/figs/",
+   "analysis/qn_embedding/figs/pidqn_lnmed_row1.layout.json",
+   "an"
+  ],
+  "edited_by_caller": [
+   "an"
+  ]
+ },
+ {
+  "ts": "2026-11-30T10:37:30",
+  "caller": "agent-a5e8119bfcc0b1af2",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/extrap_explain/figs/",
+   "analysis/qn_embedding/figs/pidqn_lnmed_row1.layout.json",
+   "an"
+  ],
+  "edited_by_caller": [
+   "an"
+  ]
+ },
+ {
+  "ts": "2026-11-30T12:03:35",
+  "caller": "agent-a0c109d101c3b277d",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/preproc_settle/target_hists.py",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/extrap_explain/figs/",
+   "analysis/preproc_s"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T12:06:07",
+  "caller": "agent-ab6ff41296e128e4f",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/extrap_explain/figs/",
+   "analysis/preproc_settle/figs/colourless_read.layout"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T12:28:07",
+  "caller": "agent-ab5e80a02362f7050",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/extrap_explain/figs/",
+   "analysis/qn_embedding/figs/pidqn_lnmed_row1.layout.json",
+   "an"
+  ],
+  "edited_by_caller": [
+   "an"
+  ]
+ },
+ {
+  "ts": "2026-11-30T13:11:48",
+  "caller": "agent-a0697620a285a5a3b",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T14:32:07",
+  "caller": "agent-a2d4b209ffea3a3c8",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/extrap_explain/figs/",
+   "analysis/hp_defaults/",
+   "analysis/qn_embedding/figs/pidqn_lnm"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T14:34:34",
+  "caller": "agent-aa2d50628ae25b076",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/extrap_explain/figs/",
+   "analysis/hp_defaults/data/",
+   "analysis/qn_embedding/figs/pidq"
+  ],
+  "edited_by_caller": [
+   "analysis/hp_defaults/data/"
+  ]
+ },
+ {
+  "ts": "2026-11-30T15:31:47",
+  "caller": "agent-afcbba9b931538539",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/preproc_settle/colourless_read.py",
+   "analysis/preproc_settle/data_savings.py",
+   "analysis/preproc_settle/figs/verdict_rows.txt",
+   "analysis/preproc_settle/narrow_check.py",
+   "analysis/preproc_settle/target_hists.py",
+   "analysis/preproc_settle/verdict_f"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T16:12:47",
+  "caller": "agent-a172dc45476c7ce0c",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T16:12:59",
+  "caller": "agent-a172dc45476c7ce0c",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/catalog_daniel/figs/",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/extrap_explain/figs/"
+  ],
+  "edited_by_caller": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ]
+ },
+ {
+  "ts": "2026-11-30T16:56:43",
+  "caller": "agent-abd5f59fa4612c46e",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/preproc_settle/figs/verdict_rows.txt"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T18:14:00",
+  "caller": "agent-ac43c4e7435c4a1d2",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T18:17:48",
+  "caller": "agent-ac43c4e7435c4a1d2",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ]
+ },
+ {
+  "ts": "2026-11-30T22:27:53",
+  "caller": "agent-abf378500818c020d",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T22:32:15",
+  "caller": "agent-ac32c89bf1ae6e00c",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/hp_defaults/data/scan_ccin2p3.txt",
+   "analysis/preproc_settle/data/target_hists.npz",
+   "analysis/preproc_settle/target_hists.py",
+   "analysis/catalog_daniel/figs/",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "a"
+  ],
+  "edited_by_caller": [
+   "a",
+   "analysis/hp_defaults/data/scan_ccin2p3.txt"
+  ]
+ },
+ {
+  "ts": "2026-11-30T22:40:09",
+  "caller": "agent-aa3698a4393699742",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/hp_defaults/data/inventory.csv",
+   "analysis/hp_defaults/data/inventory.json",
+   "analysis/catalog_daniel/figs/",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T22:41:02",
+  "caller": "agent-aa3698a4393699742",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/hp_defaults/data/inventory.csv",
+   "analysis/hp_defaults/data/inventory.json",
+   "analysis/catalog_daniel/figs/",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.la"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T23:10:17",
+  "caller": "agent-a03a20e7ec319b60b",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/catalog_daniel/figs/",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-11-30T23:55:49",
+  "caller": "agent-ad1cdf63d7c635683",
+  "dirty": [
+   "[--recurring]",
+   "site"
+  ],
+  "edited_by_caller": [
+   "site"
+  ]
+ },
+ {
+  "ts": "2026-12-01T01:15:11",
+  "caller": "agent-a276f2db9a966a540",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/catalog_daniel/figs/",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-01T01:34:38",
+  "caller": "agent-a21a6eae158ca2a7d",
+  "dirty": [
+   ".claude/.figpair_last"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-01T04:53:21",
+  "caller": "agent-aca7b5e11137608a0",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-01T04:57:30",
+  "caller": "agent-aca7b5e11137608a0",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/catalog_daniel/figs/",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/hp_defaults"
+  ],
+  "edited_by_caller": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ]
+ },
+ {
+  "ts": "2026-12-01T05:07:42",
+  "caller": "agent-a21b8d52cb75bf027",
+  "dirty": [
+   ".claude/.figpair_last"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-01T05:16:19",
+  "caller": "agent-a21b8d52cb75bf027",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/catalog_daniel/figs/",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/hp_defaults"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-01T14:43:09",
+  "caller": "agent-ab645606aae7025bc",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "talks/progress_dec2026/talk_figs.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-01T14:43:22",
+  "caller": "agent-ab645606aae7025bc",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-01T14:44:44",
+  "caller": "agent-ab645606aae7025bc",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.jso"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-01T17:14:08",
+  "caller": "agent-a72de27ad7eb02c8a",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/qn_embedding/figs/pidqn_lnmed_row1.layout.json",
+   "analys"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-01T18:08:22",
+  "caller": "agent-a932a622b27a719cc",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "sweep/gen_transfer_pilot.py",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-01T18:13:29",
+  "caller": "agent-a4bd1245ffd6fad1a",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-01T18:21:41",
+  "caller": "agent-a4bd1245ffd6fad1a",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/qn_embedding/figs/pidqn_lnmed_row1.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-01T18:29:40",
+  "caller": "agent-aa4d837bc7193b557",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layo"
+  ],
+  "edited_by_caller": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ]
+ },
+ {
+  "ts": "2026-12-01T18:41:27",
+  "caller": "agent-ae2f0c1025ada5ccf",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/qn_embedding/figs/pidqn_lnmed_row1.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-01T18:41:34",
+  "caller": "agent-ae2f0c1025ada5ccf",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/qn_embedding/figs/pidqn_lnmed_row1.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-01T20:48:46",
+  "caller": "agent-a3644fabd50ef33a7",
+  "dirty": [
+   ".claude/context/fa-canonical-setup.txt",
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json",
+   "analysis/catalog_v3/figs/prep_shat.layout.json",
+   "analysis/catalog_v3/figs/prep_signed.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_arms.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_pair_best.layout."
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-01T20:55:49",
+  "caller": "agent-a3644fabd50ef33a7",
+  "dirty": [
+   ".claude/context/fa-canonical-setup.txt",
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json",
+   "analysis/catalog_v3/figs/prep_shat.layout.json",
+   "analysis/catalog_v3/figs/prep_signed.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_arms.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_pair_"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-01T21:22:42",
+  "caller": "agent-a734d2b02c3ea92e5",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-01T21:39:42",
+  "caller": "agent-a53998e4ff765f50c",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json",
+   "analysis/catalog_v3/figs/prep_shat.layout.json",
+   "analysis/catalog_v3/figs/prep_signed.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_arms.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_pair_best.layout.json",
+   "analysis/catalog_v3/figs/prep_sign"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-01T23:52:57",
+  "caller": "agent-a90df9bdef5e5dc3a",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json",
+   "analysis/catalog_v3/figs/prep_shat.layout.json",
+   "analysis/catalog_v3/figs/prep_signed.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_arms.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_pair_best.layout.json",
+   "analysis/catalog_v3/figs/prep_sign"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-02T01:47:24",
+  "caller": "agent-ae122d5b7d085b262",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-02T01:49:26",
+  "caller": "agent-a00798da701491c66",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-02T01:56:31",
+  "caller": "agent-a87b1c3fd9abc242d",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json",
+   "analysis/catalog_v3/figs/prep_shat.layout.json",
+   "analysis/catalog_v3/figs/prep_signed.layout.json",
+   "analysis"
+  ],
+  "edited_by_caller": [
+   "analysis"
+  ]
+ },
+ {
+  "ts": "2026-12-02T01:57:25",
+  "caller": "agent-a87b1c3fd9abc242d",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json",
+   "analysis/catalog_v3/figs/prep_shat.layout.json",
+   "analysis/catalog_v3/figs/prep_signed.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_arms.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_pair_best.layout.json",
+   "analysis/catalog_v3/fi"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-02T02:57:19",
+  "caller": "agent-a318375d6804b0bc7",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json",
+   "analysis/catalog_v3/figs/prep_shat.layout.json",
+   "analysis/catalog_v3/figs/prep_signed.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_arms.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_pair_best.layout.json",
+   "analysis/catalog_v3/figs/prep_sign"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-02T02:58:05",
+  "caller": "agent-a318375d6804b0bc7",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json",
+   "analysis/catalog_v3/figs/prep_shat.layout.json",
+   "analysis/catalog_v3/figs/prep_signed.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_arms.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_pair_best.layout.json",
+   "analysis/catalog_v3/fi"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-02T04:10:15",
+  "caller": "agent-aad17468412260677",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json",
+   "analysis/catalog_v3/figs/prep_shat.layout.json",
+   "analysis/catalog_v3/figs/prep_signed.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_arms.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_pair_best.layout.json",
+   "analysis/catalog_v3/figs/prep_sign"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-02T05:49:09",
+  "caller": "agent-a948af96025b9fc7a",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json",
+   "analysis/catalog_v3/figs/prep_shat.layout.json",
+   "analysis/catalog_v3/figs/prep_"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-02T06:52:17",
+  "caller": "agent-a59eb8d117e5a5b91",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json",
+   "analysis/catalog_v3/figs/prep_shat.layout.json",
+   "analysis/catalog_v3/figs/prep_signed.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_arms.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_pair_best.layout.json",
+   "analysis/catalog_v3/figs/prep_sign"
+  ],
+  "edited_by_caller": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json"
+  ]
+ },
+ {
+  "ts": "2026-12-02T06:56:02",
+  "caller": "agent-a59eb8d117e5a5b91",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json",
+   "analysis/catalog_v3/figs/prep_shat.layout.json",
+   "analysis/catalog_v3/figs/prep_signed.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_arms.layout.json",
+   "analysis/catalog_v3/figs/prep"
+  ],
+  "edited_by_caller": [
+   "analysis/catalog_v3/figs/prep",
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json"
+  ]
+ },
+ {
+  "ts": "2026-12-02T11:40:26",
+  "caller": "agent-aa712053af7fbe077",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json",
+   "analysis/catalog_v3/figs/prep_shat.layout.json",
+   "analysis/catalog_v3/figs/prep_signed.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_arms.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_pair_best.layout.json",
+   "analysis/catalog_v3/figs/prep_sign"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-02T11:42:44",
+  "caller": "agent-a040a0ade20156428",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json",
+   "analysis/catalog_v3/figs/prep_shat.layout.json",
+   "analysis/catalog_v3/figs/prep_signed.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_arms.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_pair_best.layout.json",
+   "analysis/catalog_v3/figs/prep_sign"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-02T12:23:21",
+  "caller": "agent-a842237f0d2bc8bdb",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json",
+   "analysis/catalog_v3/figs/prep_shat.layout.json",
+   "analysis/catalog_v3/figs/prep_signed.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_arms.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_pair_best.layout.json",
+   "analysis/catalog_v3/figs/prep_sign"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-02T12:34:59",
+  "caller": "agent-a842237f0d2bc8bdb",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-02T14:23:12",
+  "caller": "agent-a3a5d2152d0fc9d0a",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-02T16:53:36",
+  "caller": "agent-aa4dd1e020c4a4080",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json",
+   "analysis/catalog_v3/figs/prep_shat.layout.json",
+   "analysis/catalog_v3/figs/prep_signed.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_arms.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_pair_best.layout.json",
+   "analysis/catalog_v3/figs/prep_sign"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-02T20:58:13",
+  "caller": "agent-a2ff4ff485293b97d",
+  "dirty": [
+   ".claude/context/fa-canonical-setup.txt",
+   ".claude/context/fa-sweeps-and-hpo.txt",
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json",
+   "analysis/catalog_v3/figs/prep_shat.layout.json",
+   "analysis/catalog_v3/figs/prep_signed.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_arms.layout.json",
+   "analysis/ca"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-02T21:12:28",
+  "caller": "agent-a2176eb3a948a6880",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-02T21:23:05",
+  "caller": "agent-aec609ff4eda0ae87",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-03T00:36:03",
+  "caller": "agent-ad2095010721bc980",
+  "dirty": [
+   "analysis/catalog_v3/figs/prep_hybrid.layout.json",
+   "analysis/catalog_v3/figs/prep_shat.layout.json",
+   "analysis/catalog_v3/figs/prep_signed.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_arms.layout.json",
+   "analysis/catalog_v3/figs/prep_signed_pair_best.layout.json",
+   "analysis/catalog_v3/figs/prep_sign"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-03T12:13:17",
+  "caller": "agent-a8630706966144f78",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-03T12:37:24",
+  "caller": "agent-a466ff9bd1c4b22fe",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/loop_transfer_uudd/transfer_read.py",
+   "analysis/catalog_v3/figs/"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-03T12:41:09",
+  "caller": "agent-a0cb154bc67d7530e",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/loop_transfer_uudd/transfer_read.py",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analy"
+  ],
+  "edited_by_caller": [
+   "analy"
+  ]
+ },
+ {
+  "ts": "2026-12-03T13:00:44",
+  "caller": "agent-a0cb154bc67d7530e",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/divergences/figs/l2_bbbarg.layout.json",
+   "an"
+  ],
+  "edited_by_caller": [
+   "an"
+  ]
+ },
+ {
+  "ts": "2026-12-03T13:12:39",
+  "caller": "agent-a1748a0c9aeb88e64",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/loop_transfer_uudd/data/transfer_sofar.json",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/"
+  ],
+  "edited_by_caller": [
+   "analysis/"
+  ]
+ },
+ {
+  "ts": "2026-12-03T13:35:11",
+  "caller": "agent-ab19cd8231553a2fc",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/loop_transfer_uudd/data/transfer_sofar.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-03T13:35:46",
+  "caller": "agent-ab19cd8231553a2fc",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/loop_transfer_uudd/data/transfer_sofar.json",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-03T13:47:19",
+  "caller": "agent-a7ecc4ab4c15e6de0",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/loop_transfer_uudd/data/transfer_sofar.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-03T14:15:58",
+  "caller": "agent-abd91df3a8f768342",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/loop_transfer_uudd/data/transfer_sofar.json",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-03T14:29:44",
+  "caller": "agent-a3416c6e3176a2657",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-03T15:53:13",
+  "caller": "agent-a9c53267844019ef5",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-03T16:59:21",
+  "caller": "agent-a3179cfe61f2eafad",
+  "dirty": [
+   ".claude/hooks/plan_check.py",
+   ".claude/hooks/stop_conditions.py",
+   "analysis/critical_batch/data/pilot_read.json",
+   "tests/test_dispatch_conditions.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-03T19:20:15",
+  "caller": "agent-a84ce8744e2cd4ff1",
+  "dirty": [
+   ".claude/hooks/plan_check.py",
+   ".claude/hooks/stop_conditions.py",
+   "analysis/critical_batch/data/pilot_read.json",
+   "tests/test_dispatch_conditions.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-03T21:20:25",
+  "caller": "agent-a2babc773664f7081",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-03T22:08:36",
+  "caller": "agent-aa0016f602ceb0f17",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-03T22:51:28",
+  "caller": "agent-a65c5073d915c081b",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-03T23:34:41",
+  "caller": "agent-a7f6ea716bd6debf9",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-03T23:51:23",
+  "caller": "agent-acb05fcf8174ecadc",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tests/conftest.py",
+   "tests/test_plan_ledger_sync.py",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T00:13:36",
+  "caller": "agent-ac683db5c57b41d2c",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tests/conftest.py",
+   "tests/test_plan_ledger_sync.py",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T00:13:50",
+  "caller": "agent-ac683db5c57b41d2c",
+  "dirty": [
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/divergences/figs/l2_bbbarg.layout.json",
+   "analysis/divergences/figs/l2_gamma_response_extended.layout.jso"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T00:32:08",
+  "caller": "agent-a1e694dfc6b8df9c3",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tests/conftest.py",
+   "tests/test_plan_ledger_sync.py",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T02:59:15",
+  "caller": "agent-a052f8ccecf951a28",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tests/conftest.py",
+   "tests/test_plan_ledger_sync.py",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.l"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T06:28:11",
+  "caller": "agent-ab88f0167d0a4fa4c",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tests/conftest.py",
+   "tests/test_plan_ledger_sync.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T07:55:14",
+  "caller": "agent-a4abf5a14138b59cb",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/loop_transfer_uudd/data/train_curves_cells.json",
+   "analysis/loop_transfer_uudd/data/transfer_sofar.json",
+   "analysis/loop_transfer_uudd/train_curves.py",
+   "tests/conftest.py",
+   "tests/test_plan_ledger_sync.py",
+   "analysis/catalog_v3/figs/",
+   "analysis"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T11:25:11",
+  "caller": "agent-a7fc27669aad24925",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tests/conftest.py",
+   "tests/test_plan_ledger_sync.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T12:12:54",
+  "caller": "agent-a1b6af4bfdf30dc59",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tests/conftest.py",
+   "tests/test_plan_ledger_sync.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T12:40:34",
+  "caller": "agent-a1b6af4bfdf30dc59",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tests/conftest.py",
+   "tests/test_plan_ledger_sync.py",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T13:53:10",
+  "caller": "agent-ac76f1bf2c08b9b3e",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tests/conftest.py",
+   "tests/test_plan_ledger_sync.py",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T13:54:09",
+  "caller": "agent-a31bf907b176f3d9e",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tests/conftest.py",
+   "tests/test_plan_ledger_sync.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T14:29:16",
+  "caller": "agent-a1b87b82d0363a00c",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tests/conftest.py",
+   "tests/test_plan_ledger_sync.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T14:40:12",
+  "caller": "agent-a1b87b82d0363a00c",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/loop_transfer_uudd/pool_coverage.py",
+   "datagen.py",
+   "mg5_pipeline_final.py",
+   "recipes/ltu_uuddg_pools.yaml",
+   "recipes/ltu_uuddg_pools_probe.yaml",
+   "scripts/job_ltu_qcd_pools.sh",
+   "scripts/job_vob_born.sh",
+   "tests/conftest.py",
+   "tests/test_pla"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T14:42:40",
+  "caller": "agent-a1a49daa4f5823a77",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tests/conftest.py",
+   "tests/test_plan_ledger_sync.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T15:28:52",
+  "caller": "agent-a7046dc694d7a47d4",
+  "dirty": [
+   ".claude/hooks/send_check.py",
+   "analysis/critical_batch/data/pilot_read.json",
+   "datagen.py",
+   "mg5_pipeline_final.py",
+   "tests/test_send_check_objective.py",
+   "tools/nlo_virtual_pipeline.py",
+   ".claude/hooks/.figure_refused.json",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilo"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T15:30:53",
+  "caller": "agent-aa35d6673fbea39b6",
+  "dirty": [
+   ".claude/hooks/send_check.py",
+   "analysis/critical_batch/data/pilot_read.json",
+   "tests/test_send_check_objective.py",
+   ".claude/hooks/.figure_refused.json",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T15:56:46",
+  "caller": "agent-a18609cd05e5f5890",
+  "dirty": [
+   ".claude/hooks/send_check.py",
+   "analysis/critical_batch/data/pilot_read.json",
+   "mg5_pipeline_final.py",
+   "plot_style.py",
+   "tests/test_send_check_replay.py",
+   ".claude/hooks/.figure_refused.json",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T17:10:21",
+  "caller": "agent-a955bff37a4d9dd32",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "sweep/drive.py",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/divergences/figs/l2_bbbarg"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T17:22:13",
+  "caller": "agent-a284ed76737e0f1b9",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T17:25:39",
+  "caller": "agent-a284ed76737e0f1b9",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/divergences/figs/l2_bbbarg.layout.json",
+   "an"
+  ],
+  "edited_by_caller": [
+   "an",
+   "analysis/critical_batch/data/pilot_read.json"
+  ]
+ },
+ {
+  "ts": "2026-12-04T17:58:28",
+  "caller": "agent-a5ca8f3ed766c104f",
+  "dirty": [
+   ".claude/hooks/send_check.py",
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_A.json",
+   "analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_tt_virt_finite_bulk_beta.spec.json",
+   "analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_tt_virt_fin"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T18:24:19",
+  "caller": "agent-a5ca8f3ed766c104f",
+  "dirty": [
+   ".claude/hooks/send_check.py",
+   "analysis/critical_batch/data/pilot_read.json",
+   "tests/data/send_check_replay.json",
+   "tests/test_send_check_replay.py"
+  ],
+  "edited_by_caller": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ]
+ },
+ {
+  "ts": "2026-12-04T18:29:58",
+  "caller": "agent-a2acacfc5960e1649",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/divergences/figs/l2_bbbarg.layout.json",
+   "an"
+  ],
+  "edited_by_caller": [
+   "an"
+  ]
+ },
+ {
+  "ts": "2026-12-04T19:35:38",
+  "caller": "agent-a081b057f1d0c58d8",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/loop_r/data/limits.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-04T20:04:43",
+  "caller": "agent-a405b7f42d813b1ec",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-05T00:00:10",
+  "caller": "agent-a38bbb23aeebc3455",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "analysis/loop_transfer_uudd/train_curves.py",
+   "tools/kit_forbidden.py",
+   "tools/plot.py",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/fig"
+  ],
+  "edited_by_caller": [
+   "tools/kit_forbidden.py"
+  ]
+ },
+ {
+  "ts": "2026-12-05T00:29:02",
+  "caller": "agent-af7b2292c131df24a",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tools/kit_forbidden.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-05T00:52:55",
+  "caller": "agent-acfdacb8e86607a83",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tools/kit_forbidden.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-05T01:05:29",
+  "caller": "agent-a0e749b7fd9108efa",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "sweep/gen_transfer_pilot.py",
+   "tools/kit_forbidden.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-05T01:16:11",
+  "caller": "agent-ab3cb1e84b3d2db0f",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tools/kit_forbidden.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-05T01:24:19",
+  "caller": "agent-ac53d2bd96b8f2fd2",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tools/kit_forbidden.py",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/figs/pilot_pre3.layout.json",
+   "analysis/critical_batch/figs/pilot_zng.layout.json",
+   "analysis/divergences/figs/l2_bbbar"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-05T01:42:33",
+  "caller": "agent-a83c66806451f75de",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tools/kit_forbidden.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-05T04:24:58",
+  "caller": "agent-a48efb3c85d355e89",
+  "dirty": [
+   "tools/kit_forbidden.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-05T04:45:28",
+  "caller": "agent-a299008e39f22169b",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tools/kit_forbidden.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-05T07:42:10",
+  "caller": "agent-abfdceb8e7201e594",
+  "dirty": [
+   "analysis/critical_batch/data/pilot_read.json",
+   "tools/kit_forbidden.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-05T11:09:46",
+  "caller": "agent-aefe520c0e0fbd3b0",
+  "dirty": [
+   ".claude/context/fa-canonical-setup.txt",
+   ".claude/context/fa-performance.txt",
+   ".claude/context/fa-sites-and-paths.txt",
+   "analysis/critical_batch/data/pilot_read.json",
+   "tools/kit_forbidden.py",
+   "analysis/catalog_v3/figs/",
+   "analysis/critical_batch/figs/pilot_pre.layout.json",
+   "analysis/critical_batch/"
+  ],
+  "edited_by_caller": [
+   ".claude/context/fa-canonical-setup.txt",
+   ".claude/context/fa-performance.txt",
+   ".claude/context/fa-sites-and-paths.txt"
+  ]
+ },
+ {
+  "ts": "2026-12-05T11:25:14",
+  "caller": "agent-ad68eeafc6d32a159",
+  "dirty": [
+   ".claude/hooks/submit_guard.py",
+   "analysis/critical_batch/data/pilot_read.json",
+   "tests/test_hooks_real.py",
+   "tools/kit_forbidden.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-05T11:46:12",
+  "caller": "agent-a12a50407544c62eb",
+  "dirty": [
+   "analysis/loop_r/data/matched_step2.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-05T12:30:17",
+  "caller": "agent-a0ece81aacf5d90c6",
+  "dirty": [
+   "analysis/loop_r/figs/m2_step12_shat10_vb.spec.json",
+   "analysis/loop_r/matched.py",
+   "analysis/loop_r/matched_runs.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-05T15:29:48",
+  "caller": "agent-a54366d6adec147ec",
+  "dirty": [
+   "analysis/loop_r/data/curve_specs/kcorr_lnvb_lnksw.json",
+   "analysis/loop_r/kcorr.py",
+   "tools/plot.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-05T16:11:19",
+  "caller": "agent-afedac6cf12512c3f",
+  "dirty": [
+   "analysis/loop_r/kcorr.py",
+   "tools/plot.py"
+  ],
+  "edited_by_caller": [
+   "tools/plot.py"
+  ]
+ },
+ {
+  "ts": "2026-12-06T03:59:52",
+  "caller": "agent-aeecda609115cfb00",
+  "dirty": [
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/settings.json",
+   "tests/test_brief_guard_words.py",
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/settings.json",
+   "tests/test_brief_guard_words.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-06T04:26:53",
+  "caller": "agent-a90344f5660c0e455",
+  "dirty": [
+   ".claude/context/fa-hooks.txt",
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/hooks/plan_check.py",
+   ".claude/hooks/send_check.py",
+   ".claude/hooks/stop_conditions.py",
+   ".claude/settings.json",
+   "analysis/kit_twoloop/scratch_read.py",
+   "tests/test_brief_guard_words.py",
+   "tests/test_guard"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-06T04:26:54",
+  "caller": "agent-a90344f5660c0e455",
+  "dirty": [
+   ".claude/context/fa-hooks.txt",
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/hooks/plan_check.py",
+   ".claude/hooks/send_check.py",
+   ".claude/hooks/stop_conditions.py",
+   ".claude/settings.json",
+   "analysis/kit_twoloop/scratch_read.py",
+   "tests/test_brief_guard_words.py",
+   "tests/test_guard"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-06T13:45:36",
+  "caller": "agent-a03d2d4a1905ec9bc",
+  "dirty": [
+   ".claude/context/fa-hooks.txt",
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/hooks/plan_check.py",
+   ".claude/hooks/send_check.py",
+   ".claude/hooks/stop_conditions.py",
+   ".claude/settings.json",
+   "tests/test_brief_guard_words.py",
+   "tests/test_guardrails_d857.py"
+  ],
+  "edited_by_caller": [
+   ".claude/hooks/send_check.py"
+  ]
+ },
+ {
+  "ts": "2026-12-06T21:13:03",
+  "caller": "agent-a1d0583396b9f2b00",
+  "dirty": [
+   ".claude/context/fa-hooks.txt",
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/hooks/plan_check.py",
+   ".claude/hooks/send_check.py",
+   ".claude/hooks/stop_conditions.py",
+   ".claude/settings.json",
+   "tests/test_brief_guard_words.py",
+   "tests/test_guardrails_d857.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-07T13:32:57",
+  "caller": "agent-abd0a14eeb982f535",
+  "dirty": [
+   ".claude/context/fa-hooks.txt",
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/hooks/plan_check.py",
+   ".claude/hooks/stop_conditions.py",
+   ".claude/settings.json",
+   "analysis/kit_benchmark/data/mc_ycut/kit_mc_ycut1e-2.json",
+   "analysis/kit_benchmark/data/mc_y"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-07T14:07:41",
+  "caller": "agent-a044837bfd53fa5ed",
+  "dirty": [
+   ".claude/context/fa-hooks.txt",
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/hooks/plan_check.py",
+   ".claude/hooks/stop_conditions.py",
+   ".claude/settings.json",
+   "analysis/kit_benchmark/data/mc_ycut/kit_mc_ycut1e-2.json",
+   "analysis/kit_benchmark/data/mc_ycut/kit_mc_ycut1e-3.json",
+   "anal"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-07T16:49:34",
+  "caller": "agent-a8892d4fb66efc303",
+  "dirty": [
+   ".claude/context/fa-hooks.txt",
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/hooks/plan_check.py",
+   ".claude/settings.json",
+   "analysis/kit_benchmark/data/mc_ycut/kit_mc_ycut1e-2.json",
+   "analysis/kit_benchmark/data/mc_ycut/kit_mc_ycut1e-3.json",
+   "analysis/kit_benchmark/data/mc_ycut/kit_mc"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-07T18:41:44",
+  "caller": "agent-ab6e7a74c5ca4ff11",
+  "dirty": [
+   ".claude/context/fa-hooks.txt",
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/hooks/plan_check.py",
+   ".claude/settings.json",
+   "analysis/kit_benchmark/data/mc_ycut/kit_mc_ycut1e-2.json",
+   "analysis/kit_benchmark/data/mc_ycut/kit_mc_ycut1e-3.json",
+   "analysis/kit_benchmark/data/mc_ycut/kit_mc_ycut1e-4.js"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-07T18:56:18",
+  "caller": "agent-ab6e7a74c5ca4ff11",
+  "dirty": [
+   ".claude/context/fa-hooks.txt",
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/hooks/plan_check.py",
+   ".claude/settings.json",
+   "analysis/kit_benchmark/data/mc_ycut/kit_mc_ycut1e-2.json",
+   "analysis/kit_benchmark/data/mc_ycut/kit_mc_ycut1e-3.json",
+   "analysis/kit_benchmark/data/mc_ycut/kit_mc"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-08T10:12:59",
+  "caller": "agent-a32e28ee550616733",
+  "dirty": [
+   ".claude/context/fa-hooks.txt",
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/hooks/plan_check.py",
+   ".claude/settings.json",
+   "analysis/kit_benchmark/data/mc_ycut/kit_mc_ycut1e-2.json",
+   "analysis/kit_benchmark/data/mc_ycut/kit_mc_ycut1e-3.json",
+   "analysis/kit_benchmark/data/mc_ycut/kit_mc"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-08T14:36:36",
+  "caller": "agent-a3d10fbba62b49c82",
+  "dirty": [
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/hooks/plan_check.py",
+   ".claude/settings.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-08T14:55:04",
+  "caller": "agent-a3d10fbba62b49c82",
+  "dirty": [
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/hooks/plan_check.py",
+   ".claude/settings.json",
+   "analysis/kit_twoloop/checks.py",
+   "loop_factor.py",
+   "tests/test_kit_twoloop_u2.py",
+   "twoloop_constants.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-08T15:59:05",
+  "caller": "agent-a45ae6c5977750488",
+  "dirty": [
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/hooks/plan_check.py",
+   ".claude/settings.json",
+   "analysis/kit_twoloop/checks.py",
+   "loop_factor.py",
+   "tests/test_kit_twoloop_u2.py",
+   "tools/kit_forbidden.py",
+   "twoloop_constants.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-08T16:24:50",
+  "caller": "agent-ac28d440b3ee0a751",
+  "dirty": [
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/hooks/plan_check.py",
+   ".claude/settings.json",
+   "analysis/kit_twoloop/checks.py",
+   "experiment.py",
+   "loop_factor.py",
+   "recipes/ho2_TL.yaml",
+   "recipes/ho2_TLL_gghh.yaml",
+   "recipes/ho2_TLL_ggtt.yaml",
+   "recipes/ho2_TLL_qqtt.yaml"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-08T22:34:21",
+  "caller": "agent-a50a14ba63e77b586",
+  "dirty": [
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/settings.json",
+   "analysis/kit_twoloop/checks.py",
+   "analysis/kit_twoloop/seed_read.py",
+   "analysis/kit_twoloop/u2_read.py",
+   "loop_factor.py",
+   "twoloop_constants.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-09T12:37:54",
+  "caller": "agent-a3484fd6d5b52334e",
+  "dirty": [
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/settings.json",
+   "analysis/kit_twoloop/checks.py",
+   "analysis/kit_twoloop/scratch_read.py",
+   "analysis/kit_twoloop/seed_read.py",
+   "analysis/kit_twoloop/u2_read.py",
+   "loop_factor.py",
+   "tests/test_kit_twoloop_u2.py",
+   "tests/test_plan_pretrain_seed.py"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-09T17:36:19",
+  "caller": "agent-a2903f70df286eced",
+  "dirty": [
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/settings.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-10T09:07:49",
+  "caller": "agent-aa90aaa124bbc237f",
+  "dirty": [
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/settings.json"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-10T09:34:12",
+  "caller": "71602535-0955-42ad-a58f-23dc320798dc",
+  "dirty": [
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/settings.json"
+  ],
+  "edited_by_caller": [
+   ".claude/context/fa-sites-and-paths.txt",
+   ".claude/settings.json"
+  ]
+ },
+ {
+  "ts": "2026-12-13T16:02:04",
+  "caller": "agent-a299f1cf4cd1d6179",
+  "dirty": [
+   ".claude/hooks/plan_check.py",
+   ".claude/hooks/stop_conditions.py",
+   ".claude/settings.json",
+   "analysis/loop_transfer_uudd/data/uuddg_specs/uuddg_srchhard_curve.json",
+   "analysis/loop_transfer_uudd/data/uuddg_specs/uuddg_srchhard_delta_d5.json",
+   "analysis/loop_transfer_uudd/data/uuddg_specs/uuddg_"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-13T17:11:47",
+  "caller": "agent-a6ab835fd58c4e2b6",
+  "dirty": [
+   ".claude/settings.json",
+   "analysis/loop_transfer_uudd/data/uuddg_specs/uuddg_srchhard_curve.json",
+   "analysis/loop_transfer_uudd/data/uuddg_specs/uuddg_srchhard_delta_d5.json",
+   "analysis/loop_transfer_uudd/data/uuddg_specs/uuddg_srchhard_kin_dR_g_d5.json",
+   "analysis/loop_transfer_uudd/data/uuddg_specs/uuddg_s"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-13T17:14:50",
+  "caller": "agent-a6ab835fd58c4e2b6",
+  "dirty": [
+   "tests/test_kit_forbidden.py",
+   "tools/kit_forbidden.py",
+   "tests/test_stop_unread_runs.py",
+   "python3",
+   "python3"
+  ],
+  "edited_by_caller": []
+ },
+ {
+  "ts": "2026-12-13T17:34:10",
+  "caller": "agent-ab6ed79b16aa4b5f9",
+  "dirty": [
+   "analysis/catalog_case/data/catcase_dist.json",
+   "analysis/catalog_case/data/interp_read.json",
+   "docs/results.tex",
+   "tools/cc_move_select.py",
+   "tests/test_cc_move_select.py"
+  ],
+  "edited_by_caller": []
+ }
+]

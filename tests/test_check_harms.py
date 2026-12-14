@@ -97,3 +97,49 @@ def test_review_lock_fix_verdict_holder_keeps_lock():
             assert call(m, "a3bd19408", "begin") == 2, quiet      # 2026-12-04T20:05..20:21: holder 107-124 min quiet
         open(os.path.join(st, "repo-reviewer.agent"), "w").write("af6866df8\n")
         assert m.agent({"tool_name": "Agent", "tool_input": {"subagent_type": "repo-reviewer"}}) == 2
+
+
+# --- site sync refuses a checkout with uncommitted job code (~/.local/bin/site cmd_sync: "deploy before submitting, so
+# the job runs the code you think it runs") ------------------------------------------------------------------------
+
+def _site(path=None):
+    import importlib.machinery, importlib.util
+    ld = importlib.machinery.SourceFileLoader("site_tool", path or os.environ.get("SITE_TOOL") or
+                                              os.path.expanduser("~/.local/bin/site"))
+    m = importlib.util.module_from_spec(importlib.util.spec_from_loader("site_tool", ld))
+    ld.exec_module(m)
+    return m
+
+
+def test_sync_refuses_own_uncommitted_code(tmp_path, monkeypatch, capsys):
+    """The harm: an agent edits job code, does not commit, syncs and submits; the job runs the committed code, not its
+    edit. Recorded (tests/fixtures/check_misfires/sync_dirty.json): among the refusals of 2026-11-26..12-13 whose dirty
+    files the refused agent had itself edited are mg5_pipeline_final.py + tools/nlo_virtual_pipeline.py (11-28),
+    submit_guard.py, tools/kit_forbidden.py, analysis/ft_edge/readout.py. Shipping the committed branch with a note
+    (67492b8d6) lets that job go out on the old code, and check_not_stale cannot see it (the site equals committed
+    trunk), so the refusal stays; --allow-dirty is the route for another agent's files."""
+    import argparse, pytest
+    g = lambda *a: subprocess.run(["git", "-C", str(tmp_path)] + list(a), check=True, capture_output=True)
+    g("init", "-q")
+    (tmp_path / "mg5_pipeline_final.py").write_text("x=1\n")
+    g("add", ".")
+    g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "i")
+    (tmp_path / "mg5_pipeline_final.py").write_text("x=2\n")          # the edit, uncommitted
+    s = _site()
+    monkeypatch.setattr(s, "project_of", lambda p: {"local": str(tmp_path)})
+    monkeypatch.setattr(s, "site_of", lambda x: {"root": "/r", "ssh": "h"})
+    pushed = []
+
+    def local(cmd, check=True):
+        if "push" in cmd:
+            pushed.append(cmd)
+            raise SystemExit("stop after the push")                    # the site half is not run here
+        return subprocess.run(cmd, capture_output=True, text=True).stdout
+    monkeypatch.setattr(s, "local", local)
+    ns = lambda dirty: argparse.Namespace(site="x", project="FA", branch="master", allow_dirty=dirty, check=False,
+                                          timeout=5)
+    with pytest.raises(SystemExit):
+        s.cmd_sync(ns(False))
+    assert not pushed and "uncommitted changes" in capsys.readouterr().err
+    with pytest.raises(SystemExit, match="stop after the push"):
+        s.cmd_sync(ns(True))                                          # --allow-dirty ships the committed branch
