@@ -106692,6 +106692,16 @@ entries:
       no re-read, no redraw; steps 22/22s/23 stand. raw_pred is float64 on disk (no storage ulp above 1e-4 on any event);
       its rebuild from the float32 model output plus O is the model''s own output precision, which the truth fix does not
       touch.'
+  - at: '2026-12-14T18:31:39+00:00'
+    text: '2026-12-14 (owner a65ea258aa4bbaae5). Step 9 truth read (kterms.py ddg @4e98738c9, data/kterms_ddg.json, 5000 u
+      u~ -> d d~ g test_smix rows with cc_born): corr(V/B, U) 0.956; (q84-q16)/2 of ln|T| V/B 1.062 -> V/B - U 0.347 (y<0.05
+      0.978 -> 0.664; y>=0.05 0.849 -> 0.197); negative share 0.557 -> 0.060; noise proxy med|ln| at eps 0.03: 0.0804 -> 0.0458.
+      Parent-retrain noise of the V/B transfer (ftLoff42 vs ftLoff43, 15 pairs): x +0.027 SE 0.042. Step 10 prerequisites:
+      catalog_v4_train.yaml has 108 one-loop pools (92 nlo, 16 loop-induced); of the 92 nlo, 29 have U != 0 in closed form,
+      28 U = 0, 35 need colour-correlated Borns that no catalog_v4 pool has on CC (0 v4_* cc_born files in CC''s amp_data_cache;
+      entries from loop_factor.colour_matrix over recipes/catalog_v4_loops.yaml pdg_ids); the catalog pretraining (catcase_v4_qn_fullT,
+      1153 pools, 131.9M events) needs data.memmap, and data_mmap.py has no target_over_born / target_loop_subtract path (experiment.py:2337;
+      config/amplitudes.yaml:66 ''in-memory path only'').'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
