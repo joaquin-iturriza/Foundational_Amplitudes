@@ -263,18 +263,23 @@ def draw(o, name):
     common = {f: sorted(set.intersection(*(set(fam[f][a]) for a in arms))) for f in fam}
     order = sorted(fam, key=lambda f: np.median([fam[f]["qn"][p][0] for p in common[f]]))   # best to worst
     recs = [{"arm": a, "group": i, "y": fam[f][a][p][0]} for i, f in enumerate(order) for a in arms for p in common[f]]
-    pdraw({"kind": "box", "out": f"{figs}/{name}_box", "records": recs, "arms": st, "groups": [FAMILIES[f] for f in order],
-           "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.9, "legend_pt": "min"})
+    for tag, grp in ARM_SPLIT.items():   # at most three arms per panel (Joaquin 2026-12-14: "the plots are unreadable")
+        pdraw({"kind": "box", "out": f"{figs}/{name}_box{tag}", "records": [r for r in recs if r["arm"] in grp],
+               "arms": {a: st[a] for a in grp}, "groups": [FAMILIES[f] for f in order],
+               "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.9})
     th, groups, recs = o["thirds"], [], []
     for f in order:
         for j, lab in enumerate(THIRDS):
             groups.append(f"{FAMILIES[f]}, {lab}")
             recs += [{"arm": a, "group": len(groups) - 1, "y": th[p][a][j][0]} for a in arms for p in common[f] if p in th]
-    pdraw({"kind": "box", "out": f"{figs}/{name}_thirds", "records": recs, "arms": st, "groups": groups,
-           "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.6, "legend_pt": "min"})
+    for tag, grp in ARM_SPLIT.items():
+        pdraw({"kind": "box", "out": f"{figs}/{name}_thirds{tag}", "records": [r for r in recs if r["arm"] in grp],
+               "arms": {a: st[a] for a in grp}, "groups": groups,
+               "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.45})
     tp = {"kind": "truepred", "arms": st, "ylabel": NEV, "ratio_label": r"$N_{\rm pred}/N_{\rm true}$",
-          "log_ratio": True, "pow_ticks": True, "fit_top": True, "legend_pt": "min", "h_mult": 2.8, "fit_pad": 0.03,
-          "legend": "upper right"}   # falling spectra: the legend over the tail needs the least headroom; a taller box and
+          "log_ratio": True, "pow_ticks": True, "fit_top": True, "fit_pad": 0.03,
+          "legend": "upper right"}   # the standard plot box and legend font (Joaquin 2026-12-14: a 2.8x tall box with
+    # a 7.5 pt legend was unreadable); with at most three arms and the truth the legend fits   # falling spectra: the legend over the tail needs the least headroom; a taller box and
     # a small pad shrink the legend's share of the y range (fifth cold read 2026-12-14: up to 3 empty decades above the
     # data; two legend columns do not fit the box at the smallest legend font)
     for r in hists(o):
@@ -284,8 +289,9 @@ def draw(o, name):
         fin = sorted(r["pdg"][2:], key=lambda i: abs(i) == 25)   # t tbar before H: one spelling with the family labels
         proc = tex(r["pdg"][:2] + fin)
         nh = fin.count(25)
-        pdraw({"kind": "delta", "out": base % "delta", "records": r["delta"], "arms": st, "process": proc,
-               "legend": "upper left"})
+        for tag, grp in ARM_SPLIT.items():
+            pdraw({"kind": "delta", "out": (base % "delta") + tag, "records": [d for d in r["delta"] if d["arm"] in grp],
+                   "arms": {a: st[a] for a in grp}, "process": proc, "legend": "upper left"})
         for k in dists(r):
             xl = {"shat": r"$\sqrt{\hat s}$ [GeV]",
                   "msys": r"$m_{t\bar t}$ [GeV]" if r["family"] == "tth" else "$m_{" + "H" * nh + "}$ [GeV]"}.get(k) or XLAB[k]
@@ -332,7 +338,7 @@ def overlay(o, st, figs, name):
                          "pred": [v / n for v in d["pred"]]})
         sp = {"kind": "truepred", "arms": arms, "ylabel": r"$N_{\rm ev}/N_{\rm true}^{\rm tot}$",
               "ratio_label": r"$N_{\rm pred}/N_{\rm true}$", "log_ratio": True, "pow_ticks": True, "fit_top": True,
-              "legend_pt": "min", "h_mult": 2.8, "fit_pad": 0.03, "legend": "upper right", "xlabel": xl}
+              "fit_pad": 0.03, "legend": "upper right", "xlabel": xl}
         pdraw({**sp, **ratio_axis(recs), "xscale": "log", "out": f"{figs}/{name}_overlay_tth_{obs}_{a}", "records": recs})
 
 def ratio_summary(o):
