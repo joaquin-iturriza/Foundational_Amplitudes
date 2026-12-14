@@ -1,0 +1,1011 @@
+{
+ "kind": "rows",
+ "out": "/home/joaquin/work/FA/analysis/fg_preproc/figs/pair_fgpre_v4_dan",
+ "records": [
+  {
+   "panel": 0,
+   "row": "$u \\bar u\\to Z Z Z$",
+   "arm": "g",
+   "x": 0.026676416397094727
+  },
+  {
+   "panel": 0,
+   "row": "$u \\bar u\\to Z Z Z$",
+   "arm": "R",
+   "x": 0.02007436752319336
+  },
+  {
+   "panel": 0,
+   "row": "$u \\bar d\\to W^+ W^+ W^-$",
+   "arm": "g",
+   "x": 0.10302934050559998
+  },
+  {
+   "panel": 0,
+   "row": "$u \\bar d\\to W^+ W^+ W^-$",
+   "arm": "R",
+   "x": 0.06670188903808594
+  },
+  {
+   "panel": 0,
+   "row": "$u \\bar d\\to W^+ H H$",
+   "arm": "g",
+   "x": 0.02728271484375
+  },
+  {
+   "panel": 0,
+   "row": "$u \\bar d\\to W^+ H H$",
+   "arm": "R",
+   "x": 0.12394165992736816
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to H \\tau^- \\tau^+$",
+   "arm": "g",
+   "x": 0.028027161955833435
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to H \\tau^- \\tau^+$",
+   "arm": "R",
+   "x": 0.1775064468383789
+  },
+  {
+   "panel": 0,
+   "row": "$u \\bar d\\to H \\tau^+ \\nu_\\tau$",
+   "arm": "g",
+   "x": 0.024641655385494232
+  },
+  {
+   "panel": 0,
+   "row": "$u \\bar d\\to H \\tau^+ \\nu_\\tau$",
+   "arm": "R",
+   "x": 0.19649696350097656
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to H \\nu_e \\bar \\nu_e$",
+   "arm": "g",
+   "x": 0.026200830936431885
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to H \\nu_e \\bar \\nu_e$",
+   "arm": "R",
+   "x": 0.2098560333251953
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to H e^- e^+$",
+   "arm": "g",
+   "x": 0.06682298704981804
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to H e^- e^+$",
+   "arm": "R",
+   "x": 0.21288442611694336
+  },
+  {
+   "panel": 0,
+   "row": "$d \\bar d\\to Z H H$",
+   "arm": "g",
+   "x": 0.0747535228729248
+  },
+  {
+   "panel": 0,
+   "row": "$d \\bar d\\to Z H H$",
+   "arm": "R",
+   "x": 0.22461116313934326
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to e^- e^+$",
+   "arm": "g",
+   "x": 0.1060035228729248
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to e^- e^+$",
+   "arm": "R",
+   "x": 0.26454830169677734
+  },
+  {
+   "panel": 0,
+   "row": "$d \\bar u\\to W^+ W^- W^-$",
+   "arm": "g",
+   "x": 0.5908473134040833
+  },
+  {
+   "panel": 0,
+   "row": "$d \\bar u\\to W^+ W^- W^-$",
+   "arm": "R",
+   "x": 0.27999067306518555
+  },
+  {
+   "panel": 0,
+   "row": "$u \\bar u\\to H \\tau^- \\tau^+$",
+   "arm": "g",
+   "x": 0.014660224318504333
+  },
+  {
+   "panel": 0,
+   "row": "$u \\bar u\\to H \\tau^- \\tau^+$",
+   "arm": "R",
+   "x": 0.29735708236694336
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to \\nu_e \\bar \\nu_e$",
+   "arm": "g",
+   "x": 0.04071509838104248
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to \\nu_e \\bar \\nu_e$",
+   "arm": "R",
+   "x": 0.29765772819519043
+  },
+  {
+   "panel": 0,
+   "row": "$u \\bar u\\to Z H H$",
+   "arm": "g",
+   "x": 0.09862565994262695
+  },
+  {
+   "panel": 0,
+   "row": "$u \\bar u\\to Z H H$",
+   "arm": "R",
+   "x": 0.329120397567749
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to Z \\nu_e \\bar \\nu_e$",
+   "arm": "g",
+   "x": 0.15700390934944153
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to Z \\nu_e \\bar \\nu_e$",
+   "arm": "R",
+   "x": 0.34371519088745117
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to Z e^- e^+$",
+   "arm": "g",
+   "x": 0.1696353554725647
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to Z e^- e^+$",
+   "arm": "R",
+   "x": 0.3864932060241699
+  },
+  {
+   "panel": 0,
+   "row": "$d \\bar u\\to W^- H H$",
+   "arm": "g",
+   "x": 0.3491138219833374
+  },
+  {
+   "panel": 0,
+   "row": "$d \\bar u\\to W^- H H$",
+   "arm": "R",
+   "x": 0.3886849880218506
+  },
+  {
+   "panel": 0,
+   "row": "$c \\bar s\\to W^+ H H$",
+   "arm": "g",
+   "x": 0.07242989540100098
+  },
+  {
+   "panel": 0,
+   "row": "$c \\bar s\\to W^+ H H$",
+   "arm": "R",
+   "x": 0.396620512008667
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to \\gamma e^- e^+$",
+   "arm": "g",
+   "x": 0.27543938159942627
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to \\gamma e^- e^+$",
+   "arm": "R",
+   "x": 0.49634552001953125
+  },
+  {
+   "panel": 0,
+   "row": "$c \\bar c\\to Z Z Z$",
+   "arm": "g",
+   "x": 0.2132706642150879
+  },
+  {
+   "panel": 0,
+   "row": "$c \\bar c\\to Z Z Z$",
+   "arm": "R",
+   "x": 0.5335605144500732
+  },
+  {
+   "panel": 0,
+   "row": "$c \\bar s\\to H \\tau^+ \\nu_\\tau$",
+   "arm": "g",
+   "x": 0.05553746223449707
+  },
+  {
+   "panel": 0,
+   "row": "$c \\bar s\\to H \\tau^+ \\nu_\\tau$",
+   "arm": "R",
+   "x": 0.5986161231994629
+  },
+  {
+   "panel": 0,
+   "row": "$d \\bar d\\to Z Z Z$",
+   "arm": "g",
+   "x": 0.21548748016357422
+  },
+  {
+   "panel": 0,
+   "row": "$d \\bar d\\to Z Z Z$",
+   "arm": "R",
+   "x": 0.6235702037811279
+  },
+  {
+   "panel": 0,
+   "row": "$d \\bar d\\to H \\tau^- \\tau^+$",
+   "arm": "g",
+   "x": 0.04850863665342331
+  },
+  {
+   "panel": 0,
+   "row": "$d \\bar d\\to H \\tau^- \\tau^+$",
+   "arm": "R",
+   "x": 0.6260788440704346
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to W^- e^+ \\nu_e$",
+   "arm": "g",
+   "x": 0.24037528038024902
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to W^- e^+ \\nu_e$",
+   "arm": "R",
+   "x": 0.7069802284240723
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar c\\to W^- H H$",
+   "arm": "g",
+   "x": 0.18650829792022705
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar c\\to W^- H H$",
+   "arm": "R",
+   "x": 0.7125766277313232
+  },
+  {
+   "panel": 0,
+   "row": "$c \\bar c\\to H \\tau^- \\tau^+$",
+   "arm": "g",
+   "x": 0.09240393433719873
+  },
+  {
+   "panel": 0,
+   "row": "$c \\bar c\\to H \\tau^- \\tau^+$",
+   "arm": "R",
+   "x": 0.7170817852020264
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to Z H H$",
+   "arm": "g",
+   "x": 0.1184011697769165
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to Z H H$",
+   "arm": "R",
+   "x": 0.7230097055435181
+  },
+  {
+   "panel": 0,
+   "row": "$d \\bar u\\to H \\tau^- \\bar \\nu_\\tau$",
+   "arm": "g",
+   "x": 0.36844855546951294
+  },
+  {
+   "panel": 0,
+   "row": "$d \\bar u\\to H \\tau^- \\bar \\nu_\\tau$",
+   "arm": "R",
+   "x": 0.7445812225341797
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar c\\to W^+ W^- W^-$",
+   "arm": "g",
+   "x": 0.48995304107666016
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar c\\to W^+ W^- W^-$",
+   "arm": "R",
+   "x": 0.7487125396728516
+  },
+  {
+   "panel": 0,
+   "row": "$c \\bar s\\to W^+ W^+ W^-$",
+   "arm": "g",
+   "x": 0.613306999206543
+  },
+  {
+   "panel": 0,
+   "row": "$c \\bar s\\to W^+ W^+ W^-$",
+   "arm": "R",
+   "x": 0.7655582427978516
+  },
+  {
+   "panel": 0,
+   "row": "$c \\bar c\\to Z H H$",
+   "arm": "g",
+   "x": 0.09594428539276123
+  },
+  {
+   "panel": 0,
+   "row": "$c \\bar c\\to Z H H$",
+   "arm": "R",
+   "x": 0.7923910617828369
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to Z Z Z$",
+   "arm": "g",
+   "x": 0.09504103660583496
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to Z Z Z$",
+   "arm": "R",
+   "x": 0.8933901786804199
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar c\\to H \\tau^- \\bar \\nu_\\tau$",
+   "arm": "g",
+   "x": 0.24895650148391724
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar c\\to H \\tau^- \\bar \\nu_\\tau$",
+   "arm": "R",
+   "x": 1.568563461303711
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to \\gamma \\nu_e \\bar \\nu_e$",
+   "arm": "g",
+   "x": 0.11203300952911377
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to \\gamma \\nu_e \\bar \\nu_e$",
+   "arm": "R",
+   "x": 1.636655330657959
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to W^+ e^- \\bar \\nu_e$",
+   "arm": "g",
+   "x": 0.48226264119148254
+  },
+  {
+   "panel": 0,
+   "row": "$s \\bar s\\to W^+ e^- \\bar \\nu_e$",
+   "arm": "R",
+   "x": 8.414520502090454
+  },
+  {
+   "panel": 1,
+   "row": "$d s\\to d s H$",
+   "arm": "g",
+   "x": 0.025067806243896484
+  },
+  {
+   "panel": 1,
+   "row": "$d s\\to d s H$",
+   "arm": "R",
+   "x": 0.2207014560699463
+  },
+  {
+   "panel": 1,
+   "row": "$c \\bar u\\to c \\bar u H$",
+   "arm": "g",
+   "x": 0.26595812663435936
+  },
+  {
+   "panel": 1,
+   "row": "$c \\bar u\\to c \\bar u H$",
+   "arm": "R",
+   "x": 0.27628976106643677
+  },
+  {
+   "panel": 1,
+   "row": "$d s\\to d s$",
+   "arm": "g",
+   "x": 0.30986231565475464
+  },
+  {
+   "panel": 1,
+   "row": "$d s\\to d s$",
+   "arm": "R",
+   "x": 0.6276523619890213
+  },
+  {
+   "panel": 1,
+   "row": "$c \\bar u\\to c \\bar u$",
+   "arm": "g",
+   "x": 1.3734003528952599
+  },
+  {
+   "panel": 1,
+   "row": "$c \\bar u\\to c \\bar u$",
+   "arm": "R",
+   "x": 0.9273133426904678
+  },
+  {
+   "panel": 1,
+   "row": "$s \\bar s\\to d \\bar d \\gamma$",
+   "arm": "g",
+   "x": 0.948102205991745
+  },
+  {
+   "panel": 1,
+   "row": "$s \\bar s\\to d \\bar d \\gamma$",
+   "arm": "R",
+   "x": 0.9887788593769073
+  },
+  {
+   "panel": 1,
+   "row": "$s \\bar s\\to d \\bar d H$",
+   "arm": "g",
+   "x": 0.11155527830123901
+  },
+  {
+   "panel": 1,
+   "row": "$s \\bar s\\to d \\bar d H$",
+   "arm": "R",
+   "x": 1.089501142501831
+  },
+  {
+   "panel": 1,
+   "row": "$s \\bar s\\to d \\bar u W^+$",
+   "arm": "g",
+   "x": 0.7193692028522491
+  },
+  {
+   "panel": 1,
+   "row": "$s \\bar s\\to d \\bar u W^+$",
+   "arm": "R",
+   "x": 1.172731265425682
+  },
+  {
+   "panel": 1,
+   "row": "$d s\\to d s \\gamma$",
+   "arm": "g",
+   "x": 0.8859001398086548
+  },
+  {
+   "panel": 1,
+   "row": "$d s\\to d s \\gamma$",
+   "arm": "R",
+   "x": 1.3126211166381836
+  },
+  {
+   "panel": 1,
+   "row": "$\\bar s \\bar s\\to \\bar s \\bar s H$",
+   "arm": "g",
+   "x": 1.305404782295227
+  },
+  {
+   "panel": 1,
+   "row": "$\\bar s \\bar s\\to \\bar s \\bar s H$",
+   "arm": "R",
+   "x": 1.3762420187704265
+  },
+  {
+   "panel": 1,
+   "row": "$s \\bar s\\to d \\bar d$",
+   "arm": "g",
+   "x": 1.789491306990385
+  },
+  {
+   "panel": 1,
+   "row": "$s \\bar s\\to d \\bar d$",
+   "arm": "R",
+   "x": 1.529151476919651
+  },
+  {
+   "panel": 1,
+   "row": "$\\bar s \\bar s\\to \\bar s \\bar s \\gamma$",
+   "arm": "g",
+   "x": 1.020946741104126
+  },
+  {
+   "panel": 1,
+   "row": "$\\bar s \\bar s\\to \\bar s \\bar s \\gamma$",
+   "arm": "R",
+   "x": 1.5867294073104858
+  },
+  {
+   "panel": 1,
+   "row": "$s \\bar s\\to d \\bar d Z$",
+   "arm": "g",
+   "x": 3.344556212425232
+  },
+  {
+   "panel": 1,
+   "row": "$s \\bar s\\to d \\bar d Z$",
+   "arm": "R",
+   "x": 1.7555176466703415
+  },
+  {
+   "panel": 1,
+   "row": "$\\bar s \\bar s\\to \\bar s \\bar s$",
+   "arm": "g",
+   "x": 0.8420782685279846
+  },
+  {
+   "panel": 1,
+   "row": "$\\bar s \\bar s\\to \\bar s \\bar s$",
+   "arm": "R",
+   "x": 2.076907157897949
+  },
+  {
+   "panel": 1,
+   "row": "$d s\\to d s Z$",
+   "arm": "g",
+   "x": 3.2768970131874084
+  },
+  {
+   "panel": 1,
+   "row": "$d s\\to d s Z$",
+   "arm": "R",
+   "x": 2.1719465255737305
+  },
+  {
+   "panel": 1,
+   "row": "$c \\bar u\\to c \\bar u Z$",
+   "arm": "g",
+   "x": 3.2197771072387695
+  },
+  {
+   "panel": 1,
+   "row": "$c \\bar u\\to c \\bar u Z$",
+   "arm": "R",
+   "x": 2.3133336566388607
+  },
+  {
+   "panel": 1,
+   "row": "$s \\bar s\\to u \\bar d W^-$",
+   "arm": "g",
+   "x": 0.6027789115905762
+  },
+  {
+   "panel": 1,
+   "row": "$s \\bar s\\to u \\bar d W^-$",
+   "arm": "R",
+   "x": 2.4491479098796844
+  },
+  {
+   "panel": 1,
+   "row": "$c \\bar u\\to c \\bar u \\gamma$",
+   "arm": "g",
+   "x": 0.7945111393928528
+  },
+  {
+   "panel": 1,
+   "row": "$c \\bar u\\to c \\bar u \\gamma$",
+   "arm": "R",
+   "x": 3.216692693531513
+  },
+  {
+   "panel": 1,
+   "row": "$\\bar s \\bar s\\to \\bar s \\bar s Z$",
+   "arm": "g",
+   "x": 3.596565067768097
+  },
+  {
+   "panel": 1,
+   "row": "$\\bar s \\bar s\\to \\bar s \\bar s Z$",
+   "arm": "R",
+   "x": 3.254238337278366
+  },
+  {
+   "panel": 2,
+   "row": "$g g\\to c \\bar s W^-$",
+   "arm": "g",
+   "x": 0.048899102956056595
+  },
+  {
+   "panel": 2,
+   "row": "$g g\\to c \\bar s W^-$",
+   "arm": "R",
+   "x": 0.05811980366706848
+  },
+  {
+   "panel": 2,
+   "row": "$g g\\to t \\bar t Z$",
+   "arm": "g",
+   "x": 0.17342501878738403
+  },
+  {
+   "panel": 2,
+   "row": "$g g\\to t \\bar t Z$",
+   "arm": "R",
+   "x": 0.11689320206642151
+  },
+  {
+   "panel": 2,
+   "row": "$g g\\to u \\bar d W^-$",
+   "arm": "g",
+   "x": 0.2072385847568512
+  },
+  {
+   "panel": 2,
+   "row": "$g g\\to u \\bar d W^-$",
+   "arm": "R",
+   "x": 0.14580589067190886
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to g s \\gamma$",
+   "arm": "g",
+   "x": 0.11223959922790527
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to g s \\gamma$",
+   "arm": "R",
+   "x": 0.15449035167694092
+  },
+  {
+   "panel": 2,
+   "row": "$s \\bar s\\to g \\nu_e \\bar \\nu_e$",
+   "arm": "g",
+   "x": 0.05107301473617554
+  },
+  {
+   "panel": 2,
+   "row": "$s \\bar s\\to g \\nu_e \\bar \\nu_e$",
+   "arm": "R",
+   "x": 0.19869565963745117
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s Z H$",
+   "arm": "g",
+   "x": 0.13106471300125122
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s Z H$",
+   "arm": "R",
+   "x": 0.2472859025001526
+  },
+  {
+   "panel": 2,
+   "row": "$g g\\to d \\bar u W^+$",
+   "arm": "g",
+   "x": 0.13305955193936825
+  },
+  {
+   "panel": 2,
+   "row": "$g g\\to d \\bar u W^+$",
+   "arm": "R",
+   "x": 0.3013344407081604
+  },
+  {
+   "panel": 2,
+   "row": "$s \\bar s\\to g e^- e^+$",
+   "arm": "g",
+   "x": 0.11328992247581482
+  },
+  {
+   "panel": 2,
+   "row": "$s \\bar s\\to g e^- e^+$",
+   "arm": "R",
+   "x": 0.31394076347351074
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to g g s$",
+   "arm": "g",
+   "x": 0.8103091716766357
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to g g s$",
+   "arm": "R",
+   "x": 0.3211672306060791
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s \\gamma Z$",
+   "arm": "g",
+   "x": 0.8659579753875732
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s \\gamma Z$",
+   "arm": "R",
+   "x": 0.34575915336608887
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to g s Z$",
+   "arm": "g",
+   "x": 0.16418594121932983
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to g s Z$",
+   "arm": "R",
+   "x": 0.34786323085427284
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s \\tau^- \\tau^+$",
+   "arm": "g",
+   "x": 0.17023688554763794
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s \\tau^- \\tau^+$",
+   "arm": "R",
+   "x": 0.35040283203125
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s \\gamma$",
+   "arm": "g",
+   "x": 0.035918474197387695
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s \\gamma$",
+   "arm": "R",
+   "x": 0.35238975286483765
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s \\gamma \\gamma$",
+   "arm": "g",
+   "x": 0.6342638731002808
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s \\gamma \\gamma$",
+   "arm": "R",
+   "x": 0.3814467191696167
+  },
+  {
+   "panel": 2,
+   "row": "$g g\\to s \\bar c W^+$",
+   "arm": "g",
+   "x": 0.27517539262771606
+  },
+  {
+   "panel": 2,
+   "row": "$g g\\to s \\bar c W^+$",
+   "arm": "R",
+   "x": 0.3843059539794922
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s Z Z$",
+   "arm": "g",
+   "x": 1.0665141344070435
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s Z Z$",
+   "arm": "R",
+   "x": 0.38851356506347656
+  },
+  {
+   "panel": 2,
+   "row": "$g g\\to g t \\bar t$",
+   "arm": "g",
+   "x": 1.7597669661045074
+  },
+  {
+   "panel": 2,
+   "row": "$g g\\to g t \\bar t$",
+   "arm": "R",
+   "x": 0.4781833291053772
+  },
+  {
+   "panel": 2,
+   "row": "$s \\bar s\\to g d \\bar d$",
+   "arm": "g",
+   "x": 2.9435691833496094
+  },
+  {
+   "panel": 2,
+   "row": "$s \\bar s\\to g d \\bar d$",
+   "arm": "R",
+   "x": 0.5916328281164169
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to g s$",
+   "arm": "g",
+   "x": 1.250701904296875
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to g s$",
+   "arm": "R",
+   "x": 0.6510742902755737
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s W^+ W^-$",
+   "arm": "g",
+   "x": 2.327240824699402
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s W^+ W^-$",
+   "arm": "R",
+   "x": 0.6982734203338623
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s Z$",
+   "arm": "g",
+   "x": 0.1135011613368988
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s Z$",
+   "arm": "R",
+   "x": 0.7083604633808136
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s \\nu_\\tau \\bar \\nu_\\tau$",
+   "arm": "g",
+   "x": 0.06500157713890076
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s \\nu_\\tau \\bar \\nu_\\tau$",
+   "arm": "R",
+   "x": 0.9059512615203857
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s c \\bar c$",
+   "arm": "g",
+   "x": 1.0034340098500252
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s c \\bar c$",
+   "arm": "R",
+   "x": 1.0023788958787918
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s t \\bar t$",
+   "arm": "g",
+   "x": 0.26355692744255066
+  },
+  {
+   "panel": 2,
+   "row": "$g s\\to s t \\bar t$",
+   "arm": "R",
+   "x": 1.3050734028220177
+  },
+  {
+   "panel": 2,
+   "row": "$g g\\to t \\bar t H$",
+   "arm": "g",
+   "x": 0.7627182900905609
+  },
+  {
+   "panel": 2,
+   "row": "$g g\\to t \\bar t H$",
+   "arm": "R",
+   "x": 1.3999954760074615
+  },
+  {
+   "panel": 2,
+   "row": "$g g\\to t \\bar t \\gamma$",
+   "arm": "g",
+   "x": 1.1163946986198425
+  },
+  {
+   "panel": 2,
+   "row": "$g g\\to t \\bar t \\gamma$",
+   "arm": "R",
+   "x": 1.836998701095581
+  },
+  {
+   "panel": 2,
+   "row": "$d s\\to g d s$",
+   "arm": "g",
+   "x": 2.637119472026825
+  },
+  {
+   "panel": 2,
+   "row": "$d s\\to g d s$",
+   "arm": "R",
+   "x": 3.0378609895706177
+  },
+  {
+   "panel": 2,
+   "row": "$\\bar s \\bar s\\to g \\bar s \\bar s$",
+   "arm": "g",
+   "x": 0.4785923957824707
+  },
+  {
+   "panel": 2,
+   "row": "$\\bar s \\bar s\\to g \\bar s \\bar s$",
+   "arm": "R",
+   "x": 3.923692738637328
+  },
+  {
+   "panel": 2,
+   "row": "$c \\bar u\\to g c \\bar u$",
+   "arm": "g",
+   "x": 0.8033651113510132
+  },
+  {
+   "panel": 2,
+   "row": "$c \\bar u\\to g c \\bar u$",
+   "arm": "R",
+   "x": 3.9458951354026794
+  }
+ ],
+ "arms": {
+  "g": {
+   "label": "$\\ln|\\mathcal{M}|^2-\\ln F_g$",
+   "color": "C0",
+   "marker": "o",
+   "ms": 4
+  },
+  "R": {
+   "label": "$\\ln|\\mathcal{M}|^2-\\ln F_R$",
+   "color": "C1",
+   "marker": "s",
+   "ms": 4,
+   "open": true
+  }
+ },
+ "panels": [
+  {
+   "label": "no gluon, colourless final state"
+  },
+  {
+   "label": "no gluon, quarks in the final state"
+  },
+  {
+   "label": "external gluons"
+  }
+ ],
+ "xlabel": "$\\mathrm{med}\\,|\\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$",
+ "xscale": "log",
+ "legend": "upper left",
+ "legend_pt": "min",
+ "panel_loc": "upper right",
+ "legend_panel": 2,
+ "row_in": 0.13
+}

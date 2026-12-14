@@ -1,0 +1,402 @@
+{
+ "kind": "rows",
+ "out": "/home/joaquin/work/FA/analysis/fg_preproc/figs/pair_fgpre_v4_ext",
+ "records": [
+  {
+   "panel": 0,
+   "row": "$g g\\to Z Z$",
+   "arm": "g",
+   "x": 0.01169543592123734
+  },
+  {
+   "panel": 0,
+   "row": "$g g\\to Z Z$",
+   "arm": "R",
+   "x": 0.00717577253784718
+  },
+  {
+   "panel": 0,
+   "row": "$g g\\to W^+ W^-$",
+   "arm": "g",
+   "x": 0.013950974162518115
+  },
+  {
+   "panel": 0,
+   "row": "$g g\\to W^+ W^-$",
+   "arm": "R",
+   "x": 0.009615176106643641
+  },
+  {
+   "panel": 0,
+   "row": "$g g\\to Z \\gamma$",
+   "arm": "g",
+   "x": 0.025530915520672437
+  },
+  {
+   "panel": 0,
+   "row": "$g g\\to Z \\gamma$",
+   "arm": "R",
+   "x": 0.009697165128111251
+  },
+  {
+   "panel": 0,
+   "row": "$g g\\to H g$",
+   "arm": "g",
+   "x": 0.006815760561040829
+  },
+  {
+   "panel": 0,
+   "row": "$g g\\to H g$",
+   "arm": "R",
+   "x": 0.010369389163170872
+  },
+  {
+   "panel": 0,
+   "row": "$g g\\to H H$",
+   "arm": "g",
+   "x": 0.0062054658950687624
+  },
+  {
+   "panel": 0,
+   "row": "$g g\\to H H$",
+   "arm": "R",
+   "x": 0.011157279680519494
+  },
+  {
+   "panel": 0,
+   "row": "$u \\bar u\\to H H$",
+   "arm": "g",
+   "x": 0.010947579593532986
+  },
+  {
+   "panel": 0,
+   "row": "$u \\bar u\\to H H$",
+   "arm": "R",
+   "x": 0.011796426988668784
+  },
+  {
+   "panel": 0,
+   "row": "$d \\bar d\\to H H$",
+   "arm": "g",
+   "x": 0.010854530159342346
+  },
+  {
+   "panel": 0,
+   "row": "$d \\bar d\\to H H$",
+   "arm": "R",
+   "x": 0.01235211373454348
+  },
+  {
+   "panel": 0,
+   "row": "$e^- e^+\\to H H$",
+   "arm": "g",
+   "x": 0.010926382135870938
+  },
+  {
+   "panel": 0,
+   "row": "$e^- e^+\\to H H$",
+   "arm": "R",
+   "x": 0.01326843158269675
+  },
+  {
+   "panel": 0,
+   "row": "$u \\bar u\\to H g$",
+   "arm": "g",
+   "x": 0.011254852130504034
+  },
+  {
+   "panel": 0,
+   "row": "$u \\bar u\\to H g$",
+   "arm": "R",
+   "x": 0.02885897708887608
+  },
+  {
+   "panel": 0,
+   "row": "$d \\bar d\\to H g$",
+   "arm": "g",
+   "x": 0.012840372791930399
+  },
+  {
+   "panel": 0,
+   "row": "$d \\bar d\\to H g$",
+   "arm": "R",
+   "x": 0.029033551729287232
+  },
+  {
+   "panel": 0,
+   "row": "$g g\\to H H H$",
+   "arm": "g",
+   "x": 0.10061315709494068
+  },
+  {
+   "panel": 0,
+   "row": "$g g\\to H H H$",
+   "arm": "R",
+   "x": 0.05689682604036683
+  },
+  {
+   "panel": 0,
+   "row": "$u \\bar u\\to H H H$",
+   "arm": "g",
+   "x": 0.24561901512266715
+  },
+  {
+   "panel": 0,
+   "row": "$u \\bar u\\to H H H$",
+   "arm": "R",
+   "x": 0.22370776650402036
+  },
+  {
+   "panel": 0,
+   "row": "$e^- e^+\\to H H H$",
+   "arm": "g",
+   "x": 0.2450884102129116
+  },
+  {
+   "panel": 0,
+   "row": "$e^- e^+\\to H H H$",
+   "arm": "R",
+   "x": 0.24003313567137496
+  },
+  {
+   "panel": 0,
+   "row": "$d \\bar d\\to H H H$",
+   "arm": "g",
+   "x": 0.22470798640091694
+  },
+  {
+   "panel": 0,
+   "row": "$d \\bar d\\to H H H$",
+   "arm": "R",
+   "x": 0.24443532155819625
+  },
+  {
+   "panel": 0,
+   "row": "$g g\\to \\gamma \\gamma$",
+   "arm": "g",
+   "x": 0.25202661863188247
+  },
+  {
+   "panel": 0,
+   "row": "$g g\\to \\gamma \\gamma$",
+   "arm": "R",
+   "x": 0.24486184605197625
+  },
+  {
+   "panel": 0,
+   "row": "$g g\\to \\gamma \\gamma g$",
+   "arm": "g",
+   "x": 0.25070383723579326
+  },
+  {
+   "panel": 0,
+   "row": "$g g\\to \\gamma \\gamma g$",
+   "arm": "R",
+   "x": 0.2635808607260852
+  },
+  {
+   "panel": 1,
+   "row": "$g g\\to Z H$, $\\sqrt{\\hat s}<6$ TeV",
+   "arm": "g",
+   "x": 6.846639066934586
+  },
+  {
+   "panel": 1,
+   "row": "$g g\\to Z H$, $\\sqrt{\\hat s}<6$ TeV",
+   "arm": "R",
+   "x": 1.9107903242111206
+  },
+  {
+   "panel": 1,
+   "row": "$g g\\to Z H$, pp 13 TeV",
+   "arm": "g",
+   "x": 12.063148021697998
+  },
+  {
+   "panel": 1,
+   "row": "$g g\\to Z H$, pp 13 TeV",
+   "arm": "R",
+   "x": 4.189432621002197
+  },
+  {
+   "panel": 2,
+   "row": "$e^- e^+\\to Y_1 \\gamma$",
+   "arm": "g",
+   "x": 0.003016331945610684
+  },
+  {
+   "panel": 2,
+   "row": "$e^- e^+\\to Y_1 \\gamma$",
+   "arm": "R",
+   "x": 0.006582719879573373
+  },
+  {
+   "panel": 2,
+   "row": "$u \\bar u\\to Y_1 g$",
+   "arm": "g",
+   "x": 0.001981573165095507
+  },
+  {
+   "panel": 2,
+   "row": "$u \\bar u\\to Y_1 g$",
+   "arm": "R",
+   "x": 0.007660880979178553
+  },
+  {
+   "panel": 2,
+   "row": "$u \\bar u\\to Y_1 Z$",
+   "arm": "g",
+   "x": 0.0026500898434369535
+  },
+  {
+   "panel": 2,
+   "row": "$u \\bar u\\to Y_1 Z$",
+   "arm": "R",
+   "x": 0.009234371300702371
+  },
+  {
+   "panel": 2,
+   "row": "$e^- e^+\\to \\mu^+ \\mu^-$",
+   "arm": "g",
+   "x": 0.5291056999248873
+  },
+  {
+   "panel": 2,
+   "row": "$e^- e^+\\to \\mu^+ \\mu^-$",
+   "arm": "R",
+   "x": 0.657717214306206
+  },
+  {
+   "panel": 2,
+   "row": "$e^- e^+\\to u \\bar u$",
+   "arm": "g",
+   "x": 0.6533283399451915
+  },
+  {
+   "panel": 2,
+   "row": "$e^- e^+\\to u \\bar u$",
+   "arm": "R",
+   "x": 0.8002043776410066
+  },
+  {
+   "panel": 2,
+   "row": "$u \\bar u\\to \\mu^+ \\mu^-$",
+   "arm": "g",
+   "x": 0.6552791111201184
+  },
+  {
+   "panel": 2,
+   "row": "$u \\bar u\\to \\mu^+ \\mu^-$",
+   "arm": "R",
+   "x": 1.2631005111852995
+  },
+  {
+   "panel": 3,
+   "row": "$e^- e^+\\to h_2 h_3$",
+   "arm": "g",
+   "x": 0.0038972277963735813
+  },
+  {
+   "panel": 3,
+   "row": "$e^- e^+\\to h_2 h_3$",
+   "arm": "R",
+   "x": 0.004418315397071382
+  },
+  {
+   "panel": 3,
+   "row": "$e^- e^+\\to H^+ H^-$",
+   "arm": "g",
+   "x": 0.0036840187562181548
+  },
+  {
+   "panel": 3,
+   "row": "$e^- e^+\\to H^+ H^-$",
+   "arm": "R",
+   "x": 0.007354181327759335
+  },
+  {
+   "panel": 3,
+   "row": "$u \\bar d\\to H^+ h_2$",
+   "arm": "g",
+   "x": 0.00870888996074104
+  },
+  {
+   "panel": 3,
+   "row": "$u \\bar d\\to H^+ h_2$",
+   "arm": "R",
+   "x": 0.00807374857180676
+  },
+  {
+   "panel": 3,
+   "row": "$u \\bar u\\to H^+ H^-$",
+   "arm": "g",
+   "x": 0.006728382351551154
+  },
+  {
+   "panel": 3,
+   "row": "$u \\bar u\\to H^+ H^-$",
+   "arm": "R",
+   "x": 0.016475092141456038
+  },
+  {
+   "panel": 3,
+   "row": "$u \\bar u\\to h_2 h_3 g$",
+   "arm": "g",
+   "x": 0.07693970974049424
+  },
+  {
+   "panel": 3,
+   "row": "$u \\bar u\\to h_2 h_3 g$",
+   "arm": "R",
+   "x": 0.10191966924303308
+  },
+  {
+   "panel": 3,
+   "row": "$e^- e^+\\to H^+ H^- \\gamma$",
+   "arm": "g",
+   "x": 0.29528861441193044
+  },
+  {
+   "panel": 3,
+   "row": "$e^- e^+\\to H^+ H^- \\gamma$",
+   "arm": "R",
+   "x": 0.3438060074168465
+  }
+ ],
+ "arms": {
+  "g": {
+   "label": "$\\ln|\\mathcal{M}|^2-\\ln F_g$",
+   "color": "C0",
+   "marker": "o",
+   "ms": 4
+  },
+  "R": {
+   "label": "$\\ln|\\mathcal{M}|^2-\\ln F_R$",
+   "color": "C1",
+   "marker": "s",
+   "ms": 4,
+   "open": true
+  }
+ },
+ "panels": [
+  {
+   "label": "loop-induced, trained"
+  },
+  {
+   "label": "loop-induced, held out"
+  },
+  {
+   "label": "$Z'$, trained"
+  },
+  {
+   "label": "2HDM, trained"
+  }
+ ],
+ "xlabel": "$\\mathrm{med}\\,|\\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$",
+ "xscale": "log",
+ "legend": "upper left",
+ "legend_pt": "min",
+ "panel_loc": "upper right",
+ "legend_panel": 2,
+ "row_in": 0.13
+}
