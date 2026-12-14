@@ -5,7 +5,9 @@ be got around (a script, an alias); the gate is a check of state: plan_check.py 
 tools/verify_claims.py over every trunk commit since the last verified one (`plan claims`). Refused here:
   - git commit -n / --no-verify, git merge --no-verify;
   - git -c core.hooksPath=..., --config-env for it, git config of core.hooksPath (set, unset, any scope), any GIT_CONFIG_*
-    variable (they inject config), and Edit/Write of .git/config or .git/hooks;
+    variable (they inject config), and Edit/Write of .git/config or .git/hooks; a Bash write into either (a redirect,
+    a writing program, sed -i, after a cd into .git included); a GIT_CONFIG* or .git/config|hooks named only by a
+    search, a `for` word list, `site ...`, a git read or a Python script's argument is data and passes;
   - git stash with -u / --include-untracked / -a / --all in the shared checkout;
   - git pull (fetch, then merge: the merge is checked);
   - the same inside sh -c, bash -c, eval or a heredoc fed to a shell;
@@ -210,9 +212,83 @@ def git(repo, *a):
     return subprocess.run(["git", "-C", repo] + list(a), capture_output=True, text=True)
 
 
+MENTION = re.compile(r"\bGIT_CONFIG\w*|\.git/(?:config|hooks)\b")
+# a segment whose words are data when they name GIT_CONFIG* or .git/config|hooks (agent_redesign step 42: 8 of the 10
+# refusals of 2026-11-26..12-14 were a grep, a `for` list of strings or a text argument of plan.py / site ack)
+SEARCHERS = {"grep", "egrep", "fgrep", "rg", "cat", "head", "tail", "less", "wc", "diff", "ls", "stat", "file",
+             "md5sum", "sha256sum", "cut", "sort", "uniq", "jq", "site", "for"}
+GIT_READS = {"log", "show", "grep", "diff", "blame"}
+RC_FILE = re.compile(r"(?:^|/)\.(?:bash_profile|bash_login|bashrc|profile|zshrc|zshenv|zprofile|envrc)$")
+GIT_PATH = re.compile(r"(?:^|/)\.git/(?:config$|hooks(?:/|$))")
+WRITERS = {"tee", "cp", "mv", "rm", "ln", "install", "chmod", "truncate", "touch", "dd", "rsync"}
+
+
+def _redirect_targets(seg):
+    out = []
+    for i, t in enumerate(seg):
+        if re.match(r"^[0-9]*&?>>?\|?$", t) and i + 1 < len(seg):
+            out.append(seg[i + 1])
+        elif re.match(r"^[0-9]*&?>>?[^>&|]", t) and not re.match(r"^[0-9]*>&[0-9-]+$", t):
+            out.append(re.sub(r"^[0-9]*&?>>?", "", t))
+    return out
+
+
+def _data_segment(seg):
+    """The segment only reads or carries the text: a search, a `for` word list, `site ...`, a git read, or a Python
+    script file given it as an argument (never python -c / -, whose strings are code), with no output into a shell
+    rc file."""
+    ws = cmdparse.words(seg)
+    p = cmdparse.prog(ws)
+    if any(RC_FILE.search(t) for t in _redirect_targets(seg)):
+        return False
+    if p in SEARCHERS:
+        return True
+    if p == "git":
+        g = git_call(seg)
+        return bool(g) and g[2] in GIT_READS
+    if cmdparse.INTERP.match(p):
+        first = next((w for w in ws[1:] if not w.startswith("-")), "")
+        return first.endswith(".py") and not any(re.fullmatch(r"-[a-zA-Z]*c", w) for w in ws[1:ws.index(first)])
+    return False
+
+
+def mention_is_code(cmd):
+    """GIT_CONFIG* or .git/config|hooks in the code (data heredocs out, quotes kept: env "GIT_CONFIG_COUNT=1" git ...
+    injects too) outside a data segment; an unparsable command with one in its code counts as code."""
+    if not MENTION.search(cmdparse.code_text(cmd)):
+        return False
+    segs = cmdparse.all_segments(cmd)
+    if segs is None:
+        return True
+    return any(any(MENTION.search(t) for t in seg) and not _data_segment(seg) for seg in segs)
+
+
+def git_path_write(cmd):
+    """The .git/config or .git/hooks path a command writes (a redirect target, an argument of a writing program or
+    sed -i), a bare target after a `cd` into .git or .git/hooks included; None when it writes none."""
+    segs = cmdparse.all_segments(cmd)
+    here = ""
+    for seg in segs or []:
+        words = cmdparse.words(seg)
+        prog = cmdparse.prog(words)
+        if prog in ("cd", "pushd"):
+            d = words[1] if len(words) > 1 else ""
+            here = d.rstrip("/") + "/" if re.search(r"(?:^|/)\.git(?:/hooks)?/?$", d) else \
+                (here + d.rstrip("/") + "/" if here and not d.startswith("/") and d not in ("", "-", "..") else "")
+            continue
+        at = lambda t: t if t.startswith("/") or not here else here + t
+        for t in _redirect_targets(seg):
+            if GIT_PATH.search(at(t)):
+                return at(t)
+        hit = next((at(t) for t in words[1:] if GIT_PATH.search(at(t))), None)
+        if hit and (prog in WRITERS or (prog == "sed" and any(w.startswith("-i") or w == "--in-place" for w in words))):
+            return hit
+    return None
+
+
 def refusal(cmd, cwd, depth=0):
     code, scan = cmdparse.code_text(cmd), cmdparse.scan_text(cmd)
-    if re.search(r"\bGIT_CONFIG\w*", code):     # quotes kept: env "GIT_CONFIG_COUNT=1" git ... injects too
+    if re.search(r"\bGIT_CONFIG\w*", code) and mention_is_code(cmd):
         return "a GIT_CONFIG_* variable (it injects git config, core.hooksPath included)"
     hp = re.search(r"core\.hookspath", scan, re.I)
     if not hp and "git" not in code:
@@ -295,7 +371,11 @@ def main():
     elif tool == "Bash":
         cmd = ti.get("command") or ""
         code = cmdparse.code_text(cmd)         # a heredoc body that only names .git/hooks writes nothing there
-        if re.search(r"\.git/(?:config\b|hooks/)", code) and re.search(r">|\btee\b|\bsed\b.*-i|\bcp\b|\bmv\b|\brm\b|\bln\b", code):
+        w = git_path_write(cmd)
+        if w:
+            why = "a write to %s" % w
+        elif re.search(r"\.git/(?:config\b|hooks/)", code) and re.search(r">|\btee\b|\bsed\b.*-i|\bcp\b|\bmv\b|\brm\b|\bln\b", code) \
+                and mention_is_code(cmd):     # the old text match, now only outside data segments
             why = "a write to .git/config or .git/hooks"
         else:
             why = refusal(cmd, inp.get("cwd") or os.getcwd()) or heredoc_attributed(cmd, inp.get("cwd") or os.getcwd())
