@@ -96315,7 +96315,7 @@ entries:
       - 'level after fine-tuning: the conditioning does not matter for these families at small D, stated with the resolution'
   owner:
     agent: a9f4d3e3ba4bd739f
-    state: working
+    state: closed
     since: '2026-12-14T13:53:33+00:00'
     state_at: '2026-12-14T15:07:58.991000+00:00'
     context: 289208
@@ -98731,23 +98731,43 @@ entries:
     start: '2026-12-14T14:14:56+00:00'
     at: '2026-12-14T14:14:56+00:00'
   handoff:
-    state: '2026-12-14 (owner ac884a0ce49d28592, closing at ~278k). FIRST: step 2''s runs, qn_embedding''s four ablation pretrainings
-      FA-ccin2p3-70817771, 7295590f, 83b14ed5, b1bbb159, have ended (`site poll` 2026-12-14: COMPLETED, all four); read them
-      first for storyline 4b. Write-up done: docs/results.tex sec:extrap-copy, two paragraphs (closest pretraining process
-      with stage A; D918 sets), c72d88f92, verify_claims 0. Step 8 stage B: sizing and recipe done and repo-reviewed (572592903,
-      8c6be2494): recipes/mimic_stageb.yaml 624 entries 20.259M events (104 probes, 520 candidates, fmax 10), sizes from each
-      generating entry''s n_val/n_test (data/mimic_stageb_stored.json), identity check 1248/1248 (data/mimic_stageb_check.json).
-      Design 2026-12-13T19:00 got FIX (a284268665bec0f5e); its four points are step 8''s text (dated 2026-12-15), none done;
-      the design''s ''rebuilt at other widths'' was wrong (old size guess; see finding). Nothing submitted. Sent PNGs mimic_share_sets
-      and mimic_overlap_sets are byte-identical to the sent versions (`md5sum` against the sent hashes, 2026-12-13).'
-    decisions: 'Joaquin''s: D877, D890, D918, D641/D727, D926. Mine: factor cap 10 (D102''s 1e5 train size over 1e4 val),
-      candidates = truth''s top-10 per probe, train-role store_tag mimicB pools (independent seed stream), yes bar 2 binomial
-      sigma over stage A''s 44/158 (above 55).'
-    ruled_out: single-closest ranking at stored events (steps 4-7); same-multiplicity candidates (Joaquin 2026-12-08)
+    state: '2026-12-14 (owner a9f4d3e3ba4bd739f, closing at ~276k). STEP 2 (storyline 4b, zero shot) DONE, at the main session''s
+      cold read: design PASS (acb5de576d0ff354c, 2nd review); read FA-ccin2p3-81727a6b, analysed by `python analysis/extrap_explain/storyline4b.py
+      read --from-out ~/.local/share/ccorch/ccj_results/FA-ccin2p3-81727a6b.out` into analysis/extrap_explain/data/storyline4b.json
+      (e089a6625). Result: t t~ H (19 probes) median m 0.78-1.57 for every encoding, all LEVEL; multi-H (19) QN 0.102, dropping
+      spin WORSE (D +0.527 [+0.102,+0.867]), others LEVEL (data/storyline4b.json, e089a6625); d d~ -> H t t~ overpredicted
+      to ~100x at high sqrt(s_hat), g g -> H t t~ up to 15x at low sqrt(s_hat) (QN arms) (figs from storyline4b.py @7cfd66133,
+      run FA-ccin2p3-81727a6b). Five figures handed back, `python3 tools/check_caption.py <png> <caption>` OK: analysis/extrap_explain/figs/storyline4b_box,
+      _thirds, _shat_v4_gg_httx, _shat_v4_ddx_httx, _msys_v4_gg_httx (numbers in the 2026-12-14 finding). Reviewer note: the
+      4b design''s check field wrongly says the measure separates QN and pID on multi-H (LEVEL under the rule, data/storyline4b.json
+      e089a6625); never to results.tex. After the cold read: write-up in docs/results.tex sec:extrap-copy (% src: `python
+      analysis/extrap_explain/storyline4b.py draw`), then the copy measure on t t~ H with the trained m_t = 50/300/600 t t~
+      H processes as named candidates (not yet a step). STEP 9 (4b fine-tuned half, notes l.56) NOT designed: targets v4_gg_httx,
+      v4_ddx_httx and the multi-H picks dc_ssx_zhh, v4_ddx_hhwpwm, v4_epem_hhvevex (analysis/extrap_explain/data/storyline4b.json
+      ''draw''); parents the six arms (analysis/qn_embedding/ablation_read.py:37 RUNS); no fine-tune of the large-width cells
+      exists (not checked beyond qn_embedding''s ask text): fine-tune HPs and lr law from fa-canonical-setup, a D_train grid,
+      a from-scratch reference, cost, then design review. STEP 8 (stage B redesign) NOT done; facts: the 8 Daniel MadEvent
+      probes rerun one MadEvent run of 122400 events each (mg5_pipeline_final.py:5253 lhe_n_requested, the whole layout; train
+      block cut from it, :5246), 111-285 core-s on 1 core per run (`python tools/lhe_rates.py --prefix dc_`, FA-ccin2p3-f2351cd2),
+      about 0.37 core-h for all 8; tree and one-loop sidecars hold no timing fields (read on CC 2026-12-14), so their time
+      comes from the earlier regen (docs/results.tex:19173, 39 core-h per 218M tree events, an estimate) or the batch''s own
+      first jobs, contrary to the FIX; train-role mimicB pools land in the cache under SCRATCH (scripts/job_catalog_v4_regen.sh:8),
+      so the B2/B3 readout must look there; CC /sps/lpnhe 80 GB free (`df`, 2026-12-14). Still to write (mimic_measure.py
+      @e089a6625 has none of it): B3 per-probe truncation of candidate halves to the probe''s factor, B2 read of mimicB pools
+      (tools/zero_shot_parent.py --split takes only val/test), the B3 compute path, a .venv-cpu dry run, layout/disk/target,
+      the redesign and its review.'
+    decisions: 'Joaquin''s: D632, D877, D890, D918, D922, D926, D630/D633 (qn_embedding arms). Mine: 4b families by name (''h''
+      count, ''ttx''), asserted against pool PDG ids; band 0.090 = largest seed-pair spread of the families'' groups (lenient);
+      per-third reads descriptive (no measured spread); threshold pair v4_gg_httx vs v4_ddx_httx (one generator); multi-H
+      drawn probes at the QN control''s m quantiles 16/50/84; fine-tuned half kept as step 9 (notes l.56), not asked. Stage
+      B choices of the previous owner (fmax 10, top-10 candidates, mimicB train-role pools, yes bar 55) unchanged.'
+    ruled_out: single-closest ranking at stored events (steps 4-7); same-multiplicity candidates; dropping fine-tuning from
+      4b (Joaquin's 'What?' on qn_embedding was confusion, not a drop)
     running: none
-    files: analysis/extrap_explain/mimic_measure.py; tests/test_mimic_measure.py; recipes/mimic_stageb.yaml; analysis/extrap_explain/data/mimic_stageb*.json;
-      analysis/extrap_explain/data/mimic_scaling.json; docs/results.tex
-    written: '2026-12-14T13:52:09+00:00'
+    files: analysis/extrap_explain/storyline4b.py; tests/test_storyline4b.py; analysis/extrap_explain/data/storyline4b.json;
+      analysis/extrap_explain/figs/storyline4b_*; analysis/extrap_explain/mimic_measure.py; recipes/mimic_stageb.yaml; analysis/extrap_explain/data/mimic_stageb*.json;
+      docs/results.tex
+    written: '2026-12-14T15:10:14+00:00'
   findings:
   - at: '2026-11-28T20:36:53+00:00'
     text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
