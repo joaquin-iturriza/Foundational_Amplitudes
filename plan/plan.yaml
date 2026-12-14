@@ -98056,6 +98056,68 @@ entries:
       are disjoint rows of the same shuffled run, so independent of the stored val/test; outcome bar 55 from the binomial
       of 44/158 is sourced and lenient; prior searched (stage B, N_need, mimicB, more events, closest pretraining, D890 in
       results.tex, plan, decisions): only stage A and the D918 sets, both cited.'
+  - at: '2026-12-14T14:04:01+00:00'
+    question: 'Step 2, storyline 4b (Joaquin''s meeting notes 2026-11-27, backups/meeting_2026-11-27/joaquin_meeting_notes.txt:28
+      ''extrapolation for the same setups, including kinematic distributions, for instance ttbar H and multi-H''; D632): with
+      each particle conditioning available at today''s large-width catalog_v4 setup (the six encoding arms of qn_embedding:
+      all quantum numbers, without B and L, without B, L and spin, PDG-id token, PDG id through the linear property encoder,
+      the same plus the mass columns), how does the zero-shot prediction do on the held-out t t~ H family and the multi-Higgs
+      family, in accuracy, per sqrt(s_hat) region (the threshold region against the bulk: the two camps, notes l.46) and in
+      its kinematic distributions, and does the conditioning change that? Eval-only re-reads of existing runs: REREAD=FA-ccin2p3-7295590f
+      REREAD=FA-ccin2p3-b1bbb159 REREAD=FA-ccin2p3-83b14ed5 REREAD=FA-ccin2p3-70817771 (their catcase_read reads FA-ccin2p3-5dc34b8c
+      6cdc99e5 c04814b5 991a3ef8, submitted by qn_embedding) and the controls'' reads FA-ccin2p3-6e0d9b84 (QN) and FA-ccin2p3-d94755c3
+      (pID). The diagram conditioning (4a''s (iii)) has no run at this setup (4a not started) and is absent. No fine-tunes:
+      the notes'' line 28 names none, and Joaquin dropped the same added fine-tune axis on these six parents on 2026-12-14
+      (''What?'', qn_embedding asks withdrawn); the step text''s ''fine-tuned'' is asked back in the hand-back, not run.'
+    prior: 'results.tex sec:extrap-copy (step 1 copy test: g g -> t t~ H read by Daniel''s diagram network against u u~ ->
+      t t~ H, own 0.40 vs neighbour 0.48 median|e-med|, no copy; reverse test (DlessIn_swaptth): u u~ -> t t~ H undecided,
+      m_ttH leans to g g in point values only); the D918 sets (copy only on one loop); results.tex l.8339-8432 (Daniel''s
+      catalogue: multi-Higgs the worst processes, level 3.6-5.2 too high, all held out); sec:catcase (catalogue comparison,
+      the same QN and pID cells, by group not family); qn_embedding''s ablation (design passed 2026-12-13, analysis/qn_embedding/ablation_read.py):
+      per group D, no family cut, distributions only on 3 quantile-picked probes per group. On existing data (analysis/qn_embedding/out/ablation_selfcheck.json,
+      the two controls): t t~ H family 19 probes (18 H3 + dc_gg_ttxh), median m QN 1.24 vs pID 1.09; multi-H 19 probes, QN
+      0.102 vs pID 0.204. No family read of t t~ H or multi-H across conditionings exists (searched results.tex: ttH, t t~
+      H, multi-Higgs, HH, 4b, storyline; plan extrap_explain, qn_embedding, catalog_case; site decisions: 4b, storyline, ttH,
+      multi-H, two camps).'
+    measure: 'Probes: the probes of qn_embedding''s zero-shot groups (ablation_read.json per_probe: interp_read groups, b-free
+      D646, both embeddings D834, plus H3) whose final state has a t t~ pair and exactly one H (t t~ H family) or two or more
+      H (multi-H family; t t~ HH there), by name (count of ''h'' in the final-state part; ''ttx'' for the pair), asserted
+      on the site against each pool''s PDG ids. Per probe and arm m = median |ln(|M|^2_pred/|M|^2_true)| (D636) at the final
+      model after the sigma fit (D276), test split, 1e4 events; MSE(ln|M|^2) beside. Per family and comparison (ablation_read.COMPARE:
+      no_BL/qn, no_BL_spin/qn, species/pid, species_mass/pid, species_mass/species, pid/qn; and best of the QN side against
+      best of the pID side): D = median over probes of log10(m_a/m_b), paired probe-bootstrap 95% (10000), ablation_read.compare.
+      Per region: each probe''s events split at its own sqrt(s_hat) tertiles (lowest third = the threshold region, KIT''s
+      limits; upper two = the bulk, cross-section users), m per third per arm, the same D per third. Figures (tools/plot.py):
+      per-probe m of every arm per family (box, log axis); m per sqrt(s_hat) third per family; for g g -> t t~ H and d d~
+      -> t t~ H (the notes'' threshold example, l.64) and 3 multi-H probes (ablation_read.pick_probes quantiles) the histogram
+      of Delta = ln(|M|^2_pred/|M|^2_true), true against predicted |M|^2-weighted sqrt(s_hat) and heavy-system mass (m_tt
+      for t t~ H, m of all H for multi-H) with ratio panels, every arm. Code analysis/extrap_explain/storyline4b.py (new;
+      reuses ablation_read, catcase_dist.probe_hists, interp_read.read_dir): one CC CPU job (site run --job) once qn_embedding''s
+      ablation_read.json exists.'
+    check: 'On the controls'' existing reads (analysis/qn_embedding/out/ablation_selfcheck.json, ablation_read.compare, seed
+      42 bootstrap): multi-H family pID over QN D = +0.093 [-0.005, +0.584], median m 0.204 vs 0.102 (a factor 2 between conditionings);
+      t t~ H family D = +0.015 [-0.267, +0.124], median m 1.09 vs 1.24. The measure separates the conditionings on multi-H;
+      on t t~ H the two controls are level and the error is large (m ~ 1.2), which the per-region and distribution read locates.'
+    fixed: 'Everything of the six pretrainings (catalog_case''s large-width catalog_v4 cells, sweep/sweep_config_catcase_v4_{qn,pid}_large.yaml
+      and sweep/sweep_config_qnabl_v4_*_large.yaml, seed 42; arms differ only in data.drop_properties / data.species_onehot);
+      the reads (scripts/job_catalog_v3_short.sh catcase_read, ZS_TEST=1, ZS_EVN=10000, each probe''s test pool, the same
+      events in every arm: probe_hists asserts the pool rows match); probe lists from qn_embedding''s groups.'
+    control: 'Each arm''s matched control as in qn_embedding''s design: no_BL, no_BL_spin against all quantum numbers (catcase_v4_qn_large_s42);
+      species, species_mass against the PDG-id token (catcase_v4_pid_large_s42); species_mass against species for the mass
+      columns; same probes, same events.'
+    seeds: '42 only, one pretraining per arm (D922); the band per family is the largest measured catalog_v4 seed-pair spread
+      among its probes'' groups (ablation_read.bands: H3 0.090, Daniel''s new 0.054, more legs 0.044, new combinations 0.045):
+      0.090 for both families.'
+    outcome: 'Per family and comparison: WORSE (BETTER) when D''s 95% interval widened by the band 0.090 on each side lies
+      wholly above (below) 0, else LEVEL (ablation_read.compare). Yes (the conditioning changes the t t~ H or multi-H extrapolation):
+      a comparison not LEVEL on a family; reported with which way, per sqrt(s_hat) third (at threshold or in the bulk) and
+      the distributions. No: LEVEL on every comparison and family: at this setup the conditioning does not move these extrapolations;
+      the t t~ H error is then read from the per-region m and the distributions (level offset vs threshold shape) and goes
+      to the copy measure (closest pretraining process, D877/D918) as the next step. Cost: one CC CPU job, < 1 h, no GPU (D926).'
+    sources: 'band 0.090 <- the measured catalog_v4 seed-pair spreads (analysis/catalog_case/data/dan_on_v4_seed_spread.json
+      via ablation_read.bands: H3 0.090), the largest of the families'' groups; 95% interval and LEVEL rule <- qn_embedding''s
+      design passed 2026-12-13 under D630, D633; tertiles <- D614 (per-region errors), equal thirds of each probe''s own events;
+      measure D613, D636; one seed D922'
   step_waits:
     '2': 'FA-ccin2p3-5dc34b8c FA-ccin2p3-6cdc99e5 FA-ccin2p3-c04814b5 FA-ccin2p3-991a3ef8 (qn_embedding''s zero-shot catcase_read
       reads of the four ablation pretrainings: the ttH and multi-H probes 4b reads)'
