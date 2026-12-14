@@ -54,9 +54,10 @@ def cell_delta(b, cell):
         SKIPPED.append((cell, "no trial"))
         return None
     rec, sw, hp = b
-    for s in (sw, sw + "_002"):
-        if any(k.startswith(f"{s}__trial_{hp:04d}") for k in DELTA):
-            return delta_of(f"{s}__trial_{hp:04d}", rec, cell)
+    # a fixed run (hp -1, <cell>_lad) has no trial level: eval_delta.py keys it by its run dir, runs__<sweep>
+    for kb in ([f"runs__{sw}"] if hp < 0 else [f"{s}__trial_{hp:04d}" for s in (sw, sw + "_002")]):
+        if any(k.startswith(kb) for k in DELTA):
+            return delta_of(kb, rec, cell)
     SKIPPED.append((cell, "no evaluation"))
     return None
 
