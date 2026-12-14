@@ -96097,6 +96097,17 @@ entries:
       sigma 5.474 on a target of own spread 0.144) costs a random init 4.8x by itself and the rest of the path a further 2.8x.
       b b~ ZZ: S 7.54e-5 (1.67), SP 6.02e-5 (1.84), N@S 9.27e-5 (1.85); SP/S 0.80 within, N@S/SP 1.54 within, every region
       within. No SP run blew up; SP trajectories read with prepd_std 5.474 (t t~) and 5.480 (b b~ ZZ), the parent''s.'
+  - at: '2026-12-14T16:09:09+00:00'
+    text: '2026-12-14 step 7a b b~ -> Z Z read (search_read.py FTEDGE_STEP=7 @2e7662913, data/search_read_s7.json @2416d06c1;
+      8+8 trials, 0 failed, each re-read from its own predictions; Jean Zay''s trial dirs copied to CC; reread.py fixed @f20b4bffb
+      so a copied run finds its recipe). Test median |ln|, by val MSE (the design''s read): fine-tune pick trial 363 (batch
+      149, lr_scale 0.458) 7.06e-5 vs scratch pick trial 497 (batch 174, lr 1.30e-3) 2.29e-4, G=scr/ft 3.25 beyond band 2.38
+      (gain); regions 10% largest 3.29, 50% smallest 3.07, rest 3.26, 10% smallest y_min 2.34 (within). By val median: ft
+      trial 860 5.74e-5 vs scr trial 1673 7.59e-5, G 1.32 within. Fine-tune trials 5.7e-5..1.2e-4, scratch 7.6e-5..2.3e-4:
+      the scratch pick is 3x worse than step 6''s S (7.54e-5). Design rule: G within a factor 2.38 of the band edge -> both
+      picks'' 3-seed reruns as a new step (not designed). Both picks'' batch near the window''s low edge (149 at 4.7% of the
+      log width from 128, 174 at 9.6%); lr picks mid-window. No figure yet (plot.py panels with one panel puts the legend
+      in a refused spare box: draw with both targets).'
   step_waits_at:
     '2': '2026-12-14T15:04:10+00:00'
     '3': '2026-12-14T16:02:44+00:00'
