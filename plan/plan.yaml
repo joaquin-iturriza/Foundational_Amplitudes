@@ -95537,11 +95537,10 @@ entries:
       checked_at: '2026-12-13T17:40:09+00:00'
     - text: 'Batch is capped at n_train/2: training.batchsize = min(batchsize, n_train/2), so D_train=3162 runs at most batch
         1581'
-      src: experiment.py:4064
+      src: experiment.py:4075
       cited: self.cfg.training.batchsize = int(min(self.cfg.training.batchsize, n_train / 2))
-      at: '2026-12-13T17:36:15+00:00'
-      by: a5200939b455fdd76
-      checked_at: '2026-12-13T17:40:09+00:00'
+      at: '2026-12-14T13:45:38+00:00'
+      by: a055df9c90a040366
     - text: 'A trial''s run (trial_1641''s config.yaml, copied from CC): MuonAdamW, CosineAnnealingLR, 8500 iterations, loss
         HETEROSC, heterosc_select mu_mse, es_load_best_model true, sigma stage 250 steps'
       src: /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/trial_1641_config.yaml:82-170
