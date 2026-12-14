@@ -18392,6 +18392,9 @@ entries:
       67 tests pass on the quick touched files; test_setup_scenarios and test_hooks_real under detach restore13_tests. Liveness
       kept: 2096ce2ff, 2c8b71ca6, 1aacddfb8, 51e2b44d1, b4df6977e, 10a662938, b0f5c4a0a, the hold-wait part of 8fa919db0,
       CPU-job registration (site run --job --item, site_runends.ccj_end).'
+    deferred:
+      why: the restore's state; its per-check write-up goes to Joaquin when merged
+      at: '2026-12-14T10:40:02+00:00'
   handoff:
     state: 'Step 41 (restore of the 2026-12-13 downgrades, Joaquin 2026-12-14) is partly done at 56b4436c8: sent_claims refuses
       again (.claude/hooks/plan_check.py NOTE_CONDS, tests/test_sent_claims.py 9 pass); data_delete remove/shutil refuse again
