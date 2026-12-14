@@ -93295,9 +93295,6 @@ entries:
       8500 steps, seeds 42-44: the parent''s tokenizer, the parent''s input (momentum and mass) statistics, the head map,
       the shrink-perturb init; read each against SP in test median |ln| per region and the trajectory measure; design, review,
       submit at site pick''s width'
-    4: 'Step 7a: read the two b b~ -> Z Z step-7 searches (ftedge_s7_{ft,scr}_bbx_zz, 8+8 trials, done): each trial''s test
-      median |ln| from its own predictions (cells set s7, reread.py on CC, CPU job FA-ccin2p3-41a1d05a; Jean Zay trial dirs
-      copied to CC), the fine-tune pick against the scratch pick per region, under the passed step-7 design'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -95896,7 +95893,6 @@ entries:
     written: '2026-12-14T16:19:27+00:00'
   step_waits:
     '3': detach ftedge_reviewlock
-    '4': FA-ccin2p3-565ba33c
     '1': detach ftedge_s7c
   targets:
   - batch: step2_smoke
@@ -96298,11 +96294,6 @@ entries:
       - 'one change beyond SP''s seed spread: that part is the path''s remaining loss, reported with its figure and a repair
         designed'
       - 'none beyond: the 2.84 is their combination, read pairwise next'
-    4:
-      feeds: whether a fine-tune search under the settings in force keeps the edge on b b~ -> Z Z (D631)
-      if:
-      - 'G = scr/ft pick > 2.38: edge kept, reported with both searches'' figure'
-      - 'within or below: step 6''s decomposition at the new picks'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
