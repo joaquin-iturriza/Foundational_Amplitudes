@@ -652,8 +652,18 @@ def ratio_width(rats, q=90):
 RATIO_SPAN_MAX = 2.5
 
 
+def ratios_of(models):
+    """Per-bin pred/true ratios of `models` (true_pred_hist's dicts), in every bin with true events."""
+    out = []
+    for m in models:
+        q, t = np.asarray(m["pred"], float), np.asarray(m["truth"], float)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            out.append(np.where(t > 0, q / t, np.nan))
+    return out
+
+
 def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel=None, ratio_label=r"$N_{\rm pred}/N_{\rm true}$",
-                   beyond="edge"):
+                   beyond="edge", shared_ratios=None):
     """True against predicted histograms with the pred/true ratio directly under them on the same x axis
     (hist_ratio): the one layout of the papers' true-vs-predicted figures (analysis/data_saving/example_reruns,
     analysis/catalog_v4/paper_sec3_figs, tools/kit_vs_mlp). `models`: dicts {label, edges, pred, truth, style, n}: one
@@ -666,6 +676,8 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
     is clipped and none flattens the rest; with log_ratio, a log axis over the same bins unless one is 0 (then asinh).
     An explicit `ratio` = (lo, hi) is a linear (or log) axis whose out-of-range ratios are drawn at its edge
     (beyond="edge") or left out (beyond="hide", Joaquin 2026-12-07: edge markers "make it hard to read").
+    `shared_ratios`: the per-bin ratios of every panel of a figure (a list of arrays, `ratios_of`); with ratio="auto"
+    each panel then takes the same axis, range and ticks (cold read 2026-12-14: Muon figure ticks 0.2, 0, 3.9).
     Returns the ratio axes."""
     te, tc = truth if truth is not None else (models[0]["edges"], models[0]["truth"])
     te, tc = np.asarray(te, float), np.asarray(tc, float)
@@ -687,7 +699,7 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
     if log_ratio and (pos <= 0).any():   # an empty predicted bin has no place on a log axis: the asinh axis shows it at 0
         log_ratio, auto, ratio = False, True, "auto"
     if auto:
-        ratio = ratio_range(rats)            # every bin with true events inside the frame
+        ratio = ratio_range(shared_ratios or rats)            # every bin with true events inside the frame
         if log_ratio:
             ratio = (min(ratio[0], 1 / ratio[1]), max(ratio[1], 1 / ratio[0]))
     for m, rat in zip(models, rats):
@@ -720,7 +732,7 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
     elif auto:
         # asinh axis centred on 1: linear within the bulk's width w, logarithmic beyond, so one large bin keeps its
         # place in the frame without flattening the bulk (Joaquin 2026-11-17 and 2026-12-08; repo reviewer 2026-12-08)
-        b = ratio_width(rats)
+        b = ratio_width(shared_ratios or rats)
         w = b / 4                                    # linear core inside the bulk, so the bulk spans a fair share of the panel
         fwd = lambda y: np.arcsinh((np.asarray(y, float) - 1) / w)
         inv = lambda z: 1 + w * np.sinh(z)

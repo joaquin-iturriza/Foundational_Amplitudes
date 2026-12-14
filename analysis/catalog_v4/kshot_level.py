@@ -192,27 +192,47 @@ def paper(med=False):
     # med: the MSE figure's panels, order and colours (from its JSON), so the two versions read side by side
     O = json.load(open(os.path.join(HERE, "data", "kshot_curves.json")))["runs"][RUNS[0]] if med else R
     order = sorted(AXES, key=lambda a: -O[a]["offset"][0])
+    # each axis keeps the MSE figure's colour, so the two versions read side by side
+    col = dict(zip(order, (ps.C.blue, ps.C.vermillion, ps.C.green, ps.C.purple) * 2))
+    if med:   # the split and the order ranked by this figure's own zero-shot median (cold read 2026-12-14)
+        order = sorted(AXES, key=lambda a: -R[a]["offset"][0])
     x = np.array(KCURVE) + 1
     fig, axs = ps.figure(ncols=2)
+    from matplotlib.legend_handler import HandlerTuple
+    from matplotlib.lines import Line2D
     for ax, axes, yt in zip(axs, (order[:4], order[4:]), ((0.4, 0.6, 1.0), (0.03, 0.1, 0.3))):
-        for a, c in zip(axes, (ps.C.blue, ps.C.vermillion, ps.C.green, ps.C.purple)):
+        for i, a in enumerate(axes):
+            c = col[a]
             ax.plot(x, R[a]["offset"], "-o", color=c, label=NAMES[a])
-            ax.axhline(R[a]["floor"], color=c, ls="--")
-        ax.plot([], [], "--", color=ps.C.grey, label=r"floor: $\min_c\,\mathrm{med}\,|\log r-c|$" if med
-                else "floor: best offset per process")
+            # med: dashes offset per axis, so equal floors (physical top and 2->5, 0.43) interleave, neither hidden
+            ax.axhline(R[a]["floor"], color=c, ls=(2.5 * i, (5, 5)) if med else "--")
+        if med:   # the floor swatch in the floors' own colours (cold read 2026-12-14: a grey swatch for coloured lines)
+            fl = tuple(Line2D([], [], color=col[a], ls="--") for a in axes)
+            ax.plot([], [])   # keeps the colour cycle untouched
+            ax._ps_floor_handle = fl
+        else:
+            ax.plot([], [], "--", color=ps.C.grey, label="floor: best offset per process")
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xticks(x, [str(k) if k in (0, 1, 4, 16, 64) else "" for k in KCURVE])
         ax.set_xticks([], minor=True)
         if med:   # dashed floors do not autoscale: the axis reaches the lowest one
-            yt = {0: (0.35, 0.5, 0.7), 1: (0.08, 0.15, 0.3)}[int(ax is axs[1])]
             ax.set_ylim(min(0.95 * min(R[a]["floor"] for a in axes), ax.get_ylim()[0]), ax.get_ylim()[1])
-        ax.set_yticks(yt, [f"{v:g}" for v in yt]); ax.set_yticks([], minor=True)   # plain numbers, not 6x10^-1
-        ax.set_xlabel(r"$K$, events of the process")
+        if not med:
+            ax.set_yticks(yt, [f"{v:g}" for v in yt]); ax.set_yticks([], minor=True)   # plain numbers, not 6x10^-1
+        ax.set_xlabel(r"$K$" if med else r"$K$, events of the process")   # med: the axis its symbol, defined in the caption
         ax.set_ylabel(r"$\mathrm{med}_{\rm proc}\,\mathrm{med}\,|\log r-\langle\log r\rangle_K|$" if med   # r = |M|^2_pred/|M|^2_true, in the caption
                       else r"median MSE$(\log|\mathcal{M}|^2)$")
     ps.layout(fig); ps.apply_headroom(fig)
     for ax in axs:
-        ps.legend_free(ax, fontsize=ps.LEGEND_MIN_PT)
+        if med:   # three y ticks evenly spaced in log over the frame, one significant figure, plain numbers
+            lo, hi = ax.get_ylim()
+            yt = sorted({float(f"{lo * (hi / lo) ** ((i + 0.5) / 3):.1g}") for i in range(3)})
+            ax.set_yticks(yt, [f"{v:g}" for v in yt]); ax.set_yticks([], minor=True)
+            h, l = ax.get_legend_handles_labels()
+            ps.legend_free(ax, handles=h + [ax._ps_floor_handle], labels=l + [r"$\min_c\,\mathrm{med}\,|\log r-c|$"],
+                           handler_map={tuple: HandlerTuple(ndivide=None, pad=0)}, fontsize=ps.LEGEND_MIN_PT)
+        else:
+            ps.legend_free(ax, fontsize=ps.LEGEND_MIN_PT)
     ps.save(fig, os.path.join(HERE, "figs", "paper_kshot_level_med" if med else "paper_kshot_level"))
 
 

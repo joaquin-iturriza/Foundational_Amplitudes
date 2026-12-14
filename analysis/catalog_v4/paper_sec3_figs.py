@@ -90,7 +90,7 @@ def scatter(groups, xlab, ylab, base, row=(), span=1):
     strip([(fig, ax)] + list(row), os.path.join(FIGS, base + "_legend"), span=span, markerscale=2.5)
 
 
-def scatter_ax(ax, groups, xlab, ylab, name, legend="lower right"):
+def scatter_ax(ax, groups, xlab, ylab, name, legend="lower right", grow_top=False):
     """One point per class and set on `ax`, the y = x line, the legend inside (Joaquin 2026-11-17: one file per
     figure, legend inside, entries in plain words)."""
     lo = min(min(g[1].min(), g[2].min()) for g in groups)
@@ -138,7 +138,8 @@ def scatter_ax(ax, groups, xlab, ylab, name, legend="lower right"):
             legs.append(ps.legend_free(ax, locs, handles=h, labels=l, **kw))
         f = (hi / lo) ** 0.05
         while any(ps.covered(ax, g, lines=False) for g in legs) and np.log(H / L) < 1.5 * np.log(H0 / L0):
-            L, H = L / f, H * f
+            # grow_top: only the upper limit opens, so no empty decade below the data (cold read 2026-12-14)
+            L, H = (L, H * f * f) if grow_top else (L / f, H * f)
             lim(L, H)
         if not any(ps.covered(ax, g, lines=False) for g in legs):
             break
@@ -180,7 +181,7 @@ def muon():
     fig, axs = ps.figure(ncols=2, nrows=2)
     scatter_ax(axs[0][0], g, *((f"{Q_LAB},\nMuon optimizer", f"{Q_LAB},\nAdamW optimizer") if MED else
                                (f"{MSE_LAB},\nMuon optimizer", f"{MSE_LAB},\nAdamW optimizer")), "paper_muon",   # two lines, as the median variant: one ran off the canvas
-               legend="upper left")
+               legend="upper left", grow_top=MED)
     examples([axs[0][1], axs[1][0], axs[1][1]])
     ps.save(fig, os.path.join(FIGS, "paper_muon" + SUF))
 
@@ -201,14 +202,19 @@ def examples(axes):
         REB = max(1, len(c) // 40)
         n = (len(c) // REB) * REB
         return e[:n + 1:REB], np.add.reduceat(np.asarray(c[:n], float), np.arange(0, n, REB))
-    for i, (ax, p) in enumerate(zip(axes, pick)):
+    panels = []
+    for p in pick:
         models = []
         for k in ("muon", "adamw"):     # each run's record bins truth and prediction on its own edges
             rec = h[k][f"PP4:{p}"]
             ek, t = rebin(np.array(rec["edges"]), rec["truth"])
             _, q = rebin(np.array(rec["edges"]), rec["pred"])
             models.append(dict(label=lab[k], edges=ek, truth=t, pred=q, style=dict(color=col[k])))
-        ps.true_pred_hist(ax, models, xlabel=r"$\log|\mathcal{M}|^2$")
+        panels.append(models)
+    # med: one ratio axis and one tick set on all three panels (cold read 2026-12-14)
+    shared = [r for ms in panels for r in ps.ratios_of(ms)] if MED else None
+    for i, (ax, p, models) in enumerate(zip(axes, pick, panels)):
+        ps.true_pred_hist(ax, models, xlabel=r"$\log|\mathcal{M}|^2$", shared_ratios=shared)
         ps.process_label(ax, ml.process_tex(p))
         if i == 0:
             ps.legend(ax, "upper left")
@@ -287,8 +293,11 @@ def target():
         res = {k: {a: {"probes": sr.read(k, a)} for a in res[k]} for k in ("baseline", "dimensionless")}
     extra = ("H2p5", "H7E")
     groups = []
-    for grp, lab in ((None, "held out, multiplicity\nand energy as pretrained"), ("H2p5", "held out, $2\\to5$\n(pretrained $\\leq2\\to4$)"),
-                     ("H7E", "held out, $1\\!-\\!10$ TeV\n(pretrained $\\leq1$ TeV)")):
+    LABS = (("held out, multiplicity\nand energy as pretrained", "held out, $2\\to5$\n(pretrained $\\leq2\\to4$)",
+             "held out, $1\\!-\\!10$ TeV\n(pretrained $\\leq1$ TeV)") if not MED else
+            # med: one-line names, one legend that clears the points without opening empty decades (cold read 2026-12-14)
+            ("as pretrained", "$2\\to5$", "$1\\!-\\!10$ TeV"))
+    for grp, lab in zip((None, "H2p5", "H7E"), LABS):
         xs, ys = [], []
         for a in res["baseline"]:
             if (a if a in extra else None) != grp or a not in res["dimensionless"]:
@@ -299,12 +308,13 @@ def target():
         groups.append((lab, np.array(xs), np.array(ys)))
     fig, axs = ps.figure(ncols=1 if MED else 2, width="half" if MED else "full")
     a = axs if MED else axs[0]
-    xl, yl = ((Q_LAB + ",\n" + r"trained on $|\mathcal{M}|^2$ in GeV", Q_LAB + ",\n" + r"trained on dimensionless $A^*$")
+    # med: the target named as the draft's MSE figure names it, log|M|^2 in GeV against log A* (cold read 2026-12-14)
+    xl, yl = ((Q_LAB + ",\n" + r"trained on $\log|\mathcal{M}|^2$ in GeV", Q_LAB + ",\n" + r"trained on $\log A^*$, dimensionless")
               if MED else
               ("zero-shot " + MSE_LAB + ",\n" + r"trained on $\log|\mathcal{M}|^2$ in GeV",
                "zero-shot " + MSE_LAB + ",\n" + r"trained on dimensionless $\log|\mathcal{M}|^2$"))
     scatter_ax(a, groups, xl, yl, "paper_target",
-               legend="upper left")
+               legend="upper left", grow_top=MED)
     if not MED:
         inputs(axs[1])
     ps.save(fig, os.path.join(FIGS, "paper_target" + SUF))
@@ -367,7 +377,9 @@ def unseen(ax):
         print(f"  unseen {lab!r}: {v.size} processes, median {np.median(v):.3g}")
     ax.set_xticks(range(len(groups)), [lab for _, lab in groups]); ax.set_xlim(-0.6, len(groups) - 0.4)
     ax.set_yscale("log")
-    ax.set_ylabel(Q_LAB + ",\n" + r"no $\tau$, $\nu_\tau$, quartic vertices" if MED else
+    # med: the formula alone; zero-shot and the pretraining without tau, nu_tau, quartic vertices go in the caption
+    # (cold read 2026-12-14: 'no tau, ...' read as a fragment; words on an axis are refused at save)
+    ax.set_ylabel(Q_LAB if MED else
                   f"zero-shot {MSE_LAB}, pretrained\n" + r"without $\tau$, $\nu_\tau$, quartic vertices")
     if MED:   # plain major ticks, no minor labels (as kshot_level.py)
         lo, hi = ax.get_ylim()

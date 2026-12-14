@@ -81,18 +81,23 @@ def main():
         axL.plot(ctr, b[:, 3], "o-", color=cmap(norm(TAG2F[t])))
     axL.set_xscale("log"); axL.set_yscale("log")
     axL.set_xticks(XTICKS); axL.set_xticklabels([str(t) for t in XTICKS]); axL.minorticks_off()
-    axL.set_xlabel(r"$\sqrt{\hat s}$ of the test events [GeV]")
+    axL.set_xlabel(r"$\sqrt{\hat s}$ [GeV]" if med else r"$\sqrt{\hat s}$ of the test events [GeV]")   # med: the axis its formula (cold read 2026-12-14)
     axL.set_ylabel(YL)
     ps.process_label(axL, r"$e^+e^-\to u\bar u$")
     ps.colorbar(axL, matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap), FLAB)
 
-    axR.plot(f, logflat, "o-", color=ps.C.blue, label=r"mean over $\sqrt{\hat s}$ bins," + "\nequal weight per bin")
-    axR.plot(f, reson, "s-", color=ps.C.vermillion, label=r"mean over bins with $\sqrt{\hat s}<100$ GeV")
-    axR.plot(f, overall, "^--", color=ps.C.grey, label="all test events" if med else "mean over all test events")   # med: one median over the pooled events
+    # med: the y axis is the median itself; the legend says over what it is taken (cold read 2026-12-14: a
+    # <.>_bins axis did not fit the pooled line), short so make_room grows the axis only for the legend
+    LB = ((r"mean of the $\sqrt{\hat s}$-bin medians", r"mean of the bin medians, $\sqrt{\hat s}<100$ GeV",
+           "median of all test events") if med else
+          (r"mean over $\sqrt{\hat s}$ bins," + "\nequal weight per bin", r"mean over bins with $\sqrt{\hat s}<100$ GeV",
+           "mean over all test events"))
+    axR.plot(f, logflat, "o-", color=ps.C.blue, label=LB[0])
+    axR.plot(f, reson, "s-", color=ps.C.vermillion, label=LB[1])
+    axR.plot(f, overall, "^--", color=ps.C.grey, label=LB[2])
     axR.set_yscale("log")
     axR.set_xlabel(FLAB)
-    # med: two of the three series are means of per-bin medians, so the axis is that mean (cold read 2026-12-01)
-    axR.set_ylabel(r"$\langle\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|\rangle_{\rm bins}$" if med else YL)
+    axR.set_ylabel(YL)
     ps.legend(axR, "upper left")
 
     ps.save(fig, os.path.join(AN, "eeuu_genmix_fraction_sweep" + ("_med" if med else "")))

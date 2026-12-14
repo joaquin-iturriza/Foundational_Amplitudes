@@ -108,5 +108,18 @@ def test_far_edge_tick_kept():
     assert 1.0 in ticks and any(0.984 <= t < 1 for t in ticks) and all(lo <= t <= hi for t in ticks)
 
 
+def test_shared_ratio_axis():
+    """replays paper_muon_med (cold read 2026-12-14): three ratio panels ticked 0.2/1/4, 0/1/4 and 0/1/3.9. With
+    shared_ratios every panel takes the same axis and ticks"""
+    e = np.arange(6.0)
+    ms = [[dict(label="m", edges=e, truth=np.full(5, 100.0), pred=np.array(p, float))]
+          for p in ([20, 100, 100, 100, 400], [0, 100, 100, 100, 400], [0, 100, 110, 100, 390])]
+    shared = [r for m in ms for r in ps.ratios_of(m)]
+    fig, axs = ps.figure(ncols=3)
+    rs = [ps.true_pred_hist(ax, m, shared_ratios=shared) for ax, m in zip(axs, ms)]
+    assert all(list(r.get_yticks()) == list(rs[0].get_yticks()) for r in rs)
+    assert all(r.get_ylim() == rs[0].get_ylim() for r in rs)
+
+
 if __name__ == "__main__":
-    test_true_pred_hist(); test_ratio_range(); test_ratio_panel_follows_data(); test_outlier_keeps_bulk_readable(); test_zero_bin_shown_not_clipped(); test_explicit_range_cutting_bins_warned(); test_far_edge_tick_kept(); print("ok")
+    test_true_pred_hist(); test_ratio_range(); test_ratio_panel_follows_data(); test_outlier_keeps_bulk_readable(); test_zero_bin_shown_not_clipped(); test_explicit_range_cutting_bins_warned(); test_far_edge_tick_kept(); test_shared_ratio_axis(); print("ok")
