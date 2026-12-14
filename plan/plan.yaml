@@ -16623,9 +16623,9 @@ entries:
     '41': detach gvinterp_suites2
   owner:
     agent: aa10f45a11e7bcace
-    state: stopped
+    state: working
     since: '2026-12-14T11:41:25+00:00'
-    state_at: '2026-12-14T12:23:48.638000+00:00'
+    state_at: '2026-12-14T12:37:00.688000+00:00'
     context: 197101
     context_at: '2026-12-14T12:33:48+00:00'
   designs:
