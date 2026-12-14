@@ -65041,6 +65041,15 @@ entries:
       finale_synth: steps 1-8 over scratch geometric mean 0.76 over 7 D; finale over scratch 0.32 over 4 D. Caption builder
       trm6/cap.py corrected: the paper figure draws the synthetic and finale arms at 32k at 10^3.5/10^4 where those runs exist
       (rung_focus.draw_arm), not 8k everywhere as the 2026-11-30 caption said.'
+  - at: '2026-12-14T05:06:17+00:00'
+    text: '2026-12-14 06:10: step 3. Of the 66 fixed-run (<cell>_lad) cells of the 12 ladder probes that rung_focus_paper_relm
+      and finale_synth_paper_relm left undrawn, 8 were evaluated all along (CC $SCRATCH/zz_delta/runs__<sweep>, in delta_data/ccin2p3.npz;
+      lxplus rerun of tp3_finfte_uubar_Zggg_d6_lad) but relm_delta.cell_delta looked them up as <sweep>__trial_-001: fixed
+      45ad8e527 (tests/test_relm_fixed_run.py). The other 58 (list: scratchpad trm7/lad_gone.txt) have no checkpoint: lxplus
+      runs/ holds only those 7 checkpoints, CC and Jean Zay runs/ none, CC $SCRATCH (depth 2) only eval outputs, Jean Zay
+      STORE/runs_archive''s 10 tp3_finfte_*.tar hold no _lad best checkpoint (FA-jeanzay-d493c894; tp3_finfte_uubar_Zggg_d6.tar
+      listed whole: models/ empty), no synfte tar. No eval-only batch is possible for them; D655 (''Just give me the plots
+      without them then'') covers the deleted ladder/finale runs; whether it covers the synthetic fixed runs is asked.'
   checked_before: 84e810794
   history:
   - at: '2026-11-30T09:20:05+00:00'
