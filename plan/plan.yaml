@@ -16081,6 +16081,9 @@ entries:
       top-level ; && || & newline, loops/groups/process substitutions inside; file written then read by a later writer; substitution
       keeps whole-command rule): 28 bypasses + 19 new flow bypasses refused (pytest tests/test_check_harms.py 11 passed);
       misfires passing 0/10 trunk 7c9ddf33c, 2/10 b03ffa231, 8/10 a0d6fe203'
+    - 'step 42 merged: trunk 869377c29 (ar42 721c96b33 + B2 test fix; repo-reviewer a64aac10651ba691a passed 721c96b33 and
+      merge e4c357a23 incl. trunk 5baae6556); worktrees wt-ar42, wt-ar42m removed (remove_worktree.sh fix 310731895); ar43_suites:
+      setup 471/479 with the 8 failures also at base 9abc4b710; hooks_real (b) group pending on trunk under detach ar43_postmerge'
     - 'step 42: repo-reviewer a64aac10651ba691a PASS on ar42 at a0d6fe203 (backlog advanced to a0d6fe203); merge waits only
       on detach ar43_suites (tip vs merge base 9abc4b710); reviewer follow-up: main() routes a hooks-dir mention to mention_is_code
       only when its writer regex matches, so an ls of the hooks dir piped to python3 -c removing files passes on trunk and
