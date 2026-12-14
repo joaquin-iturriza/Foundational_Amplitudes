@@ -88268,6 +88268,22 @@ entries:
       0.0123 (0.0397), 34 of 125. Model trained on Daniel''s catalogue: Daniel''s pools level 0.0049 (0.031), shape 0.00874
       (0.293); our pools level 0.323 (2.1), shape 0.522 (1.41). No ''bad set'' count is used from here on; step 4 groups by
       the pools'' order stamp.'
+  - at: '2026-12-14T02:10:15+00:00'
+    text: '2026-12-14 (owner a44f6f63d68a94de3): step 4 read (design passed 01:42). The level offset on Daniel''s 13 TeV pools
+      is carried by the model inputs built from the diagram sidecar, not by the labels nor the cuts. 37 of 125 DTD processes
+      have Born coupling-order sets that differ between Daniel''s minimal-QED sidecar and the catalog_v4 twin''s (dtd_cause.json
+      @1b01cc33a from FA-ccin2p3-188ca212); model trained on our catalogue, r = median log10(m / m on our twin pool) with
+      process-bootstrap 95%: r_all 2.25 [2.12, 2.36] (m 1.69 vs twin 0.0079), matched group 0.040 [-0.031, 0.086] (m 0.018).
+      Cuts ruled out: no event of any pool below min Delta R 0.4 (f_dr 0 on all 37, max 0.001 on the 88) and every event inside
+      catalog_v4''s acceptance (f_in median 1.0), r_in = r_all. Labels ruled out: the twins'' catalog_v4 standalones on 2000
+      rows per pool give med|ln(|M|^2_v4/label)| 0.006 on the 37, r_minus_label 2.26 [2.12, 2.37]. Inputs: re-read with each
+      probe''s twin''s diagrams (zero_shot_parent --diagrams-of; FA-ccin2p3-ba14d732, -5ebcaee6, reader FA-ccin2p3-a6a8dbd8,
+      dtd_cause_twindiag.json) gives m 0.0118, r_twindiag 0.20 [-0.03, 0.35], within the matched interval after the 0.054
+      widening; the 88 matched unchanged to the last digit (path check). Converse: Daniel''s model fed the catalog_v4 twins''
+      diagrams on its own pools goes from m 0.0084 to 2.32 on the 37, matched unchanged. Facts data/dtd_cause_facts.json @361d2e298,
+      figure figs/dtd_cause_dr (caption @b10862f39, check_caption OK). Consequence: the step-5 DTD floor (-0.170) reads an
+      input convention (which coupling monomials the sidecar lists), not physics or cuts; a model is wrong by ~e^1.7 when
+      its order features and off-shell masks name diagrams it did not train with for that process.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
