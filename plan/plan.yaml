@@ -65188,6 +65188,16 @@ entries:
         the seed band")) return None d = cell_delta((rec, sweep, hp), f"{sweep} hp{hp}") return None if d is None else float(np.median(abs_ln(d)))'
       at: '2026-12-14T02:43:06+00:00'
       by: aa84a203c9dfe0d22
+    - text: 'Collect: Delta = raw_pred/raw_truth - 1 per test event from preds_test.npz; META, the rebuilt validation MSE
+        of log|M|^2, = val_loss_rebuilt x prepd_std[0]^2'
+      src: analysis/transfer/collect_delta.py:33-40
+      cited: 't, p = z["raw_truth"].reshape(-1).astype(np.float64), z["raw_pred"].reshape(-1).astype(np.float64) out[os.path.basename(os.path.dirname(f))]
+        = ((p - t) / t).astype(np.float32) print(f"{os.path.basename(os.path.dirname(f))} {len(t)} median|Delta|={np.median(np.abs(out[os.path.basename(os.path.dirname(f))])):.3g}",
+        file=sys.stderr) # the rebuilt validation loss in MSE(log|M|^2), checked in delta_plots.py against the recorded value
+        d = os.path.dirname(f) try: ev, st = json.load(open(os.path.join(d, "eval_delta.json"))), json.load(open(os.path.join(d,
+        "data_stats.json"))) meta[os.path.basename(d)] = ev["val_loss_rebuilt"] * float(st["prepd_std"][0]) ** 2'
+      at: '2026-12-14T02:43:14+00:00'
+      by: aa84a203c9dfe0d22
     checked_by: a990c144dfdb10324
     checked_at: '2026-12-14T02:42:05+00:00'
 - id: preproc_settle
