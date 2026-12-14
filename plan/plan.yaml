@@ -107218,6 +107218,34 @@ entries:
     sources: '0.21 <- the single-probe seed band of med|Delta| (seed_noise.json, the pair''s design); the range rule <- the
       five trained processes'' own shifts, measured in the same read; 2000 events and the test split <- the pair''s held-out
       reads (HD5: test only)'
+    fix_at: '2026-12-14T17:23:06+00:00'
+    fix: '1) The flag-off reads cannot run as configured (checks 2 and 15: the measure''s readout is not shown written by
+      the job, and it will not be). Both runs compute their target through experiment._physics_logF with target_physics_orders
+      true (config/amplitudes.yaml:79; the F_g run calls it too, _physics_logF_g -> _physics_logF). Its mixed-order guard
+      at experiment.py:3578, assert not (o[1]==0 and (o[0]==0 or virt) and q+e > deg), lets the loop-induced entries through
+      only because their L_QCD is 1: with the recipe''s amp_orders [0,0,2,2], o[0]=0, virt is False (explicit order), q+e=4
+      > deg=nfinal=2, so every one of the 7 flag-off probes stops with ''mixed-order entry ... no diagram sidecar'' in both
+      runs. ZS_ALLOW_PHYSICS_MISMATCH does not reach that assert. Also, setting L_QCD in amp_orders changes the order vector
+      the target code reads (_orders_of), not only the input feature, so the read is not ''only the feature changes''. Fix:
+      change only the order feature the network sees (e.g. a zero_shot_parent.py option that overrides the order_labels column
+      L_QCD after load, with the target resolved from the probe''s own order vector), check it locally in .venv-cpu (a test
+      that loads one loop-induced entry both ways and asserts t identical and the order row''s first entry 0), and add in
+      loopflag.stats an assert that t is identical between variants and that rows is non-empty (len(rows)==n: with pool_row
+      empty the current rows-equal check passes vacuously). 2) Outcome (check 4): the two branches do not cover every result.
+      (a) If the network ignores the flag everywhere (all five trained shifts near 0), Z H''s shift falls inside their range
+      and is called ''flag as a rule'', the opposite reading; add a branch for ''flag unused'' with a sourced bar (e.g. trained
+      |shift| below the 0.21 band, or below the 3-6 level move the check measured). (b) Z H''s |shift| above the largest trained
+      |shift| (outside the range on the far side) maps to neither branch; say what it means. (c) State what each outcome changes
+      for the entry (what goes to Joaquin as the answer to ''why loop induced works so poorly'', and what is designed next
+      on each branch). 3) Wall-time target and GPU-h of the 4 jobs are not stated (CLAUDE.md: target recorded on the entry
+      before submission, time from one forward pass per read, e.g. the 2026-12-10 catcase_read reads'' rate on the same pools);
+      add them. Passed as is: one change against the same events of the same model (control matched); the check data (data/per_event.json,
+      re-read: at sqrt(s_hat) 320-470 GeV and med ln|M|^2 -10.22 on both pools, med Delta_g -6.41 catalog_v4 pool vs -12.07
+      13 TeV pool, Delta_R 0.29 vs 3.90) show the level responds to the order vector by 3.6-5.7; deterministic reads need
+      no seeds (D922 one pretraining per arm); the 6a06a45d1 fix gives hd_gg_zh_loop [1,0,2,2] (reads_sidecar_orders, test_order_features);
+      test pools of all 7 probes are on Jean Zay; prior search (docs/results.tex for L_QCD, loop flag, order feature, order
+      vector, gg_zh, amp_orders; plan show fg_preproc; site decisions) found no read of a network''s response to its order
+      features.'
   targets:
   - batch: fgpre_prebuild_Fg
     wall_h: 2.3
