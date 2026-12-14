@@ -367,3 +367,18 @@ def test_live_text_long_queue_one_scontrol_call(tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", str(b) + os.pathsep + os.environ["PATH"])
     txt = dd.live_text()
     assert "run_trial_7_named" in txt and "other" not in txt
+
+
+def test_link_listed_removes_only_the_stage_link():
+    with tempfile.TemporaryDirectory() as t:
+        s, p, b = _tree(t)
+        run = os.path.join(p, "runs", "cc_copy")
+        os.makedirs(os.path.join(run, "models")); os.makedirs(os.path.join(run, "sigma_stage"))
+        open(os.path.join(run, "models", "model_run0_best.pt.gz"), "wb").write(b"\0" * 10)
+        os.symlink("../models", os.path.join(run, "sigma_stage", "models"))
+        lst = os.path.join(t, "list.txt")
+        open(lst, "w").write("runs/cc_copy/sigma_stage/models\nruns/gone/sigma_stage/models\n")
+        out = _run(s, p, b, "--classes", "link_listed", "--list", lst)
+        assert not os.path.lexists(os.path.join(run, "sigma_stage", "models"))
+        assert os.path.exists(os.path.join(run, "models", "model_run0_best.pt.gz"))
+        assert "ABSENT link runs/gone/sigma_stage/models" in out and "deleted link_listed: 1 entries" in out

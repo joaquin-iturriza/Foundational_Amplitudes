@@ -39,6 +39,9 @@ CPU job (scripts/job_delete_debris.sh), never on a login node. Classes, each re-
   mg_listed  MadGraph outputs <name>_standalone / <name>_events directly under the MadGraph work dir (MG5_WORK_DIR),
            named one per line in a committed --list file: outputs our tools made by mistake (audit_pools' gg->ZH loop
            build, catalog_case 2026-12-02); only with --classes mg_listed
+  link_listed  stage model links runs/<run>/<stage>/models -> ../models named one per line in --list, made by hand on a
+           copied run (fg_preproc, Jean Zay 2026-12-14); the link alone is removed, never its target (base_experiment
+           _torch_load reads <run>/models without it); only with --classes link_listed
 Scheduler logs (*.out in the checkout root) are never deleted here: committed analyses parse them (ws_objective_check.py,
 cited as % src: in docs/results.tex; size_figs.py), so they are evidence, not debris (design review 2026-11-25).
 A class whose listed total exceeds 2x its expected size (--expect-gib) is skipped and reported. Writes the manifest (class, apparent bytes, path) to --manifest before deleting anything, then deletes and prints the
@@ -424,6 +427,14 @@ def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None, list
                     yield "mg_listed", p
                 else:
                     print("ABSENT mg output %s" % k)
+    if "link_listed" in classes and listed:
+        for k in (ln.strip() for ln in open(listed)):
+            if k and not k.startswith("#"):
+                p = os.path.join(os.environ["PROJECT_DIR"], k)
+                if os.path.islink(p):
+                    yield "link_listed", p
+                else:
+                    print("ABSENT link %s" % k)
     if "run_preds" in classes:
         kept = {}
         for p, why in run_pred_files(roots, plan):
@@ -453,7 +464,7 @@ def main():
     ap.add_argument("--pred-days", type=float, default=7.0, help="preds: kept while any file is newer")
     ap.add_argument("--plan", default=os.path.join(ROOT, "plan", "plan.yaml"))
     ap.add_argument("--list", default=None, help="listed: a committed file of run dirs / run preds dirs, one per line")
-    ap.add_argument("--expect-gib", default="smoke=1.4,mmap=4.8,catft=17.0,lxplus_copy=27.0,scratch=2.2,smoke_models=7.0,preds=27.6,mmap_shifted=16.8,run_preds=30.0,mg_listed=0.1,stale_alphas=1.0",
+    ap.add_argument("--expect-gib", default="smoke=1.4,mmap=4.8,catft=17.0,lxplus_copy=27.0,scratch=2.2,smoke_models=7.0,preds=27.6,mmap_shifted=16.8,run_preds=30.0,mg_listed=0.1,stale_alphas=1.0,link_listed=0.001",
                     help="the inventory's apparent GiB per class (FA-ccin2p3-b949c4ee); a class listing over 2x is skipped")
     ap.add_argument("--run-roots", default=None, help="run_preds: comma-separated roots (default $PROJECT_DIR/runs, "
                     "$PROJECT_DIR/runs_from_lxplus, $RESULTS_DIR, $SWEEP_DIR)")
@@ -496,6 +507,9 @@ def main():
         elif c == "mg_listed":   # a process output right under the MadGraph work dir, never the install
             import mg5_pipeline_final as mg
             assert os.path.dirname(p) == mg.WORK_DIR.rstrip("/") and p.endswith(("_standalone", "_events")), p
+        elif c == "link_listed":  # only a models -> ../models link two levels under runs/
+            assert os.path.islink(p) and os.path.basename(p) == "models" and os.readlink(p) == "../models" and \
+                os.path.dirname(os.path.dirname(os.path.dirname(p))).startswith(os.path.join(os.environ["PROJECT_DIR"], "runs")), p
         elif c == "catft":
             assert os.path.dirname(p) == scratch and os.path.basename(p) in CATFT, p
         elif c == "mmap_listed" and os.path.basename(p).startswith("feat_"):   # one feature set, two levels under a key
