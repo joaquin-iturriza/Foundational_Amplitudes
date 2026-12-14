@@ -69,6 +69,9 @@ def canonical(path, arm, D):
                                                                   "fine_tune.layer_decay")]
     if arm in SCRATCH:
         cfg["lr_law"] = {"setting": "scratch", "d_train": D, "n_processes": 1}
+        # the scratch law has a B_eff term, so lr_law needs the batch named: the parents' training.batchsize (config.yaml
+        # of catcase_v4_qn/pid_large_s42), which the run caps to D/2 (experiment.py n_train / 2) as lr_centre does
+        fx["training.batchsize"] = 8192
     else:
         fx.pop("training.lr", None)
         fx.update({"fine_tune.lr_scale": 1.0, "fine_tune.layer_decay": 0.9})

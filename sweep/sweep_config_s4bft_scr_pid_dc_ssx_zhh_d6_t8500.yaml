@@ -38,6 +38,7 @@ fixed_params:
   plot: 'true'
   warm_start_idx: 'null'
   fine_tune.pretrained_path: 'null'
+  training.batchsize: 8192
 range_extension:
   enabled: false
 search_space:
