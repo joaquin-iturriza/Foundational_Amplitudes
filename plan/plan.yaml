@@ -91271,6 +91271,32 @@ entries:
       dtd_bias.py --cause on the v4_qn and dan_qn read folders, wall target 0.3 h (dtd_bias.py''s read of the same npz files
       ran in minutes; here also 125 pool row reads of 1e4 rows), --timeout 3600; figure drawn at home from data/dtd_cause.json.'
     sources: D629, D646, D922, D117; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json (0.054)
+    fix_at: '2026-12-14T01:33:05+00:00'
+    fix: 'Check 2/5 (prior and measure): the design''s test for cause (a) is a per-process order stamp, grouped against matched
+      processes, and its ''orders'' verdict is r_in staying high. It leaves out committed prior work that already measures
+      the label part of (a) directly: analysis/catalog_v4/pp_physics_check.py eval (data/pp_physics_check.json) ran catalog_v4''s
+      own standalones (QED<=b) on rows of the 13 TeV minimal-QED pp pools. On the classes that match this entry''s bad dc_
+      processes, the per-event ln(|M|^2_v4/label) is tiny: ud->ddW+ median 0.013 (90% quantile 0.084), uu->uuZ 0.010 (0.054),
+      uux->ddxZ -0.017 (0.033). Over the 253 ''ew'' classes the median is 0.005. Against that, our model''s m on the dc_ twins
+      is 1.90, 1.67 and 1.69 (dtd_bias.json). So the difference in the |M|^2 function from the coupling orders looks about
+      100x too small to explain the error. The other route of (a) is the one par:v4_vs_pp names: the model is fed Daniel''s
+      minimal-QED order vector, a combination it never trained on for that process, plus that order''s physics factor (logF/C_p).
+      The stamp cannot tell these two routes apart, and it confounds both with process type (the mismatched group is the four-quark
+      and coloured processes). Fix: cite pp_physics_check''s numbers in the prior. Split (a) into (a1) labels, by rescoring
+      the DTD test rows with each twin''s catalog_v4 standalone along pp_physics_check.py evaluate''s route (CPU job on CC;
+      the twins'' standalones exist): per event ln(|M|^2_v4/label) set beside the model''s Delta. And (a2) the model''s order
+      input and physics factor: the order column and logF the DTD read fed, against the twin''s, and the direct test, a re-read
+      of the mismatched DTD pools with the twin''s order vector and physics factor (one short GPU read, so (a2) is its delta
+      against the existing read). Nothing orders these, so they go out together with the --cause job. Check 4 (threshold sources):
+      the premise ''no Delta R cut'' is sourced to D117, but D117 does not say it (its covers are pp-beam sampling for catalog_v3).
+      Daniel''s run_card.dat (recipes/catalog_daniel/src) has no dr* lines at all, so MadEvent fills in its defaults, which
+      I recall include Delta R 0.4 on jj, ll, aa, aj, jl and al (from memory, not checked against the MadGraph install). Read
+      the cuts the dc_ pools were actually generated with (the run''s banner or run_card) and state the outcome when f_dr
+      is about 0 (cuts (b) excluded by construction). Also, ''r_in close to r_all'' and ''m rises at min Delta R < 0.4'' carry
+      no number: give each the same widened-interval non-overlap rule with its source, or drop it. Passing: check 3 (effect
+      log10(1.69/0.018) about 2 against a seed band of 0.054, dan_on_v4_seed_spread.json); check 0 (one CPU job, 0.3 h); check
+      16 (Daniel''s 13 TeV test pools, 1e4 per pool, as the DTD read); checks 9-15 and 17-18 do not apply (no training); check
+      19 (figure after the JSON it reads).'
   step_waits:
     '4': ab5ac1bdc257a23bb
   handoff:
