@@ -92480,6 +92480,23 @@ entries:
       control comparison reproduces interp_read.json''s v4_D exactly (relabels +0.220 [0.013,0.343], Daniel''s new +0.083,
       more legs +0.013, one loop -0.011, hard regions -0.018, new combinations +0.031); new beside it: H3 +0.091 [0.026,0.143]
       (band 0.090, LEVEL), training pp -0.009 [-0.013,-0.004], training e+e- -0.014 [-0.028,-0.001] (band 0.048, LEVEL).'
+  - at: '2026-12-14T14:53:53+00:00'
+    text: 'Ablation read (ablation_read.py @a15f3e3db, out/ablation_read.json @b615c79a7; reads FA-ccin2p3-5dc34b8c/6cdc99e5/c04814b5/991a3ef8
+      against the controls'' test-split reads FA-ccin2p3-7785dc45 QN, -10399e60 pID). D = median over probes of log10(m_arm/m_ref),
+      m = med|ln(|M|^2_pred/|M|^2_true)|, 95% probe bootstrap, band per group. (1) B, L and the four zero columns: LEVEL on
+      all 9 groups (D from -0.058 Daniel''s new to +0.039 relabels; training pp +0.004, e+e- +0.004): removed per the design
+      (D630). (2) also without spin: WORSE on the hard regions, D +0.117 [0.076,0.179] (factor 1.31, band 0.048; MSE D +0.117);
+      within band elsewhere but positive on 7 of 9 groups (training e+e- +0.056, more legs +0.045, H3 +0.061); on e+e- ->
+      c cbar H at 6-20 TeV m goes 0.34 -> 10.3: spin kept. (3) PDG id through the linear encoder against the token: LEVEL
+      on 8 groups, WORSE on H3 +0.386 [0.314,0.441] (x2.4); with mass +0.370; mass against no mass on H3 +0.017 LEVEL. H3
+      = held-out classes with an external top at 172.5 GeV (recipes/select_catalog_v4.py:21), the training holds tops only
+      at 50/300/600 (catalog_v4_train.yaml: 35 processes each), and species_onehot gives every table row its own column (particle_ids.py:544-548,
+      species_pdgs particle_ids.py:649-665), so the species arms read an untrained 172.5 GeV top column while the token cell
+      reads its trained token 6 (experiment.py:2421-2424): an unseen-token read, against D634; the design''s rule (e not level
+      -> f read against e only) fires on H3 alone. (4) QN against pIDs, best of each side per group: LEVEL on every group
+      (relabels +0.105, Daniel''s new +0.180, H3 +0.091, training pp -0.001, e+e- -0.014): the design''s outcome is pIDs,
+      the simplest, unless the BSM test (D634) separates them. Correction: the design and setup call H3 ''top at 50/300/600
+      GeV''; it is the physical top, the heavy-top masses are the training''s.'
   designs:
   - at: '2026-11-28T19:49:24+00:00'
     question: Does each encoding entry earn its place (D630) and, with the redundant ones removed, does the quantum-number
