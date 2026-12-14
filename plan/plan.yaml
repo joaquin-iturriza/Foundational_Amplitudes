@@ -96642,6 +96642,14 @@ entries:
       the cell''s number is provisional until it ends. Design outcome for t t~: the fine-tune search under the settings in
       force still loses the edge; step 6''s decomposition re-run at the new picks is the next step (step 9 already reads the
       path''s input parts).'
+  - at: '2026-12-14T20:50:17+00:00'
+    text: '2026-12-14 step 7 final read, both targets (FTEDGE_STEP=7 readout.py collect s7: 35 of 35 runs with predictions,
+      CC job FA-ccin2p3-4328e5e1; search_read.py --figs @8d965b96d, data/search_read_s7.json; fig ft_edge_s7_search_picks).
+      e+e- -> t t~ one loop (V/B), scratch search now 11 trials with the lr edge wave: val-MSE picks ft trial 1877 (batch
+      1339, lr_scale 7.04) test median 3.05e-4 vs scr trial 1915 (batch 385, lr 1.83e-3) 8.42e-6, G=scr/ft 0.028 loss (was
+      0.062 against trial 1230), every region 0.022-0.046; by val median ft trial 655 2.47e-5 vs scr trial 947 7.32e-6, G
+      0.297 loss (regions 0.26-0.55). b b~ ZZ unchanged (G 3.25 gain by val MSE; 1.32 within by val median). Not provisional
+      any more.'
   step_waits_at:
     '2': '2026-12-14T15:04:10+00:00'
     '3': '2026-12-14T18:01:48+00:00'
