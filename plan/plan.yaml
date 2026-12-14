@@ -98519,7 +98519,8 @@ entries:
       Seeds: one (D922), band 0.090 = H3 seed-pair spread. Terms searched: ttxh, ttH, t\bar{t}H, httx, hhttx, zhh, multi-H,
       multi-Higgs, storyline, two camps; plan extrap_explain, qn_embedding; decisions 4b, ttH, multi-H, fine-tune.'
   step_waits:
-    '2': FA-ccin2p3-81727a6b (storyline4b remote read; then storyline4b.py read --from-out its ccj_results file)
+    '2': 2026-12-15 the main session's cold read of the 4b zero-shot figures (handed back 2026-12-14); then the results.tex
+      write-up
     '8': 2026-12-15 the revised stage-B design with its four FIX points done (B3 per-probe candidate factor, sidecar wall
       times and MadEvent sizing, disk, B2/B3 mimicB readout with a dry run)
     '9': FA-ccin2p3-81727a6b (step 2's read picks the fine-tune targets)
@@ -99612,7 +99613,7 @@ entries:
     '7': '2026-12-07T21:54:19+00:00'
     '8': '2026-12-14T00:12:23+00:00'
     '3': '2026-12-09T12:21:15+00:00'
-    '2': '2026-12-14T14:30:36+00:00'
+    '2': '2026-12-14T15:00:11+00:00'
     '9': '2026-12-14T14:30:44+00:00'
   links:
   - decision: D716
