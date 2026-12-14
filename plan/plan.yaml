@@ -99741,6 +99741,9 @@ entries:
       the data to show what you want. Explain what you are doing and why it is correct.
     said_at: 2026-12-08T14:16
     at: '2026-12-08T14:18:20+00:00'
+  - text: extrapolation for the same setups, including kinematic distributions, for instance $t\bar{t}H$ and multi-$H$
+    said_at: 2026-11-28T19:09
+    at: '2026-12-14T15:30:55+00:00'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
