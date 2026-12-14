@@ -602,6 +602,17 @@ def sidecar_born_orders(path):
     return sorted(out) or None
 
 
+def reads_sidecar_orders(cfg):
+    """Whether an entry's coupling powers (order features and target monomial) come from its diagram sidecar: an entry
+    without an explicit order, and an lhe_pp pool (pp13_, pp13v4_, ee4_, dc_, dsh_, dE100_, hd_: MadEvent events of a
+    catalog entry), which carries its entry's table order explicitly but is that entry (E3058), unless it is
+    loop-induced (MadGraph's [noborn=...]): its sidecar holds no Born, and sidecar_born_orders' loop rule (QCD - 2)
+    would strip the loop's own g_s^2 (hd_gg_zh_loop read [1, 0, 0, 2] for its twin's [1, 0, 2, 2])."""
+    if cfg.get("order") is None:
+        return True
+    return cfg.get("kind") == "lhe_pp" and "noborn" not in str(cfg.get("proc_str", ""))
+
+
 def order_vector_from_diagrams(cfg, born_orders, o=None):
     """The order vector of a catalog entry's stored target with its coupling powers read from the generated diagrams
     (sidecar_born_orders) instead of the catalog's hand-set alphas_power and QED<=N, in order_vector's convention:
@@ -613,9 +624,7 @@ def order_vector_from_diagrams(cfg, born_orders, o=None):
     without diagrams keeps `o`. Only the model's order features and the target read this: the pools' recipe_id leaves
     amp_orders out and keys on alphas_power, which stays the catalog's, so no stored pool or recipe id changes."""
     o = list(order_vector(cfg) if o is None else o)
-    # an lhe_pp pool (pp13_, pp13v4_, ee4_, dc_, dsh_, dE100_: MadEvent events of a catalog tree) carries its tree's
-    # table order explicitly but is that tree: it reads its diagrams like the tree (E3058)
-    if (cfg.get("order") is not None and cfg.get("kind") != "lhe_pp") or not born_orders:
+    if not reads_sidecar_orders(cfg) or not born_orders:
         return o
     pref = 1 if (cfg.get("kind") == "virt" and cfg.get("alphas_prefactor")) else 0
     return [int(o[0]), int(o[1]), max(a for a, _ in born_orders) + pref, max(b for _, b in born_orders)]

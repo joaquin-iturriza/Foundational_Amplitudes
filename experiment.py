@@ -3571,7 +3571,7 @@ class AmplitudeExperiment(BaseExperiment):
             # an lhe_pp pool (pp13_, pp13v4_, ee4_, dc_, dsh_, dE100_: MadEvent events of a catalog tree) carries its tree's table order
             # explicitly, but is that tree: its powers come from its sidecar like the tree's (catalog_coverage, E3058:
             # the smoke refused pp13v4_udx_adxgu, mixed [0,0,3,3], whose sidecar was there but never read)
-            if _from_diag and (pc.get("order") is None or pc.get("kind") == "lhe_pp"):
+            if _from_diag and mg.reads_sidecar_orders(pc):   # a loop-induced lhe_pp pool keeps its order
                 bo = self._diagram_born_orders(name)
                 if bo is not None:
                     q, e = mg.target_monomial_from_diagrams(pc, bo)

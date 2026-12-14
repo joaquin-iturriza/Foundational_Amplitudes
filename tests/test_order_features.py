@@ -83,6 +83,15 @@ def test_from_diagrams():
         assert mg.target_monomial_from_diagrams({**virt, "alphas_prefactor": True}, q) == (1, 2)
         expl = {"nfinal": 2, "order": [1, 0, 2, 2]}
         assert mg.order_vector_from_diagrams(expl, [(0, 2)]) == [1, 0, 2, 2]  # loop-induced: explicit order kept
+        # a MadEvent pool of a loop-induced entry (hd_gg_zh_loop) keeps it too: its sidecar has no Born, and the loop
+        # rule (QCD - 2) read [1, 0, 0, 2]; a MadEvent pool of a tree still reads its sidecar
+        q = mg.sidecar_born_orders(_sidecar(d, "loopind", [(0, 2)], loop=True))   # the helper writes QCD + 2 on a loop
+        lhe_loop = {"nfinal": 2, "kind": "lhe_pp", "order": [1, 0, 2, 2], "proc_str": "g g > z h [noborn=QCD]"}
+        assert q == [(0, 2)] and mg.order_vector_from_diagrams(lhe_loop, q) == [1, 0, 2, 2]
+        assert not mg.reads_sidecar_orders(lhe_loop) and not mg.reads_sidecar_orders(expl)
+        assert mg.order_vector_from_diagrams(mg.PROCESSES["hd_gg_zh_loop"], q) == [1, 0, 2, 2]
+        lhe_tree = {"nfinal": 3, "kind": "lhe_pp", "order": [0, 0, 2, 3], "proc_str": "b b~ > b b~ h"}
+        assert mg.reads_sidecar_orders(lhe_tree) and mg.order_vector_from_diagrams(lhe_tree, [(0, 3)]) == [0, 0, 0, 3]
         assert mg.order_vector_from_diagrams(pure, None) == [0, 0, 2, 3]     # no sidecar: the table
     # the affected entries' table values really are wrong
     for n, (nf, k) in AFFECTED.items():
