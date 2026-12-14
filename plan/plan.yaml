@@ -104168,12 +104168,10 @@ entries:
     said_at: 2026-12-08T16:28
     at: '2026-12-14T09:51:28+00:00'
   owner:
-    agent: ab51490404b5869d7
-    state: stopped
-    since: '2026-12-10T15:10:52+00:00'
-    state_at: '2026-12-13T17:05:28.426000+00:00'
-    context: 246642
-    context_at: '2026-12-13T17:12:59+00:00'
+    agent: a9170cfcb46f483f0
+    state: working
+    since: '2026-12-14T09:52:03+00:00'
+    state_at: '2026-12-14T09:52:03+00:00'
   setup:
     lines:
     - text: 'Suprio''s target is T_g = ln|M|^2 - ln F_g with ln F_g = (4-N) ln(s_hat/s0) + ln N_c^(L+n_g) - ln IDEN + ln X:
