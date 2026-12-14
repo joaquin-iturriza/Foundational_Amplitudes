@@ -41451,6 +41451,12 @@ entries:
     answers_after: '2026-12-14T16:56:20+00:00'
     covers:
     - draft_rewrite
+  - said_at: '2026-12-14T20:03:57.644000+00:00'
+    text: 2. Just leave it like that
+    decision: D948
+    answers_after: '2026-12-14T18:37:55+00:00'
+    covers:
+    - draft_rewrite
   decisions:
   - D365
   - D445
@@ -41462,6 +41468,7 @@ entries:
   - D731
   - D938
   - D941
+  - D948
   next:
     3: 'Het loss vs MSE (Fig. 9, removed from the draft by Joaquin 2026-11-13): come back to it. The het network leaves ~1-11%
       of 2->2 test events unfitted with large sigma (median |Delta| better 118/146, MSE worse on most 2->2); evaluation checked,
@@ -41810,7 +41817,7 @@ entries:
     prior: 'D941 "I said for some we put both, we change the others, with the necessary text changes"; finding 2026-12-14
       (draft_rewrite: Figs. 18, 20 left, 21, 22 swapped to the median)'
     blocks: nothing
-    blocks_steps: []
+    blocks_steps: &id003 []
   - ask: 'Scope: Fig. 20''s right panel (the input ablation) cannot be redrawn in the median as you asked for the figures
       other than 14 and 16: the eight trained networks exist, but the 448-process data pools they were scored on were deleted
       from the cluster scratch and exist on no site. Either we regenerate those 448 pools (train and validation, same cuts)
@@ -41822,7 +41829,9 @@ entries:
     prior: 'D941 "I said for some we put both, we change the others, with the necessary text changes"; finding 2026-12-14
       (draft_rewrite: Figs. 18, 20 left, 21, 22 swapped to the median)'
     blocks: nothing
-    blocks_steps: &id003 []
+    blocks_steps: []
+    answered_at: '2026-12-14T20:03:57.644000+00:00'
+    decision: D948
   owner:
     agent: a00f76e5df91f2ecd
     state: working
@@ -43388,7 +43397,7 @@ entries:
     the cluster scratch and exist on no site. Either we regenerate those 448 pools (train and validation, same cuts) and re-score
     the eight networks in the median, checking that the rebuilt pools reproduce each run''s stored normalisation; or this
     one panel stays in MSE, said in its caption. Which?'
-  waiting_since: '2026-12-14T18:37:55+00:00'
+  waiting_since: '2026-12-14T18:36:47+00:00'
   searched: 'site decisions D938, D941 (median replaces MSE for the others) and CLAUDE.md data rules: none covers lost data;
     regeneration costs generation time on 448 processes'
   ask_prior: 'D941 "I said for some we put both, we change the others, with the necessary text changes"; finding 2026-12-14
