@@ -41466,9 +41466,6 @@ entries:
     3: 'Het loss vs MSE (Fig. 9, removed from the draft by Joaquin 2026-11-13): come back to it. The het network leaves ~1-11%
       of 2->2 test events unfitted with large sigma (median |Delta| better 118/146, MSE worse on most 2->2); evaluation checked,
       no bug; training precision not checked'
-    5: Ask Joaquin which of the twelve Secs. 3-6 draft figures with MSE axes (data saving, generation mix, pp coverage, steering,
-      pIDs vs QN, unseen, target, Muon, k-shot, rung focus, KIT median, KIT bulk) get new median-|log ratio| versions, shown
-      to him as separate files first (D642)
   done_when: null
   notes_ref: null
   match: none
@@ -42730,11 +42727,6 @@ entries:
       if:
       - 'Joaquin returns to it: design the follow-up he asks for'
       - 'never: stays out of the paper'
-    5:
-      feeds: which draft figures get a relative-measure version
-      if:
-      - 'he names figures: their owners draw them as separate files'
-      - 'he says none: nothing redrawn'
   links:
   - decision: D714
     clause: 'draft_rewrite: the twelve MSE figures of Secs. 3-6 redone in the median of |log(|M|^2_pred/|M|^2_true)| where
