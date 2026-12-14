@@ -38,6 +38,13 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "analysis", "catalog_case")]
 RUNS = {"qn": "catcase_v4_qn_large_s42", "no_BL": "qnabl_v4_no_BL_large_s42",
         "no_BL_spin": "qnabl_v4_no_BL_spin_large_s42", "pid": "catcase_v4_pid_large_s42",
         "species": "qnabl_v4_species_large_s42", "species_mass": "qnabl_v4_species_mass_large_s42"}
+# one-entry-out arms (design 2026-12-14): each entry removed alone from the D630 table, against that table's arm
+ENTRIES = {"no_Q": ("charge", "without $Q$", "vermillion"), "no_T3": ("weak isospin", "without $T_3$", "orange"),
+           "no_colour": ("colour representation", "without colour", "purple"),
+           "no_gen": ("generation", "without generation", "blue"), "no_mass": ("mass", "without mass", "sky")}
+RUNS.update({a: f"qnabl_v4_no_BL_{a}_large_s42" for a in ENTRIES})
+SETS = {"ablation": ["qn", "no_BL", "no_BL_spin", "pid", "species", "species_mass"],
+        "entries": ["no_BL", "no_BL_spin", *ENTRIES]}
 QN_SIDE, PID_SIDE = ("qn", "no_BL", "no_BL_spin"), ("pid", "species", "species_mass")
 # figure names say what differs between the arms (CLAUDE.md); PDG-id arms open and dashed, as interp_read
 ARMS = {"qn": {"label": "all quantum numbers", "color": "blue", "marker": "o", "zorder": 4},   # the control on top
@@ -48,10 +55,13 @@ ARMS = {"qn": {"label": "all quantum numbers", "color": "blue", "marker": "o", "
         "species": {"label": "PDG id, linear", "color": "vermillion", "marker": "D", "open": True, "line": "--"},
         "species_mass": {"label": "PDG id + mass, linear", "color": "purple", "marker": "P", "open": True,
                          "line": "--"}}
+for a, (_, lab, c) in ENTRIES.items():   # read against the D630 table arm (without B, L)
+    ARMS[a] = {"label": lab, "color": c, "marker": "o"}
 # (arm, reference): the design's comparisons; pid against qn reproduces interp_read.json's v4_D (a cross-check)
 COMPARE = [("no_BL", "qn"), ("no_BL_spin", "qn"), ("species", "pid"), ("species_mass", "pid"),
            ("species_mass", "species"), ("pid", "qn")]
-ARM_VS_CTRL = COMPARE[:4]
+COMPARE += [(a, "no_BL") for a in ENTRIES] + [("no_BL_spin", "no_BL")]
+ARM_VS_CTRL = COMPARE[:4] + [(a, "no_BL") for a in ENTRIES] + [("no_BL_spin", "no_BL")]
 ZS_EXTRA = [("H3", "external top at 172.5 GeV", ["H3"])]
 # the box's x label: the median |ln ratio| as the Delta figures write it (Delta = ln ratio)
 YL = r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
@@ -172,8 +182,28 @@ def analyse(pp, rng=None):
     return res, decisions(res)
 
 
+def decisions_entries(res):
+    """The one-entry-out design's rule (2026-12-14): LEVEL on every group -> the entry goes; WORSE on any -> kept,
+    naming the groups; BETTER somewhere and WORSE nowhere -> removed, the gain named."""
+    arms = [a for a in [*ENTRIES, "no_BL_spin"] if any(f"{a}/no_BL" in r for r in res.values())]
+    empty = {a: [k for k in res if not res[k].get(f"{a}/no_BL", {}).get("n")] for a in arms}
+    if any(empty.values()):
+        return {"NO DECISION": "groups without data: " + "; ".join(f"{a}: {', '.join(v)}" for a, v in empty.items() if v)}
+    d = {}
+    for a in arms:
+        v = {k: res[k][f"{a}/no_BL"]["verdict"] for k in res}
+        worse, better = [k for k, x in v.items() if x == "WORSE"], [k for k, x in v.items() if x == "BETTER"]
+        lab = ENTRIES[a][0] if a in ENTRIES else "spin"
+        d[a] = (f"{lab}: kept, WORSE on " + ", ".join(worse) if worse else
+                f"{lab}: removed, BETTER on " + ", ".join(better) if better else
+                f"{lab}: removed from the canonical encoding (LEVEL on every group)")
+    return d
+
+
 def decisions(res):
-    """The design's outcome rules (2026-12-13)."""
+    """The design's outcome rules (2026-12-13); the one-entry-out set's in decisions_entries."""
+    if not any("no_BL/qn" in r for r in res.values()) and any(f"{a}/no_BL" in r for r in res.values() for a in ENTRIES):
+        return decisions_entries(res)
     d = {}
     # a decision only where every group holds the comparison (review 2026-12-13: a missing read read as LEVEL)
     empty = {c: [k for k in res if not res[k].get(c, {}).get("n")] for c in ("no_BL/qn", "no_BL_spin/qn",
@@ -306,17 +336,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["read", "draw", "selftest", "remote"])
     ap.add_argument("--as", dest="alias", action="append", default=[], metavar="ARM=RUN")
-    ap.add_argument("--out", default="ablation_read")
+    ap.add_argument("--out", default=None, help="default ablation_read, entries_read for --set entries")
+    ap.add_argument("--set", default="ablation", choices=list(SETS), help="the arms read (entries: one-entry-out)")
     ap.add_argument("--runs", help="remote: the arm -> run map as JSON")
     a = ap.parse_args()
     if a.cmd == "selftest":
         return selftest()
     if a.cmd == "remote":
         return remote(a.runs)
+    a.out = a.out or {"ablation": "ablation_read", "entries": "entries_read"}[a.set]
     path = os.path.join(HERE, "out", a.out + ".json")
     if a.cmd == "read":
         from analysis.common.readers import site_python
-        runs = dict(RUNS, **dict(kv.split("=", 1) for kv in a.alias))
+        runs = dict({k: RUNS[k] for k in SETS[a.set]}, **dict(kv.split("=", 1) for kv in a.alias))
         src = ("import sys; sys.path.insert(0, 'analysis/qn_embedding'); import ablation_read as A; "
                "A.remote(sys.argv[1])")
         o = site_python(src, ["'" + json.dumps(runs) + "'"], "ABLREAD", timeout=600, job_timeout=3600)
