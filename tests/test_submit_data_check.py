@@ -121,6 +121,11 @@ def test_refused_submit_returns_its_pick_unit():
             assert any("hides the submission's exit status" in x for x in g.problems({"tool_input": {"command": c}}))
         assert json.load(open(f))["quota"]["ccin2p3"] == 1
         assert not any("exit status" in x for x in g.problems({"tool_input": {"command": "set -o pipefail; " + cmd + " | tail"}}))
+        # --check and --help submit nothing (B2 replay: nine such commands of the night were refused wrongly)
+        for c in ("site submit --help 2>&1 | head -30", cmd.replace(" -- ", " --check -- ") + " 2>&1 | tail -8",
+                  "site submit --help | head; " + cmd + " | tail"):
+            hit = any("exit status" in x for x in g.problems({"tool_input": {"command": c}}))
+            assert hit == c.endswith("| tail"), c
         # an unrelated failure (no `site:` refusal) keeps the unit spent
         json.dump({"ts": int(time.time()), "quota": {"ccin2p3": 1}}, open(f, "w"))
         assert g.problems(inp) == []

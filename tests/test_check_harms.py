@@ -143,3 +143,35 @@ def test_sync_refuses_own_uncommitted_code(tmp_path, monkeypatch, capsys):
     assert not pushed and "uncommitted changes" in capsys.readouterr().err
     with pytest.raises(SystemExit, match="stop after the push"):
         s.cmd_sync(ns(True))                                          # --allow-dirty ships the committed branch
+
+
+# --- submit_guard: a piped `site submit` (dcbcb1650: a pipe masks the exit status, so a refused submit's pick unit is
+# never refunded) ---------------------------------------------------------------------------------------------------
+
+def _piped_refused(cmd):
+    import cmdparse, submit_guard as g
+    return any("hides the submission's exit status" in x for x in (g.placement(cmd, cmdparse.scan_text(cmd)) or []))
+
+
+def test_piped_real_submit_refused():
+    """The harm: a piped submission that spends a pick unit. The 155 recorded refusals of 2026-11-29..12-14 whose
+    piped `site submit` submits (tests/fixtures/check_misfires/piped_submit.json, kind 'submits') stay refused."""
+    real = [x for x in _misfires("piped_submit") if x["kind"] == "submits"]
+    assert len(real) == 155
+    for x in real:
+        assert _piped_refused(x["command"]), (x["ts"], x["command"][:200])
+    cmd = "site submit ccin2p3 FA scripts/job_catalog_v3_short.sh --item x -- v4 --check"   # --check of the job, after --
+    assert _piped_refused(cmd + " | tail") and not _piped_refused("set -o pipefail; " + cmd + " | tail")
+
+
+def test_piped_check_help_spend_no_unit_and_pass():
+    """--check and --help submit nothing: submit_guard spends no unit for them (named_submissions), so a pipe hides no
+    refund. The 108 recorded refusals whose every piped submit is --check, --help or -h now pass."""
+    import cmdparse, submit_guard as g
+    misf = [x for x in _misfires("piped_submit") if x["kind"] == "check/help"]
+    assert len(misf) == 108
+    for x in misf:
+        c = x["command"]
+        assert not _piped_refused(c), (x["ts"], c[:200])
+        units = [sp for sp in g.named_submissions(cmdparse.scan_text(c)) if sp[0] != "auto" and not sp[0].startswith("-")]
+        assert not units, (x["ts"], c[:200])
