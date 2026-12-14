@@ -100285,6 +100285,13 @@ entries:
       inherited keys); revised design recorded, re-check with the same reviewer. Code: sweep/gen_s4b_ft.py + 5 single-target
       recipes @98696f57e (120 sweeps, 303 GPU-h estimate). Second cold-read fixes of the 12 4b figures @a8ceb667a sent to
       the main session.'
+  - at: '2026-12-14T16:51:37+00:00'
+    text: '2026-12-14: storyline 4b third cold read fixed (d263bab53, data c19b6abcb from FA-ccin2p3-edff11d5, REREAD of FA-ccin2p3-81727a6b):
+      pT and y (partonic c.o.m.) of H and top (t t~ H) and of HH (multi-H) added, 14 new figures, 26 in the set; log ratio
+      panels at one height, ranges to the enclosing powers of ten, 10^k ticks per decade (plot_style.true_pred_hist pow_ticks,
+      tests/test_plot_style_hist.py replays the cold read); box caption corrected: t t~ H without B,L,spin BETTER than without
+      B,L (per-process ratio 0.64 [0.40,0.81]), not resolved against all QN (0.61 [0.36,1.20]). m values unchanged. Captions
+      scratchpad cap/s4b2/caps.json, check_caption OK on 26.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
