@@ -1,6 +1,6 @@
 """fg_preproc step 3 (Joaquin 2026-12-14, "compare how they fine tune on a few representative cases, F_g vs F_R and
 daniel's catalog vs our catalog with quantum numbers"; D944: two separate comparisons): the fine-tune recipes and the
-12 search configs (4 parents x 3 cases), from ft_edge's step-7 fine-tune search (sweep_config_ftedge_s7_ft_bbx_zz.yaml)
+20 search configs ((i) 2 parents x 3 cases; (ii) 2 parents x 7 cases), from ft_edge's step-7 fine-tune search (sweep_config_ftedge_s7_ft_bbx_zz.yaml)
 with only the parent, the case recipe, the name and the time limit changed.
 
     python analysis/fg_preproc/ft_configs.py      writes recipes/fgft/<case>.yaml and sweep/sweep_config_fgft_<parent>_<case>.yaml
@@ -17,8 +17,15 @@ CASES = {"v4_epem_hvmvmxz": "recipes/catalog_case_probes/H2_nob.yaml",
          "v4_gg_zh_loop": "recipes/catalog_case_probes/H5_nob.yaml",
          # comparison (ii)'s floor: trained by both catalogues, their diagram files' Born coupling orders differ
          # (one of the 37 of par:catcase_cause, analysis/catalog_case/data/dtd_cause.json)
-         "v4_uux_ddxz": "recipes/catalog_v4_train.yaml"}
+         "v4_uux_ddxz": "recipes/catalog_v4_train.yaml",
+         # comparison (ii) on Daniel's own 13 TeV pools (the catalogue sign flips there, par:catcase_floors): a new
+         # process of his held-out split (Joaquin's d d~ -> ZZZ), the relabel closest to his relabels' medians of both
+         # parents' zero-shot m (interp_read.json), and the floor, one of the 125 both trained (floor_DTD)
+         "dc_ddx_zzz": "recipes/catalog_daniel_heldout_nob.yaml",
+         "dc_sxsx_sxsxh": "recipes/catalog_daniel_heldout_nob.yaml",
+         "dc_ddx_uuxz": "recipes/catalog_daniel_train_nob.yaml"}
 FLOOR = {"v4_uux_ddxz"}
+ONLY_II = FLOOR | {"dc_ddx_zzz", "dc_sxsx_sxsxh", "dc_ddx_uuxz"}
 # parent: (comparison, run dir, time limit): 8500 steps at the parents' measured full-batch step time (pair 0.136 s, FA-jeanzay-92bd0413;
 # large 0.528 s, catcase_v4_qn_large_s42 out_0.log) with room
 PARENTS = {"Fg": ("i", "runs/fgpre_v4_targetFg_T16770_s42/sigma_stage", "00:40:00"),
@@ -57,7 +64,7 @@ def main():
     for case in CASES:
         rec = recipe(case)
         for p in PARENTS:
-            if case in FLOOR and PARENTS[p][0] != "ii":
+            if case in ONLY_II and PARENTS[p][0] != "ii":
                 continue
             print(config(p, case, rec))
 

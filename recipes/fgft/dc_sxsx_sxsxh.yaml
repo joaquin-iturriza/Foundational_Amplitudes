@@ -1,0 +1,9 @@
+# one entry of recipes/catalog_daniel_heldout_nob.yaml; written by analysis/fg_preproc/ft_configs.py
+processes:
+- name: dc_sxsx_sxsxh
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
