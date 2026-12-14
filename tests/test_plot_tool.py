@@ -323,3 +323,29 @@ def test_legend_cell_delta_and_errorbars(tmp_path):
     for n in ("delta", "metric"):
         lines = (tmp_path / f"{n}.legend.txt").read_text().splitlines()
         assert all(f"arm {i}" in lines for i in range(3)), lines
+
+
+def test_rows_named_and_clear(tmp_path):
+    """kind rows (fg_preproc named per-process figure, 2026-12-14): one named row per process in panels stacked by
+    class, both arms on each row, every row inside its panel, and the legend and panel labels clear of every point."""
+    import tools.plot as tp
+    import plot_style as ps
+    seen, orig = {}, ps.save
+    ps.save = lambda fig, base, *a, **k: seen.setdefault("f", fig) and orig(fig, base, *a, **k)
+    try:
+        recs = [{"panel": p, "row": f"$p{p}r{r}$", "arm": arm, "x": float(10 ** (r * 0.3 + (arm == "R")))}
+                for p, n in ((0, 5), (1, 2)) for r in range(n) for arm in ("g", "R")]
+        tp.draw({"kind": "rows", "records": recs, "panels": [{"label": "class a"}, {"label": "class b"}],
+                 "arms": {"g": {"label": "first target"}, "R": {"label": "second target", "color": "orange", "open": True}},
+                 "xlabel": "$m$", "xscale": "log", "legend": "upper left", "legend_panel": 1}, str(tmp_path / "rows"))
+    finally:
+        ps.save = orig
+    fig = seen["f"]
+    R = fig.canvas.get_renderer()
+    for i, (ax, n) in enumerate(zip(fig.axes, (5, 2))):
+        assert [t.get_text() for t in ax.get_yticklabels()] == [f"$p{i}r{r}$" for r in range(n)]
+        lo, hi = ax.get_ylim()
+        assert hi < -0.5 and lo == n - 0.5   # the band above the first row, no row cut
+        for m in (ax.get_legend(), ax._ps_label):
+            if m is not None:
+                assert not ps._collides(ax, m, R)

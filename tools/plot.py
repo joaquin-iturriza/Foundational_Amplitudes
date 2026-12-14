@@ -573,6 +573,44 @@ def _stack_ax(ps, ax, spec, recs, legend=True):
 KINDS["stack"] = stack
 
 
+def rows(ps, spec, recs):
+    """Named rows (one per process) in panels stacked one per class, x shared: records {panel, row (the row's
+    label), arm, x}; rows in their records' order, first on top; spec panels [{label}], row_in (inches per row),
+    legend_panel; each row's arms joined by a thin grey line, so which way it moved reads at a glance."""
+    P = spec["panels"]
+    R = [list(dict.fromkeys(d["row"] for d in recs if d["panel"] == i)) for i in range(len(P))]
+    fig, axs = ps.figure(nrows=len(P), sharex=True)
+    axs = np.atleast_1d(axs)
+    for i, (ax, pn) in enumerate(zip(axs, P)):
+        pos = {r: k for k, r in enumerate(R[i])}
+        for r in R[i]:
+            x = [d["x"] for d in recs if d["panel"] == i and d["row"] == r]
+            ax.plot([min(x), max(x)], [pos[r]] * 2, color=ps.C.grey, lw=0.6, zorder=1)
+        for arm, a in spec["arms"].items():
+            r = [d for d in recs if d["panel"] == i and d["arm"] == arm]
+            kw = dict(_style(ps, a), linestyle="None", zorder=2, label=a.get("label") if i == spec.get("legend_panel", 0) else None)
+            ax.plot([d["x"] for d in r], [pos[d["row"]] for d in r], **kw)
+        ax.set_yticks(range(len(R[i])))
+        ax.set_yticklabels(R[i], fontsize=spec.get("row_pt", ps.LEGEND_MIN_PT))
+        # a band above the first row for the panel label (1.5 rows) and the legend (3.5 rows more), so every row
+        # keeps row_in inches; _grow_top (draw) opens it further only if a label still meets a row
+        band = 1.5 + 3.5 * (i == spec.get("legend_panel", 0))
+        ax.set_ylim(len(R[i]) - 0.5, -0.5 - band)
+        ax._ps_h_mult = spec.get("row_in", 0.13) * (len(R[i]) + band) / ps.PLOT_H_IN
+        ax._ps_equal_limits = True
+        ax.tick_params(axis="y", which="both", length=0)
+        ax.grid(False, axis="y")
+        _axes(ax, spec, "x")
+        if i < len(P) - 1:
+            ax.set_xlabel("")
+        ps.process_label(ax, pn["label"], loc=spec.get("panel_loc", "upper right"))
+    axs[-1].set_xlabel(spec.get("xlabel"))
+    return fig, axs[spec.get("legend_panel", 0)], None
+
+
+KINDS["rows"] = rows
+
+
 def diag(ps, spec, recs):
     P = spec["panels"]
     fig, axs = ps.figure(ncols=2, nrows=-(-len(P) // 2))
@@ -739,6 +777,10 @@ def draw(spec, out=None):
         _open_equal(ps, fig.axes, toward=spec.get("legend", "lower right"))
     elif spec["kind"] in ("box", "stack"):
         _grow_top(ps, leg_ax)
+    elif spec["kind"] == "rows":
+        for ax in fig.axes:
+            if getattr(ax, "_ps_label", None) is not None:
+                _grow_top(ps, ax)
     elif spec.get("fit_top"):
         _fit_top(proc_ax if spec.get("legend_cell") else leg_ax, pad=spec.get("fit_pad", 0.1))
     elif spec["kind"] == "strip" or spec.get("room"):

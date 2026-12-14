@@ -278,6 +278,57 @@ def analyse(a, pair=None, levels=None, noise=None, null=None, draw=True):
     return summ
 
 
+_TEX = {1: "d", 2: "u", 3: "s", 4: "c", 5: "b", 6: "t", 11: "e^-", 13: r"\mu^-", 15: r"\tau^-", 12: r"\nu_e",
+        14: r"\nu_\mu", 16: r"\nu_\tau", 21: "g", 22: r"\gamma", 23: "Z", 24: "W^+", 25: "H", 35: "h_2", 36: "h_3",
+        37: "H^+", 5000001: "Y_1"}
+_ANTI = {11: "e^+", 13: r"\mu^+", 15: r"\tau^+", 24: "W^-", 37: "H^-"}
+
+
+def tex(pdgs):
+    """$a b \\to c d ...$ from PDG ids (first two incoming)"""
+    one = lambda i: _TEX[i] if i > 0 else _ANTI.get(-i) or r"\bar " + _TEX[-i]
+    return "$" + " ".join(map(one, pdgs[:2])) + r"\to " + " ".join(map(one, pdgs[2:])) + "$"
+
+
+def named(a):
+    """Per-process m_g and m_R, named rows grouped by class (tools/plot.py kind rows), from the summary analyse wrote:
+    figs/pair_<T>_dan (Daniel's held-out set, DAN, by F_g's branch: no external gluon with a colourless or a coloured
+    final state, external gluons) and figs/pair_<T>_ext (the processes D919 extended F_g to: loop-induced trained and
+    held out, Z', 2HDM). Rows best F_R first within a class."""
+    S = json.load(open(os.path.join(DATA, f"pair_{a.tag}_summary.json")))["rows"]
+    pd = {n: v["pdgs"] for n, v in json.load(open(os.path.join(DATA, "fg_levels.json")))["processes"].items()}
+    lab = r"\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|"
+    arms = {"g": {"label": r"$\ln|\mathcal{M}|^2-\ln F_g$", "color": "C0", "marker": "o", "ms": 4},
+            "R": {"label": r"$\ln|\mathcal{M}|^2-\ln F_R$", "color": "C1", "marker": "s", "ms": 4, "open": True}}
+
+    def dan(x):
+        p = pd[x["name"]]
+        return 2 if 21 in p else 1 if any(abs(i) <= 6 for i in p[2:]) else 0
+
+    def ext(x):
+        return {"held_loop": 1, "train_loop": 0, "train_zp": 2, "train_thdm": 3}.get(x["group"])
+    sets = {"dan": ([x for x in S if x["axis"] == "DAN"], dan,
+                    ["no gluon, colourless final state", "no gluon, quarks in the final state", "external gluons"]),
+            "ext": ([x for x in S if ext(x) is not None], ext,
+                    ["loop-induced, trained", "loop-induced, held out", r"$Z'$, trained", "2HDM, trained"])}
+    # the one process read twice (two held-out sets): its events named in the row
+    twice = {"v4_gg_zh_loop": r", $\sqrt{\hat s}<6$ TeV", "hd_gg_zh_loop": ", pp 13 TeV"}
+    for k, (xs, cls, P) in sets.items():
+        recs = []
+        for x in sorted(xs, key=lambda x: (cls(x), x["m_R"])):
+            row = tex(pd[x["name"]])
+            row = row[:-1] + "$" + twice[x["name"]] if x["name"] in twice else row
+            recs += [{"panel": cls(x), "row": row, "arm": arm, "x": x["m_" + arm]} for arm in ("g", "R")]
+        spec = {"kind": "rows", "out": os.path.join(FIGS, f"pair_{a.tag}_{k}"), "records": recs, "arms": arms,
+                "panels": [{"label": t} for t in P], "xlabel": f"${lab}$", "xscale": "log", "legend": "upper left", "legend_pt": "min",
+                "panel_loc": "upper right", "legend_panel": 2,
+                "row_in": 0.13}
+        p = spec["out"] + ".spec.json"
+        json.dump(spec, open(p, "w"), indent=1)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), p], check=True)
+        print(k, len(xs), "processes")
+
+
 def selftest():
     """a synthetic pair: trained neighbours at T_g medians 0 and 1; probe A inside (0.5), B outside by 2, C by 4;
     F_g worse on B and C in proportion to d_g, equal elsewhere"""
@@ -314,10 +365,10 @@ def selftest():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["fetch", "analyse", "selftest"])
+    ap.add_argument("cmd", choices=["fetch", "analyse", "named", "selftest"])
     ap.add_argument("--g", default="runs/fgpre_v4_targetFg_T16770_s42")
     ap.add_argument("--r", default="runs/fgpre_v4_targetR_T16770_s42")
     ap.add_argument("--site", default="jeanzay")
     ap.add_argument("--tag", default="fgpre_v4")
     a = ap.parse_args()
-    {"fetch": fetch, "analyse": analyse, "selftest": lambda a: selftest()}[a.cmd](a)
+    {"fetch": fetch, "analyse": analyse, "named": named, "selftest": lambda a: selftest()}[a.cmd](a)
