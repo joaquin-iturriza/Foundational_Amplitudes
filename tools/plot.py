@@ -28,8 +28,9 @@ kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, its his
 kind "diag": y = x scatters, one panel per group, two columns (figure-style: never 3 across); records {panel, x, y, xerr?, yerr? ([below, above])};
   keys panels [{label, loc?}] (the label in the upper left corner unless loc names another), point {label, color, marker} (the one point style),
   or arms {arm: style} for several point styles (records carry "arm"; "key": true puts a data-free arm in the legend),
-  diag_label, xlabel, ylabel, xscale, yscale; every panel on one x = y range, opened both ways in steps until no
-  label or legend (lower right, first panel) covers a point; y = x dashed grey, corner to corner.
+  diag_label, xlabel, ylabel, xscale, yscale; every panel on one x = y range from the data; a panel whose label or
+  legend (lower right, first panel) covers a point opens its own y range on that side as far as the box needs
+  (_open_equal); y = x dashed grey.
 kind "box": horizontal box plots of each arm per group, groups top to bottom in spec "groups" (their labels the y
   ticks), the arms side by side within a group; records {arm, group (index), y}; box = quartiles, middle line the
   median, whiskers the smallest and largest value (every value inside them: nothing drawn as an outlier); keys xlabel,
@@ -606,26 +607,47 @@ def diag(ps, spec, recs):
 KINDS["diag"] = diag
 
 
-def _open_equal(ps, axs, step=0.05, toward="lower right"):
-    """y = x panels: one range on every axis of every panel, from the data, opened (5% of its span in decades per
-    step) until no legend or panel label covers a point: on the legend's side only (upper: the top, lower: the
-    bottom), as the points sit along y = x and room on that side clears its corner."""
-    P = np.array([xy for ax in axs for ln in ax.get_lines()[1:] for xy in ln.get_xydata()], float)
-    E = [xy for ax in axs for c in ax.collections if hasattr(c, "get_segments") for g in c.get_segments() for xy in g]
-    P = np.concatenate([P, np.array(E, float).reshape(-1, 2)])   # error bars inside the range too
-    lo, hi = float(np.nanmin(P)), float(np.nanmax(P))
+def _open_equal(ps, axs, toward="lower right", margin=0.04):
+    """y = x panels: one range on both axes of every panel, the data's (4% margin in decades); then each panel whose
+    legend or label covers a point opens its own y range on that box's side, exactly as far as the box's measured
+    extent needs to clear the points under it (x stays, so points under the box keep their place in x). A panel with
+    nothing covered keeps the equal range (cold read 2026-12-14: opening every axis of every panel in 5% steps put
+    2.7 empty decades into dtd_level_shape, its right panel holding no legend at all). `toward` is unused (kept
+    for callers)."""
+    pts = {}
+    for ax in axs:
+        P = [xy for ln in ax.get_lines()[1:] for xy in ln.get_xydata()]
+        P += [xy for c in ax.collections if hasattr(c, "get_segments") for g in c.get_segments() for xy in g]
+        pts[ax] = np.array(P, float).reshape(-1, 2)   # error bars inside the range too
+    A = np.concatenate(list(pts.values()))
+    lo, hi = float(np.nanmin(A)), float(np.nanmax(A))
+    L, H = lo / (hi / lo) ** margin, hi * (hi / lo) ** margin
+    for ax in axs:
+        ax.set_xlim(L, H); ax.set_ylim(L, H); ax.get_lines()[0].set_data([L, H], [L, H])
     fig = axs[0].figure
     ps.layout(fig)   # measured at the final plot boxes
-    for i in range(40):
-        up, dn = (step * i, 0) if toward.startswith("upper") else (0, step * i)
-        L, H = lo / (hi / lo) ** (0.04 + dn), hi * (hi / lo) ** (0.04 + up)
-        for ax in axs:
-            ax.set_xlim(L, H); ax.set_ylim(L, H); ax.get_lines()[0].set_data([L, H], [L, H])
-        fig.canvas.draw()
-        R = fig.canvas.get_renderer()
-        if not any(ps._collides(ax, m, R) for ax in axs
-                   for m in (ax.get_legend(), getattr(ax, "_ps_label", None)) if m is not None):
-            return
+    pad = 1.5 * (fig.dpi / 72.0) * max([0.5 * ln.get_markersize() for ln in fig.axes[0].get_lines()] + [3.0])
+    for ax in axs:
+        for _ in range(4):   # a box on each side: opening one moves the points under the other; settles in two
+            fig.canvas.draw()
+            R = fig.canvas.get_renderer()
+            movers = [m for m in (ax.get_legend(), getattr(ax, "_ps_label", None)) if m is not None]
+            bad = [m for m in movers if ps._collides(ax, m, R)]
+            if not bad:
+                break
+            ab = ax.get_window_extent(R)
+            yl, yh = np.log10(ax.get_ylim())
+            P = pts[ax][np.all(pts[ax] > 0, axis=1)]
+            px = ax.transData.transform(P)[:, 0]
+            for m in bad:
+                bb = m.get_window_extent(R).padded(pad)
+                y = np.log10(P[(px >= bb.x0) & (px <= bb.x1), 1])   # the points under the box's x span
+                f0, f1 = (bb.y0 - ab.y0) / ab.height, (bb.y1 - ab.y0) / ab.height
+                if f0 > 1 - f1:   # the box hangs from the top: every such point below its bottom edge f0
+                    yh = max(yh, yl + (y.max() - yl) / f0)
+                else:             # it stands on the bottom: every such point above its top edge f1
+                    yl = min(yl, (y.min() - f1 * yh) / (1 - f1))
+            ax.set_ylim(10 ** yl, 10 ** yh)
 
 
 def _grow_top(ps, ax, step=0.1):

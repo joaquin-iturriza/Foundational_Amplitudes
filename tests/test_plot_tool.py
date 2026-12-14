@@ -187,10 +187,50 @@ def test_box_and_diag_legend_clear(tmp_path):
     bb = ax.get_legend().get_window_extent(R)
     assert not any(l.get_window_extent(R).overlaps(bb) for l in ax.get_lines())
     axs = seen["diag"].axes
-    lims = {tuple(np.round(a.get_xlim(), 9)) for a in axs} | {tuple(np.round(a.get_ylim(), 9)) for a in axs}
-    assert len(lims) == 1, lims
-    L, H = lims.pop()
-    assert all(L < d["x"] < H and L < d["y"] < H for d in pts)
+    assert len({tuple(np.round(a.get_xlim(), 9)) for a in axs}) == 1   # one x range; y opens per panel
+    for i, a in enumerate(axs):
+        (xl, xh), (yl, yh) = a.get_xlim(), a.get_ylim()
+        assert all(xl < d["x"] < xh and yl < d["y"] < yh for d in pts if d["panel"] == i)
+        R = seen["diag"].canvas.get_renderer()
+        assert not any(ps._collides(a, m, R) for m in (a.get_legend(), getattr(a, "_ps_label", None)) if m is not None)
+
+
+def test_diag_long_label_opens_only_what_it_needs(tmp_path):
+    """dtd_level_shape (cold read 2026-12-14): a long lower-right label and an upper-left legend over points at small
+    x opened every axis of both panels to 10^2.7 with data ending near 10; the y range now opens only in the panel
+    whose box covers points, only on that box's side, and no further than the box's extent needs"""
+    import tools.plot as tp
+    import plot_style as ps
+    rng = np.random.default_rng(3)
+    seen = {}
+    orig = ps.save
+    def grab(fig, base, *a, **k):
+        seen["f"] = fig
+        return orig(fig, base, *a, **k)
+    ps.save = grab
+    try:
+        x = 10 ** rng.uniform(-4, 1, 120)
+        pts = [{"panel": i, "x": float(v), "y": float(v * 10 ** rng.normal(0, 0.3))} for i in range(2) for v in x]
+        pts += [{"panel": 0, "x": 1e-4, "y": 0.04}, {"panel": 0, "x": 4e-3, "y": 0.7}]   # under the legend
+        tp.draw({"kind": "diag", "records": pts, "point": {"label": "one process"}, "diag_label": "$y=x$",
+                 "panels": [{"label": "trained on a long catalogue name", "loc": "lower right"},
+                            {"label": "trained on another long name", "loc": "lower right"}],
+                 "xscale": "log", "yscale": "log", "xlabel": "$x$", "ylabel": "$y$", "legend": "upper left"},
+                str(tmp_path / "diag_long"))
+    finally:
+        ps.save = orig
+    f = seen["f"]
+    R = f.canvas.get_renderer()
+    hi = max(max(d["x"], d["y"]) for d in pts)
+    for i, a in enumerate(f.axes[:2]):
+        assert not any(ps._collides(a, m, R) for m in (a.get_legend(), getattr(a, "_ps_label", None)) if m is not None)
+        (xl, xh), (yl, yh) = a.get_xlim(), a.get_ylim()
+        assert xh < hi * 2   # x never opened
+        assert all(yl < d["y"] < yh for d in pts if d["panel"] == i)
+    # the legend panel opens its top, but only by a legend's height (under 3 decades over the data's 6)
+    assert np.log10(f.axes[0].get_ylim()[1] / hi) < 3
+    # the legend-free panel stays within a decade of its data
+    assert f.axes[1].get_ylim()[1] < hi * 10
 
 
 def test_stack_legend_and_label_clear(tmp_path):
