@@ -98834,6 +98834,107 @@ entries:
       4.10e-3/3.41e-3/4.34e-3, scratch 2.21e-3/2.86e-3/6.65e-3); the lr-only 8-trial sweep is HPO rule 3/5; HETEROSC with
       the sigma stage; parent_shared stats (D746); test events are the catalog_v4 mixture sampler as in step 2; one seed is
       in force on this entry (D641, D727, D922); no prior fine-tune of these cells found.'
+  - at: '2026-12-14T16:09:00+00:00'
+    question: 'Step 9, storyline 4b fine-tuned half (Joaquin''s meeting notes 2026-11-27 l.28 ''extrapolation for the same
+      setups, including kinematic distributions, for instance ttbar H and multi-H'' with l.56 ''all the results and tests
+      that I mention have to hold for fine tuning too''; D632): fine-tuned at small D_train from each of the six particle-conditioning
+      pretrainings of step 2, on the t t~ H and multi-Higgs held-out targets, (a) does the conditioning change the fine-tuned
+      accuracy, as step 2 asked zero shot; (b) how much training data does fine-tuning save against training from scratch
+      (the two camps, notes l.46); (c) do the fine-tuned kinematic distributions recover what the zero-shot ones miss (g g
+      -> t t~ H overpredicted near threshold, d d~ -> t t~ H overpredicted rising with energy, e+e- -> nu nu~ H H underpredicted
+      at high energy; storyline4b figures @a8ceb667a)?'
+    prior: 'Step 2 zero shot (data/storyline4b.json @e089a6625, FA-ccin2p3-81727a6b): t t~ H median m 0.78-1.57, every comparison
+      LEVEL; multi-H 0.10-0.20 except without spin 0.60 (WORSE, D +0.527 [+0.102, +0.867]). Small-D fine-tunes from catalog
+      parents: results.tex par:v3_muon l.7729-7760 (catalog_v3 short parents, 4 probes, D 10-316, fine-tune below zero shot
+      in 16/16 cells with parent stats kept); the data-saving protocol (sweep/gen_data_saving.py, 8-trial single-fidelity
+      DyHPO per target, D, arm; T(D) D391; parent_shared D746); the fine-tune landscape results.tex l.17151 (to D=1e2 the
+      median trial 1.2-1.3x the cell''s best); par:uuddg-split (results.tex l.11805-11812): fine-tunes from different parents
+      differ by 1.72-1.92 at D=10^2.5 against seed bands 1.17-1.37 there, and do not separate at the other D (bands 1.40,
+      1.28, 1.22, 1.36 at 10^2, 10^3, 10^3.5, 10^4; 1.17, 1.17, 1.37, 1.44 at 10^2.5). No fine-tune of the large-width catalog_v4
+      conditioning cells exists (searched results.tex: fine-tun with catcase, qnabl, large, ttH, multi-Higgs; plan extrap_explain,
+      qn_embedding, catalog_case; site decisions: fine-tune, 4b, ttH, multi-H). Open with Joaquin since 2026-12-14T14:56 (qn_embedding
+      step 3): retrain the two species arms with one column per PDG id, as they give the top at each trained mass (50, 300,
+      600 GeV) its own column and read an untrained column on the physical 172.5 GeV top. No train pools of the five targets
+      on CC (CPU job ccj_5258895246af: glob <target>_*train* in DATA_DIR, SCRATCH, SCRATCH/amp_mmap_cache: none); Daniel''s
+      train pools deleted (D131).'
+    measure: 'Targets (step 2''s draw, data/storyline4b.json ''draw''): v4_gg_httx, v4_ddx_httx (t t~ H, the notes'' threshold
+      pair), dc_ssx_zhh, v4_ddx_hhwpwm, v4_epem_hhvevex (multi-H at the 16/50/84% quantiles of the QN control''s zero-shot
+      m). Recipes recipes/catalog_v4_datasaving_<target>.yaml @98696f57e (each target''s held-out entry verbatim, so val and
+      test resolve to the stored pools step 2 read; n_train 1e5 generated first: 4 mixture-sampler pools, CPU minutes, and
+      one 13 TeV MadEvent layout for dc_ssx_zhh as Daniel''s pools). D_train = 10, 100, 1000 (k = 2, 4, 6). Arms: fine-tune
+      from each of the six parents (runs/catcase_v4_qn_large_s42, qnabl_v4_no_BL_large_s42, qnabl_v4_no_BL_spin_large_s42,
+      catcase_v4_pid_large_s42, qnabl_v4_species_large_s42, qnabl_v4_species_mass_large_s42; final model after the sigma stage,
+      D276), from scratch on the QN and on the pID control''s config. Configs: sweep/gen_s4b_ft.py @98696f57e on gen_data_saving.write,
+      which it departs from in the fine-tune space: write()''s searched fine_tune.lr_scale and layer_decay are replaced by
+      training.lr searched over lr_law''s [c/3, 3c] (fine-tune setting, lr_scale 1 and layer_decay 0.9 fixed, D687, D722;
+      scratch: scratch setting, n_processes 1; c = 4.10e-3, 3.41e-3, 4.34e-3 fine-tune and 2.21e-3, 2.86e-3, 6.65e-3 scratch
+      at D 10, 100, 1000); 8 trials, waves 3, 3, 2; T = T(D) of the catalog_v4 tree ladder (epem_ttx, D391): 800, 7680, 8500.
+      Each trial is the parent''s config.yaml (base_config) with only these keys changed: data.processes_file, data.train_subsample=D,
+      data.eval_subsample=null (the parents'' 200), data.phase_space_on_pool=true, data.memmap=false (parents true), training.heterosc_select=mu_mse,
+      evaluation.train_subsample=2000, seed=42, plot=true, warm_start_idx=null, training.iterations=T, training.lr, fine_tune.{pretrained_path,
+      target_stats=parent_shared, offshell_stats=parent, lr_scale=1, layer_decay=0.9} (scratch: pretrained_path=null). Inherited
+      from the parents and different from config/ defaults (diff of the fetched qnabl_v4_species_large_s42 config.yaml against
+      config/amplitudes.yaml, FA-ccin2p3-7295590f tier-0): model lgatr_slim_large (hidden 52/104), training.batchsize 8192
+      (capped to D/2 by experiment.py as in every data-saving fine-tune, D700), loss_aggregation mean (HETEROSC), coupling_scalars,
+      internal_mass_scalars, offshell_per_event, dimensionless_inputs, target_physics_s0 1.0, require_audit true, data.amp_orders
+      the trained list, drop_properties/species_onehot per arm; all kept (they define the parent). Readout per cell at the
+      sweep''s best trial (lowest val_loss_no_reg) after its sigma stage: the trial''s preds_test.npz (experiment.py:4555-4575:
+      raw_truth, raw_pred in ln|M|^2, pool_row of each event in the test pool) on the recipe''s test pool, the same 1e4 test
+      events step 2 read (asserted on pool_row against step 2''s npz); m = median |raw_pred - raw_truth| (D636), MSE beside.
+      (a) per family and comparison (ablation_read.COMPARE and best QN side against best pID side) D = median over (target,
+      D) cells of log10(m_a/m_b), paired cell bootstrap 95% (ablation_read.compare); per D descriptive only (t t~ H has 2
+      cells per D, too few to bootstrap). (b) per target and parent the data saving D_scratch/D, D_scratch where the own-side
+      scratch curve (log m against log D, linear between grid points) reaches the fine-tune''s m at D; when scratch at D =
+      1000 is still above it, the saving is reported as a lower bound > 1000/D. (c) step 2''s distributions per target and
+      D for every fine-tuned arm, the zero shot beside (storyline4b.py), ratio_summary per third. Every cell''s best checkpoint
+      step is listed; a best at the horizon (best_step > 0.9 T) marks its T(D) short for this model. Reader storyline4b.py
+      ft written before the batch ends, with a .venv-cpu fixture test.'
+    check: 'On m itself: zero shot the measure moved with the conditioning on multi-H (without spin against QN, D +0.527 [+0.102,
+      +0.867], data/storyline4b.json result.multih) and not on t t~ H (every comparison LEVEL); fine-tuned, par:uuddg-split''s
+      fine-tunes from different parents differed in m by 1.72-1.92 at D = 10^2.5 against seed bands 1.17-1.37, and not at
+      the other D: the measure can separate parents after fine-tuning, at some D. Step 0 of each fine-tune is its parent''s
+      zero shot (parent_shared, par:v3_muon), so the zero-shot differences are where the comparison starts.'
+    fixed: Each parent as trained (seed 42, catalog_v4_train.yaml, lgatr_slim_large, 134156 steps; the arms differ only in
+      data.drop_properties / data.species_onehot); targets, train/val/test pools and events; T(D); the lr law and every canonical
+      knob; 8 trials per sweep; readout at the best trial on the same 1e4 test events per target.
+    control: Each conditioning arm against its matched control as in step 2 (no_BL, no_BL_spin vs qn; species, species_mass
+      vs pid; species_mass vs species; pid vs qn), same targets, D and protocol; data saving against from scratch with the
+      same side's input config (QN or pID), same pools, events, T(D) and its own 8-trial sweep.
+    seeds: '42 only, one sweep per cell (D922 for the pretrainings, D641, D727 on this entry); band per cell log10(1.44) =
+      0.158, the largest measured fine-tune seed band (par:uuddg-split, results.tex l.11810: 1.17-1.44 max/min over seeds
+      42-44). Resolution (an estimate): scaling step 2''s controls'' bootstrap half-widths (t t~ H 0.20 over 19 probes, multi-H
+      0.29 over 19) by sqrt(19/n) to n = 6 and 9 cells gives about 0.35 and 0.42; with the band, the smallest D the rule can
+      call is about 0.51 on t t~ H (factor 3.2) and 0.58 on multi-H (factor 3.8). Against the zero-shot effects: multi-H without
+      spin 0.527 is at the edge, species over pid on t t~ H 0.23 is below it: a LEVEL means no effect above those factors,
+      stated so.'
+    outcome: '(a) Per family (t t~ H: 2 targets x 3 D = 6 cells; multi-H: 3 x 3 = 9) and comparison: WORSE (BETTER) when D''s
+      95% interval widened by 0.158 on each side lies wholly above (below) 0, else LEVEL (no effect above x3.2 t t~ H, x3.8
+      multi-H). Yes (the conditioning changes the fine-tuned extrapolation): a comparison not LEVEL; No: LEVEL on all, stated
+      with that resolution, and the zero-shot spin effect on multi-H then not shown to survive fine-tuning. (b) Fine-tuning
+      saves data on a target when m_scratch/m_ft at a D exceeds 1.44 (the band); the saving the D_scratch/D factor, or its
+      lower bound; no saving when within 1.44 at every D. (c) Descriptive: per distribution and arm the per-bin Sigma_pred/Sigma_true
+      per third; whether the zero-shot offsets above 2x fall within 1.44 after fine-tuning. Dependency: the 12 t t~ H sweeps
+      of the two species arms (2 arms x 2 targets x 3 D, ~30 GPU-h) wait on Joaquin''s answer to qn_embedding''s retrain question
+      (a fine-tune on D events trains the untrained 172.5 GeV top column, so it tests learning a new column, not the encoding
+      he compares); retrain: they run from the retrained parents (with the multi-H species sweeps rerun from them too, ~45
+      GPU-h); no retrain: they run from these parents, read apart as an untrained column. The other 108 sweeps go now. Cost:
+      120 sweeps x 8 trials = 960 trials; per trial T(D) x rate + 0.08 h (gen_data_saving OVERHEAD_H); rate of the large model
+      at batch <= D/2 not measured: 0.15 s/step (an estimate, twice the trial-1262 calibration''s 0.073-0.082 s/step), so
+      0.11 / 0.40 / 0.43 h at D 10 / 100 / 1000, 303 GPU-h (gen_s4b_ft.py print), stated (D926). T(D) carries over from the
+      trial-1262 calibration (D391''s rule: 1.1x the validation minimum on a catalog_v4 tree target at the same protocol);
+      a larger model''s minimum can come earlier or later, and the best_step check above flags a cell whose horizon was short.
+      Rate: drive.py''s time limits are the estimate x 1.5 + 6 min; when the first wave''s trials run above 1.5x the estimate,
+      the driver is stopped, the configs regenerated with --rate at the measured rate, and the driver resumed (it is resumable;
+      queued later waves take the new limit). Placement: site pick FA --jobs 120 (2026-12-14): Jean Zay 618 at once, CC 6;
+      with three waves per sweep, the batch is about three trial times, ~1.5 h of running plus queue waits (Jean Zay v100
+      ''wait now ~40 h'' by slurm, my last 100 jobs waited ~1 min). Disk: a trial run dir ~0.16 GB (the parents'' run dir
+      size, qn_embedding''s design), so ~360 trials in flight ~58 GB across sites; kept, non-best trials pruned by scripts/prune_site.sh
+      as each search ends (D19, D605), the 120 best ~19 GB; CC /sps/lpnhe free 80 GB (df 2026-12-14); train pools ~20 MB each;
+      parents and pools copied to Jean Zay first (site copy, 6 x 0.16 GB), its inode quota read before.'
+    sources: band 0.158 <- the measured fine-tune seed spread (results.tex l.11810, largest band 1.44); T(D) <- D391; fine-tune
+      protocol <- D685, D687, D700, D722, D738, D746, D276; outcome rule <- qn_embedding's design under D630, D633; measure
+      D613, D636; one seed D922, D641, D727; cost D926; pruning D19, D605; notes l.56 <- Joaquin's words ('all the results
+      and tests that I mention have to hold for fine tuning too').
   step_waits:
     '2': 2026-12-15 the main session's cold read of the 4b zero-shot figures (handed back 2026-12-14); then the results.tex
       write-up
