@@ -76,7 +76,7 @@ def where(draw=True):
             "False": {"label": "no decay pair", "color": "grey", "marker": "o", "open": True, "ms": 4}}
     if draw:
         fails.draw({"kind": "diag", "out": os.path.join(FIGS, "noglu_where"), "arms": arms, "records": recs,
-                    "panels": [{"label": r"catalog\_v4 pools"}, {"label": "MadEvent pools, 13 TeV"}], "ncols": 2,
+                    "panels": [{"label": "catalog v4 pools"}, {"label": "MadEvent pools, 13 TeV"}], "ncols": 2,
                     "legend_panel": 0, "same_y": True, "diag_label": "$y=x$", "xscale": "log", "yscale": "log",
                     "legend": "lower right",
                     "xlabel": r"$\mathrm{med}\,|\Delta|$, $\ln|\mathcal{M}|^2-\ln F_R$",
@@ -179,8 +179,32 @@ def why(draw=True):
     return out
 
 
+def levels(draw=True):
+    """figs/noglu_levels: per trained tree process without an external gluon, its med T over 5000 events
+    (data/fg_levels.json), both targets, colourless final states apart from final states with quarks; prints each
+    group's median and its 16-84% width over processes"""
+    L = fails.load()[2]
+    fq = lambda p: any(1 <= abs(x) <= 6 for x in p["pdgs"][2:])
+    tr = [p for n, p in L.items() if "train" in p["sets"] and not n.endswith(("_loop", "_nlo")) and 21 not in p["pdgs"]]
+    G = [("colourless final state", lambda p: not fq(p)), ("quarks in the final state", fq)]
+    recs, out = [], {}
+    for gi, (lab, sel) in enumerate(G):
+        for a in "gR":
+            v = [p["T_" + a][2] for p in tr if sel(p)]
+            recs += [{"arm": a, "group": gi, "y": x} for x in v]
+            out[f"{lab}/{a}"] = {"n": len(v), "median": round(float(np.median(v)), 2),
+                                 "width_16_84": round(float(np.quantile(v, .84) - np.quantile(v, .16)), 2)}
+    if draw:
+        fails.draw({"kind": "box", "out": os.path.join(FIGS, "noglu_levels"), "arms": fails.ARMS,
+                    "groups": [f"{lab} ({out[lab + '/g']['n']})" for lab, _ in G], "records": recs, "row_in": 0.7,
+                    "legend": "upper right", "xlabel": r"$\mathrm{med}\,T$ over a process's events"})
+    for k, x in out.items():
+        print(json.dumps({"group_target": k, **x}))
+    return out
+
+
 def claims():
-    print(json.dumps({"where": where(draw=False), "why": why(draw=False)}))
+    print(json.dumps({"where": where(draw=False), "why": why(draw=False), "levels": levels(draw=False)}))
 
 
 def selftest():
@@ -192,4 +216,4 @@ def selftest():
 
 
 if __name__ == "__main__":
-    {"where": where, "fetch": fetch, "why": why, "claims": claims, "selftest": selftest}[sys.argv[1]]()
+    {"where": where, "fetch": fetch, "why": why, "levels": levels, "claims": claims, "selftest": selftest}[sys.argv[1]]()
