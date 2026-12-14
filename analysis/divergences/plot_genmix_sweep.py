@@ -71,9 +71,9 @@ def main():
     # Joaquin 2026-11-17: the reader meets the sqrt(s) bins first (left), the fraction is a named colour bar, and the
     # f axis says it is a sampling technique (flat in log|M|^2 against flat phase space)
     fig, (axL, axR) = ps.figure(ncols=2)
-    FLAB = r"fraction sampled flat in $\log|\mathcal{M}|^2$"   # one short name on bar and axis (Joaquin 2026-11-17)
-    if med:   # the axis as its formula (send_check): training events sampled flat in log|M|^2 over all training events
-        FLAB = r"$f=N_{\rm train}^{{\rm flat}\,\log|\mathcal{M}|^2}/N_{\rm train}$"
+    # the axis as its formula (send_check): training events sampled flat in log|M|^2 over all training events; one
+    # name set for the MSE and median versions (D938: both in the draft, one above the other)
+    FLAB = r"$f=N_{\rm train}^{{\rm flat}\,\log|\mathcal{M}|^2}/N_{\rm train}$"
     cmap, norm = matplotlib.colormaps[ps.CMAP], matplotlib.colors.Normalize(0, 1)
     for t in tags:
         b = np.array(by[t]["binmse"], float)
@@ -81,7 +81,7 @@ def main():
         axL.plot(ctr, b[:, 3], "o-", color=cmap(norm(TAG2F[t])))
     axL.set_xscale("log"); axL.set_yscale("log")
     axL.set_xticks(XTICKS); axL.set_xticklabels([str(t) for t in XTICKS]); axL.minorticks_off()
-    axL.set_xlabel(r"$\sqrt{\hat s}$ [GeV]" if med else r"$\sqrt{\hat s}$ of the test events [GeV]")   # med: the axis its formula (cold read 2026-12-14)
+    axL.set_xlabel(r"$\sqrt{\hat s}$ [GeV]")   # med: the axis its formula (cold read 2026-12-14)
     axL.set_ylabel(YL)
     ps.process_label(axL, r"$e^+e^-\to u\bar u$")
     ps.colorbar(axL, matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap), FLAB)
@@ -90,8 +90,8 @@ def main():
     # <.>_bins axis did not fit the pooled line), short so make_room grows the axis only for the legend
     LB = ((r"mean of the $\sqrt{\hat s}$-bin medians", r"mean of the bin medians, $\sqrt{\hat s}<100$ GeV",
            "median of all test events") if med else
-          (r"mean over $\sqrt{\hat s}$ bins," + "\nequal weight per bin", r"mean over bins with $\sqrt{\hat s}<100$ GeV",
-           "mean over all test events"))
+          (r"mean of the $\sqrt{\hat s}$-bin MSEs", r"mean of the bin MSEs, $\sqrt{\hat s}<100$ GeV",
+           "MSE of all test events"))
     axR.plot(f, logflat, "o-", color=ps.C.blue, label=LB[0])
     axR.plot(f, reson, "s-", color=ps.C.vermillion, label=LB[1])
     axR.plot(f, overall, "^--", color=ps.C.grey, label=LB[2])

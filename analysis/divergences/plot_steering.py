@@ -59,19 +59,20 @@ def uug_multiscale(i, ylabel, name):
     fig, (axL, axR) = ps.figure(ncols=2)
     xr = np.arange(len(REG_UUG))
     for j, (lab, t, c, m) in enumerate(UUG):
-        if i == 3:   # med: one-line names, sigma and gamma defined in the caption (cold read 2026-12-14: the legend filled half the panel)
-            lab = ["kept uniformly", r"kept $\propto\sigma^\gamma$, $\gamma=1$", r"kept $\propto\sigma^\gamma$, $\gamma=3$"][j]
+        # one-line names, sigma and gamma defined in the caption (cold read 2026-12-14: the legend filled half the panel);
+        # the MSE and median versions carry one arm set (D938: both in the draft, one above the other)
+        lab = ["kept uniformly", r"kept $\propto\sigma^\gamma$, $\gamma=1$", r"kept $\propto\sigma^\gamma$, $\gamma=3$"][j]
         axL.plot(X, dec(t, i=i), m + "-", color=c, label=lab)
         axR.plot(xr + (j - 1) * 0.15, [F[t]["reg"][k][i] for k, _ in REG_UUG], m, color=c, label=lab)
     axL.set_yscale("log"); decade_axes(axL, ylabel)
-    if i == 3:   # the decade below -6 holds no test event: no tick for it
-        axL.set_xticks(X[1:]); axL.set_xticklabels(LBL[1:]); axL.set_xlim(X[1] - 0.4, X[-1] + 0.4)
+    # the decade below -6 holds no test event (either measure): no tick for it
+    axL.set_xticks(X[1:]); axL.set_xticklabels(LBL[1:]); axL.set_xlim(X[1] - 0.4, X[-1] + 0.4)
     axL.set_xlabel(r"$\log_{10} y_{\min}$,  $y_{\min}=\min_{i<j} s_{ij}/\hat s$")
     ps.legend(axR, "lower left")
     ps.process_label(axL, r"$e^+e^-\to u\bar u g$")
     axR.set_yscale("log"); axR.set_xticks(xr); axR.set_xticklabels([l for _, l in REG_UUG])
     # med: the axis its formula alone, the IR subset defined in the caption (cold read 2026-12-14)
-    axR.set_xlabel(r"$|\sqrt{\hat s}-M_Z|$ [GeV]" if i == 3 else r"$|\sqrt{\hat s}-M_Z|$ [GeV];  IR: $y_{\min}<10^{-3}$"); axR.set_ylabel(ylabel)
+    axR.set_xlabel(r"$|\sqrt{\hat s}-M_Z|$ [GeV]"); axR.set_ylabel(ylabel)
     if i == 3:   # plain majors only, no minor tick labels (as kshot_level.py)
         yt = [0.01, 0.02, 0.05, 0.1]   # down to 0.01: the >15 GeV points (~0.015) sit above the lowest tick (cold read 2026-12-14)
         v = [F[t]["reg"][k][i] for _, t, _, _ in UUG for k, _ in REG_UUG]
@@ -79,6 +80,10 @@ def uug_multiscale(i, ylabel, name):
         axR.set_yticks(yt, [f"{v:g}" for v in yt]); axR.set_yticks([], minor=True)   # one-line ticks (Joaquin 2026-11-17)
     ps.save(fig, os.path.join(OUT, name))
 
+
+if "--uug" in sys.argv:   # only the draft's u ubar g figure in MSE (D938: beside its median version)
+    uug_multiscale(1, YL, "l2_uug_multiscale")
+    sys.exit()
 
 # D714: `--med` draws only the u ubar g figure in the median |log(|M|^2_pred/|M|^2_true)| (l2_uug_multiscale_med)
 if "--med" in sys.argv:
