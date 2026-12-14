@@ -45,7 +45,6 @@ esac
 case "$fp" in
   */CLAUDE.md|*/README.md|*/README*.md|*/.claude/plans/*) exit 0 ;;
   */.claude/agents/*.md|*/.claude/commands/*.md|*/.claude/skills/*.md) exit 0 ;;
-  /tmp/claude-*/scratchpad/*) exit 0 ;;   # the session scratchpad is no repo doc (agent_redesign 2026-12-13)
 esac
 
 # Editing an existing file is fine — only NEW files are "scattering".

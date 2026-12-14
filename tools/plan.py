@@ -3268,6 +3268,13 @@ def ask_reason(ask):
 def judged(msg):
     """a regex over prose is a judgment: a note on stderr, never a refusal (agent_redesign 2026-12-13)."""
     print("plan: note: " + msg, file=sys.stderr)
+    if ENV.get("PLAN_TEST") != "1" and "PYTEST_CURRENT_TEST" not in os.environ:   # recorded for note_outcomes.py
+        sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
+        try:
+            import note_log
+            note_log.log("plan_" + (sys.argv[1] if len(sys.argv) > 1 else "?"), msg, {"live": True})
+        except Exception:
+            pass
 
 
 def _ask_ok(ask):

@@ -87,10 +87,13 @@ def test_git_guard_reads_facts_not_text():
         assert _git_guard(c)[0] == 2, c
 
 
-def test_md_guard_spares_the_session_scratchpad():
-    """2026-12-13: md_guard refused gate_inventory.md in the session scratchpad; a new .md in the repo stays refused."""
+def test_md_guard_refuses_a_new_md_in_the_scratchpad_too():
+    """b6828ad45 (2026-12-13) spared the scratchpad, against md_guard's own scope (0c1aa7c0d, 2026-07-02: 'not the
+    scratchpad') and CLAUDE.md's 'Never create a new .md'; reverted 2026-12-14 (Joaquin: no assurance the weakening
+    breaks nothing). A working file there is .txt."""
     import json, subprocess
     run = lambda f: subprocess.run(["bash", os.path.join(ROOT, ".claude", "hooks", "md_guard.sh")], capture_output=True,
                                    text=True, input=json.dumps({"tool_name": "Write", "tool_input": {"file_path": f}})).returncode
-    assert run("/tmp/claude-1000/-home-joaquin-work-FA/71602535/scratchpad/gate_inventory.md") == 0
+    assert run("/tmp/claude-1000/-home-joaquin-work-FA/71602535/scratchpad/gate_inventory.md") == 2
+    assert run("/tmp/claude-1000/-home-joaquin-work-FA/71602535/scratchpad/gate_inventory.txt") == 0
     assert run(os.path.join(ROOT, "notes", "zz_new_findings.md")) == 2

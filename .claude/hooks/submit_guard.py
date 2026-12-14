@@ -1194,6 +1194,8 @@ def data_delete(segs):
             NOTES.append("data: `%s` names a data path and the word remove/shutil; if it deletes data on the site, "
                          "only the pruning tools may (scripts/prune_site.sh, sweep/prune.py, tools/prune_copies.py)"
                          % remote[:90])
+            import note_log
+            note_log.log("data_delete_word", remote[:300], INP)
         elif DATA_PATH.search(scan) and DATA_RM.search(scan) and not PRUNE_TOOLS.search(remote):
             out.append("data: `%s` deletes under a data path on a site by hand; data on a site is deleted only by the project's "
                        "pruning tools (scripts/prune_site.sh, sweep/prune.py, tools/prune_copies.py) (results: under a recorded decision), "

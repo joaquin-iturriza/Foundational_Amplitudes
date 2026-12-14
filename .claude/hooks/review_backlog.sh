@@ -270,6 +270,7 @@ except Exception: print("")' 2>/dev/null)
       echo "Launch the $who subagent on the WHOLE backlog now (\`git diff $short -- $(pillar_field "$who" 4)\`);"
       echo "a merge into trunk and plan done wait for its pass. Do not run 'advance' yourself on a reviewer's behalf."
     } | note
+    printf '%s' "$input" | python3 "$REPO/.claude/hooks/note_log.py" review_overdue_edit "$who: $rel" 2>/dev/null
     exit 0
     ;;
 
@@ -292,7 +293,8 @@ except Exception: print("")' 2>/dev/null)
     deny() { { echo "REVIEW DUE (a note, not a refusal): $1"
                echo "Launch the $2 subagent on its whole backlog now; it takes its own lock, applies its fixes and,"
                echo "on a pass, advances its watermark itself. A merge into trunk and plan done wait for that pass."
-             } | note; }
+             } | note
+             printf '%s' "$input" | python3 "$REPO/.claude/hooks/note_log.py" review_overdue_commit "$2: $1" 2>/dev/null; }
     # the code only (cmdparse.py): a heredoc or a quoted string that names a git commit runs none
     scan=$(printf '%s' "$cmd" | python3 "$(dirname "${BASH_SOURCE[0]}")/cmdparse.py" scan 2>/dev/null) || scan="$cmd"
     if printf '%s' "${scan:-$cmd}" | grep -qE '(^|[;&|(]|\s)git(\s+-C\s+\S+)?\s+commit(\s|$)'; then

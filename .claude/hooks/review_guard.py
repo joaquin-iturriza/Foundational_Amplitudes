@@ -42,7 +42,12 @@ def held(lock, aid):
     fs = glob.glob(os.path.join(TRANSCRIPTS, "*", "*", "subagents", "agent-%s.jsonl" % aid)) if aid else []
     if any(handed_back(f) for f in fs):
         return True       # stopped by design on its verdict (a FIX whose fixes are applied): the lock holds to its TTL
-    return now - max([os.path.getmtime(f) for f in fs] + [t]) < IDLE_S
+    alive = now - max([os.path.getmtime(f) for f in fs] + [t]) < IDLE_S
+    if not alive and fs:                   # freed by quiet inside its TTL (bee5ee9cb): recorded for note_outcomes.py
+        import note_log
+        note_log.log("review_lock_idle", "%s held by %s, quiet %d min" % (os.path.basename(lock), aid, (now - max(
+            [os.path.getmtime(f) for f in fs] + [t])) // 60), {"transcript_path": fs[0], "agent_id": aid})
+    return alive
 
 
 def handed_back(path):

@@ -728,6 +728,10 @@ def main():
                 if cond in ("result_table", "bare_acks", "sent_claims"):  # a judgment (content, workflow; sent_claims a regex
                     # over prose, agent_redesign 2026-12-13): a note, never a refusal (2026-12-04)
                     plan.NOTES.extend(b)
+                    if b and cond == "sent_claims":       # a downgraded refusal: recorded for tools/note_outcomes.py
+                        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+                        import note_log
+                        note_log.log(cond, "; ".join(b), inp)
                     b = []
                 if b:
                     REFUSED[cond] = False

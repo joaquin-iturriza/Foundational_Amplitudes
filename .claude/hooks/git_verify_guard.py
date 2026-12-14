@@ -213,7 +213,8 @@ def git(repo, *a):
 # Facts, not raw-text matches (agent_redesign 2026-12-13: `git log -S'GIT_CONFIG...'` and a read-only loop naming
 # .git/hooks were refused): a GIT_CONFIG_* variable is refused only where it is set (an assignment as a word of its own,
 # quoted or exported); .git/config or .git/hooks only as the target of a redirect or of a writing program.
-GIT_CONFIG_SET = re.compile(r"(?:^|[\s;&|(`])[\"']?GIT_CONFIG\w*=")
+GIT_CONFIG_SET = re.compile(r"(?:^|[\s;&|(`])[\"']?GIT_CONFIG\w*=|GIT_CONFIG\w*[\"']\s*\]?\s*[:=]")  # also a key set
+# in code (env["GIT_CONFIG_COUNT"] = ..., {"GIT_CONFIG_COUNT": ...}), which the 12-13 narrowing let through
 GIT_PATH = re.compile(r"(?:^|/)\.git/(?:config$|hooks(?:/|$))")
 WRITERS = {"tee", "cp", "mv", "rm", "ln", "install", "chmod", "truncate", "touch", "dd", "rsync"}
 
@@ -224,16 +225,23 @@ def git_path_write(cmd):
         segs = cmdparse.commands(cmd)
     except Exception:
         return None
+    here = ""                  # a `cd` into .git or .git/hooks makes a bare target there one (cd .git/hooks && echo > x)
     for seg in segs or []:
         words = [t for t in seg if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", t)]
         prog = os.path.basename(words[0]) if words else ""
+        if prog in ("cd", "pushd"):
+            d = words[1] if len(words) > 1 else ""
+            here = d.rstrip("/") + "/" if re.search(r"(?:^|/)\.git(?:/hooks)?/?$", d) else \
+                (here + d.rstrip("/") + "/" if here and not d.startswith("/") and d not in ("", "-", "..") else "")
+            continue
+        at = lambda t: t if t.startswith("/") or not here else here + t
         for i, t in enumerate(seg):
             tgt = t.lstrip("0123456789&>") if t.lstrip("0123456789&").startswith(">") else None
             if tgt == "" and i + 1 < len(seg):
                 tgt = seg[i + 1]
-            if tgt and GIT_PATH.search(tgt):
-                return tgt
-        hit = next((t for t in words[1:] if GIT_PATH.search(t)), None)
+            if tgt and GIT_PATH.search(at(tgt)):
+                return at(tgt)
+        hit = next((at(t) for t in words[1:] if GIT_PATH.search(at(t))), None)
         if hit and (prog in WRITERS or (prog == "sed" and any(w.startswith("-i") or w == "--in-place" for w in words))):
             return hit
     return None
@@ -332,6 +340,8 @@ def main():
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext":
                   "git verify guard (a note, not a refusal): this command names a GIT_CONFIG_* variable or "
                   ".git/config|hooks without setting or writing it; never use either to skip the commit hooks."}}))
+            import note_log
+            note_log.log("git_config_mention", cmd[:300], inp)
     if why:
         sys.stderr.write("git verify guard: refused (%s).\n" % why)
         return 2
