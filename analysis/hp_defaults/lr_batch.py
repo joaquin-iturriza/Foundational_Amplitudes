@@ -76,7 +76,8 @@ def rules(rows, min_fit=None):
     """Per setting and setup at the configured protocol batch: BIC picks the terms among t, (t - 3.5)^2, D_train and
     log10 B_eff (searches below 32768 training events run at B_eff = n_train / 2, so B_eff is a regressor whenever it
     varies; repo review 2026-12-01). Beside it, the move: the BIC fit without B_eff, and the same terms fitted only on
-    the searches that ran at B_eff >= 16384."""
+    the searches that ran at B_eff >= 16384. When |corr(log B_eff, log D_train)| >= 0.9 (joint_fit's cut), B and D
+    are never offered together (B stands for both): tied, their coefficients cancel and the fit extrapolates."""
     min_fit = min_fit or MIN_FIT
     base = (["t"], ["t", "t2"], ["t", "D"], ["t", "t2", "D"])
     out = []
@@ -86,7 +87,11 @@ def rules(rows, min_fit=None):
             if len(s) < min_fit:
                 continue
             varies = len({b_eff(r) for r in s}) > 1
-            cols, coef, sd = _fit_rule(s, base + (tuple(c + ["B"] for c in base) if varies else ()))
+            lB, lD = np.log10([b_eff(r) for r in s]), np.log10([r["D_per_proc"] for r in s])
+            # B and D both offered only when separable (joint_fit's |corr| < 0.9): tied, they cancel and extrapolate
+            sep = varies and lD.std() > 0 and abs(float(np.corrcoef(lB, lD)[0, 1])) < 0.9
+            withB = tuple(c + ["B"] for c in base if sep or "D" not in c) if varies else ()
+            cols, coef, sd = _fit_rule(s, base + withB)
             t = [r["t_steps"] for r in s]
             Dm = float(np.median([r["D_per_proc"] for r in s])); Bm = float(np.median([b_eff(r) for r in s]))
             f = {"setting": st[0], "setup": lab, "n": len(s), "terms": cols,
