@@ -165,7 +165,7 @@ def metric(ps, spec, recs):
         ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 0), useMathText=True)
     if low:   # "lower": {ylabel, ylim?}: records with "lower": true in a panel under the plot sharing x (e.g. each arm
         # against a reference arm), a dotted zero line
-        rx = ps.hist_ratio(ax)
+        rx = ps.hist_ratio(ax, h=spec["lower"].get("h", 0.25))   # "h": the lower panel's height over the plot box's
         for arm, a in spec["arms"].items():
             r = sorted((d for d in low if d["arm"] == arm), key=lambda d: d["x"])
             if r:
@@ -628,7 +628,7 @@ def rows(ps, spec, recs):
             kw = dict(_style(ps, a), linestyle="None", zorder=a.get("zorder", 2), label=a.get("label") if i == spec.get("legend_panel", 0) else None)
             if a.get("open"):   # a white face: the joining line showed through an open marker as a dash (cold read)
                 kw["mfc"] = "white"
-            ax.plot([d["x"] for d in r], [pos[d["row"]] + a.get("dy", 0) for d in r], **kw)   # dy: a y dodge in rows (arms sharing a row)
+            ax.plot([d["x"] for d in r], [pos[d["row"]] + a.get("dy", 0) + d.get("dy", 0) for d in r], **kw)   # dy: a y dodge in rows (arms sharing a row)
         ax.set_yticks(range(len(R[i])))
         ax.set_yticklabels(R[i], fontsize=spec.get("row_pt", ps.LEGEND_MIN_PT))
         # a band above the first row for the panel label (1.5 rows) and the legend (3.5 rows more), so every row

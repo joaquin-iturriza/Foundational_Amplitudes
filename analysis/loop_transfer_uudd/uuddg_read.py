@@ -809,12 +809,13 @@ def seedsfig():
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
 
-# Joaquin 2026-12-14 "can you show me the results?" (the soft-only verdict read seed by seed): every seed its own point
-# the three 2->2 parents are three trainings of one setup (A100; V100 run seeds 42, 43): named as runs, not by GPU
-SEED_ARMS = (("scrvbpropsrch", "from scratch"), ("ftLvbpropsrch", r"$2\to2$, pretraining seed 1"), ("ftLoff42vbfix", r"$2\to2$, pretraining seed 2"),
-             ("ftLoff43vbfix", r"$2\to2$, pretraining seed 3"), ("ftLddgsoftvbfix", "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)"),
-             ("ftLddgrandvbfix", r"$2\to2$ + 30k random"))
-SEED_MK = {42: "o", 43: "^", 44: "s"}   # one shape per fine-tune seed, so a seed is followed across the curves
+# Joaquin 2026-12-14 "can you show me the results?" (do the soft and collinear e+e- -> d d~ g rows alone carry the
+# transfer): four arms, every fine-tune its own point, the median joined; the three 2->2 pretraining runs (one setup
+# trained three times) pooled into one arm of 9 fine-tunes; "random" is the matched 10506-row control (step 34)
+SEED_ARMS = (("scratch", ("scrvbpropsrch",), "from scratch", {"color": "orange", "marker": "s"}),
+             ("l22", ("ftLvbpropsrch", "ftLoff42vbfix", "ftLoff43vbfix"), r"pretrained on $2\to2$", {"color": "blue", "marker": "o"}),
+             ("soft", ("ftLddgsoftvbfix",), r"$2\to2$ + $e^+e^-\to d\bar dg$, $y<0.05$", {"color": "#882255", "marker": "*"}),
+             ("rand", ("ftLddgrand10kvbfix",), r"$2\to2$ + $e^+e^-\to d\bar dg$, random", {"color": "green", "marker": "D"}))
 
 
 def seed_errors(z, a, k):
@@ -826,64 +827,62 @@ def seed_errors(z, a, k):
 
 
 def seedcurve():
-    """uuddg_seed_curve: test med|ln(|V_pred|/|V_true|)| against D_train, each fine-tune seed a point (its own open shape,
-    the arm's colour), the 3-seed median a filled line; lower panel ln of each over the from-scratch median at that D_train."""
-    z, c = load(), json.load(open(OUT))["cells"]
-    arms, recs = {}, []
-    n = len(SEED_ARMS)
-    for i, (a, lab) in enumerate(SEED_ARMS):
-        dx = 10 ** (0.035 * (i - (n - 1) / 2))
-        arms[a] = dict(STY[a], label=lab, dx=dx, marker="")
-        for s in SEEDS:
-            arms[f"{a}/{s}"] = dict(STY[a], label=None, dx=dx * 10 ** (0.011 * (s - 43)), open=True, line="", marker=SEED_MK[s])   # seeds apart within a curve's cluster
-        for k in KS:
-            e, m0 = seed_errors(z, a, k), c[f"scrvbpropsrch/d{k}"]["med_abs_ln"]["median"]
-            x, med = 10 ** (k / 2), float(np.median(list(e.values())))
-            recs.append({"arm": a, "x": x, "y": med})
-            recs += [{"arm": f"{a}/{s}", "x": x, "y": v} for s, v in e.items()]
-            if a != "scrvbpropsrch":
-                recs.append({"arm": a, "x": x, "y": float(np.log(med / m0)), "lower": True})
-            recs += [{"arm": f"{a}/{s}", "x": x, "y": float(np.log(v / m0)), "lower": True} for s, v in e.items()]
-    for s in SEEDS:   # legend keys of the seed shapes
-        arms[f"key{s}"] = {"color": "grey", "marker": SEED_MK[s], "open": True, "line": "", "label": f"fine-tune seed {s}", "key": True}
+    """uuddg_seed_curve: test med|ln(|V_pred|/|V_true|)| against D_train, each fine-tune a small open point, the median
+    over an arm's fine-tunes a filled joined line; lower panel ln of each over the from-scratch median at that D_train."""
+    z, arms, recs = load(), {}, []
+    for i, (a, runs, lab, st) in enumerate(SEED_ARMS):
+        dx = 10 ** (0.03 * (i - 1.5))   # arms apart in x at each D_train
+        arms[a] = dict(st, label=lab, dx=dx)
+        arms[a + "/1"] = dict(st, label=None, dx=dx, open=True, line="", ms=4)
+    for k in KS:
+        x = 10 ** (k / 2)
+        e = {a: [v for r in runs for v in seed_errors(z, r, k).values()] for a, runs, _, _ in SEED_ARMS}
+        m0 = float(np.median(e["scratch"]))
+        for a, v in e.items():
+            med = float(np.median(v))
+            recs += [{"arm": a, "x": x, "y": med}, {"arm": a, "x": x, "y": float(np.log(med / m0)), "lower": True}]
+            recs += [{"arm": a + "/1", "x": x, "y": u} for u in v] + [{"arm": a + "/1", "x": x, "y": float(np.log(u / m0)), "lower": True} for u in v]
     spec = {"kind": "metric", "out": os.path.join(FIG, "uuddg_seed_curve"), "records": recs, "arms": arms, "process": LAB,
-            "legend": "lower left", "process_loc": "upper right", "legend_pt": "min", "ncol": 2, "ylim": [2e-4, 1.2], "fixed_y": True,
+            "legend": "lower left", "process_loc": "upper right", "legend_pt": "min",
             "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log",
-            "ylabel": r"$\epsilon=" + T.YLAB.strip("$") + "$", "lower": {"ylabel": r"$\ln(\epsilon/\epsilon_0)$"}}
+            "ylabel": r"$\epsilon=" + T.YLAB.strip("$") + "$", "lower": {"ylabel": r"$\ln(\epsilon/\epsilon_0)$", "h": 0.6}}
     f = os.path.join(SPECS, "uuddg_seed_curve.json")
     json.dump(spec, open(f, "w"), indent=0)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
 
 def regions3(cut="0.05"):
-    """uuddg_seed_regions: at D_train = 10^2.5, each seed's test med|ln(|V_pred|/|V_true|)| in three regions, as
+    """uuddg_seed_regions: at D_train = 10^2.5, each fine-tune's test med|ln(|V_pred|/|V_true|)| in three regions, as
     sec:div's soft/collinear split: soft x_g < c (any angle); collinear x_g >= c and y < c (y = min(min_ij s_ij,
     min_a 2 p_a.p_g)/s_hat); hard x_g >= c and y >= c; c = 0.05 (the cut of par:uuddg-split). data/uuddg_regions3.json."""
     z, c, out, recs = load(), float(cut), {}, []
-    R = (("soft", "soft"), ("coll", "collinear"), ("hard", "hard"))   # the cuts and counts in the caption (long labels met the legend)
-    for a, lab in SEED_ARMS:
-        for s in SEEDS:
-            t = tag(a, 5, s)
-            vt, vp = z[f"{t}/vt"], z[f"{t}/vp"]
-            m = PC.measures(z[f"{t}/mom"].reshape(len(vt), -1))
-            y = np.minimum(m["y_min"], m["y_ig"])
-            sel = {"soft": m["x_g"] < c, "coll": (m["x_g"] >= c) & (y < c), "hard": (m["x_g"] >= c) & (y >= c)}
-            ad = np.abs(np.log(np.abs(vp) / np.abs(vt)))
-            for i, (r, _) in enumerate(R):
-                v = float(np.median(ad[sel[r]]))
-                out.setdefault(a, {}).setdefault(r, []).append(v)
-                out.setdefault("n_events", {})[r] = int(sel[r].sum())
-                out.setdefault("frac_y_below_cut", {})[r] = float((y[sel[r]] < c).mean())   # share passing the pretraining cut y < c
-                recs.append({"panel": i, "row": lab, "arm": f"seed{s}", "x": v})
-        for i, (r, _) in enumerate(R):
-            recs.append({"panel": i, "row": lab, "arm": "med", "x": float(np.median(out[a][r]))})
+    R = (("soft", "soft"), ("coll", "collinear"), ("hard", "hard"))   # the cuts and counts in the caption
+    for a, runs, lab, _ in SEED_ARMS:
+        n = 0
+        for r in runs:
+            for s in SEEDS:
+                t = tag(r, 5, s)
+                vt, vp = z[f"{t}/vt"], z[f"{t}/vp"]
+                m = PC.measures(z[f"{t}/mom"].reshape(len(vt), -1))
+                y = np.minimum(m["y_min"], m["y_ig"])
+                sel = {"soft": m["x_g"] < c, "coll": (m["x_g"] >= c) & (y < c), "hard": (m["x_g"] >= c) & (y >= c)}
+                ad = np.abs(np.log(np.abs(vp) / np.abs(vt)))
+                dy = 0.25 * (n / max(1, 3 * len(runs) - 1) - 0.5) * (len(runs) > 1)   # the pooled arm's 9 points spread in y
+                n += 1
+                for i, (g, _) in enumerate(R):
+                    v = float(np.median(ad[sel[g]]))
+                    out.setdefault(a, {}).setdefault(g, []).append(v)
+                    out.setdefault("n_events", {})[g] = int(sel[g].sum())
+                    recs.append({"panel": i, "row": lab, "arm": "one", "x": v, "dy": dy})
+        for i, (g, _) in enumerate(R):
+            recs.append({"panel": i, "row": lab, "arm": "med", "x": float(np.median(out[a][g]))})
     json.dump(out, open(os.path.join(HERE, "data", "uuddg_regions3.json"), "w"), indent=1)
     print("REGIONS3", json.dumps(out))
     spec = {"kind": "rows", "out": os.path.join(FIG, "uuddg_seed_regions"), "records": recs,
-            "panels": [{"label": lab} for r, lab in R], "xlabel": r"$\epsilon=" + T.YLAB.strip("$") + "$", "xscale": "linear",   # under a decade: log minor labels crowded
-            "row_in": 0.3, "row_pt": 10, "panel_loc": "upper left", "legend": "upper right", "band": 2.0,
-            "arms": {**{f"seed{s}": {"color": "blue", "marker": SEED_MK[s], "open": True, "label": f"fine-tune seed {s}", "dy": 0.2 * (s - 43)} for s in SEEDS},
-                     "med": {"color": "vermillion", "marker": "|", "label": "median", "zorder": 6, "ms": 11}}}
+            "panels": [{"label": lab} for g, lab in R], "xlabel": r"$\epsilon=" + T.YLAB.strip("$") + "$", "xscale": "linear",
+            "row_in": 0.4, "row_pt": 10, "panel_loc": "upper left", "legend": "upper right", "band": 1.6,
+            "arms": {"one": {"color": "blue", "marker": "o", "open": True, "label": "one fine-tune"},
+                     "med": {"color": "vermillion", "marker": "|", "label": "median", "zorder": 6, "ms": 14}}}
     f = os.path.join(SPECS, "uuddg_seed_regions.json")
     json.dump(spec, open(f, "w"), indent=0)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
