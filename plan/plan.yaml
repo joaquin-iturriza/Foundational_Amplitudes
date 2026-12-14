@@ -99358,7 +99358,7 @@ entries:
       results.tex for storyline 4b, fine-tun with t t~ H / httx / multi-Higgs, qnabl/catcase/_large_s42 fine; site decisions
       for fine-tune, 4b, ttH, multi-H, trials; entry dead ends; no prior fine-tune of these cells found.'
   step_waits:
-    '2': FA-ccin2p3-edff11d5
+    '2': 2026-12-15 the main session's cold read of the 26 storyline 4b figures sent 2026-12-14, then the results.tex write-up
     '8': 2026-12-15 the revised stage-B design with its four FIX points done (B3 per-probe candidate factor, sidecar wall
       times and MadEvent sizing, disk, B2/B3 mimicB readout with a dry run)
     '9': 2026-12-15 its design, next after the 4b hand-back (targets v4_gg_httx, v4_ddx_httx and the multi-H picks of data/storyline4b.json)
@@ -100516,7 +100516,7 @@ entries:
     '7': '2026-12-07T21:54:19+00:00'
     '8': '2026-12-14T00:12:23+00:00'
     '3': '2026-12-09T12:21:15+00:00'
-    '2': '2026-12-14T16:33:02+00:00'
+    '2': '2026-12-14T17:08:00+00:00'
     '9': '2026-12-14T15:00:18+00:00'
     '10': '2026-12-14T17:04:15+00:00'
   links:
