@@ -94750,6 +94750,27 @@ entries:
       GB, transient checkpoints ~0.2 GB per job in node-local TMPDIR; CC /sps/lpnhe 83 GB free (df 2026-12-13). t t~ one-loop
       runs on CC only (corrected pools and the parent there); b b~ -> Z Z on any site site pick offers that holds its parent
       and the step-3 source trials (CC).'
+    fix_at: '2026-12-14T11:19:10+00:00'
+    fix: '(1) Seeds against the measured spread (check 3, and the outcome check 4 with it): step 2 measured, under this same
+      val-MSE checkpoint pick, 3-seed max/min of 29.4 (fine-tune path from a fresh init at S''s HPs) and 33.3 (fine-tune at
+      S''s HPs) on e+e- -> t t~ one loop (analysis/ft_edge/data/step2_read.json); the effect step 6 decomposes there is 1/0.148
+      = 6.8x. With s = the larger arm spread, the path pair N@S/S and the weights pair F@S/N@S on t t~ will read ''within''
+      whatever happens, so that half of the outcome is decided before the run. b b~ -> Z Z is fine (spreads 1.10-2.62 against
+      1/0.215 = 4.7x; S@F 31.5 only enters S@F/S). Fix: state per target and pair whether 3 seeds resolve the effect given
+      step 2''s spreads; for t t~ either name a read the rules allow that resolves it (step 2''s final-weight read had spreads
+      1.08-3.68; say how it relates to D276''s final HETEROSC model) or put the seed count to Joaquin as a question with its
+      cost, never ''add seeds''. (2) Prior incomplete / common sense (checks 5 and 0): the prior omits step 2''s own t t~
+      findings (3) and (4) (finding 2026-11-30T04:49): no zero-shot edge on this target (val median at step 0: parent 0.132,
+      fresh init 0.133) and at S''s HPs the parent''s weights neither help nor hurt at final weights. The design must say
+      what 15 t t~ runs answer for ''why the edge is lost'' when there is no edge at step 0 (there the loss can only be HPs
+      or selection), and justify that half on Joaquin''s question; dropping it is his call, asked, not done. (3) Time per
+      unit from the same setup (check 15): the 0.4 h target comes from step 2''s runs at batch 1581, not the step-6 batches
+      (197, 476, 221, 1597); cite the four source trials at these exact configs (FA-ccin2p3-bb5fa0f0, e82472c5, deb11e46,
+      3fc83ac1: 808-922 s submit to finish, without the reader) plus the reader''s cost from step 2. (4) Sources: ''picks
+      by val_loss_no_reg <- Joaquin 2026-12-14'' names no recorded decision (the only 2026-12-14 decision is D937 on transfer_relmeasure);
+      cite CLAUDE.md''s rule [D613, D614, D636] alone or quote his words. Checked and fine: the five arms and their HPs (dry
+      run composes 30 jobs, s6 configs differ from s3 only in sweep_name, trial 613 from the base search, 307/354/1920 observed),
+      disk (CC /sps/lpnhe 83 GB free today against ~1 GB), HETEROSC, no ordering, no sweep.'
   handoff:
     state: '2026-11-30 ~04:10 UTC. Step 2 design PASSED @430d2a404 (reviewer a9da864a4074560ca, 4 rounds), step 3 PASSED @e4df95ff6.
       Smoke FA-ccin2p3-074eb794 passed every stage (CKA vs parent: fresh init 0.59-0.69, fine-tune bests 0.86-0.97 blocks
