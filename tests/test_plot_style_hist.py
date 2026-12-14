@@ -170,6 +170,24 @@ def test_tall_ylabel_not_clipped(tmp_path):
     assert fig.get_size_inches()[1] * fig.dpi - top >= 0.8 * ps.SPINE_PAD_IN * fig.dpi
 
 
+def test_log_ratio_decade_ticks_same_height():
+    """replays the third cold read of 2026-12-14 (storyline4b): s s~ -> ZHH's 1..3.7 log ratio panel ticked 1 and 2
+    (read as linear) at a quarter height while d d~ -> t t~ H's 0.024..594 panel had no tick below 0.1. Each panel now
+    spans its enclosing powers of ten with a tick at each, at one height."""
+    e = np.arange(5.0)
+    t = np.full(4, 100.0)
+    hs = []
+    for pred, want in (([105, 150, 250, 370], {1.0, 10.0}), ([2.4, 100, 1000, 59400], {0.01, 0.1, 1.0, 10.0, 100.0, 1000.0})):
+        fig, ax = ps.figure()
+        r = ps.true_pred_hist(ax, [dict(label="m", edges=e, truth=t, pred=np.array(pred, float))], log_ratio=True)
+        assert set(r.get_yticks()) == want, r.get_yticks()
+        lo, hi = r.get_ylim()
+        assert lo < min(want) and hi > max(want)
+        assert len(r.yaxis.get_minorticklocs()) > 0   # 2..9 x 10^k: the axis reads as log
+        hs.append(r.get_position().height / ax.get_position().height)
+    assert np.isclose(hs[0], hs[1]) and hs[0] > 0.4, hs
+
+
 if __name__ == "__main__":
     test_true_pred_hist(); test_ratio_range(); test_ratio_panel_follows_data(); test_outlier_keeps_bulk_readable(); test_zero_bin_shown_not_clipped(); test_explicit_range_cutting_bins_warned(); test_far_edge_tick_kept(); test_shared_ratio_axis(); import tempfile, pathlib; test_legend_room_on_final_box(pathlib.Path(tempfile.mkdtemp())); test_marker_clear_of_spines(pathlib.Path(tempfile.mkdtemp())); test_tall_ylabel_not_clipped(pathlib.Path(tempfile.mkdtemp())); print("ok")
 
@@ -188,7 +206,8 @@ def test_log_ratio_round_ticks():
         assert all(float(f"{v:.2g}") == v for v in t), (pred, t)   # two significant digits at most
         lo, hi = r.get_ylim()
         pos = np.array(pred) / 100
-        assert lo < min(pos[pos > 0]) and hi > max(pos) and lo > min(pos[pos > 0]) / 10, (pred, lo, hi)   # no empty band
+        floor = 10.0 ** np.floor(np.log10(min(pos[pos > 0])))   # out to the enclosing power of ten, no further
+        assert lo < min(pos[pos > 0]) and hi > max(pos) and lo > floor / 2, (pred, lo, hi)   # no empty band
 
 
 def test_log_ratio_wide_span_readable():

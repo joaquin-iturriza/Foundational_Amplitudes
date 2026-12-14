@@ -101,6 +101,36 @@ def analyse(fam, grp, thirds=None, rng=None):
     return res
 
 
+# the distributions drawn per family besides sqrt(s_hat) (the third cold read 2026-12-14 asked for the transverse
+# momentum and rapidity of the Higgs and the top, and of the Higgs pair); "msys": m_tt or the mass of all H
+OBS = {"tth": ("msys", "pt_h", "y_h", "pt_t", "y_t"), "multih": ("msys", "pt_hh", "y_hh")}
+XLAB = {"pt_h": r"$p_{T,H}$ [GeV]", "y_h": r"$y_H$", "pt_t": r"$p_{T,t}$ [GeV]", "y_t": r"$y_t$",
+        "pt_hh": r"$p_{T,HH}$ [GeV]", "y_hh": r"$y_{HH}$"}
+
+
+def _m_pt_y(S, P):
+    """mass, transverse momentum and rapidity of four-momenta S (N, 4: E, px, py, pz), the rapidity in the partonic
+    centre-of-mass frame (minus that of the incoming pair P; zero for catalog_v4's c.o.m. pools, a 13 TeV MadEvent
+    pool's events carry the pair's boost)"""
+    y = lambda v: 0.5 * np.log((v[:, 0] + v[:, 3]) / (v[:, 0] - v[:, 3]))
+    return (np.sqrt(np.maximum(S[:, 0] ** 2 - (S[:, 1:] ** 2).sum(1), 0)), np.hypot(S[:, 1], S[:, 2]), y(S) - y(P))
+
+
+def observables(mom, fin, fam):
+    """{name: per-event value} of OBS[fam] from momenta (N, n, 4) with particles 0, 1 incoming and final PDG ids `fin`:
+    t t~ H: m_tt, pT and y of the H and of the top (PDG 6); multi-H: m, pT and y of the system of all H."""
+    P = mom[:, 0] + mom[:, 1]
+    fs = mom[:, 2:]
+    h = fin == 25
+    if fam == "tth":
+        mtt = _m_pt_y(fs[:, np.isin(fin, (6, -6))].sum(1), P)[0]
+        _, pth, yh = _m_pt_y(fs[:, h].sum(1), P)
+        _, ptt, yt = _m_pt_y(fs[:, list(fin).index(6)], P)
+        return {"msys": mtt, "pt_h": pth, "y_h": yh, "pt_t": ptt, "y_t": yt}
+    mhh, pthh, yhh = _m_pt_y(fs[:, h].sum(1), P)
+    return {"msys": mhh, "pt_hh": pthh, "y_hh": yhh}
+
+
 # ---------------------------------------------------------------- site side
 def remote(runs_json, probes_json):
     """On CC: per probe and arm [m, mse] in each sqrt(s_hat) third, the drawn probes' histograms; prints S4B <json>."""
@@ -136,14 +166,12 @@ def remote(runs_json, probes_json):
                          for k in range(3)] for a, (t, q, _, _) in ev.items()}
         if p in want["draw"]:
             rec = probe_hists(p, dirs, list(dirs))   # Delta, log10|M|^2, sqrt(s_hat); asserts the rows match
-            sel = 2 + np.flatnonzero(np.isin(fin, (6, -6)) if family(p) == "tth" else fin == 25)
-            S = mom[:, sel].sum(1)
-            msys = np.sqrt(np.maximum(S[:, 0] ** 2 - (S[:, 1:] ** 2).sum(1), 0))
-            e = np.linspace(msys.min(), msys.max(), 41)
             w = np.abs(amp)
-            rec["msys"] = [{"arm": a, "edges": e.tolist(), "truth": np.histogram(msys, e, weights=w)[0].tolist(),
-                            "pred": np.histogram(msys, e, weights=w * np.exp(q - t))[0].tolist()}
-                           for a, (t, q, _, _) in ev.items()]
+            for k, x in observables(mom, fin, family(p)).items():
+                e = np.linspace(x.min(), x.max(), 41)
+                rec[k] = [{"arm": a, "edges": e.tolist(), "truth": np.histogram(x, e, weights=w)[0].tolist(),
+                           "pred": np.histogram(x, e, weights=w * np.exp(q - t))[0].tolist()}
+                          for a, (t, q, _, _) in ev.items()]
             rec["family"] = family(p)
             hists.append(rec)
     print("S4B " + json.dumps({"runs": runs, "whole": whole, "thirds": thirds, "third_edges": edges, "hists": hists}))
@@ -169,8 +197,13 @@ def merged(recs):
             d["edges"] = e[0::2]
 
 
+def dists(r):
+    """the drawn distributions of one probe's record: sqrt(s_hat), then its family's OBS that the read holds"""
+    return ["shat"] + [k for k in OBS[r["family"]] if k in r]
+
+
 def hists(o):
-    return [{**r, "shat": merged(r["shat"]), "msys": merged(r["msys"])} for r in o["hists"]]
+    return [{**r, **{k: merged(r[k]) for k in dists(r)}} for r in o["hists"]]
 
 
 def draw(o, name):
@@ -198,9 +231,9 @@ def draw(o, name):
           "log_ratio": True, "fit_top": True, "legend_pt": "min", "h_mult": 2.2,
           "legend": "upper right"}   # falling spectra: the legend over the tail needs the least headroom
     for r in hists(o):
-        # one log ratio range per probe's pair (sqrt(s_hat), heavy-system mass), set by its data (cold read 2026-12-14)
+        # one log ratio range per probe's distributions, set by its data (cold read 2026-12-14)
         tp["shared_ratios"] = [[d["pred"][i] / d["truth"][i] for i in range(len(d["truth"])) if d["truth"][i] > 0]
-                               for k in ("shat", "msys") for d in r[k] if d["arm"] in st]
+                               for k in dists(r) for d in r[k] if d["arm"] in st]
         base = f"{figs}/{name}_%s_{r['probe']}"
         fin = sorted(r["pdg"][2:], key=lambda i: abs(i) == 25)   # t tbar before H: one spelling with the family labels
         proc = tex(r["pdg"][:2] + fin)
@@ -210,6 +243,8 @@ def draw(o, name):
         pdraw({**tp, "out": base % "shat", "records": r["shat"], "xlabel": r"$\sqrt{\hat s}$ [GeV]", "legend_title": proc})
         pdraw({**tp, "out": base % "msys", "records": r["msys"], "legend_title": proc,
                "xlabel": r"$m_{t\bar t}$ [GeV]" if r["family"] == "tth" else "$m_{" + "H" * nh + "}$ [GeV]"})
+        for k in dists(r)[2:]:
+            pdraw({**tp, "out": base % k, "records": r[k], "legend_title": proc, "xlabel": XLAB[k]})
 
 
 def ratio_summary(o):
@@ -218,7 +253,7 @@ def ratio_summary(o):
     value and the bin centres where they sit, and the ratio of the totals; prints S4B_RATIO <json>."""
     out = {}
     for r in hists(o):
-        for k in ("shat", "msys"):
+        for k in dists(r):
             for d in r[k]:
                 p, t, e = (np.asarray(d[x], float) for x in ("pred", "truth", "edges"))
                 c, ok = (e[:-1] + e[1:]) / 2, t > 0
@@ -276,6 +311,21 @@ def selftest():
     m = merged([{"arm": "a", "edges": [0, 1, 2, 3, 4, 5], "truth": [1, 0, 2, 3, 0], "pred": [2, 1, 2, 3, 0]}])[0]
     assert m["edges"] == [0, 2, 5] and m["truth"] == [1, 5] and m["pred"] == [3, 5]   # range and totals kept
     assert merged([{"arm": "a", "edges": [0, 1, 2], "truth": [1, 2], "pred": [1, 2]}])[0]["truth"] == [1, 2]
+    # observables: a t t~ H event in its c.o.m. frame, boosted along z by y = 0.5: pT unchanged, y relative to the pair
+    E, b = 500.0, np.tanh(0.5)
+    mom = np.zeros((1, 5, 4))
+    mom[0, 0], mom[0, 1] = [E, 0, 0, E], [E, 0, 0, -E]
+    mom[0, 2], mom[0, 3] = [300, 100, 0, 50], [300, -60, 0, -20]   # t, t~
+    mom[0, 4] = [400, -40, 0, -30]                                 # H
+    g = 1 / np.sqrt(1 - b * b)
+    boost = lambda v: np.stack([g * (v[..., 0] + b * v[..., 3]), v[..., 1], v[..., 2], g * (v[..., 3] + b * v[..., 0])], -1)
+    fin = np.array([6, -6, 25])
+    o0, o1 = observables(mom, fin, "tth"), observables(boost(mom), fin, "tth")
+    assert all(np.allclose(o0[k], o1[k]) for k in o0), (o0, o1)
+    assert np.isclose(o0["pt_t"][0], 100) and np.isclose(o0["pt_h"][0], 40)
+    assert np.isclose(o0["y_h"][0], 0.5 * np.log(370 / 430)) and np.isclose(o0["msys"][0], np.sqrt(600 ** 2 - 40 ** 2 - 30 ** 2))
+    oh = observables(mom, np.array([25, 25, 23]), "multih")
+    assert set(oh) == {"msys", "pt_hh", "y_hh"} and np.isclose(oh["pt_hh"][0], 40)
     print("selftest ok")
 
 

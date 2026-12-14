@@ -647,26 +647,20 @@ def ratio_range(rats):
 
 #: the legend entry of the frame-edge markers of a log ratio panel (bins with true events and no predicted one)
 NO_PRED_LABEL = "arm predicting none in the bin"
-#: a log ratio panel spanning more decades than this is drawn at RATIO_TALL_H of the plot box, a tick per decade
+#: a log ratio panel is drawn at RATIO_TALL_H of its axes, a tick per decade
 #: (cold read 2026-12-14: on a quarter-height 1..1e4 panel with ticks 1 and 1e3 a factor-of-3 drift read flat)
-RATIO_TALL_DEC, RATIO_TALL_H = 2, 0.5
+RATIO_TALL_H = 0.5
 
 
 def log_ticks(lo, hi, most=5):
-    """Round ticks of a log ratio axis over [lo, hi], 1 among them (cold read 2026-12-14: edge ticks '811',
-    '146357.5'): the powers of ten inside it, every k-th past `most`; under two of them besides 1, the 1-2-5
-    values inside it; under one of those, the two edges rounded toward 1."""
+    """The ticks of a log ratio axis over [lo, hi] (true_pred_hist extends it to powers of ten): the powers of ten
+    inside it, 1 among them, every k-th past `most` (cold read 2026-12-14: edge ticks '811', '146357.5'; third cold
+    read: 1-2-5 ticks on a one-decade panel read linear)."""
     dec = [10.0 ** k for k in range(int(np.ceil(np.log10(lo) - 1e-9)), int(np.floor(np.log10(hi) + 1e-9)) + 1)]
     if len(dec) > most:   # every k-th power, 1 kept
         k = -(-(len(dec) - 1) // (most - 1))
         dec = [v for v in dec if round(np.log10(v)) % k == 0]
-    if len(dec) >= 3 or (len(dec) == 2 and hi / lo >= 100):   # two powers over two decades or more: round enough
-        return dec
-    v125 = sorted({m * 10.0 ** k for k in range(-3, 4) for m in (1, 2, 5) if lo <= m * 10.0 ** k <= hi} | {1.0})
-    if len(v125) >= 2:
-        return sorted(set(v125[:: -(-len(v125) // most)]) | {1.0})
-    nd = max(1, int(np.ceil(-np.log10(min(d for d in (1 - lo, hi - 1, 1.0) if d > 0)))))   # edges rounded toward 1
-    return sorted({np.ceil(lo * 10 ** nd) / 10 ** nd, 1.0, np.floor(hi * 10 ** nd) / 10 ** nd})
+    return sorted(set(dec) | {1.0})
 
 
 def _spread(ticks, fwd, gap=0.25):
@@ -754,8 +748,14 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
         ratio = ratio_range(shared_ratios or rats)            # every bin with true events inside the frame
         if log_ratio:   # the positive ratios and 1, no mirrored half (cold read 2026-12-14: an empty 1e-5..1 band)
             p = np.concatenate([x[np.isfinite(x) & (x > 0)] for x in (shared_ratios or rats)] + [np.ones(1)])
-            ratio = (float(p.min()), max(ratio[1], 1.0))
-    tall = log_ratio and auto and ratio[1] / ratio[0] > 10.0 ** RATIO_TALL_DEC
+            # out to the enclosing powers of ten, so every panel carries a tick per decade on each side of 1 its data
+            # reaches (third cold read 2026-12-14: a 1..3.7 panel ticked 1, 2 read linear; 0.024 had no tick below 1)
+            ratio = tuple(10.0 ** f(np.log10(v) + d) for f, v, d in ((np.floor, p.min(), 1e-9),
+                                                                    (np.ceil, max(ratio[1], 1.0), -1e-9)))
+            ratio = (ratio[0], max(ratio[1], 10.0) if ratio[0] >= 1 else ratio[1])   # data all at 1: up to 10
+    # every log ratio panel at RATIO_TALL_H (third cold read 2026-12-14: one tick style and height across a set, a
+    # quarter-height panel under a tall histogram read squeezed)
+    tall = log_ratio and auto
     r = hist_ratio(ax, RATIO_TALL_H if tall else 0.25)
     for m, rat in zip(models, rats):
         st = m.get("style", {})
@@ -786,11 +786,10 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
                 f"{fin.max():.4g}): leave ratio='auto' so every bin is inside the frame"]
     if log_ratio:
         r.set_yscale("log")
-        pad = max(ratio[1] / ratio[0], 1.01) ** 0.1   # a tenth of the span: a line at the largest ratio clears the frame
+        pad = 1.6   # a fifth of a decade past the enclosing powers: a line on the end tick clears the frame
         lo_f = ratio[0] / pad
         r.set_ylim(lo_f, ratio[1] * pad)
-        ticks = (_spread([1.0] + log_ticks(*ratio, most=6), np.log10, gap=0.12) if tall
-                 else _spread([1.0] + log_ticks(*ratio, most=3), np.log10))
+        ticks = log_ticks(*ratio, most=7)   # the range ends on powers of ten: one tick per decade
         labels = [_log_tick_label(v) for v in ticks]
         if zero:
             for m, rat in zip(models, rats):
@@ -836,7 +835,9 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
             ticks = [ratio[0], ratio[1]]
         labels = [f"{v:.{nd}f}".rstrip("0").rstrip(".") for v in ticks]
     r.set_yticks(ticks, labels)
-    r.yaxis.set_minor_locator(mpl.ticker.NullLocator())
+    r.yaxis.set_minor_locator(mpl.ticker.LogLocator(subs=np.arange(2, 10), numticks=100) if log_ratio and not zero
+                              else mpl.ticker.NullLocator())   # unlabelled 2..9 x 10^k: the axis reads as log
+    r.yaxis.set_minor_formatter(mpl.ticker.NullFormatter())
     ax.set_xlim(lo, hi)
     ax.set_yscale("log"); ax.set_ylim(bottom=0.5); ax.set_ylabel("events")   # one-event bins above the frame
     if xlabel:
