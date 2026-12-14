@@ -4092,26 +4092,36 @@ def ask_prior_problem(ask, prior):
 
 def decisions_in_force():
     c = db()
-    rows = c.execute("SELECT id, covers, quote FROM decisions WHERE project=? AND in_force=1", (PROJECT,)).fetchall() if c else []
-    return [(i, {"covers": [x.strip() for x in (cv or "").split(",")], "quote": q or ""}) for i, cv, q in rows]
+    rows = c.execute("SELECT id, covers, quote, said_at FROM decisions WHERE project=? AND in_force=1", (PROJECT,)).fetchall() if c else []
+    return [(i, {"covers": [x.strip() for x in (cv or "").split(",")], "quote": q or "", "said_at": str(sa or "")}) for i, cv, q, sa in rows]
 
 
 def content_words(s):
     return {w for w in re.findall(r"[a-z0-9]{4,}", (s or "").lower()) if w not in ASK_STOP}
 
 
+def quotes_words(ask, quote, n=6):
+    a, q = re.findall(r"[a-z0-9']+", (ask or "").lower()), re.findall(r"[a-z0-9']+", (quote or "").lower())
+    seq = [" ".join(a[i:i + n]) for i in range(len(a) - n + 1)]
+    return any(" ".join(q[i:i + n]) in seq for i in range(len(q) - n + 1))
+
+
 def ask_decision_notes(ask, eid, prior):
     """(refusal, notes): a decision in force naming the entry in its covers that --prior does not cite; and each
     decision whose quote or covers shares >=2 content words with the ask (D904 on the hp_defaults batch ask, 2026-12-14)."""
-    cited = set(re.findall(r"\bD\d{1,4}\b", prior or ""))
-    miss, notes, aw = [], [], content_words(ask)
+    cited = set(re.findall(r"\bD\d{1,4}\b", (ask or "") + " " + (prior or "")))
+    miss, scored, aw = [], [], content_words(ask)
     for did, dd in decisions_in_force():
-        if covers_name(dd, eid) and did not in cited:
+        sc = len(aw & (content_words(dd["quote"]) | content_words(" ".join(dd["covers"]))))
+        if sc >= 2:
+            scored.append((sc, int(did[1:]), "%s: \"%s\" (covers: %s)" % (did, dd["quote"][:300], ", ".join(dd["covers"])[:120])))
+        # refused only when the ask quotes his words (6 words in a row; 4 flagged "I didn't ask you" of another decision) and leaves the decision out: word overlap or a
+        # shared date flags unrelated decisions of a long-lived entry (live check of 9 open asks, 2026-12-14)
+        if covers_name(dd, eid) and did not in cited and quotes_words(ask, dd["quote"]):
             miss.append(did)
-        if len(aw & (content_words(dd["quote"]) | content_words(" ".join(dd["covers"])))) >= 2:
-            notes.append("%s: \"%s\" (covers: %s)" % (did, dd["quote"][:300], ", ".join(dd["covers"])[:120]))
-    return ("%s names %s in its covers and --prior does not cite it: quote it in --prior (or say why it does not "
-            "apply)" % (", ".join(miss), eid) if miss else ""), notes
+    notes = [t for _, _, t in sorted(scored, key=lambda x: (-x[0], -x[1]))[:5]]    # the five closest, never the whole ledger
+    return ("%s names %s in its covers, shares words with the ask and --prior does not cite it: quote it in --prior "
+            "(or say why it does not apply)" % (", ".join(miss), eid) if miss else ""), notes
 
 
 def cmd_ask(a):
