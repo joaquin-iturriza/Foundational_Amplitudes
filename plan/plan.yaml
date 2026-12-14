@@ -109030,6 +109030,21 @@ entries:
       with --retry-failed ''.'' and --retry-lost (gg_zh_loop / uux_ddxz trials were in flight when the driver stopped; state
       in sweeps_local/fgft_*). Watch: fgft_R_v4_gg_zh_loop trial 0 returned val_loss -0.754 3 min after submission, short
       for 8500 steps at 0.136 s/step (19 min): not checked.'
+  - at: '2026-12-14T21:16:01+00:00'
+    text: '2026-12-14 22:15: every fgft_ fine-tune trial so far trained only sigma: the 22 search configs (ft_configs.py @ff2145e0e/6a78dbf21)
+      took base_config <parent>/sigma_stage, whose config.yaml carries the sigma stage''s training.heterosc_sigma_only true
+      (run.py sigma_stage_cfg), which the design''s list of inherited settings did not name; each trial log says ''HETEROSC
+      sigma-only: trunk + mu head frozen'' (e.g. FA-ccin2p3-bb7ae3d2, fgft_Fg_v4_gg_zh_loop: val_loss 0.996-0.9996 at every
+      HP, MSE(prepd) 3.54 = the zero-shot). Separately, trials 0-5 of the 8 epem_hvmvmxz/uux_addxgz searches failed at data.require_audit
+      on CC (pools changed since their audit; re-audit FA-ccin2p3-f0bf0837 passed) and the main14 driver kept running (pid
+      3405383 survived the kill of 3405382). Fix a4f6996a6: ft_configs.py sets training.heterosc_sigma_only false, plotting.sigma_only
+      false, training.validate_frac 0.02 (ftedge_s7''s) and names the searches fgft_full_<parent>_<case>; sweep/lr_law.require_explicit_defaults
+      refuses a sigma_stage base_config without training.heterosc_sigma_only (tests/test_lr_law.py::test_sigma_stage_base_needs_sigma_only_set).
+      Both old drivers stopped, 9 in-flight CC trials scancelled; all searches restarted fresh: detach fgft_full_main14 (14
+      searches, --sites ccin2p3 until the Jean Zay restamp lands) and fgft_full_floors4 (4 floor searches, --allow-jeanzay).
+      Jean Zay audits FA-jeanzay-0f705540 / 6a8f9790 failed every pool on ''card absent''/''no backend'' (no MadGraph backends
+      there): the copied-pool route is tools/copy_digest.py restamp, given to a mechanical-worker with step 7''s CC audit
+      (dc_gg_gttx train pool: stale identity stub).'
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
