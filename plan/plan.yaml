@@ -92518,7 +92518,7 @@ entries:
     agent: a4da3bcfd20477ed3
     state: closed
     since: '2026-12-14T16:07:16+00:00'
-    state_at: '2026-12-14T16:59:47+00:00'
+    state_at: '2026-12-14T17:16:50+00:00'
     context: 295408
     context_at: '2026-12-14T16:56:46+00:00'
   findings:
