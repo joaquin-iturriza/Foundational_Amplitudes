@@ -319,6 +319,18 @@ def check_frozen_target_over_born(stats, data_cfg, ft, own):
                          + " (a fine-tune from an R parent onto V/B declares fine_tune.target_switch=vb)")
 
 
+def scratch_target_stats(data_cfg, ft_path=None, warm_start=False):
+    """data.target_stats_from <run dir>: a run without a parent standardizes its target with that run's pooled (mu,
+    sigma) (its data_stats.json, read as parent_shared reads a parent's), so the standardization can be changed alone
+    (plan ft_edge step 8: scratch under the parent's standardization against scratch under its own). None when unset,
+    on a fine-tune (its parent decides, fine_tune.target_stats) or on a warm start (the run's own stats are frozen)."""
+    src = data_cfg.get("target_stats_from", None)
+    if not src or ft_path is not None or warm_start:
+        return None
+    with open(os.path.join(str(src), "data_stats.json")) as f:
+        return json.load(f)
+
+
 def refuse_per_process_std(data_cfg, n_processes, ft=None, train=True):
     """D737: no per-process standardization of the target in a multi-process run; D746: no fine-tune that trains on
     the target standardized with its own statistics (fine_tune.target_stats=own), whatever the process count: a target
@@ -2199,6 +2211,11 @@ class AmplitudeExperiment(BaseExperiment):
             amp_trafos = None
             amp_trafos_pp = None
             prepd_means = prepd_stds = None
+            _tsf = scratch_target_stats(self.cfg.data, ft_path, self.warm_start)
+            if _tsf is not None:   # applied in _resolve_amp_preprocessing, as a parent_shared fine-tune's
+                self._ft_parent_target_stats = _tsf
+                LOGGER.info(f"data.target_stats_from: the target standardized with "
+                            f"{self.cfg.data.target_stats_from}'s pooled statistics")
 
         amp_orders       = self._resolve_amp_orders(self.cfg.data.dataset)
         n_order_features = len(self._order_row(0, amp_orders))
