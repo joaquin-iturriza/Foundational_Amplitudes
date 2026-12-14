@@ -104101,10 +104101,6 @@ entries:
     1: 'Design a test of the level reading on Suprio''s setup: port his data.target_physics_fg switch (supriodubey/FM_Amp_branch_c
       21fba5a0e experiment.py) into trunk, then held-out d dbar/u ubar -> ZZZ with slim, F_R against F_g, at seeds beyond
       his seed 42, scoring the per-process median offset of ln(|M|^2_pred/|M|^2_true) beside its spread'
-    3: 'Write a short note for Suprio (LaTeX to PDF, in the style of his notes, kept in gitignored backups/suprio_requests/)
-      explaining the F_g modifications on our side: the tree-only fix (9f48a3f1f), the loop-induced extension, Z''/2HDM couplings
-      from UFO cards, per-process cards (top 172.5), no F_R fallback, with the ext30 level/spread numbers; read against his
-      note of 2026-12-09 (2026-12-09_fg_note1.txt, F_star)'
     4: Main session sends Joaquin the text of the F_g adaptation paragraph in sec:fg-pair once the notes-editor passes it
   done_when: null
   notes_ref: null
@@ -104349,11 +104345,6 @@ entries:
       - 'median offset carries ZZZ''s error and repeats across seeds: the level reading holds; next, an F_g whose level carries
         the interference (coherent sum) or a level input'
       - 'offset small or not repeating: noise or shape; read T_g''s kinematic structure on ZZZ'
-    3:
-      feeds: 'Joaquin 2026-12-09: ''can you write something explaining the modifications we did on our side?'''
-      if:
-      - 'note drafted: main session sends it to Joaquin'
-      - 'a modification conflicts with F_star: say so in the note and to Joaquin'
     4:
       feeds: 'Joaquin 2026-12-14: explain how you adapted suprio''s F_g'
       if:
