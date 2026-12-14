@@ -98593,7 +98593,7 @@ entries:
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
     on dataset size, training steps and setting, which scheduler and optimizer win, where are the outliers per process, separately
     for pretrainings and fine-tunes, so Joaquin and we agree on fixed defaults and stop HPO
-  status: running
+  status: done
   quotes:
   - said_at: '2026-11-30T14:23:09.564000+00:00'
     text: Okay, on top of this, and in order to make a final decision and stop doing more HPO, I want you to systematically
@@ -99411,6 +99411,7 @@ entries:
       - 'passed: plan done'
       - 'FIX: revise'
   checked_before: 4572863da
+  writeup: a990d56f5
 - id: setup_guide
   title: repo setup guide and real config defaults for collaborators
   question: What does a run of each kind (from scratch, catalogue pretraining, fine-tune) use, and how are data generated
