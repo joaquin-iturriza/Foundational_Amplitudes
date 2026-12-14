@@ -700,7 +700,7 @@ def stop_conditions():
     pre = []
     nothing = {"questions": [], "answers": [], "commitments": []}
     # (model verdict, unmapped messages, clear the cycle's REFUSED marker first): an unmapped message (a fact) holds
-    # the first auto-compaction of a cycle; the second goes through with CARRY (once per cycle); the model's items
+    # every auto-compaction of a cycle up to 1.3x the window (92e96e14c), the second included; the model's items
     # alone never hold it (660f7fad6); nothing found passes
     for v, um, fresh in ((miss, [UM], True), (miss, [UM], False), (miss, [], True), (nothing, [], True),
                          (None, [], True)):
@@ -712,8 +712,6 @@ def stop_conditions():
         sys.stdin, sys.stderr = io.StringIO(json.dumps({"hook_event_name": "PreCompact", "trigger": "auto",
                                                         "transcript_path": tr})), io.StringIO()
         pre.append((cg.main(), sys.stderr.getvalue()))
-        if len(pre) == 2:                     # what the second (let through) compaction carried
-            carried = open(cg.CARRY).read() if os.path.exists(cg.CARRY) else ""
     um_now[0] = [UM]
     sys.stdin = io.StringIO(json.dumps({"hook_event_name": "PreCompact", "trigger": "manual", "transcript_path": tr}))
     reply_check.ask_model = lambda prompt: miss
@@ -721,11 +719,11 @@ def stop_conditions():
     (cg.WANTED, cg.CHECKED, cg.FLUSHED, reply_check.ask_model, cg.plan_text, sys.stdin, sys.stderr,
      cg.REFUSED, cg.CARRY) = saved
     cg.unmapped_lines = saved_um
-    scenario("B1: PreCompact (auto) is held once per cycle with the list while a message of his is unmapped; the "
-             "second goes through carrying the list; the model's items alone, nothing found, a failed model and a "
-             "manual /compact go through",
-             pre[0][0] == 2 and UM in pre[0][1] and "no `plan ask`" in pre[0][1] and pre[1][0] == 0 and UM in carried
-             and [x[0] for x in pre[2:]] == [0, 0, 0, 0], (pre, carried))
+    scenario("B1: PreCompact (auto) is held with the list at every auto-compaction while a message of his is "
+             "unmapped, the second of the cycle included (92e96e14c); the model's items alone, nothing found, a failed "
+             "model and a manual /compact go through",
+             pre[0][0] == 2 and UM in pre[0][1] and "no `plan ask`" in pre[0][1] and pre[1][0] == 2 and UM in pre[1][1]
+             and [x[0] for x in pre[2:]] == [0, 0, 0, 0], pre)
     for code, err, want, what in (
             (0, "", 0, "passes"),
             (2, "site ledger: this turn cannot end yet.\nFA has active work items and the supervisor is not running "

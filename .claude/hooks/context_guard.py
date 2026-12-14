@@ -15,9 +15,10 @@ passes: the check never stalls the compaction or the turn. At Stop (2026-12-04, 
 are notes; the refusal is only for a message of Joaquin's no plan record maps (unmapped_lines: no `plan heard` for its
 minute, none of his recorded words in it).
 
-  PreCompact    (trigger "auto") omissions found: refuse (exit 2) with the list, record WANTED, at most once per cycle
-                (REFUSED); a second time, or above 1.3 x the window, compaction goes through and the still-pending
-                items are written to CARRY, which the SessionStart compact branch puts at the top of the new context.
+  PreCompact    (trigger "auto") a message of his unmapped: refuse (exit 2) with the list, record WANTED, at every
+                auto-compaction up to 1.3 x the window (92e96e14c; REFUSED records that one happened); the model's
+                items alone, or past the bound, compaction goes through and the still-pending items are written to
+                CARRY, which the SessionStart compact branch puts at the top of the new context.
   Stop          a compaction is wanted (WANTED, or the context at notes_at()) and omissions are found: block once per
                 state of the transcript (CHECKED holds the size checked), with the list.
   PostToolUse   a compaction is wanted: the instruction and the items the last Stop check found (CHECKED), one

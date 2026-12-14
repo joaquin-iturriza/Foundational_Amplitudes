@@ -3,6 +3,7 @@ was built against is shown still caught): the harm of the check's origin replaye
 (tests/fixtures/check_misfires/<check>.json, taken from the transcripts) replayed."""
 import _tmpdir  # noqa: F401
 import json, os, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOOKS = os.path.join(ROOT, ".claude", "hooks")
@@ -205,3 +206,32 @@ def test_repeat_ask_padded_reask_refused():
     assert P.repeat_ask(same["old"], padded)
     for ts in ("2026-11-01T03:43", "2026-11-09T23:39", "2026-11-17T15:31", "2026-12-09T00:15", "2026-12-13T17:06"):
         assert P.repeat_ask(rec[ts]["old"], rec[ts]["new"]), ts
+
+
+# --- context_guard: an auto-compaction while a message of Joaquin's has no plan record (92e96e14c, 2026-12-03, after
+# the V/B pretraining message of 2026-12-02 13:25 was lost to a compaction; cb2341b07's once-per-cycle bound applies
+# to the model's items only, which since 660f7fad6 never hold a compaction) ---------------------------------------
+
+def test_unmapped_message_holds_every_auto_compaction(tmp_path, monkeypatch, capsys):
+    """The harm: the second auto-compaction of a cycle (the REFUSED marker written by the first) with his message
+    still unmapped, under 1.3x the window. 7cde0e6c3 let it through (read REFUSED); it stays refused. Above 1.3x it
+    goes through carrying the item (the bound)."""
+    import io, context_guard as cg
+    for k in ("WANTED", "CHECKED", "FLUSHED", "REFUSED", "CARRY"):
+        monkeypatch.setattr(cg, k, str(tmp_path / k))
+    um = "2026-12-02T13:25 'pretrain on V/B, not on the trees': no plan record"
+    monkeypatch.setattr(cg, "unmapped_lines", lambda tr: [um])
+    monkeypatch.setattr(cg, "pending", lambda tr: [])
+    monkeypatch.setattr(cg, "window_tokens", lambda: 500000)
+    size = [400000]
+    monkeypatch.setattr(cg, "context_tokens", lambda tr: size[0])
+
+    def pre():
+        monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"hook_event_name": "PreCompact", "trigger": "auto",
+                                                                   "transcript_path": str(tmp_path / "t.jsonl")})))
+        return cg.main()
+    assert pre() == 2 and um in capsys.readouterr().err
+    assert os.path.exists(cg.REFUSED)
+    assert pre() == 2                                  # the second of the cycle: still held
+    size[0] = 660000
+    assert pre() == 0 and um in open(cg.CARRY).read()  # past 1.3x: through, carried
