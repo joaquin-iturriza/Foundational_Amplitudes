@@ -97877,8 +97877,9 @@ entries:
   - D658
   - D722
   next:
-    4: Send Joaquin the seven hp_defaults figures (lr cells x3, other_hps, optimizer_scheduler, lr_outliers, hp_sensitivity)
-      with captions from scratchpad/caps2.json once the Jean Zay scan is folded in (detach jz_scan_read)
+    4: Main session sends Joaquin the nine hp_defaults figures (lr_cells_pretraining/scratch/finetune, other_hps, optimizer_scheduler,
+      lr_outliers, hp_sensitivity, batch_choice, batch_choice_epochs) with captions from /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/caps_hpd_1214.json
+      (all cold-read READABLE, check_caption OK); then the owner writes the agreed defaults into docs/results.tex
   done_when: null
   notes_ref: null
   match: '*'
@@ -98509,11 +98510,9 @@ entries:
     4:
       feeds: 'D658: the defaults Joaquin and we agree on'
       if:
-      - 'scan folded: redraw and send all seven in order'
-      - 'scan fails: send as is, captions naming Jean Zay missing'
-  step_waits:
-    '4': '2026-12-15: the next owner redraws the seven figures on the folded inventory (lr_figs.py, summary_figs.py), updates
-      caps2.json''s numbers, has a fresh agent cold-read them, then hands them to the main session'
+      - 'Joaquin agrees: write-up and plan done'
+      - 'Joaquin asks changes: redraw the figures he names'
+  step_waits: {}
   handoff:
     state: 'Batch question (Joaquin 2026-12-08) answered: analysis/hp_defaults/batch_choice.py (46d224d36), figs/batch_choice.png
       and figs/batch_choice_epochs.png, captions /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/bs_caption.txt
