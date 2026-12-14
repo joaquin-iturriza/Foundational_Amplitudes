@@ -100698,9 +100698,9 @@ entries:
     - 10
   owner:
     agent: a66673459873d8f46
-    state: working
+    state: stopped
     since: '2026-12-08T03:07:34+00:00'
-    state_at: '2026-12-14T13:17:49.783000+00:00'
+    state_at: '2026-12-14T13:19:12.031000+00:00'
     context: 231764
     context_at: '2026-12-14T11:15:59+00:00'
   setup:
