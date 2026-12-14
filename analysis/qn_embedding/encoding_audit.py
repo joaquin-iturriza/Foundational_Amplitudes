@@ -165,8 +165,9 @@ def pair_figure(rows, base):
     recs = [{"panel": 0, "row": r["pair"], "arm": "alone" if len(r["entries"]) == 1 else "two",
              "x": ENTRIES.index(e)} for r in rows for e in r["entries"]]
     draw({"kind": "rows", "out": base, "records": recs, "panels": [{}], "row_in": 0.15, "band": 3,
-          "arms": {"alone": {"label": "only entry that differs", "color": "blue", "marker": "o"},
-                   "two": {"label": "one of two entries that differ", "color": "vermillion", "marker": "s",
+          # grey and black: the ablation figures' arm colours mean encodings, these mark how many entries differ
+          "arms": {"alone": {"label": "only entry that differs", "color": "black", "marker": "o"},
+                   "two": {"label": "one of two entries that differ", "color": "grey", "marker": "D",
                            "open": True}},
           "xticks": list(range(len(ENTRIES))), "xticklabels": XT, "xlim": [-0.5, len(ENTRIES) - 0.5],
           "legend": "upper right", "legend_pt": "min"})   # x: the entries by their symbols, no axis phrase

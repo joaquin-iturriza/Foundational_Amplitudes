@@ -204,15 +204,21 @@ def _legend_box(spare, ax):
     spare.grid(False)
 
 
-def delta(ps, spec, recs):
-    if spec.get("legend_cell"):   # the legend alone in a second box beside the plot (as metric)
+def _one_plot(ps, spec, recs, body):
+    """body(ps, spec, recs, fig, ax) in one plot box ("h_mult": that many times taller), or with "legend_cell" the
+    legend alone in a second box beside it (as metric), so the plot's y range is its data's"""
+    if spec.get("legend_cell"):
         fig, (a, spare) = ps.figure(ncols=2)
-        f, _, pa = _delta_body(ps, spec, recs, fig, a)
+        f, _, pa = body(ps, spec, recs, fig, a)
         _legend_box(spare, a)
         return f, spare, pa
     fig, a = ps.figure()
-    a._ps_h_mult = spec.get("h_mult", 1.0)   # "h_mult": a taller plot box, so a long legend takes less of it
-    return _delta_body(ps, spec, recs, fig, a)
+    a._ps_h_mult = spec.get("h_mult", 1.0)
+    return body(ps, spec, recs, fig, a)
+
+
+def delta(ps, spec, recs):
+    return _one_plot(ps, spec, recs, _delta_body)
 
 
 def _delta_body(ps, spec, recs, fig, a):
@@ -260,8 +266,10 @@ def strip(ps, spec, recs):
 
 
 def truepred(ps, spec, recs):
-    fig, ax = ps.figure()
-    ax._ps_h_mult = spec.get("h_mult", 1.0)   # as delta's
+    return _one_plot(ps, spec, recs, _truepred_body)
+
+
+def _truepred_body(ps, spec, recs, fig, ax):
     by = {d["arm"]: d for d in recs}
     models = [{"label": s.get("label"), "edges": by[k]["edges"], "pred": by[k]["pred"], "truth": by[k]["truth"],
                "style": {"color": _style(ps, s)["color"], "linestyle": s.get("line", "-") or "-"}} for k, s in spec["arms"].items() if k in by]

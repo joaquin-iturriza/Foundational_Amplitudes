@@ -645,6 +645,10 @@ def ratio_range(rats):
     return (lo, hi)
 
 
+#: the legend entry of the frame-edge markers of a log ratio panel (bins with true events and no predicted one)
+NO_PRED_LABEL = "no predicted events in the bin"
+
+
 def log_ticks(lo, hi, most=5):
     """Round ticks of a log ratio axis over [lo, hi], 1 among them (cold read 2026-12-14: edge ticks '811',
     '146357.5'): the powers of ten inside it, every k-th past `most`; under two of them besides 1, the 1-2-5
@@ -653,12 +657,12 @@ def log_ticks(lo, hi, most=5):
     if len(dec) > most:   # every k-th power, 1 kept
         k = -(-(len(dec) - 1) // (most - 1))
         dec = [v for v in dec if round(np.log10(v)) % k == 0]
-    if len(dec) >= 3:
+    if len(dec) >= 3 or (len(dec) == 2 and hi / lo >= 100):   # two powers over two decades or more: round enough
         return dec
     v125 = sorted({m * 10.0 ** k for k in range(-3, 4) for m in (1, 2, 5) if lo <= m * 10.0 ** k <= hi} | {1.0})
     if len(v125) >= 2:
         return sorted(set(v125[:: -(-len(v125) // most)]) | {1.0})
-    nd = max(1, int(np.ceil(-np.log10(min(1 - lo, hi - 1)))))   # the edges rounded toward 1, to tenths or finer
+    nd = max(1, int(np.ceil(-np.log10(min(d for d in (1 - lo, hi - 1, 1.0) if d > 0)))))   # edges rounded toward 1
     return sorted({np.ceil(lo * 10 ** nd) / 10 ** nd, 1.0, np.floor(hi * 10 ** nd) / 10 ** nd})
 
 
@@ -739,19 +743,21 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
             rats.append(np.where(t > 0, q / t, np.nan))   # every bin with true events
     auto = ratio == "auto"
     pos = np.concatenate([x[np.isfinite(x)] for x in rats])
-    zero = log_ratio and (pos <= 0).any()   # an empty predicted bin: the log axis bends to linear near 0 to show it
+    # a bin with true events and no prediction: on a log axis a marker on the frame's bottom edge, named in the legend
+    # (cold read 2026-12-14: a "0" tick on a log axis reads as a broken axis)
+    zero = log_ratio and (pos <= 0).any()
     if zero:
         auto, ratio = True, "auto"
     if auto:
         ratio = ratio_range(shared_ratios or rats)            # every bin with true events inside the frame
-        if log_ratio:
+        if log_ratio:   # the positive ratios and 1, no mirrored half (cold read 2026-12-14: an empty 1e-5..1 band)
             p = np.concatenate([x[np.isfinite(x) & (x > 0)] for x in (shared_ratios or rats)] + [np.ones(1)])
-            ratio = (min(p.min(), 1 / ratio[1]), max(ratio[1], 1 / p.min()))
+            ratio = (float(p.min()), max(ratio[1], 1.0))
     for m, rat in zip(models, rats):
         st = m.get("style", {})
         ax.stairs(np.asarray(m["pred"], float), np.asarray(m["edges"], float), label=m["label"], **st)
         # beyond explicit limits: drawn at the edge ("edge"), or left out ("hide": the caller names those bins)
-        rr = rat if auto else np.clip(rat, *ratio) if beyond == "edge" else np.where((rat < ratio[0]) | (rat > ratio[1]), np.nan, rat)
+        rr = np.where(rat > 0, rat, np.nan) if zero else rat if auto else np.clip(rat, *ratio) if beyond == "edge" else np.where((rat < ratio[0]) | (rat > ratio[1]), np.nan, rat)
         r.stairs(rr, np.asarray(m["edges"], float), baseline=None, **st)
     r.axhline(1, color="k", lw=0.8)                     # the truth line, as thin as the papers' ratio reference
     if not auto:
@@ -768,22 +774,21 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
             ax.figure._ps_extra_warns = getattr(ax.figure, "_ps_extra_warns", []) + [
                 f"ratio panel {ratio[0]:g}-{ratio[1]:g} puts {cut} bin(s) on its edge (data {fin.min():.4g}-"
                 f"{fin.max():.4g}): leave ratio='auto' so every bin is inside the frame"]
-    if log_ratio and zero:
-        # asinh about 0: logarithmic above half the smallest positive ratio, linear below it, so a 0 bin is on the frame
-        w = ratio[0] / 2
-        fwd = lambda y: np.arcsinh(np.asarray(y, float) / w)
-        inv = lambda z: w * np.sinh(z)
-        r.set_yscale("function", functions=(fwd, inv))
-        zh = float(fwd(ratio[1]))
-        r.set_ylim(float(inv(-0.05 * zh)), float(inv(1.05 * zh)))
-        ticks = _spread([1.0, 0.0] + log_ticks(*ratio, most=3), fwd)
-        labels = [_log_tick_label(v) for v in ticks]
-    elif log_ratio:
+    if log_ratio:
         r.set_yscale("log")
-        pad = (ratio[1] / ratio[0]) ** 0.03
-        r.set_ylim(ratio[0] / pad, ratio[1] * pad)
+        pad = max(ratio[1] / ratio[0], 1.01) ** 0.06
+        lo_f = ratio[0] / pad
+        r.set_ylim(lo_f, ratio[1] * pad)
         ticks = _spread([1.0] + log_ticks(*ratio, most=3), np.log10)
         labels = [_log_tick_label(v) for v in ticks]
+        if zero:
+            for m, rat in zip(models, rats):
+                e = np.asarray(m["edges"], float)
+                z = np.flatnonzero(rat == 0)
+                if z.size:
+                    r.plot((e[z] + e[z + 1]) / 2, np.full(z.size, lo_f), ls="None", marker="v", ms=4, clip_on=False,
+                           zorder=6, color=m.get("style", {}).get("color", "k"))
+            ax.plot([], [], ls="None", marker="v", ms=4, color=C.grey, label=NO_PRED_LABEL)
     elif auto:
         # asinh axis centred on 1: linear within the bulk's width w, logarithmic beyond, so one large bin keeps its
         # place in the frame without flattening the bulk (Joaquin 2026-11-17 and 2026-12-08; repo reviewer 2026-12-08)

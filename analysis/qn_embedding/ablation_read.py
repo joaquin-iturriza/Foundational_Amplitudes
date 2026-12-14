@@ -231,7 +231,7 @@ def draw(o, name):
     os.makedirs(figs, exist_ok=True)
     pp = o["per_probe"]
     arms = [a for a in ARMS if any(a in g for g in pp.values())]
-    lab = dict(NAMES, interp="Daniel's relabels", dan_new="Daniel's new processes",
+    lab = dict(NAMES, interp="relabellings of training processes", dan_new="new processes outside the training set",
                H3=r"external top at $m_t = 172.5$ GeV", **dict(TRAIN_GROUPS))
     lab = {k: v.replace("\n", " ") for k, v in lab.items()}
     keys = [k for k in pp if all(pp[k].get(a) for a in arms)]
@@ -247,15 +247,16 @@ def draw(o, name):
             base = f"{figs}/{name}_%s_{k}_{j}"
             pl = proc(r["pdg"], k)
             pdraw({"kind": "delta", "out": base % "delta", "records": r["delta"], "arms": st,
-                   "legend_title": pl, "legend_pt": "min", "h_mult": 1.6, "legend": "upper left", "fit_top": True,
+                   "legend_title": pl, "legend_cell": True, "legend": "upper left", "fit_top": True,
                    "ylim": bottom(r["delta"], keys=("counts",))})
-            # log ratio axes with round ticks: a 2x deviation of a good arm reads beside a 1e5 one (cold read 2026-12-14)
+            # log ratio axes with round ticks: a 2x deviation of a good arm reads beside a 1e5 one; the legend in its own box
+            # beside the plot, so each y range is its data's (cold read 2026-12-14: 3 to 4 empty decades over the legend)
             pdraw({"kind": "truepred", "out": base % "lm2", "records": r["lm2"], "arms": st, "log_ratio": True,
-                   "xlabel": r"$\log_{10}|\mathcal{M}|^2$", "ratio_label": r"$N_{\rm pred}/N_{\rm true}$",
-                   "legend_title": pl, "legend_pt": "min", "h_mult": 1.6, "fit_top": True, "ylim": bottom(r["lm2"])})
+                   "xlabel": r"$\log_{10}|\mathcal{M}|^2$", "ylabel": "events per bin", "ratio_label": r"$N_{\rm pred}/N_{\rm true}$",
+                   "legend_title": pl, "legend_cell": True, "fit_top": True, "ylim": bottom(r["lm2"])})
             pdraw({"kind": "truepred", "out": base % "shat", "records": r["shat"], "arms": st, "log_ratio": True,
                    "xlabel": r"$\sqrt{\hat s}$ [GeV]", "ylabel": r"$S=\sum_{\rm bin}|\mathcal{M}|^2$",
-                   "ratio_label": r"$S_{\rm pred}/S_{\rm true}$", "legend_title": pl, "legend_pt": "min", "h_mult": 1.6, "fit_top": True,
+                   "ratio_label": r"$S_{\rm pred}/S_{\rm true}$", "legend_title": pl, "legend_cell": True, "fit_top": True,
                    "ylim": bottom(r["shat"], counts=False)})
 
 

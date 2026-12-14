@@ -72,12 +72,19 @@ def test_zero_bin_shown_not_clipped():
     clipped the 0 and 0.05 bins onto a 0.996-1.004 edge. Every ratio, 0 included, is inside the frame, unclipped"""
     e = np.arange(6.0)
     m = dict(label="m", edges=e, truth=np.full(5, 100.0), pred=np.array([0, 5, 100, 100, 100.4]))
-    for log in (False, True):
-        fig, ax = ps.figure()
-        r = ps.true_pred_hist(ax, [m], log_ratio=log)
-        lo, hi = r.get_ylim()
-        assert lo < 0 < 0.05 < 1.004 < hi, (log, lo, hi)
-        assert np.allclose(r.patches[0].get_data().values, [0, 0.05, 1, 1, 1.004])
+    fig, ax = ps.figure()
+    r = ps.true_pred_hist(ax, [m])
+    lo, hi = r.get_ylim()
+    assert lo < 0 < 0.05 < 1.004 < hi, (lo, hi)
+    assert np.allclose(r.patches[0].get_data().values, [0, 0.05, 1, 1, 1.004])
+    # on a log axis (cold read 2026-12-14: no "0" tick): the 0 bin is a marker on the bottom edge, named in the legend
+    fig, ax = ps.figure()
+    r = ps.true_pred_hist(ax, [m], log_ratio=True)
+    lo, hi = r.get_ylim()
+    assert r.get_yscale() == "log" and lo < 0.05 and 1.004 < hi and 0.0 not in list(r.get_yticks())
+    mk = [l for l in r.lines if l.get_marker() == "v"]
+    assert len(mk) == 1 and np.allclose(mk[0].get_xdata(), [0.5]) and np.allclose(mk[0].get_ydata(), [lo])
+    assert ps.NO_PRED_LABEL in ax.get_legend_handles_labels()[1]
     m["pred"] = np.array([1, 5, 100, 100, 100.4])           # no zero: a log axis over the positive ratios
     fig, ax = ps.figure()
     r = ps.true_pred_hist(ax, [m], log_ratio=True)
@@ -180,4 +187,5 @@ def test_log_ratio_round_ticks():
         assert 1.0 in t and len(t) >= 3, (pred, t)
         assert all(float(f"{v:.2g}") == v for v in t), (pred, t)   # two significant digits at most
         lo, hi = r.get_ylim()
-        assert lo < min(np.array(pred) / 100) and hi > max(np.array(pred) / 100), (pred, lo, hi)
+        pos = np.array(pred) / 100
+        assert lo < min(pos[pos > 0]) and hi > max(pos) and lo > min(pos[pos > 0]) / 10, (pred, lo, hi)   # no empty band
