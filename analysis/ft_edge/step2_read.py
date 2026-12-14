@@ -261,7 +261,9 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=())
         for i, arm in enumerate(order):
             lab, col, mk = NAME[arm]
             y = [v[reg] for t, v in a["per_run"].items() if t.split("|")[3].split("_t")[0] == arm and reg in v]
-            ax.plot([i] * len(y), y, ls="none", marker=mk, color=getattr(ps.C, col), label=lab)
+            # the seeds side by side within the arm's slot, each countable (cold read 2026-12-14: S's three merged)
+            ax.plot(i + 0.12 * (np.arange(len(y)) - (len(y) - 1) / 2), y, ls="none", marker=mk, color=getattr(ps.C, col),
+                    label=lab)
             if arm in stage:
                 lab, col, mk = NAME[arm + "own"]
                 # beside its arm's seeds, not on them (b b~ -> Z Z's scratch run sits among its reruns)
@@ -275,8 +277,8 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=())
         bl = [b for b in blown if b[0] in order]
         for j, (arm, seed, step) in enumerate(bl):
             nb[arm] = nb.get(arm, -1) + 1
-            n = sum(x[0] == arm for x in bl)   # within the arm's own slot: 0.3 apart, centred on the arm's x
-            ax.plot([order.index(arm) + 0.3 * (nb[arm] - (n - 1) / 2)], [0.95], ls="none", marker=BLOWN_MK, ms=BLOWN_MS,
+            n = sum(x[0] == arm for x in bl)   # within the arm's own slot: 0.36 apart (0.3 overlapped), centred on the arm's x
+            ax.plot([order.index(arm) + 0.36 * (nb[arm] - (n - 1) / 2)], [0.95], ls="none", marker=BLOWN_MK, ms=BLOWN_MS,
                     color=BLOWN[1], transform=tr, clip_on=False, label=BLOWN[0] if j == 0 else None)
         ax.set_yscale("log"); ax.set_xticks([]); ax.set_xlim(-0.5, len(order) - 0.2)
         q = r"$V/B$" if is_vb(target) else r"$|\mathcal{M}|^2$"
@@ -345,6 +347,10 @@ def fig_traj(target, ps, res=None):
             if is_vb(target) else yl)
         ps.process_label(ax, R.TARGETS[target], loc={"val": "lower left", "refit": "lower left", "cka": "upper left",
                                                      "dist": "lower right"}[key])
+    # one step range in all four panels (the distance panel's curves start at k=2, the others at k=1)
+    lo, hi = min(ax.get_xlim()[0] for ax in axs.flat), max(ax.get_xlim()[1] for ax in axs.flat)
+    for ax in axs.flat:
+        ax.set_xlim(lo, hi)
     ps.layout(fig); ps.apply_headroom(fig)
     # one distance range in both targets' figures, from both targets' data (cold read 2026-12-14); 4.5 decades of headroom
     # keep the legend and label clear of the curves
