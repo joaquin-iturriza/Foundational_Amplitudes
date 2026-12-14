@@ -77288,10 +77288,6 @@ entries:
   - D886
   - D921
   next:
-    32: 'Step 34 (D844): soft-only parent ltu_pre_vb_L22ddgsoft = the random-30k parent with its e+e- -> d d~ g pool cut to
-      its own 10506 rows at y < 0.05 (val cut to y < 0.05, 1745 rows), one parent (seed 42) + 15 fine-tunes (ftLvbpropsrch
-      bests, d4-d8, seeds 42-44): do the soft/collinear rows alone carry the u u~ -> d d~ g gain at D_train 10^2.5, or only
-      with the hard rows beside them'
     34: 'Step 35 (D844 ''We need to understand why nothing is transfering here in this example''): ft_edge''s decomposition
       of the fine-tune path on one-loop u u~ -> d d~ g, parent ltu_pre_vb_L22, D_train 10^2 and 10^3, six arms (S, F, SP,
       N@S, F@S, S@F) x seeds 42-44, each with the per-checkpoint trajectory read (analysis/loop_transfer_uudd/submit_edge.py
@@ -87453,14 +87449,6 @@ entries:
     clause: loop_transfer_uudd
     step: 31
   step_why:
-    32:
-      feeds: 'D844: why the transfer happens / what in e+e- -> d d~ g transfers'
-      if:
-      - 'soft-only within band of random 30k and beyond the 2->2 parents: the soft/collinear rows alone carry the gain; next,
-        test what in them (soft-gluon factorisation against the 2->2 pools)'
-      - 'soft-only at the 2->2 parents'' level: the soft rows transfer only beside the hard rows; the gain needs the 2->3
-        process over its whole phase space'
-      - 'between: the soft rows carry part of it, reported with the split'
     34:
       feeds: why nothing transfers from the one-loop pretraining to one-loop u u~ -> d d~ g at any D_train (D844)
       if:
