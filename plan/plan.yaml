@@ -100059,6 +100059,12 @@ entries:
       @5ceeafcd1; data unchanged @e089a6625): log ratio panels on one range over the ten distribution figures, fit_top with
       legend over the tail, Sigma formula labels, t tbar H spelling, short thirds labels; added to the set: m_tt of d dbar
       -> t tbar H and sqrt(s_hat), m_HH of the 3 multi-H probes. 12 figures check_caption OK, sent to the main session.'
+  - at: '2026-12-14T16:09:36+00:00'
+    text: '2026-12-14: step 9 design (4b fine-tuned half) first review FIX (a20ceb8d4cb8751cd: species-arm top-column dependency,
+      check on m, band 1.44 and resolution, per-D read, lower bound, placement, disk, readout path, T(D)/rate carry-over,
+      inherited keys); revised design recorded, re-check with the same reviewer. Code: sweep/gen_s4b_ft.py + 5 single-target
+      recipes @98696f57e (120 sweeps, 303 GPU-h estimate). Second cold-read fixes of the 12 4b figures @a8ceb667a sent to
+      the main session.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
