@@ -109,15 +109,20 @@ def ymin_of(particles, ptr):
 
 def forward(exp, loader, n_max, want_feats):
     """mu, y (standardised), y_min, and per-event pooled block outputs and head input, for the first n_max events"""
-    lins = [m for n, m in exp.model.named_modules() if n.split(".")[-1] == "linear_out"]
+    # the head: the net's own linear_out (L-GATr slim's attention layers carry linear_out modules of their own)
+    lins = [m for n, m in exp.model.named_modules() if n.split(".")[-1] == "linear_out" and not re.search(r"(^|\.)blocks\.\d+\.", n)]
     assert len(lins) == 1, f"expected one linear_out, found {len(lins)}"
     bl = blocks_of(exp.model)
     store, hooks = {}, []
+    # L-GATr slim passes (vectors (..., N, 4, C_v), scalars (..., N, C_s)) between blocks and into the head: both,
+    # flattened per particle below, are its features (LLoCa: the one tensor, as before)
+    slim = "Slim" in type(getattr(exp.model, "net", exp.model)).__name__
+    both = lambda t: tuple(x.detach() for x in t[:2])
     if want_feats:
-        hooks.append(lins[0].register_forward_hook(lambda m, i, o: store.__setitem__("head", i[0].detach())))
+        hooks.append(lins[0].register_forward_hook(lambda m, i, o: store.__setitem__("head", both(i) if slim else i[0].detach())))
         for k, (_, b) in enumerate(bl):
             hooks.append(b.register_forward_hook(
-                lambda m, i, o, k=k: store.__setitem__(f"b{k}", (o[0] if isinstance(o, tuple) else o).detach())))
+                lambda m, i, o, k=k: store.__setitem__(f"b{k}", both(o) if slim else (o[0] if isinstance(o, tuple) else o).detach())))
     Z, Y, YM, F = [], [], [], {}
     n = 0
     with torch.no_grad():
@@ -132,6 +137,11 @@ def forward(exp, loader, n_max, want_feats):
                 seg = torch.repeat_interleave(torch.arange(len(ptr) - 1, device=exp.device), ptr[1:] - ptr[:-1])
                 cnt = (ptr[1:] - ptr[:-1]).unsqueeze(1)
                 for key, x in store.items():
+                    if isinstance(x, tuple):   # slim's (vectors, scalars): one row per particle, both concatenated
+                        npart = int(ptr[-1])
+                        if any(p.numel() % npart for p in x):
+                            continue
+                        x = torch.cat([p.reshape(npart, -1) for p in x], 1)
                     x = x.reshape(-1, x.shape[-1])
                     if x.shape[0] != int(ptr[-1]):
                         continue     # an output not per particle (none expected): left out, never mis-pooled
