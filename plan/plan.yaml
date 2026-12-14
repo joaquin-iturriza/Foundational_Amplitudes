@@ -98497,6 +98497,14 @@ entries:
       batch figure caption contradicted ("wins scatter over all offered batches" while the largest offered batch wins none
       in 6 of 12 cells from D_train 3162 on), answer sentence rewritten with per-D_train counts (scratchpad bs_caption.txt),
       re-read READABLE.'
+  - at: '2026-12-14T01:13:01+00:00'
+    text: '2026-12-14 (f5ea05b8b..99ceb9828): the seven hp_defaults figures redrawn on the folded inventory (5010 searches,
+      174 lr outliers; sensitivity 726 searches, Holm passes unchanged: lr in every setting, fine-tune lr scale, layer-wise
+      lr decay; scratch lr spread 3.40->3.22, fine-tune lr 1.67->1.61). Axes now formulas; hp_sensitivity lists each setting''s
+      own HPs with the setting as panel label; lr_outliers redesigned by process (eta*/med_cell eta*, rows = processes with
+      >=3 outliers, e+e- vs hadronic panels): ee->Z gamma most (19, median 0.28x), ee->nu nu (13, 4.1x), one-loop virtual
+      ee->tt/uu (14/12, 2.7x). Cold reads: all nine READABLE after caption fixes (scratch/finetune cell counts, outlier process
+      identity). Captions ready: scratchpad caps_hpd_1214.json (check_caption OK on all nine).'
   step_why:
     4:
       feeds: 'D658: the defaults Joaquin and we agree on'
