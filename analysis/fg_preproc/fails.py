@@ -4,6 +4,9 @@ explain why?"): where the catalog_v4 F_g / F_R pair's F_g arm loses, and the tar
     python analysis/fg_preproc/fails.py offsets    figs/fails_offset, figs/fails_shape: per group, each probe's level
                                                    offset |med Delta| and spread med|Delta - med Delta|, both arms
     python analysis/fg_preproc/fails.py summary    per group: m_g, m_R, log10(m_g/m_R), probes worse/better, offset-dominated
+    python analysis/fg_preproc/fails.py content    figs/fails_content: each held-out tree probe's level offset med Delta
+                                                   against its med T minus the level a linear fit of the trained
+                                                   processes' med T on particle content (species counts) gives it
     python analysis/fg_preproc/fails.py spread     figs/fails_spread: per group, each process's (q84-q16)/2 of T_R and T_g
     python analysis/fg_preproc/fails.py diagrams   CPU job on CC (call again once it has ended): per process of the
                                                    training and held-out recipes, its F_g diagrams' coupling products
@@ -116,6 +119,56 @@ def summary():
                           "med_log10_ratio": round(float(np.median(lr)), 3), "worse": int((lr > th).sum()),
                           "better": int((lr < -th).sum()),
                           "worse_offset_dominated": int(sum(abs(r["bias"]) > r["shape"] for r in w))}))
+
+
+def _species(p):
+    a = abs(p)
+    return ("g" if a == 21 else "q" if a <= 4 else "b" if a == 5 else "t" if a == 6 else "a" if a == 22 else "z" if a == 23
+            else "w" if a == 24 else "h" if a == 25 else "l" if a in (11, 13, 15) else "n" if a in (12, 14, 16) else "x")
+
+
+def content_features(pdgs):
+    """a process's particle content: final-state species counts, beam species counts, its multiplicity, 1"""
+    fin, ini = [_species(x) for x in pdgs[2:]], [_species(x) for x in pdgs[:2]]
+    return np.array([fin.count(k) for k in "gqbtazwhlnx"] + [ini.count(k) for k in "gqbl"] + [len(pdgs), 1], float)
+
+
+def content_fit(L, k):
+    """the level a learner of particle content alone would give: a linear fit (ridge 0.1) of the trained tree
+    processes' med T (k = T_g or T_R) on content_features; returns the weights and the fit's rms on them"""
+    tr = [v for n, v in L.items() if k in v and "train" in v["sets"] and not n.endswith("_loop")]
+    X = np.array([content_features(v["pdgs"]) for v in tr])
+    y = np.array([v[k][2] for v in tr])
+    w = np.linalg.solve(X.T @ X + 0.1 * np.eye(X.shape[1]), X.T @ y)
+    return w, float(np.sqrt(np.mean((y - X @ w) ** 2)))
+
+
+def content():
+    """figs/fails_content: per held-out tree probe, the arm's level offset med Delta against how far its med T lies from
+    the particle-content fit of the trained processes' levels, one panel per target"""
+    pair, S, L = load()
+    rows = [x for x in S["rows"] if x["lr"] is not None and x["axis"] in S["design_sets"]
+            and group(x, L[x["name"]]["pdgs"]) in (0, 1, 2)]
+    from scipy.stats import spearmanr
+    recs, out = [], {}
+    for i, (a, k) in enumerate((("g", "T_g"), ("R", "T_R"))):
+        w, rms = content_fit(L, k)
+        for x in rows:
+            u = L[x["name"]][k][2] - content_features(L[x["name"]]["pdgs"]) @ w
+            recs.append({"panel": i, "arm": str(group(x, L[x["name"]]["pdgs"])), "x": float(u), "y": read(pair, x)[a]["bias"]})
+        for gi in (0, 1, 2):
+            r = [d for d in recs if d["panel"] == i and d["arm"] == str(gi)]
+            out[(k, gi)] = {"target": k, "group": GROUPS[gi], "n": len(r), "fit_rms_trained": round(rms, 3),
+                            "med_abs_x": round(float(np.median([abs(d["x"]) for d in r])), 3),
+                            "rho_x_offset": round(float(spearmanr([d["x"] for d in r], [d["y"] for d in r]).statistic), 3)}
+    arms = {str(gi): {"label": GROUPS[gi], "color": c, "marker": m, "line": "", "ms": 3}
+            for gi, c, m in ((0, "C1", "s"), (1, "C0", "o"), (2, "C2", "^"))}
+    draw({"kind": "panels", "out": os.path.join(FIGS, "fails_content"), "arms": arms, "records": recs,
+          "panels": [{"label": r"$T_g=\ln|\mathcal{M}|^2-\ln F_g$"}, {"label": r"$T_R=\ln|\mathcal{M}|^2-\ln F_R$"}],
+          "xlabel": r"$\mathrm{med}\,T-\hat T(n_{\rm species})$", "ylabel": rf"$\mathrm{{med}}\,\Delta$,  ${DELTA}$",
+          "panel_loc": "upper right", "legend": "lower left"})
+    for v in out.values():
+        print(json.dumps(v))
 
 
 def spread():
@@ -243,4 +296,4 @@ def selftest():
 
 
 if __name__ == "__main__":
-    {"offsets": offsets, "summary": summary, "spread": spread, "diagrams": diagrams, "factors": factors, "selftest": selftest}[sys.argv[1]]()
+    {"offsets": offsets, "summary": summary, "content": content, "spread": spread, "diagrams": diagrams, "factors": factors, "selftest": selftest}[sys.argv[1]]()
