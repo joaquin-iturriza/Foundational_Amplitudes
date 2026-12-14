@@ -1417,7 +1417,7 @@
 "ftLddgsoftvbfix": {
 "color": "#882255",
 "marker": "",
-"label": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or coll. gluon)",
+"label": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
 "dx": 1.1284959375277617
 },
 "ftLddgsoftvbfix/42": {
@@ -1479,7 +1479,7 @@
 "marker": "o",
 "open": true,
 "line": "",
-"label": "seed 42",
+"label": "fine-tune seed 42",
 "key": true
 },
 "key43": {
@@ -1487,7 +1487,7 @@
 "marker": "^",
 "open": true,
 "line": "",
-"label": "seed 43",
+"label": "fine-tune seed 43",
 "key": true
 },
 "key44": {
@@ -1495,7 +1495,7 @@
 "marker": "s",
 "open": true,
 "line": "",
-"label": "seed 44",
+"label": "fine-tune seed 44",
 "key": true
 }
 },

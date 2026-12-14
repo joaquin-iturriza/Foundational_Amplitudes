@@ -812,7 +812,7 @@ def seedsfig():
 # Joaquin 2026-12-14 "can you show me the results?" (the soft-only verdict read seed by seed): every seed its own point
 # the three 2->2 parents are three trainings of one setup (A100; V100 run seeds 42, 43): named as runs, not by GPU
 SEED_ARMS = (("scrvbpropsrch", "from scratch"), ("ftLvbpropsrch", r"$2\to2$, pretraining seed 1"), ("ftLoff42vbfix", r"$2\to2$, pretraining seed 2"),
-             ("ftLoff43vbfix", r"$2\to2$, pretraining seed 3"), ("ftLddgsoftvbfix", "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or coll. gluon)"),
+             ("ftLoff43vbfix", r"$2\to2$, pretraining seed 3"), ("ftLddgsoftvbfix", "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)"),
              ("ftLddgrandvbfix", r"$2\to2$ + 30k random"))
 SEED_MK = {42: "o", 43: "^", 44: "s"}   # one shape per fine-tune seed, so a seed is followed across the curves
 
@@ -845,7 +845,7 @@ def seedcurve():
                 recs.append({"arm": a, "x": x, "y": float(np.log(med / m0)), "lower": True})
             recs += [{"arm": f"{a}/{s}", "x": x, "y": float(np.log(v / m0)), "lower": True} for s, v in e.items()]
     for s in SEEDS:   # legend keys of the seed shapes
-        arms[f"key{s}"] = {"color": "grey", "marker": SEED_MK[s], "open": True, "line": "", "label": f"seed {s}", "key": True}
+        arms[f"key{s}"] = {"color": "grey", "marker": SEED_MK[s], "open": True, "line": "", "label": f"fine-tune seed {s}", "key": True}
     spec = {"kind": "metric", "out": os.path.join(FIG, "uuddg_seed_curve"), "records": recs, "arms": arms, "process": LAB,
             "legend": "lower left", "process_loc": "upper right", "legend_pt": "min", "ncol": 2, "ylim": [2e-4, 1.2], "fixed_y": True,
             "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log",
@@ -880,9 +880,9 @@ def regions3(cut="0.05"):
     json.dump(out, open(os.path.join(HERE, "data", "uuddg_regions3.json"), "w"), indent=1)
     print("REGIONS3", json.dumps(out))
     spec = {"kind": "rows", "out": os.path.join(FIG, "uuddg_seed_regions"), "records": recs,
-            "panels": [{"label": lab} for r, lab in R], "xlabel": T.YLAB, "xscale": "linear",   # under a decade: log minor labels crowded
+            "panels": [{"label": lab} for r, lab in R], "xlabel": r"$\epsilon=" + T.YLAB.strip("$") + "$", "xscale": "linear",   # under a decade: log minor labels crowded
             "row_in": 0.3, "row_pt": 10, "panel_loc": "upper left", "legend": "upper right", "band": 2.0,
-            "arms": {**{f"seed{s}": {"color": "blue", "marker": SEED_MK[s], "open": True, "label": f"seed {s}", "dy": 0.2 * (s - 43)} for s in SEEDS},
+            "arms": {**{f"seed{s}": {"color": "blue", "marker": SEED_MK[s], "open": True, "label": f"fine-tune seed {s}", "dy": 0.2 * (s - 43)} for s in SEEDS},
                      "med": {"color": "vermillion", "marker": "|", "label": "median", "zorder": 6, "ms": 11}}}
     f = os.path.join(SPECS, "uuddg_seed_regions.json")
     json.dump(spec, open(f, "w"), indent=0)
