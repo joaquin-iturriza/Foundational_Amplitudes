@@ -104702,7 +104702,7 @@ entries:
     - FA-ccin2p3-7c232d78
     - FA-jeanzay-a09bc227
     - FA-jeanzay-d15f7506
-    commit: '128781624'
+    commit: 8bbd70390
     paths:
     - analysis/fg_preproc/chunks/
     - analysis/fg_preproc/data/
@@ -104730,6 +104730,7 @@ entries:
     - sites/sites.yaml
     - sweep/run_fixed_hp.py
     - tests/test_target_fg_switch.py
+    - tools/plot.py
     - tools/target_fg.py
   dead_ends: []
   asks:
