@@ -93254,6 +93254,12 @@ entries:
     the linear encoder 2.4x worse than the token, its 172.5 GeV top column untrained)'
   blocks: only the retrain of the two species arms; the rest of the verdict stands
   blocks_steps: *id006
+  brief_quotes:
+  - text: They want the quantum numbers embedding very well explained, every number there should earn it's place, with a very
+      clear reason as to why they are there, which particles they differentiate from each other, and if they don't do anything,
+      then they go
+    said_at: 2026-11-28T19:09
+    at: '2026-12-14T15:06:58+00:00'
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
