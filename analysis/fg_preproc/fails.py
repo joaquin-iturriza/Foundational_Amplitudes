@@ -127,6 +127,10 @@ def pairs():
           "diag_label": "$y=x$", "xscale": "log", "yscale": "log", "legend": "lower right",
           "xlabel": r"$|\mathrm{med}\,\Delta|$, $\ln|\mathcal{M}|^2-\ln F_R$",
           "ylabel": r"$|\mathrm{med}\,\Delta|$, $\ln|\mathcal{M}|^2-\ln F_g$"})
+    for i in range(4):   # per panel: probes, how many F_g's offset is smaller, median log10 of the offsets' ratio g/R
+        r = [d for d in recs if d["panel"] == i]
+        print(json.dumps({"panel": i, "n": len(r), "g_smaller": sum(d["y"] < d["x"] for d in r),
+                          "med_log10_g_over_R": round(float(np.median([np.log10(d["y"] / d["x"]) for d in r])), 3)}))
 
 
 def summary():
