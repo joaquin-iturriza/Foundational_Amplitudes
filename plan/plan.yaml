@@ -16073,6 +16073,8 @@ entries:
       120 s); the agent gets a short note of its own, the markers stay. Tests: tests/test_compacted_agent.py 4/4 (6 detection
       cases); tools/compaction_replay.py over every recorded SessionStart:compact since 10-29: 57/57 (19 compactions x 3 hook
       calls, 7 agent and 12 main)'
+    - 'step 41: gvinterp 3606cc08a (find -delete/-exec writer, shred, unlink; one program list for main()''s gate) passed
+      by repo-reviewer ada78ac24006052ba (advanced to 3606cc08a, lock released); merge waits on detach gvinterp_suites2'
     - 'step 42 entry 6: a0d6fe203 on ar42 narrows git_verify''s mention rule to the mention''s own pipeline (stretch between
       top-level ; && || & newline, loops/groups/process substitutions inside; file written then read by a later writer; substitution
       keeps whole-command rule): 28 bypasses + 19 new flow bypasses refused (pytest tests/test_check_harms.py 11 passed);
