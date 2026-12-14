@@ -95602,6 +95602,14 @@ entries:
       target 0.4 h per run, 6 runs = 2.4 GPU-h, disk measured ~30 MB kept per run (step 6); t t~ on CC only (D748 pools and
       parent there)'
     cells: 'target: bbx_zz, ee_ttbar_nlo; arm: SP; seed: 42, 43, 44'
+    passed_at: '2026-12-14T14:08:32+00:00'
+    reviewer: 'Third round (@c7d98a127): the configs differ from step 6''s scratch configs only in data.target_stats_from
+      and are unchanged since 346be6638. Check 2: data/step6_read.json t t~ N@S/S 13.69 against s 2.356, beyond in every region;
+      b b~ ZZ 1.23 against 1.85. Check 3: 3 seeds as the sibling arms; extra seeds are now a question to Joaquin. Outcome
+      covers every branch, each threshold a measured seed spread. HETEROSC; CC 81 GB free against ~1.5 GB; rate from step
+      6''s S runs of the same configs. Check 5 searched: parent_shared, target_stats, shared standardization, standardiz,
+      parent''s standardization, refit/kept, frozen target, own statistics, ftTvb, decisions D631/D737/D746/D748/D762; the
+      catalog_v3 kept/refit study and D762 are now cited.'
   handoff:
     state: '2026-11-30 ~04:10 UTC. Step 2 design PASSED @430d2a404 (reviewer a9da864a4074560ca, 4 rounds), step 3 PASSED @e4df95ff6.
       Smoke FA-ccin2p3-074eb794 passed every stage (CKA vs parent: fresh init 0.59-0.69, fine-tune bests 0.86-0.97 blocks
