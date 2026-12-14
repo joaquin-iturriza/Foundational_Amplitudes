@@ -77284,6 +77284,11 @@ entries:
       its own 10506 rows at y < 0.05 (val cut to y < 0.05, 1745 rows), one parent (seed 42) + 15 fine-tunes (ftLvbpropsrch
       bests, d4-d8, seeds 42-44): do the soft/collinear rows alone carry the u u~ -> d d~ g gain at D_train 10^2.5, or only
       with the hard rows beside them'
+    33: 'Write the soft-only result into docs/results.tex par:uuddg-split, replacing the drafted seed-by-seed verdict sentence
+      (f8ffc5145): only near D_train 316 does adding e+e- -> d d~ g events to the 2->2 pretraining lower the error (~1.5x),
+      soft/collinear and random events of the same count identically; elsewhere no arm separates from scratch beyond the run
+      spread (at 1e4 the scratch median is pulled up by two bad scratch runs); so the soft/collinear universality explanation
+      for D844 is ruled out; with the two 4-arm figures (told Joaquin 2026-12-14)'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -87364,6 +87369,11 @@ entries:
       - 'soft-only at the 2->2 parents'' level: the soft rows transfer only beside the hard rows; the gain needs the 2->3
         process over its whole phase space'
       - 'between: the soft rows carry part of it, reported with the split'
+    33:
+      feeds: 'D844: why nothing transfers on u u~ -> d d~ g'
+      if:
+      - 'written and claims check passes: notes-editor review'
+      - 'claims fail: fix the numbers from uuddg_regions3.json and the seed curve data'
   ask: 'Scope: the soft-only verdict at D_train 10^2.5. By the test''s band rule it stays unresolved, because one 2->2 parent
     seed at 0.439 widens that parent''s band to 1.37 against a 1.33 gain. Read seed by seed, every soft-only seed (0.200-0.260)
     lies below every 2->2 parent seed (0.320-0.439). Do you accept the seed-by-seed reading, so that the soft and collinear
