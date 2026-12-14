@@ -15829,6 +15829,9 @@ entries:
     42: Send Joaquin one verified status of every open line of work, each line read from its live source (site runs, the result
       file, his decisions and messages), never from plan notes; contradictions between plan notes and sources fixed on the
       plan (told Joaquin 2026-12-14T21:2x)
+    43: 'Ledger: a hold whose words name part of an item (a git-history rewrite on kit_twoloop_data) has no way to name that
+      part, so site decide holds the whole item (D949 holds kit_twoloop_data for ''2. not for now''); add a sub-scope to site
+      decide''s covers'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16647,6 +16650,11 @@ entries:
       if:
       - 'status built and spot-checked against its sources: send it'
       - 'a source unreadable: say not checked in that line'
+    43:
+      feeds: 'CLAUDE.md: its covers name only what his words name'
+      if:
+      - 'covers takes item:part: re-record D949 as kit_twoloop_data:git_history_rewrite on his release'
+      - 'the ledger cannot: list the gap to Joaquin with the diff'
   step_waits:
     '35': '2026-12-21: re-measure refusal cost on 2026-12-14..12-21, the first full week after the 2026-12-13 gate changes
       (token_share.py --refusals), against 2026-12-04..12-11 and 2026-11-09..23'
@@ -102867,7 +102875,7 @@ entries:
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
     their README, known limits and our own pools where they overlap, and what do their targets and kinematics look like?'
-  status: running
+  status: held
   quotes:
   - said_at: '2026-12-04T11:59:28.753000+00:00'
     text: Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?
