@@ -16077,6 +16077,10 @@ entries:
       120 s); the agent gets a short note of its own, the markers stay. Tests: tests/test_compacted_agent.py 4/4 (6 detection
       cases); tools/compaction_replay.py over every recorded SessionStart:compact since 10-29: 57/57 (19 compactions x 3 hook
       calls, 7 agent and 12 main)'
+    - 'step 42 entry 6: a0d6fe203 on ar42 narrows git_verify''s mention rule to the mention''s own pipeline (stretch between
+      top-level ; && || & newline, loops/groups/process substitutions inside; file written then read by a later writer; substitution
+      keeps whole-command rule): 28 bypasses + 19 new flow bypasses refused (pytest tests/test_check_harms.py 11 passed);
+      misfires passing 0/10 trunk 7c9ddf33c, 2/10 b03ffa231, 8/10 a0d6fe203'
     - switch-over C live since 06:19 (projects.toml run_ends enabled; review fixes 4609381f; end-marker misfires fixed in
       projects.toml and site_runends.py)
     - 'switch-over D built on branch redesign-d (worktrees/wt-redesign-d, commits 1bb22b6c..e23611f1): tests/test_redesign_d.py
