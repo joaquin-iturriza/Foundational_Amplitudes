@@ -28882,6 +28882,7 @@ entries:
   - D828
   - D889
   - D905
+  - D893
   next:
     25: 'Insert the drafted write-up of steps 26-33 (backups/kit_writeup_final/sec_kit_final.draft.txt, gitignored; notes-editor
       FIX applied 2026-12-07) into docs/results.tex after sec:kit-package as sec:kit-final, once Joaquin says KIT-benchmark-derived
@@ -29425,7 +29426,7 @@ entries:
       recorded
     prior: D899 ("Removed, and make absolutely 100% sure that nothing breaks after you do it.") approved the removal; step
       30's text holds the real run for Joaquin's confirm after the dry run
-    blocks_steps:
+    blocks_steps: &id002
     - 25
     - 30
   - ask: 'Permission classifier refusal: resetting lxplus''s checkout to its own branch tip (git reset --hard 5fc13a965 there,
@@ -29435,7 +29436,12 @@ entries:
     searched: D893 approved a reset on 2026-12-08; the classifier refused this one, so it is asked
     prior: D893 "yes, lxplus up again" (2026-12-08); no earlier result
     blocks: nothing
-    blocks_steps: &id002 []
+    blocks_steps: []
+    answered_at: '2026-12-14T11:06:19+00:00'
+    decision: D893
+    withdrawn_at: '2026-12-14T11:06:19+00:00'
+    withdrawn_why: D893 (2026-12-08) 'yes, lxplus up again' approved resetting lxplus's checkout to its latest commit; the
+      permission classifier refuses running it, and nothing waits on lxplus
   owner:
     agent: af24d02309d9023b5
     state: closed
@@ -40970,13 +40976,15 @@ entries:
     clause: 'kit_benchmark: the MLP on log invariants added to the KIT extrapolation figures (training region marked beside
       the extrapolation strata)'
     step: 25
-  ask: 'Permission classifier refusal: resetting lxplus''s checkout to its own branch tip (git reset --hard 5fc13a965 there,
-    then site sync) was refused as destructive. Its files sit at trunk commit ee84547da of 2026-12-06; every staged change
-    matches a trunk commit and its 12 untracked files stay. May it be reset?'
-  waiting_since: '2026-12-14T10:22:04+00:00'
-  searched: D893 approved a reset on 2026-12-08; the classifier refused this one, so it is asked
-  ask_prior: D893 "yes, lxplus up again" (2026-12-08); no earlier result
-  blocks: nothing
+  ask: 'You said on 2026-12-08 "Removed, and make absolutely 100% sure that nothing breaks after you do it." The dry run of
+    removing the two-loop numbers from the public git history is done and checked. Go to run it for real: freeze commits for
+    about 2 h, rewrite, remap every commit id, force-push trunk and the rewritten branches, reset the three site checkouts,
+    then you send the GitHub purge request?'
+  waiting_since: '2026-12-13T21:23:33+00:00'
+  searched: site decisions D899, D901, D903; plan step 30 text (part 3 waits on Joaquin's confirm); no go on the real run
+    recorded
+  ask_prior: D899 ("Removed, and make absolutely 100% sure that nothing breaks after you do it.") approved the removal; step
+    30's text holds the real run for Joaquin's confirm after the dry run
   blocks_steps: *id002
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
