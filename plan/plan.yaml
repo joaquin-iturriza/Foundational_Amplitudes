@@ -101454,6 +101454,13 @@ entries:
       set per collider energy the pool holds (figure names _<E>GeV, sqrt(s) under the process in the legend title; the scored-pool
       delta once per probe); tests/test_storyline4b.py reads a two-energy fixture (one record per energy, n/2 events each).
       Re-read on CC FA-ccin2p3-6ac46451 (REREAD of FA-ccin2p3-edff11d5''s read under step 2''s passed design).'
+  - at: '2026-12-14T23:53:09+00:00'
+    text: '2026-12-15: step 8: stage A re-run storing each F''s whole ranking (scaling rank/rank_replicate, 8ded18666; FA-ccin2p3-40913f6c
+      76cce050 f979a813 eaac3a1d 826cd93b 8b577f58, REREAD of stage A under its 2026-12-08 design, CPU). On their end: python
+      analysis/extrap_explain/mimic_measure.py stageb_contain (8c303f91d: per probe and F<1 the list length holding F=1''s
+      closest and runner-up in both halves; counts at K 10-200, quartiles, max), pick the list length K whose F=1/8 containment
+      holds the top two on every probe (8x, nearest stage B''s fmax 10), then stageb --refetch --topk K (73da30a44: the CC
+      read keeps each truth''s first 200) to re-size stage B, then the revised design and review.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
