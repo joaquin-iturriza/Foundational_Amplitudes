@@ -102797,9 +102797,9 @@ entries:
     decision: D946
   owner:
     agent: a65ea258aa4bbaae5
-    state: working
+    state: closed
     since: '2026-12-14T18:01:13+00:00'
-    state_at: '2026-12-14T18:01:13+00:00'
+    state_at: '2026-12-14T18:34:27+00:00'
     context: 311134
     context_at: '2026-12-14T18:33:10+00:00'
   setup:
