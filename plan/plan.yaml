@@ -15826,9 +15826,6 @@ entries:
       reason (scratchpad owed_triage.tsv), so he can pull any back
     40: 'Weekly: rerun the failure-history extraction on Joaquin''s messages (commit the scratchpad extract.py/build.py as
       a tool first) and send him the per-class failure counts per week against the earlier weeks'
-    41: 'git_verify main() interpreter gap (repo-reviewer a64aac10 follow-up on step 42): branch gvinterp in worktrees/wt-gvinterp
-      at d50c68484; merge when test_setup_scenarios shows only trunk''s 8 failures and the code reviewer passes; remove the
-      worktree with scripts/remove_worktree.sh'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16605,11 +16602,6 @@ entries:
       if:
       - 'a class falls: keep the change behind it'
       - 'a class holds or rises: trace it in the record and change the mechanism, no new rule'
-    41:
-      feeds: 'D121/D936: whether git_verify refuses a hooks-dir listing piped into an interpreter, with no new misfire'
-      if:
-      - 'suites show only trunk''s 8 failures and the reviewer passes: merge, remove the worktree'
-      - 'a new failure or a FIX: fix it on the branch and re-check the same reviewer'
   step_waits:
     '11': '2026-12-20: re-check steps 14, 28 and the others it waits on (close once they settle)'
     '14': 'Joaquin bringing back the deck cold-read agent (D261: ''we will do it later'')'
@@ -16620,7 +16612,6 @@ entries:
     '38': '2026-12-15: re-check .claude/.sent_figs for the 10 held figures (main session sends them)'
     '39': '2026-12-15: the main session sends the set-aside list (scratchpad set_aside_list.txt); re-check the main transcript'
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
-    '41': ada78ac24006052ba
   owner:
     agent: aa10f45a11e7bcace
     state: working
