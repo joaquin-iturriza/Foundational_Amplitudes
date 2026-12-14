@@ -87303,7 +87303,7 @@ entries:
     agent: a44f6f63d68a94de3
     state: working
     since: '2026-12-14T00:40:55+00:00'
-    state_at: '2026-12-14T00:40:55+00:00'
+    state_at: '2026-12-14T00:41:09.525000+00:00'
     context: 56158
     context_at: '2026-12-14T00:41:11+00:00'
   findings:
@@ -97980,9 +97980,9 @@ entries:
     decision: D722
   owner:
     agent: a3236988c2169f06a
-    state: working
+    state: stopped
     since: '2026-12-14T00:27:10+00:00'
-    state_at: '2026-12-14T00:27:10+00:00'
+    state_at: '2026-12-14T00:37:35.399000+00:00'
     context: 135559
     context_at: '2026-12-14T00:40:30+00:00'
   designs:
