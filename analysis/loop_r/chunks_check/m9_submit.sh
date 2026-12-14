@@ -1,7 +1,7 @@
 #!/bin/bash
 # loop_r step 9 (D828 on V/B - U, D946): the one-loop 2 -> 2 parent pretrained on V/B - U, then u u~ -> d d~ g
-# fine-tuned from it on V/B - U. Each parent is the V/B parent's own config rerun with the target flags only
-# (ltu_pre_vb_L22tf32off, ltu_pre_vb_L22tf32off_s43: trial_0095 -> trial_0095_rerunvbsu); each fine-tune is the V/B
+# fine-tuned from it on V/B - U. The parent (one pretraining, D922) is the V/B parent's own config rerun with the
+# target flags only (ltu_pre_vb_L22tf32off: trial_0095 -> trial_0095_rerunvbsu); each fine-tune is the V/B
 # fine-tune search's best trial (ftLvbpropsrch, d4-d8) rerun from that parent at seeds 42-44, as its V/B control
 # _rerunoff<p>_<s> was (job_rerun_trial.sh, its Delta eval included), into _rerunvbsu<p>_<s>, afterok on its parent.
 # The scratch arms are m15_fill.sh's (STEP=9 GLOBS='analysis/loop_r/chunks/lr_m9_*.txt').   usage: m9_submit.sh <site>
@@ -12,8 +12,8 @@ declare -A T=([4]=00:30:00 [5]=00:30:00 [6]=00:40:00 [7]=01:00:00 [8]=01:00:00)
 declare -A H=([4]=0.1 [5]=0.15 [6]=0.25 [7]=0.45 [8]=0.45)
 reg() { python3 -c "import sqlite3,sys; r=sqlite3.connect('$HOME/.local/share/ccorch/runs.db').execute(\"select sched_id from runs where note=? and state not in ('FAILED','CANCELLED') order by submitted desc\",(sys.argv[1],)).fetchone(); print(r[0] if r else '')" "$1"; }
 site sync $S FA --allow-dirty >/dev/null 2>&1 || { echo "SYNC_FAILED $S"; exit 1; }
-for p in 42 43; do
-  P=runs/ltu_pre_vb_L22tf32off$([ $p = 43 ] && echo _s43)/trial_0095
+for p in 42; do
+  P=runs/ltu_pre_vb_L22tf32off/trial_0095
   n="loop_r step 9 parent vbsu$p"; jid=$(reg "$n")
   if [ -z "$jid" ]; then
     site submit $S FA scripts/job_rerun_trial.sh $X --item loop_r --est-gpu-hours 4.5 --disk-gb 0.2 \

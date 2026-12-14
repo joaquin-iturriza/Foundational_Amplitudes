@@ -87,9 +87,10 @@ STEPS["24"] = {"procs": _TWO + ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), "arms": ("v
                "labels": {"vbk": r"target $V/(BK)$, 10-bit matmul"}}
 # step 9 (plan loop_r step 9, D828 on V/B - U per D946): one-loop u u~ -> d d~ g, V/B - U against V/B, from scratch
 # (lr_m9_*, the scratch searches' bests) and fine-tuned from the one-loop 2 -> 2 parent pretrained on the same target
-# (V/B: ltu_pre_vb_L22tf32off(_s43)/trial_0095, rerun dirs _rerunoff<p>_<s>; V/B - U: the same parent configs rerun with
-# V/B - U, trial_0095_rerunvbsu, fine-tunes _rerunvbsu<p>_<s>; m9_submit.sh), each at the V/B fine-tune search's best
-# (ftLvbpropsrch). A seed s + 1000 is fine-tune seed s from the parent of seed 43 (s: parent seed 42); scratch has none.
+# (V/B: ltu_pre_vb_L22tf32off/trial_0095, rerun dirs _rerunoff42_<s>; V/B - U: the same parent config rerun with
+# V/B - U, trial_0095_rerunvbsu, fine-tunes _rerunvbsu42_<s>; m9_submit.sh), each at the V/B fine-tune search's best
+# (ftLvbpropsrch). One pretraining per parent (D922); ftvb43 reads the existing V/B parent of seed 43 (_rerunoff43_<s>),
+# the measured parent-retrain spread (pair ftvb_vs_ftvb43). In _ft9 a seed s + 1000 names that parent.
 _DDG = "uubar_ddbarg_qcdborn_nlo"
 
 
@@ -100,13 +101,14 @@ def _ft9(kind):
     return t
 
 
-STEPS["9"] = {"procs": (_DDG,), "arms": ("vb", "vbsu", "ftvb", "ftvbsu"), "seeds": (42, 43, 44, 1042, 1043, 1044),
-              "pairs": (("vbsu", "vb"), ("ftvbsu", "ftvb"), ("ftvbsu", "vbsu"), ("ftvb", "vb")),
-              "tags": {"vb": lambda p, k, s: None if s > 1000 else f"runs__lr_m9_vb_{p}_d{k}_s{s}",
-                       "vbsu": lambda p, k, s: None if s > 1000 else f"runs__lr_m9_vbsu_{p}_d{k}_s{s}",
-                       "ftvb": _ft9("off"), "ftvbsu": _ft9("vbsu")},
+STEPS["9"] = {"procs": (_DDG,), "arms": ("vb", "vbsu", "ftvb", "ftvbsu", "ftvb43"),
+              "pairs": (("vbsu", "vb"), ("ftvbsu", "ftvb"), ("ftvbsu", "vbsu"), ("ftvb", "vb"), ("ftvb", "ftvb43")),
+              "tags": {"vb": lambda p, k, s: f"runs__lr_m9_vb_{p}_d{k}_s{s}",
+                       "vbsu": lambda p, k, s: f"runs__lr_m9_vbsu_{p}_d{k}_s{s}",
+                       "ftvb": _ft9("off"), "ftvbsu": _ft9("vbsu"), "ftvb43": lambda p, k, s: _ft9("off")(p, k, s + 1000)},
               "labels": {"vb": r"scratch, $V/B$", "vbsu": r"scratch, $V/B-U$", "ftvb": r"pretrained, $V/B$",
-                         "ftvbsu": r"pretrained, $V/B-U$"}}
+                         "ftvbsu": r"pretrained, $V/B-U$",
+                         "ftvb43": r"pretrained, $V/B$, $s_p=43$"}}
 OUT = os.path.join(HERE, "data", "matched_step%s.json")
 # step 3 Part C (designs of 2026-12-05 01:39 and 2026-12-06 02:24): each K arm's lr-search best trial (seed 42, d4-d6,
 # D839) against Part A's V/B best rerun at TF32 off (lr_m3t_vb, seed 42); Part B's TF32-on V/B seed-42 run (lr_m3_vb)
