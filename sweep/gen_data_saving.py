@@ -110,6 +110,8 @@ def write(name, tgt, k, T, arm, rate, parent, lr_factor=1.0, offshell="parent", 
     else:
         fixed.update({"training.lr": float(f"{c:.4g}"), "fine_tune.pretrained_path": f"{parent}/models/{ckpt}.pt",
                       "fine_tune.target_stats": "parent_shared", "fine_tune.offshell_stats": offshell})
+        if tgt in VB:
+            fixed["fine_tune.target_switch"] = "vb"   # the trees-in parent is fitted on R: a V/B fine-tune declares it (D748)
         if ft_space == "scratch":
             # step 3 (2026-11-12): the scratch arm's space, the parent's weights the only difference: one param group
             # (layer_decay 1) and lr = c x lr_scale over scratch's [c/3, 3c]

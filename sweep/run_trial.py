@@ -344,6 +344,9 @@ def build_command(cfg, hp_params, run_dir, run_idx, result_path, t_steps,
         # a base run from before D907 has no data.train_draw, which reads as "old run" (prefix rows): a new trial draws
         # by its own seed unless its fixed_params set the key (overrides come later, last wins)
         cmd.append("++data.train_draw=seed")
+        # D829: TF32 off in every new run; a base run from before it carries training.allow_tf32: true (ft_edge step 6,
+        # 2026-12-14: 30 runs inherited it from their parents) unless the fixed_params set the key
+        cmd.append("++training.allow_tf32=false")
     else:
         cmd.append("local=none")
 

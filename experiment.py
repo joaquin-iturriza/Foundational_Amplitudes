@@ -269,6 +269,16 @@ def loop_switch(v):
     return bool(v) if v in (None, False, True) else sorted(str(t) for t in v)
 
 
+def r_factor_switched(stats, data_cfg, ft):
+    """An R parent's stats (target_physics_factor on, target_over_born off) under a declared V/B fine-tune
+    (fine_tune.target_switch vb/vbk/vbsu, data.target_over_born): resolve_target_keys turns R off for the V/B target, so
+    the factor's mismatch is the switch itself (D748 carried to parent_shared, D746), not an undeclared change."""
+    switch = str(ft.get("target_switch", None)) if ft is not None else "None"
+    return (switch in ("vb", "vbk", "vbsu") and bool(data_cfg.get("target_over_born", False))
+            and not bool(stats.get("target_over_born", False)) and bool(stats.get("target_physics_factor", False))
+            and not bool(data_cfg.get("target_physics_factor", False)))
+
+
 def check_frozen_target_over_born(stats, data_cfg, ft, own):
     """The V/B target (data.target_over_born) must match the one the frozen stats were fitted on, unless the fine-tune
     refits its target (own) or declares the switch: fine_tune.target_switch=vb fine-tunes a parent fitted on R onto V/B
@@ -2105,8 +2115,9 @@ class AmplitudeExperiment(BaseExperiment):
             # standardization without a trace
             _pf_stats = bool(stats.get("target_physics_factor", False))
             _pf_cfg = bool(self.cfg.data.get("target_physics_factor", False))
-            assert _own or _pf_stats == _pf_cfg, (f"frozen data stats were fitted with target_physics_factor={_pf_stats}, "
-                                          f"this run sets {_pf_cfg}")
+            assert _own or _pf_stats == _pf_cfg or r_factor_switched(
+                stats, self.cfg.data, ft if ft_path is not None and not self.warm_start else None), (
+                f"frozen data stats were fitted with target_physics_factor={_pf_stats}, this run sets {_pf_cfg}")
             # the factor's parameters too, when it is on: each one shifts the target by a per-N constant
             # ((4-N) log s0, (4-N) log of the reference) that the parent's standardization would hide
             if _pf_cfg and not _own:

@@ -147,6 +147,11 @@ def main():
             continue
         assert set(j["hp"]) <= set(shared()) | {"training.lr", "fine_tune.lr_scale", "fine_tune.layer_decay",
                                               "fine_tune.shrink_perturb"}, j["hp"]
+        # D746 before submission (2026-12-14: 18 step-6 fine-tunes went out on a copied `own` and were refused at start)
+        sys.path.insert(0, f"{R}/tools"); import decided
+        bad = [x for x in decided.sweep_departures(yaml.safe_load(open(f"{R}/sweep/sweep_config_{j['sweep']}.yaml")))
+               if x.startswith("fine_tune.target_stats")]
+        assert not bad, f"{tag}: {bad}"
         rd = f"runs/{j['sweep']}/trial_{j['idx']:04d}"
         assert a.dry or rd not in taken, f"{rd} already submitted (step2_runs.json): a rerun takes another --idx-add"
         hp = {**j["hp"], "seed": j["seed"], "training.save_model_at_steps": "[" + ",".join(map(str, j["ckpt"])) + "]"}

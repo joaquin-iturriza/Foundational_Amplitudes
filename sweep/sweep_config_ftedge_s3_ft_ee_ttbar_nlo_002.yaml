@@ -1,3 +1,4 @@
+# D746 carried 2026-12-14 (plan ft_edge): target_stats own -> parent_shared (the target is one the parent never saw), with fine_tune.target_switch vb (R parent onto V/B, D748); trials run before this date ran with own (their config.yaml)
 # plan ft_edge step 3's edge rule (design @e4df95ff6): the fine-tune search's best (trial 613, lr_scale 9.56) sits at
 # 0.993 of its lr_scale window's log width [0.02, 10], within 5% of the upper edge: one more wave of 3 trials with the
 # window shifted half a decade past that edge, [0.0632, 31.6]; own candidate seed; the cell is the best over both sweeps.
@@ -44,7 +45,8 @@ fixed_params:
   data.target_physics_orders: 'false'
   training.lr: 0.007817
   fine_tune.pretrained_path: ${PROJECT_DIR}/runs/data_saving/dsave_parent_treesin_r4/models/model_run0_best.pt
-  fine_tune.target_stats: own
+  fine_tune.target_stats: parent_shared
+  fine_tune.target_switch: vb
   fine_tune.offshell_stats: parent
 range_extension:
   enabled: false
