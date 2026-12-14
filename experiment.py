@@ -4640,8 +4640,8 @@ class AmplitudeExperiment(BaseExperiment):
                 if proc_preds[have[0]][split][2] is not None:   # HETEROSC: per-event sigma, standardized units
                     extra["sigma"] = np.concatenate([proc_preds[n][split][2] for n in have], axis=0)
                 pr = self._multi_pool_rows(split, names, have) if split != "train" else None
-                if pr is not None:   # each event's row in its own pool file (val/test: the role's first rows per pool)
-                    extra["pool_row"] = pr
+                if pr is not None and pr.shape[0] == pred.shape[0]:   # each event's row in its own pool file (val/test:
+                    extra["pool_row"] = pr   # the role's first rows per pool); the LLOCA_VAL=loop path drops events: none
                 np.savez_compressed(out, pred=pred, truth=truth, raw_truth=raw_truth,
                                     raw_pred=np.concatenate([_raw(n, split, proc_preds[n][split][0], "pred") for n in have], axis=0),
                                     process_id=pid, names=np.array(names), truth_kind=np.array(_kind(have, split)), **extra)

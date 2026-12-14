@@ -14,7 +14,7 @@ Primary: mean x over the U pools against 2 SE; noise band = the 95th percentile 
 better (worse) when x < -band (x > +band). Verdict: Better (mean < -2 SE and more better than worse), Mixed (mean <
 -2 SE but not more better than worse), Worse (mean > +2 SE), else Level. Trees: mean x against 2 SE.
 Regions (when both files carry pool_row): the U pools' test events pooled, 8 equal-count bins of y_min =
-min_{i<j} 2|p_i.p_j| / s_hat (over every pair of external legs, s_hat = (p_1+p_2)^2) and of sqrt(s_hat), m per bin per
+min_{i<j} |(p_i+p_j)^2| / s_hat (over every pair of external legs, s_hat = (p_1+p_2)^2) and of sqrt(s_hat), m per bin per
 arm; a pool whose rows do not match its test pool file (raw truth against the stored V or V/B, rtol 1e-5) is left out
 of the regions and listed.
 """
@@ -48,6 +48,8 @@ def measures(d):
 
 
 def groups(ready, names):
+    bad = sorted(n for n, r in ready.items() if n in names and r["status"] not in ("U", "U0", "loop"))
+    assert not bad, f"readiness record not complete (re-run cat_loop_ready.py after the sidecars): {bad[:5]} ({len(bad)})"
     g = {s: sorted(n for n, r in ready.items() if r["status"] == s and n in names) for s in ("U", "U0", "loop")}
     # cat_loop_ready.py --read's rule: V/B constant on every pool read (D375: those stay on R)
     g["const_vb"] = sorted(n for n, r in ready.items() if r["status"] in ("U", "U0") and r["pools"] and n in names
@@ -86,9 +88,9 @@ def kin(name, d):
         return None
     n = (rows.shape[1] - 1) // 5
     P = rows[:, :4 * n].reshape(-1, n, 4)
-    dot = lambda u, w: u[..., 0] * w[..., 0] - (u[..., 1:] * w[..., 1:]).sum(-1)
-    sh = dot(P[:, 0] + P[:, 1], P[:, 0] + P[:, 1])
-    y = np.min([2 * np.abs(dot(P[:, i], P[:, j])) for i in range(n) for j in range(i + 1, n)], axis=0) / sh
+    sq = lambda u: u[..., 0] ** 2 - (u[..., 1:] ** 2).sum(-1)
+    sh = sq(P[:, 0] + P[:, 1])
+    y = np.min([np.abs(sq(P[:, i] + P[:, j])) for i in range(n) for j in range(i + 1, n)], axis=0) / sh
     return y, np.sqrt(sh)
 
 
@@ -129,7 +131,11 @@ def main(argv=None):
         res["b"] = {n: measures(B[n]) for n in B}
         x = {n: float(np.log(res["b"][n]["m"] / res["a"][n]["m"])) for n in A}
         res["x"] = x
+        # a pool whose read is not finite (a NaN or zero output) is listed apart, never folded into the verdict
+        res["not_finite"] = sorted(n for n in x if not np.isfinite(x[n]))
+        g = {k: [n for n in v if n not in res["not_finite"]] for k, v in g.items()}
         band = float(np.quantile(np.abs([x[n] for n in g["U0"]]), 0.95)) if g["U0"] else None
+        assert band is None or np.isfinite(band), band
         res["primary"] = verdict([x[n] for n in g["U"]], band) if band is not None and len(g["U"]) > 1 else None
         res["trees"] = dict(zip(("mean_x", "se"), mean_se([x[n] for n in g["tree"]])), n=len(g["tree"]))
         res["regions"] = regions(A, B, g["U"])
@@ -137,7 +143,7 @@ def main(argv=None):
         R = load(a.ref)
         res["ref"] = {n: measures(R[n]) for n in R}
     json.dump(res, open(a.out, "w"), indent=1)
-    print("CAT_READ " + json.dumps({k: res.get(k) for k in ("groups", "primary", "trees")}))
+    print("CAT_READ " + json.dumps({k: res.get(k) for k in ("groups", "primary", "trees", "not_finite")}))
     if not a.b:
         for s in ("U", "U0", "loop", "tree"):
             v = [res["a"][n]["m"] for n in g[s]]

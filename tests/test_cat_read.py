@@ -15,3 +15,16 @@ mk(d + "/a.npz", 0.1); mk(d + "/b.npz", 0.03); json.dump(ready, open(d + "/r.jso
 C.main(["--a", d + "/a.npz", "--b", d + "/b.npz", "--ready", d + "/r.json", "--out", d + "/o.json"])
 o = json.load(open(d + "/o.json")); assert o["primary"]["verdict"] == "Better", o["primary"]; assert o["groups"]["tree"] == 2
 print("SELFTEST OK")
+# a NaN prediction on one U pool is listed apart, not read as Level
+z = dict(np.load(d + "/b.npz")); z["raw_pred"] = z["raw_pred"].copy(); z["raw_pred"][z["process_id"] == 2] = np.nan
+np.savez(d + "/bn.npz", **z)
+C.main(["--a", d + "/a.npz", "--b", d + "/bn.npz", "--ready", d + "/r.json", "--out", d + "/o2.json"])
+o = json.load(open(d + "/o2.json")); assert o["not_finite"] == ["u1"] and o["primary"]["n"] == 2, o["primary"]
+# a readiness record with a pool still lacking its sidecar refuses
+ready["u3"]["status"] = "no_born"; json.dump(ready, open(d + "/r2.json", "w"))
+try:
+    C.main(["--a", d + "/a.npz", "--b", d + "/b.npz", "--ready", d + "/r2.json", "--out", d + "/o3.json"])
+    raise SystemExit("an incomplete readiness record must refuse")
+except AssertionError as e:
+    assert "not complete" in str(e), e
+print("NAN_AND_READY OK")
