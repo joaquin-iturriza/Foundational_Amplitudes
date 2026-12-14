@@ -66242,6 +66242,12 @@ entries:
     blocks_steps:
     - 18
     - 19
+    answered_at: '2026-12-14T22:04:23+00:00'
+    decision: D747
+    withdrawn_at: '2026-12-14T22:04:23+00:00'
+    withdrawn_why: 'Joaquin 2026-12-03T00:12: "2. Rerun con current config, sear around lr this search found" (D747: both
+      networks rerun on Z+4g under the current defaults, lr-only search centred on each network''s earlier best), which replaced
+      extending the old slim search to 16 trials'
   - ask: 'Scope: cancel the four Z+4g lr-search trials retried on Jean Zay (lost on the broken CC node), part of D747?'
     at: '2026-12-03T22:20:48+00:00'
     searched: D747 approves the search; the 22:18 forbid names the collaborator figures' runs
