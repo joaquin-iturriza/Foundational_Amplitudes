@@ -328,6 +328,8 @@ def fig_traj(target, ps, res=None):
                 if not tr or "missing" in tr:
                     continue
                 st = [x for x in tr["steps"] if "val" in x and x["step"] >= 1]
+                if key == "dist":   # k=1 ran at lr 0 (the warmup starts at 0, misc.cosine_warmup_scheduler): distance 0,
+                    st = [x for x in st if f(x) > 0]   # which a log axis cannot draw (cold read 2026-12-14)
                 ax.plot([x["step"] for x in st], [f(x) for x in st], color=getattr(ps.C, col), marker=mk,
                         label=lab if first else None)
                 first = False
