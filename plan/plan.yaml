@@ -105187,7 +105187,7 @@ entries:
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
     it helps for scattering amplitudes, how uncertainties and symmetries enter, and what our scaling laws show?
-  status: running
+  status: done
   quotes:
   - said_at: '2026-12-11T13:12:47.555000+00:00'
     text: Do that for now, let's see how much that is already and if we have time to mention a bit about going up to foundation
@@ -105277,3 +105277,5 @@ entries:
       by: ad527649172a972ee
   kind: setup
   checked_before: c5b70434e~1
+  writeup: f14ddc332
+  record: talks/students_dec2026/main.tex
