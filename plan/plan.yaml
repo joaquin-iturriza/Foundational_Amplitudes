@@ -100973,6 +100973,10 @@ entries:
       by D942, no retrain. gen_s4b_ft.py --hold-species-tth leaves them out (600 sweeps); the t t~ H comparisons with species
       arms are not read. Step 10 design PASS (a60f2a9bdea9e0b8f). Storyline 4b distributions redrawn as dsigma from MadEvent
       unweighted test events (reads FA-ccin2p3-fb3a0415 183a7cfa 994c9c88 a43f7731 02ddb186 28474cb4 on recipes/s4b_dsigma).'
+  - at: '2026-12-14T20:25:32+00:00'
+    text: '2026-12-14 21:24: step 10 driver relaunched as detach s4bft_drive (log ~/.local/share/ccorch/detached/20261214-212423_s4bft_drive.log,
+      pid 3394743) after E27813 (cell_guard cache raised on a config deleted mid-scan; fixed, acked). Local trunk ahead of
+      origin by the last commits (push timed out): push them. Not yet checked: that trials reached Jean Zay.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
