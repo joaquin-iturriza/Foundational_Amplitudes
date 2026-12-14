@@ -41897,9 +41897,9 @@ entries:
     decision: D948
   owner:
     agent: a00f76e5df91f2ecd
-    state: working
+    state: stopped
     since: '2026-12-14T17:45:18+00:00'
-    state_at: '2026-12-14T18:01:10.467000+00:00'
+    state_at: '2026-12-14T22:15:37+00:00'
     context: 264375
     context_at: '2026-12-14T18:32:46+00:00'
   step_waits:
