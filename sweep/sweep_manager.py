@@ -184,6 +184,24 @@ def _prebuild_info(sweep_dir):
     return (script, spec, seed) if spec else None
 
 
+def _audit_refusals(spec, require, base_config=None):
+    """the (pool, why) of `spec` that tools/audit_pools.py's gate refuses, [] when the trial does not ask for the audit:
+    `require` its fixed data.require_audit, else (None) its base_config's own (s4bft 2026-12-14: pools copied to Jean Zay
+    were never audited there, and every trial failed at load)"""
+    proj = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for d in (proj, os.path.join(proj, "tools")):
+        if d not in sys.path:
+            sys.path.insert(0, d)
+    if require is None and base_config:
+        import yaml
+        cf = os.path.join(base_config, "config.yaml")
+        require = os.path.exists(cf) and (yaml.safe_load(open(cf)).get("data") or {}).get("require_audit", False)
+    if str(require).lower() != "true":
+        return []
+    from audit_pools import gate
+    return gate([spec])
+
+
 def _spec_fully_cached(spec, seed, exts=(), sidecars=None):
     """True if every (process, role) dataset for `spec` is already cached; a list `sidecars` collects the sidecars of
     extensions `exts` missing beside the stored pools (_missing_sidecars)."""

@@ -143,6 +143,9 @@ def condor_floor(req):
     return "24G" if m and "T4" not in m.group(1).split("|") else None
 
 
+AUDIT_RECHECK_S = 1200   # a refused audit gate is asked again after 20 min (one supervisor pass)
+
+
 def lock_dir(d, name):
     """One driver per sweep dir (an exclusive lock held for the process's life): restarts that left the old driver
     running raced on driver_state.json and dyhpo_state.pkl (catcase, 2026-12-04: four drivers, duplicate trials)."""
@@ -328,6 +331,31 @@ class Sweep:
         self.st["prebuild"][s] = Sweep.PREBUILD[(self.spec, self.seed, s)] = v
         self.save()
 
+    def audited(self, s):
+        """the pools pass tools/audit_pools.py's gate on site s when the trial asks for it (data.require_audit, its own or
+        its base_config's); a refusal is re-read after AUDIT_RECHECK_S (s4bft 2026-12-14: pools copied to Jean Zay, never
+        audited there, failed every trial at load)"""
+        key = ("audit", self.spec, s)
+        if Sweep.PREBUILD.get(key) is True:
+            return True
+        if time.time() - Sweep.PREBUILD.get(key, 0) < AUDIT_RECHECK_S:
+            return False
+        fp = self.cfg.get("fixed_params", {})
+        base, pd = self.cfg.get("base_config"), self.cfg["paths"]["project_dir"].rstrip("/") + "/"
+        base = base[len(pd):] if base and str(base).startswith(pd) else base   # the site's own checkout reads it
+        chk = ("python -c \"import sys; sys.path.insert(0,'sweep'); from sweep_manager import _audit_refusals as r; "
+               "b = r(%r, %r, %r); print('AUDIT_OK' if not b else 'AUDIT_REFUSED %%d %%s %%s' %% (len(b), *b[0]))\""
+               % (self.spec, fp.get("data.require_audit"), base))
+        out = site("run", s, PROJECT, "--", chk, timeout=300, check=False)
+        if re.search(r"^AUDIT_OK$", out, re.M):
+            Sweep.PREBUILD[key] = True
+            return True
+        Sweep.PREBUILD[key] = time.time()
+        m = re.search(r"^AUDIT_REFUSED .*$", out, re.M)
+        log("%s: pools on %s %s; trials not placed there (scripts/job_audit_pools.sh on that site)"
+            % (self.name, s, m.group(0) if m else "not checked for their audit: " + out.strip()[-160:]))
+        return False
+
     def data_ready(self, s, a):
         """True when the recipe's pools exist on site s; submits the CPU prebuild once."""
         if not self.spec:
@@ -338,7 +366,7 @@ class Sweep:
         pb = self.st["prebuild"].get(s) or Sweep.PREBUILD.get(key)
         self.st["prebuild"][s] = pb
         if pb == "ok":
-            return True
+            return self.audited(s)
         if isinstance(pb, dict):                       # a prebuild run is in progress
             out = site("poll", pb["rid"], timeout=120, check=False)
             m = re.search(r"->\s+(\S+)", out)
@@ -361,6 +389,8 @@ class Sweep:
                 % (self.name, s, len(miss), miss[0]))
             return False
         if "CACHED" in lines:
+            if not self.audited(s):
+                return False
             self.save_prebuild(s, "ok")
             return True
         if "MISSING" not in lines:

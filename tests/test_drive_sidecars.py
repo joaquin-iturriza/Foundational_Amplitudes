@@ -31,10 +31,11 @@ def test_drive_refuses_site_without_sidecars(monkeypatch):
     sw.name, sw.spec, sw.seed, sw.st = "a", "recipes/r.yaml", 42, {"trials": {}, "prebuild": {}}
     sw.sidecars = (".born.npy", ".born.npy.json")
     sw.save = lambda: None
+    sw.cfg = {"fixed_params": {}, "paths": {"project_dir": "/p"}}
     a = types.SimpleNamespace(dry_run=False, item="i", prebuild_disk_gb=1.0)
     assert not sw.data_ready("jeanzay", a)
     assert "submit" not in calls and sw.st["prebuild"].get("jeanzay") != "ok"
-    out["run"] = "CACHED\n\n"                          # sidecars copied: the site is ready
+    out["run"] = "CACHED\n\nAUDIT_OK\n"              # sidecars copied, pools audited: the site is ready
     assert sw.data_ready("jeanzay", a) and sw.st["prebuild"]["jeanzay"] == "ok"
 
 
