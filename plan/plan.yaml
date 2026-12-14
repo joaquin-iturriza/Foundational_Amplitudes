@@ -42363,6 +42363,17 @@ entries:
       one pretraining with every cell (r1-r8 each miss a cell, r9 has only D=1e4), so overall() ranks it alone; in MSE the
       same cells also flatten (1.71e-7, 1.99e-7). e+e- -> W+W- green (steps 1-7) stops at 10^3 because its 32k cells tp3_r7fte32k_ee_WW_d7/_d8
       have no evaluation (among the 161).'
+  - at: '2026-12-14T12:02:48+00:00'
+    text: '2026-12-14 second cold read of the six redrawn median figures fixed (FA 5baae6556, repo-reviewer a20ed9f5b957c3d12
+      nits only, advanced): ps.save lays out before headroom/make_room (muon top-right y range was 2e5 for data at 289: legend
+      measured on the 128 px pre-layout box; now ~3.5e3), headroom gap from marker edges (steer, genmix markers off the spines),
+      y label taller than its box gets SPINE_PAD_IN (target label no longer cut), target legend one step clear of the points,
+      kshot plain-number ticks set on the final frame from the bottom of the data (0.4-0.7 left; 0.07-0.5 right), steer right
+      range never clips; 3 replay tests in tests/test_plot_style_hist.py. Muon bottom-right process is b bbar -> gamma g t
+      tbar (pdg [5,-5,22,21,6,-6], pp13v4_bbx_agttx): the caption was wrong, fixed. Genmix: 3 bins below 100 GeV (91-93, 93-95,
+      95-100) confirmed from eeuu_reson_clean_med.json; the 4th point near the pole is 100-110 GeV, caption lists all 8 bins.
+      Captions in scratchpad medpairs/med_<fig>.caption.txt, all check_caption OK; text for Joaquin medpairs/text_for_joaquin.txt.
+      Fig. 23 stays MSE (161 cells missing; overall() ranks only complete curves).'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
