@@ -6,7 +6,7 @@ import numpy as np
 
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 load = lambda f: json.load(open(os.path.join(D, f)))
-r3 = float   # raw values: verify_claims rounds to the digits the text shows
+r3 = float   # no rounding: verify_claims rounds to the digits the text shows
 
 
 def main():
