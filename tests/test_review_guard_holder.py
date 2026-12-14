@@ -32,29 +32,6 @@ def test_second_reviewer_refused():
         assert "agent=a313" in open(m.LOG).read()
 
 
-def test_dead_holder_expires_after_30_min_quiet(monkeypatch):
-    """gate inventory 2026-12-13: a dead holder blocked other reviewers for up to 180 min (review_guard.py:87)."""
-    with tempfile.TemporaryDirectory() as st, tempfile.TemporaryDirectory() as tr:
-        m = guard(st)
-        m.TRANSCRIPTS = tr
-        assert call(m, "a177", "begin") == 0
-        lock = os.path.join(st, "claudemd-keeper.lock")
-        open(lock, "w").close()
-        t = os.path.join(tr, "proj", "sess", "subagents", "agent-a177.jsonl")
-        os.makedirs(os.path.dirname(t)); open(t, "w").close()
-        old = __import__("time").time() - 40 * 60
-        os.utime(lock, (old, old)); os.utime(t, (old, old))               # 40 min quiet, lock under 180 min
-        assert call(m, "a313", "begin") == 0                             # dead holder: the next reviewer goes
-        open(os.path.join(st, "claudemd-keeper.holder"), "w").write("a177\n")
-        os.utime(t, None)                                                # the holder writes again: alive
-        assert call(m, "a313", "begin") == 2
-        # a holder that handed back its verdict (a FIX being applied) is quiet by design: the lock holds (repo-reviewer)
-        open(t, "w").write('{"message": {"content": [{"type": "tool_use", "id": "t1", "name": "SubagentHandback", '
-                           '"input": {"message": "FIX"}}]}}\n')
-        os.utime(lock, (old, old)); os.utime(t, (old, old))
-        assert call(m, "a313", "begin") == 2
-
-
 if __name__ == "__main__":
     test_second_reviewer_refused()
     print("ok")

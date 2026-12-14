@@ -491,15 +491,6 @@ def overlap(ask, text):
     return bool(w) and len(w & words(text)) >= 0.6 * len(w)
 
 
-def repeat_ask(old, new):
-    """New repeats old: one-way overlap when the two have similar length, both ways when one is under half the other
-    (a short old ask must not block a long different one)."""
-    a, b = len(words(old)), len(words(new))
-    if min(a, b) < 0.5 * max(a, b):
-        return overlap(old, new) and overlap(new, old)
-    return overlap(old, new) or overlap(new, old)
-
-
 ASK_STOP = {"the", "and", "for", "that", "this", "with", "from", "are", "was", "has", "have", "not", "but", "you",
             "your", "can", "will", "should", "would", "could", "does", "which", "what", "when", "then", "than", "its",
             "into", "over", "any", "all", "one", "per", "via", "also", "may", "use", "run", "need", "want", "ask"}
@@ -2276,14 +2267,14 @@ def cmd_handoff(a):
         sys.exit("plan: a hand-off needs --state (where the work stands) and --running (what is in flight, or 'none')")
     ready = ready_unsent(a.state)
     if ready and not (a.unsent or "").strip():
-        judged("the hand-off leaves a submission ready and unsent: %s\nSubmit it now and record the runs (plan "
-               "run), then write the hand-off with them under --running; or, when something outside the turn holds "
-               "it, say what with --unsent \"<what holds it>\"" % "; ".join(x[:200] for x in ready))
+        sys.exit("plan: the hand-off leaves a submission ready and unsent: %s\nSubmit it now and record the runs (plan "
+                 "run), then write the hand-off with them under --running; or, when something outside the turn holds "
+                 "it, say what with --unsent \"<what holds it>\"" % "; ".join(x[:200] for x in ready))
     bare = uncited(a.state)
     if bare:
-        judged("each claim of --state carries its evidence (D778 (b): the next owner takes the hand-off as fact): "
-               "a file:line, a `command` whose output shows it, a commit or a run id, or the words 'not checked'. "
-               "Without one:\n" + "\n".join("  - " + x[:200] for x in bare))
+        sys.exit("plan: each claim of --state carries its evidence (D778 (b): the next owner takes the hand-off as fact): "
+                 "a file:line, a `command` whose output shows it, a commit or a run id, or the words 'not checked'. "
+                 "Without one:\n" + "\n".join("  - " + x[:200] for x in bare))
     d0, st0 = load()
     left = owner_unmapped(entry(d0, a.id), d0, st0)
     if left:
@@ -3267,23 +3258,17 @@ def ask_reason(ask):
     return None
 
 
-def judged(msg):
-    """a refusal of the form an ask, a design's --prior or a hand-off must have: restored 2026-12-14 after the 12-13
-    downgrade to a note (Joaquin: 'there was a point to at least some of them'); no misfire of these was recorded."""
-    sys.exit("plan: " + msg)
-
-
 def _ask_ok(ask):
-    if len(words(ask)) < 3:            # the send check finds the ask in a message by these words: a fact it needs
+    if len(words(ask)) < 3:
         sys.exit("plan: the question needs at least three words of five letters or more, to be found in a message")
     if ASK_OWN_DEBRIS.search(ask or ""):
-        judged("not asked: deleting our own cheap-to-rebuild debris (a duplicate cache, zz_probe_*) is done and "
+        sys.exit("plan: not asked: deleting our own cheap-to-rebuild debris (a duplicate cache, zz_probe_*) is done and "
                  "reported, never put to the user (~/work/CLAUDE.md); delete it with site run and report it")
     if re.search(r"<<|EOF|\n|`[^`]{81,}`", ask or ""):
-        judged("an ask is read by the user on screen: no raw command (<<, EOF, a newline, a backticked span over "
+        sys.exit("plan: an ask is read by the user on screen: no raw command (<<, EOF, a newline, a backticked span over "
                  "80 characters); write the refused call in plain words")
     if not ask_reason(ask):
-        judged("an ask must state first the one reason it is the user's call, as its opening words: "
+        sys.exit("plan: an ask must state first the one reason it is the user's call, as its opening words: "
                  "'Scope: <the scope change>' | 'GPU budget: <N GPU-h> above 30 (any site, D769) with no decision "
                  "covering it' | 'Permission classifier refusal: <what the refused action does, in plain words>' | 'Your hold: "
                  "<his hold and the items it covers>'. Anything else is made, not asked (CLAUDE.md, Talking to me): "
@@ -3412,11 +3397,11 @@ def _prior_ok(prior):
             "searched", "search", "terms", "term", "for", "in", "the", "and", "of", "on", "with", "docs", "results.tex",
             "plan", "show", "site", "decisions")]
         if len(terms) < PRIOR_TERMS:
-            judged("--prior says none found but names no search terms: list what was searched for in "
+            sys.exit("plan: --prior says none found but names no search terms: list what was searched for in "
                      "docs/results.tex, plan show and site decisions (process, arm, data, quantity names), at least "
                      "%d terms" % PRIOR_TERMS)
     elif len(prior) < PRIOR_MIN:
-        judged("--prior must name the prior work found on this question (searched in docs/results.tex, plan "
+        sys.exit("plan: --prior must name the prior work found on this question (searched in docs/results.tex, plan "
                  "show, site decisions), each with its result and how this design differs, or \"none found\" with the "
                  "search terms; at least %d characters" % PRIOR_MIN)
 
@@ -4088,7 +4073,7 @@ def ask_prior_problem(ask, prior):
     prior = prior or ""
     if not EARLIER_RESULT.search(prior):
         return ("--prior names no earlier result: a docs/results.tex label (sec:/par:/fig:), 'finding YYYY-MM-DD' of a "
-               "plan finding, or 'no earlier result' with what was searched")
+                "plan finding, or 'no earlier result' with what was searched")
     named = sorted(set(re.findall(r"\bD\d{1,4}\b", ask + " " + prior)), key=lambda x: int(x[1:]))
     if not named and not NO_DECISION.search(prior):
         return "--prior names no decision of his on it: each as D<n> with his words quoted, or 'no decision' with what was searched"
@@ -4148,7 +4133,7 @@ def cmd_ask(a):
         held_entry = e.get("status") == "held"     # a held entry stays held; the question is recorded on it
         if held_entry and a.holds_all is not None:
             sys.exit("plan: %s is held; a question on it names what it blocks (--blocks), not --holds-all" % a.id)
-        again = [(o, x) for o, x in answered_asks(d) if o["id"] == a.id and repeat_ask(x["ask"], a.ask)
+        again = [(o, x) for o, x in answered_asks(d) if o["id"] == a.id and (overlap(x["ask"], a.ask) or overlap(a.ask, x["ask"]))
                  and not part_reask(x["ask"], a.ask) and not other_budget(x["ask"], a.ask) and not cost_vs_scope(x["ask"], a.ask)
                  and not other_range(x["ask"], a.ask)]
         if again:

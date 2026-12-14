@@ -1,6 +1,5 @@
-"""review_backlog.sh bashpre (D558): a commit naming its paths after `--` is noted only for a changed file of the overdue
-pillar; a commit run in another repository is not checked; a commit without `--` keeps the whole-pillar rule. Since
-agent_redesign 2026-12-13 the review is a note at commit time, never a refusal: _pre gives 2 for a note."""
+"""review_backlog.sh bashpre (D558): a commit naming its paths after `--` is refused only for a changed file of the overdue
+pillar; a commit run in another repository is not checked; a commit without `--` keeps the whole-pillar rule."""
 import _tmpdir  # noqa: F401
 import json, os, shutil, subprocess, tempfile
 
@@ -28,9 +27,7 @@ def _repo():
 
 
 def _pre(run, cmd):
-    r = run("bashpre", stdin=json.dumps({"tool_name": "Bash", "tool_input": {"command": cmd}}))
-    assert r.returncode == 0, r.stderr                 # never refused
-    return 2 if "REVIEW DUE" in r.stdout else 0
+    return run("bashpre", stdin=json.dumps({"tool_name": "Bash", "tool_input": {"command": cmd}})).returncode
 
 
 def test_named_paths_outside_overdue_pillar_pass():

@@ -17,8 +17,8 @@ environment assignment, ignored by the tools) passes when that run is one of the
 and the entry's latest design passed review, whatever its age. What the re-read job does is the step agent's word.
 `plan design-pass` and `plan design-fix` are refused unless the tool call comes from the design-reviewer subagent
 (the hook input's agent_type), so no step agent or main session passes its own design. `--item '*'` (upkeep) and items that are no plan entry
-pass, as does every command that is not a submission. It fails open like plan_check: an error while checking a
-submission lets it through with a note; a command that is no submission is never refused, whatever happens.
+pass, as does every command that is not a submission. It fails closed like plan_check: an error while checking a
+submission refuses it; a command that is no submission is never refused, whatever happens.
 A command is read through cmdparse.py (shared by the Bash guards): its command words only, so a heredoc body, a
 quoted string or a grep pattern that names a submission or a verdict submits nothing.
 Env for tests: the PLAN_* variables of tools/plan.py."""
@@ -146,11 +146,10 @@ def main():
         return 0
     try:
         bad, hours = problems(subs, cmd)
-    except BaseException as ex:                    # plan.py exits through sys.exit on a broken plan: fails open
-        # as its replacement submit_guard.fail_open does (1dd11c333), so tests/test_hooks_real.py's B2 replay agrees
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext":
-                          "design: the check crashed and let this call through: %s: %s" % (type(ex).__name__, ex)}}))
-        return 0
+    except BaseException as ex:                    # plan.py exits through sys.exit on a broken plan
+        print("BLOCKED by design_guard: could not check this submission's design (%s: %s). Fix the plan, then "
+              "submit again." % (type(ex).__name__, ex), file=sys.stderr)
+        return 2
     if not bad:
         return 0
     print("BLOCKED by design_guard: a job for a plan entry needs its design recorded within %d h and passed by the "

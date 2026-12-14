@@ -661,35 +661,6 @@ def unsent_findings(inp):
             "--deferred \"<why it does not go to him>\": %s" % (len(us), "; ".join(one(e, f) for e, f in us))]
 
 
-def fail_open(hook, inp):
-    """the turn ends: a kept incident with the traceback (ALERT to the main session, dispatch.crashed) and the
-    traceback as a note for `plan next`; nothing on the screen (a passing stop prints nothing)."""
-    import traceback
-    tb = traceback.format_exc()
-    try:
-        import dispatch
-        test = os.environ.get("PLAN_TEST") == "1"
-        hd = os.path.join(os.environ.get("PLAN_ROOT") or HERE, ".claude", "hooks") if test else dispatch.HERE
-        if test:
-            dispatch.SITE = os.environ.get("PLAN_SITE") or "true"
-            os.makedirs(hd, exist_ok=True)
-        dispatch.crashed(hook, tb, inp, hooks_dir=hd)
-    except Exception:
-        pass
-    try:
-        import plan
-        plan._set_state("_stop_notes", ["%s crashed and let the turn end (incident opened): %s" % (hook, tb[-1500:])])
-    except Exception:
-        pass
-    return 0
-
-
-# judgments (content, workflow): a note, never a refusal (2026-12-04). sent_claims is a refusal: D857 (3) (Joaquin's
-# "Yes" to guardrails, 2026-12-06) approved a Stop that refuses a claim the send record contradicts; the 12-13
-# downgrade to a note was undone 2026-12-14 (tests/test_sent_claims.py replays the 11-21 and 11-24 claims)
-NOTE_CONDS = ("result_table", "bare_acks")
-
-
 def main():
     try:
         try:
@@ -707,7 +678,7 @@ def main():
         if os.path.exists(plan.PLAN_FILE):
             bad += report_once(st, once)
         plan.NOTES.extend(booked)
-        if main_session and plan.owner_mode():   # step mode (no owners) has its own gate: problems()' 'nothing in flight'
+        if main_session:
             d_, st_ = plan.load()
             for eid, state, text in plan.entry_status(d_, st_, plan.events_by_item(strict=True)):
                 if state == "STALLED":
@@ -731,7 +702,7 @@ def main():
                             ("post_compact_reads", lambda i: sc_f.post_compact_reads(i)[0]),
                             ("sent_claims", lambda i: sc_f.sent_claims(i)[0])):
                 b = [] if sc_f.disabled("plan_check.py:" + cond, hooks) else f(inp)
-                if cond in NOTE_CONDS:
+                if cond in ("result_table", "bare_acks"):     # a judgment (content, workflow): a note, never a refusal (2026-12-04)
                     plan.NOTES.extend(b)
                     b = []
                 if b:
@@ -745,8 +716,9 @@ def main():
         plan.NOTES.extend(notes)
         if OPENER_STATE:
             plan._set_state("_opener", dict(OPENER_STATE))
-    except Exception:                             # fails open: a crash is not a fact (agent_redesign 2026-12-13)
-        return fail_open("plan_check.py", locals().get("inp"))
+    except Exception as ex:                       # fail closed: a guard that errors is a guard that is off
+        sys.stderr.write("plan check failed (%r); fix it before ending the turn\n" % ex)
+        return 2
     import plan
     if bad:
         if plan.NOTES:                            # notes go to plan next, never to the user's screen with a block

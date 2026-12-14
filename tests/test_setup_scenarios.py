@@ -569,13 +569,7 @@ def done():
     w = World([E("x")], state={"x": step(1)})
     w.env["PLAN_EVENTS_CMD"] = "false"
     rc, err = w.check()
-    inc = os.path.join(w.d, ".claude", "hooks", "incidents.jsonl")
-    rec = open(inc).read() if os.path.exists(inc) else ""
-    scenario("a broken event query lets the turn end, with an incident and its traceback in plan next (fails open)",
-             rc == 0 and "crashed and failed open" in rec and "plan_check.py crashed" in err, err + rec)
-    rc, err = w.check()
-    scenario("the same crash files one incident a day", rc == 0 and open(inc).read().count("crashed and failed open") == 1,
-             open(inc).read())
+    scenario("a broken event query blocks (fails closed)", rc == 2 and "plan check failed" in err, err)
 
 
 def migration():
@@ -1565,10 +1559,9 @@ def reviewed_content():
     rb("init")
     open(md, "a").write("a new rule\n")
     before = due()
-    noted = lambda: 2 if "REVIEW DUE" in rb("bashpre", stdin=commit).stdout else 0   # a note since 2026-12-13
-    refused = noted()
+    refused = rb("bashpre", stdin=commit).returncode
     rb("begin", "claudemd-keeper"); rb("advance", "claudemd-keeper")
-    allowed = noted()
+    allowed = rb("bashpre", stdin=commit).returncode
     g("commit", "-qam", "rule")
     after = due()
     scenario("review backlog: a CLAUDE.md edit reviewed uncommitted, then committed, is not due again",
@@ -1576,8 +1569,8 @@ def reviewed_content():
              before + "\n" + after)
     open(md, "a").write("another rule\n")
     again = due()
-    scenario("review backlog: a further CLAUDE.md edit after that commit is due, and its commit noted",
-             "DUE" in again and noted() == 2, again)
+    scenario("review backlog: a further CLAUDE.md edit after that commit is due, and its commit refused",
+             "DUE" in again and rb("bashpre", stdin=commit).returncode == 2, again)
 
 
 SM = os.path.join(ROOT, "sweep", "sweep_manager.py")
@@ -1952,9 +1945,8 @@ def designs():
     open(w3.plan, "w").write("entries: [: broken")
     r3 = hook(DESIGN_GUARD, {"tool_name": "Bash", "tool_input": {"command": cmds["submit"]}}, env=w3.env)
     r4 = hook(DESIGN_GUARD, {"tool_name": "Bash", "tool_input": {"command": "site poll"}}, env=w3.env)
-    # fail open since 1dd11c333 (the gates part of agent_redesign, 2026-12-13): a crash lets the call through, with a note
-    scenario("design: an error while checking a submission lets it through with a note; a non-submission still passes",
-             r3[0] == 0 and "crashed" in r3[1] and r4[0] == 0, r3[1] + r4[1])
+    scenario("design: an error while checking a submission refuses it; a non-submission still passes",
+             r3[0] == 2 and "could not check" in r3[1] and r4[0] == 0, r3[1] + r4[1])
     for i in range(1, len(DESIGN), 2):
         args = list(DESIGN)
         args[i] = "   "
@@ -2610,13 +2602,12 @@ def command_reading():
                                        capture_output=True, text=True, cwd=root, env=genv)
     r1 = gate(wt)
     scenario("review gate: an edit in a worktree is judged on the main checkout's watermark, not its stale copy",
-             r1.returncode == 0 and "REVIEW DUE" not in r1.stdout, r1.stdout + r1.stderr)
+             r1.returncode == 0, r1.stdout + r1.stderr)
     for name in ("repo-reviewer",):
         open(os.path.join(st, name), "w").write("%s 0 0\n" % old)
     r2, r3 = gate(wt), gate(repo)
-    scenario("review gate: a real backlog of 700 lines notes the edit (never refuses), in the worktree and the main "
-             "checkout", r2.returncode == 0 and r3.returncode == 0 and "REVIEW DUE" in r2.stdout + r3.stdout
-             and "repo-reviewer" in r2.stdout, r2.stdout + r2.stderr)
+    scenario("review gate: a real backlog of 700 lines still refuses the edit, in the worktree and the main checkout",
+             r2.returncode == 2 and r3.returncode == 2 and "repo-reviewer" in r2.stderr, r2.stdout + r2.stderr)
 
     # 7. the step prompt asks for a placement before every named submission
     tpl = open(os.path.join(ROOT, "plan", "step_prompt_legacy.txt")).read()
