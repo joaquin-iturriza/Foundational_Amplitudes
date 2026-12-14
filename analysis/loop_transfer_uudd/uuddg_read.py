@@ -883,7 +883,7 @@ def regions3(cut="0.05"):
             "panels": [{"label": lab} for r, lab in R], "xlabel": T.YLAB, "xscale": "linear",   # under a decade: log minor labels crowded
             "row_in": 0.3, "row_pt": 10, "panel_loc": "upper left", "legend": "upper right", "band": 2.0,
             "arms": {**{f"seed{s}": {"color": "blue", "marker": SEED_MK[s], "open": True, "label": f"seed {s}", "dy": 0.2 * (s - 43)} for s in SEEDS},
-                     "med": {"color": "vermillion", "marker": "|", "label": "median", "zorder": 4}}}
+                     "med": {"color": "vermillion", "marker": "|", "label": "median", "zorder": 6, "ms": 11}}}
     f = os.path.join(SPECS, "uuddg_seed_regions.json")
     json.dump(spec, open(f, "w"), indent=0)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
