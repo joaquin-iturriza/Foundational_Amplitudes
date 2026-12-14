@@ -29406,7 +29406,12 @@ entries:
       to make sure we are still doing good there''; finding 2026-12-07 (step 27: his bias reproduces on the earlier LLoCa
       model, final setup level with the MLP)'
     blocks: nothing
-    blocks_steps: &id001 []
+    blocks_steps: []
+    answered_at: '2026-12-14T22:01:03+00:00'
+    decision: D898
+    withdrawn_at: '2026-12-14T22:01:03+00:00'
+    withdrawn_why: 'Joaquin 2026-12-08T14:16: "yes" (D898: prepare the u u~ g g limit-class breakdown of Bakar''s bias as
+      a figure for Joaquin to forward)'
   - ask: 'Scope: the KIT benchmark results we derive (our models'' errors and predictions on KIT''s test sets: analysis/kit_benchmark/data/**,
       the figure spec files) have been committed to trunk, and github.com/joaquin-iturriza/Foundational_Amplitudes is PUBLIC.
       Do these fall under the confidentiality you asked for? If yes we remove them from trunk''s tip (no history rewrite)
@@ -41042,15 +41047,6 @@ entries:
       the extrapolation strata)'
     step: 25
   hold_decision: D940
-  ask: 'Scope: a message outside the group. Should we send Bakar our limit-class breakdown of his u u~ g g bias (sigma_hat/sigma
-    per class s, c, cc, sc, ccc, ss at y_cut 1e-4, our reconstruction of the classes) for his new strata?'
-  waiting_since: '2026-12-07T10:33:34+00:00'
-  searched: 'site decisions --project FA: D786 asks the investigation, not a message to Bakar'
-  ask_prior: 'D786 ''We can investigate that, but first we need to rerun the kit tests with our final setup instead of maitre,
-    to make sure we are still doing good there''; finding 2026-12-07 (step 27: his bias reproduces on the earlier LLoCa model,
-    final setup level with the MLP)'
-  blocks: nothing
-  blocks_steps: *id001
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
@@ -41698,7 +41694,7 @@ entries:
       (lxplus kinit), 2026-10-30T09:35 (generation), 2026-11-16T20:00 (writing skill): none says why lpnclaude03 refuses ssh
       or names another route'
     blocks: draft_rewrite step 4 (Fig. 14 right needs Jean Zay's 448-process data_stats.json) and every Jean Zay job
-    blocks_steps: &id002
+    blocks_steps: &id001
     - 4
   - ask: 'Scope: whether all twelve figures of your Secs. 3-6 that show MSE (data saving, generation mix, pp coverage, steering,
       pIDs vs quantum numbers, unseen, target, Muon, few events, ladder rung focus, KIT median, KIT bulk) get new versions
@@ -43476,7 +43472,7 @@ entries:
     route'
   ask_prior: null
   blocks: draft_rewrite step 4 (Fig. 14 right needs Jean Zay's 448-process data_stats.json) and every Jean Zay job
-  blocks_steps: *id002
+  blocks_steps: *id001
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
@@ -63798,7 +63794,7 @@ entries:
     searched: 'site decisions --project FA for lxplus, reset, checkout: none settles it'
     prior: no decision names resetting a site checkout; no earlier result (searched results.tex for lxplus checkout)
     blocks: nothing
-    blocks_steps: &id003 []
+    blocks_steps: &id002 []
   owner:
     agent: adb7fb57c41a3cbdb
     state: stopped
@@ -64369,7 +64365,7 @@ entries:
   searched: 'site decisions --project FA for lxplus, reset, checkout: none settles it'
   ask_prior: no decision names resetting a site checkout; no earlier result (searched results.tex for lxplus checkout)
   blocks: nothing
-  blocks_steps: *id003
+  blocks_steps: *id002
   setup:
     lines:
     - text: 'Shifted entries: an entry''s pools stored (c0 + delta) x Born before D111 when stored_shift_mass gives m > 0:
