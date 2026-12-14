@@ -1,0 +1,1 @@
+sweep/sweep_config_qnabl_v4_no_BL_no_gen_large.yaml qnabl_v4_no_BL_no_gen_large_s42 134156 training.lr=0.003649139 seed=42
