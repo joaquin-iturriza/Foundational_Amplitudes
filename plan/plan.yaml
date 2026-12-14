@@ -64239,9 +64239,6 @@ entries:
   next:
     2: Main session sends the three b bbar redraws (rung_focus_relm, rung_focus_paper_relm, finale_synth_paper_relm) beside
       their 2026-11-30 versions after the cold read, then plan done transfer_relmeasure --writeup aae8c2e71
-    4: Retrain the 37 synthetic-amplitudes fixed runs whose checkpoints are gone (scratchpad trm7/lad_gone.txt, synfte lines)
-      from their own configs, evaluate in the relative measure, redraw rung_focus_paper_relm and finale_synth_paper_relm with
-      them; only on Joaquin's yes
   done_when: python3 -c "import json,sys; d=json.load(open('analysis/transfer/relmeasure_cells.json')); sys.exit(0 if not
     any(w=='no evaluation' for _,w in d['skipped']) and 'udbar_enu wpole vs step1' in d['probes'] else 1)" && grep -q 'retrained
     from their own' docs/results.tex
@@ -65340,11 +65337,6 @@ entries:
       if:
       - 'cold read passes: send, then plan done'
       - 'cold read faults: back to a worker for redraw'
-    4:
-      feeds: 'Joaquin 2026-11-28: all plots in a relative measure; D655''s reach'
-      if:
-      - 'Joaquin says retrain: design, review, submit at site pick''s width (2.1 GPU-h of training from the runs'' own records)'
-      - 'Joaquin says leave them out: the cells stay named as checkpoint deleted; step dropped'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
