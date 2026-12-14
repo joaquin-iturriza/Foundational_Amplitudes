@@ -87304,7 +87304,7 @@ entries:
     agent: a44f6f63d68a94de3
     state: working
     since: '2026-12-14T00:40:55+00:00'
-    state_at: '2026-12-14T00:55:39.128000+00:00'
+    state_at: '2026-12-14T01:08:10.941000+00:00'
     context: 102122
     context_at: '2026-12-14T01:08:18+00:00'
   findings:
