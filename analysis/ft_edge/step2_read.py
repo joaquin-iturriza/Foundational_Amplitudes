@@ -110,10 +110,100 @@ def traj(target):
     return out, curves
 
 
+CKA_FT_BEST = 0.86   # (a)'s range condition: the stage-2 fine-tune bests' CKA to their parents, blocks 0-3, 0.86-0.89
+#                      (trial_1678, trial_0120; the smoke, step2_design.sh @430d2a404 check field): the low end
+
+
+def rules(target, arms_res, tr, kx=None):
+    """The design's trajectory rules (a)-(f) at F's loss point k_x (step2_design.sh outcome field, verbatim rules),
+    from data/step{STEP}_traj.json; each {seen, the numbers it read}. Not read where k_x is undefined. `kx`: the same
+    rules at another checkpoint (an extra read beside the design's, e.g. the first one past F's warmup)."""
+    kx = tr["k_x"].get("F") if kx is None else kx
+    if kx is None:
+        return {"k_x": None, "note": "F never stays above S's 3-seed max: no loss point, (a)-(f) not read"}
+    T = json.load(open(R.TRAJ))
+    by = {}
+    for r in RUNS:
+        t = T.get(r["run_dir"]) if r["target"] == target else None
+        if t and "missing" not in t:
+            by.setdefault(r["arm"], []).append((r, {s["step"]: s for s in t["steps"] if "val" in s}, t))
+    at = lambda a, f, k=kx: [f(c[k]) for _, c, _ in by.get(a, []) if k in c]
+    med = lambda x: float(np.median(x)) if x else None
+    rng = lambda x: [min(x), max(x)] if x else None
+    cka = lambda s: float(np.mean([s["cka"][f"b{i}"] for i in range(4)]))
+    out = {"k_x": kx, "n_F_at_kx": len(at("F", lambda s: 1))}
+    # (a) features overwritten: F's CKA (blocks 0-3) at k_x at or below N@S's 3-seed range (inside it, or further from
+    # the parent than a fresh init's features); range condition: fine-tune bests above N@S's step 0 by more than its spread
+    n0 = at("NatS", cka, 0)
+    cond = bool(n0) and CKA_FT_BEST - max(n0) > max(n0) - min(n0)
+    f, n = med(at("F", cka)), rng(at("NatS", cka))
+    out["a"] = {"seen": bool(cond and f is not None and n and f <= n[1]), "range_condition": cond,
+                "NatS_step0": rng(n0), "F": f, "NatS": n,
+                "rule": "F's CKA to the parent (blocks 0-3) inside N@S's 3-seed range at k_x or below it"}
+    # (b) the trunk keeps it: the refit head on F's frozen trunk below S's 3-seed min while F itself is above
+    s_val = at("S", lambda s: s["val"]["med_r"])
+    fr, fv = med(at("F", lambda s: s["refit_val"]["med_r"])), med(at("F", lambda s: s["val"]["med_r"]))
+    out["b"] = {"seen": bool(s_val and fr < min(s_val) and fv > min(s_val)), "F_refit": fr, "F_val": fv,
+                "S_val": rng(s_val)}
+    # (c) memorisation: sep_k = (val/train)_k / min_j (val/train)_j over the run's checkpoints, F above 3 and above S's max
+    def sep(a):
+        x = []
+        for _, c, _ in by.get(a, []):
+            q = {k: s["val"]["med_r"] / s["train"]["med_r"] for k, s in c.items() if s.get("train")}
+            if kx in q:
+                x.append(q[kx] / min(q.values()))
+        return x
+    fs, ss = med(sep("F")), sep("S")
+    out["c"] = {"seen": bool(ss and fs > 3 and fs > max(ss)), "F_sep": fs, "S_sep": rng(ss)}
+    # (d) left the basin: max over alpha of val median along theta(alpha) over the larger end point, against F's seed
+    # max/min (its test median spread, the pairs' s)
+    sF = arms_res["arm"]["F"]["all"]["spread"]
+    bar = []
+    for _, _, t in by.get("F", []):
+        v = [x["val_med_r"] for x in t.get("interp") or []]
+        if v:
+            bar.append(max(v) / max(v[0], v[-1]))
+    out["d"] = {"seen": bool(bar and med(bar) > sF), "F_barrier_per_seed": bar, "F_seed_spread": sF,
+                "pairs": {}}
+    for a in ("FatS", "NatS", "S", "SatF"):
+        b = [max(x["val_med_r"] for x in t["interp"]) / max(t["interp"][0]["val_med_r"], t["interp"][-1]["val_med_r"])
+             for _, _, t in by.get(a, []) if t.get("interp")]
+        out["d"]["pairs"][a] = b
+    # (e) the restart's lr, same-HP pairs only: update size (step_rel over groups, as dist) over the scheduled lr,
+    # mean over the checkpoints before k_x; seen if the parent-started arm is above the other's 3-seed max in both
+    # pairs and k_x inside the warmup
+    up = lambda s: float(np.sqrt(sum(x ** 2 for x in s["step_rel"].values() if x))) / max(s["lr"])
+    def pre(a):
+        return [float(np.mean([up(s) for k, s in c.items() if 1 <= k < kx and s.get("step_rel") and s.get("lr")]))
+                for _, c, _ in by.get(a, []) if any(1 <= k < kx for k in c)]
+    wf = next(r["hp"]["training.cosanneal_warmup_frac"] for r in RUNS if r["target"] == target and r["arm"] == "F")
+    e = {}
+    for A, B in (("F", "SatF"), ("FatS", "NatS")):
+        xa, xb = pre(A), pre(B)
+        e[f"{A}/{B}"] = {"A": med(xa), "B": rng(xb), "above": bool(xa and xb and med(xa) > max(xb))}
+    out["e"] = {"seen": all(v["above"] for v in e.values()) and kx <= wf * 8500, "pairs": e,
+                "warmup_steps": wf * 8500}
+    # (f) the optimizer state at k_x, same HPs only: each norm of F against S@F's 3-seed range, F@S against N@S's
+    f_ = {}
+    keys = sorted({k for _, c, _ in by.get("F", []) if kx in c for k in (c[kx].get("optimizer_norm") or {})})
+    for key in keys:
+        row = {}
+        for A, B in (("F", "SatF"), ("FatS", "NatS")):
+            g_ = lambda a: [s["optimizer_norm"][key] for s in at(a, lambda s: s) if key in (s.get("optimizer_norm") or {})]
+            xa, xb = med(g_(A)), rng(g_(B))
+            row[f"{A}/{B}"] = {"A": xa, "B": xb, "beyond": bool(xa is not None and xb and not xb[0] <= xa <= xb[1])}
+        f_[key] = row
+    out["f"] = {"seen": any(all(v["beyond"] for v in row.values()) for row in f_.values()), "norms": f_}
+    return out
+
+
 NAME = {"FatS": ("fine-tuned at scratch's settings", "green", "D"), "S": ("from scratch", "blue", "s"),
         "NatS": ("fresh init, fine-tune path", "purple", "v"), "SatF": ("from scratch at fine-tuned settings", "sky", "^"),
         "F": ("fine-tuned", "vermillion", "o"), "Fown": ("fine-tuned, the search's own run", "vermillion", "x"),
         "Sown": ("from scratch, the search's own run", "blue", "+")}
+if SET == "s6":   # the step-3 trial each arm's seed 42 starts from differs from it in what is named (design, seeds field)
+    NAME |= {"Fown": ("fine-tuned, own target standardization", "vermillion", "x"),
+             "Sown": ("from scratch, first 3162 rows", "blue", "+")}
 PANELS = (("all", "all test events"), ("top10_M2", None), ("singular10_ymin", None), ("bottom50_M2", None))
 
 
@@ -124,9 +214,14 @@ def fig_arms(target, ps, res):
     # each search's own best run (seed 42), the cell step 1 read: b b~ -> Z Z the stage-2 searches (trial_1678,
     # trial_1937), t t~ one loop their re-runs on the corrected pools (trial_1877, trial_1923)
     ro = json.load(open(os.path.join(HERE, "data", "readout.json")))
-    stage = ({"F": ro["dsave"]["cells"]["dsave|bbx_zz|3162.28|ft|s42"], "S": ro["dsave"]["cells"]["dsave|bbx_zz|3162.28|scr|s42"]}
-             if target == "bbx_zz" else
-             {"F": ro["s2r"]["cells"]["s2r|ee_ttbar_nlo|3162|ft|s42"], "S": ro["s2r"]["cells"]["s2r|ee_ttbar_nlo|3162|scr|s42"]})
+    if SET == "s6":   # step 6's sources: the step-3 val-MSE picks (search_read.json), test median per region
+        sr = json.load(open(os.path.join(HERE, "data", "search_read.json")))[f"s3|{target}"]
+        stage = {k: {reg: {"med_r": v} for reg, v in sr["trials"][sr["pick"]["val_mse"]["trial"][w]]["test"].items()}
+                 for k, w in (("F", "ft"), ("S", "scr"))}
+    else:
+        stage = ({"F": ro["dsave"]["cells"]["dsave|bbx_zz|3162.28|ft|s42"], "S": ro["dsave"]["cells"]["dsave|bbx_zz|3162.28|scr|s42"]}
+               if target == "bbx_zz" else
+               {"F": ro["s2r"]["cells"]["s2r|ee_ttbar_nlo|3162|ft|s42"], "S": ro["s2r"]["cells"]["s2r|ee_ttbar_nlo|3162|scr|s42"]})
     # the 2x2, and each row as its own 1x2 figure for slides (the 2x2 is unreadable there), its legend in its first panel
     for name, regs in ((f"ft_edge_{SET}_arms_{target}_row1", PANELS[:2]), (f"ft_edge_{SET}_arms_{target}_row2", PANELS[2:]),
                        (f"ft_edge_{SET}_arms_{target}", PANELS)):
@@ -160,8 +255,10 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name):
 
 
 TPAN = (("val", lambda s: s["val"]["med_r"], R.YR),
-        ("refit", lambda s: s["refit_val"]["med_r"], r"refit head: median $|\ln|$"),
-        ("cka", lambda s: float(np.mean([s["cka"][f"b{i}"] for i in range(4)])), "CKA to parent, blocks 1-4"),
+        ("refit", lambda s: s["refit_val"]["med_r"],
+         r"median $|\ln(|\mathcal{M}|^2_{\rm ridge}/|\mathcal{M}|^2_{\rm true})|$"),
+        ("cka", lambda s: float(np.mean([s["cka"][f"b{i}"] for i in range(4)])),
+         r"$\frac{1}{4}\sum_{b=1}^{4}\mathrm{CKA}(h_b^{(k)},h_b^{\rm ref})$"),
         ("dist", lambda s: float(np.sqrt(sum(x ** 2 for x in s["dist_rel"].values() if x))),
          r"$\|\theta_k-\theta_0\|/\|\theta_0\|$"))
 
@@ -171,7 +268,10 @@ def fig_traj(target, ps):
     arms: against their own step 0), the weights' relative distance from the start; one line per seed, step >= 1"""
     T = json.load(open(R.TRAJ))
     fig, axs = ps.figure(2, 2)
+    # the fine-tuned arm's warmup end (its lr peak), where step 6 reads the rules beside k_x
+    kw = 8500 * next(r["hp"]["training.cosanneal_warmup_frac"] for r in RUNS if r["target"] == target and r["arm"] == "F")
     for ax, (key, f, yl) in zip(axs.flat, TPAN):
+        ax.axvline(kw, color="0.5", ls=":", label=r"$k_{\rm warm}$")
         for arm in ("FatS", "S", "NatS", "SatF", "F"):
             lab, col, mk = NAME[arm]
             first = True
@@ -184,7 +284,7 @@ def fig_traj(target, ps):
                         label=lab if first else None)
                 first = False
         ax.set_xscale("log"); ax.set_yscale("log" if key != "cka" else "linear")
-        ax.set_xlabel("training step"); ax.set_ylabel(yl)
+        ax.set_xlabel("training step $k$"); ax.set_ylabel(yl)
         ps.process_label(ax, R.TARGETS[target], loc="lower left" if key in ("val", "refit") else "upper right")
     ps.layout(fig); ps.apply_headroom(fig)
     ps.legend_free(axs[1][0], fontsize=ps.LEGEND_MIN_PT)   # five entries: the corner covering fewest points
@@ -199,12 +299,19 @@ if __name__ == "__main__":
             if tg != "blown" and res[tg]["arms"]["arm"]:
                 fig_arms(tg, ps, res)
                 fig_traj(tg, ps)
+                fig_traj(tg, ps)
         sys.exit()
     res = {"blown": blowups()}
     for tg in sorted({r["target"] for r in RUNS}):
         res[tg] = {"arms": arms(tg)}
         if os.path.exists(R.TRAJ):
             res[tg]["traj"], _ = traj(tg)
+            if res[tg]["arms"]["arm"].get("F"):
+                res[tg]["rules"] = rules(tg, res[tg]["arms"], res[tg]["traj"])
+                # extra read: the first checkpoint past F's warmup (its lr peak), where (e) puts the restart's lr
+                wf = next(r["hp"]["training.cosanneal_warmup_frac"] for r in RUNS if r["target"] == tg and r["arm"] == "F")
+                kw = min(k for k in res[tg]["traj"]["steps"] if k >= wf * 8500)
+                res[tg]["rules_past_warmup"] = rules(tg, res[tg]["arms"], res[tg]["traj"], kx=kw)
     json.dump(res, open(os.path.join(HERE, "data", f"step{R.STEP}_read.json"), "w"), indent=1)
     print(json.dumps(res, indent=1)[:6000])
     if "--figs" in sys.argv:
@@ -212,3 +319,4 @@ if __name__ == "__main__":
         for tg in res:
             if tg != "blown" and res[tg]["arms"]["arm"]:
                 fig_arms(tg, ps, res)
+                fig_traj(tg, ps)
