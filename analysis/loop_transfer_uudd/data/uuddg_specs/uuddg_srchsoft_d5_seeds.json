@@ -1,0 +1,222 @@
+{
+"kind": "rows",
+"out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/uuddg_srchsoft_d5_seeds",
+"records": [
+{
+"panel": 0,
+"row": "from scratch",
+"arm": "seed",
+"x": 0.3912325825970303
+},
+{
+"panel": 0,
+"row": "from scratch",
+"arm": "seed",
+"x": 0.4135917116823214
+},
+{
+"panel": 0,
+"row": "from scratch",
+"arm": "seed",
+"x": 0.43471927113561215
+},
+{
+"panel": 0,
+"row": "from scratch",
+"arm": "med",
+"x": 0.4135917116823214
+},
+{
+"panel": 0,
+"row": "$2\\to2$, A100",
+"arm": "seed",
+"x": 0.36401834109868036
+},
+{
+"panel": 0,
+"row": "$2\\to2$, A100",
+"arm": "seed",
+"x": 0.3700282283297852
+},
+{
+"panel": 0,
+"row": "$2\\to2$, A100",
+"arm": "seed",
+"x": 0.40824337548722184
+},
+{
+"panel": 0,
+"row": "$2\\to2$, A100",
+"arm": "med",
+"x": 0.3700282283297852
+},
+{
+"panel": 0,
+"row": "$2\\to2$, $s_p=42$",
+"arm": "seed",
+"x": 0.34816587550755573
+},
+{
+"panel": 0,
+"row": "$2\\to2$, $s_p=42$",
+"arm": "seed",
+"x": 0.35425826664609184
+},
+{
+"panel": 0,
+"row": "$2\\to2$, $s_p=42$",
+"arm": "seed",
+"x": 0.3837859930215546
+},
+{
+"panel": 0,
+"row": "$2\\to2$, $s_p=42$",
+"arm": "med",
+"x": 0.35425826664609184
+},
+{
+"panel": 0,
+"row": "$2\\to2$, $s_p=43$",
+"arm": "seed",
+"x": 0.31957098747972
+},
+{
+"panel": 0,
+"row": "$2\\to2$, $s_p=43$",
+"arm": "seed",
+"x": 0.33021251591135115
+},
+{
+"panel": 0,
+"row": "$2\\to2$, $s_p=43$",
+"arm": "seed",
+"x": 0.4392099155126186
+},
+{
+"panel": 0,
+"row": "$2\\to2$, $s_p=43$",
+"arm": "med",
+"x": 0.33021251591135115
+},
+{
+"panel": 0,
+"row": "$2\\to2$ + 30k, $y\\geq0.05$",
+"arm": "seed",
+"x": 0.26533980093441784
+},
+{
+"panel": 0,
+"row": "$2\\to2$ + 30k, $y\\geq0.05$",
+"arm": "seed",
+"x": 0.3429034440844676
+},
+{
+"panel": 0,
+"row": "$2\\to2$ + 30k, $y\\geq0.05$",
+"arm": "seed",
+"x": 0.38087617424709763
+},
+{
+"panel": 0,
+"row": "$2\\to2$ + 30k, $y\\geq0.05$",
+"arm": "med",
+"x": 0.3429034440844676
+},
+{
+"panel": 0,
+"row": "$2\\to2$ + 10.5k, $y<0.05$",
+"arm": "seed",
+"x": 0.1998078894133394
+},
+{
+"panel": 0,
+"row": "$2\\to2$ + 10.5k, $y<0.05$",
+"arm": "seed",
+"x": 0.24737798704663372
+},
+{
+"panel": 0,
+"row": "$2\\to2$ + 10.5k, $y<0.05$",
+"arm": "seed",
+"x": 0.259613880967017
+},
+{
+"panel": 0,
+"row": "$2\\to2$ + 10.5k, $y<0.05$",
+"arm": "med",
+"x": 0.24737798704663372
+},
+{
+"panel": 0,
+"row": "$2\\to2$ + 10.5k random",
+"arm": "seed",
+"x": 0.19362294626567475
+},
+{
+"panel": 0,
+"row": "$2\\to2$ + 10.5k random",
+"arm": "seed",
+"x": 0.24149211114350813
+},
+{
+"panel": 0,
+"row": "$2\\to2$ + 10.5k random",
+"arm": "seed",
+"x": 0.2757433791887355
+},
+{
+"panel": 0,
+"row": "$2\\to2$ + 10.5k random",
+"arm": "med",
+"x": 0.24149211114350813
+},
+{
+"panel": 0,
+"row": "$2\\to2$ + 30k random",
+"arm": "seed",
+"x": 0.17430761058078692
+},
+{
+"panel": 0,
+"row": "$2\\to2$ + 30k random",
+"arm": "seed",
+"x": 0.19223975389446568
+},
+{
+"panel": 0,
+"row": "$2\\to2$ + 30k random",
+"arm": "seed",
+"x": 0.20369165881853862
+},
+{
+"panel": 0,
+"row": "$2\\to2$ + 30k random",
+"arm": "med",
+"x": 0.19223975389446568
+}
+],
+"panels": [
+{
+"label": "$u\\bar u\\to d\\bar d g$, one loop"
+}
+],
+"xlabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$",
+"xscale": "log",
+"row_in": 0.3,
+"row_pt": 10,
+"panel_loc": "upper left",
+"legend": "upper right",
+"arms": {
+"seed": {
+"color": "blue",
+"marker": "o",
+"open": true,
+"label": "one seed"
+},
+"med": {
+"color": "vermillion",
+"marker": "|",
+"label": "median"
+}
+}
+}
