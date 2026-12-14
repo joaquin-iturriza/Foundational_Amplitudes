@@ -58,4 +58,6 @@ search_space:
 - name: training.lr
   type: float_log
   low: 0.000522
-  high: 0.0235
+  # step 7's edge rule (pick trial 1230 at 0.992 of [0.000522, 0.0235]): extended to 0.0743 by sweep/extend_sweep.py
+  # (cell_guard refuses a separate _002 sweep on the same cell), continued 3 trials to 11
+  high: 0.0743
