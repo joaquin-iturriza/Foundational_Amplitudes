@@ -96322,12 +96322,10 @@ entries:
       - 'a conditioning better after fine-tuning beyond the band: reported beside the zero-shot read as its argument'
       - 'level after fine-tuning: the conditioning does not matter for these families at small D, stated with the resolution'
   owner:
-    agent: a9f4d3e3ba4bd739f
-    state: closed
-    since: '2026-12-14T13:53:33+00:00'
-    state_at: '2026-12-14T15:30:43+00:00'
-    context: 289208
-    context_at: '2026-12-14T15:07:45+00:00'
+    agent: a27eb9ca0a5efb2f9
+    state: working
+    since: '2026-12-14T15:32:29+00:00'
+    state_at: '2026-12-14T15:32:29+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
