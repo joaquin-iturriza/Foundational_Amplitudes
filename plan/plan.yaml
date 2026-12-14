@@ -65467,7 +65467,6 @@ entries:
   step_waits_at:
     '4': '2026-12-14T02:11:46+00:00'
     '3': '2026-12-14T05:06:24+00:00'
-    '2': '2026-12-14T05:22:31+00:00'
   setup:
     lines:
     - text: 'Runs read in step 4: 49 Jean Zay fine-tunes on one-loop e+e- -> b bbar (ee_bb_nlo), one best trial per (pretraining,
