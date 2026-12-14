@@ -92363,6 +92363,10 @@ entries:
       reference (llm_compare''s runs), on catalog_v4 and Daniel''s interpolation split (shared with catalog_case), searched
       HPs around the working points, 3 seeds; 4b''s extrapolations of the same setups (t t~ H, multi-H) with kinematic distributions
       go to extrap_explain.'
+    3: 'PDG ids through the linear encoder on the external top: retrain the two species arms (PDG id, linear; PDG id + mass,
+      linear) with one column per PDG id, the top''s masses sharing the top''s column as the tokenizer does (particle_ids.build_property_matrix
+      species_onehot), seed 42, catalog_case''s large-width cell, then their zero-shot reads; 2 x 20.5 GPU-h + 2 x 1.6. Waits
+      on Joaquin (D922: one pretraining per cell).'
   done_when: null
   notes_ref: null
   match: qnemb_*
@@ -92457,6 +92461,12 @@ entries:
         encoding'
       - 'QN-reduced beats pIDs (and pIDs+mass) beyond the seed spread on held-out/extrapolation axes: QN kept as the SM conditioning'
       - 'pIDs level or better on every axis: the simplest (pIDs) unless the BSM test (nonsm, D634) separates them'
+    3:
+      feeds: whether PDG ids through the property encoder read the 172.5 GeV top like the token, and whether the mass columns
+        carry the top's mass (D630, D633)
+      if:
+      - 'Joaquin: retrain them: design, review, run, read H3 against the token cell'
+      - 'Joaquin: no: H3 stays apart for the species arms and the mass-column question rests on the quantum-number arms'
   owner:
     agent: ab6ed79b16aa4b5f9
     state: working
