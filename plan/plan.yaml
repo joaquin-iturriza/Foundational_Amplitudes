@@ -41503,6 +41503,7 @@ entries:
   - D941
   - D948
   - D882
+  - D881
   next:
     3: 'Het loss vs MSE (Fig. 9, removed from the draft by Joaquin 2026-11-13): come back to it. The het network leaves ~1-11%
       of 2->2 test events unfitted with large sigma (median |Delta| better 118/146, MSE worse on most 2->2); evaluation checked,
@@ -41697,7 +41698,7 @@ entries:
       (lxplus kinit), 2026-10-30T09:35 (generation), 2026-11-16T20:00 (writing skill): none says why lpnclaude03 refuses ssh
       or names another route'
     blocks: draft_rewrite step 4 (Fig. 14 right needs Jean Zay's 448-process data_stats.json) and every Jean Zay job
-    blocks_steps:
+    blocks_steps: &id002
     - 4
   - ask: 'Scope: whether all twelve figures of your Secs. 3-6 that show MSE (data saving, generation mix, pp coverage, steering,
       pIDs vs quantum numbers, unseen, target, Muon, few events, ladder rung focus, KIT median, KIT bulk) get new versions
@@ -41778,8 +41779,15 @@ entries:
       amplitudes, not log amplitudes in the formulas, etc''; earlier results: finding 2026-11-21 (Sec. 7 KIT written), finding
       2026-12-08 (figure provenance)'
     blocks: 'the text phase (step 6): replacements E1-E2 and the three choices'
-    blocks_steps: &id002
+    blocks_steps:
     - 6
+    answered_at: '2026-12-14T22:00:57+00:00'
+    decision: D881
+    withdrawn_at: '2026-12-14T22:00:57+00:00'
+    withdrawn_why: 'Joaquin 2026-12-08T10:31: "It is obviously replaced, what are you talking about, these are exactly the
+      same figures but intentionally deciding to show the configurations that matter" (D881, Fig. kit_median replaced, with
+      D880 ''just replace it ... but tell me first'' for E1/E2); 10:35 "2. yes" (D883, the Q/T3/B/L sentence); 12:37 "Replace
+      the ddg fig for that new one." (D884, the d d~ g figure)'
   - ask: 'Scope: keep or revert each of the four draft changes already in the working draft: Fig. 28 (bulk MSE) -> bulk panels
       of Figs. 29-31; Fig. 27 (median log|M|^2 in the limits) -> limit panels of Figs. 29-31; Fig. 17 (pID vs QN MSE scatter)
       -> the zero-shot box plot; the Benchmark paragraph rewritten for LLoCa + factor and L-GATr slim on R or V/B-U'
@@ -43451,25 +43459,23 @@ entries:
     checked_at: '2026-12-08T10:41:07+00:00'
   step_waits_at:
     '6': '2026-12-08T10:55:43+00:00'
-  ask: 'Scope: which draft passages your 2026-12-08 results replace (you asked to be told first; plan in scratchpad draft_plan_1208.txt).
-    Proposed: (E1) Fig. kit_bulk (MSE of log|M|^2 on the bulk, LLoCa with and without the factor, MLP on log and raw invariants)
-    and its paragraph are replaced by the bulk panels of the new KIT figures (L-GATr slim on R or V/B-U, LLoCa + Maitre factor,
-    MLP on log invariants); (E2) the Benchmark paragraph describing our network as the muP LLoCa transformer on log|M|^2 is
-    rewritten for the current setup. Kept as you wrote them: Fig. kit_median and its text, Fig. pidqn, the Story line. Questions:
-    (1) Fig. kit_median plots the median of log|M|^2 against the truth and carries the transformer without factor and the
-    MLP on raw invariants, which the new figures lack: keep it beside the new per-limit error figures, or replace it too?
-    (2) u u~ -> d d~ g with one-loop e+e- -> d d~ g added to the pretraining (loop_transfer_uudd): add it to the one-loop
-    fine-tune figure or leave it out? (3) Your remark that Q, T3, B, L are redundant inside the SM and singlet/octet would
-    suffice: a sentence in the encoding paragraph, or not?'
-  waiting_since: '2026-12-08T10:11:44+00:00'
-  searched: 'site decisions --project FA (D878, D879, D808, D642, D604): none settles which draft passages the new results
-    replace; his relayed 2026-12-08 words require telling him first'
-  ask_prior: 'D878 ''I need to add this, the rest of the kit extrapolation figures with mlp log invariants, maitre and the
-    current setup, the rest of the 1 loop fine tune vs scratch to the draft.''; D879 ''With well explained formulas and definitions
-    of what''s happening, the definition that michael asked for how 1 loop is defined,  Making sure we are talking about amplitudes,
-    not log amplitudes in the formulas, etc''; earlier results: finding 2026-11-21 (Sec. 7 KIT written), finding 2026-12-08
-    (figure provenance)'
-  blocks: 'the text phase (step 6): replacements E1-E2 and the three choices'
+  ask: 'Permission classifier refusal: checking the lab relay lpnclaude03''s ssh port directly (a TCP probe) was refused,
+    and the relay''s sshd is a lab machine we cannot reach or fix. Jean Zay is reached only through lpnclaude03, which refuses
+    ssh on port 22 since 2026-11-20. Can you find out whether the lab closed ssh on lpnclaude03 on purpose, and whether there
+    is another registered address we should go through to Jean Zay?'
+  waiting_since: '2026-11-26T03:52:08+00:00'
+  searched: '~/.ssh/config (ProxyJump lpnclaude03; 2026-10-13 note), site list (relay refused), site decisions (none on the
+    relay); his messages: 2026-11-14T04:31 (draft LaTeX paste), 2026-11-06T22:31 (generation time), 2026-11-20T15:11 (open
+    points), 2026-10-26T17:15 (allow-rules naming ssh lpnclaude03), 2026-10-26T17:18 (same, permission rules), 2026-11-10T02:08
+    (KIT email), 2026-10-31T03:38 (site submit output), 2026-10-31T03:39 (site submit output), 2026-10-05T02:23 (uu->gg),
+    2026-09-30T14:48 (Jean Zay allowed for everything: usage), 2026-10-02T08:24 (results on Jean Zay), 2026-10-04T19:25 (scratchpad
+    outputs), 2026-10-10T01:38 (Jean Zay hours), 2026-10-10T02:08 (Jean Zay storage), 2026-10-10T16:48 (fix Jean Zay, before
+    the relay closed), 2026-10-15T01:13 (TF32), 2026-10-29T19:44 (design step 1), 2026-11-02T05:06 (probe complaint), 2026-11-24T18:48
+    (lab LLM tokens), 2026-11-12T00:33 (wake-ups), 2026-11-17T01:19 (figure corrections), 2026-11-25T17:03 (lxplus kinit),
+    2026-10-30T09:35 (generation), 2026-11-16T20:00 (writing skill): none says why lpnclaude03 refuses ssh or names another
+    route'
+  ask_prior: null
+  blocks: draft_rewrite step 4 (Fig. 14 right needs Jean Zay's 448-process data_stats.json) and every Jean Zay job
   blocks_steps: *id002
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
