@@ -93097,24 +93097,25 @@ entries:
     '2': 2026-12-15 (the owner designs storyline 4a's diagram, other-conditioning and LLM arms on its next resume; its pIDs-against-quantum-numbers
       half is read at large width in finding 2026-12-14)
   handoff:
-    state: 'CPU audit done and committed (analysis/qn_embedding/encoding_audit.py @be095ac4c; out/encoding_audit.json, encoding_table.tsv,
-      qn_entry_audit.png). Ablation design PASSED 2026-11-28T20:04 (third review). Ablation flags data.drop_properties / data.species_onehot
-      implemented on branch qn-ablation @1a3fa92d1 (worktree worktrees/wt-qn-ablation), repo review: no findings on the branch,
-      but the trunk backlog it merges through is blocked by other entries'' files (preproc_settle factor_variance.py, ft_edge
-      readout/reread) - merge after those are fixed and the reviewer (re-check continues the same repo-reviewer) advances.
-      Step 3 (eval-only re-read of the fig:pidqn pair) is ready to submit now.'
-    decisions: 'Joaquin''s: D630 (every entry justified or removed), D633 (HPO around working points, seeds), D634 (unseen
-      particles only BSM), D613/D614/D636 (median |log| measure), D623/D624 (no GPU job before critical_batch protocol and
-      preproc_settle target, reads excepted). Mine: drop B and L (keep Q, T3: the couplings photon ~Q, Z ~T3-Q sin^2) as the
-      redundant pair - any two of {Q,T3,L} plus B are interchangeable under the linear embed; arms (b) and (d) only, (c) cut
-      as same span; pIDs+mass through the QN encoder path so only the table differs; level rule needs bootstrap+spread+2-of-3
-      seeds; fine-tunes from seed-42 pretrainings.'
-    ruled_out: a second removal arm dropping Q,B instead of B,L (same rank-11 span; design reviewer); own DyHPO sweeps (catalog_case's
-      cells are the controls)
+    state: 'Figures done: fourth cold-read fixes @73748cebb, captions scratchpad cap_1..cap_6.txt. Part 3 done @57d785933.
+      Part 2: one-entry-out design PASSED (`python3 tools/plan.py show qn_embedding`, configs @ced852eb9), not submitted (no
+      run on the entry since FA-ccin2p3-991a3ef8). Next: site pick FA --jobs 5 --mem 40G --hours 21, then for arm in no_Q
+      no_T3 no_colour no_gen no_mass: `site submit ccin2p3 FA scripts/job_seed_batch.sh --item qn_embedding --est-gpu-hours
+      21 --hdr=--time=40:00:00 --hdr=--mem=40G --note ''qn_embedding one-entry-out arm qnabl_v4_no_BL_<arm>_large, seed 42
+      (design passed 2026-12-14)'' -- analysis/qn_embedding/chunks_qnabl_v4_no_BL_<arm>_large.txt`; free disk on CC sps not
+      checked; plan run and plan wait; then catcase_read of each (REREAD=<run>); then `python analysis/qn_embedding/ablation_read.py
+      read --set entries` (@62c6e48a3). Setup lines 5-8 flagged changed: re-read particle_ids.py:544-561, experiment.py:1009,
+      scripts/job_catalog_v3_short.sh:585.'
+    decisions: 'Joaquin''s: D630, D922, D926, D887, D634. Mine: B alone and L alone not run (same span, already removed, B+L
+      LEVEL; reviewer passed); arms from the D630 table; ccin2p3 not Jean Zay (20 h cap); TeV on figures 1-5.'
+    ruled_out: same-span removal arms (B alone, L alone, Q+B); JZ V100 for 20.5 h pretrainings
     running: none
-    files: analysis/qn_embedding/encoding_audit.py, analysis/qn_embedding/out/*, worktrees/wt-qn-ablation (particle_ids.py,
-      experiment.py, wrappers.py, config/amplitudes.yaml, tests/test_prop_ablation.py)
-    written: '2026-11-28T20:14:38+00:00'
+    files: sweep/sweep_config_qnabl_v4_no_BL_no_*_large.yaml, analysis/qn_embedding/chunks_qnabl_v4_no_BL_no_*_large.txt,
+      analysis/qn_embedding/ablation_read.py, plot_style.py, tools/plot.py, tests/test_plot_style_hist.py, experiment.py,
+      particle_ids.py, tests/test_prop_ablation.py
+    unsent: owner at its context close line before submitting; Jean Zay, which site pick allots, caps jobs at 20 h (sites/sites.yaml:75)
+      against about 20.5 h per run, so the batch goes to ccin2p3
+    written: '2026-12-14T17:02:24+00:00'
   targets:
   - batch: pidqn_reread
     wall_h: 1.5
@@ -99322,7 +99323,7 @@ entries:
     '8': 2026-12-15 the revised stage-B design with its four FIX points done (B3 per-probe candidate factor, sidecar wall
       times and MadEvent sizing, disk, B2/B3 mimicB readout with a dry run)
     '9': 2026-12-15 its design, next after the 4b hand-back (targets v4_gg_httx, v4_ddx_httx and the multi-H picks of data/storyline4b.json)
-    '10': 2026-12-15 the next owner's start (owner closed at the context limit)
+    '10': a60f2a9bdea9e0b8f
   targets:
   - batch: smoke
     wall_h: 1.0
@@ -100455,7 +100456,7 @@ entries:
     '3': '2026-12-09T12:21:15+00:00'
     '2': '2026-12-14T16:33:02+00:00'
     '9': '2026-12-14T15:00:18+00:00'
-    '10': '2026-12-14T16:12:50+00:00'
+    '10': '2026-12-14T17:04:15+00:00'
   links:
   - decision: D716
     clause: 'extrap_explain: the 3 W-plus-b probes wait for the relabel'
