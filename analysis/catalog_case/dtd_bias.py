@@ -98,6 +98,42 @@ def min_dr(P, m_finals, pdg, cuts):
     return out
 
 
+N_LABEL = 2000   # rows per pool rescored by the twin's standalone (pp_physics_check.py's eval read 200)
+
+
+def born(name):
+    """the (QCD, QED) orders of a process's Born diagrams from its sidecar (mg5_pipeline_final.sidecar_born_orders),
+    the set the order features and the off-shellness masks are built from; None without a sidecar"""
+    import mg5_pipeline_final as mg
+    f = os.path.join(ROOT, "data", "diagrams", f"{name}.diagrams.json")
+    return [list(x) for x in mg.sidecar_born_orders(f)] if os.path.exists(f) else None
+
+
+def relabel(mg, n, twin, P, pdg, pool, rows):
+    """Daniel's rows rescored by the catalog_v4 twin's standalone at each row's own alpha_s (pp_physics_check.py's
+    eval route): r = ln(|M|^2_v4 / label) per row; the twin's legs matched to Daniel's by PDG id (in and out apart)"""
+    cfg = mg.PROCESSES[twin]
+    sa = f"{mg.WORK_DIR}/{mg.standalone_name(twin)}_standalone"
+    _, _, drv, _ = mg.detect_compiled_backend(sa)
+    if drv is None:
+        return {"error": "no compiled standalone " + sa}
+    tp, used, order = [int(x) for x in cfg["pdg_ids"]], set(), []
+    for i, q in enumerate(tp):   # Daniel's slot for each twin slot: same PDG, same side
+        j = next(j for j in range(len(pdg)) if j not in used and int(pdg[j]) == q and (j < 2) == (i < 2))
+        used.add(j); order.append(j)
+    al_f = pool[:-4] + ".alphas.npy"
+    al = np.asarray(np.load(al_f, mmap_mode="r")[rows], np.float64)
+    lab = np.abs(np.asarray(np.load(pool, mmap_mode="r")[rows][:, -1], np.float64))
+    perm = mg.row_to_slot_perm(cfg["pdg_ids"], cfg["mg5_generate"])
+    with mg.CppDriverPipe(drv, sa) as pipe:
+        amp = np.asarray(pipe.compute([(m, None) for m in P[:, order]], perm=perm, alphas=al), np.float64)
+    ok = np.isfinite(amp) & (amp > 0)
+    r = np.where(ok, np.log(np.where(ok, amp, 1.0) / lab), np.nan)
+    rr = r[ok]
+    return {"n": int(len(r)), "n_ok": int(ok.sum()), "_r": r,
+            **({"med": float(np.median(rr)), "med_abs": float(np.median(np.abs(rr))), "q90_abs": float(np.quantile(np.abs(rr), 0.9))} if ok.any() else {})}
+
+
 def physics(pool):
     """the pool sidecar's physics block (tools/pool_physics.py: order_vector, order_clause), {} without one"""
     f = pool + ".recipe.json"
@@ -152,10 +188,19 @@ def cause(reads):
                    clause_v4=physics(tpool).get("order_clause") if tpool else None)
         rec["mismatch"] = (None if rec["ov_dc"] is None or rec["ov_v4"] is None
                            else int(rec["ov_dc"][3]) < int(rec["ov_v4"][3]))
+        try:
+            rec["label"] = relabel(mg, n, tw["name"], mom[:N_LABEL], pdg[0], pool, prow[:N_LABEL])
+        except Exception as ex:   # recorded, never dropped (pp_physics_check.py's rule)
+            rec["label"] = {"error": repr(ex)[:300]}
+        rec["born_dc"], rec["born_v4"] = born(n), born(tw["name"])
         bins = np.digitize(np.where(np.isfinite(dr), dr, DR_EDGES[-1] - 1e-9), DR_EDGES[1:-1])
         for c in z:
             dl = z[c]["q"].astype(float) - z[c]["t"].astype(float)
-            rec[c] = {"all": split(dl), "in": split(dl[acc]) if acc.any() else None,
+            lr = rec["label"].pop("_r", None) if c == c0 else lr
+            rec[c] = {"all": split(dl),
+                      # Delta against the label change: a model that had learned catalog_v4's |M|^2 exactly scores
+                      # Delta = r on these rows; m of Delta - r is what remains once the labels are put on its function
+                      "minus_label": split((dl[:len(lr)] - lr)[np.isfinite(lr)]) if lr is not None and np.isfinite(lr).any() else None, "in": split(dl[acc]) if acc.any() else None,
                       "out": split(dl[~acc]) if (~acc).any() else None,
                       "dr_bins": [{"n": int((bins == k).sum()), "m": float(np.median(np.abs(dl[bins == k])))
                                    if (bins == k).any() else None} for k in range(len(DR_EDGES) - 1)]}
@@ -192,7 +237,10 @@ def draw_cause(path):
                 if len(y) >= 3:
                     q = np.quantile(y, [0.25, 0.5, 0.75])
                     recs.append({"panel": i, "arm": g, "x": float(x), "y": float(q[1]), "yerr": [float(q[1] - q[0]), float(q[2] - q[1])]})
-            for w in ("in", "all"):
+            facts[f"{c}.{g}.label_med_abs_median"] = (float(np.median([v["label"]["med_abs"] for v in G if "med_abs" in v.get("label", {})]))
+                                                    if any("med_abs" in v.get("label", {}) for v in G) else None)
+            facts[f"{c}.{g}.f_dr_below_median"] = float(np.median([v["f_dr"] for v in G])) if G else None
+            for w in ("in", "all", "minus_label"):
                 r = np.array([np.log10(v[c][w]["m"] / v[c]["twin"]["m"]) for v in G if v[c].get(w) and v[c].get("twin")])
                 rng = np.random.default_rng(0)
                 b = np.median(rng.choice(r, (2000, len(r))), axis=1) if len(r) else np.array([np.nan])

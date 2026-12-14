@@ -86,8 +86,17 @@ ap.add_argument("--own-stats", action="store_true",
                      "transforms do not apply): the list's own target statistics, head not mapped (tokens only)")
 ap.add_argument("--reshift-mass-scheme", action="store_true",
                 help="score against the target a parent trained before tools/unshift_pools.py learned (data.reshift_mass_scheme)")
+ap.add_argument("--diagrams-of", default=os.environ.get("ZS_DIAGRAMS_OF") or None, metavar="JSON",
+                help="JSON {probe: process}: each probe read with that process's diagram sidecar (order features, "
+                     "off-shellness masks, target monomial: mg5_pipeline_final.PROCESSES diagrams_of), pools unchanged "
+                     "(plan catalog_case step 4: Daniel's pools read with the catalog_v4 twin's diagrams)")
 ap.add_argument("recipes", nargs="+")
 a = ap.parse_args()
+if a.diagrams_of:
+    import mg5_pipeline_final as _mgd
+    for _p, _q in json.load(open(a.diagrams_of)).items():
+        assert _p in _mgd.PROCESSES and _q in _mgd.PROCESSES, f"--diagrams-of: {_p} or {_q} not in the registry"
+        _mgd.PROCESSES[_p]["diagrams_of"] = _q
 assert a.layer_means is None or a.save_dir, "--layer-means needs --save-dir"
 assert not a.own_stats or a.layer_means == "process", "--own-stats is for --layer-means process"
 # --lap-pe goes into each probe's config (experiment._lap_pe_basis loads and checks it)
