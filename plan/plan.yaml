@@ -86477,6 +86477,15 @@ entries:
       10^4 (bands 1.23, 1.80, 1.26, 1.19; 10^4 just beyond). Figure fix 3923c8229: soft arm label shortened to ''y<0.05, 10.5k''
       (never sent), nine-arm delta panel y top 6.5x the peak (at 3.6x the legend sat on the peak and make_room pushed y below
       0).'
+  - at: '2026-12-14T11:07:19+00:00'
+    text: '2026-12-14 (owner a63ba658d57abc721). Step 34 seeds ask (asked 2026-12-13) withdrawn by its owner on the per-seed
+      figure figs_uuddg/uuddg_srchsoft_d5_seeds (uuddg_read.py seedsfig @ce40fa9bb, data/uuddg_read.json): at D_train 10^2.5
+      the three soft-only seeds 0.200/0.247/0.260 all lie below all nine 2->2-parent seeds 0.320-0.439 (closest pair 0.260
+      vs 0.320, 1.23x); the design''s UNRESOLVED came only from s_p=43''s band 0.439/0.320=1.37 > 1.33 median ratio, set by
+      one seed on the far (worse) side. Soft vs random 10.5k 0.247 vs 0.241 (1.02) with ~1.3-1.4x seed spread per row: more
+      seeds would not separate them. Proposed verdict (design branch YES read per seed): the 10.5k soft/collinear rows alone
+      carry the 10.5k gain, as much as 10.5k random rows; hard 30k gives the 2->2 level. Departs from the passed band rule;
+      for the main session to put to Joaquin.'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
