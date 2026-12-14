@@ -211,6 +211,7 @@ if SET == "s6":   # names by what differs between the arms (cold read 2026-12-14
 NAME["SP"] = ("from scratch, parent's standardization", "orange", "P")
 ORDER = ("S", "SP", "FatS", "NatS", "SatF", "F")   # one fixed order in every figure and legend (cold read 2026-12-14)
 BLOWN = ("blew up: no model", "black")
+BLOWN_MK, BLOWN_MS = "X", 9   # one marker for a lost seed in every figure, unlike any arm's
 
 
 def is_vb(target):
@@ -267,11 +268,14 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=())
                 # hollow, beside its arm's seeds: one run, not a seed
                 ax.plot([i + 0.3], [stage[arm][reg]["med_r"]], ls="none", marker=mk, color=getattr(ps.C, col),
                         mfc="none", label=lab)
-        # each blown-up seed (no model to read) at its arm, on the panel's top edge
+        # each blown-up seed (no model to read) at its arm, on the panel's top edge, one marker per lost seed side by
+        # side (their count reads off the panel), the trajectory figure's marker (cold read 2026-12-14)
         tr = blended_transform_factory(ax.transData, ax.transAxes)
+        nb = {}
         for j, (arm, seed, step) in enumerate(b for b in blown if b[0] in order):
-            ax.plot([order.index(arm) - 0.15], [0.96], ls="none", marker="v", mfc="none", color=BLOWN[1],
-                    transform=tr, clip_on=False, label=BLOWN[0] if j == 0 else None)
+            nb[arm] = nb.get(arm, -1) + 1
+            ax.plot([order.index(arm) - 0.15 + 0.28 * nb[arm]], [0.95], ls="none", marker=BLOWN_MK, ms=BLOWN_MS,
+                    color=BLOWN[1], transform=tr, clip_on=False, label=BLOWN[0] if j == 0 else None)
         ax.set_yscale("log"); ax.set_xticks([]); ax.set_xlim(-0.5, len(order) - 0.2)
         q = r"$V/B$" if is_vb(target) else r"$|\mathcal{M}|^2$"
         ax.set_xlabel({"all": "all test events", "top10_M2": f"10% largest {q}",
@@ -281,7 +285,14 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=())
         # fixed order rises left to right: the lower right is free for the label, the upper left for the legend
         ps.process_label(ax, R.TARGETS[target], loc="lower right")
     ps.layout(fig); ps.apply_headroom(fig)
-    ps.legend(axs[0][0], "upper left", fontsize=ps.LEGEND_MIN_PT)
+    # two columns: half the rows, so make_room stretches the range less (cold read 2026-12-14: the band ran to 1e2)
+    # the legend split over the first row's two panels, so neither panel's range is stretched far above
+    # its data (cold read 2026-12-14: one legend of eight entries ran the first panel to 1e2); every arm is drawn in both
+    h, l = axs[0][0].get_legend_handles_labels()
+    # the second starts at "fine-tuned": its short first row sits beside the blow-up markers on the top edge
+    half = next((i for i, x in enumerate(l) if x == NAME["F"][0]), (len(h) + 1) // 2)
+    for ax, sl in ((axs[0][0], slice(0, half)), (axs[0][1], slice(half, None))):
+        ps.legend(ax, "upper left", fontsize=ps.LEGEND_MIN_PT, handles=h[sl], labels=l[sl])
     ps.save(fig, os.path.join(HERE, "figs", name))
 
 
@@ -302,14 +313,14 @@ def fig_traj(target, ps, res=None):
     # the fine-tuned arm's warmup end (its lr peak), where step 6 reads the rules beside k_x
     kw = 8500 * next(r["hp"]["training.cosanneal_warmup_frac"] for r in RUNS if r["target"] == target and r["arm"] == "F")
     blown = {r["run_dir"] for r in RUNS if res and r.get("rid") in res.get("blown", {})}
+    kwl = {}
     for ax, (key, f, yl) in zip(axs.flat, TPAN):
-        ax.axvline(kw, color="0.5", ls=":", label=r"$k_{\rm warm}$")
+        kwl[key] = ax.axvline(kw, color="0.5", ls=":", label=r"$k_{\rm warm}$")
         first_b = True
         for arm in ORDER:
             # CKA against one reference, the parent: the arms that have one (the scratch arms have none)
             lab, col, mk = NAME[arm]
-            if key == "cka" and arm in ("S", "SatF"):
-                ax.plot([], [], color=getattr(ps.C, col), marker=mk, label=lab)   # legend entry only: no parent
+            if key == "cka" and arm in ("S", "SatF"):   # no parent: not drawn (the caption says so)
                 continue
             first = True
             for r in RUNS:
@@ -321,18 +332,35 @@ def fig_traj(target, ps, res=None):
                         label=lab if first else None)
                 first = False
                 if r["run_dir"] in blown:   # where the run ended: its last saved checkpoint
-                    ax.plot([st[-1]["step"]], [f(st[-1])], ls="none", marker="X", ms=9, color=BLOWN[1],
+                    ax.plot([st[-1]["step"]], [f(st[-1])], ls="none", marker=BLOWN_MK, ms=BLOWN_MS, color=BLOWN[1],
                             label="blew up: last checkpoint" if first_b else None, zorder=5)
                     first_b = False
         ax.set_xscale("log"); ax.set_yscale("log" if key != "cka" else "linear")
         ax.set_xlabel("training step $k$"); ax.set_ylabel(yr(target) if key == "val" else yl.replace(
             r"|\mathcal{M}|^2_{\rm ridge}/|\mathcal{M}|^2_{\rm true}", r"(V/B)_{\rm ridge}/(V/B)_{\rm true}")
             if is_vb(target) else yl)
-        ps.process_label(ax, R.TARGETS[target], loc="lower left" if key in ("val", "refit") else "upper left")
+        ps.process_label(ax, R.TARGETS[target], loc={"val": "lower left", "refit": "lower left", "cka": "upper left",
+                                                     "dist": "lower right"}[key])
     ps.layout(fig); ps.apply_headroom(fig)
     axs[1][0].set_ylim(0, 1.05)   # linear CKA is in [0, 1]; set after the headroom pass, which would widen it
-    # CKA lies above 0.5 before the warmup's end on both targets: its lower left is free
-    ps.legend(axs[1][0], "lower left", fontsize=ps.LEGEND_MIN_PT, ncol=2)   # two columns: fits under CKA 0.5
+    # the legend in the distance panel, every arm drawn there: its upper left is empty before k_warm (the curves rise
+    # from 1e-3), so neither the k_warm line nor a curve crosses it and the range is not stretched (cold read 2026-12-14)
+    # two legends, each naming only what its panel draws (cold read 2026-12-14): the arms with a parent in the CKA
+    # panel's lower left (under CKA 0.5 before the warmup); the scratch arms, which have no parent, k_warm and the
+    # blow-ups (drawn in every panel) in the distance panel's upper left (its curves rise from 1e-3)
+    rank = [r"$k_{\rm warm}$"] + [NAME[a][0] for a in ORDER] + ["blew up: last checkpoint"]
+    cka_arms = [NAME[a][0] for a in ("FatS", "NatS", "F")]
+    for ax, loc, keep in ((axs[1][0], "lower left", lambda lab: lab in cka_arms),
+                          (axs[1][1], "upper left", lambda lab: lab not in cka_arms)):
+        hl = sorted((x for x in zip(*ax.get_legend_handles_labels()) if keep(x[1])), key=lambda x: rank.index(x[1]))
+        leg = ps.legend(ax, loc, fontsize=ps.LEGEND_MIN_PT, handles=[x[0] for x in hl], labels=[x[1] for x in hl])
+        # k_warm starts above a legend it would cross (axes fraction: make_room's later range change keeps it there)
+        fig.canvas.draw()
+        bb = leg.get_window_extent(fig.canvas.get_renderer()).transformed(ax.transAxes.inverted())
+        xk = ax.transAxes.inverted().transform(ax.transData.transform((kw, 1)))[0]
+        if bb.x0 <= xk <= bb.x1:
+            ln = kwl["cka" if ax is axs[1][0] else "dist"]
+            ln.set_ydata([bb.y1 + 0.02, 1] if loc.startswith("lower") else [0, bb.y0 - 0.02])
     ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_{SET}_traj_{target}"))
 
 

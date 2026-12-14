@@ -76,8 +76,8 @@ def load(s, split="test"):
     return meta, runs
 
 
-TARGETS = {"ee_uu": r"$e^+e^-\to u\bar u$", "epem_ttx": r"$e^+e^-\to t\bar t$", "bbx_zz": r"$b\bar b\to ZZ$",
-           "ee_uu_nlo": r"$e^+e^-\to u\bar u$, one loop", "ee_ttbar_nlo": r"$e^+e^-\to t\bar t$, one loop",
+TARGETS = {"ee_uu": r"$e^{+}e^{-}\to u\bar u$", "epem_ttx": r"$e^{+}e^{-}\to t\bar t$", "bbx_zz": r"$b\bar b\to ZZ$",
+           "ee_uu_nlo": r"$e^{+}e^{-}\to u\bar u$, one loop", "ee_ttbar_nlo": r"$e^{+}e^{-}\to t\bar t$, one loop",
            "bbx_zz_nlo": r"$b\bar b\to ZZ$, one loop"}
 REG = {"top10_M2": r"10% largest $|\mathcal{M}|^2$", "singular10_ymin": r"10% smallest $\mathrm{min}_{ij}|s_{ij}|/\hat s$",
        "rest": "all other events", "bottom50_M2": r"50% smallest $|\mathcal{M}|^2$"}
