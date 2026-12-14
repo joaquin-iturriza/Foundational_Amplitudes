@@ -321,7 +321,8 @@ def upto_min_ylim(runs, x0=200):
     return [lo - pad, hi + 3 * pad]
 
 
-CAPPED = {("gg_ttbar_nlo", 1), ("gg_ttbar_nlo", 12), ("uubar_ddbarg_qcdborn_nlo", 8), ("uubar_ZZ_nlo", 3)}   # spikes stretch the range
+CAPPED = {"ltumk_shstd_ftTL_gg_ttbar_nlo_d5", "ltumk_shstd_scrvbsu_gg_ttbar_nlo_d5",
+          "ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d5", "ltumk_shstd_ftTLvb_uubar_ZZ_nlo_d4"}   # cells whose spikes stretch the range
 
 
 def min_ylim(runs):
@@ -331,9 +332,6 @@ def min_ylim(runs):
     m = sorted(min(min(r["val_curve"]) for r in rs) for rs in (runs[:3], runs[3:]))
     d = max(m[1] - m[0], abs(m[1]) / 20)
     return [m[0] - d, m[1] + 3 * d]
-
-
-LEG_SPARE = ("v4_epem_ccxg_nlo", "uubar_Zg_nlo")
 
 
 def curve_figs():
@@ -369,9 +367,14 @@ def curve_figs():
                     stats.append({"cell": c, "arm": arm, "seed": sd, "best_frac": x[j] / x[-1], "rise": y[-1] - y[j],
                                   "nll": P[c][3] == NLL1, "B2_over_Bstar": B2 / Bs})
             (up if B2 > Bs else down).append(i)
-            yl = min_ylim(runs) if (p, i) in CAPPED else upto_min_ylim(runs)
-            if (p, i) in CAPPED:
+            yl = min_ylim(runs) if c in CAPPED else upto_min_ylim(runs)
+            if c in CAPPED:
                 capped.append(i)
+            for arm, rs in (("K", runs[:3]), ("F", runs[3:])):   # no point is clipped: each one above the range is a triangle on the top edge
+                for r in rs:
+                    assert min(r["val_curve"]) >= yl[0]
+                    recs += [{"panel": i - 1, "arm": f"up{arm}", "x": a, "y": yl[1] - (yl[1] - yl[0]) / 50}
+                             for a, b in zip(r["val_steps"], r["val_curve"]) if b > yl[1]]
             D = srch[c]["D_train"]
             who, target, ex, ylab = P[c]
             brk = "\n" if "\\to d\\bar dg$" in who else " "   # a long label ran into the frame: the target on its own line
@@ -383,6 +386,9 @@ def curve_figs():
             for sd in (42, 43, 44):
                 arms[f"{arm}{sd}"] = {"label": lab if sd == 42 else None, "color": col, "marker": None, "line": "-"}
             arms[f"m{arm}"] = {"label": None, "color": col, "marker": "v", "line": "", "zorder": 5}   # the minima above the curves
+        for arm, col in (("K", "blue"), ("F", "vermillion")):
+            arms[f"up{arm}"] = {"label": None, "color": col, "marker": "^", "line": "", "zorder": 5}
+        arms["key_up"] = {"label": "beyond range", "color": "black", "marker": "^", "line": "", "key": True, "zorder": 5}
         arms["key_min"] = {"label": r"$\min L_{\rm val}$", "color": "black", "marker": "v", "line": "", "key": True, "zorder": 5}
         base = os.path.join(FIG, f"one_loop_F_curves_{p}")
         rel = (f"B2 is larger than B* in panels {', '.join(map(str, up))}" if up else "") + \
@@ -398,10 +404,10 @@ def curve_figs():
                + (f", except panel{'s' if len(mse) > 1 else ''} {', '.join(mse)}, trained on the MSE of mu: "
                   "<(y-mu)^2>_val + BCE_sign" if mse else "")
                + "; y is the standardized target, mu and sigma the network's predicted mean and width, BCE_sign the "
-               "sign classifier's cross-entropy. Each panel's y range is capped: it covers every curve from step 200 up to "
-               "its minimum (min L_val), with room above; a rise after the minimum, of either batch, is drawn up to the top of "
-               "that range and runs off it beyond, so it shows in full only where it stays below the height reached before the "
-               "minimum. "
+               "sign classifier's cross-entropy. Each panel's y range covers every curve from step 200 up to "
+               "its minimum (min L_val), with room above; every validation point above the top of the range (a spike, or a "
+               "rise after the minimum) is drawn as a triangle on the top edge at its step, in its batch's colour (legend: "
+               "\"beyond range\"). "
                "Panel labels: training (scratch, or fine-tuned from the tree, "
                "tree + one-loop (tree+1L) or one-loop (1L) pretraining; 1L+e+e- -> d d~ g = the one-loop 2 -> 2 pretraining "
                "plus the one-loop e+e- -> d d~ g pool, recipes/ltu_mk_L22ddg.yaml), the target (V the one-loop virtual, "
@@ -413,11 +419,10 @@ def curve_figs():
                "Panels: " + "; ".join(lines) + "."
                + (f" Panel{'s' if len(capped) > 1 else ''} {', '.join(map(str, capped))} {'have their' if len(capped) > 1 else 'has its'} y range set from the "
                   "lowest minima of the two batches (lower minus d, to higher plus 3 d, d = the gap between them, at "
-                  "least a twentieth of the higher), because spikes stretch the range otherwise." if capped else ""))
+                  "least a twentieth of the higher), because spikes stretch the range otherwise (the points above it are the triangles)." if capped else ""))
         spec = {"kind": "panels", "out": base, "records": recs, "arms": arms, "panels": panels, "ncols": 2,
-                "sharey": False, "room": True, "xlabel": "training step", "ylabel": NLL1, "yscale": "linear",
-                "legend": "upper right", "panel_loc": "lower left", "legend_panel": 0,
-                **({"legend_spare": True} if p in LEG_SPARE else {})}   # these two have curves under any corner of panel 1: the legend gets its own box
+                "sharey": False, "legend_spare": True, "xlabel": "training step", "ylabel": NLL1, "yscale": "linear",
+                "legend": "upper right", "panel_loc": "lower left", "legend_panel": 0}
         os.makedirs(FIG, exist_ok=True)
         s._draw(spec, base, cap)
         print("FIG", base + ".png")
@@ -428,7 +433,7 @@ def curve_figs():
             rr = np.array([r["rise"] for r in g if r["nll"]])   # last minus lowest validation NLL, nats (NLL runs only)
             print("BESTFRAC " + json.dumps({"arm": arm, "cells": side, "runs": len(f), "median": float(np.median(f)),
                                             "share_last_tenth": float(np.mean(f > 0.9)), "share_first_half": float(np.mean(f < 0.5)),
-                                            "nll_runs": len(rr), "share_last_above_best_by_1": float(np.mean(rr > 1)),
+                                            "nll_runs": len(rr),
                                             "rise_median": float(np.median(rr))}))
 
 
