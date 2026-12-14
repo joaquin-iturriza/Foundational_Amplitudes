@@ -29,7 +29,7 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "analysis", "qn_embedding"), os.path.jo
 import ablation_read as A  # noqa: E402
 
 FAMILIES = {"tth": r"$t\bar tH{+}X$", "multih": r"$HH{+}X$"}   # {+}: no binary spacing, shorter tick labels
-THIRDS = [r"$<q_{1/3}$", r"$q_{1/3}$-$q_{2/3}$", r"$>q_{2/3}$"]   # q: the probe's sqrt(s_hat) tertiles, named in the caption
+THIRDS = [r"$<q_{1/3}$", r"$q_{1/3}$ to $q_{2/3}$", r"$>q_{2/3}$"]   # q: the probe's sqrt(s_hat) tertiles, named in the caption
 SIGMA = r"$\Sigma=\sum{}_{i\in{\rm bin}}\,|\mathcal{M}_i|^2$"   # sum{}: the index beside the sum (mathtext stacks it)
 NAMED = ["v4_gg_httx", "v4_ddx_httx"]   # the notes' threshold example (l.64): g g against q q~ -> t t~ H
 SIDES = (A.QN_SIDE, A.PID_SIDE)
@@ -150,6 +150,29 @@ def remote(runs_json, probes_json):
 
 
 # ---------------------------------------------------------------- local side
+def merged(recs):
+    """A distribution's records with adjacent bins summed in pairs until no bin inside the filled range holds no true
+    event (a sparse tail, e.g. a 13 TeV MadEvent pool); every arm shares the truth's edges, and a sum is exact."""
+    recs = [dict(d) for d in recs]
+    while True:
+        t = np.asarray(recs[0]["truth"], float)
+        nz = np.flatnonzero(t)
+        if not len(nz) or (t[nz[0]:nz[-1] + 1] > 0).all() or len(t) < 4:
+            return recs
+        for d in recs:
+            e, odd = list(d["edges"]), len(d["truth"]) % 2
+            for k in ("pred", "truth"):
+                v = np.asarray(d[k], float)
+                v = np.append(v[:-2], v[-2] + v[-1]) if odd else v   # an odd count: the last two bins first
+                d[k] = (v[0::2] + v[1::2]).tolist()
+            e = e[:-2] + e[-1:] if odd else e
+            d["edges"] = e[0::2]
+
+
+def hists(o):
+    return [{**r, "shat": merged(r["shat"]), "msys": merged(r["msys"])} for r in o["hists"]]
+
+
 def draw(o, name):
     from tools.plot import draw as pdraw
     from interp_read import YL
@@ -163,21 +186,21 @@ def draw(o, name):
     order = sorted(fam, key=lambda f: np.median([fam[f]["qn"][p][0] for p in common[f]]))   # best to worst
     recs = [{"arm": a, "group": i, "y": fam[f][a][p][0]} for i, f in enumerate(order) for a in arms for p in common[f]]
     pdraw({"kind": "box", "out": f"{figs}/{name}_box", "records": recs, "arms": st, "groups": [FAMILIES[f] for f in order],
-           "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.9, "legend_pt": "min"})
+           "xscale": "log", "xlabel": YL, "legend": "lower left", "row_in": 0.9, "legend_pt": "min"})
     th, groups, recs = o["thirds"], [], []
     for f in order:
         for j, lab in enumerate(THIRDS):
             groups.append(f"{FAMILIES[f]}, {lab}")
             recs += [{"arm": a, "group": len(groups) - 1, "y": th[p][a][j][0]} for a in arms for p in common[f] if p in th]
     pdraw({"kind": "box", "out": f"{figs}/{name}_thirds", "records": recs, "arms": st, "groups": groups,
-           "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.6, "legend_pt": "min"})
-    # one log ratio range over every distribution figure of the set (cold read 2026-12-14)
-    shared = [[d["pred"][i] / d["truth"][i] for i in range(len(d["truth"])) if d["truth"][i] > 0]
-              for r in o["hists"] for k in ("shat", "msys") for d in r[k] if d["arm"] in st]
+           "xscale": "log", "xlabel": YL, "legend": "lower left", "row_in": 0.6, "legend_pt": "min"})   # the empty corner: no band above the groups
     tp = {"kind": "truepred", "arms": st, "ylabel": SIGMA, "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$",
-          "log_ratio": True, "shared_ratios": shared, "fit_top": True, "legend_pt": "min", "h_mult": 1.6,
+          "log_ratio": True, "fit_top": True, "legend_pt": "min", "h_mult": 1.6, "ncol": 2,
           "legend": "upper right"}   # falling spectra: the legend over the tail needs the least headroom
-    for r in o["hists"]:
+    for r in hists(o):
+        # one log ratio range per probe's pair (sqrt(s_hat), heavy-system mass), set by its data (cold read 2026-12-14)
+        tp["shared_ratios"] = [[d["pred"][i] / d["truth"][i] for i in range(len(d["truth"])) if d["truth"][i] > 0]
+                               for k in ("shat", "msys") for d in r[k] if d["arm"] in st]
         base = f"{figs}/{name}_%s_{r['probe']}"
         fin = sorted(r["pdg"][2:], key=lambda i: abs(i) == 25)   # t tbar before H: one spelling with the family labels
         proc = tex(r["pdg"][:2] + fin)
@@ -190,16 +213,23 @@ def draw(o, name):
 
 
 def ratio_summary(o):
-    """Per drawn distribution and arm: Sigma_pred/Sigma_true over all bins and over the lowest, middle and highest
-    third of the bins (the numbers the figures' sentences quote); prints S4B_RATIO <json>."""
+    """Per drawn distribution and arm, as the ratio panel shows it (the bins drawn, with true events): the median of
+    the per-bin Sigma_pred/Sigma_true in the lowest, middle and highest third of the bins, its smallest and largest
+    value and the bin centres where they sit, and the ratio of the totals; prints S4B_RATIO <json>."""
     out = {}
-    for r in o["hists"]:
+    for r in hists(o):
         for k in ("shat", "msys"):
             for d in r[k]:
-                p, t = np.asarray(d["pred"], float), np.asarray(d["truth"], float)
-                n = len(t)
-                out.setdefault(f"{k}_{r['probe']}", {})[d["arm"]] = [round(float(p[s].sum() / t[s].sum()), 3) for s in
-                    (slice(None), slice(0, n // 3), slice(n // 3, 2 * n // 3), slice(2 * n // 3, None))]
+                p, t, e = (np.asarray(d[x], float) for x in ("pred", "truth", "edges"))
+                c, ok = (e[:-1] + e[1:]) / 2, t > 0
+                q, c = p[ok] / t[ok], c[ok]
+                n = len(q)
+                out.setdefault(f"{k}_{r['probe']}", {})[d["arm"]] = {
+                    "thirds_median": [round(float(np.median(q[s])), 3) for s in
+                                      (slice(0, n // 3), slice(n // 3, 2 * n // 3), slice(2 * n // 3, None))],
+                    "min": [round(float(q.min()), 4), round(float(c[q.argmin()]))],
+                    "max": [round(float(q.max()), 2), round(float(c[q.argmax()]))],
+                    "total": round(float(p.sum() / t.sum()), 3), "x_range": [round(e[0]), round(e[-1])]}
     print("S4B_RATIO " + json.dumps(out))
     return out
 
@@ -243,6 +273,9 @@ def selftest():
     assert res["multih"]["third0"]["median_m"]["species"] > res["multih"]["third0"]["median_m"]["pid"]
     assert pick_by_m({"a": [3, 0], "b": [1, 0], "c": [2, 0]}) == ["b", "c", "a"]
     assert res["tth"]["band"] == A.bands()["H3"] and res["multih"]["band"] == A.bands()["legs"]
+    m = merged([{"arm": "a", "edges": [0, 1, 2, 3, 4, 5], "truth": [1, 0, 2, 3, 0], "pred": [2, 1, 2, 3, 0]}])[0]
+    assert m["edges"] == [0, 2, 5] and m["truth"] == [1, 5] and m["pred"] == [3, 5]   # range and totals kept
+    assert merged([{"arm": "a", "edges": [0, 1, 2], "truth": [1, 2], "pred": [1, 2]}])[0]["truth"] == [1, 2]
     print("selftest ok")
 
 
