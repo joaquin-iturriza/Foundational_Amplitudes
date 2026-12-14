@@ -39,8 +39,8 @@ PICKS = "s2"
 
 
 def sweep(t, init):
-    if PICKS == "s3":
-        return f"ftedge_s3_{init}_{t}"
+    if PICKS in ("s3", "s7"):
+        return f"ftedge_{PICKS}_{init}_{t}"
     return f"ftedge_s2r_{init}_{t}" if t in RERUN else f"dsave_s2_{init}_{t}_d7_t{T}"
 
 
@@ -55,7 +55,7 @@ def trials_of(name):
 
 
 def best_idx(t, init):
-    if PICKS == "s3":
+    if PICKS in ("s3", "s7"):
         tr = [v for v in trials_of(sweep(t, init)) if v.get("status") == "observed" and v.get("val_loss") is not None]
         return min(tr, key=lambda v: v["val_loss"])["hp_idx"]
     if t not in RERUN:
@@ -78,7 +78,7 @@ def hp_of(name, idx):
 
 
 def shared():
-    return SHARED + (("training.batchsize",) if PICKS == "s3" else ())
+    return SHARED + (("training.batchsize",) if PICKS in ("s3", "s7") else ())
 
 
 def arm_hp(t, arm):
@@ -111,12 +111,14 @@ def jobs(smoke, only_t=()):
         if only_t and t not in only_t:
             continue
         for ai, arm in enumerate(ARMS):
+            if PICKS == "s7" and arm not in ("S", "F"):
+                continue   # step 10: the step-7 picks' 3-seed reruns, the two picks only
             if arm.startswith("SP+") and t != "ee_ttbar_nlo":
                 continue   # step 9 is the t t~ one-loop branch (step 8: b b~ ZZ N@S/SP within)
             name, hp = arm_hp(t, arm)
-            name = name.replace("ftedge_s3_", "ftedge_s6_").replace("dsave_s2_", "ftedge_s2_").replace("ftedge_s2r_", "ftedge_s2_").replace(f"_d7_t{T}", "")   # the run copy under ft_edge's glob
+            name = name.replace("ftedge_s3_", "ftedge_s6_").replace("ftedge_s7_", "ftedge_s10_").replace("dsave_s2_", "ftedge_s2_").replace("ftedge_s2r_", "ftedge_s2_").replace(f"_d7_t{T}", "")   # the run copy under ft_edge's glob
             for si, seed in enumerate(SEEDS):
-                out.append(dict(target=t, arm=arm, seed=seed, sweep=name, hp=hp, idx=IDX0 + (200 if PICKS == "s3" else 0) + 100 * ti + 10 * ai + si,
+                out.append(dict(target=t, arm=arm, seed=seed, sweep=name, hp=hp, idx=IDX0 + {"s3": 200, "s7": 600}.get(PICKS, 0) + 100 * ti + 10 * ai + si,
                                 t_steps=T, ckpt=CKPT, also=[], limit="00:50:00",
                                 source=trial_dir(t, "ft" if arm in ("F", "NatS", "FatS") else "scr")))
     if smoke:
@@ -137,13 +139,13 @@ def main():
     ap.add_argument("--targets", nargs="*", default=(), help="only these targets (t t~ one loop waits on its re-run searches)")
     ap.add_argument("--only", default=None, help="regex on '<target> <arm> <seed>'")
     ap.add_argument("--idx-add", type=int, default=0, help="a rerun under new trial indices (idx + this, 3..7: an arm's seeds sit at +0..2 and the next arm at +10)")
-    ap.add_argument("--picks", choices=("s2", "s3"), default="s2", help="s3: step 6, the arms at the batch-searched step-3 picks")
+    ap.add_argument("--picks", choices=("s2", "s3", "s7"), default="s2", help="s3: step 6, the arms at the batch-searched step-3 picks; s7: step 10, the step-7 picks (S, F) at seeds 42-44")
     a = ap.parse_args()
     global PICKS
     PICKS = a.picks
-    assert not (a.smoke and PICKS == "s3"), "step 6 has no smoke (the launch path is step 2's)"
+    assert not (a.smoke and PICKS != "s2"), "steps 6 and 10 have no smoke (the launch path is step 2's)"
     assert a.idx_add == 0 or 3 <= a.idx_add <= 10 - len(SEEDS), "--idx-add: 3..7 (an arm's trials are 10 apart)"
-    runs_json = "step6_runs.json" if PICKS == "s3" else "step2_runs.json"
+    runs_json = {"s3": "step6_runs.json", "s7": "step10_runs.json"}.get(PICKS, "step2_runs.json")
     taken = {r["run_dir"] for f in (runs_json, "step2_smoke.json")
              if os.path.exists(p := f"{R}/analysis/ft_edge/data/{f}") for r in json.load(open(p))}
     done = []
@@ -167,7 +169,7 @@ def main():
         assert a.dry or rd not in taken, f"{rd} already submitted (step2_runs.json): a rerun takes another --idx-add"
         hp = {**j["hp"], "seed": j["seed"], "training.save_model_at_steps": "[" + ",".join(map(str, j["ckpt"])) + "]"}
         cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_traj.sh", "--item", "ft_edge",
-               *(["--interactive"] if a.interactive else []), *(["--no-sync"] if a.no_sync else []), "--disk-gb", a.disk_gb, "--note", f"ft_edge step {(9 if j['arm'].startswith('SP+') else 8 if j['arm'] == 'SP' else 6) if PICKS == 's3' else 2} {tag}{' smoke' if a.smoke else ''}", f"--hdr=--time={j['limit']}",
+               *(["--interactive"] if a.interactive else []), *(["--no-sync"] if a.no_sync else []), "--disk-gb", a.disk_gb, "--note", f"ft_edge step {10 if PICKS == 's7' else (9 if j['arm'].startswith('SP+') else 8 if j['arm'] == 'SP' else 6) if PICKS == 's3' else 2} {tag}{' smoke' if a.smoke else ''}", f"--hdr=--time={j['limit']}",
                "--hdr=--cpus-per-task=4", "--", rd, "--source", j["source"]] + sum([["--also", d] for d in j["also"]], []) + [
                "--", "--sweep-config", f"sweep/sweep_config_{j['sweep']}.yaml", "--detached",
                "--trial-idx", str(j["idx"]), "--hp-idx", str(j["idx"]), "--t-steps", str(j["t_steps"])]
