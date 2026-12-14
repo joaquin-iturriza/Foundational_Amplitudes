@@ -84710,6 +84710,25 @@ entries:
       seeds 42-44 <- D818; one parent <- D922; 0.5 h per run <- measured: step 34''s fine-tunes 0.42-0.47 h on JZ V100 (finding
       2026-12-11), trajectory read 24 checkpoints as ft_edge''s 846-1464 s runs'
     cells: 'D_train: 10^2, 10^3; arm: S, F, SP, N@S, F@S, S@F; seed: 42, 43, 44; parent: ltu_pre_vb_L22'
+    fix_at: '2026-12-14T21:29:24+00:00'
+    fix: '(1) Outcome (check 4) leaves likely results without a meaning: F@S/N@S beyond ABOVE (the parent''s weights worse
+      than a fresh init on the same path) is not covered, though at D_train 10^2 every pretrained arm is at or above scratch
+      (scratch over arm 0.69-0.99, uuddg_read.py claims vs_scr_d4), so it is a probable result; nor N@S/S beyond below (the
+      path helps), nor the mixed cases ((1) below with (2) within; (1) above with (2) below cancelling to F/S within). State
+      what each means and what it changes for the entry. (2) F/F@S differs in two settings (check 11): F runs at F''s lr AND
+      layer_decay 0.9, F@S at S''s lr AND layer_decay 1.0 (submit_edge.py jobs(), dry run). The outcome reads it as ''the
+      fine-tune''s chosen lr (x1.84, x2.02)'' alone; name it the fine-tune''s HPs (lr and layer decay 0.9 vs 1.0), or say
+      the two are not separated here. Branch (d)''s ''next, the fine-tune at scratch''s lr'' is F@S, already in this batch:
+      give (d) a next step that is not already run. (3) Disk (check 14) is not stated: add per job ~30 MB kept + ~0.2 GB transient
+      step checkpoints in JOBSCRATCH (ft_edge step 6''s measured runs, --disk-gb 0.25 in the submitter) x 36, against the
+      free disk read now: Jean Zay /lustre/fsn1 400T free, CC /sps/lpnhe 62G free (df, 2026-12-14). (4) Wording to fix with
+      it: the measure says linear CKA per block against the parent for every run, but trajectory.py (lines 198-217) uses the
+      run''s own step 0 for runs without a parent (S, SP, S@F); say so. The wall target should come from the training step
+      rate (d6, batch 31: 0.105 s/iter, 8000 steps = 14.3 min on JZ V100, log of FA-jeanzay-ba042830) plus the read, not from
+      the 0.42-0.47 h job wall. Checks that hold: one change per pair (configs differ from the propsrch searches only in sweep_name,
+      sp also data.target_stats_from, diffed @718f5dcd3); measure moved in ft_edge (SP/S 4.82, N@S/S 13.7, F/F@S 65.7, read
+      in plan show ft_edge); bands 1.26/1.25 and composites 0.948/0.901 confirmed by uuddg_read.py claims; HETEROSC, parent_shared,
+      D818 seeds, D922 one parent; prior search found no fine-tune path decomposition on u u~ -> d d~ g.'
   step_waits: {}
   targets:
   - batch: ltuudd_vob_born
