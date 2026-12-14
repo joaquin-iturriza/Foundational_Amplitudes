@@ -77705,6 +77705,11 @@ entries:
     blocks: step 15 (the longer-horizon searches) only
     blocks_steps:
     - 15
+    answered_at: '2026-12-14T21:56:43+00:00'
+    decision: D760
+    withdrawn_at: '2026-12-14T21:56:43+00:00'
+    withdrawn_why: 'Joaquin 2026-12-03T14:31: "Yes send those runs" (D760: the D_train=10^3.5 and 10^4 cells at 16000 steps,
+      ~166 GPU-h)'
   - ask: 'GPU budget: ~105 GPU-h, above 100 GPU-h with no decision covering it (D702 covered Michael''s 2026-12-01 setup,
       D748 the V/B arm). Joaquin, Michael asked on 2026-12-03 (''Please also run R only and Maitre for comparison''); ''R
       only'' is the R runs we already have, so this is Maitre (no physics factor; the network learns coefficients of the known
