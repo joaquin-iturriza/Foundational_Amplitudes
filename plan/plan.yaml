@@ -98452,6 +98452,12 @@ entries:
     deferred:
       why: 'bookkeeping: his D686/D687 answers already carried into lr_law.py; no new result'
       at: '2026-12-13T17:06:12+00:00'
+  - at: '2026-12-14T00:17:16+00:00'
+    text: '2026-12-14: Jean Zay scan job 1819386 read (1491 sweep dirs; 1964 of the 2026-12-01 scan''s 2211 are gone from
+      Jean Zay, so the new scan sits beside the old as data/scan_jeanzay_20261214.txt, gitignored under D808). collect.py
+      now gives 5189 searches (was 5181) and batch_choice 412 finished batch searches (was 402, the 10 new ones all fine-tuned);
+      the conclusions do not move (smallest batch above its trial share in both settings, coverage 0.31, the 30 twin pairs
+      unchanged). Figures redrawn, captions updated.'
   step_why:
     4:
       feeds: 'D658: the defaults Joaquin and we agree on'
