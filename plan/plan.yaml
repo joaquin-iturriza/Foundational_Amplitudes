@@ -107774,6 +107774,54 @@ entries:
       measured seed spread of this design (CLAUDE.md: thresholds from a measured spread). Cost (estimate, D926): trials at
       8500 steps, ft_edge''s 17-min limit for the pair-width parents and twice that for the large ones assumed: (i) 66 runs
       x 0.3 h = 20 GPU-h, (ii) 66 x 0.6 h = 40 GPU-h, about 60 GPU-h in all, read from the first trials.'
+    fix_at: '2026-12-14T18:22:25+00:00'
+    fix: 'Comparison (i) (F_g against F_R parents) is close to passable; comparison (ii) is not. (1) Comparison (ii) is tilted
+      by its data (checks 1, 5, 16). docs/results.tex par:catcase_floors measures, on these exact parents, that on our pools
+      of the 125 processes both catalogues trained, Daniel''s model is worse on 125 of 125: m 0.682 against our 0.0144, C=+1.26.
+      On Daniel''s 13 TeV pools the sign flips (C=-0.17). par:catcase_cause traces the gap to the diagram files'' coupling-order
+      convention, which builds the inputs (37 of 125 processes; feeding our diagrams moves m from 0.0084 to 2.32). Fine-tuning
+      all three cases on catalog_v4 pools, with inputs from our diagram files, starts Daniel''s parent with a handicap that
+      has nothing to do with what his catalogue teaches. Even the zero-shot gaps of these parents on the cases (analysis/catalog_case/data/interp_read.json
+      per_probe: hvmvmxz dan_qn 4.36 against v4_qn 0.44, addxgz 1.69 against 1.52, gg_zh_loop 4.22 against 1.22; log10 ratios
+      0.99, 0.05, 0.54) sit at or below that floor of 1.26. The prior field omits the floor and its cause. Fix: add the matched
+      control that sec:catcase used, a floor cell. Fine-tune both qn parents in the same search on one tree process both catalogues
+      trained, taken from the 37 where the diagram conventions differ, on our pools. Read each case''s ratio against that
+      floor ratio, and say yes only beyond it. If you would rather add cases from Daniel''s held-out set on his 13 TeV pools,
+      so each catalogue also has home ground, that changes the case set, so ask Joaquin first. Either way, state the tilt
+      in the design. (2) The check for (ii) cites the wrong runs (check 2). The numbers 2.56/0.40, 1.21/0.43, 6.62/2.77 come
+      from dan_on_v4.json, an earlier short pair (zz_v4_short_dan_c_best), not the parents of this design. Cite interp_read.json
+      for catcase_{dan,v4}_qn_large_s42 (numbers above). For (i), pair_fgpre_v4_summary.json confirms 0.441/1.568, 5.325/0.599,
+      6.847/1.911. (3) The spread and threshold are not sourced from the data that exists (checks 3, 4). Fine-tune spreads
+      at D_train 3162 and 8500 steps are already measured in ft_edge: 3-seed max/min 1.67-5.04 at fixed HPs (steps 6 and 8).
+      Also measured is readout.band(3162)=2.38, the seed and search spread that ft_edge uses for best against best. This design
+      is best against best, each arm at its own seed-42 search pick, so search-to-search noise is part of the comparison,
+      and a rule of non-overlapping ranges of three reruns does not see it. Under no effect, two sets of three seeds fail
+      to overlap with probability 2/20=0.1 per test, and the design runs six tests. Fix: take the threshold from these measured
+      spreads, e.g. G beyond band 2.38 and beyond the batch''s own 3-seed spread (the ft_edge step 7 and 10 rule), and cite
+      readout.band and step6_read.json in sources. Also say how a pick that blows up at the rerun seeds is read: ft_edge saw
+      this in 3 of 3 seeds on b b~ -> Z Z; list it apart with where it blew up. (4) The learning rate and its window are not
+      stated (checks 12, 17, 18). ftedge_s7_ft_bbx_zz fixes training.lr 0.007817, and the window [0.0666, 3.0] scales it.
+      The large catcase parents'' config.yaml has training.lr 0.003649. With base_config set to the parent, the absolute lr
+      window silently becomes about 2x lower than ft_edge''s. State the training.lr each comparison uses, and give the window
+      from sweep/lr_law.py (setting fine-tune, d_train 3162, 8500 steps, HPO rule 2) or the reason for a hand window. Keep
+      it the same absolute window for both arms of a comparison. (5) No list of inherited keys (check 18). Give, per parent,
+      every key the fine-tune config changes from the parent''s config.yaml, with its reason: recipe and processes_file, train_subsample
+      3162, eval_subsample, data.memmap false (the parents ran memmap true), phase_space_on_pool, training.lr, batchsize,
+      iterations, warmup, heterosc_select mu_mse, evaluation.train_subsample, fine_tune.*. (6) The init checkpoint. models/model_run0.pt
+      and models/model_run0_best.pt both come after the sigma fit: run.py promote_final_model moves the sigma stage''s checkpoints
+      into the run''s models/, and the mean output is frozen in that stage. So D276 holds for either. But ftedge_s7_ft_bbx_zz,
+      the setup copied here, and the other 4894 pretrained_path entries in sweep/*.yaml use model_run0_best.pt, and so does
+      run.py''s own sigma stage. Use model_run0_best.pt, or state why the last sigma-stage step is wanted. (7) Time, disk
+      and readout (checks 13-15). The ''twice ft_edge''s 17-min limit'' for the large width is an assumption. Read the width
+      ratio of step time from the parents'' own logs (catcase large, 134156 steps at batch 8192, against the pair, 0.136 s/step
+      for F_g on Jean Zay), or size from wave 1 with a limit that has room. Name the sites: the pair parents are on Jean Zay,
+      the catcase parents and case pools on CC. State disk per run (ft_edge: about 30 MB kept per run, 0.25 GB with checkpoints)
+      against df on those sites. Name the committed tool that writes the test-split measure per sqrt(s_hat) quintile and the
+      delta histograms from the reruns'' preds_test.npz: ft_edge readout.py reads other regions. State when the searches finish.
+      Passing as is: one change per comparison for (i) (the F_g and F_R chunks differ only in data.target_physics_fg); HETEROSC
+      with parent_shared (D746); D944 two separate comparisons; D922 one pretraining per arm; the three cases absent from
+      both train recipes; cost stated (D926). Nothing in this design reads the Suprio note file, so step 3 must not wait on
+      the allowlist question.'
   targets:
   - batch: fgpre_prebuild_Fg
     wall_h: 2.3
