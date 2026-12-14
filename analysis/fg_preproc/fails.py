@@ -5,7 +5,7 @@ explain why?"): where the catalog_v4 F_g / F_R pair's F_g arm loses, and the tar
                                                    offset |med Delta| and spread med|Delta - med Delta|, both arms
     python analysis/fg_preproc/fails.py pairs      figs/fails_offset_pairs: per held-out probe, F_g's |med Delta| against F_R's
     python analysis/fg_preproc/fails.py summary    per group: m_g, m_R, log10(m_g/m_R), probes worse/better, offset-dominated
-    python analysis/fg_preproc/fails.py content    figs/fails_content: each held-out tree probe's level offset med Delta
+    python analysis/fg_preproc/fails.py content    figs/fails_content: each held-out probe's (tree, one loop) level offset med Delta
                                                    against its med T minus the level a linear fit of the trained
                                                    processes' med T on particle content (species counts) gives it
     python analysis/fg_preproc/fails.py parts      figs/fails_parts: per group, the coupling and propagator parts of
@@ -169,31 +169,33 @@ def content_features(pdgs):
 
 
 def content_fit(L, k):
-    """the level a learner of particle content alone would give: a linear fit (ridge 0.1) of the trained tree
-    processes' med T (k = T_g or T_R) on content_features; returns the weights and the fit's rms on them"""
+    """the level a learner of particle content alone would give: a linear fit (ridge 0.1) of the trained processes'
+    med T other than the loop-induced (k = T_g or T_R; trees and one-loop _nlo alike) on content_features; returns
+    the weights, the fit's rms on them and their count"""
     tr = [v for n, v in L.items() if k in v and "train" in v["sets"] and not n.endswith("_loop")]
     X = np.array([content_features(v["pdgs"]) for v in tr])
     y = np.array([v[k][2] for v in tr])
     w = np.linalg.solve(X.T @ X + 0.1 * np.eye(X.shape[1]), X.T @ y)
-    return w, float(np.sqrt(np.mean((y - X @ w) ** 2)))
+    return w, float(np.sqrt(np.mean((y - X @ w) ** 2))), len(tr)
 
 
 def content():
-    """figs/fails_content: per held-out tree probe, the arm's level offset med Delta against how far its med T lies from
-    the particle-content fit of the trained processes' levels, one panel per target"""
+    """figs/fails_content: per held-out probe of groups 0-3 (tree probes and one-loop probes), the arm's level offset
+    med Delta against how far its med T lies from the particle-content fit of the trained processes' levels, one
+    panel per target"""
     pair, S, L = load()
     rows = [x for x in S["rows"] if x["lr"] is not None and x["axis"] in S["design_sets"]
             and group(x, L[x["name"]]["pdgs"]) in (0, 1, 2, 3)]
     from scipy.stats import spearmanr
     recs, out = [], {}
     for i, (a, k) in enumerate((("g", "T_g"), ("R", "T_R"))):
-        w, rms = content_fit(L, k)
+        w, rms, n_fit = content_fit(L, k)
         for x in rows:
             u = L[x["name"]][k][2] - content_features(L[x["name"]]["pdgs"]) @ w
             recs.append({"panel": i, "arm": str(group(x, L[x["name"]]["pdgs"])), "x": float(u), "y": read(pair, x)[a]["bias"]})
         for gi in (0, 1, 2, 3):
             r = [d for d in recs if d["panel"] == i and d["arm"] == str(gi)]
-            out[(k, gi)] = {"target": k, "group": GROUPS[gi], "n": len(r), "fit_rms_trained": round(rms, 3),
+            out[(k, gi)] = {"target": k, "group": GROUPS[gi], "n": len(r), "fit_rms_trained": round(rms, 3), "n_fit": n_fit,
                             "med_abs_x": round(float(np.median([abs(d["x"]) for d in r])), 3),
                             "rho_x_offset": round(float(spearmanr([d["x"] for d in r], [d["y"] for d in r]).statistic), 3)}
     arms = {str(gi): {"label": GROUPS[gi], "color": c, "marker": m, "line": "", "ms": 3}
@@ -369,8 +371,13 @@ def claims():
     Fa = json.load(open(os.path.join(DATA, "fg_factors.json")))["processes"]
     pair, S, L = load()
     rows = {x["name"]: x for x in S["rows"] if x["axis"] != "val"}
-    out["probe"] = {n: {"coup": round(-Fa[n]["coup"][2], 2), "low_g": round(-read(pair, rows[n])["g"]["bias"], 2)}
-                    for n in NAMED}
+    out["probe"] = {n: {"coup": round(-Fa[n]["coup"][2], 2), "prop": round(-Fa[n]["prop"][2], 2) + 0.0,
+                        "dT": round(L[n]["T_g"][2] - L[n]["T_R"][2], 2),
+                        "low_g": round(-read(pair, rows[n])["g"]["bias"], 2)} for n in NAMED}
+    for a, k in (("g", "T_g"), ("R", "T_R")):   # the content fit's miss med T - T_hat of each named probe
+        w = content_fit(L, k)[0]
+        for n in NAMED:
+            out["probe"][n]["miss_" + a] = round(float(L[n][k][2] - content_features(L[n]["pdgs"]) @ w), 2)
     print(json.dumps(out))
 
 
