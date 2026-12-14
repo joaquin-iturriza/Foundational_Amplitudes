@@ -35,10 +35,10 @@ sys.path.insert(0, ROOT)
 import keyed_aug  # noqa: E402
 import data_mmap as dm  # noqa: E402
 
-# format_fingerprint() of MMAP_VERSION 3; a change to the cache-writing code must bump MMAP_VERSION and record its
+# format_fingerprint() of MMAP_VERSION 4; a change to the cache-writing code must bump MMAP_VERSION and record its
 # new fingerprint here. Re-recorded without a bump for 884d7eb7 (_boost_com's dtype from _mom_np_dtype: float32 on the
 # memmap path, which asserts it, so what the cache holds is unchanged)
-FINGERPRINT = {3: "b21e9c04c0dca1d19a536a5771c9dfd54790ad726f3edcb1e00133970f32c48e"}  # re-recorded for data.target_physics_fg (fg_preproc, port of Suprio 21fba5a0e: off, the bytes written unchanged; on, F_g in the features key with target_fg.py's hash). Before: 0b72a1e88ed2..., re-recorded for the alpha_s length check in _build_base (extrap_explain step 8: the bytes written from a full sidecar unchanged; a short, stale one is refused at build and at the key, so no cache built on it is reopened). Before: antenna extension (preproc_settle step 8), 71d8a32b49e2...
+FINGERPRINT = {4: "174cbb52b47f1eda2ecc2e20465b76b7f3e909627fd5729dba5f342027b748dd"}  # MMAP_VERSION 4 for 6a06a45d1 (fg_preproc: the order vector of loop-induced MadEvent pools, so a hd_gg_zh_loop cache built under the old orders [1,0,0,2] is never reopened). Before: 3 b21e9c04c0dc..., re-recorded for data.target_physics_fg (fg_preproc, port of Suprio 21fba5a0e: off, the bytes written unchanged; on, F_g in the features key with target_fg.py's hash). Before: 0b72a1e88ed2..., re-recorded for the alpha_s length check in _build_base (extrap_explain step 8: the bytes written from a full sidecar unchanged; a short, stale one is refused at build and at the key, so no cache built on it is reopened). Before: antenna extension (preproc_settle step 8), 71d8a32b49e2...
 ETA = np.diag([1.0, -1.0, -1.0, -1.0])
 
 

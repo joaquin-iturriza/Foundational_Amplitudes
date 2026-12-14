@@ -58,7 +58,7 @@ from keyed_aug import pool_identity, pool_stub
 
 # The format of the cached arrays. Bump it with any change to what _build_base or _build_features write (the
 # fingerprint in tests/test_mmap_key.py fails until it is bumped and re-recorded).
-MMAP_VERSION = 3
+MMAP_VERSION = 4
 BUILD_CHUNK = 1 << 18          # events per piece of a build (host memory bounded: about 0.5 GB at 10 particles)
 
 
