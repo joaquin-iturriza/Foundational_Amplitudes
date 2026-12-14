@@ -93148,6 +93148,7 @@ entries:
     '2': 2026-12-15 (the owner designs storyline 4a's diagram, other-conditioning and LLM arms on its next resume; its pIDs-against-quantum-numbers
       half is read at large width in finding 2026-12-14)
     '4': FA-ccin2p3-e7769078
+    '5': FA-ccin2p3-ea9615b9
   handoff:
     state: 'Figures done: fourth cold-read fixes @73748cebb, captions scratchpad cap_1..cap_6.txt. Part 3 done @57d785933.
       Part 2: one-entry-out design PASSED (`python3 tools/plan.py show qn_embedding`, configs @ced852eb9), not submitted (no
@@ -93197,6 +93198,7 @@ entries:
     '1': '2026-12-14T13:57:24+00:00'
     '2': '2026-12-14T14:56:16+00:00'
     '4': '2026-12-14T17:25:01+00:00'
+    '5': '2026-12-14T17:25:18+00:00'
   setup:
     lines:
     - text: 'Arms: four fixed-HP pretrainings, one per chunk file analysis/qn_embedding/chunks_qnabl_v4_{no_BL,no_BL_spin,species,species_mass}_large.txt,
