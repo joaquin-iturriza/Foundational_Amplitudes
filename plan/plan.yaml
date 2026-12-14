@@ -92488,7 +92488,7 @@ entries:
     agent: ab6ed79b16aa4b5f9
     state: working
     since: '2026-12-13T17:26:12+00:00'
-    state_at: '2026-12-14T14:29:14.755000+00:00'
+    state_at: '2026-12-14T14:58:29.059000+00:00'
     context: 283803
     context_at: '2026-12-14T14:55:12+00:00'
   findings:
@@ -93350,9 +93350,9 @@ entries:
       HPO objective stay on val_loss_no_reg'
   owner:
     agent: ad2c17c3f3c9c584d
-    state: stopped
+    state: working
     since: '2026-12-14T14:14:02+00:00'
-    state_at: '2026-12-14T14:42:26.708000+00:00'
+    state_at: '2026-12-14T14:58:07.015000+00:00'
     context: 177904
     context_at: '2026-12-14T14:55:19+00:00'
   designs:
@@ -96308,9 +96308,9 @@ entries:
       - 'level after fine-tuning: the conditioning does not matter for these families at small D, stated with the resolution'
   owner:
     agent: a9f4d3e3ba4bd739f
-    state: stopped
+    state: working
     since: '2026-12-14T13:53:33+00:00'
-    state_at: '2026-12-14T14:31:12.284000+00:00'
+    state_at: '2026-12-14T14:57:53.107000+00:00'
     context: 276476
     context_at: '2026-12-14T14:55:26+00:00'
   designs:
