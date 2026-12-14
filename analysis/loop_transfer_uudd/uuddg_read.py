@@ -795,7 +795,7 @@ def seedsfig():
         recs += [{"panel": 0, "row": lab, "arm": "seed", "x": v} for v in (m["min"], m["median"], m["max"])]
         recs.append({"panel": 0, "row": lab, "arm": "med", "x": m["median"]})
     spec = {"kind": "rows", "out": os.path.join(FIG, "uuddg_srchsoft_d5_seeds"), "records": recs,
-            "panels": [{"label": LAB}], "xlabel": T.YLAB, "xscale": "log", "row_in": 0.3, "row_pt": 10, "panel_loc": "upper left", "legend": "upper right",
+            "panels": [{"label": LAB}], "xlabel": T.YLAB, "xscale": "log", "row_in": 0.3, "row_pt": 10, "panel_loc": "upper left", "legend": "upper right", "band": 2.0, "band": 2.0,
             "arms": {"seed": {"color": "blue", "marker": "o", "open": True, "label": "one seed"},
                      "med": {"color": "vermillion", "marker": "|", "label": "median"}}}
     f = os.path.join(SPECS, "uuddg_srchsoft_d5_seeds.json")

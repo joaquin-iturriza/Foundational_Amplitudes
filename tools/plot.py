@@ -596,7 +596,7 @@ def rows(ps, spec, recs):
         ax.set_yticklabels(R[i], fontsize=spec.get("row_pt", ps.LEGEND_MIN_PT))
         # a band above the first row for the panel label (1.5 rows) and the legend (3.5 rows more), so every row
         # keeps row_in inches; _grow_top (draw) opens it further only if a label still meets a row
-        band = 1.5 + 3.5 * (i == spec.get("legend_panel", 0))
+        band = spec.get("band", 1.5 + 3.5 * (i == spec.get("legend_panel", 0)))   # "band": rows of headroom, when the legend needs less (a short legend beside the label)
         ax.set_ylim(len(R[i]) - 0.5, -0.5 - band)
         ax._ps_h_mult = spec.get("row_in", 0.13) * (len(R[i]) + band) / ps.PLOT_H_IN
         ax._ps_equal_limits = True
