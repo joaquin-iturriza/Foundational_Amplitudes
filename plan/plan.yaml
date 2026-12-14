@@ -106559,6 +106559,9 @@ entries:
     3: 'Fine-tune comparison Joaquin asked for 2026-12-14 (''compare how they fine tune on a few representative cases, F_g
       vs F_R and daniel''s catalog vs our catalog with quantum numbers, that''s the comparison that actually matters''): design
       once he picks between two separate comparisons and a 2x2 grid'
+    4: 'Loop-flag reads (design passed 2026-12-14T17:28): the F_g and F_R runs read the seven loop-induced probes as is and
+      with L_QCD=0 in the order features; with hd_gg_zh_loop re-read under its fixed order vector (6a06a45d1), correct sec:fg-pair
+      and ''Where T_g loses'' numbers that predate it'
   done_when: null
   notes_ref: null
   match: FA-*-fgpre*
@@ -106846,6 +106849,12 @@ entries:
       if:
       - 'F_g fine-tunes better than F_R: F_g is a candidate target for the paper''s fine-tune results'
       - 'level or worse: F_R stays the target'
+    4:
+      feeds: 'Joaquin 2026-12-14: ''why loop induced works so poorly'''
+      if:
+      - 'flag unused or learned per process: the loss is the target''s level for a new loop-induced process; figure to Joaquin,
+        F_g loop treatment his call'
+      - 'flag applied as a rule: the miss lies elsewhere; design the Z H read with the trained processes'' particle features'
   step_waits:
     '1': the step-2 pair's held-out read (whether the level test is still needed); held by D912 "1. Not yet" until then
     '2': 2026-12-15 unless the main session briefs a fresh owner first (hand-off written 2026-12-14, previous owner closed
