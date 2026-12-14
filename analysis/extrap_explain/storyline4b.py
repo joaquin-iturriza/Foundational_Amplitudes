@@ -33,6 +33,8 @@ THIRDS = [r"$<q_{1/3}$", r"$q_{1/3}$ to $q_{2/3}$", r"$>q_{2/3}$"]   # q: the pr
 SIGMA = r"$\Sigma=\sum{}_{i\in{\rm bin}}\,|\mathcal{M}_i|^2$"   # sum{}: the index beside the sum (mathtext stacks it)
 NAMED = ["v4_gg_httx", "v4_ddx_httx"]   # the notes' threshold example (l.64): g g against q q~ -> t t~ H
 SIDES = (A.QN_SIDE, A.PID_SIDE)
+# the design's six encodings (2026-12-14); ablation_read.RUNS has since gained qn_embedding's one-entry-out arms
+ARMS6 = ("qn", "no_BL", "no_BL_spin", "pid", "species", "species_mass")
 
 
 def family(name):
@@ -350,7 +352,7 @@ def main():
         from analysis.common.readers import site_python
         ab = json.load(open(a.ablation))
         fam0, grp = family_probes(ab["per_probe"])
-        runs = dict(A.RUNS, **dict(kv.split("=", 1) for kv in a.alias))
+        runs = dict({k: A.RUNS[k] for k in ARMS6}, **dict(kv.split("=", 1) for kv in a.alias))
         allp = sorted(p for f in fam0 for p in fam0[f]["qn"])
         drawp = [p for p in NAMED if p in allp] + pick_by_m(fam0["multih"]["qn"])
         src = ("import sys; sys.path.insert(0, 'analysis/extrap_explain'); import storyline4b as S; "
