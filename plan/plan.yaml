@@ -18438,6 +18438,17 @@ entries:
       committed HEAD (6 recorded refusals were the caller''s own uncommitted code), repeat-ask both-ways for unequal lengths
       (padded re-ask passes), context_guard REFUSED read (92e96e14c made unmapped messages hold every compaction up to 1.3x).
       Suites under detach ar42_suites; repo-reviewer a64aac10651ba691a sent the branch.'
+  - at: '2026-12-14T12:16:17+00:00'
+    text: '2026-12-14 step 42 done (D936): merged into trunk 869377c29 (pushed). Applied, harm still refused: entry 6 git_verify
+      mentions narrowed to the mention''s own pipeline (a0d6fe203: 28 bypasses + 19 new flow bypasses refused; recorded misfires
+      passing 0/10 trunk 7c9ddf33c, 2/10 b03ffa231, 8/10 now, 2 python -c stay refused), entry 12 piped --check/--help (fb8aa2821;
+      155 real piped submits refused, 108 check/help pass; B2 test hunk 721c96b33), entry 15 STALLED owner mode (4bad246b8),
+      entry 17 idle_pass per entry (302a70899, live). Dropped, harm got through: 8 reviewer 30-min release (4300e9fd3), 11
+      sync committed HEAD (d67fc625d), 13 repeat-ask both ways (e2eeeaf23), 16 context_guard REFUSED read (f6e481b1a). Suites:
+      test_setup_scenarios 471/479, all 8 failures also at base 9abc4b710; test_hooks_real gate/budget/B2 groups 60/60 on
+      trunk, tests/test_check_harms.py 11 passed (detach ar43_postmerge). repo-reviewer a64aac10651ba691a passed 721c96b33
+      and merge e4c357a23. Open follow-up: main() of git_verify_guard routes a hooks-dir mention to the pipeline rule only
+      when its old writer regex matches (an ls piped into python3 -c removing files passes, on trunk before and after).'
   handoff:
     state: 'Step 42 is on branch ar42 (worktrees/wt-ar42, commits 70d3329c3..b03ffa231), not merged. The harm tests and recorded
       misfires are in tests/test_check_harms.py (commit 70d3329c3 onward). Applied: entry 12 piped --check/--help pass (fb8aa2821);
