@@ -642,6 +642,8 @@ def _open_equal(ps, axs, toward="lower right", margin=0.04):
             for m in bad:
                 bb = m.get_window_extent(R).padded(pad)
                 y = np.log10(P[(px >= bb.x0) & (px <= bb.x1), 1])   # the points under the box's x span
+                if not y.size:   # the box meets only error bars of points outside its span: y opening cannot clear them
+                    continue
                 f0, f1 = (bb.y0 - ab.y0) / ab.height, (bb.y1 - ab.y0) / ab.height
                 if f0 > 1 - f1:   # the box hangs from the top: every such point below its bottom edge f0
                     yh = max(yh, yl + (y.max() - yl) / f0)
