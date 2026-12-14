@@ -97956,7 +97956,7 @@ entries:
     decision: D722
   owner:
     agent: a30680473b2153d98
-    state: working
+    state: closed
     since: '2026-12-08T14:58:27+00:00'
     state_at: '2026-12-14T00:11:41.337000+00:00'
     context: 268299
@@ -98466,36 +98466,33 @@ entries:
     '4': '2026-12-15: the next owner redraws the seven figures on the folded inventory (lr_figs.py, summary_figs.py), updates
       caps2.json''s numbers, has a fresh agent cold-read them, then hands them to the main session'
   handoff:
-    state: 'Joaquin decided (2026-12-01, recorded by the coordinator): D685 cosine, warm-up 0.10, EMA off and not searched,
-      Muon, L2 1e-8; Muon from scratch and fine-tuned keep lr searched with the window centred on the AdamW law x Muon''s
-      measured factor (''1. yes, center the window and keep search''); layer-wise lr decay fixed at 0.9, not searched (''2.
-      yes''); pretraining takes the AdamW law (Muon agrees there, 1 search ratio 1.16). Step 5 NOT STARTED (no edits made):
-      carry all of it into config/default.yaml (scheduler CosineAnnealingLR, cosanneal_warmup_frac 0.10, ema false (already),
-      optimizer MuonAdamW, regularization_lambda 1e-8, fine_tune.layer_decay 0.9) and sweep/sweep_config_jeanzay_template.yaml
-      + sweep_config_template.yaml (scheduler cosine, drop wsd_cooldown_frac, drop ema/ema_decay/cosanneal_warmup_frac from
-      search_space and fix them, regularization_lambda fixed 1e-8, layer_decay out of fine-tune spaces at 0.9; lr window [c/3,3c]
-      with c = AdamW law x factor), plus .claude/context/fa-canonical-setup.txt and fa-sweeps-and-hpo rule 2/4 text. Planned
-      mechanism: new sweep/lr_law.py with lr_centre(setting, t_steps, d_train) and apply_lr_law(cfg) for a template block
-      lr_law: {setting, d_train}; called in sweep/generate_sweep.py init_sampler (covers generate_sweep and drive.py; run_trial
-      reads the space from the pickled state); fine-tune spaces that search fine_tune.lr_scale get the window divided by the
-      fixed training.lr; refuse outside the law''s steps range (Muon factor measured 533-8500 steps; AdamW laws: pretraining
-      500-1.3e5, scratch/fine-tune 4-7.2e4). Laws (lr_rules.json ''rules'', AdamW, MSE, random at batch 16384): pretraining
-      lr=10^-0.7873 t^-0.4346; scratch log10 lr=-2.8282-0.2803 lt-0.2196(lt-3.5)^2+0.3333 lD; fine-tune log10(lr x scale)=-2.0131-0.2298
-      lt-0.1257(lt-3.5)^2+0.1199 lD; Muon factors 6.2 scratch, 1.65 fine-tune (muon_on_adamw_law summary median_ratio), 1
-      pretraining. Cell-based generators (sweep configs with cells:) are not covered by init_sampler alone: check generate_finetune_ext/drive
-      cell expansion. Needs tests in .venv-cpu, the repo-reviewer before merge, worktree under worktrees/. Muon weight decay
-      stays searched (open). Figures and captions delivered: lr_steps_by_batch, lr_batch_by_steps, muon_on_adamw_law, layer_decay_loss
-      (scratchpad caps_lr2d.json), lr_rule_steps etc. (caps_batch.json).'
-    decisions: 'Joaquin''s: D685 (defaults), his 2026-12-01 answers above, D649 batch, D673 sensitivity. Mine: AdamW law =
-      ''AdamW, MSE, random'' fits at batch 16384 (largest setup); Muon factor = median ratio of Muon best lr over the AdamW
-      law (interior bests only); joint fit adds (log t-3.5)^2 where BIC prefers; one-trial runs are no search (lr_figs.load);
-      effective batch = min(B, n_train/2)'
-    ruled_out: single lr per setting (Joaquin); AdamW law unmodified for Muon from scratch/fine-tune (6.2x/1.65x off)
-    running: none
-    files: analysis/hp_defaults/lr_batch.py, analysis/hp_defaults/data/lr_rules.json, analysis/hp_defaults/figs/*, config/default.yaml,
-      sweep/sweep_config_jeanzay_template.yaml, sweep/sweep_config_template.yaml, sweep/generate_sweep.py (init_sampler),
-      .claude/context/fa-canonical-setup.txt
-    written: '2026-12-01T12:32:10+00:00'
+    state: 'Joaquin''s batch question (2026-12-08) answered and handed back: analysis/hp_defaults/batch_choice.py (commits
+      f92b57377..46d224d36) over data/inventory.json, figures figs/batch_choice.png (2x2 B against D_train, trial-share rings
+      against win-share disks) and figs/batch_choice_epochs.png (winners'' t B*/D_train with the offered range); captions
+      in /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/bs_caption.txt and /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/ep_caption.txt
+      (check_caption OK, updated 2026-12-14 to 412 searches); third fresh cold read PASS (on the 402-search version). Jean
+      Zay scan job 1819386 folded 2026-12-14 as data/scan_jeanzay_20261214.txt (gitignored, D808); collect.py gives 5189 searches.
+      lr_batch.py and sensitivity.py were rerun in the background on 2026-12-14 (task bi3tgr5ie): diff data/lr_rules.json
+      against /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/lr_rules_old.json and
+      data/sensitivity.json against /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/sens_old.json,
+      not checked. Step 4 (send the seven figures with /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/caps2.json)
+      needs lr_figs.py + summary_figs.py redrawn on the folded inventory, the captions'' numbers refreshed, a cold read; not
+      done. inventory.json/.csv hold KIT rows after collect.py: never commit them (KIT guard refuses); restore with git checkout
+      before leaving. Open question to Joaquin in the hand-back: design a batch study trying every offered batch per search
+      (fixed grid + seeds) or keep the current search.'
+    decisions: 'Joaquin''s: D685, D686, D687 (lr law carried into sweep/lr_law.py), D649 batch, D808 (KIT data never in git).
+      Mine: batch figure aggregated per D_train and step count, not per search, because CLAUDE.md forbids an index axis; null
+      for ''smallest wins'' = the smallest batch''s share of the search''s trials (best trial a random trial), 20000 simulations;
+      twins = <x>16k<y> vs <x><y> searches, same process, arm and D_train; the new Jean Zay scan kept beside the old because
+      1964 old sweep dirs are gone from Jean Zay'
+    ruled_out: a per-search batch figure with an index x axis (CLAUDE.md); 0.06 / 0.1 decade dodges of step counts in one
+      panel (cold reads failed)
+    running: 'Jean Zay: none. Local background: lr_batch.py and sensitivity.py rerun (task bi3tgr5ie), may have finished'
+    files: analysis/hp_defaults/batch_choice.py, tools/plot.py (kind bubble), analysis/hp_defaults/collect.py, analysis/hp_defaults/data/batch_choice.json
+      (gitignored), analysis/hp_defaults/figs/batch_choice*.png, analysis/hp_defaults/data/scan_jeanzay_20261214.txt (gitignored),
+      /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/bs_caption.txt, /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/ep_caption.txt,
+      /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/caps2.json
+    written: '2026-12-14T00:19:02+00:00'
   targets:
   - batch: lxplus_scan
     wall_h: 2.0
