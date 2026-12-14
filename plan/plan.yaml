@@ -95465,6 +95465,7 @@ entries:
     '3': FA-ccin2p3-dbb8d70d FA-ccin2p3-a04dec07 FA-ccin2p3-c30dda14 FA-ccin2p3-51854c36 FA-ccin2p3-ec7337a0 FA-ccin2p3-d534153c
       FA-ccin2p3-016a0a69 FA-ccin2p3-97a3be3e FA-ccin2p3-31082c60 FA-ccin2p3-9ceb32ee
     '4': '2026-12-15: the successor owner designs the parent_shared search re-run (reads nothing from step 6)'
+    '2': a0b3b77c5fe0352dc
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -95643,7 +95644,7 @@ entries:
       side: scratch at S''s settings standardized with the parent''s pooled (mu, sigma) against S (the standardization alone)
       and N@S against it (the rest of the path).'
   step_waits_at:
-    '2': '2026-12-14T13:16:04+00:00'
+    '2': '2026-12-14T14:05:28+00:00'
     '3': '2026-12-14T12:32:44+00:00'
     '4': '2026-12-14T13:16:11+00:00'
   brief_quotes:
