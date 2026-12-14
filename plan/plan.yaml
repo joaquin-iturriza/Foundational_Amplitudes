@@ -98463,7 +98463,8 @@ entries:
       - 'scan folded: redraw and send all seven in order'
       - 'scan fails: send as is, captions naming Jean Zay missing'
   step_waits:
-    '4': '2026-12-14: step 5''s fold of Jean Zay job 1819386 (site_scan.py), then redraw and send'
+    '4': '2026-12-15: the next owner redraws the seven figures on the folded inventory (lr_figs.py, summary_figs.py), updates
+      caps2.json''s numbers, has a fresh agent cold-read them, then hands them to the main session'
   handoff:
     state: 'Joaquin decided (2026-12-01, recorded by the coordinator): D685 cosine, warm-up 0.10, EMA off and not searched,
       Muon, L2 1e-8; Muon from scratch and fine-tuned keep lr searched with the window centred on the AdamW law x Muon''s
@@ -98598,7 +98599,7 @@ entries:
       by: a30680473b2153d98
   step_waits_at:
     '5': '2026-12-13T17:01:28+00:00'
-    '4': '2026-12-13T17:02:03+00:00'
+    '4': '2026-12-14T00:18:04+00:00'
 - id: setup_guide
   title: repo setup guide and real config defaults for collaborators
   question: What does a run of each kind (from scratch, catalogue pretraining, fine-tune) use, and how are data generated
