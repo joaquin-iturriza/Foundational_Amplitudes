@@ -79,11 +79,109 @@ def caption(d):
             f"our pools: {stats('dan_qn', False)}.")
 
 
+DR_EDGES = [0.0, 0.1, 0.2, 0.4, 0.8, 1.6, 3.2, 20.0]   # min Delta R bins; 0.4 is catalog_v4's cut (V4_CUTS)
+
+
+def min_dr(P, m_finals, pdg, cuts):
+    """per event the least Delta R over the pairs of finals catalog_v4's Delta R cut applies to (fiducial_pass_mask's
+    slot rule: massless visible finals and cut_pdgs); inf with fewer than two such finals"""
+    import itertools
+    ex = {abs(int(q)) for q in cuts.get("cut_pdgs") or ()}
+    sl = [2 + i for i, m in enumerate(m_finals) if abs(int(pdg[2 + i])) not in (12, 14, 16) and (m == 0.0 or abs(int(pdg[2 + i])) in ex)]
+    out = np.full(len(P), np.inf)
+    pt = lambda v: np.hypot(v[:, 1], v[:, 2])
+    eta = lambda v: np.arcsinh(v[:, 3] / np.clip(pt(v), 1e-9, None))
+    phi = lambda v: np.arctan2(v[:, 2], v[:, 1])
+    for i, j in itertools.combinations(sl, 2):
+        dp = np.abs(phi(P[:, i]) - phi(P[:, j])); dp = np.minimum(dp, 2 * np.pi - dp)
+        out = np.minimum(out, np.hypot(eta(P[:, i]) - eta(P[:, j]), dp))
+    return out
+
+
+def physics(pool):
+    """the pool sidecar's physics block (tools/pool_physics.py: order_vector, order_clause), {} without one"""
+    f = pool + ".recipe.json"
+    return json.load(open(f)).get("physics", {}) if os.path.exists(f) else {}
+
+
+def cause(reads):
+    """catalog_case step 4 (design 2026-12-14): per DTD process (Daniel's 13 TeV test pool), the order stamp of that
+    pool against its catalog_v4 twin's (EW maximum of the order vector: MadGraph's minimal QED order admits fewer
+    electroweak powers than QED<=b when they differ) and, per event, whether it lies inside catalog_v4's acceptance
+    (fiducial_pass_mask with V4_CUTS hadronic, and sqrt(s_hat) inside the twin's window) and its min Delta R; each
+    read's level, shape and m on all, in-acceptance and out-of-acceptance events, and m per min Delta R bin. The twin's
+    own read (DT axis) gives m on our pools."""
+    import mg5_pipeline_final as mg
+    from analysis.common.readers import find_pool, split_pool
+    dt = yaml.safe_load(open(f"{ROOT}/recipes/catalog_v4_heldout_DT.yaml"))["processes"]
+    dtd = yaml.safe_load(open(f"{ROOT}/recipes/catalog_v4_heldout_DTD.yaml"))["processes"]
+    assert len(dt) == len(dtd) == 125
+    cuts = mg.V4_CUTS["hadronic"]
+    out = {}
+    for e, tw in zip(dtd, dt):   # same processes, same order (dt_floor_recipe.py)
+        n = e["name"]
+        rec = {"twin": tw["name"]}
+        z = {c: np.load(os.path.join(d, "DTD", n + ".npz")) for c, d in reads.items()
+             if os.path.exists(os.path.join(d, "DTD", n + ".npz"))}
+        if len(z) < len(reads):
+            out[n] = dict(rec, missing=sorted(set(reads) - set(z)))
+            continue
+        c0 = next(iter(z))
+        pool, prow = str(z[c0]["pool"]), z[c0]["pool_row"]
+        for c in z:
+            assert str(z[c]["pool"]) == pool and np.array_equal(z[c]["pool_row"], prow), f"{n}: {c} scored other rows"
+        src = np.load(pool, mmap_mode="r")
+        rows = np.asarray(src[np.sort(prow)])[np.argsort(np.argsort(prow))]
+        npart = (rows.shape[1] - 1) // 5
+        mom, pdg, amp = split_pool(rows, npart)
+        for c in z:   # the npz's truth is these rows' |M|^2 (catcase_dist's check)
+            lf = z[c]["logF"].astype(float) if "logF" in z[c].files and len(z[c]["logF"]) else 0.0
+            r = np.corrcoef(np.argsort(np.argsort(z[c]["t"] - lf)), np.argsort(np.argsort(np.log(np.abs(amp)))))[0, 1]
+            assert r > 0.99, f"{n}: {c}'s events are not the pool rows (rank corr {r:.3f})"
+        m2 = mom[0, 2:, 0] ** 2 - (mom[0, 2:, 1:] ** 2).sum(-1)
+        mf = np.where(m2 < 0.25, 0.0, np.sqrt(np.clip(m2, 0, None)))   # under 0.5 GeV: massless (b-free set; tau is cut_pdgs)
+        Pin = mom[:, 0] + mom[:, 1]
+        shat = np.sqrt(np.maximum(Pin[:, 0] ** 2 - (Pin[:, 1:] ** 2).sum(1), 0))
+        acc = mg.fiducial_pass_mask(mom, mf, pdg[0], cuts) & (shat >= tw["sqrts"][0]) & (shat <= tw["sqrts"][1])
+        dr = min_dr(mom, mf, pdg[0], cuts)
+        tpool = find_pool(tw["name"], role="test")
+        rec.update(pdg=pdg[0].tolist(), n=len(acc), f_in=float(acc.mean()), f_dr=float((dr <= cuts["dr_min"]).mean()),
+                   f_shat=float(((shat < tw["sqrts"][0]) | (shat > tw["sqrts"][1])).mean()),
+                   ov_dc=physics(pool).get("order_vector"), clause_dc=physics(pool).get("order_clause"),
+                   ov_v4=physics(tpool).get("order_vector") if tpool else None,
+                   clause_v4=physics(tpool).get("order_clause") if tpool else None)
+        rec["mismatch"] = (None if rec["ov_dc"] is None or rec["ov_v4"] is None
+                           else int(rec["ov_dc"][3]) < int(rec["ov_v4"][3]))
+        bins = np.digitize(np.where(np.isfinite(dr), dr, DR_EDGES[-1] - 1e-9), DR_EDGES[1:-1])
+        for c in z:
+            dl = z[c]["q"].astype(float) - z[c]["t"].astype(float)
+            rec[c] = {"all": split(dl), "in": split(dl[acc]) if acc.any() else None,
+                      "out": split(dl[~acc]) if (~acc).any() else None,
+                      "dr_bins": [{"n": int((bins == k).sum()), "m": float(np.median(np.abs(dl[bins == k])))
+                                   if (bins == k).any() else None} for k in range(len(DR_EDGES) - 1)]}
+            f = os.path.join(reads[c], "DT", tw["name"] + ".npz")   # the twin on our pools
+            if os.path.exists(f):
+                with np.load(f) as w:
+                    rec[c]["twin"] = split(w["q"].astype(float) - w["t"].astype(float))
+        out[n] = rec
+    import siteconf
+    dst = os.path.join(siteconf.SCRATCH, "dtd_cause.json")
+    json.dump({"dr_edges": DR_EDGES, "processes": out}, open(dst, "w"), indent=1)
+    miss = sum("missing" in v for v in out.values())
+    print("wrote", dst, "processes", len(out), "missing", miss,
+          "mismatch", sum(v.get("mismatch") is True for v in out.values()),
+          "matched", sum(v.get("mismatch") is False for v in out.values()),
+          "no stamp", sum(v.get("mismatch") is None and "missing" not in v for v in out.values()))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reads", action="append", default=[], metavar="CELL=DIR")
     ap.add_argument("--draw", help="data/dtd_bias.json: draw figs/dtd_level_shape")
+    ap.add_argument("--cause", action="store_true", help="step 4: orders against cuts, $SCRATCH/dtd_cause.json")
     a = ap.parse_args()
+    if a.cause:
+        return cause(dict(kv.split("=", 1) for kv in a.reads))
     if a.draw:
         return draw(a.draw)
     dt = [e["name"] for e in yaml.safe_load(open(f"{ROOT}/recipes/catalog_v4_heldout_DT.yaml"))["processes"]]
