@@ -727,7 +727,7 @@ def ratios_of(models):
 
 
 def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel=None, ratio_label=r"$N_{\rm pred}/N_{\rm true}$",
-                   beyond="edge", shared_ratios=None, pow_ticks=False):
+                   beyond="edge", shared_ratios=None, pow_ticks=False, ratio_h=None):
     """True against predicted histograms with the pred/true ratio directly under them on the same x axis
     (hist_ratio): the one layout of the papers' true-vs-predicted figures (analysis/data_saving/example_reruns,
     analysis/catalog_v4/paper_sec3_figs, tools/kit_vs_mlp). `models`: dicts {label, edges, pred, truth, style, n}: one
@@ -793,7 +793,8 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
     # every log ratio panel at RATIO_TALL_H (third cold read 2026-12-14: one tick style and height across a set, a
     # quarter-height panel under a tall histogram read squeezed)
     tall = log_ratio and auto
-    r = hist_ratio(ax, RATIO_TALL_H if tall else 0.25)
+    rh = ratio_h or (RATIO_TALL_H if tall else 0.25)   # ratio_h: one panel height across a set mixing linear and log ratios
+    r = hist_ratio(ax, rh)
     any_lone, thin = False, []
     for m, rat in zip(models, rats):
         st = m.get("style", {})
@@ -835,7 +836,7 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
             # rows inside the data range read as ratio values); its share of the panel from the panel's height
             k = int(sum((x == 0).any() for x in rats))
             h_pt = (ax.get_position().height * ax.figure.get_figheight() * 72 * getattr(ax, "_ps_h_mult", 1.0)
-                    * (RATIO_TALL_H if tall else 0.25))
+                    * rh)
             F = min(0.3, (3 + 3.2 * k) / max(h_pt, 1.0))
             # the band ends a pad under the lowest ratio, cut off from the ratio axis by a line, with no ratio tick in it
             # (final cold read 2026-12-14: a marker at 1e-3.5 read as a ratio value)

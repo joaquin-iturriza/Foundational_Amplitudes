@@ -278,7 +278,7 @@ def draw(o, name):
                "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.45})
     tp = {"kind": "truepred", "arms": st, "ylabel": NEV, "ratio_label": r"$N_{\rm pred}/N_{\rm true}$",
           "log_ratio": True, "pow_ticks": True, "fit_top": True, "fit_pad": 0.03,
-          "legend": "upper right"}   # the standard plot box and legend font (Joaquin 2026-12-14: a 2.8x tall box with
+          "legend": "upper right", "ratio_h": 0.5}   # the standard plot box and legend font (Joaquin 2026-12-14: a 2.8x tall box with
     # a 7.5 pt legend was unreadable); with at most three arms and the truth the legend fits   # falling spectra: the legend over the tail needs the least headroom; a taller box and
     # a small pad shrink the legend's share of the y range (fifth cold read 2026-12-14: up to 3 empty decades above the
     # data; two legend columns do not fit the box at the smallest legend font)
@@ -338,7 +338,7 @@ def overlay(o, st, figs, name):
                          "pred": [v / n for v in d["pred"]]})
         sp = {"kind": "truepred", "arms": arms, "ylabel": r"$N_{\rm ev}/N_{\rm true}^{\rm tot}$",
               "ratio_label": r"$N_{\rm pred}/N_{\rm true}$", "log_ratio": True, "pow_ticks": True, "fit_top": True,
-              "fit_pad": 0.03, "legend": "upper right", "xlabel": xl}
+              "fit_pad": 0.03, "legend": "upper right", "xlabel": xl, "ratio_h": 0.5}
         pdraw({**sp, **ratio_axis(recs), "xscale": "log", "out": f"{figs}/{name}_overlay_tth_{obs}_{a}", "records": recs})
 
 def ratio_summary(o):
@@ -420,6 +420,8 @@ def selftest():
     assert np.isclose(o0["y_h"][0], 0.5 * np.log(370 / 430)) and np.isclose(o0["msys"][0], np.sqrt(600 ** 2 - 40 ** 2 - 30 ** 2))
     oh = observables(mom, np.array([25, 25, 23]), "multih")
     assert set(oh) == {"msys", "pt_hh", "y_hh"} and np.isclose(oh["pt_hh"][0], 40)
+    # readability (Joaquin 2026-12-14: "the plots are unreadable"): at most three arms per figure, none twice
+    assert all(len(g) <= 3 for g in ARM_SPLIT.values()) and len(set(sum(ARM_SPLIT.values(), ()))) == 6
     print("selftest ok")
 
 

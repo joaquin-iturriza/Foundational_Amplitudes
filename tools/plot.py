@@ -53,7 +53,7 @@ kind "bubble": markers whose area and colour carry two more quantities (e.g. a s
   stacked one per row, each with the same colour bar; records {panel, x, y, s, c, open, marker?}; keys panels, cbar
   {label, log, vmin, vmax}, keys [{label, s, open, marker?}] (legend keys of marker area and style); see bubble().
 kind "truepred": true against predicted histograms with the ratio panel (plot_style.true_pred_hist). Records {arm,
-  edges, pred, truth}; keys xlabel, xscale, log_ratio, ylabel and ratio_label (for weighted histograms).
+  edges, pred, truth}; keys xlabel, xscale, log_ratio, ylabel and ratio_label (for weighted histograms), ratio_h (the ratio panel's height over the plot box).
 kind "delta" takes "delta", the LaTeX of Delta for another target than |M|^2, and "abs": true for |Delta| on a log x
   axis (records on log-spaced edges), y the fraction of each arm's events per unit log10|Delta| on a linear axis (D42).
 kind "truepred": the ratio panel is an asinh axis centred on 1, linear within the bulk of the bins' |pred/true - 1|
@@ -278,7 +278,7 @@ def _truepred_body(ps, spec, recs, fig, ax):
     rng = "auto"   # asinh axis over every bin's ratio, scaled by the bulk (plot_style.true_pred_hist)
     sh = [np.asarray(x, float) for x in spec["shared_ratios"]] if spec.get("shared_ratios") else None
     r = ps.true_pred_hist(ax, models, ratio=rng, log_ratio=bool(spec.get("log_ratio")), xlabel=spec.get("xlabel"),
-                          beyond="edge", shared_ratios=sh, pow_ticks=bool(spec.get("pow_ticks")),
+                          beyond="edge", shared_ratios=sh, pow_ticks=bool(spec.get("pow_ticks")), ratio_h=spec.get("ratio_h"),
                           **({"ratio_label": spec["ratio_label"]} if spec.get("ratio_label") else {}))
     if spec.get("xscale"):   # the ratio panel shares x (hist_ratio), so it follows
         ax.set_xscale(spec["xscale"])
