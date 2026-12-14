@@ -99752,8 +99752,8 @@ entries:
       limit)
     '9': 2026-12-15 the next owner picks it up from the 2026-12-14 hand-off (owner aee245a4fb441d492 closed at the context
       limit)
-    '10': 2026-12-15 the next owner revises the design per the FIX of a60f2a9bdea9e0b8f (finding 2026-12-14) and plan-asks
-      the 3-vs-8 trial question
+    '10': 2026-12-15 the next owner picks it up from the 2026-12-14 hand-off (owner aee245a4fb441d492 closed at the context
+      limit)
   targets:
   - batch: smoke
     wall_h: 1.0
@@ -100915,7 +100915,7 @@ entries:
     '3': '2026-12-09T12:21:15+00:00'
     '2': '2026-12-14T17:08:00+00:00'
     '9': '2026-12-14T18:15:44+00:00'
-    '10': '2026-12-14T17:08:07+00:00'
+    '10': '2026-12-14T18:15:51+00:00'
   links:
   - decision: D716
     clause: 'extrap_explain: the 3 W-plus-b probes wait for the relabel'
