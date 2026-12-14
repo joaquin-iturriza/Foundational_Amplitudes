@@ -2362,12 +2362,13 @@
    "label": "held out, loop-induced $gg\\to ZH$"
   }
  ],
- "legend_spare": true,
+ "ncols": 5,
+ "legend_panel": 4,
  "same_y": true,
  "diag_label": "$y=x$",
  "xscale": "log",
  "yscale": "log",
- "legend": "upper left",
+ "legend": "lower right",
  "xlabel": "$|\\mathrm{med}\\,\\Delta|$, $\\ln|\\mathcal{M}|^2-\\ln F_R$",
  "ylabel": "$|\\mathrm{med}\\,\\Delta|$, $\\ln|\\mathcal{M}|^2-\\ln F_g$"
 }

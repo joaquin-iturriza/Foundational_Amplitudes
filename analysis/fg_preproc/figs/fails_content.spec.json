@@ -4668,8 +4668,7 @@
    "label": "$\\ln|\\mathcal{M}|^2-\\ln F_R$"
   }
  ],
- "ncols": 3,
- "legend_spare": true,
+ "legend_panel": 1,
  "xlim": [
   -9.268928769973876,
   10.086113694861195
@@ -4681,5 +4680,5 @@
  "xlabel": "$\\mathrm{med}\\,T-\\hat T(n_{\\rm species})$",
  "ylabel": "$\\mathrm{med}\\,\\Delta$,  $\\Delta=\\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})$",
  "panel_loc": "upper right",
- "legend": "upper left"
+ "legend": "lower left"
 }

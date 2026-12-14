@@ -4,12 +4,15 @@
  "arms": {
   "c": {
    "label": "$\\ln F_P-\\ln F_g$",
-   "color": "orange"
+   "color": "orange",
+   "hatch": "////",
+   "median_marker": "D"
   },
   "p": {
    "label": "$\\ln F_R-\\ln F_P$",
    "color": "sky",
-   "open": true
+   "hatch": "....",
+   "median_marker": "D"
   }
  },
  "groups": [
