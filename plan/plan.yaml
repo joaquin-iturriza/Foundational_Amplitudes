@@ -96056,7 +96056,7 @@ entries:
   step_waits:
     '3': '2026-12-15 or the next owner''s start: branch ftedge_s9_inputs @90854c067 passed repo-reviewer (watermark advanced),
       merge then submit'
-    '1': detach ftedge_s7c
+    '1': detach ftedge_s7d
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -96288,7 +96288,7 @@ entries:
     '2': '2026-12-14T15:04:10+00:00'
     '3': '2026-12-14T16:23:45+00:00'
     '4': '2026-12-14T15:59:45+00:00'
-    '1': '2026-12-14T15:52:32+00:00'
+    '1': '2026-12-14T16:44:35+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
       do across the training, really really look into anything and everything you can think of that can explain what's happening,
