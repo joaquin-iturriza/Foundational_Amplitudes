@@ -64187,9 +64187,9 @@ entries:
   asks: []
   owner:
     agent: aa84a203c9dfe0d22
-    state: working
+    state: stopped
     since: '2026-12-14T02:34:21+00:00'
-    state_at: '2026-12-14T05:03:01+00:00'
+    state_at: '2026-12-14T05:06:46+00:00'
     context: 221700
     context_at: '2026-12-14T03:19:37+00:00'
   designs:
