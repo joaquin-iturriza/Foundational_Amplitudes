@@ -47224,6 +47224,12 @@ entries:
       (about the ladder + star arm parent and seeds, not the W parent's input flags)
     blocks: any work on the parent; the batch-128 flags share
     blocks_steps: []
+    answered_at: '2026-12-14T22:03:27+00:00'
+    decision: D529
+    withdrawn_at: '2026-12-14T22:03:27+00:00'
+    withdrawn_why: 'Joaquin 2026-11-23T15:24: "I asked you to investigate the problem, it''s extremely obvious that this implies
+      testing different configurations, it''s never a question then if you should send a run or not because it changes the
+      configuration, that''s the entire point" (D529)'
   - ask: 'Scope: fine-tuning loses on Z+4g because the W parent carries two input settings (momentum log-rescaling input_soft_eps,
       pair logarithms input_pair_logs) that make the model 2.3x worse from scratch on this process. Run (a) the one-setting-at-a-time
       test (about 2 GPU-h at fixed HPs, up to about 15 GPU-h with searches), (b) a parent retrained without them, or (c) leave
