@@ -48,22 +48,24 @@ def load():
 
 
 def group(x, pdgs):
-    """the group index of a summary row, None for one outside the figure (none: every row has one)"""
+    """the group index of a summary row (every row has one)"""
     g = 21 in pdgs
     if x["group"] == "held_loop":
+        return 4
+    if x["axis"] != "val" and x["name"].endswith("_nlo"):
         return 3
     if x["group"] == "held_none":
         return 2
     if x["group"] in ("held_in", "held_out"):
         return 1 if g else 0
     if x["group"] == "train_loop":
-        return 6
-    return 5 if g else 4
+        return 7
+    return 6 if g else 5
 
 
 GROUPS = ["held out, no external gluon", "held out, external gluons", "held out, no trained neighbour",
-          r"held out, loop-induced $gg\to ZH$", "trained, no external gluon", "trained, external gluons",
-          "trained, loop-induced"]
+          "held out, one loop", r"held out, loop-induced $gg\to ZH$", "trained, no external gluon",
+          "trained, external gluons", "trained, loop-induced"]
 
 
 def read(pair, x):
@@ -277,9 +279,12 @@ def factors():
 
 
 def selftest():
-    assert group({"group": "held_in"}, [21, 2, 2, 21]) == 1 and group({"group": "held_out"}, [1, -1, 23]) == 0
-    assert group({"group": "held_none"}, [21]) == 2 and group({"group": "train_other"}, [21, 21]) == 5
-    assert group({"group": "train_loop"}, [21, 21, 23, 23]) == 6 and group({"group": "held_loop"}, [21]) == 3
+    h = lambda g, n="p": {"group": g, "axis": "H1", "name": n}
+    assert group(h("held_in"), [21, 2, 2, 21]) == 1 and group(h("held_out"), [1, -1, 23]) == 0
+    assert group(h("held_none"), [21]) == 2 and group(h("held_none", "v4_ddx_ag_nlo"), [1, -1, 22, 21]) == 3
+    assert group({"group": "train_other", "axis": "val", "name": "v4_x_nlo"}, [21, 21]) == 6
+    assert group({"group": "train_loop", "axis": "val", "name": "q_loop"}, [21, 21, 23, 23]) == 7
+    assert group(h("held_loop", "v4_gg_zh_loop"), [21]) == 4
     print("selftest ok")
 
 
