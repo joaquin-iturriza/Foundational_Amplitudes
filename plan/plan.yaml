@@ -95245,8 +95245,8 @@ entries:
       FA-ccin2p3-7dd1f728 FA-ccin2p3-d8eb716f FA-ccin2p3-1c03bf75
     '3': FA-ccin2p3-dbb8d70d FA-ccin2p3-a04dec07 FA-ccin2p3-c30dda14 FA-ccin2p3-51854c36 FA-ccin2p3-ec7337a0 FA-ccin2p3-d534153c
       FA-ccin2p3-016a0a69 FA-ccin2p3-97a3be3e FA-ccin2p3-31082c60 FA-ccin2p3-9ceb32ee
-    '4': '2026-12-14: site pick for the 18 fine-tune resubmissions (design passed) returns, then submit and wait on their
-      run ids'
+    '4': FA-ccin2p3-18af8e08 FA-ccin2p3-6da87598 FA-ccin2p3-89a33d40 FA-ccin2p3-b2e35ce1 FA-ccin2p3-1df1e40e FA-ccin2p3-3d23a74a
+      FA-ccin2p3-7dd1f728 FA-ccin2p3-d8eb716f FA-ccin2p3-1c03bf75
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -95371,7 +95371,7 @@ entries:
   step_waits_at:
     '2': '2026-12-14T12:32:38+00:00'
     '3': '2026-12-14T12:32:44+00:00'
-    '4': '2026-12-14T12:27:35+00:00'
+    '4': '2026-12-14T12:32:51+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
       do across the training, really really look into anything and everything you can think of that can explain what's happening,
