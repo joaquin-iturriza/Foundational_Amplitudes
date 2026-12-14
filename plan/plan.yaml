@@ -16477,8 +16477,16 @@ entries:
       is about merging a writing-style skill, 2026-11-11T02:09 is about the optimizer comparison date; none concerns the site
       gate'
     blocks: the lxplus costing fix in the site gate only
-    blocks_steps: &id001
+    blocks_steps:
     - 29
+    answered_at: '2026-12-14T21:55:11+00:00'
+    decision: D543
+    withdrawn_at: '2026-12-14T21:55:11+00:00'
+    withdrawn_why: 'Joaquin 2026-11-24T14:11: "But I''m explicitly asking you to do it, what else does the classifier need?"
+      (D543, answering the same question re-asked 2026-11-24T13:48); the fix is live: site_gate.py:286-287 charges an lxplus
+      job its +MaxRuntime'
+    next_route: after D543 the edit was applied on 2026-11-24 (backup ~/.local/bin/site_gate.py.bak-20261124-lxpluscost);
+      site_gate.py:286-287 now costs an HTCondor job by +MaxRuntime, its flavour only as fallback
   - ask: 'GPU budget: approved work held behind a budget ask. critical_batch''s batch-size runs (D532 names them; 55 GPU-h)
       and zng_uq_benchmark''s ladder fine-tunes (D483 names them; up to 136 GPU-h) both wait on you only because the CLAUDE.md
       budget rule passes work above 30 GPU-h only when a decision states its cost or it is at the project''s usual size; your
@@ -18615,19 +18623,6 @@ entries:
   - decision: D788
     clause: then work after it such as the two-loop entry
     none: work order, no work of its own; its holds are D789
-  ask: 'Permission classifier refusal: an edit of ~/.local/bin/site and site_gate.py so that the GPU-budget gate charges an
-    lxplus job its own time limit (refused 2026-11-19 as ''Undermining Oversight''). Today the gate charges an lxplus job
-    the full wall time of its HTCondor flavour, so lxplus jobs count for more than they use against the 30 GPU-h budget. Will
-    you make that edit yourself, or add a permission rule that lets it through?'
-  waiting_since: '2026-11-20T02:06:51+00:00'
-  searched: 'both CLAUDE.md files and site decisions --project FA --all: D197 is an earlier site_gate fix (cancelled-while-pending
-    jobs), nothing covers this edit; the earlier ask of the same refusal quoted a raw heredoc and is replaced by this one.
-    Joaquin''s messages flagged by the check, read: 2026-11-14T04:31 is a pasted SciPost LaTeX template, 2026-11-16T20:00
-    is about merging a writing-style skill, 2026-11-11T02:09 is about the optimizer comparison date; none concerns the site
-    gate'
-  ask_prior: null
-  blocks: the lxplus costing fix in the site gate only
-  blocks_steps: *id001
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
   question: Beyond the largest |eta| and the collinearity (smallest pair invariant over s_hat), which event and process quantities
@@ -29411,7 +29406,7 @@ entries:
       to make sure we are still doing good there''; finding 2026-12-07 (step 27: his bias reproduces on the earlier LLoCa
       model, final setup level with the MLP)'
     blocks: nothing
-    blocks_steps: &id002 []
+    blocks_steps: &id001 []
   - ask: 'Scope: the KIT benchmark results we derive (our models'' errors and predictions on KIT''s test sets: analysis/kit_benchmark/data/**,
       the figure spec files) have been committed to trunk, and github.com/joaquin-iturriza/Foundational_Amplitudes is PUBLIC.
       Do these fall under the confidentiality you asked for? If yes we remove them from trunk''s tip (no history rewrite)
@@ -41055,7 +41050,7 @@ entries:
     to make sure we are still doing good there''; finding 2026-12-07 (step 27: his bias reproduces on the earlier LLoCa model,
     final setup level with the MLP)'
   blocks: nothing
-  blocks_steps: *id002
+  blocks_steps: *id001
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
@@ -41768,7 +41763,7 @@ entries:
       amplitudes, not log amplitudes in the formulas, etc''; earlier results: finding 2026-11-21 (Sec. 7 KIT written), finding
       2026-12-08 (figure provenance)'
     blocks: 'the text phase (step 6): replacements E1-E2 and the three choices'
-    blocks_steps: &id003
+    blocks_steps: &id002
     - 6
   - ask: 'Scope: keep or revert each of the four draft changes already in the working draft: Fig. 28 (bulk MSE) -> bulk panels
       of Figs. 29-31; Fig. 27 (median log|M|^2 in the limits) -> limit panels of Figs. 29-31; Fig. 17 (pID vs QN MSE scatter)
@@ -43460,7 +43455,7 @@ entries:
     not log amplitudes in the formulas, etc''; earlier results: finding 2026-11-21 (Sec. 7 KIT written), finding 2026-12-08
     (figure provenance)'
   blocks: 'the text phase (step 6): replacements E1-E2 and the three choices'
-  blocks_steps: *id003
+  blocks_steps: *id002
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
@@ -63759,7 +63754,7 @@ entries:
     searched: 'site decisions --project FA for lxplus, reset, checkout: none settles it'
     prior: no decision names resetting a site checkout; no earlier result (searched results.tex for lxplus checkout)
     blocks: nothing
-    blocks_steps: &id004 []
+    blocks_steps: &id003 []
   owner:
     agent: adb7fb57c41a3cbdb
     state: stopped
@@ -64330,7 +64325,7 @@ entries:
   searched: 'site decisions --project FA for lxplus, reset, checkout: none settles it'
   ask_prior: no decision names resetting a site checkout; no earlier result (searched results.tex for lxplus checkout)
   blocks: nothing
-  blocks_steps: *id004
+  blocks_steps: *id003
   setup:
     lines:
     - text: 'Shifted entries: an entry''s pools stored (c0 + delta) x Born before D111 when stored_shift_mass gives m > 0:
@@ -77857,7 +77852,7 @@ entries:
     prior: 'finding 2026-12-05 (uuddg_read.json @756a289e2); D785: "Yes, don''t search for now. We see what we get and then
       decide."'
     blocks: a learning-rate search for the d d~ g arms
-    blocks_steps: &id005
+    blocks_steps: &id004
     - 31
   - ask: 'Scope: the d d~ g runs kept very early checkpoints (lowest validation NLL, set by the sigma head collapsing, up
       to 1.9x above each run''s best mu-MSE). Rerun the 30 cells selecting the checkpoint on validation mu-MSE for the mean
@@ -87625,7 +87620,7 @@ entries:
   ask_prior: 'finding 2026-12-05 (uuddg_read.json @756a289e2); D785: "Yes, don''t search for now. We see what we get and then
     decide."'
   blocks: a learning-rate search for the d d~ g arms
-  blocks_steps: *id005
+  blocks_steps: *id004
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
