@@ -589,6 +589,8 @@ def rows(ps, spec, recs):
         for arm, a in spec["arms"].items():
             r = [d for d in recs if d["panel"] == i and d["arm"] == arm]
             kw = dict(_style(ps, a), linestyle="None", zorder=2, label=a.get("label") if i == spec.get("legend_panel", 0) else None)
+            if a.get("open"):   # a white face: the joining line showed through an open marker as a dash (cold read)
+                kw["mfc"] = "white"
             ax.plot([d["x"] for d in r], [pos[d["row"]] for d in r], **kw)
         ax.set_yticks(range(len(R[i])))
         ax.set_yticklabels(R[i], fontsize=spec.get("row_pt", ps.LEGEND_MIN_PT))
