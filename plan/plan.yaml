@@ -98000,8 +98000,8 @@ entries:
       of 44/158 is sourced and lenient; prior searched (stage B, N_need, mimicB, more events, closest pretraining, D890 in
       results.tex, plan, decisions): only stage A and the D918 sets, both cited.'
   step_waits:
-    '2': FA-ccin2p3-7295590f FA-ccin2p3-b1bbb159 FA-ccin2p3-83b14ed5 FA-ccin2p3-70817771 (qn_embedding's four ablation pretrainings,
-      the conditioning arms 4b extrapolates)
+    '2': 'FA-ccin2p3-5dc34b8c FA-ccin2p3-6cdc99e5 FA-ccin2p3-c04814b5 FA-ccin2p3-991a3ef8 (qn_embedding''s zero-shot catcase_read
+      reads of the four ablation pretrainings: the ttH and multi-H probes 4b reads)'
     '8': 2026-12-15 the revised stage-B design with its four FIX points done (B3 per-probe candidate factor, sidecar wall
       times and MadEvent sizing, disk, B2/B3 mimicB readout with a dry run)
   targets:
@@ -99062,7 +99062,7 @@ entries:
     '7': '2026-12-07T21:54:19+00:00'
     '8': '2026-12-14T00:12:23+00:00'
     '3': '2026-12-09T12:21:15+00:00'
-    '2': '2026-12-13T18:31:45+00:00'
+    '2': '2026-12-14T14:00:28+00:00'
   links:
   - decision: D716
     clause: 'extrap_explain: the 3 W-plus-b probes wait for the relabel'
