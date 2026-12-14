@@ -173,6 +173,12 @@ def compute(a):
     if a.probes:
         probes = [p for p in probes if p in a.probes]
     raw, dropped, missing, cclass = {}, {}, [], {}
+    # step 8 stage B (B3): each probe's factor and the stage-B reads of its grown (store_tag mimicB) events; each
+    # candidate's grown events kept apart, so the bins and every factor <= 1 probe stay exactly stage A's compute
+    fac = json.load(open(a.grow_factors)) if getattr(a, "grow_factors", None) else {}
+    gnpz = read_npz(dict(r.split("=", 1) for r in a.grow_reads)) if fac else {}
+    assert not fac or a.reweight, "stage B reads the reweighted measure only"
+    grown = {}
     for name, sq in candidates(os.path.join(ROOT, "recipes/catalog_v4_train.yaml")):
         p = find_pool(name, sq, role="val")
         if p is None:
@@ -190,6 +196,12 @@ def compute(a):
         # pretraining process, all multiplicities and orders in one class (was: its own multiplicity and order only)
         raw.setdefault("all", []).append((name, x[::2], f[::2], x[1::2], f[1::2]))
         cclass[name] = ckey((npart, is_loop(name)))
+        g = find_pool(name, sq, role="train", tag=STAGEB_TAG) if fac else None
+        if g:   # stage B's new events of this candidate, halved like its stored ones
+            gm, ga, gn = load_rows(g)
+            gx, gs = kin(gm[ga > 0])
+            gf = dimless(np.log(ga[ga > 0]), gs, gn)
+            grown[name] = (gx[::2], gf[::2], gx[1::2], gf[1::2])
     out = {"group": a.group, "n_eval": N_EVAL, "nbin": NBIN, "nmin": NMIN, "reads": reads,
            "missing_candidate_pools": missing, "candidate_events_dropped_nonpositive": dropped, "classes": {},
            "probes": {}}
@@ -207,6 +219,7 @@ def compute(a):
     out["reweighted"], out["nsub"] = bool(a.reweight), NSUB
     out["candidate_names"] = {ckey(k): [n for n, *_ in v] for k, v in cand.items()}
     out["candidate_class"] = cclass
+    out["stage_b"] = {"factors": getattr(a, "grow_factors", None), "reads": getattr(a, "grow_reads", None), "n_grown_candidates": len(grown)} if fac else None
     for pr in probes:
         if any(pr not in npz[arm] for arm in reads):
             out["probes"][pr] = {"error": "no read for an arm"}
@@ -220,16 +233,33 @@ def compute(a):
         rest = perm[N_EVAL:]
         R1, R2 = np.sort(rest[:len(rest) // 2]), np.sort(rest[len(rest) // 2:])   # step 6: the whole fit split
         mom, amp, npart = load_rows(pool, rows=prow)
+        F = max(1.0, float(fac.get(pr, 1.0)))
+        gz = None
+        if F > 1:   # B3: the probe's grown events (its B2 read of the mimicB pool) join its fit halves, E unchanged
+            gz = {arm: np.load(gnpz[arm][pr]) for arm in reads}
+            g0 = gz[next(iter(reads))]
+            gpool = str(g0["pool"])
+            if not os.path.exists(gpool):
+                gpool = os.path.join(os.environ["DATA_DIR"], os.path.basename(gpool))
+            gm, ga, gnp = load_rows(gpool, rows=np.asarray(g0["pool_row"]))
+            assert gnp == npart, f"{pr}: grown pool of another multiplicity"
+            n0, ng = len(prow), len(ga)
+            mom, amp = np.concatenate([mom, gm]), np.concatenate([amp, ga])
+            R1, R2 = np.concatenate([R1, n0 + np.arange(0, ng, 2)]), np.concatenate([R2, n0 + np.arange(1, ng, 2)])
+            rest = np.concatenate([rest, n0 + np.arange(ng)])
         k = "all"
         if k not in cand:
             out["probes"][pr] = {"error": f"no candidate of class {ckey(k)}"}
             continue
         names = out["candidate_names"][ckey(k)]
         x, s = kin(mom)
-        logF = np.asarray(z0["logF"], np.float64) if len(z0["logF"]) else np.zeros(len(prow))
-        t = np.asarray(z0["t"], np.float64) - logF
+        lf = lambda z: np.asarray(z["logF"], np.float64) if len(z["logF"]) else np.zeros(len(z["pool_row"]))
+        logF = lf(z0) if gz is None else np.concatenate([lf(z0), lf(gz[next(iter(reads))])])
+        t = np.asarray(z0["t"], np.float64) if gz is None else np.concatenate([z0["t"], gz[next(iter(reads))]["t"]])
+        t = t - logF
         R = R1                             # the measure on R1, its replicate on R2: always disjoint
-        rec = {"class": ckey((npart, is_loop(pr))), "n_events": len(prow), "n_fit": [len(R1), len(R2)], "pool": pool,
+        rec = {"class": ckey((npart, is_loop(pr))), "n_events": len(t), "n_fit": [len(R1), len(R2)], "pool": pool,
+               "factor": F,
                # the read's truth against the pool's |M|^2 at pool_row (float32 rounding of values ~10-50: ~1e-5)
                "align_max": float(np.max(np.abs(t - np.log(np.abs(amp)))))}
         ft = dimless(t, s, npart)
@@ -237,8 +267,17 @@ def compute(a):
         ck = cand[k]
         if a.reweight:   # every candidate half read at the probe's fit events' x (R1 + R2) inside each bin
             sls = [slices(x[rest, j], e) for j, e in enumerate(Ed)]
+            # B3: every candidate at the probe's own factor: its stored halves plus up to (F - 1) x their size of its
+            # grown events (stage A subsampled both sides by one F; a candidate grown for another probe to more is cut)
+            def at_F(n, xa, fa, xb, fb):
+                if F <= 1 or n not in grown:
+                    return n, xa, fa, xb, fb
+                gxa, gfa, gxb, gfb = grown[n]
+                na, nb = int(round((F - 1) * len(fa))), int(round((F - 1) * len(fb)))
+                return (n, np.concatenate([xa, gxa[:na]]), np.concatenate([fa, gfa[:na]]),
+                        np.concatenate([xb, gxb[:nb]]), np.concatenate([fb, gfb[:nb]]))
             ck = [(n, Matched(None, xa, fa, Ed, sls=sls), Matched(None, xb, fb, Ed, sls=sls))
-                  for n, xa, fa, xb, fb in ck]
+                  for n, xa, fa, xb, fb in (at_F(*c) for c in ck)]
         w = Profile(x[E], np.zeros(len(E)), Ed).n.astype(float)      # the probe's own events per bin weigh the bins
         tR, t1, t2 = (Profile(x[r], ft[r], Ed) for r in (R, R1, R2))
         rec["noise"] = D2(t1, t2, w)                                   # 0 up to the estimator's spread
@@ -283,7 +322,11 @@ def compute(a):
         for arm in reads:
             za = np.load(npz[arm][pr])
             assert np.array_equal(np.asarray(za["pool_row"]), prow), f"{pr}: arms read different events"
-            q = np.asarray(za["q"], np.float64) - logF
+            q = np.asarray(za["q"], np.float64)
+            if gz is not None:
+                assert np.array_equal(gz[arm]["pool_row"], gz[next(iter(reads))]["pool_row"]), f"{pr}: grown reads differ"
+                q = np.concatenate([q, gz[arm]["q"]])
+            q = q - logF
             fq = dimless(q, s, npart)
             qR = Profile(x[R], fq[R], Ed)
             dq = np.array([D2(qR, c, w) for _, c, _ in ck])
@@ -1478,6 +1521,8 @@ if __name__ == "__main__":
     ap.add_argument("--refetch", action="store_true", help="scaling_read, stageb: fetch again")
     ap.add_argument("--plain", dest="reweight", action="store_false",
                     help="compute: candidates' plain bin means (step 3 as run at 929f7af7f), not read at the probe's x")
+    ap.add_argument("--grow-factors", help="compute (stage B, B3): JSON {probe: factor}, the probes' grown event factors")
+    ap.add_argument("--grow-reads", action="append", default=[], help="compute (B3): ARM=DIR, the B2 reads of the mimicB pools")
     ap.add_argument("--fmax", type=float, default=10, help="stageb_recipe: the factor cap on a pool's events")
     ap.add_argument("--nbin", type=int, default=NBIN, help="equal-population bins per observable (step 7)")
     a = ap.parse_args()

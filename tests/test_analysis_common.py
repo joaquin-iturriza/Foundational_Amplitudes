@@ -79,6 +79,11 @@ def test_find_pool():
     open(os.path.join(d, "ee_mu__E10_20-500GeV_val_x_amplitudes.npy"), "w").close()
     assert find_pool("ee_mu", None, data_dir=d) is None                # never another process's pool
     assert find_pool("ee_mu", (20, 500), any_window=True, data_dir=d) is None
+    # a store_tag's pool (step 8 stage B: <...>_train_smix_mimicB_amplitudes.npy) only by its tag; untagged reads keep the stored one
+    open(os.path.join(d, "ee_uu_20-500GeV_train_x_mimicB_amplitudes.npy"), "w").close()
+    assert find_pool("ee_uu", (20, 500), role="train", data_dir=d, tag="mimicB").endswith("_train_x_mimicB_amplitudes.npy")
+    assert find_pool("ee_uu", (20, 500), role="train", data_dir=d).endswith("_train_x_amplitudes.npy")
+    assert find_pool("ee_uu", (20, 500), role="val", data_dir=d, tag="mimicB") is None
 
 
 def test_split_pool():

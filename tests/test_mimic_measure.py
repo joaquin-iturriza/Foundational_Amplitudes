@@ -77,6 +77,59 @@ def test_compute_runs(tmp_path, reweight):
         assert M.scaling_summary({"probe": {"F": sc}})["n_probes"] == 1
 
 
+def test_stageb_compute(tmp_path):
+    """step 8 B3 (design-review FIX 2026-12-13, points 1 and 4): a factor-1 probe reproduces compute exactly; a grown
+    probe reads its stored test + mimicB events and every candidate at its own factor (stored val + mimicB, cut to F x)"""
+    rng = np.random.default_rng(1)
+    names = {"cA": 1.0, "cB": -1.0, "cC": 0.0}
+    for n, sc in names.items():
+        _pool(tmp_path / f"{n}.npy", rng, 9000, sc)
+        _pool(tmp_path / f"{n}_mimicB.npy", rng, 9000 * (3 if n == "cA" else 1), sc)   # cA grown further for another probe
+    mom, amp = _pool(tmp_path / "probe.npy", rng, 10000, 0.9)
+    gm, ga = _pool(tmp_path / "probe_mimicB.npy", rng, 10000, 0.9)
+    for d, pool, a_ in (("reads", "probe.npy", amp), ("grown", "probe_mimicB.npy", ga)):
+        (tmp_path / d / "set").mkdir(parents=True)
+        t = np.log(a_)
+        np.savez(tmp_path / d / "set" / "probe.npz", t=t, q=t + 0.1, logF=np.array([]), pool=str(tmp_path / pool),
+                 pool_row=np.arange(len(a_)))
+    interp = {"per_probe": {"hard": {"v4_qn": ["probe"]}}}
+    real_open = open
+    fake_open = lambda p, *a, **k: (__import__("io").StringIO(json.dumps(interp)) if "interp_read.json" in str(p)
+                                    else real_open(p, *a, **k))
+    found = []
+    def find_pool(n, sq, role, tag=None):
+        found.append((n, role, tag))
+        return str(tmp_path / (f"{n}_{tag}.npy" if tag else f"{n}.npy"))
+    readers = types.SimpleNamespace(find_pool=find_pool)
+    res = {}
+    for F in (1.0, 2.0):
+        json.dump({"probe": F}, open(tmp_path / "fac.json", "w"))
+        a = types.SimpleNamespace(group="hard", probes=None, reweight=True, out=str(tmp_path / f"o{F}.json"),
+                                  reads=[f"v4_qn={tmp_path / 'reads'}", f"v4_pid={tmp_path / 'reads'}"],
+                                  grow_factors=str(tmp_path / "fac.json"),
+                                  grow_reads=[f"v4_qn={tmp_path / 'grown'}", f"v4_pid={tmp_path / 'grown'}"])
+        with mock.patch.object(M, "candidates", lambda r: [(n, (100, 1000)) for n in names]), \
+                mock.patch.dict(sys.modules, {"analysis.common.readers": readers}), \
+                mock.patch("builtins.open", fake_open):
+            M.compute(a)
+        res[F] = json.load(open(a.out))["probes"]["probe"]
+    a0 = types.SimpleNamespace(group="hard", probes=None, reweight=True, out=str(tmp_path / "o0.json"),
+                               reads=[f"v4_qn={tmp_path / 'reads'}", f"v4_pid={tmp_path / 'reads'}"])
+    with mock.patch.object(M, "candidates", lambda r: [(n, (100, 1000)) for n in names]), \
+            mock.patch.dict(sys.modules, {"analysis.common.readers": readers}), \
+            mock.patch("builtins.open", fake_open):
+        M.compute(a0)
+    r0 = json.load(open(a0.out))["probes"]["probe"]
+    assert ("cA", "train", M.STAGEB_TAG) in found                    # the grown candidate pool is the tagged one
+    assert res[1.0]["true"] == r0["true"] and res[1.0]["resolution"] == r0["resolution"]   # F = 1: stage A exactly
+    g = res[2.0]
+    assert g["factor"] == 2.0 and g["n_events"] == 20000 and sum(g["n_fit"]) == sum(r0["n_fit"]) + 10000
+    assert g["P_true"] == "cA" and g["P_true_replicate"] == "cA"
+    gap = g["D_true_2nd"] - g["D_true_Ptrue"]
+    print("B3 fixture F=2:", {k: g[k] for k in ("P_true", "P_true_replicate", "resolution")}, "gap", round(gap, 4))
+    assert np.isfinite(g["resolution"]) and gap > 0
+
+
 def test_scaling_fit():
     """spread falling as N^-1/2 is read back as beta 0.5 and N_need = N1 (spread/gap)^2; a flat one as no gain"""
     F = {str(f): {"n_fit_half": int(4000 * f), "resolution": 0.2 * f ** -0.5, "gap": 0.1, "P_true": "a",

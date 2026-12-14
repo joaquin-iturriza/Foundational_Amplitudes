@@ -72,17 +72,19 @@ def best_trial(trials, value=trial_mse, label=""):
 
 
 # ---------------------------------------------------------------- pools
-def find_pool(name, sqrts=None, role="val", data_dir=None, any_window=False):  # dup-ok: the canonical one
+def find_pool(name, sqrts=None, role="val", data_dir=None, any_window=False, tag=None):  # dup-ok: the canonical one
     """The path of a process's frozen pool of one role, None when there is none.
 
     `<name>_<lo>-<hi>GeV_<role>_*amplitudes.npy` in data_dir (default $DATA_DIR), the window anchored right after the
     name, so a process whose name extends this one (<name>_nlo, <name>__E10) never matches: the window `sqrts` =
     (lo, hi) when given; with no window given, or with any_window=True when the given one is absent, the first pool of
-    any window (the rule of analysis/catalog_v3/prep_shape.py pool(), which takes any_window=True)."""
+    any window (the rule of analysis/catalog_v3/prep_shape.py pool(), which takes any_window=True). `tag`: the pool a
+    recipe entry's store_tag names (<...>_<role><sampling>_<tag>_amplitudes.npy, mg5_pipeline_final), never the untagged one."""
     d = data_dir or os.environ["DATA_DIR"]
-    g = sorted(glob.glob(os.path.join(d, f"{name}_{sqrts[0]}-{sqrts[1]}GeV_{role}_*amplitudes.npy"))) if sqrts else []
+    end = f"{role}_*{tag}_amplitudes.npy" if tag else f"{role}_*amplitudes.npy"
+    g = sorted(glob.glob(os.path.join(d, f"{name}_{sqrts[0]}-{sqrts[1]}GeV_{end}"))) if sqrts else []
     if not g and (not sqrts or any_window):
-        g = sorted(glob.glob(os.path.join(d, f"{name}_[0-9]*-[0-9]*GeV_{role}_*amplitudes.npy")))
+        g = sorted(glob.glob(os.path.join(d, f"{name}_[0-9]*-[0-9]*GeV_{end}")))
     return g[0] if g else None
 
 
