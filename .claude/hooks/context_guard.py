@@ -6,7 +6,7 @@ Over the main session's messages since its last compaction, the turn cannot end,
 while
   - a question the main session put to the user has no `plan ask` (or `plan answer`, `plan withdraw`) recording it;
   - a decision of the user's (approve, hold, release, forbid, prefer, scope; never a complaint or a correction) has no
-    `site decide` (or `plan answer`) recording it;
+    `plan answer` (his answer to a recorded ask) or `site decide` (a decision that answers no open ask) recording it;
   - a commitment in a main-session message ("I'll do X") has no plan step (`plan add-next|set-next|step|wait|add`)
     and was not done later in the window.
 A model (reply_check's sonnet call) reads the user's messages, the main session's text and the recording commands,
@@ -45,8 +45,8 @@ CARRY = os.path.join(REPO, ".claude", ".compact_carry")       # omissions still 
 
 INSTR = ("CONTEXT GUARD: the context is near compaction. Before it, record on the plan and the ledger what it would "
          "lose: every question you put to Joaquin (`python3 tools/plan.py ask <entry> ...`), every decision of his "
-         "(he approves, holds, releases, forbids, prefers or scopes work: `site decide FA --kind K --quote \"<his words>\"`, "
-         "or `plan answer`; a complaint, a correction or a question of his is no decision and is never recorded as "
+         "(he approves, holds, releases, forbids, prefers or scopes work: `plan answer <entry> --kind K --quote \"<his words>\"` when it answers a recorded ask, "
+         "`site decide FA --kind K --quote \"<his words>\"` only for a decision that answers no open ask; a complaint, a correction or a question of his is no decision and is never recorded as "
          "one), every 'I'll do X' you told him that is not done (a plan step: `plan add-next <entry> ...`). You (the "
          "main session) record these yourself; the check lists what it finds missing.")
 AFTER = ("CONTEXT GUARD: this context was just compacted. The summary above is a lossy record of the CONVERSATION (what "
@@ -214,7 +214,7 @@ def check_prompt(users, says, recs, budget=150000, steps=None):
     return f"""You check the bookkeeping of an assistant before its context is compacted (what is not recorded is
 lost). The log below is its conversation with the researcher Joaquin since the last compaction, oldest first:
 JOAQUIN is his message, ASSISTANT a message the assistant wrote to him, RECORDED a command the assistant ran that
-records something (`plan.py ask` records a question put to Joaquin; `site decide` or `plan.py answer` records his
+records something (`plan.py ask` records a question put to Joaquin; `plan.py answer` (his answer to a recorded ask) or `site decide` (a decision answering no open ask) records his
 answer or decision in his words; `plan.py add-next|set-next|step|wait|add` records a step of work; a SendMessage or
 Agent call hands work to an agent that owns it). The plan's entries and their next steps, as they stand now:
 <<<
@@ -225,10 +225,10 @@ Answer ONLY with JSON: {{"questions": [...], "answers": [...], "commitments": [.
 {{"quote": "<copied word for word from the log>", "why": "<one short sentence>"}}. List:
 - questions: a question the ASSISTANT put to Joaquin that needs his answer (a decision only he can make), that no
   later RECORDED `plan.py ask`/`answer`/`withdraw` records and that he did not answer later in the log in a way
-  RECORDED by `site decide` or `plan.py answer`. Rhetorical questions, questions answered in the same message, and
+  RECORDED by `plan.py answer` or `site decide`. Rhetorical questions, questions answered in the same message, and
   "should I go on?" courtesy questions do not count.
 - answers: a message of JOAQUIN that answers a question or decides how work goes (approves, refuses, scopes,
-  prefers, forbids), for which no later RECORDED `site decide` or `plan.py answer` carries his words. Questions of
+  prefers, forbids), for which no later RECORDED `plan.py answer` or `site decide` carries his words. Questions of
   his, complaints ("why are you doing it yourself?", "I didn't ask you to ..."), corrections of the assistant and
   remarks that decide nothing do not count, even when they say what should have been done.
 - commitments: an ASSISTANT sentence to Joaquin promising work not done in the same message ("I'll run X", "next I
