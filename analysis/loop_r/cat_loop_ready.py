@@ -3,7 +3,7 @@
 
 Per one-loop entry (<entry>_nlo; loop-induced <entry>_loop has no Born and keeps |M|^2) and per pool of it on this
 site (colour_born.pools_of's pattern): the Born sidecar and its identity record (experiment._born_of_pool's checks),
-the colour-correlated Borns (experiment._cc_born_of_pool), and U = loop_factor's terms on the first rows with the
+the colour-correlated Borns (experiment._cc_born_of_pool), V/B's relative spread (a constant V/B stays on R, D375), and U = loop_factor's terms on the first rows with the
 step-10 flags (forward, soft x0 0.7), read with the cc sidecar when there is one. Status per entry:
   U        U != 0 on the rows read          U0       U = 0 identically (no two massless coloured legs)
   needs_cc several colour structures, no cc sidecar (tools/colour_born.py writes it: scripts/job_cc_born.sh)
@@ -44,7 +44,7 @@ def entry_status(entry, rows):
     st, info = "U0", {}
     for p in pools:
         try:
-            E._born_of_pool(p, rows)
+            born = E._born_of_pool(p, rows)[:, 0]
         except AssertionError as e:
             return "no_born", {"pool": os.path.basename(p), "why": str(e)[:200]}
         x = np.load(p, mmap_mode="r")
@@ -58,7 +58,11 @@ def entry_status(entry, rows):
         except ValueError:
             return "needs_cc", {"pool": os.path.basename(p)}
         U = sum(np.broadcast_to(np.asarray(v, np.float64), (n,)) for v in parts.values()) if parts else np.zeros(n)
+        vb = np.asarray(x[:n, -1], np.float64) / born[:n]
+        q16, q50, q84 = np.percentile(vb, [16, 50, 84])
         info[os.path.basename(p)] = {"cc": cc is not None, "U_median": float(np.median(U)),
+                                     # (q84-q16)/2 over |median|: a constant V/B (D375) reads ~1e-15
+                                     "vb_rel_spread": float((q84 - q16) / 2 / max(abs(q50), 1e-300)),
                                      "terms": sorted(k for k, v in parts.items() if np.any(np.asarray(v) != 0))}
         if np.any(U != 0):
             st = "U"
@@ -76,6 +80,9 @@ def main():
         res = json.load(open(a.out))
         for s in ("U", "U0", "needs_cc", "no_born", "no_pool", "loop"):
             print(f"CAT_READY {s} " + " ".join(n for n, r in res.items() if r["status"] == s))
+        # the one-loop pools whose V/B is a constant on every pool read: they stay on R (D375, target_over_born_on_r)
+        print("CAT_READY const_vb " + " ".join(n for n, r in res.items() if r["status"] in ("U", "U0") and r["pools"]
+              and max(v["vb_rel_spread"] for v in r["pools"].values()) < 1e-8))
         return
     doc = yaml.safe_load(open(a.recipe))
     procs = doc["processes"] if isinstance(doc, dict) else doc
