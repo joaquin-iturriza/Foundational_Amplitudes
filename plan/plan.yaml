@@ -99715,6 +99715,19 @@ entries:
       fine-tune protocol <- D685, D687, D700, D722, D738, D746, D276; outcome rule <- step 2 and qn_embedding''s design under
       D630, D633; measure D613, D636; one seed D922, D641, D727; cost D926; pruning D19, D605; notes l.56 <- Joaquin''s words
       ''all the results and tests that I mention have to hold for fine tuning too''; 19 + 19 probes <- D834'
+    passed_at: '2026-12-14T18:08:15+00:00'
+    reviewer: 'Re-check of step 10 v2 (2026-12-14T18:06). All four points of my FIX answered. Band now 0.090, read in analysis/catalog_case/data/dan_on_v4_seed_spread.json
+      (v4 axes H3 0.0897): it is the pretraining seed spread, shared by every target; the per-target fine-tune noise is left
+      to the bootstrap. Step 2''s rule on step 2''s data calls all three zero-shot effects (0.102 and 0.118 above 0.090; -0.092
+      below -0.090). Smallest callable effects recomputed from each comparison''s own half-width: 0.515 vs 0.527, 0.347 vs
+      0.376, 0.192 vs 0.195. These are just callable, an estimate, with the realised widths reported beside each verdict.
+      Every target now runs 8 trials (waves 3,3,2, D245) at D 10/100/1000, so no sibling-cell mismatch. Wording follows D834,
+      and the b-initial H3 probes stay out because no arm read them zero shot. Time limits come from the parent''s own 0.53
+      s/iter (upper bound); gen_s4b_ft.py (unchanged since 83f4fb746) reproduces 600 sweeps, 1516 / 4384 GPU-h at --rate 0.15
+      / 0.53, 114 held. Jean Zay: 189.9G of 5T, 358k of 500k files, against ~0.5 TB and ~72k files. Check 2: m moved +0.527
+      / -0.195 zero shot; par:uuddg-split 1.72-1.92 vs bands 1.17-1.37. Searched: results.tex storyline 4b, fine-tun with
+      ttH/httx/multi-Higgs, qnabl, catcase, _large_s42; site decisions fine-tune, 4b, ttH, multi-H, trials; the entry''s dead
+      ends; no prior fine-tune of these cells.'
   step_waits:
     '2': 2026-12-15 the main session's cold read of the 26 storyline 4b figures sent 2026-12-14, then the results.tex write-up
     '8': 2026-12-15 the revised stage-B design with its four FIX points done (B3 per-probe candidate factor, sidecar wall
