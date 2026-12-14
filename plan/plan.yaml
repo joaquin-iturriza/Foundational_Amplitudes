@@ -66248,6 +66248,12 @@ entries:
     blocks: the four PENDING Jean Zay trials
     blocks_steps:
     - 19
+    answered_at: '2026-12-14T22:04:03+00:00'
+    decision: D747
+    withdrawn_at: '2026-12-14T22:04:03+00:00'
+    withdrawn_why: 'the four trials are part of the Z+4g search D747 approved (Joaquin 2026-12-03T00:12: "2. Rerun con current
+      config, sear around lr this search found"); re-run after a broken node is a repair inside it; and Joaquin 2026-12-03T23:40:
+      "If you are just canceling those jobs now, then you clearly don''t understand"'
   - ask: 'Scope: keep or cancel the four Z+4g lr-search trials retried on Jean Zay (lost on the broken CC node)? The Z+4g
       points already use the best finished trial.'
     at: '2026-12-04T01:01:30+00:00'
