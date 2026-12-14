@@ -102938,6 +102938,13 @@ entries:
       V/B except K_L on g g -> t t~ at the V/B HPs. Next attempt: the additive subtraction (step 16 read V/B - U better on
       d d~, Z g, c c~ g), its level arms searched'
     at: '2026-12-06T21:24:18+00:00'
+  - tried: memmap V/B path (data_mmap._open_run via experiment._one_loop_target, merged 7222698e9), parity against the in-memory
+      path by tests/test_memmap_data.py section 2 on analysis/loop_r/recipes/mmap_vb_check.yaml, V/B - U, V/(BK), K_L (FA-ccin2p3-c3e12035,
+      after the test fixes ec537c308 and 5a45c4c42)
+    why: 'all three arms fail at the first comparison, seed 42: exact_val_test differs (the exact float64 val/test truth;
+      tests/test_memmap_data.py:250 via :379); data_mmap part reverted 7430c1058, memmap refuses target_over_born and target_loop_factor
+      again'
+    at: '2026-12-14T21:34:48+00:00'
   asks:
   - ask: 'Scope: start an R-like loop target entry?'
     at: '2026-12-04T17:42:14+00:00'
