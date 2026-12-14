@@ -3634,6 +3634,14 @@ def cmd_item(a):
         e = entry(d, a.id)
         if a.match:
             e["match"] = a.match
+            # sweeps reconcile_sweeps adopted ("found") under the old match and the new one no longer fits go: a broad
+            # match ("*") had adopted every unrecorded sweep of every site, which then blocked plan done
+            globs = [g.strip() for g in a.match.split(",") if g.strip()]
+            sw = (st.get(a.id) or {}).get("sweeps") or []
+            keep = [x for x in sw if "found" not in x or any(fnmatch.fnmatchcase(x["name"], g) for g in globs)]
+            if len(keep) < len(sw):
+                st[a.id]["sweeps"] = keep
+                print("plan: %d adopted sweeps no longer fit %s's match, dropped from it" % (len(sw) - len(keep), a.id))
         dd = decision(a.decision)
         if not dd or not dd["in_force"] or dd["kind"] not in ("approve", "scope", "release") or not covers_name(dd, a.id):
             sys.exit("plan: %s is not an approval in force naming %s" % (a.decision, a.id))
