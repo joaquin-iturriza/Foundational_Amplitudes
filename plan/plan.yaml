@@ -95722,7 +95722,7 @@ entries:
   step_waits:
     '3': FA-ccin2p3-dbb8d70d FA-ccin2p3-a04dec07 FA-ccin2p3-c30dda14 FA-ccin2p3-51854c36 FA-ccin2p3-ec7337a0 FA-ccin2p3-d534153c
       FA-ccin2p3-016a0a69 FA-ccin2p3-97a3be3e FA-ccin2p3-31082c60 FA-ccin2p3-9ceb32ee
-    '4': '2026-12-15: the successor owner designs the parent_shared search re-run (reads nothing from step 6)'
+    '4': FA-ccin2p3-41a1d05a
     '1': detach ftedge_s7b (the 14 t t~ trials requeued after the parent copy; the b b~ ZZ searches are done and read next)
   targets:
   - batch: step2_smoke
@@ -95925,7 +95925,7 @@ entries:
   step_waits_at:
     '2': '2026-12-14T15:04:10+00:00'
     '3': '2026-12-14T12:32:44+00:00'
-    '4': '2026-12-14T13:16:11+00:00'
+    '4': '2026-12-14T15:52:18+00:00'
     '1': '2026-12-14T15:19:52+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
