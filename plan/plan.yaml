@@ -104091,6 +104091,7 @@ entries:
       explaining the F_g modifications on our side: the tree-only fix (9f48a3f1f), the loop-induced extension, Z''/2HDM couplings
       from UFO cards, per-process cards (top 172.5), no F_R fallback, with the ext30 level/spread numbers; read against his
       note of 2026-12-09 (2026-12-09_fg_note1.txt, F_star)'
+    4: Main session sends Joaquin the text of the F_g adaptation paragraph in sec:fg-pair once the notes-editor passes it
   done_when: null
   notes_ref: null
   match: FA-*-fgpre*
@@ -104339,6 +104340,11 @@ entries:
       if:
       - 'note drafted: main session sends it to Joaquin'
       - 'a modification conflicts with F_star: say so in the note and to Joaquin'
+    4:
+      feeds: 'Joaquin 2026-12-14: explain how you adapted suprio''s F_g'
+      if:
+      - 'passed: send the text'
+      - 'FIX: owner revises'
   step_waits:
     '1': the step-2 pair's held-out read (whether the level test is still needed); held by D912 "1. Not yet" until then
   step_waits_at:
