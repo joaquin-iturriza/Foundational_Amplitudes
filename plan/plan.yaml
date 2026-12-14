@@ -99193,25 +99193,40 @@ entries:
     start: '2026-12-14T14:14:56+00:00'
     at: '2026-12-14T14:14:56+00:00'
   handoff:
-    state: 'STEP 2 figures: two cold-read rounds fixed, sent to the main session (storyline4b.py @a8ceb667a; plot.py shared_ratios
-      @5ceeafcd1; data @e089a6625); 12 figures, check_caption OK; captions built by the scratchpad cap/s4b/mk.py from the
-      S4B_RATIO line of ''python analysis/extrap_explain/storyline4b.py draw''. The write-up in results.tex sec:extrap-copy
-      waits on the main session''s third cold read (not checked: its result). STEP 9: two design reviews FIX (a20ceb8d4cb8751cd);
-      next attempt is step 10 (plan dead-end --next). Generator and recipes @98696f57e (sweep/gen_s4b_ft.py; recipes/catalog_v4_datasaving_v4_gg_httx.yaml
-      and four siblings); ''python sweep/gen_s4b_ft.py'' prints 120 sweeps, 303.2 GPU-h. STEP 8: not worked this round; its
-      FIX points are in ''python3 tools/plan.py show extrap_explain'' next 8; tools/zero_shot_parent.py:57 takes --split val|test
-      only. CC free disk: `site run ccin2p3 FA -- df -h /sps/lpnhe` printed 80G Avail on 2026-12-14.'
+    state: 'STEP 2 figures (12: box, thirds, shat/msys of v4_gg_httx, v4_ddx_httx, dc_ssx_zhh, v4_ddx_hhwpwm, v4_epem_hhvevex):
+      two cold-read rounds fixed, at the main session''s third cold read (not checked: its result); storyline4b.py @a8ceb667a,
+      plot.py shared_ratios @5ceeafcd1, data @e089a6625; check_caption OK on all 12; captions in the scratchpad cap/s4b/caps.json,
+      built by cap/s4b/mk.py from the S4B_RATIO line of `python analysis/extrap_explain/storyline4b.py draw`. After the cold
+      read: write-up in results.tex sec:extrap-copy. STEP 9: dead end after two design-review FIXes (a20ceb8d4cb8751cd; `python3
+      tools/plan.py show extrap_explain` dead ends): 5 targets cannot resolve part (a). Code kept @98696f57e (sweep/gen_s4b_ft.py,
+      recipes/catalog_v4_datasaving_v4_gg_httx.yaml and four siblings); `python sweep/gen_s4b_ft.py` prints 120 sweeps, 303.2
+      GPU-h. STEP 10, the next attempt, is recorded on the entry (`python3 tools/plan.py show extrap_explain`, next 10): more
+      of step 2''s 19 + 19 probes per family (data/storyline4b.json families) so the resolution counted by targets is below
+      0.23 (t t~ H) / 0.527 (multi-H), extra targets at D <= 100 with fewer trials (results.tex l.17151), parts (b), (c) on
+      the 5 drawn targets, Jean Zay disk and inodes read (not checked yet), the 12 t t~ H species sweeps held on qn_embedding''s
+      retrain question, then design review. STEP 8 (stage B redesign, not worked this round), its four FIX points (design-reviewer
+      a284268665bec0f5e; `python3 tools/plan.py show extrap_explain`, next 8): (1) B3 reads every candidate of a probe at
+      that probe''s own factor, truncating its halves as stage A did, and says why candidates outside the top 10 cannot decide
+      the closest; (2) per-pool generation times (the 8 Daniel MadEvent probes: 122400 events per run, 111-285 core-s, `python
+      tools/lhe_rates.py --prefix dc_`, FA-ccin2p3-f2351cd2; tree/loop sidecars hold no timing, so the time comes from results.tex:19173
+      or the batch''s first jobs), slowest pool on its own shard, shard count from site pick, plan target; (3) disk per shard
+      and total against CC free disk at submission (`site run ccin2p3 FA -- df -h /sps/lpnhe` printed 80G Avail on 2026-12-14)
+      and whether events dirs are deleted; (4) B3''s grown-pool path (train-role mimicB pools land under SCRATCH, scripts/job_catalog_v4_regen.sh:8)
+      and B2''s read of them (tools/zero_shot_parent.py:57 takes --split val|test only), shown by a .venv-cpu dry run on a
+      fixture.'
     decisions: 'Joaquin''s: D632, D877, D890, D918, D922, D926, D630/D633, D641, D727. Mine (re-justify): ratio range per
       probe pair (storyline4b.py @a8ceb667a); empty tail bins summed in pairs (@a8ceb667a); step 9 grid D 10/100/1000, scratch
       on QN and pID configs, band 1.44 (results.tex:11810), T(D) epem_ttx ladder (gen_data_saving.horizons), rate estimate
       0.15 s/step (gen_s4b_ft.py); 12 t t~ H species sweeps held on qn_embedding''s retrain question (plan show qn_embedding,
-      OPEN).'
+      OPEN); stage B choices (fmax 10, top-10 candidates, mimicB train-role pools, yes bar 55) from the previous owner.'
     ruled_out: one ratio range over all ten distribution figures (cold read 2); box/thirds legend lower left (covers boxes);
-      step 9 part (a) on 5 targets (second FIX)
+      step 9 part (a) on 5 targets (second FIX); single-closest ranking at stored events (steps 4-7); same-multiplicity candidates;
+      dropping fine-tuning from 4b
     running: none
     files: analysis/extrap_explain/storyline4b.py; tools/plot.py; sweep/gen_s4b_ft.py; recipes/catalog_v4_datasaving_v4_*.yaml,
-      _dc_ssx_zhh.yaml; analysis/extrap_explain/data/storyline4b.json; analysis/extrap_explain/figs/storyline4b_*; analysis/extrap_explain/mimic_measure.py
-    written: '2026-12-14T16:12:43+00:00'
+      _dc_ssx_zhh.yaml; analysis/extrap_explain/data/storyline4b.json; analysis/extrap_explain/figs/storyline4b_*; analysis/extrap_explain/mimic_measure.py;
+      recipes/mimic_stageb.yaml
+    written: '2026-12-14T16:19:44+00:00'
   findings:
   - at: '2026-11-28T20:36:53+00:00'
     text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
