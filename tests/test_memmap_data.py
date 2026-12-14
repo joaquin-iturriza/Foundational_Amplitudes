@@ -140,7 +140,7 @@ def _build(sweep_config, n_procs, out, extra):
         snap[k] = getattr(exp, k, None)
     snap["amp_trafos"] = list(exp.cfg.data.amp_trafos)
     snap["vocab"] = dict(exp.tokenizer._pdg_to_idx)
-    snap["cfg_net"] = (exp.cfg.model.net.in_channels, exp.cfg.model.net.num_scalars)
+    snap["cfg_net"] = (exp.cfg.model.net.get("in_channels"), exp.cfg.model.net.get("num_scalars"))   # LLoCa keys; L-GATr slim has none (E27882 rerun)
     snap.update(_events(exp))
     for k in ("all_amplitudes", "all_process_ids"):
         snap[k] = np.asarray(getattr(exp, k))

@@ -17,7 +17,7 @@ for arm in vbsu vbk vbkl; do
      && tail -n 1 "$SCRATCH/zz_memmap_vb_$arm.log" | grep -qx OK; then
     echo "PARITY_OK $arm"; grep -E 'identical|section 2' "$SCRATCH/zz_memmap_vb_$arm.log" | tail -n 3
   else
-    echo "PARITY_FAIL $arm"; tail -n 30 "$SCRATCH/zz_memmap_vb_$arm.log"; rc=1
+    echo "PARITY_FAIL $arm"; grep -v -e site-packages -e "^ *^" "$SCRATCH/zz_memmap_vb_$arm.log" | tail -n 30; rc=1
   fi
   rm -rf "$SCRATCH/zz_memmap_vb_$arm"
 done
