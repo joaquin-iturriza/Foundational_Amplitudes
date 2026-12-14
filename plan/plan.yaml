@@ -95277,6 +95277,26 @@ entries:
       by the decisions in force (a new search may not search settled knobs, sweep/lr_law.py require_audit), and the scratch
       searches are re-run in that space as the matched control.'
     cells: 'n: 4; target: bbx_zz, ee_ttbar_nlo; arm: ft, scr; trials: 8'
+    fix_at: '2026-12-14T13:48:20+00:00'
+    fix: '1) Cells: ''n: 4'' is a false cell. It comes from tools/plan.py carried_scope/text_cells reading ''Z+4g'' out of
+      the text of earlier ft_edge designs (step 1, 2026-11-28/29: the q q~ -> Z+4g arm; step 3, 2026-11-30: a citation of
+      the Z+4g fine-tune''s batch-128 best), so the check misfires on this entry. Step 7 has no multiplicity axis. CLAUDE.md
+      says a check that refuses wrongly is never answered as if it were addressed: have a mechanical-worker fix carried_scope,
+      with a test replaying this case (a design whose text only cites Z+4g gets no n cell; or read cells only from the recorded
+      --cells of the earlier step), then re-record with --cells ''target: bbx_zz, ee_ttbar_nlo; arm: ft, scr; trials: 8''.
+      Reproduced read-only: carried_scope(ft_edge, step-7 design) without n:4 refuses with ''drops cells ... (n=4)''. 2) Outcome
+      (check 4): the question counts ''within or better than scratch'' as keeping the edge, but the outcome calls within ''the
+      edge neither kept nor lost''. Pick one reading. Then say what the within result and the G > 2.38 result each change
+      for the entry, as the G < 1/2.38 branch already does (it reruns step 6''s decomposition at the new picks). 3) Control
+      (checks 1 and 11): it says ''the same space'', but for e+e- -> t t~ one loop the fine-tune''s effective lr window is
+      training.lr 0.007817 x lr_scale [0.02, 10] = [1.6e-4, 7.8e-2], while scratch''s is [5.2e-4, 2.35e-2]. For b b~ -> Z
+      Z the two windows are equal. State each arm''s window and why they differ: inherited from step 3, whose fine-tune pick
+      sat at lr 0.0747, above scratch''s top. Also state that layer_decay 0.9 applies to the fine-tune only. 4) Housekeeping:
+      update the step-7 text on the entry (''same space and budget'', ''read against the step-3 scratch picks'') to the design''s
+      narrowed space and re-run scratch control, so the step and its design agree. Everything else holds: the departure from
+      the step''s text is correct, because D685, D687/D711 and D738 forbid searching those knobs in every run, the step text
+      is ours and not Joaquin''s, and the scratch re-run keeps the comparison matched. Band 2.38 is confirmed (readout.band(3162)=2.384).
+      Step 3 separated the two arms by 4.65x and 6.76x.'
   handoff:
     state: '2026-11-30 ~04:10 UTC. Step 2 design PASSED @430d2a404 (reviewer a9da864a4074560ca, 4 rounds), step 3 PASSED @e4df95ff6.
       Smoke FA-ccin2p3-074eb794 passed every stage (CKA vs parent: fresh init 0.59-0.69, fine-tune bests 0.86-0.97 blocks
