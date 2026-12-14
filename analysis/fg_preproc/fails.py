@@ -131,8 +131,8 @@ def pairs():
         assert d["x"] > 0 and d["y"] > 0, (d, lo)
     arms = {str(gi): {"label": None, "color": c, "marker": m, "ms": 6 if m == "*" else 3} for gi, (c, m) in GSTYLE.items()}
     draw({"kind": "diag", "out": os.path.join(FIGS, "fails_offset_pairs"), "arms": arms, "records": recs,
-          "panels": [{"label": GROUPS[i]} for i in range(5)], "legend_spare": True, "same_y": True,
-          "diag_label": "$y=x$", "xscale": "log", "yscale": "log", "legend": "upper left",
+          "panels": [{"label": GROUPS[i]} for i in range(5)], "ncols": 5, "legend_panel": 4, "same_y": True,
+          "diag_label": "$y=x$", "xscale": "log", "yscale": "log", "legend": "lower right",
           "xlabel": r"$|\mathrm{med}\,\Delta|$, $\ln|\mathcal{M}|^2-\ln F_R$",
           "ylabel": r"$|\mathrm{med}\,\Delta|$, $\ln|\mathcal{M}|^2-\ln F_g$"})
     for i in range(5):   # per panel: probes, how many F_g's offset is smaller, median log10 of the offsets' ratio g/R
@@ -205,10 +205,10 @@ def content():
     xs, ys = [d["x"] for d in recs], [d["y"] for d in recs]
     pad = lambda v: [min(v) - 0.04 * (max(v) - min(v)), max(v) + 0.04 * (max(v) - min(v))]
     draw({"kind": "panels", "out": os.path.join(FIGS, "fails_content"), "arms": arms, "records": recs,
-          "panels": [{"label": ARMS["g"]["label"]}, {"label": ARMS["R"]["label"]}], "ncols": 3, "legend_spare": True,
+          "panels": [{"label": ARMS["g"]["label"]}, {"label": ARMS["R"]["label"]}], "legend_panel": 1,
           "xlim": pad(xs), "ylim": pad(ys),
           "xlabel": r"$\mathrm{med}\,T-\hat T(n_{\rm species})$", "ylabel": rf"$\mathrm{{med}}\,\Delta$,  ${DELTA}$",
-          "panel_loc": "upper right", "legend": "upper left"})
+          "panel_loc": "upper right", "legend": "lower left"})
     for v in out.values():
         print(json.dumps(v))
 
@@ -239,7 +239,8 @@ def parts():
     """figs/fails_parts: per process, the median over its events of the two parts of ln F_R - ln F_g = T_g - T_R
     (data/fg_factors.json): couplings ln F_P - ln F_g and propagators ln F_R - ln F_P"""
     Fa = json.load(open(os.path.join(DATA, "fg_factors.json")))["processes"]
-    arms = {"c": {"label": r"$\ln F_P-\ln F_g$", "color": "orange"}, "p": {"label": r"$\ln F_R-\ln F_P$", "color": "sky", "open": True}}
+    arms = {"c": {"label": r"$\ln F_P-\ln F_g$", "color": "orange", "hatch": "////", "median_marker": "D"},
+            "p": {"label": r"$\ln F_R-\ln F_P$", "color": "sky", "hatch": "....", "median_marker": "D"}}   # hatched: not the runs' filled/open
     group_box("fails_parts", arms, lambda n, a: -Fa[n]["coup" if a == "c" else "prop"][2],
               r"$\mathrm{med}\,(\ln F_P-\ln F_g)$,  $\mathrm{med}\,(\ln F_R-\ln F_P)$",
               xscale="symlog", xlinthresh=1.0, xlim=[-30, 30], xticks=[-10, -1, 0, 1, 10],
@@ -249,8 +250,7 @@ def parts():
 def spread():
     """figs/fails_spread: per process, (q84 - q16)/2 of T_g and T_R over its 5000 events (data/fg_levels.json)"""
     _, _, L = load()
-    arms = {a: dict(v, label=v["label"].replace("$", "$T=", 1)) for a, v in ARMS.items()}   # the target, not the run
-    st = group_box("fails_spread", arms, lambda n, a: (L[n]["T_" + a][3] - L[n]["T_" + a][1]) / 2,
+    st = group_box("fails_spread", ARMS, lambda n, a: (L[n]["T_" + a][3] - L[n]["T_" + a][1]) / 2,
                    r"$(q_{84}(T)-q_{16}(T))/2$", mark_n=2)   # linear: a one-diagram process has T_g constant (spread 0)
     for gi, t in enumerate(GROUPS):
         g, r = np.array(st[(gi, "g")]), np.array(st[(gi, "R")])

@@ -488,17 +488,20 @@ def box(ps, spec, recs):
         data = [[d["y"] for d in recs if d["arm"] == arm and d["group"] == g] for g in range(len(G))]
         pos = [g - 0.4 + w * (j + 0.5) for g in range(len(G))]   # group g at y = g, inverted below: first on top
         keep = [i for i, v in enumerate(data) if v]
-        fc = "none" if a.get("open") else c
+        fc = "none" if a.get("open") or a.get("hatch") else c   # "hatch": unfilled, hatched (not one of two runs' filled/open)
         ax.boxplot([data[i] for i in keep], positions=[pos[i] for i in keep], widths=0.8 * w, vert=False,
                    whis=(0, 100), patch_artist=True, manage_ticks=False,
-                   boxprops={"facecolor": fc, "edgecolor": c, "alpha": 1},
+                   boxprops={"facecolor": fc, "edgecolor": c, "alpha": 1, **({"hatch": a["hatch"]} if a.get("hatch") else {})},
                    medianprops={"color": "white" if fc != "none" else c, "lw": 1.5},
                    whiskerprops={"color": c}, capprops={"color": c}, flierprops={"marker": ""})
+        if a.get("median_marker"):   # the median as a marker too: a median on the box edge (q25 = median) shows no line
+            ax.plot([np.median(data[i]) for i in keep], [pos[i] for i in keep], ls="None", marker=a["median_marker"],
+                    ms=5, color=c, mfc="white", zorder=5)
         for i in keep:   # "mark_n": a group of at most mark_n values also shows each value, its box too narrow to see
             if len(data[i]) <= spec.get("mark_n", 0):
                 ax.plot(data[i], [pos[i]] * len(data[i]), ls="None", marker="o", ms=4, color=c,
                         mfc="none" if a.get("open") else c)
-        ax.fill([], [], facecolor=fc, edgecolor=c, label=a.get("label"))[0]._ps_background = True   # legend key of
+        ax.fill([], [], facecolor=fc, edgecolor=c, hatch=a.get("hatch"), label=a.get("label"))[0]._ps_background = True   # legend key of
         # the arm's boxes, holding no data (the collision test skips it)
     ax.set_yticks(range(len(G)))
     ax.set_yticklabels(G)
@@ -623,7 +626,9 @@ KINDS["rows"] = rows
 
 def diag(ps, spec, recs):
     P = spec["panels"]
-    fig, axs = ps.figure(ncols=2, nrows=-(-len(P) // 2))
+    nc = spec.get("ncols", 2)   # one row (ncols = the panel count) leaves no empty cell for an odd count
+    fig, axs = ps.figure(ncols=nc, nrows=-(-len(P) // nc))
+    fig._ps_scaled = nc > 2   # a row wider than the page is shown scaled down, as kind "panels" does
     axs = np.atleast_1d(axs).ravel()
     spare = axs[len(P)] if spec.get("legend_spare") and len(axs) > len(P) else None   # an odd count's free cell: the legend alone
     for ax in axs[len(P) + (spare is not None):]:
