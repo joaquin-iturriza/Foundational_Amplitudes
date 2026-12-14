@@ -18416,6 +18416,18 @@ entries:
     deferred:
       why: the restore's state; its per-check write-up goes to Joaquin when merged
       at: '2026-12-14T10:40:02+00:00'
+  - at: '2026-12-14T11:35:04+00:00'
+    text: '2026-12-14 step 42 (D936), branch ar42 70d3329c3..302a70899, tests/test_check_harms.py with recorded misfires in
+      tests/fixtures/check_misfires/: each check''s original harm replayed before and after its proposed change. Applied (harm
+      still refused): git_verify mentions as data in searches/for lists/site/git reads/script args, writes into .git read
+      as facts (21 bypasses refused, 2 of them let through by trunk; 8 of 10 recorded misfires pass, 2 python -c stay refused);
+      piped --check/--help submits pass (155 real piped submits stay refused, 108 recorded check/help misfires pass); STALLED
+      gate owner mode only (catalog_coverage world refused in both modes); idle_pass per entry in ~/.local/bin/site (backup
+      site.bak-20261214-idleentry; warm_start replay now fires with another entry''s job live). Dropped (harm got through):
+      reviewer 30-min quiet release (12 recorded refusals were holders on a fix-first verdict 69-156 min quiet), sync shipping
+      committed HEAD (6 recorded refusals were the caller''s own uncommitted code), repeat-ask both-ways for unequal lengths
+      (padded re-ask passes), context_guard REFUSED read (92e96e14c made unmapped messages hold every compaction up to 1.3x).
+      Suites under detach ar42_suites; repo-reviewer a64aac10651ba691a sent the branch.'
   handoff:
     state: 'Every check weakened on 2026-12-13/14 is back to its pre-13 code on trunk at merge 7c9ddf33c (repo-reviewer a64aac10651ba691a
       PASS, watermark 7c9ddf33c): review_guard, submit_guard, git_verify_guard, md_guard, design_guard, context_guard, review_backlog.sh
