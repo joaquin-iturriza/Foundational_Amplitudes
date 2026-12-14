@@ -106490,6 +106490,7 @@ entries:
   ask_prior: D828 "Yes, that's perfect, move on with that then"; finding 2026-12-14 (m24 figures)
   blocks: the catalogue retraining and the transfer study on the new target
   blocks_steps: *id006
+  checked_until: '2026-12-14T17:37:06+00:00'
 - id: fg_preproc
   title: 'Suprio''s F_g target preprocessing: why some held-out processes (d d~ -> ZZZ) do poorly'
   question: Suprio's F_g divides |M|^2 by a sum over unitary-gauge tree diagrams of couplings^2 x propagator denominators
