@@ -102981,8 +102981,8 @@ entries:
   - D946
   next:
     9: 'Transfer study on the new target (D828): one-loop 2->2 pretraining then u u~ -> d d~ g fine-tune against scratch at
-      each D_train, target V/B - U in place of D828''s (V/B)/K, once Joaquin says so and loop_transfer_uudd''s optimisation
-      (D820) gives the HPs'
+      each D_train, target V/B - U in place of D828''s (V/B)/K (released by D946, Joaquin 2026-12-14T17:53: "4. the preprocessing
+      is V/B-U now, not V/B"), with the HPs from loop_transfer_uudd''s optimisation (D820)'
     10: 'Catalog extension (D828) on the target that worked: T = V/B - U (U = double logs; Coulomb + Sudakov with heavy finals;
       soft x0 0.7, forward) on the catalog''s one-loop pools where U is non-zero, against plain V/B at the catalog''s HPs,
       read on med|ln(V_pred/V_true)| per process and region; designed once Joaquin says the catalog goes ahead on V/B - U
@@ -106499,10 +106499,6 @@ entries:
       - 'three PARITY_OK: the memmap V/B path stands and step 10''s design rev 2 is recorded and reviewed'
       - 'a PARITY_FAIL again: the next difference is traced and fixed, the parity rerun'
   step_waits:
-    '9': FA-jeanzay-d0705b06 FA-jeanzay-6f8597da FA-jeanzay-dd209c11 FA-jeanzay-96fafb98 FA-jeanzay-b512de25 FA-jeanzay-0dcbfedd
-      FA-jeanzay-21ccd1b4 FA-jeanzay-5321189d FA-jeanzay-9ef94d44 FA-jeanzay-c7377366 FA-jeanzay-091c812a FA-jeanzay-7a916265
-      FA-jeanzay-1ab80a2f FA-jeanzay-c50139da FA-jeanzay-2dce95c8 FA-jeanzay-d47bf4c9 FA-jeanzay-b94a5956 FA-jeanzay-0f2bca83
-      FA-jeanzay-dbbec4e4 FA-jeanzay-376b95a8 FA-jeanzay-b31c236c FA-jeanzay-541ef60c FA-jeanzay-0269e4ff FA-jeanzay-d8b07c19
     '10': FA-ccin2p3-aafb1cb2
     '15': '2026-12-15T00:30 the repo-reviewer lock (held by aca4ac06335a3d133) is free: review branches loopr_mmap_vb2 (fb1f01115)
       and loopr_catread (a9e733147, passed), merge, rerun m10_parity.sh'
