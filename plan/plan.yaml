@@ -98610,7 +98610,7 @@ entries:
     2: Write the agreed defaults into docs/results.tex from the nine figures already sent and Joaquin's decisions (D685, D686,
       D687, D904, D426, D700), with % src and % claim lines; notes-editor; then plan done
   done_when: null
-  notes_ref: null
+  notes_ref: sec:hpdefaults
   match: '*'
   evidence:
     runs: []
