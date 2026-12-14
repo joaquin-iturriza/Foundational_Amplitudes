@@ -99362,7 +99362,8 @@ entries:
     '8': 2026-12-15 the revised stage-B design with its four FIX points done (B3 per-probe candidate factor, sidecar wall
       times and MadEvent sizing, disk, B2/B3 mimicB readout with a dry run)
     '9': 2026-12-15 its design, next after the 4b hand-back (targets v4_gg_httx, v4_ddx_httx and the multi-H picks of data/storyline4b.json)
-    '10': a60f2a9bdea9e0b8f
+    '10': 2026-12-15 the next owner revises the design per the FIX of a60f2a9bdea9e0b8f (finding 2026-12-14) and plan-asks
+      the 3-vs-8 trial question
   targets:
   - batch: smoke
     wall_h: 1.0
@@ -100518,7 +100519,7 @@ entries:
     '3': '2026-12-09T12:21:15+00:00'
     '2': '2026-12-14T17:08:00+00:00'
     '9': '2026-12-14T15:00:18+00:00'
-    '10': '2026-12-14T17:04:15+00:00'
+    '10': '2026-12-14T17:08:07+00:00'
   links:
   - decision: D716
     clause: 'extrap_explain: the 3 W-plus-b probes wait for the relabel'
