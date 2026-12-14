@@ -41726,6 +41726,11 @@ entries:
       (older transfer-study task, other figures).'
     blocks: nothing
     blocks_steps: []
+    answered_at: '2026-12-14T22:00:44+00:00'
+    decision: D726
+    withdrawn_at: '2026-12-14T22:00:44+00:00'
+    withdrawn_why: 'Joaquin 2026-12-02T01:38: "Dont care about the rest now" (D726: the GPU reruns of the data-saving, pp-coverage
+      and target-panel figures and the KIT hard-region figure''s placement not pursued now)'
   - ask: 'Scope: the new KIT hard-region figure plots the per-bin error, not the draft''s per-bin median log|M|^2 against
       truth: beside the original, in place of it, or not at all?'
     at: '2026-12-02T01:37:38+00:00'
