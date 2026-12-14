@@ -825,6 +825,18 @@ def _rc(argv, inp, env):
     return subprocess.run(argv, input=J(inp), capture_output=True, text=True, env=env, cwd=ROOT).returncode
 
 
+def submit_guard_submits(c, _sg=[]):
+    """Whether the command holds a `site submit` that submits (neither --check nor --help), as submit_guard reads it."""
+    if not _sg:
+        _sg.append(_load_hook("submit_guard.py"))
+    sg = _sg[0]
+    try:
+        segs = sg.cmdparse.commands(c)
+    except Exception:
+        segs = None
+    return any(True for _ in sg.submissions(c, segs))
+
+
 def submit_replay():
     """B2: every submission-like command of the night's transcripts through the four old guards and through
     submit_guard: the same verdict per check and overall (the budget is new and reported apart)."""
@@ -833,7 +845,7 @@ def submit_replay():
            "design": [sys.executable, os.path.join(HOOKS, "design_guard.py")],
            "hpo": ["bash", os.path.join(HOOKS, "hpo_guard.sh")],
            "plot": ["bash", os.path.join(HOOKS, "plot_guard.sh")]}
-    diff, refused, budget_refused = [], 0, []
+    diff, refused, budget_refused, checks, piped = [], 0, [], [], []
     for c in cmds:
         inp = {"tool_name": "Bash", "tool_input": {"command": c}, "cwd": ROOT}
         verdicts = {}
@@ -841,11 +853,17 @@ def submit_replay():
             d = tempfile.mkdtemp(prefix="sub_")
             o = _rc(argv, inp, _guard_env(d))
             d = tempfile.mkdtemp(prefix="sub_")
-            n = _rc([sys.executable, os.path.join(HOOKS, "submit_guard.py")], inp,
-                    dict(_guard_env(d), SUBMIT_ONLY=name))
+            p = subprocess.run([sys.executable, os.path.join(HOOKS, "submit_guard.py")], input=J(inp),
+                               capture_output=True, text=True, env=dict(_guard_env(d), SUBMIT_ONLY=name), cwd=ROOT)
+            n = p.returncode
             verdicts[name] = (o, n)
             if (o == 2) != (n == 2) and name != "hpo":     # hpo is a note now (never 2), checked in submit_budget
-                diff.append((name, o, n, c[:160]))
+                if name == "design" and n != 2 and not submit_guard_submits(c):
+                    checks.append(c[:120])                 # bfede87bb: --check submits nothing, no design demanded
+                elif name == "placement" and "hides the submission's exit status" in p.stderr:
+                    piped.append(c[:120])                  # dcbcb1650: a piped submit masks a refusal's exit status
+                else:
+                    diff.append((name, o, n, c[:160]))
         refused += any(o == 2 for o, _ in verdicts.values())
         d = tempfile.mkdtemp(prefix="sub_")
         if _rc([sys.executable, os.path.join(HOOKS, "submit_guard.py")], inp,
@@ -854,6 +872,10 @@ def submit_replay():
     scenario("B2: the night's %d submission commands: submit_guard's verdict equals the old guard's for each of "
              "placement, design, hpo and plot (%d refused by the old guards)" % (len(cmds), refused),
              len(cmds) >= 20 and not diff, diff[:5])
+    scenario("B2: %d commands whose every submit is --check or --help pass design (the old guard refused them)"
+             % len(checks), len(checks) == 4, checks)
+    scenario("B2: %d piped real submissions without pipefail refused by placement (new since dcbcb1650; --check "
+             "and --help pipes pass)" % len(piped), len(piped) == 6 and not any("--help" in x for x in piped), piped)
     scenario("B2: the budget on the night's commands: %d refused (they are CPU workers or carry --est-gpu-hours)"
              % len(budget_refused), not budget_refused, budget_refused[:3])
 
