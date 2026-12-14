@@ -6,6 +6,11 @@ explain why?"): where the catalog_v4 F_g / F_R pair's F_g arm loses, and the tar
     python analysis/fg_preproc/fails.py spread     figs/fails_spread: per group, each process's (q84-q16)/2 of T_R and T_g
     python analysis/fg_preproc/fails.py events     figs/fails_events: per-event predicted against true ln|M|^2 on
                                                    F_g's losing probes and two where it wins (data/per_event.json)
+    python analysis/fg_preproc/fails.py diagrams   CPU job on CC (call again once it has ended): per process of the
+                                                   training and held-out recipes, its F_g diagrams' coupling products
+                                                   c_d = ln prod_v |g_v|^2 (alpha_s 0.118, dimensionful couplings at
+                                                   s_hat = 1 TeV^2) -> data/fg_diagrams.json: n_diag, has_gluon, max c,
+                                                   ln mean_d e^c (the gluon branch's), ln sum_d e^c (the gluon-free one)
     python analysis/fg_preproc/fails.py selftest
 
 Delta = ln(|M|^2_pred/|M|^2_true) per event; per probe the read's 2000 events (pair_read.py fetch, data/pair_fgpre_v4b.json:
@@ -142,6 +147,56 @@ def events():
           "xlabel": r"$\ln|\mathcal{M}|^2_{\rm true}$", "ylabel": r"$\ln|\mathcal{M}|^2_{\rm pred}$"})
 
 
+DIAG = r'''
+import json, math, os, sys, logging
+import numpy as np
+from omegaconf import OmegaConf, open_dict
+from scipy.special import logsumexp
+logging.disable(logging.WARNING)
+import experiment as X
+sys.path.insert(0, "tools")
+import target_fg
+cfg0, sets = OmegaConf.load(sys.argv[1]), json.loads(sys.argv[2])
+lgs2, lshat = math.log(4 * math.pi * 0.118), math.log(1000.0 ** 2)
+out = {}
+for tag, recipe in sets:
+    cfg = cfg0.copy()
+    with open_dict(cfg):
+        cfg.data.processes_file = os.path.abspath(recipe)
+        cfg.data.source = "recipes"
+    e = X.AmplitudeExperiment(cfg)
+    X.resolve_target_keys(e.cfg)
+    X.resolve_model_block(e.cfg)
+    e._resolve_recipe_config()
+    for name in e.cfg.data.dataset:
+        if name in out:
+            out[name]["sets"].append(tag)
+            continue
+        r = {"sets": [tag]}
+        try:
+            pdgs, path = e._fg_legs_path(name)
+            proc = target_fg.load_process(name, registry_pdgs=tuple(pdgs), path=path, card=target_fg.run_card(e, name))
+            c = np.array([dg["lc2"] + dg["ngs"] * lgs2 - dg["ndim"] * lshat for dg in proc["diagrams"]])
+            r.update({"n_diag": int(len(c)), "has_gluon": bool(proc["has_gluon"]), "max_c": float(c.max()),
+                      "ln_mean": float(logsumexp(c) - math.log(len(c))), "ln_sum": float(logsumexp(c)),
+                      "n_lead": int((c >= c.max() - 1).sum())})
+        except Exception as err:
+            r["error"] = f"{type(err).__name__}: {str(err)[:200]}"
+        out[name] = r
+print("FGDIAG " + json.dumps(out))
+'''
+
+
+def diagrams():
+    sys.path[:0] = [ROOT, HERE]
+    from fg_levels import HELD, SMOKE, TRAIN
+    from analysis.common.readers import site_python
+    sets = [["train", TRAIN]] + [[k, v] for k, v in HELD.items()]
+    res = site_python(DIAG, [SMOKE, "'" + json.dumps(sets) + "'"], "FGDIAG", job=True, timeout=600, job_timeout=3600)
+    json.dump({"config": SMOKE, "processes": res}, open(os.path.join(DATA, "fg_diagrams.json"), "w"), indent=0)
+    print(len(res), "processes,", sum("error" in v for v in res.values()), "errors")
+
+
 def selftest():
     assert group({"group": "held_in"}, [21, 2, 2, 21]) == 1 and group({"group": "held_out"}, [1, -1, 23]) == 0
     assert group({"group": "held_none"}, [21]) == 2 and group({"group": "train_other"}, [21, 21]) == 5
@@ -150,4 +205,4 @@ def selftest():
 
 
 if __name__ == "__main__":
-    {"offsets": offsets, "spread": spread, "events": events, "selftest": selftest}[sys.argv[1]]()
+    {"offsets": offsets, "spread": spread, "events": events, "diagrams": diagrams, "selftest": selftest}[sys.argv[1]]()
