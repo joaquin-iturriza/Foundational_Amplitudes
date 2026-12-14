@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""extrap_explain step 2, storyline 4b (Joaquin's meeting notes 2026-11-27, backups/meeting_2026-11-27/
+joaquin_meeting_notes.txt:28, "extrapolation for the same setups, including kinematic distributions, for instance
+ttbar H and multi-H"; D632). Design 2026-12-14 (`python3 tools/plan.py show extrap_explain`).
+
+Arms: qn_embedding's six encodings at the large-width catalog_v4 cell (analysis/qn_embedding/ablation_read.py RUNS,
+seed 42), read zero shot by catcase_read (test split, 1e4 events per probe). Probes: the probes of ablation_read's
+zero-shot groups whose final state holds a t t~ pair and one H (t t~ H family) or two or more H (multi-H family).
+Measure (D636): per probe m = median |ln(|M|^2_pred/|M|^2_true)|; per family and comparison D = median over probes of
+log10(m_a/m_b) with its paired bootstrap 95% (ablation_read.compare) at the family's band (the largest measured
+seed-pair spread of its probes' groups); per region the same on each probe's own sqrt(s_hat) thirds (lowest third:
+the threshold). Distributions for g g -> t t~ H, d d~ -> t t~ H and 3 multi-H probes (ablation_read.pick_probes):
+Delta histogram, |M|^2-weighted sqrt(s_hat) and heavy-system mass (m_tt, or m of all H).
+
+    python analysis/extrap_explain/storyline4b.py read [--ablation PATH] [--as ARM=RUN ...] [--out NAME]
+        probe lists from qn_embedding's groups (default analysis/qn_embedding/out/ablation_selfcheck.json); per-probe m,
+        regions and histograms from each arm's read folder in a CC CPU job (the first call submits, the same call again reads it)
+        -> data/<NAME>.json, figs/<NAME>_*
+    python analysis/extrap_explain/storyline4b.py draw [--out NAME]
+    python analysis/extrap_explain/storyline4b.py selftest
+"""
+import argparse, glob, json, os, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path[:0] = [ROOT, os.path.join(ROOT, "analysis", "qn_embedding"), os.path.join(ROOT, "analysis", "catalog_case")]
+import ablation_read as A  # noqa: E402
+
+FAMILIES = {"tth": r"$t\bar tH+X$", "multih": r"$HH+X$"}
+THIRDS = [r"$\sqrt{\hat s}<q_{1/3}$", r"$q_{1/3}<\sqrt{\hat s}<q_{2/3}$", r"$\sqrt{\hat s}>q_{2/3}$"]
+NAMED = ["v4_gg_httx", "v4_ddx_httx"]   # the notes' threshold example (l.64): g g against q q~ -> t t~ H
+SIDES = (A.QN_SIDE, A.PID_SIDE)
+
+
+def family(name):
+    """'tth', 'multih' or None from a catalog name <cat>_<initial>_<final>: only the Higgs token holds an 'h'."""
+    fs = name.split("_", 2)[-1]
+    nh = fs.count("h")
+    return "multih" if nh >= 2 else "tth" if nh == 1 and "ttx" in fs else None
+
+
+def family_of_pdg(finals):
+    nh = int((finals == 25).sum())
+    return "multih" if nh >= 2 else "tth" if nh == 1 and 6 in finals and -6 in finals else None
+
+
+def family_probes(pp):
+    """ablation_read per_probe {group: {arm: {probe: [m, mse]}}} -> ({family: {arm: {probe: [m, mse]}}},
+    {probe: group}); the training split is not held out and is skipped."""
+    fam, grp = {f: {} for f in FAMILIES}, {}
+    for k, g in pp.items():
+        if k.startswith("train"):
+            continue
+        for a, v in g.items():
+            for p, x in v.items():
+                f = family(p)
+                if f:
+                    fam[f].setdefault(a, {})[p] = x
+                    grp[p] = k
+    return fam, grp
+
+
+def pick_by_m(m):
+    """the probes at the 16/50/84% quantiles of the QN control's m {probe: [m, mse]}: easy, typical, hard"""
+    o = sorted(m, key=lambda p: m[p][0])
+    return list(dict.fromkeys(o[min(int(q * len(o)), len(o) - 1)] for q in (0.16, 0.5, 0.84)))
+
+
+def analyse_family(g, w, rng):   # dup-ok: ablation_read.analyse takes its band per group key and applies its own decisions; a family has its own band
+    """Per comparison D, its 95% and verdict (ablation_read.compare), best of each side against the other."""
+    r = {"band": w, "n": {a: len(v) for a, v in g.items()},
+         "median_m": {a: float(np.median([m for m, _ in v.values()])) for a, v in g.items() if v}}
+    for a, b in A.COMPARE:
+        if a in g and b in g:
+            r[f"{a}/{b}"] = A.compare(g, a, b, w, rng)
+            r[f"{a}/{b}_mse"] = A.compare(g, a, b, w, rng, col=1)   # beside only (D614)
+    if all(any(a in g for a in s) for s in SIDES):
+        common = sorted(set.intersection(*(set(g[a]) for s in SIDES for a in s if a in g)))
+        best = [min((a for a in s if a in g), key=lambda a: np.median([np.log10(g[a][p][0]) for p in common]))
+                for s in SIDES]
+        r["best"] = {"qn": best[0], "pid": best[1]}
+        r["pid_best/qn_best"] = A.compare(g, best[1], best[0], w, rng)
+    return r
+
+
+def analyse(fam, grp, thirds=None, rng=None):
+    rng = rng or np.random.default_rng(42)
+    B = A.bands()
+    res = {}
+    for f, g in fam.items():
+        if not g:
+            continue
+        w = max(B[grp[p]] for v in g.values() for p in v)   # design 2026-12-14, seeds field
+        res[f] = analyse_family(g, w, rng)
+        for j in range(3 if thirds else 0):   # descriptive: no measured spread of a third's error, so no verdict
+            res[f][f"third{j}"] = {"median_m": {a: float(np.median([thirds[p][a][j][0] for p in v if p in thirds]))
+                                                for a, v in g.items()}}
+    return res
+
+
+# ---------------------------------------------------------------- site side
+def remote(runs_json, probes_json):
+    """On CC: per probe and arm [m, mse] in each sqrt(s_hat) third, the drawn probes' histograms; prints S4B <json>."""
+    import siteconf
+    from catcase_dist import probe_hists
+    from analysis.common.readers import split_pool
+    runs, want = json.loads(runs_json), json.loads(probes_json)
+    dirs = {a: os.path.join(siteconf.SCRATCH, "zz_catcase_read_runs_" + r) for a, r in runs.items()}
+    whole, thirds, hists, edges = {}, {}, [], {}
+    for p in want["all"]:
+        ev = {}
+        for a, d in dirs.items():
+            f = [x for x in glob.glob(os.path.join(d, "**", p + ".npz"), recursive=True) if ".prev_" not in x]
+            assert len(f) == 1, f"{p}: {len(f)} reads in {d}"
+            with np.load(f[0]) as z:
+                ev[a] = (z["t"].astype(float), z["q"].astype(float), str(z["pool"]), np.asarray(z["pool_row"]))
+        a0 = next(iter(ev))
+        pool, prow = ev[a0][2], ev[a0][3]
+        assert pool and len(prow) == len(ev[a0][0]), f"{p}: the read records no pool rows"
+        assert all(e[2] == pool and np.array_equal(e[3], prow) for e in ev.values()), f"{p}: arms scored other rows"
+        src = np.load(pool, mmap_mode="r")
+        rows = np.asarray(src[np.sort(prow)])[np.argsort(np.argsort(prow))]
+        mom, pdg, amp = split_pool(rows, (rows.shape[1] - 1) // 5)
+        fin = pdg[0, 2:]
+        assert family_of_pdg(fin) == family(p), f"{p}: name says {family(p)}, PDG ids {fin.tolist()}"
+        P = mom[:, 0] + mom[:, 1]
+        shat = np.sqrt(np.maximum(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1), 0))
+        q13 = np.quantile(shat, [1 / 3, 2 / 3])
+        j = np.digitize(shat, q13)
+        edges[p] = q13.tolist()
+        whole[p] = {a: [float(np.median(np.abs(q - t))), float(np.mean((q - t) ** 2))] for a, (t, q, _, _) in ev.items()}
+        thirds[p] = {a: [[float(np.median(np.abs((q - t)[j == k]))), float(np.mean(((q - t)[j == k]) ** 2))]
+                         for k in range(3)] for a, (t, q, _, _) in ev.items()}
+        if p in want["draw"]:
+            rec = probe_hists(p, dirs, list(dirs))   # Delta, log10|M|^2, sqrt(s_hat); asserts the rows match
+            sel = 2 + np.flatnonzero(np.isin(fin, (6, -6)) if family(p) == "tth" else fin == 25)
+            S = mom[:, sel].sum(1)
+            msys = np.sqrt(np.maximum(S[:, 0] ** 2 - (S[:, 1:] ** 2).sum(1), 0))
+            e = np.linspace(msys.min(), msys.max(), 41)
+            w = np.abs(amp)
+            rec["msys"] = [{"arm": a, "edges": e.tolist(), "truth": np.histogram(msys, e, weights=w)[0].tolist(),
+                            "pred": np.histogram(msys, e, weights=w * np.exp(q - t))[0].tolist()}
+                           for a, (t, q, _, _) in ev.items()]
+            rec["family"] = family(p)
+            hists.append(rec)
+    print("S4B " + json.dumps({"runs": runs, "whole": whole, "thirds": thirds, "third_edges": edges, "hists": hists}))
+
+
+# ---------------------------------------------------------------- local side
+def draw(o, name):
+    from tools.plot import draw as pdraw
+    from interp_read import YL
+    from catcase_dist import tex
+    figs = os.path.join(HERE, "figs")
+    os.makedirs(figs, exist_ok=True)
+    fam = o["families"]
+    arms = [a for a in A.ARMS if all(a in fam[f] for f in fam)]
+    st = {a: A.ARMS[a] for a in arms}
+    common = {f: sorted(set.intersection(*(set(fam[f][a]) for a in arms))) for f in fam}
+    order = sorted(fam, key=lambda f: np.median([fam[f]["qn"][p][0] for p in common[f]]))   # best to worst
+    recs = [{"arm": a, "group": i, "y": fam[f][a][p][0]} for i, f in enumerate(order) for a in arms for p in common[f]]
+    pdraw({"kind": "box", "out": f"{figs}/{name}_box", "records": recs, "arms": st, "groups": [FAMILIES[f] for f in order],
+           "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.9, "legend_pt": "min"})
+    th, groups, recs = o["thirds"], [], []
+    for f in order:
+        for j, lab in enumerate(THIRDS):
+            groups.append(f"{FAMILIES[f]}, {lab}")
+            recs += [{"arm": a, "group": len(groups) - 1, "y": th[p][a][j][0]} for a in arms for p in common[f] if p in th]
+    pdraw({"kind": "box", "out": f"{figs}/{name}_thirds", "records": recs, "arms": st, "groups": groups,
+           "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.6, "legend_pt": "min"})
+    for r in o["hists"]:
+        base = f"{figs}/{name}_%s_{r['probe']}"
+        pdraw({"kind": "delta", "out": base % "delta", "records": r["delta"], "arms": st, "process": tex(r["pdg"]),
+               "legend": "upper left"})
+        pdraw({"kind": "truepred", "out": base % "shat", "records": r["shat"], "arms": st,
+               "xlabel": r"$\sqrt{\hat s}$ [GeV]", "ylabel": r"$\sum|\mathcal{M}|^2$ per bin",
+               "ratio_label": "pred / true", "process": tex(r["pdg"])})
+        pdraw({"kind": "truepred", "out": base % "msys", "records": r["msys"], "arms": st,
+               "xlabel": r"$m_{t\bar t}$ [GeV]" if r["family"] == "tth" else r"$m_{HH}$ [GeV]",
+               "ylabel": r"$\sum|\mathcal{M}|^2$ per bin", "ratio_label": "pred / true", "process": tex(r["pdg"])})
+
+
+def report(res):
+    for f, r in res.items():
+        print(f"{f}: band {r['band']:.3f}, median m " + ", ".join(f"{a} {v:.3f}" for a, v in r["median_m"].items()))
+        for k in ("third0", "third1", "third2"):
+            if k in r:
+                print(f"  {k} median m " + ", ".join(f"{x} {v:.3f}" for x, v in r[k]["median_m"].items()))
+        for tag, part in [("all", r)]:
+            for c in [c for c in part if "/" in c and not c.endswith("_mse")]:
+                x = part[c]
+                if x.get("n"):
+                    print(f"  {tag:6s} {c:24s} n={x['n']:3d} D={x['D']:+.3f} [{x['ci95'][0]:+.3f},{x['ci95'][1]:+.3f}]"
+                          f": {x['verdict']}")
+    print("S4B_SUMMARY " + json.dumps({f: {"median_m": r["median_m"], "band": r["band"],
+                                           **{c: r[c].get("verdict") for c in r if "/" in c and not c.endswith("_mse")}}
+                                       for f, r in res.items()}))
+
+
+def selftest():
+    assert family("v4_gg_httx") == "tth" and family("dc_gg_ttxh") == "tth" and family("v4_gg_hhttx") == "multih"
+    assert family("dc_uux_zhh") == "multih" and family("v4_epem_hhvevex") == "multih"
+    assert family("v4_ug_dhtapvt") is None and family("v4_uux_ttx") is None and family("v4_dg_htamuvtx") is None
+    assert family_of_pdg(np.array([6, -6, 25])) == "tth" and family_of_pdg(np.array([23, 25, 25])) == "multih"
+    rng = np.random.default_rng(0)
+    base = {p: float(np.exp(rng.normal(-1, 0.5))) for p in
+            [f"v4_x{i}_httx" for i in range(12)] + [f"v4_x{i}_hhz" for i in range(12)]}
+    pp = {"H3": {}, "legs": {}, "train_pp": {"qn": {"v4_uu_httx": [1, 1]}}}
+    for a in A.ARMS:
+        for p, m in base.items():
+            f = 2.0 if (a == "species" and family(p) == "multih") else 1.0
+            pp["H3" if family(p) == "tth" else "legs"].setdefault(a, {})[p] = [m * f, m * m]
+    fam, grp = family_probes(pp)
+    assert "v4_uu_httx" not in fam["tth"]["qn"]   # the training split is not held out
+    th = {p: {a: [fam[family(p)][a][p]] * 3 for a in A.ARMS} for p in base}
+    res = analyse(fam, grp, th, rng)
+    assert res["tth"]["no_BL/qn"]["D"] == 0 and res["tth"]["no_BL/qn"]["verdict"] == "LEVEL"
+    assert res["multih"]["species/pid"]["verdict"] == "WORSE" and res["tth"]["species/pid"]["verdict"] == "LEVEL"
+    assert res["multih"]["third0"]["median_m"]["species"] > res["multih"]["third0"]["median_m"]["pid"]
+    assert pick_by_m({"a": [3, 0], "b": [1, 0], "c": [2, 0]}) == ["b", "c", "a"]
+    assert res["tth"]["band"] == A.bands()["H3"] and res["multih"]["band"] == A.bands()["legs"]
+    print("selftest ok")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["read", "draw", "selftest", "remote"])
+    ap.add_argument("--ablation", default=os.path.join(ROOT, "analysis/qn_embedding/out/ablation_selfcheck.json"),
+                    help="qn_embedding's read of the controls: the groups' probe lists (and the QN m that picks the drawn probes)")
+    ap.add_argument("--as", dest="alias", action="append", default=[], metavar="ARM=RUN")
+    ap.add_argument("--out", default="storyline4b")
+    ap.add_argument("--runs")
+    ap.add_argument("--probes")
+    a = ap.parse_args()
+    if a.cmd == "selftest":
+        return selftest()
+    if a.cmd == "remote":
+        return remote(a.runs, a.probes)
+    path = os.path.join(HERE, "data", a.out + ".json")
+    if a.cmd == "read":
+        from analysis.common.readers import site_python
+        ab = json.load(open(a.ablation))
+        fam0, grp = family_probes(ab["per_probe"])
+        runs = dict(A.RUNS, **dict(kv.split("=", 1) for kv in a.alias))
+        allp = sorted(p for f in fam0 for p in fam0[f]["qn"])
+        drawp = [p for p in NAMED if p in allp] + pick_by_m(fam0["multih"]["qn"])
+        src = ("import sys; sys.path.insert(0, 'analysis/extrap_explain'); import storyline4b as S; "
+               "S.remote(sys.argv[1], sys.argv[2])")
+        o = site_python(src, ["'" + json.dumps(runs) + "'", "'" + json.dumps({"all": allp, "draw": drawp}) + "'"],
+                        "S4B", timeout=600, job_timeout=3600)
+        fam = {f: {r: {p: o["whole"][p][r] for p in fam0[f]["qn"]} for r in runs} for f in fam0}
+        o.update(ablation=os.path.relpath(a.ablation, ROOT), families=fam, groups=grp, draw=drawp,
+                 result=analyse(fam, grp, o["thirds"]))
+        json.dump(o, open(path, "w"), indent=0)
+        print("->", path)
+    o = json.load(open(path))
+    report(o["result"])
+    draw(o, a.out)
+
+
+if __name__ == "__main__":
+    main()
