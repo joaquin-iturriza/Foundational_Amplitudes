@@ -92382,7 +92382,7 @@ entries:
     - FA-ccin2p3-991a3ef8
     - FA-ccin2p3-b1bbb159
     - FA-ccin2p3-c04814b5
-    commit: b615c79a7
+    commit: 52ac7ea43
     paths:
     - analysis/qn_embedding/ablation_read.py
     - analysis/qn_embedding/encoding_audit.py
@@ -92391,6 +92391,7 @@ entries:
     - analysis/qn_embedding/out/encoding_table.tsv
     - analysis/qn_embedding/out/pidqn_lnmed.json
     - analysis/qn_embedding/out/qn_entry_audit.png
+    - analysis/qn_embedding/out/qn_entry_pairs.png
     - analysis/qn_embedding/pidqn_lnmed.py
   dead_ends: []
   asks:
