@@ -16582,9 +16582,9 @@ entries:
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
   owner:
     agent: a2713db63127cdd87
-    state: working
+    state: stopped
     since: '2026-12-13T20:49:04+00:00'
-    state_at: '2026-12-14T00:11:36.700000+00:00'
+    state_at: '2026-12-14T00:21:46.426000+00:00'
     context: 177714
     context_at: '2026-12-14T00:25:27+00:00'
   designs:
@@ -87299,7 +87299,7 @@ entries:
     agent: a299f1cf4cd1d6179
     state: working
     since: '2026-12-13T15:53:30+00:00'
-    state_at: '2026-12-14T00:11:38.755000+00:00'
+    state_at: '2026-12-14T00:25:23.031000+00:00'
     context: 280227
     context_at: '2026-12-14T00:25:34+00:00'
   findings:
@@ -94648,9 +94648,9 @@ entries:
       - 'design FIX again: record the dead end with plan dead-end --next and design the next attempt'
   owner:
     agent: ac884a0ce49d28592
-    state: closing
+    state: stopped
     since: '2026-12-13T18:30:32+00:00'
-    state_at: '2026-12-14T00:13:01+00:00'
+    state_at: '2026-12-14T00:13:34.035000+00:00'
     context: 277879
     context_at: '2026-12-14T00:25:40+00:00'
   designs:
