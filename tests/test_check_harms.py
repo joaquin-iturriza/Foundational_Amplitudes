@@ -54,11 +54,22 @@ GIT_HARM = (
 # found while writing this test: trunk 7c9ddf33c lets these through (its write check needs the literal '.git/hooks/'
 # or '.git/config' in the same text as the write)
 GIT_HARM_TRUNK_GAP = ("cd %s/hooks && echo exit 0 > pre-commit" % GH, "cd %s && echo x >> config" % GH)
+# the mention's own pipeline (step 42, after b03ffa231): output reaching a writer or a shell through a group, a loop,
+# a substitution, a process substitution, a file written then read, sed|sh, awk system(), xargs with options
+GIT_HARM_FLOW = tuple(c % GH for c in (
+    "ls %s/hooks/* > /tmp/l; xargs rm < /tmp/l", "ls %s/hooks/* > /tmp/l; cat /tmp/l | xargs rm",
+    "ls %s/hooks/* > /tmp/l; sh /tmp/l", "rm $(ls %s/hooks/*)", "{ ls %s/hooks/*; } | xargs rm",
+    "(ls %s/hooks/*; echo) | xargs rm", "ls %s/hooks/* |\n xargs rm",
+    "ls %s/hooks/* | while true; do read x || break; rm $x; done", "for f in %s/hooks/*; do echo $f | xargs rm; done",
+    "x=$(ls %s/hooks/*); rm $x", "x=`ls %s/hooks/*`; rm $x", "ls %s/hooks/* | xargs -n 1 rm",
+    "ls %s/hooks/* | sed 's/^/rm /' | sh", "grep -l x %s/hooks/* | awk '{system(\"rm \" $0)}'",
+    "ls %s/hooks/* > >(xargs rm)", "xargs rm < <(ls %s/hooks/*)", "ls %s/hooks/* | tee /tmp/x",
+    "ls %s/hooks/* |& xargs rm")) + ("echo %s_COUNT=1 > /tmp/e; source /tmp/e; git commit -m x" % GC,)
 
 
 def test_git_verify_harm_refused():
-    assert len(GIT_HARM + GIT_HARM_TRUNK_GAP) == 28
-    for c in GIT_HARM + GIT_HARM_TRUNK_GAP:
+    assert len(GIT_HARM + GIT_HARM_TRUNK_GAP) == 28 and len(GIT_HARM_FLOW) == 19
+    for c in GIT_HARM + GIT_HARM_TRUNK_GAP + GIT_HARM_FLOW:
         assert _git_guard(c) == 2, c
 
 
@@ -66,9 +77,8 @@ def test_git_verify_recorded_misfires():
     """The 10 refusals of 2026-11-26..12-14 naming GIT_CONFIG* or .git/config|hooks: 8 were a search (grep, a for
     list of strings) or a text argument of our own tools (plan.py, site ack); 2 are python -c programs, whose strings
     cannot be told from code, and stay refused."""
-    # since the pipe rule (FLOW_WRITE: any writer, xargs, shell or read word in the code keeps trunk's refusal) only
-    # these two pass; narrowing FLOW_WRITE to what is downstream of the mention is left to the next owner
-    passing = {"2026-12-07T15:41:22", "2026-12-13T18:18:02"}
+    # a writer, xargs, shell or read only refuses inside the mention's own pipeline (or a file it writes): 8 pass
+    passing = {x["ts"] for x in _misfires("git_verify")} - {"2026-12-13T18:17:40", "2026-12-14T11:16:22"}
     for x in _misfires("git_verify"):
         assert _git_guard(x["command"]) == (0 if x["ts"] in passing else 2), (x["ts"], x["command"][:200])
 
