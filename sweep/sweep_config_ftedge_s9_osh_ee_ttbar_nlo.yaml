@@ -1,4 +1,4 @@
-# plan ft_edge step 9: sweep/sweep_config_ftedge_s8_scr_ee_ttbar_nlo.yaml (SP) with the off-shellness column statistics the fine-tune path used (N@S trial_9723's data_stats.json offshell_stats); nothing else differs
+# plan ft_edge step 9: sweep/sweep_config_ftedge_s8_scr_ee_ttbar_nlo.yaml (SP) with the off-shellness column statistics the fine-tune path used (N@S trial_9723's data_stats.json offshell_stats); nothing else differs (with the loop lines kept for the off-shellness columns, data.diagram_skip_loop_lines false, as the fine-tune path resolves it from the parent)
 # plan ft_edge step 8: sweep/sweep_config_ftedge_s6_scr_ee_ttbar_nlo.yaml with the target standardized by the fine-tune parent's pooled (mu, sigma) (data.target_stats_from, D746 keeps fine-tunes off own); nothing else differs
 # plan ft_edge step 6 (design 2026-12-14): the step-3 config with only sweep_name changed; fixed-HP arm runs go through it (submit_step2.py --picks s3)
 # plan ft_edge step 3 (D649): sweep/sweep_config_dsave_s2_scr_ee_ttbar_nlo_d7_t8500.yaml with training.batchsize searched (int_log [128, 3162]), the lr window's low edge 5x lower (sqrt(3162/128) ~ 5: the square-root lr-batch scaling, an assumption) and its own name; nothing else differs
@@ -30,6 +30,7 @@ fidelity_schedule:
   t_steps:
   - 8500
 fixed_params:
+  data.diagram_skip_loop_lines: 'false'
   data.offshell_stats: '[[1.2694594902396998,-0.646925083827699,0.0],[9.773382883560421,5.131674177870821,1.0]]'
   data.target_stats_from: ${PROJECT_DIR}/runs/data_saving/dsave_parent_treesin_r4
   data.source: recipes
