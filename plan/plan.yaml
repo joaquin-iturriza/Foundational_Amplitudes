@@ -96336,6 +96336,10 @@ entries:
       2''s read) at small D_train, median |ln ratio|, kinematic distributions, data saving against from-scratch; design (targets,
       D_train grid, fine-tune HPs per fa-canonical-setup, from-scratch reference, GPU-h) recorded and reviewed before any
       job'
+    10: 'redesign step 9 with more of step 2''s probes per family (19 + 19 in data/storyline4b.json families) so the resolution
+      counted by targets is below 0.23 / 0.527; extra targets at D <= 100 with fewer trials (results.tex l.17151: median trial
+      1.2-1.3x best, below the 1.44 band); parts (b), (c) on the 5 drawn targets; Jean Zay free disk and inodes read and the
+      ~58 GB in flight split by site; design review'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -96512,6 +96516,13 @@ entries:
       if:
       - 'a conditioning better after fine-tuning beyond the band: reported beside the zero-shot read as its argument'
       - 'level after fine-tuning: the conditioning does not matter for these families at small D, stated with the resolution'
+    10:
+      feeds: whether the zero-shot conditioning effects on t t~ H and multi-H hold after fine-tuning (notes l.56) and how
+        much data fine-tuning saves
+      if:
+      - 'a comparison not LEVEL: report which conditioning, which way, at which D, with the distributions'
+      - 'all LEVEL at the stated resolution: the zero-shot effects do not survive fine-tuning above that factor; report the
+        data saving and distributions'
   owner:
     agent: a27eb9ca0a5efb2f9
     state: working
