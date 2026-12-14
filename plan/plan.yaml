@@ -106723,6 +106723,9 @@ entries:
       to me what's happening still from what you sent, or why loop induced works so poorly
     said_at: 2026-12-14T16:54
     at: '2026-12-14T16:57:20+00:00'
+  - text: For the others, it's not clear to me what's happening still from what you sent, or why loop induced works so poorly
+    said_at: 2026-12-14T16:54
+    at: '2026-12-14T17:43:15+00:00'
   owner:
     agent: aba70c9e8ce7e92a0
     state: working
