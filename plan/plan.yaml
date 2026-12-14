@@ -108424,6 +108424,119 @@ entries:
       1269 (10000 test events); the 6 new configs differ from the passed ones only in sweep_name, processes_file, base_config
       and pretrained_path; prior work matches sec:catcase (searched dc_ddx_zzz, dc_sxsx_sxsxh, dc_ddx_uuxz, fine-tune with
       Daniel, danqn, fgft, catcase_floors, 13 TeV in docs/results.tex; D944/D695 in site decisions).'
+  - at: '2026-12-14T20:13:07+00:00'
+    question: 'Joaquin 2026-12-14: ''compare how they fine tune on a few representative cases, F_g vs F_R and daniel''s catalog
+      vs our catalog with quantum numbers, that''s the comparison that actually matters''; D944 ''1. (a)'': two separate comparisons.
+      (i) Do pretrainings on our catalogue with the F_g target and with the F_R target, identical otherwise (they differ only
+      in data.target_physics_fg), fine-tune differently on processes neither saw? (ii) Do pretrainings on Daniel''s catalogue
+      and on ours, both with the quantum-number embedding, identical otherwise, fine-tune differently on the same processes,
+      beyond the gap the two give on a process both trained, on each catalogue''s own pools? Comparison (i) and comparison
+      (ii) on our pools are the passed design of 2026-12-14T18:26, unchanged (14 searches). AMENDMENT: comparison (ii) also
+      on Daniel''s own 13 TeV pools, because the catalogue sign flips there (par:catcase_floors: C = +1.26 on our pools, -0.17
+      on his) and every (ii) case of the passed design sits on our pools (the reviewer''s flag). Cases on our pools (unchanged):
+      e+e- -> H nu_mu nu_mu~ Z (v4_epem_hvmvmxz, tree, colourless, 2->4), u u~ -> gamma d d~ g Z (v4_uux_addxgz, tree with
+      an external gluon, 2->5), g g -> Z H at one loop (v4_gg_zh_loop), floor u u~ -> d d~ Z (v4_uux_ddxz, passed, one of
+      the 37 whose diagram files'' Born coupling orders differ) and, added after the FIX of 2026-12-14, the median floor u
+      d~ -> d~ H u (v4_udx_dxhu, the one of the 125 both trained whose two zero-shot m, 0.806/0.0155, are closest to the group
+      medians 0.682/0.0144, interp_read.json per_probe DT). New cases on Daniel''s pools (pp 13 TeV MadEvent, recipes/catalog_daniel_heldout_nob.yaml
+      / catalog_daniel_train_nob.yaml entries verbatim), one per group of his held-out split (par:catcase_design: 25 new processes,
+      49 relabels) plus the floor, each the process whose two zero-shot m (Daniel''s, ours) are closest in log to its group''s
+      medians (interp_read.json per_probe): g g -> g t t~ (dc_gg_gttx, new process, 0.941/0.401 against medians 1.051/0.338;
+      the ZZZ processes are excluded by D947 ''for ZZZ we have absolutely no reason to run anything''), s~ s~ -> s~ s~ H (dc_sxsx_sxsxh,
+      relabel, 0.012/0.337 against 0.013/0.352), floor u d~ -> W+ nu_e nu_e~ (dc_udx_wpvevex, one of the 125 both trained,
+      0.0092/0.0363 against 0.0097/0.0379, per_probe DTD).'
+    prior: 'As the passed design of 2026-12-14T18:26: docs/results.tex sec:fg-pair ''Where T_g loses, and why'': zero-shot
+      only, m_g/m_R 0.441/1.568 (hvmvmxz), 5.325/0.599 (addxgz), 6.847/1.911 (gg_zh) (pair_fgpre_v4_summary.json). sec:catcase:
+      the four large-width pretrainings read zero-shot only (par:catcase_design); par:catcase_floors: on our pools of the
+      125 both trained Daniel''s qn parent is worse on 125/125 (C = +1.26), on his 13 TeV pools C = -0.17 (his better on 75/125);
+      par:catcase_types: on his pools his new processes C = 0.44, relabels C = -1.50. Zero-shot of these parents (interp_read.json
+      per_probe, Daniel''s vs ours): our-pool cases 4.36 vs 0.44, 1.69 vs 1.52, 4.22 vs 1.22; Daniel-pool cases dc_gg_gttx
+      0.941 vs 0.401, dc_sxsx_sxsxh 0.012 vs 0.337, floor dc_udx_wpvevex 0.0092 vs 0.0363; our-pool median floor v4_udx_dxhu
+      0.806 vs 0.0155. Design FIX 2026-12-14 (design-reviewer a7634a73f1397cd9c): the first Daniel-pool floor dc_ddx_uuxz
+      (0.0060/1.065, log10 -2.25) sat in the four-quark+Z tail, replaced by the median rule; ZZZ case dropped by D947. ft_edge:
+      fine-tune against scratch at D_train 3162, 8500 steps, searches over batch and lr_scale (ftedge_s7_ft_*), picks rerun
+      at seeds 42-44, band readout.band(3162) = 2.38, three-seed max/min 1.67-5.04 (step6_read.json); it never compares two
+      parents. extrap_explain step 9/10 (plan show extrap_explain): fine-tunes of six our-catalogue parents (no Daniel parent)
+      on held-out targets including dc_ddx_zhh and dc_uux_zhh at D 10/100/1000 over lr only: a different question (embedding
+      ablations), not the catalogue comparison. site decisions: D944, D922, D926, D746, D276, D613. Searched docs/results.tex,
+      plan show fg_preproc/ft_edge/catalog_case/extrap_explain, site decisions for fine-tune, F_g, catcase, Daniel, 13 TeV,
+      dc_gg_gttx, relabel, floor, lr_scale, parent: no fine-tune from Daniel''s catalogue or from an F_g parent exists.'
+    measure: 'Per cell (parent x case): a single-fidelity DyHPO fine-tune search, 8 trials (waves 3,3,2), searching training.batchsize
+      int_log [128, 3162] and fine_tune.lr_scale float_log [0.0666, 3.0] with training.lr fixed at 0.007817 for every parent
+      (ftedge_s7_ft_bbx_zz''s fixed lr and space), objective val_loss_no_reg (D613); its pick (lowest val_loss_no_reg) rerun
+      at seeds 42, 43, 44; each rerun scored on the case''s test split (10000 events; 5000 for gg_zh_loop): m = med|ln(|M|^2_pred/|M|^2_true)|
+      overall and per sqrt(s_hat) quintile, med Delta, delta histograms, MSE(ln|M|^2) beside it, true-against-predicted sqrt(s_hat)
+      and per-leg pT with ratio panel, read by analysis/fg_preproc/ft_read.py (committed before the first read; from the reruns''
+      preds_test.npz). Per comparison and case: G = gmean over seeds of m_A / gmean of m_B (A = F_R or Daniel''s, B = F_g
+      or ours). Cells: (i) {Fg, R} x 3 cases = 6 searches; (ii) on our pools {danqn, v4qn} x 5 cases (3 + two floors) = 10
+      searches; (ii) on Daniel''s pools {danqn, v4qn} x 3 cases = 6 searches; 22 searches x 8 = 176 trials + 22 picks x 3
+      seeds = 66 runs. Configs sweep/sweep_config_fgft_<parent>_<case>.yaml, recipes/fgft/<case>.yaml (analysis/fg_preproc/ft_configs.py;
+      the 14 passed configs byte-identical, git diff ff2145e0e 6a78dbf21 empty on them; the 8 new configs at 6a78dbf21). Pools:
+      Daniel-pool val/test exist and are audited on CC and Jean Zay; train pools: dc_udx_wpvevex and v4_udx_dxhu exist, audited,
+      with val/test, on CC and Jean Zay (ls 2026-12-14); dc_gg_gttx and dc_sxsx_sxsxh are generated (100000 events each, the
+      recipe entries verbatim, scripts/prebuild_recipes via a CC CPU job; MadEvent 111-285 core-s per 122400-event run, tools/lhe_rates.py
+      --prefix dc_), audited (tools/audit_pools.py, including the mixed-generation z check of train against val/test), and
+      copied to Jean Zay with site copy, audited there.'
+    check: '(i) zero-shot m of the F_g and F_R parents differ on the three cases 0.441 vs 1.568, 5.325 vs 0.599, 6.847 vs
+      1.911 (pair_fgpre_v4_summary.json); (ii) our pools: the two qn parents 4.36 vs 0.44, 1.69 vs 1.52, 4.22 vs 1.22 (interp_read.json),
+      floors 0.682 vs 0.0144 (par:catcase_floors); (ii) Daniel''s pools: dc_gg_gttx 0.941 vs 0.401, dc_sxsx_sxsxh 0.012 vs
+      0.337, floor dc_udx_wpvevex 0.0092 vs 0.0363; our-pool median floor v4_udx_dxhu 0.806 vs 0.0155 (interp_read.json per_probe
+      DTD/dan_new/interp): the measure moves with the parent by 1-2 decades zero-shot on both pool sets. Whether those gaps
+      survive 3162 fine-tune events is the question; the fine-tune spread at this D_train and step count is measured (ft_edge
+      step6_read.json, band 2.38).'
+    fixed: 'Within each comparison everything but the parent: the case recipe (one entry copied verbatim: our cases from recipes/catalog_case_probes/H2_nob.yaml,
+      H2p5_nob.yaml, H5_nob.yaml, recipes/catalog_v4_train.yaml with their sampling blocks; Daniel''s cases from recipes/catalog_daniel_heldout_nob.yaml
+      and catalog_daniel_train_nob.yaml, pp 13 TeV MadEvent, no sampling block), the train subsample 3162 drawn by seed from
+      one train pool per case shared by both parents, 8500 steps, the search space and budget, training.lr 0.007817. Settings
+      that differ from each parent''s sigma_stage config.yaml (read 2026-12-14 on CC, the same in all four parents): data.train_subsample
+      None -> 3162, data.eval_subsample 200 -> null, data.phase_space_on_pool False -> true, data.memmap True -> false, training.heterosc_select
+      nll -> mu_mse, warm_start_idx 0 -> null, training.lr 0.01 -> 0.007817, fine_tune.target_stats parent -> parent_shared
+      (D746), regularization_lambda 0.0 -> 1e-8, cosanneal_warmup_frac 0.0 -> 0.1, layer_decay 1.0 -> 0.9, batchsize 8192
+      -> searched, iterations 250 -> 8500, processes_file -> the case; kept: offshell_stats parent, muon_weight_decay 0.01,
+      eta_min 1e-8, ema false, evaluation.train_subsample 2000, seed 42, plot true (all as ftedge_s7_ft_bbx_zz). Inherited
+      and kept: width (pair: hidden_s_channels 16; large: 104), target (data.target_physics_fg True only in the F_g parent),
+      embedding, input preprocessing. Init: <parent>/sigma_stage/models/model_run0_best.pt (the sigma stage''s checkpoint;
+      on a copied run read from <run>/models by base_experiment._torch_load since 26fb7c562). The two comparisons differ in
+      width and steps, are separate (D944) and never mixed in one figure; comparison (ii) on our pools and on Daniel''s pools
+      are read separately, each against its own floor.'
+    control: '(i) the F_R parent fine-tuned in the same search on the same events is the control for the F_g parent; (ii)
+      our catalogue''s qn parent is the control for Daniel''s, and on each pool set its floor is the control for the catalogue
+      gap itself: on each pool set the median floor of the 125 both trained (our pools u d~ -> d~ H u, v4_udx_dxhu; Daniel''s
+      pools u d~ -> W+ nu_e nu_e~, dc_udx_wpvevex), with the convention-differing u u~ -> d d~ Z (v4_uux_ddxz, passed) read
+      beside on our pools, the same G measured where both catalogues trained the process. Same seeds, same test events, each
+      arm at its own search pick (best against best).'
+    seeds: Searches at seed 42; each pick rerun at 42, 43, 44 (ft_edge step 10); one pretraining per arm (D922).
+    outcome: 'Per case: G read against the band B = max(2.38, s), 2.38 = ft_edge readout.band(3162) (seed plus search band
+      of best-against-best fine-tune comparisons at D_train 3162), s = the larger 3-seed max/min of the two picks in that
+      cell pair. (i) yes, F_g fine-tunes better: G = m_R/m_g > B; F_R better: G < 1/B; else level. A zero-shot loss (addxgz,
+      gg_zh) gone after fine-tuning says F_g''s zero-shot loss is a level the fine-tune corrects; the zero-shot win on hvmvmxz
+      kept says the target helps past the starting level. (ii), per pool set with its own floor G_0 = m_dan/m_ours (our pools:
+      the median floor v4_udx_dxhu; Daniel''s pools: the median floor dc_udx_wpvevex; v4_uux_ddxz''s G read beside as the
+      convention-gap floor, never the bar): ours fine-tunes better on a case when G > B * G_0, Daniel''s better when G < G_0
+      / B, else level; G_0 itself beyond B (or below 1/B) says the catalogue gap on processes both trained survives fine-tuning,
+      reported as such. Read together: a catalogue whose fine-tuned lead holds on both pool sets beyond its floors is the
+      one the switch decision rests on; a lead only on its own pools says the comparison is set by the pools'' conventions,
+      not by what the catalogue teaches. A pick that blows up (validation rising or non-finite) in any seed is listed apart
+      with the step where it blew up, never dropped, and its cell read as unresolved. What it changes: F_g as a candidate
+      target for the paper''s fine-tune results (i); whether the catalogue switch is supported after fine-tuning (ii); every
+      result to Joaquin with its figures; a change of target or of the case set is his call. Cost (D926, stated not asked):
+      22 searches x 8 = 176 trials + 66 reruns; pair cells 66 runs x at most 8500 x 0.136 s = 0.32 h, large cells 176 runs
+      x at most 8500 x 0.528 s = 1.25 h: about 241 GPU-h upper bound (the passed 14 searches about 131, the 8 new about 110);
+      the generation 2 MadEvent train pools on CC CPU (minutes each). Launch: the 18 searches whose pools exist go out at
+      once (the 14 passed after their Jean Zay pool audit FA-jeanzay-0f705540, the 4 floor searches now); only the 4 searches
+      of dc_gg_gttx and dc_sxsx_sxsxh wait, on their generation and audit.'
+    sources: 'cases <- Joaquin 2026-12-14 ''a few representative cases'': our pools one per zero-shot group of step 2 (fails.py);
+      Daniel''s pools one per group of his held-out split (par:catcase_design), each case and the median floors by distance
+      to their group''s medians (interp_read.json per_probe), ZZZ excluded <- D947; floor cases and G_0 rule <- measured:
+      par:catcase_floors C = +1.26 (our pools) and -0.17 (Daniel''s), par:catcase_cause; band 2.38 <- measured spread: ft_edge
+      readout.band(3162); s <- measured spread: this design''s 3-seed reruns; D_train 3162, 8500 steps, search space, lr 0.007817,
+      8 trials, seeds 42-44 <- ft_edge steps 7 and 10 under D746, D685, D738; objective val_loss_no_reg and median |Delta|
+      <- D613, D614; parent_shared <- D746; one pretraining per arm <- D922; two comparisons <- D944; time limits <- measured
+      step times 0.136 s/step (FA-jeanzay-92bd0413) and 0.528 s/step (catcase_v4_qn_large_s42 out_0.log); cost about 241 GPU-h
+      at most <- D926 (stated, not asked)'
+    cells: 'comparison: (i) Fg,R; (ii) danqn,v4qn; case (i): v4_epem_hvmvmxz,v4_uux_addxgz,v4_gg_zh_loop; case (ii) our pools:
+      v4_epem_hvmvmxz,v4_uux_addxgz,v4_gg_zh_loop,v4_uux_ddxz,v4_udx_dxhu; case (ii) Daniel''s pools: dc_gg_gttx,dc_sxsx_sxsxh,dc_udx_wpvevex;
+      seeds: 42,43,44'
   targets:
   - batch: fgpre_prebuild_Fg
     wall_h: 2.3
