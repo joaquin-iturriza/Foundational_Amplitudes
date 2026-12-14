@@ -107072,6 +107072,10 @@ entries:
   - text: For the others, it's not clear to me what's happening still from what you sent, or why loop induced works so poorly
     said_at: 2026-12-14T16:54
     at: '2026-12-14T17:43:15+00:00'
+  - text: Something that has to be done is compare how they fine tune on a few representative cases, F_g vs F_R and daniel's
+      catalog vs our catalog with quantum numbers, that's the comparison that actually matters
+    said_at: 2026-12-14T17:34
+    at: '2026-12-14T18:35:56+00:00'
   owner:
     agent: aa12cf222743e6927
     state: closed
