@@ -107468,9 +107468,9 @@ entries:
     at: '2026-12-14T18:35:56+00:00'
   owner:
     agent: a69d86d61763c7a99
-    state: stopped
+    state: closed
     since: '2026-12-14T18:36:34+00:00'
-    state_at: '2026-12-14T20:25:26+00:00'
+    state_at: '2026-12-14T20:51:07+00:00'
     context: 250983
     context_at: '2026-12-14T20:20:42+00:00'
   setup:
