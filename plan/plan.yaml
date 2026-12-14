@@ -104966,20 +104966,19 @@ entries:
     '2': '2026-12-14T10:59:30+00:00'
     '4': '2026-12-14T10:42:36+00:00'
   handoff:
-    state: 'Step 2 written up: docs/results.tex paragraph ''Where T_g loses, and why'' with fig:fg_fails, committed 128781624
-      (verify_claims --worktree 0 problems; notes-editor ab7b2e015ffaf8ed2 PASS on re-check). fails.py claims at 39c51c4bb
-      add the named probes'' content miss, T_g-T_R and propagator part; the content-fit docstrings now say it covers the 1137
-      non-loop-induced trained processes. The six figures'' captions pass check_caption (`python3 tools/check_caption.py analysis/fg_preproc/figs/<fig>.png
-      <caption>`, captions in scratchpad capA,capA2,capB,capC,capD,capE.txt; capD fixed for the one-loop arm). The cold read
-      of the six figures by the main session before they go to Joaquin: not checked. Steps 1 and 3 are held by the open question
+    state: 'Step 2 written up in docs/results.tex ''Where T_g loses, and why'' with fig:fg_fails (2836911f8; verify_claims
+      0 problems; notes-editor ab7b2e015ffaf8ed2 PASS at 84b8c48e6 and its wording committed). The six fails figures were
+      redrawn after the main session''s cold read at 8bbd70390 (specs 77cd51125): one arm and group set, gg->ZH its own group
+      and panel, log x on offset/scatter, legend spare cells, shared ranges, small groups dotted (plot.py legend_spare, same_y,
+      mark_n; `.venv-cpu/bin/pytest tests/test_plot_tool.py` 13 passed). Captions v2 pass check_caption (`python3 tools/check_caption.py`,
+      scratchpad v2_fails_*.txt). The main session''s second cold read: not checked. Steps 1 and 3 held by the open question
       (`python3 tools/plan.py leave-check fg_preproc`).'
-    decisions: 'Joaquin''s: D915, D919, D912, D925/D926. Mine (re-justify): content fit (linear ridge 0.1 of trained med T
-      on species counts) as the proxy for ''predictable from particle content''; one-loop and gg->ZH losses reported as unexplained;
-      per-event diag figure dropped.'
+    decisions: 'Joaquin''s: D915, D919, D912, D925/D926. Mine (re-justify): content fit as the proxy for ''predictable from
+      particle content''; one-loop and gg->ZH losses reported as unexplained; per-event diag figure dropped.'
     ruled_out: Dilution of mixed coupling orders by F_g's mean over diagrams (fails.py diagrams).
-    running: none of mine; stale unregistered Jean Zay CPU job 1855722 (harmless)
-    files: analysis/fg_preproc/fails.py; analysis/fg_preproc/figs/fails_*.png; docs/results.tex (sec:fg-pair, fig:fg_fails)
-    written: '2026-12-14T12:19:18+00:00'
+    running: none of mine
+    files: analysis/fg_preproc/fails.py; tools/plot.py; analysis/fg_preproc/figs/fails_*.png; docs/results.tex
+    written: '2026-12-14T12:42:31+00:00'
   designs:
   - at: '2026-12-08T22:04:52+00:00'
     question: 'D915 (Joaquin 2026-12-08, ''a quick, very quick pretraining on our catalog to see if and where it fails, along
