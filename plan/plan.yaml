@@ -100229,7 +100229,9 @@ entries:
       ttH/httx/multi-Higgs, qnabl, catcase, _large_s42; site decisions fine-tune, 4b, ttH, multi-H, trials; the entry''s dead
       ends; no prior fine-tune of these cells.'
   step_waits:
-    '2': 2026-12-15 the main session's cold read of the 26 storyline 4b figures sent 2026-12-14, then the results.tex write-up
+    '2': FA-ccin2p3-6ac46451 (storyline4b re-read with the e+e- -> H H nu nu~ dsigma at every collider energy, fa3ae62a7;
+      then the redrawn figures to the main session, and its cold read of the 26 storyline 4b figures, then the results.tex
+      write-up)
     '8': FA-ccin2p3-40913f6c FA-ccin2p3-76cce050 FA-ccin2p3-f979a813 FA-ccin2p3-eaac3a1d FA-ccin2p3-826cd93b FA-ccin2p3-8b577f58
     '10': detach s4bft_drive10b, detach s4bft_drive_shard7, detach s4bft_species_tth
   targets:
@@ -101452,7 +101454,7 @@ entries:
     '7': '2026-12-07T21:54:19+00:00'
     '8': '2026-12-14T23:44:22+00:00'
     '3': '2026-12-09T12:21:15+00:00'
-    '2': '2026-12-14T17:08:00+00:00'
+    '2': '2026-12-14T23:52:29+00:00'
     '9': '2026-12-14T18:15:44+00:00'
     '10': '2026-12-14T23:44:05+00:00'
   links:
