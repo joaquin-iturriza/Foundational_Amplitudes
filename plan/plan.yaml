@@ -107687,7 +107687,7 @@ entries:
     (finding 2026-12-10); question 2 first asked 2026-12-09T16:58 and 2026-12-11T13:17'
   blocks: step 1 waits on question 1, step 3 on question 2
   blocks_steps: *id007
-  checked_until: '2026-12-14T13:26:18+00:00'
+  checked_until: '2026-12-14T17:37:15+00:00'
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
