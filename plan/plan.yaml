@@ -92535,6 +92535,17 @@ entries:
       (relabels +0.105, Daniel''s new +0.180, H3 +0.091, training pp -0.001, e+e- -0.014): the design''s outcome is pIDs,
       the simplest, unless the BSM test (D634) separates them. Correction: the design and setup call H3 ''top at 50/300/600
       GeV''; it is the physical top, the heavy-top masses are the training''s.'
+  - at: '2026-12-14T15:34:20+00:00'
+    text: '2026-12-14: Cold-read fixes of the five ablation figures (ablation_read.py @52ac7ea43; plot_style.py, tools/plot.py
+      @05ad1a8de..52ac7ea43): log ratio panels with round ticks (plot_style.log_ticks; a 0 bin on the frame; tests/test_plot_style_hist.py::test_log_ratio_round_ticks
+      replays ''811'' and ''146357.5''), headroom by fit_top at the final layout in a 1.6x plot box (lm2/delta tops 1e6 against
+      peaks ~1.5e3, were 1e10-1e11; shat 1e3 against 1e-4), the process as the legend heading, e+e- order, ln in the box x
+      label, box legend heading ''filled: quantum numbers, hollow: PDG id'', groups Daniel''s new processes / Daniel''s relabels
+      / external top at m_t = 172.5 GeV. New figure out/qn_entry_pairs (encoding_audit.py pair_rows): every catalog_v4 species
+      pair differing in at most two entries (69 of 630, conjugates one row): generation alone d/s/b, u/c, e/mu, the neutrinos;
+      mass alone the four top masses and gamma/Z; colour alone g/gamma; Q with T3 (either suffices) u/d, c/s, e/nu_e, mu/nu_mu,
+      W+/W-; Q with L e-/nu_e~, mu-/nu_mu~; T3 with L nu/nu~; spin with mass gamma/H, Z/H; mass with generation tau/e, tau/mu,
+      t/u, t/c; B separates no pair even with one other entry (asserted in the tool).'
   designs:
   - at: '2026-11-28T19:49:24+00:00'
     question: Does each encoding entry earn its place (D630) and, with the redundant ones removed, does the quantum-number
