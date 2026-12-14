@@ -326,7 +326,14 @@ def named(a):
         p = spec["out"] + ".spec.json"
         json.dump(spec, open(p, "w"), indent=1)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), p], check=True)
-        print(k, len(xs), "processes")
+        th = json.load(open(os.path.join(DATA, f"pair_{a.tag}_summary.json")))["probe_th"]
+        for c, t in enumerate(P):   # the numbers the hand-back quotes, per class
+            v = [x for x in xs if cls(x) == c]
+            lr = np.log10([x["m_g"] / x["m_R"] for x in v])
+            print(json.dumps({"fig": k, "class": t, "n": len(v), "med_m_g": round(float(np.median([x["m_g"] for x in v])), 3),
+                              "med_m_R": round(float(np.median([x["m_R"] for x in v])), 3),
+                              "med_log10_ratio": round(float(np.median(lr)), 3),
+                              "g_better": int((lr < -th).sum()), "g_worse": int((lr > th).sum())}))
 
 
 def selftest():
