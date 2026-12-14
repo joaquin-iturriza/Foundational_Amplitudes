@@ -269,23 +269,78 @@ def opt_sched(p):
     ps.save(fig, os.path.join(FIGS, "optimizer_scheduler"))
 
 
+_TEX = {1: "d", 2: "u", 3: "s", 4: "c", 5: "b", 6: "t", 11: "e^-", -11: "e^+", 12: r"\nu", 21: "g", 22: r"\gamma",
+        23: "Z", 24: "W^+", -24: "W^-", 25: "H"}
+_ORDER_TAG = (("_nlo_virt_e4", "1-loop virtual"), ("_nlo_virt_ratio", "1-loop/tree"), ("_ew_nlo", "EW 1-loop"),
+              ("_nlo", "1-loop"))
+
+
+_KIT = {"ee_uugg": r"$e^+ e^- \to u \bar u g g$", "uu_tt": r"$u \bar u \to t \bar t$", "gg_tt": r"$g g \to t \bar t$",
+        "gg_hh": r"$g g \to H H$"}   # the KIT two-loop sets (kit_ho_<process>__<preprocessing>)
+
+
+def process_name(proc):
+    """A catalog dataset as its process ($e^+e^-\to t\bar t$) and its order; None for a multi-process recipe."""
+    import mg5_pipeline_final as mg
+    if proc.startswith("kit_ho_"):
+        k = proc[len("kit_ho_"):].split("__")[0]
+        return _KIT[k] + ", 2-loop" if k in _KIT else None
+    base, tag = proc, ""
+    for suf, t in _ORDER_TAG:
+        if suf in proc:
+            base, tag = proc.split(suf)[0] + ("_nlo" if suf != "_ew_nlo" and suf != "_nlo" else ""), t
+            break
+    base = base.split("_346-")[0]   # the ttbar pool of one sqrt(s) window is the same process
+    ids = (mg.PROCESSES.get(proc) or mg.PROCESSES.get(base) or mg.PROCESSES.get(base.replace("_nlo", "")) or {}).get("pdg_ids")
+    if not ids:
+        return None
+    one = lambda i: _TEX[i] if i in _TEX else r"\bar " + _TEX[-i]
+    ids = [-11, 11] + list(ids[2:]) if list(ids[:2]) == [11, -11] else ids   # written e+e-, as the field does
+    tex = "$" + " ".join(map(one, ids[:2])) + r" \to " + " ".join(map(one, ids[2:])) + "$"
+    return tex + (", " + tag if tag else "")
+
+
 def outlier_fig(rows):
+    """The outlier searches by process: eta*/med_cell eta* of each, one row per process (a process with fewer than 3
+    outliers in the row of others), e+e- initial states above, hadronic ones and multi-process searches below."""
     out = L.outliers(rows)
-    fig, ax = ps.figure(1, 1)
+    for q in out:
+        q["process_name"] = process_name(q["process"]) if q["process"] else None
+    many, other = "many processes", "other processes"
+    count = defaultdict(int)
+    for q in out:
+        count[q["process_name"] or many] += 1
+    row = lambda q: (q["process_name"] or many) if count[q["process_name"] or many] >= 3 or not q["process_name"] else other
+    ee = lambda n: n.startswith("$e^+ e^-")
+    fig, axs = ps.figure(1, 2, sharex=True)
+    col = {"pretraining": ps.C.green, "scratch": ps.C.blue, "fine-tune": ps.C.vermillion}
+    groups = {}
+    for q in out:
+        r = row(q)
+        g = 0 if (r != other and r != many and ee(r)) or (r == other and q["process_name"] and ee(q["process_name"])) else 1
+        groups.setdefault((g, r), []).append(q)
+    for g, ax in enumerate(axs):
+        names = sorted({r for (gg, r) in groups if gg == g}, key=lambda r: (r in (other, many), -len(groups[(g, r)])))
+        for i, r in enumerate(names[::-1]):
+            for st, _ in L.SETTINGS:
+                qs = [q for q in groups[(g, r)] if q["setting"] == st]
+                if qs:
+                    f = np.array([q["best_lr"] / q["cell_median"] for q in qs])
+                    lo = np.array([q["band"][0] / q["cell_median"] for q in qs]); hi = np.array([q["band"][1] / q["cell_median"] for q in qs])
+                    yy = i + np.random.default_rng(i).uniform(-0.2, 0.2, len(qs))
+                    ax.errorbar(f, yy, xerr=[f - lo, hi - f], fmt="o", ms=3, lw=0.8, color=col[st], alpha=0.6,
+                                )
+        ax.set_yticks(range(len(names))); ax.set_yticklabels(names[::-1])
+        ax.set_ylim(-0.6, len(names) - 0.4)
+        ax.plot([1, 1], [-0.6, len(names) - 0.4], color="k", lw=1)   # a data line: make_room sees where it is
+        ax.set_xscale("log")
+    axs[1].set_xlabel(r"$\eta^*/\mathrm{med}_{\rm cell}\,\eta^*$")
     for st, _ in L.SETTINGS:
-        o = [x for x in out if x["setting"] == st]
-        if not o:
-            continue
-        c = {"pretraining": ps.C.green, "scratch": ps.C.blue, "fine-tune": ps.C.vermillion}[st]
-        x = np.array([q["cell_median"] for q in o]); y = np.array([q["best_lr"] for q in o])
-        lo = np.array([q["band"][0] for q in o]); hi = np.array([q["band"][1] for q in o])
-        ax.errorbar(x, y, yerr=[y - lo, hi - y], fmt="o", color=c, alpha=0.6, label=SETTING_NAME[st])
-    lim = [min(min(q["band"][0], q["cell_median"]) for q in out) / 2, max(max(q["band"][1], q["cell_median"]) for q in out) * 300]   # the top 2.5 decades hold the legend
-    ax.plot(lim, lim, color="k", label=r"$\eta^* = \mathrm{med}_{\rm cell}\,\eta^*$")
-    ax.set_xlim(lim); ax.set_ylim(lim); ax._ps_equal_limits = True
-    ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel(r"$\mathrm{med}_{\rm cell}\,\eta^*$"); ax.set_ylabel(r"$\eta^*$")
-    ps.legend(ax, "upper left")
+        axs[1].errorbar([], [], xerr=[], fmt="o", ms=3, color=col[st], label=SETTING_NAME[st])
+    axs[1].plot([], [], color="k", lw=1, label=r"$\eta^* = \mathrm{med}_{\rm cell}\,\eta^*$")
+    hi = max(q["band"][1] / q["cell_median"] for q in out)
+    axs[1].set_xlim(min(q["band"][0] / q["cell_median"] for q in out) / 2, hi * 1e5)   # the legend sits right of every point (its width is about half the box)
+    ps.legend(axs[1], "upper right")
     ps.save(fig, os.path.join(FIGS, "lr_outliers"))
     return out
 
