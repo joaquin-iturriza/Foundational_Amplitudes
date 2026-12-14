@@ -7,6 +7,8 @@ explain why?"): where the catalog_v4 F_g / F_R pair's F_g arm loses, and the tar
     python analysis/fg_preproc/fails.py content    figs/fails_content: each held-out tree probe's level offset med Delta
                                                    against its med T minus the level a linear fit of the trained
                                                    processes' med T on particle content (species counts) gives it
+    python analysis/fg_preproc/fails.py parts      figs/fails_parts: per group, the coupling and propagator parts of
+                                                   ln F_R - ln F_g (data/fg_factors.json)
     python analysis/fg_preproc/fails.py spread     figs/fails_spread: per group, each process's (q84-q16)/2 of T_R and T_g
     python analysis/fg_preproc/fails.py diagrams   CPU job on CC (call again once it has ended): per process of the
                                                    training and held-out recipes, its F_g diagrams' coupling products
@@ -171,6 +173,34 @@ def content():
         print(json.dumps(v))
 
 
+def parts():
+    """figs/fails_parts: per group, each process's median over its events of the two parts of
+    ln F_R - ln F_g = T_g - T_R (data/fg_factors.json): couplings ln F_P - ln F_g and propagators ln F_R - ln F_P"""
+    pair, S, L = load()
+    Fa = json.load(open(os.path.join(DATA, "fg_factors.json")))["processes"]
+    rows = {x["name"]: x for x in S["rows"] if x["lr"] is not None and (x["axis"] == "val" or x["axis"] in S["design_sets"])}
+    keep = {5: 0, 6: 1, 7: 2, 2: 3, 4: 4}   # trained no gluon, gluons, loop-induced; held out: no neighbour, gg->ZH
+    recs, st = [], {}
+    for n, x in rows.items():
+        gi = keep.get(group(x, L[n]["pdgs"]))
+        if gi is None:
+            continue
+        for a, k in (("c", "coup"), ("p", "prop")):
+            v = -Fa[n][k][2]
+            recs.append({"arm": a, "group": gi, "y": v})
+            st.setdefault((gi, a), []).append(v)
+    G = [GROUPS[i] for i in sorted(keep, key=keep.get)]
+    labels = [f"{t} ({len(st[(i, 'c')])})" for i, t in enumerate(G)]
+    arms = {"c": {"label": r"$\ln F_P-\ln F_g$", "color": "C2"}, "p": {"label": r"$\ln F_R-\ln F_P$", "color": "C4", "open": True}}
+    draw({"kind": "box", "out": os.path.join(FIGS, "fails_parts"), "arms": arms, "groups": labels,
+          "xlabel": r"$\mathrm{med}\,(\ln F_P-\ln F_g)$,  $\mathrm{med}\,(\ln F_R-\ln F_P)$",
+          "xscale": "symlog", "xlinthresh": 0.1, "xlim": [-30, 30], "records": recs,
+          "row_in": 0.45, "legend": "upper right"})
+    for (gi, a), v in sorted(st.items()):
+        print(json.dumps({"group": G[gi], "part": a, "n": len(v), "median": round(float(np.median(v)), 3),
+                          "q10": round(float(np.quantile(v, .1)), 3), "q90": round(float(np.quantile(v, .9)), 3)}))
+
+
 def spread():
     _, S, L = load()
     held = {x["name"] for x in S["rows"] if x["axis"] in S["design_sets"]}
@@ -296,4 +326,4 @@ def selftest():
 
 
 if __name__ == "__main__":
-    {"offsets": offsets, "summary": summary, "content": content, "spread": spread, "diagrams": diagrams, "factors": factors, "selftest": selftest}[sys.argv[1]]()
+    {"offsets": offsets, "summary": summary, "content": content, "parts": parts, "spread": spread, "diagrams": diagrams, "factors": factors, "selftest": selftest}[sys.argv[1]]()
