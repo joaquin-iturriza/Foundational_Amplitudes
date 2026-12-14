@@ -48,6 +48,7 @@ def main():
             rd = f"runs/{s}/trial_{idx:04d}"
             assert a.dry or rd not in taken, f"{rd} already submitted"
             cmd = ["site", "submit", a.site, "FA", "sweep/trial_job.sh", "--item", "fg_preproc", "--est-gpu-hours", "1.3",
+                   "--no-sync", "--allow-stale",   # site sync first: other agents' uncommitted files block a sync here
                    "--disk-gb", "0.3", "--note", f"fgft rerun {s} seed {seed} (pick trial {best['idx']}, hp {best['hp_idx']})",
                    f"--hdr=--time={c['cluster']['time']}", "--hdr=--cpus-per-task=4",
                    *(["--hdr=--mem=32G"] if a.site == "ccin2p3" else []),
