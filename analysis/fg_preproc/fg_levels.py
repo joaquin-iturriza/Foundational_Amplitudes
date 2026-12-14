@@ -228,12 +228,16 @@ def moved(before=os.path.join(HERE, "data", "fg_levels_before_ext.json"), after=
         role = "train" if "train" in v["sets"] else "held out"
         d = abs(v["T_g"][2] - u["T_g"][2])
         out.setdefault((role, k), []).append(d)
+    slug = {"F_g newly defined": "new", "top among the legs": "top", "b among the legs, no top": "b", "neither": "neither"}
+    last = {}
     for (role, k), d in sorted(out.items()):
         d = np.array(d)
         m = d[d > tol]
-        print(json.dumps({"role": role, "class": k, "n": len(d), "moved": int(len(m)),
-                          "med_abs_shift": round(float(np.median(m)), 3) if len(m) else 0.0,
-                          "max_abs_shift": round(float(m.max()), 3) if len(m) else 0.0}))
+        r = {"n": len(d), "moved": int(len(m)), "med_abs_shift": round(float(np.median(m)), 3) if len(m) else 0.0,
+             "max_abs_shift": round(float(m.max()), 3) if len(m) else 0.0}
+        print(json.dumps({"role": role, "class": k, **r}))
+        last.setdefault(role.replace(" ", "_"), {})[slug[k]] = r
+    print(json.dumps(last))   # the last {...} line: what docs/results.tex quotes (tools/verify_claims.py)
 
 
 if __name__ == "__main__":
