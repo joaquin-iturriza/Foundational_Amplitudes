@@ -174,6 +174,17 @@ def tag(c):
     return f"{c['set']}|{c['target']}|{c['D']:g}|{c['arm']}|s{c['seed']}"
 
 
+def last_attempt(rd):
+    """The trial's attempt its search observed: a requeued trial (drive.py --retry-failed) runs in the first free
+    <run_dir>_r<k> of its site (sweep/run_trial.py), so the finished attempt (its sigma_stage written) with the highest
+    k; a failed attempt copied from another site holds none (step 7 t t~: trial_1877_r2 from Jean Zay finished,
+    trial_1864_r1 from Jean Zay failed beside CC's finished trial_1864)"""
+    import glob, re
+    ks = [0] + [int(m.group(1)) for d in glob.glob(rd + "_r*") if (m := re.fullmatch(re.escape(rd) + r"_r(\d+)", d))]
+    done = [k for k in ks if os.path.isdir(os.path.join(f"{rd}_r{k}" if k else rd, "sigma_stage"))]
+    return (f"{rd}_r{max(done)}" if max(done) else rd) if done else rd
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     site = args[args.index("--site") + 1] if "--site" in args else "ccin2p3"
@@ -181,10 +192,10 @@ if __name__ == "__main__":
              if c["set"] in args and c["site"] == site]
     out = {}
     for c in cells:
-        rd = os.path.join(ROOT, c["run_dir"])
+        rd = last_attempt(os.path.join(ROOT, c["run_dir"]))
         try:
             r = {s: one(rd, s) for s in ("val", "test")}
-            out[tag(c)] = {"run_dir": c["run_dir"], **({"missing": "no predictions"} if not any(r.values()) else r)}
+            out[tag(c)] = {"run_dir": os.path.relpath(rd, ROOT), **({"missing": "no predictions"} if not any(r.values()) else r)}
         except Exception as ex:  # a run whose directory or config is gone is listed, never dropped
             out[tag(c)] = {"run_dir": c["run_dir"], "missing": f"{type(ex).__name__}: {ex}"}
         print(tag(c), "missing" in out[tag(c)] and out[tag(c)]["missing"] or "ok", file=sys.stderr, flush=True)
