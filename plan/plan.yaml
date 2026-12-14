@@ -77871,8 +77871,14 @@ entries:
     prior: 'finding 2026-12-05 (uuddg_read.json @756a289e2); D785: "Yes, don''t search for now. We see what we get and then
       decide."'
     blocks: a learning-rate search for the d d~ g arms
-    blocks_steps: &id004
+    blocks_steps:
     - 31
+    answered_at: '2026-12-14T21:57:21+00:00'
+    decision: D820
+    withdrawn_at: '2026-12-14T21:57:21+00:00'
+    withdrawn_why: 'Joaquin 2026-12-05T00:14: "Then it''s obvious they are very poorly trained, with very bad HPs, I don''t
+      think there is a question, they meed optimizing" (D820), answering the main session''s 00:07 question whether the held
+      learning-rate search is added for the d d~ g runs'
   - ask: 'Scope: the d d~ g runs kept very early checkpoints (lowest validation NLL, set by the sigma head collapsing, up
       to 1.9x above each run''s best mu-MSE). Rerun the 30 cells selecting the checkpoint on validation mu-MSE for the mean
       (sigma refit at the end as usual), and add the learning-rate search, or keep val_loss_no_reg selection?'
@@ -87632,14 +87638,6 @@ entries:
         it'
       - 'F@S below N@S beyond the band while F is level with S: the path''s cost (SP/S, N@S/SP) cancels a real weight gain;
         next, the path part that costs it'
-  ask: 'Scope: after the u u~ -> d d~ g result at the law''s learning rate (no consistent gain), do both arms get a learning-rate
-    search as the 2->2 cells did, or is this the answer?'
-  waiting_since: '2026-12-04T23:54:40+00:00'
-  searched: 'D785 read: it holds the search for now pending the result; nothing decides after the result'
-  ask_prior: 'finding 2026-12-05 (uuddg_read.json @756a289e2); D785: "Yes, don''t search for now. We see what we get and then
-    decide."'
-  blocks: a learning-rate search for the d d~ g arms
-  blocks_steps: *id004
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
