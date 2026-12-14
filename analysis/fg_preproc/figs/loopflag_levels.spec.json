@@ -1,0 +1,260 @@
+{
+ "kind": "panels",
+ "out": "/home/joaquin/work/FA/analysis/fg_preproc/figs/loopflag_levels",
+ "arms": {
+  "hd_gg_zh_loop/asis": {
+   "label": "$gg\\to ZH$, 13 TeV (held out)",
+   "marker": "*",
+   "color": "C1",
+   "open": false,
+   "line": "",
+   "ms": 7
+  },
+  "hd_gg_zh_loop/flagoff": {
+   "label": "$gg\\to ZH$, 13 TeV (held out) , $L_{\\rm QCD}=0$",
+   "marker": "*",
+   "color": "C1",
+   "open": true,
+   "line": "",
+   "ms": 7
+  },
+  "v4_gg_aa_loop/asis": {
+   "label": "$gg\\to\\gamma\\gamma$",
+   "marker": "o",
+   "color": "C2",
+   "open": false,
+   "line": "",
+   "ms": 4
+  },
+  "v4_gg_aa_loop/flagoff": {
+   "label": "$gg\\to\\gamma\\gamma$ , $L_{\\rm QCD}=0$",
+   "marker": "o",
+   "color": "C2",
+   "open": true,
+   "line": "",
+   "ms": 4
+  },
+  "v4_gg_za_loop/asis": {
+   "label": "$gg\\to Z\\gamma$",
+   "marker": "o",
+   "color": "C3",
+   "open": false,
+   "line": "",
+   "ms": 4
+  },
+  "v4_gg_za_loop/flagoff": {
+   "label": "$gg\\to Z\\gamma$ , $L_{\\rm QCD}=0$",
+   "marker": "o",
+   "color": "C3",
+   "open": true,
+   "line": "",
+   "ms": 4
+  },
+  "v4_gg_zz_loop/asis": {
+   "label": "$gg\\to ZZ$",
+   "marker": "o",
+   "color": "C4",
+   "open": false,
+   "line": "",
+   "ms": 4
+  },
+  "v4_gg_zz_loop/flagoff": {
+   "label": "$gg\\to ZZ$ , $L_{\\rm QCD}=0$",
+   "marker": "o",
+   "color": "C4",
+   "open": true,
+   "line": "",
+   "ms": 4
+  },
+  "v4_gg_wpwm_loop/asis": {
+   "label": "$gg\\to W^+W^-$",
+   "marker": "o",
+   "color": "C5",
+   "open": false,
+   "line": "",
+   "ms": 4
+  },
+  "v4_gg_wpwm_loop/flagoff": {
+   "label": "$gg\\to W^+W^-$ , $L_{\\rm QCD}=0$",
+   "marker": "o",
+   "color": "C5",
+   "open": true,
+   "line": "",
+   "ms": 4
+  },
+  "v4_gg_hh_loop/asis": {
+   "label": "$gg\\to HH$",
+   "marker": "o",
+   "color": "C6",
+   "open": false,
+   "line": "",
+   "ms": 4
+  },
+  "v4_gg_hh_loop/flagoff": {
+   "label": "$gg\\to HH$ , $L_{\\rm QCD}=0$",
+   "marker": "o",
+   "color": "C6",
+   "open": true,
+   "line": "",
+   "ms": 4
+  }
+ },
+ "records": [
+  {
+   "panel": 0,
+   "arm": "hd_gg_zh_loop/asis",
+   "x": 7.501402378082275,
+   "y": 1.1441860795021057
+  },
+  {
+   "panel": 0,
+   "arm": "hd_gg_zh_loop/flagoff",
+   "x": 7.501402378082275,
+   "y": 3.1132166385650635
+  },
+  {
+   "panel": 0,
+   "arm": "v4_gg_aa_loop/asis",
+   "x": 9.704924583435059,
+   "y": 9.929675102233887
+  },
+  {
+   "panel": 0,
+   "arm": "v4_gg_aa_loop/flagoff",
+   "x": 9.704924583435059,
+   "y": 5.441797494888306
+  },
+  {
+   "panel": 0,
+   "arm": "v4_gg_za_loop/asis",
+   "x": 8.496170997619629,
+   "y": 8.610880851745605
+  },
+  {
+   "panel": 0,
+   "arm": "v4_gg_za_loop/flagoff",
+   "x": 8.496170997619629,
+   "y": 4.156957030296326
+  },
+  {
+   "panel": 0,
+   "arm": "v4_gg_zz_loop/asis",
+   "x": 10.61439037322998,
+   "y": 10.573673725128174
+  },
+  {
+   "panel": 0,
+   "arm": "v4_gg_zz_loop/flagoff",
+   "x": 10.61439037322998,
+   "y": 7.592541217803955
+  },
+  {
+   "panel": 0,
+   "arm": "v4_gg_wpwm_loop/asis",
+   "x": 9.066864967346191,
+   "y": 9.071179866790771
+  },
+  {
+   "panel": 0,
+   "arm": "v4_gg_wpwm_loop/flagoff",
+   "x": 9.066864967346191,
+   "y": 1.0216204226016998
+  },
+  {
+   "panel": 0,
+   "arm": "v4_gg_hh_loop/asis",
+   "x": 4.747090101242065,
+   "y": 4.719902038574219
+  },
+  {
+   "panel": 0,
+   "arm": "v4_gg_hh_loop/flagoff",
+   "x": 4.747090101242065,
+   "y": 2.6635444164276123
+  },
+  {
+   "panel": 1,
+   "arm": "hd_gg_zh_loop/asis",
+   "x": -2.5838829278945923,
+   "y": -2.2359986305236816
+  },
+  {
+   "panel": 1,
+   "arm": "hd_gg_zh_loop/flagoff",
+   "x": -2.5838829278945923,
+   "y": 4.371695160865784
+  },
+  {
+   "panel": 1,
+   "arm": "v4_gg_aa_loop/asis",
+   "x": -2.6735557317733765,
+   "y": -2.635117769241333
+  },
+  {
+   "panel": 1,
+   "arm": "v4_gg_aa_loop/flagoff",
+   "x": -2.6735557317733765,
+   "y": 6.704418063163757
+  },
+  {
+   "panel": 1,
+   "arm": "v4_gg_za_loop/asis",
+   "x": -3.717680335044861,
+   "y": -3.7278544902801514
+  },
+  {
+   "panel": 1,
+   "arm": "v4_gg_za_loop/flagoff",
+   "x": -3.717680335044861,
+   "y": 7.645691871643066
+  },
+  {
+   "panel": 1,
+   "arm": "v4_gg_zz_loop/asis",
+   "x": -0.9638908803462982,
+   "y": -0.9990516602993011
+  },
+  {
+   "panel": 1,
+   "arm": "v4_gg_zz_loop/flagoff",
+   "x": -0.9638908803462982,
+   "y": 8.48002353310585
+  },
+  {
+   "panel": 1,
+   "arm": "v4_gg_wpwm_loop/asis",
+   "x": -0.7774512469768524,
+   "y": -0.7670795023441315
+  },
+  {
+   "panel": 1,
+   "arm": "v4_gg_wpwm_loop/flagoff",
+   "x": -0.7774512469768524,
+   "y": 11.572753101587296
+  },
+  {
+   "panel": 1,
+   "arm": "v4_gg_hh_loop/asis",
+   "x": -2.3454335927963257,
+   "y": -2.3307427167892456
+  },
+  {
+   "panel": 1,
+   "arm": "v4_gg_hh_loop/flagoff",
+   "x": -2.3454335927963257,
+   "y": 3.388434052467346
+  }
+ ],
+ "panels": [
+  {
+   "label": "$\\ln|\\mathcal{M}|^2-\\ln F_g$"
+  },
+  {
+   "label": "$\\ln|\\mathcal{M}|^2-\\ln F_R$"
+  }
+ ],
+ "sharey": false,
+ "xlabel": "$\\mathrm{med}\\,T_{\\rm true}$",
+ "ylabel": "$\\mathrm{med}\\,T_{\\rm pred}$",
+ "legend_each": false
+}
