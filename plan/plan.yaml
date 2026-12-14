@@ -92904,8 +92904,9 @@ entries:
       searched: pidqn, use_PIDs, def:enc, tab:enc, one-hot, onehot, baryon, lepton number, generation column, quantum number,
       drop_properties, species_onehot, pID; plan qn_embedding, catalog_case; site decisions (pid, quantum, fine-tun, noticeable).'
   step_waits:
-    '2': 'FA-ccin2p3-7295590f FA-ccin2p3-b1bbb159 FA-ccin2p3-83b14ed5 FA-ccin2p3-70817771: arm (ii)''s quantum-number vectors
-      are the encoding the ablation keeps'
+    '2': 'FA-ccin2p3-5dc34b8c FA-ccin2p3-6cdc99e5 FA-ccin2p3-c04814b5 FA-ccin2p3-991a3ef8 (the same reads: its pIDs-against-quantum-numbers
+      part at large width is read by ablation_read.py; diagrams, other conditioning and the LLM reference are not in this
+      batch)'
     '1': FA-ccin2p3-5dc34b8c FA-ccin2p3-6cdc99e5 FA-ccin2p3-c04814b5 FA-ccin2p3-991a3ef8 (zero-shot reads of the four ablation
       pretrainings; then ablation_read.py read)
   handoff:
@@ -92948,7 +92949,7 @@ entries:
     at: '2026-12-14T13:53:58+00:00'
   step_waits_at:
     '1': '2026-12-14T13:57:24+00:00'
-    '2': '2026-12-13T17:18:25+00:00'
+    '2': '2026-12-14T13:57:32+00:00'
   setup:
     lines:
     - text: 'Arms: four fixed-HP pretrainings, one per chunk file analysis/qn_embedding/chunks_qnabl_v4_{no_BL,no_BL_spin,species,species_mass}_large.txt,
