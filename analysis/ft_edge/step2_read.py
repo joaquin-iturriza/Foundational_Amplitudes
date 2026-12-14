@@ -329,7 +329,7 @@ def fig_traj(target, ps, res=None):
     ps.layout(fig); ps.apply_headroom(fig)
     axs[1][0].set_ylim(0, 1.05)   # linear CKA is in [0, 1]; set after the headroom pass, which would widen it
     # CKA lies above 0.5 before the warmup's end on both targets: its lower left is free
-    ps.legend(axs[1][0], "lower left", fontsize=ps.LEGEND_MIN_PT)
+    ps.legend(axs[1][0], "lower left", fontsize=ps.LEGEND_MIN_PT, ncol=2)   # two columns: fits under CKA 0.5
     ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_{SET}_traj_{target}"))
 
 
