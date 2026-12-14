@@ -99068,8 +99068,7 @@ entries:
       CC''s 6), but only CC''s free disk was read (80 GB). Read Jean Zay''s free disk and inode quota now (site run jeanzay
       FA -- df / its quota tool), put the in-flight disk against it, and give how the in-flight trials split between the sites.'
   step_waits:
-    '2': 2026-12-15 the main session's cold read of the 4b zero-shot figures (handed back 2026-12-14); then the results.tex
-      write-up
+    '2': FA-ccin2p3-edff11d5
     '8': 2026-12-15 the revised stage-B design with its four FIX points done (B3 per-probe candidate factor, sidecar wall
       times and MadEvent sizing, disk, B2/B3 mimicB readout with a dry run)
     '9': 2026-12-15 its design, next after the 4b hand-back (targets v4_gg_httx, v4_ddx_httx and the multi-H picks of data/storyline4b.json)
@@ -100197,7 +100196,7 @@ entries:
     '7': '2026-12-07T21:54:19+00:00'
     '8': '2026-12-14T00:12:23+00:00'
     '3': '2026-12-09T12:21:15+00:00'
-    '2': '2026-12-14T15:00:11+00:00'
+    '2': '2026-12-14T16:33:02+00:00'
     '9': '2026-12-14T15:00:18+00:00'
     '10': '2026-12-14T16:12:50+00:00'
   links:
