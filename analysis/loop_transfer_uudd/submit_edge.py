@@ -70,6 +70,7 @@ def main():
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--only", default=None, help="regex on 'd<k> <arm> <seed>'")
     ap.add_argument("--no-sync", action="store_true")
+    ap.add_argument("--idx-add", type=int, default=0, help="a rerun under trial indices idx + this (100: the second attempt)")
     ap.add_argument("--adopt", action="store_true", help="record runs already submitted (the registry's notes) without submitting")
     a = ap.parse_args()
     # the parent ltu_pre_vb_L22 and the u u~ -> d d~ g smix pools are on both (site run ls, 2026-12-14); the picks'
@@ -81,6 +82,7 @@ def main():
         tag = f"d{j['k']} {j['arm']} {j['seed']}"
         if a.only and not re.search(a.only, tag):
             continue
+        j["idx"] += a.idx_add
         rd = f"runs/{j['sweep']}/trial_{j['idx']:04d}"
         if rd in taken and not a.dry:   # already out (OUT): a rerun of the submitter sends only the rest
             print(tag, rd, "already submitted"); continue
@@ -88,7 +90,7 @@ def main():
               "training.save_model_at_steps": "[" + ",".join(map(str, j["ckpt"])) + "]"}
         cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_traj.sh", "--item", "loop_transfer_uudd",
                "--est-gpu-hours", "0.5", *(["--no-sync", "--allow-stale"] if a.no_sync else []), "--disk-gb", "0.25",
-               "--note", f"loop_transfer_uudd step 35 {tag}", "--hdr=--time=01:00:00", "--hdr=--cpus-per-task=4",
+               "--note", f"loop_transfer_uudd step 35 {tag}" + (f" idx+{a.idx_add}" if a.idx_add else ""), "--hdr=--time=01:00:00", "--hdr=--cpus-per-task=4",
                "--", rd, *(["--source", j["source"]] if a.site == "jeanzay" else []),
                "--", "--sweep-config", f"sweep/sweep_config_{j['sweep']}.yaml", "--detached",
                "--trial-idx", str(j["idx"]), "--hp-idx", str(j["idx"]), "--t-steps", str(j["t_steps"])]
