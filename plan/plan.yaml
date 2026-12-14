@@ -94853,6 +94853,17 @@ entries:
       runs ~1 GB, transient checkpoints ~0.2 GB per job in node-local TMPDIR; CC /sps/lpnhe 83 GB free (df 2026-12-13). t
       t~ one-loop runs on CC only (corrected pools and the parent there); b b~ -> Z Z on any site site pick offers that holds
       its parent and the step-3 source trials (CC).'
+    passed_at: '2026-12-14T11:20:53+00:00'
+    reviewer: 'Re-check of the FIX at 834daca43, all four addressed. Check 2: step2_read.json, b b~ ZZ 3-seed gmeans S 8.35e-5,
+      F@S 2.98e-5, N@S 8.51e-5, S@F 4.82e-3, F 1.32e-2; t t~ arms 4.0e-5..1.45e-4. Check 3: b b~ ZZ spreads 1.10-2.62 vs effect
+      4.7x (S@F 31.5 only in S@F/S); t t~ best-checkpoint spreads 29.4/33.3 vs 6.8x, now also read at step-8500 weights (step
+      2 spreads 1.08-3.68), with the best checkpoint plus sigma stage (D276) kept as the primary read; if a pair is unresolved
+      in both, more seeds go to Joaquin with their cost. Prior now has the t t~ no-step-0-edge finding (0.132 vs 0.133), and
+      the t t~ half is justified on D631. Time from the four source trials at these exact configs (808-922 s) plus the reader.
+      Sources cite the CLAUDE.md rule only. Dry run composes 30 jobs; s6 configs differ from s3 only in sweep_name; CC /sps/lpnhe
+      83 GB free today. Searched results.tex (zero-shot edge, loses the edge, fine-tuned at scratch, batch searched, five
+      arms, N@S, F@S), the entry''s evidence and dead ends, decisions D631 D636 D649 D829 D937: no earlier run of the five
+      arms at the batch-searched picks.'
   handoff:
     state: '2026-11-30 ~04:10 UTC. Step 2 design PASSED @430d2a404 (reviewer a9da864a4074560ca, 4 rounds), step 3 PASSED @e4df95ff6.
       Smoke FA-ccin2p3-074eb794 passed every stage (CKA vs parent: fresh init 0.59-0.69, fine-tune bests 0.86-0.97 blocks
@@ -98695,6 +98706,8 @@ entries:
     state: working
     since: '2026-12-14T11:17:29+00:00'
     state_at: '2026-12-14T11:17:29+00:00'
+    context: 133552
+    context_at: '2026-12-14T11:20:43+00:00'
   designs:
   - at: '2026-11-30T14:44:08+00:00'
     question: 'How do the best HPs (lr, lr_scale, batch, warm-up, L2 lambda, EMA, Muon weight decay) of every DyHPO search
