@@ -107065,6 +107065,18 @@ entries:
       and kit_benchmark step 33 (FA-ccin2p3-e68265bd: V/B - U fine-tune from R parent level with scratch, core 1.14x in 1.23
       bar); (4) name the 0.0806 s/step source run (e.g. FA-jeanzay-2d20184b, d8, batch 78, V100) and the parent''s training
       time from its log plus the expected A100 time, not submit-to-end.'
+  - at: '2026-12-14T20:56:23+00:00'
+    text: '2026-12-14 (owner ac5134dafc57eca98). E27827: step 9''s CC half failed on a transient site sync; its 3 d4 V/B runs+evals
+      had already completed (FA-ccin2p3-15a0c342/b1d1a778/9594c74b), outputs site-copied to JZ zz_delta; m15_fill.sh retries
+      the sync (7bf92a6a3); step 9 waits on 15 fine-tunes + 9 evals. E27882: parity never compared (in-memory build inherited
+      data.memmap=true from sweep_config_catcase_v4_qn.yaml:63; fixed ec537c308), second try failed at the test snapshot model.net.in_channels
+      (LLoCa-only key; fixed 5a45c4c42); third run FA-ccin2p3-c3e12035 on step 14. Sidecars submitted (m10_sidecars.sh: born
+      FA-ccin2p3-9ade06e6..9a0329ff, cc_born 281f39bb/ac7a68e0/32e51415/fcfc019b). Step 10 rev-1 FIX (6): analysis/loop_r/cat_read.py
+      + experiment._multi_pool_rows (pool_row on multi-process val/test preds) on branch loopr_catread a9e733147, repo-reviewer
+      aab2184ed13a6cafa PASS; merge refused by the git verify guard until the repo-reviewer watermark moves (lock held by
+      aca4ac06335a3d133). FIX (4): D725 meets no pool (no top quark among catalog_v4''s 108 one-loop entries). Design rev
+      2 drafted in scratchpad d10/*.txt, recorded after the readout is shown on trial_1333''s sigma_stage/preds_test.npz on
+      CC.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
