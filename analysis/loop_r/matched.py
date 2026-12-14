@@ -75,6 +75,16 @@ STEPS["16zz"] = {"procs": ("uubar_ZZ_nlo",), "arms": ("vb", "vbsu", "vbsl"), "pa
                  "arm_step": {"vb": lambda p, k, s: "16z" if s >= 45 else STEPS["15"]["arm_step"]["vb"](p, k, s),
                               "vbsu": lambda p, k, s: "16z" if s >= 45 else "16",
                               "vbsl": lambda p, k, s: "16z" if s >= 45 else "16"}}
+# step 24 (the question to Joaquin of 2026-12-14): V/B, (V/B)/K and V/B - U side by side at the V/B search bests, d4-d8,
+# seeds 42-44, on the five pools: K arms from steps 2 (2->2) and 3 (q q~ g), V/B - U from steps 16, 16s and 21, the V/B
+# controls those two read (steps 15/15s'). The K arms trained with TF32 matmuls on (before D829), the other two off.
+_TWO = ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo")
+STEPS["24"] = {"procs": _TWO + ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), "arms": ("vb", "vbk", "vbsu"),
+               "pairs": (("vbsu", "vb"), ("vbk", "vb"), ("vbsu", "vbk")),
+               "arm_step": {"vb": lambda p, k, s: (STEPS["15"] if p in _TWO else STEPS["15s"])["arm_step"]["vb"](p, k, s),
+                            "vbk": lambda p, k, s: "2" if p in _TWO else "3",
+                            "vbsu": lambda p, k, s: "21" if p == "gg_ttbar_nlo" else "16" if p in _TWO else "16s"},
+               "labels": {"vbk": r"target $V/(BK)$, 10-bit matmul"}}
 OUT = os.path.join(HERE, "data", "matched_step%s.json")
 # step 3 Part C (designs of 2026-12-05 01:39 and 2026-12-06 02:24): each K arm's lr-search best trial (seed 42, d4-d6,
 # D839) against Part A's V/B best rerun at TF32 off (lr_m3t_vb, seed 42); Part B's TF32-on V/B seed-42 run (lr_m3_vb)
@@ -351,7 +361,7 @@ def plot(step):
     R = json.load(open(OUT % step))
     st = STEPS[step]
     z = np.load(T.NPZ)
-    arms = {a: ARM[a] for a in st["arms"]}
+    arms = {a: {**ARM[a], **({"label": st["labels"][a]} if a in st.get("labels", {}) else {})} for a in st["arms"]}
     for proc, o in R["procs"].items():
         C = o["cells"]
         for key, yl, nm in (("bulk", YLAB, "med"), ("mse_ln", MSE, "mse")):
