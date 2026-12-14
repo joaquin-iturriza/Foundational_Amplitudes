@@ -65045,6 +65045,128 @@ entries:
       - 'correction not done: these cells stay absent from the figures, named in the caption'
   step_waits_at:
     '4': '2026-12-14T02:11:46+00:00'
+  setup:
+    lines:
+    - text: 'Runs read in step 4: 49 Jean Zay fine-tunes on one-loop e+e- -> b bbar (ee_bb_nlo), one best trial per (pretraining,
+        D_train) cell, listed in relmeasure_lists/ladder_jeanzay_bbnlo_{0,1,2}.txt (20+20+9); families tp3_{uu64,r1..r8,fin}fte_ee_bb_nlo_d{2..7}'
+      src: analysis/transfer/relmeasure_lists/ladder_jeanzay_bbnlo_0.txt:1-3
+      cited: runs/tp3_r3fte_ee_bb_nlo_d6/trial_0050 runs/tp3_r8fte_ee_bb_nlo_d5/trial_0109 runs/tp3_r8fte_ee_bb_nlo_d6/trial_0084
+      at: '2026-12-14T02:40:48+00:00'
+      by: aa84a203c9dfe0d22
+    - text: 'Model: muP LLoCa (model._target_ wrappers.AmplitudeLLoCaWrapper, net models.lloca.LLOCAMuPTransformer), fine-tuned
+        from the ladder parent''s best checkpoint (fine_tune.pretrained_path runs/tp3_ladder_r3/trial_0185 for r3), output
+        head kept (reset_output_head false), target stats the probe''s own'
+      src: /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/trm7/cfg_r3_d6.yaml:186-238
+      cited: '_target_: models.lloca.LLOCAMuPTransformer num_scalars: null hidden_channels_mlp: 128 num_layers_mlp: 2 in_channels:
+        null attn_reps: 8x0n+2x1n out_channels: 1 num_blocks: 8 num_heads: 8 freeze_framesnet: false checkpoint_blocks: false
+        loss: ${training.loss} sigma_after_pool: true detach_sigma_backbone: false run_name: trial_0050 base_dir: /lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes
+        jobid: null seed: 42 debug: false warm_start_idx: 0 run_dir: /lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/tp3_r3fte_ee_bb_nlo_d6/trial_0050
+        save: true use_mlflow: false save_source: true ema: true ga_settings: use_fully_connected_subgroup: true use_geometric_product:
+        true mix_mvpseudoscalar_into_scalar: true zero_bivector: false evaluate: true evaluation: batchsize: 16384 train_subsample:
+        2000 save_predictions: false find_BS: false BS_finding: ema_alpha: 0.9 n_batches_big: 20 n_batches_small: 10 count_flops:
+        false mlflow: db: ${base_dir}/runs/${exp_name}/mlflow/mlflow.db artifacts: ${base_dir}/runs/${exp_name}/mlflow_artifacts
+        fine_tune: pretrained_path: /lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/tp3_ladder_r3/trial_0185/models/model_run0_best.pt
+        target_stats: own offshell_stats: parent parent_offshell_stats: null lr_scale: 1.0 layer_decay: 1.0 freeze_blocks:
+        [] reset_output_head: false'
+      at: '2026-12-14T02:40:48+00:00'
+      by: aa84a203c9dfe0d22
+    - text: Loss MSE on the standardized log|M|^2 (amp_trafos log, standardization), L2 regularisation, sign head; 8000 steps
+        (increment_steps), CosineAnnealingLR, batch 16384; D_train = data.train_subsample (1000 at d6), val/test read capped
+        at eval_subsample 10000; EMA on
+      src: /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/trm7/cfg_r3_d6.yaml:15-149
+      cited: 'train_subsample: 1000 eval_subsample: 10000 phase_space_on_pool: true subsample: null include_permsym: true
+        train_test_val: - 0.4 - 0.5 - 0.1 no_props: false trafos: {} amp_trafos: - log - standardization incl_fvs: false use_PIDs:
+        false spin_onehot: true color_onehot: true generation_feature: true generation_onehot: true prop_is_massless: true
+        standardize_props: true mass_from_momenta: false coupling_scalars: true internal_mass_scalars: true internal_mass_pdgs:
+        - 23 - 6 - 25 resonance_per_event: false offshell_per_event: true target_propagators: false target_propagator_pdgs:
+        - 23 - 24 - 6 - 25 target_propagator_widths: 23: 2.4414 24: 2.0476 6: 1.5083 25: 0.006382 target_propagator_straddle:
+        0.005 target_propagator_tchannel: false target_propagator_tchannel_max_final: 2 target_propagator_tchannel_norm: null
+        offshell_stats: null amp_orders: - - 1 - 0 - 0 - 2 train: true training: iterations: 8000 optimizer: AdamW lr: 0.001410075
+        batchsize: 16384 validate_every_n_steps: 100 validate_frac: 0.01 clip_grad_norm: 5 scheduler: CosineAnnealingLR train_test_val:
+        - 0.4 - 0.5 - 0.1 subsample: null es_patience: 100000000000000 es_load_best_model: true save_intermediate: false load_best_previous:
+        true save_gradients: false save_weights: false save_preds_intermediate: false get_ID: false clip_grad_value: null
+        max_grad_norm: null diverge_patience: 50 log_every_n_steps: 1000 use_balanced_sampler: false sampler_log_every_n_vals:
+        10 sampler_alpha_ema: 0.7 sampler_min_alpha_frac: 0.25 sampler_alpha_min: 0.05 sampler_sig_k: 2.0 sampler_warmup_vals:
+        10 sampler_probe_max: 15 sampler_reprobe_every: 20 sampler_alpha_window: 30 sampler_solo_alpha_path: null sampler_deficit_gamma:
+        1.5 sampler_deficit_cap: 2.0 sampler_plateau_floor: 0.3 num_workers: 2 betas: - 0.9 - 0.999 eps: 1.0e-08 weight_decay:
+        0 scheduler_scale: 1 cosanneal_warmup_steps: 0 cosanneal_warmup_frac: 0.1855548 cosanneal_eta_min: 5.074939e-08 reduceplateau_factor:
+        0.1 reduceplateau_patience: 50 onecycle_max_lr: 10 onecycle_pct_start: 0.3 mup_use_optim: true ema_decay: 0.9711128
+        float16: false enable_flash_sdp: false enable_math_sdp: true enable_mem_efficient_sdp: false force_xformers: false
+        allow_tf32: true fused_optimizer: true loss: MSE heterosc_beta: 0.0 heterosc_sigma_only: false heterosc_mu_only: false
+        heterosc_rank_curve: false rank_curve_max_events: 50000 loss_aggregation: mean excess_reference: null excess_beta:
+        0.0 sign_head: true sign_loss_weight: 1.0 loss_aggregation_tau: 0.0 val_aggregation: geometric_mean dtype: float32
+        regularization: L2 regularization_lambda: 1.746205e-07 result_path: /lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/tp3_r3fte_ee_bb_nlo_d6/results/hp0050_t8000_1790909703.json
+        is_dyhpo_run: true increment_steps: 8000'
+      at: '2026-12-14T02:40:48+00:00'
+      by: aa84a203c9dfe0d22
+    - text: 'Checkpoint: models/model_run0_best.pt, the validation minimum; eval loads it as the run validated it (EMA weights
+        when the checkpoint carries them, else the stored weights; ema_applied in eval_delta.json)'
+      src: tools/rebuild_run.py:95-114
+      cited: 'def load_best_weights(model, run_dir): """Load the best checkpoint (es_load_best_model: the validation minimum)
+        into `model` as the run validated it. A checkpoint written since D63 with EMA on ("model_is_ema") holds the EMA weights
+        in "model"; an older one holds the live weights there, and the EMA shadow is applied over model.parameters() (the
+        order ExponentialMovingAverage was built with). Returns True if the weights loaded are the EMA weights.""" ck = _load_best_ckpt(run_dir)
+        model.load_state_dict(ck["model"]) if ck.get("model_is_ema"): return True ema = ck.get("ema") if not ema: return False
+        params = list(model.parameters()) shadow = ema["shadow_params"] assert len(shadow) == len(params), f"{run_dir}: EMA
+        shadow has {len(shadow)} tensors, model {len(params)}" with torch.no_grad(): for p, s in zip(params, shadow): assert
+        p.shape == s.shape, f"{run_dir}: EMA shadow shape {tuple(s.shape)} != {tuple(p.shape)}" p.copy_(s.to(p.device, p.dtype))
+        return True'
+      at: '2026-12-14T02:40:48+00:00'
+      by: aa84a203c9dfe0d22
+    - text: 'Eval: tools/eval_delta.py rebuilds each run from its config.yaml with EMA, training and fine-tune parent loading
+        off, data stats asserted against data_stats.json, and reshift_mass_scheme on (the D111 shift added back for runs trained
+        before the 2026-11-29 correction), writes preds_test.npz; run on Jean Zay V100 (tf32 flag a no-op there, fp32)'
+      src: tools/eval_delta.py:78-104
+      cited: 'def build(run_dir, out_dir, seed=None, tf32=None, kit_hard=False, whole_test=False, zero_shot=False): """The
+        run rebuilt through init_model (EMA off, no weights loaded), its statistics asserted against its data_stats.json."""
+        cfg = OmegaConf.load(os.path.join(run_dir, "config.yaml")) with open_dict(cfg): cfg.train = False; cfg.evaluate =
+        False; cfg.plot = False; cfg.save = False cfg.use_mlflow = False; cfg.count_flops = False; cfg.ema = False cfg.warm_start_idx
+        = None cfg.training.validate_frac = 0; cfg.training.validate_every_n_steps = 1 if cfg.get("fine_tune") is not None
+        and zero_shot: # the fine-tune''s step 0: init_model loads its parent exactly as the fine-tune did (head rows by role,
+        # parent_shared stats from this run''s data_stats.json), and no weights of the run itself are loaded assert cfg.fine_tune.get("pretrained_path"),
+        f"{run_dir}: --zero-shot needs a fine-tune run" cfg.fine_tune.pretrained_path = siteconf._expand_str(str(cfg.fine_tune.pretrained_path))
+        elif cfg.get("fine_tune") is not None: cfg.fine_tune.pretrained_path = None cfg.fine_tune.reset_output_head = False
+        cfg.evaluation.save_predictions = True if not cfg.data.get("memmap", False): # scored on the target it trained on:
+        a one-loop pool corrected since (tools/unshift_pools.py, D111) gets # its stored shift back when this run''s training
+        ended before the correction (2026-11-30 design review) cfg.data.reshift_mass_scheme = True cfg.data.reshift_span_ckpt
+        = os.path.join(run_dir, "models", "model_run0_best.pt") if not torch.cuda.is_available(): cfg.evaluation.batchsize
+        = 256   # the CPU''s dense attention mask is (tokens)^2: 16384 events would need ~GBs if tf32 is not None: cfg.training.allow_tf32
+        = tf32   # TF32 matmuls (H100/A100; a no-op on V100)'
+      at: '2026-12-14T02:40:48+00:00'
+      by: aa84a203c9dfe0d22
+    - text: 'Measure: Delta = raw_pred/raw_truth - 1 per test event (collect_delta.py), m = median over test events of |ln(|M|^2_pred/|M|^2_true)|
+        (relm_delta.med); an evaluation stands for its cell only if its rebuilt validation MSE (val_loss_rebuilt x prepd_std^2)
+        is within TOL = 1.2x of the recorded one, else listed apart'
+      src: analysis/transfer/relm_delta.py:9-99
+      cited: 'TOL = 1.2   def load(): d, meta = {}, {} for f in sorted(glob.glob(os.path.join(HERE, "delta_data", "*.npz"))):
+        with np.load(f) as z: for k in z.files: if k == "_meta": meta.update(json.loads(z[k].tobytes().decode())) else: d[k]
+        = z[k] return d, meta   DELTA, META = load()   SKIPPED = []   # (cell, why): evaluations missing or not reproducing
+        their recorded MSE RERUN = {}     # cell -> the retrained trial''s record over the original trial''s record   def
+        delta_of(key_base, rec, cell): """The test Delta of one run: the evaluation whose rebuilt MSE is nearest the recorded
+        one, None (listed) when none exists or none is within TOL.""" cands = [k for k in DELTA if k == key_base or re.fullmatch(re.escape(key_base)
+        + r"(_rerun\d*|_r\d+)?(_tf32o(n|ff))?", k)] if not cands: SKIPPED.append((cell, "no evaluation")) return None with_meta
+        = [k for k in cands if META.get(k)] if not with_meta: SKIPPED.append((cell, "no rebuilt MSE to check")) return None
+        k = min(with_meta, key=lambda c: abs(np.log(META[c] / rec))) own = META.get(k + "@rec")   # a retrained trial (job_rerun_trial.sh):
+        precision checked against its own record if abs(np.log(META[k] / (own or rec))) > np.log(TOL): SKIPPED.append((cell,
+        f"rebuilt MSE {META[k]:.3g} against recorded {own or rec:.3g}")) return None if own: RERUN[cell] = own / rec return
+        DELTA[k]   def cell_delta(b, cell): if b is None: SKIPPED.append((cell, "no trial")) return None rec, sw, hp = b for
+        s in (sw, sw + "_002"): if any(k.startswith(f"{s}__trial_{hp:04d}") for k in DELTA): return delta_of(f"{s}__trial_{hp:04d}",
+        rec, cell) SKIPPED.append((cell, "no evaluation")) return None   def abs_ln(delta): """|ln(pred/true)| per event.
+        pred/true <= 0 (a wrong sign, possible on the sign-changing EW one-loop target) and a non-finite Delta have no log
+        ratio: both are scored inf, the worst error, never dropped, and counted by stats().""" r = 1.0 + delta.astype(np.float64)
+        out = np.full(r.shape, np.inf) ok = np.isfinite(r) & (r > 0) out[ok] = np.abs(np.log(r[ok])) return out   def stats(delta):
+        r = 1.0 + delta.astype(np.float64) return {"med_abs_ln": float(np.median(abs_ln(delta))), "med_abs_delta": float(np.median(np.where(np.isfinite(r),
+        np.abs(r - 1), np.inf))), "frac_wrong_sign": float(np.mean(np.isfinite(r) & (r <= 0))), "n_nonfinite": int((~np.isfinite(r)).sum())}   #
+        a retrained trial whose record is off the original''s beyond the seed band is not read (transfer_relmeasure''s passed
+        # design, 2026-11-30): its (sweep, hp), from the cells transfer_relmeasure.py marks apart APART = {(c["sweep"], c["hp"])
+        for c in json.load(open(os.path.join(HERE, "relmeasure_cells.json")))["cells"].values() if c and c.get("apart")}   def
+        report(): """Every trial a relative-measure figure could not read, and why (printed when such a figure is drawn)."""
+        for c, why in SKIPPED: print(f"relm: not drawn: {c}: {why}")   def med(sweep, hp, rec): """median |ln(pred/true)|
+        of one trial (rec: its recorded MSE of log|M|^2), None when it has no evaluation that reproduces it (listed in SKIPPED)."""
+        if (sweep.removesuffix("_002"), hp) in APART: SKIPPED.append((f"{sweep} hp{hp}", "rerun record off the original beyond
+        the seed band")) return None d = cell_delta((rec, sweep, hp), f"{sweep} hp{hp}") return None if d is None else float(np.median(abs_ln(d)))'
+      at: '2026-12-14T02:40:48+00:00'
+      by: aa84a203c9dfe0d22
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
