@@ -109272,6 +109272,15 @@ entries:
       NEXT on its end: copy_digest compare, site copy the 2 stamps, restamp and --gate on JZ, then step 4''s 4 reads (scratchpad
       zh_resub.sh) and relaunch fgft_full_main14 with --allow-jeanzay. Step 7: check_pp_pools --labels --write-stubs FA-ccin2p3-5cf8a8e9
       (dc_gg_gttx), FA-ccin2p3-e037063a (dc_sxsx_sxsxh); then audit_pools on both, site copy to JZ, restamp, gate.'
+  - at: '2026-12-14T21:43:37+00:00'
+    text: '2026-12-14 22:45: the CC ''changed since its audit'' refusals of the v4_epem_hvmvmxz / v4_uux_addxgz train_smix
+      pools (old fgft_ trials, E27970-E28057): nothing rewrote the pools (bytes 2026-11-12, FA-ccin2p3-f0bf0837 ls); their
+      stamps (2026-12-02 03:05) were written by the first audit_pools (9ec240d38), whose key held alpha_s as [size, mtime];
+      38bb36aa9 (03:09) made it a sha256, so every stamp of that first run reads as a rewrite. Re-audited (f0bf0837 pass);
+      the fgft_full_ trials on both pools pass the gate. Fix 4a34cb771: gate reports ''stamp of an older audit format (pool
+      bytes unchanged): re-audit'' (tests/test_audit_pools.py). Not fixed: other first-run stamps on CC still refuse their
+      runs until re-audited (now named correctly). First fgft_full_ trial log (FA-ccin2p3-2243a9da) trains mu and sigma: val
+      NLL 10.75 -> -4.7 by step 1870, no sigma-only line.'
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
