@@ -16577,8 +16577,7 @@ entries:
       be started by hand)
     '35': '2026-12-21: re-measure refusal cost on 2026-12-14..12-21, the first full week after the 2026-12-13 gate changes
       (token_share.py --refusals), against 2026-12-04..12-11 and 2026-11-09..23'
-    '38': '2026-12-14: re-check against the owed-figure gate (stop_conditions.py --owed) whether these figures were sent;
-      the cold read a1515552db10fd724 handed back 2026-12-04T15:15'
+    '38': '2026-12-15: re-check .claude/.sent_figs for the 10 held figures (main session sends them)'
     '39': '2026-12-15: the main session sends the set-aside list (scratchpad set_aside_list.txt); re-check the main transcript'
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
   owner:
@@ -18404,7 +18403,7 @@ entries:
   step_waits_at:
     '36': '2026-12-04T10:25:38+00:00'
     '37': '2026-12-04T14:25:13+00:00'
-    '38': '2026-12-13T18:29:48+00:00'
+    '38': '2026-12-14T00:21:05+00:00'
     '39': '2026-12-14T00:20:43+00:00'
     '40': '2026-12-13T21:03:48+00:00'
     '11': '2026-12-13T18:29:05+00:00'
