@@ -95867,17 +95867,33 @@ entries:
       Check 3: 3 seeds, measured spreads SP 2.01, N@S 2.05 against the 2.84 split. Check 5 searched docs/results.tex and site
       decisions for skip_loop, loop lines, input_stats_from, offshell_stats, mass_stats, tokenizer, input stat: nothing prior.'
   handoff:
-    state: 'Step 7a b b~ ZZ read: finding 2026-12-14 step 7a, data/search_read_s7.json @2416d06c1. Step 7 t t~ running: `tail
-      ~/.local/share/ccorch/detached/20261214-164158_ftedge_s7c.log`. Step 9 design passed; code on branch ftedge_s9_inputs
-      @7d1d064ea, not merged: `cat .claude/.review_state/repo-reviewer.holder`. Next commands: repo-reviewer on the branch,
-      merge, `site pick FA --jobs 15`, `python analysis/ft_edge/submit_step2.py --site ccin2p3 --picks s3 --only ''SP\+''`.
-      Step-6 figures @400923331.'
-    decisions: 'Joaquin''s: D631, D746. Mine: step 9 parts from the code diff (base_experiment.py:1658 head map only under
-      own).'
-    ruled_out: step 1, step 8
-    running: detach ftedge_s7c; detach ftedge_reviewlock
-    files: analysis/ft_edge/search_read.py, worktrees/ftedge_s9_inputs
-    written: '2026-12-14T16:10:11+00:00'
+    state: 'Step 7a b b~ ZZ READ (finding 2026-12-14 step 7a, data/search_read_s7.json @2416d06c1): by val MSE G=scr/ft 3.25
+      (a gain beyond 2.38), by val median 1.32 within; the scratch pick is 3x step 6''s S. The design rule (G within 2.38x
+      of the band edge) sends both picks (ft trial 363, scr trial 497) to 3-seed reruns: a new step, not designed (`python3
+      tools/plan.py show ft_edge`). Figure not drawn: `FTEDGE_STEP=7 FTEDGE_TARGETS=bbx_zz .venv-cpu/bin/python analysis/ft_edge/search_read.py
+      --figs` fails in tools/plot.py (legend not inside one axes'' box, a one-panel figure), draw with both targets. Step
+      7 t t~: requeued under detach ftedge_s7c (`tail ~/.local/share/ccorch/detached/20261214-164158_ftedge_s7c.log`); when
+      it ends: `python analysis/ft_edge/cells.py`, `readout.py collect s7`, `FTEDGE_STEP=7 search_read.py --figs`. Gap not
+      fixed: drive.py''s pool check before a site''s first trial does not check Born/alphas sidecars (E27667: Jean Zay lacked
+      them; 10 files site-copied, md5 equal); where in drive.py not checked. Step 9 design PASSED, NOT submitted: branch ftedge_s9_inputs
+      @7d1d064ea not merged, repo-reviewer lock held by another reviewer (`cat .claude/.review_state/repo-reviewer.holder`);
+      then review, merge, `site pick FA --jobs 15`, `python analysis/ft_edge/submit_step2.py --site ccin2p3 --picks s3 --only
+      ''SP\+''`, plan run, plan wait 3; at the read add pairs SP+X/SP and NatS/SP+all and the input-equality check to step2_read.py.
+      Ridge plateau: real, not a clip (trajectory.py:226-236; data/step6_traj.json). Step-6 figures redrawn @400923331, captions
+      cap9_*.txt in the session scratchpad.'
+    decisions: 'Joaquin''s: D631, D746, D737, D748, D762. Mine (re-justify): step 9''s parts read from the N@S/SP config and
+      data_stats diff (head map dropped: base_experiment.py:1658 rewrites the head only under target_stats=own; the init reached
+      through SP+all against N@S); the off-shellness arms keep the loop lines (design-reviewer FIX); the failed t t~ step-7
+      trials requeued with their penalties removed (a setup crash, not the HPs).'
+    ruled_out: 'Lost edge as an MSE artefact: no (step 1). t t~: the path''s loss is not the standardization alone (step 8).
+      Ridge 0.1 plateau as a clip: no (trajectory.py:226-236 and tools/linear_readout.py:78-94 clip nothing; data/step6_traj.json:
+      every spiking run, blown or not, reads 0.097-0.107 at steps 885-1882 with large LOO lambda, below the constant predictor''s
+      0.130; lambda against the grid top not checked, s0 not stored).'
+    running: detach ftedge_s7c (t t~ step-7 searches); detach ftedge_reviewlock (exits when the repo-reviewer lock frees)
+    files: analysis/ft_edge/{search_read,reread,cells,step2_read,submit_step2}.py, analysis/ft_edge/data/search_read_s7.json,
+      worktrees/ftedge_s9_inputs (experiment.py scratch_input_stats, config/amplitudes.yaml, tests/test_scratch_input_stats.py,
+      sweep/sweep_config_ftedge_s9_*_ee_ttbar_nlo.yaml, analysis/ft_edge/step9_design.sh)
+    written: '2026-12-14T16:19:27+00:00'
   step_waits:
     '3': detach ftedge_reviewlock
     '4': FA-ccin2p3-565ba33c
