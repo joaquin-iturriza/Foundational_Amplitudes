@@ -31,7 +31,7 @@ while IFS= read -r f; do
     # per-checkout runtime state (review watermarks, watchdog state, the plan's check cache and state) is bookkeeping of
     # that checkout, never a result: the trunk holds its own (D334, 13 merged worktrees refused on these alone)
     case "$f" in */__pycache__/*|__pycache__/*|*.pyc|.pytest_cache/*|*/.pytest_cache/*) continue ;;
-        .claude/.review_state/*|.claude/.watchdog_state.json|.claude/.notes_flushed|plan/.check_cache.json|plan/.state.json) continue ;;
+        .claude/.review_state/*|.claude/.watchdog_state.json|.claude/.compact_listed|.claude/.notes_flushed|plan/.check_cache.json|plan/.state.json) continue ;;
         docs/*.aux|docs/*.log|docs/*.out|docs/*.toc) continue ;; esac     # LaTeX build products of docs/*.tex
     cmp -s "$WT/$f" "$REPO/$f" || left+=("$f")
 done < <(git -C "$WT" ls-files --others; git -C "$WT" ls-files --others --ignored --exclude-standard)
