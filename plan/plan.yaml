@@ -64197,7 +64197,7 @@ entries:
     - 4
   owner:
     agent: aa84a203c9dfe0d22
-    state: working
+    state: closed
     since: '2026-12-14T02:34:21+00:00'
     state_at: '2026-12-14T05:19:18+00:00'
     context: 245602
@@ -64957,20 +64957,20 @@ entries:
   step_waits:
     '2': detach trm7_redraw3
   handoff:
-    state: '2026-12-14 04:05. Step 4 done: the 49 Jean Zay one-loop e+e- -> b bbar trials evaluated (FA-jeanzay-81301929,
-      -c9931727, -60ec7ca6), collected to analysis/transfer/delta_data/jeanzay_bbnlo.npz (49 keys with rebuilt MSE); none
-      off 1.2x (HELD 0, OFF unchanged in trm6/missing.py over scratchpad trm7/{rf,rfp,fs}.out). relmeasure_cells.json rebuilt
-      identical (par:ladder_relmeasure numbers unchanged). rung_focus_relm, rung_focus_paper_relm, finale_synth_paper_relm
-      redrawn (b55c4b66c layouts); captions in scratchpad trm7/cap_*.txt, check_caption OK; old versions in trm7/old_*.png.
-      done_when passes. Setup record checked (a990c144dfdb10324). Left: the redraw hand-back to Joaquin, then plan done --writeup
-      aae8c2e71 once nothing of his comments is open.'
-    decisions: 'Joaquin''s: D627, D636, D655, D111, D926. Mine: entry not closed until the redraw is seen (his comments would
-      land on it); cap.py sentence on the paper figure corrected to the 32k reading of draw_arm (rung_focus.py:45-63).'
-    ruled_out: none new
+    state: '2026-12-14 06:40. Step 4 (the 49 Jean Zay one-loop b bbar trials) and step 3 (fixed-run cells) done. relm_delta
+      now reads fixed runs (45ad8e527, tests/test_relm_fixed_run.py): 8 cells added; 58 fixed runs have no checkpoint on any
+      site (scratchpad trm7/lad_gone.txt). relmeasure_cells.json unchanged. rung_focus_paper_relm and finale_synth_paper_relm
+      redrawn at 753fc2c36+45ad8e527, cold-read by two fresh agents, captions in scratchpad trm7/cap_*.txt (built by trm7/cap.py,
+      trm7/capf.py with trm7/missing.py; coverage check trm7/cover.py), check_caption OK. Open: question to Joaquin (plan
+      ask, step 4): retrain the 37 synthetic fixed runs (~2.1 GPU-h of training) or leave them out. After his answer and the
+      send: plan done transfer_relmeasure --writeup aae8c2e71 (or retrain first).'
+    decisions: 'Joaquin''s: D627, D636, D655 (the deleted ladder/finale runs left out, carried to the 21 finale fixed runs),
+      D926. Mine: synthetic above finale diamonds (zorder); fixed-run cells with no checkpoint named in captions as deleted.'
+    ruled_out: 'eval-only re-read of the 58 fixed runs: no checkpoint (lxplus/CC/Jean Zay runs, Jean Zay STORE tars)'
     running: none
-    files: analysis/transfer/delta_data/jeanzay_bbnlo.npz, analysis/transfer/figs/{rung_focus_relm,rung_focus_paper_relm,finale_synth_paper_relm}.png,
-      scratchpad trm7/, trm6/cap.py
-    written: '2026-12-14T02:49:05+00:00'
+    files: analysis/transfer/relm_delta.py, rung_focus.py, finale_synth_scaling.py, tests/test_relm_fixed_run.py, scratchpad
+      trm7/
+    written: '2026-12-14T05:22:13+00:00'
   findings:
   - at: '2026-11-29T01:18:49+00:00'
     text: 'CC''s ee_bb_nlo test pool (datasets/ee_bb_nlo_25-1000GeV_test_amplitudes.npy) was rewritten on 2026-11-29 around
