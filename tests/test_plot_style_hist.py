@@ -187,6 +187,10 @@ def test_log_ratio_decade_ticks_same_height():
         assert min(pred) < 100 * 10 ** -0.5 or lo > 0.5, lo   # 0.95..3.7: no empty decade below 0.95
         assert len(r.yaxis.get_minorticklocs()) > 0   # 2..9 x 10^k: the axis reads as log
         hs.append(r.get_position().height / ax.get_position().height)
+        fig, ax = ps.figure()
+        r = ps.true_pred_hist(ax, [dict(label="m", edges=e, truth=t, pred=np.array(pred, float))], log_ratio=True,
+                              pow_ticks=True)
+        assert all(l.get_text().startswith("$10^") for l in r.get_yticklabels()), [l.get_text() for l in r.get_yticklabels()]
     assert np.isclose(hs[0], hs[1]) and hs[0] > 0.4, hs
 
 

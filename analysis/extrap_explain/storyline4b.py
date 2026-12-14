@@ -230,7 +230,7 @@ def draw(o, name):
     pdraw({"kind": "box", "out": f"{figs}/{name}_thirds", "records": recs, "arms": st, "groups": groups,
            "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.6, "legend_pt": "min"})
     tp = {"kind": "truepred", "arms": st, "ylabel": SIGMA, "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$",
-          "log_ratio": True, "fit_top": True, "legend_pt": "min", "h_mult": 2.2,
+          "log_ratio": True, "pow_ticks": True, "fit_top": True, "legend_pt": "min", "h_mult": 2.2,
           "legend": "upper right"}   # falling spectra: the legend over the tail needs the least headroom
     for r in hists(o):
         # each figure's log ratio range from its own bins, out to powers of ten (third cold read 2026-12-14: one

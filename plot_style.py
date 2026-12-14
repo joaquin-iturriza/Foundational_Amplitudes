@@ -677,11 +677,12 @@ def _spread(ticks, fwd, gap=0.25):
     return sorted(kept)
 
 
-def _log_tick_labels(ticks):
+def _log_tick_labels(ticks, pow_ticks=False):
     """One style per axis (cold read 2026-12-14: '1, 10, 100' beside '10^3, 10^5'): every tick a power of ten and one
-    outside 0.01..100 -> all written 10^k; otherwise each as _log_tick_label."""
+    outside 0.01..100 (or `pow_ticks`: one style across a figure set) -> all written 10^k; otherwise each as
+    _log_tick_label."""
     pw = all(v > 0 and np.isclose(10 ** round(np.log10(v)), v) for v in ticks)
-    if pw and any(not 1e-2 <= v <= 1e2 for v in ticks):
+    if pw and (pow_ticks or any(not 1e-2 <= v <= 1e2 for v in ticks)):
         return [rf"$10^{{{round(np.log10(v))}}}$" for v in ticks]
     return [_log_tick_label(v) for v in ticks]
 
@@ -718,7 +719,7 @@ def ratios_of(models):
 
 
 def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel=None, ratio_label=r"$N_{\rm pred}/N_{\rm true}$",
-                   beyond="edge", shared_ratios=None):
+                   beyond="edge", shared_ratios=None, pow_ticks=False):
     """True against predicted histograms with the pred/true ratio directly under them on the same x axis
     (hist_ratio): the one layout of the papers' true-vs-predicted figures (analysis/data_saving/example_reruns,
     analysis/catalog_v4/paper_sec3_figs, tools/kit_vs_mlp). `models`: dicts {label, edges, pred, truth, style, n}: one
@@ -733,6 +734,8 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
     (beyond="edge") or left out (beyond="hide", Joaquin 2026-12-07: edge markers "make it hard to read").
     `shared_ratios`: the per-bin ratios of every panel of a figure (a list of arrays, `ratios_of`); with ratio="auto"
     each panel then takes the same axis, range and ticks (cold read 2026-12-14: Muon figure ticks 0.2, 0, 3.9).
+    `pow_ticks`: a log ratio axis labels every tick 10^k, so a set of figures shares one tick style (third cold read
+    2026-12-14 of storyline4b).
     Returns the ratio axes."""
     te, tc = truth if truth is not None else (models[0]["edges"], models[0]["truth"])
     te, tc = np.asarray(te, float), np.asarray(tc, float)
@@ -815,7 +818,7 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
             lo_f = min(lo_f, 10.0 ** ((L - F * H) / (1 - F)))
         r.set_ylim(lo_f, ratio[1] * pad)
         ticks = log_ticks(*ratio, most=7)   # the range ends on powers of ten: one tick per decade
-        labels = _log_tick_labels(ticks)
+        labels = _log_tick_labels(ticks, pow_ticks)
         if zero:   # each arm's markers one row up from the frame's bottom edge, so arms empty in one bin do not cover each other
             from matplotlib.transforms import offset_copy
             hit = [(m, rat) for m, rat in zip(models, rats) if (rat == 0).any()]
