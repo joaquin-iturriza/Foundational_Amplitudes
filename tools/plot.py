@@ -808,6 +808,8 @@ def draw(spec, out=None):
     kw = dict(**({"ncol": spec["ncol"]} if spec.get("ncol") else {}),
               **({"fontsize": ps.LEGEND_MIN_PT} if spec.get("legend_pt") == "min" else {}),
               **({"title": spec["legend_title"]} if spec.get("legend_title") else {}))   # e.g. the process, heading its arms
+    if "title" in kw and "fontsize" in kw:
+        kw["title_fontsize"] = kw["fontsize"]
     if spec.get("legend") != "none":   # "none": this panel's legend is the figure's one legend, drawn in another panel
         ps.legend(leg_ax, spec.get("legend", "upper left"), **kw)
     if spec.get("process") and proc_ax is not None:
