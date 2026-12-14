@@ -98514,9 +98514,9 @@ entries:
       to be consistent'', with D426 and D700: the batch is fixed, not searched'
   owner:
     agent: a3236988c2169f06a
-    state: working
+    state: closed
     since: '2026-12-14T00:27:10+00:00'
-    state_at: '2026-12-14T11:12:43.271000+00:00'
+    state_at: '2026-12-14T11:13:41+00:00'
     context: 294707
     context_at: '2026-12-14T01:20:55+00:00'
   designs:
