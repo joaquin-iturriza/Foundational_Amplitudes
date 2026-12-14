@@ -93290,11 +93290,6 @@ entries:
       the scratch searches re-run in the same space as the matched control (ftedge_s7_scr_*); read each fine-tune pick against
       its scratch pick in test median |ln| per region; design (analysis/ft_edge/step7_design.sh), review, submit at site pick''s
       width'
-    2: 'Step 8 (the path''s first part, the target standardization, one change; D746 keeps fine-tunes off own): on e+e- ->
-      t t~ one loop and b b~ -> Z Z, D_train 3162, 8500 steps, seeds 42-44, scratch at S''s step-3 settings with the target
-      standardized by the parent''s pooled (mu, sigma) (data.target_stats_from, worktree ft_edge_tsf @a6917da15, in review)
-      against step 6''s S (the standardization alone) and step 6''s N@S against it (the rest of the path); test median |ln|
-      per region and the trajectory measure; design, review, submit at site pick''s width'
     3: 'Step 9 (step 8''s ''both beyond'' branch on e+e- -> t t~ one loop: N@S/SP 2.84 beyond 2.05): the rest of the fine-tune
       path, one change each against SP (scratch with the parent''s standardization) at S''s step-3 settings, D_train 3162,
       8500 steps, seeds 42-44: the parent''s tokenizer, the parent''s input (momentum and mass) statistics, the head map,
@@ -95725,7 +95720,6 @@ entries:
     '3': FA-ccin2p3-dbb8d70d FA-ccin2p3-a04dec07 FA-ccin2p3-c30dda14 FA-ccin2p3-51854c36 FA-ccin2p3-ec7337a0 FA-ccin2p3-d534153c
       FA-ccin2p3-016a0a69 FA-ccin2p3-97a3be3e FA-ccin2p3-31082c60 FA-ccin2p3-9ceb32ee
     '4': '2026-12-15: the successor owner designs the parent_shared search re-run (reads nothing from step 6)'
-    '2': FA-ccin2p3-f4f63845 FA-ccin2p3-ac0fc830 FA-ccin2p3-f97bb5a9 FA-ccin2p3-0d60e85c FA-ccin2p3-12a87f3c FA-ccin2p3-3c04cf74
     '1': 'detach ftedge_s7; when it ends (the t t~ searches have 8 of 8 finished, all failed on JZ for the missing parent,
       now copied; the driver exits when the last b b~ ZZ trials FA-ccin2p3-8177b441 49962678 835948e4 end), rerun: tools/detach.py
       --entry ft_edge --name ftedge_s7b -- .venv-driver/bin/python sweep/drive.py --config sweep/sweep_config_ftedge_s7_ft_ee_ttbar_nlo.yaml
@@ -96103,12 +96097,6 @@ entries:
       if:
       - 'the fine-tune pick beats scratch beyond the band: the edge is kept; report to Joaquin with both searches'' figure'
       - 'within or a loss: step 6''s decomposition re-run at the new picks, step 8 reads the standardization'
-    2:
-      feeds: why the fine-tune path loses the edge on e+e- -> t t~ one loop under parent_shared (D631, D746)
-      if:
-      - 'scratch with the parent''s standardization loses against S beyond s: the standardization is the path''s loss; reported
-        to Joaquin with its figure (D746 is his)'
-      - 'within S: the next part of the path (tokenizer, off-shellness statistics, head map) is designed, one change each'
     3:
       feeds: which part of the fine-tune path, beyond the target standardization, loses the edge on a target the parent never
         saw (D631)
