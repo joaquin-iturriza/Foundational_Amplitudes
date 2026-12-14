@@ -174,12 +174,50 @@ def cause(reads):
           "no stamp", sum(v.get("mismatch") is None and "missing" not in v for v in out.values()))
 
 
+def draw_cause(path):
+    """figs/dtd_cause_dr: m = med|Delta| per min Delta R bin, the median over the processes of each order-stamp group
+    (bars: their quartiles; a bin is kept for a process with at least 20 events, for a group with at least 3
+    processes), one panel per pretraining. Prints the step's numbers (r_in, r_all per group with
+    process-bootstrap 95% intervals)."""
+    from tools.plot import draw as pdraw
+    D = json.load(open(path))
+    E, P = D["dr_edges"], {k: v for k, v in D["processes"].items() if "missing" not in v and v.get("mismatch") is not None}
+    xc = [np.sqrt(max(a, 0.05) * b) for a, b in zip(E[:-1], E[1:])]   # log centre; the first bin's lower edge 0 taken as 0.05
+    recs, facts = [], {}
+    for i, c in enumerate(("v4_qn", "dan_qn")):
+        for g, mm in (("differ", True), ("agree", False)):
+            G = [v for v in P.values() if v["mismatch"] is mm]
+            for k, x in enumerate(xc):
+                y = [v[c]["dr_bins"][k]["m"] for v in G if v[c]["dr_bins"][k]["m"] is not None and v[c]["dr_bins"][k]["n"] >= 20]
+                if len(y) >= 3:
+                    q = np.quantile(y, [0.25, 0.5, 0.75])
+                    recs.append({"panel": i, "arm": g, "x": float(x), "y": float(q[1]), "yerr": [float(q[1] - q[0]), float(q[2] - q[1])]})
+            for w in ("in", "all"):
+                r = np.array([np.log10(v[c][w]["m"] / v[c]["twin"]["m"]) for v in G if v[c].get(w) and v[c].get("twin")])
+                rng = np.random.default_rng(0)
+                b = np.median(rng.choice(r, (2000, len(r))), axis=1) if len(r) else np.array([np.nan])
+                facts[f"{c}.{g}.r_{w}"] = [float(np.median(r)) if len(r) else None, *map(float, np.quantile(b, [0.025, 0.975])), len(r)]
+            facts[f"{c}.{g}.f_in_median"] = float(np.median([v["f_in"] for v in G])) if G else None
+            facts[f"{c}.{g}.n"] = len(G)
+    for k, v in facts.items():
+        print(k, v)
+    json.dump(facts, open(f"{HERE}/data/dtd_cause_facts.json", "w"), indent=1)
+    pdraw({"kind": "panels", "out": f"{HERE}/figs/dtd_cause_dr", "records": recs,
+           "arms": {"differ": {"label": "order vectors differ", "color": "vermillion", "marker": "o"},
+                    "agree": {"label": "order vectors agree", "color": "blue", "marker": "s", "open": True, "line": "--"}},
+           "panels": [{"label": "trained on our catalogue", "vlines": [0.4]}, {"label": "trained on Daniel's catalogue", "vlines": [0.4]}],
+           "xscale": "log", "yscale": "log", "xlabel": r"$\min\,\Delta R$",
+           "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"})
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reads", action="append", default=[], metavar="CELL=DIR")
     ap.add_argument("--draw", help="data/dtd_bias.json: draw figs/dtd_level_shape")
     ap.add_argument("--cause", action="store_true", help="step 4: orders against cuts, $SCRATCH/dtd_cause.json")
     a = ap.parse_args()
+    if a.cause and a.draw:
+        return draw_cause(a.draw)
     if a.cause:
         return cause(dict(kv.split("=", 1) for kv in a.reads))
     if a.draw:
