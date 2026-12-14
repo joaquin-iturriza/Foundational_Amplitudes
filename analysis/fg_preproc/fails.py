@@ -80,7 +80,12 @@ def read(pair, x):
             for a, k in (("g", "g"), ("R", "r"))}
 
 
+DRAW = True   # claims() only computes: the figures are drawn by their own commands
+
+
 def draw(spec):
+    if not DRAW:
+        return
     p = spec["out"] + ".spec.json"
     json.dump(spec, open(p, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), p], check=True)
@@ -337,6 +342,8 @@ def claims():
     by group (GKEY), plus the named probes' coupling part and F_g level offset"""
     import contextlib
     import io
+    global DRAW
+    DRAW = False
     out = {}
     for name, fn in (("offsets", offsets), ("summary", summary), ("spread", spread), ("content", content),
                      ("parts", parts), ("pairs", pairs)):
@@ -362,7 +369,7 @@ def claims():
     Fa = json.load(open(os.path.join(DATA, "fg_factors.json")))["processes"]
     pair, S, L = load()
     rows = {x["name"]: x for x in S["rows"] if x["axis"] != "val"}
-    out["probe"] = {n: {"coup": round(-Fa[n]["coup"][2], 2), "offset_g": round(read(pair, rows[n])["g"]["bias"], 2)}
+    out["probe"] = {n: {"coup": round(-Fa[n]["coup"][2], 2), "low_g": round(-read(pair, rows[n])["g"]["bias"], 2)}
                     for n in NAMED}
     print(json.dumps(out))
 
