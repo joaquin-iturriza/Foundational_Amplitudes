@@ -106649,7 +106649,7 @@ entries:
       fails, along with another in the same conditions with the R preprocessing to compare"; earlier result: docs/results.tex
       sec:fg-pair (finding 2026-12-10); question 2 first asked 2026-12-09T16:58 and 2026-12-11T13:17'
     blocks: step 1 waits on question 1, step 3 on question 2
-    blocks_steps: &id007
+    blocks_steps:
     - 1
     - 3
   - ask: 'Permission classifier refusal: only you can add the md_allowlist line for the note to Suprio. Type: ! echo ''backups/suprio_requests/2026-12-09_fg_our_changes.tex   #
@@ -106679,6 +106679,16 @@ entries:
     withdrawn_at: '2026-12-14T11:01:36+00:00'
     withdrawn_why: 'Joaquin 2026-12-14 ''I can''t run that command, so figure it out'': the note went to Suprio as plain text,
       no allowlist line'
+  - ask: 'Scope: your request ''compare how they fine tune on a few representative cases, F_g vs F_R and daniel''s catalog
+      vs our catalog with quantum numbers'' reads two ways: (a) two separate comparisons, F_g against F_R fine-tuned from
+      our catalog''s pretrainings, and Daniel''s catalog against ours, both with quantum numbers; or (b) one 2x2 grid, each
+      of the four pretrainings (F_g or F_R, on Daniel''s catalog or ours) fine-tuned on the same cases. Which one?'
+    at: '2026-12-14T17:38:45+00:00'
+    searched: site decisions (D912, D919, D922, D925); fg_preproc and catalog_case entries; docs/results.tex sec:fg-pair
+    prior: D912 "1. Not yet"; sec:fg-pair (the catalog_v4 F_g/F_R pretraining pair)
+    blocks: the fine-tune comparison
+    blocks_steps: &id007
+    - 3
   brief_quotes:
   - text: Could you look into this preprocessing, and look into why that might be the case? My supervisor said it could be
       because now we are basically training only on the interference terms? Or something like that? So some processes may
@@ -107667,25 +107677,15 @@ entries:
       slope -0.97/-3.29 vs F_R 0.27/1.51, per_event.py); not explained further. Ruled out: the diagram mean diluting coupling
       orders (ln max_d - ln mean_d of coupling products at most 1.99 over trained gluon processes, no relation to T_g - T_R,
       r -0.22; fails.py diagrams).'
-  ask: 'Your hold: on 2026-12-08 you said "1. Not yet" (D912) to testing Suprio''s own setup, i.e. his events, held-out d
-    dbar -> ZZZ and u ubar -> ZZZ, F_g against F_R at more seeds than his seed 42 (this entry''s step 1). Since then our catalog_v4
-    pretraining pair has shown F_g 2.9x better than F_R on d dbar -> ZZZ (median |ln(|M|^2_pred/|M|^2_true)| 0.215 against
-    0.624), so the ZZZ failure Suprio saw does not reproduce in our setup. 1. Should the seeds test on his setup run now,
-    to tell whether his ZZZ result is single-seed noise or comes from his setup, or stay held? 2. Still open from 2026-12-11
-    (a permission classifier refusal): the note to Suprio explaining our changes needs the new file backups/suprio_requests/2026-12-09_fg_our_changes.tex,
-    which the repository''s guard refuses until its path is on .claude/md_allowlist.txt, and the agent may not edit that list.
-    Will you add the line, or tell the main session to?'
-  waiting_since: '2026-12-13T17:04:39+00:00'
-  searched: 'site decisions --project FA: D912 holds step 1 and nothing releases it; D915 and D919 cover the pair and the
-    extension, not this test. CLAUDE.md: a new .tex needs Joaquin''s approval; grep on 2026-12-13 found no fg_our_changes
-    line in .claude/md_allowlist.txt'
-  ask_prior: 'D912: "1. Not yet" (2026-12-08); D915: "But then that''s not a problem of the preprocessing itself, but rather
-    the catalog not having examples. Could you do a quick, very quick pretraining on our catalog to see if and where it fails,
-    along with another in the same conditions with the R preprocessing to compare"; earlier result: docs/results.tex sec:fg-pair
-    (finding 2026-12-10); question 2 first asked 2026-12-09T16:58 and 2026-12-11T13:17'
-  blocks: step 1 waits on question 1, step 3 on question 2
+  ask: 'Scope: your request ''compare how they fine tune on a few representative cases, F_g vs F_R and daniel''s catalog vs
+    our catalog with quantum numbers'' reads two ways: (a) two separate comparisons, F_g against F_R fine-tuned from our catalog''s
+    pretrainings, and Daniel''s catalog against ours, both with quantum numbers; or (b) one 2x2 grid, each of the four pretrainings
+    (F_g or F_R, on Daniel''s catalog or ours) fine-tuned on the same cases. Which one?'
+  waiting_since: '2026-12-14T17:38:45+00:00'
+  searched: site decisions (D912, D919, D922, D925); fg_preproc and catalog_case entries; docs/results.tex sec:fg-pair
+  ask_prior: D912 "1. Not yet"; sec:fg-pair (the catalog_v4 F_g/F_R pretraining pair)
+  blocks: the fine-tune comparison
   blocks_steps: *id007
-  checked_until: '2026-12-14T17:37:15+00:00'
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
