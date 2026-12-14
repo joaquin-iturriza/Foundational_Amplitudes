@@ -94,7 +94,7 @@ def lr_cells(rows, cells, norm):
             ps.layout(fig); ps.apply_headroom(fig)
             ax = axs[0]
             lo, hi = ax.get_ylim()
-            ax.set_ylim(lo, hi * 10 ** 1.6)   # shortcut: stretch tuned by eye for 2 legend rows, redo if the legend grows
+            ax.set_ylim(lo, hi * 10 ** 1.6)   # shortcut: the 4-row legend needs about 3 decades above the top cell; ps.save's make_room grows it if short
             ps.legend(ax, "upper left", ncol=2, fontsize=ps.LEGEND_MIN_PT)
         else:
             place_legend(fig, axs)
