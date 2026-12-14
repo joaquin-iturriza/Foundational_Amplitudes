@@ -93609,12 +93609,6 @@ entries:
   - D631
   - D636
   next:
-    1: 'Step 7: re-run the two step-3 batch-searched fine-tune searches (b b~ -> Z Z tree, e+e- -> t t~ one loop, D_train
-      3162, 8500 steps) as new searches ftedge_s7_ft_* under parent_shared (vb for t t~), with the settled knobs fixed at
-      the decided values (D685, D711, D738; a new search may not search them) and batch plus lr searched, 8 trials each, and
-      the scratch searches re-run in the same space as the matched control (ftedge_s7_scr_*); read each fine-tune pick against
-      its scratch pick in test median |ln| per region; design (analysis/ft_edge/step7_design.sh), review, submit at site pick''s
-      width'
     3: 'Step 9 (step 8''s ''both beyond'' branch on e+e- -> t t~ one loop: N@S/SP 2.84 beyond 2.05): the rest of the fine-tune
       path, one change each against SP (scratch with the parent''s standardization) at S''s step-3 settings, D_train 3162,
       8500 steps, seeds 42-44: the parent''s tokenizer, the parent''s input (momentum and mass) statistics, the head map,
@@ -96378,7 +96372,6 @@ entries:
     '3': FA-jeanzay-ae5adf27 FA-jeanzay-78c6c90a FA-jeanzay-c1a1ce31 FA-jeanzay-4e523722 FA-jeanzay-6dfb57ac FA-jeanzay-9bf61be3
       FA-jeanzay-55d127f1 FA-jeanzay-9dc390c5 FA-jeanzay-61fa6c01 FA-jeanzay-cbdcd723 FA-jeanzay-13740d07 FA-jeanzay-529b15ea
       FA-jeanzay-d37968d0 FA-jeanzay-88bc49d3 FA-jeanzay-9ca8bdb7
-    '1': FA-ccin2p3-4328e5e1
     '4': FA-jeanzay-0c41ed2a FA-jeanzay-a50c3e7e FA-jeanzay-e89b1ba0 FA-jeanzay-0fbe496e FA-jeanzay-90f42e0c  FA-jeanzay-2e000173
     '5': FA-jeanzay-9d2795c7 FA-jeanzay-ea8f45f3 FA-jeanzay-01d80972 FA-jeanzay-5f288c64 FA-jeanzay-70dd5a66 FA-jeanzay-71222bb5
       FA-jeanzay-44b0e4a2 FA-jeanzay-22d99ada FA-jeanzay-282bf895 FA-jeanzay-0071b153 FA-jeanzay-1feb2119 FA-jeanzay-86e787d3
@@ -96823,12 +96816,6 @@ entries:
     checked_by: af71385debac9f8ab
     checked_at: '2026-12-13T17:40:09+00:00'
   step_why:
-    1:
-      feeds: whether a fine-tune search under the settings in force (D746 parent_shared, D685/D711/D738 defaults) keeps the
-        edge (D631)
-      if:
-      - 'the fine-tune pick beats scratch beyond the band: the edge is kept; report to Joaquin with both searches'' figure'
-      - 'within or a loss: step 6''s decomposition re-run at the new picks, step 8 reads the standardization'
     3:
       feeds: which part of the fine-tune path, beyond the target standardization, loses the edge on a target the parent never
         saw (D631)
