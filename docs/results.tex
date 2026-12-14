@@ -11491,8 +11491,8 @@ fine-tune's best checkpoint, the median of seeds 42 to 44; a band is the larger 
 % claim: split_d7.hard_over_rand_band=1.22
 % claim: split_d8.hard_over_rand_band=1.36
 % allow: 2p 0.05 0.9 50k 30k 64000 35.4 42 44 5000 10^2 10^{2.5} 10^3 10^{3.5} 10^4 because they are a momentum product, the cut and its |cos theta| bound, pool sizes, the training length, the test share below the cut (pool_coverage), seeds, the test size and the training sizes
-Two more parents ask whether the soft and collinear rows alone carry the gain. They differ from the random 30k parent only in its $e^+e^-\to d\bar dg$ pool: its $10506$ rows with
-$y<0.05$, the validation pool cut the same way, and $10506$ rows drawn at random from the same $30000$, which keep
+Two more parents ask whether the soft and collinear rows alone carry the gain. They differ from the random 30k parent only in their $e^+e^-\to d\bar dg$ pool: the $10506$ of its rows with
+$y<0.05$ (its validation pool cut the same way), and $10506$ rows drawn at random from the same $30000$, which keep
 their soft and hard mix and match the soft cut's count. The random 10.5k parent's five $2\to2$ validation losses at
 its kept checkpoint are at or below the random 30k parent's. The soft-only parent's lie $0.458$ and $0.426$ nats above
 them on $e^+e^-\to u\bar u$ and $gg\to t\bar t$, beyond the $0.40$ spread between two trained parents with the same
@@ -11502,11 +11502,12 @@ the two land level (Fig.~\ref{fig:uuddg_split}): $0.247$ (seeds $0.200$ to $0.26
 random 30k parent's band (ratio $1.26$, band $1.42$). The soft-only parent sits below two of the $2\to2$ parents by
 $1.50$ and $1.43$ (band $1.30$) but within the band of the third ($1.33$, band $1.37$), and the hard 30k parent lies
 above it by $1.39$ within its band $1.44$. The design's band rule leaves the soft-only parent unresolved against the
-third $2\to2$ parent only because one of that parent's seeds sits at $0.439$, on the far side, widening its band to
+third $2\to2$ parent only because one of that parent's seeds sits at $0.439$, above every other $2\to2$ seed, widening its band to
 $0.439/0.320=1.37$. Seed by seed the separation is complete (Fig.~\ref{fig:uuddg_seeds}): every soft-only seed
 ($0.200$ to $0.260$) lies below every seed of the three $2\to2$ parents ($0.320$ to $0.439$), the closest pair
-$1.23$ apart. The soft and collinear rows alone carry the gain at this count, as much as the same number of random
-rows (ratio $1.02$, band $1.42$, which further seeds would not separate). Split at the same $y=0.05$, the
+$1.23$ apart. By the design's rule the outcome stays unresolved; read seed by seed, which the design did not specify, the
+soft and collinear rows alone carry the gain at this count, as much as the same number of random rows (ratio $1.02$,
+band $1.42$). Split at the same $y=0.05$, the
 soft-only parent's error is $0.246$ below and $0.245$ above, the random 10.5k parent's $0.206$ and $0.266$.
 % src: python3 analysis/loop_transfer_uudd/uuddg_read.py claims @e17e875e9
 % claim: split_d5.soft=0.247
@@ -11556,8 +11557,9 @@ Lower panel: $\ln(\epsilon/\epsilon_0)$, each parent's $\epsilon$ over the from-
 \centering
 \includegraphics{../analysis/loop_transfer_uudd/figs_uuddg/uuddg_srchsoft_d5_seeds.pdf}
 \caption{One-loop $u\bar u\to d\bar dg$ at $D_{\rm train}=10^{2.5}$: the test median of $|\ln(|V_{\rm pred}|/|V_{\rm
-true}|)|$ of each fine-tune seed (42 to 44; line: their range, tick: their median), one row per parent of
-Fig.~\ref{fig:uuddg_split} but the all-50k one; $+$ the $e^+e^-\to d\bar dg$ rows added to the $2\to2$ pools.}
+true}|)|$ of each fine-tune seed (42 to 44; line: their range, tick: their median), one row per arm of
+Fig.~\ref{fig:uuddg_split} but the all-50k parent; $+$ the $e^+e^-\to d\bar dg$ rows added to the $2\to2$ pools; A100
+the GPU of the original $2\to2$ pretraining, $s_p$ the run seed of its V100 retrainings.}
 \label{fig:uuddg_seeds}
 % figure: analysis/loop_transfer_uudd/data/uuddg_specs/uuddg_srchsoft_d5_seeds.json drawn by tools/plot.py @ce40fa9bb
 % allow: 42 44 50k 10^{2.5} because they are seeds, a pool size and the training size
