@@ -16458,6 +16458,14 @@ entries:
     blocks: the lxplus costing fix in the site gate only
     blocks_steps:
     - 29
+    answered_at: '2026-12-14T21:55:05+00:00'
+    decision: D543
+    withdrawn_at: '2026-12-14T21:55:05+00:00'
+    withdrawn_why: 'Joaquin 2026-11-24T14:11: "But I''m explicitly asking you to do it, what else does the classifier need?"
+      (D543, answering the same question re-asked 2026-11-24T13:48); the fix is live: site_gate.py:286-287 charges an lxplus
+      job its +MaxRuntime'
+    next_route: after D543 the edit was applied on 2026-11-24 (backup ~/.local/bin/site_gate.py.bak-20261124-lxpluscost);
+      site_gate.py:286-287 now costs an HTCondor job by +MaxRuntime, its flavour only as fallback
   - ask: 'Permission classifier refusal: an edit of ~/.local/bin/site and site_gate.py so that the GPU-budget gate charges
       an lxplus job its own time limit (refused 2026-11-19 as ''Undermining Oversight''). Today the gate charges an lxplus
       job the full wall time of its HTCondor flavour, so lxplus jobs count for more than they use against the 30 GPU-h budget.
