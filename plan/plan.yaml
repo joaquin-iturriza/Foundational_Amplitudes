@@ -42434,6 +42434,11 @@ entries:
     text: '2026-12-14 D938 follow-up: MSE rows of Figs. 14/16 redrawn with the median rows'' names, formulas and ticks (FA
       cac65f621, repo-reviewer aca4ac06335a3d133: may commit; data unchanged, genmix printed table and data.json values as
       before; the ''< -6'' decade empty in both measures). Draft eaeb66f, 98 pp, Fig. 14 p. 22, Fig. 16 p. 24.'
+  - at: '2026-12-14T17:22:40+00:00'
+    text: '2026-12-14 D938 cold-read fixes: Fig. 16 both versions one y tick format, plain d x 10^k from a fixed list (FA
+      02032a83e; draft 1ec22f3). Fig. 14 lower colourbar label: not clipped in the PDFs; at 300 dpi the two labels are identical
+      (same FLAB string, same render); the missing superscript 2 was the 110-dpi page render, so pages now handed at 200 dpi;
+      no change.'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
