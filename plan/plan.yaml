@@ -66274,6 +66274,12 @@ entries:
     blocks: the four pending JZ trials
     blocks_steps:
     - 25
+    answered_at: '2026-12-14T22:04:16+00:00'
+    decision: D747
+    withdrawn_at: '2026-12-14T22:04:16+00:00'
+    withdrawn_why: 'the four trials are part of the Z+4g search D747 approved (Joaquin 2026-12-03T00:12: "2. Rerun con current
+      config, sear around lr this search found"); re-run after a broken node is a repair inside it; and Joaquin 2026-12-03T23:40:
+      "If you are just canceling those jobs now, then you clearly don''t understand"'
   - ask: 'Scope: Suprio''s timing figure setup: the heads of his slim, his GPU, float32 or float64, and whether his hours
       are whole-run wall time?'
     at: '2026-12-04T01:01:50+00:00'
