@@ -501,6 +501,41 @@ def post_compact_reads(inp, records=None):
             "(Bash) this turn, then answer" % ", ".join("`%s`" % n for n in miss)], []
 
 
+_CLAIM_TOK = re.compile(
+    r"FA-[A-Za-z0-9]+-[0-9a-f]{8}\b|\bE\d{4,}\b|(?<![\w.])-?\d+\.\d+(?:\s?(?:×|GPU-h|%))?"
+    r"|(?<![\w.])\d+(?:\s?×|\s?x\b|\s?GPU-h\b|%)|\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b")
+
+
+def unread_claims(inp, records=None):
+    """Note only (2026-12-14): a number, event id, run id or sha in this turn's text to Joaquin that occurs in no record
+    after the turn's opening user message (tool results, hand-backs) and in none of his own messages."""
+    if inp.get("agent_id") or inp.get("agent_type"):
+        return [], []
+    records = _tail_records(inp.get("transcript_path") or "") if records is None else records
+    start, texts, his = 0, [], []
+    for i, r in enumerate(records):
+        m = r.get("message") or {}
+        if r.get("type") == "user" and turn_of([r])[0]:
+            start, texts = i + 1, []
+            his += _texts(m.get("content"))
+        elif r.get("type") == "assistant" and i >= start:
+            texts += [t for t in _texts(m.get("content")) if starts_with_opener(t)]
+    if not texts:
+        return [], []
+    seen = "\n".join(his) + "\n" + "\n".join(json.dumps(r, ensure_ascii=False) for r in records[start:]
+                                              if r.get("type") != "assistant")
+    notes, done = [], set()
+    for line in re.split(r"[\n;]|(?<=[.!?])\s+", "\n".join(texts)):
+        for t in _CLAIM_TOK.findall(line):
+            core = re.match(r"-?[\w.-]+?(?=\s?(?:×|x|GPU-h|%)$|$)", t.strip()).group(0) if t[0] != "F" else t
+            if t in done or core in seen or t in seen:
+                continue
+            done.add(t)
+            notes.append("unread this turn (read its source or mark it 'not checked'): %s in '%s'"
+                         % (t, line.strip()[:120]))
+    return [], notes[:10]
+
+
 def starts_with_opener(text):
     return re.sub(r"^[\W_]+", "", text or "").startswith(OPENER)
 
