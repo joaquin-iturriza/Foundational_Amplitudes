@@ -290,15 +290,15 @@ def draw_twindiag(path):
                     "agree": {"label": "coupling orders agree", "color": "blue", "marker": "s", "open": True}},
            "panels": [{"label": "trained on our catalogue", "loc": "lower right"},
                       {"label": "trained on Daniel's catalogue", "loc": "lower right"}], "xscale": "log", "yscale": "log",
-           "xlabel": r"$m=\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$, Daniel's diagrams",
-           "ylabel": r"$m$, our catalogue's diagrams", "legend": "upper left"})
+           "xlabel": r"$m_{\rm D}=\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
+           "ylabel": r"$m_{\rm ours}$", "legend": "upper left"})
     med = lambda c, g, j: float(np.median([p[j] for p in st[(c, g)]]))
     n = {g: len(st[("v4_qn", g)]) for g in ("differ", "agree")}
     cap = ("Per-process error m = med|ln(|M|^2_pred/|M|^2_true)| on Daniel's 13 TeV test pools (1e4 test events each, "
            f"zero shot) of the {n['differ'] + n['agree']} tree processes both catalogues trained (b-free): x as read, the model's order "
            "features, off-shellness masks and target coupling monomial built from the diagrams of Daniel's process (MadGraph's "
-           "minimal QED order; x axis \"Daniel's diagrams\"); y the same events re-read with those inputs built from our "
-           "catalogue's (catalog v4, QED<=b) diagrams of the same process (y axis \"our catalogue's diagrams\"), pools and labels unchanged. Each point is one process. Left: the L-GATr slim model trained on our "
+           "minimal QED order; m_D on the x axis); y the same events re-read with those inputs built from our "
+           "catalogue's (catalog v4, QED<=b) diagrams of the same process (m_ours on the y axis), pools and labels unchanged. Each point is one process. Left: the L-GATr slim model trained on our "
            "catalogue; right: the same model trained on Daniel's catalogue (quantum-number embedding, seed 42, one pretraining "
            f"each). \"coupling orders differ\": the {n['differ']} processes whose two diagram sets give different sets of Born "
            f"coupling orders (QCD, QED); \"coupling orders agree\": the other {n['agree']}. y=x: the dashed line where the re-read "
