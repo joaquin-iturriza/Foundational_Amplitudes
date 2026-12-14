@@ -107957,6 +107957,17 @@ entries:
       <- D746; one pretraining per arm <- D922; two comparisons <- D944; time limits <- measured step times: 0.136 s/step
       (FA-jeanzay-92bd0413) and 0.528 s/step (catcase_v4_qn_large_s42 out_0.log); cost about 140 GPU-h at most, an estimate
       at full-batch step time, stated not asked <- D926'
+    passed_at: '2026-12-14T18:28:00+00:00'
+    reviewer: 'Re-check of the 2026-12-14T18:26 design after FIX. 14 configs at ff2145e0e diffed: each comparison''s pair
+      differs only in base_config, sweep_name and pretrained_path (model_run0_best.pt); against ftedge_s7_ft_bbx_zz only time,
+      recipe, parent; training.lr fixed 0.007817, window [0.0666,3]. Check 2: (i) pair_fgpre_v4_summary.json 0.441/1.568,
+      5.325/0.599, 6.847/1.911; (ii) interp_read.json for these parents 4.36/0.44, 1.69/1.52, 4.22/1.22; floor case v4_uux_ddxz
+      confirmed among the differing conventions (dtd_cause.json: Born orders QED 1 for Daniel vs QED<=3 for ours), with G_0
+      against par:catcase_floors C=+1.26. Check 3: band max(2.38 readout.band(3162), the 3-seed max/min s) against ft_edge
+      spreads 1.67-5.04. Cost: 0.136 and 0.528 s/step x 8500 at most, under the 0:40 and 2:00 limits, about 140 GPU-h upper
+      bound (D926). All four parents present on CC; /sps/lpnhe has 81G free against at most about 40 GB for 154 runs. Searched
+      results.tex, plan show (fg_preproc, ft_edge, catalog_case) and site decisions for fine-tune, F_g, catcase, Daniel, 13
+      TeV, pp-trained, floor, lr_scale, parent. Note for submission: name the sites, and commit ft_read.py before the read.'
   targets:
   - batch: fgpre_prebuild_Fg
     wall_h: 2.3
