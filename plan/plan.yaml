@@ -95857,6 +95857,14 @@ entries:
       runs 846-1464 s, target 0.4 h per run, 15 runs = 6 GPU-h, disk ~30 MB kept per run (step 6); t t~ on CC (the parent
       and the corrected one-loop pools there; the pools also on Jean Zay since 2026-12-14, md5 equal, Born sidecars copied).'
     cells: 'target: ee_ttbar_nlo; arm: SP+tok, SP+mom, SP+mass, SP+osh, SP+all; seed: 42, 43, 44'
+    passed_at: '2026-12-14T16:00:47+00:00'
+    reviewer: 'Re-check @7d1d064ea: the five s9 configs equal SP''s (ftedge_s8_scr_ee_ttbar_nlo) plus each part''s keys only,
+      osh and all now also data.diagram_skip_loop_lines false (the fine-tune path resolves the parent''s False, experiment.py:2233-2236;
+      SP''s data_stats True, N@S''s False read on CC), and the check adds the SP+all = N@S input-key equality before that
+      pair is read. Check 2: N@S/SP 2.84 in test median beyond 2.05, every region 2.68-3.36 (step 8); SP/N@S data_stats differ
+      on mom_div 0.3216/0.2635, dimless_mass (-0.580,0.124)/(-1.274,0.698), offshell col0 (13.79,0.0144)/(1.269,9.773), skip_loop_lines.
+      Check 3: 3 seeds, measured spreads SP 2.01, N@S 2.05 against the 2.84 split. Check 5 searched docs/results.tex and site
+      decisions for skip_loop, loop lines, input_stats_from, offshell_stats, mass_stats, tokenizer, input stat: nothing prior.'
   handoff:
     state: 'Step 8 READ (finding 2026-12-14 step 8; step2_read.py FTEDGE_STEP=6 @37cf1f253, data/step6_read.json @2fc1bbb7c):
       t t~ one loop SP/S 4.82 beyond s 2.36 (regions 4.39-4.90), N@S/SP 2.84 beyond 2.05 (2.68-3.36), product 13.7 = N@S/S;
