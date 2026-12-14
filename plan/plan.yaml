@@ -104967,18 +104967,18 @@ entries:
     '4': '2026-12-14T10:42:36+00:00'
   handoff:
     state: 'Step 2 written up in docs/results.tex ''Where T_g loses, and why'' with fig:fg_fails (2836911f8; verify_claims
-      0 problems; notes-editor ab7b2e015ffaf8ed2 PASS at 84b8c48e6 and its wording committed). The six fails figures were
-      redrawn after the main session''s cold read at 8bbd70390 (specs 77cd51125): one arm and group set, gg->ZH its own group
-      and panel, log x on offset/scatter, legend spare cells, shared ranges, small groups dotted (plot.py legend_spare, same_y,
-      mark_n; `.venv-cpu/bin/pytest tests/test_plot_tool.py` 13 passed). Captions v2 pass check_caption (`python3 tools/check_caption.py`,
-      scratchpad v2_fails_*.txt). The main session''s second cold read: not checked. Steps 1 and 3 held by the open question
-      (`python3 tools/plan.py leave-check fg_preproc`).'
+      0 problems; notes-editor PASS). The six fails figures were redrawn after both cold reads; the last round, at 2172dee13
+      (specs 368418a7b): legends inside a panel (pairs one row with the legend in the gg->ZH panel, content in the right panel),
+      parts hatched with median diamonds, spread labels as the set (`.venv-cpu/bin/pytest tests/test_plot_tool.py` 13 passed).
+      Captions pass check_caption (`python3 tools/check_caption.py`; scratchpad v2_fails_offset/shape.txt, v3_fails_offset_pairs/content/parts/spread.txt).
+      The main session''s third cold read: not checked. Steps 1 and 3 held by the open question (`python3 tools/plan.py leave-check
+      fg_preproc`).'
     decisions: 'Joaquin''s: D915, D919, D912, D925/D926. Mine (re-justify): content fit as the proxy for ''predictable from
-      particle content''; one-loop and gg->ZH losses reported as unexplained; per-event diag figure dropped.'
+      particle content''; one-loop and gg->ZH losses reported as unexplained.'
     ruled_out: Dilution of mixed coupling orders by F_g's mean over diagrams (fails.py diagrams).
     running: none of mine
     files: analysis/fg_preproc/fails.py; tools/plot.py; analysis/fg_preproc/figs/fails_*.png; docs/results.tex
-    written: '2026-12-14T12:42:31+00:00'
+    written: '2026-12-14T12:56:57+00:00'
   designs:
   - at: '2026-12-08T22:04:52+00:00'
     question: 'D915 (Joaquin 2026-12-08, ''a quick, very quick pretraining on our catalog to see if and where it fails, along
