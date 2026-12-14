@@ -97884,7 +97884,7 @@ entries:
   match: '*'
   evidence:
     runs: []
-    commit: 943209eac
+    commit: 99ceb9828
     paths:
     - analysis/hp_defaults/batch_choice.py
     - analysis/hp_defaults/collect.py
@@ -97899,9 +97899,12 @@ entries:
     - analysis/hp_defaults/data/sensitivity.json
     - analysis/hp_defaults/lr_batch.py
     - analysis/hp_defaults/lr_figs.py
+    - analysis/hp_defaults/sensitivity.py
     - analysis/hp_defaults/site_scan.py
     - analysis/hp_defaults/summary_figs.py
+    - plot_style.py
     - sweep/lr_law.py
+    - tests/test_lr_batch_rules.py
     - tests/test_lr_law.py
     - tools/plot.py
   dead_ends:
