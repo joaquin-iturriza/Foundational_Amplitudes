@@ -68,7 +68,9 @@ for run in sys.argv[1:]:
             kind = str(z["truth_kind"]) if "truth_kind" in z.files else "rebuilt"
         for i in np.unique(pid):
             x = e[pid == i]
-            val[names[int(i)]] = {"med": float(np.median(np.abs(x))), "mse": float(np.mean(x[np.isfinite(x)] ** 2)),
+            xf = x[np.isfinite(x)]
+            val[names[int(i)]] = {"med": float(np.median(np.abs(x))), "mse": float(np.mean(xf ** 2)),
+                                  "bias": float(np.median(xf)), "shape": float(np.median(np.abs(xf - np.median(xf)))),
                                   "n": int(x.size), "nonfinite": int((~np.isfinite(x)).sum())}
     out[run] = {"dir": d, "reads": reads, "val": val, "val_file": pv[-1] if pv else None, "val_kind": kind}
 print("PAIRREAD " + json.dumps(out))
