@@ -18354,6 +18354,18 @@ entries:
     deferred:
       why: internal hook bookkeeping re-check (steps 38/39); nothing for Joaquin
       at: '2026-12-14T00:26:40+00:00'
+  - at: '2026-12-14T10:11:21+00:00'
+    text: '2026-12-14 restore of the 12-13 downgrades (Joaquin 2026-12-14), part done: 7d5b56c17 (replay tests tests/test_downgrade_replays.py;
+      git_verify refuses a config-injection key set in code and a write after cd into .git; md_guard scratchpad exemption
+      b6828ad45 reverted; note_log.py + tools/note_outcomes.py), 71bfc0c88 (sent_claims refuses again under D857 (3); data_delete
+      remove/shutil refuse again; plan.py ask, hand-off and --prior refuse again; git_verify mention outside a reader refuses)
+      and 56b4436c8 (a quoted mention is data). Notes ignored since 2026-12-13T18:11Z (python3 tools/note_outcomes.py at 7d5b56c17):
+      review_overdue_commit 23 fired, 10 commits landed past an overdue review (later inside repo-reviewer a64aac10''s pass
+      at 171b1b3fa); git mention 13 fired, 3 on commits whose message named it (hand read: no bypass); plan_ask 3 fired, 0
+      ignored; sent_claims replay over 58 main messages, 0 contradicted; blocked_later 1 (catalog_case plan done refused for
+      unreviewed commits 2026-12-14T02:46). Left: site ack owed-figure regex, review-gate refusal (71e505c5c), fail-closed
+      on a submit/delete crash (1dd11c333), the repo-reviewer.md narrowing rule and fixture, the repo-reviewer re-check, the
+      per-check table.'
   handoff:
     state: 'tests/test_setup_scenarios.py 480/480 at a0968bbd9 (`.venv-cpu/bin/python tests/test_setup_scenarios.py`), repo-reviewer
       a64aac10651ba691a PASS at 9108b03a7. tests/test_hooks_real.py was 138/153 at a0968bbd9; at 7cde0e6c3 the stop_conditions
