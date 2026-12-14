@@ -18,6 +18,13 @@ import readout as R  # noqa: E402
 # (cell set, target, protocol label): the batch-searched step-3 searches, the full-batch corrected t t~ re-runs
 PAIRS = (("s3", "bbx_zz", "batch searched"), ("s3", "ee_ttbar_nlo", "batch searched"),
          ("s2rsrch", "ee_ttbar_nlo", "full batch"))
+# FTEDGE_STEP=7: the step-7 searches under the settings in force (parent_shared for the fine-tune, own for scratch: the
+# two arms' val MSE are on different standardizations, so the figure's x is the validation median, which is not)
+STEP = os.environ.get("FTEDGE_STEP", "3")
+TARGETS7 = tuple(t for t in os.environ.get("FTEDGE_TARGETS", "bbx_zz,ee_ttbar_nlo").split(",") if t)
+if STEP == "7":
+    PAIRS = tuple(("s7", t, "settings in force") for t in TARGETS7)
+SUF = "" if STEP == "3" else f"_s{STEP}"
 
 
 def trials(s, target):
@@ -59,6 +66,9 @@ def read():
 ARMS = {"ft": ("fine-tuned", "vermillion", "o"), "scr": ("from scratch", "blue", "s")}
 
 
+XK = "val_mse" if STEP == "3" else "val_med"
+
+
 def spec(res):
     recs, arms = [], {}
     for k, (i, (lab, col, mk)) in enumerate(ARMS.items()):
@@ -67,25 +77,26 @@ def spec(res):
     for j, (s, tg, proto) in enumerate(PAIRS):
         row = res[f"{s}|{tg}"]
         for t, v in row["trials"].items():
-            recs.append({"panel": j, "arm": v["init"], "x": v["val_mse"], "y": v["test"]["all"]})
+            recs.append({"panel": j, "arm": v["init"], "x": v[XK], "y": v["test"]["all"]})
         for i in ("ft", "scr"):
             t = row["pick"]["val_mse"]["trial"][i]
-            recs.append({"panel": j, "arm": i + "_mse", "x": row["trials"][t]["val_mse"], "y": row["trials"][t]["test"]["all"]})
-    return {"kind": "panels", "out": os.path.join(HERE, "figs", "ft_edge_search_picks"), "records": recs, "arms": arms,
+            recs.append({"panel": j, "arm": i + "_mse", "x": row["trials"][t][XK], "y": row["trials"][t]["test"]["all"]})
+    return {"kind": "panels", "out": os.path.join(HERE, "figs", f"ft_edge{SUF}_search_picks"), "records": recs, "arms": arms,
             "sharey": False, "xscale": "log", "yscale": "log",
-            "xlabel": r"$\mathrm{MSE}_{\rm val}(\ln|\mathcal{M}|^2)$", "ylabel": R.YR,
+            "xlabel": r"$\mathrm{MSE}_{\rm val}(\ln|\mathcal{M}|^2)$" if XK == "val_mse" else
+                      r"$\mathrm{med}_{\rm val}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$", "ylabel": R.YR,
             "panels": [{"label": R.TARGETS[tg]} for _, tg, proto in PAIRS]}   # the protocol (batch searched / full) in the caption: the process label names the process only
 
 
 if __name__ == "__main__":
     res = read()
-    json.dump(res, open(os.path.join(HERE, "data", "search_read.json"), "w"), indent=1)
+    json.dump(res, open(os.path.join(HERE, "data", f"search_read{SUF}.json"), "w"), indent=1)
     for k, row in res.items():
         print(k, row["n"], "same pick:", row["same_pick"], "without predictions:", row["missing"])
         for by, p in row["pick"].items():
             print(f"  by {by}: ft {p['trial']['ft']} {p['test_all']['ft']:.3g}  scr {p['trial']['scr']} {p['test_all']['scr']:.3g}"
                   f"  G=scr/ft {p['G']['all']:.3f} {p['class']}{' (provisional)' if p['provisional'] else ''}  regions " + " ".join(f"{r}:{g:.2f}" for r, g in p["G"].items()))
     if "--figs" in sys.argv:
-        f = os.path.join(HERE, "data", "search_picks_spec.json")
+        f = os.path.join(HERE, "data", f"search_picks{SUF}_spec.json")
         json.dump(spec(res), open(f, "w"), indent=0)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
