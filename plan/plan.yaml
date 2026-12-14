@@ -95436,6 +95436,22 @@ entries:
       0.4 h per run, limit 50 min (step-6 design); 6 runs = 2.4 GPU-h; disk ~30 MB kept per run (step 6), 0.25 GB peak per
       job transient; t t~ runs on CC only (corrected pools and the parent there).'
     cells: 'target: bbx_zz, ee_ttbar_nlo; arm: SP; seed: 42, 43, 44'
+    fix_at: '2026-12-14T14:06:14+00:00'
+    fix: 'Check 5 (not a repeat, prior incomplete): searching docs/results.tex for ''parent''s standardization'', ''refit'',
+      ''kept'' finds the catalog_v3 small-D fine-tune study (results.tex ~7738-7870, data/muon_ft.json, runs FA-ccin2p3-13e57de7/e5265e31
+      kept vs fe864fda/f620ed40 refit): the same change, the parent''s pooled (mu, sigma) against the probe''s own, measured
+      on fine-tunes (refit over kept a median 1.09-1.84, kept better at D=10, a tie by D=316, one seed per cell, MSE readout).
+      The design''s prior says no run separates the parent''s standardization and does not cite it; D762 (loop_transfer_uudd:
+      tree parent fine-tuned on V/B keeping the parent''s R-target mu, sigma on ln(V/B), the same setting as this t t~ test)
+      is also not named. Fix: add both to prior with their results and say how step 8 differs (scratch side, a random init,
+      a 38x narrower standardized spread on V/B, median readout, 3 seeds) and why the catalog_v3 result does not already answer
+      it. Check 4 (outcome for every result): the rules cover SP/S worse beyond s with N@S/SP within, SP/S within with N@S/SP
+      beyond, and both beyond; they do not say what happens if SP is better than S beyond s (the reader classes it ''A better''),
+      nor if both pairs read within (possible if SP''s own seed spread is wide), nor what a b b~ ZZ SP/S beyond s changes
+      (only ''expected within''). Fix: add those three branches with what each changes for the entry. Everything else holds:
+      configs differ from the step-6 scratch configs only in data.target_stats_from (diff read); N@S/S 13.69 against s 2.356
+      in data/step6_read.json, every region beyond; 3 seeds as the sibling cells; HETEROSC; CC 81 GB free against ~1.5 GB;
+      rate from step 6''s S runs of the same configs.'
   handoff:
     state: '2026-11-30 ~04:10 UTC. Step 2 design PASSED @430d2a404 (reviewer a9da864a4074560ca, 4 rounds), step 3 PASSED @e4df95ff6.
       Smoke FA-ccin2p3-074eb794 passed every stage (CKA vs parent: fresh init 0.59-0.69, fine-tune bests 0.86-0.97 blocks
