@@ -209,6 +209,8 @@ def _read(recipe):
         cfg.data.eval_subsample = a.eval_subsample
         if a.signed_magnitude:
             cfg.data.signed_abslog = True
+        if os.environ.get("ZS_ORDER_FEATURES"):   # JSON {probe: order vector}: the order features only (experiment._order_row)
+            cfg.data.order_feature_override = json.loads(os.environ["ZS_ORDER_FEATURES"])
         if a.reshift_mass_scheme:
             cfg.data.reshift_mass_scheme = True
         if a.lap_pe:   # a legacy diagram parent read in the basis of its training node kind

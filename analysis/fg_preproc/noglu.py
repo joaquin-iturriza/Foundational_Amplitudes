@@ -34,6 +34,7 @@ MASS = {"Z": 91.188, "W": 80.419}
 RUNS = {"g": "runs/fgpre_v4_targetFg_T16770_s42", "R": "runs/fgpre_v4_targetR_T16770_s42"}
 # (axis, probe): the largest gain of each pool with a W and with a Z decay pair, and one probe without a pair
 PROBES = [("DAN", "dc_ssx_wpemvex"), ("H2", "v4_ddx_ssxvevex")]
+XKEY = {"dc_ssx_wpemvex": ("W_3_4", r"$m_{e\nu}$ [GeV]"), "v4_ddx_ssxvevex": ("sqrt_shat", r"$\sqrt{\hat s}$ [GeV]")}
 PLABEL = {"dc_ssx_wpemvex": r"$s\bar s\to W^+e^-\bar\nu_e$", "v4_ddx_ssxvevex": r"$d\bar d\to s\bar s\nu_e\bar\nu_e$"}
 CLASSES = [("ours", False), ("ours", True), ("DAN", False), ("DAN", True)]
 CLABEL = {("ours", False): "catalog_v4, no pair", ("ours", True): r"catalog_v4, $W$/$Z$ pair",
@@ -108,7 +109,8 @@ for ax, p, pairs in probes:
     a = np.load(rec["g"]["pool"], mmap_mode="r")
     n = (a.shape[1] - 1) // 5
     mom = np.asarray(a[rec["g"]["rows"]], np.float64)[:, :4 * n].reshape(-1, n, 4)
-    m = {}
+    P = mom[:, 0] + mom[:, 1]
+    m = {"sqrt_shat": np.sqrt(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1)).tolist()}
     for b, i, j in pairs:
         s = mom[:, i] + mom[:, j]
         m[f"{b}_{i}_{j}"] = np.sqrt(np.maximum(s[:, 0] ** 2 - (s[:, 1:] ** 2).sum(1), 0)).tolist()
@@ -140,22 +142,22 @@ def _binned(x, y, edges):
 
 
 def why(draw=True):
-    """figs/noglu_why: per probe of PROBES (one panel each), the true T (points) and each run's prediction (binned
-    median line) against the decay pair's mass, both targets; prints per probe and target med Delta on and off the
-    pole (|m - M_V| < 5 GeV)"""
+    """figs/noglu_why: per probe of PROBES (one panel each), the true T (binned median, 16-84% bars) and each run's
+    prediction (binned median line) against XKEY's quantity (the W pair's mass, or sqrt(s_hat)), both targets; prints
+    per probe and target med Delta on and off the first decay pair's pole (|m - M_V| < 5 GeV)"""
     E = json.load(open(os.path.join(DATA, "noglu_events.json")))["probes"]
     recs, panels, out = [], [], {}
     for i, (ax, p) in enumerate(PROBES):
         v = E[f"{ax}/{p}"]
-        key = next(iter(v["pair_mass"]))
-        b = key.split("_")[0]
+        key, xl = XKEY[p]
+        pk = next(k for k in v["pair_mass"] if k != "sqrt_shat")   # the pole read: the first decay pair
+        b, mp = pk.split("_")[0], np.array(v["pair_mass"][pk])
         m = np.array(v["pair_mass"][key])
-        edges = np.geomspace(max(m.min(), 1.0), m.max() * 1.0001, 25)
-        panels.append({"label": PLABEL[p],
-                       "xlabel": rf"$m_{{\rm pair}}$ [GeV] (${b}$ decay)"})
+        edges = np.geomspace(max(m.min(), 1.0), m.max() * 1.0001, 60 if key != "sqrt_shat" else 25)   # the pole: finer bins
+        panels.append({"label": PLABEL[p], "xlabel": xl})
         for a in "gR":
             t, q = np.array(v["t_" + a]), np.array(v["q_" + a])
-            on = np.abs(m - MASS[b]) < 5.0
+            on = np.abs(mp - MASS[b]) < 5.0
             out[f"{p}/{a}"] = {"n": int(len(t)), "frac_on_pole": round(float(on.mean()), 3),
                                "bias_on": round(float(np.median((q - t)[on])), 3) if on.any() else None,
                                "bias_off": round(float(np.median((q - t)[~on])), 3) if (~on).any() else None,
@@ -170,7 +172,7 @@ def why(draw=True):
             "pred_g": {"label": r"$T_g$ predicted", "color": "C0", "marker": None}}
     if draw:
         fails.draw({"kind": "panels", "out": os.path.join(FIGS, "noglu_why"), "arms": arms, "records": recs,
-                    "panels": panels, "xscale": "log", "ylabel": r"$T=\ln|\mathcal{M}|^2-\ln F$", "panel_loc": "upper left",
+                    "panels": panels, "sharey": False, "xscale": "log", "ylabel": r"$T=\ln|\mathcal{M}|^2-\ln F$", "panel_loc": "upper left",
                     "legend": "lower left"})
     for k, x in out.items():
         print(json.dumps({"probe_target": k, **x}))

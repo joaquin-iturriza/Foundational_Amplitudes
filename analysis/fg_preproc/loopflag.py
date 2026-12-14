@@ -1,7 +1,8 @@
 """fg_preproc, loop-induced (Joaquin 2026-12-14, "why loop induced works so poorly"): does each run of the catalog_v4
 F_g / F_R pair place a loop-induced process by its loop flag (the order feature L_QCD = 1) or by its particle content?
 
-    python analysis/fg_preproc/loopflag.py recipes   recipes/loopflag/{asis,flagoff}/<probe>.yaml (flagoff: L_QCD 0)
+    python analysis/fg_preproc/loopflag.py recipes   recipes/loopflag/asis/<probe>.yaml; prints the flag-off reads'
+                                                     ZS_ORDER_FEATURES (every probe's order features with L_QCD 0)
     python analysis/fg_preproc/loopflag.py fetch     a login read on Jean Zay of the four reads' npz -> data/loopflag.json
     python analysis/fg_preproc/loopflag.py analyse   per probe, arm and variant: med Delta, m; the flag's shift; figures
     python analysis/fg_preproc/loopflag.py selftest
@@ -9,8 +10,8 @@ F_g / F_R pair place a loop-induced process by its loop flag (the order feature 
 Probes: held-out g g -> Z H at one loop on its two pools (v4_gg_zh_loop, catalog_v4's; hd_gg_zh_loop, MadEvent at 13 TeV,
 read again after 6a06a45d1 gave it its order features [1, 0, 2, 2]), and the five trained loop-induced processes with
 the same order vector [1, 0, 2, 2] (g g -> gamma gamma, Z gamma, Z Z, W+ W-, H H), all on their test split, 2000 events.
-Each run reads every probe twice: as it is, and with L_QCD set to 0 (recipe amp_orders), the rest of the order vector,
-the momenta and the particles unchanged. q (the run's predicted T, tools/zero_shot_parent.py) and t (the true T) per
+Each run reads every probe twice: as it is, and with the order features' L_QCD set to 0 (data.order_feature_override
+through ZS_ORDER_FEATURES: the features only; the target, its order vector, the momenta and the particles unchanged). q (the run's predicted T, tools/zero_shot_parent.py) and t (the true T) per
 event; the flag's shift is med(q_flagoff - q_asis) over the same events (pool rows checked equal).
 """
 import json
@@ -42,14 +43,13 @@ def flag_off(o):
 
 
 def recipes():
+    d = os.path.join(REC, "asis")
+    os.makedirs(d, exist_ok=True)
     for n, f in SRC.items():
         e = next(p for p in yaml.safe_load(open(os.path.join(ROOT, f)))["processes"] if p["name"] == n)
-        for var in ("asis", "flagoff"):
-            d = os.path.join(REC, var)
-            os.makedirs(d, exist_ok=True)
-            x = dict(e, **({"amp_orders": flag_off(ORDER)} if var == "flagoff" else {}))
-            yaml.safe_dump({"processes": [x]}, open(os.path.join(d, n + ".yaml"), "w"), sort_keys=False)
-    print("recipes:", ",".join(os.path.relpath(os.path.join(REC, v, n + ".yaml"), ROOT) for v in ("asis",) for n in SRC))
+        yaml.safe_dump({"processes": [e]}, open(os.path.join(d, n + ".yaml"), "w"), sort_keys=False)
+    print("PROBE_RECIPES=" + ",".join(os.path.relpath(os.path.join(d, n + ".yaml"), ROOT) for n in SRC))
+    print("ZS_ORDER_FEATURES=" + json.dumps({n: flag_off(ORDER) for n in SRC}, separators=(",", ":")))
 
 
 REMOTE = r'''
@@ -93,7 +93,9 @@ def stats(D):
             A, F = D[f"{a}/asis"].get(n), D[f"{a}/flagoff"].get(n)
             if A is None or F is None:
                 continue
-            assert A["rows"] == F["rows"] and A["pool"] == F["pool"], (n, a)
+            # the same events and the same target: only the order features differ between the two reads
+            assert A["rows"] and A["rows"] == F["rows"] and A["pool"] == F["pool"], (n, a)
+            assert np.allclose(A["t"], F["t"]), (n, a, "the flag-off read changed the target")
             qa, qf, t = (np.array(x) for x in (A["q"], F["q"], A["t"]))
             out[(n, a)] = {"probe": n, "arm": a, "n": len(t), "med_t": float(np.median(t)),
                            "bias_asis": float(np.median(qa - t)), "m_asis": float(np.median(np.abs(qa - t))),

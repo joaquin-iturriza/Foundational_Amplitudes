@@ -762,6 +762,13 @@ class AmplitudeExperiment(BaseExperiment):
         (data.internal_mass_scalars). Shared by both data paths so
         n_order_features is identical."""
         base = np.array(amp_orders[proc_idx], dtype=np.float32)
+        # data.order_feature_override {process: order vector}: the order features alone read another vector, the
+        # target (_orders_of, the coupling monomial) untouched; a read-time probe of what the network does with them
+        # (tools/zero_shot_parent.py ZS_ORDER_FEATURES; plan fg_preproc, the loop flag)
+        ov = (self.cfg.data.get("order_feature_override", None) or {}).get(list(self.cfg.data.dataset)[proc_idx])
+        if ov is not None:
+            assert len(ov) == len(base), f"order_feature_override {ov} against {base.tolist()}"
+            base = np.array(ov, dtype=np.float32)
         if bool(self.cfg.data.get("drop_coupling_powers", False)):
             # the coupling powers [.., alpha_s_max, alpha_ew_max] grow with the legs (alpha_s_max = n for W/Z + n g):
             # broadcast to every particle they hand the multiplicity to particle 1, against the causal mask's
