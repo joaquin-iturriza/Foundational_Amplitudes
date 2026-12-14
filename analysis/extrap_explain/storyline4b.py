@@ -233,6 +233,8 @@ def main():
     ap.add_argument("--out", default="storyline4b")
     ap.add_argument("--runs")
     ap.add_argument("--probes")
+    ap.add_argument("--print-cmd", action="store_true", help="read: print the remote command and stop")
+    ap.add_argument("--from-out", help="read: take the remote result from this saved job output")
     a = ap.parse_args()
     if a.cmd == "selftest":
         return selftest()
@@ -248,8 +250,13 @@ def main():
         drawp = [p for p in NAMED if p in allp] + pick_by_m(fam0["multih"]["qn"])
         src = ("import sys; sys.path.insert(0, 'analysis/extrap_explain'); import storyline4b as S; "
                "S.remote(sys.argv[1], sys.argv[2])")
-        o = site_python(src, ["'" + json.dumps(runs) + "'", "'" + json.dumps({"all": allp, "draw": drawp}) + "'"],
-                        "S4B", timeout=600, job_timeout=3600)
+        args = ["'" + json.dumps(runs) + "'", "'" + json.dumps({"all": allp, "draw": drawp}) + "'"]
+        if a.print_cmd:   # the remote command, to submit as a registered CPU job (site run --job --item)
+            return print("python analysis/extrap_explain/storyline4b.py remote --runs " + args[0] + " --probes " + args[1])
+        if a.from_out:   # that job's saved output (site logs / ccj_results)
+            o = json.loads(next(l for l in open(a.from_out) if l.startswith("S4B ")).split(" ", 1)[1])
+        else:
+            o = site_python(src, args, "S4B", timeout=600, job_timeout=3600)
         fam = {f: {r: {p: o["whole"][p][r] for p in fam0[f]["qn"]} for r in runs} for f in fam0}
         o.update(ablation=os.path.relpath(a.ablation, ROOT), families=fam, groups=grp, draw=drawp,
                  result=analyse(fam, grp, o["thirds"]))
