@@ -100230,7 +100230,7 @@ entries:
       ends; no prior fine-tune of these cells.'
   step_waits:
     '2': 2026-12-15 the main session's cold read of the 26 storyline 4b figures sent 2026-12-14, then the results.tex write-up
-    '8': FA-ccin2p3-ea586122 FA-ccin2p3-92ff3a09 FA-ccin2p3-3d96bf57 FA-ccin2p3-be06a625 FA-ccin2p3-93d6c3a1 FA-ccin2p3-43601ec3
+    '8': FA-ccin2p3-40913f6c FA-ccin2p3-76cce050 FA-ccin2p3-f979a813 FA-ccin2p3-eaac3a1d FA-ccin2p3-826cd93b FA-ccin2p3-8b577f58
     '10': detach s4bft_drive10b, detach s4bft_drive_shard7, detach s4bft_species_tth
   targets:
   - batch: smoke
@@ -101439,7 +101439,7 @@ entries:
     '5': '2026-12-07T20:42:07+00:00'
     '6': '2026-12-07T21:31:51+00:00'
     '7': '2026-12-07T21:54:19+00:00'
-    '8': '2026-12-14T21:06:45+00:00'
+    '8': '2026-12-14T23:44:22+00:00'
     '3': '2026-12-09T12:21:15+00:00'
     '2': '2026-12-14T17:08:00+00:00'
     '9': '2026-12-14T18:15:44+00:00'
