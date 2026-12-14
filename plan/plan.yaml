@@ -41788,7 +41788,7 @@ entries:
     - 5
   owner:
     agent: aa8e4f36a177532ad
-    state: working
+    state: closed
     since: '2026-12-14T11:41:33+00:00'
     state_at: '2026-12-14T17:29:32.804000+00:00'
     context: 288880
@@ -42685,23 +42685,10 @@ entries:
     start: '2026-11-17T04:33:08+00:00'
     at: '2026-11-17T04:33:08+00:00'
   handoff:
-    state: '2026-12-09: Fig 37 split (draft 96da5eb); ratio panels on an asinh axis (FA b0337a3c4, 694652b26; repo-reviewer
-      adba3d6820f8df70d PASS), redrawn in Figs 13, 21, 32, 37, 38 (draft e9e5139, b6c805f; reviewer a96a964bfdf56178c PASS);
-      PDF /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/draft_1208_ratio_asinh.pdf.
-      Replacement pairs for Joaquin''s 2026-12-09 ask in /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/repl/
-      (old_* from his zip 12a7195 built in /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/zipbuild;
-      current draft_fig_*; captions in *.caption.txt). Draft 221541e had already applied kit_median, kit_bulk, pidqn and Benchmark-paragraph
-      replacements before his answer: keep or revert is his call. kit_tt threshold panel y top refit (draft 6dc66e8). Not
-      done: KIT fixed ratio ranges in tools/kit_paper_figs.py:264, tools/kit_vs_mlp.py:326 (now warn); truth vs from-scratch
-      grey in Figs 37/38; page-fit flags on fig:target_zgggg, target, inputs, rung_focus, finale_synth not re-run at 241.7
-      mm; tests/test_figure_setup.py::test_vbeta_caption_refused failing, not checked.'
-    decisions: 'Joaquin''s: D878-D881. Mine: asinh ratio axis (repo reviewer''s proposal, meets his 2026-11-17 and 2026-12-07
-      rules); Muon scatter labels on two lines to pass layout; kit_tt threshold legend upper right with fit_top.'
-    ruled_out: linear min/max ratio range (one outlier flattens the bulk); log ratio axis with zero bins (clips them)
+    state: '2026-12-14: D938 applied in draft ~/drafts/fm_amplitudes_2026-12-08 (commits 246eabf, eaeb66f, 1ec22f3, ecac76a;
+      98 pp).'
     running: none
-    files: plot_style.py; tools/plot.py; tools/draft_figure.py; ~/drafts/fm_amplitudes_2026-12-08/paper.tex; figs/loops/make_figs.sh;
-      /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/repl/
-    written: '2026-12-09T12:31:46+00:00'
+    written: '2026-12-14T17:33:49+00:00'
   step_why:
     3:
       feeds: whether and how the paper states the het-vs-MSE comparison
