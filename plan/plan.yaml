@@ -95057,9 +95057,7 @@ entries:
       data/step2_runs.json, data/readout.json, sweep/sweep_config_ftedge_s2*_*.yaml, sweep/sweep_config_ftedge_s3_*.yaml
     written: '2026-11-30T03:22:46+00:00'
   step_waits:
-    '2': FA-ccin2p3-ab9c823e FA-ccin2p3-c72c439f FA-ccin2p3-e348663e FA-ccin2p3-9d4b01d8 FA-ccin2p3-83a19784 FA-ccin2p3-e48e7f77
-      FA-ccin2p3-cf7ef64b FA-ccin2p3-d3cc0b89 FA-ccin2p3-d3744eb1 FA-ccin2p3-48aa91bf FA-ccin2p3-030330d3 FA-ccin2p3-4ce7b54c
-      FA-ccin2p3-6b1fb62c FA-ccin2p3-a51ed3dc FA-ccin2p3-0c4570ae
+    '2': ae111753fa29f1b16
     '3': FA-ccin2p3-a7b34a25 FA-ccin2p3-0e5efc19 FA-ccin2p3-afddb8d2 FA-ccin2p3-16f39dfb FA-ccin2p3-18e5c544 FA-ccin2p3-baba26cf
       FA-ccin2p3-e354ffb2 FA-ccin2p3-72a77ebc FA-ccin2p3-070c0c2c FA-ccin2p3-511150da FA-ccin2p3-2d932c74 FA-ccin2p3-556dfbc3
       FA-ccin2p3-9ceb32ee FA-ccin2p3-3a8907de FA-ccin2p3-7dbb4bda
@@ -95179,7 +95177,7 @@ entries:
       the local reread_s3 file had then been overwritten by a read finding 0 of 33 (readout.collect now keeps an earlier read,
       @447bb3019). The 5 ftedge_s3_* families were copied back to CC (site copy, 0.3 GB).'
   step_waits_at:
-    '2': '2026-12-14T11:30:28+00:00'
+    '2': '2026-12-14T12:18:08+00:00'
     '3': '2026-12-14T11:30:50+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
