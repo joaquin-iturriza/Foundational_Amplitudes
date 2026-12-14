@@ -48,6 +48,8 @@ def candidates(rd, split):
     cfg = yaml.safe_load(open(os.path.join(rd, "config.yaml")))
     pf = str(cfg["data"].get("processes_file") or "").replace("${PROJECT_DIR}", ROOT)
     pf = pf if os.path.isabs(pf) else os.path.join(ROOT, pf)
+    if pf and not os.path.exists(pf) and "/recipes/" in pf:   # a run trained on another site (copied here, site copy)
+        pf = os.path.join(ROOT, "recipes", pf.split("/recipes/", 1)[1])
     procs = yaml.safe_load(open(pf))["processes"] if os.path.exists(pf) else []
     # the entry's pools and, for a load-time default-share mixture (mix_compose.py), its default_source's
     names = [p["name"] for p in procs] + [p.get("sampling", {}).get("default_source") for p in procs]
