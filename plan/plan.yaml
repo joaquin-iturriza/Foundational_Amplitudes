@@ -42461,6 +42461,11 @@ entries:
       the gap; others change < 0.03 by K=64; K=1 raises every axis). Fig. 14 caption pole claim for both measures (median
       f=0 0.0102 vs f=1 0.0053 on the pole). paper_target_med full width with the inputs panel (standardized MSE) on the right
       (FA 65efc499b). Step 5 settled by D938/D941, dropped. Fresh reviewer a1fb846ad671582c8 running.'
+  - at: '2026-12-14T17:54:57+00:00'
+    text: '2026-12-14 D941 reviewer a1fb846ad671582c8 FIX then PASS: draft e3e7791 (setup sentence line 736: median the default
+      measure unless a caption says MSE; target caption without history; K-shot title ''Tens of events of a new process correct
+      the zero-shot offset''; <log r>_K defined). 98 pp, only the 2 pre-existing paper.tex:19 errors. Pages: Fig. 14 p22,
+      18 p27, 20 p31, 21 p33, 22 p34; scratchpad d941/.'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
