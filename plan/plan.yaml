@@ -98600,12 +98600,10 @@ entries:
     withdrawn_why: 'D904 (2026-12-08): ''Maybe we run with a fixed batch size, and the lr found, and we settle it like that,
       to be consistent'', with D426 and D700: the batch is fixed, not searched'
   owner:
-    agent: a3236988c2169f06a
-    state: closed
-    since: '2026-12-14T00:27:10+00:00'
-    state_at: '2026-12-14T11:13:41+00:00'
-    context: 294707
-    context_at: '2026-12-14T01:20:55+00:00'
+    agent: aa53ff3f1a01ac538
+    state: working
+    since: '2026-12-14T11:17:29+00:00'
+    state_at: '2026-12-14T11:17:29+00:00'
   designs:
   - at: '2026-11-30T14:44:08+00:00'
     question: 'How do the best HPs (lr, lr_scale, batch, warm-up, L2 lambda, EMA, Muon weight decay) of every DyHPO search
