@@ -16591,12 +16591,10 @@ entries:
     '39': '2026-12-15: the main session sends the set-aside list (scratchpad set_aside_list.txt); re-check the main transcript'
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
   owner:
-    agent: a2713db63127cdd87
-    state: closed
-    since: '2026-12-13T20:49:04+00:00'
-    state_at: '2026-12-14T10:03:51.857000+00:00'
-    context: 258477
-    context_at: '2026-12-14T10:03:55+00:00'
+    agent: ab55ae5bb519969b4
+    state: working
+    since: '2026-12-14T10:17:47+00:00'
+    state_at: '2026-12-14T10:17:47+00:00'
   designs:
   - at: '2026-10-30T19:52:22+00:00'
     question: 'Can lxplus''s HTCondor GPU nodes run FA jobs: does the env activate, the GPU show, the xformers attention kernel
