@@ -43,7 +43,6 @@ ARMS6 = ("qn", "no_BL", "no_BL_spin", "pid", "species", "species_mass")
 DSIGMA = {"v4_gg_httx": "pp13_gg_httx", "v4_ddx_httx": "pp13v4_ddx_httx", "v4_ddx_hhwpwm": "pp13_ddx_hhwpwm",
           "v4_epem_hhvevex": "ee4_epem_hhvevex"}
 LOGX = ("shat", "msys", "pt_h", "pt_t", "pt_hh")   # drawn on a log x axis, binned log-spaced
-EE_SQRTS = 3000.0   # ee4_ pools mix four collider energies (365, 500, 1000, 3000 GeV): dsigma at one, the highest
 
 
 def family(name):
@@ -199,24 +198,29 @@ def remote(runs_json, probes_json):
                 rec["dsigma_pool"] = pool
             P2 = momd[:, 0] + momd[:, 1]
             sh2 = np.sqrt(np.maximum(P2[:, 0] ** 2 - (P2[:, 1:] ** 2).sum(1), 0))
-            sel = np.abs(sh2 - EE_SQRTS) < 1e-3 * EE_SQRTS if DSIGMA.get(p, "").startswith("ee4_") else np.ones(len(sh2), bool)
-            obs = observables(momd[sel], find, family(p))
-            if not DSIGMA.get(p, "").startswith("ee4_"):   # one collider energy: sqrt(s_hat) is a line
-                obs = {"shat": sh2[sel], **obs}
-            rec["n_dsigma"] = int(sel.sum())
-            for k, x in obs.items():
-                # masses and p_T: log-spaced bins (falling dsigma spectra: 40 linear bins left the tail bins empty and the
-                # pair merge cut m_HH of d dbar -> W+ W- H H to 5 bins, 2026-12-14); rapidities linear
-                # from the 0.5% quantile: the first bin reaches down to the smallest value (no event dropped), so a sparse
-                # low-p_T tail does not force the pair merge over the whole range (p_T,t of g g -> t tbar H: 6 bins)
-                e = (np.geomspace(max(np.quantile(x, 0.005), 1e-3 * x.max()), x.max(), 41) if k in LOGX
-                     else np.linspace(x.min(), x.max(), 41))
-                e[0] = min(e[0], x.min())
-                rec[k] = [{"arm": a, "edges": e.tolist(), "truth": np.histogram(x, e)[0].tolist(),
-                           "pred": np.histogram(x, e, weights=np.exp(q - t)[sel])[0].tolist()}
-                          for a, (t, q, _, _) in evd.items()]
-            rec["family"] = family(p)
-            hists.append(rec)
+            ee = DSIGMA.get(p, "").startswith("ee4_")
+            # an ee4_ pool mixes collider energies (365, 500, 1000, 3000 GeV) and no source picks one: one record per
+            # energy (repo-reviewer 2026-12-15), each its own figures; elsewhere one record, sqrt(s_hat) a distribution
+            Es = np.unique(np.round(sh2)) if ee else [None]
+            assert len(Es) <= 8, f"{p}: {len(Es)} collider energies, not a mix of fixed beams"
+            for E in Es:
+                sel = np.round(sh2) == E if ee else np.ones(len(sh2), bool)
+                obs = observables(momd[sel], find, family(p))
+                if not ee:   # one collider energy: sqrt(s_hat) is a line
+                    obs = {"shat": sh2[sel], **obs}
+                re = dict(rec, n_dsigma=int(sel.sum()), family=family(p), **({"sqrts": float(E)} if ee else {}))
+                for k, x in obs.items():
+                    # masses and p_T: log-spaced bins (falling dsigma spectra: 40 linear bins left the tail bins empty and
+                    # the pair merge cut m_HH of d dbar -> W+ W- H H to 5 bins, 2026-12-14); rapidities linear
+                    # from the 0.5% quantile: the first bin reaches down to the smallest value (no event dropped), so a
+                    # sparse low-p_T tail does not force the pair merge over the whole range (p_T,t of g g -> t tbar H: 6 bins)
+                    e = (np.geomspace(max(np.quantile(x, 0.005), 1e-3 * x.max()), x.max(), 41) if k in LOGX
+                         else np.linspace(x.min(), x.max(), 41))
+                    e[0] = min(e[0], x.min())
+                    re[k] = [{"arm": a, "edges": e.tolist(), "truth": np.histogram(x, e)[0].tolist(),
+                              "pred": np.histogram(x, e, weights=np.exp(q - t)[sel])[0].tolist()}
+                             for a, (t, q, _, _) in evd.items()]
+                hists.append(re)
     print("S4B " + json.dumps({"runs": runs, "whole": whole, "thirds": thirds, "third_edges": edges, "hists": hists}))
 
 
@@ -282,23 +286,26 @@ def draw(o, name):
     # a 7.5 pt legend was unreadable); with at most three arms and the truth the legend fits   # falling spectra: the legend over the tail needs the least headroom; a taller box and
     # a small pad shrink the legend's share of the y range (fifth cold read 2026-12-14: up to 3 empty decades above the
     # data; two legend columns do not fit the box at the smallest legend font)
+    delta_E = {}
     for r in hists(o):
         # each figure's log ratio range from its own bins, out to powers of ten (third cold read 2026-12-14: one
         # range over a probe's six distributions squeezed its p_T and y panels)
-        base = f"{figs}/{name}_%s_{r['probe']}"
+        base = f"{figs}/{name}_%s_{r['probe']}" + (f"_{r['sqrts']:.0f}GeV" if "sqrts" in r else "")
         fin = sorted(r["pdg"][2:], key=lambda i: abs(i) == 25)   # t tbar before H: one spelling with the family labels
         proc = tex(r["pdg"][:2] + fin)
         nh = fin.count(25)
-        for tag, grp in ARM_SPLIT.items():
-            pdraw({"kind": "delta", "out": (base % "delta") + tag, "records": [d for d in r["delta"] if d["arm"] in grp],
+        for tag, grp in (ARM_SPLIT.items() if r.get("sqrts") in (None, delta_E.setdefault(r["probe"], r.get("sqrts")))
+                         else ()):   # the delta (the scored test pool, not the dsigma events): once per probe
+            pdraw({"kind": "delta", "out": (f"{figs}/{name}_delta_{r['probe']}") + tag, "records": [d for d in r["delta"] if d["arm"] in grp],
                    "arms": {a: st[a] for a in grp}, "process": proc, "legend": "upper left"})
         for k in dists(r):
             xl = {"shat": r"$\sqrt{\hat s}$ [GeV]",
                   "msys": r"$m_{t\bar t}$ [GeV]" if r["family"] == "tth" else "$m_{" + "H" * nh + "}$ [GeV]"}.get(k) or XLAB[k]
             for tag, grp in ARM_SPLIT.items():   # at most three arms per panel (Joaquin 2026-12-14: "the plots are unreadable")
                 rk = [d for d in r[k] if d["arm"] in grp]
+                lt = proc + ("\n" + rf"$\sqrt{{s}}={r['sqrts']:.0f}$ GeV" if "sqrts" in r else "")   # one line: wider than the box
                 pdraw({**tp, "arms": {a: st[a] for a in grp}, **ratio_axis(rk), **({"xscale": "log"} if k in LOGX else {}),
-                       "out": (base % k) + tag, "records": rk, "legend_title": proc, "xlabel": xl})
+                       "out": (base % k) + tag, "records": rk, "legend_title": lt, "xlabel": xl})
     overlay(o, st, figs, name)
 
 
@@ -353,7 +360,7 @@ def ratio_summary(o):
                 c, ok = (e[:-1] + e[1:]) / 2, t > 0
                 q, c = p[ok] / t[ok], c[ok]
                 n = len(q)
-                out.setdefault(f"{k}_{r['probe']}", {})[d["arm"]] = {
+                out.setdefault(f"{k}_{r['probe']}" + (f"_{r['sqrts']:.0f}GeV" if "sqrts" in r else ""), {})[d["arm"]] = {
                     "thirds_median": [round(float(np.median(q[s])), 3) for s in
                                       (slice(0, n // 3), slice(n // 3, 2 * n // 3), slice(2 * n // 3, None))],
                     "min": [round(float(q.min()), 4), round(float(c[q.argmin()]))],

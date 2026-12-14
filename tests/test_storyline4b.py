@@ -1,7 +1,7 @@
 """analysis/extrap_explain/storyline4b.py remote() on a small fixture: two arms' read folders of one g g -> H t t~ and
 one u u~ -> Z H H probe, their pools; it must write m per probe, m per sqrt(s_hat) third and the heavy-system mass;
 the distributions are dsigma (cold read 4, 2026-12-14): unit truth weights on MadEvent events, the drawn catalog_v4
-probes from their MadEvent pool's read (DSIGMA), an e+e- pool at EE_SQRTS only and with no sqrt(s_hat) figure."""
+probes from their MadEvent pool's read (DSIGMA), an e+e- pool mixing two energies as one record per energy, with no sqrt(s_hat) figure."""
 import json, os, subprocess, sys, types
 
 import numpy as np
@@ -57,7 +57,7 @@ def test_remote_fixture(tmp_path, capsys):
             np.savez(d / f"{p}.npz", t=t, q=t + rng.normal(0, 0.1 * (i + 1), n), logF=np.zeros(0), pool=pool,
                      pool_row=row)
     # the dsigma reads: v4_gg_httx's MadEvent pool pp13_gg_httx, and an e+e- probe whose MadEvent pool mixes energies
-    dsig = {"v4_gg_httx": ("pp13_gg_httx", None), "v4_epem_hhvevex": ("ee4_epem_hhvevex", [1000.0, S.EE_SQRTS])}
+    dsig = {"v4_gg_httx": ("pp13_gg_httx", None), "v4_epem_hhvevex": ("ee4_epem_hhvevex", [1000.0, 3000.0])}
     probes["v4_epem_hhvevex"] = ([11, -11, 25, 25, 12, -12], [125, 125, 0, 0])
     for p, (q4, rsf) in dsig.items():
         pdg, ms = probes[p]
@@ -85,6 +85,8 @@ def test_remote_fixture(tmp_path, capsys):
         assert len(out["thirds"][p]["qn"]) == 3 and all(x[0] > 0 for x in out["thirds"][p]["qn"])
         e = out["third_edges"][p]
         assert e[0] < e[1]
+    ees = [r for r in out["hists"] if r["probe"] == "v4_epem_hhvevex"]   # one record per collider energy
+    assert sorted(r["sqrts"] for r in ees) == [1000.0, 3000.0] and all(r["n_dsigma"] == n // 2 for r in ees), ees
     h = {r["probe"]: r for r in out["hists"]}
     assert h["v4_gg_httx"]["family"] == "tth" and h["v4_uux_hhz"]["family"] == "multih"
     for r in h.values():
