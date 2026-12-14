@@ -322,6 +322,11 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
             specs[0].update(legend="lower left", process_loc="upper right")
             for i, a in enumerate(arms):
                 arms[a]["dx"] = 10 ** (0.022 * (i - (len(arms) - 1) / 2))
+            # the cold read could not tell the arms apart at 10^2.5 on the 4-decade axis: ln(eps/eps_0) of each parent against scratch beside it
+            r0 = {d["x"]: d["y"] for d in specs[0]["records"] if d["arm"] == "scrvbpropsrch"}
+            specs[0]["records"] += [{"arm": d["arm"], "x": d["x"], "y": float(np.log(d["y"] / r0[d["x"]])), "lower": True}
+                                    for d in specs[0]["records"] if d["arm"] != "scrvbpropsrch" and d["x"] in r0]
+            specs[0].update(ylabel=r"$\epsilon=" + T.YLAB.strip("$") + "$", lower={"ylabel": r"$\ln(\epsilon/\epsilon_0)$"})
     if sfx == "_ddg":   # step 40: the arms differ only in the parent (none, one-loop 2->2, + e+e- -> d d~ g)
         lab = {"scrvbmsesrch": "from scratch", "ftLvbmsesrch": r"one-loop $2\to2$ pretrained",
                "ftLddgvbmsesrch": r"$+\,e^+e^-\to d\bar d g$ pretrained"}
