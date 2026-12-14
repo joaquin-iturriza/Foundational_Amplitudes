@@ -16614,12 +16614,10 @@ entries:
     '42': detach ar42_suites (test_setup_scenarios, test_hooks_real, test_check_harms on branch ar42), then repo-reviewer
       a64aac10651ba691a
   owner:
-    agent: a46322d1877865ea2
-    state: closed
-    since: '2026-12-14T11:05:41+00:00'
-    state_at: '2026-12-14T11:38:19.030000+00:00'
-    context: 301999
-    context_at: '2026-12-14T11:38:06+00:00'
+    agent: aa10f45a11e7bcace
+    state: working
+    since: '2026-12-14T11:41:25+00:00'
+    state_at: '2026-12-14T11:41:25+00:00'
   designs:
   - at: '2026-10-30T19:52:22+00:00'
     question: 'Can lxplus''s HTCondor GPU nodes run FA jobs: does the env activate, the GPU show, the xformers attention kernel
