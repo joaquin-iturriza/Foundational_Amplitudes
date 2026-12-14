@@ -41810,6 +41810,18 @@ entries:
     prior: 'D941 "I said for some we put both, we change the others, with the necessary text changes"; finding 2026-12-14
       (draft_rewrite: Figs. 18, 20 left, 21, 22 swapped to the median)'
     blocks: nothing
+    blocks_steps: []
+  - ask: 'Scope: Fig. 20''s right panel (the input ablation) cannot be redrawn in the median as you asked for the figures
+      other than 14 and 16: the eight trained networks exist, but the 448-process data pools they were scored on were deleted
+      from the cluster scratch and exist on no site. Either we regenerate those 448 pools (train and validation, same cuts)
+      and re-score the eight networks in the median, checking that the rebuilt pools reproduce each run''s stored normalisation;
+      or this one panel stays in MSE, said in its caption. Which?'
+    at: '2026-12-14T18:37:55+00:00'
+    searched: 'site decisions D938, D941 (median replaces MSE for the others) and CLAUDE.md data rules: none covers lost data;
+      regeneration costs generation time on 448 processes'
+    prior: 'D941 "I said for some we put both, we change the others, with the necessary text changes"; finding 2026-12-14
+      (draft_rewrite: Figs. 18, 20 left, 21, 22 swapped to the median)'
+    blocks: nothing
     blocks_steps: &id003 []
   owner:
     agent: a00f76e5df91f2ecd
@@ -43376,7 +43388,7 @@ entries:
     the cluster scratch and exist on no site. Either we regenerate those 448 pools (train and validation, same cuts) and re-score
     the eight networks in the median, checking that the rebuilt pools reproduce each run''s stored normalisation; or this
     one panel stays in MSE, said in its caption. Which?'
-  waiting_since: '2026-12-14T18:36:47+00:00'
+  waiting_since: '2026-12-14T18:37:55+00:00'
   searched: 'site decisions D938, D941 (median replaces MSE for the others) and CLAUDE.md data rules: none covers lost data;
     regeneration costs generation time on 448 processes'
   ask_prior: 'D941 "I said for some we put both, we change the others, with the necessary text changes"; finding 2026-12-14
