@@ -247,8 +247,12 @@ def _compare(A, B, label):
             assert (a is None) == (b is None) and (a is None or np.array_equal(a, b)), f"{label}: {k} differs"
         elif k in ("particles_flat", "tokens_flat", "all_amplitudes", "all_process_ids",
                    "all_order_labels", "split_train", "exact_val_test"):
-            assert a.shape == b.shape and np.array_equal(a.astype(np.float64), b.astype(np.float64)), \
-                f"{label}: {k} differs"
+            if not (a.shape == b.shape and np.array_equal(a.astype(np.float64), b.astype(np.float64))):
+                d = (np.flatnonzero(a.astype(np.float64) != b.astype(np.float64)) if a.shape == b.shape else [])
+                rel = (np.abs(a.astype(np.float64)[d] - b.astype(np.float64)[d]) / np.abs(a.astype(np.float64)[d]).clip(1e-300)
+                       if len(d) else np.zeros(1))
+                raise AssertionError(f"{label}: {k} differs: shapes {a.shape} {b.shape}, {len(d)} entries differ, "
+                                     f"max rel {rel.max():.3g}, first at {list(d[:5])}")
         elif k == "perm":
             assert a.keys() == b.keys() and all(np.array_equal(a[r], b[r]) for r in a), f"{label}: perm differs"
         else:

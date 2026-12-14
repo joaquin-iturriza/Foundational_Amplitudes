@@ -1354,9 +1354,7 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None, draw=None):
                 a, K, O = exp._one_loop_target(n, paths[r][n], rows, r, pr[:, :P * 4], pr[:, P * 4:-1].astype(int),
                                                a, None, sub)
                 del pr
-            if r != "train":   # the exact float64 truth scored (T/F + O, as in memory); val/test only (host RAM)
-                # in memory's own operations (raw / amp_factor + offset, amp_factor = 1/K), so the truth is bitwise the same
-                exact[(r, n)] = ((a / (1.0 / K) if K is not None else a) + (O if O is not None else 0.0)).reshape(-1)
+            fm = None
             if fac_on:
                 lf = np.zeros(k)
                 if phys_on and not exp._vb_pool(n):   # a V/B pool under tree_r is never R-divided (as in memory)
@@ -1365,8 +1363,12 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None, draw=None):
                     lf += np.asarray(logTP[ev])
                 F = np.exp(lf).reshape(a.shape)
                 a = a * F   # a is already V/(BK): K enters the stored factor only, as in memory's amp_factor
-                # kept like R's factor (raw x F, F = 1/K) so evaluation gives back V/B
-                fac[(r, n)] = F / K if K is not None else F
+                # memory's amp_factor, by its own operations: (1/K) x F with K, else ones x F (= F)
+                fm = (1.0 / K) * F if K is not None else F
+                fac[(r, n)] = fm
+            if r != "train":   # the exact float64 truth scored, by memory's operations: raw_amp / amp_factor + offset
+                # (experiment.py ev_exact; E28069: the truth taken before the factor differed from memory's on R pools)
+                exact[(r, n)] = ((a / fm if fm is not None else a) + (O if O is not None else 0.0)).reshape(-1)
             if sub:
                 off[(r, n)] = O.reshape(-1) if O is not None else np.zeros(k)
             raw[(r, n)] = a
