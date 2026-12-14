@@ -30,6 +30,9 @@ def test_stage_path_loads_without_the_link(tmp_path):
         shutil.copyfileobj(f, g)
     os.remove(run / "models" / "model_run0_best.pt")
     assert _torch_load(str(stage / "models" / "model_run0_best.pt"), weights_only=False) == {"x": 1}
+    from experiment import parent_ckpt_exists      # the fine-tune's pre-check takes the same fallback (E27895)
+    assert parent_ckpt_exists(str(stage / "models" / "model_run0_best.pt"))
+    assert not parent_ckpt_exists(str(stage / "models" / "model_run0.pt"))
     try:
         _torch_load(str(stage / "models" / "model_run0.pt"), weights_only=False)
         assert False, "a missing checkpoint must still raise"

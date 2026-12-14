@@ -84,28 +84,28 @@ def _check_slim_layout(cfg, pretrained_path):
         raise ValueError(f"fine-tune: parent {pcfg_f} is L-GATr-slim layout {theirs}, this run {mine}")
 
 
-def _torch_load(path, **kwargs):
-    """Load a PyTorch checkpoint, transparently decompressing .pt.gz if needed."""
-    if path.endswith('.gz') and os.path.exists(path):
-        with gzip.open(path, 'rb') as f:
-            buf = io.BytesIO(f.read())
-        return torch.load(buf, **kwargs)
-    if os.path.exists(path):
-        return torch.load(path, **kwargs)
-    gz_path = path + ".gz"
-    if os.path.exists(gz_path):
-        with gzip.open(gz_path, 'rb') as f:
-            buf = io.BytesIO(f.read())
-        return torch.load(buf, **kwargs)
-    # <run>/<stage>/models/<f>: run.promote_final_model moved the stage's model to <run>/models and left a link,
-    # which a copy of the run (site copy) does not carry; read the run's own models dir then
+def ckpt_path(path):
+    """The file a checkpoint path reads: the path, its .gz, or for <run>/<stage>/models/<f> the run's own
+    <run>/models/<f> (.gz): run.promote_final_model moved the stage's model there and left a link, which a copy of
+    the run (site copy) does not carry. None when none exists."""
+    cands = [path] if path.endswith('.gz') else [path, path + ".gz"]
     d = os.path.dirname(os.path.abspath(path))
-    if os.path.basename(d) == "models" and not path.endswith(".gz"):
+    if os.path.basename(d) == "models" and not path.endswith('.gz'):
         run_path = os.path.join(os.path.dirname(os.path.dirname(d)), "models", os.path.basename(path))
-        for p in (run_path, run_path + ".gz"):
-            if os.path.exists(p):
-                return _torch_load(p, **kwargs)
-    raise FileNotFoundError(path)
+        cands += [run_path, run_path + ".gz"]
+    return next((p for p in cands if os.path.exists(p)), None)
+
+
+def _torch_load(path, **kwargs):
+    """Load a PyTorch checkpoint, transparently decompressing .pt.gz if needed (ckpt_path's fallbacks)."""
+    p = ckpt_path(path)
+    if p is None:
+        raise FileNotFoundError(path)
+    if p.endswith('.gz'):
+        with gzip.open(p, 'rb') as f:
+            buf = io.BytesIO(f.read())
+        return torch.load(buf, **kwargs)
+    return torch.load(p, **kwargs)
 
 
 # set to 'True' to debug autograd issues (slows down code)

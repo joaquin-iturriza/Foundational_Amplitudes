@@ -289,8 +289,8 @@ def resolve_model_block(cfg):
 def parent_ckpt_exists(path):
     """A fine-tune parent's checkpoint exists as given or gzipped (runs store model_run0_best.pt.gz; _torch_load reads
     either)."""
-    p = os.path.expandvars(str(path))
-    return os.path.exists(p) or os.path.exists(p + ".gz")
+    from base_experiment import ckpt_path
+    return ckpt_path(os.path.expandvars(str(path))) is not None
 
 def loop_switch(v):
     """data.target_loop_factor_switch as loop_factor takes it: False, True (every term) or a sorted list of the switched
