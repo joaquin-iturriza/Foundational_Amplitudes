@@ -96784,9 +96784,9 @@ entries:
         data saving and distributions'
   owner:
     agent: a3bc7bd8ac2332a99
-    state: closing
+    state: closed
     since: '2026-12-14T16:22:51+00:00'
-    state_at: '2026-12-14T17:05:16+00:00'
+    state_at: '2026-12-14T17:18:12+00:00'
     context: 325968
     context_at: '2026-12-14T17:16:35+00:00'
   designs:
