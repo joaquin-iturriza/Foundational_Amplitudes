@@ -87276,6 +87276,7 @@ entries:
   ask_prior: D818 "1. 3 seeds please"; earlier result par:uuddg-split (2026-12-11, soft-only unresolved)
   blocks: the verdict sentence of par:uuddg-split (drafted at f8ffc5145, reverted if he declines)
   blocks_steps: *id005
+  checked_until: '2026-12-14T17:36:58+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
