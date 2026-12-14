@@ -284,6 +284,8 @@ def fig_traj(target, ps):
                         label=lab if first else None)
                 first = False
         ax.set_xscale("log"); ax.set_yscale("log" if key != "cka" else "linear")
+        if key == "cka":
+            ax.set_ylim(0, 1.05)   # linear CKA of these runs is in [0, 1]
         ax.set_xlabel("training step $k$"); ax.set_ylabel(yl)
         ps.process_label(ax, R.TARGETS[target], loc="lower left" if key in ("val", "refit") else "upper right")
     ps.layout(fig); ps.apply_headroom(fig)
