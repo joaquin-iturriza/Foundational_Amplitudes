@@ -94788,7 +94788,8 @@ entries:
     files: analysis/ft_edge/{trajectory,submit_step2,cells,readout,reread}.py, job_traj.sh, step2_design.sh, step3_design.sh,
       data/step2_runs.json, data/readout.json, sweep/sweep_config_ftedge_s2*_*.yaml, sweep/sweep_config_ftedge_s3_*.yaml
     written: '2026-11-30T03:22:46+00:00'
-  step_waits: {}
+  step_waits:
+    '2': the design-reviewer ab5d6dc92dc8ea909 and the repo-reviewer a1727d03bf57d2931
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -94898,7 +94899,8 @@ entries:
       Zay STORE cc_moved/runs, md5-checked; tools/cc_move_select.py had no open-entry check (fixed @c59ffc88d, test tests/test_cc_move_select.py);
       the local reread_s3 file had then been overwritten by a read finding 0 of 33 (readout.collect now keeps an earlier read,
       @447bb3019). The 5 ftedge_s3_* families were copied back to CC (site copy, 0.3 GB).'
-  step_waits_at: {}
+  step_waits_at:
+    '2': '2026-12-14T11:16:54+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
       do across the training, really really look into anything and everything you can think of that can explain what's happening,
