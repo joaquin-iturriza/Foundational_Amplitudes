@@ -42466,6 +42466,18 @@ entries:
       measure unless a caption says MSE; target caption without history; K-shot title ''Tens of events of a new process correct
       the zero-shot offset''; <log r>_K defined). 98 pp, only the 2 pre-existing paper.tex:19 errors. Pages: Fig. 14 p22,
       18 p27, 20 p31, 21 p33, 22 p34; scratchpad d941/.'
+  - at: '2026-12-14T18:29:00+00:00'
+    text: '2026-12-14 D941 cold-read fixes: draft db52f45 (98 pp). Fixed: genmix median sentence names its series (triangles,
+      3.3e-4 at f=0 to 2.2e-3 at f=1, eeuu_genmix_fraction_sweep_med.data.json; the old 8.1e-4 at f=0.5 was right but stopped
+      mid-curve); inputs text matches the figure''s rows; Fig. muon per process (1301/169/701/142 probes = classes), examples
+      re-picked at the median''s 10/50/90th pct (d sbar->d H sbar, d s->c d W- Z, u b->d e+ e- t), one legend (one-line names);
+      K-shot text names the left panel''s four axes; target y label cut fixed in plot_style (label side pad + edge_ink check
+      on save, replay test; FA e468d1e6e); kshot legend spacing. NOT fixed: Fig. 20 right panel still standardized MSE: checkpoints
+      of all 8 rows exist on Jean Zay (compare_models/_bigrun_arm_{no_mlp,no_diag_no_mlp,no_diagram,pairbias,pairbias2,no_color,no_offshell}/models/model_run0_best.pt.gz;
+      baseline trial_0226 in $STORE/FA_runs_archive/bigrun.tar), but the 448 pools they trained and validated on ($SCRATCH/amp_cache_scanbig_cut,
+      datasets_scanbig_cut: ee_aa_25-1000GeV_train/val ...) are purged (both dirs empty); DATA_DIR''s same-named val pools
+      are a later generation (Sep 13, 1e4 rows vs the run''s 2000). EVAL_MED mode added to tools/eval_best_val.py (FA aa414fa83)
+      for a re-read once pools exist. To the main session.'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
