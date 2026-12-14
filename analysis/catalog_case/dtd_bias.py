@@ -193,6 +193,8 @@ def cause(reads):
         except Exception as ex:   # recorded, never dropped (pp_physics_check.py's rule)
             rec["label"] = {"error": repr(ex)[:300]}
         rec["born_dc"], rec["born_v4"] = born(n), born(tw["name"])
+        if rec["born_dc"] is not None and rec["born_v4"] is not None:   # the diagrams the inputs are built from decide
+            rec["mismatch_ov"], rec["mismatch"] = rec["mismatch"], rec["born_dc"] != rec["born_v4"]
         bins = np.digitize(np.where(np.isfinite(dr), dr, DR_EDGES[-1] - 1e-9), DR_EDGES[1:-1])
         for c in z:
             dl = z[c]["q"].astype(float) - z[c]["t"].astype(float)
