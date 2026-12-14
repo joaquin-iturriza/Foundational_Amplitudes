@@ -25,3 +25,7 @@
 - {key: data.target_physics_dim_ref, value: shat, decision: D706}
 - {key: data.target_physics_dim_only, value: true, decision: D706, unless: [{key: data.target_over_born, value: true, decision: D748}]}
 - {key: data.target_physics_iden, value: true, decision: D706, unless: [{key: data.target_over_born, value: true, decision: D748}]}
+# not a config key: CLAUDE.md "checkpoint selection and the HPO objective stay on val_loss_no_reg [D613, D614, D636]"; the
+# row exists for `plan ask` only (ft_edge asked to pick searches by the validation median on 2026-12-13; Joaquin: "I
+# believe we already decided this a while ago, why are you asking again?")
+- {key: checkpoint_selection, value: val_loss_no_reg, decision: D636, words: [instead of val_loss_no_reg, pick by the validation median, picks by the validation median, select by the validation median, selection by the validation median, HPO objective, selection measure]}

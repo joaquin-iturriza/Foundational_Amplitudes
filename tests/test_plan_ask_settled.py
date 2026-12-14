@@ -67,3 +67,13 @@ def test_dated_decision_of_the_entry_left_out_is_refused_until_cited(monkeypatch
     assert plan.ask_decision_notes(HP_BATCH, "kit_twoloop_data", "D904 \"stay towards the lower end\"")[0] == ""
     # an undated ask on the entry is not refused on word overlap alone (false refusals on the live open asks)
     assert plan.ask_decision_notes("Scope: batch size ranges, lower end?", "kit_twoloop_data", "x")[0] == ""
+
+
+def test_selection_by_median_asked_after_d636_refused(monkeypatch):
+    # ft_edge's ask of 2026-12-13 17:43 (Joaquin 12-14: "I believe we already decided this a while ago")
+    monkeypatch.setattr(plan, "db", lambda: None)
+    ask = ("Scope: picking each search's trial and checkpoint by the validation median |ln(|M|^2_pred/|M|^2_true)| "
+           "instead of val_loss_no_reg, which CLAUDE.md fixes for checkpoint selection and the HPO objective. Should "
+           "these searches pick by the validation median from now on, or stay on val_loss_no_reg?")
+    assert "checkpoint_selection is val_loss_no_reg (D636)" in plan.ask_settled(ask, "ft_edge")
+    assert plan.ask_settled("Scope: should the fine-tune read its test median per region as well?", "ft_edge") == ""
