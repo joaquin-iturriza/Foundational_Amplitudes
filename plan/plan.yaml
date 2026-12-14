@@ -16622,9 +16622,9 @@ entries:
     '42': detach ar43_suites
   owner:
     agent: aa10f45a11e7bcace
-    state: stopped
+    state: working
     since: '2026-12-14T11:41:25+00:00'
-    state_at: '2026-12-14T11:51:23.387000+00:00'
+    state_at: '2026-12-14T12:01:51.393000+00:00'
     context: 137832
     context_at: '2026-12-14T12:02:57+00:00'
   designs:
