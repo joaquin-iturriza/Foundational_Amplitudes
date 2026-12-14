@@ -105281,6 +105281,21 @@ entries:
     text: '2026-12-14: sec:fg-pair paragraph ''Adapting F_g to catalog_v4'' (b9472cb1f, notes-editor PASS after fixes; numbers
       from fg_levels.py moved @d6f1dc91d) and the plain-text note to Suprio backups/suprio_requests/2026-12-14_fg_our_changes.txt
       from the same content.'
+  - at: '2026-12-14T11:25:47+00:00'
+    text: '2026-12-14 step 2 (where F_g loses, why), no new GPU jobs. Data: pair_read.py fetch at 4872a6ade+ (level offset
+      b = med Delta and spread med|Delta-b| per probe, data/pair_fgpre_v4b.json), fails.py at its last commit (figs/fails_offset,
+      fails_shape, fails_spread). (1) The losses are level offsets: in 56 of the 66 held-out probes where F_g is worse by
+      >0.21, |med Delta| > med|Delta - med Delta|; group medians |med Delta| F_g vs F_R: no trained neighbour (31) 1.35 vs
+      0.52, gg->ZH loop (2) 9.45 vs 3.05, held out with gluons (124) 0.25 vs 0.29, without (228) 0.17 vs 0.38; spreads 0.82
+      vs 0.64, 0.83 vs 0.64, 0.47 vs 0.40, 0.50 vs 0.60. (2) No gain with external gluons: per-process (q84-q16)/2 of T, median
+      log10(sd_g/sd_R) 0.000 on 388 trained and 153 held-out gluon processes (F_g = R times a mean over the lines outside
+      R keeps R''s per-event shape), -0.112 (749 trained) and -0.139 (230 held out) without gluons; trained gluon processes
+      med log10(m_g/m_R) 0.000 against -0.089 without. (3) Per-event (per_event.py, first version: ln|M|^2 pred vs true):
+      on the 2->5 gluon losers the F_g prediction is parallel to the truth (Spearman 0.96-0.98, equal ln s_hat slopes) shifted
+      by 5-6 in ln|M|^2; gg->ZH F_g prediction poorly correlated (0.24, -0.43; F_R 0.71, 0.25). In flight: per-event ln F_g/ln
+      F_R (Jean Zay CPU job 1855722, per_event.py fetch) and F_g diagram coupling products per process (CC CPU job 66965647,
+      fails.py diagrams), to test whether the gluon branch''s mean over diagrams of mixed coupling orders sets the level the
+      network misses.'
   ask: 'Your hold: on 2026-12-08 you said "1. Not yet" (D912) to testing Suprio''s own setup, i.e. his events, held-out d
     dbar -> ZZZ and u ubar -> ZZZ, F_g against F_R at more seeds than his seed 42 (this entry''s step 1). Since then our catalog_v4
     pretraining pair has shown F_g 2.9x better than F_R on d dbar -> ZZZ (median |ln(|M|^2_pred/|M|^2_true)| 0.215 against
