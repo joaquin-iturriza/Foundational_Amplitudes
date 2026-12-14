@@ -88129,6 +88129,12 @@ entries:
     blocks: catalog_case step 10 (the lr driver relaunch on lxplus); the CC part goes ahead
     blocks_steps:
     - 10
+    answered_at: '2026-12-14T22:01:11+00:00'
+    decision: D893
+    withdrawn_at: '2026-12-14T22:01:11+00:00'
+    withdrawn_why: 'Joaquin 2026-12-08T13:58: "yes, lxplus up again" (D893: lxplus checkout reset to its latest commit)'
+    next_route: re-asked 2026-12-13T20:51 on ladder_data_check (reset to the branch tip 5fc13a965, refused again by the classifier),
+      which stays open; the lxplus index still holds staged changes (site run lxplus FA -- git status, read 2026-12-14)
   - ask: 'Scope: the catalogue comparison''s pretrainings (4 cells: our catalogue and Daniel''s, quantum numbers and PDG ids;
       134,156 steps at batch 8192) ran L-GATr slim at the small width (38k params). Under today''s rule (''for the big pretrainings
       we want the large version'') should they be redone at the large width (1.55M), or stand as small runs (''the ones that
