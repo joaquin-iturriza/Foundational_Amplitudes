@@ -21,6 +21,9 @@ FIGS = os.path.join(HERE, "figs")
 ARMS = {"g": {"label": r"target $\ln|\mathcal{M}|^2-\ln F_g$", "color": "C0", "marker": "o"},
         "R": {"label": r"target $\ln|\mathcal{M}|^2-\ln F_R$", "color": "C1", "marker": "s", "open": True}}
 NQ = 5
+# the seed band: the pooled 90% quantile of |log10(m_a/m_b)| per held-out probe over pairs of catalog_v4 pretraining
+# seeds (data/seed_noise.json, seed_noise.py; the pair design's probe threshold)
+SEED = json.load(open(os.path.join(HERE, "data", "seed_noise.json")))
 
 
 def stats(d):
@@ -40,18 +43,23 @@ def stats(d):
 def main():
     d = json.load(open(os.path.join(HERE, "data", "per_event.json")))["probes"]["DAN/dc_ddx_zzz"]
     s = stats(d)
+    b = SEED["pooled_abs_q"]["90"]
+    s["seed_band_log10"] = b
     print(json.dumps(s))
     E = {a: np.asarray(d["pred_" + a]) - np.asarray(d["lnM2"]) for a in ARMS}
     lo, hi = min(x.min() for x in E.values()), max(x.max() for x in E.values())
     edges = np.linspace(lo, hi, 61)
     spec = {"kind": "delta", "out": os.path.join(FIGS, "zzz_delta"), "arms": ARMS,
-            "process": r"$d\bar d\to ZZZ$", "process_loc": "upper right", "legend": "upper left", "room": True,
+            "process": r"$d\bar d\to ZZZ$", "process_loc": "upper right", "legend": "upper left", "ylim": [0.7, 3e4],
             "records": [{"arm": a, "edges": edges.tolist(), "counts": np.histogram(E[a], edges)[0].tolist()} for a in ARMS]}
     spec2 = {"kind": "metric", "out": os.path.join(FIGS, "zzz_regions"), "arms": ARMS,
              "process": r"$d\bar d\to ZZZ$", "process_loc": "upper right", "xscale": "log", "yscale": "log",
              "xlabel": r"$\sqrt{\hat s}$ [GeV]",
              "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
-             "records": [{"arm": a, "x": r["x"], "y": r["m"]} for a in ARMS for r in s[a]["regions"]]}
+             "xticks": [300, 400, 600, 1000], "xticklabels": ["300", "400", "600", "1000"],
+             "yticks": [0.1, 0.2, 0.3, 0.5, 1.0], "yticklabels": ["0.1", "0.2", "0.3", "0.5", "1"], "ylim": [0.1, 1.6],
+             "records": [{"arm": a, "x": r["x"], "y": r["m"], "yerr": [r["m"] * (1 - 10 ** -b), r["m"] * (10 ** b - 1)]}
+                         for a in ARMS for r in s[a]["regions"]]}
     for sp in (spec, spec2):
         p = sp["out"] + ".spec.json"
         json.dump(sp, open(p, "w"), indent=1)
