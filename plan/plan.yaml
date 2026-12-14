@@ -99506,6 +99506,21 @@ entries:
     text: 'Correction to the 2026-12-13T19:00 design''s check field: v4_gg_aa_loop and v4_gg_hhh_loop were not ''rebuilt at
       other widths''; the old check sized them at 1e4 from their name while their entries hold 5000/5000 (catalog_v4_gen_stage2.yaml:727-728);
       with sizes from the entries they match (1248/1248, 8c6be2494). The revised design must say so.'
+  - at: '2026-12-14T14:15:21+00:00'
+    text: '2026-12-14: step 2 (storyline 4b) design PASS (acb5de576d0ff354c, second review), code storyline4b.py @8e84e1195
+      synced to CC (66e6cf0c8a), fixture test tests/test_storyline4b.py passes; waits only on qn_embedding''s four ablation
+      reads FA-ccin2p3-5dc34b8c 6cdc99e5 c04814b5 991a3ef8 (submitted 13:56, ~1.6 h). On their end: python analysis/extrap_explain/storyline4b.py
+      read (CC CPU job, call twice). Reviewer note: the check field''s ''the measure separates the conditionings on multi-H''
+      is wrong under the design''s own rule (pID/QN D +0.093 [-0.005,+0.584], LEVEL at band 0.090); never to results.tex.
+      Controls on existing data: t t~ H family (19 probes) median m QN 1.24, pID 1.09; multi-H (19) QN 0.102, pID 0.204. Step
+      9 added: 4b''s fine-tuned half (notes l.56). Step 8 facts: the 8 Daniel MadEvent probes each rerun one MadEvent run
+      of 122400 events (lhe_n_requested, the whole layout) at 111-285 core-s per run, 1 core (tools/lhe_rates.py --prefix
+      dc_ on CC, FA-ccin2p3-f2351cd2, $SCRATCH/lhe_rates_dc_mimicB.json): about 0.37 core-h for all 8, not a cost driver.
+      Tree and one-loop pool sidecars hold no timing (keys read on CC: v4_gg_httx test, v4_bb_bb_nlo val, v4_ddx_hg_loop val),
+      so their per-pool time is not in the sidecars as the FIX assumed: from the earlier regen (results.tex l.19173, 218M
+      tree events ~39 core-h, an estimate) or the batch''s own first jobs. Train-role pools land in the cache under $SCRATCH,
+      not $DATA_DIR (scripts/job_catalog_v4_regen.sh header), which B2/B3''s readout must find. CC /sps/lpnhe free 80 GB (df
+      2026-12-14).'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
