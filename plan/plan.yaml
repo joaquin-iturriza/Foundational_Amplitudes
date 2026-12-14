@@ -96424,6 +96424,12 @@ entries:
       < 0.352; c30 0.020 < 0.084; agvevex 0.007 < 0.109), 1 of 3 at 20 (E20 0.278 > 0.230). Per observable: ln t_min reproduces
       on E20 and agvevex at every bin count but gaps 0.04-0.18 < res 0.10-0.34. Copy control 3/3, 2/3, 2/3'
     at: '2026-12-07T22:05:40+00:00'
+  - tried: step 9 design (4b fine-tuned half) on 5 targets x D 10/100/1000, 8 arms, 120 sweeps (sweep/gen_s4b_ft.py @98696f57e),
+      two reviews
+    why: 'second design-review FIX (a20ceb8d4cb8751cd): part (a)''s smallest callable D (~0.51 t t~ H, ~0.58 multi-H, counting
+      cells; effective n nearer 2-3 targets) is above the zero-shot effects it follows (0.23, 0.527); Jean Zay disk and inodes
+      not read'
+    at: '2026-12-14T16:11:27+00:00'
   asks:
   - ask: 'Scope: more seeds than the copy test''s design (one per network), which you kept for yourself on 28 November (''First
       do it and then we decide if we need more seeds''). Should we train one more seed (43) of each of the seven networks
