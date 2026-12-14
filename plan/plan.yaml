@@ -41583,6 +41583,11 @@ entries:
       but not the het-vs-MSE wording; none says what the paper states'
     blocks: only Sec. 3.6's paragraph
     blocks_steps: []
+    answered_at: '2026-12-14T22:00:36+00:00'
+    decision: D457
+    withdrawn_at: '2026-12-14T22:00:36+00:00'
+    withdrawn_why: 'Joaquin 2026-11-13T11:07: "Okay, keep this marked, we will come back to this, vut remove this plot from
+      the draft" (D457: the het-vs-MSE figure out of the draft, the question kept for later)'
   - ask: 'Your hold: ''keep this marked, we will come back to this'' (2026-11-13) covers step 3, the heteroscedastic loss
       against MSE comparison removed from the draft. When do we come back to it? The evaluation check found no bug: on 2->2
       the het network predicts the typical event better (median |Delta| lower in 118 of 146 trainings) but leaves up to ~11%
