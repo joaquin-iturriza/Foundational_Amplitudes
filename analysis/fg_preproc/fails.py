@@ -4,8 +4,6 @@ explain why?"): where the catalog_v4 F_g / F_R pair's F_g arm loses, and the tar
     python analysis/fg_preproc/fails.py offsets    figs/fails_offset, figs/fails_shape: per group, each probe's level
                                                    offset |med Delta| and spread med|Delta - med Delta|, both arms
     python analysis/fg_preproc/fails.py spread     figs/fails_spread: per group, each process's (q84-q16)/2 of T_R and T_g
-    python analysis/fg_preproc/fails.py events     figs/fails_events: per-event predicted against true ln|M|^2 on
-                                                   F_g's losing probes and two where it wins (data/per_event.json)
     python analysis/fg_preproc/fails.py diagrams   CPU job on CC (call again once it has ended): per process of the
                                                    training and held-out recipes, its F_g diagrams' coupling products
                                                    c_d = ln prod_v |g_v|^2 (alpha_s 0.118, dimensionful couplings at
@@ -133,68 +131,6 @@ def spread():
                           "n_g_narrower_by_10pct": int((g < 0.9 * r).sum())}))
 
 
-EVENTS = [("H2p5/v4_us_acdgh", r"$us\to\gamma cdgH$"), ("H2p5/v4_udx_dxguzz", r"$u\bar d\to\bar d g u ZZ$"),
-          ("H5/v4_gg_zh_loop", r"$gg\to ZH$ (one loop)"), ("DAN/dc_gs_swpwm", r"$gs\to sW^+W^-$"),
-          ("H2p5/v4_epem_aaavmvmx", r"$e^+e^-\to\gamma\gamma\gamma\nu_\mu\bar\nu_\mu$"),
-          ("DAN/dc_ddx_zzz", r"$d\bar d\to ZZZ$")]
-
-
-def events():
-    D = json.load(open(os.path.join(DATA, "per_event.json")))["probes"]
-    recs = []
-    for i, (k, _) in enumerate(EVENTS):
-        v = D[k]
-        for a in "gR":
-            recs += [{"panel": i, "arm": a, "x": t, "y": q} for t, q in zip(v["lnM2"], v["pred_" + a])]
-        print(json.dumps({"probe": k, **{f"med_delta_{a}": round(float(np.median(np.subtract(v["pred_" + a], v["lnM2"]))), 3)
-                                         for a in "gR"}}))
-    arms = {"g": {"label": r"$\ln|\mathcal{M}|^2-\ln F_g$", "color": "C0", "marker": ".", "ms": 1.5},
-            "R": {"label": r"$\ln|\mathcal{M}|^2-\ln F_R$", "color": "C1", "marker": ".", "ms": 1.5}}
-    draw({"kind": "diag", "out": os.path.join(FIGS, "fails_events"), "arms": arms, "records": recs,
-          "panels": [{"label": t} for _, t in EVENTS], "diag_label": r"$y=x$",
-          "xlabel": r"$\ln|\mathcal{M}|^2_{\rm true}$", "ylabel": r"$\ln|\mathcal{M}|^2_{\rm pred}$"})
-
-
-DIAG = r'''
-import json, math, os, sys, logging
-import numpy as np
-from omegaconf import OmegaConf, open_dict
-from scipy.special import logsumexp
-logging.disable(logging.WARNING)
-import experiment as X
-sys.path.insert(0, "tools")
-import target_fg
-cfg0, sets = OmegaConf.load(sys.argv[1]), json.loads(sys.argv[2])
-lgs2, lshat = math.log(4 * math.pi * 0.118), math.log(1000.0 ** 2)
-out = {}
-for tag, recipe in sets:
-    cfg = cfg0.copy()
-    with open_dict(cfg):
-        cfg.data.processes_file = os.path.abspath(recipe)
-        cfg.data.source = "recipes"
-    e = X.AmplitudeExperiment(cfg)
-    X.resolve_target_keys(e.cfg)
-    X.resolve_model_block(e.cfg)
-    e._resolve_recipe_config()
-    for name in e.cfg.data.dataset:
-        if name in out:
-            out[name]["sets"].append(tag)
-            continue
-        r = {"sets": [tag]}
-        try:
-            pdgs, path = e._fg_legs_path(name)
-            proc = target_fg.load_process(name, registry_pdgs=tuple(pdgs), path=path, card=target_fg.run_card(e, name))
-            c = np.array([dg["lc2"] + dg["ngs"] * lgs2 - dg["ndim"] * lshat for dg in proc["diagrams"]])
-            r.update({"n_diag": int(len(c)), "has_gluon": bool(proc["has_gluon"]), "max_c": float(c.max()),
-                      "ln_mean": float(logsumexp(c) - math.log(len(c))), "ln_sum": float(logsumexp(c)),
-                      "n_lead": int((c >= c.max() - 1).sum())})
-        except Exception as err:
-            r["error"] = f"{type(err).__name__}: {str(err)[:200]}"
-        out[name] = r
-print("FGDIAG " + json.dumps(out))
-'''
-
-
 def site_job(script, marker, out, extra=(), job_timeout=3600):
     """a CPU job on CC over the training and every held-out recipe (fg_levels.py's sets, the launch smoke's config);
     the result to data/<out>"""
@@ -289,4 +225,4 @@ def selftest():
 
 
 if __name__ == "__main__":
-    {"offsets": offsets, "spread": spread, "events": events, "diagrams": diagrams, "factors": factors, "selftest": selftest}[sys.argv[1]]()
+    {"offsets": offsets, "spread": spread, "diagrams": diagrams, "factors": factors, "selftest": selftest}[sys.argv[1]]()
