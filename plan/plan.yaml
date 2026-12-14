@@ -104347,10 +104347,11 @@ entries:
       - 'FIX: owner revises'
   step_waits:
     '1': the step-2 pair's held-out read (whether the level test is still needed); held by D912 "1. Not yet" until then
+    '4': aba7fb30a1d0b3438
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
     '2': '2026-12-10T14:49:07+00:00'
-    '4': '2026-12-10T14:50:45+00:00'
+    '4': '2026-12-14T10:42:36+00:00'
   handoff:
     state: 'Pair trained: F_R FA-jeanzay-9b43a495 and F_g FA-jeanzay-92bd0413 (runs/fgpre_v4_target{R,Fg}_T16770_s42 on Jean
       Zay, both with sigma_stage); curves checked from the logs (finding 2026-12-10 ''F_g arm FA-jeanzay-92bd0413 SEED_DONE'').
