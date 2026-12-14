@@ -100447,6 +100447,19 @@ entries:
       tests/test_plot_style_hist.py replays the cold read); box caption corrected: t t~ H without B,L,spin BETTER than without
       B,L (per-process ratio 0.64 [0.40,0.81]), not resolved against all QN (0.61 [0.36,1.20]). m values unchanged. Captions
       scratchpad cap/s4b2/caps.json, check_caption OK on 26.'
+  - at: '2026-12-14T17:04:24+00:00'
+    text: '2026-12-14: step 10 design recorded (part (a) on all 19+19 probes, extra targets 6 fine-tune arms x D 10/100 x
+      3 trials; gen_s4b_ft.py --extra --hold-species-tth @22bcd90fb: 436 sweeps, 525 GPU-h, 80 cells held), in review by design-reviewer
+      a60f2a9bdea9e0b8f. Jean Zay read 2026-12-14 (lfs quota -p): WORK 190 GB of 5 TB, 357,869 of 500,000 files; fsn1 145
+      GB of 400 TB. site pick --jobs 1308 --hours 0.4 --allow-jeanzay: JZ 1284 (582 at once), CC 24, ~1.2 h per wave. Step
+      8 facts read (no code yet): B2 can read a train-role mimicB pool without changing zero_shot_parent.py: a per-probe recipe
+      entry with n_val 0, n_test 0, n_train=extra, store_tag mimicB, read --split val, is served from the train role by rebuild_run.stand_in_split_set/stand_in_role
+      (tools/rebuild_run.py:141-162, the EE4 route; not yet run); store_tag names only train-role files (mg5_pipeline_final.py:5111,
+      path <name>_<lo>-<hi>GeV<role><samp>_mimicB_amplitudes.npy at :5156), so readers.find_pool (analysis/common/readers.py:83,
+      glob <name>_<w>GeV_<role>_*amplitudes.npy) needs a store-tag glob for B3. Plan for FIX (1): B3 ranks each probe''s own
+      truth-top-10 (all grown, truncated to its factor), so f<=1 reproduces compute exactly; evidence that candidates outside
+      the top 10 cannot become closest/runner-up: add the top-10 names per F to scaling() and rerun stage A (0.54 CPU-h for
+      223 probes, data/mimic_scaling.json seconds) to count how often the F=1 top 2 lie inside the F=1/2..1/8 top 10.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
