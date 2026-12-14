@@ -99655,6 +99655,11 @@ entries:
       g g -> H t t~ overpredicted up to ~15x at low sqrt(s_hat) by the QN arms, ~1-2x without spin; d d~ -> H t t~ overpredicted
       by every arm, pred/true rising with sqrt(s_hat) to ~100x near 6 TeV. Figures figs/storyline4b_{box,thirds,shat_v4_gg_httx,shat_v4_ddx_httx,msys_v4_gg_httx}
       (check_caption OK), plus delta/msys/shat of v4_ddx_httx, v4_gg_httx, dc_ssx_zhh, v4_ddx_hhwpwm, v4_epem_hhvevex.'
+  - at: '2026-12-14T15:42:17+00:00'
+    text: '2026-12-14: storyline 4b figures redrawn after the cold read (storyline4b.py @97a70d042, plot.py truepred shared_ratios
+      @5ceeafcd1; data unchanged @e089a6625): log ratio panels on one range over the ten distribution figures, fit_top with
+      legend over the tail, Sigma formula labels, t tbar H spelling, short thirds labels; added to the set: m_tt of d dbar
+      -> t tbar H and sqrt(s_hat), m_HH of the 3 multi-H probes. 12 figures check_caption OK, sent to the main session.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
