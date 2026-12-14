@@ -186,16 +186,16 @@ def draw(o, name):
     order = sorted(fam, key=lambda f: np.median([fam[f]["qn"][p][0] for p in common[f]]))   # best to worst
     recs = [{"arm": a, "group": i, "y": fam[f][a][p][0]} for i, f in enumerate(order) for a in arms for p in common[f]]
     pdraw({"kind": "box", "out": f"{figs}/{name}_box", "records": recs, "arms": st, "groups": [FAMILIES[f] for f in order],
-           "xscale": "log", "xlabel": YL, "legend": "lower left", "row_in": 0.9, "legend_pt": "min"})
+           "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.9, "legend_pt": "min"})
     th, groups, recs = o["thirds"], [], []
     for f in order:
         for j, lab in enumerate(THIRDS):
             groups.append(f"{FAMILIES[f]}, {lab}")
             recs += [{"arm": a, "group": len(groups) - 1, "y": th[p][a][j][0]} for a in arms for p in common[f] if p in th]
     pdraw({"kind": "box", "out": f"{figs}/{name}_thirds", "records": recs, "arms": st, "groups": groups,
-           "xscale": "log", "xlabel": YL, "legend": "lower left", "row_in": 0.6, "legend_pt": "min"})   # the empty corner: no band above the groups
+           "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.6, "legend_pt": "min"})
     tp = {"kind": "truepred", "arms": st, "ylabel": SIGMA, "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$",
-          "log_ratio": True, "fit_top": True, "legend_pt": "min", "h_mult": 1.6, "ncol": 2,
+          "log_ratio": True, "fit_top": True, "legend_pt": "min", "h_mult": 2.2,
           "legend": "upper right"}   # falling spectra: the legend over the tail needs the least headroom
     for r in hists(o):
         # one log ratio range per probe's pair (sqrt(s_hat), heavy-system mass), set by its data (cold read 2026-12-14)
