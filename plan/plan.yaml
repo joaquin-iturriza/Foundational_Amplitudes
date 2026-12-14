@@ -92367,6 +92367,11 @@ entries:
       linear) with one column per PDG id, the top''s masses sharing the top''s column as the tokenizer does (particle_ids.build_property_matrix
       species_onehot), seed 42, catalog_case''s large-width cell, then their zero-shot reads; 2 x 20.5 GPU-h + 2 x 1.6. Waits
       on Joaquin (D922: one pretraining per cell).'
+    4: 'Carry the encoding verdict into the canonical setup (D630, ''if they don''t do anything, then they go''): baryon number,
+      lepton number and the four all-zero columns (spin_is_1.5, spin_is_2, spin_overflow, color_overflow) removed from the
+      property table of new pretrainings (config/amplitudes.yaml data.drop_properties default and fa-canonical-setup), spin
+      kept; a parent whose table differs (every run before it) keeps its own table on fine-tune and warm start (checked by
+      a load test).'
   done_when: null
   notes_ref: null
   match: qnemb_*
@@ -92467,6 +92472,11 @@ entries:
       if:
       - 'Joaquin: retrain them: design, review, run, read H3 against the token cell'
       - 'Joaquin: no: H3 stays apart for the species arms and the mass-column question rests on the quantum-number arms'
+    4:
+      feeds: which encoding entries stay (D630)
+      if:
+      - 'the load test passes on an old parent and a new config: committed, reviewed, announced in the canonical setup'
+      - 'an old parent''s fine-tune loads the new table: fix the inheritance before the default changes'
   owner:
     agent: ab6ed79b16aa4b5f9
     state: working
