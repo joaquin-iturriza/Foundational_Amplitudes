@@ -108349,6 +108349,27 @@ entries:
     cells: 'comparison: (i) Fg,R; (ii) danqn,v4qn; case (i): v4_epem_hvmvmxz,v4_uux_addxgz,v4_gg_zh_loop; case (ii) our pools:
       v4_epem_hvmvmxz,v4_uux_addxgz,v4_gg_zh_loop,v4_uux_ddxz; case (ii) Daniel''s pools: dc_ddx_zzz,dc_sxsx_sxsxh,dc_ddx_uuxz;
       seeds: 42,43,44'
+    fix_at: '2026-12-14T18:58:31+00:00'
+    fix: 'Check 4 (outcome thresholds and their sources) and check 2: the Daniel-pool floor d d~ -> u u~ Z (dc_ddx_uuxz) sets
+      the bar G_0 for both new cases, and its source (par:catcase_floors C = -0.17, medians 0.0097 vs 0.038 over the 125 both
+      trained) does not describe it: its zero-shot m is 0.0060 (Daniel''s) vs 1.065 (ours), log10 ratio -2.25, rank 18 of
+      125 (interp_read.json per_probe DTD), our model 28x worse than its median there and among the 36 of 125 above 0.5; its
+      siblings dc_uux_ddxz and dc_uux_uuxz sit at -2.21 and -2.17, so the four-quark+Z processes on Daniel''s pools are a
+      tail where our model reads them poorly, possibly a convention difference that fine-tuning removes, and a single floor
+      from that tail would set G_0 for the whole comparison. The pairing reason (same physics as our-pool floor up to u<->d)
+      does not address that. Fix: pick the Daniel-pool floor by the same rule as the relabel case, closest to the floor group''s
+      two medians (dc_udx_wpvevex 0.0092/0.0363, next dc_udx_wpemep 0.0112/0.0371; check its train pool exists or add it to
+      the generation), or state why a tail process is the right floor with a source; same number of searches. (The passed
+      our-pool floor v4_uux_ddxz is also in its group''s tail, log10 ratio 2.33 vs median 1.26, rank 108 of 125; say in the
+      design whether that stands, since the ''read together'' rule compares the two floors.) Check 19 (nothing waits that
+      does not need it): the design does not say which searches wait for the two new train pools; state that the 14 passed
+      searches (after their Jean Zay pool audit) and the floor''s 2 searches go out without waiting for the dc_ddx_zzz / dc_sxsx_sxsxh
+      generation and audit, and only those 4 searches wait on their pools. Everything else checked holds: zero-shot numbers
+      1.866/0.842, 0.012/0.337, 0.0060/1.065 confirmed in interp_read.json; relabel medians 0.013/0.352 confirmed (49 relabels);
+      recipe entries verbatim against catalog_daniel_heldout_nob.yaml lines 69 and 369 and catalog_daniel_train_nob.yaml line
+      1269 (10000 test events); the 6 new configs differ from the passed ones only in sweep_name, processes_file, base_config
+      and pretrained_path; prior work matches sec:catcase (searched dc_ddx_zzz, dc_sxsx_sxsxh, dc_ddx_uuxz, fine-tune with
+      Daniel, danqn, fgft, catcase_floors, 13 TeV in docs/results.tex; D944/D695 in site decisions).'
   targets:
   - batch: fgpre_prebuild_Fg
     wall_h: 2.3
