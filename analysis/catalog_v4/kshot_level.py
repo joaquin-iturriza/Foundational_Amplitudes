@@ -224,13 +224,20 @@ def paper(med=False):
                       else r"median MSE$(\log|\mathcal{M}|^2)$")
     ps.layout(fig); ps.apply_headroom(fig)
     for ax in axs:
-        if med:   # three y ticks evenly spaced in log over the frame, one significant figure, plain numbers
-            lo, hi = ax.get_ylim()
-            yt = sorted({float(f"{lo * (hi / lo) ** ((i + 0.5) / 3):.1g}") for i in range(3)})
-            ax.set_yticks(yt, [f"{v:g}" for v in yt]); ax.set_yticks([], minor=True)
+        if med:
             h, l = ax.get_legend_handles_labels()
             ps.legend_free(ax, handles=h + [ax._ps_floor_handle], labels=l + [r"$\min_c\,\mathrm{med}\,|\log r-c|$"],
                            handler_map={tuple: HandlerTuple(ndivide=None, pad=0)}, fontsize=ps.LEGEND_MIN_PT)
+            ps.make_room(ax)   # the frame final before its ticks (save's make_room then has nothing to do)
+            # plain-number ticks d x 10^k inside the frame, from the one just under the lowest data point (no tick in the legend's band)
+            # (cold read 2026-12-14: 0.4, 0.5, 0.7 called even in log; no tick near 0.06); past five, only d = 1, 2, 3, 5
+            lo, hi = ax.get_ylim()
+            c = [d * 10.0 ** k for k in range(int(np.floor(np.log10(lo))), int(np.ceil(np.log10(hi))) + 1)
+                 for d in range(1, 10) if lo <= d * 10.0 ** k <= hi]
+            dmin = min(min(R[a]["floor"] for a in axes), min(min(R[a]["offset"]) for a in axes))
+            b = max([v for v in c if v <= dmin * 1.0001] or c[:1])   # the tick at the bottom of the data, not of the frame
+            yt = c if len(c) <= 5 else sorted({b} | {v for v in c if v > b and round(v / 10 ** np.floor(np.log10(v))) in (1, 2, 3, 5)})
+            ax.set_yticks(yt, [f"{v:.2g}" for v in yt]); ax.set_yticks([], minor=True)
         else:
             ps.legend_free(ax, fontsize=ps.LEGEND_MIN_PT)
     ps.save(fig, os.path.join(HERE, "figs", "paper_kshot_level_med" if med else "paper_kshot_level"))

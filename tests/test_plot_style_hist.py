@@ -121,5 +121,47 @@ def test_shared_ratio_axis():
     assert all(r.get_ylim() == rs[0].get_ylim() for r in rs)
 
 
+def test_legend_room_on_final_box(tmp_path):
+    """replays paper_muon_med (cold read 2026-12-14): in a 2x2 figure the upper-left legend of a histogram was
+    measured against the pre-layout box, took half the panel and opened the y top to 1e5 for data at 3e2. Measured on
+    the final box it needs far less than make_room's cap (1.8x the span in decades)"""
+    e = np.linspace(-4, 6, 41)
+    t = np.round(300 * np.exp(-0.5 * ((e[:-1] + e[1:]) / 2 - 1) ** 2 / 1.5 ** 2)) + 1
+    fig, axs = ps.figure(ncols=2, nrows=2)
+    s = axs[0][0]   # as paper_muon: the scatter panel laid out (ps.layout) before the histograms are drawn
+    s.scatter([1e-3, 10], [1e-3, 10]); s.set_xscale("log"); s.set_ylabel("a,\nb"); ps.layout(fig)
+    ms = [dict(label=k, edges=e, truth=t, pred=t, style=dict(color=c)) for k, c in (("Muon", ps.C.blue), ("AdamW", ps.C.vermillion))]
+    for a in np.ravel(axs)[1:]:
+        ps.true_pred_hist(a, ms, xlabel="x")
+    ps.legend(axs[0][1], "upper left")
+    ps.save(fig, str(tmp_path / "hist"))
+    lo, hi = axs[0][1].get_ylim()
+    assert np.log10(hi / t.max()) < 2.0, (lo, hi)      # 2.8 decades measured on the pre-layout box, 1.9 on the final
+
+
+def test_marker_clear_of_spines(tmp_path):
+    """replays l2_uug_multiscale_med / eeuu_genmix_fraction_sweep_med (cold read 2026-12-14): markers at the data's
+    top and bottom read as sitting on the spines. The clear band is measured from the marker's edge"""
+    fig, ax = ps.figure()
+    ax.plot([0, 1, 2], [0.044, 0.015, 0.02], "s-"); ax.set_yscale("log")
+    ps.save(fig, str(tmp_path / "mk"))
+    bb, r = ax.get_window_extent(), ps._marker_radius_px(ax)
+    y = ax.transData.transform([[0, 0.044], [1, 0.015]])[:, 1]
+    assert bb.y1 - y[0] > 2 * r and y[1] - bb.y0 > 2 * r
+
+
+def test_tall_ylabel_not_clipped(tmp_path):
+    """replays paper_target_med (cold read 2026-12-14): a two-line y label taller than the plot box ended exactly on
+    the canvas edge and its top glyphs were cut; it now has the spine pad beyond it"""
+    fig, ax = ps.figure(width="half")
+    ax.scatter([0.07, 15], [0.07, 15]); ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_ylabel(r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$,"
+                  + "\n" + r"trained on $\log A^*$, dimensionless")
+    ps.save(fig, str(tmp_path / "lab"))
+    fig.canvas.draw()
+    top = ax.yaxis.label.get_window_extent(fig.canvas.get_renderer()).y1
+    assert fig.get_size_inches()[1] * fig.dpi - top >= 0.8 * ps.SPINE_PAD_IN * fig.dpi
+
+
 if __name__ == "__main__":
-    test_true_pred_hist(); test_ratio_range(); test_ratio_panel_follows_data(); test_outlier_keeps_bulk_readable(); test_zero_bin_shown_not_clipped(); test_explicit_range_cutting_bins_warned(); test_far_edge_tick_kept(); test_shared_ratio_axis(); print("ok")
+    test_true_pred_hist(); test_ratio_range(); test_ratio_panel_follows_data(); test_outlier_keeps_bulk_readable(); test_zero_bin_shown_not_clipped(); test_explicit_range_cutting_bins_warned(); test_far_edge_tick_kept(); test_shared_ratio_axis(); import tempfile, pathlib; test_legend_room_on_final_box(pathlib.Path(tempfile.mkdtemp())); test_marker_clear_of_spines(pathlib.Path(tempfile.mkdtemp())); test_tall_ylabel_not_clipped(pathlib.Path(tempfile.mkdtemp())); print("ok")

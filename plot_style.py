@@ -279,6 +279,14 @@ def layout(fig, max_iter: int = 3) -> None:
         dec = {}
         for ax in axes:
             l, r, b, t = _decor_in(ax, rend, dpi)
+            # a y label taller than its box sets the row's edge itself: its glyphs reach past its text extent, so
+            # it gets the spine pad beyond it (cold read 2026-12-14: paper_target_med's label clipped at the top)
+            try:
+                yl, ab = ax.yaxis.label.get_window_extent(rend), ax.get_window_extent()
+                if ax.yaxis.label.get_text() and yl.y1 > ab.y1:
+                    t, b = t + SPINE_PAD_IN, b + SPINE_PAD_IN
+            except Exception:
+                pass
             dec[ax] = (l, r, b, t)
             mine = cbars.get(ax, [])
             ex_r = sum(w + CBAR_GAP_IN for _, w, hz in mine if not hz)
@@ -1108,6 +1116,12 @@ def headroom(ax, margin: float = DATA_MARGIN) -> None:
     if not exts:
         return
     lo_d, hi_d = min(e[0] for e in exts), max(e[1] for e in exts)
+    # the clear band is measured from a marker's edge, not its centre (cold read 2026-12-14: markers on the spines):
+    # gap g = margin/(1+2 margin) of the box height plus twice the largest marker radius, then margin = g/(1-2g)
+    h_px = ax.get_window_extent().height
+    r = max(_marker_radius_px(a) for a in group) / h_px if h_px > 0 else 0.0
+    g = min(margin / (1 + 2 * margin) + 2 * r, 0.3)
+    margin = g / (1 - 2 * g)
     if ax.get_yscale() == "log":
         if lo_d <= 0 or hi_d <= 0:
             return
@@ -1141,6 +1155,15 @@ def _data_points(ax):
     return P[np.isfinite(P).all(axis=1)]
 
 
+def _marker_radius_px(ax) -> float:
+    """The largest marker radius drawn on `ax`, in display pixels (0 without markers)."""
+    import numpy as np
+    px = ax.figure.dpi / 72.0
+    return max([0.5 * ln.get_markersize() * px for ln in ax.get_lines() if ln.get_marker() not in (None, "", "None", " ")]
+               + [0.5 * float(np.sqrt(np.max(c.get_sizes()))) * px for c in ax.collections
+                  if hasattr(c, "get_sizes") and len(c.get_sizes())] + [0.0])
+
+
 def _collides(ax, artist, renderer) -> bool:
     """Does `artist` (a legend or the process label) sit on top of any drawn data?"""
     import numpy as np
@@ -1148,12 +1171,7 @@ def _collides(ax, artist, renderer) -> bool:
         bb = artist.get_window_extent(renderer)
     except Exception:
         return False
-    # a marker is a disc, not its centre: pad the box by the largest marker radius in pixels
-    px = ax.figure.dpi / 72.0
-    r = max([0.5 * ln.get_markersize() * px for ln in ax.get_lines() if ln.get_marker() not in (None, "", "None", " ")]
-            + [0.5 * float(np.sqrt(np.max(c.get_sizes()))) * px for c in ax.collections
-               if hasattr(c, "get_sizes") and len(c.get_sizes())] + [0.0])
-    bb = bb.padded(r)
+    bb = bb.padded(_marker_radius_px(ax))   # a marker is a disc, not its centre
     P = _data_points(ax)
     if P is not None and len(P):
         hit = ((P[:, 0] >= bb.x0) & (P[:, 0] <= bb.x1) &
@@ -1448,8 +1466,13 @@ def save(fig, base: str, repo: str | None = None) -> str:
         fig.set_layout_engine("none")
     except Exception:
         pass
-    # Headroom, then legends clear of the data, then geometry. `make_room` only changes DATA
-    # limits, never sizes, so it cannot disturb the invariant.
+    # Geometry, headroom, then legends clear of the data, then geometry again. `make_room` only changes DATA
+    # limits, never sizes, so it cannot disturb the invariant; it measures legends against the final plot box (cold
+    # read 2026-12-14: measured on the pre-layout box, a legend took half a panel and opened an empty band of decades)
+    try:
+        layout(fig)
+    except Exception:
+        pass
     try:
         apply_headroom(fig)
     except Exception:

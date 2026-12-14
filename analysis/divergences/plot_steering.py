@@ -74,7 +74,8 @@ def uug_multiscale(i, ylabel, name):
     axR.set_xlabel(r"$|\sqrt{\hat s}-M_Z|$ [GeV]" if i == 3 else r"$|\sqrt{\hat s}-M_Z|$ [GeV];  IR: $y_{\min}<10^{-3}$"); axR.set_ylabel(ylabel)
     if i == 3:   # plain majors only, no minor tick labels (as kshot_level.py)
         yt = [0.01, 0.02, 0.05, 0.1]   # down to 0.01: the >15 GeV points (~0.015) sit above the lowest tick (cold read 2026-12-14)
-        axR.set_ylim(0.009, 0.15)   # the 0.01 tick inside the frame, under the >15 GeV points
+        v = [F[t]["reg"][k][i] for _, t, _, _ in UUG for k, _ in REG_UUG]
+        axR.set_ylim(min(0.009, 0.9 * min(v)), max(0.15, 1.1 * max(v)))   # the 0.01 tick inside the frame; never clips a point (repo reviewer 2026-12-14)
         axR.set_yticks(yt, [f"{v:g}" for v in yt]); axR.set_yticks([], minor=True)   # one-line ticks (Joaquin 2026-11-17)
     ps.save(fig, os.path.join(OUT, name))
 

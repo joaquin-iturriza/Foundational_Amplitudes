@@ -90,7 +90,7 @@ def scatter(groups, xlab, ylab, base, row=(), span=1):
     strip([(fig, ax)] + list(row), os.path.join(FIGS, base + "_legend"), span=span, markerscale=2.5)
 
 
-def scatter_ax(ax, groups, xlab, ylab, name, legend="lower right", grow_top=False):
+def scatter_ax(ax, groups, xlab, ylab, name, legend="lower right", grow_top=False, gap=False):
     """One point per class and set on `ax`, the y = x line, the legend inside (Joaquin 2026-11-17: one file per
     figure, legend inside, entries in plain words)."""
     lo = min(min(g[1].min(), g[2].min()) for g in groups)
@@ -142,6 +142,9 @@ def scatter_ax(ax, groups, xlab, ylab, name, legend="lower right", grow_top=Fals
             L, H = (L, H * f * f) if grow_top else (L / f, H * f)
             lim(L, H)
         if not any(ps.covered(ax, g, lines=False) for g in legs):
+            if gap:   # one step more, so the legend clears the nearest points by a visible gap (cold read 2026-12-14)
+                L, H = (L, H * f * f) if grow_top else (L / f, H * f)
+                lim(L, H)
             break
     print(f"  {name}: {len(legs)} legend(s), limits {L:.3g} to {H:.3g}, data {lo:.3g} to {hi:.3g}"
           + ("" if not any(ps.covered(ax, g, lines=False) for g in legs) else " -- STILL COVERS POINTS"))
@@ -314,7 +317,7 @@ def target():
               ("zero-shot " + MSE_LAB + ",\n" + r"trained on $\log|\mathcal{M}|^2$ in GeV",
                "zero-shot " + MSE_LAB + ",\n" + r"trained on dimensionless $\log|\mathcal{M}|^2$"))
     scatter_ax(a, groups, xl, yl, "paper_target",
-               legend="upper left", grow_top=MED)
+               legend="upper left", grow_top=MED, gap=MED)
     if not MED:
         inputs(axs[1])
     ps.save(fig, os.path.join(FIGS, "paper_target" + SUF))
