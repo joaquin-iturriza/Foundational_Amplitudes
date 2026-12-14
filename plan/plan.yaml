@@ -15809,6 +15809,7 @@ entries:
   - D543
   - D779
   - D939
+  - D926
   next:
     35: 'Refusal cost after the D558 fixes (133a1b102, 2026-11-25): python3 tools/token_share.py --refusals --since 2026-11-26T00:00
       --until 2026-12-03T00:00, per role and check against the 2026-11-09..23 window (13.7% of all tokens upper, 5.0% lower;
@@ -16476,7 +16477,7 @@ entries:
       answers none); flagged 2026-11-10T02:08 (uploaded slides and code), 2026-11-16T20:00 (a writing-style skill), 2026-11-14T04:31
       (a pasted SciPost LaTeX template): none sets a budget'
     blocks: the budget-rule edit (step 33) only
-    blocks_steps:
+    blocks_steps: &id001
     - 33
   - ask: 'GPU budget: two questions. (1) Approved work held behind a budget ask: critical_batch''s batch-size runs (D532 names
       them; 55 GPU-h) and zng_uq_benchmark''s ladder fine-tunes (D483 names them; up to 136 GPU-h) both wait on you only because
@@ -16523,7 +16524,13 @@ entries:
       (a pasted LaTeX template); 2026-11-13T06:45 (resampling); 2026-10-06T00:17 (old transfer plan); 2026-11-16T20:00 (a
       writing-style skill); 2026-10-15T13:07 and 2026-10-15T13:14 (an old design explanation, not how the gate counts)
     blocks: nothing
-    blocks_steps: &id001 []
+    blocks_steps: []
+    answered_at: '2026-12-14T20:05:57+00:00'
+    decision: D926
+    withdrawn_at: '2026-12-14T20:05:57+00:00'
+    withdrawn_why: Since D926 the gate never refuses on cost, only prints a note, and a finished job is refunded its unused
+      time limit (site_gate.py refund of limit minus elapsed); Joaquin said on 2026-11-25 and again 2026-12-14 that this was
+      settled
   - ask: 'Scope: the hook registration diff sent 2026-11-27 for the submission guard: go?'
     at: '2026-11-27T13:52:45+00:00'
     searched: 'site decisions: none on this diff; CLAUDE.md: hook registrations need his go'
@@ -18578,17 +18585,20 @@ entries:
   - decision: D788
     clause: then work after it such as the two-loop entry
     none: work order, no work of its own; its holds are D789
-  ask: 'GPU budget: the site''s budget gate charges a new job its full time limit (it cannot know the real run time), so a
-    batch with generous limits is held even when its expected use fits (part (b): 275 GPU-h of limits for ~196 expected).
-    Should the gate charge the GPU-h each submission declares (--est-gpu-hours) instead, with the supervisor''s 2x-target
-    overrun alert still catching a run that goes long? That loosens your own budget check.'
-  waiting_since: '2026-11-25T05:54:49+00:00'
-  searched: D153, D242, D244, D511, D536 (budget amounts, silent on how the gate counts); 2026-11-25T01:10 (his question on
-    the gate, no choice); 2026-11-10T02:08 (draft and slide uploads); 2026-10-05T21:17 (a pin on an old plot); 2026-11-14T04:31
-    (a pasted LaTeX template); 2026-11-13T06:45 (resampling); 2026-10-06T00:17 (old transfer plan); 2026-11-16T20:00 (a writing-style
-    skill); 2026-10-15T13:07 and 2026-10-15T13:14 (an old design explanation, not how the gate counts)
+  ask: 'GPU budget: approved work held behind a budget ask. critical_batch''s batch-size runs (D532 names them; 55 GPU-h)
+    and zng_uq_benchmark''s ladder fine-tunes (D483 names them; up to 136 GPU-h) both wait on you only because the CLAUDE.md
+    budget rule passes work above 30 GPU-h only when a decision states its cost or it is at the project''s usual size; your
+    approvals never state a cost, so every named study above 30 GPU-h stops for a second ask. Proposed diff to CLAUDE.md ''GPU
+    budget'': replace ''or I asked for it by name at the project''s usual size for it (its template, its sibling runs)'' with
+    ''or a decision of mine names that work (its covers) and it stays under 100 GPU-h (D511''s bound)''. Yes, no, or another
+    bound?'
+  waiting_since: '2026-11-24T13:26:00+00:00'
+  searched: 'CLAUDE.md GPU budget rule; site decisions --project FA D153 D242 D244 D483 D511 D532; items critical_batch (no
+    est-gpu-hours), zng_uq_benchmark (est 125); Joaquin''s messages 11-20..11-24 (13:22 asks for the questions in detail,
+    answers none); flagged 2026-11-10T02:08 (uploaded slides and code), 2026-11-16T20:00 (a writing-style skill), 2026-11-14T04:31
+    (a pasted SciPost LaTeX template): none sets a budget'
   ask_prior: null
-  blocks: nothing
+  blocks: the budget-rule edit (step 33) only
   blocks_steps: *id001
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
