@@ -98390,10 +98390,7 @@ entries:
   - D722
   - D904
   - D686
-  next:
-    4: Main session sends Joaquin the nine hp_defaults figures (lr_cells_pretraining/scratch/finetune, other_hps, optimizer_scheduler,
-      lr_outliers, hp_sensitivity, batch_choice, batch_choice_epochs) with captions from /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/caps_hpd_1214.json
-      (all cold-read READABLE, check_caption OK); then the owner writes the agreed defaults into docs/results.tex
+  next: null
   done_when: null
   notes_ref: null
   match: '*'
@@ -99041,12 +99038,6 @@ entries:
       >=3 outliers, e+e- vs hadronic panels): ee->Z gamma most (19, median 0.28x), ee->nu nu (13, 4.1x), one-loop virtual
       ee->tt/uu (14/12, 2.7x). Cold reads: all nine READABLE after caption fixes (scratch/finetune cell counts, outlier process
       identity). Captions ready: scratchpad caps_hpd_1214.json (check_caption OK on all nine).'
-  step_why:
-    4:
-      feeds: 'D658: the defaults Joaquin and we agree on'
-      if:
-      - 'Joaquin agrees: write-up and plan done'
-      - 'Joaquin asks changes: redraw the figures he names'
   step_waits: {}
   handoff:
     state: 'Batch question (Joaquin 2026-12-08) answered: analysis/hp_defaults/batch_choice.py (46d224d36), figs/batch_choice.png
