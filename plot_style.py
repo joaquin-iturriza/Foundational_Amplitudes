@@ -745,7 +745,18 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
         e, q = np.asarray(m["edges"], float), np.flatnonzero(np.asarray(m["pred"], float))
         if q.size:
             lo, hi = min(lo, e[q[0]]), max(hi, e[q[-1] + 1])
-    ax.stairs(tc, te, color="k", label="truth", zorder=5)   # first in the legend, on top of the predictions
+    own = {}   # models with a truth_label carry their own truth (two processes in one figure): one black line each,
+    for m in models:   # in the model's line style, in place of the single truth line
+        if m.get("truth_label"):
+            own.setdefault(m["truth_label"], m)
+    if own:
+        for lab, m in own.items():
+            e, t = np.asarray(m["edges"], float), np.asarray(m["truth"], float)
+            f = np.flatnonzero(t)
+            lo, hi = min(lo, e[f[0]]), max(hi, e[f[-1] + 1])
+            ax.stairs(t, e, color="k", label=lab, zorder=5, linestyle=m.get("style", {}).get("linestyle", "-"))
+    else:
+        ax.stairs(tc, te, color="k", label="truth", zorder=5)   # first in the legend, on top of the predictions
     rats = []
     for m in models:
         e, q, t = np.asarray(m["edges"], float), np.asarray(m["pred"], float), np.asarray(m["truth"], float)

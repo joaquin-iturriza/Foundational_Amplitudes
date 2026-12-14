@@ -297,27 +297,28 @@ KEY_ARMS = ("qn", "no_BL_spin", "pid")   # the overlay's arms: all QN, the t tba
 
 
 def overlay(o, st, figs, name):
-    """g g -> t tbar H against d dbar -> t tbar H in one figure (cold read 4, 2026-12-14): N_pred/N_true per bin of
-    sqrt(s_hat) and of p_T,H, one panel each, solid g g, dashed d dbar, colour by arm"""
+    """g g -> t tbar H against d dbar -> t tbar H in one figure per observable (cold read 4, 2026-12-14): sqrt(s_hat)
+    and p_T,H, each process's truth and predictions normalised to its true total (shapes; the ratio unchanged),
+    solid g g, dashed d dbar, colour by arm, N_pred/N_true under it"""
     from tools.plot import draw as pdraw
     H = {r["probe"]: r for r in hists(o)}
     if not all(p in H for p in NAMED):
         return
     lab = {"v4_gg_httx": r"$gg$", "v4_ddx_httx": r"$d\bar d$"}
-    arms, recs = {}, []
-    for p, ls in zip(NAMED, ("-", "--")):
-        for a in KEY_ARMS:
-            k = f"{a}_{p}"
-            arms[k] = {**st[a], "line": ls, "marker": None, "step": True, "label": f"{st[a]['label']}, {lab[p]}"}
-            for i, obs in enumerate(("shat", "pt_h")):
+    for obs, xl in (("shat", r"$\sqrt{\hat s}$ [GeV]"), ("pt_h", XLAB["pt_h"])):
+        arms, recs = {}, []
+        for p, ls in zip(NAMED, ("-", "--")):
+            for a in KEY_ARMS:
+                k = f"{a}_{p}"
+                arms[k] = {**st[a], "line": ls, "label": f"{st[a]['label']}, {lab[p]}", "truth_label": f"truth, {lab[p]}"}
                 d = next(x for x in H[p][obs] if x["arm"] == a)
-                e, t, q = (np.asarray(d[x], float) for x in ("edges", "truth", "pred"))
-                ok = t > 0
-                rr = np.where(ok, q / np.where(ok, t, 1), np.nan)
-                recs += [{"panel": i, "arm": k, "x": float(x), "y": float(y)} for x, y in zip(e, np.r_[rr, rr[-1]]) if np.isfinite(y)]
-    pdraw({"kind": "panels", "out": f"{figs}/{name}_overlay_tth", "records": recs, "arms": arms, "sharey": True,
-           "panels": [{"label": "", "xlabel": r"$\sqrt{\hat s}$ [GeV]"}, {"label": "", "xlabel": r"$p_{T,H}$ [GeV]"}],
-           "ylabel": r"$N_{\rm pred}/N_{\rm true}$", "yscale": "log", "legend": "upper left"})
+                n = float(sum(d["truth"]))
+                recs.append({"arm": k, "edges": d["edges"], "truth": [v / n for v in d["truth"]],
+                             "pred": [v / n for v in d["pred"]]})
+        sp = {"kind": "truepred", "arms": arms, "ylabel": r"$N_{\rm ev}/N_{\rm true}^{\rm tot}$",
+              "ratio_label": r"$N_{\rm pred}/N_{\rm true}$", "log_ratio": True, "pow_ticks": True, "fit_top": True,
+              "legend_pt": "min", "h_mult": 2.2, "legend": "upper right", "xlabel": xl}
+        pdraw({**sp, **ratio_axis(recs), "out": f"{figs}/{name}_overlay_tth_{obs}", "records": recs})
 
 def ratio_summary(o):
     """Per drawn distribution and arm, as the ratio panel shows it (the bins drawn, with true events): the median of

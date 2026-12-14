@@ -272,6 +272,7 @@ def truepred(ps, spec, recs):
 def _truepred_body(ps, spec, recs, fig, ax):
     by = {d["arm"]: d for d in recs}
     models = [{"label": s.get("label"), "edges": by[k]["edges"], "pred": by[k]["pred"], "truth": by[k]["truth"],
+               "truth_label": s.get("truth_label"),
                "style": {"color": _style(ps, s)["color"], "linestyle": s.get("line", "-") or "-",
                          **{x: s[x] for x in ("zorder", "lw") if x in s}}} for k, s in spec["arms"].items() if k in by]
     rng = "auto"   # asinh axis over every bin's ratio, scaled by the bulk (plot_style.true_pred_hist)
