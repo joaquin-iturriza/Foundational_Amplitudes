@@ -93149,6 +93149,9 @@ entries:
       searches'' val-MSE picks (b b~ -> Z Z: F trial 307, S trial 354; e+e- -> t t~ one loop: F trial 613, S trial 1920),
       seeds 42-44, 30 runs through job_traj.sh with the trajectory reader (submit_step2.py --picks s3); then test median |ln|
       per region per arm and the trajectory rules (a)-(f) at the loss point; design, review, submit at site pick''s width'
+    3: 'Step 6b: read step 6''s 15 e+e- -> t t~ one-loop arm runs (analysis/ft_edge/data/step6_runs.json) under the passed
+      step-6 design: best-checkpoint test median per region and the step-8500 read, the decomposition pairs and the trajectory
+      rules'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -95151,6 +95154,12 @@ entries:
       - 'N@S/S beyond the spread above 1: the fine-tune path loses it; its parts are designed next, one change each'
       - 'F within S: no loss at fixed HPs across seeds; the loss in step 3 is the pick''s single-seed draw, reported with
         the seed spread'
+    3:
+      feeds: which of path, HPs and selection makes the fine-tune end worse than scratch on t t~ one loop, where no zero-shot
+        edge exists
+      if:
+      - 'a pair beyond its spread in either read: that part carries the loss; its mechanism read at k_x'
+      - 'every pair within both reads: no loss at fixed HPs; with unresolved pairs, more seeds go to Joaquin with their cost'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
