@@ -16081,6 +16081,10 @@ entries:
       top-level ; && || & newline, loops/groups/process substitutions inside; file written then read by a later writer; substitution
       keeps whole-command rule): 28 bypasses + 19 new flow bypasses refused (pytest tests/test_check_harms.py 11 passed);
       misfires passing 0/10 trunk 7c9ddf33c, 2/10 b03ffa231, 8/10 a0d6fe203'
+    - 'step 42: repo-reviewer a64aac10651ba691a PASS on ar42 at a0d6fe203 (backlog advanced to a0d6fe203); merge waits only
+      on detach ar43_suites (tip vs merge base 9abc4b710); reviewer follow-up: main() routes a hooks-dir mention to mention_is_code
+      only when its writer regex matches, so an ls of the hooks dir piped to python3 -c removing files passes on trunk and
+      ar42'
     - switch-over C live since 06:19 (projects.toml run_ends enabled; review fixes 4609381f; end-marker misfires fixed in
       projects.toml and site_runends.py)
     - 'switch-over D built on branch redesign-d (worktrees/wt-redesign-d, commits 1bb22b6c..e23611f1): tests/test_redesign_d.py
