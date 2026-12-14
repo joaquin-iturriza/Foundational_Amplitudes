@@ -304,9 +304,10 @@ def fig_traj(target, ps, res=None):
         first_b = True
         for arm in ORDER:
             # CKA against one reference, the parent: the arms that have one (the scratch arms have none)
-            if key == "cka" and arm in ("S", "SatF"):
-                continue
             lab, col, mk = NAME[arm]
+            if key == "cka" and arm in ("S", "SatF"):
+                ax.plot([], [], color=getattr(ps.C, col), marker=mk, label=lab)   # legend entry only: no parent
+                continue
             first = True
             for r in RUNS:
                 tr = T.get(r["run_dir"]) if r.get("rid") and r["target"] == target and r["arm"] == arm else None
@@ -327,8 +328,8 @@ def fig_traj(target, ps, res=None):
         ps.process_label(ax, R.TARGETS[target], loc="lower left" if key in ("val", "refit") else "upper left")
     ps.layout(fig); ps.apply_headroom(fig)
     axs[1][0].set_ylim(0, 1.05)   # linear CKA is in [0, 1]; set after the headroom pass, which would widen it
-    # the distance panel holds every arm, and its lower right is empty (distances grow with k)
-    ps.legend(axs[1][1], "lower right", fontsize=ps.LEGEND_MIN_PT)
+    # CKA lies above 0.5 before the warmup's end on both targets: its lower left is free
+    ps.legend(axs[1][0], "lower left", fontsize=ps.LEGEND_MIN_PT)
     ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_{SET}_traj_{target}"))
 
 
