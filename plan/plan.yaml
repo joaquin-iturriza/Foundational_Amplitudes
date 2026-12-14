@@ -92563,6 +92563,21 @@ entries:
     - 3
     answered_at: '2026-12-14T17:34:36.935000+00:00'
     decision: D942
+  - ask: 'Your hold: the five one-entry-out encoding pretrainings (without charge, weak isospin, colour, generation or mass;
+      about 105 GPU-h, queued on CC) test your words ''every number there should earn it''s place''. Keep them, or is the
+      comparison settled without them?'
+    at: '2026-12-14T17:43:37+00:00'
+    searched: 'site decisions D630, D922 and D942 read: D630 asks every entry to earn its place, D942 calls the comparison
+      mostly settled; neither says whether these five runs are still wanted'
+    prior: D630 "every number there should earn it's place"; D942 "the comparison is mostly settled"; finding 2026-12-14 (ablation
+      read)
+    blocks: the five one-entry-out reads
+    blocks_steps: &id006
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
   step_why:
     2:
       feeds: which conditioning the final foundation model uses (D630, D622)
@@ -93483,6 +93498,16 @@ entries:
   - text: every number there should earn it's place
     said_at: 2026-11-28T19:09
     at: '2026-12-14T17:17:09+00:00'
+  ask: 'Your hold: the five one-entry-out encoding pretrainings (without charge, weak isospin, colour, generation or mass;
+    about 105 GPU-h, queued on CC) test your words ''every number there should earn it''s place''. Keep them, or is the comparison
+    settled without them?'
+  waiting_since: '2026-12-14T17:43:37+00:00'
+  searched: 'site decisions D630, D922 and D942 read: D630 asks every entry to earn its place, D942 calls the comparison mostly
+    settled; neither says whether these five runs are still wanted'
+  ask_prior: D630 "every number there should earn it's place"; D942 "the comparison is mostly settled"; finding 2026-12-14
+    (ablation read)
+  blocks: the five one-entry-out reads
+  blocks_steps: *id006
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
@@ -102521,7 +102546,7 @@ entries:
     searched: site decisions D828, D854, D859, D860; docs/results.tex loop_r sections
     prior: D828 "Yes, that's perfect, move on with that then"; finding 2026-12-14 (m24 figures)
     blocks: the catalogue retraining and the transfer study on the new target
-    blocks_steps: &id006
+    blocks_steps: &id007
     - 9
     - 10
   owner:
@@ -106490,7 +106515,7 @@ entries:
   searched: site decisions D828, D854, D859, D860; docs/results.tex loop_r sections
   ask_prior: D828 "Yes, that's perfect, move on with that then"; finding 2026-12-14 (m24 figures)
   blocks: the catalogue retraining and the transfer study on the new target
-  blocks_steps: *id006
+  blocks_steps: *id007
   checked_until: '2026-12-14T17:37:06+00:00'
 - id: fg_preproc
   title: 'Suprio''s F_g target preprocessing: why some held-out processes (d d~ -> ZZZ) do poorly'
@@ -106698,7 +106723,7 @@ entries:
     searched: site decisions (D912, D919, D922, D925); fg_preproc and catalog_case entries; docs/results.tex sec:fg-pair
     prior: D912 "1. Not yet"; sec:fg-pair (the catalog_v4 F_g/F_R pretraining pair)
     blocks: the fine-tune comparison
-    blocks_steps: &id007
+    blocks_steps: &id008
     - 3
   brief_quotes:
   - text: Could you look into this preprocessing, and look into why that might be the case? My supervisor said it could be
@@ -107699,7 +107724,7 @@ entries:
   searched: site decisions (D912, D919, D922, D925); fg_preproc and catalog_case entries; docs/results.tex sec:fg-pair
   ask_prior: D912 "1. Not yet"; sec:fg-pair (the catalog_v4 F_g/F_R pretraining pair)
   blocks: the fine-tune comparison
-  blocks_steps: *id007
+  blocks_steps: *id008
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
