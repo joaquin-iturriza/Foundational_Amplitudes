@@ -13,12 +13,14 @@
 # the backlog is worth a pass. The reviewer then sees the WHOLE backlog at once, which is
 # also a better review: it can judge a section, not a hunk.
 #
-# WHERE THE TEETH ARE: at a merge into trunk (git_verify_guard.py refuses an unreviewed range) and at plan done.
-# `gate` (PreToolUse(Edit|Write)) and `bashpre` (a git commit) only add a note asking for the reviewer while a pillar
-# is over threshold (agent_redesign 2026-12-13); they never refuse.
+# WHERE THE TEETH ARE. No Stop nudge (removed, agent redesign B4): the gate is `gate`, a
+# PreToolUse(Edit|Write) hook: while a pillar is over threshold,
+# EDITS TO THAT PILLAR'S FILES ARE DENIED. Passing the turn then buys nothing, because the
+# next edit to the overdue file is refused until its reviewer has run. Commits, and work on
+# every other pillar, stay unblocked.
 #
 # Modes:
-#   gate                  (PreToolUse(Edit|Write)) note on an edit to an over-threshold pillar
+#   gate                  (PreToolUse(Edit|Write)) DENY edits to an over-threshold pillar
 #   begin <reviewer>      reviewer takes the lock: lifts `gate` so it can apply its own fixes
 #   advance <reviewer> [--at <commit>]  reviewer PASSED; resets its watermark (at HEAD, or at the commit it read) and drops the lock
 #   status                human-readable backlog table (also: what /review-now would run)
@@ -55,12 +57,6 @@ STATE_REL=".claude/.review_state"
 PILLARS='claudemd-keeper|1|1|CLAUDE.md .claude/context plan/step_prompt.txt plan/step_prompt_legacy.txt plan/mechanical_prompt.txt .claude/agents
 notes-editor|200|20|docs/*.tex
 repo-reviewer|520|100000|*.py *.sh config recipes models sweep tools tests scripts IntrinsicDimDeep .claude/settings.json :(exclude,glob)[!.]*/**/*.json :(exclude,glob)*.json :(exclude)*.log :(exclude)*.out :(exclude)*.err :(exclude)runs/* :(exclude)sweeps/* :(exclude)plan/* :(exclude,glob)analysis/**/data/** :(exclude)tests/*_output.txt :(exclude)recipes/catalog_v*_*.yaml :(exclude,glob)recipes/catalog_v*/**'
-
-# A note for the agent (PreToolUse additionalContext), never a refusal: the review is a hard gate only at a merge into
-# trunk (git_verify_guard.py) and at plan done; refusing edits and commits left other agents' files uncommitted in the
-# shared checkout, which refused every site sync (agent_redesign 2026-12-13: 176 refusals, 82 never retried).
-note() { python3 -c 'import json,sys; print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse",
-"additionalContext": sys.stdin.read().strip()}}))' 2>/dev/null; }
 
 pillar_field() { printf '%s\n' "$PILLARS" | awk -F'|' -v n="$1" -v f="$2" '$1==n{print $f}'; }
 pillar_names() { printf '%s\n' "$PILLARS" | awk -F'|' '{print $1}'; }
@@ -265,17 +261,20 @@ except Exception: print("")' 2>/dev/null)
     st=$(read_state "$who"); sha=$(echo "$st" | awk '{print $1}')
     short=$(git rev-parse --short "$sha" 2>/dev/null || echo "$sha")
     {
-      echo "REVIEW DUE (a note, not a refusal): '$rel' belongs to the $who pillar, which has ~$l unreviewed"
+      echo "BLOCKED by review-backlog: '$rel' belongs to the $who pillar, which has ~$l unreviewed"
       echo "changed lines over $c commit(s) since $short — past its $lt-line / $ct-commit threshold."
-      echo "Launch the $who subagent on the WHOLE backlog now (\`git diff $short -- $(pillar_field "$who" 4)\`);"
-      echo "a merge into trunk and plan done wait for its pass. Do not run 'advance' yourself on a reviewer's behalf."
-    } | note
-    printf '%s' "$input" | python3 "$REPO/.claude/hooks/note_log.py" review_overdue_edit "$who: $rel" 2>/dev/null
-    exit 0
+      echo "Editing it further would pile more onto a backlog nobody has read."
+      echo
+      echo "Run the $who subagent on the WHOLE backlog now (\`git diff $short -- $(pillar_field "$who" 4)\`)."
+      echo "It takes the lock with 'review_backlog.sh begin $who', applies its fixes, and on a pass"
+      echo "clears the backlog with 'review_backlog.sh advance $who' — after which this edit succeeds."
+      echo "Do not run 'advance' yourself on a reviewer's behalf."
+    } >&2
+    exit 2
     ;;
 
   # `gate` sees only the Edit/Write tools; a file rewritten by a shell command passed it unseen (2026-10-06/08,
-  # most of docs/results.tex). bashpre (PreToolUse(Bash)) notes a `git commit` while an overdue, unlocked pillar has
+  # most of docs/results.tex). bashpre (PreToolUse(Bash)) refuses a `git commit` while an overdue, unlocked pillar has
   # changes not yet committed, whatever wrote them.
   bashpre)
     input="$(cat 2>/dev/null || true)"
@@ -290,15 +289,13 @@ except Exception: print("")' 2>/dev/null)
       set -- $(backlog_for "$who")
       { [ "${1:-0}" -ge "$lt" ] || [ "${2:-0}" -ge "$ct" ]; } && overdue="$overdue $who"
     done
-    deny() { { echo "REVIEW DUE (a note, not a refusal): $1"
-               echo "Launch the $2 subagent on its whole backlog now; it takes its own lock, applies its fixes and,"
-               echo "on a pass, advances its watermark itself. A merge into trunk and plan done wait for that pass."
-             } | note
-             printf '%s' "$input" | python3 "$REPO/.claude/hooks/note_log.py" review_overdue_commit "$2: $1" 2>/dev/null; }
+    deny() { echo "BLOCKED by review-backlog: $1" >&2
+             echo "Run the $2 subagent on its whole backlog now; it takes the lock ('review_backlog.sh begin $2')," >&2
+             echo "applies its fixes and, on a pass, runs 'review_backlog.sh advance $2' itself." >&2; }
     # the code only (cmdparse.py): a heredoc or a quoted string that names a git commit runs none
     scan=$(printf '%s' "$cmd" | python3 "$(dirname "${BASH_SOURCE[0]}")/cmdparse.py" scan 2>/dev/null) || scan="$cmd"
     if printf '%s' "${scan:-$cmd}" | grep -qE '(^|[;&|(]|\s)git(\s+-C\s+\S+)?\s+commit(\s|$)'; then
-      # D558: a commit that names its paths after `--` is noted only when one is a changed file of the overdue pillar
+      # D558: a commit that names its paths after `--` is refused only when one is a changed file of the overdue pillar
       # (13 of 80 refusals named only files outside it); one run in another repository (`cd <outside dir> &&`,
       # `git -C <outside dir>`) is not checked; a commit without `--` keeps the whole-pillar rule.
       for who in $overdue; do
@@ -329,7 +326,7 @@ for seg in segs:
 print("ALL")' 2>/dev/null) || hit=ALL
         case "$hit" in OTHER|NONE) continue ;; esac
         deny "a commit while the $who pillar is overdue and has uncommitted changes ($(printf '%s\n' "$st" | wc -l) file(s))." "$who"
-        exit 0
+        exit 2
       done
     fi
     exit 0

@@ -210,68 +210,9 @@ def git(repo, *a):
     return subprocess.run(["git", "-C", repo] + list(a), capture_output=True, text=True)
 
 
-# Facts, not raw-text matches (agent_redesign 2026-12-13: `git log -S'GIT_CONFIG...'` and a read-only loop naming
-# .git/hooks were refused): a GIT_CONFIG_* variable is refused only where it is set (an assignment as a word of its own,
-# quoted or exported); .git/config or .git/hooks only as the target of a redirect or of a writing program.
-GIT_CONFIG_SET = re.compile(r"(?:^|[\s;&|(`])[\"']?GIT_CONFIG\w*=|GIT_CONFIG\w*[\"']\s*\]?\s*[:=]")  # also a key set
-# in code (env["GIT_CONFIG_COUNT"] = ..., {"GIT_CONFIG_COUNT": ...}), which the 12-13 narrowing let through
-GIT_PATH = re.compile(r"(?:^|/)\.git/(?:config$|hooks(?:/|$))")
-WRITERS = {"tee", "cp", "mv", "rm", "ln", "install", "chmod", "truncate", "touch", "dd", "rsync"}
-
-
-MENTION = re.compile(r"GIT_CONFIG\w*|\.git/(?:config|hooks)\b")
-
-
-def mention_outside_readers(cmd):
-    """GIT_CONFIG* or .git/config|hooks in a command that is not a reader (cmdparse.READERS): the 12-13 narrowing made
-    every such mention a note; restored 2026-12-14 as a refusal, its recorded misfire (a read-only `git log -S`, a grep)
-    passing. An unparsable command: the raw-text form, outside quotes and heredocs."""
-    if not MENTION.search(cmdparse.scan_text(cmd)):     # only inside quotes or a heredoc: data (a message, a note text)
-        return False
-    try:
-        segs = cmdparse.all_segments(cmd)
-    except Exception:
-        segs = None
-    if segs is None:
-        return True
-    for seg in segs:
-        ws = cmdparse.words(seg)
-        if any(MENTION.search(t) for t in seg) and cmdparse.prog(ws) not in cmdparse.READERS | {"cd", "pushd"}:   # a write after cd: git_path_write
-            return True
-    return False
-
-
-def git_path_write(cmd):
-    """the .git/config or .git/hooks path a command writes, or None; an unparsable command is None (a note)."""
-    try:
-        segs = cmdparse.commands(cmd)
-    except Exception:
-        return None
-    here = ""                  # a `cd` into .git or .git/hooks makes a bare target there one (cd .git/hooks && echo > x)
-    for seg in segs or []:
-        words = [t for t in seg if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", t)]
-        prog = os.path.basename(words[0]) if words else ""
-        if prog in ("cd", "pushd"):
-            d = words[1] if len(words) > 1 else ""
-            here = d.rstrip("/") + "/" if re.search(r"(?:^|/)\.git(?:/hooks)?/?$", d) else \
-                (here + d.rstrip("/") + "/" if here and not d.startswith("/") and d not in ("", "-", "..") else "")
-            continue
-        at = lambda t: t if t.startswith("/") or not here else here + t
-        for i, t in enumerate(seg):
-            tgt = t.lstrip("0123456789&>") if t.lstrip("0123456789&").startswith(">") else None
-            if tgt == "" and i + 1 < len(seg):
-                tgt = seg[i + 1]
-            if tgt and GIT_PATH.search(at(tgt)):
-                return at(tgt)
-        hit = next((at(t) for t in words[1:] if GIT_PATH.search(at(t))), None)
-        if hit and (prog in WRITERS or (prog == "sed" and any(w.startswith("-i") or w == "--in-place" for w in words))):
-            return hit
-    return None
-
-
 def refusal(cmd, cwd, depth=0):
     code, scan = cmdparse.code_text(cmd), cmdparse.scan_text(cmd)
-    if GIT_CONFIG_SET.search(code):            # quotes kept: env "GIT_CONFIG_COUNT=1" git ... injects too
+    if re.search(r"\bGIT_CONFIG\w*", code):     # quotes kept: env "GIT_CONFIG_COUNT=1" git ... injects too
         return "a GIT_CONFIG_* variable (it injects git config, core.hooksPath included)"
     hp = re.search(r"core\.hookspath", scan, re.I)
     if not hp and "git" not in code:
@@ -354,19 +295,10 @@ def main():
     elif tool == "Bash":
         cmd = ti.get("command") or ""
         code = cmdparse.code_text(cmd)         # a heredoc body that only names .git/hooks writes nothing there
-        if git_path_write(cmd):
-            why = "a write to %s" % git_path_write(cmd)
+        if re.search(r"\.git/(?:config\b|hooks/)", code) and re.search(r">|\btee\b|\bsed\b.*-i|\bcp\b|\bmv\b|\brm\b|\bln\b", code):
+            why = "a write to .git/config or .git/hooks"
         else:
             why = refusal(cmd, inp.get("cwd") or os.getcwd()) or heredoc_attributed(cmd, inp.get("cwd") or os.getcwd())
-        if not why and mention_outside_readers(cmd):
-            why = ("GIT_CONFIG* or .git/config|hooks named outside a read-only command (cat, grep, git log, ...): the "
-                   "ways of skipping the commit hooks (D121); a search that only names them passes")
-        elif not why and (re.search(r"\bGIT_CONFIG\w*", cmd) or re.search(r"\.git/(?:config|hooks)\b", cmd)):
-            print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext":
-                  "git verify guard (a note, not a refusal): this command names a GIT_CONFIG_* variable or "
-                  ".git/config|hooks without setting or writing it; never use either to skip the commit hooks."}}))
-            import note_log
-            note_log.log("git_config_mention", cmd[:300], inp)
     if why:
         sys.stderr.write("git verify guard: refused (%s).\n" % why)
         return 2

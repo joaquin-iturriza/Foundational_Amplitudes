@@ -827,18 +827,6 @@ def _rc(argv, inp, env):
     return subprocess.run(argv, input=J(inp), capture_output=True, text=True, env=env, cwd=ROOT).returncode
 
 
-def submit_guard_submits(c, _sg=[]):
-    """Whether the command holds a `site submit` that submits (neither --check nor --help), as submit_guard reads it."""
-    if not _sg:
-        _sg.append(_load_hook("submit_guard.py"))
-    sg = _sg[0]
-    try:
-        segs = sg.cmdparse.commands(c)
-    except Exception:
-        segs = None
-    return any(True for _ in sg.submissions(c, segs))
-
-
 def submit_replay():
     """B2: every submission-like command of the night's transcripts through the four old guards and through
     submit_guard: the same verdict per check and overall (the budget is new and reported apart)."""
@@ -847,7 +835,7 @@ def submit_replay():
            "design": [sys.executable, os.path.join(HOOKS, "design_guard.py")],
            "hpo": ["bash", os.path.join(HOOKS, "hpo_guard.sh")],
            "plot": ["bash", os.path.join(HOOKS, "plot_guard.sh")]}
-    diff, refused, budget_refused, checks, piped = [], 0, [], [], []
+    diff, refused, budget_refused = [], 0, []
     for c in cmds:
         inp = {"tool_name": "Bash", "tool_input": {"command": c}, "cwd": ROOT}
         verdicts = {}
@@ -855,17 +843,11 @@ def submit_replay():
             d = tempfile.mkdtemp(prefix="sub_")
             o = _rc(argv, inp, _guard_env(d))
             d = tempfile.mkdtemp(prefix="sub_")
-            p = subprocess.run([sys.executable, os.path.join(HOOKS, "submit_guard.py")], input=J(inp),
-                               capture_output=True, text=True, env=dict(_guard_env(d), SUBMIT_ONLY=name), cwd=ROOT)
-            n = p.returncode
+            n = _rc([sys.executable, os.path.join(HOOKS, "submit_guard.py")], inp,
+                    dict(_guard_env(d), SUBMIT_ONLY=name))
             verdicts[name] = (o, n)
             if (o == 2) != (n == 2) and name != "hpo":     # hpo is a note now (never 2), checked in submit_budget
-                if name == "design" and n != 2 and not submit_guard_submits(c):
-                    checks.append(c[:120])                 # bfede87bb: --check submits nothing, no design demanded
-                elif name == "placement" and "hides the submission's exit status" in p.stderr:
-                    piped.append(c[:120])                  # dcbcb1650: a piped submit masks a refusal's exit status
-                else:
-                    diff.append((name, o, n, c[:160]))
+                diff.append((name, o, n, c[:160]))
         refused += any(o == 2 for o, _ in verdicts.values())
         d = tempfile.mkdtemp(prefix="sub_")
         if _rc([sys.executable, os.path.join(HOOKS, "submit_guard.py")], inp,
@@ -874,10 +856,6 @@ def submit_replay():
     scenario("B2: the night's %d submission commands: submit_guard's verdict equals the old guard's for each of "
              "placement, design, hpo and plot (%d refused by the old guards)" % (len(cmds), refused),
              len(cmds) >= 20 and not diff, diff[:5])
-    scenario("B2: %d commands whose every submit is --check or --help pass design (the old guard refused them)"
-             % len(checks), len(checks) == 4, checks)
-    scenario("B2: %d piped real submissions without pipefail refused by placement (new since dcbcb1650; --check "
-             "and --help pipes pass)" % len(piped), len(piped) == 6 and not any("--help" in x for x in piped), piped)
     scenario("B2: the budget on the night's commands: %d refused (they are CPU workers or carry --est-gpu-hours)"
              % len(budget_refused), not budget_refused, budget_refused[:3])
 
@@ -952,17 +930,12 @@ def submit_budget():
     code = ("import sys; sys.path.insert(0, %r); import submit_guard as g\n"
             "def boom(*a): raise RuntimeError('x')\n"
             "g.hpo = boom\n"
-            "print(len(g.problems({'tool_input': {'command': sys.argv[1]}})), any('crashed' in n for n in g.NOTES))" % HOOKS)
+            "print(len(g.problems({'tool_input': {'command': sys.argv[1]}})))" % HOOKS)
     crash = lambda cmd: subprocess.run([sys.executable, "-c", code, cmd], capture_output=True, text=True,
                                        env=dict(env, SUBMIT_ONLY="")).stdout.strip()
-    plain = lambda cmd: subprocess.run([sys.executable, "-c", code.replace("g.hpo = boom\n", ""), cmd],
-                                       capture_output=True, text=True, env=dict(env, SUBMIT_ONLY="")).stdout.strip()
-    # fail open since 1dd11c333: a crashed check adds no refusal, only a note (the other checks' refusals stand)
-    sub_ = "site submit auto FA j.sh --item x"
-    scenario("B2: a check that crashes adds no refusal to a command that submits, only a note, and passes one that "
-             "does not (the others still run)",
-             crash(sub_) == plain(sub_).split()[0] + " True" and crash("ls -la").startswith("0"),
-             (crash(sub_), plain(sub_), crash("ls -la")))
+    scenario("B2: a check that crashes refuses a command that submits and passes one that does not (the others still run)",
+             crash("site submit auto FA j.sh --item x") != "0" and crash("ls -la") == "0",
+             (crash("site submit auto FA j.sh --item x"), crash("ls -la")))
 
 
 SCEN_MAP_PATCH = r'''
@@ -1074,8 +1047,8 @@ def _repo_with_backlog(prefix):
 
 def review_modes():
     """B4 and switch-over E: the Stop nudge (`check`) and `bashpost` are gone: no registration in
-    .claude/settings.json names them and the script answers them with its usage; gate and bashpre note an overdue
-    pillar."""
+    .claude/settings.json names them and the script answers them with its usage; gate and bashpre still refuse an
+    overdue pillar."""
     repo, g, rb = _repo_with_backlog("rb4_")
     open(os.path.join(repo, "a.py"), "a").write("".join("y%d = %d\n" % (i, i) for i in range(600)))
     commit = J({"tool_name": "Bash", "tool_input": {"command": "git commit -qam x"}})
@@ -1083,12 +1056,11 @@ def review_modes():
     c, bp = rb("check", stdin="{}"), rb("bashpost", stdin=commit)
     pre, gate = rb("bashpre", stdin=commit), rb("gate", stdin=edit)
     reg = open(os.path.join(ROOT, ".claude", "settings.json")).read()
-    scenario("B4: an overdue pillar: check and bashpost are unregistered and unknown (usage), bashpre notes its "
-             "commit and gate its edit, neither refuses (agent_redesign 2026-12-13)",
+    scenario("B4: an overdue pillar: check and bashpost are unregistered and unknown (usage), bashpre refuses its "
+             "commit, gate its edit",
              "review_backlog.sh check" not in reg and "review_backlog.sh bashpost" not in reg
-             and "usage" in c.stderr and "usage" in bp.stderr and pre.returncode == 0 and gate.returncode == 0
-             and "REVIEW DUE" in pre.stdout and "REVIEW DUE" in gate.stdout,
-             (c.stderr[:200], bp.stderr[:200], pre.returncode, gate.returncode, pre.stdout[:200]))
+             and "usage" in c.stderr and "usage" in bp.stderr and pre.returncode == 2 and gate.returncode == 2,
+             (c.stderr[:200], bp.stderr[:200], pre.returncode, gate.returncode))
 
 
 def review_paths():

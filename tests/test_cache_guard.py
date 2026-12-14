@@ -116,17 +116,15 @@ def test_time_budget_spent_blocks_unread_runs(tmp_path):
     assert u and "time budget" in u[0][3]
 
 
-def test_cache_check_error_fails_open_with_a_note(monkeypatch):
-    # a crash is not a fact (agent_redesign 2026-12-13): the rm goes through, noted; the ls is not noted at all
+def test_cache_check_error_refuses_rm_but_not_ls(monkeypatch):
     monkeypatch.setenv("SUBMIT_TEST", "1")
     monkeypatch.setenv("SUBMIT_ONLY", "cache")
     monkeypatch.setattr(g, "cache_delete", lambda segs: 1 / 0)
     rm = {"tool_input": {"command": "site run ccin2p3 FA --item x -- rm -rf %s%s" % (BASE, USED)}}
     ls = {"tool_input": {"command": "ls /tmp"}}
-    g.NOTES.clear()
-    assert g.problems(rm) == [] and any("crashed" in n for n in g.NOTES)
-    g.NOTES.clear()
-    assert g.problems(ls) == [] and not g.NOTES
+    out = g.problems(rm)
+    assert out and "deletes" in out[0], out
+    assert g.problems(ls) == []
 
 
 def test_site_users_reads_condor_stdout_where_there_is_no_squeue(tmp_path, monkeypatch):
@@ -135,14 +133,3 @@ def test_site_users_reads_condor_stdout_where_there_is_no_squeue(tmp_path, monke
     run = lambda *a, **k: type("R", (), {"stdout": "7 %s j.out\n8 %s none.out\n" % (tmp_path, tmp_path)})()
     monkeypatch.setattr(cg.subprocess, "run", run)
     assert cg.site_users("KEYUSED") == ["7"] and cg.site_users("OTHER") == []
-
-
-def test_remove_and_shutil_refuse_again():
-    # fed13487a (2026-12-13) made remove/shutil a note with no misfire on record; restored 2026-12-14
-    for c in ("site run ccin2p3 FA -- python3 tools/dedup.py --remove-duplicates runs/catalog_v4",
-              "site run ccin2p3 FA -- python3 -c 'import shutil; shutil.move(\"runs/x\", \"/tmp/x\")'",
-              "site run ccin2p3 FA -- rm -rf runs/catalog_v4",
-              "site run ccin2p3 FA -- python3 -c 'import os; os.remove(\"runs/x/model.pt\")'",
-              "site run ccin2p3 FA -- python3 -c 'import os; os.removedirs(\"runs/x\")'",
-              "site run ccin2p3 FA -- python3 -c 'import pathlib; [p.remove() for p in pathlib.Path(\"runs\").glob(\"*\")]'"):
-        assert g.data_delete(cmdparse.commands(c)), c
