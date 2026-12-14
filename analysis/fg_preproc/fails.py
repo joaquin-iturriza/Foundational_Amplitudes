@@ -78,13 +78,13 @@ def offsets():
         for k in recs:
             for a in "gR":
                 v = abs(r[a][k])
-                recs[k].append({"arm": a, "group": gi, "y": max(v, 1e-4)})   # a zero offset drawn at 1e-4 (log axis)
+                recs[k].append({"arm": a, "group": gi, "y": v})
                 stats.setdefault((gi, k, a), []).append(v)
     labels = [f"{t} ({sum(1 for x in rows if group(x, L[x['name']]['pdgs']) == i)})" for i, t in enumerate(GROUPS)]
     for k, out, xl in (("bias", "fails_offset", rf"$|\mathrm{{med}}\,\Delta|$,  ${DELTA}$"),
                        ("shape", "fails_shape", rf"$\mathrm{{med}}\,|\Delta-\mathrm{{med}}\,\Delta|$,  ${DELTA}$")):
         draw({"kind": "box", "out": os.path.join(FIGS, out), "arms": ARMS, "groups": labels, "xlabel": xl,
-              "xscale": "log", "records": recs[k], "row_in": 0.45, "legend": "lower right"})
+              "xscale": "symlog", "xlinthresh": 0.01, "xlim": [0, 30], "records": recs[k], "row_in": 0.45, "legend": "upper right"})
     for (gi, k, a), v in sorted(stats.items()):
         print(json.dumps({"group": GROUPS[gi], "n": len(v), "measure": k, "arm": a, "median": round(float(np.median(v)), 4)}))
 
@@ -110,8 +110,8 @@ def spread():
     arms = {"g": {"label": r"$T_g=\ln|\mathcal{M}|^2-\ln F_g$", "color": "C0"},
             "R": {"label": r"$T_R=\ln|\mathcal{M}|^2-\ln F_R$", "color": "C1", "open": True}}
     draw({"kind": "box", "out": os.path.join(FIGS, "fails_spread"), "arms": arms, "groups": labels,
-          "xlabel": r"$(q_{84}-q_{16})/2$ of $T$ over a process's events", "xscale": "log", "records": recs,
-          "row_in": 0.45, "legend": "lower right"})
+          "xlabel": r"$(q_{84}-q_{16})/2$ of $T$ over a process's events", "records": recs,
+          "row_in": 0.45, "legend": "upper right"})   # linear: a one-diagram process has T_g constant (spread 0)
     for gi in range(len(G)):
         g, r = np.array(st[(gi, "g")]), np.array(st[(gi, "R")])
         print(json.dumps({"group": G[gi], "n": len(g), "med_sd_g": round(float(np.median(g)), 3),
