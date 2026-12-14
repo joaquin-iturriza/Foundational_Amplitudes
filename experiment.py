@@ -359,6 +359,29 @@ def scratch_target_stats(data_cfg, ft_path=None, warm_start=False):
         return json.load(f)
 
 
+INPUT_PARTS = ("tokenizer", "momenta", "mass")
+
+
+def scratch_input_stats(data_cfg, ft_path=None, warm_start=False):
+    """data.input_stats_from <run dir> with data.input_stats_parts, a subset of INPUT_PARTS: a run without a parent
+    takes that run's tokenizer (particle_tokenizer.json), momentum scale (mom_div, mom_mean, mom_std) or mass-column
+    (mean, std) (dimless_mass_stats) instead of fitting its own, one part at a time (plan ft_edge step 9: what of a
+    fine-tune's inputs, beyond the target's standardization, costs a fresh init); the off-shellness columns are pinned
+    by data.offshell_stats. Returns (stats, parts), (None, ()) when unset or on a warm start; refuses a fine-tune
+    (its inputs are its parent's) and an unknown part."""
+    src = data_cfg.get("input_stats_from", None)
+    parts = tuple(data_cfg.get("input_stats_parts", None) or ())
+    if src and ft_path is not None:
+        raise ValueError("data.input_stats_from is for runs without a parent; a fine-tune reads its parent's inputs")
+    bad = [x for x in parts if x not in INPUT_PARTS]
+    if bad or (parts and not src) or (src and not parts):
+        raise ValueError(f"data.input_stats_from needs data.input_stats_parts from {INPUT_PARTS} (got {list(parts)})")
+    if not src or warm_start:
+        return None, ()
+    with open(os.path.join(str(src), "data_stats.json")) as f:
+        return json.load(f), parts
+
+
 def refuse_per_process_std(data_cfg, n_processes, ft=None, train=True):
     """D737: no per-process standardization of the target in a multi-process run; D746: no fine-tune that trains on
     the target standardized with its own statistics (fine_tune.target_stats=own), whatever the process count: a target
@@ -447,6 +470,11 @@ class AmplitudeExperiment(BaseExperiment):
                     f"Fine-tuning: no tokenizer found at {pretrained_tok_path}, using fresh tokenizer"
                 )
                 self.tokenizer = ParticleTokenizer()
+        elif "tokenizer" in scratch_input_stats(self.cfg.data, None, self.warm_start)[1]:
+            self.tokenizer = ParticleTokenizer.load(os.path.join(str(self.cfg.data.input_stats_from),
+                                                                 "particle_tokenizer.json"))
+            LOGGER.info(f"data.input_stats_from: tokenizer of {self.cfg.data.input_stats_from} "
+                        f"(vocab_size={self.tokenizer.vocab_size})")
         else:
             self.tokenizer = ParticleTokenizer()
 
@@ -2108,6 +2136,7 @@ class AmplitudeExperiment(BaseExperiment):
         ft         = self.cfg.get("fine_tune", None)
         ft_path    = ft.get("pretrained_path", None) if ft is not None else None
         _tsf       = scratch_target_stats(self.cfg.data, ft_path, self.warm_start)   # before the branches: refuses a fine-tune
+        _isf, _parts = scratch_input_stats(self.cfg.data, ft_path, self.warm_start)   # the same: refuses a fine-tune
         stats_src  = None
         if self.warm_start and os.path.exists(stats_path):
             stats_src = stats_path
@@ -2241,6 +2270,12 @@ class AmplitudeExperiment(BaseExperiment):
             amp_trafos = None
             amp_trafos_pp = None
             prepd_means = prepd_stds = None
+            if "momenta" in _parts:
+                mom_div, mom_mean, mom_std = (float(_isf[k]) for k in ("mom_div", "mom_mean", "mom_std"))
+            if "mass" in _parts:
+                _dms_frozen = _isf["dimless_mass_stats"]
+            if _parts:
+                LOGGER.info(f"data.input_stats_from: {list(_parts)} of {self.cfg.data.input_stats_from}")
             if _tsf is not None:   # applied in _resolve_amp_preprocessing, as a parent_shared fine-tune's
                 self._ft_parent_target_stats = _tsf
                 LOGGER.info(f"data.target_stats_from: the target standardized with "
