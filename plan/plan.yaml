@@ -92480,8 +92480,8 @@ entries:
     state: working
     since: '2026-12-14T16:07:16+00:00'
     state_at: '2026-12-14T16:07:16+00:00'
-    context: 170737
-    context_at: '2026-12-14T16:22:43+00:00'
+    context: 234728
+    context_at: '2026-12-14T16:36:43+00:00'
   findings:
   - at: '2026-11-28T19:40:46+00:00'
     text: 'Encoding audit (analysis/qn_embedding/encoding_audit.py @be095ac4c, canonical encoding, 36 catalog_v4 species incl.
@@ -93459,6 +93459,8 @@ entries:
     state: working
     since: '2026-12-14T16:22:59+00:00'
     state_at: '2026-12-14T16:22:59+00:00'
+    context: 191816
+    context_at: '2026-12-14T16:37:02+00:00'
   designs:
   - at: '2026-11-28T20:16:43+00:00'
     question: 'Step 2 (the edge is lost in the relative measure too: step 1, analysis/ft_edge/readout.py: at D_train >= 1000
