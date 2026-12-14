@@ -77732,7 +77732,7 @@ entries:
     agent: a63ba658d57abc721
     state: stopped
     since: '2026-12-14T09:52:09+00:00'
-    state_at: '2026-12-14T10:09:45+00:00'
+    state_at: '2026-12-14T10:11:08.306000+00:00'
     context: 164681
     context_at: '2026-12-14T10:16:41+00:00'
   designs:
@@ -104208,9 +104208,9 @@ entries:
     at: '2026-12-14T09:51:28+00:00'
   owner:
     agent: a9170cfcb46f483f0
-    state: working
+    state: stopped
     since: '2026-12-14T09:52:03+00:00'
-    state_at: '2026-12-14T09:52:03+00:00'
+    state_at: '2026-12-14T10:08:55.081000+00:00'
     context: 169822
     context_at: '2026-12-14T10:16:50+00:00'
   setup:
