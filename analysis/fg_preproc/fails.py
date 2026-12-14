@@ -121,10 +121,10 @@ def pairs():
     for d in recs:   # shortcut: an exact zero offset (none in the pair's reads) would vanish on log axes
         assert d["x"] > 0 and d["y"] > 0, (d, lo)
     arms = {"p": {"label": None, "color": "C0", "marker": "o", "ms": 3},
-            "zh": {"label": r"loop-induced $gg\to ZH$", "color": "C3", "marker": "D", "ms": 4}}
+            "zh": {"label": r"loop-induced $gg\to ZH$", "color": "C3", "marker": "D", "ms": 4, "key": True}}
     draw({"kind": "diag", "out": os.path.join(FIGS, "fails_offset_pairs"), "arms": arms, "records": recs,
           "panels": [{"label": GROUPS[i].replace("held out, ", "")} for i in range(3)] + [{"label": "one loop"}],
-          "diag_label": "$y=x$", "xscale": "log", "yscale": "log",
+          "diag_label": "$y=x$", "xscale": "log", "yscale": "log", "legend": "lower right",
           "xlabel": r"$|\mathrm{med}\,\Delta|$, $\ln|\mathcal{M}|^2-\ln F_R$",
           "ylabel": r"$|\mathrm{med}\,\Delta|$, $\ln|\mathcal{M}|^2-\ln F_g$"})
 
@@ -191,7 +191,7 @@ def content():
     draw({"kind": "panels", "out": os.path.join(FIGS, "fails_content"), "arms": arms, "records": recs,
           "panels": [{"label": ARMS["g"]["label"]}, {"label": ARMS["R"]["label"]}],
           "xlabel": r"$\mathrm{med}\,T-\hat T(n_{\rm species})$", "ylabel": rf"$\mathrm{{med}}\,\Delta$,  ${DELTA}$",
-          "panel_loc": "upper right", "legend": "lower left"})
+          "panel_loc": "upper right", "legend": "lower left", "legend_panel": 1})
     for v in out.values():
         print(json.dumps(v))
 
