@@ -82,7 +82,8 @@ def main():
         if a.only and not re.search(a.only, tag):
             continue
         rd = f"runs/{j['sweep']}/trial_{j['idx']:04d}"
-        assert a.dry or rd not in taken, f"{rd} already submitted ({OUT})"
+        if rd in taken and not a.dry:   # already out (OUT): a rerun of the submitter sends only the rest
+            print(tag, rd, "already submitted"); continue
         hp = {**j["hp"], "seed": j["seed"], "data.train_draw": "prefix",
               "training.save_model_at_steps": "[" + ",".join(map(str, j["ckpt"])) + "]"}
         cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_traj.sh", "--item", "loop_transfer_uudd",
