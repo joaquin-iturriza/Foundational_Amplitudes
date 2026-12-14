@@ -3,11 +3,11 @@
  "out": "/home/joaquin/work/FA/analysis/fg_preproc/figs/fails_spread",
  "arms": {
   "g": {
-   "label": "$\\ln|\\mathcal{M}|^2-\\ln F_g$",
+   "label": "$T=\\ln|\\mathcal{M}|^2-\\ln F_g$",
    "color": "C0"
   },
   "R": {
-   "label": "$\\ln|\\mathcal{M}|^2-\\ln F_R$",
+   "label": "$T=\\ln|\\mathcal{M}|^2-\\ln F_R$",
    "color": "C1",
    "open": true
   }
@@ -15406,5 +15406,6 @@
   }
  ],
  "row_in": 0.45,
- "legend": "upper right"
+ "legend": "upper right",
+ "mark_n": 2
 }

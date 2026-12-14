@@ -23,12 +23,7 @@
   "trained, loop-induced (16)"
  ],
  "xlabel": "$|\\mathrm{med}\\,\\Delta|$,  $\\Delta=\\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})$",
- "xscale": "symlog",
- "xlinthresh": 0.01,
- "xlim": [
-  0,
-  30
- ],
+ "xscale": "log",
  "records": [
   {
    "arm": "g",
@@ -15412,5 +15407,6 @@
   }
  ],
  "row_in": 0.45,
- "legend": "upper right"
+ "legend": "upper right",
+ "mark_n": 2
 }

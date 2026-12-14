@@ -4,31 +4,38 @@
  "arms": {
   "0": {
    "label": "held out, no external gluon",
-   "color": "C1",
+   "color": "green",
    "marker": "s",
    "line": "",
    "ms": 3
   },
   "1": {
    "label": "held out, external gluons",
-   "color": "C0",
+   "color": "purple",
    "marker": "o",
    "line": "",
    "ms": 3
   },
   "2": {
    "label": "held out, no trained neighbour",
-   "color": "C2",
+   "color": "black",
    "marker": "^",
    "line": "",
    "ms": 3
   },
   "3": {
    "label": "held out, one loop",
-   "color": "C4",
+   "color": "grey",
    "marker": "D",
    "line": "",
    "ms": 3
+  },
+  "4": {
+   "label": "held out, loop-induced $gg\\to ZH$",
+   "color": "yellow",
+   "marker": "*",
+   "line": "",
+   "ms": 6
   }
  },
  "records": [
@@ -1840,6 +1847,12 @@
   },
   {
    "panel": 0,
+   "arm": "4",
+   "x": 0.256457589824139,
+   "y": -6.846639066934586
+  },
+  {
+   "panel": 0,
    "arm": "3",
    "x": 1.635149598917792,
    "y": 1.2723833322525024
@@ -2287,6 +2300,12 @@
    "arm": "3",
    "x": 0.8928926261628487,
    "y": -4.154603004455566
+  },
+  {
+   "panel": 0,
+   "arm": "4",
+   "x": 1.215605050724581,
+   "y": -12.063148021697998
   },
   {
    "panel": 0,
@@ -4138,6 +4157,12 @@
   },
   {
    "panel": 1,
+   "arm": "4",
+   "x": -4.82955318072271,
+   "y": 1.9107903242111206
+  },
+  {
+   "panel": 1,
    "arm": "3",
    "x": 1.3734966980581675,
    "y": 1.3175239562988281
@@ -4588,6 +4613,12 @@
   },
   {
    "panel": 1,
+   "arm": "4",
+   "x": -3.3779363381837935,
+   "y": 4.189432621002197
+  },
+  {
+   "panel": 1,
    "arm": "3",
    "x": 4.423497720176048,
    "y": -0.05733823776245117
@@ -4637,9 +4668,18 @@
    "label": "$\\ln|\\mathcal{M}|^2-\\ln F_R$"
   }
  ],
+ "ncols": 3,
+ "legend_spare": true,
+ "xlim": [
+  -9.268928769973876,
+  10.086113694861195
+ ],
+ "ylim": [
+  -15.712758312225342,
+  5.963400373458862
+ ],
  "xlabel": "$\\mathrm{med}\\,T-\\hat T(n_{\\rm species})$",
  "ylabel": "$\\mathrm{med}\\,\\Delta$,  $\\Delta=\\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})$",
  "panel_loc": "upper right",
- "legend": "lower left",
- "legend_panel": 1
+ "legend": "upper left"
 }

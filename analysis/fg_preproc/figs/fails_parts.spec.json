@@ -4,11 +4,11 @@
  "arms": {
   "c": {
    "label": "$\\ln F_P-\\ln F_g$",
-   "color": "C2"
+   "color": "orange"
   },
   "p": {
    "label": "$\\ln F_R-\\ln F_P$",
-   "color": "C4",
+   "color": "sky",
    "open": true
   }
  },
@@ -15426,5 +15426,6 @@
   "$0$",
   "$1$",
   "$10$"
- ]
+ ],
+ "mark_n": 2
 }
