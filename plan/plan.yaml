@@ -16618,7 +16618,7 @@ entries:
     '38': '2026-12-15: re-check .claude/.sent_figs for the 10 held figures (main session sends them)'
     '39': '2026-12-15: the main session sends the set-aside list (scratchpad set_aside_list.txt); re-check the main transcript'
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
-    '41': detach gvinterp_suites2 ada78ac24006052ba
+    '41': detach gvinterp_suites2
   owner:
     agent: aa10f45a11e7bcace
     state: working
@@ -18517,7 +18517,7 @@ entries:
     '12': '2026-12-13T18:29:15+00:00'
     '30': '2026-12-13T18:29:22+00:00'
     '35': '2026-12-14T00:20:10+00:00'
-    '41': '2026-12-14T12:22:01+00:00'
+    '41': '2026-12-14T12:23:03+00:00'
     '42': '2026-12-14T12:10:14+00:00'
   setup:
     lines:
