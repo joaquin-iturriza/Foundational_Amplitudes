@@ -96050,6 +96050,12 @@ entries:
       deleted; (4) write B3''s grown-pool path (compute''s find_pool never matches a train-role _mimicB file) and B2''s mimicB
       read (tools/zero_shot_parent.py --split takes only val/test), shown by a .venv-cpu dry run on a small fixture writing
       P_true, replicate, gap, resolution. Sizing code and recipe: mimic_measure.py stageb/stageb_recipe/stageb_check @9f07f8fbc.'
+    9: 'Storyline 4b fine-tuned half (notes l.28 with l.56 ''all the results and tests that I mention have to hold for fine
+      tuning too''): fine-tune the six encoding parents of step 2 (qn_embedding''s large-width catalog_v4 cells, seed 42)
+      on t t~ H and multi-H held-out targets (the notes'' g g -> t t~ H / d d~ -> t t~ H pair and multi-H probes from step
+      2''s read) at small D_train, median |ln ratio|, kinematic distributions, data saving against from-scratch; design (targets,
+      D_train grid, fine-tune HPs per fa-canonical-setup, from-scratch reference, GPU-h) recorded and reviewed before any
+      job'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -96215,6 +96221,11 @@ entries:
       - 'design PASS: submit B1 generation of recipes/mimic_stageb.yaml whole at site pick''s width, then B2 reads and B3
         recompute'
       - 'design FIX again: record the dead end with plan dead-end --next and design the next attempt'
+    9:
+      feeds: does a conditioning change the t t~ H / multi-H extrapolation once fine-tuned (D632; notes l.28, l.56)
+      if:
+      - 'a conditioning better after fine-tuning beyond the band: reported beside the zero-shot read as its argument'
+      - 'level after fine-tuning: the conditioning does not matter for these families at small D, stated with the resolution'
   owner:
     agent: a9f4d3e3ba4bd739f
     state: working
