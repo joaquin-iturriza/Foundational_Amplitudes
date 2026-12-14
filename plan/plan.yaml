@@ -42329,6 +42329,14 @@ entries:
       1; Muon figure (fig:muon) redrawn on the asinh axis with scatter labels on two lines, caption updated. send_check no
       longer refuses draft_figure.py output for a missing .layout.json (FA 0b16fc3d2, mechanical worker). Optional reviewer
       note, not done (outside the ratio fix): truth black and from-scratch grey hard to tell apart in Figs 37/38.'
+  - at: '2026-12-14T11:10:29+00:00'
+    text: '2026-12-14: Joaquin could not read the 2026-12-13 question on swapping Figs. 14, 16, 18, 20, 21, 22, 23 to the
+      median measure. Standalone version prepared for the main session: the seven MSE draft figures (draft_figure.py on draft
+      b6c805f; Figs. 20, 23 from paper_target.png / rung_focus.png, same renders as the draft PDFs) beside their median versions,
+      captions in scratchpad medpairs/{mse,med}_<fig>.caption.txt, all check_caption OK. paper_muon_med redrawn 2026-12-08
+      (asinh ratio axis) after the 1 Dec send; caption says so. Recommendation: swap 14, 16, 18, 21 with text numbers updated;
+      20 left panel only, right stays MSE; 22 swap with the subsection rewritten (his call: conclusion changes); 23 keep MSE
+      (161 cells missing in the median version).'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
