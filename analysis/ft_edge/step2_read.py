@@ -320,7 +320,7 @@ def fig_traj(target, ps, res=None):
         for arm in ORDER:
             # CKA against one reference, the parent: the arms that have one (the scratch arms have none)
             lab, col, mk = NAME[arm]
-            if key == "cka" and arm in ("S", "SatF"):   # no parent: not drawn (the caption says so)
+            if key == "cka" and arm in ("S", "SP", "SatF"):   # no parent: not drawn (the caption says so)
                 continue
             first = True
             for r in RUNS:
