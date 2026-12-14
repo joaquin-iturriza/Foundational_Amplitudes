@@ -109045,6 +109045,13 @@ entries:
       Jean Zay audits FA-jeanzay-0f705540 / 6a8f9790 failed every pool on ''card absent''/''no backend'' (no MadGraph backends
       there): the copied-pool route is tools/copy_digest.py restamp, given to a mechanical-worker with step 7''s CC audit
       (dc_gg_gttx train pool: stale identity stub).'
+  - at: '2026-12-14T21:18:14+00:00'
+    text: '2026-12-14: Jean Zay restamp (mechanical-worker, closed with jobs pending): JZ gate fails 4 pools: epem_hvmvmxz
+      and uux_addxgz train pools have no .audit.json on JZ (copy from CC), gg_zh_loop train pool ''changed since its audit''
+      (restamp). CC digest FA-ccin2p3-ed0af6e9 (17 files; output ccj_results/FA-ccin2p3-ed0af6e9.out), JZ digest at $SCRATCH/cd_jeanzay.json.
+      NEXT on its end: copy_digest compare, site copy the 2 stamps, restamp and --gate on JZ, then step 4''s 4 reads (scratchpad
+      zh_resub.sh) and relaunch fgft_full_main14 with --allow-jeanzay. Step 7: check_pp_pools --labels --write-stubs FA-ccin2p3-5cf8a8e9
+      (dc_gg_gttx), FA-ccin2p3-e037063a (dc_sxsx_sxsxh); then audit_pools on both, site copy to JZ, restamp, gate.'
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
