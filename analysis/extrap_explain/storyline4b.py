@@ -189,6 +189,21 @@ def draw(o, name):
                "xlabel": r"$m_{t\bar t}$ [GeV]" if r["family"] == "tth" else "$m_{" + "H" * nh + "}$ [GeV]"})
 
 
+def ratio_summary(o):
+    """Per drawn distribution and arm: Sigma_pred/Sigma_true over all bins and over the lowest, middle and highest
+    third of the bins (the numbers the figures' sentences quote); prints S4B_RATIO <json>."""
+    out = {}
+    for r in o["hists"]:
+        for k in ("shat", "msys"):
+            for d in r[k]:
+                p, t = np.asarray(d["pred"], float), np.asarray(d["truth"], float)
+                n = len(t)
+                out.setdefault(f"{k}_{r['probe']}", {})[d["arm"]] = [round(float(p[s].sum() / t[s].sum()), 3) for s in
+                    (slice(None), slice(0, n // 3), slice(n // 3, 2 * n // 3), slice(2 * n // 3, None))]
+    print("S4B_RATIO " + json.dumps(out))
+    return out
+
+
 def report(res):
     for f, r in res.items():
         print(f"{f}: band {r['band']:.3f}, median m " + ", ".join(f"{a} {v:.3f}" for a, v in r["median_m"].items()))
@@ -271,6 +286,7 @@ def main():
         print("->", path)
     o = json.load(open(path))
     report(o["result"])
+    ratio_summary(o)
     draw(o, a.out)
 
 
