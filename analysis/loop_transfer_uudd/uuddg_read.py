@@ -471,6 +471,22 @@ def claims():
                 if f"ftLddgsoftvbfix/d{k}" in reg:
                     o["soft_below"], o["soft_above"] = (reg[f"ftLddgsoftvbfix/d{k}"][q]["median"] for q in ("below", "above"))
             out[f"split_d{k}"] = o
+    # 2026-12-14 (Joaquin: no transfer at any D_train): every pretrained arm against from scratch, per D_train;
+    # scr_over_<a> = scratch median / arm median, band = max(the two cells' seed max/min) as the step-33/34 rule
+    vs = {"l22": "ftLvbpropsrch", "off42": "ftLoff42vbfix", "off43": "ftLoff43vbfix", "ddg": "ftLddgvbfix", "rand": "ftLddgrandvbfix",
+          "hard": "ftLddghardvbfix", "soft": "ftLddgsoftvbfix", "r10k": "ftLddgrand10kvbfix"}
+    for k in KS:
+        s = c[f"scrvbpropsrch/d{k}"]["med_abs_ln"]
+        o = {"scr": s["median"], "scr_min": s["min"], "scr_max": s["max"]}
+        for a, v in vs.items():
+            if f"{v}/d{k}" in c:
+                m = c[f"{v}/d{k}"]["med_abs_ln"]
+                o[f"scr_over_{a}"] = s["median"] / m["median"]
+                o[f"scr_over_{a}_band"] = max(s["max"] / s["min"], m["max"] / m["min"])
+                o[a], o[a + "_min"], o[a + "_max"] = m["median"], m["min"], m["max"]
+        r = [o[f"scr_over_{a}"] for a in vs if f"scr_over_{a}" in o]
+        o["scr_over_min"], o["scr_over_max"] = min(r), max(r)
+        out[f"vs_scr_d{k}"] = o
     print(json.dumps(out))
 
 
