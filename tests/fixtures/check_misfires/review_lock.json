@@ -1,0 +1,250 @@
+[
+ {
+  "ts": "2026-11-26T01:24:40",
+  "caller": "a81bfbcbf3da8af32",
+  "holder": "a301e680efb448582",
+  "holder_quiet_min": 0,
+  "holder_last_handback": null,
+  "verdict": "none"
+ },
+ {
+  "ts": "2026-11-26T19:30:53",
+  "caller": "a4b913ee098c11a70",
+  "holder": "addaa6bbf727dd29a",
+  "holder_quiet_min": 9,
+  "holder_last_handback": "Verdict: **fix first**. The backlog has 32 commits from d4f527a65 to HEAD plus the uncommitted files. It has one blocker, and it is not in your D566 files. The ",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-11-27T02:41:07",
+  "caller": "a79faed47055cb0cf",
+  "holder": "a0142276334a2a739",
+  "holder_quiet_min": 19,
+  "holder_last_handback": "BLOCK on the rest of the trunk backlog (ebf50c7d4..d837ec236): one finding, in a kit_benchmark commit. I have not advanced; the lock stays held. Once it is fixe",
+  "verdict": "other"
+ },
+ {
+  "ts": "2026-11-28T17:49:12",
+  "caller": "a03f9dba799c278f3",
+  "holder": "a6345cf58780f151b",
+  "holder_quiet_min": 0,
+  "holder_last_handback": null,
+  "verdict": "none"
+ },
+ {
+  "ts": "2026-11-28T19:55:44",
+  "caller": "a6856c2ed32f8eaa7",
+  "holder": "a19d018fbff10331e",
+  "holder_quiet_min": 0,
+  "holder_last_handback": null,
+  "verdict": "none"
+ },
+ {
+  "ts": "2026-11-28T20:02:22",
+  "caller": "a6345cf58780f151b",
+  "holder": "a19d018fbff10331e",
+  "holder_quiet_min": 1,
+  "holder_last_handback": "For the critical_batch owner (agent a73d6c694d1b7694a): I can only reply to my caller, so please forward this. Verdict on cbs_precond @728298fc4 plus trunk bbc9",
+  "verdict": "other"
+ },
+ {
+  "ts": "2026-11-30T02:34:45",
+  "caller": "a5727162282fba5a8",
+  "holder": "a56793c7185082d80",
+  "holder_quiet_min": 22,
+  "holder_last_handback": "**Scope:** I reviewed only `sec:extrap-copy` (commit b60b47721, `docs/results.tex` ~l.20273\u201320420), checked against `analysis/extrap_explain/copy_test.py` @e63d",
+  "verdict": "other"
+ },
+ {
+  "ts": "2026-12-01T01:44:03",
+  "caller": "ae3bd73a57ae99328",
+  "holder": "a8b73505d7c213e06",
+  "holder_quiet_min": 96,
+  "holder_last_handback": "**Blocking, for the user: the new Z+ng architecture searches run only Z+4g with the heteroscedastic loss.** The setup the user asked them to run in covers n = 1",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-12-01T07:40:17",
+  "caller": "a660fe8e938973897",
+  "holder": "afc95c78e4c3aa4f2",
+  "holder_quiet_min": 988,
+  "holder_last_handback": "Approved. I made 8 grammar fixes and committed the result as 844c1097e (\"results.tex: emission scales renamed eikonal factor\", no trailer). The notes-editor wat",
+  "verdict": "pass"
+ },
+ {
+  "ts": "2026-12-01T07:53:58",
+  "caller": "a660fe8e938973897",
+  "holder": "afc95c78e4c3aa4f2",
+  "holder_quiet_min": 1002,
+  "holder_last_handback": "Approved. I made 8 grammar fixes and committed the result as 844c1097e (\"results.tex: emission scales renamed eikonal factor\", no trailer). The notes-editor wat",
+  "verdict": "pass"
+ },
+ {
+  "ts": "2026-12-02T12:08:26",
+  "caller": "a73614e0902322162",
+  "holder": "af63e2449387ed84c",
+  "holder_quiet_min": 69,
+  "holder_last_handback": "fix first. Joaquin's call is needed: the LLoCa Z+4g architecture search (step 18) has grown to 16 trials with widened windows, while its matched L-GATr-slim sea",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-12-03T00:20:43",
+  "caller": "a1360aea7e94aad90",
+  "holder": "aa2f7de38f319a5b0",
+  "holder_quiet_min": 0,
+  "holder_last_handback": null,
+  "verdict": "none"
+ },
+ {
+  "ts": "2026-12-03T12:10:45",
+  "caller": "aa8d3f3df5537e4aa",
+  "holder": "ae0542586415f7827",
+  "holder_quiet_min": 0,
+  "holder_last_handback": "fix first. Scope question for Joaquin: the Z+1g, Z+2g and Z+3g current-setup points are one run per network, at a fixed learning rate. Z+4g, under the same D747",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-12-03T23:13:55",
+  "caller": "a6b8a5b04bd7bfe79",
+  "holder": "aac33ec1c39e8c4bf",
+  "holder_quiet_min": 1,
+  "holder_last_handback": "fix first. There is no scope restriction to raise with the user: the backlog adds or extends no sweep or grid. One sweep config was added and dropped again on J",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-12-04T14:42:12",
+  "caller": "a2b4656b7585b4536",
+  "holder": "ac76b3fc2e1b8e1c7",
+  "holder_quiet_min": 0,
+  "holder_last_handback": "**Re-check after 717a119a2: still fix first.** I did not run `advance`, so the repo-reviewer lock stays held. Your `tools/detach.py` fix (`import shutil`) still",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-12-04T18:23:44",
+  "caller": "ab64d571ad5376930",
+  "holder": "af6866df8b01322b4",
+  "holder_quiet_min": 5,
+  "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-12-04T18:26:24",
+  "caller": "ab64d571ad5376930",
+  "holder": "af6866df8b01322b4",
+  "holder_quiet_min": 8,
+  "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-12-04T20:05:41",
+  "caller": "ad57470b03b1419f9",
+  "holder": "af6866df8b01322b4",
+  "holder_quiet_min": 107,
+  "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-12-04T20:10:52",
+  "caller": "a0311b0eef868e7b7",
+  "holder": "af6866df8b01322b4",
+  "holder_quiet_min": 112,
+  "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-12-04T20:14:43",
+  "caller": "a3bd1940823455648",
+  "holder": "af6866df8b01322b4",
+  "holder_quiet_min": 116,
+  "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-12-04T20:17:55",
+  "caller": "a3bd1940823455648",
+  "holder": "af6866df8b01322b4",
+  "holder_quiet_min": 120,
+  "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-12-04T20:20:35",
+  "caller": "a3bd1940823455648",
+  "holder": "af6866df8b01322b4",
+  "holder_quiet_min": 122,
+  "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-12-04T20:21:06",
+  "caller": "a3bd1940823455648",
+  "holder": "af6866df8b01322b4",
+  "holder_quiet_min": 123,
+  "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-12-04T20:21:47",
+  "caller": "a3bd1940823455648",
+  "holder": "af6866df8b01322b4",
+  "holder_quiet_min": 123,
+  "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-12-04T20:21:53",
+  "caller": "a3bd1940823455648",
+  "holder": "af6866df8b01322b4",
+  "holder_quiet_min": 124,
+  "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-12-04T20:23:38",
+  "caller": "ae351f1b7f7127a4b",
+  "holder": "a3bd1940823455648",
+  "holder_quiet_min": 1,
+  "holder_last_handback": "**Branch A (kit2l_transfer, 845f8e21a + 3e18e2e3e): fix first.** It has two blocking findings.\n\n**Branch B (kit2l_checks): fix first.** It has one blocking find",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-12-05T00:58:57",
+  "caller": "a49cd278b70ada617",
+  "holder": "a3133313f933637d3",
+  "holder_quiet_min": 0,
+  "holder_last_handback": null,
+  "verdict": "none"
+ },
+ {
+  "ts": "2026-12-05T01:11:16",
+  "caller": "a3133313f933637d3",
+  "holder": "ab3319795704e0ad1",
+  "holder_quiet_min": 0,
+  "holder_last_handback": "**fix first.** No scope subset is blocking here, but there is one scope question: the new sweep configs add e+e- -> c c~ g as a second probe. Plan loop_r step 3",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-12-05T11:14:53",
+  "caller": "a5b2898153b3cbf78",
+  "holder": "a8a182ecf77d825a4",
+  "holder_quiet_min": 1,
+  "holder_last_handback": "Verdict: block \u00b7 on-design 100.0% (rule 88.5%, orientation 4.5% at ~360 tok, index 7.0%), reference 0.0%, provenance 0.0%, duplicate 0.0%. `claudemd_check.py` e",
+  "verdict": "other"
+ },
+ {
+  "ts": "2026-12-08T16:58:01",
+  "caller": "aed138bce37e6c63f",
+  "holder": "a0db7d6a2152c5fc3",
+  "holder_quiet_min": 156,
+  "holder_last_handback": "Re-check of the kit_benchmark owner's part: it passes. Overall the verdict is still FIX, and the repo-reviewer lock stays held because findings 2 to 5 are open.",
+  "verdict": "fix"
+ },
+ {
+  "ts": "2026-12-08T23:17:21",
+  "caller": "a57917b9e63a20204",
+  "holder": "ab710f8cfa4759449",
+  "holder_quiet_min": 80,
+  "holder_last_handback": "Verdict: **fix first**. There are no experiment-scope restrictions without the user's word behind them: the `mse` subcommand's two cells, q q~ -> t t~ at D_trai",
+  "verdict": "fix"
+ }
+]

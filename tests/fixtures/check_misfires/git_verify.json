@@ -1,0 +1,62 @@
+[
+ {
+  "ts": "2026-11-26T02:06:11",
+  "agent": "agent-a779609b9b631f090",
+  "refusal": "refused (a write to .git/config or .git/hooks).\n",
+  "command": "python3 tools/plan.py check setup_redesign --replace --why \"hooksPath is stored as an absolute path ending in /.githooks\" --done-when \"grep -qi 'hookspath *= *.*/\\.githooks\\$' .git/config && grep -q plan_check.py .claude/settings.json && grep -q plan_files_guard.py .claude/settings.json && ! grep -qE 'plan_guard\\.py|continuous_guard\\.py|continuous_list_guard\\.py|slurm_waiter_guard\\.sh' .claude/settings.json && ! test -e .claude/hooks/plan_guard.py && ! test -e .claude/hooks/continuous_guard.py && ! test -e .claude/hooks/continuous_list_guard.py && ! test -e .claude/hooks/slurm_waiter_guard.sh\" 2>&1 | tail -5; python3 tools/plan.py recheck setup_redesign 2>&1 | tail -3"
+ },
+ {
+  "ts": "2026-12-07T15:41:22",
+  "agent": "agent-ad24f0d7a51d8d627",
+  "refusal": "refused (a write to .git/config or .git/hooks).\n",
+  "command": "cd /home/joaquin/work/FA; grep -n \"replay\" .git/hooks/pre-commit $(git config core.hooksPath 2>/dev/null)/pre-commit 2>/dev/null | head; grep -n \"BUDGET\\|JZ\\|jeanzay\\|limit\" /home/joaquin/work/orchestrator-kit/bin/site_gate.py | head -20; ls -la /home/joaquin/work/orchestrator-kit/bin/site_gate.py"
+ },
+ {
+  "ts": "2026-12-13T17:48:46",
+  "agent": "agent-a9d49f21b0a547590",
+  "refusal": "refused (a write to .git/config or .git/hooks).\n",
+  "command": "cd /home/joaquin/work/FA; f=.claude/hooks/git_verify_guard.py; for s in 'GIT_CONFIG_* variable' 'a command that cannot be parsed, with' 'core.hooksPath named in a command' 'git -c core.hooksPath (it skips' 'set once by tools/switch_over.sh' 'git commit -n / --no-verify' 'attributing the work to an assistant' 'git merge --no-verify' 'git stash -u unlinks' 'git pull (git fetch' 'brings numbers the claims check refuses' 'brings changes no reviewer has passed' 'cherry-pick of a range' 'a write to .git/config or .git/hooks' 'nested shells'; do echo \"$s => $(git log --format='%h %ad %s' --date=short -S\"$s\" -- $f | tail -1)\"; done; grep -n 'GIT_CONFIG\\w\\*\\|cannot be parsed, with\\|hookspath named\\|it skips the claims hooks\\|switch_over.sh)\"\\|--no-verify (it\\|return why$\\|merge --no-verify\"\\|stash -u unlinks\\|git pull (\\|claims check refuses\\|no reviewer has passed\\|range (pick\\|a write to .git\\|\"%s of %s\"\\|nested shells' $f"
+ },
+ {
+  "ts": "2026-12-13T17:48:51",
+  "agent": "agent-a9d49f21b0a547590",
+  "refusal": "refused (a write to .git/config or .git/hooks).\n",
+  "command": "cd /home/joaquin/work/FA; f=.claude/hooks/git_verify_guard.py; for s in 'GIT_CONFIG_* variable' 'a command that cannot be parsed, with' 'core.hooksPath named in a command' 'git -c core.hooksPath (it skips' 'set once by tools/switch_over.sh' 'git commit -n / --no-verify' 'attributing the work to an assistant' 'git merge --no-verify' 'git stash -u unlinks' 'git pull (git fetch' 'brings numbers the claims check refuses' 'brings changes no reviewer has passed' 'cherry-pick of a range' 'a write to .git/config or' 'nested shells'; do echo \"$s => $(git log --format='%h %ad %s' --date=short -S\"$s\" -- $f | tail -1)\"; done"
+ },
+ {
+  "ts": "2026-12-13T17:49:00",
+  "agent": "agent-a9d49f21b0a547590",
+  "refusal": "refused (a GIT_CONFIG_* variable (it injects git config, core.hooksPath included",
+  "command": "cd /home/joaquin/work/FA; f=.claude/hooks/git_verify_guard.py; for s in 'GIT_CONFIG_* variable' 'a command that cannot be parsed, with' 'core.hooksPath named in a command' 'git -c core.hooksPath (it skips' 'set once by tools/switch_over.sh' 'git commit -n / --no-verify' 'attributing the work to an assistant' 'git merge --no-verify' 'git stash -u unlinks' 'git pull (git fetch' 'brings numbers the claims check refuses' 'brings changes no reviewer has passed' 'cherry-pick of a range' 'nested shells'; do echo \"$s => $(git log --format='%h %ad %s' --date=short -S\"$s\" -- $f | tail -1)\"; done"
+ },
+ {
+  "ts": "2026-12-13T17:50:53",
+  "agent": "agent-a9d49f21b0a547590",
+  "refusal": "refused (a GIT_CONFIG_* variable (it injects git config, core.hooksPath included",
+  "command": "cd /home/joaquin/work/FA/.claude/hooks; grep -n 'GIT_CONFIG\\\\w\\*\", code\\|m = RISKY.search\\|if not shell and not\\|for c in confs)\\|if sub == \"config\" and not\\|commit_skips(args):\\|why = attributed(repo, args)\\|any(no_verify(a)\\|stash_untracked(args) and\\|if sub == \"pull\"\\|why = check_range(repo, \"%s..%s\"\\|why = unreviewed_merge\\|if \"..\" in ref\\|why = check_range(repo, \"%s^\\|if re.search(r\"(?:^|/)\\\\.git\\|tee\\\\b|\\\\bsed\\|heredoc_attributed(cmd, inp' git_verify_guard.py; grep -n 'm = block_re(mb)' brief_guard.py; grep -n 'if stash_refusal(cmd)\\|if plan_var_set(cmd)\\|why = heredoc_refusal\\|if segs is None:\\|if any(re.search(DATA + \"\\$\"\\|if c_writes(words)\\|return \"python on\\|return \"%s on a plan\\|re.search(r\"(?:^|/)plan/\" + DATA' plan_files_guard.py; grep -n 'if \\[ \"\\$l\" -ge \"\\$lt\" \\]\\|exit 2$' review_backlog.sh"
+ },
+ {
+  "ts": "2026-12-13T18:04:27",
+  "agent": "71602535-0955-42ad-a58f-23dc320798dc",
+  "refusal": "refused (a GIT_CONFIG_* variable (it injects git config, core.hooksPath included",
+  "command": "cd ~/work/FA && site ack E27348 --note \"read by main session\" >/dev/null; site ack E27349 --note \"read by main session\" >/dev/null; S=/tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad; Q=\"then really thing about what to keep, what to change and why, how to make sure THE GENERAL PATTERN of the problems that we've been having doesn't repeat, not only some random 3 or so problems you half remember from memory, and then do it\"; python3 tools/plan.py brief agent_redesign --quote \"$Q\" --part \"LIVENESS: make 'work waits only on something whose end wakes its owner' true. The evidence and file:line are in scratchpad liveness_map.txt (read it first). Build: (1) plan wait refuses, instead of warning, a wait naming no run id, no date and no working agent; a live detach label of the entry counts as checked; the leave-check treats an unchecked wait as uncovered, and it applies to every agent that recorded work on the entry, not only the recorded owner. (2) site run --job registers its job in runs.db when it submits; the supervisor polls it like a run, saves its result locally at the end (never discarded as stale), and posts RUN_DONE or RUN to the entry's owner. (3) A ROUTINE hand-back is opened as a normal hand-back when the agent has a run or CPU job still live in the registry: a registry fact, not wording. (4) Each wait gets its own 6 h clock, and a detach hides only the waits that name it. (5) Remove idle_pass, which never fires. ~/.local/bin/site and site_runends.py have no git history: copy each to a .bak-20261213 before editing. Tests replay the four recorded cases: kit_twoloop_data's file-named wait, catalog_case's undated wait, worker a1c8639c5f719e9eb's ROUTINE 'resume me', and hp_defaults's discarded CPU job. Each must now refuse or wake. Also a healthy run-id wait must stay WAITING. Run them in .venv-cpu, commit named, and restart the supervisor on the new code. Final message: what changed, file:line, the tests, and site events showing a CPU job's end producing an event.\" > $S/brief_W1.txt 2>&1; python3 tools/plan.py brief agent_redesign --quote \"$Q\" --part \"GATES: stop bookkeeping from blocking work, and keep every certain-fact guard. Evidence: scratchpad gate_inventory.md and liveness_map.txt (read both). Build: (1) plan_check.py and submit_guard.py fail open on an internal exception (they let the call through, open an incident with tools/hook_incident.py, and print the traceback as a note), instead of failing closed (plan_check.py:666-668; submit_guard.py:355, :1299-1305). A crash is not a fact. (2) The review gate no longer refuses commits or edits (review_backlog.sh:300-329); it stays a hard gate only at merge into trunk and at plan done (git_verify_guard.py:271, plan.py done), and the backlog's reviewer is still launched when the threshold is crossed. (3) site sync and launch ship the committed HEAD and are no longer refused by other agents' uncommitted or untracked files (site:725-728). (4) Register the parallel-refund fix 3f627e429 in .claude/settings.json; it was merged but never wired (settings.json:219 has only refund). (5) These judgment checks become notes, never refusals: sent_claims, git_verify_guard's raw-text GIT_CONFIG/.git matches, submit_guard's datadelete keyword match, plan.py ask/handoff/--prior regexes, the site ack owed-figure regex, and md_guard on the session scratchpad (it refused a scratchpad .md today). (6) A dead reviewer's lock expires after 30 min of no transcript activity instead of 180 (review_guard.py:87). Keep untouched: git stash -u, hook_syntax_guard, kit_value_guard and kit_forbidden, plan_files_guard, attribution checks, wait/sleep guards, cluster-deletion guards, decision-quote checks. For each change, a test replays the recorded refusal it ends, plus one case the guard must still refuse. Run in .venv-cpu, commit named. Final message: per change, before and after, file:line, and the tests.\" > $S/brief_W2.txt 2>&1; wc -l $S/brief_W1.txt $S/brief_W2.txt | head -2"
+ },
+ {
+  "ts": "2026-12-13T18:17:40",
+  "agent": "agent-a3bac04f4b4202259",
+  "refusal": "refused (a write to .git/config or .git/hooks).\n",
+  "command": "cd /home/joaquin/work/FA/.claude/hooks; python3 -c \"\nimport cmdparse as c\nfor s in ['echo x > .git/hooks/pre-commit','cp a .git/hooks/x','git log -S\\\".git/hooks\\\" --oneline | head; for f in a b; do git log --format=%h -- \\$f; done > /tmp/x','sed -i s/a/b/ .git/config','cat .git/config','echo hi>>.git/config']:\n  print(repr(s), c.commands(s))\nprint(repr(c.code_text('git log -S\\\"GIT_CONFIG_COUNT\\\"')), repr(c.scan_text('env \\\"GIT_CONFIG_COUNT=1\\\" git x')))\n\"; grep -n \"^def \" cmdparse.py | head -30"
+ },
+ {
+  "ts": "2026-12-13T18:18:02",
+  "agent": "agent-a3bac04f4b4202259",
+  "refusal": "refused (a GIT_CONFIG_* variable (it injects git config, core.hooksPath included",
+  "command": "cd /home/joaquin/work/FA; grep -n \"git_verify_guard\\|GIT_CONFIG\\|\\.git/hooks\\|\\.git/config\" tests/test_setup_scenarios.py tests/test_hooks_real.py | cut -c1-200 | head -30"
+ },
+ {
+  "ts": "2026-12-14T11:16:22",
+  "agent": "agent-a46322d1877865ea2",
+  "refusal": "refused (a GIT_CONFIG_* variable (it injects git config, core.hooksPath included",
+  "command": "cd /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/ar42; python3 refx.py \"git verify guard: refused \\((a GIT_CONFIG|a write to \\.git)\" 2026-11-26 > gv.jsonl; wc -l < gv.jsonl; python3 -c \"\nimport json\nfor l in open('gv.jsonl'):\n    d=json.loads(l); c=(d['input'] or {}).get('command','') or ''\n    i=max(c.find('GIT_CONFIG'), c.find('.git/'))\n    print(d['ts'][:16], d['f'][6:14], '|', c[:70].replace(chr(10),' '), '...', c[max(0,i-60):i+50].replace(chr(10),' '), '| R:', d['res'][d['res'].find('refused'):][:40])\n\""
+ }
+]

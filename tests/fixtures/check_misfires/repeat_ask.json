@@ -1,0 +1,68 @@
+[
+{
+"ts": "2026-10-25T22:58",
+"id": "catalog_coverage",
+"old": "The 1 to 10 TeV energy hold-out now sits inside the 6 TeV training range: drop it, or move it above (for example 6 to 20 TeV)?",
+"new": "The energy hold-out: catalog_v3 holds out 40 processes at sqrt(s-hat) 1 to 10 TeV to test extrapolation in energy; catalog_v4 trains up to 6 TeV, so that test no longer extrapolates. Drop that axis, or move it above the range (for example 6 to 20 TeV)?"
+},
+{
+"ts": "2026-11-01T03:43",
+"id": "catalog_coverage",
+"old": "Do you approve about 400 GPU-h in total for the long runs, with a full DyHPO at both 17056 and 68224 steps (width 8, full set; the 68224 cells are that HPO's best trial plus a seed-43 run)?",
+"new": "(1) The 68224-step search runs 3 trials at a time after its 10 start-up trials (sweep_manager MAX_CHAIN_WIDTH), about 11 days in total: accept that, or run more trials at once so each trial is chosen with less information? (2) The 1x width-8 point is not tuned the way the 4x and 16x points are: add a 4264-step template DyHPO (about 70 GPU-h) so all three lengths are matched for the length comparison and the L(C) fit?"
+},
+{
+"ts": "2026-11-09T23:39",
+"id": "sigma_generation",
+"old": "Scope: fold heterosc/l2-gen into trunk at the current het loss, record results, delete after; then sigma-driven generation?",
+"new": "Scope: the July heterosc/l2-gen fold: port every script to trunk (about 85 analysis/divergences files and 5 sweep configs, mostly hard-coded to Jean Zay), or only the ~20 that docs/results.tex cites plus the generation path, keeping the one-off launchers of the withdrawn diagnosis chain only in git history? And adaptive-ir: never wired into training, same IS math as the branch's is_weight_path, not used by trunk's sigma-driven generation: delete it?"
+},
+{
+"ts": "2026-11-17T15:31",
+"id": "zng_uq_benchmark",
+"old": "GPU budget: up to 96 GPU-h above 30 with no decision covering it. Train their networks with their own code: all 4 networks x 4 multiplicities (at most 96 GPU-h, their 24 h limit per multiplicity job), or LLoCa-Transformer + LGATr-slim only (about 50-65 GPU-h, estimate)?",
+"new": "GPU budget: 33 to 61 GPU-h above 30 with no decision covering it, plus scope. (A) The Z+ng HP search, which one: (a) one DyHPO search per multiplicity then the fine-tunes, ~61 GPU-h; (b) one on Z+4g only and all 8 runs again at its HPs, ~33 GPU-h; (c) none, report the runs flagged? (B) Which follow-ups do you want: (1) their networks trained at our 5e5-event conditions (LLoCa-Transformer alone ~15-20 GPU-h, all four ~100-150 GPU-h; D480 forbids it today); (2) the ladder steps 1-9 + star-arm pretraining fine-tuned against scratch at D_train 1e2..1e4 on their data; (3) a generation probe to price their full data size (10M per multiplicity, 100M at Z+4g)?"
+},
+{
+"ts": "2026-11-24T20:08",
+"id": "finetune_mechanism",
+"old": "Scope: the inputs of the W parent behind every later Z+ng fine-tune. Which W parent do they use from now on: the parent without both input settings (momentum log-rescale and pair logs), the parent without only the momentum log-rescale, or the current parent?",
+"new": "Scope: the inputs of the W parent behind every later Z+ng fine-tune. D539's answer: the momentum log-rescale costs Z+4g's bulk about 2x at 1e4 and 1e5 events, while the pair logs are harmless. Use the parent without the rescale for the Z+ng fine-tunes (with pair logs on, or with both settings off as already trained, 0.35x scratch at batch 2048), keeping the rescale only where the soft limit is the target?"
+},
+{
+"ts": "2026-12-05T18:04",
+"id": "loop_transfer_uudd",
+"old": "Scope: an MSE lr+batch search beyond D831's 'try once', at the short lengths only (D_train 10^2, 10^2.5, 10^3; scratch and pretrained; 8 trials each; ~9 GPU-h estimate). Yes or no?",
+"new": "Scope: extend the MSE search beyond 'The small training sets.' to D_train 10^3.5 and 10^4 (scratch and pretrained, 8 trials each)? At 10^2-10^3 scratch MSE beats NLL by 1.5x and 2.4x over 3 seeds and pretrained is level; at 10^3.5-10^4 unsearched MSE was 1.7-4.2x worse than NLL. The answer decides whether MSE can become the training for this process."
+},
+{
+"ts": "2026-12-13T17:06",
+"id": "loop_r",
+"old": "Scope: start an R-like loop target entry?",
+"new": "Scope: the target of the catalog extension and the one-loop transfer study, (V/B)/K as you approved it, would become V/B - U. You approved both on (V/B)/K (2026-12-05, 'Yes, that's perfect, move on with that then'). Dividing never beat plain V/B: K, K_mix and K_L were level or worse on every one of our pools, and you dropped K_L and the fitted line on 2026-12-07. Subtracting the universal part instead, V/B - U with U = the double logs (Coulomb and Sudakov with tops), beats V/B on three pools: u u~ -> d d~ 1.4x (paired ln ratio -0.31, SE 0.10), u u~ -> Z g 2.0x (-0.69, SE 0.16), e+e- -> c c~ g 2.1x (-0.75, SE 0.13). It is level on u u~ -> Z Z (+0.58, SE 0.36) and on g g -> t t~, both at V/B's HPs (+0.03, SE 0.20) and at its own searched HPs (-0.22, SE 0.22). Adding the I-operator's single logs did not help: level on d d~, worse on Z g and c c~ g. Should the catalog extension and the transfer study use V/B - U in place of (V/B)/K, with V/B kept where U is zero or level (Z Z, g g -> t t~)? If not, the entry closes with its write-up and V/B stays the one-loop target."
+},
+{
+"ts": "2026-10-29T16:12",
+"id": "catalog_coverage",
+"old": "The 1 to 10 TeV energy hold-out now sits inside the 6 TeV training range: drop it, or move it above (for example 6 to 20 TeV)?",
+"new": "$(cat /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/ask.txt)"
+},
+{
+"ts": "2026-11-12T03:33",
+"id": "agent_redesign",
+"old": "Scope: CLAUDE.md change after the missing legends (2026-11-10): replace 'the main session sends it without opening it' with 'the main session opens it once, at low resolution, before sending, and checks that every curve is named by a legend in that file and that the caption matches the axes'?",
+"new": "Scope: CLAUDE.md change after the missing legends (2026-11-10): replace 'the main session sends it without opening it' with 'the main session opens it once, at low resolution, before sending, and checks that every curve is named by a legend in that file and that the caption matches the axes'?"
+},
+{
+"ts": "2026-11-12T14:04",
+"id": "agent_redesign",
+"old": "Scope (still unanswered: D410 answered only the pool deletion of the joint question): may the figure rule in CLAUDE.md change so that the main session looks at each figure once, small, before sending it, checking each curve has a legend entry and the caption describes the axes, instead of sending figures unopened?",
+"new": "Scope: (1) the batch window you set at 10 minutes (D324): live measure 2026-11-12 00:19-12:19 UTC: on the same 196 events the waiter returns 56 times under both the old and the new rule (the new one cut nothing); the replay gives 41 at 20 min, 37 at 30 min, 34 at 60 min, against 103 with no batching; the main session actually woke 32 times from the waiter (figure analysis/agent_redesign/figs/waiter_live_20261112.png). Keep 10 minutes, or lengthen the window (each step costs that much more delay on routine events; RUN, GAP, OVERRUN and ALERT still return at once)? (2) Separate, still unanswered since 2026-11-10: change the CLAUDE.md figure rule so the main session looks once, small, at each figure before sending, checking each curve has a legend entry and the caption describes the axes?"
+},
+{
+"ts": "2026-12-09T00:15",
+"id": "catalog_case",
+"old": "Scope: the catalogue comparison's pretrainings ran at the small width; redo them at the large width, or let them stand?",
+"new": "GPU budget (above 100 GPU-h, so your go is needed): the redo of the catalogue comparison's pretrainings at the large width you asked for ('redone, use lloca's best lr at the same size'): L-GATr slim large (1.55M params), our catalog_v4 and Daniel's b-free catalogue, each with quantum numbers and with PDG ids (4 cells), seeds 42, 43, 44 (12 runs), 134,156 steps at batch 8192, lr 0.003649139 (LLoCa's best on catalog_v4 at its 1.61M size). Hours per run: an estimate, 15-30 h on a V100 (the small width's 0.139 s/step times 3-6 for the larger width; less on H100), so 180-360 GPU-h in total. The test run on Jean Zay confirmed it fits the GPU (16.3 GB peak) and trains, but gave no usable speed (Jean Zay's data-reading stalls), so the real hours per run will be read from the first runs on CC. Go for the 12 runs at up to ~360 GPU-h?"
+}
+]

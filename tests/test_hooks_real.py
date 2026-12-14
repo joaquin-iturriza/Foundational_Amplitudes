@@ -700,7 +700,7 @@ def stop_conditions():
     pre = []
     nothing = {"questions": [], "answers": [], "commitments": []}
     # (model verdict, unmapped messages, clear the cycle's REFUSED marker first): an unmapped message (a fact) holds
-    # the first auto-compaction of a cycle; the second goes through with CARRY (once per cycle); the model's items
+    # every auto-compaction of a cycle up to 1.3x the window (92e96e14c), the second included; the model's items
     # alone never hold it (660f7fad6); nothing found passes
     for v, um, fresh in ((miss, [UM], True), (miss, [UM], False), (miss, [], True), (nothing, [], True),
                          (None, [], True)):
@@ -712,8 +712,6 @@ def stop_conditions():
         sys.stdin, sys.stderr = io.StringIO(json.dumps({"hook_event_name": "PreCompact", "trigger": "auto",
                                                         "transcript_path": tr})), io.StringIO()
         pre.append((cg.main(), sys.stderr.getvalue()))
-        if len(pre) == 2:                     # what the second (let through) compaction carried
-            carried = open(cg.CARRY).read() if os.path.exists(cg.CARRY) else ""
     um_now[0] = [UM]
     sys.stdin = io.StringIO(json.dumps({"hook_event_name": "PreCompact", "trigger": "manual", "transcript_path": tr}))
     reply_check.ask_model = lambda prompt: miss
@@ -721,11 +719,11 @@ def stop_conditions():
     (cg.WANTED, cg.CHECKED, cg.FLUSHED, reply_check.ask_model, cg.plan_text, sys.stdin, sys.stderr,
      cg.REFUSED, cg.CARRY) = saved
     cg.unmapped_lines = saved_um
-    scenario("B1: PreCompact (auto) is held once per cycle with the list while a message of his is unmapped; the "
-             "second goes through carrying the list; the model's items alone, nothing found, a failed model and a "
-             "manual /compact go through",
-             pre[0][0] == 2 and UM in pre[0][1] and "no `plan ask`" in pre[0][1] and pre[1][0] == 0 and UM in carried
-             and [x[0] for x in pre[2:]] == [0, 0, 0, 0], (pre, carried))
+    scenario("B1: PreCompact (auto) is held with the list at every auto-compaction while a message of his is "
+             "unmapped, the second of the cycle included (92e96e14c); the model's items alone, nothing found, a failed "
+             "model and a manual /compact go through",
+             pre[0][0] == 2 and UM in pre[0][1] and "no `plan ask`" in pre[0][1] and pre[1][0] == 2 and UM in pre[1][1]
+             and [x[0] for x in pre[2:]] == [0, 0, 0, 0], pre)
     for code, err, want, what in (
             (0, "", 0, "passes"),
             (2, "site ledger: this turn cannot end yet.\nFA has active work items and the supervisor is not running "
@@ -827,6 +825,18 @@ def _rc(argv, inp, env):
     return subprocess.run(argv, input=J(inp), capture_output=True, text=True, env=env, cwd=ROOT).returncode
 
 
+def submit_guard_submits(c, _sg=[]):
+    """Whether the command holds a `site submit` that submits (neither --check nor --help), as submit_guard reads it."""
+    if not _sg:
+        _sg.append(_load_hook("submit_guard.py"))
+    sg = _sg[0]
+    try:
+        segs = sg.cmdparse.commands(c)
+    except Exception:
+        segs = None
+    return any(True for _ in sg.submissions(c, segs))
+
+
 def submit_replay():
     """B2: every submission-like command of the night's transcripts through the four old guards and through
     submit_guard: the same verdict per check and overall (the budget is new and reported apart)."""
@@ -835,7 +845,7 @@ def submit_replay():
            "design": [sys.executable, os.path.join(HOOKS, "design_guard.py")],
            "hpo": ["bash", os.path.join(HOOKS, "hpo_guard.sh")],
            "plot": ["bash", os.path.join(HOOKS, "plot_guard.sh")]}
-    diff, refused, budget_refused = [], 0, []
+    diff, refused, budget_refused, checks, piped = [], 0, [], [], []
     for c in cmds:
         inp = {"tool_name": "Bash", "tool_input": {"command": c}, "cwd": ROOT}
         verdicts = {}
@@ -843,11 +853,17 @@ def submit_replay():
             d = tempfile.mkdtemp(prefix="sub_")
             o = _rc(argv, inp, _guard_env(d))
             d = tempfile.mkdtemp(prefix="sub_")
-            n = _rc([sys.executable, os.path.join(HOOKS, "submit_guard.py")], inp,
-                    dict(_guard_env(d), SUBMIT_ONLY=name))
+            p = subprocess.run([sys.executable, os.path.join(HOOKS, "submit_guard.py")], input=J(inp),
+                               capture_output=True, text=True, env=dict(_guard_env(d), SUBMIT_ONLY=name), cwd=ROOT)
+            n = p.returncode
             verdicts[name] = (o, n)
             if (o == 2) != (n == 2) and name != "hpo":     # hpo is a note now (never 2), checked in submit_budget
-                diff.append((name, o, n, c[:160]))
+                if name == "design" and n != 2 and not submit_guard_submits(c):
+                    checks.append(c[:120])                 # bfede87bb: --check submits nothing, no design demanded
+                elif name == "placement" and "hides the submission's exit status" in p.stderr:
+                    piped.append(c[:120])                  # dcbcb1650: a piped submit masks a refusal's exit status
+                else:
+                    diff.append((name, o, n, c[:160]))
         refused += any(o == 2 for o, _ in verdicts.values())
         d = tempfile.mkdtemp(prefix="sub_")
         if _rc([sys.executable, os.path.join(HOOKS, "submit_guard.py")], inp,
@@ -856,6 +872,10 @@ def submit_replay():
     scenario("B2: the night's %d submission commands: submit_guard's verdict equals the old guard's for each of "
              "placement, design, hpo and plot (%d refused by the old guards)" % (len(cmds), refused),
              len(cmds) >= 20 and not diff, diff[:5])
+    scenario("B2: %d commands whose every submit is --check or --help pass design (the old guard refused them)"
+             % len(checks), len(checks) == 4, checks)
+    scenario("B2: %d piped real submissions without pipefail refused by placement (new since dcbcb1650; --check "
+             "and --help pipes pass)" % len(piped), len(piped) == 6 and not any("--help" in x for x in piped), piped)
     scenario("B2: the budget on the night's commands: %d refused (they are CPU workers or carry --est-gpu-hours)"
              % len(budget_refused), not budget_refused, budget_refused[:3])
 

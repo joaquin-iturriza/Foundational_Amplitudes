@@ -678,7 +678,7 @@ def main():
         if os.path.exists(plan.PLAN_FILE):
             bad += report_once(st, once)
         plan.NOTES.extend(booked)
-        if main_session:
+        if main_session and plan.owner_mode():   # step mode (no owners) has its own gate: problems()' 'nothing in flight'
             d_, st_ = plan.load()
             for eid, state, text in plan.entry_status(d_, st_, plan.events_by_item(strict=True)):
                 if state == "STALLED":
