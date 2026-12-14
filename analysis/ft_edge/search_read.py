@@ -69,6 +69,15 @@ ARMS = {"ft": ("fine-tuned", "vermillion", "o"), "scr": ("from scratch", "blue",
 XK = "val_mse" if STEP == "3" else "val_med"
 
 
+def vb_labels(tg):
+    """the one-loop target is V/B (data.target_over_born): its panel's axes say so, the tree's keep |M|^2"""
+    if tg != "ee_ttbar_nlo":
+        return {}
+    q = r"(V/B)_{\rm pred}/(V/B)_{\rm true}"
+    return {"ylabel": r"median $|\ln(" + q + r")|$",
+            "xlabel": r"$\mathrm{MSE}_{\rm val}(\ln V/B)$" if XK == "val_mse" else r"$\mathrm{med}_{\rm val}\,|\ln(" + q + r")|$"}
+
+
 def spec(res):
     recs, arms = [], {}
     for k, (i, (lab, col, mk)) in enumerate(ARMS.items()):
@@ -85,7 +94,7 @@ def spec(res):
             "sharey": False, "xscale": "log", "yscale": "log",
             "xlabel": r"$\mathrm{MSE}_{\rm val}(\ln|\mathcal{M}|^2)$" if XK == "val_mse" else
                       r"$\mathrm{med}_{\rm val}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$", "ylabel": R.YR,
-            "panels": [{"label": R.TARGETS[tg]} for _, tg, proto in PAIRS]}   # the protocol (batch searched / full) in the caption: the process label names the process only
+            "panels": [dict({"label": R.TARGETS[tg]}, **vb_labels(tg)) for _, tg, proto in PAIRS]}   # the protocol (batch searched / full) in the caption: the process label names the process only
 
 
 if __name__ == "__main__":
