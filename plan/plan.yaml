@@ -92410,6 +92410,10 @@ entries:
     5: 'One-entry-out read, the weak isospin T3 removed (run FA-ccin2p3-ea9615b9, qnabl_v4_no_BL_no_T3_large_s42): its zero-shot
       catcase_read (scripts/job_catalog_v3_short.sh, REREAD=FA-ccin2p3-ea9615b9, design 2026-12-14 settings), then ablation_read.py
       read --set entries once every arm''s read exists; verdict per group against the canonical-table arm'
+    6: 'One-entry-out read, the colour representation removed (run FA-ccin2p3-77c46f67, qnabl_v4_no_BL_no_colour_large_s42):
+      its zero-shot catcase_read (scripts/job_catalog_v3_short.sh, REREAD=FA-ccin2p3-77c46f67, design 2026-12-14 settings),
+      then ablation_read.py read --set entries once every arm''s read exists; verdict per group against the canonical-table
+      arm'
   done_when: null
   notes_ref: null
   match: qnemb_*
@@ -92532,6 +92536,11 @@ entries:
       - 'LEVEL on every group: removed from the canonical encoding'
     5:
       feeds: whether the weak isospin T3 stays in the canonical encoding (D630)
+      if:
+      - 'WORSE on any group: kept, with the pairs it alone separates'
+      - 'LEVEL on every group: removed from the canonical encoding'
+    6:
+      feeds: whether the colour representation stays in the canonical encoding (D630)
       if:
       - 'WORSE on any group: kept, with the pairs it alone separates'
       - 'LEVEL on every group: removed from the canonical encoding'
