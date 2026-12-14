@@ -777,5 +777,30 @@ def masks():
     json.dump(out, open(os.path.join(HERE, "data", "uuddg_masks_reread.json"), "w"), indent=1)
 
 
+
+# The question asked 2026-12-13 (seeds 45-47) rests on this: each parent's three fine-tune seeds at D_train = 10^2.5, one row per parent
+SEEDS_ROWS = (("scrvbpropsrch", "from scratch"), ("ftLvbpropsrch", r"$2\to2$, A100"), ("ftLoff42vbfix", r"$2\to2$, $s_p=42$"),
+              ("ftLoff43vbfix", r"$2\to2$, $s_p=43$"), ("ftLddghardvbfix", r"$2\to2$ + 30k, $y\geq0.05$"),
+              ("ftLddgsoftvbfix", r"$2\to2$ + 10.5k, $y<0.05$"), ("ftLddgrand10kvbfix", r"$2\to2$ + 10.5k random"),
+              ("ftLddgrandvbfix", r"$2\to2$ + 30k random"))
+
+
+def seedsfig():
+    """uuddg_srchsoft_d5_seeds: per-seed test med|ln(|V_pred|/|V_true|)| of each parent at D_train = 10^2.5, the three seeds and their median."""
+    c = json.load(open(OUT))["cells"]
+    recs = []
+    for a, lab in SEEDS_ROWS:
+        m = c[f"{a}/d5"]["med_abs_ln"]
+        assert m["n"] == 3, (a, m)   # with three seeds min, median and max are the three seed values
+        recs += [{"panel": 0, "row": lab, "arm": "seed", "x": v} for v in (m["min"], m["median"], m["max"])]
+        recs.append({"panel": 0, "row": lab, "arm": "med", "x": m["median"]})
+    spec = {"kind": "rows", "out": os.path.join(FIG, "uuddg_srchsoft_d5_seeds"), "records": recs,
+            "panels": [{"label": LAB}], "xlabel": T.YLAB, "xscale": "log", "row_in": 0.3, "row_pt": 10, "panel_loc": "upper left", "legend": "upper right",
+            "arms": {"seed": {"color": "blue", "marker": "o", "open": True, "label": "one seed"},
+                     "med": {"color": "vermillion", "marker": "|", "label": "median"}}}
+    f = os.path.join(SPECS, "uuddg_srchsoft_d5_seeds.json")
+    json.dump(spec, open(f, "w"), indent=0)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
 if __name__ == "__main__":
-    {"collect": collect, "read": read, "claims": claims, "profile": profile, "curves": curves, "nll5": nll5, "nll5_s42": nll5_s42, "nll5_s42_numbers": nll5_s42_numbers, "masks": masks, "regions": regions}[sys.argv[1]](*sys.argv[2:])
+    {"collect": collect, "read": read, "claims": claims, "profile": profile, "curves": curves, "nll5": nll5, "nll5_s42": nll5_s42, "nll5_s42_numbers": nll5_s42_numbers, "masks": masks, "regions": regions, "seedsfig": seedsfig}[sys.argv[1]](*sys.argv[2:])
