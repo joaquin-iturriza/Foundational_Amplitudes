@@ -24,7 +24,9 @@ while [ "$1" != "--" ] && [ $# -gt 0 ]; do
     esac
 done
 [ "$1" = "--" ] && shift
-STEPDIR="${TMPDIR:-$SCRATCH}/ft_edge_steps_${SLURM_JOB_ID:-$$}"
+# Jean Zay's TMPDIR is the node's shared /tmp, which filled up under 19 of 21 step-9/10 runs (2026-12-14, "file write
+# failed" at the per-step checkpoints): there the per-job Lustre JOBSCRATCH (removed with the job) holds them
+STEPDIR="${JOBSCRATCH:-${TMPDIR:-$SCRATCH}}/ft_edge_steps_${SLURM_JOB_ID:-$$}"
 echo "site=${CCORCH_SITE:-?} host=$(hostname) run_dir=$RUN_DIR stepdir=$STEPDIR args: $*"
 python sweep/run_trial.py "$@" --hp "training.save_model_at_steps_dir=$STEPDIR"; RC=$?
 # a run that blows up is still read on the checkpoints it saved before the blow-up (listed apart, never dropped)
