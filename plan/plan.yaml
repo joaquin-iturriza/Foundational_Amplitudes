@@ -96187,6 +96187,76 @@ entries:
       s and 1331 s from submission to finish, against the job limit 00:50:00. Disk: 6 x 30 MB against 82 GB free on CC /sps/lpnhe.
       Searched results.tex (ft_edge, ftedge, trial 363), the entry''s findings and dead end, and site decisions (ft_edge,
       D631 D685 D711 D738 D746 D907): no multi-seed run of these picks.'
+  - at: '2026-12-14T18:07:04+00:00'
+    question: 'Step 11 (D631: ''investigate the training trajectory, what the weights do across the training, really really
+      look into anything and everything you can think of that can explain what''s happening''; D746: ''fine-tunes never standardize
+      the target with its own statistics''). Step 7 on e+e- -> t t~ one loop (V/B): the fine-tune search run under the settings
+      in force (parent_shared, D685/D711/D738 knobs fixed, batch and lr searched) still loses to its scratch search (test
+      median, val-MSE picks, G=scr/ft 0.062). At the two searches'' final picks (fine-tune trial 1877: batch 1339, lr_scale
+      7.04, i.e. lr 0.0551; scratch trial 1915 after the edge wave: batch 385, lr 1.83e-3), across 3 seeds, which of the fine-tune
+      path, the parent''s target standardization, the parent''s weights and the fine-tune search''s chosen hyperparameters
+      loses the edge, and when along the run and with what (the step-6 trajectory measure)?'
+    prior: 'This entry: step 6b (finding 2026-12-14T13:37) at the step-3 picks: G=S/F 0.024; N@S/S 13.7 beyond, F/F@S 5.81
+      beyond, F@S/N@S 0.51 within; step 8 (finding 2026-12-14T15:18): SP/S 4.82 beyond 2.36 (the parent''s standardization
+      alone), N@S/SP 2.84 beyond 2.05 (the rest of the path); step 9 reads the path''s input parts (running). Step 7 (finding
+      2026-12-14T17:30): picks by val MSE ft trial 1877 test median 3.05e-4 vs scr trial 1230 1.89e-5, G 0.062; the scratch
+      pick sat at 0.992 of its lr window, so the search was extended to lr [0.000522, 0.0743] and ended at 11 trials (detach
+      ftedge_s7g, 0 failed): new val-MSE pick trial 1915 (batch 385, lr 1.83e-3, val MSE 4.53e-7 against 1230''s 5.00e-7),
+      at 0.25 of the lr window''s log width, no longer at an edge. Searched docs/results.tex (ft_edge, step 7, trial 1877,
+      trial 1915), the entry''s findings and site decisions (D631 D685 D711 D738 D746 D907): no run of the six arms at the
+      step-7 picks exists.'
+    measure: 'As step 6''s passed design (step6_design.sh), unchanged: per run at its best checkpoint (val_loss_no_reg under
+      heterosc_select mu_mse, then the sigma stage, D276) test median |ln((V/B)_pred/(V/B)_true)| on all test events and per
+      region (readout.py: 10% largest true V/B, 50% smallest, 10% smallest y_min, rest), MSE(ln) beside it, and at the final
+      weights (step 8500 val median, no selection); the trajectory measure in the same job (job_traj.sh, trajectory.py: 24
+      log-spaced checkpoints, val and train median, distance from the start and update size per group, CKA per block against
+      the parent, ridge head refit, optimizer norms, scheduled lr, the loss along the line from start to best); read by step2_read.py
+      with FTEDGE_STEP=11 (runs in data/step11_runs.json).'
+    check: 'The arms move the measure on existing data: at the step-3 picks on this target (step6_read.json) the six arms
+      span 2.29e-5 (S) to 9.34e-4 (F) in 3-seed test median, N@S/S 13.7, SP/S 4.82, F/F@S 5.81, all beyond their seed spreads
+      (2.01-5.04); step 7''s picks differ from step 3''s in every searched HP (F batch 1339 lr 0.0551 against 1597 capped
+      1581 lr 0.0747 with layer_decay 0.872; S batch 385 lr 1.83e-3 against 221, 1.46e-2) and lose 0.062 at one seed, so the
+      decomposition can read whether the same parts lose at the picks of the settings in force. Launch path: step 6''s (submit_step2.py,
+      job_traj.sh, trajectory.py) with --picks s11 @3bc47c9d6, job_traj.sh''s step checkpoints in Jean Zay''s JOBSCRATCH @5f6d86cb3
+      (the node /tmp failure of 2026-12-14); dry run composes 18 runs runs/ftedge_s11_{scr,ft,sp}_ee_ttbar_nlo/trial_103{00..52},
+      only the design''s keys set; configs sweep/sweep_config_ftedge_s11_{ft,scr}_ee_ttbar_nlo.yaml = the step-7 configs with
+      sweep_name changed only, ..._s11_sp_... = the step-7 scratch config plus data.target_stats_from the parent only (diffs
+      read).'
+    fixed: 'Everything of the step-7 t t~ one-loop configs @3bc47c9d6: recipe catalog_v4_datasaving_ee_ttbar_nlo, V/B target
+      (data.target_over_born), D_train 3162 seed-drawn (D907), all val and test events, 8500 steps, MuonAdamW cosine, HETEROSC
+      mu_mse and the sigma stage, parent dsave_parent_treesin_r4 under parent_shared (D746), training.lr 0.007817 for the
+      fine-tune config, muon_weight_decay 0.01, eta_min 1e-8 (D738), warmup 0.10, L2 1e-8, EMA off (D685), TF32 off. Arm HPs
+      (submit_step2.py arm_hp): S = trial 1915''s (batch 385, lr 1.83e-3); F = trial 1877''s (batch 1339, lr_scale 7.04) with
+      the config''s layer_decay 0.9 (D711); N@S and F@S through the fine-tune config with S''s batch and lr (lr_scale 0.234
+      = 1.83e-3 / 0.007817) and layer_decay 1.0 so every group gets S''s lr, as step 6''s passed design, N@S with shrink_perturb
+      [0,1]; S@F through the scratch config at lr 0.007817 x 7.04 = 0.0551 and batch 1339 (F''s layer_decay not carried, as
+      step 6); SP = S with the target standardized by the parent''s pooled (mu 0.220, sigma 5.474), as step 8. Inherited settings
+      differing from the step-7 trials'' config.yaml: seed (43, 44), training.save_model_at_steps(_dir), trial index, layer_decay
+      1.0 for N@S and F@S.'
+    control: 'Six arms x 3 seeds, the same seed-drawn rows per seed: S (reference), F, N@S, F@S, S@F, SP. Pairs as step 6
+      and 8: N@S/S the whole path, SP/S the parent''s standardization alone, N@S/SP the rest of the path, F@S/N@S the parent''s
+      weights, F/F@S the fine-tune search''s chosen HPs given the parent, S@F/S the same HPs given scratch''s init, F/S@F
+      init and path at F''s HPs, F@S/S path and weights at S''s HPs. Seed 42 of F and S beside their search trials 1877 and
+      1915 (same HPs and rows) as a reproducibility read.'
+    seeds: '42, 43, 44 per arm: 6 x 3 = 18 runs, as step 6''s siblings. s = the larger of the pair''s two 3-seed max/min in
+      this batch (prior on this target: 2.01-5.04, step 6/8). The step-7 gap 1/0.062 = 16x is resolvable at 3 seeds against
+      those spreads; a part carrying less than s is reported within. A pair unresolved at the best checkpoint is also read
+      at the final weights, as step 6.'
+    outcome: 'As step 6''s passed design: G = S/F 3-seed gmean test median against the band 2.38; each pair A/B beyond s above
+      1 (A worse), below 1/s (A better), within otherwise; per region the same. G within the band: step 7''s loss was its
+      single seed, reported with the spread. G a loss: N@S/S or SP/S beyond -> the path or the parent''s standardization loses
+      it at these picks too, read with step 9''s input parts (no new runs until step 9 is read); F/F@S beyond above 1 -> the
+      fine-tune search''s chosen HPs lose it (the search picks an lr 30x scratch''s), and S@F/S says whether they hurt scratch
+      too; F@S/N@S below 1/s -> the weights help. Trajectory rules (a)-(f) at F''s k_x and past the warmup, step 6''s rules
+      verbatim. Runs that blow up are listed apart with where, read on their saved checkpoints.'
+    sources: 'band 2.38 <- a measured spread: readout.band(3162) (transfer_relmeasure''s seed and search spreads); s <- a
+      measured spread: this batch''s seed spreads (prior step6_read.json); picks by val_loss_no_reg <- CLAUDE.md [D613, D614,
+      D636]; trajectory rules (a)-(f), their thresholds, 24 checkpoints, 21 alphas, 2000 CKA and 5000 val events <- D631 (''anything
+      and everything you can think of''), as step 2''s passed design set them (step2_design.sh @430d2a404); D746, D685, D711,
+      D738, D907 <- site decisions; cost <- a measured run time: step 6''s runs of this launch path 846-1464 s each, target
+      0.4 h per run, 18 runs = 7.2 GPU-h, ~30 MB kept per run measured on step 6''s runs (0.55 GB in all), step checkpoints
+      transient in JOBSCRATCH/TMPDIR; sites <- a measured fact: Jean Zay and CC both hold the parent dsave_parent_treesin_r4
+      (step-7 trial 1877 fine-tuned from it on Jean Zay, FA-jeanzay-75fd2191) and the corrected pools.'
   handoff:
     state: 'Step 7 READ both targets (finding 2026-12-14 step 7 read; data/search_read_s7.json @360cf3030; fig analysis/ft_edge/figs/ft_edge_s7_search_picks.png,
       caption scratchpad cap_s7_search_picks.txt, check_caption OK): t t~ G=scr/ft 0.062 by val MSE (loss, every region),
