@@ -106519,6 +106519,9 @@ entries:
       his seed 42, scoring the per-process median offset of ln(|M|^2_pred/|M|^2_true) beside its spread'
     2: Look into the processes where F_g fails or gives no significant gain against F_R in the catalog_v4 pair, and explain
       why (Joaquin 2026-12-14)
+    3: 'Fine-tune comparison Joaquin asked for 2026-12-14 (''compare how they fine tune on a few representative cases, F_g
+      vs F_R and daniel''s catalog vs our catalog with quantum numbers, that''s the comparison that actually matters''): design
+      once he picks between two separate comparisons and a 2x2 grid'
   done_when: null
   notes_ref: null
   match: FA-*-fgpre*
@@ -106788,6 +106791,11 @@ entries:
       if:
       - 'cause found: write-up with figures to Joaquin'
       - 'no single cause: per-group causes with figures'
+    3:
+      feeds: which target and which catalog give the better fine-tunes, the comparison he says matters
+      if:
+      - 'F_g fine-tunes better than F_R: F_g is a candidate target for the paper''s fine-tune results'
+      - 'level or worse: F_R stays the target'
   step_waits:
     '1': the step-2 pair's held-out read (whether the level test is still needed); held by D912 "1. Not yet" until then
     '2': 2026-12-15 unless the main session briefs a fresh owner first (hand-off written 2026-12-14, previous owner closed
