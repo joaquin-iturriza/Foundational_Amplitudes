@@ -54,12 +54,12 @@ def main():
             "records": [{"arm": a, "edges": edges.tolist(), "counts": np.histogram(E[a], edges)[0].tolist()} for a in ARMS]}
     arms2 = dict(ARMS, bars={"label": "90% range of a second seed", "color": "grey", "marker": "|", "line": "", "ms": 10,
                              "key": True})
-    spec2 = {"kind": "metric", "out": os.path.join(FIGS, "zzz_regions"), "arms": arms2,
-             "process": r"$d\bar d\to ZZZ$", "process_loc": "upper right", "xscale": "log", "yscale": "log",
+    spec2 = {"kind": "metric", "out": os.path.join(FIGS, "zzz_regions"), "arms": arms2, "legend": "upper left",
+             "ncol": 3, "legend_pt": "min", "process": r"$d\bar d\to ZZZ$", "process_loc": "lower right", "xscale": "log", "yscale": "log",
              "xlabel": r"$\sqrt{\hat s}$ [GeV]",
              "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
              "xticks": [300, 400, 600, 1000], "xticklabels": ["300", "400", "600", "1000"],
-             "yticks": [0.1, 0.2, 0.3, 0.5, 1.0], "yticklabels": ["0.1", "0.2", "0.3", "0.5", "1"], "ylim": [0.1, 1.6],
+             "yticks": [0.1, 0.2, 0.3, 0.5, 1.0], "yticklabels": ["0.1", "0.2", "0.3", "0.5", "1"], "ylim": [0.08, 1.5],
              "records": [{"arm": a, "x": r["x"], "y": r["m"], "yerr": [r["m"] * (1 - 10 ** -b), r["m"] * (10 ** b - 1)]}
                          for a in ARMS for r in s[a]["regions"]]}
     for sp in (spec, spec2):
