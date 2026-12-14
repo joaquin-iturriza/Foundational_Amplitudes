@@ -128,6 +128,18 @@ def live_dags():
     return {re.sub(r"_\d{4}$", "", b) for b in r.stdout.split()}
 
 
+def newest_mtime(td):
+    """Newest mtime under td; a file deleted between os.walk and stat (a running job) is skipped."""
+    ts = []
+    for dp, _, fs in os.walk(td):
+        for f in fs:
+            try:
+                ts.append(os.path.getmtime(os.path.join(dp, f)))
+            except FileNotFoundError:
+                pass
+    return max(ts or [0])
+
+
 def finished(sweep, q, dags=frozenset()):
     d = os.path.join(siteconf.SWEEP_DIR, sweep)
     if not os.path.isdir(d) or os.path.exists(os.path.join(d, "HELD")) or sweep in dags:
@@ -193,7 +205,7 @@ def plan_sweep(sweep, q, protect, apply, dags=frozenset(), exclude=(), holds=())
             if hp in res:
                 rec.update(t_steps=res[hp][0], val_loss=res[hp][1], proc_val_losses=res[hp][2])
             tail = "%s/%s" % (sweep, os.path.basename(td))
-            newest = max([os.path.getmtime(os.path.join(dp, f)) for dp, _, fs in os.walk(td) for f in fs] or [0])
+            newest = newest_mtime(td)
             if tail in protect:
                 rec["kept"] = "fine-tune parent"
             elif time.time() - newest < 3600 * RECENT_H:

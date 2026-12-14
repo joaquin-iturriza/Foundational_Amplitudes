@@ -29,3 +29,14 @@ def test_open_entry_sweeps_protected(tmp_path, monkeypatch, capsys):
     assert prune.plan_sweep("llmcmp_a", {}, set(), False, holds=holds) is None
     assert "PROTECTED runs/llmcmp_a/trial_0001 (open plan entry a)" in capsys.readouterr().out
     assert prune.plan_sweep("old_a", {}, set(), False, holds=holds) is not None
+
+
+def test_newest_mtime_skips_vanished_file(tmp_path, monkeypatch):
+    (tmp_path / "a").write_text("x"); (tmp_path / "b").write_text("y")
+    real = os.path.getmtime
+    def flaky(p):
+        if p.endswith("b"):
+            raise FileNotFoundError(p)
+        return real(p)
+    monkeypatch.setattr(os.path, "getmtime", flaky)
+    assert prune.newest_mtime(str(tmp_path)) == real(str(tmp_path / "a"))
