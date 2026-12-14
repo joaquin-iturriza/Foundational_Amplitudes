@@ -91211,7 +91211,8 @@ entries:
       Band 0.054 (dan_on_v4_seed_spread.json). ~1 GPU-h, 4 eval jobs. Note to the owner: the reads need only the job-script
       edit, so they must not wait on the interp_read.py edit. Searched results.tex for convention floor / DANID / dan_identical
       / seen by both / identical to a (nothing), plan dead ends, and site decisions D629/D922/D924.'
-  step_waits: {}
+  step_waits:
+    '4': 2026-12-15 the next owner (hand-off written 2026-12-14 at the context limit)
   handoff:
     state: '2026-12-14 (owner a299f1cf4cd1d6179, closing near the context limit). Step 5 floor done: interp_read.json @753aa7aeb
       (reads FA-ccin2p3-87299879/15bee501/cf8c76fd/9b2b533c): floor on our pools C0'' +1.257 [1.164,1.606] QN, on Daniel''s
@@ -91407,7 +91408,7 @@ entries:
     '10': '2026-12-06T21:22:51+00:00'
     '11': '2026-12-11T05:24:33+00:00'
     '12': '2026-12-06T03:58:59+00:00'
-    '4': '2026-12-14T00:14:25+00:00'
+    '4': '2026-12-14T00:29:02+00:00'
     '5': '2026-12-13T17:29:53+00:00'
   brief_quotes:
   - text: The full priority is the storyline in the draft
