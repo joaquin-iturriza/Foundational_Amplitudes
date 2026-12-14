@@ -77821,7 +77821,18 @@ entries:
       of the verdict rule'
     prior: D818 "1. 3 seeds please"; earlier result par:uuddg-split (2026-12-11, soft-only unresolved)
     blocks: the verdict sentence of par:uuddg-split (drafted at f8ffc5145, reverted if he declines)
-    blocks_steps: &id005 []
+    blocks_steps: []
+  - ask: 'Scope: the soft-only verdict at D_train 10^2.5. By the test''s band rule it stays unresolved, because one 2->2 parent
+      seed at 0.439 widens that parent''s band to 1.37 against a 1.33 gain. Read seed by seed, every soft-only seed (0.200-0.260)
+      lies below every 2->2 parent seed (0.320-0.439). Do you accept the seed-by-seed reading, so that the soft and collinear
+      rows alone carry the transfer, as much as the same number of random rows (0.247 against 0.241)?'
+    at: '2026-12-14T11:40:27+00:00'
+    searched: 'site decisions (D818), docs/results.tex par:uuddg-split, plan show loop_transfer_uudd: none settles a change
+      of the verdict rule'
+    prior: D818 "1. 3 seeds please"; earlier result par:uuddg-split (2026-12-11, soft-only unresolved)
+    blocks: the verdict sentence of par:uuddg-split (drafted at f8ffc5145, reverted if he declines)
+    blocks_steps: &id005
+    - 32
   owner:
     agent: a63ba658d57abc721
     state: stopped
@@ -87170,7 +87181,7 @@ entries:
     seed at 0.439 widens that parent''s band to 1.37 against a 1.33 gain. Read seed by seed, every soft-only seed (0.200-0.260)
     lies below every 2->2 parent seed (0.320-0.439). Do you accept the seed-by-seed reading, so that the soft and collinear
     rows alone carry the transfer, as much as the same number of random rows (0.247 against 0.241)?'
-  waiting_since: '2026-12-14T11:36:57+00:00'
+  waiting_since: '2026-12-14T11:40:27+00:00'
   searched: 'site decisions (D818), docs/results.tex par:uuddg-split, plan show loop_transfer_uudd: none settles a change
     of the verdict rule'
   ask_prior: D818 "1. 3 seeds please"; earlier result par:uuddg-split (2026-12-11, soft-only unresolved)
