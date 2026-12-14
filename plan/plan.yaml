@@ -98350,6 +98350,7 @@ entries:
   decisions:
   - D658
   - D722
+  - D904
   next:
     4: Main session sends Joaquin the nine hp_defaults figures (lr_cells_pretraining/scratch/finetune, other_hps, optimizer_scheduler,
       lr_outliers, hp_sensitivity, batch_choice, batch_choice_epochs) with captions from /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/caps_hpd_1214.json
@@ -98439,7 +98440,7 @@ entries:
       paper text uploads (lr transfer under muP); 2026-11-06T19:52 is damping AdamW under Muon; 2026-11-17T04:27 is process
       choice for a Muon/Adam split; 2026-11-11T02:09, 2026-10-26T18:58, 2026-11-28T21:58, 2026-09-24T10:58 and 2026-11-13T04:16
       do not mention lr'
-    blocks_steps:
+    blocks_steps: &id007
     - 3
   - ask: 'Scope: whether config/default.yaml also switches to Muon and layer decay 0.9 (now only the sweep templates do),
       and whether Muon pretraining is centred on the AdamW lr law or about 3x above it'
@@ -98466,8 +98467,13 @@ entries:
     at: '2026-12-14T01:14:22+00:00'
     searched: site decisions --project FA, plan show hp_defaults
     prior: finding 2026-12-08 (batch_choice.py on 402 searches, 943209eac); redrawn on 412 searches 2026-12-14
-    blocks_steps: &id007
+    blocks_steps:
     - 4
+    answered_at: '2026-12-14T10:55:56+00:00'
+    decision: D904
+    withdrawn_at: '2026-12-14T10:55:56+00:00'
+    withdrawn_why: 'D904 (2026-12-08): ''Maybe we run with a fixed batch size, and the lr found, and we settle it like that,
+      to be consistent'', with D426 and D700: the batch is fixed, not searched'
   owner:
     agent: a3236988c2169f06a
     state: stopped
@@ -99129,15 +99135,20 @@ entries:
   step_waits_at:
     '5': '2026-12-13T17:01:28+00:00'
     '4': '2026-12-14T00:18:04+00:00'
-  ask: 'Batch size: the 412 batch-searching searches show no single winning batch (the smallest offered wins above its trial
-    share at D_train 100 to 1000, wins spread from 3162 on, and the 8000-vs-16000-step pairs fit neither a fixed batch nor
-    fixed epochs). For the defaults, do we (a) fix the batch as you said for the KIT two-loop runs on 2026-12-08 (''stay towards
-    the lower end of those ranges, perhaps not the smallest but the second smallest... fixed batch size, and the lr found''),
-    i.e. B = B_max/16 with B_max = min(16384, D_train/2), for every single-process run, or (b) run a batch study that trains
-    every offered batch per search at fixed lr with seeds (a new GPU batch), before fixing it?'
-  waiting_since: '2026-12-14T01:14:22+00:00'
-  searched: site decisions --project FA, plan show hp_defaults
-  ask_prior: finding 2026-12-08 (batch_choice.py on 402 searches, 943209eac); redrawn on 412 searches 2026-12-14
+  ask: 'Scope: this would change your decision of 2026-12-01, 11:18 that the Muon pretraining lr follows the AdamW law. That
+    decision rests on one 4264-step catalog_v3 search, which agreed with the law to within 1.16x. The two catalog_v4 Muon
+    pretraining searches (17056 and 68224 steps, 8 trials each) both put their best lr at the top edge of their window: 7.8e-3
+    and 3.65e-3, which is 3.3x and 2.8x the AdamW law, and both are only lower bounds. A law-centred window [c/3, 3c] at 68224
+    steps is [4.3e-4, 3.9e-3], so the best known value sits at its top edge. Should Muon pretraining keep the AdamW law, or
+    be centred at the law times about 3?'
+  waiting_since: '2026-12-01T13:01:08+00:00'
+  searched: 'site decisions --project FA read: D685, D686, D687 set the defaults and the law, and none weighs the catalog_v4
+    searches at their window edge. Joaquin''s messages read, none sets a Muon pretraining lr: 2026-12-01T11:18 is D686 itself;
+    2026-10-26T02:03 suggests trying Muon; 2026-11-17T01:19 is optimizer labels; 2026-11-14T04:31 and 2026-11-10T02:08 are
+    paper text uploads (lr transfer under muP); 2026-11-06T19:52 is damping AdamW under Muon; 2026-11-17T04:27 is process
+    choice for a Muon/Adam split; 2026-11-11T02:09, 2026-10-26T18:58, 2026-11-28T21:58, 2026-09-24T10:58 and 2026-11-13T04:16
+    do not mention lr'
+  ask_prior: null
   blocks_steps: *id007
 - id: setup_guide
   title: repo setup guide and real config defaults for collaborators
