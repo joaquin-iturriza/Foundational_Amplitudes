@@ -32,7 +32,10 @@ _KEYS = {}   # path -> (mtime, (sweep_name, cell_key) or None): one parse per co
 
 
 def _keyed(f):
-    m = os.path.getmtime(f)
+    try:
+        m = os.path.getmtime(f)
+    except OSError:   # removed by another agent between the glob and here (E27813)
+        return None
     if _KEYS.get(f, (None,))[0] != m:
         try:
             c = yaml.safe_load(open(f))
