@@ -701,6 +701,7 @@ def main():
                             ("unsent_findings", unsent_findings),
                             ("post_compact_reads", lambda i: sc_f.post_compact_reads(i)[0]),
                             ("sent_claims", lambda i: sc_f.sent_claims(i)[0]),
+                            ("decide_closes_ask", lambda i: sc_f.decide_closes_ask(i)[0]),
                             ("unread_claims", lambda i: sc_f.unread_claims(i)[1])):
                 b = [] if sc_f.disabled("plan_check.py:" + cond, hooks) else f(inp)
                 if cond in ("result_table", "bare_acks", "unread_claims"):     # a judgment (content, workflow): a note, never a refusal (2026-12-04)

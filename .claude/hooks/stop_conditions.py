@@ -471,6 +471,65 @@ def sent_claims(inp, records=None, state=SENT_STATE, transcripts=None):
     return bad, []
 
 
+def decide_closes_ask(inp, records=None, plan_path=None):
+    """Refusal (2026-12-14): this turn ran `site decide FA ... --covers <ids>` naming an entry whose ask, older than the
+    decide, is still open (no answered_at, not withdrawn), and no `plan answer|withdraw <entry>` ran in the turn. Plan
+    unreadable or covers unparsable: nothing. Shortcut: an entry is named by its id only, as a token of the covers."""
+    if inp.get("agent_id") or inp.get("agent_type"):
+        return [], []
+    import shlex
+    from datetime import datetime
+    records = _tail_records(inp.get("transcript_path") or "") if records is None else records
+    calls, results, done, cur = [], {}, [], None
+    for r in records:
+        if turn_of([r])[0]:
+            calls, results = [], {}
+        c = (r.get("message") or {}).get("content")
+        for b in c if isinstance(c, list) else []:
+            if not isinstance(b, dict):
+                continue
+            if b.get("type") == "tool_use" and b.get("name") == "Bash":
+                calls.append((b.get("id"), (b.get("input") or {}).get("command", ""), r.get("timestamp")))
+            elif b.get("type") == "tool_result":
+                x = b.get("content")
+                results[b.get("tool_use_id")] = x if isinstance(x, str) else " ".join(_texts(x))
+    try:
+        import yaml
+        entries = yaml.safe_load(open(plan_path or os.path.join(REPO, "plan", "plan.yaml")))["entries"]
+        stamp = lambda t: datetime.fromisoformat(str(t).replace("Z", "+00:00"))
+        bad = []
+        for cid, cmd, ts in calls:
+            try:
+                tok = shlex.split(cmd)
+            except ValueError:
+                continue
+            for i, t in enumerate(tok[:-2]):
+                if not (t == "site" and tok[i + 1] == "decide" and tok[i + 2] == "FA"):
+                    continue
+                rest = tok[i + 3:]
+                rest = rest[:rest.index("site")] if "site" in rest else rest
+                cov = [rest[j + 1] for j, x in enumerate(rest[:-1]) if x == "--covers"] + \
+                      [x[9:] for x in rest if x.startswith("--covers=")]
+                ids = set(re.findall(r"[\w-]+", " ".join(cov)))
+                m = re.search(r"\bD\d+\b", results.get(cid, ""))
+                for e in entries:
+                    if e.get("id") not in ids:
+                        continue
+                    for a in e.get("asks") or []:
+                        if a.get("answered_at") or a.get("withdrawn_at") or not ts or stamp(a["at"]) >= stamp(ts):
+                            continue
+                        if any(re.search(r"\bplan(?:\.py)?\s+(?:answer|withdraw)\s+%s\b" % re.escape(e["id"]), c2)
+                               for _, c2, _ in calls):
+                            continue
+                        d = m.group(0) if m else "D?"
+                        bad.append("site decide recorded %s on %s, which still has the open ask of %s: '%s'; close it this "
+                                   "turn with `plan answer` or `plan withdraw --decision %s`, or `plan ask` again if his "
+                                   "words do not answer it" % (d, e["id"], a["at"], (a.get("ask") or "")[:120], d))
+        return bad, []
+    except Exception:
+        return [], []
+
+
 POST_COMPACT_READS = (("site digest", r"\bsite\s+digest\b"), ("plan next", r"\bplan(?:\.py)?\s+next\b"),
                       ("site decisions", r"\bsite\s+decisions\b"))
 
