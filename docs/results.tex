@@ -389,7 +389,7 @@ their position carries no value.}
 \end{figure}
 
 \paragraph{Where $T_g$ loses, and why (2026-12-14).} To find where $T_g$ fails or gains nothing against $T_R$ in this
-pair, each probe's error is split into its level offset $|\mathrm{med}\,\Delta|$ and its spread
+pair, each probe's error is split into its level offset $|\mathrm{med}\,\Delta|$ and the scatter of $\Delta$ around its median,
 $\mathrm{med}\,|\Delta-\mathrm{med}\,\Delta|$, $\Delta=\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})$, and
 $\ln F_R-\ln F_g$ into a coupling part $\ln F_P-\ln F_g$ and a propagator part $\ln F_R-\ln F_P$, where $F_P$ carries
 $F_R$'s coupling powers with $F_g$'s propagators (\code{analysis/fg\_preproc/fails.py}). The held-out probes fall in
@@ -406,7 +406,7 @@ $\sigma=(q_{84}-q_{16})/2$, is then mostly unchanged, median $\log_{10}(\sigma_g
 trained and the $116$ held-out gluon processes, $135$ and $45$ of them narrower by $10\%$, against $-0.112$ and
 $-0.137$ without a gluon, $536$ of $749$ and $157$ of $208$ narrower. $T_g$ gains nothing there: the median
 $\log_{10}(m_g/m_R)$ is $0.000$ on the trained gluon processes and $0.041$ on the held-out ones. Where $T_g$ loses,
-it loses the level and not the shape: among the probes worse beyond the seed spread, the offset exceeds the spread on
+it loses the level and not the shape: among the probes worse beyond the seed spread, the offset exceeds the scatter on
 $16$ of $18$ without a trained neighbour, $9$ of $9$ at one loop, $2$ of $2$ for $gg\to ZH$ and $27$ of $33$ with
 external gluons. These are levels that particle content does not predict. A linear fit, on their species counts, of the median $T$ of the
 $1137$ trained processes other than the loop-induced (one-loop ones included) misses the
@@ -503,7 +503,7 @@ offsets do not follow that miss (Spearman $-0.092$; Fig.~\ref{fig:fg_fails}).
 \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fails_parts.pdf}
 \caption{Where $T_g$ loses against $T_R$ in the catalog\_v4 pair. Top left: per held-out probe, the level offset
 $|\mathrm{med}\,\Delta|$ of the $T_g$ run against the $T_R$ run's, one panel per held-out group, loop-induced $gg\to ZH$
-marked among the one-loop probes; below $y=x$ favours $T_g$. Top right: per
+its own; below $y=x$ favours $T_g$. Top right: per
 process, $(q_{84}-q_{16})/2$ of each target over its events, by group, trained and held out. Bottom left: per held-out probe, one panel per target, the signed level offset
 $\mathrm{med}\,\Delta$ against the miss of a linear fit of the trained processes' median $T$ on particle content.
 Bottom right: per process, by group, the medians over its events of the coupling and propagator parts of
