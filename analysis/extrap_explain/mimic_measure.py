@@ -469,7 +469,7 @@ def scaling(a):
     allx = np.concatenate([c[1] for c in cands])
     edges = [np.quantile(allx[:, j], np.linspace(0, 1, NBIN + 1)[1:-1]) for j in range(allx.shape[1])]
     del allx
-    out = {"fracs": SCALE_FRACS, "nbin": NBIN, "nsub": NSUB, "n_candidates": len(cands), "probes": {}}
+    out = {"fracs": SCALE_FRACS, "nbin": NBIN, "nsub": NSUB, "n_candidates": len(cands), "names": names, "probes": {}}
     probes = a.probes or open(a.probes_file).read().split()[a.part::a.parts]
     perms = {}
     for g in GROUP_LABEL:        # compute's split of each probe (E, R1, R2), so F = 1 is compute's truth ranking
@@ -530,7 +530,9 @@ def scaling(a):
                                 "resolution_own_top": spread(top), "n_top1_finite": int(np.isfinite(d[top1]).sum()),
                                 "n_fit_half": len(r1), "n_cand_half": int(F * min(len(c[2]) for c in cands)),
                                 "n_finite": int(np.isfinite(d).sum()),
-                                # step 8 FIX (1): whether a smaller F's top 10 holds the larger F's closest and runner-up
+                                # step 8 FIX (1): each F's whole ranking (indices into out["names"], finite D2 first),
+                                # so the containment of F = 1's closest and runner-up is read at any list length
+                                "rank": np.argsort(d).tolist(), "rank_replicate": np.argsort(db).tolist(),
                                 "top10": [names[i] for i in top], "top10_replicate": [names[i] for i in np.argsort(db)[:10]]}
         rec["n_fixed_bins"] = fixed.sum(1).tolist()
         rec["seconds"] = round(time.time() - t0, 1)

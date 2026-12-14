@@ -74,6 +74,9 @@ def test_compute_runs(tmp_path, reweight):
         assert sx["P_true"] == r["P_true"] and sx["P_true_replicate"] == r["P_true_replicate"]
         assert abs(sx["resolution"] - r["resolution"]) < 1e-12, (sx, r["resolution"])
         assert all(v["n_top1_finite"] == 3 for v in sc.values()), sc   # every candidate finite at every F
+        nm = json.load(open(tmp_path / "sc.json"))["names"]   # each F's whole ranking, its head the closest
+        assert all(sorted(v["rank"]) == list(range(len(nm))) and nm[v["rank"][0]] == v["P_true"]
+                   and nm[v["rank_replicate"][0]] == v["P_true_replicate"] for v in sc.values()), sc
         assert M.scaling_summary({"probe": {"F": sc}})["n_probes"] == 1
 
 
