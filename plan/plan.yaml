@@ -16615,7 +16615,7 @@ entries:
     agent: ab55ae5bb519969b4
     state: working
     since: '2026-12-14T10:17:47+00:00'
-    state_at: '2026-12-14T10:39:47.595000+00:00'
+    state_at: '2026-12-14T10:57:47.697000+00:00'
     context: 279821
     context_at: '2026-12-14T10:58:58+00:00'
   designs:
@@ -77773,9 +77773,9 @@ entries:
     - 32
   owner:
     agent: a63ba658d57abc721
-    state: stopped
+    state: working
     since: '2026-12-14T09:52:09+00:00'
-    state_at: '2026-12-14T10:11:08.306000+00:00'
+    state_at: '2026-12-14T10:58:42.611000+00:00'
     context: 164681
     context_at: '2026-12-14T10:16:41+00:00'
   designs:
@@ -104267,7 +104267,7 @@ entries:
     agent: a9170cfcb46f483f0
     state: working
     since: '2026-12-14T09:52:03+00:00'
-    state_at: '2026-12-14T10:44:16.111000+00:00'
+    state_at: '2026-12-14T10:57:42.542000+00:00'
     context: 232191
     context_at: '2026-12-14T10:57:51+00:00'
   setup:
