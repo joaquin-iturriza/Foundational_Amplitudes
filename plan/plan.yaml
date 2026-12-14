@@ -93196,6 +93196,11 @@ entries:
     3: 'Step 6b: read step 6''s 15 e+e- -> t t~ one-loop arm runs (analysis/ft_edge/data/step6_runs.json) under the passed
       step-6 design: best-checkpoint test median per region and the step-8500 read, the decomposition pairs and the trajectory
       rules'
+    4: 'Step 7: D746 carried to the searches. Re-run the two step-3 batch-searched fine-tune searches (b b~ -> Z Z tree, e+e-
+      -> t t~ one loop, D_train 3162, 8500 steps; sweep/sweep_config_ftedge_s3_ft_*.yaml, now parent_shared, and vb for t
+      t~) as new searches with their own names, with the same space and budget. Read each pick against the step-3 scratch
+      picks (val-MSE and val-median) in test median |ln| per region. Design, review, then submit at site pick''s width once
+      step 6 is read.'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -95325,6 +95330,13 @@ entries:
       if:
       - 'a pair beyond its spread in either read: that part carries the loss; its mechanism read at k_x'
       - 'every pair within both reads: no loss at fixed HPs; with unresolved pairs, more seeds go to Joaquin with their cost'
+    4:
+      feeds: whether the step-3 loss of the fine-tune pick (G 0.215, 0.148, measured under own) survives D746's parent_shared
+        standardization in the search itself
+      if:
+      - 'the fine-tune pick under parent_shared is within S: the step-3 loss was the own standardization''s; reported with
+        step 6''s fixed-HP read'
+      - 'it still loses beyond the band 2.38: the loss is not the standardization''s; step 6''s decomposition names its part'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
