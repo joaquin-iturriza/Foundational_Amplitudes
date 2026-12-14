@@ -96804,12 +96804,6 @@ entries:
       deleted; (4) write B3''s grown-pool path (compute''s find_pool never matches a train-role _mimicB file) and B2''s mimicB
       read (tools/zero_shot_parent.py --split takes only val/test), shown by a .venv-cpu dry run on a small fixture writing
       P_true, replicate, gap, resolution. Sizing code and recipe: mimic_measure.py stageb/stageb_recipe/stageb_check @9f07f8fbc.'
-    9: 'Storyline 4b fine-tuned half (notes l.28 with l.56 ''all the results and tests that I mention have to hold for fine
-      tuning too''): fine-tune the six encoding parents of step 2 (qn_embedding''s large-width catalog_v4 cells, seed 42)
-      on t t~ H and multi-H held-out targets (the notes'' g g -> t t~ H / d d~ -> t t~ H pair and multi-H probes from step
-      2''s read) at small D_train, median |ln ratio|, kinematic distributions, data saving against from-scratch; design (targets,
-      D_train grid, fine-tune HPs per fa-canonical-setup, from-scratch reference, GPU-h) recorded and reviewed before any
-      job'
     10: 'redesign step 9 with more of step 2''s probes per family (19 + 19 in data/storyline4b.json families) so the resolution
       counted by targets is below 0.23 / 0.527; extra targets at D <= 100 with fewer trials (results.tex l.17151: median trial
       1.2-1.3x best, below the 1.44 band); parts (b), (c) on the 5 drawn targets; Jean Zay free disk and inodes read and the
@@ -97007,11 +97001,6 @@ entries:
       - 'design PASS: submit B1 generation of recipes/mimic_stageb.yaml whole at site pick''s width, then B2 reads and B3
         recompute'
       - 'design FIX again: record the dead end with plan dead-end --next and design the next attempt'
-    9:
-      feeds: does a conditioning change the t t~ H / multi-H extrapolation once fine-tuned (D632; notes l.28, l.56)
-      if:
-      - 'a conditioning better after fine-tuning beyond the band: reported beside the zero-shot read as its argument'
-      - 'level after fine-tuning: the conditioning does not matter for these families at small D, stated with the resolution'
     10:
       feeds: whether the zero-shot conditioning effects on t t~ H and multi-H hold after fine-tuning (notes l.56) and how
         much data fine-tuning saves
@@ -99749,8 +99738,6 @@ entries:
   step_waits:
     '2': 2026-12-15 the main session's cold read of the 26 storyline 4b figures sent 2026-12-14, then the results.tex write-up
     '8': 2026-12-15 the next owner picks it up from the 2026-12-14 hand-off (owner aee245a4fb441d492 closed at the context
-      limit)
-    '9': 2026-12-15 the next owner picks it up from the 2026-12-14 hand-off (owner aee245a4fb441d492 closed at the context
       limit)
     '10': 2026-12-15 the next owner picks it up from the 2026-12-14 hand-off (owner aee245a4fb441d492 closed at the context
       limit)
