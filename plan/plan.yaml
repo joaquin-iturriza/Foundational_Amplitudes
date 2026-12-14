@@ -41709,7 +41709,7 @@ entries:
       something or not?''; D882 ''Yes, that pid vs qn is replaced.''; no earlier result (searched docs/results.tex for kit_bulk,
       kit_median, pidqn: draft figures, not results)'
     blocks: nothing
-    blocks_steps: &id003 []
+    blocks_steps: []
   - ask: 'Your hold: D642 ("In any case, I didn''t ask you to redraw figure in the draft, I want to see the new figures then
       we decide what we do.", covering draft_rewrite steps 5(b), 5(c): no draft figure redrawn until you decide). You saw
       the median versions as separate files on 1 December, after your "If possible yes". For each of these seven draft figures,
@@ -41745,6 +41745,16 @@ entries:
     withdrawn_at: '2026-12-14T12:12:03+00:00'
     withdrawn_why: 'Joaquin 2026-12-14 ''Again, no idea what you are talking about from this message alone'': replaced by
       the standalone question sent with the seven figure pairs'
+  - ask: 'Your hold: D642 on redrawing the draft''s figures (covers draft_rewrite steps 5(b), 5(c)). For Figs. 14, 16, 18,
+      20 (left panel), 21 and 22 of the draft, does the median version replace the MSE version, yes or no for each? Fig. 22''s
+      swap changes its section''s conclusion (the gain holds on 3 of 8 axes); Fig. 23 stays MSE (161 cells missing).'
+    at: '2026-12-14T12:12:24+00:00'
+    searched: site decisions D642, D714, D881, D726; the draft's figures
+    prior: D642 "In any case, I didn't ask you to redraw figure in the draft, I want to see the new figures then we decide
+      what we do."; D714 "4. If possible yes"; finding 2026-12-14 (the seven pairs)
+    blocks: swapping the six figures in the draft
+    blocks_steps: &id003
+    - 5
   owner:
     agent: aa8e4f36a177532ad
     state: stopped
@@ -43258,18 +43268,14 @@ entries:
     checked_at: '2026-12-08T10:41:07+00:00'
   step_waits_at:
     '6': '2026-12-08T10:55:43+00:00'
-  ask: 'Scope: keep or revert each of the four draft changes already in the working draft: Fig. 28 (bulk MSE) -> bulk panels
-    of Figs. 29-31; Fig. 27 (median log|M|^2 in the limits) -> limit panels of Figs. 29-31; Fig. 17 (pID vs QN MSE scatter)
-    -> the zero-shot box plot; the Benchmark paragraph rewritten for LLoCa + factor and L-GATr slim on R or V/B-U'
-  waiting_since: '2026-12-09T16:26:12+00:00'
-  searched: 'site decisions: D880/D881/D882 authorise replacing obviously replaced figures and pidqn; none names the Benchmark
-    paragraph or confirms these replacements after seeing them'
-  ask_prior: 'D880 ''Okay, if these results obviously replace something in the draft, then just replace it instead of leaving
-    the old things there, but tell me first.''; D881 ''It is obviously replaced, what are you talking about, these are exactly
-    the same figures but intentionally deciding to show the configurations that matter, what is your understanding of replacing
-    something or not?''; D882 ''Yes, that pid vs qn is replaced.''; no earlier result (searched docs/results.tex for kit_bulk,
-    kit_median, pidqn: draft figures, not results)'
-  blocks: nothing
+  ask: 'Your hold: D642 on redrawing the draft''s figures (covers draft_rewrite steps 5(b), 5(c)). For Figs. 14, 16, 18, 20
+    (left panel), 21 and 22 of the draft, does the median version replace the MSE version, yes or no for each? Fig. 22''s
+    swap changes its section''s conclusion (the gain holds on 3 of 8 axes); Fig. 23 stays MSE (161 cells missing).'
+  waiting_since: '2026-12-14T12:12:24+00:00'
+  searched: site decisions D642, D714, D881, D726; the draft's figures
+  ask_prior: D642 "In any case, I didn't ask you to redraw figure in the draft, I want to see the new figures then we decide
+    what we do."; D714 "4. If possible yes"; finding 2026-12-14 (the seven pairs)
+  blocks: swapping the six figures in the draft
   blocks_steps: *id003
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
