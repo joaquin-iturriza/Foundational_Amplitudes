@@ -95371,6 +95371,22 @@ entries:
       chosen HPs (batch 197, lr_scale 1.96) lose the edge; S@F/S 22.1, beyond 9.33, so the same HPs hurt scratch too; F/S@F
       2.8, within; F@S/S 0.94, within, so no gain (step 2 had 0.357 under own). k_x(F) = 3999. Trajectory rules (a)-(f) not
       yet read. The arms figure''s labels ''the search''s own run'' must be renamed before it is sent.'
+  - at: '2026-12-14T13:36:39+00:00'
+    text: '2026-12-14 step 6 b b~ -> Z Z trajectory read (step2_read.py FTEDGE_STEP=6 @07bc7c14a, data/step6_read.json rules,
+      rules_past_warmup; figs ft_edge_s6_arms_bbx_zz, ft_edge_s6_traj_bbx_zz). Arms unchanged from T13:15 (G=S/F 0.016 loss;
+      F/F@S 65.7 beyond 30.1; S@F/S 22.1 beyond 9.33; N@S/S 1.23, F@S/N@S 0.77, F@S/S 0.94 within). Seed-42 references now
+      the step-3 val-MSE picks (trial 307 3.78e-4, trial 354 8.11e-5; the figure had plotted the stage-2 trials 1678/1937,
+      fixed). Trajectory: the parent starts at val median 0.37 against scratch 1.4-3.7 and F stays 10-40x below S to step
+      286 (F 0.008-0.024, S 0.29-0.60); between 286 and 416 (warmup ends 460, lr peak 0.0153) F''s val jumps 30-90x in all
+      three seeds (0.27-0.87); seed 43 never recovers (25 at 1291, 0.15 at 8500), seed 44 spikes again at 5830 (0.98). F@S
+      keeps its head start to ~1291 then converges to S (final 5.7e-5 vs 7.4e-5). S@F spikes too (seed 42 8.2 at 1291). Rules
+      at the design''s k_x=3999: (a) not resolvable (range condition fails: N@S step-0 CKA 0.71-0.79, fine-tune bests 0.86,
+      gap 0.07 < spread 0.08; F 0.84 inside N@S 0.83-0.88); (b) seen (refit head on F''s trunk 3.5e-3 below S''s min 8.6e-3,
+      F 0.022 above); (c) not seen (sep 1.03, S 1.02-1.07); (d) not seen (barrier 1.0-3.3 vs F spread 30.1); (e) not seen
+      (k_x past warmup; F 67 vs S@F 66-73); (f) not seen (momentum F 0.92 inside S@F 0.15-1.92). Extra read past the warmup
+      (k=607): (b) seen (refit 0.11 vs S 0.17-0.28, F 0.37), (e) F above S@F but F@S inside N@S -> not seen, (f) seen (momentum
+      F 1.15 above S@F 0.45-0.81; F@S 0.35 below N@S 1.70-1.88). Reading: the edge is kept at scratch''s HPs (no gain at the
+      end) and lost to the fine-tune pick''s HPs, which destabilise training at the lr peak for both inits.'
   step_waits_at:
     '2': '2026-12-14T13:16:04+00:00'
     '3': '2026-12-14T12:32:44+00:00'
