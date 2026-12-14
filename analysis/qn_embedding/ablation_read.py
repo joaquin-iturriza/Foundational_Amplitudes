@@ -196,6 +196,14 @@ def decisions(res):
     return d
 
 
+def top(recs, counts=True, keys=("truth", "pred")):
+    """[bottom, top]: every bin drawn (0.5 for counts, half the smallest positive weighted bin), the data in the
+    lower third of the log axis: the six-arm legend and the process label under it take the upper two thirds."""
+    v = [x for d in recs for k in keys for x in d[k] if x > 0]
+    lo = 0.5 if counts else min(v) / 2
+    return [lo, lo * (max(v) / lo) ** 3]
+
+
 def draw(o, name):
     from tools.plot import draw as pdraw
     from interp_read import NAMES, YL
@@ -218,12 +226,13 @@ def draw(o, name):
             st = {a: ARMS[a] for a in arms}
             base = f"{figs}/{name}_%s_{k}_{j}"
             pdraw({"kind": "delta", "out": base % "delta", "records": r["delta"], "arms": st,
-                   "process": tex(r["pdg"]), "legend": "upper left"})
+                   "process": tex(r["pdg"]), "legend": "upper left",
+                   "ylim": top(r["delta"], keys=("counts",))})
             pdraw({"kind": "truepred", "out": base % "lm2", "records": r["lm2"], "arms": st,
-                   "xlabel": r"$\log_{10}|\mathcal{M}|^2$", "process": tex(r["pdg"])})
+                   "xlabel": r"$\log_{10}|\mathcal{M}|^2$", "process": tex(r["pdg"]), "ylim": top(r["lm2"])})
             pdraw({"kind": "truepred", "out": base % "shat", "records": r["shat"], "arms": st,
                    "xlabel": r"$\sqrt{\hat s}$ [GeV]", "ylabel": r"$\sum|\mathcal{M}|^2$ per bin",
-                   "ratio_label": "pred / true", "process": tex(r["pdg"])})
+                   "ratio_label": "pred / true", "process": tex(r["pdg"]), "ylim": top(r["shat"], counts=False)})
 
 
 def report(res, dec):

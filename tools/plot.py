@@ -232,6 +232,8 @@ def _delta_body(ps, spec, recs, fig, a):
                                  for d in recs)))   # to the tallest peak (Joaquin 2026-12-07 on empty y range above it); a spec ylim wins
         return fig, a, a
     a.set_yscale("log")
+    if spec.get("ylim"):   # a spec ylim wins, as on the |Delta| branch
+        a.set_ylim(*spec["ylim"])
     a.set_xlabel("$" + sym + "$")
     a.set_ylabel("events per bin")
     return fig, a, a
@@ -285,6 +287,8 @@ def truepred(ps, spec, recs):
         ax.set_ylabel(spec["ylabel"])
         pos = [v for m in models for v in (*m["pred"], *m["truth"]) if v > 0]
         ax.set_ylim(bottom=min(pos) / 2)   # true_pred_hist's 0.5 floor is for counts: it would hide bins of sum |V| < 0.5
+    if spec.get("ylim"):   # a spec ylim wins ([None, top] keeps the bottom set above)
+        ax.set_ylim(*spec["ylim"])
     return fig, ax, ax
 
 
