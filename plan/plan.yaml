@@ -93503,6 +93503,9 @@ entries:
       fine-tune pick trial 363 (batch 149, lr_scale 0.458) and scratch pick trial 497 (batch 174, lr 1.30e-3) at seeds 42-44,
       D_train 3162, 8500 steps, through the step-7 configs (runs ftedge_s10_*_bbx_zz, submit_step2.py --picks s7 --targets
       bbx_zz); read G=S/F of 3-seed gmeans in test median |ln| per region against the measured seed spread'
+    5: 'Step 11 (step 7''s outcome on e+e- -> t t~ one loop, G=0.062 loss): step 6''s decomposition (S, F, N@S, F@S, S@F,
+      SP) re-run at the step-7 picks (best over ftedge_s7_*_ee_ttbar_nlo and the scratch edge wave _002), seeds 42-44, D_train
+      3162, 8500 steps; design once the edge wave ends (the scratch pick may move), review, submit at site pick''s width'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -96605,6 +96608,11 @@ entries:
       if:
       - 'G above s: the edge is kept at the fine-tune search''s pick; report to Joaquin with the arms figure'
       - 'within s: the step-7 gain was seed noise; no edge kept nor lost at the picks'
+    5:
+      feeds: which part of the fine-tune path loses the edge at the picks of searches run under the settings in force (D631)
+      if:
+      - 'the path or the parent''s standardization beyond s: read with step 9''s input parts'
+      - 'the fine-tune''s HPs beyond s: the search''s pick is the cause'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
