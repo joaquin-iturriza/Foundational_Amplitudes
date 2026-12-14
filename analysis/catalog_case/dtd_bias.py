@@ -30,10 +30,28 @@ def split(d):
     return {"m": float(np.median(np.abs(d))), "level": float(np.median(d)), "shape": float(np.median(np.abs(d - np.median(d))))}
 
 
+def draw(path):
+    """figs/dtd_level_shape: per process, the shape med|Delta - med(Delta)| against the level |med(Delta)|, one panel per
+    pretraining, one colour per pool set (Daniel's 13 TeV pools, our catalog_v4 pools of the same processes)."""
+    from tools.plot import draw as pdraw
+    d = json.load(open(path))
+    X = r"$|\mathrm{med}\,\Delta|$, $\Delta=\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$"
+    r = [{"panel": i, "arm": "dc" if n.startswith("dc_") else "v4", "x": max(abs(v[c]["level"]), 1e-4), "y": v[c]["shape"]}
+         for i, c in enumerate(("v4_qn", "dan_qn")) for n, v in d.items() if c in v]   # |level| floored at 1e-4 for the log axis
+    pdraw({"kind": "diag", "out": f"{HERE}/figs/dtd_level_shape", "records": r, "diag_label": "$y=x$",
+           "arms": {"dc": {"label": "Daniel's pools", "color": "vermillion", "marker": "o"},
+                    "v4": {"label": "our pools", "color": "blue", "marker": "s", "open": True}},
+           "panels": [{"label": "our catalogue"}, {"label": "Daniel's catalogue"}], "xscale": "log", "yscale": "log",
+           "xlabel": X, "ylabel": r"$\mathrm{med}\,|\Delta-\mathrm{med}\,\Delta|$", "legend": "lower right"})
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reads", action="append", default=[], metavar="CELL=DIR")
+    ap.add_argument("--draw", help="data/dtd_bias.json: draw figs/dtd_level_shape")
     a = ap.parse_args()
+    if a.draw:
+        return draw(a.draw)
     dt = [e["name"] for e in yaml.safe_load(open(f"{ROOT}/recipes/catalog_v4_heldout_DT.yaml"))["processes"]]
     dtd = [e["name"] for e in yaml.safe_load(open(f"{ROOT}/recipes/catalog_v4_heldout_DTD.yaml"))["processes"]]
     assert len(dt) == len(dtd) == 125
