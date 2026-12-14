@@ -98390,7 +98390,9 @@ entries:
   - D722
   - D904
   - D686
-  next: null
+  next:
+    2: Write the agreed defaults into docs/results.tex from the nine figures already sent and Joaquin's decisions (D685, D686,
+      D687, D904, D426, D700), with % src and % claim lines; notes-editor; then plan done
   done_when: null
   notes_ref: null
   match: '*'
@@ -99170,6 +99172,12 @@ entries:
   step_waits_at:
     '5': '2026-12-13T17:01:28+00:00'
     '4': '2026-12-14T00:18:04+00:00'
+  step_why:
+    2:
+      feeds: 'Joaquin''s hp_defaults request: settle the default hyperparameters from every run we have'
+      if:
+      - 'passed: plan done'
+      - 'FIX: revise'
 - id: setup_guide
   title: repo setup guide and real config defaults for collaborators
   question: What does a run of each kind (from scratch, catalogue pretraining, fine-tune) use, and how are data generated
