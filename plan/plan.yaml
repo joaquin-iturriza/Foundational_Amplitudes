@@ -65156,9 +65156,8 @@ entries:
         = tf32   # TF32 matmuls (H100/A100; a no-op on V100)'
       at: '2026-12-14T02:42:57+00:00'
       by: aa84a203c9dfe0d22
-    - text: 'Measure: Delta = raw_pred/raw_truth - 1 per test event (collect_delta.py), m = median over test events of |ln(|M|^2_pred/|M|^2_true)|
-        (relm_delta.med); an evaluation stands for its cell only if its rebuilt validation MSE (val_loss_rebuilt x prepd_std^2)
-        is within TOL = 1.2x of the recorded one, else listed apart'
+    - text: 'Measure: m = median over test events of |ln(|M|^2_pred/|M|^2_true)| (relm_delta.med); an evaluation stands for
+        its cell only if its rebuilt MSE (META) is within TOL = 1.2x of the recorded MSE of log|M|^2, else listed apart'
       src: analysis/transfer/relm_delta.py:9-99
       cited: 'TOL = 1.2   def load(): d, meta = {}, {} for f in sorted(glob.glob(os.path.join(HERE, "delta_data", "*.npz"))):
         with np.load(f) as z: for k in z.files: if k == "_meta": meta.update(json.loads(z[k].tobytes().decode())) else: d[k]
@@ -65187,10 +65186,8 @@ entries:
         of one trial (rec: its recorded MSE of log|M|^2), None when it has no evaluation that reproduces it (listed in SKIPPED)."""
         if (sweep.removesuffix("_002"), hp) in APART: SKIPPED.append((f"{sweep} hp{hp}", "rerun record off the original beyond
         the seed band")) return None d = cell_delta((rec, sweep, hp), f"{sweep} hp{hp}") return None if d is None else float(np.median(abs_ln(d)))'
-      at: '2026-12-14T02:40:48+00:00'
+      at: '2026-12-14T02:43:06+00:00'
       by: aa84a203c9dfe0d22
-      checked_at: '2026-12-14T02:42:05+00:00'
-      wrong: val_loss_rebuilt x prepd_std^2 is computed in collect_delta.py, not relm_delta.py
     checked_by: a990c144dfdb10324
     checked_at: '2026-12-14T02:42:05+00:00'
 - id: preproc_settle
