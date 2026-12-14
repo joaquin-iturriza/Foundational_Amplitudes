@@ -105208,7 +105208,7 @@ entries:
   decisions:
   - D929
   next: null
-  done_when: null
+  done_when: test -s talks/students_dec2026/main.tex
   notes_ref: null
   match: zz_none_students_talk
   evidence:
@@ -105276,3 +105276,4 @@ entries:
       at: '2026-12-11T13:16:23+00:00'
       by: ad527649172a972ee
   kind: setup
+  checked_before: c5b70434e~1
