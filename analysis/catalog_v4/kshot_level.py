@@ -227,7 +227,8 @@ def paper(med=False):
         if med:
             h, l = ax.get_legend_handles_labels()
             ps.legend_free(ax, handles=h + [ax._ps_floor_handle], labels=l + [r"$\min_c\,\mathrm{med}\,|\log r-c|$"],
-                           handler_map={tuple: HandlerTuple(ndivide=None, pad=0)}, fontsize=ps.LEGEND_MIN_PT)
+                           handler_map={tuple: HandlerTuple(ndivide=None, pad=0)}, fontsize=ps.LEGEND_MIN_PT,
+                           labelspacing=0.5)   # the subscript c of min_c clear of the next line (D941 cold read)
             ps.make_room(ax)   # the frame final before its ticks (save's make_room then has nothing to do)
             # plain-number ticks d x 10^k inside the frame, from the one just under the lowest data point (no tick in the legend's band)
             # (cold read 2026-12-14: 0.4, 0.5, 0.7 called even in log; no tick near 0.06); past five, only d = 1, 2, 3, 5

@@ -285,6 +285,10 @@ def layout(fig, max_iter: int = 3) -> None:
                 yl, ab = ax.yaxis.label.get_window_extent(rend), ax.get_window_extent()
                 if ax.yaxis.label.get_text() and yl.y1 > ab.y1:
                     t, b = t + SPINE_PAD_IN, b + SPINE_PAD_IN
+                # the same on its own side: a rotated label's superscripts reach past its measured extent
+                # (D941 cold read: the ^2 of |M|^2_pred cut at the canvas's left edge in paper_target_med)
+                if ax.yaxis.label.get_text():
+                    l = l + SPINE_PAD_IN
             except Exception:
                 pass
             dec[ax] = (l, r, b, t)
@@ -1565,6 +1569,19 @@ def keep_sent(base: str, record: str | None = None) -> str | None:
     return dst
 
 
+def edge_ink(png: str, px: int = 1, level: float = 0.6) -> list:
+    """Sides of a saved PNG whose outermost `px` pixel rows or columns hold ink (any channel mean below `level` of
+    white): a glyph or mark cut by the canvas edge, which extent-based checks miss when glyphs reach past their
+    measured box (D941 cold read)."""
+    import matplotlib.image as mpimg
+    a = mpimg.imread(png)
+    g = a[..., :3].mean(axis=-1) if a.ndim == 3 else a
+    if g.max() > 1.0:
+        g = g / 255.0
+    sides = {"left": g[:, :px], "right": g[:, -px:], "top": g[:px, :], "bottom": g[-px:, :]}
+    return [k for k, v in sides.items() if (v < level).any()]
+
+
 def save(fig, base: str, repo: str | None = None) -> str:
     """Save `fig` as BOTH `<base>.png` and `<base>.pdf` (repo convention, no exceptions).
 
@@ -1618,6 +1635,8 @@ def save(fig, base: str, repo: str | None = None) -> str:
     keep_sent(base)
     fig.savefig(base + ".png")
     fig.savefig(base + ".pdf")
+    for side in edge_ink(base + ".png"):
+        print(f"  !! {os.path.basename(base)}: ink on the canvas's {side} edge: a label or mark is clipped there")
     with open(base + ".layout.json", "w") as f:
         json.dump(rec, f)
     write_legend_txt(base, legend_labels(fig), warns, [a.get_ylabel() for a in fig.axes], fig)

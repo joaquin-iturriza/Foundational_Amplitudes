@@ -150,10 +150,11 @@ def scatter_ax(ax, groups, xlab, ylab, name, legend="lower right", grow_top=Fals
           + ("" if not any(ps.covered(ax, g, lines=False) for g in legs) else " -- STILL COVERS POINTS"))
 
 
-SETS = (("$pp$, in pretraining,\nsampled from PDFs", ("PP4",)),
-        ("$e^+e^-$, in\npretraining", ("EE4",)),
-        ("held out, sampled\nby our mixture", ("held",)),
-        ("held out, sampled\nby MadEvent", ("HD4", "HD5")))
+# one-line names, so the scatter takes one legend in a corner (D941 cold read); the sampling is said in the caption
+SETS = (("$pp$, in pretraining", ("PP4",)),
+        ("$e^+e^-$, in pretraining", ("EE4",)),
+        ("held out, our mixture", ("held",)),
+        ("held out, MadEvent", ("HD4", "HD5")))
 
 
 def pidqn():
@@ -196,7 +197,7 @@ def examples(axes):
     col = {"muon": ps.C.blue, "adamw": ps.C.vermillion}
     lab = {"muon": "Muon optimizer", "adamw": "AdamW optimizer"}
     h = {k: json.load(open(os.path.join(m.READS, f"{run}_hists.json"))) for k, run in ml.RUNS.items()}
-    mu = m.read_of(ml.RUNS["muon"], "PP4")   # the draft's examples in either measure: the histograms do not depend on it
+    mu = m.read_of(ml.RUNS["muon"], "PP4", KEY)   # percentiles of the figure's own measure (D941 cold read)
     keys = sorted((p for p in mu if f"PP4:{p}" in h["muon"] and f"PP4:{p}" in h["adamw"]), key=lambda p: mu[p])
     pick = [keys[int(q * (len(keys) - 1))] for q in (0.1, 0.5, 0.9)]
     def rebin(e, c):

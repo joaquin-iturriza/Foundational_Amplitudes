@@ -273,3 +273,17 @@ def test_log_ratio_final_cold_read():
     lo, hi = np.log10(r.get_ylim())
     assert (np.log10(1.02) - lo) / (hi - lo) > 0.05
     assert ps.LONE_LABEL == "isolated bin"
+
+
+def test_ylabel_superscript_not_cut_at_left_edge(tmp_path):
+    """replays the D941 cold read: in the full-width paper_target_med the ^2 of |M|^2_pred in the two-line y label
+    was cut by the canvas's left edge (extent checks passed); the label side now gets the spine pad and save checks
+    the saved PNG's edges for ink (ps.edge_ink)"""
+    fig, axs = ps.figure(ncols=2, width="full")
+    for ax in axs:
+        ax.scatter([0.07, 15], [0.07, 15]); ax.set_xscale("log"); ax.set_yscale("log")
+    axs[0].set_ylabel(r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$,"
+                      + "\n" + r"trained on $\log A^*$, dimensionless")
+    base = str(tmp_path / "lab2")
+    ps.save(fig, base)
+    assert ps.edge_ink(base + ".png") == []
