@@ -64149,13 +64149,6 @@ entries:
   next:
     2: Main session sends the three b bbar redraws (rung_focus_relm, rung_focus_paper_relm, finale_synth_paper_relm) beside
       their 2026-11-30 versions after the cold read, then plan done transfer_relmeasure --writeup aae8c2e71
-    3: 'The 88 fixed-run cells (<cell>_lad in scratch_sweeps.json: 47 ''ladder steps 1-9 + every star arm'', 41 ''synthetic
-      amplitudes''; finale_synth.cell reads them first) were never evaluated in the relative measure (no relmeasure_lists
-      entry; their relm lines read ''no evaluation'', hp-1), so the paper figure and the finale figure leave them undrawn.
-      Found 2026-12-14: lxplus runs/ holds 11 _lad dirs, 7 with models/model_run0_best.pt.gz; CC and Jean Zay runs/ none;
-      Jean Zay STORE/runs_archive holds tp3_finfte_<probe>.tar (10 tars, contents not listed), no synfte tar. Next: list where
-      each _lad checkpoint is (tar -t on Jean Zay as a CPU job, CC/lxplus archives), design the eval-only re-read (as the
-      passed 2026-11-30 designs), review, submit at site pick''s width, collect, redraw rung_focus_paper_relm and finale_synth_paper_relm'
     4: Retrain the 37 synthetic-amplitudes fixed runs whose checkpoints are gone (scratchpad trm7/lad_gone.txt, synfte lines)
       from their own configs, evaluate in the relative measure, redraw rung_focus_paper_relm and finale_synth_paper_relm with
       them; only on Joaquin's yes
@@ -64962,7 +64955,6 @@ entries:
     start: '2026-12-14T02:05:29+00:00'
     at: '2026-12-14T02:05:29+00:00'
   step_waits:
-    '3': detach trm7_redraw3
     '2': detach trm7_redraw3
   handoff:
     state: '2026-12-14 04:05. Step 4 done: the 49 Jean Zay one-loop e+e- -> b bbar trials evaluated (FA-jeanzay-81301929,
@@ -65256,12 +65248,6 @@ entries:
       if:
       - 'cold read passes: send, then plan done'
       - 'cold read faults: back to a worker for redraw'
-    3:
-      feeds: 'D627/D655: every cell of the paper and finale figures in the relative measure'
-      if:
-      - 'checkpoints found: restore, evaluate with eval_delta.py, redraw'
-      - 'checkpoints gone: the cells stay undrawn, named in the captions as finished runs whose checkpoint was deleted, and
-        Joaquin told which cells cannot be redrawn'
     4:
       feeds: 'Joaquin 2026-11-28: all plots in a relative measure; D655''s reach'
       if:
