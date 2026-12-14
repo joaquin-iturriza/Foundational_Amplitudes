@@ -88245,6 +88245,16 @@ entries:
       separate them. Bad = processes whose catalog_v4 coupling order (QED<=b, EW diagrams and interference) differs from MadGraph''s
       minimal-QED default (ud->ud, uu->guu, ud->udZ); good multi-parton = orders coincide (gg->gg, us->dc, ud~->cs~, Higgs).
       Not read: whether Daniel''s run card''s cuts (pT>10, |eta|<5, no Delta R cut, D117) put jet pairs below our Delta R>0.4.'
+  - at: '2026-12-14T01:26:39+00:00'
+    text: '2026-12-14 (owner a44f6f63d68a94de3): CORRECTION to the step-4 finding of 2026-12-14T00:26 and its hand-off: the
+      ''37 processes with m>0.3'' (median m 1.69, level 1.64, shape 0.93) rest on a hand-set cut with no source; the largest
+      gap in log10 m (Daniel''s pools, model trained on our catalogue) lies between m 0.090 and 0.173 and gives 48, not 37.
+      The computed reading (analysis/catalog_case/dtd_bias.py caption() @07e0dc63c, data/dtd_bias.json, figs/dtd_level_shape.caption.txt
+      @66b8f5f1f), model trained on our catalogue, 125 processes: Daniel''s pools |level| median 0.031 (90% quantile 1.84),
+      shape median 0.0241 (90% quantile 1.15), 82 of 125 with level above shape; our pools |level| 0.00599 (0.0344), shape
+      0.0123 (0.0397), 34 of 125. Model trained on Daniel''s catalogue: Daniel''s pools level 0.0049 (0.031), shape 0.00874
+      (0.293); our pools level 0.323 (2.1), shape 0.522 (1.41). No ''bad set'' count is used from here on; step 4 groups by
+      the pools'' order stamp.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
