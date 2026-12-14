@@ -108932,6 +108932,19 @@ entries:
       model. Removal: delete_debris.py link_listed class (546fef361, test_delete_debris.py::test_link_listed_removes_only_the_stage_link),
       list analysis/fg_preproc/debris/jz_stage_links.txt, CPU job FA-jeanzay-79f889db (manifest $SCRATCH/zz_cc_disk/deleted_fg_stage_links.tsv).
       Also MMAP_VERSION 4 (516bbf8e0) for 6a06a45d1, per repo-reviewer aca4ac06335a3d133 (PASS).'
+  - at: '2026-12-14T20:49:52+00:00'
+    text: '2026-12-14 21:50: (1) E27895: fgft_floors'' 6 Jean Zay danqn trials failed at experiment.py parent_ckpt_exists
+      (pre-check without 26fb7c562''s fallback, after FA-jeanzay-79f889db removed the hand-made link: manifest link_listed
+      1 entry, runs/catcase_dan_qn_large_s42/sigma_stage/models); fixed 88a7c5cff (base_experiment.ckpt_path shared by _torch_load
+      and parent_ckpt_exists, tested); floors relaunched with --retry-failed ''.'' as detach fgft_floors2. (2) fgft_main14
+      on CC (detach, started 21:35): 24 trials of the epem_hvmvmxz and uux_addxgz searches (all 8 searches, 3 each) failed
+      at data.require_audit: CC''s train pools v4_epem_hvmvmxz_217-6000GeV_train_smix and v4_uux_addxgz_132-6000GeV_train_smix
+      ''changed since its audit'' (FA-ccin2p3-0216fb3b log); who changed them is not checked (the re-audit job lists their
+      mtimes). Driver stopped (pid 3405382 killed); re-audit FA-ccin2p3-f0bf0837 on CC; NEXT (step 6): when it passes, relaunch
+      the same 14-config drive.py command (--sites ccin2p3 until the Jean Zay audit FA-jeanzay-0f705540 passes, then --allow-jeanzay)
+      with --retry-failed ''.'' and --retry-lost (gg_zh_loop / uux_ddxz trials were in flight when the driver stopped; state
+      in sweeps_local/fgft_*). Watch: fgft_R_v4_gg_zh_loop trial 0 returned val_loss -0.754 3 min after submission, short
+      for 8500 steps at 0.136 s/step (19 min): not checked.'
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
