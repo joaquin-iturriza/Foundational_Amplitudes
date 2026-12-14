@@ -87057,9 +87057,10 @@ entries:
     - FA-ccin2p3-82ad7785
     - FA-ccin2p3-ba14d732
     - FA-ccin2p3-d94755c3
-    commit: 1001a9e36
+    commit: 724fd0d56
     paths:
     - analysis/catalog_case/catcase_dist.py
+    - analysis/catalog_case/catcase_facts.py
     - analysis/catalog_case/cpucheck_dan_nob10.yaml
     - analysis/catalog_case/dan_on_v4.py
     - analysis/catalog_case/data/dan_on_v4.json
@@ -87079,6 +87080,7 @@ entries:
     - analysis/catalog_case/interp_read.py
     - analysis/catalog_case/lr_search_read.py
     - analysis/catalog_case/seed_chunks/catcase_large_smoke.txt
+    - docs/results.tex
     - recipes/catalog_daniel_v4_train.yaml
     - recipes/gen_catalog_daniel.py
     - scripts/job_cc_move.sh
