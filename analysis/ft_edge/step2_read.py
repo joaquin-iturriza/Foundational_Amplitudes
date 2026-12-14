@@ -250,7 +250,7 @@ NAME = {"FatS": ("fine-tuned at scratch's settings", "green", "D"), "S": ("from 
         "Sown": ("from scratch, the search's own run", "blue", "+")}
 if SET in ("s6", "s10", "s11"):   # names by what differs between the arms (cold read 2026-12-14); the step-3 trial each seed-42 run
     # starts from differs from it in its training events (prefix rows, not seed-drawn) and, for F, the standardization
-    NAME |= {"NatS": ("random init, parent's standardization", "purple", "v"),
+    NAME |= {"NatS": ("random init, fine-tune path", "purple", "v"),
              "Fown": ("fine-tuned, own standardization,\nother training events", "vermillion", "x"),
              "Sown": ("from scratch, other training events", "blue", "+")}
 NAME["SP"] = ("from scratch, parent's standardization", "orange", "P")
@@ -263,9 +263,19 @@ NAME9 = dict(NAME) | {"SP+tok": ("from scratch, parent's standardization\n+ pare
                       "SP+mass": ("from scratch, parent's standardization\n+ parent's mass statistics", "sky", "^"),
                       "SP+osh": ("from scratch, parent's standardization\n+ parent's off-shellness statistics", "grey", "v"),
                       "SP+all": ("from scratch, parent's standardization\n+ all four parent inputs", "vermillion", "o"),
-                      "NatS": ("fine-tune of a random init", "purple", "X")}
+                      "NatS": ("random init, fine-tune path", "purple", "X")}
 ORDER9 = ("SP", "SP+tok", "SP+mom", "SP+mass", "SP+osh", "SP+all", "NatS")
 ORDER = ("S", "SP", "FatS", "NatS", "SatF", "F")   # one fixed order in every figure and legend (cold read 2026-12-14)
+# Joaquin 2026-12-14 ('the plots are unreadable'): at most 4 arms per panel, so one figure per comparison of the
+# design's pairs, the search trials (seed-42 reproducibility) only beside S and F; a group whose arms are not all
+# there is drawn with those present (step 10 has S and F only), a group repeating an earlier one's arms is skipped
+GROUPS = (("edge", ("S", "F"), True),                      # G = S/F, seed 42 beside its search trial
+          ("path", ("S", "SP", "NatS"), False),            # SP/S the standardization, NatS/SP the rest of the path
+          ("weights", ("S", "NatS", "FatS"), False),       # FatS/NatS the parent's weights, FatS/S both
+          ("hps", ("S", "SatF", "FatS", "F"), False))      # F/FatS, SatF/S, F/SatF: the fine-tune's chosen HPs
+GROUPS9 = (("s9parts", ("SP", "SP+tok", "SP+mom", "SP+mass"), False),   # one input part each against SP
+           ("s9osh", ("SP", "SP+osh", "SP+all"), False),                  # the last part, then all four
+           ("s9rest", ("SP", "SP+all", "NatS"), False))                   # what is left of the path
 BLOWN = ("blew up: no model", "black")
 BLOWN_MK, BLOWN_MS = "X", 9   # one marker for a lost seed in every figure, unlike any arm's
 
@@ -289,7 +299,7 @@ def blown_runs(target, res):
 PANELS = (("all", "all test events"), ("top10_M2", None), ("singular10_ymin", None), ("bottom50_M2", None))
 
 
-def fig_arms(target, ps, res, order=ORDER, names=None, tag=None):
+def fig_arms(target, ps, res, order=ORDER, names=None, tag=None, own=True):
     """test median |ln| per run, one marker per seed, per arm (ordered by 3-seed geometric mean), four event sets"""
     a = res[target]["arms"]
     order = [k for k in order if k in a["arm"]]
@@ -310,8 +320,8 @@ def fig_arms(target, ps, res, order=ORDER, names=None, tag=None):
     for name, regs in ((f"ft_edge_{tag}_arms_{target}_row1", PANELS[:2]), (f"ft_edge_{tag}_arms_{target}_row2", PANELS[2:]),
                        (f"ft_edge_{tag}_arms_{target}", PANELS)):
         fig, axs = ps.figure(2, len(regs) // 2)
-        fig_arms_panels(fig, np.atleast_2d(axs), regs, order, a, stage, ps, target, name, blown_runs(target, res),
-                        names or NAME)
+        fig_arms_panels(fig, np.atleast_2d(axs), regs, order, a, stage if own else {}, ps, target, name,
+                        blown_runs(target, res), names or NAME)
 
 
 def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=(), names=NAME):
@@ -377,13 +387,16 @@ def fig_traj(target, ps, res=None, order=ORDER, names=NAME, tag=None):
     kw = 8500 * warm_frac(target)
     blown = {r["run_dir"] for r in RUNS if res and r.get("rid") in res.get("blown", {})}
     kwl = {}
+    parented = [a for a in order if not a.startswith("S")]   # S, SP, SP+*, SatF have no parent
     for ax, (key, f, yl) in zip(axs.flat, TPAN):
+        if key == "cka" and not parented:   # a scratch-only figure: each run against its own step 0 (trajectory.py)
+            yl = yl.replace(r"h_b^{\rm parent}", "h_b^{(0)}")
         kwl[key] = ax.axvline(kw, color="0.5", ls=":", label=r"$k_{\rm warm}$")
         first_b = True
         for arm in order:
             # CKA against one reference, the parent: the arms that have one (the scratch arms have none)
             lab, col, mk = names[arm]
-            if key == "cka" and arm.startswith("S"):   # S, SP, SP+*, SatF   # no parent: not drawn (the caption says so)
+            if key == "cka" and parented and arm.startswith("S"):   # S, SP, SP+*, SatF   # no parent: not drawn (the caption says so)
                 continue
             first = True
             for r in RUNS:
@@ -423,10 +436,12 @@ def fig_traj(target, ps, res=None, order=ORDER, names=NAME, tag=None):
     # panel's lower left (under CKA 0.5 before the warmup); the scratch arms, which have no parent, k_warm and the
     # blow-ups (drawn in every panel) in the distance panel's upper left (its curves rise from 1e-3)
     rank = [r"$k_{\rm warm}$"] + [names[a][0] for a in order] + ["blew up: last checkpoint"]
-    cka_arms = [names[a][0] for a in ("FatS", "NatS", "F")]
+    cka_arms = [names[a][0] for a in parented]
     for ax, loc, keep in ((axs[1][0], "lower left", lambda lab: lab in cka_arms),
                           (axs[1][1], "upper left", lambda lab: lab not in cka_arms)):
         hl = sorted((x for x in zip(*ax.get_legend_handles_labels()) if keep(x[1])), key=lambda x: rank.index(x[1]))
+        if not hl:   # a scratch-only figure: every arm is named in the distance panel
+            continue
         leg = ps.legend(ax, loc, fontsize=ps.LEGEND_MIN_PT, handles=[x[0] for x in hl], labels=[x[1] for x in hl])
         # k_warm starts above a legend it would cross (axes fraction: make_room's later range change keeps it there)
         fig.canvas.draw()
@@ -442,11 +457,18 @@ def fig_traj(target, ps, res=None, order=ORDER, names=NAME, tag=None):
 
 
 def figs(tg, ps, res):
-    fig_arms(tg, ps, res)
-    fig_traj(tg, ps, res)
-    if any(k.startswith("SP+") for k in res[tg]["arms"]["arm"]):   # step 9's arms in their own pair of figures
-        fig_arms(tg, ps, res, ORDER9, NAME9, "s9")
-        fig_traj(tg, ps, res, ORDER9, NAME9, "s9")
+    have = set(res[tg]["arms"]["arm"])
+    s9 = any(k.startswith("SP+") for k in have)   # step 9's arms in their own figures
+    seen = []
+    for (grp, arms_, own), (order, names) in [(x, (ORDER, NAME)) for x in GROUPS] + \
+            [(x, (ORDER9, NAME9)) for x in (GROUPS9 if s9 else ())]:
+        o = tuple(k for k in order if k in arms_ and k in have)
+        if len(o) < 2 or set(o) in seen:
+            continue
+        seen.append(set(o))
+        tag = f"{SET}_{grp}" if not grp.startswith("s9") else grp
+        fig_arms(tg, ps, res, o, names, tag, own)
+        fig_traj(tg, ps, res, o, names, tag)
 
 
 if __name__ == "__main__":
