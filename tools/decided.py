@@ -85,10 +85,10 @@ PROPOSAL = re.compile(r"\b(use|using|switch\w*|chang\w*|set|make|run|fine-?tun\w
 
 
 def _proposes(r, w, text):
-    """A "not" row (never own stats) matches only where the ask proposes the forbidden value: a proposal verb in the
-    clause before the phrase; "parents standardized each process with its own statistics" only describes."""
+    """A row matches only where the ask proposes to choose the setting: a proposal verb in the clause before the phrase;
+    "parents standardized each process with its own statistics" or an ablation naming use_diagrams only describes."""
     for m in re.finditer(r"(?<![\w-])%s(?![\w])" % re.escape(w), text, re.I):
-        if "not" not in r or r["key"].split(".")[-1] == w or PROPOSAL.search(re.split(r"[.;?:!]", text[:m.start()])[-1]):
+        if PROPOSAL.search(re.split(r"[.;?:!](?=\s)", text[:m.start()])[-1]):
             return True
     return False
 

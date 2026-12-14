@@ -494,7 +494,8 @@ def overlap(ask, text):
 def repeat_ask(old, new):
     """New repeats the answered old ask: either one's words 60% inside the other (agent_redesign step 42: a one-way
     rule for asks of unequal length let a re-ask padded with context through, so the both-ways rule stays)."""
-    return overlap(old, new) or overlap(new, old)
+    # at least 4 shared words: a short old ask (5 words, 3 of them "pools", "scope", "estimate") is no repeat of a long new one
+    return (overlap(old, new) or overlap(new, old)) and len(words(old) & words(new)) >= 4
 
 
 ASK_STOP = {"the", "and", "for", "that", "this", "with", "from", "are", "was", "has", "have", "not", "but", "you",
