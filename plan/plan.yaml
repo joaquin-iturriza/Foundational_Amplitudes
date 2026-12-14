@@ -102848,8 +102848,6 @@ entries:
       soft x0 0.7, forward) on the catalog''s one-loop pools where U is non-zero, against plain V/B at the catalog''s HPs,
       read on med|ln(V_pred/V_true)| per process and region; designed once Joaquin says the catalog goes ahead on V/B - U
       in place of D828''s (V/B)/K'
-    14: 'Memmap V/B parity (repo-reviewer''s merge condition on 7222698e9): read FA-ccin2p3-800fed8e (analysis/loop_r/chunks_check/m10_parity.sh
-      @ec537c308)'
     15: 'Rebuild the memmap V/B path in a worktree with the exact val/test truth made bitwise the in-memory one (compare data_mmap''s
       exact = a/(1/K) + O against experiment''s all_amp_exact for V/B, V/(BK), V/B - U on the parity recipe, locally where
       pools allow, then the CC parity job m10_parity.sh); repo-reviewer, merge, parity; step 10''s catalogue pair (memmap
@@ -106356,12 +106354,6 @@ entries:
       if:
       - 'V/B - U better on the catalog: adopt it as the one-loop target where U is non-zero'
       - 'not better: report per-process figures, keep V/B'
-    14:
-      feeds: whether step 10's catalogue pair may train on the memmap V/B path
-      if:
-      - 'three PARITY_OK lines: the memmap V/B path stands; remove worktrees/loopr_mmap_vb with scripts/remove_worktree.sh'
-      - 'a PARITY_FAIL: fix the memmap V/B path where it differs, or revert the data_mmap part of 7222698e9; rerun the parity
-        before any memmap V/B run'
     15:
       feeds: whether step 10's catalogue pair can train its one-loop pools on V/B and V/B - U
       if:
@@ -106373,7 +106365,6 @@ entries:
       FA-jeanzay-1ab80a2f FA-jeanzay-c50139da FA-jeanzay-2dce95c8 FA-jeanzay-d47bf4c9 FA-jeanzay-b94a5956 FA-jeanzay-0f2bca83
       FA-jeanzay-dbbec4e4 FA-jeanzay-376b95a8 FA-jeanzay-b31c236c FA-jeanzay-541ef60c FA-jeanzay-0269e4ff FA-jeanzay-d8b07c19
     '10': FA-ccin2p3-281f39bb FA-ccin2p3-ac7a68e0 FA-ccin2p3-32e51415 FA-ccin2p3-fcfc019b
-    '14': FA-ccin2p3-c3e12035
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
