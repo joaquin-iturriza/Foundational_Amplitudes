@@ -99697,12 +99697,10 @@ entries:
   notes_ref: null
   match: kit_twoloop_*
   owner:
-    agent: a0ea61ed7de606395
-    state: stopped
-    since: '2026-12-14T02:06:04+00:00'
-    state_at: '2026-12-14T02:06:20.366000+00:00'
-    context: 30601
-    context_at: '2026-12-14T02:22:05+00:00'
+    agent: ad15a0af880c4a4ec
+    state: working
+    since: '2026-12-14T09:54:49+00:00'
+    state_at: '2026-12-14T09:54:49+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
   waiting_since: '2026-12-11T13:16:49+00:00'
   blocks: step 34 of kit_twoloop_data
