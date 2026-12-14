@@ -58,3 +58,42 @@ def test_git_verify_recorded_misfires():
     for x in _misfires("git_verify"):
         interp = "python3 -c" in x["command"]
         assert _git_guard(x["command"]) == (2 if interp else 0), (x["ts"], x["command"][:200])
+
+
+# --- review_guard: one reviewer per backlog (66d87f2be; holder check dc3b8b1c6 after the 2026-11-24 double begin) ----
+
+def _review_guard(st, tr):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("review_guard", os.path.join(HOOKS, "review_guard.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    m.STATE, m.LOG = st, os.path.join(st, "lock_calls.log")
+    m.TRANSCRIPTS = tr                   # read only by a transcript-quiet rule (bee5ee9cb, not kept)
+    os.environ["REVIEW_TRANSCRIPTS"] = tr
+    return m
+
+
+def test_review_lock_fix_verdict_holder_keeps_lock():
+    """The harm: a fresh reviewer begins a backlog whose reviewer returned 'fix first' and waits, stopped, for the
+    fixes (so it is continued, not replaced). Recorded: 12 of the 32 refusals of 2026-11-26..12-14 came while such a
+    holder had been quiet 69-156 min (tests/fixtures/check_misfires/review_lock.json); a 30-min transcript-quiet
+    release (bee5ee9cb) lets every one of them through, so the lock keeps its 180-min expiry."""
+    import tempfile, time
+    call = lambda m, a, v: m.bash({"agent_type": "repo-reviewer", "agent_id": a, "tool_input": {
+        "command": "bash .claude/hooks/review_backlog.sh %s repo-reviewer" % v}})
+    with tempfile.TemporaryDirectory() as st, tempfile.TemporaryDirectory() as tr:
+        m = _review_guard(st, tr)
+        assert call(m, "af6866df8", "begin") == 0
+        lock = os.path.join(st, "repo-reviewer.lock")
+        open(lock, "w").close()
+        t = os.path.join(tr, "proj", "sess", "subagents", "agent-af6866df8.jsonl")
+        os.makedirs(os.path.dirname(t))
+        open(t, "w").close()
+        assert call(m, "a3bd19408", "begin") == 2                 # 2026-11-24's double begin, same second
+        for quiet in [x["holder_quiet_min"] for x in _misfires("review_lock") if x["verdict"] == "fix"
+                      and x["holder_quiet_min"] >= 30]:
+            q = time.time() - quiet * 60
+            os.utime(lock, (q, q)); os.utime(t, (q, q))
+            assert call(m, "a3bd19408", "begin") == 2, quiet      # 2026-12-04T20:05..20:21: holder 107-124 min quiet
+        open(os.path.join(st, "repo-reviewer.agent"), "w").write("af6866df8\n")
+        assert m.agent({"tool_name": "Agent", "tool_input": {"subagent_type": "repo-reviewer"}}) == 2
