@@ -25,7 +25,9 @@ ARMS = ("S", "F", "NatS", "FatS", "SatF")
 # the design's control field: each pair isolates one change (A against B)
 PAIRS = (("NatS", "S", "the fine-tune path"), ("FatS", "NatS", "the parent's weights"),
          ("F", "FatS", "the fine-tune's HPs given the parent"), ("SatF", "S", "the fine-tune's HPs given scratch's init"),
-         ("F", "SatF", "the init and path at F's HPs"), ("FatS", "S", "path and weights together at S's HPs"))
+         ("F", "SatF", "the init and path at F's HPs"), ("FatS", "S", "path and weights together at S's HPs"),
+         # step 8: the path's target standardization alone, then the rest of the path
+         ("SP", "S", "the parent's target standardization alone"), ("NatS", "SP", "the rest of the fine-tune path"))
 import cells  # noqa: E402
 SET = "s6" if R.STEP == "6" else "s2"   # FTEDGE_STEP=6: step 6's read (same design rules, its own files)
 RUNS = cells.latest(f"step{R.STEP}_runs.json", dedup=SET == "s6")
@@ -206,7 +208,8 @@ if SET == "s6":   # names by what differs between the arms (cold read 2026-12-14
     NAME |= {"NatS": ("random init, parent's standardization", "purple", "v"),
              "Fown": ("fine-tuned, own standardization,\nother training events", "vermillion", "x"),
              "Sown": ("from scratch, other training events", "blue", "+")}
-ORDER = ("S", "FatS", "NatS", "SatF", "F")   # one fixed order in every figure and legend (cold read 2026-12-14)
+NAME["SP"] = ("from scratch, parent's standardization", "orange", "P")
+ORDER = ("S", "SP", "FatS", "NatS", "SatF", "F")   # one fixed order in every figure and legend (cold read 2026-12-14)
 BLOWN = ("blew up: no model", "black")
 
 
