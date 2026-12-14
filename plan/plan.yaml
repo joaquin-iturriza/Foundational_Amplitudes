@@ -107640,7 +107640,7 @@ entries:
     '2': 2026-12-15 unless the main session briefs a fresh owner first (hand-off written 2026-12-14, previous owner closed
       near the context limit)
     '4': ac42e68c5ff25e0a8
-    '6': FA-ccin2p3-f0bf0837
+    '6': detach fgft_full_main14
     '7': ac42e68c5ff25e0a8
     '5': detach fgft_floors2
   step_waits_at:
@@ -107648,7 +107648,7 @@ entries:
     '2': '2026-12-14T10:59:30+00:00'
     '4': '2026-12-14T21:16:23+00:00'
     '3': '2026-12-14T18:33:35+00:00'
-    '6': '2026-12-14T20:49:45+00:00'
+    '6': '2026-12-14T21:16:45+00:00'
     '7': '2026-12-14T21:16:16+00:00'
     '5': '2026-12-14T20:48:31+00:00'
   handoff:
