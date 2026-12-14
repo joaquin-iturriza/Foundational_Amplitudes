@@ -104203,7 +104203,17 @@ entries:
     searched: 'CLAUDE.md: a new .tex needs his approval through md_allowlist; site decisions searched for Suprio note: none'
     prior: no decision (searched site decisions for 'Suprio' and 'allowlist'); no earlier result
     blocks: nothing
-    blocks_steps: &id011 []
+    blocks_steps: []
+  - ask: 'Permission classifier refusal: only you can add the md_allowlist line for the note to Suprio (step 3). Type: ! echo
+      ''backups/suprio_requests/2026-12-09_fg_our_changes.tex   # Joaquin 2026-12-09: "can you write something explaining
+      the modifications we did on our side?"'' >> ~/work/FA/.claude/md_allowlist.txt'
+    at: '2026-12-14T10:23:01+00:00'
+    searched: 'CLAUDE.md: a new .tex needs his approval through md_allowlist; site decisions searched for ''Suprio'' and ''allowlist'':
+      none'
+    prior: no decision (searched site decisions for 'Suprio' and 'allowlist'); no earlier result
+    blocks: step 3, the note to Suprio
+    blocks_steps: &id011
+    - 3
   brief_quotes:
   - text: Could you look into this preprocessing, and look into why that might be the case? My supervisor said it could be
       because now we are basically training only on the interference terms? Or something like that? So some processes may
@@ -105015,12 +105025,14 @@ entries:
       -0.097, 7/1; external gluons 29: 0.275 vs 0.384, -0.145, 14/8. Extension: loop-induced trained 16 0.013 vs 0.021 -0.027
       3/3; held-out gg->ZH 2 9.45 vs 3.05 +0.507 0/2; Z'' 6 0.266 vs 0.333 -0.312 4/0; 2HDM 6 0.008 vs 0.012 -0.094 2/0. Cold
       reads of both: READABLE.'
-  ask: 'Permission classifier refusal: only you can add the md_allowlist line for the note to Suprio. Type: ! echo ''backups/suprio_requests/2026-12-09_fg_our_changes.tex   #
-    Joaquin 2026-12-09: "can you write something explaining the modifications we did on our side?"'' >> ~/work/FA/.claude/md_allowlist.txt'
-  waiting_since: '2026-12-14T10:22:09+00:00'
-  searched: 'CLAUDE.md: a new .tex needs his approval through md_allowlist; site decisions searched for Suprio note: none'
+  ask: 'Permission classifier refusal: only you can add the md_allowlist line for the note to Suprio (step 3). Type: ! echo
+    ''backups/suprio_requests/2026-12-09_fg_our_changes.tex   # Joaquin 2026-12-09: "can you write something explaining the
+    modifications we did on our side?"'' >> ~/work/FA/.claude/md_allowlist.txt'
+  waiting_since: '2026-12-14T10:23:01+00:00'
+  searched: 'CLAUDE.md: a new .tex needs his approval through md_allowlist; site decisions searched for ''Suprio'' and ''allowlist'':
+    none'
   ask_prior: no decision (searched site decisions for 'Suprio' and 'allowlist'); no earlier result
-  blocks: nothing
+  blocks: step 3, the note to Suprio
   blocks_steps: *id011
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
