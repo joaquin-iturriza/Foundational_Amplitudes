@@ -812,8 +812,9 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
         if zero:   # a band under the lowest ratio, one marker row per arm empty somewhere (fourth cold read 2026-12-14:
             # rows inside the data range read as ratio values); its share of the panel from the panel's height
             k = int(sum((x == 0).any() for x in rats))
-            h_pt = ax.get_position().height * ax.figure.get_figheight() * 72 * (RATIO_TALL_H if tall else 0.25)
-            F = min(0.45, (4 + 4.5 * k) / max(h_pt, 1.0))
+            h_pt = (ax.get_position().height * ax.figure.get_figheight() * 72 * getattr(ax, "_ps_h_mult", 1.0)
+                    * (RATIO_TALL_H if tall else 0.25))
+            F = min(0.3, (3 + 3.2 * k) / max(h_pt, 1.0))
             L, H = np.log10(ratio[0]), np.log10(ratio[1] * pad)
             lo_f = min(lo_f, 10.0 ** ((L - F * H) / (1 - F)))
         r.set_ylim(lo_f, ratio[1] * pad)
@@ -825,9 +826,9 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
             for j, (m, rat) in enumerate(hit):
                 e = np.asarray(m["edges"], float)
                 z = np.flatnonzero(rat == 0)
-                r.plot((e[z] + e[z + 1]) / 2, np.full(z.size, lo_f), ls="None", marker="v", ms=4, clip_on=False,
+                r.plot((e[z] + e[z + 1]) / 2, np.full(z.size, lo_f), ls="None", marker="v", ms=3, clip_on=False,
                        zorder=6, color=m.get("style", {}).get("color", "k"),
-                       transform=offset_copy(r.transData, fig=r.figure, y=2 + 4.5 * j, units="points"))
+                       transform=offset_copy(r.transData, fig=r.figure, y=1.5 + 3.2 * j, units="points"))
             ax.plot([], [], ls="None", marker="v", ms=4, color=C.grey, label=NO_PRED_LABEL)   # marked in that arm's colour
     elif auto:
         # asinh axis centred on 1: linear within the bulk's width w, logarithmic beyond, so one large bin keeps its
