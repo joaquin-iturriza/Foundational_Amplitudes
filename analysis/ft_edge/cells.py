@@ -184,8 +184,15 @@ def s2rsrch():
     yield from search_trials("s2rsrch", "ee_ttbar_nlo", [f"ftedge_s2r_{i}_ee_ttbar_nlo" for i in ("ft", "scr")])
 
 
+def s7():
+    """step 7: every observed trial of the four searches under the settings in force (parent_shared, D685/D711/D738
+    fixed, batch and lr searched); Jean Zay's trial dirs are copied to CC (site copy) so one CC job reads them all"""
+    for tg in ("bbx_zz", "ee_ttbar_nlo"):
+        yield from search_trials("s7", tg, [f"ftedge_s7_{i}_{tg}" for i in ("ft", "scr")])
+
+
 if __name__ == "__main__":
-    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch())
+    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7())
     json.dump(rows, open(os.path.join(HERE, "data", "cells.json"), "w"), indent=0)
     from collections import Counter
     print(len(rows), Counter((r["set"], r["site"]) for r in rows))
