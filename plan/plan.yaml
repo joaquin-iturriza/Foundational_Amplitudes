@@ -96055,7 +96055,7 @@ entries:
     written: '2026-12-14T16:19:27+00:00'
   step_waits:
     '3': detach ftedge_s9s10_submit
-    '1': detach ftedge_s7d
+    '1': FA-ccin2p3-3c9266af FA-ccin2p3-9471e70d (trial 6 of the t t~ step-7 searches, under detach ftedge_s7d)
     '4': detach ftedge_s9s10_submit
   targets:
   - batch: step2_smoke
@@ -96288,7 +96288,7 @@ entries:
     '2': '2026-12-14T15:04:10+00:00'
     '3': '2026-12-14T16:44:43+00:00'
     '4': '2026-12-14T16:44:51+00:00'
-    '1': '2026-12-14T16:44:35+00:00'
+    '1': '2026-12-14T16:45:12+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
       do across the training, really really look into anything and everything you can think of that can explain what's happening,
