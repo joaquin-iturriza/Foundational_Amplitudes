@@ -95243,7 +95243,8 @@ entries:
   step_waits:
     '2': '2026-12-14: site pick for the 18 fine-tune resubmissions (design passed) returns, then submit and wait on their
       run ids'
-    '3': ae111753fa29f1b16
+    '3': '2026-12-14: site pick for the 18 fine-tune resubmissions (design passed) returns, then submit and wait on their
+      run ids'
     '4': ae111753fa29f1b16
   targets:
   - batch: step2_smoke
@@ -95362,7 +95363,7 @@ entries:
       @447bb3019). The 5 ftedge_s3_* families were copied back to CC (site copy, 0.3 GB).'
   step_waits_at:
     '2': '2026-12-14T12:27:23+00:00'
-    '3': '2026-12-14T12:18:17+00:00'
+    '3': '2026-12-14T12:27:29+00:00'
     '4': '2026-12-14T12:18:28+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
