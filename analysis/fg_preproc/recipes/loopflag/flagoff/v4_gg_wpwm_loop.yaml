@@ -1,0 +1,13 @@
+processes:
+- name: v4_gg_wpwm_loop
+  sqrts:
+  - 161
+  - 6000
+  n_train: 50000
+  n_val: 5000
+  n_test: 5000
+  amp_orders:
+  - 0
+  - 0
+  - 2
+  - 2

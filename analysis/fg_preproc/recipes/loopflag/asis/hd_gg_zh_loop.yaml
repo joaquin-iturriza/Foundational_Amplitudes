@@ -1,0 +1,8 @@
+processes:
+- name: hd_gg_zh_loop
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 0
+  n_val: 0
+  n_test: 2000
