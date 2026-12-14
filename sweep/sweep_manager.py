@@ -184,8 +184,9 @@ def _prebuild_info(sweep_dir):
     return (script, spec, seed) if spec else None
 
 
-def _spec_fully_cached(spec, seed):
-    """True if every (process, role) dataset for `spec` is already cached."""
+def _spec_fully_cached(spec, seed, exts=(), sidecars=None):
+    """True if every (process, role) dataset for `spec` is already cached; a list `sidecars` collects the sidecars of
+    extensions `exts` missing beside the stored pools (_missing_sidecars)."""
     proj = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if proj not in sys.path:
         sys.path.insert(0, proj)
@@ -204,9 +205,21 @@ def _spec_fully_cached(spec, seed):
             rec = mg.variable_energy_recipe(
                 p["name"], float(p["sqrts"][0]), float(p["sqrts"][1]),
                 int(p[ck[role]]), role=role, seed=seed)
-            if not _pool_present(datagen, mg, rec, p, int(p[ck[role]]), role, seed, mg.recipe_output_path(rec, dest)):
+            out = mg.recipe_output_path(rec, dest)
+            if not _pool_present(datagen, mg, rec, p, int(p[ck[role]]), role, seed, out):
                 return False
+            if sidecars is not None:
+                sidecars.extend(_missing_sidecars(out, exts))
     return True
+
+
+def _missing_sidecars(out, exts):
+    """The sidecars <pool><ext> a run reads beside the pool that are not there (experiment._born_of_pool: .born.npy and
+    its .born.npy.json; data.alphas_input: .alphas.npy). A loop-induced pool (<entry>_loop_<window>) has no Born.
+    Jean Zay held the t t~ one-loop pools without their Born sidecars and 12 step-7 trials failed on it (E27667)."""
+    base = out[:-len(".npy")] if out.endswith(".npy") else out
+    return [base + e for e in exts
+            if not (e.startswith(".born") and "_loop_" in os.path.basename(out)) and not os.path.exists(base + e)]
 
 
 def _pool_present(datagen, mg, rec, p, n, role, seed, out):

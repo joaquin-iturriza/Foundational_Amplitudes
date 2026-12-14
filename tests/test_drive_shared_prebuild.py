@@ -8,6 +8,7 @@ from sweep import drive
 def _sweep(name):
     sw = drive.Sweep.__new__(drive.Sweep)
     sw.name, sw.spec, sw.seed, sw.st = name, "recipes/r.yaml", 42, {"trials": {}, "prebuild": {}}
+    sw.sidecars = ()
     sw.save = lambda: None
     return sw
 

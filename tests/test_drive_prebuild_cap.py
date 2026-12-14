@@ -14,6 +14,7 @@ def test_prebuild_capped(monkeypatch):
     monkeypatch.setattr(drive.Sweep, "PREBUILD", {})
     sw = drive.Sweep.__new__(drive.Sweep)
     sw.name, sw.spec, sw.seed, sw.st = "a", "recipes/r.yaml", 42, {"trials": {}, "prebuild": {}}
+    sw.sidecars = ()
     sw.save = lambda: None
     a = types.SimpleNamespace(dry_run=False, item="i", prebuild_disk_gb=1.0)
     for _ in range(12):                                 # submit, poll FAILED (cleared), submit, ...

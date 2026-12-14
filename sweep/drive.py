@@ -219,6 +219,11 @@ class Sweep:
             pd = self.cfg["paths"]["project_dir"].rstrip("/") + "/"
             self.spec = spec[len(pd):] if spec.startswith(pd) else os.path.relpath(spec, ROOT)
         self.seed = int(fp.get("data.seed", 42))
+        # the sidecars a trial reads beside its pools (experiment._born_of_pool; init_data under data.alphas_input)
+        # shortcut: target_physics_orders' .alphas.npy is not checked (EW pools need none; the prebuild writes it)
+        on = lambda k: str(fp.get(k, False)).lower() == "true"
+        self.sidecars = ((".born.npy", ".born.npy.json") if on("data.target_over_born") else ()) + \
+            ((".alphas.npy",) if on("data.alphas_input") else ())
         self.sp = os.path.join(self.dir, "driver_state.json")
         self.st = json.load(open(self.sp)) if os.path.exists(self.sp) else {"trials": {}, "prebuild": {}}
         if (getattr(a, "retry_lost", False) or getattr(a, "retry_failed", None)
@@ -346,9 +351,15 @@ class Sweep:
                 self.save_prebuild(s, None)
             return False
         chk = ("python -c \"import sys; sys.path.insert(0,'sweep'); from sweep_manager import _spec_fully_cached as c; "
-               "print('CACHED' if c(%r, %d) else 'MISSING')\"" % (self.spec, self.seed))
+               "m = []; ok = c(%r, %d, %r, m); print('CACHED' if ok else 'MISSING'); "
+               "print(*['NOSIDECAR=%%s' %% x for x in m], sep=chr(10))\"" % (self.spec, self.seed, self.sidecars))
         out = site("run", s, PROJECT, "--", chk, timeout=300, check=False)
         lines = set(out.split())                      # `site run` echoes the command, which holds both words
+        miss = re.findall(r"^NOSIDECAR=(\S+)$", out, re.M)
+        if "CACHED" in lines and miss:                # a prebuild makes no Born sidecar: site copy them from a site that has them
+            log("%s: pools on %s lack %d sidecar(s) the trials read, e.g. %s; trials not placed there (site copy them)"
+                % (self.name, s, len(miss), miss[0]))
+            return False
         if "CACHED" in lines:
             self.save_prebuild(s, "ok")
             return True
