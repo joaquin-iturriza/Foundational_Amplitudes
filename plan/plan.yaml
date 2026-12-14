@@ -95356,6 +95356,17 @@ entries:
       by the decisions in force (a new search may not search settled knobs, sweep/lr_law.py require_audit), and the scratch
       searches are re-run in that space as the matched control.'
     cells: 'target: bbx_zz, ee_ttbar_nlo; arm: ft, scr; trials: 8'
+    passed_at: '2026-12-14T13:51:23+00:00'
+    reviewer: 'Re-check after the fix (design @ce424b419). The cells no longer carry n: 4; carried_scope fixed @b6c236f98
+      and returns '''' on this design; tests/test_carried_scope.py 6 passed. The outcome now has one reading (beat/match/lose
+      against band 2.38), and each branch says what it changes. Each arm''s lr window is stated (t t~: fine-tune [1.6e-4,
+      7.8e-2] against scratch [5.2e-4, 2.35e-2], inherited from step 3 because its fine-tune pick sat at 0.0747); layer_decay
+      applies to the fine-tune only. The step-7 text matches the design. Narrowing the space is forced by D685, D687/D711
+      and D738, and scratch is re-run in that space as the matched control. Check 2: step 3 separated the arms by 4.65x and
+      6.76x; step 6 moved F by 12x and 9.5x (step6_read.json). Check 3: band readout.band(3162)=2.384, one seed per trial
+      as in every search, 8 trials in waves 3, 3, 2. Check 5 searched: parent_shared, shared standardization, target_stats,
+      fine-tune search in docs/results.tex; parent_shared sweep configs on bbx_zz and ee_ttbar_nlo (only ftedge s2, s2r, s3,
+      s6, s7); decisions D746, D748, D757, D814, D859, D878. No repeat found.'
   handoff:
     state: '2026-11-30 ~04:10 UTC. Step 2 design PASSED @430d2a404 (reviewer a9da864a4074560ca, 4 rounds), step 3 PASSED @e4df95ff6.
       Smoke FA-ccin2p3-074eb794 passed every stage (CKA vs parent: fresh init 0.59-0.69, fine-tune bests 0.86-0.97 blocks
