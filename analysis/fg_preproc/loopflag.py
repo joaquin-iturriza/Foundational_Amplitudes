@@ -3,7 +3,7 @@ F_g / F_R pair place a loop-induced process by its loop flag (the order feature 
 
     python analysis/fg_preproc/loopflag.py recipes   recipes/loopflag/asis/<probe>.yaml; prints the flag-off reads'
                                                      ZS_ORDER_FEATURES (every probe's order features with L_QCD 0)
-    python analysis/fg_preproc/loopflag.py fetch     a login read on Jean Zay of the four reads' npz -> data/loopflag.json
+    python analysis/fg_preproc/loopflag.py fetch     a login read on CC-IN2P3 of the four reads' npz -> data/loopflag.json
     python analysis/fg_preproc/loopflag.py analyse   per probe, arm and variant: med Delta, m; the flag's shift; figures
     python analysis/fg_preproc/loopflag.py selftest
 
@@ -78,7 +78,7 @@ def fetch():
     sys.path.insert(0, ROOT)
     from analysis.common.readers import site_python
     save = {f"{a}/{v}": SAVE.format(arm=a, var=v) for a in RUNS for v in ("asis", "flagoff")}
-    r = site_python(REMOTE, [f"'{json.dumps(x)}'" for x in (save, list(SRC))], "LOOPFLAG", site="jeanzay", job=False,
+    r = site_python(REMOTE, [f"'{json.dumps(x)}'" for x in (save, list(SRC))], "LOOPFLAG", site="ccin2p3", job=False,
                     timeout=60)   # a login read under a minute (D544): 28 npz of 2000 events and their pool rows
     commit = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
     json.dump({"runs": RUNS, "commit": commit, "reads": r}, open(os.path.join(DATA, "loopflag.json"), "w"))
