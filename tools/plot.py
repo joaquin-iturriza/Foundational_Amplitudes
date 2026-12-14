@@ -166,7 +166,7 @@ def metric(ps, spec, recs):
         for arm, a in spec["arms"].items():
             r = sorted((d for d in low if d["arm"] == arm), key=lambda d: d["x"])
             if r:
-                rx.plot([d["x"] for d in r], [d["y"] for d in r], **dict(_style(ps, a), label=None))
+                rx.plot([d["x"] * a.get("dx", 1) for d in r], [d["y"] for d in r], **dict(_style(ps, a), label=None))   # the same x dodge as above
         rx.axhline(0, color=ps.C.grey, ls=":", lw=1)
         rx.set_ylabel(spec["lower"]["ylabel"])
         if spec["lower"].get("ylim"):

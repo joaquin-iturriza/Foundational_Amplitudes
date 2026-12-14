@@ -320,8 +320,7 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
         if sfx == "_srchsoft":   # nine arms: legend lower left under the falling curves, arms dodged in x so the seed bars separate
             specs[0].pop("ylim")
             specs[0].update(legend="lower left", process_loc="upper right")
-            for i, a in enumerate(arms):
-                arms[a]["dx"] = 10 ** (0.022 * (i - (len(arms) - 1) / 2))
+            specs[0]["arms"] = {a: dict(st, dx=10 ** (0.022 * (i - (len(arms) - 1) / 2))) for i, (a, st) in enumerate(arms.items())}   # a copy: the other panels keep x
             # the cold read could not tell the arms apart at 10^2.5 on the 4-decade axis: ln(eps/eps_0) of each parent against scratch beside it
             r0 = {d["x"]: d["y"] for d in specs[0]["records"] if d["arm"] == "scrvbpropsrch"}
             specs[0]["records"] += [{"arm": d["arm"], "x": d["x"], "y": float(np.log(d["y"] / r0[d["x"]])), "lower": True}
