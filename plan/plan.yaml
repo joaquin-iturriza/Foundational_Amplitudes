@@ -86878,10 +86878,10 @@ entries:
   - D887
   - D927
   next:
-    4: 'Tell apart the two candidate causes of our model''s level and shape errors on the 37 coupling-order-mismatched processes
-      in Daniel''s pools: (a) the coupling orders (catalog_v4 QED<=b vs MadGraph minimal QED) through the target''s physics
-      factor and the |M|^2 itself, (b) Daniel''s cuts (no Delta R>0.4): per event Delta against min Delta R of the coloured
-      pair and the pool''s order stamp, from the existing DTD npz and pools (CPU, design first)'
+    4: 'Step 4, orders against cuts: per DTD process, the order stamp of Daniel''s pool against its catalog_v4 twin (EW maximum
+      of the order vector) and per event catalog_v4''s acceptance (V4_CUTS: Delta R>0.4) and min Delta R; r_in = log10(m on
+      in-acceptance events / m on our twin pool), mismatched against matched stamp; dtd_bias.py --cause as a CPU job on CC
+      (design 2026-12-14)'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -91271,8 +91271,7 @@ entries:
       dtd_bias.py --cause on the v4_qn and dan_qn read folders, wall target 0.3 h (dtd_bias.py''s read of the same npz files
       ran in minutes; here also 125 pool row reads of 1e4 rows), --timeout 3600; figure drawn at home from data/dtd_cause.json.'
     sources: D629, D646, D922, D117; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json (0.054)
-  step_waits:
-    '4': 2026-12-15 the next owner (hand-off written 2026-12-14 at the context limit)
+  step_waits: {}
   handoff:
     state: '2026-12-14 (owner a299f1cf4cd1d6179, closing near the context limit). Step 5 floor done: interp_read.json @753aa7aeb
       (reads FA-ccin2p3-87299879/15bee501/cf8c76fd/9b2b533c): floor on our pools C0'' +1.257 [1.164,1.606] QN, on Daniel''s
@@ -91795,10 +91794,13 @@ entries:
     done: 2d2d53535
   step_why:
     4:
-      feeds: 'D629: whether Daniel''s-pools floor C0''_D measures conventions (orders, cuts) or a model gap'
+      feeds: 'D629: whether the catalogue gap on Daniel''s own pools (the step-5 DTD floor) measures a label convention (coupling
+        orders) or a cut convention (Delta R), i.e. what the floor that the extrapolation types are judged against is made
+        of'
       if:
-      - 'Delta concentrates at Delta R<0.4 or follows the order stamp: a convention; C0''_D stands as a convention floor'
-      - 'neither: a gap of our model on his phase space, reported as such'
+      - 'mismatched r_in above matched: the coupling orders cause it; the DTD floor reads labels of another function'
+      - 'mismatched r_in within matched, r_all not: Daniel''s missing Delta R cut causes it; the DTD floor reads events outside
+        our acceptance'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
