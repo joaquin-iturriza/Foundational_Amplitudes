@@ -15780,6 +15780,12 @@ entries:
     answers_after: '2026-12-04T10:49:11+00:00'
     covers:
     - agent_redesign
+  - said_at: '2026-12-14T17:34:36.935000+00:00'
+    text: 1. stay parked for now
+    decision: D939
+    answers_after: '2026-12-13T18:31:18+00:00'
+    covers:
+    - agent_redesign
   decisions:
   - D186
   - D203
@@ -15802,19 +15808,8 @@ entries:
   - D536
   - D543
   - D779
+  - D939
   next:
-    11: 'Close: write up in docs/results.tex what the redesign changed and measured (cut 1 replay and check, the main-session
-      wake re-measure, the compaction leak fix, the model trial), with % src lines from push_replay.py, main_turns.py --split
-      and compaction_replay.py; merged-away hooks (lock_guard.py, reviewer_resume.py, handback_guard.py), review_backlog.sh
-      check/bashpost and the scratchpad backups are removed (2026-11-04); plan done once next 10 is settled'
-    14: 'Deck cold-read agent (Joaquin 2026-11-03: ''it has to be well designed, not this, we will do it later''): removed
-      from the weekly-deck skill; brief_guard''s COLD READ exemption (b03f41b1) stays unused. Design it with Joaquin when
-      he brings it back.'
-    28: 'Trial Code Mode in a terminal session Joaquin starts in a worktree with CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 in that
-      shell only (not available over Remote Control): checklist that submit_guard, git_verify_guard (compound ''cd X && git
-      commit''), review_guard, plan_files_guard, send_check, brief_guard still refuse from inside code; whether PostToolUse
-      hooks fire on inner calls; notification_absorb on poll_event output; then one 10-file mechanical edit, tokens against
-      a normal session'
     35: 'Refusal cost after the D558 fixes (133a1b102, 2026-11-25): python3 tools/token_share.py --refusals --since 2026-11-26T00:00
       --until 2026-12-03T00:00, per role and check against the 2026-11-09..23 window (13.7% of all tokens upper, 5.0% lower;
       main session 32.1%, owners 6.5%); per day, since the windows differ in length; add the after-window to par:refusal-cost'
@@ -16207,6 +16202,24 @@ entries:
       it answered within seconds. A first graph over all files (yaml, json) was 269 MB at 35 s per query; rebuilt on .py only
       (11.6 MB, 1.3 s).'
     at: '2026-11-19T18:09:32+00:00'
+  - tried: 'Close: write up in docs/results.tex what the redesign changed and measured (cut 1 replay and check, the main-session
+      wake re-measure, the compaction leak fix, the model trial), with % src lines from push_replay.py, main_turns.py --split
+      and compaction_replay.py; merged-away hooks (lock_guard.py, reviewer_resume.py, handback_guard.py), review_backlog.sh
+      check/bashpost and the scratchpad backups are removed (2026-11-04); plan done once next 10 is settled'
+    why: 'step 11 dropped by D939: the user answered no to the question that blocked it'
+    at: '2026-12-14T17:35:28+00:00'
+  - tried: 'Deck cold-read agent (Joaquin 2026-11-03: ''it has to be well designed, not this, we will do it later''): removed
+      from the weekly-deck skill; brief_guard''s COLD READ exemption (b03f41b1) stays unused. Design it with Joaquin when
+      he brings it back.'
+    why: 'step 14 dropped by D939: the user answered no to the question that blocked it'
+    at: '2026-12-14T17:35:28+00:00'
+  - tried: 'Trial Code Mode in a terminal session Joaquin starts in a worktree with CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 in
+      that shell only (not available over Remote Control): checklist that submit_guard, git_verify_guard (compound ''cd X
+      && git commit''), review_guard, plan_files_guard, send_check, brief_guard still refuse from inside code; whether PostToolUse
+      hooks fire on inner calls; notification_absorb on poll_event output; then one 10-file mechanical edit, tokens against
+      a normal session'
+    why: 'step 28 dropped by D939: the user answered no to the question that blocked it'
+    at: '2026-12-14T17:35:28+00:00'
   asks:
   - ask: 'Run the matched small-model trial: 10 small tool-fix or analysis tasks, each on Sonnet 5.5 and on Opus 5.5 at low
       effort, same briefs, scored by tools/agent_tasks.py plus a hand read, about $30 at list price?'
@@ -16510,7 +16523,7 @@ entries:
       (a pasted LaTeX template); 2026-11-13T06:45 (resampling); 2026-10-06T00:17 (old transfer plan); 2026-11-16T20:00 (a
       writing-style skill); 2026-10-15T13:07 and 2026-10-15T13:14 (an old design explanation, not how the gate counts)
     blocks: nothing
-    blocks_steps: []
+    blocks_steps: &id001 []
   - ask: 'Scope: the hook registration diff sent 2026-11-27 for the submission guard: go?'
     at: '2026-11-27T13:52:45+00:00'
     searched: 'site decisions: none on this diff; CLAUDE.md: hook registrations need his go'
@@ -16541,10 +16554,12 @@ entries:
     searched: 'site decisions --all (cold read: neither decision in force), plan show agent_redesign steps 14 and 28, docs/results.tex
       sec:agent-redesign'
     prior: 'no earlier result: searched docs/results.tex sec:agent-redesign and the plan findings for cold read and Code Mode'
-    blocks_steps: &id001
+    blocks_steps:
     - 11
     - 14
     - 28
+    answered_at: '2026-12-14T17:34:36.935000+00:00'
+    decision: D939
   - ask: 'Scope: the 2026-12-13 weakenings are reverted on trunk (7c9ddf33c). Five of the reverts go beyond the list the main
       session gave: site sync refusing a dirty checkout, piped site submit --check/--help refused, the plan ask repeat refusal,
       the STALLED Stop gate in step mode, and context_guard''s once-per-cycle compaction refusal. Should these five stay reverted,
@@ -16565,21 +16580,6 @@ entries:
       to talk to you at this point'' and ''No idea what you are even talking about'': the questions rested on a rule of ours;
       D936''s ''and then do it'' with each change tested against its check''s original harm'
   step_why:
-    11:
-      feeds: whether the redesign is finished
-      if:
-      - 'next 10 settled by Joaquin and the write-up passes the notes-editor: plan done'
-      - 'next 10 still held: leave the entry open with the write-up committed'
-    14:
-      feeds: whether decks get an independent readability check before they reach Joaquin, and in what form
-      if:
-      - 'Joaquin brings it back: design it with him'
-      - 'not yet: nothing'
-    28:
-      feeds: whether Code Mode can be used under our hooks
-      if:
-      - 'every guard fires and tokens fall: propose the setting to Joaquin as a diff'
-      - 'a guard is bypassed: dead end until fixed upstream'
     35:
       feeds: 'D558: whether the fixes cut the tokens spent after refusals'
       if:
@@ -16603,10 +16603,6 @@ entries:
       - 'a class falls: keep the change behind it'
       - 'a class holds or rises: trace it in the record and change the mechanism, no new rule'
   step_waits:
-    '11': '2026-12-20: re-check steps 14, 28 and the others it waits on (close once they settle)'
-    '14': 'Joaquin bringing back the deck cold-read agent (D261: ''we will do it later'')'
-    '28': the main session's go after this owner's 2026-11-19 report (an interactive terminal session with Code Mode on must
-      be started by hand)
     '35': '2026-12-21: re-measure refusal cost on 2026-12-14..12-21, the first full week after the 2026-12-13 gate changes
       (token_share.py --refusals), against 2026-12-04..12-11 and 2026-11-09..23'
     '38': '2026-12-15: re-check .claude/.sent_figs for the 10 held figures (main session sends them)'
@@ -18582,16 +18578,17 @@ entries:
   - decision: D788
     clause: then work after it such as the two-loop entry
     none: work order, no work of its own; its holds are D789
-  ask: 'Your hold: two pieces of the agent redesign wait only on you. (1) The deck cold-read agent: you wrote ''I didn''t
-    ask for this extra agent. I don''t think it''s a bad idea, but it has to be well designed, not this, we will do it later''
-    (2026-11-03) and ''the cold read agent stays held for now'' (2026-11-04); it is still unbuilt. (2) The Code Mode trial
-    needs a terminal session you start by hand in a worktree with CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 (not possible over
-    Remote Control). Do you want either now, or should both stay parked until you bring them up?'
-  waiting_since: '2026-12-13T18:31:18+00:00'
-  searched: 'site decisions --all (cold read: neither decision in force), plan show agent_redesign steps 14 and 28, docs/results.tex
-    sec:agent-redesign'
-  ask_prior: 'no earlier result: searched docs/results.tex sec:agent-redesign and the plan findings for cold read and Code
-    Mode'
+  ask: 'GPU budget: the site''s budget gate charges a new job its full time limit (it cannot know the real run time), so a
+    batch with generous limits is held even when its expected use fits (part (b): 275 GPU-h of limits for ~196 expected).
+    Should the gate charge the GPU-h each submission declares (--est-gpu-hours) instead, with the supervisor''s 2x-target
+    overrun alert still catching a run that goes long? That loosens your own budget check.'
+  waiting_since: '2026-11-25T05:54:49+00:00'
+  searched: D153, D242, D244, D511, D536 (budget amounts, silent on how the gate counts); 2026-11-25T01:10 (his question on
+    the gate, no choice); 2026-11-10T02:08 (draft and slide uploads); 2026-10-05T21:17 (a pin on an old plot); 2026-11-14T04:31
+    (a pasted LaTeX template); 2026-11-13T06:45 (resampling); 2026-10-06T00:17 (old transfer plan); 2026-11-16T20:00 (a writing-style
+    skill); 2026-10-15T13:07 and 2026-10-15T13:14 (an old design explanation, not how the gate counts)
+  ask_prior: null
+  blocks: nothing
   blocks_steps: *id001
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
