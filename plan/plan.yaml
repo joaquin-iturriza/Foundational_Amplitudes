@@ -65137,7 +65137,7 @@ entries:
       checked_at: '2026-12-14T02:42:05+00:00'
     - text: 'Eval: tools/eval_delta.py rebuilds each run from its config.yaml with EMA, training and fine-tune parent loading
         off, data stats asserted against data_stats.json, and reshift_mass_scheme on (the D111 shift added back for runs trained
-        before the 2026-11-29 correction), writes preds_test.npz; run on Jean Zay V100 (tf32 flag a no-op there, fp32)'
+        before the 2026-11-29 correction), writes preds_test.npz; the tf32 flag is a no-op on V100'
       src: tools/eval_delta.py:78-104
       cited: 'def build(run_dir, out_dir, seed=None, tf32=None, kit_hard=False, whole_test=False, zero_shot=False): """The
         run rebuilt through init_model (EMA off, no weights loaded), its statistics asserted against its data_stats.json."""
@@ -65154,10 +65154,8 @@ entries:
         = os.path.join(run_dir, "models", "model_run0_best.pt") if not torch.cuda.is_available(): cfg.evaluation.batchsize
         = 256   # the CPU''s dense attention mask is (tokens)^2: 16384 events would need ~GBs if tf32 is not None: cfg.training.allow_tf32
         = tf32   # TF32 matmuls (H100/A100; a no-op on V100)'
-      at: '2026-12-14T02:40:48+00:00'
+      at: '2026-12-14T02:42:57+00:00'
       by: aa84a203c9dfe0d22
-      checked_at: '2026-12-14T02:42:05+00:00'
-      wrong: where the eval ran and fp32 are not in eval_delta.py
     - text: 'Measure: Delta = raw_pred/raw_truth - 1 per test event (collect_delta.py), m = median over test events of |ln(|M|^2_pred/|M|^2_true)|
         (relm_delta.med); an evaluation stands for its cell only if its rebuilt validation MSE (val_loss_rebuilt x prepd_std^2)
         is within TOL = 1.2x of the recorded one, else listed apart'
