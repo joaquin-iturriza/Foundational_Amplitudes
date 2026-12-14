@@ -175,3 +175,33 @@ def test_piped_check_help_spend_no_unit_and_pass():
         assert not _piped_refused(c), (x["ts"], c[:200])
         units = [sp for sp in g.named_submissions(cmdparse.scan_text(c)) if sp[0] != "auto" and not sp[0].startswith("-")]
         assert not units, (x["ts"], c[:200])
+
+
+# --- plan ask refuses a repeat of an answered question (653aed009; CLAUDE.md: an open question is argued once, again
+# only with something new) -------------------------------------------------------------------------------------------
+
+def _plan():
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import plan
+    return plan
+
+
+def test_repeat_ask_padded_reask_refused():
+    """The harm: an answered question asked again, here with a paragraph of context in front of it (the form an
+    agent's re-ask takes). 7711a8652 asked overlap both ways when one ask is under half the other's length; that
+    passes this padded re-ask (the long one's words are not 60% inside the short one), so the rule stays as it was.
+    The 5 refusals it would have let through (tests/fixtures/check_misfires/repeat_ask.json: 2026-11-01, 11-09,
+    11-17, 12-09, 12-13) were new questions on the answered one's subject; they stay refused (not fixed)."""
+    P = _plan()
+    rec = {x["ts"]: x for x in _misfires("repeat_ask")}
+    same = rec["2026-11-12T03:33"]
+    assert same["old"] == same["new"] and P.repeat_ask(same["old"], same["new"])
+    padded = ("Since your answer the legends of the scaling figures were found missing twice more, on the "
+              "catalogue comparison and on the transfer curves, and the main session again sent both without "
+              "looking at them; the claudemd-keeper flagged the rule as the cause in its last pass. Three figures went out with unnamed "
+              "curves this week (hp_defaults learning-rate sensitivity, critical batch pilot, zng collaboration "
+              "context), each resent later with its legend fixed, costing a second message apiece. " + same["old"])
+    assert len(P.words(padded)) > 2 * len(P.words(same["old"]))
+    assert P.repeat_ask(same["old"], padded)
+    for ts in ("2026-11-01T03:43", "2026-11-09T23:39", "2026-11-17T15:31", "2026-12-09T00:15", "2026-12-13T17:06"):
+        assert P.repeat_ask(rec[ts]["old"], rec[ts]["new"]), ts
