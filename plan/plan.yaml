@@ -16592,7 +16592,7 @@ entries:
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
   owner:
     agent: a2713db63127cdd87
-    state: working
+    state: closed
     since: '2026-12-13T20:49:04+00:00'
     state_at: '2026-12-14T10:03:51.857000+00:00'
     context: 258477
@@ -18377,22 +18377,34 @@ entries:
       on a submit/delete crash (1dd11c333), the repo-reviewer.md narrowing rule and fixture, the repo-reviewer re-check, the
       per-check table.'
   handoff:
-    state: 'tests/test_setup_scenarios.py 480/480 at a0968bbd9 (`.venv-cpu/bin/python tests/test_setup_scenarios.py`), repo-reviewer
-      a64aac10651ba691a PASS at 9108b03a7. tests/test_hooks_real.py was 138/153 at a0968bbd9; at 7cde0e6c3 the stop_conditions
-      group passes 12/12 and the budget_gate group''s last two failures were fixed but that group was not rerun after the
-      final edit (not checked); the whole file was not rerun (not checked). Left open: B2 ''the night''s 112 submission commands''
-      replay (tests/test_hooks_real.py submit_replay group) still fails, not traced (not checked); repo-reviewer re-check
-      of 7cde0e6c3 not requested yet. ~/.local/bin/site and site_gate.py edited outside git: the D926 cost note is carried
-      in the gate record and printed by record_gate (backups *.bak-20261213-costnote).'
-    decisions: 'Joaquin''s: D926 (cost note, never a refusal), D569 (declared GPU-h counts), D384 (disk declared), 660f7fad6
-      (Joaquin 2026-12-04, only facts refuse). Mine: SiteBox.site adds --disk-gb 0 to test submits (fake jobs write nothing);
-      launch_het_shared.sh forwards DISK_GB only when set, so real use still gets site''s refusal without it; PreCompact once-per-cycle
-      via REFUSED as its docstring says.'
+    state: 'Step 41 (restore of the 2026-12-13 downgrades, Joaquin 2026-12-14) is partly done at 56b4436c8: sent_claims refuses
+      again (.claude/hooks/plan_check.py NOTE_CONDS, tests/test_sent_claims.py 9 pass); data_delete remove/shutil refuse again
+      (.claude/hooks/submit_guard.py DATA_RM, tests/test_cache_guard.py 14 pass); plan.py ask form, hand-off evidence/ready
+      and --prior refuse again (tools/plan.py judged, tests/test_plan_ask_reason.py and tests/test_redesign_ae.py pass); git_verify
+      refuses a mention outside a reader and a write after cd into .git (tests/test_downgrade_replays.py 3 pass, tests/test_gates_fail_open.py
+      6 pass); md_guard scratchpad exemption reverted (7d5b56c17). tests/test_setup_scenarios.py was not rerun after the cd2f31483
+      test revert (not checked). Still to do, in this order: (1) site ack owed-figure regex in ~/.local/bin/site back to a
+      refusal (test e4a10839d; not checked where); (2) review gate refusal of a commit and of a pillar edit past threshold
+      restored in .claude/hooks/review_backlog.sh (71e505c5c), keeping the dead-lock and other-files fixes, tests overdue-pillar
+      commit refused and other-files commit passing; (3) submit_guard fail_open (.claude/hooks/submit_guard.py fail_open)
+      refusing with an incident when the crashing call submits or deletes data, test a crashed design check refuses a submission
+      with no passed design; (4) idle_pass removal: replay of the 2026-11-05 idle case through stalled_pass (tests/test_plan_status.py
+      test_supervisor_stalled_event exists, not read whole: not checked); 30-min lock replay is tests/test_downgrade_replays.py
+      test_live_quiet_reviewer_keeps_its_lock (pass); (5) .claude/agents/repo-reviewer.md rule blocking a hook change that
+      removes or narrows a refusal without a replay test, plus a test fixture; (6) send 7d5b56c17, 71bfc0c88, 56b4436c8 and
+      the rest to repo-reviewer a64aac10651ba691a (SendMessage); (7) the per-check table to the main session. The notes-ignored
+      counts are in the 2026-12-14 finding, from `python3 tools/note_outcomes.py`. The dated waits are in `python3 tools/plan.py
+      show agent_redesign` (steps 35, 38, 39, 40).'
+    decisions: 'Joaquin''s: D857 (3) sent_claims refuses; D778 a-e; D121 git hooks bypass; his 2026-12-14 order to restore
+      every downgrade as a refusal with its misfire fixed. Mine: git_verify readers (cmdparse.READERS plus cd/pushd) and quoted
+      text pass the mention check, the recorded misfire being read-only searches; the note log lives in .claude/.review_state/note_log.jsonl
+      (an ignored dir) because .gitignore holds another agent''s uncommitted line'
     ruled_out: none
     running: none
-    files: tests/test_hooks_real.py, .claude/hooks/context_guard.py, scripts/launch_het_shared.sh, ~/.local/bin/site, ~/.local/bin/site_gate.py,
-      tests/test_setup_scenarios.py, tools/plan.py
-    written: '2026-12-13T20:38:08+00:00'
+    files: .claude/hooks/plan_check.py, .claude/hooks/submit_guard.py, .claude/hooks/git_verify_guard.py, .claude/hooks/md_guard.sh,
+      .claude/hooks/note_log.py, .claude/hooks/review_backlog.sh, .claude/hooks/review_guard.py, tools/plan.py, tools/note_outcomes.py,
+      tests/test_downgrade_replays.py, tests/test_sent_claims.py, tests/test_cache_guard.py, tests/test_gates_fail_open.py
+    written: '2026-12-14T10:12:41+00:00'
   brief_quotes:
   - text: You clearly don't understand, I don't care about the loop owner in particular, this is a problem with everything
       you are doing. And if the owners "turn over constantly" and are unable to properly resume work, that is your fault,
