@@ -107357,6 +107357,18 @@ entries:
       noise of med|Delta| (seed_noise.json); the min/max rule <- the five trained shifts measured in the same read; 2000 events,
       test split <- the pair''s held-out reads under D915''s passed design (HD5: test only); 0.23 h <- measured on the pair''s
       step-11 reads'
+    passed_at: '2026-12-14T17:28:21+00:00'
+    reviewer: 'Re-check after FIX: flag now changed in the order features only (data.order_feature_override in experiment._order_row,
+      used by both data paths incl. data_mmap.py:1411; zero-shot reads are in-memory; target/_orders_of untouched so the experiment.py:3578
+      guard sees [1,0,2,2]); tests/test_order_feature_override.py passes in .venv-cpu; ZS_ORDER_FEATURES JSON reaches the
+      job intact (site submit shlex-quotes --env into sbatch''s environment); loopflag.stats asserts rows non-empty/equal
+      and t equal. Check 2: data/per_event.json re-read, gg->ZH at sqrt(s_hat) 320-470 GeV, med ln|M|^2 -10.22 both pools,
+      med Delta_g -6.41 vs -12.07, Delta_R 0.29 vs 3.90 under an order-vector change (3.6-5.7). Check 3: deterministic reads,
+      one pretraining per arm (D922). Outcome three branches, bars sourced (0.17 = T_g held-out no-gluon |med Delta| from
+      fails.py; 0.21 seed band); note: branch (b) keyed on min trained |shift| is lenient if one trained shift is near zero,
+      report all five shifts beside it. Wall 0.3 h/job, 1.2 GPU-h. Searched docs/results.tex for L_QCD, loop flag, order feature,
+      order vector, gg_zh, amp_orders; plan show fg_preproc; site decisions: no prior read of the network''s response to its
+      order features.'
   targets:
   - batch: fgpre_prebuild_Fg
     wall_h: 2.3
