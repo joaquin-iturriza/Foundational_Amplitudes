@@ -42770,6 +42770,10 @@ entries:
   - text: Fig 37 clips out of the page. The y lims of the ratio plots again make it impossible to read anything.
     said_at: 2026-12-08T13:20
     at: '2026-12-08T13:33:35+00:00'
+  - text: 3. I'm not really sure what's the question, I said for some we put both, we change the others, with the necessary
+      text changes
+    said_at: 2026-12-14T17:34
+    at: '2026-12-14T17:43:02+00:00'
   setup:
     lines:
     - text: 'One-loop V/B and V/B-U arms (loop_r m16/m16s): T = V/B - U, U added back at evaluation, V_pred = (T_pred+U) B
