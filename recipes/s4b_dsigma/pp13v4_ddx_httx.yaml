@@ -1,0 +1,9 @@
+# extrap_explain storyline 4b dsigma read: pp13v4_ddx_httx, its entry of recipes/catalog_v4_pp_test.yaml with n_train 0 (zero-shot read of the MadEvent unweighted test pool)
+processes:
+- name: pp13v4_ddx_httx
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 0
+  n_val: 2000
+  n_test: 2000
