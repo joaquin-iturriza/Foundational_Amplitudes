@@ -92489,7 +92489,7 @@ entries:
     agent: ae407331f10fa3ea0
     state: working
     since: '2026-12-14T15:08:00+00:00'
-    state_at: '2026-12-14T15:08:00+00:00'
+    state_at: '2026-12-14T15:37:00.870000+00:00'
     context: 185152
     context_at: '2026-12-14T15:33:09+00:00'
   findings:
