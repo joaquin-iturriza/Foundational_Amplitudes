@@ -30,11 +30,19 @@ import ablation_read as A  # noqa: E402
 
 FAMILIES = {"tth": r"$t\bar tH{+}X$", "multih": r"$HH{+}X$"}   # {+}: no binary spacing, shorter tick labels
 THIRDS = [r"$<q_{1/3}$", r"$q_{1/3}$ to $q_{2/3}$", r"$>q_{2/3}$"]   # q: the probe's sqrt(s_hat) tertiles, named in the caption
-SIGMA = r"$\Sigma=\sum{}_{i\in{\rm bin}}\,|\mathcal{M}_i|^2$"   # sum{}: the index beside the sum (mathtext stacks it)
+NEV = r"$N_{\rm ev}$"   # unweighted MadEvent events per bin (dsigma); the prediction: sum of |M|^2_pred/|M|^2_true
 NAMED = ["v4_gg_httx", "v4_ddx_httx"]   # the notes' threshold example (l.64): g g against q q~ -> t t~ H
 SIDES = (A.QN_SIDE, A.PID_SIDE)
 # the design's six encodings (2026-12-14); ablation_read.RUNS has since gained qn_embedding's one-entry-out arms
 ARMS6 = ("qn", "no_BL", "no_BL_spin", "pid", "species", "species_mass")
+# the distributions are dsigma: each drawn probe's MadEvent unweighted events (one event, one unit of dsigma; truth
+# weight 1, prediction weight |M|^2_pred/|M|^2_true). The catalog_v4 _smix pools store no per-event proposal density
+# (mixture of flat-in-ln|M|^2 acceptance, forward rotation, splitter/RAMBO, log-uniform sqrt(s_hat)), so their events
+# give no dsigma: those probes are drawn from their MadEvent test pool, read zero-shot by the same six parents
+# (recipes/s4b_dsigma, $SCRATCH/zz_s4b_dsigma_<run>); Daniel's dc_ pools are MadEvent already.
+DSIGMA = {"v4_gg_httx": "pp13_gg_httx", "v4_ddx_httx": "pp13v4_ddx_httx", "v4_ddx_hhwpwm": "pp13_ddx_hhwpwm",
+          "v4_epem_hhvevex": "ee4_epem_hhvevex"}
+EE_SQRTS = 3000.0   # ee4_ pools mix four collider energies (365, 500, 1000, 3000 GeV): dsigma at one, the highest
 
 
 def family(name):
@@ -167,13 +175,39 @@ def remote(runs_json, probes_json):
         thirds[p] = {a: [[float(np.median(np.abs((q - t)[j == k]))), float(np.mean(((q - t)[j == k]) ** 2))]
                          for k in range(3)] for a, (t, q, _, _) in ev.items()}
         if p in want["draw"]:
-            rec = probe_hists(p, dirs, list(dirs))   # Delta, log10|M|^2, sqrt(s_hat); asserts the rows match
-            w = np.abs(amp)
-            for k, x in observables(mom, fin, family(p)).items():
+            rec = probe_hists(p, dirs, list(dirs))   # Delta on the scored test pool (the accuracy read)
+            rec.pop("shat", None)   # replaced by the dsigma distributions below
+            if p in DSIGMA:
+                ev2 = {}
+                for a, r in runs.items():
+                    f = glob.glob(os.path.join(siteconf.SCRATCH, "zz_s4b_dsigma_" + r, "**", DSIGMA[p] + ".npz"), recursive=True)
+                    assert len(f) == 1, f"{DSIGMA[p]}: {len(f)} reads for {a}"
+                    with np.load(f[0]) as z:
+                        ev2[a] = (z["t"].astype(float), z["q"].astype(float), str(z["pool"]), np.asarray(z["pool_row"]))
+                a0 = next(iter(ev2))
+                assert all(e[2] == ev2[a0][2] and np.array_equal(e[3], ev2[a0][3]) for e in ev2.values()), p
+                src2 = np.load(ev2[a0][2], mmap_mode="r")
+                pr = ev2[a0][3]
+                rows2 = np.asarray(src2[np.sort(pr)])[np.argsort(np.argsort(pr))]
+                mom2, pdg2, _ = split_pool(rows2, (rows2.shape[1] - 1) // 5)
+                assert family_of_pdg(pdg2[0, 2:]) == family(p), DSIGMA[p]
+                evd, momd, find = ev2, mom2, pdg2[0, 2:]
+                rec["dsigma_pool"] = ev2[a0][2]
+            else:   # Daniel's MadEvent pool: the scored events are dsigma already
+                evd, momd, find = ev, mom, fin
+                rec["dsigma_pool"] = pool
+            P2 = momd[:, 0] + momd[:, 1]
+            sh2 = np.sqrt(np.maximum(P2[:, 0] ** 2 - (P2[:, 1:] ** 2).sum(1), 0))
+            sel = np.abs(sh2 - EE_SQRTS) < 1e-3 * EE_SQRTS if DSIGMA.get(p, "").startswith("ee4_") else np.ones(len(sh2), bool)
+            obs = observables(momd[sel], find, family(p))
+            if not DSIGMA.get(p, "").startswith("ee4_"):   # one collider energy: sqrt(s_hat) is a line
+                obs = {"shat": sh2[sel], **obs}
+            rec["n_dsigma"] = int(sel.sum())
+            for k, x in obs.items():
                 e = np.linspace(x.min(), x.max(), 41)
-                rec[k] = [{"arm": a, "edges": e.tolist(), "truth": np.histogram(x, e, weights=w)[0].tolist(),
-                           "pred": np.histogram(x, e, weights=w * np.exp(q - t))[0].tolist()}
-                          for a, (t, q, _, _) in ev.items()]
+                rec[k] = [{"arm": a, "edges": e.tolist(), "truth": np.histogram(x, e)[0].tolist(),
+                           "pred": np.histogram(x, e, weights=np.exp(q - t)[sel])[0].tolist()}
+                          for a, (t, q, _, _) in evd.items()]
             rec["family"] = family(p)
             hists.append(rec)
     print("S4B " + json.dumps({"runs": runs, "whole": whole, "thirds": thirds, "third_edges": edges, "hists": hists}))
@@ -200,8 +234,8 @@ def merged(recs):
 
 
 def dists(r):
-    """the drawn distributions of one probe's record: sqrt(s_hat), then its family's OBS that the read holds"""
-    return ["shat"] + [k for k in OBS[r["family"]] if k in r]
+    """the drawn distributions of one probe's record: sqrt(s_hat) (none at one e+e- energy), then its family's OBS"""
+    return [k for k in ("shat",) + OBS[r["family"]] if k in r]
 
 
 def hists(o):
@@ -216,7 +250,9 @@ def draw(o, name):
     os.makedirs(figs, exist_ok=True)
     fam = o["families"]
     arms = [a for a in A.ARMS if all(a in fam[f] for f in fam)]
-    st = {a: A.ARMS[a] for a in arms}
+    st = {a: dict(A.ARMS[a]) for a in arms}
+    if "no_BL" in st:   # the two blues (all QN, without B, L) overlap: one dashed (cold read 4, 2026-12-14)
+        st["no_BL"]["line"] = "--"
     common = {f: sorted(set.intersection(*(set(fam[f][a]) for a in arms))) for f in fam}
     order = sorted(fam, key=lambda f: np.median([fam[f]["qn"][p][0] for p in common[f]]))   # best to worst
     recs = [{"arm": a, "group": i, "y": fam[f][a][p][0]} for i, f in enumerate(order) for a in arms for p in common[f]]
@@ -229,7 +265,7 @@ def draw(o, name):
             recs += [{"arm": a, "group": len(groups) - 1, "y": th[p][a][j][0]} for a in arms for p in common[f] if p in th]
     pdraw({"kind": "box", "out": f"{figs}/{name}_thirds", "records": recs, "arms": st, "groups": groups,
            "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.6, "legend_pt": "min"})
-    tp = {"kind": "truepred", "arms": st, "ylabel": SIGMA, "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$",
+    tp = {"kind": "truepred", "arms": st, "ylabel": NEV, "ratio_label": r"$N_{\rm pred}/N_{\rm true}$",
           "log_ratio": True, "pow_ticks": True, "fit_top": True, "legend_pt": "min", "h_mult": 2.2,
           "legend": "upper right"}   # falling spectra: the legend over the tail needs the least headroom
     for r in hists(o):
@@ -241,12 +277,47 @@ def draw(o, name):
         nh = fin.count(25)
         pdraw({"kind": "delta", "out": base % "delta", "records": r["delta"], "arms": st, "process": proc,
                "legend": "upper left"})
-        pdraw({**tp, "out": base % "shat", "records": r["shat"], "xlabel": r"$\sqrt{\hat s}$ [GeV]", "legend_title": proc})
-        pdraw({**tp, "out": base % "msys", "records": r["msys"], "legend_title": proc,
-               "xlabel": r"$m_{t\bar t}$ [GeV]" if r["family"] == "tth" else "$m_{" + "H" * nh + "}$ [GeV]"})
-        for k in dists(r)[2:]:
-            pdraw({**tp, "out": base % k, "records": r[k], "legend_title": proc, "xlabel": XLAB[k]})
+        for k in dists(r):
+            xl = {"shat": r"$\sqrt{\hat s}$ [GeV]",
+                  "msys": r"$m_{t\bar t}$ [GeV]" if r["family"] == "tth" else "$m_{" + "H" * nh + "}$ [GeV]"}.get(k) or XLAB[k]
+            pdraw({**tp, **ratio_axis(r[k]), "out": base % k, "records": r[k], "legend_title": proc, "xlabel": xl})
+    overlay(o, st, figs, name)
 
+
+def ratio_axis(recs):
+    """a log ratio axis when some bin's N_pred/N_true leaves [10^-0.5, 10^0.5], else a linear one fitted to the data
+    (cold read 4, 2026-12-14: a 0.3-15 log axis squashed the multi-H panels' 10-40% deviations)"""
+    q = np.concatenate([np.asarray(d["pred"], float)[np.asarray(d["truth"]) > 0] / np.asarray(d["truth"], float)[np.asarray(d["truth"]) > 0]
+                        for d in recs])
+    wide = (q <= 0).any() or np.abs(np.log10(q[q > 0])).max() > 0.5
+    return {} if wide else {"log_ratio": False, "pow_ticks": False}
+
+
+KEY_ARMS = ("qn", "no_BL_spin", "pid")   # the overlay's arms: all QN, the t tbar H best (without B, L, spin), the PDG-id control
+
+
+def overlay(o, st, figs, name):
+    """g g -> t tbar H against d dbar -> t tbar H in one figure (cold read 4, 2026-12-14): N_pred/N_true per bin of
+    sqrt(s_hat) and of p_T,H, one panel each, solid g g, dashed d dbar, colour by arm"""
+    from tools.plot import draw as pdraw
+    H = {r["probe"]: r for r in hists(o)}
+    if not all(p in H for p in NAMED):
+        return
+    lab = {"v4_gg_httx": r"$gg$", "v4_ddx_httx": r"$d\bar d$"}
+    arms, recs = {}, []
+    for p, ls in zip(NAMED, ("-", "--")):
+        for a in KEY_ARMS:
+            k = f"{a}_{p}"
+            arms[k] = {**st[a], "line": ls, "marker": None, "step": True, "label": f"{st[a]['label']}, {lab[p]}"}
+            for i, obs in enumerate(("shat", "pt_h")):
+                d = next(x for x in H[p][obs] if x["arm"] == a)
+                e, t, q = (np.asarray(d[x], float) for x in ("edges", "truth", "pred"))
+                ok = t > 0
+                rr = np.where(ok, q / np.where(ok, t, 1), np.nan)
+                recs += [{"panel": i, "arm": k, "x": float(x), "y": float(y)} for x, y in zip(e, np.r_[rr, rr[-1]]) if np.isfinite(y)]
+    pdraw({"kind": "panels", "out": f"{figs}/{name}_overlay_tth", "records": recs, "arms": arms, "sharey": True,
+           "panels": [{"label": "", "xlabel": r"$\sqrt{\hat s}$ [GeV]"}, {"label": "", "xlabel": r"$p_{T,H}$ [GeV]"}],
+           "ylabel": r"$N_{\rm pred}/N_{\rm true}$", "yscale": "log", "legend": "upper left"})
 
 def ratio_summary(o):
     """Per drawn distribution and arm, as the ratio panel shows it (the bins drawn, with true events): the median of

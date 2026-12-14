@@ -1,5 +1,7 @@
 """analysis/extrap_explain/storyline4b.py remote() on a small fixture: two arms' read folders of one g g -> H t t~ and
-one u u~ -> Z H H probe, their pools; it must write m per probe, m per sqrt(s_hat) third and the heavy-system mass."""
+one u u~ -> Z H H probe, their pools; it must write m per probe, m per sqrt(s_hat) third and the heavy-system mass;
+the distributions are dsigma (cold read 4, 2026-12-14): unit truth weights on MadEvent events, the drawn catalog_v4
+probes from their MadEvent pool's read (DSIGMA), an e+e- pool at EE_SQRTS only and with no sqrt(s_hat) figure."""
 import json, os, subprocess, sys, types
 
 import numpy as np
@@ -8,12 +10,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "analysis", "extrap_explain")]
 
 
-def _pool(path, pdg, masses, n, rng):
-    """events in the c.o.m. frame: finals with zero total 3-momentum, beams along z; |M|^2 rising with sqrt(s)"""
+def _pool(path, pdg, masses, n, rng, rs_fix=None):
+    """events in the c.o.m. frame: finals with zero total 3-momentum, beams along z; |M|^2 rising with sqrt(s);
+    rs_fix: the finals rescaled to these collider energies (an e+e- MadEvent pool), cycled over the events"""
     k = len(masses)
     p3 = rng.normal(0, 300, (n, k, 3))
     p3 -= p3.mean(1, keepdims=True)
     E = np.sqrt((p3 ** 2).sum(-1) + np.asarray(masses) ** 2)
+    if rs_fix is not None:   # massive finals: solve for the 3-momentum scale giving each event its energy
+        from scipy.optimize import brentq
+        tgt = np.resize(np.asarray(rs_fix, float), n)
+        for i in range(n):
+            f = lambda a: np.sqrt(a * a * (p3[i] ** 2).sum(-1) + np.asarray(masses) ** 2).sum() - tgt[i]
+            a = brentq(f, 0, 1e3)
+            p3[i] *= a
+        E = np.sqrt((p3 ** 2).sum(-1) + np.asarray(masses) ** 2)
     rs = E.sum(1)
     beams = np.zeros((n, 2, 4))
     beams[:, :, 0] = rs[:, None] / 2
@@ -45,6 +56,27 @@ def test_remote_fixture(tmp_path, capsys):
             t = np.log(amp[row])
             np.savez(d / f"{p}.npz", t=t, q=t + rng.normal(0, 0.1 * (i + 1), n), logF=np.zeros(0), pool=pool,
                      pool_row=row)
+    # the dsigma reads: v4_gg_httx's MadEvent pool pp13_gg_httx, and an e+e- probe whose MadEvent pool mixes energies
+    dsig = {"v4_gg_httx": ("pp13_gg_httx", None), "v4_epem_hhvevex": ("ee4_epem_hhvevex", [1000.0, S.EE_SQRTS])}
+    probes["v4_epem_hhvevex"] = ([11, -11, 25, 25, 12, -12], [125, 125, 0, 0])
+    for p, (q4, rsf) in dsig.items():
+        pdg, ms = probes[p]
+        if p not in ("v4_gg_httx",):   # the e+e- probe's own catalog_v4 read too (for m)
+            pool = str(tmp_path / f"{p}_test.npy")
+            amp = _pool(pool, pdg, ms, n, rng)
+            for i, r in enumerate(runs.values()):
+                d = tmp_path / f"zz_catcase_read_runs_{r}" / "H2"
+                d.mkdir(parents=True, exist_ok=True)
+                t = np.log(amp)
+                np.savez(d / f"{p}.npz", t=t, q=t + rng.normal(0, 0.1 * (i + 1), n), logF=np.zeros(0), pool=pool,
+                         pool_row=np.arange(n))
+        pool = str(tmp_path / f"{q4}_test.npy")
+        amp = _pool(pool, pdg, ms, n, rng, rsf)
+        for i, r in enumerate(runs.values()):
+            d = tmp_path / f"zz_s4b_dsigma_{r}"
+            d.mkdir(parents=True, exist_ok=True)
+            t = np.log(amp)
+            np.savez(d / f"{q4}.npz", t=t, q=t + 0.5 * (i + 1), logF=np.zeros(0), pool=pool, pool_row=np.arange(n))
     S.remote(json.dumps(runs), json.dumps({"all": sorted(probes), "draw": sorted(probes)}))
     out = json.loads(capsys.readouterr().out.split("S4B ", 1)[1])
     for p in probes:
@@ -60,7 +92,17 @@ def test_remote_fixture(tmp_path, capsys):
         lo = r["msys"][0]["edges"][0]
         m_heavy = 2 * 172.5 if r["family"] == "tth" else 2 * 125
         assert lo >= m_heavy - 1e-6   # the pair's mass is at least the sum of its masses
-        assert abs(sum(r["msys"][0]["truth"]) - sum(r["shat"][0]["truth"])) < 1e-6 * sum(r["shat"][0]["truth"])
+        for d in r["msys"]:   # unit truth weights: the truth histogram counts events
+            assert sum(d["truth"]) == r["n_dsigma"]
+    assert h["v4_gg_httx"]["dsigma_pool"].endswith("pp13_gg_httx_test.npy")
+    assert h["v4_uux_hhz"]["dsigma_pool"].endswith("v4_uux_hhz_test.npy") and h["v4_uux_hhz"]["n_dsigma"] == n
+    # the prediction weight |M|^2_pred/|M|^2_true = e^{q-t}: e^{0.5} for qn, e^{1} for pid on every event
+    for k, w in (("qn", np.exp(0.5)), ("pid", np.exp(1.0))):
+        d = next(x for x in h["v4_gg_httx"]["msys"] if x["arm"] == k)
+        assert abs(sum(d["pred"]) - w * sum(d["truth"])) < 1e-6 * sum(d["pred"])
+    ee = h["v4_epem_hhvevex"]
+    assert ee["n_dsigma"] == n // 2 and "shat" not in ee and "shat" in h["v4_gg_httx"]
+    assert S.dists(ee) == ["msys", "pt_hh", "y_hh"]
 
 
 if __name__ == "__main__":
