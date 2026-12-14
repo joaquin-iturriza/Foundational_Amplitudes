@@ -40,7 +40,8 @@ RUNS = {"qn": "catcase_v4_qn_large_s42", "no_BL": "qnabl_v4_no_BL_large_s42",
         "species": "qnabl_v4_species_large_s42", "species_mass": "qnabl_v4_species_mass_large_s42"}
 QN_SIDE, PID_SIDE = ("qn", "no_BL", "no_BL_spin"), ("pid", "species", "species_mass")
 # figure names say what differs between the arms (CLAUDE.md); PDG-id arms open and dashed, as interp_read
-ARMS = {"qn": {"label": "all quantum numbers", "color": "blue", "marker": "o"},
+ARMS = {"qn": {"label": "all quantum numbers", "color": "blue", "marker": "o", "zorder": 4},   # the control on top
+        # of the arms that follow it (cold read 2026-12-14: hidden under them on the Delta histogram), under the truth
         "no_BL": {"label": "without $B$, $L$", "color": "sky", "marker": "^"},
         "no_BL_spin": {"label": "without $B$, $L$, spin", "color": "green", "marker": "v"},
         "pid": {"label": "PDG id, token", "color": "orange", "marker": "s", "open": True, "line": "--"},
@@ -254,10 +255,12 @@ def draw(o, name):
             pdraw({"kind": "truepred", "out": base % "lm2", "records": r["lm2"], "arms": st, "log_ratio": True,
                    "xlabel": r"$\log_{10}|\mathcal{M}|^2$", "ylabel": "events per bin", "ratio_label": r"$N_{\rm pred}/N_{\rm true}$",
                    "legend_title": pl, "legend_cell": True, "fit_top": True, "ylim": bottom(r["lm2"])})
-            pdraw({"kind": "truepred", "out": base % "shat", "records": r["shat"], "arms": st, "log_ratio": True,
-                   "xlabel": r"$\sqrt{\hat s}$ [GeV]", "ylabel": r"$S=\sum_{\rm bin}|\mathcal{M}|^2$",
+            # sqrt(s_hat) in TeV, the box's unit for the hard regions (cold read 2026-12-14: TeV there, GeV here)
+            sh = [dict(d, edges=[x / 1e3 for x in d["edges"]]) for d in r["shat"]]
+            pdraw({"kind": "truepred", "out": base % "shat", "records": sh, "arms": st, "log_ratio": True,
+                   "xlabel": r"$\sqrt{\hat s}$ [TeV]", "ylabel": r"$S=\sum_{\rm bin}|\mathcal{M}|^2$",
                    "ratio_label": r"$S_{\rm pred}/S_{\rm true}$", "legend_title": pl, "legend_cell": True, "fit_top": True,
-                   "ylim": bottom(r["shat"], counts=False)})
+                   "ylim": bottom(sh, counts=False)})
 
 
 def report(res, dec):

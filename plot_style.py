@@ -623,11 +623,11 @@ def process_label(ax, text: str, loc: str = "upper right", **kwargs):
     return lbl
 
 
-def hist_ratio(ax):
-    """The ratio panel under a histogram, a quarter of the plot box's height, sharing its x axis (the papers' layout:
-    analysis/catalog_v4/paper_sec3_figs, analysis/data_saving/example_reruns, tools/kit_vs_mlp). The histogram keeps
-    no x tick labels; set the x label on the returned ratio axes."""
-    r = ax.inset_axes([0, -0.31, 1, 0.25], sharex=ax)
+def hist_ratio(ax, h=0.25):
+    """The ratio panel under a histogram, `h` of the plot box's height (a quarter, the papers' layout:
+    analysis/catalog_v4/paper_sec3_figs, analysis/data_saving/example_reruns, tools/kit_vs_mlp), sharing its x axis.
+    The histogram keeps no x tick labels; set the x label on the returned ratio axes."""
+    r = ax.inset_axes([0, -(h + 0.06), 1, h], sharex=ax)
     r._ps_ratio = True          # save() warns on any other axes labelled as a ratio to the truth
     ax.tick_params(labelbottom=False)
     return r
@@ -646,7 +646,10 @@ def ratio_range(rats):
 
 
 #: the legend entry of the frame-edge markers of a log ratio panel (bins with true events and no predicted one)
-NO_PRED_LABEL = "no predicted events in the bin"
+NO_PRED_LABEL = "arm with no predicted events in the bin"
+#: a log ratio panel spanning more decades than this is drawn at RATIO_TALL_H of the plot box, a tick per decade
+#: (cold read 2026-12-14: on a quarter-height 1..1e4 panel with ticks 1 and 1e3 a factor-of-3 drift read flat)
+RATIO_TALL_DEC, RATIO_TALL_H = 2, 0.5
 
 
 def log_ticks(lo, hi, most=5):
@@ -734,7 +737,6 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
         e, q = np.asarray(m["edges"], float), np.flatnonzero(np.asarray(m["pred"], float))
         if q.size:
             lo, hi = min(lo, e[q[0]]), max(hi, e[q[-1] + 1])
-    r = hist_ratio(ax)
     ax.stairs(tc, te, color="k", label="truth", zorder=5)   # first in the legend, on top of the predictions
     rats = []
     for m in models:
@@ -753,12 +755,20 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
         if log_ratio:   # the positive ratios and 1, no mirrored half (cold read 2026-12-14: an empty 1e-5..1 band)
             p = np.concatenate([x[np.isfinite(x) & (x > 0)] for x in (shared_ratios or rats)] + [np.ones(1)])
             ratio = (float(p.min()), max(ratio[1], 1.0))
+    tall = log_ratio and auto and ratio[1] / ratio[0] > 10.0 ** RATIO_TALL_DEC
+    r = hist_ratio(ax, RATIO_TALL_H if tall else 0.25)
     for m, rat in zip(models, rats):
         st = m.get("style", {})
         ax.stairs(np.asarray(m["pred"], float), np.asarray(m["edges"], float), label=m["label"], **st)
         # beyond explicit limits: drawn at the edge ("edge"), or left out ("hide": the caller names those bins)
         rr = np.where(rat > 0, rat, np.nan) if zero else rat if auto else np.clip(rat, *ratio) if beyond == "edge" else np.where((rat < ratio[0]) | (rat > ratio[1]), np.nan, rat)
         r.stairs(rr, np.asarray(m["edges"], float), baseline=None, **st)
+        e = np.asarray(m["edges"], float)
+        f = np.isfinite(rr) & ((rr > 0) if log_ratio else True)
+        lone = f & ~np.r_[False, f[:-1]] & ~np.r_[f[1:], False]   # a bin with no ratio either side: a marker, so a lone
+        if lone.any():                                            # segment reads as one bin, not a clipped line
+            r.plot((e[:-1][lone] + e[1:][lone]) / 2, rr[lone], ls="None", marker="o", ms=2.5,
+                   color=st.get("color", "k"), zorder=st.get("zorder", 2))
     r.axhline(1, color="k", lw=0.8)                     # the truth line, as thin as the papers' ratio reference
     if not auto:
         dlo, dhi = ratio_range(rats)
@@ -776,10 +786,11 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
                 f"{fin.max():.4g}): leave ratio='auto' so every bin is inside the frame"]
     if log_ratio:
         r.set_yscale("log")
-        pad = max(ratio[1] / ratio[0], 1.01) ** 0.06
+        pad = max(ratio[1] / ratio[0], 1.01) ** 0.1   # a tenth of the span: a line at the largest ratio clears the frame
         lo_f = ratio[0] / pad
         r.set_ylim(lo_f, ratio[1] * pad)
-        ticks = _spread([1.0] + log_ticks(*ratio, most=3), np.log10)
+        ticks = (_spread([1.0] + log_ticks(*ratio, most=6), np.log10, gap=0.12) if tall
+                 else _spread([1.0] + log_ticks(*ratio, most=3), np.log10))
         labels = [_log_tick_label(v) for v in ticks]
         if zero:
             for m, rat in zip(models, rats):
@@ -788,7 +799,7 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
                 if z.size:
                     r.plot((e[z] + e[z + 1]) / 2, np.full(z.size, lo_f), ls="None", marker="v", ms=4, clip_on=False,
                            zorder=6, color=m.get("style", {}).get("color", "k"))
-            ax.plot([], [], ls="None", marker="v", ms=4, color=C.grey, label=NO_PRED_LABEL)
+            ax.plot([], [], ls="None", marker="v", ms=4, color=C.grey, label=NO_PRED_LABEL)   # marked in that arm's colour
     elif auto:
         # asinh axis centred on 1: linear within the bulk's width w, logarithmic beyond, so one large bin keeps its
         # place in the frame without flattening the bulk (Joaquin 2026-11-17 and 2026-12-08; repo reviewer 2026-12-08)

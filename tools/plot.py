@@ -230,7 +230,7 @@ def _delta_body(ps, spec, recs, fig, a):
         h, e = np.asarray(d["counts"], float), np.asarray(d["edges"], float)
         if spec.get("abs"):   # |Delta| on log-spaced edges, as arXiv:2603.22407 (D42): the fraction per unit log10|Delta|
             h = h / h.sum() / np.diff(np.log10(e))
-        a.stairs(h, e, color=c, linestyle=ls, label=s.get("label"))
+        a.stairs(h, e, color=c, linestyle=ls, label=s.get("label"), **({"zorder": s["zorder"]} if "zorder" in s else {}))
     sym = spec.get("delta", DELTA)   # "delta": the symbol of another target (e.g. V)
     if spec.get("abs"):   # linear y: an empty bin is drawn on the axis, each arm one continuous line
         a.set_xscale("log")
@@ -272,7 +272,8 @@ def truepred(ps, spec, recs):
 def _truepred_body(ps, spec, recs, fig, ax):
     by = {d["arm"]: d for d in recs}
     models = [{"label": s.get("label"), "edges": by[k]["edges"], "pred": by[k]["pred"], "truth": by[k]["truth"],
-               "style": {"color": _style(ps, s)["color"], "linestyle": s.get("line", "-") or "-"}} for k, s in spec["arms"].items() if k in by]
+               "style": {"color": _style(ps, s)["color"], "linestyle": s.get("line", "-") or "-",
+                         **({"zorder": s["zorder"]} if "zorder" in s else {})}} for k, s in spec["arms"].items() if k in by]
     rng = "auto"   # asinh axis over every bin's ratio, scaled by the bulk (plot_style.true_pred_hist)
     sh = [np.asarray(x, float) for x in spec["shared_ratios"]] if spec.get("shared_ratios") else None
     r = ps.true_pred_hist(ax, models, ratio=rng, log_ratio=bool(spec.get("log_ratio")), xlabel=spec.get("xlabel"),
