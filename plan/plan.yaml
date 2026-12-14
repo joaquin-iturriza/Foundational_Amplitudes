@@ -105066,6 +105066,10 @@ entries:
       3/3; held-out gg->ZH 2 9.45 vs 3.05 +0.507 0/2; Z'' 6 0.266 vs 0.333 -0.312 4/0; 2HDM 6 0.008 vs 0.012 -0.094 2/0. Cold
       reads of both: READABLE.'
     sent: 2026-12-14T10:22
+  - at: '2026-12-14T10:45:51+00:00'
+    text: '2026-12-14: sec:fg-pair paragraph ''Adapting F_g to catalog_v4'' (b9472cb1f, notes-editor PASS after fixes; numbers
+      from fg_levels.py moved @d6f1dc91d) and the plain-text note to Suprio backups/suprio_requests/2026-12-14_fg_our_changes.txt
+      from the same content.'
   ask: 'Permission classifier refusal: only you can add the md_allowlist line for the note to Suprio (step 3). Type: ! echo
     ''backups/suprio_requests/2026-12-09_fg_our_changes.tex   # Joaquin 2026-12-09: "can you write something explaining the
     modifications we did on our side?"'' >> ~/work/FA/.claude/md_allowlist.txt'
