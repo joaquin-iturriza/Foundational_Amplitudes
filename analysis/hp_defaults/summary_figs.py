@@ -90,7 +90,14 @@ def lr_cells(rows, cells, norm):
             axs[0].scatter([], [], s=s, marker="s", color=ps.C.grey, edgecolors="k",
                         label=f"{lo} or {hi} searches" if hi == lo + 1 else f"{lo} to {hi} searches" if hi < 10 ** 9 else f"{lo} or more searches")
         axs[0].scatter([], [], s=35, marker="s", facecolors="none", edgecolors="k", label="only at window edge")
-        place_legend(fig, axs)
+        if len(sus) == 1:   # one panel: the legend in two columns above the data, the y range stretched only as far as it needs
+            ps.layout(fig); ps.apply_headroom(fig)
+            ax = axs[0]
+            lo, hi = ax.get_ylim()
+            ax.set_ylim(lo, hi * 10 ** 1.6)   # shortcut: stretch tuned by eye for 2 legend rows, redo if the legend grows
+            ps.legend(ax, "upper left", ncol=2, fontsize=ps.LEGEND_MIN_PT)
+        else:
+            place_legend(fig, axs)
         ps.save(fig, os.path.join(FIGS, f"lr_cells_{st.replace('-', '')}"))
 
 
@@ -121,6 +128,7 @@ def other_hps(rows):
             present = [s for s in ORDER if any(r["setting"] == st and r["setup_label"] == s for r in rows)]
             for j, su in enumerate(present):
                 y0 = i + (j - (len(present) - 1) / 2) * 0.13
+                jj = j - (len(present) - 1) / 2   # dodge index: the median markers of f_warm and lambda panels are shifted in x
                 rs = [r for r in rows if r["setting"] == st and r["setup_label"] == su and sk in r["swept"]]
                 if k == "ema_on":
                     v = [str(r["ema"]).lower() == "true" for r in rs if str(r["ema"]).lower() in ("true", "false")]
@@ -153,7 +161,8 @@ def other_hps(rows):
                 row = {"hp": k, "setting": st, "setup": su, "n": len(pts), "n_interior": len(inn)}
                 if len(inn) >= 3:
                     q1, q2, q3 = np.percentile(inn, [25, 50, 75])
-                    ax.errorbar([q2], [y0], xerr=[[q2 - q1], [q3 - q2]], fmt=m, color="k", mfc=c)
+                    sh = (lambda v: v) if st != "fine-tune" else (lambda v: v + 0.02 * jj) if k == "warmup_frac" else (lambda v: v * 10 ** (0.2 * jj)) if k == "reg_lambda" else (lambda v: v)
+                    ax.errorbar([sh(q2)], [y0], xerr=[[sh(q2) - sh(q1)], [sh(q3) - sh(q2)]], fmt=m, color="k", mfc=c)   # dodge: marker and bar shifted, the table keeps the true values
                     ir = [x[2] for x in pts if not x[1]]
                     rt = spearmanr([x["t_steps"] for x in ir], inn)[0]
                     rd = spearmanr([x["D_per_proc"] for x in ir], inn)[0]

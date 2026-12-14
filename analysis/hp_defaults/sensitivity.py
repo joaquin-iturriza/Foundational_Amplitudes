@@ -152,6 +152,7 @@ def draw(rows):
                     v = [r["spread"] for r in rs if r["setup"] == su and r["mattered"] == hit]
                     if v:
                         ax.scatter(v, i + rng.uniform(-0.25, 0.25, len(v)), marker=m, s=12, alpha=0.6,
+                                   zorder=2 if su.endswith("random") else 3,   # the grey random-search points under the setups
                                    facecolors=c if hit else "none", edgecolors=c)
             if rs:
                 ax.plot([np.median([r["spread"] for r in rs])] * 2, [i - 0.35, i + 0.35], color="k", lw=2)
