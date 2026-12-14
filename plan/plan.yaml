@@ -107533,6 +107533,7 @@ entries:
     '4': FA-ccin2p3-e4f5c0c7 FA-ccin2p3-655de336 FA-ccin2p3-588ca113 FA-ccin2p3-c9bd57df
     '6': FA-jeanzay-0f705540
     '7': FA-ccin2p3-0ebe3f2d
+    '5': detach fgft_floors
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
     '2': '2026-12-14T10:59:30+00:00'
@@ -107540,6 +107541,7 @@ entries:
     '3': '2026-12-14T18:33:35+00:00'
     '6': '2026-12-14T20:19:34+00:00'
     '7': '2026-12-14T20:19:42+00:00'
+    '5': '2026-12-14T20:20:06+00:00'
   handoff:
     state: 'Part B (Joaquin d dbar->ZZZ show me): figs/zzz_delta passed the main session cold read; figs/zzz_regions v4 sent
       (analysis/fg_preproc/zzz_show.py @a098b6e6e; captions in scratchpad zzz_*.caption.txt); y range not capped at 1.5 because
