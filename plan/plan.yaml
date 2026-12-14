@@ -41756,7 +41756,7 @@ entries:
       something or not?''; D882 ''Yes, that pid vs qn is replaced.''; no earlier result (searched docs/results.tex for kit_bulk,
       kit_median, pidqn: draft figures, not results)'
     blocks: nothing
-    blocks_steps: []
+    blocks_steps: &id003 []
   - ask: 'Your hold: D642 ("In any case, I didn''t ask you to redraw figure in the draft, I want to see the new figures then
       we decide what we do.", covering draft_rewrite steps 5(b), 5(c): no draft figure redrawn until you decide). You saw
       the median versions as separate files on 1 December, after your "If possible yes". For each of these seven draft figures,
@@ -41830,7 +41830,11 @@ entries:
     prior: 'D941 "I said for some we put both, we change the others, with the necessary text changes"; finding 2026-12-14
       (draft_rewrite: Figs. 18, 20 left, 21, 22 swapped to the median)'
     blocks: nothing
-    blocks_steps: &id003 []
+    blocks_steps: []
+    answered_at: '2026-12-14T20:06:22+00:00'
+    decision: D948
+    withdrawn_at: '2026-12-14T20:06:22+00:00'
+    withdrawn_why: 'D948 ''2. Just leave it like that'' answers it: Fig. 20''s right panel stays in MSE, said in its caption'
   - ask: 'Scope: Fig. 20''s right panel (the input ablation) cannot be redrawn in the median as you asked for the figures
       other than 14 and 16: the eight trained networks exist, but the 448-process data pools they were scored on were deleted
       from the cluster scratch and exist on no site. Either we regenerate those 448 pools (train and validation, same cuts)
@@ -43405,16 +43409,17 @@ entries:
     checked_at: '2026-12-08T10:41:07+00:00'
   step_waits_at:
     '6': '2026-12-08T10:55:43+00:00'
-  ask: 'Scope: Fig. 20''s right panel (the input ablation) cannot be redrawn in the median as you asked for the figures other
-    than 14 and 16: the eight trained networks exist, but the 448-process data pools they were scored on were deleted from
-    the cluster scratch and exist on no site. Either we regenerate those 448 pools (train and validation, same cuts) and re-score
-    the eight networks in the median, checking that the rebuilt pools reproduce each run''s stored normalisation; or this
-    one panel stays in MSE, said in its caption. Which?'
-  waiting_since: '2026-12-14T18:36:47+00:00'
-  searched: 'site decisions D938, D941 (median replaces MSE for the others) and CLAUDE.md data rules: none covers lost data;
-    regeneration costs generation time on 448 processes'
-  ask_prior: 'D941 "I said for some we put both, we change the others, with the necessary text changes"; finding 2026-12-14
-    (draft_rewrite: Figs. 18, 20 left, 21, 22 swapped to the median)'
+  ask: 'Scope: keep or revert each of the four draft changes already in the working draft: Fig. 28 (bulk MSE) -> bulk panels
+    of Figs. 29-31; Fig. 27 (median log|M|^2 in the limits) -> limit panels of Figs. 29-31; Fig. 17 (pID vs QN MSE scatter)
+    -> the zero-shot box plot; the Benchmark paragraph rewritten for LLoCa + factor and L-GATr slim on R or V/B-U'
+  waiting_since: '2026-12-09T16:26:12+00:00'
+  searched: 'site decisions: D880/D881/D882 authorise replacing obviously replaced figures and pidqn; none names the Benchmark
+    paragraph or confirms these replacements after seeing them'
+  ask_prior: 'D880 ''Okay, if these results obviously replace something in the draft, then just replace it instead of leaving
+    the old things there, but tell me first.''; D881 ''It is obviously replaced, what are you talking about, these are exactly
+    the same figures but intentionally deciding to show the configurations that matter, what is your understanding of replacing
+    something or not?''; D882 ''Yes, that pid vs qn is replaced.''; no earlier result (searched docs/results.tex for kit_bulk,
+    kit_median, pidqn: draft figures, not results)'
   blocks: nothing
   blocks_steps: *id003
 - id: zng_uq_benchmark
