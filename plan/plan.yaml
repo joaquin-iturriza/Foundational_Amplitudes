@@ -99748,8 +99748,8 @@ entries:
       ends; no prior fine-tune of these cells.'
   step_waits:
     '2': 2026-12-15 the main session's cold read of the 26 storyline 4b figures sent 2026-12-14, then the results.tex write-up
-    '8': 2026-12-15 the revised stage-B design with its four FIX points done (B3 per-probe candidate factor, sidecar wall
-      times and MadEvent sizing, disk, B2/B3 mimicB readout with a dry run)
+    '8': 2026-12-15 the next owner picks it up from the 2026-12-14 hand-off (owner aee245a4fb441d492 closed at the context
+      limit)
     '9': 2026-12-15 its design, next after the 4b hand-back (targets v4_gg_httx, v4_ddx_httx and the multi-H picks of data/storyline4b.json)
     '10': 2026-12-15 the next owner revises the design per the FIX of a60f2a9bdea9e0b8f (finding 2026-12-14) and plan-asks
       the 3-vs-8 trial question
@@ -100910,7 +100910,7 @@ entries:
     '5': '2026-12-07T20:42:07+00:00'
     '6': '2026-12-07T21:31:51+00:00'
     '7': '2026-12-07T21:54:19+00:00'
-    '8': '2026-12-14T00:12:23+00:00'
+    '8': '2026-12-14T18:15:36+00:00'
     '3': '2026-12-09T12:21:15+00:00'
     '2': '2026-12-14T17:08:00+00:00'
     '9': '2026-12-14T15:00:18+00:00'
