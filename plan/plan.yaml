@@ -102582,6 +102582,8 @@ entries:
       soft x0 0.7, forward) on the catalog''s one-loop pools where U is non-zero, against plain V/B at the catalog''s HPs,
       read on med|ln(V_pred/V_true)| per process and region; designed once Joaquin says the catalog goes ahead on V/B - U
       in place of D828''s (V/B)/K'
+    14: 'Memmap V/B parity (repo-reviewer''s merge condition on 7222698e9): read FA-ccin2p3-800fed8e (analysis/loop_r/chunks_check/m10_parity.sh
+      @ec537c308)'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -106075,6 +106077,12 @@ entries:
       if:
       - 'V/B - U better on the catalog: adopt it as the one-loop target where U is non-zero'
       - 'not better: report per-process figures, keep V/B'
+    14:
+      feeds: whether step 10's catalogue pair may train on the memmap V/B path
+      if:
+      - 'three PARITY_OK lines: the memmap V/B path stands; remove worktrees/loopr_mmap_vb with scripts/remove_worktree.sh'
+      - 'a PARITY_FAIL: fix the memmap V/B path where it differs, or revert the data_mmap part of 7222698e9; rerun the parity
+        before any memmap V/B run'
   step_waits:
     '9': FA-jeanzay-d0705b06 FA-jeanzay-6f8597da FA-jeanzay-dd209c11 FA-jeanzay-96fafb98 FA-jeanzay-b512de25 FA-jeanzay-0dcbfedd
       FA-jeanzay-21ccd1b4 FA-jeanzay-5321189d FA-jeanzay-9ef94d44 FA-jeanzay-c7377366 FA-jeanzay-091c812a FA-jeanzay-7a916265
