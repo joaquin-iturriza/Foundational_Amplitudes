@@ -3925,9 +3925,14 @@ def cmd_withdraw(a):
             if rec is None:
                 rec = {"ask": e["ask"], "at": e.get("waiting_since")}
                 e.setdefault("asks", []).append(rec)
+        if rec["ask"].startswith("Permission classifier refusal:") and not (getattr(a, "next_route", None) or "").strip():
+            sys.exit("plan: not withdrawn: a permission-classifier refusal blocks a whole site; give --next-route "
+                     "\"<the route tried next and its outcome>\" (CLAUDE.md: replace the refused route with the next at once)")
         t = now().isoformat()
         # answered_at + decision: the re-ask guards (plan ask, the Stop check) treat it as settled from now on
         rec.update(answered_at=t, decision=a.decision, withdrawn_at=t, withdrawn_why=a.why)
+        if getattr(a, "next_route", None):
+            rec["next_route"] = a.next_route.strip()
         if rec["ask"] != e.get("ask"):            # an older ask: the entry's current question stays
             return print("plan: %s's ask of %s withdrawn, settled by %s" % (a.id, a.at, a.decision))
         if e.get("status") == "waiting_user":
@@ -4917,6 +4922,7 @@ def main(argv=None):
         A("--decision", help="the decision (D<n>) in force that settles the question"),
         A("--why", help="how that decision settles the question"),
         A("--dropped", help="instead of --decision: why the user rejected the question itself (closed, no decision)"),
+        A("--next-route", help="required for a 'Permission classifier refusal:' ask: the route tried next and its outcome"),
         A("--set", action="append", metavar="FIELD=VALUE", help="title|question|next=VALUE to change with it "
           "(repeatable)"))
     cmd("ask", cmd_ask, "put an open question for the user on the entry", ID,
