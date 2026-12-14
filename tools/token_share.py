@@ -25,7 +25,7 @@ Kind 2, tool fixes: fix workers whole. Kind 3, code lookups: production Explore 
 session's own searches (Grep, Glob, Bash grep/rg/git grep) as residency, listed apart (they feed the agent's own
 edit, so they are not routable as such).
 """
-import argparse, glob, json, os, re, statistics, sys
+import argparse, datetime as dt, glob, json, os, re, statistics, sys
 from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -794,7 +794,8 @@ def figure_refusals(rep, base, top=10):
     ax.invert_yaxis()
     ax.set_xscale("log")
     ax.set_xlim(0.1, 1e5)  # clear right side for the legend (the longest bar ends near 10^2)
-    ax.set_xlabel("tokens after the refusals, 14 days ($10^6$)")
+    days = (dt.datetime.fromisoformat(rep["window"][1]) - dt.datetime.fromisoformat(rep["window"][0])).total_seconds() / 86400
+    ax.set_xlabel(r"$N_{\rm tok}$ after refusals ($10^6$, %g days)" % round(days, 1))   # was fixed at 14 days
     ps.legend(ax, "lower right")
     ps.save(fig, base)
 

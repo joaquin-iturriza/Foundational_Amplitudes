@@ -1,0 +1,5691 @@
+{
+ "window": [
+  "2026-12-04T00:00",
+  "2026-12-11T00:00"
+ ],
+ "unit": "input+output+cache read+cache write, deduplicated message ids",
+ "total_tokens": 6523311645,
+ "role_tokens": {
+  "main session": 1301905969,
+  "mechanical workers": 134474762,
+  "other agents": 481540030,
+  "reviewers": 263267740,
+  "owners": 4342123144
+ },
+ "refusal_tokens_by_role": {
+  "main session": {
+   "n": 472,
+   "lo": 130857190,
+   "hi": 442329742,
+   "share_of_role_hi": 0.33975552192894204,
+   "share_of_role_lo": 0.10051201324509788
+  },
+  "mechanical workers": {
+   "n": 188,
+   "lo": 10484928,
+   "hi": 11368227,
+   "share_of_role_hi": 0.08453799680270116,
+   "share_of_role_lo": 0.07796948545631187
+  },
+  "reviewers": {
+   "n": 29,
+   "lo": 2256768,
+   "hi": 2679879,
+   "share_of_role_hi": 0.010179291241684226,
+   "share_of_role_lo": 0.008572140285779033
+  },
+  "owners": {
+   "n": 783,
+   "lo": 150872930,
+   "hi": 370651862,
+   "share_of_role_hi": 0.08536189548474031,
+   "share_of_role_lo": 0.03474634988380698
+  },
+  "other agents": {
+   "n": 88,
+   "lo": 9350417,
+   "hi": 11240909,
+   "share_of_role_hi": 0.02334366470010811,
+   "share_of_role_lo": 0.019417735634563962
+  }
+ },
+ "checks": [
+  {
+   "hook": "plan_check",
+   "check": "<entry>: resume its owner _",
+   "n": 162,
+   "lo": 51512792,
+   "hi": 169928343,
+   "usd_hi": 45.08775339999999,
+   "dropped": 4,
+   "repeat": 16,
+   "roles": {
+    "main session": {
+     "n": 162,
+     "lo": 51512792,
+     "hi": 169928343,
+     "msgs_hi": 534,
+     "dropped": 4
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:02:28"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:33:44"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:52:50"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T02:00:59"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T02:57:11"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T03:46:59"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "<entry>: steps you leave uncovered",
+   "n": 66,
+   "lo": 15070185,
+   "hi": 86516222,
+   "usd_hi": 22.083587599999998,
+   "dropped": 12,
+   "repeat": 16,
+   "roles": {
+    "owners": {
+     "n": 65,
+     "lo": 14911699,
+     "hi": 86199082,
+     "msgs_hi": 372,
+     "dropped": 12
+    },
+    "other agents": {
+     "n": 1,
+     "lo": 158486,
+     "hi": 317140,
+     "msgs_hi": 2,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a03cde85e2f61f779.jsonl",
+     "2026-12-09T05:13:35"
+    ],
+    [
+     "agent-a03d9f3eeb81f50c0.jsonl",
+     "2026-12-05T12:01:22"
+    ],
+    [
+     "agent-a052f8ccecf951a28.jsonl",
+     "2026-12-04T03:02:07"
+    ],
+    [
+     "agent-a0b3886b15aade7df.jsonl",
+     "2026-12-07T18:55:34"
+    ],
+    [
+     "agent-a12a50407544c62eb.jsonl",
+     "2026-12-05T10:40:07"
+    ],
+    [
+     "agent-a1402fa6a3b65c037.jsonl",
+     "2026-12-07T13:57:49"
+    ]
+   ]
+  },
+  {
+   "hook": "submit_guard",
+   "check": "placement",
+   "n": 232,
+   "lo": 37889608,
+   "hi": 78993482,
+   "usd_hi": 48.52591319999999,
+   "dropped": 53,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 219387,
+     "hi": 219387,
+     "msgs_hi": 1,
+     "dropped": 0
+    },
+    "mechanical workers": {
+     "n": 51,
+     "lo": 3712299,
+     "hi": 3976809,
+     "msgs_hi": 112,
+     "dropped": 13
+    },
+    "owners": {
+     "n": 171,
+     "lo": 32443371,
+     "hi": 73282735,
+     "msgs_hi": 787,
+     "dropped": 34
+    },
+    "other agents": {
+     "n": 5,
+     "lo": 1271684,
+     "hi": 1271684,
+     "msgs_hi": 23,
+     "dropped": 3
+    },
+    "reviewers": {
+     "n": 4,
+     "lo": 242867,
+     "hi": 242867,
+     "msgs_hi": 28,
+     "dropped": 3
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-06T03:11:07"
+    ],
+    [
+     "agent-a02904838c898afad.jsonl",
+     "2026-12-04T13:54:16"
+    ],
+    [
+     "agent-a02904838c898afad.jsonl",
+     "2026-12-04T13:57:13"
+    ],
+    [
+     "agent-a02904838c898afad.jsonl",
+     "2026-12-04T13:57:17"
+    ],
+    [
+     "agent-a03d2d4a1905ec9bc.jsonl",
+     "2026-12-06T13:45:21"
+    ],
+    [
+     "agent-a03d9f3eeb81f50c0.jsonl",
+     "2026-12-05T11:00:20"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "REPEATED REFUSAL: if this check is wrong, do not answer it again",
+   "n": 30,
+   "lo": 10996969,
+   "hi": 36263875,
+   "usd_hi": 9.532447599999998,
+   "dropped": 2,
+   "repeat": 8,
+   "roles": {
+    "main session": {
+     "n": 30,
+     "lo": 10996969,
+     "hi": 36263875,
+     "msgs_hi": 107,
+     "dropped": 2
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T04:02:56"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T12:16:56"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T14:55:15"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T14:57:32"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T14:58:02"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T14:59:41"
+    ]
+   ]
+  },
+  {
+   "hook": "submit_guard",
+   "check": "design",
+   "n": 20,
+   "lo": 3300207,
+   "hi": 35473518,
+   "usd_hi": 11.146621899999998,
+   "dropped": 8,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 6,
+     "lo": 252758,
+     "hi": 252758,
+     "msgs_hi": 8,
+     "dropped": 4
+    },
+    "owners": {
+     "n": 13,
+     "lo": 2819101,
+     "hi": 34992412,
+     "msgs_hi": 175,
+     "dropped": 3
+    },
+    "other agents": {
+     "n": 1,
+     "lo": 228348,
+     "hi": 228348,
+     "msgs_hi": 9,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-a02904838c898afad.jsonl",
+     "2026-12-04T13:54:45"
+    ],
+    [
+     "agent-a299008e39f22169b.jsonl",
+     "2026-12-05T04:52:00"
+    ],
+    [
+     "agent-a2a51f33914904055.jsonl",
+     "2026-12-08T17:52:27"
+    ],
+    [
+     "agent-a2a51f33914904055.jsonl",
+     "2026-12-08T17:52:42"
+    ],
+    [
+     "agent-a30680473b2153d98.jsonl",
+     "2026-12-08T15:03:36"
+    ],
+    [
+     "agent-a5fa5ef5cd40e837a.jsonl",
+     "2026-12-08T14:10:32"
+    ]
+   ]
+  },
+  {
+   "hook": "review_backlog",
+   "check": "a commit while the <pillar> pillar is overdue and has uncommitted chan",
+   "n": 68,
+   "lo": 10528537,
+   "hi": 31519770,
+   "usd_hi": 17.8997942,
+   "dropped": 26,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 271280,
+     "hi": 271280,
+     "msgs_hi": 2,
+     "dropped": 1
+    },
+    "mechanical workers": {
+     "n": 16,
+     "lo": 664630,
+     "hi": 664630,
+     "msgs_hi": 26,
+     "dropped": 10
+    },
+    "owners": {
+     "n": 49,
+     "lo": 9053823,
+     "hi": 30045056,
+     "msgs_hi": 320,
+     "dropped": 14
+    },
+    "other agents": {
+     "n": 2,
+     "lo": 538804,
+     "hi": 538804,
+     "msgs_hi": 3,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-06T03:40:55"
+    ],
+    [
+     "agent-a0006dda7e71bd713.jsonl",
+     "2026-12-04T11:57:34"
+    ],
+    [
+     "agent-a03d9f3eeb81f50c0.jsonl",
+     "2026-12-05T11:59:04"
+    ],
+    [
+     "agent-a12a50407544c62eb.jsonl",
+     "2026-12-05T07:36:42"
+    ],
+    [
+     "agent-a12a50407544c62eb.jsonl",
+     "2026-12-05T11:11:06"
+    ],
+    [
+     "agent-a15626168fb0f2e62.jsonl",
+     "2026-12-07T16:05:38"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "figures handed back for Joaquin neither sent nor deferred",
+   "n": 27,
+   "lo": 7128944,
+   "hi": 29299741,
+   "usd_hi": 8.811289,
+   "dropped": 0,
+   "repeat": 2,
+   "roles": {
+    "main session": {
+     "n": 27,
+     "lo": 7128944,
+     "hi": 29299741,
+     "msgs_hi": 108,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T14:54:45"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T15:01:30"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T15:05:31"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T19:57:31"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T00:42:50"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T01:11:01"
+    ]
+   ]
+  },
+  {
+   "hook": "brief_guard",
+   "check": "this brief lacks the rules block of _",
+   "n": 105,
+   "lo": 9459793,
+   "hi": 24185700,
+   "usd_hi": 12.8218702,
+   "dropped": 37,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 24,
+     "lo": 3288197,
+     "hi": 7134365,
+     "msgs_hi": 45,
+     "dropped": 0
+    },
+    "owners": {
+     "n": 28,
+     "lo": 4696804,
+     "hi": 14832428,
+     "msgs_hi": 118,
+     "dropped": 3
+    },
+    "other agents": {
+     "n": 53,
+     "lo": 1474792,
+     "hi": 2218907,
+     "msgs_hi": 38,
+     "dropped": 34
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:31:03"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T10:16:34"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T13:56:31"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T15:30:23"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T18:05:07"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T00:43:16"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "findings answering Joaquin neither sent nor deferred",
+   "n": 14,
+   "lo": 4775825,
+   "hi": 22672448,
+   "usd_hi": 5.973711800000002,
+   "dropped": 1,
+   "repeat": 1,
+   "roles": {
+    "main session": {
+     "n": 14,
+     "lo": 4775825,
+     "hi": 22672448,
+     "msgs_hi": 69,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T17:18:06"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T13:42:53"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T13:47:51"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T15:01:52"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T15:09:55"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-08T11:21:07"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "<entry>: no live owner: open events _",
+   "n": 12,
+   "lo": 3978988,
+   "hi": 21416369,
+   "usd_hi": 5.488123400000003,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 12,
+     "lo": 3978988,
+     "hi": 21416369,
+     "msgs_hi": 65,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T00:26:31"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T02:13:36"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T07:43:45"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T13:29:24"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T15:27:06"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T22:16:16"
+    ]
+   ]
+  },
+  {
+   "hook": "brief_guard",
+   "check": "a mechanical-worker brief carries the mechanical rules block of _",
+   "n": 37,
+   "lo": 7530126,
+   "hi": 19588099,
+   "usd_hi": 6.407357799999999,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 6,
+     "lo": 1626187,
+     "hi": 3295863,
+     "msgs_hi": 16,
+     "dropped": 1
+    },
+    "owners": {
+     "n": 30,
+     "lo": 5697510,
+     "hi": 15670187,
+     "msgs_hi": 79,
+     "dropped": 0
+    },
+    "other agents": {
+     "n": 1,
+     "lo": 206429,
+     "hi": 622049,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-06T11:11:48"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T16:04:10"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T22:16:58"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-08T06:36:46"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-08T14:02:49"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-09T18:28:38"
+    ]
+   ]
+  },
+  {
+   "hook": "auto-mode classifier (not ours)",
+   "check": "permission denied",
+   "n": 43,
+   "lo": 9452631,
+   "hi": 16688735,
+   "usd_hi": 13.848034400000005,
+   "dropped": 17,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 8,
+     "lo": 2864143,
+     "hi": 3350997,
+     "msgs_hi": 16,
+     "dropped": 4
+    },
+    "owners": {
+     "n": 30,
+     "lo": 6162865,
+     "hi": 12912115,
+     "msgs_hi": 201,
+     "dropped": 10
+    },
+    "mechanical workers": {
+     "n": 3,
+     "lo": 174492,
+     "hi": 174492,
+     "msgs_hi": 3,
+     "dropped": 2
+    },
+    "reviewers": {
+     "n": 1,
+     "lo": 94304,
+     "hi": 94304,
+     "msgs_hi": 1,
+     "dropped": 0
+    },
+    "other agents": {
+     "n": 1,
+     "lo": 156827,
+     "hi": 156827,
+     "msgs_hi": 1,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T13:40:42"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T14:57:00"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T14:59:05"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T14:59:14"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T15:11:40"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-06T02:08:38"
+    ]
+   ]
+  },
+  {
+   "hook": "sleep_guard",
+   "check": "foreground waiting",
+   "n": 105,
+   "lo": 14449712,
+   "hi": 15473120,
+   "usd_hi": 60.97013820000004,
+   "dropped": 69,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 287255,
+     "hi": 287255,
+     "msgs_hi": 1,
+     "dropped": 1
+    },
+    "mechanical workers": {
+     "n": 30,
+     "lo": 1477501,
+     "hi": 1551325,
+     "msgs_hi": 183,
+     "dropped": 19
+    },
+    "owners": {
+     "n": 66,
+     "lo": 11423855,
+     "hi": 11801336,
+     "msgs_hi": 1054,
+     "dropped": 44
+    },
+    "other agents": {
+     "n": 6,
+     "lo": 1020093,
+     "hi": 1592196,
+     "msgs_hi": 28,
+     "dropped": 3
+    },
+    "reviewers": {
+     "n": 2,
+     "lo": 241008,
+     "hi": 241008,
+     "msgs_hi": 6,
+     "dropped": 2
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T13:21:31"
+    ],
+    [
+     "agent-a0166261444d7b4eb.jsonl",
+     "2026-12-10T06:22:51"
+    ],
+    [
+     "agent-a02904838c898afad.jsonl",
+     "2026-12-04T13:59:23"
+    ],
+    [
+     "agent-a04d049c6e97e043b.jsonl",
+     "2026-12-04T02:36:01"
+    ],
+    [
+     "agent-a052f8ccecf951a28.jsonl",
+     "2026-12-04T03:01:49"
+    ],
+    [
+     "agent-a081b057f1d0c58d8.jsonl",
+     "2026-12-04T19:32:43"
+    ]
+   ]
+  },
+  {
+   "hook": "wait_guard",
+   "check": "an agent's background command goes through the detacher, so that its e",
+   "n": 66,
+   "lo": 10632739,
+   "hi": 15298111,
+   "usd_hi": 15.329468,
+   "dropped": 19,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 11,
+     "lo": 701164,
+     "hi": 790914,
+     "msgs_hi": 23,
+     "dropped": 5
+    },
+    "owners": {
+     "n": 52,
+     "lo": 9291285,
+     "hi": 13866907,
+     "msgs_hi": 274,
+     "dropped": 12
+    },
+    "other agents": {
+     "n": 2,
+     "lo": 529186,
+     "hi": 529186,
+     "msgs_hi": 9,
+     "dropped": 2
+    },
+    "reviewers": {
+     "n": 1,
+     "lo": 111104,
+     "hi": 111104,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a02904838c898afad.jsonl",
+     "2026-12-04T13:59:50"
+    ],
+    [
+     "agent-a03cde85e2f61f779.jsonl",
+     "2026-12-09T04:28:52"
+    ],
+    [
+     "agent-a03d2d4a1905ec9bc.jsonl",
+     "2026-12-06T13:36:25"
+    ],
+    [
+     "agent-a044837bfd53fa5ed.jsonl",
+     "2026-12-07T15:40:14"
+    ],
+    [
+     "agent-a04d049c6e97e043b.jsonl",
+     "2026-12-04T02:37:28"
+    ],
+    [
+     "agent-a09317afb48832546.jsonl",
+     "2026-12-06T23:02:12"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "<entry> is STALLED",
+   "n": 14,
+   "lo": 4124012,
+   "hi": 13821608,
+   "usd_hi": 3.7802825999999996,
+   "dropped": 1,
+   "repeat": 3,
+   "roles": {
+    "main session": {
+     "n": 14,
+     "lo": 4124012,
+     "hi": 13821608,
+     "msgs_hi": 50,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T18:44:27"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T14:15:35"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T14:27:14"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T10:58:59"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-08T05:35:12"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-08T11:46:18"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "<entry>: no live owner: its owner closed and _ next steps wait",
+   "n": 8,
+   "lo": 2709846,
+   "hi": 12502365,
+   "usd_hi": 3.6616657999999997,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 8,
+     "lo": 2709846,
+     "hi": 12502365,
+     "msgs_hi": 36,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:55:44"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T14:30:51"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T18:24:37"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T14:04:45"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-08T10:42:15"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-08T23:43:02"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "CONTEXT GUARD: the context is near compaction",
+   "n": 6,
+   "lo": 2590514,
+   "hi": 12115268,
+   "usd_hi": 2.9930774,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 6,
+     "lo": 2590514,
+     "hi": 12115268,
+     "msgs_hi": 28,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T00:59:00"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T07:01:52"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T13:20:31"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T13:47:10"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T16:57:32"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T17:18:23"
+    ]
+   ]
+  },
+  {
+   "hook": "kit",
+   "check": "value guard: refused, a KIT value",
+   "n": 27,
+   "lo": 4862780,
+   "hi": 11781862,
+   "usd_hi": 6.259547,
+   "dropped": 5,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 21,
+     "lo": 4252834,
+     "hi": 11144212,
+     "msgs_hi": 99,
+     "dropped": 5
+    },
+    "other agents": {
+     "n": 3,
+     "lo": 499841,
+     "hi": 499841,
+     "msgs_hi": 3,
+     "dropped": 0
+    },
+    "mechanical workers": {
+     "n": 3,
+     "lo": 110105,
+     "hi": 137809,
+     "msgs_hi": 4,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a21af3d9d9817db00.jsonl",
+     "2026-12-08T16:27:15"
+    ],
+    [
+     "agent-a30680473b2153d98.jsonl",
+     "2026-12-08T15:14:06"
+    ],
+    [
+     "agent-a40c62b641d76d8d2.jsonl",
+     "2026-12-08T16:31:24"
+    ],
+    [
+     "agent-a40c62b641d76d8d2.jsonl",
+     "2026-12-08T16:31:25"
+    ],
+    [
+     "agent-a46b10fc4432bf936.jsonl",
+     "2026-12-08T22:08:29"
+    ],
+    [
+     "agent-a4f5b61a366993ab4.jsonl",
+     "2026-12-09T13:51:04"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "no waiter is armed: run _ in the background",
+   "n": 9,
+   "lo": 2951612,
+   "hi": 11621354,
+   "usd_hi": 3.0619329999999993,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 9,
+     "lo": 2951612,
+     "hi": 11621354,
+     "msgs_hi": 35,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T00:14:12"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T12:16:09"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T17:30:57"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T20:09:25"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T20:59:43"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-08T14:21:40"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "<entry>: no live owner: ready step _ of <entry> has no one working on ",
+   "n": 6,
+   "lo": 1987911,
+   "hi": 9406577,
+   "usd_hi": 2.4419576000000003,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 6,
+     "lo": 1987911,
+     "hi": 9406577,
+     "msgs_hi": 27,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T10:03:10"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T14:25:15"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T18:53:15"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T23:56:21"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T00:07:22"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T09:07:10"
+    ]
+   ]
+  },
+  {
+   "hook": "brief_guard",
+   "check": "tasks put in sequence",
+   "n": 13,
+   "lo": 3301493,
+   "hi": 8093536,
+   "usd_hi": 2.4077878000000004,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 13,
+     "lo": 3301493,
+     "hi": 8093536,
+     "msgs_hi": 31,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:32:47"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:33:13"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:56:11"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T02:14:32"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T10:03:38"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T11:02:55"
+    ]
+   ]
+  },
+  {
+   "hook": "submit_guard",
+   "check": "budget",
+   "n": 31,
+   "lo": 6835960,
+   "hi": 7090777,
+   "usd_hi": 8.2332148,
+   "dropped": 6,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 1,
+     "lo": 51569,
+     "hi": 51569,
+     "msgs_hi": 1,
+     "dropped": 0
+    },
+    "owners": {
+     "n": 30,
+     "lo": 6784391,
+     "hi": 7039208,
+     "msgs_hi": 119,
+     "dropped": 6
+    }
+   },
+   "examples": [
+    [
+     "agent-a02904838c898afad.jsonl",
+     "2026-12-04T13:57:07"
+    ],
+    [
+     "agent-a04d049c6e97e043b.jsonl",
+     "2026-12-04T03:30:38"
+    ],
+    [
+     "agent-a1b6af4bfdf30dc59.jsonl",
+     "2026-12-04T12:20:51"
+    ],
+    [
+     "agent-a1e694dfc6b8df9c3.jsonl",
+     "2026-12-04T00:38:56"
+    ],
+    [
+     "agent-a294c76d7c7d2b5ac.jsonl",
+     "2026-12-07T20:47:17"
+    ],
+    [
+     "agent-a2c75cb206b4fb98f.jsonl",
+     "2026-12-05T03:15:10"
+    ]
+   ]
+  },
+  {
+   "hook": "wait_guard",
+   "check": "a background command that polls or <entry> is refused: nobody waits on",
+   "n": 48,
+   "lo": 6982150,
+   "hi": 6982150,
+   "usd_hi": 29.665227199999983,
+   "dropped": 36,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 4,
+     "lo": 791096,
+     "hi": 791096,
+     "msgs_hi": 11,
+     "dropped": 2
+    },
+    "owners": {
+     "n": 25,
+     "lo": 4171973,
+     "hi": 4171973,
+     "msgs_hi": 532,
+     "dropped": 21
+    },
+    "mechanical workers": {
+     "n": 14,
+     "lo": 673008,
+     "hi": 673008,
+     "msgs_hi": 42,
+     "dropped": 9
+    },
+    "other agents": {
+     "n": 5,
+     "lo": 1346073,
+     "hi": 1346073,
+     "msgs_hi": 83,
+     "dropped": 4
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T16:13:43"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-08T22:24:46"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-08T22:46:51"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-10T05:36:45"
+    ],
+    [
+     "agent-a03cde85e2f61f779.jsonl",
+     "2026-12-09T04:15:32"
+    ],
+    [
+     "agent-a044837bfd53fa5ed.jsonl",
+     "2026-12-07T15:35:20"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "<entry>: no live owner: sweep ended: kit_hpo_smoke",
+   "n": 4,
+   "lo": 1152685,
+   "hi": 6960740,
+   "usd_hi": 2.0522738,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 4,
+     "lo": 1152685,
+     "hi": 6960740,
+     "msgs_hi": 23,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T16:59:05"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T18:11:18"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T07:06:57"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T10:31:48"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "FA has active work items and the supervisor is not running",
+   "n": 3,
+   "lo": 1051828,
+   "hi": 5902844,
+   "usd_hi": 1.3724686000000001,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 3,
+     "lo": 1051828,
+     "hi": 5902844,
+     "msgs_hi": 16,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-06T14:12:08"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-09T03:27:00"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-09T03:28:49"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_files_guard",
+   "check": "git stash can leave conflict markers in the plan",
+   "n": 39,
+   "lo": 5673310,
+   "hi": 5733881,
+   "usd_hi": 14.648272699999994,
+   "dropped": 12,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 30,
+     "lo": 5001571,
+     "hi": 5001571,
+     "msgs_hi": 250,
+     "dropped": 9
+    },
+    "mechanical workers": {
+     "n": 8,
+     "lo": 400955,
+     "hi": 461526,
+     "msgs_hi": 14,
+     "dropped": 2
+    },
+    "other agents": {
+     "n": 1,
+     "lo": 270784,
+     "hi": 270784,
+     "msgs_hi": 6,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-a052f8ccecf951a28.jsonl",
+     "2026-12-04T02:59:33"
+    ],
+    [
+     "agent-a0b1e0f18ddbab473.jsonl",
+     "2026-12-08T23:14:20"
+    ],
+    [
+     "agent-a0ece81aacf5d90c6.jsonl",
+     "2026-12-05T12:30:19"
+    ],
+    [
+     "agent-a12a50407544c62eb.jsonl",
+     "2026-12-05T11:19:54"
+    ],
+    [
+     "agent-a1b6af4bfdf30dc59.jsonl",
+     "2026-12-04T12:12:54"
+    ],
+    [
+     "agent-a21af3d9d9817db00.jsonl",
+     "2026-12-08T16:26:24"
+    ]
+   ]
+  },
+  {
+   "hook": "submit_guard",
+   "check": "backtick: an unescaped backtick span sits inside a double-quoted strin",
+   "n": 14,
+   "lo": 3815675,
+   "hi": 4871722,
+   "usd_hi": 1.9164012,
+   "dropped": 3,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 14,
+     "lo": 3815675,
+     "hi": 4871722,
+     "msgs_hi": 21,
+     "dropped": 3
+    }
+   },
+   "examples": [
+    [
+     "agent-a18a24c6536b4e09b.jsonl",
+     "2026-12-09T15:37:14"
+    ],
+    [
+     "agent-a258923e623dcb41a.jsonl",
+     "2026-12-07T16:33:45"
+    ],
+    [
+     "agent-a3474f75188b8f322.jsonl",
+     "2026-12-07T10:20:08"
+    ],
+    [
+     "agent-a435e294dc0d381e4.jsonl",
+     "2026-12-08T05:38:45"
+    ],
+    [
+     "agent-a45ae6c5977750488.jsonl",
+     "2026-12-08T16:00:44"
+    ],
+    [
+     "agent-a46b10fc4432bf936.jsonl",
+     "2026-12-08T22:13:16"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "check failed",
+   "n": 9,
+   "lo": 1726861,
+   "hi": 4519751,
+   "usd_hi": 1.1916338,
+   "dropped": 1,
+   "repeat": 8,
+   "roles": {
+    "main session": {
+     "n": 9,
+     "lo": 1726861,
+     "hi": 4519751,
+     "msgs_hi": 19,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:21:20"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:22:53"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:22:58"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:24:00"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:24:46"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:24:50"
+    ]
+   ]
+  },
+  {
+   "hook": "git_verify_guard",
+   "check": "merging seed_draw into trunk brings changes no reviewer has passed",
+   "n": 3,
+   "lo": 793543,
+   "hi": 4184098,
+   "usd_hi": 1.5295252000000001,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 3,
+     "lo": 793543,
+     "hi": 4184098,
+     "msgs_hi": 20,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-a83bdba7a0fd1c45c.jsonl",
+     "2026-12-08T17:58:19"
+    ],
+    [
+     "agent-ac28d440b3ee0a751.jsonl",
+     "2026-12-08T17:42:46"
+    ],
+    [
+     "agent-ac28d440b3ee0a751.jsonl",
+     "2026-12-08T17:43:24"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "submit failed:",
+   "n": 2,
+   "lo": 519705,
+   "hi": 4075387,
+   "usd_hi": 1.0980774,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 2,
+     "lo": 519705,
+     "hi": 4075387,
+     "msgs_hi": 15,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-aabfa5359368f2a84.jsonl",
+     "2026-12-05T15:02:44"
+    ],
+    [
+     "agent-aecba207ada508666.jsonl",
+     "2026-12-05T15:57:53"
+    ]
+   ]
+  },
+  {
+   "hook": "send_check",
+   "check": "an earlier figure was refused and must go first, in order _ fix it and",
+   "n": 24,
+   "lo": 1778090,
+   "hi": 4073106,
+   "usd_hi": 1.8179528000000003,
+   "dropped": 20,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 24,
+     "lo": 1778090,
+     "hi": 4073106,
+     "msgs_hi": 18,
+     "dropped": 20
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T00:01:06"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:31:55"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:31:55"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:31:55"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:31:55"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:31:55"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: Joaquin, after your ",
+   "n": 1,
+   "lo": 407551,
+   "hi": 3873605,
+   "usd_hi": 1.2705883999999998,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 407551,
+     "hi": 3873605,
+     "msgs_hi": 9,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T11:13:33"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "working copy has uncommitted changes",
+   "n": 23,
+   "lo": 3735683,
+   "hi": 3773532,
+   "usd_hi": 1.6267176,
+   "dropped": 2,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 19,
+     "lo": 3499361,
+     "hi": 3499361,
+     "msgs_hi": 28,
+     "dropped": 2
+    },
+    "mechanical workers": {
+     "n": 4,
+     "lo": 236322,
+     "hi": 274171,
+     "msgs_hi": 5,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a03d2d4a1905ec9bc.jsonl",
+     "2026-12-06T13:45:30"
+    ],
+    [
+     "agent-a044837bfd53fa5ed.jsonl",
+     "2026-12-07T14:07:39"
+    ],
+    [
+     "agent-a081b057f1d0c58d8.jsonl",
+     "2026-12-04T19:35:35"
+    ],
+    [
+     "agent-a1b6af4bfdf30dc59.jsonl",
+     "2026-12-04T12:40:32"
+    ],
+    [
+     "agent-a1d0583396b9f2b00.jsonl",
+     "2026-12-06T21:12:45"
+    ],
+    [
+     "agent-a284ed76737e0f1b9.jsonl",
+     "2026-12-04T17:25:38"
+    ]
+   ]
+  },
+  {
+   "hook": "brief_guard",
+   "check": "a deliverable for Joaquin without his words: quote the message that as",
+   "n": 7,
+   "lo": 1660420,
+   "hi": 3393441,
+   "usd_hi": 1.1750844,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 7,
+     "lo": 1660420,
+     "hi": 3393441,
+     "msgs_hi": 15,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:31:15"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T07:45:09"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T11:09:11"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T11:09:13"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T11:09:35"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T13:56:47"
+    ]
+   ]
+  },
+  {
+   "hook": "submit_guard",
+   "check": "decided: training.optimizer=AdamW, but D_ decided MuonAdamW",
+   "n": 1,
+   "lo": 200372,
+   "hi": 3373192,
+   "usd_hi": 0.9339025999999999,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 200372,
+     "hi": 3373192,
+     "msgs_hi": 16,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a679d5411a07d06ae.jsonl",
+     "2026-12-04T00:07:18"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: All _ figures the fr",
+   "n": 1,
+   "lo": 447630,
+   "hi": 2715131,
+   "usd_hi": 0.71687,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 447630,
+     "hi": 2715131,
+     "msgs_hi": 6,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T14:00:35"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_files_guard",
+   "check": "awk on a plan file)",
+   "n": 14,
+   "lo": 2190953,
+   "hi": 2614064,
+   "usd_hi": 4.902155799999999,
+   "dropped": 8,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 11,
+     "lo": 1928835,
+     "hi": 1928835,
+     "msgs_hi": 61,
+     "dropped": 6
+    },
+    "reviewers": {
+     "n": 3,
+     "lo": 262118,
+     "hi": 685229,
+     "msgs_hi": 35,
+     "dropped": 2
+    }
+   },
+   "examples": [
+    [
+     "agent-a044837bfd53fa5ed.jsonl",
+     "2026-12-07T15:14:49"
+    ],
+    [
+     "agent-a12a50407544c62eb.jsonl",
+     "2026-12-05T07:43:21"
+    ],
+    [
+     "agent-a1b87b82d0363a00c.jsonl",
+     "2026-12-04T14:34:51"
+    ],
+    [
+     "agent-a2b4656b7585b4536.jsonl",
+     "2026-12-04T14:12:46"
+    ],
+    [
+     "agent-a46988d85837167d9.jsonl",
+     "2026-12-08T14:30:18"
+    ],
+    [
+     "agent-a4c170309d303dab7.jsonl",
+     "2026-12-06T21:25:11"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "declare --disk-gb <peak GB>",
+   "n": 16,
+   "lo": 2589949,
+   "hi": 2589949,
+   "usd_hi": 1.2354507000000001,
+   "dropped": 3,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 13,
+     "lo": 2424799,
+     "hi": 2424799,
+     "msgs_hi": 19,
+     "dropped": 2
+    },
+    "mechanical workers": {
+     "n": 3,
+     "lo": 165150,
+     "hi": 165150,
+     "msgs_hi": 11,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-a052f8ccecf951a28.jsonl",
+     "2026-12-04T03:04:41"
+    ],
+    [
+     "agent-a1b6af4bfdf30dc59.jsonl",
+     "2026-12-04T12:21:02"
+    ],
+    [
+     "agent-a1d0583396b9f2b00.jsonl",
+     "2026-12-06T21:13:05"
+    ],
+    [
+     "agent-a1e694dfc6b8df9c3.jsonl",
+     "2026-12-04T00:36:54"
+    ],
+    [
+     "agent-a284ed76737e0f1b9.jsonl",
+     "2026-12-04T17:25:41"
+    ],
+    [
+     "agent-a2acacfc5960e1649.jsonl",
+     "2026-12-04T18:32:55"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_files_guard",
+   "check": "git on a plan file)",
+   "n": 14,
+   "lo": 1991265,
+   "hi": 2457543,
+   "usd_hi": 1.5961452000000003,
+   "dropped": 3,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 3,
+     "lo": 993000,
+     "hi": 1459278,
+     "msgs_hi": 4,
+     "dropped": 0
+    },
+    "owners": {
+     "n": 5,
+     "lo": 749635,
+     "hi": 749635,
+     "msgs_hi": 27,
+     "dropped": 2
+    },
+    "reviewers": {
+     "n": 1,
+     "lo": 102739,
+     "hi": 102739,
+     "msgs_hi": 1,
+     "dropped": 0
+    },
+    "mechanical workers": {
+     "n": 5,
+     "lo": 145891,
+     "hi": 145891,
+     "msgs_hi": 5,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T17:57:10"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T18:02:58"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T00:04:31"
+    ],
+    [
+     "agent-a03d2d4a1905ec9bc.jsonl",
+     "2026-12-06T13:42:02"
+    ],
+    [
+     "agent-a1c9c765f387e8c9b.jsonl",
+     "2026-12-05T07:15:44"
+    ],
+    [
+     "agent-a258923e623dcb41a.jsonl",
+     "2026-12-07T15:49:50"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "the context was compacted and this is the first message to Joaquin wit",
+   "n": 5,
+   "lo": 656555,
+   "hi": 2242930,
+   "usd_hi": 0.8707535999999999,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 5,
+     "lo": 656555,
+     "hi": 2242930,
+     "msgs_hi": 17,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T17:35:05"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-08T05:37:27"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-08T15:38:59"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-09T07:28:02"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-09T19:00:59"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: The three arms train",
+   "n": 1,
+   "lo": 270675,
+   "hi": 1920142,
+   "usd_hi": 0.517234,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 270675,
+     "hi": 1920142,
+     "msgs_hi": 7,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T11:10:04"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: Owner of <entry>: _,",
+   "n": 1,
+   "lo": 309160,
+   "hi": 1891691,
+   "usd_hi": 0.5205356,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 309160,
+     "hi": 1891691,
+     "msgs_hi": 6,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T01:56:30"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "<entry>: before ending your turn, put each of these in flight, under _",
+   "n": 7,
+   "lo": 1631531,
+   "hi": 1884816,
+   "usd_hi": 1.6599895999999998,
+   "dropped": 2,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 7,
+     "lo": 1631531,
+     "hi": 1884816,
+     "msgs_hi": 31,
+     "dropped": 2
+    }
+   },
+   "examples": [
+    [
+     "agent-a38bbb23aeebc3455.jsonl",
+     "2026-12-05T02:28:29"
+    ],
+    [
+     "agent-a3fce90b1d7846023.jsonl",
+     "2026-12-08T00:38:50"
+    ],
+    [
+     "agent-a405b7f42d813b1ec.jsonl",
+     "2026-12-04T20:14:15"
+    ],
+    [
+     "agent-a405b7f42d813b1ec.jsonl",
+     "2026-12-04T20:49:06"
+    ],
+    [
+     "agent-a405b7f42d813b1ec.jsonl",
+     "2026-12-04T20:50:54"
+    ],
+    [
+     "agent-a405b7f42d813b1ec.jsonl",
+     "2026-12-05T00:02:50"
+    ]
+   ]
+  },
+  {
+   "hook": "review_backlog",
+   "check": "_ belongs to the <pillar> pillar, which has ~_ unreviewed",
+   "n": 5,
+   "lo": 1311284,
+   "hi": 1871336,
+   "usd_hi": 1.261501,
+   "dropped": 3,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 2,
+     "lo": 596650,
+     "hi": 1024384,
+     "msgs_hi": 4,
+     "dropped": 1
+    },
+    "owners": {
+     "n": 2,
+     "lo": 302570,
+     "hi": 434888,
+     "msgs_hi": 14,
+     "dropped": 1
+    },
+    "other agents": {
+     "n": 1,
+     "lo": 412064,
+     "hi": 412064,
+     "msgs_hi": 3,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T09:57:53"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T14:36:21"
+    ],
+    [
+     "agent-a052f8ccecf951a28.jsonl",
+     "2026-12-04T14:13:43"
+    ],
+    [
+     "agent-aa41887df4ba633e9.jsonl",
+     "2026-12-05T13:26:46"
+    ],
+    [
+     "agent-aba8e94f491cc33f3.jsonl",
+     "2026-12-04T16:21:09"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: Redrawn on the same ",
+   "n": 1,
+   "lo": 441236,
+   "hi": 1790082,
+   "usd_hi": 0.483203,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 441236,
+     "hi": 1790082,
+     "msgs_hi": 4,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T00:05:17"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA RUN_DONE <entry> _ run(s) recorded on <entry> fin",
+   "n": 1,
+   "lo": 438640,
+   "hi": 1775814,
+   "usd_hi": 0.5226956,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 438640,
+     "hi": 1775814,
+     "msgs_hi": 4,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-08T15:23:02"
+    ]
+   ]
+  },
+  {
+   "hook": "wait_guard",
+   "check": "a Monitor is refused: nobody waits on jobs",
+   "n": 9,
+   "lo": 1761460,
+   "hi": 1761460,
+   "usd_hi": 3.0395486000000003,
+   "dropped": 9,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 214915,
+     "hi": 214915,
+     "msgs_hi": 3,
+     "dropped": 1
+    },
+    "owners": {
+     "n": 8,
+     "lo": 1546545,
+     "hi": 1546545,
+     "msgs_hi": 51,
+     "dropped": 8
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-06T03:08:47"
+    ],
+    [
+     "agent-a15626168fb0f2e62.jsonl",
+     "2026-12-07T16:27:49"
+    ],
+    [
+     "agent-a45ae6c5977750488.jsonl",
+     "2026-12-08T15:24:47"
+    ],
+    [
+     "agent-a73e582f31b1ee462.jsonl",
+     "2026-12-09T05:51:36"
+    ],
+    [
+     "agent-a7cf2f5f8da4d3188.jsonl",
+     "2026-12-09T23:58:50"
+    ],
+    [
+     "agent-aa2f28008115aef71.jsonl",
+     "2026-12-09T12:52:46"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "<entry> runs, but no approval in force names it",
+   "n": 1,
+   "lo": 411711,
+   "hi": 1658448,
+   "usd_hi": 0.41093480000000004,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 411711,
+     "hi": 1658448,
+     "msgs_hi": 4,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T17:45:51"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: Joaquin, both figure",
+   "n": 1,
+   "lo": 398838,
+   "hi": 1610161,
+   "usd_hi": 0.407188,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 398838,
+     "hi": 1610161,
+     "msgs_hi": 4,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T16:54:15"
+    ]
+   ]
+  },
+  {
+   "hook": "git_verify_guard",
+   "check": "merging loop_sub into trunk brings changes no reviewer has passed",
+   "n": 1,
+   "lo": 226755,
+   "hi": 1600805,
+   "usd_hi": 0.36870480000000005,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 226755,
+     "hi": 1600805,
+     "msgs_hi": 7,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-acf5a3f5cca9f6f73.jsonl",
+     "2026-12-06T15:28:28"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: The final Z+ng figur",
+   "n": 1,
+   "lo": 395243,
+   "hi": 1591062,
+   "usd_hi": 0.3826532,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 395243,
+     "hi": 1591062,
+     "msgs_hi": 4,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T13:12:11"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: **Still blocked.** I",
+   "n": 1,
+   "lo": 300642,
+   "hi": 1535037,
+   "usd_hi": 0.4899366,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 300642,
+     "hi": 1535037,
+     "msgs_hi": 5,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-06T03:50:25"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: <entry> owner _ clos",
+   "n": 1,
+   "lo": 359288,
+   "hi": 1442422,
+   "usd_hi": 0.3512368,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 359288,
+     "hi": 1442422,
+     "msgs_hi": 4,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-06T04:04:46"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "a figure changed this turn lacks its other format",
+   "n": 1,
+   "lo": 279876,
+   "hi": 1415452,
+   "usd_hi": 0.368021,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 279876,
+     "hi": 1415452,
+     "msgs_hi": 5,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T12:46:25"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: **Pass.** Commit _db",
+   "n": 1,
+   "lo": 325646,
+   "hi": 1338834,
+   "usd_hi": 0.4841294,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 325646,
+     "hi": 1338834,
+     "msgs_hi": 4,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-06T03:58:45"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "<entry>: no live owner: step _ waited on FA-ccin_p_-_ece_ FA-ccin_p_-_",
+   "n": 1,
+   "lo": 406500,
+   "hi": 1222536,
+   "usd_hi": 0.2997232,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 406500,
+     "hi": 1222536,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T21:02:07"
+    ]
+   ]
+  },
+  {
+   "hook": "send_check",
+   "check": "a figure must be one file drawn by a committed tool through ps.save, i",
+   "n": 20,
+   "lo": 1221705,
+   "hi": 1221705,
+   "usd_hi": 0.7952878,
+   "dropped": 14,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 20,
+     "lo": 1221705,
+     "hi": 1221705,
+     "msgs_hi": 6,
+     "dropped": 14
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T00:01:06"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T00:28:48"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:31:55"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:58:02"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:58:28"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T14:56:02"
+    ]
+   ]
+  },
+  {
+   "hook": "review_guard",
+   "check": "the <pillar> lock is held by the reviewer _",
+   "n": 17,
+   "lo": 1202628,
+   "hi": 1202628,
+   "usd_hi": 3.863867000000001,
+   "dropped": 15,
+   "repeat": 0,
+   "roles": {
+    "reviewers": {
+     "n": 17,
+     "lo": 1202628,
+     "hi": 1202628,
+     "msgs_hi": 91,
+     "dropped": 15
+    }
+   },
+   "examples": [
+    [
+     "agent-a0311b0eef868e7b7.jsonl",
+     "2026-12-04T20:10:51"
+    ],
+    [
+     "agent-a2b4656b7585b4536.jsonl",
+     "2026-12-04T14:42:11"
+    ],
+    [
+     "agent-a3133313f933637d3.jsonl",
+     "2026-12-05T01:11:15"
+    ],
+    [
+     "agent-a3bd1940823455648.jsonl",
+     "2026-12-04T20:14:42"
+    ],
+    [
+     "agent-a3bd1940823455648.jsonl",
+     "2026-12-04T20:17:51"
+    ],
+    [
+     "agent-a3bd1940823455648.jsonl",
+     "2026-12-04T20:20:33"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: **hh_ours_over_kit**",
+   "n": 1,
+   "lo": 396871,
+   "hi": 1192076,
+   "usd_hi": 0.2632802,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 396871,
+     "hi": 1192076,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T13:05:15"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "<entry>: no live owner: step _ waited on FA-ccin_p_-_c_a_ FA-jeanzay-e",
+   "n": 1,
+   "lo": 221918,
+   "hi": 1116590,
+   "usd_hi": 0.2800072,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 221918,
+     "hi": 1116590,
+     "msgs_hi": 5,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T02:00:06"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "figures handed back for Joaquin not sent: _ send them",
+   "n": 2,
+   "lo": 597068,
+   "hi": 1090100,
+   "usd_hi": 0.2432386,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 2,
+     "lo": 597068,
+     "hi": 1090100,
+     "msgs_hi": 4,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T04:02:13"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T14:35:44"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "the supervisor reads _ run(s) in it",
+   "n": 4,
+   "lo": 1024018,
+   "hi": 1024018,
+   "usd_hi": 0.25073340000000005,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 4,
+     "lo": 1024018,
+     "hi": 1024018,
+     "msgs_hi": 4,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-aa665dfa5e721ce98.jsonl",
+     "2026-12-05T22:15:35"
+    ],
+    [
+     "agent-ab88f0167d0a4fa4c.jsonl",
+     "2026-12-04T06:47:45"
+    ],
+    [
+     "agent-ab88f0167d0a4fa4c.jsonl",
+     "2026-12-04T07:04:17"
+    ],
+    [
+     "agent-ab88f0167d0a4fa4c.jsonl",
+     "2026-12-04T07:43:48"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "<entry>: no live owner: step _ waited on FA-jeanzay-b_fa_ FA-jeanzay-f",
+   "n": 1,
+   "lo": 335319,
+   "hi": 1008530,
+   "usd_hi": 0.24530180000000001,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 335319,
+     "hi": 1008530,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T02:58:11"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: Joaquin's two-loop f",
+   "n": 1,
+   "lo": 328988,
+   "hi": 1004785,
+   "usd_hi": 0.315519,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 328988,
+     "hi": 1004785,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T12:57:40"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_files_guard",
+   "check": "cp on a plan file)",
+   "n": 3,
+   "lo": 694068,
+   "hi": 1001102,
+   "usd_hi": 2.7846737999999998,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "other agents": {
+     "n": 1,
+     "lo": 191952,
+     "hi": 191952,
+     "msgs_hi": 27,
+     "dropped": 1
+    },
+    "owners": {
+     "n": 2,
+     "lo": 502116,
+     "hi": 809150,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a0897d326990319cc.jsonl",
+     "2026-12-04T13:30:16"
+    ],
+    [
+     "agent-a1e694dfc6b8df9c3.jsonl",
+     "2026-12-04T01:21:54"
+    ],
+    [
+     "agent-adb83e7412643ed9d.jsonl",
+     "2026-12-04T14:10:44"
+    ]
+   ]
+  },
+  {
+   "hook": "plot_script_guard",
+   "check": "this Write makes _ draw a figure of its own",
+   "n": 3,
+   "lo": 488219,
+   "hi": 968496,
+   "usd_hi": 7.8763705999999996,
+   "dropped": 2,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 3,
+     "lo": 488219,
+     "hi": 968496,
+     "msgs_hi": 105,
+     "dropped": 2
+    }
+   },
+   "examples": [
+    [
+     "agent-a30680473b2153d98.jsonl",
+     "2026-12-08T15:06:33"
+    ],
+    [
+     "agent-a955bff37a4d9dd32.jsonl",
+     "2026-12-04T17:12:15"
+    ],
+    [
+     "agent-ac7314b33caada241.jsonl",
+     "2026-12-07T17:34:26"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: <entry>: I did not m",
+   "n": 1,
+   "lo": 304506,
+   "hi": 922167,
+   "usd_hi": 0.2580916,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 304506,
+     "hi": 922167,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-05T13:35:30"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "own words to Joaquin",
+   "n": 2,
+   "lo": 610896,
+   "hi": 917567,
+   "usd_hi": 0.24532500000000002,
+   "dropped": 0,
+   "repeat": 1,
+   "roles": {
+    "main session": {
+     "n": 2,
+     "lo": 610896,
+     "hi": 917567,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T11:56:17"
+    ],
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T11:56:35"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: <entry>: the setup l",
+   "n": 1,
+   "lo": 303868,
+   "hi": 915499,
+   "usd_hi": 0.217536,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 303868,
+     "hi": 915499,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T02:08:58"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: Committed _e_eae_a o",
+   "n": 1,
+   "lo": 299664,
+   "hi": 902178,
+   "usd_hi": 0.2103088,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 299664,
+     "hi": 902178,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T02:05:07"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: Cold read",
+   "n": 1,
+   "lo": 449120,
+   "hi": 898497,
+   "usd_hi": 0.18982200000000002,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 449120,
+     "hi": 898497,
+     "msgs_hi": 2,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T09:12:59"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "<entry> step _ waits on _, which names nothing a tool can read",
+   "n": 3,
+   "lo": 567544,
+   "hi": 891356,
+   "usd_hi": 0.2612244,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 3,
+     "lo": 567544,
+     "hi": 891356,
+     "msgs_hi": 5,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a03d9f3eeb81f50c0.jsonl",
+     "2026-12-05T11:38:11"
+    ],
+    [
+     "agent-aa665dfa5e721ce98.jsonl",
+     "2026-12-05T22:14:19"
+    ],
+    [
+     "agent-abbbbe8b1223ea337.jsonl",
+     "2026-12-05T13:59:18"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: I wrote the four stu",
+   "n": 1,
+   "lo": 292059,
+   "hi": 880505,
+   "usd_hi": 0.2239502,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 292059,
+     "hi": 880505,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-06T03:47:21"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: Joaquin, _ of the _ ",
+   "n": 1,
+   "lo": 212928,
+   "hi": 874196,
+   "usd_hi": 0.2788086,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 212928,
+     "hi": 874196,
+     "msgs_hi": 4,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T14:43:38"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: **Figure check: _ ag",
+   "n": 1,
+   "lo": 281030,
+   "hi": 844014,
+   "usd_hi": 0.19153060000000002,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 281030,
+     "hi": 844014,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T11:12:17"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: Cold read of the fou",
+   "n": 1,
+   "lo": 267566,
+   "hi": 840011,
+   "usd_hi": 0.3275558,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 267566,
+     "hi": 840011,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T14:55:22"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: <entry>, owner _",
+   "n": 1,
+   "lo": 274205,
+   "hi": 826141,
+   "usd_hi": 0.2002218,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 274205,
+     "hi": 826141,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T18:49:29"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA ALERT - _ exited _: _ GB .cache _ GB Fin_ML _ GB ",
+   "n": 1,
+   "lo": 396729,
+   "hi": 793483,
+   "usd_hi": 0.173147,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 396729,
+     "hi": 793483,
+     "msgs_hi": 2,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-09T03:29:48"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "<entry>: no live owner: step _ waited on FA-ccin_p_-b_b_f FA-ccin_p_-_",
+   "n": 1,
+   "lo": 250676,
+   "hi": 757264,
+   "usd_hi": 0.198882,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 250676,
+     "hi": 757264,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T11:01:47"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA RUN jz_archive_store FA-jeanzay-_ecda_ ended FAIL",
+   "n": 1,
+   "lo": 251080,
+   "hi": 754275,
+   "usd_hi": 0.17372500000000002,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 251080,
+     "hi": 754275,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-06T03:24:55"
+    ]
+   ]
+  },
+  {
+   "hook": "submit_guard",
+   "check": "interactive: _ is an eval-only job",
+   "n": 8,
+   "lo": 715518,
+   "hi": 715518,
+   "usd_hi": 0.2734836,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 4,
+     "lo": 539356,
+     "hi": 539356,
+     "msgs_hi": 4,
+     "dropped": 0
+    },
+    "mechanical workers": {
+     "n": 4,
+     "lo": 176162,
+     "hi": 176162,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a2ddfb56a28fda6da.jsonl",
+     "2026-12-04T17:40:36"
+    ],
+    [
+     "agent-a4abf5a14138b59cb.jsonl",
+     "2026-12-04T09:33:25"
+    ],
+    [
+     "agent-a4abf5a14138b59cb.jsonl",
+     "2026-12-04T09:33:25"
+    ],
+    [
+     "agent-a4abf5a14138b59cb.jsonl",
+     "2026-12-04T09:33:25"
+    ],
+    [
+     "agent-a4abf5a14138b59cb.jsonl",
+     "2026-12-04T09:33:25"
+    ],
+    [
+     "agent-ac02a16a985b5fa39.jsonl",
+     "2026-12-04T05:19:21"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "unknown site _",
+   "n": 3,
+   "lo": 697466,
+   "hi": 697466,
+   "usd_hi": 0.17066740000000002,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 3,
+     "lo": 697466,
+     "hi": 697466,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a342c95c82707236a.jsonl",
+     "2026-12-07T00:47:06"
+    ],
+    [
+     "agent-aabfa5359368f2a84.jsonl",
+     "2026-12-05T14:56:44"
+    ],
+    [
+     "agent-ad68eeafc6d32a159.jsonl",
+     "2026-12-05T11:36:57"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "<entry> step _ waits on _, only a date",
+   "n": 2,
+   "lo": 433833,
+   "hi": 683219,
+   "usd_hi": 0.1692898,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 2,
+     "lo": 433833,
+     "hi": 683219,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a556dda892228b4fb.jsonl",
+     "2026-12-05T02:12:18"
+    ],
+    [
+     "agent-abbbbe8b1223ea337.jsonl",
+     "2026-12-05T13:59:22"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "command exited _ on jeanzay",
+   "n": 4,
+   "lo": 483491,
+   "hi": 673505,
+   "usd_hi": 0.19438060000000004,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 3,
+     "lo": 428771,
+     "hi": 618785,
+     "msgs_hi": 5,
+     "dropped": 0
+    },
+    "mechanical workers": {
+     "n": 1,
+     "lo": 54720,
+     "hi": 54720,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a258923e623dcb41a.jsonl",
+     "2026-12-07T16:06:38"
+    ],
+    [
+     "agent-aa195854aaf4edf87.jsonl",
+     "2026-12-04T15:26:41"
+    ],
+    [
+     "agent-abeecd6b723915713.jsonl",
+     "2026-12-06T04:38:05"
+    ],
+    [
+     "agent-afedac6cf12512c3f.jsonl",
+     "2026-12-05T14:48:50"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "finding recorded on <entry>",
+   "n": 3,
+   "lo": 642878,
+   "hi": 642878,
+   "usd_hi": 0.4589656,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 3,
+     "lo": 642878,
+     "hi": 642878,
+     "msgs_hi": 7,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-a052f8ccecf951a28.jsonl",
+     "2026-12-04T03:50:33"
+    ],
+    [
+     "agent-a0ece81aacf5d90c6.jsonl",
+     "2026-12-05T22:03:21"
+    ],
+    [
+     "agent-abbbbe8b1223ea337.jsonl",
+     "2026-12-05T13:58:20"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: NOT DONE, blocked on",
+   "n": 1,
+   "lo": 210182,
+   "hi": 634585,
+   "usd_hi": 0.1601514,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 210182,
+     "hi": 634585,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:43:41"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "<entry>: no live owner: step _ waited on FA-jeanzay-_fd_c FA-jeanzay-_",
+   "n": 1,
+   "lo": 157222,
+   "hi": 633266,
+   "usd_hi": 0.19053540000000002,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 157222,
+     "hi": 633266,
+     "msgs_hi": 4,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-08T05:50:34"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: I have the two-loop ",
+   "n": 1,
+   "lo": 305717,
+   "hi": 613271,
+   "usd_hi": 0.15572960000000002,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 305717,
+     "hi": 613271,
+     "msgs_hi": 2,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-07T15:01:08"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: Only half of Fig _ i",
+   "n": 1,
+   "lo": 199131,
+   "hi": 597814,
+   "usd_hi": 0.1319808,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 199131,
+     "hi": 597814,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-08T13:34:46"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "the ccin_p_ checkout of FA is at _f_eda but local trunk is at bde_a_da",
+   "n": 1,
+   "lo": 261304,
+   "hi": 535789,
+   "usd_hi": 0.19400940000000003,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 261304,
+     "hi": 535789,
+     "msgs_hi": 4,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-ab68a50c2c1e856f8.jsonl",
+     "2026-12-09T01:10:19"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "the ccin_p_ checkout of FA is at f_fb_f_ but local trunk is at e_d_ecc",
+   "n": 1,
+   "lo": 260811,
+   "hi": 525277,
+   "usd_hi": 0.1705886,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 260811,
+     "hi": 525277,
+     "msgs_hi": 2,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-aabfa5359368f2a84.jsonl",
+     "2026-12-05T15:02:32"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "the jeanzay checkout of FA is at e_e_f_ but local trunk is at e_d_f: r",
+   "n": 1,
+   "lo": 254659,
+   "hi": 509853,
+   "usd_hi": 0.1209182,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 254659,
+     "hi": 509853,
+     "msgs_hi": 2,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-aa90aaa124bbc237f.jsonl",
+     "2026-12-10T14:48:16"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "<entry>: no live owner: step _ waited on FA-ccin_p_-f_e_: its runs hav",
+   "n": 1,
+   "lo": 465238,
+   "hi": 465238,
+   "usd_hi": 0.11332060000000001,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 465238,
+     "hi": 465238,
+     "msgs_hi": 1,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T15:21:08"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "not asked: D_ is named without his words: quote them from the decision",
+   "n": 2,
+   "lo": 465030,
+   "hi": 465030,
+   "usd_hi": 0.1088606,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 2,
+     "lo": 465030,
+     "hi": 465030,
+     "msgs_hi": 2,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a405b7f42d813b1ec.jsonl",
+     "2026-12-04T20:44:10"
+    ],
+    [
+     "agent-a405b7f42d813b1ec.jsonl",
+     "2026-12-04T20:44:24"
+    ]
+   ]
+  },
+  {
+   "hook": "git_verify_guard",
+   "check": "merging kswitch into trunk brings changes no reviewer has passed",
+   "n": 2,
+   "lo": 442887,
+   "hi": 442887,
+   "usd_hi": 1.6813924,
+   "dropped": 2,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 2,
+     "lo": 442887,
+     "hi": 442887,
+     "msgs_hi": 26,
+     "dropped": 2
+    }
+   },
+   "examples": [
+    [
+     "agent-aa41887df4ba633e9.jsonl",
+     "2026-12-05T14:58:12"
+    ],
+    [
+     "agent-aa41887df4ba633e9.jsonl",
+     "2026-12-05T14:58:38"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: This answers Joaquin",
+   "n": 1,
+   "lo": 144614,
+   "hi": 441948,
+   "usd_hi": 0.1442286,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 144614,
+     "hi": 441948,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T09:41:47"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: Cold read of the _ f",
+   "n": 1,
+   "lo": 217810,
+   "hi": 435760,
+   "usd_hi": 0.09762380000000001,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 217810,
+     "hi": 435760,
+     "msgs_hi": 2,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T18:19:05"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: <entry> step _: noth",
+   "n": 1,
+   "lo": 136132,
+   "hi": 416662,
+   "usd_hi": 0.1378668,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 136132,
+     "hi": 416662,
+     "msgs_hi": 3,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-08T22:14:25"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_files_guard",
+   "check": "sed on a plan file)",
+   "n": 3,
+   "lo": 234445,
+   "hi": 415017,
+   "usd_hi": 0.1157108,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 180346,
+     "hi": 360918,
+     "msgs_hi": 2,
+     "dropped": 0
+    },
+    "mechanical workers": {
+     "n": 2,
+     "lo": 54099,
+     "hi": 54099,
+     "msgs_hi": 2,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-a5ca8f3ed766c104f.jsonl",
+     "2026-12-04T17:56:28"
+    ],
+    [
+     "agent-a8411001d644c0329.jsonl",
+     "2026-12-04T01:21:42"
+    ],
+    [
+     "agent-acc1fedf46427574e.jsonl",
+     "2026-12-04T01:22:52"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: Done",
+   "n": 1,
+   "lo": 202758,
+   "hi": 405563,
+   "usd_hi": 0.10055739999999999,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 202758,
+     "hi": 405563,
+     "msgs_hi": 2,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T10:12:34"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: Joaquin, the archive",
+   "n": 1,
+   "lo": 199581,
+   "hi": 399224,
+   "usd_hi": 0.0880564,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 199581,
+     "hi": 399224,
+     "msgs_hi": 2,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-06T02:55:52"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA ALERT - HOOK INCIDENT I-_f_a_, for a mechanical-w",
+   "n": 1,
+   "lo": 199230,
+   "hi": 398661,
+   "usd_hi": 0.09860160000000001,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 199230,
+     "hi": 398661,
+     "msgs_hi": 2,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T01:36:24"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: All four keeper fixe",
+   "n": 1,
+   "lo": 190470,
+   "hi": 381104,
+   "usd_hi": 0.090445,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 190470,
+     "hi": 381104,
+     "msgs_hi": 2,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T10:06:22"
+    ]
+   ]
+  },
+  {
+   "hook": "submit_guard",
+   "check": "data: _ deletes under a data path on a site by hand",
+   "n": 2,
+   "lo": 366480,
+   "hi": 366480,
+   "usd_hi": 0.09733340000000001,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 2,
+     "lo": 366480,
+     "hi": 366480,
+     "msgs_hi": 2,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a82eac7c7caa64371.jsonl",
+     "2026-12-08T16:42:22"
+    ],
+    [
+     "agent-abbbbe8b1223ea337.jsonl",
+     "2026-12-05T13:53:40"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "site did not fast-forward to _f_ee_:",
+   "n": 1,
+   "lo": 91004,
+   "hi": 365433,
+   "usd_hi": 0.0808972,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 1,
+     "lo": 91004,
+     "hi": 365433,
+     "msgs_hi": 4,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a48efb3c85d355e89.jsonl",
+     "2026-12-05T04:24:45"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_check",
+   "check": "open event: _-_:_ FA HANDBACK - hand-back from _: block \u00b7 on-design _%",
+   "n": 1,
+   "lo": 180333,
+   "hi": 361045,
+   "usd_hi": 0.10214599999999999,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 180333,
+     "hi": 361045,
+     "msgs_hi": 2,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-04T10:01:02"
+    ]
+   ]
+  },
+  {
+   "hook": "md_guard",
+   "check": "refusing to create new doc file _.",
+   "n": 2,
+   "lo": 348909,
+   "hi": 348909,
+   "usd_hi": 1.7832323999999995,
+   "dropped": 2,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 2,
+     "lo": 348909,
+     "hi": 348909,
+     "msgs_hi": 27,
+     "dropped": 2
+    }
+   },
+   "examples": [
+    [
+     "agent-a04b5e810242d8ab9.jsonl",
+     "2026-12-07T10:38:51"
+    ],
+    [
+     "agent-aaff3bb33e735f737.jsonl",
+     "2026-12-09T16:55:37"
+    ]
+   ]
+  },
+  {
+   "hook": "git_verify_guard",
+   "check": "git pull",
+   "n": 3,
+   "lo": 330214,
+   "hi": 330214,
+   "usd_hi": 0.4159635,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 2,
+     "lo": 70428,
+     "hi": 70428,
+     "msgs_hi": 2,
+     "dropped": 0
+    },
+    "owners": {
+     "n": 1,
+     "lo": 259786,
+     "hi": 259786,
+     "msgs_hi": 6,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-a2080229d86dafa8b.jsonl",
+     "2026-12-05T12:55:53"
+    ],
+    [
+     "agent-a5bbf4b7d0a731061.jsonl",
+     "2026-12-10T20:40:19"
+    ],
+    [
+     "agent-ae153bc915099201a.jsonl",
+     "2026-12-06T03:56:07"
+    ]
+   ]
+  },
+  {
+   "hook": "send_check",
+   "check": "uuddg_stu_corner.png was sent before with the same png bytes",
+   "n": 1,
+   "lo": 322485,
+   "hi": 322485,
+   "usd_hi": 0.3712,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "main session": {
+     "n": 1,
+     "lo": 322485,
+     "hi": 322485,
+     "msgs_hi": 4,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "71602535-0955-42ad-a58f-23dc320798dc.jsonl",
+     "2026-12-08T10:08:23"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_files_guard",
+   "check": "timeout on a plan file)",
+   "n": 2,
+   "lo": 308972,
+   "hi": 308972,
+   "usd_hi": 2.2364821999999998,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 175295,
+     "hi": 175295,
+     "msgs_hi": 36,
+     "dropped": 1
+    },
+    "other agents": {
+     "n": 1,
+     "lo": 133677,
+     "hi": 133677,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-addb2549e8f369ea6.jsonl",
+     "2026-12-07T15:04:25"
+    ],
+    [
+     "agent-adef9bfd68911ab8b.jsonl",
+     "2026-12-04T18:05:50"
+    ]
+   ]
+  },
+  {
+   "hook": "review_guard",
+   "check": "_ may only be run by the named reviewer subagent itself",
+   "n": 1,
+   "lo": 304064,
+   "hi": 304064,
+   "usd_hi": 0.08526920000000002,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "other agents": {
+     "n": 1,
+     "lo": 304064,
+     "hi": 304064,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a25c3cafc45b05054.jsonl",
+     "2026-12-04T12:00:11"
+    ]
+   ]
+  },
+  {
+   "hook": "git_verify_guard",
+   "check": "a commit message attributing the work to an assistant _ What you may d",
+   "n": 7,
+   "lo": 244945,
+   "hi": 299607,
+   "usd_hi": 0.1154061,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 7,
+     "lo": 244945,
+     "hi": 299607,
+     "msgs_hi": 10,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-a00beda0ebc482455.jsonl",
+     "2026-12-10T14:15:14"
+    ],
+    [
+     "agent-a13337516a64182c6.jsonl",
+     "2026-12-04T00:30:44"
+    ],
+    [
+     "agent-a18609cd05e5f5890.jsonl",
+     "2026-12-04T15:56:20"
+    ],
+    [
+     "agent-a89e13610732536b7.jsonl",
+     "2026-12-04T10:04:04"
+    ],
+    [
+     "agent-a902c83bff8fcb9c0.jsonl",
+     "2026-12-09T12:27:10"
+    ],
+    [
+     "agent-a947a981f29b07858.jsonl",
+     "2026-12-08T22:04:26"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "the jeanzay checkout of FA is at af_b_be but local trunk is at _ee_a_b",
+   "n": 1,
+   "lo": 297872,
+   "hi": 297872,
+   "usd_hi": 0.0677378,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 297872,
+     "hi": 297872,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a83c66806451f75de.jsonl",
+     "2026-12-05T04:52:36"
+    ]
+   ]
+  },
+  {
+   "hook": "submit_guard",
+   "check": "launch: _ goes to a GPU but the script changed in c_c_b_a_b after its ",
+   "n": 1,
+   "lo": 279769,
+   "hi": 279769,
+   "usd_hi": 1.4735994000000001,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 279769,
+     "hi": 279769,
+     "msgs_hi": 21,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-aec417cc8e6676927.jsonl",
+     "2026-12-05T07:14:14"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "<entry> step _ waits on: step _",
+   "n": 1,
+   "lo": 279477,
+   "hi": 279477,
+   "usd_hi": 0.0733684,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 279477,
+     "hi": 279477,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a405b7f42d813b1ec.jsonl",
+     "2026-12-04T23:59:51"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "the supervisor reads _ run(s) in it: FA-jeanzay-_bfd_ FA-jeanzay-_dbad",
+   "n": 1,
+   "lo": 274554,
+   "hi": 274554,
+   "usd_hi": 0.0687574,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 274554,
+     "hi": 274554,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-abbbbe8b1223ea337.jsonl",
+     "2026-12-05T14:39:21"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "the supervisor reads _ run(s) in it: FA-jeanzay-_da FA-lxplus-_b_bd_",
+   "n": 1,
+   "lo": 268705,
+   "hi": 268705,
+   "usd_hi": 0.7911417999999999,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 268705,
+     "hi": 268705,
+     "msgs_hi": 11,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-a38bbb23aeebc3455.jsonl",
+     "2026-12-05T04:50:02"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "the jeanzay checkout of FA is at _ea_d_ but local trunk is at _: run _",
+   "n": 1,
+   "lo": 250969,
+   "hi": 250969,
+   "usd_hi": 0.06779320000000001,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 250969,
+     "hi": 250969,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-aecba207ada508666.jsonl",
+     "2026-12-05T15:57:43"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "<entry> step _ waits on: _-_-_T_:_ re-read the CPU launch check",
+   "n": 1,
+   "lo": 247758,
+   "hi": 247758,
+   "usd_hi": 0.060980200000000005,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 247758,
+     "hi": 247758,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-abbbbe8b1223ea337.jsonl",
+     "2026-12-05T13:59:03"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "target of thr_input_cpu_check on <entry>: _ h for _ jobs",
+   "n": 1,
+   "lo": 243987,
+   "hi": 243987,
+   "usd_hi": 0.0566812,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "other agents": {
+     "n": 1,
+     "lo": 243987,
+     "hi": 243987,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a0e749b7fd9108efa.jsonl",
+     "2026-12-05T01:06:57"
+    ]
+   ]
+  },
+  {
+   "hook": "submit_guard",
+   "check": "launch: _ goes to a GPU but the script changed in _b_f_a_ after its la",
+   "n": 1,
+   "lo": 241734,
+   "hi": 241734,
+   "usd_hi": 0.3170336,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 241734,
+     "hi": 241734,
+     "msgs_hi": 5,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-abbbbe8b1223ea337.jsonl",
+     "2026-12-05T13:55:40"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "the jeanzay checkout of FA is at c_c_ but local trunk is at a_e_cb_ff:",
+   "n": 1,
+   "lo": 238749,
+   "hi": 238749,
+   "usd_hi": 0.2708368,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 238749,
+     "hi": 238749,
+     "msgs_hi": 4,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-a45ae6c5977750488.jsonl",
+     "2026-12-08T15:38:04"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "target of uuddg_smix_all_ on <entry>: _ h for _ jobs",
+   "n": 1,
+   "lo": 238164,
+   "hi": 238164,
+   "usd_hi": 0.7597036000000001,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 238164,
+     "hi": 238164,
+     "msgs_hi": 12,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-ac044ec2798a834a9.jsonl",
+     "2026-12-04T18:36:42"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "not asked: --prior names no earlier result: a _ label _ of a plan find",
+   "n": 1,
+   "lo": 231155,
+   "hi": 231155,
+   "usd_hi": 0.0629942,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 231155,
+     "hi": 231155,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a405b7f42d813b1ec.jsonl",
+     "2026-12-04T20:43:53"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "an ask must state first the one reason it is the user_Scope: <the scop",
+   "n": 1,
+   "lo": 230124,
+   "hi": 230124,
+   "usd_hi": 0.0639562,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 230124,
+     "hi": 230124,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a405b7f42d813b1ec.jsonl",
+     "2026-12-04T20:43:43"
+    ]
+   ]
+  },
+  {
+   "hook": "submit_guard",
+   "check": "launch: _ goes to a GPU but the script changed in _c_e_ after its last",
+   "n": 1,
+   "lo": 230078,
+   "hi": 230078,
+   "usd_hi": 0.095885,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 230078,
+     "hi": 230078,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a0ece81aacf5d90c6.jsonl",
+     "2026-12-05T20:13:42"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "the ccin_p_ checkout of FA is at d_bbc but local trunk is at _d_eed_: ",
+   "n": 1,
+   "lo": 225329,
+   "hi": 225329,
+   "usd_hi": 0.0563108,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 225329,
+     "hi": 225329,
+     "msgs_hi": 1,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-a395a2b4328a85cdc.jsonl",
+     "2026-12-08T14:46:40"
+    ]
+   ]
+  },
+  {
+   "hook": "submit_guard",
+   "check": "interactive: _ runs an eval on CPU while ccin_p_'s interactive partiti",
+   "n": 1,
+   "lo": 213172,
+   "hi": 213172,
+   "usd_hi": 0.04698720000000001,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 213172,
+     "hi": 213172,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-ad68eeafc6d32a159.jsonl",
+     "2026-12-05T11:37:03"
+    ]
+   ]
+  },
+  {
+   "hook": "git_verify_guard",
+   "check": "merging owed-gate into trunk brings changes no reviewer has passed",
+   "n": 1,
+   "lo": 211284,
+   "hi": 211284,
+   "usd_hi": 0.050359,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 211284,
+     "hi": 211284,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-adb83e7412643ed9d.jsonl",
+     "2026-12-04T14:45:41"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "cannot create _",
+   "n": 1,
+   "lo": 210907,
+   "hi": 210907,
+   "usd_hi": 0.1150304,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 210907,
+     "hi": 210907,
+     "msgs_hi": 2,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-aa0016f602ceb0f17.jsonl",
+     "2026-12-04T01:26:18"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_files_guard",
+   "check": "find on a plan file)",
+   "n": 1,
+   "lo": 210083,
+   "hi": 210083,
+   "usd_hi": 0.047718800000000006,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 210083,
+     "hi": 210083,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a8f3b6f699741e4ec.jsonl",
+     "2026-12-09T03:05:47"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "<entry>: uncommitted files of this entry block every other entry's _:",
+   "n": 1,
+   "lo": 208661,
+   "hi": 208661,
+   "usd_hi": 0.0529844,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 208661,
+     "hi": 208661,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a0ece81aacf5d90c6.jsonl",
+     "2026-12-05T19:57:03"
+    ]
+   ]
+  },
+  {
+   "hook": "submit_guard",
+   "check": "rundir: _ of _ name the site _ gave, so _ can be checked there",
+   "n": 1,
+   "lo": 205776,
+   "hi": 205776,
+   "usd_hi": 0.0473248,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 205776,
+     "hi": 205776,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-ae061243354a318f5.jsonl",
+     "2026-12-07T03:25:47"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "<entry> step _ waits on: detach catcase_lr_fullT_drive_",
+   "n": 1,
+   "lo": 202786,
+   "hi": 202786,
+   "usd_hi": 0.06645720000000001,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 202786,
+     "hi": 202786,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a556dda892228b4fb.jsonl",
+     "2026-12-05T02:14:50"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "hand-off of <entry> written",
+   "n": 1,
+   "lo": 202337,
+   "hi": 202337,
+   "usd_hi": 0.8272906000000001,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 202337,
+     "hi": 202337,
+     "msgs_hi": 14,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-a3fce90b1d7846023.jsonl",
+     "2026-12-08T02:21:32"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "command exited _ on ccin_p_",
+   "n": 2,
+   "lo": 193736,
+   "hi": 193736,
+   "usd_hi": 0.0507188,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 1,
+     "lo": 61233,
+     "hi": 61233,
+     "msgs_hi": 1,
+     "dropped": 0
+    },
+    "owners": {
+     "n": 1,
+     "lo": 132503,
+     "hi": 132503,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a02904838c898afad.jsonl",
+     "2026-12-04T14:01:10"
+    ],
+    [
+     "agent-a395a2b4328a85cdc.jsonl",
+     "2026-12-07T17:35:47"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_files_guard",
+   "check": "python on a plan file other than _ The plan changes only through _",
+   "n": 1,
+   "lo": 191764,
+   "hi": 191764,
+   "usd_hi": 0.0490356,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "other agents": {
+     "n": 1,
+     "lo": 191764,
+     "hi": 191764,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a0897d326990319cc.jsonl",
+     "2026-12-04T13:30:09"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "the ccin_p_ checkout of FA is at b_c_c but local trunk is at _de_: run",
+   "n": 1,
+   "lo": 188779,
+   "hi": 188779,
+   "usd_hi": 0.0493752,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 188779,
+     "hi": 188779,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a955bff37a4d9dd32.jsonl",
+     "2026-12-04T17:10:23"
+    ]
+   ]
+  },
+  {
+   "hook": "git_verify_guard",
+   "check": "merging _ into trunk brings changes no reviewer has passed",
+   "n": 1,
+   "lo": 188291,
+   "hi": 188291,
+   "usd_hi": 0.0550266,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 188291,
+     "hi": 188291,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a5ddbcd8fbe2a7ba4.jsonl",
+     "2026-12-06T03:56:08"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "target of m_t_m_t_controls_short on <entry>: _ h for _ jobs",
+   "n": 1,
+   "lo": 186904,
+   "hi": 186904,
+   "usd_hi": 0.0429354,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 186904,
+     "hi": 186904,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a230012f2734acfa2.jsonl",
+     "2026-12-06T02:26:22"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "<entry> step _ waits on: FA-lxplus-_c FA-lxplus-_eb_c FA-lxplus-_a_ FA",
+   "n": 1,
+   "lo": 184681,
+   "hi": 184681,
+   "usd_hi": 0.049597800000000004,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 184681,
+     "hi": 184681,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a556dda892228b4fb.jsonl",
+     "2026-12-05T02:12:01"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_files_guard",
+   "check": "$P on a plan file)",
+   "n": 1,
+   "lo": 183365,
+   "hi": 183365,
+   "usd_hi": 0.076694,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 183365,
+     "hi": 183365,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-ac76f1bf2c08b9b3e.jsonl",
+     "2026-12-04T13:37:59"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "target of zs_b on <entry>: _ h for _ jobs",
+   "n": 1,
+   "lo": 180756,
+   "hi": 180756,
+   "usd_hi": 0.0489614,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 180756,
+     "hi": 180756,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a6fbdac5672ced92b.jsonl",
+     "2026-12-07T16:14:17"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "cannot read _ on jeanzay:",
+   "n": 2,
+   "lo": 178886,
+   "hi": 178886,
+   "usd_hi": 0.042218900000000004,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 2,
+     "lo": 178886,
+     "hi": 178886,
+     "msgs_hi": 2,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a48efb3c85d355e89.jsonl",
+     "2026-12-05T04:24:16"
+    ],
+    [
+     "agent-a4abf5a14138b59cb.jsonl",
+     "2026-12-04T08:13:05"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "subagent _ was launched to own <entry>, not <entry>: give this agent_s",
+   "n": 3,
+   "lo": 176614,
+   "hi": 176614,
+   "usd_hi": 3.460429599999999,
+   "dropped": 2,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 3,
+     "lo": 176614,
+     "hi": 176614,
+     "msgs_hi": 86,
+     "dropped": 2
+    }
+   },
+   "examples": [
+    [
+     "agent-a15626168fb0f2e62.jsonl",
+     "2026-12-07T16:03:02"
+    ],
+    [
+     "agent-a3d10fbba62b49c82.jsonl",
+     "2026-12-08T14:20:05"
+    ],
+    [
+     "agent-abaa10c45012cd902.jsonl",
+     "2026-12-08T12:39:12"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_files_guard",
+   "check": "a PLAN_* variable",
+   "n": 1,
+   "lo": 171562,
+   "hi": 171562,
+   "usd_hi": 0.062425,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "other agents": {
+     "n": 1,
+     "lo": 171562,
+     "hi": 171562,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a25c3cafc45b05054.jsonl",
+     "2026-12-04T11:17:54"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "site did not fast-forward to _de_ac:",
+   "n": 1,
+   "lo": 167464,
+   "hi": 167464,
+   "usd_hi": 0.0552927,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 1,
+     "lo": 167464,
+     "hi": 167464,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a4abf5a14138b59cb.jsonl",
+     "2026-12-04T09:25:58"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "the supervisor reads _ run(s) in it: FA-jeanzay-_f_ff FA-jeanzay-_f_",
+   "n": 1,
+   "lo": 167104,
+   "hi": 167104,
+   "usd_hi": 0.043716,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 167104,
+     "hi": 167104,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a0ece81aacf5d90c6.jsonl",
+     "2026-12-05T18:43:15"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "recorded, but committing _ failed",
+   "n": 1,
+   "lo": 158361,
+   "hi": 158361,
+   "usd_hi": 0.046153,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 158361,
+     "hi": 158361,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-ab60772f2d716fe5d.jsonl",
+     "2026-12-08T10:09:12"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "<entry> owner _, working, context _",
+   "n": 1,
+   "lo": 153812,
+   "hi": 153812,
+   "usd_hi": 0.2703836,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 153812,
+     "hi": 153812,
+     "msgs_hi": 5,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-addaffbf3cf25ccae.jsonl",
+     "2026-12-08T14:44:07"
+    ]
+   ]
+  },
+  {
+   "hook": "git_verify_guard",
+   "check": "core.hooksPath named in a command",
+   "n": 1,
+   "lo": 149800,
+   "hi": 149800,
+   "usd_hi": 0.0364452,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 149800,
+     "hi": 149800,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a5479ec6c7f617c8f.jsonl",
+     "2026-12-08T23:57:52"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "target of m_eval on <entry>: _ h for _ jobs",
+   "n": 1,
+   "lo": 146192,
+   "hi": 146192,
+   "usd_hi": 1.7993851999999997,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 146192,
+     "hi": 146192,
+     "msgs_hi": 38,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-ae82e6b56c7921f7b.jsonl",
+     "2026-12-05T16:56:27"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "no subagent _ in this project's transcripts",
+   "n": 1,
+   "lo": 70594,
+   "hi": 141389,
+   "usd_hi": 0.0375828,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 70594,
+     "hi": 141389,
+     "msgs_hi": 2,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a556dda892228b4fb.jsonl",
+     "2026-12-05T02:01:36"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "target of ho_checks on <entry>: _ h for _ jobs",
+   "n": 1,
+   "lo": 113630,
+   "hi": 113630,
+   "usd_hi": 0.149876,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 113630,
+     "hi": 113630,
+     "msgs_hi": 4,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-a38bbb23aeebc3455.jsonl",
+     "2026-12-05T00:10:46"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "target of ltu_mix_full on <entry>: _ h for _ jobs",
+   "n": 1,
+   "lo": 110353,
+   "hi": 110353,
+   "usd_hi": 0.031296,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 110353,
+     "hi": 110353,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-ac044ec2798a834a9.jsonl",
+     "2026-12-04T16:20:55"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "_: FA-ccin_p_-_c_dd ended and has not been read since: _",
+   "n": 1,
+   "lo": 103790,
+   "hi": 103790,
+   "usd_hi": 0.032190800000000006,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 103790,
+     "hi": 103790,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a7118ef0cf4f8e26a.jsonl",
+     "2026-12-06T23:51:51"
+    ]
+   ]
+  },
+  {
+   "hook": "submit_guard",
+   "check": "launch: _ goes to a GPU but the script changed in e_f_af_ec after its ",
+   "n": 1,
+   "lo": 100157,
+   "hi": 100157,
+   "usd_hi": 0.040838400000000004,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 100157,
+     "hi": 100157,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a7046dc694d7a47d4.jsonl",
+     "2026-12-04T15:27:08"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "target of zng_slim_speed_ on <entry>: _ h for _ jobs",
+   "n": 1,
+   "lo": 93849,
+   "hi": 93849,
+   "usd_hi": 0.0293524,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 93849,
+     "hi": 93849,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a052f8ccecf951a28.jsonl",
+     "2026-12-04T02:59:12"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "cannot read the deployed commit on jeanzay -- refusing to submit a run",
+   "n": 1,
+   "lo": 87087,
+   "hi": 87087,
+   "usd_hi": 0.023770799999999998,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 1,
+     "lo": 87087,
+     "hi": 87087,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a4abf5a14138b59cb.jsonl",
+     "2026-12-04T08:12:45"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "cannot read _ on ccin_p_:",
+   "n": 1,
+   "lo": 85038,
+   "hi": 85038,
+   "usd_hi": 0.0320585,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 1,
+     "lo": 85038,
+     "hi": 85038,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a18609cd05e5f5890.jsonl",
+     "2026-12-04T18:34:30"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "site did not fast-forward to _f_:",
+   "n": 1,
+   "lo": 84713,
+   "hi": 84713,
+   "usd_hi": 0.028184900000000002,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 1,
+     "lo": 84713,
+     "hi": 84713,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a4abf5a14138b59cb.jsonl",
+     "2026-12-04T08:09:20"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "<entry> step _ waits on: Jean Zay WORK file quota freed",
+   "n": 1,
+   "lo": 72884,
+   "hi": 72884,
+   "usd_hi": 0.027254599999999997,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 72884,
+     "hi": 72884,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a38f60b86d8aa91c6.jsonl",
+     "2026-12-05T22:26:27"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "command failed",
+   "n": 1,
+   "lo": 68072,
+   "hi": 68072,
+   "usd_hi": 0.0219001,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 1,
+     "lo": 68072,
+     "hi": 68072,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-aabc11d5d98cd013c.jsonl",
+     "2026-12-07T18:41:39"
+    ]
+   ]
+  },
+  {
+   "hook": "git_verify_guard",
+   "check": "a write to _ or _",
+   "n": 1,
+   "lo": 67076,
+   "hi": 67076,
+   "usd_hi": 0.0158123,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 1,
+     "lo": 67076,
+     "hi": 67076,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-ad24f0d7a51d8d627.jsonl",
+     "2026-12-07T15:41:20"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "<entry>'s owner _ is working",
+   "n": 1,
+   "lo": 62182,
+   "hi": 62182,
+   "usd_hi": 0.021677400000000003,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 62182,
+     "hi": 62182,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-ac5dcf48dd87bdd90.jsonl",
+     "2026-12-07T15:22:54"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "<entry> owner _, working",
+   "n": 1,
+   "lo": 58770,
+   "hi": 58770,
+   "usd_hi": 0.0260102,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "owners": {
+     "n": 1,
+     "lo": 58770,
+     "hi": 58770,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a90344f5660c0e455.jsonl",
+     "2026-12-06T04:05:41"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "estimate is _ GPU-hours on a limited-hours site",
+   "n": 1,
+   "lo": 40938,
+   "hi": 40938,
+   "usd_hi": 0.0143765,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 1,
+     "lo": 40938,
+     "hi": 40938,
+     "msgs_hi": 1,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-a4b89683373a3acbd.jsonl",
+     "2026-12-07T22:20:56"
+    ]
+   ]
+  },
+  {
+   "hook": "site",
+   "check": "push to jeanzay timed out",
+   "n": 1,
+   "lo": 40883,
+   "hi": 40883,
+   "usd_hi": 0.012339200000000002,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 1,
+     "lo": 40883,
+     "hi": 40883,
+     "msgs_hi": 1,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-ab6e7a74c5ca4ff11.jsonl",
+     "2026-12-07T18:52:14"
+    ]
+   ]
+  },
+  {
+   "hook": "plan.py",
+   "check": "<entry> step _ no longer waits",
+   "n": 1,
+   "lo": 40204,
+   "hi": 40204,
+   "usd_hi": 0.0255219,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 1,
+     "lo": 40204,
+     "hi": 40204,
+     "msgs_hi": 2,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-a1fd4c58f31aa7638.jsonl",
+     "2026-12-07T18:13:43"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_files_guard",
+   "check": "a python_ script fed by a heredoc that writes a plan file",
+   "n": 1,
+   "lo": 31682,
+   "hi": 31682,
+   "usd_hi": 0.011029299999999999,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 1,
+     "lo": 31682,
+     "hi": 31682,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a8411001d644c0329.jsonl",
+     "2026-12-04T01:21:30"
+    ]
+   ]
+  },
+  {
+   "hook": "review_guard",
+   "check": "_ may only be run by the <pillar> reviewer subagent itself",
+   "n": 1,
+   "lo": 27894,
+   "hi": 27894,
+   "usd_hi": 0.008352900000000002,
+   "dropped": 0,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 1,
+     "lo": 27894,
+     "hi": 27894,
+     "msgs_hi": 1,
+     "dropped": 0
+    }
+   },
+   "examples": [
+    [
+     "agent-a47703a0d743090d5.jsonl",
+     "2026-12-06T21:44:17"
+    ]
+   ]
+  },
+  {
+   "hook": "plan_files_guard",
+   "check": "Edit of _ The plan changes only through _",
+   "n": 1,
+   "lo": 24429,
+   "hi": 24429,
+   "usd_hi": 0.0160477,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 1,
+     "lo": 24429,
+     "hi": 24429,
+     "msgs_hi": 1,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-acc1fedf46427574e.jsonl",
+     "2026-12-04T01:22:55"
+    ]
+   ]
+  },
+  {
+   "hook": "git_verify_guard",
+   "check": "merging mmap_seed_draw into trunk brings changes no reviewer has passe",
+   "n": 1,
+   "lo": 22127,
+   "hi": 22127,
+   "usd_hi": 0.0574918,
+   "dropped": 1,
+   "repeat": 0,
+   "roles": {
+    "mechanical workers": {
+     "n": 1,
+     "lo": 22127,
+     "hi": 22127,
+     "msgs_hi": 6,
+     "dropped": 1
+    }
+   },
+   "examples": [
+    [
+     "agent-ada77950199d7a560.jsonl",
+     "2026-12-09T03:42:16"
+    ]
+   ]
+  }
+ ],
+ "verdicts": {
+  "sleep_guard": {
+   "over_5s": 28,
+   "loop": 70,
+   "quoted_only": 7
+  },
+  "commit_block": {
+   "names_pillar_file": 60,
+   "names_none": 2,
+   "unknown": 7
+  },
+  "context_guard": {
+   "bounces_after": 8,
+   "compactions_after": 21
+  },
+  "question_replay": {}
+ }
+}
