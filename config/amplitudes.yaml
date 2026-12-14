@@ -63,7 +63,7 @@ data:
  eval_subsample: null
  phase_space_on_pool: false   # momentum scale + target propagators from the whole train pool's momenta, amplitude stats from the train_subsample events (data-scaling grids)
  memmap: false               # recipe path: the arrays built once into memory-mapped files under $SCRATCH and gathered per batch (data_mmap.py); host RAM scales with the batch
- target_over_born: false      # the one-loop virtual over its exact Born, from each pool's <pool>.born.npy (plan virtual_over_born); the memmap path too (data_mmap._open_run)
+ target_over_born: false      # the one-loop virtual over its exact Born, from each pool's <pool>.born.npy (plan virtual_over_born); in-memory path only
  target_over_born_tree_r: false  # with target_over_born: the tree pools stay on R, only the one-loop pools (<entry>_nlo, _loop) on V/B (D748)
  target_over_born_on_r: []        # with tree_r: one-loop pools kept on R too (constant V/B, D375)
  target_loop_factor: false    # with target_over_born: V/B over K = sqrt(1+U^2), U the closed-form one-loop logs (loop_factor.py, plan loop_r, D805)

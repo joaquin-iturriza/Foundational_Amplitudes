@@ -2347,8 +2347,12 @@ class AmplitudeExperiment(BaseExperiment):
         assert not _sub or bool(self.cfg.data.get("target_over_born", False)), \
             "data.target_loop_subtract subtracts from V/B: set data.target_over_born=true"
         if bool(self.cfg.data.get("memmap", False)):
-            # data.target_over_born and its K / offset forms: data_mmap._open_run builds them from the pools' rows with
-            # _one_loop_target, as below
+            # the memmap V/B path (7222698e9) was reverted: its parity against memory failed on the exact val/test truth
+            # (FA-ccin2p3-c3e12035, E28069), so V/B and its K / offset forms are built on the in-memory path only
+            assert not bool(self.cfg.data.get("target_over_born", False)), \
+                "data.target_over_born is built on the in-memory path (data.memmap=false)"
+            assert not bool(self.cfg.data.get("target_loop_factor", False)), \
+                "data.target_loop_factor is built on the in-memory path (data.memmap=false)"
             assert not bool(self.cfg.data.get("target_times_beta", False)), \
                 "data.target_times_beta is built on the in-memory path (data.memmap=false)"
             assert not bool(self.cfg.data.get("reshift_mass_scheme", False)), \
