@@ -91612,6 +91612,10 @@ entries:
       shows a clear improvement
     said_at: 2026-11-28T19:09
     at: '2026-12-13T15:52:36+00:00'
+  - text: we should design a test that properly shows that for the types of extrapolations that we expect from a foundational
+      model, our catalog shows a clear improvement that makes the switch worth it
+    said_at: 2026-11-28T19:09
+    at: '2026-12-14T02:35:07+00:00'
   setup:
     lines:
     - text: 'Arms: 4 lr searches catcase_{v4,dan}_{qn,pid}_fullT written by sweep/gen_catalog_case.py; the four configs differ
