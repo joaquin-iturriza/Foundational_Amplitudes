@@ -27,7 +27,10 @@ def test_reads_named_run():
     stats = {"prepd_mean": [0.22], "prepd_std": [5.474]}
     json.dump(stats, open(os.path.join(d, "data_stats.json"), "w"))
     assert f({"target_stats_from": d}) == stats
-    assert f({"target_stats_from": d}, ft_path="x/models/m.pt") is None      # a fine-tune: its parent decides
+    try:   # a fine-tune: its parent decides, the knob is refused
+        f({"target_stats_from": d}, ft_path="x/models/m.pt"); raise AssertionError("not refused")
+    except ValueError:
+        pass
     assert f({"target_stats_from": d}, warm_start=True) is None              # the sigma stage keeps its own stats
     assert f({"target_stats_from": None}) is None and f({}) is None
 

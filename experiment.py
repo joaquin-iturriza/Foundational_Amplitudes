@@ -321,11 +321,15 @@ def check_frozen_target_over_born(stats, data_cfg, ft, own):
 
 def scratch_target_stats(data_cfg, ft_path=None, warm_start=False):
     """data.target_stats_from <run dir>: a run without a parent standardizes its target with that run's pooled (mu,
-    sigma) (its data_stats.json, read as parent_shared reads a parent's), so the standardization can be changed alone
+    sigma) (its data_stats.json; only its standardization is taken, none of a parent's frozen-target checks apply: for
+    a scratch run any (mu, sigma) is an affine rescaling of its own target), so the standardization can be changed alone
     (plan ft_edge step 8: scratch under the parent's standardization against scratch under its own). None when unset,
     on a fine-tune (its parent decides, fine_tune.target_stats) or on a warm start (the run's own stats are frozen)."""
     src = data_cfg.get("target_stats_from", None)
-    if not src or ft_path is not None or warm_start:
+    if src and ft_path is not None:
+        raise ValueError("data.target_stats_from is for runs without a parent; a fine-tune's target standardization "
+                         "is fine_tune.target_stats")
+    if not src or warm_start:
         return None
     with open(os.path.join(str(src), "data_stats.json")) as f:
         return json.load(f)
