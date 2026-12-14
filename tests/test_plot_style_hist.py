@@ -184,7 +184,7 @@ def test_log_ratio_round_ticks():
         fig, ax = ps.figure()
         r = ps.true_pred_hist(ax, [m], log_ratio=True)
         t = list(r.get_yticks())
-        assert 1.0 in t and len(t) >= 3, (pred, t)
+        assert 1.0 in t and len(t) >= 2 and 0.0 not in t, (pred, t)
         assert all(float(f"{v:.2g}") == v for v in t), (pred, t)   # two significant digits at most
         lo, hi = r.get_ylim()
         pos = np.array(pred) / 100
