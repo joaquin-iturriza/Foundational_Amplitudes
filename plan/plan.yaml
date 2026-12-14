@@ -93038,6 +93038,20 @@ entries:
       one seed: D922; lr: D887; measure D613, D614, D636; final model after sigma fit D276; setup D706, D721, D869; cost reported
       D926'
     cells: 'entry removed from the D630 table: Q, T3, colour, generation, mass'
+    passed_at: '2026-12-14T16:32:18+00:00'
+    reviewer: 'Configs @ced852eb9 diffed against qnabl_v4_no_BL_large: only sweep_name, header and one drop_properties entry
+      each (charge; weak_isospin_t3; color_is_*; gen_is_*; log10_mass_gev,is_massless), same lr 0.003649139, 134156 steps,
+      seed 42; control the canonical-table run of the same seed. Check 2: ablation_read.json @b615c79a7 shows a one-entry
+      removal moving the read, spin out D +0.117 [0.076,0.179] on hard regions against band 0.048 (WORSE), B/L out within
+      -0.058..+0.039 (all LEVEL); self-check D=0. Check 3: one seed as the four sibling arms and controls (D922), bands from
+      the measured catalog_v4 seed-pair spread (0.044-0.099). B alone / L alone exclusion holds: the property encoder is one
+      Linear (particle_ids.py comments, fa-model), B=(n3-n3bar)/3 and L=B-2(Q-T3) are exact linear functions of the remaining
+      full-table columns (audit rank 11, 36 species distinct either way), so removing either alone leaves the same function
+      class; both are already out of the canonical table, their joint removal read LEVEL on all 9 groups, and the same-span
+      arm was ruled out by the 2026-11-28 review. Outcome LEVEL->removed / WORSE->kept sourced on D630 and the bands; cost
+      ~113 GPU-h reported (D926). Searched: results.tex for drop_properties, without the charge, charge column, weak isospin,
+      one-entry, isospin column (only the 9217 catalog census line); plan qn_embedding evidence and dead ends; site decisions
+      for D630, D887, D922.'
   step_waits:
     '2': 2026-12-15 (the owner designs storyline 4a's diagram, other-conditioning and LLM arms on its next resume; its pIDs-against-quantum-numbers
       half is read at large width in finding 2026-12-14)
