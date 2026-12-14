@@ -93164,11 +93164,13 @@ entries:
     - analysis/ft_edge/data/readout.json
     - analysis/ft_edge/data/step2_read.json
     - analysis/ft_edge/data/step2_traj.json
+    - analysis/ft_edge/data/step6_runs.json
     - analysis/ft_edge/job_traj.sh
     - analysis/ft_edge/readout.py
     - analysis/ft_edge/reread.py
     - analysis/ft_edge/step2_design.sh
     - analysis/ft_edge/step2_read.py
+    - analysis/ft_edge/step6_design.sh
     - analysis/ft_edge/submit_step2.py
     - analysis/ft_edge/trajectory.py
     - sweep/sweep_config_ftedge_s3_ft_ee_ttbar_nlo_002.yaml
