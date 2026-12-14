@@ -274,7 +274,7 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=())
         nb = {}
         for j, (arm, seed, step) in enumerate(b for b in blown if b[0] in order):
             nb[arm] = nb.get(arm, -1) + 1
-            ax.plot([order.index(arm) - 0.15 + 0.28 * nb[arm]], [0.95], ls="none", marker=BLOWN_MK, ms=BLOWN_MS,
+            ax.plot([order.index(arm) - 0.25 + 0.5 * nb[arm]], [0.95], ls="none", marker=BLOWN_MK, ms=BLOWN_MS,
                     color=BLOWN[1], transform=tr, clip_on=False, label=BLOWN[0] if j == 0 else None)
         ax.set_yscale("log"); ax.set_xticks([]); ax.set_xlim(-0.5, len(order) - 0.2)
         q = r"$V/B$" if is_vb(target) else r"$|\mathcal{M}|^2$"
@@ -344,6 +344,11 @@ def fig_traj(target, ps, res=None):
         ps.process_label(ax, R.TARGETS[target], loc={"val": "lower left", "refit": "lower left", "cka": "upper left",
                                                      "dist": "lower right"}[key])
     ps.layout(fig); ps.apply_headroom(fig)
+    # one distance range in both targets' figures, from both targets' data (cold read 2026-12-14); 4.5 decades of headroom
+    # keep the legend and label clear of the curves
+    dv = [TPAN[3][1](x) for r in RUNS if r.get("rid") and (tr := T.get(r["run_dir"])) and "missing" not in tr
+          for x in tr["steps"] if "val" in x and x["step"] >= 1 and TPAN[3][1](x) > 0]
+    axs[1][1].set_ylim(min(dv) / 3, max(dv) * 3e4); axs[1][1]._ps_fit_top = True   # make_room leaves the range alone
     axs[1][0].set_ylim(0, 1.05)   # linear CKA is in [0, 1]; set after the headroom pass, which would widen it
     # the legend in the distance panel, every arm drawn there: its upper left is empty before k_warm (the curves rise
     # from 1e-3), so neither the k_warm line nor a curve crosses it and the range is not stretched (cold read 2026-12-14)
@@ -362,7 +367,10 @@ def fig_traj(target, ps, res=None):
         xk = ax.transAxes.inverted().transform(ax.transData.transform((kw, 1)))[0]
         if bb.x0 <= xk <= bb.x1:
             ln = kwl["cka" if ax is axs[1][0] else "dist"]
-            ln.set_ydata([bb.y1 + 0.02, 1] if loc.startswith("lower") else [0, bb.y0 - 0.02])
+            lb = ax._ps_label.get_window_extent(fig.canvas.get_renderer()).transformed(ax.transAxes.inverted())
+            # between the process label (below) and the legend (above), as each case has them
+            ln.set_ydata([bb.y1 + 0.02, 1] if loc.startswith("lower") else [lb.y1 + 0.02, bb.y0 - 0.02]
+                         if lb.x0 <= xk <= lb.x1 and lb.y1 < bb.y0 else [0, bb.y0 - 0.02])
     ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_{SET}_traj_{target}"))
 
 
