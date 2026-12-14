@@ -95241,7 +95241,8 @@ entries:
       data/step2_runs.json, data/readout.json, sweep/sweep_config_ftedge_s2*_*.yaml, sweep/sweep_config_ftedge_s3_*.yaml
     written: '2026-11-30T03:22:46+00:00'
   step_waits:
-    '2': ae111753fa29f1b16
+    '2': '2026-12-14: site pick for the 18 fine-tune resubmissions (design passed) returns, then submit and wait on their
+      run ids'
     '3': ae111753fa29f1b16
     '4': ae111753fa29f1b16
   targets:
@@ -95360,7 +95361,7 @@ entries:
       the local reread_s3 file had then been overwritten by a read finding 0 of 33 (readout.collect now keeps an earlier read,
       @447bb3019). The 5 ftedge_s3_* families were copied back to CC (site copy, 0.3 GB).'
   step_waits_at:
-    '2': '2026-12-14T12:18:08+00:00'
+    '2': '2026-12-14T12:27:23+00:00'
     '3': '2026-12-14T12:18:17+00:00'
     '4': '2026-12-14T12:18:28+00:00'
   brief_quotes:
