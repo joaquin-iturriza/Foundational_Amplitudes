@@ -9976,6 +9976,236 @@ over the five batches.}
 % allow: 1.66 2.08 2.30 because they are the targets, settings
 % allow: 1 because it is the constant of the law S_min(1+B_crit/B), a formula
 
+\subsection{The agreed defaults, from every search we have (2026-12-14)}\label{sec:hpdefaults}
+% --------------------------------------------------------------------------
+
+Joaquin asked on 2026-11-30 to ``systematically go through all runs we have, look at how optimal HPs depend on things
+like dataset size, training time, etc. [...] Separate finetunes from pretrainings, make sure we have a clear
+understanding on what to do, so we stick to that''. We read every search found on CC-IN2P3, Jean Zay (rescanned on
+2026-12-14) and lxplus, in \code{sweeps\_local} and in the September 2026 harvest (\code{analysis/hp\_defaults/collect.py}):
+$5010$ searches whose best trial is read on $\vlnr$, kept apart by setting (pretraining on many processes, one process
+from scratch, fine-tune of a pretrained model) and by setup (optimizer, lr schedule, loss; the searches before
+2026-10-10 were random, \S\ref{sec:lrlaw}). The design's yes branch holds: lr needs a rule in steps (and batch or data
+size) per setting, every other hyperparameter takes one fixed value, and the optimizer comparison has a winner while
+the schedule comparison is a tie. The defaults below are Joaquin's decisions on these figures; \code{config/} and
+fa-canonical-setup carry them.
+% src: python3 analysis/hp_defaults/defaults_summary.py @4572863da
+% claim: n_searches=5010
+
+Only lr, the fine-tune lr scale and the layer-wise lr decay move the loss beyond the noise of a search's own trials
+(Fig.~\ref{fig:hpd_sens}). Inside one search we take the ratio of the largest to the smallest median $\vlnr$ over the
+terciles of a hyperparameter's values, after dividing out the search's own fit in $\log\eta$ for every hyperparameter
+but lr and the lr scale. Its median over searches is $3.38$ for lr in pretraining ($11$ searches), $3.22$ from scratch
+($236$) and $1.61$ fine-tuned ($30$); $8.68$ for the fine-tune lr scale and $2.05$ for the layer-wise lr decay ($428$
+fine-tunes). Every other hyperparameter sits between $1.07$ and $1.89$, against the seed-to-seed factor $1.244$ of the
+best $\vlnr$ (the larger of the AdamW and Muon two-seed ratios of the short catalog\_v3 pretraining, used here as the noise bar of every setting, an assumption outside pretraining). After Holm over the $21$ hyperparameter and setting tests against each search's shuffle null, lr passes in
+every setting, the lr scale and the layer-wise decay pass in fine-tunes, and nothing else passes, as Joaquin expected
+(D673).
+% src: python3 analysis/hp_defaults/defaults_summary.py @4572863da
+% claim: sens.lr.pretraining=3.38
+% claim: sens.n.pretraining=11
+% claim: sens.lr.scratch=3.22
+% claim: sens.n.scratch=236
+% claim: sens.lr.fine-tune=1.61
+% claim: sens.n.fine-tune=30
+% claim: sens.lr_scale=8.68
+% claim: sens.layer_decay.spread=2.05
+% claim: sens.layer_decay.n=428
+% claim: sens.rest.lo=1.07
+% claim: sens.rest.hi=1.89
+% claim: seed_factor=1.244
+% claim: sens.n_tests=21
+
+\paragraph{The defaults.} Each item names Joaquin's decision and the figure it rests on; ``Muon'' is the MuonAdamW
+optimizer, ``het.\ loss'' the heteroscedastic likelihood, and the values quoted are medians of the best trials of the
+current setup, Muon with cosine schedule and het.\ loss.
+\begin{itemize}
+\item \textbf{Optimizer: Muon} [D685]. In the dedicated $68224$-step catalog\_v4 pretraining pair (seed $42$, both arms at the hyperparameters of the
+Muon search's best trial, read on the test events of the trained classes) the median over classes of $\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$
+of Muon over AdamW is $0.318$ on the $pp$ classes ($0.281$--$0.358$, class bootstrap widened by the seed pair's ratio)
+and $0.364$ on the $e^+e^-$ classes ($0.327$--$0.543$): Muon wins on both (Fig.~\ref{fig:hpd_optsched}).
+% src: python3 analysis/hp_defaults/defaults_summary.py @4572863da
+% claim: pair.muon.PP4.R=0.318
+% claim: pair.muon.PP4.lo=0.281
+% claim: pair.muon.PP4.hi=0.358
+% claim: pair.muon.EE4.R=0.364
+% claim: pair.muon.EE4.lo=0.327
+% claim: pair.muon.EE4.hi=0.543
+% allow: 68224 because it is the pair's step count, a setting
+% allow: 2 because it is the square of |M|, an exponent
+% allow: 42 because it is the seed, a setting
+\item \textbf{Schedule: cosine, warm-up fraction $0.10$} [D685]. In the short catalog\_v4 pretraining pair trained from initialization (\S\ref{par:v4_warm_start_wsd_match}) WSD over cosine is $0.930$
+($0.849$--$1.048$) on $pp$ and $0.895$ ($0.759$--$1.101$) on $e^+e^-$: both intervals hold $1$, a tie, and Joaquin keeps
+the established cosine. The best warm-up fraction has median $0.12$ from scratch ($58$ searches) and fine-tuned ($62$),
+and the warm-up passes no Holm test (Fig.~\ref{fig:hpd_other}).
+% src: python3 analysis/hp_defaults/defaults_summary.py @4572863da
+% claim: pair.wsd.PP4.R=0.930
+% claim: pair.wsd.PP4.lo=0.849
+% claim: pair.wsd.PP4.hi=1.048
+% claim: pair.wsd.EE4.R=0.895
+% claim: pair.wsd.EE4.lo=0.759
+% claim: pair.wsd.EE4.hi=1.101
+% claim: other.warmup_frac.scratch.median=0.12
+% claim: other.warmup_frac.scratch.n=58
+% claim: other.warmup_frac.fine-tune.n=62
+% allow: 0.10 because it is the decided default, a setting
+% allow: 1 because it is the ratio of a tie, a definition
+\item \textbf{L2 weight $10^{-8}$} [D685]: the best $\lambda$ has median $1.4\times10^{-8}$ from scratch and
+$1.1\times10^{-8}$ fine-tuned.
+% src: python3 analysis/hp_defaults/defaults_summary.py @4572863da
+% claim: other.reg_lambda.scratch.median=1.4e-8
+% claim: other.reg_lambda.fine-tune.median=1.1e-8
+% allow: 10^{-8} because it is the decided default, a setting
+\item \textbf{EMA off, not searched} [D685]: switching it moves the loss by a median factor $1.07$ in pretraining,
+$1.15$ from scratch and $1.18$ fine-tuned, below the seed factor, and the best trial uses EMA in $0.45$ of the
+from-scratch and $0.61$ of the fine-tuned searches, so neither choice is preferred.
+% src: python3 analysis/hp_defaults/defaults_summary.py @4572863da
+% claim: sens.ema.pretraining=1.07
+% claim: sens.ema.scratch=1.15
+% claim: sens.ema.fine-tune=1.18
+% claim: other.ema_on.scratch=0.45
+% claim: other.ema_on.fine-tune=0.61
+\item \textbf{Muon weight decay $0.01$, cosine floor $10^{-8}$, not searched} [D738]: the best Muon weight decay has
+median $0.014$ from scratch ($99$ searches) and $0.016$ fine-tuned ($92$).
+% src: python3 analysis/hp_defaults/defaults_summary.py @4572863da
+% claim: other.muon_wd.scratch.median=0.014
+% claim: other.muon_wd.scratch.n=99
+% claim: other.muon_wd.fine-tune.median=0.016
+% claim: other.muon_wd.fine-tune.n=92
+% allow: 0.01 10^{-8} because they are the decided defaults, settings
+\item \textbf{Layer-wise lr decay $0.9$, not searched} [D687]. It is the one hyperparameter beside lr that passes Holm,
+and its trend sets it: over $7756$ AdamW fine-tune trials the median of a trial's $\vlnr$ over its search's best is
+lowest, $2.39$, for decays $0.9$ to $0.95$ and highest, $10.77$, for $0.7$ to $0.75$.
+% src: python3 analysis/hp_defaults/defaults_summary.py @4572863da
+% claim: layer_decay.n_trials=7756
+% claim: layer_decay.best_loss=2.39
+% claim: layer_decay.best_lo=0.9
+% claim: layer_decay.best_hi=0.95
+% claim: layer_decay.worst_loss=10.77
+% claim: layer_decay.worst_lo=0.7
+% claim: layer_decay.worst_hi=0.75
+\item \textbf{lr in pretraining: the AdamW law, not searched} [D686]: $\eta = 0.163\,t^{-\alpha}$, $\alpha=0.435$, from $25$ AdamW
+pretraining searches (\code{sweep/lr\_law.py}), $8.1\times10^{-3}$ at $1000$ steps and $1.10\times10^{-3}$ at
+$100000$; the $16$ searches at $100000$ steps on $100000$ events per process put the best lr at a median
+$1.09\times10^{-3}$ (Fig.~\ref{fig:hpd_lrcells}, top). Muon takes the law unchanged (D686). From scratch and fine-tuned Muon's best lr sits above the AdamW law (next item),
+and the two catalog\_v4 Muon pretraining searches have their best lr at the top edge of their window, so they bound the
+Muon optimum from below only: in pretraining the law may sit below Muon's optimum.
+% src: python3 analysis/hp_defaults/defaults_summary.py @4572863da
+% claim: law.pretraining.A=0.163
+% claim: law.pretraining.alpha=0.435
+% claim: law.pretraining.n=25
+% claim: law.pretraining.lr_1e3=8.1e-3
+% claim: law.pretraining.lr_1e5=1.10e-3
+% claim: cells.pretraining_1e5.n=16
+% claim: cells.pretraining_1e5.lr=1.09e-3
+% allow: 1000 100000 because they are the step counts and data size the law is read at, settings
+\item \textbf{lr from scratch and fine-tuned: searched in $[c/3,\,3c]$} [D687], $c$ the setting's AdamW law at
+the run's steps, data size and batch, times Muon's measured factor, $6.12$ from scratch ($47$ searches) and $1.65$
+fine-tuned ($59$); the fine-tune law is for $\eta\,s$, the base lr times the lr scale, and one of the two is searched
+with the other fixed. In the current setup the five cells of $10$ or more searches put the best lr at
+$4.2\times10^{-3}$ to $8.9\times10^{-3}$ from scratch ($19$ cells, $279$ searches) and the best $\eta\,s$ at
+$4.1\times10^{-3}$ to $7.2\times10^{-3}$ fine-tuned ($18$ cells, $274$ searches); the best lr scale has median $0.58$
+($62$ searches) (Fig.~\ref{fig:hpd_lrcells}).
+% src: python3 analysis/hp_defaults/defaults_summary.py @4572863da
+% claim: muon_factor.scratch=6.12
+% claim: muon_factor_n.scratch=47
+% claim: muon_factor.fine-tune=1.65
+% claim: muon_factor_n.fine-tune=59
+% claim: cells.scratch.big_lo=4.2e-3
+% claim: cells.scratch.big_hi=8.9e-3
+% claim: cells.scratch.n_cells=19
+% claim: cells.scratch.n=279
+% claim: cells.fine-tune.big_lo=4.1e-3
+% claim: cells.fine-tune.big_hi=7.2e-3
+% claim: cells.fine-tune.n_cells=18
+% claim: cells.fine-tune.n=274
+% claim: other.lr_scale.median=0.58
+% claim: other.lr_scale.n=62
+% allow: 3 because it is the window's half-width factor, a setting
+% allow: 10 because it is the cell-size cut of the figure, a setting
+\item \textbf{Batch: fixed, never searched with lr} [D426, D904]. Pretraining keeps the batch of the scan and its
+loss-against-wall-time frontier (\S\ref{par:cbs_scan}; D649, D698, D699); a fine-tune takes the batch of existing
+fine-tunes or short trainings in its regime and searches it only in a regime we do not know (D700). Where the batch was
+searched with lr (the one-loop and two-loop transfer searches), Joaquin's reading on 2026-12-08 settles it: ``stay
+towards the lower end of those ranges, perhaps not the smallest but the second smallest. Maybe we run with a fixed batch
+size, and the lr found''. Those searches support the lower end: the smallest offered batch won $99$ of $201$ searches
+from scratch and $117$ of $211$ fine-tuned, against $81.8$ and $97.0$ expected from its share of trials
+(Fig.~\ref{fig:hpd_batch}).
+% src: python3 analysis/hp_defaults/defaults_summary.py @4572863da
+% claim: batch.scratch.won=99
+% claim: batch.scratch.n=201
+% claim: batch.fine-tune.won=117
+% claim: batch.fine-tune.n=211
+% claim: batch.scratch.expected=81.8
+% claim: batch.fine-tune.expected=97.0
+\end{itemize}
+
+The searches whose best lr sits off their cell by more than the cell's interquartile range are named by process in
+Fig.~\ref{fig:hpd_outliers}: $e^+e^-\to Z\gamma$ sits below its cells, and $e^+e^-\to\nu\bar\nu$ and the one-loop virtual $e^+e^-\to t\bar t$ and
+$u\bar u$ above; a search on these processes keeps the law's window and is read for a best lr at the window's edge.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{../analysis/hp_defaults/figs/hp_sensitivity.pdf}
+  \caption{How much each hyperparameter moves $\vlnr$ inside one search: per search and hyperparameter, the largest
+  over the smallest median $\vlnr$ of its value terciles (lr trend divided out for all but lr and the lr scale);
+  filled points beat the search's own shuffle null, black bars are medians over searches, the dashed line is the seed
+  factor. Panels: pretraining, from scratch, fine-tuned.}
+  \label{fig:hpd_sens}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{../analysis/hp_defaults/figs/optimizer_scheduler.pdf}
+  \caption{Optimizer and lr schedule from the dedicated pairs: $\mathrm{MSE}_{\rm val}(\log|\mathcal{M}|^2)$ against
+  $\eta$ for the trials of the AdamW and Muon searches on catalog\_v3, then the class median of
+  $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$ and of $\mathrm{MSE}(\log|\mathcal{M}|^2)$ per class
+  set for the catalog\_v4 AdamW and Muon pretrainings and the cosine and WSD short catalog\_v4 pretrainings trained from initialization.}
+  \label{fig:hpd_optsched}
+% allow: 2 because it is the square of |M|, an exponent
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{../analysis/hp_defaults/figs/other_hps.pdf}
+  \caption{Best value of each hyperparameter other than lr, per setting and setup: one point per search's best trial,
+  hollow when it sits at the window's edge, black-edged markers the median with quartile bars.}
+  \label{fig:hpd_other}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{../analysis/hp_defaults/figs/lr_cells_pretraining.pdf}\\[1ex]
+  \includegraphics{../analysis/hp_defaults/figs/lr_cells_scratch.pdf}\\[1ex]
+  \includegraphics{../analysis/hp_defaults/figs/lr_cells_finetune.pdf}
+  \caption{Median best lr $\mathrm{med}\,\eta^*$ (fine-tuned: $\mathrm{med}\,(\eta^* s^*)$) in half-decade cells of
+  training events per process $D_{\rm train}$ against training steps $t$, square size the number of searches, hollow
+  where every search of the cell has its best lr at the window's edge. Top: pretraining; middle: from scratch; bottom:
+  fine-tuned, one panel per setup.}
+  \label{fig:hpd_lrcells}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{../analysis/hp_defaults/figs/lr_outliers.pdf}
+  \caption{Searches whose best lr misses their cell: $\eta^*/\mathrm{med}_{\rm cell}\,\eta^*$ per process, the bar
+  spanning the lrs of the trials within the seed factor of the best loss; top $e^+e^-$ initial states, bottom hadronic
+  ones.}
+  \label{fig:hpd_outliers}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{../analysis/hp_defaults/figs/batch_choice.pdf}\\[1ex]
+  \includegraphics{../analysis/hp_defaults/figs/batch_choice_epochs.pdf}
+  \caption{The searches that searched the batch with lr. Top: batch $B$ against $D_{\rm train}$, ring area the share
+  of trials at $B$, disk area the share of searches whose best trial ran at $B$. Bottom: epochs of the best trial
+  $tB^*/D_{\rm train}$ against $D_{\rm train}$, median with 16th to 84th percentile bars, grey the range the offered
+  batches give.}
+  \label{fig:hpd_batch}
+% allow: 16th 84th because they are the percentiles drawn, a definition
+\end{figure}
+
 % ==========================================================================
 \section{Physical feature levers: what the momenta cannot encode}\label{sec:levers}
 % ==========================================================================
