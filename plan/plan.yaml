@@ -99595,6 +99595,16 @@ entries:
       tree events ~39 core-h, an estimate) or the batch''s own first jobs. Train-role pools land in the cache under $SCRATCH,
       not $DATA_DIR (scripts/job_catalog_v4_regen.sh header), which B2/B3''s readout must find. CC /sps/lpnhe free 80 GB (df
       2026-12-14).'
+  - at: '2026-12-14T14:59:55+00:00'
+    text: '2026-12-14: step 2 storyline 4b zero-shot read (FA-ccin2p3-81727a6b, storyline4b.py @7cfd66133, data/storyline4b.json).
+      Six encodings, 19 t t~ H + 19 multi-H held-out probes, median m = med|ln(pred/true)|: t t~ H QN 1.24, no B,L 1.28, no
+      B,L,spin 0.78, pID token 1.09, pID linear 1.57, pID+mass 1.38; every comparison LEVEL at band 0.090 (no effect above
+      x2.3 worse / x1.6 better); no_BL_spin/QN D -0.218 [-0.442,+0.078]. multi-H QN 0.102, no B,L 0.136, no B,L,spin 0.602,
+      token 0.204, linear 0.154, +mass 0.173; dropping spin WORSE, D +0.527 [+0.102,+0.867] (x3.4), every other LEVEL. Per
+      third (descriptive): t t~ H error flat across sqrt(s_hat) thirds (QN 1.52/1.23/1.22), multi-H QN 0.10/0.09/0.21. Distributions:
+      g g -> H t t~ overpredicted up to ~15x at low sqrt(s_hat) by the QN arms, ~1-2x without spin; d d~ -> H t t~ overpredicted
+      by every arm, pred/true rising with sqrt(s_hat) to ~100x near 6 TeV. Figures figs/storyline4b_{box,thirds,shat_v4_gg_httx,shat_v4_ddx_httx,msys_v4_gg_httx}
+      (check_caption OK), plus delta/msys/shat of v4_ddx_httx, v4_gg_httx, dc_ssx_zhh, v4_ddx_hhwpwm, v4_epem_hhvevex.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
