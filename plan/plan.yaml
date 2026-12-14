@@ -92371,10 +92371,20 @@ entries:
     - FA-ccin2p3-1423578c
     - FA-ccin2p3-1805e04b
     - FA-ccin2p3-1aa3602e
+    - FA-ccin2p3-5dc34b8c
     - FA-ccin2p3-65103811
-    commit: b567ecfbd
+    - FA-ccin2p3-6cdc99e5
+    - FA-ccin2p3-70817771
+    - FA-ccin2p3-7295590f
+    - FA-ccin2p3-83b14ed5
+    - FA-ccin2p3-991a3ef8
+    - FA-ccin2p3-b1bbb159
+    - FA-ccin2p3-c04814b5
+    commit: b615c79a7
     paths:
+    - analysis/qn_embedding/ablation_read.py
     - analysis/qn_embedding/encoding_audit.py
+    - analysis/qn_embedding/out/ablation_read.json
     - analysis/qn_embedding/out/encoding_audit.json
     - analysis/qn_embedding/out/encoding_table.tsv
     - analysis/qn_embedding/out/pidqn_lnmed.json
