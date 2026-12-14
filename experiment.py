@@ -239,6 +239,30 @@ def resolve_target_keys(cfg):
                 d[k] = False
 
 
+# the property-table keys a run's encoding depends on beyond spin/colour/generation/massless/standardize, with the
+# values of a run that predates them (plan qn_embedding step 4: the default drops B, L and the all-zero columns)
+_PROP_KEYS = (("drop_properties", []), ("species_onehot", False))
+
+
+def resolve_property_keys(cfg):
+    """A fine-tune (and a HETEROSC run's sigma stage) keeps its parent's property table: data.drop_properties and
+    data.species_onehot are read from the parent's config.yaml, a key it lacks at the value it was built with (the
+    parent's particle encoder takes that table's width, D630's new default would not load into it)."""
+    ft = cfg.get("fine_tune", None)
+    pp = ft.get("pretrained_path", None) if ft is not None else None
+    if not pp or cfg.get("warm_start_idx", None) is not None:
+        return
+    pcfg = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(pp))), "config.yaml")
+    if not os.path.exists(pcfg):
+        LOGGER.warning(f"fine-tune: no {pcfg}: the property-table keys stay as configured")
+        return
+    pd = OmegaConf.load(pcfg).get("data", {})
+    with open_dict(cfg):
+        for k, dflt in _PROP_KEYS:
+            v = pd.get(k, dflt)
+            cfg.data[k] = list(v) if k == "drop_properties" else bool(v)
+
+
 def resolve_model_block(cfg):
     """A fine-tune whose parent is another network than the config's (the default is L-GATr slim, parents may be LLoCa)
     takes the parent's whole model block from its config.yaml; same network: the run's own block (grow_width etc.)."""
@@ -373,6 +397,7 @@ class AmplitudeExperiment(BaseExperiment):
         assert not self.cfg.training.force_xformers
         resolve_target_keys(self.cfg)
         resolve_model_block(self.cfg)
+        resolve_property_keys(self.cfg)
 
         # Recipe-based data path: derive the dataset name list / amp_orders from
         # the `data.processes` spec before anything reads cfg.data.dataset.
@@ -1048,8 +1073,6 @@ class AmplitudeExperiment(BaseExperiment):
                 with self._lap_pe_basis("llm4lhc"):
                     self._setup_diagram_set_llm4lhc(list(self.cfg.data.dataset))
             elif self._use_diagrams:
-                assert not (self._prop_ablation_kw()["drop_properties"] or self._prop_ablation_kw()["species_onehot"]), \
-                    "the 'ours' diagram encoder builds its nodes from the full property table: no drop_properties/species_onehot"
                 self._d_diag = int(self.cfg.model.get("d_diag", 32))
                 self._use_diag_virt = bool(self.cfg.model.get("use_diagram_virtuality", False))
                 with self._lap_pe_basis("ours"):
@@ -1614,10 +1637,11 @@ class AmplitudeExperiment(BaseExperiment):
         max_diagrams = enc_cfg.get("max_diagrams", None)
         max_diagrams = int(max_diagrams) if max_diagrams is not None else None
 
-        prop_matrix, _ = build_property_matrix(
+        prop_matrix, _ = build_property_matrix(   # the run's own table (drop_properties / species_onehot too)
             spin_onehot=spin_onehot, color_onehot=color_onehot,
             is_massless=is_massless, standardize=standardize,
             generation_onehot=generation_onehot, generation_feature=generation_feature,
+            **self._prop_ablation_kw(),
         )
         # Couplings on vertices: if ANY dataset carries coupling values, every
         # process gets the coupling columns (0-filled where absent) so the batched
@@ -1637,7 +1661,8 @@ class AmplitudeExperiment(BaseExperiment):
             from particle_ids import mass_feature_spec, GLOBAL_PDG_IDX
             mass_spec = mass_feature_spec(spin_onehot=spin_onehot, color_onehot=color_onehot,
                                           is_massless=is_massless, standardize=standardize,
-                                          generation_onehot=generation_onehot, generation_feature=generation_feature)
+                                          generation_onehot=generation_onehot, generation_feature=generation_feature,
+                                          **self._prop_ablation_kw())
 
         def _encode_mass(m):
             s = mass_spec

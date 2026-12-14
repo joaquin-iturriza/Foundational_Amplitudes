@@ -118,7 +118,10 @@ data:
                            # generator's (u,d,s,c,e,mu massless), so generation is the only
                            # thing separating d from s and u from c; same-generation pairs
                            # (ud, cs) exchange a W, cross-generation ones (us) do not.
- drop_properties: []       # built property columns removed by name or prefix* (plan qn_embedding ablation), e.g. [baryon_number, spin_is_*]
+ # built property columns removed by name or prefix*. Default (D630, plan qn_embedding step 4): baryon and lepton number
+ # (exact linear functions of Q, T3 and colour: they tell no particle pair apart, ablation LEVEL on every group) and the
+ # four columns that are zero on every species. A fine-tune keeps its parent's table (experiment.resolve_property_keys).
+ drop_properties: [baryon_number, lepton_number, spin_is_1.5, spin_is_2, spin_overflow, color_overflow]
  species_onehot: false     # every column but the mass ones replaced by a per-species token, through the same encoder
  prop_is_massless: true    # explicit "exactly massless" flag + neutralise mass sentinel
  standardize_props: true   # z-score the continuous property columns

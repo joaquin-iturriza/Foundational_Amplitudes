@@ -57,6 +57,54 @@ def test_mass_spec():
     assert P.mass_feature_spec(**CANON, drop_properties=("log10_mass_gev",))["mass_col"] is None
 
 
+
+NEW_DEFAULT = ["baryon_number", "lepton_number", "spin_is_1.5", "spin_is_2", "spin_overflow", "color_overflow"]
+
+
+def _child(tmp, parent_data, warm=None):
+    """a fine-tune of a parent whose config.yaml holds parent_data (the run config: config/amplitudes.yaml's default)"""
+    from omegaconf import OmegaConf
+    os.makedirs(os.path.join(tmp, "models"), exist_ok=True)
+    OmegaConf.save({"data": parent_data}, os.path.join(tmp, "config.yaml"))
+    return OmegaConf.create({"data": {"drop_properties": list(NEW_DEFAULT), "species_onehot": False},
+                             "fine_tune": {"pretrained_path": os.path.join(tmp, "models", "model_run0_best.pt")},
+                             "warm_start_idx": warm})
+
+
+def test_config_default_is_d630():
+    """config/amplitudes.yaml drops B, L and the four all-zero columns; the canonical table loses exactly those"""
+    from omegaconf import OmegaConf
+    d = OmegaConf.load(os.path.join(ROOT, "config", "amplitudes.yaml")).data
+    assert list(d.drop_properties) == NEW_DEFAULT and d.species_onehot is False
+    a, na = P.build_property_matrix(**CANON)
+    b, nb = P.build_property_matrix(**CANON, drop_properties=tuple(NEW_DEFAULT))
+    assert set(na) - set(nb) == set(NEW_DEFAULT) and b.shape[1] == a.shape[1] - 6
+
+
+def test_old_parent_keeps_its_table(tmp_path):
+    """load test (step 4): a fine-tune of a parent built before the default (no drop_properties in its config.yaml)
+    builds the parent's full table, so the parent's particle-encoder weight (in-dim = table width) loads; a parent
+    with an ablation table (species_onehot, its own drops) passes those on; a warm start (a resume of the run itself)
+    is left as configured"""
+    from experiment import resolve_property_keys
+    kw = lambda c: dict(drop_properties=tuple(c.data.drop_properties), species_onehot=bool(c.data.species_onehot))
+    full = P.build_property_matrix(**CANON)[0].shape[1]
+    c = _child(str(tmp_path / "old"), {"spin_onehot": True})
+    resolve_property_keys(c)
+    assert P.build_property_matrix(**CANON, **kw(c))[0].shape[1] == full
+    parent = {"drop_properties": ["log10_mass_gev", "is_massless"], "species_onehot": True}
+    c = _child(str(tmp_path / "sp"), parent)
+    resolve_property_keys(c)
+    assert kw(c) == dict(drop_properties=("log10_mass_gev", "is_massless"), species_onehot=True)
+    assert (P.build_property_matrix(**CANON, **kw(c))[0].shape[1]
+            == P.build_property_matrix(**CANON, drop_properties=("log10_mass_gev", "is_massless"), species_onehot=True)[0].shape[1])
+    c = _child(str(tmp_path / "new"), {"drop_properties": NEW_DEFAULT})
+    resolve_property_keys(c)
+    assert list(c.data.drop_properties) == NEW_DEFAULT
+    c = _child(str(tmp_path / "warm"), {}, warm=0)
+    resolve_property_keys(c)
+    assert list(c.data.drop_properties) == NEW_DEFAULT
+
 class StubNet(nn.Module):
     def __init__(self, d):
         super().__init__()
@@ -88,5 +136,6 @@ def test_dimless_without_mass_column():
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
-            fn(); print(f"  {name}: OK")
+            import inspect, pathlib, tempfile
+            fn(*([pathlib.Path(tempfile.mkdtemp())] if inspect.signature(fn).parameters else [])); print(f"  {name}: OK")
     print("all passed")
