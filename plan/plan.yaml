@@ -28822,7 +28822,7 @@ entries:
     processes incl. the target''s tree, at most ~10 other one-loop processes bulk only, 100 to 1e4 one-loop bulk target points,
     family held out, standardization, early stopping and features from bulk only, baseline from-scratch V/B with exact Born),
     and the ee->tt threshold scan sigma(sqrt s) at LO and NLO around 2m_t like Fig. 1 of arXiv:1506.06864 (D363, D353)?'
-  status: running
+  status: held
   quotes:
   - said_at: '2026-11-10T02:08:07.285000+00:00'
     text: Basically all the extrapolation and divergencies study, which is the most incomprehensible section in the draft,
@@ -28891,6 +28891,12 @@ entries:
     answers_after: '2026-12-08T15:26:56+00:00'
     covers:
     - kit_benchmark
+  - said_at: '2026-12-14T17:34:36.935000+00:00'
+    text: 2. not for now
+    decision: D940
+    answers_after: '2026-12-13T21:23:33+00:00'
+    covers:
+    - kit_benchmark
   decisions:
   - D363
   - D401
@@ -28906,6 +28912,7 @@ entries:
   - D889
   - D905
   - D893
+  - D940
   next:
     25: 'Insert the drafted write-up of steps 26-33 (backups/kit_writeup_final/sec_kit_final.draft.txt, gitignored; notes-editor
       FIX applied 2026-12-07) into docs/results.tex after sec:kit-package as sec:kit-final, once Joaquin says KIT-benchmark-derived
@@ -29366,7 +29373,7 @@ entries:
       to make sure we are still doing good there''; finding 2026-12-07 (step 27: his bias reproduces on the earlier LLoCa
       model, final setup level with the MLP)'
     blocks: nothing
-    blocks_steps: []
+    blocks_steps: &id002 []
   - ask: 'Scope: the KIT benchmark results we derive (our models'' errors and predictions on KIT''s test sets: analysis/kit_benchmark/data/**,
       the figure spec files) have been committed to trunk, and github.com/joaquin-iturriza/Foundational_Amplitudes is PUBLIC.
       Do these fall under the confidentiality you asked for? If yes we remove them from trunk''s tip (no history rewrite)
@@ -29449,9 +29456,11 @@ entries:
       recorded
     prior: D899 ("Removed, and make absolutely 100% sure that nothing breaks after you do it.") approved the removal; step
       30's text holds the real run for Joaquin's confirm after the dry run
-    blocks_steps: &id002
+    blocks_steps:
     - 25
     - 30
+    answered_at: '2026-12-14T17:34:36.935000+00:00'
+    decision: D940
   - ask: 'Permission classifier refusal: resetting lxplus''s checkout to its own branch tip (git reset --hard 5fc13a965 there,
       then site sync) was refused as destructive. Its files sit at trunk commit ee84547da of 2026-12-06; every staged change
       matches a trunk commit and its 12 untracked files stay. May it be reset?'
@@ -40999,15 +41008,15 @@ entries:
     clause: 'kit_benchmark: the MLP on log invariants added to the KIT extrapolation figures (training region marked beside
       the extrapolation strata)'
     step: 25
-  ask: 'You said on 2026-12-08 "Removed, and make absolutely 100% sure that nothing breaks after you do it." The dry run of
-    removing the two-loop numbers from the public git history is done and checked. Go to run it for real: freeze commits for
-    about 2 h, rewrite, remap every commit id, force-push trunk and the rewritten branches, reset the three site checkouts,
-    then you send the GitHub purge request?'
-  waiting_since: '2026-12-13T21:23:33+00:00'
-  searched: site decisions D899, D901, D903; plan step 30 text (part 3 waits on Joaquin's confirm); no go on the real run
-    recorded
-  ask_prior: D899 ("Removed, and make absolutely 100% sure that nothing breaks after you do it.") approved the removal; step
-    30's text holds the real run for Joaquin's confirm after the dry run
+  hold_decision: D940
+  ask: 'Scope: a message outside the group. Should we send Bakar our limit-class breakdown of his u u~ g g bias (sigma_hat/sigma
+    per class s, c, cc, sc, ccc, ss at y_cut 1e-4, our reconstruction of the classes) for his new strata?'
+  waiting_since: '2026-12-07T10:33:34+00:00'
+  searched: 'site decisions --project FA: D786 asks the investigation, not a message to Bakar'
+  ask_prior: 'D786 ''We can investigate that, but first we need to rerun the kit tests with our final setup instead of maitre,
+    to make sure we are still doing good there''; finding 2026-12-07 (step 27: his bias reproduces on the earlier LLoCa model,
+    final setup level with the MLP)'
+  blocks: nothing
   blocks_steps: *id002
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
