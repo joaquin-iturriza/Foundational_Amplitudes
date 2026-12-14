@@ -6,7 +6,7 @@ cluster:
   cpus_per_task: 4
   time: 02:00:00
 paths: null
-sweep_name: fgft_v4qn_dc_ddx_zzz
+sweep_name: fgft_v4qn_dc_udx_wpvevex
 base_config: ${PROJECT_DIR}/runs/catcase_v4_qn_large_s42/sigma_stage
 n_trials: 8
 dyhpo:
@@ -25,7 +25,7 @@ fidelity_schedule:
   - 8500
 fixed_params:
   data.source: recipes
-  data.processes_file: ${PROJECT_DIR}/recipes/fgft/dc_ddx_zzz.yaml
+  data.processes_file: ${PROJECT_DIR}/recipes/fgft/dc_udx_wpvevex.yaml
   data.train_subsample: 3162
   data.eval_subsample: 'null'
   data.phase_space_on_pool: 'true'

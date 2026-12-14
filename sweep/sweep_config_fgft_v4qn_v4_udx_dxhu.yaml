@@ -6,8 +6,8 @@ cluster:
   cpus_per_task: 4
   time: 02:00:00
 paths: null
-sweep_name: fgft_danqn_dc_ddx_zzz
-base_config: ${PROJECT_DIR}/runs/catcase_dan_qn_large_s42/sigma_stage
+sweep_name: fgft_v4qn_v4_udx_dxhu
+base_config: ${PROJECT_DIR}/runs/catcase_v4_qn_large_s42/sigma_stage
 n_trials: 8
 dyhpo:
   surrogate: gp
@@ -25,7 +25,7 @@ fidelity_schedule:
   - 8500
 fixed_params:
   data.source: recipes
-  data.processes_file: ${PROJECT_DIR}/recipes/fgft/dc_ddx_zzz.yaml
+  data.processes_file: ${PROJECT_DIR}/recipes/fgft/v4_udx_dxhu.yaml
   data.train_subsample: 3162
   data.eval_subsample: 'null'
   data.phase_space_on_pool: 'true'
@@ -36,7 +36,7 @@ fixed_params:
   plot: 'true'
   warm_start_idx: 'null'
   training.lr: 0.007817
-  fine_tune.pretrained_path: ${PROJECT_DIR}/runs/catcase_dan_qn_large_s42/sigma_stage/models/model_run0_best.pt
+  fine_tune.pretrained_path: ${PROJECT_DIR}/runs/catcase_v4_qn_large_s42/sigma_stage/models/model_run0_best.pt
   fine_tune.target_stats: parent_shared
   fine_tune.offshell_stats: parent
   training.muon_weight_decay: 0.01

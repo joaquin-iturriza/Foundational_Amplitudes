@@ -1,6 +1,6 @@
 # one entry of recipes/catalog_daniel_heldout_nob.yaml; written by analysis/fg_preproc/ft_configs.py
 processes:
-- name: dc_ddx_zzz
+- name: dc_gg_gttx
   sqrts:
   - 13000
   - 13000
