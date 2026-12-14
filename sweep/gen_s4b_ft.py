@@ -9,8 +9,8 @@ Targets: step 2's drawn probes (data/storyline4b.json 'draw'), recipes/catalog_v
 T(D): the catalog_v4 tree ladder (epem_ttx, D391). D = 10, 100, 1000 (k = 2, 4, 6).
 Step 10 (the next attempt after step 9's design dead end): part (a) also on every other held-out probe of step 2's two
 families (data/storyline4b.json 'families', 19 + 19), so its resolution is counted in targets: the six fine-tune arms at
-D = 10, 100 with EXTRA_TRIALS start-up trials each (results.tex par. fine-tune landscape: up to D = 10^2 the median
-trial is 1.2-1.3x the cell's best), their recipes written from each probe's held-out entry.
+D = 10, 100, 1000 with the drawn cells' 8-trial DyHPO (waves 3, 3, 2; D245: 1/3 start-up, two sequential batches
+after, regardless of size), their recipes written from each probe's held-out entry.
 
     python sweep/gen_s4b_ft.py [--targets ...] [--arms ...] [--ks 2 4 6] [--rate 0.15] [--extra] [--hold-species-tth]
 """
@@ -28,7 +28,6 @@ PARENTS = {"qn": "catcase_v4_qn_large_s42", "no_BL": "qnabl_v4_no_BL_large_s42",
 SCRATCH = {"scr_qn": "qn", "scr_pid": "pid"}   # scratch arm -> the parent whose config (inputs) it takes, no weights
 TARGETS = ["v4_gg_httx", "v4_ddx_httx", "dc_ssx_zhh", "v4_ddx_hhwpwm", "v4_epem_hhvevex"]
 LADDER = "epem_ttx"   # the catalog_v4 tree target whose T(D) the data-saving study measured
-EXTRA_TRIALS, EXTRA_KS = 3, [2, 4]   # step 10: the extra targets' part (a) cells, one start-up wave at D <= 10^2
 HELDOUT = ["catalog_v4_heldout_H1.yaml", "catalog_v4_heldout_H2.yaml", "catalog_v4_heldout_H2p5.yaml",
            "catalog_v4_heldout_H3.yaml", "catalog_daniel_heldout.yaml"]   # where step 2's probes are held out
 FAMILIES = os.path.join(ROOT, "analysis", "extrap_explain", "data", "storyline4b.json")
@@ -61,7 +60,7 @@ def target_recipe(t):
     raise SystemExit(f"{t}: in none of {HELDOUT}")
 
 
-def canonical(path, arm, D, n_trials=None):
+def canonical(path, arm, D):
     """the written config brought to the canonical fine-tune and the lr law: training.lr searched, its window set by
     the generator from lr_law at the sweep's steps and D"""
     cfg = yaml.safe_load(open(path))
@@ -75,9 +74,6 @@ def canonical(path, arm, D, n_trials=None):
         fx.update({"fine_tune.lr_scale": 1.0, "fine_tune.layer_decay": 0.9})
         cfg["lr_law"] = {"setting": "fine-tune", "d_train": D}
     cfg["search_space"] = [{"name": "training.lr", "type": "float_log"}] + space   # low/high from lr_law
-    if n_trials:   # step 10's extra cells: one wave of start-up trials
-        cfg["n_trials"] = n_trials
-        cfg["dyhpo"].update({"n_startup": n_trials, "waves": [n_trials]})
     head = open(path).read().split("\n", 2)[:2]
     with open(path, "w") as f:
         f.write("\n".join(head).replace("pretrain_data_saving stage 2", "extrap_explain step 9 (s4b fine-tune)")
@@ -100,22 +96,21 @@ def main():
     a = ap.parse_args()
     hz = G.horizons()[LADDER]
     fam = dict.fromkeys(TARGETS[:2], "tth") | dict.fromkeys(TARGETS[2:], "multih") | extra_targets()
-    cells = [(t, k, arm, None) for t in a.targets for k in a.ks for arm in a.arms]
-    if a.extra:
-        cells += [(t, k, arm, EXTRA_TRIALS) for t in extra_targets() for k in EXTRA_KS for arm in PARENTS]
+    cells = [(t, k, arm) for t in a.targets for k in a.ks for arm in a.arms]
+    if a.extra:   # part (a) only: the six fine-tune arms, same D grid and trials as the drawn cells
+        cells += [(t, k, arm) for t in extra_targets() for k in a.ks for arm in PARENTS]
     total, n, held = 0.0, 0, []
-    for t, k, arm, nt in cells:
+    for t, k, arm in cells:
         if a.hold_species_tth and fam[t] == "tth" and arm in ("species", "species_mass"):
             held.append((t, k, arm))
             continue
-        target_recipe(t) if nt else None
+        target_recipe(t)
         assert os.path.exists(os.path.join(ROOT, "recipes", f"catalog_v4_datasaving_{t}.yaml")), t
         T = hz[k]
         par = f"{a.runs}/{PARENTS[SCRATCH.get(arm, arm)]}"
-        name = f"s4bft_{arm}_{t}_d{k}_t{T}" + (f"_n{nt}" if nt else "")
+        name = f"s4bft_{arm}_{t}_d{k}_t{T}"
         p, h = G.write(name, t, k, T, "scr" if arm in SCRATCH else "ft", a.rate, par, fix=None)
-        canonical(p, arm, G.d_of(k), nt)
-        h = h * (nt or G.N_TRIALS) / G.N_TRIALS
+        canonical(p, arm, G.d_of(k))
         total += h
         n += 1
         print(f"{os.path.relpath(p, ROOT)}  {h:.2f} GPU-h")
