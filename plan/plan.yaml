@@ -98789,6 +98789,47 @@ entries:
       protocol <- D685, D687, D700, D722, D738, D746, D276; outcome rule <- qn_embedding's design under D630, D633; measure
       D613, D636; one seed D922; cost D926; notes l.56 <- Joaquin's words ('all the results and tests that I mention have
       to hold for fine tuning too').
+    fix_at: '2026-12-14T16:00:55+00:00'
+    fix: '(0, common sense) Two of the six parents, species and species_mass (one-hot per species through the property encoder),
+      give the top at each training mass its own column; the physical 172.5 GeV top of v4_gg_httx and v4_ddx_httx reads a
+      column that never trained, and qn_embedding has an open question to Joaquin (asked 2026-12-14T14:56) on retraining exactly
+      these two arms with one column per PDG id. Their 12 t t~ H fine-tune sweeps (2 arms x 2 targets x 3 D, ~60 GPU-h) would
+      be redone if he says retrain. Fix: state the dependency, and either hold those 12 sweeps on his answer (the rest go
+      now) or say why a fine-tune that trains the top column at D events is still the comparison he asked for. (2) The check
+      field cites the per-bin Sigma_pred/Sigma_true of part (c), not the measure m = median |ln ratio| that decides (a) and
+      (b); on t t~ H step 2''s m was LEVEL for every arm (storyline4b.json result.tth). Cite measure-level evidence: step
+      2 multi-H without spin D +0.527 [+0.102,+0.867] in m, and that m of fine-tunes moves with the parent at small D (par:uuddg-split
+      l.11805-11812: at D=10^2.5 the random parent below the 2-to-2 parents by 1.72-1.92 against bands 1.17-1.37, but no parent
+      separates at 10^2, 10^3, 10^3.5, 10^4). (3) The band is misquoted: l.11805-11812 give bands 1.17, 1.17, 1.37, 1.44 at
+      10^2.5 and 1.40, 1.28, 1.22, 1.36 at the other D, so 1.40 is the D=10^2 band, not the largest (1.44). Either cite it
+      as that or take 1.44 with its line. Also state the smallest D the rule can call WORSE with 6 t t~ H cells and 9 multi-H
+      cells (band plus the bootstrap half-width, as qn_embedding''s design does), against the zero-shot effects you expect
+      to test (multi-H without spin 0.527; species over pid on t t~ H 0.23). (4) ''Also per D'' is undefined: per D t t~ H
+      has only 2 cells, so a paired cell bootstrap is degenerate. Say whether per D is descriptive or how it is judged. For
+      (b), say what is reported when the fine-tune at D=1000 is below every scratch point, so the scratch curve never reaches
+      it (a lower bound on D_scratch/D). (12) Give the sweeps'' expected finish from site pick (120 sweeps, waves 3,3,2) and
+      say whether Joaquin named a date. (14) No disk figure: give the disk per trial (a large-width run dir with its checkpoints,
+      read from an existing large fine-tune or catcase run dir, or estimated from the parent''s model size) times the trials
+      in flight, plus the 5 new train pools and caches, against CC free disk read now (site run ccin2p3 FA -- df -h). Say
+      whether non-best trials'' models are pruned (sweep/prune.py) as sweeps finish. (15) The readout is not shown written:
+      point to a saved output of an existing gen_data_saving fine-tune trial (results json or log key) that holds the test-set
+      median |ln ratio| on the recipe''s test split, and say how the trial''s test pass reads the same 1e4 test events step
+      2 read (same recipe test pool and file). Or make that dry run part of this design''s evidence, not a step after the
+      pass. T(D) and the step rate come from epem_ttx with the trial-1262 model (horizons_cal files); give the reason this
+      horizon carries over to the large-width model on t t~ H and multi-H targets under D391''s per-calibration rule. The
+      rate is said to be read from the first trials; say how the time limits of the trials already queued are corrected if
+      it is off. (18) The fine-tunes and the scratch arms are built on the parents'' config.yaml (gen_data_saving.write base_config
+      = parent). List every key that differs from that config.yaml with its reason: data.processes_file, train_subsample,
+      eval_subsample, phase_space_on_pool, memmap, training.heterosc_select mu_mse, evaluation.train_subsample, seed, plot,
+      warm_start_idx, training.lr window, training.batchsize D/2, steps T(D), fine_tune.pretrained_path / target_stats / offshell_stats
+      / layer_decay 0.9 / lr_scale 1, and for scratch the pretrained_path null and anything the parent carries that a single-process
+      scratch run should not (require_audit, the catalog recipe''s sampler and val settings). Also note that write()''s fine-tune
+      branch searches lr_scale plus layer_decay, not training.lr at layer_decay 0.9: say how the generator departs from it
+      (e.g. --fix fine_tune.layer_decay=0.9 with training.lr searched). Checks that hold: one change per comparison (parents
+      differ only in drop_properties/species_onehot; scratch per side); the lr windows match sweep/lr_law.py (computed: fine-tune
+      4.10e-3/3.41e-3/4.34e-3, scratch 2.21e-3/2.86e-3/6.65e-3); the lr-only 8-trial sweep is HPO rule 3/5; HETEROSC with
+      the sigma stage; parent_shared stats (D746); test events are the catalog_v4 mixture sampler as in step 2; one seed is
+      in force on this entry (D641, D727, D922); no prior fine-tune of these cells found.'
   step_waits:
     '2': 2026-12-15 the main session's cold read of the 4b zero-shot figures (handed back 2026-12-14); then the results.tex
       write-up
