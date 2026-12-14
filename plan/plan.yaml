@@ -18374,6 +18374,9 @@ entries:
       unreviewed commits 2026-12-14T02:46). Left: site ack owed-figure regex, review-gate refusal (71e505c5c), fail-closed
       on a submit/delete crash (1dd11c333), the repo-reviewer.md narrowing rule and fixture, the repo-reviewer re-check, the
       per-check table.'
+    deferred:
+      why: part-done restore; the full per-check table goes to Joaquin when the remaining six items are done
+      at: '2026-12-14T10:19:59+00:00'
   handoff:
     state: 'Step 41 (restore of the 2026-12-13 downgrades, Joaquin 2026-12-14) is partly done at 56b4436c8: sent_claims refuses
       again (.claude/hooks/plan_check.py NOTE_CONDS, tests/test_sent_claims.py 9 pass); data_delete remove/shutil refuse again
