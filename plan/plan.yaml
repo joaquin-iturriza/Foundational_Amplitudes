@@ -86891,15 +86891,18 @@ entries:
   match: catcase_*
   evidence:
     runs:
+    - FA-ccin2p3-188ca212
     - FA-ccin2p3-217a278d
     - FA-ccin2p3-35c23a84
     - FA-ccin2p3-556ba891
     - FA-ccin2p3-561a1ca4
     - FA-ccin2p3-589b85d2
+    - FA-ccin2p3-5ebcaee6
     - FA-ccin2p3-6e0d9b84
     - FA-ccin2p3-82ad7785
+    - FA-ccin2p3-ba14d732
     - FA-ccin2p3-d94755c3
-    commit: 5966c48cf
+    commit: 1001a9e36
     paths:
     - analysis/catalog_case/catcase_dist.py
     - analysis/catalog_case/cpucheck_dan_nob10.yaml
