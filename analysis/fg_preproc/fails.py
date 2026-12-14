@@ -1,0 +1,153 @@
+"""fg_preproc step 2 (Joaquin 2026-12-14, "Can you look into the processes where F_g fails or get no significant gain and
+explain why?"): where the catalog_v4 F_g / F_R pair's F_g arm loses, and the target-side reason, as figures.
+
+    python analysis/fg_preproc/fails.py offsets    figs/fails_offset, figs/fails_shape: per group, each probe's level
+                                                   offset |med Delta| and spread med|Delta - med Delta|, both arms
+    python analysis/fg_preproc/fails.py spread     figs/fails_spread: per group, each process's (q84-q16)/2 of T_R and T_g
+    python analysis/fg_preproc/fails.py events     figs/fails_events: per-event predicted against true ln|M|^2 on
+                                                   F_g's losing probes and two where it wins (data/per_event.json)
+    python analysis/fg_preproc/fails.py selftest
+
+Delta = ln(|M|^2_pred/|M|^2_true) per event; per probe the read's 2000 events (pair_read.py fetch, data/pair_fgpre_v4b.json:
+"bias" = med Delta, "shape" = med|Delta - med Delta|); trained processes on their 200 validation events of the
+sigma-stage model. Probes: the design's held-out sets (pair_read.DESIGN_SETS); groups as pair_read's summary rows, the
+held-out probes with a trained neighbour (d_g defined) split by whether a gluon is external. T levels and spreads from
+data/fg_levels.json (5000 events per process through the run's own _physics_logF).
+"""
+import json
+import os
+import subprocess
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+DATA, FIGS = os.path.join(HERE, "data"), os.path.join(HERE, "figs")
+DELTA = r"\Delta=\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})"
+ARMS = {"g": {"label": r"$\ln|\mathcal{M}|^2-\ln F_g$", "color": "C0"},
+        "R": {"label": r"$\ln|\mathcal{M}|^2-\ln F_R$", "color": "C1", "open": True}}
+
+
+def load():
+    pair = json.load(open(os.path.join(DATA, "pair_fgpre_v4b.json")))
+    S = json.load(open(os.path.join(DATA, "pair_fgpre_v4_summary.json")))
+    L = json.load(open(os.path.join(DATA, "fg_levels.json")))["processes"]
+    return pair, S, L
+
+
+def group(x, pdgs):
+    """the group index of a summary row, None for one outside the figure (none: every row has one)"""
+    g = 21 in pdgs
+    if x["group"] == "held_loop":
+        return 3
+    if x["group"] == "held_none":
+        return 2
+    if x["group"] in ("held_in", "held_out"):
+        return 1 if g else 0
+    if x["group"] == "train_loop":
+        return 6
+    return 5 if g else 4
+
+
+GROUPS = ["held out, no external gluon", "held out, external gluons", "held out, no trained neighbour",
+          r"held out, loop-induced $gg\to ZH$", "trained, no external gluon", "trained, external gluons",
+          "trained, loop-induced"]
+
+
+def read(pair, x):
+    side = lambda k: pair["runs"][pair[k]]
+    return {a: (side(k)["val"][x["name"]] if x["axis"] == "val" else side(k)["reads"][x["axis"]][x["name"]])
+            for a, k in (("g", "g"), ("R", "r"))}
+
+
+def draw(spec):
+    p = spec["out"] + ".spec.json"
+    json.dump(spec, open(p, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), p], check=True)
+
+
+def offsets():
+    pair, S, L = load()
+    rows = [x for x in S["rows"] if x["lr"] is not None and (x["axis"] == "val" or x["axis"] in S["design_sets"])]
+    recs = {"bias": [], "shape": []}
+    stats = {}
+    for x in rows:
+        gi = group(x, L[x["name"]]["pdgs"])
+        r = read(pair, x)
+        for k in recs:
+            for a in "gR":
+                v = abs(r[a][k])
+                recs[k].append({"arm": a, "group": gi, "y": max(v, 1e-4)})   # a zero offset drawn at 1e-4 (log axis)
+                stats.setdefault((gi, k, a), []).append(v)
+    labels = [f"{t} ({sum(1 for x in rows if group(x, L[x['name']]['pdgs']) == i)})" for i, t in enumerate(GROUPS)]
+    for k, out, xl in (("bias", "fails_offset", rf"$|\mathrm{{med}}\,\Delta|$,  ${DELTA}$"),
+                       ("shape", "fails_shape", rf"$\mathrm{{med}}\,|\Delta-\mathrm{{med}}\,\Delta|$,  ${DELTA}$")):
+        draw({"kind": "box", "out": os.path.join(FIGS, out), "arms": ARMS, "groups": labels, "xlabel": xl,
+              "xscale": "log", "records": recs[k], "row_in": 0.45, "legend": "lower right"})
+    for (gi, k, a), v in sorted(stats.items()):
+        print(json.dumps({"group": GROUPS[gi], "n": len(v), "measure": k, "arm": a, "median": round(float(np.median(v)), 4)}))
+
+
+def spread():
+    _, S, L = load()
+    held = {x["name"] for x in S["rows"] if x["axis"] in S["design_sets"]}
+    G = ["trained, no external gluon", "trained, external gluons", "held out, no external gluon",
+         "held out, external gluons"]
+    recs, st = [], {}
+    for n, v in L.items():
+        if "T_g" not in v or n.endswith("_loop"):
+            continue
+        tr = "train" in v["sets"]
+        if not tr and n not in held:
+            continue
+        gi = (0 if tr else 2) + (21 in v["pdgs"])
+        for a, k in (("g", "T_g"), ("R", "T_R")):
+            s = (v[k][3] - v[k][1]) / 2
+            recs.append({"arm": a, "group": gi, "y": s})
+            st.setdefault((gi, a), []).append(s)
+    labels = [f"{t} ({len(st[(i, 'g')])})" for i, t in enumerate(G)]
+    arms = {"g": {"label": r"$T_g=\ln|\mathcal{M}|^2-\ln F_g$", "color": "C0"},
+            "R": {"label": r"$T_R=\ln|\mathcal{M}|^2-\ln F_R$", "color": "C1", "open": True}}
+    draw({"kind": "box", "out": os.path.join(FIGS, "fails_spread"), "arms": arms, "groups": labels,
+          "xlabel": r"$(q_{84}-q_{16})/2$ of $T$ over a process's events", "xscale": "log", "records": recs,
+          "row_in": 0.45, "legend": "lower right"})
+    for gi in range(len(G)):
+        g, r = np.array(st[(gi, "g")]), np.array(st[(gi, "R")])
+        print(json.dumps({"group": G[gi], "n": len(g), "med_sd_g": round(float(np.median(g)), 3),
+                          "med_sd_R": round(float(np.median(r)), 3),
+                          "med_log10_sd_g_over_sd_R": round(float(np.median(np.log10(g / r))), 3),
+                          "n_g_narrower_by_10pct": int((g < 0.9 * r).sum())}))
+
+
+EVENTS = [("H2p5/v4_us_acdgh", r"$us\to\gamma cdgH$"), ("H2p5/v4_udx_dxguzz", r"$u\bar d\to\bar d g u ZZ$"),
+          ("H5/v4_gg_zh_loop", r"$gg\to ZH$ (one loop)"), ("DAN/dc_gs_swpwm", r"$gs\to sW^+W^-$"),
+          ("H2p5/v4_epem_aaavmvmx", r"$e^+e^-\to\gamma\gamma\gamma\nu_\mu\bar\nu_\mu$"),
+          ("DAN/dc_ddx_zzz", r"$d\bar d\to ZZZ$")]
+
+
+def events():
+    D = json.load(open(os.path.join(DATA, "per_event.json")))["probes"]
+    recs = []
+    for i, (k, _) in enumerate(EVENTS):
+        v = D[k]
+        for a in "gR":
+            recs += [{"panel": i, "arm": a, "x": t, "y": q} for t, q in zip(v["lnM2"], v["pred_" + a])]
+        print(json.dumps({"probe": k, **{f"med_delta_{a}": round(float(np.median(np.subtract(v["pred_" + a], v["lnM2"]))), 3)
+                                         for a in "gR"}}))
+    arms = {"g": {"label": r"$\ln|\mathcal{M}|^2-\ln F_g$", "color": "C0", "marker": ".", "ms": 1.5},
+            "R": {"label": r"$\ln|\mathcal{M}|^2-\ln F_R$", "color": "C1", "marker": ".", "ms": 1.5}}
+    draw({"kind": "diag", "out": os.path.join(FIGS, "fails_events"), "arms": arms, "records": recs,
+          "panels": [{"label": t} for _, t in EVENTS], "diag_label": r"$y=x$",
+          "xlabel": r"$\ln|\mathcal{M}|^2_{\rm true}$", "ylabel": r"$\ln|\mathcal{M}|^2_{\rm pred}$"})
+
+
+def selftest():
+    assert group({"group": "held_in"}, [21, 2, 2, 21]) == 1 and group({"group": "held_out"}, [1, -1, 23]) == 0
+    assert group({"group": "held_none"}, [21]) == 2 and group({"group": "train_other"}, [21, 21]) == 5
+    assert group({"group": "train_loop"}, [21, 21, 23, 23]) == 6 and group({"group": "held_loop"}, [21]) == 3
+    print("selftest ok")
+
+
+if __name__ == "__main__":
+    {"offsets": offsets, "spread": spread, "events": events, "selftest": selftest}[sys.argv[1]]()
