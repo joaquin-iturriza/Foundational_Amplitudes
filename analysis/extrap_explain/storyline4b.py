@@ -28,8 +28,9 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "analysis", "qn_embedding"), os.path.join(ROOT, "analysis", "catalog_case")]
 import ablation_read as A  # noqa: E402
 
-FAMILIES = {"tth": r"$t\bar tH+X$", "multih": r"$HH+X$"}
-THIRDS = [r"$\sqrt{\hat s}<q_{1/3}$", r"$q_{1/3}<\sqrt{\hat s}<q_{2/3}$", r"$\sqrt{\hat s}>q_{2/3}$"]
+FAMILIES = {"tth": r"$t\bar tH{+}X$", "multih": r"$HH{+}X$"}   # {+}: no binary spacing, shorter tick labels
+THIRDS = [r"$<q_{1/3}$", r"$q_{1/3}$-$q_{2/3}$", r"$>q_{2/3}$"]   # q: the probe's sqrt(s_hat) tertiles, named in the caption
+SIGMA = r"$\Sigma=\sum{}_{i\in{\rm bin}}\,|\mathcal{M}_i|^2$"   # sum{}: the index beside the sum (mathtext stacks it)
 NAMED = ["v4_gg_httx", "v4_ddx_httx"]   # the notes' threshold example (l.64): g g against q q~ -> t t~ H
 SIDES = (A.QN_SIDE, A.PID_SIDE)
 
@@ -170,16 +171,22 @@ def draw(o, name):
             recs += [{"arm": a, "group": len(groups) - 1, "y": th[p][a][j][0]} for a in arms for p in common[f] if p in th]
     pdraw({"kind": "box", "out": f"{figs}/{name}_thirds", "records": recs, "arms": st, "groups": groups,
            "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.6, "legend_pt": "min"})
+    # one log ratio range over every distribution figure of the set (cold read 2026-12-14)
+    shared = [[d["pred"][i] / d["truth"][i] for i in range(len(d["truth"])) if d["truth"][i] > 0]
+              for r in o["hists"] for k in ("shat", "msys") for d in r[k] if d["arm"] in st]
+    tp = {"kind": "truepred", "arms": st, "ylabel": SIGMA, "ratio_label": r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$",
+          "log_ratio": True, "shared_ratios": shared, "fit_top": True, "legend_pt": "min", "h_mult": 1.6,
+          "legend": "upper right"}   # falling spectra: the legend over the tail needs the least headroom
     for r in o["hists"]:
         base = f"{figs}/{name}_%s_{r['probe']}"
-        pdraw({"kind": "delta", "out": base % "delta", "records": r["delta"], "arms": st, "process": tex(r["pdg"]),
+        fin = sorted(r["pdg"][2:], key=lambda i: abs(i) == 25)   # t tbar before H: one spelling with the family labels
+        proc = tex(r["pdg"][:2] + fin)
+        nh = fin.count(25)
+        pdraw({"kind": "delta", "out": base % "delta", "records": r["delta"], "arms": st, "process": proc,
                "legend": "upper left"})
-        pdraw({"kind": "truepred", "out": base % "shat", "records": r["shat"], "arms": st,
-               "xlabel": r"$\sqrt{\hat s}$ [GeV]", "ylabel": r"$\sum|\mathcal{M}|^2$ per bin",
-               "ratio_label": "pred / true", "process": tex(r["pdg"])})
-        pdraw({"kind": "truepred", "out": base % "msys", "records": r["msys"], "arms": st,
-               "xlabel": r"$m_{t\bar t}$ [GeV]" if r["family"] == "tth" else r"$m_{HH}$ [GeV]",
-               "ylabel": r"$\sum|\mathcal{M}|^2$ per bin", "ratio_label": "pred / true", "process": tex(r["pdg"])})
+        pdraw({**tp, "out": base % "shat", "records": r["shat"], "xlabel": r"$\sqrt{\hat s}$ [GeV]", "legend_title": proc})
+        pdraw({**tp, "out": base % "msys", "records": r["msys"], "legend_title": proc,
+               "xlabel": r"$m_{t\bar t}$ [GeV]" if r["family"] == "tth" else "$m_{" + "H" * nh + "}$ [GeV]"})
 
 
 def report(res):

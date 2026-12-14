@@ -59,7 +59,8 @@ kind "delta" takes "delta", the LaTeX of Delta for another target than |M|^2, an
 kind "truepred": the ratio panel is an asinh axis centred on 1, linear within the bulk of the bins' |pred/true - 1|
   and logarithmic beyond, spanning every bin with true events (plot_style.true_pred_hist; Joaquin 2026-11-17 and
   2026-12-08); "log_ratio": true asks for a log axis instead, its ticks round (powers of ten, else 1-2-5), bending to linear
-  below half the smallest positive ratio when a bin's ratio is 0, so that bin sits on the frame. "legend_title" (any
+  below half the smallest positive ratio when a bin's ratio is 0, so that bin sits on the frame. "shared_ratios": the per-bin
+  pred/true ratios of every figure of a set (a list of lists), so the set's ratio panels share one range. "legend_title" (any
   kind): a heading inside the legend box (e.g. the process, when a process label beside a wide legend has no room). The former "ratio":
   "bulk" and "data" keys are accepted and mean the same."""
 import argparse
@@ -265,8 +266,9 @@ def truepred(ps, spec, recs):
     models = [{"label": s.get("label"), "edges": by[k]["edges"], "pred": by[k]["pred"], "truth": by[k]["truth"],
                "style": {"color": _style(ps, s)["color"], "linestyle": s.get("line", "-") or "-"}} for k, s in spec["arms"].items() if k in by]
     rng = "auto"   # asinh axis over every bin's ratio, scaled by the bulk (plot_style.true_pred_hist)
+    sh = [np.asarray(x, float) for x in spec["shared_ratios"]] if spec.get("shared_ratios") else None
     r = ps.true_pred_hist(ax, models, ratio=rng, log_ratio=bool(spec.get("log_ratio")), xlabel=spec.get("xlabel"),
-                          beyond="edge",
+                          beyond="edge", shared_ratios=sh,
                           **({"ratio_label": spec["ratio_label"]} if spec.get("ratio_label") else {}))
     if spec.get("xscale"):   # the ratio panel shares x (hist_ratio), so it follows
         ax.set_xscale(spec["xscale"])
