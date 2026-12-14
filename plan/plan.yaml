@@ -15832,6 +15832,9 @@ entries:
     43: 'Ledger: a hold whose words name part of an item (a git-history rewrite on kit_twoloop_data) has no way to name that
       part, so site decide holds the whole item (D949 holds kit_twoloop_data for ''2. not for now''); add a sub-scope to site
       decide''s covers'
+    44: 'Stop refuses a main-session turn that ran site decide on an entry with an open ask older than the decision, unless
+      the same turn ran plan answer or plan withdraw on that ask (2026-12-14: 32 of 45 open asks had his answer recorded as
+      a decision while the ask stayed open)'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16655,6 +16658,12 @@ entries:
       if:
       - 'covers takes item:part: re-record D949 as kit_twoloop_data:git_history_rewrite on his release'
       - 'the ledger cannot: list the gap to Joaquin with the diff'
+    44:
+      feeds: Joaquin 2026-12-14T21:45 'It's your job to make sure that you hold on to what you need to continue working after
+        compaction'
+      if:
+      - 'refusal live with replay test: answered asks stop piling up'
+      - 'the turn''s entry cannot be read for certain: a note instead, said to Joaquin'
   step_waits:
     '35': '2026-12-21: re-measure refusal cost on 2026-12-14..12-21, the first full week after the 2026-12-13 gate changes
       (token_share.py --refusals), against 2026-12-04..12-11 and 2026-11-09..23'
