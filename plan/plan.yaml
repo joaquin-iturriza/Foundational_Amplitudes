@@ -15807,11 +15807,6 @@ entries:
       wake re-measure, the compaction leak fix, the model trial), with % src lines from push_replay.py, main_turns.py --split
       and compaction_replay.py; merged-away hooks (lock_guard.py, reviewer_resume.py, handback_guard.py), review_backlog.sh
       check/bashpost and the scratchpad backups are removed (2026-11-04); plan done once next 10 is settled'
-    12: 'Context cut for the mechanical-worker (next 5): its definition now lists tools Bash, Read, Edit, Write, Grep, Glob
-      (2026-11-04), which drops the Agent, Artifact, Skill and ToolSearch definitions and the skill listing; agent definitions
-      load at session start, so the probe adc076b4eb704d7c5 in this session still had them (fixed part 29.8k against 13-16k
-      for the reviewers with three tools). Measure the first mechanical-worker of the next session (first-call context minus
-      brief) and its corrections; lower effort for it only after D213''s watch ends (27 of 30 tasks, 0 failed)'
     14: 'Deck cold-read agent (Joaquin 2026-11-03: ''it has to be well designed, not this, we will do it later''): removed
       from the weekly-deck skill; brief_guard''s COLD READ exemption (b03f41b1) stays unused. Design it with Joaquin when
       he brings it back.'
@@ -16549,11 +16544,6 @@ entries:
       if:
       - 'next 10 settled by Joaquin and the write-up passes the notes-editor: plan done'
       - 'next 10 still held: leave the entry open with the write-up committed'
-    12:
-      feeds: whether agent cost per call falls further
-      if:
-      - 'fixed part near 15k and no rise in corrections: keep'
-      - 'unchanged, or a task needed a dropped tool: revert the tools line, dead end'
     14:
       feeds: whether decks get an independent readability check before they reach Joaquin, and in what form
       if:
@@ -16593,8 +16583,6 @@ entries:
       - 'a class holds or rises: trace it in the record and change the mechanism, no new rule'
   step_waits:
     '11': '2026-12-20: re-check steps 14, 28 and the others it waits on (close once they settle)'
-    '12': '2026-12-14: re-check whether a new main session has started (agent definitions load at session start), then measure
-      its first mechanical-worker'
     '14': 'Joaquin bringing back the deck cold-read agent (D261: ''we will do it later'')'
     '28': the main session's go after this owner's 2026-11-19 report (an interactive terminal session with Code Mode on must
       be started by hand)
