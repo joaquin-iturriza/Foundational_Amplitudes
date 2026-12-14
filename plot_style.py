@@ -647,8 +647,8 @@ def ratio_range(rats):
 
 #: the legend entry of the frame-edge markers of a log ratio panel (bins with true events and no predicted one)
 NO_PRED_LABEL = "arm predicting none in the bin"
-#: the legend entry of a ratio bin drawn as a dot (no ratio bin on either side of it)
-LONE_LABEL = "ratio bin with no neighbour"
+#: the legend entry of a ratio bin drawn as a dot (no ratio bin on either side of it; check_caption refuses "ratio" in a label)
+LONE_LABEL = "bin with no bin beside it"
 #: a log ratio panel is drawn at RATIO_TALL_H of its axes, a tick per decade
 #: (cold read 2026-12-14: on a quarter-height 1..1e4 panel with ticks 1 and 1e3 a factor-of-3 drift read flat)
 RATIO_TALL_H = 0.5
