@@ -32,7 +32,7 @@ from collect import edge_frac, EDGE
 FIGS, DATA = os.path.join(HERE, "figs"), os.path.join(HERE, "data")
 ORDER = list(L.SETUPS)
 STYLE = L.SETUPS
-NAME = {s: s.replace("random", "random search") for s in ORDER}
+NAME = {s: s for s in ORDER}
 SETTING_NAME = {"pretraining": "pretraining", "scratch": "from scratch", "fine-tune": "fine-tuned"}
 SIZES = [(1, 2, 12), (3, 9, 35), (10, 10 ** 9, 80)]   # searches in a cell -> marker area
 
@@ -82,10 +82,10 @@ def lr_cells(rows, cells, norm):
                 ax.scatter([10 ** c["log10_steps"] for c in hol], [10 ** c["log10_D"] for c in hol],
                            s=[size_of(c["n"]) for c in hol], marker="s", facecolors="none", edgecolors="k")
             ax.set_xscale("log"); ax.set_yscale("log")
-            ax.set_xlabel("training steps")
-            ax.set_ylabel(r"$D_{\rm train}$ per process")
+            ax.set_xlabel(r"$t$")
+            ax.set_ylabel(r"$D_{\rm train}$")
             ps.process_label(ax, NAME[su], loc="lower right")
-            ps.colorbar(ax, sc, r"median best lr" if st != "fine-tune" else r"median best lr $\times$ scale")
+            ps.colorbar(ax, sc, r"$\mathrm{med}\,\eta^*$" if st != "fine-tune" else r"$\mathrm{med}\,(\eta^* s^*)$")
         for lo, hi, s in SIZES:
             axs[0].scatter([], [], s=s, marker="s", color=ps.C.grey, edgecolors="k",
                         label=f"{lo} or {hi} searches" if hi == lo + 1 else f"{lo} to {hi} searches" if hi < 10 ** 9 else f"{lo} or more searches")
@@ -95,12 +95,12 @@ def lr_cells(rows, cells, norm):
 
 
 OTHER = [   # (inventory key, swept key, axis label, log scale, settings)
-    ("warmup_frac", "training.cosanneal_warmup_frac", "best warm-up fraction", False, None),
-    ("reg_lambda", "training.regularization_lambda", r"best L2 weight $\lambda$", True, None),
-    ("ema_on", "ema", "share of searches whose best uses EMA", False, None),
-    ("ema_gap", "training.ema_decay", r"best $1-$EMA decay, EMA on", True, None),
-    ("muon_wd", "training.muon_weight_decay", "best Muon weight decay", True, None),
-    ("lr_scale", "fine_tune.lr_scale", "best fine-tune lr scale", True, ("fine-tune",)),
+    ("warmup_frac", "training.cosanneal_warmup_frac", r"$f^*_{\rm warm}$", False, None),
+    ("reg_lambda", "training.regularization_lambda", r"$\lambda^*$", True, None),
+    ("ema_on", "ema", r"$P(\mathrm{EMA\ on})$", False, None),
+    ("ema_gap", "training.ema_decay", r"$1-\beta^*_{\rm EMA}$", True, None),
+    ("muon_wd", "training.muon_weight_decay", r"$w^*_{\rm Muon}$", True, None),
+    ("lr_scale", "fine_tune.lr_scale", r"$s^*$", True, ("fine-tune",)),
 ]
 
 
@@ -244,15 +244,15 @@ def opt_sched(p):
                   label=f"{o} optimizer")
     a.set_xscale("log"); a.set_yscale("log")
     a.xaxis.set_minor_formatter(NullFormatter())
-    a.set_xlabel("lr"); a.set_ylabel(r"MSE$(\log|\mathcal{M}|^2)$, validation")
+    a.set_xlabel(r"$\eta$"); a.set_ylabel(r"$\mathrm{MSE}_{\rm val}(\log|\mathcal{M}|^2)$")
     ps.legend(a, "lower right")
-    ln = r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"   # per class, then over classes: caption
+    ln = r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"   # per class, then over classes: caption
     for ax, src, key, arms, lab, yl in ((b, p["lnmed"], "long_68224", ("AdamW", "Muon"), None, ln),
                                         (c, p["lnmed"], "scheduler_scratch", ("cosine", "WSD"), "schedule", ln),
                                         (b2, p, "long_68224", ("AdamW", "Muon"), None,
-                                         r"median per-class MSE$(\log|\mathcal{M}|^2)$"),
+                                         r"$\mathrm{med}_{\rm class}\,\mathrm{MSE}(\log|\mathcal{M}|^2)$"),
                                         (c2, p, "scheduler_scratch", ("cosine", "WSD"), None,
-                                         r"median per-class MSE$(\log|\mathcal{M}|^2)$")):
+                                         r"$\mathrm{med}_{\rm class}\,\mathrm{MSE}(\log|\mathcal{M}|^2)$")):
         if src is None:
             raise SystemExit("optimizer_scheduler: the pairs' |ln ratio| is not scored yet: run score_pairs.py (a CC CPU job) "
                              "until it reads, then redraw")
@@ -279,10 +279,10 @@ def outlier_fig(rows):
         lo = np.array([q["band"][0] for q in o]); hi = np.array([q["band"][1] for q in o])
         ax.errorbar(x, y, yerr=[y - lo, hi - y], fmt="o", color=c, alpha=0.6, label=SETTING_NAME[st])
     lim = [min(min(q["band"][0], q["cell_median"]) for q in out) / 2, max(max(q["band"][1], q["cell_median"]) for q in out) * 300]   # the top 2.5 decades hold the legend
-    ax.plot(lim, lim, color="k", label="best lr = cell median")
+    ax.plot(lim, lim, color="k", label=r"$\eta^* = \mathrm{med}_{\rm cell}\,\eta^*$")
     ax.set_xlim(lim); ax.set_ylim(lim); ax._ps_equal_limits = True
     ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel("median best lr of its cell"); ax.set_ylabel("best lr of the search")
+    ax.set_xlabel(r"$\mathrm{med}_{\rm cell}\,\eta^*$"); ax.set_ylabel(r"$\eta^*$")
     ps.legend(ax, "upper left")
     ps.save(fig, os.path.join(FIGS, "lr_outliers"))
     return out

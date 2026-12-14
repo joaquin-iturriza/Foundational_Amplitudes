@@ -824,13 +824,14 @@ def legend_free(ax, locs=LEGEND_LOCS, **kwargs):
         leg = legend(ax, loc, **kwargs)
         rend = ax.figure.canvas.get_renderer()
         n = covered(ax, leg)
-        if lab is not None and leg.get_window_extent(rend).overlaps(lab.get_window_extent(rend)):
-            continue    # never on the process label
-        if best is None or n < best[0]:
-            best = (n, loc)
-        if n == 0:
+        on_label = lab is not None and leg.get_window_extent(rend).overlaps(lab.get_window_extent(rend))
+        if best is None or (on_label, n) < best[0]:   # the process label first: on it only when every corner is
+            best = ((on_label, n), loc)
+        if not on_label and n == 0:
             break
-    return legend(ax, best[1], **kwargs)
+    leg = legend(ax, best[1], **kwargs)
+    leg._ps_on_label = best[0][0]
+    return leg
 
 
 #: How far the legend font may drop below BASE_PT to fit a legend inside its plot box.

@@ -125,7 +125,7 @@ def place_legend(fig, axs):
     for ncol in (1, 2):
         for ax in axs:
             leg = ps.legend_free(ax, handles=h, labels=lab, ncol=ncol)
-            if ps.covered(ax, leg) == 0:
+            if ps.covered(ax, leg) == 0 and not leg._ps_on_label:
                 return
             leg.remove()
     ps.legend_free(axs[0], handles=h, labels=lab, ncol=2 if len(lab) > 6 else 1)

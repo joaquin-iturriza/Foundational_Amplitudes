@@ -144,7 +144,8 @@ def draw(rows):
     keys = [k for k, n in HPS if n in names]
     rng = np.random.default_rng(0)
     for ax, (st, title) in zip(cells, L.SETTINGS):
-        for i, k in enumerate(keys):
+        kst = [k for k in keys if any(r["setting"] == st and r["hp"] == k for r in rows)]   # the HPs this setting searched
+        for i, k in enumerate(kst):
             rs = [r for r in rows if r["setting"] == st and r["hp"] == k]
             for su, (c, m) in L.SETUPS.items():
                 for hit in (True, False):   # filled: beyond the search's own shuffle null; hollow: within it
@@ -156,10 +157,12 @@ def draw(rows):
                 ax.plot([np.median([r["spread"] for r in rs])] * 2, [i - 0.35, i + 0.35], color="k", lw=2)
         ax.axvline(L.SEED, color=ps.C.grey, ls="--")
         ax.set_xscale("log")
-        ax.set_yticks(range(len(names))); ax.set_yticklabels(names)
-        ax.set_ylim(-0.6, len(names) - 0.4)
-        ax.set_xlabel({"pretraining": "loss spread, pretraining", "scratch": "loss spread, from scratch",
-                       "fine-tune": "loss spread, fine-tuned"}[st])
+        ax.set_yticks(range(len(kst))); ax.set_yticklabels([n for k, n in HPS if k in kst])
+        ax.set_ylim(-0.6, len(kst) - 0.4)
+        ax.set_xlabel(r"$\max_k \tilde{L}_k / \min_k \tilde{L}_k$")   # L~_k: median val_loss_no_reg of tercile k
+        # the setting in a corner its rows leave empty (pretraining's top holds the legend)
+        ps.process_label(ax, {"pretraining": "pretraining", "scratch": "from scratch", "fine-tune": "fine-tuned"}[st],
+                         loc="lower right" if st == "pretraining" else "upper right")
     present = {r["setup"] for r in rows}
     for su, (c, m) in L.SETUPS.items():
         if su in present:
