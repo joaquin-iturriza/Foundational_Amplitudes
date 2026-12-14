@@ -93219,13 +93219,14 @@ entries:
   match: ftedge_*
   evidence:
     runs: []
-    commit: ffca4ec45
+    commit: 28f2d58ce
     paths:
     - analysis/ft_edge/cells.py
     - analysis/ft_edge/data/cells.json
     - analysis/ft_edge/data/readout.json
     - analysis/ft_edge/data/step2_read.json
     - analysis/ft_edge/data/step2_traj.json
+    - analysis/ft_edge/data/step6_read.json
     - analysis/ft_edge/data/step6_runs.json
     - analysis/ft_edge/job_traj.sh
     - analysis/ft_edge/readout.py
@@ -93233,11 +93234,15 @@ entries:
     - analysis/ft_edge/step2_design.sh
     - analysis/ft_edge/step2_read.py
     - analysis/ft_edge/step6_design.sh
+    - analysis/ft_edge/step7_design.sh
+    - analysis/ft_edge/step8_design.sh
     - analysis/ft_edge/submit_step2.py
     - analysis/ft_edge/trajectory.py
     - experiment.py
     - sweep/run_trial.py
     - sweep/sweep_config_ftedge_s3_ft_ee_ttbar_nlo_002.yaml
+    - sweep/sweep_config_ftedge_s7_ft_bbx_zz.yaml
+    - sweep/sweep_config_ftedge_s8_scr_ee_ttbar_nlo.yaml
   dead_ends:
   - tried: 'Step 5: eval-only re-read of the 14 observed trials of the two stage-2 b b~ -> Z Z searches at D_train=3162 (cells
       set s2srch, reread.py on CC)'
