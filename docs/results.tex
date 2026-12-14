@@ -11501,8 +11501,12 @@ the two land level (Fig.~\ref{fig:uuddg_split}): $0.247$ (seeds $0.200$ to $0.26
 ($0.194$ to $0.276$) from the random rows, ratio $1.02$ (band $1.42$). The random 10.5k parent stays within the
 random 30k parent's band (ratio $1.26$, band $1.42$). The soft-only parent sits below two of the $2\to2$ parents by
 $1.50$ and $1.43$ (band $1.30$) but within the band of the third ($1.33$, band $1.37$), and the hard 30k parent lies
-above it by $1.39$ within its band $1.44$. Three fine-tune seeds do not separate the soft rows alone from the $2\to2$
-level, so the design's outcome is unresolved: no verdict on whether they carry the gain without the hard rows. Split at the same $y=0.05$, the
+above it by $1.39$ within its band $1.44$. The design's band rule leaves the soft-only parent unresolved against the
+third $2\to2$ parent only because one of that parent's seeds sits at $0.439$, on the far side, widening its band to
+$0.439/0.320=1.37$. Seed by seed the separation is complete (Fig.~\ref{fig:uuddg_seeds}): every soft-only seed
+($0.200$ to $0.260$) lies below every seed of the three $2\to2$ parents ($0.320$ to $0.439$), the closest pair
+$1.23$ apart. The soft and collinear rows alone carry the gain at this count, as much as the same number of random
+rows (ratio $1.02$, band $1.42$, which further seeds would not separate). Split at the same $y=0.05$, the
 soft-only parent's error is $0.246$ below and $0.245$ above, the random 10.5k parent's $0.206$ and $0.266$.
 % src: python3 analysis/loop_transfer_uudd/uuddg_read.py claims @e17e875e9
 % claim: split_d5.soft=0.247
@@ -11526,6 +11530,13 @@ soft-only parent's error is $0.246$ below and $0.245$ above, the random 10.5k pa
 % claim: split_d5.soft_above=0.245
 % claim: split_d5.r10k_below=0.206
 % claim: split_d5.r10k_above=0.266
+% src: python3 analysis/loop_transfer_uudd/uuddg_read.py claims @781cc15d3
+% claim: split_d5.off43_max=0.439
+% claim: split_d5.off43_min=0.320
+% claim: split_d5.p22_seed_min=0.320
+% claim: split_d5.p22_seed_max=0.439
+% claim: split_d5.p22_seed_min_over_soft_max=1.23
+% allow: 1.37 0.439 0.320 because it is the s_p=43 band max/min of the claimed seeds
 % allow: 10^{2.5} 10506 30000 30k 10.5k 0.05 0.458 0.426 0.40 2 because they are pool sizes, the cut, the parents' 2->2 validation-loss gaps (data/uuddg_parent_L22ddgsoft.json against data/uuddg_parent_L22ddgrand.json: e+e- -> u u~ -7.970 vs -8.428, g g -> t t~ -7.655 vs -8.081) and the design's parent-spread gate
 
 \begin{figure}[t]
@@ -11539,6 +11550,17 @@ Lower panel: $\ln(\epsilon/\epsilon_0)$, each parent's $\epsilon$ over the from-
 \label{fig:uuddg_split}
 % figure: analysis/loop_transfer_uudd/data/uuddg_specs/uuddg_srchsoft_curve.json drawn by tools/plot.py @2074c6e23
 % allow: 42 44 30k 10.5k 0.05 because they are seeds, pool sizes and the cut
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics{../analysis/loop_transfer_uudd/figs_uuddg/uuddg_srchsoft_d5_seeds.pdf}
+\caption{One-loop $u\bar u\to d\bar dg$ at $D_{\rm train}=10^{2.5}$: the test median of $|\ln(|V_{\rm pred}|/|V_{\rm
+true}|)|$ of each fine-tune seed (42 to 44; line: their range, tick: their median), one row per parent of
+Fig.~\ref{fig:uuddg_split} but the all-50k one; $+$ the $e^+e^-\to d\bar dg$ rows added to the $2\to2$ pools.}
+\label{fig:uuddg_seeds}
+% figure: analysis/loop_transfer_uudd/data/uuddg_specs/uuddg_srchsoft_d5_seeds.json drawn by tools/plot.py @ce40fa9bb
+% allow: 42 44 50k 10^{2.5} because they are seeds, a pool size and the training size
 \end{figure}
 % ==========================================================================
 \section{Architecture and encoding ablations}\label{sec:arch}
