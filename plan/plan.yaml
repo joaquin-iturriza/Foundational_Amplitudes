@@ -92414,6 +92414,9 @@ entries:
       its zero-shot catcase_read (scripts/job_catalog_v3_short.sh, REREAD=FA-ccin2p3-77c46f67, design 2026-12-14 settings),
       then ablation_read.py read --set entries once every arm''s read exists; verdict per group against the canonical-table
       arm'
+    7: 'One-entry-out read, the generation removed (run FA-ccin2p3-8d06f6d2, qnabl_v4_no_BL_no_gen_large_s42): its zero-shot
+      catcase_read (scripts/job_catalog_v3_short.sh, REREAD=FA-ccin2p3-8d06f6d2, design 2026-12-14 settings), then ablation_read.py
+      read --set entries once every arm''s read exists; verdict per group against the canonical-table arm'
   done_when: null
   notes_ref: null
   match: qnemb_*
@@ -92541,6 +92544,11 @@ entries:
       - 'LEVEL on every group: removed from the canonical encoding'
     6:
       feeds: whether the colour representation stays in the canonical encoding (D630)
+      if:
+      - 'WORSE on any group: kept, with the pairs it alone separates'
+      - 'LEVEL on every group: removed from the canonical encoding'
+    7:
+      feeds: whether the generation stays in the canonical encoding (D630)
       if:
       - 'WORSE on any group: kept, with the pairs it alone separates'
       - 'LEVEL on every group: removed from the canonical encoding'
