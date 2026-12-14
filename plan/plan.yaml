@@ -95694,6 +95694,76 @@ entries:
       6''s S runs of the same configs. Check 5 searched: parent_shared, target_stats, shared standardization, standardiz,
       parent''s standardization, refit/kept, frozen target, own statistics, ftTvb, decisions D631/D737/D746/D748/D762; the
       catalog_v3 kept/refit study and D762 are now cited.'
+  - at: '2026-12-14T15:56:34+00:00'
+    question: 'Step 9 (D631 ''anything and everything you can think of that can explain what''s happening''; D746 ''fine-tunes
+      never standardize the target with its own statistics''). Step 8 on e+e- -> t t~ one loop: scratch with the parent''s
+      target standardization (SP) is 4.82x worse than scratch (S), and a random init through the fine-tune path at the same
+      settings (N@S) a further 2.84x worse than SP, beyond the seed spread 2.05. What of the fine-tune path beyond the target
+      standardization costs the further 2.84x? The resolved run configs of N@S (trial_9723) and SP (trial_9750) differ only
+      in the fine_tune keys (pretrained_path, target_stats parent_shared, target_switch vb, shrink_perturb [0,1], lr_scale
+      with training.lr giving the same lr 0.014573), so the remaining differences are what the code takes from the parent
+      (experiment.py:421-451, 2129-2235, 3229-3263; base_experiment.py:1640-1776): (1) the parent''s particle tokenizer (40
+      particles against the probe''s 4); (2) the momentum scale mom_div, mom_mean, mom_std (0.2635, 0.3476 against own 0.3216,
+      0.3948); (3) the mass column''s (mean, std) of log10(m/sqrt(s_hat)) (-1.274, 0.698 against own -0.580, 0.124: the top''s
+      column standardized 5.6x narrower and off centre by 0.99 sigma); (4) the off-shellness columns (column 0: parent''s
+      (1.269, 9.773) against own (13.79, 0.0144): the propagator off-shellness standardized 680x narrower, an almost constant
+      input); (5) the init: the parent''s weights loaded, every parameter replaced by a fresh muP init at seed+1 (shrink_perturb
+      [0,1]), the parent''s buffers kept. Is one of (1)-(4), added alone to SP, worse than SP beyond the seed spread; do (1)-(4)
+      together (SP+all) reproduce N@S, leaving (5) nothing? The head map named in the step text is not on this path: base_experiment.py:1658
+      rewrites the head only under target_stats=own.'
+    prior: 'This entry: step 8 (finding 2026-12-14T15:18, step2_read.py FTEDGE_STEP=6 @37cf1f253, data/step6_read.json): t
+      t~ SP/S 4.82 beyond 2.36, N@S/SP 2.84 beyond 2.05 in every region (2.68-3.36), final weights N@S 2.7x SP; b b~ ZZ N@S/SP
+      1.54 within (so step 9 is the t t~ branch). Step 2 (finding 2026-11-30T04:49, under own, full-batch picks): t t~ N@S/S
+      within at the final weights: there the parent''s inputs (1)-(4) cost nothing with the target under its own standardization,
+      so a cost here would be an interaction with the parent''s target standardization. Input statistics read 2026-12-14 from
+      the data_stats.json of SP trial_9750, N@S trial_9723 and the parent dsave_parent_treesin_r4 (site run, CC). Searched
+      docs/results.tex (mass_stats, offshell_stats, dimless_mass, mom_div, steering offset), the plan and site decisions (offshell,
+      mass_stats, input stat, tokenizer): no run separates the parent''s input statistics or tokenizer from the rest of a
+      fine-tune; D364/D506/D821 concern the off-shellness input as a feature, not its statistics under a fine-tune; fine_tune.mass_stats=own
+      and fine_tune.offshell_stats=own exist as knobs (experiment.py:2134, 3243) with no recorded study.'
+    measure: 'As step 8''s passed design: per run at its best checkpoint (val_loss_no_reg under heterosc_select mu_mse, sigma
+      stage, D276) test median |ln(|M|^2_pred/|M|^2_true)| all and per region (readout.py regions on V/B), MSE(ln) beside
+      it, and at the final weights; the trajectory measure in the same job (trajectory.py, 24 log-spaced checkpoints). val_loss_no_reg
+      is comparable across these arms (all standardize the target with the parent''s 0.220/5.474) but is reported only beside
+      the median.'
+    check: 'The measure moves with the tested change on existing data: N@S, which differs from SP in (1)-(5) only, is 2.84x
+      SP in test median, beyond the seed spread 2.05, in every region. The sizes of (2)-(4) are read from the three data_stats.json
+      files above. Launch path: step 8''s (job_traj.sh, trajectory.py, submit_step2.py --picks s3 --only ''SP\+''), the new
+      knobs data.input_stats_from and data.input_stats_parts (experiment.scratch_input_stats, worktree ftedge_s9_inputs @c03fef972,
+      tests/test_scratch_input_stats.py and tests/test_scratch_target_stats.py pass in .venv-cpu, Hydra composition checked
+      with run.py --cfg job) and the existing pin data.offshell_stats (experiment.py:3233) set to N@S trial_9723''s recorded
+      offshell_stats; dry run composes the 15 runs, configs sweep/sweep_config_ftedge_s9_{tok,mom,mass,osh,all}_ee_ttbar_nlo.yaml
+      = sweep/sweep_config_ftedge_s8_scr_ee_ttbar_nlo.yaml plus the part''s keys only.'
+    fixed: 'Everything of step 8''s SP arm: recipe catalog_v4_datasaving_ee_ttbar_nlo, D_train 3162 seed-drawn (D907), all
+      val and test events, 8500 steps, MuonAdamW cosine, HETEROSC mu_mse and the sigma stage, S''s pick HPs (trial 1920: batch
+      221, lr 1.4573e-2, muon_wd 3.54e-3, L2 1.43e-10, warmup 0.0907, eta_min 3.74e-9, EMA off; step 6''s S and step 8''s
+      SP carried them, so the matched control keeps them), the target standardized with the parent''s pooled (mu, sigma) 0.220/5.474
+      (data.target_stats_from), TF32 off. The one change per arm: SP+tok the parent''s tokenizer; SP+mom the parent''s momentum
+      scale; SP+mass the parent''s mass-column stats; SP+osh the off-shellness stats N@S ran with; SP+all the four together.
+      Inherited settings differing from config/ defaults: those of step 8''s SP configs (base_config = the dsave scratch run,
+      as recorded on the step-6 design), unchanged.'
+    control: Step 8's SP runs (FA-ccin2p3-0d60e85c, 12a87f3c, 3c04cf74; same config but the part's keys, same HPs, seeds and
+      seed-drawn rows) for each SP+X/SP, and step 6's N@S runs (data/step6_runs.json arm NatS) for SP+all/N@S; read by the
+      same reader (step2_read.py FTEDGE_STEP=6, pairs SP+X/SP and NatS/SP+all).
+    seeds: '42, 43, 44 per arm, as SP and N@S: 5 arms x 3 = 15 runs. s = the larger of the two arms'' seed max/min in this
+      batch (SP 2.01, N@S 2.05 measured in step 8); N@S/SP 2.84 is resolvable at 3 seeds against them, so a part carrying
+      the whole 2.84 is resolvable; a part carrying less than s is reported within.'
+    outcome: 'Per pair A/B = ratio of 3-seed geometric means of test median; beyond = above s (or below 1/s), within otherwise;
+      per region the same. (a) One SP+X/SP beyond above 1 and SP+all within N@S: part X is the path''s remaining loss, reported
+      to Joaquin with its figure, and a repair that keeps D746 (the parent''s target standardization) is designed next: for
+      (3) or (4) the input fitted on the probe''s own events under the parent''s weights (fine_tune.mass_stats=own or offshell_stats=own
+      on F@S and F), for (2) the same with a new knob; (b) several beyond: each reported, their product against SP+all/SP;
+      (c) none alone beyond but SP+all/SP beyond and SP+all within N@S: the loss is their combination, the pairs read next
+      (a new step); (d) SP+all within SP and N@S/SP still beyond: the inputs cost nothing and part (5), the init through the
+      loaded parent (fresh muP init at seed+1, the parent''s buffers), is designed next; (e) SP+all beyond SP but also beyond
+      N@S in either direction: the parts interact with (5), reported as such. Any arm better than SP beyond s: reported as
+      a gain with its figure. Runs that blow up are listed apart with where.'
+    sources: 's <- a measured spread: this batch''s seed spreads (step 8''s SP 2.01, N@S 2.05 as the prior); D631, D746 <-
+      site decisions; input-stat sizes <- measured: the three data_stats.json read on CC 2026-12-14; cost <- measured run
+      times of the same config and launch path: step 8''s SP runs (FA-ccin2p3-0d60e85c 12a87f3c 3c04cf74) and step 6''s S
+      runs 846-1464 s, target 0.4 h per run, 15 runs = 6 GPU-h, disk ~30 MB kept per run (step 6); t t~ on CC (the parent
+      and the corrected one-loop pools there; the pools also on Jean Zay since 2026-12-14, md5 equal, Born sidecars copied).'
+    cells: 'target: ee_ttbar_nlo; arm: SP+tok, SP+mom, SP+mass, SP+osh, SP+all; seed: 42, 43, 44'
   handoff:
     state: 'Step 8 READ (finding 2026-12-14 step 8; step2_read.py FTEDGE_STEP=6 @37cf1f253, data/step6_read.json @2fc1bbb7c):
       t t~ one loop SP/S 4.82 beyond s 2.36 (regions 4.39-4.90), N@S/SP 2.84 beyond 2.05 (2.68-3.36), product 13.7 = N@S/S;
