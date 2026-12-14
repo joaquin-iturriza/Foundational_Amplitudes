@@ -65034,6 +65034,16 @@ entries:
       went out before that pass; it only extracts the archived trial dirs (plain tar -xf, mtimes kept) and scores nothing.
       After the read, tools/delete_debris.py cannot remove the restored runs/tp3_* dirs (its listed class takes only runs/kit/<run>):
       they stay (about 700 inodes of the 18218 left on Jean Zay WORK, which fits), and the tars remain the archive.'
+  - at: '2026-12-14T02:48:08+00:00'
+    text: '2026-12-14 04:00: step 4 read. The 49 Jean Zay one-loop e+e- -> b bbar evaluations (FA-jeanzay-81301929, -c9931727,
+      -60ec7ca6) collected into analysis/transfer/delta_data/jeanzay_bbnlo.npz (49 keys, each with rebuilt MSE); none is off
+      1.2x (missing.py over the three figure outputs: OFF lists unchanged, 22/8/5, none on b bbar; HELD 0). relmeasure_cells.json
+      rebuilt identical to b55c4b66c^ (no probe value moves: these cells are rung cells, not transfer_all cells), so par:ladder_relmeasure
+      is unchanged. rung_focus_relm, rung_focus_paper_relm, finale_synth_paper_relm redrawn (b bbar panel: ladder steps 1-8
+      drawn at every D_train; the lowest-mean-error arm is now steps 1-7, was 1-4; finale''s 8k cell at 10^3.5 added, m=1.8e-4).
+      finale_synth: steps 1-8 over scratch geometric mean 0.76 over 7 D; finale over scratch 0.32 over 4 D. Caption builder
+      trm6/cap.py corrected: the paper figure draws the synthetic and finale arms at 32k at 10^3.5/10^4 where those runs exist
+      (rung_focus.draw_arm), not 8k everywhere as the 2026-11-30 caption said.'
   checked_before: 84e810794
   history:
   - at: '2026-11-30T09:20:05+00:00'
