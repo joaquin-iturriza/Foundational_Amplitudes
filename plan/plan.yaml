@@ -104371,12 +104371,15 @@ entries:
     - FA-ccin2p3-7c232d78
     - FA-jeanzay-a09bc227
     - FA-jeanzay-d15f7506
-    commit: 494e86644
+    commit: fde90c3db
     paths:
     - analysis/fg_preproc/chunks/
     - analysis/fg_preproc/data/
+    - analysis/fg_preproc/data/fg_factors.json
     - analysis/fg_preproc/data/fg_fallback.json
     - analysis/fg_preproc/data/pair_fgpre_v4_summary.json
+    - analysis/fg_preproc/data/pair_fgpre_v4b.json
+    - analysis/fg_preproc/fails.py
     - analysis/fg_preproc/fg_levels.py
     - analysis/fg_preproc/fg_v4_check.py
     - analysis/fg_preproc/figs/pair_fgpre_v4_dan.spec.json
@@ -104387,6 +104390,7 @@ entries:
     - analysis/fg_preproc/figs/tg_vs_tr_zzz.png
     - analysis/fg_preproc/interference.py
     - analysis/fg_preproc/pair_read.py
+    - analysis/fg_preproc/per_event.py
     - analysis/fg_preproc/smoke_v4_fg.yaml
     - analysis/fg_preproc/suprio_table.py
     - analysis/fg_preproc/tg_read.py
