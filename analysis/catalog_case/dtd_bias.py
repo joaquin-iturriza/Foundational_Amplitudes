@@ -253,10 +253,12 @@ def draw_cause(path):
         print(k, v)
     json.dump(facts, open(f"{HERE}/data/dtd_cause_facts.json", "w"), indent=1)
     pdraw({"kind": "panels", "out": f"{HERE}/figs/dtd_cause_dr", "records": recs,
-           "arms": {"differ": {"label": "order vectors differ", "color": "vermillion", "marker": "o"},
-                    "agree": {"label": "order vectors agree", "color": "blue", "marker": "s", "open": True, "line": "--"}},
-           "panels": [{"label": "trained on our catalogue", "vlines": [0.4]}, {"label": "trained on Daniel's catalogue", "vlines": [0.4]}],
-           "xscale": "log", "yscale": "log", "xlabel": r"$\min\,\Delta R$",
+           "arms": {"differ": {"label": "coupling orders differ", "color": "vermillion", "marker": "o"},
+                    "agree": {"label": "coupling orders agree", "color": "blue", "marker": "s", "open": True, "line": "--"}},
+           # no vline at catalog_v4's Delta R 0.4: no pool holds an event below it (f_dr 0, dtd_cause.json)
+           "panels": [{"label": "trained on our catalogue", "xticks": [0.5, 1, 2, 4, 8], "xticklabels": ["0.5", "1", "2", "4", "8"]},
+                      {"label": "trained on Daniel's catalogue", "xticks": [0.5, 1, 2, 4, 8], "xticklabels": ["0.5", "1", "2", "4", "8"]}],
+           "legend": "center left", "xscale": "log", "yscale": "log", "xlabel": r"$\min\,\Delta R$",
            "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"})
 
 
