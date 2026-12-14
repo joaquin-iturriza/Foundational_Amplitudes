@@ -102,7 +102,10 @@ def section1_dataset_sampler():
 def _build(sweep_config, n_procs, out, extra):
     from mem_profile_data import sweep_cfg, run_cfg
     from experiment import AmplitudeExperiment
-    if SYNTHETIC:       # recipes/synthetic_pilot.yaml with the ladder's data settings (tests/test_synthetic_amplitudes.py)
+    # an "off" build is in memory even when the sweep config fixes data.memmap=true (catcase_v4_qn: E27882)
+    if not any(o.lstrip("+") == "data.memmap=true" for o in extra):
+        extra = list(extra) + ["++data.memmap=false"]
+    if SYNTHETIC:     # recipes/synthetic_pilot.yaml with the ladder's data settings (tests/test_synthetic_amplitudes.py)
         import json as _json
         from hydra import compose, initialize_config_dir
         from test_synthetic_amplitudes import LADDER_DATA, RECIPE
