@@ -65048,13 +65048,18 @@ entries:
   setup:
     lines:
     - text: 'Runs read in step 4: 49 Jean Zay fine-tunes on one-loop e+e- -> b bbar (ee_bb_nlo), one best trial per (pretraining,
-        D_train) cell, listed in relmeasure_lists/ladder_jeanzay_bbnlo_{0,1,2}.txt (20+20+9); families tp3_{uu64,r1..r8,fin}fte_ee_bb_nlo_d{2..7}'
-      src: analysis/transfer/relmeasure_lists/ladder_jeanzay_bbnlo_0.txt:1-3
+        D_train) cell: tp3_{uu64,r1,r2,r3,r5,r6,r7,r8}fte_ee_bb_nlo_d{2..7} (48) and tp3_finfte_ee_bb_nlo_d7 (1), in relmeasure_lists/ladder_jeanzay_bbnlo_{0,1,2}.txt
+        (20+20+9 lines)'
+      src: analysis/transfer/relmeasure_lists/ladder_jeanzay_bbnlo_0.txt:1-20
       cited: runs/tp3_r3fte_ee_bb_nlo_d6/trial_0050 runs/tp3_r8fte_ee_bb_nlo_d5/trial_0109 runs/tp3_r8fte_ee_bb_nlo_d6/trial_0084
-      at: '2026-12-14T02:40:48+00:00'
+        runs/tp3_r6fte_ee_bb_nlo_d3/trial_0114 runs/tp3_uu64fte_ee_bb_nlo_d6/trial_0113 runs/tp3_r6fte_ee_bb_nlo_d4/trial_0052
+        runs/tp3_r3fte_ee_bb_nlo_d5/trial_0145 runs/tp3_r8fte_ee_bb_nlo_d4/trial_0189 runs/tp3_r7fte_ee_bb_nlo_d2/trial_0196
+        runs/tp3_r5fte_ee_bb_nlo_d2/trial_0081 runs/tp3_r1fte_ee_bb_nlo_d2/trial_0094 runs/tp3_r5fte_ee_bb_nlo_d3/trial_0030
+        runs/tp3_r1fte_ee_bb_nlo_d3/trial_0106 runs/tp3_r5fte_ee_bb_nlo_d4/trial_0019 runs/tp3_r1fte_ee_bb_nlo_d4/trial_0016
+        runs/tp3_r7fte_ee_bb_nlo_d6/trial_0093 runs/tp3_r1fte_ee_bb_nlo_d5/trial_0117 runs/tp3_uu64fte_ee_bb_nlo_d3/trial_0005
+        runs/tp3_uu64fte_ee_bb_nlo_d4/trial_0103 runs/tp3_r6fte_ee_bb_nlo_d2/trial_0120
+      at: '2026-12-14T02:42:34+00:00'
       by: aa84a203c9dfe0d22
-      checked_at: '2026-12-14T02:42:05+00:00'
-      wrong: families are uu64,r1,r2,r3,r5,r6,r7,r8 at d2..d7 plus finfte d7 only; cited lines show three runs
     - text: 'Model: muP LLoCa (model._target_ wrappers.AmplitudeLLoCaWrapper, net models.lloca.LLOCAMuPTransformer), fine-tuned
         from the ladder parent''s best checkpoint (fine_tune.pretrained_path runs/tp3_ladder_r3/trial_0185 for r3), output
         head kept (reset_output_head false), target stats the probe''s own'
