@@ -43734,6 +43734,11 @@ entries:
     blocks: step 10 and the commit of the Z+ng write-up
     blocks_steps:
     - 10
+    answered_at: '2026-12-14T22:02:03+00:00'
+    decision: D495
+    withdrawn_at: '2026-12-14T22:02:03+00:00'
+    withdrawn_why: 'Joaquin 2026-11-18T23:56: "In any case keep the second, revert the first" (D495: keep the Muon long-horizon
+      rewording of muon_long, revert the pidqn rewording)'
   - ask: 'Scope: a second seed at Z+1g beyond the design''s one seed per run, for our fine-tuned arm under Suprio''s protocol
       and his LLoCa-Transformer. Ours is 3.2x his median |Delta| (2.2e-5 vs 6.9e-6), in the 3-10x band one seed does not resolve;
       cost ~1 GPU-h each.'
