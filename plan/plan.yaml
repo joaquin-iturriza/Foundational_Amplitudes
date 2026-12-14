@@ -93394,6 +93394,10 @@ entries:
       8500 steps, seeds 42-44: the parent''s tokenizer, the parent''s input (momentum and mass) statistics, the head map,
       the shrink-perturb init; read each against SP in test median |ln| per region and the trajectory measure; design, review,
       submit at site pick''s width'
+    4: 'Step 10: the step-7 b b~ -> Z Z picks'' 3-seed reruns (the step-7 rule: G=3.25 within a factor 2.38 of the band edge):
+      fine-tune pick trial 363 (batch 149, lr_scale 0.458) and scratch pick trial 497 (batch 174, lr 1.30e-3) at seeds 42-44,
+      D_train 3162, 8500 steps, through the step-7 configs (runs ftedge_s10_*_bbx_zz, submit_step2.py --picks s7 --targets
+      bbx_zz); read G=S/F of 3-seed gmeans in test median |ln| per region against the measured seed spread'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -96400,6 +96404,11 @@ entries:
       - 'one change beyond SP''s seed spread: that part is the path''s remaining loss, reported with its figure and a repair
         designed'
       - 'none beyond: the 2.84 is their combination, read pairwise next'
+    4:
+      feeds: whether a fine-tune search under the settings in force keeps the edge on b b~ -> Z Z beyond seed noise (D631)
+      if:
+      - 'G above s: the edge is kept at the fine-tune search''s pick; report to Joaquin with the arms figure'
+      - 'within s: the step-7 gain was seed noise; no edge kept nor lost at the picks'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
