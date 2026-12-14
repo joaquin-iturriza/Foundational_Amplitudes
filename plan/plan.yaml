@@ -16533,10 +16533,23 @@ entries:
     searched: 'site decisions --all (cold read: neither decision in force), plan show agent_redesign steps 14 and 28, docs/results.tex
       sec:agent-redesign'
     prior: 'no earlier result: searched docs/results.tex sec:agent-redesign and the plan findings for cold read and Code Mode'
-    blocks_steps: &id001
+    blocks_steps:
     - 11
     - 14
     - 28
+  - ask: 'Scope: the 2026-12-13 weakenings are reverted on trunk (7c9ddf33c). Five of the reverts go beyond the list the main
+      session gave: site sync refusing a dirty checkout, piped site submit --check/--help refused, the plan ask repeat refusal,
+      the STALLED Stop gate in step mode, and context_guard''s once-per-cycle compaction refusal. Should these five stay reverted,
+      and which of the per-check proposed changes in the write-up go in?'
+    at: '2026-12-14T10:44:32+00:00'
+    searched: site decisions FA (latest D936, none on 12-14), Joaquin's 12-13/14 messages in the main transcript
+    prior: 'no earlier result: finding 2026-12-14T10:11 (the first restore, now reverted). D936: "Please show me you understand
+      what the purpose of everything that we are doing now is, then really thing about what to keep, what to change and why,
+      how to make sure THE GENERAL PATTERN of the problems that we''ve been having doesn''t repeat, not only some random 3
+      or so problems you half remember from memory, and then do it."'
+    blocks: the five extra restores and each proposed change of the per-check write-up
+    blocks_steps: &id001
+    - 41
   step_why:
     11:
       feeds: whether the redesign is finished
@@ -18535,16 +18548,17 @@ entries:
   - decision: D788
     clause: then work after it such as the two-loop entry
     none: work order, no work of its own; its holds are D789
-  ask: 'Your hold: two pieces of the agent redesign wait only on you. (1) The deck cold-read agent: you wrote ''I didn''t
-    ask for this extra agent. I don''t think it''s a bad idea, but it has to be well designed, not this, we will do it later''
-    (2026-11-03) and ''the cold read agent stays held for now'' (2026-11-04); it is still unbuilt. (2) The Code Mode trial
-    needs a terminal session you start by hand in a worktree with CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 (not possible over
-    Remote Control). Do you want either now, or should both stay parked until you bring them up?'
-  waiting_since: '2026-12-13T18:31:18+00:00'
-  searched: 'site decisions --all (cold read: neither decision in force), plan show agent_redesign steps 14 and 28, docs/results.tex
-    sec:agent-redesign'
-  ask_prior: 'no earlier result: searched docs/results.tex sec:agent-redesign and the plan findings for cold read and Code
-    Mode'
+  ask: 'Scope: the 2026-12-13 weakenings are reverted on trunk (7c9ddf33c). Five of the reverts go beyond the list the main
+    session gave: site sync refusing a dirty checkout, piped site submit --check/--help refused, the plan ask repeat refusal,
+    the STALLED Stop gate in step mode, and context_guard''s once-per-cycle compaction refusal. Should these five stay reverted,
+    and which of the per-check proposed changes in the write-up go in?'
+  waiting_since: '2026-12-14T10:44:32+00:00'
+  searched: site decisions FA (latest D936, none on 12-14), Joaquin's 12-13/14 messages in the main transcript
+  ask_prior: 'no earlier result: finding 2026-12-14T10:11 (the first restore, now reverted). D936: "Please show me you understand
+    what the purpose of everything that we are doing now is, then really thing about what to keep, what to change and why,
+    how to make sure THE GENERAL PATTERN of the problems that we''ve been having doesn''t repeat, not only some random 3 or
+    so problems you half remember from memory, and then do it."'
+  blocks: the five extra restores and each proposed change of the per-check write-up
   blocks_steps: *id001
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
