@@ -46,6 +46,37 @@ def draw(path):
            "panels": [{"label": "trained on our catalogue", "loc": "lower right"},
                       {"label": "trained on Daniel's catalogue", "loc": "lower right"}], "xscale": "log", "yscale": "log",
            "xlabel": X, "ylabel": r"$\mathrm{med}\,|\Delta-\mathrm{med}\,\Delta|$", "legend": "upper left"})
+    cap = caption(d)
+    open(f"{HERE}/figs/dtd_level_shape.caption.txt", "w").write(cap + "\n")
+    print(cap)
+
+
+def caption(d):
+    """dtd_level_shape's caption, every number read off the plotted per-process level and shape (repo review
+    2026-12-14: no hand-written counts, no unsourced cut). Per panel and pool set: the median and the 90% quantile of
+    level and shape over the processes, and how many sit right of y = x (level above shape)."""
+    def stats(c, dc):
+        v = [x[c] for n, x in d.items() if c in x and n.startswith("dc_") == dc]
+        L, S = np.abs([e["level"] for e in v]), np.array([e["shape"] for e in v])
+        return (f"level median {np.median(L):.3g} (90% quantile {np.quantile(L, 0.9):.3g}), shape median "
+                f"{np.median(S):.3g} (90% quantile {np.quantile(S, 0.9):.3g}), {int((L > S).sum())} of {len(v)} right of y = x")
+    fl = {(c, dc): sum(1 for n, x in d.items() if c in x and n.startswith("dc_") == dc and abs(x[c]["level"]) < 1e-4)
+          for c in ("v4_qn", "dan_qn") for dc in (True, False)}
+    n = sum(1 for k in d if k.startswith("dc_"))
+    return ("Shape of the error med|Delta - med Delta| against its level |med Delta|, with Delta = "
+            "ln(|M|^2_pred/|M|^2_true) per test event (1e4 test events per pool, zero shot), one panel per pretraining: "
+            "left the L-GATr slim model trained on our catalogue (catalog v4), right the same model trained on Daniel's "
+            "catalogue (quantum-number embedding, seed 42, one pretraining each). Each point is one process: the "
+            f"{n} tree processes both catalogues trained (b-free, identical PDG content in and out). \"Daniel's pools\": "
+            "that process's test pool from Daniel's catalogue (13 TeV, MadGraph default sampling and run card); \"our "
+            "pools\": the same process's test pool from our catalogue (catalog mixture sampling). y=x: the dashed line "
+            "where level and shape are equal; a point right of it is dominated by a per-process offset, above it by a "
+            "kinematic shape error. The legend sits in the left panel and serves both panels; the left panel's y axis "
+            "runs above its data to hold it, so the two panels share the x range but not the y range. |med Delta| below "
+            f"1e-4 is drawn at 1e-4 (left: {fl['v4_qn', True]} of Daniel's pools, {fl['v4_qn', False]} of ours; right: "
+            f"{fl['dan_qn', True]} of Daniel's pools, {fl['dan_qn', False]} of ours). Left, Daniel's pools: "
+            f"{stats('v4_qn', True)}; our pools: {stats('v4_qn', False)}. Right, Daniel's pools: {stats('dan_qn', True)}; "
+            f"our pools: {stats('dan_qn', False)}.")
 
 
 def main():
