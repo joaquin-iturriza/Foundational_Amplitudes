@@ -269,6 +269,47 @@ def draw_cause(path):
            "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"})
 
 
+def draw_twindiag(path):
+    """figs/dtd_twindiag: per process, m on Daniel's pools as read (x) against m re-read with the catalog_v4 twin's
+    diagrams (y), one panel per pretraining, one colour per coupling-order group; writes its caption from the data."""
+    from tools.plot import draw as pdraw
+    A = json.load(open(path))["processes"]
+    T = json.load(open(path.replace(".json", "_twindiag.json")))["processes"]
+    recs, st = [], {}
+    for i, c in enumerate(("v4_qn", "dan_qn")):
+        for k, v in A.items():
+            if v.get("mismatch") is None or c not in T.get(k, {}):
+                continue
+            g = "differ" if v["mismatch"] else "agree"
+            x, y = v[c]["all"]["m"], T[k][c]["all"]["m"]
+            recs.append({"panel": i, "arm": g, "x": x, "y": y})
+            st.setdefault((c, g), []).append((x, y))
+    out = f"{HERE}/figs/dtd_twindiag"
+    pdraw({"kind": "diag", "out": out, "records": recs, "diag_label": "$y=x$",
+           "arms": {"differ": {"label": "coupling orders differ", "color": "vermillion", "marker": "o"},
+                    "agree": {"label": "coupling orders agree", "color": "blue", "marker": "s", "open": True}},
+           "panels": [{"label": "trained on our catalogue", "loc": "lower right"},
+                      {"label": "trained on Daniel's catalogue", "loc": "lower right"}], "xscale": "log", "yscale": "log",
+           "xlabel": r"$m=\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$, own diagrams",
+           "ylabel": r"$m$, catalog$\_$v4 diagrams", "legend": "upper left"})
+    med = lambda c, g, j: float(np.median([p[j] for p in st[(c, g)]]))
+    n = {g: len(st[("v4_qn", g)]) for g in ("differ", "agree")}
+    cap = ("Per-process error m = med|ln(|M|^2_pred/|M|^2_true)| on Daniel's 13 TeV test pools (1e4 test events each, "
+           f"zero shot) of the {n['differ'] + n['agree']} tree processes both catalogues trained (b-free): x as read, the model's order "
+           "features, off-shellness masks and target coupling monomial built from the diagrams of Daniel's process (MadGraph's "
+           "minimal QED order); y the same events re-read with those inputs built from the catalog_v4 diagrams of the same "
+           "process (QED<=b), pools and labels unchanged. Each point is one process. Left: the L-GATr slim model trained on our "
+           "catalogue; right: the same model trained on Daniel's catalogue (quantum-number embedding, seed 42, one pretraining "
+           f"each). \"coupling orders differ\": the {n['differ']} processes whose two diagram sets give different sets of Born "
+           f"coupling orders (QCD, QED); \"coupling orders agree\": the other {n['agree']}. y=x: the dashed line where the re-read "
+           "changes nothing. The legend sits in the left panel and serves both panels. Medians over processes, x then y: left, "
+           f"orders differ {med('v4_qn', 'differ', 0):.3g} then {med('v4_qn', 'differ', 1):.3g}, agree {med('v4_qn', 'agree', 0):.3g} "
+           f"then {med('v4_qn', 'agree', 1):.3g}; right, orders differ {med('dan_qn', 'differ', 0):.3g} then "
+           f"{med('dan_qn', 'differ', 1):.3g}, agree {med('dan_qn', 'agree', 0):.3g} then {med('dan_qn', 'agree', 1):.3g}.")
+    open(out + ".caption.txt", "w").write(cap + "\n")
+    print(cap)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reads", action="append", default=[], metavar="CELL=DIR")
@@ -278,6 +319,7 @@ def main():
     ap.add_argument("--no-relabel", action="store_true", help="--cause: skip the standalone rescore (a re-read of the same rows)")
     a = ap.parse_args()
     if a.cause and a.draw:
+        draw_twindiag(a.draw) if os.path.exists(a.draw.replace(".json", "_twindiag.json")) else None
         return draw_cause(a.draw)
     if a.cause:
         return cause(dict(kv.split("=", 1) for kv in a.reads), a.out, not a.no_relabel)
