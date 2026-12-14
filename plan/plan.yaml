@@ -106012,6 +106012,42 @@ entries:
       first at the baseline''s HPs); one seed <- D922; target <- D946; scope <- D828 (catalogue extension), the main session''s
       reading A (full pretraining pair); constant V/B on R <- D375; TF32 <- D829; 100 GPU-h <- D824, D825; cost stated <-
       D926'
+    fix_at: '2026-12-14T20:15:05+00:00'
+    fix: '(1) Matched control and the feature rule (checks 1, 4, 17): the Level branch runs a 6-trial lr search for V/B -
+      U only and would compare it against the V/B arm at trial_1333''s HPs, a tuned arm against an untuned one; trial_1333''s
+      HPs are the best of the F_R target, not of V/B, so neither arm is at its own best. And the Worse branch stops with no
+      search, though the feature rule sends any not-better result at the baseline''s HPs to the same sweep. Fix: on Level
+      or Worse, run the same catcase_v4_qn search (6 trials, lr only, as sweep/sweep_config_catcase_v4_qn.yaml) for both arms
+      and compare best against best, and recost it (about 2 x 33 GPU-h plus the pair, still under D824/D825''s 100 GPU-h).
+      State the branch the current outcome leaves out: mean x < -2 SE but more pools worse than better beyond the U = 0 noise
+      band. (2) Worse branch against D946 (check 4): ''V/B stays the catalogue''s one-loop target'' contradicts the decision
+      in force that the preprocessing is V/B - U. After the best-against-best search, a Worse result goes to Joaquin as a
+      question with its figures; V/B - U stays until he answers. (3) Prior incomplete (check 5): searched target_over_born,
+      V/B, ''trained on V/B'', ''one-loop pools on'', data_saving, D725/D748/D757 in docs/results.tex and site decisions.
+      The prior''s ''V/B only in the loop_transfer_uudd figure, line 10812'' is wrong. Line 10812 is the data-saving study''s
+      figure, and docs/results.tex par:vob_now (2026-11-10, D366) is a matched V/B against V test: on e+e- -> t t~, V/B gives
+      a 3.9x lower median MSE at the same setup, and the u u~ constant V/B reaches 1.8e-24. The prior must name both, with
+      D757''s tree + one-loop pretraining on V/B (loop_transfer_uudd). (4) Decision in force on top-pair loops (check 10):
+      D725 (''r alone for now'': one-loop target for processes with a top pair is R alone) is not named. The design moves
+      the catalogue''s top-pair one-loop pools to V/B - U, with Coulomb and Sudakov terms. Name D725 in sources and say why
+      D946 supersedes it for these pools. If that reading is not certain, it is a question to Joaquin before the pair runs.
+      (5) Inherited keys (check 18): the design says ''allow_tf32 as the trial'', but trial_1333''s config.yaml has allow_tf32:
+      true (line 5933), and scripts/job_rerun_trial.sh sets training.allow_tf32=false, plus training.is_dyhpo_run=false, plot=true
+      and +data.train_draw=prefix when the config has no train_draw. List every key the rerun changes from runs/catcase_v4_qn_fullT/trial_1333/config.yaml,
+      with its reason (TF32 off per D829). (6) Readout tool (check 15): no committed tool is named that computes x(p) per
+      one-loop pool, the U = 0 noise band (95th percentile of |x|), the 8-bin y_min and sqrt(s_hat) regions, and the tree
+      mean x from the two eval_delta outputs. matched.py reads single-pool runs. Name the script and commit. Show it reads
+      a catalogue eval_delta output, e.g. trial_1333''s own, which the design reads anyway as the third reference, or a .venv-cpu
+      dry run on a saved catalogue preds file, and that the V/B - U offset is added back (exp.all_amp_offset on the memmap
+      path). (7) Waits (check 19 and D928): say that the memmap V/B parity CPU job (analysis/loop_r/chunks_check m10_parity.sh,
+      recipe analysis/loop_r/recipes/mmap_vb_check.yaml) runs beside the sidecar jobs and does not gate the GPU pair. The
+      pair waits only on the Born and cc_born sidecars and the readiness re-run, whose U/U0/const_vb lists it reads. Minor:
+      re-read the disk at submission (CC /sps/lpnhe has 64 GB free now, not the 87 GB the design read; the pair still fits).
+      Holding: checks 2 (single-pool V/B - U moves med|ln|: d d~ paired x -0.31 SE 0.096, c c~ g d5 0.15 -> 0.057, matched_step16/22s;
+      note that evidence trained with sign_head abslog, while the catalogue trains sign_head false with per-pool signedlog,
+      matched in both arms), 3 (one seed per D922, the noise band measured on the pair''s U = 0 pools), 8, 9 (HETEROSC), 12
+      (lr-only, 6 trials, as the catcase sibling), 14 (one memmap cache; the V/B path is computed in _open_run and enters
+      no key doc, per the 1e0f3273f diff), 16.'
   step_why:
     9:
       feeds: 'D828: does the loop target help one-loop transfer'
