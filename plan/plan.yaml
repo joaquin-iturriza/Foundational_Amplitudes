@@ -106425,12 +106425,14 @@ entries:
     start: '2026-12-14T18:44:00+00:00'
     at: '2026-12-14T18:44:00+00:00'
   handoff:
-    state: x
+    state: 'a
+
+      b'
     decisions: x
     ruled_out: x
     running: x
     files: x
-    written: '2026-12-14T20:17:11+00:00'
+    written: '2026-12-14T20:17:47+00:00'
   findings:
   - at: '2026-12-05T01:49:20+00:00'
     text: 'Step 8 done, design''s YES on every pool: colour-correlated Born sidecars <pool>.cc_born.npy written on CC for
