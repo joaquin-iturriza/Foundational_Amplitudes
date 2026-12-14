@@ -41499,6 +41499,7 @@ entries:
   - D938
   - D941
   - D948
+  - D882
   next:
     3: 'Het loss vs MSE (Fig. 9, removed from the draft by Joaquin 2026-11-13): come back to it. The het network leaves ~1-11%
       of 2->2 test events unfitted with large sigma (median |Delta| better 118/146, MSE worse on most 2->2); evaluation checked,
@@ -41759,7 +41760,7 @@ entries:
       amplitudes, not log amplitudes in the formulas, etc''; earlier results: finding 2026-11-21 (Sec. 7 KIT written), finding
       2026-12-08 (figure provenance)'
     blocks: 'the text phase (step 6): replacements E1-E2 and the three choices'
-    blocks_steps:
+    blocks_steps: &id003
     - 6
   - ask: 'Scope: keep or revert each of the four draft changes already in the working draft: Fig. 28 (bulk MSE) -> bulk panels
       of Figs. 29-31; Fig. 27 (median log|M|^2 in the limits) -> limit panels of Figs. 29-31; Fig. 17 (pID vs QN MSE scatter)
@@ -41773,7 +41774,13 @@ entries:
       something or not?''; D882 ''Yes, that pid vs qn is replaced.''; no earlier result (searched docs/results.tex for kit_bulk,
       kit_median, pidqn: draft figures, not results)'
     blocks: nothing
-    blocks_steps: &id003 []
+    blocks_steps: []
+    answered_at: '2026-12-14T21:46:48+00:00'
+    decision: D882
+    withdrawn_at: '2026-12-14T21:46:48+00:00'
+    withdrawn_why: 'three of the four changes are settled by his words: Fig. 17 by D882 ''Yes, that pid vs qn is replaced'',
+      the kit median figure by D881, the bulk-MSE figure by D880; the Benchmark paragraph has no words of his and is recorded
+      as a step, not asked again'
   - ask: 'Your hold: D642 ("In any case, I didn''t ask you to redraw figure in the draft, I want to see the new figures then
       we decide what we do.", covering draft_rewrite steps 5(b), 5(c): no draft figure redrawn until you decide). You saw
       the median versions as separate files on 1 December, after your "If possible yes". For each of these seven draft figures,
@@ -43426,18 +43433,25 @@ entries:
     checked_at: '2026-12-08T10:41:07+00:00'
   step_waits_at:
     '6': '2026-12-08T10:55:43+00:00'
-  ask: 'Scope: keep or revert each of the four draft changes already in the working draft: Fig. 28 (bulk MSE) -> bulk panels
-    of Figs. 29-31; Fig. 27 (median log|M|^2 in the limits) -> limit panels of Figs. 29-31; Fig. 17 (pID vs QN MSE scatter)
-    -> the zero-shot box plot; the Benchmark paragraph rewritten for LLoCa + factor and L-GATr slim on R or V/B-U'
-  waiting_since: '2026-12-09T16:26:12+00:00'
-  searched: 'site decisions: D880/D881/D882 authorise replacing obviously replaced figures and pidqn; none names the Benchmark
-    paragraph or confirms these replacements after seeing them'
-  ask_prior: 'D880 ''Okay, if these results obviously replace something in the draft, then just replace it instead of leaving
-    the old things there, but tell me first.''; D881 ''It is obviously replaced, what are you talking about, these are exactly
-    the same figures but intentionally deciding to show the configurations that matter, what is your understanding of replacing
-    something or not?''; D882 ''Yes, that pid vs qn is replaced.''; no earlier result (searched docs/results.tex for kit_bulk,
-    kit_median, pidqn: draft figures, not results)'
-  blocks: nothing
+  ask: 'Scope: which draft passages your 2026-12-08 results replace (you asked to be told first; plan in scratchpad draft_plan_1208.txt).
+    Proposed: (E1) Fig. kit_bulk (MSE of log|M|^2 on the bulk, LLoCa with and without the factor, MLP on log and raw invariants)
+    and its paragraph are replaced by the bulk panels of the new KIT figures (L-GATr slim on R or V/B-U, LLoCa + Maitre factor,
+    MLP on log invariants); (E2) the Benchmark paragraph describing our network as the muP LLoCa transformer on log|M|^2 is
+    rewritten for the current setup. Kept as you wrote them: Fig. kit_median and its text, Fig. pidqn, the Story line. Questions:
+    (1) Fig. kit_median plots the median of log|M|^2 against the truth and carries the transformer without factor and the
+    MLP on raw invariants, which the new figures lack: keep it beside the new per-limit error figures, or replace it too?
+    (2) u u~ -> d d~ g with one-loop e+e- -> d d~ g added to the pretraining (loop_transfer_uudd): add it to the one-loop
+    fine-tune figure or leave it out? (3) Your remark that Q, T3, B, L are redundant inside the SM and singlet/octet would
+    suffice: a sentence in the encoding paragraph, or not?'
+  waiting_since: '2026-12-08T10:11:44+00:00'
+  searched: 'site decisions --project FA (D878, D879, D808, D642, D604): none settles which draft passages the new results
+    replace; his relayed 2026-12-08 words require telling him first'
+  ask_prior: 'D878 ''I need to add this, the rest of the kit extrapolation figures with mlp log invariants, maitre and the
+    current setup, the rest of the 1 loop fine tune vs scratch to the draft.''; D879 ''With well explained formulas and definitions
+    of what''s happening, the definition that michael asked for how 1 loop is defined,  Making sure we are talking about amplitudes,
+    not log amplitudes in the formulas, etc''; earlier results: finding 2026-11-21 (Sec. 7 KIT written), finding 2026-12-08
+    (figure provenance)'
+  blocks: 'the text phase (step 6): replacements E1-E2 and the three choices'
   blocks_steps: *id003
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
