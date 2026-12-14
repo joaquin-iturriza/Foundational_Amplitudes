@@ -207,7 +207,10 @@ def remote(runs_json, probes_json):
             for k, x in obs.items():
                 # masses and p_T: log-spaced bins (falling dsigma spectra: 40 linear bins left the tail bins empty and the
                 # pair merge cut m_HH of d dbar -> W+ W- H H to 5 bins, 2026-12-14); rapidities linear
-                e = (np.geomspace(max(x.min(), 1e-3 * x.max()), x.max(), 41) if k in LOGX else np.linspace(x.min(), x.max(), 41))
+                # from the 0.5% quantile: the first bin reaches down to the smallest value (no event dropped), so a sparse
+                # low-p_T tail does not force the pair merge over the whole range (p_T,t of g g -> t tbar H: 6 bins)
+                e = (np.geomspace(max(np.quantile(x, 0.005), 1e-3 * x.max()), x.max(), 41) if k in LOGX
+                     else np.linspace(x.min(), x.max(), 41))
                 e[0] = min(e[0], x.min())
                 rec[k] = [{"arm": a, "edges": e.tolist(), "truth": np.histogram(x, e)[0].tolist(),
                            "pred": np.histogram(x, e, weights=np.exp(q - t)[sel])[0].tolist()}
