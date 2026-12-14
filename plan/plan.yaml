@@ -98624,7 +98624,7 @@ entries:
   done_when: 'grep -q ''label{sec:hpdefaults}'' docs/results.tex && python3 analysis/hp_defaults/defaults_summary.py | grep
     -q ''"n_searches": 5010'''
   notes_ref: sec:hpdefaults
-  match: '*'
+  match: hp_scan_*,hpd_*
   evidence:
     runs: []
     commit: 99ceb9828
