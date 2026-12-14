@@ -96377,9 +96377,7 @@ entries:
   step_waits:
     '3': detach fte_cells
     '4': detach fte_cells
-    '5': FA-jeanzay-9d2795c7 FA-jeanzay-ea8f45f3 FA-jeanzay-01d80972 FA-jeanzay-5f288c64 FA-jeanzay-70dd5a66 FA-jeanzay-71222bb5
-      FA-jeanzay-44b0e4a2 FA-jeanzay-22d99ada FA-jeanzay-282bf895 FA-jeanzay-0071b153 FA-jeanzay-1feb2119 FA-jeanzay-86e787d3
-      FA-jeanzay-eaf89726 FA-jeanzay-bcc05999 FA-jeanzay-260fdae7 FA-jeanzay-433ff8c0 FA-jeanzay-0f34a06d FA-jeanzay-66c4194e
+    '5': detach fte_cells
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -96652,7 +96650,7 @@ entries:
     '3': '2026-12-14T21:00:34+00:00'
     '4': '2026-12-14T21:00:42+00:00'
     '1': '2026-12-14T18:22:15+00:00'
-    '5': '2026-12-14T18:20:15+00:00'
+    '5': '2026-12-14T21:00:50+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
       do across the training, really really look into anything and everything you can think of that can explain what's happening,
