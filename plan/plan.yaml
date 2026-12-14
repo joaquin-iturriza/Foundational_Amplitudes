@@ -41788,9 +41788,9 @@ entries:
     - 5
   owner:
     agent: aa8e4f36a177532ad
-    state: working
+    state: stopped
     since: '2026-12-14T11:41:33+00:00'
-    state_at: '2026-12-14T17:18:24.498000+00:00'
+    state_at: '2026-12-14T17:22:56.505000+00:00'
     context: 288880
     context_at: '2026-12-14T17:24:08+00:00'
   step_waits:
@@ -93569,9 +93569,9 @@ entries:
       HPO objective stay on val_loss_no_reg'
   owner:
     agent: a72da0b20fddfbba0
-    state: stopped
+    state: working
     since: '2026-12-14T16:22:59+00:00'
-    state_at: '2026-12-14T17:10:55.693000+00:00'
+    state_at: '2026-12-14T17:23:47.977000+00:00'
     context: 262447
     context_at: '2026-12-14T17:16:28+00:00'
   designs:
