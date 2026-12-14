@@ -97854,8 +97854,6 @@ entries:
   next:
     4: Send Joaquin the seven hp_defaults figures (lr cells x3, other_hps, optimizer_scheduler, lr_outliers, hp_sensitivity)
       with captions from scratchpad/caps2.json once the Jean Zay scan is folded in (detach jz_scan_read)
-    5: Fold the Jean Zay sweep scan of 2026-12-08 (site run --job --allow-stale jeanzay FA -- python analysis/hp_defaults/site_scan.py,
-      job 1494843) into data/scan_jeanzay.txt and rerun collect.py
   done_when: null
   notes_ref: null
   match: '*'
@@ -98464,15 +98462,8 @@ entries:
       if:
       - 'scan folded: redraw and send all seven in order'
       - 'scan fails: send as is, captions naming Jean Zay missing'
-    5:
-      feeds: the inventory every default is read from is complete
-      if:
-      - 'scan adds searches: rerun lr_batch.py, sensitivity.py, batch_choice.py and report what moved'
-      - 'nothing new: record it, no rerun'
   step_waits:
     '4': '2026-12-14: step 5''s fold of Jean Zay job 1819386 (site_scan.py), then redraw and send'
-    '5': '2026-12-14: read Jean Zay CPU job 1819386 (site_scan.py, resubmitted 2026-12-13 after 1494843''s result went stale)
-      with the same site run --job command'
   handoff:
     state: 'Joaquin decided (2026-12-01, recorded by the coordinator): D685 cosine, warm-up 0.10, EMA off and not searched,
       Muon, L2 1e-8; Muon from scratch and fine-tuned keep lr searched with the window centred on the AdamW law x Muon''s
