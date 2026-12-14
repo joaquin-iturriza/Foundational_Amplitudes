@@ -96401,6 +96401,20 @@ entries:
       picks'' 3-seed reruns as a new step (not designed). Both picks'' batch near the window''s low edge (149 at 4.7% of the
       log width from 128, 174 at 9.6%); lr picks mid-window. No figure yet (plot.py panels with one panel puts the legend
       in a refused spare box: draw with both targets).'
+  - at: '2026-12-14T17:30:25+00:00'
+    text: '2026-12-14 step 7 read, both targets (search_read.py FTEDGE_STEP=7 @360cf3030, data/search_read_s7.json @360cf3030;
+      8+8 trials per target, 0 failed, all 32 re-read from their own predictions by CPU job FA-ccin2p3-9181790e; requeued
+      t t~ trials read from their finished _r<k> attempt, reread.py @5dfde0059; fig ft_edge_s7_search_picks). Test median,
+      picks by val MSE (the design''s read): e+e- -> t t~ one loop (V/B): fine-tune pick trial 1877 (batch 1339, lr_scale
+      7.04) 3.05e-4 vs scratch pick trial 1230 (batch 3012, lr 0.0228) 1.89e-5, G=scr/ft 0.062, a loss beyond 1/2.38 in every
+      region (0.06-0.07). By val median: ft trial 655 2.47e-5 vs scr trial 1923 9.34e-6, G 0.379, also beyond (regions 0.34-0.61).
+      Fine-tune trials 2.47e-5..3.05e-4, scratch 9.34e-6..4.03e-5; the fine-tune''s val-MSE pick is its worst trial by test
+      median. b b~ ZZ unchanged from step 7a (G 3.25 gain by val MSE, 1.32 within by val median; step 10 reruns submitted).
+      Edge rule: the scratch t t~ pick sits at 0.992 of its lr window''s log width -> one wave of 3 with lr [0.00165, 0.0743]
+      (sweep ftedge_s7_scr_ee_ttbar_nlo_002, detach ftedge_s7e); it can only lower scratch''s best, so the t t~ loss holds;
+      the cell''s number is provisional until it ends. Design outcome for t t~: the fine-tune search under the settings in
+      force still loses the edge; step 6''s decomposition re-run at the new picks is the next step (step 9 already reads the
+      path''s input parts).'
   step_waits_at:
     '2': '2026-12-14T15:04:10+00:00'
     '3': '2026-12-14T17:09:14+00:00'
