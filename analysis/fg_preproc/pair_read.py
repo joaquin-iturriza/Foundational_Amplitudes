@@ -53,8 +53,10 @@ for run in sys.argv[1:]:
             continue
         with np.load(f) as z:
             e = z["q"].astype(np.float64) - z["t"].astype(np.float64)
+        b = float(np.median(e))   # the probe's level offset med(ln pred - ln true); shape: med|e - b|
         reads.setdefault(os.path.basename(os.path.dirname(f)), {})[os.path.basename(f)[:-4]] = {
-            "med": float(np.median(np.abs(e))), "mse": float(np.mean(e ** 2)), "n": int(e.size)}
+            "med": float(np.median(np.abs(e))), "mse": float(np.mean(e ** 2)), "n": int(e.size),
+            "bias": b, "shape": float(np.median(np.abs(e - b)))}
     pv = sorted(glob.glob(os.path.join(run, "**", "preds_val.npz"), recursive=True))
     val, kind = {}, None
     if pv:
