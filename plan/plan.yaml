@@ -95891,8 +95891,7 @@ entries:
       data/step6_traj.json, data/cells.json, step8_design.sh, sweep/sweep_config_ftedge_s7_*.yaml, sweep/sweep_config_ftedge_s8_scr_*.yaml
     written: '2026-12-14T15:34:54+00:00'
   step_waits:
-    '3': FA-ccin2p3-dbb8d70d FA-ccin2p3-a04dec07 FA-ccin2p3-c30dda14 FA-ccin2p3-51854c36 FA-ccin2p3-ec7337a0 FA-ccin2p3-d534153c
-      FA-ccin2p3-016a0a69 FA-ccin2p3-97a3be3e FA-ccin2p3-31082c60 FA-ccin2p3-9ceb32ee
+    '3': a7198bb9e87f8e513
     '4': FA-ccin2p3-565ba33c
     '1': detach ftedge_s7c
   targets:
@@ -96095,7 +96094,7 @@ entries:
       within. No SP run blew up; SP trajectories read with prepd_std 5.474 (t t~) and 5.480 (b b~ ZZ), the parent''s.'
   step_waits_at:
     '2': '2026-12-14T15:04:10+00:00'
-    '3': '2026-12-14T12:32:44+00:00'
+    '3': '2026-12-14T16:01:03+00:00'
     '4': '2026-12-14T15:59:45+00:00'
     '1': '2026-12-14T15:52:32+00:00'
   brief_quotes:
