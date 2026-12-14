@@ -87064,7 +87064,7 @@ entries:
     - FA-ccin2p3-82ad7785
     - FA-ccin2p3-ba14d732
     - FA-ccin2p3-d94755c3
-    commit: 724fd0d56
+    commit: b1e7b8eb5
     paths:
     - analysis/catalog_case/catcase_dist.py
     - analysis/catalog_case/catcase_facts.py
