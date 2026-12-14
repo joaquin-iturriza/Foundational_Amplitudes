@@ -258,7 +258,7 @@ def draw_cause(path):
            # no vline at catalog_v4's Delta R 0.4: no pool holds an event below it (f_dr 0, dtd_cause.json)
            "panels": [{"label": "trained on our catalogue", "xticks": [0.5, 1, 2, 4, 8], "xticklabels": ["0.5", "1", "2", "4", "8"]},
                       {"label": "trained on Daniel's catalogue", "xticks": [0.5, 1, 2, 4, 8], "xticklabels": ["0.5", "1", "2", "4", "8"]}],
-           "legend": "center left", "xscale": "log", "yscale": "log", "xlabel": r"$\min\,\Delta R$",
+           "legend": "lower left", "panel_loc": "upper right", "room": True, "xscale": "log", "yscale": "log", "xlabel": r"$\min\,\Delta R$",
            "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"})
 
 
