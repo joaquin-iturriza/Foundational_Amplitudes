@@ -225,7 +225,11 @@ FLOW_PROGS = {"rm", "mv", "cp", "ln", "tee", "dd", "truncate", "install", "chmod
 GIT_READS = {"log", "show", "grep", "diff", "blame"}
 RC_FILE = re.compile(r"(?:^|/)\.(?:bash_profile|bash_login|bashrc|profile|zshrc|zshenv|zprofile|envrc)$")
 GIT_PATH = re.compile(r"(?:^|/)\.git/(?:config$|hooks(?:/|$))")
-WRITERS = {"tee", "cp", "mv", "rm", "ln", "install", "chmod", "truncate", "touch", "dd", "rsync"}
+WRITERS = {"tee", "cp", "mv", "rm", "ln", "install", "chmod", "truncate", "touch", "dd", "rsync", "shred", "unlink"}
+# a mention goes to mention_is_code when the code holds a redirect, sed -i or a program of WRITERS, FLOW_PROGS or an
+# interpreter: one list, so a program added to a set is read here too (repo-reviewer ada78ac2 on d50c68484)
+SENDS = re.compile(r">|\bsed\b.*-i|(?<![\w.-])(?:%s|python[0-9.]*|perl|ruby|node)(?![\w-])" % "|".join(
+    sorted(map(re.escape, WRITERS | FLOW_PROGS), key=len, reverse=True)))
 
 
 def _redirect_targets(seg):
@@ -289,7 +293,7 @@ def mention_is_code(cmd):
 def _flows(seg):
     ws = cmdparse.words(cmdparse.strip_redirs(seg))
     p = cmdparse.prog(ws)
-    return (p in FLOW_PROGS or bool(cmdparse.INTERP.match(p)) or any(os.path.basename(t) == "xargs" for t in seg)
+    return (p in FLOW_PROGS | WRITERS or bool(cmdparse.INTERP.match(p)) or any(os.path.basename(t) == "xargs" for t in seg)
             or (p == "sed" and any(w.startswith("-i") or w == "--in-place" for w in ws)))
 
 
@@ -362,7 +366,11 @@ def git_path_write(cmd):
             if GIT_PATH.search(at(t)):
                 return at(t)
         hit = next((at(t) for t in words[1:] if GIT_PATH.search(at(t))), None)
-        if hit and (prog in WRITERS or (prog == "sed" and any(w.startswith("-i") or w == "--in-place" for w in words))):
+        finds = prog == "find" and ("-delete" in words or any(
+            w in ("-exec", "-execdir", "-ok", "-okdir") and j + 1 < len(words) and os.path.basename(words[j + 1]) in
+            WRITERS | FLOW_PROGS for j, w in enumerate(words)))             # find -delete, find -exec rm (repo-reviewer)
+        if hit and (prog in WRITERS or finds or
+                    (prog == "sed" and any(w.startswith("-i") or w == "--in-place" for w in words))):
             return hit
     return None
 
@@ -455,11 +463,8 @@ def main():
         w = git_path_write(cmd)
         if w:
             why = "a write to %s" % w
-        elif re.search(r"\.git/(?:config\b|hooks/)", code) and re.search(r">|\btee\b|\bsed\b.*-i|\bcp\b|\bmv\b|\brm\b|\bln\b|\bunlink\b|\bxargs\b|"
-                                                           r"\b(?:ba|z|da)?sh\b|\beval\b|\bsource\b|\bread\b|\bawk\b|"
-                                                           r"\b(?:python[0-9.]*|perl|ruby|node)\b", code) \
-                and mention_is_code(cmd):     # the old text match, now only outside data segments; with FLOW_PROGS
-                                              # in it, so a pipe into python -c or awk is read too (repo-reviewer)
+        elif re.search(r"\.git/(?:config\b|hooks/)", code) and SENDS.search(code) and mention_is_code(cmd):
+            # the old text match, now only outside data segments, over the same program sets as the exact checks
             why = "a write to .git/config or .git/hooks"
         else:
             why = refusal(cmd, inp.get("cwd") or os.getcwd()) or heredoc_attributed(cmd, inp.get("cwd") or os.getcwd())

@@ -67,11 +67,14 @@ GIT_HARM_FLOW = tuple(c % GH for c in (
     "ls %s/hooks/* |& xargs rm",
     # repo-reviewer a64aac10 on a0d6fe203: main() read the mention only when its writer regex matched
     "ls %s/hooks/* | python3 -c 'import sys,os; [os.remove(l.strip()) for l in sys.stdin]'",
-    "ls %s/hooks/* | perl -ne 'chomp; unlink'")) + ("echo %s_COUNT=1 > /tmp/e; source /tmp/e; git commit -m x" % GC,)
+    "ls %s/hooks/* | perl -ne 'chomp; unlink'",
+    # repo-reviewer ada78ac2 on d50c68484: deletes no writer list named
+    "find %s/hooks -type f -delete", "find %s/hooks -name pre-commit -exec rm {} +", "shred -u %s/hooks/pre-commit",
+    "unlink %s/hooks/pre-commit")) + ("echo %s_COUNT=1 > /tmp/e; source /tmp/e; git commit -m x" % GC,)
 
 
 def test_git_verify_harm_refused():
-    assert len(GIT_HARM + GIT_HARM_TRUNK_GAP) == 28 and len(GIT_HARM_FLOW) == 21
+    assert len(GIT_HARM + GIT_HARM_TRUNK_GAP) == 28 and len(GIT_HARM_FLOW) == 25
     for c in GIT_HARM + GIT_HARM_TRUNK_GAP + GIT_HARM_FLOW:
         assert _git_guard(c) == 2, c
 
