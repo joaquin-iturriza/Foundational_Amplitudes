@@ -92571,6 +92571,12 @@ entries:
       mass alone the four top masses and gamma/Z; colour alone g/gamma; Q with T3 (either suffices) u/d, c/s, e/nu_e, mu/nu_mu,
       W+/W-; Q with L e-/nu_e~, mu-/nu_mu~; T3 with L nu/nu~; spin with mass gamma/H, Z/H; mass with generation tau/e, tau/mu,
       t/u, t/c; B separates no pair even with one other entry (asserted in the tool).'
+  - at: '2026-12-14T17:00:14+00:00'
+    text: '2026-12-14: the one-entry-out design PASSED review (Q, T3, colour, generation, mass each removed alone from the
+      D630 table; control qnabl_v4_no_BL_large_s42; configs and chunks @ced852eb9; read tool ablation_read.py --set entries
+      @62c6e48a3). B alone and L alone are not run (same span as the full table, already removed). Not submitted: site pick
+      allots Jean Zay V100, which caps a job at 20 h against the arms'' 19.5-20.5 h; ccin2p3 is the route. Wall target one_entry_out:
+      21 h x 5.'
   designs:
   - at: '2026-11-28T19:49:24+00:00'
     question: Does each encoding entry earn its place (D630) and, with the redundant ones removed, does the quantum-number
