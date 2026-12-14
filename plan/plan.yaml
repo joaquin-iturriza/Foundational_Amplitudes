@@ -92350,13 +92350,6 @@ entries:
   decisions:
   - D630
   next:
-    1: 'Ablation (CPU table done @be095ac4c: B and one of Q/T3/L exactly redundant, 4 zero columns, spin no unique pair):
-      arms on the catalog_v4 canonical short pretraining (scripts/job_catalog_v3_short.sh setup, 4264 steps, width 8, the
-      adopted target): (a) full QN, (b) QN minus B, L and the zero columns, (c) QN minus Q, B and the zero columns, (d) (b)
-      minus spin, (e) species one-hot through the same linear encoder (pIDs), (f) (e) plus the mass columns; removals at (a)''s
-      best HPs, pID arms through their own DyHPO around trial_1262''s point; 3 seeds; read on training classes, held-out classes,
-      HD4/HD5, H3 and small-D fine-tunes, median |log(pred/true)| beside MSE, delta plots, per-region. Code: data.drop_properties
-      and data.species_onehot. Jobs wait on critical_batch''s protocol (D623) and preproc_settle''s target (D624).'
     2: 'Storyline 4a (interpolation upscale to many processes): with the best preprocessing and architecture (L-GATr-slim
       or LLoCa; not an LLM, the task is not autoregressive), compare (i) pIDs through an MLP, (ii) external-particle quantum-number
       vectors, (iii) Feynman diagrams through the same MLP, (iv) any other conditioning (''magic''), and an LLM result for
@@ -92458,14 +92451,6 @@ entries:
       if:
       - 'one conditioning wins inside the SM beyond the seed spread: it is adopted'
       - 'they are level within spread: the simplest (pIDs) unless BSM extrapolation (D634) separates them'
-    1:
-      feeds: which encoding entries stay (D630) and whether QN or pIDs condition the foundation model inside the SM (D630,
-        D633)
-      if:
-      - 'a removal of an exactly redundant group is level with full QN within the seed spread: it is removed from the canonical
-        encoding'
-      - 'QN-reduced beats pIDs (and pIDs+mass) beyond the seed spread on held-out/extrapolation axes: QN kept as the SM conditioning'
-      - 'pIDs level or better on every axis: the simplest (pIDs) unless the BSM test (nonsm, D634) separates them'
     3:
       feeds: whether PDG ids through the property encoder read the 172.5 GeV top like the token, and whether the mass columns
         carry the top's mass (D630, D633)
@@ -92954,8 +92939,6 @@ entries:
     '2': 'FA-ccin2p3-5dc34b8c FA-ccin2p3-6cdc99e5 FA-ccin2p3-c04814b5 FA-ccin2p3-991a3ef8 (the same reads: its pIDs-against-quantum-numbers
       part at large width is read by ablation_read.py; diagrams, other conditioning and the LLM reference are not in this
       batch)'
-    '1': FA-ccin2p3-5dc34b8c FA-ccin2p3-6cdc99e5 FA-ccin2p3-c04814b5 FA-ccin2p3-991a3ef8 (zero-shot reads of the four ablation
-      pretrainings; then ablation_read.py read)
   handoff:
     state: 'CPU audit done and committed (analysis/qn_embedding/encoding_audit.py @be095ac4c; out/encoding_audit.json, encoding_table.tsv,
       qn_entry_audit.png). Ablation design PASSED 2026-11-28T20:04 (third review). Ablation flags data.drop_properties / data.species_onehot
