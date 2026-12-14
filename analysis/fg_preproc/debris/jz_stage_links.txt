@@ -1,2 +1,2 @@
+# made by hand 2026-12-14T19:28 (site run ln -s) on the copied run; runs/catcase_v4_qn_large_s42's link came with its whole-dir copy (2026-12-11 03:27, the run's own promote_final_model) and stays
 runs/catcase_dan_qn_large_s42/sigma_stage/models
-runs/catcase_v4_qn_large_s42/sigma_stage/models
