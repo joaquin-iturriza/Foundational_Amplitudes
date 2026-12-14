@@ -64156,10 +64156,14 @@ entries:
   notes_ref: par:ladder_relmeasure
   match: trrel_*
   evidence:
-    runs: []
-    commit: 79a60a5ae
+    runs:
+    - FA-jeanzay-60ec7ca6
+    - FA-jeanzay-81301929
+    - FA-jeanzay-c9931727
+    commit: b55c4b66c
     paths:
     - analysis/transfer/data/relmeasure_kin.npz
+    - analysis/transfer/delta_data/jeanzay_bbnlo.npz
     - analysis/transfer/delta_data/relm_ccin2p3.npz
     - analysis/transfer/delta_data/relm_rerun_ccin2p3.npz
     - analysis/transfer/delta_data/relm_rerun_lxplus.npz
