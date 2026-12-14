@@ -95521,6 +95521,17 @@ entries:
       target 0.4 h per run, 6 runs = 2.4 GPU-h, disk measured ~30 MB kept per run (step 6); t t~ on CC only (D748 pools and
       parent there)'
     cells: 'target: bbx_zz, ee_ttbar_nlo; arm: SP; seed: 42, 43, 44'
+    fix_at: '2026-12-14T14:07:36+00:00'
+    fix: 'Re-check of the revision at step8_design.sh @7fecd0484. Prior (check 5) is now complete: the catalog_v3 kept/refit
+      study and D762 are cited, with why step 8 still differs. Outcome (check 4): the SP-better branch and the b b~ ZZ branches
+      are now stated and fine. One branch still fails check 3 (seeds against the sibling cells): when both pairs read within,
+      the design sends 3 more seeds of SP and S (2.4 GPU-h) under this design. SP and S would then have 6 seeds while their
+      sibling arms N@S, F@S, S@F and F stay at 3. A seed count that differs from the sibling cells is Joaquin''s call (FA
+      CLAUDE.md, scope rule), and no words of his on the entry name it. Fix: in that branch, record the result as unresolved
+      at 3 seeds and ask Joaquin, with plan ask: ''Both pairs read within the seed spread at 3 seeds; should SP and S get
+      seeds 45-47 (2.4 GPU-h), which leaves them with 6 seeds against 3 for the other arms of the comparison, or should N@S
+      get them too (another 1.2 GPU-h)?'' Send nothing for that branch until he answers. Every other check still holds as
+      in the first review.'
   handoff:
     state: '2026-11-30 ~04:10 UTC. Step 2 design PASSED @430d2a404 (reviewer a9da864a4074560ca, 4 rounds), step 3 PASSED @e4df95ff6.
       Smoke FA-ccin2p3-074eb794 passed every stage (CKA vs parent: fresh init 0.59-0.69, fine-tune bests 0.86-0.97 blocks
