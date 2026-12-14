@@ -219,6 +219,26 @@ GIT_PATH = re.compile(r"(?:^|/)\.git/(?:config$|hooks(?:/|$))")
 WRITERS = {"tee", "cp", "mv", "rm", "ln", "install", "chmod", "truncate", "touch", "dd", "rsync"}
 
 
+MENTION = re.compile(r"GIT_CONFIG\w*|\.git/(?:config|hooks)\b")
+
+
+def mention_outside_readers(cmd):
+    """GIT_CONFIG* or .git/config|hooks in a command that is not a reader (cmdparse.READERS): the 12-13 narrowing made
+    every such mention a note; restored 2026-12-14 as a refusal, its recorded misfire (a read-only `git log -S`, a grep)
+    passing. An unparsable command: the raw-text form, outside quotes and heredocs."""
+    try:
+        segs = cmdparse.all_segments(cmd)
+    except Exception:
+        segs = None
+    if segs is None:
+        return bool(MENTION.search(cmdparse.scan_text(cmd)))
+    for seg in segs:
+        ws = cmdparse.words(seg)
+        if any(MENTION.search(t) for t in seg) and cmdparse.prog(ws) not in cmdparse.READERS | {"cd", "pushd"}:   # a write after cd: git_path_write
+            return True
+    return False
+
+
 def git_path_write(cmd):
     """the .git/config or .git/hooks path a command writes, or None; an unparsable command is None (a note)."""
     try:
@@ -336,7 +356,10 @@ def main():
             why = "a write to %s" % git_path_write(cmd)
         else:
             why = refusal(cmd, inp.get("cwd") or os.getcwd()) or heredoc_attributed(cmd, inp.get("cwd") or os.getcwd())
-        if not why and (re.search(r"\bGIT_CONFIG\w*", cmd) or re.search(r"\.git/(?:config|hooks)\b", cmd)):
+        if not why and mention_outside_readers(cmd):
+            why = ("GIT_CONFIG* or .git/config|hooks named outside a read-only command (cat, grep, git log, ...): the "
+                   "ways of skipping the commit hooks (D121); a search that only names them passes")
+        elif not why and (re.search(r"\bGIT_CONFIG\w*", cmd) or re.search(r"\.git/(?:config|hooks)\b", cmd)):
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext":
                   "git verify guard (a note, not a refusal): this command names a GIT_CONFIG_* variable or "
                   ".git/config|hooks without setting or writing it; never use either to skip the commit hooks."}}))

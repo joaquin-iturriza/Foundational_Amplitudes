@@ -2272,16 +2272,16 @@ def cmd_handoff(a):
     """The owner's hand-off: what the next owner needs, written before it closes (near CONTEXT_CLOSE)."""
     if not (a.state or "").strip() or not (a.running or "").strip():
         sys.exit("plan: a hand-off needs --state (where the work stands) and --running (what is in flight, or 'none')")
-    # regexes over prose: notes, never refusals (agent_redesign 2026-12-13); the hand-off is written either way
     ready = ready_unsent(a.state)
     if ready and not (a.unsent or "").strip():
-        judged("the hand-off may leave a submission ready and unsent: %s\nIf so, submit it now and record the runs (plan "
-               "run), or say what holds it with --unsent \"<what holds it>\"" % "; ".join(x[:200] for x in ready))
+        judged("the hand-off leaves a submission ready and unsent: %s\nSubmit it now and record the runs (plan "
+               "run), then write the hand-off with them under --running; or, when something outside the turn holds "
+               "it, say what with --unsent \"<what holds it>\"" % "; ".join(x[:200] for x in ready))
     bare = uncited(a.state)
     if bare:
-        judged("each claim of --state should carry its evidence (D778 (b): the next owner takes the hand-off as fact): "
+        judged("each claim of --state carries its evidence (D778 (b): the next owner takes the hand-off as fact): "
                "a file:line, a `command` whose output shows it, a commit or a run id, or the words 'not checked'. "
-               "These read as without one:\n" + "\n".join("  - " + x[:200] for x in bare))
+               "Without one:\n" + "\n".join("  - " + x[:200] for x in bare))
     d0, st0 = load()
     left = owner_unmapped(entry(d0, a.id), d0, st0)
     if left:
@@ -3266,28 +3266,22 @@ def ask_reason(ask):
 
 
 def judged(msg):
-    """a regex over prose is a judgment: a note on stderr, never a refusal (agent_redesign 2026-12-13)."""
-    print("plan: note: " + msg, file=sys.stderr)
-    if ENV.get("PLAN_TEST") != "1" and "PYTEST_CURRENT_TEST" not in os.environ:   # recorded for note_outcomes.py
-        sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
-        try:
-            import note_log
-            note_log.log("plan_" + (sys.argv[1] if len(sys.argv) > 1 else "?"), msg, {"live": True})
-        except Exception:
-            pass
+    """a refusal of the form an ask, a design's --prior or a hand-off must have: restored 2026-12-14 after the 12-13
+    downgrade to a note (Joaquin: 'there was a point to at least some of them'); no misfire of these was recorded."""
+    sys.exit("plan: " + msg)
 
 
 def _ask_ok(ask):
     if len(words(ask)) < 3:            # the send check finds the ask in a message by these words: a fact it needs
         sys.exit("plan: the question needs at least three words of five letters or more, to be found in a message")
     if ASK_OWN_DEBRIS.search(ask or ""):
-        judged("deleting our own cheap-to-rebuild debris (a duplicate cache, zz_probe_*) is done and "
+        judged("not asked: deleting our own cheap-to-rebuild debris (a duplicate cache, zz_probe_*) is done and "
                  "reported, never put to the user (~/work/CLAUDE.md); delete it with site run and report it")
     if re.search(r"<<|EOF|\n|`[^`]{81,}`", ask or ""):
         judged("an ask is read by the user on screen: no raw command (<<, EOF, a newline, a backticked span over "
                  "80 characters); write the refused call in plain words")
     if not ask_reason(ask):
-        judged("an ask should state first the one reason it is the user's call, as its opening words: "
+        judged("an ask must state first the one reason it is the user's call, as its opening words: "
                  "'Scope: <the scope change>' | 'GPU budget: <N GPU-h> above 30 (any site, D769) with no decision "
                  "covering it' | 'Permission classifier refusal: <what the refused action does, in plain words>' | 'Your hold: "
                  "<his hold and the items it covers>'. Anything else is made, not asked (CLAUDE.md, Talking to me): "
@@ -4079,12 +4073,12 @@ NO_DECISION = re.compile(r"\bno decision\b", re.I)
 def ask_prior_problem(ask, prior):
     """Why --prior does not carry the decisions and earlier results on the question ('' when it does)."""
     prior = prior or ""
-    if not EARLIER_RESULT.search(prior):      # regexes over prose: notes (agent_redesign 2026-12-13)
-        judged("--prior names no earlier result: a docs/results.tex label (sec:/par:/fig:), 'finding YYYY-MM-DD' of a "
+    if not EARLIER_RESULT.search(prior):
+        return ("--prior names no earlier result: a docs/results.tex label (sec:/par:/fig:), 'finding YYYY-MM-DD' of a "
                "plan finding, or 'no earlier result' with what was searched")
     named = sorted(set(re.findall(r"\bD\d{1,4}\b", ask + " " + prior)), key=lambda x: int(x[1:]))
     if not named and not NO_DECISION.search(prior):
-        judged("--prior names no decision of his on it: each as D<n> with his words quoted, or 'no decision' with what was searched")
+        return "--prior names no decision of his on it: each as D<n> with his words quoted, or 'no decision' with what was searched"
     quotes = [S()._norm(m.group(1) or m.group(2)) for m in QUOTE_RE.finditer(prior)]
     for did in named:
         dd = decision(did)

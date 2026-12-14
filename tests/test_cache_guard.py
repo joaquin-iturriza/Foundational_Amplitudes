@@ -137,13 +137,12 @@ def test_site_users_reads_condor_stdout_where_there_is_no_squeue(tmp_path, monke
     assert cg.site_users("KEYUSED") == ["7"] and cg.site_users("OTHER") == []
 
 
-def test_remove_word_is_a_note_not_a_refusal():
-    # agent_redesign 2026-12-13: the word `remove` beside a data path is a judgment; a delete command stays refused
-    c = "site run ccin2p3 FA -- python3 tools/dedup.py --remove-duplicates runs/catalog_v4"
-    g.NOTES.clear()
-    assert g.data_delete(cmdparse.commands(c)) == [] and any("remove/shutil" in n for n in g.NOTES)
-    assert g.data_delete(cmdparse.commands("site run ccin2p3 FA -- rm -rf runs/catalog_v4"))
-    for c in ("site run ccin2p3 FA -- python3 -c 'import os; os.remove(\"runs/x/model.pt\")'",
+def test_remove_and_shutil_refuse_again():
+    # fed13487a (2026-12-13) made remove/shutil a note with no misfire on record; restored 2026-12-14
+    for c in ("site run ccin2p3 FA -- python3 tools/dedup.py --remove-duplicates runs/catalog_v4",
+              "site run ccin2p3 FA -- python3 -c 'import shutil; shutil.move(\"runs/x\", \"/tmp/x\")'",
+              "site run ccin2p3 FA -- rm -rf runs/catalog_v4",
+              "site run ccin2p3 FA -- python3 -c 'import os; os.remove(\"runs/x/model.pt\")'",
               "site run ccin2p3 FA -- python3 -c 'import os; os.removedirs(\"runs/x\")'",
               "site run ccin2p3 FA -- python3 -c 'import pathlib; [p.remove() for p in pathlib.Path(\"runs\").glob(\"*\")]'"):
-        assert g.data_delete(cmdparse.commands(c)), c                       # a delete call stays refused
+        assert g.data_delete(cmdparse.commands(c)), c

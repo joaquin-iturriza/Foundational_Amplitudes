@@ -1974,20 +1974,13 @@ def design_prior():
     to find none; the design reviewer searches again itself."""
     w = World([E("pp", quotes=[{"said_at": ago(60), "text": "build it, run a few checks", "decision": "D117"}])])
     i = DESIGN.index("--prior") + 1
-    args = list(DESIGN)
-    args[i] = "   "
-    rc, out = w.plan_cmd("design", "pp", *args)
-    scenario("design prior: an empty --prior is refused, nothing is recorded",
-             rc != 0 and "prior" in out and "designs" not in w.entries()["pp"], out)
-    # the length and search-term rules read prose: notes since agent_redesign 2026-12-13, the design is recorded
-    for k, v in (("a --prior too short to name a result", "the earlier run"),
+    for k, v in (("an empty --prior", "   "), ("a --prior too short to name a result", "the earlier run"),
                  ("none found without search terms", "none found"), ("none found with one term", "none found: pp")):
         args = list(DESIGN)
         args[i] = v
-        n0 = len(w.entries()["pp"].get("designs") or [])
         rc, out = w.plan_cmd("design", "pp", *args)
-        scenario("design prior: %s is noted and recorded" % k,
-                 rc == 0 and "note: --prior" in out and len(w.entries()["pp"]["designs"]) == n0 + 1, out)
+        scenario("design prior: %s is refused, nothing is recorded" % k,
+                 rc != 0 and "--prior" in out and "designs" not in w.entries()["pp"], out)
     args = list(DESIGN)
     args[i] = "none found; searched pp-trained, trained on pp, pp arm, catalog_v4 pp pools"
     rc, out = w.plan_cmd("design", "pp", *args)
@@ -2001,8 +1994,8 @@ def design_prior():
     n0 = len(w.entries()["pp"]["designs"])
     args[i] = "none of it: pp arm"
     rc, out = w.plan_cmd("design", "pp", *args)
-    scenario("design prior: a short prior opening with a bare 'none' is noted by the length rule",
-             rc == 0 and "at least" in out and "characters" in out and len(w.entries()["pp"]["designs"]) == n0 + 1, out)
+    scenario("design prior: a short prior opening with a bare 'none' is refused by the length rule",
+             rc != 0 and "at least" in out and "characters" in out and len(w.entries()["pp"]["designs"]) == n0, out)
     rc, out = w.plan_cmd("design", "pp", *DESIGN)
     show = w.plan_cmd("show", "pp")[1]
     pr = w.plan_cmd("next", "--prompts")[1]

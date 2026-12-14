@@ -102,3 +102,9 @@ def test_read_before_send_in_the_transcript_counts(tmp_path):
                                                           "input": {"files": ["/a/figs/d539.png"]}}]}}
     (tmp_path / "t.jsonl").write_text(json.dumps(read) + "\n" + json.dumps(send) + "\n")
     assert sc.sent_claims({}, records=say(D539_2010), **w) == ([], [])
+
+
+def test_plan_check_refuses_sent_claims():
+    """D857 (3) asked for a Stop that refuses; the 2026-12-13 downgrade made it a note (undone 2026-12-14)."""
+    import plan_check
+    assert "sent_claims" not in plan_check.NOTE_CONDS

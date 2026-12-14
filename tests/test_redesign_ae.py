@@ -104,14 +104,13 @@ def test_uncited_claims_listed(tmp_path):
     assert plan.uncited(url) == [url]
 
 
-def test_handoff_notes_each_uncited_claim(tmp_path, capsys):
-    # a regex over prose: a note since agent_redesign 2026-12-13, and the hand-off is written
+def test_handoff_refused_until_each_claim_cited(tmp_path):
     plan = load(tmp_path); put(tmp_path)
     h = lambda s: plan.cmd_handoff(argparse.Namespace(id="ent", state=s, decisions=None, ruled_out=None,
                                                       running="none", files=None, unsent=None))
-    h(LOOP2)
-    assert "13 of 16 out on JZ" in capsys.readouterr().err
-    put(tmp_path)
+    with pytest.raises(SystemExit) as x:
+        h(LOOP2)
+    assert "13 of 16 out on JZ" in str(x.value)
     h(LOOP2.replace("(step 17 waits)", "(`site runs --item loop_transfer_uudd`)").replace(
         "tags collected.", "tags collected (not checked)."))
     assert plan.entry(plan.load()[0], "ent")["handoff"]["state"].startswith("Maitre ftT")
@@ -133,14 +132,8 @@ def test_ask_refuses_a_decision_read_from_its_covers(tmp_path, monkeypatch):
     assert "D111 is named without his words" in why and "Just do whatever is correct and simpler" in why
     assert plan.ask_prior_problem(ASK, "D111: \"Just do whatever is correct and simpler\"; earlier result: "
                                        "sec:catalog-v3-loop in results.tex") == ""
-    # the earlier-result and no-decision regexes are notes since agent_redesign 2026-12-13
-    import contextlib, io
-    for prior, word in (("D111: \"Just do whatever is correct and simpler\"", "no earlier result"),
-                        ("finding 2026-11-18 per-n lr searches", "no decision")):
-        err = io.StringIO()
-        with contextlib.redirect_stderr(err):
-            assert plan.ask_prior_problem(ASK, prior) == ""
-        assert word in err.getvalue()
+    assert "no earlier result" in plan.ask_prior_problem(ASK, "D111: \"Just do whatever is correct and simpler\"")
+    assert "no decision" in plan.ask_prior_problem(ASK, "finding 2026-11-18 per-n lr searches")
     assert plan.ask_prior_problem(ASK, "no decision (searched site decisions for finite part, MadLoop); finding "
                                        "2026-11-18") == ""
     assert "not in the decisions registry" in plan.ask_prior_problem(ASK + " (D999)", "no decision; no earlier result")

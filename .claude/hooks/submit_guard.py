@@ -1174,8 +1174,9 @@ def cache_delete(segs, users=None):
 
 # ------------------------------------------------------------------ data deletion by hand (2026-11-11)
 DATA_PATH = re.compile(r"amp_data_cache|\bdatasets\b|DATA_DIR|lhe_work|mg5amcnlo|\bruns\b")
-DATA_RM = re.compile(r"\b(rm|rmdir|unlink|rmtree|removedirs)\b|-delete\b|\bremove\s*\(|\bos\.remove\b")   # a delete: refused
-DATA_RM_WORD = re.compile(r"\b(remove|shutil)\b")                     # a word that may be prose or an option: a note
+DATA_RM = re.compile(r"\b(rm|rmdir|unlink|rmtree|removedirs|remove|shutil)\b|-delete\b|\bremove\s*\(|\bos\.remove\b")
+# remove/shutil refuse again (2026-12-14): fed13487a made them a note with no misfire on record (Joaquin: 'there was a
+# point to at least some of them'); the 2026-11-11 by-hand deletion is what this check stops
 PRUNE_TOOLS = re.compile(r"prune_site\.sh|sweep/prune\.py|prune_copies\.py")
 
 
@@ -1189,14 +1190,7 @@ def data_delete(segs):
         remote = " ".join(toks[toks.index("--") + 1:])
         # our own debris (last component zz_*) is ours to delete; amp_mmap_cache is cache_delete's
         scan = " ".join(w for w in re.split(r"[\s'\"]+", remote) if not os.path.basename(w.rstrip("/")).startswith("zz_"))
-        if DATA_PATH.search(scan) and not DATA_RM.search(scan) and DATA_RM_WORD.search(scan) \
-                and not PRUNE_TOOLS.search(remote):     # a keyword match is a judgment (agent_redesign 2026-12-13)
-            NOTES.append("data: `%s` names a data path and the word remove/shutil; if it deletes data on the site, "
-                         "only the pruning tools may (scripts/prune_site.sh, sweep/prune.py, tools/prune_copies.py)"
-                         % remote[:90])
-            import note_log
-            note_log.log("data_delete_word", remote[:300], INP)
-        elif DATA_PATH.search(scan) and DATA_RM.search(scan) and not PRUNE_TOOLS.search(remote):
+        if DATA_PATH.search(scan) and DATA_RM.search(scan) and not PRUNE_TOOLS.search(remote):
             out.append("data: `%s` deletes under a data path on a site by hand; data on a site is deleted only by the project's "
                        "pruning tools (scripts/prune_site.sh, sweep/prune.py, tools/prune_copies.py) (results: under a recorded decision), "
                        "never by hand" % remote[:90])

@@ -684,6 +684,12 @@ def fail_open(hook, inp):
     return 0
 
 
+# judgments (content, workflow): a note, never a refusal (2026-12-04). sent_claims is a refusal: D857 (3) (Joaquin's
+# "Yes" to guardrails, 2026-12-06) approved a Stop that refuses a claim the send record contradicts; the 12-13
+# downgrade to a note was undone 2026-12-14 (tests/test_sent_claims.py replays the 11-21 and 11-24 claims)
+NOTE_CONDS = ("result_table", "bare_acks")
+
+
 def main():
     try:
         try:
@@ -725,13 +731,8 @@ def main():
                             ("post_compact_reads", lambda i: sc_f.post_compact_reads(i)[0]),
                             ("sent_claims", lambda i: sc_f.sent_claims(i)[0])):
                 b = [] if sc_f.disabled("plan_check.py:" + cond, hooks) else f(inp)
-                if cond in ("result_table", "bare_acks", "sent_claims"):  # a judgment (content, workflow; sent_claims a regex
-                    # over prose, agent_redesign 2026-12-13): a note, never a refusal (2026-12-04)
+                if cond in NOTE_CONDS:
                     plan.NOTES.extend(b)
-                    if b and cond == "sent_claims":       # a downgraded refusal: recorded for tools/note_outcomes.py
-                        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-                        import note_log
-                        note_log.log(cond, "; ".join(b), inp)
                     b = []
                 if b:
                     REFUSED[cond] = False
