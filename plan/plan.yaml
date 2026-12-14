@@ -95238,7 +95238,8 @@ entries:
       data/step2_runs.json, data/readout.json, sweep/sweep_config_ftedge_s2*_*.yaml, sweep/sweep_config_ftedge_s3_*.yaml
     written: '2026-11-30T03:22:46+00:00'
   step_waits:
-    '2': detach s6traj
+    '2': '2026-12-15: the successor owner reads trajectory rules (a)-(f), renames the arms figure labels, checks captions,
+      hands back the b b~ ZZ result'
     '3': FA-ccin2p3-dbb8d70d FA-ccin2p3-a04dec07 FA-ccin2p3-c30dda14 FA-ccin2p3-51854c36 FA-ccin2p3-ec7337a0 FA-ccin2p3-d534153c
       FA-ccin2p3-016a0a69 FA-ccin2p3-97a3be3e FA-ccin2p3-31082c60 FA-ccin2p3-9ceb32ee
     '4': detach s6read_bbzz
@@ -95373,7 +95374,7 @@ entries:
       2.8, within; F@S/S 0.94, within, so no gain (step 2 had 0.357 under own). k_x(F) = 3999. Trajectory rules (a)-(f) not
       yet read. The arms figure''s labels ''the search''s own run'' must be renamed before it is sent.'
   step_waits_at:
-    '2': '2026-12-14T13:10:34+00:00'
+    '2': '2026-12-14T13:16:04+00:00'
     '3': '2026-12-14T12:32:44+00:00'
     '4': '2026-12-14T13:04:28+00:00'
   brief_quotes:
