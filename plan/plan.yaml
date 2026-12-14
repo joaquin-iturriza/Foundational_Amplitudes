@@ -96342,9 +96342,40 @@ entries:
       entry''s findings/dead end, site decisions D631 D649 D685 D711 D738 D746 D748 D907 D928: no run of the six arms at the
       step-7 picks.'
   handoff:
-    state: probe
-    running: none
-    written: '2026-12-14T20:37:04+00:00'
+    state: 'All runs of steps 9, 10 and 11 have ended (events E27804, E27890, E27801 in `site events --all`); none is read
+      yet (not checked beyond the event lists). Step 9 (t t~ one loop, SP+tok/mom/mass/osh/all x seeds 42-44): 15 runs clean
+      (data/step6_runs.json, latest per arm/seed: 14 resubmitted FA-jeanzay-ae5adf27..88bc49d3 under --idx-add 3 after the
+      JOBSCRATCH fix @5f6d86cb3, plus FA-jeanzay-9ca8bdb7), event E27804. Step 10 (b b~ ZZ step-7 picks S, F x 42-44): 6 runs
+      clean (data/step10_runs.json: 0c41ed2a a50c3e7e e89b1ba0 0fbe496e 90f42e0c + 2e000173), E27804. Step 11 (t t~ six arms
+      at the step-7 picks, design passed, analysis/ft_edge/step11_design.sh @12b332138; data/step11_runs.json @377ec31cb):
+      17 clean (E27890); F seed 42 FA-jeanzay-5f288c64 blew up at step 879 (warmup 850), acked E27801, listed apart. Step
+      7 re-read: the scratch t t~ search ended at 11 trials (sweeps_local/ftedge_s7_scr_ee_ttbar_nlo/summary.txt), new val-MSE
+      pick trial 1915 (batch 385, lr 1.83e-3); cells.json @73119bf0b, CC synced; reread CPU job FA-ccin2p3-4328e5e1 ended
+      (E27803), not yet collected. To read, in order: (1) `FTEDGE_STEP=7 .venv-cpu/bin/python analysis/ft_edge/readout.py
+      collect s7` (reads 4328e5e1), then `FTEDGE_STEP=7 .venv-cpu/bin/python analysis/ft_edge/search_read.py --figs`; (2)
+      site copy the Jean Zay run dirs of runs/ftedge_s9_*, ftedge_s10_*, ftedge_s11_* to CC (cells.s2 reads them on ccin2p3,
+      analysis/ft_edge/cells.py:125), then cells.py in a detach, commit cells.json, site sync ccin2p3; (3) per FTEDGE_STEP
+      6, 10, 11: `readout.py collect s6|s10|s11` twice (submit, read) and the trajectory collect (readout.collect_traj, analysis/ft_edge/readout.py:191)
+      twice, then `step2_read.py --figs` (STEP 6 first runs the input-equality CC job inputs_equal: a first call exits, call
+      again). Readers ready @05750ad2a, @4a0972867 (step2_read.py sets s10/s11, step 9 pairs SP+X/SP and NatS/SP+all, tests/test_ft_edge_step2_read.py).
+      Joaquin 2026-12-14 (main session message) the plots are unreadable: figures to Joaquin carry at most 4 arms per panel;
+      fig_arms/fig_traj draw ORDER (6 arms, analysis/ft_edge/step2_read.py:268) and ORDER9 (7 arms, analysis/ft_edge/step2_read.py:267)
+      per panel today, so split them before any figure goes (not done, @4a0972867). Events open for the next owner: E27803,
+      E27804, E27890 in `site events --project FA` (ack each with what was read).'
+    decisions: 'Joaquin: D631, D746, D685, D711, D738, D907, D926, and 2026-12-14 the plots are unreadable (main session:
+      at most 4 arms per panel). Mine (re-justify): job_traj.sh STEPDIR in JOBSCRATCH on Jean Zay (the shared node /tmp failed
+      19 of 21 runs; logs show stepdir=/tmp/ft_edge_steps_<job>, not a parent-dir collision); t t~ fine-tune arms allowed
+      on Jean Zay (parent there, step-7 trial 1877 ran from it, @3bc47c9d6); step 11 N@S and F@S at layer_decay 1.0 so every
+      group gets S lr (as step 6 passed design; F keeps D711 0.9); step 9 N@S/SP+all pair gated on the input-equality check
+      per step9_design.sh; step-9 legend names (fine-tune of a random init; its search trial) not yet cold-read.'
+    ruled_out: 'Lost edge as an MSE artefact: no (step 1). t t~: the path loss is not the standardization alone (step 8).
+      The step-9/10 failures as name collisions in the parent run dir: no (per-job stepdir in the logs). The scratch t t~
+      edge: its pick moved inside the window (trial 1915 at 0.25 of the log width).'
+    running: none (steps 9, 10, 11 ended; reread job 4328e5e1 ended)
+    files: analysis/ft_edge/{step2_read,submit_step2,cells,readout,search_read}.py, analysis/ft_edge/job_traj.sh, analysis/ft_edge/step11_design.sh,
+      analysis/ft_edge/data/{step6_runs,step10_runs,step11_runs,cells,search_read_s7}.json, sweep/sweep_config_ftedge_s11_{ft,scr,sp}_ee_ttbar_nlo.yaml,
+      tests/test_ft_edge_step2_read.py
+    written: '2026-12-14T20:37:51+00:00'
   step_waits:
     '3': FA-jeanzay-ae5adf27 FA-jeanzay-78c6c90a FA-jeanzay-c1a1ce31 FA-jeanzay-4e523722 FA-jeanzay-6dfb57ac FA-jeanzay-9bf61be3
       FA-jeanzay-55d127f1 FA-jeanzay-9dc390c5 FA-jeanzay-61fa6c01 FA-jeanzay-cbdcd723 FA-jeanzay-13740d07 FA-jeanzay-529b15ea
