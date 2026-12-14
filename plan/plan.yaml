@@ -15831,6 +15831,13 @@ entries:
       repo-reviewer re-check; per-check table to the main session (Joaquin 2026-12-14). Done at 56b4436c8: sent_claims, data_delete
       words, plan.py judgments, git_verify, md_guard. Left: site ack owed regex, review gate, fail-closed, reviewer rule,
       re-check, table'
+    42: 'Per D936 (''think about what to keep, what to change and why ... and then do it''; Joaquin 2026-12-14 rejected the
+      ask on the reverts): for each proposed change of the 2026-12-14 per-check write-up (entries 6 git_verify mentions, 8
+      reviewer lock 30 min, 11 site sync ships committed HEAD, 12 piped submit skips --check/--help, 13 repeat-ask overlap
+      both ways, 15 STALLED gate owner mode only, 16 context_guard reads its REFUSED marker, 17 idle_pass per entry), first
+      write the test replaying the check''s original harm from its origin and show it refused on current trunk 7c9ddf33c;
+      then make the change, show the same test still refused and the recorded misfires now passing; one commit per check;
+      then repo-reviewer a64aac10651ba691a'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16599,6 +16606,11 @@ entries:
       if:
       - 'every original incident still refuses and every recorded misfire passes: report the table'
       - 'a replay fails: fix the check and replay again before the table'
+    42:
+      feeds: 'D936: which of the restored checks keep their pre-13 code and which take a misfire fix'
+      if:
+      - 'harm test refused before and after, misfires pass: commit the change'
+      - 'harm test passes after the change: drop the change, keep the check as restored'
   step_waits:
     '11': '2026-12-20: re-check steps 14, 28 and the others it waits on (close once they settle)'
     '14': 'Joaquin bringing back the deck cold-read agent (D261: ''we will do it later'')'
