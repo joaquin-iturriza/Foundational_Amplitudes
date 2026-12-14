@@ -107641,7 +107641,7 @@ entries:
       near the context limit)
     '4': FA-ccin2p3-e4f5c0c7 FA-ccin2p3-655de336 FA-ccin2p3-588ca113 FA-ccin2p3-c9bd57df
     '6': FA-ccin2p3-f0bf0837
-    '7': FA-ccin2p3-0ebe3f2d
+    '7': ac42e68c5ff25e0a8
     '5': detach fgft_floors2
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
@@ -107649,7 +107649,7 @@ entries:
     '4': '2026-12-14T20:18:56+00:00'
     '3': '2026-12-14T18:33:35+00:00'
     '6': '2026-12-14T20:49:45+00:00'
-    '7': '2026-12-14T20:19:42+00:00'
+    '7': '2026-12-14T21:16:16+00:00'
     '5': '2026-12-14T20:48:31+00:00'
   handoff:
     state: 'Part B (Joaquin d dbar->ZZZ show me): figs/zzz_delta passed the main session cold read; figs/zzz_regions v4 sent
