@@ -95044,6 +95044,33 @@ entries:
       parent stats <- runs/data_saving/dsave_parent_{treesin_r4,heldoutbbzz}/data_stats.json on CC, read 2026-12-14; precedent
       ab9157f4a (own -> parent_shared at rerun). Cost of the resubmission: 18 runs x 0.4 h = 7.2 GPU-h.'
     cells: 'n: 4; target: bbx_zz, ee_ttbar_nlo; arm: S, F, NatS, FatS, SatF; seed: 42, 43, 44'
+    fix_at: '2026-12-14T12:23:35+00:00'
+    fix: '1) One change per pair (checks 1, 11): N@S runs on F''s config, so under the amendment it standardizes the target
+      with the parent''s pooled mu/sigma (parent_shared) while S keeps its own train-split stats. The path pair N@S/S now
+      differs in path AND target standardization; under own (step 2, N@S/S 1.02) it differed in path only. State it in fixed/outcome:
+      ''path'' now includes the parent''s standardization, and the parts designed next after a path loss include standardization
+      as one part. Give the standardized target''s mean and sigma under the parent''s stats against own for both targets (run
+      logs print ''parent_shared: ... means ..., sigma ...''). Wording is enough, no new arm. 2) Unnamed inherited setting
+      and the seed-42 claim (check 18, seeds): every one of the 30 runs has data.train_draw null -> seed (sweep/run_trial.py
+      adds ++data.train_draw=seed; CONFIG_DIFF in the logs of FA-ccin2p3-a7b34a25 and 2d932c74). With D_train 3162 drawn from
+      a larger pool (experiment._train_rows), seed 42 trains on other rows than trial 354/1920/307/613, so ''S''s seed 42
+      still repeats trial 354 or 1920'' is false. Name the key in the inherited-differences list. Reword: no seed-42 run repeats
+      its source trial, and the S comparison is train rows plus nondeterminism. Say that this batch''s seed spread s includes
+      the training-row draw, which step 2''s spreads quoted in the seeds field (prefix rows) did not. 3) Kept scratch runs:
+      the TF32 argument holds (all logs read show Tesla V100-PCIE-32GB, Volta has no TF32 units, and D830 keeps TF32 runs
+      anyway). But ''all 12 runs that ran are kept'' hides that 2 of them failed: S@F t t~ one loop seeds 42 and 43 (FA-ccin2p3-2d932c74,
+      556dfbc3) diverged, val median 0.055 at step 607 then 0.157 at 885 and 1.23 at 1291, run.py exit 1. Name them as blow-ups
+      listed apart, with where, under the outcome''s rule. Say whether they are read on their saved checkpoints or how the
+      S@F t t~ pair is read with 1 of 3 seeds. 4) Marking under own: the design says the step-3 findings are marked on the
+      entry as measured under own, but findings 2026-12-13T17:02 and T17:41 carry no such mark; only step 7''s feeds line
+      says so. Step 2''s runs also ran under own (the same diff changes sweep_config_ftedge_s2*_ft_*.yaml), and their numbers
+      ground this design''s prior, check and seeds; findings 2026-11-30T04:11 and T04:49 are unmarked too. Add the mark on
+      the entry for steps 2 and 3, or reword the claim. 5) Waiting (check 19): step 7 (re-run of the two fine-tune searches
+      under parent_shared) is to be submitted ''once step 6 is read'', but it reads nothing from step 6, whose read is only
+      reported beside it. It goes out with or right after this batch, as the design and review of step 7 allow. Passes: the
+      resubmission of the 18 whole under new indices (dry run lists trial 9613-9735, submit_step2 now asserts no target_stats
+      own); F''s step-3 picks standing, with the re-search as step 7; parent_shared and target_switch vb named and matching
+      D746/D748 and the uncommitted experiment.r_factor_switched (tests/test_parent_target_stats.py 9 passed).'
   handoff:
     state: '2026-11-30 ~04:10 UTC. Step 2 design PASSED @430d2a404 (reviewer a9da864a4074560ca, 4 rounds), step 3 PASSED @e4df95ff6.
       Smoke FA-ccin2p3-074eb794 passed every stage (CKA vs parent: fresh init 0.59-0.69, fine-tune bests 0.86-0.97 blocks
