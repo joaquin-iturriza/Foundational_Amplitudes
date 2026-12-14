@@ -64955,7 +64955,7 @@ entries:
     start: '2026-12-14T02:05:29+00:00'
     at: '2026-12-14T02:05:29+00:00'
   step_waits:
-    '2': detach trm7_redraw3
+    '2': 2026-12-15 (the main session's send of the redraws handed back 2026-12-14)
   handoff:
     state: '2026-12-14 06:40. Step 4 (the 49 Jean Zay one-loop b bbar trials) and step 3 (fixed-run cells) done. relm_delta
       now reads fixed runs (45ad8e527, tests/test_relm_fixed_run.py): 8 cells added; 58 fixed runs have no checkpoint on any
@@ -65070,7 +65070,7 @@ entries:
   step_waits_at:
     '4': '2026-12-14T02:11:46+00:00'
     '3': '2026-12-14T05:06:24+00:00'
-    '2': '2026-12-14T05:08:19+00:00'
+    '2': '2026-12-14T05:22:31+00:00'
   setup:
     lines:
     - text: 'Runs read in step 4: 49 Jean Zay fine-tunes on one-loop e+e- -> b bbar (ee_bb_nlo), one best trial per (pretraining,
