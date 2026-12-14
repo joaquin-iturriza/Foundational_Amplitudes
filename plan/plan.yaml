@@ -91399,28 +91399,19 @@ entries:
       D646, D922; the entry''s dead ends.'
   step_waits: {}
   handoff:
-    state: '2026-12-14 (owner a44f6f63d68a94de3, closing near the context limit). Step 4 done (finding 2026-12-14, this owner):
-      the level offset of our catalog_v4 model on 37 of Daniel''s 125 DTD pools is the diagram-built model inputs (order features,
-      off-shell masks from Daniel''s minimal-QED sidecar), not labels (med|ln(v4/label)| 0.006) nor cuts (no event below Delta
-      R 0.4, f_in 1.0): re-read with the twins'' diagrams m 1.69 -> 0.0118 (r_twindiag 0.20 [-0.03,0.35] vs matched 0.040
-      [-0.031,0.086]); converse for Daniel''s model 0.0084 -> 2.32 (data/dtd_cause.json @1b01cc33a, data/dtd_cause_twindiag.json,
-      data/dtd_cause_facts.json @361d2e298; figure figs/dtd_cause_dr, caption @b10862f39). dtd_level_shape fixed (caption
-      computed by dtd_bias.py caption() @07e0dc63c; repo review passed); tools/plot.py _open_equal opens y per panel only
-      as the box needs (e59c4d2ae, 90fd05343). The ''37 with m>0.3'' of the earlier hand-off was unsourced (correction finding);
-      the 37 now are the Born-order-set mismatches, a computed rule. D629 stays NO (step 8); the step-5 DTD floor (-0.170)
-      reads an input convention, which the write-up must say. No next step on the entry: write-up in docs/results.tex and
-      plan done are open (not started).'
-    decisions: 'Joaquin''s: D629, D646, D834, D922, D924. Mine: stamp = Born (QCD,QED) order sets of the two diagram sidecars
-      differ (what the inputs are built from; the order-vector rule kept beside as mismatch_ov); labels rescored on the first
-      2000 rows per pool (pp_physics_check read 200); dtd_level_shape left panel ''trained on our catalogue'' (check_caption
-      refuses catalog_v4 on a figure; the series'' name in interp_read.py); diag y ranges per panel (x shared).'
-    ruled_out: 'Daniel''s cuts (Delta R) as the cause: no event below 0.4 in any DTD pool; the label function change (QED<=b
-      vs minimal QED) at ~0.006 in ln; alpha_s sidecar alone (earlier).'
+    state: '2026-12-14 (owner a44f6f63d68a94de3, closed). Step 4 done (finding 2026-12-14): the level offset on 37 of Daniel''s
+      125 DTD pools is the diagram-built model inputs, not labels nor cuts; figures figs/dtd_twindiag (m read with Daniel''s
+      diagrams against re-read with ours; caption written by dtd_bias.py draw_twindiag @d54affe39) and figs/dtd_cause_dr (cuts
+      test). Data: data/dtd_cause.json @1b01cc33a, dtd_cause_twindiag.json, dtd_cause_facts.json @361d2e298. D629 stays NO;
+      the step-5 DTD floor (-0.170) reads an input convention. Open: write-up in docs/results.tex and plan done (not started).'
+    decisions: 'Joaquin''s: D629, D646, D834, D922, D924. Mine: stamp = Born (QCD,QED) order sets of the two diagram sidecars;
+      labels rescored on 2000 rows per pool; dtd_level_shape and dtd_twindiag name the catalogues in words (check_caption
+      refuses catalog_v4 on a figure); diag y ranges per panel.'
+    ruled_out: Daniel's cuts (no event below Delta R 0.4); the label change (~0.006 in ln); alpha_s sidecar alone.
     running: none
-    files: analysis/catalog_case/dtd_bias.py (--cause, --draw, caption), analysis/catalog_case/data/{dtd_cause,dtd_cause_twindiag,dtd_cause_facts,dtd_diagrams_of,dtd_bias}.json,
-      analysis/catalog_case/figs/{dtd_cause_dr,dtd_level_shape}.caption.txt, tools/zero_shot_parent.py (--diagrams-of), scripts/job_catalog_v3_short.sh
-      (CATCASE_TAG), tools/plot.py (_open_equal), tests/test_plot_tool.py
-    written: '2026-12-14T02:11:54+00:00'
+    files: analysis/catalog_case/dtd_bias.py, analysis/catalog_case/data/dtd_cause*.json, analysis/catalog_case/figs/{dtd_twindiag,dtd_cause_dr,dtd_level_shape}.caption.txt,
+      tools/zero_shot_parent.py (--diagrams-of), scripts/job_catalog_v3_short.sh (CATCASE_TAG), tools/plot.py (_open_equal)
+    written: '2026-12-14T02:24:10+00:00'
   targets:
   - batch: catcase_dan_on_v4_smoke
     wall_h: 0.25
