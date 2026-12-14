@@ -93156,6 +93156,11 @@ entries:
       for those two arms. The five one-entry-out pretrainings (FA-ccin2p3-e7769078 no_Q, -ea9615b9 no_T3, -77c46f67 no_colour,
       -8d06f6d2 no_gen, -34410182 no_mass) went out at 17:22 UTC, before D942; queued, ~105 GPU-h; whether D942 also covers
       them is put to the main session.'
+  - at: '2026-12-14T22:14:55+00:00'
+    text: '2026-12-14: the 17:38 finding''s open point (does D942 also cover the five one-entry-out pretrainings FA-ccin2p3-e7769078,
+      -ea9615b9, -77c46f67, -8d06f6d2, -34410182?) is settled: the main session asked Joaquin at 17:39Z ''The five one-entry-out
+      encoding pretrainings (about 100 GPU-h): keep them, or is the comparison settled without them?'' and he answered 2026-12-14T17:53:
+      "2. keep them" (D945). Steps 4-8 (their reads) stand.'
   designs:
   - at: '2026-11-28T19:49:24+00:00'
     question: Does each encoding entry earn its place (D630) and, with the redundant ones removed, does the quantum-number
