@@ -1,0 +1,19 @@
+# one entry of recipes/catalog_v4_train.yaml; written by analysis/fg_preproc/ft_configs.py
+sampling:
+  mode: mixture
+  f_fwd: 0.15
+  fwd_cand: 0.3333333333333333
+processes:
+- name: v4_uux_ddxz
+  sqrts:
+  - 112
+  - 6000
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+    f_default: 0.25
+    default_source: dsh_uux_ddxz

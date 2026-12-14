@@ -1,0 +1,66 @@
+"""fg_preproc step 3 (Joaquin 2026-12-14, "compare how they fine tune on a few representative cases, F_g vs F_R and
+daniel's catalog vs our catalog with quantum numbers"; D944: two separate comparisons): the fine-tune recipes and the
+12 search configs (4 parents x 3 cases), from ft_edge's step-7 fine-tune search (sweep_config_ftedge_s7_ft_bbx_zz.yaml)
+with only the parent, the case recipe, the name and the time limit changed.
+
+    python analysis/fg_preproc/ft_configs.py      writes recipes/fgft/<case>.yaml and sweep/sweep_config_fgft_<parent>_<case>.yaml
+"""
+import os
+
+import yaml
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+TEMPLATE = os.path.join(ROOT, "sweep", "sweep_config_ftedge_s7_ft_bbx_zz.yaml")
+# case: the held-out probe file it is copied from (one entry each, the file's sampling block kept)
+CASES = {"v4_epem_hvmvmxz": "recipes/catalog_case_probes/H2_nob.yaml",
+         "v4_uux_addxgz": "recipes/catalog_case_probes/H2p5_nob.yaml",
+         "v4_gg_zh_loop": "recipes/catalog_case_probes/H5_nob.yaml",
+         # comparison (ii)'s floor: trained by both catalogues, their diagram files' Born coupling orders differ
+         # (one of the 37 of par:catcase_cause, analysis/catalog_case/data/dtd_cause.json)
+         "v4_uux_ddxz": "recipes/catalog_v4_train.yaml"}
+FLOOR = {"v4_uux_ddxz"}
+# parent: (comparison, run dir, time limit): 8500 steps at the parents' measured full-batch step time (pair 0.136 s, FA-jeanzay-92bd0413;
+# large 0.528 s, catcase_v4_qn_large_s42 out_0.log) with room
+PARENTS = {"Fg": ("i", "runs/fgpre_v4_targetFg_T16770_s42/sigma_stage", "00:40:00"),
+           "R": ("i", "runs/fgpre_v4_targetR_T16770_s42/sigma_stage", "00:40:00"),
+           "danqn": ("ii", "runs/catcase_dan_qn_large_s42/sigma_stage", "02:00:00"),
+           "v4qn": ("ii", "runs/catcase_v4_qn_large_s42/sigma_stage", "02:00:00")}
+
+
+def recipe(case):
+    src = yaml.safe_load(open(os.path.join(ROOT, CASES[case])))
+    e = next(p for p in src["processes"] if p["name"] == case)
+    out = os.path.join("recipes", "fgft", case + ".yaml")
+    os.makedirs(os.path.join(ROOT, "recipes", "fgft"), exist_ok=True)
+    doc = {"sampling": src["sampling"], "processes": [e]} if "sampling" in src else {"processes": [e]}
+    open(os.path.join(ROOT, out), "w").write(f"# one entry of {CASES[case]}; written by analysis/fg_preproc/ft_configs.py\n"
+                                             + yaml.safe_dump(doc, sort_keys=False))
+    return out
+
+
+def config(parent, case, rec):
+    c = yaml.safe_load(open(TEMPLATE))
+    _, run, t = PARENTS[parent]
+    c["sweep_name"] = f"fgft_{parent}_{case}"
+    c["base_config"] = "${PROJECT_DIR}/" + run
+    c["cluster"]["time"] = t
+    f = c["fixed_params"]
+    f["data.processes_file"] = "${PROJECT_DIR}/" + rec
+    # the sigma stage's best checkpoint (D276: promote_final_model put it in models/; as every fine-tune config)
+    f["fine_tune.pretrained_path"] = "${PROJECT_DIR}/" + run + "/models/model_run0_best.pt"
+    out = os.path.join(ROOT, "sweep", f"sweep_config_fgft_{parent}_{case}.yaml")
+    yaml.safe_dump(c, open(out, "w"), sort_keys=False)
+    return out
+
+
+def main():
+    for case in CASES:
+        rec = recipe(case)
+        for p in PARENTS:
+            if case in FLOOR and PARENTS[p][0] != "ii":
+                continue
+            print(config(p, case, rec))
+
+
+if __name__ == "__main__":
+    main()

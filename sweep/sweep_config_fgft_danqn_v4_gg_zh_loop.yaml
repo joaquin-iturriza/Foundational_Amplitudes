@@ -1,0 +1,58 @@
+cluster:
+  scheduler: slurm
+  auto_submit: false
+  request_gpus: 1
+  mem: 32G
+  cpus_per_task: 4
+  time: 02:00:00
+paths: null
+sweep_name: fgft_danqn_v4_gg_zh_loop
+base_config: ${PROJECT_DIR}/runs/catcase_dan_qn_large_s42/sigma_stage
+n_trials: 8
+dyhpo:
+  surrogate: gp
+  n_candidates: 2000
+  objective_scale: auto
+  seed: 1972870301
+  n_startup: 3
+  total_budget: 10000
+  waves:
+  - 3
+  - 3
+  - 2
+fidelity_schedule:
+  t_steps:
+  - 8500
+fixed_params:
+  data.source: recipes
+  data.processes_file: ${PROJECT_DIR}/recipes/fgft/v4_gg_zh_loop.yaml
+  data.train_subsample: 3162
+  data.eval_subsample: 'null'
+  data.phase_space_on_pool: 'true'
+  data.memmap: 'false'
+  training.heterosc_select: mu_mse
+  evaluation.train_subsample: 2000
+  seed: 42
+  plot: 'true'
+  warm_start_idx: 'null'
+  training.lr: 0.007817
+  fine_tune.pretrained_path: ${PROJECT_DIR}/runs/catcase_dan_qn_large_s42/sigma_stage/models/model_run0_best.pt
+  fine_tune.target_stats: parent_shared
+  fine_tune.offshell_stats: parent
+  training.muon_weight_decay: 0.01
+  training.cosanneal_eta_min: 1e-08
+  training.regularization_lambda: 1e-08
+  training.cosanneal_warmup_frac: 0.1
+  ema: 'false'
+  fine_tune.layer_decay: 0.9
+range_extension:
+  enabled: false
+search_space:
+- name: training.batchsize
+  type: int_log
+  low: 128
+  high: 3162
+- name: fine_tune.lr_scale
+  type: float_log
+  low: 0.0666
+  high: 3.0
