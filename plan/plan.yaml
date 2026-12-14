@@ -95942,6 +95942,10 @@ entries:
       don't run a few tests varying the lr, look at the results, say nothing and call it a day.
     said_at: 2026-11-28T19:09
     at: '2026-12-13T17:22:31+00:00'
+  - text: investigate the training trajectory, what the weights do across the training, really really look into anything and
+      everything you can think of that can explain what's happening
+    said_at: 2026-11-28T19:09
+    at: '2026-12-14T15:36:36+00:00'
   setup:
     lines:
     - text: 'Step-3 searches: sweep/sweep_config_ftedge_s3_{ft,scr}_{bbx_zz,ee_ttbar_nlo}.yaml (+ _002 edge wave for the t
