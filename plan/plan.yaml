@@ -18351,6 +18351,9 @@ entries:
       transcript 71602535 (whole file) mentions owed_triage or the set-aside items; the list is written, 28 items (17 superseded,
       6 already sent, 5 not resumed under D788) with reasons, in scratchpad set_aside_list.txt from owed_triage.tsv; 6 UNDECIDED
       target_v4 rows are held for a redraw, not set aside. Both are the main session''s to send.'
+    deferred:
+      why: internal hook bookkeeping re-check (steps 38/39); nothing for Joaquin
+      at: '2026-12-14T00:26:40+00:00'
   handoff:
     state: 'tests/test_setup_scenarios.py 480/480 at a0968bbd9 (`.venv-cpu/bin/python tests/test_setup_scenarios.py`), repo-reviewer
       a64aac10651ba691a PASS at 9108b03a7. tests/test_hooks_real.py was 138/153 at a0968bbd9; at 7cde0e6c3 the stop_conditions
