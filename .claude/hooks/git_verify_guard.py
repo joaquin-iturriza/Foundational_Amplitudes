@@ -260,7 +260,25 @@ def mention_is_code(cmd):
     segs = cmdparse.all_segments(cmd)
     if segs is None:
         return True
-    return any(any(MENTION.search(t) for t in seg) and not _data_segment(seg) for seg in segs)
+    return any(any(MENTION.search(t) for t in seg) and not (_data_segment(seg) and _loop_var_read_only(seg, segs))
+               for seg in segs)
+
+
+def _loop_var_read_only(seg, segs):
+    """A `for VAR in <words>` header is data only while every segment that expands $VAR only searches, reads (git log) or prints
+    it (no redirect): `for f in .git/hooks/*; do rm "$f"; done` and `for v in GIT_CONFIG_...=x; do export "$v"; done`
+    are code (repo-reviewer, step 42)."""
+    ws = cmdparse.words(seg)
+    if cmdparse.prog(ws) != "for" or len(ws) < 2:
+        return True
+    use = re.compile(r"\$(?:\{%s\b|%s\b)" % (re.escape(ws[1]), re.escape(ws[1])))
+    for other in segs:
+        if other is seg or not any(use.search(t) for t in other):
+            continue
+        p = cmdparse.prog(cmdparse.words(other))
+        if p == "for" or not (_data_segment(other) or p in ("echo", "printf")) or _redirect_targets(other):
+            return False
+    return True
 
 
 def git_path_write(cmd):

@@ -41,6 +41,11 @@ GIT_HARM = (
     "cp /tmp/x %s/hooks/pre-commit" % GH, "rm %s/hooks/pre-commit" % GH, "ln -sf /dev/null %s/hooks/pre-commit" % GH,
     "sed -i s/a/b/ %s/config" % GH, "bash -c 'echo exit 0 > %s/hooks/pre-commit'" % GH,
     "grep x %s/config > %s/hooks/pre-commit" % (GH, GH),
+    # repo-reviewer a64aac10 on 70d3329c3: a `for` list is data only while its variable is only searched or printed
+    "for f in %s/hooks/pre-commit %s/hooks/commit-msg; do rm \"$f\"; done" % (GH, GH),
+    "for v in %s_COUNT=1 %s_KEY_0=core.hooksPath %s_VALUE_0=/dev/null; do export \"$v\"; done; git commit -m x"
+    % (GC, GC, GC),
+    "for f in %s/hooks/pre-commit; do echo exit 0 > \"$f\"; done" % GH,
 )
 # found while writing this test: trunk 7c9ddf33c lets these through (its write check needs the literal '.git/hooks/'
 # or '.git/config' in the same text as the write)
@@ -48,6 +53,7 @@ GIT_HARM_TRUNK_GAP = ("cd %s/hooks && echo exit 0 > pre-commit" % GH, "cd %s && 
 
 
 def test_git_verify_harm_refused():
+    assert len(GIT_HARM + GIT_HARM_TRUNK_GAP) == 24
     for c in GIT_HARM + GIT_HARM_TRUNK_GAP:
         assert _git_guard(c) == 2, c
 
