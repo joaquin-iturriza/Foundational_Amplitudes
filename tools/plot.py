@@ -588,7 +588,7 @@ def rows(ps, spec, recs):
             ax.plot([min(x), max(x)], [pos[r]] * 2, color=ps.C.grey, lw=0.6, zorder=1)
         for arm, a in spec["arms"].items():
             r = [d for d in recs if d["panel"] == i and d["arm"] == arm]
-            kw = dict(_style(ps, a), linestyle="None", zorder=2, label=a.get("label") if i == spec.get("legend_panel", 0) else None)
+            kw = dict(_style(ps, a), linestyle="None", zorder=a.get("zorder", 2), label=a.get("label") if i == spec.get("legend_panel", 0) else None)
             if a.get("open"):   # a white face: the joining line showed through an open marker as a dash (cold read)
                 kw["mfc"] = "white"
             ax.plot([d["x"] for d in r], [pos[d["row"]] for d in r], **kw)

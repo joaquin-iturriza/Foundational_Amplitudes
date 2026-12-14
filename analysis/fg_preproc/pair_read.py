@@ -298,7 +298,7 @@ def named(a):
     S = json.load(open(os.path.join(DATA, f"pair_{a.tag}_summary.json")))["rows"]
     pd = {n: v["pdgs"] for n, v in json.load(open(os.path.join(DATA, "fg_levels.json")))["processes"].items()}
     lab = r"\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|"
-    arms = {"g": {"label": r"$\ln|\mathcal{M}|^2-\ln F_g$", "color": "C0", "marker": "o", "ms": 4},
+    arms = {"g": {"label": r"$\ln|\mathcal{M}|^2-\ln F_g$", "color": "C0", "marker": "o", "ms": 4, "zorder": 3},  # above the open squares: equal rows show both
             "R": {"label": r"$\ln|\mathcal{M}|^2-\ln F_R$", "color": "C1", "marker": "s", "ms": 4, "open": True}}
 
     def dan(x):
