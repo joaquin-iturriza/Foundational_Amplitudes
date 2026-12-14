@@ -92906,8 +92906,8 @@ entries:
   step_waits:
     '2': 'FA-ccin2p3-7295590f FA-ccin2p3-b1bbb159 FA-ccin2p3-83b14ed5 FA-ccin2p3-70817771: arm (ii)''s quantum-number vectors
       are the encoding the ablation keeps'
-    '1': 'FA-ccin2p3-7295590f FA-ccin2p3-b1bbb159 FA-ccin2p3-83b14ed5 FA-ccin2p3-70817771 (the four ablation pretrainings;
-      on their end: submit their catcase_read reads, then ablation_read.py read)'
+    '1': FA-ccin2p3-5dc34b8c FA-ccin2p3-6cdc99e5 FA-ccin2p3-c04814b5 FA-ccin2p3-991a3ef8 (zero-shot reads of the four ablation
+      pretrainings; then ablation_read.py read)
   handoff:
     state: 'CPU audit done and committed (analysis/qn_embedding/encoding_audit.py @be095ac4c; out/encoding_audit.json, encoding_table.tsv,
       qn_entry_audit.png). Ablation design PASSED 2026-11-28T20:04 (third review). Ablation flags data.drop_properties / data.species_onehot
@@ -92947,7 +92947,7 @@ entries:
     start: '2026-12-14T13:53:58+00:00'
     at: '2026-12-14T13:53:58+00:00'
   step_waits_at:
-    '1': '2026-12-13T17:42:20+00:00'
+    '1': '2026-12-14T13:57:24+00:00'
     '2': '2026-12-13T17:18:25+00:00'
   setup:
     lines:
