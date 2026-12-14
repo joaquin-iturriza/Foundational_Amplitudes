@@ -12,7 +12,7 @@ families (data/storyline4b.json 'families', 19 + 19), so its resolution is count
 D = 10, 100, 1000 with the drawn cells' 8-trial DyHPO (waves 3, 3, 2; D245: 1/3 start-up, two sequential batches
 after, regardless of size), their recipes written from each probe's held-out entry.
 
-    python sweep/gen_s4b_ft.py [--targets ...] [--arms ...] [--ks 2 4 6] [--rate 0.15] [--extra] [--hold-species-tth]
+    python sweep/gen_s4b_ft.py [--targets ...] [--arms ...] [--ks 2 4 6] [--rate 0.15] [--extra]
 """
 import argparse, os, sys
 
@@ -94,19 +94,13 @@ def main():
     ap.add_argument("--rate", type=float, default=0.15, help="s/step for the time estimate")
     ap.add_argument("--runs", default="${PROJECT_DIR}/runs", help="where the parents' run dirs are")
     ap.add_argument("--extra", action="store_true", help="step 10: also part (a)'s cells on every other probe of the families")
-    ap.add_argument("--hold-species-tth", action="store_true",
-                    help="leave out the species arms' t t~ H cells (they wait on qn_embedding's retrain question)")
     a = ap.parse_args()
     hz = G.horizons()[LADDER]
-    fam = dict.fromkeys(TARGETS[:2], "tth") | dict.fromkeys(TARGETS[2:], "multih") | extra_targets()
     cells = [(t, k, arm) for t in a.targets for k in a.ks for arm in a.arms]
     if a.extra:   # part (a) only: the six fine-tune arms, same D grid and trials as the drawn cells
         cells += [(t, k, arm) for t in extra_targets() for k in a.ks for arm in PARENTS]
-    total, n, held = 0.0, 0, []
+    total, n = 0.0, 0
     for t, k, arm in cells:
-        if a.hold_species_tth and fam[t] == "tth" and arm in ("species", "species_mass"):
-            held.append((t, k, arm))
-            continue
         target_recipe(t)
         assert os.path.exists(os.path.join(ROOT, "recipes", f"catalog_v4_datasaving_{t}.yaml")), t
         T = hz[k]
@@ -117,7 +111,7 @@ def main():
         total += h
         n += 1
         print(f"{os.path.relpath(p, ROOT)}  {h:.2f} GPU-h")
-    print(f"{n} sweeps, {total:.1f} GPU-h estimated; {len(held)} cells held (species arms on t t~ H)")
+    print(f"{n} sweeps, {total:.1f} GPU-h estimated")
 
 
 if __name__ == "__main__":
