@@ -105900,6 +105900,16 @@ entries:
     sources: 2 SE bar <- the measured noise of the paired read itself, the bar of every loop_r matched read (steps 15-23);
       parent offset 0.027 <- measured ftLoff42 vs ftLoff43 paired x (transfer_read_uuddg.npz); one parent <- D922; scope <-
       D828; target <- D946; HPs <- D820; 100 GPU-h cap <- D824, D825; cost reported <- D926; TF32 off <- D829
+    passed_at: '2026-12-14T18:42:15+00:00'
+    reviewer: 'Rev 2 re-checked after the rev 1 FIX. Prior now names kit_benchmark steps 29, 31 and 33 (the V/B - U fine-tune
+      from an R parent through target_switch=vbsu, FA-ccin2p3-e68265bd, level with scratch: core 1.14x, threshold 0.87, Sudakov
+      1.30) and that entry''s review, and keeps the V/B - U parent per D828, so part (c) measures a pretraining done on V/B
+      - U. The outcome gives what each branch of (a), (b) and (c) changes. Check 2: kterms_ddg.json @4e98738c9, spread of
+      ln|T| 1.062 -> 0.347, noise proxy 0.0804 -> 0.0458; matched_step16 on u u~ -> d d~ bulk paired -0.31 SE 0.096. Check
+      3: parent offset recomputed from transfer_read_uuddg.npz as +0.0269 SE 0.0416 over 15 pairs; 3+3 seeds as the siblings.
+      Control parent ltu_pre_vb_L22tf32off/trial_0095 = FA-jeanzay-3851f6e0 (HETEROSC, TF32 off), the ftLoff42vbfix parent.
+      matched.py STEPS[''9''] and m9_submit.sh committed. About 18 GPU-h; Jean Zay fswork 4.9 TB free. Terms searched: V/B
+      - U, V/B-U, vbsu, loop_subtract, target_switch, T_U (results.tex, plan, decisions).'
   step_why:
     9:
       feeds: 'D828: does the loop target help one-loop transfer'
