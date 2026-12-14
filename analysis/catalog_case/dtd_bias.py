@@ -247,6 +247,13 @@ def draw_cause(path):
                 rng = np.random.default_rng(0)
                 b = np.median(rng.choice(r, (2000, len(r))), axis=1) if len(r) else np.array([np.nan])
                 facts[f"{c}.{g}.r_{w}"] = [float(np.median(r)) if len(r) else None, *map(float, np.quantile(b, [0.025, 0.975])), len(r)]
+            tw = path.replace(".json", "_twindiag.json")   # the re-read with the twins' diagrams (step 4 a2), when brought home
+            if os.path.exists(tw):
+                T = json.load(open(tw))["processes"]
+                r = np.array([np.log10(T[k][c]["all"]["m"] / v[c]["twin"]["m"]) for k, v in P.items()
+                              if v["mismatch"] is mm and v[c].get("twin") and c in T.get(k, {})])
+                b = np.median(np.random.default_rng(0).choice(r, (2000, len(r))), axis=1)
+                facts[f"{c}.{g}.r_twindiag"] = [float(np.median(r)), *map(float, np.quantile(b, [0.025, 0.975])), len(r)]
             facts[f"{c}.{g}.f_in_median"] = float(np.median([v["f_in"] for v in G])) if G else None
             facts[f"{c}.{g}.n"] = len(G)
     for k, v in facts.items():
