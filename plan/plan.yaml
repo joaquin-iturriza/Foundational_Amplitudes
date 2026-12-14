@@ -93694,7 +93694,7 @@ entries:
       HPO objective stay on val_loss_no_reg'
   owner:
     agent: a43016684beb0376f
-    state: working
+    state: closed
     since: '2026-12-14T17:45:25+00:00'
     state_at: '2026-12-14T17:58:15.798000+00:00'
     context: 229370
@@ -96342,32 +96342,9 @@ entries:
       entry''s findings/dead end, site decisions D631 D649 D685 D711 D738 D746 D748 D907 D928: no run of the six arms at the
       step-7 picks.'
   handoff:
-    state: 'Step 7 READ both targets (finding 2026-12-14 step 7 read; data/search_read_s7.json @360cf3030; fig analysis/ft_edge/figs/ft_edge_s7_search_picks.png,
-      caption scratchpad cap_s7_search_picks.txt, check_caption OK): t t~ G=scr/ft 0.062 by val MSE (loss, every region),
-      0.379 by val median; b b~ ZZ 3.25 gain (val MSE), 1.32 within. Step 7''s edge rule: the scratch t t~ pick at 0.992 of
-      its lr window; cell_guard refused a separate _002 sweep, so ftedge_s7_scr_ee_ttbar_nlo''s lr window was extended to
-      [0.000522, 0.0743] (sweep/extend_sweep.py, config @b50b587d8) and the search continued to 11 trials (detach ftedge_s7g,
-      `ls -t ~/.local/share/ccorch/detached/*_ftedge_s7g.log`). When it ends: site copy Jean Zay trial dirs of runs/ftedge_s7_scr_ee_ttbar_nlo
-      to CC, `.venv-cpu/bin/python analysis/ft_edge/cells.py` in a detach (slow), commit cells.json, `site sync ccin2p3 FA`,
-      `FTEDGE_STEP=7 readout.py collect s7` twice (submit, then read), `FTEDGE_STEP=7 search_read.py --figs`; then design
-      step 11. Step 9: 15 runs on Jean Zay, FA-jeanzay-ef4af72b ... 6e82b796 (data/step6_runs.json arms SP+*, `python3 tools/plan.py
-      show ft_edge` step 3''s wait); at the read add pairs SP+X/SP and NatS/SP+all and the input-equality check to step2_read.py
-      (not written yet). Step 10: 6 runs on Jean Zay FA-jeanzay-d6dcdf7b e4fc48dc 2e000173 fd54279b 431058f6 3d55a3a6 (data/step10_runs.json),
-      design passed (analysis/ft_edge/step10_design.sh @2126c8a3c); step2_read.py:32-33 know FTEDGE_STEP 2 and 6 only. Step-6
-      figures re-captioned: scratchpad cap10_*.txt, `python3 tools/check_caption.py` OK on each. drive.py sidecar check @8689e5188.'
-    decisions: 'Joaquin''s: D631, D746, D737, D748, D762. Mine (re-justify): step 9''s parts from the N@S/SP config and data_stats
-      diff (previous owner''s); t t~ scratch arms allowed on Jean Zay @6742f556e; step 10 reruns seeds 42-44 all three (design-reviewer
-      agreed); reread reads a requeued trial''s finished _r<k> attempt @5dfde0059; the edge wave as an extension of the scratch
-      search to [0.000522, 0.0743] instead of a shifted window (cell_guard forbids a separate sweep; the superset keeps the
-      surrogate), under step 7''s passed edge rule.'
-    ruled_out: 'Lost edge as an MSE artefact: no (step 1). t t~: the path''s loss is not the standardization alone (step 8).
-      t t~ under the settings in force: the fine-tune search still loses (step 7, G 0.062). Ridge plateau as a clip: no.'
-    running: 'Jean Zay: step 9 15 runs, step 10 6 runs (submitted 18:03-18:08); detach ftedge_s7g (scratch t t~ search continued
-      3 trials)'
-    files: analysis/ft_edge/{search_read,reread,cells,step2_read,submit_step2,readout}.py, analysis/ft_edge/step10_design.sh,
-      analysis/ft_edge/data/{search_read_s7.json,step6_runs.json,step10_runs.json,cells.json}, sweep/sweep_config_ftedge_s{9_*_ee_ttbar_nlo,10_*_bbx_zz,7_scr_ee_ttbar_nlo}.yaml,
-      sweep/drive.py, sweep/sweep_manager.py
-    written: '2026-12-14T17:35:57+00:00'
+    state: probe
+    running: none
+    written: '2026-12-14T20:37:04+00:00'
   step_waits:
     '3': FA-jeanzay-ae5adf27 FA-jeanzay-78c6c90a FA-jeanzay-c1a1ce31 FA-jeanzay-4e523722 FA-jeanzay-6dfb57ac FA-jeanzay-9bf61be3
       FA-jeanzay-55d127f1 FA-jeanzay-9dc390c5 FA-jeanzay-61fa6c01 FA-jeanzay-cbdcd723 FA-jeanzay-13740d07 FA-jeanzay-529b15ea
