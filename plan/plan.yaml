@@ -95363,6 +95363,15 @@ entries:
       Zay STORE cc_moved/runs, md5-checked; tools/cc_move_select.py had no open-entry check (fixed @c59ffc88d, test tests/test_cc_move_select.py);
       the local reread_s3 file had then been overwritten by a read finding 0 of 33 (readout.collect now keeps an earlier read,
       @447bb3019). The 5 ftedge_s3_* families were copied back to CC (site copy, 0.3 GB).'
+  - at: '2026-12-14T13:15:51+00:00'
+    text: '2026-12-14 step 6 b b~ -> Z Z, provisional and not sent. Setup: D_train 3162; five arms x seeds 42-44 at the batch-searched
+      step-3 val-MSE picks; fine-tune arms under D746 parent_shared; read with step2_read.py FTEDGE_STEP=6 @472a87d02 into
+      data/step6_read.json. Test median |ln|, 3-seed gmeans (spread): S 7.54e-5 (1.67); F@S 7.09e-5 (1.96); N@S 9.27e-5 (1.85);
+      S@F 1.66e-3 (9.33); F 4.66e-3 (30.1; seeds 8.5e-4, 2.57e-2, 4.6e-3, none aborted). G=S/F 0.016, a loss beyond the band
+      2.38. Pairs: path N@S/S 1.23, within; weights F@S/N@S 0.77, within; F/F@S 65.7, beyond s=30.1, so the fine-tune search''s
+      chosen HPs (batch 197, lr_scale 1.96) lose the edge; S@F/S 22.1, beyond 9.33, so the same HPs hurt scratch too; F/S@F
+      2.8, within; F@S/S 0.94, within, so no gain (step 2 had 0.357 under own). k_x(F) = 3999. Trajectory rules (a)-(f) not
+      yet read. The arms figure''s labels ''the search''s own run'' must be renamed before it is sent.'
   step_waits_at:
     '2': '2026-12-14T13:10:34+00:00'
     '3': '2026-12-14T12:32:44+00:00'
