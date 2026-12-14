@@ -18339,6 +18339,15 @@ entries:
   - at: '2026-12-13T21:20:31+00:00'
     text: '2026-12-13 tests/test_hooks_real.py whole: 155/155 at 92ad757f7 (A3 scenarios_via_dispatch 2/2 via detach hooks_real_a3,
       E27395; other 20 groups 153/153); was 138/153 at a0968bbd9'
+  - at: '2026-12-14T00:19:40+00:00'
+    text: '2026-12-14 step 12 done: mechanical-worker first-call context (input + cache read + cache write of its first API
+      call, subagents/agent-<id>.jsonl) 18.9-19.1k on the three latest workers of 2026-12-13 (ad53279d6cb3ec5ec 18910, a7c37e0e0ffab1f22
+      19002, acae5a35cbb365793 19070); brief 3.0-3.6k chars (~0.8-0.9k tokens at an estimated 4 chars/token) -> fixed part
+      ~18.2k, against 29.8k at the 2026-11-04 probe adc076b4eb704d7c5; a 3-tool repo-reviewer measured the same way today
+      is 21.7k (a64aac10651ba691a), so the tools cut holds (both grew since 11-04 with the rule files). Corrections: python3
+      tools/agent_tasks.py --mechanical -> 30 of the first 30 tasks, 0 failed: D213''s watch has ended clean. Verdict keep
+      the tools line. Lowering the worker''s effort is allowed by the step now that the watch has ended; not done (no design
+      for it).'
   handoff:
     state: 'tests/test_setup_scenarios.py 480/480 at a0968bbd9 (`.venv-cpu/bin/python tests/test_setup_scenarios.py`), repo-reviewer
       a64aac10651ba691a PASS at 9108b03a7. tests/test_hooks_real.py was 138/153 at a0968bbd9; at 7cde0e6c3 the stop_conditions
