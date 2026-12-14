@@ -3,6 +3,7 @@ explain why?"): where the catalog_v4 F_g / F_R pair's F_g arm loses, and the tar
 
     python analysis/fg_preproc/fails.py offsets    figs/fails_offset, figs/fails_shape: per group, each probe's level
                                                    offset |med Delta| and spread med|Delta - med Delta|, both arms
+    python analysis/fg_preproc/fails.py summary    per group: m_g, m_R, log10(m_g/m_R), probes worse/better, offset-dominated
     python analysis/fg_preproc/fails.py spread     figs/fails_spread: per group, each process's (q84-q16)/2 of T_R and T_g
     python analysis/fg_preproc/fails.py diagrams   CPU job on CC (call again once it has ended): per process of the
                                                    training and held-out recipes, its F_g diagrams' coupling products
@@ -98,6 +99,23 @@ def offsets():
               "xscale": "symlog", "xlinthresh": 0.01, "xlim": [0, 30], "records": recs[k], "row_in": 0.45, "legend": "upper right"})
     for (gi, k, a), v in sorted(stats.items()):
         print(json.dumps({"group": GROUPS[gi], "n": len(v), "measure": k, "arm": a, "median": round(float(np.median(v)), 4)}))
+
+
+def summary():
+    """per group: median m_g and m_R (m = med|Delta|), median log10(m_g/m_R), probes beyond the seed band (0.21, the
+    summary's probe_th) worse and better, and of the worse ones how many have |med Delta| > med|Delta - med Delta| (F_g)"""
+    pair, S, L = load()
+    rows = [x for x in S["rows"] if x["lr"] is not None and (x["axis"] == "val" or x["axis"] in S["design_sets"])]
+    th = S["probe_th"]
+    for i, g in enumerate(GROUPS):
+        rr = [x for x in rows if group(x, L[x["name"]]["pdgs"]) == i]
+        lr = np.array([x["lr"] for x in rr])
+        w = [read(pair, x)["g"] for x in rr if x["lr"] > th]
+        print(json.dumps({"group": g, "n": len(rr), "med_m_g": round(float(np.median([x["m_g"] for x in rr])), 3),
+                          "med_m_R": round(float(np.median([x["m_R"] for x in rr])), 3),
+                          "med_log10_ratio": round(float(np.median(lr)), 3), "worse": int((lr > th).sum()),
+                          "better": int((lr < -th).sum()),
+                          "worse_offset_dominated": int(sum(abs(r["bias"]) > r["shape"] for r in w))}))
 
 
 def spread():
@@ -225,4 +243,4 @@ def selftest():
 
 
 if __name__ == "__main__":
-    {"offsets": offsets, "spread": spread, "diagrams": diagrams, "factors": factors, "selftest": selftest}[sys.argv[1]]()
+    {"offsets": offsets, "summary": summary, "spread": spread, "diagrams": diagrams, "factors": factors, "selftest": selftest}[sys.argv[1]]()
