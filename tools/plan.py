@@ -1565,8 +1565,10 @@ def blocked_steps(e):
     if not open_question(e):
         return set()
     keys = set(step_keys(e))
-    if "blocks_steps" in e:
-        return keys & {int(x) for x in e["blocks_steps"] or []}
+    # per ask: a later ask must not free the steps an earlier open ask holds (2026-12-14)
+    recs = [x["blocks_steps"] for x in e.get("asks") or [] if not x.get("answered_at") and "blocks_steps" in x]
+    if "blocks_steps" in e or recs:
+        return keys & {int(k) for r in recs + [e.get("blocks_steps")] for k in r or []}
     b = e.get("blocks") or ""
     nums = parse_step_numbers(b)
     if nums:
@@ -3855,10 +3857,22 @@ def cmd_answer(a):
             if tgt is not None:
                 tgt.setdefault("answered_at", after[0].isoformat())
                 tgt.setdefault("decision", did)
-            if a.ask_index is None:
-                for k in ("ask", "waiting_since", "checked_until", "searched", "ask_prior", "blocks", "blocks_steps", "holds_all"):
-                    e.pop(k, None)
+            if a.ask_index is None or (tgt is not None and tgt.get("ask") == e.get("ask")):
+                clear_ask(e)
     print("plan: %s recorded as %s; entry %s now %s" % (a.kind, did, e["id"], e["status"]))
+
+
+def clear_ask(e):
+    """Close the entry's current question; the latest ask still unanswered becomes the current one, so answering
+    one ask never frees the steps another open ask holds (2026-12-14)."""
+    for k in ("ask", "waiting_since", "checked_until", "searched", "ask_prior", "blocks", "blocks_steps", "holds_all"):
+        e.pop(k, None)
+    rec = next((x for x in reversed(e.get("asks") or []) if not x.get("answered_at")), None)
+    if rec and e.get("status") in ("running", "held"):
+        e.update(ask=rec["ask"], waiting_since=rec["at"], searched=rec.get("searched"), ask_prior=rec.get("prior"))
+        for k in ("blocks", "blocks_steps"):
+            if k in rec:
+                e[k] = rec[k]
 
 
 WITHDRAW_WHY_MIN = 20       # characters: how the decision settles the question
@@ -3918,8 +3932,7 @@ def cmd_withdraw(a):
             e["status"] = "running"
         if e.get("status") == "running" and not dropped and a.decision not in e.setdefault("decisions", []):
             e["decisions"].append(a.decision)     # approval_problem reads the entry's decisions
-        for k in ("ask", "waiting_since", "checked_until", "searched", "ask_prior", "blocks", "blocks_steps", "holds_all"):
-            e.pop(k, None)
+        clear_ask(e)
         for k, v in sets.items():
             e[k] = v
         if "next" in sets:                        # a new text: its old feeds and branches no longer describe it
@@ -4154,7 +4167,7 @@ def cmd_ask(a):
     else:
         print("plan: %s %s; question open from %s, waiting on it: %s" % (
             a.id, "stays held" if e["status"] == "held" else "keeps running", t, a.blocks or "not recorded"))
-        held = e.get("blocks_steps") or []
+        held = blocked_steps(e)
         for k in step_keys(e):
             print("  step %d %s: %s" % (k, "HELD" if k in held else "moves", (step_text(e, k) or "")[:160]))
 

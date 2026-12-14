@@ -16590,13 +16590,15 @@ entries:
     '38': '2026-12-15: re-check .claude/.sent_figs for the 10 held figures (main session sends them)'
     '39': '2026-12-15: the main session sends the set-aside list (scratchpad set_aside_list.txt); re-check the main transcript'
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
+    '41': detach restore13_tests (test_setup_scenarios + test_hooks_real on branch restore13 at 29223ba1e) and repo-reviewer
+      a64aac10651ba691a's verdict on merging restore13
   owner:
     agent: ab55ae5bb519969b4
     state: working
     since: '2026-12-14T10:17:47+00:00'
-    state_at: '2026-12-14T10:17:47+00:00'
-    context: 155953
-    context_at: '2026-12-14T10:24:22+00:00'
+    state_at: '2026-12-14T10:24:14.811000+00:00'
+    context: 191417
+    context_at: '2026-12-14T10:26:53+00:00'
   designs:
   - at: '2026-10-30T19:52:22+00:00'
     question: 'Can lxplus''s HTCondor GPU nodes run FA jobs: does the env activate, the GPU show, the xformers attention kernel
@@ -18379,6 +18381,17 @@ entries:
     deferred:
       why: part-done restore; the full per-check table goes to Joaquin when the remaining six items are done
       at: '2026-12-14T10:19:59+00:00'
+  - at: '2026-12-14T10:32:33+00:00'
+    text: '2026-12-14 restore (Joaquin 2026-12-14 ''you did whatever you wanted instead of what I asked''): every check weakened
+      on 2026-12-13/14 is back to its pre-13 code on branch restore13 at 29223ba1e (worktrees/wt-restore13; merge waits on
+      repo-reviewer a64aac10651ba691a): reverted 71e505c5c, 1dd11c333, fed13487a, 8dac80739, d6df68cda, b6828ad45, bee5ee9cb,
+      cd2f31483, 9108b03a7, e4a10839d, 67492b8d6, 92ad757f7, 7711a8652, 87a8fd95e, the judgment hunks of 8fa919db0, the design_guard
+      fail-open and STALLED owner-mode hunks of a0968bbd9, the context_guard line of 7cde0e6c3, and our restores 7d5b56c17,
+      71bfc0c88, 56b4436c8. Outside git (live now): ~/.local/bin/site ack owed-figure refusal, idle_pass with its supervise
+      call, sync dirty-checkout refusal, as in site.bak-20261213 (backups site.bak-20261214-ackowed, site.bak-20261214-presync).
+      67 tests pass on the quick touched files; test_setup_scenarios and test_hooks_real under detach restore13_tests. Liveness
+      kept: 2096ce2ff, 2c8b71ca6, 1aacddfb8, 51e2b44d1, b4df6977e, 10a662938, b0f5c4a0a, the hold-wait part of 8fa919db0,
+      CPU-job registration (site run --job --item, site_runends.ccj_end).'
   handoff:
     state: 'Step 41 (restore of the 2026-12-13 downgrades, Joaquin 2026-12-14) is partly done at 56b4436c8: sent_claims refuses
       again (.claude/hooks/plan_check.py NOTE_CONDS, tests/test_sent_claims.py 9 pass); data_delete remove/shutil refuse again
@@ -18454,6 +18467,7 @@ entries:
     '12': '2026-12-13T18:29:15+00:00'
     '30': '2026-12-13T18:29:22+00:00'
     '35': '2026-12-14T00:20:10+00:00'
+    '41': '2026-12-14T10:32:18+00:00'
   setup:
     lines:
     - text: The main session's Stop runs plan_check.py through dispatch.py (settings.json:38, under Stop); figures_handed_back
@@ -105027,6 +105041,7 @@ entries:
       -0.097, 7/1; external gluons 29: 0.275 vs 0.384, -0.145, 14/8. Extension: loop-induced trained 16 0.013 vs 0.021 -0.027
       3/3; held-out gg->ZH 2 9.45 vs 3.05 +0.507 0/2; Z'' 6 0.266 vs 0.333 -0.312 4/0; 2HDM 6 0.008 vs 0.012 -0.094 2/0. Cold
       reads of both: READABLE.'
+    sent: 2026-12-14T10:22
   ask: 'Permission classifier refusal: only you can add the md_allowlist line for the note to Suprio (step 3). Type: ! echo
     ''backups/suprio_requests/2026-12-09_fg_our_changes.tex   # Joaquin 2026-12-09: "can you write something explaining the
     modifications we did on our side?"'' >> ~/work/FA/.claude/md_allowlist.txt'
