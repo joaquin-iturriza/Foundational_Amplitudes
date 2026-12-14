@@ -43782,6 +43782,12 @@ entries:
     blocks: the protocol follow-up step
     blocks_steps:
     - 18
+    answered_at: '2026-12-14T22:02:23+00:00'
+    decision: D507
+    withdrawn_at: '2026-12-14T22:02:23+00:00'
+    withdrawn_why: 'Joaquin 2026-11-20T01:46: "To understand what we are doing, I''d like to continue with these tests, but
+      let''s be smarter about it. If you believe that the ~400 epochs regime is what''s making a difference, then in order
+      to make tests cheap, go with less data, say 1e4 points." (D507: the protocol follow-up at 1e4 training events)'
   - ask: 'Scope: two calls of yours, D241 (one-HP changes) and D492 (no more seeds now). (A, asked 2026-11-19 09:27, still
       open) The retrained ladder+star parent with the W added to its propagator list (a change you did not ask for) trains
       unstably at peak lr 3.8e-3 and ends 27x above the old finale on the 28-process geometric-mean val MSE (first parent
