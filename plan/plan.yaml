@@ -86877,10 +86877,7 @@ entries:
   - D835
   - D887
   - D927
-  next:
-    4: 'Why our catalog_v4 pretrainings read 37 of the 125 floor processes on Daniel''s own 13 TeV pools at m ~ 1 while his
-      read them at ~0.01 (dc_ddx_uux, dc_ddx_guux, dc_uc_guc, ...): their pools'' physics stamps against catalog_v4''s (cuts,
-      alpha_s rule, coupling kind, scale), per-probe m from data/interp_read.json @753aa7aeb (DTD); CPU only, design first'
+  next: null
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -91210,8 +91207,7 @@ entries:
       Band 0.054 (dan_on_v4_seed_spread.json). ~1 GPU-h, 4 eval jobs. Note to the owner: the reads need only the job-script
       edit, so they must not wait on the interp_read.py edit. Searched results.tex for convention floor / DANID / dan_identical
       / seen by both / identical to a (nothing), plan dead ends, and site decisions D629/D922/D924.'
-  step_waits:
-    '4': FA-ccin2p3-266e3fd2
+  step_waits: {}
   handoff:
     state: '2026-12-05 ~17:15 (owner afedac6cf12512c3f, closing near the context limit). Step 11 (D834): catalog_v4 seed-42
       part complete for both embeddings (reads FA-jeanzay-99dbad58 QN, FA-jeanzay-8bfd7298 pID, HD5 re-reads FA-jeanzay-ec2fb3fb
@@ -91734,12 +91730,6 @@ entries:
   - decision: D835
     clause: catalog_case
     done: 2d2d53535
-  step_why:
-    4:
-      feeds: 'D629: whether the Daniel''s-pools floor C0''_D (-0.17) measures conventions or a model gap'
-      if:
-      - 'a convention difference explains the 37: C0''_D is a convention floor; report it so'
-      - 'no convention difference: our model misses those processes on his phase space; reported as a gap of ours'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
