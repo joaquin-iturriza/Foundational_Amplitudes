@@ -15826,13 +15826,6 @@ entries:
       reason (scratchpad owed_triage.tsv), so he can pull any back
     40: 'Weekly: rerun the failure-history extraction on Joaquin''s messages (commit the scratchpad extract.py/build.py as
       a tool first) and send him the per-class failure counts per week against the earlier weeks'
-    42: 'Per D936 (''think about what to keep, what to change and why ... and then do it''; Joaquin 2026-12-14 rejected the
-      ask on the reverts): for each proposed change of the 2026-12-14 per-check write-up (entries 6 git_verify mentions, 8
-      reviewer lock 30 min, 11 site sync ships committed HEAD, 12 piped submit skips --check/--help, 13 repeat-ask overlap
-      both ways, 15 STALLED gate owner mode only, 16 context_guard reads its REFUSED marker, 17 idle_pass per entry), first
-      write the test replaying the check''s original harm from its origin and show it refused on current trunk 7c9ddf33c;
-      then make the change, show the same test still refused and the recorded misfires now passing; one commit per check;
-      then repo-reviewer a64aac10651ba691a'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16607,11 +16600,6 @@ entries:
       if:
       - 'a class falls: keep the change behind it'
       - 'a class holds or rises: trace it in the record and change the mechanism, no new rule'
-    42:
-      feeds: 'D936: which of the restored checks keep their pre-13 code and which take a misfire fix'
-      if:
-      - 'harm test refused before and after, misfires pass: commit the change'
-      - 'harm test passes after the change: drop the change, keep the check as restored'
   step_waits:
     '11': '2026-12-20: re-check steps 14, 28 and the others it waits on (close once they settle)'
     '14': 'Joaquin bringing back the deck cold-read agent (D261: ''we will do it later'')'
@@ -16622,7 +16610,6 @@ entries:
     '38': '2026-12-15: re-check .claude/.sent_figs for the 10 held figures (main session sends them)'
     '39': '2026-12-15: the main session sends the set-aside list (scratchpad set_aside_list.txt); re-check the main transcript'
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
-    '42': detach ar43_postmerge
   owner:
     agent: aa10f45a11e7bcace
     state: working
