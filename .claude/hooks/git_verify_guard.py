@@ -217,6 +217,8 @@ MENTION = re.compile(r"\bGIT_CONFIG\w*|\.git/(?:config|hooks)\b")
 # refusals of 2026-11-26..12-14 were a grep, a `for` list of strings or a text argument of plan.py / site ack)
 SEARCHERS = {"grep", "egrep", "fgrep", "rg", "cat", "head", "tail", "less", "wc", "diff", "ls", "stat", "file",
              "md5sum", "sha256sum", "cut", "sort", "uniq", "jq", "site", "for"}
+FLOW_WRITE = re.compile(r"\b(?:rm|mv|cp|ln|tee|dd|truncate|install|chmod|xargs|sh|bash|zsh|dash|eval|source|read)\b|"
+                        r"\bsed\b[^|;&\n]*\s-i|\|\s*\.(?:\s|$)")
 GIT_READS = {"log", "show", "grep", "diff", "blame"}
 RC_FILE = re.compile(r"(?:^|/)\.(?:bash_profile|bash_login|bashrc|profile|zshrc|zshenv|zprofile|envrc)$")
 GIT_PATH = re.compile(r"(?:^|/)\.git/(?:config$|hooks(?:/|$))")
@@ -257,6 +259,8 @@ def mention_is_code(cmd):
     injects too) outside a data segment; an unparsable command with one in its code counts as code."""
     if not MENTION.search(cmdparse.code_text(cmd)):
         return False
+    if FLOW_WRITE.search(cmdparse.code_text(cmd)):
+        return True                  # a data segment's output can flow into a writer or a shell (repo-reviewer, step 42)
     segs = cmdparse.all_segments(cmd)
     if segs is None:
         return True

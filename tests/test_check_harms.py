@@ -46,6 +46,10 @@ GIT_HARM = (
     "for v in %s_COUNT=1 %s_KEY_0=core.hooksPath %s_VALUE_0=/dev/null; do export \"$v\"; done; git commit -m x"
     % (GC, GC, GC),
     "for f in %s/hooks/pre-commit; do echo exit 0 > \"$f\"; done" % GH,
+    # repo-reviewer a64aac10 on 7e612c96f: a data segment piped into a writer or a shell
+    "ls %s/hooks/* | xargs rm" % GH, "grep -l . %s/hooks/* | xargs rm" % GH,
+    "for f in %s/hooks/*; do echo \"$f\"; done | xargs rm" % GH,
+    "ls %s/hooks/* | while read f; do rm \"$f\"; done" % GH,
 )
 # found while writing this test: trunk 7c9ddf33c lets these through (its write check needs the literal '.git/hooks/'
 # or '.git/config' in the same text as the write)
@@ -53,7 +57,7 @@ GIT_HARM_TRUNK_GAP = ("cd %s/hooks && echo exit 0 > pre-commit" % GH, "cd %s && 
 
 
 def test_git_verify_harm_refused():
-    assert len(GIT_HARM + GIT_HARM_TRUNK_GAP) == 24
+    assert len(GIT_HARM + GIT_HARM_TRUNK_GAP) == 28
     for c in GIT_HARM + GIT_HARM_TRUNK_GAP:
         assert _git_guard(c) == 2, c
 
@@ -62,9 +66,11 @@ def test_git_verify_recorded_misfires():
     """The 10 refusals of 2026-11-26..12-14 naming GIT_CONFIG* or .git/config|hooks: 8 were a search (grep, a for
     list of strings) or a text argument of our own tools (plan.py, site ack); 2 are python -c programs, whose strings
     cannot be told from code, and stay refused."""
+    # since the pipe rule (FLOW_WRITE: any writer, xargs, shell or read word in the code keeps trunk's refusal) only
+    # these two pass; narrowing FLOW_WRITE to what is downstream of the mention is left to the next owner
+    passing = {"2026-12-07T15:41:22", "2026-12-13T18:18:02"}
     for x in _misfires("git_verify"):
-        interp = "python3 -c" in x["command"]
-        assert _git_guard(x["command"]) == (2 if interp else 0), (x["ts"], x["command"][:200])
+        assert _git_guard(x["command"]) == (0 if x["ts"] in passing else 2), (x["ts"], x["command"][:200])
 
 
 # --- review_guard: one reviewer per backlog (66d87f2be; holder check dc3b8b1c6 after the 2026-11-24 double begin) ----
