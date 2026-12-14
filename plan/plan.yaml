@@ -93358,7 +93358,7 @@ entries:
       HPO objective stay on val_loss_no_reg'
   owner:
     agent: af8c16e2200507770
-    state: working
+    state: closed
     since: '2026-12-14T15:37:25+00:00'
     state_at: '2026-12-14T16:02:26.840000+00:00'
     context: 287918
@@ -95865,30 +95865,17 @@ entries:
       Check 3: 3 seeds, measured spreads SP 2.01, N@S 2.05 against the 2.84 split. Check 5 searched docs/results.tex and site
       decisions for skip_loop, loop lines, input_stats_from, offshell_stats, mass_stats, tokenizer, input stat: nothing prior.'
   handoff:
-    state: 'Step 8 READ (finding 2026-12-14 step 8; step2_read.py FTEDGE_STEP=6 @37cf1f253, data/step6_read.json @2fc1bbb7c):
-      t t~ one loop SP/S 4.82 beyond s 2.36 (regions 4.39-4.90), N@S/SP 2.84 beyond 2.05 (2.68-3.36), product 13.7 = N@S/S;
-      final weights S 1.74e-5, SP 1.10e-4, N@S 2.97e-4; b b~ ZZ SP/S 0.80, N@S/SP 1.54, within everywhere. SP runs FA-ccin2p3-f4f63845
-      ac0fc830 f97bb5a9 (bbzz), 0d60e85c 12a87f3c 3c04cf74 (tt), none blew up, prepd_std = parent''s 5.474/5.480 (data/step6_traj.json).
-      Next: step 9 (plan next 3, the rest of the path one change each against SP: tokenizer, input stats, head map, shrink-perturb
-      init) has NO design yet (`python3 tools/plan.py show ft_edge`): write analysis/ft_edge/step9_design.sh, plan design,
-      launch design-reviewer. Step 7 b b~ ZZ: both searches done, 8 trials each, 0 failed, ready to read (`tail -4 ~/.local/share/ccorch/detached/20261214-145453_ftedge_s7.log`;
-      read ft pick vs scr pick in test median |ln| per region as search_read.py did for s3). Step 7 t t~: 14 Jean Zay trials
-      failed at start, parent dir missing there (FA-jeanzay-d1ad706a log; E27619/E27620 acked); parent copied by site copy
-      (152M); requeued under detach ftedge_s7b with --retry-failed ''FA-jeanzay.*code 1'' (`cat ~/.local/share/ccorch/detached/20261214-161938_ftedge_s7b.log`);
-      their guided trials keep the HPs suggested while the start-up trials held penalties (a deviation to report). Figures:
-      the four step-6 figures (figs/ft_edge_s6_arms_{bbx_zz,ee_ttbar_nlo}, ft_edge_s6_traj_{bbx_zz,ee_ttbar_nlo}) now carry
-      the SP arm, drawn @37cf1f253, and are at cold read with the main session; captions in the session-71602535 scratchpad
-      cap8_*.txt, check_caption OK. Fixes this turn: target_stats_from refusal now reached on a fine-tune (8236eb98c, tests/test_scratch_target_stats.py,
-      for repo-reviewer a698897094d58182f); figure fixes 77be6deb1, 26eea4d85.'
-    decisions: 'Joaquin''s: D631, D746 (fine-tunes never under own), D737, D748, D762. Mine (re-justify): step 9''s list of
-      path parts, from the step-8 design''s outcome branch; legends split over panels so each names what its panel draws (cold
-      read 2026-12-14); t t~ step-7 trials retried at their original HPs (a setup crash, not a property of the HPs).'
-    ruled_out: 'Lost edge as an MSE artefact: no (step 1). On t t~ one loop the path''s loss is not the standardization alone:
-      SP/S 4.82 and N@S/SP 2.84 both beyond (step 8). On b b~ ZZ the parent''s standardization costs nothing (SP/S 0.80).'
-    running: 'detach ftedge_s7b: drive.py on ftedge_s7_{ft,scr}_ee_ttbar_nlo (14 requeued trials)'
-    files: analysis/ft_edge/{step2_read,readout,cells,submit_step2,trajectory,reread}.py, data/step6_runs.json, data/step6_read.json,
-      data/step6_traj.json, data/cells.json, step8_design.sh, sweep/sweep_config_ftedge_s7_*.yaml, sweep/sweep_config_ftedge_s8_scr_*.yaml
-    written: '2026-12-14T15:34:54+00:00'
+    state: 'Step 7a b b~ ZZ read: finding 2026-12-14 step 7a, data/search_read_s7.json @2416d06c1. Step 7 t t~ running: `tail
+      ~/.local/share/ccorch/detached/20261214-164158_ftedge_s7c.log`. Step 9 design passed; code on branch ftedge_s9_inputs
+      @7d1d064ea, not merged: `cat .claude/.review_state/repo-reviewer.holder`. Next commands: repo-reviewer on the branch,
+      merge, `site pick FA --jobs 15`, `python analysis/ft_edge/submit_step2.py --site ccin2p3 --picks s3 --only ''SP\+''`.
+      Step-6 figures @400923331.'
+    decisions: 'Joaquin''s: D631, D746. Mine: step 9 parts from the code diff (base_experiment.py:1658 head map only under
+      own).'
+    ruled_out: step 1, step 8
+    running: detach ftedge_s7c; detach ftedge_reviewlock
+    files: analysis/ft_edge/search_read.py, worktrees/ftedge_s9_inputs
+    written: '2026-12-14T16:10:11+00:00'
   step_waits:
     '3': detach ftedge_reviewlock
     '4': FA-ccin2p3-565ba33c
