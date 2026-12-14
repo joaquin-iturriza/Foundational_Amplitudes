@@ -298,7 +298,7 @@ $m_g=6.85$ and $12.1$ against $m_R=1.91$ and $4.19$ on its two pool sets (Fig.~\
 
 \paragraph{Adapting $F_g$ to catalog\_v4.} To train on $T_g$ over the whole catalogue, $F_g$ must exist for processes
 without a tree diagram and for models beyond the Standard Model, and it must use the masses and widths each process was
-generated with. $F_g$ keeps the units, colour and identical-particle factors of $F_R$, collected in $U$, and replaces
+generated with. $F_g$ keeps the units, colour and identical-particle factors of $F_R$, collected in $U$, and, without external gluons, replaces
 its coupling powers and antenna by a sum over diagrams,
 \begin{align}
   F_g = U X , \qquad
@@ -309,32 +309,34 @@ where $d$ runs over the process's tree diagrams in unitary gauge, $g_v$ is the c
 mass dimension one, as in $HHH$, $HWW$ and $HZZ$, divided by $\sqrt{\hat s}$), and $q_e$, $m_e$ and $\Gamma_e$ are the
 momentum, mass and width of the internal line $e$, with $w_e=2$ for a boson and $1$ for a fermion. Every coupling
 follows one convention, half the sum over the fermion helicities, $|g_v|^2=(|c_L|^2+|c_R|^2)/2$. The sum is
-incoherent: no numerators and no interference between diagrams. With external gluons, $X$ is the antenna of $F_R$
+incoherent: no numerators and no interference between diagrams. With external gluons, $X$ is instead the antenna of $F_R$
 times the mean over diagrams of the same product, restricted to the lines the antenna does not describe. We change
 four things.
 First, the $16$ loop-induced training processes and the held-out $gg\to ZH$ have no tree diagram. For them $d$ runs
 over the one-loop diagrams in unitary gauge, without the diagrams holding a Goldstone or ghost line, which belong to
-the Feynman-gauge set of the one-loop generator. Each loop acts as one effective vertex: the product of $|g_v|^2$ runs
+MadLoop's Feynman-gauge diagram set. Each loop acts as one effective vertex: the product of $|g_v|^2$ runs
 over every vertex of the diagram, the loop's included, times $(16\pi^2)^{-2}$, the loop factor of $|\mathcal M|^2$.
 Only lines off the loop carry the propagator factor, since a loop momentum is integrated and fixes no $q_e^2$. The
 choice between the sum and the antenna times the mean follows the external gluons, as for trees.
 Second, the $6$ $Z'$ and $6$ two-Higgs-doublet training processes have vertices outside the Standard Model table.
 Their couplings, masses and widths are evaluated from the UFO models they were generated with, at each process's
 parameter card, under the same helicity convention. Applied to the Standard Model's UFO, the same rule reproduces the
-built-in couplings, except for off-diagonal CKM vertices and the normalisation of $WWZ\gamma$, neither of which occurs
-in these twelve processes.
+built-in couplings on the vertices both hold, up to off-diagonal CKM vertices and the normalisation of $WWZ\gamma$.
 Third, the original factor uses one parameter card for every process, with $m_t=173$\,GeV and $m_b=4.7$\,GeV. Each
-process now reads its own generator card: for catalog\_v4, $m_t=y_t=172.5$\,GeV and $\Gamma_t=1.4915$\,GeV, a massless
-$b$ without a Yukawa coupling, so that a diagram through the $b$ Yukawa vertex vanishes and is dropped, and for the
-heavy-quark variants their own quark mass and leading-order width.
+process now reads its own generator card. For catalog\_v4 this is $m_t=172.5$\,GeV, in the pole mass and in the
+Yukawa coupling $m_t/v$, $\Gamma_t=1.4915$\,GeV, and a massless $b$ without a Yukawa coupling, so a diagram through the
+$b$ Yukawa vertex vanishes and is dropped. The heavy-quark variants take their own quark mass and leading-order width.
 Fourth, for the $92$ training processes with one-loop QCD corrections, $X$ sums their Born tree diagrams only, the
 diagram files' legs are put in the order of the event's particles, and a process on which $F_g$ is not defined stops
-the run instead of falling back to $F_R$.
-The first three changes move the median of $T_g$ over a process's events only where they act. Among the $1153$
-training processes, $F_g$ replaces $F_R$ on $28$ (median shift $4.119$, up to $12.378$); it moves $81$ of the $105$ with a top, all of them
+the run: no process keeps $F_R$ inside a $T_g$ training.
+The first three changes move the median of $T_g$ over a process's events only where they act. We count a process as
+moved when this median changes by more than $10^{-6}$, against $F_g$ with the fourth change alone and $F_R$ where that
+$F_g$ is not defined, and quote the median and largest $|\Delta\,\mathrm{med}\,T_g|$ over the moved processes. Among
+the $1153$ training processes, the $28$ on which $F_g$ was not defined all move (median $4.119$, up to $12.378$); it moves $81$ of the $105$ with a top, all of them
 heavy-quark variants (median $0.194$, up to $5.501$), and $213$ of the $360$ with a $b$ but no top (median $0.001$, up to
-$3.38$); the $660$ others are unchanged. Among the held-out processes, it moves $225$ of the $299$ with a top by at most
-$0.012$, and $63$ of the $184$ with a $b$ but no top (median $0.001$, up to $6.825$).
+$3.38$); the $660$ others are unchanged. Among the held-out processes, $gg\to ZH$ on its $2$ pool sets moves by a median of $9.928$, up to
+$10.175$; $225$ of the $299$ with a top move by at most $0.012$, $63$ of the $184$ with a $b$ but no top move (median
+$0.001$, up to $6.825$), and the $383$ others are unchanged.
 % src: python3 analysis/fg_preproc/fg_levels.py moved @d6f1dc91d
 % claim: train.kinds.loop_induced=16
 % claim: train.kinds.zp=6
@@ -354,6 +356,10 @@ $0.012$, and $63$ of the $184$ with a $b$ but no top (median $0.001$, up to $6.8
 % claim: train.b.med_abs_shift=0.001
 % claim: train.b.max_abs_shift=3.38
 % claim: train.neither.n=660
+% claim: held_out.new.n=2
+% claim: held_out.new.med_abs_shift=9.928
+% claim: held_out.new.max_abs_shift=10.175
+% claim: held_out.neither.n=383
 % claim: held_out.top.moved=225
 % claim: held_out.top.n=299
 % claim: held_out.top.max_abs_shift=0.012
@@ -368,7 +374,7 @@ $0.012$, and $63$ of the $184$ with a $b$ but no top (median $0.001$, up to $6.8
 % allow: 4.7 because the original card's b mass, a setting
 % allow: 172.5 because catalog_v4's top mass, a setting
 % allow: 1.4915 because catalog_v4's top width, a setting
-% allow: twelve
+% allow: 10^{-6} because the tolerance of a move, a setting
 
 \begin{figure}[t]
 \centering
