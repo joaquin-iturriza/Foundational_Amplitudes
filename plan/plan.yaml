@@ -106364,7 +106364,7 @@ entries:
       FA-jeanzay-21ccd1b4 FA-jeanzay-5321189d FA-jeanzay-9ef94d44 FA-jeanzay-c7377366 FA-jeanzay-091c812a FA-jeanzay-7a916265
       FA-jeanzay-1ab80a2f FA-jeanzay-c50139da FA-jeanzay-2dce95c8 FA-jeanzay-d47bf4c9 FA-jeanzay-b94a5956 FA-jeanzay-0f2bca83
       FA-jeanzay-dbbec4e4 FA-jeanzay-376b95a8 FA-jeanzay-b31c236c FA-jeanzay-541ef60c FA-jeanzay-0269e4ff FA-jeanzay-d8b07c19
-    '10': FA-ccin2p3-281f39bb FA-ccin2p3-ac7a68e0 FA-ccin2p3-32e51415 FA-ccin2p3-fcfc019b
+    '10': FA-ccin2p3-aafb1cb2
     '15': '2026-12-15T00:30 the repo-reviewer lock (held by aca4ac06335a3d133) is free: review branches loopr_mmap_vb2 (fb1f01115)
       and loopr_catread (a9e733147, passed), merge, rerun m10_parity.sh'
   step_waits_at:
@@ -106385,7 +106385,7 @@ entries:
     '16': '2026-12-07T18:26:54+00:00'
     '17': '2026-12-07T18:26:56+00:00'
     '9': '2026-12-14T20:39:28+00:00'
-    '10': '2026-12-14T21:37:38+00:00'
+    '10': '2026-12-14T21:39:22+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
