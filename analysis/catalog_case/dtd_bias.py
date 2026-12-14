@@ -41,8 +41,11 @@ def draw(path):
     pdraw({"kind": "diag", "out": f"{HERE}/figs/dtd_level_shape", "records": r, "diag_label": "$y=x$",
            "arms": {"dc": {"label": "Daniel's pools", "color": "vermillion", "marker": "o"},
                     "v4": {"label": "our pools", "color": "blue", "marker": "s", "open": True}},
-           "panels": [{"label": "our catalogue"}, {"label": "Daniel's catalogue"}], "xscale": "log", "yscale": "log",
-           "xlabel": X, "ylabel": r"$\mathrm{med}\,|\Delta-\mathrm{med}\,\Delta|$", "legend": "lower right"})
+           # the panel names the training catalogue; labels lower right and legend upper left: the upper-left label collided
+           # with the low-level points and opened the shared range to 1e-14 (cold read 2026-12-14: empty decades)
+           "panels": [{"label": r"trained on catalog$\_$v4", "loc": "lower right"},
+                      {"label": "trained on Daniel's catalogue", "loc": "lower right"}], "xscale": "log", "yscale": "log",
+           "xlabel": X, "ylabel": r"$\mathrm{med}\,|\Delta-\mathrm{med}\,\Delta|$", "legend": "upper left"})
 
 
 def main():
