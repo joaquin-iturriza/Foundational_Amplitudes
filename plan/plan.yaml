@@ -98523,7 +98523,7 @@ entries:
       write-up
     '8': 2026-12-15 the revised stage-B design with its four FIX points done (B3 per-probe candidate factor, sidecar wall
       times and MadEvent sizing, disk, B2/B3 mimicB readout with a dry run)
-    '9': FA-ccin2p3-81727a6b (step 2's read picks the fine-tune targets)
+    '9': 2026-12-15 its design, next after the 4b hand-back (targets v4_gg_httx, v4_ddx_httx and the multi-H picks of data/storyline4b.json)
   targets:
   - batch: smoke
     wall_h: 1.0
@@ -99614,7 +99614,7 @@ entries:
     '8': '2026-12-14T00:12:23+00:00'
     '3': '2026-12-09T12:21:15+00:00'
     '2': '2026-12-14T15:00:11+00:00'
-    '9': '2026-12-14T14:30:44+00:00'
+    '9': '2026-12-14T15:00:18+00:00'
   links:
   - decision: D716
     clause: 'extrap_explain: the 3 W-plus-b probes wait for the relabel'
