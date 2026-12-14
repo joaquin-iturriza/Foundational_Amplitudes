@@ -88052,6 +88052,11 @@ entries:
     blocks: step 9, the Jean Zay archive
     blocks_steps:
     - 9
+    answered_at: '2026-12-14T21:58:47+00:00'
+    decision: D750
+    withdrawn_at: '2026-12-14T21:58:47+00:00'
+    withdrawn_why: 'Joaquin 2026-12-03T12:11: "Yes free jeanzay, and what do you mean lxplus is not usable??" (D750: archive
+      the 401 finished run families to STORE with scripts/archive_runs.sh, removing them from WORK after the tar check)'
   - ask: 'Scope: run the 6 Daniel-catalogue trials on CC, either loading data in memory (128G jobs, about 20 h per run on
       V100, new price) or after freeing about 30 GB of CC disk with prune_site.sh; Jean Zay estimates about 100 h before a
       start and lxplus has no 64G slot'
