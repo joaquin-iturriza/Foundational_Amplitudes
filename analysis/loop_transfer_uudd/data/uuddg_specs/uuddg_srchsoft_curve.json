@@ -698,25 +698,25 @@
 "color": "orange",
 "marker": "s",
 "label": "from scratch",
-"dx": 0.8165823713585925
+"dx": 0.72443596007499
 },
 "ftLvbpropsrch": {
 "color": "purple",
 "marker": "P",
 "label": "$2\\to2$, A100",
-"dx": 0.8590135215053957
+"dx": 0.7852356346100717
 },
 "ftLoff42vbfix": {
 "color": "blue",
 "marker": "o",
 "label": "$2\\to2$, $s_p=42$",
-"dx": 0.9036494737223014
+"dx": 0.8511380382023764
 },
 "ftLoff43vbfix": {
 "color": "sky",
 "marker": "^",
 "label": "$2\\to2$, $s_p=43$",
-"dx": 0.9506047936562815
+"dx": 0.9225714271547631
 },
 "ftLddgvbfix": {
 "color": "green",
@@ -728,25 +728,25 @@
 "color": "vermillion",
 "marker": "X",
 "label": "$+\\,e^+e^-\\to d\\bar d g$, random 30k",
-"dx": 1.0519618738232228
+"dx": 1.0839269140212036
 },
 "ftLddghardvbfix": {
 "color": "#8C510A",
 "marker": "v",
 "label": "$+\\,e^+e^-\\to d\\bar d g$, $y\\geq0.05$, 30k",
-"dx": 1.1066237839776663
+"dx": 1.1748975549395295
 },
 "ftLddgsoftvbfix": {
 "color": "#882255",
 "marker": "*",
 "label": "$+\\,e^+e^-\\to d\\bar d g$, $y<0.05$, 10.5k",
-"dx": 1.1641260294104914
+"dx": 1.2735030810166617
 },
 "ftLddgrand10kvbfix": {
 "color": "#999933",
 "marker": "h",
 "label": "$+\\,e^+e^-\\to d\\bar d g$, random 10.5k",
-"dx": 1.2246161992650486
+"dx": 1.3803842646028848
 }
 },
 "process": "$u\\bar u\\to d\\bar d g$, one loop",
