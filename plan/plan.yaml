@@ -62415,6 +62415,12 @@ entries:
       or license for a new repo'
     blocks: the on-cluster proof of the kit with the toy job, and publishing it
     blocks_steps: []
+    answered_at: '2026-12-14T21:58:20+00:00'
+    decision: D547
+    withdrawn_at: '2026-12-14T21:58:20+00:00'
+    withdrawn_why: 'Joaquin 2026-11-24T19:53: "1. yes 2. https://github.com/joaquin-iturriza/orchestrator-kit 3. public 4.
+      Does it matter? 5. I don''t see why not" (D547: name, place, visibility and the toy repo answered; license then settled
+      by D548)'
   - ask: 'Scope: publishing the kit (a remote repo, its visibility and license) goes beyond the local build you approved,
       and the brief reserves it to you. The kit is built at ~/work/orchestrator-kit (one commit, yours, no remote). Four calls:
       (1) its name (orchestrator-kit?); (2) where it lives: your GitHub account, a lab or group organisation, or the lab GitLab;
