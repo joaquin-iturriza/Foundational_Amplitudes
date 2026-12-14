@@ -92592,9 +92592,9 @@ entries:
       - 'LEVEL on every group: removed from the canonical encoding'
   owner:
     agent: a8735d643ac62712a
-    state: working
+    state: stopped
     since: '2026-12-14T17:17:58+00:00'
-    state_at: '2026-12-14T17:18:22.074000+00:00'
+    state_at: '2026-12-14T17:39:01+00:00'
     context: 136357
     context_at: '2026-12-14T17:29:50+00:00'
   findings:
