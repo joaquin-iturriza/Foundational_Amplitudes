@@ -1,6 +1,6 @@
 """mimic_measure compute end to end on synthetic pools and reads (13ab78035 crashed in compute on the cluster
 before any probe: candidate entries unpacked with the wrong arity)"""
-import json, os, sys, types
+import contextlib, io, json, os, sys, types
 from unittest import mock
 
 import numpy as np
@@ -233,3 +233,20 @@ if __name__ == "__main__":
     for rw in (True, False):
         test_compute_runs(pathlib.Path(tempfile.mkdtemp()), rw)
     print("ok")
+
+
+def test_stageb_contain(tmp_path, monkeypatch):
+    """step 8 FIX (1): the list length at F that holds F = 1's closest and runner-up, from stage A's whole rankings"""
+    rec = {"F": {"1.0": {"rank": [3, 1, 0, 2], "rank_replicate": [1, 3, 2, 0]},
+                 "0.5": {"rank": [1, 0, 3, 2], "rank_replicate": [1, 3, 0, 2]},
+                 "0.125": {"rank": [0, 2, 1, 3], "rank_replicate": [2, 0, 3, 1]}}}
+    json.dump({"names": list("abcd"), "probes": {"p": rec}}, open(tmp_path / "mimic_scaling_0of1.json", "w"))
+    monkeypatch.setenv("SCRATCH", str(tmp_path))
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        exec(M.STAGEB_CONTAIN_SRC, {})
+    need = json.loads(buf.getvalue().split("MIMICCONTAIN ", 1)[1])
+    # F = 1/2: truth half 3 at rank 2, 1 at 0 -> 3; replicate 1 at 0, 3 at 1 -> 2. F = 1/8: 3 at 3 -> 4; 1 at 3 -> 4
+    assert need == {"p": {"0.5": [3, 2], "0.125": [4, 4]}}, need
+    c = M.contain_counts(need, Ks=(2, 3, 4))
+    assert c["0.5"]["held"] == {2: 0, 3: 1, 4: 1} and c["0.125"]["held"] == {2: 0, 3: 0, 4: 1}, c

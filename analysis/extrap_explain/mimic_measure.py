@@ -1293,6 +1293,42 @@ print("MIMICSTAGEB " + json.dumps(out))
 """
 
 
+# step 8 FIX (1): how long a candidate list read at fewer events must be to hold the closest and runner-up at more
+# events. Read on CC from stage A's whole rankings (scaling's rank, rank_replicate): per probe and F < 1, the worst
+# rank at F of F = 1's closest and runner-up (+1 = the list length that holds them), truth half and replicate half
+STAGEB_CONTAIN_SRC = r"""
+import glob, json, os
+out = {}
+for f in sorted(glob.glob(os.path.join(os.environ["SCRATCH"], "mimic_scaling_*of*.json"))):
+    d = json.load(open(f))
+    for p, v in d["probes"].items():
+        F1 = v["F"]["1.0"]
+        out[p] = {F: [max(list(r[h]).index(i) for i in F1[h][:2]) + 1 for h in ("rank", "rank_replicate")]
+                  for F, r in v["F"].items() if F != "1.0"}
+print("MIMICCONTAIN " + json.dumps(out))
+"""
+
+
+def contain_counts(need, Ks=(10, 20, 30, 50, 100, 200)):
+    """{F: {K: probes whose list of length K at F holds F = 1's closest and runner-up in both halves}} and per F the
+    quartiles and maximum of the length needed (the worse half)"""
+    out = {}
+    for F in sorted({F for v in need.values() for F in v}, key=float):
+        n = [max(v[F]) for v in need.values()]
+        out[F] = {"n_probes": len(n), "held": {K: int(sum(x <= K for x in n)) for K in Ks},
+                  "need_q50_q75_q90_max": [float(np.quantile(n, q)) for q in (0.5, 0.75, 0.9)] + [int(max(n))]}
+    return out
+
+
+def stageb_contain(a):
+    """data/mimic_stageb_contain.json (the CC read, a CPU job: call again once ended) and its counts"""
+    from analysis.common.readers import site_python
+    dst = os.path.join(HERE, "data", "mimic_stageb_contain.json")
+    if not os.path.exists(dst) or a.refetch:
+        json.dump(site_python(STAGEB_CONTAIN_SRC, [], "MIMICCONTAIN", job=True), open(dst, "w"))
+    print(json.dumps(contain_counts(json.load(open(dst)))))
+
+
 def stageb_need(per_probe, top10, fmax):
     """the probes whose spread falls below their gap within fmax times their events (N_need / N1 <= fmax) and the
     pools that needs: each such probe's pool and each of its truth's ten closest candidates' validation pools at that
@@ -1516,7 +1552,7 @@ def selftest():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=("compute", "fetch", "draw", "examples", "selftest", "scaling", "anatomy",
-                                         "scaling_read", "sets", "stageb", "stageb_recipe", "stageb_check"))
+                                         "scaling_read", "sets", "stageb", "stageb_recipe", "stageb_check", "stageb_contain"))
     ap.add_argument("--group", choices=list(GROUP_LABEL))
     ap.add_argument("--reads", action="append", default=[])
     ap.add_argument("--probes", nargs="*", default=None, help="only these probes of the group (a timing run)")
@@ -1534,4 +1570,4 @@ if __name__ == "__main__":
     ap.add_argument("--nbin", type=int, default=NBIN, help="equal-population bins per observable (step 7)")
     a = ap.parse_args()
     NBIN = a.nbin
-    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "sets": sets_read, "stageb": stageb, "stageb_recipe": stageb_recipe, "stageb_check": stageb_check, "selftest": lambda a: selftest()}[a.mode](a)
+    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "sets": sets_read, "stageb": stageb, "stageb_recipe": stageb_recipe, "stageb_check": stageb_check, "stageb_contain": stageb_contain, "selftest": lambda a: selftest()}[a.mode](a)
