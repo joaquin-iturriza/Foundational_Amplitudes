@@ -113,7 +113,7 @@ def latest(runs_file, dedup=True):
 
 def s2(runs_file="step2_runs.json", name="s2"):
     rec = {(c["target"], c["arm"]): c["recorded"] for c in dsave() if round(c["D"]) == 3162}
-    for r in latest(runs_file, dedup=name == "s6"):
+    for r in latest(runs_file, dedup=name in ("s6", "s10")):
         v = own_val(r["rid"])
         src = {"S": "scr", "F": "ft"}.get(r["arm"])
         # the design's reproduction check (b b~ -> Z Z seed 42 of S and F, reruns included; t t~'s are new cells):
@@ -127,6 +127,11 @@ def s6():
     """step 6 (design 2026-12-14, amended): the five arms at the batch-searched step-3 picks, data/step6_runs.json; no
     run repeats its source trial (train_draw seed, D746 parent_shared for the fine-tune arms), so no reproduction check"""
     yield from s2("step6_runs.json", "s6")
+
+
+def s10():
+    """step 10 (design 2026-12-14): the step-7 b b~ -> Z Z picks (S, F) at seeds 42-44, data/step10_runs.json"""
+    yield from s2("step10_runs.json", "s10")
 
 
 def s2r():
@@ -192,7 +197,7 @@ def s7():
 
 
 if __name__ == "__main__":
-    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7())
+    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10())
     json.dump(rows, open(os.path.join(HERE, "data", "cells.json"), "w"), indent=0)
     from collections import Counter
     print(len(rows), Counter((r["set"], r["site"]) for r in rows))

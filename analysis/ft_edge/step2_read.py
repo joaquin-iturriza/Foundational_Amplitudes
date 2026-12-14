@@ -27,11 +27,53 @@ PAIRS = (("NatS", "S", "the fine-tune path"), ("FatS", "NatS", "the parent's wei
          ("F", "FatS", "the fine-tune's HPs given the parent"), ("SatF", "S", "the fine-tune's HPs given scratch's init"),
          ("F", "SatF", "the init and path at F's HPs"), ("FatS", "S", "path and weights together at S's HPs"),
          # step 8: the path's target standardization alone, then the rest of the path
-         ("SP", "S", "the parent's target standardization alone"), ("NatS", "SP", "the rest of the fine-tune path"))
+         ("SP", "S", "the parent's target standardization alone"), ("NatS", "SP", "the rest of the fine-tune path"),
+         # step 9 (step9_design.sh control): one input part each against SP, then what is left of the path against all four
+         ("SP+tok", "SP", "the parent's tokenizer"), ("SP+mom", "SP", "the parent's momentum scale"),
+         ("SP+mass", "SP", "the parent's mass-column statistics"), ("SP+osh", "SP", "the fine-tune path's off-shellness statistics"),
+         ("SP+all", "SP", "the four input parts together"), ("NatS", "SP+all", "the head map and the init through the loaded parent"))
 import cells  # noqa: E402
-SET = "s6" if R.STEP == "6" else "s2"   # FTEDGE_STEP=6: step 6's read (same design rules, its own files)
-RUNS = cells.latest(f"step{R.STEP}_runs.json", dedup=SET == "s6")
+# FTEDGE_STEP=6: step 6's read (steps 8 and 9 included), =10: step 10's (same design rules, their own files)
+SET = {"6": "s6", "10": "s10"}.get(R.STEP, "s2")
+RUNS = cells.latest(f"step{R.STEP}_runs.json", dedup=SET != "s2")
+# the input keys step 9's SP+all must share with N@S trial_9723 before NatS/SP+all is read (step9_design.sh check)
+INPUT_KEYS = ("mom_div", "mom_mean", "mom_std", "dimless_mass_stats", "offshell_stats", "diagram_skip_loop_lines")
+NATS_REF = "runs/ftedge_s6_ft_ee_ttbar_nlo/trial_9723"
 g = lambda x: float(np.exp(np.mean(np.log(x))))
+
+
+def warm_frac(target):
+    """F's warmup fraction: its HP set's, else its sweep config's fixed value (step 10's runs carry batch and lr only)"""
+    import yaml
+    r = next(r for r in RUNS if r["target"] == target and r["arm"] == "F")
+    k = "training.cosanneal_warmup_frac"
+    return r["hp"][k] if k in r["hp"] else yaml.safe_load(open(os.path.join(ROOT, "sweep", f"sweep_config_{r['sweep']}.yaml")))["fixed_params"][k]
+
+
+def inputs_equal():
+    """step 9's read-time check: SP+all's data_stats.json equals N@S trial_9723's on every input key and their
+    particle_tokenizer.json are byte-equal (read on CC, where both run dirs are after the copy). {equal, diff, runs};
+    None when no SP+all run exists"""
+    sa = sorted((r for r in RUNS if r["arm"] == "SP+all"), key=lambda r: r["seed"])
+    if not sa:
+        return None
+    from analysis.common.readers import site_python
+    script = ("import hashlib, json, os, sys\nout = {}\nfor d in sys.argv[1:]:\n"
+              "    f, t = os.path.join(d, 'data_stats.json'), os.path.join(d, 'particle_tokenizer.json')\n"
+              "    out[d] = {'stats': json.load(open(f)) if os.path.exists(f) else None,\n"
+              "              'tok_md5': hashlib.md5(open(t, 'rb').read()).hexdigest() if os.path.exists(t) else None}\n"
+              "print('FTINPEQ ' + json.dumps(out))\n")
+    d = site_python(script, [sa[0]["run_dir"], NATS_REF], "FTINPEQ")
+    return compare_inputs(d[sa[0]["run_dir"]], d[NATS_REF]) | {"runs": [sa[0]["run_dir"], NATS_REF]}
+
+
+def compare_inputs(a, b):
+    """{equal, diff}: the input keys (and the tokenizer's md5) on which two runs' records differ or are missing"""
+    diff = [k for k in INPUT_KEYS if a["stats"] is None or b["stats"] is None or k not in a["stats"]
+            or a["stats"].get(k) != b["stats"].get(k)]
+    if a["tok_md5"] is None or a["tok_md5"] != b["tok_md5"]:
+        diff.append("particle_tokenizer.json")
+    return {"equal": not diff, "diff": diff}
 sp = lambda x: float(max(x) / min(x)) if len(x) > 1 else 1.0
 
 
@@ -50,7 +92,7 @@ def blowups():
     return out
 
 
-def arms(target):
+def arms(target, inp=None):
     meta, runs = R.load(SET)
     cells = {t: R.regions(v["lnt"], v["r"], v.get("ymin")) for t, v in runs.items() if f"|{target}|" in t}
     by = {}
@@ -67,6 +109,9 @@ def arms(target):
     out["pairs"] = {}
     for A, B, what in PAIRS:
         if A in out["arm"] and B in out["arm"]:
+            if (A, B) == ("NatS", "SP+all") and not (inp or {}).get("equal"):
+                out["pairs"][f"{A}/{B}"] = {"what": what, "not_read": f"input-equality check: {inp}"}
+                continue   # the design: not read until SP+all's inputs equal N@S's
             row = {"what": what}
             for reg in regs:
                 q = out["arm"][A][reg]["gmean"] / out["arm"][B][reg]["gmean"]
@@ -178,7 +223,7 @@ def rules(target, arms_res, tr, kx=None):
     def pre(a):
         return [float(np.mean([up(s) for k, s in c.items() if 1 <= k < kx and s.get("step_rel") and s.get("lr")]))
                 for _, c, _ in by.get(a, []) if any(1 <= k < kx for k in c)]
-    wf = next(r["hp"]["training.cosanneal_warmup_frac"] for r in RUNS if r["target"] == target and r["arm"] == "F")
+    wf = warm_frac(target)
     e = {}
     for A, B in (("F", "SatF"), ("FatS", "NatS")):
         xa, xb = pre(A), pre(B)
@@ -203,12 +248,23 @@ NAME = {"FatS": ("fine-tuned at scratch's settings", "green", "D"), "S": ("from 
         "NatS": ("fresh init, fine-tune path", "purple", "v"), "SatF": ("from scratch at fine-tuned settings", "sky", "^"),
         "F": ("fine-tuned", "vermillion", "o"), "Fown": ("fine-tuned, the search's own run", "vermillion", "x"),
         "Sown": ("from scratch, the search's own run", "blue", "+")}
-if SET == "s6":   # names by what differs between the arms (cold read 2026-12-14); the step-3 trial each seed-42 run
+if SET in ("s6", "s10"):   # names by what differs between the arms (cold read 2026-12-14); the step-3 trial each seed-42 run
     # starts from differs from it in its training events (prefix rows, not seed-drawn) and, for F, the standardization
     NAME |= {"NatS": ("random init, parent's standardization", "purple", "v"),
              "Fown": ("fine-tuned, own standardization,\nother training events", "vermillion", "x"),
              "Sown": ("from scratch, other training events", "blue", "+")}
 NAME["SP"] = ("from scratch, parent's standardization", "orange", "P")
+if SET == "s10":   # the seed-42 rerun repeats its step-7 search trial exactly (same HPs, rows and standardization)
+    NAME |= {"Fown": ("fine-tuned, its search trial", "vermillion", "x"),
+             "Sown": ("from scratch, its search trial", "blue", "+")}
+# step 9's own figures: SP and one input part of the fine-tune path each, then all four, then N@S (what is left)
+NAME9 = dict(NAME) | {"SP+tok": ("from scratch, parent's standardization\n+ parent's tokenizer", "blue", "s"),
+                      "SP+mom": ("from scratch, parent's standardization\n+ parent's momentum scale", "green", "D"),
+                      "SP+mass": ("from scratch, parent's standardization\n+ parent's mass statistics", "sky", "^"),
+                      "SP+osh": ("from scratch, parent's standardization\n+ parent's off-shellness statistics", "grey", "v"),
+                      "SP+all": ("from scratch, parent's standardization\n+ all four parent inputs", "vermillion", "o"),
+                      "NatS": ("fine-tune of a random init", "purple", "X")}
+ORDER9 = ("SP", "SP+tok", "SP+mom", "SP+mass", "SP+osh", "SP+all", "NatS")
 ORDER = ("S", "SP", "FatS", "NatS", "SatF", "F")   # one fixed order in every figure and legend (cold read 2026-12-14)
 BLOWN = ("blew up: no model", "black")
 BLOWN_MK, BLOWN_MS = "X", 9   # one marker for a lost seed in every figure, unlike any arm's
@@ -233,15 +289,16 @@ def blown_runs(target, res):
 PANELS = (("all", "all test events"), ("top10_M2", None), ("singular10_ymin", None), ("bottom50_M2", None))
 
 
-def fig_arms(target, ps, res):
+def fig_arms(target, ps, res, order=ORDER, names=None, tag=None):
     """test median |ln| per run, one marker per seed, per arm (ordered by 3-seed geometric mean), four event sets"""
     a = res[target]["arms"]
-    order = [k for k in ORDER if k in a["arm"]]
+    order = [k for k in order if k in a["arm"]]
     # each search's own best run (seed 42), the cell step 1 read: b b~ -> Z Z the stage-2 searches (trial_1678,
     # trial_1937), t t~ one loop their re-runs on the corrected pools (trial_1877, trial_1923)
     ro = json.load(open(os.path.join(HERE, "data", "readout.json")))
-    if SET == "s6":   # step 6's sources: the step-3 val-MSE picks (search_read.json), test median per region
-        sr = json.load(open(os.path.join(HERE, "data", "search_read.json")))[f"s3|{target}"]
+    if SET in ("s6", "s10"):   # step 6's sources: the step-3 val-MSE picks (search_read.json), step 10's the step-7 ones
+        sr = (json.load(open(os.path.join(HERE, "data", "search_read.json")))[f"s3|{target}"] if SET == "s6" else
+              json.load(open(os.path.join(HERE, "data", "search_read_s7.json")))[f"s7|{target}"])
         stage = {k: {reg: {"med_r": v} for reg, v in sr["trials"][sr["pick"]["val_mse"]["trial"][w]]["test"].items()}
                  for k, w in (("F", "ft"), ("S", "scr"))}
     else:
@@ -249,23 +306,25 @@ def fig_arms(target, ps, res):
                if target == "bbx_zz" else
                {"F": ro["s2r"]["cells"]["s2r|ee_ttbar_nlo|3162|ft|s42"], "S": ro["s2r"]["cells"]["s2r|ee_ttbar_nlo|3162|scr|s42"]})
     # the 2x2, and each row as its own 1x2 figure for slides (the 2x2 is unreadable there), its legend in its first panel
-    for name, regs in ((f"ft_edge_{SET}_arms_{target}_row1", PANELS[:2]), (f"ft_edge_{SET}_arms_{target}_row2", PANELS[2:]),
-                       (f"ft_edge_{SET}_arms_{target}", PANELS)):
+    tag = tag or SET
+    for name, regs in ((f"ft_edge_{tag}_arms_{target}_row1", PANELS[:2]), (f"ft_edge_{tag}_arms_{target}_row2", PANELS[2:]),
+                       (f"ft_edge_{tag}_arms_{target}", PANELS)):
         fig, axs = ps.figure(2, len(regs) // 2)
-        fig_arms_panels(fig, np.atleast_2d(axs), regs, order, a, stage, ps, target, name, blown_runs(target, res))
+        fig_arms_panels(fig, np.atleast_2d(axs), regs, order, a, stage, ps, target, name, blown_runs(target, res),
+                        names or NAME)
 
 
-def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=()):
+def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=(), names=NAME):
     from matplotlib.transforms import blended_transform_factory
     for ax, (reg, _) in zip(axs.flat, regs):
         for i, arm in enumerate(order):
-            lab, col, mk = NAME[arm]
+            lab, col, mk = names[arm]
             y = [v[reg] for t, v in a["per_run"].items() if t.split("|")[3].split("_t")[0] == arm and reg in v]
             # the seeds side by side within the arm's slot, each countable (cold read 2026-12-14: S's three merged)
             ax.plot(i + 0.12 * (np.arange(len(y)) - (len(y) - 1) / 2), y, ls="none", marker=mk, color=getattr(ps.C, col),
                     label=lab)
             if arm in stage:
-                lab, col, mk = NAME[arm + "own"]
+                lab, col, mk = names[arm + "own"]
                 # beside its arm's seeds, not on them (b b~ -> Z Z's scratch run sits among its reruns)
                 # hollow, beside its arm's seeds: one run, not a seed
                 ax.plot([i + 0.3], [stage[arm][reg]["med_r"]], ls="none", marker=mk, color=getattr(ps.C, col),
@@ -294,7 +353,7 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=())
     # its data (cold read 2026-12-14: one legend of eight entries ran the first panel to 1e2); every arm is drawn in both
     h, l = axs[0][0].get_legend_handles_labels()
     # the second starts at "fine-tuned": its short first row sits beside the blow-up markers on the top edge
-    half = next((i for i, x in enumerate(l) if x == NAME["F"][0]), (len(h) + 1) // 2)
+    half = next((i for i, x in enumerate(l) if x == names["F"][0]), (len(h) + 1) // 2)
     for ax, sl in ((axs[0][0], slice(0, half)), (axs[0][1], slice(half, None))):
         ps.legend(ax, "upper left", fontsize=ps.LEGEND_MIN_PT, handles=h[sl], labels=l[sl])
     ps.save(fig, os.path.join(HERE, "figs", name))
@@ -309,22 +368,22 @@ TPAN = (("val", lambda s: s["val"]["med_r"], R.YR),
          r"$\|\theta_k-\theta_0\|/\|\theta_0\|$"))
 
 
-def fig_traj(target, ps, res=None):
+def fig_traj(target, ps, res=None, order=ORDER, names=NAME, tag=None):
     """per run along training: validation median |ln|, the refit head's, CKA of blocks 0-3 against the parent (scratch
     arms: against their own step 0), the weights' relative distance from the start; one line per seed, step >= 1"""
     T = json.load(open(R.TRAJ))
     fig, axs = ps.figure(2, 2)
     # the fine-tuned arm's warmup end (its lr peak), where step 6 reads the rules beside k_x
-    kw = 8500 * next(r["hp"]["training.cosanneal_warmup_frac"] for r in RUNS if r["target"] == target and r["arm"] == "F")
+    kw = 8500 * warm_frac(target)
     blown = {r["run_dir"] for r in RUNS if res and r.get("rid") in res.get("blown", {})}
     kwl = {}
     for ax, (key, f, yl) in zip(axs.flat, TPAN):
         kwl[key] = ax.axvline(kw, color="0.5", ls=":", label=r"$k_{\rm warm}$")
         first_b = True
-        for arm in ORDER:
+        for arm in order:
             # CKA against one reference, the parent: the arms that have one (the scratch arms have none)
-            lab, col, mk = NAME[arm]
-            if key == "cka" and arm in ("S", "SP", "SatF"):   # no parent: not drawn (the caption says so)
+            lab, col, mk = names[arm]
+            if key == "cka" and arm.startswith("S"):   # S, SP, SP+*, SatF   # no parent: not drawn (the caption says so)
                 continue
             first = True
             for r in RUNS:
@@ -363,8 +422,8 @@ def fig_traj(target, ps, res=None):
     # two legends, each naming only what its panel draws (cold read 2026-12-14): the arms with a parent in the CKA
     # panel's lower left (under CKA 0.5 before the warmup); the scratch arms, which have no parent, k_warm and the
     # blow-ups (drawn in every panel) in the distance panel's upper left (its curves rise from 1e-3)
-    rank = [r"$k_{\rm warm}$"] + [NAME[a][0] for a in ORDER] + ["blew up: last checkpoint"]
-    cka_arms = [NAME[a][0] for a in ("FatS", "NatS", "F")]
+    rank = [r"$k_{\rm warm}$"] + [names[a][0] for a in order] + ["blew up: last checkpoint"]
+    cka_arms = [names[a][0] for a in ("FatS", "NatS", "F")]
     for ax, loc, keep in ((axs[1][0], "lower left", lambda lab: lab in cka_arms),
                           (axs[1][1], "upper left", lambda lab: lab not in cka_arms)):
         hl = sorted((x for x in zip(*ax.get_legend_handles_labels()) if keep(x[1])), key=lambda x: rank.index(x[1]))
@@ -379,7 +438,15 @@ def fig_traj(target, ps, res=None):
             # between the process label (below) and the legend (above), as each case has them
             ln.set_ydata([bb.y1 + 0.02, 1] if loc.startswith("lower") else [lb.y1 + 0.02, bb.y0 - 0.02]
                          if lb.x0 <= xk <= lb.x1 and lb.y1 < bb.y0 else [0, bb.y0 - 0.02])
-    ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_{SET}_traj_{target}"))
+    ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_{tag or SET}_traj_{target}"))
+
+
+def figs(tg, ps, res):
+    fig_arms(tg, ps, res)
+    fig_traj(tg, ps, res)
+    if any(k.startswith("SP+") for k in res[tg]["arms"]["arm"]):   # step 9's arms in their own pair of figures
+        fig_arms(tg, ps, res, ORDER9, NAME9, "s9")
+        fig_traj(tg, ps, res, ORDER9, NAME9, "s9")
 
 
 if __name__ == "__main__":
@@ -388,18 +455,20 @@ if __name__ == "__main__":
         res = json.load(open(os.path.join(HERE, "data", f"step{R.STEP}_read.json")))
         for tg in res:
             if tg != "blown" and res[tg]["arms"]["arm"]:
-                fig_arms(tg, ps, res)
-                fig_traj(tg, ps, res)
+                figs(tg, ps, res)
         sys.exit()
+    inp = inputs_equal() if SET == "s6" else None
     res = {"blown": blowups()}
     for tg in sorted({r["target"] for r in RUNS}):
-        res[tg] = {"arms": arms(tg)}
+        res[tg] = {"arms": arms(tg, inp)}
+        if inp is not None and tg == "ee_ttbar_nlo":
+            res[tg]["inputs_equal"] = inp
         if os.path.exists(R.TRAJ):
             res[tg]["traj"], _ = traj(tg)
             if res[tg]["arms"]["arm"].get("F"):
                 res[tg]["rules"] = rules(tg, res[tg]["arms"], res[tg]["traj"])
                 # extra read: the first checkpoint past F's warmup (its lr peak), where (e) puts the restart's lr
-                wf = next(r["hp"]["training.cosanneal_warmup_frac"] for r in RUNS if r["target"] == tg and r["arm"] == "F")
+                wf = warm_frac(tg)
                 kw = min(k for k in res[tg]["traj"]["steps"] if k >= wf * 8500)
                 res[tg]["rules_past_warmup"] = rules(tg, res[tg]["arms"], res[tg]["traj"], kx=kw)
     json.dump(res, open(os.path.join(HERE, "data", f"step{R.STEP}_read.json"), "w"), indent=1)
@@ -408,5 +477,4 @@ if __name__ == "__main__":
         import plot_style as ps
         for tg in res:
             if tg != "blown" and res[tg]["arms"]["arm"]:
-                fig_arms(tg, ps, res)
-                fig_traj(tg, ps, res)
+                figs(tg, ps, res)
