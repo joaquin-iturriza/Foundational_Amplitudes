@@ -34,7 +34,7 @@ PAIRS = (("NatS", "S", "the fine-tune path"), ("FatS", "NatS", "the parent's wei
          ("SP+all", "SP", "the four input parts together"), ("NatS", "SP+all", "the head map and the init through the loaded parent"))
 import cells  # noqa: E402
 # FTEDGE_STEP=6: step 6's read (steps 8 and 9 included), =10: step 10's (same design rules, their own files)
-SET = {"6": "s6", "10": "s10"}.get(R.STEP, "s2")
+SET = {"6": "s6", "10": "s10", "11": "s11"}.get(R.STEP, "s2")   # 11: step 6's arms at the step-7 picks
 RUNS = cells.latest(f"step{R.STEP}_runs.json", dedup=SET != "s2")
 # the input keys step 9's SP+all must share with N@S trial_9723 before NatS/SP+all is read (step9_design.sh check)
 INPUT_KEYS = ("mom_div", "mom_mean", "mom_std", "dimless_mass_stats", "offshell_stats", "diagram_skip_loop_lines")
@@ -248,13 +248,13 @@ NAME = {"FatS": ("fine-tuned at scratch's settings", "green", "D"), "S": ("from 
         "NatS": ("fresh init, fine-tune path", "purple", "v"), "SatF": ("from scratch at fine-tuned settings", "sky", "^"),
         "F": ("fine-tuned", "vermillion", "o"), "Fown": ("fine-tuned, the search's own run", "vermillion", "x"),
         "Sown": ("from scratch, the search's own run", "blue", "+")}
-if SET in ("s6", "s10"):   # names by what differs between the arms (cold read 2026-12-14); the step-3 trial each seed-42 run
+if SET in ("s6", "s10", "s11"):   # names by what differs between the arms (cold read 2026-12-14); the step-3 trial each seed-42 run
     # starts from differs from it in its training events (prefix rows, not seed-drawn) and, for F, the standardization
     NAME |= {"NatS": ("random init, parent's standardization", "purple", "v"),
              "Fown": ("fine-tuned, own standardization,\nother training events", "vermillion", "x"),
              "Sown": ("from scratch, other training events", "blue", "+")}
 NAME["SP"] = ("from scratch, parent's standardization", "orange", "P")
-if SET == "s10":   # the seed-42 rerun repeats its step-7 search trial exactly (same HPs, rows and standardization)
+if SET in ("s10", "s11"):   # the seed-42 rerun repeats its step-7 search trial exactly (same HPs, rows and standardization)
     NAME |= {"Fown": ("fine-tuned, its search trial", "vermillion", "x"),
              "Sown": ("from scratch, its search trial", "blue", "+")}
 # step 9's own figures: SP and one input part of the fine-tune path each, then all four, then N@S (what is left)
@@ -296,7 +296,7 @@ def fig_arms(target, ps, res, order=ORDER, names=None, tag=None):
     # each search's own best run (seed 42), the cell step 1 read: b b~ -> Z Z the stage-2 searches (trial_1678,
     # trial_1937), t t~ one loop their re-runs on the corrected pools (trial_1877, trial_1923)
     ro = json.load(open(os.path.join(HERE, "data", "readout.json")))
-    if SET in ("s6", "s10"):   # step 6's sources: the step-3 val-MSE picks (search_read.json), step 10's the step-7 ones
+    if SET in ("s6", "s10", "s11"):   # step 6's sources: the step-3 val-MSE picks (search_read.json), step 10's the step-7 ones
         sr = (json.load(open(os.path.join(HERE, "data", "search_read.json")))[f"s3|{target}"] if SET == "s6" else
               json.load(open(os.path.join(HERE, "data", "search_read_s7.json")))[f"s7|{target}"])
         stage = {k: {reg: {"med_r": v} for reg, v in sr["trials"][sr["pick"]["val_mse"]["trial"][w]]["test"].items()}

@@ -102,7 +102,8 @@ def own_val(rid):
 def latest(runs_file, dedup=True):
     """A runs file's last submission per (target, arm, seed): a resubmission replaces the run it repeats (step 6: the
     18 fine-tunes refused at start by D746, resubmitted under --idx-add 3)"""
-    rows = [r for r in json.load(open(os.path.join(HERE, "data", runs_file))) if r.get("rid")]
+    f = os.path.join(HERE, "data", runs_file)
+    rows = [r for r in json.load(open(f)) if r.get("rid")] if os.path.exists(f) else []   # a step not yet submitted
     if not dedup:   # step 2: an F rerun sits beside the blown run it repeats (both read, the blown one listed apart)
         return rows
     last = {}
@@ -113,7 +114,7 @@ def latest(runs_file, dedup=True):
 
 def s2(runs_file="step2_runs.json", name="s2"):
     rec = {(c["target"], c["arm"]): c["recorded"] for c in dsave() if round(c["D"]) == 3162}
-    for r in latest(runs_file, dedup=name in ("s6", "s10")):
+    for r in latest(runs_file, dedup=name in ("s6", "s10", "s11")):
         v = own_val(r["rid"])
         src = {"S": "scr", "F": "ft"}.get(r["arm"])
         # the design's reproduction check (b b~ -> Z Z seed 42 of S and F, reruns included; t t~'s are new cells):
@@ -132,6 +133,11 @@ def s6():
 def s10():
     """step 10 (design 2026-12-14): the step-7 b b~ -> Z Z picks (S, F) at seeds 42-44, data/step10_runs.json"""
     yield from s2("step10_runs.json", "s10")
+
+
+def s11():
+    """step 11: step 6's six arms on e+e- -> t t~ one loop at the step-7 picks, data/step11_runs.json"""
+    yield from s2("step11_runs.json", "s11")
 
 
 def s2r():
@@ -197,7 +203,7 @@ def s7():
 
 
 if __name__ == "__main__":
-    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10())
+    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11())
     json.dump(rows, open(os.path.join(HERE, "data", "cells.json"), "w"), indent=0)
     from collections import Counter
     print(len(rows), Counter((r["set"], r["site"]) for r in rows))
