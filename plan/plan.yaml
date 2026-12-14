@@ -65053,6 +65053,8 @@ entries:
       cited: runs/tp3_r3fte_ee_bb_nlo_d6/trial_0050 runs/tp3_r8fte_ee_bb_nlo_d5/trial_0109 runs/tp3_r8fte_ee_bb_nlo_d6/trial_0084
       at: '2026-12-14T02:40:48+00:00'
       by: aa84a203c9dfe0d22
+      checked_at: '2026-12-14T02:42:05+00:00'
+      wrong: families are uu64,r1,r2,r3,r5,r6,r7,r8 at d2..d7 plus finfte d7 only; cited lines show three runs
     - text: 'Model: muP LLoCa (model._target_ wrappers.AmplitudeLLoCaWrapper, net models.lloca.LLOCAMuPTransformer), fine-tuned
         from the ladder parent''s best checkpoint (fine_tune.pretrained_path runs/tp3_ladder_r3/trial_0185 for r3), output
         head kept (reset_output_head false), target stats the probe''s own'
@@ -65070,6 +65072,8 @@ entries:
         [] reset_output_head: false'
       at: '2026-12-14T02:40:48+00:00'
       by: aa84a203c9dfe0d22
+      checked_at: '2026-12-14T02:42:05+00:00'
+      wrong: wrapper _target_ at yaml line 161, outside the cited range
     - text: Loss MSE on the standardized log|M|^2 (amp_trafos log, standardization), L2 regularisation, sign head; 8000 steps
         (increment_steps), CosineAnnealingLR, batch 16384; D_train = data.train_subsample (1000 at d6), val/test read capped
         at eval_subsample 10000; EMA on
@@ -65099,6 +65103,8 @@ entries:
         is_dyhpo_run: true increment_steps: 8000'
       at: '2026-12-14T02:40:48+00:00'
       by: aa84a203c9dfe0d22
+      checked_at: '2026-12-14T02:42:05+00:00'
+      wrong: 'ema: true at yaml line 210, outside the cited range'
     - text: 'Checkpoint: models/model_run0_best.pt, the validation minimum; eval loads it as the run validated it (EMA weights
         when the checkpoint carries them, else the stored weights; ema_applied in eval_delta.json)'
       src: tools/rebuild_run.py:95-114
@@ -65113,6 +65119,7 @@ entries:
         return True'
       at: '2026-12-14T02:40:48+00:00'
       by: aa84a203c9dfe0d22
+      checked_at: '2026-12-14T02:42:05+00:00'
     - text: 'Eval: tools/eval_delta.py rebuilds each run from its config.yaml with EMA, training and fine-tune parent loading
         off, data stats asserted against data_stats.json, and reshift_mass_scheme on (the D111 shift added back for runs trained
         before the 2026-11-29 correction), writes preds_test.npz; run on Jean Zay V100 (tf32 flag a no-op there, fp32)'
@@ -65134,6 +65141,8 @@ entries:
         = tf32   # TF32 matmuls (H100/A100; a no-op on V100)'
       at: '2026-12-14T02:40:48+00:00'
       by: aa84a203c9dfe0d22
+      checked_at: '2026-12-14T02:42:05+00:00'
+      wrong: where the eval ran and fp32 are not in eval_delta.py
     - text: 'Measure: Delta = raw_pred/raw_truth - 1 per test event (collect_delta.py), m = median over test events of |ln(|M|^2_pred/|M|^2_true)|
         (relm_delta.med); an evaluation stands for its cell only if its rebuilt validation MSE (val_loss_rebuilt x prepd_std^2)
         is within TOL = 1.2x of the recorded one, else listed apart'
@@ -65167,6 +65176,10 @@ entries:
         the seed band")) return None d = cell_delta((rec, sweep, hp), f"{sweep} hp{hp}") return None if d is None else float(np.median(abs_ln(d)))'
       at: '2026-12-14T02:40:48+00:00'
       by: aa84a203c9dfe0d22
+      checked_at: '2026-12-14T02:42:05+00:00'
+      wrong: val_loss_rebuilt x prepd_std^2 is computed in collect_delta.py, not relm_delta.py
+    checked_by: a990c144dfdb10324
+    checked_at: '2026-12-14T02:42:05+00:00'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
