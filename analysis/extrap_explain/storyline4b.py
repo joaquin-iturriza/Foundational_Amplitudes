@@ -42,6 +42,7 @@ ARMS6 = ("qn", "no_BL", "no_BL_spin", "pid", "species", "species_mass")
 # (recipes/s4b_dsigma, $SCRATCH/zz_s4b_dsigma_<run>); Daniel's dc_ pools are MadEvent already.
 DSIGMA = {"v4_gg_httx": "pp13_gg_httx", "v4_ddx_httx": "pp13v4_ddx_httx", "v4_ddx_hhwpwm": "pp13_ddx_hhwpwm",
           "v4_epem_hhvevex": "ee4_epem_hhvevex"}
+LOGX = ("shat", "msys", "pt_h", "pt_t", "pt_hh")   # drawn on a log x axis, binned log-spaced
 EE_SQRTS = 3000.0   # ee4_ pools mix four collider energies (365, 500, 1000, 3000 GeV): dsigma at one, the highest
 
 
@@ -204,7 +205,10 @@ def remote(runs_json, probes_json):
                 obs = {"shat": sh2[sel], **obs}
             rec["n_dsigma"] = int(sel.sum())
             for k, x in obs.items():
-                e = np.linspace(x.min(), x.max(), 41)
+                # masses and p_T: log-spaced bins (falling dsigma spectra: 40 linear bins left the tail bins empty and the
+                # pair merge cut m_HH of d dbar -> W+ W- H H to 5 bins, 2026-12-14); rapidities linear
+                e = (np.geomspace(max(x.min(), 1e-3 * x.max()), x.max(), 41) if k in LOGX else np.linspace(x.min(), x.max(), 41))
+                e[0] = min(e[0], x.min())
                 rec[k] = [{"arm": a, "edges": e.tolist(), "truth": np.histogram(x, e)[0].tolist(),
                            "pred": np.histogram(x, e, weights=np.exp(q - t)[sel])[0].tolist()}
                           for a, (t, q, _, _) in evd.items()]
@@ -280,7 +284,8 @@ def draw(o, name):
         for k in dists(r):
             xl = {"shat": r"$\sqrt{\hat s}$ [GeV]",
                   "msys": r"$m_{t\bar t}$ [GeV]" if r["family"] == "tth" else "$m_{" + "H" * nh + "}$ [GeV]"}.get(k) or XLAB[k]
-            pdraw({**tp, **ratio_axis(r[k]), "out": base % k, "records": r[k], "legend_title": proc, "xlabel": xl})
+            pdraw({**tp, **ratio_axis(r[k]), **({"xscale": "log"} if k in LOGX else {}), "out": base % k,
+                   "records": r[k], "legend_title": proc, "xlabel": xl})
     overlay(o, st, figs, name)
 
 
@@ -318,7 +323,7 @@ def overlay(o, st, figs, name):
         sp = {"kind": "truepred", "arms": arms, "ylabel": r"$N_{\rm ev}/N_{\rm true}^{\rm tot}$",
               "ratio_label": r"$N_{\rm pred}/N_{\rm true}$", "log_ratio": True, "pow_ticks": True, "fit_top": True,
               "legend_pt": "min", "h_mult": 2.2, "legend": "upper right", "xlabel": xl}
-        pdraw({**sp, **ratio_axis(recs), "out": f"{figs}/{name}_overlay_tth_{obs}", "records": recs})
+        pdraw({**sp, **ratio_axis(recs), "xscale": "log", "out": f"{figs}/{name}_overlay_tth_{obs}", "records": recs})
 
 def ratio_summary(o):
     """Per drawn distribution and arm, as the ratio panel shows it (the bins drawn, with true events): the median of
