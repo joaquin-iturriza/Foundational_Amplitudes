@@ -96257,6 +96257,18 @@ entries:
       0.4 h per run, 18 runs = 7.2 GPU-h, ~30 MB kept per run measured on step 6''s runs (0.55 GB in all), step checkpoints
       transient in JOBSCRATCH/TMPDIR; sites <- a measured fact: Jean Zay and CC both hold the parent dsave_parent_treesin_r4
       (step-7 trial 1877 fine-tuned from it on Jean Zay, FA-jeanzay-75fd2191) and the corrected pools.'
+    passed_at: '2026-12-14T18:09:39+00:00'
+    reviewer: 'Step 11 checked: s11 ft/scr configs = step-7 configs with sweep_name only, sp = step-7 scratch + data.target_stats_from
+      the parent only (diffs read); dry run gives 18 runs (6 arms x seeds 42-44) with only the design''s keys (batch, lr or
+      lr_scale, layer_decay 1.0 and shrink_perturb for N@S/F@S, seed, save steps), 50 min limit, 0.25 GB each; picks confirmed
+      in driver_state: ft trial 1877 best val 1.77e-8 (batch 1339, lr_scale 7.04), scr trial 1915 best of 11 val 4.53e-7 (batch
+      385, lr 1.83e-3, 0.25 of the extended lr window''s log width). Check 2: step6_read on this target arms span 2.29e-5..9.34e-4,
+      N@S/S 13.7, SP/S 4.82, F/F@S 5.81 beyond spreads 2.01-5.04. Check 3: 3 seeds as siblings, step-7 gap 16x vs spreads
+      2-5. Time: same-batch step-7 trials 1258 s (1877, JZ) and 759 s (1915), step 6 traj runs 846-1464 s, under the 50 min
+      limit; Jean Zay fswork 4.9T free for ~4.5 GB. HETEROSC, parent_shared (D746), D685/D711/D738 knobs fixed, D907 seed
+      rows. Searched results.tex (ft_edge, ftedge, trial 1915/1877, parent_shared, decomposition: nothing on ft_edge), the
+      entry''s findings/dead end, site decisions D631 D649 D685 D711 D738 D746 D748 D907 D928: no run of the six arms at the
+      step-7 picks.'
   handoff:
     state: 'Step 7 READ both targets (finding 2026-12-14 step 7 read; data/search_read_s7.json @360cf3030; fig analysis/ft_edge/figs/ft_edge_s7_search_picks.png,
       caption scratchpad cap_s7_search_picks.txt, check_caption OK): t t~ G=scr/ft 0.062 by val MSE (loss, every region),
