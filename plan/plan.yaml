@@ -95387,6 +95387,26 @@ entries:
       (k=607): (b) seen (refit 0.11 vs S 0.17-0.28, F 0.37), (e) F above S@F but F@S inside N@S -> not seen, (f) seen (momentum
       F 1.15 above S@F 0.45-0.81; F@S 0.35 below N@S 1.70-1.88). Reading: the edge is kept at scratch''s HPs (no gain at the
       end) and lost to the fine-tune pick''s HPs, which destabilise training at the lr peak for both inits.'
+  - at: '2026-12-14T13:37:40+00:00'
+    text: '2026-12-14 step 6b e+e- -> t t~ one loop read (step2_read.py FTEDGE_STEP=6 @07bc7c14a, data/step6_read.json; figs
+      ft_edge_s6_arms_ee_ttbar_nlo, ft_edge_s6_traj_ee_ttbar_nlo). Blow-ups listed apart: F s43 FA-ccin2p3-a04dec07 step 1442,
+      S@F s42 2d932c74 step 2079, S@F s43 556dfbc3 step 1209 (lr 0.0747). Test median |ln| 3-seed gmeans (spread): S 2.29e-5
+      (2.36); F@S 1.61e-4 (5.04); S@F 2.21e-4 (1 seed); N@S 3.13e-4 (2.05); F 9.34e-4 (2 seeds, 2.10). G=S/F 0.024, loss beyond
+      2.38. Pairs: N@S/S 13.7 beyond 2.36 (the path, now including the parent''s target standardization, loses), every region
+      11.9-14.7; F@S/N@S 0.51 within; F/F@S 5.81 beyond 5.04 (the pick''s HPs lose more); S@F/S 9.68 (one survivor, unresolved);
+      F/S@F 4.22 beyond 2.10; F@S/S 7.04 beyond. Final weights (step 8500 val median): S 1.74e-5 (1.69), F@S 1.67e-4 (4.85),
+      N@S 2.97e-4 (1.99). Seed-42 references (own standardization, first rows): trial 613 F 9.85e-5, 9.5x better than F''s
+      parent_shared mean; trial 1920 S 1.46e-5 among S''s seeds. Under own (step 2, 2026-11-30T04:49) N@S/S, F@S/S were within
+      at the final weights; here both lose 10-17x: the step-3 loss does not shrink under D746, and parent_shared itself (V/B
+      spread 0.144 standardized by the parent''s 5.47, 38x narrower) is the first suspect. Trajectory: k_x(F)=0: F starts
+      above S (val median 1.32 vs 0.13-0.16, N@S 1.6-7.8); the refit ridge head on the parent''s frozen trunk at step 0 gives
+      8.4e-4 (S''s step-0 val 0.13-0.16): the parent''s features are informative, the parent''s head under parent_shared is
+      not. Rules at k_x=0 are the start (no update yet: (a) CKA 1, (e),(f) undefined); (b) seen (refit 8.4e-4 below S''s 0.13
+      while F at 1.32), (c) not seen, (d) not seen (barrier 1.0-2.5 vs spread 2.10 median 1.54). Extra read past the warmup
+      (k=885, warmup 813): (a) seen (F CKA 0.34 below N@S 0.58-0.65, range condition holds: N@S step 0 0.50-0.67), (b) not
+      seen, (c) not, (d) not, (e) not (F@S above N@S, F inside... below S@F 37.4-37.9), (f) not (F@S momentum 0.10 below N@S
+      0.24-0.28, F 6.2 inside S@F 3.1-7.5). Next: the standardization is designed first, one change: N@S and F@S under own
+      vs parent_shared.'
   step_waits_at:
     '2': '2026-12-14T13:16:04+00:00'
     '3': '2026-12-14T12:32:44+00:00'
