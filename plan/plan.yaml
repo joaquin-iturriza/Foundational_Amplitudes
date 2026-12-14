@@ -104954,6 +104954,14 @@ entries:
       m_g 0.215 vs m_R 0.624 (F_g 2.9x better, d_g=0); u ubar->ZZZ 0.027 vs 0.020. Where F_g loses: 2->5 held out (no trained
       2->5 neighbour) and held-out loop-induced gg->ZH. H3 (95) and H6 (5) were read too but are not in the design: not scored.
       Figures figs/pair_fgpre_v4_m, figs/pair_fgpre_v4_ratio_dg (captions pass check_caption).'
+  - at: '2026-12-14T10:08:01+00:00'
+    text: '2026-12-14: read-out for Joaquin of the 2026-12-10 pair (no new jobs): named per-process figures figs/pair_fgpre_v4_dan
+      (Daniel''s held-out, 81) and figs/pair_fgpre_v4_ext (30 D919 extension processes), pair_read.py named at 494e86644 (plot.py
+      kind rows, 00be85d87/211d5ab73). Daniel''s held-out by class, median m_g vs m_R, med log10(m_g/m_R), probes beyond 0.21
+      better/worse: no gluon colourless final 34: 0.105 vs 0.446, -0.553, 28/1; no gluon quarks in final 18: 0.917 vs 1.453,
+      -0.097, 7/1; external gluons 29: 0.275 vs 0.384, -0.145, 14/8. Extension: loop-induced trained 16 0.013 vs 0.021 -0.027
+      3/3; held-out gg->ZH 2 9.45 vs 3.05 +0.507 0/2; Z'' 6 0.266 vs 0.333 -0.312 4/0; 2HDM 6 0.008 vs 0.012 -0.094 2/0. Cold
+      reads of both: READABLE.'
   ask: 'Your hold: on 2026-12-08 you said "1. Not yet" (D912) to testing Suprio''s own setup, i.e. his events, held-out d
     dbar -> ZZZ and u ubar -> ZZZ, F_g against F_R at more seeds than his seed 42 (this entry''s step 1). Since then our catalog_v4
     pretraining pair has shown F_g 2.9x better than F_R on d dbar -> ZZZ (median |ln(|M|^2_pred/|M|^2_true)| 0.215 against
