@@ -3470,14 +3470,16 @@ def carried_scope(e, vals, cells, dropped_by, before=None):
     steps = set(re.findall(r"\bstep (\d+)", text, re.I))
     earlier = [x for x in designs if steps & set(re.findall(r"\bstep (\d+)", x.get("question", "") + " " +
                                                            x.get("prior", ""), re.I))] or designs[-1:]
+    new = parse_cells(cells) if cells else design_cells(vals)
     old = {}
     for x in earlier:
-        for k, v in (parse_cells(x["cells"]) if x.get("cells") else design_cells(x)).items():
+        # prose Z+Ng is a cell only when the new design has an n axis (it may just cite the arm)
+        for k, v in (parse_cells(x["cells"]) if x.get("cells") else
+                     {k: v for k, v in design_cells(x).items() if k in new}).items():
             old.setdefault(k, set()).update(v)
     if not old:
         return ""
     show = "; ".join("%s: %s" % (k, ", ".join(sorted(v))) for k, v in sorted(old.items()))
-    new = parse_cells(cells) if cells else design_cells(vals)
     if not cells and all(old[k] <= new.get(k, set()) for k in old):
         return ""
     if cells is None:
