@@ -108537,6 +108537,16 @@ entries:
       slope -0.97/-3.29 vs F_R 0.27/1.51, per_event.py); not explained further. Ruled out: the diagram mean diluting coupling
       orders (ln max_d - ln mean_d of coupling products at most 1.99 over trained gluon processes, no relation to T_g - T_R,
       r -0.22; fails.py diagrams).'
+  - at: '2026-12-14T18:57:29+00:00'
+    text: '2026-12-14: Part C (hand-made link on Jean Zay). runs/catcase_dan_qn_large_s42/sigma_stage/models -> ../models
+      was made by hand by site run at 2026-12-14T19:28. The link on runs/catcase_v4_qn_large_s42 is from its whole-dir copy
+      (2026-12-11 03:27, the run''s own promote_final_model, run.py:119-136) and stays. Fix 26fb7c562: base_experiment._torch_load
+      falls back from <run>/<stage>/models/<f> to <run>/models/<f>, so a copied run that lacks promote_final_model''s link
+      loads its final model (tests/test_promote_final_model.py::test_stage_path_loads_without_the_link). promote_final_model
+      removes <run>/models/model_run* (non-step) before moving the stage''s files in, so <run>/models/<f> is always the stage''s
+      model. Removal: delete_debris.py link_listed class (546fef361, test_delete_debris.py::test_link_listed_removes_only_the_stage_link),
+      list analysis/fg_preproc/debris/jz_stage_links.txt, CPU job FA-jeanzay-79f889db (manifest $SCRATCH/zz_cc_disk/deleted_fg_stage_links.tsv).
+      Also MMAP_VERSION 4 (516bbf8e0) for 6a06a45d1, per repo-reviewer aca4ac06335a3d133 (PASS).'
   ask: 'Your hold: on 2026-12-08 you said "1. Not yet" (D912) to testing Suprio''s own setup, i.e. his events, held-out d
     dbar -> ZZZ and u ubar -> ZZZ, F_g against F_R at more seeds than his seed 42 (this entry''s step 1). Since then our catalog_v4
     pretraining pair has shown F_g 2.9x better than F_R on d dbar -> ZZZ (median |ln(|M|^2_pred/|M|^2_true)| 0.215 against
