@@ -47197,6 +47197,12 @@ entries:
       (the writing-style skill) and 2026-11-17T01:19 (self-contained figures) do not address the parent''s inputs'
     blocks: any change to the parent's inputs
     blocks_steps: []
+    answered_at: '2026-12-14T22:03:05+00:00'
+    decision: D529
+    withdrawn_at: '2026-12-14T22:03:05+00:00'
+    withdrawn_why: 'Joaquin 2026-11-23T15:24: "I asked you to investigate the problem, it''s extremely obvious that this implies
+      testing different configurations, it''s never a question then if you should send a run or not because it changes the
+      configuration, that''s the entire point" (D529)'
   - ask: 'Scope: restore any of the three cuts of the passed R1/R3 design (R1 at batch 128 stopped at 3 of 16 trials, ~14
       GPU-h; seeds 43/44 of R3''s batch-2048 extended fine-tune, ~0.7 GPU-h; R4 one flag at a time), made under the main session''s
       ''only what answers the question'' instruction without asking.'
