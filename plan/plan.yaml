@@ -64945,7 +64945,7 @@ entries:
     start: '2026-12-14T02:05:29+00:00'
     at: '2026-12-14T02:05:29+00:00'
   step_waits:
-    '3': FA-jeanzay-d493c894
+    '3': detach trm7_redraw3
   handoff:
     state: '2026-12-14 04:05. Step 4 done: the 49 Jean Zay one-loop e+e- -> b bbar trials evaluated (FA-jeanzay-81301929,
       -c9931727, -60ec7ca6), collected to analysis/transfer/delta_data/jeanzay_bbnlo.npz (49 keys with rebuilt MSE); none
@@ -65059,7 +65059,7 @@ entries:
       is a plot with only two curves ... completely ignoring the figure I asked you to remake'''
   step_waits_at:
     '4': '2026-12-14T02:11:46+00:00'
-    '3': '2026-12-14T03:05:20+00:00'
+    '3': '2026-12-14T05:06:24+00:00'
   setup:
     lines:
     - text: 'Runs read in step 4: 49 Jean Zay fine-tunes on one-loop e+e- -> b bbar (ee_bb_nlo), one best trial per (pretraining,
