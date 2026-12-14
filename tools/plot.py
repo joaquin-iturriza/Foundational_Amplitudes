@@ -284,8 +284,10 @@ def _truepred_body(ps, spec, recs, fig, ax):
         ax.set_xscale(spec["xscale"])
         if spec["xscale"] == "log":   # under two decades the log formatter labels every minor tick: 1, 2, 5 x 10^e only
             import matplotlib.ticker as mt
+            lo, hi = ax.get_xlim()
+            subs = (1, 2, 5) if hi / max(lo, 1e-300) < 100 else (1,)   # past two decades 2 and 5 crowd ("5001000")
             for a in (ax, r):
-                a.xaxis.set_major_locator(mt.LogLocator(subs=(1, 2, 5)))
+                a.xaxis.set_major_locator(mt.LogLocator(subs=subs))
                 a.xaxis.set_major_formatter(mt.FuncFormatter(lambda v, _: f"{v:g}"))
                 a.xaxis.set_minor_formatter(mt.NullFormatter())
         ax.tick_params(axis="x", which="both", labelbottom=False)   # the scale change re-labels the main panel
