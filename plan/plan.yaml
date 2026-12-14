@@ -108537,6 +108537,19 @@ entries:
     cells: 'comparison: (i) Fg,R; (ii) danqn,v4qn; case (i): v4_epem_hvmvmxz,v4_uux_addxgz,v4_gg_zh_loop; case (ii) our pools:
       v4_epem_hvmvmxz,v4_uux_addxgz,v4_gg_zh_loop,v4_uux_ddxz,v4_udx_dxhu; case (ii) Daniel''s pools: dc_gg_gttx,dc_sxsx_sxsxh,dc_udx_wpvevex;
       seeds: 42,43,44'
+    passed_at: '2026-12-14T20:14:55+00:00'
+    reviewer: 'Re-check after FIX: median-rule picks confirmed in interp_read.json per_probe (dc_gg_gttx 0.941/0.401 vs dan_new
+      medians 1.051/0.338 over 25, nearest of 25; v4_udx_dxhu 0.806/0.0155 vs DT 0.682/0.0144, nearest of 125; dc_udx_wpvevex
+      0.0092/0.0363 vs DTD 0.0097/0.0379, nearest of 125; dc_sxsx_sxsxh 0.012/0.337 vs 0.013/0.352); ZZZ dropped per D947
+      quote read in site decisions; recipes verbatim (catalog_daniel_heldout_nob.yaml l.124, catalog_daniel_train_nob.yaml
+      l.4184, catalog_v4_train.yaml l.8236 with its sampling block); 14 passed configs unchanged (git diff ff2145e0e 6a78dbf21
+      touches only the 8 new configs, 4 recipes and ft_configs.py), new configs differ only in sweep_name, processes_file,
+      parent base_config/pretrained_path; check 2: zero-shot parent gaps 0.4-1.5 decades on every case, band 2.38 (ft_edge
+      readout.band(3162)) and s from 3-seed reruns for check 3; launch order now states 18 searches go without waiting, only
+      4 wait on their train pools. Searched for check 5: dc_gg_gttx, dc_udx_wpvevex, v4_udx_dxhu, dc_sxsx_sxsxh, fine-tune
+      with Daniel, danqn, fgft, catcase_floors, 13 TeV in docs/results.tex; D944/D947/D695 in site decisions. Not checked:
+      pool files on the sites (site run quoting failed; the audit gate refuses missing or unaudited pools), the ''37 with
+      differing Born coupling orders'' claim for the kept v4_uux_ddxz side floor.'
   targets:
   - batch: fgpre_prebuild_Fg
     wall_h: 2.3
