@@ -272,9 +272,11 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=())
         # side (their count reads off the panel), the trajectory figure's marker (cold read 2026-12-14)
         tr = blended_transform_factory(ax.transData, ax.transAxes)
         nb = {}
-        for j, (arm, seed, step) in enumerate(b for b in blown if b[0] in order):
+        bl = [b for b in blown if b[0] in order]
+        for j, (arm, seed, step) in enumerate(bl):
             nb[arm] = nb.get(arm, -1) + 1
-            ax.plot([order.index(arm) - 0.25 + 0.5 * nb[arm]], [0.95], ls="none", marker=BLOWN_MK, ms=BLOWN_MS,
+            n = sum(x[0] == arm for x in bl)   # within the arm's own slot: 0.3 apart, centred on the arm's x
+            ax.plot([order.index(arm) + 0.3 * (nb[arm] - (n - 1) / 2)], [0.95], ls="none", marker=BLOWN_MK, ms=BLOWN_MS,
                     color=BLOWN[1], transform=tr, clip_on=False, label=BLOWN[0] if j == 0 else None)
         ax.set_yscale("log"); ax.set_xticks([]); ax.set_xlim(-0.5, len(order) - 0.2)
         q = r"$V/B$" if is_vb(target) else r"$|\mathcal{M}|^2$"
