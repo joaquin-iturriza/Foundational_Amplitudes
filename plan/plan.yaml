@@ -91186,7 +91186,7 @@ entries:
       edit, so they must not wait on the interp_read.py edit. Searched results.tex for convention floor / DANID / dan_identical
       / seen by both / identical to a (nothing), plan dead ends, and site decisions D629/D922/D924.'
   step_waits:
-    '4': 2026-12-14 the main session's routing of the step-5 result (handed back 2026-12-13); the owner resumes on it
+    '4': FA-ccin2p3-266e3fd2
   handoff:
     state: '2026-12-05 ~17:15 (owner afedac6cf12512c3f, closing near the context limit). Step 11 (D834): catalog_v4 seed-42
       part complete for both embeddings (reads FA-jeanzay-99dbad58 QN, FA-jeanzay-8bfd7298 pID, HD5 re-reads FA-jeanzay-ec2fb3fb
@@ -91384,7 +91384,7 @@ entries:
     '10': '2026-12-06T21:22:51+00:00'
     '11': '2026-12-11T05:24:33+00:00'
     '12': '2026-12-06T03:58:59+00:00'
-    '4': '2026-12-13T17:40:30+00:00'
+    '4': '2026-12-14T00:14:25+00:00'
     '5': '2026-12-13T17:29:53+00:00'
   brief_quotes:
   - text: The full priority is the storyline in the draft
