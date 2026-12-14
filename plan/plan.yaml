@@ -97983,6 +97983,17 @@ entries:
     - 3
     answered_at: '2026-12-01T20:03:30.427000+00:00'
     decision: D722
+  - ask: 'Batch size: the 412 batch-searching searches show no single winning batch (the smallest offered wins above its trial
+      share at D_train 100 to 1000, wins spread from 3162 on, and the 8000-vs-16000-step pairs fit neither a fixed batch nor
+      fixed epochs). For the defaults, do we (a) fix the batch as you said for the KIT two-loop runs on 2026-12-08 (''stay
+      towards the lower end of those ranges, perhaps not the smallest but the second smallest... fixed batch size, and the
+      lr found''), i.e. B = B_max/16 with B_max = min(16384, D_train/2), for every single-process run, or (b) run a batch
+      study that trains every offered batch per search at fixed lr with seeds (a new GPU batch), before fixing it?'
+    at: '2026-12-14T01:14:22+00:00'
+    searched: site decisions --project FA, plan show hp_defaults
+    prior: finding 2026-12-08 (batch_choice.py on 402 searches, 943209eac); redrawn on 412 searches 2026-12-14
+    blocks_steps: &id008
+    - 4
   owner:
     agent: a3236988c2169f06a
     state: stopped
@@ -98644,6 +98655,16 @@ entries:
   step_waits_at:
     '5': '2026-12-13T17:01:28+00:00'
     '4': '2026-12-14T00:18:04+00:00'
+  ask: 'Batch size: the 412 batch-searching searches show no single winning batch (the smallest offered wins above its trial
+    share at D_train 100 to 1000, wins spread from 3162 on, and the 8000-vs-16000-step pairs fit neither a fixed batch nor
+    fixed epochs). For the defaults, do we (a) fix the batch as you said for the KIT two-loop runs on 2026-12-08 (''stay towards
+    the lower end of those ranges, perhaps not the smallest but the second smallest... fixed batch size, and the lr found''),
+    i.e. B = B_max/16 with B_max = min(16384, D_train/2), for every single-process run, or (b) run a batch study that trains
+    every offered batch per search at fixed lr with seeds (a new GPU batch), before fixing it?'
+  waiting_since: '2026-12-14T01:14:22+00:00'
+  searched: site decisions --project FA, plan show hp_defaults
+  ask_prior: finding 2026-12-08 (batch_choice.py on 402 searches, 943209eac); redrawn on 412 searches 2026-12-14
+  blocks_steps: *id008
 - id: setup_guide
   title: repo setup guide and real config defaults for collaborators
   question: What does a run of each kind (from scratch, catalogue pretraining, fine-tune) use, and how are data generated
@@ -99570,7 +99591,7 @@ entries:
       and not better''. Earlier results: finding 2026-12-07T18:39 (single logs, g g own search), matched_step16.json/16s.json
       @3bde01c38 (V/B - U against V/B), matched_step21.json, matched_step23.json'
     blocks: the catalog extension and the transfer study on the new target
-    blocks_steps: &id008
+    blocks_steps: &id009
     - 9
     - 10
   owner:
@@ -103553,7 +103574,7 @@ entries:
     complicated and not better''. Earlier results: finding 2026-12-07T18:39 (single logs, g g own search), matched_step16.json/16s.json
     @3bde01c38 (V/B - U against V/B), matched_step21.json, matched_step23.json'
   blocks: the catalog extension and the transfer study on the new target
-  blocks_steps: *id008
+  blocks_steps: *id009
 - id: fg_preproc
   title: 'Suprio''s F_g target preprocessing: why some held-out processes (d d~ -> ZZZ) do poorly'
   question: Suprio's F_g divides |M|^2 by a sum over unitary-gauge tree diagrams of couplings^2 x propagator denominators
@@ -103714,7 +103735,7 @@ entries:
       fails, along with another in the same conditions with the R preprocessing to compare"; earlier result: docs/results.tex
       sec:fg-pair (finding 2026-12-10); question 2 first asked 2026-12-09T16:58 and 2026-12-11T13:17'
     blocks: step 1 waits on question 1, step 3 on question 2
-    blocks_steps: &id009
+    blocks_steps: &id010
     - 1
     - 3
   brief_quotes:
@@ -104534,7 +104555,7 @@ entries:
     along with another in the same conditions with the R preprocessing to compare"; earlier result: docs/results.tex sec:fg-pair
     (finding 2026-12-10); question 2 first asked 2026-12-09T16:58 and 2026-12-11T13:17'
   blocks: step 1 waits on question 1, step 3 on question 2
-  blocks_steps: *id009
+  blocks_steps: *id010
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
@@ -104582,7 +104603,7 @@ entries:
     prior: 'D929: "Do that for now, let''s see how much that is already and if we have time to mention a bit about going up
       to foundation models"; no earlier result'
     blocks: adding the foundation-model slides
-    blocks_steps: &id010
+    blocks_steps: &id011
     - 1
   brief_quotes:
   - text: Do that for now, let's see how much that is already and if we have time to mention a bit about going up to foundation
@@ -104634,4 +104655,4 @@ entries:
   ask_prior: 'D929: "Do that for now, let''s see how much that is already and if we have time to mention a bit about going
     up to foundation models"; no earlier result'
   blocks: adding the foundation-model slides
-  blocks_steps: *id010
+  blocks_steps: *id011
