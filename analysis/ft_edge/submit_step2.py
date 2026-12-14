@@ -150,9 +150,10 @@ def main():
     for j in jobs(a.smoke, a.targets):
         j["idx"] += a.idx_add
         tag = f"{j['target']} {j['arm']} {j['seed']}"
-        # t t~ one loop: the parent (dsave_parent_treesin_r4), the re-run searches' runs and the corrected one-loop pools
-        # are on CC (Jean Zay's one-loop pools still carry the mass-scheme shift, unshift_pools)
-        assert j["target"] not in RERUN or a.site == "ccin2p3", f"{tag}: runs on ccin2p3 only"
+        # t t~ one loop: the corrected one-loop pools and their Born sidecars are on CC and, since 2026-12-14, on Jean Zay
+        # (md5 equal); a scratch arm (S, SP, SP+) needs only the parent's data_stats.json and tokenizer, on both
+        assert j["target"] not in RERUN or a.site == "ccin2p3" or (a.site == "jeanzay" and j["arm"].startswith("S")), \
+            f"{tag}: runs on ccin2p3 (a fine-tune arm needs the parent's model, on CC only)"
         if a.only and not re.search(a.only, tag):
             continue
         assert set(j["hp"]) <= set(shared()) | {"training.lr", "fine_tune.lr_scale", "fine_tune.layer_decay",
