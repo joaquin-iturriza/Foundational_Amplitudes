@@ -761,9 +761,12 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
             p = np.concatenate([x[np.isfinite(x) & (x > 0)] for x in (shared_ratios or rats)] + [np.ones(1)])
             # out to the enclosing powers of ten, so every panel carries a tick per decade on each side of 1 its data
             # reaches (third cold read 2026-12-14: a 1..3.7 panel ticked 1, 2 read linear; 0.024 had no tick below 1)
-            ratio = tuple(10.0 ** f(np.log10(v) + d) for f, v, d in ((np.floor, p.min(), 1e-9),
-                                                                    (np.ceil, max(ratio[1], 1.0), -1e-9)))
-            ratio = (ratio[0], max(ratio[1], 10.0) if ratio[0] >= 1 else ratio[1])   # data all at 1: up to 10
+            # a side whose data stays within half a decade of 1 keeps its data edge (no empty decade below a
+            # 0.95..3.7 panel); a panel with neither side past it goes to 10 so it carries a tick besides 1
+            ext = lambda v, f, d: 10.0 ** f(np.log10(v) + d) if abs(np.log10(v)) > 0.5 else v
+            ratio = (ext(float(p.min()), np.floor, 1e-9), ext(max(ratio[1], 1.0), np.ceil, -1e-9))
+            if ratio[0] > 10 ** -0.5 and ratio[1] < 10 ** 0.5:
+                ratio = (ratio[0], 10.0)
     # every log ratio panel at RATIO_TALL_H (third cold read 2026-12-14: one tick style and height across a set, a
     # quarter-height panel under a tall histogram read squeezed)
     tall = log_ratio and auto
@@ -803,6 +806,13 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
         r.set_yscale("log")
         pad = 1.6   # a fifth of a decade past the enclosing powers: a line on the end tick clears the frame
         lo_f = ratio[0] / pad
+        if zero:   # a band under the lowest ratio, one marker row per arm empty somewhere (fourth cold read 2026-12-14:
+            # rows inside the data range read as ratio values); its share of the panel from the panel's height
+            k = int(sum((x == 0).any() for x in rats))
+            h_pt = ax.get_position().height * ax.figure.get_figheight() * 72 * (RATIO_TALL_H if tall else 0.25)
+            F = min(0.45, (4 + 4.5 * k) / max(h_pt, 1.0))
+            L, H = np.log10(ratio[0]), np.log10(ratio[1] * pad)
+            lo_f = min(lo_f, 10.0 ** ((L - F * H) / (1 - F)))
         r.set_ylim(lo_f, ratio[1] * pad)
         ticks = log_ticks(*ratio, most=7)   # the range ends on powers of ten: one tick per decade
         labels = _log_tick_labels(ticks)

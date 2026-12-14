@@ -177,12 +177,14 @@ def test_log_ratio_decade_ticks_same_height():
     e = np.arange(5.0)
     t = np.full(4, 100.0)
     hs = []
-    for pred, want in (([105, 150, 250, 370], {1.0, 10.0}), ([2.4, 100, 1000, 59400], {0.01, 0.1, 1.0, 10.0, 100.0, 1000.0})):
+    for pred, want in (([105, 150, 250, 370], {1.0, 10.0}), ([95, 150, 250, 370], {1.0, 10.0}),
+                       ([2.4, 100, 1000, 59400], {0.01, 0.1, 1.0, 10.0, 100.0, 1000.0})):
         fig, ax = ps.figure()
         r = ps.true_pred_hist(ax, [dict(label="m", edges=e, truth=t, pred=np.array(pred, float))], log_ratio=True)
         assert set(r.get_yticks()) == want, r.get_yticks()
         lo, hi = r.get_ylim()
         assert lo < min(want) and hi > max(want)
+        assert min(pred) < 100 * 10 ** -0.5 or lo > 0.5, lo   # 0.95..3.7: no empty decade below 0.95
         assert len(r.yaxis.get_minorticklocs()) > 0   # 2..9 x 10^k: the axis reads as log
         hs.append(r.get_position().height / ax.get_position().height)
     assert np.isclose(hs[0], hs[1]) and hs[0] > 0.4, hs

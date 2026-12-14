@@ -233,9 +233,8 @@ def draw(o, name):
           "log_ratio": True, "fit_top": True, "legend_pt": "min", "h_mult": 2.2,
           "legend": "upper right"}   # falling spectra: the legend over the tail needs the least headroom
     for r in hists(o):
-        # one log ratio range per probe's distributions, set by its data (cold read 2026-12-14)
-        tp["shared_ratios"] = [[d["pred"][i] / d["truth"][i] for i in range(len(d["truth"])) if d["truth"][i] > 0]
-                               for k in dists(r) for d in r[k] if d["arm"] in st]
+        # each figure's log ratio range from its own bins, out to powers of ten (third cold read 2026-12-14: one
+        # range over a probe's six distributions squeezed its p_T and y panels)
         base = f"{figs}/{name}_%s_{r['probe']}"
         fin = sorted(r["pdg"][2:], key=lambda i: abs(i) == 25)   # t tbar before H: one spelling with the family labels
         proc = tex(r["pdg"][:2] + fin)
