@@ -96158,7 +96158,7 @@ entries:
     '3': FA-jeanzay-ef4af72b FA-jeanzay-aee6d1a7 FA-jeanzay-2ac26f3c FA-jeanzay-c01d935c FA-jeanzay-3ec07d69 FA-jeanzay-82f5293b
       FA-jeanzay-339a24df FA-jeanzay-bca89979 FA-jeanzay-0e27a4f7 FA-jeanzay-a85ec792 FA-jeanzay-c1173271 FA-jeanzay-1ee74b77
       FA-jeanzay-9ca8bdb7 FA-jeanzay-65ff79ce FA-jeanzay-6e82b796
-    '1': detach ftedge_s7tt_cells (cells.json, CC sync, reread.py s7 CPU job)
+    '1': FA-ccin2p3-9181790e
     '4': FA-jeanzay-d6dcdf7b FA-jeanzay-e4fc48dc FA-jeanzay-2e000173 FA-jeanzay-fd54279b FA-jeanzay-431058f6 FA-jeanzay-3d55a3a6
   targets:
   - batch: step2_smoke
@@ -96391,7 +96391,7 @@ entries:
     '2': '2026-12-14T15:04:10+00:00'
     '3': '2026-12-14T17:09:14+00:00'
     '4': '2026-12-14T17:09:44+00:00'
-    '1': '2026-12-14T17:08:24+00:00'
+    '1': '2026-12-14T17:25:10+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
       do across the training, really really look into anything and everything you can think of that can explain what's happening,
