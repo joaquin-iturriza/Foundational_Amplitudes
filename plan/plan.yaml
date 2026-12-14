@@ -65084,7 +65084,7 @@ entries:
     - text: Loss MSE on the standardized log|M|^2 (amp_trafos log, standardization), L2 regularisation, sign head; 8000 steps
         (increment_steps), CosineAnnealingLR, batch 16384; D_train = data.train_subsample (1000 at d6), val/test read capped
         at eval_subsample 10000; EMA on
-      src: /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/trm7/cfg_r3_d6.yaml:15-149
+      src: /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/trm7/cfg_r3_d6.yaml:15-210
       cited: 'train_subsample: 1000 eval_subsample: 10000 phase_space_on_pool: true subsample: null include_permsym: true
         train_test_val: - 0.4 - 0.5 - 0.1 no_props: false trafos: {} amp_trafos: - log - standardization incl_fvs: false use_PIDs:
         false spin_onehot: true color_onehot: true generation_feature: true generation_onehot: true prop_is_massless: true
@@ -65107,11 +65107,19 @@ entries:
         heterosc_rank_curve: false rank_curve_max_events: 50000 loss_aggregation: mean excess_reference: null excess_beta:
         0.0 sign_head: true sign_loss_weight: 1.0 loss_aggregation_tau: 0.0 val_aggregation: geometric_mean dtype: float32
         regularization: L2 regularization_lambda: 1.746205e-07 result_path: /lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/tp3_r3fte_ee_bb_nlo_d6/results/hp0050_t8000_1790909703.json
-        is_dyhpo_run: true increment_steps: 8000'
-      at: '2026-12-14T02:40:48+00:00'
+        is_dyhpo_run: true increment_steps: 8000 plot: true plotting: histograms: true delta: true delta_prepd: true loss:
+        true loss_log_scale: true plot_without_regularization: true plot_mse_het: true per_process_pages: null model: _target_:
+        wrappers.AmplitudeLLoCaWrapper token_size: 0 d_particle_hidden: 16 particle_encoder_hidden: 0 use_diagrams: false
+        use_pair_bias: false pair_bias_hidden: 16 pair_bias_clamp: 4.0 pair_bias_max_props: 48 pair_bias_logit_cap: 8.0 diagram_scanned_mass:
+        false use_diagram_virtuality: false virt_standardize: true virt_clamp: 4.0 virt_log_scale: 0.1 virt_mode: edge d_diag:
+        32 diagrams_dir: data/diagrams diagram_encoder: d_model: 64 n_heads: 4 n_layers: 3 k_pe: 8 max_diagrams: 512 net:
+        _target_: models.lloca.LLOCAMuPTransformer num_scalars: null hidden_channels_mlp: 128 num_layers_mlp: 2 in_channels:
+        null attn_reps: 8x0n+2x1n out_channels: 1 num_blocks: 8 num_heads: 8 freeze_framesnet: false checkpoint_blocks: false
+        loss: ${training.loss} sigma_after_pool: true detach_sigma_backbone: false run_name: trial_0050 base_dir: /lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes
+        jobid: null seed: 42 debug: false warm_start_idx: 0 run_dir: /lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/tp3_r3fte_ee_bb_nlo_d6/trial_0050
+        save: true use_mlflow: false save_source: true ema: true'
+      at: '2026-12-14T02:42:49+00:00'
       by: aa84a203c9dfe0d22
-      checked_at: '2026-12-14T02:42:05+00:00'
-      wrong: 'ema: true at yaml line 210, outside the cited range'
     - text: 'Checkpoint: models/model_run0_best.pt, the validation minimum; eval loads it as the run validated it (EMA weights
         when the checkpoint carries them, else the stored weights; ema_applied in eval_delta.json)'
       src: tools/rebuild_run.py:95-114
