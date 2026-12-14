@@ -34,7 +34,9 @@ def test_claims_hook_bypasses_still_refused():
               "python3 -c 'import os,subprocess; subprocess.run([\"git\",\"commit\",\"-m\",\"x\"], "
               "env={**os.environ, \"%s_COUNT\": \"1\"})'" % GC):
         assert _git_guard(c) == 2, c
-    for c in ("git log -S'%s_COUNT' --oneline" % GC, "cd %s/hooks && ls > /tmp/x" % GH, "grep -rn %s/hooks tools" % GH):
+    for c in ("git log -S'%s_COUNT' --oneline" % GC, "cd %s/hooks && ls > /tmp/x" % GH, "grep -rn %s/hooks tools" % GH,
+              # misfire of 71bfc0c88 itself (2026-12-14): a quoted note text naming it is data
+              "python3 tools/plan.py finding x --text \"a %s key set in code\"" % GC):
         assert _git_guard(c) == 0, c                            # reads stay notes
 
 

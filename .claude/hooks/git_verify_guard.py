@@ -226,12 +226,14 @@ def mention_outside_readers(cmd):
     """GIT_CONFIG* or .git/config|hooks in a command that is not a reader (cmdparse.READERS): the 12-13 narrowing made
     every such mention a note; restored 2026-12-14 as a refusal, its recorded misfire (a read-only `git log -S`, a grep)
     passing. An unparsable command: the raw-text form, outside quotes and heredocs."""
+    if not MENTION.search(cmdparse.scan_text(cmd)):     # only inside quotes or a heredoc: data (a message, a note text)
+        return False
     try:
         segs = cmdparse.all_segments(cmd)
     except Exception:
         segs = None
     if segs is None:
-        return bool(MENTION.search(cmdparse.scan_text(cmd)))
+        return True
     for seg in segs:
         ws = cmdparse.words(seg)
         if any(MENTION.search(t) for t in seg) and cmdparse.prog(ws) not in cmdparse.READERS | {"cd", "pushd"}:   # a write after cd: git_path_write
