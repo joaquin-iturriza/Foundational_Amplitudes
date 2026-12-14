@@ -287,3 +287,13 @@ def test_ylabel_superscript_not_cut_at_left_edge(tmp_path):
     base = str(tmp_path / "lab2")
     ps.save(fig, base)
     assert ps.edge_ink(base + ".png") == []
+
+
+def test_top_tick_superscript_not_cut_at_top_edge(tmp_path):
+    """replays the fifth cold read of storyline4b (2026-12-14): a log y axis ending on a power of ten put its 10^5 label
+    at the box's top, its superscript cut by the canvas's top edge; a tick label at the top now gets the spine pad"""
+    fig, ax = ps.figure()
+    ax.plot([1, 10], [0.3, 6e3]); ax.set_yscale("log"); ax.set_ylim(0.2, 1e5)
+    base = str(tmp_path / "toptick")
+    ps.save(fig, base)
+    assert "top" not in ps.edge_ink(base + ".png")

@@ -289,6 +289,10 @@ def layout(fig, max_iter: int = 3) -> None:
                 # (D941 cold read: the ^2 of |M|^2_pred cut at the canvas's left edge in paper_target_med)
                 if ax.yaxis.label.get_text():
                     l = l + SPINE_PAD_IN
+                # a tick label at the top of the box (a log axis ending on 10^k): its superscript reaches past its
+                # extent too (fifth cold read of storyline4b 2026-12-14: 10^5 cut at the canvas's top edge)
+                if any(tl.get_text() and tl.get_window_extent(rend).y1 > ab.y1 for tl in ax.get_yticklabels()):
+                    t = t + SPINE_PAD_IN
             except Exception:
                 pass
             dec[ax] = (l, r, b, t)
@@ -758,7 +762,8 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
             e, t = np.asarray(m["edges"], float), np.asarray(m["truth"], float)
             f = np.flatnonzero(t)
             lo, hi = min(lo, e[f[0]]), max(hi, e[f[-1] + 1])
-            ax.stairs(t, e, color="k", label=lab, zorder=5, linestyle=m.get("style", {}).get("linestyle", "-"))
+            ax.stairs(t, e, color="k", label=lab, zorder=5, linestyle=m.get("style", {}).get("linestyle", "-"),
+                      **({"lw": m["style"]["lw"]} if "lw" in m.get("style", {}) else {}))   # a process told by line width
     else:
         ax.stairs(tc, te, color="k", label="truth", zorder=5)   # first in the legend, on top of the predictions
     rats = []

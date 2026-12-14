@@ -273,8 +273,10 @@ def draw(o, name):
     pdraw({"kind": "box", "out": f"{figs}/{name}_thirds", "records": recs, "arms": st, "groups": groups,
            "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.6, "legend_pt": "min"})
     tp = {"kind": "truepred", "arms": st, "ylabel": NEV, "ratio_label": r"$N_{\rm pred}/N_{\rm true}$",
-          "log_ratio": True, "pow_ticks": True, "fit_top": True, "legend_pt": "min", "h_mult": 2.2,
-          "legend": "upper right"}   # falling spectra: the legend over the tail needs the least headroom
+          "log_ratio": True, "pow_ticks": True, "fit_top": True, "legend_pt": "min", "h_mult": 2.8, "fit_pad": 0.03,
+          "legend": "upper right"}   # falling spectra: the legend over the tail needs the least headroom; a taller box and
+    # a small pad shrink the legend's share of the y range (fifth cold read 2026-12-14: up to 3 empty decades above the
+    # data; two legend columns do not fit the box at the smallest legend font)
     for r in hists(o):
         # each figure's log ratio range from its own bins, out to powers of ten (third cold read 2026-12-14: one
         # range over a probe's six distributions squeezed its p_T and y panels)
@@ -293,11 +295,12 @@ def draw(o, name):
 
 
 def ratio_axis(recs):
-    """a log ratio axis when some bin's N_pred/N_true leaves [10^-0.5, 10^0.5], else a linear one fitted to the data
-    (cold read 4, 2026-12-14: a 0.3-15 log axis squashed the multi-H panels' 10-40% deviations)"""
+    """a linear ratio axis fitted to the data when the bins' N_pred/N_true span under a decade (max/min < 10), else a
+    log one (cold read 4, 2026-12-14: a 0.3-15 log axis squashed the multi-H panels' 10-40% deviations; cold read 5: a
+    log 0.6-15 axis for s s~ -> Z H H's ratios of 1-3.3)"""
     q = np.concatenate([np.asarray(d["pred"], float)[np.asarray(d["truth"]) > 0] / np.asarray(d["truth"], float)[np.asarray(d["truth"]) > 0]
                         for d in recs])
-    wide = (q <= 0).any() or np.abs(np.log10(q[q > 0])).max() > 0.5
+    wide = (q <= 0).any() or q.max() / q.min() >= 10
     return {} if wide else {"log_ratio": False, "pow_ticks": False}
 
 
@@ -307,7 +310,8 @@ KEY_ARMS = ("qn", "no_BL_spin", "pid")   # the overlay's arms: all QN, the t tba
 def overlay(o, st, figs, name):
     """g g -> t tbar H against d dbar -> t tbar H in one figure per observable (cold read 4, 2026-12-14): sqrt(s_hat)
     and p_T,H, each process's truth and predictions normalised to its true total (shapes; the ratio unchanged),
-    solid g g, dashed d dbar, colour by arm, N_pred/N_true under it"""
+    colour and line style by arm as in the per-process figures, the process by line width (thick g g, thin d dbar: fifth
+    cold read 2026-12-14, dashed meant an arm in the per-process figures and a process here), N_pred/N_true under it"""
     from tools.plot import draw as pdraw
     H = {r["probe"]: r for r in hists(o)}
     if not all(p in H for p in NAMED):
@@ -315,17 +319,17 @@ def overlay(o, st, figs, name):
     lab = {"v4_gg_httx": r"$gg$", "v4_ddx_httx": r"$d\bar d$"}
     for obs, xl in (("shat", r"$\sqrt{\hat s}$ [GeV]"), ("pt_h", XLAB["pt_h"])):
         arms, recs = {}, []
-        for p, ls in zip(NAMED, ("-", "--")):
+        for p, lw in zip(NAMED, (2.4, 0.9)):
             for a in KEY_ARMS:
                 k = f"{a}_{p}"
-                arms[k] = {**st[a], "line": ls, "label": f"{st[a]['label']}, {lab[p]}", "truth_label": f"truth, {lab[p]}"}
+                arms[k] = {**st[a], "lw": lw, "label": f"{st[a]['label']}, {lab[p]}", "truth_label": f"truth, {lab[p]}"}
                 d = next(x for x in H[p][obs] if x["arm"] == a)
                 n = float(sum(d["truth"]))
                 recs.append({"arm": k, "edges": d["edges"], "truth": [v / n for v in d["truth"]],
                              "pred": [v / n for v in d["pred"]]})
         sp = {"kind": "truepred", "arms": arms, "ylabel": r"$N_{\rm ev}/N_{\rm true}^{\rm tot}$",
               "ratio_label": r"$N_{\rm pred}/N_{\rm true}$", "log_ratio": True, "pow_ticks": True, "fit_top": True,
-              "legend_pt": "min", "h_mult": 2.2, "legend": "upper right", "xlabel": xl}
+              "legend_pt": "min", "h_mult": 2.8, "fit_pad": 0.03, "legend": "upper right", "xlabel": xl}
         pdraw({**sp, **ratio_axis(recs), "xscale": "log", "out": f"{figs}/{name}_overlay_tth_{obs}", "records": recs})
 
 def ratio_summary(o):
