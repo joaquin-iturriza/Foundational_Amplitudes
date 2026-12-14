@@ -14,6 +14,8 @@ process's mu-MSE of the standardised target (HETEROSC runs).
 EVAL_FROZEN=1 builds on the run's own data_stats.json (as a fine-tune reads its parent's, rebuild_run's route) instead of
 refitting them on this site's train pools: for a run read on a site whose train pools are not the ones it trained on
 (each site generates its own; the finale parent trained on lxplus, read on CC). The val pools must still be the run's.
+EVAL_MED=1 also writes the per-event validation predictions (experiment.evaluate, evaluation.save_predictions) and
+prints one EVAL_MED JSON line: per process med|log(|M|^2_pred/|M|^2_true)| over its validation events (med_log_ratio).
 """
 import json, os, sys, tempfile
 import atexit, shutil
@@ -28,7 +30,14 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import siteconf  # noqa: E402
 from rebuild_run import _build, load_best_weights  # noqa: E402
 
-for run_dir in sys.argv[1:]:
+def med_log_ratio(z):
+    """{process: median over its events of |log|pred| - log|true||} from a preds_<split>.npz's raw_pred/raw_truth (|M|^2)."""
+    r = np.abs(np.log(np.abs(z["raw_pred"].ravel())) - np.log(np.abs(z["raw_truth"].ravel())))
+    pid = z["process_id"].ravel()
+    return {str(n): float(np.median(r[pid == i])) for i, n in enumerate(z["names"]) if (pid == i).any()}
+
+
+for run_dir in (sys.argv[1:] if __name__ == "__main__" else []):
     cfg = OmegaConf.load(os.path.join(run_dir, "config.yaml"))
     with open_dict(cfg):
         cfg.train = False; cfg.evaluate = False; cfg.plot = False; cfg.save = False
@@ -77,3 +86,12 @@ for run_dir in sys.argv[1:]:
         "proc_val_losses_no_reg": {n: v[-1] for n, v in exp.proc_val_losses_no_reg.items()},
         "proc_val_mse": getattr(exp, "proc_val_mse", {}),
         "prepd_std": saved["prepd_std"]}), flush=True)
+    if os.environ.get("EVAL_MED") == "1":
+        with open_dict(exp.cfg):
+            exp.cfg.evaluation.save_predictions = True
+        exp.evaluate()
+        z = np.load(os.path.join(cfg.run_dir, "preds_val.npz"))
+        med = med_log_ratio(z)
+        print("EVAL_MED " + json.dumps({"run_dir": run_dir, "truth_kind": str(z["truth_kind"]), "dtype": str(z["raw_pred"].dtype),
+                                        "n_nonfinite": sum(not np.isfinite(v) for v in med.values()),
+                                        "med_log_ratio": med}), flush=True)
