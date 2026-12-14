@@ -106859,10 +106859,11 @@ entries:
     '1': the step-2 pair's held-out read (whether the level test is still needed); held by D912 "1. Not yet" until then
     '2': 2026-12-15 unless the main session briefs a fresh owner first (hand-off written 2026-12-14, previous owner closed
       near the context limit)
+    '4': FA-ccin2p3-ab6ff308 FA-ccin2p3-33a026f7 FA-ccin2p3-a51add5d FA-ccin2p3-c31c0d7b
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
     '2': '2026-12-14T10:59:30+00:00'
-    '4': '2026-12-14T10:42:36+00:00'
+    '4': '2026-12-14T17:54:40+00:00'
   handoff:
     state: 'Step 2 written up in docs/results.tex ''Where T_g loses, and why'' with fig:fg_fails (2836911f8; verify_claims
       0 problems; notes-editor PASS). The six fails figures were redrawn after both cold reads; the last round, at 2172dee13
