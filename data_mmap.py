@@ -1273,7 +1273,11 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None, draw=None):
     mom, pdg, amp, rs = (_open(d, n) for n in ("mom", "pdg", "amp", "rs"))
     logF = _open(fdir, "logF") if phys_on else None
     logTP = _open(tdir, "logTP") if tdir is not None else None
-    fac_on = phys_on or logTP is not None
+    # data.target_over_born: a one-loop pool's V/B (with K's division or the offset O), built from the pool's own rows
+    # by the in-memory path's code (experiment._one_loop_target); under target_over_born_tree_r only the one-loop pools
+    vb_on = bool(cfg.data.get("target_over_born", False))
+    sub = cfg.data.get("target_loop_subtract", None)
+    fac_on = phys_on or logTP is not None or (vb_on and bool(cfg.data.get("target_loop_factor", False)))
 
     # ---- tokens: the registrations the in-memory path makes as it loads (each pool's distinct ids, ascending, in
     #      load order), then one table per process over every id of the cache ----
@@ -1333,23 +1337,38 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None, draw=None):
                         f"{exp._dimless_mass_stats[0]:.3f}, std {exp._dimless_mass_stats[1]:.3f}")
 
     # ---- amplitudes: the target factor, then the shared transform / standardization (frozen or fitted here) ----
-    raw, fac, exact = {}, {}, {}
+    raw, fac, exact, off = {}, {}, {}, {}
     for r in roles:
         for n in names:
             s, k = seg_of[(r, n)], need[(r, n)]
-            ev = _ev(_sel(need, draw or {}, r, n), s["ev0"])
+            ix = _sel(need, draw or {}, r, n)
+            ev = _ev(ix, s["ev0"])
             a = np.asarray(amp[ev], dtype=np.float64).reshape(-1, 1)
-            if r != "train":   # the exact float64 truth scored (T/F, as in memory); val/test only (host RAM)
-                exact[(r, n)] = a.reshape(-1).copy()
+            vb = vb_on and not exp._tree_on_r(n)
+            K = O = None
+            if vb:   # the cache's row i of a segment is the pool's row i (_build_base), so the sidecars pair by row
+                P = s["P"]
+                rows = ix if not isinstance(ix, slice) else k
+                pr = np.asarray(np.load(paths[r][n], mmap_mode="r")[ix if not isinstance(ix, slice) else slice(0, k)])
+                assert np.array_equal(pr[:, -1], a[:, 0]), f"data.memmap: {r}/{n}: the cache's |M|^2 is not the pool's"
+                a, K, O = exp._one_loop_target(n, paths[r][n], rows, r, pr[:, :P * 4], pr[:, P * 4:-1].astype(int),
+                                               a, None, sub)
+                del pr
+            if r != "train":   # the exact float64 truth scored (T/F + O, as in memory); val/test only (host RAM)
+                # in memory's own operations (raw / amp_factor + offset, amp_factor = 1/K), so the truth is bitwise the same
+                exact[(r, n)] = ((a / (1.0 / K) if K is not None else a) + (O if O is not None else 0.0)).reshape(-1)
             if fac_on:
                 lf = np.zeros(k)
-                if phys_on:
+                if phys_on and not exp._vb_pool(n):   # a V/B pool under tree_r is never R-divided (as in memory)
                     lf += np.asarray(logF[ev])
                 if logTP is not None:
                     lf += np.asarray(logTP[ev])
                 F = np.exp(lf).reshape(a.shape)
-                fac[(r, n)] = F
-                a = a * F
+                a = a * F   # a is already V/(BK): K enters the stored factor only, as in memory's amp_factor
+                # kept like R's factor (raw x F, F = 1/K) so evaluation gives back V/B
+                fac[(r, n)] = F / K if K is not None else F
+            if sub:
+                off[(r, n)] = O.reshape(-1) if O is not None else np.zeros(k)
             raw[(r, n)] = a
     if logTP is not None:
         LOGGER.info(f"target_propagators ON (memmap): {sum(1 for v in tmeta['props'].values() if v)}/{len(names)} "
@@ -1369,10 +1388,10 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None, draw=None):
 
     # ---- per-event arrays in each role's shuffled order (rng seed 42 over train, val, test, as in memory) ----
     rng = np.random.default_rng(seed=42)
-    ev_rows, keys, amps, pids, facs, exs, counts = [], [], [], [], [], [], {}
+    ev_rows, keys, amps, pids, facs, offs, exs, counts = [], [], [], [], [], [], [], {}
     exp._role_perm = {}
     for r in roles:
-        rr, kk, aa, pp_, ff = [], [], [], [], []
+        rr, kk, aa, pp_, ff, oo = [], [], [], [], [], []
         for n in names:
             i = pidx[n]
             s, k = seg_of[(r, n)], need[(r, n)]
@@ -1387,6 +1406,8 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None, draw=None):
             pp_.append(np.full(k, i, dtype=np.int32))
             if fac_on:
                 ff.append(fac.pop((r, n)).reshape(-1))
+            if sub:
+                oo.append(off.pop((r, n)))
         perm = rng.permutation(sum(len(x) for x in rr))
         exp._role_perm[r] = perm
         counts[r] = len(perm)
@@ -1396,6 +1417,8 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None, draw=None):
         pids.append(np.concatenate(pp_)[perm])
         if fac_on:
             facs.append(np.concatenate(ff)[perm])
+        if sub:
+            offs.append(np.concatenate(oo)[perm])
         if r != "train":
             exs.append(np.concatenate([exact.pop((r, n)) for n in names])[perm])
     ev_rows = np.concatenate(ev_rows)
@@ -1405,6 +1428,7 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None, draw=None):
     exp.all_amplitudes = np.concatenate(amps, axis=0)
     exp.all_process_ids = np.concatenate(pids)
     exp.all_amp_factor = np.concatenate(facs) if fac_on else None
+    exp.all_amp_offset = np.concatenate(offs) if sub else None   # data.target_loop_subtract: added back at evaluation
     del amps, pids, facs
 
     # ---- order features; the off-shellness columns' statistics over every role (as in memory) ----

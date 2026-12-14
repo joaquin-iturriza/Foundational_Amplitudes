@@ -4,6 +4,12 @@ CPU only. Run as a script (pytest is shadowed by the stray root-level py.py):
     python tests/test_memmap_data.py                       # sections 0-1: reductions, dataset, sampler
     python tests/test_memmap_data.py --sweep-config sweep/sweep_config_dancat_het_pre.yaml --n-procs 4 \\
         --out $SCRATCH/zz_memmap_test                       # + section 2: end to end on a recipe's pools
+    python tests/test_memmap_data.py --sweep-config sweep/sweep_config_catcase_v4_qn.yaml --n-procs 0 \
+        --set data.processes_file=analysis/loop_r/recipes/mmap_vb_check.yaml --set ++data.target_over_born=true \
+        --set ++data.target_over_born_tree_r=true --set ++data.target_loop_subtract=U --out $SCRATCH/zz_memmap_vb
+        (V/B and V/B - U on one-loop pools, trees on R: experiment._one_loop_target on both paths, plan loop_r step 10;
+        again with ++data.target_loop_factor=true in place of target_loop_subtract, and with target_loop_line=true too:
+        V/(BK), whose K enters the stored factor and never the trained target a second time)
     python tests/test_memmap_data.py --run-config runs/catalog_v4_short/v4_het_default25 --n-procs 12 \
         --set ++data.train_subsample=2000 --out $SCRATCH/zz_memmap_test   # section 2 on a run's own config
         (dimensionless_inputs, target_physics_factor with target_physics_orders, off-shellness)
@@ -115,7 +121,7 @@ def _build(sweep_config, n_procs, out, extra):
     elif RUN_CONFIG:    # a run's own config.yaml (--run-config), its overrides (--set) first
         cfg, _ = run_cfg(RUN_CONFIG, n_procs, out, list(SET) + list(extra) + ["training.num_workers=2"])
     else:
-        cfg, _ = sweep_cfg(sweep_config, n_procs, out, list(extra) + ["training.num_workers=2"])
+        cfg, _ = sweep_cfg(sweep_config, n_procs, out, list(SET) + list(extra) + ["training.num_workers=2"])
     torch.set_default_dtype(torch.float32)
     exp = AmplitudeExperiment(cfg)
     exp._init(); exp.init_physics(); exp.init_geometric_algebra()
@@ -136,8 +142,11 @@ def _build(sweep_config, n_procs, out, extra):
     for k in ("all_amplitudes", "all_process_ids"):
         snap[k] = np.asarray(getattr(exp, k))
     snap["all_amp_factor"] = None if exp.all_amp_factor is None else np.asarray(exp.all_amp_factor)
+    # data.target_loop_subtract: the per-event offset added back at evaluation (both paths: _one_loop_target)
+    snap["all_amp_offset"] = None if getattr(exp, "all_amp_offset", None) is None else np.asarray(exp.all_amp_offset)
     snap["flags"] = {k: bool(exp.cfg.data.get(k, False)) for k in (
-        "dimensionless_inputs", "target_physics_factor", "target_physics_orders", "offshell_per_event")}
+        "dimensionless_inputs", "target_physics_factor", "target_physics_orders", "offshell_per_event",
+        "target_over_born", "target_over_born_tree_r")}
     snap["perm"] = {r: np.asarray(v) for r, v in exp._role_perm.items()}
     it = iter(exp.train_loader)
     snap["train"] = [b for _, b in zip(range(4), it)]      # up to 4 (a small selection has fewer)
@@ -231,6 +240,8 @@ def _compare(A, B, label):
         elif k in ("prepd_mean", "prepd_std") and A.get("all_amp_factor") is not None:
             assert np.allclose(np.asarray(a, np.float64), np.asarray(b, np.float64), rtol=FACTOR_RTOL, atol=0), \
                 f"{label}: {k} differs beyond rtol {FACTOR_RTOL}: {a} vs {b}"
+        elif k == "all_amp_offset":
+            assert (a is None) == (b is None) and (a is None or np.array_equal(a, b)), f"{label}: {k} differs"
         elif k in ("particles_flat", "tokens_flat", "all_amplitudes", "all_process_ids",
                    "all_order_labels", "split_train", "exact_val_test"):
             assert a.shape == b.shape and np.array_equal(a.astype(np.float64), b.astype(np.float64)), \
