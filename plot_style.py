@@ -762,7 +762,7 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
             e, t = np.asarray(m["edges"], float), np.asarray(m["truth"], float)
             f = np.flatnonzero(t)
             lo, hi = min(lo, e[f[0]]), max(hi, e[f[-1] + 1])
-            ax.stairs(t, e, color="k", label=lab, zorder=5, linestyle=m.get("style", {}).get("linestyle", "-"),
+            ax.stairs(t, e, color="k", label=lab, zorder=5,   # solid: a process is told by line width (storyline4b)
                       **({"lw": m["style"]["lw"]} if "lw" in m.get("style", {}) else {}))   # a process told by line width
     else:
         ax.stairs(tc, te, color="k", label="truth", zorder=5)   # first in the legend, on top of the predictions
@@ -1587,6 +1587,39 @@ def edge_ink(png: str, px: int = 1, level: float = 0.6) -> list:
     return [k for k, v in sides.items() if (v < level).any()]
 
 
+CROWD_ARMS = 4        # more labelled arms than this on one panel is crowded (Joaquin 2026-12-14: "the plots are unreadable")
+CROWD_FRAC = 0.2     # ... or more than this share of the points lies within one marker size of another series' point
+
+
+def crowding(fig) -> list:
+    """Notes (never a refusal) for each axes with more than CROWD_ARMS labelled arms or more than CROWD_FRAC of its
+    plotted points within one marker size (display space) of a point of a different artist."""
+    from scipy.spatial import cKDTree
+    fig.canvas.draw()
+    out = []
+    for i, ax in enumerate(fig.axes):
+        arts = [a for a in list(ax.lines) + list(ax.collections) if a.get_visible()]
+        arms = {str(a.get_label()) for a in arts if not str(a.get_label()).startswith("_")}
+        if len(arms) > CROWD_ARMS:
+            out.append(f"axes {i}: crowded, {len(arms)} arms on one panel (more than {CROWD_ARMS})")
+        pts, ids = [], []
+        for k, a in enumerate(arts):
+            xy = a.get_xydata() if hasattr(a, "get_xydata") else a.get_offsets()
+            xy = np.asarray(xy, float).reshape(-1, 2)
+            xy = xy[np.isfinite(xy).all(1)]
+            if len(xy):
+                pts.append(ax.transData.transform(xy)); ids += [k] * len(xy)
+        if not pts:
+            continue
+        P, ids = np.vstack(pts), np.asarray(ids)
+        r = mpl.rcParams["lines.markersize"] * fig.dpi / 72
+        close = sum(bool((ids[nb] != ids[j]).any()) for j, nb in enumerate(cKDTree(P).query_ball_point(P, r)))
+        frac = close / len(P)
+        if frac > CROWD_FRAC:
+            out.append(f"axes {i}: crowded, {frac:.0%} of the points lie within one marker size of another series' point")
+    return out
+
+
 def save(fig, base: str, repo: str | None = None) -> str:
     """Save `fig` as BOTH `<base>.png` and `<base>.pdf` (repo convention, no exceptions).
 
@@ -1637,6 +1670,9 @@ def save(fig, base: str, repo: str | None = None) -> str:
     for w in warns:
         print(f"  !! {os.path.basename(base)}: {w}")
     rec = layout_record(fig, os.path.basename(base))
+    rec["crowded"] = crowding(fig)
+    for c in rec["crowded"]:
+        print(f"  NOTE {os.path.basename(base)}: {c}")
     keep_sent(base)
     fig.savefig(base + ".png")
     fig.savefig(base + ".pdf")
