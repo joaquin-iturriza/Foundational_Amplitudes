@@ -181,7 +181,8 @@ def test_log_ratio_decade_ticks_same_height():
                        ([2.4, 100, 1000, 59400], {0.01, 0.1, 1.0, 10.0, 100.0, 1000.0})):
         fig, ax = ps.figure()
         r = ps.true_pred_hist(ax, [dict(label="m", edges=e, truth=t, pred=np.array(pred, float))], log_ratio=True)
-        assert set(r.get_yticks()) == want, r.get_yticks()
+        # a tick at each power (past five decades every other one unlabelled minor: fourth cold read, labels overlapped)
+        assert set(r.get_yticks()) | (want & set(r.yaxis.get_minorticklocs())) == want, r.get_yticks()
         lo, hi = r.get_ylim()
         assert lo < min(want) and hi > max(want)
         assert min(pred) < 100 * 10 ** -0.5 or lo > 0.5, lo   # 0.95..3.7: no empty decade below 0.95

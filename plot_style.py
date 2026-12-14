@@ -774,7 +774,7 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
     # quarter-height panel under a tall histogram read squeezed)
     tall = log_ratio and auto
     r = hist_ratio(ax, RATIO_TALL_H if tall else 0.25)
-    any_lone = False
+    any_lone, thin = False, []
     for m, rat in zip(models, rats):
         st = m.get("style", {})
         ax.stairs(np.asarray(m["pred"], float), np.asarray(m["edges"], float), label=m["label"], **st)
@@ -819,6 +819,11 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
             lo_f = min(lo_f, 10.0 ** ((L - F * H) / (1 - F)))
         r.set_ylim(lo_f, ratio[1] * pad)
         ticks = log_ticks(*ratio, most=7)   # the range ends on powers of ten: one tick per decade
+        thin = []
+        if len(ticks) > 5:   # past five decades every other one labelled, 10^0 among them, the rest unlabelled minor
+            # ticks (fourth cold read 2026-12-14: seven labels overlapped in a ratio panel)
+            thin = [v for v in ticks if round(np.log10(v)) % 2]
+            ticks = [v for v in ticks if v not in thin]
         labels = _log_tick_labels(ticks, pow_ticks)
         if zero:   # each arm's markers one row up from the frame's bottom edge, so arms empty in one bin do not cover each other
             from matplotlib.transforms import offset_copy
@@ -866,7 +871,8 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
             ticks = [ratio[0], ratio[1]]
         labels = [f"{v:.{nd}f}".rstrip("0").rstrip(".") for v in ticks]
     r.set_yticks(ticks, labels)
-    r.yaxis.set_minor_locator(mpl.ticker.LogLocator(subs=np.arange(2, 10), numticks=100) if log_ratio and not zero
+    r.yaxis.set_minor_locator(mpl.ticker.FixedLocator(thin) if log_ratio and thin else
+                              mpl.ticker.LogLocator(subs=np.arange(2, 10), numticks=100) if log_ratio and not zero
                               else mpl.ticker.NullLocator())   # unlabelled 2..9 x 10^k: the axis reads as log
     r.yaxis.set_minor_formatter(mpl.ticker.NullFormatter())
     ax.set_xlim(lo, hi)
