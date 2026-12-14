@@ -64222,8 +64222,15 @@ entries:
     decision: D627
     covers:
     - transfer_relmeasure (the ladder and star transfer-study plots redrawn in a relative measure)
+  - said_at: '2026-12-14T10:54:43.736000+00:00'
+    text: No retrain
+    decision: D937
+    answers_after: '2026-12-14T05:20:06+00:00'
+    covers:
+    - transfer_relmeasure
   decisions:
   - D627
+  - D937
   next:
     2: Main session sends the three b bbar redraws (rung_focus_relm, rung_focus_paper_relm, finale_synth_paper_relm) beside
       their 2026-11-30 versions after the cold read, then plan done transfer_relmeasure --writeup aae8c2e71
@@ -64271,8 +64278,10 @@ entries:
       traintime_hours of the 37 runs; lxplus/CC/Jean Zay runs and Jean Zay STORE archives for their checkpoints
     prior: 'Joaquin 2026-11-30: ''Just give me the plots without them then'' (the deleted ladder/finale runs left out); earlier
       star-arm cells were retrained from their own configs (par:ladder_relmeasure)'
-    blocks_steps: &id005
+    blocks_steps:
     - 4
+    answered_at: '2026-12-14T10:54:43.736000+00:00'
+    decision: D937
   owner:
     agent: aa84a203c9dfe0d22
     state: closed
@@ -65331,19 +65340,6 @@ entries:
       if:
       - 'Joaquin says retrain: design, review, submit at site pick''s width (2.1 GPU-h of training from the runs'' own records)'
       - 'Joaquin says leave them out: the cells stay named as checkpoint deleted; step dropped'
-  ask: You said 'Just give me the plots without them then' (2026-11-30) about the deleted ladder/finale runs. 37 further cells
-    of the synthetic-amplitudes pretraining's fine-tunes are fixed runs at the reference hyperparameters whose checkpoints
-    are also gone (no copy on CC, Jean Zay or lxplus), so they are missing from the relative-measure paper and finale figures
-    (e+e- -> d dbar, W+W-, d dbar 1-loop, b bbar 1-loop, Z gamma at D_train 10 to 10^3.5; nu_e nu_e~ at 10 to 10^2.5; t tbar
-    at 10, 10^1.5; u ubar -> Z g g g at 10). Retraining them from their own configs costs about 2.1 GPU-h of training (sum
-    of their recorded training times; 176 to 8000 steps each). Should we retrain them, or leave them out as with the other
-    deleted runs?
-  waiting_since: '2026-12-14T05:20:06+00:00'
-  searched: site decisions --project FA; docs/results.tex par:ladder_relmeasure ('retrained from their own'); scratch_sweeps.json
-    traintime_hours of the 37 runs; lxplus/CC/Jean Zay runs and Jean Zay STORE archives for their checkpoints
-  ask_prior: 'Joaquin 2026-11-30: ''Just give me the plots without them then'' (the deleted ladder/finale runs left out);
-    earlier star-arm cells were retrained from their own configs (par:ladder_relmeasure)'
-  blocks_steps: *id005
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
@@ -77768,7 +77764,7 @@ entries:
     searched: site decisions (D818, D922), CLAUDE.md scope rule
     prior: 'D818: "1. 3 seeds please"; earlier result par:uuddg-soft'
     blocks: step 34 verdict
-    blocks_steps: &id006
+    blocks_steps: &id005
     - 32
   owner:
     agent: a63ba658d57abc721
@@ -87111,7 +87107,7 @@ entries:
   searched: site decisions (D818, D922), CLAUDE.md scope rule
   ask_prior: 'D818: "1. 3 seeds please"; earlier result par:uuddg-soft'
   blocks: step 34 verdict
-  blocks_steps: *id006
+  blocks_steps: *id005
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
@@ -92329,7 +92325,7 @@ entries:
       constants, does that make charge irrelevant?" (no fine-tuning named); D922 "Please don''t do that under any circumstances
       unless I very explicitly ask, we don''t have the resources to be doing all that, we pretrain once and that''s it." (one
       parent each); no decision on fine-tuning these cells'
-    blocks_steps: &id007
+    blocks_steps: &id006
     - 3
   step_why:
     2:
@@ -92869,7 +92865,7 @@ entries:
   step_waits_at:
     '1': '2026-12-13T17:42:20+00:00'
     '2': '2026-12-13T17:18:25+00:00'
-  blocks_steps: *id007
+  blocks_steps: *id006
   setup:
     lines:
     - text: 'Arms: four fixed-HP pretrainings, one per chunk file analysis/qn_embedding/chunks_qnabl_v4_{no_BL,no_BL_spin,species,species_mass}_large.txt,
@@ -93166,7 +93162,7 @@ entries:
       in different kinematic regions, compare different methods."; earlier results: finding 2026-11-30 (step 2: on b b~ ->
       Z Z the val-MSE objective picks the losing HPs), finding 2026-12-13 (search picks)'
     blocks: 'the entry''s next work: trajectory study under the MSE pick or a switch of the pick'
-    blocks_steps: &id008 []
+    blocks_steps: &id007 []
   owner:
     agent: a5200939b455fdd76
     state: stopped
@@ -94938,7 +94934,7 @@ entries:
     in different kinematic regions, compare different methods."; earlier results: finding 2026-11-30 (step 2: on b b~ -> Z
     Z the val-MSE objective picks the losing HPs), finding 2026-12-13 (search picks)'
   blocks: 'the entry''s next work: trajectory study under the MSE pick or a switch of the pick'
-  blocks_steps: *id008
+  blocks_steps: *id007
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
@@ -98482,7 +98478,7 @@ entries:
     at: '2026-12-14T01:14:22+00:00'
     searched: site decisions --project FA, plan show hp_defaults
     prior: finding 2026-12-08 (batch_choice.py on 402 searches, 943209eac); redrawn on 412 searches 2026-12-14
-    blocks_steps: &id009
+    blocks_steps: &id008
     - 4
   owner:
     agent: a3236988c2169f06a
@@ -99154,7 +99150,7 @@ entries:
   waiting_since: '2026-12-14T01:14:22+00:00'
   searched: site decisions --project FA, plan show hp_defaults
   ask_prior: finding 2026-12-08 (batch_choice.py on 402 searches, 943209eac); redrawn on 412 searches 2026-12-14
-  blocks_steps: *id009
+  blocks_steps: *id008
 - id: setup_guide
   title: repo setup guide and real config defaults for collaborators
   question: What does a run of each kind (from scratch, catalogue pretraining, fine-tune) use, and how are data generated
@@ -100081,7 +100077,7 @@ entries:
       and not better''. Earlier results: finding 2026-12-07T18:39 (single logs, g g own search), matched_step16.json/16s.json
       @3bde01c38 (V/B - U against V/B), matched_step21.json, matched_step23.json'
     blocks: the catalog extension and the transfer study on the new target
-    blocks_steps: &id010
+    blocks_steps: &id009
     - 9
     - 10
   owner:
@@ -104064,7 +104060,7 @@ entries:
     complicated and not better''. Earlier results: finding 2026-12-07T18:39 (single logs, g g own search), matched_step16.json/16s.json
     @3bde01c38 (V/B - U against V/B), matched_step21.json, matched_step23.json'
   blocks: the catalog extension and the transfer study on the new target
-  blocks_steps: *id010
+  blocks_steps: *id009
 - id: fg_preproc
   title: 'Suprio''s F_g target preprocessing: why some held-out processes (d d~ -> ZZZ) do poorly'
   question: Suprio's F_g divides |M|^2 by a sum over unitary-gauge tree diagrams of couplings^2 x propagator denominators
@@ -104240,7 +104236,7 @@ entries:
       none'
     prior: no decision (searched site decisions for 'Suprio' and 'allowlist'); no earlier result
     blocks: step 3, the note to Suprio
-    blocks_steps: &id011
+    blocks_steps: &id010
     - 3
   brief_quotes:
   - text: Could you look into this preprocessing, and look into why that might be the case? My supervisor said it could be
@@ -105061,7 +105057,7 @@ entries:
     none'
   ask_prior: no decision (searched site decisions for 'Suprio' and 'allowlist'); no earlier result
   blocks: step 3, the note to Suprio
-  blocks_steps: *id011
+  blocks_steps: *id010
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
@@ -105109,7 +105105,7 @@ entries:
     prior: 'D929: "Do that for now, let''s see how much that is already and if we have time to mention a bit about going up
       to foundation models"; no earlier result'
     blocks: adding the foundation-model slides
-    blocks_steps: &id012
+    blocks_steps: &id011
     - 1
   brief_quotes:
   - text: Do that for now, let's see how much that is already and if we have time to mention a bit about going up to foundation
@@ -105161,4 +105157,4 @@ entries:
   ask_prior: 'D929: "Do that for now, let''s see how much that is already and if we have time to mention a bit about going
     up to foundation models"; no earlier result'
   blocks: adding the foundation-model slides
-  blocks_steps: *id012
+  blocks_steps: *id011
