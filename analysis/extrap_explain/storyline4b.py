@@ -289,8 +289,10 @@ def draw(o, name):
         for k in dists(r):
             xl = {"shat": r"$\sqrt{\hat s}$ [GeV]",
                   "msys": r"$m_{t\bar t}$ [GeV]" if r["family"] == "tth" else "$m_{" + "H" * nh + "}$ [GeV]"}.get(k) or XLAB[k]
-            pdraw({**tp, **ratio_axis(r[k]), **({"xscale": "log"} if k in LOGX else {}), "out": base % k,
-                   "records": r[k], "legend_title": proc, "xlabel": xl})
+            for tag, grp in ARM_SPLIT.items():   # at most three arms per panel (Joaquin 2026-12-14: "the plots are unreadable")
+                rk = [d for d in r[k] if d["arm"] in grp]
+                pdraw({**tp, "arms": {a: st[a] for a in grp}, **ratio_axis(rk), **({"xscale": "log"} if k in LOGX else {}),
+                       "out": (base % k) + tag, "records": rk, "legend_title": proc, "xlabel": xl})
     overlay(o, st, figs, name)
 
 
@@ -304,7 +306,9 @@ def ratio_axis(recs):
     return {} if wide else {"log_ratio": False, "pow_ticks": False}
 
 
-KEY_ARMS = ("qn", "no_BL_spin", "pid")   # the overlay's arms: all QN, the t tbar H best (without B, L, spin), the PDG-id control
+KEY_ARMS = ("qn", "no_BL_spin", "pid")   # the key arms: all QN, the t tbar H best (without B, L, spin), the PDG-id control
+# the distribution figures in two: the key arms, then the other three (each panel at most three arms and the truth)
+ARM_SPLIT = {"_key": KEY_ARMS, "_more": ("no_BL", "species", "species_mass")}
 
 
 def overlay(o, st, figs, name):
@@ -317,20 +321,19 @@ def overlay(o, st, figs, name):
     if not all(p in H for p in NAMED):
         return
     lab = {"v4_gg_httx": r"$gg$", "v4_ddx_httx": r"$d\bar d$"}
-    for obs, xl in (("shat", r"$\sqrt{\hat s}$ [GeV]"), ("pt_h", XLAB["pt_h"])):
-        arms, recs = {}, []
+    for (obs, xl), a in ((o_, a_) for o_ in (("shat", r"$\sqrt{\hat s}$ [GeV]"), ("pt_h", XLAB["pt_h"])) for a_ in KEY_ARMS):
+        arms, recs = {}, []   # one arm per figure: its g g and d dbar lines and the two truths (Joaquin 2026-12-14: unreadable)
         for p, lw in zip(NAMED, (2.4, 0.9)):
-            for a in KEY_ARMS:
-                k = f"{a}_{p}"
-                arms[k] = {**st[a], "lw": lw, "label": f"{st[a]['label']}, {lab[p]}", "truth_label": f"truth, {lab[p]}"}
-                d = next(x for x in H[p][obs] if x["arm"] == a)
-                n = float(sum(d["truth"]))
-                recs.append({"arm": k, "edges": d["edges"], "truth": [v / n for v in d["truth"]],
-                             "pred": [v / n for v in d["pred"]]})
+            k = f"{a}_{p}"
+            arms[k] = {**st[a], "lw": lw, "label": f"{st[a]['label']}, {lab[p]}", "truth_label": f"truth, {lab[p]}"}
+            d = next(x for x in H[p][obs] if x["arm"] == a)
+            n = float(sum(d["truth"]))
+            recs.append({"arm": k, "edges": d["edges"], "truth": [v / n for v in d["truth"]],
+                         "pred": [v / n for v in d["pred"]]})
         sp = {"kind": "truepred", "arms": arms, "ylabel": r"$N_{\rm ev}/N_{\rm true}^{\rm tot}$",
               "ratio_label": r"$N_{\rm pred}/N_{\rm true}$", "log_ratio": True, "pow_ticks": True, "fit_top": True,
               "legend_pt": "min", "h_mult": 2.8, "fit_pad": 0.03, "legend": "upper right", "xlabel": xl}
-        pdraw({**sp, **ratio_axis(recs), "xscale": "log", "out": f"{figs}/{name}_overlay_tth_{obs}", "records": recs})
+        pdraw({**sp, **ratio_axis(recs), "xscale": "log", "out": f"{figs}/{name}_overlay_tth_{obs}_{a}", "records": recs})
 
 def ratio_summary(o):
     """Per drawn distribution and arm, as the ratio panel shows it (the bins drawn, with true events): the median of
