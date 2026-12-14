@@ -18447,6 +18447,12 @@ entries:
       trunk, tests/test_check_harms.py 11 passed (detach ar43_postmerge). repo-reviewer a64aac10651ba691a passed 721c96b33
       and merge e4c357a23. Open follow-up: main() of git_verify_guard routes a hooks-dir mention to the pipeline rule only
       when its old writer regex matches (an ls piped into python3 -c removing files passes, on trunk before and after).'
+  - at: '2026-12-14T12:39:32+00:00'
+    text: '2026-12-14 step 41 done: git_verify main() gap closed on trunk 6bdf184dd (d50c68484, 3606cc08a; repo-reviewer ada78ac24006052ba
+      PASS on 3606cc08a and merge 25392b5d4): a git-dir mention goes through the pipeline rule when the code holds any program
+      of WRITERS | FLOW_PROGS or an interpreter (one list, SENDS); find -delete / -exec writer, shred and unlink count as
+      writes. tests/test_check_harms.py: 28 bypasses + 25 flow bypasses refused, misfires 8/10 pass; test_setup_scenarios
+      471/479, the same 8 failures as trunk (detach gvinterp_suites2).'
   handoff:
     state: 'Step 42 is on branch ar42 (worktrees/wt-ar42, commits 70d3329c3..b03ffa231), not merged. The harm tests and recorded
       misfires are in tests/test_check_harms.py (commit 70d3329c3 onward). Applied: entry 12 piped --check/--help pass (fb8aa2821);
