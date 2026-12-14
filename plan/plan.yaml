@@ -95203,6 +95203,18 @@ entries:
       parent stats <- runs/data_saving/dsave_parent_{treesin_r4,heldoutbbzz}/data_stats.json on CC, read 2026-12-14; precedent
       ab9157f4a (own -> parent_shared at rerun). Cost of the resubmission: 18 runs x 0.4 h = 7.2 GPU-h.'
     cells: 'n: 4; target: bbx_zz, ee_ttbar_nlo; arm: S, F, NatS, FatS, SatF; seed: 42, 43, 44'
+    passed_at: '2026-12-14T12:25:27+00:00'
+    reviewer: 'Re-check of the 2026-12-14 amendment after FIX. Inherited differences named against trials 307/613/354/1920:
+      target_stats parent_shared, target_switch vb (t t~), allow_tf32 false, data.train_draw null->seed (CONFIG_DIFF FA-ccin2p3-a7b34a25,
+      2d932c74). N@S/S stated as path plus standardization; standardization is the first part designed next. Standardization
+      size given (b b~ ZZ own 1.759/2.309 vs parent 0.217/5.480; t t~ own 3.250/0.1442 vs parent 0.220/5.474, spread 38x smaller).
+      Seed 42 reworded: no run repeats its trial; s includes the training-row draw. Scratch runs kept: V100 logs, no TF32
+      units, and D830. S@F t t~ seeds 42/43 blow-ups listed apart with steps; pair unresolved; more seeds go to Joaquin. Findings
+      of steps 2-3 stated as measured under own. 18 resubmitted whole at new indices (dry run trial 9613-9735, own refused
+      by submit_step2). Checks 2-3 unchanged from the 11:20 pass (step 2 F/F@S 443, F@S/S 0.357; step-3 effects 4.7x and 6.8x
+      against spreads 1.10-3.68 at step 8500). Searched: parent_shared, target_stats, own standardi, ft_edge in docs/results.tex;
+      entry findings, dead ends and steps; D746 D748 D829 D830 D907. Note: step 7''s entry text still says ''once step 6 is
+      read''; fix that in step 7''s own design.'
   handoff:
     state: '2026-11-30 ~04:10 UTC. Step 2 design PASSED @430d2a404 (reviewer a9da864a4074560ca, 4 rounds), step 3 PASSED @e4df95ff6.
       Smoke FA-ccin2p3-074eb794 passed every stage (CKA vs parent: fresh init 0.59-0.69, fine-tune bests 0.86-0.97 blocks
