@@ -68,7 +68,8 @@ if PAPER:
         sc = [scratch(p, k, steered=False)[0] for k in K]
         for f, lab, c, m, *ls in fams(p):
             ys = [cell(f, p, k) for k in K]
-            curve(ax, D, ys, color=c, marker=m, ls=(ls or ["-"])[0], label=lab)
+            # synthetic above the finale's diamonds, which hide it where the two coincide (u d -> u d, u ubar -> g g)
+            curve(ax, D, ys, color=c, marker=m, ls=(ls or ["-"])[0], label=lab, zorder=4 if f == "tp3_synfte" else 3)
             r = [y / s for y, s in zip(ys, sc) if y and s]   # the panel's reading: each arm over scratch, as plotted
             if r:
                 g = 10 ** (sum(math.log10(x) for x in r) / len(r))

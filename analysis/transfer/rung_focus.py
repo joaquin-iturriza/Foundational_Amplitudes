@@ -112,7 +112,7 @@ def panel(ax, p):
         own.append("lowest mean error: " + upto(k).removeprefix("ladder "))
         opened += draw_final(ax, lead[0], p, "o-", color=ps.C.green, label=own[-1]) or []
     if PAPER:
-        draw_arm(ax, "tp3_synfte", p, "s--", color=ps.C.purple, label="synthetic amplitudes")
+        draw_arm(ax, "tp3_synfte", p, "s--", color=ps.C.purple, label="synthetic amplitudes", zorder=4)   # above the finale's diamonds
         draw_arm(ax, "tp3_finfte", p, "D-", color=ps.C.orange, label="ladder steps 1-9 + every star arm")
     if opened:
         ax.plot([], [], "o", color="k", mfc="white", label="stopped at 8k of 32k steps")
