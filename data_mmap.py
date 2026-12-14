@@ -1364,10 +1364,9 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None, draw=None):
                 if logTP is not None:
                     lf += np.asarray(logTP[ev])
                 F = np.exp(lf).reshape(a.shape)
-                if K is not None:   # kept like R's factor (raw x F, F = 1/K) so evaluation gives back V/B
-                    F = F / K
-                fac[(r, n)] = F
-                a = a * F
+                a = a * F   # a is already V/(BK): K enters the stored factor only, as in memory's amp_factor
+                # kept like R's factor (raw x F, F = 1/K) so evaluation gives back V/B
+                fac[(r, n)] = F / K if K is not None else F
             if sub:
                 off[(r, n)] = O.reshape(-1) if O is not None else np.zeros(k)
             raw[(r, n)] = a

@@ -7,7 +7,9 @@ CPU only. Run as a script (pytest is shadowed by the stray root-level py.py):
     python tests/test_memmap_data.py --sweep-config sweep/sweep_config_catcase_v4_qn.yaml --n-procs 0 \
         --set data.processes_file=analysis/loop_r/recipes/mmap_vb_check.yaml --set ++data.target_over_born=true \
         --set ++data.target_over_born_tree_r=true --set ++data.target_loop_subtract=U --out $SCRATCH/zz_memmap_vb
-        (V/B and V/B - U on one-loop pools, trees on R: experiment._one_loop_target on both paths, plan loop_r step 10)
+        (V/B and V/B - U on one-loop pools, trees on R: experiment._one_loop_target on both paths, plan loop_r step 10;
+        again with ++data.target_loop_factor=true in place of target_loop_subtract, and with target_loop_line=true too:
+        V/(BK), whose K enters the stored factor and never the trained target a second time)
     python tests/test_memmap_data.py --run-config runs/catalog_v4_short/v4_het_default25 --n-procs 12 \
         --set ++data.train_subsample=2000 --out $SCRATCH/zz_memmap_test   # section 2 on a run's own config
         (dimensionless_inputs, target_physics_factor with target_physics_orders, off-shellness)
