@@ -26,7 +26,9 @@ ARMS = ("S", "F", "NatS", "FatS", "SatF")
 PAIRS = (("NatS", "S", "the fine-tune path"), ("FatS", "NatS", "the parent's weights"),
          ("F", "FatS", "the fine-tune's HPs given the parent"), ("SatF", "S", "the fine-tune's HPs given scratch's init"),
          ("F", "SatF", "the init and path at F's HPs"), ("FatS", "S", "path and weights together at S's HPs"))
-RUNS = json.load(open(os.path.join(HERE, "data", "step2_runs.json")))
+import cells  # noqa: E402
+SET = "s6" if R.STEP == "6" else "s2"   # FTEDGE_STEP=6: step 6's read (same design rules, its own files)
+RUNS = cells.latest(f"step{R.STEP}_runs.json", dedup=SET == "s6")
 g = lambda x: float(np.exp(np.mean(np.log(x))))
 sp = lambda x: float(max(x) / min(x)) if len(x) > 1 else 1.0
 
@@ -47,7 +49,7 @@ def blowups():
 
 
 def arms(target):
-    meta, runs = R.load("s2")
+    meta, runs = R.load(SET)
     cells = {t: R.regions(v["lnt"], v["r"], v.get("ymin")) for t, v in runs.items() if f"|{target}|" in t}
     by = {}
     for t, v in cells.items():
@@ -126,8 +128,8 @@ def fig_arms(target, ps, res):
              if target == "bbx_zz" else
              {"F": ro["s2r"]["cells"]["s2r|ee_ttbar_nlo|3162|ft|s42"], "S": ro["s2r"]["cells"]["s2r|ee_ttbar_nlo|3162|scr|s42"]})
     # the 2x2, and each row as its own 1x2 figure for slides (the 2x2 is unreadable there), its legend in its first panel
-    for name, regs in ((f"ft_edge_s2_arms_{target}_row1", PANELS[:2]), (f"ft_edge_s2_arms_{target}_row2", PANELS[2:]),
-                       (f"ft_edge_s2_arms_{target}", PANELS)):
+    for name, regs in ((f"ft_edge_{SET}_arms_{target}_row1", PANELS[:2]), (f"ft_edge_{SET}_arms_{target}_row2", PANELS[2:]),
+                       (f"ft_edge_{SET}_arms_{target}", PANELS)):
         fig, axs = ps.figure(2, len(regs) // 2)
         fig_arms_panels(fig, np.atleast_2d(axs), regs, order, a, stage, ps, target, name)
 
@@ -186,13 +188,13 @@ def fig_traj(target, ps):
         ps.process_label(ax, R.TARGETS[target], loc="lower left" if key in ("val", "refit") else "upper right")
     ps.layout(fig); ps.apply_headroom(fig)
     ps.legend_free(axs[1][0], fontsize=ps.LEGEND_MIN_PT)   # five entries: the corner covering fewest points
-    ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_s2_traj_{target}"))
+    ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_{SET}_traj_{target}"))
 
 
 if __name__ == "__main__":
     if "--figs-only" in sys.argv:
         import plot_style as ps
-        res = json.load(open(os.path.join(HERE, "data", "step2_read.json")))
+        res = json.load(open(os.path.join(HERE, "data", f"step{R.STEP}_read.json")))
         for tg in res:
             if tg != "blown" and res[tg]["arms"]["arm"]:
                 fig_arms(tg, ps, res)
@@ -203,7 +205,7 @@ if __name__ == "__main__":
         res[tg] = {"arms": arms(tg)}
         if os.path.exists(R.TRAJ):
             res[tg]["traj"], _ = traj(tg)
-    json.dump(res, open(os.path.join(HERE, "data", "step2_read.json"), "w"), indent=1)
+    json.dump(res, open(os.path.join(HERE, "data", f"step{R.STEP}_read.json"), "w"), indent=1)
     print(json.dumps(res, indent=1)[:6000])
     if "--figs" in sys.argv:
         import plot_style as ps

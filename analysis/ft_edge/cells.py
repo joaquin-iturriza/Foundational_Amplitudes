@@ -99,18 +99,34 @@ def own_val(rid):
     return json.loads(m.group(1)).get("val_loss") if m else None
 
 
-def s2():
+def latest(runs_file, dedup=True):
+    """A runs file's last submission per (target, arm, seed): a resubmission replaces the run it repeats (step 6: the
+    18 fine-tunes refused at start by D746, resubmitted under --idx-add 3)"""
+    rows = [r for r in json.load(open(os.path.join(HERE, "data", runs_file))) if r.get("rid")]
+    if not dedup:   # step 2: an F rerun sits beside the blown run it repeats (both read, the blown one listed apart)
+        return rows
+    last = {}
+    for r in rows:
+        last[(r["target"], r["arm"], r["seed"])] = r
+    return list(last.values())
+
+
+def s2(runs_file="step2_runs.json", name="s2"):
     rec = {(c["target"], c["arm"]): c["recorded"] for c in dsave() if round(c["D"]) == 3162}
-    for r in json.load(open(os.path.join(HERE, "data", "step2_runs.json"))):
-        if not r.get("rid"):
-            continue
+    for r in latest(runs_file, dedup=name == "s6"):
         v = own_val(r["rid"])
         src = {"S": "scr", "F": "ft"}.get(r["arm"])
         # the design's reproduction check (b b~ -> Z Z seed 42 of S and F, reruns included; t t~'s are new cells):
         # compared and reported by readout.py, never a reason to drop the cell
-        repro = rec[(r["target"], src)] if src and r["seed"] == 42 and r["target"] == "bbx_zz" else None
-        yield dict(set="s2", target=r["target"], D=3162.0, arm=f"{r['arm']}_t{r['idx']}", seed=r["seed"], run_dir=r["run_dir"],
+        repro = rec[(r["target"], src)] if name == "s2" and src and r["seed"] == 42 and r["target"] == "bbx_zz" else None
+        yield dict(set=name, target=r["target"], D=3162.0, arm=f"{r['arm']}_t{r['idx']}", seed=r["seed"], run_dir=r["run_dir"],
                    site="ccin2p3", recorded={"val_mse_std": v} if v is not None else {}, repro=repro)
+
+
+def s6():
+    """step 6 (design 2026-12-14, amended): the five arms at the batch-searched step-3 picks, data/step6_runs.json; no
+    run repeats its source trial (train_draw seed, D746 parent_shared for the fine-tune arms), so no reproduction check"""
+    yield from s2("step6_runs.json", "s6")
 
 
 def s2r():
@@ -169,7 +185,7 @@ def s2rsrch():
 
 
 if __name__ == "__main__":
-    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch())
+    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch())
     json.dump(rows, open(os.path.join(HERE, "data", "cells.json"), "w"), indent=0)
     from collections import Counter
     print(len(rows), Counter((r["set"], r["site"]) for r in rows))

@@ -184,7 +184,8 @@ def summary(T):
 
 
 SETS = ("dsave", "restart", "zng4g", "nullp", "s2", "s2r", "s2srch", "s3", "s2rsrch")
-TRAJ = os.path.join(DATA, "step2_traj.json")
+STEP = os.environ.get("FTEDGE_STEP", "2")   # 6: step 6's runs (data/step6_runs.json), set s6
+TRAJ = os.path.join(DATA, f"step{STEP}_traj.json")
 
 
 def collect_traj():
@@ -193,7 +194,7 @@ def collect_traj():
     from analysis.common.readers import site_python
     script = ("import glob, json, os\n"
               "out = {}\n"
-              "for r in json.load(open('analysis/ft_edge/data/step2_runs.json')):\n"
+              f"for r in json.load(open('analysis/ft_edge/data/step{STEP}_runs.json')):\n"
               "    f = os.path.join(r['run_dir'], 'trajectory.json')\n"
               "    out[r['run_dir']] = json.load(open(f)) if os.path.exists(f) else {'missing': 'no trajectory.json'}\n"
               "print('FTTRAJ ' + json.dumps(out))\n")
