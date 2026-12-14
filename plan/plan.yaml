@@ -96056,6 +96056,7 @@ entries:
   step_waits:
     '3': detach ftedge_s9s10_submit
     '1': detach ftedge_s7d
+    '4': detach ftedge_s9s10_submit
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -96286,7 +96287,7 @@ entries:
   step_waits_at:
     '2': '2026-12-14T15:04:10+00:00'
     '3': '2026-12-14T16:44:43+00:00'
-    '4': '2026-12-14T15:59:45+00:00'
+    '4': '2026-12-14T16:44:51+00:00'
     '1': '2026-12-14T16:44:35+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
