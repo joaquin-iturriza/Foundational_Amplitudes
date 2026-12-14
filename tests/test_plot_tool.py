@@ -233,6 +233,38 @@ def test_diag_long_label_opens_only_what_it_needs(tmp_path):
     assert f.axes[1].get_ylim()[1] < hi * 10
 
 
+def test_diag_spare_same_y_and_box_marks(tmp_path):
+    """fails_offset_pairs / fails_parts (cold read 2026-12-14): five y = x panels put the legend in the free sixth cell
+    and share one y range (legend_spare, same_y); a box group of two values shows each value (mark_n)"""
+    import tools.plot as tp
+    import plot_style as ps
+    rng = np.random.default_rng(5)
+    seen = {}
+    orig = ps.save
+    def grab(fig, base, *a, **k):
+        seen[os.path.basename(base)] = fig
+        return orig(fig, base, *a, **k)
+    ps.save = grab
+    try:
+        pts = [{"panel": i, "x": float(v), "y": float(v * 10 ** rng.normal(0, 0.3 + i))} for i in range(5)
+               for v in 10 ** rng.normal(0, 0.5, 30)]
+        tp.draw({"kind": "diag", "records": pts, "point": {"label": None}, "diag_label": "$y=x$",
+                 "panels": [{"label": n} for n in "abcde"], "legend_spare": True, "same_y": True,
+                 "xscale": "log", "yscale": "log", "xlabel": "$x$", "ylabel": "$y$", "legend": "upper left"},
+                str(tmp_path / "diag5"))
+        recs = [{"arm": "q", "group": 0, "y": float(v)} for v in rng.normal(0, 1, 30)] + \
+               [{"arm": "q", "group": 1, "y": 9.73}, {"arm": "q", "group": 1, "y": 10.19}]
+        tp.draw({"kind": "box", "arms": {"q": {"label": "q"}}, "records": recs, "groups": ["a", "b"], "xlabel": "$m$",
+                 "legend": "upper right", "mark_n": 2}, str(tmp_path / "box2"))
+    finally:
+        ps.save = orig
+    f = seen["diag5"]
+    assert len(f.axes) == 6 and f.axes[5].get_legend() is not None and f.axes[5].get_lines()[0].get_xdata().size == 0
+    assert len({tuple(np.round(a.get_ylim(), 9)) for a in f.axes[:5]}) == 1
+    marks = [l for l in seen["box2"].axes[0].get_lines() if l.get_marker() == "o"]
+    assert sorted(x for l in marks for x in l.get_xdata()) == [9.73, 10.19]
+
+
 def test_stack_legend_and_label_clear(tmp_path):
     """mimic_share (extrap_explain 2026-12-08): long group names narrow the plot box at layout, so the legend and the
     network label, measured before it, overlapped; every bar must also clear both"""

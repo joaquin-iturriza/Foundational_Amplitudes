@@ -69,6 +69,9 @@ def group(x, pdgs):
     return 6 if g else 5
 
 
+# held-out groups 0-4 drawn as points (fails_offset_pairs, fails_content): one colour and marker each, none of them
+# the arms' blue (F_g) or vermillion (F_R)
+GSTYLE = {0: ("green", "s"), 1: ("purple", "o"), 2: ("black", "^"), 3: ("grey", "D"), 4: ("yellow", "*")}
 GROUPS = ["held out, no external gluon", "held out, external gluons", "held out, no trained neighbour",
           "held out, one loop", r"held out, loop-induced $gg\to ZH$", "trained, no external gluon",
           "trained, external gluons", "trained, loop-induced"]
@@ -108,7 +111,7 @@ def offsets():
     for k, out, xl in (("bias", "fails_offset", rf"$|\mathrm{{med}}\,\Delta|$,  ${DELTA}$"),
                        ("shape", "fails_shape", rf"$\mathrm{{med}}\,|\Delta-\mathrm{{med}}\,\Delta|$,  ${DELTA}$")):
         draw({"kind": "box", "out": os.path.join(FIGS, out), "arms": ARMS, "groups": labels, "xlabel": xl,
-              "xscale": "symlog", "xlinthresh": 0.01, "xlim": [0, 30], "records": recs[k], "row_in": 0.45, "legend": "upper right"})
+              "xscale": "log", "records": recs[k], "row_in": 0.45, "legend": "upper right", "mark_n": 2})
     for (gi, k, a), v in sorted(stats.items()):
         print(json.dumps({"group": GROUPS[gi], "n": len(v), "measure": k, "arm": a, "median": round(float(np.median(v)), 4)}))
 
@@ -122,18 +125,17 @@ def pairs():
     for x in rows:
         gi = group(x, L[x["name"]]["pdgs"])
         r = read(pair, x)
-        recs.append({"panel": min(gi, 3), "arm": "zh" if gi == 4 else "p", "x": abs(r["R"]["bias"]), "y": abs(r["g"]["bias"])})
+        recs.append({"panel": gi, "arm": str(gi), "x": abs(r["R"]["bias"]), "y": abs(r["g"]["bias"])})
     lo = min(v for d in recs for v in (d["x"], d["y"]) if v > 0)
     for d in recs:   # shortcut: an exact zero offset (none in the pair's reads) would vanish on log axes
         assert d["x"] > 0 and d["y"] > 0, (d, lo)
-    arms = {"p": {"label": None, "color": "C0", "marker": "o", "ms": 3},
-            "zh": {"label": r"loop-induced $gg\to ZH$", "color": "C3", "marker": "D", "ms": 4, "key": True}}
+    arms = {str(gi): {"label": None, "color": c, "marker": m, "ms": 6 if m == "*" else 3} for gi, (c, m) in GSTYLE.items()}
     draw({"kind": "diag", "out": os.path.join(FIGS, "fails_offset_pairs"), "arms": arms, "records": recs,
-          "panels": [{"label": GROUPS[i].replace("held out, ", "")} for i in range(3)] + [{"label": "one loop"}],
-          "diag_label": "$y=x$", "xscale": "log", "yscale": "log", "legend": "lower right",
+          "panels": [{"label": GROUPS[i]} for i in range(5)], "legend_spare": True, "same_y": True,
+          "diag_label": "$y=x$", "xscale": "log", "yscale": "log", "legend": "upper left",
           "xlabel": r"$|\mathrm{med}\,\Delta|$, $\ln|\mathcal{M}|^2-\ln F_R$",
           "ylabel": r"$|\mathrm{med}\,\Delta|$, $\ln|\mathcal{M}|^2-\ln F_g$"})
-    for i in range(4):   # per panel: probes, how many F_g's offset is smaller, median log10 of the offsets' ratio g/R
+    for i in range(5):   # per panel: probes, how many F_g's offset is smaller, median log10 of the offsets' ratio g/R
         r = [d for d in recs if d["panel"] == i]
         print(json.dumps({"panel": i, "n": len(r), "g_smaller": sum(d["y"] < d["x"] for d in r),
                           "med_log10_g_over_R": round(float(np.median([np.log10(d["y"] / d["x"]) for d in r])), 3)}))
@@ -185,7 +187,7 @@ def content():
     panel per target"""
     pair, S, L = load()
     rows = [x for x in S["rows"] if x["lr"] is not None and x["axis"] in S["design_sets"]
-            and group(x, L[x["name"]]["pdgs"]) in (0, 1, 2, 3)]
+            and group(x, L[x["name"]]["pdgs"]) in (0, 1, 2, 3, 4)]
     from scipy.stats import spearmanr
     recs, out = [], {}
     for i, (a, k) in enumerate((("g", "T_g"), ("R", "T_R"))):
@@ -198,12 +200,15 @@ def content():
             out[(k, gi)] = {"target": k, "group": GROUPS[gi], "n": len(r), "fit_rms_trained": round(rms, 3), "n_fit": n_fit,
                             "med_abs_x": round(float(np.median([abs(d["x"]) for d in r])), 3),
                             "rho_x_offset": round(float(spearmanr([d["x"] for d in r], [d["y"] for d in r]).statistic), 3)}
-    arms = {str(gi): {"label": GROUPS[gi], "color": c, "marker": m, "line": "", "ms": 3}
-            for gi, c, m in ((0, "C1", "s"), (1, "C0", "o"), (2, "C2", "^"), (3, "C4", "D"))}
+    arms = {str(gi): {"label": GROUPS[gi], "color": c, "marker": m, "line": "", "ms": 6 if m == "*" else 3}
+            for gi, (c, m) in GSTYLE.items()}
+    xs, ys = [d["x"] for d in recs], [d["y"] for d in recs]
+    pad = lambda v: [min(v) - 0.04 * (max(v) - min(v)), max(v) + 0.04 * (max(v) - min(v))]
     draw({"kind": "panels", "out": os.path.join(FIGS, "fails_content"), "arms": arms, "records": recs,
-          "panels": [{"label": ARMS["g"]["label"]}, {"label": ARMS["R"]["label"]}],
+          "panels": [{"label": ARMS["g"]["label"]}, {"label": ARMS["R"]["label"]}], "ncols": 3, "legend_spare": True,
+          "xlim": pad(xs), "ylim": pad(ys),
           "xlabel": r"$\mathrm{med}\,T-\hat T(n_{\rm species})$", "ylabel": rf"$\mathrm{{med}}\,\Delta$,  ${DELTA}$",
-          "panel_loc": "upper right", "legend": "lower left", "legend_panel": 1})
+          "panel_loc": "upper right", "legend": "upper left"})
     for v in out.values():
         print(json.dumps(v))
 
@@ -234,18 +239,19 @@ def parts():
     """figs/fails_parts: per process, the median over its events of the two parts of ln F_R - ln F_g = T_g - T_R
     (data/fg_factors.json): couplings ln F_P - ln F_g and propagators ln F_R - ln F_P"""
     Fa = json.load(open(os.path.join(DATA, "fg_factors.json")))["processes"]
-    arms = {"c": {"label": r"$\ln F_P-\ln F_g$", "color": "C2"}, "p": {"label": r"$\ln F_R-\ln F_P$", "color": "C4", "open": True}}
+    arms = {"c": {"label": r"$\ln F_P-\ln F_g$", "color": "orange"}, "p": {"label": r"$\ln F_R-\ln F_P$", "color": "sky", "open": True}}
     group_box("fails_parts", arms, lambda n, a: -Fa[n]["coup" if a == "c" else "prop"][2],
               r"$\mathrm{med}\,(\ln F_P-\ln F_g)$,  $\mathrm{med}\,(\ln F_R-\ln F_P)$",
               xscale="symlog", xlinthresh=1.0, xlim=[-30, 30], xticks=[-10, -1, 0, 1, 10],
-              xticklabels=["$-10$", "$-1$", "$0$", "$1$", "$10$"])
+              xticklabels=["$-10$", "$-1$", "$0$", "$1$", "$10$"], mark_n=2)
 
 
 def spread():
     """figs/fails_spread: per process, (q84 - q16)/2 of T_g and T_R over its 5000 events (data/fg_levels.json)"""
     _, _, L = load()
-    st = group_box("fails_spread", ARMS, lambda n, a: (L[n]["T_" + a][3] - L[n]["T_" + a][1]) / 2,
-                   r"$(q_{84}(T)-q_{16}(T))/2$")   # linear: a one-diagram process has T_g constant (spread 0)
+    arms = {a: dict(v, label=v["label"].replace("$", "$T=", 1)) for a, v in ARMS.items()}   # the target, not the run
+    st = group_box("fails_spread", arms, lambda n, a: (L[n]["T_" + a][3] - L[n]["T_" + a][1]) / 2,
+                   r"$(q_{84}(T)-q_{16}(T))/2$", mark_n=2)   # linear: a one-diagram process has T_g constant (spread 0)
     for gi, t in enumerate(GROUPS):
         g, r = np.array(st[(gi, "g")]), np.array(st[(gi, "R")])
         print(json.dumps({"group": t, "n": len(g), "med_log10_sd_g_over_sd_R": round(float(np.median(np.log10(g / r))), 3),

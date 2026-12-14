@@ -494,6 +494,10 @@ def box(ps, spec, recs):
                    boxprops={"facecolor": fc, "edgecolor": c, "alpha": 1},
                    medianprops={"color": "white" if fc != "none" else c, "lw": 1.5},
                    whiskerprops={"color": c}, capprops={"color": c}, flierprops={"marker": ""})
+        for i in keep:   # "mark_n": a group of at most mark_n values also shows each value, its box too narrow to see
+            if len(data[i]) <= spec.get("mark_n", 0):
+                ax.plot(data[i], [pos[i]] * len(data[i]), ls="None", marker="o", ms=4, color=c,
+                        mfc="none" if a.get("open") else c)
         ax.fill([], [], facecolor=fc, edgecolor=c, label=a.get("label"))[0]._ps_background = True   # legend key of
         # the arm's boxes, holding no data (the collision test skips it)
     ax.set_yticks(range(len(G)))
@@ -621,16 +625,19 @@ def diag(ps, spec, recs):
     P = spec["panels"]
     fig, axs = ps.figure(ncols=2, nrows=-(-len(P) // 2))
     axs = np.atleast_1d(axs).ravel()
-    for ax in axs[len(P):]:
+    spare = axs[len(P)] if spec.get("legend_spare") and len(axs) > len(P) else None   # an odd count's free cell: the legend alone
+    for ax in axs[len(P) + (spare is not None):]:
         fig.delaxes(ax)
+    axs = axs[:len(P)]
     for i, (ax, pn) in enumerate(zip(axs, P)):
         r = [d for d in recs if d["panel"] == i]
         ax.plot([1, 1], [1, 1], color=ps.C.grey, ls="--", marker="None", label=spec.get("diag_label"), zorder=1)
-        # "arms" (optional): several point styles, records carry "arm"; a "key" arm is a legend entry in the first panel
+        # "arms" (optional): several point styles, records carry "arm"; a "key" arm is a legend entry in the legend's panel
         arms = spec.get("arms") or {None: spec["point"]}
+        lp = spec.get("legend_panel", 0)   # the panel holding the legend (default the first)
         for arm, a in arms.items():
             ra = [d for d in r if d.get("arm") == arm]
-            if ra or (i == 0 and a.get("key")):
+            if ra or (i == lp and a.get("key")):
                 kw = _style(ps, a)
                 kw["linestyle"] = "None"
                 if any("xerr" in d or "yerr" in d for d in ra):   # [below, above] per point, as in "panels"
@@ -645,7 +652,18 @@ def diag(ps, spec, recs):
         ax._ps_equal_limits = True   # ps.make_room leaves the limits: _open_equal sets them
         if pn.get("label"):   # a single-panel figure may carry no label
             ps.process_label(ax, pn["label"], loc=pn.get("loc", "upper left"))   # a panel may place its label where its points are not
-    return fig, axs[0], None
+    if spare is not None:
+        spare.plot([], [], color=ps.C.grey, ls="--", marker="None", label=spec.get("diag_label"))
+        for a in (spec.get("arms") or {}).values():
+            if a.get("label"):
+                spare.plot([], [], **dict(_style(ps, a), linestyle="None"))
+        spare.tick_params(which="both", left=False, labelleft=False, bottom=False, labelbottom=False)
+        for sp in spare.spines.values():
+            sp.set_visible(False)
+        spare.grid(False)
+        spare._ps_spare = True
+        return fig, spare, None
+    return fig, axs[spec.get("legend_panel", 0)], None
 
 
 KINDS["diag"] = diag
@@ -780,7 +798,12 @@ def draw(spec, out=None):
             _legend_clear_of_label(ps, leg_ax, proc_ax, spec)
     # a strip's legend names every arm; any other kind asks with "room": grow the y range until it clears the points
     if spec["kind"] == "diag":
-        _open_equal(ps, fig.axes, toward=spec.get("legend", "lower right"))
+        axs = [a for a in fig.axes if not getattr(a, "_ps_spare", False)]
+        _open_equal(ps, axs, toward=spec.get("legend", "lower right"))
+        if spec.get("same_y"):   # every panel on the widest opened y range, so the panels compare
+            lo, hi = min(a.get_ylim()[0] for a in axs), max(a.get_ylim()[1] for a in axs)
+            for a in axs:
+                a.set_ylim(lo, hi)
     elif spec["kind"] in ("box", "stack"):
         _grow_top(ps, leg_ax)
     elif spec["kind"] == "rows":
