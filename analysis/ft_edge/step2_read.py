@@ -201,16 +201,38 @@ NAME = {"FatS": ("fine-tuned at scratch's settings", "green", "D"), "S": ("from 
         "NatS": ("fresh init, fine-tune path", "purple", "v"), "SatF": ("from scratch at fine-tuned settings", "sky", "^"),
         "F": ("fine-tuned", "vermillion", "o"), "Fown": ("fine-tuned, the search's own run", "vermillion", "x"),
         "Sown": ("from scratch, the search's own run", "blue", "+")}
-if SET == "s6":   # the step-3 trial each arm's seed 42 starts from differs from it in what is named (design, seeds field)
-    NAME |= {"Fown": ("fine-tuned, own target standardization", "vermillion", "x"),
-             "Sown": ("from scratch, first 3162 rows", "blue", "+")}
+if SET == "s6":   # names by what differs between the arms (cold read 2026-12-14); the step-3 trial each seed-42 run
+    # starts from differs from it in its training events (prefix rows, not seed-drawn) and, for F, the standardization
+    NAME |= {"NatS": ("random init, parent's standardization", "purple", "v"),
+             "Fown": ("fine-tuned, own standardization,\nother training events", "vermillion", "x"),
+             "Sown": ("from scratch, other training events", "blue", "+")}
+ORDER = ("S", "FatS", "NatS", "SatF", "F")   # one fixed order in every figure and legend (cold read 2026-12-14)
+BLOWN = ("blew up: no model", "black")
+
+
+def is_vb(target):
+    """the one-loop target is V/B (data.target_over_born; experiment.init_data divides the pool by its Born per event),
+    and the read is on it: ln of pred over true V/B, regions ranked by true V/B"""
+    return target == "ee_ttbar_nlo"
+
+
+def yr(target):
+    return r"median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$" if is_vb(target) else R.YR
+
+
+def blown_runs(target, res):
+    """[(arm, seed, step)] of the target's runs that blew up (res['blown'] by run id)"""
+    return [(r["arm"], r["seed"], res["blown"][r["rid"]]) for r in RUNS
+            if r["target"] == target and r.get("rid") in res.get("blown", {})]
+
+
 PANELS = (("all", "all test events"), ("top10_M2", None), ("singular10_ymin", None), ("bottom50_M2", None))
 
 
 def fig_arms(target, ps, res):
     """test median |ln| per run, one marker per seed, per arm (ordered by 3-seed geometric mean), four event sets"""
     a = res[target]["arms"]
-    order = sorted(a["arm"], key=lambda k: a["arm"][k]["all"]["gmean"])
+    order = [k for k in ORDER if k in a["arm"]]
     # each search's own best run (seed 42), the cell step 1 read: b b~ -> Z Z the stage-2 searches (trial_1678,
     # trial_1937), t t~ one loop their re-runs on the corrected pools (trial_1877, trial_1923)
     ro = json.load(open(os.path.join(HERE, "data", "readout.json")))
@@ -226,10 +248,11 @@ def fig_arms(target, ps, res):
     for name, regs in ((f"ft_edge_{SET}_arms_{target}_row1", PANELS[:2]), (f"ft_edge_{SET}_arms_{target}_row2", PANELS[2:]),
                        (f"ft_edge_{SET}_arms_{target}", PANELS)):
         fig, axs = ps.figure(2, len(regs) // 2)
-        fig_arms_panels(fig, np.atleast_2d(axs), regs, order, a, stage, ps, target, name)
+        fig_arms_panels(fig, np.atleast_2d(axs), regs, order, a, stage, ps, target, name, blown_runs(target, res))
 
 
-def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name):
+def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=()):
+    from matplotlib.transforms import blended_transform_factory
     for ax, (reg, _) in zip(axs.flat, regs):
         for i, arm in enumerate(order):
             lab, col, mk = NAME[arm]
@@ -238,19 +261,24 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name):
             if arm in stage:
                 lab, col, mk = NAME[arm + "own"]
                 # beside its arm's seeds, not on them (b b~ -> Z Z's scratch run sits among its reruns)
-                ax.plot([i + 0.3], [stage[arm][reg]["med_r"]], ls="none", marker=mk, color=getattr(ps.C, col), label=lab)
+                # hollow, beside its arm's seeds: one run, not a seed
+                ax.plot([i + 0.3], [stage[arm][reg]["med_r"]], ls="none", marker=mk, color=getattr(ps.C, col),
+                        mfc="none", label=lab)
+        # each blown-up seed (no model to read) at its arm, on the panel's top edge
+        tr = blended_transform_factory(ax.transData, ax.transAxes)
+        for j, (arm, seed, step) in enumerate(b for b in blown if b[0] in order):
+            ax.plot([order.index(arm) - 0.15], [0.96], ls="none", marker="v", mfc="none", color=BLOWN[1],
+                    transform=tr, clip_on=False, label=BLOWN[0] if j == 0 else None)
         ax.set_yscale("log"); ax.set_xticks([]); ax.set_xlim(-0.5, len(order) - 0.2)
-        ax.set_xlabel({"all": "all test events", "top10_M2": r"10% largest $|\mathcal{M}|^2$",
+        q = r"$V/B$" if is_vb(target) else r"$|\mathcal{M}|^2$"
+        ax.set_xlabel({"all": "all test events", "top10_M2": f"10% largest {q}",
                        "singular10_ymin": r"10% smallest $\min_{ij}|s_{ij}|/\hat s$",
-                       "bottom50_M2": r"50% smallest $|\mathcal{M}|^2$"}[reg])
-        ax.set_ylabel(R.YR)
-        ps.process_label(ax, R.TARGETS[target], loc="upper left")   # arms ordered best first: the upper left is empty
-    # a panel too short to grow room for six entries (the rows; the 2x2 since five fine-tuned blow-ups left the lower
-    # right corner on the data): the corner covering fewest points
+                       "bottom50_M2": f"50% smallest {q}"}[reg])
+        ax.set_ylabel(yr(target))
+        # fixed order rises left to right: the lower right is free for the label, the upper left for the legend
+        ps.process_label(ax, R.TARGETS[target], loc="lower right")
     ps.layout(fig); ps.apply_headroom(fig)
-    ps.legend_free(axs[0][0], fontsize=ps.LEGEND_MIN_PT)
-    for ax in list(axs.flat)[1:]:
-        ps.make_room(ax, max_iter=40, max_growth=2.5)   # the process label clear of the data; display only
+    ps.legend(axs[0][0], "upper left", fontsize=ps.LEGEND_MIN_PT)
     ps.save(fig, os.path.join(HERE, "figs", name))
 
 
@@ -258,21 +286,26 @@ TPAN = (("val", lambda s: s["val"]["med_r"], R.YR),
         ("refit", lambda s: s["refit_val"]["med_r"],
          r"median $|\ln(|\mathcal{M}|^2_{\rm ridge}/|\mathcal{M}|^2_{\rm true})|$"),
         ("cka", lambda s: float(np.mean([s["cka"][f"b{i}"] for i in range(4)])),
-         r"$\frac{1}{4}\sum_{b=1}^{4}\mathrm{CKA}(h_b^{(k)},h_b^{\rm ref})$"),
+         r"$\frac{1}{4}\sum_{b=1}^{4}\mathrm{CKA}(h_b^{(k)},h_b^{\rm parent})$"),
         ("dist", lambda s: float(np.sqrt(sum(x ** 2 for x in s["dist_rel"].values() if x))),
          r"$\|\theta_k-\theta_0\|/\|\theta_0\|$"))
 
 
-def fig_traj(target, ps):
+def fig_traj(target, ps, res=None):
     """per run along training: validation median |ln|, the refit head's, CKA of blocks 0-3 against the parent (scratch
     arms: against their own step 0), the weights' relative distance from the start; one line per seed, step >= 1"""
     T = json.load(open(R.TRAJ))
     fig, axs = ps.figure(2, 2)
     # the fine-tuned arm's warmup end (its lr peak), where step 6 reads the rules beside k_x
     kw = 8500 * next(r["hp"]["training.cosanneal_warmup_frac"] for r in RUNS if r["target"] == target and r["arm"] == "F")
+    blown = {r["run_dir"] for r in RUNS if res and r.get("rid") in res.get("blown", {})}
     for ax, (key, f, yl) in zip(axs.flat, TPAN):
         ax.axvline(kw, color="0.5", ls=":", label=r"$k_{\rm warm}$")
-        for arm in ("FatS", "S", "NatS", "SatF", "F"):
+        first_b = True
+        for arm in ORDER:
+            # CKA against one reference, the parent: the arms that have one (the scratch arms have none)
+            if key == "cka" and arm in ("S", "SatF"):
+                continue
             lab, col, mk = NAME[arm]
             first = True
             for r in RUNS:
@@ -283,13 +316,19 @@ def fig_traj(target, ps):
                 ax.plot([x["step"] for x in st], [f(x) for x in st], color=getattr(ps.C, col), marker=mk,
                         label=lab if first else None)
                 first = False
+                if r["run_dir"] in blown:   # where the run ended: its last saved checkpoint
+                    ax.plot([st[-1]["step"]], [f(st[-1])], ls="none", marker="X", ms=9, color=BLOWN[1],
+                            label="blew up: last checkpoint" if first_b else None, zorder=5)
+                    first_b = False
         ax.set_xscale("log"); ax.set_yscale("log" if key != "cka" else "linear")
-        if key == "cka":
-            ax.set_ylim(0, 1.05)   # linear CKA of these runs is in [0, 1]
-        ax.set_xlabel("training step $k$"); ax.set_ylabel(yl)
-        ps.process_label(ax, R.TARGETS[target], loc="lower left" if key in ("val", "refit") else "upper right")
+        ax.set_xlabel("training step $k$"); ax.set_ylabel(yr(target) if key == "val" else yl.replace(
+            r"|\mathcal{M}|^2_{\rm ridge}/|\mathcal{M}|^2_{\rm true}", r"(V/B)_{\rm ridge}/(V/B)_{\rm true}")
+            if is_vb(target) else yl)
+        ps.process_label(ax, R.TARGETS[target], loc="lower left" if key in ("val", "refit") else "upper left")
     ps.layout(fig); ps.apply_headroom(fig)
-    ps.legend_free(axs[1][0], fontsize=ps.LEGEND_MIN_PT)   # five entries: the corner covering fewest points
+    axs[1][0].set_ylim(0, 1.05)   # linear CKA is in [0, 1]; set after the headroom pass, which would widen it
+    # the distance panel holds every arm, and its lower right is empty (distances grow with k)
+    ps.legend(axs[1][1], "lower right", fontsize=ps.LEGEND_MIN_PT)
     ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_{SET}_traj_{target}"))
 
 
@@ -300,8 +339,7 @@ if __name__ == "__main__":
         for tg in res:
             if tg != "blown" and res[tg]["arms"]["arm"]:
                 fig_arms(tg, ps, res)
-                fig_traj(tg, ps)
-                fig_traj(tg, ps)
+                fig_traj(tg, ps, res)
         sys.exit()
     res = {"blown": blowups()}
     for tg in sorted({r["target"] for r in RUNS}):
@@ -321,4 +359,4 @@ if __name__ == "__main__":
         for tg in res:
             if tg != "blown" and res[tg]["arms"]["arm"]:
                 fig_arms(tg, ps, res)
-                fig_traj(tg, ps)
+                fig_traj(tg, ps, res)
