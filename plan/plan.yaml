@@ -87092,6 +87092,7 @@ entries:
       y<0.05, 2->2 + 10506 random (the matched control; the earlier figure showed random 30k). At D_train 10^2.5 medians 0.414
       / 0.364 / 0.247 / 0.242; regions (soft 71, collinear 1701, hard 3228 test events): soft 0.411/0.245/0.210/0.195, collinear
       0.408/0.339/0.246/0.207, hard 0.380/0.373/0.245/0.266 (data/uuddg_regions3.json, figs_uuddg/uuddg_seed_curve.data.json).'
+    sent: 2026-12-14T20:21
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
