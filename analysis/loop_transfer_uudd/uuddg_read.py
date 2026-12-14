@@ -835,7 +835,7 @@ def seedcurve():
         dx = 10 ** (0.035 * (i - (n - 1) / 2))
         arms[a] = dict(STY[a], label=lab, dx=dx, marker="")
         for s in SEEDS:
-            arms[f"{a}/{s}"] = dict(STY[a], label=None, dx=dx, open=True, line="", marker=SEED_MK[s])
+            arms[f"{a}/{s}"] = dict(STY[a], label=None, dx=dx * 10 ** (0.011 * (s - 43)), open=True, line="", marker=SEED_MK[s])   # seeds apart within a curve's cluster
         for k in KS:
             e, m0 = seed_errors(z, a, k), c[f"scrvbpropsrch/d{k}"]["med_abs_ln"]["median"]
             x, med = 10 ** (k / 2), float(np.median(list(e.values())))
@@ -847,7 +847,7 @@ def seedcurve():
     for s in SEEDS:   # legend keys of the seed shapes
         arms[f"key{s}"] = {"color": "grey", "marker": SEED_MK[s], "open": True, "line": "", "label": f"seed {s}", "key": True}
     spec = {"kind": "metric", "out": os.path.join(FIG, "uuddg_seed_curve"), "records": recs, "arms": arms, "process": LAB,
-            "legend": "upper right", "process_loc": "lower left", "legend_pt": "min", "ncol": 2,
+            "legend": "lower left", "process_loc": "upper right", "legend_pt": "min", "ncol": 2, "fit_top": True,
             "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log",
             "ylabel": r"$\epsilon=" + T.YLAB.strip("$") + "$", "lower": {"ylabel": r"$\ln(\epsilon/\epsilon_0)$"}}
     f = os.path.join(SPECS, "uuddg_seed_curve.json")
@@ -873,6 +873,7 @@ def regions3(cut="0.05"):
                 v = float(np.median(ad[sel[r]]))
                 out.setdefault(a, {}).setdefault(r, []).append(v)
                 out.setdefault("n_events", {})[r] = int(sel[r].sum())
+                out.setdefault("frac_y_below_cut", {})[r] = float((y[sel[r]] < c).mean())   # share passing the pretraining cut y < c
                 recs.append({"panel": i, "row": lab, "arm": f"seed{s}", "x": v})
         for i, (r, _) in enumerate(R):
             recs.append({"panel": i, "row": lab, "arm": "med", "x": float(np.median(out[a][r]))})
@@ -881,7 +882,7 @@ def regions3(cut="0.05"):
     spec = {"kind": "rows", "out": os.path.join(FIG, "uuddg_seed_regions"), "records": recs,
             "panels": [{"label": lab} for r, lab in R], "xlabel": T.YLAB, "xscale": "linear",   # under a decade: log minor labels crowded
             "row_in": 0.3, "row_pt": 10, "panel_loc": "upper left", "legend": "upper right", "band": 2.0,
-            "arms": {**{f"seed{s}": {"color": "blue", "marker": SEED_MK[s], "open": True, "label": f"seed {s}"} for s in SEEDS},
+            "arms": {**{f"seed{s}": {"color": "blue", "marker": SEED_MK[s], "open": True, "label": f"seed {s}", "dy": 0.2 * (s - 43)} for s in SEEDS},
                      "med": {"color": "vermillion", "marker": "|", "label": "median", "zorder": 4}}}
     f = os.path.join(SPECS, "uuddg_seed_regions.json")
     json.dump(spec, open(f, "w"), indent=0)

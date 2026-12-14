@@ -628,7 +628,7 @@ def rows(ps, spec, recs):
             kw = dict(_style(ps, a), linestyle="None", zorder=a.get("zorder", 2), label=a.get("label") if i == spec.get("legend_panel", 0) else None)
             if a.get("open"):   # a white face: the joining line showed through an open marker as a dash (cold read)
                 kw["mfc"] = "white"
-            ax.plot([d["x"] for d in r], [pos[d["row"]] for d in r], **kw)
+            ax.plot([d["x"] for d in r], [pos[d["row"]] + a.get("dy", 0) for d in r], **kw)   # dy: a y dodge in rows (arms sharing a row)
         ax.set_yticks(range(len(R[i])))
         ax.set_yticklabels(R[i], fontsize=spec.get("row_pt", ps.LEGEND_MIN_PT))
         # a band above the first row for the panel label (1.5 rows) and the legend (3.5 rows more), so every row
