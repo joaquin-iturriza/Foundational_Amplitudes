@@ -93357,7 +93357,7 @@ entries:
       HPO objective stay on val_loss_no_reg'
   owner:
     agent: ad2c17c3f3c9c584d
-    state: working
+    state: closed
     since: '2026-12-14T14:14:02+00:00'
     state_at: '2026-12-14T15:31:32.592000+00:00'
     context: 268673
@@ -95693,30 +95693,12 @@ entries:
       parent''s standardization, refit/kept, frozen target, own statistics, ftTvb, decisions D631/D737/D746/D748/D762; the
       catalog_v3 kept/refit study and D762 are now cited.'
   handoff:
-    state: '2026-11-30 ~04:10 UTC. Step 2 design PASSED @430d2a404 (reviewer a9da864a4074560ca, 4 rounds), step 3 PASSED @e4df95ff6.
-      Smoke FA-ccin2p3-074eb794 passed every stage (CKA vs parent: fresh init 0.59-0.69, fine-tune bests 0.86-0.97 blocks
-      0-3; reader reproduces trial_1678 val 3.05e-4 vs step-1 test 3.09e-4). FINDING: the stage-2 t t~ one-loop cells and
-      null-parent runs trained on pools before unshift_pools (V/B_trained = V/B_now - 34.54 + 4.00 ln s): step 1''s t t~ loss
-      is on the shifted target; hence step 4 = full-batch searches re-run on today''s pools (ftedge_s2r_*), then the 15 t
-      t~ arms (submit_step2.py --site ccin2p3 --targets ee_ttbar_nlo; asserts CC). If the re-run fine-tune is within/better
-      than scratch there: question to Joaquin with the figure. Null-parent 2x2 re-read in median |ln| (readout.json nullp_read
-      @962da0482): t t~ 1-loop D=3162 path 0.44 (within), weights 5.94 (loss), not yet sent to Joaquin. In flight: step 2
-      b b~ ZZ 15 runs (analysis/ft_edge/data/step2_runs.json; 6 of 15 ended when the coordinator resumed me: 0f0ebec0 6549f1ee
-      7e530341 ed1e7890 f04b8ad0 015dccdd, NOT yet read); step 4 re-run searches (detach ftedge_s2r, drive.py CC); step 3
-      batch searches (detach ftedge_s3, 4 searches x 8). Next: read step 2 when all 15 end: trajectory.json per run (site),
-      test median |ln| per region via a new cells.py set over runs/ftedge_s2_* + reread.py/readout.py, the outcome rules of
-      the design; figures held to go with it (step-1 redraws too).'
-    decisions: 'Joaquin''s: D631, D649 (batch searched in small-data fine-tunes: step 3), D636, D627, D645. Mine (re-justify):
-      D=3162; t t~ one-loop F/S from searches re-run on corrected pools (bug-brought-back-to-definition, reviewer passed);
-      runs under ftedge_s2_*/s2r_*/s3_* config copies (work glob, out of dsave pruning); step checkpoints in node-local TMPDIR
-      via training.save_model_at_steps_dir; step 3 lr low edge 5x lower (sqrt batch ratio, assumption) and the 5%-edge extension
-      rule; S@F does not carry layer_decay.'
-    ruled_out: 'Lost edge as an MSE artefact: no (step 1; but t t~ one loop was on shifted pools).'
-    running: 15 b b~ ZZ step-2 runs (step2_runs.json, waited on step 2); drive.py ftedge_s2r (16 trials, step 4); drive.py
-      ftedge_s3 (32 trials, step 3)
-    files: analysis/ft_edge/{trajectory,submit_step2,cells,readout,reread}.py, job_traj.sh, step2_design.sh, step3_design.sh,
-      data/step2_runs.json, data/readout.json, sweep/sweep_config_ftedge_s2*_*.yaml, sweep/sweep_config_ftedge_s3_*.yaml
-    written: '2026-11-30T03:22:46+00:00'
+    state: s
+    decisions: d
+    ruled_out: r
+    running: detach ftedge_s7b
+    files: f
+    written: '2026-12-14T15:34:11+00:00'
   step_waits:
     '3': FA-ccin2p3-dbb8d70d FA-ccin2p3-a04dec07 FA-ccin2p3-c30dda14 FA-ccin2p3-51854c36 FA-ccin2p3-ec7337a0 FA-ccin2p3-d534153c
       FA-ccin2p3-016a0a69 FA-ccin2p3-97a3be3e FA-ccin2p3-31082c60 FA-ccin2p3-9ceb32ee
