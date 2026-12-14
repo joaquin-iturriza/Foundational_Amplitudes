@@ -49840,6 +49840,11 @@ entries:
     blocks: only whether the single smoke precedes the search
     blocks_steps:
     - 2
+    answered_at: '2026-12-14T22:02:58+00:00'
+    decision: D528
+    withdrawn_at: '2026-12-14T22:02:58+00:00'
+    withdrawn_why: 'Joaquin 2026-11-22T14:38: "I don''t care if you run that test or not, just get it done, it''s been almost
+      12 hours since I asked you to do this and it seems like you didn''t even send the runs" (D528)'
   - ask: 'GPU budget (30 GPU-h rule): the part (a) search, 8 DyHPO trials plus the matched control at your LLM run''s conditions
       (60,840 steps at batch 24,576 each, D525/D526), costs an estimated 90 GPU-h on V100 or about 40 on A100/H100 (estimate:
       0.412 s/step measured for the catalog without diagrams at batch 16,384 on a V100, scaled linearly to 24,576 = 0.62 s/step,
