@@ -66291,7 +66291,7 @@ entries:
     at: '2026-12-04T01:01:50+00:00'
     searched: backups/collab_zng/their_claude_2026-12-02.txt has none of these
     blocks: closing the slim-speed gap against his figure
-    blocks_steps:
+    blocks_steps: &id003
     - 27
   - ask: 'GPU budget: ~104 GPU-h above 30 with no decision covering it. Widening the two Z+4g lr searches (LLoCa and L-GATr
       slim) to [c/10, 10c] with 8 more trials each costs ~104 GPU-h at V100 rates (8 trials x 5.0 h LLoCa + 8 x 8.0 h slim;
@@ -66332,6 +66332,11 @@ entries:
     blocks: submitting arm B's 11 runs
     blocks_steps:
     - 35
+    answered_at: '2026-12-14T22:04:30+00:00'
+    decision: D926
+    withdrawn_at: '2026-12-14T22:04:30+00:00'
+    withdrawn_why: 'Joaquin 2026-12-09T12:36: "1. Until I decide, yes don''t ask for costs. Do tell me the costs" (D926);
+      the work itself he asked for 2026-12-07T16:13: "Please check what''s wrong with the z+ng lr scan"'
   step_why:
     18:
       feeds: 'D672: which architecture (LLoCa or L-GATr slim) on Suprio''s Z+ng setup adapted to ours'
@@ -77259,30 +77264,14 @@ entries:
   - decision: D798
     clause: preproc_settle
     done: 64c318d88
-  ask: 'GPU budget: about 70 GPU-h (64-77 GPU-h by placement) for arm B of the Z+ng scan check, asked by your ''Please check
-    what''s wrong with the z+ng lr scan'' (2026-12-07 16:13). The Z+1g L-GATr slim lr search splits ~100x in its objective
-    (validation mu-MSE ~1e-9 against ~1e-7) between trials at nearly the same lr and the same seed. Arm B retrains that search''s
-    setup with the mean fitted by MSE for the whole run (then the same sigma fit) instead of the joint heteroscedastic loss,
-    at the exact lrs of all 11 V100 trials in the band 5.3e-3..1.14e-2 where both outcomes occur: 11 runs, seed 42, 2e5 steps
-    each, ~6.4 h per run on a V100 (0.112 s/step measured). If the split survives (a gap >10x between sorted values) the loss
-    is not the cause; if it vanishes (no gap >3.7x, spread within 4.8x) the heteroscedastic loss makes it. It is above the
-    30 GPU-h line (10 on Jean Zay) and no decision of yours names it at a cost. Also: arm A, the two identity reruns of that
-    search''s split pair already submitted (FA-jeanzay-2bf0a8d3, -ad867811, 2 x 6.4 h = ~13 GPU-h), went to Jean Zay above
-    its 10 GPU-h line without asking. Go for arm B?'
-  waiting_since: '2026-12-07T16:53:11+00:00'
-  searched: 'CLAUDE.md GPU budget (confirm above 30 GPU-h, 10 on Jean Zay, unless a decision approves the work at its cost
-    or names it under 100 GPU-h); site decisions --project FA whole: D624 covers the entry (''But this has to be settled for
-    once, so we stop poking at this.'') but not this test; D824/D825 cover loop_r and loop_transfer_uudd only; the 16:13 request
-    is not recorded as a decision.'
-  ask_prior: 'no decision names this work (D624 ''But this has to be settled for once, so we stop poking at this.'' covers
-    the preprocessing entry). Earlier result: finding 2026-12-07 (zng_lr_scatter.py @ef0d133b3): trials differing only by
-    a <2.5% lr step, same seed and GPU model, follow one validation curve and split after ~175k steps; not GPU/site, commit
-    or data; at n=4 the median error is smooth in lr and only the MSE scatters.'
-  blocks: submitting arm B's 11 runs
-  blocks_steps:
-  - 35
-  checked_until: '2026-12-07T22:16:46+00:00'
   hold_decision: D902
+  ask: 'Scope: Suprio''s timing figure setup: the heads of his slim, his GPU, float32 or float64, and whether his hours are
+    whole-run wall time?'
+  waiting_since: '2026-12-04T01:01:50+00:00'
+  searched: backups/collab_zng/their_claude_2026-12-02.txt has none of these
+  ask_prior: null
+  blocks: closing the slim-speed gap against his figure
+  blocks_steps: *id003
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
