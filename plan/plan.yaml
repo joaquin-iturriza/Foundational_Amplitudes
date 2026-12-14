@@ -95479,19 +95479,29 @@ entries:
   setup:
     lines:
     - text: 'Step-3 searches: sweep/sweep_config_ftedge_s3_{ft,scr}_{bbx_zz,ee_ttbar_nlo}.yaml (+ _002 edge wave for the t
-        t~ one-loop fine-tune), DyHPO single fidelity t_steps [8500], driven by sweep/drive.py; fixed data.train_subsample
-        3162, eval_subsample null, seed 42, plot true, HETEROSC with heterosc_select mu_mse'
-      src: sweep/sweep_config_ftedge_s3_ft_ee_ttbar_nlo_002.yaml:21-48
-      cited: 'objective_scale: auto seed: 731904417 n_startup: 3 total_budget: 10000 waves: - 3 fidelity_schedule: t_steps:
-        - 8500 fixed_params: data.source: recipes data.processes_file: ${PROJECT_DIR}/recipes/catalog_v4_datasaving_ee_ttbar_nlo.yaml
+        t~ one-loop fine-tune), DyHPO single fidelity t_steps [8500]; fixed data.train_subsample 3162, eval_subsample null,
+        seed 42, plot true, HETEROSC with heterosc_select mu_mse; the configs now say fine_tune.target_stats parent_shared
+        (D746 carried 2026-12-14), the trials themselves ran with own'
+      src: sweep/sweep_config_ftedge_s3_ft_ee_ttbar_nlo_002.yaml:1-48
+      cited: '# D746 carried 2026-12-14 (plan ft_edge): target_stats own -> parent_shared (the target is one the parent never
+        saw), with fine_tune.target_switch vb (R parent onto V/B, D748); trials run before this date ran with own (their config.yaml)
+        # plan ft_edge step 3''s edge rule (design @e4df95ff6): the fine-tune search''s best (trial 613, lr_scale 9.56) sits
+        at # 0.993 of its lr_scale window''s log width [0.02, 10], within 5% of the upper edge: one more wave of 3 trials
+        with the # window shifted half a decade past that edge, [0.0632, 31.6]; own candidate seed; the cell is the best over
+        both sweeps. # plan ft_edge step 3 (D649): sweep/sweep_config_dsave_s2_ft_ee_ttbar_nlo_d7_t8500.yaml with training.batchsize
+        searched (int_log [128, 3162]), the lr window''s low edge 5x lower (sqrt(3162/128) ~ 5: the square-root lr-batch scaling,
+        an assumption) and its own name; nothing else differs # pretrain_data_saving stage 2: ee_ttbar_nlo D=3162 ft T=8500;
+        est 0.29 GPU-h per trial. # Written by sweep/gen_data_saving.py. cluster: scheduler: slurm auto_submit: false request_gpus:
+        1 mem: 32G cpus_per_task: 4 time: 00:17:00 paths: null sweep_name: ftedge_s3_ft_ee_ttbar_nlo_002 base_config: ${PROJECT_DIR}/runs/data_saving/dsave_parent_treesin_r4
+        n_trials: 3 dyhpo: surrogate: gp n_candidates: 2000 objective_scale: auto seed: 731904417 n_startup: 3 total_budget:
+        10000 waves: - 3 fidelity_schedule: t_steps: - 8500 fixed_params: data.source: recipes data.processes_file: ${PROJECT_DIR}/recipes/catalog_v4_datasaving_ee_ttbar_nlo.yaml
         data.train_subsample: 3162 data.eval_subsample: ''null'' data.phase_space_on_pool: ''true'' data.memmap: ''false''
         training.heterosc_select: mu_mse evaluation.train_subsample: 2000 seed: 42 plot: ''true'' warm_start_idx: ''null''
         data.target_over_born: ''true'' data.target_physics_factor: ''false'' data.target_physics_orders: ''false'' training.lr:
         0.007817 fine_tune.pretrained_path: ${PROJECT_DIR}/runs/data_saving/dsave_parent_treesin_r4/models/model_run0_best.pt
-        fine_tune.target_stats: own fine_tune.offshell_stats: parent'
-      at: '2026-12-13T17:36:15+00:00'
-      by: a5200939b455fdd76
-      checked_at: '2026-12-13T17:40:09+00:00'
+        fine_tune.target_stats: parent_shared'
+      at: '2026-12-14T13:45:25+00:00'
+      by: a055df9c90a040366
     - text: 'Fine-tune arm: base_config runs/data_saving/dsave_parent_treesin_r4, fine_tune.pretrained_path its models/model_run0_best.pt
         (t t~ one loop), target_stats own, offshell_stats parent, data.target_over_born true; searched batchsize int_log [128,3162],
         fine_tune.lr_scale [0.0632,31.6] (edge wave) on fixed training.lr 0.007817, layer_decay, muon_wd, reg, warmup, eta_min,
