@@ -91368,6 +91368,21 @@ entries:
       probes, took that; 125 here), --time 01:00:00, ~0.5 GPU-h, disk ~0.2 GB; placed by site pick FA --jobs 2. Figure at
       home from data/dtd_cause.json.'
     sources: D629, D646, D922; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json (0.054)
+    passed_at: '2026-12-14T01:42:32+00:00'
+    reviewer: 'Re-check after FIX (design 2026-12-14 01:41; code a390312b1, 5a5df5fc4, 1001a9e36). Each candidate is now measured
+      directly. (a1) labels: dtd_bias.py relabel() rescores 2000 rows per pool with the twin''s catalog_v4 standalone at each
+      row''s alpha_s, along pp_physics_check''s route; the model''s Delta minus r is set beside m. (a2) inputs: zero_shot_parent
+      --diagrams-of sets PROCESSES[probe].diagrams_of; experiment._resolve_diagram_path honours it (l.1101); the worker children
+      get the same option; dc_ entries carry no diagrams_of of their own. The matched-group re-read is the path check. (b)
+      cuts: f_dr is measured from the events, and the D117 source is dropped. Check 2: dtd_bias.json |level| 90% quantile
+      1.84 on Daniel''s pools vs 0.034 on ours; pp_physics_check gives the label change on the analogue classes as 0.010-0.017
+      against m 1.67-1.90, so the rescore and the re-read are the measures that can tell. Check 3: effect log10(1.69/0.018)
+      about 2 against a seed band of 0.054 (dan_on_v4_seed_spread.json). Check 4: every comparison uses the widened-interval
+      non-overlap rule. The one unsourced number, f_dr under 1%, works as a bound on the median''s quantile, not a free bar.
+      Checks 13-15, 17, 18: the re-reads use the DT/DTD read''s job and settings, and only the diagram sidecar and the folder
+      tag change; rate 0.25 h from those reads, disk 0.2 GB, about 0.5 GPU-h; CPU and GPU jobs go out together. Searched:
+      minimal QED, order mismatch, QED<=b in results.tex; relabel_pools, pp_physics_check, pp_physics_rescore; D117, D629,
+      D646, D922; the entry''s dead ends.'
   step_waits:
     '4': ab5ac1bdc257a23bb
   handoff:
