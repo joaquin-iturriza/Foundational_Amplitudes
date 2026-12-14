@@ -10,7 +10,8 @@ against the QN control; (e) species, (f) species_mass against the pID control.
 Measure (D636): per probe m = median |ln(|M|^2_pred/|M|^2_true)|, MSE(ln|M|^2) beside, at the final model after the
 sigma fit (D276): zero shot from each run's catcase_read folder ($SCRATCH/zz_catcase_read_runs_<run>/<axis>/<probe>.npz,
 scripts/job_catalog_v3_short.sh catcase_read, test split, 1e4 events), groups as interp_read.py (b-free, 'both' only,
-D646, D834) plus H3 (the top at 50/300/600 GeV, every probe of the folder) and the training processes' own test split
+D646, D834) plus H3 (every held-out class with an external top at its physical 172.5 GeV; training holds the top only at
+50, 300 and 600 GeV, recipes/select_catalog_v4.py:21; every probe of the folder) and the training processes' own test split
 (runs/<run>/sigma_stage/preds_test.npz, pp and e+e- apart; the two BSM training families thdm_, zp_ are in neither).
 Per comparison and group: D = median over probes of log10(m_arm/m_ref), paired probe-bootstrap 95% interval (10000
 resamples); WORSE (BETTER) when the interval widened on each side by the group's band (interp_read.band: the measured
@@ -50,7 +51,7 @@ ARMS = {"qn": {"label": "all quantum numbers", "color": "blue", "marker": "o"},
 COMPARE = [("no_BL", "qn"), ("no_BL_spin", "qn"), ("species", "pid"), ("species_mass", "pid"),
            ("species_mass", "species"), ("pid", "qn")]
 ARM_VS_CTRL = COMPARE[:4]
-ZS_EXTRA = [("H3", "top at 50, 300, 600 GeV", ["H3"])]
+ZS_EXTRA = [("H3", "external top at 172.5 GeV", ["H3"])]
 TRAIN_GROUPS = [("train_pp", "training processes, $pp$"), ("train_ee", "training processes, $e^+e^-$")]
 NBOOT = 10000
 
@@ -181,6 +182,12 @@ def decisions(res):
         d[a] = (f"{lab}: removed from the canonical encoding (no group WORSE)" if not worse
                 else f"{lab}: kept, WORSE on " + ", ".join(worse))
     e_off = [k for k in res if res[k].get("species/pid", {}).get("verdict") not in (None, "LEVEL")]
+    # the species one-hot gives the 172.5 GeV top its own column (particle_ids.species_pdgs: trained tops are the
+    # 50/300/600 GeV rows), never trained: on H3 the species arms read an unseen token, the token cell its trained 6
+    # (D634: unseen particles only as BSM); said beside the design's rule, which counts H3
+    e_sm = [k for k in e_off if k != "H3"]
+    d["species_vs_token_note"] = ("H3 excluded (the species arms' 172.5 GeV top column is untrained): "
+                                  + ("LEVEL on every other group" if not e_sm else "differs on " + ", ".join(e_sm)))
     d["species_vs_token"] = ("species one-hot through the property encoder reads as the token: LEVEL on every group"
                              if not e_off else "encoder path differs from the token on " + ", ".join(e_off)
                              + ": (f) is read against (e) only")
@@ -212,7 +219,7 @@ def draw(o, name):
     os.makedirs(figs, exist_ok=True)
     pp = o["per_probe"]
     arms = [a for a in ARMS if any(a in g for g in pp.values())]
-    lab = dict(NAMES, H3="top at 50, 300, 600 GeV", **dict(TRAIN_GROUPS))
+    lab = dict(NAMES, H3="external top", **dict(TRAIN_GROUPS))
     lab = {k: v.replace("\n", " ") for k, v in lab.items()}
     keys = [k for k in pp if all(pp[k].get(a) for a in arms)]
     order = sorted(keys, key=lambda k: np.median([m for m, _ in pp[k]["qn"].values()]))   # best to worst
