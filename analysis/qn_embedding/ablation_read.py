@@ -252,7 +252,7 @@ def proc(pdg, r):
     if sorted(p[:2]) in ([-11, 11], [-13, 13]):
         p[:2] = sorted(p[:2])
     t = tex(p)
-    return t + "\n$m_t = 172.5$ GeV" if r == "H3" else t
+    return t + "\n$m_t = 0.1725$ TeV" if r == "H3" else t   # one energy unit across the set (cold read 2026-12-14)
 
 
 def draw(o, name):
@@ -263,7 +263,8 @@ def draw(o, name):
     pp = o["per_probe"]
     arms = [a for a in ARMS if any(a in g for g in pp.values())]
     lab = dict(NAMES, interp="relabellings of training processes", dan_new="new processes outside the training set",
-               H3=r"external top at $m_t = 172.5$ GeV", **dict(TRAIN_GROUPS))
+               H3=r"external top at $m_t = 0.1725$ TeV", **dict(TRAIN_GROUPS))
+    lab["hard"] = r"$\sqrt{\hat s}\in[6,20]$ TeV, $p_T\geq0.03$ TeV"   # TeV as the sqrt(s_hat) axes (cold read 2026-12-14)
     lab = {k: v.replace("\n", " ") for k, v in lab.items()}
     keys = [k for k in pp if all(pp[k].get(a) for a in arms)]
     order = sorted(keys, key=lambda k: np.median([m for m, _ in pp[k]["qn"].values()]))   # best to worst

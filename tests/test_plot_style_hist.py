@@ -223,9 +223,21 @@ def test_log_ratio_wide_span_readable():
     assert r.get_position().height > 0.4 * ax.get_position().height
     assert {1.0, 10.0, 100.0, 1000.0, 1e4} <= set(r.get_yticks()), r.get_yticks()
     assert r.get_ylim()[1] > 1e4 * 1.5   # the largest ratio clears the frame
+    lab = [t.get_text() for t in r.get_yticklabels()]   # one label style per axis (fourth cold read: 1, 10, 100 beside 10^3)
+    assert all(t.startswith("$10^{") for t in lab), lab
     lone = dict(label="lone", edges=e, truth=np.array([100, 100, 0, 0, 0, 100, 0, 0], float),
                 pred=np.array([100, 100, 0, 0, 0, 300, 0, 0], float))
     fig, ax = ps.figure()
     r = ps.true_pred_hist(ax, [lone], log_ratio=True)
     mk = [l for l in r.lines if l.get_marker() == "o"]
     assert len(mk) == 1 and np.allclose(mk[0].get_xdata(), [5.5]) and np.allclose(mk[0].get_ydata(), [3.0])
+    assert ps.LONE_LABEL in ax.get_legend_handles_labels()[1]
+    # two arms empty in the same bin: their frame markers sit on different rows (fourth cold read: hidden under each other)
+    a0 = dict(label="a", edges=e, truth=np.full(8, 100.0), pred=np.array([0, 100, 100, 100, 100, 100, 100, 100], float))
+    a1 = dict(a0, label="b")
+    fig, ax = ps.figure()
+    r = ps.true_pred_hist(ax, [a0, a1], log_ratio=True)
+    fig.canvas.draw()
+    tri = [l for l in r.lines if l.get_marker() == "v"]
+    ys = [l.get_transform().transform((l.get_xdata()[0], l.get_ydata()[0]))[1] for l in tri]
+    assert len(tri) == 2 and abs(ys[0] - ys[1]) > 2, ys

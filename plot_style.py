@@ -647,6 +647,8 @@ def ratio_range(rats):
 
 #: the legend entry of the frame-edge markers of a log ratio panel (bins with true events and no predicted one)
 NO_PRED_LABEL = "arm predicting none in the bin"
+#: the legend entry of a ratio bin drawn as a dot (no ratio bin on either side of it)
+LONE_LABEL = "ratio bin with no neighbour"
 #: a log ratio panel is drawn at RATIO_TALL_H of its axes, a tick per decade
 #: (cold read 2026-12-14: on a quarter-height 1..1e4 panel with ticks 1 and 1e3 a factor-of-3 drift read flat)
 RATIO_TALL_H = 0.5
@@ -673,6 +675,15 @@ def _spread(ticks, fwd, gap=0.25):
         if t not in kept and all(abs(z[t] - z[u]) >= gap * span for u in kept):
             kept.append(t)
     return sorted(kept)
+
+
+def _log_tick_labels(ticks):
+    """One style per axis (cold read 2026-12-14: '1, 10, 100' beside '10^3, 10^5'): every tick a power of ten and one
+    outside 0.01..100 -> all written 10^k; otherwise each as _log_tick_label."""
+    pw = all(v > 0 and np.isclose(10 ** round(np.log10(v)), v) for v in ticks)
+    if pw and any(not 1e-2 <= v <= 1e2 for v in ticks):
+        return [rf"$10^{{{round(np.log10(v))}}}$" for v in ticks]
+    return [_log_tick_label(v) for v in ticks]
 
 
 def _log_tick_label(v):
@@ -757,6 +768,7 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
     # quarter-height panel under a tall histogram read squeezed)
     tall = log_ratio and auto
     r = hist_ratio(ax, RATIO_TALL_H if tall else 0.25)
+    any_lone = False
     for m, rat in zip(models, rats):
         st = m.get("style", {})
         ax.stairs(np.asarray(m["pred"], float), np.asarray(m["edges"], float), label=m["label"], **st)
@@ -767,8 +779,11 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
         f = np.isfinite(rr) & ((rr > 0) if log_ratio else True)
         lone = f & ~np.r_[False, f[:-1]] & ~np.r_[f[1:], False]   # a bin with no ratio either side: a marker, so a lone
         if lone.any():                                            # segment reads as one bin, not a clipped line
+            any_lone = True
             r.plot((e[:-1][lone] + e[1:][lone]) / 2, rr[lone], ls="None", marker="o", ms=2.5,
                    color=st.get("color", "k"), zorder=st.get("zorder", 2))
+    if any_lone:
+        ax.plot([], [], ls="None", marker="o", ms=2.5, color=C.grey, label=LONE_LABEL)   # in that arm's colour
     r.axhline(1, color="k", lw=0.8)                     # the truth line, as thin as the papers' ratio reference
     if not auto:
         dlo, dhi = ratio_range(rats)
@@ -790,14 +805,16 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
         lo_f = ratio[0] / pad
         r.set_ylim(lo_f, ratio[1] * pad)
         ticks = log_ticks(*ratio, most=7)   # the range ends on powers of ten: one tick per decade
-        labels = [_log_tick_label(v) for v in ticks]
-        if zero:
-            for m, rat in zip(models, rats):
+        labels = _log_tick_labels(ticks)
+        if zero:   # each arm's markers one row up from the frame's bottom edge, so arms empty in one bin do not cover each other
+            from matplotlib.transforms import offset_copy
+            hit = [(m, rat) for m, rat in zip(models, rats) if (rat == 0).any()]
+            for j, (m, rat) in enumerate(hit):
                 e = np.asarray(m["edges"], float)
                 z = np.flatnonzero(rat == 0)
-                if z.size:
-                    r.plot((e[z] + e[z + 1]) / 2, np.full(z.size, lo_f), ls="None", marker="v", ms=4, clip_on=False,
-                           zorder=6, color=m.get("style", {}).get("color", "k"))
+                r.plot((e[z] + e[z + 1]) / 2, np.full(z.size, lo_f), ls="None", marker="v", ms=4, clip_on=False,
+                       zorder=6, color=m.get("style", {}).get("color", "k"),
+                       transform=offset_copy(r.transData, fig=r.figure, y=2 + 4.5 * j, units="points"))
             ax.plot([], [], ls="None", marker="v", ms=4, color=C.grey, label=NO_PRED_LABEL)   # marked in that arm's colour
     elif auto:
         # asinh axis centred on 1: linear within the bulk's width w, logarithmic beyond, so one large bin keeps its
