@@ -107712,6 +107712,68 @@ entries:
       report all five shifts beside it. Wall 0.3 h/job, 1.2 GPU-h. Searched docs/results.tex for L_QCD, loop flag, order feature,
       order vector, gg_zh, amp_orders; plan show fg_preproc; site decisions: no prior read of the network''s response to its
       order features.'
+  - at: '2026-12-14T18:17:02+00:00'
+    question: 'Joaquin 2026-12-14: ''compare how they fine tune on a few representative cases, F_g vs F_R and daniel''s catalog
+      vs our catalog with quantum numbers, that''s the comparison that actually matters''; D944 ''1. (a)'': two separate comparisons.
+      (i) Do pretrainings on our catalogue with the F_g target and with the F_R target, identical otherwise, fine-tune differently
+      on processes neither saw? (ii) Do pretrainings on Daniel''s catalogue and on ours, both with the quantum-number embedding,
+      identical otherwise, fine-tune differently on the same processes? Cases (one per behaviour the zero-shot reads showed,
+      all three unseen by all four pretrainings, all with stored train pools): e+e- -> H nu_mu nu_mu~ Z (v4_epem_hvmvmxz,
+      tree, colourless, 2->4: F_g wins zero-shot), u u~ -> gamma d d~ g Z (v4_uux_addxgz, tree with an external gluon, 2->5:
+      F_g loses zero-shot), g g -> Z H at one loop (v4_gg_zh_loop, loop-induced: F_g loses zero-shot).'
+    prior: 'docs/results.tex sec:fg-pair and par ''Where T_g loses, and why'': zero-shot only (pair_fgpre_v4_summary.json):
+      m_g/m_R 0.441/1.568 (hvmvmxz), 5.325/0.599 (addxgz), 6.847/1.911 (gg_zh). sec:catcase: the four large-width catalogue
+      pretrainings (catcase_{v4,dan}_{qn,pid}_large_s42) read zero-shot only, never fine-tuned (par:catcase_design). ft_edge
+      (plan show ft_edge): fine-tune against scratch on b b~ -> Z Z and e+e- -> t t~ one loop at D_train 3162, 8500 steps,
+      fine-tune searches over batch and lr_scale (ftedge_s7_ft_*, 8 trials, 3/3/2 waves), picks rerun at seeds 42-44 (step
+      10): the setup copied here; it compares fine-tune to scratch, never two parents. site decisions: D944 (two comparisons),
+      D922 (one pretraining per arm, no new pretraining), D926 (cost stated, not asked). Searched docs/results.tex, plan show
+      fg_preproc/ft_edge/catalog_case/qn_embedding, site decisions for: fine-tune, F_g, catcase, lr_scale, parent: no fine-tune
+      from an F_g parent or from Daniel''s catalogue exists.'
+    measure: 'Per cell (parent x case): a single-fidelity DyHPO fine-tune search, 8 trials (waves 3,3,2), searching training.batchsize
+      int_log [128, 3162] and fine_tune.lr_scale float_log [0.0666, 3.0] (ftedge_s7_ft_bbx_zz''s space), objective val_loss_no_reg
+      (D613); its pick (lowest val_loss_no_reg) rerun at seeds 42, 43, 44; each rerun scored on the case''s test split, 10000
+      events: m = med|ln(|M|^2_pred/|M|^2_true)| overall and per sqrt(s_hat) quintile, med Delta, delta histograms, MSE(ln|M|^2)
+      beside it, true-against-predicted sqrt(s_hat) and per-leg pT distributions with ratio panel. Per comparison and case:
+      G = gmean over seeds of m_A / gmean of m_B (A = F_R or Daniel''s, B = F_g or ours), with each arm''s three seeds shown.
+      Figures per comparison: per case, m per region with both arms'' seeds; delta histograms side by side; the validation
+      curves of the six picks. Comparison (i) parents: runs/fgpre_v4_target{Fg,R}_T16770_s42/sigma_stage (L-GATr slim at the
+      catalog_v4 pair''s width, 16770 steps; the pair FA-jeanzay-92bd0413/9b43a495). (ii) parents: runs/catcase_{dan,v4}_qn_large_s42/sigma_stage
+      (L-GATr slim large, 134156 steps, quantum-number embedding). Init: each parent''s final model after its sigma fit (models/model_run0.pt,
+      D276). 12 searches x 8 = 96 trials + 12 picks x 3 seeds = 36 runs.'
+    check: 'Existing data move with each tested change on these cases zero-shot: (i) F_g against F_R m 0.441 vs 1.568, 5.325
+      vs 0.599, 6.847 vs 1.911 (pair_fgpre_v4_summary.json); (ii) Daniel''s catalogue against ours, earlier short pair (analysis/catalog_case/data/dan_on_v4.json,
+      zz_v4_short_dan_c_best vs v4): med|log| 2.56 vs 0.40, 1.21 vs 0.43, 6.62 vs 2.77. Whether the gap survives 3162 fine-tune
+      events is the question; the fine-tune seed spread is measured here on the reruns.'
+    fixed: 'Within each comparison everything but the parent: the case recipe (one entry copied from recipes/catalog_case_probes/H2_nob.yaml,
+      H2p5_nob.yaml, H5_nob.yaml, catalog_v4 pools on CC, the train subsample 3162 drawn by seed (data.train_draw seed), val
+      10000, test 10000), 8500 steps, the search space and budget, fine_tune.target_stats parent_shared (D746), offshell_stats
+      parent, layer_decay 0.9, MuonAdamW, muon_weight_decay 0.01, cosanneal warmup 0.1, eta_min 1e-8, regularization_lambda
+      1e-8, ema false, heterosc_select mu_mse, evaluation.train_subsample 2000, plot true (as ftedge_s7_ft_bbx_zz). Inherited
+      from each parent''s config.yaml and kept: width, target (T_g or T_R), embedding, input preprocessing, amp_orders through
+      the case''s recipe. Between comparisons the parents differ in width and steps; the two comparisons are separate (D944)
+      and never mixed in one figure.'
+    control: (i) the F_R parent fine-tuned in the same search on the same events is the control for the F_g parent; (ii) our
+      catalogue's quantum-number parent is the control for Daniel's. Same seeds, same test events, each arm at its own search
+      pick (best against best).
+    seeds: Searches at seed 42; each pick rerun at 42, 43, 44 (as ft_edge step 10); pretrainings one per arm (D922).
+    outcome: 'Per comparison and case: the arms differ when the three seeds'' m of one arm all lie below all three of the
+      other''s (non-overlapping 3-seed ranges, the spread measured here) on the test split overall; the per-region m shows
+      where. (i) yes, F_g fine-tunes better: F_g below F_R on a case beyond the seed ranges; no: F_R below or overlapping.
+      Read with the zero-shot result: a zero-shot loss (addxgz, gg_zh) erased by fine-tuning says F_g''s loss is a level the
+      fine-tune corrects; a zero-shot win (hvmvmxz) kept says the target helps beyond the starting level. (ii) yes, our catalogue
+      fine-tunes better: ours below Daniel''s beyond the seed ranges; no: overlapping or Daniel''s below. What it changes:
+      F_g as a candidate target for the paper''s fine-tune results (i); whether the catalogue switch is supported after fine-tuning,
+      the use that matters to Joaquin (ii). Every result goes to Joaquin with its figures, F_g''s loop treatment and any change
+      of target his call.'
+    sources: 'Cases: one per zero-shot behaviour of step 2 (fails.py groups: no gluon, external gluons with no trained neighbour,
+      loop-induced), each the probe of its group unseen by all four parents (absent from recipes/catalog_v4_train.yaml and
+      recipes/catalog_daniel_train_nob.yaml) with a stored train pool; D_train 3162, 8500 steps, search space, 8 trials, waves
+      3/3/2, seeds 42-44: ft_edge step 7 and 10 (ftedge_s7_ft_bbx_zz.yaml); objective val_loss_no_reg and the median |Delta|
+      read: D613/D614; parent_shared: D746; final model: D276; separate comparisons: D944; non-overlap of 3-seed ranges: the
+      measured seed spread of this design (CLAUDE.md: thresholds from a measured spread). Cost (estimate, D926): trials at
+      8500 steps, ft_edge''s 17-min limit for the pair-width parents and twice that for the large ones assumed: (i) 66 runs
+      x 0.3 h = 20 GPU-h, (ii) 66 x 0.6 h = 40 GPU-h, about 60 GPU-h in all, read from the first trials.'
   targets:
   - batch: fgpre_prebuild_Fg
     wall_h: 2.3
