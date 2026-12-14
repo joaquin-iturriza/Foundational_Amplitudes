@@ -237,6 +237,10 @@ def moved(before=os.path.join(HERE, "data", "fg_levels_before_ext.json"), after=
              "max_abs_shift": round(float(m.max()), 3) if len(m) else 0.0}
         print(json.dumps({"role": role, "class": k, **r}))
         last.setdefault(role.replace(" ", "_"), {})[slug[k]] = r
+    tr = [n for n, v in b.items() if "train" in v["sets"]]
+    last["train"]["kinds"] = {"loop_induced": sum(n.endswith("_loop") for n in tr), "zp": sum(n.startswith("v4_zp_") for n in tr),
+                              "thdm": sum(n.startswith("v4_thdm_") for n in tr), "one_loop": sum(n.endswith("_nlo") for n in tr),
+                              "heavy_quark": sum("__mt" in n for n in tr), "all": len(tr)}
     print(json.dumps(last))   # the last {...} line: what docs/results.tex quotes (tools/verify_claims.py)
 
 
