@@ -4146,6 +4146,13 @@ def ask_decision_notes(ask, eid, prior):
             "(or say why it does not apply)" % (", ".join(miss), eid) if miss else ""), notes
 
 
+def decisions_on_entry(eid):
+    """Note lines: every decision in force whose covers name the entry, with his words (loop_r ask of 2026-12-14 13:14
+    offered 'plain V/B' against D860, which kept V/B - U)."""
+    rows = ["  %s: \"%s\"" % (i, dd["quote"][:300]) for i, dd in decisions_in_force() if covers_name(dd, eid)]
+    return (["decisions in force on %s: check that no option offered reverts one of these" % eid] + rows) if rows else []
+
+
 def cmd_ask(a):
     """An open question on the entry. Only what needs the answer waits (CLAUDE.md 0g): the entry stays running, routed
     by plan next, and its step prompt names the question and what it blocks. --holds-all (the whole entry waits)
@@ -4161,6 +4168,8 @@ def cmd_ask(a):
     why, notes = ask_decision_notes(a.ask, a.id, a.prior)
     for n in notes:
         print("note, a decision in force on this question: " + n, file=sys.stderr)
+    for n in decisions_on_entry(a.id):
+        print(n, file=sys.stderr)
     if why:
         sys.exit("plan: not asked: " + why)
     bsteps = None
