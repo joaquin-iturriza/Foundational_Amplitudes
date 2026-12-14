@@ -22,6 +22,7 @@ explain why?"): where the catalog_v4 F_g / F_R pair's F_g arm loses, and the tar
                                                    coupling powers with F_g's propagators) and the coupling part
                                                    ln F_g - ln F_P (the vertex values in place of the powers); their
                                                    2/16/50/84/98% quantiles -> data/fg_factors.json
+    python analysis/fg_preproc/fails.py claims     the numbers of docs/results.tex's paragraph, one JSON line
     python analysis/fg_preproc/fails.py selftest
 
 Delta = ln(|M|^2_pred/|M|^2_true) per event; per probe the read's 2000 events (pair_read.py fetch, data/pair_fgpre_v4b.json:
@@ -327,6 +328,45 @@ def factors():
     print(len(res), "processes;", len(bad), "with an error or _factors' F_g off the run's:", bad[:10])
 
 
+GKEY = ["nog", "glu", "none", "loop1", "zh", "tr_nog", "tr_glu", "tr_loop"]   # short keys of GROUPS
+NAMED = ["v4_us_acdgh", "v4_uux_addxgz", "v4_udx_dxguzz", "v4_gg_zh_loop", "hd_gg_zh_loop"]
+
+
+def claims():
+    """the numbers docs/results.tex quotes, as one JSON object (its last line): each command's printed lines keyed
+    by group (GKEY), plus the named probes' coupling part and F_g level offset"""
+    import contextlib
+    import io
+    out = {}
+    for name, fn in (("offsets", offsets), ("summary", summary), ("spread", spread), ("content", content),
+                     ("parts", parts), ("pairs", pairs)):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            fn()
+        for line in buf.getvalue().splitlines():
+            if not line.startswith("{"):
+                continue
+            d = json.loads(line)
+            if "panel" in d:
+                key = [f"p{d['panel']}"]
+            else:
+                key = [d.pop("target")] if "target" in d else []
+                key.append(GKEY[GROUPS.index(d.pop("group"))])
+                for k in ("measure", "arm"):
+                    if k in d:
+                        key.append(d.pop(k))
+            o = out.setdefault(name, {})
+            for k in key[:-1]:
+                o = o.setdefault(k, {})
+            o.setdefault(key[-1], {}).update(d)
+    Fa = json.load(open(os.path.join(DATA, "fg_factors.json")))["processes"]
+    pair, S, L = load()
+    rows = {x["name"]: x for x in S["rows"] if x["axis"] != "val"}
+    out["probe"] = {n: {"coup": round(-Fa[n]["coup"][2], 2), "offset_g": round(read(pair, rows[n])["g"]["bias"], 2)}
+                    for n in NAMED}
+    print(json.dumps(out))
+
+
 def selftest():
     h = lambda g, n="p": {"group": g, "axis": "H1", "name": n}
     assert group(h("held_in"), [21, 2, 2, 21]) == 1 and group(h("held_out"), [1, -1, 23]) == 0
@@ -338,4 +378,4 @@ def selftest():
 
 
 if __name__ == "__main__":
-    {"offsets": offsets, "pairs": pairs, "summary": summary, "content": content, "parts": parts, "spread": spread, "diagrams": diagrams, "factors": factors, "selftest": selftest}[sys.argv[1]]()
+    {"offsets": offsets, "pairs": pairs, "claims": claims, "summary": summary, "content": content, "parts": parts, "spread": spread, "diagrams": diagrams, "factors": factors, "selftest": selftest}[sys.argv[1]]()
