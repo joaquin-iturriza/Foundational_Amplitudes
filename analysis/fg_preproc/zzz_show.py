@@ -50,9 +50,11 @@ def main():
     lo, hi = min(x.min() for x in E.values()), max(x.max() for x in E.values())
     edges = np.linspace(lo, hi, 61)
     spec = {"kind": "delta", "out": os.path.join(FIGS, "zzz_delta"), "arms": ARMS,
-            "process": r"$d\bar d\to ZZZ$", "process_loc": "upper right", "legend": "upper left", "ylim": [0.7, 3e4],
+            "process": r"$d\bar d\to ZZZ$", "process_loc": "upper right", "legend": "upper left", "ylim": [0.7, 4e3],
             "records": [{"arm": a, "edges": edges.tolist(), "counts": np.histogram(E[a], edges)[0].tolist()} for a in ARMS]}
-    spec2 = {"kind": "metric", "out": os.path.join(FIGS, "zzz_regions"), "arms": ARMS,
+    arms2 = dict(ARMS, bars={"label": "90% range of a second seed", "color": "grey", "marker": "|", "line": "", "ms": 10,
+                             "key": True})
+    spec2 = {"kind": "metric", "out": os.path.join(FIGS, "zzz_regions"), "arms": arms2,
              "process": r"$d\bar d\to ZZZ$", "process_loc": "upper right", "xscale": "log", "yscale": "log",
              "xlabel": r"$\sqrt{\hat s}$ [GeV]",
              "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
