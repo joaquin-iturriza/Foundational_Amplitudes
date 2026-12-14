@@ -95764,6 +95764,23 @@ entries:
       runs 846-1464 s, target 0.4 h per run, 15 runs = 6 GPU-h, disk ~30 MB kept per run (step 6); t t~ on CC (the parent
       and the corrected one-loop pools there; the pools also on Jean Zay since 2026-12-14, md5 equal, Born sidecars copied).'
     cells: 'target: ee_ttbar_nlo; arm: SP+tok, SP+mom, SP+mass, SP+osh, SP+all; seed: 42, 43, 44'
+    fix_at: '2026-12-14T15:58:24+00:00'
+    fix: 'Checks 1, 11 and 18 (the one change per arm, and the list of what differs from SP''s run): the design says SP (trial_9750)
+      and N@S (trial_9723) differ only in the fine_tune keys plus parts (1)-(4), but their data_stats.json files (read on
+      CC 2026-12-14) also differ in diagram_skip_loop_lines: SP True, N@S False. data.diagram_skip_loop_lines is null in both
+      configs and resolves to True for a new run (experiment.py:781) but to the parent''s False on the fine-tune path (experiment.py:2234-2236),
+      and it decides whether the propagators on the loop get off-shellness columns (diagram_graphs.py:144). So (a) the fine-tune
+      path has a sixth input difference the design does not name; (b) SP+osh pins N@S''s offshell_stats (fitted on columns
+      built with loop lines kept) onto SP''s columns built with loop lines skipped, so it does not reproduce the off-shellness
+      input N@S saw; (c) SP+all therefore does not reproduce N@S''s inputs, and outcome branches (d) and (e), which attribute
+      SP+all against N@S to the init (5), would misattribute. Fix: add data.diagram_skip_loop_lines=false to sweep_config_ftedge_s9_osh
+      and _all (part (4) becomes the off-shellness input as the fine-tune path builds it: loop lines kept and N@S''s column
+      stats), name this in the question and fixed fields; and state in the check that SP+all''s data_stats.json must equal
+      N@S''s trial_9723 on every input key (tokenizer vocab, mom_div/mom_mean/mom_std, dimless_mass_stats, offshell_stats,
+      diagram_skip_loop_lines; everything but the target keys), read from its first job''s file, before the SP+all/N@S pair
+      is read. Everything else checked holds: configs equal SP''s plus the part keys only; s 2.01/2.05 measured against the
+      2.84 to split; 15 runs about 6 GPU-h; no prior separates these inputs (searched docs/results.tex and site decisions
+      for skip_loop, loop lines, input_stats_from, offshell_stats, mass_stats, tokenizer, input stat).'
   handoff:
     state: 'Step 8 READ (finding 2026-12-14 step 8; step2_read.py FTEDGE_STEP=6 @37cf1f253, data/step6_read.json @2fc1bbb7c):
       t t~ one loop SP/S 4.82 beyond s 2.36 (regions 4.39-4.90), N@S/SP 2.84 beyond 2.05 (2.68-3.36), product 13.7 = N@S/S;
