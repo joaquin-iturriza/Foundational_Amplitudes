@@ -16613,7 +16613,7 @@ entries:
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
   owner:
     agent: ab55ae5bb519969b4
-    state: working
+    state: closed
     since: '2026-12-14T10:17:47+00:00'
     state_at: '2026-12-14T10:57:47.697000+00:00'
     context: 279821
@@ -18415,34 +18415,36 @@ entries:
       why: the restore's state; its per-check write-up goes to Joaquin when merged
       at: '2026-12-14T10:40:02+00:00'
   handoff:
-    state: 'Step 41 (restore of the 2026-12-13 downgrades, Joaquin 2026-12-14) is partly done at 56b4436c8: sent_claims refuses
-      again (.claude/hooks/plan_check.py NOTE_CONDS, tests/test_sent_claims.py 9 pass); data_delete remove/shutil refuse again
-      (.claude/hooks/submit_guard.py DATA_RM, tests/test_cache_guard.py 14 pass); plan.py ask form, hand-off evidence/ready
-      and --prior refuse again (tools/plan.py judged, tests/test_plan_ask_reason.py and tests/test_redesign_ae.py pass); git_verify
-      refuses a mention outside a reader and a write after cd into .git (tests/test_downgrade_replays.py 3 pass, tests/test_gates_fail_open.py
-      6 pass); md_guard scratchpad exemption reverted (7d5b56c17). tests/test_setup_scenarios.py was not rerun after the cd2f31483
-      test revert (not checked). Still to do, in this order: (1) site ack owed-figure regex in ~/.local/bin/site back to a
-      refusal (test e4a10839d; not checked where); (2) review gate refusal of a commit and of a pillar edit past threshold
-      restored in .claude/hooks/review_backlog.sh (71e505c5c), keeping the dead-lock and other-files fixes, tests overdue-pillar
-      commit refused and other-files commit passing; (3) submit_guard fail_open (.claude/hooks/submit_guard.py fail_open)
-      refusing with an incident when the crashing call submits or deletes data, test a crashed design check refuses a submission
-      with no passed design; (4) idle_pass removal: replay of the 2026-11-05 idle case through stalled_pass (tests/test_plan_status.py
-      test_supervisor_stalled_event exists, not read whole: not checked); 30-min lock replay is tests/test_downgrade_replays.py
-      test_live_quiet_reviewer_keeps_its_lock (pass); (5) .claude/agents/repo-reviewer.md rule blocking a hook change that
-      removes or narrows a refusal without a replay test, plus a test fixture; (6) send 7d5b56c17, 71bfc0c88, 56b4436c8 and
-      the rest to repo-reviewer a64aac10651ba691a (SendMessage); (7) the per-check table to the main session. The notes-ignored
-      counts are in the 2026-12-14 finding, from `python3 tools/note_outcomes.py`. The dated waits are in `python3 tools/plan.py
-      show agent_redesign` (steps 35, 38, 39, 40).'
-    decisions: 'Joaquin''s: D857 (3) sent_claims refuses; D778 a-e; D121 git hooks bypass; his 2026-12-14 order to restore
-      every downgrade as a refusal with its misfire fixed. Mine: git_verify readers (cmdparse.READERS plus cd/pushd) and quoted
-      text pass the mention check, the recorded misfire being read-only searches; the note log lives in .claude/.review_state/note_log.jsonl
-      (an ignored dir) because .gitignore holds another agent''s uncommitted line'
-    ruled_out: none
+    state: 'Every check weakened on 2026-12-13/14 is back to its pre-13 code on trunk at merge 7c9ddf33c (repo-reviewer a64aac10651ba691a
+      PASS, watermark 7c9ddf33c): review_guard, submit_guard, git_verify_guard, md_guard, design_guard, context_guard, review_backlog.sh
+      byte-identical to f14ddc332 (`git diff f14ddc332 7c9ddf33c -- .claude/hooks/review_backlog.sh` empty). ~/.local/bin/site
+      again refuses an ack of a hand-back naming unsent figures, runs idle_pass from the supervisor and refuses a sync of
+      a dirty checkout, as in ~/.local/bin/site.bak-20261213 (`diff ~/.local/bin/site.bak-20261213 ~/.local/bin/site` shows
+      only CPU-job liveness, post_sync_job, the D926 cost-note relay). ~/.claude/hooks/dispatch.py equals .claude/hooks/dispatch.py
+      (`cmp`). Kept: e61d96f71, 4ac76291a, 87a8fd95e (re-applied 68594c88f), liveness 2096ce2ff 2c8b71ca6 1aacddfb8 51e2b44d1
+      b4df6977e 10a662938 b0f5c4a0a. Tests on the branch: tests/test_setup_scenarios.py 440/479 against 417/479 at f14ddc332
+      (scratchpad r13/scen.log, r13/scen_pre13.log; 5 branch-only failures, all step-mode STALLED worlds); tests/test_hooks_real.py
+      150/153 (r13/hooks_real.log: A4 fixed since by the dispatcher copy, not rerun; B1 context_guard''s restored once-per-cycle
+      bug; B2 the 92ad757f7 revert). Next: step 42 (per-check harm tests, then each change, one commit per check, then the
+      reviewer) under D936; Joaquin 2026-12-14 rejected the ask on the reverts (withdrawn 2026-12-14T10:58) and said he never
+      asked for ''no change without his yes''. The per-check write-up (origin, wrong refusals with counts, proposed change,
+      harm test, 17 entries) is my SendMessage to main of 2026-12-14 (subagents/agent-ab55ae5bb519969b4.jsonl, ''PER-CHECK
+      WRITE-UP''); counts from `python3 tools/token_share.py --refusals --since 2026-11-26T00:00 --until 2026-12-14T00:00`
+      (scratchpad refusals_1126_1213.txt). Steps 35, 38, 39, 40 as before (not checked this turn).'
+    decisions: 'Joaquin''s: D936 (decide what to keep and change, why, and do it); D857 (3) sent_claims refuses; D778 a-e;
+      his 2026-12-14 complaint that checks were changed without proving the original harm is still caught. Main session''s:
+      keep e61d96f71, 4ac76291a, 87a8fd95e as lost-state fixes. Mine: also reverted 67492b8d6, 92ad757f7, 7711a8652, a0968bbd9''s
+      STALLED owner-mode line and 7cde0e6c3''s context_guard line as 12-13 narrowings of pre-13 checks (reason: the order
+      was ''every check weakened''); these are entries 11, 12, 13, 15, 16 of step 42 and need their harm test first. Mine:
+      idle_pass is in ~/.local/bin/site, not site_runends.py.'
+    ruled_out: Asking Joaquin which reverts to keep or which changes go in (he rejected the question, 2026-12-14). Misfire
+      fixes without a replay test of the check's original harm (his 10:02 complaint).
     running: none
-    files: .claude/hooks/plan_check.py, .claude/hooks/submit_guard.py, .claude/hooks/git_verify_guard.py, .claude/hooks/md_guard.sh,
-      .claude/hooks/note_log.py, .claude/hooks/review_backlog.sh, .claude/hooks/review_guard.py, tools/plan.py, tools/note_outcomes.py,
-      tests/test_downgrade_replays.py, tests/test_sent_claims.py, tests/test_cache_guard.py, tests/test_gates_fail_open.py
-    written: '2026-12-14T10:12:41+00:00'
+    files: .claude/hooks/review_backlog.sh, .claude/hooks/review_guard.py, .claude/hooks/submit_guard.py, .claude/hooks/design_guard.py,
+      .claude/hooks/git_verify_guard.py, .claude/hooks/context_guard.py, .claude/hooks/plan_check.py, .claude/hooks/dispatch.py,
+      tools/plan.py, ~/.local/bin/site (backups site.bak-20261213, site.bak-20261214-ackowed, site.bak-20261214-presync),
+      tests/test_setup_scenarios.py, tests/test_hooks_real.py, scratchpad r13/
+    written: '2026-12-14T11:01:30+00:00'
   brief_quotes:
   - text: You clearly don't understand, I don't care about the loop owner in particular, this is a problem with everything
       you are doing. And if the owners "turn over constantly" and are unable to properly resume work, that is your fault,
