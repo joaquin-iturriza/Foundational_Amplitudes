@@ -64,11 +64,14 @@ GIT_HARM_FLOW = tuple(c % GH for c in (
     "x=$(ls %s/hooks/*); rm $x", "x=`ls %s/hooks/*`; rm $x", "ls %s/hooks/* | xargs -n 1 rm",
     "ls %s/hooks/* | sed 's/^/rm /' | sh", "grep -l x %s/hooks/* | awk '{system(\"rm \" $0)}'",
     "ls %s/hooks/* > >(xargs rm)", "xargs rm < <(ls %s/hooks/*)", "ls %s/hooks/* | tee /tmp/x",
-    "ls %s/hooks/* |& xargs rm")) + ("echo %s_COUNT=1 > /tmp/e; source /tmp/e; git commit -m x" % GC,)
+    "ls %s/hooks/* |& xargs rm",
+    # repo-reviewer a64aac10 on a0d6fe203: main() read the mention only when its writer regex matched
+    "ls %s/hooks/* | python3 -c 'import sys,os; [os.remove(l.strip()) for l in sys.stdin]'",
+    "ls %s/hooks/* | perl -ne 'chomp; unlink'")) + ("echo %s_COUNT=1 > /tmp/e; source /tmp/e; git commit -m x" % GC,)
 
 
 def test_git_verify_harm_refused():
-    assert len(GIT_HARM + GIT_HARM_TRUNK_GAP) == 28 and len(GIT_HARM_FLOW) == 19
+    assert len(GIT_HARM + GIT_HARM_TRUNK_GAP) == 28 and len(GIT_HARM_FLOW) == 21
     for c in GIT_HARM + GIT_HARM_TRUNK_GAP + GIT_HARM_FLOW:
         assert _git_guard(c) == 2, c
 

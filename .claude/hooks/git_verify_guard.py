@@ -455,8 +455,11 @@ def main():
         w = git_path_write(cmd)
         if w:
             why = "a write to %s" % w
-        elif re.search(r"\.git/(?:config\b|hooks/)", code) and re.search(r">|\btee\b|\bsed\b.*-i|\bcp\b|\bmv\b|\brm\b|\bln\b", code) \
-                and mention_is_code(cmd):     # the old text match, now only outside data segments
+        elif re.search(r"\.git/(?:config\b|hooks/)", code) and re.search(r">|\btee\b|\bsed\b.*-i|\bcp\b|\bmv\b|\brm\b|\bln\b|\bunlink\b|\bxargs\b|"
+                                                           r"\b(?:ba|z|da)?sh\b|\beval\b|\bsource\b|\bread\b|\bawk\b|"
+                                                           r"\b(?:python[0-9.]*|perl|ruby|node)\b", code) \
+                and mention_is_code(cmd):     # the old text match, now only outside data segments; with FLOW_PROGS
+                                              # in it, so a pipe into python -c or awk is read too (repo-reviewer)
             why = "a write to .git/config or .git/hooks"
         else:
             why = refusal(cmd, inp.get("cwd") or os.getcwd()) or heredoc_attributed(cmd, inp.get("cwd") or os.getcwd())
