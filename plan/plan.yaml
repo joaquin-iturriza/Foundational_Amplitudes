@@ -16625,9 +16625,9 @@ entries:
     '42': detach ar43_postmerge
   owner:
     agent: aa10f45a11e7bcace
-    state: stopped
+    state: working
     since: '2026-12-14T11:41:25+00:00'
-    state_at: '2026-12-14T12:11:34.064000+00:00'
+    state_at: '2026-12-14T12:15:29.983000+00:00'
     context: 165726
     context_at: '2026-12-14T12:12:45+00:00'
   designs:
