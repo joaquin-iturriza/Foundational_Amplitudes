@@ -70,7 +70,13 @@ def main():
     ap.add_argument("recipe")
     ap.add_argument("--rows", type=int, default=64)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--read", action="store_true", help="print the entries per status from --out (no pool read)")
     a = ap.parse_args()
+    if a.read:
+        res = json.load(open(a.out))
+        for s in ("U", "U0", "needs_cc", "no_born", "no_pool", "loop"):
+            print(f"CAT_READY {s} " + " ".join(n for n, r in res.items() if r["status"] == s))
+        return
     doc = yaml.safe_load(open(a.recipe))
     procs = doc["processes"] if isinstance(doc, dict) else doc
     names = [p["name"] for p in procs if re.search(r"_(nlo|loop)(_|$)", p["name"])]
