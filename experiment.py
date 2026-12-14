@@ -4639,6 +4639,9 @@ class AmplitudeExperiment(BaseExperiment):
                     extra["offset"] = np.concatenate([proc_offset[n][split].ravel() for n in have])
                 if proc_preds[have[0]][split][2] is not None:   # HETEROSC: per-event sigma, standardized units
                     extra["sigma"] = np.concatenate([proc_preds[n][split][2] for n in have], axis=0)
+                pr = self._multi_pool_rows(split, names, have) if split != "train" else None
+                if pr is not None:   # each event's row in its own pool file (val/test: the role's first rows per pool)
+                    extra["pool_row"] = pr
                 np.savez_compressed(out, pred=pred, truth=truth, raw_truth=raw_truth,
                                     raw_pred=np.concatenate([_raw(n, split, proc_preds[n][split][0], "pred") for n in have], axis=0),
                                     process_id=pid, names=np.array(names), truth_kind=np.array(_kind(have, split)), **extra)
@@ -4649,6 +4652,25 @@ class AmplitudeExperiment(BaseExperiment):
             LOGGER.info("### Evaluating without EMA (reusing predictions not possible — skipping noema) ###")
 
         return self.results
+
+    def _multi_pool_rows(self, split, names, have):
+        """Each event's row in its own pool, concatenated in save_predictions' order (the processes of `have`, each in
+        the role's order), or None without the role's shuffle. The role concatenates whole pool selections in a row
+        (both data paths), so a concatenated row's place in its pool is the row minus its pool's first row; val/test
+        select each pool's first rows, so that place is the pool row."""
+        perm = getattr(self, "_role_perm", {}).get(split)
+        if perm is None:
+            return None
+        pid = np.asarray(self.all_process_ids[self._split_indices[split]]).astype(np.int64)
+        perm = np.asarray(perm, np.int64)
+        assert pid.shape == perm.shape, (split, pid.shape, perm.shape)
+        cat = np.empty_like(pid)
+        cat[perm] = pid                                  # the role's pids before the shuffle
+        u, first, cnt = np.unique(cat, return_index=True, return_counts=True)
+        assert (np.diff(cat) != 0).sum() == len(u) - 1, f"{split}: a pool's rows are not contiguous in the role"
+        start = np.zeros(int(u.max()) + 1, np.int64); start[u] = first
+        local = perm - start[pid]
+        return np.concatenate([local[pid == names.index(n)] for n in have])
 
     def call_model_fn(self, x, tokens=None):
         if self.modelname in ("LLOCATransformer", "LLOCAMuPTransformer", "MuPLGATr", "MuPLGATrSlim"):
