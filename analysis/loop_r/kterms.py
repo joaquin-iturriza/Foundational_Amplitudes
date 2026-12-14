@@ -8,6 +8,8 @@ any pool .json), so every term of U is recomputed here with this checkout's loop
     python analysis/loop_r/kterms.py forms     # part B: candidate targets on the truth: data/kterms_forms.json
     python analysis/loop_r/kterms.py convention  # slopes where each term leads: data/kterms_convention.json
     python analysis/loop_r/kterms.py singlelogs  # step 16: V/B - U against V/B - U - U_sl: data/kterms_singlelogs.json
+    python analysis/loop_r/kterms.py ddg       # step 9: V/B - U against V/B on u u~ -> d d~ g (colour-correlated Borns,
+                                               # CC CPU job, call again to read): data/kterms_ddg.json
 """
 import argparse, json, os, sys
 import numpy as np
@@ -38,6 +40,9 @@ for stem in sys.argv[2:]:
               f[:-4] + ".cc_born.npy.json"):
         if os.path.exists(m):
             meta[os.path.basename(m)] = json.load(open(m))
+    cc = f[:-4] + ".cc_born.npy"   # a Born with several colour structures (loop_factor.cc_matrix)
+    if os.path.exists(cc):
+        meta["cc"] = np.asarray(np.load(cc, mmap_mode="r")[:NMAX], np.float64).tolist()
     out[stem] = {"file": f, "n": n, "p4": np.round(a[:, :4 * n], 9).tolist(), "pdg": a[0, 4 * n:5 * n].astype(int).tolist(),
                  "v": a[:, -1].tolist(), "born": b.tolist(), "meta": meta}
 print("KTERMS " + json.dumps(out))
@@ -52,13 +57,21 @@ def collect():
     print(f"wrote {OUT}: " + ", ".join(f"{k} {'missing' if v.get('missing') else len(v['v'])}" for k, v in res.items()))
 
 
+def _cc(r):
+    """(cc, cc_legs) of a pool's colour-correlated Borns when collect sent them, else (None, None)"""
+    m = r["meta"]
+    rec = next((v for k, v in m.items() if k.endswith(".cc_born.npy.json")), None)
+    return (np.asarray(m["cc"]), rec["legs"]) if "cc" in m else (None, None)
+
+
 def _terms(r, name):
     """signed V/B and each term of U per event (loop_factor parts; forward on for 2 -> 2 without tops, the soft
     current at x0 = 0.7 on q q~ g Borns), with sqrt(s_hat)"""
     from loop_factor import loop_factor, _dot
     p4 = np.asarray(r["p4"]); pdg = np.tile(r["pdg"], (len(p4), 1))
     parts = {}
-    loop_factor(p4, pdg, forward=True, soft_x0=0.7, parts=parts)
+    cc, legs = _cc(r)
+    loop_factor(p4, pdg, forward=True, soft_x0=0.7, parts=parts, cc=cc, cc_legs=legs)
     p = p4.reshape(len(p4), -1, 4)
     shat = _dot(p[:, 0] + p[:, 1], p[:, 0] + p[:, 1])
     vb = np.asarray(r["v"]) / np.asarray(r["born"])
@@ -257,6 +270,50 @@ def singlelogs():
               open(os.path.join(HERE, "data", "kterms_singlelogs.json"), "w"), indent=1)
 
 
+DDG = "uubar_ddbarg_qcdborn_nlo_25-1000GeV_test_smix"   # the u u~ -> d d~ g fine-tune's test pool (its recipe's mixture)
+
+
+def ddg():
+    """plan loop_r step 9 (D946: "the preprocessing is V/B-U now, not V/B"): does U remove structure from V/B on the
+    transfer target u u~ -> d d~ g? Truth only: NMAX test rows with their colour-correlated Borns (CC), U as the runs
+    set it (forward on, soft current at x0 = 0.7: neither applies to 5 coloured legs, so U = U_dl from cc_born).
+    Per target T in (V/B, V/B - U): (q84-q16)/2 of ln|T| and the noise proxy med|ln|V_pred/V_true|| at EPS (forms), on
+    all rows and split at y = min invariant / s_hat 0.05 (loop_transfer_uudd par:uuddg-split: soft/collinear y < 0.05)."""
+    from analysis.common.readers import site_python
+    out = os.path.join(HERE, "data", "kterms_ddg.json")
+    res = site_python(REMOTE, [str(NMAX), DDG], "KTERMS", site="ccin2p3", job=True, timeout=3000)
+    r = res[DDG]
+    assert not r.get("missing") and "cc" in r["meta"], f"{DDG}: no pool or no cc_born sidecar on CC"
+    from loop_factor import _dot
+    vb, parts, rs = _terms(r, DDG)
+    U = sum(parts.values())
+    p = np.asarray(r["p4"]).reshape(len(vb), -1, 4)
+    s = rs ** 2
+    inv = [np.abs(2 * _dot(p[:, i], p[:, j])) for i in range(2, 5) for j in range(i + 1, 5)] \
+        + [np.abs(2 * _dot(p[:, a], p[:, 4])) for a in (0, 1)]
+    y = np.min(inv, axis=0) / s
+    rng = np.random.default_rng(0)
+    hw = lambda v: float((np.percentile(v, 84) - np.percentile(v, 16)) / 2)
+    rec = {"n": int(len(vb)), "terms": sorted(parts), "U_q": np.percentile(U, [1, 16, 50, 84, 99]).tolist(),
+           "corr_vb_U": float(np.corrcoef(vb, U)[0, 1]), "frac_soft": float((y < 0.05).mean()), "targets": {}}
+    for f, (t, back_to_vb) in {"V/B": (vb, lambda x: x), "V/B-U": (vb - U, lambda x: x + U)}.items():
+        z, back = _space(t)
+        vp = {e: back_to_vb(back(z + e * rng.standard_normal(len(z)))) for e in EPS}
+        g = {}
+        for reg, m in (("all", slice(None)), ("y<0.05", y < 0.05), ("y>=0.05", y >= 0.05)):
+            bs = [rng.integers(0, len(t[m]), len(t[m])) for _ in range(200)]
+            lr = {e: np.abs(np.log(np.abs(vp[e][m]) / np.abs(vb[m]))) for e in EPS}
+            g[reg] = {"hw_lnabs": hw(np.log(np.abs(t[m]))),
+                      "hw_lnabs_err": float(np.std([hw(np.log(np.abs(t[m][i]))) for i in bs])),
+                      "proxy": {str(e): {"med": float(np.median(lr[e])),
+                                         "err": float(np.std([np.median(lr[e][i]) for i in bs]))} for e in EPS},
+                      "frac_neg": float((t[m] < 0).mean())}
+        rec["targets"][f] = g
+    print(json.dumps({f: {k: round(v["hw_lnabs"], 3) for k, v in g.items()} for f, g in rec["targets"].items()}))
+    json.dump({"src": "analysis/loop_r/kterms.py ddg", "pool": DDG, "read": rec}, open(out, "w"), indent=1)
+    print("wrote", out)
+
+
 PNAME = {"kit_ee_tt": r"$e^+e^-\to t\bar t$ (KIT)", "gg_ttbar_nlo": r"$gg\to t\bar t$",
          "uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$", "uubar_ZZ_nlo": r"$u\bar u\to ZZ$",
          "uubar_Zg_nlo": r"$u\bar u\to Zg$", "v4_epem_ccxg_nlo": r"$e^+e^-\to c\bar c g$"}
@@ -326,6 +383,6 @@ def plot_forms():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["collect", "read", "plot", "forms", "convention", "plot_forms", "singlelogs"])
+    ap.add_argument("what", choices=["collect", "read", "plot", "forms", "convention", "plot_forms", "singlelogs", "ddg"])
     a = ap.parse_args()
-    {"collect": collect, "read": read, "plot": plot, "forms": forms, "convention": convention, "plot_forms": plot_forms, "singlelogs": singlelogs}[a.what]()
+    {"collect": collect, "read": read, "plot": plot, "forms": forms, "convention": convention, "plot_forms": plot_forms, "singlelogs": singlelogs, "ddg": ddg}[a.what]()
