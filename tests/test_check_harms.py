@@ -208,6 +208,30 @@ def test_repeat_ask_padded_reask_refused():
         assert P.repeat_ask(rec[ts]["old"], rec[ts]["new"]), ts
 
 
+# --- plan_check's STALLED Stop gate (9f9476fef: catalog_coverage's owner stopped, steps 11 and 14 waiting on runs
+# that ended, nothing live, and the main session's Stop let through) -------------------------------------------------
+
+def _stall_gate(tmp_path, owner_mode):
+    import test_plan_status as TPS
+    env = dict(TPS.world(tmp_path), PLAN_OWNER_MODE=owner_mode)
+    r = subprocess.run([sys.executable, os.path.join(HOOKS, "plan_check.py")], input="{}", env=env,
+                       capture_output=True, text=True)
+    return r.returncode, r.stderr
+
+
+def test_stalled_entry_refuses_stop_owner_mode(tmp_path):
+    """The harm, in the live setup (owner mode: settings.json registers owner_context.py)."""
+    rc, err = _stall_gate(tmp_path, "1")
+    assert rc == 2 and "catalog_coverage is STALLED" in err, err
+
+
+def test_stalled_entry_refuses_stop_step_mode(tmp_path):
+    """The same world in step mode (no owners): the Stop must still be refused on catalog_coverage, by the STALLED
+    gate or by step mode's own 'waited on runs that ended' check. a0968bbd9 ran the STALLED gate in owner mode only."""
+    rc, err = _stall_gate(tmp_path, "0")
+    assert rc == 2 and "catalog_coverage" in err, err
+
+
 # --- context_guard: an auto-compaction while a message of Joaquin's has no plan record (92e96e14c, 2026-12-03, after
 # the V/B pretraining message of 2026-12-02 13:25 was lost to a compaction; cb2341b07's once-per-cycle bound applies
 # to the model's items only, which since 660f7fad6 never hold a compaction) ---------------------------------------
