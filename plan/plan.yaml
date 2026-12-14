@@ -98427,6 +98427,17 @@ entries:
     sources: 'band 0.090 <- the measured catalog_v4 seed-pair spreads (analysis/catalog_case/data/dan_on_v4_seed_spread.json
       via ablation_read.bands: H3 0.090), the largest of the families'' groups; 95% interval and LEVEL rule <- qn_embedding''s
       design passed 2026-12-13 under D630, D633; measure D613, D636; one seed D922'
+    passed_at: '2026-12-14T14:13:43+00:00'
+    reviewer: 'Re-check of the 2026-12-14T14:12 design against the 7 FIX points: (1) per-family resolution now in outcome
+      (t t~ H WORSE 0.37/x2.3, BETTER 0.20/x1.6; multi-H 0.19/x1.5, 0.58/x3.8), LEVEL worded as no effect above that factor;
+      recomputed from ablation_selfcheck.json: multi-H pID/QN D +0.093 [-0.005,+0.584], t t~ H +0.015 [-0.267,+0.124], 19
+      probes each; the check field still says the measure ''separates'' multi-H, which its own rule reads LEVEL; the outcome''s
+      resolution governs, and that sentence must not reach the write-up; (2) per-third reads descriptive, no verdict; (3)
+      fine-tuned half kept as step 9 under notes l.56, not dropped; (4) storyline4b.py @8e84e1195, tests/test_storyline4b.py
+      passes locally (0.18 s); (5) waits only on catcase_read FA-ccin2p3-5dc34b8c 6cdc99e5 c04814b5 991a3ef8; (6) sampling
+      per family stated, m_t 50/300/600 trained t t~ H named, threshold pair v4_gg_httx vs v4_ddx_httx; (7) l.21234 in prior.
+      Seeds: one (D922), band 0.090 = H3 seed-pair spread. Terms searched: ttxh, ttH, t\bar{t}H, httx, hhttx, zhh, multi-H,
+      multi-Higgs, storyline, two camps; plan extrap_explain, qn_embedding; decisions 4b, ttH, multi-H, fine-tune.'
   step_waits:
     '2': 'FA-ccin2p3-5dc34b8c FA-ccin2p3-6cdc99e5 FA-ccin2p3-c04814b5 FA-ccin2p3-991a3ef8 (qn_embedding''s zero-shot catcase_read
       reads of the four ablation pretrainings: the ttH and multi-H probes 4b reads)'
