@@ -96406,6 +96406,12 @@ entries:
     units: null
     start: '2026-12-14T17:55:58+00:00'
     at: '2026-12-14T17:55:58+00:00'
+  - batch: step11
+    wall_h: 0.4
+    jobs: 18
+    units: null
+    start: '2026-12-14T18:10:20+00:00'
+    at: '2026-12-14T18:10:20+00:00'
   findings:
   - at: '2026-11-30T03:46:27+00:00'
     text: '2026-11-30 step 2 b b~ -> Z Z: the F arm (fine-tune at its search best, trial_1678''s HPs: lr_scale 2.64 -> lr
@@ -106994,8 +107000,8 @@ entries:
     state: working
     since: '2026-12-14T17:46:02+00:00'
     state_at: '2026-12-14T17:58:21.367000+00:00'
-    context: 179479
-    context_at: '2026-12-14T18:05:06+00:00'
+    context: 203735
+    context_at: '2026-12-14T18:10:04+00:00'
   setup:
     lines:
     - text: 'Suprio''s target is T_g = ln|M|^2 - ln F_g with ln F_g = (4-N) ln(s_hat/s0) + ln N_c^(L+n_g) - ln IDEN + ln X:
