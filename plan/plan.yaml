@@ -92657,6 +92657,13 @@ entries:
       @62c6e48a3). B alone and L alone are not run (same span as the full table, already removed). Not submitted: site pick
       allots Jean Zay V100, which caps a job at 20 h against the arms'' 19.5-20.5 h; ccin2p3 is the route. Wall target one_entry_out:
       21 h x 5.'
+  - at: '2026-12-14T17:38:53+00:00'
+    text: '2026-12-14: D942 (Joaquin 17:34 UTC, answering the species-arm retrain question): ''5. Leave? but in any case,
+      the comparison is mostly settled, I don''t understand what exactly requires to keep working on this''. No reading of
+      it asks for the retrain, so step 3 (retrain of the two species arms) is dropped and the external-top group stays apart
+      for those two arms. The five one-entry-out pretrainings (FA-ccin2p3-e7769078 no_Q, -ea9615b9 no_T3, -77c46f67 no_colour,
+      -8d06f6d2 no_gen, -34410182 no_mass) went out at 17:22 UTC, before D942; queued, ~105 GPU-h; whether D942 also covers
+      them is put to the main session.'
   designs:
   - at: '2026-11-28T19:49:24+00:00'
     question: Does each encoding entry earn its place (D630) and, with the redundant ones removed, does the quantum-number
