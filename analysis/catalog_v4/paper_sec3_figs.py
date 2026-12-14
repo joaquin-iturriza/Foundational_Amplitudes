@@ -9,7 +9,7 @@ an arm has two) under one setup against another, every set of classes in its own
             ratio panel below                                                                   -> figs/paper_muon_examples_{a,b,c}
 --med (pidqn, muon, target): the same figures in the median of |log(|M|^2_pred/|M|^2_true)| per probe (D714), the
       catalog_v4 reads from data/reads_med (med_reads.py), the catalog_v3 short reads from their saved predictions
-      (catalog_v3/short_reads.py read); target's left panel alone (the 448-process arms of its right panel have no
+      (catalog_v3/short_reads.py read); target's right panel stays in standardized MSE (the 448-process arms have no
       per-event predictions)                                                            -> figs/<same name>_med
   ft        fine-tunes of the AdamW and Muon parents at the parent's standardization against D, each parent's
             zero shot (step 0) and scratch (analysis/catalog_v3/data/muon_ft.json)              -> figs/paper_muon_ft
@@ -309,8 +309,8 @@ def target():
             for p in sorted(set(px) & set(py)):
                 xs.append(px[p][KEY]); ys.append(py[p][KEY])
         groups.append((lab, np.array(xs), np.array(ys)))
-    fig, axs = ps.figure(ncols=1 if MED else 2, width="half" if MED else "full")
-    a = axs if MED else axs[0]
+    fig, axs = ps.figure(ncols=2, width="full")   # med: the right panel stays standardized MSE, no per-event predictions (D941)
+    a = axs[0]
     # med: the target named as the draft's MSE figure names it, log|M|^2 in GeV against log A* (cold read 2026-12-14)
     xl, yl = ((Q_LAB + ",\n" + r"trained on $\log|\mathcal{M}|^2$ in GeV", Q_LAB + ",\n" + r"trained on $\log A^*$, dimensionless")
               if MED else
@@ -318,8 +318,7 @@ def target():
                "zero-shot " + MSE_LAB + ",\n" + r"trained on dimensionless $\log|\mathcal{M}|^2$"))
     scatter_ax(a, groups, xl, yl, "paper_target",
                legend="upper left", grow_top=MED, gap=MED)
-    if not MED:
-        inputs(axs[1])
+    inputs(axs[1])
     ps.save(fig, os.path.join(FIGS, "paper_target" + SUF))
 
 
