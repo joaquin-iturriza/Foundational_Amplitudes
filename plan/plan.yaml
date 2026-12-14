@@ -96104,7 +96104,9 @@ entries:
       sweep/sweep_config_ftedge_s9_*_ee_ttbar_nlo.yaml, analysis/ft_edge/step9_design.sh)
     written: '2026-12-14T16:19:27+00:00'
   step_waits:
-    '3': detach ftedge_s9s10_submit3
+    '3': FA-jeanzay-ef4af72b FA-jeanzay-aee6d1a7 FA-jeanzay-2ac26f3c FA-jeanzay-c01d935c FA-jeanzay-3ec07d69 FA-jeanzay-82f5293b
+      FA-jeanzay-339a24df FA-jeanzay-bca89979 FA-jeanzay-0e27a4f7 FA-jeanzay-a85ec792 FA-jeanzay-c1173271 FA-jeanzay-1ee74b77
+      FA-jeanzay-9ca8bdb7 FA-jeanzay-65ff79ce FA-jeanzay-6e82b796
     '1': detach ftedge_s7tt_cells (cells.json, CC sync, reread.py s7 CPU job)
     '4': detach ftedge_s9s10_submit3
   targets:
@@ -96336,7 +96338,7 @@ entries:
       in a refused spare box: draw with both targets).'
   step_waits_at:
     '2': '2026-12-14T15:04:10+00:00'
-    '3': '2026-12-14T16:47:31+00:00'
+    '3': '2026-12-14T17:09:14+00:00'
     '4': '2026-12-14T16:47:39+00:00'
     '1': '2026-12-14T17:08:24+00:00'
   brief_quotes:
