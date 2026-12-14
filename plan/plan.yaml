@@ -77684,6 +77684,11 @@ entries:
       steps only; CLAUDE.md GPU budget rule'
     blocks_steps:
     - 15
+    answered_at: '2026-12-14T21:56:35+00:00'
+    decision: D760
+    withdrawn_at: '2026-12-14T21:56:35+00:00'
+    withdrawn_why: 'Joaquin 2026-12-03T14:31: "Yes send those runs" (D760), his yes to the same longer-horizon runs re-asked
+      at 14:22 at 16000 steps (~166 GPU-h), which replaced this ~176 GPU-h version'
   - ask: 'GPU budget: ~166 GPU-h, above 30 GPU-h, and no decision covers it at that cost. D758 names the work but not its
       cost, and above 100 GPU-h a decision cannot cover it without a price. Joaquin, these are the longer runs you asked for
       at D_train = 10^3.5 and 10^4 (''Also, the last D=1e3.5 and 1e4 cells seem to be plateauing, probably we need more steps
