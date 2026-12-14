@@ -92615,7 +92615,7 @@ entries:
     since: '2026-12-14T17:17:58+00:00'
     state_at: '2026-12-14T17:39:01+00:00'
     context: 165402
-    context_at: '2026-12-14T17:44:29+00:00'
+    context_at: '2026-12-14T17:44:36+00:00'
   findings:
   - at: '2026-11-28T19:40:46+00:00'
     text: 'Encoding audit (analysis/qn_embedding/encoding_audit.py @be095ac4c, canonical encoding, 36 catalog_v4 species incl.
