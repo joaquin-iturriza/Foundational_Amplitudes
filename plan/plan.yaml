@@ -100899,6 +100899,12 @@ entries:
       v4_bbx_httx, v4_bbx_ahttx, v4_bbx_ghttx, v4_bbx_httxz, v4_bg_bhttx (and v4_bbx_hhttx): add them on QN-side comparisons
       or say why not; (4) read the large model step rate from the parents logs (runs/catcase_v4_qn_large_s42) instead of 0.15
       s/step. This is the first FIX of step 10: revise once.'
+  - at: '2026-12-14T18:11:02+00:00'
+    text: '2026-12-14: step 10''s 114 species-arm t t~ H cells (12 drawn + 102 extra sweeps) are no longer held but out, as
+      qn_embedding keeps the external-top group out for the PDG id, linear arms: qn_embedding''s retrain question answered
+      by D942, no retrain. gen_s4b_ft.py --hold-species-tth leaves them out (600 sweeps); the t t~ H comparisons with species
+      arms are not read. Step 10 design PASS (a60f2a9bdea9e0b8f). Storyline 4b distributions redrawn as dsigma from MadEvent
+      unweighted test events (reads FA-ccin2p3-fb3a0415 183a7cfa 994c9c88 a43f7731 02ddb186 28474cb4 on recipes/s4b_dsigma).'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
