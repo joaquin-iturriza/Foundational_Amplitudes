@@ -5,6 +5,9 @@ where F_g is not defined (their target keeps F_R).
     python analysis/fg_preproc/fg_levels.py ext30 [CONFIG]   CPU job on CC: the 30 processes F_g's extension (D919)
                                                               covers, on their training events, to data/fg_ext30.json
     python analysis/fg_preproc/fg_levels.py summary          the fallback list by family
+    python analysis/fg_preproc/fg_levels.py moved            per class, how many processes' median T_g the D919
+                                                              extension moved (data/fg_levels_before_ext.json against
+                                                              data/fg_levels.json), training and held out apart
     python analysis/fg_preproc/fg_levels.py fallback [CONFIG] CPU job on CC: the fallback list alone, from the sidecars
                                                               (_fg_fallback's rule; no events), to data/fg_fallback.json
 
@@ -210,6 +213,29 @@ def summary(path=OUT):
             print(f"  F_R kept, {f}: {len(ks)}: {' '.join(ks)}")
 
 
+def moved(before=os.path.join(HERE, "data", "fg_levels_before_ext.json"), after=OUT, tol=1e-6):
+    """the processes whose median T_g the extension moved, by what it changed for them: F_g newly defined (loop-induced,
+    Z', 2HDM: F_R before), a top among the legs (card: m_t 172.5, the heavy-quark masses and widths), a b among the
+    legs but no top (card: massless b, no b Yukawa), neither; each with how many moved by more than tol and the
+    median |shift| of those"""
+    import numpy as np
+    a, b = (json.load(open(f))["processes"] for f in (before, after))
+    out = {}
+    for n, v in b.items():
+        u, p = a[n], {abs(i) for i in v["pdgs"]}
+        k = ("F_g newly defined" if u.get("fallback") else "top among the legs" if 6 in p else
+             "b among the legs, no top" if 5 in p else "neither")
+        role = "train" if "train" in v["sets"] else "held out"
+        d = abs(v["T_g"][2] - u["T_g"][2])
+        out.setdefault((role, k), []).append(d)
+    for (role, k), d in sorted(out.items()):
+        d = np.array(d)
+        m = d[d > tol]
+        print(json.dumps({"role": role, "class": k, "n": len(d), "moved": int(len(m)),
+                          "med_abs_shift": round(float(np.median(m)), 3) if len(m) else 0.0,
+                          "max_abs_shift": round(float(m.max()), 3) if len(m) else 0.0}))
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["fetch"] and len(a) <= 2:
@@ -220,5 +246,7 @@ if __name__ == "__main__":
         fallback(*a[1:])
     elif a == ["summary"]:
         summary()
+    elif a == ["moved"]:
+        moved()
     else:
         sys.exit(__doc__)
