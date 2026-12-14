@@ -130,6 +130,16 @@ def test_stageb_compute(tmp_path):
     assert np.isfinite(g["resolution"]) and gap > 0
 
 
+def test_stageb_read_role():
+    """B2 (FIX point 4): a stage-B probe entry (n_val = n_test = 0, store_tag) read with --split val is served from its
+    train role, the mimicB pool, with all its events (rebuild_run.stand_in_role, the EE4 route)"""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from rebuild_run import stand_in_role
+    counts = {"p": {"train": 12000, "val": 0, "test": 0}}
+    assert stand_in_role(counts, "p", "val", "val") == ("train", 12000)
+    assert stand_in_role(counts, "p", "train", "val") == ("train", 12000)
+
+
 def test_scaling_fit():
     """spread falling as N^-1/2 is read back as beta 0.5 and N_need = N1 (spread/gap)^2; a flat one as no gain"""
     F = {str(f): {"n_fit_half": int(4000 * f), "resolution": 0.2 * f ** -0.5, "gap": 0.1, "P_true": "a",

@@ -1389,6 +1389,11 @@ def stageb_recipe(a):
     with open(dst, "w") as fh:
         fh.write(f"# extrap_explain step 8 stage B (D890): mimic_measure.py stageb_recipe --fmax {a.fmax}\n")
         yaml.safe_dump({"processes": ents}, fh, sort_keys=False)
+    # B2's recipe: the grown probes alone (tools/zero_shot_parent.py --split val reads each from its train role, the
+    # mimicB pool: n_val = n_test = 0, rebuild_run.stand_in_role), so no candidate pool is scored
+    with open(os.path.join(ROOT, "recipes", "mimic_stageb_probes.yaml"), "w") as fh:
+        fh.write(f"# extrap_explain step 8 stage B, B2 reads: mimic_measure.py stageb_recipe --fmax {a.fmax}\n")
+        yaml.safe_dump({"processes": [e for e in ents if e["name"] in probes]}, fh, sort_keys=False)
     print(json.dumps({"n_entries": len(ents), "n_probes": sum(p in extra for p in probes),
                       "n_candidates": sum(c in extra for c in cands),
                       "events": sum(e["n_train"] for e in ents), "dropped_by_check": drop, "out": dst}))

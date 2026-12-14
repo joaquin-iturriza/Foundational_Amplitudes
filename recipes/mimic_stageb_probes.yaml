@@ -1,0 +1,1277 @@
+# extrap_explain step 8 stage B, B2 reads: mimic_measure.py stageb_recipe --fmax 10.0
+processes:
+- name: dc_csx_htapvt
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 8000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: dc_csx_wphh
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 13000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: dc_cux_cuxz
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 18000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: dc_gg_ttxa
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: dc_scx_wmhh
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 8000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: dc_ssx_ddx
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 48000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: dc_ssx_udxwm
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 2000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: dc_ssx_zhh
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 17000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dd_add
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 1000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dd_dguwm__E20
+  base: v4_dd_dguwm
+  sqrts:
+  - 6000
+  - 20000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 37000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dd_dguwm__c30
+  base: v4_dd_dguwm
+  sqrts:
+  - 171
+  - 6000
+  physics:
+    cuts:
+      pt_min: 30.0
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 17000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_accxg
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 50000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_ag
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 37000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_aghz
+  sqrts:
+  - 237
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 6000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_agvevex__c30
+  base: v4_ddx_agvevex
+  sqrts:
+  - 60
+  - 6000
+  physics:
+    cuts:
+      pt_min: 30.0
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 49000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_ccxddx
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 52000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_ccxhz
+  sqrts:
+  - 237
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 4000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_ccxvevex
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 50000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_cgsxwm
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 6000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_ddxuux
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 23000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_epemvevex
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 50000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_epemwpwm
+  sqrts:
+  - 181
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 44000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_epepemem
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 40000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_epvewm
+  sqrts:
+  - 92
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 18000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_guuxz
+  sqrts:
+  - 122
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 19000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_gvevex__c30
+  base: v4_ddx_gvevex
+  sqrts:
+  - 60
+  - 6000
+  physics:
+    cuts:
+      pt_min: 30.0
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_hhwpwm
+  sqrts:
+  - 411
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 33000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_hssxz__E20
+  base: v4_ddx_hssxz
+  sqrts:
+  - 6000
+  - 20000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 49000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_ssxvevex
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 42000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_uuxzz
+  sqrts:
+  - 203
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 47000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_adgzz
+  sqrts:
+  - 213
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 62000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_aduux
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 23000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_depemh
+  sqrts:
+  - 155
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 8000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_dgtaptam
+  sqrts:
+  - 41
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 6000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_dgwpwm
+  sqrts:
+  - 181
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 8000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_dhwpwm__E20
+  base: v4_dg_dhwpwm
+  sqrts:
+  - 6000
+  - 20000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 15000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_dhwpwm__c30
+  base: v4_dg_dhwpwm
+  sqrts:
+  - 318
+  - 6000
+  physics:
+    cuts:
+      pt_min: 30.0
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 8000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_dvevexz__c30
+  base: v4_dg_dvevexz
+  sqrts:
+  - 126
+  - 6000
+  physics:
+    cuts:
+      pt_min: 30.0
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 11000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ds_acdwm
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 2000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ds_adsz
+  sqrts:
+  - 122
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 4000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ds_cdgwm
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 60000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ds_cdhwm
+  sqrts:
+  - 226
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 79000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ds_cdwmz
+  sqrts:
+  - 192
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 1000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ds_depems__E20
+  base: v4_ds_depems
+  sqrts:
+  - 6000
+  - 20000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 38000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ds_depems__c30
+  base: v4_ds_depems
+  sqrts:
+  - 120
+  - 6000
+  physics:
+    cuts:
+      pt_min: 30.0
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 26000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ds_dggs
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 21000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ds_dghhs
+  sqrts:
+  - 280
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 26000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ds_dghs
+  sqrts:
+  - 155
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 11000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dsx_adsxz__c30
+  base: v4_dsx_adsxz
+  sqrts:
+  - 182
+  - 6000
+  physics:
+    cuts:
+      pt_min: 30.0
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 42000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dsx_cxdhwp
+  sqrts:
+  - 226
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 23000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_acsxwm
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 25000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_avevexzz
+  sqrts:
+  - 193
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_ccxddx__c30
+  base: v4_epem_ccxddx
+  sqrts:
+  - 120
+  - 6000
+  physics:
+    cuts:
+      pt_min: 30.0
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 3000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_csxwmz
+  sqrts:
+  - 192
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 11000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_ddxz_nlo
+  sqrts:
+  - 112
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 29000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_epemmupmum
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 12000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_epemz__c30
+  base: v4_epem_epemz
+  sqrts:
+  - 152
+  - 6000
+  physics:
+    cuts:
+      pt_min: 30.0
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 8000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_mupmum__E20
+  base: v4_epem_mupmum
+  sqrts:
+  - 6000
+  - 20000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 4000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_mupmumvevex
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 2000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_gg_ccxddx
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 42000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_gg_ccxg__c30
+  base: v4_gg_ccxg
+  sqrts:
+  - 90
+  - 6000
+  physics:
+    cuts:
+      pt_min: 30.0
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 23000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_gg_ccxuux
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 42000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_gg_ccxvevex
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 50000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uc_cdwpz
+  sqrts:
+  - 192
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 8000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uc_cggu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uc_cguz
+  sqrts:
+  - 122
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 36000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ucx_adsxz__c30
+  base: v4_ucx_adsxz
+  sqrts:
+  - 182
+  - 6000
+  physics:
+    cuts:
+      pt_min: 30.0
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 3000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ucx_cxghu
+  sqrts:
+  - 155
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 6000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ucx_cxhhu
+  sqrts:
+  - 270
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ud_adhu
+  sqrts:
+  - 155
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 78000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ud_dguz
+  sqrts:
+  - 122
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 2000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_aawpz__E20
+  base: v4_udx_aawpz
+  sqrts:
+  - 6000
+  - 20000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 7000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_adxggu
+  sqrts:
+  - 50
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 33000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_agwp_nlo
+  sqrts:
+  - 101
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 2000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_assxwp
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 6000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_atapvtz
+  sqrts:
+  - 112
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 21000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_dxhuz
+  sqrts:
+  - 237
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 70000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_epvevevex__E20
+  base: v4_udx_epvevevex
+  sqrts:
+  - 6000
+  - 20000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 5000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_gtapvtz
+  sqrts:
+  - 112
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 15000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_tapvtzz
+  sqrts:
+  - 193
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 13000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ug_agtaptamu
+  sqrts:
+  - 51
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 1000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ug_auvevex
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 3000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ug_dhtapvt
+  sqrts:
+  - 146
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 56000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_us_acuwm
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 26000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_us_adswp
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 30000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_us_cdghz
+  sqrts:
+  - 247
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 26000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_us_cguwm
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 21000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_us_ghsu
+  sqrts:
+  - 155
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 2000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_usx_acxuwp
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 54000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_usx_adsxwp
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 22000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_usx_cxguwp
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 3000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_usx_cxhuwp
+  sqrts:
+  - 226
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 7000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_usx_dsxwpz
+  sqrts:
+  - 192
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 77000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uu_ahuu__c30
+  base: v4_uu_ahuu
+  sqrts:
+  - 215
+  - 6000
+  physics:
+    cuts:
+      pt_min: 30.0
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 12000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_ccxuux
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 1000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_ccxvevex
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_cgsxwm
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 6000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_csxwm
+  sqrts:
+  - 101
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 10000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_ddxuux
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_ddxvevex
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 20000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_epemmupmum
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 25000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_epemvevex__c30
+  base: v4_uux_epemvevex
+  sqrts:
+  - 60
+  - 6000
+  physics:
+    cuts:
+      pt_min: 30.0
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 21000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_ghzzz
+  sqrts:
+  - 409
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_gzzz
+  sqrts:
+  - 284
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 8000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB

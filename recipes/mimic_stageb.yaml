@@ -1,4 +1,4 @@
-# extrap_explain step 8 stage B (D890): mimic_measure.py stageb_recipe --fmax 10
+# extrap_explain step 8 stage B (D890): mimic_measure.py stageb_recipe --fmax 10.0
 processes:
 - name: dc_csx_htapvt
   sqrts:
