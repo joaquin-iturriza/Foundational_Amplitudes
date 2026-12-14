@@ -95890,7 +95890,8 @@ entries:
       sweep/sweep_config_ftedge_s9_*_ee_ttbar_nlo.yaml, analysis/ft_edge/step9_design.sh)
     written: '2026-12-14T16:19:27+00:00'
   step_waits:
-    '3': ac705b81e3ac4a825
+    '3': '2026-12-15 or the next owner''s start: branch ftedge_s9_inputs @90854c067 passed repo-reviewer (watermark advanced),
+      merge then submit'
     '1': detach ftedge_s7c
   targets:
   - batch: step2_smoke
@@ -96109,7 +96110,7 @@ entries:
       in a refused spare box: draw with both targets).'
   step_waits_at:
     '2': '2026-12-14T15:04:10+00:00'
-    '3': '2026-12-14T16:21:07+00:00'
+    '3': '2026-12-14T16:23:45+00:00'
     '4': '2026-12-14T15:59:45+00:00'
     '1': '2026-12-14T15:52:32+00:00'
   brief_quotes:
