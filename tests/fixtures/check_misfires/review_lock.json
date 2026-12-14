@@ -5,8 +5,7 @@
   "holder": "a301e680efb448582",
   "holder_quiet_min": 0,
   "holder_last_handback": null,
-  "verdict": "none",
-  "command": "bash .claude/hooks/review_backlog.sh begin repo-reviewer 2>&1 | head -3; W=0410849879fed80e5dc2b99a9f526ab2896c0f7c; P=\"'*.py' '*.sh' 'config' 'recipes' 'models' 'sweep' 'tools' 'tests' 'scripts' 'IntrinsicDimDeep' '.claude/settings.json' ':(exclude,glob)[!.]*/**/*.json' ':(exclude,glob)*.json' ':(e"
+  "verdict": "none"
  },
  {
   "ts": "2026-11-26T19:30:53",
@@ -14,8 +13,7 @@
   "holder": "addaa6bbf727dd29a",
   "holder_quiet_min": 9,
   "holder_last_handback": "Verdict: **fix first**. The backlog has 32 commits from d4f527a65 to HEAD plus the uncommitted files. It has one blocker, and it is not in your D566 files. The ",
-  "verdict": "fix",
-  "command": "bash .claude/hooks/review_backlog.sh begin repo-reviewer 2>&1 | head -3; git log --oneline d4f527a65..HEAD -- tools analysis scripts '*.py' '*.sh' .gitignore | cat; git status --porcelain | head -20; git diff d4f527a65 --stat -- '*.py' '*.sh' tools scripts .gitignore .claude/settings.json ':(exclude"
+  "verdict": "fix"
  },
  {
   "ts": "2026-11-27T02:41:07",
@@ -23,8 +21,7 @@
   "holder": "a0142276334a2a739",
   "holder_quiet_min": 19,
   "holder_last_handback": "BLOCK on the rest of the trunk backlog (ebf50c7d4..d837ec236): one finding, in a kit_benchmark commit. I have not advanced; the lock stays held. Once it is fixe",
-  "verdict": "other",
-  "command": "bash .claude/hooks/review_backlog.sh begin repo-reviewer; git diff --stat 765b9d16b 4facfd5af; git diff 765b9d16b 4facfd5af -- . ':!plan' | head -1500"
+  "verdict": "other"
  },
  {
   "ts": "2026-11-28T17:49:12",
@@ -32,8 +29,7 @@
   "holder": "a6345cf58780f151b",
   "holder_quiet_min": 0,
   "holder_last_handback": null,
-  "verdict": "none",
-  "command": "bash .claude/hooks/review_backlog.sh begin repo-reviewer; cd worktrees/wt-ccdisk-preds && git log --oneline trunk..cc-disk-preds && git diff trunk...cc-disk-preds --stat && git diff trunk...cc-disk-preds"
+  "verdict": "none"
  },
  {
   "ts": "2026-11-28T19:55:44",
@@ -41,8 +37,7 @@
   "holder": "a19d018fbff10331e",
   "holder_quiet_min": 0,
   "holder_last_handback": null,
-  "verdict": "none",
-  "command": "bash .claude/hooks/review_backlog.sh begin repo-reviewer; git diff --stat trunk...cbs_precond; git show --stat bbc93ca72 | head -20"
+  "verdict": "none"
  },
  {
   "ts": "2026-11-28T20:02:22",
@@ -50,8 +45,7 @@
   "holder": "a19d018fbff10331e",
   "holder_quiet_min": 1,
   "holder_last_handback": "For the critical_batch owner (agent a73d6c694d1b7694a): I can only reply to my caller, so please forward this. Verdict on cbs_precond @728298fc4 plus trunk bbc9",
-  "verdict": "other",
-  "command": "bash .claude/hooks/review_backlog.sh begin repo-reviewer | head -2; site decisions --project FA 2>/dev/null | grep -A2 \"D636\"; cd worktrees/score_medabs && git log --oneline -3 && git show a15efa42b --stat && git show a15efa42b"
+  "verdict": "other"
  },
  {
   "ts": "2026-11-30T02:34:45",
@@ -59,8 +53,7 @@
   "holder": "a56793c7185082d80",
   "holder_quiet_min": 22,
   "holder_last_handback": "**Scope:** I reviewed only `sec:extrap-copy` (commit b60b47721, `docs/results.tex` ~l.20273\u201320420), checked against `analysis/extrap_explain/copy_test.py` @e63d",
-  "verdict": "other",
-  "command": "bash .claude/hooks/review_backlog.sh begin notes-editor; bash .claude/hooks/review_backlog.sh status"
+  "verdict": "other"
  },
  {
   "ts": "2026-12-01T01:44:03",
@@ -68,8 +61,7 @@
   "holder": "a8b73505d7c213e06",
   "holder_quiet_min": 96,
   "holder_last_handback": "**Blocking, for the user: the new Z+ng architecture searches run only Z+4g with the heteroscedastic loss.** The setup the user asked them to run in covers n = 1",
-  "verdict": "fix",
-  "command": "bash .claude/hooks/review_backlog.sh begin repo-reviewer; git show bfea9242c --stat; git show bfea9242c -- tools analysis/preproc_settle/read.py tests; git show 71417f49e"
+  "verdict": "fix"
  },
  {
   "ts": "2026-12-01T07:40:17",
@@ -77,8 +69,7 @@
   "holder": "afc95c78e4c3aa4f2",
   "holder_quiet_min": 988,
   "holder_last_handback": "Approved. I made 8 grammar fixes and committed the result as 844c1097e (\"results.tex: emission scales renamed eikonal factor\", no trailer). The notes-editor wat",
-  "verdict": "pass",
-  "command": "cd /home/joaquin/work/FA; bash .claude/hooks/review_backlog.sh advance notes-editor 2>&1 | tail -5"
+  "verdict": "pass"
  },
  {
   "ts": "2026-12-01T07:53:58",
@@ -86,8 +77,7 @@
   "holder": "afc95c78e4c3aa4f2",
   "holder_quiet_min": 1002,
   "holder_last_handback": "Approved. I made 8 grammar fixes and committed the result as 844c1097e (\"results.tex: emission scales renamed eikonal factor\", no trailer). The notes-editor wat",
-  "verdict": "pass",
-  "command": "cat /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/tasks/bwuh9cnw5.output; cd /home/joaquin/work/FA; bash .claude/hooks/review_backlog.sh advance notes-editor 2>&1 | tail -3"
+  "verdict": "pass"
  },
  {
   "ts": "2026-12-02T12:08:26",
@@ -95,8 +85,7 @@
   "holder": "af63e2449387ed84c",
   "holder_quiet_min": 69,
   "holder_last_handback": "fix first. Joaquin's call is needed: the LLoCa Z+4g architecture search (step 18) has grown to 16 trials with widened windows, while its matched L-GATr-slim sea",
-  "verdict": "fix",
-  "command": "cd /home/joaquin/work/FA; bash .claude/hooks/review_backlog.sh advance repo-reviewer"
+  "verdict": "fix"
  },
  {
   "ts": "2026-12-03T00:20:43",
@@ -104,8 +93,7 @@
   "holder": "aa2f7de38f319a5b0",
   "holder_quiet_min": 0,
   "holder_last_handback": null,
-  "verdict": "none",
-  "command": "ls scripts/review_backlog.sh .claude/hooks/review_backlog.sh 2>&1; bash .claude/hooks/review_backlog.sh begin repo-reviewer 2>&1 || bash scripts/review_backlog.sh begin repo-reviewer 2>&1"
+  "verdict": "none"
  },
  {
   "ts": "2026-12-03T12:10:45",
@@ -113,8 +101,7 @@
   "holder": "ae0542586415f7827",
   "holder_quiet_min": 0,
   "holder_last_handback": "fix first. Scope question for Joaquin: the Z+1g, Z+2g and Z+3g current-setup points are one run per network, at a fixed learning rate. Z+4g, under the same D747",
-  "verdict": "fix",
-  "command": "bash .claude/hooks/review_backlog.sh begin repo-reviewer 2>&1 | tail -20"
+  "verdict": "fix"
  },
  {
   "ts": "2026-12-03T23:13:55",
@@ -122,8 +109,7 @@
   "holder": "aac33ec1c39e8c4bf",
   "holder_quiet_min": 1,
   "holder_last_handback": "fix first. There is no scope restriction to raise with the user: the backlog adds or extends no sweep or grid. One sweep config was added and dropped again on J",
-  "verdict": "fix",
-  "command": "bash .claude/hooks/review_backlog.sh begin repo-reviewer 2>&1 | head -2; git show --stat 85ee1b18e | tail -5; git show 85ee1b18e -- tools/plan.py"
+  "verdict": "fix"
  },
  {
   "ts": "2026-12-04T14:42:12",
@@ -131,8 +117,7 @@
   "holder": "ac76b3fc2e1b8e1c7",
   "holder_quiet_min": 0,
   "holder_last_handback": "**Re-check after 717a119a2: still fix first.** I did not run `advance`, so the repo-reviewer lock stays held. Your `tools/detach.py` fix (`import shutil`) still",
-  "verdict": "fix",
-  "command": "bash .claude/hooks/review_backlog.sh advance repo-reviewer 2>&1 | tail -2"
+  "verdict": "fix"
  },
  {
   "ts": "2026-12-04T18:23:44",
@@ -140,8 +125,7 @@
   "holder": "af6866df8b01322b4",
   "holder_quiet_min": 5,
   "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
-  "verdict": "fix",
-  "command": "bash .claude/hooks/review_backlog.sh begin repo-reviewer 2>&1 | tail -15; git show b84b14638 3da43cc40 --stat; git show b84b14638 3da43cc40 -- tools tests | head -600"
+  "verdict": "fix"
  },
  {
   "ts": "2026-12-04T18:26:24",
@@ -149,8 +133,7 @@
   "holder": "af6866df8b01322b4",
   "holder_quiet_min": 8,
   "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
-  "verdict": "fix",
-  "command": "git log --oneline 3da43cc40..HEAD -- . ':!plan' ':!analysis/**/data' ':!tests/*_output.txt' | head -20; bash .claude/hooks/review_backlog.sh advance repo-reviewer --at e6db56791 2>&1 | tail -5"
+  "verdict": "fix"
  },
  {
   "ts": "2026-12-04T20:05:41",
@@ -158,8 +141,7 @@
   "holder": "af6866df8b01322b4",
   "holder_quiet_min": 107,
   "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
-  "verdict": "fix",
-  "command": "bash .claude/hooks/review_backlog.sh begin repo-reviewer 2>&1 | tail -20; git -C worktrees/loop_r_factor show 75760080d --stat"
+  "verdict": "fix"
  },
  {
   "ts": "2026-12-04T20:10:52",
@@ -167,8 +149,7 @@
   "holder": "af6866df8b01322b4",
   "holder_quiet_min": 112,
   "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
-  "verdict": "fix",
-  "command": "bash .claude/hooks/review_backlog.sh begin repo-reviewer 2>&1 | tail -20; git show --stat 845f8e21a | grep -v \"sweep/.*configs\" | head -60; git show --stat 845f8e21a | wc -l"
+  "verdict": "fix"
  },
  {
   "ts": "2026-12-04T20:14:43",
@@ -176,8 +157,7 @@
   "holder": "af6866df8b01322b4",
   "holder_quiet_min": 116,
   "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
-  "verdict": "fix",
-  "command": "date && bash .claude/hooks/review_backlog.sh begin repo-reviewer 2>&1 | tail -20"
+  "verdict": "fix"
  },
  {
   "ts": "2026-12-04T20:17:55",
@@ -185,8 +165,7 @@
   "holder": "af6866df8b01322b4",
   "holder_quiet_min": 120,
   "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
-  "verdict": "fix",
-  "command": "date; bash .claude/hooks/review_backlog.sh begin repo-reviewer 2>&1 | tail -5"
+  "verdict": "fix"
  },
  {
   "ts": "2026-12-04T20:20:35",
@@ -194,8 +173,7 @@
   "holder": "af6866df8b01322b4",
   "holder_quiet_min": 122,
   "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
-  "verdict": "fix",
-  "command": "git grep -n \"2loop\\|2-loop\\\"\\|foundational\" kit2l_checks -- analysis/kit_twoloop | cut -c1-180; git grep -c \"2loop\" origin/trunk -- analysis/kit_twoloop; date; bash .claude/hooks/review_backlog.sh begin repo-reviewer 2>&1 | tail -5"
+  "verdict": "fix"
  },
  {
   "ts": "2026-12-04T20:21:06",
@@ -203,8 +181,7 @@
   "holder": "af6866df8b01322b4",
   "holder_quiet_min": 123,
   "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
-  "verdict": "fix",
-  "command": "date; bash .claude/hooks/review_backlog.sh begin repo-reviewer 2>&1 | tail -6"
+  "verdict": "fix"
  },
  {
   "ts": "2026-12-04T20:21:47",
@@ -212,8 +189,7 @@
   "holder": "af6866df8b01322b4",
   "holder_quiet_min": 123,
   "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
-  "verdict": "fix",
-  "command": "sleep 0 ; date; bash .claude/hooks/review_backlog.sh begin repo-reviewer 2>&1 | tail -6"
+  "verdict": "fix"
  },
  {
   "ts": "2026-12-04T20:21:53",
@@ -221,8 +197,7 @@
   "holder": "af6866df8b01322b4",
   "holder_quiet_min": 124,
   "holder_last_handback": "fix first. Trunk backlog 240795e0e..trunk: two blocking findings in tools/kit_curves.py (802646b39) and tools/kit_vb_limits.py (388978da8). kit2l (622ec514f) pa",
-  "verdict": "fix",
-  "command": "date; bash .claude/hooks/review_backlog.sh begin repo-reviewer 2>&1 | tail -8"
+  "verdict": "fix"
  },
  {
   "ts": "2026-12-04T20:23:38",
@@ -230,8 +205,7 @@
   "holder": "a3bd1940823455648",
   "holder_quiet_min": 1,
   "holder_last_handback": "**Branch A (kit2l_transfer, 845f8e21a + 3e18e2e3e): fix first.** It has two blocking findings.\n\n**Branch B (kit2l_checks): fix first.** It has one blocking find",
-  "verdict": "fix",
-  "command": "bash .claude/hooks/review_backlog.sh begin repo-reviewer 2>&1 | tail -20"
+  "verdict": "fix"
  },
  {
   "ts": "2026-12-05T00:58:57",
@@ -239,8 +213,7 @@
   "holder": "a3133313f933637d3",
   "holder_quiet_min": 0,
   "holder_last_handback": null,
-  "verdict": "none",
-  "command": "cd /home/joaquin/work/FA/worktrees/wt-ccborn && bash .claude/hooks/review_backlog.sh begin repo-reviewer; git show --stat 597a6c82e | head -20; git show 597a6c82e"
+  "verdict": "none"
  },
  {
   "ts": "2026-12-05T01:11:16",
@@ -248,8 +221,7 @@
   "holder": "ab3319795704e0ad1",
   "holder_quiet_min": 0,
   "holder_last_handback": "**fix first.** No scope subset is blocking here, but there is one scope question: the new sweep configs add e+e- -> c c~ g as a second probe. Plan loop_r step 3",
-  "verdict": "fix",
-  "command": "bash .claude/hooks/review_backlog.sh begin repo-reviewer 2>&1 | head -2; git -C worktrees/wt-ccborn log --oneline trunk..wt-ccborn; git -C worktrees/wt-ccborn diff 597a6c82e 76f6df302; git merge-base --is-ancestor 06e4b0e8c 76f6df302 && echo has-loopthr; git log --oneline 06e4b0e8c..trunk | head"
+  "verdict": "fix"
  },
  {
   "ts": "2026-12-05T11:14:53",
@@ -257,8 +229,7 @@
   "holder": "a8a182ecf77d825a4",
   "holder_quiet_min": 1,
   "holder_last_handback": "Verdict: block \u00b7 on-design 100.0% (rule 88.5%, orientation 4.5% at ~360 tok, index 7.0%), reference 0.0%, provenance 0.0%, duplicate 0.0%. `claudemd_check.py` e",
-  "verdict": "other",
-  "command": "bash .claude/hooks/review_backlog.sh begin claudemd-keeper; cat .claude/.review_state/claudemd-keeper"
+  "verdict": "other"
  },
  {
   "ts": "2026-12-08T16:58:01",
@@ -266,8 +237,7 @@
   "holder": "a0db7d6a2152c5fc3",
   "holder_quiet_min": 156,
   "holder_last_handback": "Re-check of the kit_benchmark owner's part: it passes. Overall the verdict is still FIX, and the repo-reviewer lock stays held because findings 2 to 5 are open.",
-  "verdict": "fix",
-  "command": "bash .claude/hooks/review_backlog.sh begin repo-reviewer 2>&1 | tail -5; git -C worktrees/wt-seed-draw log --oneline trunk..seed_draw; git diff trunk...seed_draw --stat"
+  "verdict": "fix"
  },
  {
   "ts": "2026-12-08T23:17:21",
@@ -275,7 +245,6 @@
   "holder": "ab710f8cfa4759449",
   "holder_quiet_min": 80,
   "holder_last_handback": "Verdict: **fix first**. There are no experiment-scope restrictions without the user's word behind them: the `mse` subcommand's two cells, q q~ -> t t~ at D_trai",
-  "verdict": "fix",
-  "command": "bash .claude/hooks/review_backlog.sh begin repo-reviewer 2>&1 | tail -20; git -C worktrees/wt-mmap-seed-draw show e1599678a --stat; git -C worktrees/wt-mmap-seed-draw show e1599678a -- data_mmap.py tests/test_memmap_data.py"
+  "verdict": "fix"
  }
 ]
