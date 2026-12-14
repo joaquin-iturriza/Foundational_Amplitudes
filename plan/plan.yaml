@@ -15835,6 +15835,10 @@ entries:
     44: 'Stop refuses a main-session turn that ran site decide on an entry with an open ask older than the decision, unless
       the same turn ran plan answer or plan withdraw on that ask (2026-12-14: 32 of 45 open asks had his answer recorded as
       a decision while the ask stayed open)'
+    45: 'One route for his answers: PreToolUse refuses the main session''s bare ''site decide FA'' whose covers name an entry
+      with an open ask (use plan answer, which writes the ledger and closes the ask at once); context_guard''s text names
+      plan answer for an answer; the main session''s Bash that parses plan/plan.yaml itself is refused, pointing to plan show
+      / plan questions'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16664,6 +16668,11 @@ entries:
       if:
       - 'refusal live with replay test: answered asks stop piling up'
       - 'the turn''s entry cannot be read for certain: a note instead, said to Joaquin'
+    45:
+      feeds: Joaquin 2026-12-14 'why is there a separate place that can be outdated from what's actually happening?'
+      if:
+      - 'both refusals live with replay tests: the drift cannot be written'
+      - 'plan answer cannot take a case site decide takes: extend plan answer, never reopen the bypass'
   step_waits:
     '35': '2026-12-21: re-measure refusal cost on 2026-12-14..12-21, the first full week after the 2026-12-13 gate changes
       (token_share.py --refusals), against 2026-12-04..12-11 and 2026-11-09..23'
