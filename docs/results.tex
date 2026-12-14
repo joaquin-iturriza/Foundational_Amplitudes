@@ -11787,7 +11787,54 @@ with run seed $s_p$.}
 % allow: 42 44 because they are seeds
 \end{figure}
 
-\paragraph{Which $e^+e^-\to d\bar dg$ events carry the gain (2026-12-10, 2026-12-11).}\label{par:uuddg-split}
+\paragraph{No pretraining transfers to one-loop $u\bar u\to d\bar dg$ (2026-12-14).}\label{par:uuddg-none}
+Across $D_{\rm train}=10^2$ to $10^4$ no pretraining lowers the one-loop $u\bar u\to d\bar dg$ error below training
+from scratch in a way that holds from one training size to the next (Fig.~\ref{fig:uuddg_none}). Eight pretrained
+arms are compared: the one-loop $2\to2$ pretraining (three trainings of one setup), and the same pools plus one-loop
+$e^+e^-\to d\bar dg$ events (all 50k, 30k random, 30k with $y\geq0.05$, 10.5k with $y<0.05$, 10.5k random). At
+$10^2$ every arm is at or above from scratch (scratch over arm $0.692$ to $0.991$), at $10^3$ at most $1.25$
+against a seed band of $1.25$, at $10^{3.5}$ within its band except the 10.5k random parent ($1.36$, band $1.26$). At
+$10^4$ every pretrained arm lies at $0.0063$ to $0.0080$, at the best of the three from-scratch runs ($0.0070$); the
+other two from-scratch runs end at $0.0144$ and $0.0152$, which sets the from-scratch median and its band ($2.16$).
+The one exception is $D_{\rm train}=10^{2.5}$, where the parents with $e^+e^-\to d\bar dg$ events sit
+$1.67\times$ to $2.18\times$ below from scratch (bands $1.11$ to $1.42$) and the $2\to2$ parents $1.12\times$ to
+$1.25\times$. A gain at one training size that the sizes on either side do not show is a dip, not a transfer, and
+the paragraphs below, which follow it, do not answer why nothing transfers at the other sizes.
+% src: python3 analysis/loop_transfer_uudd/uuddg_read.py claims @73c765c6f
+% claim: vs_scr_d4.scr_over_min=0.692
+% claim: vs_scr_d4.scr_over_max=0.991
+% claim: vs_scr_d6.scr_over_max=1.25
+% claim: vs_scr_d6.scr_over_ddg_band=1.25
+% claim: vs_scr_d7.scr_over_r10k=1.36
+% claim: vs_scr_d7.scr_over_r10k_band=1.26
+% claim: vs_scr_d8.r10k=0.0063
+% claim: vs_scr_d8.soft=0.0080
+% claim: vs_scr_d8.scr_min=0.0070
+% claim: vs_scr_d8.scr=0.0144
+% claim: vs_scr_d8.scr_max=0.0152
+% claim: vs_scr_d8.scr_over_l22_band=2.16
+% claim: vs_scr_d5.scr_over_soft=1.67
+% claim: vs_scr_d5.scr_over_ddg=2.18
+% claim: vs_scr_d5.scr_over_ddg_band=1.11
+% claim: vs_scr_d5.scr_over_r10k_band=1.42
+% claim: vs_scr_d5.scr_over_l22=1.12
+% claim: vs_scr_d5.scr_over_off43=1.25
+% allow: 10^2 10^{2.5} 10^3 10^{3.5} 10^4 50k 30k 10.5k 0.05 2 because they are the training sizes, pool sizes and the cut
+
+\begin{figure}[t]
+\centering
+\includegraphics{../analysis/loop_transfer_uudd/figs_uuddg/uuddg_seed_curve.pdf}
+\caption{One-loop $u\bar u\to d\bar dg$, $V/B$ times the exact Born: test $\epsilon=\mathrm{med}\,|\ln(|V_{\rm
+pred}|/|V_{\rm true}|)|$ against $D_{\rm train}$; open points one run each (seeds 42 to 44), filled points joined their
+median. Lower panel: $\ln(\epsilon/\epsilon_0)$, $\epsilon_0$ the from-scratch median at the same $D_{\rm train}$.
+Pretrained on $2\to2$: the five one-loop $2\to2$ pools, pretrained three times, 9 runs per $D_{\rm train}$; $+$: the
+same pools plus 10.5k one-loop $e^+e^-\to d\bar dg$ events with $y<0.05$ or drawn at random.}
+\label{fig:uuddg_none}
+% figure: analysis/loop_transfer_uudd/data/uuddg_specs/uuddg_seed_curve.json drawn by tools/plot.py @00dd072dd
+% allow: 42 44 10.5k 0.05 2 9 because they are seeds, a pool size, the cut and the run count (3 pretrainings x 3 seeds)
+\end{figure}
+
+\paragraph{The dip at $D_{\rm train}=10^{2.5}$: which $e^+e^-\to d\bar dg$ events carry it (2026-12-10, 2026-12-11).}\label{par:uuddg-split}
 The one-loop $2\to2$ parent pools reach the target's phase space only where every invariant is large: their smallest
 $-t/\hat s$ under $|\cos\theta|<0.9$ is $0.05$. We therefore split the $e^+e^-\to d\bar dg$ pool at the smallest
 invariant $y=\min(\min_{ij}s_{ij},\min_a 2p_a\cdot p_g)/\hat s$ over the final pairs and the gluon-beam pairs, and
@@ -11855,13 +11902,7 @@ the two land level (Fig.~\ref{fig:uuddg_split}): $0.247$ (seeds $0.200$ to $0.26
 ($0.194$ to $0.276$) from the random rows, ratio $1.02$ (band $1.42$). The random 10.5k parent stays within the
 random 30k parent's band (ratio $1.26$, band $1.42$). The soft-only parent sits below two of the $2\to2$ parents by
 $1.50$ and $1.43$ (band $1.30$) but within the band of the third ($1.33$, band $1.37$), and the hard 30k parent lies
-above it by $1.39$ within its band $1.44$. The design's band rule leaves the soft-only parent unresolved against the
-third $2\to2$ parent only because one of that parent's seeds sits at $0.439$, above every other $2\to2$ seed, widening its band to
-$0.439/0.320=1.37$. Seed by seed the separation is complete (Fig.~\ref{fig:uuddg_seeds}): every soft-only seed
-($0.200$ to $0.260$) lies below every seed of the three $2\to2$ parents ($0.320$ to $0.439$), the closest pair
-$1.23$ apart. By the design's rule the outcome stays unresolved; read seed by seed, which the design did not specify, the
-soft and collinear rows alone carry the gain at this count, as much as the same number of random rows (ratio $1.02$,
-band $1.42$). Split at the same $y=0.05$, the
+above it by $1.39$ within its band $1.44$. By the design's band rule the soft-only parent is unresolved against the third $2\to2$ parent. Split at the same $y=0.05$, the
 soft-only parent's error is $0.246$ below and $0.245$ above, the random 10.5k parent's $0.206$ and $0.266$.
 % src: python3 analysis/loop_transfer_uudd/uuddg_read.py claims @e17e875e9
 % claim: split_d5.soft=0.247
@@ -11885,13 +11926,6 @@ soft-only parent's error is $0.246$ below and $0.245$ above, the random 10.5k pa
 % claim: split_d5.soft_above=0.245
 % claim: split_d5.r10k_below=0.206
 % claim: split_d5.r10k_above=0.266
-% src: python3 analysis/loop_transfer_uudd/uuddg_read.py claims @781cc15d3
-% claim: split_d5.off43_max=0.439
-% claim: split_d5.off43_min=0.320
-% claim: split_d5.p22_seed_min=0.320
-% claim: split_d5.p22_seed_max=0.439
-% claim: split_d5.p22_seed_min_over_soft_max=1.23
-% allow: 1.37 0.439 0.320 because it is the s_p=43 band max/min of the claimed seeds
 % allow: 10^{2.5} 10506 30000 30k 10.5k 0.05 0.458 0.426 0.40 2 because they are pool sizes, the cut, the parents' 2->2 validation-loss gaps (data/uuddg_parent_L22ddgsoft.json against data/uuddg_parent_L22ddgrand.json: e+e- -> u u~ -7.970 vs -8.428, g g -> t t~ -7.655 vs -8.081) and the design's parent-spread gate
 
 \begin{figure}[t]
@@ -11907,17 +11941,6 @@ Lower panel: $\ln(\epsilon/\epsilon_0)$, each parent's $\epsilon$ over the from-
 % allow: 42 44 30k 10.5k 0.05 because they are seeds, pool sizes and the cut
 \end{figure}
 
-\begin{figure}[t]
-\centering
-\includegraphics{../analysis/loop_transfer_uudd/figs_uuddg/uuddg_srchsoft_d5_seeds.pdf}
-\caption{One-loop $u\bar u\to d\bar dg$ at $D_{\rm train}=10^{2.5}$: the test median of $|\ln(|V_{\rm pred}|/|V_{\rm
-true}|)|$ of each fine-tune seed (42 to 44; line: their range, tick: their median), one row per arm of
-Fig.~\ref{fig:uuddg_split} but the all-50k parent; $+$ the $e^+e^-\to d\bar dg$ rows added to the $2\to2$ pools; A100
-the GPU of the original $2\to2$ pretraining, $s_p$ the run seed of its V100 retrainings.}
-\label{fig:uuddg_seeds}
-% figure: analysis/loop_transfer_uudd/data/uuddg_specs/uuddg_srchsoft_d5_seeds.json drawn by tools/plot.py @ce40fa9bb
-% allow: 42 44 50k 10^{2.5} because they are seeds, a pool size and the training size
-\end{figure}
 % ==========================================================================
 \section{Architecture and encoding ablations}\label{sec:arch}
 % ==========================================================================
