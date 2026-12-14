@@ -102855,7 +102855,7 @@ entries:
     decision: D946
   owner:
     agent: a72737245e75a1779
-    state: working
+    state: closed
     since: '2026-12-14T18:36:03+00:00'
     state_at: '2026-12-14T18:36:03+00:00'
     context: 286260
@@ -106425,33 +106425,12 @@ entries:
     start: '2026-12-14T18:44:00+00:00'
     at: '2026-12-14T18:44:00+00:00'
   handoff:
-    state: 'Owner a7152c7fe46d6889c closing at ~225k context, 2026-12-07 ~17:00 CET. (1) Step 16 (single logs): loop_factor
-      single_logs @d656288c0 (U_sl = sum_{I!=J} <T_I.T_J>/B gamma_I/C_I ln(s_hat/|s_IJ|), mu^2 = s_hat; tests/test_loop_factor.py::test_single_logs_complete_the_ioperator);
-      truth read kterms.py singlelogs -> data/kterms_singlelogs.json (spread of V/B - U -> V/B - U_full: d d~ 2.561 -> 2.327,
-      c c~ g 3.709 -> 3.062, Z g 1.239 -> 3.034; Z Z U_sl = 0, not run). Design ''Step 22 rev 2'' PASSED; CPU checks FA-jeanzay-1c0f14eb,
-      FA-jeanzay-5ea94e32 SUBCHECK_OK; 45 runs + 45 evals on Jean Zay @4a7537aa43 (lines analysis/loop_r/chunks/lr_m22*_vbsuf_*.txt),
-      step 16 waits on the 45 evals. Next: matched.py collect|read|plot --step 22 and --step 22s (Jean Zay CPU read: call
-      collect again until it returns), pair vbsuf_vs_vbsu primary, vbsuf_vs_vb beside; figures V/B, V/B - U, V/B - U_full
-      per pool, points joined, U_full as a formula in the caption. (2) Step 21 (V/B - U on g g -> t t~ at V/B bests) read:
-      level, x +0.030 SE 0.203 (matched_step21.json @63a372fab); figure analysis/loop_r/figs/m21_med_vs_D_gg_ttbar_nlo.png
-      with caption in scratchpad cap_m21.txt handed to the main session (fresh-reader check there). (3) Step 17 (= matched
-      step 23): V/B - U lr searches on g g d4-d6, design ''Step 23 rev 1'' PASSED, configs sweep/sweep_config_ltumk_shstd_scrvbsu_gg_ttbar_nlo_d{4,5,6}.yaml
-      @565cc596c, driven by detach m23_search (sweep/drive.py, log ~/.local/share/ccorch/detached/20261207-155109_m23_search.log,
-      state sweeps_local/ltumk_shstd_scrvbsu_gg_ttbar_nlo_d*); on its end: python3 analysis/loop_r/matched_runs.py --step
-      23 --out analysis/loop_r/chunks, commit, site pick FA --jobs 18 --allow-jeanzay, STEP=23 GLOBS=''analysis/loop_r/chunks/lr_m23_vbsuo_*.txt''
-      m15_fill.sh <site>, wait on the evals, read matched.py --step 23.'
-    decisions: 'Joaquin: D824, D825, D829, D853, D854, D860. Mine: Z Z dropped from step 22 because U_sl = 0 identically there
-      (repo-reviewer finding, design reviewer agreed; to be told to Joaquin); m16_cpucheck.sh prints RUN_DONE (82f15f5e6)
-      so the supervisor stops filing passed checks as broken (E22022); the one-variable slope of V/B - U on U_sl (0.48, 0.55,
-      -0.70 against 1) is confounded by the process remainder and is not read as a convention test.'
-    ruled_out: K, K_mix, K_L (D860); fitted-line subtraction (D860); V/B - U on Z Z (step 20); V/B - U on g g at the V/B HPs
-      is level (step 21), its own-search arm is running
-    running: 'step 16: 45 runs + 45 eval_delta on Jean Zay (loop_r step 22 ...); step 17: detach m23_search driving 3 x 16
-      search trials'
-    files: loop_factor.py, experiment.py, config/amplitudes.yaml, tests/test_loop_factor.py, analysis/loop_r/kterms.py, analysis/loop_r/matched.py,
-      analysis/loop_r/matched_runs.py, analysis/loop_r/sub_check.py, analysis/loop_r/chunks_check/m16_cpucheck.sh, analysis/loop_r/chunks_check/m15_fill.sh,
-      sweep/sweep_config_ltumk_shstd_scrvbsu_gg_ttbar_nlo_d*.yaml
-    written: '2026-12-07T14:52:18+00:00'
+    state: x
+    decisions: x
+    ruled_out: x
+    running: x
+    files: x
+    written: '2026-12-14T20:17:11+00:00'
   findings:
   - at: '2026-12-05T01:49:20+00:00'
     text: 'Step 8 done, design''s YES on every pool: colour-correlated Born sidecars <pool>.cc_born.npy written on CC for
