@@ -106767,6 +106767,16 @@ entries:
       entries from loop_factor.colour_matrix over recipes/catalog_v4_loops.yaml pdg_ids); the catalog pretraining (catcase_v4_qn_fullT,
       1153 pools, 131.9M events) needs data.memmap, and data_mmap.py has no target_over_born / target_loop_subtract path (experiment.py:2337;
       config/amplitudes.yaml:66 ''in-memory path only'').'
+  - at: '2026-12-14T18:39:53+00:00'
+    text: '2026-12-14 (owner a65ea258aa4bbaae5, closing). Design reviewer FIX on Step 9 rev 1 (design-fix recorded); revise
+      once: (1) state the GPU difference: the V/B parent and its fine-tunes ran on V100, the new arms go to Jean Zay''s A100
+      default; the per-D ln(A100-parent ft / V100-parent ft) is -0.31/+0.04/+0.25/-0.03/-0.04 against the 0.027 parent offset
+      in the bar, so bound or widen that term; (2) add data.train_draw=prefix to the 30 lr_m9 scratch lines (the fine-tunes
+      rerun pre-D907 configs and read the first rows), or read only G_VB-U - G_VB; (3) add to prior: D876 corner plot (stu_corner.json:
+      V/B - U ddg median 12.0 [-1.76, 15.7]; 2->2 pools u u~ -> d d~ 2.40, Z Z 5.21, u u~ -> t t~ 13.8, g g -> t t~ 8.00)
+      and kit_benchmark step 33 (FA-ccin2p3-e68265bd: V/B - U fine-tune from R parent level with scratch, core 1.14x in 1.23
+      bar); (4) name the 0.0806 s/step source run (e.g. FA-jeanzay-2d20184b, d8, batch 78, V100) and the parent''s training
+      time from its log plus the expected A100 time, not submit-to-end.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
