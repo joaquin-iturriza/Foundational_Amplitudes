@@ -93405,6 +93405,9 @@ entries:
       then they go
     said_at: 2026-11-28T19:09
     at: '2026-12-14T15:06:58+00:00'
+  - text: every number there should earn it's place
+    said_at: 2026-11-28T19:09
+    at: '2026-12-14T17:17:09+00:00'
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
