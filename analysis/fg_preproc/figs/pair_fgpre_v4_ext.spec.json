@@ -368,7 +368,8 @@
    "label": "$\\ln|\\mathcal{M}|^2-\\ln F_g$",
    "color": "C0",
    "marker": "o",
-   "ms": 4
+   "ms": 4,
+   "zorder": 3
   },
   "R": {
    "label": "$\\ln|\\mathcal{M}|^2-\\ln F_R$",
