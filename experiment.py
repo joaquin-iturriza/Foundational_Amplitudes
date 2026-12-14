@@ -2338,13 +2338,21 @@ class AmplitudeExperiment(BaseExperiment):
             f"{n_train_ev / 1e6:.1f}M train events in memory (limit {MAX_IN_MEMORY_TRAIN_EVENTS / 1e6:.0f}M): set "
             f"data.memmap=true (data_mmap.py; its cache is built by scripts/job_mmap_prebuild.sh)")
 
+        assert not bool(self.cfg.data.get("target_loop_line", False)) or bool(self.cfg.data.get("target_loop_factor", False)), \
+            "data.target_loop_line rebuilds K: it needs data.target_loop_factor=true"
+        _sub = self.cfg.data.get("target_loop_subtract", None)
+        assert _sub in (None, "U", "line", "U2"), f"data.target_loop_subtract: {_sub} is not one of null, U, line, U2"
+        assert not (_sub and bool(self.cfg.data.get("target_loop_factor", False))), \
+            "data.target_loop_subtract replaces K's division: set data.target_loop_factor=false"
+        assert not _sub or bool(self.cfg.data.get("target_over_born", False)), \
+            "data.target_loop_subtract subtracts from V/B: set data.target_over_born=true"
         if bool(self.cfg.data.get("memmap", False)):
-            assert not bool(self.cfg.data.get("target_over_born", False)), \
-                "data.target_over_born is built on the in-memory path (data.memmap=false)"
+            # data.target_over_born and its K / offset forms: data_mmap._open_run builds them from the pools' rows with
+            # _one_loop_target, as below
             assert not bool(self.cfg.data.get("target_times_beta", False)), \
                 "data.target_times_beta is built on the in-memory path (data.memmap=false)"
-            assert not bool(self.cfg.data.get("target_loop_factor", False)), \
-                "data.target_loop_factor is built on the in-memory path (data.memmap=false)"
+            assert not bool(self.cfg.data.get("reshift_mass_scheme", False)), \
+                "data.reshift_mass_scheme is built on the in-memory path (data.memmap=false)"
             # host memory that scales with the batch: the same arrays, built once per input set into
             # memory-mapped files and gathered by index (data_mmap.py)
             assert self._mom_np_dtype() == np.float32, ("data.memmap gathers float32 momenta (data_mmap.py); a "
@@ -2372,14 +2380,6 @@ class AmplitudeExperiment(BaseExperiment):
         if _porder != "none":
             LOGGER.info(f"particle_order={_porder}: identical outgoing particles ordered "
                         f"{'by p.P descending' if _porder == 'pdotP' else 'at random'} (multiplicity_extrap)")
-        assert not bool(self.cfg.data.get("target_loop_line", False)) or bool(self.cfg.data.get("target_loop_factor", False)), \
-            "data.target_loop_line rebuilds K: it needs data.target_loop_factor=true"
-        _sub = self.cfg.data.get("target_loop_subtract", None)
-        assert _sub in (None, "U", "line", "U2"), f"data.target_loop_subtract: {_sub} is not one of null, U, line, U2"
-        assert not (_sub and bool(self.cfg.data.get("target_loop_factor", False))), \
-            "data.target_loop_subtract replaces K's division: set data.target_loop_factor=false"
-        assert not _sub or bool(self.cfg.data.get("target_over_born", False)), \
-            "data.target_loop_subtract subtracts from V/B: set data.target_over_born=true"
         _reshift = None
         if bool(self.cfg.data.get("reshift_mass_scheme", False)):
             from tools.unshift_pools import _shifted_entries
@@ -2418,82 +2418,8 @@ class AmplitudeExperiment(BaseExperiment):
                     amplitudes = self._reshift_mass_scheme(paths[role][name], data_raw, amplitudes, *_reshift)
                 _loopK = _loop_off = None
                 if bool(self.cfg.data.get("target_over_born", False)) and not self._tree_on_r(name):
-                    # the one-loop virtual over its exact Born, event by event (plan virtual_over_born, D366; the KIT NLO
-                    # protocol's V/B baseline): the Born is MadLoop's |M0|^2 on the same row, kept as the row-aligned
-                    # sidecar <pool>.born.npy (tools/nlo_virtual_pipeline.born_path). Every relative error (log-space MSE,
-                    # |pred/true - 1|) of V/B is that of the recombined V = (V/B) B, B being exact.
-                    amplitudes = amplitudes / self._born_of_pool(paths[role][name], rows,
-                                                                 loop_induced_ok=True)
-                    if _sub == "U2":
-                        # plan kit_twoloop_data step 12: T = V2/B - U2, U2 the closed-form two-loop U of a KIT two-loop
-                        # target (loop_factor.u2_*), per event from the pool's sidecar; a pool without one has U2 = 0
-                        _loop_off = self._u2_of_pool(paths[role][name], rows, name)
-                        amplitudes = amplitudes - _loop_off
-                        LOGGER.info(f"target_loop_subtract=U2: {role} {name}: U2 min {_loop_off.min():.4g} median "
-                                    f"{np.median(_loop_off):.4g} max {_loop_off.max():.4g}; T < 0 on "
-                                    f"{float((amplitudes < 0).mean()):.3f}")
-                    elif ((bool(self.cfg.data.get("target_loop_factor", False)) or _sub)
-                            and "_loop_" not in os.path.basename(paths[role][name])):   # loop-induced: no Born, no K
-                        # plan loop_r (D805): V/B over K = sqrt(1 + U^2), U the closed-form one-loop logs (loop_factor.py)
-                        # a Born with several colour structures reads its colour-correlated Borns (plan loop_r step 8)
-                        _cc_legs, _cc = self._cc_born_of_pool(paths[role][name], rows)
-                        _parts = {} if (bool(self.cfg.data.get("target_loop_line", False)) or _sub) else None
-                        self._loop_line = getattr(self, "_loop_line", None) or {}
-                        # fits keyed by the KIT process, so a protocol-B run (<name>__hard) keeps its A run's frozen c, a
-                        _lk = kit_base_name(name)
-                        _loopK = loop_factor(particles, pdg_ids,
-                                             soft_x0=self.cfg.data.get("target_loop_factor_soft_x0", None),
-                                             forward=bool(self.cfg.data.get("target_loop_factor_forward", False)),
-                                             single_logs=bool(self.cfg.data.get("target_loop_factor_single_logs", False)),
-                                             switched=loop_switch(self.cfg.data.get("target_loop_factor_switch", False)),
-                                             cc=_cc, cc_legs=_cc_legs, parts=_parts)[:, None]
-                        if _sub:
-                            # data.target_loop_subtract (plan loop_r step 16): T = V/B - O, O = U (the sum of U's terms)
-                            # or O = c + sum_k a_k U_k (least squares of V/B on each term over this process's train
-                            # rows, kept in the frozen stats); evaluation adds O back, so V = (T + O) B
-                            _Uk = np.column_stack([np.broadcast_to(np.asarray(_parts[k], np.float64), (len(particles),))
-                                                   for k in sorted(_parts)])
-                            if _sub == "U":
-                                _loop_off = _Uk.sum(axis=1)
-                            else:
-                                self._loop_sub = getattr(self, "_loop_sub", None) or {}
-                                if role == "train" and _lk not in self._loop_sub:   # frozen stats keep theirs
-                                    _r = self._train_rows(len(_Uk), train_keep)   # only the rows the run trains on (as target_loop_line)
-                                    _A = np.column_stack([np.ones(len(_Uk[_r])), _Uk[_r]])
-                                    self._loop_sub[_lk] = {"terms": sorted(_parts), "coef": [float(v) for v in
-                                                            np.linalg.lstsq(_A, amplitudes[_r, 0], rcond=None)[0]]}
-                                assert _lk in self._loop_sub, f"data.target_loop_subtract=line: {name} has no train rows to fit on"
-                                _fit = self._loop_sub[_lk]
-                                assert _fit["terms"] == sorted(_parts), (name, _fit["terms"], sorted(_parts))
-                                _loop_off = _fit["coef"][0] + _Uk @ np.asarray(_fit["coef"][1:])
-                                LOGGER.info(f"target_loop_subtract: {role} {name}: c, a_k over {_fit['terms']}: "
-                                            f"{[round(v, 4) for v in _fit['coef']]}")
-                            _loop_off = _loop_off[:, None]
-                            amplitudes = amplitudes - _loop_off
-                            _loopK = None
-                            LOGGER.info(f"target_loop_subtract={_sub}: {role} {name}: offset min {_loop_off.min():.4g} "
-                                        f"median {np.median(_loop_off):.4g} max {_loop_off.max():.4g}; T median "
-                                        f"{np.median(amplitudes):.4g}, T < 0 on {float((amplitudes < 0).mean()):.3f}")
-                        elif _parts is not None:
-                            # data.target_loop_line (plan loop_r step 14 part B): K_L = sqrt(1 + (c + a U)^2), c and a
-                            # the least-squares line of V/B on U over this process's train rows (truth read
-                            # kterms_forms.json: V/B = c + a U with c ~ U and a != 1, which sqrt(1 + U^2) drops)
-                            _U = sum(np.broadcast_to(np.asarray(v, np.float64), (len(particles),)) for v in _parts.values())
-                            if role == "train" and _lk not in self._loop_line:   # frozen stats keep theirs
-                                # only the rows the run trains on: with phase_space_on_pool the whole pool is loaded
-                                # here and cut to its train_keep rows (_train_rows) later, and no other amplitude is read
-                                _r = self._train_rows(len(_U), train_keep)
-                                _A = np.column_stack([np.ones(len(_U[_r])), _U[_r]])
-                                self._loop_line[_lk] = [float(v) for v in
-                                                         np.linalg.lstsq(_A, amplitudes[_r, 0], rcond=None)[0]]
-                            assert _lk in self._loop_line, f"data.target_loop_line: {name} has no train rows to fit c, a on"
-                            _c, _a = self._loop_line[_lk]
-                            _loopK = np.sqrt(1 + (_c + _a * _U) ** 2)[:, None]
-                            LOGGER.info(f"target_loop_line: {role} {name}: c {_c:.4g} a {_a:.4g}")
-                        if _loopK is not None:
-                            amplitudes = amplitudes / _loopK
-                            LOGGER.info(f"target_loop_factor: {role} {name}: K min {_loopK.min():.4g} median "
-                                        f"{np.median(_loopK):.4g} max {_loopK.max():.4g} over {len(_loopK)} rows")
+                    amplitudes, _loopK, _loop_off = self._one_loop_target(name, paths[role][name], rows, role, particles,
+                                                                          pdg_ids, amplitudes, train_keep, _sub)
                 if bool(self.cfg.data.get("target_times_beta", False)):
                     # kit_benchmark step 6 (Coulomb rise, target side): the one-loop virtual times the top pair's beta,
                     # which removes its exact O(alpha_s) Coulomb term's 1/beta (V/B -> C_F alpha_s pi / (2 beta) at
@@ -3907,6 +3833,89 @@ class AmplitudeExperiment(BaseExperiment):
         LOGGER.info(f"reshift_mass_scheme: {r['process']} {n} events, the stored shift added back "
                     f"(median |shift / stored| {np.median(np.abs(add / amplitudes[:, 0])):.3g})")
         return amplitudes + add.reshape(-1, 1)
+
+    def _one_loop_target(self, name, pool, rows, role, particles, pdg_ids, amplitudes, train_keep, _sub):
+        """A one-loop pool's V/B target (data.target_over_born), with K's division (data.target_loop_factor) or the
+        offset O subtracted (data.target_loop_subtract): (target, K or None, O or None), each (n, 1). Shared by the
+        in-memory path and the memmap path (data_mmap._open_run), so both build the same target from the pool's rows."""
+        _loopK = _loop_off = None
+        # the one-loop virtual over its exact Born, event by event (plan virtual_over_born, D366; the KIT NLO
+        # protocol's V/B baseline): the Born is MadLoop's |M0|^2 on the same row, kept as the row-aligned
+        # sidecar <pool>.born.npy (tools/nlo_virtual_pipeline.born_path). Every relative error (log-space MSE,
+        # |pred/true - 1|) of V/B is that of the recombined V = (V/B) B, B being exact.
+        amplitudes = amplitudes / self._born_of_pool(pool, rows,
+                                                     loop_induced_ok=True)
+        if _sub == "U2":
+            # plan kit_twoloop_data step 12: T = V2/B - U2, U2 the closed-form two-loop U of a KIT two-loop
+            # target (loop_factor.u2_*), per event from the pool's sidecar; a pool without one has U2 = 0
+            _loop_off = self._u2_of_pool(pool, rows, name)
+            amplitudes = amplitudes - _loop_off
+            LOGGER.info(f"target_loop_subtract=U2: {role} {name}: U2 min {_loop_off.min():.4g} median "
+                        f"{np.median(_loop_off):.4g} max {_loop_off.max():.4g}; T < 0 on "
+                        f"{float((amplitudes < 0).mean()):.3f}")
+        elif ((bool(self.cfg.data.get("target_loop_factor", False)) or _sub)
+                and "_loop_" not in os.path.basename(pool)):   # loop-induced: no Born, no K
+            # plan loop_r (D805): V/B over K = sqrt(1 + U^2), U the closed-form one-loop logs (loop_factor.py)
+            # a Born with several colour structures reads its colour-correlated Borns (plan loop_r step 8)
+            _cc_legs, _cc = self._cc_born_of_pool(pool, rows)
+            _parts = {} if (bool(self.cfg.data.get("target_loop_line", False)) or _sub) else None
+            self._loop_line = getattr(self, "_loop_line", None) or {}
+            # fits keyed by the KIT process, so a protocol-B run (<name>__hard) keeps its A run's frozen c, a
+            _lk = kit_base_name(name)
+            _loopK = loop_factor(particles, pdg_ids,
+                                 soft_x0=self.cfg.data.get("target_loop_factor_soft_x0", None),
+                                 forward=bool(self.cfg.data.get("target_loop_factor_forward", False)),
+                                 single_logs=bool(self.cfg.data.get("target_loop_factor_single_logs", False)),
+                                 switched=loop_switch(self.cfg.data.get("target_loop_factor_switch", False)),
+                                 cc=_cc, cc_legs=_cc_legs, parts=_parts)[:, None]
+            if _sub:
+                # data.target_loop_subtract (plan loop_r step 16): T = V/B - O, O = U (the sum of U's terms)
+                # or O = c + sum_k a_k U_k (least squares of V/B on each term over this process's train
+                # rows, kept in the frozen stats); evaluation adds O back, so V = (T + O) B
+                _Uk = np.column_stack([np.broadcast_to(np.asarray(_parts[k], np.float64), (len(particles),))
+                                       for k in sorted(_parts)])
+                if _sub == "U":
+                    _loop_off = _Uk.sum(axis=1)
+                else:
+                    self._loop_sub = getattr(self, "_loop_sub", None) or {}
+                    if role == "train" and _lk not in self._loop_sub:   # frozen stats keep theirs
+                        _r = self._train_rows(len(_Uk), train_keep)   # only the rows the run trains on (as target_loop_line)
+                        _A = np.column_stack([np.ones(len(_Uk[_r])), _Uk[_r]])
+                        self._loop_sub[_lk] = {"terms": sorted(_parts), "coef": [float(v) for v in
+                                                np.linalg.lstsq(_A, amplitudes[_r, 0], rcond=None)[0]]}
+                    assert _lk in self._loop_sub, f"data.target_loop_subtract=line: {name} has no train rows to fit on"
+                    _fit = self._loop_sub[_lk]
+                    assert _fit["terms"] == sorted(_parts), (name, _fit["terms"], sorted(_parts))
+                    _loop_off = _fit["coef"][0] + _Uk @ np.asarray(_fit["coef"][1:])
+                    LOGGER.info(f"target_loop_subtract: {role} {name}: c, a_k over {_fit['terms']}: "
+                                f"{[round(v, 4) for v in _fit['coef']]}")
+                _loop_off = _loop_off[:, None]
+                amplitudes = amplitudes - _loop_off
+                _loopK = None
+                LOGGER.info(f"target_loop_subtract={_sub}: {role} {name}: offset min {_loop_off.min():.4g} "
+                            f"median {np.median(_loop_off):.4g} max {_loop_off.max():.4g}; T median "
+                            f"{np.median(amplitudes):.4g}, T < 0 on {float((amplitudes < 0).mean()):.3f}")
+            elif _parts is not None:
+                # data.target_loop_line (plan loop_r step 14 part B): K_L = sqrt(1 + (c + a U)^2), c and a
+                # the least-squares line of V/B on U over this process's train rows (truth read
+                # kterms_forms.json: V/B = c + a U with c ~ U and a != 1, which sqrt(1 + U^2) drops)
+                _U = sum(np.broadcast_to(np.asarray(v, np.float64), (len(particles),)) for v in _parts.values())
+                if role == "train" and _lk not in self._loop_line:   # frozen stats keep theirs
+                    # only the rows the run trains on: with phase_space_on_pool the whole pool is loaded
+                    # here and cut to its train_keep rows (_train_rows) later, and no other amplitude is read
+                    _r = self._train_rows(len(_U), train_keep)
+                    _A = np.column_stack([np.ones(len(_U[_r])), _U[_r]])
+                    self._loop_line[_lk] = [float(v) for v in
+                                             np.linalg.lstsq(_A, amplitudes[_r, 0], rcond=None)[0]]
+                assert _lk in self._loop_line, f"data.target_loop_line: {name} has no train rows to fit c, a on"
+                _c, _a = self._loop_line[_lk]
+                _loopK = np.sqrt(1 + (_c + _a * _U) ** 2)[:, None]
+                LOGGER.info(f"target_loop_line: {role} {name}: c {_c:.4g} a {_a:.4g}")
+            if _loopK is not None:
+                amplitudes = amplitudes / _loopK
+                LOGGER.info(f"target_loop_factor: {role} {name}: K min {_loopK.min():.4g} median "
+                            f"{np.median(_loopK):.4g} max {_loopK.max():.4g} over {len(_loopK)} rows")
+        return amplitudes, _loopK, _loop_off
 
     def _vb_pool(self, name):
         """data.target_over_born with data.target_over_born_tree_r (D748, the V/B tree + one-loop pretraining): a
