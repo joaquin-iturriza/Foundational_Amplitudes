@@ -106076,7 +106076,10 @@ entries:
       - 'V/B - U better on the catalog: adopt it as the one-loop target where U is non-zero'
       - 'not better: report per-process figures, keep V/B'
   step_waits:
-    '9': detach m9_submit2
+    '9': FA-jeanzay-d0705b06 FA-jeanzay-6f8597da FA-jeanzay-dd209c11 FA-jeanzay-96fafb98 FA-jeanzay-b512de25 FA-jeanzay-0dcbfedd
+      FA-jeanzay-21ccd1b4 FA-jeanzay-5321189d FA-jeanzay-9ef94d44 FA-jeanzay-c7377366 FA-jeanzay-091c812a FA-jeanzay-7a916265
+      FA-jeanzay-1ab80a2f FA-jeanzay-c50139da FA-jeanzay-2dce95c8 FA-jeanzay-d47bf4c9 FA-jeanzay-b94a5956 FA-jeanzay-0f2bca83
+      FA-jeanzay-dbbec4e4 FA-jeanzay-376b95a8 FA-jeanzay-b31c236c FA-jeanzay-541ef60c FA-jeanzay-0269e4ff FA-jeanzay-d8b07c19
     '10': FA-ccin2p3-570c3846
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
@@ -106095,7 +106098,7 @@ entries:
     '15': '2026-12-07T14:08:16+00:00'
     '16': '2026-12-07T18:26:54+00:00'
     '17': '2026-12-07T18:26:56+00:00'
-    '9': '2026-12-14T20:13:00+00:00'
+    '9': '2026-12-14T20:39:28+00:00'
     '10': '2026-12-14T20:12:47+00:00'
   targets:
   - batch: part1_read
