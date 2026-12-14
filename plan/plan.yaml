@@ -95715,7 +95715,8 @@ entries:
       FA-ccin2p3-016a0a69 FA-ccin2p3-97a3be3e FA-ccin2p3-31082c60 FA-ccin2p3-9ceb32ee
     '4': '2026-12-15: the successor owner designs the parent_shared search re-run (reads nothing from step 6)'
     '2': FA-ccin2p3-f4f63845 FA-ccin2p3-ac0fc830 FA-ccin2p3-f97bb5a9 FA-ccin2p3-0d60e85c FA-ccin2p3-12a87f3c FA-ccin2p3-3c04cf74
-    '1': detach ftedge_s7
+    '1': detach ftedge_s7 (then relaunch drive.py on the two t t~ configs with --retry-failed 'FA-jeanzay.*code 1' after the
+      parent copy to Jean Zay)
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -95909,7 +95910,7 @@ entries:
     '2': '2026-12-14T14:17:46+00:00'
     '3': '2026-12-14T12:32:44+00:00'
     '4': '2026-12-14T13:16:11+00:00'
-    '1': '2026-12-14T14:05:53+00:00'
+    '1': '2026-12-14T15:04:04+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
       do across the training, really really look into anything and everything you can think of that can explain what's happening,
