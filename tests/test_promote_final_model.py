@@ -16,3 +16,22 @@ def test_keeps_step_snapshots(tmp_path):
     assert sorted(os.listdir(m)) == ["model_run0.pt", "model_run0_best.pt", "model_run0_step3458.pt"]
     assert (m / "model_run0.pt").read_text() == "post" and (m / "model_run0_step3458.pt").read_text() == "pre"
     assert os.path.islink(stage / "models")
+
+
+def test_stage_path_loads_without_the_link(tmp_path):
+    """A copied run (site copy) has <run>/models but not the stage's models link: the stage path still loads."""
+    import gzip, shutil, torch
+    from base_experiment import _torch_load
+    run, stage = tmp_path / "run", tmp_path / "run" / "sigma_stage"
+    (run / "models").mkdir(parents=True)
+    stage.mkdir()
+    torch.save({"x": 1}, run / "models" / "model_run0_best.pt")
+    with open(run / "models" / "model_run0_best.pt", "rb") as f, gzip.open(run / "models" / "model_run0_best.pt.gz", "wb") as g:
+        shutil.copyfileobj(f, g)
+    os.remove(run / "models" / "model_run0_best.pt")
+    assert _torch_load(str(stage / "models" / "model_run0_best.pt"), weights_only=False) == {"x": 1}
+    try:
+        _torch_load(str(stage / "models" / "model_run0.pt"), weights_only=False)
+        assert False, "a missing checkpoint must still raise"
+    except FileNotFoundError:
+        pass
