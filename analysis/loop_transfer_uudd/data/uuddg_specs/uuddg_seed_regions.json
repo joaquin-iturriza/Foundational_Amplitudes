@@ -5,66 +5,75 @@
 {
 "panel": 0,
 "row": "from scratch",
-"arm": "seed42",
-"x": 0.40003126252304033
+"arm": "one",
+"x": 0.40003126252304033,
+"dy": -0.0
 },
 {
 "panel": 1,
 "row": "from scratch",
-"arm": "seed42",
-"x": 0.4988277214550274
+"arm": "one",
+"x": 0.4988277214550274,
+"dy": -0.0
 },
 {
 "panel": 2,
 "row": "from scratch",
-"arm": "seed42",
-"x": 0.3772037615120382
+"arm": "one",
+"x": 0.3772037615120382,
+"dy": -0.0
 },
 {
 "panel": 0,
 "row": "from scratch",
-"arm": "seed43",
+"arm": "one",
+"x": 0.410683657264145,
+"dy": 0.0
+},
+{
+"panel": 1,
+"row": "from scratch",
+"arm": "one",
+"x": 0.4082196561558806,
+"dy": 0.0
+},
+{
+"panel": 2,
+"row": "from scratch",
+"arm": "one",
+"x": 0.37952822768226735,
+"dy": 0.0
+},
+{
+"panel": 0,
+"row": "from scratch",
+"arm": "one",
+"x": 0.4377512998330549,
+"dy": 0.0
+},
+{
+"panel": 1,
+"row": "from scratch",
+"arm": "one",
+"x": 0.3732532079212589,
+"dy": 0.0
+},
+{
+"panel": 2,
+"row": "from scratch",
+"arm": "one",
+"x": 0.46000486851074784,
+"dy": 0.0
+},
+{
+"panel": 0,
+"row": "from scratch",
+"arm": "med",
 "x": 0.410683657264145
 },
 {
 "panel": 1,
 "row": "from scratch",
-"arm": "seed43",
-"x": 0.4082196561558806
-},
-{
-"panel": 2,
-"row": "from scratch",
-"arm": "seed43",
-"x": 0.37952822768226735
-},
-{
-"panel": 0,
-"row": "from scratch",
-"arm": "seed44",
-"x": 0.4377512998330549
-},
-{
-"panel": 1,
-"row": "from scratch",
-"arm": "seed44",
-"x": 0.3732532079212589
-},
-{
-"panel": 2,
-"row": "from scratch",
-"arm": "seed44",
-"x": 0.46000486851074784
-},
-{
-"panel": 0,
-"row": "from scratch",
-"arm": "med",
-"x": 0.410683657264145
-},
-{
-"panel": 1,
-"row": "from scratch",
 "arm": "med",
 "x": 0.4082196561558806
 },
@@ -76,363 +85,372 @@
 },
 {
 "panel": 0,
-"row": "$2\\to2$, pretraining seed 1",
-"arm": "seed42",
-"x": 0.2365326925724734
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.2365326925724734,
+"dy": -0.125
 },
 {
 "panel": 1,
-"row": "$2\\to2$, pretraining seed 1",
-"arm": "seed42",
-"x": 0.27958996983199835
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.27958996983199835,
+"dy": -0.125
 },
 {
 "panel": 2,
-"row": "$2\\to2$, pretraining seed 1",
-"arm": "seed42",
-"x": 0.41216096492752347
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.41216096492752347,
+"dy": -0.125
 },
 {
 "panel": 0,
-"row": "$2\\to2$, pretraining seed 1",
-"arm": "seed43",
-"x": 0.3184559268862552
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.3184559268862552,
+"dy": -0.09375
 },
 {
 "panel": 1,
-"row": "$2\\to2$, pretraining seed 1",
-"arm": "seed43",
-"x": 0.48183036588035816
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.48183036588035816,
+"dy": -0.09375
 },
 {
 "panel": 2,
-"row": "$2\\to2$, pretraining seed 1",
-"arm": "seed43",
-"x": 0.3829335191385841
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.3829335191385841,
+"dy": -0.09375
 },
 {
 "panel": 0,
-"row": "$2\\to2$, pretraining seed 1",
-"arm": "seed44",
-"x": 0.18493325024146295
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.18493325024146295,
+"dy": -0.0625
 },
 {
 "panel": 1,
-"row": "$2\\to2$, pretraining seed 1",
-"arm": "seed44",
-"x": 0.34127567621024363
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.34127567621024363,
+"dy": -0.0625
 },
 {
 "panel": 2,
-"row": "$2\\to2$, pretraining seed 1",
-"arm": "seed44",
-"x": 0.39138960846853404
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.39138960846853404,
+"dy": -0.0625
 },
 {
 "panel": 0,
-"row": "$2\\to2$, pretraining seed 1",
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.20028799522609064,
+"dy": -0.03125
+},
+{
+"panel": 1,
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.35220142568793467,
+"dy": -0.03125
+},
+{
+"panel": 2,
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.35010726863181674,
+"dy": -0.03125
+},
+{
+"panel": 0,
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.2482521130862797,
+"dy": 0.0
+},
+{
+"panel": 1,
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.33275359256698206,
+"dy": 0.0
+},
+{
+"panel": 2,
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.3729529469371411,
+"dy": 0.0
+},
+{
+"panel": 0,
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.2586818535778992,
+"dy": 0.03125
+},
+{
+"panel": 1,
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.4754629364630913,
+"dy": 0.03125
+},
+{
+"panel": 2,
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.3386871184508351,
+"dy": 0.03125
+},
+{
+"panel": 0,
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.32545937012209014,
+"dy": 0.0625
+},
+{
+"panel": 1,
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.33198449787973056,
+"dy": 0.0625
+},
+{
+"panel": 2,
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.3295681846338623,
+"dy": 0.0625
+},
+{
+"panel": 0,
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.24080449816418467,
+"dy": 0.09375
+},
+{
+"panel": 1,
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.3393293933010723,
+"dy": 0.09375
+},
+{
+"panel": 2,
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.5250515684216861,
+"dy": 0.09375
+},
+{
+"panel": 0,
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.2454887599441938,
+"dy": 0.125
+},
+{
+"panel": 1,
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.3070928527035066,
+"dy": 0.125
+},
+{
+"panel": 2,
+"row": "pretrained on $2\\to2$",
+"arm": "one",
+"x": 0.3297542880538973,
+"dy": 0.125
+},
+{
+"panel": 0,
+"row": "pretrained on $2\\to2$",
 "arm": "med",
-"x": 0.2365326925724734
+"x": 0.2454887599441938
 },
 {
 "panel": 1,
-"row": "$2\\to2$, pretraining seed 1",
+"row": "pretrained on $2\\to2$",
 "arm": "med",
-"x": 0.34127567621024363
-},
-{
-"panel": 2,
-"row": "$2\\to2$, pretraining seed 1",
-"arm": "med",
-"x": 0.39138960846853404
-},
-{
-"panel": 0,
-"row": "$2\\to2$, pretraining seed 2",
-"arm": "seed42",
-"x": 0.20028799522609064
-},
-{
-"panel": 1,
-"row": "$2\\to2$, pretraining seed 2",
-"arm": "seed42",
-"x": 0.35220142568793467
-},
-{
-"panel": 2,
-"row": "$2\\to2$, pretraining seed 2",
-"arm": "seed42",
-"x": 0.35010726863181674
-},
-{
-"panel": 0,
-"row": "$2\\to2$, pretraining seed 2",
-"arm": "seed43",
-"x": 0.2482521130862797
-},
-{
-"panel": 1,
-"row": "$2\\to2$, pretraining seed 2",
-"arm": "seed43",
-"x": 0.33275359256698206
-},
-{
-"panel": 2,
-"row": "$2\\to2$, pretraining seed 2",
-"arm": "seed43",
-"x": 0.3729529469371411
-},
-{
-"panel": 0,
-"row": "$2\\to2$, pretraining seed 2",
-"arm": "seed44",
-"x": 0.2586818535778992
-},
-{
-"panel": 1,
-"row": "$2\\to2$, pretraining seed 2",
-"arm": "seed44",
-"x": 0.4754629364630913
-},
-{
-"panel": 2,
-"row": "$2\\to2$, pretraining seed 2",
-"arm": "seed44",
-"x": 0.3386871184508351
-},
-{
-"panel": 0,
-"row": "$2\\to2$, pretraining seed 2",
-"arm": "med",
-"x": 0.2482521130862797
-},
-{
-"panel": 1,
-"row": "$2\\to2$, pretraining seed 2",
-"arm": "med",
-"x": 0.35220142568793467
-},
-{
-"panel": 2,
-"row": "$2\\to2$, pretraining seed 2",
-"arm": "med",
-"x": 0.35010726863181674
-},
-{
-"panel": 0,
-"row": "$2\\to2$, pretraining seed 3",
-"arm": "seed42",
-"x": 0.32545937012209014
-},
-{
-"panel": 1,
-"row": "$2\\to2$, pretraining seed 3",
-"arm": "seed42",
-"x": 0.33198449787973056
-},
-{
-"panel": 2,
-"row": "$2\\to2$, pretraining seed 3",
-"arm": "seed42",
-"x": 0.3295681846338623
-},
-{
-"panel": 0,
-"row": "$2\\to2$, pretraining seed 3",
-"arm": "seed43",
-"x": 0.24080449816418467
-},
-{
-"panel": 1,
-"row": "$2\\to2$, pretraining seed 3",
-"arm": "seed43",
 "x": 0.3393293933010723
 },
 {
 "panel": 2,
-"row": "$2\\to2$, pretraining seed 3",
-"arm": "seed43",
-"x": 0.5250515684216861
-},
-{
-"panel": 0,
-"row": "$2\\to2$, pretraining seed 3",
-"arm": "seed44",
-"x": 0.2454887599441938
-},
-{
-"panel": 1,
-"row": "$2\\to2$, pretraining seed 3",
-"arm": "seed44",
-"x": 0.3070928527035066
-},
-{
-"panel": 2,
-"row": "$2\\to2$, pretraining seed 3",
-"arm": "seed44",
-"x": 0.3297542880538973
-},
-{
-"panel": 0,
-"row": "$2\\to2$, pretraining seed 3",
+"row": "pretrained on $2\\to2$",
 "arm": "med",
-"x": 0.2454887599441938
-},
-{
-"panel": 1,
-"row": "$2\\to2$, pretraining seed 3",
-"arm": "med",
-"x": 0.33198449787973056
-},
-{
-"panel": 2,
-"row": "$2\\to2$, pretraining seed 3",
-"arm": "med",
-"x": 0.3297542880538973
+"x": 0.3729529469371411
 },
 {
 "panel": 0,
-"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
-"arm": "seed42",
-"x": 0.21007191739587647
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, $y<0.05$",
+"arm": "one",
+"x": 0.21007191739587647,
+"dy": -0.0
 },
 {
 "panel": 1,
-"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
-"arm": "seed42",
-"x": 0.2513609370524353
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, $y<0.05$",
+"arm": "one",
+"x": 0.2513609370524353,
+"dy": -0.0
 },
 {
 "panel": 2,
-"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
-"arm": "seed42",
-"x": 0.24548011314789722
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, $y<0.05$",
+"arm": "one",
+"x": 0.24548011314789722,
+"dy": -0.0
 },
 {
 "panel": 0,
-"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
-"arm": "seed43",
-"x": 0.15299006292733563
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, $y<0.05$",
+"arm": "one",
+"x": 0.15299006292733563,
+"dy": 0.0
 },
 {
 "panel": 1,
-"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
-"arm": "seed43",
-"x": 0.17971738754494315
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, $y<0.05$",
+"arm": "one",
+"x": 0.17971738754494315,
+"dy": 0.0
 },
 {
 "panel": 2,
-"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
-"arm": "seed43",
-"x": 0.21413392001064221
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, $y<0.05$",
+"arm": "one",
+"x": 0.21413392001064221,
+"dy": 0.0
 },
 {
 "panel": 0,
-"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
-"arm": "seed44",
-"x": 0.24216078752733955
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, $y<0.05$",
+"arm": "one",
+"x": 0.24216078752733955,
+"dy": 0.0
 },
 {
 "panel": 1,
-"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
-"arm": "seed44",
-"x": 0.2464852770104374
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, $y<0.05$",
+"arm": "one",
+"x": 0.2464852770104374,
+"dy": 0.0
 },
 {
 "panel": 2,
-"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
-"arm": "seed44",
-"x": 0.2748998707490505
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, $y<0.05$",
+"arm": "one",
+"x": 0.2748998707490505,
+"dy": 0.0
 },
 {
 "panel": 0,
-"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, $y<0.05$",
 "arm": "med",
 "x": 0.21007191739587647
 },
 {
 "panel": 1,
-"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, $y<0.05$",
 "arm": "med",
 "x": 0.2464852770104374
 },
 {
 "panel": 2,
-"row": "$2\\to2$ + 10.5k events with\n$y<0.05$ (soft or collinear gluon)",
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, $y<0.05$",
 "arm": "med",
 "x": 0.24548011314789722
 },
 {
 "panel": 0,
-"row": "$2\\to2$ + 30k random",
-"arm": "seed42",
-"x": 0.1300781562020142
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, random",
+"arm": "one",
+"x": 0.22646737564389208,
+"dy": -0.0
 },
 {
 "panel": 1,
-"row": "$2\\to2$ + 30k random",
-"arm": "seed42",
-"x": 0.16340049149164224
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, random",
+"arm": "one",
+"x": 0.1974287096001754,
+"dy": -0.0
 },
 {
 "panel": 2,
-"row": "$2\\to2$ + 30k random",
-"arm": "seed42",
-"x": 0.1829696857625258
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, random",
+"arm": "one",
+"x": 0.19092378750813904,
+"dy": -0.0
 },
 {
 "panel": 0,
-"row": "$2\\to2$ + 30k random",
-"arm": "seed43",
-"x": 0.17556463456384702
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, random",
+"arm": "one",
+"x": 0.17142687809098858,
+"dy": 0.0
 },
 {
 "panel": 1,
-"row": "$2\\to2$ + 30k random",
-"arm": "seed43",
-"x": 0.17159831226139696
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, random",
+"arm": "one",
+"x": 0.2074426222553524,
+"dy": 0.0
 },
 {
 "panel": 2,
-"row": "$2\\to2$ + 30k random",
-"arm": "seed43",
-"x": 0.20798773675399979
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, random",
+"arm": "one",
+"x": 0.26637905010707874,
+"dy": 0.0
 },
 {
 "panel": 0,
-"row": "$2\\to2$ + 30k random",
-"arm": "seed44",
-"x": 0.18171418721019741
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, random",
+"arm": "one",
+"x": 0.19530401824285892,
+"dy": 0.0
 },
 {
 "panel": 1,
-"row": "$2\\to2$ + 30k random",
-"arm": "seed44",
-"x": 0.17296195959479657
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, random",
+"arm": "one",
+"x": 0.2374290523959249,
+"dy": 0.0
 },
 {
 "panel": 2,
-"row": "$2\\to2$ + 30k random",
-"arm": "seed44",
-"x": 0.2294411085876295
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, random",
+"arm": "one",
+"x": 0.30187016429709224,
+"dy": 0.0
 },
 {
 "panel": 0,
-"row": "$2\\to2$ + 30k random",
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, random",
 "arm": "med",
-"x": 0.17556463456384702
+"x": 0.19530401824285892
 },
 {
 "panel": 1,
-"row": "$2\\to2$ + 30k random",
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, random",
 "arm": "med",
-"x": 0.17159831226139696
+"x": 0.2074426222553524
 },
 {
 "panel": 2,
-"row": "$2\\to2$ + 30k random",
+"row": "$2\\to2$ + $e^+e^-\\to d\\bar dg$, random",
 "arm": "med",
-"x": 0.20798773675399979
+"x": 0.26637905010707874
 }
 ],
 "panels": [
@@ -448,39 +466,24 @@
 ],
 "xlabel": "$\\epsilon=\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$",
 "xscale": "linear",
-"row_in": 0.3,
+"row_in": 0.4,
 "row_pt": 10,
 "panel_loc": "upper left",
 "legend": "upper right",
-"band": 2.0,
+"band": 1.6,
 "arms": {
-"seed42": {
+"one": {
 "color": "blue",
 "marker": "o",
 "open": true,
-"label": "fine-tune seed 42",
-"dy": -0.2
-},
-"seed43": {
-"color": "blue",
-"marker": "^",
-"open": true,
-"label": "fine-tune seed 43",
-"dy": 0.0
-},
-"seed44": {
-"color": "blue",
-"marker": "s",
-"open": true,
-"label": "fine-tune seed 44",
-"dy": 0.2
+"label": "one run"
 },
 "med": {
 "color": "vermillion",
 "marker": "|",
 "label": "median",
 "zorder": 6,
-"ms": 11
+"ms": 14
 }
 }
 }
