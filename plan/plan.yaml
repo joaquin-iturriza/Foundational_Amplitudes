@@ -42452,6 +42452,15 @@ entries:
       02032a83e; draft 1ec22f3). Fig. 14 lower colourbar label: not clipped in the PDFs; at 300 dpi the two labels are identical
       (same FLAB string, same render); the missing superscript 2 was the 110-dpi page render, so pages now handed at 200 dpi;
       no change.'
+  - at: '2026-12-14T17:52:26+00:00'
+    text: '2026-12-14 D941 applied: draft ~/drafts/fm_amplitudes_2026-12-08 c9a6f30 (98 pp): Figs. 18 unseen, 20 left (target),
+      21 muon, 22 kshot now in the median (paper_*_med.pdf); text: unseen tau ''five times'' -> ''two times'' (1.27 vs 0.577,
+      paper_unseen_med.data.json); target: every 2->5 and 1-10 TeV process lower, 2->5 by an order of magnitude (median y/x
+      0.103; 1-10 TeV 0.194; as pretrained 0.96); muon text unchanged (AdamW above Muon on 93/93/85/67% of classes); K-shot
+      subsection retitled and rewritten (physical top, one loop, 2->5 furthest above floor, tens of events remove most of
+      the gap; others change < 0.03 by K=64; K=1 raises every axis). Fig. 14 caption pole claim for both measures (median
+      f=0 0.0102 vs f=1 0.0053 on the pole). paper_target_med full width with the inputs panel (standardized MSE) on the right
+      (FA 65efc499b). Step 5 settled by D938/D941, dropped. Fresh reviewer a1fb846ad671582c8 running.'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
