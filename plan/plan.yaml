@@ -65063,10 +65063,14 @@ entries:
     - text: 'Model: muP LLoCa (model._target_ wrappers.AmplitudeLLoCaWrapper, net models.lloca.LLOCAMuPTransformer), fine-tuned
         from the ladder parent''s best checkpoint (fine_tune.pretrained_path runs/tp3_ladder_r3/trial_0185 for r3), output
         head kept (reset_output_head false), target stats the probe''s own'
-      src: /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/trm7/cfg_r3_d6.yaml:186-238
-      cited: '_target_: models.lloca.LLOCAMuPTransformer num_scalars: null hidden_channels_mlp: 128 num_layers_mlp: 2 in_channels:
-        null attn_reps: 8x0n+2x1n out_channels: 1 num_blocks: 8 num_heads: 8 freeze_framesnet: false checkpoint_blocks: false
-        loss: ${training.loss} sigma_after_pool: true detach_sigma_backbone: false run_name: trial_0050 base_dir: /lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes
+      src: /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/trm7/cfg_r3_d6.yaml:160-238
+      cited: 'model: _target_: wrappers.AmplitudeLLoCaWrapper token_size: 0 d_particle_hidden: 16 particle_encoder_hidden:
+        0 use_diagrams: false use_pair_bias: false pair_bias_hidden: 16 pair_bias_clamp: 4.0 pair_bias_max_props: 48 pair_bias_logit_cap:
+        8.0 diagram_scanned_mass: false use_diagram_virtuality: false virt_standardize: true virt_clamp: 4.0 virt_log_scale:
+        0.1 virt_mode: edge d_diag: 32 diagrams_dir: data/diagrams diagram_encoder: d_model: 64 n_heads: 4 n_layers: 3 k_pe:
+        8 max_diagrams: 512 net: _target_: models.lloca.LLOCAMuPTransformer num_scalars: null hidden_channels_mlp: 128 num_layers_mlp:
+        2 in_channels: null attn_reps: 8x0n+2x1n out_channels: 1 num_blocks: 8 num_heads: 8 freeze_framesnet: false checkpoint_blocks:
+        false loss: ${training.loss} sigma_after_pool: true detach_sigma_backbone: false run_name: trial_0050 base_dir: /lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes
         jobid: null seed: 42 debug: false warm_start_idx: 0 run_dir: /lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/tp3_r3fte_ee_bb_nlo_d6/trial_0050
         save: true use_mlflow: false save_source: true ema: true ga_settings: use_fully_connected_subgroup: true use_geometric_product:
         true mix_mvpseudoscalar_into_scalar: true zero_bivector: false evaluate: true evaluation: batchsize: 16384 train_subsample:
@@ -65075,10 +65079,8 @@ entries:
         fine_tune: pretrained_path: /lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/tp3_ladder_r3/trial_0185/models/model_run0_best.pt
         target_stats: own offshell_stats: parent parent_offshell_stats: null lr_scale: 1.0 layer_decay: 1.0 freeze_blocks:
         [] reset_output_head: false'
-      at: '2026-12-14T02:40:48+00:00'
+      at: '2026-12-14T02:42:43+00:00'
       by: aa84a203c9dfe0d22
-      checked_at: '2026-12-14T02:42:05+00:00'
-      wrong: wrapper _target_ at yaml line 161, outside the cited range
     - text: Loss MSE on the standardized log|M|^2 (amp_trafos log, standardization), L2 regularisation, sign head; 8000 steps
         (increment_steps), CosineAnnealingLR, batch 16384; D_train = data.train_subsample (1000 at d6), val/test read capped
         at eval_subsample 10000; EMA on
