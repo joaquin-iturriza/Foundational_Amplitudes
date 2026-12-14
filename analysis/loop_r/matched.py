@@ -85,6 +85,28 @@ STEPS["24"] = {"procs": _TWO + ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), "arms": ("v
                             "vbk": lambda p, k, s: "2" if p in _TWO else "3",
                             "vbsu": lambda p, k, s: "21" if p == "gg_ttbar_nlo" else "16" if p in _TWO else "16s"},
                "labels": {"vbk": r"target $V/(BK)$, 10-bit matmul"}}
+# step 9 (plan loop_r step 9, D828 on V/B - U per D946): one-loop u u~ -> d d~ g, V/B - U against V/B, from scratch
+# (lr_m9_*, the scratch searches' bests) and fine-tuned from the one-loop 2 -> 2 parent pretrained on the same target
+# (V/B: ltu_pre_vb_L22tf32off(_s43)/trial_0095, rerun dirs _rerunoff<p>_<s>; V/B - U: the same parent configs rerun with
+# V/B - U, trial_0095_rerunvbsu, fine-tunes _rerunvbsu<p>_<s>; m9_submit.sh), each at the V/B fine-tune search's best
+# (ftLvbpropsrch). A seed s + 1000 is fine-tune seed s from the parent of seed 43 (s: parent seed 42); scratch has none.
+_DDG = "uubar_ddbarg_qcdborn_nlo"
+
+
+def _ft9(kind):
+    def t(p, k, s):
+        sw = f"ltumk_shstd_ftLvbpropsrch{'16k' if k >= 7 else ''}_{_DDG}_d{k}"
+        return f"{sw}__{best_trial(sw)}_rerun{kind}{43 if s > 1000 else 42}_{s % 1000}"
+    return t
+
+
+STEPS["9"] = {"procs": (_DDG,), "arms": ("vb", "vbsu", "ftvb", "ftvbsu"), "seeds": (42, 43, 44, 1042, 1043, 1044),
+              "pairs": (("vbsu", "vb"), ("ftvbsu", "ftvb"), ("ftvbsu", "vbsu"), ("ftvb", "vb")),
+              "tags": {"vb": lambda p, k, s: None if s > 1000 else f"runs__lr_m9_vb_{p}_d{k}_s{s}",
+                       "vbsu": lambda p, k, s: None if s > 1000 else f"runs__lr_m9_vbsu_{p}_d{k}_s{s}",
+                       "ftvb": _ft9("off"), "ftvbsu": _ft9("vbsu")},
+              "labels": {"vb": r"scratch, $V/B$", "vbsu": r"scratch, $V/B-U$", "ftvb": r"pretrained, $V/B$",
+                         "ftvbsu": r"pretrained, $V/B-U$"}}
 OUT = os.path.join(HERE, "data", "matched_step%s.json")
 # step 3 Part C (designs of 2026-12-05 01:39 and 2026-12-06 02:24): each K arm's lr-search best trial (seed 42, d4-d6,
 # D839) against Part A's V/B best rerun at TF32 off (lr_m3t_vb, seed 42); Part B's TF32-on V/B seed-42 run (lr_m3_vb)
@@ -109,6 +131,8 @@ def best_trial(sweep):
 
 
 def tag(step, arm, proc, k, s):
+    if arm in STEPS[step].get("tags", {}):   # an arm launched outside matched_runs.py (None: not run at this seed)
+        return STEPS[step]["tags"][arm](proc, k, s)
     if step == "3c":
         if arm in ("vb", "vbon"):
             return f"runs__lr_m{'3t' if arm == 'vb' else '3'}_vb_{proc}_d{k}_s{s}"
@@ -142,9 +166,13 @@ def regions(proc, mom, pdg):
     elif proc == "gg_ttbar_nlo":
         m2 = dot(p[:, 2], p[:, 2])
         out["beta"] = np.sqrt(np.clip(1 - 4 * m2 / s, 0, None))
-    elif proc in ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"):
+    elif proc in ("uubar_Zg_nlo", "v4_epem_ccxg_nlo", _DDG):
         g = int(np.flatnonzero(np.asarray(pdg) == 21)[0])
         out["x_g"] = 2 * dot(p[:, g], p[:, 0] + p[:, 1]) / s
+    if proc == _DDG:   # the smallest final-pair or gluon-beam invariant over s_hat (loop_transfer_uudd par:uuddg-split)
+        inv = [np.abs(dot(p[:, i] + p[:, j], p[:, i] + p[:, j])) for i in range(2, 5) for j in range(i + 1, 5)] \
+            + [np.abs(2 * dot(p[:, a], p[:, 4])) for a in (0, 1)]
+        out["y_min"] = np.min(inv, axis=0) / s
     return out
 
 
@@ -163,7 +191,8 @@ def window_med(x, ad, w):
 
 def collect(step):
     st = STEPS[step]
-    args = [f"{tag(step, a, p, k, s)}@{p}" for p in st["procs"] for a in st["arms"] for k in KS for s in SEEDS]
+    args = [f"{t}@{p}" for p in st["procs"] for a in st["arms"] for k in KS for s in st.get("seeds", SEEDS)
+            if (t := tag(step, a, p, k, s))]
     env = dict(os.environ, LTR_SITE=os.environ.get("LTR_SITE", "jeanzay"))
     subprocess.run([sys.executable, T.__file__, "collect", *args], check=True, env=env)
 
@@ -220,8 +249,10 @@ def read(step):
         bins = {}
         for a in st["arms"]:
             for k in KS:
-                for s in SEEDS:
+                for s in st.get("seeds", SEEDS):
                     t = tag(step, a, proc, k, s)
+                    if t is None:
+                        continue
                     if f"{t}/vt" not in z.files:
                         res["missing"].append(t)
                         continue
@@ -322,7 +353,8 @@ RVAR = {"sqrt_shat": (r"$\sqrt{\hat s}$ [GeV]", False),
         "min_sij_over_s": (r"$\log_{10}(\min(|t|,|u|)/\hat s)$", True),
         "ln_s_over_t": (r"$\ln(\hat s/|t|)$", False),
         "beta": (r"$\log_{10}\beta$, $\beta=\sqrt{1-4m_t^2/\hat s}$", True),
-        "x_g": (r"$x_g=2p_g\cdot(p_1+p_2)/\hat s$", False)}
+        "x_g": (r"$x_g=2p_g\cdot(p_1+p_2)/\hat s$", False),
+        "y_min": (r"$\log_{10}y$, $y=\min(\min_{ij}s_{ij},\min_a 2p_a\cdot p_g)/\hat s$", True)}
 YLAB = r"$\mathrm{med}\,|\ln(|V|_{\rm pred}/|V|_{\rm true})|$"
 MSE = r"MSE$(\ln|V|)$"
 DLAB = r"training events $D_{\rm train}$"

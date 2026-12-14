@@ -6,7 +6,7 @@ Step 3 (soft-current arm) reads each lr_kfac search's best trial by val_loss_no_
 (sweeps_local/<sweep>/driver_state.json) and keeps the config's own loop-line masks; a search still running is skipped.
     python3 analysis/loop_r/matched_runs.py --step 2|3|5 --out analysis/loop_r/chunks [--only <sweep> ...]
 """
-import argparse, json, os
+import argparse, json, os, re
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -75,6 +75,10 @@ SUF = SU + ["data.target_loop_factor_single_logs=true"]
 # (u u~ -> Z Z not run: its only massless coloured pair is the beams, s_12 = s_hat, so U_sl = 0 and the target is step 16's)
 STEPS["22"] = (("uubar_ddbar_qcdborn_nlo",), {"vbsuf": SUF})
 STEPS["22s"] = (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), {"vbsuf": SUF})
+# step 9 (plan loop_r step 9, D828 on V/B - U per D946): the u u~ -> d d~ g transfer target from scratch, V/B - U and
+# its V/B control both rerun here (the searches' own seed-42 trials drew the pool's first rows, a rerun draws by its
+# seed), at the D820 scratch searches' bests (scrvbpropsrch, d4-d8); the fine-tune arms are m9_submit.sh's
+STEPS["9"] = (("uubar_ddbarg_qcdborn_nlo",), {"vb": [], "vbsu": SU})
 EXCL = set()   # (step, arm, process) not run
 
 
@@ -98,7 +102,7 @@ def kfac_bests(only, glob_="sweep_config_lr_kfac_scrvb*.yaml", tag="scrvb"):
             print("skip", sweep, len(obs), "observed")
             continue
         b = min(obs, key=lambda t: t["val_loss"])
-        out.append({"arm": "scrvb", "target": sweep.split("scrvb16k_" if "scrvb16k_" in sweep else tag + "_")[1].rsplit("_d", 1)[0],
+        out.append({"arm": "scrvb", "target": re.split(re.escape(tag) + "(?:16k)?_", sweep)[1].rsplit("_d", 1)[0],
                     "k": int(sweep.rsplit("_d", 1)[1]), "sweep": sweep,
                     "lr": b["hp"]["training.lr"], "batchsize": b["hp"]["training.batchsize"]})
     return out
@@ -181,7 +185,8 @@ BEST_SRC = {"3": lambda: kfac_bests(a.only), "3t": lambda: kfac_bests(a.only), "
             "20u": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbsu_uubar_*_d[456].yaml", "scrvbsu"),
             "23": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbsu_gg_*_d[456].yaml", "scrvbsu"),
             "20l": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbsl_*_d[456].yaml", "scrvbsl"),
-            "20s": lambda: kfac_bests(a.only, "sweep_config_lr_kfac_vbsl_scrvb_*_d[456].yaml")}
+            "20s": lambda: kfac_bests(a.only, "sweep_config_lr_kfac_vbsl_scrvb_*_d[456].yaml"),
+            "9": lambda: kfac_bests(a.only, "sweep_config_ltumk_shstd_scrvbpropsrch*_uubar_ddbarg_qcdborn_nlo_d*.yaml", "scrvbpropsrch")}
 for b in (BEST_SRC[a.step]() if a.step in BEST_SRC else json.load(open(BESTS))):
     if b["arm"] != "scrvb" or b["target"] not in procs or (a.step in KONLY and b["k"] not in KONLY[a.step]):
         continue

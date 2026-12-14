@@ -1,0 +1,1 @@
+sweep/sweep_config_ltumk_shstd_scrvbpropsrch16k_uubar_ddbarg_qcdborn_nlo_d7.yaml lr_m9_vb_uubar_ddbarg_qcdborn_nlo_d7_s43 16000 training.lr=0.003144260962230102 training.batchsize=24 seed=43
