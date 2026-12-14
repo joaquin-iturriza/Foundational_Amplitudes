@@ -247,15 +247,15 @@ def draw(o, name):
             base = f"{figs}/{name}_%s_{k}_{j}"
             pl = proc(r["pdg"], k)
             pdraw({"kind": "delta", "out": base % "delta", "records": r["delta"], "arms": st,
-                   "legend_title": pl, "legend": "upper left", "fit_top": True,
+                   "legend_title": pl, "legend_pt": "min", "legend": "upper left", "fit_top": True,
                    "ylim": bottom(r["delta"], keys=("counts",))})
             # log ratio axes with round ticks: a 2x deviation of a good arm reads beside a 1e5 one (cold read 2026-12-14)
             pdraw({"kind": "truepred", "out": base % "lm2", "records": r["lm2"], "arms": st, "log_ratio": True,
                    "xlabel": r"$\log_{10}|\mathcal{M}|^2$", "ratio_label": r"$N_{\rm pred}/N_{\rm true}$",
-                   "legend_title": pl, "fit_top": True, "ylim": bottom(r["lm2"])})
+                   "legend_title": pl, "legend_pt": "min", "fit_top": True, "ylim": bottom(r["lm2"])})
             pdraw({"kind": "truepred", "out": base % "shat", "records": r["shat"], "arms": st, "log_ratio": True,
                    "xlabel": r"$\sqrt{\hat s}$ [GeV]", "ylabel": r"$S=\sum_{\rm bin}|\mathcal{M}|^2$",
-                   "ratio_label": r"$S_{\rm pred}/S_{\rm true}$", "legend_title": pl, "fit_top": True,
+                   "ratio_label": r"$S_{\rm pred}/S_{\rm true}$", "legend_title": pl, "legend_pt": "min", "fit_top": True,
                    "ylim": bottom(r["shat"], counts=False)})
 
 
