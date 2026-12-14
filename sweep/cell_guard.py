@@ -27,17 +27,26 @@ def cell_key(cfg):
     return json.dumps(key, sort_keys=True)
 
 
-def same_cell(cfg):
-    """sweep_names of the other sweep configs in sweep/ with cfg's cell"""
-    k, name, out = cell_key(cfg), cfg.get("sweep_name"), []
-    for f in sorted(glob.glob(os.path.join(ROOT, "sweep", "sweep_config_*.yaml"))):
+_KEYS = {}   # path -> (mtime, (sweep_name, cell_key) or None): one parse per config per process (drive.py checks
+# 600 new sweeps against ~6500 configs: 36 s per sweep re-parsing them all, extrap_explain step 10, 2026-12-14)
+
+
+def _keyed(f):
+    m = os.path.getmtime(f)
+    if _KEYS.get(f, (None,))[0] != m:
         try:
             c = yaml.safe_load(open(f))
         except Exception:
-            continue
-        if isinstance(c, dict) and c.get("fixed_params") and c.get("sweep_name") != name and cell_key(c) == k:
-            out.append(c.get("sweep_name"))
-    return out
+            c = None
+        _KEYS[f] = (m, (c.get("sweep_name"), cell_key(c)) if isinstance(c, dict) and c.get("fixed_params") else None)
+    return _KEYS[f][1]
+
+
+def same_cell(cfg):
+    """sweep_names of the other sweep configs in sweep/ with cfg's cell"""
+    k, name = cell_key(cfg), cfg.get("sweep_name")
+    keyed = (_keyed(f) for f in sorted(glob.glob(os.path.join(ROOT, "sweep", "sweep_config_*.yaml"))))
+    return [n for n, ck in filter(None, keyed) if n != name and ck == k]
 
 
 def check_new(cfg, sweep_dir):
