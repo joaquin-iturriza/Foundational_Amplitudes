@@ -77934,9 +77934,9 @@ entries:
     - 32
   owner:
     agent: a63ba658d57abc721
-    state: working
+    state: closed
     since: '2026-12-14T09:52:09+00:00'
-    state_at: '2026-12-14T18:04:57.678000+00:00'
+    state_at: '2026-12-14T18:07:34+00:00'
     context: 250213
     context_at: '2026-12-14T18:01:26+00:00'
   designs:
