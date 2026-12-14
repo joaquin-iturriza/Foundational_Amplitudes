@@ -93156,7 +93156,12 @@ entries:
   decisions:
   - D631
   - D636
-  next: null
+  next:
+    2: 'Step 6 (GPU, D631, under the val_loss_no_reg pick CLAUDE.md fixes): step 2''s five arms (scratch S, fine-tune F, fine-tune
+      path from a fresh init at S''s HPs N@S, fine-tune at S''s HPs F@S, scratch at F''s HPs S@F) at the batch-searched step-3
+      searches'' val-MSE picks (b b~ -> Z Z: F trial 307, S trial 354; e+e- -> t t~ one loop: F trial 613, S trial 1920),
+      seeds 42-44, 30 runs through job_traj.sh with the trajectory reader (submit_step2.py --picks s3); then test median |ln|
+      per region per arm and the trajectory rules (a)-(f) at the loss point; design, review, submit at site pick''s width'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -94961,6 +94966,16 @@ entries:
       checked_at: '2026-12-13T17:40:09+00:00'
     checked_by: af71385debac9f8ab
     checked_at: '2026-12-13T17:40:09+00:00'
+  step_why:
+    2:
+      feeds: which of path, weights and the fine-tune's chosen HPs loses the edge in the batch-searched cells, and what along
+        the trajectory goes with the loss
+      if:
+      - 'F/F@S beyond the spread above 1: the fine-tune search''s chosen HPs lose the edge; the trajectory rules name the
+        mechanism at the loss point'
+      - 'N@S/S beyond the spread above 1: the fine-tune path loses it; its parts are designed next, one change each'
+      - 'F within S: no loss at fixed HPs across seeds; the loss in step 3 is the pick''s single-seed draw, reported with
+        the seed spread'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
