@@ -108647,6 +108647,12 @@ entries:
     units: null
     start: '2026-12-14T18:33:25+00:00'
     at: '2026-12-14T18:33:25+00:00'
+  - batch: fgft_floors
+    wall_h: 2.6
+    jobs: 32
+    units: null
+    start: '2026-12-14T20:16:10+00:00'
+    at: '2026-12-14T20:16:10+00:00'
   findings:
   - at: '2026-12-09T00:03:03+00:00'
     text: 'catalog_daniel recheck after 75ea3509b (tg_read.py fetch --procs all, CPU job ccj_b4cb8eed7b1c at 78a78fd84): data/tg_all.json
