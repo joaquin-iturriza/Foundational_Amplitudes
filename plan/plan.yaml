@@ -91297,6 +91297,77 @@ entries:
       log10(1.69/0.018) about 2 against a seed band of 0.054, dan_on_v4_seed_spread.json); check 0 (one CPU job, 0.3 h); check
       16 (Daniel''s 13 TeV test pools, 1e4 per pool, as the DTD read); checks 9-15 and 17-18 do not apply (no training); check
       19 (figure after the JSON it reads).'
+  - at: '2026-12-14T01:41:11+00:00'
+    question: 'Step 4 (D629 readout), revision after the design review''s FIX: why does our catalog_v4 model read part of
+      Daniel''s 13 TeV pools of processes both catalogues trained badly? Candidates: (a1) the labels: Daniel''s pools are
+      labelled at MadGraph''s minimal QED order, catalog_v4 at QED<=b, so |M|^2 differs where catalog_v4 adds EW diagrams;
+      (a2) the model inputs: the read builds the order features, the off-shellness propagator masks and the target''s coupling
+      monomial from Daniel''s process''s diagram sidecar (minimal QED: fewer Born monomials and propagators) where the model
+      trained with the catalog_v4 twin''s; (b) the cuts: events outside catalog_v4''s acceptance (Delta R < 0.4, sqrt(s_hat)
+      outside the twin''s window).'
+    prior: 'dtd_bias (data/dtd_bias.json from FA-ccin2p3-266e3fd2, caption computed by dtd_bias.py caption() @07e0dc63c):
+      model trained on our catalogue, Daniel''s pools |level| median 0.031 (90% quantile 1.84), shape 0.0241 (1.15); same
+      125 processes on our pools 0.00599 (0.0344), 0.0123 (0.0397). analysis/catalog_v4/pp_physics_check.py eval (data/pp_physics_check.json):
+      catalog_v4''s own standalones (QED<=b) on the 13 TeV minimal-QED pp pools give per-event ln(|M|^2_v4/label) of median
+      0.013 (90% quantile 0.084) on u d > d d W+, 0.010 (0.054) on u u > u u Z, -0.017 (0.033) on u u~ > d d~ Z, median 0.005
+      over all 253 classes where catalog_v4 adds EW diagrams, against our model''s m 1.90, 1.67, 1.69 on the dc_ twins: the
+      label change looks ~100x too small, so (a1) is expected to be small and (a2) is the main orders candidate (docs/results.tex
+      par:v4_vs_pp names the inputs). The DTD read log (FA-ccin2p3-87299879) shows every DTD probe''s physics check mismatch
+      alpha_s_rule (madevent_aqcdup vs 1loop_nf5_mu_sqrt_shat) and ''orders_from_diagrams: coupling powers read from the diagrams''
+      per probe. Daniel''s run card (recipes/catalog_daniel/src/run_card.dat) has no dr* lines (MadEvent then applies its
+      defaults, not read), so whether his pools hold events below Delta R 0.4 is measured from the events. The hand-off''s
+      ''37 with m>0.3'' was unsourced (finding 2026-12-14 correction). Searched docs/results.tex (minimal QED, order mismatch,
+      QED<=b: l.320, 1496, 4555, 4715, 4756), tools/ (relabel_pools.py, pp_physics_check.py, pp_physics_rescore.py), plan
+      dead ends, site decisions D117, D629, D646, D922.'
+    measure: 'CPU job (analysis/catalog_case/dtd_bias.py --cause @a390312b1) per DTD process (125, b-free): stamp = the Born
+      (QCD, QED) order sets of Daniel''s process''s diagram sidecar and of its catalog_v4 twin''s (mg5_pipeline_final.sidecar_born_orders,
+      the set the order features and masks are built from) differ or agree (the pool sidecars'' order-vector rule kept beside);
+      per event of the scored test rows (npz pool, pool_row; 1e4 per pool): inside catalog_v4''s acceptance = fiducial_pass_mask
+      with V4_CUTS hadronic and sqrt(s_hat) in the twin''s window, min Delta R over the pairs that cut applies to, f_dr =
+      share of events at min Delta R <= 0.4; (a1) the first 2000 rows rescored by the twin''s catalog_v4 standalone at each
+      row''s own alpha_s (pp_physics_check.py''s eval route), r = ln(|M|^2_v4/label), and Delta - r. Per process and read
+      (v4_qn, dan_qn): m = med|Delta|, level, shape on all, in-acceptance, out-of-acceptance events, Delta - r, per min Delta
+      R bin (edges 0,0.1,0.2,0.4,0.8,1.6,3.2,20), and on the twin''s own pool (DT read). GPU re-read (a2): the same DTD pools
+      read by the v4_qn and dan_qn sigma-stage models with each probe''s diagrams taken from its catalog_v4 twin (tools/zero_shot_parent.py
+      --diagrams-of analysis/catalog_case/data/dtd_diagrams_of.json @1001a9e36: order features, off-shellness masks and target
+      monomial from the twin''s sidecar, pools and labels unchanged), into a tagged read folder (CATCASE_TAG=twindiag). Key
+      quantities, for the model trained on our catalogue: r_X = log10(m_X / m_twin) with X = all, in (acceptance), minus_label
+      (Delta - r), twindiag (the re-read), per stamp group; medians over processes with process-bootstrap 95% intervals widened
+      by the seed band 0.054 and compared by non-overlap (the step-8 readout''s passed rule, D629). Figure: m against min
+      Delta R per stamp group, one panel per pretraining.'
+    check: 'The measure moves on existing data: dtd_bias.json gives level 90% quantile 1.84 on Daniel''s pools vs 0.034 on
+      ours (same processes, same model); the processes read worst (u d > d d W+ etc.) are catalog_v4 EW-diagram classes per
+      pp_physics_check classify, so the stamp is expected to separate r_all; pp_physics_check already shows the label part
+      of (a1) at ~0.01 on those classes (proxy: pp13 pools share the minimal-QED generate strings, another param card), so
+      the rescore on the dc_ rows themselves is the direct number. dan_qn (m ~0.01 on Daniel''s pools) controls for in/out-of-acceptance
+      events being harder in themselves, and its twindiag re-read is the converse check (Daniel''s model fed catalog_v4''s
+      diagrams on its own pools should worsen on the stamp-differ group if inputs matter).'
+    fixed: The four large-width pretrainings as trained (no retraining), sigma-stage models; the existing DT/DTD reads of
+      v4_qn (FA-ccin2p3-87299879) and dan_qn (FA-ccin2p3-cf8c76fd), test split, 1e4 events per pool; the re-reads use the
+      same read job and settings as those (catcase_read eval, V3_AXES=DTD, NOB=1, ZS_TEST=1, ZS_EVN=10000, --allow-physics-mismatch
+      for DTD, REREAD of FA-ccin2p3-a74f53c1 and FA-ccin2p3-ad538b04), only the diagram sidecar per probe changed; the 125-process
+      DT/DTD sets; catalog_v4's cuts as V4_CUTS defines them.
+    control: Matched-stamp processes (Born sets agree) against stamp-differ ones on the same pools, model and sampling; in-acceptance
+      events against the twin pool isolate the cut difference; Delta - r removes the label difference per event; the twindiag
+      re-read changes only the diagram-built inputs, so on the matched group it must leave m unchanged (identical Born sets;
+      a check of the re-read path); Daniel's model on the same events (in vs out, and its own twindiag re-read).
+    seeds: 42, one pretraining per cell (D922); seed band 0.054 in log10 m (analysis/catalog_case/data/dan_on_v4_seed_spread.json)
+      widens each interval.
+    outcome: 'Each candidate is decided on the stamp-differ group of the model trained on our catalogue, with the matched
+      group''s r_all as the reference and the rule ''intervals widened by 0.054 do not overlap'' (D629''s passed rule). (b)
+      cuts: f_dr ~ 0 (median share below Delta R 0.4 under 1%) rules them out by construction; else they cause the error when
+      r_in falls below r_all (non-overlap) into the matched interval. (a1) labels: cause it when r_minus_label falls below
+      r_all (non-overlap); expected not (pp_physics_check ~0.01). (a2) inputs: cause it when the twindiag re-read''s r falls
+      below r_all (non-overlap), and the matched group is unchanged by the re-read (within its interval). Several may hold;
+      the one reaching the matched interval explains the error, a partial drop is reported as a share of r_all. None: the
+      error is not the orders or the cuts, reported with what remains (the alpha_s rule, madevent_aqcdup against ours, is
+      the next candidate). D629 stays NO either way; this tells whether the step-5 DTD floor reads conventions of labels,
+      of inputs or of cuts. Runs: one CPU job on CC (site run --job, wall target 0.5 h: dtd_bias.py''s read of the same npz
+      ran in minutes, plus 125 x 2000 standalone evaluations, pp_physics_check eval read 200 rows per class), --timeout 3600;
+      two GPU re-reads (scripts/job_catalog_v3_short.sh catcase_read eval), wall target 0.25 h each (the DT/DTD reads, 250
+      probes, took that; 125 here), --time 01:00:00, ~0.5 GPU-h, disk ~0.2 GB; placed by site pick FA --jobs 2. Figure at
+      home from data/dtd_cause.json.'
+    sources: D629, D646, D922; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json (0.054)
   step_waits:
     '4': ab5ac1bdc257a23bb
   handoff:
