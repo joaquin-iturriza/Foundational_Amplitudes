@@ -42430,6 +42430,10 @@ entries:
       steer text: MSE lower in every y_min decade from 1e-5 up (was ''from 1e-6'', where gamma=3 is higher, 0.0073 vs 0.0053),
       median per decade at most 22% apart, peak median down 1.6x at gamma=3 against 2.5 in MSE (steering_eval_summary.json).
       Builds 98 pp; pages 22, 24.'
+  - at: '2026-12-14T17:08:40+00:00'
+    text: '2026-12-14 D938 follow-up: MSE rows of Figs. 14/16 redrawn with the median rows'' names, formulas and ticks (FA
+      cac65f621, repo-reviewer aca4ac06335a3d133: may commit; data unchanged, genmix printed table and data.json values as
+      before; the ''< -6'' decade empty in both measures). Draft eaeb66f, 98 pp, Fig. 14 p. 22, Fig. 16 p. 24.'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
