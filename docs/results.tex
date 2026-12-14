@@ -267,7 +267,7 @@ Two pretrainings identical but for the target ($\mu$P L-GATr slim, catalog\_v4's
 \code{fg\_preproc}, one seed each) were read on the design's held-out sets, zero-shot, and on their own validation events
 (\code{analysis/fg\_preproc/pair\_read.py}). $m=\mathrm{med}\,|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ per
 process; $d_g$ is how far a probe's median $T_g$ lies outside the range of the median $T_g$ of the trained processes with
-its final-state particle counts. $T_g$ is the better target almost everywhere: the median $\log_{10}(m_g/m_R)$ is
+its final-state particle counts. $T_g$ is the better target on the medians of these groups: the median $\log_{10}(m_g/m_R)$ is
 $-0.079$ over the $261$ held-out probes inside that range, $-0.037$ over the $91$ outside it and $-0.061$ over the $1153$
 trained processes; $d\bar d\to ZZZ$ itself drops from $m_R=0.624$ to $m_g=0.215$. Its rank correlation with $d_g$ over the
 probes outside, $0.17$, stays within the $0.20$ that pairs of seeds of one setup give on the same probes, so the
@@ -387,6 +387,130 @@ lines the seed spread of a single probe; the probes inside the range are drawn s
 their position carries no value.}
 \label{fig:fg_pair}
 \end{figure}
+
+\paragraph{Where $T_g$ loses, and why (2026-12-14).} To find where $T_g$ fails or gains nothing against $T_R$ in this
+pair, each probe's error is split into its level offset $|\mathrm{med}\,\Delta|$ and its spread
+$\mathrm{med}\,|\Delta-\mathrm{med}\,\Delta|$, $\Delta=\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})$, and
+$\ln F_R-\ln F_g$ into a coupling part $\ln F_P-\ln F_g$ and a propagator part $\ln F_R-\ln F_P$, where $F_P$ carries
+$F_R$'s coupling powers with $F_g$'s propagators (\code{analysis/fg\_preproc/fails.py}). The held-out probes fall in
+four groups: $208$ without and $116$ with an external gluon, which together are the $352$ probes above with a trained
+process of their particle counts less their $28$ at one loop; the $29$ tree probes without such a neighbour, the $31$
+above less their $2$ at one loop; and the $30$ one-loop probes, apart from loop-induced $gg\to ZH$. A probe differs
+between the two runs beyond the single-probe seed spread when $|\log_{10}(m_g/m_R)|>0.21$. Without a gluon $T_g$ wins:
+the median $\log_{10}(m_g/m_R)$ is $-0.116$ over the $208$ held-out probes, $69$ of them better and $5$ worse, and
+$T_g$ has the smaller level offset on $150$ of them, the median $\log_{10}$ of the two offsets' ratio $-0.378$.
+Where a gluon is external, $F_g$ is $R$, $F_R$'s antenna for the gluons, times a mean over the lines outside $R$,
+and on the $388$ trained gluon processes its propagator part has median $-0.011$: at the median, $F_g$ is close
+to $F_R$ times a per-process constant. The spread of the target over a process's events,
+$\sigma=(q_{84}-q_{16})/2$, is then mostly unchanged, median $\log_{10}(\sigma_g/\sigma_R)=0.000$ on the $388$
+trained and the $116$ held-out gluon processes, $135$ and $45$ of them narrower by $10\%$, against $-0.112$ and
+$-0.137$ without a gluon, $536$ of $749$ and $157$ of $208$ narrower. $T_g$ gains nothing there: the median
+$\log_{10}(m_g/m_R)$ is $0.000$ on the trained gluon processes and $0.041$ on the held-out ones. Where $T_g$ loses,
+it loses the level and not the shape: among the probes worse beyond the seed spread, the offset exceeds the spread on
+$16$ of $18$ without a trained neighbour, $9$ of $9$ at one loop, $2$ of $2$ for $gg\to ZH$ and $27$ of $33$ with
+external gluons. These are levels that particle content does not predict. A linear fit, on their species counts, of the median $T$ of the
+$1137$ trained processes other than the loop-induced (one-loop ones included) misses the
+probes without a trained neighbour by $2.72$ at the median for $T_g$, against $1.68$ for $T_R$, and the offset of the
+$T_g$ run follows that miss (Spearman $-0.638$). On the worst of them, $us\to\gamma cdgH$, $u\bar u\to\gamma d\bar dgZ$
+and $u\bar d\to\bar dguZZ$, $T_R$ lies on the fit, missed by $0.53$, $-0.07$ and $0.28$, while $T_g$ lies $7.79$,
+$8.48$ and $9.04$ above it, and the $T_g$ run's levels are low by $6.14$, $5.33$ and $5.74$. There $T_g-T_R$ is
+$4.49$, $3.36$ and $2.78$ at the median, nearly all of it $F_g$'s coupling part, $4.93$, $3.35$ and $3.91$, beside a
+propagator part of $0$, $0$ and $-1.12$. Two losses remain unexplained. The coupling part of held-out $gg\to ZH$ at
+one loop, $10.19$ and $9.73$ on its two pools, carries the loop factor and lies between the $10\%$ and $90\%$
+quantiles of the trained loop-induced processes, $8.06$ and $12.30$, yet the $T_g$ run places its level $6.85$ and
+$12.06$ too low. The held-out one-loop probes lose in level offset, $3.34$ under $T_g$ against $2.65$ under $T_R$,
+although neither target's level is harder to predict from content there ($1.63$ against $1.60$) and the $T_g$
+offsets do not follow that miss (Spearman $-0.092$; Fig.~\ref{fig:fg_fails}).
+% src: python3 analysis/fg_preproc/fails.py claims @39c51c4bb
+% claim: summary.nog.n=208
+% claim: summary.glu.n=116
+% claim: summary.none.n=29
+% claim: summary.loop1.n=30
+% claim: summary.nog.med_log10_ratio=-0.116
+% claim: summary.nog.better=69
+% claim: summary.nog.worse=5
+% claim: pairs.p0.g_smaller=150
+% claim: pairs.p0.n=208
+% claim: pairs.p0.med_log10_g_over_R=-0.378
+% claim: summary.tr_glu.n=388
+% claim: parts.tr_glu.p.median=-0.011
+% claim: spread.tr_glu.med_log10_sd_g_over_sd_R=0.000
+% claim: spread.glu.med_log10_sd_g_over_sd_R=0.000
+% claim: spread.glu.n=116
+% claim: spread.tr_glu.n_g_narrower_by_10pct=135
+% claim: spread.glu.n_g_narrower_by_10pct=45
+% claim: spread.tr_nog.med_log10_sd_g_over_sd_R=-0.112
+% claim: spread.nog.med_log10_sd_g_over_sd_R=-0.137
+% claim: spread.tr_nog.n=749
+% claim: spread.tr_nog.n_g_narrower_by_10pct=536
+% claim: spread.nog.n_g_narrower_by_10pct=157
+% claim: summary.tr_glu.med_log10_ratio=0.000
+% claim: summary.glu.med_log10_ratio=0.041
+% claim: summary.none.worse_offset_dominated=16
+% claim: summary.none.worse=18
+% claim: summary.loop1.worse_offset_dominated=9
+% claim: summary.loop1.worse=9
+% claim: summary.zh.worse_offset_dominated=2
+% claim: summary.zh.worse=2
+% claim: summary.glu.worse_offset_dominated=27
+% claim: summary.glu.worse=33
+% claim: content.T_g.none.n_fit=1137
+% claim: content.T_g.none.med_abs_x=2.72
+% claim: content.T_R.none.med_abs_x=1.68
+% claim: content.T_g.none.rho_x_offset=-0.638
+% claim: probe.v4_us_acdgh.miss_R=0.53
+% claim: probe.v4_uux_addxgz.miss_R=-0.07
+% claim: probe.v4_udx_dxguzz.miss_R=0.28
+% claim: probe.v4_us_acdgh.miss_g=7.79
+% claim: probe.v4_uux_addxgz.miss_g=8.48
+% claim: probe.v4_udx_dxguzz.miss_g=9.04
+% claim: probe.v4_us_acdgh.low_g=6.14
+% claim: probe.v4_uux_addxgz.low_g=5.33
+% claim: probe.v4_udx_dxguzz.low_g=5.74
+% claim: probe.v4_us_acdgh.dT=4.49
+% claim: probe.v4_uux_addxgz.dT=3.36
+% claim: probe.v4_udx_dxguzz.dT=2.78
+% claim: probe.v4_us_acdgh.coup=4.93
+% claim: probe.v4_uux_addxgz.coup=3.35
+% claim: probe.v4_udx_dxguzz.coup=3.91
+% claim: probe.v4_us_acdgh.prop=0.0
+% claim: probe.v4_uux_addxgz.prop=0.0
+% claim: probe.v4_udx_dxguzz.prop=-1.12
+% claim: probe.v4_gg_zh_loop.coup=10.19
+% claim: probe.hd_gg_zh_loop.coup=9.73
+% claim: parts.tr_loop.c.q10=8.06
+% claim: parts.tr_loop.c.q90=12.30
+% claim: probe.v4_gg_zh_loop.low_g=6.85
+% claim: probe.hd_gg_zh_loop.low_g=12.06
+% claim: offsets.loop1.bias.g.median=3.34
+% claim: offsets.loop1.bias.R.median=2.65
+% claim: content.T_g.loop1.med_abs_x=1.63
+% claim: content.T_R.loop1.med_abs_x=1.60
+% claim: content.T_g.loop1.rho_x_offset=-0.092
+% allow: 352 because the held-out probes with a trained neighbour of the paragraph above (261 + 91)
+% allow: 31 because the probes without a trained neighbour of the paragraph above
+% allow: 28 because 352 less the 208 and 116 here
+% allow: 2 because 31 less the 29 here
+% allow: 0.21 because the single-probe seed spread drawn in fig:fg_pair (pair_read.py probe_th)
+% allow: 10 because a quantile level, the 10% quantile, and the 10% narrowing threshold
+% allow: 90 because a quantile level, the 90% quantile
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fails_offset_pairs.pdf}
+\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fails_spread.pdf}
+\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fails_content.pdf}
+\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fails_parts.pdf}
+\caption{Where $T_g$ loses against $T_R$ in the catalog\_v4 pair. Top left: per held-out probe, the level offset
+$|\mathrm{med}\,\Delta|$ of the $T_g$ run against the $T_R$ run's, one panel per held-out group, loop-induced $gg\to ZH$
+marked among the one-loop probes; below $y=x$ favours $T_g$. Top right: per
+process, $(q_{84}-q_{16})/2$ of each target over its events, by group, trained and held out. Bottom left: per held-out probe, one panel per target, the signed level offset
+$\mathrm{med}\,\Delta$ against the miss of a linear fit of the trained processes' median $T$ on particle content.
+Bottom right: per process, by group, the medians over its events of the coupling and propagator parts of
+$\ln F_R-\ln F_g$.}
+\label{fig:fg_fails}
+\end{figure}
+% allow: 2 because half the 16-84% range
 
 \section{The process catalog}\label{sec:catalog}
 The joint pretraining sets so far were hand-picked: the $8$- and $25$-process sets, and the
