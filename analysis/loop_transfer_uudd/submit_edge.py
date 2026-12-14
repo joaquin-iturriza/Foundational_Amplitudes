@@ -70,6 +70,7 @@ def main():
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--only", default=None, help="regex on 'd<k> <arm> <seed>'")
     ap.add_argument("--no-sync", action="store_true")
+    ap.add_argument("--adopt", action="store_true", help="record runs already submitted (the registry's notes) without submitting")
     a = ap.parse_args()
     # the parent ltu_pre_vb_L22 and the u u~ -> d d~ g smix pools are on both (site run ls, 2026-12-14); the picks'
     # trial dirs (trajectory.py --source, a config diff) ran on Jean Zay
@@ -95,16 +96,25 @@ def main():
         for key, v in hp.items():
             cmd += ["--hp", f"{key}={v}"]
         print(tag, rd, json.dumps(hp))
+        if a.adopt:   # a run the registry has under this job's note, never recorded here
+            import sqlite3
+            row = sqlite3.connect(os.path.expanduser("~/.local/share/ccorch/runs.db")).execute(
+                "select id, site from runs where note = ? order by submitted desc", (f"loop_transfer_uudd step 35 {tag}",)).fetchone()
+            if row and rd not in taken:
+                old = json.load(open(OUT)) if os.path.exists(OUT) else []
+                json.dump(old + [dict(j, run_dir=rd, site=row[1], rid=row[0], err=None)], open(OUT, "w"), indent=1)
+                print("   adopted", row[0])
+            continue
         if a.dry:
             print("  " + " ".join(cmd))
             continue
         r = subprocess.run(cmd, capture_output=True, text=True)
         m = re.search(r"\brun\s+(FA-\S+)", r.stdout + r.stderr)
         done.append(dict(j, run_dir=rd, site=a.site, rid=m.group(1) if m else None, err=None if m else (r.stdout + r.stderr)[-400:]))
-        print("  ", done[-1]["rid"] or done[-1]["err"])
-    if done:
+        print("  ", done[-1]["rid"] or done[-1]["err"], flush=True)
+        # written after every submission: a submitter killed mid-batch (2026-12-14: 19 of 36 out, none recorded) keeps its record
         old = json.load(open(OUT)) if os.path.exists(OUT) else []
-        json.dump(old + done, open(OUT, "w"), indent=1)
+        json.dump(old + done[-1:], open(OUT, "w"), indent=1)
 
 
 if __name__ == "__main__":
