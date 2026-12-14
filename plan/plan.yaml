@@ -104092,9 +104092,12 @@ entries:
   - D910
   - D912
   - D919
-  next: 'Design a test of the level reading on Suprio''s setup: port his data.target_physics_fg switch (supriodubey/FM_Amp_branch_c
-    21fba5a0e experiment.py) into trunk, then held-out d dbar/u ubar -> ZZZ with slim, F_R against F_g, at seeds beyond his
-    seed 42, scoring the per-process median offset of ln(|M|^2_pred/|M|^2_true) beside its spread'
+  next:
+    1: 'Design a test of the level reading on Suprio''s setup: port his data.target_physics_fg switch (supriodubey/FM_Amp_branch_c
+      21fba5a0e experiment.py) into trunk, then held-out d dbar/u ubar -> ZZZ with slim, F_R against F_g, at seeds beyond
+      his seed 42, scoring the per-process median offset of ln(|M|^2_pred/|M|^2_true) beside its spread'
+    2: Look into the processes where F_g fails or gives no significant gain against F_R in the catalog_v4 pair, and explain
+      why (Joaquin 2026-12-14)
   done_when: null
   notes_ref: null
   match: FA-*-fgpre*
@@ -104338,6 +104341,12 @@ entries:
       - 'median offset carries ZZZ''s error and repeats across seeds: the level reading holds; next, an F_g whose level carries
         the interference (coherent sum) or a level input'
       - 'offset small or not repeating: noise or shape; read T_g''s kinematic structure on ZZZ'
+    2:
+      feeds: 'Joaquin 2026-12-14: ''Can you look into the processes where F_g fails or get no significant gain and explain
+        why?'''
+      if:
+      - 'cause found: write-up with figures to Joaquin'
+      - 'no single cause: per-group causes with figures'
   step_waits:
     '1': the step-2 pair's held-out read (whether the level test is still needed); held by D912 "1. Not yet" until then
   step_waits_at:
