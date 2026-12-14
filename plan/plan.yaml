@@ -77297,6 +77297,10 @@ entries:
       soft/collinear and random events of the same count identically; elsewhere no arm separates from scratch beyond the run
       spread (at 1e4 the scratch median is pulled up by two bad scratch runs); so the soft/collinear universality explanation
       for D844 is ruled out; with the two 4-arm figures (told Joaquin 2026-12-14)'
+    34: 'Step 35 (D844 ''We need to understand why nothing is transfering here in this example''): ft_edge''s decomposition
+      of the fine-tune path on one-loop u u~ -> d d~ g, parent ltu_pre_vb_L22, D_train 10^2 and 10^3, six arms (S, F, SP,
+      N@S, F@S, S@F) x seeds 42-44, each with the per-checkpoint trajectory read (analysis/loop_transfer_uudd/submit_edge.py
+      @718f5dcd3); read which part of the path or the parent''s weights decides that nothing transfers'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -87388,6 +87392,14 @@ entries:
       if:
       - 'written and claims check passes: notes-editor review'
       - 'claims fail: fix the numbers from uuddg_regions3.json and the seed curve data'
+    34:
+      feeds: why nothing transfers from the one-loop pretraining to one-loop u u~ -> d d~ g at any D_train (D844)
+      if:
+      - 'F@S within N@S (the parent''s weights add nothing on the same path): read the trajectory (step-0 ridge refit on the
+        frozen parent trunk, CKA, distance from the parent) for whether the parent''s representation lacks the target or loses
+        it'
+      - 'F@S below N@S beyond the band while F is level with S: the path''s cost (SP/S, N@S/SP) cancels a real weight gain;
+        next, the path part that costs it'
   ask: 'Scope: an lr+batch search for the MSE arm, beyond your ''try once''. Training on MSE fully, then the sigma refit,
     helps u u~ -> d d~ g only at small data: test median |ln(|V_pred|/|V_true|)| improves 1.3-1.6x at D_train 10^2 and 10^2.5
     (both arms) but is 1.7-4.2x worse at 10^3.5 and 10^4, where the MSE runs also reach a higher validation (mu-y)^2 than
