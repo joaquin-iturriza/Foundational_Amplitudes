@@ -65060,6 +65060,7 @@ entries:
         runs/tp3_uu64fte_ee_bb_nlo_d4/trial_0103 runs/tp3_r6fte_ee_bb_nlo_d2/trial_0120
       at: '2026-12-14T02:42:34+00:00'
       by: aa84a203c9dfe0d22
+      checked_at: '2026-12-14T02:44:34+00:00'
     - text: 'Model: muP LLoCa (model._target_ wrappers.AmplitudeLLoCaWrapper, net models.lloca.LLOCAMuPTransformer), fine-tuned
         from the ladder parent''s best checkpoint (fine_tune.pretrained_path runs/tp3_ladder_r3/trial_0185 for r3), output
         head kept (reset_output_head false), target stats the probe''s own'
@@ -65081,6 +65082,7 @@ entries:
         [] reset_output_head: false'
       at: '2026-12-14T02:42:43+00:00'
       by: aa84a203c9dfe0d22
+      checked_at: '2026-12-14T02:44:34+00:00'
     - text: Loss MSE on the standardized log|M|^2 (amp_trafos log, standardization), L2 regularisation, sign head; 8000 steps
         (increment_steps), CosineAnnealingLR, batch 16384; D_train = data.train_subsample (1000 at d6), val/test read capped
         at eval_subsample 10000; EMA on
@@ -65120,6 +65122,7 @@ entries:
         save: true use_mlflow: false save_source: true ema: true'
       at: '2026-12-14T02:42:49+00:00'
       by: aa84a203c9dfe0d22
+      checked_at: '2026-12-14T02:44:34+00:00'
     - text: 'Checkpoint: models/model_run0_best.pt, the validation minimum; eval loads it as the run validated it (EMA weights
         when the checkpoint carries them, else the stored weights; ema_applied in eval_delta.json)'
       src: tools/rebuild_run.py:95-114
@@ -65134,7 +65137,7 @@ entries:
         return True'
       at: '2026-12-14T02:40:48+00:00'
       by: aa84a203c9dfe0d22
-      checked_at: '2026-12-14T02:42:05+00:00'
+      checked_at: '2026-12-14T02:44:34+00:00'
     - text: 'Eval: tools/eval_delta.py rebuilds each run from its config.yaml with EMA, training and fine-tune parent loading
         off, data stats asserted against data_stats.json, and reshift_mass_scheme on (the D111 shift added back for runs trained
         before the 2026-11-29 correction), writes preds_test.npz; the tf32 flag is a no-op on V100'
@@ -65156,6 +65159,7 @@ entries:
         = tf32   # TF32 matmuls (H100/A100; a no-op on V100)'
       at: '2026-12-14T02:42:57+00:00'
       by: aa84a203c9dfe0d22
+      checked_at: '2026-12-14T02:44:34+00:00'
     - text: 'Measure: m = median over test events of |ln(|M|^2_pred/|M|^2_true)| (relm_delta.med); an evaluation stands for
         its cell only if its rebuilt MSE (META) is within TOL = 1.2x of the recorded MSE of log|M|^2, else listed apart'
       src: analysis/transfer/relm_delta.py:9-99
@@ -65188,6 +65192,7 @@ entries:
         the seed band")) return None d = cell_delta((rec, sweep, hp), f"{sweep} hp{hp}") return None if d is None else float(np.median(abs_ln(d)))'
       at: '2026-12-14T02:43:06+00:00'
       by: aa84a203c9dfe0d22
+      checked_at: '2026-12-14T02:44:34+00:00'
     - text: 'Collect: Delta = raw_pred/raw_truth - 1 per test event from preds_test.npz; META, the rebuilt validation MSE
         of log|M|^2, = val_loss_rebuilt x prepd_std[0]^2'
       src: analysis/transfer/collect_delta.py:33-40
@@ -65198,6 +65203,7 @@ entries:
         "data_stats.json"))) meta[os.path.basename(d)] = ev["val_loss_rebuilt"] * float(st["prepd_std"][0]) ** 2'
       at: '2026-12-14T02:43:14+00:00'
       by: aa84a203c9dfe0d22
+      checked_at: '2026-12-14T02:44:34+00:00'
     - text: 'The step-4 evals'' GPU: each of the 13 EVAL_DELTA records in FA-jeanzay-81301929''s log tail reads Tesla V100-SXM2-32GB
         (the other 36 not read)'
       src: /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/trm7/log_81301929.txt:3
@@ -65207,8 +65213,9 @@ entries:
         false, "gpu": "Tesla V100-SXM2-32GB", "tf32": true, "files": ["preds_test.npz", "preds_train.npz", "preds_val.npz"]}'
       at: '2026-12-14T02:44:25+00:00'
       by: aa84a203c9dfe0d22
+      checked_at: '2026-12-14T02:44:34+00:00'
     checked_by: a990c144dfdb10324
-    checked_at: '2026-12-14T02:42:05+00:00'
+    checked_at: '2026-12-14T02:44:34+00:00'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
