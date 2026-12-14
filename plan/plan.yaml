@@ -91212,6 +91212,55 @@ entries:
       Band 0.054 (dan_on_v4_seed_spread.json). ~1 GPU-h, 4 eval jobs. Note to the owner: the reads need only the job-script
       edit, so they must not wait on the interp_read.py edit. Searched results.tex for convention floor / DANID / dan_identical
       / seen by both / identical to a (nothing), plan dead ends, and site decisions D629/D922/D924.'
+  - at: '2026-12-14T01:26:12+00:00'
+    question: 'Step 4 (D629 readout, why our catalog_v4 model reads part of Daniel''s 13 TeV pools of processes both catalogues
+      trained badly): is its error there caused (a) by the coupling orders (Daniel''s pools are labelled at MadGraph''s minimal
+      QED order, catalog_v4 trains QED<=b on every tree, so the |M|^2 function differs where the two order vectors'' EW maximum
+      differ) or (b) by Daniel''s run-card cuts (pT>10, |eta|<5, no Delta R cut: events with min Delta R < 0.4 lie outside
+      catalog_v4''s acceptance), or both?'
+    prior: 'dtd_bias (data/dtd_bias.json @ca4ae12df from FA-ccin2p3-266e3fd2; caption computed by dtd_bias.py caption() @07e0dc63c):
+      model trained on our catalogue, Daniel''s pools level median 0.031 (90% quantile 1.84), shape 0.0241 (1.15); the same
+      125 processes on our pools level 0.00599 (0.0344), shape 0.0123 (0.0397). Step-5 floors (interp_read.json @753aa7aeb):
+      DT +1.257, DTD -0.170. The hand-off''s ''37 with m>0.3'' rests on an unsourced cut (largest-gap rule gives 48). docs/results.tex
+      (fig:v4_vs_pp, par:v4_vs_pp, ~l.4552, l.4715): the 13 TeV pp pools at minimal QED order miss VBF/VBS/EW-QCD interference
+      that catalog_v4 includes, so their labels are another function on those classes. No prior per-event Delta R reading
+      found (searched results.tex for minimal QED / order mismatch, plan dead ends, site decisions D117, D629, D646).'
+    measure: 'Per DTD process (125, b-free): order stamp = order_vector[3] (EW maximum) of Daniel''s pool sidecar (<pool>.npy.recipe.json
+      physics block, tools/pool_physics.py) against its catalog_v4 twin''s; mismatch when Daniel''s is lower. Per event of
+      the scored test rows (npz pool, pool_row; 1e4 per pool): inside catalog_v4''s acceptance = mg5_pipeline_final.fiducial_pass_mask
+      with V4_CUTS hadronic (mg5_pipeline_final.py:2943: pT>10, |eta|<5, Delta R>0.4) and sqrt(s_hat) in the twin''s window
+      [lo, 6000]; min Delta R over the pairs that cut applies to. Per process and read (v4_qn, dan_qn): m = med|Delta|, level,
+      shape on all, in-acceptance and out-of-acceptance events, m per min Delta R bin (edges 0,0.1,0.2,0.4,0.8,1.6,3.2,20),
+      and m on the twin''s own pool (DT read). Key quantity r_in = log10(m_in / m_twin) for the model trained on our catalogue;
+      r_all likewise. Groups: mismatch vs matched; medians over processes with process-bootstrap 95% intervals, widened by
+      the seed band, compared by non-overlap (the step-8 readout''s passed rule). Figure: m = med|Delta| against min Delta
+      R (bin centres), median over processes per group, one panel per pretraining, arms order stamps differ / agree. Code:
+      analysis/catalog_case/dtd_bias.py --cause @11eb0eee8.'
+    check: 'The measure moves on existing data: dtd_bias.json gives level 90% quantile 1.84 on Daniel''s pools vs 0.034 on
+      ours for the same processes and model; the earlier finding (2026-12-14T00:26) lists the bad processes as the order-mismatched
+      kind (ud->ud, uu->guu, ud->udZ) and the good ones as order-coincident (gg->gg, us->dc, Higgs), so the stamp grouping
+      is expected to separate m_all; whether Delta R or the stamp carries it is the open part. dan_qn (trained on Daniel''s
+      pools, m ~0.01 there) is the check that in- and out-of-acceptance events are not intrinsically different in difficulty.'
+    fixed: The four large-width pretrainings as trained (no retraining), sigma-stage models; the existing DT/DTD reads of
+      v4_qn (FA-ccin2p3-87299879) and dan_qn (FA-ccin2p3-cf8c76fd) in their read folders, test split, 1e4 events per pool;
+      the 125-process DT/DTD sets (recipes/catalog_v4_heldout_DT.yaml, _DTD.yaml); catalog_v4's cuts as V4_CUTS defines them.
+      CPU only, no new model evaluation.
+    control: Matched-stamp processes are the control for the mismatched ones (same pools, same sampling, same model); in-acceptance
+      events of Daniel's pools against the same process on our pools (twin) isolate what is left once the cut difference is
+      removed; Daniel's model on the same events (in vs out) controls for the out-of-acceptance events being harder in themselves.
+    seeds: 42, one pretraining per cell (D922); seed band 0.054 in log10 m (analysis/catalog_case/data/dan_on_v4_seed_spread.json)
+      widens each interval.
+    outcome: 'Orders (a): the mismatched group''s median r_in stays above the matched group''s (bootstrap 95% intervals widened
+      by 0.054, not overlapping) and r_in is close to r_all for the mismatched (removing out-of-acceptance events does not
+      remove the error). Cuts (b): the mismatched group''s r_in falls into the matched group''s interval while r_all does
+      not, and m rises at min Delta R < 0.4 in the figure. Both: r_in drops from r_all (intervals not overlapping) but stays
+      above the matched interval. Neither (r_all of the mismatched within the matched interval): the stamp does not separate
+      the bad processes, reported as such, and the error is read against min Delta R alone. Either way D629 stays NO (step
+      8''s rule); this tells which convention (labels or cuts) makes Daniel''s pools unreadable for a catalog_v4 model, so
+      whether the step-5 DTD floor reads conventions or a physics difference. Run: one CPU job on CC (site run --job, htc),
+      dtd_bias.py --cause on the v4_qn and dan_qn read folders, wall target 0.3 h (dtd_bias.py''s read of the same npz files
+      ran in minutes; here also 125 pool row reads of 1e4 rows), --timeout 3600; figure drawn at home from data/dtd_cause.json.'
+    sources: D629, D646, D922, D117; measured seed spread analysis/catalog_case/data/dan_on_v4_seed_spread.json (0.054)
   step_waits:
     '4': 2026-12-15 the next owner (hand-off written 2026-12-14 at the context limit)
   handoff:
