@@ -96670,8 +96670,7 @@ entries:
     '2': FA-ccin2p3-7295590f FA-ccin2p3-b1bbb159 FA-ccin2p3-83b14ed5 FA-ccin2p3-70817771 (qn_embedding's four ablation pretrainings,
       the conditioning arms 4b extrapolates)
     '8': 2026-12-15 the revised stage-B design with its four FIX points done (B3 per-probe candidate factor, sidecar wall
-      times and MadEvent sizing, disk, B2/B3 mimicB readout with a dry run); not doable in this owner's remaining context,
-      so it is the next owner's first work
+      times and MadEvent sizing, disk, B2/B3 mimicB readout with a dry run)
   targets:
   - batch: smoke
     wall_h: 1.0
@@ -97730,7 +97729,7 @@ entries:
     '5': '2026-12-07T20:42:07+00:00'
     '6': '2026-12-07T21:31:51+00:00'
     '7': '2026-12-07T21:54:19+00:00'
-    '8': '2026-12-14T00:11:59+00:00'
+    '8': '2026-12-14T00:12:23+00:00'
     '3': '2026-12-09T12:21:15+00:00'
     '2': '2026-12-13T18:31:45+00:00'
   links:
