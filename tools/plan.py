@@ -1574,8 +1574,10 @@ def blocked_steps(e):
     if not open_question(e):
         return set()
     keys = set(step_keys(e))
-    if "blocks_steps" in e:
-        return keys & {int(x) for x in e["blocks_steps"] or []}
+    # per ask: a later ask must not free the steps an earlier open ask holds (2026-12-14)
+    recs = [x["blocks_steps"] for x in e.get("asks") or [] if not x.get("answered_at") and "blocks_steps" in x]
+    if "blocks_steps" in e or recs:
+        return keys & {int(k) for r in recs + [e.get("blocks_steps")] for k in r or []}
     b = e.get("blocks") or ""
     nums = parse_step_numbers(b)
     if nums:
@@ -4171,7 +4173,7 @@ def cmd_ask(a):
     else:
         print("plan: %s %s; question open from %s, waiting on it: %s" % (
             a.id, "stays held" if e["status"] == "held" else "keeps running", t, a.blocks or "not recorded"))
-        held = e.get("blocks_steps") or []
+        held = blocked_steps(e)
         for k in step_keys(e):
             print("  step %d %s: %s" % (k, "HELD" if k in held else "moves", (step_text(e, k) or "")[:160]))
 
