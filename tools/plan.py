@@ -4019,7 +4019,8 @@ def ask_under_limit_note(ask, eid):
 
 
 def answered_asks(d):
-    return [(e, x) for e in d["entries"] for x in e.get("asks") or [] if x.get("answered_at")]
+    # a question withdrawn with --dropped (replaced by a rewritten one) is no answer to act on
+    return [(e, x) for e in d["entries"] for x in e.get("asks") or [] if x.get("answered_at") and x.get("decision") != "dropped"]
 
 
 HOLDS_ALL_MIN = 40           # characters: why nothing in the entry can move without the answer

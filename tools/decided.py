@@ -81,6 +81,18 @@ def overrides(text, rows=None):
     return out
 
 
+PROPOSAL = re.compile(r"\b(use|using|switch\w*|chang\w*|set|make|run|fine-?tun\w*|should|whether|propos\w*|want)\b", re.I)
+
+
+def _proposes(r, w, text):
+    """A "not" row (never own stats) matches only where the ask proposes the forbidden value: a proposal verb in the
+    clause before the phrase; "parents standardized each process with its own statistics" only describes."""
+    for m in re.finditer(r"(?<![\w-])%s(?![\w])" % re.escape(w), text, re.I):
+        if "not" not in r or r["key"].split(".")[-1] == w or PROPOSAL.search(re.split(r"[.;?:!]", text[:m.start()])[-1]):
+            return True
+    return False
+
+
 def settled(text, rows=None):
     """Rows whose setting a question names (its key's identifier, muon_weight_decay, or one of its phrases, "switches to
     Muon") without naming the row's decision: a question already settled (guardrails A1). Phrases, not bare words:
@@ -91,7 +103,7 @@ def settled(text, rows=None):
             continue
         last = r["key"].split(".")[-1]
         names = ([last] if "_" in last else []) + list(r.get("words") or [])
-        if any(re.search(r"(?<![\w-])%s(?![\w])" % re.escape(w), text, re.I) for w in names):
+        if any(_proposes(r, w, text) for w in names):
             out.append(r)
     return out
 
