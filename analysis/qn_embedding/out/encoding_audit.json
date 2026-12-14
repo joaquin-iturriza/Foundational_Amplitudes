@@ -298,7 +298,266 @@
   },
   "max_abs_Q_minus_T3_plus_halfBminusL": 5.551115123125783e-17,
   "max_abs_B_minus_colourcharge_over_3": 0.0,
-  "n_species": 36
+  "n_species": 36,
+  "pair_rows": [
+   {
+    "pair": "$t_{172.5}$, $t_{50}$",
+    "entries": [
+     "mass"
+    ]
+   },
+   {
+    "pair": "$t_{172.5}$, $t_{300}$",
+    "entries": [
+     "mass"
+    ]
+   },
+   {
+    "pair": "$t_{172.5}$, $t_{600}$",
+    "entries": [
+     "mass"
+    ]
+   },
+   {
+    "pair": "$\\gamma$, $Z$",
+    "entries": [
+     "mass"
+    ]
+   },
+   {
+    "pair": "$t_{50}$, $t_{300}$",
+    "entries": [
+     "mass"
+    ]
+   },
+   {
+    "pair": "$t_{50}$, $t_{600}$",
+    "entries": [
+     "mass"
+    ]
+   },
+   {
+    "pair": "$t_{300}$, $t_{600}$",
+    "entries": [
+     "mass"
+    ]
+   },
+   {
+    "pair": "$g$, $\\gamma$",
+    "entries": [
+     "colour rep."
+    ]
+   },
+   {
+    "pair": "$\\nu_\\mu$, $\\nu_\\tau$",
+    "entries": [
+     "generation"
+    ]
+   },
+   {
+    "pair": "$\\nu_e$, $\\nu_\\tau$",
+    "entries": [
+     "generation"
+    ]
+   },
+   {
+    "pair": "$\\nu_e$, $\\nu_\\mu$",
+    "entries": [
+     "generation"
+    ]
+   },
+   {
+    "pair": "$e^-$, $\\mu^-$",
+    "entries": [
+     "generation"
+    ]
+   },
+   {
+    "pair": "$u$, $c$",
+    "entries": [
+     "generation"
+    ]
+   },
+   {
+    "pair": "$d$, $s$",
+    "entries": [
+     "generation"
+    ]
+   },
+   {
+    "pair": "$s$, $b$",
+    "entries": [
+     "generation"
+    ]
+   },
+   {
+    "pair": "$d$, $b$",
+    "entries": [
+     "generation"
+    ]
+   },
+   {
+    "pair": "$W^+$, $W^-$",
+    "entries": [
+     "Q",
+     "T3"
+    ]
+   },
+   {
+    "pair": "$\\mu^-$, $\\nu_\\mu$",
+    "entries": [
+     "Q",
+     "T3"
+    ]
+   },
+   {
+    "pair": "$e^-$, $\\nu_e$",
+    "entries": [
+     "Q",
+     "T3"
+    ]
+   },
+   {
+    "pair": "$s$, $c$",
+    "entries": [
+     "Q",
+     "T3"
+    ]
+   },
+   {
+    "pair": "$d$, $u$",
+    "entries": [
+     "Q",
+     "T3"
+    ]
+   },
+   {
+    "pair": "$\\mu^-$, $\\bar\\nu_\\mu$",
+    "entries": [
+     "Q",
+     "L"
+    ]
+   },
+   {
+    "pair": "$e^-$, $\\bar\\nu_e$",
+    "entries": [
+     "Q",
+     "L"
+    ]
+   },
+   {
+    "pair": "$\\gamma$, $H$",
+    "entries": [
+     "spin",
+     "mass"
+    ]
+   },
+   {
+    "pair": "$Z$, $H$",
+    "entries": [
+     "spin",
+     "mass"
+    ]
+   },
+   {
+    "pair": "$g$, $Z$",
+    "entries": [
+     "mass",
+     "colour rep."
+    ]
+   },
+   {
+    "pair": "$\\mu^-$, $\\tau^-$",
+    "entries": [
+     "mass",
+     "generation"
+    ]
+   },
+   {
+    "pair": "$e^-$, $\\tau^-$",
+    "entries": [
+     "mass",
+     "generation"
+    ]
+   },
+   {
+    "pair": "$c$, $t_{172.5}$",
+    "entries": [
+     "mass",
+     "generation"
+    ]
+   },
+   {
+    "pair": "$u$, $t_{172.5}$",
+    "entries": [
+     "mass",
+     "generation"
+    ]
+   },
+   {
+    "pair": "$c$, $t_{50}$",
+    "entries": [
+     "mass",
+     "generation"
+    ]
+   },
+   {
+    "pair": "$c$, $t_{300}$",
+    "entries": [
+     "mass",
+     "generation"
+    ]
+   },
+   {
+    "pair": "$c$, $t_{600}$",
+    "entries": [
+     "mass",
+     "generation"
+    ]
+   },
+   {
+    "pair": "$u$, $t_{50}$",
+    "entries": [
+     "mass",
+     "generation"
+    ]
+   },
+   {
+    "pair": "$u$, $t_{300}$",
+    "entries": [
+     "mass",
+     "generation"
+    ]
+   },
+   {
+    "pair": "$u$, $t_{600}$",
+    "entries": [
+     "mass",
+     "generation"
+    ]
+   },
+   {
+    "pair": "$\\nu_\\tau$, $\\bar\\nu_\\tau$",
+    "entries": [
+     "T3",
+     "L"
+    ]
+   },
+   {
+    "pair": "$\\nu_\\mu$, $\\bar\\nu_\\mu$",
+    "entries": [
+     "T3",
+     "L"
+    ]
+   },
+   {
+    "pair": "$\\nu_e$, $\\bar\\nu_e$",
+    "entries": [
+     "T3",
+     "L"
+    ]
+   }
+  ]
  },
  "sm_table_v3_b": {
   "species": [

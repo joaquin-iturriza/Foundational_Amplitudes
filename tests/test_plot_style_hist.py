@@ -165,3 +165,19 @@ def test_tall_ylabel_not_clipped(tmp_path):
 
 if __name__ == "__main__":
     test_true_pred_hist(); test_ratio_range(); test_ratio_panel_follows_data(); test_outlier_keeps_bulk_readable(); test_zero_bin_shown_not_clipped(); test_explicit_range_cutting_bins_warned(); test_far_edge_tick_kept(); test_shared_ratio_axis(); import tempfile, pathlib; test_legend_room_on_final_box(pathlib.Path(tempfile.mkdtemp())); test_marker_clear_of_spines(pathlib.Path(tempfile.mkdtemp())); test_tall_ylabel_not_clipped(pathlib.Path(tempfile.mkdtemp())); print("ok")
+
+
+def test_log_ratio_round_ticks():
+    """replays the cold read of 2026-12-14 (qn_embedding ablation figures): ratio ticks '811' and '146357.5' on the
+    edges; a log ratio axis now carries round ticks only (powers of ten, else 1-2-5 values, else edges rounded toward 1), 1 among them, with or
+    without an empty predicted bin"""
+    e = np.arange(6.0)
+    for pred in ([0, 5, 100, 100, 81100], [100, 5, 100, 100, 14635750], [60, 100, 100, 100, 170]):
+        m = dict(label="m", edges=e, truth=np.full(5, 100.0), pred=np.array(pred, float))
+        fig, ax = ps.figure()
+        r = ps.true_pred_hist(ax, [m], log_ratio=True)
+        t = list(r.get_yticks())
+        assert 1.0 in t and len(t) >= 3, (pred, t)
+        assert all(float(f"{v:.2g}") == v for v in t), (pred, t)   # two significant digits at most
+        lo, hi = r.get_ylim()
+        assert lo < min(np.array(pred) / 100) and hi > max(np.array(pred) / 100), (pred, lo, hi)

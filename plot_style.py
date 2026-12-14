@@ -645,6 +645,41 @@ def ratio_range(rats):
     return (lo, hi)
 
 
+def log_ticks(lo, hi, most=5):
+    """Round ticks of a log ratio axis over [lo, hi], 1 among them (cold read 2026-12-14: edge ticks '811',
+    '146357.5'): the powers of ten inside it, every k-th past `most`; under two of them besides 1, the 1-2-5
+    values inside it; under one of those, the two edges rounded toward 1."""
+    dec = [10.0 ** k for k in range(int(np.ceil(np.log10(lo) - 1e-9)), int(np.floor(np.log10(hi) + 1e-9)) + 1)]
+    if len(dec) > most:   # every k-th power, 1 kept
+        k = -(-(len(dec) - 1) // (most - 1))
+        dec = [v for v in dec if round(np.log10(v)) % k == 0]
+    if len(dec) >= 3:
+        return dec
+    v125 = sorted({m * 10.0 ** k for k in range(-3, 4) for m in (1, 2, 5) if lo <= m * 10.0 ** k <= hi} | {1.0})
+    if len(v125) >= 2:
+        return sorted(set(v125[:: -(-len(v125) // most)]) | {1.0})
+    nd = max(1, int(np.ceil(-np.log10(min(1 - lo, hi - 1)))))   # the edges rounded toward 1, to tenths or finer
+    return sorted({np.ceil(lo * 10 ** nd) / 10 ** nd, 1.0, np.floor(hi * 10 ** nd) / 10 ** nd})
+
+
+def _spread(ticks, fwd, gap=0.25):
+    """The ticks in priority order, each kept only if its position fwd(t) is a `gap` share of their span from every
+    kept one (a quarter-height ratio panel has room for about three labels)."""
+    z = {t: float(fwd(t)) for t in ticks}
+    span = max(z.values()) - min(z.values()) or 1.0
+    kept = []
+    for t in ticks:
+        if t not in kept and all(abs(z[t] - z[u]) >= gap * span for u in kept):
+            kept.append(t)
+    return sorted(kept)
+
+
+def _log_tick_label(v):
+    if v == 0 or 1e-2 <= v <= 1e2:
+        return f"{v:g}"
+    return rf"$10^{{{round(np.log10(v))}}}$" if np.isclose(10 ** round(np.log10(v)), v) else f"{v:.2g}"
+
+
 def ratio_width(rats, q=90):
     """The bulk's width b that scales the asinh ratio axis: the q-th percentile over every bin of |pred/true - 1|,
     rounded up to 1, 2 or 5 x 10^k (Joaquin 2026-11-17: the bulk of the bins sets the scale, one large bin must not
@@ -704,12 +739,14 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
             rats.append(np.where(t > 0, q / t, np.nan))   # every bin with true events
     auto = ratio == "auto"
     pos = np.concatenate([x[np.isfinite(x)] for x in rats])
-    if log_ratio and (pos <= 0).any():   # an empty predicted bin has no place on a log axis: the asinh axis shows it at 0
-        log_ratio, auto, ratio = False, True, "auto"
+    zero = log_ratio and (pos <= 0).any()   # an empty predicted bin: the log axis bends to linear near 0 to show it
+    if zero:
+        auto, ratio = True, "auto"
     if auto:
         ratio = ratio_range(shared_ratios or rats)            # every bin with true events inside the frame
         if log_ratio:
-            ratio = (min(ratio[0], 1 / ratio[1]), max(ratio[1], 1 / ratio[0]))
+            p = np.concatenate([x[np.isfinite(x) & (x > 0)] for x in (shared_ratios or rats)] + [np.ones(1)])
+            ratio = (min(p.min(), 1 / ratio[1]), max(ratio[1], 1 / p.min()))
     for m, rat in zip(models, rats):
         st = m.get("style", {})
         ax.stairs(np.asarray(m["pred"], float), np.asarray(m["edges"], float), label=m["label"], **st)
@@ -731,12 +768,22 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
             ax.figure._ps_extra_warns = getattr(ax.figure, "_ps_extra_warns", []) + [
                 f"ratio panel {ratio[0]:g}-{ratio[1]:g} puts {cut} bin(s) on its edge (data {fin.min():.4g}-"
                 f"{fin.max():.4g}): leave ratio='auto' so every bin is inside the frame"]
-    if log_ratio:
+    if log_ratio and zero:
+        # asinh about 0: logarithmic above half the smallest positive ratio, linear below it, so a 0 bin is on the frame
+        w = ratio[0] / 2
+        fwd = lambda y: np.arcsinh(np.asarray(y, float) / w)
+        inv = lambda z: w * np.sinh(z)
+        r.set_yscale("function", functions=(fwd, inv))
+        zh = float(fwd(ratio[1]))
+        r.set_ylim(float(inv(-0.05 * zh)), float(inv(1.05 * zh)))
+        ticks = _spread([1.0, 0.0] + log_ticks(*ratio, most=3), fwd)
+        labels = [_log_tick_label(v) for v in ticks]
+    elif log_ratio:
         r.set_yscale("log")
         pad = (ratio[1] / ratio[0]) ** 0.03
         r.set_ylim(ratio[0] / pad, ratio[1] * pad)
-        ticks = [ratio[0], 1.0, ratio[1]]
-        labels = [f"{v:.2g}" for v in ticks]
+        ticks = _spread([1.0] + log_ticks(*ratio, most=3), np.log10)
+        labels = [_log_tick_label(v) for v in ticks]
     elif auto:
         # asinh axis centred on 1: linear within the bulk's width w, logarithmic beyond, so one large bin keeps its
         # place in the frame without flattening the bulk (Joaquin 2026-11-17 and 2026-12-08; repo reviewer 2026-12-08)

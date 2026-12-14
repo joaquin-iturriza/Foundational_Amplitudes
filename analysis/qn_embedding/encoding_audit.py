@@ -25,6 +25,7 @@ import numpy as np
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, REPO)
 import particle_ids as P  # noqa: E402
+sys.path.insert(0, os.path.join(REPO, "tools"))
 
 NAMES = {21: "g", 22: "gamma", 23: "Z", 24: "W+", -24: "W-", 25: "H", 1: "d", -1: "dbar", 2: "u", -2: "ubar",
          3: "s", -3: "sbar", 4: "c", -4: "cbar", 5: "b(4.7)", -5: "bbar(4.7)", 6: "t", -6: "tbar",
@@ -128,6 +129,49 @@ def figure(res, base):
     ps.save(fig, base)
 
 
+TEX = {21: "g", 22: r"\gamma", 23: "Z", 24: "W^+", -24: "W^-", 25: "H", 1: "d", -1: r"\bar d", 2: "u",
+       -2: r"\bar u", 3: "s", -3: r"\bar s", 4: "c", -4: r"\bar c", 6: "t_{172.5}", -6: r"\bar t_{172.5}",
+       11: "e^-", -11: "e^+", 13: r"\mu^-", -13: r"\mu^+", 15: r"\tau^-", -15: r"\tau^+", 12: r"\nu_e",
+       -12: r"\bar\nu_e", 14: r"\nu_\mu", -14: r"\bar\nu_\mu", 16: r"\nu_\tau", -16: r"\bar\nu_\tau",
+       P.MASSLESS_B_PDG: "b", -P.MASSLESS_B_PDG: r"\bar b"}
+for _m in P.HEAVY_QUARK_MASSES_GEV:
+    TEX[6000000 + _m], TEX[-(6000000 + _m)] = f"t_{{{_m}}}", rf"\bar t_{{{_m}}}"
+XT = [r"$Q$", r"$s$", r"$m$", r"$T_3$", r"$B$", r"$L$", r"$R_c$", r"$n_g$"]   # ENTRIES' order
+
+
+def pair_rows(pdgs, X, names, most=2):
+    """The species pairs that differ in at most `most` entries, each with the entries it differs in: removing every
+    one of them merges the pair (Joaquin 2026-11-28: "which particles they differentiate from each other"). A pair and
+    its charge conjugate are one row (the same entries tell both apart); rows ordered by the entries they differ in."""
+    groups = {e: [j for j, c in enumerate(names) if entry(c) == e] for e in ENTRIES}
+    conj = lambda p: p if p in (21, 22, 23, 25) else -p
+    seen, rows = set(), []
+    for a, b in itertools.combinations(range(len(pdgs)), 2):
+        d = [e for e in ENTRIES if not np.allclose(X[a, groups[e]], X[b, groups[e]])]
+        pa, pb = pdgs[a], pdgs[b]
+        key, ckey = frozenset((pa, pb)), frozenset((conj(pa), conj(pb)))
+        if len(d) > most or key in seen:
+            continue
+        seen |= {key, ckey}
+        if sum(p > 0 for p in (pa, pb)) < sum(conj(p) > 0 for p in (pa, pb)):   # the particle side of the two
+            pa, pb = conj(pa), conj(pb)
+        pa, pb = sorted((pa, pb), key=lambda p: (abs(p) if abs(p) < 10 ** 6 else 6 + abs(p) % 10 ** 6 / 1e3, p < 0))
+        rows.append({"pair": f"${TEX[pa]}$, ${TEX[pb]}$", "entries": d})
+    return sorted(rows, key=lambda r: (len(r["entries"]), [ENTRIES.index(e) for e in r["entries"]]))
+
+
+def pair_figure(rows, base):
+    from tools.plot import draw
+    recs = [{"panel": 0, "row": r["pair"], "arm": "alone" if len(r["entries"]) == 1 else "two",
+             "x": ENTRIES.index(e)} for r in rows for e in r["entries"]]
+    draw({"kind": "rows", "out": base, "records": recs, "panels": [{}], "row_in": 0.15, "band": 3,
+          "arms": {"alone": {"label": "only entry that differs", "color": "blue", "marker": "o"},
+                   "two": {"label": "one of two entries that differ", "color": "vermillion", "marker": "s",
+                           "open": True}},
+          "xticks": list(range(len(ENTRIES))), "xticklabels": XT, "xlim": [-0.5, len(ENTRIES) - 0.5],
+          "legend": "upper right", "legend_pt": "min"})   # x: the entries by their symbols, no axis phrase
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(REPO, "analysis/qn_embedding/out"))
@@ -150,6 +194,14 @@ def main():
     print("removals", res["removals"])
     print("Q-(T3+(B-L)/2)", res["max_abs_Q_minus_T3_plus_halfBminusL"], "B-col/3", res["max_abs_B_minus_colourcharge_over_3"])
     figure(res, os.path.join(args.out, "qn_entry_audit"))
+    rows = pair_rows(species(), X, names)
+    res["pair_rows"] = rows
+    json.dump({"catalog_v4": res, "sm_table_v3_b": res_sm}, open(os.path.join(args.out, "encoding_audit.json"), "w"),
+              indent=1)
+    for r in rows:
+        print(f"{r['pair']:40s} {' '.join(r['entries'])}")
+    assert not any(e == "B" for r in rows for e in r["entries"]), "B now tells a pair apart: revisit D630's removal"
+    pair_figure(rows, os.path.join(args.out, "qn_entry_pairs"))
 
 
 if __name__ == "__main__":

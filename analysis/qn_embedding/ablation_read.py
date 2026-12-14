@@ -52,6 +52,8 @@ COMPARE = [("no_BL", "qn"), ("no_BL_spin", "qn"), ("species", "pid"), ("species_
            ("species_mass", "species"), ("pid", "qn")]
 ARM_VS_CTRL = COMPARE[:4]
 ZS_EXTRA = [("H3", "external top at 172.5 GeV", ["H3"])]
+# the box's x label: the median |ln ratio| as the Delta figures write it (Delta = ln ratio)
+YL = r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
 TRAIN_GROUPS = [("train_pp", "training processes, $pp$"), ("train_ee", "training processes, $e^+e^-$")]
 NBOOT = 10000
 
@@ -203,23 +205,34 @@ def decisions(res):
     return d
 
 
-def top(recs, counts=True, keys=("truth", "pred")):
-    """[bottom, top]: every bin drawn (0.5 for counts, half the smallest positive weighted bin), the data in the
-    lower third of the log axis: the six-arm legend and the process label under it take the upper two thirds."""
+def bottom(recs, counts=True, keys=("truth", "pred")):
+    """[bottom, None]: every bin drawn (0.5 for counts, half the smallest positive weighted bin); the top is fit_top's,
+    the smallest that clears the legend and the process label (cold read 2026-12-14: a top at the cube of the data's
+    range left 6 to 12 empty decades)."""
     v = [x for d in recs for k in keys for x in d[k] if x > 0]
-    lo = 0.5 if counts else min(v) / 2
-    return [lo, lo * (max(v) / lo) ** 3]
+    return [0.5 if counts else min(v) / 2, None]
+
+
+def proc(pdg, r):
+    """The process label: e+e- (mu+mu-) with the antilepton first, as the group names write it; the external-top
+    group's label names the top mass it is read at."""
+    from catcase_dist import tex
+    p = list(pdg)
+    if sorted(p[:2]) in ([-11, 11], [-13, 13]):
+        p[:2] = sorted(p[:2])
+    t = tex(p)
+    return t + "\n$m_t = 172.5$ GeV" if r == "H3" else t
 
 
 def draw(o, name):
     from tools.plot import draw as pdraw
-    from interp_read import NAMES, YL
-    from catcase_dist import tex
+    from interp_read import NAMES
     figs = os.path.join(HERE, "figs")
     os.makedirs(figs, exist_ok=True)
     pp = o["per_probe"]
     arms = [a for a in ARMS if any(a in g for g in pp.values())]
-    lab = dict(NAMES, H3="external top", **dict(TRAIN_GROUPS))
+    lab = dict(NAMES, interp="Daniel's relabels", dan_new="Daniel's new processes",
+               H3=r"external top at $m_t = 172.5$ GeV", **dict(TRAIN_GROUPS))
     lab = {k: v.replace("\n", " ") for k, v in lab.items()}
     keys = [k for k in pp if all(pp[k].get(a) for a in arms)]
     order = sorted(keys, key=lambda k: np.median([m for m, _ in pp[k]["qn"].values()]))   # best to worst
@@ -227,19 +240,23 @@ def draw(o, name):
     recs = [{"arm": a, "group": i, "y": pp[k][a][p][0]} for i, k in enumerate(order) for a in arms for p in common[k]]
     pdraw({"kind": "box", "out": f"{figs}/{name}_box", "records": recs, "arms": {a: ARMS[a] for a in arms},
            "groups": [lab[k] for k in order], "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.7,
-           "legend_pt": "min"})
+           "legend_pt": "min", "legend_title": "filled: quantum numbers, hollow: PDG id"})
     for k, hs in o.get("hists", {}).items():
         for j, r in enumerate(hs):
             st = {a: ARMS[a] for a in arms}
             base = f"{figs}/{name}_%s_{k}_{j}"
+            pl = proc(r["pdg"], k)
             pdraw({"kind": "delta", "out": base % "delta", "records": r["delta"], "arms": st,
-                   "process": tex(r["pdg"]), "legend": "upper left",
-                   "ylim": top(r["delta"], keys=("counts",))})
-            pdraw({"kind": "truepred", "out": base % "lm2", "records": r["lm2"], "arms": st,
-                   "xlabel": r"$\log_{10}|\mathcal{M}|^2$", "process": tex(r["pdg"]), "ylim": top(r["lm2"])})
-            pdraw({"kind": "truepred", "out": base % "shat", "records": r["shat"], "arms": st,
-                   "xlabel": r"$\sqrt{\hat s}$ [GeV]", "ylabel": r"$\sum|\mathcal{M}|^2$ per bin",
-                   "ratio_label": "pred / true", "process": tex(r["pdg"]), "ylim": top(r["shat"], counts=False)})
+                   "legend_title": pl, "legend": "upper left", "fit_top": True,
+                   "ylim": bottom(r["delta"], keys=("counts",))})
+            # log ratio axes with round ticks: a 2x deviation of a good arm reads beside a 1e5 one (cold read 2026-12-14)
+            pdraw({"kind": "truepred", "out": base % "lm2", "records": r["lm2"], "arms": st, "log_ratio": True,
+                   "xlabel": r"$\log_{10}|\mathcal{M}|^2$", "ratio_label": r"$N_{\rm pred}/N_{\rm true}$",
+                   "legend_title": pl, "fit_top": True, "ylim": bottom(r["lm2"])})
+            pdraw({"kind": "truepred", "out": base % "shat", "records": r["shat"], "arms": st, "log_ratio": True,
+                   "xlabel": r"$\sqrt{\hat s}$ [GeV]", "ylabel": r"$S=\sum_{\rm bin}|\mathcal{M}|^2$",
+                   "ratio_label": r"$S_{\rm pred}/S_{\rm true}$", "legend_title": pl, "fit_top": True,
+                   "ylim": bottom(r["shat"], counts=False)})
 
 
 def report(res, dec):

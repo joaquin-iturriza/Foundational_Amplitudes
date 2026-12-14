@@ -58,7 +58,9 @@ kind "delta" takes "delta", the LaTeX of Delta for another target than |M|^2, an
   axis (records on log-spaced edges), y the fraction of each arm's events per unit log10|Delta| on a linear axis (D42).
 kind "truepred": the ratio panel is an asinh axis centred on 1, linear within the bulk of the bins' |pred/true - 1|
   and logarithmic beyond, spanning every bin with true events (plot_style.true_pred_hist; Joaquin 2026-11-17 and
-  2026-12-08); "log_ratio": true asks for a log axis instead (asinh when a bin's ratio is 0). The former "ratio":
+  2026-12-08); "log_ratio": true asks for a log axis instead, its ticks round (powers of ten, else 1-2-5), bending to linear
+  below half the smallest positive ratio when a bin's ratio is 0, so that bin sits on the frame. "legend_title" (any
+  kind): a heading inside the legend box (e.g. the process, when a process label beside a wide legend has no room). The former "ratio":
   "bulk" and "data" keys are accepted and mean the same."""
 import argparse
 import json
@@ -423,7 +425,8 @@ def _legend_clear_of_label(ps, ax, proc_ax, spec):
     while True:
         ax.figure.canvas.draw()
         r = ax.figure.canvas.get_renderer()
-        if not ax.get_legend().get_window_extent(r).overlaps(ax._ps_label.get_window_extent(r)):
+        g = 4 * ax.figure.dpi / 72   # 4 pt of gap: a label nearly touching the legend reads as one block (cold read 2026-12-14)
+        if not ax.get_legend().get_window_extent(r).padded(g).overlaps(ax._ps_label.get_window_extent(r)):
             return
         if pt <= ps.LEGEND_MIN_PT:
             # still overlapping at the smallest legend font: the label goes just under the legend, on its own side
@@ -590,7 +593,8 @@ KINDS["stack"] = stack
 
 def rows(ps, spec, recs):
     """Named rows (one per process) in panels stacked one per class, x shared: records {panel, row (the row's
-    label), arm, x}; rows in their records' order, first on top; spec panels [{label}], row_in (inches per row),
+    label), arm, x}; rows in their records' order, first on top; spec panels [{label}], row_in (inches per row), xticks
+    (+ xticklabels),
     legend_panel; each row's arms joined by a thin grey line, so which way it moved reads at a glance."""
     P = spec["panels"]
     R = [list(dict.fromkeys(d["row"] for d in recs if d["panel"] == i)) for i in range(len(P))]
@@ -618,9 +622,13 @@ def rows(ps, spec, recs):
         ax.tick_params(axis="y", which="both", length=0)
         ax.grid(False, axis="y")
         _axes(ax, spec, "x")
+        if spec.get("xticks"):   # categorical x (e.g. one column per encoding entry)
+            ax.set_xticks(spec["xticks"], spec.get("xticklabels") or [f"{t:g}" for t in spec["xticks"]])
+            ax.xaxis.set_minor_locator(ps.mpl.ticker.NullLocator())
         if i < len(P) - 1:
             ax.set_xlabel("")
-        ps.process_label(ax, pn["label"], loc=spec.get("panel_loc", "upper right"))
+        if pn.get("label"):
+            ps.process_label(ax, pn["label"], loc=spec.get("panel_loc", "upper right"))
     axs[-1].set_xlabel(spec.get("xlabel"))
     return fig, axs[spec.get("legend_panel", 0)], None
 
@@ -798,7 +806,8 @@ def draw(spec, out=None):
     assert not missing, f"records of arms the spec does not style: {sorted(missing)}"   # nothing dropped silently
     fig, leg_ax, proc_ax = KINDS[spec["kind"]](ps, spec, recs)
     kw = dict(**({"ncol": spec["ncol"]} if spec.get("ncol") else {}),
-              **({"fontsize": ps.LEGEND_MIN_PT} if spec.get("legend_pt") == "min" else {}))
+              **({"fontsize": ps.LEGEND_MIN_PT} if spec.get("legend_pt") == "min" else {}),
+              **({"title": spec["legend_title"]} if spec.get("legend_title") else {}))   # e.g. the process, heading its arms
     if spec.get("legend") != "none":   # "none": this panel's legend is the figure's one legend, drawn in another panel
         ps.legend(leg_ax, spec.get("legend", "upper left"), **kw)
     if spec.get("process") and proc_ax is not None:
