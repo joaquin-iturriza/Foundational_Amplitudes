@@ -84833,6 +84833,17 @@ entries:
       seeds 42-44 <- D818; one parent <- D922; 0.5 h per run <- measured step rate 0.105 s/iter (FA-jeanzay-ba042830 log)
       for training plus an estimated read; 0.25 GB per job <- measured: ft_edge''s runs of job_traj.sh'
     cells: 'D_train: 10^2, 10^3; arm: S, F, SP, N@S, F@S, S@F; seed: 42, 43, 44; parent: ltu_pre_vb_L22'
+    passed_at: '2026-12-14T21:31:06+00:00'
+    reviewer: 'Revision 1 of step 35 re-checked against the 4 FIX items, all addressed: every combination of the weights ratio
+      F@S/N@S and the path ratio N@S/S now has a reading and a next step, including negative transfer of the weights (likely
+      at 10^2, scratch over arm 0.69-0.99); F/F@S named as lr and layer decay 0.9 together, with its next arm (F at layer
+      decay 1.0) not in this batch; disk 0.25 GB x 36 = 9 GB against JZ fsn1 400T and CC 62G free; CKA reference per arm as
+      in trajectory.py:198-217; wall from the 0.105 s/iter training rate (FA-jeanzay-ba042830). Check 2: the arms moved this
+      measure in ft_edge (SP/S 4.82, N@S/S 13.7, F/F@S 65.7); here the composite is 0.948/0.901 (uuddg_read.py claims). Check
+      3: seed bands 1.258/1.246, floor 1.12 (par:uuddg-pool). Configs @718f5dcd3 differ from the propsrch searches only in
+      sweep_name (+target_stats_from for sp). Check 5 searched: uuddg, shrink, target_stats_from, CKA, ridge, zero-shot, standardiz,
+      parent_shared, layer decay, N@S in results.tex, the plan entry, D844/D921/D922/D831/D818: no earlier fine-tune path
+      decomposition on u u~ -> d d~ g.'
   step_waits: {}
   targets:
   - batch: ltuudd_vob_born
