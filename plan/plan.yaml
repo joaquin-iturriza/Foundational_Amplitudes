@@ -100499,6 +100499,16 @@ entries:
       truth-top-10 (all grown, truncated to its factor), so f<=1 reproduces compute exactly; evidence that candidates outside
       the top 10 cannot become closest/runner-up: add the top-10 names per F to scaling() and rerun stage A (0.54 CPU-h for
       223 probes, data/mimic_scaling.json seconds) to count how often the F=1 top 2 lie inside the F=1/2..1/8 top 10.'
+  - at: '2026-12-14T17:07:16+00:00'
+    text: '2026-12-14: step 10 design FIX (design-reviewer a60f2a9bdea9e0b8f, recorded by it with plan design-fix): (1) widening
+      by 0.158 (single-cell fine-tune seed band) double-counts per-target noise already in the bootstrap over targets; use
+      the parent-seed band 0.090 (or justify) and recompute the smallest callable D from each comparison own zero-shot interval
+      (with 0.090 all three zero-shot effects become just callable); (2) 3 trials on the 33 extra targets vs 8 on the drawn
+      is Joaquin call: plan ask (3 trials ~253 GPU-h, 8 trials ~673 GPU-h), the 108 drawn sweeps can go now, read (a) on every
+      target at the best of its 3 start-up trials; (3) wording: 19 is every probe both embeddings read (D834), H3 also holds
+      v4_bbx_httx, v4_bbx_ahttx, v4_bbx_ghttx, v4_bbx_httxz, v4_bg_bhttx (and v4_bbx_hhttx): add them on QN-side comparisons
+      or say why not; (4) read the large model step rate from the parents logs (runs/catcase_v4_qn_large_s42) instead of 0.15
+      s/step. This is the first FIX of step 10: revise once.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
