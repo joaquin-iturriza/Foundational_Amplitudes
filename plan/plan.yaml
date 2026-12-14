@@ -98306,6 +98306,36 @@ entries:
       via ablation_read.bands: H3 0.090), the largest of the families'' groups; 95% interval and LEVEL rule <- qn_embedding''s
       design passed 2026-12-13 under D630, D633; tertiles <- D614 (per-region errors), equal thirds of each probe''s own events;
       measure D613, D636; one seed D922'
+    fix_at: '2026-12-14T14:09:37+00:00'
+    fix: '(1) Checks 2-4, resolution: the check says the measure separates the conditionings on multi-H, but the design''s
+      own rule reads that comparison LEVEL. Recomputed from ablation_selfcheck.json with ablation_read.compare: multi-H pID/QN
+      D +0.093 [-0.005, +0.584], widened by 0.090 it holds 0; t t~ H +0.015 [-0.267, +0.124]. With 19 probes per family the
+      smallest D the rule can call is about the half-width plus the band: t t~ H WORSE 0.37 (factor 2.3), BETTER 0.20 (factor
+      1.6); multi-H WORSE 0.19 (factor 1.5), BETTER 0.58 (factor 3.8). State these per family, word the No branch as ''no
+      effect above factor X on that family'', as qn_embedding''s passed design did, and drop ''separates''. (2) Checks 3-4,
+      per-third reads: 0.090 is a whole-probe seed-pair spread. m on a third of the events has no measured spread, so the
+      per-third D has no sourced band. Either measure the per-third spread from the existing catalog_v4 seed-pair reads (the
+      ones behind dan_on_v4_seed_spread.json) or call the per-third numbers descriptive, with no verdict. The No branch''s
+      ''level offset vs threshold shape'' needs a defined number and a source for its cut. (3) Check 6, scope: the fine-tune
+      cut rests on a misreading. Joaquin''s ''7. What?'' (2026-12-14 10:54) answered ''Encoding ablation: there is no fine-tune
+      reference to compare it against. Fine-tune it anyway (about 22 GPU-h)?''. That reply says he did not understand the
+      question; it does not drop fine-tunes. His notes l.56 (''all the results and tests that I mention have to hold for fine
+      tuning too''), l.22-23 and step 2''s own text (''zero-shot and fine-tuned'') name fine-tuning. The zero-shot read may
+      go ahead as the part that needs no answer, but remove the claim that he dropped it, and record a plan ask in plain words:
+      what would be fine-tuned (which family probes, from which of the six parents, at which D, against which reference),
+      its GPU-h, quoting l.56. (4) Check 15, readout: analysis/extrap_explain/storyline4b.py does not exist. m per sqrt(s_hat)
+      third and the heavy-system masses (m_tt, m of all H) are new readouts; catcase_dist.probe_hists writes only delta, lm2,
+      shat. Write it and show a .venv-cpu dry run on a small fixture (two arms'' npz with pool and pool_row, plus a pool)
+      that writes those quantities. Give the ''< 1 h'' a basis: probe_hists'' time per probe from qn_embedding''s ablation_read
+      job, times 38 probes and 6 arms. (5) Check 19, ordering: ''once qn_embedding''s ablation_read.json exists'' names no
+      field it reads. If the job needs only the read folders and the probe lists, it waits on the four catcase_read jobs alone
+      (FA-ccin2p3-5dc34b8c, 6cdc99e5, c04814b5, 991a3ef8, SUBMITTED now), not on qn_embedding''s analysis job. (6) Check 16,
+      events: state per family how the probes are held out and sampled. 18 of the 19 t t~ H probes are H3 (physical top mass
+      held out; t t~ H is trained at m_t 50/300/600 for some, e.g. v4_epem_ghttx__mt*, v4_gg_hhttx__mt*, a mass neighbour
+      the copy question must name). The catalog_v4 pools are log-uniform in sqrt(s_hat) up to 6 TeV with the flat-|M|^2 mixture;
+      the dc_ probes are Daniel''s 13 TeV pools. The threshold pair mixes generators (dc_gg_ttxh against v4_ddx_httx): use
+      v4_gg_httx beside v4_ddx_httx, or say why not. (7) Check 5, prior work: add results.tex l.21234 (the LLM comparison:
+      the multi-Higgs processes with a b carry the new-process MSE).'
   step_waits:
     '2': 'FA-ccin2p3-5dc34b8c FA-ccin2p3-6cdc99e5 FA-ccin2p3-c04814b5 FA-ccin2p3-991a3ef8 (qn_embedding''s zero-shot catcase_read
       reads of the four ablation pretrainings: the ttH and multi-H probes 4b reads)'
