@@ -29,13 +29,31 @@ IDX0 = 9400   # trial indices 9400+: no stage-2 trial uses them (hp idx < 2100)
 # t t~ one loop: the stage-2 cells trained on the pools before the mass-scheme shift was removed; its F and S come from
 # the two full-batch searches re-run on today's pools (design 2026-11-30, sweep/sweep_config_ftedge_s2r_*)
 RERUN = {"ee_ttbar_nlo"}
+# --picks s3 (step 6, design 2026-12-14): the same five arms at the batch-searched step-3 searches' picks (lowest val
+# MSE over each search and its _002 continuation), the batch carried with the other shared HPs; runs under ftedge_s6_*
+PICKS = "s2"
 
 
 def sweep(t, init):
+    if PICKS == "s3":
+        return f"ftedge_s3_{init}_{t}"
     return f"ftedge_s2r_{init}_{t}" if t in RERUN else f"dsave_s2_{init}_{t}_d7_t{T}"
 
 
+def trials_of(name):
+    out = []
+    for n in (name, name + "_002"):
+        f = f"{R}/sweeps_local/{n}/driver_state.json"
+        if os.path.exists(f):
+            tr = json.load(open(f))["trials"]
+            out += [dict(v, sweep=n) for v in (tr.values() if isinstance(tr, dict) else tr)]
+    return out
+
+
 def best_idx(t, init):
+    if PICKS == "s3":
+        tr = [v for v in trials_of(sweep(t, init)) if v.get("status") == "observed" and v.get("val_loss") is not None]
+        return min(tr, key=lambda v: v["val_loss"])["hp_idx"]
     if t not in RERUN:
         return BEST[t][init]
     tr = json.load(open(f"{R}/sweeps_local/{sweep(t, init)}/driver_state.json"))["trials"]
@@ -47,13 +65,16 @@ def best_idx(t, init):
 
 
 def trial_dir(t, init):
-    return f"runs/{sweep(t, init)}/trial_{best_idx(t, init):04d}"
+    i = best_idx(t, init)
+    return f"runs/{next(v['sweep'] for v in trials_of(sweep(t, init)) if v.get('hp_idx') == i)}/trial_{i:04d}"
 
 
 def hp_of(name, idx):
-    tr = json.load(open(f"{R}/sweeps_local/{name}/driver_state.json"))["trials"]
-    tr = tr.values() if isinstance(tr, dict) else tr
-    return dict(next(v for v in tr if v.get("hp_idx") == idx)["hp"])
+    return dict(next(v for v in trials_of(name) if v.get("hp_idx") == idx)["hp"])
+
+
+def shared():
+    return SHARED + (("training.batchsize",) if PICKS == "s3" else ())
 
 
 def arm_hp(t, arm):
@@ -65,13 +86,13 @@ def arm_hp(t, arm):
     if arm == "F":
         return sweep(t, "ft"), f
     if arm in ("NatS", "FatS"):
-        hp = {k: s[k] for k in SHARED}
+        hp = {k: s[k] for k in shared()}
         hp["fine_tune.lr_scale"] = s["training.lr"] / lr0      # training.lr stays lr0: lr = lr0 x lr_scale = S's lr
         hp["fine_tune.layer_decay"] = 1.0
         if arm == "NatS":
             hp["fine_tune.shrink_perturb"] = "[0.0,1.0]"
         return sweep(t, "ft"), hp
-    hp = {k: f[k] for k in SHARED}
+    hp = {k: f[k] for k in shared()}
     hp["training.lr"] = lr0 * f["fine_tune.lr_scale"]
     return sweep(t, "scr"), hp
 
@@ -83,9 +104,9 @@ def jobs(smoke, only_t=()):
             continue
         for ai, arm in enumerate(ARMS):
             name, hp = arm_hp(t, arm)
-            name = name.replace("dsave_s2_", "ftedge_s2_").replace("ftedge_s2r_", "ftedge_s2_").replace(f"_d7_t{T}", "")   # the run copy under ft_edge's glob
+            name = name.replace("ftedge_s3_", "ftedge_s6_").replace("dsave_s2_", "ftedge_s2_").replace("ftedge_s2r_", "ftedge_s2_").replace(f"_d7_t{T}", "")   # the run copy under ft_edge's glob
             for si, seed in enumerate(SEEDS):
-                out.append(dict(target=t, arm=arm, seed=seed, sweep=name, hp=hp, idx=IDX0 + 100 * ti + 10 * ai + si,
+                out.append(dict(target=t, arm=arm, seed=seed, sweep=name, hp=hp, idx=IDX0 + (200 if PICKS == "s3" else 0) + 100 * ti + 10 * ai + si,
                                 t_steps=T, ckpt=CKPT, also=[], limit="00:50:00",
                                 source=trial_dir(t, "ft" if arm in ("F", "NatS", "FatS") else "scr")))
     if smoke:
@@ -106,9 +127,14 @@ def main():
     ap.add_argument("--targets", nargs="*", default=(), help="only these targets (t t~ one loop waits on its re-run searches)")
     ap.add_argument("--only", default=None, help="regex on '<target> <arm> <seed>'")
     ap.add_argument("--idx-add", type=int, default=0, help="a rerun under new trial indices (idx + this, 3..7: an arm's seeds sit at +0..2 and the next arm at +10)")
+    ap.add_argument("--picks", choices=("s2", "s3"), default="s2", help="s3: step 6, the arms at the batch-searched step-3 picks")
     a = ap.parse_args()
+    global PICKS
+    PICKS = a.picks
+    assert not (a.smoke and PICKS == "s3"), "step 6 has no smoke (the launch path is step 2's)"
     assert a.idx_add == 0 or 3 <= a.idx_add <= 10 - len(SEEDS), "--idx-add: 3..7 (an arm's trials are 10 apart)"
-    taken = {r["run_dir"] for f in ("step2_runs.json", "step2_smoke.json")
+    runs_json = "step6_runs.json" if PICKS == "s3" else "step2_runs.json"
+    taken = {r["run_dir"] for f in (runs_json, "step2_smoke.json")
              if os.path.exists(p := f"{R}/analysis/ft_edge/data/{f}") for r in json.load(open(p))}
     done = []
     for j in jobs(a.smoke, a.targets):
@@ -119,13 +145,13 @@ def main():
         assert j["target"] not in RERUN or a.site == "ccin2p3", f"{tag}: runs on ccin2p3 only"
         if a.only and not re.search(a.only, tag):
             continue
-        assert set(j["hp"]) <= set(SHARED) | {"training.lr", "fine_tune.lr_scale", "fine_tune.layer_decay",
+        assert set(j["hp"]) <= set(shared()) | {"training.lr", "fine_tune.lr_scale", "fine_tune.layer_decay",
                                               "fine_tune.shrink_perturb"}, j["hp"]
         rd = f"runs/{j['sweep']}/trial_{j['idx']:04d}"
         assert a.dry or rd not in taken, f"{rd} already submitted (step2_runs.json): a rerun takes another --idx-add"
         hp = {**j["hp"], "seed": j["seed"], "training.save_model_at_steps": "[" + ",".join(map(str, j["ckpt"])) + "]"}
         cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_traj.sh", "--item", "ft_edge",
-               *(["--interactive"] if a.interactive else []), *(["--no-sync"] if a.no_sync else []), "--disk-gb", a.disk_gb, "--note", f"ft_edge step 2 {tag}{' smoke' if a.smoke else ''}", f"--hdr=--time={j['limit']}",
+               *(["--interactive"] if a.interactive else []), *(["--no-sync"] if a.no_sync else []), "--disk-gb", a.disk_gb, "--note", f"ft_edge step {6 if PICKS == 's3' else 2} {tag}{' smoke' if a.smoke else ''}", f"--hdr=--time={j['limit']}",
                "--hdr=--cpus-per-task=4", "--", rd, "--source", j["source"]] + sum([["--also", d] for d in j["also"]], []) + [
                "--", "--sweep-config", f"sweep/sweep_config_{j['sweep']}.yaml", "--detached",
                "--trial-idx", str(j["idx"]), "--hp-idx", str(j["idx"]), "--t-steps", str(j["t_steps"])]
@@ -141,7 +167,7 @@ def main():
         done.append(dict(j, run_dir=rd, rid=m.group(1) if m else None, err=None if m else (r.stdout + r.stderr)[-400:]))
         print("  ", done[-1]["rid"] or done[-1]["err"])
     if done:
-        out = f"{R}/analysis/ft_edge/data/step2_{'smoke' if a.smoke else 'runs'}.json"
+        out = f"{R}/analysis/ft_edge/data/{'step2_smoke.json' if a.smoke else runs_json}"
         old = json.load(open(out)) if os.path.exists(out) else []
         json.dump(old + done, open(out, "w"), indent=1)
 
