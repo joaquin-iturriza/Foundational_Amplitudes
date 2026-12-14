@@ -95058,9 +95058,7 @@ entries:
     written: '2026-11-30T03:22:46+00:00'
   step_waits:
     '2': ae111753fa29f1b16
-    '3': FA-ccin2p3-a7b34a25 FA-ccin2p3-0e5efc19 FA-ccin2p3-afddb8d2 FA-ccin2p3-16f39dfb FA-ccin2p3-18e5c544 FA-ccin2p3-baba26cf
-      FA-ccin2p3-e354ffb2 FA-ccin2p3-72a77ebc FA-ccin2p3-070c0c2c FA-ccin2p3-511150da FA-ccin2p3-2d932c74 FA-ccin2p3-556dfbc3
-      FA-ccin2p3-9ceb32ee FA-ccin2p3-3a8907de FA-ccin2p3-7dbb4bda
+    '3': ae111753fa29f1b16
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -95178,7 +95176,7 @@ entries:
       @447bb3019). The 5 ftedge_s3_* families were copied back to CC (site copy, 0.3 GB).'
   step_waits_at:
     '2': '2026-12-14T12:18:08+00:00'
-    '3': '2026-12-14T11:30:50+00:00'
+    '3': '2026-12-14T12:18:17+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
       do across the training, really really look into anything and everything you can think of that can explain what's happening,
