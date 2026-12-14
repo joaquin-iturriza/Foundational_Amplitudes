@@ -881,7 +881,7 @@ def regions3(cut="0.05"):
     spec = {"kind": "rows", "out": os.path.join(FIG, "uuddg_seed_regions"), "records": recs,
             "panels": [{"label": lab} for g, lab in R], "xlabel": r"$\epsilon=" + T.YLAB.strip("$") + "$", "xscale": "linear",
             "row_in": 0.4, "row_pt": 10, "panel_loc": "upper left", "legend": "upper right", "band": 1.6,
-            "arms": {"one": {"color": "blue", "marker": "o", "open": True, "label": "one fine-tune"},
+            "arms": {"one": {"color": "blue", "marker": "o", "open": True, "label": "one run"},
                      "med": {"color": "vermillion", "marker": "|", "label": "median", "zorder": 6, "ms": 14}}}
     f = os.path.join(SPECS, "uuddg_seed_regions.json")
     json.dump(spec, open(f, "w"), indent=0)
