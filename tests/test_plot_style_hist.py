@@ -209,7 +209,8 @@ def test_log_ratio_round_ticks():
         lo, hi = r.get_ylim()
         pos = np.array(pred) / 100
         floor = 10.0 ** np.floor(np.log10(min(pos[pos > 0])))   # out to the enclosing power of ten, no further
-        assert lo < min(pos[pos > 0]) and hi > max(pos) and lo > floor / 2, (pred, lo, hi)   # no empty band
+        # no empty band; with an empty predicted bin, the marker band under the data (fourth cold read) and no more
+        assert lo < min(pos[pos > 0]) and hi > max(pos) and lo > floor / (10 if 0 in pred else 2), (pred, lo, hi)
 
 
 def test_log_ratio_wide_span_readable():
@@ -243,3 +244,5 @@ def test_log_ratio_wide_span_readable():
     tri = [l for l in r.lines if l.get_marker() == "v"]
     ys = [l.get_transform().transform((l.get_xdata()[0], l.get_ydata()[0]))[1] for l in tri]
     assert len(tri) == 2 and abs(ys[0] - ys[1]) > 2, ys
+    y1 = r.transData.transform((0.5, 1.0))[1]   # every marker row under the lowest ratio drawn (here 1): never read as a value
+    assert all(y + 2 < y1 for y in ys), (ys, y1)
