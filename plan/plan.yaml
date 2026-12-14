@@ -101000,6 +101000,16 @@ entries:
     text: '2026-12-14 21:24: step 10 driver relaunched as detach s4bft_drive (log ~/.local/share/ccorch/detached/20261214-212423_s4bft_drive.log,
       pid 3394743) after E27813 (cell_guard cache raised on a config deleted mid-scan; fixed, acked). Local trunk ahead of
       origin by the last commits (push timed out): push them. Not yet checked: that trials reached Jean Zay.'
+  - at: '2026-12-14T21:03:35+00:00'
+    text: '2026-12-14 22:02: step 10 submission: every trial the first driver sent (28, Jean Zay) failed at load: data.require_audit
+      refused the 38 train pools copied to Jean Zay (30 v4 smix pools ''changed since its audit'' by the copy''s mtime, 8
+      MadEvent dc_ pools ''never audited''; audit_pools.py --gate on JZ: 38 refused). Fix: drive.py places no trial on a site
+      whose pools fail the gate the trial asks for (76447d6b6, tests/test_drive_audit_gate.py; 45 drive tests pass); the 38
+      train pools audited on JZ by scripts/job_audit_pools.sh, 8 CPU shards FA-jeanzay-0d2ee4df 8e2ddf39 93223e26 9ef0ef66
+      af0ea43a b785811c dfd9bb86 1af592dc. One driver sent one trial per ~25 s (1800 first-wave trials in ~12.5 h against
+      the 5.2 h wave): the 600 sweeps now run on 10 drivers (detach s4bft_drive10b, round-robin shards of 60), --retry-failed
+      ''require_audit|run.py exited'' (all 28 failure logs hold the require_audit refusal); they submit once the gate passes
+      (rechecked every 20 min). Orphan FA-jeanzay-dd3a45d4 cancelled. Rate from first trials: none has run, not measured.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
