@@ -96288,7 +96288,7 @@ entries:
     '3': FA-jeanzay-ae5adf27 FA-jeanzay-78c6c90a FA-jeanzay-c1a1ce31 FA-jeanzay-4e523722 FA-jeanzay-6dfb57ac FA-jeanzay-9bf61be3
       FA-jeanzay-55d127f1 FA-jeanzay-9dc390c5 FA-jeanzay-61fa6c01 FA-jeanzay-cbdcd723 FA-jeanzay-13740d07 FA-jeanzay-529b15ea
       FA-jeanzay-d37968d0 FA-jeanzay-88bc49d3 FA-jeanzay-9ca8bdb7
-    '1': detach ftedge_s7g
+    '1': detach ftedge_s7read
     '4': FA-jeanzay-0c41ed2a FA-jeanzay-a50c3e7e FA-jeanzay-e89b1ba0 FA-jeanzay-0fbe496e FA-jeanzay-90f42e0c  FA-jeanzay-2e000173
     '5': detach ftedge_s7g
   targets:
@@ -96548,7 +96548,7 @@ entries:
     '2': '2026-12-14T15:04:10+00:00'
     '3': '2026-12-14T18:01:48+00:00'
     '4': '2026-12-14T18:02:32+00:00'
-    '1': '2026-12-14T17:33:22+00:00'
+    '1': '2026-12-14T18:07:50+00:00'
     '5': '2026-12-14T17:33:32+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
