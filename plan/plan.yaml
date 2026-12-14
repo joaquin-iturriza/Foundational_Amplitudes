@@ -86833,6 +86833,10 @@ entries:
   - text: (b) at low priority
     said_at: 2026-12-08T14:16
     at: '2026-12-08T14:38:08+00:00'
+  - text: For everything else, I really have no idea what you are trying to say, the plots are unreadable and it should be
+      very obvious to you.
+    said_at: 2026-12-14T20:03
+    at: '2026-12-14T20:08:53+00:00'
   setup:
     lines:
     - text: 'Pretraining (ltu_pre_shstd_TL1, same shape for _T, _slim_, _maitre_): one trial at fixed HPs, 64000 steps, written
