@@ -105352,6 +105352,24 @@ entries:
       F_R (Jean Zay CPU job 1855722, per_event.py fetch) and F_g diagram coupling products per process (CC CPU job 66965647,
       fails.py diagrams), to test whether the gluon branch''s mean over diagrams of mixed coupling orders sets the level the
       network misses.'
+  - at: '2026-12-14T11:41:47+00:00'
+    text: '2026-12-14 step 2 result (fails.py at 876921c61, data at fde90c3db; no GPU job). Per group, med m_g vs m_R, med
+      log10(m_g/m_R), probes worse/better beyond 0.21 (fails.py summary): held out no external gluon 208: 0.548 vs 0.709,
+      -0.116, 5/69; held out external gluons 116: 0.559 vs 0.472, +0.041, 33/25; held out no trained neighbour 29: 1.258 vs
+      0.674, +0.323, 18/5; held out one loop 30: 3.64 vs 2.67, +0.092, 9/4; gg->ZH 2: 9.45 vs 3.05, +0.507; trained no gluon
+      749 -0.091; trained gluons 388 0.000 (51 better, 3 worse); trained loop-induced 16 -0.027. Of F_g''s worse probes the
+      level offset |med Delta| exceeds the spread in 16/18, 9/9, 2/2, 27/33. Causes: (a) no gain with external gluons: F_g
+      = F_R times the coupling part (median propagator part ln F_R - ln F_P -0.011 over 388 trained gluon processes, fails.py
+      parts), so the per-event spread of T is unchanged (median log10 sd_g/sd_R 0.000 vs -0.112 without gluons; fails.py spread);
+      (b) the losses are level offsets where T_g''s level departs from the trend of the trained processes'' particle content:
+      |med T - fit(content)| no trained neighbour 2.72 (T_g) vs 1.68 (T_R), external gluons 2.05 vs 1.03, no gluon 0.83 vs
+      1.22; the F_g arm''s med Delta follows it on the no-neighbour probes (Spearman -0.64; F_R -0.51) (fails.py content);
+      on the 2->5 gluon losers the departure is F_g''s coupling part (acdgh 4.9, addxgz 3.4, dxguzz 3.9; propagator part 0,
+      -1.1); (c) loop-induced: the coupling part is +9.8 median (the loop factor (16 pi^2)^2 = e^10.1) over the 16 trained,
+      gg->ZH 9.8-10.1 inside their range, yet the F_g arm puts ZH''s level 6.8-12.1 low with the wrong ln s_hat slope (Delta
+      slope -0.97/-3.29 vs F_R 0.27/1.51, per_event.py); not explained further. Ruled out: the diagram mean diluting coupling
+      orders (ln max_d - ln mean_d of coupling products at most 1.99 over trained gluon processes, no relation to T_g - T_R,
+      r -0.22; fails.py diagrams).'
   ask: 'Your hold: on 2026-12-08 you said "1. Not yet" (D912) to testing Suprio''s own setup, i.e. his events, held-out d
     dbar -> ZZZ and u ubar -> ZZZ, F_g against F_R at more seeds than his seed 42 (this entry''s step 1). Since then our catalog_v4
     pretraining pair has shown F_g 2.9x better than F_R on d dbar -> ZZZ (median |ln(|M|^2_pred/|M|^2_true)| 0.215 against
