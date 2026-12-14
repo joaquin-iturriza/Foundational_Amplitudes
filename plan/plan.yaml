@@ -41803,12 +41803,10 @@ entries:
     answered_at: '2026-12-14T17:34:36.935000+00:00'
     decision: D941
   owner:
-    agent: aa8e4f36a177532ad
-    state: closed
-    since: '2026-12-14T11:41:33+00:00'
-    state_at: '2026-12-14T17:29:32.804000+00:00'
-    context: 288880
-    context_at: '2026-12-14T17:24:08+00:00'
+    agent: a00f76e5df91f2ecd
+    state: working
+    since: '2026-12-14T17:45:18+00:00'
+    state_at: '2026-12-14T17:45:18+00:00'
   step_waits:
     '3': '2026-12-15: deferred, marked for later on 2026-11-17; no run'
   findings:
