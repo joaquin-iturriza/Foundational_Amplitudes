@@ -92432,10 +92432,6 @@ entries:
       reference (llm_compare''s runs), on catalog_v4 and Daniel''s interpolation split (shared with catalog_case), searched
       HPs around the working points, 3 seeds; 4b''s extrapolations of the same setups (t t~ H, multi-H) with kinematic distributions
       go to extrap_explain.'
-    3: 'PDG ids through the linear encoder on the external top: retrain the two species arms (PDG id, linear; PDG id + mass,
-      linear) with one column per PDG id, the top''s masses sharing the top''s column as the tokenizer does (particle_ids.build_property_matrix
-      species_onehot), seed 42, catalog_case''s large-width cell, then their zero-shot reads; 2 x 20.5 GPU-h + 2 x 1.6. Waits
-      on Joaquin (D922: one pretraining per cell).'
     4: 'One-entry-out read, the charge Q removed (run FA-ccin2p3-e7769078, qnabl_v4_no_BL_no_Q_large_s42): its zero-shot catcase_read
       (scripts/job_catalog_v3_short.sh, REREAD=FA-ccin2p3-e7769078, design 2026-12-14 settings), then ablation_read.py read
       --set entries once every arm''s read exists; verdict per group against the canonical-table arm'
@@ -92569,12 +92565,6 @@ entries:
       if:
       - 'one conditioning wins inside the SM beyond the seed spread: it is adopted'
       - 'they are level within spread: the simplest (pIDs) unless BSM extrapolation (D634) separates them'
-    3:
-      feeds: whether PDG ids through the property encoder read the 172.5 GeV top like the token, and whether the mass columns
-        carry the top's mass (D630, D633)
-      if:
-      - 'Joaquin: retrain them: design, review, run, read H3 against the token cell'
-      - 'Joaquin: no: H3 stays apart for the species arms and the mass-column question rests on the quantum-number arms'
     4:
       feeds: whether the charge Q stays in the canonical encoding (D630)
       if:
