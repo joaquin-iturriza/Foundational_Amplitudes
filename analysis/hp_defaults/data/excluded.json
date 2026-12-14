@@ -15,34 +15,49 @@
 "why": "no training-set size recorded"
 },
 {
+"sweep": "catcase_dan_pid_fullT",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
 "sweep": "cbs_b16384",
 "setting": "pretraining",
 "why": "best trial read from neither val_loss_no_reg nor the harvest objective"
 },
 {
 "sweep": "cbs_b2048",
-"setting": "pretraining",
-"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
 },
 {
 "sweep": "cbs_b32768",
-"setting": "pretraining",
-"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
 },
 {
 "sweep": "cbs_b4096",
-"setting": "pretraining",
-"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
 },
 {
 "sweep": "cbs_b8192",
-"setting": "pretraining",
-"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
 },
 {
 "sweep": "cbs_smoke_b32768",
-"setting": "pretraining",
-"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "cov_v4_long_hpo8_cc_17056",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "cov_v4_long_hpo8_cc_68224",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
 },
 {
 "sweep": "dvirt_sweep",
@@ -175,6 +190,11 @@
 "why": "no training-set size recorded"
 },
 {
+"sweep": "kit_final_ttvirt",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
 "sweep": "kit_hpo_smoke",
 "setting": "scratch",
 "why": "one trial: no search over lr"
@@ -190,14 +210,89 @@
 "why": "no setting (neither fine-tune nor a process count)"
 },
 {
-"sweep": "llmcmp_c_qperp",
-"setting": null,
-"why": "no setting (neither fine-tune nor a process count)"
-},
-{
 "sweep": "lloca_test_sweep_001_localtest",
 "setting": "pretraining",
 "why": "no training-set size recorded"
+},
+{
+"sweep": "ltumk_scr_gg_ttbar_nlo_d5",
+"setting": "scratch",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "ltumk_scr_uubar_ZZ_nlo_d4",
+"setting": "scratch",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "ltumk_scr_uubar_ZZ_nlo_d5",
+"setting": "scratch",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "ltumk_scr_uubar_ddbar_qcdborn_nlo_d4",
+"setting": "scratch",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "ltumk_scrvb_gg_ttbar_nlo_d4",
+"setting": "scratch",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "ltumk_scrvb_gg_ttbar_nlo_d7",
+"setting": "scratch",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "ltumk_scrvb_gg_ttbar_nlo_d8",
+"setting": "scratch",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "ltumk_scrvb_uubar_ZZ_nlo_d5",
+"setting": "scratch",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "ltumk_scrvb_uubar_ZZ_nlo_d6",
+"setting": "scratch",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "ltumk_scrvb_uubar_ZZ_nlo_d7",
+"setting": "scratch",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "ltumk_scrvb_uubar_ZZ_nlo_d8",
+"setting": "scratch",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "ltumk_scrvb_uubar_ddbar_qcdborn_nlo_d4",
+"setting": "scratch",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "ltumk_scrvb_uubar_ddbar_qcdborn_nlo_d5",
+"setting": "scratch",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "ltumk_scrvb_uubar_ddbar_qcdborn_nlo_d6",
+"setting": "scratch",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "ltumk_scrvb_uubar_ddbar_qcdborn_nlo_d7",
+"setting": "scratch",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "ltumk_scrvb_uubar_ddbar_qcdborn_nlo_d8",
+"setting": "scratch",
+"why": "one trial: no search over lr"
 },
 {
 "sweep": "mse_scratch_hpo",
@@ -215,14 +310,9 @@
 "why": "no training-set size recorded"
 },
 {
-"sweep": "pre_zng3hpo_A7",
-"setting": null,
-"why": "no setting (neither fine-tune nor a process count)"
-},
-{
 "sweep": "pre_zng3hpo_A7_smoke50",
-"setting": null,
-"why": "no setting (neither fine-tune nor a process count)"
+"setting": "pretraining",
+"why": "one trial: no search over lr"
 },
 {
 "sweep": "preproc_global",
@@ -788,6 +878,16 @@
 "sweep": "tp_zng_d1e4_adam_smoke50_zgggg",
 "setting": "scratch",
 "why": "one trial: no search over lr"
+},
+{
+"sweep": "ws_c1_k533_hpo8",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "ws_c1_k533_mse_wsd_hpo8",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
 },
 {
 "sweep": "ws_grow_k533_zeroshot_hpo8_rerun",
