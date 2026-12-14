@@ -140,6 +140,59 @@ def test_dimless_without_mass_column():
     assert torch.equal(run(o), run(o2))
 
 
+
+def test_legacy_spin_onehot_false_under_d630_default():
+    """step 4 gap: a legacy config with spin_onehot=false (or color_onehot=false) under D630's default drop list
+    failed the unmatched-name assert on spin_is_1.5 / color_overflow; those names only an option switched off would
+    build are skipped, B and L still dropped, and a misspelt name is still refused"""
+    for kw in (dict(CANON, spin_onehot=False), dict(CANON, color_onehot=False), {}):
+        a, na = P.build_property_matrix(**kw)
+        b, nb = P.build_property_matrix(**kw, drop_properties=tuple(NEW_DEFAULT))
+        assert nb == [n for n in na if n not in NEW_DEFAULT] and "baryon_number" not in nb and "lepton_number" not in nb
+        assert np.array_equal(b, a[:, [na.index(n) for n in nb]])
+    try:
+        P.build_property_matrix(**dict(CANON, spin_onehot=False), drop_properties=("spin_is_1.6",))
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("a misspelt drop name was accepted")
+
+
+def test_resumed_run_keeps_its_own_table(tmp_path):
+    """step 4 gap: a run resumed (warm_start_idx set) from config/amplitudes.yaml, as run_trial.py composes a DyHPO
+    continuation, took D630's default instead of the table its checkpoint was built with. It now reads its run_dir's
+    config.yaml (a key it lacks at the pre-default value), in _init_experiment, before this segment's config.yaml
+    overwrites it"""
+    from omegaconf import OmegaConf
+    import experiment as E
+    from experiment import resolve_property_keys
+    rd = str(tmp_path / "run")
+    os.makedirs(rd)
+    OmegaConf.save({"data": {"spin_onehot": True}}, os.path.join(rd, "config.yaml"))   # a pre-D630 run
+    c = OmegaConf.create({"data": {"drop_properties": list(NEW_DEFAULT), "species_onehot": False}, "run_dir": rd,
+                          "fine_tune": {"pretrained_path": None}, "warm_start_idx": 3})
+    resolve_property_keys(c, resumed=True)
+    assert list(c.data.drop_properties) == [] and c.data.species_onehot is False
+    # the hook: AmplitudeExperiment._init_experiment resolves it while warm_start is set, before full_run's save
+    exp = E.AmplitudeExperiment.__new__(E.AmplitudeExperiment)
+    exp.cfg = OmegaConf.create({"data": {"drop_properties": list(NEW_DEFAULT), "species_onehot": False},
+                                "run_dir": rd, "fine_tune": {"pretrained_path": None}, "warm_start_idx": 3})
+    orig = E.BaseExperiment._init_experiment
+    try:
+        E.BaseExperiment._init_experiment = lambda self: (setattr(self, "warm_start", True), "r")[1]
+        assert exp._init_experiment() == "r"
+    finally:
+        E.BaseExperiment._init_experiment = orig
+    assert list(exp.cfg.data.drop_properties) == []
+    # a new run (warm_start False) keeps the default
+    exp.cfg.data.drop_properties = list(NEW_DEFAULT)
+    try:
+        E.BaseExperiment._init_experiment = lambda self: (setattr(self, "warm_start", False), "r")[1]
+        exp._init_experiment()
+    finally:
+        E.BaseExperiment._init_experiment = orig
+    assert list(exp.cfg.data.drop_properties) == NEW_DEFAULT
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

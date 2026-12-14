@@ -543,8 +543,13 @@ def build_property_matrix(spin_onehot=False, color_onehot=False,
         mat, names = standardize_property_columns(mat, names)
     if drop_properties:
         hit = lambda n: any(n == d or (d.endswith("*") and n.startswith(d[:-1])) for d in drop_properties)
+        # a name of a column that only an encoding option switched off here would build (spin_is_1.5 without
+        # spin_onehot, color_overflow without color_onehot: a legacy config under D630's default) has nothing to drop
+        every = names if (spin_onehot and color_onehot and is_massless and generation_onehot) else (
+            list(PARTICLE_FEATURE_NAMES) + build_property_matrix(spin_onehot=True, color_onehot=True,
+                                                                 is_massless=True, generation_onehot=True)[1])
         unknown = [d for d in drop_properties if not any(n == d or (d.endswith("*") and n.startswith(d[:-1]))
-                                                         for n in names)]
+                                                         for n in every)]
         assert not unknown, f"drop_properties: no built column matches {unknown} (columns: {names})"
         cols = [j for j, n in enumerate(names) if not hit(n)]
         mat, names = mat[:, cols], [names[j] for j in cols]

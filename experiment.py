@@ -244,17 +244,22 @@ def resolve_target_keys(cfg):
 _PROP_KEYS = (("drop_properties", []), ("species_onehot", False))
 
 
-def resolve_property_keys(cfg):
+def resolve_property_keys(cfg, resumed=False):
     """A fine-tune (and a HETEROSC run's sigma stage) keeps its parent's property table: data.drop_properties and
     data.species_onehot are read from the parent's config.yaml, a key it lacks at the value it was built with (the
-    parent's particle encoder takes that table's width, D630's new default would not load into it)."""
+    parent's particle encoder takes that table's width, D630's new default would not load into it). A resumed run
+    (`resumed`: warm_start_idx set, composed from config/amplitudes.yaml as run_trial.py does) keeps its own: the keys
+    are read from its run_dir's config.yaml, which must be read before this segment overwrites it."""
     ft = cfg.get("fine_tune", None)
     pp = ft.get("pretrained_path", None) if ft is not None else None
-    if not pp:
+    if resumed:
+        pcfg = os.path.join(cfg.run_dir, "config.yaml")
+    elif not pp:
         return
-    pcfg = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(pp))), "config.yaml")
+    else:
+        pcfg = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(pp))), "config.yaml")
     if not os.path.exists(pcfg):
-        LOGGER.warning(f"fine-tune: no {pcfg}: the property-table keys stay as configured")
+        LOGGER.warning(f"no {pcfg}: the property-table keys stay as configured")
         return
     pd = OmegaConf.load(pcfg).get("data", {})
     with open_dict(cfg):
@@ -393,11 +398,18 @@ def _sidecar_rows(n):
 
 
 class AmplitudeExperiment(BaseExperiment):
+    def _init_experiment(self):
+        run_name = super()._init_experiment()
+        if self.warm_start:   # before full_run saves this segment's config.yaml over the one the checkpoint was built with
+            resolve_property_keys(self.cfg, resumed=True)
+        return run_name
+
     def init_physics(self):
         assert not self.cfg.training.force_xformers
         resolve_target_keys(self.cfg)
         resolve_model_block(self.cfg)
-        resolve_property_keys(self.cfg)
+        if not getattr(self, "warm_start", False):   # a resumed run took its own table in _init_experiment
+            resolve_property_keys(self.cfg)
 
         # Recipe-based data path: derive the dataset name list / amp_orders from
         # the `data.processes` spec before anything reads cfg.data.dataset.
