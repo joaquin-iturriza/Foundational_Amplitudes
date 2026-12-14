@@ -18355,6 +18355,18 @@ entries:
       kind opened E9273; one lxplus down report naming the hop); (4) replaced by the claudemd-keeper''s widened pillar 54debf37e
       and one pass over every rule carrier (keeper PASS 092bd0da0). D778 a-e (merge 821770997, finding 2026-12-04T11:59) extends
       (1) and (2). Nothing left on the step.'
+  - at: '2026-12-14T00:19:53+00:00'
+    text: '2026-12-14 step 35 re-measure (python3 tools/token_share.py --refusals --since 2026-12-04T00:00 --until 2026-12-11T00:00
+      at f1be01b3d; analysis/agent_redesign/refusal_cost_2026-12-04_2026-12-11.json): 7 days, 1560 refusals, tokens after
+      them 303.8-838.3M = 4.7-12.9% of 6523.3M (2026-11-09..23, 14 days: 1000 refusals, 5.0-13.7%). Per day: 223 refusals
+      and 43-120M tokens against 71 and 18-48M (the share held, the volume tripled). By role (upper): main session 34.0% (was
+      32.1%), owners 8.5% (6.5%), mechanical workers 8.5%, reviewers 1.0%. Top ten (upper M): stop ''resume the entry''s owner''
+      169.9 (main, 162), agent stop ''steps left uncovered'' 86.5 (owners 65), submit placement 79.0 (232; includes the 9
+      --check/--help pipe misfires fixed 92ad757f7), REPEATED REFUSAL 36.3, submit design 35.5, commit ''review overdue''
+      31.5 (now a note, 71e505c5c), figures not sent 29.3, brief rules block 24.2, findings not sent 22.7, events with no
+      owner 21.4. The window ends before the 2026-12-13 gate changes (fail-open, review-overdue note, notes instead of refusals
+      8fa919db0/fed13487a), so the outcome rule (refusals per day fall) is read on the window after them; re-measure 2026-12-21
+      on 2026-12-14..12-21. Tool fix f1be01b3d: the refusal figure''s axis read ''14 days'' for any window.'
   handoff:
     state: 'tests/test_setup_scenarios.py 480/480 at a0968bbd9 (`.venv-cpu/bin/python tests/test_setup_scenarios.py`), repo-reviewer
       a64aac10651ba691a PASS at 9108b03a7. tests/test_hooks_real.py was 138/153 at a0968bbd9; at 7cde0e6c3 the stop_conditions
