@@ -41725,7 +41725,7 @@ entries:
       something or not?''; D882 ''Yes, that pid vs qn is replaced.''; no earlier result (searched docs/results.tex for kit_bulk,
       kit_median, pidqn: draft figures, not results)'
     blocks: nothing
-    blocks_steps: &id003 []
+    blocks_steps: []
   - ask: 'Your hold: D642 ("In any case, I didn''t ask you to redraw figure in the draft, I want to see the new figures then
       we decide what we do.", covering draft_rewrite steps 5(b), 5(c): no draft figure redrawn until you decide). You saw
       the median versions as separate files on 1 December, after your "If possible yes". For each of these seven draft figures,
@@ -41773,6 +41773,19 @@ entries:
     - 5
     answered_at: '2026-12-14T16:54:50.618000+00:00'
     decision: D938
+  - ask: 'Your hold: on redrawing the draft''s figures you said "I want to see the new figures then we decide what we do."
+      (D642). Figs. 14 and 16 are settled (D938: both the median and the MSE versions go in). For the other four, does the
+      median version replace the MSE version, or go in beside it as for 14 and 16: Fig. 18 (unseen particles; ''about five
+      times worse'' becomes about 2.2 times), Fig. 20 left panel (target; within the pretrained range the targets are level,
+      0.96), Fig. 21 (Muon against AdamW; the text holds in both), Fig. 22 (a few events of a new process; in the median the
+      gain holds on 3 of 8 axes, so its subsection''s conclusion changes)?'
+    at: '2026-12-14T16:56:20+00:00'
+    searched: site decisions D642, D938, D466, D467; the draft_rewrite entry; medpairs text sent 2026-12-14
+    prior: D642 "In any case, I didn't ask you to redraw figure in the draft, I want to see the new figures then we decide
+      what we do."; D938 "both go in then"; finding 2026-12-14 (the seven median/MSE pairs)
+    blocks: swapping Figs. 18, 20, 21, 22 in the draft
+    blocks_steps: &id003
+    - 5
   owner:
     agent: aa8e4f36a177532ad
     state: stopped
@@ -43286,18 +43299,17 @@ entries:
     checked_at: '2026-12-08T10:41:07+00:00'
   step_waits_at:
     '6': '2026-12-08T10:55:43+00:00'
-  ask: 'Scope: keep or revert each of the four draft changes already in the working draft: Fig. 28 (bulk MSE) -> bulk panels
-    of Figs. 29-31; Fig. 27 (median log|M|^2 in the limits) -> limit panels of Figs. 29-31; Fig. 17 (pID vs QN MSE scatter)
-    -> the zero-shot box plot; the Benchmark paragraph rewritten for LLoCa + factor and L-GATr slim on R or V/B-U'
-  waiting_since: '2026-12-09T16:26:12+00:00'
-  searched: 'site decisions: D880/D881/D882 authorise replacing obviously replaced figures and pidqn; none names the Benchmark
-    paragraph or confirms these replacements after seeing them'
-  ask_prior: 'D880 ''Okay, if these results obviously replace something in the draft, then just replace it instead of leaving
-    the old things there, but tell me first.''; D881 ''It is obviously replaced, what are you talking about, these are exactly
-    the same figures but intentionally deciding to show the configurations that matter, what is your understanding of replacing
-    something or not?''; D882 ''Yes, that pid vs qn is replaced.''; no earlier result (searched docs/results.tex for kit_bulk,
-    kit_median, pidqn: draft figures, not results)'
-  blocks: nothing
+  ask: 'Your hold: on redrawing the draft''s figures you said "I want to see the new figures then we decide what we do." (D642).
+    Figs. 14 and 16 are settled (D938: both the median and the MSE versions go in). For the other four, does the median version
+    replace the MSE version, or go in beside it as for 14 and 16: Fig. 18 (unseen particles; ''about five times worse'' becomes
+    about 2.2 times), Fig. 20 left panel (target; within the pretrained range the targets are level, 0.96), Fig. 21 (Muon
+    against AdamW; the text holds in both), Fig. 22 (a few events of a new process; in the median the gain holds on 3 of 8
+    axes, so its subsection''s conclusion changes)?'
+  waiting_since: '2026-12-14T16:56:20+00:00'
+  searched: site decisions D642, D938, D466, D467; the draft_rewrite entry; medpairs text sent 2026-12-14
+  ask_prior: D642 "In any case, I didn't ask you to redraw figure in the draft, I want to see the new figures then we decide
+    what we do."; D938 "both go in then"; finding 2026-12-14 (the seven median/MSE pairs)
+  blocks: swapping Figs. 18, 20, 21, 22 in the draft
   blocks_steps: *id003
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
