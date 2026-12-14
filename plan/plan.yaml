@@ -101447,6 +101447,13 @@ entries:
       as s4bft_drive10b), target 4 h for 342 first-wave jobs. Under the design''s ''no retrain'' branch they run from the
       present parents; the t t~ H species comparisons are read with them. Added cost at the design''s upper bound 0.53 s/step:
       832.6 GPU-h (714 sweeps 5216.6 vs 600 4384.0).'
+  - at: '2026-12-14T23:52:36+00:00'
+    text: '2026-12-15: repo-reviewer blocking point: storyline4b.py drew e+e- -> H H nu_e nu_e~ dsigma at 3000 GeV only (EE_SQRTS,
+      from the ee4_epem_hhvevex pool that mixes 365/500/1000/3000 GeV); searched site decisions (energy, sqrt, 3000, TeV),
+      the entry''s design and Joaquin''s words on it: no source picks one energy. Fixed at fa3ae62a7: one record and figure
+      set per collider energy the pool holds (figure names _<E>GeV, sqrt(s) under the process in the legend title; the scored-pool
+      delta once per probe); tests/test_storyline4b.py reads a two-energy fixture (one record per energy, n/2 events each).
+      Re-read on CC FA-ccin2p3-6ac46451 (REREAD of FA-ccin2p3-edff11d5''s read under step 2''s passed design).'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
