@@ -16590,8 +16590,8 @@ entries:
     '38': '2026-12-15: re-check .claude/.sent_figs for the 10 held figures (main session sends them)'
     '39': '2026-12-15: the main session sends the set-aside list (scratchpad set_aside_list.txt); re-check the main transcript'
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
-    '41': detach restore13_tests and detach pre13_scen (scenario baseline at f14ddc332); repo-reviewer a64aac10651ba691a PASSED
-      restore13 at fdf4d6e06; merge after both are read
+    '41': repo-reviewer a64aac10651ba691a's re-check of restore13 at 68594c88f; then merge into trunk and copy the dispatcher
+      back
   owner:
     agent: ab55ae5bb519969b4
     state: working
@@ -18470,7 +18470,7 @@ entries:
     '12': '2026-12-13T18:29:15+00:00'
     '30': '2026-12-13T18:29:22+00:00'
     '35': '2026-12-14T00:20:10+00:00'
-    '41': '2026-12-14T10:35:43+00:00'
+    '41': '2026-12-14T10:42:02+00:00'
   setup:
     lines:
     - text: The main session's Stop runs plan_check.py through dispatch.py (settings.json:38, under Stop); figures_handed_back
