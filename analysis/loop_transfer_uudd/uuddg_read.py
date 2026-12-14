@@ -452,6 +452,12 @@ def claims():
                 o["soft"] = c[f"ftLddgsoftvbfix/d{k}"]["med_abs_ln"]["median"]
                 o["soft_min"], o["soft_max"] = (c[f"ftLddgsoftvbfix/d{k}"]["med_abs_ln"][q] for q in ("min", "max"))
                 ar = dict(arm, soft="ftLddgsoftvbfix", r10k="ftLddgrand10kvbfix")
+                # per seed (n=3: min, median, max are the seeds): the best seed of the three 2->2 parents against soft's worst
+                p22 = [c[f"{arm[a]}/d{k}"]["med_abs_ln"] for a in ("l22", "off42", "off43") if f"{arm[a]}/d{k}" in c]
+                if len(p22) == 3:
+                    o["p22_seed_min"], o["p22_seed_max"] = min(m["min"] for m in p22), max(m["max"] for m in p22)
+                    o["off43_min"], o["off43_max"] = p22[2]["min"], p22[2]["max"]
+                    o["p22_seed_min_over_soft_max"] = o["p22_seed_min"] / o["soft_max"]
                 pairs = [("soft", "rand"), ("hard", "soft"), ("soft", "ddg"), ("l22", "soft"), ("off42", "soft"), ("off43", "soft")]
                 if f"ftLddgrand10kvbfix/d{k}" in c:   # the row-count control
                     o["r10k"] = c[f"ftLddgrand10kvbfix/d{k}"]["med_abs_ln"]["median"]
