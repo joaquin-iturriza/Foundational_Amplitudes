@@ -42423,6 +42423,13 @@ entries:
       95-100) confirmed from eeuu_reson_clean_med.json; the 4th point near the pole is 100-110 GeV, caption lists all 8 bins.
       Captions in scratchpad medpairs/med_<fig>.caption.txt, all check_caption OK; text for Joaquin medpairs/text_for_joaquin.txt.
       Fig. 23 stays MSE (161 cells missing; overall() ranks only complete curves).'
+  - at: '2026-12-14T17:00:06+00:00'
+    text: '2026-12-14 D938 applied: draft ~/drafts/fm_amplitudes_2026-12-08 (the working draft; ~/drafts/fm_amplitudes is
+      the 2026-10-14 copy, untouched) Figs. 14 (genmix) and 16 (steer) carry the median version under the MSE version; captions
+      say top MSE, bottom median, same runs; genmix text: pooled median lowest at f=0, 3.3e-4 -> 8.1e-4 at f=0.5 (eeuu_reson_clean_med.json);
+      steer text: MSE lower in every y_min decade from 1e-5 up (was ''from 1e-6'', where gamma=3 is higher, 0.0073 vs 0.0053),
+      median per decade at most 22% apart, peak median down 1.6x at gamma=3 against 2.5 in MSE (steering_eval_summary.json).
+      Builds 98 pp; pages 22, 24.'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
