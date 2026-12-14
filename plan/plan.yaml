@@ -16575,7 +16575,8 @@ entries:
     '14': 'Joaquin bringing back the deck cold-read agent (D261: ''we will do it later'')'
     '28': the main session's go after this owner's 2026-11-19 report (an interactive terminal session with Code Mode on must
       be started by hand)
-    '35': '2026-12-14: its 2026-12-10 re-measure date has come; run token_share.py --refusals on 2026-12-04..12-11'
+    '35': '2026-12-21: re-measure refusal cost on 2026-12-14..12-21, the first full week after the 2026-12-13 gate changes
+      (token_share.py --refusals), against 2026-12-04..12-11 and 2026-11-09..23'
     '38': '2026-12-14: re-check against the owed-figure gate (stop_conditions.py --owed) whether these figures were sent;
       the cold read a1515552db10fd724 handed back 2026-12-04T15:15'
     '39': '2026-12-14: re-check whether the owed_triage list (scratchpad owed_triage.tsv, 25 items set aside 2026-12-04) was
@@ -18400,7 +18401,7 @@ entries:
     '11': '2026-12-13T18:29:05+00:00'
     '12': '2026-12-13T18:29:15+00:00'
     '30': '2026-12-13T18:29:22+00:00'
-    '35': '2026-12-13T18:29:32+00:00'
+    '35': '2026-12-14T00:20:10+00:00'
   setup:
     lines:
     - text: The main session's Stop runs plan_check.py through dispatch.py (settings.json:38, under Stop); figures_handed_back
