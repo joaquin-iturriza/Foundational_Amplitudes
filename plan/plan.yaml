@@ -96065,6 +96065,12 @@ entries:
     units: null
     start: '2026-12-14T16:02:11+00:00'
     at: '2026-12-14T16:02:11+00:00'
+  - batch: ftedge_s9
+    wall_h: 0.4
+    jobs: 15
+    units: null
+    start: '2026-12-14T16:33:22+00:00'
+    at: '2026-12-14T16:33:22+00:00'
   findings:
   - at: '2026-11-30T03:46:27+00:00'
     text: '2026-11-30 step 2 b b~ -> Z Z: the F arm (fine-tune at its search best, trial_1678''s HPs: lr_scale 2.64 -> lr
