@@ -344,6 +344,7 @@ def curve_figs():
     cur = json.load(open(CURVES))
     srch = {x["sweep"]: x for x in json.load(open(os.path.join(ROOT, "analysis", "hp_defaults", "data", "batch_choice.json")))["searches"]}
     rows, _ = compare(one_loop("med_abs_ln"), "F")
+    tmed = {c: (float(np.median(k)), float(np.median(a))) for c, k, a, _ in rows}   # the selecting test medians, K and B2
     cells = [c for c, _, _, v in rows if v == "HIGHER"]
     by = {}
     for c in cells:
@@ -370,15 +371,21 @@ def curve_figs():
             yl = min_ylim(runs) if c in CAPPED else upto_min_ylim(runs)
             if c in CAPPED:
                 capped.append(i)
+            hi_win = {}
             for arm, rs in (("K", runs[:3]), ("F", runs[3:])):   # no point is clipped: each one above the range is a triangle on the top edge
                 for r in rs:
                     assert min(r["val_curve"]) >= yl[0]
-                    recs += [{"panel": i - 1, "arm": f"up{arm}", "x": a, "y": yl[1] - (yl[1] - yl[0]) / 50}
-                             for a, b in zip(r["val_steps"], r["val_curve"]) if b > yl[1]]
+                    for a, b in zip(r["val_steps"], r["val_curve"]):
+                        if b > yl[1]:
+                            top = hi_win.setdefault((arm, a // 500), (b, a))   # one marker per 500 steps per batch: the window's highest point
+                            hi_win[(arm, a // 500)] = max(top, (b, a))
+                recs += [{"panel": i - 1, "arm": f"up{arm}", "x": a, "y": yl[1] - (yl[1] - yl[0]) / 50}
+                         for (g, _), (b, a) in hi_win.items() if g == arm]
             D = srch[c]["D_train"]
             who, target, ex, ylab = P[c]
             brk = "\n" if "\\to d\\bar dg$" in who else " "   # a long label ran into the frame: the target on its own line
-            panels.append({"label": f"({i}) {who},{brk}{target}\n$D_{{\\rm train}}={D:.0f}$" + ("\n" + ", ".join(ex) if ex else ""),
+            panels.append({"label": f"({i}) {who},{brk}{target}\n$D_{{\\rm train}}={D:.0f}$" + ("\n" + ", ".join(ex) if ex else "")
+                           + f"\ntest med $B^*$: {tmed[c][0]:.2g}\ntest med $B_2$: {tmed[c][1]:.2g}",
                            "ylim": yl, "ylabel": ylab})
             lines.append(f"({i}) {arm_plain(P[c])}, D_train = {D:.0f}, B* = {Bs}, B2 = {B2} [{c}]")
         arms = {}
@@ -407,7 +414,10 @@ def curve_figs():
                "sign classifier's cross-entropy. Each panel's y range covers every curve from step 200 up to "
                "its minimum (min L_val), with room above; every validation point above the top of the range (a spike, or a "
                "rise after the minimum) is drawn as a triangle on the top edge at its step, in its batch's colour (legend: "
-               "\"beyond range\"). "
+               "\"beyond range\"), at most one per 500 steps per batch (the window's highest point). Each panel's last two lines "
+               "line gives the two batches' test median of |ln(|V_pred|/|V_true|)|, the median over the three seeds of each "
+               "run's best checkpoint, which is what selected the panel (B2 higher than B* beyond the seeds' range): "
+               "two lines \"test med B*: x\" and \"test med B2: y\". "
                "Panel labels: training (scratch, or fine-tuned from the tree, "
                "tree + one-loop (tree+1L) or one-loop (1L) pretraining; 1L+e+e- -> d d~ g = the one-loop 2 -> 2 pretraining "
                "plus the one-loop e+e- -> d d~ g pool, recipes/ltu_mk_L22ddg.yaml), the target (V the one-loop virtual, "
