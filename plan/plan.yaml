@@ -100233,6 +100233,66 @@ entries:
       / -0.195 zero shot; par:uuddg-split 1.72-1.92 vs bands 1.17-1.37. Searched: results.tex storyline 4b, fine-tun with
       ttH/httx/multi-Higgs, qnabl, catcase, _large_s42; site decisions fine-tune, 4b, ttH, multi-H, trials; the entry''s dead
       ends; no prior fine-tune of these cells.'
+  - at: '2026-12-15T00:50:37+00:00'
+    question: 'Step 8 stage B (D890, Joaquin 2026-12-08 ''go ahead'' to generating more events for a subset of held-out processes
+      to sharpen the closeness measure of D877), revised on the four FIX points of design-reviewer a284268665bec0f5e: with
+      each probe and every one of its candidates grown to the events stage A''s fit says the probe needs, is the truth''s
+      closest pretraining process resolved (the same in both disjoint halves, gap to the runner-up above the half-to-half
+      spread), and what then is the copy outcome (single closest where resolved; D918''s sets beside)?'
+    prior: 'results.tex sec:extrap-copy (c72d88f92): single closest resolved on 44 of 223 stage-A probes; stage A median beta
+      0.70 [0.64, 0.76], N_need quartiles 4.3k/13.0k/45.8k per half; D918 sets. Steps 4-7 dead ends. First stage-B design
+      (2026-12-13T19:00) FIX a284268665bec0f5e: candidates at different event counts within a probe, no times, no disk, no
+      readout code. Since: B3/B2 readout code 93f03e868, f158e4353 (test_stageb_compute, test_stageb_read_role); stage A rerun
+      with whole rankings (FA-ccin2p3-40913f6c 76cce050 f979a813 eaac3a1d 826cd93b 8b577f58), containment read data/mimic_stageb_contain.json
+      @7e208b8df. No other generation for this measure (searched stage B, N_need, mimicB, D890 in results.tex, plan, decisions).'
+    measure: 'Subset (D890 ''a subset''): the 158 stage-A probes with N_need <= 10x their events (fmax 10, D102), 104 of them
+      needing events, 54 at factor <= 1 (no new events). FIX (1): every candidate of a grown probe is grown, not its top 10:
+      stageb_contain (stage A''s whole rankings) shows a list read at F=1/8 holds F=1''s closest and runner-up in both halves
+      on 72 of 223 probes at K=10, 164 at 50, 199 at 200, and needs up to 1008 (median 19, q90 215), so no truncated list
+      can be trusted to hold the closest at 8x; at F=1/2 still 176/223 at K=10, max 938. So the pools grown are the 104 probes''
+      test pools to factor x their events and all 929 candidates on those probes'' lists (every candidate whose D2 is finite
+      at stored events, i.e. covers the probe''s bins; one not covering them has no D2 at stored events and stays out as in
+      stage A) to the largest factor among their probes; recipes/mimic_stageb.yaml @38487c025 (stageb_recipe --topk 0, stageb
+      --topk 0 @81f5fe574): 1033 entries, 69.86M new events (68.98M tree in 982 entries, 692k one-loop in 43, 186k MadEvent
+      in 8 dc_ probes), train-role store_tag mimicB, independent seed stream. B3 (93f03e868) reads each candidate of a probe
+      at that probe''s own factor (stored val + mimicB, cut to F x the stored val events, as stage A subsampled both sides
+      by one F), so no candidate sits at more events than its probe''s neighbours and the 54 factor<=1 probes reproduce compute
+      exactly (fixture test asserts it). B1: scripts/job_catalog_v4_regen.sh V4REGEN_RECIPES=recipes/mimic_stageb.yaml, 24
+      shards (V4REGEN_N=24) on CC htc, 16 CPUs, 32G; B2: zero-shot reads of v4_qn and v4_pid trial_1333 on the 104 probes''
+      mimicB pools (recipes/mimic_stageb_probes.yaml, tools/zero_shot_parent.py --split val from the train role, f158e4353);
+      B3: compute with the grown pools; per probe P_true, replicate, gap, spread; then copy outcome and D918 sets.'
+    check: 'Stage A (data/mimic_scaling.json): subsampling probe and candidates together by F moves the spread as N^-0.70
+      while the gap stays (median 0.0128), so N moves the measure. Identity: stageb_check on the new recipe (data/mimic_stageb_check.json
+      @a415b4832): 2066 of 2066 stored val/test pools reproduce their sidecar''s recipe id from the stage-B entry. Readout:
+      tests test_stageb_compute (factor<=1 reproduces compute; writes P_true, replicate, gap, resolution at F=2) and test_stageb_read_role
+      pass in .venv-cpu (f158e4353).'
+    fixed: Networks v4_qn and v4_pid trial_1333 seed 42 (D641/D727), the candidate list, the measure (reweighted D2, NBIN
+      20, NMIN 10, three observables, bins from stored events, evaluation events E), the generator commit and each pool's
+      spec (recipe id checked), train-role seed stream; every candidate of a probe read at that probe's factor.
+    control: 'The same probes at their stored events (stage A F=1, compute): resolved 44 of 158; the 54 factor<=1 probes read
+      exactly as compute (unchanged control, now truly unchanged: B3 cuts their candidates to the stored events); the false-copy
+      null and chance overlap as in D918''s read.'
+    seeds: Network seed 42, no second seed (D727); generation train-role stream of seed 42; no subsampling beyond the per-probe
+      cut.
+    outcome: 'Yes (more events resolve the closest): resolved count among the 158 above 55 (stage A''s 44 plus 2 binomial
+      sigma, sqrt(158 p(1-p)) = 5.6 at p = 44/158); then the copy outcome on the resolved probes beside D918''s sets. No:
+      within that band: the closest is not event-limited at 10x, D918''s sets stand and stage B is reported as that. Counts
+      per group and network. FIX (2) time (estimate, D926, CPU only): trees at <= 1.5 ms/event (upper bound from the same
+      setup, the D405 store_tag n1e4 train-pool regen FA-ccin2p3-1ef21c15/d05aaed9/b57afb9b/18ac9616: 2.78M events and 278
+      compiles in 4 x 16 cores x 0.09 h; results.tex l.19196 gives 0.64 ms) -> <= 29 core-h; 1033 compiles at 22.8 s (par:v4_regen_time)
+      6.5 core-h; one-loop at 0.21 core-s/event (FA-ccin2p3-54c78039: 48k one-loop gg/dd~ > tt~ events in 0.176 h on 16 cores)
+      -> 40 core-h, slowest pool the largest one-loop (41k events, ~2.4 core-h, ~0.15 h on 16 cores); MadEvent: the 8 dc_
+      train blocks each cut from one full MadEvent run of the layout (lhe_n_requested, ~122k events, 111-285 core-s per run,
+      tools/lhe_rates.py --prefix dc_) -> < 1 core-h. Total ~76 core-h over 24 shards of 16 cores: ~0.2 h per shard plus the
+      slowest pool; site pick FA --jobs 24 --gpus 0 --cpus 16 --hours 1 --mem 32G --only ccin2p3: 24 at once, done in ~1 h.
+      Target 1 h wall per shard, --time 3 h; B2 under 2 GPU-h; B3 CPU. FIX (3) disk: ~243 B/event (results.tex l.19196: 53
+      GB for the catalog''s pools) -> ~17 GB of pools (~0.7 GB per shard) under SCRATCH (train role); the recipe path builds
+      no MadEvent events dir for these entries (mg5_pipeline_final.py:2145, D208), standalones ~2.3 MB each -> ~2.4 GB; ~19.4
+      GB total against /sps/lpnhe 62 GB free (df 2026-12-15 01:46); prebuild_recipes refuses a shard whose pools do not fit.'
+    sources: 'Joaquin D890 ''go ahead''; D877 measure; D918 sets; fmax 10 <- D102; 2-sigma band <- a measured spread: the
+      binomial of stage A''s measured 44/158; containment <- a measured spread: stageb_contain on stage A''s rankings; times
+      and disk <- D926 (cost stated, not asked), measured on runs of the same setup (FA-ccin2p3-1ef21c15, FA-ccin2p3-54c78039,
+      lhe_rates, par:v4_regen_time); D208 no events dirs'
   step_waits:
     '2': FA-ccin2p3-ebce130d
     '8': FA-ccin2p3-40913f6c FA-ccin2p3-76cce050 FA-ccin2p3-f979a813 FA-ccin2p3-eaac3a1d FA-ccin2p3-826cd93b FA-ccin2p3-8b577f58
