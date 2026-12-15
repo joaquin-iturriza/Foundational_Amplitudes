@@ -108254,9 +108254,9 @@ entries:
     at: '2026-12-14T18:35:56+00:00'
   owner:
     agent: a932d2f19571a914b
-    state: working
+    state: stopped
     since: '2026-12-15T00:58:02+00:00'
-    state_at: '2026-12-15T00:58:37+00:00'
+    state_at: '2026-12-15T01:22:25+00:00'
     context: 171300
     context_at: '2026-12-15T01:13:58+00:00'
   setup:
