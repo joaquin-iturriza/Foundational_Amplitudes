@@ -108560,6 +108560,15 @@ entries:
       at d4, d5, d7 and d8, and overlap at d6. The parent-seed pair''s per-D ln ratio is +0.18/+0.01/-0.10/+0.09/-0.04. Scratch:
       ratio 0.65/0.61/0.73/0.54/0.50, disjoint at every D except d6. Merged loopr_mmap_vb2 (4465dbffa) and loopr_catread (6eff3ab80)
       after repo-reviewer a6b05a7be34fb9e89 passed; parity FA-ccin2p3-4b8562a7 submitted on CC.'
+  - at: '2026-12-15T13:39:20+00:00'
+    text: '2026-12-15 ~15:30 CET (owner a93136a81679ff3ba). Step 9 per-region figures redrawn grouped (region: two panels
+      per figure, from scratch | pretrained, matched.py @2af0a4b75; true-vs-predicted: one figure per group, 16 files). Per-bin
+      ratio of 3-seed medians (matched_step9.json bins, 12 equal-count bins): V/B-U over V/B from scratch lower in 12/12 bins
+      of sqrt(s_hat) at d4 (0.47-0.84) and d8 (0.45-0.68), of x_g at d4 (0.51-0.99) and d8 (0.39-0.85), of y at d8 (0.43-0.62)
+      and 10/12 at d4 (0.45-1.15); fine-tuned lower in 12/12 bins of sqrt(s_hat) at d4 (0.27-0.45) and d8 (0.70-0.99), of
+      x_g at d4 (0.10-0.46) and 11/12 at d8 (0.70-1.18, the softest bin 1.18), of y at d4 (0.09-0.72) and d8 (0.68-0.92).
+      The pretrained V/B arm''s error at d4 is largest in the soft/collinear bins (lowest y and x_g bins, ratio 0.09-0.10
+      there). Captions in scratchpad caps9.txt, 22 of 22 check_caption OK. Parity FA-ccin2p3-4b8562a7 still queued on CC.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
