@@ -93896,9 +93896,7 @@ entries:
     '5': FA-jeanzay-bef0bb68 (JZ file scan; then WORK freed by the main session and the five arms resubmitted)
     '6': FA-jeanzay-bef0bb68 (JZ file scan; then WORK freed by the main session and the five arms resubmitted)
     '7': FA-jeanzay-bef0bb68 (JZ file scan; then WORK freed by the main session and the five arms resubmitted)
-    '8': '2026-12-16 (D955: resubmit the five one-entry-out pretrainings on Jean Zay/lxplus once site pick places them; blocked
-      2026-12-15 by Jean Zay WORK ''Disk quota exceeded'' (touch in sweeps/ refused, the main session''s archive_runs.sh /
-      jz_archive_store) and lxplus 0 GPUs fitting 40G)'
+    '8': FA-jeanzay-bef0bb68 (JZ file scan; then WORK freed by the main session and the five arms resubmitted)
   handoff:
     state: 'Figures done: fourth cold-read fixes @73748cebb, captions scratchpad cap_1..cap_6.txt. Part 3 done @57d785933.
       Part 2: one-entry-out design PASSED (`python3 tools/plan.py show qn_embedding`, configs @ced852eb9), not submitted (no
@@ -93951,7 +93949,7 @@ entries:
     '5': '2026-12-15T13:55:29+00:00'
     '6': '2026-12-15T13:55:36+00:00'
     '7': '2026-12-15T13:55:44+00:00'
-    '8': '2026-12-15T13:53:15+00:00'
+    '8': '2026-12-15T13:55:51+00:00'
   setup:
     lines:
     - text: 'Arms: four fixed-HP pretrainings, one per chunk file analysis/qn_embedding/chunks_qnabl_v4_{no_BL,no_BL_spin,species,species_mass}_large.txt,
