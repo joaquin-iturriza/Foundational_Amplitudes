@@ -29620,8 +29620,16 @@ entries:
       (the spread re-read at 3.35 after the seed-median fix)
     blocks: only the insertion of the KIT final-setup write-up into docs/results.tex (its one sentence on the one-loop t t~
       network with hard points at the highest energy); the draft is otherwise revised and every number in it reproduces
-    blocks_steps: &id002
+    blocks_steps:
     - 25
+  - ask: 'Scope: KIT write-up, with hard points: should it say our V/B - U network is worse than the earlier LLoCa + Maitre
+      network at the highest energy (3.56x at 44.7 TeV, against a seed spread of 3.35) and better at threshold (about 400x),
+      rather than level?'
+    at: '2026-12-15T13:45:18+00:00'
+    searched: 'CLAUDE.md, site decisions --project FA: no decision settles it'
+    prior: 'no decision: asked 2026-12-15; finding 2026-12-15'
+    blocks: nothing
+    blocks_steps: &id002 []
   owner:
     agent: a1e590c5254446212
     state: stopped
@@ -41183,26 +41191,13 @@ entries:
     clause: 'kit_benchmark: the MLP on log invariants added to the KIT extrapolation figures (training region marked beside
       the extrapolation strata)'
     step: 25
-  ask: 'Scope: you asked on 2026-12-04 "We can investigate that, but first we need to rerun the kit tests with our final setup
-    instead of maitre, to make sure we are still doing good there". On the one-loop e+e- -> t t~ virtual with the hard training
-    points added, L-GATr slim on V/B - U has a median |ln(|V|_pred/|V|_true)| of 1.59e-3 at sqrt s = 44.7 TeV against 4.45e-4
-    for the earlier LLoCa network with the Maitre asymptotic factor, a factor 3.56 worse, while at threshold (beta = 1.3e-4)
-    it is 5.9e-7 against 2.3e-4, about 400 times better. We call two networks level when their ratio stays inside the spread
-    of three repeated seeds of the u u~ g networks. That spread was re-measured after a fix to how repeated seeds are read
-    (their median, not the first run): the widest deepest-bin spread is now a factor 3.35, not 4.24. Under 4.24 the 44.7 TeV
-    point read as level with the earlier network; under 3.35 it is just outside, i.e. worse. Should the write-up say that
-    with hard points V/B - U is worse than the earlier network at the highest energy (factor 3.56 against a seed spread of
-    3.35) and better at threshold, rather than level?'
-  waiting_since: '2026-12-15T01:24:02+00:00'
-  searched: 'site decisions --project FA (D786, D315, D889, D859, D860, D868; none says how to read a re-measured seed spread),
-    CLAUDE.md (a conclusion that changes when re-measured goes to Joaquin as a question with the figure before any text changes),
-    docs/results.tex sec:kit-protB, plan findings 2026-12-08 (step 25 prep: spread at HEAD 3.35)'
-  ask_prior: D786 'We can investigate that, but first we need to rerun the kit tests with our final setup instead of maitre,
-    to make sure we are still doing good there'; D315 'For the scaling grid, and in general. I see no reason to keep doing
-    multiple seeds, we have plenty of multiple seeded runs and the variation seems to be pretty consistent.'; finding 2026-12-08
-    (the spread re-read at 3.35 after the seed-median fix)
-  blocks: only the insertion of the KIT final-setup write-up into docs/results.tex (its one sentence on the one-loop t t~
-    network with hard points at the highest energy); the draft is otherwise revised and every number in it reproduces
+  ask: 'Scope: KIT write-up, with hard points: should it say our V/B - U network is worse than the earlier LLoCa + Maitre
+    network at the highest energy (3.56x at 44.7 TeV, against a seed spread of 3.35) and better at threshold (about 400x),
+    rather than level?'
+  waiting_since: '2026-12-15T13:45:18+00:00'
+  searched: 'CLAUDE.md, site decisions --project FA: no decision settles it'
+  ask_prior: 'no decision: asked 2026-12-15; finding 2026-12-15'
+  blocks: nothing
   blocks_steps: *id002
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
