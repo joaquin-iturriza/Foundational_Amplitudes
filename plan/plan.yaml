@@ -18816,6 +18816,18 @@ entries:
       1301, Daniel''s FA-ccin2p3-10e109b7 739 b-free, then TIMEOUT at 2.5 h with its log stopped after V3_WALL); --pp4-read
       resubmitted as FA-ccin2p3-30bbf325 under a new command key, because site run --job with an already-read command returns
       that old output again (the E33056/66/74/79 duplicates).'
+  - at: '2026-12-15T23:46:59+00:00'
+    text: '2026-12-16 wave 2 (coordinator): plot packing of every runs/ dir on JZ WORK with tools/pack_plots_tree.py (run_trial._pack_plots).
+      First 8 unit-sharded jobs (FA-jeanzay-e57bfb06 etc., @2e6a7a1ae) raced on a family and its subs in different shards
+      (FileNotFoundError on a second remove, 3 shards died, no data lost: the first tar was complete); fixed: files listed
+      once (12f3b824c), sharded by family, a run-dir family one unit (f5242d6a0, tests/test_pack_plots_tree.py, test_run_trial_pack_plots.py
+      6 pass); old jobs cancelled, 8 new ones FA-jeanzay-ad5c9814..844ea222. lfs quota files: 487973 before, 459581 after
+      the first jobs, 449400 at 00:55 CET with the new 8 running. STORE move FA-jeanzay-a357cc9a: 42 tars moved (cp+cmp),
+      3 pretrain25_{lgatr,slim,zs_phys}.tar clash with different STORE tars of the same name; job_store_move.sh CLASH_SUFFIX
+      (706253be5) stores them as <name>.20261215.tar: FA-jeanzay-d17797e2. dan_on_v4 PP4: --pp4-read FA-ccin2p3-30bbf325 739
+      probes; PP4_CHANGE dan median 2.9e-7 max 4.4e-4, v4 median 9.3e-5 max 8.7e-3 (the yes branch: conclusion stands); figures
+      redrawn (51f558d9f); median over probes of med|log ratio| 2.01 (Daniel''s catalogue) vs 0.064 (ours), ours lower on
+      714/739. extrap_explain owner told (--allow-jeanzay).'
   handoff:
     state: 'Task 1, the dan_on_v4 PP4 read: FA-ccin2p3-098f576b exited 1 with AssertionError (0, probes differ) at analysis/catalog_case/dan_on_v4.py:168,
       because Daniel''s reads SCRATCH/zz_v4_short_dan_c_best are gone on CC (`site run ccin2p3 FA -- ls`). Rerunning it needs
