@@ -525,7 +525,7 @@ def box(ps, spec, recs):
         data = [[d["y"] for d in recs if d["arm"] == arm and d["group"] == g] for g in range(len(G))]
         pos = [g - 0.4 + w * (j + 0.5) for g in range(len(G))]   # group g at y = g, inverted below: first on top
         keep = [i for i, v in enumerate(data) if v]
-        boxed = [i for i in keep if len(data[i]) > 1]   # a box of one value is a bare line over its marker: marker only
+        boxed = [i for i in keep if len(data[i]) > 1 and spec.get("boxes", True)]   # a box of one value is a bare line over its marker: marker only; "boxes": false, markers only (a few seeds)
         fc = "none" if a.get("open") or a.get("hatch") else c   # "hatch": unfilled, hatched (not one of two runs' filled/open)
         mk = a.get("marker") or "o"
         if boxed:
@@ -538,9 +538,10 @@ def box(ps, spec, recs):
             ax.plot([np.median(data[i]) for i in keep], [pos[i] for i in keep], ls="None", marker=a["median_marker"],
                     ms=5, color=c, mfc="white", zorder=5)
         for i in keep:   # "mark_n": a group of at most mark_n values also shows each value, its box too narrow to see
-            if len(data[i]) <= max(spec.get("mark_n", 0), 1):
-                ax.plot(data[i], [pos[i]] * len(data[i]), ls="None", marker=mk, ms=5 if len(data[i]) == 1 else 4,
-                        color=c, mfc="none" if a.get("open") else c)
+            if not spec.get("boxes", True) or len(data[i]) <= max(spec.get("mark_n", 0), 1):   # no box: every value marked
+                jit = spec.get("jitter", 0) * w   # "jitter": the values spread over this fraction of the arm's row, so equal ones stay apart
+                ax.plot(data[i], pos[i] + (np.linspace(-jit, jit, len(data[i])) if len(data[i]) > 1 else np.zeros(1)), ls="None", marker=mk,
+                        ms=5 if len(data[i]) == 1 else 4, color=c, mfc="none" if a.get("open") else c)
         if boxed:   # legend key of the arm's boxes, holding no data (the collision test skips it)
             ax.fill([], [], facecolor=fc, edgecolor=c, hatch=a.get("hatch"), label=a.get("label"))[0]._ps_background = True
         else:   # no box drawn: the key is the marker drawn

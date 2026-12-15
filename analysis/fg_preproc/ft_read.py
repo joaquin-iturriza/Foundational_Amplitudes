@@ -280,8 +280,7 @@ def analyse(best=False):
 
 
 def figure(name, c, R, cases):
-    """per case (rows, the design's order) each arm's m over its seeds as a box (min, quartiles, max), every value
-    marked; log x"""
+    """per case (rows, the design's order) each arm's m of every seed, one marker per seed; log x"""
     arms = {c[a]: {"label": ARMS[c[a]][0], "color": ARMS[c[a]][1], "marker": ARMS[c[a]][2], **({"open": True} if a == "A" else {})}
             for a in ("B", "A")}
     cases = [x for x in cases if any("m" in v for a in ("A", "B") for v in R[x][a].values())]   # rows with data only
@@ -289,8 +288,10 @@ def figure(name, c, R, cases):
             for v in R[case][a].values() if "m" in v]
     if not recs:
         return
-    spec = {"kind": "box", "out": os.path.join(FIGS, f"fgft_{name}_m"), "arms": arms, "legend": "lower right" if name.startswith("target") else "upper left",
+    # each seed its own marker, no box (cold read 2026-12-15: boxes of three seeds read as solid or open at random)
+    spec = {"kind": "box", "out": os.path.join(FIGS, f"fgft_{name}_m"), "arms": arms, "legend": "upper left",
             "xscale": "log", "xlabel": YM, "groups": [CASES[x] for x in cases], "mark_n": 3, "records": recs,
+            "boxes": False, "jitter": 0.35,
             "rule_before": [i for i, x in enumerate(cases) if x in (c.get("floor"), c.get("beside"))][:1]}   # floors apart
     p = spec["out"] + ".spec.json"
     json.dump(spec, open(p, "w"), indent=1)

@@ -451,6 +451,35 @@ def test_box_rule_before(tmp_path):
     assert len(rules) == 1, [l.get_ydata() for l in ax.get_lines()]
 
 
+def test_box_markers_only_jitter(tmp_path):
+    """fgft_target_m (cold read 2026-12-15): three-seed boxes read as solid or open at random and seeds merged;
+    "boxes": false marks every value (also past mark_n), "jitter" spreads a group's values over distinct y, a lone
+    value stays on its row."""
+    import tools.plot as tp
+    import plot_style as ps
+    seen = {}
+    orig = ps.save
+    def grab(fig, base, *a, **k):
+        seen[os.path.basename(base)] = fig
+        return orig(fig, base, *a, **k)
+    ps.save = grab
+    try:
+        recs = [{"arm": "a", "group": 0, "y": 0.1}] + [{"arm": "a", "group": 1, "y": 0.2}] * 3 + \
+               [{"arm": "a", "group": 2, "y": 0.1 * (k + 1)} for k in range(5)]
+        tp.draw({"kind": "box", "arms": {"a": {"label": "arm a"}}, "records": recs, "groups": ["p", "q", "r"],
+                 "xlabel": "$m$", "boxes": False, "jitter": 0.35, "mark_n": 3, "legend": "upper right"},
+                str(tmp_path / "boxj"))
+    finally:
+        ps.save = orig
+    ax = seen["boxj"].axes[0]
+    pts = [l for l in ax.get_lines() if len(l.get_xdata())]
+    ys = {round(float(sum(l.get_ydata()) / len(l.get_ydata()))): list(l.get_ydata()) for l in pts}
+    assert ys[0] == [0.0], ys                      # one arm: its row centre is the group position
+    assert len(set(ys[1])) == 3, ys               # three equal values at three heights
+    assert len(ys[2]) == 5, ys                    # five values past mark_n 3, all marked
+    assert not ax.patches or all(p.get_width() == 0 or getattr(p, "_ps_background", False) for p in ax.patches)
+
+
 def test_panels_legend_each_on_shared_y(tmp_path):
     """m9_med_vs_D (loop_r 2026-12-15): legend_each with the default shared y drew no legend after the first panel
     (the call sat under `if not share`); every panel now keys its own arms."""
