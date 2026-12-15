@@ -94050,8 +94050,11 @@ entries:
   notes_ref: null
   match: ftedge_*
   evidence:
-    runs: []
-    commit: 4a0972867
+    runs:
+    - FA-ccin2p3-cc7267c4
+    - FA-ccin2p3-d8d0746f
+    - FA-ccin2p3-f76ca7d9
+    commit: b3d241f31
     paths:
     - analysis/ft_edge/cells.py
     - analysis/ft_edge/data/cells.json
