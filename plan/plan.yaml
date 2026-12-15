@@ -16605,6 +16605,16 @@ entries:
     withdrawn_why: 'Joaquin 2026-12-14: ''I never said anything even close to what you read, I really have no idea how I have
       to talk to you at this point'' and ''No idea what you are even talking about'': the questions rested on a rule of ours;
       D936''s ''and then do it'' with each change tested against its check''s original harm'
+  - ask: 'Your hold: apply a one-line change to CLAUDE.md so the fa-git-and-release index line also names a draft''s Overleaf
+      zip and loads on zip and overleaf_pack.py commands: ''- fa-git-and-release: trunk, worktrees, the public main, a draft''s
+      Overleaf zip; pushed on git worktree|merge|push, zip, overleaf_pack.py.'''
+    at: '2026-12-15T04:38:52+00:00'
+    searched: 'CLAUDE.md (guidance changes go to Joaquin as a diff) and site decisions --project FA, searched for overleaf,
+      zip, fa-git-and-release: nothing settles it'
+    prior: 'no decision: site decisions --project FA searched for overleaf, zip, fa-git-and-release; finding 2026-12-15T03:31
+      (the Overleaf zip fix, 6dbcc1b88)'
+    blocks: nothing
+    blocks_steps: &id001 []
   step_why:
     35:
       feeds: 'D558: whether the fixes cut the tokens spent after refusals'
@@ -18682,6 +18692,16 @@ entries:
   - decision: D788
     clause: then work after it such as the two-loop entry
     none: work order, no work of its own; its holds are D789
+  ask: 'Your hold: apply a one-line change to CLAUDE.md so the fa-git-and-release index line also names a draft''s Overleaf
+    zip and loads on zip and overleaf_pack.py commands: ''- fa-git-and-release: trunk, worktrees, the public main, a draft''s
+    Overleaf zip; pushed on git worktree|merge|push, zip, overleaf_pack.py.'''
+  waiting_since: '2026-12-15T04:38:52+00:00'
+  searched: 'CLAUDE.md (guidance changes go to Joaquin as a diff) and site decisions --project FA, searched for overleaf,
+    zip, fa-git-and-release: nothing settles it'
+  ask_prior: 'no decision: site decisions --project FA searched for overleaf, zip, fa-git-and-release; finding 2026-12-15T03:31
+    (the Overleaf zip fix, 6dbcc1b88)'
+  blocks: nothing
+  blocks_steps: *id001
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
   question: Beyond the largest |eta| and the collinearity (smallest pair invariant over s_hat), which event and process quantities
@@ -29591,7 +29611,7 @@ entries:
       (the spread re-read at 3.35 after the seed-median fix)
     blocks: only the insertion of the KIT final-setup write-up into docs/results.tex (its one sentence on the one-loop t t~
       network with hard points at the highest energy); the draft is otherwise revised and every number in it reproduces
-    blocks_steps: &id001
+    blocks_steps: &id002
     - 25
   owner:
     agent: a1e590c5254446212
@@ -41174,7 +41194,7 @@ entries:
     (the spread re-read at 3.35 after the seed-median fix)
   blocks: only the insertion of the KIT final-setup write-up into docs/results.tex (its one sentence on the one-loop t t~
     network with hard points at the highest energy); the draft is otherwise revised and every number in it reproduces
-  blocks_steps: *id001
+  blocks_steps: *id002
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
@@ -41822,7 +41842,7 @@ entries:
       (lxplus kinit), 2026-10-30T09:35 (generation), 2026-11-16T20:00 (writing skill): none says why lpnclaude03 refuses ssh
       or names another route'
     blocks: draft_rewrite step 4 (Fig. 14 right needs Jean Zay's 448-process data_stats.json) and every Jean Zay job
-    blocks_steps: &id002
+    blocks_steps: &id003
     - 4
   - ask: 'Scope: whether all twelve figures of your Secs. 3-6 that show MSE (data saving, generation mix, pp coverage, steering,
       pIDs vs quantum numbers, unseen, target, Muon, few events, ladder rung focus, KIT median, KIT bulk) get new versions
@@ -43609,7 +43629,7 @@ entries:
     route'
   ask_prior: null
   blocks: draft_rewrite step 4 (Fig. 14 right needs Jean Zay's 448-process data_stats.json) and every Jean Zay job
-  blocks_steps: *id002
+  blocks_steps: *id003
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
@@ -63965,7 +63985,7 @@ entries:
     searched: 'site decisions --project FA for lxplus, reset, checkout: none settles it'
     prior: no decision names resetting a site checkout; no earlier result (searched results.tex for lxplus checkout)
     blocks: nothing
-    blocks_steps: &id003 []
+    blocks_steps: &id004 []
   owner:
     agent: adb7fb57c41a3cbdb
     state: stopped
@@ -64536,7 +64556,7 @@ entries:
   searched: 'site decisions --project FA for lxplus, reset, checkout: none settles it'
   ask_prior: no decision names resetting a site checkout; no earlier result (searched results.tex for lxplus checkout)
   blocks: nothing
-  blocks_steps: *id003
+  blocks_steps: *id004
   setup:
     lines:
     - text: 'Shifted entries: an entry''s pools stored (c0 + delta) x Born before D111 when stored_shift_mass gives m > 0:
@@ -66429,7 +66449,7 @@ entries:
     at: '2026-12-04T01:01:50+00:00'
     searched: backups/collab_zng/their_claude_2026-12-02.txt has none of these
     blocks: closing the slim-speed gap against his figure
-    blocks_steps: &id004
+    blocks_steps: &id005
     - 27
   - ask: 'GPU budget: ~104 GPU-h above 30 with no decision covering it. Widening the two Z+4g lr searches (LLoCa and L-GATr
       slim) to [c/10, 10c] with 8 more trials each costs ~104 GPU-h at V100 rates (8 trials x 5.0 h LLoCa + 8 x 8.0 h slim;
@@ -77409,7 +77429,7 @@ entries:
   searched: backups/collab_zng/their_claude_2026-12-02.txt has none of these
   ask_prior: null
   blocks: closing the slim-speed gap against his figure
-  blocks_steps: *id004
+  blocks_steps: *id005
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
@@ -93216,7 +93236,7 @@ entries:
       (llm_compare, done: LLoCa against the LLM on Daniel''s 1501-process catalogue in Suprio''s setup).'
     blocks: 'step 2 (the meeting''s interpolation comparison: its remaining ''any kind of magic'' conditioning arm); the five
       one-entry-out reads (steps 4-8) go on'
-    blocks_steps: &id005
+    blocks_steps: &id006
     - 2
   step_why:
     2:
@@ -94146,7 +94166,7 @@ entries:
     done: LLoCa against the LLM on Daniel''s 1501-process catalogue in Suprio''s setup).'
   blocks: 'step 2 (the meeting''s interpolation comparison: its remaining ''any kind of magic'' conditioning arm); the five
     one-entry-out reads (steps 4-8) go on'
-  blocks_steps: *id005
+  blocks_steps: *id006
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
