@@ -16664,7 +16664,7 @@ entries:
       - 'PP4_CHANGE within a few per cent: redraw, update caption numbers, hand back'
       - 'larger: recheck the caption conclusion, flag the other axes'' pre-fix reads to catalog_case'
   step_waits:
-    '35': 2026-12-21 re-measure refusals on 2026-12-14..12-21, the window after the 2026-12-13 gate changes
+    '35': detach refusal_cost
     '40': 2026-12-21 weekly rerun of the failure-history extraction
     '38': 2026-12-16 the main session cold-reads and sends the 7 held figures handed back 2026-12-15 (captions in scratchpad
       71602535 cap_owed_*.txt)
@@ -18856,7 +18856,7 @@ entries:
     '11': '2026-12-13T18:29:05+00:00'
     '12': '2026-12-13T18:29:15+00:00'
     '30': '2026-12-13T18:29:22+00:00'
-    '35': '2026-12-15T01:31:40+00:00'
+    '35': '2026-12-15T15:57:02+00:00'
     '41': '2026-12-15T15:41:10+00:00'
     '42': '2026-12-15T15:56:46+00:00'
     '43': '2026-12-15T15:17:16+00:00'
