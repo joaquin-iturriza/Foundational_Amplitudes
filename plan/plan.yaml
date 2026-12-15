@@ -16659,12 +16659,10 @@ entries:
       status42_raw.txt)'
     '43': 2026-12-16 the next owner of agent_redesign (this owner closed at its context limit 2026-12-15); launch it now
   owner:
-    agent: a8a6005eda7f42399
-    state: closed
-    since: '2026-12-15T01:14:05.943000+00:00'
-    state_at: '2026-12-15T03:41:48+00:00'
-    context: 304564
-    context_at: '2026-12-15T03:41:40+00:00'
+    agent: adebe651be9e37678
+    state: working
+    since: '2026-12-15T03:42:09.407000+00:00'
+    state_at: '2026-12-15T03:42:09.407000+00:00'
   designs:
   - at: '2026-10-30T19:52:22+00:00'
     question: 'Can lxplus''s HTCondor GPU nodes run FA jobs: does the env activate, the GPU show, the xformers attention kernel
@@ -94275,7 +94273,7 @@ entries:
     agent: a2704cf753ad671e2
     state: working
     since: '2026-12-15T02:36:29.141000+00:00'
-    state_at: '2026-12-15T03:19:54.711000+00:00'
+    state_at: '2026-12-15T03:41:34.570000+00:00'
     context: 217487
     context_at: '2026-12-15T03:37:23+00:00'
   designs:
