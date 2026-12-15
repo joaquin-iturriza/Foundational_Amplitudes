@@ -36,8 +36,8 @@ COMP = {"target": {"A": "R", "B": "Fg", "cases": ["v4_epem_hvmvmxz", "v4_uux_add
                                 "floor": "v4_udx_dxhu", "beside": "v4_uux_ddxz"},
         "catalogue_daniel_pools": {"A": "danqn", "B": "v4qn", "cases": ["dc_gg_gttx", "dc_sxsx_sxsxh"],
                                    "floor": "dc_udx_wpvevex"}}
-ARMS = {"Fg": (r"target $\ln|\mathcal{M}|^2-\ln F_g$", "blue", "o"), "R": (r"target $\ln|\mathcal{M}|^2-\ln F_R$", "vermillion", "s"),
-        "v4qn": ("pretrained on our catalogue", "blue", "o"), "danqn": ("pretrained on Daniel's catalogue", "vermillion", "s")}
+ARMS = {"Fg": (r"target $\ln(|\mathcal{M}|^2/F_g)$", "blue", "o"), "R": (r"target $\ln(|\mathcal{M}|^2/F_R)$", "vermillion", "s"),
+        "v4qn": ("our catalogue", "blue", "o"), "danqn": ("Daniel's catalogue", "vermillion", "s")}
 YM = r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
 
 
@@ -179,29 +179,20 @@ def analyse(best=False):
 
 
 def figure(name, c, R, cases):
-    """per arm the three seeds' m on each case (x: the cases in the design's order), log y; per case the quintiles"""
-    arms = {c[a]: {"label": ARMS[c[a]][0], "color": ARMS[c[a]][1], "marker": ARMS[c[a]][2], "line": "",
-                   **({"open": True} if a == "A" else {})} for a in ("B", "A")}
-    recs = [{"arm": c[a], "x": i + (0.1 if a == "A" else -0.1), "y": v["m"]}
-            for i, case in enumerate(cases) for a in ("A", "B") for v in R[case][a].values() if "m" in v]
+    """per case (rows, the design's order) each arm's m over its seeds as a box (min, quartiles, max), every value
+    marked; log x"""
+    arms = {c[a]: {"label": ARMS[c[a]][0], "color": ARMS[c[a]][1], **({"open": True} if a == "A" else {})}
+            for a in ("B", "A")}
+    cases = [x for x in cases if any("m" in v for a in ("A", "B") for v in R[x][a].values())]   # rows with data only
+    recs = [{"arm": c[a], "group": i, "y": v["m"]} for i, case in enumerate(cases) for a in ("A", "B")
+            for v in R[case][a].values() if "m" in v]
     if not recs:
         return
-    spec = {"kind": "metric", "out": os.path.join(FIGS, f"fgft_{name}_m"), "arms": arms, "legend": "upper left",
-            "yscale": "log", "ylabel": YM, "xlabel": "fine-tuned process", "room": True,
-            "xticks": list(range(len(cases))), "xticklabels": [CASES[x] for x in cases], "records": recs}
-    specs = [spec]
-    for case in cases:
-        rq = [{"arm": c[a], "x": q["x"], "y": q["m"]} for a in ("A", "B") for v in R[case][a].values() if "q" in v
-              for q in v["q"]]
-        if rq:
-            specs.append({"kind": "metric", "out": os.path.join(FIGS, f"fgft_{name}_{case}_quintiles"),
-                          "arms": {k: dict(v, line="") for k, v in arms.items()}, "legend": "upper left", "room": True,
-                          "process": CASES[case], "process_loc": "lower right", "xscale": "log", "yscale": "log",
-                          "xlabel": r"$\sqrt{\hat s}$ [GeV]", "ylabel": YM, "records": rq})
-    for sp in specs:
-        p = sp["out"] + ".spec.json"
-        json.dump(sp, open(p, "w"), indent=1)
-        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
+    spec = {"kind": "box", "out": os.path.join(FIGS, f"fgft_{name}_m"), "arms": arms, "legend": "lower right" if name.startswith("target") else "upper left",
+            "xscale": "log", "xlabel": YM, "groups": [CASES[x] for x in cases], "mark_n": 3, "records": recs}
+    p = spec["out"] + ".spec.json"
+    json.dump(spec, open(p, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
 
 
 def selftest():
