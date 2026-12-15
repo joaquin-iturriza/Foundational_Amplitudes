@@ -2,6 +2,22 @@
  "kind": "panels",
  "out": "/home/joaquin/work/FA/analysis/fg_preproc/figs/loopflag_levels",
  "arms": {
+  "v4_gg_zh_loop/asis": {
+   "label": "$gg\\to ZH$ (held out)",
+   "marker": "*",
+   "color": "C0",
+   "open": false,
+   "line": "",
+   "ms": 7
+  },
+  "v4_gg_zh_loop/flagoff": {
+   "label": null,
+   "marker": "*",
+   "color": "C0",
+   "open": true,
+   "line": "",
+   "ms": 7
+  },
   "hd_gg_zh_loop/asis": {
    "label": "$gg\\to ZH$, 13 TeV (held out)",
    "marker": "*",
@@ -11,7 +27,7 @@
    "ms": 7
   },
   "hd_gg_zh_loop/flagoff": {
-   "label": "$gg\\to ZH$, 13 TeV (held out) , $L_{\\rm QCD}=0$",
+   "label": null,
    "marker": "*",
    "color": "C1",
    "open": true,
@@ -27,7 +43,7 @@
    "ms": 4
   },
   "v4_gg_aa_loop/flagoff": {
-   "label": "$gg\\to\\gamma\\gamma$ , $L_{\\rm QCD}=0$",
+   "label": null,
    "marker": "o",
    "color": "C2",
    "open": true,
@@ -43,7 +59,7 @@
    "ms": 4
   },
   "v4_gg_za_loop/flagoff": {
-   "label": "$gg\\to Z\\gamma$ , $L_{\\rm QCD}=0$",
+   "label": null,
    "marker": "o",
    "color": "C3",
    "open": true,
@@ -59,7 +75,7 @@
    "ms": 4
   },
   "v4_gg_zz_loop/flagoff": {
-   "label": "$gg\\to ZZ$ , $L_{\\rm QCD}=0$",
+   "label": null,
    "marker": "o",
    "color": "C4",
    "open": true,
@@ -75,7 +91,7 @@
    "ms": 4
   },
   "v4_gg_wpwm_loop/flagoff": {
-   "label": "$gg\\to W^+W^-$ , $L_{\\rm QCD}=0$",
+   "label": null,
    "marker": "o",
    "color": "C5",
    "open": true,
@@ -91,15 +107,48 @@
    "ms": 4
   },
   "v4_gg_hh_loop/flagoff": {
-   "label": "$gg\\to HH$ , $L_{\\rm QCD}=0$",
+   "label": null,
    "marker": "o",
    "color": "C6",
    "open": true,
    "line": "",
    "ms": 4
+  },
+  "key_asis": {
+   "label": "order features as read",
+   "marker": "o",
+   "color": "black",
+   "line": "",
+   "key": true
+  },
+  "key_off": {
+   "label": "$L_{\\rm QCD}=0$ in the order features",
+   "marker": "o",
+   "color": "black",
+   "open": true,
+   "line": "",
+   "key": true
+  },
+  "diag": {
+   "label": "$\\mathrm{med}\\,T_{\\rm pred}=\\mathrm{med}\\,T_{\\rm true}$",
+   "marker": null,
+   "color": "grey",
+   "line": ":"
   }
  },
  "records": [
+  {
+   "panel": 0,
+   "arm": "v4_gg_zh_loop/asis",
+   "x": 6.535275459289551,
+   "y": -0.23166167736053467
+  },
+  {
+   "panel": 0,
+   "arm": "v4_gg_zh_loop/flagoff",
+   "x": 6.535275459289551,
+   "y": 4.576853513717651
+  },
   {
    "panel": 0,
    "arm": "hd_gg_zh_loop/asis",
@@ -174,6 +223,18 @@
   },
   {
    "panel": 1,
+   "arm": "v4_gg_zh_loop/asis",
+   "x": -3.643851161003113,
+   "y": -1.728991687297821
+  },
+  {
+   "panel": 1,
+   "arm": "v4_gg_zh_loop/flagoff",
+   "x": -3.643851161003113,
+   "y": 3.763835906982422
+  },
+  {
+   "panel": 1,
    "arm": "hd_gg_zh_loop/asis",
    "x": -2.5838829278945923,
    "y": -2.2359986305236816
@@ -243,6 +304,30 @@
    "arm": "v4_gg_hh_loop/flagoff",
    "x": -2.3454335927963257,
    "y": 3.388434052467346
+  },
+  {
+   "panel": 0,
+   "arm": "diag",
+   "x": 4.747090101242065,
+   "y": 4.747090101242065
+  },
+  {
+   "panel": 0,
+   "arm": "diag",
+   "x": 10.61439037322998,
+   "y": 10.61439037322998
+  },
+  {
+   "panel": 1,
+   "arm": "diag",
+   "x": -3.717680335044861,
+   "y": -3.717680335044861
+  },
+  {
+   "panel": 1,
+   "arm": "diag",
+   "x": -0.7774512469768524,
+   "y": -0.7774512469768524
   }
  ],
  "panels": [
@@ -256,5 +341,7 @@
  "sharey": false,
  "xlabel": "$\\mathrm{med}\\,T_{\\rm true}$",
  "ylabel": "$\\mathrm{med}\\,T_{\\rm pred}$",
- "legend_each": false
+ "legend_each": false,
+ "legend_spare": true,
+ "ncols": 3
 }
