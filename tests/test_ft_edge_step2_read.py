@@ -43,11 +43,6 @@ def test_blown_run_kept_beside_its_repeat():
     assert S.blown_runs("t", {"blown": {"a": 4340}}) == [("SP+osh", 44, 4340)]
 
 
-if __name__ == "__main__":
-    test_equal_inputs(); test_input_and_tokenizer_differences(); test_one_style_per_arm()
-    test_blown_run_kept_beside_its_repeat(); print("ok")
-
-
 def test_blown_row_below_legend():
     """t t~ s9osh 2026-12-15: a middle arm's blow-up X sat on the legend's text"""
     import numpy as np
@@ -66,3 +61,8 @@ def test_blown_row_below_legend():
     assert ax.lines[1].get_ydata()[0] < bb.y0
     lo, hi = np.log(ax.get_ylim())
     assert (np.log(3e-4) - lo) / (hi - lo) <= ax.lines[1].get_ydata()[0] - 0.15 + 1e-9
+
+
+if __name__ == "__main__":
+    test_equal_inputs(); test_input_and_tokenizer_differences(); test_one_style_per_arm()
+    test_blown_run_kept_beside_its_repeat(); test_blown_row_below_legend(); print("ok")
