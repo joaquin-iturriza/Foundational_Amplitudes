@@ -32274,6 +32274,16 @@ entries:
       R rises toward the collinear limit (0.0232 against core 1.45e-3), so only u u~ g is flat. Every claim reproduces (verify_claims.verify
       over the whole draft: NO PROBLEMS, all src @f600c3233). The insertion waits on the open ask (the 44.7 TeV V/B-U +hard
       point, factor 3.56 against the re-measured bar 3.35).'
+  - at: '2026-12-15T01:45:42+00:00'
+    text: '2026-12-15 (owner a1e590c5254446212) step 31 DONE: the 8 legend_cell KIT figures of the step-25 draft redrawn with
+      the legend inside the axes (specs drop legend_cell; 5+ legend entries get h_mult 1.5 and legend_pt min), commit 72db7d054;
+      tools/plot.py metric kind honours h_mult (its ''height'' was reset by ps.layout), 55f25d8cd, test tests/test_plot_tool.py::test_metric_h_mult_taller_box.
+      Points unchanged: send_check --changes lists only the old spare box''s empty legend proxies (panel 2) as removed for
+      each of the 8. ft_qqg/* (7 figures) redrawn at committed plot code: pixel-identical to the previous files (PIL difference
+      None), now stamped producer plot.py 29a29241. Previous files in backups/kit_figs_prev_legendcell/ and backups/kit_figs_prev_ftqqg_20261215/.
+      Draft backups/kit_writeup_final/sec_kit_final.draft.txt: the 8 figure src lines now @72db7d054. The protocol-B Sudakov
+      redraw handed to the main session with its caption. Pre-existing failure not mine: tests/test_plot_tool.py::test_kinds
+      fails at HEAD too (ValueError data must be finite).'
   step_waits:
     '30': 'D952 hold in force (2026-12-14T17:34, "2. not for now", covers kit_twoloop_data:git_history_rewrite): part 2 (dry
       run, verify, purge draft) done; part 3, the real rewrite, held until D952 is released'
