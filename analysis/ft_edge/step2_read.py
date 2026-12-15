@@ -399,7 +399,14 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=(),
     # the second starts at "fine-tuned": its short first row sits beside the blow-up markers on the top edge
     half = next((i for i, x in enumerate(l) if x == names["F"][0]), (len(h) + 1) // 2)
     for ax, sl in ((axs[0][0], slice(0, half)), (axs[0][1], slice(half, None))):
+        if not h[sl]:
+            continue
         ps.legend(ax, "upper left", fontsize=ps.LEGEND_MIN_PT, handles=h[sl], labels=l[sl])
+        # a legend in the upper left and the label in the upper right ran into each other (t t~ s2_weights
+        # 2026-12-15): the label goes to the lower right, make_room keeping the points clear of it
+        if ax is axs[0][1] and ax._ps_label.get_position()[1] > 0.5:
+            ax._ps_label.remove()
+            ps.process_label(ax, R.TARGETS[target], loc="lower right")
     ps.save(fig, os.path.join(HERE, "figs", name))
 
 
