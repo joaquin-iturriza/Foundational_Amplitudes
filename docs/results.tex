@@ -274,7 +274,8 @@ probes outside, $0.17$, stays within the $0.20$ that pairs of seeds of one setup
 level-coverage reading has no support here; the design's outcome is neither branch (no group worse beyond the seed
 spread of a group median, $0.05$, where $d_g$ is defined). $T_g$ loses in two places outside the rule: the $31$ held-out
 probes with no trained process of their particle counts, mostly $2\to5$, at $+0.333$, and held-out $gg\to ZH$ at one loop,
-$m_g=6.85$ and $12.1$ against $m_R=1.91$ and $4.19$ on its two pool sets (Fig.~\ref{fig:fg_pair}).
+$m_g=6.85$ and $6.36$ against $m_R=1.91$ and $0.35$ on its two pool sets, the $13$~TeV pool read on $2000$ test
+events with its order features (Fig.~\ref{fig:fg_pair}).
 % src: python3 analysis/fg_preproc/pair_read.py analyse @9a937e7c1
 % claim: groups.held_in.med_lr=-0.079
 % claim: groups.held_in.n=261
@@ -289,11 +290,14 @@ $m_g=6.85$ and $12.1$ against $m_R=1.91$ and $4.19$ on its two pool sets (Fig.~\
 % claim: groups.held_none.n=31
 % claim: groups.held_none.med_lr=0.333
 % claim: probe.v4_gg_zh_loop.m_g=6.85
-% claim: probe.hd_gg_zh_loop.m_g=12.1
 % claim: probe.v4_gg_zh_loop.m_R=1.91
-% claim: probe.hd_gg_zh_loop.m_R=4.19
 % allow: 0.05 because the design's group threshold, a set value
 % allow: 2HDM
+% allow: 13 because the pool's collider energy in TeV
+% allow: 2000 because the number of test events read, a set value
+% src: python3 analysis/fg_preproc/loopflag.py claims @5d28b5440
+% claim: probe.hd_gg_zh_loop.m_g=6.36
+% claim: probe.hd_gg_zh_loop.m_R=0.35
 % allow: 2 because the square of |M|^2
 
 \paragraph{Adapting $F_g$ to catalog\_v4.} To train on $T_g$ over the whole catalogue, $F_g$ must exist for processes
@@ -418,7 +422,7 @@ $4.49$, $3.36$ and $2.78$ at the median, nearly all of it $F_g$'s coupling part,
 propagator part of $0$, $0$ and $-1.12$. Two losses remain unexplained. The coupling part of held-out $gg\to ZH$ at
 one loop, $10.19$ and $9.73$ on its two pools, carries the loop factor and lies between the $10\%$ and $90\%$
 quantiles of the trained loop-induced processes, $8.06$ and $12.30$, yet the $T_g$ run places its level $6.85$ and
-$12.06$ too low. The held-out one-loop probes lose in level offset, $3.34$ under $T_g$ against $2.65$ under $T_R$,
+$6.36$ too low. The held-out one-loop probes lose in level offset, $3.34$ under $T_g$ against $2.65$ under $T_R$,
 although neither target's level is harder to predict from content there ($1.63$ against $1.60$) and the $T_g$
 offsets do not follow that miss (Spearman $-0.092$; Fig.~\ref{fig:fg_fails}).
 % src: python3 analysis/fg_preproc/fails.py claims @39c51c4bb
@@ -481,13 +485,14 @@ offsets do not follow that miss (Spearman $-0.092$; Fig.~\ref{fig:fg_fails}).
 % claim: parts.tr_loop.c.q10=8.06
 % claim: parts.tr_loop.c.q90=12.30
 % claim: probe.v4_gg_zh_loop.low_g=6.85
-% claim: probe.hd_gg_zh_loop.low_g=12.06
 % claim: offsets.loop1.bias.g.median=3.34
 % claim: offsets.loop1.bias.R.median=2.65
 % claim: content.T_g.loop1.med_abs_x=1.63
 % claim: content.T_R.loop1.med_abs_x=1.60
 % claim: content.T_g.loop1.rho_x_offset=-0.092
 % allow: 352 because the held-out probes with a trained neighbour of the paragraph above (261 + 91)
+% src: python3 analysis/fg_preproc/loopflag.py claims @5d28b5440
+% claim: probe.hd_gg_zh_loop.low_g=6.36
 % allow: 31 because the probes without a trained neighbour of the paragraph above
 % allow: 28 because 352 less the 208 and 116 here
 % allow: 2 because 31 less the 29 here
