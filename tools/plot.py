@@ -425,7 +425,8 @@ def panels(ps, spec, recs):
     for i, ax in enumerate(axs[1:], 1):
         if i % nc == 0 and share:
             ax.set_ylabel(spec.get("ylabel"))   # the first panel of each row carries the y axis's label
-        ps.make_room(ax)
+        if not spec.get("fixed_y"):   # fixed_y: the spec ylim kept, no growth for the legend (as kind metric)
+            ps.make_room(ax)
     if spare is not None:
         for arm, a in spec["arms"].items():
             if a.get("label") and (a.get("key") or any(d["arm"] == arm for d in recs)):

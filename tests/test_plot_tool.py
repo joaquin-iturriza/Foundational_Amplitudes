@@ -472,3 +472,24 @@ def test_panels_legend_each_on_shared_y(tmp_path):
         ps.save = orig
     legs = [ax.get_legend() for ax in seen["pl"].axes if ax.get_legend()]
     assert [[t.get_text() for t in l.get_texts()] for l in legs] == [["arm a", "arm b"], ["arm c", "arm d"]], legs
+
+
+def test_panels_fixed_y_keeps_ylim(tmp_path):
+    """m9_med_vs_D (loop_r 2026-12-15): kind panels grew a log y axis to 1e-4 for the legend although the spec set
+    ylim with fixed_y; fixed_y now keeps it."""
+    import tools.plot as tp
+    import plot_style as ps
+    seen = {}
+    orig = ps.save
+    def grab(fig, base, *a, **k):
+        seen[os.path.basename(base)] = fig
+        return orig(fig, base, *a, **k)
+    ps.save = grab
+    try:
+        recs = [{"panel": p, "arm": "a", "x": x, "y": 10.0 ** -x} for p in (0, 1) for x in (1, 2)]
+        tp.draw({"kind": "panels", "arms": {"a": {"label": "arm a"}}, "records": recs, "yscale": "log",
+                 "ylim": [5e-3, 0.2], "fixed_y": True, "legend": "lower left",
+                 "panels": [{"label": "p"}, {"label": "q"}], "xlabel": "$x$", "ylabel": "$y$"}, str(tmp_path / "fy"))
+    finally:
+        ps.save = orig
+    assert all(abs(ax.get_ylim()[0] - 5e-3) < 1e-9 for ax in seen["fy"].axes), [ax.get_ylim() for ax in seen["fy"].axes]
