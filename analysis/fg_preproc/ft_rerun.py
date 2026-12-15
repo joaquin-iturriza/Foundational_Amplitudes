@@ -33,6 +33,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--site", required=True)
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--seeds", default=",".join(map(str, SEEDS)), help="a subset, to resubmit a refused submission")
     ap.add_argument("searches", nargs="+")
     a = ap.parse_args()
     old = json.load(open(OUT)) if os.path.exists(OUT) else []
@@ -43,7 +44,7 @@ def main():
         assert c["sweep_name"] == s, (s, c["sweep_name"])
         hp, best = pick(s)
         T = c["fidelity_schedule"]["t_steps"][0]
-        for seed in SEEDS:
+        for seed in map(int, a.seeds.split(",")):
             idx = IDX0 + seed
             rd = f"runs/{s}/trial_{idx:04d}"
             assert a.dry or rd not in taken, f"{rd} already submitted"
