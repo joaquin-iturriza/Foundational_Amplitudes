@@ -97538,6 +97538,16 @@ entries:
       SP+mass); in s9parts the tokenizer arm shared blue squares with from scratch: recoloured to purple hexagons in analysis/ft_edge/step2_read.py:261,
       UNCOMMITTED (commit refused by the repo-reviewer backlog hook); after the reviewer pass: commit it, FTEDGE_STEP=6 step2_read.py
       --figs-only, resend s9parts.'
+  - at: '2026-12-15T03:34:29+00:00'
+    text: '2026-12-15 step 13 search ftedge_s13_spsrch_ee_ttbar_nlo: 4 of its 11 trials were misread by the driver. site logs
+      globs *<job id>* (~/.local/bin/site cmd_logs, pat = ''*%s*'' % sched_id) and CC''s new 4-digit job ids are substrings
+      of older 8-digit ones, so a trial''s log came with other runs'' logs. drive.py took the last RESULT_JSON. Trials 2 (FA-ccin2p3-2e34508c)
+      and 4 (c5d214f2) were read as failed from ft_edge_traj_66965834/66965997.out. Trials 6 (ecd1805f) and 7 (ec66eb1f) got
+      another sweep''s HETEROSC NLL (-0.329, -3.354; ltumk_*_65476255/65662562.out). Their own lines were 4.21e-9, 1.63e-8,
+      1.96e-8 and 6.49e-10. Fixed in drive.py @ada9b6d73: result_of reads only the trial''s own line (hp_idx and run dir),
+      test tests/test_drive_foreign_result.py. --recollect now also takes an observed trial @5eea4ba7c. All 4 were re-read,
+      11 of 11 observed, 0 failed. DyHPO''s waves 3 and 4 (trials 6-10) were proposed on the wrong observations; the trials
+      themselves are valid runs. The site tool''s glob is not fixed (outside FA): its diff goes to the main session.'
   step_waits_at:
     '2': '2026-12-14T15:04:10+00:00'
     '3': '2026-12-15T02:44:10+00:00'
