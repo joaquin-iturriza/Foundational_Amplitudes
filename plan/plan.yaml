@@ -17685,6 +17685,27 @@ entries:
       covers recurring upkeep jobs with no item, not registered end events), site events --all for ''ccj:'' (0), site runs
       for ccj (none), site decisions for cpu job/probe/test job (D928 only, not applicable). Checks 1, 8-18 not applicable
       (no training, no sweep, trivial disk).'
+  - at: '2026-12-15T15:02:42+00:00'
+    question: 'Regenerate the deleted zero-shot reads of Daniel''s pretrained model (runs/llmcmp_c_qperp/trial_1860/sigma_stage)
+      on catalog_v4''s b-free axes, so the held dan_on_v4 PP4 figures (sent for redraw, step 38) can be drawn from fine-grid
+      counts with --pp4-read/--pp4-draw. No new question: a re-read of FA-ccin2p3-561a1ca4 under catalog_case step 3''s design
+      passed 2026-11-30T02:23'
+    prior: 'FA-ccin2p3-561a1ca4 (2026-11-30, COMPLETED) wrote SCRATCH/zz_v4_short_dan_c_best/<axis>; data/dan_on_v4.json and
+      figs/dan_on_v4_{delta,dist}_PP4 come from it. That dir is gone on CC (ls 2026-12-15); FA-ccin2p3-098f576b (--pp4-read)
+      exited 1: AssertionError (0, ''probes differ from data/dan_on_v4.json''). Our model''s reads SCRATCH/zz_v4_long_best_cov_v4_long_hpo8_cc_68224_trial_1262/PP4
+      hold 1301 npz.'
+    measure: per probe the same ZERO_SHOT lines (median |log(|M|^2_pred/|M|^2_true)|) as 561a1ca4; the PP4 read then needs
+      len(both) == data/dan_on_v4.json PP4 summary n
+    check: 'reproduction check: each probe''s med_abs_log from the new job against data/dan_on_v4.json''s dan values (same
+      parent, pools, split, first 2000 events, seed 42); equal to float noise, else the figures are not redrawn'
+    fixed: scripts/job_catalog_v3_short.sh dan_c_best eval at trunk (CAT=v4, CROSS PP4 EE4 HD4 HD5, HET=1, XDAN=1), the same
+      parent and pools as 561a1ca4
+    control: 'none: a reproduction; the control is 561a1ca4''s own recorded values in data/dan_on_v4.json'
+    seeds: 42 (as 561a1ca4)
+    outcome: 'yes: per-probe values reproduce, PP4 read passes its assert, figures redrawn and handed back; no: a value differs
+      beyond float noise -> the change since bcc56e70a3 that moved it is traced before any figure is redrawn'
+    sources: 1.5 GPU-h, 2.5 h wall <- 561a1ca4's est (1.5) and its run 04:25-05:35 (~70 min) with room; float noise <- same
+      code path, deterministic forward
   targets:
   - batch: lxplus_probe
     wall_h: 0.17
