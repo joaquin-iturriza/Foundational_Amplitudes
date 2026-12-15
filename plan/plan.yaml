@@ -109798,6 +109798,18 @@ entries:
       bytes unchanged): re-audit'' (tests/test_audit_pools.py). Not fixed: other first-run stamps on CC still refuse their
       runs until re-audited (now named correctly). First fgft_full_ trial log (FA-ccin2p3-2243a9da) trains mu and sigma: val
       NLL 10.75 -> -4.7 by step 1870, no sigma-only line.'
+  - at: '2026-12-15T01:21:38+00:00'
+    text: '2026-12-15 02:25 (fresh owner after the main-session crash): step 2 (where F_g loses, why) is finished: its result
+      (finding 2026-12-14T11:41) and figures figs/fails_{offset,offset_pairs,content,parts,shape,spread} were sent (.claude/.sent_figs)
+      and are in results.tex ''Where T_g loses''; its remaining gg->ZH correction is step 4''s. Step 4: ZH loop-flag reads
+      on Jean Zay FA-jeanzay-81ee1c76 (g asis), 3599816f (g flagoff), f32c484e (R asis), 471c97ae (R flagoff, resubmitted
+      after a push timeout), after the JZ restamp+gate FA-jeanzay-39340829 (AUDIT_GATE ok). Steps 5/6: all 18 fgft_full_ searches
+      done (8 trials each, 0 failed; sweeps_local/fgft_full_*/summary.txt); the 12 floor reruns COMPLETED; their test read
+      FA-jeanzay-2e94b357 (analysis/fg_preproc/ft_read.py @bb16afe17, committed before the first read); the 42 reruns of the
+      other 14 picks go to Jean Zay (site pick 46 jobs all on JZ, ~1.0 h) via detach fgft_main_reruns (ft_rerun.py). Note:
+      the 18 picks have batch 129-285 against the search''s lower bound 128 (ft_rerun.py --dry): the optimum may lie at or
+      below the range''s edge. Step 7: CC audit FA-ccin2p3-76800041 passed 6/6; CC digest for the JZ copy FA-ccin2p3-7a78d915
+      (mechanical-worker a4b46d23356d2aaaf).'
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
