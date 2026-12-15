@@ -94281,9 +94281,9 @@ entries:
       HPO objective stay on val_loss_no_reg'
   owner:
     agent: a2704cf753ad671e2
-    state: stopped
+    state: working
     since: '2026-12-15T02:36:29.141000+00:00'
-    state_at: '2026-12-15T02:45:27.788000+00:00'
+    state_at: '2026-12-15T03:09:10.217000+00:00'
     context: 112407
     context_at: '2026-12-15T02:55:35+00:00'
   designs:
@@ -108690,9 +108690,9 @@ entries:
     at: '2026-12-15T02:26:25+00:00'
   owner:
     agent: a025f6d962a8c7067
-    state: working
+    state: stopped
     since: '2026-12-15T02:27:26+00:00'
-    state_at: '2026-12-15T02:27:26+00:00'
+    state_at: '2026-12-15T03:07:13.110000+00:00'
     context: 213149
     context_at: '2026-12-15T03:09:13+00:00'
   setup:
