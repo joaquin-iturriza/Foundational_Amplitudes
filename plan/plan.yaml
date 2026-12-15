@@ -42597,6 +42597,12 @@ entries:
       datasets_scanbig_cut: ee_aa_25-1000GeV_train/val ...) are purged (both dirs empty); DATA_DIR''s same-named val pools
       are a later generation (Sep 13, 1e4 rows vs the run''s 2000). EVAL_MED mode added to tools/eval_best_val.py (FA aa414fa83)
       for a re-read once pools exist. To the main session.'
+  - at: '2026-12-15T00:47:43+00:00'
+    text: '2026-12-15: draft ~/drafts/fm_amplitudes_2026-12-08 36b9229 (100 pp, 0 errors, no overfull vbox): stray group after
+      \widerow at paper.tex l.19 (present since Joaquin''s upload 12a7195) removed, ending the 2 build errors, the ''1'' above
+      the title and the TOC overrun into the footer (TOC now ends on p2, pages from p2 on shift +1); Fig. loops_vbu [H]->[tbp],
+      caption off the page number (p48). Fig. 32 caption checked at 150 dpi: no defect. Last full PDF sent to Joaquin: draft_1208_ratio_asinh.pdf
+      at b6c805f (2026-12-08T14:06).'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
