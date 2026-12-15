@@ -164,6 +164,13 @@ def group_splits(group, npz):
             for pr in group_probes(group) if all(pr in v for v in npz.values())}
 
 
+def stageb_ntrain():
+    """{probe: its grown (mimicB) events}, B2's recipe n_train: every one of them must be read"""
+    import yaml
+    return {e["name"]: int(e["n_train"]) for e in
+            yaml.safe_load(open(os.path.join(ROOT, "recipes", "mimic_stageb_probes.yaml")))["processes"]}
+
+
 def compute(a):
     from analysis.common.readers import find_pool
     probes = group_probes(a.group)
@@ -177,6 +184,7 @@ def compute(a):
     # candidate's grown events kept apart, so the bins and every factor <= 1 probe stay exactly stage A's compute
     fac = json.load(open(a.grow_factors)) if getattr(a, "grow_factors", None) else {}
     gnpz = read_npz(dict(r.split("=", 1) for r in a.grow_reads)) if fac else {}
+    grown_n = stageb_ntrain() if fac else {}
     assert not fac or a.reweight, "stage B reads the reweighted measure only"
     grown = {}
     for name, sq in candidates(os.path.join(ROOT, "recipes/catalog_v4_train.yaml")):
@@ -244,6 +252,9 @@ def compute(a):
             gm, ga, gnp = load_rows(gpool, rows=np.asarray(g0["pool_row"]))
             assert gnp == npart, f"{pr}: grown pool of another multiplicity"
             n0, ng = len(prow), len(ga)
+            # every grown event read (B2 with --eval-subsample below the pool's n_train would grow the probe less than
+            # its candidates, which B3 cuts to F x their stored events; design review 2026-12-15)
+            assert ng == grown_n.get(pr, ng), f"{pr}: B2 read {ng} of the {grown_n[pr]} grown events"
             mom, amp = np.concatenate([mom, gm]), np.concatenate([amp, ga])
             R1, R2 = np.concatenate([R1, n0 + np.arange(0, ng, 2)]), np.concatenate([R2, n0 + np.arange(1, ng, 2)])
             rest = np.concatenate([rest, n0 + np.arange(ng)])

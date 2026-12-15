@@ -112,10 +112,17 @@ def test_stageb_compute(tmp_path):
                                   grow_factors=str(tmp_path / "fac.json"),
                                   grow_reads=[f"v4_qn={tmp_path / 'grown'}", f"v4_pid={tmp_path / 'grown'}"])
         with mock.patch.object(M, "candidates", lambda r: [(n, (100, 1000)) for n in names]), \
+                mock.patch.object(M, "stageb_ntrain", lambda: {"probe": 10000}), \
                 mock.patch.dict(sys.modules, {"analysis.common.readers": readers}), \
                 mock.patch("builtins.open", fake_open):
             M.compute(a)
         res[F] = json.load(open(a.out))["probes"]["probe"]
+    # a B2 read capped below the grown pool (zero_shot_parent's default --eval-subsample 2000) is refused
+    with mock.patch.object(M, "candidates", lambda r: [(n, (100, 1000)) for n in names]), \
+            mock.patch.object(M, "stageb_ntrain", lambda: {"probe": 12000}), \
+            mock.patch.dict(sys.modules, {"analysis.common.readers": readers}), \
+            mock.patch("builtins.open", fake_open), pytest.raises(AssertionError, match="grown events"):
+        M.compute(a)
     a0 = types.SimpleNamespace(group="hard", probes=None, reweight=True, out=str(tmp_path / "o0.json"),
                                reads=[f"v4_qn={tmp_path / 'reads'}", f"v4_pid={tmp_path / 'reads'}"])
     with mock.patch.object(M, "candidates", lambda r: [(n, (100, 1000)) for n in names]), \
