@@ -15822,10 +15822,6 @@ entries:
       reason (scratchpad owed_triage.tsv), so he can pull any back
     40: 'Weekly: rerun the failure-history extraction on Joaquin''s messages (commit the scratchpad extract.py/build.py as
       a tool first) and send him the per-class failure counts per week against the earlier weeks'
-    41: Check the three remaining open questions (agent_redesign 2026-11-20 lxplus costing permission refusal; draft_rewrite
-      2026-12-09 four older draft changes; kit_twoloop_data 2026-12-08 batch-size axis) against Joaquin's messages since each
-      was asked and against current results; withdraw each one settled, with the words or result that settles it; only one
-      still his reaches him (told Joaquin 2026-12-14)
     42: Send Joaquin one verified status of every open line of work, each line read from its live source (site runs, the result
       file, his decisions and messages), never from plan notes; contradictions between plan notes and sources fixed on the
       plan (told Joaquin 2026-12-14T21:2x)
@@ -16647,11 +16643,6 @@ entries:
       if:
       - 'a class falls: keep the change behind it'
       - 'a class holds or rises: trace it in the record and change the mechanism, no new rule'
-    41:
-      feeds: which questions are really still Joaquin's
-      if:
-      - 'settled by his words or results: withdraw it with them'
-      - 'still his: put it to him once, in plain words'
     42:
       feeds: Joaquin's 2026-12-14 complaint that statements to him are unverified
       if:
