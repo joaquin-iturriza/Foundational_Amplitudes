@@ -94170,6 +94170,9 @@ entries:
   next:
     2: 'Step 12 (step 9 outcome (a)): N@S, F@S and F with fine_tune.mass_stats=own against step 6''s same arms, t t~ one loop,
       step-3 picks, seeds 42-44, 9 runs (submit_step2.py --picks s3 --mass-own); read X+mown/X in test median per region'
+    3: 'Step 9 repeat: SP+osh seed 44, a same-seed rerun FA-ccin2p3-868edd43 (trial_9796) of the run that diverged at step
+      4340 (FA-jeanzay-529b15ea); collect it (readout.py collect s6 twice, step2_read.py FTEDGE_STEP=6 --figs) and show it
+      beside the blown seed, never in its place'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -97445,6 +97448,12 @@ entries:
       if:
       - 'X+mown/X below 1/s: report the refit as a repair keeping D746 with its figure'
       - 'within: the mass part does not carry into the fine-tune arms; design step 9''s part (5), the head map and the init'
+    3:
+      feeds: whether the off-shellness statistics' within (SP+osh/SP 1.04 on 2 seeds) holds with the third seed, and whether
+        the blow-up repeats
+      if:
+      - 'it trains: SP+osh/SP read on 3 seeds beside the blow-up'
+      - 'it blows up again: the blow-up is reproducible at that seed, listed apart'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
