@@ -37,6 +37,12 @@ ap.add_argument("--seen", action="store_true",
                      "finals as multisets; tree pools, his default coupling orders) -> data/dan_on_v4_seen.json")
 ap.add_argument("--axes-only", action="store_true",
                 help="local: redraw figs/dan_on_v4_axes (with its error bars) from data/dan_on_v4.json")
+ap.add_argument("--pp4-read", action="store_true",
+                help="on CC: read PP4's events and print their histograms on a fine grid as JSON (between PP4_JSON markers); "
+                     "save it as data/dan_on_v4_pp4_hist.json")
+ap.add_argument("--pp4-draw", action="store_true",
+                help="local: redraw only figs/dan_on_v4_{delta,dist}_PP4 from data/dan_on_v4_pp4_hist.json; never writes "
+                     "data/dan_on_v4.json")
 a = ap.parse_args()
 
 
@@ -148,6 +154,71 @@ def draw_axes(out):
 
 
 
+FINE = 100   # fine bins per drawn bin: the drawn edges nest in the stored grid, so the redraw is exact
+
+
+def pp4_read():
+    """PP4's pooled residual and its largest-gap probe's log|M|^2, as counts on a fine grid (the drawn bins are FINE-fold
+    sums of them) plus the numbers the caption quotes."""
+    ax_, d = "PP4", json.load(open(os.path.join(HERE, "data", "dan_on_v4.json")))
+    pr = d["axes"][ax_]["summary"]["largest_gap_probe"]
+    fd = {os.path.basename(f): f for f in glob.glob(f"{a.dan}/{ax_}/*.npz")}
+    fv = {os.path.basename(f): f for f in glob.glob(f"{a.v4}/{ax_}/*.npz")}
+    both = sorted(set(fd) & set(fv))
+    assert len(both) == d["axes"][ax_]["summary"]["n"], (len(both), "probes differ from data/dan_on_v4.json")
+    ev = {n: (read(fd[n]), read(fv[n])) for n in both}
+    dd = np.concatenate([e[0][1] - e[0][0] for e in ev.values()])
+    dv = np.concatenate([e[1][1] - e[1][0] for e in ev.values()])
+    lo, hi = float(min(dd.min(), dv.min())), float(max(dd.max(), dv.max()))
+    ed = np.linspace(lo, hi, 60 * FINE + 1)
+    (t, qd), (_, qv) = ev[pr + ".npz"]
+    lo2, hi2 = float(min(t.min(), qd.min(), qv.min())), float(max(t.max(), qd.max(), qv.max()))
+    e2 = np.linspace(lo2, hi2, 40 * FINE + 1)
+    h = lambda x, e: np.histogram(x, e)[0].tolist()
+    print("PP4_JSON" + json.dumps({
+        "probe": pr, "n_probes": len(both), "n_pooled": int(len(dd)), "n_events_probe": int(len(t)),
+        "delta": {"lo": lo, "hi": hi, "dan": h(dd, ed), "v4": h(dv, ed)},
+        "dist": {"lo": lo2, "hi": hi2, "truth": h(t, e2), "dan": h(qd, e2), "v4": h(qv, e2)},
+        "probe_stats": {"median_shift_dan": float(np.median(qd - t)), "median_abs_dan": float(np.median(np.abs(qd - t))),
+                        "median_abs_v4": float(np.median(np.abs(qv - t)))}}) + "PP4_JSON")
+
+
+def pp4_draw():
+    h = json.load(open(os.path.join(HERE, "data", "dan_on_v4_pp4_hist.json")))
+    fold = lambda c, n: np.asarray(c).reshape(n, FINE).sum(1)
+    D, T = h["delta"], h["dist"]
+    e = np.linspace(D["lo"], D["hi"], 61)
+    fig, ax = ps.figure()
+    ax.stairs(fold(D["dan"], 60), e, color=ps.C.vermillion, label=DAN)
+    ax.stairs(fold(D["v4"], 60), e, color=ps.C.blue, label=OURS)
+    ax.set_yscale("log")
+    pad = 0.06 * (D["hi"] - D["lo"])
+    ax.set_xlim(D["lo"] - pad, D["hi"] + pad)
+    ax.set_ylim(0.5, 1e8)     # the legend sits over the empty upper left; no decades above it
+    ax.set_xlabel(r"$\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$")
+    ax.set_ylabel("events")
+    ps.legend(ax, "upper left")
+    ps.save(fig, os.path.join(HERE, "figs", "dan_on_v4_delta_PP4"))
+    e = np.linspace(T["lo"], T["hi"], 41)
+    tc = fold(T["truth"], 40)
+    fig, ax = ps.figure()
+    ps.true_pred_hist(ax, [{"label": lab, "edges": e, "pred": fold(T[k], 40), "truth": tc, "style": st}
+                           for lab, k, st in ((DAN, "dan", {"color": ps.C.vermillion}),
+                                              (OURS, "v4", {"color": ps.C.blue, "ls": "--", "lw": 1.6}))],
+                      xlabel=r"$\log|\mathcal{M}|^2$")
+    ax.set_ylim(top=ax.get_ylim()[1] * 300)
+    pad = 0.06 * (T["hi"] - T["lo"])
+    ax.set_xlim(T["lo"] - pad, T["hi"] + pad)   # every bin of every arm inside the frame
+    ps.legend(ax, "upper left")
+    ps.save(fig, os.path.join(HERE, "figs", "dan_on_v4_dist_PP4"))
+
+
+if a.pp4_draw:
+    pp4_draw()
+    sys.exit(0)
+if a.pp4_read:
+    pp4_read()
+    sys.exit(0)
 if a.seed_spread:
     seed_spread()
     sys.exit(0)
