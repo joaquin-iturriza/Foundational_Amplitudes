@@ -16649,9 +16649,9 @@ entries:
       71602535 cap_owed_*.txt)
   owner:
     agent: adebe651be9e37678
-    state: stopped
+    state: working
     since: '2026-12-15T03:42:09.407000+00:00'
-    state_at: '2026-12-15T04:08:15.951000+00:00'
+    state_at: '2026-12-15T13:50:52.749000+00:00'
     context: 153502
     context_at: '2026-12-15T04:18:30+00:00'
   designs:
@@ -93284,7 +93284,7 @@ entries:
     agent: a00e1f748c7911b4c
     state: working
     since: '2026-12-15T01:00:57+00:00'
-    state_at: '2026-12-15T13:42:43.978000+00:00'
+    state_at: '2026-12-15T13:50:54.692000+00:00'
     context: 142566
     context_at: '2026-12-15T13:51:05+00:00'
   findings:
@@ -104032,7 +104032,7 @@ entries:
     agent: ae23a38b642034cb9
     state: working
     since: '2026-12-15T00:43:19+00:00'
-    state_at: '2026-12-15T13:46:13.330000+00:00'
+    state_at: '2026-12-15T13:50:56.296000+00:00'
     context: 212561
     context_at: '2026-12-15T13:51:11+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
