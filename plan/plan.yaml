@@ -94213,6 +94213,14 @@ entries:
     why: '12 of the 14 trials have neither predictions nor checkpoints: their models/ directories were emptied on 2026-11-13
       by the dsave pruning (only trial_1678 and trial_1937, the two bests, kept); no median can be read without retraining'
     at: '2026-11-30T04:50:09+00:00'
+  - tried: 'Step 12 design (analysis/ft_edge/step12_design.sh): N@S, F@S, F with fine_tune.mass_stats=own against step 6''s
+      arms on t t~ one loop at the step-3 picks, 9 runs'
+    why: 'design review FIX 2026-12-15: its premise is one marginal cell (SP+mass/SP 2.16 against s 2.01), the four parts
+      together read 1.50 within, and at the step-7 picks the rest of the path costs nothing (N@S/SP 0.92); the largest recovery
+      to expect (~1.5x) is below N@S''s spread 2.05 and F@S''s 5.04, so three seeds cannot resolve it; the same knob was configured
+      on 2026-11-12 in pretrain_data_saving (sweep_config_dsave_diag_massown_ft_ee_ttbar_nlo_d{5..8}_t8500.yaml @7d56534c)
+      and never run. Not run; the launch flag reverted.'
+    at: '2026-12-15T01:40:11+00:00'
   asks:
   - ask: 'Scope: picking each search''s trial and checkpoint by the validation median |ln(|M|^2_pred/|M|^2_true)| instead
       of val_loss_no_reg, which CLAUDE.md fixes for checkpoint selection and the HPO objective. In all three fine-tune-against-scratch
