@@ -308,7 +308,7 @@ def draw(o, name):
                   "msys": r"$m_{t\bar t}$ [GeV]" if r["family"] == "tth" else "$m_{" + "H" * nh + "}$ [GeV]"}.get(k) or XLAB[k]
             for tag, grp in ARM_SPLIT.items():   # at most three arms per panel (Joaquin 2026-12-14: "the plots are unreadable")
                 rk = [d for d in r[k] if d["arm"] in grp]
-                lt = proc + ("\n" + rf"$\sqrt{{s}}={r['sqrts']:.0f}$ GeV" if "sqrts" in r else "")   # one line: wider than the box
+                lt = proc   # the process only: the collider energy goes in the caption (figure-style rule; repo-reviewer 2026-12-15)
                 pdraw({**tp, "arms": {a: st[a] for a in grp}, **ratio_axis(rk), **({"xscale": "log"} if k in LOGX else {}),
                        "out": (base % k) + tag, "records": rk, "legend_title": lt, "xlabel": xl})
     overlay(o, st, figs, name)
