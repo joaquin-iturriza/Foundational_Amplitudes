@@ -15811,9 +15811,6 @@ entries:
   - D939
   - D926
   next:
-    35: 'Refusal cost after the D558 fixes (133a1b102, 2026-11-25): python3 tools/token_share.py --refusals --since 2026-11-26T00:00
-      --until 2026-12-03T00:00, per role and check against the 2026-11-09..23 window (13.7% of all tokens upper, 5.0% lower;
-      main session 32.1%, owners 6.5%); per day, since the windows differ in length; add the after-window to par:refusal-cost'
     38: Send Joaquin the held figures and findings, each cold-read, one per message (ft_edge traj x2 + arms, dan_on_v4 delta/dist
       PP4, hp_defaults lr_sens_batch/scale_wd_steps, zng_collab context/nll_lloca_n2/curves_slim with the 177x finding 2026-12-03T22:41,
       target_v4 x6 after v1-legend redraw, tt_ratio_hist after its caption fix, the curve-label cause finding 2026-12-03T16:15);
@@ -16636,13 +16633,6 @@ entries:
     blocks: nothing
     blocks_steps: &id001 []
   step_why:
-    35:
-      feeds: 'D558: whether the fixes cut the tokens spent after refusals'
-      if:
-      - 'fixed checks'' refusals per day fall and no new misfire appears in the top ten: write it into par:refusal-cost, close
-        step'
-      - 'a fixed check still misfires or a new misfire enters the top ten: fix it through a mechanical-worker and measure
-        again'
     38:
       feeds: Joaquin 2026-12-04 'don't send me anything until the hook is fixed'
       if:
@@ -16669,7 +16659,6 @@ entries:
       - 'PP4_CHANGE within a few per cent: redraw, update caption numbers, hand back'
       - 'larger: recheck the caption conclusion, flag the other axes'' pre-fix reads to catalog_case'
   step_waits:
-    '35': detach refusal_cost
     '40': 2026-12-21 weekly rerun of the failure-history extraction
     '38': FA-ccin2p3-10e109b7 FA-ccin2p3-fc1010ec
     '41': FA-jeanzay-10b13e35 FA-jeanzay-8f0a79e9 FA-jeanzay-95b8359e
