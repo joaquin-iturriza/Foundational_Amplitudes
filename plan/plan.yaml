@@ -94197,7 +94197,11 @@ entries:
   decisions:
   - D631
   - D636
-  next: null
+  next:
+    2: 'Step 14 design: the width dose of the parent''s target standardization on e+e- -> t t~ one loop (V/B) under D746,
+      each width searched (step 13 design outcome (b); step 13 rerun SP/S 6.18 beyond 2.80 at SP''s own best HPs, 3 seeds,
+      data/step13r_read.json): widths between own (0.144) and the parent''s (5.47), a step-13 search per width, control S
+      trial 1915; design, review, submit'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -97776,6 +97780,15 @@ entries:
       by: a055df9c90a040366
     checked_by: af71385debac9f8ab
     checked_at: '2026-12-13T17:40:09+00:00'
+  step_why:
+    2:
+      feeds: 'why the fine-tune loses the edge on t t~ one loop: how much of the loss the parent''s target standardization
+        (D746 parent_shared) carries, as a function of its width'
+      if:
+      - 'cost falls to within the band at a width a parent pool can have: the loss is the pool''s width, and a narrower parent
+        pool (or a rescaled head) is the fix to test on the fine-tune'
+      - 'cost stays beyond the band down to near own width: the standardization is not width alone (its mean shift), and the
+        mean is dosed next'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
