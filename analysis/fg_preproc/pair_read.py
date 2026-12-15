@@ -77,6 +77,24 @@ print("PAIRREAD " + json.dumps(out))
 '''
 
 
+def refixed(pair):
+    """pair with its HD5 read of held-out g g -> Z H (13 TeV) replaced by loopflag's (data/loopflag.json, as read):
+    the old read predates 6a06a45d1, which gave that pool its order features [1, 0, 2, 2]; loopflag's read is the
+    pool's whole test split (2000 events, recipe n_test) with them. The same statistics as REMOTE."""
+    f = os.path.join(DATA, "loopflag.json")
+    lf = json.load(open(f))["reads"]
+    for k, a in (("g", "g"), ("r", "R")):
+        x = lf[f"{a}/asis"].get("hd_gg_zh_loop")
+        hd = pair["runs"][pair[k]]["reads"].get("HD5", {})
+        if x is None or "hd_gg_zh_loop" not in hd:
+            continue
+        e = np.array(x["q"], np.float64) - np.array(x["t"], np.float64)
+        b = float(np.median(e))
+        hd["hd_gg_zh_loop"] = {"med": float(np.median(np.abs(e))), "mse": float(np.mean(e ** 2)), "n": int(e.size),
+                               "bias": b, "shape": float(np.median(np.abs(e - b))), "src": "loopflag.json"}
+    return pair
+
+
 def fetch(a):
     from analysis.common.readers import site_python
     r = site_python(REMOTE, [a.g, a.r], "PAIRREAD", site=a.site, job=False, timeout=60)   # a login read under a minute (D544; 24 s measured)
@@ -239,7 +257,7 @@ def figures(rows, tag):
 
 def analyse(a, pair=None, levels=None, noise=None, null=None, draw=True):
     global PROBE_TH
-    pair = pair or json.load(open(os.path.join(DATA, f"pair_{a.tag}.json")))
+    pair = pair or refixed(json.load(open(os.path.join(DATA, f"pair_{a.tag}.json"))))
     levels = levels or json.load(open(os.path.join(DATA, "fg_levels.json")))["processes"]
     noise = noise or json.load(open(os.path.join(DATA, "seed_noise.json")))
     PROBE_TH = noise["pooled_abs_q"]["90"]

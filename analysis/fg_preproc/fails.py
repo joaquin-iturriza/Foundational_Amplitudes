@@ -47,7 +47,9 @@ ARMS = {"g": {"label": r"$\ln|\mathcal{M}|^2-\ln F_g$", "color": "C0"},
 
 
 def load():
-    pair = json.load(open(os.path.join(DATA, "pair_fgpre_v4b.json")))
+    sys.path.insert(0, HERE)
+    from pair_read import refixed   # the 13 TeV g g -> Z H read with its order features (6a06a45d1)
+    pair = refixed(json.load(open(os.path.join(DATA, "pair_fgpre_v4b.json"))))
     S = json.load(open(os.path.join(DATA, "pair_fgpre_v4_summary.json")))
     L = json.load(open(os.path.join(DATA, "fg_levels.json")))["processes"]
     return pair, S, L
