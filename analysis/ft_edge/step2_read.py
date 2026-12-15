@@ -469,7 +469,9 @@ def fig_traj(target, ps, res=None, order=ORDER, names=NAME, tag=None):
     dv = [TPAN[3][1](x) for r in RUNS if r.get("rid") and (tr := T.get(r["run_dir"])) and "missing" not in tr
           for x in tr["steps"] if "val" in x and x["step"] >= 1 and TPAN[3][1](x) > 0]
     axs[1][1].set_ylim(min(dv) / 3, max(dv) * 3e4); axs[1][1]._ps_fit_top = True   # make_room leaves the range alone
-    axs[1][0].set_ylim(0, 1.05)   # linear CKA is in [0, 1]; set after the headroom pass, which would widen it
+    # linear CKA is in [0, 1]; set after the headroom pass, which would widen it, with the process label's band above 1
+    # and make_room kept off (it grew the range to 1.25 under the label, b b~ -> Z Z s2_hps 2026-12-15)
+    axs[1][0].set_ylim(0, 1.18); axs[1][0]._ps_fit_top = True
     # the legend in the distance panel, every arm drawn there: its upper left is empty before k_warm (the curves rise
     # from 1e-3), so neither the k_warm line nor a curve crosses it and the range is not stretched (cold read 2026-12-14)
     # two legends, each naming only what its panel draws (cold read 2026-12-14): the arms with a parent in the CKA
