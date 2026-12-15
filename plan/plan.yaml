@@ -101551,6 +101551,12 @@ entries:
     units: null
     start: '2026-12-15T01:02:24+00:00'
     at: '2026-12-15T01:02:24+00:00'
+  - batch: stageB_B2_read
+    wall_h: 1.0
+    jobs: 1
+    units: null
+    start: '2026-12-15T15:23:08+00:00'
+    at: '2026-12-15T15:23:08+00:00'
   handoff:
     state: 'Owner a50d039313dc8c881 closed at the 300k context line, in the middle of the coordinator''s FIRST-PRIORITY redraw
       of the storyline 4b distribution figures (cold read 2026-12-15, 5 defects: msys 1000 GeV x ticks ''800900''; upper-panel
