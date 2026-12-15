@@ -32230,6 +32230,22 @@ entries:
       kept): every ref but two keeps a byte-identical tip tree; the two branches whose tips hold the sizes change; remap complete
       (no id missing, none ambiguous); tests identical on the old and new trunk tips; rescan leaves only the two kept lines
       under the size rule. Report handed back for Joaquin''s go. [numbers in backups/kit_2026-12-04/plan_private_text.jsonl]'
+  - at: '2026-12-15T01:25:38+00:00'
+    text: '2026-12-15 (owner ac60657df436efa06) step 30 held by D952 ("2. not for now", the hold on the git history rewrite):
+      part 2 done, part 3 (the real rewrite) not run; recorded as its step wait. Step 25 taken off its wait on step 30: it
+      reads nothing step 30 makes, and D889 released its condition (KIT first-release results are not confidential). Draft
+      backups/kit_writeup_final/sec_kit_final.draft.txt revised (previous version sec_kit_final.draft_20261207.txt): figures
+      brought to D859/D860/D864/D868 (Fig A: finalA_all u u~ g and u u~ g g with L-GATr slim R, LLoCa + Maitre factor, MLP
+      on log invariants; t t~ one loop shown only on V/B and V/B-U, tt_loopr and tt_loopr_B; K_L and V/(BK) text and claims
+      dropped); the q q~ g fine-tune figures ft_qqg/* redrawn on their own specs with only fine-tuned and from scratch (D859),
+      committed f600c3233, prior files in backups/kit_figs_prev_ftqqg_d859/. The four TODO claims settled: bar keys from kit_zoom
+      spread (bar.core 1.23, bar.bulk 1.18, bar.hard 3.35 at HEAD, after the seed-median fix 742a61002), soft_x R_range.1
+      indexes, 1.19 replaced by the claimed factor_scratch core.R 0.84, y_cut numbers from kit_mc_madgraph summary --by-run.
+      Arm labels in src lines made space-free (verify_claims keys are [^=\s]+). Two readings of the 2026-12-07 draft corrected
+      against the data: protocol B u u~ g whole-bulk ratio 1.31 (outside the bulk bar, the draft said level); u u~ g g slim
+      R rises toward the collinear limit (0.0232 against core 1.45e-3), so only u u~ g is flat. Every claim reproduces (verify_claims.verify
+      over the whole draft: NO PROBLEMS, all src @f600c3233). The insertion waits on the open ask (the 44.7 TeV V/B-U +hard
+      point, factor 3.56 against the re-measured bar 3.35).'
   step_waits:
     '30': 'D952 hold in force (2026-12-14T17:34, "2. not for now", covers kit_twoloop_data:git_history_rewrite): part 2 (dry
       run, verify, purge draft) done; part 3, the real rewrite, held until D952 is released'
