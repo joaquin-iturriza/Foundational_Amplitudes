@@ -264,7 +264,7 @@ NAME9 = dict(NAME) | {"SP+tok": ("from scratch, parent's standardization\n+ only
                       "SP+osh": ("from scratch, parent's standardization\n+ only the parent's off-shellness statistics", "grey", "v"),
                       "SP+all": ("from scratch, parent's standardization\n+ all four parent inputs", "vermillion", "o"),
                       "NatS": ("random init, fine-tune path", "purple", "X")}
-ORDER9 = ("SP", "SP+tok", "SP+mom", "SP+mass", "SP+osh", "SP+all", "NatS")
+ORDER9 = ("S", "SP", "SP+tok", "SP+mom", "SP+mass", "SP+osh", "SP+all", "NatS")
 ORDER = ("S", "SP", "FatS", "NatS", "SatF", "F")   # one fixed order in every figure and legend (cold read 2026-12-14)
 # Joaquin 2026-12-14 ('the plots are unreadable'): at most 4 arms per panel, so one figure per comparison of the
 # design's pairs, the search trials (seed-42 reproducibility) only beside S and F; a group whose arms are not all
@@ -273,7 +273,9 @@ GROUPS = (("edge", ("S", "F"), True),                      # G = S/F, seed 42 be
           ("path", ("S", "SP", "NatS"), False),            # SP/S the standardization, NatS/SP the rest of the path
           ("weights", ("S", "NatS", "FatS"), False),       # FatS/NatS the parent's weights, FatS/S both
           ("hps", ("S", "SatF", "FatS", "F"), False))      # F/FatS, SatF/S, F/SatF: the fine-tune's chosen HPs
-GROUPS9 = (("s9parts", ("SP", "SP+tok", "SP+mom", "SP+mass"), False),   # one input part each against SP
+# one input part each against SP, plain scratch beside the first (cold read 2026-12-15: the standardization's own cost)
+GROUPS9 = (("s9parts", ("S", "SP", "SP+tok"), False),
+           ("s9parts2", ("SP", "SP+mom", "SP+mass"), False),
            ("s9osh", ("SP", "SP+osh", "SP+all"), False),                  # the last part, then all four
            ("s9rest", ("SP", "SP+all", "NatS"), False))                   # what is left of the path
 BLOWN = ("blew up: no model", "black")
