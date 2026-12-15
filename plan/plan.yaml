@@ -93118,12 +93118,10 @@ entries:
       - 'WORSE on any group: kept, with the pairs it alone separates'
       - 'LEVEL on every group: removed from the canonical encoding'
   owner:
-    agent: a8735d643ac62712a
-    state: closed
-    since: '2026-12-14T17:17:58+00:00'
-    state_at: '2026-12-15T00:46:15+00:00'
-    context: 165402
-    context_at: '2026-12-14T17:44:36+00:00'
+    agent: a00e1f748c7911b4c
+    state: working
+    since: '2026-12-15T01:00:57+00:00'
+    state_at: '2026-12-15T01:00:57+00:00'
   findings:
   - at: '2026-11-28T19:40:46+00:00'
     text: 'Encoding audit (analysis/qn_embedding/encoding_audit.py @be095ac4c, canonical encoding, 36 catalog_v4 species incl.
