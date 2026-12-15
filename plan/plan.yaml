@@ -107604,8 +107604,9 @@ entries:
       - 'a PARITY_FAIL again: the next difference is traced and fixed, the parity rerun'
   step_waits:
     '15': FA-ccin2p3-7dc3b8e8
-    '10': FA-ccin2p3-4b8562a7 (step 15's parity on merged 4465dbffa/6eff3ab80); then cat_read.py on trial_1333's preds on
-      CC, design rev 2 recorded and reviewed
+    '10': 'FA-ccin2p3-da8e07a1 (cat_read.py one-run read of trial_1333''s sigma_stage/preds_test.npz on CC, the review FIX
+      (6) showing): then design rev 2 (draft worktrees/loopr_catread/analysis/loop_r/data_design_step10_rev2/*.txt) recorded
+      and reviewed; the pair does not wait on the parity (D928)'
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -107624,7 +107625,7 @@ entries:
     '17': '2026-12-07T18:26:56+00:00'
     '9': '2026-12-15T01:05:22+00:00'
     '15': '2026-12-15T15:00:45+00:00'
-    '10': '2026-12-15T09:55:58+00:00'
+    '10': '2026-12-15T15:02:11+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
