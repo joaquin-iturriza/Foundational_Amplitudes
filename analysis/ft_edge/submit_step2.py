@@ -27,6 +27,10 @@ ARMS = ("S", "F", "NatS", "FatS", "SatF", "SP")   # SP: step 8, scratch at S's H
 # off-shellness columns), and all four at once; through sweep/sweep_config_ftedge_s9_<part>_ee_ttbar_nlo.yaml
 S9 = ("tok", "mom", "mass", "osh", "all")
 ARMS = ARMS + tuple(f"SP+{x}" for x in S9)
+# step 13 (with --picks s11, read in step 11's set): S with the target standardized by two other parents' pooled (mu,
+# sigma), the width dose: ltu_pre_vb_L22 (sigma 1.203), ltu_pre_vb_TL1 (3.163); sweep/sweep_config_ftedge_s13_<x>_*
+SPW = ("SPl22", "SPtl1")
+ARMS = ARMS + SPW
 IDX0 = 9400   # trial indices 9400+: no stage-2 trial uses them (hp idx < 2100)
 
 
@@ -91,6 +95,8 @@ def arm_hp(t, arm):
         return (f"ftedge_s11_sp_{t}" if PICKS == "s11" else f"ftedge_s8_scr_{t}"), s
     if arm.startswith("SP+"):
         return f"ftedge_s9_{arm[3:]}_{t}", s
+    if arm in SPW:
+        return f"ftedge_s13_{arm[2:]}_{t}", s
     if arm == "F":
         return sweep(t, "ft"), f
     if arm in ("NatS", "FatS"):
@@ -113,6 +119,8 @@ def jobs(smoke, only_t=()):
         for ai, arm in enumerate(ARMS):
             if PICKS == "s7" and arm not in ("S", "F"):
                 continue   # step 10: the step-7 picks' 3-seed reruns, the two picks only
+            if arm in SPW and (PICKS != "s11" or t != "ee_ttbar_nlo"):
+                continue   # step 13: t t~ one loop at the step-7 picks, beside step 11's S and SP
             if PICKS == "s11" and arm.startswith("SP+"):
                 continue   # step 11: step 6's six arms at the step-7 picks (step 9 reads the input parts)
             if arm.startswith("SP+") and t != "ee_ttbar_nlo":
