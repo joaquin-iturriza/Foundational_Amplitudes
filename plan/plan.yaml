@@ -18524,6 +18524,13 @@ entries:
       blocked only storyline4b EE_SQRTS, fixed fa3ae62a7; re-check launched as repo-reviewer a2e75d4dab464af6b. Supervisor
       found dead 2026-12-15 ~01:29Z (site digest: last pass 65 min ago; no process; two loop_transfer_uudd runs SUBMITTED
       in runs.db were COMPLETED on poll); told the main session to restart it.'
+  - at: '2026-12-15T01:35:05+00:00'
+    text: '2026-12-15 repo-reviewer a2e75d4dab464af6b (could not take the lock: dead holder a971e02727bc0df20, lock goes stale
+      ~03:25 local): no findings on 6f77b83ce (part_hold_guard, plan.py, send_check crowded, ckpt_path, stop_conditions) nor
+      on fa3ae62a7''s per-energy split; fix first on two items of other entries: fg_preproc analysis/fg_preproc/ft_read.py:113-121
+      blew_up() 2x rule (bb16afe17; reuse tools/kit_curves.blowup or mixture_ab best-before-spike), extrap_explain storyline4b.py:308
+      sqrt(s) in the legend title (fa3ae62a7; fa-figures: energy goes in the caption). Steps 43-45 wait on a fresh repo-reviewer
+      after 03:25 local once those two fixes land.'
   handoff:
     state: 'Step 42 is on branch ar42 (worktrees/wt-ar42, commits 70d3329c3..b03ffa231), not merged. The harm tests and recorded
       misfires are in tests/test_check_harms.py (commit 70d3329c3 onward). Applied: entry 12 piped --check/--help pass (fb8aa2821);
