@@ -123,12 +123,22 @@ def analyse():
                 continue
             for var, op in (("asis", False), ("flagoff", True)):
                 k = f"{n}/{var}"
-                arms.setdefault(k, {"label": LABEL[n] + (" , $L_{\\rm QCD}=0$" if op else ""), "marker": "*" if n in HELD else "o",
+                # colour names the process (its as-read arm in the legend), fill the variant (two grey keys)
+                arms.setdefault(k, {"label": None if op else LABEL[n], "marker": "*" if n in HELD else "o",
                                     "color": f"C{list(SRC).index(n)}", "open": op, "line": "", "ms": 7 if n in HELD else 4})
                 recs.append({"panel": i, "arm": k, "x": v["med_t"], "y": v["med_t"] + v["bias_" + var]})
+    arms["key_asis"] = {"label": "order features as read", "marker": "o", "color": "black", "line": "", "key": True}
+    arms["key_off"] = {"label": r"$L_{\rm QCD}=0$ in the order features", "marker": "o", "color": "black", "open": True,
+                       "line": "", "key": True}
+    arms["diag"] = {"label": r"$\mathrm{med}\,T_{\rm pred}=\mathrm{med}\,T_{\rm true}$", "marker": None, "color": "grey",
+                    "line": ":"}
+    for i in range(len(RUNS)):   # y = x over each panel's true range: a point on it predicts the level exactly
+        xs = [d["x"] for d in recs if d["panel"] == i]
+        recs += [{"panel": i, "arm": "diag", "x": x, "y": x} for x in (min(xs), max(xs))]
     draw({"kind": "panels", "out": os.path.join(FIGS, "loopflag_levels"), "arms": arms, "records": recs,
           "panels": [{"label": ARMS["g"]["label"]}, {"label": ARMS["R"]["label"]}], "sharey": False,
-          "xlabel": r"$\mathrm{med}\,T_{\rm true}$", "ylabel": r"$\mathrm{med}\,T_{\rm pred}$", "legend_each": False})
+          "xlabel": r"$\mathrm{med}\,T_{\rm true}$", "ylabel": r"$\mathrm{med}\,T_{\rm pred}$", "legend_each": False,
+          "legend_spare": True, "ncols": 3})
     return st
 
 
