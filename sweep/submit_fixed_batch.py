@@ -24,6 +24,7 @@ own trials, V100 as the hours (work_hours), printed beside as the batch's wall-t
     python sweep/submit_fixed_batch.py --arm F|K|M --study S [--move jeanzay:ccin2p3] --copies     # what moved runs read
     python sweep/submit_fixed_batch.py --arm F|K|M --study S --work <grep> ... [--move SRC:DST] site:N ... [--dry-run] [--skip <an earlier output>]
 site:N submits at most N of the site's runs (a capped queue); the rest go by the same call again with --skip <its output>.
+--only REGEX: only the searches whose name matches (re.search), e.g. the ones added to the figure after a batch went.
 --part I/N: only every N-th run from the I-th (0-based), so N calls submit side by side, disjoint.
 --scratch-runs SITE: that site's runs write their run dir under $SCRATCH with a symlink in runs/ (FA_RUNS_ON_SCRATCH).
 """
@@ -163,8 +164,9 @@ def cells():
         kept = min(o, key=lambda t: t["val_loss"])
         assert int(float(kept["hp"]["training.batchsize"])) == r["best_batch"], (r["sweep"], kept["hp"])
         sd = sorted(seeds[(r["sweep"], kept["hp_idx"])] | {("", 42)})
-        if study(r["sweep"]) == "one-loop":   # D914 'Yes, add those extra seeds.': every one-loop cell to seeds 42-44
-            sd = sorted(set(sd) | {("", 43), ("", 44)})   # (a two-seed cell, 42 and 43, lacked 44 before 2026-12-13)
+        # every cell to seeds 42-44: D914 'Yes, add those extra seeds.' (one-loop; a two-seed cell, 42 and 43, lacked
+        # 44 before 2026-12-13) and D633 for the later two-loop searches whose kept trial has no seed reruns (ho2_ftTb_*)
+        sd = sorted(set(sd) | {("", 43), ("", 44)})
         out.append({"sweep": r["sweep"], "study": study(r["sweep"]), "B2": B2, "rerun": r["best_batch"] != B2,
                     "trial": f"runs/{r['sweep']}/trial_{kept['hp_idx']:04d}", "site": kept["site"], "seeds": sd,
                     "h_kept": v100_hours(tv[r["sweep"]], ta[r["sweep"]], ratio, r["best_batch"]),
@@ -223,9 +225,9 @@ def missing(site, paths):
     return sorted(set(re.findall(r"cannot access '([^']+)'", out)))
 
 
-def jobs(which, arm):
+def jobs(which, arm, only=None):
     for c in cells():
-        if in_arm(c, arm) and c["study"] == which:
+        if in_arm(c, arm) and c["study"] == which and (only is None or re.search(only, c["sweep"])):
             assert arm_hours(c, arm), c["sweep"]
             for p, s in c["seeds"]:
                 yield c, p, s
@@ -288,7 +290,8 @@ def main():
             slots[x.split(":")[0]] += int(x.split(":")[1])
     scratch_sites = {a[i + 1] for i, x in enumerate(a) if x == "--scratch-runs"}
     done = skipped(open(a[a.index("--skip") + 1]).read()) if "--skip" in a else set()
-    todo = [j for j in jobs(which, arm) if f"{j[0]['sweep']} {arm} {j[1]}s{j[2]}" not in done]
+    only = a[a.index("--only") + 1] if "--only" in a else None   # --only REGEX: the searches whose name it matches
+    todo = [j for j in jobs(which, arm, only) if f"{j[0]['sweep']} {arm} {j[1]}s{j[2]}" not in done]
     if "--part" in a:   # --part I/N: every N-th run from the I-th, so N submitters run side by side (16 s per submit)
         i, n = map(int, a[a.index("--part") + 1].split("/"))
         todo = todo[i::n]

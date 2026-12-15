@@ -95,3 +95,24 @@ def test_missing_reads_ls_errors():
         assert sfb.inputs(c, "p43")[1].startswith("runs/ho2_pre_T_s43/")
     finally:
         sfb.subprocess.run, sfb.parent = old
+
+
+def test_only_filters_searches():
+    """--only REGEX: only the matching searches' runs (2026-12-15: the 10 searches added to the figure after step 29)."""
+    import io, contextlib
+    C = [{"study": "two-loop", "rerun": True, "seeds": [("", 42), ("", 43), ("", 44)], "site": "jeanzay", "sweep": n,
+          "trial": f"runs/{n}/trial_0000", "B2": 8, "h_kept": 0.1, "h_B2": 0.1, "w_kept": 0.1, "w_B2": 0.1}
+         for n in ("ho2_ftT_uugg_n3162", "ho2_ftTb_uugg_n3162", "ho2_ftTU2srch_ggtt_n100")]
+    old = sfb.cells, sys.argv
+    sfb.cells = lambda: C
+    try:
+        sys.argv = ["x", "--arm", "K", "--study", "two-loop", "--work", "w", "--dry-run", "--only",
+                    r"_ft(Tb|TU2srch|TLLU2srch)_", "jeanzay:6"]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            sfb.main()
+        o = out.getvalue()
+        assert o.count("site submit jeanzay") == 6 and "ho2_ftT_uugg_n3162 " not in o
+    finally:
+        sfb.cells, sys.argv = old
+        sfb.WORK_FILES.clear()
