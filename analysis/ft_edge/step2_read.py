@@ -428,10 +428,14 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=(),
     for ax, sl in ((axs[0][0], slice(0, half)), (axs[0][1], slice(half, None))):
         if not h[sl]:
             continue
-        ps.legend(ax, "upper left", fontsize=ps.LEGEND_MIN_PT, handles=h[sl], labels=l[sl])
+        leg = ps.legend(ax, "upper left", fontsize=ps.LEGEND_MIN_PT, handles=h[sl], labels=l[sl])
         # a legend in the upper left and the label in the upper right ran into each other (t t~ s2_weights
-        # 2026-12-15): the label goes to the lower right, make_room keeping the points clear of it
-        if ax is axs[0][1] and ax._ps_label.get_position()[1] > 0.5:
+        # 2026-12-15; in the first panel too, t t~ s2_hps cold read 2026-12-15): the label goes to the lower right,
+        # make_room keeping the points clear of it
+        fig.canvas.draw()
+        rd = fig.canvas.get_renderer()
+        lb, bb = (x.get_window_extent(rd) for x in (ax._ps_label, leg))
+        if ax._ps_label.get_position()[1] > 0.5 and (ax is axs[0][1] or bb.x1 + 0.02 * ax.bbox.width > lb.x0):
             ax._ps_label.remove()
             ps.process_label(ax, R.TARGETS[target], loc="lower right")
     blown_row_below_legend(fig, axs.flat)
@@ -508,11 +512,13 @@ def fig_traj(target, ps, res=None, order=ORDER, names=NAME, tag=None):
     for ax in axs.flat:
         ax.set_xlim(lo, hi)
     ps.layout(fig); ps.apply_headroom(fig)
-    # one distance range in both targets' figures, from both targets' data (cold read 2026-12-14); 4.5 decades of headroom
+    # one distance range in both targets' figures, from both targets' data (cold read 2026-12-14)
     # keep the legend and label clear of the curves
     dv = [TPAN[3][1](x) for r in RUNS if r.get("rid") and (tr := T.get(r["run_dir"])) and "missing" not in tr
           for x in tr["steps"] if "val" in x and x["step"] >= 1 and TPAN[3][1](x) > 0]
-    axs[1][1].set_ylim(min(dv) / 3, max(dv) * 3e4); axs[1][1]._ps_fit_top = True   # make_room leaves the range alone
+    # 1.5 decades above the data, make_room growing it only as far as the legend needs (cold read 2026-12-15: 4.5
+    # decades left the data in the bottom third, the caption's distances unreadable)
+    axs[1][1].set_ylim(min(dv) / 3, max(dv) * 30)
     # linear CKA is in [0, 1]; set after the headroom pass, which would widen it, with the process label's band above 1
     # and make_room kept off (it grew the range to 1.25 under the label, b b~ -> Z Z s2_hps 2026-12-15)
     axs[1][0].set_ylim(0, 1.18); axs[1][0]._ps_fit_top = True
