@@ -97109,6 +97109,18 @@ entries:
       path), so a target of 0.3 h per trial and 11 trials = 3.3 GPU-h; disk <- a measured size: ~30 MB kept per trial (step
       7''s trials).'
     cells: 'target: ee_ttbar_nlo; arm: SP search; seed: 42'
+    fix_at: '2026-12-15T01:51:58+00:00'
+    fix: 'Revision 1 fixes points 1-4 of the first review: best against best by the feature rule; one change (data.target_stats_from),
+      with the config diff read (sweep_name, n_trials 11, a fourth wave of 3); 11 trials match the control search''s 11 (8
+      plus its edge wave); the 3-seed rerun rule covers SP''s seed spread 2.81 against the band 2.38; time: the control search''s
+      batch 2523-3157 trials took 1056-1381 s submit-to-finish on V100s, inside the 32-minute limit. One check fails: a NO
+      at a window edge is no verdict (outcome stated for yes and for no; the lr re-tuned for the change). The parent''s standardization
+      shrinks the target 38x (sigma 5.474 against 0.144), which can move the best lr, and the control search needed an edge
+      wave because its pick sat at 0.992 of the lr window (step 7 finding 2026-12-14T17:30). The design fixes the budget at
+      11 trials with no edge rule, so outcome (b) (''the standardization costs at its own best HPs too'') would be read even
+      if the SP pick sits at an edge of lr [0.000522, 0.0743] or batch [128, 3162]. Fix: state step 7''s edge rule for this
+      search (pick within the same fraction of a window''s log width from an edge: one edge wave of 3 past that edge, before
+      G_SP is read), and make outcome (b) conditional on the pick being interior. Nothing else to change.'
   handoff:
     state: 'All runs of steps 9, 10 and 11 have ended (events E27804, E27890, E27801 in `site events --all`); none is read
       yet (not checked beyond the event lists). Step 9 (t t~ one loop, SP+tok/mom/mass/osh/all x seeds 42-44): 15 runs clean
