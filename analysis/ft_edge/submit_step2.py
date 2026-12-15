@@ -27,11 +27,6 @@ ARMS = ("S", "F", "NatS", "FatS", "SatF", "SP")   # SP: step 8, scratch at S's H
 # off-shellness columns), and all four at once; through sweep/sweep_config_ftedge_s9_<part>_ee_ttbar_nlo.yaml
 S9 = ("tok", "mom", "mass", "osh", "all")
 ARMS = ARMS + tuple(f"SP+{x}" for x in S9)
-# step 12 (step 9's outcome (a): the parent's mass-column statistics, SP+mass/SP 2.16): the fine-tune arms with the mass
-# column refit on the probe's own train pools (fine_tune.mass_stats=own), t t~ one loop at the step-3 picks (--mass-own)
-MOWN = ("NatS+mown", "FatS+mown", "F+mown")
-ARMS = ARMS + MOWN
-MASS_OWN = False
 IDX0 = 9400   # trial indices 9400+: no stage-2 trial uses them (hp idx < 2100)
 
 
@@ -88,9 +83,6 @@ def shared():
 
 def arm_hp(t, arm):
     """(sweep config the run goes through, its HP overrides)"""
-    if arm in MOWN:
-        name, hp = arm_hp(t, arm[:-5])
-        return name, {**hp, "fine_tune.mass_stats": "own"}
     f, s = hp_of(sweep(t, "ft"), best_idx(t, "ft")), hp_of(sweep(t, "scr"), best_idx(t, "scr"))
     lr0 = yaml.safe_load(open(f"{R}/sweep/sweep_config_{sweep(t, 'ft')}.yaml"))["fixed_params"]["training.lr"]
     if arm == "S":
@@ -119,8 +111,6 @@ def jobs(smoke, only_t=()):
         if only_t and t not in only_t:
             continue
         for ai, arm in enumerate(ARMS):
-            if (arm in MOWN) != MASS_OWN or (arm in MOWN and t != "ee_ttbar_nlo"):
-                continue   # step 12 alone, on t t~ one loop
             if PICKS == "s7" and arm not in ("S", "F"):
                 continue   # step 10: the step-7 picks' 3-seed reruns, the two picks only
             if PICKS == "s11" and arm.startswith("SP+"):
@@ -132,7 +122,7 @@ def jobs(smoke, only_t=()):
             for si, seed in enumerate(SEEDS):
                 out.append(dict(target=t, arm=arm, seed=seed, sweep=name, hp=hp, idx=IDX0 + {"s3": 200, "s7": 600, "s11": 800}.get(PICKS, 0) + 100 * ti + 10 * ai + si,
                                 t_steps=T, ckpt=CKPT, also=[], limit="00:50:00",
-                                source=trial_dir(t, "ft" if arm.split("+")[0] in ("F", "NatS", "FatS") and not arm.startswith("SP") else "scr")))
+                                source=trial_dir(t, "ft" if arm in ("F", "NatS", "FatS") else "scr")))
     if smoke:
         j = next(x for x in out if x["target"] == "ee_ttbar_nlo" and x["arm"] == "NatS" and x["seed"] == 43)
         out = [dict(j, idx=9499, t_steps=60, ckpt=[1, 5, 20, 60], limit="00:20:00",
@@ -151,14 +141,10 @@ def main():
     ap.add_argument("--targets", nargs="*", default=(), help="only these targets (t t~ one loop waits on its re-run searches)")
     ap.add_argument("--only", default=None, help="regex on '<target> <arm> <seed>'")
     ap.add_argument("--idx-add", type=int, default=0, help="a rerun under new trial indices (idx + this, 3..7: an arm's seeds sit at +0..2 and the next arm at +10)")
-    ap.add_argument("--mass-own", action="store_true", help="step 12: only the fine-tune arms with fine_tune.mass_stats=own (with --picks s3)")
     ap.add_argument("--picks", choices=("s2", "s3", "s7", "s11"), default="s2", help="s3: step 6, the arms at the batch-searched step-3 picks; s7: step 10, the step-7 picks (S, F) at seeds 42-44; s11: step 11, step 6's six arms at the step-7 picks")
     a = ap.parse_args()
     global PICKS
     PICKS = a.picks
-    global MASS_OWN
-    MASS_OWN = a.mass_own
-    assert not MASS_OWN or PICKS == "s3", "--mass-own: step 12 runs at the step-3 picks (where step 9 measured the mass part)"
     assert not (a.smoke and PICKS != "s2"), "steps 6 and 10 have no smoke (the launch path is step 2's)"
     assert a.idx_add == 0 or 3 <= a.idx_add <= 10 - len(SEEDS), "--idx-add: 3..7 (an arm's trials are 10 apart)"
     runs_json = {"s3": "step6_runs.json", "s7": "step10_runs.json", "s11": "step11_runs.json"}.get(PICKS, "step2_runs.json")
@@ -176,7 +162,7 @@ def main():
         # FA-jeanzay-75fd2191; step 9 read its statistics there)
         assert j["target"] not in RERUN or a.site in ("ccin2p3", "jeanzay"), f"{tag}: runs on ccin2p3 or jeanzay"
         assert set(j["hp"]) <= set(shared()) | {"training.lr", "fine_tune.lr_scale", "fine_tune.layer_decay",
-                                              "fine_tune.shrink_perturb", "fine_tune.mass_stats"}, j["hp"]
+                                              "fine_tune.shrink_perturb"}, j["hp"]
         # D746 before submission (2026-12-14: 18 step-6 fine-tunes went out on a copied `own` and were refused at start)
         sys.path.insert(0, f"{R}/tools"); import decided
         bad = [x for x in decided.sweep_departures(yaml.safe_load(open(f"{R}/sweep/sweep_config_{j['sweep']}.yaml")))
@@ -186,7 +172,7 @@ def main():
         assert a.dry or rd not in taken, f"{rd} already submitted (step2_runs.json): a rerun takes another --idx-add"
         hp = {**j["hp"], "seed": j["seed"], "training.save_model_at_steps": "[" + ",".join(map(str, j["ckpt"])) + "]"}
         cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_traj.sh", "--item", "ft_edge", "--est-gpu-hours", "0.4",
-               *(["--interactive"] if a.interactive else []), *(["--no-sync", "--allow-stale"] if a.no_sync else []), "--disk-gb", a.disk_gb, "--note", f"ft_edge step {12 if MASS_OWN else 11 if PICKS == 's11' else 10 if PICKS == 's7' else (9 if j['arm'].startswith('SP+') else 8 if j['arm'] == 'SP' else 6) if PICKS == 's3' else 2} {tag}{' smoke' if a.smoke else ''}", f"--hdr=--time={j['limit']}",
+               *(["--interactive"] if a.interactive else []), *(["--no-sync", "--allow-stale"] if a.no_sync else []), "--disk-gb", a.disk_gb, "--note", f"ft_edge step {11 if PICKS == 's11' else 10 if PICKS == 's7' else (9 if j['arm'].startswith('SP+') else 8 if j['arm'] == 'SP' else 6) if PICKS == 's3' else 2} {tag}{' smoke' if a.smoke else ''}", f"--hdr=--time={j['limit']}",
                "--hdr=--cpus-per-task=4", "--", rd, "--source", j["source"]] + sum([["--also", d] for d in j["also"]], []) + [
                "--", "--sweep-config", f"sweep/sweep_config_{j['sweep']}.yaml", "--detached",
                "--trial-idx", str(j["idx"]), "--hp-idx", str(j["idx"]), "--t-steps", str(j["t_steps"])]
