@@ -94279,12 +94279,10 @@ entries:
     withdrawn_why: 'CLAUDE.md [D613, D614, D636]: results are shown and judged in the median; checkpoint selection and the
       HPO objective stay on val_loss_no_reg'
   owner:
-    agent: a2704cf753ad671e2
-    state: closed
-    since: '2026-12-15T02:36:29.141000+00:00'
-    state_at: '2026-12-15T04:53:40+00:00'
-    context: 265004
-    context_at: '2026-12-15T04:39:13+00:00'
+    agent: ac89660dc80336898
+    state: working
+    since: '2026-12-15T04:54:05.292000+00:00'
+    state_at: '2026-12-15T04:54:05.292000+00:00'
   designs:
   - at: '2026-11-28T20:16:43+00:00'
     question: 'Step 2 (the edge is lost in the relative measure too: step 1, analysis/ft_edge/readout.py: at D_train >= 1000
