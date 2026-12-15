@@ -17,3 +17,9 @@ def test_cpu_job_needs_no_pick_gpu_job_does():
     assert g.named_submissions("site submit lxplus FA scripts/prebuild_recipes.sh") == []
     assert g.named_submissions("site submit lxplus FA scripts/prebuild_recipes.sh --hdr=--gres=gpu:1") == [("lxplus", "FA")]
     assert g.named_submissions("site submit lxplus FA scripts/job_catalog_v3_short.sh") == [("lxplus", "FA")]
+
+
+def test_jz_archive_item_exempt_other_gpu_item_not():
+    cmd = "site submit jeanzay FA scripts/job_gpu_cmd.sh --hdr=--gres=gpu:1 --item %s -- bash $SCRATCH/archive_runs.sh x"
+    assert g.named_submissions(cmd % "jz_archive_store") == []
+    assert g.named_submissions(cmd % "other_item") == [("jeanzay", "FA")]

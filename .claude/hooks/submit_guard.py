@@ -100,6 +100,8 @@ def named_submissions(scan):
             # a site-bound CPU maintenance script acts on its own site's files: placement is not a choice
             if not _allowlisted("site_bound_allowlist.txt", {m.group(3)}, "eq")
             and not re.search(r"(?:^|\s)--check(?:\s|$)", m.group(4).split(" -- ")[0])   # --check submits nothing
+            # the Jean Zay archive job moves that site's own WORK files: it can only run there (D847)
+            and not re.search(r"--item[ =]jz_archive_store(?:\s|$)", m.group(4).split(" -- ")[0])
             # a CPU-only job (readable script with no GPU request, none in the flags) needs no pick allotment
             and (asks_gpu(m.group(3)) or re.search(r"gres=gpu|--gpus|\s-G\s*\d", m.group(4).split(" -- ")[0]))]
     if re.search(r"sweep_manager\.py\s+submit|generate_sweep\.py[^;|&]*--submit|condor_submit|sbatch", scan):
