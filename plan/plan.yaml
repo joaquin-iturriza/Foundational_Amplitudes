@@ -93878,13 +93878,12 @@ entries:
       by: a00e1f748c7911b4c
     - text: 'data.species_onehot replaces every property column except log10_mass_gev and is_massless with one species_is_<pdg>
         column per table row (eye without its first column: padding row 0 stays all-zero), the kept mass columns appended'
-      src: particle_ids.py:544-548
+      src: particle_ids.py:556-560
       cited: 'if species_onehot: keep = [j for j, n in enumerate(names) if n in ("log10_mass_gev", "is_massless")] eye = np.eye(mat.shape[0],
         dtype=np.float32)[:, 1:]          # row 0 = padding stays all-zero mat = np.concatenate([eye, mat[:, keep]], axis=1)
         names = [f"species_is_{p}" for p in _sorted_pdgs] + [names[j] for j in keep]'
-      at: '2026-12-13T17:28:50+00:00'
-      by: ab6ed79b16aa4b5f9
-      checked_at: '2026-12-13T17:30:11+00:00'
+      at: '2026-12-15T01:08:33+00:00'
+      by: a00e1f748c7911b4c
     - text: The ablation keys are read by experiment._prop_ablation_kw (cfg.data.drop_properties, cfg.data.species_onehot)
         and logged in the 'Particle encoding' line as species1hot / drop:<names>
       src: experiment.py:918-998
