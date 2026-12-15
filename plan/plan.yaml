@@ -18552,6 +18552,16 @@ entries:
       runs.db: CC sched_ids of 3 digits (6 rows, 2026-12-14 23:42-23:43Z) and 4 digits (73 rows, 23:52Z..2026-12-15 03:01Z);
       every earlier CC id has 8 digits (11284 rows), so only these 79 can have read a foreign log. Audit not run (owner at
       context limit): step added.'
+  - at: '2026-12-15T03:47:02+00:00'
+    text: '2026-12-15 step 43 done (tools/foreign_results.py @729f9bbcf, test tests/test_foreign_results.py): of the 79 CC
+      runs with 3-4 digit sched ids (runs.db, 2026-12-14T23:42Z..2026-12-15T03:01Z; none since), the only drive.py trials
+      are the 11 of ftedge_s13_spsrch_ee_ttbar_nlo (sweep/trial_job.sh); the other 68 are 48 catalog regen jobs, 13 CPU jobs,
+      6 job_cpu_cmd and 1 job_traj, no driven sweep. Re-read with the fixed site logs (each log now 1 file pair): 10 of 11
+      recorded results match their own RESULT_JSON (hp_idx, run dir, value); trial 5 hp0535 (FA-ccin2p3-e39c40e2) still holds
+      ftedge_s6_scr_ee_ttbar_nlo trial_9742''s value 2.50e-5 (results/hp0535_t8500.json, DyHPO observations[535]) against
+      its own 4.19e-9; the ft_edge owner''s 2026-12-15 recollect took 4 trials (2, 4, 6, 7) and missed it. The pick does not
+      change: hp1099 at 6.49e-10 stays best (own log). Over all 1532 driven sweeps in sweeps_local, foreign_results.py finds
+      this 1 trial only. Redo: drive.py --recollect FA-ccin2p3-e39c40e2 on that sweep (ft_edge owner).'
   handoff:
     state: 'Step 42 is on branch ar42 (worktrees/wt-ar42, commits 70d3329c3..b03ffa231), not merged. The harm tests and recorded
       misfires are in tests/test_check_harms.py (commit 70d3329c3 onward). Applied: entry 12 piped --check/--help pass (fb8aa2821);
