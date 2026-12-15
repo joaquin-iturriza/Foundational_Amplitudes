@@ -108539,6 +108539,13 @@ entries:
       for any pair (12 bins of y, x_g, sqrt(s_hat)). Outcome by the design: V/B-U is the loop-transfer target, and step 10
       reads it as the catalogue pretraining target; the pretraining gain does not depend on the target. Figure figs/m9_med_vs_D_uubar_ddbarg_qcdborn_nlo.png
       (matched.py @455d5a033).'
+  - at: '2026-12-15T10:04:37+00:00'
+    text: '2026-12-15 (owner a93136a81679ff3ba). Step 9 figure redrawn after the cold read (two panels on one y range, matched.py
+      @12202038e + plot.py fixes b8c26ba74, 12202038e). Per D, fine-tuned V/B-U over V/B: ratio of 3-seed medians d4..d8 0.32/0.50/0.86/0.58/0.81,
+      paired ln ratio -1.15/-0.78/-0.23/-0.52/-0.21; the seed ranges are disjoint (every V/B-U seed below every V/B seed)
+      at d4, d5, d7 and d8, and overlap at d6. The parent-seed pair''s per-D ln ratio is +0.18/+0.01/-0.10/+0.09/-0.04. Scratch:
+      ratio 0.65/0.61/0.73/0.54/0.50, disjoint at every D except d6. Merged loopr_mmap_vb2 (4465dbffa) and loopr_catread (6eff3ab80)
+      after repo-reviewer a6b05a7be34fb9e89 passed; parity FA-ccin2p3-4b8562a7 submitted on CC.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
