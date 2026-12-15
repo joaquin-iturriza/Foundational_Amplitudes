@@ -16682,8 +16682,8 @@ entries:
     state: working
     since: '2026-12-15T01:14:05.943000+00:00'
     state_at: '2026-12-15T01:14:05.943000+00:00'
-    context: 96280
-    context_at: '2026-12-15T01:19:54+00:00'
+    context: 118313
+    context_at: '2026-12-15T01:24:30+00:00'
   designs:
   - at: '2026-10-30T19:52:22+00:00'
     question: 'Can lxplus''s HTCondor GPU nodes run FA jobs: does the env activate, the GPU show, the xformers attention kernel
@@ -29534,6 +29534,28 @@ entries:
     withdrawn_at: '2026-12-14T11:06:19+00:00'
     withdrawn_why: D893 (2026-12-08) 'yes, lxplus up again' approved resetting lxplus's checkout to its latest commit; the
       permission classifier refuses running it, and nothing waits on lxplus
+  - ask: 'Scope: you asked on 2026-12-04 "We can investigate that, but first we need to rerun the kit tests with our final
+      setup instead of maitre, to make sure we are still doing good there". On the one-loop e+e- -> t t~ virtual with the
+      hard training points added, L-GATr slim on V/B - U has a median |ln(|V|_pred/|V|_true)| of 1.59e-3 at sqrt s = 44.7
+      TeV against 4.45e-4 for the earlier LLoCa network with the Maitre asymptotic factor, a factor 3.56 worse, while at threshold
+      (beta = 1.3e-4) it is 5.9e-7 against 2.3e-4, about 400 times better. We call two networks level when their ratio stays
+      inside the spread of three repeated seeds of the u u~ g networks. That spread was re-measured after a fix to how repeated
+      seeds are read (their median, not the first run): the widest deepest-bin spread is now a factor 3.35, not 4.24. Under
+      4.24 the 44.7 TeV point read as level with the earlier network; under 3.35 it is just outside, i.e. worse. Should the
+      write-up say that with hard points V/B - U is worse than the earlier network at the highest energy (factor 3.56 against
+      a seed spread of 3.35) and better at threshold, rather than level?'
+    at: '2026-12-15T01:24:02+00:00'
+    searched: 'site decisions --project FA (D786, D315, D889, D859, D860, D868; none says how to read a re-measured seed spread),
+      CLAUDE.md (a conclusion that changes when re-measured goes to Joaquin as a question with the figure before any text
+      changes), docs/results.tex sec:kit-protB, plan findings 2026-12-08 (step 25 prep: spread at HEAD 3.35)'
+    prior: D786 'We can investigate that, but first we need to rerun the kit tests with our final setup instead of maitre,
+      to make sure we are still doing good there'; D315 'For the scaling grid, and in general. I see no reason to keep doing
+      multiple seeds, we have plenty of multiple seeded runs and the variation seems to be pretty consistent.'; finding 2026-12-08
+      (the spread re-read at 3.35 after the seed-median fix)
+    blocks: only the insertion of the KIT final-setup write-up into docs/results.tex (its one sentence on the one-loop t t~
+      network with hard points at the highest energy); the draft is otherwise revised and every number in it reproduces
+    blocks_steps: &id001
+    - 25
   owner:
     agent: ac60657df436efa06
     state: working
@@ -41069,6 +41091,27 @@ entries:
     clause: 'kit_benchmark: the MLP on log invariants added to the KIT extrapolation figures (training region marked beside
       the extrapolation strata)'
     step: 25
+  ask: 'Scope: you asked on 2026-12-04 "We can investigate that, but first we need to rerun the kit tests with our final setup
+    instead of maitre, to make sure we are still doing good there". On the one-loop e+e- -> t t~ virtual with the hard training
+    points added, L-GATr slim on V/B - U has a median |ln(|V|_pred/|V|_true)| of 1.59e-3 at sqrt s = 44.7 TeV against 4.45e-4
+    for the earlier LLoCa network with the Maitre asymptotic factor, a factor 3.56 worse, while at threshold (beta = 1.3e-4)
+    it is 5.9e-7 against 2.3e-4, about 400 times better. We call two networks level when their ratio stays inside the spread
+    of three repeated seeds of the u u~ g networks. That spread was re-measured after a fix to how repeated seeds are read
+    (their median, not the first run): the widest deepest-bin spread is now a factor 3.35, not 4.24. Under 4.24 the 44.7 TeV
+    point read as level with the earlier network; under 3.35 it is just outside, i.e. worse. Should the write-up say that
+    with hard points V/B - U is worse than the earlier network at the highest energy (factor 3.56 against a seed spread of
+    3.35) and better at threshold, rather than level?'
+  waiting_since: '2026-12-15T01:24:02+00:00'
+  searched: 'site decisions --project FA (D786, D315, D889, D859, D860, D868; none says how to read a re-measured seed spread),
+    CLAUDE.md (a conclusion that changes when re-measured goes to Joaquin as a question with the figure before any text changes),
+    docs/results.tex sec:kit-protB, plan findings 2026-12-08 (step 25 prep: spread at HEAD 3.35)'
+  ask_prior: D786 'We can investigate that, but first we need to rerun the kit tests with our final setup instead of maitre,
+    to make sure we are still doing good there'; D315 'For the scaling grid, and in general. I see no reason to keep doing
+    multiple seeds, we have plenty of multiple seeded runs and the variation seems to be pretty consistent.'; finding 2026-12-08
+    (the spread re-read at 3.35 after the seed-median fix)
+  blocks: only the insertion of the KIT final-setup write-up into docs/results.tex (its one sentence on the one-loop t t~
+    network with hard points at the highest energy); the draft is otherwise revised and every number in it reproduces
+  blocks_steps: *id001
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
@@ -41716,7 +41759,7 @@ entries:
       (lxplus kinit), 2026-10-30T09:35 (generation), 2026-11-16T20:00 (writing skill): none says why lpnclaude03 refuses ssh
       or names another route'
     blocks: draft_rewrite step 4 (Fig. 14 right needs Jean Zay's 448-process data_stats.json) and every Jean Zay job
-    blocks_steps: &id001
+    blocks_steps: &id002
     - 4
   - ask: 'Scope: whether all twelve figures of your Secs. 3-6 that show MSE (data saving, generation mix, pp coverage, steering,
       pIDs vs quantum numbers, unseen, target, Muon, few events, ladder rung focus, KIT median, KIT bulk) get new versions
@@ -43503,7 +43546,7 @@ entries:
     route'
   ask_prior: null
   blocks: draft_rewrite step 4 (Fig. 14 right needs Jean Zay's 448-process data_stats.json) and every Jean Zay job
-  blocks_steps: *id001
+  blocks_steps: *id002
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
@@ -63859,7 +63902,7 @@ entries:
     searched: 'site decisions --project FA for lxplus, reset, checkout: none settles it'
     prior: no decision names resetting a site checkout; no earlier result (searched results.tex for lxplus checkout)
     blocks: nothing
-    blocks_steps: &id002 []
+    blocks_steps: &id003 []
   owner:
     agent: adb7fb57c41a3cbdb
     state: stopped
@@ -64430,7 +64473,7 @@ entries:
   searched: 'site decisions --project FA for lxplus, reset, checkout: none settles it'
   ask_prior: no decision names resetting a site checkout; no earlier result (searched results.tex for lxplus checkout)
   blocks: nothing
-  blocks_steps: *id002
+  blocks_steps: *id003
   setup:
     lines:
     - text: 'Shifted entries: an entry''s pools stored (c0 + delta) x Born before D111 when stored_shift_mass gives m > 0:
@@ -66323,7 +66366,7 @@ entries:
     at: '2026-12-04T01:01:50+00:00'
     searched: backups/collab_zng/their_claude_2026-12-02.txt has none of these
     blocks: closing the slim-speed gap against his figure
-    blocks_steps: &id003
+    blocks_steps: &id004
     - 27
   - ask: 'GPU budget: ~104 GPU-h above 30 with no decision covering it. Widening the two Z+4g lr searches (LLoCa and L-GATr
       slim) to [c/10, 10c] with 8 more trials each costs ~104 GPU-h at V100 rates (8 trials x 5.0 h LLoCa + 8 x 8.0 h slim;
@@ -77303,7 +77346,7 @@ entries:
   searched: backups/collab_zng/their_claude_2026-12-02.txt has none of these
   ask_prior: null
   blocks: closing the slim-speed gap against his figure
-  blocks_steps: *id003
+  blocks_steps: *id004
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
@@ -93110,7 +93153,7 @@ entries:
       (llm_compare, done: LLoCa against the LLM on Daniel''s 1501-process catalogue in Suprio''s setup).'
     blocks: 'step 2 (the meeting''s interpolation comparison: its remaining ''any kind of magic'' conditioning arm); the five
       one-entry-out reads (steps 4-8) go on'
-    blocks_steps: &id004
+    blocks_steps: &id005
     - 2
   step_why:
     2:
@@ -94040,7 +94083,7 @@ entries:
     done: LLoCa against the LLM on Daniel''s 1501-process catalogue in Suprio''s setup).'
   blocks: 'step 2 (the meeting''s interpolation comparison: its remaining ''any kind of magic'' conditioning arm); the five
     one-entry-out reads (steps 4-8) go on'
-  blocks_steps: *id004
+  blocks_steps: *id005
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
