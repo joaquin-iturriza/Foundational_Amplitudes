@@ -93862,16 +93862,20 @@ entries:
       at: '2026-12-13T17:28:50+00:00'
       by: ab6ed79b16aa4b5f9
       checked_at: '2026-12-13T17:30:11+00:00'
-    - text: data.drop_properties removes built property columns by exact name or prefix ending in *, after every other transform
-        (and after species_onehot); a name matching no column fails an assert
-      src: particle_ids.py:549-555
+    - text: data.drop_properties removes built property columns by exact name or by prefix ending in *, after every other
+        transform (standardization included) and before species_onehot; a name matching no column that the full encoding would
+        build fails an assert
+      src: particle_ids.py:544-555
       cited: 'if drop_properties: hit = lambda n: any(n == d or (d.endswith("*") and n.startswith(d[:-1])) for d in drop_properties)
-        unknown = [d for d in drop_properties if not any(n == d or (d.endswith("*") and n.startswith(d[:-1])) for n in names)]
-        assert not unknown, f"drop_properties: no built column matches {unknown} (columns: {names})" cols = [j for j, n in
-        enumerate(names) if not hit(n)] mat, names = mat[:, cols], [names[j] for j in cols]'
-      at: '2026-12-13T17:28:50+00:00'
-      by: ab6ed79b16aa4b5f9
-      checked_at: '2026-12-13T17:30:11+00:00'
+        # a name of a column that only an encoding option switched off here would build (spin_is_1.5 without # spin_onehot,
+        color_overflow without color_onehot: a legacy config under D630''s default) has nothing to drop every = names if (spin_onehot
+        and color_onehot and is_massless and generation_onehot) else ( list(PARTICLE_FEATURE_NAMES) + build_property_matrix(spin_onehot=True,
+        color_onehot=True, is_massless=True, generation_onehot=True)[1]) unknown = [d for d in drop_properties if not any(n
+        == d or (d.endswith("*") and n.startswith(d[:-1])) for n in every)] assert not unknown, f"drop_properties: no built
+        column matches {unknown} (columns: {names})" cols = [j for j, n in enumerate(names) if not hit(n)] mat, names = mat[:,
+        cols], [names[j] for j in cols]'
+      at: '2026-12-15T01:08:17+00:00'
+      by: a00e1f748c7911b4c
     - text: 'data.species_onehot replaces every property column except log10_mass_gev and is_massless with one species_is_<pdg>
         column per table row (eye without its first column: padding row 0 stays all-zero), the kept mass columns appended'
       src: particle_ids.py:544-548
