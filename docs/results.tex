@@ -18495,6 +18495,12 @@ $|\mathcal M|^2$, so its cells split between gains and losses. The median $m$ pe
 Fig.~\ref{fig:ladder_relm_star}, true against predicted distributions in Fig.~\ref{fig:ladder_relm_dist}. Every cell's
 $m$, median $|\Delta|$, MSE, gain and band is in \code{analysis/transfer/relmeasure\_cells.json}. This feeds the
 meeting's call to narrow the transfer question to loops, extra legs and phase space.
+The one-loop $e^+e^-\to b\bar b$ ladder fine-tunes held on Jean Zay until its pools carried the 2026-11-29 correction were
+re-read there with the stored shift added back; each reproduces its recorded validation MSE within $1.2\times$, and
+since they are rung cells, not cells of Fig.~\ref{fig:ladder_transfer_all}, no probe's gain above moves. The fixed-run
+cells whose checkpoints are deleted on every site, the synthetic-pretraining ones included, are left out of the rung
+figures and not retrained (D655, D937: ``No retrain'').
+% par:ladder_relmeasure: 2026-12-14 re-read of the Jean Zay one-loop b bbar cells; deleted fixed runs left out (D937)
 % src: python3 analysis/transfer/transfer_relmeasure.py @329d07cf2
 % claim: skip_noeval=0
 % claim: skip_mse_cells=2
