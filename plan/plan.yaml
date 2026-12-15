@@ -15825,6 +15825,10 @@ entries:
     42: Send Joaquin one verified status of every open line of work, each line read from its live source (site runs, the result
       file, his decisions and messages), never from plan notes; contradictions between plan notes and sources fixed on the
       plan (told Joaquin 2026-12-14T21:2x)
+    43: 'Audit foreign-log observations: for every CC run with a short (3-4 digit) sched_id (79 rows in runs.db, submitted
+      2026-12-14T23:42Z..2026-12-15T03:01Z) that is a trial of a drive.py sweep (sweeps_local/<name>/driver_state.json, results/*.json),
+      re-read its own RESULT_JSON with the fixed site logs (id_find) and compare hp_idx, run_dir and value with the observation
+      recorded; list each sweep, its affected trials and whether its best (pick) changes; owners redo what changes'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16638,6 +16642,12 @@ entries:
       if:
       - 'status built and spot-checked against its sources: send it'
       - 'a source unreadable: say not checked in that line'
+    43:
+      feeds: 'coordinator 2026-12-15: site logs globbed *<id>*, CC 4-digit ids matched older logs; ftedge_s13 trials observed
+        from foreign logs'
+      if:
+      - 'none foreign beyond ftedge_s13: report the list'
+      - 'foreign observations elsewhere: hand each sweep to its owner with the trials and the pick change'
   step_waits:
     '35': 2026-12-21 re-measure refusals on 2026-12-14..12-21, the window after the 2026-12-13 gate changes
     '40': 2026-12-21 weekly failure-history rerun, one week after the 2026-12-13/14 liveness and gate changes
