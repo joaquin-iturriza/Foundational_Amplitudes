@@ -1,6 +1,6 @@
 on: write
 paths: scripts/publish_main.sh, scripts/fold_worktree.sh, scripts/remove_worktree.sh, worktrees/**
-cmds: \bgit\s+(worktree|merge|checkout|branch|rebase|push)\b
+cmds: \bgit\s+(worktree|merge|checkout|branch|rebase|push)\b, \bls-files\b, \bzip\b, \boverleaf_pack\.py\b
 ---
 - `trunk` is the development trunk and what every site checks out (`site sync <site> FA` pushes it and fast-forwards
   the site's copy); everything lives there: core code plus `tools/`, `tests/`, `sweep/`, `scripts/`, `attribution/`,
@@ -20,5 +20,5 @@ cmds: \bgit\s+(worktree|merge|checkout|branch|rebase|push)\b
   branches too (only `main`'s tree is stripped). A truly private dev branch would need a separate repo.
 - `.fuse_hidden*` and `._*` files are filesystem leftovers: ignore them.
 - A draft's Overleaf zip is made only by `python3 tools/overleaf_pack.py <draft dir> [--since <commit>]`: the files
-  its build reads (pdflatex -recorder, plus the .bib and .bst of the .aux) and changed_files.txt, checked to build
-  alone with 0 errors and 0 undefined; never from `git ls-files` or a folder copy.
+  its build reads (pdflatex -recorder, plus the .aux's .bib and .bst), with `--since` a changed_files.txt; it fails
+  unless the zip builds alone with 0 errors and 0 undefined. Never from `git ls-files` or a folder copy.
