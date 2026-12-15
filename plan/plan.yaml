@@ -93892,7 +93892,9 @@ entries:
   step_waits:
     '2': 2026-12-15 (the owner designs storyline 4a's diagram, other-conditioning and LLM arms on its next resume; its pIDs-against-quantum-numbers
       half is read at large width in finding 2026-12-14)
-    '4': FA-ccin2p3-e7769078
+    '4': '2026-12-16 (a site takes the five one-entry-out resubmissions: CC''s project dir locked root:2700 since 2026-12-15
+      ~11:45, Jean Zay sweeps dir not writable, lxplus no GPU fits 40G; re-run site pick FA --jobs 5 --mem 40G --hours 21
+      --allow-jeanzay)'
     '5': FA-ccin2p3-ea9615b9
     '6': FA-ccin2p3-77c46f67
     '7': FA-ccin2p3-8d06f6d2
@@ -93945,7 +93947,7 @@ entries:
   step_waits_at:
     '1': '2026-12-14T13:57:24+00:00'
     '2': '2026-12-14T14:56:16+00:00'
-    '4': '2026-12-14T17:25:01+00:00'
+    '4': '2026-12-15T13:48:46+00:00'
     '5': '2026-12-14T17:26:37+00:00'
     '6': '2026-12-14T17:25:43+00:00'
     '7': '2026-12-14T17:25:52+00:00'
