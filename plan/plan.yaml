@@ -18553,6 +18553,14 @@ entries:
       10 (1 h), loop_r 9 and 10 (8 h), fg_preproc 5 (from 17:34). Deviation from the brief: a sent figure of the entry counts
       only under a path the step names, since the brief''s any-figure rule leaves fg_preproc unlisted (zzz_delta.png sent
       18:33Z after 17:34).'
+  - at: '2026-12-15T02:13:26+00:00'
+    text: '2026-12-15 plan_check misfires (main session ~03:10 local) fixed in cb1337ced: plan.owner_state counted an owner
+      stopped once its last record was end_turn text quiet past STEP_MIN (30 min), though loop_transfer_uudd''s owner a78f70cd772e3b0f8,
+      sent E28357/E28359 at 02:04:26Z, was idling on its own mechanical-worker; so ''resume its owner'' refused every stop
+      and the events waiter (waiter_wants reads plan owners'' owner_state) returned at once, leaving ''no waiter is armed''.
+      Now a recorded working owner stays working until a SubagentHandback after state_at, its stop notification (state stopped),
+      or 6 h (SENT_WORKING_H). Live: loop_transfer_uudd -> working. tests/test_owner_sent_working.py 4 pass (the replay, a
+      handback after the send, lapse and notification, waiter_wants skips the owned event); test_setup_scenarios passes.'
   handoff:
     state: 'Step 42 is on branch ar42 (worktrees/wt-ar42, commits 70d3329c3..b03ffa231), not merged. The harm tests and recorded
       misfires are in tests/test_check_harms.py (commit 70d3329c3 onward). Applied: entry 12 piped --check/--help pass (fb8aa2821);
