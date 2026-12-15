@@ -28979,6 +28979,14 @@ entries:
       src lines, analysis json commit fields, sweep configs, recipes, worktrees, retired branches, main, site checkouts),
       verify tree, test suite, references; plan incl. running-job safety; GitHub Support purge request draft; no push; part
       3 waits on Joaquin''s confirm'
+    31: 'Redraw, legend inside the axes (CLAUDE.md figure-style rule; tools/plot.py legend_cell puts it outside), the 8 KIT
+      figures the step-25 draft uses that carry legend_cell: rerun_final/all/finalA_all_ee_uug_me2_coll_y, all/finalA_all_ee_uugg_me2_coll_qg_y,
+      protB/finalB_ee_uug_me2_soft_x, protB/finalB_ee_uugg_me2_coll_qg_y, tt_loopr/finaltt_loopr_ee_tt_virt_finite_{threshold_beta,sudakov_sqrts},
+      tt_loopr_B/finaltt_looprB_ee_tt_virt_finite_{threshold_beta,sudakov_sqrts}; points unchanged (send_check --changes),
+      a layout that fits 7 arms inside one box (the metric path ignores ncol and height today, extend plot.py if needed);
+      and redraw ft_qqg/* (specs committed f600c3233) once tools/plot.py and plot_style.py are at committed content (another
+      agent''s uncommitted edits there on 2026-12-15 mark every new figure ''drawn by uncommitted code''). Hand the tt_loopr_B
+      Sudakov redraw to the main session the moment it is ready: it goes with the open bar question.'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -40682,6 +40690,12 @@ entries:
       if:
       - 'dry run verifies: plan to Joaquin for confirm'
       - 'a reference does not resolve: fix the mapping tool, rerun'
+    31:
+      feeds: the entry's write-up (step 25) and the figure of the open question on the 44.7 TeV point
+      if:
+      - 'the 7-arm legend fits inside one box with the points readable: redraw all 8, hand the Sudakov figure back, step 25
+        inserts after the answer'
+      - 'it cannot fit: extend tools/plot.py (two-column legend or taller box for the metric kind) with a test, then redraw'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
