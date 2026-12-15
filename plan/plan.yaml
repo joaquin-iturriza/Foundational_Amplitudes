@@ -15835,6 +15835,8 @@ entries:
       with an open ask (use plan answer, which writes the ledger and closes the ask at once); context_guard''s text names
       plan answer for an answer; the main session''s Bash that parses plan/plan.yaml itself is refused, pointing to plan show
       / plan questions'
+    46: 'OWED requests: plan next lists every step answering a request of Joaquin''s with nothing sent since (age, waits on);
+      Stop note on a ROUTINE hand-back from such an entry over 6 h; replay test of fg_preproc step 5 (2026-12-14T17:34)'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16664,6 +16666,11 @@ entries:
       if:
       - 'both refusals live with replay tests: the drift cannot be written'
       - 'plan answer cannot take a case site decide takes: extend plan answer, never reopen the bypass'
+    46:
+      feeds: Joaquin 2026-12-15 'you have everything written down and it's your job to keep track of this'
+      if:
+      - 'listed and noted: done after the repo-reviewer pass'
+      - 'a request missed: widen the mapping'
   step_waits:
     '35': 2026-12-21 re-measure refusals on 2026-12-14..12-21, the window after the 2026-12-13 gate changes
     '40': 2026-12-21 weekly failure-history rerun, one week after the 2026-12-13/14 liveness and gate changes
