@@ -1,4 +1,4 @@
-# extrap_explain step 8 stage B (D890): mimic_measure.py stageb_recipe --fmax 10.0
+# extrap_explain step 8 stage B (D890): mimic_measure.py stageb_recipe --fmax 10 --topk 0
 processes:
 - name: dc_csx_htapvt
   sqrts:
@@ -72,7 +72,43 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 78000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bb_abbz
+  sqrts:
+  - 122
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bb_bb
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 48000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bb_bbbbx
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -84,7 +120,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 39000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -96,7 +132,43 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 39000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bb_bbg
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bb_bbgg
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bb_bbgh
+  sqrts:
+  - 155
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -108,7 +180,67 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bb_bbh
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bb_bbhh
+  sqrts:
+  - 270
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bb_bbhz
+  sqrts:
+  - 237
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bb_bbuux
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bb_bbvevex
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -120,7 +252,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 18000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bb_bbz_nlo
+  sqrts:
+  - 112
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bb_bbzz
+  sqrts:
+  - 203
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -132,7 +288,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 48000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_aa_nlo
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 24000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -144,7 +312,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -156,7 +324,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 42000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -168,7 +336,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 42000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_aaaz
+  sqrts:
+  - 122
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_aaccx
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -180,7 +372,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -192,7 +384,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 25000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -204,7 +396,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_aagz
+  sqrts:
+  - 122
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -216,7 +420,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 1000
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -228,7 +432,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 49000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -240,7 +444,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -252,7 +456,43 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 4000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_aazz
+  sqrts:
+  - 203
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_abbx
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_abbxg
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -264,7 +504,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 2000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -276,7 +516,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 62000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_accx
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -288,7 +540,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 15000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_addx
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -300,7 +564,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -312,7 +576,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 6000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_aepem
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_aepemg
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -324,7 +612,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 56000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -336,7 +624,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 11000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -348,7 +636,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -360,7 +648,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 42000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -372,7 +660,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 7000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -384,7 +672,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -396,7 +684,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 49000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -408,7 +696,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 70000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -420,7 +708,43 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 4000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_agzz
+  sqrts:
+  - 203
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_ahhz
+  sqrts:
+  - 352
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_ahtaptam
+  sqrts:
+  - 156
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -432,7 +756,43 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 56000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_ahwpwm
+  sqrts:
+  - 297
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_ahz
+  sqrts:
+  - 227
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_ahzz
+  sqrts:
+  - 318
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -444,7 +804,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -456,7 +816,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 56000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -468,7 +828,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 21000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -480,7 +840,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 9000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -492,7 +852,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 9000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_awpwm
+  sqrts:
+  - 172
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_awpwmz
+  sqrts:
+  - 263
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -504,7 +888,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_azz_nlo
+  sqrts:
+  - 193
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -528,7 +924,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -540,7 +936,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 48000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_bbx_nlo
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 24000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -552,7 +960,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_bbxg
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -564,7 +984,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 39000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_bbxgh
+  sqrts:
+  - 155
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -576,7 +1008,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 36000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_bbxh
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_bbxhz
+  sqrts:
+  - 237
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -588,7 +1044,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -600,7 +1056,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 20000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_bbxwpwm
+  sqrts:
+  - 181
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -612,7 +1080,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -624,7 +1092,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 47000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -648,7 +1116,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 5000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_ccxh
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -660,7 +1140,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 10000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_chsxwm
+  sqrts:
+  - 226
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -672,7 +1164,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 44000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -684,7 +1176,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 4000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -696,7 +1188,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 1000
+  n_train: 49000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_ddxwpwm
+  sqrts:
+  - 181
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -708,7 +1212,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 57000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -720,13 +1224,61 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 4000
+  n_train: 48000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_epemg
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
 - name: v4_bbx_epemgz
   sqrts:
   - 122
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_epemh
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_epemh_nlo
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_epemtaptam
+  sqrts:
+  - 41
   - 6000
   sampling:
     mode: mixture
@@ -756,7 +1308,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 44000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -768,7 +1320,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 57000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_epemz_nlo
+  sqrts:
+  - 112
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -780,7 +1344,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 13000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_epgvewm
+  sqrts:
+  - 101
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_ephvewm
+  sqrts:
+  - 216
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -792,7 +1380,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 18000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -804,7 +1392,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 48000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -816,7 +1404,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -828,7 +1416,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 38000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_gggz
+  sqrts:
+  - 122
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -840,7 +1440,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 6000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -852,7 +1452,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 4000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_ggzz
+  sqrts:
+  - 203
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_ghhz
+  sqrts:
+  - 352
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -864,7 +1488,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -876,7 +1500,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 56000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_ghwpwm
+  sqrts:
+  - 297
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_ghz
+  sqrts:
+  - 227
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -888,7 +1536,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -900,7 +1548,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -912,7 +1560,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 25000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -924,7 +1572,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 15000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -936,7 +1584,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 9000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -948,13 +1596,73 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 9000
+  n_train: 79000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_gwpwm
+  sqrts:
+  - 172
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_gwpwmz
+  sqrts:
+  - 263
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_gzz
+  sqrts:
+  - 193
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
 - name: v4_bbx_gzzz
   sqrts:
   - 284
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_hhtaptam
+  sqrts:
+  - 271
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_hhwpwm
+  sqrts:
+  - 411
   - 6000
   sampling:
     mode: mixture
@@ -972,7 +1680,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 17000
+  n_train: 72000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -988,6 +1696,114 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_bbx_htaptam
+  sqrts:
+  - 146
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_htaptam_nlo
+  sqrts:
+  - 146
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 36000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_htaptamz
+  sqrts:
+  - 237
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_htapvtwm
+  sqrts:
+  - 216
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_hvevex
+  sqrts:
+  - 125
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_hvevex_nlo
+  sqrts:
+  - 125
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 41000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_hvevexz
+  sqrts:
+  - 217
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_hwpwm
+  sqrts:
+  - 286
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_hwpwmz
+  sqrts:
+  - 378
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_bbx_hzz
   sqrts:
   - 308
@@ -996,7 +1812,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 17000
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_hzz_nlo
+  sqrts:
+  - 308
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1008,7 +1836,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 33000
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_taptamuux
+  sqrts:
+  - 41
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1020,7 +1860,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 18000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1032,7 +1872,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 18000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1044,7 +1884,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 1000
+  n_train: 36000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1056,7 +1896,79 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 44000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_uuxwpwm
+  sqrts:
+  - 181
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_vevevexvex
+  sqrts:
+  - 10
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_vevex
+  sqrts:
+  - 10
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 48000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_vevex_nlo
+  sqrts:
+  - 10
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 24000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_vevexvtvtx
+  sqrts:
+  - 10
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_vevexwpwm
+  sqrts:
+  - 161
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1068,7 +1980,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 18000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1080,7 +1992,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 13000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1092,7 +2004,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 72000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_wpwmzz
+  sqrts:
+  - 344
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1104,7 +2028,67 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_zzz_nlo
+  sqrts:
+  - 274
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bbx_zzzz
+  sqrts:
+  - 365
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bg_aaab
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bg_aab
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bg_aabg
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1116,7 +2100,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 6000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1128,7 +2112,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 48000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bg_abg
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1152,7 +2148,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 44000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1164,7 +2160,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 57000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bg_abz_nlo
+  sqrts:
+  - 112
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bg_abzz
+  sqrts:
+  - 203
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1176,7 +2196,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 1000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1188,7 +2208,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 2000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bg_bccx
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bg_bepem
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1200,7 +2244,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 48000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bg_bgg
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1212,7 +2268,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 38000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1224,7 +2280,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 62000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1236,7 +2292,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 49000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bg_bgwpwm
+  sqrts:
+  - 181
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bg_bgzz
+  sqrts:
+  - 203
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1248,7 +2328,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 56000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bg_bhwpwm
+  sqrts:
+  - 297
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1260,7 +2352,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 17000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bg_bhz_nlo
+  sqrts:
+  - 227
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1272,7 +2376,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1284,7 +2388,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 60000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1296,7 +2400,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 9000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1308,7 +2412,43 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 49000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bg_bwpwm
+  sqrts:
+  - 172
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bg_bwpwm_nlo
+  sqrts:
+  - 172
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_bg_bwpwmz
+  sqrts:
+  - 263
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1320,7 +2460,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1332,7 +2472,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_db_aabd
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1344,7 +2496,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_db_abdg
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1356,7 +2520,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 78000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1368,7 +2532,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 54000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1380,7 +2544,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 48000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_db_bd_nlo
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 24000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1392,7 +2568,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_db_bdg
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1404,7 +2592,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 47000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_db_bdh
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1428,7 +2628,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 79000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1440,7 +2640,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1452,7 +2652,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 20000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_db_bdz
+  sqrts:
+  - 112
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1464,7 +2676,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 77000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1476,7 +2688,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 47000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1500,7 +2712,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 18000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1512,7 +2724,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 77000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dbx_abxd
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1524,7 +2748,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 78000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1536,7 +2760,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 70000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1548,7 +2772,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 54000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1560,7 +2784,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 52000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1572,7 +2796,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dbx_bxdg
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1584,7 +2820,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 12000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1596,7 +2832,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 47000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1608,7 +2844,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 79000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1620,7 +2856,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1632,7 +2868,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 20000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dbx_bxdz
+  sqrts:
+  - 112
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dbx_bxdzz
+  sqrts:
+  - 203
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1644,7 +2904,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 79000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1656,7 +2916,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 70000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dbx_bxuwm
+  sqrts:
+  - 101
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1668,7 +2940,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 77000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1692,7 +2964,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 54000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1704,7 +2976,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 39000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1716,7 +2988,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1749,6 +3021,18 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_dd_dhuwm
+  sqrts:
+  - 226
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_dd_duwm
   sqrts:
   - 101
@@ -1757,7 +3041,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 18000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dd_duwmz
+  sqrts:
+  - 192
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1769,7 +3065,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1781,7 +3077,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1805,7 +3101,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 21000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1817,7 +3113,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 30000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1829,7 +3125,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 49000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1881,7 +3177,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1893,7 +3189,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_ahwpwm
+  sqrts:
+  - 297
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1905,7 +3213,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 21000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_auux
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1917,7 +3237,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 62000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_awpwm_nlo
+  sqrts:
+  - 172
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_awpwmz
+  sqrts:
+  - 263
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1929,7 +3273,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 5000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_bbxh
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -1981,6 +3337,30 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_ddx_chsxwm
+  sqrts:
+  - 226
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_csxwmz
+  sqrts:
+  - 192
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_ddx_ddxuux
   sqrts:
   - 40
@@ -2001,7 +3381,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 36000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2013,7 +3393,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 70000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_duxwp
+  sqrts:
+  - 101
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2025,7 +3417,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 77000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2037,7 +3429,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 40000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2077,6 +3469,30 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_ddx_epgvewm
+  sqrts:
+  - 101
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_ephvewm
+  sqrts:
+  - 216
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_ddx_epvewm
   sqrts:
   - 92
@@ -2097,7 +3513,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_ggwpwm
+  sqrts:
+  - 181
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2109,7 +3537,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2121,7 +3549,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2133,7 +3561,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 21000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_guux
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2165,6 +3605,54 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_ddx_gwpwm
+  sqrts:
+  - 172
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_gwpwmz
+  sqrts:
+  - 263
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_hhh_loop
+  sqrts:
+  - 375
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_hhuux
+  sqrts:
+  - 270
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_ddx_hhwpwm
   sqrts:
   - 411
@@ -2190,6 +3678,30 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_ddx_htapvtwm
+  sqrts:
+  - 216
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_huux
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_ddx_hwpwm
   sqrts:
   - 286
@@ -2198,7 +3710,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 33000
+  n_train: 72000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2210,7 +3722,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 33000
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2234,7 +3746,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 1000
+  n_train: 49000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_taptaptamtam
+  sqrts:
+  - 41
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2246,7 +3770,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 18000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_tapvtwm_nlo
+  sqrts:
+  - 92
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 36000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2258,7 +3794,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 11000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2270,7 +3806,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2282,7 +3818,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 48000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_uuxz
+  sqrts:
+  - 112
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2298,6 +3846,30 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_ddx_wpwmz
+  sqrts:
+  - 253
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ddx_wpwpwmwm
+  sqrts:
+  - 322
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_dg_aauwm
   sqrts:
   - 111
@@ -2306,7 +3878,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 6000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2334,6 +3906,18 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_dg_adwpwm
+  sqrts:
+  - 181
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_dg_aemuvex
   sqrts:
   - 30
@@ -2342,7 +3926,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2354,7 +3938,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 54000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_ahuwm
+  sqrts:
+  - 226
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_atamuvtx
+  sqrts:
+  - 31
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 37000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2366,7 +3974,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 33000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_bbxd
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_bbxuwm
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2378,7 +4010,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_cxhsu
+  sqrts:
+  - 155
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_cxsu
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2390,7 +4046,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 17000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2426,7 +4082,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 39000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2450,7 +4106,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 11000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2462,7 +4118,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2495,6 +4151,18 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_dg_duux
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_dg_duuxz
   sqrts:
   - 122
@@ -2503,7 +4171,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 36000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2523,6 +4191,30 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_dg_dwpwm
+  sqrts:
+  - 172
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_dwpwmz
+  sqrts:
+  - 263
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_dg_emguvex
   sqrts:
   - 30
@@ -2531,7 +4223,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_emhuvex
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2547,6 +4251,42 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_dg_emuvexz
+  sqrts:
+  - 112
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_epemuwm
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_gguwm
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_dg_ghuwm
   sqrts:
   - 226
@@ -2555,7 +4295,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 70000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2571,6 +4311,42 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_dg_guwm
+  sqrts:
+  - 101
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_hhuwm
+  sqrts:
+  - 341
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_htamuvtx
+  sqrts:
+  - 146
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_dg_huwm
   sqrts:
   - 216
@@ -2579,7 +4355,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 17000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2595,6 +4371,42 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_dg_huwmz
+  sqrts:
+  - 307
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_tamuvtx
+  sqrts:
+  - 21
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 49000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_tamuvtxz
+  sqrts:
+  - 112
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_dg_uuuxwm
   sqrts:
   - 111
@@ -2603,7 +4415,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 60000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2615,7 +4427,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 49000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2627,7 +4439,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 72000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dg_uwmz_nlo
+  sqrts:
+  - 182
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2655,6 +4479,18 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_ds_bbxds
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_ds_cdgwm
   sqrts:
   - 111
@@ -2676,6 +4512,30 @@ processes:
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
   n_train: 79000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ds_cdwm
+  sqrts:
+  - 101
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ds_cdwm_nlo
+  sqrts:
+  - 101
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2756,6 +4616,18 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_dsx_aacxu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_dsx_acxgu
   sqrts:
   - 40
@@ -2764,7 +4636,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2776,7 +4648,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dsx_acxu
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dsx_acxuz
+  sqrts:
+  - 122
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2804,7 +4700,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 52000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2816,7 +4712,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 5000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2828,7 +4724,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2852,7 +4748,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 13000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dsx_cxepemu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dsx_cxggu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2864,7 +4784,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 2000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dsx_cxgu
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2876,7 +4808,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 60000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dsx_cxhhu
+  sqrts:
+  - 270
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dsx_cxhu
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2892,6 +4848,30 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_dsx_cxu
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 48000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dsx_cxuuux
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_dsx_cxuvevex
   sqrts:
   - 20
@@ -2900,7 +4880,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2912,13 +4892,37 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 2000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dsx_cxuzz
+  sqrts:
+  - 203
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
 - name: v4_dsx_dhhsx
   sqrts:
   - 270
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_dsx_dhsx
+  sqrts:
+  - 145
   - 6000
   sampling:
     mode: mixture
@@ -2936,7 +4940,79 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 1000
+  n_train: 9000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_aaccx
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 12000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_aaepem
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 12000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_aamupmum
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 12000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_aavmvmx
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_aawpwm
+  sqrts:
+  - 181
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_abbx
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 12000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2948,7 +5024,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 56000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_accx
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 12000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2960,7 +5048,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 3000
+  n_train: 12000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_accxh
+  sqrts:
+  - 155
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 25000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2972,7 +5072,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 25000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -2988,6 +5088,30 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_epem_aepem
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 12000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_aepemh
+  sqrts:
+  - 155
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_epem_aepemz
   sqrts:
   - 122
@@ -2996,7 +5120,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 6000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3008,7 +5132,43 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 11000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_ahtaptam
+  sqrts:
+  - 156
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 25000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_ahvevex
+  sqrts:
+  - 136
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_amupmum
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 12000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3020,7 +5180,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 25000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3032,7 +5192,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 21000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3056,7 +5216,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 21000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3068,7 +5228,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 9000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3080,7 +5240,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 9000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3104,7 +5264,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 9000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3116,7 +5276,43 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 9000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_awpwm
+  sqrts:
+  - 172
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_awpwmz
+  sqrts:
+  - 263
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 33000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_azzz
+  sqrts:
+  - 284
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 33000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3128,7 +5324,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 3000
+  n_train: 12000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3140,7 +5336,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 3000
+  n_train: 12000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3152,7 +5348,55 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 3000
+  n_train: 12000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_bbxepem
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 12000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_bbxg
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 12000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_bbxgz
+  sqrts:
+  - 122
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_bbxmupmum
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 12000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3168,6 +5412,18 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_epem_bbxwpwm
+  sqrts:
+  - 181
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 11000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_epem_bbxz
   sqrts:
   - 112
@@ -3176,7 +5432,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 57000
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_bbxzz
+  sqrts:
+  - 203
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 11000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3220,6 +5488,18 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_epem_ccxepem
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 12000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_epem_ccxgg
   sqrts:
   - 40
@@ -3228,7 +5508,43 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 3000
+  n_train: 12000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_ccxgh
+  sqrts:
+  - 155
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 25000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_ccxgz
+  sqrts:
+  - 122
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_ccxh
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 72000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3240,7 +5556,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 3000
+  n_train: 12000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3264,7 +5580,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 57000
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_ccxzz
+  sqrts:
+  - 203
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 11000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_csxwm
+  sqrts:
+  - 101
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 72000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3288,7 +5628,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 3000
+  n_train: 12000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3328,6 +5668,42 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_epem_epem
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 48000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_epemh
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_epemhh
+  sqrts:
+  - 270
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_epem_epemmupmum
   sqrts:
   - 40
@@ -3348,7 +5724,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3360,7 +5736,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_epemwpwm
+  sqrts:
+  - 181
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3372,7 +5760,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 72000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3392,9 +5780,57 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_epem_epemzz
+  sqrts:
+  - 203
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 11000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_epepemem
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 12000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_epvewm
+  sqrts:
+  - 92
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_epem_epvewmz
   sqrts:
   - 182
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_hhh_loop
+  sqrts:
+  - 375
   - 6000
   sampling:
     mode: mixture
@@ -3416,9 +5852,93 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_epem_hmupmum
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_hmupvmwm
+  sqrts:
+  - 216
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_htaptam
+  sqrts:
+  - 146
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_htapvtwm
+  sqrts:
+  - 216
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_hvevex
+  sqrts:
+  - 125
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_hvevexz
+  sqrts:
+  - 217
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_epem_hwpwm
   sqrts:
   - 286
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_hwpwmz
+  sqrts:
+  - 378
   - 6000
   sampling:
     mode: mixture
@@ -3473,7 +5993,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 3000
+  n_train: 12000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3497,7 +6017,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 57000
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_mupmumzz
+  sqrts:
+  - 203
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 11000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_mupmupmummum
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 12000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3509,7 +6053,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 18000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3521,7 +6065,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 44000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_taptamvevex
+  sqrts:
+  - 21
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3533,7 +6089,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 57000
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_taptamzz
+  sqrts:
+  - 203
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 11000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3545,7 +6113,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 18000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3557,7 +6125,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 44000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_uuuxux
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 12000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3585,6 +6165,30 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_epem_vevevexvex
+  sqrts:
+  - 10
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_vevex
+  sqrts:
+  - 10
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 48000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_epem_vevexvmvmx
   sqrts:
   - 10
@@ -3593,7 +6197,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 3000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3605,7 +6209,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 9000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3617,7 +6221,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 2000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3629,7 +6233,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 9000
+  n_train: 79000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3653,7 +6257,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 2000
+  n_train: 79000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3666,6 +6270,54 @@ processes:
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
   n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_wpwmzz
+  sqrts:
+  - 344
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 33000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_wpwpwmwm
+  sqrts:
+  - 322
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 33000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_zzz
+  sqrts:
+  - 274
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_epem_zzzz
+  sqrts:
+  - 365
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 33000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3689,7 +6341,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 52000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_gg_abbx
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3701,7 +6365,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 33000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3713,7 +6377,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3725,7 +6389,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 42000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3737,7 +6401,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3801,7 +6465,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_gg_gg
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 48000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_gg_ggg
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3813,7 +6501,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 38000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3825,7 +6513,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 4000
+  n_train: 9000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_thdm_ee_HpHma
+  sqrts:
+  - 411
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_thdm_uux_h2h3g
+  sqrts:
+  - 561
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 72000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3837,7 +6549,43 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 33000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ub_abdwp
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ub_abgu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ub_abu
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3849,7 +6597,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 9000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3861,7 +6609,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 79000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ub_bdhwp
+  sqrts:
+  - 226
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3873,7 +6633,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 72000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3885,7 +6645,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 77000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3897,7 +6657,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 9000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ub_bgu
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3909,7 +6681,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3921,7 +6693,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3933,7 +6705,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ub_buz_nlo
+  sqrts:
+  - 112
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3945,7 +6729,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 78000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3957,7 +6741,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3969,7 +6753,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 52000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3981,7 +6765,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -3993,7 +6777,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4005,7 +6789,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 79000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4017,7 +6801,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 18000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4029,7 +6813,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 77000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ubx_bxepemu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4041,7 +6837,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 79000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4053,7 +6849,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4065,7 +6861,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 20000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4077,7 +6873,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 72000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4089,7 +6885,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 1000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uc_acgu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4101,7 +6909,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 78000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4113,7 +6921,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 42000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4125,7 +6933,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 52000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uc_cddxu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4149,7 +6969,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4173,7 +6993,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 78000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uc_cgu
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4209,7 +7041,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 78000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4225,6 +7057,18 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_uc_cuuux
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_uc_cuvevex
   sqrts:
   - 20
@@ -4233,7 +7077,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 20000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uc_cuz
+  sqrts:
+  - 112
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uc_cuzz
+  sqrts:
+  - 203
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4245,7 +7113,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 33000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4257,7 +7125,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 60000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ucx_adgsx
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4269,7 +7149,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 2000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ucx_adsx
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ucx_adsxz
+  sqrts:
+  - 122
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4289,6 +7193,18 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_ucx_bbxcxu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_ucx_bbxdsx
   sqrts:
   - 40
@@ -4297,7 +7213,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 40000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4309,7 +7225,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4321,7 +7237,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 42000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4337,6 +7253,18 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_ucx_cxgu
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_ucx_cxguz
   sqrts:
   - 122
@@ -4345,13 +7273,25 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 79000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
 - name: v4_ucx_cxhhu
   sqrts:
   - 270
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ucx_cxhu
+  sqrts:
+  - 145
   - 6000
   sampling:
     mode: mixture
@@ -4369,7 +7309,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 12000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4381,7 +7321,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 20000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4393,7 +7333,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ucx_cxuz_nlo
+  sqrts:
+  - 112
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4405,7 +7357,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 1000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4417,7 +7369,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4429,7 +7381,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 15000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4453,7 +7405,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4465,7 +7417,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ucx_dsxzz
+  sqrts:
+  - 203
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4477,7 +7441,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 33000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4490,6 +7454,18 @@ processes:
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
   n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ud_adgu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4513,7 +7489,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4525,7 +7501,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 70000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ud_bbxdu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4537,7 +7525,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 39000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4549,7 +7537,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ud_ddhwp
+  sqrts:
+  - 226
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4561,7 +7561,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 18000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ud_ddwp_nlo
+  sqrts:
+  - 101
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4573,7 +7585,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 77000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ud_depemu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4585,7 +7609,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 12000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ud_dgu
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4601,6 +7637,30 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_ud_dhhu
+  sqrts:
+  - 270
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ud_dhu
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_ud_du
   sqrts:
   - 20
@@ -4609,7 +7669,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 48000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4621,7 +7681,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 42000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ud_duvevex
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4633,7 +7705,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 18000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ud_huuwm
+  sqrts:
+  - 226
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4645,7 +7729,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 77000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4657,7 +7741,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_aacsx
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_aadxu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4669,7 +7777,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4681,7 +7789,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 7000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_aahwp
+  sqrts:
+  - 226
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4693,7 +7813,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4705,7 +7825,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4730,7 +7850,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 6000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4742,7 +7862,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4754,7 +7874,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_acsx
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4766,7 +7898,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 15000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4778,7 +7910,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 54000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4794,6 +7926,30 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_udx_adxgu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_adxhu
+  sqrts:
+  - 155
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_udx_adxu
   sqrts:
   - 30
@@ -4802,7 +7958,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4814,7 +7970,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_aepemwp
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_aepgve
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4826,7 +8006,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4838,7 +8018,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 49000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4850,7 +8030,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 21000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_aggwp
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4862,7 +8054,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 6000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4886,7 +8078,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 47000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_ahhwp
+  sqrts:
+  - 341
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4898,7 +8102,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 56000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_ahwp
+  sqrts:
+  - 216
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_ahwpz
+  sqrts:
+  - 307
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4911,6 +8139,30 @@ processes:
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
   n_train: 6000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_ataptamwp
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_atapvt
+  sqrts:
+  - 21
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4934,7 +8186,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 62000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4946,7 +8198,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 11000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_awpwpwm
+  sqrts:
+  - 252
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4958,7 +8222,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 72000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4970,7 +8234,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 40000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -4982,7 +8246,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 52000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5006,7 +8270,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 4000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_bbxtapvt
+  sqrts:
+  - 31
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5018,7 +8294,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 57000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5030,7 +8306,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 56000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5042,7 +8318,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 4000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5054,7 +8330,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 4000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_ccxwpz
+  sqrts:
+  - 192
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5066,7 +8354,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 52000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5078,7 +8366,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 40000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5090,7 +8378,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_cghsx
+  sqrts:
+  - 155
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5102,7 +8402,103 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 9000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_cgsxz
+  sqrts:
+  - 122
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_chhsx
+  sqrts:
+  - 270
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_chsx
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_chsxz
+  sqrts:
+  - 237
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_csx
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 48000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_csx_nlo
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 24000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_csxvevex
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_csxz
+  sqrts:
+  - 112
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5114,7 +8510,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 13000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5126,7 +8522,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 12000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5138,7 +8534,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5150,7 +8546,43 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 60000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_ddxhwp
+  sqrts:
+  - 226
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_ddxtapvt
+  sqrts:
+  - 31
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 49000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_ddxwp
+  sqrts:
+  - 101
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5162,7 +8594,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 7000
+  n_train: 9000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5174,7 +8606,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5186,7 +8618,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 42000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_dxghu
+  sqrts:
+  - 155
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_dxgu
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5198,7 +8654,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 79000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_dxhhu
+  sqrts:
+  - 270
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_dxhu
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5222,7 +8702,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 48000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5234,7 +8714,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5246,7 +8726,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5258,7 +8738,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 72000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5270,7 +8750,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 79000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5282,7 +8762,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 49000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5294,7 +8774,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 4000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5306,7 +8786,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_epemtapvt
+  sqrts:
+  - 31
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5318,7 +8810,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 10000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5330,7 +8822,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5342,7 +8834,55 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_epghve
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_epgve
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_epgvez
+  sqrts:
+  - 112
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_ephvez
+  sqrts:
+  - 227
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5354,7 +8894,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_epvevevex
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5371,6 +8923,18 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_udx_epvez
+  sqrts:
+  - 102
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 79000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_udx_epvezz
   sqrts:
   - 193
@@ -5379,7 +8943,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 13000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5391,7 +8955,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 6000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_ggtapvt
+  sqrts:
+  - 31
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 37000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5403,7 +8979,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 4000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_ggwpz
+  sqrts:
+  - 192
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_ghhwp
+  sqrts:
+  - 341
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5415,7 +9015,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 56000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_ghwp
+  sqrts:
+  - 216
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5427,7 +9039,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5439,7 +9051,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 25000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5451,7 +9063,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 15000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_gtapvt
+  sqrts:
+  - 21
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5475,7 +9099,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 62000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5487,7 +9111,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 11000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_gwpwpwm
+  sqrts:
+  - 252
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5499,7 +9135,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 72000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_hhtapvt
+  sqrts:
+  - 261
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5511,7 +9159,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 17000
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_hhwpz
+  sqrts:
+  - 422
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 33000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5523,7 +9183,67 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 4000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_htaptamwp
+  sqrts:
+  - 226
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_htapvt
+  sqrts:
+  - 136
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_htapvtz
+  sqrts:
+  - 227
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_huuxwp
+  sqrts:
+  - 226
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_hvevexwp
+  sqrts:
+  - 206
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5535,7 +9255,43 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_hwpz
+  sqrts:
+  - 297
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_hwpzz
+  sqrts:
+  - 388
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
   n_train: 33000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_mupvevexvm
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5547,7 +9303,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 10000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_taptamwp_nlo
+  sqrts:
+  - 101
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 36000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5559,7 +9327,43 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 44000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_tapuuxvt
+  sqrts:
+  - 31
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 49000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_tapvevexvt
+  sqrts:
+  - 21
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 49000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_tapvtz
+  sqrts:
+  - 102
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5583,7 +9387,43 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 2000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_wpwpwm
+  sqrts:
+  - 242
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_wpwpwm_nlo
+  sqrts:
+  - 242
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_udx_wpwpwmz
+  sqrts:
+  - 333
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5599,6 +9439,18 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_udx_wpzz_nlo
+  sqrts:
+  - 263
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_ug_aadwp
   sqrts:
   - 111
@@ -5607,7 +9459,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 39000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5619,7 +9471,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 33000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ug_acdsx
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5631,7 +9495,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5655,7 +9519,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 62000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ug_adhwp
+  sqrts:
+  - 226
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ug_adwp
+  sqrts:
+  - 101
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5667,7 +9555,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5679,7 +9567,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 25000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5703,7 +9591,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 6000
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5715,7 +9603,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 33000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5731,6 +9619,18 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_ug_auwpwm
+  sqrts:
+  - 181
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_ug_bbxdwp
   sqrts:
   - 111
@@ -5739,7 +9639,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 2000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5751,7 +9651,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 62000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5763,7 +9663,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 33000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ug_ccxhu
+  sqrts:
+  - 155
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ug_ccxu
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5775,7 +9699,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 54000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ug_cdsxz
+  sqrts:
+  - 122
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5787,7 +9723,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 60000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5799,7 +9735,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 15000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ug_depvez
+  sqrts:
+  - 112
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5835,7 +9783,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ug_dtapvt
+  sqrts:
+  - 21
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5847,7 +9807,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 11000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ug_dwpz
+  sqrts:
+  - 182
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ug_dwpzz
+  sqrts:
+  - 273
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5859,7 +9843,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 5000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ug_epemhu
+  sqrts:
+  - 155
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5871,7 +9867,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 21000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5883,7 +9879,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 4000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5895,7 +9891,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 42000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ug_htaptamu
+  sqrts:
+  - 156
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5907,7 +9915,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 2000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ug_huwpwm
+  sqrts:
+  - 297
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ug_taptamu
+  sqrts:
+  - 31
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5919,7 +9951,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 13000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5931,7 +9963,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 1000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5943,7 +9975,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 2000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5955,7 +9987,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 9000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_ug_uwpwmz
+  sqrts:
+  - 263
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5967,7 +10011,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_us_aacd
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5979,7 +10035,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -5991,7 +10047,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6003,7 +10059,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 2000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_us_acdz
+  sqrts:
+  - 122
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6039,7 +10107,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 1000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6051,7 +10119,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 52000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6063,7 +10131,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 48000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6075,7 +10143,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_us_cdepem
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_us_cdg
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6087,7 +10179,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 42000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6099,7 +10191,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 12000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6123,7 +10215,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 17000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6135,13 +10227,25 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 78000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
 - name: v4_us_cdhh
   sqrts:
   - 270
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_us_cdhz
+  sqrts:
+  - 237
   - 6000
   sampling:
     mode: mixture
@@ -6159,7 +10263,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6171,7 +10275,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 20000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6183,7 +10287,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6207,7 +10311,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 13000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_us_ddxsu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6220,6 +10336,18 @@ processes:
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
   n_train: 2000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_us_hsu
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6255,7 +10383,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 52000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6291,7 +10419,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 13000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6315,7 +10443,67 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 2000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_usx_hhsxu
+  sqrts:
+  - 270
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_usx_hsxu
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uu_aauu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uu_aduwp
+  sqrts:
+  - 111
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uu_aguu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6327,7 +10515,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 78000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6347,6 +10535,30 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_uu_auuz
+  sqrts:
+  - 122
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uu_bbxuu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_uu_ddxuu
   sqrts:
   - 40
@@ -6355,7 +10567,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 42000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uu_dhuwp
+  sqrts:
+  - 226
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6367,7 +10591,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 77000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uu_epemuu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uu_gguu
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6379,7 +10627,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 78000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6391,7 +10639,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6403,7 +10651,43 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 70000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uu_hhuu
+  sqrts:
+  - 270
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uu_huuz
+  sqrts:
+  - 237
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uu_uu
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 48000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6415,7 +10699,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 42000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uu_uuvevex
+  sqrts:
+  - 20
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6427,7 +10723,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 18000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6439,7 +10735,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 26000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6451,7 +10747,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6463,7 +10759,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 33000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_aaepem
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6475,7 +10783,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 49000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_aawpwm
+  sqrts:
+  - 181
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_abbx
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6487,7 +10819,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6499,7 +10831,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 19000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6511,7 +10843,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6523,7 +10855,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 25000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6535,7 +10867,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 15000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_addx
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6547,7 +10891,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 23000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6559,7 +10903,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 2000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6571,7 +10915,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 42000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6583,7 +10927,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 30000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_aepem
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6595,7 +10951,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6607,7 +10963,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6619,7 +10975,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 25000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6631,7 +10987,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 21000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6643,7 +10999,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6655,7 +11011,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 33000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6667,7 +11023,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 49000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_agwpwm
+  sqrts:
+  - 181
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_ahtaptam
+  sqrts:
+  - 156
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6679,7 +11059,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 15000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6691,7 +11071,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6703,7 +11083,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6715,7 +11095,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 25000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6727,7 +11107,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 21000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_auux
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6739,7 +11131,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 62000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6751,7 +11143,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 9000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6763,7 +11155,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 49000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_awpwm
+  sqrts:
+  - 172
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_awpwmz
+  sqrts:
+  - 263
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6775,7 +11191,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 40000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6787,7 +11203,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 56000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6799,7 +11215,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 6000
+  n_train: 49000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_bbxwpwm
+  sqrts:
+  - 181
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6811,7 +11239,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 10000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_bbxzz
+  sqrts:
+  - 203
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6823,7 +11263,55 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 5000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_ccxgg
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_ccxgh
+  sqrts:
+  - 155
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_ccxh
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_ccxhh
+  sqrts:
+  - 270
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6835,7 +11323,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 4000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6875,6 +11363,18 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_uux_chsxwm
+  sqrts:
+  - 226
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_uux_csxwm
   sqrts:
   - 101
@@ -6887,6 +11387,18 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_uux_csxwmz
+  sqrts:
+  - 192
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_uux_ddxgz
   sqrts:
   - 122
@@ -6895,7 +11407,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 60000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6907,7 +11419,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6935,6 +11447,30 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_uux_ddxwpwm
+  sqrts:
+  - 181
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_ddxz
+  sqrts:
+  - 112
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_uux_ddxzz
   sqrts:
   - 203
@@ -6943,7 +11479,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 47000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6955,7 +11491,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 62000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6967,7 +11503,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 70000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6979,7 +11515,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 77000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -6991,7 +11527,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 52000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_epemgh
+  sqrts:
+  - 155
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7003,7 +11551,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 49000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_epemhz
+  sqrts:
+  - 237
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7027,7 +11587,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 1000
+  n_train: 49000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_epemuux
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7039,7 +11611,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7079,7 +11651,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 44000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7091,7 +11663,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 57000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_epemzz
+  sqrts:
+  - 203
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_ephvewm
+  sqrts:
+  - 216
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7103,7 +11699,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 18000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7115,7 +11711,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 44000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7127,7 +11723,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 37000
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7139,7 +11735,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 33000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7151,7 +11747,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 49000
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_ggwpwm
+  sqrts:
+  - 181
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7163,7 +11771,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7175,7 +11783,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_ghwpwm
+  sqrts:
+  - 297
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7199,7 +11819,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 25000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7211,7 +11831,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 21000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_guux
+  sqrts:
+  - 30
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7223,7 +11855,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 62000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7235,7 +11867,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 9000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7247,7 +11879,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 49000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_gwpwm
+  sqrts:
+  - 172
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_gwpwmz
+  sqrts:
+  - 263
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7263,6 +11919,42 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_uux_hhh_loop
+  sqrts:
+  - 375
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_hhtaptam
+  sqrts:
+  - 271
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_hhuux
+  sqrts:
+  - 270
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_uux_hhwpwm
   sqrts:
   - 411
@@ -7271,7 +11963,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 33000
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_htaptam
+  sqrts:
+  - 146
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7283,7 +11987,67 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 4000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_htapvtwm
+  sqrts:
+  - 216
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_huux
+  sqrts:
+  - 145
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_huuxz
+  sqrts:
+  - 237
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_hvevex
+  sqrts:
+  - 125
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_hvevex_nlo
+  sqrts:
+  - 125
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 41000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7295,7 +12059,31 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 17000
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_hwpwm_nlo
+  sqrts:
+  - 286
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_hwpwmz
+  sqrts:
+  - 378
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7307,7 +12095,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 33000
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7319,7 +12107,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 6000
+  n_train: 49000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_taptamvevex
+  sqrts:
+  - 21
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7331,7 +12131,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 57000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7343,7 +12143,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 13000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_taptaptamtam
+  sqrts:
+  - 41
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 49000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7355,7 +12167,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 18000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7367,7 +12179,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 44000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_uuuxux
+  sqrts:
+  - 40
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7379,7 +12203,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 50000
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7391,7 +12215,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 79000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7403,7 +12227,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 8000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7415,7 +12239,19 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 47000
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_vevevexvex
+  sqrts:
+  - 10
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7427,7 +12263,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 4000
+  n_train: 48000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7443,6 +12279,30 @@ processes:
   n_val: 0
   n_test: 0
   store_tag: mimicB
+- name: v4_uux_vevexvmvmx
+  sqrts:
+  - 10
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 87000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_vevexwpwm
+  sqrts:
+  - 161
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 81000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
 - name: v4_uux_vevexz
   sqrts:
   - 92
@@ -7451,7 +12311,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 18000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7463,7 +12323,7 @@ processes:
     mode: mixture
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
-  n_train: 13000
+  n_train: 81000
   n_val: 0
   n_test: 0
   store_tag: mimicB
@@ -7476,6 +12336,54 @@ processes:
     f_fwd: 0.15
     fwd_cand: 0.3333333333333333
   n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_wpwmz_nlo
+  sqrts:
+  - 253
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 9000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_wpwmzz
+  sqrts:
+  - 344
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_zzz
+  sqrts:
+  - 274
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 72000
+  n_val: 0
+  n_test: 0
+  store_tag: mimicB
+- name: v4_uux_zzzz
+  sqrts:
+  - 365
+  - 6000
+  sampling:
+    mode: mixture
+    f_fwd: 0.15
+    fwd_cand: 0.3333333333333333
+  n_train: 39000
   n_val: 0
   n_test: 0
   store_tag: mimicB
