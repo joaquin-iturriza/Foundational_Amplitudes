@@ -78196,12 +78196,10 @@ entries:
       seed spread (at 1e4 the scratch median is pulled up by two bad scratch seeds). Written as such, no verdict question
       (Joaquin 2026-12-14: ''What exactly are you trying to say or ask me?'')'
   owner:
-    agent: a5546346ce8b4d9cb
-    state: closed
-    since: '2026-12-14T20:09:34+00:00'
-    state_at: '2026-12-15T00:46:06+00:00'
-    context: 290526
-    context_at: '2026-12-14T21:51:26+00:00'
+    agent: a78f70cd772e3b0f8
+    state: working
+    since: '2026-12-15T01:12:03+00:00'
+    state_at: '2026-12-15T01:12:03+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
