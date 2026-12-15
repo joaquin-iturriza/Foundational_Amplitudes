@@ -15820,9 +15820,6 @@ entries:
       send_check fix 9b6c0d6ba is in
     40: 'Weekly: rerun the failure-history extraction on Joaquin''s messages (commit the scratchpad extract.py/build.py as
       a tool first) and send him the per-class failure counts per week against the earlier weeks'
-    42: Send Joaquin one verified status of every open line of work, each line read from its live source (site runs, the result
-      file, his decisions and messages), never from plan notes; contradictions between plan notes and sources fixed on the
-      plan (told Joaquin 2026-12-14T21:2x)
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16626,18 +16623,11 @@ entries:
       if:
       - 'a class falls: keep the change behind it'
       - 'a class holds or rises: trace it in the record and change the mechanism, no new rule'
-    42:
-      feeds: Joaquin's 2026-12-14 complaint that statements to him are unverified
-      if:
-      - 'status built and spot-checked against its sources: send it'
-      - 'a source unreadable: say not checked in that line'
   step_waits:
     '35': 2026-12-21 re-measure refusals on 2026-12-14..12-21, the window after the 2026-12-13 gate changes
     '40': 2026-12-21 weekly failure-history rerun, one week after the 2026-12-13/14 liveness and gate changes
     '38': '2026-12-16 the main session sends the hand-back of 2026-12-15 (lists in scratchpad 791708034371: set_aside_list.txt,
       status42_raw.txt)'
-    '42': 2026-12-16 the main session sends the hand-back of 2026-12-15 (scratchpad 791708034371/status42_raw.txt, built 2026-12-15T02:28Z;
-      re-read the lines' live sources before sending)
   owner:
     agent: adebe651be9e37678
     state: working
