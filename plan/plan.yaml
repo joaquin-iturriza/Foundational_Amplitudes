@@ -98520,9 +98520,9 @@ entries:
         data saving and distributions'
   owner:
     agent: a934e274493a8ea4a
-    state: working
+    state: stopped
     since: '2026-12-15T15:31:42+00:00'
-    state_at: '2026-12-15T18:15:51.757000+00:00'
+    state_at: '2026-12-15T18:18:38.813000+00:00'
     context: 141837
     context_at: '2026-12-15T17:09:27+00:00'
   designs:
