@@ -94280,7 +94280,7 @@ entries:
       HPO objective stay on val_loss_no_reg'
   owner:
     agent: a2704cf753ad671e2
-    state: working
+    state: closed
     since: '2026-12-15T02:36:29.141000+00:00'
     state_at: '2026-12-15T04:39:39.153000+00:00'
     context: 265004
@@ -97223,40 +97223,34 @@ entries:
       tuned for per-process units'' is now cited in the prior); also the ft_edge evidence and dead ends and decisions D737,
       D746 and D762.'
   handoff:
-    state: 'All runs of steps 9, 10 and 11 have ended (events E27804, E27890, E27801 in `site events --all`); none is read
-      yet (not checked beyond the event lists). Step 9 (t t~ one loop, SP+tok/mom/mass/osh/all x seeds 42-44): 15 runs clean
-      (data/step6_runs.json, latest per arm/seed: 14 resubmitted FA-jeanzay-ae5adf27..88bc49d3 under --idx-add 3 after the
-      JOBSCRATCH fix @5f6d86cb3, plus FA-jeanzay-9ca8bdb7), event E27804. Step 10 (b b~ ZZ step-7 picks S, F x 42-44): 6 runs
-      clean (data/step10_runs.json: 0c41ed2a a50c3e7e e89b1ba0 0fbe496e 90f42e0c + 2e000173), E27804. Step 11 (t t~ six arms
-      at the step-7 picks, design passed, analysis/ft_edge/step11_design.sh @12b332138; data/step11_runs.json @377ec31cb):
-      17 clean (E27890); F seed 42 FA-jeanzay-5f288c64 blew up at step 879 (warmup 850), acked E27801, listed apart. Step
-      7 re-read: the scratch t t~ search ended at 11 trials (sweeps_local/ftedge_s7_scr_ee_ttbar_nlo/summary.txt), new val-MSE
-      pick trial 1915 (batch 385, lr 1.83e-3); cells.json @73119bf0b, CC synced; reread CPU job FA-ccin2p3-4328e5e1 ended
-      (E27803), not yet collected. To read, in order: (1) `FTEDGE_STEP=7 .venv-cpu/bin/python analysis/ft_edge/readout.py
-      collect s7` (reads 4328e5e1), then `FTEDGE_STEP=7 .venv-cpu/bin/python analysis/ft_edge/search_read.py --figs`; (2)
-      site copy the Jean Zay run dirs of runs/ftedge_s9_*, ftedge_s10_*, ftedge_s11_* to CC (cells.s2 reads them on ccin2p3,
-      analysis/ft_edge/cells.py:125), then cells.py in a detach, commit cells.json, site sync ccin2p3; (3) per FTEDGE_STEP
-      6, 10, 11: `readout.py collect s6|s10|s11` twice (submit, read) and the trajectory collect (readout.collect_traj, analysis/ft_edge/readout.py:191)
-      twice, then `step2_read.py --figs` (STEP 6 first runs the input-equality CC job inputs_equal: a first call exits, call
-      again). Readers ready @05750ad2a, @4a0972867 (step2_read.py sets s10/s11, step 9 pairs SP+X/SP and NatS/SP+all, tests/test_ft_edge_step2_read.py).
-      Joaquin 2026-12-14 (main session message) the plots are unreadable: figures to Joaquin carry at most 4 arms per panel;
-      fig_arms/fig_traj draw ORDER (6 arms, analysis/ft_edge/step2_read.py:268) and ORDER9 (7 arms, analysis/ft_edge/step2_read.py:267)
-      per panel today, so split them before any figure goes (not done, @4a0972867). Events open for the next owner: E27803,
-      E27804, E27890 in `site events --project FA` (ack each with what was read).'
-    decisions: 'Joaquin: D631, D746, D685, D711, D738, D907, D926, and 2026-12-14 the plots are unreadable (main session:
-      at most 4 arms per panel). Mine (re-justify): job_traj.sh STEPDIR in JOBSCRATCH on Jean Zay (the shared node /tmp failed
-      19 of 21 runs; logs show stepdir=/tmp/ft_edge_steps_<job>, not a parent-dir collision); t t~ fine-tune arms allowed
-      on Jean Zay (parent there, step-7 trial 1877 ran from it, @3bc47c9d6); step 11 N@S and F@S at layer_decay 1.0 so every
-      group gets S lr (as step 6 passed design; F keeps D711 0.9); step 9 N@S/SP+all pair gated on the input-equality check
-      per step9_design.sh; step-9 legend names (fine-tune of a random init; its search trial) not yet cold-read.'
-    ruled_out: 'Lost edge as an MSE artefact: no (step 1). t t~: the path loss is not the standardization alone (step 8).
-      The step-9/10 failures as name collisions in the parent run dir: no (per-job stepdir in the logs). The scratch t t~
-      edge: its pick moved inside the window (trial 1915 at 0.25 of the log width).'
-    running: none (steps 9, 10, 11 ended; reread job 4328e5e1 ended)
-    files: analysis/ft_edge/{step2_read,submit_step2,cells,readout,search_read}.py, analysis/ft_edge/job_traj.sh, analysis/ft_edge/step11_design.sh,
-      analysis/ft_edge/data/{step6_runs,step10_runs,step11_runs,cells,search_read_s7}.json, sweep/sweep_config_ftedge_s11_{ft,scr,sp}_ee_ttbar_nlo.yaml,
-      tests/test_ft_edge_step2_read.py
-    written: '2026-12-14T20:37:51+00:00'
+    state: 'Step 13 read (finding 2026-12-15, data/search_read_s13.json @5f163dd09): G_SP = 2.97e-5/8.42e-6 = 3.53, SP worse,
+      pick trial 1099 (batch 290, lr 2.83e-3) interior; its figure analysis/ft_edge/figs/ft_edge_s13_search_picks.png redrawn
+      after the cold read (legend inside, one ring per pick, med_test y label, caption with V and B defined in /tmp/claude-1000/s/791708034371/scratchpad/cap_s13.txt,
+      check_caption OK), but analysis/ft_edge/search_read.py and data/search_picks_s13_spec.json are UNCOMMITTED: the commit
+      was blocked by the overdue repo-reviewer backlog; repo-reviewer agent a10720149b8ea79cb was launched on it and told
+      to commit those two files on a pass. Also uncommitted: analysis/ft_edge/step2_read.py:245-249 (step 2 names: ''random
+      init, fine-tune path'' everywhere, ''first run of seed 42'' for step 2''s search runs), drawn by FTEDGE_STEP=2 --figs-only;
+      commit after the reviewer passes, then redraw FTEDGE_STEP=2 and s13 (search_read.py --figs) at committed code. Step
+      5 (rerun rule): SP at trial 1099''s HPs seeds 42-44 FA-ccin2p3-d0a8f9ba, 7dcd969d, f7da7073 (data/step13_runs.json,
+      submit_step2.py --picks s13 @411de3f81), plan waits on them; data/step13_runs.json is uncommitted (commit it). Step
+      3: reread job FA-ccin2p3-90be60a8 (s6, now including SP+osh trial_9796 via cells.json @15f185d40); then readout.py traj
+      twice, step2_read.py FTEDGE_STEP=6 --figs. Held step-2 figures (main session''s request 2026-12-15): the three held
+      files ft_edge_s2_traj_bbx_zz, ft_edge_s2_traj_ee_ttbar_nlo, ft_edge_s2_arms_bbx_zz are Nov-30 drawings with 5-7 arms
+      per panel; current step2_read.py draws step 2 as groups (edge, path, weights, hps; GROUPS at step2_read.py:272) under
+      Joaquin''s 2026-12-14 at-most-4-arms rule, with formula labels and blown runs marked at their last checkpoint; not checked:
+      the cold read''s numeric caption points against the group figures (weights distance, CKA per arm, reference of the random-init
+      arm''s CKA).'
+    decisions: 'Joaquin''s: D631, D746, D685, D711, D738, D907, D926, the 2026-12-14 at-most-4-arms rule. Mine: step-13 rerun
+      at seeds 42-44 for SP only (S at 1915''s HPs has its 3 seeds in step 11); drive.py own-line filter (hp_idx plus run
+      dir); --recollect on observed trials; s13 figure''s single pick ring legend entry; process label corner away from the
+      rightmost arm.'
+    ruled_out: 'Lost edge as an MSE artefact: no (step 1). The SP cost as only an HP mismatch: no, 3.53 at its own best HPs
+      (one seed; step 5 tests it at 3).'
+    running: FA-ccin2p3-d0a8f9ba, FA-ccin2p3-7dcd969d, FA-ccin2p3-f7da7073 (step 5); FA-ccin2p3-90be60a8 (step 3); repo-reviewer
+      agent a10720149b8ea79cb
+    files: analysis/ft_edge/{search_read,step2_read,cells,submit_step2,readout}.py, analysis/ft_edge/data/{search_read_s13,step13_runs,cells}.json,
+      sweep/drive.py, tests/test_drive_foreign_result.py, tests/test_ft_edge_step2_read.py
+    written: '2026-12-15T04:48:48+00:00'
   step_waits:
     '3': FA-ccin2p3-90be60a8
     '5': FA-ccin2p3-d0a8f9ba FA-ccin2p3-7dcd969d FA-ccin2p3-f7da7073
