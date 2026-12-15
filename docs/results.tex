@@ -20867,6 +20867,31 @@ cases (\code{tests/test\_plan\_ask\_short.py}: two restated questions now pass, 
 different question stay refused); the brief guard's refusal names the cold-read exemption. The right checks are kept
 as they are: their cost is the work they ask for. The share after the fixes is measured on the week from 2026-11-26.
 
+% src: python3 tools/token_share.py --refusals --since 2026-11-26T00:00 --until 2026-12-03T00:00 @f1be01b3d
+% claim: refusals=1072
+% claim: hi_M=585.7
+% allow: 14 because it is the earlier window's length in days
+% claim: share_hi_pct=9.7
+% claim: lo_M=216.2
+% claim: share_lo_pct=3.6
+% claim: role_pct_hi.main_session=29.2
+% claim: role_pct_lo.main_session=9.0
+% claim: role_pct_hi.owners=5.7
+% claim: role_pct_lo.owners=2.5
+% claim: top.stop_record_before_compaction.hi_M=19.3
+% claim: top.commit_a_review_is_overdue.hi_M=17.1
+% claim: top.agent_stop_steps_left_uncovered.hi_M=83.7
+% claim: top.stop_resume_the_entry_s_owner.hi_M=81.5
+% claim: top.submit_site_not_picked.n=183
+% claim: top.submit_site_not_picked.hi_M=58.9
+On that week the 1072 refusals were followed by 585.7 million tokens, 9.7\% of all (lower bound 216.2 million,
+3.6\%), a smaller share than over the 14 days above; since both bounds are shares of each window's own tokens, the
+windows' different lengths do not enter. The main session's refusals cost 29.2\% of its tokens (9.0\% at the lower
+bound), the owners' 5.7\% (2.5\%). The two misfires fixed cost less: the context guard 19.3 million, the commit block
+17.1 million. The costliest checks are now the owners' leave check (83.7 million), resuming an entry's owner (81.5
+million) and the placement check of submissions, refused 183 times (58.9 million); the first two were right on every
+case read above, the placement check's cases are not read.
+
 % allow: 10^6 14 because they are the axis unit and the window's length in days
 \begin{figure}[htbp]\centering
 \includegraphics{../analysis/agent_redesign/figs/refusal_cost.pdf}
