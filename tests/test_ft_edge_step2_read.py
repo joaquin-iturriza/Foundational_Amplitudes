@@ -46,3 +46,23 @@ def test_blown_run_kept_beside_its_repeat():
 if __name__ == "__main__":
     test_equal_inputs(); test_input_and_tokenizer_differences(); test_one_style_per_arm()
     test_blown_run_kept_beside_its_repeat(); print("ok")
+
+
+def test_blown_row_below_legend():
+    """t t~ s9osh 2026-12-15: a middle arm's blow-up X sat on the legend's text"""
+    import numpy as np
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.transforms import blended_transform_factory
+    fig, ax = plt.subplots()
+    ax.plot([0, 1, 2], [1e-4, 2e-4, 3e-4], "o", label="a long legend entry that spans the middle arm")
+    ax.plot([1], [0.95], "X", transform=blended_transform_factory(ax.transData, ax.transAxes), label="blew up")
+    ax.set_yscale("log"); ax.set_xlim(-0.5, 2.5)
+    ax.legend(loc="upper left")
+    S.blown_row_below_legend(fig, [ax])
+    fig.canvas.draw()
+    bb = ax.get_legend().get_window_extent(fig.canvas.get_renderer()).transformed(ax.transAxes.inverted())
+    assert ax.lines[1].get_ydata()[0] < bb.y0
+    lo, hi = np.log(ax.get_ylim())
+    assert (np.log(3e-4) - lo) / (hi - lo) <= ax.lines[1].get_ydata()[0] - 0.15 + 1e-9

@@ -339,6 +339,31 @@ def fig_arms(target, ps, res, order=ORDER, names=None, tag=None, own=True):
                         blown_runs(target, res), names or NAME)
 
 
+def blown_row_below_legend(fig, axes):
+    """The blow-up row (markers at y 0.95 of the axes) goes just below an upper legend it would sit on, the points
+    0.15 below it (t t~ s9osh 2026-12-15: a lost seed of a middle arm drew its X on the legend's text)"""
+    fig.canvas.draw()
+    rd = fig.canvas.get_renderer()
+    for ax in axes:
+        leg = ax.get_legend()
+        bls = [ln for ln in ax.lines if ln.get_transform() != ax.transData]
+        if leg is None or not bls:
+            continue
+        inv = ax.transAxes.inverted()
+        bb = leg.get_window_extent(rd).transformed(inv)
+        xs = [inv.transform(ln.get_transform().transform((ln.get_xdata()[0], ln.get_ydata()[0])))[0] for ln in bls]
+        if bb.y0 > 0.95 or not any(bb.x0 - 0.05 <= x <= bb.x1 + 0.05 for x in xs):
+            continue
+        row = bb.y0 - 0.06
+        for ln in bls:
+            ln.set_ydata([row])
+        ys = [y for ln in ax.lines if ln.get_transform() == ax.transData for y in ln.get_ydata()]
+        lo, hi = np.log(ax.get_ylim())
+        top = lo + (np.log(max(ys)) - lo) / max(row - 0.15, 0.3)
+        if top > hi:
+            ax.set_ylim(np.exp(lo), np.exp(top))
+
+
 def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=(), names=NAME):
     from matplotlib.transforms import blended_transform_factory
     for ax, (reg, _) in zip(axs.flat, regs):
@@ -407,6 +432,7 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=(),
         if ax is axs[0][1] and ax._ps_label.get_position()[1] > 0.5:
             ax._ps_label.remove()
             ps.process_label(ax, R.TARGETS[target], loc="lower right")
+    blown_row_below_legend(fig, axs.flat)
     # a lower-right process label: every point above its band (t t~ s2_edge 2026-12-15: the hollow first run of seed 42
     # sat on the label's baseline beside it, read as part of the label)
     for ax in axs.flat:
