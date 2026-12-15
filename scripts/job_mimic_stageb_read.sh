@@ -31,10 +31,13 @@ for pa in ${PARENTS//,/ }; do
   # (scripts/job_catalog_v3_short.sh), never the v4_ ones
   OURS=$(ls "$D"/*.yaml | grep -v '/dc_'); DAN=$(ls "$D"/dc_*.yaml 2>/dev/null)
   python tools/zero_shot_parent.py --parent "$run" --save-dir "$SCRATCH/zz_mimicB_reads_$arm/stageb" --split val \
-      --eval-subsample "$NMAX" --signed-magnitude $OURS | sed -u "s/^/$arm /"
+      --eval-subsample "$NMAX" --signed-magnitude $OURS | sed -u "s/^/$arm /" | tee -a "$D/zs.out"
   [ "${PIPESTATUS[0]}" = 0 ] || exit 1
   [ -z "$DAN" ] || { python tools/zero_shot_parent.py --parent "$run" --save-dir "$SCRATCH/zz_mimicB_reads_$arm/stageb" --split val \
       --eval-subsample "$NMAX" --signed-magnitude \
       --allow-physics-mismatch "DAN: cross-catalog read of arXiv:2606.23791's held-out pools (plan dan_zeroshot_v4)" $DAN \
-      | sed -u "s/^/$arm /"; [ "${PIPESTATUS[0]}" = 0 ] || exit 1; }
+      | sed -u "s/^/$arm /" | tee -a "$D/zs.out"; [ "${PIPESTATUS[0]}" = 0 ] || exit 1; }
 done
+# zero_shot_parent exits 0 when a read errors (its ZERO_SHOT line carries "error"): a job with any such line failed
+n=$(grep -c 'ZERO_SHOT .*"error"' "$D/zs.out"); [ "$n" = 0 ] || { echo "B2_FAILED: $n reads errored"; exit 1; }
+echo B2_DONE
