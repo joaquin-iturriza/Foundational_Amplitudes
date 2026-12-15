@@ -101439,7 +101439,7 @@ entries:
   step_waits:
     '2': 2026-12-16 the main session's cold read of the 24 e+e- -> H H nu_e nu_e~ figures at 365/500/1000/3000 GeV handed
       back 2026-12-15 (captions scratchpad caps_ee.json), then the results.tex sec:extrap-copy write-up
-    '10': detach s4bft_drive14_jzquota
+    '10': detach s4bft_drive14_jzback
     '8': FA-ccin2p3-a80b32bd
   targets:
   - batch: smoke
@@ -102770,7 +102770,7 @@ entries:
     '3': '2026-12-09T12:21:15+00:00'
     '2': '2026-12-15T01:10:13+00:00'
     '9': '2026-12-14T18:15:44+00:00'
-    '10': '2026-12-15T17:02:39+00:00'
+    '10': '2026-12-15T23:47:42+00:00'
     '8': '2026-12-15T16:05:58+00:00'
   links:
   - decision: D716
