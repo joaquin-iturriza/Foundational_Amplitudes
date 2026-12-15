@@ -17845,6 +17845,12 @@ entries:
     units: null
     start: '2026-11-27T00:01:00+00:00'
     at: '2026-11-27T00:01:00+00:00'
+  - batch: jz_archive_20261215
+    wall_h: 3.0
+    jobs: 3
+    units: null
+    start: '2026-12-15T15:40:12+00:00'
+    at: '2026-12-15T15:40:12+00:00'
   findings:
   - at: '2026-10-30T22:13:12+00:00'
     text: 'lxplus repair, 2026-10-30. (1) Copy margin about 2x: the queued jobs need 26668 frozen-pool files, 13334 train-cache
