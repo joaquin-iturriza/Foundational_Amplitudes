@@ -439,8 +439,10 @@ def plot(step):
                         for r in recs:
                             r["panel"] = next(i for i, (_, g) in enumerate(st["panels"]) if r["arm"] in g)
                         _draw({"kind": "panels", "records": recs, "arms": arms, "xlabel": lab, "ylabel": YLAB,
-                               "yscale": "log", "legend_each": True, "legend": "upper left", **tk,
-                               "panels": [{"label": f"{LAB[proc]}, {t}", **tk} for t, _ in st["panels"]]},
+                               "yscale": "log", "legend_each": True, "legend": "lower left",
+                               "panels": [{"label": f"{LAB[proc]}, {t}",
+                                           **({"xticks": tk["xticks"], "xticklabels": [f"{t:g}" for t in tk["xticks"]]}
+                                              if tk else {})} for t, _ in st["panels"]]},
                               f"m{step}_region_{proc}_{rn}_d{k}")
                         continue
                     _draw({"kind": "metric", "records": recs, "arms": arms, "process": LAB[proc], "xlabel": lab,
