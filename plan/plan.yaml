@@ -100385,6 +100385,19 @@ entries:
       binomial of stage A''s measured 44/158; containment <- a measured spread: stageb_contain on stage A''s rankings; times
       and disk <- D926 (cost stated, not asked), measured on runs of the same setup (FA-ccin2p3-1ef21c15, FA-ccin2p3-54c78039,
       lhe_rates, par:v4_regen_time); D208 no events dirs'
+    passed_at: '2026-12-15T01:01:53+00:00'
+    reviewer: 'Third check of stage B (design 2026-12-15T01:01, recipe @38487c025, B2 script @53edf0569, n_train assert 376cd51ab).
+      Check 1: every candidate is read at its probe''s factor (at_F cut), the 54 factor<=1 probes reproduce compute exactly
+      (fixture), and growing all 929 candidates is justified by mimic_stageb_contain.json (closest/runner-up at rank up to
+      1008 at F=1/8). Check 2: stage A spread ~N^-0.70 [0.64, 0.76] with the gap level at a median of 0.0128; resolved 6/13/17/40
+      of 223 at F=1/8..1. Check 3: yes bar 55 = 44 + 2 binomial sigma (5.6 at p=44/158), lenient. Readout: B2 reads every
+      grown event (--eval-subsample = max n_train 87000, --split val from the mimicB train role, --signed-magnitude, stage
+      A''s parents catcase_v4_qn/pid_large_s42); the 8 dc_ probes carry stage A''s DAN allowance, the v4_ ones none; compute
+      asserts grown rows == recipe n_train and the test shows a capped read raises; tests/test_mimic_measure.py 12 pass, bash
+      -n ok. Time ~76 core-h over 24 CC shards, target 1 h, --time 3 h; the 2->3 one-loop bound is 0.7 h at 5x the 2->2 rate.
+      Disk ~19.4 GB vs /sps 62 GB free. Identity 2066/2066 recipe ids. Check 5 searched: stage B, N_need, mimicB, D890, ''more
+      events'' in results.tex (only stage A sec:extrap-copy and the D918 sets), the entry''s dead ends steps 4-7, decisions
+      D877/D890/D918.'
   step_waits:
     '2': FA-ccin2p3-ebce130d
     '8': FA-ccin2p3-40913f6c FA-ccin2p3-76cce050 FA-ccin2p3-f979a813 FA-ccin2p3-eaac3a1d FA-ccin2p3-826cd93b FA-ccin2p3-8b577f58
