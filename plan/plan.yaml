@@ -16665,7 +16665,7 @@ entries:
       - 'larger: recheck the caption conclusion, flag the other axes'' pre-fix reads to catalog_case'
   step_waits:
     '35': 2026-12-21 re-measure refusals on 2026-12-14..12-21, the window after the 2026-12-13 gate changes
-    '40': 2026-12-21 weekly failure-history rerun, one week after the 2026-12-13/14 liveness and gate changes
+    '40': 2026-12-21 weekly rerun of the failure-history extraction
     '38': 2026-12-16 the main session cold-reads and sends the 7 held figures handed back 2026-12-15 (captions in scratchpad
       71602535 cap_owed_*.txt)
     '41': FA-jeanzay-10b13e35 FA-jeanzay-8f0a79e9 FA-jeanzay-95b8359e
@@ -18852,7 +18852,7 @@ entries:
   step_waits_at:
     '36': '2026-12-04T10:25:38+00:00'
     '37': '2026-12-04T14:25:13+00:00'
-    '40': '2026-12-15T01:31:54+00:00'
+    '40': '2026-12-15T15:56:37+00:00'
     '11': '2026-12-13T18:29:05+00:00'
     '12': '2026-12-13T18:29:15+00:00'
     '30': '2026-12-13T18:29:22+00:00'
