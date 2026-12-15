@@ -18530,6 +18530,10 @@ entries:
       undefined (zip in scratchpad 791708034371/draft_overleaf.zip). tests/test_overleaf_pack.py 2 pass (unused figure, json,
       .sh and an unused .bst out; used figure, .bib, .bst in; a zip with an undefined citation refused and removed). Line
       added to .claude/context/fa-git-and-release.txt (claudemd-keeper pillar: its review is due).'
+  - at: '2026-12-15T03:31:45+00:00'
+    text: '2026-12-15 steps 43-46 done: repo-reviewer afe50325b6f64d440 advanced the watermark to 4d10ad6b7 (.claude/.review_state/repo-reviewer),
+      which contains 6f77b83ce (part-holds), f5ae53185 (decide_closes_ask), a5a1404f8 (one_answer_guard), 38a3411c2 (OWED
+      requests) and cb1337ced (owner_state sent-working); 6dbcc1b88 (overleaf_pack) is in the next code backlog (330/520).'
   handoff:
     state: 'Step 42 is on branch ar42 (worktrees/wt-ar42, commits 70d3329c3..b03ffa231), not merged. The harm tests and recorded
       misfires are in tests/test_check_harms.py (commit 70d3329c3 onward). Applied: entry 12 piped --check/--help pass (fb8aa2821);
