@@ -17706,6 +17706,29 @@ entries:
       beyond float noise -> the change since bcc56e70a3 that moved it is traced before any figure is redrawn'
     sources: 1.5 GPU-h, 2.5 h wall <- 561a1ca4's est (1.5) and its run 04:25-05:35 (~70 min) with room; float noise <- same
       code path, deterministic forward
+    fix_at: '2026-12-15T15:06:16+00:00'
+    fix: '(1) Common sense, smallest job: the held figures are dan_on_v4_{delta,dist}_PP4 and pp4_read() in analysis/catalog_case/dan_on_v4.py
+      reads only <dan>/PP4/*.npz, but dan_c_best eval reads all 12 axes (AXES=H1..H7c plus CROSS, line 643 of scripts/job_catalog_v3_short.sh;
+      1376 probes in data/dan_on_v4.json, PP4 is 739). The script already takes V3_AXES=PP4 in mode eval (line 793): run PP4
+      only (about half the GPU-h and wall), unless the design states that the other axes must be re-read too (see 2) and why.
+      (2) The reproduction check cannot pass as stated and its threshold has no valid source: the design says same code path,
+      deterministic forward, but trunk''s read path differs from 561a1ca4''s commit bcc56e70a (2026-11-30 04:19): 4ce2a8e48
+      and 3a5ebbffe (2026-12-02) make zero_shot_parent load the trained Laplacian PE basis by default, and 080fdf874 (2026-11-30
+      19:13) builds the backbone once per call. Daniel''s parent has a diagram encoder (561a1ca4''s log: Diagram conditioning
+      llm4lhc, Diagram encoder 165100 parameters), and docs/results.tex par:lap_pe_basis plus the 2026-12-02 redo of the extrapolation
+      reads record that per-probe medians moved by a few per cent with the corrected basis. So the predictable result is the
+      NO branch, and the job stops there without the figures. Fix: list every difference between trunk and bcc56e70a on this
+      path (inherited-settings rule), say which reads are correct (the new ones, on the trained basis), and restate the outcome:
+      either the figures and data/dan_on_v4.json''s PP4 summary come from the new reads, with the change against the 2026-11-30
+      values stated, and a tolerance sourced from the measured lap-PE redo (a few per cent per probe, results.tex near line
+      21906), not float noise; or, if dan_on_v4.json must stay consistent across axes, re-read every axis and say so (this
+      is what would justify keeping the 12 axes in (1)). Also check when our model''s PP4 reads (zz_v4_long_best_cov_v4_long_hpo8_cc_68224_trial_1262/PP4)
+      were made relative to 3a5ebbffe, since the figure sets the two side by side. (3) Prior incomplete: it omits par:lap_pe_basis
+      and the 2026-12-02 redo of the reads, which bear directly on whether this read reproduces. (4) The per-probe comparison
+      against data/dan_on_v4.json names no committed tool; name the script and commit that computes it (dan_on_v4.py''s own
+      read, or a committed check), since pp4_read''s assert compares only the probe count. Checks that hold: single job and
+      seed as the original, PP4 test split default-sampled as in 561a1ca4, HETEROSC sigma-stage parent, npz readout written
+      by the same script (561a1ca4 completed), cost from 561a1ca4''s own run (~70 min).'
   targets:
   - batch: lxplus_probe
     wall_h: 0.17
