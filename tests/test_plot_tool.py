@@ -427,3 +427,25 @@ def test_box_one_value_is_marker_only(tmp_path):
     assert sorted(l.get_marker() for l in ax.get_lines() if len(l.get_xdata())) == ["o", "o", "s", "s"]
     keys = ax.get_legend().legend_handles
     assert [h.get_marker() for h in keys] == ["o", "s"], keys
+
+
+def test_box_rule_before(tmp_path):
+    """fgft_catalogue_our_pools_best_m (cold read 2026-12-15): the floor row, a process both arms trained, was not set
+    apart from the held-out rows; "rule_before" draws a rule above the given group."""
+    import tools.plot as tp
+    import plot_style as ps
+    seen = {}
+    orig = ps.save
+    def grab(fig, base, *a, **k):
+        seen[os.path.basename(base)] = fig
+        return orig(fig, base, *a, **k)
+    ps.save = grab
+    try:
+        recs = [{"arm": "a", "group": g, "y": 0.1 * (g + 1)} for g in range(3)]
+        tp.draw({"kind": "box", "arms": {"a": {"label": "arm a"}}, "records": recs, "groups": ["p", "q", "r"],
+                 "xlabel": "$m$", "rule_before": [2], "legend": "upper right"}, str(tmp_path / "boxr"))
+    finally:
+        ps.save = orig
+    ax = seen["boxr"].axes[0]
+    rules = [l for l in ax.get_lines() if list(l.get_ydata()) == [1.5, 1.5]]
+    assert len(rules) == 1, [l.get_ydata() for l in ax.get_lines()]

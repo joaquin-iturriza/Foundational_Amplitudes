@@ -35,7 +35,8 @@ kind "box": horizontal box plots of each arm per group, groups top to bottom in 
   ticks), the arms side by side within a group; records {arm, group (index), y}; box = quartiles, middle line the
   median, whiskers the smallest and largest value (every value inside them: nothing drawn as an outlier); a group of one
   value is its marker alone (arm "marker", default "o"), and an arm with no box keys the legend with that marker; keys xlabel,
-  xscale, xlim, xticks (+ xticklabels), height, row_in (inches per group row, the plot box grows for it).
+  xscale, xlim, xticks (+ xticklabels), height, row_in (inches per group row, the plot box grows for it), rule_before
+  (group indices: a grey rule above each, setting rows apart).
 kind "stack": horizontal stacked bars, one bar per group (groups top to bottom, spec "groups" their y tick labels), the
   arms stacked left to right in legend order; records {arm, group (index), y} (y a segment's length, e.g. a share);
   keys xlabel, xlim, height, row_in (as "box"); "sets" [{label, hatch}] draws two or more bars per group (records
@@ -543,6 +544,8 @@ def box(ps, spec, recs):
             ax.fill([], [], facecolor=fc, edgecolor=c, hatch=a.get("hatch"), label=a.get("label"))[0]._ps_background = True
         else:   # no box drawn: the key is the marker drawn
             ax.plot([], [], ls="None", marker=mk, ms=5, color=c, mfc="none" if a.get("open") else c, label=a.get("label"))
+    for g in spec.get("rule_before", []):   # a grey rule above group g: a set of rows apart (e.g. a control)
+        ax.axhline(g - 0.5, color=ps.C.grey, lw=1)
     ax.set_yticks(range(len(G)))
     ax.set_yticklabels(G)
     ax.set_ylim(len(G) - 0.5, -0.5)

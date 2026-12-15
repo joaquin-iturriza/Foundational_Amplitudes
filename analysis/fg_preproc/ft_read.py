@@ -274,7 +274,8 @@ def figure(name, c, R, cases):
     if not recs:
         return
     spec = {"kind": "box", "out": os.path.join(FIGS, f"fgft_{name}_m"), "arms": arms, "legend": "lower right" if name.startswith("target") else "upper left",
-            "xscale": "log", "xlabel": YM, "groups": [CASES[x] for x in cases], "mark_n": 3, "records": recs}
+            "xscale": "log", "xlabel": YM, "groups": [CASES[x] for x in cases], "mark_n": 3, "records": recs,
+            "rule_before": [i for i, x in enumerate(cases) if x in (c.get("floor"), c.get("beside"))][:1]}   # floors apart
     p = spec["out"] + ".spec.json"
     json.dump(spec, open(p, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
