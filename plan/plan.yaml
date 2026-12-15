@@ -107282,9 +107282,6 @@ entries:
       - 'three PARITY_OK: the memmap V/B path stands and step 10''s design rev 2 is recorded and reviewed'
       - 'a PARITY_FAIL again: the next difference is traced and fixed, the parity rerun'
   step_waits:
-    '15': '2026-12-15T02:30 (UTC, after the repo-reviewer lock held since 00:25 CET by the finished backlog reviewer a971e02727bc0df20
-      expires ~03:25 CET; it blocks only on analysis/extrap_explain/storyline4b.py EE_SQRTS): review branches loopr_mmap_vb2
-      (fb1f01115) and loopr_catread (a9e733147, passed by aab2184ed13a6cafa), merge, sync CC, rerun analysis/loop_r/chunks_check/m10_parity.sh'
     '9': FA-jeanzay-9677ce57
     '10': 2026-12-15T02:30 (UTC) step 15's merge of loopr_mmap_vb2 and loopr_catread (repo-reviewer lock); then cat_read.py
       shown on trial_1333's eval_delta preds on CC and design rev 2 (draft worktrees/loopr_catread/analysis/loop_r/data_design_step10_rev2/*.txt;
@@ -107303,7 +107300,6 @@ entries:
     '2': '2026-12-06T14:02:32+00:00'
     '14': '2026-12-14T20:54:11+00:00'
     '19': '2026-12-06T21:07:01+00:00'
-    '15': '2026-12-15T01:06:55+00:00'
     '16': '2026-12-07T18:26:54+00:00'
     '17': '2026-12-07T18:26:56+00:00'
     '9': '2026-12-15T01:05:22+00:00'
