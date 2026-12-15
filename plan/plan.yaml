@@ -78313,7 +78313,7 @@ entries:
     agent: a78f70cd772e3b0f8
     state: working
     since: '2026-12-15T01:12:03+00:00'
-    state_at: '2026-12-15T01:57:41.593000+00:00'
+    state_at: '2026-12-15T02:04:26.682000+00:00'
     context: 110251
     context_at: '2026-12-15T01:20:14+00:00'
   designs:
@@ -94272,9 +94272,9 @@ entries:
       HPO objective stay on val_loss_no_reg'
   owner:
     agent: a8a8c88c2e6b21a1c
-    state: working
+    state: stopped
     since: '2026-12-15T00:49:37+00:00'
-    state_at: '2026-12-15T01:13:40.588000+00:00'
+    state_at: '2026-12-15T02:03:26.214000+00:00'
     context: 250909
     context_at: '2026-12-15T01:57:52+00:00'
   designs:
