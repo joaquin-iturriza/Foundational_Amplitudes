@@ -93885,44 +93885,14 @@ entries:
       at: '2026-12-15T01:08:33+00:00'
       by: a00e1f748c7911b4c
     - text: The ablation keys are read by experiment._prop_ablation_kw (cfg.data.drop_properties, cfg.data.species_onehot)
-        and logged in the 'Particle encoding' line as species1hot / drop:<names>
-      src: experiment.py:918-998
+        and logged in the 'Particle encoding' line as species1hot / drop:<names> (experiment.py:1091-1093)
+      src: experiment.py:1016-1020
       cited: 'def _prop_ablation_kw(self): """data.drop_properties / data.species_onehot (plan qn_embedding''s ablation):
         columns of the property table removed, or every column but the mass ones replaced by a per-species token (particle_ids.build_property_matrix)."""
         return {"drop_properties": tuple(self.cfg.data.get("drop_properties", None) or ()), "species_onehot": bool(self.cfg.data.get("species_onehot",
-        False))}  def _finalize_data_sizing(self): """Shared tail of data init (legacy + recipe paths): derive the particle
-        feature / order dimensions from the populated tokenizer + flat arrays and write the model in_channels, then save the
-        tokenizer.""" is_lloca = self.modelname in ( "LLOCATransformer", "LLOCAMuPTransformer", "MuPLGATr", "MuPLGATrSlim"
-        ) LOGGER.info(f"Combined dataset: {self.N_events} events" + (" (memmap: particles gathered per batch)" if getattr(self,
-        "_mmap_src", None) is not None else f", {self.particles_flat.shape[0]} total particles"))  # ------------------------------------------------------------------
-        # Set model size — particle feature dimension depends on encoding mode # ------------------------------------------------------------------
-        token_size = self.tokenizer.vocab_size _pv = getattr(self, "_parent_vocab_size", None) if self.cfg.data.get("use_PIDs",
-        False) and _pv is not None and token_size > _pv: # one-hot PIDs have no input for a particle the parent never saw:
-        refuse, never a silent remap raise ValueError(f"use_PIDs: this run''s particles need {token_size} tokens, the parent''s
-        one-hot " f"vocabulary has {_pv}: a PDG id the parent never saw has no encoding") self.token_size = token_size with
-        open_dict(self.cfg): self.cfg.model.token_size = token_size  if is_lloca: use_pids = self.cfg.data.get("use_PIDs",
-        False) if use_pids: particle_feature_dim = token_size self.property_matrix = None LOGGER.info(f"Particle encoding:
-        one-hot PIDs (vocab_size={token_size})") else: from particle_ids import ( ParticleFeaturizer, GLOBAL_N_ENTRIES, build_property_matrix,
-        ) # Smart-encoding transforms of the physical property vector, each # off by default so warm-start/fine-tune from
-        existing checkpoints # stay valid (they change the encoder''s *input* width — but not # n_scalars, which is fixed
-        at d_particle_hidden + n_order_features): #   spin_onehot       — one-hot the categorical spin column #   color_onehot      —
-        one-hot the SU(3) color representation #   prop_is_massless  — explicit "exactly massless" flag + neutralise sentinel
-        #   standardize_props — z-score the continuous columns spin_onehot   = self.cfg.data.get("spin_onehot", False) color_onehot  =
-        self.cfg.data.get("color_onehot", False) is_massless   = self.cfg.data.get("prop_is_massless", False) standardize   =
-        self.cfg.data.get("standardize_props", False) #   generation_onehot — one-hot the fermion generation (separates d
-        from s, #                       u from c, which are both massless in the generator) generation_onehot = self.cfg.data.get("generation_onehot",
-        False) generation_feature = bool(self.cfg.data.get("generation_feature", True)) self.property_matrix, _ = build_property_matrix(
-        spin_onehot=spin_onehot, color_onehot=color_onehot, is_massless=is_massless, standardize=standardize, generation_onehot=generation_onehot,
-        generation_feature=generation_feature, **self._prop_ablation_kw(), ) # d_particle_hidden is the fixed projection output
-        dim. # in_channels and num_scalars use this fixed dim — they never # change when quantum numbers are added, only the
-        tiny projection # matrix (n_features → d_particle_hidden) needs extending. d_hidden = self.cfg.model.get("d_particle_hidden",
-        16) particle_feature_dim = d_hidden _enc = "+".join( [n for n, on in (("spin1hot", spin_onehot), ("color1hot", color_onehot),
-        ("nogen", not generation_feature), ("gen1hot", generation_onehot and generation_feature), ("masslessflag", is_massless),
-        ("std", standardize), ("species1hot", self._prop_ablation_kw()["species_onehot"]), ("drop:" + ",".join(self._prop_ablation_kw()["drop_properties"]),
-        bool(self._prop_ablation_kw()["drop_properties"]))) if on] ) or "raw" LOGGER.info( f"Particle encoding: physical properties
-        "'
-      at: '2026-12-13T17:30:21+00:00'
-      by: ab6ed79b16aa4b5f9
+        False))}'
+      at: '2026-12-15T01:09:02+00:00'
+      by: a00e1f748c7911b4c
     - text: 'Zero-shot read: scripts/job_catalog_v3_short.sh arm catcase_read, CATCASE_RUN=<run dir> (its config.yaml''s processes_file
         names the training recipe), CAT=v4, CROSS=(HD5 DAN DANID), HET=1, NOB=1, ZS_TEST=1 and ZS_EVN=10000 by default (test
         split, 1e4 events per probe); output $SCRATCH/zz_catcase_read_<CATCASE_RUN with / as _>[_CATCASE_TAG]/<axis>/<probe>.npz'
@@ -108282,8 +108252,8 @@ entries:
     state: working
     since: '2026-12-15T00:58:02+00:00'
     state_at: '2026-12-15T00:58:37+00:00'
-    context: 100929
-    context_at: '2026-12-15T01:00:34+00:00'
+    context: 127008
+    context_at: '2026-12-15T01:08:55+00:00'
   setup:
     lines:
     - text: 'Suprio''s target is T_g = ln|M|^2 - ln F_g with ln F_g = (4-N) ln(s_hat/s0) + ln N_c^(L+n_g) - ln IDEN + ln X:
