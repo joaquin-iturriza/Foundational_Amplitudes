@@ -17795,6 +17795,50 @@ entries:
       events, seed 42); the outcome is stated for yes and no with a sourced tolerance; cost about 1.5 GPU-h from 561a1ca4''s
       70 min over 1376 probes (PP4 739 Daniel, 1301 ours); the job moves the old prediction folder aside and never deletes
       it.'
+  - at: '2026-12-15T15:45:30+00:00'
+    question: 'Regenerate the PP4 zero-shot reads of both models in the held dan_on_v4 PP4 figures at trunk, so the figures
+      and their caption numbers come from reads made with the Laplacian PE basis each network trained with: Daniel''s pretrained
+      model (runs/llmcmp_c_qperp/trial_1860/sigma_stage; its reads SCRATCH/zz_v4_short_dan_c_best are gone on CC) and ours
+      (catalog_v4 trial_1262 at 68224 steps, sigma stage; its PP4 reads of 2026-11-04 predate 3a5ebbffe). A re-read of FA-ccin2p3-561a1ca4
+      (catalog_case step 3, design passed 2026-11-30T02:23) and of our model''s PP4 read, PP4 only. REREAD=FA-ccin2p3-561a1ca4'
+    prior: 'As the 15:12 design, plus the two fixes the reviewer asked for. FA-ccin2p3-561a1ca4 (2026-11-30, at bcc56e70a)
+      wrote Daniel''s reads; ours from 2026-11-04 (npz mtimes). docs/results.tex par:lap_pe_basis (line 8208): a diagram network''s
+      read depended on the eigenbasis of the node that built its diagram set (CC and lxplus GPU nodes both reproduce lap_pe.json''s
+      read, evaluate_daniels_catalog/lap_pe_table.py docstring); fixed by 4ce2a8e48/3a5ebbffe; the 2026-12-02 redo (docs/results.tex
+      ~21905, scripts/job_extrap_copy.sh:22-24 LAP=lap_pe.json,catalog_v4_v100.npz with --lap-pe) moved most per-probe medians
+      of the catalog_v4 networks by a few per cent, no conclusion changed. FA-ccin2p3-098f576b (--pp4-read) exited 1, 0 probes
+      (Daniel''s dir gone).'
+    measure: per PP4 probe and model the median |log(|M|^2_pred/|M|^2_true)| (D613), pooled delta and the largest-gap probe's
+      log|M|^2 counts (dan_on_v4.py --pp4-read); PP4 summary medians over the 739 b-free probes
+    check: 'dan_on_v4.py --pp4-draw prints PP4_CHANGE (5559708bd, tests/test_dan_on_v4_pp4_change.py): per model the median
+      and largest |new/stored - 1| of the per-probe medians against data/dan_on_v4.json; the 2026-12-02 redo is the measured
+      reference for a basis change (a few per cent per probe)'
+    fixed: 'scripts/job_catalog_v3_short.sh at trunk, mode eval, V3_AXES=PP4, two jobs: (1) arm dan_c_best (parent runs/llmcmp_c_qperp/trial_1860/sigma_stage,
+      its own config.yaml/data_stats.json/particle_tokenizer.json on CC, listed 2026-12-15) and (2) arm v4_het_long_best LONG_BEST=cov_v4_long_hpo8_cc_68224/trial_1262
+      (its sigma stage). FIX 1: both get LAP_PE=$PROJECT_DIR/evaluate_daniels_catalog/model/lap_pe.json,$DATA_DIR/lap_pe/catalog_v4_v100.npz
+      (env, the 2026-12-02 redo''s tables): the job now passes it to zero_shot_parent --lap-pe (job_catalog_v3_short.sh, the
+      zero_shot_parent call before ''H5 sign-changing pools''; zero_shot_parent.py:216-218 sets model.lap_pe_tables and lap_pe_legacy_parent=true).
+      Training node kind of both: CC V100: trial_1860 ran in FA-ccin2p3-29ce8950 (site logs: Partition gpu_v100, Nodelist
+      ccwgslurm0101, TRIAL_GPU Tesla V100-SXM2-32GB); trial_1262 CC V100 (scripts/job_extrap_copy.sh:23 comment, the 2026-12-02
+      redo''s source); tables catalog_v4_v100.npz (built on a CC V100 node) for catalog_v4 graphs incl. PP4 probes, lap_pe.json
+      (GPU node) for Daniel''s catalogue''s graphs; a graph in neither table is refused by experiment._lap_pe_basis, so a
+      missing PE fails the read loudly, never computes a node-local basis. FIX 2: trial_1262''s config.yaml, data_stats.json,
+      particle_tokenizer.json of the root and of sigma_stage copied from lxplus to CC by site copy (2026-12-15, 6 files);
+      CC sigma_stage/models -> ../models holds model_run0_best.pt.gz, so the job''s guard (job_catalog_v3_short.sh ''if [
+      -n "$SIGMA_FROM" ] && ! ls "$OUT"/sigma_stage/models/model_run0_best.pt*'') finds it and the sigma stage is not re-run.
+      Same pools, PP4 test split default-sampled, first 2000 events, seed 42, b-free probes (D646) as 561a1ca4; inherited
+      settings are the arms'' own as in 561a1ca4 and the 2026-11-04 read, nothing reset; the job moves an old prediction folder
+      aside (.prev_<jobid>), never deletes it'
+    control: 'none: a re-read; the stored per-probe values in data/dan_on_v4.json are the reference the change is reported
+      against'
+    seeds: 42 (as both earlier reads)
+    outcome: 'the new reads are the correct ones (the basis fix is a bug fix): the PP4 figures and the caption''s numbers
+      are drawn from them, with PP4_CHANGE reported. yes: per-probe change median within a few per cent (as the 2026-12-02
+      redo) -> the caption''s conclusion stands, numbers updated; no: a larger change -> the caption''s conclusion is rechecked
+      against the new numbers before the figures go, and the other axes of data/dan_on_v4.json are flagged as pre-fix reads
+      to the catalog_case owner'
+    sources: a few per cent <- the measured 2026-12-02 redo (docs/results.tex ~21905); 1.5 GPU-h total, 2:30 wall each <-
+      561a1ca4's 12-axis run took ~70 min (1.5 GPU-h est), PP4 is 739 of its 1376 probes; tables <- scripts/job_extrap_copy.sh:22-24
   targets:
   - batch: lxplus_probe
     wall_h: 0.17
