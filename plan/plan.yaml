@@ -16626,8 +16626,8 @@ entries:
   step_waits:
     '35': 2026-12-21 re-measure refusals on 2026-12-14..12-21, the window after the 2026-12-13 gate changes
     '40': 2026-12-21 weekly failure-history rerun, one week after the 2026-12-13/14 liveness and gate changes
-    '38': '2026-12-16 the main session sends the hand-back of 2026-12-15 (lists in scratchpad 791708034371: set_aside_list.txt,
-      status42_raw.txt)'
+    '38': 2026-12-16 the main session cold-reads and sends the 7 held figures handed back 2026-12-15 (captions in scratchpad
+      71602535 cap_owed_*.txt)
   owner:
     agent: adebe651be9e37678
     state: working
@@ -18615,7 +18615,7 @@ entries:
     '43': '2026-12-15T03:40:43+00:00'
     '44': '2026-12-15T01:36:46+00:00'
     '45': '2026-12-15T01:37:03+00:00'
-    '38': '2026-12-15T01:32:26+00:00'
+    '38': '2026-12-15T04:07:27+00:00'
     '39': '2026-12-15T03:49:55+00:00'
     '46': '2026-12-15T01:56:41+00:00'
   setup:
