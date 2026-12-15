@@ -55,15 +55,35 @@ def site(searches):
             rd = last_attempt(os.path.join(ROOT, "runs", s, f"trial_{int(hp) if hp else 9000 + seed:04d}"))
             try:
                 rec = one(rd, "test")
-                # the fine-tune's own validation curve (mu and sigma trained; plots_0, not the sigma stage's)
-                mf = sorted(glob.glob(os.path.join(rd, "plots_0", "**", "per_process_metrics.json"), recursive=True))
-                curve = json.load(open(mf[-1])).get("val_loss_no_reg") if mf else None
-                curve = curve if isinstance(curve, list) and all(isinstance(x, (int, float)) for x in curve) else None
+                curve = log_curve(os.path.join(rd, "out_0.log"))
                 out[f"{s}|{seed}"] = {"run_dir": os.path.relpath(rd, ROOT), "test": rec, "val_curve": curve,
                                       **({"missing": "no predictions"} if rec is None else {})}
             except Exception as ex:   # a run whose directory or files are gone is listed, never dropped
                 out[f"{s}|{seed}"] = {"run_dir": os.path.relpath(rd, ROOT), "missing": f"{type(ex).__name__}: {ex}"}
     print("FGFT " + json.dumps(out))
+
+
+def log_curve(log):
+    """[[step, validation loss], ...] of the fine-tune's first training block in its log (mu and sigma trained; the
+    sigma stage is the second block), parsed as analysis/catalog_v4/mixture_ab.val; None without a log"""
+    import re
+    if not os.path.exists(log):
+        return None
+    blocks = []
+    for line in open(log, errors="replace"):
+        if "Starting to train for" in line:
+            it = int(re.search(r"Starting to train for (\d+) iterations", line).group(1))
+            ev = int(re.search(r"validating every (\d+) steps", line).group(1))
+            blocks.append({"it": it, "ev": ev, "v": []})
+        elif "Val loss (combined)" in line and blocks:   # a multi-process run's line
+            b = blocks[-1]
+            x = float(re.search(r"val_loss_no_reg: ([0-9.eE+-]+|nan|inf|-inf)", line).group(1))
+            b["v"].append([min(b["ev"] * (len(b["v"]) + 1), b["it"]), x])
+        elif blocks and (m := re.search(r"Val loss: ([0-9.eE+-]+|nan|inf|-inf) \| step (\d+)", line)):
+            # a single-process run's line (the loss with its 1e-8 L2 term: val_loss_no_reg to that term)
+            if int(m.group(2)) > 0:   # step 0 is the parent before any fine-tune step
+                blocks[-1]["v"].append([int(m.group(2)), float(m.group(1))])
+    return blocks[0]["v"] if blocks and blocks[0]["v"] else None
 
 
 def fetch(site_name, searches):
@@ -111,15 +131,15 @@ def measures(r, sq, cuts):
                   for i in range(NQ)]}
 
 
-def blew_up(r, curve, T=8500):
-    """non-finite predictions, or the repo's HETEROSC blow-up rule on the validation NLL curve
+def blew_up(r, curve):
+    """non-finite predictions, or the repo's HETEROSC blow-up rule on the validation NLL curve [[step, value], ...]
     (analysis/catalog_v4/mixture_ab.blowup_block, het: a validation above its step-500 value + 0.5 ln 10, or
-    non-finite, with the best checkpoint before it; a recovered spike is not a blow-up). T: the run's steps."""
+    non-finite, with the best checkpoint before it; a recovered spike is not a blow-up)."""
     if not np.all(np.isfinite(r)):
         return "non-finite predictions"
     if curve:
         from analysis.catalog_v4.mixture_ab import blowup_block
-        b = blowup_block([[min(T, (k + 1) * T / len(curve)), float(x)] for k, x in enumerate(curve)], het=True)
+        b = blowup_block([[s, float(x)] for s, x in curve], het=True)
         if b["blew_up_at"] is not None:
             return f"validation blew up at step {b['blew_up_at']:.0f} (best at step {b['best_step']:.0f})"
     return None
@@ -204,10 +224,10 @@ def selftest():
     assert verdict(3.0, 2.38) == "B better" and verdict(0.3, 2.38) == "A better" and verdict(1.5, 2.38) == "level"
     assert verdict(5.0, 2.38, G0=3.0) == "level" and verdict(8.0, 2.38, G0=3.0) == "B better"
     assert blew_up(np.array([0.1, np.nan]), None)
-    c = list(np.linspace(1.0, -4.0, 50))
+    c = [[170 * (k + 1), x] for k, x in enumerate(np.linspace(1.0, -4.0, 50))]
     assert not blew_up(np.zeros(3), c)                                   # falling NLL: clean
-    assert blew_up(np.zeros(3), c[:30] + [5.0] * 20)                     # rises 9 above its step-500 value, stays: blew up
-    assert not blew_up(np.zeros(3), c[:30] + [5.0] + c[30:])             # a spike it recovers from: not a blow-up
+    assert blew_up(np.zeros(3), c[:30] + [[170 * (k + 31), 5.0] for k in range(20)])                     # rises 9 above its step-500 value, stays: blew up
+    assert not blew_up(np.zeros(3), c[:30] + [[5150, 5.0]] + c[30:])             # a spike it recovers from: not a blow-up
     print("selftest ok")
 
 
