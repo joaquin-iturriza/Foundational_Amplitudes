@@ -564,6 +564,18 @@ def started_runs(inp):
     return out
 
 
+def closing_with_handoff(plan, e, aid):
+    """An owner at the close line (CONTEXT_CLOSE) that wrote its hand-off in the last 2 h ends as asked: the next owner
+    continues from the hand-off (2026-12-14: loop_r's owner, 311k, hand-off written, was refused twice for step 10, which
+    waited on a question it could not record, and the gate was disabled)."""
+    try:
+        w = plan.parse((e.get("handoff") or {}).get("written"))
+        c = plan.agent_context(aid) or {}
+        return bool(w) and (plan.now() - w).total_seconds() < 7200 and (c.get("tokens") or 0) >= plan.CONTEXT_CLOSE
+    except Exception:
+        return False
+
+
 def leave_check(inp):
     """SubagentStop (D337): the only check at an agent's stop. An agent that is a running entry's recorded owner ends
     its turn only with every next step of its entry in flight, under `plan wait` (a date wait included) or held by an
@@ -583,6 +595,8 @@ def leave_check(inp):
             if e.get("status") != "running":
                 continue
             if (e.get("owner") or {}).get("agent") == aid:
+                if closing_with_handoff(plan, e, aid):
+                    continue
                 left = plan.leave_problems(e["id"])
                 if left:
                     bad.append("%s: steps you leave uncovered; put each in flight, under `plan wait %s <step> --on "

@@ -209,3 +209,23 @@ def test_open_detach_failure_blocks_leaving():
         assert plan.leave_problems("agent_redesign") == []                                  # a clean DONE: passes
     finally:
         plan.events_by_item = old
+
+
+def test_owner_at_close_line_with_fresh_handoff_passes():
+    """2026-12-14 loop_r: owner a65ea258aa4bbaae5 at 311k, hand-off written, refused twice for an uncoverable step."""
+    setup_module()
+    old = plan.agent_context
+    try:
+        with plan.transaction() as (d, st):
+            plan.entry(d, "agent_redesign")["handoff"] = {"state": "x", "written": plan.now().isoformat()}
+        import importlib.util
+        sp = importlib.util.spec_from_file_location("pc", os.path.join(ROOT, ".claude", "hooks", "plan_check.py"))
+        pc = importlib.util.module_from_spec(sp); sp.loader.exec_module(pc)
+        d, st = plan.load()
+        e = plan.entry(d, "agent_redesign")
+        plan.agent_context = lambda a, path=None: {"tokens": 311000}
+        assert pc.closing_with_handoff(plan, e, OWNER)
+        plan.agent_context = lambda a, path=None: {"tokens": 100000}
+        assert not pc.closing_with_handoff(plan, e, OWNER)
+    finally:
+        plan.agent_context = old
