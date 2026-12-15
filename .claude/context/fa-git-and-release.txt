@@ -19,3 +19,6 @@ cmds: \bgit\s+(worktree|merge|checkout|branch|rebase|push)\b
 - Visibility: one GitHub repo, so all branches share visibility; making it public exposes `trunk` and the retired
   branches too (only `main`'s tree is stripped). A truly private dev branch would need a separate repo.
 - `.fuse_hidden*` and `._*` files are filesystem leftovers: ignore them.
+- A draft's Overleaf zip is made only by `python3 tools/overleaf_pack.py <draft dir> [--since <commit>]`: the files
+  its build reads (pdflatex -recorder, plus the .bib and .bst of the .aux) and changed_files.txt, checked to build
+  alone with 0 errors and 0 undefined; never from `git ls-files` or a folder copy.
