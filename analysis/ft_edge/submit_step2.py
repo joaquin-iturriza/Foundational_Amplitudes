@@ -89,7 +89,7 @@ def arm_hp(t, arm):
         return sweep(t, "scr"), s
     if arm == "SP" and PICKS == "s13":   # step 13's rerun rule: the SP search's pick at seeds 42-44, through its config
         n = "ftedge_s13_spsrch_ee_ttbar_nlo"
-        return n, hp_of(n, min((v for v in trials_of(n) if v.get("status") == "observed"), key=lambda v: v["val_loss"])["hp_idx"])
+        return n, hp_of(n, min((v for v in trials_of(n) if v.get("status") == "observed" and v.get("val_loss") is not None), key=lambda v: v["val_loss"])["hp_idx"])
     if arm == "SP":   # step 8 (design 2026-12-14): S with data.target_stats_from = the fine-tune parent (its own config)
         return (f"ftedge_s11_sp_{t}" if PICKS == "s11" else f"ftedge_s8_scr_{t}"), s
     if arm.startswith("SP+"):

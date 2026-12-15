@@ -245,9 +245,10 @@ def rules(target, arms_res, tr, kx=None):
 
 
 NAME = {"FatS": ("fine-tuned at scratch's settings", "green", "D"), "S": ("from scratch", "blue", "s"),
-        "NatS": ("fresh init, fine-tune path", "purple", "v"), "SatF": ("from scratch at fine-tuned settings", "sky", "^"),
-        "F": ("fine-tuned", "vermillion", "o"), "Fown": ("fine-tuned, the search's own run", "vermillion", "*"),
-        "Sown": ("from scratch, the search's own run", "blue", "+")}
+        "NatS": ("random init, fine-tune path", "purple", "v"), "SatF": ("from scratch at fine-tuned settings", "sky", "^"),
+        # step 2: the seed-42 rerun repeats its stage-2 search trial (same HPs, prefix rows, seed 42; held caption 2026-11-30)
+        "F": ("fine-tuned", "vermillion", "o"), "Fown": ("fine-tuned, first run of seed 42", "vermillion", "*"),
+        "Sown": ("from scratch, first run of seed 42", "blue", "+")}
 if SET in ("s6", "s10", "s11"):   # names by what differs between the arms (cold read 2026-12-14); the step-3 trial each seed-42 run
     # starts from differs from it in its training events (prefix rows, not seed-drawn) and, for F, the standardization
     NAME |= {"NatS": ("random init, fine-tune path", "purple", "v"),
