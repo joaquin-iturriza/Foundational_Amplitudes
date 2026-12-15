@@ -107539,8 +107539,7 @@ entries:
       - 'three PARITY_OK: the memmap V/B path stands and step 10''s design rev 2 is recorded and reviewed'
       - 'a PARITY_FAIL again: the next difference is traced and fixed, the parity rerun'
   step_waits:
-    '15': 'a6b05a7be34fb9e89 (repo-reviewer holding the lock, asked to review loopr_mmap_vb2 fb1f01115 and loopr_catread a9e733147):
-      on PASS merge both, site sync CC, rerun analysis/loop_r/chunks_check/m10_parity.sh'
+    '15': FA-ccin2p3-4b8562a7
     '10': 'a6b05a7be34fb9e89 (repo-reviewer; step 15''s merge): then cat_read.py on trial_1333''s preds on CC, design rev
       2 recorded and reviewed'
   step_waits_at:
@@ -107560,7 +107559,7 @@ entries:
     '16': '2026-12-07T18:26:54+00:00'
     '17': '2026-12-07T18:26:56+00:00'
     '9': '2026-12-15T01:05:22+00:00'
-    '15': '2026-12-15T09:50:07+00:00'
+    '15': '2026-12-15T09:55:50+00:00'
     '10': '2026-12-15T09:50:19+00:00'
   targets:
   - batch: part1_read
