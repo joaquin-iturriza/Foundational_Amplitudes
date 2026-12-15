@@ -97561,6 +97561,18 @@ entries:
       tools/foreign_results.py ftedge_s13_spsrch_ee_ttbar_nlo now prints ''FOREIGN 0 trials''. The pick stays hp1099 (val
       6.49e-10). detach ftedge_cells13 started at 04:35, before this re-read: when it ends, check that cells.json''s s13 sp_t535
       records 4.19e-9 and rerun cells.py if it does not.'
+  - at: '2026-12-15T04:37:18+00:00'
+    text: '2026-12-15 step 13 read (search_read.py FTEDGE_STEP=13, data/search_read_s13.json; reread job FA-ccin2p3-7fe68202,
+      22 of 22 trials with predictions; fig ft_edge_s13_search_picks). e+e- -> t t~ one loop (V/B), the step-7 scratch search
+      re-run with the parent''s target standardization (mu 0.220, sigma 5.474), 11 trials each. Picks by validation MSE: SP
+      trial 1099 (batch 290, lr 2.83e-3; inside both windows, at 0.26 and 0.34 of their log widths) test median 2.97e-5, against
+      scratch trial 1915''s 8.42e-6. G_SP = 3.53, beyond the band 2.38: SP is worse. Regions: rest 3.91, 50% smallest 3.50,
+      10% largest 2.25 and 10% smallest y_min 2.00 (the last two within). By validation median: SP 1099 against scratch 947
+      (7.32e-6), G 4.06. SP trials span 2.97e-5..2.31e-4, scratch 7.32e-6..4.03e-5; SP''s best trial sits above 9 of the 11
+      scratch trials. Outcome (b): the parent''s standardization costs at its own best HPs too, about 3.5x of step 11''s 7.64x
+      at S''s HPs, so roughly half the cost (in log) was an HP mismatch. Rule: G is within a factor 2.38 of the band edge
+      (2.38-5.66), so 3-seed reruns of both picks follow. Scratch at 1915''s HPs already has 3 seeds (step 11 S, 8.73-9.21e-6);
+      SP at 1099''s HPs needs seeds 42-44. Caveat: DyHPO''s waves 3-4 were proposed on 5 misread observations (finding 04:48).'
   step_waits_at:
     '2': '2026-12-14T15:04:10+00:00'
     '3': '2026-12-15T02:44:10+00:00'
