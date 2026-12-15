@@ -136,13 +136,13 @@
 },
 {
 "panel": 0,
-"arm": "scr_mse",
+"arm": "pick",
 "x": 7.893700967542827e-06,
 "y": 8.420919584750663e-06
 },
 {
 "panel": 0,
-"arm": "sp_mse",
+"arm": "pick",
 "x": 3.0138460715534166e-05,
 "y": 2.969318302348256e-05
 }
@@ -154,40 +154,31 @@
 "marker": "s",
 "line": ""
 },
-"scr_mse": {
-"label": "from scratch, lowest $\\mathrm{MSE}_{\\rm val}$",
-"color": "blue",
-"marker": "s",
-"line": "",
-"open": true,
-"ms": 13
-},
 "sp": {
-"label": "from scratch, parent's standardization",
+"label": "from scratch,\nparent's standardization",
 "color": "orange",
 "marker": "P",
 "line": ""
 },
-"sp_mse": {
-"label": "from scratch, parent's standardization,\nlowest $\\mathrm{MSE}_{\\rm val}$",
-"color": "orange",
-"marker": "P",
+"pick": {
+"label": "its lowest $\\mathrm{MSE}_{\\rm val}$",
+"color": "black",
+"marker": "o",
 "line": "",
 "open": true,
-"ms": 13
+"ms": 15
 }
 },
 "sharey": false,
 "xscale": "log",
 "yscale": "log",
-"legend_spare": true,
-"ncols": 2,
+"panel_loc": "lower right",
 "xlabel": "$\\mathrm{med}_{\\rm val}\\,|\\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$",
 "ylabel": "median $|\\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$",
 "panels": [
 {
 "label": "$e^{+}e^{-}\\to t\\bar t$, one loop",
-"ylabel": "median $|\\ln((V/B)_{\\rm pred}/(V/B)_{\\rm true})|$",
+"ylabel": "$\\mathrm{med}_{\\rm test}\\,|\\ln((V/B)_{\\rm pred}/(V/B)_{\\rm true})|$",
 "xlabel": "$\\mathrm{med}_{\\rm val}\\,|\\ln((V/B)_{\\rm pred}/(V/B)_{\\rm true})|$"
 }
 ]

@@ -72,7 +72,7 @@ def read():
 
 ARMS = {"ft": ("fine-tuned", "vermillion", "o"), "scr": ("from scratch", "blue", "s")}
 if STEP == "13":   # step2_read's styles for the same arms (one style per arm across the set, cold read 2026-12-15)
-    ARMS = {"scr": ("from scratch", "blue", "s"), "sp": ("from scratch, parent's standardization", "orange", "P")}
+    ARMS = {"scr": ("from scratch", "blue", "s"), "sp": ("from scratch,\nparent's standardization", "orange", "P")}   # the set's name on two lines: one plot box
 
 
 XK = "val_mse" if STEP == "3" else "val_med"
@@ -83,7 +83,7 @@ def vb_labels(tg):
     if tg != "ee_ttbar_nlo":
         return {}
     q = r"(V/B)_{\rm pred}/(V/B)_{\rm true}"
-    return {"ylabel": r"median $|\ln(" + q + r")|$",
+    return {"ylabel": r"$\mathrm{med}_{\rm test}\,|\ln(" + q + r")|$",
             "xlabel": r"$\mathrm{MSE}_{\rm val}(\ln V/B)$" if XK == "val_mse" else r"$\mathrm{med}_{\rm val}\,|\ln(" + q + r")|$"}
 
 
@@ -91,18 +91,19 @@ def spec(res):
     recs, arms = [], {}
     for k, (i, (lab, col, mk)) in enumerate(ARMS.items()):
         arms[i] = {"label": lab, "color": col, "marker": mk, "line": ""}
-        arms[i + "_mse"] = {"label": lab + (",\n" if len(lab) > 20 else ", ") + r"lowest $\mathrm{MSE}_{\rm val}$", "color": col, "marker": mk, "line": "", "open": True, "ms": 13}
+    # one ring marks each search's pick: one legend entry for both, so the legend fits inside the axes (cold read
+    # 2026-12-15: a per-arm pick entry put it outside)
+    arms["pick"] = {"label": r"its lowest $\mathrm{MSE}_{\rm val}$", "color": "black", "marker": "o", "line": "",
+                    "open": True, "ms": 15}
     for j, (s, tg, proto) in enumerate(PAIRS):
         row = res[f"{s}|{tg}"]
         for t, v in row["trials"].items():
             recs.append({"panel": j, "arm": v["init"], "x": v[XK], "y": v["test"]["all"]})
         for i in INITS:
             t = row["pick"]["val_mse"]["trial"][i]
-            recs.append({"panel": j, "arm": i + "_mse", "x": row["trials"][t][XK], "y": row["trials"][t]["test"]["all"]})
+            recs.append({"panel": j, "arm": "pick", "x": row["trials"][t][XK], "y": row["trials"][t]["test"]["all"]})
     return {"kind": "panels", "out": os.path.join(HERE, "figs", f"ft_edge{SUF}_search_picks"), "records": recs, "arms": arms,
-            "sharey": False, "xscale": "log", "yscale": "log",
-            # one panel: the legend in a box of its own beside it (it is wider than one plot box)
-            **({"legend_spare": True, "ncols": 2} if len(PAIRS) == 1 else {}),
+            "sharey": False, "xscale": "log", "yscale": "log", "panel_loc": "lower right",   # the points rise along the diagonal
             "xlabel": r"$\mathrm{MSE}_{\rm val}(\ln|\mathcal{M}|^2)$" if XK == "val_mse" else
                       r"$\mathrm{med}_{\rm val}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$", "ylabel": R.YR,
             "panels": [dict({"label": R.TARGETS[tg]}, **vb_labels(tg)) for _, tg, proto in PAIRS]}   # the protocol (batch searched / full) in the caption: the process label names the process only
