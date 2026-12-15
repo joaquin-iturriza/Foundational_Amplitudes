@@ -108676,7 +108676,7 @@ entries:
     at: '2026-12-14T18:35:56+00:00'
   owner:
     agent: a932d2f19571a914b
-    state: closing
+    state: closed
     since: '2026-12-15T00:58:02+00:00'
     state_at: '2026-12-15T02:17:21+00:00'
     context: 255411
@@ -108787,34 +108787,21 @@ entries:
     '7': '2026-12-15T01:10:22+00:00'
     '5': '2026-12-15T02:16:24+00:00'
   handoff:
-    state: 'Part B (Joaquin d dbar->ZZZ show me): figs/zzz_delta passed the main session cold read; figs/zzz_regions v4 sent
-      (analysis/fg_preproc/zzz_show.py @a098b6e6e; captions in scratchpad zzz_*.caption.txt); y range not capped at 1.5 because
-      the metric kind grows the top past a 3-row legend; options (a) accept, (b) bars key out of the legend, (c) plot.py fix,
-      are with the main session. Step 4, the loop-flag reads: the CC reads FA-ccin2p3-{ab6ff308,33a026f7,a51add5d,c31c0d7b}
-      and the JZ reads FA-jeanzay-{d53c5fee,e3fee500,656b63d2,c8f3fe08} each got 6 of 7 probes; v4_gg_zh_loop was refused
-      by data.require_audit (experiment.py:2109) because its train pool in amp_data_cache was unaudited (CC) or absent (JZ).
-      Audited on CC by FA-ccin2p3-a4399224 (3/3 pass); copied to JZ, with the JZ audit FA-jeanzay-6a8f9790 in flight (step
-      4 waits on it). NEXT: resubmit v4_gg_zh_loop alone on JZ into ZS_SAVE=zz_fg_loopflag_<arm>_<variant>, 4 jobs (PROBE_RECIPES=analysis/fg_preproc/recipes/loopflag/asis/v4_gg_zh_loop.yaml,
-      ZS_ORDER_FEATURES for flagoff from loopflag.py recipes, REREAD=FA-jeanzay-92bd0413 / 9b43a495), then loopflag.py fetch
-      (site jeanzay, cea439e74) and loopflag.py analyse, figs/loopflag_levels, the loop-induced answer to Joaquin, and correct
-      hd_gg_zh_loop pre-fix numbers in sec:fg-pair (results.tex:277, claims 292-294) and Where T_g loses (results.tex:421,
-      claim 484; check coup 9.73 too) through pair_read.py/fails.py. The F_g target is unchanged by 6a06a45d1 (target_fg._factors
-      does not read the order vector); the F_R monomial and the order features change. Step 3: the fine-tune comparison (D944
-      (a)) design PASS 2026-12-14 (reviewer a2a2e7d2066d2fd21); configs sweep/sweep_config_fgft_*.yaml, 14 of them, and recipes/fgft/
-      (analysis/fg_preproc/ft_configs.py @ff2145e0e); target recorded (fgft_searches 2.6 h). Waiting on the JZ pool audit
-      FA-jeanzay-0f705540; then launch .venv-driver/bin/python sweep/drive.py <14 --config> --item fg_preproc --allow-jeanzay
-      --disk-gb 0.3 --hours 1.3 through tools/detach.py --entry fg_preproc (dry run OK); commit analysis/fg_preproc/ft_read.py
-      (test m per sqrt(s_hat) quintile from the reruns preds_test.npz) before the first read; picks rerun at seeds 42-44 as
-      a second batch.'
-    decisions: 'Joaquin: D944 (two separate comparisons), D922, D926, D746, D613, D915, D919. Mine (re-justify): the cases
-      v4_epem_hvmvmxz, v4_uux_addxgz, v4_gg_zh_loop plus the floor v4_uux_ddxz (reviewer FIX); for Part B, sqrt(s_hat) quintiles
-      as the regions and seed_noise.json pooled 90% as the second-seed bars; for the CC/JZ copies, site pick allotment.'
+    state: 'see the previous hand-off text: Fine-tune comparison (D944 (a)) reruns COMPLETED (analysis/fg_preproc/data/ft_rerun_runs.json);
+      reader analysis/fg_preproc/ft_read.py @c8b4dcfd7; preliminary best-trial read @10bf5e87e (data/ft_read_best.json); blow-up
+      rule flags 10 of 14 best trials (finding 2026-12-15 03:30); whether val mu-MSE rises is not checked; pending reads FA-jeanzay-3e0743e1
+      (step 6), FA-jeanzay-2e94b357 and FA-jeanzay-5acc1d67 (step 5), then `python analysis/fg_preproc/ft_read.py collect
+      ~/.local/share/ccorch/ccj_results/<run>.out` and `analyse`; step 4 ZH reads FA-jeanzay-81ee1c76, FA-jeanzay-3599816f,
+      FA-jeanzay-f32c484e, FA-jeanzay-471c97ae; step 7 worker a4b46d23356d2aaaf after FA-ccin2p3-7a78d915 (not checked beyond
+      its report).'
+    decisions: 'Joaquin: D944, D947, D926, D746, D613, D922. Mine (re-justify): per-case box figure; best-trial preliminary
+      read asked by the main session; mixture_ab HETEROSC blow-up rule (reviewer) on the fine-tune NLL.'
     ruled_out: none new
-    running: FA-jeanzay-6a8f9790 (JZ audit of the ZH train pool, step 4); FA-jeanzay-0f705540 (JZ audit of the fgft case pools,
-      step 3)
-    files: analysis/fg_preproc/loopflag.py; analysis/fg_preproc/zzz_show.py; analysis/fg_preproc/ft_configs.py; recipes/fgft/;
-      sweep/sweep_config_fgft_*.yaml; docs/results.tex
-    written: '2026-12-14T18:34:35+00:00'
+    running: FA-jeanzay-3e0743e1, FA-jeanzay-2e94b357, FA-jeanzay-5acc1d67, FA-jeanzay-81ee1c76, FA-jeanzay-3599816f, FA-jeanzay-f32c484e,
+      FA-jeanzay-471c97ae, FA-ccin2p3-7a78d915
+    files: analysis/fg_preproc/ft_read.py; analysis/fg_preproc/ft_rerun.py; analysis/fg_preproc/data/ft_rerun_runs.json; analysis/fg_preproc/data/ft_read_best.json;
+      analysis/fg_preproc/loopflag.py; docs/results.tex
+    written: '2026-12-15T02:17:41+00:00'
   designs:
   - at: '2026-12-08T22:04:52+00:00'
     question: 'D915 (Joaquin 2026-12-08, ''a quick, very quick pretraining on our catalog to see if and where it fails, along
