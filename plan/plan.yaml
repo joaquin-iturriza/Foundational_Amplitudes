@@ -15828,6 +15828,8 @@ entries:
       no open study reads (scripts/archive_runs.sh, item jz_archive_store), lfs quota before/after; then site sync jeanzay
       FA and confirm JZ HEAD = trunk to Joaquin; also clear the lxplus checkout''s local edits to tracked files (mimic_measure.py,
       docs/results.tex, plan/plan.yaml) that block its sync, after reading the diff'
+    43: pass --lap-pe through job_catalog_v3_short.sh for both arms, copy trial_1262's sigma_stage files from lxplus, check
+      locally, re-review, submit both PP4 reads
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16656,6 +16658,11 @@ entries:
       if:
       - 'WORK below ~450k files: restore, 57-run batch and five qn reruns proceed'
       - 'still near cap: archive further families and report'
+    43:
+      feeds: whether the held dan_on_v4 PP4 figures go to Joaquin drawn from reads with the trained Laplacian basis
+      if:
+      - 'PP4_CHANGE within a few per cent: redraw, update caption numbers, hand back'
+      - 'larger: recheck the caption conclusion, flag the other axes'' pre-fix reads to catalog_case'
   step_waits:
     '35': 2026-12-21 re-measure refusals on 2026-12-14..12-21, the window after the 2026-12-13 gate changes
     '40': 2026-12-21 weekly failure-history rerun, one week after the 2026-12-13/14 liveness and gate changes
