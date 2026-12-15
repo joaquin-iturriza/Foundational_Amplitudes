@@ -94212,7 +94212,7 @@ entries:
     - FA-ccin2p3-cc7267c4
     - FA-ccin2p3-d8d0746f
     - FA-ccin2p3-f76ca7d9
-    commit: a67c00d60
+    commit: 729f9bbcf
     paths:
     - analysis/ft_edge/cells.py
     - analysis/ft_edge/data/cells.json
