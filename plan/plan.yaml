@@ -97599,6 +97599,16 @@ entries:
     text: Two ft_edge owners (a2704cf753ad671e2 at 265k, ac89660dc80336898 at 290k) reached the close threshold within one
       session on 2026-12-15 while drawing 16 step-2 figures plus re-reads; the next brief is narrowed to the figure hand-back
       first, with logs read by grep/head
+  - at: '2026-12-15T09:40:55+00:00'
+    text: '2026-12-15 step 13 rerun read (FTEDGE_STEP=13r: readout.py collect s13r from reread job FA-ccin2p3-eefa2692, 6
+      of 6 runs with predictions; step2_read.py, data/step13r_read.json @2572b8f48). e+e- -> t t~ one loop (V/B), test median
+      |ln| 3-seed gmeans at the best checkpoint: SP (the parent''s target standardization, mu 0.220 sigma 5.474) at its own
+      search''s pick trial 1099 (batch 290, lr 2.83e-3), runs FA-ccin2p3-d0a8f9ba/7dcd969d/f7da7073 (trials 10550-10552):
+      5.53e-5 (seeds 6.36e-5, 3.09e-5, 8.63e-5; spread 2.80) against S at trial 1915''s HPs (step 11) 8.95e-6 (spread 1.05).
+      SP/S 6.18 beyond s 2.80; regions 3.56 (10% largest V/B), 6.32 (10% smallest y_min), 6.82 (50% smallest), 6.54 (rest),
+      all beyond; MSE ratio 2.39. The search trial 1099''s own single seed (2.97e-5, G_SP 3.53) sits at the low end of its
+      three reruns. Outcome (b) of the step-13 design holds at 3 seeds: the parent''s standardization costs about 6x at its
+      own best HPs, not an HP mismatch. Next by the design: the width dose, each width searched.'
   step_waits_at:
     '2': '2026-12-14T15:04:10+00:00'
     '3': '2026-12-15T05:55:30+00:00'
