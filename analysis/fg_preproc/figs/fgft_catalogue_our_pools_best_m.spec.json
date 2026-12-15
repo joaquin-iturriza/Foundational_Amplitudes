@@ -4,11 +4,13 @@
  "arms": {
   "v4qn": {
    "label": "our catalogue",
-   "color": "blue"
+   "color": "blue",
+   "marker": "o"
   },
   "danqn": {
    "label": "Daniel's catalogue",
    "color": "vermillion",
+   "marker": "s",
    "open": true
   }
  },

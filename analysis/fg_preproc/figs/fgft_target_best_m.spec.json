@@ -4,11 +4,13 @@
  "arms": {
   "Fg": {
    "label": "target $\\ln(|\\mathcal{M}|^2/F_g)$",
-   "color": "blue"
+   "color": "blue",
+   "marker": "o"
   },
   "R": {
    "label": "target $\\ln(|\\mathcal{M}|^2/F_R)$",
    "color": "vermillion",
+   "marker": "s",
    "open": true
   }
  },
