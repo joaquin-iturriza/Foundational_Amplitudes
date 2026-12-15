@@ -97024,6 +97024,35 @@ entries:
       run time: step 6 and 11 runs of this launch path took 846-1464 s each, so a target of 0.4 h per run and 6 runs = 2.4
       GPU-h; disk <- a measured size: ~30 MB kept per run, 0.25 GB peak per job (step 6).'
     cells: 'target: ee_ttbar_nlo; arm: SPl22, SPtl1; seed: 42, 43, 44'
+    fix_at: '2026-12-15T01:46:57+00:00'
+    fix: '(1) Premise not yet a premise (common sense; one change against a matched control, the feature rule): SP/S 7.64
+      (step 11, read in data/step11_read.json: S 8.73-9.21e-6, SP 3.66e-5/1.03e-4/8.51e-5) is SP run at S''s HPs, which were
+      tuned for S''s own units; SP was worse at the baseline''s HPs, so the feature rule''s next step is the same sweep for
+      SP (the step-7 scratch search''s space at SP''s standardization), best against best. docs/results.tex (shared standardization
+      cost in distribution, 12x, ''hp73 was tuned for per-process units'', near line 18770) is prior evidence that this kind
+      of cost can be an HP mismatch, and the design''s prior omits it. A width dose at S''s HPs confounds width with how far
+      S''s lr is from each arm''s own best, so (a) cannot be read as ''the width is the mechanism''. Fix: run the SP scratch
+      search (same template, trial budget and layout as the step-7 scratch search) and read SP-best against S-best; put the
+      dose arms in the same batch only if the design says how they are read when the SP sweep removes the cost. (2) Two knobs
+      move together (only the asked axis moves): the arms change mu with sigma. L22 moves the standardized target''s mean
+      to (mu_own - 1.895)/1.203 while SP and TL1 keep it near (mu_own - 0.22..0.26)/sigma; the design never states mu_own
+      or each arm''s offset in standardized units. Fix: state mu_own and the four offsets, and either make the dose width-only
+      (own mu, sigma 1.203, 3.163, 5.474; needs a stats file with own mu) or word the question and outcomes as the parents''
+      (mu, sigma) pair, not the width. The ''offset separated next'' arm waits on nothing it reads: run it in the same batch
+      or drop it. (3) Seeds against spread / outcome confirmable either way: if the cost were log-linear in sigma/0.144, SPl22/S
+      ~3.3, SPtl1/S ~5.6, SP/SPtl1 ~1.4, SPtl1/SPl22 ~1.7, every step between arms below s = 2.81 (SP''s max/min). Branch
+      (a) needs a step beyond, which the design''s own numbers make unlikely, and branch (b) reads ''within'' as ''costs about
+      the same'': a real dose that is not resolved confirms (b). Fix: state the expected ratios under a dose and under a flat
+      cost, and use a read that can tell them apart at 3 seeds. For example, SPl22 against SP directly (flat 1, dose ~2.3),
+      or a fit of ln median against ln(sigma/0.144) over the 12 seed-level runs with its seed-resampled interval (flat and
+      log-linear predict SPl22 0.84 in ln apart, about 2.6 standard errors at SP''s ln sd 0.55). Otherwise reword (b) to ''not
+      resolved''. (4) Time per unit from another setup: the 0.4 h target and the 50-min limit come from runs of steps 6 and
+      11 (846-1464 s). Step 11''s batch-385 runs ran on Jean Zay A100; CC may give a V100. Fix: read the rate from a batch-385
+      run on CC''s GPU or size from the first jobs. Passing checks: the one-key config diffs (sweep_name, data.target_stats_from)
+      and the dry run (6 runs trial_104{10..12,20..22}, batch 385, lr 1.828e-3, seeds 42-44); HETEROSC mu_mse; CC disk 62
+      GB free against 1.5 GB; measure moves (SP/S 7.64 confirmed). Searched: target_stats_from, standardi[sz]ation, prepd_std,
+      parent_shared, own/shared standardization in docs/results.tex; ft_edge evidence and dead ends; site decisions D737 D746
+      D762.'
   handoff:
     state: 'All runs of steps 9, 10 and 11 have ended (events E27804, E27890, E27801 in `site events --all`); none is read
       yet (not checked beyond the event lists). Step 9 (t t~ one loop, SP+tok/mom/mass/osh/all x seeds 42-44): 15 runs clean
