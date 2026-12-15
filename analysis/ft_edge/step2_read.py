@@ -258,7 +258,7 @@ if SET in ("s10", "s11"):   # the seed-42 rerun repeats its step-7 search trial 
     NAME |= {"Fown": ("fine-tuned, first run of seed 42", "vermillion", "x"),
              "Sown": ("from scratch, first run of seed 42", "blue", "+")}
 # step 9's own figures: SP and one input part of the fine-tune path each, then all four, then N@S (what is left)
-NAME9 = dict(NAME) | {"SP+tok": ("from scratch, parent's standardization\n+ only the parent's tokenizer", "blue", "s"),
+NAME9 = dict(NAME) | {"SP+tok": ("from scratch, parent's standardization\n+ only the parent's tokenizer", "purple", "h"),
                       "SP+mom": ("from scratch, parent's standardization\n+ only the parent's momentum scale", "green", "D"),
                       "SP+mass": ("from scratch, parent's standardization\n+ only the parent's mass statistics", "sky", "^"),
                       "SP+osh": ("from scratch, parent's standardization\n+ only the parent's off-shellness statistics", "grey", "v"),
