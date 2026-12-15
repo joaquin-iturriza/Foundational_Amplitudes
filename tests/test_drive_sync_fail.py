@@ -1,32 +1,45 @@
-"""drive.py stops with an error when its start-up sync fails, before any submission."""
+"""drive.py start-up sync: a failed site is left out; with none synced the driver waits for one, submitting nothing."""
 import sys, os, types, pytest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from sweep import drive
 
 
-def test_failed_sync_exits_before_submit(monkeypatch):
-    calls = []
+def test_no_site_synced_waits_and_rejoins(monkeypatch):
+    """replays detach s4bft_drive14_nojz3 (2026-12-15): every site's start-up sync failed (CC locked, lxplus refusing)
+    and the 14 drivers exited; now the driver keeps running, places nothing while no site is synced (an empty site
+    list would mean "any site"), and the left-out site rejoins at the next retry"""
+    state = {"ok": False, "now": 0.0}
+    calls, seen = [], []
 
     def fake_site(*a, **k):
         calls.append(a[0])
         if a[0] == "sync":
-            raise RuntimeError("site sync failed (1): untracked files")
-        return ""
+            if not state["ok"]:
+                raise RuntimeError("site sync failed (2): cd: Not a directory")
+            return ""
+        raise AssertionError("nothing but sync before a site is synced: %r" % (a,))
 
-    sw = types.SimpleNamespace(name="t", n_trials=1, n_startup=1, sampler=types.SimpleNamespace(surrogate="s", objective_scale=1),
-                               waves=None)
+    def collect(a_):
+        seen.append(list(a_.sites))
+        if len(seen) == 2:
+            raise SystemExit("done")
+        state["ok"], state["now"] = True, drive.NOSITE_RETRY_S + 1.0   # the site is back, the retry is due
+    sw = _sw(collect)
+    sw.may_issue = lambda p: (_ for _ in ()).throw(AssertionError("asked to issue with no site"))
     monkeypatch.setattr(drive, "site", fake_site)
     monkeypatch.setattr(drive, "Sweep", lambda c, a: sw)
+    monkeypatch.setattr(drive.subprocess, "run", lambda *a, **k: types.SimpleNamespace(stdout=""))
+    monkeypatch.setattr(drive.time, "time", lambda: state["now"])
+    monkeypatch.setattr(drive.time, "sleep", lambda s: None)
     monkeypatch.setattr(sys, "argv", ["drive.py", "--config", "x.yaml", "--item", "i", "--sites", "ccin2p3", "--disk-gb", "0.1"])
     with pytest.raises(SystemExit) as e:
         drive.main()
-    assert "sync of ccin2p3 failed" in str(e.value)
-    assert calls == ["sync"]
+    assert str(e.value) == "done" and seen == [[], ["ccin2p3"]]
 
 
 def _setup(monkeypatch, calls, porcelain):
     sw = types.SimpleNamespace(name="t", n_trials=1, n_startup=1, sampler=types.SimpleNamespace(surrogate="s", objective_scale=1),
-                               waves=None)
+                               waves=None, collect=lambda a: (_ for _ in ()).throw(SystemExit("past sync")))
 
     def fake_site(*a, **k):
         calls.append(a)

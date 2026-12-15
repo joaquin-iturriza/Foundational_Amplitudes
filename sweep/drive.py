@@ -840,6 +840,9 @@ def plan(k, sweeps, a):
     return order, [r for r in d.get("rows", []) if not r.get("shadow")]   # a site's other GPU variant (Jean Zay v100/a100) is shown by pick, never a second site
 
 
+NOSITE_RETRY_S = 600   # with no site synced, the left-out sites are tried again this often
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", action="append", required=True)
@@ -912,13 +915,16 @@ def main():
                 failed.append("start-up sync of %s failed: %s" % (s, str(e)[-300:]))
                 log(failed[-1] + "; site left out")
         if not synced:
-            sys.exit("drive.py: %s; nothing submitted" % "; ".join(failed))
+            # every site out at once (CC locked, Jean Zay at its quota, lxplus refusing: 2026-12-15) is no reason to
+            # stop: the driver keeps collecting and submits nothing until a site re-syncs, tried every NOSITE_RETRY_S
+            log("drive.py: %s; no site synced: nothing submitted until one re-syncs (every %d s)" % ("; ".join(failed), NOSITE_RETRY_S))
+            retry_at = time.time() + NOSITE_RETRY_S
         left = [s for s in want if s not in synced]
         a.sites = synced
     while True:
         if left and time.time() > retry_at:
             # a site left out at start-up by a transient failure (lxplus 2026-11-24) is synced again every 30 min
-            retry_at = time.time() + 1800
+            retry_at = time.time() + (1800 if a.sites else NOSITE_RETRY_S)
             for s in list(left):
                 try:
                     sync_site(s)
@@ -934,7 +940,8 @@ def main():
             sys.exit("drive.py: the last %d trials all failed with the same error, nothing more submitted: %s\n"
                      "fix it, then rerun the same command with --retry-failed '.' (penalties taken back out)"
                      % (a.stop_after, c))
-        want = {sw: sw.may_issue(parallel) for sw in sweeps if not sw.done()}
+        # no synced site: an empty a.sites would mean "any site" to site pick, so nothing is placed
+        want = {sw: sw.may_issue(parallel) for sw in sweeps if not sw.done()} if a.sites else {}
         k = sum(want.values())
         rows = None
         if k:
@@ -956,7 +963,7 @@ def main():
                         log("%s: %s not ready (pools); trial deferred" % (sw.name, s))
                 except Exception as e:
                     log("%s: submit to %s failed: %s" % (sw.name, s, str(e)[-300:]))
-        if any(t.get("sched_state") in QUEUED for sw in sweeps for t in sw.in_flight()) \
+        if a.sites and any(t.get("sched_state") in QUEUED for sw in sweeps for t in sw.in_flight()) \
                 and time.time() - repick.last >= REPICK_S:
             repick.last = time.time()
             try:
