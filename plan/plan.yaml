@@ -110311,6 +110311,17 @@ entries:
       pools (u d~ -> W+ nu_e nu_e~, 0.00765 vs 0.00657; zero-shot 0.0092 vs 0.0363): both within the band 2.38, so on processes
       both trained the catalogue gap does not survive fine-tuning on either pool set. The NLL blow-up flags in those 12 reruns
       are the sigma rise of step 8 (checkpoint on mu-MSE). Main 3-seed read FA-jeanzay-3e0743e1 still PENDING.'
+  - at: '2026-12-15T09:44:23+00:00'
+    text: '2026-12-15 step 4 read (loopflag.py @001575836; reads FA-jeanzay-81ee1c76 g asis, 3599816f g flagoff, f32c484e
+      R asis, 471c97ae R flagoff; data/loopflag.json; figs/loopflag_levels): on the five trained loop-induced g g processes
+      both runs predict the level (|med Delta| <= 0.23 as read) and use the loop flag: L_QCD = 0 moves the prediction by -2.0
+      to -8.0 (F_g) and +5.7 to +12.3 (F_R). Held-out g g -> Z H: F_R follows the rule (flag shift +6.0 our pool, +6.4 13
+      TeV pool) with med Delta 1.92 / 0.35; F_g does not (shift +5.2 / +1.9, the opposite sign) and sits at med Delta -6.77
+      / -6.36, so under F_g the new loop-induced process is placed by its content, not the flag (step 4 outcome ''flag not
+      applied as a rule'': the loss is the target''s level). After fine-tuning (3162 events) the gg -> ZH gap is gone (m_R/m_g
+      0.94, best trial). The 13 TeV re-read under the fixed order vector (6a06a45d1) gives m_g 6.36, m_R 0.35 against results.tex
+      claims probe.hd_gg_zh_loop.m_g=12.1, m_R=4.19 (l.292-294) and low_g=12.06 (l.484): the conclusion on that pool changes,
+      so the text stands until Joaquin answers (CLAUDE.md, re-measured conclusion).'
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
