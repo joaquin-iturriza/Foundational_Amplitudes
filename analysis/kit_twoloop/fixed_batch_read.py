@@ -455,7 +455,7 @@ def curve_figs():
                   "<(y-mu)^2>_val + BCE_sign" if mse else "")
                + "; y is the standardized target, mu and sigma the network's predicted mean and width, BCE_sign the "
                "sign classifier's cross-entropy. Each panel's y range covers every curve from step 200 up to "
-               "its minimum (min L_val), with room above; every validation point above the top of the range (a spike, or a "
+               "its minimum (min L_val), with room above, and extends below the curves to make room for the panel's label; every validation point above the top of the range (a spike, or a "
                "rise after the minimum) is drawn as an up-pointing triangle on the top edge at its step, in its batch's colour (legend: "
                "\"beyond range\"), at most one per 500 steps per batch (the window's highest point). Each panel's last two lines "
                "give the two batches' test median of |ln(|V_pred|/|V_true|)|, the median over the three seeds of each "
@@ -471,7 +471,7 @@ def curve_figs():
         spec = {"kind": "panels", "out": base, "records": recs, "arms": arms, "panels": panels, "ncols": 2,
                 "sharey": False, "legend_spare": spare, "xlabel": "training step", "ylabel": NLL1, "yscale": "linear",
                 "legend": loc, "panel_loc": "lower left", "legend_panel": lp,
-                **({} if spare else {"fixed_y": True, "ncol": 2, "legend_pt": "min"})}   # in a panel: its y range kept (growing it squashed the curves), a two-row legend clear of them
+                **({} if spare else {"fixed_y": True, "legend_pt": "min"})}   # in a panel: its y range kept (growing it squashed the curves), the legend at its minimum size (two columns ran into a spike)
         os.makedirs(FIG, exist_ok=True)
         s._draw(spec, base, cap)
         print("FIG", base + ".png")
