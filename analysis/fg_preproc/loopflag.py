@@ -5,6 +5,7 @@ F_g / F_R pair place a loop-induced process by its loop flag (the order feature 
                                                      ZS_ORDER_FEATURES (every probe's order features with L_QCD 0)
     python analysis/fg_preproc/loopflag.py fetch     a login read on Jean Zay of the four reads' npz -> data/loopflag.json
     python analysis/fg_preproc/loopflag.py analyse   per probe, arm and variant: med Delta, m; the flag's shift; figures
+    python analysis/fg_preproc/loopflag.py claims    the held-out g g -> Z H numbers of docs/results.tex, one JSON line
     python analysis/fg_preproc/loopflag.py selftest
 
 Probes: held-out g g -> Z H at one loop on its two pools (v4_gg_zh_loop, catalog_v4's; hd_gg_zh_loop, MadEvent at 13 TeV,
@@ -140,6 +141,15 @@ def analyse():
     return st
 
 
+def claims():
+    """docs/results.tex's numbers of the held-out g g -> Z H read, as read (order features [1, 0, 2, 2] since
+    6a06a45d1): per probe m = med|T_pred - T_true| per target (m_g, m_R) and how low the F_g run places its level
+    (low_g = -med(T_pred - T_true)); one JSON line"""
+    st = stats(json.load(open(os.path.join(DATA, "loopflag.json")))["reads"])
+    print(json.dumps({"probe": {n: {"m_g": round(st[(n, "g")]["m_asis"], 3), "m_R": round(st[(n, "R")]["m_asis"], 3),
+                                    "low_g": round(-st[(n, "g")]["bias_asis"], 3)} for n in HELD}}))
+
+
 def selftest():
     assert flag_off([1, 0, 2, 2]) == [0, 0, 2, 2]
     D = {f"{a}/{v}": {"p": {"t": [0.0, 1.0, 2.0], "q": [x + (3.0 if v == "flagoff" else 1.0) for x in (0.0, 1.0, 2.0)],
@@ -155,4 +165,4 @@ def selftest():
 
 
 if __name__ == "__main__":
-    {"recipes": recipes, "fetch": fetch, "analyse": analyse, "selftest": selftest}[sys.argv[1]]()
+    {"recipes": recipes, "fetch": fetch, "analyse": analyse, "claims": claims, "selftest": selftest}[sys.argv[1]]()
