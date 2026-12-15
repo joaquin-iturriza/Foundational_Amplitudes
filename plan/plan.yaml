@@ -85014,10 +85014,12 @@ entries:
       parent_shared, layer decay, N@S in results.tex, the plan entry, D844/D921/D922/D831/D818: no earlier fine-tune path
       decomposition on u u~ -> d d~ g.'
   step_waits:
-    '34': FA-jeanzay-cb9ecd7a FA-jeanzay-f6078237 FA-jeanzay-dc7809fa FA-jeanzay-866ec571 FA-jeanzay-24465b43 FA-jeanzay-f26a7efa
+    '34': 'FA-jeanzay-cb9ecd7a FA-jeanzay-f6078237 FA-jeanzay-dc7809fa FA-jeanzay-866ec571 FA-jeanzay-24465b43 FA-jeanzay-f26a7efa
       FA-jeanzay-36f58785 FA-jeanzay-98100c9a FA-jeanzay-702578d1 FA-jeanzay-d316031e FA-jeanzay-c1d5bd52 FA-jeanzay-1f0dec51
       FA-jeanzay-73b0f4c6 FA-jeanzay-93c4ac95 FA-jeanzay-4585cb71 FA-jeanzay-93d4b8a8 FA-jeanzay-5b3c1490 FA-jeanzay-0e0e46d6
-      FA-jeanzay-abb78947 FA-jeanzay-2d4f9fb3 FA-jeanzay-533c89d5 step35_resubmit_traj
+      FA-jeanzay-abb78947 FA-jeanzay-2d4f9fb3 FA-jeanzay-533c89d5 FA-jeanzay-20e0bf0c FA-jeanzay-4a19b7a3 FA-jeanzay-4d7c25de
+      FA-jeanzay-4ebd2e09 FA-jeanzay-51c3ec33 FA-jeanzay-6740ad01 FA-jeanzay-9e085af1 FA-jeanzay-ab8025ef FA-jeanzay-b5edb6eb
+      FA-jeanzay-bb7200eb FA-jeanzay-c8e8fde5 FA-jeanzay-e035cf88 FA-jeanzay-e276d0fe FA-jeanzay-eda3993f FA-jeanzay-fbc0e491 '
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -87201,7 +87203,7 @@ entries:
     '37': '2026-12-05T16:25:39+00:00'
     '1': '2026-12-05T18:12:40+00:00'
     '30': '2026-12-08T05:29:01+00:00'
-    '34': '2026-12-14T21:57:53+00:00'
+    '34': '2026-12-15T01:16:49+00:00'
     '35': '2026-12-08T00:42:13+00:00'
     '31': '2026-12-10T11:52:46+00:00'
   brief_quotes:
