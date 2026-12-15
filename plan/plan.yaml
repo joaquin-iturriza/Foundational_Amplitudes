@@ -102439,6 +102439,11 @@ entries:
       trials'' train pools (AUDIT_REFUSED: an older audit format, bytes unchanged; 276 log lines), so 8 CC audit shards of
       the 38 s4bft recipes'' train pools went out: FA-ccin2p3-760c3ac7 684777f5 5f14abac da92ed7f 3f9ba682 3d6a8b95 739bb1c6
       b6a482d3. lxplus is still blocked by its checkout''s local edits. Put --allow-jeanzay back once the quota clears.'
+  - at: '2026-12-15T10:42:46+00:00'
+    text: '2026-12-15 11:45: 7 step-10 trials held 8.9 h on Jean Zay (user env retrieval failed) cancelled: FA-jeanzay-061577c1
+      12e4af23 1fa08ed8 474dba9b 81aae67c b0f70299 f6f74c24. --retry-lost takes lost trials back only at driver start (sweep/drive.py:231),
+      so they requeue at the next restart of detach s4bft_drive14_nojz. That restart puts --allow-jeanzay back (JZ WORK files
+      at 84% at 11:40), once the main session reports the JZ sync landed.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
