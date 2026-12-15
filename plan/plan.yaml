@@ -18793,6 +18793,13 @@ entries:
       plots (now .png/.pdf only; trials packed on CC between its sync and f3cfd8951 keep the json inside plots.tar); prune
       rule 4 now takes plots tars; drive_mark.py marks only driver-done searches; a dropped mark removes DRIVE_DONE on the
       sites. CC synced to f3cfd8951; lxplus (803d7bed8) predates cac825a8c; Jean Zay at c8b4dcfd7.'
+  - at: '2026-12-15T16:14:25+00:00'
+    text: '2026-12-15 step 35 done (c87495356, par:refusal-cost, verify_claims 0 problems): week 2026-11-26..12-03 after 133a1b102:
+      1072 refusals followed by 585.7M tokens = 9.7% of all (lower 216.2M, 3.6%), against 13.7% (5.0%) over 2026-11-09..23;
+      main session 29.2% (9.0%) of its tokens vs 32.1% (12.0%); owners 5.7% (2.5%) vs 6.5% (2.3%); context guard 19.3M (was
+      113.9M), commit block 17.1M (was 51.6M); costliest now owners'' leave check 83.7M, resume-owner 81.5M, submit placement
+      58.9M (183). Per day not written: refusal tokens per day rose (lower-upper 30.9-83.7M vs 17.8-48.4M) with total tokens
+      per day (860M vs 354M), so the shares carry the comparison.'
   handoff:
     state: 'Task 1, the dan_on_v4 PP4 read: FA-ccin2p3-098f576b exited 1 with AssertionError (0, probes differ) at analysis/catalog_case/dan_on_v4.py:168,
       because Daniel''s reads SCRATCH/zz_v4_short_dan_c_best are gone on CC (`site run ccin2p3 FA -- ls`). Rerunning it needs
