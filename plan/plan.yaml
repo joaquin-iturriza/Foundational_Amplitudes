@@ -15823,6 +15823,9 @@ entries:
       to STORE runs_archive (one CPU job on the archive partition, item jz_archive_store: cp each tar, cmp against the SCRATCH
       copy, only then remove the SCRATCH copy) by 2026-12-29, before SCRATCH''s 30-day purge; staged by the dev-QOS archive
       jobs of 2026-12-15'
+    45: 'Jean Zay WORK wave 2: read the 8 family-sharded plot-packing jobs (tools/pack_plots_tree.py @f5242d6a0), lfs quota
+      after, rerun any shard with PACK_FAIL or SKIP_RECENT units once they are older than 1 h; tell extrap_explain''s owner
+      (a934e274493a8ea4a) the free count for --allow-jeanzay'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16649,6 +16652,11 @@ entries:
       if:
       - 'every tar on STORE equal to its SCRATCH copy: SCRATCH copies removed, step done'
       - 'a copy differs or the job does not start: keep the SCRATCH copy, rerun on archive or prepost, report before 2026-12-29'
+    45:
+      feeds: 'D847: Jean Zay WORK below its 500k file limit'
+      if:
+      - 'free files enough for the s4bft retry trials: tell the owner to put --allow-jeanzay back'
+      - 'not enough: report the remaining holders to Joaquin'
   step_waits:
     '40': 2026-12-21 weekly rerun of the failure-history extraction
     '38': FA-ccin2p3-30bbf325
