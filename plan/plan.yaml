@@ -110240,6 +110240,16 @@ entries:
       g g -> Z H. m is read at the best checkpoint, so the numbers stand, but the design''s outcome rule makes those cells
       ''unresolved''. Not checked: whether the mu error (MSE) rises too or only the sigma NLL. A horizon change is Joaquin''s
       call (scope rule).'
+  - at: '2026-12-15T02:38:56+00:00'
+    text: '2026-12-15 04:30: validation curves of the 14 best fgft_full_ trials (sweep result JSONs read on CC, FA-ccin2p3-67fd5897;
+      data/ft_curves_best.json; figs/fgft_{target,catalogue_our_pools}_best_val): the validation mu-MSE <(y-mu)^2> falls and
+      flattens in all 14 and never rises; only the Gaussian NLL rises (sigma overconfident on validation after steps 1000-5500,
+      to 1e2-1e4). The checkpoint is selected on mu-MSE (training.heterosc_select mu_mse, design ''fixed''), at best_step
+      1020-8500 (result JSON best_step), so the 10 flags of the blow-up rule (ft_read.blew_up on the log''s NLL) mark a sigma
+      rise, not a rise of the quantity read. The NLL also rises in gg -> ZH? no: it falls there (clean). NEXT: ft_read.blew_up
+      applied to the selection curve (mu-MSE) with the NLL rise listed beside it; waits on the repo-reviewer pass (commit
+      gate, afe50325b6f64d440). Figure fixes (a)-(c) done in tools/plot.py box (one value: marker only, legend keyed by marker),
+      uncommitted until that pass.'
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
