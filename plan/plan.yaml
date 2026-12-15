@@ -108620,6 +108620,16 @@ entries:
       x_g at d4 (0.10-0.46) and 11/12 at d8 (0.70-1.18, the softest bin 1.18), of y at d4 (0.09-0.72) and d8 (0.68-0.92).
       The pretrained V/B arm''s error at d4 is largest in the soft/collinear bins (lowest y and x_g bins, ratio 0.09-0.10
       there). Captions in scratchpad caps9.txt, 22 of 22 check_caption OK. Parity FA-ccin2p3-4b8562a7 still queued on CC.'
+  - at: '2026-12-15T15:02:19+00:00'
+    text: '2026-12-15 ~16:10 CET (owner a93136a81679ff3ba). Parity FA-ccin2p3-4b8562a7 (@2807e8b80, merged fb1f01115): V/B
+      - U and V/(BK) memmap vs in-memory identical for seeds 42, 43 and the seeded draw (exact_val_test 0 of 2800 differ;
+      all_amp_factor 4 of 9800 at 1.9e-15, the diag listing, not the comparison''s verdict ''identical''), then refused in
+      the stubbed-train-pools section: data.require_audit saw the 5 moved train pools ''absent'' (a test-scenario conflict,
+      not the V/B path). K_L failed the seeded-draw check ''val/test differ across seeds'': its line is fitted on each seed''s
+      train rows, so this holds by design; K_L is ruled out (D860). Fix e792b330e: stubbed builds run with ++data.require_audit=false,
+      m10_parity.sh runs vbsu and vbk only. Rerun FA-ccin2p3-7dc3b8e8 (step 15). Step 10: cat_read.py one-run read on trial_1333
+      FA-ccin2p3-da8e07a1. Not fixed: a production memmap run on stubbed train pools with require_audit on would also be refused
+      (not checked whether any site runs that way).'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
