@@ -101442,6 +101442,10 @@ entries:
       as s4bft_drive10b), target 4 h for 342 first-wave jobs. Under the design''s ''no retrain'' branch they run from the
       present parents; the t t~ H species comparisons are read with them. Added cost at the design''s upper bound 0.53 s/step:
       832.6 GPU-h (714 sweeps 5216.6 vs 600 4384.0).'
+    deferred:
+      why: internal correction of how a decision was applied; its effect (the 114 species cells restored and running) was
+        told to Joaquin in the 2026-12-15 restart status, and the result reaches him with the study
+      at: '2026-12-15T00:45:07+00:00'
   - at: '2026-12-14T23:52:36+00:00'
     text: '2026-12-15: repo-reviewer blocking point: storyline4b.py drew e+e- -> H H nu_e nu_e~ dsigma at 3000 GeV only (EE_SQRTS,
       from the ee4_epem_hhvevex pool that mixes 365/500/1000/3000 GeV); searched site decisions (energy, sqrt, 3000, TeV),
