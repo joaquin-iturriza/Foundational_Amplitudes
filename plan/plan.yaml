@@ -16689,9 +16689,9 @@ entries:
     '46': 2026-12-16 a fresh repo-reviewer, launched after the stale lock (03:25 local 12-15), passes the backlog
   owner:
     agent: a8a6005eda7f42399
-    state: working
+    state: stopped
     since: '2026-12-15T01:14:05.943000+00:00'
-    state_at: '2026-12-15T02:08:18.256000+00:00'
+    state_at: '2026-12-15T02:14:36.571000+00:00'
     context: 246821
     context_at: '2026-12-15T02:11:39+00:00'
   designs:
@@ -78319,9 +78319,9 @@ entries:
       (Joaquin 2026-12-14: ''What exactly are you trying to say or ask me?'')'
   owner:
     agent: a78f70cd772e3b0f8
-    state: working
+    state: stopped
     since: '2026-12-15T01:12:03+00:00'
-    state_at: '2026-12-15T02:11:31.214000+00:00'
+    state_at: '2026-12-15T02:25:56.939000+00:00'
     context: 141410
     context_at: '2026-12-15T02:26:58+00:00'
   designs:
@@ -94282,7 +94282,7 @@ entries:
     agent: a8a8c88c2e6b21a1c
     state: working
     since: '2026-12-15T00:49:37+00:00'
-    state_at: '2026-12-15T02:08:14.576000+00:00'
+    state_at: '2026-12-15T02:27:27.622000+00:00'
     context: 262299
     context_at: '2026-12-15T02:12:03+00:00'
   designs:
