@@ -108014,8 +108014,6 @@ entries:
   - D944
   - D947
   next:
-    2: Look into the processes where F_g fails or gives no significant gain against F_R in the catalog_v4 pair, and explain
-      why (Joaquin 2026-12-14)
     4: 'Loop-flag reads (design passed 2026-12-14T17:28): the F_g and F_R runs read the seven loop-induced probes as is and
       with L_QCD=0 in the order features; with hd_gg_zh_loop re-read under its fixed order vector (6a06a45d1), correct sec:fg-pair
       and ''Where T_g loses'' numbers that predate it'
@@ -108330,12 +108328,6 @@ entries:
     checked_by: ab4c0150d12686706
     checked_at: '2026-12-08T16:37:56+00:00'
   step_why:
-    2:
-      feeds: 'Joaquin 2026-12-14: ''Can you look into the processes where F_g fails or get no significant gain and explain
-        why?'''
-      if:
-      - 'cause found: write-up with figures to Joaquin'
-      - 'no single cause: per-group causes with figures'
     4:
       feeds: 'Joaquin 2026-12-14: ''why loop induced works so poorly'''
       if:
@@ -108360,8 +108352,6 @@ entries:
       - 'pools pass audit: launch the 4 searches'
       - 'generation or audit fails: read the log, fix and rerun the generation'
   step_waits:
-    '2': 2026-12-15 unless the main session briefs a fresh owner first (hand-off written 2026-12-14, previous owner closed
-      near the context limit)
     '4': FA-jeanzay-81ee1c76 FA-jeanzay-3599816f FA-jeanzay-f32c484e FA-jeanzay-471c97ae
     '6': detach fgft_full_main14
     '7': FA-ccin2p3-7a78d915
