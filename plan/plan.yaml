@@ -107753,6 +107753,14 @@ entries:
       aca4ac06335a3d133). FIX (4): D725 meets no pool (no top quark among catalog_v4''s 108 one-loop entries). Design rev
       2 drafted in scratchpad d10/*.txt, recorded after the readout is shown on trial_1333''s sigma_stage/preds_test.npz on
       CC.'
+  - at: '2026-12-15T01:07:11+00:00'
+    text: '2026-12-15 ~02:10 CET (owner a93136a81679ff3ba, fresh after the main-session crash). Step 10 data ready: FA-ccin2p3-43d95156
+      (m10_born_fill.sh @1e9865233) wrote the 13 missing Born sidecars from the checks (BORN_SIDECAR_DONE) and re-ran the
+      readiness: CAT_READY U 65, U0 27, loop 16, needs_cc 0, no_born 0, no_pool 0 (CC analysis/loop_r/data/cat_loop_ready_cc.json).
+      Parity FA-ccin2p3-800fed8e (pre-fix code): 3 PARITY_FAIL, exact_val_test 128 of 2800 at max rel 1.75e-16, all_amp_factor
+      166 of 502800 at 3.6e-15; fix fb1f01115 on loopr_mmap_vb2 unmerged. Steps 10 and 15 wait on the repo-reviewer lock (a971e02727bc0df20,
+      finished, expires ~03:25 CET). Step 9: all 15 fine-tunes and 9 evals COMPLETED; collect resubmitted as registered CPU
+      run FA-jeanzay-9677ce57 (site_python SITE_PYTHON_ITEM, 700988367).'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
