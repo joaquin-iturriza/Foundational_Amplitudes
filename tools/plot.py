@@ -288,12 +288,12 @@ def _truepred_body(ps, spec, recs, fig, ax):
             lo, hi = ax.get_xlim()
             subs = (1, 2, 5) if hi / max(lo, 1e-300) < 100 else (1,)   # past two decades 2 and 5 crowd ("5001000")
             # m x 10^e listed by hand: under a decade LogLocator falls back to linear steps that crowd at the top of a
-            # log axis (cold read 2026-12-15: "800900"), so its own tick count never showed the gap; then 1-2-3-5-7, else
-            # at most four round values
+            # log axis (cold read 2026-12-15: "800900"), so its own tick count never showed the gap; then 1-2-3-5-7, then
+            # every m x 10^e (300, 400 over 250-415), else at most four round values
             def at(ms):
                 return [m * 10.0 ** e for e in range(int(np.floor(np.log10(lo))), int(np.ceil(np.log10(hi))) + 1)
                         for m in ms if lo <= m * 10.0 ** e <= hi]
-            t3 = next((t for t in (at(subs), at((1, 2, 3, 5, 7))) if len(t) >= 2), None)
+            t3 = next((t for t in (at(subs), at((1, 2, 3, 5, 7)), at(range(1, 10))) if len(t) >= 2), None)
             loc = mt.FixedLocator(t3 if t3 else mt.MaxNLocator(nbins=3).tick_values(lo, hi))
             for a in (ax, r):
                 a.xaxis.set_major_locator(loc)
