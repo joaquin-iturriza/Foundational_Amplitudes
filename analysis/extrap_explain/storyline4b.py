@@ -284,7 +284,10 @@ def draw(o, name):
                "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.45})
     tp = {"kind": "truepred", "arms": st, "ylabel": NEV, "ratio_label": r"$N_{\rm pred}/N_{\rm true}$",
           "log_ratio": True, "pow_ticks": True, "fit_top": True, "fit_pad": 0.03,
-          "legend": "upper right", "legend_locs": ["upper right", "upper left", "lower left", "lower right"], "ratio_h": 0.5}   # the standard plot box and legend font (Joaquin 2026-12-14: a 2.8x tall box with
+          "legend": "upper right", "legend_locs": ["upper right", "upper left", "lower left", "lower right"], "ratio_h": 0.5,
+          "h_mult": 1.6}   # the upper box 1.6x tall at the standard legend font (cold read 2026-12-15: on the standard box the
+    # legend took ~60% of it and opened flat spectra 7-14 decades past the data; tests/test_plot_style_hist.py
+    # test_flat_spectrum_legend_room); otherwise the standard plot box and legend font (Joaquin 2026-12-14: a 2.8x tall box with
     # a 7.5 pt legend was unreadable); with at most three arms and the truth the legend fits   # falling spectra: the legend over the tail needs the least headroom; a taller box and
     # a small pad shrink the legend's share of the y range (fifth cold read 2026-12-14: up to 3 empty decades above the
     # data; two legend columns do not fit the box at the smallest legend font)

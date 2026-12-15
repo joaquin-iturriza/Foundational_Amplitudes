@@ -300,3 +300,48 @@ def test_top_tick_superscript_not_cut_at_top_edge(tmp_path):
     base = str(tmp_path / "toptick")
     ps.save(fig, base)
     assert "top" not in ps.edge_ink(base + ".png")
+
+
+def _flat_truepred(tmp_path, lo, hi, **kw):
+    """a flat spectrum on a log x axis, the storyline4b e+e- -> nu nu~ H H layout (process title on two lines, four
+    legend entries, legend placed by legend_locs)"""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+    from tools.plot import draw
+    rng = np.random.default_rng(0)
+    e = np.geomspace(lo, hi, 41)
+    t = rng.integers(2, 30, 40).astype(float)
+    arms = {a: {"label": a, "color": c} for a, c in (("all", ps.C.blue), ("none", ps.C.green), ("pid", ps.C.orange))}
+    recs = [{"arm": a, "edges": list(e), "truth": list(t), "pred": list(t * f * rng.uniform(0.3, 3, 40))}
+            for a, f in (("all", 0.5), ("none", 20), ("pid", 0.8))]
+    spec = {"kind": "truepred", "arms": arms, "records": recs, "ylabel": "$N$", "xscale": "log", "xlabel": "$m$ [GeV]",
+            "log_ratio": True, "pow_ticks": True, "fit_top": True, "fit_pad": 0.03, "legend": "upper right",
+            "legend_locs": ["upper right", "upper left", "lower left", "lower right"], "ratio_h": 0.5,
+            "legend_title": "$e^-e^+$\n$\\sqrt{s}=1000$ GeV", "out": str(tmp_path / "flat"), **kw}
+    import matplotlib.pyplot as plt
+    figs = []
+    orig = ps.save
+    ps.save = lambda fig, base, *a, **k: (figs.append(fig), orig(fig, base, *a, **k))[1]
+    try:
+        draw(spec)
+    finally:
+        ps.save = orig
+    return figs[0], recs
+
+
+def test_subdecade_log_x_ticks(tmp_path):
+    """replays the cold read of 2026-12-15 ("800900" under m_HH at 1000 GeV): on a log x axis under a decade
+    LogLocator falls back to linear steps 300, 400, ..., 900, whose last two labels run together; now 1-2-3-5-7"""
+    fig, _ = _flat_truepred(tmp_path, 250, 900)
+    ticks = [t for t in fig.axes[0].xaxis.get_major_locator()() if 250 <= t <= 900]
+    assert np.allclose(ticks, [300, 500, 700]), ticks
+
+
+def test_flat_spectrum_legend_room(tmp_path):
+    """replays the same cold read: on the standard box the legend (title on two lines, four entries) took about 60% of
+    the upper panel, so a flat spectrum spanning ~2 decades opened the y axis 7-11 decades past the data (above or,
+    legend below, beneath); the box h_mult times taller keeps the empty decades under 3"""
+    fig, recs = _flat_truepred(tmp_path, 250, 900, h_mult=1.6)
+    ax = fig.axes[0]
+    v = np.concatenate([np.asarray(r[k], float) for r in recs for k in ("truth", "pred")])
+    lo, hi = ax.get_ylim()
+    assert np.log10(hi / lo) - np.log10(v.max() / v[v > 0].min()) < 3.0, (lo, hi, v.min(), v.max())
