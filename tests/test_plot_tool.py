@@ -399,3 +399,31 @@ def test_rows_named_and_clear(tmp_path):
         for m in (ax.get_legend(), ax._ps_label):
             if m is not None:
                 assert not ps._collides(ax, m, R)
+
+
+def test_box_one_value_is_marker_only(tmp_path):
+    """fgft_target_best_m (fg_preproc 2026-12-15): one value per group drew a zero-width box (a bare vertical line
+    splitting the filled marker) and a rectangle legend key; a group of one value is now its arm's marker alone, and
+    an arm with no box keys the legend with that marker."""
+    import tools.plot as tp
+    import plot_style as ps
+    seen = {}
+    orig = ps.save
+    def grab(fig, base, *a, **k):
+        seen[os.path.basename(base)] = fig
+        return orig(fig, base, *a, **k)
+    ps.save = grab
+    try:
+        recs = [{"arm": "a", "group": g, "y": 0.1 * (g + 1)} for g in range(2)] + \
+               [{"arm": "b", "group": g, "y": 0.13 * (g + 1)} for g in range(2)]
+        tp.draw({"kind": "box", "arms": {"a": {"label": "arm a", "marker": "o"},
+                                          "b": {"label": "arm b", "color": "orange", "marker": "s", "open": True}},
+                 "records": recs, "groups": ["p", "q"], "xlabel": "$m$", "xscale": "log", "mark_n": 3,
+                 "legend": "upper right"}, str(tmp_path / "box1"))
+    finally:
+        ps.save = orig
+    ax = seen["box1"].axes[0]
+    assert not any(l.get_marker() in (None, "None", "") and len(l.get_xdata()) for l in ax.get_lines()), "a box line drawn"
+    assert sorted(l.get_marker() for l in ax.get_lines() if len(l.get_xdata())) == ["o", "o", "s", "s"]
+    keys = ax.get_legend().legend_handles
+    assert [h.get_marker() for h in keys] == ["o", "s"], keys

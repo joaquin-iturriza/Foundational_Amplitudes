@@ -33,7 +33,8 @@ kind "diag": y = x scatters, one panel per group, two columns (figure-style: nev
   (_open_equal); y = x dashed grey.
 kind "box": horizontal box plots of each arm per group, groups top to bottom in spec "groups" (their labels the y
   ticks), the arms side by side within a group; records {arm, group (index), y}; box = quartiles, middle line the
-  median, whiskers the smallest and largest value (every value inside them: nothing drawn as an outlier); keys xlabel,
+  median, whiskers the smallest and largest value (every value inside them: nothing drawn as an outlier); a group of one
+  value is its marker alone (arm "marker", default "o"), and an arm with no box keys the legend with that marker; keys xlabel,
   xscale, xlim, xticks (+ xticklabels), height, row_in (inches per group row, the plot box grows for it).
 kind "stack": horizontal stacked bars, one bar per group (groups top to bottom, spec "groups" their y tick labels), the
   arms stacked left to right in legend order; records {arm, group (index), y} (y a segment's length, e.g. a share);
@@ -522,21 +523,26 @@ def box(ps, spec, recs):
         data = [[d["y"] for d in recs if d["arm"] == arm and d["group"] == g] for g in range(len(G))]
         pos = [g - 0.4 + w * (j + 0.5) for g in range(len(G))]   # group g at y = g, inverted below: first on top
         keep = [i for i, v in enumerate(data) if v]
+        boxed = [i for i in keep if len(data[i]) > 1]   # a box of one value is a bare line over its marker: marker only
         fc = "none" if a.get("open") or a.get("hatch") else c   # "hatch": unfilled, hatched (not one of two runs' filled/open)
-        ax.boxplot([data[i] for i in keep], positions=[pos[i] for i in keep], widths=0.8 * w, vert=False,
-                   whis=(0, 100), patch_artist=True, manage_ticks=False,
-                   boxprops={"facecolor": fc, "edgecolor": c, "alpha": 1, **({"hatch": a["hatch"]} if a.get("hatch") else {})},
-                   medianprops={"color": "white" if fc != "none" else c, "lw": 1.5},
-                   whiskerprops={"color": c}, capprops={"color": c}, flierprops={"marker": ""})
+        mk = a.get("marker") or "o"
+        if boxed:
+            ax.boxplot([data[i] for i in boxed], positions=[pos[i] for i in boxed], widths=0.8 * w, vert=False,
+                       whis=(0, 100), patch_artist=True, manage_ticks=False,
+                       boxprops={"facecolor": fc, "edgecolor": c, "alpha": 1, **({"hatch": a["hatch"]} if a.get("hatch") else {})},
+                       medianprops={"color": "white" if fc != "none" else c, "lw": 1.5},
+                       whiskerprops={"color": c}, capprops={"color": c}, flierprops={"marker": ""})
         if a.get("median_marker"):   # the median as a marker too: a median on the box edge (q25 = median) shows no line
             ax.plot([np.median(data[i]) for i in keep], [pos[i] for i in keep], ls="None", marker=a["median_marker"],
                     ms=5, color=c, mfc="white", zorder=5)
         for i in keep:   # "mark_n": a group of at most mark_n values also shows each value, its box too narrow to see
-            if len(data[i]) <= spec.get("mark_n", 0):
-                ax.plot(data[i], [pos[i]] * len(data[i]), ls="None", marker="o", ms=4, color=c,
-                        mfc="none" if a.get("open") else c)
-        ax.fill([], [], facecolor=fc, edgecolor=c, hatch=a.get("hatch"), label=a.get("label"))[0]._ps_background = True   # legend key of
-        # the arm's boxes, holding no data (the collision test skips it)
+            if len(data[i]) <= max(spec.get("mark_n", 0), 1):
+                ax.plot(data[i], [pos[i]] * len(data[i]), ls="None", marker=mk, ms=5 if len(data[i]) == 1 else 4,
+                        color=c, mfc="none" if a.get("open") else c)
+        if boxed:   # legend key of the arm's boxes, holding no data (the collision test skips it)
+            ax.fill([], [], facecolor=fc, edgecolor=c, hatch=a.get("hatch"), label=a.get("label"))[0]._ps_background = True
+        else:   # no box drawn: the key is the marker drawn
+            ax.plot([], [], ls="None", marker=mk, ms=5, color=c, mfc="none" if a.get("open") else c, label=a.get("label"))
     ax.set_yticks(range(len(G)))
     ax.set_yticklabels(G)
     ax.set_ylim(len(G) - 0.5, -0.5)

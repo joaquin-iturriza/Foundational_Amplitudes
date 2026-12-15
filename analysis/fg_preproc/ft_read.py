@@ -7,7 +7,10 @@ comparisons): the reruns of each fgft_full_ search's pick at seeds 42-44 (ft_rer
     python analysis/fg_preproc/ft_read.py fetch --site S <search> ... the site half as a CPU job there (site run --job;
                                                                       call again to read it: exit 75 = not ended)
     python analysis/fg_preproc/ft_read.py collect <job output file>  -> data/ft_read_<tag>.npz (tag from the searches)
-    python analysis/fg_preproc/ft_read.py analyse                     -> data/ft_read.json, figs/fgft_*
+    python analysis/fg_preproc/ft_read.py analyse [--best]            -> data/ft_read[_best].json, figs/fgft_*
+    python analysis/fg_preproc/ft_read.py curves [--site S]           the best trials' validation curves (NLL and mu-MSE,
+                                                                      their sweep result JSONs; a CC CPU job: call again
+                                                                      to read it) -> data/ft_curves_best.json
     python analysis/fg_preproc/ft_read.py selftest
 
 Per run, r = ln(|M|^2_pred/|M|^2_true) per test event: m = med|r|, b = med r, MSE(ln|M|^2) = mean r^2, m per
@@ -38,6 +41,8 @@ COMP = {"target": {"A": "R", "B": "Fg", "cases": ["v4_epem_hvmvmxz", "v4_uux_add
                                    "floor": "dc_udx_wpvevex"}}
 ARMS = {"Fg": (r"target $\ln(|\mathcal{M}|^2/F_g)$", "blue", "o"), "R": (r"target $\ln(|\mathcal{M}|^2/F_R)$", "vermillion", "s"),
         "v4qn": ("our catalogue", "blue", "o"), "danqn": ("Daniel's catalogue", "vermillion", "s")}
+YNLL = r"$\langle(y-\mu)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}$"   # HETEROSC Gaussian NLL (losses.py:37), standardized y
+YMSE = r"$\langle(y-\mu)^2\rangle_{\rm val}$"
 YM = r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
 
 
@@ -109,6 +114,62 @@ def collect(path):
     f = os.path.join(DATA, f"ft_read_{hashlib.md5(tag.encode()).hexdigest()[:8]}.npz")
     np.savez_compressed(f, _meta=np.array(json.dumps(meta)), **arr)
     print(f"{f}: {sum(1 for m in meta.values() if not m['missing'])} of {len(meta)} runs with predictions")
+
+
+CURVES_SITE = r"""
+import glob, json, os, sys
+out = {}
+for tok in sys.argv[1:]:   # <search>@<hp_idx>: the trial's sweep result JSON (base_experiment: val_curve, val_mse_curve)
+    s, hp = tok.split("@")
+    fs = sorted(glob.glob(f"sweeps/{s}/results/hp{int(hp):04d}_t8500_*.json"), key=os.path.getmtime)
+    d = json.load(open(fs[-1])) if fs else {}
+    out[tok] = {"file": fs[-1] if fs else None, **{k: d.get(k) for k in
+                ("val_steps", "val_curve", "val_mse_curve", "best_step", "val_loss_step0")}}
+print("FGCV " + json.dumps(out))
+"""
+
+
+def curves(site_name):
+    from analysis.common.readers import site_python
+    meta, _ = load()
+    toks = sorted(f"{t.split('|')[0]}@{int(m['run_dir'].rsplit('_', 1)[1])}" for t, m in meta.items() if t.endswith("|best"))
+    os.environ.setdefault("SITE_PYTHON_ITEM", "fg_preproc")
+    d = site_python(CURVES_SITE, toks, "FGCV", site=site_name)
+    json.dump(d, open(os.path.join(DATA, "ft_curves_best.json"), "w"), indent=1)
+    print(f"{sum(1 for v in d.values() if v.get('val_mse_curve'))} of {len(d)} trials with both curves")
+
+
+LEGEND_VAL = {}   # the legend's corner in the first mu-MSE panel, per figure, where its curves leave room
+
+
+def curve_figure(name, c, cases, cv):
+    """per case (columns, the design's order) the validation NLL (top row) and mu-MSE (bottom row) against step of
+    each arm's best search trial; each panel its own y range"""
+    have = [x for x in cases if all(any(k.startswith(search(c[a], x) + "@") and v.get("val_steps") for k, v in cv.items())
+                                    for a in ("A", "B"))]   # both arms' curves read (a trial without result JSON: none)
+    if not have:
+        return
+    arms = {c[a]: {"label": ARMS[c[a]][0], "color": ARMS[c[a]][1], "marker": None, **({"line": "--"} if a == "A" else {})}
+            for a in ("B", "A")}
+    recs = []
+    for j, case in enumerate(have):
+        for a in ("A", "B"):
+            v = next(v for k, v in cv.items() if k.startswith(search(c[a], case) + "@") and v.get("val_steps"))
+            for row, key in ((0, "val_curve"), (1, "val_mse_curve")):
+                recs += [{"panel": row * len(have) + j, "arm": c[a], "x": int(x), "y": float(y)}
+                         for x, y in zip(v["val_steps"], v[key] or []) if np.isfinite(y)]
+    def nll_scale(j):   # symlog where the NLL changes sign or spans a decade of |NLL|, else linear (its ticks labelled)
+        y = np.abs([d["y"] for d in recs if d["panel"] == j])
+        signs = {np.sign(d["y"]) for d in recs if d["panel"] == j}
+        return {"yscale": "symlog", "ylinthresh": 1.0} if len(signs) > 1 or y.max() > 10 * y.min() else {"yscale": "linear"}
+    pan = [{"label": CASES[x], **({"ylabel": YNLL} if j == 0 else {}), **nll_scale(j)} for j, x in enumerate(have)] + \
+          [{"label": CASES[x], **({"ylabel": YMSE} if j == 0 else {}), "yscale": "log"} for j, x in enumerate(have)]
+    spec = {"kind": "panels", "out": os.path.join(FIGS, f"fgft_{name}_val"), "arms": arms, "panels": pan,
+            "ncols": len(have), "sharey": False, "xlabel": "training step", "legend": LEGEND_VAL.get(name, "lower left"),
+            "legend_panel": len(have), "panel_loc": "upper right", "records": recs}
+    p = spec["out"] + ".spec.json"
+    json.dump(spec, open(p, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
 
 
 # ---------------------------------------------------------------- home half
@@ -192,6 +253,9 @@ def analyse(best=False):
             f["verdict"] = "floor: " + ("gap survives" if not (1 / f["band"] <= f["G"] <= f["band"]) else "level")
         res[name] = {"A": c["A"], "B": c["B"], "G0": G0, "cases": rows, "runs": R}
         figure(name + sfx, c, R, cases)
+        cvf = os.path.join(DATA, "ft_curves_best.json")
+        if best and os.path.exists(cvf):
+            curve_figure(name + sfx, c, cases, json.load(open(cvf)))
     json.dump(res, open(os.path.join(DATA, f"ft_read{sfx}.json"), "w"), indent=1)
     for name, v in res.items():
         print(name, f"A={v['A']} B={v['B']} G0={v['G0']}")
@@ -202,7 +266,7 @@ def analyse(best=False):
 def figure(name, c, R, cases):
     """per case (rows, the design's order) each arm's m over its seeds as a box (min, quartiles, max), every value
     marked; log x"""
-    arms = {c[a]: {"label": ARMS[c[a]][0], "color": ARMS[c[a]][1], **({"open": True} if a == "A" else {})}
+    arms = {c[a]: {"label": ARMS[c[a]][0], "color": ARMS[c[a]][1], "marker": ARMS[c[a]][2], **({"open": True} if a == "A" else {})}
             for a in ("B", "A")}
     cases = [x for x in cases if any("m" in v for a in ("A", "B") for v in R[x][a].values())]   # rows with data only
     recs = [{"arm": c[a], "group": i, "y": v["m"]} for i, case in enumerate(cases) for a in ("A", "B")
@@ -239,6 +303,8 @@ if __name__ == "__main__":
         i = rest.index("--site"); s = rest[i + 1]; fetch(s, rest[:i] + rest[i + 2:])
     elif cmd == "collect":
         collect(rest[0])
+    elif cmd == "curves":
+        curves(rest[rest.index("--site") + 1] if "--site" in rest else "ccin2p3")
     elif cmd == "analyse":
         analyse(best="--best" in rest)
     else:

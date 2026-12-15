@@ -289,6 +289,10 @@ def layout(fig, max_iter: int = 3) -> None:
                 # (D941 cold read: the ^2 of |M|^2_pred cut at the canvas's left edge in paper_target_med)
                 if ax.yaxis.label.get_text():
                     l = l + SPINE_PAD_IN
+                # the x label's descenders likewise (fgft_target_best_val 2026-12-15: the g of "training step" on the
+                # canvas's bottom edge in a scaled two-row grid)
+                if ax.xaxis.label.get_text():
+                    b = b + SPINE_PAD_IN
                 # a tick label at the top of the box (a log axis ending on 10^k): its superscript reaches past its
                 # extent too (fifth cold read of storyline4b 2026-12-14: 10^5 cut at the canvas's top edge)
                 if any(tl.get_text() and tl.get_window_extent(rend).y1 > ab.y1 for tl in ax.get_yticklabels()):
