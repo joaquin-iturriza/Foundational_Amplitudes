@@ -16665,8 +16665,7 @@ entries:
       - 'both refusals live with replay tests: the drift cannot be written'
       - 'plan answer cannot take a case site decide takes: extend plan answer, never reopen the bypass'
   step_waits:
-    '35': '2026-12-21: re-measure refusal cost on 2026-12-14..12-21, the first full week after the 2026-12-13 gate changes
-      (token_share.py --refusals), against 2026-12-04..12-11 and 2026-11-09..23'
+    '35': 2026-12-21 re-measure refusals on 2026-12-14..12-21, the window after the 2026-12-13 gate changes
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
     '43': a2e75d4dab464af6b
     '44': a2e75d4dab464af6b
@@ -18588,7 +18587,7 @@ entries:
     '11': '2026-12-13T18:29:05+00:00'
     '12': '2026-12-13T18:29:15+00:00'
     '30': '2026-12-13T18:29:22+00:00'
-    '35': '2026-12-14T00:20:10+00:00'
+    '35': '2026-12-15T01:31:40+00:00'
     '41': '2026-12-14T12:38:04+00:00'
     '42': '2026-12-14T12:10:14+00:00'
     '43': '2026-12-15T01:30:26+00:00'
