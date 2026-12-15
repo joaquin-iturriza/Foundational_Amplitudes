@@ -108794,6 +108794,7 @@ entries:
     '6': FA-jeanzay-3e0743e1
     '7': FA-ccin2p3-7a78d915
     '5': FA-jeanzay-2e94b357 FA-jeanzay-5acc1d67
+    '8': FA-jeanzay-3e0743e1, FA-jeanzay-2e94b357, FA-jeanzay-5acc1d67
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
     '2': '2026-12-14T10:59:30+00:00'
@@ -108802,6 +108803,7 @@ entries:
     '6': '2026-12-15T01:59:09+00:00'
     '7': '2026-12-15T01:10:22+00:00'
     '5': '2026-12-15T02:16:24+00:00'
+    '8': '2026-12-15T03:05:43+00:00'
   handoff:
     state: 'see the previous hand-off text: Fine-tune comparison (D944 (a)) reruns COMPLETED (analysis/fg_preproc/data/ft_rerun_runs.json);
       reader analysis/fg_preproc/ft_read.py @c8b4dcfd7; preliminary best-trial read @10bf5e87e (data/ft_read_best.json); blow-up
