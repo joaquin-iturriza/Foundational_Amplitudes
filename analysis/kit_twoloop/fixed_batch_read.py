@@ -471,7 +471,7 @@ def curve_figs():
         spec = {"kind": "panels", "out": base, "records": recs, "arms": arms, "panels": panels, "ncols": 2,
                 "sharey": False, "legend_spare": spare, "xlabel": "training step", "ylabel": NLL1, "yscale": "linear",
                 "legend": loc, "panel_loc": "lower left", "legend_panel": lp,
-                **({} if spare else {"fixed_y": True})}   # the legend panel keeps its y range (make_room squashed its curves)
+                **({} if spare else {"fixed_y": True, "ncol": 2, "legend_pt": "min"})}   # in a panel: its y range kept (growing it squashed the curves), a two-row legend clear of them
         os.makedirs(FIG, exist_ok=True)
         s._draw(spec, base, cap)
         print("FIG", base + ".png")
