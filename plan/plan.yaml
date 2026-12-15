@@ -102716,6 +102716,12 @@ entries:
       the QOS cap, so they place on CC; Jean Zay takes none: sync bundle fetch times out and WORK is at its quota (touch sweeps/zz_probe_w:
       Disk quota exceeded, 16:38), a site block for the main session (scripts/archive_runs.sh, item jz_archive_store); lxplus
       0 GPU slots fit.'
+  - at: '2026-12-15T16:06:39+00:00'
+    text: '2026-12-15 17:10: E31044: B2 submitter lost a git push race after 50 QOS-cap refusals; B2 resubmitted on CC''s
+      interactive partition (outside the 100-job batch cap): FA-ccin2p3-a80b32bd RUNNING @75dcc56001, step 8 waits on it.
+      E31078: step 10 trial FA-jeanzay-be32d5e3 died of JZ WORK quota (Errno 122) at step 7296/7680, val loss 25 -> 6.4e5
+      before it (a blow-up, listed apart at the step 10 read); requeued by the next s4bft_drive14_d955 restart once the JZ
+      quota is cleared.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
