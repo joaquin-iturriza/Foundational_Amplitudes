@@ -1,4 +1,4 @@
-# producer: /home/joaquin/work/FA/analysis/hp_defaults/lr_batch.py 577fe4ebb0239951934ddb684272db15227abd96
+# producer: /home/joaquin/work/FA/analysis/hp_defaults/lr_batch.py d32b07b369b8f4a80fc8c7c3970792ba7f94fefb
 # data: b3fe1f8c17fe7f7384c606493d393fbc2a8adc72
 ylabel: $s^*$
 ylabel: $\lambda^*_{\rm Muon}$
@@ -9,4 +9,3 @@ axes: {"x": "$t$", "y": "$\\lambda^*_{\\rm Muon}$"}
 fine-tuned
 from scratch
 median, quartiles
-searches before $\lambda$ fixed
