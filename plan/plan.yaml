@@ -16681,9 +16681,9 @@ entries:
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
   owner:
     agent: aa10f45a11e7bcace
-    state: stopped
+    state: closed
     since: '2026-12-14T11:41:25+00:00'
-    state_at: '2026-12-14T12:40:28.176000+00:00'
+    state_at: '2026-12-15T00:46:25+00:00'
     context: 197101
     context_at: '2026-12-14T12:33:48+00:00'
   designs:
