@@ -102153,6 +102153,15 @@ entries:
       ~76 core-h estimate, no GPU; CC /sps/lpnhe 62 GB free at submission vs ~19.4 GB. On their end: B2 (site submit ccin2p3
       FA scripts/job_mimic_stageb_read.sh --item extrap_explain, 1 GPU, <= 2 GPU-h), then B3 compute per group with --grow-factors
       and --grow-reads v4_qn=$SCRATCH/zz_mimicB_reads_v4_qn v4_pid=..., then the resolved count against 55.'
+  - at: '2026-12-15T02:14:46+00:00'
+    text: '2026-12-15 03:20: storyline 4b e+e- -> nu nu~ HH 24 figures redrawn at 5c8f7331c: upper box 1.6x (a07223c55; the
+      legend took ~60% of the standard box, flat spectra opened 7-14 decades past the data; now ~1-3), sub-decade log x ticks
+      listed as m x 10^e (a07223c55, 1d8f46264; LogLocator''s linear fallback had kept ''800900''), sqrt(s) out of the legend
+      heading into the caption (5c8f7331c, repo-reviewer). Captions /tmp/claude-1000/s/791708034371/scratchpad/cap/caps_ee.json
+      (24 check_caption OK), sentences sent_ee.json. Other storyline4b figures redrawn by the same run, captions not yet rebuilt.
+      Step 8 B1: all 24 shards failed at start (prebuild_recipes split_counts(0,0) on n_val=n_test=0), fixed df13666ee (tests/test_prebuild_zero_roles.py),
+      resubmitted FA-ccin2p3-02def212 ... f87c600b, step 8 waits on them. lxplus sync still refused: its checkout has local
+      edits to tracked mimic_measure.py, docs/results.tex, plan/plan.yaml (site sync lxplus FA, 02:45).'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
