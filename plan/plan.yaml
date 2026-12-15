@@ -15825,10 +15825,6 @@ entries:
     42: Send Joaquin one verified status of every open line of work, each line read from its live source (site runs, the result
       file, his decisions and messages), never from plan notes; contradictions between plan notes and sources fixed on the
       plan (told Joaquin 2026-12-14T21:2x)
-    45: 'One route for his answers: PreToolUse refuses the main session''s bare ''site decide FA'' whose covers name an entry
-      with an open ask (use plan answer, which writes the ledger and closes the ask at once); context_guard''s text names
-      plan answer for an answer; the main session''s Bash that parses plan/plan.yaml itself is refused, pointing to plan show
-      / plan questions'
     46: 'OWED requests: plan next lists every step answering a request of Joaquin''s with nothing sent since (age, waits on);
       Stop note on a ROUTINE hand-back from such an entry over 6 h; replay test of fg_preproc step 5 (2026-12-14T17:34)'
   done_when: null
@@ -16644,11 +16640,6 @@ entries:
       if:
       - 'status built and spot-checked against its sources: send it'
       - 'a source unreadable: say not checked in that line'
-    45:
-      feeds: Joaquin 2026-12-14 'why is there a separate place that can be outdated from what's actually happening?'
-      if:
-      - 'both refusals live with replay tests: the drift cannot be written'
-      - 'plan answer cannot take a case site decide takes: extend plan answer, never reopen the bypass'
     46:
       feeds: Joaquin 2026-12-15 'you have everything written down and it's your job to keep track of this'
       if:
@@ -16657,8 +16648,6 @@ entries:
   step_waits:
     '35': 2026-12-21 re-measure refusals on 2026-12-14..12-21, the window after the 2026-12-13 gate changes
     '40': 2026-12-21 weekly failure-history rerun, one week after the 2026-12-13/14 liveness and gate changes
-    '45': 2026-12-16 a fresh repo-reviewer, launched after the stale lock (03:25 local 12-15), passes the backlog once fg_preproc
-      ft_read.py:113-121 and extrap_explain storyline4b.py:308 are fixed
     '38': '2026-12-16 the main session sends the hand-back of 2026-12-15 (lists in scratchpad 791708034371: set_aside_list.txt,
       status42_raw.txt)'
     '39': '2026-12-16 the main session sends the hand-back of 2026-12-15 (lists in scratchpad 791708034371: set_aside_list.txt,
