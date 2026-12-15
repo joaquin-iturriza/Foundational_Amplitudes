@@ -246,24 +246,25 @@ def rules(target, arms_res, tr, kx=None):
 
 NAME = {"FatS": ("fine-tuned at scratch's settings", "green", "D"), "S": ("from scratch", "blue", "s"),
         "NatS": ("fresh init, fine-tune path", "purple", "v"), "SatF": ("from scratch at fine-tuned settings", "sky", "^"),
-        "F": ("fine-tuned", "vermillion", "o"), "Fown": ("fine-tuned, the search's own run", "vermillion", "x"),
+        "F": ("fine-tuned", "vermillion", "o"), "Fown": ("fine-tuned, the search's own run", "vermillion", "*"),
         "Sown": ("from scratch, the search's own run", "blue", "+")}
 if SET in ("s6", "s10", "s11"):   # names by what differs between the arms (cold read 2026-12-14); the step-3 trial each seed-42 run
     # starts from differs from it in its training events (prefix rows, not seed-drawn) and, for F, the standardization
     NAME |= {"NatS": ("random init, fine-tune path", "purple", "v"),
-             "Fown": ("fine-tuned, own standardization,\nother training events", "vermillion", "x"),
+             "Fown": ("fine-tuned, own standardization,\nother training events", "vermillion", "*"),
              "Sown": ("from scratch, other training events", "blue", "+")}
 NAME["SP"] = ("from scratch, parent's standardization", "orange", "P")
 if SET in ("s10", "s11"):   # the seed-42 rerun repeats its step-7 search trial exactly (same HPs, rows and standardization)
-    NAME |= {"Fown": ("fine-tuned, first run of seed 42", "vermillion", "x"),
+    NAME |= {"Fown": ("fine-tuned, first run of seed 42", "vermillion", "*"),
              "Sown": ("from scratch, first run of seed 42", "blue", "+")}
+# one (colour, marker) per arm across every figure of the set, x-like markers only for a blown seed (cold read 2026-12-15)
 # step 9's own figures: SP and one input part of the fine-tune path each, then all four, then N@S (what is left)
-NAME9 = dict(NAME) | {"SP+tok": ("from scratch, parent's standardization\n+ only the parent's tokenizer", "purple", "h"),
-                      "SP+mom": ("from scratch, parent's standardization\n+ only the parent's momentum scale", "green", "D"),
-                      "SP+mass": ("from scratch, parent's standardization\n+ only the parent's mass statistics", "sky", "^"),
-                      "SP+osh": ("from scratch, parent's standardization\n+ only the parent's off-shellness statistics", "grey", "v"),
-                      "SP+all": ("from scratch, parent's standardization\n+ all four parent inputs", "vermillion", "o"),
-                      "NatS": ("random init, fine-tune path", "purple", "X")}
+NAME9 = dict(NAME) | {"SP+tok": ("from scratch, parent's standardization\n+ only the parent's tokenizer", "#762A83", "h"),
+                      "SP+mom": ("from scratch, parent's standardization\n+ only the parent's momentum scale", "#8C510A", "p"),
+                      "SP+mass": ("from scratch, parent's standardization\n+ only the parent's mass statistics", "#01665E", "<"),
+                      "SP+osh": ("from scratch, parent's standardization\n+ only the parent's off-shellness statistics", "grey", ">"),
+                      "SP+all": ("from scratch, parent's standardization\n+ all four parent inputs", "#808000", "8"),
+                      "NatS": ("random init, fine-tune path", "purple", "v")}
 ORDER9 = ("S", "SP", "SP+tok", "SP+mom", "SP+mass", "SP+osh", "SP+all", "NatS")
 ORDER = ("S", "SP", "FatS", "NatS", "SatF", "F")   # one fixed order in every figure and legend (cold read 2026-12-14)
 # Joaquin 2026-12-14 ('the plots are unreadable'): at most 4 arms per panel, so one figure per comparison of the
@@ -335,13 +336,13 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=(),
             y = [v[reg] for t, v in sorted(a["per_run"].items(), key=lambda kv: kv[0].split("|")[4])
                  if t.split("|")[3].split("_t")[0] == arm and reg in v]
             # the seeds side by side within the arm's slot, each countable (cold read 2026-12-14: S's three merged)
-            ax.plot(i + 0.12 * (np.arange(len(y)) - (len(y) - 1) / 2), y, ls="none", marker=mk, color=getattr(ps.C, col),
+            ax.plot(i + 0.12 * (np.arange(len(y)) - (len(y) - 1) / 2), y, ls="none", marker=mk, color=getattr(ps.C, col, col),
                     label=lab)
             if arm in stage:
                 lab, col, mk = names[arm + "own"]
                 # beside its arm's seeds, not on them (b b~ -> Z Z's scratch run sits among its reruns)
                 # hollow, beside its arm's seeds: one run, not a seed
-                ax.plot([i + 0.3], [stage[arm][reg]["med_r"]], ls="none", marker=mk, color=getattr(ps.C, col),
+                ax.plot([i + 0.3], [stage[arm][reg]["med_r"]], ls="none", marker=mk, color=getattr(ps.C, col, col),
                         mfc="none", label=lab)
         # each blown-up seed (no model to read) at its arm, on the panel's top edge, one marker per lost seed side by
         # side (their count reads off the panel), the trajectory figure's marker (cold read 2026-12-14)
@@ -410,7 +411,7 @@ def fig_traj(target, ps, res=None, order=ORDER, names=NAME, tag=None):
                 st = [x for x in tr["steps"] if "val" in x and x["step"] >= 1]
                 if key == "dist":   # k=1 ran at lr 0 (the warmup starts at 0, misc.cosine_warmup_scheduler): distance 0,
                     st = [x for x in st if f(x) > 0]   # which a log axis cannot draw (cold read 2026-12-14)
-                ax.plot([x["step"] for x in st], [f(x) for x in st], color=getattr(ps.C, col), marker=mk,
+                ax.plot([x["step"] for x in st], [f(x) for x in st], color=getattr(ps.C, col, col), marker=mk,
                         label=lab if first else None)
                 first = False
                 if r["run_dir"] in blown:   # where the run ended: its last saved checkpoint

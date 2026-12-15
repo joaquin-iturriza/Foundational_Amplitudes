@@ -24,5 +24,15 @@ def test_input_and_tokenizer_differences():
     assert not S.compare_inputs(missing, rec())["equal"]
 
 
+def test_one_style_per_arm():
+    # the cold read of 2026-12-15 found one style on two arms across the set (green diamond, sky triangle, x, purple)
+    arms = S.NAME9   # every arm, step 9's included
+    marks = [mk for _, _, mk in arms.values()]
+    assert len(set(marks)) == len(marks) and S.BLOWN_MK not in marks and "x" not in marks
+    # an arm's first run of seed 42 shares only its arm's colour
+    cols = [c for a, (_, c, _) in arms.items() if not a.endswith("own")]
+    assert len(set(cols)) == len(cols)
+
+
 if __name__ == "__main__":
-    test_equal_inputs(); test_input_and_tokenizer_differences(); print("ok")
+    test_equal_inputs(); test_input_and_tokenizer_differences(); test_one_style_per_arm(); print("ok")
