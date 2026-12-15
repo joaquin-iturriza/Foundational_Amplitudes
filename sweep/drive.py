@@ -240,15 +240,17 @@ class Sweep:
         the surrogate, its config leaves the diverged set, and it is resubmitted at the same hp and t_steps under the
         same trial index. A "failed" trial (it reported a failure: diverged, NaN) keeps its penalty, unless
         --retry-failed REGEX matches its run id and error (a crash of our code, fixed since: not a property of its hp);
-        that also takes "lost" trials. --recollect REGEX: a failed or lost trial whose job did finish but whose log
-        could not be read then (site access lost) goes back to "submitted", penalty removed, so collect() reads its
+        that also takes "lost" trials. --recollect REGEX: a failed, lost or observed trial whose job did finish but whose
+        log could not be read then (site access lost) or was read from another run's log goes back to "submitted", penalty removed, so collect() reads its
         RESULT_JSON again instead of rerunning it."""
         alg = self.sampler.algorithm
         todo = list(self.trials("lost")) if lost else []
         back = []
         for rx, out in ((failed_re, todo), (recollect_re, back)):
             if rx:
-                out += [t for t in self.trials("failed", "lost") if t not in todo + back
+                # --recollect also takes an observed trial: its value was read from another run's log (ftedge_s13)
+                sts = ("failed", "lost") + (("observed",) if out is back else ())
+                out += [t for t in self.trials(*sts) if t not in todo + back
                         and re.search(rx, "%s %s" % (t.get("rid"), t.get("error") or ""))]
         for t in todo + back:
             hp, combo = t["hp_idx"], self.sampler._to_combo(t["t_steps"])
