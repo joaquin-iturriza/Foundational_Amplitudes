@@ -11789,7 +11789,8 @@ with run seed $s_p$.}
 
 \paragraph{No pretraining transfers to one-loop $u\bar u\to d\bar dg$ (2026-12-14).}\label{par:uuddg-none}
 Across $D_{\rm train}=10^2$ to $10^4$ no pretraining lowers the one-loop $u\bar u\to d\bar dg$ error below training
-from scratch in a way that holds from one training size to the next (Fig.~\ref{fig:uuddg_none}). Eight pretrained
+from scratch in a way that holds from one training size to the next (Fig.~\ref{fig:uuddg_none}, which draws the
+$2\to2$ arm and the two 10.5k arms). Eight pretrained
 arms are compared: the one-loop $2\to2$ pretraining (three trainings of one setup), and the same pools plus one-loop
 $e^+e^-\to d\bar dg$ events (all 50k, 30k random, 30k with $y\geq0.05$, 10.5k with $y<0.05$, 10.5k random). At
 $10^2$ every arm is at or above from scratch (scratch over arm $0.692$ to $0.991$), at $10^3$ at most $1.25$
@@ -11798,8 +11799,8 @@ $10^4$ every pretrained arm lies at $0.0063$ to $0.0080$, at the best of the thr
 other two from-scratch runs end at $0.0144$ and $0.0152$, which sets the from-scratch median and its band ($2.16$).
 The one exception is $D_{\rm train}=10^{2.5}$, where the parents with $e^+e^-\to d\bar dg$ events sit
 $1.67\times$ to $2.18\times$ below from scratch (bands $1.11$ to $1.42$) and the $2\to2$ parents $1.12\times$ to
-$1.25\times$. A gain at one training size that the sizes on either side do not show is a dip, not a transfer, and
-the paragraphs below, which follow it, do not answer why nothing transfers at the other sizes.
+$1.25\times$. A gain at one training size that the sizes on either side do not show is a dip, not a transfer. The
+paragraphs below follow that dip and do not say why nothing transfers at the other sizes.
 % src: python3 analysis/loop_transfer_uudd/uuddg_read.py claims @73c765c6f
 % claim: vs_scr_d4.scr_over_min=0.692
 % claim: vs_scr_d4.scr_over_max=0.991
@@ -18496,7 +18497,7 @@ Fig.~\ref{fig:ladder_relm_star}, true against predicted distributions in Fig.~\r
 $m$, median $|\Delta|$, MSE, gain and band is in \code{analysis/transfer/relmeasure\_cells.json}. This feeds the
 meeting's call to narrow the transfer question to loops, extra legs and phase space.
 The one-loop $e^+e^-\to b\bar b$ ladder fine-tunes held on Jean Zay until its pools carried the 2026-11-29 correction were
-re-read there with the stored shift added back; each reproduces its recorded validation MSE within $1.2\times$, and
+re-read there with the shift $\delta$ added back; each reproduces its recorded validation MSE within $1.2\times$, and
 since they are rung cells, not cells of Fig.~\ref{fig:ladder_transfer_all}, no probe's gain above moves. The fixed-run
 cells whose checkpoints are deleted on every site, the synthetic-pretraining ones included, are left out of the rung
 figures and not retrained (D655, D937: ``No retrain'').
