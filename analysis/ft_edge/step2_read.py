@@ -34,7 +34,8 @@ PAIRS = (("NatS", "S", "the fine-tune path"), ("FatS", "NatS", "the parent's wei
          ("SP+all", "SP", "the four input parts together"), ("NatS", "SP+all", "the head map and the init through the loaded parent"))
 import cells  # noqa: E402
 # FTEDGE_STEP=6: step 6's read (steps 8 and 9 included), =10: step 10's (same design rules, their own files)
-SET = {"6": "s6", "10": "s10", "11": "s11"}.get(R.STEP, "s2")   # 11: step 6's arms at the step-7 picks
+SET = {"6": "s6", "10": "s10", "11": "s11", "13r": "s13r"}.get(R.STEP, "s2")   # 11: step 6's arms at the step-7 picks;
+#   13r: step 13's SP reruns at trial 1099 beside step 11's S
 RUNS = cells.latest(f"step{R.STEP}_runs.json", dedup=SET != "s2")
 # the input keys step 9's SP+all must share with N@S trial_9723 before NatS/SP+all is read (step9_design.sh check)
 INPUT_KEYS = ("mom_div", "mom_mean", "mom_std", "dimless_mass_stats", "offshell_stats", "diagram_skip_loop_lines")
@@ -353,7 +354,10 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=(),
         for j, (arm, seed, step) in enumerate(bl):
             nb[arm] = nb.get(arm, -1) + 1
             n = sum(x[0] == arm for x in bl)   # within the arm's own slot: 0.36 apart (0.3 overlapped), centred on the arm's x
-            ax.plot([order.index(arm) + 0.36 * (nb[arm] - (n - 1) / 2)], [0.95], ls="none", marker=BLOWN_MK, ms=BLOWN_MS,
+            # five lost seeds at 0.36 ran past the right edge and two rows sat on the arm's points (b b~ -> Z Z, s2_hps
+            # 2026-12-15): more than 3 in one row of smaller markers, 0.2 apart, inside the arm's slot
+            dx, ms = (0.36, BLOWN_MS) if n <= 3 else (0.2, 6)
+            ax.plot([order.index(arm) + dx * (nb[arm] - (n - 1) / 2)], [0.95], ls="none", marker=BLOWN_MK, ms=ms,
                     color=BLOWN[1], transform=tr, clip_on=False, label=BLOWN[0] if j == 0 else None)
         ax.set_yscale("log"); ax.set_xticks([]); ax.set_xlim(-0.5, len(order) - 0.2)
         q = r"$V/B$" if is_vb(target) else r"$|\mathcal{M}|^2$"
@@ -369,6 +373,15 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=(),
         ps.process_label(ax, R.TARGETS[target], loc="upper right" if len(ys) and ys.mean() < (lo + hi) / 2
                          else "lower right")
     ps.layout(fig); ps.apply_headroom(fig)
+    # the blow-up row sits at 0.95 of the axes: the points stay below 0.80 (b b~ -> Z Z s2_edge 2026-12-15: an X on
+    # the fine-tuned seed's point)
+    for ax in axs.flat:
+        if any(ln.get_transform() != ax.transData for ln in ax.lines):
+            ys = [y for ln in ax.lines if ln.get_transform() == ax.transData for y in ln.get_ydata()]
+            lo, hi = np.log(ax.get_ylim())
+            top = lo + (np.log(max(ys)) - lo) / 0.80
+            if top > hi:
+                ax.set_ylim(np.exp(lo), np.exp(top))
     # two columns: half the rows, so make_room stretches the range less (cold read 2026-12-14: the band ran to 1e2)
     # the legend split over the first row's two panels, so neither panel's range is stretched far above
     # its data (cold read 2026-12-14: one legend of eight entries ran the first panel to 1e2); every arm is drawn in both
@@ -395,14 +408,15 @@ def fig_traj(target, ps, res=None, order=ORDER, names=NAME, tag=None):
     T = json.load(open(R.TRAJ))
     fig, axs = ps.figure(2, 2)
     # the fine-tuned arm's warmup end (its lr peak), where step 6 reads the rules beside k_x
-    kw = 8500 * warm_frac(target)
+    kw = 8500 * warm_frac(target) if any(r["arm"] == "F" for r in RUNS) else None   # 13r: no fine-tuned arm
     blown = {r["run_dir"] for r in RUNS if res and r.get("rid") in res.get("blown", {})}
     kwl = {}
     parented = [a for a in order if not a.startswith("S")]   # S, SP, SP+*, SatF have no parent
     for ax, (key, f, yl) in zip(axs.flat, TPAN):
         if key == "cka" and not parented:   # a scratch-only figure: each run against its own step 0 (trajectory.py)
             yl = yl.replace(r"h_b^{\rm parent}", "h_b^{(0)}")
-        kwl[key] = ax.axvline(kw, color="0.5", ls=":", label=r"$k_{\rm warm}$")
+        if kw is not None:
+            kwl[key] = ax.axvline(kw, color="0.5", ls=":", label=r"$k_{\rm warm}$")
         first_b = True
         for arm in order:
             # CKA against one reference, the parent: the arms that have one (the scratch arms have none)
@@ -457,8 +471,8 @@ def fig_traj(target, ps, res=None, order=ORDER, names=NAME, tag=None):
         # k_warm starts above a legend it would cross (axes fraction: make_room's later range change keeps it there)
         fig.canvas.draw()
         bb = leg.get_window_extent(fig.canvas.get_renderer()).transformed(ax.transAxes.inverted())
-        xk = ax.transAxes.inverted().transform(ax.transData.transform((kw, 1)))[0]
-        if bb.x0 <= xk <= bb.x1:
+        xk = ax.transAxes.inverted().transform(ax.transData.transform((kw, 1)))[0] if kw is not None else None
+        if kw is not None and bb.x0 <= xk <= bb.x1:
             ln = kwl["cka" if ax is axs[1][0] else "dist"]
             lb = ax._ps_label.get_window_extent(fig.canvas.get_renderer()).transformed(ax.transAxes.inverted())
             # between the process label (below) and the legend (above), as each case has them
