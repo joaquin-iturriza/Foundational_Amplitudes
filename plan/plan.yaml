@@ -94284,9 +94284,9 @@ entries:
       HPO objective stay on val_loss_no_reg'
   owner:
     agent: a93458cb4a3b10695
-    state: working
+    state: stopped
     since: '2026-12-15T10:08:48.837000+00:00'
-    state_at: '2026-12-15T13:08:05.459000+00:00'
+    state_at: '2026-12-15T13:09:18.364000+00:00'
     context: 87893
     context_at: '2026-12-15T10:24:45+00:00'
   designs:
@@ -98267,9 +98267,9 @@ entries:
         data saving and distributions'
   owner:
     agent: aa0b1283cce111a90
-    state: working
+    state: stopped
     since: '2026-12-15T01:37:37+00:00'
-    state_at: '2026-12-15T13:08:03.662000+00:00'
+    state_at: '2026-12-15T13:09:19.602000+00:00'
     context: 258376
     context_at: '2026-12-15T10:42:35+00:00'
   designs:
@@ -108966,9 +108966,9 @@ entries:
     at: '2026-12-15T09:51:57+00:00'
   owner:
     agent: a34e7a1d72f861960
-    state: working
+    state: stopped
     since: '2026-12-15T09:53:23+00:00'
-    state_at: '2026-12-15T13:08:09.002000+00:00'
+    state_at: '2026-12-15T13:10:13.463000+00:00'
     context: 210983
     context_at: '2026-12-15T10:24:52+00:00'
   setup:
