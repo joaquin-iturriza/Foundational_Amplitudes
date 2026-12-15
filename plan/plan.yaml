@@ -108783,7 +108783,7 @@ entries:
     at: '2026-12-15T02:26:25+00:00'
   owner:
     agent: a025f6d962a8c7067
-    state: working
+    state: closed
     since: '2026-12-15T02:27:26+00:00'
     state_at: '2026-12-15T09:43:44.047000+00:00'
     context: 246501
@@ -108899,21 +108899,27 @@ entries:
     '5': '2026-12-15T02:16:24+00:00'
     '8': '2026-12-15T03:05:43+00:00'
   handoff:
-    state: 'see the previous hand-off text: Fine-tune comparison (D944 (a)) reruns COMPLETED (analysis/fg_preproc/data/ft_rerun_runs.json);
-      reader analysis/fg_preproc/ft_read.py @c8b4dcfd7; preliminary best-trial read @10bf5e87e (data/ft_read_best.json); blow-up
-      rule flags 10 of 14 best trials (finding 2026-12-15 03:30); whether val mu-MSE rises is not checked; pending reads FA-jeanzay-3e0743e1
-      (step 6), FA-jeanzay-2e94b357 and FA-jeanzay-5acc1d67 (step 5), then `python analysis/fg_preproc/ft_read.py collect
-      ~/.local/share/ccorch/ccj_results/<run>.out` and `analyse`; step 4 ZH reads FA-jeanzay-81ee1c76, FA-jeanzay-3599816f,
-      FA-jeanzay-f32c484e, FA-jeanzay-471c97ae; step 7 worker a4b46d23356d2aaaf after FA-ccin2p3-7a78d915 (not checked beyond
-      its report).'
-    decisions: 'Joaquin: D944, D947, D926, D746, D613, D922. Mine (re-justify): per-case box figure; best-trial preliminary
-      read asked by the main session; mixture_ab HETEROSC blow-up rule (reviewer) on the fine-tune NLL.'
+    state: 'Preliminary one-seed fine-tune figures fixed and handed back (figs/fgft_{target,catalogue_our_pools}_best_{m,val},
+      ft_read.py @3317e6194, curves data/ft_curves_best.json from FA-ccin2p3-67fd5897); in all 14 best trials val mu-MSE flattens
+      (rises <=14% after its min) while only the Gaussian NLL rises; checkpoint is on mu-MSE (heterosc_select mu_mse), so
+      the NLL blow-up flags are a sigma rise (step 8). 3-seed floors read (FA-jeanzay-2e94b357, data/ft_read.json @d0d80b830):
+      G_0 1.79 our pools (v4_udx_dxhu), 1.16 Daniel pools (dc_udx_wpvevex), both level vs 2.38. Main 3-seed read FA-jeanzay-3e0743e1
+      and FA-jeanzay-5acc1d67 PENDING (step 8 waits): then `python analysis/fg_preproc/ft_read.py collect ~/.local/share/ccorch/ccj_results/<run>.out`,
+      apply blew_up to the reruns val_mse_curve (extend CURVES_SITE to rerun trials trial_904x), `analyse`, hand back the
+      3-seed figures at once. Step 4 done: loopflag read (finding 2026-12-15 step 4 read, figs/loopflag_levels @525c23ce4).
+      Step 9 READY: correct results.tex hd_gg_zh_loop claims (l.292-294 m_g 12.1->6.36, m_R 4.19->0.35; l.484 low_g 12.06)
+      from the fixed-order re-read, under step 4 passed design (a generator-bug fix: plan ask refused it as a question), %
+      src: loopflag.py analyse @001575836; old values were the runs own end-of-run probe reads (pair_read.py fetch REMOTE),
+      new are zero_shot_parent on the same parents, 2000 test events. Step 7: CC digest resubmitted FA-ccin2p3-c48e8a82 after
+      site sync (E30196); then resume mechanical-worker a4b46d23356d2aaaf for the JZ copy, restamp, gate and the 4 dc4 searches.'
+    decisions: 'Joaquin: D944, D947, D926, D746, D613, D922. Mine (re-justify): blow-up rule moved to the selection curve
+      mu-MSE (the design reads validation rising on the quantity the checkpoint is chosen on); floor rows ruled off in the
+      m figures (cold read); hd ZH text correction treated as a fix under step 4 design.'
     ruled_out: none new
-    running: FA-jeanzay-3e0743e1, FA-jeanzay-2e94b357, FA-jeanzay-5acc1d67, FA-jeanzay-81ee1c76, FA-jeanzay-3599816f, FA-jeanzay-f32c484e,
-      FA-jeanzay-471c97ae, FA-ccin2p3-7a78d915
-    files: analysis/fg_preproc/ft_read.py; analysis/fg_preproc/ft_rerun.py; analysis/fg_preproc/data/ft_rerun_runs.json; analysis/fg_preproc/data/ft_read_best.json;
-      analysis/fg_preproc/loopflag.py; docs/results.tex
-    written: '2026-12-15T02:17:41+00:00'
+    running: FA-jeanzay-3e0743e1, FA-jeanzay-5acc1d67, FA-ccin2p3-c48e8a82
+    files: analysis/fg_preproc/ft_read.py; analysis/fg_preproc/loopflag.py; analysis/fg_preproc/data/ft_curves_best.json;
+      analysis/fg_preproc/data/ft_read.json; analysis/fg_preproc/data/loopflag.json; tools/plot.py; docs/results.tex
+    written: '2026-12-15T09:48:39+00:00'
   designs:
   - at: '2026-12-08T22:04:52+00:00'
     question: 'D915 (Joaquin 2026-12-08, ''a quick, very quick pretraining on our catalog to see if and where it fails, along
