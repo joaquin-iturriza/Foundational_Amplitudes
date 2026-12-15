@@ -103913,9 +103913,6 @@ entries:
   - D860
   - D946
   next:
-    9: 'Transfer study on the new target (D828): one-loop 2->2 pretraining then u u~ -> d d~ g fine-tune against scratch at
-      each D_train, target V/B - U in place of D828''s (V/B)/K (released by D946, Joaquin 2026-12-14T17:53: "4. the preprocessing
-      is V/B-U now, not V/B"), with the HPs from loop_transfer_uudd''s optimisation (D820)'
     10: 'Catalog extension (D828) on the target that worked: T = V/B - U (U = double logs; Coulomb + Sudakov with heavy finals;
       soft x0 0.7, forward) on the catalog''s one-loop pools where U is non-zero, against plain V/B at the catalog''s HPs,
       read on med|ln(V_pred/V_true)| per process and region; released by D946 (Joaquin 2026-12-14T17:53: "4. the preprocessing
@@ -107418,11 +107415,6 @@ entries:
       (lr-only, 6 trials, as the catcase sibling), 14 (one memmap cache; the V/B path is computed in _open_run and enters
       no key doc, per the 1e0f3273f diff), 16.'
   step_why:
-    9:
-      feeds: 'D828: does the loop target help one-loop transfer'
-      if:
-      - 'V/B - U arms beat V/B arms beyond seed spread: adopt it for loop transfer'
-      - 'no gain: report per-region figures, keep V/B'
     10:
       feeds: 'D828: the loop target on the catalog''s one-loop pools'
       if:
@@ -107434,7 +107426,6 @@ entries:
       - 'three PARITY_OK: the memmap V/B path stands and step 10''s design rev 2 is recorded and reviewed'
       - 'a PARITY_FAIL again: the next difference is traced and fixed, the parity rerun'
   step_waits:
-    '9': FA-jeanzay-9677ce57
     '15': 'a6b05a7be34fb9e89 (repo-reviewer holding the lock, asked to review loopr_mmap_vb2 fb1f01115 and loopr_catread a9e733147):
       on PASS merge both, site sync CC, rerun analysis/loop_r/chunks_check/m10_parity.sh'
     '10': 'a6b05a7be34fb9e89 (repo-reviewer; step 15''s merge): then cat_read.py on trial_1333''s preds on CC, design rev
