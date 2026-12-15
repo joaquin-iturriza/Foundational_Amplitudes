@@ -18534,6 +18534,12 @@ entries:
       its own 4.19e-9; the ft_edge owner''s 2026-12-15 recollect took 4 trials (2, 4, 6, 7) and missed it. The pick does not
       change: hp1099 at 6.49e-10 stays best (own log). Over all 1532 driven sweeps in sweeps_local, foreign_results.py finds
       this 1 trial only. Redo: drive.py --recollect FA-ccin2p3-e39c40e2 on that sweep (ft_edge owner).'
+  - at: '2026-12-15T04:07:21+00:00'
+    text: '2026-12-15 steps 39 and 42 closed (coordinator: set-aside list sent, status sent ~02:40Z). Step 38: the 7 held
+      figures of ft_edge (s2 traj b b~ ZZ, s2 traj e+e- t t~, s2 arms b b~ ZZ), catalog_case (dan_on_v4 delta/dist PP4) and
+      hp_defaults (lr_sens_batch, scale_wd_steps) are byte-identical to the versions deferred 2026-12-04 (sha1 now = .claude/.skipped_figs
+      lines 19-25); their captions in main-session scratchpad 71602535 cap_owed_<name>.txt all pass tools/check_caption.py
+      (OK); handed back to the main session for cold read and sending; preproc_settle''s zng figures left out (held by D902).'
   handoff:
     state: 'Step 42 is on branch ar42 (worktrees/wt-ar42, commits 70d3329c3..b03ffa231), not merged. The harm tests and recorded
       misfires are in tests/test_check_harms.py (commit 70d3329c3 onward). Applied: entry 12 piped --check/--help pass (fb8aa2821);
