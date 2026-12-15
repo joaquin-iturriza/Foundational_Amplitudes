@@ -8,7 +8,7 @@ comparisons): the reruns of each fgft_full_ search's pick at seeds 42-44 (ft_rer
                                                                       call again to read it: exit 75 = not ended)
     python analysis/fg_preproc/ft_read.py collect <job output file>  -> data/ft_read_<tag>.npz (tag from the searches)
     python analysis/fg_preproc/ft_read.py analyse [--best]            -> data/ft_read[_best].json, figs/fgft_*
-    python analysis/fg_preproc/ft_read.py curves [--site S]           the best trials' validation curves (NLL and mu-MSE,
+    python analysis/fg_preproc/ft_read.py curves [--site S] [--reruns] the best trials' validation curves (NLL and mu-MSE,
                                                                       their sweep result JSONs; a CC CPU job: call again
                                                                       to read it) -> data/ft_curves_best.json
     python analysis/fg_preproc/ft_read.py selftest
@@ -129,13 +129,15 @@ print("FGCV " + json.dumps(out))
 """
 
 
-def curves(site_name):
+def curves(site_name, reruns=False):
+    """reruns: the seed reruns' (trial_9042-9044) result JSONs -> data/ft_curves_reruns.json, else the best trials'"""
     from analysis.common.readers import site_python
     meta, _ = load()
-    toks = sorted(f"{t.split('|')[0]}@{int(m['run_dir'].rsplit('_', 1)[1])}" for t, m in meta.items() if t.endswith("|best"))
+    toks = sorted(f"{t.split('|')[0]}@{int(m['run_dir'].rsplit('_', 1)[1])}" for t, m in meta.items()
+                  if t.endswith("|best") != reruns)
     os.environ.setdefault("SITE_PYTHON_ITEM", "fg_preproc")
     d = site_python(CURVES_SITE, toks, "FGCV", site=site_name)
-    json.dump(d, open(os.path.join(DATA, "ft_curves_best.json"), "w"), indent=1)
+    json.dump(d, open(os.path.join(DATA, f"ft_curves_{'reruns' if reruns else 'best'}.json"), "w"), indent=1)
     print(f"{sum(1 for v in d.values() if v.get('val_mse_curve'))} of {len(d)} trials with both curves")
 
 
@@ -192,21 +194,30 @@ def measures(r, sq, cuts):
                   for i in range(NQ)]}
 
 
-def blew_up(r, curve):
-    """non-finite predictions, or the repo's HETEROSC blow-up rule on the validation NLL curve [[step, value], ...]
-    (analysis/catalog_v4/mixture_ab.blowup_block, het: a validation above its step-500 value + 0.5 ln 10, or
-    non-finite, with the best checkpoint before it; a recovered spike is not a blow-up)."""
+def blew_up(r, curve, het=True):
+    """non-finite predictions, or the repo's blow-up rule on a validation curve [[step, value], ...]
+    (analysis/catalog_v4/mixture_ab.blowup_block; het, the NLL: above its step-500 value + 0.5 ln 10; not het, the
+    mu-MSE the checkpoint is chosen on: above 10x its step-500 value; or non-finite, with the best checkpoint before
+    it; a recovered spike is not a blow-up)."""
     if not np.all(np.isfinite(r)):
         return "non-finite predictions"
     if curve:
         from analysis.catalog_v4.mixture_ab import blowup_block
-        b = blowup_block([[s, float(x)] for s, x in curve], het=True)
+        b = blowup_block([[s, float(x)] for s, x in curve], het=het)
         if b["blew_up_at"] is not None:
             return f"validation blew up at step {b['blew_up_at']:.0f} (best at step {b['best_step']:.0f})"
     return None
 
 
-def cell(meta, runs, arm, case, seeds=SEEDS):
+def mse_curve(cv, t, meta):
+    """[[step, val mu-MSE], ...] of run key t (search|seed) from its result JSON (ft_curves_*.json), None unread"""
+    v = cv.get(f"{t.split('|')[0]}@{int(meta[t]['run_dir'].rsplit('_', 1)[1])}") or {}
+    return [[s, x] for s, x in zip(v["val_steps"], v["val_mse_curve"])] if v.get("val_mse_curve") else None
+
+
+def cell(meta, runs, arm, case, seeds=SEEDS, cv=None):
+    """per seed the measures; blowup on the selection curve (mu-MSE, training.heterosc_select mu_mse), the NLL's
+    rise beside it (nll_rise); without a read mu-MSE curve the blow-up is 'mu-MSE curve not read', never clean"""
     out, cuts = {}, None
     for seed in seeds:
         t = f"{search(arm, case)}|{seed}"
@@ -216,7 +227,9 @@ def cell(meta, runs, arm, case, seeds=SEEDS):
         r, sq = runs[t]["r"].astype(float), runs[t]["sqrts"].astype(float)
         if cuts is None:
             cuts = np.quantile(sq[np.isfinite(sq)], np.linspace(0, 1, NQ + 1))
-        out[seed] = {**measures(r, sq, cuts), "blowup": blew_up(r, meta[t].get("val_curve"))}
+        mc = mse_curve(cv or {}, t, meta)
+        out[seed] = {**measures(r, sq, cuts), "blowup": blew_up(r, mc, het=False) if mc else "mu-MSE curve not read",
+                     "nll_rise": blew_up(r, meta[t].get("val_curve"))}
     return out
 
 
@@ -233,16 +246,19 @@ def analyse(best=False):
     """best: each search's best trial alone (one seed, before the reruns; key \"best\")"""
     seeds, sfx = (("best",), "_best") if best else (SEEDS, "")
     meta, runs = load()
+    cvf = os.path.join(DATA, f"ft_curves_{'best' if best else 'reruns'}.json")
+    cv = json.load(open(cvf)) if os.path.exists(cvf) else {}
     res = {}
     for name, c in COMP.items():
         cases = c["cases"] + [x for x in (c.get("floor"), c.get("beside")) if x]
-        R = {case: {a: cell(meta, runs, c[a], case, seeds) for a in ("A", "B")} for case in cases}
+        R = {case: {a: cell(meta, runs, c[a], case, seeds, cv) for a in ("A", "B")} for case in cases}
         rows = {}
         for case in cases:
             (mA, sA), (mB, sB) = gm(R[case]["A"]), gm(R[case]["B"])
             bad = [f"{c[a]} seed {s}: {v['blowup']}" for a in ("A", "B") for s, v in R[case][a].items() if v.get("blowup")]
+            nll = [f"{c[a]} seed {s}: {v['nll_rise']}" for a in ("A", "B") for s, v in R[case][a].items() if v.get("nll_rise")]
             rows[case] = {"gmean_m_A": mA, "gmean_m_B": mB, "G": mA / mB if mA and mB else None,
-                          "band": max(BAND, sA, sB) if sA and sB else None, "blowups": bad}
+                          "band": max(BAND, sA, sB) if sA and sB else None, "blowups": bad, "nll_rise": nll}
         G0 = rows[c["floor"]]["G"] if c.get("floor") else 1.0
         for case in c["cases"]:
             w = rows[case]
@@ -253,14 +269,14 @@ def analyse(best=False):
             f["verdict"] = "floor: " + ("gap survives" if not (1 / f["band"] <= f["G"] <= f["band"]) else "level")
         res[name] = {"A": c["A"], "B": c["B"], "G0": G0, "cases": rows, "runs": R}
         figure(name + sfx, c, R, cases)
-        cvf = os.path.join(DATA, "ft_curves_best.json")
-        if best and os.path.exists(cvf):
-            curve_figure(name + sfx, c, cases, json.load(open(cvf)))
+        if best and cv:
+            curve_figure(name + sfx, c, cases, cv)
     json.dump(res, open(os.path.join(DATA, f"ft_read{sfx}.json"), "w"), indent=1)
     for name, v in res.items():
         print(name, f"A={v['A']} B={v['B']} G0={v['G0']}")
         for case, w in v["cases"].items():
-            print(f"  {case:18s} m_A {w['gmean_m_A']} m_B {w['gmean_m_B']} G {w['G']} band {w['band']} {w.get('verdict', '')}")
+            print(f"  {case:18s} m_A {w['gmean_m_A']} m_B {w['gmean_m_B']} G {w['G']} band {w['band']} {w.get('verdict', '')}"
+                  f"  [NLL rise in {len(w['nll_rise'])} runs]")
 
 
 def figure(name, c, R, cases):
@@ -293,6 +309,9 @@ def selftest():
     assert not blew_up(np.zeros(3), c)                                   # falling NLL: clean
     assert blew_up(np.zeros(3), c[:30] + [[170 * (k + 31), 5.0] for k in range(20)])                     # rises 9 above its step-500 value, stays: blew up
     assert not blew_up(np.zeros(3), c[:30] + [[5150, 5.0]] + c[30:])             # a spike it recovers from: not a blow-up
+    mc = [[170 * (k + 1), x] for k, x in enumerate(np.geomspace(1.0, 1e-3, 50))]
+    assert not blew_up(np.zeros(3), mc + [[8670, 2e-3]], het=False)         # mu-MSE flattening, small rise: clean
+    assert blew_up(np.zeros(3), mc + [[8670, 50.0]], het=False)             # above 10x its step-500 value: blew up
     print("selftest ok")
 
 
@@ -305,7 +324,7 @@ if __name__ == "__main__":
     elif cmd == "collect":
         collect(rest[0])
     elif cmd == "curves":
-        curves(rest[rest.index("--site") + 1] if "--site" in rest else "ccin2p3")
+        curves(rest[rest.index("--site") + 1] if "--site" in rest else "ccin2p3", reruns="--reruns" in rest)
     elif cmd == "analyse":
         analyse(best="--best" in rest)
     else:
