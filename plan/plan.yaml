@@ -102762,6 +102762,12 @@ entries:
       the one JZ trial still pending, FA-jeanzay-fd1e2279 (s4bft_species_v4_uux_ghttx_d2_t800), cancelled (scancel 1910407):
       it turns ''lost'' and is retaken at the next driver start with --retry-lost (sweep/drive.py:258). Put --allow-jeanzay
       back when the JZ archive jobs FA-jeanzay-10b13e35 / 8f0a79e9 have freed WORK.'
+  - at: '2026-12-15T23:47:58+00:00'
+    text: '2026-12-16 00:48: Jean Zay WORK has room again (449,400 of 500,000 files, lfs quota at 00:55 per the JZ archive
+      agent; touch sweeps/zz_probe_w OK). Step 10 drivers restarted with --allow-jeanzay (and --retry-lost): detach s4bft_drive14_jzquota
+      stopped by SIGTERM, relaunched as detach s4bft_drive14_jzback (scratchpad s4bft_shard{0..9}.sh, s4bft_species_shard{1..4}.sh);
+      step 10 waits on it. Headroom ~50.6k files against ~32 files per trial at peak: if JZ quota fills again, drop JZ the
+      same way.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
