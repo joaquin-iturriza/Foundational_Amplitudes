@@ -107285,6 +107285,8 @@ entries:
     '9': FA-jeanzay-9677ce57
     '15': 'afe50325b6f64d440 (repo-reviewer holding the lock since 03:33 CET; asked to review loopr_mmap_vb2 fb1f01115 and
       loopr_catread a9e733147): on PASS merge both, site sync CC, rerun analysis/loop_r/chunks_check/m10_parity.sh'
+    '10': 'afe50325b6f64d440 (repo-reviewer; step 15''s merge): then cat_read.py on trial_1333''s preds on CC, design rev
+      2 recorded and reviewed'
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -107303,6 +107305,7 @@ entries:
     '17': '2026-12-07T18:26:56+00:00'
     '9': '2026-12-15T01:05:22+00:00'
     '15': '2026-12-15T02:36:21+00:00'
+    '10': '2026-12-15T02:36:29+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
