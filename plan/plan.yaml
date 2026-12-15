@@ -15825,8 +15825,6 @@ entries:
     42: Send Joaquin one verified status of every open line of work, each line read from its live source (site runs, the result
       file, his decisions and messages), never from plan notes; contradictions between plan notes and sources fixed on the
       plan (told Joaquin 2026-12-14T21:2x)
-    46: 'OWED requests: plan next lists every step answering a request of Joaquin''s with nothing sent since (age, waits on);
-      Stop note on a ROUTINE hand-back from such an entry over 6 h; replay test of fg_preproc step 5 (2026-12-14T17:34)'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16640,11 +16638,6 @@ entries:
       if:
       - 'status built and spot-checked against its sources: send it'
       - 'a source unreadable: say not checked in that line'
-    46:
-      feeds: Joaquin 2026-12-15 'you have everything written down and it's your job to keep track of this'
-      if:
-      - 'listed and noted: done after the repo-reviewer pass'
-      - 'a request missed: widen the mapping'
   step_waits:
     '35': 2026-12-21 re-measure refusals on 2026-12-14..12-21, the window after the 2026-12-13 gate changes
     '40': 2026-12-21 weekly failure-history rerun, one week after the 2026-12-13/14 liveness and gate changes
@@ -16654,7 +16647,6 @@ entries:
       status42_raw.txt)'
     '42': '2026-12-16 the main session sends the hand-back of 2026-12-15 (lists in scratchpad 791708034371: set_aside_list.txt,
       status42_raw.txt)'
-    '46': 2026-12-16 a fresh repo-reviewer, launched after the stale lock (03:25 local 12-15), passes the backlog
   owner:
     agent: a8a6005eda7f42399
     state: working
