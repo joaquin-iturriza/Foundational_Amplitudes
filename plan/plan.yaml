@@ -15821,10 +15821,6 @@ entries:
       (lists scratchpad keep.txt, fams.txt; keep file committed and synced first; protect set checked with the extrap_explain
       owner); (b) per-trial packing of small files (plots_0, sigma_stage, logs) into one archive at trial end, with a test;
       (c) find why DRIVE_DONE never landed on Jean Zay for 471 done s4bft searches and fix it so prune.py prunes them'
-    42: 'Main session, whole-site block (D847): after the JZ file scan FA-jeanzay-bef0bb68 ends, archive old run families
-      no open study reads (scripts/archive_runs.sh, item jz_archive_store), lfs quota before/after; then site sync jeanzay
-      FA and confirm JZ HEAD = trunk to Joaquin; also clear the lxplus checkout''s local edits to tracked files (mimic_measure.py,
-      docs/results.tex, plan/plan.yaml) that block its sync, after reading the diff'
     43: pass --lap-pe through job_catalog_v3_short.sh for both arms, copy trial_1262's sigma_stage files from lxplus, check
       locally, re-review, submit both PP4 reads
     44: 'Jean Zay: move the archive tars from SCRATCH /lustre/fsn1/projects/rech/itg/ulm49ia/runs_archive_staging_20261215
@@ -16652,11 +16648,6 @@ entries:
       if:
       - 'archive frees >=50k files: report counts before/after to Joaquin'
       - 'archive refused or fails: fix the gap, retry, report'
-    42:
-      feeds: 'Joaquin 2026-12-15: run everything on the other sites (D955); fix crashes and continue (D954)'
-      if:
-      - 'WORK below ~450k files: restore, 57-run batch and five qn reruns proceed'
-      - 'still near cap: archive further families and report'
     43:
       feeds: whether the held dan_on_v4 PP4 figures go to Joaquin drawn from reads with the trained Laplacian basis
       if:
@@ -16671,8 +16662,6 @@ entries:
     '40': 2026-12-21 weekly rerun of the failure-history extraction
     '38': FA-ccin2p3-10e109b7 FA-ccin2p3-fc1010ec
     '41': FA-jeanzay-cfdd9c92 FA-jeanzay-0a8bdfb1 FA-jeanzay-3ba2b266 FA-jeanzay-a2dc3a3e FA-jeanzay-1c6a2c6d FA-jeanzay-790757f1
-      FA-jeanzay-e0b2c88a
-    '42': FA-jeanzay-cfdd9c92 FA-jeanzay-0a8bdfb1 FA-jeanzay-3ba2b266 FA-jeanzay-a2dc3a3e FA-jeanzay-1c6a2c6d FA-jeanzay-790757f1
       FA-jeanzay-e0b2c88a
     '43': FA-ccin2p3-30bbf325
     '44': FA-jeanzay-a357cc9a
