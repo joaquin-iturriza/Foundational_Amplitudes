@@ -49,9 +49,10 @@ def search(arm, case):
 def site(searches):
     from analysis.ft_edge.reread import last_attempt, one
     out = {}
-    for s in searches:
-        for seed in SEEDS:
-            rd = last_attempt(os.path.join(ROOT, "runs", s, f"trial_{9000 + seed:04d}"))
+    for tok in searches:   # <search> (its reruns, seeds 42-44) or <search>@<hp_idx> (one search trial, key "best")
+        s, _, hp = tok.partition("@")
+        for seed in (["best"] if hp else SEEDS):
+            rd = last_attempt(os.path.join(ROOT, "runs", s, f"trial_{int(hp) if hp else 9000 + seed:04d}"))
             try:
                 rec = one(rd, "test")
                 mf = os.path.join(rd, "plots_0", "per_process_metrics.json")
@@ -83,7 +84,7 @@ def collect(path):
         if rec:
             z = np.load(io.BytesIO(base64.b64decode(rec["arrays"])))
             arr.update({f"{t}/{k}": z[k] for k in z.files})
-    tag = "_".join(sorted({t.split("|")[0].replace("fgft_full_", "") for t in d}))[:80]
+    tag = "_".join(sorted(d))   # the run keys (search|seed): a best-trial read and a rerun read never share a file
     f = os.path.join(DATA, f"ft_read_{hashlib.md5(tag.encode()).hexdigest()[:8]}.npz")
     np.savez_compressed(f, _meta=np.array(json.dumps(meta)), **arr)
     print(f"{f}: {sum(1 for m in meta.values() if not m['missing'])} of {len(meta)} runs with predictions")
@@ -123,9 +124,9 @@ def blew_up(r, curve):
     return None
 
 
-def cell(meta, runs, arm, case):
+def cell(meta, runs, arm, case, seeds=SEEDS):
     out, cuts = {}, None
-    for seed in SEEDS:
+    for seed in seeds:
         t = f"{search(arm, case)}|{seed}"
         if t not in runs:
             out[seed] = {"missing": (meta.get(t) or {}).get("missing", "not read")}
@@ -139,19 +140,21 @@ def cell(meta, runs, arm, case):
 
 def gm(c):
     v = [x["m"] for x in c.values() if "m" in x]
-    return (float(np.exp(np.mean(np.log(v)))), float(max(v) / min(v))) if len(v) == len(SEEDS) else (None, None)
+    return (float(np.exp(np.mean(np.log(v)))), float(max(v) / min(v))) if v and len(v) == len(c) else (None, None)
 
 
 def verdict(G, B, G0=1.0):
     return "B better" if G > B * G0 else "A better" if G < G0 / B else "level"
 
 
-def analyse():
+def analyse(best=False):
+    """best: each search's best trial alone (one seed, before the reruns; key \"best\")"""
+    seeds, sfx = (("best",), "_best") if best else (SEEDS, "")
     meta, runs = load()
     res = {}
     for name, c in COMP.items():
         cases = c["cases"] + [x for x in (c.get("floor"), c.get("beside")) if x]
-        R = {case: {a: cell(meta, runs, c[a], case) for a in ("A", "B")} for case in cases}
+        R = {case: {a: cell(meta, runs, c[a], case, seeds) for a in ("A", "B")} for case in cases}
         rows = {}
         for case in cases:
             (mA, sA), (mB, sB) = gm(R[case]["A"]), gm(R[case]["B"])
@@ -167,8 +170,8 @@ def analyse():
             f = rows[c["floor"]]
             f["verdict"] = "floor: " + ("gap survives" if not (1 / f["band"] <= f["G"] <= f["band"]) else "level")
         res[name] = {"A": c["A"], "B": c["B"], "G0": G0, "cases": rows, "runs": R}
-        figure(name, c, R, cases)
-    json.dump(res, open(os.path.join(DATA, "ft_read.json"), "w"), indent=1)
+        figure(name + sfx, c, R, cases)
+    json.dump(res, open(os.path.join(DATA, f"ft_read{sfx}.json"), "w"), indent=1)
     for name, v in res.items():
         print(name, f"A={v['A']} B={v['B']} G0={v['G0']}")
         for case, w in v["cases"].items():
@@ -221,6 +224,6 @@ if __name__ == "__main__":
     elif cmd == "collect":
         collect(rest[0])
     elif cmd == "analyse":
-        analyse()
+        analyse(best="--best" in rest)
     else:
         selftest()
