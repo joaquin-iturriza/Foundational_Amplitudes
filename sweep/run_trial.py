@@ -18,6 +18,8 @@ import argparse
 import json
 import math
 import os
+import re
+import shutil
 import signal
 import sys
 import time
@@ -436,6 +438,39 @@ def _drop_last_model(cfg, run_dir, run_idx, t_steps):
             print(f"[run_trial] removed the last model {f} (the best checkpoint is kept)")
 
 
+def _pack_plots(run_dir):
+    """Every plots_<i>/ under the trial's run dir (its sigma_stage's and its cells' too) packed into one
+    <run_dir>/plots.tar, checked member by member against the disk before the originals go: a trial left ~15 of its
+    ~32 inodes there, and Jean Zay's WORK file quota (500k) filled on 3.7k s4bft trials (2026-12-15). Plotting stays
+    on; read a plot with `tar -xf plots.tar <member>`. out_*.log and sigma_stage's data files stay as they are:
+    experiment.py (the orders source), tools/eval_delta.py and fine-tunes based on <run>/sigma_stage read them."""
+    import tarfile
+    dirs = sorted(os.path.join(r, d) for r, ds, _ in os.walk(run_dir) for d in ds
+                  if re.fullmatch(r"plots_\d+", d) and not os.path.islink(os.path.join(r, d)))
+    files = [os.path.join(r, f) for d in dirs for r, _, fs in os.walk(d) for f in fs]
+    out = os.path.join(run_dir, "plots.tar")
+    if not files or os.path.exists(out):
+        return
+    try:
+        with tarfile.open(out + ".part", "w") as tf:
+            for f in files:
+                tf.add(f, arcname=os.path.relpath(f, run_dir))
+        with tarfile.open(out + ".part") as tf:
+            got = {m.name: m.size for m in tf.getmembers()}
+        want = {os.path.relpath(f, run_dir): os.path.getsize(f) for f in files}
+        if got != want:
+            raise OSError("plots.tar lists %d members, the disk holds %d files" % (len(got), len(want)))
+        os.replace(out + ".part", out)
+    except OSError as e:                           # a full disk keeps the plots as they are
+        print(f"[run_trial] plots not packed: {e}")
+        if os.path.exists(out + ".part"):
+            os.remove(out + ".part")
+        return
+    for d in dirs:
+        shutil.rmtree(d)
+    print(f"[run_trial] packed {len(files)} plot files of {len(dirs)} plots dirs into {out}")
+
+
 def _write_summary(cfg, sampler, eos_dir):
     results = sampler.all_results()
     best    = sampler.best_result()
@@ -649,6 +684,7 @@ def main():
             val_loss        = float(result["val_loss"]) if "val_loss" in result else None
             proc_val_losses = result.get("proc_val_losses")
             _drop_last_model(cfg, run_dir, run_idx, t_steps)
+        _pack_plots(run_dir)
 
         # Use transfer-ratio geometric mean as HPO objective when scaling law
         # params are available; fall back to the configured objective otherwise.
