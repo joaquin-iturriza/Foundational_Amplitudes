@@ -336,7 +336,7 @@ def read(step):
 
 FIG = os.path.join(HERE, "figs")
 LAB = {"uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$", "uubar_ZZ_nlo": r"$u\bar u\to ZZ$",
-       "gg_ttbar_nlo": r"$gg\to t\bar t$", "uubar_Zg_nlo": r"$u\bar u\to Zg$", "v4_epem_ccxg_nlo": r"$e^{+}\!e^{-}\to c\bar c g$"}
+       "gg_ttbar_nlo": r"$gg\to t\bar t$", "uubar_Zg_nlo": r"$u\bar u\to Zg$", "v4_epem_ccxg_nlo": r"$e^{+}\!e^{-}\to c\bar c g$", _DDG: r"$u\bar u\to d\bar d g$"}
 ARM = {"vb": {"label": r"target $V/B$", "color": "blue", "marker": "o"},
        "vbk": {"label": r"target $V/(BK)$", "color": "vermillion", "marker": "s"},
        "vbks": {"label": r"target $V/(BK_{\rm soft})$", "color": "green", "marker": "^"},
