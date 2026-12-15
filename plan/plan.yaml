@@ -97559,6 +97559,11 @@ entries:
       costs a random init 4.8x (step 8) and 7.6x (step 11); the fine-tune search picks an lr that costs even scratch 6.4x
       (step 11) and 9.7x (step 6); the rest of the path is 2.84x at step-3 picks and nothing at step-7 picks. The parent''s
       weights never resolve as helping or hurting (F@S/N@S 0.51, 1.74, within).'
+  - at: '2026-12-15T02:32:56+00:00'
+    text: '2026-12-15 03:35: s9parts split drawn @5ec8cd551 (ft_edge_s9parts: S, SP, SP+tok; ft_edge_s9parts2: SP, SP+mom,
+      SP+mass); in s9parts the tokenizer arm shared blue squares with from scratch: recoloured to purple hexagons in analysis/ft_edge/step2_read.py:261,
+      UNCOMMITTED (commit refused by the repo-reviewer backlog hook); after the reviewer pass: commit it, FTEDGE_STEP=6 step2_read.py
+      --figs-only, resend s9parts.'
   step_waits_at:
     '2': '2026-12-14T15:04:10+00:00'
     '3': '2026-12-15T01:36:54+00:00'
