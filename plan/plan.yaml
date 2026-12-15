@@ -18756,6 +18756,20 @@ entries:
       -> ../models, absent on CC; runs/cov_v4_long_hpo8_cc_68224/trial_1262 absent on CC and Jean Zay, not in runs_archive
       on STORE; its sweep''s PRUNED.json (2026-11-05, best_hp 1262) does not list it deleted. lxplus not checked. dan_on_v4.py
       --pp4-read now also prints per-probe medians and --pp4-draw their change (5559708bd, tests/test_dan_on_v4_pp4_change.py).'
+  - at: '2026-12-15T15:49:01+00:00'
+    text: '2026-12-15 step 41(a): scripts/archive_runs.sh took a family only as runs/<family>_*, while all 28 families of
+      plan/debris_lists/jz_arch_fams_20261215.txt and the 16 s4bft of jz_arch_s4bft16_20261215.txt are exact directory names
+      (scratchpad jz_runs_ls.txt: exact=1, prefixed=0 each), so the handed-off job would have printed ''no directories'' for
+      every one; fixed d279d568d, tests/test_archive_runs_keep.py 2 pass. site sync jeanzay fails (fetch-pack: invalid index-pack
+      output, then bundle fetch timeout; WORK 497952/500000 files), so the fixed script (md5 256b9ffd = trunk) and the keep
+      list went to SCRATCH zz_archive_20261215 by site copy (local->CC->JZ) and run as CPU jobs (output in HOME, none on WORK):
+      FA-jeanzay-10b13e35 (28 families + zz_smoke, D96 approves deleting it; archived), FA-jeanzay-8f0a79e9 (--keep, 16 closed
+      s4bft), FA-jeanzay-95b8359e (files per top-level dir outside the checkout); dest STORE/runs_archive. FA-jeanzay-bef0bb68:
+      checkout top dirs ~265k of the 497952 files. Repo-reviewer adc799404d43c2a57 on the code backlog found 41(b)/(c) defects,
+      fixed f3cfd8951 (PASS, watermark advanced): _pack_plots (cac825a8c) had tarred per_process_metrics.json away with the
+      plots (now .png/.pdf only; trials packed on CC between its sync and f3cfd8951 keep the json inside plots.tar); prune
+      rule 4 now takes plots tars; drive_mark.py marks only driver-done searches; a dropped mark removes DRIVE_DONE on the
+      sites. CC synced to f3cfd8951; lxplus (803d7bed8) predates cac825a8c; Jean Zay at c8b4dcfd7.'
   handoff:
     state: 'Task 1, the dan_on_v4 PP4 read: FA-ccin2p3-098f576b exited 1 with AssertionError (0, probes differ) at analysis/catalog_case/dan_on_v4.py:168,
       because Daniel''s reads SCRATCH/zz_v4_short_dan_c_best are gone on CC (`site run ccin2p3 FA -- ls`). Rerunning it needs
