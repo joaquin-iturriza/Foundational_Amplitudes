@@ -16666,8 +16666,7 @@ entries:
   step_waits:
     '35': detach refusal_cost
     '40': 2026-12-21 weekly rerun of the failure-history extraction
-    '38': 2026-12-16 the main session cold-reads and sends the 7 held figures handed back 2026-12-15 (captions in scratchpad
-      71602535 cap_owed_*.txt)
+    '38': FA-ccin2p3-10e109b7
     '41': FA-jeanzay-10b13e35 FA-jeanzay-8f0a79e9 FA-jeanzay-95b8359e
     '42': FA-jeanzay-10b13e35 FA-jeanzay-8f0a79e9 FA-jeanzay-95b8359e
     '43': FA-ccin2p3-10e109b7
@@ -18862,7 +18861,7 @@ entries:
     '43': '2026-12-15T15:59:40+00:00'
     '44': '2026-12-15T01:36:46+00:00'
     '45': '2026-12-15T01:37:03+00:00'
-    '38': '2026-12-15T04:07:27+00:00'
+    '38': '2026-12-15T16:00:23+00:00'
     '39': '2026-12-15T03:49:55+00:00'
     '46': '2026-12-15T01:56:41+00:00'
   setup:
