@@ -18509,6 +18509,14 @@ entries:
       of WRITERS | FLOW_PROGS or an interpreter (one list, SENDS); find -delete / -exec writer, shred and unlink count as
       writes. tests/test_check_harms.py: 28 bypasses + 25 flow bypasses refused, misfires 8/10 pass; test_setup_scenarios
       471/479, the same 8 failures as trunk (detach gvinterp_suites2).'
+  - at: '2026-12-15T01:26:01+00:00'
+    text: '2026-12-15 step 41 done: the three asks it names are all withdrawn with his words (plan.load() asks, read 2026-12-15T01:3x):
+      agent_redesign 2026-11-20T01:53 and 02:06 lxplus costing refusals withdrawn 2026-12-14T21:55 by D543 ''But I''m explicitly
+      asking you to do it, what else does the classifier need?'' (fix live, site_gate.py:286-287); draft_rewrite 2026-12-09T16:26
+      four draft changes withdrawn 21:46 by D882/D881/D880 (Benchmark paragraph kept as a step); kit_twoloop_data 2026-12-08T15:21
+      batch-size axis withdrawn 21:47 by D904 ''Maybe we run with a fixed batch size, and the lr found, and we settle it like
+      that, to be consistent''. None of the three reaches Joaquin. The open asks of 2026-12-15 on kit_twoloop_data (01:03
+      batch shown, 01:06 Jean Zay go) are new asks of that entry''s owner, not these.'
   handoff:
     state: 'Step 42 is on branch ar42 (worktrees/wt-ar42, commits 70d3329c3..b03ffa231), not merged. The harm tests and recorded
       misfires are in tests/test_check_harms.py (commit 70d3329c3 onward). Applied: entry 12 piped --check/--help pass (fb8aa2821);
