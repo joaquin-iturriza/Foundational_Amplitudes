@@ -18511,6 +18511,14 @@ entries:
       batch-size axis withdrawn 21:47 by D904 ''Maybe we run with a fixed batch size, and the lr found, and we settle it like
       that, to be consistent''. None of the three reaches Joaquin. The open asks of 2026-12-15 on kit_twoloop_data (01:03
       batch shown, 01:06 Jean Zay go) are new asks of that entry''s owner, not these.'
+  - at: '2026-12-15T01:31:07+00:00'
+    text: '2026-12-15 steps 43-45 built, waiting only on the repo-reviewer pass: 43 part-holds (site decide --covers item:part
+      --forbids, ~/.local/bin/site:3313-3324,3390-3415; D952 holds kit_twoloop_data:git_history_rewrite, item active; .claude/hooks/part_hold_guard.py
+      registered, commit 6f77b83ce, 38 tests pass in .venv-cpu); 44 decide_closes_ask Stop condition f5ae53185 (tests/test_decide_closes_ask.py);
+      45 one_answer_guard a5a1404f8 (tests/test_one_answer_route.py; 11 pass). Previous repo-reviewer a971e02727bc0df20 (dead)
+      blocked only storyline4b EE_SQRTS, fixed fa3ae62a7; re-check launched as repo-reviewer a2e75d4dab464af6b. Supervisor
+      found dead 2026-12-15 ~01:29Z (site digest: last pass 65 min ago; no process; two loop_transfer_uudd runs SUBMITTED
+      in runs.db were COMPLETED on poll); told the main session to restart it.'
   handoff:
     state: 'Step 42 is on branch ar42 (worktrees/wt-ar42, commits 70d3329c3..b03ffa231), not merged. The harm tests and recorded
       misfires are in tests/test_check_harms.py (commit 70d3329c3 onward). Applied: entry 12 piped --check/--help pass (fb8aa2821);
