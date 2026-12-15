@@ -94537,9 +94537,9 @@ entries:
       HPO objective stay on val_loss_no_reg'
   owner:
     agent: a93458cb4a3b10695
-    state: working
+    state: stopped
     since: '2026-12-15T10:08:48.837000+00:00'
-    state_at: '2026-12-15T22:16:43.268000+00:00'
+    state_at: '2026-12-15T22:17:45.809000+00:00'
     context: 112713
     context_at: '2026-12-15T22:23:37+00:00'
   designs:
