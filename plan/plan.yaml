@@ -102774,6 +102774,19 @@ entries:
       stopped by SIGTERM, relaunched as detach s4bft_drive14_jzback (scratchpad s4bft_shard{0..9}.sh, s4bft_species_shard{1..4}.sh);
       step 10 waits on it. Headroom ~50.6k files against ~32 files per trial at peak: if JZ quota fills again, drop JZ the
       same way.'
+  - at: '2026-12-15T23:52:21+00:00'
+    text: '2026-12-16 01:10: step 8 B2 FA-ccin2p3-a80b32bd ended COMPLETED but read nothing: 208 of 208 zero-shot reads (104
+      probes x v4_qn, v4_pid) errored in the log. (a) 202: data.require_audit refused the probes'' mimicB train pools (''never
+      audited'') and 2 dc_ catalog train_lhe pools; (b) 6 (dc_csx_wphh, dc_scx_wmhh, dc_ssx_zhh, x2 arms): datagen.py:599
+      ''a pool of this name exists with n_events=100000, the request is 13000/8000/17000; never overwritten''. Cause of (b):
+      mg5_pipeline_final.lhe_pp_recipe drops the entry''s store_tag (the tree recipe keeps it for train, mg5_pipeline_final.py:5120),
+      so a dc_ mimicB read resolves to the catalog''s 100000-event train_lhe block; all 8 dc_ probes (n_train 2000-72000 in
+      recipes/mimic_stageb_probes.yaml) hit it once audited. Fixes: job_mimic_stageb_read.sh now fails when any read errors
+      (1d9268cdf; replayed on a one-line error fixture); 8 CC CPU audit shards of recipes/mimic_stageb_probes.yaml:train (scripts/job_audit_pools.sh,
+      FA-ccin2p3-05a66bb2 3f5cce7b 86179590 4018bec8 eec387f1 ec6db6db 22826f39 7cf29edf, target stageB_audit 0.5 h); step
+      8 waits on them. Still to fix before B2 is resubmitted (CC interactive, as a80b32bd): lhe_pp_recipe to carry store_tag
+      on the train role (identity changes only for tagged entries), then the 8 dc_ mimicB pools cut from the catalog''s train
+      block with tools/subset_pool.py (the design''s ''train blocks each cut from one full MadEvent run''), audited.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
