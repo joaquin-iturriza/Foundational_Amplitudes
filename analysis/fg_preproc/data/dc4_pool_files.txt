@@ -1,0 +1,10 @@
+dc_gg_gttx_13000-13000GeV_train_lhe_amplitudes.alphas.npy
+dc_gg_gttx_13000-13000GeV_train_lhe_amplitudes.npy
+dc_gg_gttx_13000-13000GeV_train_lhe_amplitudes.npy.audit.json
+dc_gg_gttx_13000-13000GeV_train_lhe_amplitudes.npy.identity.json
+dc_gg_gttx_13000-13000GeV_train_lhe_amplitudes.npy.recipe.json
+dc_sxsx_sxsxh_13000-13000GeV_train_lhe_amplitudes.alphas.npy
+dc_sxsx_sxsxh_13000-13000GeV_train_lhe_amplitudes.npy
+dc_sxsx_sxsxh_13000-13000GeV_train_lhe_amplitudes.npy.audit.json
+dc_sxsx_sxsxh_13000-13000GeV_train_lhe_amplitudes.npy.identity.json
+dc_sxsx_sxsxh_13000-13000GeV_train_lhe_amplitudes.npy.recipe.json
