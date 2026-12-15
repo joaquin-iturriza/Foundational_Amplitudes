@@ -18539,10 +18539,12 @@ entries:
       undefined (zip in scratchpad 791708034371/draft_overleaf.zip). tests/test_overleaf_pack.py 2 pass (unused figure, json,
       .sh and an unused .bst out; used figure, .bib, .bst in; a zip with an undefined citation refused and removed). Line
       added to .claude/context/fa-git-and-release.txt (claudemd-keeper pillar: its review is due).'
+    sent: 2026-12-15T03:42
   - at: '2026-12-15T03:31:45+00:00'
     text: '2026-12-15 steps 43-46 done: repo-reviewer afe50325b6f64d440 advanced the watermark to 4d10ad6b7 (.claude/.review_state/repo-reviewer),
       which contains 6f77b83ce (part-holds), f5ae53185 (decide_closes_ask), a5a1404f8 (one_answer_guard), 38a3411c2 (OWED
       requests) and cb1337ced (owner_state sent-working); 6dbcc1b88 (overleaf_pack) is in the next code backlog (330/520).'
+    sent: 2026-12-15T03:42
   - at: '2026-12-15T03:40:08+00:00'
     text: '2026-12-15 site log id glob fixed live (~/.local/bin/site id_globs/id_find/id_ls used by cmd_logs and _summary_line;
       site_runends.py read_log and condor_log_read_cmd; backups *.bak-20261215-idglob); test tests/test_site_log_id_glob.py
