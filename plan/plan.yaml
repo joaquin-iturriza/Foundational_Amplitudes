@@ -94199,11 +94199,13 @@ entries:
     - FA-ccin2p3-cc7267c4
     - FA-ccin2p3-d8d0746f
     - FA-ccin2p3-f76ca7d9
-    commit: b3d241f31
+    commit: 091d7e462
     paths:
     - analysis/ft_edge/cells.py
     - analysis/ft_edge/data/cells.json
     - analysis/ft_edge/data/readout.json
+    - analysis/ft_edge/data/step10_read.json
+    - analysis/ft_edge/data/step11_read.json
     - analysis/ft_edge/data/step2_read.json
     - analysis/ft_edge/data/step2_traj.json
     - analysis/ft_edge/data/step6_read.json
@@ -94223,6 +94225,7 @@ entries:
     - experiment.py
     - sweep/drive.py
     - sweep/run_trial.py
+    - sweep/sweep_config_ftedge_s13_spsrch_ee_ttbar_nlo.yaml
     - sweep/sweep_config_ftedge_s3_ft_ee_ttbar_nlo_002.yaml
     - sweep/sweep_config_ftedge_s7_ft_bbx_zz.yaml
     - sweep/sweep_config_ftedge_s8_scr_ee_ttbar_nlo.yaml
