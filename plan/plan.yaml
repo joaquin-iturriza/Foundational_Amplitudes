@@ -110560,6 +110560,16 @@ entries:
       0.94, best trial). The 13 TeV re-read under the fixed order vector (6a06a45d1) gives m_g 6.36, m_R 0.35 against results.tex
       claims probe.hd_gg_zh_loop.m_g=12.1, m_R=4.19 (l.292-294) and low_g=12.06 (l.484): the conclusion on that pool changes,
       so the text stands until Joaquin answers (CLAUDE.md, re-measured conclusion).'
+  - at: '2026-12-15T09:58:07+00:00'
+    text: '2026-12-15 3-seed fine-tune read (FA-jeanzay-3e0743e1 reruns, floors FA-jeanzay-2e94b357; ft_read.py @73cdbdee0,
+      data/ft_read.json; curves data/ft_curves_reruns.json from the reruns'' result JSONs on JZ): blow-up rule now on the
+      selection curve mu-MSE (10x its step-500 value): no run of the 54 blew up; the NLL (sigma) rise flags 6 of 6 runs in
+      every cell but the two g g -> Z H cells, listed beside. m = gmean_seeds med|ln(pred/true)|. (i) F_R vs F_g, G = m_R/m_g:
+      e+e- -> H nu nu~ Z 0.0803/0.0577 G 1.39; u u~ -> gamma d d~ g Z 0.159/0.164 G 0.97; g g -> Z H 3.66e-4/3.82e-4 G 0.96;
+      band 2.38 (every 3-seed max/min below it): level on all three. (ii) our pools, G = m_dan/m_ours: 0.0856/0.0454 G 1.89;
+      0.138/0.0760 G 1.82; 1.23e-4/1.26e-4 G 0.98; floor u d~ -> d~ H u G_0 1.79 (level), beside u u~ -> d d~ Z G 3.40: against
+      B*G_0 = 4.27 and G_0/B = 0.75 all three level. Daniel''s pools: floor u d~ -> W+ nu_e nu_e~ G_0 1.16 (level), its two
+      cases wait on step 7. Figures figs/fgft_target_m, figs/fgft_catalogue_our_pools_m (3-seed).'
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
