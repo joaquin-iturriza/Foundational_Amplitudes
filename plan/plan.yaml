@@ -108724,10 +108724,6 @@ entries:
     7: Generate and audit on CC the train pools of dc_gg_gttx and dc_sxsx_sxsxh (FA-ccin2p3-0ebe3f2d), site copy them to Jean
       Zay and audit there, then launch their 4 searches (sweep/sweep_config_fgft_{danqn,v4qn}_dc_{gg_gttx,sxsx_sxsxh}.yaml
       @6a78dbf21) via drive.py
-    8: 'Blow-up rule on the selection curve: ft_read.blew_up reads the validation NLL from the trial log, but the checkpoint
-      is chosen on mu-MSE (training.heterosc_select mu_mse). Apply the rule to the reruns'' val_mse_curve (their result JSONs,
-      as ft_read curves does for the best trials), list the NLL rise beside it, and re-read the cells'' verdicts once FA-jeanzay-3e0743e1,
-      2e94b357 and 5acc1d67 are collected'
   done_when: null
   notes_ref: null
   match: FA-*-fgpre*
@@ -109055,16 +109051,10 @@ entries:
       if:
       - 'pools pass audit: launch the 4 searches'
       - 'generation or audit fails: read the log, fix and rerun the generation'
-    8:
-      feeds: whether the fine-tune cells read as resolved under the design's blow-up rule
-      if:
-      - 'mu-MSE does not rise: cells read on G against the band, the NLL rise reported beside'
-      - 'mu-MSE rises in a seed: that cell listed apart as unresolved with its step'
   step_waits:
     '6': FA-jeanzay-3e0743e1
     '7': FA-ccin2p3-c48e8a82
     '5': FA-jeanzay-2e94b357 FA-jeanzay-5acc1d67
-    '8': FA-jeanzay-3e0743e1, FA-jeanzay-2e94b357, FA-jeanzay-5acc1d67
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
     '2': '2026-12-14T10:59:30+00:00'
