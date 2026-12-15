@@ -94290,6 +94290,8 @@ entries:
     state: working
     since: '2026-12-15T05:29:13+00:00'
     state_at: '2026-12-15T05:29:13+00:00'
+    context: 98754
+    context_at: '2026-12-15T05:32:44+00:00'
   designs:
   - at: '2026-11-28T20:16:43+00:00'
     question: 'Step 2 (the edge is lost in the relative measure too: step 1, analysis/ft_edge/readout.py: at D_train >= 1000
