@@ -110553,6 +110553,13 @@ entries:
       the same events as pair_read''s (n 2000); on our pool loopflag''s 2000 of 5000 events give 6.77 / 1.915 against the
       claims 6.85 / 1.91. Not yet updated: fig:fg_pair and fig:fg_fails still draw the pre-fix 13 TeV point (pair_fgpre_v4b.json
       HD5 med 12.06), and fails.py''s offsets.loop1 median 3.34 includes it.'
+  - at: '2026-12-15T10:10:46+00:00'
+    text: '2026-12-15: step 8 (carry the 13 TeV g g -> Z H re-read into sec:fg-pair) done. pair_read.refixed (aafacff35) puts
+      loopflag.json''s read in place of the pre-fix HD5 read for pair_read.analyse and fails.load. Every claim under both
+      srcs was re-verified at aafacff35 (verify_claims 0 problems, e0723b500), so no other number of sec:fg-pair changes at
+      its shown rounding. Redrawn: pair_fgpre_v4_m (loop-induced point m_R 4.19 -> 0.351, m_g 12.06 -> 6.357), pair_fgpre_v4_ratio_dg
+      (held-out loop-induced 0.459 -> 1.258), fails_offset, fails_shape, fails_offset_pairs and fails_content (13 TeV ZH points);
+      fails_parts and fails_spread unchanged (send_check --changes).'
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
