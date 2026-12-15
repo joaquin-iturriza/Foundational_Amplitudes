@@ -16666,7 +16666,7 @@ entries:
       - 'plan answer cannot take a case site decide takes: extend plan answer, never reopen the bypass'
   step_waits:
     '35': 2026-12-21 re-measure refusals on 2026-12-14..12-21, the window after the 2026-12-13 gate changes
-    '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
+    '40': 2026-12-21 weekly failure-history rerun, one week after the 2026-12-13/14 liveness and gate changes
     '43': a2e75d4dab464af6b
     '44': a2e75d4dab464af6b
     '45': a2e75d4dab464af6b
@@ -18583,7 +18583,7 @@ entries:
   step_waits_at:
     '36': '2026-12-04T10:25:38+00:00'
     '37': '2026-12-04T14:25:13+00:00'
-    '40': '2026-12-13T21:03:48+00:00'
+    '40': '2026-12-15T01:31:54+00:00'
     '11': '2026-12-13T18:29:05+00:00'
     '12': '2026-12-13T18:29:15+00:00'
     '30': '2026-12-13T18:29:22+00:00'
