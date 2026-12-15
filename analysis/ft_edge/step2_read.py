@@ -360,8 +360,13 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=(),
                        "singular10_ymin": r"10% smallest $\min_{ij}|s_{ij}|/\hat s$",
                        "bottom50_M2": f"50% smallest {q}"}[reg])
         ax.set_ylabel(yr(target))
-        # fixed order rises left to right: the lower right is free for the label, the upper left for the legend
-        ps.process_label(ax, R.TARGETS[target], loc="lower right")
+        # the label in the right corner away from the rightmost arm's points (the upper left holds the legend): the
+        # order mostly rises left to right, but b b~ -> Z Z's fine-tuned arm sits low (cold read 2026-12-15: on the label)
+        ys = np.log([y for ln in ax.lines for x, y in zip(ln.get_xdata(), ln.get_ydata())
+                     if ln.get_transform() == ax.transData and x > len(order) - 1.5])
+        lo, hi = np.log(ax.get_ylim())
+        ps.process_label(ax, R.TARGETS[target], loc="upper right" if len(ys) and ys.mean() < (lo + hi) / 2
+                         else "lower right")
     ps.layout(fig); ps.apply_headroom(fig)
     # two columns: half the rows, so make_room stretches the range less (cold read 2026-12-14: the band ran to 1e2)
     # the legend split over the first row's two panels, so neither panel's range is stretched far above
