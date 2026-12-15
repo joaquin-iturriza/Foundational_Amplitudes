@@ -1,0 +1,119 @@
+{
+ "kind": "box",
+ "out": "/home/joaquin/work/FA/analysis/fg_preproc/figs/fgft_target_m",
+ "arms": {
+  "Fg": {
+   "label": "target $\\ln(|\\mathcal{M}|^2/F_g)$",
+   "color": "blue",
+   "marker": "o"
+  },
+  "R": {
+   "label": "target $\\ln(|\\mathcal{M}|^2/F_R)$",
+   "color": "vermillion",
+   "marker": "s",
+   "open": true
+  }
+ },
+ "legend": "lower right",
+ "xscale": "log",
+ "xlabel": "$\\mathrm{med}\\,|\\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$",
+ "groups": [
+  "$e^+e^-\\to H\\nu_\\mu\\bar\\nu_\\mu Z$",
+  "$u\\bar u\\to\\gamma d\\bar d gZ$",
+  "$gg\\to ZH$"
+ ],
+ "mark_n": 3,
+ "records": [
+  {
+   "arm": "R",
+   "group": 0,
+   "y": 0.08374892175197601
+  },
+  {
+   "arm": "R",
+   "group": 0,
+   "y": 0.07656216993927956
+  },
+  {
+   "arm": "R",
+   "group": 0,
+   "y": 0.0807628408074379
+  },
+  {
+   "arm": "Fg",
+   "group": 0,
+   "y": 0.05816778726875782
+  },
+  {
+   "arm": "Fg",
+   "group": 0,
+   "y": 0.05770469643175602
+  },
+  {
+   "arm": "Fg",
+   "group": 0,
+   "y": 0.0572248212993145
+  },
+  {
+   "arm": "R",
+   "group": 1,
+   "y": 0.1612953096628189
+  },
+  {
+   "arm": "R",
+   "group": 1,
+   "y": 0.160258486866951
+  },
+  {
+   "arm": "R",
+   "group": 1,
+   "y": 0.15584930032491684
+  },
+  {
+   "arm": "Fg",
+   "group": 1,
+   "y": 0.17049865424633026
+  },
+  {
+   "arm": "Fg",
+   "group": 1,
+   "y": 0.15627261996269226
+  },
+  {
+   "arm": "Fg",
+   "group": 1,
+   "y": 0.16629448533058167
+  },
+  {
+   "arm": "R",
+   "group": 2,
+   "y": 0.00027855249936692417
+  },
+  {
+   "arm": "R",
+   "group": 2,
+   "y": 0.0003803796862484887
+  },
+  {
+   "arm": "R",
+   "group": 2,
+   "y": 0.00046263253898359835
+  },
+  {
+   "arm": "Fg",
+   "group": 2,
+   "y": 0.0002962266735266894
+  },
+  {
+   "arm": "Fg",
+   "group": 2,
+   "y": 0.00032774485589470714
+  },
+  {
+   "arm": "Fg",
+   "group": 2,
+   "y": 0.0005724573566112667
+  }
+ ],
+ "rule_before": []
+}
