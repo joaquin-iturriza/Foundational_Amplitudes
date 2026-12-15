@@ -233,6 +233,13 @@ class Sweep:
                 or getattr(a, "recollect", None)) and not a.dry_run:
             self.requeue_lost(getattr(a, "retry_lost", False), getattr(a, "retry_failed", None),
                               getattr(a, "recollect", None))
+        self.drop_stale_mark()
+
+    def drop_stale_mark(self):
+        """A search taken back after its DRIVE_DONE mark (requeued trials, an --extend) is marked again when it ends
+        (s4bft 2026-12-15: 455 searches marked done, then their lost trials requeued)."""
+        if self.st.get("done_marked") and not self.done():
+            self.st.pop("done_marked")
 
     def requeue_lost(self, lost=True, failed_re=None, recollect_re=None):
         """--retry-lost: every "lost" trial (no RESULT_JSON in its log: the job died without reporting, e.g. a full

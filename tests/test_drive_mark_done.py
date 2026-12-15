@@ -38,3 +38,20 @@ def test_quota_failure_is_not_marked(monkeypatch):
 
 def test_written_is_marked(monkeypatch):
     assert run(ECHO + "MARKED\n", monkeypatch) is True
+
+
+def test_requeued_search_is_marked_again(tmp_path, monkeypatch):
+    """a done-marked search whose trials went back to retry loses its mark on load, so it is marked when it ends"""
+    sw = drive.Sweep.__new__(drive.Sweep)
+    sw.st = {"done_marked": True, "trials": {"0": {"status": "retry"}}}
+    sw.n_trials = 1
+    sw.drop_stale_mark()
+    assert "done_marked" not in sw.st
+
+
+def test_done_search_keeps_its_mark():
+    sw = drive.Sweep.__new__(drive.Sweep)
+    sw.st = {"done_marked": True, "trials": {"0": {"status": "observed", "finished": 1}}}
+    sw.n_trials = 1
+    sw.drop_stale_mark()
+    assert sw.st["done_marked"] is True
