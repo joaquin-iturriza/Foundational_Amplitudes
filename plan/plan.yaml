@@ -103946,6 +103946,7 @@ entries:
     - FA-jeanzay-6da1c9f8
     - FA-jeanzay-7c6114e3
     - FA-jeanzay-8445d3cb
+    - FA-jeanzay-9677ce57
     - FA-jeanzay-97c3baff
     - FA-jeanzay-c9660006
     - FA-jeanzay-cec7f0c2
@@ -103957,7 +103958,7 @@ entries:
     - ccj_17f1ee9dfc09
     - ccj_451d9f893edb
     - ccj_85dd72949ed7
-    commit: d656288c0
+    commit: 4f8eaf362
     paths:
     - analysis/loop_r/check_k_readout.py
     - analysis/loop_r/chunks_cc
@@ -103969,6 +103970,7 @@ entries:
     - analysis/loop_r/data/limits.json
     - analysis/loop_r/data/limits_soft.json
     - analysis/loop_r/data/matched_step3.json
+    - analysis/loop_r/data/matched_step9.json
     - analysis/loop_r/data/pairs_step2d.json
     - analysis/loop_r/figs/forward.png
     - analysis/loop_r/figs/m12_kitladder.png
