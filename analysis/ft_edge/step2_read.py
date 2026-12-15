@@ -269,7 +269,7 @@ if SET in ("s10", "s11"):   # the seed-42 rerun repeats its step-7 search trial 
 NAME9 = dict(NAME) | {"SP+tok": ("from scratch, parent's standardization\n+ only the parent's tokenizer", "#762A83", "h"),
                       "SP+mom": ("from scratch, parent's standardization\n+ only the parent's momentum scale", "#8C510A", "p"),
                       "SP+mass": ("from scratch, parent's standardization\n+ only the parent's mass statistics", "#01665E", "<"),
-                      "SP+osh": ("from scratch, parent's standardization\n+ only the parent's off-shellness statistics", "grey", ">"),
+                      "SP+osh": ("from scratch, parent's standardization\n+ only the parent's off-shell statistics", "grey", ">"),
                       "SP+all": ("from scratch, parent's standardization\n+ all four parent inputs", "#808000", "8"),
                       "NatS": ("random init, fine-tune path", "purple", "v")}
 ORDER9 = ("S", "SP", "SP+tok", "SP+mom", "SP+mass", "SP+osh", "SP+all", "NatS")
