@@ -97364,6 +97364,86 @@ entries:
       h target and the per-trial limit must cover that. Searched: docs/results.tex for prepd_std, target_stats_from, parent_shared,
       shared standardi, target scale, rescaled head; plan.yaml for target_stats_from, width dose, prepd_std (found loop_transfer_uudd
       step 35''s SP arm, not read yet, and ft_edge''s first step-13 design); site decisions for standardi, D737, D746, D762.'
+  - at: '2026-12-15T09:54:22+00:00'
+    question: 'Step 14 (D631 ''really really look into anything and everything you can think of that can explain what''s happening'').
+      On e+e- -> t t~ one loop (V/B) the parent''s pooled target standardization that fine-tunes must use (mu 0.220, sigma
+      5.474, 37.5x the target''s own spread 0.1459) costs a random init 6.18x at its own searched best (step 13 rerun, 3 seeds).
+      Is the cost the width of the standardized target (the network fitting y with spread 0.027 instead of 1), and at which
+      width does it vanish? A width dose at the target''s own mean: sigma 0.361, 0.894, 2.21 (geometric steps between own
+      0.146 and the parent''s 5.474) and 5.474 itself at own mean (the parent''s width without its mean shift; against the
+      step-13 search, which has both, it isolates the mean), each with the step-13 search (batch and lr, 11 trials), each
+      pick against trial 1915.'
+    prior: 'Under D746 (fine-tunes never standardize the target with its own statistics): step 8 SP/S 4.82, step 11 7.64 (at
+      S''s HPs); step 13 search G_SP 3.53 at one seed (finding 2026-12-15T04:37); step 13 rerun SP@1099 3 seeds 5.53e-5 vs
+      S 8.95e-6, ratio 6.18 beyond 2.80, regions 3.56-6.82, trajectory: refit ridge head on SP''s trunk 7.0e-5..1.16e-4 vs
+      2.0-2.1e-5 (the features, not only the head''s scale), weights 2.3-2.4 vs 1.2 from start (data/step13r_read.json @2572b8f48).
+      Own stats of trial 1915 read on CC (runs/ftedge_s7_scr_ee_ttbar_nlo/trial_1915/data_stats.json): prepd_mean 3.2564,
+      prepd_std 0.1459, so under the parent''s statistics y = 0.555 +- 0.027: the shift is 0.55 of the parent''s sigma, the
+      width 1/37.5. Step 12 design FIX (dead end) on the mass stats; docs/results.tex: the shared standardization cost 12x
+      in MSE in distribution at one seed (''hp73 tuned for per-process units''), never dosed. Step 8 on b b~ -> Z Z (finding
+      2026-12-14T15:18): SP/S 0.80 within the band, with the parent''s sigma 5.480 at 2.4x the target''s own 2.30 (prepd_std,
+      data/step10_traj.json): the same ratio as this dose''s lowest rung (0.361/0.146 = 2.47), so if the width ratio is what
+      costs, the 0.361 rung is predicted within. The first step-13 design (2026-12-15T01:43) was a width dose through existing
+      parents (ltu_pre_vb_L22 sigma 1.203, TL1 3.163) at S''s fixed HPs; its FIX (an HP mismatch grows with the width too)
+      is answered here by a search per width. Searched docs/results.tex (target_stats_from, standardization, parent_shared,
+      prepd_std), the plan''s ft_edge evidence and dead ends, site decisions D737, D746, D762: no width dose was run.'
+    measure: 'As step 13''s passed design: each trial at its best checkpoint (val_loss_no_reg under heterosc_select mu_mse,
+      then the sigma stage, D276) re-read from its own predictions (reread.py, readout.py collect): test median |ln((V/B)_pred/(V/B)_true)|
+      on all test events and per region (10% largest V/B, 50% smallest, 10% smallest y_min, rest), MSE(ln) beside it; pick
+      by val_loss_no_reg (D613), val-median pick beside it; G(sigma) = pick / trial 1915 (8.42e-6), read by search_read.py;
+      G at 0.146 is 1 and at 5.474 is the step-13 search''s 3.53 (3 seeds 6.18).'
+    check: 'The measure moves with the width on existing data: own (0.146) S 8.95e-6 vs parent''s (5.474) SP 5.53e-5 at each
+      arm''s own searched best, 6.18 beyond 2.80 (step13r_read.json). Configs sweep/sweep_config_ftedge_s14_w{sd0p3611,sd0p8938,sd2p212,sd5p474}_ee_ttbar_nlo.yaml
+      = sweep_config_ftedge_s13_spsrch_ee_ttbar_nlo.yaml with sweep_name and data.target_stats_from only (diff read); each
+      stats file analysis/ft_edge/data/tstats/<w>/data_stats.json loads through multiplicity_extrap.parent_target_standardization
+      as shared ([3.2564], [w]) (run locally).'
+    fixed: 'Everything of step 13''s search config but the standardization: recipe catalog_v4_datasaving_ee_ttbar_nlo, V/B
+      target, D_train 3162 seed-drawn at seed 42 (D907), all val and test events, 8500 steps single fidelity, MuonAdamW cosine,
+      HETEROSC mu_mse and the sigma stage, D685/D738 knobs (muon_wd 0.01, eta_min 1e-8, warmup 0.10, L2 1e-8, EMA off), base
+      config dsave_parent_treesin_r4, search space batch int_log [128,3162], lr float_log [0.000522,0.0743], dyhpo seed 218330228,
+      11 trials in waves [3,3,2,3]. The one change: the target''s (mu, sigma) = (3.2564 own, w) with w in {0.361, 0.894, 2.21,
+      5.474}; the mean is held at its own value so only the width moves.'
+    control: 'The scratch search ftedge_s7_scr_ee_ttbar_nlo pick trial 1915 (own standardization, test median 8.42e-6; 3-seed
+      8.95e-6 in step 11) and, at the other end, the step-13 search ftedge_s13_spsrch_ee_ttbar_nlo (parent''s, pick 1099 2.97e-5,
+      3-seed 5.53e-5): same search, same budget, best against best.'
+    seeds: One seed (42) per trial as steps 7 and 13; G against readout.band(3162) = 2.38. The 3-seed rerun of a pick follows
+      by step 7's rule (its ratio within a factor 2.38 of the band edge), as step 13's did.
+    outcome: 'G(sigma) at own mean for sigma = 0.146 (1), 0.361, 0.894, 2.21, 5.474, one seed per pick; a pick whose G falls
+      in 1-5.66 is rerun at seeds 42-44 by step 7''s rule, so the curve is read at 3 seeds where it decides. Mean ratio M
+      = G(parent''s 0.220, 5.474) / G(own mean, 5.474) at matched seeds (one seed against step 13''s 3.53, then 3 seeds against
+      6.18), against the band 2.38. Readings by the curve and M: (a) G within up to some sigma* and beyond above it (monotone),
+      M within: the cost is the width; under D746 the next step is a parent pool of width at most sigma*/0.146 times a target''s
+      own spread (the existing parents'' pooled widths read against it, then a fine-tune from such a parent); a rescaled head
+      or own-scale target is not allowed by D746 and goes to Joaquin as a question on D746 with the curve. (b) G beyond already
+      at 0.361: any widening costs, no parent pool fixes it under D746; to Joaquin as a cost of D746 with its curve and that
+      question. (c) G within at every own-mean width including 5.474, M beyond: the cost is the mean shift (0.55 of the parent''s
+      sigma); a re-centred mean is not allowed by D746: to Joaquin as a question on D746 with the curve. (d) G beyond at own-mean
+      5.474 and M beyond: width and mean both cost, each reported (the width from the first rung beyond, the mean by M); next
+      as (a) for the width, as (c) for the mean. (e) G within at every own-mean width and M within, while the parent''s arm
+      stays beyond own (6.18): only the two together cost (an interaction), reported as such at 3 seeds. (f) a non-monotone
+      curve at 3 seeds (beyond at a lower width, within at a higher one): no width effect resolvable; reported with the curve,
+      and the step-13 premise re-read against its seed spread 2.80. Edge rule as step 13''s: a pick within 5% of a window''s
+      log width from an edge gets one wave of 3 past it; blown trials listed apart.'
+    sources: 'band 2.38 <- a measured spread: readout.band(3162) (transfer_relmeasure''s seed and search spreads), as steps
+      7 and 13; widths <- the geometric ladder between the two measured ends (own 0.1459 from trial 1915''s data_stats.json,
+      parent''s 5.474 from dsave_parent_treesin_r4), (5.474/0.1459)^(1/4) = 2.475; picks by val_loss_no_reg <- CLAUDE.md [D613,
+      D614, D636]; D631, D746, D685, D738, D907 <- site decisions; cost <- a measured run time: step 13''s trials on the same
+      config and launch path (trial 1915 759 s at batch 385, batch 2523-3157 trials 1056-1381 s on V100), trials up to 1381
+      s (0.38 h), the per-trial limit --hdr=--time=00:32:00 as step 13''s; 44 trials plus up to 4 x 3 seed reruns = 56 runs
+      x <= 0.38 h, at most ~21 GPU-h; disk <- a measured size: ~30 MB kept per trial (step 7''s trials).'
+    cells: 'target: ee_ttbar_nlo; arm: width 0.361 search, width 0.894 search, width 2.21 search, width 5.474 own-mean search;
+      seed: 42'
+    passed_at: '2026-12-15T09:55:02+00:00'
+    reviewer: 'Re-check of step 14 (width dose at own mean, sigma 0.361/0.894/2.21/5.474, each searched like step 13) against
+      the 4 FIX items, all addressed: next steps (a)-(d) are D746-compliant (a parent pool of width <= sigma*/0.146 x own;
+      rescaled head, own-scale target, re-centred mean go to Joaquin as questions on D746); readings (a)-(f) cover monotone,
+      both costing, interaction and a non-monotone curve, with the mean ratio M formed at matched seeds and needing M beyond
+      2.38; prior now cites b b~ ZZ SP/S 0.80 at 2.4x (predicts rung 0.361 within) and the first step-13 width-dose design
+      and its FIX; cost counts up to 4x3 reruns, 56 runs x <=0.38 h ~21 GPU-h, limit 00:32:00 covers 1381 s. Configs differ
+      from s13 only in sweep_name and target_stats_from (diffs read); check 2: step13r_read.json S 8.95e-6 (spread 1.05) vs
+      SP 5.53e-5 (2.80), 6.18; check 3: one seed per trial as steps 7 and 13, band 2.38, 3-seed reruns where G is in 1-5.66;
+      CC 46G free. Searched results.tex (prepd_std, target_stats_from, parent_shared, shared standardi, target scale, rescaled
+      head), plan.yaml (target_stats_from, width dose, prepd_std), decisions (standardi, D737, D746, D762).'
   handoff:
     state: 'Step-2 group set (main session''s narrowing): 16 figures analysis/ft_edge/figs/ft_edge_s2_{edge,path,weights,hps}_{arms,traj}_{bbx_zz,ee_ttbar_nlo}.png;
       fixes committed today in analysis/ft_edge/step2_read.py: blow-up row of >3 seeds inside its slot and points kept below
