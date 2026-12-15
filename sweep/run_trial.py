@@ -448,7 +448,8 @@ def _pack_plots(run_dir):
     dirs = sorted(os.path.join(r, d) for r, ds, _ in os.walk(run_dir) for d in ds
                   if re.fullmatch(r"plots_\d+", d) and not os.path.islink(os.path.join(r, d)))
     # only figures: per_process_metrics.json and any other data in plots_<i>/ stay (analysis/common/readers.metrics)
-    files = [os.path.join(r, f) for d in dirs for r, _, fs in os.walk(d) for f in fs if f.endswith((".png", ".pdf"))]
+    # a set: a plots_<i>/ nested in another is walked twice (runs/ho2_pre_TLL_*_perm, 2026-12-16)
+    files = sorted({os.path.join(r, f) for d in dirs for r, _, fs in os.walk(d) for f in fs if f.endswith((".png", ".pdf"))})
     if not files:
         return
     n = 0                                          # a later pack of the same dir gets its own tar

@@ -57,3 +57,13 @@ def test_unwritable_keeps_plots(tmp_path, monkeypatch):
     monkeypatch.setattr(tarfile, "open", full)
     _pack_plots(d)
     assert os.path.exists(os.path.join(d, "plots_0/loss.png")) and not os.path.exists(os.path.join(d, "plots.tar"))
+
+
+def test_nested_plots_dir_packed_once(tmp_path):
+    # runs/ho2_pre_TLL_*_perm hold a plots_<i>/ inside another: its files were listed twice and the second remove failed
+    d = tmp_path / "plots_0" / "plots_1"
+    d.mkdir(parents=True)
+    (d / "a.pdf").write_text("a")
+    (tmp_path / "plots_0" / "b.png").write_text("b")
+    _pack_plots(str(tmp_path))
+    assert (tmp_path / "plots.tar").exists() and not (d / "a.pdf").exists()

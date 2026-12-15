@@ -57,7 +57,11 @@ def main():
             skipped += 1
             print(f"SKIP_RECENT {u}", flush=True)
             continue
-        _pack_plots(u)
+        try:
+            _pack_plots(u)
+        except OSError as e:   # one unit failing leaves the others to pack
+            print(f"PACK_FAIL {u}: {e}", flush=True)
+            continue
         packed += 1
     print(f"PACK_PLOTS_DONE shard={a.shard} units={len(todo)} packed_units={packed} skipped_recent={skipped}", flush=True)
 
