@@ -29565,9 +29565,9 @@ entries:
     - 25
   owner:
     agent: ac60657df436efa06
-    state: stopped
+    state: closing
     since: '2026-12-15T01:09:10+00:00'
-    state_at: '2026-12-15T01:26:11+00:00'
+    state_at: '2026-12-15T01:28:31+00:00'
     context: 221591
     context_at: '2026-12-15T01:24:40+00:00'
   findings:
