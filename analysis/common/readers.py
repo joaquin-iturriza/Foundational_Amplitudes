@@ -169,6 +169,8 @@ def site_python(script, args, marker, site="ccin2p3", timeout=900, job=None, job
     job = ["--job"] if (site == "ccin2p3" if job is None else job) else []
     if job and job_timeout:   # the CPU job's own time limit (site run --job defaults to 120 s)
         job += ["--timeout", str(job_timeout)]
+    if job and os.environ.get("SITE_PYTHON_ITEM"):   # registers the job as a run of the item: its end opens an event
+        job += ["--item", os.environ["SITE_PYTHON_ITEM"]]
     r = subprocess.run(["site", "--timeout", str(timeout), "run", *job, site, "FA", "--", cmd], capture_output=True,
                        text=True, timeout=timeout + 100)
     if job and r.returncode == 75 and "CCJ_NO_RESULT" in r.stdout:
