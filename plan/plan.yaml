@@ -100428,7 +100428,8 @@ entries:
       events'' in results.tex (only stage A sec:extrap-copy and the D918 sets), the entry''s dead ends steps 4-7, decisions
       D877/D890/D918.'
   step_waits:
-    '2': FA-ccin2p3-ebce130d
+    '2': 2026-12-16 the main session's cold read of the 24 e+e- -> H H nu_e nu_e~ figures at 365/500/1000/3000 GeV handed
+      back 2026-12-15 (captions scratchpad caps_ee.json), then the results.tex sec:extrap-copy write-up
     '8': 'FA-ccin2p3-580ffe9c
 
       FA-ccin2p3-e1f44e5c
@@ -101744,7 +101745,7 @@ entries:
     '7': '2026-12-07T21:54:19+00:00'
     '8': '2026-12-15T01:07:47+00:00'
     '3': '2026-12-09T12:21:15+00:00'
-    '2': '2026-12-15T00:41:51+00:00'
+    '2': '2026-12-15T01:10:13+00:00'
     '9': '2026-12-14T18:15:44+00:00'
     '10': '2026-12-15T00:49:29+00:00'
   links:
