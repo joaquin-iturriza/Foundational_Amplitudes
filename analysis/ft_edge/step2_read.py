@@ -43,10 +43,11 @@ NATS_REF = "runs/ftedge_s6_ft_ee_ttbar_nlo/trial_9723"
 g = lambda x: float(np.exp(np.mean(np.log(x))))
 
 
-def warm_frac(target):
-    """F's warmup fraction: its HP set's, else its sweep config's fixed value (step 10's runs carry batch and lr only)"""
+def warm_frac(target, arm="F"):
+    """an arm's warmup fraction (F's by default): its HP set's, else its sweep config's fixed value (step 10's runs
+    carry batch and lr only)"""
     import yaml
-    r = next(r for r in RUNS if r["target"] == target and r["arm"] == "F")
+    r = next(r for r in RUNS if r["target"] == target and r["arm"] == arm)
     k = "training.cosanneal_warmup_frac"
     return r["hp"][k] if k in r["hp"] else yaml.safe_load(open(os.path.join(ROOT, "sweep", f"sweep_config_{r['sweep']}.yaml")))["fixed_params"][k]
 
@@ -408,7 +409,10 @@ def fig_traj(target, ps, res=None, order=ORDER, names=NAME, tag=None):
     T = json.load(open(R.TRAJ))
     fig, axs = ps.figure(2, 2)
     # the fine-tuned arm's warmup end (its lr peak), where step 6 reads the rules beside k_x
-    kw = 8500 * warm_frac(target) if any(r["arm"] == "F" for r in RUNS) else None   # 13r: no fine-tuned arm
+    # the warmup end of a drawn arm: F's where it is drawn, else S's settings' (step 2's S, N@S, F@S share them; a
+    # figure without F drew F's line, 1172 against their 1420 on t t~, 2026-12-15)
+    wa = "F" if "F" in order else "S" if "S" in order else None
+    kw = 8500 * warm_frac(target, wa) if wa else None
     blown = {r["run_dir"] for r in RUNS if res and r.get("rid") in res.get("blown", {})}
     kwl = {}
     parented = [a for a in order if not a.startswith("S")]   # S, SP, SP+*, SatF have no parent
