@@ -15824,6 +15824,10 @@ entries:
       (lists scratchpad keep.txt, fams.txt; keep file committed and synced first; protect set checked with the extrap_explain
       owner); (b) per-trial packing of small files (plots_0, sigma_stage, logs) into one archive at trial end, with a test;
       (c) find why DRIVE_DONE never landed on Jean Zay for 471 done s4bft searches and fix it so prune.py prunes them'
+    42: 'Main session, whole-site block (D847): after the JZ file scan FA-jeanzay-bef0bb68 ends, archive old run families
+      no open study reads (scripts/archive_runs.sh, item jz_archive_store), lfs quota before/after; then site sync jeanzay
+      FA and confirm JZ HEAD = trunk to Joaquin; also clear the lxplus checkout''s local edits to tracked files (mimic_measure.py,
+      docs/results.tex, plan/plan.yaml) that block its sync, after reading the diff'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16642,6 +16646,11 @@ entries:
       if:
       - 'archive frees >=50k files: report counts before/after to Joaquin'
       - 'archive refused or fails: fix the gap, retry, report'
+    42:
+      feeds: 'Joaquin 2026-12-15: run everything on the other sites (D955); fix crashes and continue (D954)'
+      if:
+      - 'WORK below ~450k files: restore, 57-run batch and five qn reruns proceed'
+      - 'still near cap: archive further families and report'
   step_waits:
     '35': 2026-12-21 re-measure refusals on 2026-12-14..12-21, the window after the 2026-12-13 gate changes
     '40': 2026-12-21 weekly failure-history rerun, one week after the 2026-12-13/14 liveness and gate changes
