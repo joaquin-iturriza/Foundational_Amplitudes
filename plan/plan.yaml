@@ -93898,9 +93898,9 @@ entries:
     '5': '2026-12-16 (D955: resubmit the five one-entry-out pretrainings on Jean Zay/lxplus once site pick places them; blocked
       2026-12-15 by Jean Zay WORK ''Disk quota exceeded'' (touch in sweeps/ refused, the main session''s archive_runs.sh /
       jz_archive_store) and lxplus 0 GPUs fitting 40G)'
-    '6': '2026-12-16 (a site takes the five one-entry-out resubmissions: CC''s project dir locked root:2700 since 2026-12-15
-      ~11:45, Jean Zay sweeps dir not writable, lxplus no GPU fits 40G; re-run site pick FA --jobs 5 --mem 40G --hours 21
-      --allow-jeanzay)'
+    '6': '2026-12-16 (D955: resubmit the five one-entry-out pretrainings on Jean Zay/lxplus once site pick places them; blocked
+      2026-12-15 by Jean Zay WORK ''Disk quota exceeded'' (touch in sweeps/ refused, the main session''s archive_runs.sh /
+      jz_archive_store) and lxplus 0 GPUs fitting 40G)'
     '7': '2026-12-16 (a site takes the five one-entry-out resubmissions: CC''s project dir locked root:2700 since 2026-12-15
       ~11:45, Jean Zay sweeps dir not writable, lxplus no GPU fits 40G; re-run site pick FA --jobs 5 --mem 40G --hours 21
       --allow-jeanzay)'
@@ -93957,7 +93957,7 @@ entries:
     '2': '2026-12-14T14:56:16+00:00'
     '4': '2026-12-15T13:52:44+00:00'
     '5': '2026-12-15T13:52:52+00:00'
-    '6': '2026-12-15T13:49:03+00:00'
+    '6': '2026-12-15T13:52:59+00:00'
     '7': '2026-12-15T13:49:11+00:00'
     '8': '2026-12-15T13:49:20+00:00'
   setup:
