@@ -101753,6 +101753,14 @@ entries:
       Step 8: stageb_contain (7e208b8df): at F=1/8 a list must reach 1008 to hold F=1''s top two in both halves (K=10: 72/223),
       so stage B grows every candidate (recipe 38487c025, 1033 entries, 69.86M events; identity 2066/2066 a415b4832); design
       FIX (B2 read cap) answered at 376cd51ab, in re-review.'
+  - at: '2026-12-15T01:08:11+00:00'
+    text: '2026-12-15 02:10: step 8 stage B design PASS (a5b9651d766dff997, third check; design 2026-12-15T01:01: every candidate
+      of the 104 grown probes, 1033 entries, 69.86M events, recipes/mimic_stageb.yaml @38487c025; B2 scripts/job_mimic_stageb_read.sh
+      @53edf0569). B1 submitted: 24 CPU shards of scripts/job_catalog_v4_regen.sh V4REGEN_RECIPES=recipes/mimic_stageb.yaml
+      V4REGEN_N=24 (FA-ccin2p3-580ffe9c ... 4ff41afa, listed on the step-8 wait), --time 3 h, target 1 h (plan target stageB_B1_gen),
+      ~76 core-h estimate, no GPU; CC /sps/lpnhe 62 GB free at submission vs ~19.4 GB. On their end: B2 (site submit ccin2p3
+      FA scripts/job_mimic_stageb_read.sh --item extrap_explain, 1 GPU, <= 2 GPU-h), then B3 compute per group with --grow-factors
+      and --grow-reads v4_qn=$SCRATCH/zz_mimicB_reads_v4_qn v4_pid=..., then the resolved count against 55.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
