@@ -16668,6 +16668,7 @@ entries:
     '35': '2026-12-21: re-measure refusal cost on 2026-12-14..12-21, the first full week after the 2026-12-13 gate changes
       (token_share.py --refusals), against 2026-12-04..12-11 and 2026-11-09..23'
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
+    '43': a2e75d4dab464af6b
   owner:
     agent: a8a6005eda7f42399
     state: working
@@ -18580,6 +18581,7 @@ entries:
     '35': '2026-12-14T00:20:10+00:00'
     '41': '2026-12-14T12:38:04+00:00'
     '42': '2026-12-14T12:10:14+00:00'
+    '43': '2026-12-15T01:30:26+00:00'
   setup:
     lines:
     - text: The main session's Stop runs plan_check.py through dispatch.py (settings.json:38, under Stop); figures_handed_back
