@@ -102432,6 +102432,13 @@ entries:
       Step 8 B1: all 24 shards failed at start (prebuild_recipes split_counts(0,0) on n_val=n_test=0), fixed df13666ee (tests/test_prebuild_zero_roles.py),
       resubmitted FA-ccin2p3-02def212 ... f87c600b, step 8 waits on them. lxplus sync still refused: its checkout has local
       edits to tracked mimic_measure.py, docs/results.tex, plan/plan.yaml (site sync lxplus FA, 02:45).'
+  - at: '2026-12-15T10:35:09+00:00'
+    text: '2026-12-15 11:35: Jean Zay WORK at its file quota (main session): step 10 trials FA-jeanzay-51b1a63e, 92b419ce,
+      09c7b533 failed with empty logs. The 14 drivers were restarted without --allow-jeanzay and with --retry-lost (detach
+      s4bft_drive14_nojz; shard scripts in scratchpad s4bft_shard{0..9}.sh, s4bft_species_shard{1..4}.sh). CC refused the
+      trials'' train pools (AUDIT_REFUSED: an older audit format, bytes unchanged; 276 log lines), so 8 CC audit shards of
+      the 38 s4bft recipes'' train pools went out: FA-ccin2p3-760c3ac7 684777f5 5f14abac da92ed7f 3f9ba682 3d6a8b95 739bb1c6
+      b6a482d3. lxplus is still blocked by its checkout''s local edits. Put --allow-jeanzay back once the quota clears.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
