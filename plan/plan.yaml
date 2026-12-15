@@ -94167,7 +94167,9 @@ entries:
   decisions:
   - D631
   - D636
-  next: null
+  next:
+    2: 'Step 12 (step 9 outcome (a)): N@S, F@S and F with fine_tune.mass_stats=own against step 6''s same arms, t t~ one loop,
+      step-3 picks, seeds 42-44, 9 runs (submit_step2.py --picks s3 --mass-own); read X+mown/X in test median per region'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -97436,6 +97438,13 @@ entries:
       by: a055df9c90a040366
     checked_by: af71385debac9f8ab
     checked_at: '2026-12-13T17:40:09+00:00'
+  step_why:
+    2:
+      feeds: whether the parent's mass-column statistics are part of why the fine-tune path loses the edge on t t~ one loop
+        (D631), and whether refitting them is a repair that keeps D746
+      if:
+      - 'X+mown/X below 1/s: report the refit as a repair keeping D746 with its figure'
+      - 'within: the mass part does not carry into the fine-tune arms; design step 9''s part (5), the head map and the init'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
