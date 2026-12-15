@@ -16656,6 +16656,8 @@ entries:
     '40': 2026-12-21 weekly failure-history rerun, one week after the 2026-12-13/14 liveness and gate changes
     '38': 2026-12-16 the main session cold-reads and sends the 7 held figures handed back 2026-12-15 (captions in scratchpad
       71602535 cap_owed_*.txt)
+    '41': '2026-12-16 the Jean Zay sync lands (main session, quota): then archive_runs --keep for the 16 closed s4bft searches
+      and sweep/drive_mark.py for them'
   owner:
     agent: adebe651be9e37678
     state: working
@@ -18652,7 +18654,7 @@ entries:
     '12': '2026-12-13T18:29:15+00:00'
     '30': '2026-12-13T18:29:22+00:00'
     '35': '2026-12-15T01:31:40+00:00'
-    '41': '2026-12-14T12:38:04+00:00'
+    '41': '2026-12-15T14:08:51+00:00'
     '42': '2026-12-15T03:50:03+00:00'
     '43': '2026-12-15T03:40:43+00:00'
     '44': '2026-12-15T01:36:46+00:00'
