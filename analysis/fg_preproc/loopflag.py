@@ -113,32 +113,30 @@ def analyse():
         print(json.dumps({k: (round(x, 3) if isinstance(x, float) else x) for k, x in v.items()}))
     sys.path.insert(0, HERE)
     from fails import ARMS, draw
-    # one panel per arm: per probe, the run's predicted level med q against the true level med t, as read (filled)
-    # and with the loop flag off (open), y = x the truth
-    recs, arms = [], {}
+    # 2x2 panels (Joaquin's cold read 2026-12-15: at most 4 arms a panel, legend inside an axes): rows the target,
+    # columns the held-out g g -> Z H pool; per panel the five trained loop-induced processes (one arm, grey) and the
+    # held-out one (vermillion), each as read (filled) and with L_QCD = 0 in its order features (open): the level error
+    recs, arms, pan = [], {}, []
     for i, a in enumerate(RUNS):
-        for n in SRC:
-            v = st.get((n, a))
-            if v is None:
-                continue
-            for var, op in (("asis", False), ("flagoff", True)):
-                k = f"{n}/{var}"
-                # colour names the process (its as-read arm in the legend), fill the variant (two grey keys)
-                arms.setdefault(k, {"label": None if op else LABEL[n], "marker": "*" if n in HELD else "o",
-                                    "color": f"C{list(SRC).index(n)}", "open": op, "line": "", "ms": 7 if n in HELD else 4})
-                recs.append({"panel": i, "arm": k, "x": v["med_t"], "y": v["med_t"] + v["bias_" + var]})
-    arms["key_asis"] = {"label": "order features as read", "marker": "o", "color": "black", "line": "", "key": True}
-    arms["key_off"] = {"label": r"$L_{\rm QCD}=0$ in the order features", "marker": "o", "color": "black", "open": True,
-                       "line": "", "key": True}
-    arms["diag"] = {"label": r"$\mathrm{med}\,T_{\rm pred}=\mathrm{med}\,T_{\rm true}$", "marker": None, "color": "grey",
-                    "line": ":"}
-    for i in range(len(RUNS)):   # y = x over each panel's true range: a point on it predicts the level exactly
-        xs = [d["x"] for d in recs if d["panel"] == i]
-        recs += [{"panel": i, "arm": "diag", "x": x, "y": x} for x in (min(xs), max(xs))]
+        for j, h in enumerate(HELD):
+            k = 2 * i + j
+            pan.append({"label": ARMS[a]["label"]})
+            tag = "" if j == 0 else ", 13 TeV"
+            V = (("asis", False, "as read"), ("flagoff", True, r"$L_{\rm QCD}=0$"))
+            for var, op, vl in V:   # one legend order in every panel: trained first, then the held-out process
+                arms[f"tr/{var}"] = {"label": f"trained, {vl}", "marker": "o", "color": "grey", "open": op, "line": ""}
+            for var, op, vl in V:
+                arms[f"{h}/{var}"] = {"label": rf"$gg\to ZH${tag}, {vl}", "marker": "*", "color": "vermillion",
+                                      "open": op, "line": "", "ms": 9}
+            for var, op, vl in V:
+                for n in TRAINED + [h]:
+                    v = st.get((n, a))
+                    if v is not None:
+                        recs.append({"panel": k, "arm": f"{h if n == h else 'tr'}/{var}", "x": v["med_t"],
+                                     "y": v["bias_" + var]})   # 0: the level predicted exactly
     draw({"kind": "panels", "out": os.path.join(FIGS, "loopflag_levels"), "arms": arms, "records": recs,
-          "panels": [{"label": ARMS["g"]["label"]}, {"label": ARMS["R"]["label"]}], "sharey": False,
-          "xlabel": r"$\mathrm{med}\,T_{\rm true}$", "ylabel": r"$\mathrm{med}\,T_{\rm pred}$", "legend_each": False,
-          "legend_spare": True, "ncols": 3})
+          "panels": pan, "sharey": False, "ncols": 2, "xlabel": r"$\mathrm{med}\,T_{\rm true}$",
+          "ylabel": r"$\mathrm{med}\,(T_{\rm pred}-T_{\rm true})$", "legend_each": True, "legend": "upper left", "panel_loc": "lower right"})
     return st
 
 
