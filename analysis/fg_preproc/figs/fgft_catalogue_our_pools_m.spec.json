@@ -1,0 +1,59 @@
+{
+ "kind": "box",
+ "out": "/home/joaquin/work/FA/analysis/fg_preproc/figs/fgft_catalogue_our_pools_m",
+ "arms": {
+  "v4qn": {
+   "label": "our catalogue",
+   "color": "blue",
+   "marker": "o"
+  },
+  "danqn": {
+   "label": "Daniel's catalogue",
+   "color": "vermillion",
+   "marker": "s",
+   "open": true
+  }
+ },
+ "legend": "upper left",
+ "xscale": "log",
+ "xlabel": "$\\mathrm{med}\\,|\\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$",
+ "groups": [
+  "$u\\bar d\\to\\bar d Hu$"
+ ],
+ "mark_n": 3,
+ "records": [
+  {
+   "arm": "danqn",
+   "group": 0,
+   "y": 0.0064338750671595335
+  },
+  {
+   "arm": "danqn",
+   "group": 0,
+   "y": 0.005397798726335168
+  },
+  {
+   "arm": "danqn",
+   "group": 0,
+   "y": 0.005793970078229904
+  },
+  {
+   "arm": "v4qn",
+   "group": 0,
+   "y": 0.0034074699506163597
+  },
+  {
+   "arm": "v4qn",
+   "group": 0,
+   "y": 0.003172705532051623
+  },
+  {
+   "arm": "v4qn",
+   "group": 0,
+   "y": 0.0032267251517623663
+  }
+ ],
+ "rule_before": [
+  0
+ ]
+}

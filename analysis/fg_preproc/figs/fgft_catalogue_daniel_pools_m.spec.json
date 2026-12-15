@@ -1,0 +1,59 @@
+{
+ "kind": "box",
+ "out": "/home/joaquin/work/FA/analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_m",
+ "arms": {
+  "v4qn": {
+   "label": "our catalogue",
+   "color": "blue",
+   "marker": "o"
+  },
+  "danqn": {
+   "label": "Daniel's catalogue",
+   "color": "vermillion",
+   "marker": "s",
+   "open": true
+  }
+ },
+ "legend": "upper left",
+ "xscale": "log",
+ "xlabel": "$\\mathrm{med}\\,|\\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$",
+ "groups": [
+  "$u\\bar d\\to W^+\\nu_e\\bar\\nu_e$"
+ ],
+ "mark_n": 3,
+ "records": [
+  {
+   "arm": "danqn",
+   "group": 0,
+   "y": 0.00728396768681705
+  },
+  {
+   "arm": "danqn",
+   "group": 0,
+   "y": 0.006865432020276785
+  },
+  {
+   "arm": "danqn",
+   "group": 0,
+   "y": 0.008948794566094875
+  },
+  {
+   "arm": "v4qn",
+   "group": 0,
+   "y": 0.005899419076740742
+  },
+  {
+   "arm": "v4qn",
+   "group": 0,
+   "y": 0.007766439579427242
+  },
+  {
+   "arm": "v4qn",
+   "group": 0,
+   "y": 0.00619552144780755
+  }
+ ],
+ "rule_before": [
+  0
+ ]
+}
