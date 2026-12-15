@@ -1277,7 +1277,7 @@ def sets_spec(S):
 
 
 # step 8 stage B (D890, Joaquin "go ahead" 2026-12-08: more events for a subset of held-out processes): which pools
-# need how many events. The truth's closest candidates per probe (the first 200, cut to --topk) are read on CC from compute's stored D2 lists
+# need how many events. The truth's candidates per probe, closest first (cut to --topk; 0 keeps all) are read on CC from compute's stored D2 lists
 STAGEB_SRC = r"""
 import json, os, sys
 import numpy as np
@@ -1288,7 +1288,7 @@ for g in sys.argv[1:]:
     for k, v in d["probes"].items():
         if "true" in v:
             D = np.asarray(v["true"], float)
-            out[k] = [names[i] for i in np.argsort(D)[:200] if np.isfinite(D[i])]   # the head; stageb cuts --topk
+            out[k] = [names[i] for i in np.argsort(D) if np.isfinite(D[i])]   # every candidate, closest first; stageb cuts --topk
 print("MIMICSTAGEB " + json.dumps(out))
 """
 
@@ -1350,7 +1350,7 @@ def stageb(a):
     dst = os.path.join(HERE, "data", "mimic_stageb.json")
     if not os.path.exists(dst) or a.refetch:
         json.dump(site_python(STAGEB_SRC, list(GROUP_LABEL), "MIMICSTAGEB", job=True), open(dst, "w"))
-    top10 = {p: v[:a.topk] for p, v in json.load(open(dst)).items()}
+    top10 = {p: v[:a.topk or None] for p, v in json.load(open(dst)).items()}
     d = json.load(open(os.path.join(HERE, "data", "mimic_scaling.json")))
     per = scaling_summary(d["probes"])["per_probe"]
     out = {"topk": a.topk, "n_probes_stage_a": len(per), "n_top10_read": sum(p in top10 for p in per)}
@@ -1407,7 +1407,7 @@ def stageb_recipe(a):
     import yaml
     d = json.load(open(os.path.join(HERE, "data", "mimic_scaling.json")))
     per = scaling_summary(d["probes"])["per_probe"]
-    probes, cands = stageb_need(per, {p: v[:a.topk] for p, v in
+    probes, cands = stageb_need(per, {p: v[:a.topk or None] for p, v in
                                       json.load(open(os.path.join(HERE, "data", "mimic_stageb.json"))).items()}, a.fmax)
     extra = {p: (f - 1) * d["probes"][p]["n_events"] for p, f in probes.items() if f > 1}
     srcs = [os.path.join(ROOT, f) for f in STAGEB_SOURCES]
@@ -1568,7 +1568,7 @@ if __name__ == "__main__":
     ap.add_argument("--grow-factors", help="compute (stage B, B3): JSON {probe: factor}, the probes' grown event factors")
     ap.add_argument("--grow-reads", action="append", default=[], help="compute (B3): ARM=DIR, the B2 reads of the mimicB pools")
     ap.add_argument("--fmax", type=float, default=10, help="stageb_recipe: the factor cap on a pool's events")
-    ap.add_argument("--topk", type=int, default=10, help="stageb, stageb_recipe: candidates grown per probe (its truth's closest)")
+    ap.add_argument("--topk", type=int, default=10, help="stageb, stageb_recipe: candidates grown per probe (its truth's closest; 0: every candidate, step 8 FIX (1): stageb_contain's F=1/8 list holding F=1's top two in both halves reaches 1008)")
     ap.add_argument("--nbin", type=int, default=NBIN, help="equal-population bins per observable (step 7)")
     a = ap.parse_args()
     NBIN = a.nbin
