@@ -16669,7 +16669,8 @@ entries:
     '40': 2026-12-21 weekly failure-history rerun, one week after the 2026-12-13/14 liveness and gate changes
     '43': 2026-12-15 a fresh repo-reviewer after the stale lock (03:25 local) passes the backlog, after the fg_preproc ft_read.py
       and extrap_explain storyline4b.py:308 fixes
-    '44': a2e75d4dab464af6b
+    '44': 2026-12-15 a fresh repo-reviewer after the stale lock (03:25 local) passes the backlog, after the fg_preproc ft_read.py
+      and extrap_explain storyline4b.py:308 fixes
     '45': a2e75d4dab464af6b
     '38': '2026-12-16 the main session sends the hand-back of 2026-12-15 (lists in scratchpad 791708034371: set_aside_list.txt,
       status42_raw.txt)'
@@ -18605,7 +18606,7 @@ entries:
     '41': '2026-12-14T12:38:04+00:00'
     '42': '2026-12-15T01:32:47+00:00'
     '43': '2026-12-15T01:35:12+00:00'
-    '44': '2026-12-15T01:30:38+00:00'
+    '44': '2026-12-15T01:35:19+00:00'
     '45': '2026-12-15T01:30:54+00:00'
     '38': '2026-12-15T01:32:26+00:00'
     '39': '2026-12-15T01:32:36+00:00'
