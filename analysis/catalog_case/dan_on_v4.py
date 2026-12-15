@@ -179,12 +179,27 @@ def pp4_read():
         "probe": pr, "n_probes": len(both), "n_pooled": int(len(dd)), "n_events_probe": int(len(t)),
         "delta": {"lo": lo, "hi": hi, "dan": h(dd, ed), "v4": h(dv, ed)},
         "dist": {"lo": lo2, "hi": hi2, "truth": h(t, e2), "dan": h(qd, e2), "v4": h(qv, e2)},
+        "probe_med_abs": {n[:-4]: [float(np.median(np.abs(e[0][1] - e[0][0]))), float(np.median(np.abs(e[1][1] - e[1][0])))]
+                          for n, e in ev.items()},
         "probe_stats": {"median_shift_dan": float(np.median(qd - t)), "median_abs_dan": float(np.median(np.abs(qd - t))),
                         "median_abs_v4": float(np.median(np.abs(qv - t)))}}) + "PP4_JSON")
 
 
+def pp4_change(h, d):
+    """Per model, the median and largest |new/stored - 1| of the PP4 probes' median |log ratio|: the re-read against
+    data/dan_on_v4.json (the 2026-11-30 reads, before the Laplacian PE basis fix 3a5ebbffe)."""
+    P = d["axes"]["PP4"]["probes"]
+    out = {}
+    for i, c in enumerate(("dan", "v4")):
+        r = np.array([abs(v[i] / P[n][c]["med_abs_log"] - 1) for n, v in h["probe_med_abs"].items() if n in P])
+        out[c] = {"n": int(len(r)), "median": float(np.median(r)), "max": float(r.max())}
+    return out
+
+
 def pp4_draw():
     h = json.load(open(os.path.join(HERE, "data", "dan_on_v4_pp4_hist.json")))
+    if "probe_med_abs" in h:
+        print("PP4_CHANGE", json.dumps(pp4_change(h, json.load(open(os.path.join(HERE, "data", "dan_on_v4.json"))))))
     fold = lambda c, n: np.asarray(c).reshape(n, FINE).sum(1)
     D, T = h["delta"], h["dist"]
     e = np.linspace(D["lo"], D["hi"], 61)
