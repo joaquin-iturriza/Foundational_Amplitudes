@@ -142,12 +142,19 @@ def observables(mom, fin, fam):
 
 
 # ---------------------------------------------------------------- site side
+def arg_json(v):
+    """a remote argument: JSON, or base64 of JSON as --print-cmd writes it (FA-ccin2p3-6ac46451: a shell that stripped
+    the quoted JSON's quotes split it into words, argparse refused them, exit 2)"""
+    import base64
+    return json.loads(v if v.lstrip().startswith(("{", "[")) else base64.b64decode(v).decode())
+
+
 def remote(runs_json, probes_json):
     """On CC: per probe and arm [m, mse] in each sqrt(s_hat) third, the drawn probes' histograms; prints S4B <json>."""
     import siteconf
     from catcase_dist import probe_hists
     from analysis.common.readers import split_pool
-    runs, want = json.loads(runs_json), json.loads(probes_json)
+    runs, want = arg_json(runs_json), arg_json(probes_json)
     dirs = {a: os.path.join(siteconf.SCRATCH, "zz_catcase_read_runs_" + r) for a, r in runs.items()}
     whole, thirds, hists, edges = {}, {}, [], {}
     for p in want["all"]:
@@ -466,7 +473,9 @@ def main():
                "S.remote(sys.argv[1], sys.argv[2])")
         args = ["'" + json.dumps(runs) + "'", "'" + json.dumps({"all": allp, "draw": drawp}) + "'"]
         if a.print_cmd:   # the remote command, to submit as a registered CPU job (site run --job --item)
-            return print("python analysis/extrap_explain/storyline4b.py remote --runs " + args[0] + " --probes " + args[1])
+            import base64   # base64: no quote or space for a shell to strip or split
+            b = [base64.b64encode(json.dumps(x).encode()).decode() for x in (runs, {"all": allp, "draw": drawp})]
+            return print("python analysis/extrap_explain/storyline4b.py remote --runs " + b[0] + " --probes " + b[1])
         if a.from_out:   # that job's saved output (site logs / ccj_results)
             o = json.loads(next(l for l in open(a.from_out) if l.startswith("S4B ")).split(" ", 1)[1])
         else:

@@ -109,3 +109,15 @@ def test_remote_fixture(tmp_path, capsys):
 
 if __name__ == "__main__":
     sys.exit(subprocess.call([sys.executable, "-m", "pytest", "-q", __file__]))
+
+
+def test_print_cmd_args_survive_quote_stripping():
+    """replays FA-ccin2p3-6ac46451 (exit 2): the remote command's JSON arguments lost their quotes in the shell and
+    split into words; --print-cmd now writes them as base64 (one word each), which arg_json reads back, JSON too"""
+    import base64, json, shlex
+    import storyline4b as S
+    runs = {"qn": "catcase_v4_qn_large_s42", "no_BL": "qnabl_v4_no_BL_large_s42"}
+    b = base64.b64encode(json.dumps(runs).encode()).decode()
+    words = shlex.split(("python s.py remote --runs " + b).replace("'", ""))
+    assert len(words) == 5 and S.arg_json(words[-1]) == runs
+    assert S.arg_json(json.dumps(runs)) == runs
