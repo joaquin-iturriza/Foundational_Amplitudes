@@ -16674,7 +16674,7 @@ entries:
     '43': 2026-12-15 fresh owner after the hand-off of 2026-12-15 (context limit)
   owner:
     agent: adebe651be9e37678
-    state: working
+    state: closed
     since: '2026-12-15T03:42:09.407000+00:00'
     state_at: '2026-12-15T15:17:39.829000+00:00'
     context: 304320
@@ -18708,31 +18708,29 @@ entries:
       on STORE; its sweep''s PRUNED.json (2026-11-05, best_hp 1262) does not list it deleted. lxplus not checked. dan_on_v4.py
       --pp4-read now also prints per-probe medians and --pp4-draw their change (5559708bd, tests/test_dan_on_v4_pp4_change.py).'
   handoff:
-    state: 'Step 42 is on branch ar42 (worktrees/wt-ar42, commits 70d3329c3..b03ffa231), not merged. The harm tests and recorded
-      misfires are in tests/test_check_harms.py (commit 70d3329c3 onward). Applied: entry 12 piped --check/--help pass (fb8aa2821);
-      entry 15 STALLED gate owner mode only (4bad246b8); entry 17 idle_pass per entry in ~/.local/bin/site (backup site.bak-20261214-idleentry,
-      test 302a70899, live now); entry 6 git_verify (70d3329c3, 7e612c96f, b03ffa231). Entry 6: the 28 bypasses, the reviewer''s
-      four pipe cases among them, are all refused (`pytest tests/test_check_harms.py -k git_verify` in the worktree, 2 passed
-      at b03ffa231). Only 2 of its 10 recorded misfires pass since b03ffa231 (FLOW_WRITE keeps trunk''s refusal on any writer/xargs/shell/read
-      word in the code). Kept unchanged with their harm tests, because the harm got through with the change: 8 reviewer lock
-      (4300e9fd3), 11 sync dirty (d67fc625d), 13 repeat ask (e2eeeaf23), 16 context_guard (f6e481b1a). Repo-reviewer a64aac10651ba691a
-      passed every entry except 6, and its lock is held. It has not re-checked b03ffa231 (not checked). Suites: detach ar42_suites
-      started at 302a70899, before the entry-6 fixes (log ~/.local/share/ccorch/detached/20261214-123404_ar42_suites.log);
-      result not checked. Next: narrow FLOW_WRITE to the mention''s own pipeline so more misfires pass with the 28 bypasses
-      still refused; rerun both suites at the tip; continue the reviewer with the tip; merge on its PASS; remove the worktree
-      with scripts/remove_worktree.sh.'
-    decisions: 'Joaquin''s: D936 and his 2026-12-14 complaint that checks were changed without proving the original harm is
-      still caught: a change goes in only if its harm test still refuses. Mine: dropped 8, 11, 13 and 16 because the replay
-      showed the harm passing (reason: the brief''s rule). Mine: FLOW_WRITE kept broad (the reviewer''s simpler option), to
-      close its hole safely at the context limit.'
-    ruled_out: bee5ee9cb 30-min quiet release (12 recorded holders on a fix-first verdict, 69-156 min quiet); 67492b8d6 sync
-      shipping committed HEAD (6 refusals were the caller's own code); 7711a8652 one-way repeat rule (a padded re-ask passes);
-      7cde0e6c3 REFUSED read (92e96e14c's design); a question-sentence overlap for repeat asks (did not separate the cases).
-    running: detach ar42_suites (test_setup_scenarios, test_hooks_real, pytest of the touched tests)
-    files: 'worktrees/wt-ar42: .claude/hooks/git_verify_guard.py, tests/test_check_harms.py, tests/fixtures/check_misfires/,
-      tests/test_hooks_real.py, tools/plan.py (repeat_ask); ~/.local/bin/site idle_pass; scratchpad ar42/ (refx.py extractor,
-      verdicts_gv.py)'
-    written: '2026-12-14T11:39:14+00:00'
+    state: 'Task 1, the dan_on_v4 PP4 read: FA-ccin2p3-098f576b exited 1 with AssertionError (0, probes differ) at analysis/catalog_case/dan_on_v4.py:168,
+      because Daniel''s reads SCRATCH/zz_v4_short_dan_c_best are gone on CC (`site run ccin2p3 FA -- ls`). Rerunning it needs
+      both models'' PP4 reads regenerated first (scripts/job_catalog_v3_short.sh:580 dan_c_best and :572 v4_het_long_best
+      LONG_BEST=cov_v4_long_hpo8_cc_68224/trial_1262, mode eval, V3_AXES=PP4), then --pp4-read and --pp4-draw (analysis/catalog_case/dan_on_v4.py:40).
+      That design got FIX twice from reviewer a6dff673f9c5b1f09: both parents need --lap-pe (experiment.py:1585), and trial_1262''s
+      sigma_stage lacks config.yaml, data_stats.json and particle_tokenizer.json on CC (on lxplus; models already copied by
+      site copy). Task 2, step 41(a): WORK read 497952/500000 files before (`lfs quota -p 20305284 /lustre/fswork`). Archive
+      list: plan/debris_lists/jz_arch_fams_20261215.txt (28 families) plus plan/debris_lists/jz_arch_s4bft16_20261215.txt
+      (16 s4bft, --keep plan/debris_lists/jz_s4bft_keep_20261215.txt), commit a66544e35, built by scratchpad 791708034371/jz_select.py.
+      Re-check zz_smoke: it was kept only because D96 names it (plan/plan.yaml:3464), and D96 approves deleting it. The JZ
+      checkout c8b4dcfd7 lacks the keep file (`site run jeanzay FA -- git log -1`): site copy it to SCRATCH /lustre/fsn1/projects/rech/itg/ulm49ia.
+      Submit archive_runs.sh under item jz_archive_store with --allow-jeanzay, slurm output on SCRATCH via --hdr=--output
+      and --hdr=--error, dest @STORE@/runs_archive (as FA-jeanzay-938d7733). The per-top-level-dir file count of WORK outside
+      the checkout is not built (not checked), and the quota after is to be read with `lfs quota -p 20305284 /lustre/fswork`.
+      Steps 41(b) and 41(c) are done: commits cac825a8c, 37e737dc9, b94c5ddd7.'
+    decisions: 'Joaquin''s: D9, D847, D955, D954, D646. Mine: (b) packs plots only (out_0.log is read at experiment.py:3650);
+      s4bft limited to the 16 closed searches (extrap_explain owner: 455 hold retry trials).'
+    ruled_out: archiving all 471 s4bft searches; a Daniel-only PP4 re-read
+    running: none
+    files: plan/debris_lists/jz_*_20261215.txt, analysis/catalog_case/dan_on_v4.py, scripts/job_catalog_v3_short.sh, sweep/drive.py,
+      sweep/drive_mark.py, sweep/run_trial.py, scratchpad 791708034371/jz_select.py
+    unsent: owner at context limit; both tasks for the fresh owner, inputs committed a66544e35 and e6154266f
+    written: '2026-12-15T15:19:32+00:00'
   brief_quotes:
   - text: You clearly don't understand, I don't care about the loop owner in particular, this is a problem with everything
       you are doing. And if the owners "turn over constantly" and are unable to properly resume work, that is your fault,
