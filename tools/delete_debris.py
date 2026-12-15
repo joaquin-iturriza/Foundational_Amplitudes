@@ -315,6 +315,10 @@ def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None, list
         fmt = d.get("key_doc", d).get("version")
         if fmt == 2 and MMAP_VERSION > 2 and not site_users(key):
             yield "mmap", os.path.dirname(k)
+    for kd in glob.glob(os.path.join(scratch, "amp_mmap_cache", "*")):     # format 3: <key>/<depth>/meta.json, the key whole
+        fmts = {json.load(open(k)).get("key_doc", {}).get("format") for k in glob.glob(os.path.join(kd, "*", "meta.json"))}
+        if fmts == {3} and MMAP_VERSION > 3 and not site_users(os.path.basename(kd)):
+            yield "mmap", kd
     with os.scandir(scratch) as it:
         for e in it:
             if e.name.startswith(SCRATCH_PREFIXES) and now - e.stat(follow_symlinks=False).st_mtime > scratch_days * 86400:

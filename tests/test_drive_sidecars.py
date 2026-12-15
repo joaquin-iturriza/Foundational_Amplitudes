@@ -39,6 +39,21 @@ def test_drive_refuses_site_without_sidecars(monkeypatch):
     assert sw.data_ready("jeanzay", a) and sw.st["prebuild"]["jeanzay"] == "ok"
 
 
+def test_ok_prebuild_still_checks_sidecars(monkeypatch):
+    out = {"run": "CACHED\nNOSIDECAR=/d/x.born.npy\n"}
+    monkeypatch.setattr(drive, "site", lambda *a, **k: out.get(a[0], ""))
+    monkeypatch.setattr(drive.Sweep, "PREBUILD", {})
+    sw = drive.Sweep.__new__(drive.Sweep)
+    sw.name, sw.spec, sw.seed, sw.st = "a", "recipes/r.yaml", 42, {"trials": {}, "prebuild": {"jeanzay": "ok"}}
+    sw.sidecars, sw.save = (".born.npy",), lambda: None
+    sw.cfg = {"fixed_params": {}, "paths": {"project_dir": "/p"}}
+    a = types.SimpleNamespace(dry_run=False, item="i", prebuild_disk_gb=1.0)
+    assert not sw.data_ready("jeanzay", a)
+    monkeypatch.setattr(drive, "AUDIT_RECHECK_S", 0)
+    out["run"] = "CACHED\nAUDIT_OK\n"
+    assert sw.data_ready("jeanzay", a) and sw.data_ready("jeanzay", a)
+
+
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))

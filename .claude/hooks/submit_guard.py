@@ -425,6 +425,16 @@ EVAL_NAME = re.compile(r"(?:^|/)[^/\s]*(?:eval|score|zero_shot)[^/\s]*\.(?:sh|py
 INTERACTIVE_MAX_GPUH = 1.0
 
 
+def _site_tool():
+    """The `site` script as a module (no .py suffix: the loader is named)."""
+    import importlib.machinery, importlib.util, shutil
+    path = shutil.which("site")
+    spec = importlib.util.spec_from_file_location("site_tool", path, loader=importlib.machinery.SourceFileLoader("site_tool", path))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
 INTERACTIVE_USER_CAP = 4   # CC's interactive QOS: QOSMaxSubmitJobPerUserLimit, 2026-12-14 (FA-ccin2p3-fb3a0415 and 3 more)
 
 
@@ -438,8 +448,7 @@ def interactive_free(site):
         return free
     else:
         try:
-            import importlib.machinery, shutil
-            st = importlib.machinery.SourceFileLoader("site_tool", shutil.which("site")).load_module()
+            st = _site_tool()
             sc = st.site_of(site)
             rc, out = st.run_ssh(sc, "squeue -h -u $USER -p %s -o %%i" % sc["interactive_partition"], timeout=60)
             used = 0 if rc else len(out.split())
@@ -457,8 +466,7 @@ def _interactive_free(site):
     if os.environ.get("SUBMIT_TEST") == "1":
         return 0            # a test never reads a cluster
     try:
-        import importlib.machinery, shutil
-        st = importlib.machinery.SourceFileLoader("site_tool", shutil.which("site")).load_module()
+        st = _site_tool()
         sc = st.site_of(site)
         return st.interactive_free(sc) if sc.get("interactive_partition") and sc.get("scheduler") == "slurm" else 0
     except Exception:

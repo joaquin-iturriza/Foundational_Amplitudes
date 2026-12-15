@@ -495,6 +495,8 @@ def decide_closes_ask(inp, records=None, plan_path=None):
                 results[b.get("tool_use_id")] = x if isinstance(x, str) else " ".join(_texts(x))
     try:
         import yaml
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import plan
         entries = yaml.safe_load(open(plan_path or os.path.join(REPO, "plan", "plan.yaml")))["entries"]
         stamp = lambda t: datetime.fromisoformat(str(t).replace("Z", "+00:00"))
         bad = []
@@ -512,11 +514,9 @@ def decide_closes_ask(inp, records=None, plan_path=None):
                       [x[9:] for x in rest if x.startswith("--covers=")]
                 ids = set(re.findall(r"[\w-]+", " ".join(cov)))
                 m = re.search(r"\bD\d+\b", results.get(cid, ""))
-                for e in entries:
-                    if e.get("id") not in ids:
-                        continue
-                    for a in e.get("asks") or []:
-                        if a.get("answered_at") or a.get("withdrawn_at") or not ts or stamp(a["at"]) >= stamp(ts):
+                for e, a in plan.open_asks(entries):
+                    if e.get("id") in ids:
+                        if not ts or stamp(a["at"]) >= stamp(ts):
                             continue
                         if any(re.search(r"\bplan(?:\.py)?\s+(?:answer|withdraw)\s+%s\b" % re.escape(e["id"]), c2)
                                for _, c2, _ in calls):

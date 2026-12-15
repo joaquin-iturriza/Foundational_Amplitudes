@@ -13,7 +13,7 @@ def world(open_ask):
     ask = dict(ask="why does nothing transfer?", at="2026-12-14T10:00:00+00:00")
     if not open_ask:
         ask["answered_at"] = "2026-12-14T11:00:00+00:00"
-    e = dict(id="loop_transfer_uudd", title="t", question="q", status="running", next="n", asks=[ask])
+    e = dict(id="loop_transfer_uudd", title="t", question="q", status="running", next="n", asks=[ask], ask="q", waiting_since=ask["at"])
     yaml.safe_dump({"entries": [e]}, open(os.path.join(d, "plan", "plan.yaml"), "w"))
     open(os.path.join(d, "plan", ".state.json"), "w").write("{}")
     return d

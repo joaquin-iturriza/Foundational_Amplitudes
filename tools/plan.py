@@ -1545,6 +1545,13 @@ def open_question(e):
     return bool(e.get("ask") and e.get("waiting_since") and e.get("status") in ("running", "waiting_user"))
 
 
+def open_asks(entries):
+    """(entry, ask row) of every unanswered, unwithdrawn ask of an entry with open_question: the one definition of an open
+    question for `plan next`, `plan questions`, one_answer_guard and stop_conditions.decide_closes_ask."""
+    return [(e, x) for e in entries if open_question(e) for x in e.get("asks") or []
+            if not x.get("answered_at") and not x.get("withdrawn_at")]
+
+
 STEP_LIST = r"\d+(?:\s*(?:-|–|,|&|,?\s*(?:and|or|to))\s*\d+)*"
 
 
@@ -4375,9 +4382,8 @@ def cmd_link(a):
 
 
 def cmd_questions(a):
-    """Every open ask (no answered_at, not withdrawn), the definition of one_answer_guard and decide_closes_ask."""
-    rows = [(e, x) for e in load()[0]["entries"] for x in e.get("asks") or []
-            if not x.get("answered_at") and not x.get("withdrawn_at")]
+    """Every open ask (open_asks), the definition of plan next, one_answer_guard and decide_closes_ask."""
+    rows = open_asks(load()[0]["entries"])
     if getattr(a, "count", False):
         print(len(rows))
         return

@@ -2,12 +2,12 @@
 # loop_r step 15 K_L reruns: submit every _r2 run or eval_delta that m5_submit.sh left out (a failed site submit
 # registers nothing; concurrent submitters race on the site checkout's sync, hence --no-sync --allow-stale).
 # A missing eval gets afterok on its run's SLURM id from the registry. usage: [STEP=2m GLOBS="..."] m15_fill.sh <site>
-set -o pipefail; S=$1; cd /home/joaquin/work/FA
+set -o pipefail; S=$1; HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); cd "$(git -C "$HERE" rev-parse --show-toplevel)"
 P="loop_r step ${STEP:-15}"; G=${GLOBS:-"analysis/loop_r/chunks/lr_m15_vbkl_*_r2.txt analysis/loop_r/chunks/lr_m15s_vbkl_*_r2.txt"}
 X="--allow-jeanzay --allow-dirty --no-sync --allow-stale"
 declare -A T=([d4]=00:20:00 [d5]=00:25:00 [d6]=00:35:00 [d7]=00:50:00 [d8]=00:50:00)
 declare -A H=([d4]=0.1 [d5]=0.15 [d6]=0.25 [d7]=0.45 [d8]=0.45)
-reg() { python3 -c "import sqlite3,sys; r=sqlite3.connect('$HOME/.local/share/ccorch/runs.db').execute(\"select sched_id from runs where note=? and state not in ('FAILED','CANCELLED') order by submitted desc\",(sys.argv[1],)).fetchone(); print(r[0] if r else '')" "$1"; }
+source "$HERE/runsdb.sh"
 state() { python3 -c "import sqlite3,sys; r=sqlite3.connect('$HOME/.local/share/ccorch/runs.db').execute(\"select %s from runs where note=? order by submitted desc\" % (sys.argv[2] if len(sys.argv) > 2 else 'state'),(sys.argv[1],)).fetchone(); print(r[0] if r else '')" "$@"; }
 # the submits below skip the sync (concurrent submitters race on it): sync once here, so the chunks exist on the site
 # concurrent agents' syncs race on the site checkout (E27827): retry, and keep the last error

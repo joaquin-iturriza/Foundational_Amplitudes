@@ -37,12 +37,7 @@ def open_asks(covers):
         d = plan.load()[0]
     except BaseException:
         return None
-    for e in d["entries"]:
-        if e["id"] in covers:
-            for x in e.get("asks") or []:
-                if not x.get("answered_at") and not x.get("withdrawn_at"):
-                    return e["id"], x
-    return None
+    return next(((e["id"], x) for e, x in plan.open_asks(d["entries"]) if e["id"] in covers), None)
 
 
 def refusal(cmd):

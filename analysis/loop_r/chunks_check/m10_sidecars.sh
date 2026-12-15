@@ -7,9 +7,9 @@
 # Wall-time targets: Born 1.2 h (builds in parallel 10-20 min, then 5e4 rows at <= 16 ms per 2->3 point: 13 min, and
 # the val/test pools beside), cc_born 0.6 h (job_cc_born.sh: 2->3 <= 16 ms, 6e4 rows per entry, 6 entries on 6 CPUs).
 # usage: m10_sidecars.sh   (CC; idempotent by note)
-set -o pipefail; cd /home/joaquin/work/FA
+set -o pipefail; HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); cd "$(git -C "$HERE" rev-parse --show-toplevel)"
 X="--allow-dirty --no-sync --allow-stale"
-reg() { python3 -c "import sqlite3,sys; r=sqlite3.connect('$HOME/.local/share/ccorch/runs.db').execute(\"select sched_id from runs where note=? and state not in ('FAILED','CANCELLED') order by submitted desc\",(sys.argv[1],)).fetchone(); print(r[0] if r else '')" "$1"; }
+source "$HERE/runsdb.sh"
 BORN=(
 "v4_bbx_aa_nlo:20-6000 v4_bbx_aag_nlo:30-6000 v4_bbx_addx_nlo:30-6000 v4_bbx_aepem_nlo:30-6000 v4_bbx_bbx_nlo:20-6000"
 "v4_bbx_ccx_qcdborn_nlo:20-6000 v4_bbx_gvevex_nlo:20-6000 v4_bbx_vevex_nlo:10-6000 v4_bg_abg_nlo:30-6000 v4_bg_bbbx_nlo:30-6000"

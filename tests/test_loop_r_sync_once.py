@@ -18,3 +18,18 @@ def test_sync_once_per_batch(tmp_path):
     log.unlink()   # an EXTRA that already has --no-sync: no sync at all
     subprocess.run(["bash", "-c", "EXTRA='--no-sync --allow-stale'; " + script.replace("jeanzay ccin2p3;", "jeanzay;", 1)], env=env, check=True)
     assert not any(c.startswith("sync") for c in log.read_text().splitlines())
+
+
+def test_scripts_find_root_and_reg_helper(tmp_path):
+    import glob, sqlite3
+    for f in glob.glob(D + "/*.sh") + [os.path.join(D, "..", "..", "kit_benchmark", "fair_nlo_design_draft.sh")]:
+        assert "/home/joaquin" not in open(f).read(), f
+        subprocess.run(["bash", "-n", f], check=True)
+    db = tmp_path / ".local" / "share" / "ccorch"; db.mkdir(parents=True)
+    c = sqlite3.connect(str(db / "runs.db"))
+    c.execute("create table runs (sched_id, note, state, submitted)")
+    c.executemany("insert into runs values (?,?,?,?)", [("1", "n", "FAILED", 3), ("2", "n", "RUNNING", 2)])
+    c.commit()
+    r = subprocess.run(["bash", "-c", "source %s/runsdb.sh; reg n" % D], env=dict(os.environ, HOME=str(tmp_path)),
+                       capture_output=True, text=True, check=True)
+    assert r.stdout.strip() == "2"

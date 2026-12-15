@@ -55,7 +55,9 @@ def entry_status(entry, rows):
         try:
             loop_factor(np.asarray(x[:n, :4 * P]), np.asarray(x[:n, 4 * P:-1]).astype(int), soft_x0=0.7, forward=True,
                         cc=cc, cc_legs=legs, parts=parts)
-        except ValueError:
+        except ValueError as ex:
+            if "several colour structures" not in str(ex):    # loop_factor.py's cc-needed message; any other is a real error
+                raise
             return "needs_cc", {"pool": os.path.basename(p)}
         U = sum(np.broadcast_to(np.asarray(v, np.float64), (n,)) for v in parts.values()) if parts else np.zeros(n)
         vb = np.asarray(x[:n, -1], np.float64) / born[:n]

@@ -5,12 +5,12 @@
 # fine-tune search's best trial (ftLvbpropsrch, d4-d8) rerun from that parent at seeds 42-44, as its V/B control
 # _rerunoff<p>_<s> was (job_rerun_trial.sh, its Delta eval included), into _rerunvbsu<p>_<s>, afterok on its parent.
 # The scratch arms are m15_fill.sh's (STEP=9 GLOBS='analysis/loop_r/chunks/lr_m9_*.txt').   usage: m9_submit.sh <site>
-set -o pipefail; S=$1; cd /home/joaquin/work/FA
+set -o pipefail; S=$1; HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); cd "$(git -C "$HERE" rev-parse --show-toplevel)"
 F="data.target_loop_subtract=U data.target_loop_factor_forward=true data.target_loop_factor_soft_x0=0.7"
 X="--allow-jeanzay --allow-dirty --no-sync --allow-stale --env FA_RUNS_ON_SCRATCH=1"
 declare -A T=([4]=00:30:00 [5]=00:30:00 [6]=00:40:00 [7]=01:00:00 [8]=01:00:00)
 declare -A H=([4]=0.1 [5]=0.15 [6]=0.25 [7]=0.45 [8]=0.45)
-reg() { python3 -c "import sqlite3,sys; r=sqlite3.connect('$HOME/.local/share/ccorch/runs.db').execute(\"select sched_id from runs where note=? and state not in ('FAILED','CANCELLED') order by submitted desc\",(sys.argv[1],)).fetchone(); print(r[0] if r else '')" "$1"; }
+source "$HERE/runsdb.sh"
 site sync $S FA --allow-dirty >/dev/null 2>&1 || { echo "SYNC_FAILED $S"; exit 1; }
 for p in 42; do
   P=runs/ltu_pre_vb_L22tf32off/trial_0095

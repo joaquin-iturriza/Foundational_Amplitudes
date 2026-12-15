@@ -67,22 +67,26 @@ def test_best_trial_matches_cells():
 
 def test_find_pool():
     d = tempfile.mkdtemp()
-    for f in ("ee_uu_50-1000GeV_val_x_amplitudes.npy", "ee_uu_20-500GeV_val_x_amplitudes.npy",
-              "ee_uu_20-500GeV_train_x_amplitudes.npy"):
+    for f in ("ee_uu_50-1000GeV_val_smixq_amplitudes.npy", "ee_uu_20-500GeV_val_smixq_amplitudes.npy",
+              "ee_uu_20-500GeV_train_smixq_amplitudes.npy"):
         open(os.path.join(d, f), "w").close()
-    assert find_pool("ee_uu", (50, 1000), data_dir=d).endswith("ee_uu_50-1000GeV_val_x_amplitudes.npy")
-    assert find_pool("ee_uu", (1, 2), any_window=True, data_dir=d).endswith("ee_uu_20-500GeV_val_x_amplitudes.npy")
-    assert find_pool("ee_uu", None, role="train", data_dir=d).endswith("_train_x_amplitudes.npy")
+    assert find_pool("ee_uu", (50, 1000), data_dir=d).endswith("ee_uu_50-1000GeV_val_smixq_amplitudes.npy")
+    assert find_pool("ee_uu", (1, 2), any_window=True, data_dir=d).endswith("ee_uu_20-500GeV_val_smixq_amplitudes.npy")
+    assert find_pool("ee_uu", None, role="train", data_dir=d).endswith("_train_smixq_amplitudes.npy")
     assert find_pool("ee_dd", None, data_dir=d) is None
     assert find_pool("ee_uu", (1, 2), data_dir=d) is None              # a missing window is not replaced silently
-    open(os.path.join(d, "ee_mu_nlo_20-500GeV_val_x_amplitudes.npy"), "w").close()
-    open(os.path.join(d, "ee_mu__E10_20-500GeV_val_x_amplitudes.npy"), "w").close()
+    open(os.path.join(d, "ee_mu_nlo_20-500GeV_val_smixq_amplitudes.npy"), "w").close()
+    open(os.path.join(d, "ee_mu__E10_20-500GeV_val_smixq_amplitudes.npy"), "w").close()
     assert find_pool("ee_mu", None, data_dir=d) is None                # never another process's pool
+    d2 = tempfile.mkdtemp()                                            # only a store-tagged pool present: never the untagged
+    open(os.path.join(d2, "ee_uu_20-500GeV_val_smixq_cut1_amplitudes.npy"), "w").close()
+    assert find_pool("ee_uu", None, data_dir=d2) is None
+    assert find_pool("ee_uu", None, data_dir=d2, tag="cut1").endswith("_cut1_amplitudes.npy")
     assert find_pool("ee_mu", (20, 500), any_window=True, data_dir=d) is None
     # a store_tag's pool (step 8 stage B: <...>_train_smix_mimicB_amplitudes.npy) only by its tag; untagged reads keep the stored one
     open(os.path.join(d, "ee_uu_20-500GeV_train_x_mimicB_amplitudes.npy"), "w").close()
     assert find_pool("ee_uu", (20, 500), role="train", data_dir=d, tag="mimicB").endswith("_train_x_mimicB_amplitudes.npy")
-    assert find_pool("ee_uu", (20, 500), role="train", data_dir=d).endswith("_train_x_amplitudes.npy")
+    assert find_pool("ee_uu", (20, 500), role="train", data_dir=d).endswith("_train_smixq_amplitudes.npy")
     assert find_pool("ee_uu", (20, 500), role="val", data_dir=d, tag="mimicB") is None
 
 

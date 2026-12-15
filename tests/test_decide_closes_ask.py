@@ -14,7 +14,7 @@ def plan(tmp_path, answered=False):
     if answered:
         a["answered_at"] = "2026-12-03T14:10:00+00:00"
     p = tmp_path / "plan.yaml"
-    p.write_text(yaml.safe_dump({"entries": [{"id": "loop_transfer_uudd", "asks": [a]}]}))
+    p.write_text(yaml.safe_dump({"entries": [{"id": "loop_transfer_uudd", "status": "waiting_user", "ask": a["ask"], "waiting_since": a["at"], "asks": [a]}]}))
     return str(p)
 
 

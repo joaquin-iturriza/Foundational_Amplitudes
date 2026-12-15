@@ -1,6 +1,6 @@
 """Readers, pickers and statistics shared by the analysis scripts (analysis/common/__init__.py). Each function names
 the script whose rule it carries; tests: tests/test_analysis_common.py."""
-import glob, json, os, sys
+import glob, json, os, re, sys
 
 import numpy as np
 
@@ -85,6 +85,8 @@ def find_pool(name, sqrts=None, role="val", data_dir=None, any_window=False, tag
     g = sorted(glob.glob(os.path.join(d, f"{name}_{sqrts[0]}-{sqrts[1]}GeV_{end}"))) if sqrts else []
     if not g and (not sqrts or any_window):
         g = sorted(glob.glob(os.path.join(d, f"{name}_[0-9]*-[0-9]*GeV_{end}")))
+    if not tag:     # a stored-tag pool is never the untagged one: after the role only recipe_output_path's sampling tag may stand
+        g = [p for p in g if re.search(rf"GeV_{role}(_ssteer|_smix[a-z]?(d\d\d)?|_lhe)?_amplitudes\.npy$", p)]
     return g[0] if g else None
 
 

@@ -356,6 +356,29 @@ class Sweep:
             % (self.name, s, m.group(0) if m else "not checked for their audit: " + out.strip()[-160:]))
         return False
 
+    def cache_check(self, s):
+        chk = ("python -c \"import sys; sys.path.insert(0,'sweep'); from sweep_manager import _spec_fully_cached as c; "
+               "m = []; ok = c(%r, %d, %r, m); print('CACHED' if ok else 'MISSING'); "
+               "print(*['NOSIDECAR=%%s' %% x for x in m], sep=chr(10))\"" % (self.spec, self.seed, self.sidecars))
+        return site("run", s, PROJECT, "--", chk, timeout=300, check=False)
+
+    def sidecars_ok(self, s):
+        """the sidecars the trials read are on site s, also when the pools were prebuilt there (cached in PREBUILD like
+        audited, a refusal re-read after AUDIT_RECHECK_S)"""
+        key = ("sidecars", self.spec, s)
+        if Sweep.PREBUILD.get(key) is True:
+            return True
+        if time.time() - Sweep.PREBUILD.get(key, 0) < AUDIT_RECHECK_S:
+            return False
+        miss = re.findall(r"^NOSIDECAR=(\S+)$", self.cache_check(s), re.M)
+        if miss:
+            Sweep.PREBUILD[key] = time.time()
+            log("%s: pools on %s lack %d sidecar(s) the trials read, e.g. %s; trials not placed there (site copy them)"
+                % (self.name, s, len(miss), miss[0]))
+            return False
+        Sweep.PREBUILD[key] = True
+        return True
+
     def data_ready(self, s, a):
         """True when the recipe's pools exist on site s; submits the CPU prebuild once."""
         if not self.spec:
@@ -366,7 +389,7 @@ class Sweep:
         pb = self.st["prebuild"].get(s) or Sweep.PREBUILD.get(key)
         self.st["prebuild"][s] = pb
         if pb == "ok":
-            return self.audited(s)
+            return self.sidecars_ok(s) and self.audited(s)
         if isinstance(pb, dict):                       # a prebuild run is in progress
             out = site("poll", pb["rid"], timeout=120, check=False)
             m = re.search(r"->\s+(\S+)", out)
@@ -378,10 +401,7 @@ class Sweep:
                 log("%s: prebuild %s on %s ended %s; will retry" % (self.name, pb["rid"], s, state))
                 self.save_prebuild(s, None)
             return False
-        chk = ("python -c \"import sys; sys.path.insert(0,'sweep'); from sweep_manager import _spec_fully_cached as c; "
-               "m = []; ok = c(%r, %d, %r, m); print('CACHED' if ok else 'MISSING'); "
-               "print(*['NOSIDECAR=%%s' %% x for x in m], sep=chr(10))\"" % (self.spec, self.seed, self.sidecars))
-        out = site("run", s, PROJECT, "--", chk, timeout=300, check=False)
+        out = self.cache_check(s)
         lines = set(out.split())                      # `site run` echoes the command, which holds both words
         miss = re.findall(r"^NOSIDECAR=(\S+)$", out, re.M)
         if "CACHED" in lines and miss:                # a prebuild makes no Born sidecar: site copy them from a site that has them
