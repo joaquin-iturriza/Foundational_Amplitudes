@@ -16661,9 +16661,9 @@ entries:
     '42': FA-jeanzay-bef0bb68
   owner:
     agent: adebe651be9e37678
-    state: stopped
+    state: working
     since: '2026-12-15T03:42:09.407000+00:00'
-    state_at: '2026-12-15T14:10:30.841000+00:00'
+    state_at: '2026-12-15T14:58:25.905000+00:00'
     context: 225987
     context_at: '2026-12-15T14:08:59+00:00'
   designs:
@@ -93309,9 +93309,9 @@ entries:
       - 'LEVEL on every group: removed from the canonical encoding'
   owner:
     agent: a00e1f748c7911b4c
-    state: stopped
+    state: working
     since: '2026-12-15T01:00:57+00:00'
-    state_at: '2026-12-15T13:53:54.652000+00:00'
+    state_at: '2026-12-15T14:58:20.194000+00:00'
     context: 142566
     context_at: '2026-12-15T13:51:05+00:00'
   findings:
@@ -94325,9 +94325,9 @@ entries:
       HPO objective stay on val_loss_no_reg'
   owner:
     agent: a93458cb4a3b10695
-    state: stopped
+    state: working
     since: '2026-12-15T10:08:48.837000+00:00'
-    state_at: '2026-12-15T13:09:18.364000+00:00'
+    state_at: '2026-12-15T14:58:21.990000+00:00'
     context: 87893
     context_at: '2026-12-15T10:24:45+00:00'
   designs:
@@ -104388,9 +104388,9 @@ entries:
     decision: D946
   owner:
     agent: a93136a81679ff3ba
-    state: stopped
+    state: working
     since: '2026-12-15T00:54:47+00:00'
-    state_at: '2026-12-15T13:41:29.589000+00:00'
+    state_at: '2026-12-15T14:58:23.853000+00:00'
     context: 269594
     context_at: '2026-12-15T13:36:52+00:00'
   setup:
