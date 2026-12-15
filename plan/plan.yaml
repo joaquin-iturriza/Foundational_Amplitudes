@@ -108443,7 +108443,13 @@ entries:
       - 'generation or audit fails: read the log, fix and rerun the generation'
   step_waits:
     '4': FA-jeanzay-81ee1c76 FA-jeanzay-3599816f FA-jeanzay-f32c484e FA-jeanzay-471c97ae
-    '6': detach fgft_main_reruns
+    '6': FA-jeanzay-dc0ebbcd FA-jeanzay-7c4d9f01 FA-jeanzay-00fe04d1 FA-jeanzay-700c727d FA-jeanzay-a732622c FA-jeanzay-0820bd44
+      FA-jeanzay-3e884440 FA-jeanzay-d52683e3 FA-jeanzay-c4d62ce9 FA-jeanzay-ab84acf8 FA-jeanzay-6e265d07 FA-jeanzay-de876886
+      FA-jeanzay-fef8f3ec FA-jeanzay-7b5acdbb FA-jeanzay-1d34759e FA-jeanzay-177e0484 FA-jeanzay-3b9bc887 FA-jeanzay-b4ad7bf9
+      FA-jeanzay-48a0655b FA-jeanzay-82ae0c04 FA-jeanzay-14302b5a FA-jeanzay-c68e7fa2 FA-jeanzay-9f563094 FA-jeanzay-2d51bc19
+      FA-jeanzay-76d41e74 FA-jeanzay-ed0cc628 FA-jeanzay-c597d1b3 FA-jeanzay-5aa76525 FA-jeanzay-1e405883 FA-jeanzay-33e836d6
+      FA-jeanzay-782ce4d1 FA-jeanzay-b44dc15a FA-jeanzay-4dd89f03 FA-jeanzay-b583d5f3 FA-jeanzay-6aa0b172 FA-jeanzay-df7876a2
+      FA-jeanzay-d07b0df7 FA-jeanzay-67f678c5 FA-jeanzay-f56dc0b3 FA-jeanzay-7ea28250 FA-jeanzay-d288a130 FA-jeanzay-b6453804
     '7': FA-ccin2p3-7a78d915
     '5': FA-jeanzay-2e94b357
   step_waits_at:
@@ -108451,7 +108457,7 @@ entries:
     '2': '2026-12-14T10:59:30+00:00'
     '4': '2026-12-15T01:20:24+00:00'
     '3': '2026-12-14T18:33:35+00:00'
-    '6': '2026-12-15T01:21:17+00:00'
+    '6': '2026-12-15T01:33:52+00:00'
     '7': '2026-12-15T01:10:22+00:00'
     '5': '2026-12-15T01:19:44+00:00'
   handoff:
