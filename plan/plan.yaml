@@ -41928,7 +41928,8 @@ entries:
     context: 104366
     context_at: '2026-12-15T00:48:54+00:00'
   step_waits:
-    '3': '2026-12-15: deferred, marked for later on 2026-11-17; no run'
+    '3': '2027-01-05: deferred by the 2026-11-17 decision ''mark it as something to maybe do later, not now''; kept in every
+      status overview'
   findings:
   - at: '2026-11-13T02:46:58+00:00'
     text: '2026-11-13 ~03:50 Joaquin: ''we should start actually doing the work on the draft with what we have ... Let''s
@@ -43486,6 +43487,7 @@ entries:
     checked_at: '2026-12-08T10:41:07+00:00'
   step_waits_at:
     '6': '2026-12-08T10:55:43+00:00'
+    '3': '2026-12-15T00:49:02+00:00'
   ask: 'Permission classifier refusal: checking the lab relay lpnclaude03''s ssh port directly (a TCP probe) was refused,
     and the relay''s sshd is a lab machine we cannot reach or fix. Jean Zay is reached only through lpnclaude03, which refuses
     ssh on port 22 since 2026-11-20. Can you find out whether the lab closed ssh on lpnclaude03 on purpose, and whether there
