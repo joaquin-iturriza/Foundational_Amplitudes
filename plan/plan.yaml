@@ -108478,9 +108478,6 @@ entries:
   - D944
   - D947
   next:
-    4: 'Loop-flag reads (design passed 2026-12-14T17:28): the F_g and F_R runs read the seven loop-induced probes as is and
-      with L_QCD=0 in the order features; with hd_gg_zh_loop re-read under its fixed order vector (6a06a45d1), correct sec:fg-pair
-      and ''Where T_g loses'' numbers that predate it'
     5: 'Fine-tune comparison Joaquin asked for 2026-12-14 (''compare how they fine tune on a few representative cases, F_g
       vs F_R and daniel''s catalog vs our catalog with quantum numbers, that''s the comparison that actually matters''), D944
       ''1. (a)'' two separate comparisons: the 14 searches of the design passed 2026-12-14T18:28 (sweep/sweep_config_fgft_*.yaml
@@ -108807,12 +108804,6 @@ entries:
     checked_by: ab4c0150d12686706
     checked_at: '2026-12-08T16:37:56+00:00'
   step_why:
-    4:
-      feeds: 'Joaquin 2026-12-14: ''why loop induced works so poorly'''
-      if:
-      - 'flag unused or learned per process: the loss is the target''s level for a new loop-induced process; figure to Joaquin,
-        F_g loop treatment his call'
-      - 'flag applied as a rule: the miss lies elsewhere; design the Z H read with the trained processes'' particle features'
     5:
       feeds: whether F_g is a candidate target for the paper's fine-tune results (i), and whether the switch to our catalogue
         is supported after fine-tuning (ii)
@@ -108841,7 +108832,6 @@ entries:
       - 'same evaluation gives about 6.4 / 0.35: the change to Joaquin with the figure, then the text'
       - 'it reproduces 12.1 / 4.19: the loopflag read differs in events or setup; find why before anything is said'
   step_waits:
-    '4': FA-jeanzay-81ee1c76 FA-jeanzay-3599816f FA-jeanzay-f32c484e FA-jeanzay-471c97ae
     '6': FA-jeanzay-3e0743e1
     '7': FA-ccin2p3-c48e8a82
     '5': FA-jeanzay-2e94b357 FA-jeanzay-5acc1d67
