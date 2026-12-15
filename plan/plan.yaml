@@ -96975,7 +96975,8 @@ entries:
       analysis/ft_edge/data/{step6_runs,step10_runs,step11_runs,cells,search_read_s7}.json, sweep/sweep_config_ftedge_s11_{ft,scr,sp}_ee_ttbar_nlo.yaml,
       tests/test_ft_edge_step2_read.py
     written: '2026-12-14T20:37:51+00:00'
-  step_waits: {}
+  step_waits:
+    '3': FA-ccin2p3-868edd43
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -97271,7 +97272,7 @@ entries:
       weights never resolve as helping or hurting (F@S/N@S 0.51, 1.74, within).'
   step_waits_at:
     '2': '2026-12-14T15:04:10+00:00'
-    '3': '2026-12-15T00:52:25+00:00'
+    '3': '2026-12-15T01:36:54+00:00'
     '4': '2026-12-15T00:52:34+00:00'
     '1': '2026-12-14T18:22:15+00:00'
     '5': '2026-12-15T00:52:44+00:00'
