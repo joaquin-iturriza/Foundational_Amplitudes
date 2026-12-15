@@ -108,7 +108,9 @@ STEPS["9"] = {"procs": (_DDG,), "arms": ("vb", "vbsu", "ftvb", "ftvbsu", "ftvb43
                        "ftvb": _ft9("off"), "ftvbsu": _ft9("vbsu"), "ftvb43": lambda p, k, s: _ft9("off")(p, k, s + 1000)},
               "labels": {"vb": r"scratch, $V/B$", "vbsu": r"scratch, $V/B-U$", "ftvb": r"pretrained, $V/B$",
                          "ftvbsu": r"pretrained, $V/B-U$",
-                         "ftvb43": r"pretrained, $V/B$, $s_p=43$"}}
+                         "ftvb43": r"pretrained, $V/B$, $s_p=43$"},
+              # the D_train figures as two panels on one y axis (cold read: five arms in one panel did not read)
+              "panels": ((r"from scratch", ("vb", "vbsu")), (r"pretrained", ("ftvb", "ftvbsu", "ftvb43")))}
 OUT = os.path.join(HERE, "data", "matched_step%s.json")
 # step 3 Part C (designs of 2026-12-05 01:39 and 2026-12-06 02:24): each K arm's lr-search best trial (seed 42, d4-d6,
 # D839) against Part A's V/B best rerun at TF32 off (lr_m3t_vb, seed 42); Part B's TF32-on V/B seed-42 run (lr_m3_vb)
@@ -351,7 +353,7 @@ ARM = {"vb": {"label": r"target $V/B$", "color": "blue", "marker": "o"},
        "vbslo": {"label": r"target $V/B-c-\sum_k a_kU_k$", "color": "vermillion", "marker": "s"},
        "vbthr": {"label": r"$V/B$, input $s_{t\bar t}-4m_t^2$", "color": "green", "marker": "D"},
        # step 9's fine-tunes (labels from STEPS["9"])
-       "ftvb": {"color": "orange", "marker": "s"}, "ftvbsu": {"color": "vermillion", "marker": "D"},
+       "ftvb": {"color": "blue", "marker": "s"}, "ftvbsu": {"color": "vermillion", "marker": "D"},
        "ftvb43": {"color": "grey", "marker": "v"}}
 # region variable -> (axis label, drawn as log10 of it)
 RVAR = {"sqrt_shat": (r"$\sqrt{\hat s}$ [GeV]", False),
@@ -408,6 +410,15 @@ def plot(step):
                     v = _med(C.get(a, {}).get(str(k), {}).get(key, {}))
                     if v:
                         recs.append({"arm": a, "x": 10 ** (k / 2), "y": v[0], **({"yerr": v[1]} if len(SEEDS) > 1 else {})})   # one seed: no spread to draw
+            if st.get("panels"):   # one panel per arm group, the y range on the data (lowest bar end / 1.5 to highest x 1.5)
+                for r in recs:
+                    r["panel"] = next(i for i, (_, g) in enumerate(st["panels"]) if r["arm"] in g)
+                lo = min(r["y"] - r.get("yerr", [0, 0])[0] for r in recs) / 1.5
+                hi = max(r["y"] + r.get("yerr", [0, 0])[1] for r in recs) * 1.5
+                _draw({"kind": "panels", "records": recs, "arms": arms, "xlabel": DLAB, "ylabel": yl, "xscale": "log",
+                       "yscale": "log", "ylim": [lo, hi], "legend_each": True, "legend": "lower left",
+                       "panels": [{"label": f"{LAB[proc]}, {t}"} for t, _ in st["panels"]]}, f"m{step}_{nm}_vs_D_{proc}")
+                continue
             _draw({"kind": "metric", "records": recs, "arms": arms, "process": LAB[proc], "xlabel": DLAB,
                    "ylabel": yl, "xscale": "log", "yscale": "log", "legend": "lower left", "room": True},
                   f"m{step}_{nm}_vs_D_{proc}")

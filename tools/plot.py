@@ -391,8 +391,8 @@ def panels(ps, spec, recs):
                 ax.set_yticks(pn["yticks"])
                 ax.yaxis.set_minor_formatter(__import__("matplotlib.ticker").ticker.NullFormatter())
                 ax.set_yticklabels([f"${t:g}$" for t in pn["yticks"]])   # math text: a true minus sign
-            if each and i > 0:
-                ps.legend(ax, spec.get("legend", "upper left"))
+        if each and i > 0:   # on a shared y axis too (it sat under `not share`: the later panels drew no legend)
+            ps.legend(ax, spec.get("legend", "upper left"))
         if pn.get("xticks") == []:   # arms side by side along x, named in the legend (as kind strip)
             ax.set_xticks([])
             ax.xaxis.set_minor_locator(__import__("matplotlib.ticker").ticker.NullLocator())

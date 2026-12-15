@@ -449,3 +449,26 @@ def test_box_rule_before(tmp_path):
     ax = seen["boxr"].axes[0]
     rules = [l for l in ax.get_lines() if list(l.get_ydata()) == [1.5, 1.5]]
     assert len(rules) == 1, [l.get_ydata() for l in ax.get_lines()]
+
+
+def test_panels_legend_each_on_shared_y(tmp_path):
+    """m9_med_vs_D (loop_r 2026-12-15): legend_each with the default shared y drew no legend after the first panel
+    (the call sat under `if not share`); every panel now keys its own arms."""
+    import tools.plot as tp
+    import plot_style as ps
+    seen = {}
+    orig = ps.save
+    def grab(fig, base, *a, **k):
+        seen[os.path.basename(base)] = fig
+        return orig(fig, base, *a, **k)
+    ps.save = grab
+    try:
+        recs = [{"panel": p, "arm": a, "x": x, "y": 0.1 * x} for p, arms in ((0, "ab"), (1, "cd")) for a in arms
+                for x in (1, 2)]
+        tp.draw({"kind": "panels", "arms": {a: {"label": "arm " + a} for a in "abcd"}, "records": recs,
+                 "panels": [{"label": "p"}, {"label": "q"}], "legend_each": True, "xlabel": "$x$", "ylabel": "$y$"},
+                str(tmp_path / "pl"))
+    finally:
+        ps.save = orig
+    legs = [ax.get_legend() for ax in seen["pl"].axes if ax.get_legend()]
+    assert [[t.get_text() for t in l.get_texts()] for l in legs] == [["arm a", "arm b"], ["arm c", "arm d"]], legs
