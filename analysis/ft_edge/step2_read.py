@@ -31,10 +31,7 @@ PAIRS = (("NatS", "S", "the fine-tune path"), ("FatS", "NatS", "the parent's wei
          # step 9 (step9_design.sh control): one input part each against SP, then what is left of the path against all four
          ("SP+tok", "SP", "the parent's tokenizer"), ("SP+mom", "SP", "the parent's momentum scale"),
          ("SP+mass", "SP", "the parent's mass-column statistics"), ("SP+osh", "SP", "the fine-tune path's off-shellness statistics"),
-         ("SP+all", "SP", "the four input parts together"), ("NatS", "SP+all", "the head map and the init through the loaded parent"),
-         # step 13: the standardization's width, S's target standardized by other parents' pooled (mu, sigma)
-         ("SPl22", "S", "a standardization of sigma 1.203"), ("SPtl1", "S", "a standardization of sigma 3.163"),
-         ("SP", "SPtl1", "sigma 5.474 against 3.163"), ("SPtl1", "SPl22", "sigma 3.163 against 1.203"))
+         ("SP+all", "SP", "the four input parts together"), ("NatS", "SP+all", "the head map and the init through the loaded parent"))
 import cells  # noqa: E402
 # FTEDGE_STEP=6: step 6's read (steps 8 and 9 included), =10: step 10's (same design rules, their own files)
 SET = {"6": "s6", "10": "s10", "11": "s11"}.get(R.STEP, "s2")   # 11: step 6's arms at the step-7 picks
@@ -267,12 +264,6 @@ NAME9 = dict(NAME) | {"SP+tok": ("from scratch, parent's standardization\n+ pare
                       "SP+osh": ("from scratch, parent's standardization\n+ parent's off-shellness statistics", "grey", "v"),
                       "SP+all": ("from scratch, parent's standardization\n+ all four parent inputs", "vermillion", "o"),
                       "NatS": ("random init, fine-tune path", "purple", "X")}
-# step 13's figure: the four standardization widths, by their sigma (S's own: the V/B target's own spread)
-NAME13 = dict(NAME) | {"S": (r"from scratch, own $\sigma=0.144$", "blue", "s"),
-                       "SPl22": (r"from scratch, $\sigma=1.20$", "green", "D"),
-                       "SPtl1": (r"from scratch, $\sigma=3.16$", "sky", "^"),
-                       "SP": (r"from scratch, parent's $\sigma=5.47$", "orange", "P")}
-ORDER13 = ("S", "SPl22", "SPtl1", "SP")
 ORDER9 = ("SP", "SP+tok", "SP+mom", "SP+mass", "SP+osh", "SP+all", "NatS")
 ORDER = ("S", "SP", "FatS", "NatS", "SatF", "F")   # one fixed order in every figure and legend (cold read 2026-12-14)
 # Joaquin 2026-12-14 ('the plots are unreadable'): at most 4 arms per panel, so one figure per comparison of the
@@ -470,13 +461,12 @@ def figs(tg, ps, res):
     s9 = any(k.startswith("SP+") for k in have)   # step 9's arms in their own figures
     seen = []
     for (grp, arms_, own), (order, names) in [(x, (ORDER, NAME)) for x in GROUPS] + \
-            [(x, (ORDER9, NAME9)) for x in (GROUPS9 if s9 else ())] + \
-            [(("s13width", ORDER13, False), (ORDER13, NAME13))] * ("SPl22" in have or "SPtl1" in have):
+            [(x, (ORDER9, NAME9)) for x in (GROUPS9 if s9 else ())]:
         o = tuple(k for k in order if k in arms_ and k in have)
         if len(o) < 2 or set(o) in seen:
             continue
         seen.append(set(o))
-        tag = f"{SET}_{grp}" if not grp.startswith(("s9", "s13")) else grp
+        tag = f"{SET}_{grp}" if not grp.startswith("s9") else grp
         fig_arms(tg, ps, res, o, names, tag, own)
         fig_traj(tg, ps, res, o, names, tag)
 

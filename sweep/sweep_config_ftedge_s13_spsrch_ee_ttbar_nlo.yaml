@@ -1,4 +1,5 @@
-# plan ft_edge step 13: sweep/sweep_config_ftedge_s11_sp_ee_ttbar_nlo.yaml with the target standardized by ltu_pre_vb_L22's pooled (mu, sigma 1.203) instead of the fine-tune parent's; nothing else differs
+# plan ft_edge step 13: the same scratch search as step 7's (sweep_config_ftedge_s7_scr_ee_ttbar_nlo.yaml, its final window and its 11 trials) with the target standardized by the fine-tune parent's pooled (mu, sigma), best against best (the feature rule); = sweep_config_ftedge_s11_sp_ee_ttbar_nlo.yaml with sweep_name, n_trials 11 and a fourth wave of 3
+# plan ft_edge step 11 SP: sweep/sweep_config_ftedge_s7_scr_ee_ttbar_nlo.yaml with the target standardized by the fine-tune parent's pooled (mu, sigma) (data.target_stats_from, as step 8's SP); nothing else differs
 # plan ft_edge step 7: sweep/sweep_config_ftedge_s3_scr_ee_ttbar_nlo.yaml re-run as a new search under the decided settings in force: target standardization
 # parent_shared for the fine-tune (D746; t t~ one loop with target_switch vb, D748), muon_weight_decay 0.01 and
 # cosanneal_eta_min 1e-8 fixed (D738), warmup 0.10, L2 1e-8, EMA off (D685), layer_decay 0.9 (D711);
@@ -11,9 +12,9 @@ cluster:
   cpus_per_task: 4
   time: 00:17:00
 paths: null
-sweep_name: ftedge_s13_l22_ee_ttbar_nlo
+sweep_name: ftedge_s13_spsrch_ee_ttbar_nlo
 base_config: ${PROJECT_DIR}/runs/data_saving/dsave_parent_treesin_r4
-n_trials: 8
+n_trials: 11
 dyhpo:
   surrogate: gp
   n_candidates: 2000
@@ -25,6 +26,7 @@ dyhpo:
   - 3
   - 3
   - 2
+  - 3
 fidelity_schedule:
   t_steps:
   - 8500
@@ -41,7 +43,7 @@ fixed_params:
   plot: 'true'
   warm_start_idx: 'null'
   data.target_over_born: 'true'
-  data.target_stats_from: ${PROJECT_DIR}/runs/ltu_pre_vb_L22/trial_0000
+  data.target_stats_from: ${PROJECT_DIR}/runs/data_saving/dsave_parent_treesin_r4
   data.target_physics_factor: 'false'
   data.target_physics_orders: 'false'
   fine_tune.pretrained_path: 'null'
