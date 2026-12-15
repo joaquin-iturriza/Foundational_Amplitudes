@@ -18629,6 +18629,17 @@ entries:
       extrap_explain''s owner aa0b1283cce111a90: 455 of the 471 searches hold 927 retry trials, so only 16 are closed (scratchpad
       fams16.txt); they hold 4256 files on Jean Zay of 120341 under runs/s4bft_*. Keep list committed e6154266f (plan/debris_lists/jz_s4bft_keep_20261215.txt).
       Not submitted: the Jean Zay checkout is at c8b4dcfd7 (sync cannot land: no free files), so the keep file is not there.'
+  - at: '2026-12-15T15:11:47+00:00'
+    text: '2026-12-15 dan_on_v4 PP4 read FA-ccin2p3-098f576b: COMPLETED on poll, exit 1, AssertionError (0, ''probes differ
+      from data/dan_on_v4.json'') at analysis/catalog_case/dan_on_v4.py:168: not the lockout. Daniel''s reads SCRATCH/zz_v4_short_dan_c_best
+      (written by FA-ccin2p3-561a1ca4, 2026-11-30) are gone on CC; ours SCRATCH/zz_v4_long_best_cov_v4_long_hpo8_cc_68224_trial_1262/PP4
+      hold 1301 npz dated 2026-11-04. Re-read design (Daniel''s model, dan_c_best eval) got FIX from the design reviewer:
+      both reads predate 3a5ebbffe (Laplacian PE basis, 2026-12-02) and both models have a diagram encoder (use_diagrams true,
+      llm4lhc: trial_1860 sigma_stage config on CC; trial_1262 config in the local mirror FA-ccin2p3-1a46f3e0), so a matched
+      redraw needs both re-read; but trial_1262''s checkpoint is gone: runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262/sigma_stage/models
+      -> ../models, absent on CC; runs/cov_v4_long_hpo8_cc_68224/trial_1262 absent on CC and Jean Zay, not in runs_archive
+      on STORE; its sweep''s PRUNED.json (2026-11-05, best_hp 1262) does not list it deleted. lxplus not checked. dan_on_v4.py
+      --pp4-read now also prints per-probe medians and --pp4-draw their change (5559708bd, tests/test_dan_on_v4_pp4_change.py).'
   handoff:
     state: 'Step 42 is on branch ar42 (worktrees/wt-ar42, commits 70d3329c3..b03ffa231), not merged. The harm tests and recorded
       misfires are in tests/test_check_harms.py (commit 70d3329c3 onward). Applied: entry 12 piped --check/--help pass (fb8aa2821);
