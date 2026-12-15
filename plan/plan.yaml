@@ -110257,6 +110257,15 @@ entries:
       the 18 picks have batch 129-285 against the search''s lower bound 128 (ft_rerun.py --dry): the optimum may lie at or
       below the range''s edge. Step 7: CC audit FA-ccin2p3-76800041 passed 6/6; CC digest for the JZ copy FA-ccin2p3-7a78d915
       (mechanical-worker a4b46d23356d2aaaf).'
+  - at: '2026-12-15T01:59:44+00:00'
+    text: '2026-12-15 03:00: preliminary one-seed fine-tune read (each fgft_full_ search''s best trial, ft_read.py @b86356fe8,
+      CC read FA-ccin2p3-833119c7; data/ft_read_best.json; figs/fgft_target_best_m, fgft_catalogue_our_pools_best_m). m =
+      med|ln(pred/true)| on test: (i) F_g vs F_R: e+e- -> H nu nu~ Z 0.061 vs 0.080 (G=m_R/m_g 1.31), u u~ -> gamma d d~ g
+      Z 0.168 vs 0.158 (0.94), g g -> Z H 2.96e-4 vs 2.79e-4 (0.94): all within the band 2.38; zero-shot gaps (0.441/1.568,
+      5.325/0.599, 6.847/1.911) gone after fine-tuning. (ii) our pools, ours vs Daniel''s (qn, large): 0.037 vs 0.082 (G=m_dan/m_ours
+      2.17), 0.076 vs 0.142 (1.86), 1.22e-4 vs 0.99e-4 (0.82), floor u u~ -> d d~ Z 0.0068 vs 0.0111 (1.63); median floor
+      u d~ -> d~ H u read FA-jeanzay-5acc1d67 queued (FA-jeanzay-1cb6ac7d ran pre-sync code: its output is void). All 42 main
+      reruns COMPLETED (registry); their test read FA-jeanzay-3e0743e1 (step 6 waits on it).'
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
