@@ -108496,6 +108496,11 @@ entries:
       is chosen on mu-MSE (training.heterosc_select mu_mse). Apply the rule to the reruns'' val_mse_curve (their result JSONs,
       as ft_read curves does for the best trials), list the NLL rise beside it, and re-read the cells'' verdicts once FA-jeanzay-3e0743e1,
       2e94b357 and 5acc1d67 are collected'
+    9: 'Check the 13 TeV g g -> Z H change before the text: re-read hd_gg_zh_loop with the evaluation behind results.tex claims
+      probe.hd_gg_zh_loop.m_g=12.1 / m_R=4.19 / low_g=12.06 (pair_read.py / fails.py, their test split), now under the fixed
+      order vector (6a06a45d1); loopflag''s 2000-event read gives 6.36 / 0.35. If the same evaluation confirms it, the change
+      goes to Joaquin with figs/loopflag_levels before any text is edited (CLAUDE.md: a re-measured conclusion reaches him
+      as a question with the figure); plan ask refuses a non-scope ask, so the main session carries it.'
   done_when: null
   notes_ref: null
   match: FA-*-fgpre*
@@ -108830,6 +108835,11 @@ entries:
       if:
       - 'mu-MSE does not rise: cells read on G against the band, the NLL rise reported beside'
       - 'mu-MSE rises in a seed: that cell listed apart as unresolved with its step'
+    9:
+      feeds: the correctness of sec:fg-pair and 'Where T_g loses' on the 13 TeV ZH pool
+      if:
+      - 'same evaluation gives about 6.4 / 0.35: the change to Joaquin with the figure, then the text'
+      - 'it reproduces 12.1 / 4.19: the loopflag read differs in events or setup; find why before anything is said'
   step_waits:
     '4': FA-jeanzay-81ee1c76 FA-jeanzay-3599816f FA-jeanzay-f32c484e FA-jeanzay-471c97ae
     '6': FA-jeanzay-3e0743e1
