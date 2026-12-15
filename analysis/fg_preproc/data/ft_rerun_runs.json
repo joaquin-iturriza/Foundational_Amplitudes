@@ -178,5 +178,650 @@
   "site": "jeanzay",
   "rid": "FA-jeanzay-c1fe288e",
   "err": null
+ },
+ {
+  "search": "fgft_full_Fg_v4_epem_hvmvmxz",
+  "seed": 42,
+  "hp": {
+   "training.batchsize": 132,
+   "fine_tune.lr_scale": 1.7590252914411575
+  },
+  "pick_trial": 7,
+  "pick_hp_idx": 203,
+  "pick_val_loss": 0.0034912950359284878,
+  "run_dir": "runs/fgft_full_Fg_v4_epem_hvmvmxz/trial_9042",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-dc0ebbcd",
+  "err": null
+ },
+ {
+  "search": "fgft_full_Fg_v4_epem_hvmvmxz",
+  "seed": 43,
+  "hp": {
+   "training.batchsize": 132,
+   "fine_tune.lr_scale": 1.7590252914411575
+  },
+  "pick_trial": 7,
+  "pick_hp_idx": 203,
+  "pick_val_loss": 0.0034912950359284878,
+  "run_dir": "runs/fgft_full_Fg_v4_epem_hvmvmxz/trial_9043",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-7c4d9f01",
+  "err": null
+ },
+ {
+  "search": "fgft_full_Fg_v4_epem_hvmvmxz",
+  "seed": 44,
+  "hp": {
+   "training.batchsize": 132,
+   "fine_tune.lr_scale": 1.7590252914411575
+  },
+  "pick_trial": 7,
+  "pick_hp_idx": 203,
+  "pick_val_loss": 0.0034912950359284878,
+  "run_dir": "runs/fgft_full_Fg_v4_epem_hvmvmxz/trial_9044",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-00fe04d1",
+  "err": null
+ },
+ {
+  "search": "fgft_full_Fg_v4_gg_zh_loop",
+  "seed": 42,
+  "hp": {
+   "training.batchsize": 204,
+   "fine_tune.lr_scale": 2.2438350645779037
+  },
+  "pick_trial": 4,
+  "pick_hp_idx": 1955,
+  "pick_val_loss": 5.522152548564918e-07,
+  "run_dir": "runs/fgft_full_Fg_v4_gg_zh_loop/trial_9042",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-700c727d",
+  "err": null
+ },
+ {
+  "search": "fgft_full_Fg_v4_gg_zh_loop",
+  "seed": 43,
+  "hp": {
+   "training.batchsize": 204,
+   "fine_tune.lr_scale": 2.2438350645779037
+  },
+  "pick_trial": 4,
+  "pick_hp_idx": 1955,
+  "pick_val_loss": 5.522152548564918e-07,
+  "run_dir": "runs/fgft_full_Fg_v4_gg_zh_loop/trial_9043",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-a732622c",
+  "err": null
+ },
+ {
+  "search": "fgft_full_Fg_v4_gg_zh_loop",
+  "seed": 44,
+  "hp": {
+   "training.batchsize": 204,
+   "fine_tune.lr_scale": 2.2438350645779037
+  },
+  "pick_trial": 4,
+  "pick_hp_idx": 1955,
+  "pick_val_loss": 5.522152548564918e-07,
+  "run_dir": "runs/fgft_full_Fg_v4_gg_zh_loop/trial_9044",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-0820bd44",
+  "err": null
+ },
+ {
+  "search": "fgft_full_Fg_v4_uux_addxgz",
+  "seed": 42,
+  "hp": {
+   "training.batchsize": 129,
+   "fine_tune.lr_scale": 2.431852395606982
+  },
+  "pick_trial": 6,
+  "pick_hp_idx": 1099,
+  "pick_val_loss": 0.010317766573280096,
+  "run_dir": "runs/fgft_full_Fg_v4_uux_addxgz/trial_9042",
+  "site": "jeanzay",
+  "rid": null,
+  "err": "t, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['ssh', '-o', 'BatchMode=yes', 'jean-zay', \"bash -lc 'echo __CCORCH_OUT__; export NODE_OPTIONS=--max-old-space-size=2048; cd /lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes && git rev-parse --short=10 HEAD'\"]' timed out after 90 seconds\n"
+ },
+ {
+  "search": "fgft_full_Fg_v4_uux_addxgz",
+  "seed": 43,
+  "hp": {
+   "training.batchsize": 129,
+   "fine_tune.lr_scale": 2.431852395606982
+  },
+  "pick_trial": 6,
+  "pick_hp_idx": 1099,
+  "pick_val_loss": 0.010317766573280096,
+  "run_dir": "runs/fgft_full_Fg_v4_uux_addxgz/trial_9043",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-3e884440",
+  "err": null
+ },
+ {
+  "search": "fgft_full_Fg_v4_uux_addxgz",
+  "seed": 44,
+  "hp": {
+   "training.batchsize": 129,
+   "fine_tune.lr_scale": 2.431852395606982
+  },
+  "pick_trial": 6,
+  "pick_hp_idx": 1099,
+  "pick_val_loss": 0.010317766573280096,
+  "run_dir": "runs/fgft_full_Fg_v4_uux_addxgz/trial_9044",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-d52683e3",
+  "err": null
+ },
+ {
+  "search": "fgft_full_R_v4_epem_hvmvmxz",
+  "seed": 42,
+  "hp": {
+   "training.batchsize": 142,
+   "fine_tune.lr_scale": 2.9898729930150267
+  },
+  "pick_trial": 3,
+  "pick_hp_idx": 1451,
+  "pick_val_loss": 0.0026568183675408363,
+  "run_dir": "runs/fgft_full_R_v4_epem_hvmvmxz/trial_9042",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-c4d62ce9",
+  "err": null
+ },
+ {
+  "search": "fgft_full_R_v4_epem_hvmvmxz",
+  "seed": 43,
+  "hp": {
+   "training.batchsize": 142,
+   "fine_tune.lr_scale": 2.9898729930150267
+  },
+  "pick_trial": 3,
+  "pick_hp_idx": 1451,
+  "pick_val_loss": 0.0026568183675408363,
+  "run_dir": "runs/fgft_full_R_v4_epem_hvmvmxz/trial_9043",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-ab84acf8",
+  "err": null
+ },
+ {
+  "search": "fgft_full_R_v4_epem_hvmvmxz",
+  "seed": 44,
+  "hp": {
+   "training.batchsize": 142,
+   "fine_tune.lr_scale": 2.9898729930150267
+  },
+  "pick_trial": 3,
+  "pick_hp_idx": 1451,
+  "pick_val_loss": 0.0026568183675408363,
+  "run_dir": "runs/fgft_full_R_v4_epem_hvmvmxz/trial_9044",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-6e265d07",
+  "err": null
+ },
+ {
+  "search": "fgft_full_R_v4_gg_zh_loop",
+  "seed": 42,
+  "hp": {
+   "training.batchsize": 176,
+   "fine_tune.lr_scale": 2.3251963933320026
+  },
+  "pick_trial": 4,
+  "pick_hp_idx": 1595,
+  "pick_val_loss": 4.469918621907709e-07,
+  "run_dir": "runs/fgft_full_R_v4_gg_zh_loop/trial_9042",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-de876886",
+  "err": null
+ },
+ {
+  "search": "fgft_full_R_v4_gg_zh_loop",
+  "seed": 43,
+  "hp": {
+   "training.batchsize": 176,
+   "fine_tune.lr_scale": 2.3251963933320026
+  },
+  "pick_trial": 4,
+  "pick_hp_idx": 1595,
+  "pick_val_loss": 4.469918621907709e-07,
+  "run_dir": "runs/fgft_full_R_v4_gg_zh_loop/trial_9043",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-fef8f3ec",
+  "err": null
+ },
+ {
+  "search": "fgft_full_R_v4_gg_zh_loop",
+  "seed": 44,
+  "hp": {
+   "training.batchsize": 176,
+   "fine_tune.lr_scale": 2.3251963933320026
+  },
+  "pick_trial": 4,
+  "pick_hp_idx": 1595,
+  "pick_val_loss": 4.469918621907709e-07,
+  "run_dir": "runs/fgft_full_R_v4_gg_zh_loop/trial_9044",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-7b5acdbb",
+  "err": null
+ },
+ {
+  "search": "fgft_full_R_v4_uux_addxgz",
+  "seed": 42,
+  "hp": {
+   "training.batchsize": 170,
+   "fine_tune.lr_scale": 1.2579352371355048
+  },
+  "pick_trial": 7,
+  "pick_hp_idx": 155,
+  "pick_val_loss": 0.004136432195082307,
+  "run_dir": "runs/fgft_full_R_v4_uux_addxgz/trial_9042",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-1d34759e",
+  "err": null
+ },
+ {
+  "search": "fgft_full_R_v4_uux_addxgz",
+  "seed": 43,
+  "hp": {
+   "training.batchsize": 170,
+   "fine_tune.lr_scale": 1.2579352371355048
+  },
+  "pick_trial": 7,
+  "pick_hp_idx": 155,
+  "pick_val_loss": 0.004136432195082307,
+  "run_dir": "runs/fgft_full_R_v4_uux_addxgz/trial_9043",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-177e0484",
+  "err": null
+ },
+ {
+  "search": "fgft_full_R_v4_uux_addxgz",
+  "seed": 44,
+  "hp": {
+   "training.batchsize": 170,
+   "fine_tune.lr_scale": 1.2579352371355048
+  },
+  "pick_trial": 7,
+  "pick_hp_idx": 155,
+  "pick_val_loss": 0.004136432195082307,
+  "run_dir": "runs/fgft_full_R_v4_uux_addxgz/trial_9044",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-3b9bc887",
+  "err": null
+ },
+ {
+  "search": "fgft_full_danqn_v4_epem_hvmvmxz",
+  "seed": 42,
+  "hp": {
+   "training.batchsize": 129,
+   "fine_tune.lr_scale": 0.35750311922850425
+  },
+  "pick_trial": 6,
+  "pick_hp_idx": 1972,
+  "pick_val_loss": 0.005885424558073282,
+  "run_dir": "runs/fgft_full_danqn_v4_epem_hvmvmxz/trial_9042",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-b4ad7bf9",
+  "err": null
+ },
+ {
+  "search": "fgft_full_danqn_v4_epem_hvmvmxz",
+  "seed": 43,
+  "hp": {
+   "training.batchsize": 129,
+   "fine_tune.lr_scale": 0.35750311922850425
+  },
+  "pick_trial": 6,
+  "pick_hp_idx": 1972,
+  "pick_val_loss": 0.005885424558073282,
+  "run_dir": "runs/fgft_full_danqn_v4_epem_hvmvmxz/trial_9043",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-48a0655b",
+  "err": null
+ },
+ {
+  "search": "fgft_full_danqn_v4_epem_hvmvmxz",
+  "seed": 44,
+  "hp": {
+   "training.batchsize": 129,
+   "fine_tune.lr_scale": 0.35750311922850425
+  },
+  "pick_trial": 6,
+  "pick_hp_idx": 1972,
+  "pick_val_loss": 0.005885424558073282,
+  "run_dir": "runs/fgft_full_danqn_v4_epem_hvmvmxz/trial_9044",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-82ae0c04",
+  "err": null
+ },
+ {
+  "search": "fgft_full_danqn_v4_gg_zh_loop",
+  "seed": 42,
+  "hp": {
+   "training.batchsize": 195,
+   "fine_tune.lr_scale": 0.8592174435200927
+  },
+  "pick_trial": 1,
+  "pick_hp_idx": 1379,
+  "pick_val_loss": 4.846629195753849e-07,
+  "run_dir": "runs/fgft_full_danqn_v4_gg_zh_loop/trial_9042",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-14302b5a",
+  "err": null
+ },
+ {
+  "search": "fgft_full_danqn_v4_gg_zh_loop",
+  "seed": 43,
+  "hp": {
+   "training.batchsize": 195,
+   "fine_tune.lr_scale": 0.8592174435200927
+  },
+  "pick_trial": 1,
+  "pick_hp_idx": 1379,
+  "pick_val_loss": 4.846629195753849e-07,
+  "run_dir": "runs/fgft_full_danqn_v4_gg_zh_loop/trial_9043",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-c68e7fa2",
+  "err": null
+ },
+ {
+  "search": "fgft_full_danqn_v4_gg_zh_loop",
+  "seed": 44,
+  "hp": {
+   "training.batchsize": 195,
+   "fine_tune.lr_scale": 0.8592174435200927
+  },
+  "pick_trial": 1,
+  "pick_hp_idx": 1379,
+  "pick_val_loss": 4.846629195753849e-07,
+  "run_dir": "runs/fgft_full_danqn_v4_gg_zh_loop/trial_9044",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-9f563094",
+  "err": null
+ },
+ {
+  "search": "fgft_full_danqn_v4_uux_addxgz",
+  "seed": 42,
+  "hp": {
+   "training.batchsize": 133,
+   "fine_tune.lr_scale": 2.9111350425452205
+  },
+  "pick_trial": 6,
+  "pick_hp_idx": 971,
+  "pick_val_loss": 0.008035987382754683,
+  "run_dir": "runs/fgft_full_danqn_v4_uux_addxgz/trial_9042",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-2d51bc19",
+  "err": null
+ },
+ {
+  "search": "fgft_full_danqn_v4_uux_addxgz",
+  "seed": 43,
+  "hp": {
+   "training.batchsize": 133,
+   "fine_tune.lr_scale": 2.9111350425452205
+  },
+  "pick_trial": 6,
+  "pick_hp_idx": 971,
+  "pick_val_loss": 0.008035987382754683,
+  "run_dir": "runs/fgft_full_danqn_v4_uux_addxgz/trial_9043",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-76d41e74",
+  "err": null
+ },
+ {
+  "search": "fgft_full_danqn_v4_uux_addxgz",
+  "seed": 44,
+  "hp": {
+   "training.batchsize": 133,
+   "fine_tune.lr_scale": 2.9111350425452205
+  },
+  "pick_trial": 6,
+  "pick_hp_idx": 971,
+  "pick_val_loss": 0.008035987382754683,
+  "run_dir": "runs/fgft_full_danqn_v4_uux_addxgz/trial_9044",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-ed0cc628",
+  "err": null
+ },
+ {
+  "search": "fgft_full_danqn_v4_uux_ddxz",
+  "seed": 42,
+  "hp": {
+   "training.batchsize": 196,
+   "fine_tune.lr_scale": 0.36188722520481686
+  },
+  "pick_trial": 2,
+  "pick_hp_idx": 1308,
+  "pick_val_loss": 0.0012766954605467618,
+  "run_dir": "runs/fgft_full_danqn_v4_uux_ddxz/trial_9042",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-c597d1b3",
+  "err": null
+ },
+ {
+  "search": "fgft_full_danqn_v4_uux_ddxz",
+  "seed": 43,
+  "hp": {
+   "training.batchsize": 196,
+   "fine_tune.lr_scale": 0.36188722520481686
+  },
+  "pick_trial": 2,
+  "pick_hp_idx": 1308,
+  "pick_val_loss": 0.0012766954605467618,
+  "run_dir": "runs/fgft_full_danqn_v4_uux_ddxz/trial_9043",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-5aa76525",
+  "err": null
+ },
+ {
+  "search": "fgft_full_danqn_v4_uux_ddxz",
+  "seed": 44,
+  "hp": {
+   "training.batchsize": 196,
+   "fine_tune.lr_scale": 0.36188722520481686
+  },
+  "pick_trial": 2,
+  "pick_hp_idx": 1308,
+  "pick_val_loss": 0.0012766954605467618,
+  "run_dir": "runs/fgft_full_danqn_v4_uux_ddxz/trial_9044",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-1e405883",
+  "err": null
+ },
+ {
+  "search": "fgft_full_v4qn_v4_epem_hvmvmxz",
+  "seed": 42,
+  "hp": {
+   "training.batchsize": 143,
+   "fine_tune.lr_scale": 0.0847846340219304
+  },
+  "pick_trial": 3,
+  "pick_hp_idx": 1108,
+  "pick_val_loss": 0.0008823066600598395,
+  "run_dir": "runs/fgft_full_v4qn_v4_epem_hvmvmxz/trial_9042",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-33e836d6",
+  "err": null
+ },
+ {
+  "search": "fgft_full_v4qn_v4_epem_hvmvmxz",
+  "seed": 43,
+  "hp": {
+   "training.batchsize": 143,
+   "fine_tune.lr_scale": 0.0847846340219304
+  },
+  "pick_trial": 3,
+  "pick_hp_idx": 1108,
+  "pick_val_loss": 0.0008823066600598395,
+  "run_dir": "runs/fgft_full_v4qn_v4_epem_hvmvmxz/trial_9043",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-782ce4d1",
+  "err": null
+ },
+ {
+  "search": "fgft_full_v4qn_v4_epem_hvmvmxz",
+  "seed": 44,
+  "hp": {
+   "training.batchsize": 143,
+   "fine_tune.lr_scale": 0.0847846340219304
+  },
+  "pick_trial": 3,
+  "pick_hp_idx": 1108,
+  "pick_val_loss": 0.0008823066600598395,
+  "run_dir": "runs/fgft_full_v4qn_v4_epem_hvmvmxz/trial_9044",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-b44dc15a",
+  "err": null
+ },
+ {
+  "search": "fgft_full_v4qn_v4_gg_zh_loop",
+  "seed": 42,
+  "hp": {
+   "training.batchsize": 196,
+   "fine_tune.lr_scale": 0.36188722520481686
+  },
+  "pick_trial": 2,
+  "pick_hp_idx": 1308,
+  "pick_val_loss": 2.2837583912860282e-07,
+  "run_dir": "runs/fgft_full_v4qn_v4_gg_zh_loop/trial_9042",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-4dd89f03",
+  "err": null
+ },
+ {
+  "search": "fgft_full_v4qn_v4_gg_zh_loop",
+  "seed": 43,
+  "hp": {
+   "training.batchsize": 196,
+   "fine_tune.lr_scale": 0.36188722520481686
+  },
+  "pick_trial": 2,
+  "pick_hp_idx": 1308,
+  "pick_val_loss": 2.2837583912860282e-07,
+  "run_dir": "runs/fgft_full_v4qn_v4_gg_zh_loop/trial_9043",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-b583d5f3",
+  "err": null
+ },
+ {
+  "search": "fgft_full_v4qn_v4_gg_zh_loop",
+  "seed": 44,
+  "hp": {
+   "training.batchsize": 196,
+   "fine_tune.lr_scale": 0.36188722520481686
+  },
+  "pick_trial": 2,
+  "pick_hp_idx": 1308,
+  "pick_val_loss": 2.2837583912860282e-07,
+  "run_dir": "runs/fgft_full_v4qn_v4_gg_zh_loop/trial_9044",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-6aa0b172",
+  "err": null
+ },
+ {
+  "search": "fgft_full_v4qn_v4_uux_addxgz",
+  "seed": 42,
+  "hp": {
+   "training.batchsize": 285,
+   "fine_tune.lr_scale": 0.0853014046452366
+  },
+  "pick_trial": 4,
+  "pick_hp_idx": 940,
+  "pick_val_loss": 0.000997017021290958,
+  "run_dir": "runs/fgft_full_v4qn_v4_uux_addxgz/trial_9042",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-df7876a2",
+  "err": null
+ },
+ {
+  "search": "fgft_full_v4qn_v4_uux_addxgz",
+  "seed": 43,
+  "hp": {
+   "training.batchsize": 285,
+   "fine_tune.lr_scale": 0.0853014046452366
+  },
+  "pick_trial": 4,
+  "pick_hp_idx": 940,
+  "pick_val_loss": 0.000997017021290958,
+  "run_dir": "runs/fgft_full_v4qn_v4_uux_addxgz/trial_9043",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-d07b0df7",
+  "err": null
+ },
+ {
+  "search": "fgft_full_v4qn_v4_uux_addxgz",
+  "seed": 44,
+  "hp": {
+   "training.batchsize": 285,
+   "fine_tune.lr_scale": 0.0853014046452366
+  },
+  "pick_trial": 4,
+  "pick_hp_idx": 940,
+  "pick_val_loss": 0.000997017021290958,
+  "run_dir": "runs/fgft_full_v4qn_v4_uux_addxgz/trial_9044",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-67f678c5",
+  "err": null
+ },
+ {
+  "search": "fgft_full_v4qn_v4_uux_ddxz",
+  "seed": 42,
+  "hp": {
+   "training.batchsize": 150,
+   "fine_tune.lr_scale": 0.06715952160277523
+  },
+  "pick_trial": 6,
+  "pick_hp_idx": 660,
+  "pick_val_loss": 6.11253944953205e-05,
+  "run_dir": "runs/fgft_full_v4qn_v4_uux_ddxz/trial_9042",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-f56dc0b3",
+  "err": null
+ },
+ {
+  "search": "fgft_full_v4qn_v4_uux_ddxz",
+  "seed": 43,
+  "hp": {
+   "training.batchsize": 150,
+   "fine_tune.lr_scale": 0.06715952160277523
+  },
+  "pick_trial": 6,
+  "pick_hp_idx": 660,
+  "pick_val_loss": 6.11253944953205e-05,
+  "run_dir": "runs/fgft_full_v4qn_v4_uux_ddxz/trial_9043",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-7ea28250",
+  "err": null
+ },
+ {
+  "search": "fgft_full_v4qn_v4_uux_ddxz",
+  "seed": 44,
+  "hp": {
+   "training.batchsize": 150,
+   "fine_tune.lr_scale": 0.06715952160277523
+  },
+  "pick_trial": 6,
+  "pick_hp_idx": 660,
+  "pick_val_loss": 6.11253944953205e-05,
+  "run_dir": "runs/fgft_full_v4qn_v4_uux_ddxz/trial_9044",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-d288a130",
+  "err": null
+ },
+ {
+  "search": "fgft_full_Fg_v4_uux_addxgz",
+  "seed": 42,
+  "hp": {
+   "training.batchsize": 129,
+   "fine_tune.lr_scale": 2.431852395606982
+  },
+  "pick_trial": 6,
+  "pick_hp_idx": 1099,
+  "pick_val_loss": 0.010317766573280096,
+  "run_dir": "runs/fgft_full_Fg_v4_uux_addxgz/trial_9042",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-b6453804",
+  "err": null
  }
 ]
