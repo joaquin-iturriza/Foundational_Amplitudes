@@ -26,4 +26,4 @@ def run(item, site, project="FA", sh=sh):
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("item"); a.add_argument("site"); a.add_argument("--project", default="FA")
-    run(a.item, a.site, a.project)
+    a = a.parse_args(); run(a.item, a.site, a.project)
