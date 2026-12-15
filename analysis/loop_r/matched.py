@@ -416,7 +416,7 @@ def plot(step):
                 lo = min(r["y"] - r.get("yerr", [0, 0])[0] for r in recs) / 1.5
                 hi = max(r["y"] + r.get("yerr", [0, 0])[1] for r in recs) * 1.5
                 _draw({"kind": "panels", "records": recs, "arms": arms, "xlabel": DLAB, "ylabel": yl, "xscale": "log",
-                       "yscale": "log", "ylim": [lo, hi], "legend_each": True, "legend": "lower left",
+                       "yscale": "log", "ylim": [lo, hi], "fixed_y": True, "legend_each": True, "legend": "lower left",
                        "panels": [{"label": f"{LAB[proc]}, {t}"} for t, _ in st["panels"]]}, f"m{step}_{nm}_vs_D_{proc}")
                 continue
             _draw({"kind": "metric", "records": recs, "arms": arms, "process": LAB[proc], "xlabel": DLAB,
