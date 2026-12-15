@@ -97579,6 +97579,12 @@ entries:
       test tests/test_drive_foreign_result.py. --recollect now also takes an observed trial @5eea4ba7c. All 4 were re-read,
       11 of 11 observed, 0 failed. DyHPO''s waves 3 and 4 (trials 6-10) were proposed on the wrong observations; the trials
       themselves are valid runs. The site tool''s glob is not fixed (outside FA): its diff goes to the main session.'
+  - at: '2026-12-15T03:48:41+00:00'
+    text: '2026-12-15 04:48: a fifth foreign observation, trial 5 hp0535 (FA-ccin2p3-e39c40e2). It held 2.50e-5, the value
+      of ftedge_s6_scr trial_9742, collected before the drive.py fix; its own value is 4.19e-9. Re-read with drive.py --recollect.
+      tools/foreign_results.py ftedge_s13_spsrch_ee_ttbar_nlo now prints ''FOREIGN 0 trials''. The pick stays hp1099 (val
+      6.49e-10). detach ftedge_cells13 started at 04:35, before this re-read: when it ends, check that cells.json''s s13 sp_t535
+      records 4.19e-9 and rerun cells.py if it does not.'
   step_waits_at:
     '2': '2026-12-14T15:04:10+00:00'
     '3': '2026-12-15T02:44:10+00:00'
