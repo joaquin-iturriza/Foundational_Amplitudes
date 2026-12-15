@@ -93282,9 +93282,9 @@ entries:
       - 'LEVEL on every group: removed from the canonical encoding'
   owner:
     agent: a00e1f748c7911b4c
-    state: stopped
+    state: working
     since: '2026-12-15T01:00:57+00:00'
-    state_at: '2026-12-15T01:10:53.893000+00:00'
+    state_at: '2026-12-15T13:42:43.978000+00:00'
     context: 132081
     context_at: '2026-12-15T13:46:22+00:00'
   findings:
@@ -104009,9 +104009,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: ae23a38b642034cb9
-    state: stopped
+    state: working
     since: '2026-12-15T00:43:19+00:00'
-    state_at: '2026-12-15T10:45:20.111000+00:00'
+    state_at: '2026-12-15T13:46:13.330000+00:00'
     context: 198579
     context_at: '2026-12-15T09:43:59+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
@@ -104351,9 +104351,9 @@ entries:
     decision: D946
   owner:
     agent: a93136a81679ff3ba
-    state: working
+    state: stopped
     since: '2026-12-15T00:54:47+00:00'
-    state_at: '2026-12-15T13:08:07.407000+00:00'
+    state_at: '2026-12-15T13:41:29.589000+00:00'
     context: 269594
     context_at: '2026-12-15T13:36:52+00:00'
   setup:
