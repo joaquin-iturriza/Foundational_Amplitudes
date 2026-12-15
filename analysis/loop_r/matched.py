@@ -435,6 +435,14 @@ def plot(step):
                 if recs:
                     xr = [r["x"] for r in recs]   # x_g ends at 1 on Z g: ticks inside the range keep '1.0' off the edge
                     tk = {"xticks": [t for t in (0.2, 0.4, 0.6, 0.8) if min(xr) <= t < max(xr)]} if rn == "x_g" else {}
+                    if st.get("panels"):   # the arm groups side by side on one y axis, as the D_train figure
+                        for r in recs:
+                            r["panel"] = next(i for i, (_, g) in enumerate(st["panels"]) if r["arm"] in g)
+                        _draw({"kind": "panels", "records": recs, "arms": arms, "xlabel": lab, "ylabel": YLAB,
+                               "yscale": "log", "legend_each": True, "legend": "upper left", **tk,
+                               "panels": [{"label": f"{LAB[proc]}, {t}", **tk} for t, _ in st["panels"]]},
+                              f"m{step}_region_{proc}_{rn}_d{k}")
+                        continue
                     _draw({"kind": "metric", "records": recs, "arms": arms, "process": LAB[proc], "xlabel": lab,
                            "ylabel": YLAB, "yscale": "log", "room": True, **tk}, f"m{step}_region_{proc}_{rn}_d{k}")
         for k in (KS[0], KS[-1]):   # the step's smallest and largest D_train
