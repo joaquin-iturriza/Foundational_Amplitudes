@@ -28881,7 +28881,7 @@ entries:
     processes incl. the target''s tree, at most ~10 other one-loop processes bulk only, 100 to 1e4 one-loop bulk target points,
     family held out, standardization, early stopping and features from bulk only, baseline from-scratch V/B with exact Born),
     and the ee->tt threshold scan sigma(sqrt s) at LO and NLO around 2m_t like Fig. 1 of arXiv:1506.06864 (D363, D353)?'
-  status: held
+  status: running
   quotes:
   - said_at: '2026-11-10T02:08:07.285000+00:00'
     text: Basically all the extrapolation and divergencies study, which is the most incomprehensible section in the draft,
@@ -41072,7 +41072,6 @@ entries:
     clause: 'kit_benchmark: the MLP on log invariants added to the KIT extrapolation figures (training region marked beside
       the extrapolation strata)'
     step: 25
-  hold_decision: D940
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
@@ -102934,7 +102933,7 @@ entries:
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
     their README, known limits and our own pools where they overlap, and what do their targets and kinematics look like?'
-  status: held
+  status: running
   quotes:
   - said_at: '2026-12-04T11:59:28.753000+00:00'
     text: Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?
@@ -103021,12 +103020,10 @@ entries:
   notes_ref: null
   match: kit_twoloop_*
   owner:
-    agent: ad15a0af880c4a4ec
-    state: stopped
-    since: '2026-12-14T09:54:49+00:00'
-    state_at: '2026-12-14T11:07:56.528000+00:00'
-    context: 68802
-    context_at: '2026-12-14T21:05:54+00:00'
+    agent: a6a8e5133882070f4
+    state: working
+    since: '2026-12-15T00:10:16+00:00'
+    state_at: '2026-12-15T00:10:16+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
 - id: loop_r
   title: An R-like target for one-loop amplitudes
