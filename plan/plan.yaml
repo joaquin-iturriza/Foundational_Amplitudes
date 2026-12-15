@@ -94287,7 +94287,7 @@ entries:
       HPO objective stay on val_loss_no_reg'
   owner:
     agent: ac89660dc80336898
-    state: working
+    state: closed
     since: '2026-12-15T04:54:05.292000+00:00'
     state_at: '2026-12-15T04:54:05.292000+00:00'
     context: 290502
@@ -97230,34 +97230,29 @@ entries:
       tuned for per-process units'' is now cited in the prior); also the ft_edge evidence and dead ends and decisions D737,
       D746 and D762.'
   handoff:
-    state: 'Step 13 read (finding 2026-12-15, data/search_read_s13.json @5f163dd09): G_SP = 2.97e-5/8.42e-6 = 3.53, SP worse,
-      pick trial 1099 (batch 290, lr 2.83e-3) interior; its figure analysis/ft_edge/figs/ft_edge_s13_search_picks.png redrawn
-      after the cold read (legend inside, one ring per pick, med_test y label, caption with V and B defined in /tmp/claude-1000/s/791708034371/scratchpad/cap_s13.txt,
-      check_caption OK), but analysis/ft_edge/search_read.py and data/search_picks_s13_spec.json are UNCOMMITTED: the commit
-      was blocked by the overdue repo-reviewer backlog; repo-reviewer agent a10720149b8ea79cb was launched on it and told
-      to commit those two files on a pass. Also uncommitted: analysis/ft_edge/step2_read.py:245-249 (step 2 names: ''random
-      init, fine-tune path'' everywhere, ''first run of seed 42'' for step 2''s search runs), drawn by FTEDGE_STEP=2 --figs-only;
-      commit after the reviewer passes, then redraw FTEDGE_STEP=2 and s13 (search_read.py --figs) at committed code. Step
-      5 (rerun rule): SP at trial 1099''s HPs seeds 42-44 FA-ccin2p3-d0a8f9ba, 7dcd969d, f7da7073 (data/step13_runs.json,
-      submit_step2.py --picks s13 @411de3f81), plan waits on them; data/step13_runs.json is uncommitted (commit it). Step
-      3: reread job FA-ccin2p3-90be60a8 (s6, now including SP+osh trial_9796 via cells.json @15f185d40); then readout.py traj
-      twice, step2_read.py FTEDGE_STEP=6 --figs. Held step-2 figures (main session''s request 2026-12-15): the three held
-      files ft_edge_s2_traj_bbx_zz, ft_edge_s2_traj_ee_ttbar_nlo, ft_edge_s2_arms_bbx_zz are Nov-30 drawings with 5-7 arms
-      per panel; current step2_read.py draws step 2 as groups (edge, path, weights, hps; GROUPS at step2_read.py:272) under
-      Joaquin''s 2026-12-14 at-most-4-arms rule, with formula labels and blown runs marked at their last checkpoint; not checked:
-      the cold read''s numeric caption points against the group figures (weights distance, CKA per arm, reference of the random-init
-      arm''s CKA).'
-    decisions: 'Joaquin''s: D631, D746, D685, D711, D738, D907, D926, the 2026-12-14 at-most-4-arms rule. Mine: step-13 rerun
-      at seeds 42-44 for SP only (S at 1915''s HPs has its 3 seeds in step 11); drive.py own-line filter (hp_idx plus run
-      dir); --recollect on observed trials; s13 figure''s single pick ring legend entry; process label corner away from the
-      rightmost arm.'
-    ruled_out: 'Lost edge as an MSE artefact: no (step 1). The SP cost as only an HP mismatch: no, 3.53 at its own best HPs
-      (one seed; step 5 tests it at 3).'
-    running: FA-ccin2p3-d0a8f9ba, FA-ccin2p3-7dcd969d, FA-ccin2p3-f7da7073 (step 5); FA-ccin2p3-90be60a8 (step 3); repo-reviewer
-      agent a10720149b8ea79cb
-    files: analysis/ft_edge/{search_read,step2_read,cells,submit_step2,readout}.py, analysis/ft_edge/data/{search_read_s13,step13_runs,cells}.json,
-      sweep/drive.py, tests/test_drive_foreign_result.py, tests/test_ft_edge_step2_read.py
-    written: '2026-12-15T04:48:48+00:00'
+    state: 'Step-2 group set (main session''s narrowing): 16 figures analysis/ft_edge/figs/ft_edge_s2_{edge,path,weights,hps}_{arms,traj}_{bbx_zz,ee_ttbar_nlo}.png;
+      fixes committed today in analysis/ft_edge/step2_read.py: blow-up row of >3 seeds inside its slot and points kept below
+      it @e27afe92b/f4eff7bfa range, k_warm of an arm drawn @9e8e29d3c, distance axis relabelled to the quadrature sum it
+      plots @19be471e8, CKA panel 0-1.18 @7db73ab14, top-right label below legend @a16404f40, k_warm short of the label @f4eff7bfa,
+      points above a lower-right label @de6a84c0e. Final redraw at de6a84c0e was in flight (detach ftedge_s2figs7); when it
+      ends run `bash /tmp/claude-1000/s/791708034371/scratchpad/checkcaps.sh` (captions in /tmp/claude-1000/s/791708034371/scratchpad/cap2/<group>_<kind>_<target>.txt,
+      all 16 printed OK at f4eff7bfa; the arms ones must be re-checked on the new pngs), look at each at low resolution, then
+      hand the set to the main session. Step 3: step 9 repeat read (finding 2026-12-15); FTEDGE_STEP=6 step2_read.py --figs
+      (detach ftedge_s2figs5_s6read3) was in flight to list FA-jeanzay-529b15ea apart; then commit data/step6_read.json and
+      redraw s9osh figures. Step 5: cells set s13r @e27afe92b/7c98909c6 (data/step13r_runs.json = step 11''s S + step 13''s
+      SP); reread CPU job FA-ccin2p3-eefa2692 (plan wait step 5) and traj CPU job 7372 (`FTEDGE_STEP=13r python3 analysis/ft_edge/readout.py
+      traj` reads it); when both end: `FTEDGE_STEP=13r python3 analysis/ft_edge/readout.py collect s13r`, then `FTEDGE_STEP=13r
+      python3 analysis/ft_edge/step2_read.py --figs` (pairs SP/S, path group figure s13r_path).'
+    decisions: 'Joaquin''s: D631, D746, D685, D738, D907, D926, the 2026-12-14 at-most-4-arms rule. Mine: k_warm in a figure
+      without F is S''s settings'' warmup (all arms there share it); a replaced run is listed apart only if its log says it
+      diverged; s13r read through step2_read with S from step 11 (same HPs 1915, 3 seeds).'
+    ruled_out: 'Lost edge as an MSE artefact: no (step 1). SP cost as only an HP mismatch: no at one seed (step 13, 3.53).
+      SP+osh: within at 3 seeds (1.01).'
+    running: detach ftedge_s2figs7, detach ftedge_s2figs5_s6read3, FA-ccin2p3-eefa2692, CC CPU job 7372 (traj s13r)
+    files: analysis/ft_edge/step2_read.py, analysis/ft_edge/cells.py, analysis/ft_edge/data/step13r_runs.json, analysis/ft_edge/data/cells.json,
+      analysis/ft_edge/data/step6_read.json (uncommitted), tests/test_ft_edge_step2_read.py, /tmp/claude-1000/s/791708034371/scratchpad/cap2/,
+      /tmp/claude-1000/s/791708034371/scratchpad/checkcaps.sh
+    written: '2026-12-15T05:24:53+00:00'
   step_waits:
     '3': FA-ccin2p3-90be60a8
     '5': FA-ccin2p3-eefa2692
