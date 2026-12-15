@@ -28,3 +28,15 @@ def test_packs_old_trials_and_skips_recent(tmp_path):
     assert not (t2 / "plots.tar").exists() and (t2 / "plots_0" / "a.png").exists()
     assert not (root / "fam" / "plots.tar").exists()   # the family holds a recent trial: left alone
     assert "SKIP_RECENT" in out and "packed_units=1" in out
+
+
+def test_run_dir_family_is_one_unit_and_shards_split_families(tmp_path):
+    root = tmp_path / "runs"
+    _trial(str(root / "solo"), old=True)                       # a family that is itself a run dir
+    _trial(str(root / "solo" / "sigma_stage"), old=True)
+    _trial(str(root / "fam" / "trial_1"), old=True)
+    o0 = subprocess.run([sys.executable, TOOL, "--root", str(root), "--shard", "0/2"], capture_output=True, text=True, check=True).stdout
+    assert (root / "fam" / "trial_1" / "plots.tar").exists() and not (root / "solo" / "plots.tar").exists()   # fam is family 0
+    subprocess.run([sys.executable, TOOL, "--root", str(root), "--shard", "1/2"], capture_output=True, text=True, check=True)
+    assert (root / "solo" / "plots.tar").exists() and not (root / "solo" / "sigma_stage" / "plots.tar").exists()
+    assert not (root / "solo" / "sigma_stage" / "plots_0" / "a.png").exists()
