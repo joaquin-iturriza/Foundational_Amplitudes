@@ -15818,8 +15818,6 @@ entries:
       PP4, hp_defaults lr_sens_batch/scale_wd_steps, zng_collab context/nll_lloca_n2/curves_slim with the 177x finding 2026-12-03T22:41,
       target_v4 x6 after v1-legend redraw, tt_ratio_hist after its caption fix, the curve-label cause finding 2026-12-03T16:15);
       send_check fix 9b6c0d6ba is in
-    39: Send Joaquin the list of the 25 owed items set aside on 2026-12-04 (superseded, already sent, D788), each with its
-      reason (scratchpad owed_triage.tsv), so he can pull any back
     40: 'Weekly: rerun the failure-history extraction on Joaquin''s messages (commit the scratchpad extract.py/build.py as
       a tool first) and send him the per-class failure counts per week against the earlier weeks'
     42: Send Joaquin one verified status of every open line of work, each line read from its live source (site runs, the result
@@ -16623,11 +16621,6 @@ entries:
       if:
       - 'Joaquin lets sending resume: send the held items'
       - 'he holds them: keep them held'
-    39:
-      feeds: promise of 2026-12-04 to list what was set aside
-      if:
-      - 'list sent: he pulls back what he wants'
-      - 'he wants none: done'
     40:
       feeds: 'D951-era redesign: whether the liveness and gates changes of 2026-12-13 reduce each failure class'
       if:
@@ -16643,7 +16636,6 @@ entries:
     '40': 2026-12-21 weekly failure-history rerun, one week after the 2026-12-13/14 liveness and gate changes
     '38': '2026-12-16 the main session sends the hand-back of 2026-12-15 (lists in scratchpad 791708034371: set_aside_list.txt,
       status42_raw.txt)'
-    '39': 2026-12-16 the main session sends the hand-back of 2026-12-15 (scratchpad 791708034371/set_aside_list.txt)
     '42': 2026-12-16 the main session sends the hand-back of 2026-12-15 (scratchpad 791708034371/status42_raw.txt, built 2026-12-15T02:28Z;
       re-read the lines' live sources before sending)
   owner:
