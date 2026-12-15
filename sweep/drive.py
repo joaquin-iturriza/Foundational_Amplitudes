@@ -595,16 +595,29 @@ class Sweep:
         errs = [re.sub(r"\d+", "N", l.strip())[:200] for l in out.splitlines()
                 if re.match(r"\s*\w+(Error|Exception): ", l) and "run.py exited with code" not in l]
         t["cause"] = errs[-1] if errs else None
-        if not hits:
-            return None
-        try:
-            return json.loads(hits[-1].strip()[len("RESULT_JSON "):])
-        except ValueError:
-            return None
+        own = [d for d in map(_result_line, hits) if _is_own(d, t, self.name)]
+        return own[-1] if own else None
 
     def summary(self):
         from sweep.run_trial import _write_summary
         _write_summary(self.cfg, self.sampler, self.dir)
+
+
+def _result_line(line):
+    try:
+        return json.loads(line.strip()[len("RESULT_JSON "):])
+    except ValueError:
+        return None
+
+
+def _is_own(d, t, name):
+    """a RESULT_JSON of this trial: `site logs` globs *<job id>*, and CC's 4-digit ids are substrings of older 8-digit
+    ones, so other runs' logs come with it (ftedge_s13_spsrch 2026-12-15: 2 trials read as failed, 2 with another
+    sweep's NLL); the line must carry the trial's hp_idx and, when it names one, a run dir of this sweep"""
+    if not isinstance(d, dict) or d.get("hp_idx") != t["hp_idx"]:
+        return False
+    rd = d.get("run_dir") or ""
+    return not rd or ("/runs/%s/" % name) in rd or ("/runs/%s_002/" % name) in rd
 
 
 def failure_streak(trials, n):
