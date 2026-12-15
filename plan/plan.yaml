@@ -94204,10 +94204,11 @@ entries:
   match: ftedge_*
   evidence:
     runs:
+    - FA-ccin2p3-3a782a51
     - FA-ccin2p3-cc7267c4
     - FA-ccin2p3-d8d0746f
     - FA-ccin2p3-f76ca7d9
-    commit: 091d7e462
+    commit: a67c00d60
     paths:
     - analysis/ft_edge/cells.py
     - analysis/ft_edge/data/cells.json
