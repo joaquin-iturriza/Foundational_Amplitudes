@@ -93892,9 +93892,7 @@ entries:
   step_waits:
     '2': 2026-12-15 (the owner designs storyline 4a's diagram, other-conditioning and LLM arms on its next resume; its pIDs-against-quantum-numbers
       half is read at large width in finding 2026-12-14)
-    '4': '2026-12-16 (D955: resubmit the five one-entry-out pretrainings on Jean Zay/lxplus once site pick places them; blocked
-      2026-12-15 by Jean Zay WORK ''Disk quota exceeded'' (touch in sweeps/ refused, the main session''s archive_runs.sh /
-      jz_archive_store) and lxplus 0 GPUs fitting 40G)'
+    '4': FA-jeanzay-bef0bb68 (JZ file scan; then WORK freed by the main session and the five arms resubmitted)
     '5': '2026-12-16 (D955: resubmit the five one-entry-out pretrainings on Jean Zay/lxplus once site pick places them; blocked
       2026-12-15 by Jean Zay WORK ''Disk quota exceeded'' (touch in sweeps/ refused, the main session''s archive_runs.sh /
       jz_archive_store) and lxplus 0 GPUs fitting 40G)'
@@ -93955,7 +93953,7 @@ entries:
   step_waits_at:
     '1': '2026-12-14T13:57:24+00:00'
     '2': '2026-12-14T14:56:16+00:00'
-    '4': '2026-12-15T13:52:44+00:00'
+    '4': '2026-12-15T13:55:21+00:00'
     '5': '2026-12-15T13:52:52+00:00'
     '6': '2026-12-15T13:52:59+00:00'
     '7': '2026-12-15T13:53:07+00:00'
