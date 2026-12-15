@@ -110241,6 +110241,14 @@ entries:
       2.17), 0.076 vs 0.142 (1.86), 1.22e-4 vs 0.99e-4 (0.82), floor u u~ -> d d~ Z 0.0068 vs 0.0111 (1.63); median floor
       u d~ -> d~ H u read FA-jeanzay-5acc1d67 queued (FA-jeanzay-1cb6ac7d ran pre-sync code: its output is void). All 42 main
       reruns COMPLETED (registry); their test read FA-jeanzay-3e0743e1 (step 6 waits on it).'
+  - at: '2026-12-15T02:15:53+00:00'
+    text: '2026-12-15 03:30: the blow-up rule (repo-reviewer: mixture_ab.blowup_block, HETEROSC: a validation NLL above its
+      step-500 value + 0.5 ln 10 with the best checkpoint before it; ft_read.py @c8b4dcfd7, curve from the trial log) flags
+      the best trial of 10 of the 14 CC searches: validation NLL best at steps 170-3060, then rising for the rest of the 8500
+      steps (e.g. rerun FA-jeanzay-c597d1b3, danqn u u~ -> d d~ Z seed 42: best -3.25 at 1360, 1838 at 8500). Clean: the four
+      g g -> Z H. m is read at the best checkpoint, so the numbers stand, but the design''s outcome rule makes those cells
+      ''unresolved''. Not checked: whether the mu error (MSE) rises too or only the sigma NLL. A horizon change is Joaquin''s
+      call (scope rule).'
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
