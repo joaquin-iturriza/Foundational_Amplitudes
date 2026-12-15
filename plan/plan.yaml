@@ -94199,6 +94199,10 @@ entries:
       inside both windows. Next: cells.py (detach ftedge_cells13), commit cells.json, site sync ccin2p3, FTEDGE_STEP=13 readout.py
       collect s13 twice, FTEDGE_STEP=13 search_read.py --figs; then G_SP = the pick''s test median / trial 1915''s 8.42e-6,
       against the band 2.38; ack E28532'
+    5: 'Step 13 rerun rule: SP at the SP search''s pick (trial 1099: batch 290, lr 2.83e-3), seeds 42-44, runs FA-ccin2p3-d0a8f9ba,
+      7dcd969d, f7da7073 (data/step13_runs.json, submit_step2.py --picks s13 @411de3f81). When they end: collect them (cells
+      set and readout), then the 3-seed gmean of SP@1099 against step 11''s S at trial 1915''s HPs (8.95e-6, spread 1.05),
+      the ratio against both arms'' seed spreads, per region'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -97784,6 +97788,11 @@ entries:
       if:
       - 'G_SP within 2.38: an HP mismatch; the fine-tune loss is read on the fine-tune side'
       - 'G_SP above 2.38: the standardization costs at its best HPs; the width dose with each width searched is designed next'
+    5:
+      feeds: whether the parent's standardization costs at its own best HPs beyond the seed spread (G_SP 3.53 on one seed)
+      if:
+      - 'ratio beyond the spread: the cost holds; the width dose with each width searched is designed next'
+      - 'ratio within: unresolved at 3 seeds, reported as such'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
