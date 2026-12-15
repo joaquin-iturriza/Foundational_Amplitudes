@@ -78325,9 +78325,9 @@ entries:
       (Joaquin 2026-12-14: ''What exactly are you trying to say or ask me?'')'
   owner:
     agent: a78f70cd772e3b0f8
-    state: working
+    state: stopped
     since: '2026-12-15T01:12:03+00:00'
-    state_at: '2026-12-15T10:33:40.464000+00:00'
+    state_at: '2026-12-15T10:40:42.848000+00:00'
     context: 159465
     context_at: '2026-12-15T10:40:46+00:00'
   designs:
@@ -98269,7 +98269,7 @@ entries:
     agent: aa0b1283cce111a90
     state: working
     since: '2026-12-15T01:37:37+00:00'
-    state_at: '2026-12-15T10:30:41.986000+00:00'
+    state_at: '2026-12-15T10:40:44.265000+00:00'
     context: 247553
     context_at: '2026-12-15T10:33:42+00:00'
   designs:
@@ -104000,9 +104000,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: ae23a38b642034cb9
-    state: stopped
+    state: working
     since: '2026-12-15T00:43:19+00:00'
-    state_at: '2026-12-15T09:47:07.506000+00:00'
+    state_at: '2026-12-15T10:40:41.665000+00:00'
     context: 198579
     context_at: '2026-12-15T09:43:59+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
@@ -108961,9 +108961,9 @@ entries:
     at: '2026-12-15T09:51:57+00:00'
   owner:
     agent: a34e7a1d72f861960
-    state: working
+    state: stopped
     since: '2026-12-15T09:53:23+00:00'
-    state_at: '2026-12-15T10:08:38.869000+00:00'
+    state_at: '2026-12-15T10:19:38.860000+00:00'
     context: 210983
     context_at: '2026-12-15T10:24:52+00:00'
   setup:
