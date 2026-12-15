@@ -16227,6 +16227,11 @@ entries:
       a normal session'
     why: 'step 28 dropped by D939: the user answered no to the question that blocked it'
     at: '2026-12-14T17:35:28+00:00'
+  - tried: PP4 re-read of both models (dan_c_best and v4_het_long_best eval, V3_AXES=PP4) at trunk
+    why: 'design FIX twice (reviewer a6dff673f9c5b1f09): llm4lhc parents trained before lap_pe_basis.npz need --lap-pe (experiment._lap_pe_basis
+      ~1585), which job_catalog_v3_short.sh does not pass; trial_1262''s CC dir lacks sigma_stage config.yaml, data_stats.json,
+      particle_tokenizer.json (on lxplus)'
+    at: '2026-12-15T15:16:35+00:00'
   asks:
   - ask: 'Run the matched small-model trial: 10 small tool-fix or analysis tasks, each on Sonnet 5.5 and on Opus 5.5 at low
       effort, same briefs, scored by tools/agent_tasks.py plus a hand read, about $30 at list price?'
