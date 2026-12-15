@@ -1,0 +1,14 @@
+# producer: /home/joaquin/work/FA/analysis/hp_defaults/lr_batch.py 577fe4ebb0239951934ddb684272db15227abd96
+# data: 9ca1a37cd9c99daa4aef030c101dae82843f0144
+ylabel: $(\max_k \tilde L_k/\min_k \tilde L_k)_{\rm pretrain}$
+ylabel: $(\max_k \tilde L_k/\min_k \tilde L_k)_{\rm scratch}$
+ylabel: $(\max_k \tilde L_k/\min_k \tilde L_k)_{\rm ft}$
+xlabel: $B_{\rm eff}$
+xlabel: $B_{\rm eff}$
+xlabel: $B_{\rm eff}$
+axes: {"x": "$B_{\\rm eff}$", "y": "$(\\max_k \\tilde L_k/\\min_k \\tilde L_k)_{\\rm pretrain}$"}
+axes: {"x": "$B_{\\rm eff}$", "y": "$(\\max_k \\tilde L_k/\\min_k \\tilde L_k)_{\\rm scratch}$"}
+axes: {"x": "$B_{\\rm eff}$", "y": "$(\\max_k \\tilde L_k/\\min_k \\tilde L_k)_{\\rm ft}$"}
+AdamW
+Muon
+within shuffle null

@@ -1,0 +1,12 @@
+# producer: /home/joaquin/work/FA/analysis/hp_defaults/lr_batch.py 577fe4ebb0239951934ddb684272db15227abd96
+# data: b3fe1f8c17fe7f7384c606493d393fbc2a8adc72
+ylabel: $s^*$
+ylabel: $\lambda^*_{\rm Muon}$
+xlabel: $t$
+xlabel: $t$
+axes: {"x": "$t$", "y": "$s^*$"}
+axes: {"x": "$t$", "y": "$\\lambda^*_{\\rm Muon}$"}
+fine-tuned
+from scratch
+median, quartiles
+searches before $\lambda$ fixed
