@@ -440,17 +440,21 @@ def _drop_last_model(cfg, run_dir, run_idx, t_steps):
 
 def _pack_plots(run_dir):
     """Every plots_<i>/ under the trial's run dir (its sigma_stage's and its cells' too) packed into one
-    <run_dir>/plots.tar, checked member by member against the disk before the originals go: a trial left ~15 of its
+    <run_dir>/plots.tar (its .png and .pdf; data such as per_process_metrics.json stay), checked member by member against the disk before the originals go: a trial left ~15 of its
     ~32 inodes there, and Jean Zay's WORK file quota (500k) filled on 3.7k s4bft trials (2026-12-15). Plotting stays
     on; read a plot with `tar -xf plots.tar <member>`. out_*.log and sigma_stage's data files stay as they are:
     experiment.py (the orders source), tools/eval_delta.py and fine-tunes based on <run>/sigma_stage read them."""
     import tarfile
     dirs = sorted(os.path.join(r, d) for r, ds, _ in os.walk(run_dir) for d in ds
                   if re.fullmatch(r"plots_\d+", d) and not os.path.islink(os.path.join(r, d)))
-    files = [os.path.join(r, f) for d in dirs for r, _, fs in os.walk(d) for f in fs]
-    out = os.path.join(run_dir, "plots.tar")
-    if not files or os.path.exists(out):
+    # only figures: per_process_metrics.json and any other data in plots_<i>/ stay (analysis/common/readers.metrics)
+    files = [os.path.join(r, f) for d in dirs for r, _, fs in os.walk(d) for f in fs if f.endswith((".png", ".pdf"))]
+    if not files:
         return
+    n = 0                                          # a later pack of the same dir gets its own tar
+    while os.path.exists(os.path.join(run_dir, "plots.tar" if n == 0 else "plots.%d.tar" % n)):
+        n += 1
+    out = os.path.join(run_dir, "plots.tar" if n == 0 else "plots.%d.tar" % n)
     try:
         with tarfile.open(out + ".part", "w") as tf:
             for f in files:
@@ -466,8 +470,12 @@ def _pack_plots(run_dir):
         if os.path.exists(out + ".part"):
             os.remove(out + ".part")
         return
-    for d in dirs:
-        shutil.rmtree(d)
+    for f in files:
+        os.remove(f)
+    for d in dirs:                                 # a plots dir left with nothing in it goes
+        for r, _, _ in sorted(os.walk(d), key=lambda w: -len(w[0])):
+            if not os.listdir(r):
+                os.rmdir(r)
     print(f"[run_trial] packed {len(files)} plot files of {len(dirs)} plots dirs into {out}")
 
 

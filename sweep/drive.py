@@ -233,13 +233,26 @@ class Sweep:
                 or getattr(a, "recollect", None)) and not a.dry_run:
             self.requeue_lost(getattr(a, "retry_lost", False), getattr(a, "retry_failed", None),
                               getattr(a, "recollect", None))
-        self.drop_stale_mark()
+        self.drop_stale_mark(a)
 
-    def drop_stale_mark(self):
+    def drop_stale_mark(self, a):
         """A search taken back after its DRIVE_DONE mark (requeued trials, an --extend) is marked again when it ends
-        (s4bft 2026-12-15: 455 searches marked done, then their lost trials requeued)."""
+        (s4bft 2026-12-15: 455 searches marked done, then their lost trials requeued). Its DRIVE_DONE leaves every site
+        too, else prune.py prunes the search while its retried trials run; a site that refuses is retried at each load."""
         if self.st.get("done_marked") and not self.done():
             self.st.pop("done_marked")
+            self.st["unmark_pending"] = sorted({t["site"] for t in self.trials() if t.get("site")})
+        if self.st.get("unmark_pending") and not a.dry_run:
+            left = [s for s in self.st["unmark_pending"]
+                    if "UNMARKED" not in (l.strip() for l in
+                                          site("run", s, PROJECT, "--", unmark_cmd(self.name), timeout=300,
+                                               check=False).splitlines())]
+            for s in left:
+                log("%s: DRIVE_DONE not removed on %s (retried at the next load)" % (self.name, s))
+            self.st["unmark_pending"] = left
+            if not left:
+                self.st.pop("unmark_pending")
+            self.save()
 
     def requeue_lost(self, lost=True, failed_re=None, recollect_re=None):
         """--retry-lost: every "lost" trial (no RESULT_JSON in its log: the job died without reporting, e.g. a full
@@ -652,6 +665,12 @@ def mark_cmd(name):
     (where prune.finished looks), never the local machine's path in sw.cfg."""
     return ("python -c \"import os, siteconf; d = os.path.join(siteconf.SWEEP_DIR, '%s'); os.makedirs(d, exist_ok=True); "
             "open(os.path.join(d, 'DRIVE_DONE'), 'w').close(); print('MARKED')\"" % name)
+
+
+def unmark_cmd(name):
+    """The command taking a search's DRIVE_DONE back on the site (mark_cmd's inverse), printing UNMARKED."""
+    return ("python -c \"import os, siteconf; f = os.path.join(siteconf.SWEEP_DIR, '%s', 'DRIVE_DONE'); "
+            "os.path.exists(f) and os.remove(f); print('UNMARKED')\"" % name)
 
 
 def mark_done(sw, a):

@@ -45,7 +45,7 @@ def test_requeued_search_is_marked_again(tmp_path, monkeypatch):
     sw = drive.Sweep.__new__(drive.Sweep)
     sw.st = {"done_marked": True, "trials": {"0": {"status": "retry"}}}
     sw.n_trials = 1
-    sw.drop_stale_mark()
+    sw.drop_stale_mark(types.SimpleNamespace(dry_run=True))
     assert "done_marked" not in sw.st
 
 
@@ -53,5 +53,22 @@ def test_done_search_keeps_its_mark():
     sw = drive.Sweep.__new__(drive.Sweep)
     sw.st = {"done_marked": True, "trials": {"0": {"status": "observed", "finished": 1}}}
     sw.n_trials = 1
-    sw.drop_stale_mark()
+    sw.drop_stale_mark(types.SimpleNamespace(dry_run=True))
     assert sw.st["done_marked"] is True
+
+
+def test_stale_mark_removed_on_sites(monkeypatch):
+    """A search requeued after its mark (done_marked, now not done) takes DRIVE_DONE back on every site; a site that
+    does not confirm stays pending (reviewer 2026-12-15: prune.py pruned requeued searches)."""
+    calls = []
+    outs = {"jeanzay": "  $ %s\nUNMARKED\n" % drive.unmark_cmd("s4bft_x"), "ccin2p3": "  $ %s\nOSError\n" % drive.unmark_cmd("s4bft_x")}
+    monkeypatch.setattr(drive, "site", lambda *a, **k: calls.append(a[1]) or outs[a[1]])
+    monkeypatch.setattr(drive, "log", lambda *a: None)
+    sw = drive.Sweep.__new__(drive.Sweep)
+    sw.name, sw.n_trials, sw.saved = "s4bft_x", 2, 0
+    sw.st = {"done_marked": True, "trials": {"0": {"status": "observed", "site": "jeanzay"},
+                                             "1": {"status": "retry", "site": "ccin2p3"}}}
+    sw.save = lambda: None
+    sw.drop_stale_mark(types.SimpleNamespace(dry_run=False))
+    assert "done_marked" not in sw.st and sorted(calls) == ["ccin2p3", "jeanzay"]
+    assert sw.st["unmark_pending"] == ["ccin2p3"]

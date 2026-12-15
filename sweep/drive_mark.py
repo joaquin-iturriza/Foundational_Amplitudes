@@ -1,7 +1,7 @@
 """Write DRIVE_DONE on every site a finished driven search ran on, one `site run` per site: the batch form of
 drive.mark_done, for searches whose mark never landed (Jean Zay's full file quota failed 471 s4bft marks that the
 driver read as written, 2026-12-15). A search counts as finished when every trial of its driver_state.json is
-observed, failed or lost and there are at least n_trials of them (Sweep.done); a write counts only on the site's own
+observed, failed or lost and the driver marked it done (done_marked: Sweep.done, n_trials reached); a write counts only on the site's own
 MARKED <name> line. driver_state.json is not touched (a running driver owns it).
 
     python3 sweep/drive_mark.py [--dry-run] <search name> ...
@@ -39,7 +39,9 @@ def main():
     for n in a.names:
         st = json.load(open(os.path.join(ROOT, n, "driver_state.json")))
         ts = [t for t in st["trials"].values() if isinstance(t, dict)]
-        if not ts or any(t.get("status") not in END for t in ts):
+        # the driver's own done_marked says Sweep.done held (n_trials reached); every trial ended is not enough
+        # (a search between two waves has all its issued trials ended)
+        if not st.get("done_marked") or not ts or any(t.get("status") not in END for t in ts):
             print("%s: not finished, left unmarked" % n)
             continue
         for s in {t["site"] for t in ts}:

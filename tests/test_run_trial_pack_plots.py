@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from sweep.run_trial import _pack_plots  # noqa: E402
 
 TRIAL = ["plots_0/delta.pdf", "plots_0/loss.png", "plots_0/mse.png", "sigma_stage/plots_0/loss.png",
+         "plots_0/per_process_metrics.json", "sigma_stage/plots_0/per_process_metrics.json",
          "sigma_stage/plots_0/histograms.pdf", "sigma_stage/preds_val.npz", "sigma_stage/config.yaml",
          "out_0.log", "config.yaml", "models/model_run0_best.pt.gz"]
 
@@ -27,11 +28,25 @@ def test_packs_plots_only(tmp_path):
     with tarfile.open(os.path.join(d, "plots.tar")) as tf:
         names = sorted(tf.getnames())
         assert tf.extractfile("sigma_stage/plots_0/loss.png").read().decode() == "sigma_stage/plots_0/loss.png" * 3
-    assert names == sorted(f for f in TRIAL if "plots_0/" in f)
-    assert not os.path.exists(os.path.join(d, "plots_0")) and not os.path.exists(os.path.join(d, "sigma_stage/plots_0"))
-    for f in TRIAL:
-        if "plots_0/" not in f:
-            assert os.path.exists(os.path.join(d, f)), f
+    fig = lambda f: "plots_0/" in f and f.endswith((".png", ".pdf"))
+    assert names == sorted(f for f in TRIAL if fig(f))
+    for f in TRIAL:                    # per_process_metrics.json (readers.metrics) and every non-figure stay
+        assert os.path.exists(os.path.join(d, f)) != fig(f), f
+
+
+def test_second_pack_own_tar_and_empty_dir_goes(tmp_path):
+    p = tmp_path / "plots_0" / "a.png"
+    p.parent.mkdir()
+    p.write_text("a")
+    _pack_plots(str(tmp_path))
+    assert not (tmp_path / "plots_0").exists()      # nothing but figures in it: removed
+    (tmp_path / "plots_1").mkdir()
+    (tmp_path / "plots_1" / "b.pdf").write_text("b")
+    _pack_plots(str(tmp_path))
+    with tarfile.open(tmp_path / "plots.1.tar") as tf:
+        assert tf.getnames() == ["plots_1/b.pdf"]
+    with tarfile.open(tmp_path / "plots.tar") as tf:
+        assert tf.getnames() == ["plots_0/a.png"]
 
 
 def test_unwritable_keeps_plots(tmp_path, monkeypatch):

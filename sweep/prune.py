@@ -216,7 +216,7 @@ def plan_sweep(sweep, q, protect, apply, dags=frozenset(), exclude=(), holds=())
                 if fin and done and hp != best and (hp in res or time.time() - newest > 86400):
                     kill += models                                                        # rule 2
                     kill += [os.path.join(dp, f) for dp, _, fs in os.walk(td) for f in fs
-                             if f.endswith((".png", ".pdf")) or re.match(r"preds_\w+\.npz$", f)]   # rule 4
+                             if f.endswith((".png", ".pdf")) or re.match(r"preds_\w+\.npz$|plots(\.\d+)?\.tar$", f)]   # rule 4
                     rec["kept"] = "config, logs, metrics, data_stats"
                 elif hp in done:
                     has_best = any("_best.pt" in os.path.basename(f) for f in models)
