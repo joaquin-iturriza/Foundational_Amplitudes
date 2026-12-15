@@ -94167,6 +94167,10 @@ entries:
     3: 'Step 9 repeat: SP+osh seed 44, a same-seed rerun FA-ccin2p3-868edd43 (trial_9796) of the run that diverged at step
       4340 (FA-jeanzay-529b15ea); collect it (readout.py collect s6 twice, step2_read.py FTEDGE_STEP=6 --figs) and show it
       beside the blown seed, never in its place'
+    4: 'Step 13 (design passed 2026-12-15, analysis/ft_edge/step13_design.sh @091d7e462): the step-7 scratch search re-run
+      with the parent''s target standardization (sweep ftedge_s13_spsrch_ee_ttbar_nlo, 11 trials, detach ftedge_s13); when
+      it ends: edge rule, then readout.py collect of its trials and search_read.py, G_SP = its val-MSE pick''s test median
+      / trial 1915''s 8.42e-6, against band 2.38'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -97702,6 +97706,13 @@ entries:
       if:
       - 'it trains: SP+osh/SP read on 3 seeds beside the blow-up'
       - 'it blows up again: the blow-up is reproducible at that seed, listed apart'
+    4:
+      feeds: whether the parent's target standardization costs the edge on t t~ one loop at its own best HPs or only through
+        an HP mismatch (D631, D746)
+      if:
+      - 'G_SP within 2.38: an HP mismatch; the fine-tune loss is read on the fine-tune side (its search pick and path)'
+      - 'G_SP above 2.38 with the pick inside its window: the standardization costs at its best HPs; a width dose with each
+        width searched is designed next'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
