@@ -482,7 +482,7 @@ def plot(step):
                     spec = {"kind": "truepred", "records": [r for r in recs if r["arm"] in g], "arms": arms,
                             "process": LAB[proc], "xlabel": xl, "log_ratio": True,
                             # the event-count legend runs into an upper-right label (cold read of m9 lnvb, 2026-12-15)
-                            **({"process_loc": "lower right"} if vn == "lnvb" and st.get("panels") else {})}
+                            **({"process_loc": "lower right", "legend_pt": "min"} if vn == "lnvb" and st.get("panels") else {})}
                     if yl:
                         spec.update(ylabel=yl, ratio_label=rl)
                     _draw(spec, f"m{step}_truepred_{proc}_{vn}_d{k}{sfx}")
