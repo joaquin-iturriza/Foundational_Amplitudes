@@ -98290,9 +98290,9 @@ entries:
         data saving and distributions'
   owner:
     agent: aa0b1283cce111a90
-    state: working
+    state: stopped
     since: '2026-12-15T01:37:37+00:00'
-    state_at: '2026-12-15T13:58:40.167000+00:00'
+    state_at: '2026-12-15T14:01:05.684000+00:00'
     context: 270043
     context_at: '2026-12-15T13:19:41+00:00'
   designs:
@@ -108997,9 +108997,9 @@ entries:
     at: '2026-12-15T09:51:57+00:00'
   owner:
     agent: a34e7a1d72f861960
-    state: working
+    state: stopped
     since: '2026-12-15T09:53:23+00:00'
-    state_at: '2026-12-15T13:58:41.736000+00:00'
+    state_at: '2026-12-15T14:00:04.867000+00:00'
     context: 210983
     context_at: '2026-12-15T10:24:52+00:00'
   setup:
