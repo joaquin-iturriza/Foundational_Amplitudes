@@ -16670,6 +16670,8 @@ entries:
     '43': a2e75d4dab464af6b
     '44': a2e75d4dab464af6b
     '45': a2e75d4dab464af6b
+    '38': '2026-12-16 the main session sends the hand-back of 2026-12-15 (lists in scratchpad 791708034371: set_aside_list.txt,
+      status42_raw.txt)'
   owner:
     agent: a8a6005eda7f42399
     state: working
@@ -18593,6 +18595,7 @@ entries:
     '43': '2026-12-15T01:30:26+00:00'
     '44': '2026-12-15T01:30:38+00:00'
     '45': '2026-12-15T01:30:54+00:00'
+    '38': '2026-12-15T01:32:26+00:00'
   setup:
     lines:
     - text: The main session's Stop runs plan_check.py through dispatch.py (settings.json:38, under Stop); figures_handed_back
