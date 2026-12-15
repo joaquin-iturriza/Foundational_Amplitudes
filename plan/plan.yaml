@@ -97599,6 +97599,10 @@ entries:
       repeat of SP+osh seed 44 (FA-ccin2p3-868edd43, trial_9796) did not blow up, test median 1.05e-4 beside seeds 42, 43
       at 9.54e-5, 1.39e-4; SP+osh/SP 1.01 within s=2.01 on 3 seeds (regions 0.99-1.13, within). The blown first attempt FA-jeanzay-529b15ea
       (step 4340) had been dropped by cells.latest''s dedup; fixed @19be471e8 (with_blown, test test_blown_run_kept_beside_its_repeat).'
+  - at: '2026-12-15T05:28:54+00:00'
+    text: Two ft_edge owners (a2704cf753ad671e2 at 265k, ac89660dc80336898 at 290k) reached the close threshold within one
+      session on 2026-12-15 while drawing 16 step-2 figures plus re-reads; the next brief is narrowed to the figure hand-back
+      first, with logs read by grep/head
   step_waits_at:
     '2': '2026-12-14T15:04:10+00:00'
     '3': '2026-12-15T05:26:57+00:00'
