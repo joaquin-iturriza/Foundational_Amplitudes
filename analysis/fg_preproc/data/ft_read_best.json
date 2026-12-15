@@ -9,16 +9,22 @@
     "gmean_m_B": 0.060866808518767364,
     "G": 1.3143755669591473,
     "band": 2.38,
-    "blowups": [],
-    "verdict": "level"
+    "blowups": [
+     "R seed best: validation blew up at step 5100 (best at step 2720)",
+     "Fg seed best: validation blew up at step 4420 (best at step 3060)"
+    ],
+    "verdict": "unresolved: R seed best: validation blew up at step 5100 (best at step 2720); Fg seed best: validation blew up at step 4420 (best at step 3060)"
    },
    "v4_uux_addxgz": {
     "gmean_m_A": 0.15837178379297256,
     "gmean_m_B": 0.16837014257907867,
     "G": 0.9406167944449524,
     "band": 2.38,
-    "blowups": [],
-    "verdict": "level"
+    "blowups": [
+     "R seed best: validation blew up at step 2380 (best at step 340)",
+     "Fg seed best: validation blew up at step 3910 (best at step 1360)"
+    ],
+    "verdict": "unresolved: R seed best: validation blew up at step 2380 (best at step 340); Fg seed best: validation blew up at step 3910 (best at step 1360)"
    },
    "v4_gg_zh_loop": {
     "gmean_m_A": 0.00027855249936692395,
@@ -64,7 +70,7 @@
         "n": 2000
        }
       ],
-      "blowup": null
+      "blowup": "validation blew up at step 5100 (best at step 2720)"
      }
     },
     "B": {
@@ -100,7 +106,7 @@
         "n": 2000
        }
       ],
-      "blowup": null
+      "blowup": "validation blew up at step 4420 (best at step 3060)"
      }
     }
    },
@@ -138,7 +144,7 @@
         "n": 2000
        }
       ],
-      "blowup": null
+      "blowup": "validation blew up at step 2380 (best at step 340)"
      }
     },
     "B": {
@@ -174,7 +180,7 @@
         "n": 2000
        }
       ],
-      "blowup": null
+      "blowup": "validation blew up at step 3910 (best at step 1360)"
      }
     }
    },
@@ -264,16 +270,22 @@
     "gmean_m_B": 0.03748301602900029,
     "G": 2.174836128492495,
     "band": 2.38,
-    "blowups": [],
-    "verdict": "level"
+    "blowups": [
+     "danqn seed best: validation blew up at step 2380 (best at step 1190)",
+     "v4qn seed best: validation blew up at step 1870 (best at step 340)"
+    ],
+    "verdict": "unresolved: danqn seed best: validation blew up at step 2380 (best at step 1190); v4qn seed best: validation blew up at step 1870 (best at step 340)"
    },
    "v4_uux_addxgz": {
     "gmean_m_A": 0.14181414991617203,
     "gmean_m_B": 0.07606603577733038,
     "G": 1.8643557333697185,
     "band": 2.38,
-    "blowups": [],
-    "verdict": "level"
+    "blowups": [
+     "danqn seed best: validation blew up at step 2550 (best at step 1190)",
+     "v4qn seed best: validation blew up at step 1020 (best at step 340)"
+    ],
+    "verdict": "unresolved: danqn seed best: validation blew up at step 2550 (best at step 1190); v4qn seed best: validation blew up at step 1020 (best at step 340)"
    },
    "v4_gg_zh_loop": {
     "gmean_m_A": 9.939548544934945e-05,
@@ -295,7 +307,10 @@
     "gmean_m_B": 0.006812774576246736,
     "G": 1.6302572151180272,
     "band": 2.38,
-    "blowups": []
+    "blowups": [
+     "danqn seed best: validation blew up at step 3230 (best at step 1360)",
+     "v4qn seed best: validation blew up at step 4760 (best at step 170)"
+    ]
    }
   },
   "runs": {
@@ -333,7 +348,7 @@
         "n": 2000
        }
       ],
-      "blowup": null
+      "blowup": "validation blew up at step 2380 (best at step 1190)"
      }
     },
     "B": {
@@ -369,7 +384,7 @@
         "n": 2000
        }
       ],
-      "blowup": null
+      "blowup": "validation blew up at step 1870 (best at step 340)"
      }
     }
    },
@@ -407,7 +422,7 @@
         "n": 2000
        }
       ],
-      "blowup": null
+      "blowup": "validation blew up at step 2550 (best at step 1190)"
      }
     },
     "B": {
@@ -443,7 +458,7 @@
         "n": 2000
        }
       ],
-      "blowup": null
+      "blowup": "validation blew up at step 1020 (best at step 340)"
      }
     }
    },
@@ -567,7 +582,7 @@
         "n": 2000
        }
       ],
-      "blowup": null
+      "blowup": "validation blew up at step 3230 (best at step 1360)"
      }
     },
     "B": {
@@ -603,7 +618,7 @@
         "n": 2000
        }
       ],
-      "blowup": null
+      "blowup": "validation blew up at step 4760 (best at step 170)"
      }
     }
    }
