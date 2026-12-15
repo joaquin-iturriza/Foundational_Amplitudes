@@ -97180,6 +97180,19 @@ entries:
       path), so a target of 0.3 h per trial and 11 trials = 3.3 GPU-h; disk <- a measured size: ~30 MB kept per trial (step
       7''s trials).'
     cells: 'target: ee_ttbar_nlo; arm: SP search; seed: 42'
+    passed_at: '2026-12-15T01:53:17+00:00'
+    reviewer: 'Revision 1 plus the edge rule (@091d7e462). It is best against best by the feature rule: the step-7 scratch
+      search re-run with the parent''s target standardization (mu 0.220, sigma 5.474), its val-MSE pick against trial 1915.
+      One change: the config diff against step 11''s SP config is sweep_name, n_trials 11 and a fourth wave of 3. The search
+      space and dyhpo seed are the step-7 scratch search''s, and its 11 trials match the control''s 8 plus its edge wave.
+      Check 2: SP/S 7.64 against s 2.81 at S''s HPs (step11_read.json: S 8.73-9.21e-6, SP 3.66e-5/1.03e-4/8.51e-5). Check
+      3: one seed per trial as the control, band 2.38; SP''s own spread 2.81 is covered by the 3-seed rerun rule within a
+      factor 2.38 of the band edge. The edge rule is now stated: a pick within 5% of a window''s log width from an edge gets
+      one wave of 3 past it, and (b) holds only for an interior pick. Time: the control''s batch 2523-3157 trials took 1056-1381
+      s on V100s, inside the 32-minute limit. HETEROSC mu_mse. CC has 62 GB free. Searched docs/results.tex for target_stats_from,
+      standardi[sz]ation, prepd_std, parent_shared and own/shared standardization (the shared-standardization 12x with ''hp73
+      tuned for per-process units'' is now cited in the prior); also the ft_edge evidence and dead ends and decisions D737,
+      D746 and D762.'
   handoff:
     state: 'All runs of steps 9, 10 and 11 have ended (events E27804, E27890, E27801 in `site events --all`); none is read
       yet (not checked beyond the event lists). Step 9 (t t~ one loop, SP+tok/mom/mass/osh/all x seeds 42-44): 15 runs clean
