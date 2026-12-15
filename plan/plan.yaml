@@ -93904,7 +93904,9 @@ entries:
     '7': '2026-12-16 (a site takes the five one-entry-out resubmissions: CC''s project dir locked root:2700 since 2026-12-15
       ~11:45, Jean Zay sweeps dir not writable, lxplus no GPU fits 40G; re-run site pick FA --jobs 5 --mem 40G --hours 21
       --allow-jeanzay)'
-    '8': FA-ccin2p3-34410182
+    '8': '2026-12-16 (a site takes the five one-entry-out resubmissions: CC''s project dir locked root:2700 since 2026-12-15
+      ~11:45, Jean Zay sweeps dir not writable, lxplus no GPU fits 40G; re-run site pick FA --jobs 5 --mem 40G --hours 21
+      --allow-jeanzay)'
   handoff:
     state: 'Figures done: fourth cold-read fixes @73748cebb, captions scratchpad cap_1..cap_6.txt. Part 3 done @57d785933.
       Part 2: one-entry-out design PASSED (`python3 tools/plan.py show qn_embedding`, configs @ced852eb9), not submitted (no
@@ -93957,7 +93959,7 @@ entries:
     '5': '2026-12-15T13:48:54+00:00'
     '6': '2026-12-15T13:49:03+00:00'
     '7': '2026-12-15T13:49:11+00:00'
-    '8': '2026-12-14T17:26:00+00:00'
+    '8': '2026-12-15T13:49:20+00:00'
   setup:
     lines:
     - text: 'Arms: four fixed-HP pretrainings, one per chunk file analysis/qn_embedding/chunks_qnabl_v4_{no_BL,no_BL_spin,species,species_mass}_large.txt,
