@@ -94171,6 +94171,11 @@ entries:
     3: 'Step 9 repeat: SP+osh seed 44, a same-seed rerun FA-ccin2p3-868edd43 (trial_9796) of the run that diverged at step
       4340 (FA-jeanzay-529b15ea); collect it (readout.py collect s6 twice, step2_read.py FTEDGE_STEP=6 --figs) and show it
       beside the blown seed, never in its place'
+    4: 'Step 13: the parent''s target standardization without breaking D746: a parent whose pooled target statistics include
+      V/B one-loop targets (a tree + one-loop pretraining with the one loops on V/B, as D757''s form; t t~ one loop held out),
+      then N@S, F@S and F from it against S, t t~ one loop, D_train 3162, seeds 42-44; first read whether an existing V/B
+      tree+loop pretraining (loop_transfer_uudd ltu_pre_vb_TL*) has pooled sigma close to t t~''s V/B spread 0.144 and can
+      serve; design, review, submit'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -94244,8 +94249,8 @@ entries:
     state: working
     since: '2026-12-15T00:49:37+00:00'
     state_at: '2026-12-15T01:13:40.588000+00:00'
-    context: 131087
-    context_at: '2026-12-15T01:24:49+00:00'
+    context: 189527
+    context_at: '2026-12-15T01:37:45+00:00'
   designs:
   - at: '2026-11-28T20:16:43+00:00'
     question: 'Step 2 (the edge is lost in the relative measure too: step 1, analysis/ft_edge/readout.py: at D_train >= 1000
@@ -97453,6 +97458,13 @@ entries:
       if:
       - 'it trains: SP+osh/SP read on 3 seeds beside the blow-up'
       - 'it blows up again: the blow-up is reproducible at that seed, listed apart'
+    4:
+      feeds: whether the parent's target standardization (SP/S 4.8x, 7.6x) is what loses the edge on t t~ one loop, testable
+        with a parent matched to V/B (D631, D746)
+      if:
+      - 'fine-tunes from the matched parent keep the edge (F within or better than S): the standardization mismatch is the
+        cause, reported with its figure'
+      - 'they still lose: the standardization is not the whole cause; the HP part (S@F/S 6.4x) and the head map are read next'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
