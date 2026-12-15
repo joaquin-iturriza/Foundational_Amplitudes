@@ -102626,6 +102626,15 @@ entries:
       with V4REGEN_DONE, 41-45 pools built each, 0 cached (site logs), wall 117-474 s per shard on 16 cores (target 1 h).
       mimicB train-role pools on CC SCRATCH. Next B2: site submit ccin2p3 FA scripts/job_mimic_stageb_read.sh --item extrap_explain
       --est-gpu-hours 2 (target stageB_B2_read 1 h recorded; site pick 16:00: CC first start ~27.7 h), then B3 compute.'
+  - at: '2026-12-15T15:38:31+00:00'
+    text: '2026-12-15 16:40: step 8 B2 (site submit ccin2p3 FA scripts/job_mimic_stageb_read.sh --item extrap_explain --est-gpu-hours
+      2 --disk-gb 1, at 3a74d18f32) refused by CC sbatch QOSMaxSubmitJobPerUserLimit: our 100-job cap is full of step 10 trials
+      (site pick: 3 running + 97 queued). B2 must run on CC (the mimicB pools are on CC SCRATCH only); detach stageB_B2_submit
+      (scratchpad b2_submit_retry.sh) retries every ~25 s for up to ~2.5 h and stops on any other refusal; step 8 waits on
+      it. Step 10 drivers (detach s4bft_drive14_d955, 14 drive.py alive): 136 trials placed on CC since 16:00, refusals only
+      the QOS cap, so they place on CC; Jean Zay takes none: sync bundle fetch times out and WORK is at its quota (touch sweeps/zz_probe_w:
+      Disk quota exceeded, 16:38), a site block for the main session (scripts/archive_runs.sh, item jz_archive_store); lxplus
+      0 GPU slots fit.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
