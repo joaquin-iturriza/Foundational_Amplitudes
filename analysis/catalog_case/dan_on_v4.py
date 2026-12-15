@@ -275,6 +275,8 @@ for ax_ in AXES:
     print(f"{ax_:5s} n={s['n']:4d} median|log| Daniel's {s['median_dan']:.3g} ours {s['median_v4']:.3g} "
           f"ratio {s['ratio_median']:.3g} gap {s['gap']:.3f} (MSE {s['gap_mse']:.3f}) Daniel's lower on "
           f"{100 * s['share_dan_below']:.0f}% -> {s['verdict']}")
+if not out["axes"]:   # a run with no reads (SCRATCH unset, folders gone) never overwrites the stored result (2026-12-15)
+    sys.exit("dan_on_v4: no axis read by both models: data/dan_on_v4.json left as it is")
 os.makedirs(os.path.join(HERE, "data"), exist_ok=True)
 json.dump(out, open(os.path.join(HERE, "data", "dan_on_v4.json"), "w"), indent=1)
 
