@@ -94167,12 +94167,6 @@ entries:
     3: 'Step 9 repeat: SP+osh seed 44, a same-seed rerun FA-ccin2p3-868edd43 (trial_9796) of the run that diverged at step
       4340 (FA-jeanzay-529b15ea); collect it (readout.py collect s6 twice, step2_read.py FTEDGE_STEP=6 --figs) and show it
       beside the blown seed, never in its place'
-    4: 'Step 13: dose of the target standardization''s width on t t~ one loop (V/B, own spread 0.144): scratch at S''s step-11
-      settings (trial 1915: batch 385, lr 1.83e-3) with the target standardized by the pooled (mu, sigma) of two other existing
-      parents, ltu_pre_vb_L22 (one-loop 2->2 on V/B: sigma 1.203) and ltu_pre_vb_TL1 (tree R + one loop V/B: sigma 3.163),
-      beside step 11''s S (own, 0.144) and SP (dsave parent, 5.474); seeds 42-44, 6 new runs; read the test median against
-      sigma/0.144. Read 2026-12-15 on CC (data_stats.json prepd_std): TL1 3.163, TL2 3.163, TL3 3.130, L22 1.203; no existing
-      pool-wide parent comes near 0.144'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -97230,7 +97224,6 @@ entries:
     written: '2026-12-14T20:37:51+00:00'
   step_waits:
     '3': FA-ccin2p3-868edd43
-    '4': a45bf11b5c3e4acac
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -97709,14 +97702,6 @@ entries:
       if:
       - 'it trains: SP+osh/SP read on 3 seeds beside the blow-up'
       - 'it blows up again: the blow-up is reproducible at that seed, listed apart'
-    4:
-      feeds: whether the parent's standardization cost on t t~ one loop (the largest part measured, 4.8x and 7.6x) grows with
-        the mismatch of its sigma to the target's own spread, i.e. whether any parent under D746 can keep the edge on this
-        target (D631, D746)
-      if:
-      - 'the cost grows with sigma/0.144: the standardization width is the mechanism, reported with its figure'
-      - 'flat (sigma 1.2 as bad as 5.5): any mismatch costs the same; the offset or the head''s scale is read next with the
-        head map'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
