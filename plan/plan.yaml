@@ -18544,6 +18544,13 @@ entries:
     text: '2026-12-15 steps 43-46 done: repo-reviewer afe50325b6f64d440 advanced the watermark to 4d10ad6b7 (.claude/.review_state/repo-reviewer),
       which contains 6f77b83ce (part-holds), f5ae53185 (decide_closes_ask), a5a1404f8 (one_answer_guard), 38a3411c2 (OWED
       requests) and cb1337ced (owner_state sent-working); 6dbcc1b88 (overleaf_pack) is in the next code backlog (330/520).'
+  - at: '2026-12-15T03:40:08+00:00'
+    text: '2026-12-15 site log id glob fixed live (~/.local/bin/site id_globs/id_find/id_ls used by cmd_logs and _summary_line;
+      site_runends.py read_log and condor_log_read_cmd; backups *.bak-20261215-idglob); test tests/test_site_log_id_glob.py
+      at bb86287bf, 3 pass, test_liveness 6 pass, live site logs FA-ccin2p3-4328e5e1 read its own log. Audit scope read from
+      runs.db: CC sched_ids of 3 digits (6 rows, 2026-12-14 23:42-23:43Z) and 4 digits (73 rows, 23:52Z..2026-12-15 03:01Z);
+      every earlier CC id has 8 digits (11284 rows), so only these 79 can have read a foreign log. Audit not run (owner at
+      context limit): step added.'
   handoff:
     state: 'Step 42 is on branch ar42 (worktrees/wt-ar42, commits 70d3329c3..b03ffa231), not merged. The harm tests and recorded
       misfires are in tests/test_check_harms.py (commit 70d3329c3 onward). Applied: entry 12 piped --check/--help pass (fb8aa2821);
