@@ -102620,6 +102620,11 @@ entries:
       12e4af23 1fa08ed8 474dba9b 81aae67c b0f70299 f6f74c24. --retry-lost takes lost trials back only at driver start (sweep/drive.py:231),
       so they requeue at the next restart of detach s4bft_drive14_nojz. That restart puts --allow-jeanzay back (JZ WORK files
       at 84% at 11:40), once the main session reports the JZ sync landed.'
+  - at: '2026-12-15T15:23:49+00:00'
+    text: '2026-12-15 16:00: step 8 stage B B1 read: all 24 shards (FA-ccin2p3-02def212 ... f87c600b, code c5d5d744eb) COMPLETED
+      with V4REGEN_DONE, 41-45 pools built each, 0 cached (site logs), wall 117-474 s per shard on 16 cores (target 1 h).
+      mimicB train-role pools on CC SCRATCH. Next B2: site submit ccin2p3 FA scripts/job_mimic_stageb_read.sh --item extrap_explain
+      --est-gpu-hours 2 (target stageB_B2_read 1 h recorded; site pick 16:00: CC first start ~27.7 h), then B3 compute.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
