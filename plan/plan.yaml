@@ -15827,6 +15827,10 @@ entries:
       docs/results.tex, plan/plan.yaml) that block its sync, after reading the diff'
     43: pass --lap-pe through job_catalog_v3_short.sh for both arms, copy trial_1262's sigma_stage files from lxplus, check
       locally, re-review, submit both PP4 reads
+    44: 'Jean Zay: move the archive tars from SCRATCH /lustre/fsn1/projects/rech/itg/ulm49ia/runs_archive_staging_20261215
+      to STORE runs_archive (one CPU job on the archive partition, item jz_archive_store: cp each tar, cmp against the SCRATCH
+      copy, only then remove the SCRATCH copy) by 2026-12-29, before SCRATCH''s 30-day purge; staged by the dev-QOS archive
+      jobs of 2026-12-15'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16658,6 +16662,11 @@ entries:
       if:
       - 'PP4_CHANGE within a few per cent: redraw, update caption numbers, hand back'
       - 'larger: recheck the caption conclusion, flag the other axes'' pre-fix reads to catalog_case'
+    44:
+      feeds: 'D847: Jean Zay WORK freed with the runs kept on STORE'
+      if:
+      - 'every tar on STORE equal to its SCRATCH copy: SCRATCH copies removed, step done'
+      - 'a copy differs or the job does not start: keep the SCRATCH copy, rerun on archive or prepost, report before 2026-12-29'
   step_waits:
     '40': 2026-12-21 weekly rerun of the failure-history extraction
     '38': FA-ccin2p3-10e109b7 FA-ccin2p3-fc1010ec
