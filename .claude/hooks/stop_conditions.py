@@ -595,6 +595,35 @@ def unread_claims(inp, records=None):
     return [], notes[:10]
 
 
+_FROM = re.compile(r'agent-message from="(a[0-9a-f]+)"')
+
+
+def routine_owed(inp, owed, owners, records=None, hours=6):
+    """Note only (2026-12-15, fg_preproc step 5 went silent behind ROUTINE hand-backs): a "ROUTINE:" hand-back this turn
+    from the owner of an entry with a request of Joaquin's owed over `hours` h (plan.owed_requests rows `owed`;
+    `owners` {agent id: entry}) that this turn's text to him names neither by its id nor by his words: say where that request stands."""
+    if inp.get("agent_id") or inp.get("agent_type"):
+        return []
+    records = _tail_records(inp.get("transcript_path") or "") if records is None else records
+    routine, said = set(), []
+    for r in records:
+        if turn_of([r])[0]:
+            routine, said = set(), []
+        m = r.get("message") or {}
+        if r.get("type") == "user":
+            for t in _texts(m.get("content")):
+                if "ROUTINE:" in t:
+                    routine |= {owners[a] for a in _FROM.findall(t) if a in owners}
+        elif r.get("type") == "assistant":
+            said += [t for t in _texts(m.get("content")) if starts_with_opener(t)]
+    text = "\n".join(said).lower()
+    # named by its id or by his words (messages to him carry no internal labels): 4 of the request's longer words
+    names = lambda eid, q: eid in text or sum(w in text for w in set(re.findall(r"[a-z_]{5,}", q.lower()))) >= 4
+    return ["ROUTINE hand-back from %s, which owes Joaquin step %s, '%s' (%s), nothing sent for %.0f h: your message "
+            "to him says where that request stands" % (eid, k, q[:120], at, h)
+            for eid, k, q, at, h, _ in owed if eid in routine and h > hours and not names(eid, q)]
+
+
 def starts_with_opener(text):
     return re.sub(r"^[\W_]+", "", text or "").startswith(OPENER)
 

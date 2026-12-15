@@ -725,6 +725,14 @@ def main():
                     REFUSED[cond] = False
                 bad += b
             plan.NOTES.extend(unrecorded_questions(inp))      # a note, never a refusal (its docstring)
+            if not sc_f.disabled("plan_check.py:routine_owed", hooks):
+                try:                                          # a note: a ROUTINE hand-back hiding a request he waits on
+                    _d, _s = plan.load()
+                    _own = {(e.get("owner") or {}).get("agent"): e["id"] for e in _d["entries"]
+                            if isinstance(e.get("owner"), dict)}
+                    plan.NOTES.extend(sc_f.routine_owed(inp, plan.owed_requests(_d, _s), _own))
+                except Exception:
+                    pass
             ul = plan.unlinked("2026-12-07T00:00")            # a note: clauses of new approvals with no plan work
             if ul:
                 plan.NOTES.append("decision clauses with no plan link (plan link D<n> --clause ... --entry ... "

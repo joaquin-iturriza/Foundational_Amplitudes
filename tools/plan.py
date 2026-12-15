@@ -2342,6 +2342,53 @@ def unsent_findings(d):
             ] + unsent_figures(d)
 
 
+OWED_DATE = re.compile(r"\bJoaquin\b[^.;)]{0,40}?(20\d\d-\d\d-\d\d(?:T\d\d:\d\d)?)")
+
+
+def owed_requests(d, st, at=None):
+    """[(entry, step, his words, request minute, hours, waits on)]: a step of a running entry that answers a request of
+    his (mapped to it by plan heard --step, or his words quoted in it) with nothing sent to him on that entry since the
+    request: no finding marked sent (plan sent --in) and no figure under a path the step names in .claude/.sent_figs
+    at or after its minute (2026-12-15: fg_preproc step 5's fine-tune comparison, asked 2026-12-14T17:34, went silent for
+    hours behind ROUTINE hand-backs)."""
+    at = at or now()
+    heard = st.get("_heard") or {}
+    figs = []
+    try:
+        figs = [l.split() for l in open(os.path.join(ROOT, ".claude", ".sent_figs")) if len(l.split()) > 2]
+    except OSError:
+        pass
+    out = []
+    for e in d["entries"]:
+        if e.get("status") not in ("running", "waiting"):
+            continue
+        sent = [f["sent"] for f in e.get("findings") or [] if f.get("sent")]
+        for k, text in nexts(e):
+            # a figure answers the step only under a path the step names (a ZZZ figure sent 2026-12-14T18:33 on
+            # fg_preproc answered another request, not step 5's)
+            names = [os.path.join(ROOT, c) for c in re.findall(r"[\w.\-]+(?:/[\w.\-]+)+", text)]
+            fig_ts = [float(r[2]) for r in figs if r[2].replace(".", "").isdigit()
+                      and any(r[-1] == n or r[-1].startswith(n.rstrip("/") + "/") for n in names)]
+            reqs = [(m, None) for m, h in heard.items() if h.get("how") == "step" and h.get("entry") == e["id"]
+                    and str(h.get("step")) == str(k)]
+            if ANSWERS_HIM.search(text):
+                reqs += [(m, q) for q, m in his_quotes(text)] or \
+                        [(m if "T" in m else m + "T00:00", None) for m in OWED_DATE.findall(text)[:1]]
+            if not reqs:
+                continue
+            m, q = min(reqs, key=lambda r: r[0])
+            t0 = parse(m + ":00+00:00")
+            if any(s >= m for s in sent) or any(ts >= t0.timestamp() for ts in fig_ts):
+                continue
+            waits = (e.get("step_waits") or {}).get(str(k)) or (e.get("step_waits") or {}).get(k) or "nothing recorded"
+            out.append((e["id"], k, q or re.sub(r"\s+", " ", text)[:160], m, (at - t0).total_seconds() / 3600, waits))
+    return out
+
+
+def owed_lines(d, st, at=None):
+    return ["OWED %s step %s: '%s' (%s), nothing sent for %.0f h, waits on %s" % r for r in owed_requests(d, st, at)]
+
+
 def _fig_records():
     """The sha1s in the sent record and the deferred record (first column of each)."""
     out = set()
@@ -4741,6 +4788,8 @@ def cmd_next(a):
             print("OPEN %s: %.0f h unanswered, blocks %s: %s%s" % (
                 e["id"], ask_age_h(e), e.get("blocks") or ("steps %s" % e["blocks_steps"] if e.get("blocks_steps") else "not recorded"), e["ask"][:160],
                 " | sent with it (his decisions and earlier results): " + e["ask_prior"] if e.get("ask_prior") else ""))
+    for x in owed_lines(d, st):                  # a request of his with nothing sent back since
+        print(x)
     for e, f in unsent:                          # an answer to him that sits only on the plan
         c = carried_by(f, msgs)
         print("UNSENT %s finding %s answers Joaquin: send it to him (rewritten, CLAUDE.md), then plan sent %s --at %s "
