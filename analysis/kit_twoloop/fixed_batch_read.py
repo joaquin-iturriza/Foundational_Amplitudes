@@ -257,8 +257,10 @@ def collect_curves(cells):
     from analysis.common.readers import site_python
     pats = [f"runs/{c}/trial_*_rerun[kf]bs4[234]*" for c in cells]
     got = site_python(CURVE_READ, pats, "CURVEREAD", site="jeanzay", timeout=10 * 60, job=True, job_timeout=30 * 60)
-    json.dump(got, open(CURVES, "w"))
-    print(f"collect_curves: {len(got)} runs -> {CURVES}")
+    # merge: runs archived to STORE since an earlier collect are no longer on disk, their curves stay (E29537)
+    old = json.load(open(CURVES)) if os.path.exists(CURVES) else {}
+    json.dump({**old, **got}, open(CURVES, "w"))
+    print(f"collect_curves: {len(got)} runs read, {len(set(old) - set(got))} kept from before -> {CURVES}")
 
 
 PROC1 = {"v4_epem_ccxg_nlo": r"$e^+e^-\to c\bar c g$", "uubar_Zg_nlo": r"$u\bar u\to Zg$", "gg_ttbar_nlo": r"$gg\to t\bar t$",
@@ -359,7 +361,9 @@ def curve_figs():
             Bs, B2 = srch[c]["best_batch"], srch[c]["choices"][1]
             for arm, tag in (("K", "kb"), ("F", "fb")):
                 for sd in (42, 43, 44):
-                    k = next(k for k in cur if k.startswith(c + "__") and k.endswith(f"_rerun{tag}s{sd}"))
+                    k = next((k for k in cur if k.startswith(c + "__") and k.endswith(f"_rerun{tag}s{sd}")), None)
+                    if k is None:
+                        raise SystemExit(f"curvefig: no curve of {c} arm {arm} seed {sd} in {CURVES}: run `curves` first")
                     x, y = cur[k]
                     runs.append({"val_steps": x, "val_curve": y})
                     recs += [{"panel": i - 1, "arm": f"{arm}{sd}", "x": a, "y": b} for a, b in zip(x, y)]

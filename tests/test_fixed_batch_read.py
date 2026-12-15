@@ -19,6 +19,19 @@ def test_verdict_and_bar(tmp_path):
     assert os.path.exists(png) and os.path.exists(png[:-4] + ".pdf")
 
 
+def test_collect_curves_keeps_archived_runs(tmp_path, monkeypatch):
+    """E29537: a re-collect after runs were archived to STORE read 96 of 372 runs and overwrote the file, so curvefig
+    found no curve for an earlier cell; the collect now merges into the existing file."""
+    import json
+    import analysis.common.readers as rd
+    f.CURVES = str(tmp_path / "curves.json")
+    json.dump({"old__trial_0001_rerunkbs42": [[1], [2.0]], "new__trial_0002_rerunkbs42": [[1], [9.0]]}, open(f.CURVES, "w"))
+    monkeypatch.setattr(rd, "site_python", lambda *a, **k: {"new__trial_0002_rerunkbs42": [[1], [3.0]]})
+    f.collect_curves(["new"])
+    cur = json.load(open(f.CURVES))
+    assert cur["old__trial_0001_rerunkbs42"] == [[1], [2.0]] and cur["new__trial_0002_rerunkbs42"] == [[1], [3.0]]
+
+
 if __name__ == "__main__":
     import tempfile, pathlib
     test_verdict_and_bar(pathlib.Path(tempfile.mkdtemp())); print("ok")
