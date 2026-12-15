@@ -653,7 +653,9 @@ def mark_done(sw, a):
         return
     for s in sorted({t["site"] for t in sw.trials()}):
         out = site("run", s, PROJECT, "--", mark_cmd(sw.name), timeout=300, check=False)
-        if "MARKED" not in out:
+        # `site run` echoes the command, which holds 'MARKED': only the printed line counts (Jean Zay's full file
+        # quota failed 471 s4bft marks that the substring read as written, 2026-12-15)
+        if "MARKED" not in (l.strip() for l in out.splitlines()):
             log("%s: DRIVE_DONE not written on %s: %s" % (sw.name, s, out.strip()[-160:]))
             return
     sw.st["done_marked"] = True

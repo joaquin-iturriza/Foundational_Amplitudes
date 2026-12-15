@@ -1,0 +1,40 @@
+"""mark_done counts DRIVE_DONE written only on the printed MARKED line, never on the echoed command (2026-12-15:
+Jean Zay's file quota failed 471 s4bft marks that a substring read as written, so prune.py never pruned them)."""
+import os
+import sys
+import types
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "sweep"))
+import drive  # noqa: E402
+
+ECHO = "  run jeanzay:/w/FA $ %s\n" % drive.mark_cmd("s4bft_x")
+
+
+class SW:
+    name = "s4bft_x"
+
+    def __init__(self):
+        self.st, self.saved = {}, 0
+
+    def trials(self):
+        return [{"site": "jeanzay"}]
+
+    def save(self):
+        self.saved += 1
+
+
+def run(out, monkeypatch):
+    monkeypatch.setattr(drive, "site", lambda *a, **k: out)
+    monkeypatch.setattr(drive, "log", lambda *a: None)
+    sw = SW()
+    drive.mark_done(sw, types.SimpleNamespace(dry_run=False))
+    return sw.st.get("done_marked", False)
+
+
+def test_quota_failure_is_not_marked(monkeypatch):
+    out = ECHO + "Traceback (most recent call last):\nOSError: [Errno 122] Disk quota exceeded: '.../DRIVE_DONE'\n"
+    assert run(out, monkeypatch) is False
+
+
+def test_written_is_marked(monkeypatch):
+    assert run(ECHO + "MARKED\n", monkeypatch) is True
