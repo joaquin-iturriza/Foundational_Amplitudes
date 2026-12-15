@@ -16689,9 +16689,9 @@ entries:
     '46': 2026-12-16 a fresh repo-reviewer, launched after the stale lock (03:25 local 12-15), passes the backlog
   owner:
     agent: a8a6005eda7f42399
-    state: stopped
+    state: working
     since: '2026-12-15T01:14:05.943000+00:00'
-    state_at: '2026-12-15T01:58:29.237000+00:00'
+    state_at: '2026-12-15T02:08:18.256000+00:00'
     context: 218603
     context_at: '2026-12-15T01:57:43+00:00'
   designs:
@@ -94272,9 +94272,9 @@ entries:
       HPO objective stay on val_loss_no_reg'
   owner:
     agent: a8a8c88c2e6b21a1c
-    state: stopped
+    state: working
     since: '2026-12-15T00:49:37+00:00'
-    state_at: '2026-12-15T02:03:26.214000+00:00'
+    state_at: '2026-12-15T02:08:14.576000+00:00'
     context: 250909
     context_at: '2026-12-15T01:57:52+00:00'
   designs:
