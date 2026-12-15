@@ -286,8 +286,14 @@ def _truepred_body(ps, spec, recs, fig, ax):
             import matplotlib.ticker as mt
             lo, hi = ax.get_xlim()
             subs = (1, 2, 5) if hi / max(lo, 1e-300) < 100 else (1,)   # past two decades 2 and 5 crowd ("5001000")
+            loc = mt.LogLocator(subs=subs)
+            # under a decade 1-2-5 leaves one tick and matplotlib falls back to linear steps, which crowd at the top of a
+            # log axis (cold read 2026-12-15: "800900"): 1-2-3-5-7, else at most four round values
+            if len([t for t in loc.tick_values(lo, hi) if lo <= t <= hi]) < 2:
+                t3 = [t for t in mt.LogLocator(subs=(1, 2, 3, 5, 7)).tick_values(lo, hi) if lo <= t <= hi]
+                loc = mt.FixedLocator(t3 if len(t3) >= 2 else mt.MaxNLocator(nbins=3).tick_values(lo, hi))
             for a in (ax, r):
-                a.xaxis.set_major_locator(mt.LogLocator(subs=subs))
+                a.xaxis.set_major_locator(loc)
                 a.xaxis.set_major_formatter(mt.FuncFormatter(lambda v, _: f"{v:g}"))
                 a.xaxis.set_minor_formatter(mt.NullFormatter())
         ax.tick_params(axis="x", which="both", labelbottom=False)   # the scale change re-labels the main panel
@@ -850,6 +856,20 @@ def draw(spec, out=None):
                 _grow_top(ps, ax)
     elif spec.get("fixed_y"):   # "fixed_y": the spec's ylim as given, make_room (also run by ps.save) not growing it
         leg_ax._ps_fit_top = True
+    elif spec.get("fit_top") and isinstance(spec.get("legend_locs"), list) and spec.get("legend") != "none":
+        # the legend where the data leave it the most room: each place tried, the smallest fitted y span kept (cold
+        # read 2026-12-15: an upper-right legend over a flat spectrum pushed the top 7-14 decades above the data)
+        y0, best = leg_ax.get_ylim(), None
+        for loc in spec["legend_locs"]:
+            leg_ax.set_ylim(*y0)
+            ps.legend(leg_ax, loc, **kw)
+            sp = _fit_top(leg_ax, pad=spec.get("fit_pad", 0.1))
+            if sp is not None and (best is None or sp < best[0] - 1e-9):
+                best = (sp, loc)
+        if best:
+            leg_ax.set_ylim(*y0)
+            ps.legend(leg_ax, best[1], **kw)
+            _fit_top(leg_ax, pad=spec.get("fit_pad", 0.1))
     elif spec.get("fit_top"):
         _fit_top(proc_ax if spec.get("legend_cell") else leg_ax, pad=spec.get("fit_pad", 0.1))
     elif spec["kind"] == "strip" or spec.get("room"):

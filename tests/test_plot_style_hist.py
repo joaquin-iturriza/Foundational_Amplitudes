@@ -173,18 +173,21 @@ def test_tall_ylabel_not_clipped(tmp_path):
 def test_log_ratio_decade_ticks_same_height():
     """replays the third cold read of 2026-12-14 (storyline4b): s s~ -> ZHH's 1..3.7 log ratio panel ticked 1 and 2
     (read as linear) at a quarter height while d d~ -> t t~ H's 0.024..594 panel had no tick below 0.1. Each panel now
-    spans its enclosing powers of ten with a tick at each, at one height."""
+    carries a tick at each power of ten its data passes (out to the next power only on a side holding none), at one height."""
     e = np.arange(5.0)
     t = np.full(4, 100.0)
     hs = []
     for pred, want in (([105, 150, 250, 370], {1.0, 10.0}), ([95, 150, 250, 370], {1.0, 10.0}),
-                       ([2.4, 100, 1000, 59400], {0.01, 0.1, 1.0, 10.0, 100.0, 1000.0})):
+                       ([2.4, 100, 1000, 59400], {0.1, 1.0, 10.0, 100.0}),
+                       # cold read 2026-12-15: 0.073..1 widened to 0.01 left the 10^-2 decade empty; it keeps its edge
+                       ([7.3, 30, 60, 100], {0.1, 1.0})):
         fig, ax = ps.figure()
         r = ps.true_pred_hist(ax, [dict(label="m", edges=e, truth=t, pred=np.array(pred, float))], log_ratio=True)
         # a tick at each power (past five decades every other one unlabelled minor: fourth cold read, labels overlapped)
         assert set(r.get_yticks()) | (want & set(r.yaxis.get_minorticklocs())) == want, r.get_yticks()
         lo, hi = r.get_ylim()
         assert lo < min(want) and hi > max(want)
+        assert lo > min(pred) / 100 / 10 ** 0.5, lo   # no whole decade below the data (cold read 2026-12-15)
         assert min(pred) < 100 * 10 ** -0.5 or lo > 0.5, lo   # 0.95..3.7: no empty decade below 0.95
         assert len(r.yaxis.get_minorticklocs()) > 0   # 2..9 x 10^k: the axis reads as log
         hs.append(r.get_position().height / ax.get_position().height)

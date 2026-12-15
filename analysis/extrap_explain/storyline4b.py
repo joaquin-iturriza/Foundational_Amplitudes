@@ -264,6 +264,8 @@ def draw(o, name):
     st = {a: dict(A.ARMS[a]) for a in arms}
     if "no_BL" in st:   # the two blues (all QN, without B, L) overlap: one dashed (cold read 4, 2026-12-14)
         st["no_BL"]["line"] = "--"
+    if "species_mass" in st:   # vermillion and purple read alike where the two PDG-id linear arms overlap (cold read 2026-12-15)
+        st["species_mass"]["color"] = "grey"
     common = {f: sorted(set.intersection(*(set(fam[f][a]) for a in arms))) for f in fam}
     order = sorted(fam, key=lambda f: np.median([fam[f]["qn"][p][0] for p in common[f]]))   # best to worst
     recs = [{"arm": a, "group": i, "y": fam[f][a][p][0]} for i, f in enumerate(order) for a in arms for p in common[f]]
@@ -282,7 +284,7 @@ def draw(o, name):
                "xscale": "log", "xlabel": YL, "legend": "upper right", "row_in": 0.45})
     tp = {"kind": "truepred", "arms": st, "ylabel": NEV, "ratio_label": r"$N_{\rm pred}/N_{\rm true}$",
           "log_ratio": True, "pow_ticks": True, "fit_top": True, "fit_pad": 0.03,
-          "legend": "upper right", "ratio_h": 0.5}   # the standard plot box and legend font (Joaquin 2026-12-14: a 2.8x tall box with
+          "legend": "upper right", "legend_locs": ["upper right", "upper left", "lower left", "lower right"], "ratio_h": 0.5}   # the standard plot box and legend font (Joaquin 2026-12-14: a 2.8x tall box with
     # a 7.5 pt legend was unreadable); with at most three arms and the truth the legend fits   # falling spectra: the legend over the tail needs the least headroom; a taller box and
     # a small pad shrink the legend's share of the y range (fifth cold read 2026-12-14: up to 3 empty decades above the
     # data; two legend columns do not fit the box at the smallest legend font)
@@ -345,7 +347,8 @@ def overlay(o, st, figs, name):
                          "pred": [v / n for v in d["pred"]]})
         sp = {"kind": "truepred", "arms": arms, "ylabel": r"$N_{\rm ev}/N_{\rm true}^{\rm tot}$",
               "ratio_label": r"$N_{\rm pred}/N_{\rm true}$", "log_ratio": True, "pow_ticks": True, "fit_top": True,
-              "fit_pad": 0.03, "legend": "upper right", "xlabel": xl, "ratio_h": 0.5}
+              "fit_pad": 0.03, "legend": "upper right", "legend_locs": ["upper right", "upper left", "lower left", "lower right"],
+              "xlabel": xl, "ratio_h": 0.5}
         pdraw({**sp, **ratio_axis(recs), "xscale": "log", "out": f"{figs}/{name}_overlay_tth_{obs}_{a}", "records": recs})
 
 def ratio_summary(o):
