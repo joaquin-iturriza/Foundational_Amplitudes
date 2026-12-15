@@ -16680,12 +16680,10 @@ entries:
     '39': '2026-12-15: the main session sends the set-aside list (scratchpad set_aside_list.txt); re-check the main transcript'
     '40': '2026-12-20 weekly rerun: one week after the 2026-12-13 liveness and gates changes'
   owner:
-    agent: aa10f45a11e7bcace
-    state: closed
-    since: '2026-12-14T11:41:25+00:00'
-    state_at: '2026-12-15T00:46:25+00:00'
-    context: 197101
-    context_at: '2026-12-14T12:33:48+00:00'
+    agent: a8a6005eda7f42399
+    state: working
+    since: '2026-12-15T01:14:05.943000+00:00'
+    state_at: '2026-12-15T01:14:05.943000+00:00'
   designs:
   - at: '2026-10-30T19:52:22+00:00'
     question: 'Can lxplus''s HTCondor GPU nodes run FA jobs: does the env activate, the GPU show, the xformers attention kernel
@@ -41925,9 +41923,9 @@ entries:
     decision: D948
   owner:
     agent: a27c0d8adafb3790c
-    state: working
+    state: stopped
     since: '2026-12-15T00:42:52+00:00'
-    state_at: '2026-12-15T00:42:52+00:00'
+    state_at: '2026-12-15T00:50:08.921000+00:00'
     context: 104366
     context_at: '2026-12-15T00:48:54+00:00'
   step_waits:
@@ -64631,9 +64629,9 @@ entries:
     decision: D937
   owner:
     agent: abf649aab40bd32bf
-    state: working
+    state: stopped
     since: '2026-12-15T00:51:40+00:00'
-    state_at: '2026-12-15T00:51:40+00:00'
+    state_at: '2026-12-15T00:58:48.223000+00:00'
     context: 78597
     context_at: '2026-12-15T00:57:11+00:00'
   designs:
@@ -93148,9 +93146,9 @@ entries:
       - 'LEVEL on every group: removed from the canonical encoding'
   owner:
     agent: a00e1f748c7911b4c
-    state: working
+    state: stopped
     since: '2026-12-15T01:00:57+00:00'
-    state_at: '2026-12-15T01:00:57+00:00'
+    state_at: '2026-12-15T01:10:53.893000+00:00'
     context: 106732
     context_at: '2026-12-15T01:08:03+00:00'
   findings:
@@ -94152,7 +94150,7 @@ entries:
     agent: a8a8c88c2e6b21a1c
     state: working
     since: '2026-12-15T00:49:37+00:00'
-    state_at: '2026-12-15T00:49:37+00:00'
+    state_at: '2026-12-15T01:13:40.588000+00:00'
     context: 85123
     context_at: '2026-12-15T00:54:25+00:00'
   designs:
@@ -97545,9 +97543,9 @@ entries:
         data saving and distributions'
   owner:
     agent: a50d039313dc8c881
-    state: working
+    state: stopped
     since: '2026-12-15T00:38:44+00:00'
-    state_at: '2026-12-15T00:38:44+00:00'
+    state_at: '2026-12-15T01:11:33.705000+00:00'
     context: 256140
     context_at: '2026-12-15T01:08:25+00:00'
   designs:
@@ -103302,9 +103300,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: ae23a38b642034cb9
-    state: working
+    state: stopped
     since: '2026-12-15T00:43:19+00:00'
-    state_at: '2026-12-15T00:43:41+00:00'
+    state_at: '2026-12-15T01:01:26.046000+00:00'
     context: 107983
     context_at: '2026-12-15T00:54:33+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
@@ -103646,9 +103644,9 @@ entries:
     decision: D946
   owner:
     agent: a93136a81679ff3ba
-    state: working
+    state: stopped
     since: '2026-12-15T00:54:47+00:00'
-    state_at: '2026-12-15T00:54:47+00:00'
+    state_at: '2026-12-15T01:08:03.406000+00:00'
     context: 155967
     context_at: '2026-12-15T01:08:40+00:00'
   setup:
