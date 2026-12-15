@@ -97259,6 +97259,7 @@ entries:
     written: '2026-12-14T20:37:51+00:00'
   step_waits:
     '3': FA-ccin2p3-3a782a51
+    '5': FA-ccin2p3-d0a8f9ba FA-ccin2p3-7dcd969d FA-ccin2p3-f7da7073
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -97602,7 +97603,7 @@ entries:
     '3': '2026-12-15T02:44:10+00:00'
     '4': '2026-12-15T04:05:44+00:00'
     '1': '2026-12-14T18:22:15+00:00'
-    '5': '2026-12-15T00:52:44+00:00'
+    '5': '2026-12-15T04:43:14+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
       do across the training, really really look into anything and everything you can think of that can explain what's happening,
