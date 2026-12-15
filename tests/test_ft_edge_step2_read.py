@@ -34,5 +34,15 @@ def test_one_style_per_arm():
     assert len(set(cols)) == len(cols)
 
 
+def test_blown_run_kept_beside_its_repeat():
+    # 2026-12-15: step 9's SP+osh seed 44 blew up (FA-jeanzay-529b15ea) and its same-seed repeat replaced it in RUNS,
+    # so the blow-up vanished from the read; a replaced run refused at start stays out
+    blown, repeat, refused = ({"rid": r, "arm": "SP+osh", "seed": 44, "target": "t"} for r in ("a", "b", "c"))
+    S.RUNS[:], S.ALL[:] = [repeat], [refused, blown, repeat]
+    assert S.with_blown({"blown": {"a": 4340}}) == [repeat, blown]
+    assert S.blown_runs("t", {"blown": {"a": 4340}}) == [("SP+osh", 44, 4340)]
+
+
 if __name__ == "__main__":
-    test_equal_inputs(); test_input_and_tokenizer_differences(); test_one_style_per_arm(); print("ok")
+    test_equal_inputs(); test_input_and_tokenizer_differences(); test_one_style_per_arm()
+    test_blown_run_kept_beside_its_repeat(); print("ok")

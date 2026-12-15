@@ -37,6 +37,9 @@ import cells  # noqa: E402
 SET = {"6": "s6", "10": "s10", "11": "s11", "13r": "s13r"}.get(R.STEP, "s2")   # 11: step 6's arms at the step-7 picks;
 #   13r: step 13's SP reruns at trial 1099 beside step 11's S
 RUNS = cells.latest(f"step{R.STEP}_runs.json", dedup=SET != "s2")
+# every submission: a resubmission replaces a run refused at start, but one that blew up stays listed apart beside its
+# repeat, never replaced by it (step 9's SP+osh seed 44, FA-jeanzay-529b15ea at step 4340, 2026-12-15)
+ALL = cells.latest(f"step{R.STEP}_runs.json", dedup=False)
 # the input keys step 9's SP+all must share with N@S trial_9723 before NatS/SP+all is read (step9_design.sh check)
 INPUT_KEYS = ("mom_div", "mom_mean", "mom_std", "dimless_mass_stats", "offshell_stats", "diagram_skip_loop_lines")
 NATS_REF = "runs/ftedge_s6_ft_ee_ttbar_nlo/trial_9723"
@@ -82,7 +85,7 @@ sp = lambda x: float(max(x) / min(x)) if len(x) > 1 else 1.0
 def blowups():
     """{rid: step} of every step-2 run whose log says it diverged (base_experiment's divergence abort)"""
     out = {}
-    for r in RUNS:
+    for r in ALL:
         if not r.get("rid"):
             continue
         st = subprocess.run(["site", "runs", "--id", r["rid"]], capture_output=True, text=True).stdout
@@ -90,7 +93,8 @@ def blowups():
             continue
         log = subprocess.run(["site", "logs", r["rid"], "-n", "100000"], capture_output=True, text=True).stdout
         m = re.search(r"Training diverged: .* at step (\d+)", log)
-        out[r["rid"]] = int(m.group(1)) if m else None
+        if m or r in RUNS:   # a replaced run only when it blew up (the others were refused at start)
+            out[r["rid"]] = int(m.group(1)) if m else None
     return out
 
 
@@ -296,9 +300,14 @@ def yr(target):
     return r"median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$" if is_vb(target) else R.YR
 
 
+def with_blown(res):
+    """RUNS and every replaced run that blew up (listed apart beside the repeat that replaced it)"""
+    return RUNS + [r for r in ALL if r not in RUNS and r.get("rid") in (res or {}).get("blown", {})]
+
+
 def blown_runs(target, res):
     """[(arm, seed, step)] of the target's runs that blew up (res['blown'] by run id)"""
-    return [(r["arm"], r["seed"], res["blown"][r["rid"]]) for r in RUNS
+    return [(r["arm"], r["seed"], res["blown"][r["rid"]]) for r in with_blown(res)
             if r["target"] == target and r.get("rid") in res.get("blown", {})]
 
 
@@ -400,7 +409,9 @@ TPAN = (("val", lambda s: s["val"]["med_r"], R.YR),
         ("cka", lambda s: float(np.mean([s["cka"][f"b{i}"] for i in range(4)])),
          r"$\frac{1}{4}\sum_{b=1}^{4}\mathrm{CKA}(h_b^{(k)},h_b^{\rm parent})$"),
         ("dist", lambda s: float(np.sqrt(sum(x ** 2 for x in s["dist_rel"].values() if x))),
-         r"$\|\theta_k-\theta_0\|/\|\theta_0\|$"))
+         # the quadrature sum over trajectory.py's six parameter groups g (embedding and frames, blocks 0-3, head) of
+         # each group's distance relative to its start, never the whole vector's (the label said so until 2026-12-15)
+         r"$\left(\sum_g\|\theta_{k,g}-\theta_{0,g}\|^2/\|\theta_{0,g}\|^2\right)^{1/2}$"))
 
 
 def fig_traj(target, ps, res=None, order=ORDER, names=NAME, tag=None):
@@ -413,7 +424,7 @@ def fig_traj(target, ps, res=None, order=ORDER, names=NAME, tag=None):
     # figure without F drew F's line, 1172 against their 1420 on t t~, 2026-12-15)
     wa = "F" if "F" in order else "S" if "S" in order else None
     kw = 8500 * warm_frac(target, wa) if wa else None
-    blown = {r["run_dir"] for r in RUNS if res and r.get("rid") in res.get("blown", {})}
+    blown = {r["run_dir"] for r in with_blown(res) if r.get("rid") in (res or {}).get("blown", {})}
     kwl = {}
     parented = [a for a in order if not a.startswith("S")]   # S, SP, SP+*, SatF have no parent
     for ax, (key, f, yl) in zip(axs.flat, TPAN):
@@ -428,7 +439,7 @@ def fig_traj(target, ps, res=None, order=ORDER, names=NAME, tag=None):
             if key == "cka" and parented and arm.startswith("S"):   # S, SP, SP+*, SatF   # no parent: not drawn (the caption says so)
                 continue
             first = True
-            for r in RUNS:
+            for r in with_blown(res):
                 tr = T.get(r["run_dir"]) if r.get("rid") and r["target"] == target and r["arm"] == arm else None
                 if not tr or "missing" in tr:
                     continue
