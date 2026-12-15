@@ -27,6 +27,14 @@ PY
 ) || exit 1
 for pa in ${PARENTS//,/ }; do
   arm=${pa%%=*}; run=${pa#*=}
+  # our catalogue's probes as is; the dc_ probes (arXiv:2606.23791's pools) with stage A's DAN-axis allowance
+  # (scripts/job_catalog_v3_short.sh), never the v4_ ones
+  OURS=$(ls "$D"/*.yaml | grep -v '/dc_'); DAN=$(ls "$D"/dc_*.yaml 2>/dev/null)
   python tools/zero_shot_parent.py --parent "$run" --save-dir "$SCRATCH/zz_mimicB_reads_$arm/stageb" --split val \
-      --eval-subsample "$NMAX" --signed-magnitude "$D"/*.yaml | sed -u "s/^/$arm /" || exit 1
+      --eval-subsample "$NMAX" --signed-magnitude $OURS | sed -u "s/^/$arm /"
+  [ "${PIPESTATUS[0]}" = 0 ] || exit 1
+  [ -z "$DAN" ] || { python tools/zero_shot_parent.py --parent "$run" --save-dir "$SCRATCH/zz_mimicB_reads_$arm/stageb" --split val \
+      --eval-subsample "$NMAX" --signed-magnitude \
+      --allow-physics-mismatch "DAN: cross-catalog read of arXiv:2606.23791's held-out pools (plan dan_zeroshot_v4)" $DAN \
+      | sed -u "s/^/$arm /"; [ "${PIPESTATUS[0]}" = 0 ] || exit 1; }
 done
