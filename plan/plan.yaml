@@ -101563,6 +101563,21 @@ entries:
       closest and runner-up in both halves; counts at K 10-200, quartiles, max), pick the list length K whose F=1/8 containment
       holds the top two on every probe (8x, nearest stage B''s fmax 10), then stageb --refetch --topk K (73da30a44: the CC
       read keeps each truth''s first 200) to re-size stage B, then the revised design and review.'
+  - at: '2026-12-15T00:59:19+00:00'
+    text: '2026-12-15 02:00: fresh owner a50d039313dc8c881 after the main-session crash. Step 10: the 14 drive.py shards (10
+      of s4bft_drive10b incl. shard 7, 4 of s4bft_species_tth) relaunched with their exact commands as one detach s4bft_drive14
+      (log ~/.local/share/ccorch/detached/20261215-013937_s4bft_drive14.log.1-14; shard scripts copied to scratchpad s4bft_shard{0..9}.sh,
+      s4bft_species_shard{1..4}.sh); by 01:58 they had collected 181 trial results finished on Jean Zay while the drivers
+      were down, no new submission yet; lxplus start-up sync fails on uncommitted changes in the lxplus checkout (analysis/extrap_explain/mimic_measure.py,
+      plan/plan.yaml: ''would be overwritten by merge''), so lxplus takes no trials (a site block for the main session). 25
+      RUN events acked: 23 JZ trials refused by data.require_audit (fixed 76447d6b6 + JZ audit), E28332/E28333 stage A shards
+      whose results are on CC (the ''Traceback'' match comes from a stale log pointer). Step 2: the 4-energy e+e- -> H H nu
+      nu~ re-read FA-ccin2p3-6ac46451 had failed at argument parsing (JSON quotes stripped); resubmitted as FA-ccin2p3-ebce130d,
+      read and drawn (data 07e4fba3e): predicted total sigma_pred/sigma_true of all quantum numbers 0.89 / 0.75 / 0.39 / 0.18
+      at 365 / 500 / 1000 / 3000 GeV, without B,L,spin 3.1 / 8.0 / 16.9 / 16.6, PDG id linear 0.68 / 0.53 / 0.25 / 0.046.
+      Step 8: stageb_contain (7e208b8df): at F=1/8 a list must reach 1008 to hold F=1''s top two in both halves (K=10: 72/223),
+      so stage B grows every candidate (recipe 38487c025, 1033 entries, 69.86M events; identity 2066/2066 a415b4832); design
+      FIX (B2 read cap) answered at 376cd51ab, in re-review.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
