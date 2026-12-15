@@ -1,0 +1,21 @@
+# lxplus dc4 train pools replaced by CC's (Dec 14 generation, the pools both parents fine-tune on) with site copy --overwrite, 2026-12-15, fg_preproc step 7; our own cache, rebuildable from its kept recipe
+-rw-r--r--. 1 joiturri zp   800128 2026-11-22_10:06:35 /eos/user/j/joiturri/tmp/amp_data_cache/dc_gg_gttx_13000-13000GeV_train_lhe_amplitudes.alphas.npy
+-rw-r--r--. 1 joiturri zp 20800128 2026-11-22_10:06:35 /eos/user/j/joiturri/tmp/amp_data_cache/dc_gg_gttx_13000-13000GeV_train_lhe_amplitudes.npy
+-rw-r--r--. 1 joiturri zp      610 2026-12-15_00:01:05 /eos/user/j/joiturri/tmp/amp_data_cache/dc_gg_gttx_13000-13000GeV_train_lhe_amplitudes.npy.audit.json
+-rw-r--r--. 1 joiturri zp      758 2026-11-22_14:09:59 /eos/user/j/joiturri/tmp/amp_data_cache/dc_gg_gttx_13000-13000GeV_train_lhe_amplitudes.npy.identity.json
+-rw-r--r--. 1 joiturri zp     2551 2026-11-22_10:06:36 /eos/user/j/joiturri/tmp/amp_data_cache/dc_gg_gttx_13000-13000GeV_train_lhe_amplitudes.npy.recipe.json
+-rw-r--r--. 1 joiturri zp   800128 2026-11-22_10:18:39 /eos/user/j/joiturri/tmp/amp_data_cache/dc_sxsx_sxsxh_13000-13000GeV_train_lhe_amplitudes.alphas.npy
+-rw-r--r--. 1 joiturri zp 20800128 2026-11-22_10:18:39 /eos/user/j/joiturri/tmp/amp_data_cache/dc_sxsx_sxsxh_13000-13000GeV_train_lhe_amplitudes.npy
+-rw-r--r--. 1 joiturri zp      616 2026-12-15_00:01:06 /eos/user/j/joiturri/tmp/amp_data_cache/dc_sxsx_sxsxh_13000-13000GeV_train_lhe_amplitudes.npy.audit.json
+-rw-r--r--. 1 joiturri zp      758 2026-11-22_14:12:07 /eos/user/j/joiturri/tmp/amp_data_cache/dc_sxsx_sxsxh_13000-13000GeV_train_lhe_amplitudes.npy.identity.json
+-rw-r--r--. 1 joiturri zp     2569 2026-11-22_10:18:39 /eos/user/j/joiturri/tmp/amp_data_cache/dc_sxsx_sxsxh_13000-13000GeV_train_lhe_amplitudes.npy.recipe.json
+fde61b7ca53d3c903b3126cc7637fce5  /eos/user/j/joiturri/tmp/amp_data_cache/dc_gg_gttx_13000-13000GeV_train_lhe_amplitudes.alphas.npy
+06261d2616e10031c13fee01d3b58c3f  /eos/user/j/joiturri/tmp/amp_data_cache/dc_gg_gttx_13000-13000GeV_train_lhe_amplitudes.npy
+832c798e6b1b755b10c89b139d29c1e9  /eos/user/j/joiturri/tmp/amp_data_cache/dc_gg_gttx_13000-13000GeV_train_lhe_amplitudes.npy.audit.json
+7278910e20c7fdbb09ca0ea49c8c2345  /eos/user/j/joiturri/tmp/amp_data_cache/dc_gg_gttx_13000-13000GeV_train_lhe_amplitudes.npy.identity.json
+b29115a6bb3737705797c0c74aa7862f  /eos/user/j/joiturri/tmp/amp_data_cache/dc_gg_gttx_13000-13000GeV_train_lhe_amplitudes.npy.recipe.json
+aef5c74bdabad9181d55c3578178f7b4  /eos/user/j/joiturri/tmp/amp_data_cache/dc_sxsx_sxsxh_13000-13000GeV_train_lhe_amplitudes.alphas.npy
+941ffa01a4bae90c7bbdc0132649f498  /eos/user/j/joiturri/tmp/amp_data_cache/dc_sxsx_sxsxh_13000-13000GeV_train_lhe_amplitudes.npy
+3e00904a21e6fb8e16939964118c9265  /eos/user/j/joiturri/tmp/amp_data_cache/dc_sxsx_sxsxh_13000-13000GeV_train_lhe_amplitudes.npy.audit.json
+c67137f72e36acebe5ab079915a2a2e4  /eos/user/j/joiturri/tmp/amp_data_cache/dc_sxsx_sxsxh_13000-13000GeV_train_lhe_amplitudes.npy.identity.json
+ac93f2c2e8501aae9a1bc01e614b45c4  /eos/user/j/joiturri/tmp/amp_data_cache/dc_sxsx_sxsxh_13000-13000GeV_train_lhe_amplitudes.npy.recipe.json
