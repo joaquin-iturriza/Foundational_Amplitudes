@@ -96938,6 +96938,27 @@ entries:
       peak per job, design of step 6); sites <- a measured fact: the parent dsave_parent_treesin_r4 is on CC and Jean Zay
       (step 6 ran on CC, step 7''s trial 1877 on Jean Zay).'
     cells: 'target: ee_ttbar_nlo; arm: NatS+mown, FatS+mown, F+mown; seed: 42, 43, 44'
+    fix_at: '2026-12-15T01:39:11+00:00'
+    fix: 'Checks 1, 2 (knob reached: dry run @7e4895886 gives 9 runs whose HPs equal step 6''s NatS/FatS/F rows plus fine_tune.mass_stats=own
+      only), 6-19 hold. Failed: (0 and 3) The premise is one cell of a five-part scan: in data/step6_read.json @c7620d851
+      SP+mass/SP 2.16 is beyond s 2.01 by 7%, while SP+all/SP, which carries the same parent mass statistics, is 1.50 (seeds
+      1.02-2.33e-4 against SP 0.73-1.47e-4) and no other part lowers the error, and at the step-7 picks the whole rest of
+      the path is N@S/SP 0.92. The effect the combined cell allows in N@S is at most about 1.5, below N@S''s spread 2.05,
+      and F@S (s 5.04) resolves nothing under 5. So ''within'' is close to certain, and outcome (b)''s reading (''the mass
+      part does not carry into the fine-tune arms'') would be a null claimed from a test that cannot see it. Fix: state the
+      expected effect from SP+all (about 1.5) as well as from SP+mass (2.16), and say per arm what 3 seeds can resolve. Word
+      (b) as ''not resolved at 3 seeds'', not as absence. If the design needs more seeds to answer, ask Joaquin whether to
+      run more seeds on N@S and N@S+mown, with the cost and the s each seed count gives (never add seeds unasked). Otherwise
+      say why the batch is worth running unresolved. (4) The branches do not cover every case: N@S+mown/N@S above s (the refit
+      hurts), and F@S or F beyond while N@S is within in the other direction. Name what each changes for the entry. (5) The
+      prior misses earlier work on this same knob: the pretrain_data_saving entry''s 2026-11-12 suspects design, part (a),
+      ''the dimensionless-mass column refit ... fine_tune.mass_stats=own'' on t t~ one loop. Its configs sweep/sweep_config_dsave_diag_massown_ft_ee_ttbar_nlo_d{5..8}_t8500.yaml
+      @7d56534c were made but never run or read (that entry''s later design review: ''made and never read''). The prior also
+      misses that entry''s 2026-11-11 measurement of the compression (parent [-1.27, 0.70] against t t~ own [-0.90, 0.36],
+      2x). Cite both, and say what differs now: parent_shared under D746, the step-3 picks, seeds 42-44. I searched results.tex
+      for mass_stats, mass column, massown and dimless mass; plan.yaml for mass_stats and massown; site decisions for mass,
+      D400, D746 and standardi. (18, minor) The controls ran on CC and the dry run targets Jean Zay. Name the site/GPU difference
+      among the keys that differ from the control runs.'
   handoff:
     state: 'All runs of steps 9, 10 and 11 have ended (events E27804, E27890, E27801 in `site events --all`); none is read
       yet (not checked beyond the event lists). Step 9 (t t~ one loop, SP+tok/mom/mass/osh/all x seeds 42-44): 15 runs clean
