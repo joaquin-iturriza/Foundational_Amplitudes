@@ -64578,9 +64578,9 @@ entries:
   - D627
   - D937
   next:
-    2: 'The three b bbar redraws (rung_focus_relm, rung_focus_paper_relm, finale_synth_paper_relm) were sent beside their
-      2026-11-30 versions on 2026-12-14 at 03:00Z and 03:20Z, and their next versions at 05:33Z (.claude/.sent_figs lines
-      1257-1264); left: plan done transfer_relmeasure --writeup aae8c2e71'
+    2: 'Write-up d64d8cc39 (par:ladder_relmeasure: Jean Zay one-loop b bbar re-read; deleted fixed runs left out per D655/D937)
+      waits on the notes-editor pass of the results.tex backlog (agent a07029a5e8f21c735); left: plan done transfer_relmeasure
+      --writeup d64d8cc39 (or the reviewer''s fix commit)'
   done_when: python3 -c "import json,sys; d=json.load(open('analysis/transfer/relmeasure_cells.json')); sys.exit(0 if not
     any(w=='no evaluation' for _,w in d['skipped']) and 'udbar_enu wpole vs step1' in d['probes'] else 1)" && grep -q 'retrained
     from their own' docs/results.tex
@@ -65385,8 +65385,7 @@ entries:
     units: null
     start: '2026-12-14T02:05:29+00:00'
     at: '2026-12-14T02:05:29+00:00'
-  step_waits:
-    '2': a07029a5e8f21c735
+  step_waits: {}
   handoff:
     state: '2026-12-14 06:40. Step 4 (the 49 Jean Zay one-loop b bbar trials) and step 3 (fixed-run cells) done. relm_delta
       now reads fixed runs (45ad8e527, tests/test_relm_fixed_run.py): 8 cells added; 58 fixed runs have no checkpoint on any
@@ -65677,8 +65676,8 @@ entries:
     2:
       feeds: 'Joaquin 2026-11-28: all plots in a relative measure'
       if:
-      - 'write-up aae8c2e71 passes the close checks: plan done'
-      - 'a close check refuses: fix what it names, then plan done'
+      - 'notes-editor PASS: plan done'
+      - 'notes-editor FIX: apply, re-check with the same reviewer, then plan done'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
