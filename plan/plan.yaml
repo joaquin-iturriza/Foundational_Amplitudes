@@ -78194,9 +78194,9 @@ entries:
       (Joaquin 2026-12-14: ''What exactly are you trying to say or ask me?'')'
   owner:
     agent: a78f70cd772e3b0f8
-    state: working
+    state: stopped
     since: '2026-12-15T01:12:03+00:00'
-    state_at: '2026-12-15T01:12:03+00:00'
+    state_at: '2026-12-15T01:18:15.743000+00:00'
     context: 110251
     context_at: '2026-12-15T01:20:14+00:00'
   designs:
@@ -97544,11 +97544,11 @@ entries:
         data saving and distributions'
   owner:
     agent: a50d039313dc8c881
-    state: stopped
+    state: working
     since: '2026-12-15T00:38:44+00:00'
-    state_at: '2026-12-15T01:11:33.705000+00:00'
-    context: 256140
-    context_at: '2026-12-15T01:08:25+00:00'
+    state_at: '2026-12-15T01:19:48.268000+00:00'
+    context: 275983
+    context_at: '2026-12-15T01:20:43+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
