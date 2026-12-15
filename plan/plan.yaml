@@ -110577,6 +110577,17 @@ entries:
       0.138/0.0760 G 1.82; 1.23e-4/1.26e-4 G 0.98; floor u d~ -> d~ H u G_0 1.79 (level), beside u u~ -> d d~ Z G 3.40: against
       B*G_0 = 4.27 and G_0/B = 0.75 all three level. Daniel''s pools: floor u d~ -> W+ nu_e nu_e~ G_0 1.16 (level), its two
       cases wait on step 7. Figures figs/fgft_target_m, figs/fgft_catalogue_our_pools_m (3-seed).'
+  - at: '2026-12-15T10:05:24+00:00'
+    text: '2026-12-15 loopflag_levels redrawn after its cold read (loopflag.py @70e03032c): 2x2 panels (rows F_g/F_R target,
+      columns held-out g g -> Z H on our pool / on the pp 13 TeV pool), 4 arms each (trained loop-induced grey, held-out vermillion;
+      as read filled, L_QCD=0 open), y = med(T_pred - T_true), legend in each axes. The F_R flag shift on our pool: med(q_flagoff
+      - q_asis) per event = 6.03, the plotted gap med(q_off - t) - med(q_asis - t) = 5.49 (13 TeV: 6.43 / 6.61; F_g 5.21 /
+      4.81 and 1.87 / 1.97): both right, different statistics; the text cites the per-event median. Step 9 applied as a fix
+      (758f72675): results.tex hd_gg_zh_loop m_g 12.1 -> 6.36, m_R 4.19 -> 0.35, low_g 12.06 -> 6.36, src loopflag.py claims
+      @5d28b5440; the 13 TeV pool has 2000 test events (recipe n_test 2000), so loopflag''s read is its whole test split,
+      the same events as pair_read''s (n 2000); on our pool loopflag''s 2000 of 5000 events give 6.77 / 1.915 against the
+      claims 6.85 / 1.91. Not yet updated: fig:fg_pair and fig:fg_fails still draw the pre-fix 13 TeV point (pair_fgpre_v4b.json
+      HD5 med 12.06), and fails.py''s offsets.loop1 median 3.34 includes it.'
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
