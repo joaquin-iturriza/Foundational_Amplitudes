@@ -18568,6 +18568,20 @@ entries:
       hp_defaults (lr_sens_batch, scale_wd_steps) are byte-identical to the versions deferred 2026-12-04 (sha1 now = .claude/.skipped_figs
       lines 19-25); their captions in main-session scratchpad 71602535 cap_owed_<name>.txt all pass tools/check_caption.py
       (OK); handed back to the main session for cold read and sending; preproc_settle''s zng figures left out (held by D902).'
+  - at: '2026-12-15T14:08:44+00:00'
+    text: '2026-12-15 step 41: (c) cause read: Jean Zay WORK is at its file limit (lfs quota -p 20305284: 497952 files of
+      500000; idr_quota_project''s daily figure 420671), so drive.mark_done''s write of DRIVE_DONE fails with Errno 122 (replayed
+      live on s4bft_no_BL_dc_ccx_zhh_d2_t800), and mark_done read ''MARKED'' as a substring of the echoed command, so 471
+      searches were done_marked locally with 0 DRIVE_DONE on Jean Zay (ls sweeps/s4bft_*/DRIVE_DONE: 0 of 714). Fixed: 37e737dc9
+      (only the printed line counts), b94c5ddd7 (a mark is dropped on load when the search has trials to rerun; sweep/drive_mark.py
+      batch-writes marks per site), tests test_drive_mark_done.py (4) and test_drive_mark_batch.py (2) pass. (b) cac825a8c:
+      run_trial._pack_plots packs every plots_<i>/ of a finished trial (sigma_stage''s included) into plots.tar, verified
+      member by member, originals removed; out_0.log and sigma_stage data files stay (read by experiment.py:3650 orders source,
+      tools/eval_delta.py:211, sigma_stage base configs); site fetch TIER0 gets plots.tar (~/.local/bin/site:39, backup site.bak-20261215-plotstar);
+      tests/test_run_trial_pack_plots.py 2 pass; an s4bft trial has 26 files, 13 of them plots. CC synced to b94c5ddd7. (a)
+      extrap_explain''s owner aa0b1283cce111a90: 455 of the 471 searches hold 927 retry trials, so only 16 are closed (scratchpad
+      fams16.txt); they hold 4256 files on Jean Zay of 120341 under runs/s4bft_*. Keep list committed e6154266f (plan/debris_lists/jz_s4bft_keep_20261215.txt).
+      Not submitted: the Jean Zay checkout is at c8b4dcfd7 (sync cannot land: no free files), so the keep file is not there.'
   handoff:
     state: 'Step 42 is on branch ar42 (worktrees/wt-ar42, commits 70d3329c3..b03ffa231), not merged. The harm tests and recorded
       misfires are in tests/test_check_harms.py (commit 70d3329c3 onward). Applied: entry 12 piped --check/--help pass (fb8aa2821);
