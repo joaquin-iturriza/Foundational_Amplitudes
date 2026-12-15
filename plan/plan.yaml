@@ -108362,14 +108362,14 @@ entries:
   step_waits:
     '2': 2026-12-15 unless the main session briefs a fresh owner first (hand-off written 2026-12-14, previous owner closed
       near the context limit)
-    '4': FA-jeanzay-39340829
+    '4': FA-jeanzay-81ee1c76 FA-jeanzay-3599816f FA-jeanzay-f32c484e FA-jeanzay-471c97ae
     '6': detach fgft_full_main14
     '7': FA-ccin2p3-7a78d915
     '5': FA-jeanzay-2e94b357
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
     '2': '2026-12-14T10:59:30+00:00'
-    '4': '2026-12-14T23:11:23+00:00'
+    '4': '2026-12-15T01:20:24+00:00'
     '3': '2026-12-14T18:33:35+00:00'
     '6': '2026-12-14T21:16:45+00:00'
     '7': '2026-12-15T01:10:22+00:00'
