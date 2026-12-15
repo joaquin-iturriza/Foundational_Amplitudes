@@ -407,6 +407,15 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=(),
         if ax is axs[0][1] and ax._ps_label.get_position()[1] > 0.5:
             ax._ps_label.remove()
             ps.process_label(ax, R.TARGETS[target], loc="lower right")
+    # a lower-right process label: every point above its band (t t~ s2_edge 2026-12-15: the hollow first run of seed 42
+    # sat on the label's baseline beside it, read as part of the label)
+    for ax in axs.flat:
+        if ax._ps_label.get_position()[1] < 0.5:
+            ys = [y for ln in ax.lines if ln.get_transform() == ax.transData for y in ln.get_ydata()]
+            lo, hi = np.log(ax.get_ylim())
+            bot = (np.log(min(ys)) - 0.16 * hi) / 0.84
+            if bot < lo:
+                ax.set_ylim(np.exp(bot), np.exp(hi))
     ps.save(fig, os.path.join(HERE, "figs", name))
 
 
