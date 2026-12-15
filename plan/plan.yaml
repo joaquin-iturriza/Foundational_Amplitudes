@@ -18785,6 +18785,21 @@ entries:
       113.9M), commit block 17.1M (was 51.6M); costliest now owners'' leave check 83.7M, resume-owner 81.5M, submit placement
       58.9M (183). Per day not written: refusal tokens per day rose (lower-upper 30.9-83.7M vs 17.8-48.4M) with total tokens
       per day (860M vs 354M), so the shares carry the comparison.'
+  - at: '2026-12-15T23:16:30+00:00'
+    text: '2026-12-16 step 41(a)/42: the 7 dev-QOS archive jobs (FA-jeanzay-cfdd9c92, -0a8bdfb1, -3ba2b266, -a2dc3a3e, -1c6a2c6d:
+      28 families + zz_smoke; -790757f1, -e0b2c88a: 16 closed s4bft --keep) all ended with every family ''originals removed''
+      (logs SCRATCH zz_archive_20261215/arch_<jobid>.out); 46 tars, 5.4G in SCRATCH runs_archive_staging_20261215. WORK files
+      (lfs quota -p 20305284 /lustre/fswork) 497952 -> 487899 of 500000. No second wave qualifies: of the 1783 runs/ dirs
+      (scratchpad jz_runs_ls.txt, jz_kept_why.json) 1734 are held: 797 lr_* by loop_r (running), 64 tp3_eqd* by eqd, 14 ftedge_*,
+      10 tp3_r*fte32k_*, 2 kit_*, 698 s4bft of open searches (extrap_explain: 455 searches, ~116k files), 83 changed < 2 d,
+      47 fine-tune parents, 19 named in open entries. Outside the checkout (FA-jeanzay-95b8359e): mg5amcnlo 100541, conda
+      79621, lloca-experiments 8157, critical_networks 6721, datasets 5462, madgrav 4006, .cache 3768, Fin_ML 2301; checkout
+      292200. JZ synced to e531a5c2f (was c8b4dcfd7); lxplus''s stale staged plan/plan.yaml (a reverse of 48599e9e2''s lines)
+      discarded, lxplus and CC synced to a855ad735. Step 44: scripts/job_store_move.sh (e531a5c2f, local test move/same/clash)
+      submitted as FA-jeanzay-a357cc9a on partition archive. Step 43: both PP4 re-reads wrote their npz (ours FA-ccin2p3-fc1010ec
+      1301, Daniel''s FA-ccin2p3-10e109b7 739 b-free, then TIMEOUT at 2.5 h with its log stopped after V3_WALL); --pp4-read
+      resubmitted as FA-ccin2p3-30bbf325 under a new command key, because site run --job with an already-read command returns
+      that old output again (the E33056/66/74/79 duplicates).'
   handoff:
     state: 'Task 1, the dan_on_v4 PP4 read: FA-ccin2p3-098f576b exited 1 with AssertionError (0, probes differ) at analysis/catalog_case/dan_on_v4.py:168,
       because Daniel''s reads SCRATCH/zz_v4_short_dan_c_best are gone on CC (`site run ccin2p3 FA -- ls`). Rerunning it needs
