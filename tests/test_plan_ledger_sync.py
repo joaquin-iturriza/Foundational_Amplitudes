@@ -67,23 +67,22 @@ def test_release_from_ledger():
 
 
 def test_forbid_stays_held():
-    # plan answer --kind forbid: entry held under D5 (forbid in force), item stays active: not released on read;
-    # a forbid no longer in force (D6, superseded) releases it
+    # a forbid never holds an entry: both run (changed from "a forbid in force keeps it held")
     ledger({"a": "active", "b": "active"}, [("D5", "forbid", "a", 1, 1), ("D6", "forbid", "b", 0, 2)])
     d = {"entries": [{"id": "a", "status": "held", "hold_decision": "D5"},
                      {"id": "b", "status": "held", "hold_decision": "D6"}]}
     plan.ledger_sync(d)
-    assert [e["status"] for e in d["entries"]] == ["held", "running"], d
+    assert [e["status"] for e in d["entries"]] == ["running", "running"], d
 
 
 def test_narrow_forbid_does_not_hold():
-    # D1 hold superseded, D2 forbid with a bracketed qualifier (narrow rule: note set): entry runs; a bare forbid keeps it held
+    # D1 hold superseded, D2 forbid with a bracketed qualifier (narrow rule: note set): both run; a bare forbid does not hold either
     ledger({"a": "active", "b": "active"}, [("D1", "hold", "a", 0, 1), ("D2", "forbid", "x,a", 1, 2, "batch size not searched"),
                                             ("D3", "forbid", "b", 1, 3)])
     d = {"entries": [{"id": "a", "status": "held", "hold_decision": "D1"},
                      {"id": "b", "status": "held", "hold_decision": "D3"}]}
     plan.ledger_sync(d)
-    assert [e["status"] for e in d["entries"]] == ["running", "held"], d
+    assert [e["status"] for e in d["entries"]] == ["running", "running"], d
 
 
 def test_held_item_without_decision_unchanged():

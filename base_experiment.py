@@ -90,8 +90,11 @@ def ckpt_path(path):
     the run (site copy) does not carry. None when none exists."""
     cands = [path] if path.endswith('.gz') else [path, path + ".gz"]
     d = os.path.dirname(os.path.abspath(path))
-    if os.path.basename(d) == "models" and not path.endswith('.gz'):
-        run_path = os.path.join(os.path.dirname(os.path.dirname(d)), "models", os.path.basename(path))
+    stage = os.path.dirname(d)
+    # only when the stage dir exists and lost its models entry (the link site copy drops): an unpromoted HETEROSC
+    # sigma stage must raise, never read the run's own model (D276)
+    if os.path.basename(d) == "models" and not path.endswith('.gz') and os.path.isdir(stage) and not os.path.exists(d):
+        run_path = os.path.join(os.path.dirname(stage), "models", os.path.basename(path))
         cands += [run_path, run_path + ".gz"]
     return next((p for p in cands if os.path.exists(p)), None)
 

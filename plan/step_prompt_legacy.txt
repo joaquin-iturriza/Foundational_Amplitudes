@@ -69,7 +69,7 @@ The step
          found on the way)
    Independent pieces of work are separate next steps, never chained with "then"; chain only when one needs the
    other's result.
-     python3 tools/plan.py answer {id} --quote "<the user's words>" [--set ...]      (only for the user's answer)
+     python3 tools/plan.py answer {id} --kind K --quote "<the user's words>" [--set ...]      (only for the user's answer)
 4. If done_when now passes and the result is written up in docs/results.tex (numbers with their provenance comment,
    `% src: <command> @<commit>` and `% claim: key=value`), and, for a write-up that answers a decision, list in it and
    in your final message each of the user's words above that names a comparison or a reference, with the result that

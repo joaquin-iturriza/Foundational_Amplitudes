@@ -1064,6 +1064,28 @@ def forbidden_figs(files, root=None):
             for f in files for r in rows if len(r) > 1 and fnmatch.fnmatch(os.path.basename(f), r[0])]
 
 
+def crowded_findings(ti, cwd):
+    """Notes: a panel of <base>.data.json with more than 4 labelled arms (a label not starting with "_"), or an
+    overlap recorded by plot_style.save in <base>.layout.json (display space needs the drawn figure)."""
+    out = []
+    for p in sent_files(ti, (".png",)):
+        p = p if os.path.isabs(p) else os.path.join(cwd, p)
+        try:
+            for i, ax in enumerate(json.load(open(data_file(p)))):
+                n = len({a.get("label") for a in ax if isinstance(a, dict) and a.get("label") is not None
+                         and not str(a["label"]).startswith("_")})
+                if n > 4:
+                    out.append("%s: crowded, axes %d draws %d arms (more than 4); split or thin it" % (os.path.basename(p), i, n))
+        except (OSError, ValueError):
+            pass
+        try:
+            out += ["%s: %s" % (os.path.basename(p), c) for c in json.load(open(p[:-4] + ".layout.json")).get("crowded", [])
+                    if "marker size" in c]
+        except (OSError, ValueError):
+            pass
+    return out
+
+
 def evaluate(ev, terms, cwd):
     """2 and the refusals on stderr when a check read a violation for certain; else 0, the figure recorded, and the
     legend entries and notes (never blocking) given back as context."""
@@ -1080,6 +1102,7 @@ def evaluate(ev, terms, cwd):
     resent = [] if _asked_again_ok(ti) else [l for l in resend_findings(ti, cwd)
                                              if not asked_in_last_message(ev, l.split()[0])]
     NOTES.extend(table_note(ti))
+    NOTES.extend(crowded_findings(ti, cwd))
     NOTES.extend(axes_findings(ti, cwd))
     lg, shown = legend_findings(ti, cwd)
     lg += objective_findings(ti, cwd, NOTES)

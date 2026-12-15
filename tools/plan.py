@@ -251,24 +251,22 @@ def ledger_sync(d):
         if c is None:
             return
         items = dict(c.execute("SELECT id, status FROM items WHERE project=?", (PROJECT,)).fetchall())
-        holds = c.execute("SELECT id, covers, note FROM decisions WHERE project=? AND kind IN ('hold','forbid') AND "
+        holds = c.execute("SELECT id, covers, note FROM decisions WHERE project=? AND kind='hold' AND "
                           "in_force=1 ORDER BY recorded", (PROJECT,)).fetchall()
         kinds = dict(c.execute("SELECT id, kind FROM decisions WHERE project=?", (PROJECT,)).fetchall())
     except sqlite3.Error:
         return
     held_by = {}
     for did, cov, note in holds:
-        if kinds.get(did) == "forbid" and (note or "").strip():
-            continue                   # a forbid with a qualifier (its note, shown as "[...]") is a narrow rule, not a hold
         for x in (cov or "").split(","):
             held_by[x.strip()] = did                       # the latest hold in force covering it
     for e in d["entries"]:
         it, s = items.get(e.get("id")), e.get("status")
         if it == "held" and s in ("running", "waiting_user") and e["id"] in held_by:
             e["status"], e["hold_decision"] = "held", held_by[e["id"]]
-        elif it == "active" and s == "held" and kinds.get(e.get("hold_decision")) in ("hold", "forbid") \
-                and e["id"] not in held_by:
-            # a hold or forbid no longer in force (superseded) releases it; one in force keeps it held (held_by)
+        elif it == "active" and s == "held" and e["id"] not in held_by:
+            # no hold or forbid in force covers the bare id (a part-hold "<item>:<part>" does not): it runs, also with no
+            # hold_decision; every held status is set with its hold_decision by a ledger hold (3858), none by plan alone
             e["status"] = "running"
             e.pop("hold_decision", None)
 
@@ -3854,7 +3852,7 @@ def cmd_answer(a):
         elif closes_only:
             if e.get("status") == "waiting_user":
                 e["status"] = "running"
-        elif a.kind in ("hold", "forbid"):
+        elif a.kind == "hold":                  # a forbid is a narrow rule, never a hold of the entry
             e["status"], e["hold_decision"] = "held", did
         elif a.kind == "release" and e.get("status") == "held":
             e["status"] = "running"
@@ -4154,6 +4152,16 @@ def decisions_on_entry(eid):
     return (["decisions in force on %s: check that no option offered reverts one of these" % eid] + rows) if rows else []
 
 
+def his_words_on(ask, since=None, days=30, msgs=None):
+    """His typed messages since `since` (default the last `days` days) sharing >= 3 content words with `ask`
+    (2026-12-14: the budget-gate question was put to him again after his 2026-11-25 'Didn't you already say this was
+    fixed??'); a NOTE, never a refusal. [(time, first 200 chars)]"""
+    qw = ask_terms(ask)
+    since = since or now() - dt.timedelta(days=days)
+    return [(ts, " ".join(t.split())[:200]) for ts, role, t in (messages(since) if msgs is None else msgs)
+            if ts >= since and role == "user" and len(qw & ask_terms(t)) >= 3]
+
+
 def cmd_ask(a):
     """An open question on the entry. Only what needs the answer waits (CLAUDE.md 0g): the entry stays running, routed
     by plan next, and its step prompt names the question and what it blocks. --holds-all (the whole entry waits)
@@ -4161,6 +4169,10 @@ def cmd_ask(a):
     froze the entry's independent work for 8 h.)"""
     _ask_ok(a.ask)
     _searched_ok(a.searched)
+    hw = his_words_on(a.ask)
+    if hw:
+        print("NOTE, his recent words on this: read them before asking:\n" + "\n".join(
+            "  %s: %s" % (ts.isoformat()[:16], t) for ts, t in hw), file=sys.stderr)
     if ask_under_limit_note(a.ask, a.id):
         print(ask_under_limit_note(a.ask, a.id), file=sys.stderr)
     why = ask_prior_problem(a.ask, a.prior)
@@ -4280,13 +4292,20 @@ def cmd_link(a):
 
 
 def cmd_questions(a):
-    n = 0
-    for e in load()[0]["entries"]:
-        if open_question(e):
-            n += 1
-            print("%d. %s (asked %s, blocks %s): %s" % (n, e["id"], e["waiting_since"][:16], e.get("blocks") or (
-                "steps %s" % e["blocks_steps"] if e.get("blocks_steps") else "not recorded"), e["ask"]))
-    if not n:
+    """Every open ask (no answered_at, not withdrawn), the definition of one_answer_guard and decide_closes_ask."""
+    rows = [(e, x) for e in load()[0]["entries"] for x in e.get("asks") or []
+            if not x.get("answered_at") and not x.get("withdrawn_at")]
+    if getattr(a, "count", False):
+        print(len(rows))
+        return
+    msgs = messages(min((parse(x["at"]) for _, x in rows), default=None)) if rows else []
+    for n, (e, x) in enumerate(rows, 1):
+        since = parse(x["at"])
+        print("%d. %s (asked %s, blocks %s): %s" % (n, e["id"], x["at"][:16], x.get("blocks") or e.get("blocks") or (
+            "steps %s" % x["blocks_steps"] if x.get("blocks_steps") else "not recorded"), x["ask"]))
+        for ts, t in his_words_on(x["ask"], since=since, msgs=msgs):
+            print("   he may have answered this, %s: %s" % (ts.isoformat()[:16], t))
+    if not rows:
         print("no open questions")
 
 
@@ -4567,9 +4586,23 @@ def cmd_set_next(a):
     print_nexts(a.id)
 
 
+def feeds_mismatch_note(feeds):
+    """NOTE when a D<n> in --feeds has quoted words sharing under half their content words with the feeds text."""
+    out = []
+    for did in sorted(set(re.findall(r"\bD\d{1,4}\b", feeds or ""))):
+        dd = decision(did)
+        qw = content_words(dd["quote"]) if dd else set()
+        if qw and len(qw & content_words(feeds)) * 2 < len(qw):
+            out.append("NOTE, --feeds names %s but shares under half its content words:\n  his words: %s\n  feeds:     %s"
+                       % (did, dd["quote"][:400], feeds))
+    return "\n".join(out)
+
+
 def cmd_add_next(a):
     """One more independent next step, numbered past every number the entry used."""
     w = steps_with_why(a.text, getattr(a, "seq", None))[0][1]
+    if feeds_mismatch_note(w["feeds"]):
+        print(feeds_mismatch_note(w["feeds"]), file=sys.stderr)
     with transaction() as (d, st):
         e = entry(d, a.id)
         items = dict(nexts(e))
@@ -4996,7 +5029,8 @@ def main(argv=None):
         A("--clause", required=True, help="the covers clause"), A("--entry", required=True, help="the entry id"),
         A("--step", type=int, help="the entry's step that does it"), A("--done", help="the commit that did it"),
         A("--none", help="why no plan work is needed"))
-    cmd("questions", cmd_questions, "every OPEN question to the user across entries, numbered, each in full")
+    cmd("questions", cmd_questions, "every OPEN question to the user across entries, numbered, each in full",
+        A("--count", action="store_true", help="print only the number of open asks (asks with no answered_at or withdrawn_at)"))
     cmd("unlinked", cmd_unlinked, "covers clauses of approve/scope decisions in force with no plan link",
         A("--since", help="only decisions said on or after this date"))
     cmd("unanswered", cmd_unanswered, "the user's messages since the open question do not answer it (it stays open)",

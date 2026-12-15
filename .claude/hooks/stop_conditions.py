@@ -480,7 +480,7 @@ def decide_closes_ask(inp, records=None, plan_path=None):
     import shlex
     from datetime import datetime
     records = _tail_records(inp.get("transcript_path") or "") if records is None else records
-    calls, results, done, cur = [], {}, [], None
+    calls, results = [], {}
     for r in records:
         if turn_of([r])[0]:
             calls, results = [], {}
@@ -590,7 +590,7 @@ def unread_claims(inp, records=None):
             if t in done or core in seen or t in seen:
                 continue
             done.add(t)
-            notes.append("unread this turn (read its source or mark it 'not checked'): %s in '%s'"
+            notes.append("unread this turn: read its source before sending: %s in '%s'"
                          % (t, line.strip()[:120]))
     return [], notes[:10]
 

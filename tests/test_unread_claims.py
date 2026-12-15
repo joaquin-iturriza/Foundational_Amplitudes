@@ -14,7 +14,7 @@ def turn(reply, result="val 0.364 at E1234", prompt="status?"):
 
 def test_unread_noted_read_not():
     _, n = sc.unread_claims({}, records=turn("Joaquin, 0.247 soft and 0.364 hard, E1234 done."))
-    assert len(n) == 1 and n[0].split(": ")[1].startswith("0.247 in")
+    assert len(n) == 1 and n[0].split(": ")[2].startswith("0.247 in")
 
 
 def test_users_own_token_not_noted():

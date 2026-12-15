@@ -38,3 +38,15 @@ def test_stage_path_loads_without_the_link(tmp_path):
         assert False, "a missing checkpoint must still raise"
     except FileNotFoundError:
         pass
+
+
+def test_ckpt_path_falls_back_only_when_the_stage_lost_its_models_link(tmp_path):
+    from base_experiment import ckpt_path
+    run, stage = tmp_path / "run", tmp_path / "run" / "sigma_stage"
+    (run / "models").mkdir(parents=True)
+    (run / "models" / "m.pt").write_text("pre-fit")
+    stage.mkdir()
+    want = str(stage / "models" / "m.pt")
+    assert ckpt_path(want) == str(run / "models" / "m.pt")      # link dropped by site copy
+    (stage / "models").mkdir()                                  # unpromoted: the stage has its own models dir
+    assert ckpt_path(want) is None                              # never the pre-fit model (D276)
