@@ -554,7 +554,7 @@
    "marker": "^"
   },
   "ftvb": {
-   "color": "orange",
+   "color": "blue",
    "marker": "s",
    "label": "pretrained, $V/B$"
   },
