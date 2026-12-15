@@ -110293,6 +110293,12 @@ entries:
       applied to the selection curve (mu-MSE) with the NLL rise listed beside it; waits on the repo-reviewer pass (commit
       gate, afe50325b6f64d440). Figure fixes (a)-(c) done in tools/plot.py box (one value: marker only, legend keyed by marker),
       uncommitted until that pass.'
+  - at: '2026-12-15T09:39:43+00:00'
+    text: '2026-12-15: 3-seed floors (FA-jeanzay-2e94b357, ft_read.py @3317e6194, data/ft_read.json): G_0 = gmean m_dan /
+      gmean m_ours = 1.79 on our pools (u d~ -> d~ H u, m 0.00586 vs 0.00327; zero-shot 0.806 vs 0.0155) and 1.16 on Daniel''s
+      pools (u d~ -> W+ nu_e nu_e~, 0.00765 vs 0.00657; zero-shot 0.0092 vs 0.0363): both within the band 2.38, so on processes
+      both trained the catalogue gap does not survive fine-tuning on either pool set. The NLL blow-up flags in those 12 reruns
+      are the sigma rise of step 8 (checkpoint on mu-MSE). Main 3-seed read FA-jeanzay-3e0743e1 still PENDING.'
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
