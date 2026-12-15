@@ -16669,7 +16669,7 @@ entries:
     '38': 2026-12-16 the main session cold-reads and sends the 7 held figures handed back 2026-12-15 (captions in scratchpad
       71602535 cap_owed_*.txt)
     '41': FA-jeanzay-10b13e35 FA-jeanzay-8f0a79e9 FA-jeanzay-95b8359e
-    '42': FA-jeanzay-bef0bb68
+    '42': FA-jeanzay-10b13e35 FA-jeanzay-8f0a79e9 FA-jeanzay-95b8359e
     '43': 2026-12-15 fresh owner after the hand-off of 2026-12-15 (context limit)
   owner:
     agent: addbcdd73fb8aafbb
@@ -18858,7 +18858,7 @@ entries:
     '30': '2026-12-13T18:29:22+00:00'
     '35': '2026-12-15T01:31:40+00:00'
     '41': '2026-12-15T15:41:10+00:00'
-    '42': '2026-12-15T14:09:43+00:00'
+    '42': '2026-12-15T15:56:46+00:00'
     '43': '2026-12-15T15:17:16+00:00'
     '44': '2026-12-15T01:36:46+00:00'
     '45': '2026-12-15T01:37:03+00:00'
