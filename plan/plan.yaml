@@ -108464,15 +108464,17 @@ entries:
   evidence:
     runs:
     - FA-ccin2p3-4d3f50c3
+    - FA-ccin2p3-67fd5897
     - FA-ccin2p3-7c232d78
     - FA-jeanzay-a09bc227
     - FA-jeanzay-d15f7506
-    commit: 2172dee13
+    commit: 6e068bf1e
     paths:
     - analysis/fg_preproc/chunks/
     - analysis/fg_preproc/data/
     - analysis/fg_preproc/data/fg_factors.json
     - analysis/fg_preproc/data/fg_fallback.json
+    - analysis/fg_preproc/data/ft_curves_best.json
     - analysis/fg_preproc/data/pair_fgpre_v4_summary.json
     - analysis/fg_preproc/data/pair_fgpre_v4b.json
     - analysis/fg_preproc/fails.py
@@ -108484,6 +108486,7 @@ entries:
     - analysis/fg_preproc/figs/tg_interference.png
     - analysis/fg_preproc/figs/tg_interference_anti.png
     - analysis/fg_preproc/figs/tg_vs_tr_zzz.png
+    - analysis/fg_preproc/ft_read.py
     - analysis/fg_preproc/interference.py
     - analysis/fg_preproc/pair_read.py
     - analysis/fg_preproc/per_event.py
