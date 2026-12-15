@@ -502,6 +502,16 @@ def fig_traj(target, ps, res=None, order=ORDER, names=NAME, tag=None):
             # between the process label (below) and the legend (above), as each case has them
             ln.set_ydata([bb.y1 + 0.02, 1] if loc.startswith("lower") else [lb.y1 + 0.02, bb.y0 - 0.02]
                          if lb.x0 <= xk <= lb.x1 and lb.y1 < bb.y0 else [0, bb.y0 - 0.02])
+    # k_warm stops short of a process label it would cross (the distance panel's lower-right label, b b~ -> Z Z s2_weights
+    # 2026-12-15); after the legends' trims, which it only shortens further
+    if kw is not None:
+        fig.canvas.draw()
+        for ax, (key, _, _) in zip(axs.flat, TPAN):
+            lb = ax._ps_label.get_window_extent(fig.canvas.get_renderer()).transformed(ax.transAxes.inverted())
+            xk = ax.transAxes.inverted().transform(ax.transData.transform((kw, 1)))[0]
+            if lb.x0 - 0.01 <= xk <= lb.x1 + 0.01:
+                y0, y1 = kwl[key].get_ydata()
+                kwl[key].set_ydata([max(y0, lb.y1 + 0.02), y1] if lb.y0 < 0.5 else [y0, min(y1, lb.y0 - 0.02)])
     ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_{tag or SET}_traj_{target}"))
 
 
