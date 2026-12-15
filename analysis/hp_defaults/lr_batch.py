@@ -312,7 +312,6 @@ def fig_other(oth):
     for st in sorted(drawn):
         cells[1].scatter([], [], marker="^", color=SETTING_C[st], label=SETTING_NAME[st])
     cells[1].plot([], [], color=ps.C.grey, label="median, quartiles")
-    cells[1].plot([], [], ls="", label=r"searches before $\lambda$ fixed")  # pre-D738 searches; D738 fixes Muon weight decay at 0.01; these searches predate it
     L.place_legend(fig, [cells[1], cells[0]])
     return save(fig, "scale_wd_steps")
 
