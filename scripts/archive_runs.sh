@@ -7,7 +7,7 @@
 # Pack finished studies' run directories into one tar per study, to free inodes on a site with a file quota
 # (Jean Zay $WORK: 500k files; the user approved archiving the finished studies, 2026-10-02). A family is
 # runs/<family>_*, matched on the name's leading underscore-separated fields (runs/scaling_p1_* and
-# runs/scaling_p1ext_* are separate families). For each family: tar into <dest>/<family>.tar, check that the
+# runs/scaling_p1ext_* are separate families; runs/<family> itself is one). For each family: tar into <dest>/<family>.tar, check that the
 # archive lists exactly as many entries as the directories hold and that every member compares equal to the disk
 # (tar --compare: content and metadata), and only then remove the directories. A family whose archive exists is
 # skipped. Restore with:  tar -xf <dest>/<family>.tar -C "$PROJECT_DIR/runs" [member ...]
@@ -50,7 +50,7 @@ if [ $AUTO = 1 ]; then
     echo "families to archive ($#): $*"
 fi
 for fam in "$@"; do
-    dirs=$(ls -d "${fam}"_*/ 2>/dev/null | sed 's#/$##' | awk -F_ -v f="$fam" \
+    dirs=$(ls -d "${fam}"/ "${fam}"_*/ 2>/dev/null | sed 's#/$##' | awk -F_ -v f="$fam" \
         '{n = split(f, a, "_"); k = $1; for (i = 2; i <= n; i++) k = k "_" $i; if (k == f) print}')
     if [ $AUTO = 1 ]; then   # a kept directory never goes into another family's archive
         dirs=$(for d in $dirs; do s=0; for k in "${keep[@]}"; do [[ "$d" == "$k"* ]] && s=1; done; [ $s = 0 ] && echo "$d"; done)
