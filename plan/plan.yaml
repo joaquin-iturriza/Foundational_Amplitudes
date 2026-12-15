@@ -17839,6 +17839,19 @@ entries:
       to the catalog_case owner'
     sources: a few per cent <- the measured 2026-12-02 redo (docs/results.tex ~21905); 1.5 GPU-h total, 2:30 wall each <-
       561a1ca4's 12-axis run took ~70 min (1.5 GPU-h est), PP4 is 739 of its 1376 probes; tables <- scripts/job_extrap_copy.sh:22-24
+    passed_at: '2026-12-15T15:49:09+00:00'
+    reviewer: 'PP4 re-read of both dan_on_v4 models, 15:45 design: blocker 1 holds (working-tree job_catalog_v3_short.sh:1077
+      passes ${LAP_PE:+--lap-pe} to zero_shot_parent, which sets model.lap_pe_tables and lap_pe_legacy_parent at :216-218;
+      experiment._lap_pe_basis refuses a legacy eval read without them and refuses any graph outside the tables, so a wrong
+      or missing table fails loudly; trial_1860 trained on CC gpu_v100 ccwgslurm0101 per FA-ccin2p3-29ce8950 log, the tables
+      are the 2026-12-02 redo''s job_extrap_copy.sh:22-24, both present on CC); blocker 2 holds (CC runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262
+      and its sigma_stage hold config.yaml, data_stats.json, particle_tokenizer.json, sigma_stage/models -> ../models, so
+      the sigma-stage guard at :908 skips; read paths match dan_on_v4.py --dan/--v4 defaults; V3_AXES=PP4 replaces the HD4/HD5
+      append at :791-793). Checks 2-3: deterministic re-read, PP4_CHANGE (5559708bd) against the stored per-probe medians,
+      reference effect a few per cent from the 2026-12-02 redo (results.tex ~21905). Searched: PP4, dan_on_v4, lap_pe, Laplacian
+      in results.tex and site decisions; prior work is par:lap_pe_basis and the redo, both named. Before running: commit the
+      script change (repo-reviewer), and restore analysis/catalog_case/data/dan_on_v4.json (git checkout; the working copy
+      was overwritten 2026-12-15 16:07 by a bare local run of dan_on_v4.py with axes {}), because PP4_CHANGE reads it'
   targets:
   - batch: lxplus_probe
     wall_h: 0.17
