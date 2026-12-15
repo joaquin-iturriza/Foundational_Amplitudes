@@ -16661,9 +16661,9 @@ entries:
     '42': FA-jeanzay-bef0bb68
   owner:
     agent: adebe651be9e37678
-    state: working
+    state: stopped
     since: '2026-12-15T03:42:09.407000+00:00'
-    state_at: '2026-12-15T13:50:52.749000+00:00'
+    state_at: '2026-12-15T14:10:30.841000+00:00'
     context: 225987
     context_at: '2026-12-15T14:08:59+00:00'
   designs:
