@@ -93923,9 +93923,9 @@ entries:
         "'
       at: '2026-12-13T17:30:21+00:00'
       by: ab6ed79b16aa4b5f9
-    - text: 'Zero-shot read (control reads FA-ccin2p3-6e0d9b84 QN, -d94755c3 pID): scripts/job_catalog_v3_short.sh arm catcase_read,
-        CATCASE_RUN=<run dir>, CAT=v4, CROSS=(HD5 DAN DANID), HET=1 (sigma stage model), NOB=1 (b-free), ZS_TEST=1 and ZS_EVN=10000
-        by default (test split, 1e4 events per probe); output $SCRATCH/zz_catcase_read_<CATCASE_RUN with / as _>/<axis>/<probe>.npz'
+    - text: 'Zero-shot read: scripts/job_catalog_v3_short.sh arm catcase_read, CATCASE_RUN=<run dir> (its config.yaml''s processes_file
+        names the training recipe), CAT=v4, CROSS=(HD5 DAN DANID), HET=1, NOB=1, ZS_TEST=1 and ZS_EVN=10000 by default (test
+        split, 1e4 events per probe); output $SCRATCH/zz_catcase_read_<CATCASE_RUN with / as _>[_CATCASE_TAG]/<axis>/<probe>.npz'
       src: scripts/job_catalog_v3_short.sh:583-615
       cited: '# catalog_case step 11 (D834): one step-6 pretraining (a sweep trial''s run dir, CATCASE_RUN, its own sigma
         stage) read # zero-shot, mode eval only, on the b-free probes (D646) of catalog_v4''s axes and Daniel''s held-out
@@ -93951,11 +93951,10 @@ entries:
         steps=$K recipe=$(basename "$TRAIN") lr_scale=${WS_LR_SCALE:-1.0} layer_decay=${WS_LD:-1.0} moment_fill=${WS_FILL:-0}
         muon_warmup=${WS_MUWARM:-0} adamw_warmup=${WS_ADWARM:-0} optimizer_state=${WS_OPTSTATE:-0} target_stats=${WS_TSTATS:-parent}"
         fi OUT="$PROJECT_DIR/${OUT_FIXED:-runs/catalog_${CAT}_short/$ARM}"; PRED="$SCRATCH/zz_${CAT}_short_$ARM" [ -n "$SIGMA_FROM"
-        ] && PRED="$SCRATCH/zz_v4_long_best_${LONG_BEST//\//_}" [ "$ARM" = catcase_read ] && PRED="$SCRATCH/zz_catcase_read_${CATCASE_RUN//\//_}"   #
-        one folder per read run'
-      at: '2026-12-13T17:28:50+00:00'
-      by: ab6ed79b16aa4b5f9
-      checked_at: '2026-12-13T17:30:11+00:00'
+        ] && PRED="$SCRATCH/zz_v4_long_best_${LONG_BEST//\//_}" [ "$ARM" = catcase_read ] && PRED="$SCRATCH/zz_catcase_read_${CATCASE_RUN//\//_}${CATCASE_TAG:+_$CATCASE_TAG}"   #
+        one folder per read run (CATCASE_TAG: a variant read beside it)'
+      at: '2026-12-15T01:08:47+00:00'
+      by: a00e1f748c7911b4c
     - text: 'The read''s axes: H1 H2 H2p5 H3 H5 H6 H7E H7c plus the CROSS axes (HD5 DAN DANID)'
       src: scripts/job_catalog_v3_short.sh:643
       cited: AXES=(H1 H2 H2p5 H3 H5 H6 H7E H7c "${CROSS[@]}"); [ "$ARM" = dimensionless_twin ] && AXES+=(H3p H4)
