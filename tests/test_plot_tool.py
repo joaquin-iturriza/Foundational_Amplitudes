@@ -156,6 +156,24 @@ def test_metric_fit_top_lines_and_legend_cell(tmp_path):
     assert span < 1.6, span   # the data fills the box: only the pads and the process label's room above it
 
 
+def test_metric_h_mult_taller_box(tmp_path):
+    """KIT step 31 (2026-12-15): a 7-arm legend moved inside the axes needed a taller box, and the metric kind took
+    only "height", which ps.layout reset to the standard box; "h_mult" now makes the plot box that many times taller."""
+    import tools.plot as tp
+    import plot_style as ps
+    seen, orig = {}, ps.save
+    ps.save = lambda fig, base, *a, **k: (seen.__setitem__(os.path.basename(base), fig), orig(fig, base, *a, **k))[1]
+    recs = [{"arm": "a", "x": float(u), "y": float(u)} for u in (1, 2, 3)]
+    base = {"kind": "metric", "arms": {"a": {"label": "arm"}}, "records": recs, "xlabel": "$x$", "ylabel": "$y$"}
+    try:
+        tp.draw(dict(base), str(tmp_path / "one"))
+        tp.draw(dict(base, h_mult=1.5), str(tmp_path / "tall"))
+    finally:
+        ps.save = orig
+    h = {k: f.axes[0].get_window_extent().height / f.dpi for k, f in seen.items()}
+    assert abs(h["tall"] / h["one"] - 1.5) < 0.02, h
+
+
 def test_box_and_diag_legend_clear(tmp_path):
     """interp_box / interp_scatter (catalog_case 2026-12-07): the box legend sits in a band above the first group,
     clear of every box and whisker segment; the y = x panels share one x = y range holding every point."""

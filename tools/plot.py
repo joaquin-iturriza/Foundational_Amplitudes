@@ -21,8 +21,8 @@ kind "metric": records {arm, x, y, yerr? (a value, or [below, above]), lower?}; 
   room (true: grow the y range until the legend clears the points, for a long legend), fit_top (true: the y top set so
   the data's maximum sits just under the legend, no other headroom; fit_pad its margin in axes fraction, default 0.1), ncol (legend columns), fixed_y (true: the spec ylim kept, no growth for the legend),
   legend_cell (true: the legend alone in a second box beside the plot), legend_pt ("min": the legend at plot_style's
-  smallest font, LEGEND_MIN_PT), height
-  (the figure's height in inches, for a long legend), xspan {lo, hi, label} (a shaded x range in the legend).
+  smallest font, LEGEND_MIN_PT), h_mult
+  (the plot box that many times taller, for a long legend inside it; "height" is reset by ps.layout), xspan {lo, hi, label} (a shaded x range in the legend).
 kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, its histogram (log counts) per arm, as in
   arXiv:2603.22407. Records {arm, edges, counts}; other record fields are ignored.
 kind "diag": y = x scatters, one panel per group, two columns (figure-style: never 3 across); records {panel, x, y, xerr?, yerr? ([below, above])};
@@ -120,6 +120,7 @@ def metric(ps, spec, recs):
         fig, (ax, spare) = ps.figure(ncols=2)   # that would otherwise push the y range far past the data
     else:
         fig, ax = ps.figure(**({"figsize": (ps.figsize(1, 1, "full")[0], spec["height"])} if spec.get("height") else {}))
+        ax._ps_h_mult = spec.get("h_mult", 1.0)   # ps.layout resets the box to its standard height; "height" alone never took
     if spec.get("xspan"):   # a shaded x range named in the legend (e.g. the range the training events cover)
         s = spec["xspan"]
         ax.axvspan(s["lo"], s["hi"], color=ps.C.grey, alpha=0.2, lw=0, zorder=0, label=s.get("label"))._ps_background = True
