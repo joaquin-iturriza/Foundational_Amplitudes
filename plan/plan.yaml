@@ -94261,9 +94261,9 @@ entries:
       HPO objective stay on val_loss_no_reg'
   owner:
     agent: a2704cf753ad671e2
-    state: stopped
+    state: working
     since: '2026-12-15T02:36:29.141000+00:00'
-    state_at: '2026-12-15T04:06:09.717000+00:00'
+    state_at: '2026-12-15T04:31:46.044000+00:00'
     context: 228504
     context_at: '2026-12-15T04:18:45+00:00'
   designs:
@@ -102430,9 +102430,9 @@ entries:
       to be consistent'', with D426 and D700: the batch is fixed, not searched'
   owner:
     agent: aa53ff3f1a01ac538
-    state: stopped
+    state: working
     since: '2026-12-14T11:17:29+00:00'
-    state_at: '2026-12-14T11:38:33.028000+00:00'
+    state_at: '2026-12-15T04:31:49.525000+00:00'
     context: 209350
     context_at: '2026-12-14T11:37:42+00:00'
   designs:
