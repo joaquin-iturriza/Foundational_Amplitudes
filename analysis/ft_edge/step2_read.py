@@ -255,8 +255,8 @@ if SET in ("s6", "s10", "s11"):   # names by what differs between the arms (cold
              "Sown": ("from scratch, other training events", "blue", "+")}
 NAME["SP"] = ("from scratch, parent's standardization", "orange", "P")
 if SET in ("s10", "s11"):   # the seed-42 rerun repeats its step-7 search trial exactly (same HPs, rows and standardization)
-    NAME |= {"Fown": ("fine-tuned, its search trial", "vermillion", "x"),
-             "Sown": ("from scratch, its search trial", "blue", "+")}
+    NAME |= {"Fown": ("fine-tuned, first run of seed 42", "vermillion", "x"),
+             "Sown": ("from scratch, first run of seed 42", "blue", "+")}
 # step 9's own figures: SP and one input part of the fine-tune path each, then all four, then N@S (what is left)
 NAME9 = dict(NAME) | {"SP+tok": ("from scratch, parent's standardization\n+ parent's tokenizer", "blue", "s"),
                       "SP+mom": ("from scratch, parent's standardization\n+ parent's momentum scale", "green", "D"),
