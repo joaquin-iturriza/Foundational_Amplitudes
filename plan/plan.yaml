@@ -17761,6 +17761,28 @@ entries:
       to the catalog_case owner'
     sources: a few per cent <- the measured 2026-12-02 redo (docs/results.tex ~21905); 1.5 GPU-h total, 2:30 wall each <-
       561a1ca4's 12-axis run took ~70 min (1.5 GPU-h est), PP4 is 739 of its 1376 probes
+    fix_at: '2026-12-15T15:14:46+00:00'
+    fix: 'Re-check of the 15:12 design. Fixed since the first review: PP4 only; both models re-read; new reads taken as correct;
+      the tolerance sourced from the 2026-12-02 redo; the prior now names the Laplacian PE basis paragraph; a committed comparison
+      tool (5559708bd). Two blockers remain, both about whether the reads can run at all (the readout from the exact job config).
+      (1) Both parents are legacy diagram networks with no basis file, and the job never names their basis table. In experiment._lap_pe_basis
+      (around experiment.py:1585), an eval-only read of an llm4lhc diagram parent with no lap_pe_basis.npz raises RuntimeError
+      unless model.lap_pe_tables names its training node kind''s table and model.lap_pe_legacy_parent is true. zero_shot_parent
+      builds each probe''s config from the parent''s own config.yaml (no merge with config/model/lloca.yaml defaults), so
+      those keys come only from --lap-pe. scripts/job_catalog_v3_short.sh passes no --lap-pe on any arm; only job_extrap_copy.sh
+      does, which is how the 2026-12-02 redo ran. As designed, every probe would be refused. Fix: add a way to pass --lap-pe
+      through the job script, name for each parent (trial_1860, trial_1262) the node kind it trained on (V100 or H100, from
+      its log) and the matching table (evaluate_daniels_catalog/model/lap_pe.json, DATA_DIR/lap_pe/catalog_v4_v100.npz, or
+      another), and show the composed call locally. (2) Our model''s run dir on CC is incomplete. site run ccin2p3 ls, 2026-12-15,
+      of runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262 shows only models/ (model_run0.pt.gz and model_run0_best.pt.gz,
+      copied) and sigma_stage/ holding only the models symlink. zero_shot_parent needs <parent>/config.yaml and data_stats.json
+      (lines 129-150), plus the tokenizer. lxplus has all of them in both the root and sigma_stage (config.yaml, data_stats.json,
+      particle_tokenizer.json, dated 2026-11-04). Fix: copy those files too, name them in the design, and check that the job''s
+      guard at line 966 then finds the sigma-stage checkpoint, so the sigma stage is not re-run (its SIGMA_FROM trial dir
+      is gone). Everything else holds: matched to the original reads (same pools, PP4 test split default-sampled, first 2000
+      events, seed 42); the outcome is stated for yes and no with a sourced tolerance; cost about 1.5 GPU-h from 561a1ca4''s
+      70 min over 1376 probes (PP4 739 Daniel, 1301 ours); the job moves the old prediction folder aside and never deletes
+      it.'
   targets:
   - batch: lxplus_probe
     wall_h: 0.17
