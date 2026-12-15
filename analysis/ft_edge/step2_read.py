@@ -352,7 +352,9 @@ def blown_row_below_legend(fig, axes):
         inv = ax.transAxes.inverted()
         bb = leg.get_window_extent(rd).transformed(inv)
         xs = [inv.transform(ln.get_transform().transform((ln.get_xdata()[0], ln.get_ydata()[0])))[0] for ln in bls]
-        if bb.y0 > 0.95 or not any(bb.x0 - 0.05 <= x <= bb.x1 + 0.05 for x in xs):
+        # a marker's half width in axes units: only a marker that reaches the legend's box moves the row
+        r = [ln.get_markersize() / 2 * fig.dpi / 72 / ax.get_window_extent(rd).width for ln in bls]
+        if bb.y0 > 0.95 or not any(bb.x0 - ri <= x <= bb.x1 + ri for x, ri in zip(xs, r)):
             continue
         row = bb.y0 - 0.06
         for ln in bls:
