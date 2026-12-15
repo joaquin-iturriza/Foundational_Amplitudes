@@ -106773,9 +106773,9 @@ entries:
       expires ~03:25 CET; it blocks only on analysis/extrap_explain/storyline4b.py EE_SQRTS): review branches loopr_mmap_vb2
       (fb1f01115) and loopr_catread (a9e733147, passed by aab2184ed13a6cafa), merge, sync CC, rerun analysis/loop_r/chunks_check/m10_parity.sh'
     '9': FA-jeanzay-9677ce57
-    '10': 2026-12-15 step 15's merge of loopr_mmap_vb2 and loopr_catread (repo-reviewer lock, expires ~03:25 CET); then cat_read.py
+    '10': 2026-12-15T02:30 (UTC) step 15's merge of loopr_mmap_vb2 and loopr_catread (repo-reviewer lock); then cat_read.py
       shown on trial_1333's eval_delta preds on CC and design rev 2 (draft worktrees/loopr_catread/analysis/loop_r/data_design_step10_rev2/*.txt;
-      readiness now U 65, U0 27, loop 16, FA-ccin2p3-43d95156) recorded and reviewed
+      readiness U 65, U0 27, loop 16 from the born_fill job) recorded and reviewed
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -106794,7 +106794,7 @@ entries:
     '16': '2026-12-07T18:26:54+00:00'
     '17': '2026-12-07T18:26:56+00:00'
     '9': '2026-12-15T01:05:22+00:00'
-    '10': '2026-12-15T01:05:47+00:00'
+    '10': '2026-12-15T01:07:02+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
