@@ -16666,9 +16666,9 @@ entries:
     '43': FA-ccin2p3-10e109b7 FA-ccin2p3-fc1010ec
   owner:
     agent: addbcdd73fb8aafbb
-    state: working
+    state: stopped
     since: '2026-12-15T15:31:33+00:00'
-    state_at: '2026-12-15T19:29:30.979000+00:00'
+    state_at: '2026-12-15T19:32:52.122000+00:00'
     context: 249625
     context_at: '2026-12-15T16:16:57+00:00'
   designs:
