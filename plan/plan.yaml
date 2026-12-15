@@ -98519,9 +98519,9 @@ entries:
         data saving and distributions'
   owner:
     agent: a934e274493a8ea4a
-    state: stopped
+    state: working
     since: '2026-12-15T15:31:42+00:00'
-    state_at: '2026-12-15T15:39:09.651000+00:00'
+    state_at: '2026-12-15T16:03:45.979000+00:00'
     context: 115409
     context_at: '2026-12-15T15:52:22+00:00'
   designs:
@@ -104277,9 +104277,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: ae23a38b642034cb9
-    state: working
+    state: stopped
     since: '2026-12-15T00:43:19+00:00'
-    state_at: '2026-12-15T15:52:07.859000+00:00'
+    state_at: '2026-12-15T15:59:40.479000+00:00'
     context: 212561
     context_at: '2026-12-15T13:51:11+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
