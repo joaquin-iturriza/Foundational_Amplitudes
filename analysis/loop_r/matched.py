@@ -476,11 +476,14 @@ def plot(step):
                     recs.append({"arm": a, "edges": edges.tolist(),
                                  "truth": np.histogram(xt, edges, weights=wt)[0].tolist(),
                                  "pred": np.histogram(xp, edges, weights=wp)[0].tolist()})
-                spec = {"kind": "truepred", "records": recs, "arms": arms, "process": LAB[proc], "xlabel": xl,
-                        "log_ratio": True}
-                if yl:
-                    spec.update(ylabel=yl, ratio_label=rl)
-                _draw(spec, f"m{step}_truepred_{proc}_{vn}_d{k}")
+                # steps with arm groups: one figure per group (histograms carry no marker, so two blue arms read as one)
+                groups = [(f"_{t.split()[-1]}", g) for t, g in st["panels"]] if st.get("panels") else [("", st["arms"])]
+                for sfx, g in groups:
+                    spec = {"kind": "truepred", "records": [r for r in recs if r["arm"] in g], "arms": arms,
+                            "process": LAB[proc], "xlabel": xl, "log_ratio": True}
+                    if yl:
+                        spec.update(ylabel=yl, ratio_label=rl)
+                    _draw(spec, f"m{step}_truepred_{proc}_{vn}_d{k}{sfx}")
         if step in ("5", "13"):   # the threshold input against V/B: in the 2 m_t window against D_train, and 10-GeV bins around it
             recs = []
             for a in st["arms"]:
