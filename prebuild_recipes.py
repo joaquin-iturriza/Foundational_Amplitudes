@@ -268,6 +268,8 @@ def main():
             name = p["name"]
             smin, smax = float(p["sqrts"][0]), float(p["sqrts"][1])
             n_ev = int(p[COUNT_KEY[role]])
+            if n_ev <= 0:   # a role the entry does not ask for (mimic_stageb: n_val = n_test = 0); no pool, no chunks
+                continue
             recipe = mg.variable_energy_recipe(name, smin, smax, n_ev,
                                                role=role, seed=args.seed)
             out, rid = mg.recipe_output_path(recipe, dest), mg.recipe_id(recipe)
