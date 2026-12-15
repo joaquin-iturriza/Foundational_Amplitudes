@@ -18561,6 +18561,15 @@ entries:
       Now a recorded working owner stays working until a SubagentHandback after state_at, its stop notification (state stopped),
       or 6 h (SENT_WORKING_H). Live: loop_transfer_uudd -> working. tests/test_owner_sent_working.py 4 pass (the replay, a
       handback after the send, lapse and notification, waiter_wants skips the owned event); test_setup_scenarios passes.'
+  - at: '2026-12-15T03:31:07+00:00'
+    text: '2026-12-15 Overleaf zip fix (Joaquin 2026-12-15 ''The loops folder has a ton of things that are not the figures
+      that go in the paper''), commit 6dbcc1b88: tools/overleaf_pack.py packs the INPUT files of a pdflatex -recorder build
+      (build.sh toolchain) plus the .aux''s .bib/.bst, writes changed_files.txt against --since, and fails unless the zip
+      builds alone with 0 errors and 0 undefined. On ~/drafts/fm_amplitudes_2026-12-08 @36b9229: 111 files + changed_files.txt
+      (49 changed since 12a7195), 38 of figs/loops, SciPost_bibstyle.bst left out, builds alone to 100 pages, 0 errors, 0
+      undefined (zip in scratchpad 791708034371/draft_overleaf.zip). tests/test_overleaf_pack.py 2 pass (unused figure, json,
+      .sh and an unused .bst out; used figure, .bib, .bst in; a zip with an undefined citation refused and removed). Line
+      added to .claude/context/fa-git-and-release.txt (claudemd-keeper pillar: its review is due).'
   handoff:
     state: 'Step 42 is on branch ar42 (worktrees/wt-ar42, commits 70d3329c3..b03ffa231), not merged. The harm tests and recorded
       misfires are in tests/test_check_harms.py (commit 70d3329c3 onward). Applied: entry 12 piped --check/--help pass (fb8aa2821);
