@@ -341,13 +341,16 @@ def _stubbed_train_pools(sweep_config, n_procs, out, on, B):
             dm.write_pool_stub(p, {r: paths[r][n] for r in ("val", "test")}, z.get(n, {}))
             os.rename(p, p + ".away"); moved.append(p)
         assert datagen.mixed_generation(paths, z_max=0, any_version=True) == z, "the stubs' label check differs"
-        C = _build(sweep_config, n_procs, os.path.join(out, "on42_stubbed"), on + ["seed=42"])
+        # the audit gate reads the pools' bytes, which this scenario has moved away: it is not the data path tested here
+        # (loop_r parity FA-ccin2p3-4b8562a7: 5 train pools 'absent' refused the stubbed build)
+        na = ["++data.require_audit=false"]
+        C = _build(sweep_config, n_procs, os.path.join(out, "on42_stubbed"), on + ["seed=42"] + na)
         assert C["mmap_dir"] == B["mmap_dir"], (C["mmap_dir"], B["mmap_dir"])
         _compare(B, C, "seed 42: memmap on the pools vs on their stubs")
         for p in moved:
             os.remove(p + STUB_SUFFIX)
         try:
-            _build(sweep_config, n_procs, os.path.join(out, "on42_nostub"), on + ["seed=42"])
+            _build(sweep_config, n_procs, os.path.join(out, "on42_nostub"), on + ["seed=42"] + na)
             raise AssertionError("a run whose train pools and stubs are both absent must refuse")
         except (FileNotFoundError, RuntimeError, AssertionError) as e:
             assert "must refuse" not in str(e), e

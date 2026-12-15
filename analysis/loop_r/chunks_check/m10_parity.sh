@@ -7,7 +7,9 @@ B="--sweep-config sweep/sweep_config_catcase_v4_qn.yaml --n-procs 0 --set data.p
    --set ++data.target_over_born=true --set ++data.target_over_born_tree_r=true
    --set ++data.target_loop_factor_forward=true --set ++data.target_loop_factor_soft_x0=0.7"
 rc=0
-for arm in vbsu vbk vbkl; do
+# K_L (vbkl) left out: its line is fitted on each seed's train rows, so its val/test truth differs across seeds by
+# design (the seeded-draw check refused it, FA-ccin2p3-4b8562a7), and it is ruled out (D860); step 10 trains V/B and V/B - U
+for arm in vbsu vbk; do
   case $arm in
     vbsu) A="--set ++data.target_loop_subtract=U";;
     vbk)  A="--set ++data.target_loop_factor=true";;
