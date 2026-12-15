@@ -91,12 +91,13 @@ def nullp():
                    recorded={"test_mse_ln": rec[(t, round(10 ** (k / 2)))][arm]["test_mse"]})
 
 
-def own_val(rid):
-    """the run's own best val_loss_no_reg (standardised mu MSE) from its RESULT_JSON log line, None for a failed run"""
+def own_val(rid, idx):
+    """the run's own best val_loss_no_reg (standardised mu MSE) from its RESULT_JSON log line, None for a failed run;
+    only the line of its own trial index (site logs brings other runs' logs whose job id contains this one's, 2026-12-15)"""
     import re, subprocess
     log = subprocess.run(["site", "logs", rid, "-n", "100000"], capture_output=True, text=True).stdout
-    m = re.search(r"^RESULT_JSON (\{.*\})$", log, re.M)
-    return json.loads(m.group(1)).get("val_loss") if m else None
+    own = [d for d in map(json.loads, re.findall(r"^RESULT_JSON (\{.*\})$", log, re.M)) if d.get("hp_idx") == idx]
+    return own[0].get("val_loss") if own else None
 
 
 def latest(runs_file, dedup=True):
@@ -115,7 +116,7 @@ def latest(runs_file, dedup=True):
 def s2(runs_file="step2_runs.json", name="s2"):
     rec = {(c["target"], c["arm"]): c["recorded"] for c in dsave() if round(c["D"]) == 3162}
     for r in latest(runs_file, dedup=name in ("s6", "s10", "s11")):
-        v = own_val(r["rid"])
+        v = own_val(r["rid"], r["idx"])
         src = {"S": "scr", "F": "ft"}.get(r["arm"])
         # the design's reproduction check (b b~ -> Z Z seed 42 of S and F, reruns included; t t~'s are new cells):
         # compared and reported by readout.py, never a reason to drop the cell
@@ -169,7 +170,7 @@ def s2srch():
 def search_trials(set_name, target, names):
     """every observed trial of the named searches (a <name>_002 continuation included), arm '<ft|scr>_t<idx>'"""
     for name in names:
-        init = "ft" if "_ft_" in name else "scr"
+        init = "ft" if "_ft_" in name else "sp" if "_spsrch_" in name else "scr"
         for nm in (name, name + "_002"):
             f = os.path.join(A, "..", "sweeps_local", nm, "driver_state.json")
             if not os.path.exists(f):
@@ -202,8 +203,14 @@ def s7():
         yield from search_trials("s7", tg, [f"ftedge_s7_{i}_{tg}" for i in ("ft", "scr")])
 
 
+def s13():
+    """step 13: the step-7 scratch search (own standardization) and its re-run under the parent's target
+    standardization (arm 'sp'), every observed trial of both, best against best"""
+    yield from search_trials("s13", "ee_ttbar_nlo", ["ftedge_s7_scr_ee_ttbar_nlo", "ftedge_s13_spsrch_ee_ttbar_nlo"])
+
+
 if __name__ == "__main__":
-    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11())
+    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11()) + list(s13())
     json.dump(rows, open(os.path.join(HERE, "data", "cells.json"), "w"), indent=0)
     from collections import Counter
     print(len(rows), Counter((r["set"], r["site"]) for r in rows))

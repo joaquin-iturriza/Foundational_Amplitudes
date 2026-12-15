@@ -24,6 +24,10 @@ STEP = os.environ.get("FTEDGE_STEP", "3")
 TARGETS7 = tuple(t for t in os.environ.get("FTEDGE_TARGETS", "bbx_zz,ee_ttbar_nlo").split(",") if t)
 if STEP == "7":
     PAIRS = tuple(("s7", t, "settings in force") for t in TARGETS7)
+# FTEDGE_STEP=13: the step-7 scratch search against its re-run under the parent's target standardization; G = SP / scratch
+INITS = ("ft", "scr")   # (denominator, numerator) of G
+if STEP == "13":
+    PAIRS, INITS = (("s13", "ee_ttbar_nlo", "parent's standardization"),), ("scr", "sp")
 SUF = "" if STEP == "3" else f"_s{STEP}"
 
 
@@ -49,21 +53,24 @@ def read():
     for s, tg, proto in PAIRS:
         tr, miss = trials(s, tg)
         D = next(c["D"] for c in json.load(open(os.path.join(HERE, "data", "cells.json"))) if c["set"] == s and c["target"] == tg)
-        row = {"n": {i: sum(v["init"] == i for v in tr.values()) for i in ("ft", "scr")}, "pick": {}, "trials": tr,
+        row = {"n": {i: sum(v["init"] == i for v in tr.values()) for i in INITS}, "pick": {}, "trials": tr,
                "missing": miss, "band": R.band(D)}
         for by in ("val_mse", "val_med"):
-            p = {i: min((t for t, v in tr.items() if v["init"] == i), key=lambda t: tr[t][by]) for i in ("ft", "scr")}
-            G = {reg: tr[p["scr"]]["test"][reg] / tr[p["ft"]]["test"][reg] for reg in tr[p["ft"]]["test"]}
+            p = {i: min((t for t, v in tr.items() if v["init"] == i), key=lambda t: tr[t][by]) for i in INITS}
+            d, n = INITS
+            G = {reg: tr[p[n]]["test"][reg] / tr[p[d]]["test"][reg] for reg in tr[p[d]]["test"]}
             row["pick"][by] = {"trial": p, "test_all": {i: tr[p[i]]["test"]["all"] for i in p}, "G": G,
                                "class": R.cls(G["all"], row["band"]),
                                # a trial without predictions could be the median's pick: provisional until re-read
                                "provisional": bool(miss) and by == "val_med"}
-        row["same_pick"] = {i: row["pick"]["val_mse"]["trial"][i] == row["pick"]["val_med"]["trial"][i] for i in ("ft", "scr")}
+        row["same_pick"] = {i: row["pick"]["val_mse"]["trial"][i] == row["pick"]["val_med"]["trial"][i] for i in INITS}
         res[f"{s}|{tg}"] = row
     return res
 
 
 ARMS = {"ft": ("fine-tuned", "vermillion", "o"), "scr": ("from scratch", "blue", "s")}
+if STEP == "13":   # step2_read's styles for the same arms (one style per arm across the set, cold read 2026-12-15)
+    ARMS = {"scr": ("from scratch", "blue", "s"), "sp": ("from scratch, parent's standardization", "orange", "P")}
 
 
 XK = "val_mse" if STEP == "3" else "val_med"
@@ -87,7 +94,7 @@ def spec(res):
         row = res[f"{s}|{tg}"]
         for t, v in row["trials"].items():
             recs.append({"panel": j, "arm": v["init"], "x": v[XK], "y": v["test"]["all"]})
-        for i in ("ft", "scr"):
+        for i in INITS:
             t = row["pick"]["val_mse"]["trial"][i]
             recs.append({"panel": j, "arm": i + "_mse", "x": row["trials"][t][XK], "y": row["trials"][t]["test"]["all"]})
     return {"kind": "panels", "out": os.path.join(HERE, "figs", f"ft_edge{SUF}_search_picks"), "records": recs, "arms": arms,
@@ -103,8 +110,9 @@ if __name__ == "__main__":
     for k, row in res.items():
         print(k, row["n"], "same pick:", row["same_pick"], "without predictions:", row["missing"])
         for by, p in row["pick"].items():
-            print(f"  by {by}: ft {p['trial']['ft']} {p['test_all']['ft']:.3g}  scr {p['trial']['scr']} {p['test_all']['scr']:.3g}"
-                  f"  G=scr/ft {p['G']['all']:.3f} {p['class']}{' (provisional)' if p['provisional'] else ''}  regions " + " ".join(f"{r}:{g:.2f}" for r, g in p["G"].items()))
+            d, n = INITS
+            print(f"  by {by}: {d} {p['trial'][d]} {p['test_all'][d]:.3g}  {n} {p['trial'][n]} {p['test_all'][n]:.3g}"
+                  f"  G={n}/{d} {p['G']['all']:.3f} {p['class']}{' (provisional)' if p['provisional'] else ''}  regions " + " ".join(f"{r}:{g:.2f}" for r, g in p["G"].items()))
     if "--figs" in sys.argv:
         f = os.path.join(HERE, "data", f"search_picks{SUF}_spec.json")
         json.dump(spec(res), open(f, "w"), indent=0)
