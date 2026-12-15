@@ -94194,11 +94194,6 @@ entries:
     3: 'Step 9 repeat: SP+osh seed 44, a same-seed rerun FA-ccin2p3-868edd43 (trial_9796) of the run that diverged at step
       4340 (FA-jeanzay-529b15ea); collect it (readout.py collect s6 twice, step2_read.py FTEDGE_STEP=6 --figs) and show it
       beside the blown seed, never in its place'
-    4: 'Step 13 read: the search ftedge_s13_spsrch_ee_ttbar_nlo ended, 11 of 11 trials observed after the driver''s misreads
-      were re-read (drive.py @ada9b6d73, --recollect @5eea4ba7c). The val-MSE pick is trial 1099 (batch 290, lr 2.83e-3),
-      inside both windows. Next: cells.py (detach ftedge_cells13), commit cells.json, site sync ccin2p3, FTEDGE_STEP=13 readout.py
-      collect s13 twice, FTEDGE_STEP=13 search_read.py --figs; then G_SP = the pick''s test median / trial 1915''s 8.42e-6,
-      against the band 2.38; ack E28532'
     5: 'Step 13 rerun rule: SP at the SP search''s pick (trial 1099: batch 290, lr 2.83e-3), seeds 42-44, runs FA-ccin2p3-d0a8f9ba,
       7dcd969d, f7da7073 (data/step13_runs.json, submit_step2.py --picks s13 @411de3f81). When they end: collect them (cells
       set and readout), then the 3-seed gmean of SP@1099 against step 11''s S at trial 1915''s HPs (8.95e-6, spread 1.05),
@@ -97264,7 +97259,6 @@ entries:
     written: '2026-12-14T20:37:51+00:00'
   step_waits:
     '3': FA-ccin2p3-3a782a51
-    '4': FA-ccin2p3-7fe68202
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -97782,12 +97776,6 @@ entries:
       if:
       - 'it trains: SP+osh/SP read on 3 seeds beside the blow-up'
       - 'it blows up again: the blow-up is reproducible at that seed, listed apart'
-    4:
-      feeds: whether the parent's target standardization costs the edge on t t~ one loop at its own best HPs or only through
-        an HP mismatch (D631, D746)
-      if:
-      - 'G_SP within 2.38: an HP mismatch; the fine-tune loss is read on the fine-tune side'
-      - 'G_SP above 2.38: the standardization costs at its best HPs; the width dose with each width searched is designed next'
     5:
       feeds: whether the parent's standardization costs at its own best HPs beyond the seed spread (G_SP 3.53 on one seed)
       if:
