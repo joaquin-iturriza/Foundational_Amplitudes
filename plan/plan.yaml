@@ -97121,6 +97121,65 @@ entries:
       if the SP pick sits at an edge of lr [0.000522, 0.0743] or batch [128, 3162]. Fix: state step 7''s edge rule for this
       search (pick within the same fraction of a window''s log width from an edge: one edge wave of 3 past that edge, before
       G_SP is read), and make outcome (b) conditional on the pick being interior. Nothing else to change.'
+  - at: '2026-12-15T01:52:39+00:00'
+    question: 'Step 13, revision 1 (D631 ''really really look into anything and everything you can think of that can explain
+      what''s happening''; D746 ''fine-tunes never standardize the target with its own statistics''). On e+e- -> t t~ one
+      loop (V/B) a from-scratch network whose target is standardized by the parent''s pooled (mu 0.220, sigma 5.474) instead
+      of its own (spread 0.144) is 4.82x (step 8) and 7.64x (step 11) worse in test median, but both read it at S''s HPs,
+      tuned in S''s own units. Is that cost the standardization or an HP mismatch? By the feature rule (CLAUDE.md: ''else
+      the same sweep for the feature, best against best''): step 7''s scratch search (batch and lr, its final window, 11 trials)
+      re-run with the parent''s standardization, its val-MSE pick against the scratch search''s pick (trial 1915).'
+    prior: 'This entry: step 8 (finding 2026-12-14T15:18) SP/S 4.82 beyond 2.36 at the step-3 picks; step 11 (finding 2026-12-15,
+      data/step11_read.json @c7620d851) SP/S 7.64 beyond 2.81 at the step-7 scratch pick (S 8.73-9.21e-6, SP 3.66e-5, 1.03e-4,
+      8.51e-5); step 7 (finding 2026-12-14T20:50) scratch search pick trial 1915 (batch 385, lr 1.83e-3) test median 8.42e-6,
+      fine-tune search pick trial 1877 3.05e-4 (G 0.028). Step 13''s first design (a width dose at S''s fixed HPs) failed
+      review 2026-12-15: an HP mismatch grows with the width too, so it cannot separate the two. Pooled sigmas of other parents
+      (CC data_stats.json, 2026-12-15): ltu_pre_vb_TL1-3 3.13-3.16, ltu_pre_vb_L22 1.203: no existing parent pool is near
+      0.144. docs/results.tex (zero-shot section, near the ''shared standardization costs accuracy'' sentence): the shared
+      standardization cost 12x in MSE in distribution at one seed, ''hp73 was tuned for per-process units'', never re-searched.
+      Searched docs/results.tex (target_stats_from, standardization, parent_shared), the plan, site decisions D737 D746 D762:
+      no search under the parent''s standardization from scratch exists.'
+    measure: 'As step 7''s passed design: each trial at its best checkpoint (val_loss_no_reg under heterosc_select mu_mse,
+      then the sigma stage, D276) re-read from its own predictions (reread.py, readout.py collect): test median |ln((V/B)_pred/(V/B)_true)|
+      on all test events and per region (10% largest V/B, 50% smallest, 10% smallest y_min, rest), MSE(ln) beside it; the
+      pick by val_loss_no_reg (D613), the val-median pick beside it as step 7 reported; read by search_read.py against the
+      scratch search ftedge_s7_scr_ee_ttbar_nlo.'
+    check: 'The measure moves with the standardization on existing data: SP/S 7.64 beyond s 2.81 at S''s HPs (step 11), every
+      region 4.5-8.7. The config sweep/sweep_config_ftedge_s13_spsrch_ee_ttbar_nlo.yaml = sweep_config_ftedge_s11_sp_ee_ttbar_nlo.yaml
+      (step 11''s SP: the step-7 scratch config plus data.target_stats_from the parent) with sweep_name, n_trials 11 and waves
+      [3,3,2,3] only (diff read); its search space is the scratch search''s final one (batch int_log [128,3162], lr float_log
+      [0.000522, 0.0743]), its dyhpo seed the same. drive.py --dry-run composes 11 trials, waves [3,3,2,3], trial_job.sh on
+      ccin2p3 with --hdr=--time=00:32:00. Differences from the scratch search: its first 8 trials sampled lr in [0.000522,
+      0.0235] and the last 3 in the extended window; here all 11 in the extended window (a wider prior for SP, which can only
+      help SP).'
+    fixed: 'Everything of the step-7 scratch search config @3bc47c9d6 but the target standardization: recipe catalog_v4_datasaving_ee_ttbar_nlo,
+      V/B target, D_train 3162 seed-drawn at seed 42 (D907), all val and test events, 8500 steps single fidelity, MuonAdamW
+      cosine, HETEROSC mu_mse and the sigma stage, D685/D738 knobs (muon_wd 0.01, eta_min 1e-8, warmup 0.10, L2 1e-8, EMA
+      off), TF32 off, base config dsave_parent_treesin_r4, the search space and dyhpo seed. The one change: data.target_stats_from
+      the parent (mu 0.220, sigma 5.474).'
+    control: 'The scratch search ftedge_s7_scr_ee_ttbar_nlo (11 trials, sweeps_local/ftedge_s7_scr_ee_ttbar_nlo, data/search_read_s7.json):
+      its val-MSE pick trial 1915 (test median 8.42e-6) and val-median pick trial 947 (7.32e-6). Best against best, one seed
+      each as step 7.'
+    seeds: One seed (42) per trial, as the scratch search; the comparison is best trial against best trial against readout.band(3162)
+      = 2.38, the measured seed and search spread of transfer_relmeasure (as step 7). A pick within the band is reported within;
+      a 3-seed rerun of both picks follows only if the pick ratio lands within a factor 2.38 of the band edge (step 7's rule).
+    outcome: 'G_SP = test median of the SP search''s val-MSE pick / trial 1915''s, all events and per region. (a) G_SP within
+      2.38: the parent''s standardization costs nothing once the HPs are searched for it; SP/S 7.64 at S''s HPs was an HP
+      mismatch, so the fine-tune''s loss on this target sits in the fine-tune search''s pick and path (step 7 G 0.028, step
+      11 S@F/S 6.41), read next on the fine-tune side. (b) G_SP above 2.38 (SP worse): the standardization costs at its own
+      best HPs too, by G_SP; under D746 a parent pool narrower than 5.47 would be needed and the width dose is designed next,
+      with each width searched. (c) G_SP below 1/2.38: SP better, reported as a gain. Either way the SP pick''s HPs against
+      1915''s (lr, batch) say how far the parent''s units move the best lr. Edge rule (step 3''s and step 7''s, design @e4df95ff6):
+      an SP pick within 5% of its lr or batch window''s log width from an edge is a bound, not a best: the search gets one
+      more wave of 3 trials with that window shifted half a decade past the edge (sweep/extend_sweep.py, as the scratch search''s),
+      and G_SP is read only after it; outcome (b) holds only for a pick inside its window. Trials that blow up are listed
+      apart; the search''s 11 trials (plus any edge wave) are its budget (as the scratch search).'
+    sources: 'band 2.38 <- a measured spread: readout.band(3162) (transfer_relmeasure''s seed and search spreads), as step
+      7; picks by val_loss_no_reg <- CLAUDE.md [D613, D614, D636]; D631, D746, D685, D738, D907 <- site decisions; cost <-
+      a measured run time: the scratch search''s trials on CC (trial 1915 759 s at batch 385 on the same config and launch
+      path), so a target of 0.3 h per trial and 11 trials = 3.3 GPU-h; disk <- a measured size: ~30 MB kept per trial (step
+      7''s trials).'
+    cells: 'target: ee_ttbar_nlo; arm: SP search; seed: 42'
   handoff:
     state: 'All runs of steps 9, 10 and 11 have ended (events E27804, E27890, E27801 in `site events --all`); none is read
       yet (not checked beyond the event lists). Step 9 (t t~ one loop, SP+tok/mom/mass/osh/all x seeds 42-44): 15 runs clean
