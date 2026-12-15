@@ -32,6 +32,17 @@ def test_collect_curves_keeps_archived_runs(tmp_path, monkeypatch):
     assert cur["old__trial_0001_rerunkbs42"] == [[1], [2.0]] and cur["new__trial_0002_rerunkbs42"] == [[1], [3.0]]
 
 
+def test_label_defs_only_drawn_and_legend_spot():
+    """cold read 2026-12-15: the u u~ -> d d~ curve caption defined 1L, U, K_soft, K_L, prop. masks, MSE(mu) that no
+    panel drew; its legend sat in a block outside the axes."""
+    d = f.label_defs([("scratch", "$V/(BK)$", ["Maitre target"], f.NLL1), ("fine-tuned, tree+1L", "$V$", [], f.NLL1)])
+    assert "tree+1L" in d and "K a loop factor" in d and "Maitre" in d
+    for word in ("fine-tuned, 1L =", "U the", "K_soft", "K_L", "prop. masks", "MSE(mu)", "e+e-", "fine-tuned, tree ="):
+        assert word not in d, word
+    recs = [{"panel": 0, "x": x, "y": y} for x in range(10) for y in (1.0, 9.0)] + [{"panel": 1, "x": x, "y": 9.0 * (x < 5)} for x in range(10)]
+    assert f.legend_spot(recs, [{"ylim": [0, 10]}, {"ylim": [0, 10]}]) == (1, "upper right")
+
+
 if __name__ == "__main__":
     import tempfile, pathlib
     test_verdict_and_bar(pathlib.Path(tempfile.mkdtemp())); print("ok")

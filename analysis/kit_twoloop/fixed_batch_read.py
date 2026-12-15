@@ -336,6 +336,45 @@ def min_ylim(runs):
     return [m[0] - d, m[1] + 3 * d]
 
 
+def legend_spot(recs, panels):
+    """(panel, corner) for the legend: the corner box (45% of the x range, 40% of the y range; lower left holds the
+    panel label) holding the fewest plotted points, over every panel."""
+    best = None
+    for i, pan in enumerate(panels):
+        pts = [(r["x"], r["y"]) for r in recs if r["panel"] == i]
+        x0, x1 = min(x for x, _ in pts), max(x for x, _ in pts)
+        y0, y1 = pan["ylim"]
+        for loc, fx, fy in (("upper right", 1, 1), ("upper left", 0, 1), ("lower right", 1, 0)):
+            n = sum((((x - x0) / (x1 - x0) > 11 / 20) if fx else ((x - x0) / (x1 - x0) < 9 / 20)) and
+                    (((y - y0) / (y1 - y0) > 3 / 5) if fy else ((y - y0) / (y1 - y0) < 2 / 5)) for x, y in pts)
+            if best is None or n / len(pts) < best[0]:
+                best = (n / len(pts), i, loc)
+    return best[1], best[2]
+
+
+def label_defs(parts):
+    """The panel-label words of these cells only (cold read 2026-12-15: the caption defined arms no panel drew)."""
+    who = {p[0] for p in parts}
+    tg = "".join(p[1] for p in parts)
+    ex = {e for p in parts for e in p[2]}
+    tr = [t for k, t in (("scratch", "scratch = trained from random initialisation"),
+                         ("fine-tuned, tree", "fine-tuned, tree = fine-tuned from the tree-level pretraining"),
+                         ("fine-tuned, tree+1L", "fine-tuned, tree+1L = from the tree + one-loop pretraining"),
+                         ("fine-tuned, 1L", "fine-tuned, 1L = from the one-loop pretraining")) if any(w.split("+$")[0] == k for w in who)]
+    if any("e^+e^-" in w for w in who):
+        tr.append("+e+e- -> d d~ g = that pretraining plus the one-loop e+e- -> d d~ g pool (recipes/ltu_mk_L22ddg.yaml)")
+    t = ["V the one-loop virtual"] + (["B the Born"] if "B" in tg else []) + (["U the universal part of V/B"] if "U" in tg else [])
+    t += (["K a loop factor divided out of V/B, from the universal double logs U_dl"] if "K" in tg else [])
+    t += (["K_soft = K plus the switched soft-current term (its switch point data.target_loop_factor_soft_x0)"] if "soft" in tg else [])
+    t += (["K_L = K_soft plus the forward term and the fitted loop line"] if "K_L" in tg else [])
+    e = [d for k, d in (("per-process std.", "per-process std. = standardization per process instead of pooled"),
+                        ("Maitre target", "Maitre target = the target divided by the dipole-antenna physics factor of Maitre's method (data.target_physics_antenna)"),
+                        ("prop. masks", "prop. masks = diagram propagator masks"), ("16k steps", "16k steps = 16000 training steps"),
+                        (r"MSE($\mu$) loss", "MSE(mu) loss = mu trained on the MSE")) if k in ex]
+    return ("training (" + "; ".join(tr) + "), target (" + "; ".join(t) + "), D_train" +
+            (", and what else sets the cell apart (" + "; ".join(e) + ")" if e else "") + ".")
+
+
 def curve_figs():
     """curvefig: the validation curves of the one-loop cells where B2 reads HIGHER (worse beyond the seed range), each
     cell a panel with its K (searched batch) and F (B2) runs at seeds 42-44, each run's minimum marked; one figure per
@@ -409,34 +448,29 @@ def curve_figs():
                "training at the second-smallest offered batch B2 ends worse than at the batch B* the search picked, "
                "beyond the three seeds' range in the median of |ln(|V_pred|/|V_true|)| on the test events. Legend: "
                "\"batch B*\" (blue) = the search's kept trial rerun at B*, seeds 42, 43, 44; \"batch B2\" (vermillion) = "
-               "the same trial and learning rate at B2, same seeds and steps; \"min L_val\" (triangle) = each run's lowest "
-               "validation loss L_val (val_loss_no_reg, the y axis), the checkpoint that is scored. " + rel + ". Each seed draws its own D_train "
+               "the same trial and learning rate at B2, same seeds and steps; \"min L_val\" (down-pointing triangle) = each run's lowest "
+               "validation loss L_val (val_loss_no_reg, the y axis), the checkpoint that is scored; in the panels both triangles take their batch's colour, the legend draws them in black. B2 = choices[1] of each cell's own search, so its value differs between cells (given per panel below). " + rel + ". Each seed draws its own D_train "
                "training events. y axis: <(y-mu)^2/2sigma^2 + ln sigma>_val + BCE_sign (the NLL the runs train on)"
                + (f", except panel{'s' if len(mse) > 1 else ''} {', '.join(mse)}, trained on the MSE of mu: "
                   "<(y-mu)^2>_val + BCE_sign" if mse else "")
                + "; y is the standardized target, mu and sigma the network's predicted mean and width, BCE_sign the "
                "sign classifier's cross-entropy. Each panel's y range covers every curve from step 200 up to "
                "its minimum (min L_val), with room above; every validation point above the top of the range (a spike, or a "
-               "rise after the minimum) is drawn as a triangle on the top edge at its step, in its batch's colour (legend: "
+               "rise after the minimum) is drawn as an up-pointing triangle on the top edge at its step, in its batch's colour (legend: "
                "\"beyond range\"), at most one per 500 steps per batch (the window's highest point). Each panel's last two lines "
-               "line gives the two batches' test median of |ln(|V_pred|/|V_true|)|, the median over the three seeds of each "
+               "give the two batches' test median of |ln(|V_pred|/|V_true|)|, the median over the three seeds of each "
                "run's best checkpoint, which is what selected the panel (B2 higher than B* beyond the seeds' range): "
                "two lines \"test med B*: x\" and \"test med B2: y\". "
-               "Panel labels: training (scratch, or fine-tuned from the tree, "
-               "tree + one-loop (tree+1L) or one-loop (1L) pretraining; 1L+e+e- -> d d~ g = the one-loop 2 -> 2 pretraining "
-               "plus the one-loop e+e- -> d d~ g pool, recipes/ltu_mk_L22ddg.yaml), the target (V the one-loop virtual, "
-               "B the Born, U the universal part; K a loop factor divided out of V/B: K from the universal double logs "
-               "U_dl, K_soft = that plus the switched soft-current term (its switch point data.target_loop_factor_soft_x0), K_L = K_soft plus the forward term "
-               "and the fitted loop line), D_train and what else sets the cell apart (standardization per "
-               "process instead of pooled, the Maitre target, prop. masks = diagram propagator masks, 16k steps = 16000 "
-               "training steps, the MSE(mu) loss). "
+               "Panel labels: " + label_defs([P[c] for c in cs]) + " "
                "Panels: " + "; ".join(lines) + "."
                + (f" Panel{'s' if len(capped) > 1 else ''} {', '.join(map(str, capped))} {'have their' if len(capped) > 1 else 'has its'} y range set from the "
                   "lowest minima of the two batches (lower minus d, to higher plus 3 d, d = the gap between them, at "
                   "least a twentieth of the higher), because spikes stretch the range otherwise (the points above it are the triangles)." if capped else ""))
+        spare = len(panels) % 2 == 1   # an odd count leaves a free cell for the legend; else it goes inside a panel
+        lp, loc = (0, "upper right") if spare else legend_spot(recs, panels)
         spec = {"kind": "panels", "out": base, "records": recs, "arms": arms, "panels": panels, "ncols": 2,
-                "sharey": False, "legend_spare": True, "xlabel": "training step", "ylabel": NLL1, "yscale": "linear",
-                "legend": "upper right", "panel_loc": "lower left", "legend_panel": 0}
+                "sharey": False, "legend_spare": spare, "xlabel": "training step", "ylabel": NLL1, "yscale": "linear",
+                "legend": loc, "panel_loc": "lower left", "legend_panel": lp}
         os.makedirs(FIG, exist_ok=True)
         s._draw(spec, base, cap)
         print("FIG", base + ".png")
