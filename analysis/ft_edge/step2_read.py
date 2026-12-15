@@ -258,10 +258,10 @@ if SET in ("s10", "s11"):   # the seed-42 rerun repeats its step-7 search trial 
     NAME |= {"Fown": ("fine-tuned, first run of seed 42", "vermillion", "x"),
              "Sown": ("from scratch, first run of seed 42", "blue", "+")}
 # step 9's own figures: SP and one input part of the fine-tune path each, then all four, then N@S (what is left)
-NAME9 = dict(NAME) | {"SP+tok": ("from scratch, parent's standardization\n+ parent's tokenizer", "blue", "s"),
-                      "SP+mom": ("from scratch, parent's standardization\n+ parent's momentum scale", "green", "D"),
-                      "SP+mass": ("from scratch, parent's standardization\n+ parent's mass statistics", "sky", "^"),
-                      "SP+osh": ("from scratch, parent's standardization\n+ parent's off-shellness statistics", "grey", "v"),
+NAME9 = dict(NAME) | {"SP+tok": ("from scratch, parent's standardization\n+ only the parent's tokenizer", "blue", "s"),
+                      "SP+mom": ("from scratch, parent's standardization\n+ only the parent's momentum scale", "green", "D"),
+                      "SP+mass": ("from scratch, parent's standardization\n+ only the parent's mass statistics", "sky", "^"),
+                      "SP+osh": ("from scratch, parent's standardization\n+ only the parent's off-shellness statistics", "grey", "v"),
                       "SP+all": ("from scratch, parent's standardization\n+ all four parent inputs", "vermillion", "o"),
                       "NatS": ("random init, fine-tune path", "purple", "X")}
 ORDER9 = ("SP", "SP+tok", "SP+mom", "SP+mass", "SP+osh", "SP+all", "NatS")
@@ -329,7 +329,9 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name, blown=(),
     for ax, (reg, _) in zip(axs.flat, regs):
         for i, arm in enumerate(order):
             lab, col, mk = names[arm]
-            y = [v[reg] for t, v in a["per_run"].items() if t.split("|")[3].split("_t")[0] == arm and reg in v]
+            # seeds 42, 43, 44 left to right in every slot (cold read 2026-12-15: seed 42 matched to its first run)
+            y = [v[reg] for t, v in sorted(a["per_run"].items(), key=lambda kv: kv[0].split("|")[4])
+                 if t.split("|")[3].split("_t")[0] == arm and reg in v]
             # the seeds side by side within the arm's slot, each countable (cold read 2026-12-14: S's three merged)
             ax.plot(i + 0.12 * (np.arange(len(y)) - (len(y) - 1) / 2), y, ls="none", marker=mk, color=getattr(ps.C, col),
                     label=lab)
