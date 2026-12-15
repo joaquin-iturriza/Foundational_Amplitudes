@@ -1773,7 +1773,43 @@ def owner_state(e, t=None):
     if a is None:
         return "stopped"
     last, handed = a
-    return "working" if not handed and (t - last).total_seconds() / 60 <= STEP_MIN else "stopped"
+    if not handed and (t - last).total_seconds() / 60 <= STEP_MIN:
+        return "working"
+    # 2026-12-15: an owner sent its events (SendMessage, recorded working at state_at) that answered in plain text and
+    # idles on its own mechanical-worker is alive until it calls SubagentHandback or its stop notification is recorded
+    # (state 'stopped'); 'resume its owner' refused every stop and the waiter returned at once on its events.
+    # shortcut: a sent owner that died with no notification stays working for SENT_WORKING_H, then counts stopped
+    if o.get("state") == "working" and at and (t - at).total_seconds() / 3600 <= SENT_WORKING_H \
+            and not handed_back_after(o["agent"], at):
+        return "working"
+    return "stopped"
+
+
+SENT_WORKING_H = 6
+
+
+def handed_back_after(agent_id, at):
+    """Did the subagent call SubagentHandback after `at`? (its run is over; plain end_turn text is not: Claude Code
+    delivers only a SubagentHandback, and an agent with live children idles after such text.) No transcript: True."""
+    base = ENV.get("PLAN" + "_AGENTS")
+    pat = os.path.join(base, "agent-%s.jsonl" % agent_id) if base else \
+        os.path.join(S().TRANSCRIPTS, slug() + "*", "*", "subagents", "agent-%s.jsonl" % agent_id)
+    fs = glob.glob(pat) if re.fullmatch(r"[A-Za-z0-9_-]+", agent_id or "") else []
+    for f in fs:
+        for line in open(f, errors="replace"):
+            if '"SubagentHandback"' not in line:
+                continue
+            try:
+                m = json.loads(line)
+            except ValueError:
+                continue
+            ts = parse(m.get("timestamp")) if isinstance(m, dict) else None
+            c = (m.get("message") or {}).get("content") if isinstance(m, dict) else None
+            if ts and ts > at and isinstance(c, list) and any(
+                    isinstance(x, dict) and x.get("type") == "tool_use" and x.get("name") == "SubagentHandback" for x in c):
+                return True
+        return False
+    return True
 
 
 def events_by_item(strict=False):
