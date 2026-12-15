@@ -108674,6 +108674,9 @@ entries:
       catalog vs our catalog with quantum numbers, that's the comparison that actually matters
     said_at: 2026-12-14T17:34
     at: '2026-12-14T18:35:56+00:00'
+  - text: ???? I asked yesterday for fine tunes for F_g vs F_R and daniel's catalog vs ours, where is that??
+    said_at: 2026-12-15T01:44
+    at: '2026-12-15T02:26:25+00:00'
   owner:
     agent: a932d2f19571a914b
     state: closed
