@@ -15845,7 +15845,7 @@ entries:
     - FA-jeanzay-10b13e35
     - FA-jeanzay-8f0a79e9
     - FA-jeanzay-95b8359e
-    commit: 9108b03a7
+    commit: f3cfd8951
     paths:
     - .claude/hooks/context_guard.py
     - .claude/hooks/notification_absorb.py
