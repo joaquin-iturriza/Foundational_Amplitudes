@@ -100300,34 +100300,23 @@ entries:
       binomial of stage A''s measured 44/158; containment <- a measured spread: stageb_contain on stage A''s rankings; times
       and disk <- D926 (cost stated, not asked), measured on runs of the same setup (FA-ccin2p3-1ef21c15, FA-ccin2p3-54c78039,
       lhe_rates, par:v4_regen_time); D208 no events dirs'
-    fix_at: '2026-12-15T00:55:45+00:00'
-    fix: 'Re-check of the 2026-12-15 stage-B design (recipe @38487c025, code 93f03e868/f158e4353). Fixed against my earlier
-      FIX: (1) B3 reads every candidate at its probe''s own factor (compute''s at_F cut, test_stageb_compute asserts F=1 equals
-      compute), and growing all 929 finite-D2 candidates is justified by data/mimic_stageb_contain.json (F=1''s closest and
-      runner-up at rank up to 1008 at F=1/8, e.g. v4_ddx_agvevex__E20 1007/1008, v4_dg_accxd 938); (2) times and layout stated
-      (~76 core-h, 24 shards, site pick width, target 1 h, --time 3 h); (3) disk ~19.4 GB against /sps 62 GB free, SCRATCH
-      on /sps (job_catalog_v4_regen.sh comment), no events dirs; tests/test_mimic_measure.py 12 pass in .venv-cpu. Still failing:
-      (A) Readout of B2, checks 1 and 15: B2''s command is not written. tools/zero_shot_parent.py --eval-subsample defaults
-      to 2000 (line 56, set as cfg.data.eval_subsample at line 209, the per-process load cap in experiment.py:2316), and 94
-      of the 104 probes in recipes/mimic_stageb_probes.yaml have more than 2000 grown events (up to 87000). Stage A''s reads
-      set ZS_EVN=10000 in scripts/job_catalog_v3_short.sh:589; nothing sets it for B2. Run at the default, each probe would
-      get only 2000 grown events in its fit halves while B3 grows its candidates to F x their stored val events. That is the
-      mismatch of probe and candidate event counts that FIX point 1 was about, and B3 would not notice: compute takes ng =
-      len(ga) from whatever B2 read. test_stageb_read_role only tests stand_in_role''s count, not the cap. Fix: name B2''s
-      job script and full command (recipe, --split val, --eval-subsample at least each probe''s n_train, or unset/None, plus
-      parents and preprocessing as in stage A''s reads). Add an assert in compute''s F>1 branch that the probe''s grown rows
-      equal its recipe n_train (or (F-1) x its stored test events), so a capped read fails loudly. Show it with the fixture
-      test (a capped grown read must raise). (B) One-loop rate, check 15, a small point while the design is open: the 0.21
-      core-s/event comes from 2->2 one-loop gg/dd~ > tt~ (FA-ccin2p3-54c78039), while the slowest pools are 2->3 one-loop
-      (v4_bbx_hvevex_nlo, v4_uux_hvevex_nlo 41k; v4_udx_taptamwp_nlo, v4_bbx_tapvtwm_nlo 36k), and their MadLoop compile is
-      not the 22.8 s pp tree median. Read these pools'' times from the catalog_v4 regeneration that built them (FA-ccin2p3-2424a38f
-      / b67b49d6 / 23fe1dcb / 0ef20da7 logs), or state that the 3 h limit holds even at 5x the 2->2 rate (41k x 1 s / 16 cores
-      = 0.7 h) and read the first shard''s one-loop times. Everything else passes: control of the 54 factor<=1 probes is exact;
-      yes bar 55 (44 + 2 binomial sigma 5.6) is sourced and lenient against the fit''s prediction; D877''s truth and prediction
-      matches are both read (B2 + B3); test events are each pool''s own generating entry (stageb_check 2066/2066 recipe ids);
-      ordering B1 -> B2 -> B3 reads outputs; no training, so loss, HPO and lr checks do not apply. Prior searched: stage B,
-      N_need, mimicB, D890, ''more events'' in docs/results.tex (only stage A, sec:extrap-copy l.22040-22072, and the D918
-      sets), the entry''s dead ends (steps 4-7) and site decisions (D877, D890, D918); nothing omitted.'
+    fix_at: '2026-12-15T00:59:41+00:00'
+    fix: 'Re-check after the owner''s fix at 376cd51ab (sent by message; no new design is recorded: the latest design on the
+      entry is still the 2026-12-15T00:50 one I sent back, so a pass now would pass a design with no B2 command). What is
+      fixed in code: scripts/job_mimic_stageb_read.sh runs zero_shot_parent --split val --eval-subsample = the recipe''s largest
+      n_train (87000) --signed-magnitude on the stage-A parents (runs/catcase_v4_qn_large_s42 / _pid_, the dirs analysis/catalog_case/data/interp_read.json''s
+      reads name). compute''s F>1 branch asserts that a probe''s grown rows equal its recipe n_train (stageb_ntrain), and
+      test_stageb_compute shows that a capped read raises. The one-loop bound is fine: the 2->3 one-loop pools at 1 core-s/event
+      take ~0.7 h on 16 cores, inside --time 3 h, with the first shards'' times read and reported. Still failing (check 15,
+      the read the measure takes must be written by the exact job config): the 8 Daniel-catalogue probes in recipes/mimic_stageb_probes.yaml
+      (dc_csx_htapvt, dc_csx_wphh, dc_cux_cuxz, dc_gg_ttxa, dc_scx_wmhh, dc_ssx_ddx, dc_ssx_udxwm, dc_ssx_zhh) are read by
+      catalog_v4 parents. zero_shot_parent refuses such a probe (''physics mismatch'', no .npz; tools/zero_shot_parent.py:22-24,
+      255-259) unless --allow-physics-mismatch is given. Stage A''s reads gave it on the DAN axis (scripts/job_catalog_v3_short.sh:1072,
+      reason ''DAN: cross-catalog read of arXiv:2606.23791''s held-out pools''). The new script passes no allowance, so B2
+      writes no grown read for those 8, and B3''s gnpz[arm][pr] fails on them. Fix: give the dc_ probes'' recipes stage A''s
+      allowance with the same reason (split the probe list by prefix, or ZS_ALLOW_PHYSICS_MISMATCH for the dc_ files only,
+      never for the v4_ ones). Then record the revised design with plan design: the B2 command and script, the eval-subsample
+      rule, the n_train assert, the one-loop bound, and the B2 GPU cost (one GPU, --time 2 h).'
   step_waits:
     '2': FA-ccin2p3-ebce130d
     '8': FA-ccin2p3-40913f6c FA-ccin2p3-76cce050 FA-ccin2p3-f979a813 FA-ccin2p3-eaac3a1d FA-ccin2p3-826cd93b FA-ccin2p3-8b577f58
