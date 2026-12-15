@@ -108718,9 +108718,6 @@ entries:
       ''1. (a)'' two separate comparisons: the 14 searches of the design passed 2026-12-14T18:28 (sweep/sweep_config_fgft_*.yaml
       @ff2145e0e) plus comparison (ii) on Daniel''s 13 TeV pools (design amendment after FIX 2026-12-14, no ZZZ case per D947);
       restored after plan withdraw wrongly dropped it with the question (it was blocked only by the .tex question, now settled)'
-    6: Launch the 14 searches of the passed fine-tune design (sweep/sweep_config_fgft_{Fg,R,danqn,v4qn}_v4_{epem_hvmvmxz,uux_addxgz,gg_zh_loop,uux_ddxz}.yaml
-      @ff2145e0e) through sweep/drive.py --allow-jeanzay --disk-gb 0.3 --hours 1.3 via tools/detach.py once the Jean Zay audit
-      of their pools FA-jeanzay-0f705540 has passed
     7: Generate and audit on CC the train pools of dc_gg_gttx and dc_sxsx_sxsxh (FA-ccin2p3-0ebe3f2d), site copy them to Jean
       Zay and audit there, then launch their 4 searches (sweep/sweep_config_fgft_{danqn,v4qn}_dc_{gg_gttx,sxsx_sxsxh}.yaml
       @6a78dbf21) via drive.py
@@ -109040,19 +109037,12 @@ entries:
       if:
       - 'PASS of the amended design: launch all searches through sweep/drive.py, the pool-ready ones at once'
       - 'FIX: revise once or record a dead end'
-    6:
-      feeds: whether F_g is a candidate target for the paper's fine-tune results (i), and whether the switch to our catalogue
-        is supported after fine-tuning (ii)
-      if:
-      - 'audit passes: launch the 14 at once'
-      - 'audit fails a pool: rebuild or recopy that pool from CC and re-audit, the other searches launched'
     7:
       feeds: whether the switch to our catalogue is supported after fine-tuning on Daniel's own 13 TeV pools (comparison ii)
       if:
       - 'pools pass audit: launch the 4 searches'
       - 'generation or audit fails: read the log, fix and rerun the generation'
   step_waits:
-    '6': FA-jeanzay-3e0743e1
     '7': FA-ccin2p3-c48e8a82
     '5': FA-jeanzay-2e94b357 FA-jeanzay-5acc1d67
   step_waits_at:
