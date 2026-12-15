@@ -109337,7 +109337,8 @@ entries:
       if:
       - 'pools pass audit: launch the 4 searches'
       - 'generation or audit fails: read the log, fix and rerun the generation'
-  step_waits: {}
+  step_waits:
+    '7': detach fgft_full_dc4
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
     '2': '2026-12-14T10:59:30+00:00'
@@ -109346,6 +109347,7 @@ entries:
     '6': '2026-12-15T01:59:09+00:00'
     '5': '2026-12-15T02:16:24+00:00'
     '8': '2026-12-15T03:05:43+00:00'
+    '7': '2026-12-15T15:55:20+00:00'
   handoff:
     state: 'Preliminary one-seed fine-tune figures fixed and handed back (figs/fgft_{target,catalogue_our_pools}_best_{m,val},
       ft_read.py @3317e6194, curves data/ft_curves_best.json from FA-ccin2p3-67fd5897); in all 14 best trials val mu-MSE flattens
