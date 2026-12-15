@@ -349,7 +349,10 @@ ARM = {"vb": {"label": r"target $V/B$", "color": "blue", "marker": "o"},
        "vbsuf": {"label": r"target $V/B-U_{\rm full}$", "color": "vermillion", "marker": "s"},
        "vbsuo": {"label": r"target $V/B-U$", "color": "green", "marker": "^"},
        "vbslo": {"label": r"target $V/B-c-\sum_k a_kU_k$", "color": "vermillion", "marker": "s"},
-       "vbthr": {"label": r"$V/B$, input $s_{t\bar t}-4m_t^2$", "color": "green", "marker": "D"}}
+       "vbthr": {"label": r"$V/B$, input $s_{t\bar t}-4m_t^2$", "color": "green", "marker": "D"},
+       # step 9's fine-tunes (labels from STEPS["9"])
+       "ftvb": {"color": "orange", "marker": "s"}, "ftvbsu": {"color": "vermillion", "marker": "D"},
+       "ftvb43": {"color": "grey", "marker": "v"}}
 # region variable -> (axis label, drawn as log10 of it)
 RVAR = {"sqrt_shat": (r"$\sqrt{\hat s}$ [GeV]", False),
         "min_sij_over_s": (r"$\log_{10}(\min(|t|,|u|)/\hat s)$", True),
