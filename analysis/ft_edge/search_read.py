@@ -60,7 +60,9 @@ def read():
             d, n = INITS
             G = {reg: tr[p[n]]["test"][reg] / tr[p[d]]["test"][reg] for reg in tr[p[d]]["test"]}
             row["pick"][by] = {"trial": p, "test_all": {i: tr[p[i]]["test"]["all"] for i in p}, "G": G,
-                               "class": R.cls(G["all"], row["band"]),
+                               # G = numerator / denominator of INITS: above the band the numerator is worse
+                               "class": R.cls(G["all"], row["band"]) if INITS == ("ft", "scr") else
+                               {"gain": f"{INITS[1]} worse", "loss": f"{INITS[1]} better", "within": "within"}[R.cls(G["all"], row["band"])],
                                # a trial without predictions could be the median's pick: provisional until re-read
                                "provisional": bool(miss) and by == "val_med"}
         row["same_pick"] = {i: row["pick"]["val_mse"]["trial"][i] == row["pick"]["val_med"]["trial"][i] for i in INITS}
@@ -89,7 +91,7 @@ def spec(res):
     recs, arms = [], {}
     for k, (i, (lab, col, mk)) in enumerate(ARMS.items()):
         arms[i] = {"label": lab, "color": col, "marker": mk, "line": ""}
-        arms[i + "_mse"] = {"label": lab + r", lowest $\mathrm{MSE}_{\rm val}$", "color": col, "marker": mk, "line": "", "open": True, "ms": 13}
+        arms[i + "_mse"] = {"label": lab + (",\n" if len(lab) > 20 else ", ") + r"lowest $\mathrm{MSE}_{\rm val}$", "color": col, "marker": mk, "line": "", "open": True, "ms": 13}
     for j, (s, tg, proto) in enumerate(PAIRS):
         row = res[f"{s}|{tg}"]
         for t, v in row["trials"].items():
@@ -99,6 +101,8 @@ def spec(res):
             recs.append({"panel": j, "arm": i + "_mse", "x": row["trials"][t][XK], "y": row["trials"][t]["test"]["all"]})
     return {"kind": "panels", "out": os.path.join(HERE, "figs", f"ft_edge{SUF}_search_picks"), "records": recs, "arms": arms,
             "sharey": False, "xscale": "log", "yscale": "log",
+            # one panel: the legend in a box of its own beside it (it is wider than one plot box)
+            **({"legend_spare": True, "ncols": 2} if len(PAIRS) == 1 else {}),
             "xlabel": r"$\mathrm{MSE}_{\rm val}(\ln|\mathcal{M}|^2)$" if XK == "val_mse" else
                       r"$\mathrm{med}_{\rm val}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$", "ylabel": R.YR,
             "panels": [dict({"label": R.TARGETS[tg]}, **vb_labels(tg)) for _, tg, proto in PAIRS]}   # the protocol (batch searched / full) in the caption: the process label names the process only

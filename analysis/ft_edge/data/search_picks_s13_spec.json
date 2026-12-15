@@ -1,0 +1,194 @@
+{
+"kind": "panels",
+"out": "/home/joaquin/work/FA/analysis/ft_edge/figs/ft_edge_s13_search_picks",
+"records": [
+{
+"panel": 0,
+"arm": "scr",
+"x": 9.131166734732687e-06,
+"y": 9.342373232357204e-06
+},
+{
+"panel": 0,
+"arm": "scr",
+"x": 2.685093932086602e-05,
+"y": 2.730464984779246e-05
+},
+{
+"panel": 0,
+"arm": "scr",
+"x": 1.3327931810636073e-05,
+"y": 1.3734979802393354e-05
+},
+{
+"panel": 0,
+"arm": "scr",
+"x": 1.904507735162042e-05,
+"y": 1.892545333248563e-05
+},
+{
+"panel": 0,
+"arm": "scr",
+"x": 1.2894329302071128e-05,
+"y": 1.2644954040297307e-05
+},
+{
+"panel": 0,
+"arm": "scr",
+"x": 3.9021484553813934e-05,
+"y": 4.03001467930153e-05
+},
+{
+"panel": 0,
+"arm": "scr",
+"x": 2.339313505217433e-05,
+"y": 2.2503898435388692e-05
+},
+{
+"panel": 0,
+"arm": "scr",
+"x": 1.0368667062721215e-05,
+"y": 1.0685982488212176e-05
+},
+{
+"panel": 0,
+"arm": "scr",
+"x": 7.893700967542827e-06,
+"y": 8.420919584750663e-06
+},
+{
+"panel": 0,
+"arm": "scr",
+"x": 7.352468401222723e-06,
+"y": 7.3220444392063655e-06
+},
+{
+"panel": 0,
+"arm": "scr",
+"x": 1.2407821486704051e-05,
+"y": 1.236135904036928e-05
+},
+{
+"panel": 0,
+"arm": "sp",
+"x": 4.438422911334783e-05,
+"y": 4.183373675914481e-05
+},
+{
+"panel": 0,
+"arm": "sp",
+"x": 0.0001560900273034349,
+"y": 0.0001587542938068509
+},
+{
+"panel": 0,
+"arm": "sp",
+"x": 0.00012458389392122626,
+"y": 0.00012543628690764308
+},
+{
+"panel": 0,
+"arm": "sp",
+"x": 0.00010960055806208402,
+"y": 0.00010796336573548615
+},
+{
+"panel": 0,
+"arm": "sp",
+"x": 3.335699875606224e-05,
+"y": 3.314368586870842e-05
+},
+{
+"panel": 0,
+"arm": "sp",
+"x": 0.00010749632201623172,
+"y": 0.00010333872342016548
+},
+{
+"panel": 0,
+"arm": "sp",
+"x": 0.00022848992375656962,
+"y": 0.00023114967916626483
+},
+{
+"panel": 0,
+"arm": "sp",
+"x": 3.0138460715534166e-05,
+"y": 2.969318302348256e-05
+},
+{
+"panel": 0,
+"arm": "sp",
+"x": 4.3030537199229e-05,
+"y": 4.3369713239371777e-05
+},
+{
+"panel": 0,
+"arm": "sp",
+"x": 3.3453085052315146e-05,
+"y": 3.319385359645821e-05
+},
+{
+"panel": 0,
+"arm": "sp",
+"x": 5.92411779507529e-05,
+"y": 5.88258117204532e-05
+},
+{
+"panel": 0,
+"arm": "scr_mse",
+"x": 7.893700967542827e-06,
+"y": 8.420919584750663e-06
+},
+{
+"panel": 0,
+"arm": "sp_mse",
+"x": 3.0138460715534166e-05,
+"y": 2.969318302348256e-05
+}
+],
+"arms": {
+"scr": {
+"label": "from scratch",
+"color": "blue",
+"marker": "s",
+"line": ""
+},
+"scr_mse": {
+"label": "from scratch, lowest $\\mathrm{MSE}_{\\rm val}$",
+"color": "blue",
+"marker": "s",
+"line": "",
+"open": true,
+"ms": 13
+},
+"sp": {
+"label": "from scratch, parent's standardization",
+"color": "orange",
+"marker": "P",
+"line": ""
+},
+"sp_mse": {
+"label": "from scratch, parent's standardization,\nlowest $\\mathrm{MSE}_{\\rm val}$",
+"color": "orange",
+"marker": "P",
+"line": "",
+"open": true,
+"ms": 13
+}
+},
+"sharey": false,
+"xscale": "log",
+"yscale": "log",
+"legend_spare": true,
+"ncols": 2,
+"xlabel": "$\\mathrm{med}_{\\rm val}\\,|\\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$",
+"ylabel": "median $|\\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$",
+"panels": [
+{
+"label": "$e^{+}e^{-}\\to t\\bar t$, one loop",
+"ylabel": "median $|\\ln((V/B)_{\\rm pred}/(V/B)_{\\rm true})|$",
+"xlabel": "$\\mathrm{med}_{\\rm val}\\,|\\ln((V/B)_{\\rm pred}/(V/B)_{\\rm true})|$"
+}
+]
+}
