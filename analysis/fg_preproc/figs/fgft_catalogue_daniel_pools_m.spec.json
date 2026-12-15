@@ -53,6 +53,8 @@
    "y": 0.00619552144780755
   }
  ],
+ "boxes": false,
+ "jitter": 0.35,
  "rule_before": [
   0
  ]

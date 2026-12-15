@@ -14,7 +14,7 @@
    "open": true
   }
  },
- "legend": "lower right",
+ "legend": "upper left",
  "xscale": "log",
  "xlabel": "$\\mathrm{med}\\,|\\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$",
  "groups": [
@@ -115,5 +115,7 @@
    "y": 0.0005724573566112667
   }
  ],
+ "boxes": false,
+ "jitter": 0.35,
  "rule_before": []
 }
