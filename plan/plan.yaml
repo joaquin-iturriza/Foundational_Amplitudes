@@ -18541,6 +18541,17 @@ entries:
       blew_up() 2x rule (bb16afe17; reuse tools/kit_curves.blowup or mixture_ab best-before-spike), extrap_explain storyline4b.py:308
       sqrt(s) in the legend title (fa3ae62a7; fa-figures: energy goes in the caption). Steps 43-45 wait on a fresh repo-reviewer
       after 03:25 local once those two fixes land.'
+  - at: '2026-12-15T01:56:33+00:00'
+    text: '2026-12-15 step 46 built, commit 38a3411c2 (pushed): plan.owed_requests/owed_lines (tools/plan.py) print ''OWED
+      <entry> step N: <his words> (<minute>), nothing sent for H h, waits on <wait>'' in plan next; stop_conditions.routine_owed,
+      called from plan_check.py (main session, note only, disableable as plan_check.py:routine_owed). Tests tests/test_plan_owed_requests.py,
+      6 pass: fg_preproc step 5 at 17:34 listed (8 h), a finding sent 20:05 clears it, one sent before does not, a plan heard
+      --step mapping counts, a ZZZ-like figure sent 18:33 under analysis/fg_preproc/ does not clear it unless the step names
+      that path, ROUTINE note fires on ''nothing new'' and not when the message names the entry or 4 of his words, never for
+      an agent. Live plan at 38a3411c2 lists 7: agent_redesign 38 and 42 (from 12-04), kit_benchmark 25 (15 h), extrap_explain
+      10 (1 h), loop_r 9 and 10 (8 h), fg_preproc 5 (from 17:34). Deviation from the brief: a sent figure of the entry counts
+      only under a path the step names, since the brief''s any-figure rule leaves fg_preproc unlisted (zzz_delta.png sent
+      18:33Z after 17:34).'
   handoff:
     state: 'Step 42 is on branch ar42 (worktrees/wt-ar42, commits 70d3329c3..b03ffa231), not merged. The harm tests and recorded
       misfires are in tests/test_check_harms.py (commit 70d3329c3 onward). Applied: entry 12 piped --check/--help pass (fb8aa2821);
