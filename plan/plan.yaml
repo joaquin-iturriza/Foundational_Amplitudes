@@ -108777,7 +108777,7 @@ entries:
     '4': FA-jeanzay-81ee1c76 FA-jeanzay-3599816f FA-jeanzay-f32c484e FA-jeanzay-471c97ae
     '6': FA-jeanzay-3e0743e1
     '7': FA-ccin2p3-7a78d915
-    '5': FA-jeanzay-2e94b357
+    '5': FA-jeanzay-2e94b357 FA-jeanzay-5acc1d67
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
     '2': '2026-12-14T10:59:30+00:00'
@@ -108785,7 +108785,7 @@ entries:
     '3': '2026-12-14T18:33:35+00:00'
     '6': '2026-12-15T01:59:09+00:00'
     '7': '2026-12-15T01:10:22+00:00'
-    '5': '2026-12-15T01:19:44+00:00'
+    '5': '2026-12-15T02:16:24+00:00'
   handoff:
     state: 'Part B (Joaquin d dbar->ZZZ show me): figs/zzz_delta passed the main session cold read; figs/zzz_regions v4 sent
       (analysis/fg_preproc/zzz_show.py @a098b6e6e; captions in scratchpad zzz_*.caption.txt); y range not capped at 1.5 because
