@@ -32214,6 +32214,8 @@ entries:
       under the size rule. Report handed back for Joaquin''s go. [numbers in backups/kit_2026-12-04/plan_private_text.jsonl]'
   step_waits:
     '25': detach step30_verify4 (the history rewrite of step 30 runs before the write-up adds KIT benchmark numbers to results.tex)
+    '30': 'D952 hold in force (2026-12-14T17:34, "2. not for now", covers kit_twoloop_data:git_history_rewrite): part 2 (dry
+      run, verify, purge draft) done; part 3, the real rewrite, held until D952 is released'
   handoff:
     state: '2026-12-13 owner af24d02309d9023b5 closing at ~300k. STEP 30: dry run and verify DONE and read (finding 2026-12-13,
       numbers in its private part): /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/dryrun/
@@ -41023,6 +41025,7 @@ entries:
     '27': '2026-12-08T03:25:04+00:00'
     '28': '2026-12-08T15:07:59+00:00'
     '25': '2026-12-13T18:37:29+00:00'
+    '30': '2026-12-15T01:11:42+00:00'
   links:
   - decision: D786
     clause: every process and stratum the benchmark scores
