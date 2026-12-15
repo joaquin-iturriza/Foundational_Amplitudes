@@ -101327,7 +101327,7 @@ entries:
     '2': 2026-12-16 the main session's cold read of the 24 e+e- -> H H nu_e nu_e~ figures at 365/500/1000/3000 GeV handed
       back 2026-12-15 (captions scratchpad caps_ee.json), then the results.tex sec:extrap-copy write-up
     '10': detach s4bft_drive14_d955
-    '8': 2026-12-16 next owner submits B2 (owner closed at the context line; hand-off 2026-12-15)
+    '8': detach stageB_B2_submit
   targets:
   - batch: smoke
     wall_h: 1.0
@@ -102635,7 +102635,7 @@ entries:
     '2': '2026-12-15T01:10:13+00:00'
     '9': '2026-12-14T18:15:44+00:00'
     '10': '2026-12-15T14:00:20+00:00'
-    '8': '2026-12-15T15:24:12+00:00'
+    '8': '2026-12-15T15:35:35+00:00'
   links:
   - decision: D716
     clause: 'extrap_explain: the 3 W-plus-b probes wait for the relabel'
