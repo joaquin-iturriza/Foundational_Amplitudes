@@ -1,0 +1,56 @@
+{
+ "kind": "box",
+ "out": "/home/joaquin/work/FA/analysis/fg_preproc/figs/fgft_target_best_m",
+ "arms": {
+  "Fg": {
+   "label": "target $\\ln(|\\mathcal{M}|^2/F_g)$",
+   "color": "blue"
+  },
+  "R": {
+   "label": "target $\\ln(|\\mathcal{M}|^2/F_R)$",
+   "color": "vermillion",
+   "open": true
+  }
+ },
+ "legend": "lower right",
+ "xscale": "log",
+ "xlabel": "$\\mathrm{med}\\,|\\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$",
+ "groups": [
+  "$e^+e^-\\to H\\nu_\\mu\\bar\\nu_\\mu Z$",
+  "$u\\bar u\\to\\gamma d\\bar d gZ$",
+  "$gg\\to ZH$"
+ ],
+ "mark_n": 3,
+ "records": [
+  {
+   "arm": "R",
+   "group": 0,
+   "y": 0.0800018459558487
+  },
+  {
+   "arm": "Fg",
+   "group": 0,
+   "y": 0.06086680851876736
+  },
+  {
+   "arm": "R",
+   "group": 1,
+   "y": 0.15837178379297256
+  },
+  {
+   "arm": "Fg",
+   "group": 1,
+   "y": 0.16837014257907867
+  },
+  {
+   "arm": "R",
+   "group": 2,
+   "y": 0.00027855249936692417
+  },
+  {
+   "arm": "Fg",
+   "group": 2,
+   "y": 0.0002962266735266894
+  }
+ ]
+}

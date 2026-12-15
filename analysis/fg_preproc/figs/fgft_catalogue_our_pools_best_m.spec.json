@@ -1,0 +1,67 @@
+{
+ "kind": "box",
+ "out": "/home/joaquin/work/FA/analysis/fg_preproc/figs/fgft_catalogue_our_pools_best_m",
+ "arms": {
+  "v4qn": {
+   "label": "our catalogue",
+   "color": "blue"
+  },
+  "danqn": {
+   "label": "Daniel's catalogue",
+   "color": "vermillion",
+   "open": true
+  }
+ },
+ "legend": "upper left",
+ "xscale": "log",
+ "xlabel": "$\\mathrm{med}\\,|\\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$",
+ "groups": [
+  "$e^+e^-\\to H\\nu_\\mu\\bar\\nu_\\mu Z$",
+  "$u\\bar u\\to\\gamma d\\bar d gZ$",
+  "$gg\\to ZH$",
+  "$u\\bar u\\to d\\bar d Z$"
+ ],
+ "mark_n": 3,
+ "records": [
+  {
+   "arm": "danqn",
+   "group": 0,
+   "y": 0.08151941746473312
+  },
+  {
+   "arm": "v4qn",
+   "group": 0,
+   "y": 0.03748301602900028
+  },
+  {
+   "arm": "danqn",
+   "group": 1,
+   "y": 0.14181414991617203
+  },
+  {
+   "arm": "v4qn",
+   "group": 1,
+   "y": 0.0760660357773304
+  },
+  {
+   "arm": "danqn",
+   "group": 2,
+   "y": 9.939548544934951e-05
+  },
+  {
+   "arm": "v4qn",
+   "group": 2,
+   "y": 0.00012165464795543812
+  },
+  {
+   "arm": "danqn",
+   "group": 3,
+   "y": 0.011106574907898903
+  },
+  {
+   "arm": "v4qn",
+   "group": 3,
+   "y": 0.0068127745762467384
+  }
+ ]
+}
