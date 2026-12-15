@@ -517,6 +517,5 @@
   "label": "bulk events' range"
  },
  "fit_top": true,
- "legend_cell": true,
  "fit_pad": 0.06
 }

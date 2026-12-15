@@ -511,7 +511,8 @@
   "hi": 1.7387111200893064,
   "label": "bulk events' range"
  },
- "legend_cell": true,
  "fit_top": true,
- "fit_pad": 0.06
+ "fit_pad": 0.06,
+ "h_mult": 1.5,
+ "legend_pt": "min"
 }

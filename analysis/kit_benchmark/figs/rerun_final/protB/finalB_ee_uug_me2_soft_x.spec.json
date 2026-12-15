@@ -873,5 +873,6 @@
  },
  "fit_top": true,
  "fit_pad": 0.06,
- "legend_cell": true
+ "h_mult": 1.5,
+ "legend_pt": "min"
 }
