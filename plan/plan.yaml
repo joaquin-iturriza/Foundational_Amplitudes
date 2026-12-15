@@ -94157,12 +94157,7 @@ entries:
   decisions:
   - D631
   - D636
-  next:
-    3: 'Step 9 (step 8''s ''both beyond'' branch on e+e- -> t t~ one loop: N@S/SP 2.84 beyond 2.05): the rest of the fine-tune
-      path, one change each against SP (scratch with the parent''s standardization) at S''s step-3 settings, D_train 3162,
-      8500 steps, seeds 42-44: the parent''s tokenizer, the parent''s input (momentum and mass) statistics, the head map,
-      the shrink-perturb init; read each against SP in test median |ln| per region and the trajectory measure; design, review,
-      submit at site pick''s width'
+  next: null
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -96915,8 +96910,7 @@ entries:
       analysis/ft_edge/data/{step6_runs,step10_runs,step11_runs,cells,search_read_s7}.json, sweep/sweep_config_ftedge_s11_{ft,scr,sp}_ee_ttbar_nlo.yaml,
       tests/test_ft_edge_step2_read.py
     written: '2026-12-14T20:37:51+00:00'
-  step_waits:
-    '3': FA-ccin2p3-cc7267c4
+  step_waits: {}
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -97382,14 +97376,6 @@ entries:
       by: a055df9c90a040366
     checked_by: af71385debac9f8ab
     checked_at: '2026-12-13T17:40:09+00:00'
-  step_why:
-    3:
-      feeds: which part of the fine-tune path, beyond the target standardization, loses the edge on a target the parent never
-        saw (D631)
-      if:
-      - 'one change beyond SP''s seed spread: that part is the path''s remaining loss, reported with its figure and a repair
-        designed'
-      - 'none beyond: the 2.84 is their combination, read pairwise next'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
