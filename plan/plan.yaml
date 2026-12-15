@@ -93086,6 +93086,32 @@ entries:
     - 8
     answered_at: '2026-12-14T17:53:08.246000+00:00'
     decision: D945
+  - ask: 'Scope: whether the meeting''s interpolation comparison gets a new ''any kind of magic'' conditioning arm after your
+      2026-12-14 words on this entry. The 2026-11-27 notes ask to ''compare (i) PIDs through MLP, (ii) external-particle vectors,
+      (iii) Feynman diagrams through same MLP, (iv) any kind of magic. Maybe compare to some kind of LLM result?''. Done:
+      pIDs against quantum numbers (level within the seed spread on every group); the diagrams stay off by your 2026-12-01
+      decision (D709: ''We shouldn''t use the diagram encoder anyway for this''); the LLM reference is the finished LLoCa-against-LLM
+      comparison on Daniel''s 1501-process catalogue. Left: a fourth conditioning of our own invention, at searched HPs with
+      3 seeds (about 21 GPU-h per pretraining at the large catalog_v4 cell, so of order 100-200 GPU-h with its short HP search).
+      You wrote on 2026-12-14 ''the comparison is mostly settled, I don''t understand what exactly requires to keep working
+      on this'', and the meeting-plan item is on hold since 2026-12-04. Do you want such a fourth conditioning designed and
+      run, or is the comparison closed at pIDs against quantum numbers?'
+    at: '2026-12-15T01:07:22+00:00'
+    searched: site decisions --project FA (D622 keeps every meeting-notes item; D709 diagrams off; D789 holds item meeting_plan;
+      D788 the draft's storyline first; D942 on this entry questions further work; D633 HPs and seeds); docs/results.tex sec:bigrun;
+      plan llm_compare (done, par:llmcmp_level); plan qn_embedding step 2 and its wait note. No decision says whether a new
+      conditioning arm is wanted after D942.
+    prior: 'D709: "We shouldn''t use the diagram encoder anyway for this, it''s great that we catched it, it should be disabled
+      by default, I don''t understand why you would put it there". D788: "The full priority is the storyline in the draft,
+      and any work after that like the 2 loop entry, and so on, anything else that is not needed for this will not resume"
+      (D789 holds meeting_plan). D942: "5. Leave? but in any case, the comparison is mostly settled, I don''t understand what
+      exactly requires to keep working on this". D945: "2. keep them" (the five one-entry-out pretrainings). Earlier results:
+      finding 2026-12-14T14:53 (quantum numbers against pIDs level on every group within the seed spread); par:llmcmp_level
+      (llm_compare, done: LLoCa against the LLM on Daniel''s 1501-process catalogue in Suprio''s setup).'
+    blocks: 'step 2 (the meeting''s interpolation comparison: its remaining ''any kind of magic'' conditioning arm); the five
+      one-entry-out reads (steps 4-8) go on'
+    blocks_steps: &id004
+    - 2
   step_why:
     2:
       feeds: which conditioning the final foundation model uses (D630, D622)
@@ -94012,6 +94038,31 @@ entries:
   - text: every number there should earn it's place
     said_at: 2026-11-28T19:09
     at: '2026-12-14T17:17:09+00:00'
+  ask: 'Scope: whether the meeting''s interpolation comparison gets a new ''any kind of magic'' conditioning arm after your
+    2026-12-14 words on this entry. The 2026-11-27 notes ask to ''compare (i) PIDs through MLP, (ii) external-particle vectors,
+    (iii) Feynman diagrams through same MLP, (iv) any kind of magic. Maybe compare to some kind of LLM result?''. Done: pIDs
+    against quantum numbers (level within the seed spread on every group); the diagrams stay off by your 2026-12-01 decision
+    (D709: ''We shouldn''t use the diagram encoder anyway for this''); the LLM reference is the finished LLoCa-against-LLM
+    comparison on Daniel''s 1501-process catalogue. Left: a fourth conditioning of our own invention, at searched HPs with
+    3 seeds (about 21 GPU-h per pretraining at the large catalog_v4 cell, so of order 100-200 GPU-h with its short HP search).
+    You wrote on 2026-12-14 ''the comparison is mostly settled, I don''t understand what exactly requires to keep working
+    on this'', and the meeting-plan item is on hold since 2026-12-04. Do you want such a fourth conditioning designed and
+    run, or is the comparison closed at pIDs against quantum numbers?'
+  waiting_since: '2026-12-15T01:07:22+00:00'
+  searched: site decisions --project FA (D622 keeps every meeting-notes item; D709 diagrams off; D789 holds item meeting_plan;
+    D788 the draft's storyline first; D942 on this entry questions further work; D633 HPs and seeds); docs/results.tex sec:bigrun;
+    plan llm_compare (done, par:llmcmp_level); plan qn_embedding step 2 and its wait note. No decision says whether a new
+    conditioning arm is wanted after D942.
+  ask_prior: 'D709: "We shouldn''t use the diagram encoder anyway for this, it''s great that we catched it, it should be disabled
+    by default, I don''t understand why you would put it there". D788: "The full priority is the storyline in the draft, and
+    any work after that like the 2 loop entry, and so on, anything else that is not needed for this will not resume" (D789
+    holds meeting_plan). D942: "5. Leave? but in any case, the comparison is mostly settled, I don''t understand what exactly
+    requires to keep working on this". D945: "2. keep them" (the five one-entry-out pretrainings). Earlier results: finding
+    2026-12-14T14:53 (quantum numbers against pIDs level on every group within the seed spread); par:llmcmp_level (llm_compare,
+    done: LLoCa against the LLM on Daniel''s 1501-process catalogue in Suprio''s setup).'
+  blocks: 'step 2 (the meeting''s interpolation comparison: its remaining ''any kind of magic'' conditioning arm); the five
+    one-entry-out reads (steps 4-8) go on'
+  blocks_steps: *id004
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
