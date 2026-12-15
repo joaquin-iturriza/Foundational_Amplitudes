@@ -42603,6 +42603,7 @@ entries:
       the title and the TOC overrun into the footer (TOC now ends on p2, pages from p2 on shift +1); Fig. loops_vbu [H]->[tbp],
       caption off the page number (p48). Fig. 32 caption checked at 150 dpi: no defect. Last full PDF sent to Joaquin: draft_1208_ratio_asinh.pdf
       at b6c805f (2026-12-08T14:06).'
+    sent: 2026-12-15T00:52
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
