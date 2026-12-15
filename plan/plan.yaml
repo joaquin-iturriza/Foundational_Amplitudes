@@ -102723,6 +102723,14 @@ entries:
       E31078: step 10 trial FA-jeanzay-be32d5e3 died of JZ WORK quota (Errno 122) at step 7296/7680, val loss 25 -> 6.4e5
       before it (a blow-up, listed apart at the step 10 read); requeued by the next s4bft_drive14_d955 restart once the JZ
       quota is cleared.'
+  - at: '2026-12-15T17:04:21+00:00'
+    text: '2026-12-15 18:10: step 10 off Jean Zay while its WORK quota is full (every JZ trial dies on Errno 122 writing train_steps.tmp.npz;
+      E31363, E31364 logs read and acked): detach s4bft_drive14_d955 stopped (SIGTERM 18:02, E31384 acked) and relaunched
+      as detach s4bft_drive14_jzquota, the same 14 shard commands without --allow-jeanzay (scratchpad s4bft_*_nojz.sh); step
+      10 waits on it. Driver states: 1370 JZ trials at status retry (requeued off JZ by these drivers), none running on JZ;
+      the one JZ trial still pending, FA-jeanzay-fd1e2279 (s4bft_species_v4_uux_ghttx_d2_t800), cancelled (scancel 1910407):
+      it turns ''lost'' and is retaken at the next driver start with --retry-lost (sweep/drive.py:258). Put --allow-jeanzay
+      back when the JZ archive jobs FA-jeanzay-10b13e35 / 8f0a79e9 have freed WORK.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
