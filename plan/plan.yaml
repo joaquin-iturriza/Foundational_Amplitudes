@@ -16676,12 +16676,10 @@ entries:
       FA-jeanzay-e0b2c88a
     '43': FA-ccin2p3-10e109b7 FA-ccin2p3-fc1010ec
   owner:
-    agent: addbcdd73fb8aafbb
+    agent: ae8e36c57e7e52aab
     state: working
-    since: '2026-12-15T15:31:33+00:00'
-    state_at: '2026-12-15T22:50:07.660000+00:00'
-    context: 291361
-    context_at: '2026-12-15T22:50:10+00:00'
+    since: '2026-12-15T22:56:54+00:00'
+    state_at: '2026-12-15T22:56:54+00:00'
   designs:
   - at: '2026-10-30T19:52:22+00:00'
     question: 'Can lxplus''s HTCondor GPU nodes run FA jobs: does the env activate, the GPU show, the xformers attention kernel
