@@ -65951,6 +65951,8 @@ entries:
       FA-ccin2p3-8544794c (tools/eval_delta.py on the best checkpoints of the six in-band Z+1g slim trials 2268/2403/2300/2256/2319/2192,
       out $SCRATCH/zz_split_anatomy: per-event mu and trained sigma on val/test/train): where the high group''s val mu error
       sits (by y_min, against sigma), then draw the split figure with zng_split_anatomy.py and hand it back'
+    37: Send Joaquin the three Z+ng learning-rate figures redrawn 2x2 as sent back on 2026-12-04 (set-aside item 27, told
+      to him 2026-12-15 as still owed); held by D902 until its release
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -66574,6 +66576,11 @@ entries:
         them, reported with the figure'
       - 'the error is spread over all val events with train fit equal: a generalization gap opening in the anneal, reported
         with the figure'
+    37:
+      feeds: his 2026-12-04 request for the Z+ng lr-optimization plots
+      if:
+      - 'released or he asks: redraw 2x2, cold read, send'
+      - 'still held: it waits, listed in every status'
   owner:
     agent: a395a2b4328a85cdc
     state: stopped
