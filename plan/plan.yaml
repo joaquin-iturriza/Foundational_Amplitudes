@@ -16630,9 +16630,9 @@ entries:
       71602535 cap_owed_*.txt)
   owner:
     agent: adebe651be9e37678
-    state: working
+    state: stopped
     since: '2026-12-15T03:42:09.407000+00:00'
-    state_at: '2026-12-15T04:04:47.269000+00:00'
+    state_at: '2026-12-15T04:08:15.951000+00:00'
     context: 153502
     context_at: '2026-12-15T04:18:30+00:00'
   designs:
@@ -94261,9 +94261,9 @@ entries:
       HPO objective stay on val_loss_no_reg'
   owner:
     agent: a2704cf753ad671e2
-    state: working
+    state: stopped
     since: '2026-12-15T02:36:29.141000+00:00'
-    state_at: '2026-12-15T04:04:36.410000+00:00'
+    state_at: '2026-12-15T04:06:09.717000+00:00'
     context: 228504
     context_at: '2026-12-15T04:18:45+00:00'
   designs:
