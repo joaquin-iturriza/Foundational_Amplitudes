@@ -100451,7 +100451,53 @@ entries:
       D877/D890/D918.'
   step_waits:
     '2': FA-ccin2p3-ebce130d
-    '8': FA-ccin2p3-40913f6c FA-ccin2p3-76cce050 FA-ccin2p3-f979a813 FA-ccin2p3-eaac3a1d FA-ccin2p3-826cd93b FA-ccin2p3-8b577f58
+    '8': 'FA-ccin2p3-580ffe9c
+
+      FA-ccin2p3-e1f44e5c
+
+      FA-ccin2p3-9eaf91cc
+
+      FA-ccin2p3-863ea2dc
+
+      FA-ccin2p3-c7300f86
+
+      FA-ccin2p3-0c8d7ef2
+
+      FA-ccin2p3-40f823aa
+
+      FA-ccin2p3-0e16582c
+
+      FA-ccin2p3-e5daa673
+
+      FA-ccin2p3-db7cca87
+
+      FA-ccin2p3-43681b89
+
+      FA-ccin2p3-080f15bf
+
+      FA-ccin2p3-5701ad74
+
+      FA-ccin2p3-e12d98ec
+
+      FA-ccin2p3-8e062645
+
+      FA-ccin2p3-1551af4e
+
+      FA-ccin2p3-1a689c0c
+
+      FA-ccin2p3-a00c2ab9
+
+      FA-ccin2p3-8f1ed304
+
+      FA-ccin2p3-85a462cf
+
+      FA-ccin2p3-c345c642
+
+      FA-ccin2p3-365cdfbd
+
+      FA-ccin2p3-1bcabbad
+
+      FA-ccin2p3-4ff41afa FA-ccin2p3-4ff41afa'
     '10': detach s4bft_drive14
   targets:
   - batch: smoke
@@ -101710,7 +101756,7 @@ entries:
     '5': '2026-12-07T20:42:07+00:00'
     '6': '2026-12-07T21:31:51+00:00'
     '7': '2026-12-07T21:54:19+00:00'
-    '8': '2026-12-14T23:44:22+00:00'
+    '8': '2026-12-15T01:07:47+00:00'
     '3': '2026-12-09T12:21:15+00:00'
     '2': '2026-12-15T00:41:51+00:00'
     '9': '2026-12-14T18:15:44+00:00'
