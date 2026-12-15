@@ -100238,7 +100238,7 @@ entries:
   step_waits:
     '2': FA-ccin2p3-ebce130d
     '8': FA-ccin2p3-40913f6c FA-ccin2p3-76cce050 FA-ccin2p3-f979a813 FA-ccin2p3-eaac3a1d FA-ccin2p3-826cd93b FA-ccin2p3-8b577f58
-    '10': detach s4bft_drive10b, detach s4bft_drive_shard7, detach s4bft_species_tth
+    '10': detach s4bft_drive14
   targets:
   - batch: smoke
     wall_h: 1.0
@@ -101479,7 +101479,7 @@ entries:
     '3': '2026-12-09T12:21:15+00:00'
     '2': '2026-12-15T00:41:51+00:00'
     '9': '2026-12-14T18:15:44+00:00'
-    '10': '2026-12-14T23:44:05+00:00'
+    '10': '2026-12-15T00:49:29+00:00'
   links:
   - decision: D716
     clause: 'extrap_explain: the 3 W-plus-b probes wait for the relabel'
