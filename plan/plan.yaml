@@ -109589,6 +109589,15 @@ entries:
       train_smix) before data_mmap''s pool_stub path is reached, so a stubbed train pool never reaches the stub reader under
       require_cache. E34074 left open for the next owner. cat_read.py one-run on trial_1333 (FA-ccin2p3-da8e07a1): U 63, U0
       16, loop 16, const_vb 13, tree 1045; median m U 0.267, U0 0.253, loop 0.0062, tree 0.283.'
+  - at: '2026-12-16T03:37:36+00:00'
+    text: '2026-12-16 ~05:00 CET (owner ae626a675806563fe). E34074 fixed 1f3d40703 (datagen.ensure_dataset returns a stubbed
+      train pool under require_cache; tests/test_require_cache_stub.py fails without it) and acked. Parity FA-ccin2p3-5351968b
+      then failed in the stubbed section at data_mmap._open_run: the V/B path np.loads each one-loop train pool''s rows, so
+      V/B cannot run on stubs; 2cf7b8213 refuses that by name, the test expects the refusal on V/B arms, m10_parity.sh adds
+      the plain V/B arm (vb). Rerun FA-ccin2p3-9d94cd0a (steps 15 and 10 wait on it). Step 10: rev 2 FIX (stub path, vb arm,
+      the parity renames shared catalogue train pools while it runs), rev 3 PASS (reviewer a2c70d1c9374328c7): the pair (two
+      trial_1333 reruns, V/B and V/B - U, on-R list = 16 loop-induced + 13 const_vb from cat_read.groups on CC''s cat_loop_ready_cc.json)
+      goes after 9d94cd0a ends, on CC, wall target 6 h x 2 recorded (m10_pair).'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
