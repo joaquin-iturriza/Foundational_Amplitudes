@@ -103030,6 +103030,14 @@ entries:
       (scripts/job_mimic_stageb_dcsubset.sh). (4) Step 2: 58 non-e+e- storyline4b captions rebuilt, check_caption OK, one
       sentence per figure from the plotted data (analysis/extrap_explain/captions/, 913a98765); none of the 58 was sent before
       (sha1 search of .claude/.sent_figs: only the 24 e+e- per-energy figures).'
+  - at: '2026-12-16T03:11:39+00:00'
+    text: '2026-12-16 04:15: E33843-E33937 (80 RUN events, CC step-10 trials of the s4bft_*_d6_t8500 sweeps): all killed by
+      CC /sps going permission-denied ~11:50 site time (PermissionError Errno 13 on runs/<sweep>/trial_*/train_steps.tmp.npz
+      in base_experiment._write_step_log, 6 logs read; 74 wrote no log, their .out on /sps); every one of the 80 trials is
+      already ''observed'' on a later run (driver_state lost_runs); acked, nothing resubmitted. /sps writable again (touch
+      04:10). Step 8: design re-recorded and PASSED (a8051d97c1c3a02a0); B2 FA-ccin2p3-d91faab9 RUNNING on CC batch (1 GPU,
+      --time 2 h, 2 GPU-h); the 8 dc_ mimicB pools audited 8/8 (FA-ccin2p3-ee41fbe1). New step: the 5 dc_ pools B1 wrote at
+      the catalog train_lhe path are to be removed after B2.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
