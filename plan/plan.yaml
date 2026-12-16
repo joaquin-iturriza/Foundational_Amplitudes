@@ -108434,7 +108434,7 @@ entries:
       - 'three PARITY_OK: the memmap V/B path stands and step 10''s design rev 2 is recorded and reviewed'
       - 'a PARITY_FAIL again: the next difference is traced and fixed, the parity rerun'
   step_waits:
-    '15': FA-ccin2p3-5351968b
+    '15': FA-ccin2p3-9d94cd0a
     '10': 'the next owner of loop_r: record design rev 2 (draft worktrees/loopr_catread/analysis/loop_r/data_design_step10_rev2/*.txt;
       cat_read shown on trial_1333 by FA-ccin2p3-da8e07a1) and launch the design-reviewer; the pair does not wait on the parity
       (D928)'
@@ -108455,7 +108455,7 @@ entries:
     '16': '2026-12-07T18:26:54+00:00'
     '17': '2026-12-07T18:26:56+00:00'
     '9': '2026-12-15T01:05:22+00:00'
-    '15': '2026-12-16T03:27:46+00:00'
+    '15': '2026-12-16T03:35:27+00:00'
     '10': '2026-12-16T03:18:37+00:00'
   targets:
   - batch: part1_read
