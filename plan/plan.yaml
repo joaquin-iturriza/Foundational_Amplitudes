@@ -98661,9 +98661,9 @@ entries:
         data saving and distributions'
   owner:
     agent: ad63fe09636b3f568
-    state: working
+    state: stopped
     since: '2026-12-16T00:41:54+00:00'
-    state_at: '2026-12-16T00:41:54+00:00'
+    state_at: '2026-12-16T01:13:12.613000+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
