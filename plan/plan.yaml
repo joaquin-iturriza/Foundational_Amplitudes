@@ -101767,12 +101767,39 @@ entries:
     start: '2026-12-15T23:50:27+00:00'
     at: '2026-12-15T23:50:27+00:00'
   handoff:
-    state: x
-    decisions: x
-    ruled_out: x
-    running: x
-    files: x
-    written: '2026-12-16T00:20:44+00:00'
+    state: 'Owner a934e274493a8ea4a closed near the context limit (2026-12-16 01:30).
+
+      - Step 8 stage B: B2 FA-ccin2p3-a80b32bd read nothing, 208/208 reads errored (finding 2026-12-16T00:10 on this entry:
+      mimicB pools never audited; dc_ lhe reads resolved to the catalog''s 1e5 train_lhe pool). Fixed: scripts/job_mimic_stageb_read.sh
+      fails on any errored read (commit 1d9268cdf); mg5_pipeline_final.py lhe_pp_recipe keeps store_tag (commit 8703843bd,
+      tests/test_store_tag.py).
+
+      - In flight: 8 CC CPU audit shards of recipes/mimic_stageb_probes.yaml:train, FA-ccin2p3-05a66bb2 3f5cce7b 86179590
+      4018bec8 eec387f1 ec6db6db 22826f39 7cf29edf (step 8 waits on them).
+
+      - Next for step 8: apply /tmp/claude-1000/s/791708034371/scratchpad/subset_pool_noborn.diff to tools/subset_pool.py
+      (Born sidecar optional) with a born-less test; then one CC CPU job: `python tools/subset_pool.py --src recipes/mimic_stageb_dcsrc.yaml
+      --dst recipes/mimic_stageb_dcprobes.yaml --name <dc_> --select random --seed 0` for the 8 dc_ probes (commit 0833bde3a)
+      and `python tools/audit_pools.py recipes/mimic_stageb_dcprobes.yaml:train`; then `site submit ccin2p3 FA scripts/job_mimic_stageb_read.sh
+      --interactive --item extrap_explain --est-gpu-hours 2 --disk-gb 1 --hdr=--time=02:00:00`; then B3 compute with --grow-factors
+      and --grow-reads.
+
+      - Step 10: detach s4bft_drive14_cc94, 14 drivers with DRIVE_SITE_MAX=ccin2p3=94 (commit c16dd2d7b, tests/test_drive_site_max.py)
+      and --allow-jeanzay; Jean Zay quota-failed trials sit at retry in sweeps_local/s4bft_*/driver_state.json.
+
+      - Step 2: unwaited 2026-12-16 (`python3 tools/plan.py show extrap_explain`: step_waits has no 2); to do per the previous
+      hand-off (written 2026-12-15T01:31): rebuild the captions of the non-e+e- storyline4b figures with /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/cap/s4b7/mk.py
+      (its e+e- text is the old 3 TeV one; the 24 per-energy figures have /tmp/claude-1000/s/791708034371/scratchpad/cap/caps_ee.json),
+      list changes against /tmp/claude-1000/s/791708034371/scratchpad/prev_figs/, one sentence per figure, check_caption OK,
+      hand back; then the docs/results.tex sec:extrap-copy write-up.'
+    decisions: 'Joaquin''s: D632, D877, D890, D918, D926, D954, D955. Mine (re-justify): B2 on CC''s interactive partition
+      (the 100-job batch cap full); dc_ grown events = a random cut of the catalog''s own train_lhe block (the design''s ''train
+      blocks each cut from one full MadEvent run''); DRIVE_SITE_MAX 94 on CC (coordinator''s request for qn_embedding).'
+    ruled_out: retrying B2 on the batch queue against the drivers (refused 50 times, E31044); the earlier owners' list
+    running: the 8 audit shards above; detach s4bft_drive14_cc94
+    files: scripts/job_mimic_stageb_read.sh; mg5_pipeline_final.py; tests/test_store_tag.py; sweep/drive.py; tests/test_drive_site_max.py;
+      recipes/mimic_stageb_dcsrc.yaml; recipes/mimic_stageb_dcprobes.yaml; scratchpad subset_pool_noborn.diff, s4bft_*.sh
+    written: '2026-12-16T00:21:17+00:00'
   findings:
   - at: '2026-11-28T20:36:53+00:00'
     text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
