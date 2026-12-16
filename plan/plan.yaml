@@ -102903,6 +102903,20 @@ entries:
       with DRIVE_SITE_MAX=ccin2p3=94 (sweep/drive.py c16dd2d7b, tests/test_drive_site_max.py) so 5+ CC slots stay free for
       qn_embedding (cap_left 6 at 01:20); --allow-jeanzay on. (4) Step 2 unwaited 2026-12-16: storyline-4b captions of the
       non-e+e- figures not rebuilt yet (caption builder /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/cap/s4b7/mk.py).'
+  - at: '2026-12-16T01:10:02+00:00'
+    text: '2026-12-16 02:20: (1) Ended JZ runs FA-jeanzay-382800a7, a190312e, b1824cdb (step 10 trials of s4bft_no_BL_v4_ddx_hhttx_d4_t7680
+      #6, s4bft_no_BL_spin_dc_ddx_zhh_d2_t800 #7, s4bft_no_BL_spin_v4_gg_ghttx_d4_t7680 #6): sacct FAILED 0:53 after 5-7 s
+      on 2026-12-15 07:06, no log written (the WORK-quota wave); status retry in their driver_state.json, retaken by --retry-lost.
+      (2) JZ WORK project quota 424,130 of 500,000 files (lfs quota -p 20305284, 01:57); the supervisor''s JZ disk_watch last
+      read 2026-12-15 14:43 (ccj_checks.jsonl), so it does not watch; sweep/drive.py now reads the quota itself every 10 min
+      and sends no trial to JZ at >= 97% (485k) (d66624eb7, tests/test_drive_site_max.py::test_file_quota_drops_jeanzay; repo-reviewer
+      PASS); drivers relaunched as detach s4bft_drive14_jzfiles with DRIVE_SITE_MAX=ccin2p3=94 (CC cap 100: 6 slots left free).
+      (3) Step 8: the 8 stage-B audit shards ended; failures only on the dc_ catalog train_lhe pools (rows 100000 != n_train,
+      recipe id differs; dc_cux_cuxz train_lhe: identity stub of other bytes). subset_pool Born sidecar optional (faff5feea,
+      test_tree_pool_without_born); CC CPU job FA-ccin2p3-ee41fbe1 cuts the 8 dc_ mimicB pools and audits them and their sources
+      (scripts/job_mimic_stageb_dcsubset.sh). (4) Step 2: 58 non-e+e- storyline4b captions rebuilt, check_caption OK, one
+      sentence per figure from the plotted data (analysis/extrap_explain/captions/, 913a98765); none of the 58 was sent before
+      (sha1 search of .claude/.sent_figs: only the 24 e+e- per-energy figures).'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
