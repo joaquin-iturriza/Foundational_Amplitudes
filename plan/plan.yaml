@@ -108422,6 +108422,132 @@ entries:
       3 start-up, as sweep_config_catcase_v4_qn.yaml), 14 (CC /sps/lpnhe 100 GB free 2026-12-16, pair about 2.5 GB), 17, 18.
       Searched for check 5: target_over_born, V/B, trained on V/B, one-loop pools on, vob_now, D725, D757 in the entry and
       docs/results.tex.'
+  - at: '2026-12-16T03:35:34+00:00'
+    question: 'Step 10 rev 3 (plan loop_r step 10; D828''s catalogue extension on the target in force, D946 ''the preprocessing
+      is V/B-U now, not V/B''; read as the full catalogue pretraining pair): in one full catalog_v4 pretraining (recipes/catalog_v4_train.yaml,
+      1153 pools, trees on R), does training its one-loop pools on V/B - U (U = loop_factor.py double logs sum <T_I.T_J>/B
+      ln^2(s_hat/|s_IJ|)/2, from colour-correlated Borns where the Born has several colour structures, plus Coulomb and Sudakov
+      with heavy finals; forward on, soft x0 0.7, as every V/B - U run) beat the same pretraining with those pools on plain
+      V/B, per one-loop pool and region? If not at the catalogue''s HPs, does it at each arm''s own best lr (feature rule)?'
+    prior: 'Searched docs/results.tex (target_over_born, V/B, ''trained on V/B'', ''one-loop pools on'', data_saving, D366,
+      D725, D748, D757), sweep/sweep_config_cat*.yaml (target_over_born: none), plan show loop_r and site decisions --project
+      FA (D366, D725, D748, D757, D828, D946). (a) No catalogue run on V/B or V/B - U exists. (b) docs/results.tex par:vob_now
+      (2026-11-10, D366, line 4703): a matched V/B against V test at the template setup (LLoCa muP, MuonAdamW, HETEROSC, 8000
+      steps, 50000 events, seeds 42-44): on e+e- -> t t~ V/B gives a 3.9x lower median MSE(ln|V|) than V; the u u~ pool''s
+      V/B is constant (MSE 1.8e-24), which is why constant-V/B pools go on R (D375). (c) D748/D757 (loop_transfer_uudd): tree
+      + one-loop pretraining with the one-loop pools on V/B, fine-tuned on V/B, in memory on five 2->2 one-loop pools; its
+      read is the loop_transfer_uudd study (transfer_read.py), the only V/B pretraining so far. (d) Catalogue reference: catcase_v4_qn_fullT
+      trial_1333 (FA-ccin2p3-4d935e31, F_R on every pool, lr 8.379e-3, 134156 steps, batch 8192, val_loss_no_reg -2.438; held-out
+      one-loop group 3.2 in med|ln| against 0.48-0.83 on tree groups, catalog_case step 11). (e) This entry, single one-loop
+      pools at the V/B search bests: V/B - U better than V/B on u u~ -> d d~ (step 16, paired x -0.31 SE 0.096), u u~ -> Z
+      g (2.0x) and e+e- -> c c~ g (step 22s); V/B - U_full never better than V/B - U; level on u u~ -> Z Z (step 20) and g
+      g -> t t~ (steps 21, 23). Step 9 (u u~ -> d d~ g, matched_step9.json @4f8eaf362): V/B - U better than V/B from scratch
+      (paired x -0.484 SE 0.056) and fine-tuned from a V/B - U parent (-0.580 SE 0.098), the pretraining gain the same for
+      both targets (-0.095 SE 0.116). KIT t t~: T_U fine-tune from an R parent level with T_U scratch (kit_benchmark step
+      33). (f) D725 (''r alone for now'', 2026-12-02: one-loop target for processes with a top pair is R alone, not R times
+      Maitre''s learned loop terms) covers no pool of this pair: none of catalog_v4_train.yaml''s 108 one-loop entries has
+      a top quark (the readiness record''s full U/U0/no_born/loop lists, FA-ccin2p3-7a5f8ede: the only ''t'' entries are tau
+      and nu_tau finals), so D725 and D946 do not meet here. This design differs from all of them: the whole catalogue, the
+      memmap path (extended to V/B, data_mmap._open_run via experiment._one_loop_target, merged 7222698e9), every one-loop
+      pool where U != 0.'
+    measure: 'Readout tool analysis/loop_r/cat_read.py (trunk, merged 6eff3ab80 after repo-reviewer a6b05a7be34fb9e89 passed;
+      test tests/test_cat_read.py), run as a CC CPU job on the two arms'' tools/eval_delta.py preds_test.npz (the run''s own
+      test rows, data.eval_subsample 200 per pool; final model after the sigma fit) with the readiness record of the re-run.
+      Per one-loop pool p trained on V/B in both arms (U and U0 of the readiness record, minus const_vb; the 16 loop-induced
+      and the const_vb pools are on R in both arms): m_A(p) = med|ln(|V_pred|/|V_true|)| on its test rows. raw_pred and raw_truth
+      of a preds file are each pool''s own target in raw space (V/B with the offset U added back by experiment._raw, all_amp_offset
+      on the memmap path), the exact Born common to both, so |V_pred|/|V_true| = |raw_pred|/|raw_truth| per row and no Born
+      enters. Primary: x(p) = ln(m_VB-U(p)/m_VB(p)), mean over the 63 U != 0 pools on V/B (the readiness re-run''s 65 U minus
+      2 const_vb, as cat_read lists them on trial_1333) against 2 SE over those pools. Noise band: the 95th percentile of
+      |x| over the 16 U = 0 pools on V/B (27 U0 minus 11 const_vb; the same V/B target in both arms: the arm-to-arm noise
+      of a one-pretraining pair); a U pool counts as better (worse) only at x < -band (x > +band). Beside: regions, the U
+      pools'' test events pooled (each event''s pool row, written by save_predictions on val/test since cbae0ba22, verified
+      against the test pool''s stored V or V/B at rtol 1e-5), 8 equal-count bins of y_min = min_{i<j} 2|p_i.p_j|/s_hat and
+      of sqrt(s_hat), m per bin per arm; trees (1045, on R in both): mean x against 2 SE (no harm to the trees); MSE(ln|V|)
+      per pool; trial_1333 (one-loop pools on R) read through the same tool as a third reference (--ref). Checkpoint on val_loss_no_reg;
+      HETEROSC final model.'
+    check: 'The measure moves with the tested change on existing data: on single pools V/B - U moved the same med|ln| read
+      at the V/B bests: u u~ -> d d~ paired x -0.31 SE 0.096 (matched_step16.json), u u~ -> Z g 2.0x better (step 16s), e+e-
+      -> c c~ g V/B 0.12/0.15/0.025/0.0066/0.0020 vs V/B-U 0.13/0.057/0.0089/0.0022/0.00089 d4-d8 (matched_step22s.json);
+      u u~ -> d d~ g truth spread (q84-q16)/2 of ln|T| 1.062 -> 0.347 (kterms_ddg.json). That evidence trained with sign_head
+      abslog; the catalogue trains sign_head false with per-pool signedlog, the same in both arms. The readout reads a catalogue
+      output: cat_read.py on trial_1333''s own preds_test.npz (runs/catcase_v4_qn_fullT/trial_1333/sigma_stage, its final
+      eval) gives per-pool m on all 1153 pools by group (CAT_READ_M lines; result in the hand-off finding of this design),
+      and tests/test_cat_read.py shows the verdict logic on synthetic files. Data prerequisites done: the Born sidecars of
+      the 34 entries that lacked them and the cc_born of the 23 that need colour-correlated Borns (analysis/loop_r/chunks_check/m10_sidecars.sh,
+      then m10_born_fill.sh @1e9865233 for the 13 still missing, FA-ccin2p3-43d95156, BORN_SIDECAR_DONE), and the readiness
+      re-run in the same job (cat_loop_ready.py, CC analysis/loop_r/data/cat_loop_ready_cc.json): CAT_READY U 65, U0 27, loop
+      16, needs_cc 0, no_born 0, no_pool 0. cat_read.py on trial_1333''s preds_test.npz with that record (FA-ccin2p3-da8e07a1,
+      trunk @6eff3ab80): groups U 63, U0 16, loop 16, const_vb 13 (2 of the U and 11 of the U0 entries have a constant V/B
+      and stay on R, D375), tree 1045; median m (one-loop pools on R, the trial''s own target) U 0.267 (range 0.000197-2.88),
+      U0 0.253 (0.0464-1.4), loop-induced 0.0062, tree 0.283: the read runs end to end on a catalogue output and every group
+      is filled. Memmap cache prebuilt on the trial_1333 config (FA-ccin2p3-09ab488d; base and feature keys unchanged by the
+      V/B flags). Code check: tests/test_memmap_data.py section 2 on analysis/loop_r/recipes/mmap_vb_check.yaml (trees, U,
+      U0, loop-induced; memmap against in memory bitwise; analysis/loop_r/chunks_check/m10_parity.sh): V/B - U and V/(BK)
+      identical for seeds 42, 43 and the seeded draw (FA-ccin2p3-4b8562a7 @2807e8b80 and FA-ccin2p3-7dc3b8e8 @e792b330e: exact_val_test
+      0 of 2800 differ); K_L left out (its line is fitted on each seed''s train rows, so its val/test truth differs by seed
+      by design; ruled out D860). The pair relies on these sections, all passed: memmap against in memory bitwise (exact_val_test
+      0 of 2800 differ, every batch and per-process loader identical) for V/B - U and V/(BK) at seeds 42, 43 and the seeded
+      draw (FA-ccin2p3-4b8562a7, FA-ccin2p3-7dc3b8e8, FA-ccin2p3-5351968b). The plain V/B control arm is added to the parity
+      (m10_parity.sh arm vb, 2cf7b8213), rerun FA-ccin2p3-9d94cd0a. The stubbed-train-pools section (a site holding the cache
+      but not the train pools) does not apply to the pair: the V/B path reads each one-loop train pool''s own rows (data_mmap._open_run,
+      momenta and PDG ids for U and the Born pairing), so a V/B arm cannot run on stubs; since 2cf7b8213 it refuses by name
+      there and the test expects that refusal on V/B arms (5351968b failed with a FileNotFoundError at that point). The pair
+      runs on CC, which holds every train pool.'
+    fixed: 'The trial_1333 config whole (sweep/sweep_config_catcase_v4_qn.yaml fixed_params: lgatr_slim, MuonAdamW, HETEROSC,
+      mean aggregation, CosineAnnealingLR warmup 0.1, L2 1e-8, batch 8192, eval batch 16384, eval_subsample 200, evaluation.train_subsample
+      2000, validate_frac 0.01, shared standardization, R keys (antenna, dim_ref shat, dim_only, orders, iden, s0 1), coupling/internal-mass
+      scalars, offshell per event, internal_mass_pdgs [23,6,25,24], use_PIDs false, memmap, require_audit) at lr 8.379e-3,
+      134156 steps, seed 42, rerun from runs/catcase_v4_qn_fullT/trial_1333/config.yaml by scripts/job_rerun_trial.sh. Every
+      key the rerun changes from that config.yaml (read on CC 2026-12-14): training.allow_tf32 true (line 5933) -> false (job_rerun_trial.sh:80,
+      D829; trial_1333 ran on V100, where TF32 does not exist, so no change of numerics against it there); training.is_dyhpo_run
+      true (5962) -> false (a rerun outside the sweep: no fidelity bookkeeping); warm_start_idx 0 (6004) -> null (cold start);
+      training.result_path and run_dir (5961, 6005) -> the rerun''s own dir; +data.train_draw=prefix added (job_rerun_trial.sh:64:
+      the config has no train_draw key, pre-D907, so the rerun keeps trial_1333''s first-rows train selection rather than
+      a seed draw); plot true (5964, unchanged); base_dir and hydra.run.dir (paths only). Added by the arms: both data.target_over_born=true,
+      data.target_over_born_tree_r=true, data.target_over_born_on_r = the 16 loop-induced entries plus the 13 const_vb pools
+      of the readiness re-run (cat_loop_ready_cc.json, as cat_read lists them); the V/B - U arm adds data.target_loop_subtract=U,
+      data.target_loop_factor_forward=true, data.target_loop_factor_soft_x0=0.7. Every pool, val and test row identical (one
+      memmap cache). GPU: site pick allots both arms; CC''s partition is gpu_v100,gpu_h100, so the two arms may land on different
+      GPU classes: the U = 0 pools'' noise band is measured on the pair itself and so includes that difference.'
+    control: 'The V/B arm: the same rerun of trial_1333 with the V/B flags only (one-loop pools on V/B, trees on R), same
+      seed, cache and keys; the U = 0 pools inside the pair as the arm-to-arm noise control; in the Level/Worse branch the
+      V/B arm''s own 6-trial lr search is the control of V/B - U''s (best against best). trial_1333 (one-loop pools on R)
+      read beside, not a matched control.'
+    seeds: 'One pretraining per arm, seed 42 (D922: we pretrain once); the branch searches are single-fidelity lr searches
+      of 6 trials per arm, seed 42, as the catcase_v4_qn sibling.'
+    outcome: 'Read by cat_read.py''s verdict over the U != 0 pools. Better (mean x < -2 SE and more U pools beyond the noise
+      band better than worse): V/B - U is the catalogue''s one-loop target where U != 0 and the catalogue parent for one-loop
+      fine-tunes; per-process and per-region figures (at most 4 arms per panel) to Joaquin. Mixed (mean x < -2 SE but not
+      more pools better than worse beyond the band): no catalogue-wide gain claimed; the pools and regions that gain and lose
+      are named, and the branch below runs (best against best). Level (|mean x| <= 2 SE) or Worse (mean x > +2 SE): feature
+      rule, the same single-fidelity 6-trial lr search for BOTH arms at the catalogue horizon (sweep/sweep_config_catcase_v4_qn.yaml
+      with each arm''s flags, lr only as the sibling, 134156 steps, seed 42; about 6 x 5.24 = 31 GPU-h per arm), then best
+      against best on the same read; if V/B - U is still Worse at its best, the result goes to Joaquin as a question with
+      its figures: V/B - U stays the preprocessing (D946) until he answers. Trees: a mean tree x beyond +2 SE is reported
+      as the one-loop target''s cost to the trees. A run that blows up is listed apart with where. Cost: the pair, two pretrainings
+      at trial_1333''s measured 5.24 h (FA-ccin2p3-4d935e31, V100) = 10.5 GPU-h, wall target 6 h each (--time 10:00:00), plus
+      3 eval_delta reads at about 0.3 GPU-h = 0.9 GPU-h: about 11.4 GPU-h; with the branch searches 11.4 + 2 x 31 = about
+      74 GPU-h, under D824/D825''s 100 GPU-h per task. CPU: Born 7 jobs x 15 CPUs (1.2 h), cc_born 4 jobs x 6 CPUs (0.6 h),
+      readiness re-run and the readout each one CPU job under 1 h. Waits: the sidecars and the readiness re-run, whose U/U0/const_vb
+      lists the pair reads, are done (FA-ccin2p3-43d95156), The pair is submitted after the parity rerun FA-ccin2p3-9d94cd0a
+      ends, never beside it: that job''s stubbed section renames the parity recipe''s train pools (catalogue pools, e.g. v4_bb_bbz_nlo_112-6000GeV_train)
+      in CC''s shared data cache while it runs, and the pair reads them. The parity''s verdict gates it only on the sections
+      the pair relies on (memmap against memory for V/B, V/B - U): a failure there holds the pair until fixed; the stubbed
+      path''s own state is step 15''s work and gates nothing (D928). Both arms run where every train pool is present as a
+      file (CC); a site holding only stubs refuses a V/B run by name (2cf7b8213). Placement by site pick FA --jobs 2 at submission;
+      the cache, pools and sidecars are on CC; another allotted site gets the train pools themselves (not stubs), sidecars
+      and cache by site copy and its own prebuild first. Disk: two run dirs about 1 GB each, sidecars under 0.5 GB, against
+      CC''s free disk re-read at submission (100 GB read by the reviewer 2026-12-16; the pair needs about 2.5 GB).'
+    sources: '2 SE bar <- the paired read''s own spread over pools, the bar of every loop_r matched read; noise band (95th
+      percentile of |x| over U0) <- the U = 0 pools of the same pair (measured on the runs); Better needs more better than
+      worse beyond the band <- the noise band measured on the pair''s own U = 0 pools (rev 1 reviewer''s Mixed branch, 2026-12-14T20:15);
+      HPs <- trial_1333, the catalogue''s own search best, by the feature rule of CLAUDE.md: "first at the baseline''s best
+      HPs, done if better, else the same sweep for the feature, best against best"; 6-trial lr-only search <- sweep/sweep_config_catcase_v4_qn.yaml
+      (the sibling search that produced trial_1333), the V/B control arm searched the same way; one seed <- D922; target <-
+      D946; scope <- D828 (catalogue extension), the main session''s reading A (full pretraining pair); constant V/B on R
+      <- D375; D725 not met (no top-pair one-loop pool in catalog_v4); TF32 off <- D829; 100 GPU-h <- D824, D825; cost stated
+      <- D926; parity not gating <- D928.'
   step_why:
     10:
       feeds: 'D828: the loop target on the catalog''s one-loop pools'
