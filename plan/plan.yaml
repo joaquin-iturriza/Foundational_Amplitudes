@@ -94175,6 +94175,8 @@ entries:
       pending jobs hold the cap; Jean Zay A100 would take about 60 h against its 20 h cap, lxplus fits no 40G job)'
     '7': '2026-12-17 (five one-entry-out resubmissions go to ccin2p3 once 5 of its 100 per-user submit slots are free: extrap_explain''s
       pending jobs hold the cap; Jean Zay A100 would take about 60 h against its 20 h cap, lxplus fits no 40G job)'
+    '8': '2026-12-17 (five one-entry-out resubmissions go to ccin2p3 once 5 of its 100 per-user submit slots are free: extrap_explain''s
+      pending jobs hold the cap; Jean Zay A100 would take about 60 h against its 20 h cap, lxplus fits no 40G job)'
   handoff:
     state: 'Figures done: fourth cold-read fixes @73748cebb, captions scratchpad cap_1..cap_6.txt. Part 3 done @57d785933.
       Part 2: one-entry-out design PASSED (`python3 tools/plan.py show qn_embedding`, configs @ced852eb9), not submitted (no
@@ -94227,6 +94229,7 @@ entries:
     '5': '2026-12-16T00:06:59+00:00'
     '6': '2026-12-16T00:07:06+00:00'
     '7': '2026-12-16T00:07:12+00:00'
+    '8': '2026-12-16T00:07:20+00:00'
   setup:
     lines:
     - text: 'Arms: four fixed-HP pretrainings, one per chunk file analysis/qn_embedding/chunks_qnabl_v4_{no_BL,no_BL_spin,species,species_mass}_large.txt,
