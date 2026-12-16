@@ -85544,7 +85544,7 @@ entries:
       or JZ), not on the interactive partition again, into a fresh trial index. Searched: edge_runs.json, site runs/events
       for both run ids, plan show loop_transfer_uudd (F@S, N@S, edge, trial_0042/0142).'
   step_waits:
-    '34': a82dc41b938a76846
+    '34': FA-jeanzay-704d585f
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -87751,7 +87751,7 @@ entries:
     '37': '2026-12-05T16:25:39+00:00'
     '1': '2026-12-05T18:12:40+00:00'
     '30': '2026-12-08T05:29:01+00:00'
-    '34': '2026-12-16T03:28:31+00:00'
+    '34': '2026-12-16T03:31:27+00:00'
     '35': '2026-12-08T00:42:13+00:00'
     '31': '2026-12-10T11:52:46+00:00'
   brief_quotes:
