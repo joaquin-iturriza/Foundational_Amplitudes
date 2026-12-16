@@ -87645,6 +87645,23 @@ entries:
       / 0.364 / 0.247 / 0.242; regions (soft 71, collinear 1701, hard 3228 test events): soft 0.411/0.245/0.210/0.195, collinear
       0.408/0.339/0.246/0.207, hard 0.380/0.373/0.245/0.266 (data/uuddg_regions3.json, figs_uuddg/uuddg_seed_curve.data.json).'
     sent: 2026-12-14T20:21
+  - at: '2026-12-16T03:28:15+00:00'
+    text: '2026-12-16 (owner a78f70cd772e3b0f8). Step 35 read, 35 of 36 runs (edge_read.py read/figs @b285fb936, data/edge_read.json,
+      data/edge_traj.json; D_train 10^3 F@S seed 44 pending, its CC run FA-ccin2p3-5128c168 stopped at step 2720). All 35
+      COMPLETED with TRAJECTORY_DONE, no quota failure (logs). Test med|ln(|V_pred|/|V_true|)| 3-seed medians at 10^2: S 0.485,
+      F 0.647, SP 0.608, N@S 0.609, F@S 0.538, S@F 0.490; at 10^3: S 0.0742, F 0.0797, SP 0.0767, N@S 0.0845, S@F 0.0689 (F@S
+      2 seeds). Reproducibility against the propsrch cells: S 0.517 / 0.0765, F 0.546 [0.539,0.678] / 0.0849 (uuddg_read.json),
+      within their seed ranges. Pairs at 10^2 (ratio, band): W = F@S/N@S 0.883 (1.345) within, P = N@S/S 1.257 (1.485) within,
+      SP/S 1.254 within, N@S/SP 1.003 within, H = F/F@S 1.203 (1.307) within, S@F/S 1.011 within, F/S 1.336 (1.485) within;
+      the same in soft/collinear/hard regions (collinear F/S 1.97 > band 1.76, the only beyond). Design branch (4) at 10^2:
+      the parent''s weights carry nothing for this target. Its trajectory read: step-0 ridge refit of the head on the frozen
+      trunk, val median 0.743 on the parent''s trunk vs 0.719 on scratch''s random-init trunk (10^3: 0.641 vs 0.650), both
+      above the constant predictor''s 0.605: the parent''s trunk holds the target linearly no better than a random one ->
+      ''never in the parent''. F''s zero-shot val median 1.38 (worse than the constant 0.605); F meets S''s curve at step
+      ~103-143 (10^2) and ~130-275 (10^3), both at the constant level, with CKA against the parent b0-b5 0.87-1.00, b7 0.47-0.73
+      and weights moved 2-9% (||w-w0||/||w0||): the representation is kept when F reaches scratch''s start, yet adds nothing
+      after. Per the design, next: the parent''s data or inputs (what the 2->2 pools lack for the 2->3 one-loop target). At
+      10^3 P 1.139 (1.33) within, SP/S, N@S/SP, S@F/S, F/S within; W and H wait on the seed-44 F@S rerun.'
   handoff:
     state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
       + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
