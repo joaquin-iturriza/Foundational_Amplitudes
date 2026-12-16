@@ -1,0 +1,165 @@
+"""Plan loop_transfer_uudd step 35 (D844): the read of ft_edge's six-arm decomposition of the fine-tune path on one-loop
+u u~ -> d d~ g (parent ltu_pre_vb_L22), D_train 10^2 and 10^3, seeds 42-44 (submit_edge.py, data/edge_runs.json).
+
+Per run (the last submission of each cell in edge_runs.json): test median |ln(|V_pred|/|V_true|)| on the 5000 test
+events of sigma_stage/preds_test.npz (V/B times the exact Born, transfer_read's REMOTE matching), on all events and in
+uuddg_read.regions3's soft / collinear / hard regions (cut 0.05); its trajectory.json (trajectory.py, in the job).
+A cell is the 3-seed median with min and max. Pairs A/B (the design's outcome): 'above' if A/B > s, 'below' if
+A/B < 1/s, else 'within'; s = max(A's and B's 3-seed max/min, 1.12). W = F@S/N@S, P = N@S/S (SP/S, N@S/SP),
+H = F/F@S, S@F/S, F/S; the (W, P) combination gives the design's branch (1)-(7).
+
+    python3 analysis/loop_transfer_uudd/edge_read.py collect [<site>]   # test preds -> data/edge_read.npz
+    python3 analysis/loop_transfer_uudd/edge_read.py traj [<site>]      # trajectories -> data/edge_traj.json
+    python3 analysis/loop_transfer_uudd/edge_read.py read               # -> data/edge_read.json
+"""
+import base64, io, json, os, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, ROOT); sys.path.insert(0, os.path.join(ROOT, "analysis")); sys.path.insert(0, HERE)
+DATA = os.path.join(HERE, "data")
+RUNS = os.path.join(DATA, "edge_runs.json")
+NPZ = os.path.join(DATA, "edge_read.npz")
+TRAJ = os.path.join(DATA, "edge_traj.json")
+OUT = os.path.join(DATA, "edge_read.json")
+PROBE = "uubar_ddbarg_qcdborn_nlo"
+ARMS = ("S", "F", "SP", "NatS", "FatS", "SatF")
+FLOOR = 1.12   # source: the design (the parent-retraining spread of step 31, par:uuddg-pool)
+CUT = 0.05     # source: the design (uuddg_read.regions3's cut)
+
+
+def live():
+    """The last submission of each (D, arm, seed): a resubmission replaces the run it repeats."""
+    last = {}
+    for r in json.load(open(RUNS)):
+        if r.get("rid"):
+            last[(r["k"], r["arm"], r["seed"])] = r
+    return last
+
+
+def key(r):
+    return f"d{r['k']}_{r['arm']}_s{r['seed']}"
+
+
+def collect(site="jeanzay"):
+    from common.readers import site_python
+    import transfer_read as T
+    old = 'os.path.join(os.environ["SCRATCH"], "zz_delta", t, "preds_test.npz")'
+    assert old in T.REMOTE
+    remote = T.REMOTE.replace(old, 'os.path.join(t, "sigma_stage", "preds_test.npz")')   # t: the run dir
+    have = dict(np.load(NPZ)) if os.path.exists(NPZ) else {}
+    runs = [r for r in live().values() if r["site"] == site]
+    for i in range(0, len(runs), 6):   # a login read under a minute per call (D544)
+        part = runs[i:i + 6]
+        got = site_python(remote, [f"{r['run_dir']}@{PROBE}" for r in part], "LTREAD", site=site, timeout=600, job=False)
+        for r in part:
+            rec = got.get(r["run_dir"])
+            if not rec or rec.get("pool") is None:
+                print(key(r), r["run_dir"], "no preds_test.npz or no pool match"); continue
+            z = np.load(io.BytesIO(base64.b64decode(rec["arrays"])))
+            for k in ("vt", "vp", "mom"):
+                have[f"{key(r)}/{k}"] = z[k]
+            have[f"{key(r)}/rid"] = np.array(r["rid"])
+            print(key(r), r["rid"], "collected", rec["raw"])
+    np.savez_compressed(NPZ, **have)
+
+
+TRAJ_REMOTE = r'''
+import json, os, sys
+out = {}
+for rd in sys.argv[1:]:
+    f = os.path.join(rd, "trajectory.json")
+    if not os.path.exists(f):
+        out[rd] = {"missing": True}; continue
+    t = json.load(open(f))
+    out[rd] = {"steps": [{k: s.get(k) for k in ("step", "val", "train", "refit_val", "cka", "dist_rel", "nonfinite", "error")}
+                         for s in t["steps"]], "interp": t.get("interp"), "cka_reference": t.get("cka_reference"),
+               "config_diff": t.get("config_diff")}
+print("EDGETRAJ " + json.dumps(out))
+'''
+
+
+def traj(site="jeanzay"):
+    from common.readers import site_python
+    have = json.load(open(TRAJ)) if os.path.exists(TRAJ) else {}
+    runs = [r for r in live().values() if r["site"] == site]
+    for i in range(0, len(runs), 9):
+        part = runs[i:i + 9]
+        got = site_python(TRAJ_REMOTE, [r["run_dir"] for r in part], "EDGETRAJ", site=site, timeout=600, job=False)
+        for r in part:
+            have[key(r)] = dict(got[r["run_dir"]], rid=r["rid"])
+            print(key(r), "missing" if got[r["run_dir"]].get("missing") else "trajectory read")
+    json.dump(have, open(TRAJ, "w"))
+
+
+def run_measures(vt, vp, mom):
+    import pool_coverage as PC
+    ad = np.abs(np.log(np.abs(vp) / np.abs(vt)))
+    m = PC.measures(mom.reshape(len(vt), -1))
+    y = np.minimum(m["y_min"], m["y_ig"])
+    sel = {"soft": m["x_g"] < CUT, "coll": (m["x_g"] >= CUT) & (y < CUT), "hard": (m["x_g"] >= CUT) & (y >= CUT)}
+    return {"all": float(np.median(ad)), **{g: float(np.median(ad[s])) for g, s in sel.items()}}
+
+
+def verdict(a, b):
+    """The design's pair rule on two cells' seed values."""
+    a, b = np.asarray(a), np.asarray(b)
+    s = max(a.max() / a.min(), b.max() / b.min(), FLOOR)
+    q = float(np.median(a) / np.median(b))
+    return {"ratio": q, "band": float(s), "verdict": "above" if q > s else "below" if q < 1 / s else "within"}
+
+
+PAIRS = {"W": ("FatS", "NatS"), "P": ("NatS", "S"), "SP/S": ("SP", "S"), "NatS/SP": ("NatS", "SP"),
+         "H": ("F", "FatS"), "SatF/S": ("SatF", "S"), "F/S": ("F", "S")}
+
+
+def branch(w, p):
+    if w == "above":
+        return 7
+    return {("below", "above"): 1, ("below", "within"): 2, ("below", "below"): 3,
+            ("within", "within"): 4, ("within", "above"): 5, ("within", "below"): 6}[(w, p)]
+
+
+def read():
+    z = np.load(NPZ)
+    runs = {key(r): r for r in live().values()}
+    per, missing = {}, []
+    for k, r in sorted(runs.items()):
+        if f"{k}/vt" not in z.files:
+            missing.append(k); continue
+        per[k] = run_measures(z[f"{k}/vt"], z[f"{k}/vp"], z[f"{k}/mom"])
+    out = {"runs": per, "missing": missing, "cells": {}, "pairs": {}, "branch": {}}
+    for D in (4, 6):
+        for a in ARMS:
+            v = {g: [per[f"d{D}_{a}_s{s}"][g] for s in (42, 43, 44) if f"d{D}_{a}_s{s}" in per]
+                 for g in ("all", "soft", "coll", "hard")}
+            out["cells"][f"d{D}_{a}"] = {g: {"median": float(np.median(x)), "min": min(x), "max": max(x), "n": len(x)}
+                                         for g, x in v.items() if x}
+        for g in ("all", "soft", "coll", "hard"):
+            seeds = lambda a: [per[f"d{D}_{a}_s{s}"][g] for s in (42, 43, 44) if f"d{D}_{a}_s{s}" in per]
+            pr = {n: verdict(seeds(A), seeds(B)) for n, (A, B) in PAIRS.items() if len(seeds(A)) == 3 and len(seeds(B)) == 3}
+            out["pairs"][f"d{D}_{g}"] = pr
+            if "W" in pr and "P" in pr:
+                out["branch"][f"d{D}_{g}"] = branch(pr["W"]["verdict"], pr["P"]["verdict"])
+    json.dump(out, open(OUT, "w"), indent=1)
+    print("missing:", missing)
+    for D in (4, 6):
+        print(f"D_train 10^{D / 2:g}:", {a: round(out["cells"][f"d{D}_{a}"]["all"]["median"], 4) for a in ARMS
+                                         if f"d{D}_{a}" in out["cells"] and "all" in out["cells"][f"d{D}_{a}"]})
+        for g in ("all", "soft", "coll", "hard"):
+            print(f"  {g}: branch {out['branch'].get(f'd{D}_{g}')}",
+                  {n: (round(p["ratio"], 3), round(p["band"], 3), p["verdict"]) for n, p in out["pairs"][f"d{D}_{g}"].items()})
+
+
+def _self_check():
+    assert verdict([1.0, 1.0, 1.0], [2.0, 2.0, 2.0])["verdict"] == "below"
+    assert verdict([1.0, 1.3, 1.1], [1.0, 1.0, 1.0])["verdict"] == "within"   # 1.1 < band 1.3
+    assert branch("below", "above") == 1 and branch("within", "within") == 4 and branch("above", "below") == 7
+
+
+_self_check()
+
+if __name__ == "__main__":
+    {"collect": collect, "traj": traj, "read": read}[sys.argv[1]](*sys.argv[2:])
