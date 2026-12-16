@@ -85419,6 +85419,115 @@ entries:
       sweep_name (+target_stats_from for sp). Check 5 searched: uuddg, shrink, target_stats_from, CKA, ridge, zero-shot, standardiz,
       parent_shared, layer decay, N@S in results.tex, the plan entry, D844/D921/D922/D831/D818: no earlier fine-tune path
       decomposition on u u~ -> d d~ g.'
+  - at: '2026-12-16T03:22:01+00:00'
+    question: 'Repair of one cell of the step-35 design passed 2026-12-14T21:31 (unchanged below): D_train 10^3, F@S, seed
+      44. Its first run FA-jeanzay-0e0e46d6 sat 12.6 h ''launch failed requeued held'' (Jean Zay WORK at its file quota),
+      was cancelled and moved to CC; the CC interactive run FA-ccin2p3-5128c168 stopped at step 2720 of 8000 with no traceback
+      (srun step FAILED at 8 min, sacct 49210). The other 35 runs of the batch are COMPLETED with TRAJECTORY_DONE and test
+      preds collected (edge_read.py collect). Same config sweep_config_ltumk_edge_ft_uubar_ddbarg_qcdborn_nlo_d6.yaml @718f5dcd3,
+      same HPs and seed, as trial_0242. Step 35, revision 1 after the design-reviewer FIX (outcome completed for every combination,
+      F/F@S named as lr and layer decay together, disk stated, CKA and wall wording). D844, Joaquin''s words: ''1. No. We
+      need to understand why nothing is transfering here in this example, this is how we continue with that''. Across D_train
+      10^2..10^4 no pretraining (one-loop 2->2, or with e+e- -> d d~ g events) beats from scratch in a way that holds across
+      sizes (par:uuddg-none @803d7bed8). Why: is it the fine-tune path (the parent''s target standardization, head map, tokenizer
+      and input statistics), the parent''s weights carrying nothing usable for u u~ -> d d~ g, or the fine-tune HPs? ft_edge''s
+      decomposition, run here on one-loop u u~ -> d d~ g from the 2->2 parent ltu_pre_vb_L22 at D_train 10^2 and 10^3 (no
+      transfer at either: scratch over fine-tune 0.95 and 0.90, bands 1.26, 1.25).'
+    prior: 'This entry: par:uuddg-none (no transfer at any D_train; the 10^2.5 dip); par:uuddg-pool and par:uuddg-split (steps
+      31-34, which events of e+e- -> d d~ g go with the dip); fig:uuddg_mse (NLL vs MSE searches); every step so far changed
+      the parent''s data or the objective, none took the fine-tune path apart. ft_edge (plan show ft_edge; analysis/ft_edge):
+      on e+e- -> t t~ one loop (V/B) at D_train 3162 the same six arms found the parent''s target standardization alone costs
+      SP/S 4.82 (beyond 2.36) and the rest of the path N@S/SP 2.84 (beyond 2.05), product N@S/S 13.7 (finding 2026-12-14T15:18);
+      on b b~ -> Z Z the path was within (N@S/S 1.23) and the fine-tune''s HPs lost it (F/F@S 65.7) (finding 2026-12-14T13:36).
+      Its tools apply as they are: the arm set and pairs (submit_step2.py arm_hp), the per-checkpoint read (trajectory.py:
+      val/train median |r| from step 0, per-region, ||w-w0||/||w0|| and update size per block, linear CKA per block against
+      the parent, ridge refit of the head on the frozen trunk, the parent-to-fine-tuned interpolation), the job (job_traj.sh).
+      Searched results.tex (uuddg, transfer, standardization, CKA, trajectory, N@S, SP), plan show loop_transfer_uudd and
+      ft_edge, site decisions --project FA (D844, D746, D818, D921, D922, D926): no decomposition of the fine-tune path on
+      any u u~ -> d d~ g run.'
+    measure: 'Per run at its best checkpoint (val_loss_no_reg under heterosc_select nll, then the sigma stage, D276): test
+      median |ln(|V_pred|/|V_true|)| on the 5000 u u~ -> d d~ g test events from sigma_stage/preds_test.npz (V/B times the
+      exact Born cancels in the ratio), all events and soft / collinear / hard (uuddg_read.regions3 cuts at 0.05); a cell
+      is the 3-seed median with min and max. Per run along 24 log-spaced checkpoints and step 0 (trajectory.py in the same
+      job): val and train median |r|, per block ||w_k-w_0||/||w_0|| and update size, linear CKA per block (2000 val events)
+      against the parent ltu_pre_vb_L22 for runs with a parent (F, N@S, F@S) and against the run''s own step 0 for S, SP,
+      S@F (trajectory.py:198-217), val median of a ridge head refit on the frozen trunk, the step-0 zero-shot. Pairs (ft_edge''s):
+      N@S/S the whole path, SP/S the parent''s standardization alone, N@S/SP the rest of the path, F@S/N@S the parent''s weights
+      on the same path, F/F@S the fine-tune''s chosen lr and its layer decay 0.9 together (F@S runs at S''s lr with layer
+      decay 1.0; the two are not separated in this batch), S@F/S F''s lr given scratch (no layer decay without a parent),
+      F/S the composite.'
+    check: 'Existing data: the composite does not move (scratch over fine-tune 0.95 at 10^2, 0.90 at 10^3, within bands 1.26
+      and 1.25, data/uuddg_read.json via uuddg_read.py claims vs_scr_d4/d6 @73c765c6f), which is the question: a path cost
+      and a weight gain could cancel, or both be nil. The same arms moved the measure on this model and loss in ft_edge: SP/S
+      4.82 and N@S/S 13.7 on e+e- -> t t~ one loop (step 8), F/F@S 65.7 on b b~ -> Z Z (step 6). Here the parent''s pooled
+      standardization of the signedlog V/B target is mu 1.895, sigma 1.203 (std_read.py on JZ, runs/ltu_pre_vb_L22/trial_0000/data_stats.json,
+      @718f5dcd3); the scratch runs'' own statistics are read from this batch''s data_stats.json (the search trials'' were
+      pruned). Launch path: ft_edge''s job_traj.sh and trajectory.py, run in its steps 6, 8, 9 (54 runs); config composition
+      checked locally with Hydra --cfg job for SP (data.target_stats_from = L22, target_stats parent) and N@S (pretrained_path
+      L22, layer_decay 1.0, shrink_perturb [0,1]), both train_draw prefix, TF32 off (scratchpad compose_edge.py).'
+    fixed: 'Everything of the D820 propsrch search configs (sweep_config_ltumk_shstd_{scrvbpropsrch,ftLvbpropsrch}_uubar_ddbarg_qcdborn_nlo_d{4,6}.yaml):
+      recipe transfer_probe_uubar_ddbarg_qcdborn_nlo (smix pools), V/B target, HETEROSC with sign head, heterosc_select nll,
+      lgatr_slim 8 blocks, MuonAdamW cosine warmup 0.1, muon_weight_decay 0.01, eta_min 1e-8, L2 1e-8, EMA off, propagator
+      masks, D_train 100 / 1000 (train_draw prefix, D921: the searches'' rows), 2816 / 8000 steps, the searches'' picks: scratch
+      trial_1352 (lr 4.74e-3, batch 12) and trial_1871 (lr 3.30e-3, batch 31), fine-tune trial_0288 (lr 8.74e-3, batch 12)
+      and trial_0012 (lr 6.66e-3, batch 31), fine_tune.lr_scale 1.0, layer_decay 0.9 for F, parent ltu_pre_vb_L22 trial_0000
+      best, target_stats parent_shared (D746). New configs sweep_config_ltumk_edge_{scr,ft,sp}_uubar_ddbarg_qcdborn_nlo_d{4,6}.yaml
+      differ only in sweep_name, sp also in data.target_stats_from (@718f5dcd3). Arms (submit_edge.py): S = scr at S''s HPs;
+      F = ft at F''s; SP = sp at S''s; N@S = ft at S''s, layer_decay 1.0, shrink_perturb [0,1]; F@S = ft at S''s, layer_decay
+      1.0; S@F = scr at F''s. Checkpoints every log-spaced step (24) to the job''s scratch. Site per site pick (JZ or CC:
+      parent and pools on both). Wall: training at the measured step rate 0.105 s/iter (d6, batch 31, JZ V100, log of FA-jeanzay-ba042830):
+      8000 steps 14.3 min at 10^3, 2816 steps about 5 min at 10^2 (same rate assumed, an estimate); the trajectory read of
+      25 checkpoints not measured apart from training (an estimate, under 15 min as ft_edge''s 846-1464 s whole jobs at 8500
+      steps); target 0.5 h per run, --time 01:00; 36 runs, 18 GPU-h. Disk: per job about 30 MB kept in the run dir plus about
+      0.2 GB of step checkpoints in JOBSCRATCH, removed at job end (ft_edge''s measured runs; --disk-gb 0.25), 36 x 0.25 =
+      9 GB peak; free now: Jean Zay /lustre/fsn1 400T, CC /sps/lpnhe 62G (design reviewer''s read, 2026-12-14).'
+    control: S (scratch at its search pick, the cell's own scratch, rerun in this batch) is the reference of every pair; the
+      earlier seed-42..44 cells of the same picks (scrvbpropsrch, ftLvbpropsrch in data/uuddg_read.json) are the reproducibility
+      read for S and F (same HPs, rows, configs up to sweep_name).
+    seeds: 42, 43, 44 per arm and D_train (D818); one parent run (D922).
+    outcome: 'For each pair A/B at each D_train: ''beyond above'' if A/B > s, ''beyond below'' if A/B < 1/s, ''within'' otherwise;
+      s = max(A''s and B''s 3-seed max/min, 1.12). Read on all test events, then per region. Three factors: W = F@S/N@S (the
+      parent''s weights on the same path), P = N@S/S (the path; split SP/S the standardization alone, N@S/SP the rest: head
+      map, tokenizer, input statistics), H = F/F@S (the fine-tune''s lr and layer decay 0.9 together, given the parent; S@F/S
+      F''s lr given scratch). Every combination of W and P has a reading and a next step:
+
+      (1) W below, P above (F/S within): a weight gain cancelled by the path''s cost; nothing transfers because of the path.
+      Next: the costing part (SP/S or N@S/SP), then its input parts as ft_edge step 9 (tokenizer, input statistics, head map,
+      one each against SP).
+
+      (2) W below, P within: the weights gain on a neutral path, so the loss sits in H (F''s lr and layer decay). Next: F
+      at layer decay 1.0 at F''s lr (separates lr from layer decay), then the fine-tune lr search under layer decay 1.0 if
+      layer decay is it.
+
+      (3) W below, P below: both help; F/S within then means H costs; next as (2).
+
+      (4) W within, P within: the parent''s weights carry nothing for this target. Next from the trajectory: the step-0 ridge
+      refit val median against S''s step 0 and final (the parent''s trunk holding the target linearly or not), CKA per block
+      and ||w-w0||/||w0|| at the checkpoint where F''s val median meets S''s (representation kept or rewritten): ''never in
+      the parent'' -> the parent''s data or inputs (what the 2->2 pools lack for a 2->3 one-loop target) are designed next;
+      ''lost in training'' -> a fine-tune that keeps the trunk (lower lr on the trunk, frozen early blocks) is designed next.
+
+      (5) W within, P above: the path costs and the weights add nothing; both, next as (1) for the path and (4) for the weights.
+
+      (6) W within, P below: the path helps a fresh init (the parent''s standardization or tokenizer suits the target better
+      than scratch''s own) and the weights add nothing; transfer of preprocessing, not of weights; next as (4) for the weights,
+      and a scratch run with the helpful part alone reported as such.
+
+      (7) W above (the parent''s weights worse than a fresh init on the same path; likely at 10^2, where every pretrained
+      arm is at or above scratch, scratch over arm 0.69-0.99): negative transfer of the weights; with P below and F/S within
+      the two cancel. Next from the trajectory: where F@S''s val median sits against N@S''s from step 0 (starting worse and
+      never recovering, or starting better and overtaken), CKA against the parent along the run (the trunk kept while it hurts,
+      or rewritten); then a fine-tune that resets the blocks the trajectory names (shrink-perturb of those blocks).
+
+      H read with each: H beyond above = F''s lr and layer decay together cost given the parent (not separated here; next:
+      F at layer decay 1.0); S@F/S says whether F''s lr hurts scratch too. A run that blows up is listed apart with its step.
+      The read is the same at 10^2 and 10^3; a difference between the two is reported as such.'
+    sources: '1.12 <- measured spread: the parent-retraining spread of step 31 (A100 over s_p=43 at 10^2.5, par:uuddg-pool);
+      3-seed max/min <- measured spread: each cell''s own seed band (D831, the entry''s band rule since step 33); 24 log-spaced
+      checkpoints, 2000 CKA events, ridge refit <- ft_edge''s passed step-2 design (step2_design.sh @430d2a404) under D631;
+      seeds 42-44 <- D818; one parent <- D922; 0.5 h per run <- measured step rate 0.105 s/iter (FA-jeanzay-ba042830 log)
+      for training plus an estimated read; 0.25 GB per job <- measured: ft_edge''s runs of job_traj.sh'
+    cells: 'D_train: 10^2, 10^3; arm: S, F, SP, N@S, F@S, S@F; seed: 42, 43, 44; parent: ltu_pre_vb_L22'
   step_waits:
     '34': FA-jeanzay-866ec571 FA-jeanzay-24465b43 FA-jeanzay-f26a7efa FA-jeanzay-36f58785 FA-jeanzay-98100c9a FA-jeanzay-702578d1
       FA-jeanzay-d316031e FA-jeanzay-c1d5bd52 FA-jeanzay-1f0dec51 FA-jeanzay-73b0f4c6 FA-jeanzay-93c4ac95 FA-jeanzay-4585cb71
