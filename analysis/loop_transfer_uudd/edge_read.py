@@ -153,6 +153,57 @@ def read():
                   {n: (round(p["ratio"], 3), round(p["band"], 3), p["verdict"]) for n, p in out["pairs"][f"d{D}_{g}"].items()})
 
 
+FIG = os.path.join(HERE, "figs_uuddg")
+SPECS = os.path.join(DATA, "uuddg_specs")
+LAB = r"$u\bar u\to d\bar d g$, one loop"
+YLAB = r"$\mathrm{med}\,|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$"
+NAMES = {"S": "from scratch", "F": "fine-tuned", "SP": "from scratch, parent's $\\mu,\\sigma$",
+         "NatS": "fresh weights, parent's inputs\nand $\\mu,\\sigma$, scratch's lr",
+         "FatS": "fine-tuned, scratch's lr,\nno layer decay", "SatF": "from scratch, fine-tune's lr"}
+STY = {"S": ("blue", "o"), "F": ("vermillion", "s"), "SP": ("sky", "v"), "NatS": ("green", "^"),
+       "FatS": ("orange", "D"), "SatF": ("purple", "P")}
+PAN = [{"label": f"$D_{{\\rm train}}={lab}$"} for lab in ("10^2", "10^3")]
+
+
+def figs():
+    """edge_path_val: each arm's validation med|ln| against training step (3-seed median, trajectory.json, steps >= 1);
+    edge_path_test: each run's test med|ln| per arm (open: one seed; bar: the 3-seed median), one panel per D_train."""
+    import subprocess
+    T, R = json.load(open(TRAJ)), json.load(open(OUT))
+    arms = {a: {"label": NAMES[a], "color": STY[a][0], "marker": STY[a][1], "ms": 3} for a in ARMS}
+    recs = []
+    for i, D in enumerate((4, 6)):
+        for a in ARMS:
+            c = {}
+            for s in (42, 43, 44):
+                t = T.get(f"d{D}_{a}_s{s}")
+                for x in (t or {}).get("steps", []):
+                    if x.get("val") and x["step"] >= 1:
+                        c.setdefault(x["step"], []).append(x["val"]["med_r"])
+            recs += [{"panel": i, "arm": a, "x": k, "y": float(np.median(v))} for k, v in sorted(c.items()) if len(v) == 3]
+    s1 = {"kind": "panels", "out": os.path.join(FIG, "edge_path_val"), "records": recs, "arms": arms, "panels": PAN,
+          "sharey": True, "xscale": "log", "yscale": "log", "xlabel": "training step",
+          "ylabel": YLAB.replace("|)|$", r"|)|_{\rm val}$"), "process": LAB, "legend": "lower left", "legend_panel": 0,
+          "panel_loc": "upper left", "ylim": [0.01, 10]}
+    recs2, rarms = [], {"one": {"color": "blue", "marker": "o", "open": True, "label": "one seed"},
+                        "med": {"color": "vermillion", "marker": "|", "label": "median of 3 seeds", "zorder": 6, "ms": 14}}
+    for i, D in enumerate((4, 6)):
+        for a in ARMS:
+            v = [R["runs"][f"d{D}_{a}_s{s}"]["all"] for s in (42, 43, 44) if f"d{D}_{a}_s{s}" in R["runs"]]
+            row = NAMES[a].replace("\n", " ")
+            recs2 += [{"panel": i, "row": row, "arm": "one", "x": x} for x in v]
+            if len(v) == 3:
+                recs2.append({"panel": i, "row": row, "arm": "med", "x": float(np.median(v))})
+    s2 = {"kind": "rows", "out": os.path.join(FIG, "edge_path_test"), "records": recs2, "arms": rarms, "panels": PAN,
+          "xlabel": YLAB, "xscale": "log", "row_in": 0.3, "row_pt": 8, "panel_loc": "upper left", "legend": "lower right",
+          "legend_panel": 1, "band": 1.6, "xticks": [0.05, 0.1, 0.2, 0.5, 1.0], "xticklabels": ["0.05", "0.1", "0.2", "0.5", "1"]}
+    os.makedirs(SPECS, exist_ok=True)
+    for s in (s1, s2):
+        f = os.path.join(SPECS, os.path.basename(s["out"]) + ".json")
+        json.dump(s, open(f, "w"), indent=0)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
 def _self_check():
     assert verdict([1.0, 1.0, 1.0], [2.0, 2.0, 2.0])["verdict"] == "below"
     assert verdict([1.0, 1.3, 1.1], [1.0, 1.0, 1.0])["verdict"] == "within"   # 1.1 < band 1.3
@@ -162,4 +213,4 @@ def _self_check():
 _self_check()
 
 if __name__ == "__main__":
-    {"collect": collect, "traj": traj, "read": read}[sys.argv[1]](*sys.argv[2:])
+    {"collect": collect, "traj": traj, "read": read, "figs": figs}[sys.argv[1]](*sys.argv[2:])
