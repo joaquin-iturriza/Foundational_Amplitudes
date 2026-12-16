@@ -94169,6 +94169,8 @@ entries:
     '2': Joaquin's answer to the 'any kind of magic' question (asked 2026-12-15 in the main session's messages)
     '4': '2026-12-17 (five one-entry-out resubmissions go to ccin2p3 once 5 of its 100 per-user submit slots are free: extrap_explain''s
       pending jobs hold the cap; Jean Zay A100 would take about 60 h against its 20 h cap, lxplus fits no 40G job)'
+    '5': '2026-12-17 (five one-entry-out resubmissions go to ccin2p3 once 5 of its 100 per-user submit slots are free: extrap_explain''s
+      pending jobs hold the cap; Jean Zay A100 would take about 60 h against its 20 h cap, lxplus fits no 40G job)'
   handoff:
     state: 'Figures done: fourth cold-read fixes @73748cebb, captions scratchpad cap_1..cap_6.txt. Part 3 done @57d785933.
       Part 2: one-entry-out design PASSED (`python3 tools/plan.py show qn_embedding`, configs @ced852eb9), not submitted (no
@@ -94218,6 +94220,7 @@ entries:
     '1': '2026-12-14T13:57:24+00:00'
     '2': '2026-12-15T13:55:58+00:00'
     '4': '2026-12-16T00:06:52+00:00'
+    '5': '2026-12-16T00:06:59+00:00'
   setup:
     lines:
     - text: 'Arms: four fixed-HP pretrainings, one per chunk file analysis/qn_embedding/chunks_qnabl_v4_{no_BL,no_BL_spin,species,species_mass}_large.txt,
