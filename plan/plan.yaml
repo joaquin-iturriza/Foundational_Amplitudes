@@ -93542,9 +93542,9 @@ entries:
       - 'LEVEL on every group: removed from the canonical encoding'
   owner:
     agent: a00e1f748c7911b4c
-    state: stopped
+    state: working
     since: '2026-12-15T01:00:57+00:00'
-    state_at: '2026-12-15T15:01:38.397000+00:00'
+    state_at: '2026-12-16T00:03:22.370000+00:00'
     context: 154862
     context_at: '2026-12-15T15:13:18+00:00'
   findings:
@@ -98539,9 +98539,9 @@ entries:
         data saving and distributions'
   owner:
     agent: a934e274493a8ea4a
-    state: stopped
+    state: working
     since: '2026-12-15T15:31:42+00:00'
-    state_at: '2026-12-15T23:53:13.372000+00:00'
+    state_at: '2026-12-16T00:03:23.804000+00:00'
     context: 200719
     context_at: '2026-12-15T23:59:22+00:00'
   designs:
