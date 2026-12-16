@@ -1,0 +1,327 @@
+{
+"kind": "rows",
+"out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/edge_path_test",
+"records": [
+{
+"panel": 0,
+"row": "from scratch",
+"arm": "one",
+"x": 0.4846787667195637
+},
+{
+"panel": 0,
+"row": "from scratch",
+"arm": "one",
+"x": 0.6590436618589781
+},
+{
+"panel": 0,
+"row": "from scratch",
+"arm": "one",
+"x": 0.44384541400515226
+},
+{
+"panel": 0,
+"row": "from scratch",
+"arm": "med",
+"x": 0.4846787667195637
+},
+{
+"panel": 0,
+"row": "fine-tuned",
+"arm": "one",
+"x": 0.6473454384044913
+},
+{
+"panel": 0,
+"row": "fine-tuned",
+"arm": "one",
+"x": 0.6779835474242384
+},
+{
+"panel": 0,
+"row": "fine-tuned",
+"arm": "one",
+"x": 0.5186464574377503
+},
+{
+"panel": 0,
+"row": "fine-tuned",
+"arm": "med",
+"x": 0.6473454384044913
+},
+{
+"panel": 0,
+"row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "one",
+"x": 0.5794481862546847
+},
+{
+"panel": 0,
+"row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "one",
+"x": 0.6077596725954301
+},
+{
+"panel": 0,
+"row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "one",
+"x": 0.6243186792675065
+},
+{
+"panel": 0,
+"row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "med",
+"x": 0.6077596725954301
+},
+{
+"panel": 0,
+"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr",
+"arm": "one",
+"x": 0.6093714612442277
+},
+{
+"panel": 0,
+"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr",
+"arm": "one",
+"x": 0.6596807399427889
+},
+{
+"panel": 0,
+"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr",
+"arm": "one",
+"x": 0.49034176228155346
+},
+{
+"panel": 0,
+"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr",
+"arm": "med",
+"x": 0.6093714612442277
+},
+{
+"panel": 0,
+"row": "fine-tuned, scratch's lr, no layer decay",
+"arm": "one",
+"x": 0.5202216534659705
+},
+{
+"panel": 0,
+"row": "fine-tuned, scratch's lr, no layer decay",
+"arm": "one",
+"x": 0.6684253034947645
+},
+{
+"panel": 0,
+"row": "fine-tuned, scratch's lr, no layer decay",
+"arm": "one",
+"x": 0.5380302614955335
+},
+{
+"panel": 0,
+"row": "fine-tuned, scratch's lr, no layer decay",
+"arm": "med",
+"x": 0.5380302614955335
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr",
+"arm": "one",
+"x": 0.5769337638564069
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr",
+"arm": "one",
+"x": 0.44599948870694806
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr",
+"arm": "one",
+"x": 0.48990443835234493
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr",
+"arm": "med",
+"x": 0.48990443835234493
+},
+{
+"panel": 1,
+"row": "from scratch",
+"arm": "one",
+"x": 0.07255488505382174
+},
+{
+"panel": 1,
+"row": "from scratch",
+"arm": "one",
+"x": 0.07416011704860029
+},
+{
+"panel": 1,
+"row": "from scratch",
+"arm": "one",
+"x": 0.09426063585025143
+},
+{
+"panel": 1,
+"row": "from scratch",
+"arm": "med",
+"x": 0.07416011704860029
+},
+{
+"panel": 1,
+"row": "fine-tuned",
+"arm": "one",
+"x": 0.07974960002783121
+},
+{
+"panel": 1,
+"row": "fine-tuned",
+"arm": "one",
+"x": 0.08969375901896089
+},
+{
+"panel": 1,
+"row": "fine-tuned",
+"arm": "one",
+"x": 0.06970389734798672
+},
+{
+"panel": 1,
+"row": "fine-tuned",
+"arm": "med",
+"x": 0.07974960002783121
+},
+{
+"panel": 1,
+"row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "one",
+"x": 0.09172350040725047
+},
+{
+"panel": 1,
+"row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "one",
+"x": 0.07666975777877456
+},
+{
+"panel": 1,
+"row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "one",
+"x": 0.07031626490991627
+},
+{
+"panel": 1,
+"row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "med",
+"x": 0.07666975777877456
+},
+{
+"panel": 1,
+"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr",
+"arm": "one",
+"x": 0.07229323615950112
+},
+{
+"panel": 1,
+"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr",
+"arm": "one",
+"x": 0.09614360396414856
+},
+{
+"panel": 1,
+"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr",
+"arm": "one",
+"x": 0.08445761686089417
+},
+{
+"panel": 1,
+"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr",
+"arm": "med",
+"x": 0.08445761686089417
+},
+{
+"panel": 1,
+"row": "fine-tuned, scratch's lr, no layer decay",
+"arm": "one",
+"x": 0.08165120914213454
+},
+{
+"panel": 1,
+"row": "fine-tuned, scratch's lr, no layer decay",
+"arm": "one",
+"x": 0.09898461564285219
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr",
+"arm": "one",
+"x": 0.06510619403509965
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr",
+"arm": "one",
+"x": 0.06891125198670255
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr",
+"arm": "one",
+"x": 0.07887034759542448
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr",
+"arm": "med",
+"x": 0.06891125198670255
+}
+],
+"arms": {
+"one": {
+"color": "blue",
+"marker": "o",
+"open": true,
+"label": "one seed"
+},
+"med": {
+"color": "vermillion",
+"marker": "|",
+"label": "median of 3 seeds",
+"zorder": 6,
+"ms": 14
+}
+},
+"panels": [
+{
+"label": "$D_{\\rm train}=10^2$"
+},
+{
+"label": "$D_{\\rm train}=10^3$"
+}
+],
+"xlabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$",
+"xscale": "log",
+"row_in": 0.3,
+"row_pt": 8,
+"panel_loc": "upper left",
+"legend": "lower right",
+"legend_panel": 1,
+"band": 1.6,
+"xticks": [
+0.05,
+0.1,
+0.2,
+0.5,
+1.0
+],
+"xticklabels": [
+"0.05",
+"0.1",
+"0.2",
+"0.5",
+"1"
+]
+}
