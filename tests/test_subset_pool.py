@@ -121,3 +121,21 @@ def test_require_sidecars(tmp_path):
         S.require_sidecars(src, {"per_event_alphas": True})
     np.save(src[:-4] + ".alphas.npy", np.zeros(3))
     S.require_sidecars(src, {"per_event_alphas": True})
+
+
+def test_tree_pool_without_born(tmp_path, monkeypatch):
+    """A tree pool (the dc_ MadEvent train_lhe block, extrap_explain stage B) has no .born.npy: the cut is written
+    without one, its rows are n_train of the source's, and no Born sidecar is invented."""
+    src, out = str(tmp_path / "src.npy"), str(tmp_path / "out.npy")
+    data = np.arange(400, dtype=float).reshape(100, 4)
+    np.save(src, data)
+    json.dump({"recipe_id": "rid", "physics": {"p": 1}, "effective_seed": 7}, open(src + ".recipe.json", "w"))
+    paths = {"a.yaml": (src, {"n_events": 100}), "b.yaml": (out, {"n_events": 30, "store_tag": "mimicB"})}
+    monkeypatch.setattr(S, "train_path", lambda y, n, r: paths[y])
+    monkeypatch.setattr(S.mg, "write_recipe", lambda o, rec: json.dump(rec, open(o + ".recipe.json", "w")))
+    monkeypatch.setattr(sys, "argv", ["x", "--src", "a.yaml", "--dst", "b.yaml", "--name", "dc_x", "--select", "random"])
+    S.main()
+    got = np.load(out)
+    assert len(got) == 30 and {tuple(r) for r in got} <= {tuple(r) for r in data}
+    assert not os.path.exists(str(tmp_path / "out.born.npy")) and not os.path.exists(str(tmp_path / "out.born.npy.json"))
+    assert json.load(open(out + ".recipe.json"))["derived_from"]["source_recipe_id"] == "rid"

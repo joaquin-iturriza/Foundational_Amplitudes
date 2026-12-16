@@ -12,7 +12,7 @@ in `--dst` (whose entry carries `store_tag` and the subset's n_train), at the pa
   random    n_train rows of the whole pool drawn without replacement (--seed)
 Rows keep their source order. Written beside the pool: its .recipe.json (the source's physics block; derived_from
 names the source, its recipe id, the selection and the seed, all outside the recipe id) and the Born sidecar
-(.born.npy and its identity record, as datagen.finalize_dataset), and the source's per-row
+(.born.npy and its identity record, as datagen.finalize_dataset) when the source has one (a tree pool has none), and the source's per-row
 .alphas.npy / .aqcdup.npy where present, cut to the same rows. The audit (tools/audit_pools.py) runs after.
     python tools/subset_pool.py --src recipes/A.yaml --dst recipes/B.yaml --name ee_ddg_nlo --select ymin:0.05 [--seed 0]
 """
@@ -104,15 +104,17 @@ def main():
     side = json.load(open(src + ".recipe.json"))
     require_sidecars(src, side)
     data = np.load(src)
-    born = np.load(src[:-len(".npy")] + ".born.npy")
-    assert len(born) == len(data), (len(born), len(data))
+    bf = src[:-len(".npy")] + ".born.npy"
+    born = np.load(bf) if os.path.exists(bf) else None   # a tree pool (MadEvent lhe_pp) has no Born sidecar
+    assert born is None or len(born) == len(data), (len(born), len(data))
     idx = select(data, a.select, None if a.all else int(rec["n_events"]), a.seed)
     if len(idx) != int(rec["n_events"]):
         raise SystemExit(f"--all: {len(idx)} rows pass; set the entry's n_{a.role} to {len(idx)} in {a.dst}")
     tmp = out + ".tmp.npy"
     np.save(tmp, data[idx])
     os.replace(tmp, out)
-    np.save(out[:-len(".npy")] + ".born.npy", born[idx])
+    if born is not None:
+        np.save(out[:-len(".npy")] + ".born.npy", born[idx])
     cut_sidecars(src, out, idx, len(data))
     full = dict(rec)
     full["physics"] = side.get("physics")
@@ -121,9 +123,10 @@ def main():
                             "select": a.select, "seed": a.seed, "n_source": int(len(data)),
                             "tool": "tools/subset_pool.py"}
     mg.write_recipe(out, full)
-    from keyed_aug import pool_identity
-    with open(out[:-len(".npy")] + ".born.npy.json", "w") as fh:   # after the .recipe.json it reads (finalize_dataset)
-        json.dump({"pool_identity": pool_identity(out), "n_rows": int(len(idx))}, fh)
+    if born is not None:
+        from keyed_aug import pool_identity
+        with open(out[:-len(".npy")] + ".born.npy.json", "w") as fh:   # after the .recipe.json it reads (finalize_dataset)
+            json.dump({"pool_identity": pool_identity(out), "n_rows": int(len(idx))}, fh)
     print(f"SUBSET_DONE {out} rows {len(idx)} from {src}", flush=True)
 
 
