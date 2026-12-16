@@ -50,3 +50,22 @@ def test_store_tag_not_inherited():
 if __name__ == "__main__":
     test_store_tag_not_inherited()
     test_store_tag_moves_path_not_id(); print("ok")
+
+
+def test_lhe_store_tag_moves_path_not_id():
+    # B2 FA-ccin2p3-a80b32bd: a dc_ mimicB read resolved to the catalog's 1e5 train_lhe pool (lhe_pp_recipe dropped store_tag)
+    spec = yaml.safe_load(open("recipes/mimic_stageb_probes.yaml"))
+    e = next(p for p in spec["processes"] if p["name"] == "dc_ssx_zhh")
+    assert e["store_tag"] == "mimicB"
+    saved = copy.deepcopy(mg.PROCESSES["dc_ssx_zhh"])
+    try:
+        r0 = mg.variable_energy_recipe("dc_ssx_zhh", 13000, 13000, 17000, role="train", seed=42)
+        mg.PROCESSES["dc_ssx_zhh"]["store_tag"] = "mimicB"
+        r1 = mg.variable_energy_recipe("dc_ssx_zhh", 13000, 13000, 17000, role="train", seed=42)
+        rv = mg.variable_energy_recipe("dc_ssx_zhh", 13000, 13000, 2000, role="val", seed=42)
+    finally:
+        mg.PROCESSES["dc_ssx_zhh"] = saved
+    assert mg.recipe_id(r0) == mg.recipe_id(r1)
+    p0, p1 = mg.recipe_output_path(r0, "/c"), mg.recipe_output_path(r1, "/c")
+    assert p0.endswith("_train_lhe_amplitudes.npy") and p1 == p0.replace("_lhe_amplitudes", "_lhe_mimicB_amplitudes")
+    assert "mimicB" not in mg.recipe_output_path(rv, "/c")

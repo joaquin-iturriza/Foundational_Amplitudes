@@ -5326,6 +5326,9 @@ def lhe_pp_recipe(process, sqrts_min, sqrts_max, n_events, role=None, seed=None)
         # D111 on every pool, as the one-loop recipe: a pool labelled before the fix (tools/unshift_pools.py) never
         # stands in for its corrected twin
         **({"mass_shift": "none"} if cfg["lhe"].get("label_alphas") == "virt" and _label_virt_shifted(cfg) else {}),
+        # store_tag as variable_energy_recipe: train (and role None) takes store_tag, val val_store_tag, test none; only the path moves
+        **({"store_tag": str(cfg["store_tag"])} if cfg.get("store_tag") and role not in ("val", "test")
+           else {"store_tag": str(cfg["val_store_tag"])} if role == "val" and cfg.get("val_store_tag") else {}),
         "label_convention": "mg5_slot_v2",
         "lhe": {
             "model":             cfg["lhe"].get("model", "sm"),
