@@ -16660,7 +16660,7 @@ entries:
     agent: ae8e36c57e7e52aab
     state: stopped
     since: '2026-12-15T22:56:54+00:00'
-    state_at: '2026-12-16T00:05:01.347000+00:00'
+    state_at: '2026-12-16T00:33:11.677000+00:00'
     context: 243972
     context_at: '2026-12-16T00:03:29+00:00'
   designs:
@@ -93566,7 +93566,7 @@ entries:
     agent: a00e1f748c7911b4c
     state: stopped
     since: '2026-12-15T01:00:57+00:00'
-    state_at: '2026-12-16T00:07:59.775000+00:00'
+    state_at: '2026-12-16T00:27:19.536000+00:00'
     context: 187973
     context_at: '2026-12-16T00:30:34+00:00'
   findings:
