@@ -93638,6 +93638,17 @@ entries:
       since touch only one-loop/memmap V/B paths and order_feature_override. The read (ablation_read.py, site_python on ccin2p3)
       also needs the control''s run dir qnabl_v4_no_BL_large_s42 (FA-ccin2p3-7295590f) and its read on CC: a resubmission
       elsewhere needs those copied (site copy, impossible while CC is locked) or the read waits for CC.'
+  - at: '2026-12-16T00:06:45+00:00'
+    text: '2026-12-16: resubmission of the five one-entry-out pretrainings (D954/D955) has no site: site pick FA --jobs 5
+      --mem 40G --hours 21 --allow-jeanzay gives none. ccin2p3: per-user submit cap 100 full (5 running + 95 queued, 0 left;
+      registry: extrap_explain ~90 pending). Jean Zay: refused, --hours 21 over the 20 h cap; and its A100s run this code
+      about 3x slower than CC V100s at base width (catcase_dan_qn_fullT on A100 FA-jeanzay-d76b0556: estimate 15.1 h for 134156
+      steps, against 5.2-5.6 h for catcase_v4_*_fullT on CC V100), so the large width (19.9 h on CC V100, FA-ccin2p3-e7769078
+      log estimate 1192.74 min) would need about 3x 20 h on A100, and run_fixed_hp has no mid-run resume. lxplus: 0 GPUs fit
+      40G, and the jobs need it (sacct MaxRSS 41.93e6 K = 40.0 GiB on all five dead CC jobs, 67023426-67023435). The CC jobs
+      died 17.5 h in (sacct Elapsed 17:26-17:32) on PermissionError writing runs/<run>/train_steps.tmp.npz at the lockout;
+      run_fixed_hp moves the dead run dir aside, so the chunk files rerun unchanged. Route: ccin2p3 as soon as 5 of its 100
+      submit slots are free.'
   designs:
   - at: '2026-11-28T19:49:24+00:00'
     question: Does each encoding entry earn its place (D630) and, with the redundant ones removed, does the quantum-number
