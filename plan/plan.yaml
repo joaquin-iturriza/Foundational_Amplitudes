@@ -94156,9 +94156,6 @@ entries:
       for D630, D887, D922.'
   step_waits:
     '2': Joaquin's answer to the 'any kind of magic' question (asked 2026-12-15 in the main session's messages)
-    '8': '2026-12-16 (D954/D955 resubmission of the five one-entry-out pretrainings with their original chunk files, once
-      site pick FA --jobs 5 --mem 40G --hours 21 places them; 2026-12-15 ~16:00: ccin2p3 submit cap full (95 queued + 5 running,
-      -2 left; extrap_explain holds ~90 pending), Jean Zay WORK quota exceeded, lxplus 0 GPUs fit 40G)'
   handoff:
     state: 'Figures done: fourth cold-read fixes @73748cebb, captions scratchpad cap_1..cap_6.txt. Part 3 done @57d785933.
       Part 2: one-entry-out design PASSED (`python3 tools/plan.py show qn_embedding`, configs @ced852eb9), not submitted (no
@@ -94207,7 +94204,6 @@ entries:
   step_waits_at:
     '1': '2026-12-14T13:57:24+00:00'
     '2': '2026-12-15T13:55:58+00:00'
-    '8': '2026-12-15T15:00:54+00:00'
   setup:
     lines:
     - text: 'Arms: four fixed-HP pretrainings, one per chunk file analysis/qn_embedding/chunks_qnabl_v4_{no_BL,no_BL_spin,species,species_mass}_large.txt,
