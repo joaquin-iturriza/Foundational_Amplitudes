@@ -8,7 +8,7 @@ A cell is the 3-seed median with min and max. Pairs A/B (the design's outcome): 
 A/B < 1/s, else 'within'; s = max(A's and B's 3-seed max/min, 1.12). W = F@S/N@S, P = N@S/S (SP/S, N@S/SP),
 H = F/F@S, S@F/S, F/S; the (W, P) combination gives the design's branch (1)-(7).
 
-    python3 analysis/loop_transfer_uudd/edge_read.py collect [<site>]   # test preds -> data/edge_read.npz
+    python3 analysis/loop_transfer_uudd/edge_read.py collect [<site>]   # test preds -> data/transfer_read_edge.npz
     python3 analysis/loop_transfer_uudd/edge_read.py traj [<site>]      # trajectories -> data/edge_traj.json
     python3 analysis/loop_transfer_uudd/edge_read.py read               # -> data/edge_read.json
 """
@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT); sys.path.insert(0, os.path.join(ROOT, "analysis")); sys.path.insert(0, HERE)
 DATA = os.path.join(HERE, "data")
 RUNS = os.path.join(DATA, "edge_runs.json")
-NPZ = os.path.join(DATA, "edge_read.npz")
+NPZ = os.path.join(DATA, "transfer_read_edge.npz")   # under the transfer_read*.npz ignore (21 MB, kept local)
 TRAJ = os.path.join(DATA, "edge_traj.json")
 OUT = os.path.join(DATA, "edge_read.json")
 PROBE = "uubar_ddbarg_qcdborn_nlo"
