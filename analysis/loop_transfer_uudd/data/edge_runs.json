@@ -2391,5 +2391,49 @@
   "site": "ccin2p3",
   "rid": "FA-ccin2p3-5128c168",
   "err": null
+ },
+ {
+  "k": 6,
+  "arm": "FatS",
+  "seed": 44,
+  "sweep": "ltumk_edge_ft_uubar_ddbarg_qcdborn_nlo_d6",
+  "hp": {
+   "training.lr": 0.003302298872955364,
+   "training.batchsize": "31",
+   "fine_tune.layer_decay": 1.0
+  },
+  "idx": 242,
+  "t_steps": 8000,
+  "ckpt": [
+   1,
+   2,
+   3,
+   4,
+   7,
+   9,
+   14,
+   20,
+   29,
+   42,
+   62,
+   89,
+   130,
+   189,
+   275,
+   400,
+   582,
+   846,
+   1230,
+   1789,
+   2601,
+   3783,
+   5501,
+   8000
+  ],
+  "source": "runs/ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d6/trial_0012",
+  "run_dir": "runs/ltumk_edge_ft_uubar_ddbarg_qcdborn_nlo_d6/trial_0242",
+  "site": "jeanzay",
+  "rid": "FA-jeanzay-704d585f",
+  "err": null
  }
 ]
