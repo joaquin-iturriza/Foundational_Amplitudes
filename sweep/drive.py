@@ -830,6 +830,32 @@ def site_max(env=None):
     return {k.strip(): int(n) for k, n in (x.split("=") for x in v.split(",") if "=" in x)}
 
 
+FILES_FULL = 0.97          # scripts/disk_watch.py's --full, applied to the site's file quota
+FULL_TTL_S = 600           # a site's quota is read at most this often
+_full = {}
+
+
+def site_full(s):
+    """True while the project file quota holding the site's checkout is at FILES_FULL of its limit (Jean Zay WORK:
+    485k of 500k files; trials died on Errno 122 on 2026-12-15), read as scripts/disk_watch.py's inode_quota does
+    (`lfs project -d`, then `lfs quota -q -p`). A read that does not answer (no lfs, a refused login) counts as not full."""
+    t, v = _full.get(s, (0, False))
+    if time.time() - t > FULL_TTL_S:
+        v = False
+        pid = site("run", s, PROJECT, "--", "lfs", "project", "-d", ".", timeout=120, check=False)
+        m = re.search(r"^\s*([1-9]\d*) P \.\s*$", pid, re.M)
+        if m:
+            q = site("run", s, PROJECT, "--", "lfs", "quota", "-q", "-p", m.group(1), ".", timeout=120, check=False)
+            # fs kbytes quota limit grace files quota limit grace
+            r = re.search(r"^\s*\.\s+\d+\*?\s+\d+\s+\d+\s+\S+\s+(\d+)\*?\s+(\d+)\s+(\d+)", q, re.M)
+            if r and (int(r.group(3)) or int(r.group(2))):
+                used, lim = int(r.group(1)), int(r.group(3)) or int(r.group(2))
+                v = used >= FILES_FULL * lim
+                log("%s: %d of %d files%s" % (s, used, lim, ": no trial goes there until it drops" if v else ""))
+        _full[s] = (time.time(), v)
+    return v
+
+
 def plan(k, sweeps, a):
     """Sites for the next k trials, from `site pick`: each entry is one job's site. Always --no-record: the driver's own
     `site submit` runs pass no placement guard, and a recorded pick overwrote the quota an owner submits under."""
@@ -872,6 +898,9 @@ def plan(k, sweeps, a):
                   and r.get("cap_left") is not None), None)
         if r and s in pl:
             pl[s] = min(pl[s], max(0, mx - (r["cap"] - r["cap_left"])))
+    # shortcut: only Jean Zay is read (its file quota fills under trials); read every site if another one fills too
+    if pl.get("jeanzay") and site_full("jeanzay"):
+        pl["jeanzay"] = 0
     order = []
     for s, n in sorted(pl.items(), key=lambda kv: -kv[1]):
         order += [s] * n
