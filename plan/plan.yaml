@@ -16658,9 +16658,9 @@ entries:
       FA-jeanzay-b575fbda FA-jeanzay-844ea222
   owner:
     agent: ae8e36c57e7e52aab
-    state: working
+    state: stopped
     since: '2026-12-15T22:56:54+00:00'
-    state_at: '2026-12-16T00:00:06.272000+00:00'
+    state_at: '2026-12-16T00:05:01.347000+00:00'
     context: 243972
     context_at: '2026-12-16T00:03:29+00:00'
   designs:
@@ -93547,9 +93547,9 @@ entries:
       - 'LEVEL on every group: removed from the canonical encoding'
   owner:
     agent: a00e1f748c7911b4c
-    state: working
+    state: stopped
     since: '2026-12-15T01:00:57+00:00'
-    state_at: '2026-12-16T00:03:22.370000+00:00'
+    state_at: '2026-12-16T00:07:59.775000+00:00'
     context: 166964
     context_at: '2026-12-16T00:16:59+00:00'
   findings:
@@ -98564,7 +98564,7 @@ entries:
     agent: a934e274493a8ea4a
     state: working
     since: '2026-12-15T15:31:42+00:00'
-    state_at: '2026-12-16T00:03:23.804000+00:00'
+    state_at: '2026-12-16T00:16:56.475000+00:00'
     context: 219948
     context_at: '2026-12-16T00:17:06+00:00'
   designs:
