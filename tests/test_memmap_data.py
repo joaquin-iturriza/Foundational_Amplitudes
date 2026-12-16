@@ -344,9 +344,18 @@ def _stubbed_train_pools(sweep_config, n_procs, out, on, B):
         # the audit gate reads the pools' bytes, which this scenario has moved away: it is not the data path tested here
         # (loop_r parity FA-ccin2p3-4b8562a7: 5 train pools 'absent' refused the stubbed build)
         na = ["++data.require_audit=false"]
-        C = _build(sweep_config, n_procs, os.path.join(out, "on42_stubbed"), on + ["seed=42"] + na)
-        assert C["mmap_dir"] == B["mmap_dir"], (C["mmap_dir"], B["mmap_dir"])
-        _compare(B, C, "seed 42: memmap on the pools vs on their stubs")
+        if any(o.lstrip("+") == "data.target_over_born=true" for o in SET):
+            # a V/B target reads the train pools' own rows (U, the Born sidecar): on stubs it refuses (loop_r parity
+            # FA-ccin2p3-5351968b: FileNotFoundError deep in the build before this refusal existed)
+            try:
+                _build(sweep_config, n_procs, os.path.join(out, "on42_stubbed"), on + ["seed=42"] + na)
+                raise AssertionError("a V/B run on stubbed train pools must refuse")
+            except RuntimeError as e:
+                assert "identity stub" in str(e), e
+        else:
+            C = _build(sweep_config, n_procs, os.path.join(out, "on42_stubbed"), on + ["seed=42"] + na)
+            assert C["mmap_dir"] == B["mmap_dir"], (C["mmap_dir"], B["mmap_dir"])
+            _compare(B, C, "seed 42: memmap on the pools vs on their stubs")
         for p in moved:
             os.remove(p + STUB_SUFFIX)
         try:

@@ -1349,6 +1349,10 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None, draw=None):
             if vb:   # the cache's row i of a segment is the pool's row i (_build_base), so the sidecars pair by row
                 P = s["P"]
                 rows = ix if not isinstance(ix, slice) else k
+                # the V/B target reads the pool's momenta and PDG ids (U, the Born sidecar): a stub carries neither
+                if pool_stub(paths[r][n]) is not None:
+                    raise RuntimeError(f"data.memmap: {r}/{n}: a V/B target reads the pool's own rows, and "
+                                       f"{paths[r][n]} stands here only as its identity stub: site copy the pool")
                 pr = np.asarray(np.load(paths[r][n], mmap_mode="r")[ix if not isinstance(ix, slice) else slice(0, k)])
                 assert np.array_equal(pr[:, -1], a[:, 0]), f"data.memmap: {r}/{n}: the cache's |M|^2 is not the pool's"
                 a, K, O = exp._one_loop_target(n, paths[r][n], rows, r, pr[:, :P * 4], pr[:, P * 4:-1].astype(int),
