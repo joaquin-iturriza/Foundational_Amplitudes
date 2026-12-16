@@ -108953,8 +108953,8 @@ entries:
     wall_h: 6.0
     jobs: 2
     units: null
-    start: '2026-12-14T20:55:27+00:00'
-    at: '2026-12-14T20:55:27+00:00'
+    start: '2026-12-16T03:36:50+00:00'
+    at: '2026-12-16T03:36:50+00:00'
   handoff:
     state: 'Owner a93136a81679ff3ba closed at ~300k, 2026-12-16. Step 9 DONE, dropped: matched_step9.json @4f8eaf362, fine-tuned
       V/B-U vs V/B x -0.580 SE 0.098, scratch -0.484 SE 0.056, gain unchanged -0.095 SE 0.116; figures analysis/loop_r/figs/m9_*;
