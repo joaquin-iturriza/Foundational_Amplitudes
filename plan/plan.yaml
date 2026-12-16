@@ -108548,6 +108548,17 @@ entries:
       D946; scope <- D828 (catalogue extension), the main session''s reading A (full pretraining pair); constant V/B on R
       <- D375; D725 not met (no top-pair one-loop pool in catalog_v4); TF32 off <- D829; 100 GPU-h <- D824, D825; cost stated
       <- D926; parity not gating <- D928.'
+    passed_at: '2026-12-16T03:36:20+00:00'
+    reviewer: 'Rev 3 addresses the rev 2 FIX: 2cf7b8213 makes data_mmap._open_run refuse a V/B target on a stubbed train pool
+      by name, test expects it, m10_parity.sh adds the plain V/B control arm (vb) and warns of the in-place renames; the pair
+      is submitted only after parity FA-ccin2p3-9d94cd0a ends (running since 04:35 CET; the .out site logs shows is still
+      5351968b''s), gated on the memmap-vs-memory sections for V/B and V/B - U, on CC where every train pool is a file; stub
+      path is step 15''s and gates nothing. Rev 1''s seven points held (both-arm 6-trial lr search on Level/Worse/Mixed, 74
+      GPU-h; Worse to Joaquin under D946; prior names par:vob_now 3.9x and D757; D725 not met, no top-pair nlo entry in catalog_v4_train.yaml;
+      rerun keys match job_rerun_trial.sh; cat_read.py ran on trial_1333 preds: U 63, U0 16, loop 16, const_vb 13, tree 1045).
+      Check 2: d d~ paired x -0.31 SE 0.096, c c~ g d5 0.15 -> 0.057 (matched_step16/22s). Check 3: one seed (D922), noise
+      band from the pair''s 16 U = 0 pools. Disk CC 100 GB free. Check 5 searched: target_over_born, V/B, trained on V/B,
+      one-loop pools on, vob_now, D725, D757.'
   step_why:
     10:
       feeds: 'D828: the loop target on the catalog''s one-loop pools'
