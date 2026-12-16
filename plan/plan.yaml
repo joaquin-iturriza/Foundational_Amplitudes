@@ -97869,9 +97869,7 @@ entries:
       analysis/ft_edge/data/step6_read.json (uncommitted), tests/test_ft_edge_step2_read.py, /tmp/claude-1000/s/791708034371/scratchpad/cap2/,
       /tmp/claude-1000/s/791708034371/scratchpad/checkcaps.sh
     written: '2026-12-15T05:24:53+00:00'
-  step_waits:
-    '2': detach ftedge_s14b (sweep/drive.py relaunched 2026-12-15 15:59 with --retry-lost, driving the 4 step-14 width-dose
-      searches ftedge_s14_w{sd0p3611,sd0p8938,sd2p212,sd5p474}_ee_ttbar_nlo, 11 trials each)
+  step_waits: {}
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -98240,7 +98238,6 @@ entries:
     '4': '2026-12-15T04:05:44+00:00'
     '1': '2026-12-14T18:22:15+00:00'
     '5': '2026-12-15T05:21:52+00:00'
-    '2': '2026-12-15T14:59:28+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
       do across the training, really really look into anything and everything you can think of that can explain what's happening,
