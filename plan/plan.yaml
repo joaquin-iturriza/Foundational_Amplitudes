@@ -97869,7 +97869,9 @@ entries:
       analysis/ft_edge/data/step6_read.json (uncommitted), tests/test_ft_edge_step2_read.py, /tmp/claude-1000/s/791708034371/scratchpad/cap2/,
       /tmp/claude-1000/s/791708034371/scratchpad/checkcaps.sh
     written: '2026-12-15T05:24:53+00:00'
-  step_waits: {}
+  step_waits:
+    '2': 'detach ftedge_s14c (sweep/drive.py --retry-failed FA-lxplus on jeanzay/ccin2p3: the 11 step-14 trials that failed
+      on lxplus for the missing parent run dir runs/data_saving/dsave_parent_treesin_r4)'
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -98238,6 +98240,7 @@ entries:
     '4': '2026-12-15T04:05:44+00:00'
     '1': '2026-12-14T18:22:15+00:00'
     '5': '2026-12-15T05:21:52+00:00'
+    '2': '2026-12-16T02:51:16+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
       do across the training, really really look into anything and everything you can think of that can explain what's happening,
