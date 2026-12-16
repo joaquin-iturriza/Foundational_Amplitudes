@@ -94687,7 +94687,7 @@ entries:
     agent: a93458cb4a3b10695
     state: working
     since: '2026-12-15T10:08:48.837000+00:00'
-    state_at: '2026-12-16T02:49:02.592000+00:00'
+    state_at: '2026-12-16T03:02:26.444000+00:00'
     context: 130972
     context_at: '2026-12-16T03:02:35+00:00'
   designs:
@@ -98668,9 +98668,9 @@ entries:
         data saving and distributions'
   owner:
     agent: ad63fe09636b3f568
-    state: stopped
+    state: working
     since: '2026-12-16T00:41:54+00:00'
-    state_at: '2026-12-16T01:13:12.613000+00:00'
+    state_at: '2026-12-16T03:02:30.528000+00:00'
     context: 189618
     context_at: '2026-12-16T02:49:17+00:00'
   designs:
@@ -109466,9 +109466,9 @@ entries:
     at: '2026-12-15T09:51:57+00:00'
   owner:
     agent: a34e7a1d72f861960
-    state: stopped
+    state: working
     since: '2026-12-15T09:53:23+00:00'
-    state_at: '2026-12-15T16:58:18.535000+00:00'
+    state_at: '2026-12-16T03:02:28.213000+00:00'
     context: 277555
     context_at: '2026-12-15T16:57:46+00:00'
   setup:
