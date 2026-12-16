@@ -85528,6 +85528,21 @@ entries:
       seeds 42-44 <- D818; one parent <- D922; 0.5 h per run <- measured step rate 0.105 s/iter (FA-jeanzay-ba042830 log)
       for training plus an estimated read; 0.25 GB per job <- measured: ft_edge''s runs of job_traj.sh'
     cells: 'D_train: 10^2, 10^3; arm: S, F, SP, N@S, F@S, S@F; seed: 42, 43, 44; parent: ltu_pre_vb_L22'
+    passed_at: '2026-12-16T03:29:36+00:00'
+    reviewer: 'Repair of one missing cell (D_train 10^3, F@S = fine-tune at scratch''s HPs lr 3.30e-3 batch 31 layer decay
+      1.0, seed 44) of the step-35 design passed 2026-12-14T21:31; other fields unchanged, so checks 2-12 and 16-19 carry
+      from that pass (ft_edge''s SP/S 4.82, N@S/S 13.7, F/F@S 65.7 against bands 1.25-1.26 and the 1.12 floor; not re-opened).
+      Read now: edge_runs.json lists the cell twice, FA-jeanzay-0e0e46d6 (FAILED, no log, the 12.6 h ''launch failed requeued
+      held'' at the WORK file quota) and FA-ccin2p3-5128c168 (registry TIMEOUT; sacct 49210: srun step FAILED exit 126 at
+      8:01, allocation idle to its 1 h limit; python log stops at step 2720 at 11:43:59, no traceback, cause not found); every
+      other cell has 3 seeds. Same config sweep_config_ltumk_edge_ft_uubar_ddbarg_qcdborn_nlo_d6.yaml; training code 718f5dcd3..HEAD
+      differs only in outputs (pool_row in preds, ckpt_path fallback, plot packing in run_trial, trajectory head fix), not
+      in training. Siblings F@S d6 s42/s43 ran on V100-SXM2-32GB, 980-1028 s for 8000 steps (0.12-0.13 s/it), inside --time
+      01:00. Disk now: JZ WORK 224.7G of 5T, 454958 of 500000 inodes (45k free); CC /sps/lpnhe 100G free; one run about 0.25
+      GB: fits. Note to the owner: the design''s disk line (JZ 400T) is stale and ignores the inode quota that held the first
+      run; because the interactive srun step died with exit 126 for no logged reason, send it as a batch job (CC gpu_v100
+      or JZ), not on the interactive partition again, into a fresh trial index. Searched: edge_runs.json, site runs/events
+      for both run ids, plan show loop_transfer_uudd (F@S, N@S, edge, trial_0042/0142).'
   step_waits:
     '34': a82dc41b938a76846
   targets:
