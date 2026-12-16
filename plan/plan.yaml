@@ -94165,6 +94165,86 @@ entries:
       ~113 GPU-h reported (D926). Searched: results.tex for drop_properties, without the charge, charge column, weak isospin,
       one-entry, isospin column (only the 9217 catalog census line); plan qn_embedding evidence and dead ends; site decisions
       for D630, D887, D922.'
+  - at: '2026-12-16T00:20:38+00:00'
+    question: 'Resubmission, unchanged, of the passed 2026-12-14 one-entry-out design: the five pretrainings FA-ccin2p3-e7769078/-ea9615b9/-77c46f67/-8d06f6d2/-34410182
+      died 17.5 h in at CC''s project-dir lockout (PermissionError writing runs/<run>/train_steps.tmp.npz; sacct Elapsed 17:26-17:32),
+      same chunk files and configs @ced852eb9, same site. Does each entry of the canonical particle encoding (D630''s table:
+      Q, spin, mass, T3, colour representation R_c, generation n_g; B, L and the four all-zero columns already removed, ablation
+      finding 2026-12-14) earn its place (Joaquin 2026-11-28: ''every number there should earn it''s place ... which particles
+      they differentiate from each other, and if they don''t do anything, then they go'')? Spin was tested (kept: WORSE on
+      the hard regions, D +0.117); this batch removes each other entry alone from the canonical table: (g) Q, (h) T3, (i)
+      R_c (color_is_*), (j) n_g (gen_is_*), (k) mass (log10_mass_gev with is_massless), one pretraining each at catalog_case''s
+      large-width catalog_v4 cell, read zero shot and on the training split as the four arms were. CPU audit on the 36 catalog_v4
+      species (encoding_audit.species, canonical table: rank 11, 14 columns): without Q rank 10, e-/nu_e~ and mu-/nu_mu~ (and
+      conjugates) become identical rows; without T3 rank 10, nu/nu~ of each generation identical; without R_c rank 8, g/gamma
+      identical; without n_g rank 9, 16 pairs identical (d/s/b, u/c, e/mu, the neutrinos and conjugates); without mass rank
+      9, gamma/Z and the top at 172.5/50/300/600 GeV identical (13 pairs). Not in this batch, with reason: B alone and L alone
+      (named by the main session''s narrowing): each is an exact linear function of the other columns (Q = T3 + (B-L)/2, B
+      = (n_3 - n_3bar)/3; audit: rank 11 and all 36 species distinct with B or L removed from the full table, the same span
+      as the full table), both are already out of the canonical encoding (D630 default), and removing both together read LEVEL
+      on all 9 groups; a same-span removal arm was ruled out by the design reviewer of 2026-11-28 (hand-off ruled_out: ''a
+      second removal arm dropping Q,B instead of B,L (same rank-11 span)'').'
+    prior: 'Ablation of 2026-12-14 at this cell (ablation_read.py @a15f3e3db, out/ablation_read.json @b615c79a7; reads FA-ccin2p3-5dc34b8c,
+      -6cdc99e5 against the QN control''s FA-ccin2p3-7785dc45): B, L and the zero columns removed: LEVEL on all 9 groups (D
+      -0.058 to +0.039); also spin removed: WORSE on the hard regions D +0.117 [0.076,0.179] (band 0.048), e+e- -> c cbar
+      H at 6-20 TeV m 0.34 -> 10.3. CPU pair figure (encoding_audit.py pair_rows, out/qn_entry_pairs.png): generation alone
+      separates d/s/b, u/c, e/mu, the neutrinos; mass alone gamma/Z and the top masses; colour alone g/gamma; Q or T3 with
+      the other u/d, c/s, e/nu_e, mu/nu_mu, W+/W-. docs/results.tex: the generation column at catalog scale (results.tex:9217-9225,
+      sec:catv2-census: without it d and s were identical inputs, d=s and u=c twins), tab:bigrun_arms (448 processes: dropping
+      the colour one-hot raised the geometric-mean error by 18% and the median by 25%; colour one-hot against scalar colour
+      columns, not colour removed), tab:enc (spin one-hot, massless flag, standardization, colour one-hot, MLP embedder at
+      25 processes), results.tex:20985-20995 (the token''s top at every trained mass, with dimensionless inputs no mass column
+      tells them apart: H3 R 1.14). No one-entry-out of Q, T3, colour, generation or mass exists (searched results.tex: ''without
+      the charge|mass column|generation|colour|isospin'', charge column, generation column, mass column, colour one-hot, weak
+      isospin, drop_properties; plan qn_embedding, catalog_case; site decisions: charge, isospin, generation, colour, ablat,
+      D630, D922). This design differs: each entry removed alone from today''s canonical table, the control the canonical-table
+      arm itself.'
+    measure: 'As the passed 2026-12-13 design: per probe m = median |ln(|M|^2_pred/|M|^2_true)| (D636) at the final model
+      after the sigma fit (D276), zero shot on the test split, 1e4 events per probe (scripts/job_catalog_v3_short.sh catcase_read,
+      ZS_TEST=1 ZS_EVN=10000, CAT=v4, CROSS=(HD5 DAN DANID), HET=1, NOB=1), and each run''s own sigma_stage/preds_test.npz
+      for the training classes (pp, e+e- apart). Groups of interp_read.py (Daniel''s relabels, Daniel''s new processes, more
+      legs, one loop, hard regions, new combinations) plus H3 (external top at 172.5 GeV) and the training split. Per arm
+      and group D = median over the probes both read of log10(m_arm/m_control), paired probe-bootstrap 95% interval; MSE(ln|M|^2)
+      beside (D614). Tool: analysis/qn_embedding/ablation_read.py with the five arms added to RUNS/ARMS and (arm, no_BL) to
+      COMPARE, same compare()/bands(). Figures as the ablation''s: per-group box of per-probe m of every arm beside the control,
+      Delta histograms and true-vs-predicted log10|M|^2 and sqrt(s_hat) for 3 probes per group.'
+    check: 'On this cell the read resolves a one-entry removal: removing spin from the canonical table moved D to +0.117 [0.076,0.179]
+      on the hard regions (WORSE, band 0.048) while the B, L removal stayed within [-0.058,+0.039] (ablation_read.json @b615c79a7);
+      the read pointed at its own control reads D = 0 exactly on all 9 groups (out/ablation_selfcheck.json). The encoding
+      change reaches the table: Hydra --cfg job composed locally for the five configs through run_trial.build_command at lr
+      0.003649139, 134156 steps: tables of 13/13/10/11/12 columns against the control''s 14, each missing exactly its entry''s
+      columns.'
+    fixed: 'Everything of the canonical-table arm qnabl_v4_no_BL_large (sweep/sweep_config_qnabl_v4_no_BL_large.yaml, itself
+      catalog_case''s catcase_v4_qn_large with the D630 drop list): model lgatr_slim_large, 134156 steps, batch 8192, lr 3.649139e-3
+      (D887), MuonAdamW (muon_weight_decay 0.01), CosineAnnealingLR warmup 0.1 eta_min 1e-8, L2 1e-8, HETEROSC with loss_aggregation
+      mean and its sigma stage, validate_frac 0.01, recipe recipes/catalog_v4_train.yaml, memmap, target R (antenna, dim_ref
+      shat, dim_only, orders, iden), dimensionless inputs, internal_mass_pdgs [23,6,25,24], seed 42, plot true; job scripts/job_seed_batch.sh
+      (evaluation.train_subsample=2000) with the arms'' --mem 40G --time 40:00:00. The five configs sweep/sweep_config_qnabl_v4_no_BL_{no_Q,no_T3,no_colour,no_gen,no_mass}_large.yaml
+      differ from it only in sweep_name, the header line and one entry appended to ++data.drop_properties (charge; weak_isospin_t3;
+      color_is_*; gen_is_*; log10_mass_gev,is_massless), diffed; chunks analysis/qn_embedding/chunks_qnabl_v4_no_BL_<arm>_large.txt
+      one line each. Reads: the arms'' catcase_read job and settings.'
+    control: 'The canonical-table arm qnabl_v4_no_BL_large_s42 (run FA-ccin2p3-7295590f, read FA-ccin2p3-5dc34b8c): same seed,
+      same probes, same read settings; its table is the D630 default every new run takes, so each arm differs from it in exactly
+      one entry.'
+    seeds: '42 only, one pretraining per arm as the four arms and the controls (D922: ''we pretrain once and that''s it'');
+      the band per group is the measured catalog_v4 seed-pair spread interp_read.py band() reads (relabels 0.054, Daniel''s
+      new 0.054, more legs 0.044, one loop 0.099, hard regions 0.048, new combinations 0.045, H3 0.090; training split stand-in
+      0.048, the hard-regions band), as in the passed 2026-12-13 design.'
+    outcome: 'Per arm and group: WORSE (BETTER) when D''s 95% interval widened by the group''s band on each side lies wholly
+      above (below) 0, else LEVEL; LEVEL means no effect above about band plus half-width (in log10 m about 0.26 relabels,
+      0.25 Daniel''s new, 0.07 more legs, 0.15 one loop, 0.07 hard regions, 0.11 new combinations). LEVEL on every group ->
+      the entry goes from the canonical encoding (D630: ''if they don''t do anything, then they go''), stated with the pairs
+      it merges (the CPU audit) as particles whose difference the momenta and the other entries already carry (mass: on-shell
+      p^2 gives m^2 with the column gone). WORSE on any group -> kept, naming the groups and the pairs the audit says it alone
+      separates (its reason to be there). BETTER on a group and WORSE on none -> removed, the gain reported. Expected: R_c
+      WORSE (g/gamma merge); n_g WORSE on Daniel''s relabels (d/s/b twins); Q, T3, mass open. A WORSE is reported at the control''s
+      lr with no lr sweep after it (D887, D922). Cost: 5 pretrainings x 21 GPU-h (the four arms'' elapsed 19.5-20.5 h on V100,
+      registry FA-ccin2p3-7295590f/-b1bbb159/-83b14ed5/-70817771) = 105 GPU-h + 5 reads x 1.6 (the arms'' reads ran 0.36 h
+      each) = 8: ~113 GPU-h, reported (D926). Disk: 0.16 GB per run dir + ~0.8 GB per read, memmap cache shared with the control
+      (the cache key holds no encoding setting), read at submission against the site''s free disk.'
+    sources: 'bands: the measured catalog_v4 seed-pair spread (interp_read.py band()); ''they go if they do nothing'': D630;
+      one seed: D922; lr: D887; measure D613, D614, D636; final model after sigma fit D276; setup D706, D721, D869; cost reported
+      D926'
   step_waits:
     '2': Joaquin's answer to the 'any kind of magic' question (asked 2026-12-15 in the main session's messages)
     '4': '2026-12-17 (five one-entry-out resubmissions go to ccin2p3 once 5 of its 100 per-user submit slots are free: extrap_explain''s
