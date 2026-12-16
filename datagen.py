@@ -603,6 +603,15 @@ def ensure_dataset(process, sqrts_min, sqrts_max, n_events, role, seed,
         import mix_compose
         return mix_compose.ensure_composed(process, sqrts_min, sqrts_max, n_events, role, seed, recipe, out)
     if require_cache:
+        # a train pool moved off a site that keeps its memmap cache stands as its identity stub (keyed_aug.pool_stub),
+        # read by data_mmap in its place; only beside the sidecar of this recipe (loop_r parity, E34074)
+        from keyed_aug import pool_stub
+        try:
+            side_id = json.load(open(out + ".recipe.json")).get("recipe_id")
+        except (OSError, ValueError):
+            side_id = None
+        if side_id == wanted and pool_stub(out) is not None:
+            return out
         raise RuntimeError(
             f"require_cache: dataset for ({process}, {role}, {n_events} ev) "
             f"not prebuilt at {out} (recipe_id={wanted}). Run the prebuild "
