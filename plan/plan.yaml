@@ -16628,6 +16628,15 @@ entries:
     prior: 'no decision: site decisions --project FA searched for overleaf, zip, fa-git-and-release; finding 2026-12-15T03:31
       (the Overleaf zip fix, 6dbcc1b88)'
     blocks: nothing
+    blocks_steps: []
+  - ask: 'Scope: if per-trial plot packing does not keep Jean Zay WORK under its 500k file limit, should the non-FA directories
+      there, the MadGraph install mg5amcnlo (100,541 files) or the conda environments (79,621), be cleaned up or moved?'
+    at: '2026-12-16T02:49:54+00:00'
+    searched: 'CLAUDE.md (never delete on a cluster what our work did not make), site decisions --project FA: none on mg5amcnlo
+      or conda on JZ'
+    prior: no decision (searched site decisions for mg5amcnlo, conda, jeanzay quota); no earlier result (searched docs/results.tex
+      for jz quota)
+    blocks: nothing
     blocks_steps: &id001 []
   step_why:
     38:
@@ -18965,17 +18974,15 @@ entries:
   - decision: D788
     clause: then work after it such as the two-loop entry
     none: work order, no work of its own; its holds are D789
-  ask: 'Your hold: apply a one-line change to CLAUDE.md so the fa-git-and-release index line also names a draft''s Overleaf
-    zip and loads on zip and overleaf_pack.py commands: ''- fa-git-and-release: trunk, worktrees, the public main, a draft''s
-    Overleaf zip; pushed on git worktree|merge|push, zip, overleaf_pack.py.'''
-  waiting_since: '2026-12-15T04:38:52+00:00'
-  searched: 'CLAUDE.md (guidance changes go to Joaquin as a diff) and site decisions --project FA, searched for overleaf,
-    zip, fa-git-and-release: nothing settles it'
-  ask_prior: 'no decision: site decisions --project FA searched for overleaf, zip, fa-git-and-release; finding 2026-12-15T03:31
-    (the Overleaf zip fix, 6dbcc1b88)'
+  ask: 'Scope: if per-trial plot packing does not keep Jean Zay WORK under its 500k file limit, should the non-FA directories
+    there, the MadGraph install mg5amcnlo (100,541 files) or the conda environments (79,621), be cleaned up or moved?'
+  waiting_since: '2026-12-16T02:49:54+00:00'
+  searched: 'CLAUDE.md (never delete on a cluster what our work did not make), site decisions --project FA: none on mg5amcnlo
+    or conda on JZ'
+  ask_prior: no decision (searched site decisions for mg5amcnlo, conda, jeanzay quota); no earlier result (searched docs/results.tex
+    for jz quota)
   blocks: nothing
   blocks_steps: *id001
-  checked_until: '2026-12-15T14:24:09+00:00'
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
   question: Beyond the largest |eta| and the collinearity (smallest pair invariant over s_hat), which event and process quantities
