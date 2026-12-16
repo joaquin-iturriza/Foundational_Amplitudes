@@ -109174,6 +109174,13 @@ entries:
       m10_parity.sh runs vbsu and vbk only. Rerun FA-ccin2p3-7dc3b8e8 (step 15). Step 10: cat_read.py one-run read on trial_1333
       FA-ccin2p3-da8e07a1. Not fixed: a production memmap run on stubbed train pools with require_audit on would also be refused
       (not checked whether any site runs that way).'
+  - at: '2026-12-16T03:18:14+00:00'
+    text: '2026-12-16 (owner a93136a81679ff3ba, closing at 300k). Parity rerun FA-ccin2p3-7dc3b8e8 (@e792b330e): V/B - U and
+      V/(BK) identical memmap vs in-memory for seeds 42, 43 and the seeded draw again; both then fail in the stubbed-train-pools
+      section at datagen.ensure_dataset (datagen.py:605-609): require_cache raises for the moved-away train pool (v4_zp_uux_mumu
+      train_smix) before data_mmap''s pool_stub path is reached, so a stubbed train pool never reaches the stub reader under
+      require_cache. E34074 left open for the next owner. cat_read.py one-run on trial_1333 (FA-ccin2p3-da8e07a1): U 63, U0
+      16, loop 16, const_vb 13, tree 1045; median m U 0.267, U0 0.253, loop 0.0062, tree 0.283.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
