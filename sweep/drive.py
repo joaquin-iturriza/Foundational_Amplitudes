@@ -824,6 +824,12 @@ def lxplus_mem_ok(mem, cpus):
     return float(m.group(1)) * (1024 if m.group(2).upper() == "G" else 1) <= 3000 * cpus
 
 
+def site_max(env=None):
+    """{site: most of our jobs there} from DRIVE_SITE_MAX ("ccin2p3=94,lxplus=50")."""
+    v = (os.environ if env is None else env).get("DRIVE_SITE_MAX", "")
+    return {k.strip(): int(n) for k, n in (x.split("=") for x in v.split(",") if "=" in x)}
+
+
 def plan(k, sweeps, a):
     """Sites for the next k trials, from `site pick`: each entry is one job's site. Always --no-record: the driver's own
     `site submit` runs pass no placement guard, and a recorded pick overwrote the quota an owner submits under."""
@@ -860,6 +866,12 @@ def plan(k, sweeps, a):
             log("lxplus fits %d of %d trials now and no other site is in the plan: %d wait for the next round"
                 % (fit, pl["lxplus"], extra))
             pl["lxplus"] -= extra
+    for s, mx in site_max().items():
+        # DRIVE_SITE_MAX=ccin2p3=94: our jobs there stay at most mx (slots left under the submit cap for other work)
+        r = next((r for r in d.get("rows", []) if r.get("site") == s and r.get("cap") is not None
+                  and r.get("cap_left") is not None), None)
+        if r and s in pl:
+            pl[s] = min(pl[s], max(0, mx - (r["cap"] - r["cap_left"])))
     order = []
     for s, n in sorted(pl.items(), key=lambda kv: -kv[1]):
         order += [s] * n
