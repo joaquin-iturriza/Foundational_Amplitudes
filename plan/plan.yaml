@@ -108572,9 +108572,7 @@ entries:
       - 'a PARITY_FAIL again: the next difference is traced and fixed, the parity rerun'
   step_waits:
     '15': FA-ccin2p3-9d94cd0a
-    '10': 'the next owner of loop_r: record design rev 2 (draft worktrees/loopr_catread/analysis/loop_r/data_design_step10_rev2/*.txt;
-      cat_read shown on trial_1333 by FA-ccin2p3-da8e07a1) and launch the design-reviewer; the pair does not wait on the parity
-      (D928)'
+    '10': FA-ccin2p3-9d94cd0a
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -108593,7 +108591,7 @@ entries:
     '17': '2026-12-07T18:26:56+00:00'
     '9': '2026-12-15T01:05:22+00:00'
     '15': '2026-12-16T03:35:27+00:00'
-    '10': '2026-12-16T03:18:37+00:00'
+    '10': '2026-12-16T03:36:56+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
