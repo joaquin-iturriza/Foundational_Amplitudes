@@ -98642,7 +98642,7 @@ entries:
         data saving and distributions'
   owner:
     agent: a934e274493a8ea4a
-    state: working
+    state: closed
     since: '2026-12-15T15:31:42+00:00'
     state_at: '2026-12-16T00:16:56.475000+00:00'
     context: 219948
@@ -101767,46 +101767,12 @@ entries:
     start: '2026-12-15T23:50:27+00:00'
     at: '2026-12-15T23:50:27+00:00'
   handoff:
-    state: 'Owner a50d039313dc8c881 closed at the 300k context line, in the middle of the coordinator''s FIRST-PRIORITY redraw
-      of the storyline 4b distribution figures (cold read 2026-12-15, 5 defects: msys 1000 GeV x ticks ''800900''; upper-panel
-      y tops 7-14 decades above the data; empty ratio decades at 1000/3000 GeV; asinh ratio panels ticked only at 1 and the
-      edge; PDG id linear vs PDG id + mass linear colours alike). Fixes committed at 50e6859a5: tools/plot.py legend_locs
-      (each corner tried, smallest fitted y span kept) and sub-decade log-x ticks 1-2-3-5-7; plot_style.py true_pred_hist:
-      a log ratio side keeps its data edge when a power of ten lies between it and 1, asinh panels get round MaxNLocator ticks
-      spread by _spread(gap 0.18); storyline4b.py: species_mass grey, legend_locs on per-process and overlay figures; tests/test_plot_style_hist.py
-      replays the empty decade (18 pass; tests/test_plot_tool.py::test_kinds and test_plot_style_checks.py::test_clean_figure_passes
-      already fail at HEAD before this change, checked in a HEAD worktree). A redraw (storyline4b.py draw) was started BEFORE
-      the commit landed (output scratchpad s4b_draw2.txt): REDRAW AGAIN on 50e6859a5, look at each figure at low resolution,
-      check the 5 defects are gone, then list every storyline 4b figure sharing this code that was sent to Joaquin (box, thirds,
-      delta, shat/msys/pt/y per drawn probe, overlay_tth_*, the 24 hhvevex per-energy ones) with what changed against its
-      previous version (previous PNGs and legends in /tmp/claude-1000/s/791708034371/scratchpad/prev_figs/), rebuild captions
-      (24 hhvevex: /tmp/claude-1000/s/791708034371/scratchpad/cap/mk_ee.py -> caps_ee.json, all passed check_caption before;
-      others: /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/cap/s4b7/mk.py), each
-      caption saying these figures answer Joaquin''s request to redraw the distributions at all four energies and that the
-      closest-process (mimicking) question is answered by step 8, keep check_caption OK, write one plain sentence per figure,
-      and hand that back to the main session as its own hand-back before any other work. Step 10: 14 drive.py shards alive
-      as detach s4bft_drive14 (log ~/.local/share/ccorch/detached/20261215-013937_s4bft_drive14.log.1-14); at 02:10 1182 trials
-      observed, 502 in flight, 28 retry, no new submission yet (not checked since); lxplus sync fails on uncommitted edits
-      in the lxplus checkout (site block, main session''s). Step 8: stage B design PASS 2026-12-15T01:01 (a5b9651d766dff997);
-      B1 24 CPU shards FA-ccin2p3-580ffe9c ... 4ff41afa running (wait on step 8, target 1 h); then B2 = site submit ccin2p3
-      FA scripts/job_mimic_stageb_read.sh --item extrap_explain --est-gpu-hours 2 (1 GPU), then B3 compute with --grow-factors
-      and --grow-reads. Step 2: four-energy re-read FA-ccin2p3-ebce130d read and drawn (data committed), figures under the
-      redraw above, then the results.tex sec:extrap-copy write-up.'
-    decisions: 'Joaquin''s: D632, D877, D890, D918, D922, D926, D630/D633, D641, D727, D834, D245. Mine (re-justify): stage
-      B grows every candidate of the 104 probes (stageb_contain: K up to 1008 at F=1/8); 24 B1 shards (site pick 880 at once);
-      B2 eval-subsample = largest n_train; species_mass grey in storyline4b only (ablation_read ARMS unchanged for other entries);
-      log ratio range rule and asinh round ticks changed globally in plot_style (defect fix for every later figure).'
-    ruled_out: a truncated candidate list for stage B (top 10/50/200 miss the top two on 151/59/24 of 223 probes at F=1/8);
-      zero_shot_parent's default 2000-event read for B2; the one-loop 2->2 rate as stage B's bound (5x margin stated instead);
-      plus the earlier owners' list
-    running: 'detach s4bft_drive14 (step 10, 714 sweeps); stage B B1 FA-ccin2p3-580ffe9c e1f44e5c 9eaf91cc 863ea2dc c7300f86
-      0c8d7ef2 40f823aa 0e16582c e5daa673 db7cca87 43681b89 080f15bf 5701ad74 e12d98ec 8e062645 1551af4e 1a689c0c a00c2ab9
-      8f1ed304 85a462cf c345c642 365cdfbd 1bcabbad 4ff41afa; a local storyline4b draw started ~02:20 (background, superseded:
-      redraw on 50e6859a5)'
-    files: analysis/extrap_explain/storyline4b.py; tools/plot.py; plot_style.py; tests/test_plot_style_hist.py; analysis/extrap_explain/mimic_measure.py;
-      scripts/job_mimic_stageb_read.sh; recipes/mimic_stageb.yaml; recipes/mimic_stageb_probes.yaml; analysis/extrap_explain/data/storyline4b.json,
-      mimic_stageb_contain.json, mimic_stageb_check.json; scratchpad caps_ee.json, cap/mk_ee.py, prev_figs/
-    written: '2026-12-15T01:31:27+00:00'
+    state: x
+    decisions: x
+    ruled_out: x
+    running: x
+    files: x
+    written: '2026-12-16T00:20:44+00:00'
   findings:
   - at: '2026-11-28T20:36:53+00:00'
     text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
