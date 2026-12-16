@@ -93550,8 +93550,8 @@ entries:
     state: working
     since: '2026-12-15T01:00:57+00:00'
     state_at: '2026-12-16T00:03:22.370000+00:00'
-    context: 154862
-    context_at: '2026-12-15T15:13:18+00:00'
+    context: 166964
+    context_at: '2026-12-16T00:16:59+00:00'
   findings:
   - at: '2026-11-28T19:40:46+00:00'
     text: 'Encoding audit (analysis/qn_embedding/encoding_audit.py @be095ac4c, canonical encoding, 36 catalog_v4 species incl.
