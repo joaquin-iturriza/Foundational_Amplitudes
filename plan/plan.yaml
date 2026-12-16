@@ -94796,7 +94796,7 @@ entries:
     agent: a93458cb4a3b10695
     state: working
     since: '2026-12-15T10:08:48.837000+00:00'
-    state_at: '2026-12-16T03:16:51.519000+00:00'
+    state_at: '2026-12-16T03:23:38.567000+00:00'
     context: 130972
     context_at: '2026-12-16T03:02:35+00:00'
   designs:
@@ -98787,9 +98787,9 @@ entries:
       - 'a 100000-row block was overwritten: regenerate it from its recipe on CC and report'
   owner:
     agent: ad63fe09636b3f568
-    state: working
+    state: stopped
     since: '2026-12-16T00:41:54+00:00'
-    state_at: '2026-12-16T03:02:30.528000+00:00'
+    state_at: '2026-12-16T03:21:34.999000+00:00'
     context: 224405
     context_at: '2026-12-16T03:17:08+00:00'
   designs:
