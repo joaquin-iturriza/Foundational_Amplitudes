@@ -94685,9 +94685,9 @@ entries:
       HPO objective stay on val_loss_no_reg'
   owner:
     agent: a93458cb4a3b10695
-    state: working
+    state: stopped
     since: '2026-12-15T10:08:48.837000+00:00'
-    state_at: '2026-12-16T03:05:42.849000+00:00'
+    state_at: '2026-12-16T03:07:14.038000+00:00'
     context: 130972
     context_at: '2026-12-16T03:02:35+00:00'
   designs:
@@ -104598,9 +104598,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: ae23a38b642034cb9
-    state: working
+    state: stopped
     since: '2026-12-15T00:43:19+00:00'
-    state_at: '2026-12-16T03:05:45.077000+00:00'
+    state_at: '2026-12-16T03:09:04.196000+00:00'
     context: 212561
     context_at: '2026-12-15T13:51:11+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
