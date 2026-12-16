@@ -108393,6 +108393,35 @@ entries:
       D946; scope <- D828 (catalogue extension), the main session''s reading A (full pretraining pair); constant V/B on R
       <- D375; D725 not met (no top-pair one-loop pool in catalog_v4); TF32 off <- D829; 100 GPU-h <- D824, D825; cost stated
       <- D926; parity not gating <- D928.'
+    fix_at: '2026-12-16T03:32:54+00:00'
+    fix: 'Rev 1''s seven points: (1) both arms get the same 6-trial lr search on Level or Worse, Mixed branch stated, recosted
+      74 GPU-h: addressed. (2) Worse goes to Joaquin as a question, V/B - U stays under D946: addressed. (3) prior names par:vob_now
+      (docs/results.tex 4703, 3.9x, 1.8e-24) and D757: addressed. (4) D725: no top-pair one-loop entry, checked (recipes/catalog_v4_train.yaml:
+      the only ''t'' nlo entries are tau finals): addressed. (5) inherited keys listed, matching scripts/job_rerun_trial.sh
+      (train_draw=prefix line 64, allow_tf32=false line 80, is_dyhpo_run, warm_start_idx, plot): addressed. (6) cat_read.py
+      @6eff3ab80 ran on trial_1333''s preds (FA-ccin2p3-da8e07a1: U 63, U0 16, loop 16, const_vb 13, tree 1045, CAT_READ_M
+      filled): addressed. (7) waits: now contradicted by the live state, which is the one remaining failure. Check 19/15/14
+      (parity state and the shared pools): the parity rerun FA-ccin2p3-5351968b has PARITY_FAIL on both arms (vbsu, vbk) again
+      in the stubbed-train-pools section, at a new place: after 1f3d40703 lets ensure_dataset return the stub, data_mmap._open_run
+      (data_mmap.py:1349-1352) np.loads the raw train pool to build V/B and U, and it is absent (FileNotFoundError v4_bb_bbz_nlo_112-6000GeV_train_amplitudes.npy).
+      The design''s check field reports the fix as done and its own outcome says a parity failure seen before submission holds
+      the pair, so as recorded the pair is held. Two facts the design must state instead: (a) the memmap V/B path reads every
+      one-loop pool''s raw train rows, so neither arm can run on a site where the train pools are stubs; the pair runs only
+      where the train pools are present (CC, or a site given them by site copy), which makes the stub section a portability
+      case the pair does not reach: say so, keep the bitwise sections the pair does use as its code check (exact_val_test
+      0 of 2800 differ for V/B - U and V/(BK), seeds 42, 43 and the seeded draw, FA-ccin2p3-4b8562a7, 7dc3b8e8), and put the
+      stub-path fix (memmap V/B on stubbed pools: read the sidecars or refuse with a clear error) on step 15 as its own work
+      that does not gate the pair; drop or restate the ''a parity failure holds it'' sentence accordingly. (b) tests/test_memmap_data.py
+      _stubbed_train_pools renames the real shared cache''s train pools (os.rename p -> p.away, the CC amp_data_cache path
+      in the traceback) for the length of that section; a pair whose init_data runs then fails reading the same pools. So
+      the pair is not submitted while a parity job is running on CC (an ordering that names its reason: those files), or the
+      test is changed to work on copies. Also state that the plain V/B control arm takes the same _one_loop_target branch
+      as the parity''s arms (sub and K absent) or add it to the parity; the parity names only V/B - U and V/(BK). Everything
+      else holds: checks 1, 11 (only the subtraction flags differ between arms), 2 (d d~ x -0.31 SE 0.096, c c~ g d5 0.15
+      -> 0.057, matched_step16/22s), 3 (one seed, D922, U = 0 noise band on the pair), 9 (HETEROSC), 12 (lr only, 6 trials,
+      3 start-up, as sweep_config_catcase_v4_qn.yaml), 14 (CC /sps/lpnhe 100 GB free 2026-12-16, pair about 2.5 GB), 17, 18.
+      Searched for check 5: target_over_born, V/B, trained on V/B, one-loop pools on, vob_now, D725, D757 in the entry and
+      docs/results.tex.'
   step_why:
     10:
       feeds: 'D828: the loop target on the catalog''s one-loop pools'
