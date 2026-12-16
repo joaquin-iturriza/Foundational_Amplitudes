@@ -16661,8 +16661,8 @@ entries:
     state: stopped
     since: '2026-12-15T22:56:54+00:00'
     state_at: '2026-12-16T00:33:11.677000+00:00'
-    context: 243972
-    context_at: '2026-12-16T00:03:29+00:00'
+    context: 260048
+    context_at: '2026-12-16T00:41:43+00:00'
   designs:
   - at: '2026-10-30T19:52:22+00:00'
     question: 'Can lxplus''s HTCondor GPU nodes run FA jobs: does the env activate, the GPU show, the xformers attention kernel
