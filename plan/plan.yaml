@@ -18820,6 +18820,11 @@ entries:
       probes; PP4_CHANGE dan median 2.9e-7 max 4.4e-4, v4 median 9.3e-5 max 8.7e-3 (the yes branch: conclusion stands); figures
       redrawn (51f558d9f); median over probes of med|log ratio| 2.01 (Daniel''s catalogue) vs 0.064 (ours), ours lower on
       714/739. extrap_explain owner told (--allow-jeanzay).'
+  - at: '2026-12-16T00:04:20+00:00'
+    text: '2026-12-16 dan_on_v4 PP4 redraw (coordinator''s low-res check): our arm renamed ''pretrained on Sec. 5.1 catalogue''
+      (D690; Sec. 5.1 = The pretraining processes in ~/drafts/fm_amplitudes_2026-12-08/paper.toc); plot_style asinh ratio
+      ticks now also a label''s height apart on the panel (60 over 20 overlapped), tests/test_plot_style_hist.py::test_ratio_tick_labels_do_not_touch
+      fails before, passes after (20 pass); commit 999ebe6f4, both figures redrawn at it, both captions check_caption OK.'
   handoff:
     state: 'Task 1, the dan_on_v4 PP4 read: FA-ccin2p3-098f576b exited 1 with AssertionError (0, probes differ) at analysis/catalog_case/dan_on_v4.py:168,
       because Daniel''s reads SCRATCH/zz_v4_short_dan_c_best are gone on CC (`site run ccin2p3 FA -- ls`). Rerunning it needs
