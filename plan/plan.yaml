@@ -101635,6 +101635,18 @@ entries:
       binomial of stage A''s measured 44/158; containment <- a measured spread: stageb_contain on stage A''s rankings; times
       and disk <- D926 (cost stated, not asked), measured on runs of the same setup (FA-ccin2p3-1ef21c15, FA-ccin2p3-54c78039,
       lhe_rates, par:v4_regen_time); D208 no events dirs'
+    passed_at: '2026-12-16T03:08:44+00:00'
+    reviewer: 'Re-record of the 2026-12-15T01:01 pass for the B2 resubmission, design unchanged; checked the new provenance
+      only. Commits 1d9268cdf (job fails on any errored ZERO_SHOT line), 8703843bd (lhe_pp_recipe keeps store_tag on train,
+      recipe id unchanged, test_store_tag), faff5feea (subset_pool Born sidecar optional, test; job_mimic_stageb_dcsubset.sh)
+      read. Audit FA-ccin2p3-ee41fbe1: 8 of 8 dc_ mimicB pools pass (rows 8000/13000/18000/72000/8000/48000/2000/17000 = recipes/mimic_stageb_dcprobes.yaml
+      n_train, 0 nonfinite/zero/negative, relabel_max 0); sources: wphh, wmhh, zhh catalog train_lhe at 100000 pass, the other
+      5 are B1''s own n_train-row generation at the catalog path (fail as catalog pools, as stated). 8 v4 audit shards 05a66bb2..7cf29edf:
+      104 pools, 8 failures all dc_ catalog-path pools, every v4_ pool passes. Checks 2 and 3 as passed before (stage A spread
+      ~N^-0.70, gap median 0.0128; band 44/158 + 2 sigma = 55, sigma 5.6). Searched mimicB, stage B, stage-B, N_need in results.tex
+      (only stage-A N_need lines), plan, decisions (D632, D877, D890, D918): no other stage-B read. Side note, not blocking:
+      5 dc_ catalog train_lhe paths now hold B1 n_train-row events that fail the catalog audit; any later catalog read of
+      them is refused, a cleanup/restore step belongs on the entry.'
   step_waits:
     '10': detach s4bft_drive14_jzfiles
     '8': FA-ccin2p3-ee41fbe1
