@@ -22,7 +22,7 @@ NAMES = {"H1": "new combinations", "H2": r"$2\to4$", "H2p5": r"$2\to5$", "H3": "
          "H5": "one loop", "H6": r"$\alpha_s=0.13$", "H7E": r"$\sqrt{\hat s}$ 6-20 TeV", "H7c": r"$p_T\geq30$ GeV",
          "PP4": r"catalogue classes, 13 TeV $pp$ test", "EE4": r"catalogue classes, $e^+e^-$ test", "HD4": "held-out classes, MadEvent",
          "HD5": "one loop, MadEvent"}
-DAN, OURS = "pretrained on\nDaniel's catalogue", "pretrained on\nour catalogue"
+DAN, OURS = "pretrained on\nDaniel's catalogue", "pretrained on\nSec. 5.1 catalogue"   # D690: our catalogue named by its draft section (paper.toc 5.1, The pretraining processes)
 S = os.environ.get("SCRATCH", "")
 ap = argparse.ArgumentParser()
 ap.add_argument("--dan", default=f"{S}/zz_v4_short_dan_c_best")

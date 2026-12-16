@@ -345,3 +345,20 @@ def test_flat_spectrum_legend_room(tmp_path):
     v = np.concatenate([np.asarray(r[k], float) for r in recs for k in ("truth", "pred")])
     lo, hi = ax.get_ylim()
     assert np.log10(hi / lo) - np.log10(v.max() / v[v > 0].min()) < 3.0, (lo, hi, v.min(), v.max())
+
+
+def test_ratio_tick_labels_do_not_touch():
+    """replays dan_on_v4_dist_PP4 (cold read 2026-12-16): ratios up to ~60 on the asinh axis labelled 60 just above 20
+    in a quarter-height panel; every two labels are now at least a label's height apart on the panel"""
+    import matplotlib as mpl
+    t = np.full(30, 100.0)
+    p = t.copy()
+    p[:6] = [6000, 1800, 1700, 1600, 1500, 1200]                     # ratios 60, 18, ..., the rest 1
+    m = dict(label="m", edges=np.arange(31.0), truth=t, pred=p)
+    fig, ax = ps.figure()
+    r = ps.true_pred_hist(ax, [m])
+    fig.canvas.draw()
+    lo, hi = r.get_ylim()
+    ys = sorted(r.transData.transform([(0, v) for v in r.get_yticks() if lo <= v <= hi])[:, 1])
+    fs_px = mpl.font_manager.FontProperties(size=mpl.rcParams["ytick.labelsize"]).get_size_in_points() * fig.dpi / 72
+    assert len(ys) >= 2 and all(b - a >= fs_px for a, b in zip(ys, ys[1:])), (r.get_yticks(), ys, fs_px)

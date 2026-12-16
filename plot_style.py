@@ -677,11 +677,11 @@ def log_ticks(lo, hi, most=5):
     return sorted(set(dec) | {1.0})
 
 
-def _spread(ticks, fwd, gap=0.25):
-    """The ticks in priority order, each kept only if its position fwd(t) is a `gap` share of their span from every
-    kept one (a quarter-height ratio panel has room for about three labels)."""
+def _spread(ticks, fwd, gap=0.25, span=None):
+    """The ticks in priority order, each kept only if its position fwd(t) is a `gap` share of their span (or of
+    `span`, in fwd units) from every kept one (a quarter-height ratio panel has room for about three labels)."""
     z = {t: float(fwd(t)) for t in ticks}
-    span = max(z.values()) - min(z.values()) or 1.0
+    span = span or (max(z.values()) - min(z.values())) or 1.0
     kept = []
     for t in ticks:
         if t not in kept and all(abs(z[t] - z[u]) >= gap * span for u in kept):
@@ -889,7 +889,12 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
         # 2026-12-15: ticks at 1 and the rounded edge alone, e.g. "3.8", read as an unlabelled axis)
         cand = [float(t) for t in mpl.ticker.MaxNLocator(nbins=6, steps=[1, 2, 2.5, 5, 10]).tick_values(*ratio)
                 if ratio[0] - 1e-12 <= t <= ratio[1] + 1e-12 and t > 0]
-        ticks = _spread([1.0] + sorted(cand, key=lambda t: abs(t - 1)), fwd, gap=0.18)
+        prio = [1.0] + sorted(cand, key=lambda t: abs(t - 1))
+        ticks = _spread(prio, fwd, gap=0.18)
+        # and a label's height apart on the panel itself (cold read 2026-12-16: "60" over "20" on dan_on_v4_dist_PP4)
+        h_pt = r.get_position().height * r.figure.get_figheight() * 72
+        fs = mpl.font_manager.FontProperties(size=mpl.rcParams["ytick.labelsize"]).get_size_in_points()
+        ticks = _spread([t for t in prio if t in ticks], fwd, gap=min(1.0, 1.3 * fs / h_pt), span=zh - zl + 2 * pad)
         labels = [f"{v:.6f}".rstrip("0").rstrip(".") for v in ticks]
     else:
         pad = 0.1 * (ratio[1] - ratio[0])   # a small margin: every bin inside the frame, none on its edge
