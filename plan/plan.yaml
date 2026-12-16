@@ -105050,12 +105050,10 @@ entries:
     answered_at: '2026-12-14T17:53:08.246000+00:00'
     decision: D946
   owner:
-    agent: a93136a81679ff3ba
-    state: closed
-    since: '2026-12-15T00:54:47+00:00'
-    state_at: '2026-12-16T03:16:53.605000+00:00'
-    context: 295159
-    context_at: '2026-12-15T15:13:34+00:00'
+    agent: ae626a675806563fe
+    state: working
+    since: '2026-12-16T03:23:58+00:00'
+    state_at: '2026-12-16T03:23:58+00:00'
   setup:
     lines:
     - text: 'Truth only, no model: the quantity read is V/B per event, the pool''s stored one-loop target (last column) over
