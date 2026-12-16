@@ -102797,6 +102797,17 @@ entries:
       8 waits on them. Still to fix before B2 is resubmitted (CC interactive, as a80b32bd): lhe_pp_recipe to carry store_tag
       on the train role (identity changes only for tagged entries), then the 8 dc_ mimicB pools cut from the catalog''s train
       block with tools/subset_pool.py (the design''s ''train blocks each cut from one full MadEvent run''), audited.'
+  - at: '2026-12-16T00:19:40+00:00'
+    text: '2026-12-16 01:25: (1) lhe_pp_recipe keeps store_tag (train) / val_store_tag (val), path only, recipe id unchanged
+      (8703843bd, tests/test_store_tag.py::test_lhe_store_tag_moves_path_not_id; DeepSeek fix route timed out, done by hand);
+      only recipes/mimic_stageb*.yaml''s 8 dc_ entries carry a store_tag on an lhe pool. (2) The 8 dc_ mimicB pools are to
+      be cut from the catalog''s train_lhe block (recipes/mimic_stageb_dcsrc.yaml -> recipes/mimic_stageb_dcprobes.yaml, 0833bde3a)
+      by tools/subset_pool.py --select random, which needs the Born sidecar optional for these tree pools: diff in scratchpad
+      subset_pool_noborn.diff (tests/test_subset_pool.py 8 pass with it), not committed (no born-less test yet). Then audit
+      recipes/mimic_stageb_dcprobes.yaml:train, then resubmit B2 interactive. (3) Step 10 drivers restarted as detach s4bft_drive14_cc94
+      with DRIVE_SITE_MAX=ccin2p3=94 (sweep/drive.py c16dd2d7b, tests/test_drive_site_max.py) so 5+ CC slots stay free for
+      qn_embedding (cap_left 6 at 01:20); --allow-jeanzay on. (4) Step 2 unwaited 2026-12-16: storyline-4b captions of the
+      non-e+e- figures not rebuilt yet (caption builder /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/cap/s4b7/mk.py).'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
