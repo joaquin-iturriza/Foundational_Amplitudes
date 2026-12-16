@@ -94245,6 +94245,21 @@ entries:
     sources: 'bands: the measured catalog_v4 seed-pair spread (interp_read.py band()); ''they go if they do nothing'': D630;
       one seed: D922; lr: D887; measure D613, D614, D636; final model after sigma fit D276; setup D706, D721, D869; cost reported
       D926'
+    passed_at: '2026-12-16T00:24:28+00:00'
+    reviewer: 'Unchanged resubmission of the design passed 2026-12-14; re-checked what the crash could change. Cause read
+      in the no-Q run''s log: PermissionError on runs/<run>/train_steps.tmp.npz at the CC lockout, then SEED_FAILED, so not
+      memory or time (the control FA-ccin2p3-7295590f completed at the same --mem 40G, slurm_mem_per_node 40960, 19.3 h).
+      Configs, chunks, job_seed_batch.sh and run_fixed_hp.py unchanged since ced852eb9 (git diff empty); set_aside_stale moves
+      an unfinished run dir aside, and the five dead dirs on CC are user-owned 755 again with no results/fixed.json. Code
+      on the training path since the dead arms'' commits: memmap V/B (off here), order_feature_override (off), plot packing,
+      MMAP_VERSION 4; the loop-induced order fix 6a06a45d1 was already in the arms'' commit and changes only lhe_pp loop-induced
+      pools. Disk: /sps/lpnhe 101 G free; one format-4 catalog_v4_train cache (21 G) on CC, a rebuild under its dir lock would
+      still fit with 5 x ~1 G per run and read. Wall: 19.9 h log estimate from the arms'' own runs, --time 40:00:00 under
+      2x; five jobs in one wave on the free CC slots; Jean Zay ruled out by its 20 h cap, so D955 is respected with CC back.
+      Check 2: spin removal D +0.117 [0.076,0.179] against band 0.048, B and L removal within [-0.058,+0.039] (ablation_read.json
+      @b615c79a7). Check 3: one seed per D922, bands are the measured catalog_v4 seed-pair spreads 0.044-0.099. Check 5 searched
+      (2026-12-14 review, still valid; nothing new since): without the charge, mass column, generation, colour, isospin, drop_properties,
+      one-entry-out, qnabl, and the decisions D630, D922, D945, D954, D955.'
   step_waits:
     '2': Joaquin's answer to the 'any kind of magic' question (asked 2026-12-15 in the main session's messages)
     '4': '2026-12-17 (five one-entry-out resubmissions go to ccin2p3 once 5 of its 100 per-user submit slots are free: extrap_explain''s
