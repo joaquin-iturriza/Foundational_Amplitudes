@@ -55,6 +55,7 @@ import json
 import math
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -401,8 +402,33 @@ class Sweep:
         Sweep.PREBUILD[key] = True
         return True
 
+    def parent_ok(self, s):
+        """the run directory the trials start from (base_config, fine_tune.pretrained_path) exists on site s (cached in
+        PREBUILD like audited; ftedge_s14 2026-12-16: lxplus lacked dsave_parent_treesin_r4, 11 trials failed in Hydra)"""
+        pd = self.cfg["paths"]["project_dir"].rstrip("/") + "/"
+        pp = self.cfg.get("fixed_params", {}).get("fine_tune.pretrained_path")
+        need = [str(p) for p in (self.cfg.get("base_config"), pp) if p and str(p) != "null"]
+        need = [p[len(pd):] if p.startswith(pd) else p for p in need]   # the site's own checkout reads them
+        if not need:
+            return True
+        key = ("parent", self.spec, tuple(need), s)
+        if Sweep.PREBUILD.get(key) is True:
+            return True
+        if time.time() - Sweep.PREBUILD.get(key, 0) < AUDIT_RECHECK_S:
+            return False
+        out = site("run", s, PROJECT, "--", " && ".join("test -e %s" % shlex.quote(p) for p in need)
+                   + " && echo PARENT_OK", timeout=300, check=False)
+        if re.search(r"^PARENT_OK$", out, re.M):
+            Sweep.PREBUILD[key] = True
+            return True
+        Sweep.PREBUILD[key] = time.time()
+        log("%s: %s missing on %s; trials not placed there (site copy it)" % (self.name, ", ".join(need), s))
+        return False
+
     def data_ready(self, s, a):
         """True when the recipe's pools exist on site s; submits the CPU prebuild once."""
+        if not a.dry_run and not self.parent_ok(s):
+            return False
         if not self.spec:
             return True
         if a.dry_run:

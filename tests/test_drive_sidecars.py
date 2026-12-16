@@ -54,6 +54,20 @@ def test_ok_prebuild_still_checks_sidecars(monkeypatch):
     assert sw.data_ready("jeanzay", a) and sw.data_ready("jeanzay", a)
 
 
+def test_drive_refuses_site_without_parent_run(monkeypatch):
+    out = {"run": "no such directory\n"}
+    monkeypatch.setattr(drive, "site", lambda *a, **k: out.get(a[0], ""))
+    monkeypatch.setattr(drive.Sweep, "PREBUILD", {})
+    sw = drive.Sweep.__new__(drive.Sweep)
+    sw.name, sw.spec, sw.seed, sw.st = "a", None, 42, {"trials": {}, "prebuild": {}}
+    sw.cfg = {"fixed_params": {}, "paths": {"project_dir": "/p"}, "base_config": "/p/runs/parent"}
+    a = types.SimpleNamespace(dry_run=False, item="i", prebuild_disk_gb=1.0)
+    assert not sw.data_ready("lxplus", a)
+    monkeypatch.setattr(drive, "AUDIT_RECHECK_S", 0)
+    out["run"] = "PARENT_OK\n"                       # site-copied: the site takes trials
+    assert sw.data_ready("lxplus", a)
+
+
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))
