@@ -110234,10 +110234,10 @@ entries:
     checked_by: ab4c0150d12686706
     checked_at: '2026-12-08T16:37:56+00:00'
   step_waits:
-    '2': 2026-12-17 when lxplus answers (site list), for the logs of E34131/E34386/E34388/E34409
+    '2': 2026-12-18 lxplus reachable again (site run lxplus FA -- hostname; connection closed 2026-12-17 18:15)
   step_waits_at:
     '1': '2026-12-09T00:06:12+00:00'
-    '2': '2026-12-17T17:24:20+00:00'
+    '2': '2026-12-17T17:29:16+00:00'
     '4': '2026-12-15T01:20:24+00:00'
     '3': '2026-12-14T18:33:35+00:00'
     '6': '2026-12-15T01:59:09+00:00'
