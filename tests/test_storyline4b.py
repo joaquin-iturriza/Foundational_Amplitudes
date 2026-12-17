@@ -121,3 +121,20 @@ def test_print_cmd_args_survive_quote_stripping():
     words = shlex.split(("python s.py remote --runs " + b).replace("'", ""))
     assert len(words) == 5 and S.arg_json(words[-1]) == runs
     assert S.arg_json(json.dumps(runs)) == runs
+
+
+def test_ft_remote_reads_best_trial_m(tmp_path, capsys, monkeypatch):
+    """step 10: m = median |ln(pred/true)| of the best trial's sigma_stage/preds_test.npz, MSE beside it"""
+    import json as _j, numpy as _np
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "analysis", "extrap_explain"))
+    import storyline4b as S
+    rd = tmp_path / "trial_0001" / "sigma_stage"; rd.mkdir(parents=True)
+    t = _np.exp(_np.linspace(0, 5, 101)); q = t * _np.exp(_np.linspace(-0.2, 0.2, 101))
+    _np.savez(rd / "preds_test.npz", raw_truth=t, raw_pred=q, pool_row=_np.arange(101))
+    cells = tmp_path / "cells.json"
+    _j.dump({"s4bft_x": {"site": "ccin2p3", "run_dir": str(tmp_path / "trial_0001")},
+             "s4bft_y": {"site": "jeanzay", "run_dir": "/nowhere"}}, open(cells, "w"))
+    monkeypatch.setattr(S, "FT_CELLS", str(cells))
+    S.ft_remote("ccin2p3")
+    o = _j.loads(capsys.readouterr().out.split("S4BFT ", 1)[1])
+    assert list(o) == ["s4bft_x"] and abs(o["s4bft_x"]["m"] - 0.1) < 1e-9 and o["s4bft_x"]["n"] == 101

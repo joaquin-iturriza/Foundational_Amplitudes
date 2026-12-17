@@ -445,9 +445,50 @@ def selftest():
     print("selftest ok")
 
 
+# step 10 (storyline 4b, fine-tuned half): each s4bft_ sweep's best trial (lowest val_loss of its 8, sweeps_local's
+# driver state) read on the site that ran it: m = median |ln(|M|^2_pred / |M|^2_true)| on its test pool (D636), MSE of
+# ln|M|^2 beside it, from the trial's final model after its sigma stage (D276: sigma_stage/preds_test.npz)
+FT_CELLS = os.path.join(HERE, "data", "s4bft_cells.json")
+
+
+def ft_cells(local=os.path.join(ROOT, "sweeps_local")):
+    """data/s4bft_cells.json: {sweep: {site, rid, hp_idx, val_loss, run_dir, n_observed}} of every s4bft_ sweep"""
+    import glob
+    out = {}
+    for d in sorted(glob.glob(os.path.join(local, "s4bft_*"))):
+        tr = [t for t in json.load(open(os.path.join(d, "driver_state.json")))["trials"].values() if t["status"] == "observed"]
+        b = min(tr, key=lambda t: t["objective_value"])
+        res = json.load(open(os.path.join(d, "results", f"hp{b['hp_idx']:04d}_t{b['t_steps']}.json")))
+        out[os.path.basename(d)] = {"site": b["site"], "rid": b["rid"], "hp_idx": b["hp_idx"], "val_loss": b["objective_value"],
+                                    "run_dir": res["run_dir"], "n_observed": len(tr)}
+    json.dump(out, open(FT_CELLS, "w"), indent=0, sort_keys=True)
+    return out
+
+
+def ft_remote(site):
+    """on `site`: m, MSE and the test pool rows of each of its cells' best trial (prints one S4BFT line)"""
+    cells = {k: v for k, v in json.load(open(FT_CELLS)).items() if v["site"] == site}
+    out = {}
+    for k, c in cells.items():
+        f = next((os.path.join(c["run_dir"], s, "preds_test.npz") for s in ("sigma_stage", "")
+                  if os.path.exists(os.path.join(c["run_dir"], s, "preds_test.npz"))), None)
+        if f is None:
+            out[k] = {"error": "no preds_test.npz"}
+            continue
+        z = np.load(f)
+        t, q = np.asarray(z["raw_truth"], float).ravel(), np.asarray(z["raw_pred"], float).ravel()
+        ok = (t > 0) & (q > 0)
+        r = np.log(q[ok] / t[ok])
+        out[k] = {"m": float(np.median(np.abs(r))), "mse": float(np.mean(r ** 2)), "n": int(ok.sum()),
+                  "n_nonpositive": int((~ok).sum()), "file": f,
+                  "pool_row_sha": (__import__("hashlib").sha1(np.asarray(z["pool_row"]).tobytes()).hexdigest()
+                                   if "pool_row" in z.files else None)}
+    print("S4BFT " + json.dumps(out))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["read", "draw", "selftest", "remote"])
+    ap.add_argument("cmd", choices=["read", "draw", "selftest", "remote", "ft_cells", "ft_remote"])
     ap.add_argument("--ablation", default=os.path.join(ROOT, "analysis/qn_embedding/out/ablation_selfcheck.json"),
                     help="qn_embedding's read of the controls: the groups' probe lists (and the QN m that picks the drawn probes)")
     ap.add_argument("--as", dest="alias", action="append", default=[], metavar="ARM=RUN")
@@ -455,12 +496,17 @@ def main():
     ap.add_argument("--runs")
     ap.add_argument("--probes")
     ap.add_argument("--print-cmd", action="store_true", help="read: print the remote command and stop")
+    ap.add_argument("--site", help="ft_remote: the site whose cells are read")
     ap.add_argument("--from-out", help="read: take the remote result from this saved job output")
     a = ap.parse_args()
     if a.cmd == "selftest":
         return selftest()
     if a.cmd == "remote":
         return remote(a.runs, a.probes)
+    if a.cmd == "ft_cells":
+        return print(len(ft_cells()), "cells ->", FT_CELLS)
+    if a.cmd == "ft_remote":
+        return ft_remote(a.site)
     path = os.path.join(HERE, "data", a.out + ".json")
     if a.cmd == "read":
         from analysis.common.readers import site_python
