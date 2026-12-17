@@ -16665,9 +16665,9 @@ entries:
     '44': '2026-12-18 Jean Zay reachable again: read the STORE move rerun FA-jeanzay-d17797e2 (store_move_1984184.out in the
       JZ checkout; 3 pretrain25 tars as <name>.20261215.tar) and that SCRATCH runs_archive_staging_20261215 is empty; SCRATCH
       purge deadline 2026-12-29'
-    '45': '2026-12-18 Jean Zay reachable again (unreachable since 2026-12-17 ~10:10, connection closed after its login banner):
-      read SCRATCH zz_archive_20261215/pack_<jobid>.out of the 8 family-sharded jobs (FA-jeanzay-ad5c9814 07b24ec2 16bd3fbd
-      60f5842b 4675dba3 12a31f9f b575fbda 844ea222; events E35638 E35639 E36069 E36062 open) and lfs quota -p 20305284 /lustre/fswork'
+    '45': '2026-12-18 Jean Zay reachable again (unreachable since 2026-12-17 ~10:10): read the 8 family-sharded packing jobs''
+      logs in SCRATCH zz_archive_20261215/pack_<jobid>.out (slurm 1984033-1984134, runs in the entry''s evidence) and lfs
+      quota -p 20305284 /lustre/fswork'
   owner:
     agent: ae8e36c57e7e52aab
     state: working
@@ -18909,7 +18909,7 @@ entries:
     '42': '2026-12-15T22:40:10+00:00'
     '43': '2026-12-15T23:12:43+00:00'
     '44': '2026-12-17T17:23:20+00:00'
-    '45': '2026-12-17T17:24:04+00:00'
+    '45': '2026-12-17T17:24:44+00:00'
     '38': '2026-12-15T23:48:15+00:00'
     '39': '2026-12-15T03:49:55+00:00'
     '46': '2026-12-15T01:56:41+00:00'
