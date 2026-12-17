@@ -98795,9 +98795,9 @@ entries:
         data saving and distributions'
   owner:
     agent: a8fc85f452dd8a279
-    state: working
+    state: stopped
     since: '2026-12-17T19:29:12+00:00'
-    state_at: '2026-12-17T19:29:12+00:00'
+    state_at: '2026-12-17T19:39:28.698000+00:00'
     context: 181828
     context_at: '2026-12-17T19:45:35+00:00'
   designs:
