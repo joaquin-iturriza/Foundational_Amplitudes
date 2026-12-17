@@ -85,3 +85,4 @@ Build steps: (1) STUDIES.md from plan show of every open entry + held items; (2)
  (3) study-worker agent + rewritten design-reviewer; (4) CLAUDE.md one page (diff to Joaquin); (5) submit_guard
  cut to Jean Zay flag + GPU note + no-plan gate; supervisor to collector only; (6) docs/guide from context files.
 (1) done: STUDIES.md 38 sections @ 0e292ab24
+(1) done: STUDIES.md 38 sections @352194766; KIT detail in backups/studies_kit.txt
