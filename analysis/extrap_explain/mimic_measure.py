@@ -1538,8 +1538,8 @@ def stageb_read(a):
     pdraw({"kind": "diag", "out": os.path.join(HERE, "figs", "mimic_stageb_resolved"), "records": recs,
            "diag_label": "$y=x$", "ncols": 1, "xscale": "log", "yscale": "log", "legend": "upper left",
            "arms": {"stored": {"label": "stored events", "color": "grey", "marker": "o", "open": True},
-                    "grown_same": {"label": "grown, same closest", "color": "blue", "marker": "s"},
-                    "grown_other": {"label": "grown, closest differs", "color": "vermillion", "marker": "^"}},
+                    "grown_same": {"label": "more events, same closest", "color": "blue", "marker": "s"},
+                    "grown_other": {"label": "more events, other closest", "color": "vermillion", "marker": "^"}},
            "panels": [{"label": "", "loc": "lower right"}],
            "xlabel": r"$\mathrm{med}_{\rm top\,10}\,|D_2-D_2^{\rm rep}|$", "ylabel": r"$D_2^{(2)}-D_2^{(1)}$"})
     json.dump(out, open(os.path.join(HERE, "data", "mimic_stageb_read.json"), "w"), indent=1)
