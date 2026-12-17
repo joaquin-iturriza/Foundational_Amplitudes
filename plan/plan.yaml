@@ -103327,6 +103327,18 @@ entries:
       pools'' (.identity.json) but sha256 differs on all 5: MadEvent with the same iseed did not reproduce the original run
       byte for byte, so the restored pools are new events of the same recipe, not the original bytes. B1''s n_train-row blocks
       kept in CC SCRATCH/zz_b1_overwritten. Overwrite path closed at 8227e81a5.'
+  - at: '2026-12-17T18:39:27+00:00'
+    text: '2026-12-17: step 8 stage B read (mimic_measure.py stageb_read @01658592d, data/mimic_stageb_read.json, figs/mimic_stageb_resolved).
+      Truth''s closest pretraining process resolved on 59 of the 158 probes with the added events against 44 at the stored
+      events: above the design''s 55 (44 + 2 binomial sigma), so YES. All 15 new ones are among the 104 probes that got events
+      (0 of 104 resolved before); the 54 at factor <= 1 read exactly as stage A (asserted). Stage A''s N^-0.70 fit had predicted
+      all 104 to resolve by their factor; 15 did, and on 64 of 104 the two halves still name different closest processes.
+      By group (stored -> more, of n): flavour swaps 9->10/12, new final states 3->4/9, more legs 19->28/83, one loop 6->6/9,
+      hard regions 4->5/25, new combinations 3->6/20. Copy outcome not read yet: B3''s predictions come from B2''s parents''
+      reads (zz_catcase_read_runs_catcase_v4_*_large_s42) while the stored-event compute (_rw) used the trial_1333 reads;
+      on the 264 ungrown probes the prediction-side D2 differs on all and the outcome on 63-69, so the two read sets are not
+      the same predictions (not checked which network each is). Control: compute at stored events on the large_s42 reads,
+      FA-ccin2p3-9dfa8aae a9035f28 8dc7bff0 4cb66b67 8d5c59cf bceab31a (out SCRATCH/mimic_measure_stagebctl_<g>.json).'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
