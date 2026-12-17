@@ -1,0 +1,47 @@
+{
+ "n": 158,
+ "threshold": 55,
+ "resolved_stored": 44,
+ "resolved_grown": 59,
+ "grown": 104,
+ "grown_resolved_stored": 0,
+ "grown_resolved": 15,
+ "grown_same_closest_halves": 40,
+ "by_group": {
+  "interp": [
+   9,
+   10,
+   12
+  ],
+  "dan_new": [
+   3,
+   4,
+   9
+  ],
+  "legs": [
+   19,
+   28,
+   83
+  ],
+  "loop": [
+   6,
+   6,
+   9
+  ],
+  "hard": [
+   4,
+   5,
+   25
+  ],
+  "newcomb": [
+   3,
+   6,
+   20
+  ]
+ },
+ "not_drawn_grown": [
+  "v4_dg_dgwpwm",
+  "v4_gg_ccxddx",
+  "v4_uux_epemmupmum"
+ ]
+}

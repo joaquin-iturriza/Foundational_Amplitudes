@@ -766,31 +766,36 @@ def share_spec(ds, arm):
             "process": ARMS[arm][0], "process_loc": "upper right", "row_in": 0.45, "ncol": 1, "legend_pt": "min"}
 
 
-def share_both_spec():
+def share_both_spec(tags=("", "_rw"), labels=("as generated", "reweighted"), out="mimic_share_both"):
     """the share figure, both networks side by side, the step-3 (plain) and the reweighted measure as two bars per
     group, the reweighted one hatched (main session 2026-12-08: one figure, physics names for groups and bars)"""
     ds = {t: {g: json.load(open(f)) for g in GROUP_LABEL
               for f in [os.path.join(HERE, "data", f"mimic_measure{t}_{g}.json")] if os.path.exists(f)}
-          for t in ("", "_rw")}
+          for t in tags}
     for t, d in ds.items():   # a plain file holding reweighted numbers (or the reverse) would swap the bars
-        assert all(bool(g.get("reweighted")) == (t == "_rw") for g in d.values()), t
-    recs = [dict(r, set=k, panel=i) for i, arm in enumerate(ARMS) for k, t in enumerate(("", "_rw"))
+        assert all(bool(g.get("reweighted")) == (t != "") for g in d.values()), t
+    recs = [dict(r, set=k, panel=i) for i, arm in enumerate(ARMS) for k, t in enumerate(tags)
             for r in share_spec(ds[t], arm)["records"]]
-    sp = share_spec(ds[""], next(iter(ARMS)))
+    sp = share_spec(ds[tags[0]], next(iter(ARMS)))
     sp.pop("process")
-    return dict(sp, records=recs, out="analysis/extrap_explain/figs/mimic_share_both",
+    return dict(sp, records=recs, out=f"analysis/extrap_explain/figs/{out}",
                 panels=[{"label": ARMS[a][0]} for a in ARMS], legend_panel=1, legend="upper right",
                 process_loc="upper left",
-                sets=[{"label": "as generated"}, {"label": "reweighted", "hatch": "///"}])
+                sets=[{"label": labels[0]}, {"label": labels[1], "hatch": "///"}])
 
 
 def draw(a):
     ds = {g: json.load(open(f)) for g in GROUP_LABEL
           for f in [os.path.join(HERE, "data", f"mimic_measure{a.tag}_{g}.json")] if os.path.exists(f)}
-    assert all(bool(d.get("reweighted")) == (a.tag == "_rw") for d in ds.values()), "tag and measure disagree"
+    assert all(bool(d.get("reweighted")) == (a.tag in ("_rw", "_stageb")) for d in ds.values()), "tag and measure disagree"
     if a.tag == "_rw":
         sp = os.path.join(HERE, "figs", "mimic_share_both.spec.json")
         json.dump(share_both_spec(), open(sp, "w"), indent=1)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
+    if a.tag == "_stageb":   # step 8 stage B: the same shares at the stored events and with the grown ones
+        sp = os.path.join(HERE, "figs", "mimic_share_stageb.spec.json")
+        json.dump(share_both_spec(("_rw", "_stageb"), ("stored events", "up to 10x events"), "mimic_share_stageb"),
+                  open(sp, "w"), indent=1)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
     print(json.dumps(summary(ds), indent=1))
     for arm in ARMS:     # one figure per network: the two matches side by side, then the copy question
@@ -1497,6 +1502,50 @@ def stageb_factors(a):
     print(json.dumps({"n_probes": len(fac), "n_grown": len(nt)}))
 
 
+def stageb_read(a):
+    """step 8 stage B readout (design 2026-12-17): among the 158 stage-B probes, how many have the truth's closest
+    pretraining process resolved (the same in both disjoint halves, gap to the runner-up above the half-to-half
+    resolution) at the stored events (_rw, stage A's compute) and with the grown events (_stageb), against 55; figure:
+    gap against resolution of the 104 grown probes, before and after"""
+    from tools.plot import draw as pdraw
+    fac = json.load(open(os.path.join(HERE, "data", "mimic_stageb_factors.json")))
+    L = lambda t: {p: v for g in GROUP_LABEL for p, v in
+                   json.load(open(os.path.join(HERE, "data", f"mimic_measure{t}_{g}.json")))["probes"].items()}
+    A, B = L("_rw"), L("_stageb")
+    res = lambda v: ("P_true" in v and v["P_true_replicate"] == v["P_true"]
+                     and v["D_true_2nd"] - v["D_true_Ptrue"] > v["resolution"])
+    assert all(A[p].get("true") == B[p].get("true") for p in fac if fac[p] <= 1), "ungrown probes must read as stage A"
+    out = {"n": len(fac), "threshold": 55,
+           "resolved_stored": sum(res(A[p]) for p in fac), "resolved_grown": sum(res(B[p]) for p in fac),
+           "grown": sum(f > 1 for f in fac.values()),
+           "grown_resolved_stored": sum(res(A[p]) for p in fac if fac[p] > 1),
+           "grown_resolved": sum(res(B[p]) for p in fac if fac[p] > 1),
+           "grown_same_closest_halves": sum(B[p]["P_true_replicate"] == B[p]["P_true"] for p in fac if fac[p] > 1),
+           "by_group": {g: [sum(res(A[p]) for p in fac if p in d), sum(res(B[p]) for p in fac if p in d), sum(p in d for p in fac)]
+                        for g in GROUP_LABEL for d in [json.load(open(os.path.join(HERE, "data", f"mimic_measure_stageb_{g}.json")))["probes"]]}}
+    fl = lambda x: max(float(x), 1e-4)   # a zero gap floored for the log axis (counted as unresolved)
+    recs = []
+    for p, f in fac.items():
+        if f <= 1:
+            continue
+        for k, v in (("stored", A[p]), ("grown", B[p])):
+            arm = k if k == "stored" else ("grown_same" if v["P_true_replicate"] == v["P_true"] else "grown_other")
+            x, y = fl(v["resolution"]), fl(v["D_true_2nd"] - v["D_true_Ptrue"])
+            if np.isfinite(x) and np.isfinite(y):   # an infinite resolution (no finite replicate) is counted, not drawn
+                recs.append({"panel": 0, "arm": arm, "x": x, "y": y})
+            else:
+                out.setdefault(f"not_drawn_{k}", []).append(p)
+    pdraw({"kind": "diag", "out": os.path.join(HERE, "figs", "mimic_stageb_resolved"), "records": recs,
+           "diag_label": "$y=x$", "ncols": 1, "xscale": "log", "yscale": "log", "legend": "upper left",
+           "arms": {"stored": {"label": "stored events", "color": "grey", "marker": "o", "open": True},
+                    "grown_same": {"label": "grown, same closest", "color": "blue", "marker": "s"},
+                    "grown_other": {"label": "grown, closest differs", "color": "vermillion", "marker": "^"}},
+           "panels": [{"label": "", "loc": "lower right"}],
+           "xlabel": r"$\mathrm{med}_{\rm top\,10}\,|D_2-D_2^{\rm rep}|$", "ylabel": r"$D_2^{(2)}-D_2^{(1)}$"})
+    json.dump(out, open(os.path.join(HERE, "data", "mimic_stageb_read.json"), "w"), indent=1)
+    print(json.dumps(out))
+
+
 def fetch(a):
     """the six groups' results from CC's $SCRATCH (a CPU job: call again once it has ended) -> data/mimic_measure_<G>.json"""
     from analysis.common.readers import site_python
@@ -1580,7 +1629,7 @@ def selftest():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=("compute", "fetch", "draw", "examples", "selftest", "scaling", "anatomy",
-                                         "scaling_read", "sets", "stageb", "stageb_recipe", "stageb_check", "stageb_contain", "stageb_factors"))
+                                         "scaling_read", "sets", "stageb", "stageb_recipe", "stageb_check", "stageb_contain", "stageb_factors", "stageb_read"))
     ap.add_argument("--group", choices=list(GROUP_LABEL))
     ap.add_argument("--reads", action="append", default=[])
     ap.add_argument("--probes", nargs="*", default=None, help="only these probes of the group (a timing run)")
@@ -1599,4 +1648,4 @@ if __name__ == "__main__":
     ap.add_argument("--nbin", type=int, default=NBIN, help="equal-population bins per observable (step 7)")
     a = ap.parse_args()
     NBIN = a.nbin
-    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "sets": sets_read, "stageb": stageb, "stageb_recipe": stageb_recipe, "stageb_check": stageb_check, "stageb_contain": stageb_contain, "stageb_factors": stageb_factors, "selftest": lambda a: selftest()}[a.mode](a)
+    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "sets": sets_read, "stageb": stageb, "stageb_recipe": stageb_recipe, "stageb_check": stageb_check, "stageb_contain": stageb_contain, "stageb_factors": stageb_factors, "stageb_read": stageb_read, "selftest": lambda a: selftest()}[a.mode](a)
