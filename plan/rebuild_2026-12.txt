@@ -1,0 +1,44 @@
+REBUILD OF THE WORK SYSTEM (Joaquin, 2026-12-17). Working notes; survives compaction.
+
+His instruction (21:48): no wakes from any subagent or script until finished; focus only on this.
+Done: event waiter stopped, heartbeat cron deleted, plan_check.py Stop gate disabled (incident I-06212873).
+Supervisor (b190a1yxo) still runs (collects jobs, wakes no one).
+
+Measured (last 30 days): 18,609 commits, 14,551 of them 'plan:'; hooks 35 files / 9,388 lines / 40 registrations;
+CLAUDE.md 4,797 + 906 words, pushed context 11,442 words; plan.py 5,259 lines, site 5,508; 2,370 agent
+transcripts (8.3 GB), 6,766 hook errors and 2,461 stop refusals in them; 155 compactions; 240 stop refusals in
+this one session. 38 h gap 2026-12-16 04:38 -> 12-17 18:12 CET: waiter returned at once, turn ended without
+re-arm, notification_absorb (GRACE_S 900) spooled 3 hand-backs for a batch no waiter delivered.
+
+His answers (2026-12-17 ~23:10):
+1. parallel where feasible.
+2. a study keeps moving on everything that does not depend on a pending result; take the next step yourself when
+   it is obvious from the result and his framing; wait for him only when it really needs his input.
+3. every study survives (the list may be incomplete: build it from plan + results.tex hand-offs, not memory).
+4. design review stays only if it really reviews (efficiency, does the design answer his question, cost,
+   confounds), like the rewritten code reviewer. Explain what the 'fresh reader' is.
+5. yes: switch off hooks except safety (but see below).
+6. study records as sections of ONE file, not many documents that drift.
+Also: not sure removing all hooks is right; keep the spirit where a hook is the only way. Asked what 'folder
+structure' means and how it fits.
+
+Design direction:
+- State lives in files, agents are stateless: each wake starts a fresh, small agent that reads its study's
+  section + the study folder (analysis/<study>/) and acts, writes back, ends. No 300k owners, no hand-offs.
+- One file of study sections (status, his words, design, runs, next, open questions); findings only in
+  docs/results.tex (the section points to the label).
+- Jobs: one background `site wait <runs>` per batch, held by the main session; its exit is the wake, main
+  starts the study's fresh agent. No global event bus, no spool/batching, no STALLED.
+- Hooks: audit each by its data (fires, real catches, false refusals); keep safety blocks + cheap fact checks at
+  the moment of output (figure send check, attribution, KIT values); drop the rest.
+- CLAUDE.md to ~1 page; reference docs read on demand, never pushed.
+
+2026-12-17 ~23:20, Joaquin: "let's build a nice folder structure that makes the work flow smoothly."
+- Fresh reader (cold read of a figure) STAYS, but only for figures produced while he is away; never when he asks
+  for a figure to look at now / is iterating (he reviews it right there; the cold read only delays it).
+- Context drift must still be handled: an agent reaching its context limit, long work. Answer: work units are
+  bounded; progress is written to the study section as it goes (not only at the end); an agent past a set budget
+  (e.g. ~150k) writes where it stands into the section and ends; the next fresh agent starts from the section.
+  Same for the main session: it holds no state that is not in the files, so its compaction loses nothing.
+Next: (1) inventory of all studies (plan entries + results.tex hand-offs + decisions); (2) hook audit on data;
+(3) draft studies file, folder layout, one-page CLAUDE.md diff, new design reviewer; one proposal to him.
