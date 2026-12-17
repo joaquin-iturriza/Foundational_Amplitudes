@@ -98609,11 +98609,6 @@ entries:
       counted by targets is below 0.23 / 0.527; extra targets at D <= 100 with fewer trials (results.tex l.17151: median trial
       1.2-1.3x best, below the 1.44 band); parts (b), (c) on the 5 drawn targets; Jean Zay free disk and inodes read and the
       ~58 GB in flight split by site; design review'
-    11: 'Once B2 FA-ccin2p3-d91faab9 has ended: the 5 dc_ pools B1 wrote at the catalog train_lhe path in CC''s cache before
-      the store_tag fix (dc_csx_htapvt, dc_cux_cuxz, dc_gg_ttxa, dc_ssx_ddx, dc_ssx_udxwm _13000-13000GeV_train_lhe_amplitudes.npy,
-      n_train rows; audit: recipe id differs, rows != 100000; their rows are copied whole in the _mimicB pools) are our own
-      debris in the way of a catalog-size read: check no 100000-row block was there before (CC cache listing, B1 shard logs),
-      then remove them with tools/delete_debris.py --manifest'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -98814,11 +98809,6 @@ entries:
       - 'a comparison not LEVEL: report which conditioning, which way, at which D, with the distributions'
       - 'all LEVEL at the stated resolution: the zero-shot effects do not survive fine-tuning above that factor; report the
         data saving and distributions'
-    11:
-      feeds: keeps the catalog's dc_ train pools readable for every later run (step 8's provenance stays in the _mimicB copies)
-      if:
-      - 'nothing was overwritten: delete the 5 with a manifest and report'
-      - 'a 100000-row block was overwritten: regenerate it from its recipe on CC and report'
   owner:
     agent: aaf98ff5b8901610a
     state: working
@@ -101908,7 +101898,6 @@ entries:
     '10': '2026-12-19 Jean Zay login reopened (IDRIS closed it for unpatched security flaws, no return date): 659 of 714 s4bft
       best trials'' preds_test.npz are only there; CC''s 55 already read into data/s4bft_m_ccin2p3.json'
     '8': FA-ccin2p3-5010452f FA-ccin2p3-dde46bfe FA-ccin2p3-4de31ab9 FA-ccin2p3-17ef4e9b FA-ccin2p3-ac5818f4 FA-ccin2p3-e53b48b5
-    '11': 2026-12-18 owner's step-11 report (restore done, FA-ccin2p3-db570f9c)
     '2': 2026-12-18 the main session's cold read and send of the 58 storyline-4b figures (captions analysis/extrap_explain/captions/caps.json,
       check_caption OK 58/58 on 2026-12-17); the write-up's fine-tuned half waits on step 10
   targets:
