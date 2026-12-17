@@ -22198,6 +22198,54 @@ as generated: each pretraining process's profile from its own events per bin; re
 every bin to the held-out process's distribution of the observable.}\label{fig:extrap_mimic_share}
 \end{figure}
 
+\paragraph{More events for the closest process (D890, 2026-12-13 to 2026-12-17).} Joaquin's ``go ahead'' (2026-12-08)
+to generating more events for a subset of the held-out processes: the 158 whose spread fit says they resolve within ten
+times their stored events, 104 of them given new events (each held-out process and every pretraining process on its
+candidate list grown to the probe's factor, 1 to 10 times the stored events), the other 54 already at their need. The
+networks of this stage are our catalogue's large-width pretraining (L-GATr slim large, quantum numbers and PDG ids, seed
+42), not the trial-1333 networks above; the matched control is the same networks at the stored events. The truth's
+closest pretraining process is resolved on 59 of the 158 with the new events, against 44 at the stored events, above
+the design's 55 (44 plus two binomial standard deviations), its yes branch; all 15 new ones are among the 104 grown, and on 64 of the
+104 the two halves still name different closest processes (fig.~\ref{fig:extrap_mimic_stageb_resolved}). On the 59
+resolved processes the prediction's closest pretraining process is the truth's on 40 (quantum numbers) and 42 (PDG ids),
+against 41 and 41 at the stored events and 3.6 expected by chance (fig.~\ref{fig:extrap_mimic_stageb_copy}); the
+prediction's own closest is resolved on 34 and 36, against 28 and 29. The prediction is closer to that process than to
+its own truth by more than the spread on only 6 and 7 of the 59, and at least as close to its own truth on 32 and 29.
+More events sharpen which process is closest without changing the answer: the zero-shot prediction lands on the
+pretraining process its own truth resembles, about eleven times as often as chance, and rarely closer to it than to its
+truth. The match is weakest on one loop (2 of 6) and on flavour swaps (4 of 10, both networks).
+% src: python3 analysis/extrap_explain/mimic_measure.py stageb_copy @348deaf6b
+% claim: v4_qn.n=59
+% claim: v4_qn.same_grown=40
+% claim: v4_pid.same_grown=42
+% claim: v4_qn.same_stored=41
+% claim: v4_pid.same_stored=41
+% claim: v4_qn.same_chance=3.6
+% claim: v4_qn.Ppred_resolved_grown=34
+% claim: v4_pid.Ppred_resolved_grown=36
+% claim: v4_qn.Ppred_resolved_stored=28
+% claim: v4_pid.Ppred_resolved_stored=29
+% claim: v4_qn.outcome_grown.pretraining=6
+% claim: v4_pid.outcome_grown.pretraining=7
+% claim: v4_qn.outcome_grown.truth=32
+% claim: v4_pid.outcome_grown.truth=29
+% allow: 158 104 54 1 10 44 55 15 64 2 6 4 because they are the stage-B probe counts and factors of mimic_stageb_read.json (stageb_read @01658592d), the binomial band's two and the group counts of mimic_stageb_copy.json
+% allow: 42 1333 because they are the training seed and the search trial's number
+\begin{figure}[htbp]\centering
+\includegraphics{../analysis/extrap_explain/figs/mimic_stageb_resolved.pdf}
+\caption{Our catalogue's large-width pretraining with quantum numbers, seed 42, the 104 held-out processes given new
+events: the gap between the truth's closest and second-closest pretraining process against the half-to-half spread of
+$D_2$ (median over its ten closest), at the stored events and with up to ten times the events; above $y=x$ the closest
+is resolved when both halves name it.}\label{fig:extrap_mimic_stageb_resolved}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics{../analysis/extrap_explain/figs/mimic_stageb_copy.pdf}
+\caption{Our catalogue's large-width pretraining, left quantum numbers, right PDG ids, seed 42, zero shot on the 59
+held-out processes whose truth's closest pretraining process is resolved with the new events: per group the share whose
+prediction's closest pretraining process $P_{\rm pred}$ is the truth's $P_{\rm true}$, with up to ten times the
+events, at the stored events, and against the other processes' truths of the group (chance).}\label{fig:extrap_mimic_stageb_copy}
+\end{figure}
+
 \section{CC-IN2P3 upkeep as CPU jobs, off the login node}\label{sec:cc_login_jobs}
 CC-IN2P3's user support asked on 2026-11-24 that no non-interactive script run on its login nodes (D544). The
 supervisor's three upkeep commands there (the disk watch, the queue feeder, the prune) now run as one-CPU jobs on the
