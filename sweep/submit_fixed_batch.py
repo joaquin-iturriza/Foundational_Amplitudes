@@ -65,25 +65,41 @@ def site_seeds():
 V100 = {"gpu_p13", "gpu_p2", "gpu_v100"}   # sites/sites.yaml partitions: Jean Zay V100 (p13, p2), CC-IN2P3 V100
 
 
+REGISTRY_TIMED = set()   # run ids whose hours came from the registry, not sacct (printed beside the GPU-h)
+
+
 def sched_hours(rids):
     """{run id: (hours from the job's start to its end, partition)} of the COMPLETED Slurm jobs among rids, read by
-    one sacct login read per site (the scheduler's own times: the registry's running_seen is the poll time)."""
+    one sacct login read per site (the scheduler's own times). A Slurm site whose sacct answers no line (unreachable,
+    e.g. Jean Zay 2026-12-17) gives the registry's times instead, an estimate: running_seen to finished, both poll
+    times (one supervisor interval each, ~20 min); its GPU from the run summary,
+    V100 or A100 only (another or unknown GPU gives no entry, so it never enters the V100/A100 ratio). lxplus stays out."""
     c = sqlite3.connect(os.path.expanduser("~/.local/share/ccorch/runs.db"))
     by = defaultdict(dict)
     for i, site, sid in c.execute("select id, site, sched_id from runs where project='FA'"):
         if i in rids and sid and site != "lxplus":
             by[site][sid] = i
-    out = {}
+    out, silent = {}, set()
     for site, ids in by.items():
         txt = subprocess.run(["site", "run", site, "FA", "--", "sacct", "-X", "-n", "-P", "-o",
                               "JobID,Elapsed,Partition,State", "-j", ",".join(ids)],
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300).stdout
-        for line in txt.splitlines():
-            p = line.strip().split("|")
-            if len(p) == 4 and p[0] in ids and p[3] == "COMPLETED":
+        lines = [p for p in (x.strip().split("|") for x in txt.splitlines()) if len(p) == 4 and p[0] in ids]
+        if not lines:
+            silent.add(site)
+        for p in lines:
+            if p[3] == "COMPLETED":
                 d, _, t = p[1].rpartition("-")
                 h, m, sec = map(int, t.split(":"))
                 out[ids[p[0]]] = (int(d or 0) * 24 + h + m / 60 + sec / 3600, p[2])
+    for i, site, rs, fin, summ in c.execute("select id, site, running_seen, finished, summary from runs "
+                                            "where project='FA' and state='COMPLETED'"):
+        if i in rids and site in silent and i not in out and rs and fin and fin > rs:
+            gpu = (json.loads(summ) if summ else {}).get("gpu") or ""
+            part = "gpu_v100" if "V100" in gpu else "gpu_p5" if "A100" in gpu else None
+            if part:
+                out[i] = ((fin - rs) / 3600, part)
+                REGISTRY_TIMED.add(i)
     return out
 
 
@@ -277,6 +293,7 @@ def main():
         if WORK_FILES:
             print("  no work time:", [c["sweep"] for c in C if not (c["w_kept"] and c["w_B2"])])
             print(f"  work V100 over A100 (90th percentile of {C[0]['n_work_pairs']} pairs): {C[0]['work_v100_over_a100']:.2f}")
+        print(f"  hours of {len(REGISTRY_TIMED)} runs from the registry's poll times (sacct silent; an estimate, +-20 min per run)")
         print("  no measured hours:", [c["sweep"] for c in C if not (c["h_kept"] and c["h_B2"])])
         print(f"  V100 over A100 (90th percentile of {C[0]['n_pairs']} cell-batch pairs): {C[0]['v100_over_a100']:.2f}")
         if "--json" in a:

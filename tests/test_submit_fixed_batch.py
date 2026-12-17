@@ -51,6 +51,28 @@ def test_partial_allotment(capsys=None):
         sfb.WORK_FILES.clear()
 
 
+def test_sched_hours_falls_back_to_registry(tmp_path, monkeypatch):
+    """2026-12-17: Jean Zay unreachable, sacct gave nothing and every cell asserted 'no hours'; the registry's times fill
+    in only for a silent site, only V100/A100 runs, never lxplus nor a site whose sacct answered (repo review)."""
+    import sqlite3, subprocess, json as js
+    db = tmp_path / "runs.db"
+    c = sqlite3.connect(db)
+    c.execute("create table runs (id, project, site, sched_id, state, running_seen, finished, summary)")
+    rows = [("R1", "jeanzay", "1", "V100"), ("R2", "jeanzay", "2", ""), ("R3", "jeanzay", "3", "H100 NVL"),
+            ("R4", "lxplus", "4", "V100"), ("R5", "ccin2p3", "5", "V100"), ("R6", "ccin2p3", "6", "A100")]
+    for i, site, sid, g in rows:
+        c.execute("insert into runs values (?,'FA',?,?,'COMPLETED',1000,4600,?)", (i, site, sid, js.dumps({"gpu": g})))
+    c.commit()
+    monkeypatch.setattr(sfb.os.path, "expanduser", lambda p: str(db))
+    def fake(cmd, **k):   # CC answers for job 5 only; Jean Zay is silent
+        return type("P", (), {"stdout": "5|00:30:00|gpu_v100|COMPLETED" if cmd[2] == "ccin2p3" else ""})()
+    monkeypatch.setattr(subprocess, "run", fake)
+    sfb.REGISTRY_TIMED.clear()
+    assert sfb.sched_hours({r[0] for r in rows}) == {"R1": (1.0, "gpu_v100"), "R5": (0.5, "gpu_v100")}
+    assert sfb.REGISTRY_TIMED == {"R1"}
+
+
+
 if __name__ == "__main__":
     test_skip_parses_both_formats()
     test_partial_allotment()
