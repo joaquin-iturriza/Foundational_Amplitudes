@@ -78604,7 +78604,7 @@ entries:
       (Joaquin 2026-12-14: ''What exactly are you trying to say or ask me?'')'
   owner:
     agent: a78f70cd772e3b0f8
-    state: working
+    state: closed
     since: '2026-12-15T01:12:03+00:00'
     state_at: '2026-12-17T17:21:20.333000+00:00'
     context: 267541
@@ -87683,51 +87683,46 @@ entries:
       after. Per the design, next: the parent''s data or inputs (what the 2->2 pools lack for the 2->3 one-loop target). At
       10^3 P 1.139 (1.33) within, SP/S, N@S/SP, S@F/S, F/S within; W and H wait on the seed-44 F@S rerun.'
   handoff:
-    state: 'Written 2026-12-08 ~07:30 CET (owner a435e294dc0d381e4). (1) Step 40 stage B (new parent ltu_pre_vb_L22ddg = L22
-      + one-loop e+e- -> d d~ g, MSE fine-tune searches ftLddgvbmsesrch): start check passed (FA-jeanzay-1fd884e2: rebuilt
-      zero-shot 1.5449596/1.5710158/1.6129522 = logged step 0). The seed-42 evals and seed 43/44 reruns of d4 trial_0667,
-      d5 trial_0527 and d6 trial_1210 all trained with masks 1/1 (FA-jeanzay-1c1c8da4, FA-jeanzay-a006c9c7, FA-jeanzay-b76dd8d5,
-      -f0eec295, -b132da7c, -ef186324, -13476589, -9ed74f73). They are collected: 9/9 tags in data/transfer_read_uuddg.npz
-      (`transfer_read.py collect`, LTR_JOB=0). The widened d5 search kept its best trial_0527 at 0.72 of its window (sweeps_local/ltumk_shstd_ftLddgvbmsesrch_uubar_ddbarg_qcdborn_nlo_d5/summary.txt:3).
-      (2) The widened 10^3 controls (step 32) have new bests: scratch trial_0330 0.07451, was trial_1013 0.112 (sweeps_local/ltumk_shstd_scrvbmsesrch_uubar_ddbarg_qcdborn_nlo_d6/summary.txt:3);
-      L22 trial_2723 0.09492, was trial_0932 0.105 (sweeps_local/ltumk_shstd_ftLvbmsesrch_uubar_ddbarg_qcdborn_nlo_d6/summary.txt:3).
-      No edge; masks 32/32 (`mask_audit.py` JZ login). (3) Interim read, data/uuddg_read.json @b6b173717: scratch 0.389 [0.364,0.395]
-      / 0.159 [0.156,0.221]; L22 0.580 [0.559,0.582] / 0.231 [0.218,0.235]; new parent 0.398 [0.387,0.424] / 0.157 [0.155,0.159]
-      / 0.0888 [0.0837,0.0904] at 10^2 / 10^2.5 (/10^3). The new parent is within the scratch band at 10^2 and 10^2.5 and
-      beyond the L22 band (1.46, 1.47): it helps over L22 but shows no transfer beyond scratch; 10^3 pending (data/uuddg_read.json
-      comparison keys @b6b173717). (4) Reader fix 0f14dbf98: uuddg_read.load() overlays transfer_read_masks.npz (the masked
-      seed-42 control reads) on every reader; test tests/test_uuddg_read_load.py. (5) Truth change 34233c296 does not touch
-      this measure: vt is the pool''s exact V (analysis/loop_transfer_uudd/transfer_read.py:100-112). NEXT, when the five
-      jobs end (FA-jeanzay-7945fd0c, -b739a2de, -c8fa7456, -cf2f7b06, -390d1280): (a) mask audit, masks 1/1 in each log (`site
-      logs <run> -n 100000`). (b) Collect the six d6 control tags (`LTR_FAM=ltumk_uuddg_ LTR_SITE=jeanzay LTR_JOB=0 .venv-cpu/bin/python
-      analysis/loop_transfer_uudd/transfer_read.py collect <tag>@uubar_ddbarg_qcdborn_nlo`), tags from uuddg_read.tag(a,6,s),
-      a in scrvbmsesrch/ftLvbmsesrch, s 42-44. (c) Run `.venv-cpu/bin/python analysis/loop_transfer_uudd/uuddg_read.py read`;
-      it draws figs_uuddg/uuddg_ddg_* once all nine cells have 3 seeds (uuddg_read.py read(), commit 0f14dbf98). (d) Run `python3
-      tools/check_caption.py` and hand uuddg_ddg_curve back to the main session at once. (e) Apply the outcome rule of the
-      step-40 design at d4/d5, with d6 beside (`plan show loop_transfer_uudd`, design outcome). (f) Show the parent ee_ddg_nlo
-      NLL curve with its +0.051 late rise, a design condition (figs_uuddg/uuddg_parent_nll_L22ddg, data/uuddg_parent_L22ddg.json
-      @06d4a7c5c). RESEND, beside the sent versions, each with a Changed points line (`python3 .claude/hooks/send_check.py
-      --changes <png>`): uuddg_msesrch_curve, _delta_d4, _delta_d6, _kin_x_g_d4, _region_x_g_d4, _region_x_g_d6 (`grep uuddg_msesrch
-      .claude/.sent_figs`). For the curve: scratch MSE 10^2 median 0.3642 -> 0.3892, min 0.3471 -> 0.3642, 10^2.5 min 0.1544
-      -> 0.1555; L22 MSE 10^2 median 0.5815 -> 0.5796, max 0.7217 -> 0.5815, 10^2.5 median 0.2350 -> 0.2312, max 0.2570 ->
-      0.2350; the 10^3 MSE points are replaced by the widened bests (.claude/.sent_data/1a31948663b0500bea3f42ad04c0183172dfbb4b.json
-      against figs_uuddg/uuddg_msesrch_curve.data.json @b6b173717). uuddg_mse_curve and uuddg_srch_curve are byte-identical
-      to their sent versions (sha 7d0bd8cc9, ddac6a620; `sha1sum` against .claude/.sent_figs): no resend.'
-    decisions: 'Joaquin''s: D844 (why nothing transfers, 100 GPU-h); D791/D792 (an edge search widened to 16 trials over [c/10,10c]);
-      3 seeds (2026-12-04); D829 TF32 off; D840 small D_train. Mine (re-justify before building on them): (i) widened searches
-      are read over all observed trials, keyed on the config n_trials > 8, per the repo-reviewer note. (ii) The _ddg figure
-      labels name the parent only (from scratch / one-loop 2->2 pretrained / + e+e- -> d d~ g pretrained), in blue/vermillion/green.
-      (iii) The 10^3 control reruns went out with --allow-stale at JZ b9e5d6e5c, because local trunk had moved past the site
-      checkout; site pick allotted JZ. (iv) The reader overlays the masked reads instead of overwriting transfer_read_uuddg.npz,
-      because masks() still needs the 0/1 read as its without case.'
+    state: 'Written 2026-12-17 (owner a78f70cd772e3b0f8). Step 35 (D844, ft_edge''s six-arm decomposition on one-loop u u~
+      -> d d~ g, parent ltu_pre_vb_L22, D_train 10^2/10^3, seeds 42-44): all 36 cells have a finished run (data/edge_runs.json,
+      last record per (k, arm, seed)); 35 collected and read, the 36th (d6 FatS s44 = FA-jeanzay-704d585f, runs/ltumk_edge_ft_uubar_ddbarg_qcdborn_nlo_d6/trial_0242,
+      COMPLETED 12-17 02:12, E35628 acked) not collected: Jean Zay unreachable since 12-17 10:10 (connection closes after
+      the banner; CC via the same relay works). Reader analysis/loop_transfer_uudd/edge_read.py (commit 74f0e1be7): collect
+      <site> (sigma_stage/preds_test.npz via transfer_read.REMOTE, into data/transfer_read_edge.npz, local, gitignored), traj
+      <site> (trajectory.json -> data/edge_traj.json), read (-> data/edge_read.json: cells, pairs with the design''s band
+      rule, branch), figs (figs_uuddg/edge_path_val, edge_path_test via tools/plot.py; specs data/uuddg_specs/edge_path_*.json).
+      Results so far (`edge_read.py read` at commit 4a8118492, data/edge_read.json; finding 2026-12-16): test med|ln(|V_pred|/|V_true|)|
+      3-seed medians 10^2 S 0.485 F 0.647 SP 0.608 N@S 0.609 F@S 0.538 S@F 0.490; 10^3 S 0.0742 F 0.0797 SP 0.0767 N@S 0.0845
+      S@F 0.0689. 10^2 pairs all within (W=F@S/N@S 0.883 band 1.345; P=N@S/S 1.257 band 1.485; H=F/F@S 1.203 band 1.307; F/S
+      1.336 band 1.485), in every region (collinear F/S 1.97 > 1.76 the one beyond) -> design branch (4) (data/edge_read.json
+      pairs/branch, commit 4a8118492). Trajectory (data/edge_traj.json, commit 4a8118492): step-0 ridge refit val median parent
+      trunk 0.743 vs random trunk 0.719 (10^3: 0.641 vs 0.650), constant 0.605 -> ''never in the parent''; F zero-shot 1.38,
+      meets S at step ~103-143 (10^2) / ~130-275 (10^3) at the constant level with CKA vs parent b0-b5 0.87-1.00, b7 0.47-0.73,
+      weights moved 2-9%; caveat: fresh weights (N@S step 0) already give CKA 0.92-0.98 in b0-b5 (0.47 b7). 10^3: P 1.139
+      (1.33) within; W and H wait on the s44 rerun (data/edge_read.json, commit 4a8118492; missing d6_FatS_s44). NEXT when
+      Jean Zay answers (site list; site run jeanzay FA -- hostname): (a) site logs FA-jeanzay-704d585f -n 100000 (TRAJECTORY_DONE,
+      preds_test saved, no Traceback); (b) .venv-cpu/bin/python analysis/loop_transfer_uudd/edge_read.py collect jeanzay,
+      then traj jeanzay, read, figs (collect/traj re-read all JZ runs, about 6 login calls each); (c) apply the outcome at
+      10^3 (W, H, branch), plan finding; (d) look at both figures at low resolution (clean on 35 runs; the 10^3 F@S row and
+      curve fill in), write captions, python3 tools/check_caption.py <png> ''<caption>'', hand them back with the result for
+      Joaquin; legend entries: from scratch / fine-tuned / from scratch, parent''s mu,sigma / fresh weights, parent''s inputs
+      and mu,sigma, scratch''s lr / fine-tuned, scratch''s lr, no layer decay / from scratch, fine-tune''s lr; test figure:
+      one seed / median of 3 seeds; (e) per branch (4): design the next step on the parent''s data or inputs (what the 2->2
+      pools lack for the 2->3 one-loop target); (f) step-35 paragraph in docs/results.tex with % src / % claim lines.'
+    decisions: 'Joaquin''s: D844 (why nothing transfers), D818 (3 seeds), D922 (one parent), D829 TF32 off, D926 (GPU budget
+      stated, not asked). Mine: (i) the D_train 10^3 F@S s44 rerun as a Jean Zay batch job, not CC interactive, because the
+      interactive srun step died at 8 min with exit 126 and no traceback (design-reviewer''s note); (ii) that rerun needed
+      a fresh design pass (submit_guard refuses a design older than 24 h even for a one-cell repair): re-recorded the passed
+      design unchanged with a repair question, PASSED 2026-12-16; (iii) edge_read.py on trunk beside the other readers; per-event
+      cache named transfer_read_edge.npz to fall under the existing transfer_read*.npz ignore (.gitignore holds other agents''
+      uncommitted edits); (iv) figure arm labels name what differs (lr, layer decay, parent''s inputs and standardization),
+      no arm codes; (v) quota (D954) reruns: none needed, no run of the 36 died on the quota (log audit).'
     ruled_out: none new
-    running: FA-jeanzay-7945fd0c (seed-42 test eval of the d6 control bests trial_0330 and trial_2723); FA-jeanzay-b739a2de,
-      -c8fa7456 (scratch d6 trial_0330, seeds 43/44); FA-jeanzay-cf2f7b06, -390d1280 (L22 d6 trial_2723, seeds 43/44). Steps
-      30, 31 and 32 wait on these five.
-    files: analysis/loop_transfer_uudd/uuddg_read.py, tests/test_uuddg_read_load.py, analysis/loop_transfer_uudd/data/uuddg_read.json,
-      analysis/loop_transfer_uudd/data/transfer_read_uuddg.npz (local), analysis/loop_transfer_uudd/data/transfer_read_masks.npz
-      (local)
-    written: '2026-12-08T05:40:34+00:00'
+    running: 'none: FA-jeanzay-704d585f finished, not yet collected'
+    files: analysis/loop_transfer_uudd/edge_read.py, analysis/loop_transfer_uudd/submit_edge.py, analysis/loop_transfer_uudd/data/edge_runs.json,
+      analysis/loop_transfer_uudd/data/edge_read.json, analysis/loop_transfer_uudd/data/edge_traj.json, analysis/loop_transfer_uudd/data/transfer_read_edge.npz
+      (local), analysis/loop_transfer_uudd/figs_uuddg/edge_path_val.png, analysis/loop_transfer_uudd/figs_uuddg/edge_path_test.png
+    written: '2026-12-17T17:25:00+00:00'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
