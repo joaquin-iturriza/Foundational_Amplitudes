@@ -101890,6 +101890,18 @@ entries:
       binomial of stage A''s measured 44/158; containment <- a measured spread: stageb_contain on stage A''s rankings; times
       and disk <- D926 (cost stated, not asked), measured on runs of the same setup (FA-ccin2p3-1ef21c15, FA-ccin2p3-54c78039,
       lhe_rates, par:v4_regen_time); D208 no events dirs'
+    passed_at: '2026-12-17T17:42:57+00:00'
+    reviewer: 'B3 re-record provenance only (design otherwise as passed 2026-12-16): 09fa2f65f stageb_factors gives each of
+      the 104 grown probes F = 1 + n_train/n_events, which is exactly the probe''s realised factor (recomputed: max |F - (1
+      + recipe n_train / mimic_scaling n_events)| = 0); the 54 others sit at <= 1 and compute''s F = max(1, factor) reads
+      them as stage A; F - N_need/N1 is 0.001 to 0.1013 (the design says 0.10, a rounding). compute (lines 244-291) asserts
+      the probe''s grown rows equal its recipe n_train and joins all of them to R1/R2, E unchanged; each candidate gets round((F-1)
+      x its stored half) grown events per half. Recomputed independently from recipes/mimic_stageb.yaml, mimic_stageb.json
+      and the sources'' n_val: 27435 (probe, candidate) pairs, 0 short, minimum slack 0 (exact, from the 1000-rounding at
+      the top probes, e.g. dc_gg_ttxa at F=8.2); 269 one-loop pairs also at slack 0, where dropping |M|^2 <= 0 events could
+      leave a few events short, silently truncated by gxa[:na] (no assert); effect on the factor ~1e-4, so every candidate
+      is read at its probe''s factor. B2 FA-ccin2p3-d91faab9 log: B2_DONE, no error lines. Searched: stageb_factors, grow-factors,
+      mimic_stageb, stageb_ntrain in the code, tests and plan entry.'
   step_waits:
     '10': detach s4bft_drive14_jzfiles
     '8': FA-ccin2p3-d91faab9
