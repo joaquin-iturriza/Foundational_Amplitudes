@@ -108726,7 +108726,7 @@ entries:
       - 'a PARITY_FAIL again: the next difference is traced and fixed, the parity rerun'
   step_waits:
     '15': FA-ccin2p3-9d94cd0a
-    '10': FA-ccin2p3-9d94cd0a
+    '10': FA-ccin2p3-db8db028 FA-ccin2p3-7abf3178
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -108745,7 +108745,7 @@ entries:
     '17': '2026-12-07T18:26:56+00:00'
     '9': '2026-12-15T01:05:22+00:00'
     '15': '2026-12-16T03:35:27+00:00'
-    '10': '2026-12-16T03:36:56+00:00'
+    '10': '2026-12-17T17:30:20+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
