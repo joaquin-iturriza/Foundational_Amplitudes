@@ -103309,6 +103309,20 @@ entries:
       [100000, 26] of other bytes. These 5 must be regenerated from the Daniel catalog recipe at 100000 (MadEvent, ~111-285
       core-s per run, tools/lhe_rates.py), and the overwrite path must be found and closed (datagen.py:599 refuses other-size
       requests, so B1''s write went another way: scripts/job_catalog_v4_regen.sh / prebuild path, not checked).'
+  - at: '2026-12-17T17:56:20+00:00'
+    text: '2026-12-17 (owner aaf98ff5b8901610a): (1) Step 10 readout blocked: 659 of the 714 s4bft best trials (lowest val_loss
+      of 8) ran on Jean Zay, whose login IDRIS closed for unpatched security flaws with no return date (jobs already queued
+      still run); their preds_test.npz (the design''s m) are only there; the tier-0 mirror holds logs only (MSE prepd, mean
+      |rel err|, |delta| rates per decade), not m. Reader written: storyline4b.py ft_cells / ft_remote (3afb7424d, data/s4bft_cells.json,
+      fixture test); CC''s 55 cells read by FA-ccin2p3-4acc8247. (2) Step 8 B3: 6 CC CPU jobs (one per group) FA-ccin2p3-5010452f
+      dde46bfe 4de31ab9 17ef4e9b ac5818f4 e53b48b5 under the re-recorded design (PASS by design-reviewer aec4597ad823a77ce):
+      factors data/mimic_stageb_factors.json (stageb_factors 09fa2f65f: 158 probes, 104 grown at 1 + n_train/stored events),
+      short candidates listed (89ccd6ad8); target 3.5 h. (3) Step 11 overwrite path found and closed: prebuild_recipes ->
+      datagen.build_lhe_pp_job -> mg.build_lhe_pp wrote the pool with no size check (datagen.py''s refusal sat only on datagen''s
+      own path); build_lhe_pp now calls datagen.refuse_other_size before MadEvent (8227e81a5, tests/test_lhe_no_resize.py).
+      Restore job FA-ccin2p3-db570f9c (scripts/job_restore_dc_train.sh @928f91797): B1 blocks moved aside to SCRATCH/zz_b1_overwritten
+      (kept), 100000-row train_lhe rebuilt from recipes/catalog_daniel_all.yaml, compared with the catalog pool''s .identity.json
+      sha256, audited.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
