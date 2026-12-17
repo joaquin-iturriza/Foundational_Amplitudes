@@ -1481,6 +1481,20 @@ def stageb_check(a):
     print(json.dumps({"n": len(r), "n_match": len(r) - len(bad), "mismatch": bad}))
 
 
+def stageb_factors(a):
+    """B3's --grow-factors: data/mimic_stageb_factors.json, {probe: factor} for stage B's probes (stageb_need at
+    a.fmax, every candidate); a grown probe's factor is the one it was generated to, 1 + n_train / its stored events
+    (the recipe rounds n_train up to 1000s, <= 0.1 above N_need / N1), so its candidates are cut to the same factor"""
+    d = json.load(open(os.path.join(HERE, "data", "mimic_scaling.json")))
+    per = scaling_summary(d["probes"])["per_probe"]
+    probes, _ = stageb_need(per, json.load(open(os.path.join(HERE, "data", "mimic_stageb.json"))), a.fmax)
+    nt = stageb_ntrain()
+    fac = {p: (1 + nt[p] / d["probes"][p]["n_events"]) if p in nt else min(f, 1.0) for p, f in probes.items()}
+    assert all(f > 1 for p, f in fac.items() if p in nt) and set(nt) <= set(fac), "B2's probes are stage B's grown ones"
+    json.dump(fac, open(os.path.join(HERE, "data", "mimic_stageb_factors.json"), "w"), indent=0, sort_keys=True)
+    print(json.dumps({"n_probes": len(fac), "n_grown": len(nt)}))
+
+
 def fetch(a):
     """the six groups' results from CC's $SCRATCH (a CPU job: call again once it has ended) -> data/mimic_measure_<G>.json"""
     from analysis.common.readers import site_python
@@ -1564,7 +1578,7 @@ def selftest():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=("compute", "fetch", "draw", "examples", "selftest", "scaling", "anatomy",
-                                         "scaling_read", "sets", "stageb", "stageb_recipe", "stageb_check", "stageb_contain"))
+                                         "scaling_read", "sets", "stageb", "stageb_recipe", "stageb_check", "stageb_contain", "stageb_factors"))
     ap.add_argument("--group", choices=list(GROUP_LABEL))
     ap.add_argument("--reads", action="append", default=[])
     ap.add_argument("--probes", nargs="*", default=None, help="only these probes of the group (a timing run)")
@@ -1583,4 +1597,4 @@ if __name__ == "__main__":
     ap.add_argument("--nbin", type=int, default=NBIN, help="equal-population bins per observable (step 7)")
     a = ap.parse_args()
     NBIN = a.nbin
-    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "sets": sets_read, "stageb": stageb, "stageb_recipe": stageb_recipe, "stageb_check": stageb_check, "stageb_contain": stageb_contain, "selftest": lambda a: selftest()}[a.mode](a)
+    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "sets": sets_read, "stageb": stageb, "stageb_recipe": stageb_recipe, "stageb_check": stageb_check, "stageb_contain": stageb_contain, "stageb_factors": stageb_factors, "selftest": lambda a: selftest()}[a.mode](a)
