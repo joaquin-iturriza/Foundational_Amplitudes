@@ -103353,13 +103353,18 @@ entries:
     none: 'scope: the W-plus-b probes wait; nothing to run until the relabel'
   setup:
     lines:
-    - text: 'Network read (step 3): our catalogue''s pretraining, recipe catalog_v4_train.yaml (1153 entries; 121 carry ''base'':
-        16 alpha_s and 105 heavy-quark mass variants, left out as candidates), arms v4_qn and v4_pid trial_1333, seed 42,
-        reads on Jean Zay (interp_read.json ''reads'')'
-      src: analysis/catalog_case/data/interp_read.json:1
-      cited: '{'
-      at: '2026-12-07T17:42:58+00:00'
-      by: ac7314b33caada241
+    - text: 'Networks read: stage A (steps 3-7, sets, mimic_measure_rw_*) = runs/catcase_v4_{qn,pid}_fullT/trial_1333, L-GATr
+        slim hidden 8/16, seed 42, reads on Jean Zay copied to CC zz_mimic_reads (interp_read.json reads @110f22da1); stage
+        B (B2, B3, its control _stagebctl) = runs/catcase_v4_{qn,pid}_large_s42, lgatr_slim_large hidden 52/104, sweep_config_catcase_v4_*_large.yaml
+        (interp_read.json reads since 101f1cbcc)'
+      src: config/model/lgatr_slim_large.yaml:17-22
+      cited: 'hidden_v_channels: 52   # μP width axis (vector); large version: 1,546,714 params, parameter-matched to LLoCa
+        (1,610,453) in_s_channels: null     # set by experiment.init_data = n_scalars (particle encoding + order) out_s_channels:
+        1       # scalar amplitude out_channels: 1         # the target dimension (experiment''s sigma split and sigma stage);
+        = out_s_channels loss: MSE               # set to training.loss by base_experiment.init_model (HETEROSC: [mu, sigma]
+        readout) hidden_s_channels: 104  # μP width axis (scalar)'
+      at: '2026-12-17T19:38:41+00:00'
+      by: a8fc85f452dd8a279
     - text: 'Zero-shot reads: tools/zero_shot_parent.py --save-dir <probe>.npz with t (truth), q (prediction) in log(|M|^2
         F), logF, pool path and pool_row of each scored event'
       src: tools/zero_shot_parent.py:370-403
