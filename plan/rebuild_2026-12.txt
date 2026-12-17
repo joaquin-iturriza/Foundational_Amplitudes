@@ -42,3 +42,36 @@ Design direction:
   Same for the main session: it holds no state that is not in the files, so its compaction loses nothing.
 Next: (1) inventory of all studies (plan entries + results.tex hand-offs + decisions); (2) hook audit on data;
 (3) draft studies file, folder layout, one-page CLAUDE.md diff, new design reviewer; one proposal to him.
+
+Hook record, last 30 days of transcripts (occurrences of each hook's text; includes repeats, so proportions only):
+ CONTEXT GUARD 19,388; PLAN CHECK 7,310; REFERENCE pushes ~50,000 in all (site-tool 5,261, ledger 4,793,
+ fa-testing 4,608, fa-sweeps-and-hpo 3,915, ...: each push is 300-2,000 words); brief_guard 3,279;
+ submit_guard 1,874; send_check 2,350; review-backlog/review_guard 1,174; wait_guard 598; plan files guard 318;
+ git verify guard 214; slurm_waiter_guard 96; kit value guard 80; design_guard 75.
+Inventory: 10 open plan entries (agent_redesign, kit_benchmark, draft_rewrite, loop_transfer_uudd, qn_embedding,
+ ft_edge, extrap_explain, kit_twoloop_data, loop_r, fg_preproc) + ~25 held ledger items (eqd, seeds, horizon32k,
+ decomp, loops, nonsm, threephase, dancat_ext, catalog_global, catalog_norm, storage, dimless_kt, qperp_soft, f24,
+ f24net, v3_prep_explore, synthetic_prior_alternatives_not_built, catalog_coverage, two_loop, warm_start,
+ pretrain_data_saving, optimizations_recap, zng_uq_benchmark) + results.tex hand-off sections (sec:bigrun-open,
+ sec:div-open, sec:prior-open, sec:catalog-open, sec:ladder-open).
+
+PROPOSED LAYOUT
+ CLAUDE.md          one page: how to talk to him, figures, clusters, GPU budget, data safety, the work loop
+ STUDIES.md         one file, one section per study: his words (dated), question, status line, design, runs in
+                    flight (ids + what waits on them), next steps (ready | waits on run X | waits on Joaquin),
+                    questions to him, his decisions on it; findings only as pointers to results.tex labels
+ docs/results.tex   findings (unchanged)
+ docs/guide/        the reference sections, plain files, read when needed (never pushed)
+ analysis/<study>/  code, data, figures of each study (exists)
+ .claude/agents/    study-worker (one generic brief), design-reviewer (rewritten to attack), repo-reviewer,
+                    notes-editor
+ .claude/hooks/     ~6: kit values, commit attribution, hand-driven cluster access, cluster deletes, Jean Zay
+                    flag + GPU-cost note on submit, figure style at send
+Loop: his message or a batch ending -> main reads the study's status line -> starts a fresh study-worker on it
+ (background, parallel across studies and independent parts) -> worker reads its section + folder, does every
+ ready step, submits jobs, starts one `wait` per batch, writes progress into its section as it goes, ends by
+ ~150k -> main relays what is for him. Cold read only for figures made while he is away.
+Retire: plan.yaml + tools/plan.py (frozen as history), events/STALLED/HANDBACK/spool, owners, briefs,
+ step_prompt, context push/guard, plan_check, brief/review/wait/plan-files/one-answer/reply guards.
+Keep: site (sync/submit/pick/runs/logs/fetch/copy/decisions read-only), supervisor as job collector only,
+ sweep/drive.py, all analysis code, results.tex, figure style.
