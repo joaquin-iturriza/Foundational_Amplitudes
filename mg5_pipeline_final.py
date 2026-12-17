@@ -5861,6 +5861,9 @@ def build_lhe_pp(process, items, work_root=None, mg_cores=1, write_sidecars=True
     if len(runs) != 1:
         raise ValueError(f"build_lhe_pp({process}): recipes from different MadEvent runs {runs}")
     seed, iseed, n_req = runs.pop()
+    import datagen
+    for r, out in items:   # before MadEvent: a stored pool of another size under this name is never overwritten
+        datagen.refuse_other_size(out, r["n_events"])
     keep_dir = os.environ.get("AMP_LHE_KEEP") == "1" if keep_dir is None else keep_dir
     work_root = work_root or lhe_work_dir()
     os.makedirs(work_root, exist_ok=True)
