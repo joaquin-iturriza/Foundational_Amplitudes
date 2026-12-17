@@ -1145,8 +1145,9 @@ import json, os, sys
 import numpy as np
 from analysis.extrap_explain.mimic_measure import near_set, null_copy
 out = {}
-for tag in ("", "_rw"):
-    for g in sys.argv[1:]:
+tags = sys.argv[1].lstrip("=").split(",")   # the result sets, e.g. "=,_rw" (stage A) or "=_stageb,_stagebctl"
+for tag in tags:
+    for g in sys.argv[2:]:
         d = json.load(open(os.path.join(os.environ["SCRATCH"], f"mimic_measure{tag}_{g}.json")))
         names = d["candidate_names"]["all"]
         pr = {}
@@ -1214,7 +1215,7 @@ def sets_read(a):
     from analysis.common.readers import site_python
     dst = os.path.join(HERE, "data", "mimic_sets.json")
     if not os.path.exists(dst) or a.refetch:
-        json.dump(site_python(SETS_SRC, list(GROUP_LABEL), "MIMICSETS", job=True), open(dst, "w"))
+        json.dump(site_python(SETS_SRC, ["=,_rw"] + list(GROUP_LABEL), "MIMICSETS", job=True), open(dst, "w"))
     S = json.load(open(dst))
     out = {}
     for tag in ("", "_rw"):
@@ -1601,6 +1602,40 @@ def stageb_copy(a):
     print(json.dumps({arm: out["arms"][arm]["all"] for arm in ARMS}))
 
 
+def stageb_sets(a):
+    """step 8 stage B, D918's sets beside the single closest: S_true, S_pred (candidates within the spread of each
+    one's closest) from the stage-B D2 lists (_stageb) and the matched control's (_stagebctl), read on CC (a CPU job:
+    call again once ended) into data/mimic_sets_stageb.json; per network over the 158 stage-B probes and the 59
+    resolved ones: overlap (the sets share a process), chance overlap, the set-copy outcome"""
+    from analysis.common.readers import site_python
+    dst = os.path.join(HERE, "data", "mimic_sets_stageb.json")
+    if not os.path.exists(dst) or a.refetch:
+        json.dump(site_python(SETS_SRC, ["=_stageb,_stagebctl"] + list(GROUP_LABEL), "MIMICSETS", job=True), open(dst, "w"))
+    S = json.load(open(dst))
+    fac = json.load(open(os.path.join(HERE, "data", "mimic_stageb_factors.json")))
+    L = lambda t: {p: v for g in GROUP_LABEL for p, v in
+                   json.load(open(os.path.join(HERE, "data", f"mimic_measure{t}_{g}.json")))["probes"].items()}
+    gof = {p: g for g in GROUP_LABEL for p in json.load(open(os.path.join(HERE, "data", f"mimic_measure_stageb_{g}.json")))["probes"]}
+    B = L("_stageb")
+    R = set(json.load(open(os.path.join(HERE, "data", "mimic_stageb_copy.json")))["probes"])
+    out = {}
+    for tag in ("_stageb", "_stagebctl"):
+        D = L(tag)
+        for arm in ARMS:
+            for nm, P in (("all158", list(fac)), ("resolved59", [p for p in fac if p in R])):
+                P = [p for p in P if p in S[f"{tag}:{gof[p]}"]]
+                rows = [sets_of(D[p], S[f"{tag}:{gof[p]}"][p], arm) for p in P]
+                pairs = {g: [(S[f"{tag}:{g}"][p]["S_true"], S[f"{tag}:{g}"][p][arm]) for p in P if gof[p] == g]
+                         for g in GROUP_LABEL}
+                out[f"{tag}:{arm}:{nm}"] = {"n": len(rows), "overlap": sum(r["overlap"] is True for r in rows),
+                                            "overlap_chance": sum(chance_overlap(q)[0] for q in pairs.values() if len(q) > 1),
+                                            **{o: sum(r["outcome"] == o for r in rows) for o in ("truth", "undecided", "pretraining")},
+                                            "median_n_true": float(np.median([r["n_true"] for r in rows if r["n_true"] is not None])),
+                                            "median_n_pred": float(np.median([r["n_pred"] for r in rows if r["n_pred"] is not None]))}
+    json.dump(out, open(os.path.join(HERE, "data", "mimic_stageb_sets.json"), "w"), indent=1)
+    print(json.dumps(out))
+
+
 def fetch(a):
     """the six groups' results from CC's $SCRATCH (a CPU job: call again once it has ended) -> data/mimic_measure_<G>.json"""
     from analysis.common.readers import site_python
@@ -1684,7 +1719,7 @@ def selftest():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=("compute", "fetch", "draw", "examples", "selftest", "scaling", "anatomy",
-                                         "scaling_read", "sets", "stageb", "stageb_recipe", "stageb_check", "stageb_contain", "stageb_factors", "stageb_read", "stageb_copy"))
+                                         "scaling_read", "sets", "stageb", "stageb_recipe", "stageb_check", "stageb_contain", "stageb_factors", "stageb_read", "stageb_copy", "stageb_sets"))
     ap.add_argument("--group", choices=list(GROUP_LABEL))
     ap.add_argument("--reads", action="append", default=[])
     ap.add_argument("--probes", nargs="*", default=None, help="only these probes of the group (a timing run)")
@@ -1703,4 +1738,4 @@ if __name__ == "__main__":
     ap.add_argument("--nbin", type=int, default=NBIN, help="equal-population bins per observable (step 7)")
     a = ap.parse_args()
     NBIN = a.nbin
-    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "sets": sets_read, "stageb": stageb, "stageb_recipe": stageb_recipe, "stageb_check": stageb_check, "stageb_contain": stageb_contain, "stageb_factors": stageb_factors, "stageb_read": stageb_read, "stageb_copy": stageb_copy, "selftest": lambda a: selftest()}[a.mode](a)
+    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "sets": sets_read, "stageb": stageb, "stageb_recipe": stageb_recipe, "stageb_check": stageb_check, "stageb_contain": stageb_contain, "stageb_factors": stageb_factors, "stageb_read": stageb_read, "stageb_copy": stageb_copy, "stageb_sets": stageb_sets, "selftest": lambda a: selftest()}[a.mode](a)
