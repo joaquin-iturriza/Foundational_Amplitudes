@@ -102147,6 +102147,12 @@ entries:
     units: null
     start: '2026-12-16T01:02:54+00:00'
     at: '2026-12-16T01:02:54+00:00'
+  - batch: stageB_B3_compute
+    wall_h: 3.5
+    jobs: 6
+    units: null
+    start: '2026-12-17T17:44:34+00:00'
+    at: '2026-12-17T17:44:34+00:00'
   handoff:
     state: 'Owner a934e274493a8ea4a closed near the context limit (2026-12-16 01:30).
 
