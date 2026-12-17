@@ -433,7 +433,13 @@ def section2_end_to_end(sweep_config, n_procs, out):
     _compare(A1, B1, "smaller caps: in memory vs memmap")
     # frozen statistics: a fine-tune of the seed-42 in-memory run reads its data_stats.json, and opens the same cache
     A = snaps[42][0]
-    ft = [f"fine_tune.pretrained_path={os.path.join(A['run_dir'], 'models', 'model_run0_best.pt')}", "seed=42"]
+    ckpt = os.path.join(A['run_dir'], 'models', 'model_run0_best.pt')
+    if not os.path.exists(ckpt):
+        # a data build trains nothing, so the parent has no checkpoint, which experiment's parent guard asks for by name
+        # (loop_r parity FA-ccin2p3-9d94cd0a); the data path reads only the parent's data_stats.json and tokenizer
+        os.makedirs(os.path.dirname(ckpt), exist_ok=True)
+        open(ckpt, "wb").close()
+    ft = [f"fine_tune.pretrained_path={ckpt}", "seed=42"]
     D = _build(sweep_config, n_procs, os.path.join(out, "ft_off"), ft)
     E = _build(sweep_config, n_procs, os.path.join(out, "ft_on"), ft + on)
     assert E["mmap_dir"] == snaps[42][1]["mmap_dir"], "frozen statistics must not key another cache"
