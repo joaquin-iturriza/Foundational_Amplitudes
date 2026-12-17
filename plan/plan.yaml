@@ -16662,9 +16662,9 @@ entries:
   step_waits:
     '40': 2026-12-21 weekly rerun of the failure-history extraction
     '38': 2026-12-17 the main session's cold read and send of the held set (dan_on_v4 PP4 pair redrawn and handed back 2026-12-16)
-    '44': '2026-12-18 Jean Zay reachable again: read the STORE move rerun FA-jeanzay-d17797e2 (store_move_1984184.out in the
-      JZ checkout; 3 pretrain25 tars as <name>.20261215.tar) and that SCRATCH runs_archive_staging_20261215 is empty; SCRATCH
-      purge deadline 2026-12-29'
+    '44': '2026-12-18 Jean Zay reachable again: read the STORE move rerun''s store_move_1984184.out in the JZ checkout (3
+      pretrain25 tars as <name>.20261215.tar) and that SCRATCH runs_archive_staging_20261215 is empty; SCRATCH purge deadline
+      2026-12-29'
     '45': '2026-12-18 Jean Zay reachable again (unreachable since 2026-12-17 ~10:10): read the 8 family-sharded packing jobs''
       logs in SCRATCH zz_archive_20261215/pack_<jobid>.out (slurm 1984033-1984134, runs in the entry''s evidence) and lfs
       quota -p 20305284 /lustre/fswork'
@@ -18908,7 +18908,7 @@ entries:
     '41': '2026-12-15T22:40:02+00:00'
     '42': '2026-12-15T22:40:10+00:00'
     '43': '2026-12-15T23:12:43+00:00'
-    '44': '2026-12-17T17:23:20+00:00'
+    '44': '2026-12-17T17:25:19+00:00'
     '45': '2026-12-17T17:24:44+00:00'
     '38': '2026-12-15T23:48:15+00:00'
     '39': '2026-12-15T03:49:55+00:00'
