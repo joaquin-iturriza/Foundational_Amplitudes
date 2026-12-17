@@ -98011,11 +98011,7 @@ entries:
       analysis/ft_edge/data/step6_read.json (uncommitted), tests/test_ft_edge_step2_read.py, /tmp/claude-1000/s/791708034371/scratchpad/cap2/,
       /tmp/claude-1000/s/791708034371/scratchpad/checkcaps.sh
     written: '2026-12-15T05:24:53+00:00'
-  step_waits:
-    '2': 'until 2026-12-17T23:24 Jean Zay reachable again (UNREACHABLE since 10:10, closing after its login banner): the 42
-      observed step-14 trials ftedge_s14_w{sd0p3611,sd0p8938,sd2p212,sd5p474}_ee_ttbar_nlo (driver ftedge_s14c done 2026-12-16
-      04:24, last rerun observed) keep their predictions there; then reread.py/search_read.py extended to step 14 and the
-      read'
+  step_waits: {}
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -98384,7 +98380,6 @@ entries:
     '4': '2026-12-15T04:05:44+00:00'
     '1': '2026-12-14T18:22:15+00:00'
     '5': '2026-12-15T05:21:52+00:00'
-    '2': '2026-12-17T17:24:51+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
       do across the training, really really look into anything and everything you can think of that can explain what's happening,
