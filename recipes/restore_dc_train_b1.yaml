@@ -1,0 +1,7 @@
+# extrap_explain step 11: the 5 dc_ train_lhe pools B1 (2026-12-15) overwrote in CC's amp_data_cache, their entries of recipes/catalog_daniel_all.yaml verbatim
+processes:
+  - {name: dc_csx_htapvt,                 sqrts: [13000, 13000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: dc_cux_cuxz,                   sqrts: [13000, 13000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: dc_gg_ttxa,                    sqrts: [13000, 13000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: dc_ssx_ddx,                    sqrts: [13000, 13000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: dc_ssx_udxwm,                  sqrts: [13000, 13000], n_train: 100000, n_val: 10000, n_test: 10000}
