@@ -82,3 +82,20 @@ def test_closing_owner_writing_handoff_is_a_note():
     assert not got and any("is closing" in n for n in notes)
     got, _ = run(30)
     assert [g[1] for g in got] == ["launch"]
+
+
+def test_stop_refused_without_event_waiter():
+    """2026-12-17: the waiter ended and was not re-armed; the main session's stop is refused only on that fact."""
+    import stop_conditions as sc
+    gone = lambda: False
+    got, _ = sc.waiter({}, pgrep=gone, marker="/nonexistent")
+    assert got and "site events --wait --project FA" in got[0]
+
+
+def test_stop_passes_with_waiter_recent_return_or_agent():
+    import stop_conditions as sc, time
+    assert sc.waiter({}, pgrep=lambda: True, marker="/nonexistent") == ([], [])
+    assert sc.waiter({"agent_id": "a"}, pgrep=lambda: False, marker="/nonexistent") == ([], [])
+    with tempfile.NamedTemporaryFile() as m:
+        assert sc.waiter({}, pgrep=lambda: False, marker=m.name) == ([], [])
+        assert sc.waiter({}, pgrep=lambda: False, marker=m.name, now=time.time() + 300)[0]

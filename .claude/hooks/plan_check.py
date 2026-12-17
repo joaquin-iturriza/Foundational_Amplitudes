@@ -352,6 +352,7 @@ def stop_conditions(inp, refused):
              ("context_guard.py", "context", lambda: sc.context(inp, repo)),
              (None, "ledger", lambda: sc.ledger(repo, plan.SITE) if (plan.ENV.get("PLAN_TEST") == "1" or sc.ledger_deferred())
               else ([], [])),                       # LEDGER_MARK: ledger: site guard --stop (supervisor, armed waiter)
+             (None, "waiter", lambda: sc.waiter(inp)),
              (None, "incidents", lambda: sc.incidents(hooks))]
     for hook, cond, f in parts:
         if hook and sc.registered_at_stop(hook, repo):

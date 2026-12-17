@@ -120,6 +120,24 @@ def ledger(repo=REPO, site=None):
     return [" ".join(lines)] if lines else ["site ledger guard refused without a reason"], []
 
 
+def waiter(inp, pgrep=None, marker=os.path.expanduser("~/.local/share/ccorch/events_waiter.FA.returned"), now=None):
+    """(refusals, notes): the main session may not end its turn with no `site events --wait` process alive (2026-12-17:
+    15 events sat unrouted ~15 h after a compaction). It returns at once while events are open, so a waiter whose last
+    return (the marker's mtime) is under 2 minutes old also passes. Agents are exempt. shortcut: any project's waiter
+    counts, the marker is FA's; upgrade if a second project is watched from this session."""
+    import time
+    if inp.get("agent_id") or inp.get("agent_type"):
+        return [], []
+    if (pgrep or (lambda: subprocess.run(["pgrep", "-f", "[s]ite events --wait"], capture_output=True).returncode == 0))():
+        return [], []
+    try:
+        if (now or time.time()) - os.path.getmtime(marker) < 120:
+            return [], []
+    except OSError:
+        pass
+    return ["no `site events --wait` process is alive: arm 'cd ~/work/FA && site events --wait --project FA' in the background"], []
+
+
 # ------------------------------------------------------------------ figures handed back
 SPOOL = os.path.expanduser("~/.local/share/ccorch/spool/FA")
 _FIG = re.compile(r"[\w./-]*analysis/[\w./-]*figs/[\w.-]+\.png")
