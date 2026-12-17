@@ -102153,6 +102153,12 @@ entries:
     units: null
     start: '2026-12-17T17:52:06+00:00'
     at: '2026-12-17T17:52:06+00:00'
+  - batch: stageB_copy_control
+    wall_h: 1.5
+    jobs: 6
+    units: null
+    start: '2026-12-17T18:39:21+00:00'
+    at: '2026-12-17T18:39:21+00:00'
   handoff:
     state: 'Owner a934e274493a8ea4a closed near the context limit (2026-12-16 01:30).
 
