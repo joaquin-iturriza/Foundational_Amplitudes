@@ -103187,6 +103187,16 @@ entries:
       04:10). Step 8: design re-recorded and PASSED (a8051d97c1c3a02a0); B2 FA-ccin2p3-d91faab9 RUNNING on CC batch (1 GPU,
       --time 2 h, 2 GPU-h); the 8 dc_ mimicB pools audited 8/8 (FA-ccin2p3-ee41fbe1). New step: the 5 dc_ pools B1 wrote at
       the catalog train_lhe path are to be removed after B2.'
+  - at: '2026-12-17T17:24:12+00:00'
+    text: '2026-12-17: (1) Step 10''s sweeps complete: detach s4bft_drive14_jzfiles, 14 drivers rc=0 (E34149), all 714 s4bft_*
+      searches ''done, 8 trials (0 failed)'' (driver logs ~/.local/share/ccorch/detached/20261216-020025_s4bft_drive14_jzfiles.log.1-14);
+      readout not done yet. (2) Step 8 B2 FA-ccin2p3-d91faab9 COMPLETED: B2_DONE, 208 ZERO_SHOT reads (104 probes x v4_qn,
+      v4_pid), 0 ''error'' lines in the log; next B3 compute. (3) Data loss of our making: B1 (2026-12-15 03:10-03:15, before
+      8703843bd) overwrote the catalog''s 100000-row dc_ train_lhe pools of dc_csx_htapvt, dc_cux_cuxz, dc_gg_ttxa, dc_ssx_ddx,
+      dc_ssx_udxwm in CC''s amp_data_cache with n_train-row mimicB events: their .identity.json (2026-11-22) records shape
+      [100000, 26] of other bytes. These 5 must be regenerated from the Daniel catalog recipe at 100000 (MadEvent, ~111-285
+      core-s per run, tools/lhe_rates.py), and the overwrite path must be found and closed (datagen.py:599 refuses other-size
+      requests, so B1''s write went another way: scripts/job_catalog_v4_regen.sh / prebuild path, not checked).'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
