@@ -94,7 +94,6 @@ def verdict(prompt, transcript):
 # any one agent's message is batched, its final hand-back or a mid-run SendMessage (2026-11-12 00:29 and 00:30 UTC:
 # two mid-run reports went straight through)
 HANDBACK = re.compile(r'\A(?:Another Claude session sent a message:\s*)?<agent-message from="(a[0-9a-f]{16})">')
-GRACE_S = 900   # a waiter that returned this recently is being re-armed by the main session: keep spooling
 TRAILER = 'That "other Claude session" is an agent working inside this same session'
 CCORCH = os.path.expanduser(os.environ.get("NOTIFY_CCORCH_HOME", "~/.local/share/ccorch"))
 PROJECT = "FA"
@@ -112,15 +111,9 @@ def proc_start(pid):
 
 
 def waiter_alive(project=PROJECT):
-    """A live waiter, or one that returned less than GRACE_S ago (between a waiter's return and the main session's
-    re-arm nothing absorbed: 00:34 UTC 2026-11-12). The Stop hook makes the main session re-arm, and the new waiter
-    delivers the open HANDBACK events."""
-    try:
-        if time.time() - float(open(os.path.join(CCORCH, "events_waiter.%s.returned" % project)).read().split()[0]) \
-                < GRACE_S:
-            return True
-    except (OSError, ValueError, IndexError):
-        pass
+    """Spool only while a live `site events --wait` process exists now. No grace for a waiter that returned recently:
+    2026-12-16 03:29-03:38 UTC three hand-backs were spooled after a waiter that had returned at once, none was re-armed,
+    and nothing woke the session for 37.5 h."""
     return _waiter_live(project)
 
 

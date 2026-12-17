@@ -65,7 +65,7 @@ def stub_site(rc=0):
 
 def run_hook(data, site):
     real = na.spool
-    na.spool = lambda prompt, agent: real(prompt, agent, site=(site,))
+    na.spool = lambda prompt, agent, **kw: real(prompt, agent, site=(site,), **kw)
     sys.stdin = io.StringIO(json.dumps(data))
     out = io.StringIO()
     try:
@@ -94,12 +94,13 @@ def test_leaks_20261112():
     os.utime(os.path.join(d, "1794442966_%s_213b93b13d.txt" % A), (old, old))
     assert na.verdict(note, "/nonexistent") == (False, "no hand-back from %s in the transcript" % A)
     os.remove(os.path.join(d, "1794442966_%s_213b93b13d.txt" % A))
-    # (3) between a waiter's return and its re-arm: alive for GRACE_S after the return stamp
+    # (3) 2026-12-16: a waiter that returned 5 minutes ago, no live process: not alive, the hand-back passes
     stamp = os.path.join(TMP, "events_waiter.FA.returned")
-    open(stamp, "w").write("%d\n" % (time.time() - 60))
-    assert na.waiter_alive()
-    open(stamp, "w").write("%d\n" % (time.time() - na.GRACE_S - 5))
-    assert not na.waiter_alive() or na._waiter_live()
+    open(stamp, "w").write("%d\n" % (time.time() - 300))
+    assert not na.waiter_alive()
+    site, _ = stub_site(0)
+    data = {"hook_event_name": "UserPromptSubmit", "prompt": HB, "session_id": "s", "transcript_path": "/nonexistent"}
+    assert run_hook(data, site) == "", "no live waiter: the hand-back goes through and wakes the session"
     os.remove(stamp)
     print("leaks ok: mid-run message batched, finished-after-spool absorbed, re-arm gap covered")
 
