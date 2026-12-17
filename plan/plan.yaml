@@ -98821,9 +98821,9 @@ entries:
       - 'a 100000-row block was overwritten: regenerate it from its recipe on CC and report'
   owner:
     agent: aaf98ff5b8901610a
-    state: stopped
+    state: working
     since: '2026-12-17T17:28:00.271000+00:00'
-    state_at: '2026-12-17T17:57:05.851000+00:00'
+    state_at: '2026-12-17T18:31:55.517000+00:00'
     context: 248930
     context_at: '2026-12-17T18:32:04+00:00'
   designs:
