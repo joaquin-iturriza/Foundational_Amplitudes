@@ -101897,7 +101897,7 @@ entries:
   step_waits:
     '10': '2026-12-19 Jean Zay login reopened (IDRIS closed it for unpatched security flaws, no return date): 659 of 714 s4bft
       best trials'' preds_test.npz are only there; CC''s 55 already read into data/s4bft_m_ccin2p3.json'
-    '8': FA-ccin2p3-5010452f FA-ccin2p3-dde46bfe FA-ccin2p3-4de31ab9 FA-ccin2p3-17ef4e9b FA-ccin2p3-ac5818f4 FA-ccin2p3-e53b48b5
+    '8': FA-ccin2p3-9dfa8aae FA-ccin2p3-a9035f28 FA-ccin2p3-8dc7bff0 FA-ccin2p3-4cb66b67 FA-ccin2p3-8d5c59cf FA-ccin2p3-bceab31a
     '2': 2026-12-18 the main session's cold read and send of the 58 storyline-4b figures (captions analysis/extrap_explain/captions/caps.json,
       check_caption OK 58/58 on 2026-12-17); the write-up's fine-tuned half waits on step 10
   targets:
@@ -103347,7 +103347,7 @@ entries:
     '3': '2026-12-09T12:21:15+00:00'
     '9': '2026-12-14T18:15:44+00:00'
     '10': '2026-12-17T18:33:34+00:00'
-    '8': '2026-12-17T17:55:23+00:00'
+    '8': '2026-12-17T18:39:34+00:00'
     '11': '2026-12-17T18:33:20+00:00'
     '2': '2026-12-17T17:55:42+00:00'
   links:
