@@ -108706,6 +108706,15 @@ entries:
       D946; scope <- D828 (catalogue extension), the main session''s reading A (full pretraining pair); constant V/B on R
       <- D375; D725 not met (no top-pair one-loop pool in catalog_v4); TF32 off <- D829; 100 GPU-h <- D824, D825; cost stated
       <- D926; parity not gating <- D928.'
+    passed_at: '2026-12-17T17:26:07+00:00'
+    reviewer: 'Re-record of rev 3 (24 h window). Parity FA-ccin2p3-9d94cd0a @2cf7b8213 read: vb, vbsu, vbk each identical
+      memmap against memory through smaller caps (tests/test_memmap_data.py:433; exact_val_test 0 of 2800, all_amplitudes
+      0 of 9800, all_amp_offset 0 of 9800 for vbsu), which runs after the stubbed section (:418), so that passed too; all
+      three fail only at :437, the frozen-stats fine-tune''s data-only parent lacking model_run0_best.pt (experiment.py init_physics
+      guard), a test-harness gap the pair (no fine-tune) does not reach, fixed in 381de48c6. Pair goes now on CC (site pick:
+      2 jobs; Jean Zay, lxplus down), next parity rerun after both arms end (shared pool renames). Earlier checks stand: check
+      2 d d~ x -0.31 SE 0.096, c c~ g d5 0.15 -> 0.057; check 3 one seed (D922), U = 0 noise band from the pair; check 5 searched
+      target_over_born, V/B, trained on V/B, one-loop pools on, vob_now, D725, D757.'
   step_why:
     10:
       feeds: 'D828: the loop target on the catalog''s one-loop pools'
