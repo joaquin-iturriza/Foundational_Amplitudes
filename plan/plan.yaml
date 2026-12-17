@@ -16661,7 +16661,8 @@ entries:
       - 'not enough: report the remaining holders to Joaquin'
   step_waits:
     '40': 2026-12-21 weekly rerun of the failure-history extraction
-    '38': 2026-12-17 the main session's cold read and send of the held set (dan_on_v4 PP4 pair redrawn and handed back 2026-12-16)
+    '38': 2026-12-18 the main session's call on dan_on_v4_delta_PP4's legend room (keep, or titled one-line legend on both
+      PP4 figures; handed back 2026-12-16) and its send of the held set
     '44': '2026-12-18 Jean Zay reachable again: read the STORE move rerun''s store_move_1984184.out in the JZ checkout (3
       pretrain25 tars as <name>.20261215.tar) and that SCRATCH runs_archive_staging_20261215 is empty; SCRATCH purge deadline
       2026-12-29'
@@ -18910,7 +18911,7 @@ entries:
     '43': '2026-12-15T23:12:43+00:00'
     '44': '2026-12-17T17:25:19+00:00'
     '45': '2026-12-17T17:24:44+00:00'
-    '38': '2026-12-15T23:48:15+00:00'
+    '38': '2026-12-17T17:25:49+00:00'
     '39': '2026-12-15T03:49:55+00:00'
     '46': '2026-12-15T01:56:41+00:00'
   setup:
