@@ -98011,7 +98011,10 @@ entries:
       analysis/ft_edge/data/step6_read.json (uncommitted), tests/test_ft_edge_step2_read.py, /tmp/claude-1000/s/791708034371/scratchpad/cap2/,
       /tmp/claude-1000/s/791708034371/scratchpad/checkcaps.sh
     written: '2026-12-15T05:24:53+00:00'
-  step_waits: {}
+  step_waits:
+    '2': 'until 2026-12-18T12:00 Jean Zay login works again (refused with Permission denied (publickey,...) since 2026-12-16
+      22:09; reported by the main session): then FTEDGE_STEP=14 python3 analysis/ft_edge/readout.py collect s14 jeanzay, collect
+      s14 (CC''s scratch trials), search_read.py --figs; readers at 264ab6b33'
   targets:
   - batch: step2_smoke
     wall_h: 0.25
@@ -98380,6 +98383,7 @@ entries:
     '4': '2026-12-15T04:05:44+00:00'
     '1': '2026-12-14T18:22:15+00:00'
     '5': '2026-12-15T05:21:52+00:00'
+    '2': '2026-12-17T17:31:41+00:00'
   brief_quotes:
   - text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
       do across the training, really really look into anything and everything you can think of that can explain what's happening,
