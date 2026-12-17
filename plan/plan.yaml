@@ -16669,9 +16669,9 @@ entries:
       FA-jeanzay-b575fbda FA-jeanzay-844ea222
   owner:
     agent: ae8e36c57e7e52aab
-    state: stopped
+    state: working
     since: '2026-12-15T22:56:54+00:00'
-    state_at: '2026-12-16T00:33:11.677000+00:00'
+    state_at: '2026-12-17T17:21:28.185000+00:00'
     context: 260048
     context_at: '2026-12-16T00:41:43+00:00'
   designs:
@@ -78605,7 +78605,7 @@ entries:
     agent: a78f70cd772e3b0f8
     state: working
     since: '2026-12-15T01:12:03+00:00'
-    state_at: '2026-12-16T03:05:40.675000+00:00'
+    state_at: '2026-12-17T17:21:20.333000+00:00'
     context: 267541
     context_at: '2026-12-17T17:21:42+00:00'
   designs:
@@ -94832,7 +94832,7 @@ entries:
     agent: a93458cb4a3b10695
     state: working
     since: '2026-12-15T10:08:48.837000+00:00'
-    state_at: '2026-12-16T03:23:38.567000+00:00'
+    state_at: '2026-12-17T17:21:40.401000+00:00'
     context: 141312
     context_at: '2026-12-17T17:21:49+00:00'
   designs:
@@ -98825,9 +98825,9 @@ entries:
       - 'a 100000-row block was overwritten: regenerate it from its recipe on CC and report'
   owner:
     agent: ad63fe09636b3f568
-    state: stopped
+    state: working
     since: '2026-12-16T00:41:54+00:00'
-    state_at: '2026-12-16T03:21:34.999000+00:00'
+    state_at: '2026-12-17T17:21:31.410000+00:00'
     context: 224405
     context_at: '2026-12-16T03:17:08+00:00'
   designs:
@@ -104747,9 +104747,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: ae23a38b642034cb9
-    state: stopped
+    state: working
     since: '2026-12-15T00:43:19+00:00'
-    state_at: '2026-12-16T03:09:04.196000+00:00'
+    state_at: '2026-12-17T17:21:34.652000+00:00'
     context: 228109
     context_at: '2026-12-16T03:17:15+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
@@ -105089,9 +105089,9 @@ entries:
     decision: D946
   owner:
     agent: ae626a675806563fe
-    state: stopped
+    state: working
     since: '2026-12-16T03:23:58+00:00'
-    state_at: '2026-12-16T03:37:22+00:00'
+    state_at: '2026-12-17T17:21:37.879000+00:00'
     context: 151333
     context_at: '2026-12-17T17:23:09+00:00'
   setup:
@@ -110013,9 +110013,9 @@ entries:
     at: '2026-12-15T09:51:57+00:00'
   owner:
     agent: a34e7a1d72f861960
-    state: stopped
+    state: working
     since: '2026-12-15T09:53:23+00:00'
-    state_at: '2026-12-16T03:03:11.694000+00:00'
+    state_at: '2026-12-17T17:21:23.657000+00:00'
     context: 277555
     context_at: '2026-12-15T16:57:46+00:00'
   setup:
