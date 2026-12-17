@@ -158,8 +158,15 @@ def cells():
     wh = work_hours()
     tv, ta = defaultdict(lambda: defaultdict(list)), defaultdict(lambda: defaultdict(list))
     wv, wa = defaultdict(lambda: defaultdict(list)), defaultdict(lambda: defaultdict(list))   # the same, work time only
+    db = sqlite3.connect(os.path.expanduser("~/.local/share/ccorch/runs.db"))
+    gp = {i: "gpu_v100" if "V100" in g else "gpu_p5" for i, g in
+          ((i, (json.loads(m) if m else {}).get("gpu") or "") for i, m in db.execute("select id, summary from runs where project='FA'"))
+          if "V100" in g or "A100" in g}   # a trial's GPU from its run summary, for its work time when no hours came back
     for r in R:
         for t in obs[r["sweep"]]:
+            if t.get("rid") not in sh and t.get("rid") in gp and (r["sweep"], t["hp_idx"]) in wh:
+                b = int(float(t["hp"]["training.batchsize"]))
+                (wv if gp[t["rid"]] in V100 else wa)[r["sweep"]][b].append(wh[(r["sweep"], t["hp_idx"])])
             if t.get("rid") in sh:
                 h, part = sh[t["rid"]]
                 b = int(float(t["hp"]["training.batchsize"]))
@@ -244,7 +251,7 @@ def missing(site, paths):
 def jobs(which, arm, only=None):
     for c in cells():
         if in_arm(c, arm) and c["study"] == which and (only is None or re.search(only, c["sweep"])):
-            assert arm_hours(c, arm), c["sweep"]
+            assert arm_hours(c, arm) or arm_hours(c, arm, True), c["sweep"]
             for p, s in c["seeds"]:
                 yield c, p, s
 
@@ -327,6 +334,7 @@ def main():
             continue
         slots[site] -= 1
         h, w = arm_hours(c, arm), arm_hours(c, arm, True)
+        h = h or w * 1.5 + 0.25   # no scheduler hours (site silent, registry times unusable): the wall limit as the estimate
         assert w, f"{c['sweep']}: no work time in the --work files (its searches' 'Finished training' lines)"
         what = {"F": "kept trial at the fixed batch (D904)", "K": "kept trial as run, per-run training draw (D908)",
                 "M": "kept trial, checkpoint on the mu MSE (D913)"}[arm]
