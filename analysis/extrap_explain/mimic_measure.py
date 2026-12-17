@@ -285,6 +285,8 @@ def compute(a):
                     return n, xa, fa, xb, fb
                 gxa, gfa, gxb, gfb = grown[n]
                 na, nb = int(round((F - 1) * len(fa))), int(round((F - 1) * len(fb)))
+                if len(gfa) < na or len(gfb) < nb:   # one-loop |M|^2 <= 0 dropped: listed, never cut silently
+                    rec.setdefault("short_candidates", []).append([n, len(gfa) - na, len(gfb) - nb])
                 return (n, np.concatenate([xa, gxa[:na]]), np.concatenate([fa, gfa[:na]]),
                         np.concatenate([xb, gxb[:nb]]), np.concatenate([fb, gfb[:nb]]))
             ck = [(n, Matched(None, xa, fa, Ed, sls=sls), Matched(None, xb, fb, Ed, sls=sls))
