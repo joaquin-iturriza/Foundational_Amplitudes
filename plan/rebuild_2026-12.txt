@@ -75,3 +75,12 @@ Retire: plan.yaml + tools/plan.py (frozen as history), events/STALLED/HANDBACK/s
  step_prompt, context push/guard, plan_check, brief/review/wait/plan-files/one-answer/reply guards.
 Keep: site (sync/submit/pick/runs/logs/fetch/copy/decisions read-only), supervisor as job collector only,
  sweep/drive.py, all analysis code, results.tex, figure style.
+
+2026-12-17 23:5x: hooks switched off via disabled.json (answer 5): plan_check, reply_check, context_guard,
+ context_push, brief_guard, review_guard, review_backlog, wait_guard, notification_absorb, owner_context,
+ owner_handoff, delegation_note, plan_files_guard, one_answer_guard, part_hold_guard, plot_guard, worktree_guard,
+ worktree_fold_guard, no_blocking_question, md_guard. Still on: auto_push, hook_syntax_guard, kit_value_guard,
+ git_verify_guard, send_check, submit_guard (to be cut down: it also gates on plan designs).
+Build steps: (1) STUDIES.md from plan show of every open entry + held items; (2) `site wait <runs>` verb;
+ (3) study-worker agent + rewritten design-reviewer; (4) CLAUDE.md one page (diff to Joaquin); (5) submit_guard
+ cut to Jean Zay flag + GPU note + no-plan gate; supervisor to collector only; (6) docs/guide from context files.
