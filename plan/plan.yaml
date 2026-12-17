@@ -98595,16 +98595,6 @@ entries:
     2: 'Storyline 4b: the extrapolations of qn_embedding''s 4a setups (each conditioning) to t t~ H and multi-H, with kinematic
       distributions, zero-shot and fine-tuned; the ''two camps'' read on each: bulk accuracy and data saving (cross-section
       users) and the limits and low-data regime (pheno/KIT).'
-    8: 'Step 8 stage B (D890): revise the design recorded 2026-12-13T19:00 per its FIX (design-reviewer a284268665bec0f5e):
-      (1) B3 reads every candidate of a probe at that probe''s own factor, truncating its halves as stage A did (the 54 factor<=1
-      probes then reproduce stage A exactly), and says why candidates outside the top 10 left at stored events cannot decide
-      the closest or runner-up; (2) per-pool generation times from the stored sidecars (tools/lhe_rates.py, par:v4_regen_time),
-      the 8 Daniel MadEvent probes sized as lhe_n_requested/lhe_pp_recipe cut a train block (~1e6 MadEvent events, not 186k),
-      slowest pool on its own shard, shard count from site pick, plan target; (3) disk per shard and total (~5 GB pools, ~33
-      GB backends if events dirs kept) against CC free disk at submission (83 GB on 2026-12-13) and whether events dirs are
-      deleted; (4) write B3''s grown-pool path (compute''s find_pool never matches a train-role _mimicB file) and B2''s mimicB
-      read (tools/zero_shot_parent.py --split takes only val/test), shown by a .venv-cpu dry run on a small fixture writing
-      P_true, replicate, gap, resolution. Sizing code and recipe: mimic_measure.py stageb/stageb_recipe/stageb_check @9f07f8fbc.'
     10: 'redesign step 9 with more of step 2''s probes per family (19 + 19 in data/storyline4b.json families) so the resolution
       counted by targets is below 0.23 / 0.527; extra targets at D <= 100 with fewer trials (results.tex l.17151: median trial
       1.2-1.3x best, below the 1.44 band); parts (b), (c) on the 5 drawn targets; Jean Zay free disk and inodes read and the
@@ -98796,12 +98786,6 @@ entries:
       if:
       - 'a conditioning fixes the copy-the-neighbour behaviour: it is the argument for it'
       - 'none does: reported with the closest-process analysis as the explanation'
-    8:
-      feeds: can more events resolve the closest pretraining process (D877, D890)
-      if:
-      - 'design PASS: submit B1 generation of recipes/mimic_stageb.yaml whole at site pick''s width, then B2 reads and B3
-        recompute'
-      - 'design FIX again: record the dead end with plan dead-end --next and design the next attempt'
     10:
       feeds: whether the zero-shot conditioning effects on t t~ H and multi-H hold after fine-tuning (notes l.56) and how
         much data fine-tuning saves
@@ -101895,7 +101879,6 @@ entries:
   step_waits:
     '10': '2026-12-19 Jean Zay login reopened (IDRIS closed it for unpatched security flaws, no return date): 659 of 714 s4bft
       best trials'' preds_test.npz are only there; CC''s 55 already read into data/s4bft_m_ccin2p3.json'
-    '8': FA-ccin2p3-9dfa8aae FA-ccin2p3-a9035f28 FA-ccin2p3-8dc7bff0 FA-ccin2p3-4cb66b67 FA-ccin2p3-8d5c59cf FA-ccin2p3-bceab31a
     '2': 2026-12-18 the main session's cold read and send of the 58 storyline-4b figures (captions analysis/extrap_explain/captions/caps.json,
       check_caption OK 58/58 on 2026-12-17); the write-up's fine-tuned half waits on step 10
   targets:
