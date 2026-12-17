@@ -103337,6 +103337,19 @@ entries:
       on the 264 ungrown probes the prediction-side D2 differs on all and the outcome on 63-69, so the two read sets are not
       the same predictions (not checked which network each is). Control: compute at stored events on the large_s42 reads,
       FA-ccin2p3-9dfa8aae a9035f28 8dc7bff0 4cb66b67 8d5c59cf bceab31a (out SCRATCH/mimic_measure_stagebctl_<g>.json).'
+  - at: '2026-12-17T19:34:44+00:00'
+    text: '2026-12-17: step 8 stage B copy outcome (mimic_measure.py stageb_copy @348deaf6b, data/mimic_stageb_copy.json,
+      figs/mimic_stageb_copy). Networks settled: stage A''s _rw reads = runs/catcase_v4_{qn,pid}_fullT/trial_1333 (lgatr_slim
+      8/16, read on JZ, interp_read.json @110f22da1); B2, B3 and the control read runs/catcase_v4_{qn,pid}_large_s42 (lgatr_slim_large
+      52/104, sweep_config_catcase_v4_*_large.yaml), so the design''s ''stage A''s parents'' for B2 was wrong; the matched
+      control (compute at stored events on the large_s42 reads, FA-ccin2p3-9dfa8aae a9035f28 8dc7bff0 4cb66b67 8d5c59cf bceab31a)
+      has the same truth side as stage A on all 368 (to 1e-15) and resolves 44 of 158. On the 59 probes resolved with more
+      events: P_pred = P_true on 40 (quantum numbers) and 42 (PDG ids) of 59, against 41 and 41 at stored events on the same
+      networks and 3.6 expected by chance (pairing with the group''s other truths); the prediction''s own closest resolved
+      on 34/36 vs 28/29; outcome truth/undecided/pretraining 32/21/6 and 29/23/7 (stored 28/24/7, 24/28/7). Stage A''s trial-1333
+      network at stored events: 28 and 24 of the 59. More events sharpen the truth''s and prediction''s closest but leave
+      the match rate flat; the prediction names its truth''s closest pretraining process on ~70% of resolved probes, ~11x
+      chance; lowest on one loop (2/6) and flavour swaps (4/10).'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
