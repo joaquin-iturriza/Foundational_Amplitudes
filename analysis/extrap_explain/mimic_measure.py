@@ -1546,6 +1546,61 @@ def stageb_read(a):
     print(json.dumps(out))
 
 
+def stageb_copy(a):
+    """step 8 stage B copy outcome (D877's two matches) on the probes whose truth's closest is resolved with the grown
+    events: does the zero-shot prediction's closest pretraining process equal the truth's (P_pred = P_true)? Grown
+    (_stageb) against the matched control: the same networks (B2's parents, the large-width catcase_v4_*_large_s42
+    reads) at the stored events (_stagebctl); chance: each prediction's P_pred against the P_true of its group's other
+    resolved probes. Stage A's trial-1333 reads (_rw, another network) beside, in the JSON only"""
+    from tools.plot import draw as pdraw
+    fac = json.load(open(os.path.join(HERE, "data", "mimic_stageb_factors.json")))
+    L = lambda t: {p: dict(v, group=g) for g in GROUP_LABEL for p, v in
+                   json.load(open(os.path.join(HERE, "data", f"mimic_measure{t}_{g}.json")))["probes"].items()}
+    A, B, C = L("_rw"), L("_stageb"), L("_stagebctl")
+    for t in ("_stageb", "_stagebctl"):   # both sets read the large_s42 networks, never stage A's trial_1333
+        assert all("large_s42" in r for r in json.load(open(os.path.join(HERE, "data", f"mimic_measure{t}_legs.json")))["reads"].values()), t
+    res = lambda v: ("P_true" in v and v["P_true_replicate"] == v["P_true"]
+                     and v["D_true_2nd"] - v["D_true_Ptrue"] > v["resolution"])
+    # the control's truth side is the grown read's on every ungrown probe (the same events and reads)
+    assert all(C[p]["P_true"] == B[p]["P_true"] and C[p]["v4_qn"] == B[p]["v4_qn"] for p in fac if fac[p] <= 1)
+    R = [p for p in fac if res(B[p])]
+    same = lambda D, p, arm: D[p][arm]["P_pred"] == D[p]["P_true"]
+    rows = [[p for p in R if B[p]["group"] == g] for g in GROUP_LABEL] + [R]
+    out = {"n_resolved": len(R), "probes": R, "arms": {}}
+    recs = []
+    for i, arm in enumerate(ARMS):
+        def chance(S):   # expected P_pred = P_true when each prediction is paired with its group's other truths
+            return sum(np.mean([B[q]["P_true"] == B[p][arm]["P_pred"] for q in S if q != p and B[q]["group"] == B[p]["group"]])
+                       for p in S if sum(B[q]["group"] == B[p]["group"] for q in S) > 1)
+        o = out["arms"][arm] = {}
+        for j, S in enumerate(rows):
+            gname = (list(GROUP_LABEL) + ["all"])[j]
+            ch = chance(S) if j < len(rows) - 1 else sum(chance(s) for s in rows[:-1])
+            o[gname] = {"n": len(S), "same_grown": sum(same(B, p, arm) for p in S),
+                        "same_stored": sum(same(C, p, arm) for p in S), "same_chance": float(ch),
+                        "Ppred_resolved_grown": sum(resolved(B[p], arm) for p in S),
+                        "Ppred_resolved_stored": sum(resolved(C[p], arm) for p in S),
+                        "outcome_grown": {k: sum(outcome(B[p], arm) == k for p in S) for k in ("truth", "undecided", "pretraining")},
+                        "outcome_stored": {k: sum(outcome(C[p], arm) == k for p in S) for k in ("truth", "undecided", "pretraining")},
+                        "trial1333_same_stored": sum(same(A, p, arm) for p in S)}
+            if not S:
+                continue
+            for k, y in enumerate((o[gname]["same_grown"], o[gname]["same_stored"], ch)):
+                recs += [{"arm": "same", "group": j, "y": y / len(S), "set": k, "panel": i},
+                         {"arm": "other", "group": j, "y": 1 - y / len(S), "set": k, "panel": i}]
+        o["mismatch_grown"] = {p: [B[p]["P_true"], B[p][arm]["P_pred"]] for p in R if not same(B, p, arm)}
+    sp = share_both_spec()
+    G = [f"{GROUP_LABEL[g]} ({len(s)})" for g, s in zip(GROUP_LABEL, rows)] + [f"all ({len(R)})"]
+    pdraw(dict(sp, records=recs, out=os.path.join(HERE, "figs", "mimic_stageb_copy"), groups=G,
+               xlabel=r"$N_{P_{\rm pred}=P_{\rm true}}/N_{\rm group}$",
+               arms={"same": {"label": r"$P_{\rm pred}=P_{\rm true}$", "color": "blue"},
+                     "other": {"label": r"$P_{\rm pred}\neq P_{\rm true}$", "color": "grey"}},
+               sets=[{"label": "up to 10x events"}, {"label": "stored events", "hatch": "///"},
+                     {"label": "other processes' truths", "hatch": "..."}]))
+    json.dump(out, open(os.path.join(HERE, "data", "mimic_stageb_copy.json"), "w"), indent=1)
+    print(json.dumps({arm: out["arms"][arm]["all"] for arm in ARMS}))
+
+
 def fetch(a):
     """the six groups' results from CC's $SCRATCH (a CPU job: call again once it has ended) -> data/mimic_measure_<G>.json"""
     from analysis.common.readers import site_python
@@ -1629,7 +1684,7 @@ def selftest():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=("compute", "fetch", "draw", "examples", "selftest", "scaling", "anatomy",
-                                         "scaling_read", "sets", "stageb", "stageb_recipe", "stageb_check", "stageb_contain", "stageb_factors", "stageb_read"))
+                                         "scaling_read", "sets", "stageb", "stageb_recipe", "stageb_check", "stageb_contain", "stageb_factors", "stageb_read", "stageb_copy"))
     ap.add_argument("--group", choices=list(GROUP_LABEL))
     ap.add_argument("--reads", action="append", default=[])
     ap.add_argument("--probes", nargs="*", default=None, help="only these probes of the group (a timing run)")
@@ -1648,4 +1703,4 @@ if __name__ == "__main__":
     ap.add_argument("--nbin", type=int, default=NBIN, help="equal-population bins per observable (step 7)")
     a = ap.parse_args()
     NBIN = a.nbin
-    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "sets": sets_read, "stageb": stageb, "stageb_recipe": stageb_recipe, "stageb_check": stageb_check, "stageb_contain": stageb_contain, "stageb_factors": stageb_factors, "stageb_read": stageb_read, "selftest": lambda a: selftest()}[a.mode](a)
+    {"compute": compute, "scaling": scaling, "fetch": fetch, "draw": draw, "examples": examples, "anatomy": anatomy, "scaling_read": scaling_read, "sets": sets_read, "stageb": stageb, "stageb_recipe": stageb_recipe, "stageb_check": stageb_check, "stageb_contain": stageb_contain, "stageb_factors": stageb_factors, "stageb_read": stageb_read, "stageb_copy": stageb_copy, "selftest": lambda a: selftest()}[a.mode](a)
