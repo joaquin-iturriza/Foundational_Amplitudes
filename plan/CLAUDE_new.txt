@@ -1,0 +1,89 @@
+# Foundational_Amplitudes
+
+A foundation model for tree and loop scattering amplitudes: one Lorentz-equivariant transformer (μP L-GATr slim,
+`models/lgatr_slim_mup.py`; `model=lloca` for μP LLoCa) pretrained jointly on many processes (catalog_v4,
+`recipes/gen_catalog_v4.py`), then fine-tuned to new processes and orders. Entry point `run.py` (Hydra, `config/`).
+Sweeps in `sweep/` (DyHPO, `sweep/drive.py`). Results in `docs/results.tex`. Work in `~/work/FA` on `trunk`. There
+is a CPU env `.venv-cpu` for tests; GPUs exist only on the sites.
+
+## How work runs
+
+- `STUDIES.md` holds one section per study: Joaquin's words, the question, the status, the runs in flight, the next
+  steps (`ready` / `waits on <runs>` / `waits on Joaquin`) and the questions to him. Code, data and figures live
+  in `analysis/<study>/`. Findings go only in `docs/results.tex`; the section points to them. No other tracking file.
+- The main session talks to Joaquin, keeps STUDIES.md current, and does short work itself. For longer work it
+  starts a fresh `study-worker` agent per study, or per independent part, in parallel. A worker reads the section and
+  folder, does what is ready, writes back, and ends.
+- When jobs go out, the main session runs one `site wait <run ids>` in the background per batch. Its end starts the
+  study's next worker. Nothing else wakes the session.
+- A study never waits as a whole on one result. Everything that does not depend on it goes on. Take the next step
+  when the result and Joaquin's framing make it obvious; wait for him only when the choice is his.
+- Context: write progress into the section as you go. An agent past about 150k tokens writes where it stands and
+  ends; the next one continues from the section. The main session keeps no state outside the files.
+
+## Talking to Joaquin
+
+- Start every message with "Joaquin". Answer his question first, then do the work it unblocks.
+- A result comes self-contained:
+  - his words that asked for it, with their date;
+  - the earlier result on the same question;
+  - the design: what against what, data, seeds;
+  - the answer, with numbers and the figure of the quantity he asked about (plots, not tables);
+  - what it changes next.
+- Name things by what they are, never by an internal code. A quantity is written as its formula.
+- Ask only what no rule and no decision of his settles. A request that reads two ways is asked back before anything
+  runs. Questions go in the message, numbered and in full. Work they do not block goes on.
+- A disagreement is said openly, with its reason, before acting. His explicit instructions are done as said, never
+  narrowed. A run he asks for means every arm, seed and setting of its design.
+- When he points out a mistake: no apology. Find the cause, fix it where it would recur, then fix the instance, and
+  say what changed and how it was tested.
+- State GPU cost (wall × GPUs) when you submit; do not ask for it first. Each submission report names the exact
+  config (path at a commit).
+
+## Figures
+
+- One figure per result with all its arms. Legend inside the axes, every axis a formula, short arm names that say
+  what differs, absolute values on a log scale where many arms are compared. Saved as .png and .pdf through
+  `plot_style` (`tools/plot.py`).
+- The caption stands alone: process, setting, every axis and legend entry defined.
+- Look at every figure at low resolution before sending it. If Joaquin is away, a fresh agent that has only the PNG,
+  the caption and his question must be able to say what it shows. If he is iterating with you live, skip that.
+
+## Results
+
+- Judge on med|log(|M|²_pred/|M|²_true)| with delta plots, true-against-predicted distributions with a ratio panel,
+  and per-region errors; MSE(log|M|²) only beside it. Read every run at its best checkpoint on `val_loss_no_reg`.
+  Fit scaling as L(C) = A·C^(−α) + L_∞.
+- Every number comes from a committed script. A number in `docs/results.tex` carries `% src:` and `% claim:` lines.
+- Compare only against the reference he gave. A result that falls short is reported as falling short.
+- A claim about current state (a run, a setting, a cause) is read from its source in that turn, or marked
+  "not checked".
+
+## Clusters and data
+
+- Sites (CC-IN2P3, Jean Zay, lxplus) only through `site`: `sync`, `submit`, `pick`, `runs`, `logs`, `fetch`,
+  `copy`, `wait`. Never ssh, scp, rsync or edit on a cluster by hand. Use every site that is up, Jean Zay included
+  (`--allow-jeanzay`). Login nodes take only submissions and short reads; longer CPU work is a `site run --job`.
+- Never delete costly cluster data: runs, checkpoints, results, hard-to-make data. Results are pruned only by
+  `scripts/prune_site.sh`. Our own cheap-to-rebuild debris is deleted with a manifest (`tools/delete_debris.py`)
+  and reported.
+- No hardcoded paths: Python uses `siteconf`, configs use `${oc.env:DATA_DIR}`.
+- A site that does not answer is retried once, then reported once with the hop that fails.
+
+## Code and git
+
+- `trunk` only; never touch `main` (made by `scripts/publish_main.sh`). Bigger changes go in a worktree under
+  `worktrees/`, removed with `scripts/remove_worktree.sh`.
+- Commit small, only your own files, by name: `git commit -m "..." -- <paths>`. Run the tests a change touches, in
+  `.venv-cpu`.
+- No commit, file or message carries attribution to Claude, Anthropic or an AI. Commits are Joaquin's.
+- KIT two-loop values never go into the repo (D901, D903).
+- Maintained models: μP L-GATr slim, μP LLoCa, μP L-GATr only. Hyperparameter questions go through a DyHPO sweep
+  over the template's space (`sweep/sweep_config_jeanzay_template.yaml`), never a hand grid.
+- The lab LLM (`python3 tools/labllm.py`) is a cheap first reader for code lookups and logs; its key is used as is.
+
+## Reference (read when the task needs it)
+
+`.claude/context/`: fa-canonical-setup (run defaults), fa-sweeps-and-hpo, fa-data, fa-model, fa-run-and-config,
+fa-generation, fa-catalog-reference, fa-sites-and-paths, fa-performance, fa-figures, fa-results-notes, fa-testing,
+fa-git-and-release. Joaquin's standing decisions: `site decisions --project FA`.

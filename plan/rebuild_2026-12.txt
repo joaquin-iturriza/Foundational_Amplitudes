@@ -88,3 +88,4 @@ Build steps: (1) STUDIES.md from plan show of every open entry + held items; (2)
 (1) done: STUDIES.md 38 sections @352194766; KIT detail in backups/studies_kit.txt
 (2) done: site wait RUN... [--every 600] in ~/.local/bin/site (backup site.bak_20261217): exit 0 all COMPLETED, 1 at first bad end
 (5) submit_guard cut to fact checks @5931bd0f6; supervisor left as collector (its events become a log nobody waits on)
+(3) study-worker + design-reviewer @2f31c98a4
