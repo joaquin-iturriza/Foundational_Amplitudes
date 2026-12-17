@@ -101907,6 +101907,8 @@ entries:
       714 s4bft best trials'' preds_test.npz are on Jean Zay; CC''s 55 read by FA-ccin2p3-4acc8247'
     '8': FA-ccin2p3-5010452f FA-ccin2p3-dde46bfe FA-ccin2p3-4de31ab9 FA-ccin2p3-17ef4e9b FA-ccin2p3-ac5818f4 FA-ccin2p3-e53b48b5
     '11': FA-ccin2p3-db570f9c
+    '2': 2026-12-18 the main session's cold read and send of the 58 storyline-4b figures (captions analysis/extrap_explain/captions/caps.json,
+      check_caption OK 58/58 on 2026-12-17); the write-up's fine-tuned half waits on step 10
   targets:
   - batch: smoke
     wall_h: 1.0
@@ -103317,6 +103319,7 @@ entries:
     '10': '2026-12-17T17:55:35+00:00'
     '8': '2026-12-17T17:55:23+00:00'
     '11': '2026-12-17T17:55:29+00:00'
+    '2': '2026-12-17T17:55:42+00:00'
   links:
   - decision: D716
     clause: 'extrap_explain: the 3 W-plus-b probes wait for the relabel'
