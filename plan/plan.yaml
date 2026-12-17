@@ -103325,6 +103325,13 @@ entries:
       Restore job FA-ccin2p3-db570f9c (scripts/job_restore_dc_train.sh @928f91797): B1 blocks moved aside to SCRATCH/zz_b1_overwritten
       (kept), 100000-row train_lhe rebuilt from recipes/catalog_daniel_all.yaml, compared with the catalog pool''s .identity.json
       sha256, audited.'
+  - at: '2026-12-17T18:33:48+00:00'
+    text: '2026-12-17: step 11 done. Restore FA-ccin2p3-db570f9c (scripts/job_restore_dc_train.sh @928f91797): the 5 dc_ train_lhe
+      pools (dc_csx_htapvt, dc_cux_cuxz, dc_gg_ttxa, dc_ssx_ddx, dc_ssx_udxwm) rebuilt at 100000 rows from recipes/catalog_daniel_all.yaml
+      (MadEvent 5 ok, 6.0 min); audit 5/5 pass (0 nonfinite/zero/negative, relabel_max 0.0); byte counts equal the catalog
+      pools'' (.identity.json) but sha256 differs on all 5: MadEvent with the same iseed did not reproduce the original run
+      byte for byte, so the restored pools are new events of the same recipe, not the original bytes. B1''s n_train-row blocks
+      kept in CC SCRATCH/zz_b1_overwritten. Overwrite path closed at 8227e81a5.'
   step_waits_at:
     '4': '2026-12-07T19:34:40+00:00'
     '5': '2026-12-07T20:42:07+00:00'
