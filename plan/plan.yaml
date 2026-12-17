@@ -98821,9 +98821,9 @@ entries:
       - 'a 100000-row block was overwritten: regenerate it from its recipe on CC and report'
   owner:
     agent: aaf98ff5b8901610a
-    state: working
+    state: stopped
     since: '2026-12-17T17:28:00.271000+00:00'
-    state_at: '2026-12-17T17:28:00.271000+00:00'
+    state_at: '2026-12-17T17:57:05.851000+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
@@ -104885,9 +104885,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: ae23a38b642034cb9
-    state: working
+    state: stopped
     since: '2026-12-15T00:43:19+00:00'
-    state_at: '2026-12-17T17:21:34.652000+00:00'
+    state_at: '2026-12-17T17:49:46.278000+00:00'
     context: 240922
     context_at: '2026-12-17T17:27:53+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
