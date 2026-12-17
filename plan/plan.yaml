@@ -109752,6 +109752,13 @@ entries:
       the parity renames shared catalogue train pools while it runs), rev 3 PASS (reviewer a2c70d1c9374328c7): the pair (two
       trial_1333 reruns, V/B and V/B - U, on-R list = 16 loop-induced + 13 const_vb from cat_read.groups on CC''s cat_loop_ready_cc.json)
       goes after 9d94cd0a ends, on CC, wall target 6 h x 2 recorded (m10_pair).'
+  - at: '2026-12-17T17:30:36+00:00'
+    text: '2026-12-17 (owner ae626a675806563fe). Parity FA-ccin2p3-9d94cd0a @2cf7b8213: vb, vbsu, vbk pass every memmap-vs-memory
+      section incl. stubbed pools; fail only at the fine-tune section''s setup (data-only parent has no checkpoint, experiment.py:465);
+      test fix 381de48c6; rerun after the pair ends (the stub section renames shared train pools). Design rev 3 re-recorded
+      (24 h window) and passed again. Step 10 pair submitted on CC @582d5558bc: V/B FA-ccin2p3-db8db028 (trial_1333_rerun_m10vb),
+      V/B - U FA-ccin2p3-7abf3178 (trial_1333_rerun_m10vbsu), --time 10:00:00, 12 GPU-h declared; site pick: first start ~44.6
+      h. E35425, E35493, E35631 acked.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
