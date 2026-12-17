@@ -21,7 +21,7 @@ ft_harm's first-round small-D models were deleted (D149) and cannot be re-read.
 
     python3 analysis/ft_edge/cells.py   -> data/cells.json
 """
-import json, os, sys
+import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 A = os.path.dirname(HERE)
@@ -173,10 +173,13 @@ def s2srch():
                            recorded={"val_mse_std": v["val_loss"]})
 
 
-def search_trials(set_name, target, names):
-    """every observed trial of the named searches (a <name>_002 continuation included), arm '<ft|scr>_t<idx>'"""
+def search_trials(set_name, target, names, own_site=False):
+    """every observed trial of the named searches (a <name>_002 continuation included), arm '<ft|scr>_t<idx>' (a
+    step-14 width search: '<w>_t<idx>', w its sweep's width token, e.g. sd0p3611); own_site: the site the trial ran on
+    (its driver_state), else CC, where earlier steps copied every trial dir"""
     for name in names:
-        init = "ft" if "_ft_" in name else "sp" if "_spsrch_" in name else "scr"
+        w = re.search(r"_s14_(w\w+?)_", name)
+        init = w.group(1)[1:] if w else "ft" if "_ft_" in name else "sp" if "_spsrch_" in name else "scr"
         for nm in (name, name + "_002"):
             f = os.path.join(A, "..", "sweeps_local", nm, "driver_state.json")
             if not os.path.exists(f):
@@ -185,7 +188,8 @@ def search_trials(set_name, target, names):
             for v in (tr.values() if isinstance(tr, dict) else tr):
                 if v.get("status") == "observed" and v.get("val_loss") is not None:
                     yield dict(set=set_name, target=target, D=3162.0, arm=f"{init}_t{v['hp_idx']}", seed=42,
-                               run_dir=f"runs/{nm}/trial_{v['hp_idx']:04d}", site="ccin2p3",
+                               run_dir=f"runs/{nm}/trial_{v['hp_idx']:04d}",
+                               site=v.get("site", "ccin2p3") if own_site else "ccin2p3",
                                recorded={"val_mse_std": v["val_loss"]})
 
 
@@ -215,8 +219,18 @@ def s13():
     yield from search_trials("s13", "ee_ttbar_nlo", ["ftedge_s7_scr_ee_ttbar_nlo", "ftedge_s13_spsrch_ee_ttbar_nlo"])
 
 
+S14_WIDTHS = ("sd0p3611", "sd0p8938", "sd2p212", "sd5p474")   # sweep/sweep_config_ftedge_s14_w<w>_ee_ttbar_nlo.yaml
+
+
+def s14():
+    """step 14: the target-width dose at the target's own mean, one search per width (arm '<w>'), against the step-7
+    scratch search (own standardization); the width trials are read on the site they ran on (Jean Zay)"""
+    yield from search_trials("s14", "ee_ttbar_nlo", ["ftedge_s7_scr_ee_ttbar_nlo"])
+    yield from search_trials("s14", "ee_ttbar_nlo", [f"ftedge_s14_w{w}_ee_ttbar_nlo" for w in S14_WIDTHS], own_site=True)
+
+
 if __name__ == "__main__":
-    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11()) + list(s13()) + list(s13r())
+    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11()) + list(s13()) + list(s13r()) + list(s14())
     json.dump(rows, open(os.path.join(HERE, "data", "cells.json"), "w"), indent=0)
     from collections import Counter
     print(len(rows), Counter((r["set"], r["site"]) for r in rows))

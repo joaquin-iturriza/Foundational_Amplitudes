@@ -27,7 +27,7 @@ DATA = os.path.join(HERE, "data")
 def collect(s, site="ccin2p3", text=None):
     """`text`: the output of an earlier call (a file), else the site is asked (CC: the CPU job's output)."""
     cmd = ["python", "analysis/ft_edge/reread.py", s] + (["--site", site] if site != "ccin2p3" else [])
-    job = ["--job"] if site == "ccin2p3" else []
+    job = [] if site == "lxplus" else ["--job"]   # a Slurm site reads as a CPU job (D544: step 14's 33 Jean Zay trials, minutes)
     r = subprocess.run(["site", "--timeout", "3600", "run", *job, "--item", "ft_edge", "--allow-stale", site, "FA",
                         "--", *cmd], capture_output=True, text=True) if text is None else None
     stdout = open(text).read() if text else r.stdout

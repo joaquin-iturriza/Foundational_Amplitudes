@@ -28,7 +28,21 @@ if STEP == "7":
 INITS = ("ft", "scr")   # (denominator, numerator) of G
 if STEP == "13":
     PAIRS, INITS = (("s13", "ee_ttbar_nlo", "parent's standardization"),), ("scr", "sp")
+# FTEDGE_STEP=14: the width dose at the target's own mean, one pair per width w (cells.S14_WIDTHS): the step-7 scratch
+# search against the search at standardized width w; G = w / scratch, one panel per width
+WIDTHS14 = ("sd0p3611", "sd0p8938", "sd2p212", "sd5p474")
+if STEP == "14":
+    PAIRS = tuple(("s14", "ee_ttbar_nlo", w) for w in WIDTHS14)
 SUF = "" if STEP == "3" else f"_s{STEP}"
+
+
+def inits(proto):
+    """(denominator, numerator) of G for one pair: step 14's width w against scratch, else INITS"""
+    return ("scr", proto) if STEP == "14" else INITS
+
+
+def key(s, tg, proto):
+    return f"{s}|{tg}|{proto}" if STEP == "14" else f"{s}|{tg}"
 
 
 def trials(s, target):
@@ -49,30 +63,38 @@ def trials(s, target):
 
 
 def read():
-    res = {}
+    res, cache = {}, {}
     for s, tg, proto in PAIRS:
-        tr, miss = trials(s, tg)
+        I = inits(proto)
+        if (s, tg) not in cache:
+            cache[s, tg] = trials(s, tg)
+        tr, miss = ({t: v for t, v in x.items() if t.split("|")[3].split("_t")[0] in I} for x in cache[s, tg])
         D = next(c["D"] for c in json.load(open(os.path.join(HERE, "data", "cells.json"))) if c["set"] == s and c["target"] == tg)
-        row = {"n": {i: sum(v["init"] == i for v in tr.values()) for i in INITS}, "pick": {}, "trials": tr,
+        row = {"n": {i: sum(v["init"] == i for v in tr.values()) for i in I}, "pick": {}, "trials": tr,
                "missing": miss, "band": R.band(D)}
         for by in ("val_mse", "val_med"):
-            p = {i: min((t for t, v in tr.items() if v["init"] == i), key=lambda t: tr[t][by]) for i in INITS}
-            d, n = INITS
+            p = {i: min((t for t, v in tr.items() if v["init"] == i), key=lambda t: tr[t][by]) for i in I}
+            d, n = I
             G = {reg: tr[p[n]]["test"][reg] / tr[p[d]]["test"][reg] for reg in tr[p[d]]["test"]}
             row["pick"][by] = {"trial": p, "test_all": {i: tr[p[i]]["test"]["all"] for i in p}, "G": G,
                                # G = numerator / denominator of INITS: above the band the numerator is worse
-                               "class": R.cls(G["all"], row["band"]) if INITS == ("ft", "scr") else
-                               {"gain": f"{INITS[1]} worse", "loss": f"{INITS[1]} better", "within": "within"}[R.cls(G["all"], row["band"])],
+                               "class": R.cls(G["all"], row["band"]) if I == ("ft", "scr") else
+                               {"gain": f"{n} worse", "loss": f"{n} better", "within": "within"}[R.cls(G["all"], row["band"])],
                                # a trial without predictions could be the median's pick: provisional until re-read
                                "provisional": bool(miss) and by == "val_med"}
-        row["same_pick"] = {i: row["pick"]["val_mse"]["trial"][i] == row["pick"]["val_med"]["trial"][i] for i in INITS}
-        res[f"{s}|{tg}"] = row
+        row["same_pick"] = {i: row["pick"]["val_mse"]["trial"][i] == row["pick"]["val_med"]["trial"][i] for i in I}
+        res[key(s, tg, proto)] = row
     return res
 
 
 ARMS = {"ft": ("fine-tuned", "vermillion", "o"), "scr": ("from scratch", "blue", "s")}
 if STEP == "13":   # step2_read's styles for the same arms (one style per arm across the set, cold read 2026-12-15)
     ARMS = {"scr": ("from scratch", "blue", "s"), "sp": ("from scratch,\nparent's standardization", "orange", "P")}   # the set's name on two lines: one plot box
+
+
+if STEP == "14":   # the width arms: sigma of the standardized target at its own mean (tstats/<w>/data_stats.json)
+    ARMS = {"scr": ("from scratch", "blue", "s"), **{w: (r"$\sigma_y=%s$" % w[2:].replace("p", "."), c, m) for w, c, m in
+            zip(WIDTHS14, ("orange", "green", "purple", "red"), ("P", "D", "v", "^"))}}
 
 
 XK = "val_mse" if STEP == "3" else "val_med"
@@ -96,10 +118,10 @@ def spec(res):
     arms["pick"] = {"label": r"its lowest $\mathrm{MSE}_{\rm val}$", "color": "black", "marker": "o", "line": "",
                     "open": True, "ms": 15}
     for j, (s, tg, proto) in enumerate(PAIRS):
-        row = res[f"{s}|{tg}"]
+        row = res[key(s, tg, proto)]
         for t, v in row["trials"].items():
             recs.append({"panel": j, "arm": v["init"], "x": v[XK], "y": v["test"]["all"]})
-        for i in INITS:
+        for i in inits(proto):
             t = row["pick"]["val_mse"]["trial"][i]
             recs.append({"panel": j, "arm": "pick", "x": row["trials"][t][XK], "y": row["trials"][t]["test"]["all"]})
     return {"kind": "panels", "out": os.path.join(HERE, "figs", f"ft_edge{SUF}_search_picks"), "records": recs, "arms": arms,
@@ -115,7 +137,7 @@ if __name__ == "__main__":
     for k, row in res.items():
         print(k, row["n"], "same pick:", row["same_pick"], "without predictions:", row["missing"])
         for by, p in row["pick"].items():
-            d, n = INITS
+            d, n = p["trial"]
             print(f"  by {by}: {d} {p['trial'][d]} {p['test_all'][d]:.3g}  {n} {p['trial'][n]} {p['test_all'][n]:.3g}"
                   f"  G={n}/{d} {p['G']['all']:.3f} {p['class']}{' (provisional)' if p['provisional'] else ''}  regions " + " ".join(f"{r}:{g:.2f}" for r, g in p["G"].items()))
     if "--figs" in sys.argv:
