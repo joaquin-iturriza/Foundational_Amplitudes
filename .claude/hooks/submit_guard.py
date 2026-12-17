@@ -1320,11 +1320,12 @@ def problems(inp):
             subs = []                               # not readable as a submission: never refused for its design
         return design(cmd, inp, subs)
 
-    checks = (("placement", lambda: placement(cmd, scan)), ("hpo", lambda: hpo(cmd)), ("plot", lambda: plot(cmd, segs)),
-              ("design", design_check), ("budget", lambda: budget(cmd, segs)), ("data", lambda: data(segs)), ("rundir", lambda: rundir(segs)),
-              ("expect", lambda: expect(segs)), ("epoch", lambda: epoch(segs)), ("wall", lambda: wall(segs)), ("cache", lambda: cache_delete(segs)),
-              ("datadelete", lambda: data_delete(segs)), ("decided", lambda: decided_check(cmd, segs)),
-              ("interactive", lambda: interactive_check(cmd, segs)), ("backtick", lambda: backtick_check(cmd)))
+    # rebuild 2026-12-17 (Joaquin, answer 5): only fact checks stay; the plan-based gates (placement units,
+    # design pass, decided, expect) and the content judgments (hpo, plot) are off
+    checks = (("budget", lambda: budget(cmd, segs)), ("data", lambda: data(segs)), ("rundir", lambda: rundir(segs)),
+              ("epoch", lambda: epoch(segs)), ("wall", lambda: wall(segs)), ("cache", lambda: cache_delete(segs)),
+              ("datadelete", lambda: data_delete(segs)), ("interactive", lambda: interactive_check(cmd, segs)),
+              ("backtick", lambda: backtick_check(cmd)))
     out = []
     for name, f in checks:
         if only and name not in only:
