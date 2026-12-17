@@ -109767,7 +109767,12 @@ entries:
   - D919
   - D944
   - D947
-  next: null
+  next:
+    2: 'Finish the 4 Daniel-pool searches: all 14 failed fgft_full_danqn_dc_* trials ran on lxplus with Daniel''s parent runs/catcase_dan_qn_large_s42/sigma_stage
+      (copied CC->lxplus 2026-12-15 by mechanical-worker a48342030d05b418a, sigma_stage only); read their logs (E34131 FA-lxplus-3f0240e5,
+      E34386, E34388, E34409; lxplus unreachable at handoff), fix (likely the incomplete parent copy), rerun with sweep/drive.py
+      --retry-failed ''fgft_full_danqn_dc'' (same 4 configs, --sites ccin2p3 lxplus); then rerun the 4 picks at seeds 42-44
+      (analysis/fg_preproc/ft_rerun.py), read them (ft_read.py fetch, collect, analyse) and hand back fgft_catalogue_daniel_pools_m'
   done_when: null
   notes_ref: null
   match: FA-*-fgpre*
@@ -111598,6 +111603,12 @@ entries:
       its shown rounding. Redrawn: pair_fgpre_v4_m (loop-induced point m_R 4.19 -> 0.351, m_g 12.06 -> 6.357), pair_fgpre_v4_ratio_dg
       (held-out loop-induced 0.459 -> 1.258), fails_offset, fails_shape, fails_offset_pairs and fails_content (13 TeV ZH points);
       fails_parts and fails_spread unchanged (send_check --changes).'
+  step_why:
+    2:
+      feeds: whether the switch to our catalogue is supported after fine-tuning on Daniel's own 13 TeV pools (comparison ii)
+      if:
+      - 'danqn trials pass: reruns and read'
+      - 'the parent copy is the cause: recopy the whole run dir and retry'
 - id: students_talk
   title: 15-minute scaling-laws talk for students from other fields
   question: Can students and PhD students from other fields of physics follow, in 15 minutes, what a neural network is, why
