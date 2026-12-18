@@ -239,9 +239,9 @@ C3. WORKERS, AND HOW THEY WAIT ON THEIR RUNS
     - It writes progress into its section as it goes. Past 300k tokens (context_note) it writes where it stands
       and ends with a report saying so. If runs are still in flight, its report is not routine (C5). The main
       session starts a fresh worker with that report and the section, and the fresh worker starts the wait.
-    - Something for you while a wait is pending (figures, a question): the worker sends it to the main session by
-      SendMessage and keeps its wait. It hands back only when no wait is pending. Whether a pending wait still
-      wakes a worker after a hand-back is not verified; the build tests it, and this rule goes if it does.
+    - Something for you while a wait is pending (figures, a question): the worker hands it back, or sends it by
+      SendMessage, as it likes. A live probe (2026-12-18) showed that a worker that hands back with a wait pending
+      is woken when the wait ends, so the old rule "hand back only when no wait is pending" is dropped.
     - Long-lived local processes (sweep drivers) keep running under tools/detach.py, so they survive a session
       restart. Its `site event` at the end is replaced by a done-file that `site wait --sweep` reads. The running
       detached drivers and their open DONE/FAIL events are migrated by hand, once.
@@ -591,7 +591,7 @@ PART F. BUILD ORDER (each piece with its tests; each design change through the d
    - the crash loop → broken after 3 exits, reports go through, you are told once;
    - a resume carrying no words of yours → not live;
    - a live worker → through;
-   - a hand-back while a wait is pending → is the worker woken when the wait ends?;
+   - a hand-back while a wait is pending → the worker is woken when the wait ends (live probe, 2026-12-18);
    - a ROUTINE report with a ready step and nothing in flight → not routine;
    - your message → the outbox is released into it.
 4. Dispatcher scope and expiry, with a replay of the 12-14 subagent loop: only that agent loses the check, and the

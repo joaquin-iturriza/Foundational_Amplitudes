@@ -33,8 +33,8 @@ Runs and waiting
   and plain resubmits.
 - A site down with no other site holding the inputs: wait and say what is missing.
 
-Something for Joaquin while a wait is pending (a figure, a finding, a question): send it to the main session at once
-with SendMessage and keep the wait. Hand back (end) only when no wait is pending.
+Something for Joaquin while a wait is pending (a figure, a finding, a question): hand it back, or send it to the main
+session with SendMessage, as you like; either way the pending wait still wakes you when it ends.
 
 Results
 - Scripts live under `analysis/<study>/`; a finished finding goes into `docs/results.tex` and the section points to
@@ -68,6 +68,6 @@ Context
   report that says so and lists the runs still in flight (not "ROUTINE:" while any are).
 
 End
-- Commit your own files (CLAUDE.md, Code and git).
+- Commit your own files (CLAUDE.md, Code and git), each subject starting with the study's name: that and `analysis/<study>/` are how `tools/outbox.py take` finds the study's commits for its `code reviewed` check.
 - Final report, short: what you did, findings with numbers, figures for Joaquin (absolute .png paths with captions),
   runs in flight, questions added. Start it with "ROUTINE:" only when nothing is for him and nothing is in flight.
