@@ -31,16 +31,17 @@ NAMES = {"qn_zs": "zero shot", "qn_d100": "fine-tuned, D = 100", "qn_d1000": "fi
          "no_BL_spin_d10": "without B, L, spin", "pid_d10": "PDG id, token", "scr_qn_d10": "from scratch, quantum numbers",
          "scr_pid_d10": "from scratch, PDG id"}
 SETS = {"qn": (["qn_zs", "qn_d100", "qn_d1000"],
-               'Arms (legend): "zero shot" (grey, dashed), the pretraining with all quantum numbers (charge, spin, colour, baryon '
-               'number B, lepton number L, ...) read on this process unseen; "fine-tuned, D = 100" (blue) and "fine-tuned, D = 1000" '
-               "(pink), that pretraining fine-tuned with 100 and 1000 events. "),
+               'Arms (legend, all blue, the pretraining with all quantum numbers: charge, spin, colour, baryon number B, lepton '
+               'number L, ...): "zero shot" (dotted), read on this process unseen; "fine-tuned, D = 100" (dashed) and "fine-tuned, '
+               'D = 1000" (solid), fine-tuned with 100 and 1000 events. '),
         "d10": (["qn_d10", "no_BL_spin_d10", "pid_d10"],
                 'Arms (legend; the heading\'s "D = 10": each fine-tuned with 10 events): "all quantum numbers" (charge, spin, colour, '
                 'B, L, ...; blue), "without B, L, spin" (green) and "PDG id, token" (the PDG id as a learned token; orange, dashed), three '
-                "of the six pretrainings. "),
+                "of the six pretrainings (the other three, without B, L; PDG id, linear; PDG id + mass, linear, are not drawn). "
+                "With one run per arm, arms within the seed factor 1.44 of each other are not ranked. "),
         "scr": (["qn_d10", "scr_qn_d10", "scr_pid_d10"],
                 'Arms (legend; the heading\'s "D = 10": each trained with 10 events): "fine-tuned, all quantum numbers" (blue); '
-                '"from scratch, quantum numbers" (grey, dashed) on the quantum-number inputs and "from scratch, PDG id" (grey, '
+                '"from scratch, quantum numbers" (grey, dashed) on the quantum-number inputs and "from scratch, PDG id" (vermillion, '
                 "dotted) on the PDG-id token inputs. ")}
 LIN = "an asinh axis centred on 1 (linear near 1, logarithmic beyond), its range set by this figure's own bins"
 LOG = ("a log axis set by this figure's own bins: a side whose ratios pass a factor 3.2 from 1 ends at its extreme ratio when a "
@@ -57,6 +58,9 @@ def thirds_txt(r, arms, tag):
     return "; ".join(out)
 
 
+TH = ("lowest", "middle", "highest")
+
+
 def split_txt(n):
     return f"the {n} bins with true events taken in x order as {n // 3}, {2 * n // 3 - n // 3} and {n - 2 * n // 3}"
 
@@ -66,8 +70,9 @@ def calls_txt(r, Ds):
     if not c:
         return " No third of the all-quantum-number zero shot is off by more than a factor 2."
     return (" Thirds where the all-quantum-number zero shot is off by more than a factor 2, and whether the fine-tune recovers "
-            "them (its 68% interval inside 1/1.44 to 1.44, the seed factor 1.44) at D = " + " / ".join(Ds) + ": "
-            + "; ".join(f"third {k[-1]} (zero shot {v['zero_shot']:.3g}): " + " / ".join(v[D] for D in Ds) for k, v in c.items()) + ".")
+            "them (its 68% interval inside 1/1.44 to 1.44; 1.44 is the factor by which one fine-tune's error differs between "
+            "two seeds) at D = " + " / ".join(Ds) + ": "
+            + "; ".join(f"{TH[int(k[-1])]} third (zero shot {v['zero_shot']:.3g}): " + " / ".join(v[D] for D in Ds) for k, v in c.items()) + ".")
 
 
 caps = {}
@@ -88,12 +93,13 @@ for key, r in res.items():
             f"{PROC[p]} (the legend's heading)" + (f" {where}" if where else "") + ", held out of the pretraining. " + SETUP
             + f"Upper panel: N_ev against {X[xk]}, the number of events per bin: for the truth (\"truth\", black) the unweighted "
             "MadEvent events, so the histogram is dsigma up to a constant; for each arm the sum over the same events of "
-            f"|M|^2_pred/|M|^2_true, its predicted dsigma; {r['n_bins']} bins, the zero-shot figures' bins. Lower panel: "
+            f"|M|^2_pred/|M|^2_true, its predicted dsigma; {r['n_bins']} bins, the zero-shot figures' bins"
+            + (", log-spaced on a log x axis" if x in S.LOGX else ", equal width from the smallest to the largest true value") + ". Lower panel: "
             f"N_pred/N_true against the same x, each arm's prediction over the truth in the same bin, on {rax}. "
-            + f"Events: {ev}.{win} " + ad
+            + f"Events: {ev}, generated apart from every training event.{win} " + ad
             + f"Read, the median of the per-bin N_pred/N_true in the lowest / middle / highest third ({split_txt(r['n_bins'])}), "
-            "with a 68% interval from resampling each bin's events (fine-tunes only), and the ratio of totals (the prediction "
-            "is not normalised to the truth): " + thirds_txt(r, drawn, tag) + "." + (calls_txt(r, ("100", "1000")) if tag == "qn" else ""))
+            "(of two bins, their mean), with a 68% interval from resampling each bin's events (the trained arms; widened to "
+            "hold the median), and the ratio of totals (the prediction is not normalised to the truth): " + thirds_txt(r, drawn, tag) + "." + (calls_txt(r, ("100", "1000")) if tag == "qn" else ""))
 ARMN = {"qn": "all quantum numbers (charge, spin, colour, baryon number B, lepton number L, ...)",
         "no_BL_spin": "without B, L, spin (all quantum numbers but B, L and spin)", "pid": "PDG id, token (the PDG id as a learned token)"}
 for x in ("shat", "pt_h"):
@@ -108,11 +114,12 @@ for x in ("shat", "pt_h"):
             "g g -> t tbar H against d dbar -> t tbar H, the same final state from a gluon pair and from a quark pair, both held "
             "out of the pretraining, read zero shot and fine-tuned with D = 1000 of their own events. " + SETUP
             + f"Upper panel: (1/N_true^tot) dN_ev/dln x against {X[x]}: the events per bin over the process's total number of "
-            "true events and over the bin's width in ln x, a shape density, so the two processes' shapes compare although they "
-            f"are binned differently (g g -> t tbar H in {nbin['v4_gg_httx']} bins, d dbar -> t tbar H in {nbin['v4_ddx_httx']}, "
-            "log-spaced on a log x axis); \"truth, gg\" and \"truth, d dbar\" (black) the unweighted MadEvent events, each arm "
+            "true events and over the bin's width in ln x, so the two truths' shapes compare although each process is binned on "
+            f"its own range (g g -> t tbar H in {nbin['v4_gg_httx']} bins, d dbar -> t tbar H in {nbin['v4_ddx_httx']}, "
+            "log-spaced on a log x axis); each prediction is divided by the same true total, so it keeps its rate offset; \"truth, gg\" and \"truth, d dbar\" (black) the unweighted MadEvent events, each arm "
             "the sum over the same events of |M|^2_pred/|M|^2_true, divided the same way. The process is told by line width "
-            "(thick g g, thin d dbar), the state by colour: zero shot grey dashed, fine-tuned with D = 1000 pink. Lower panel: "
+            "(thick g g, thin d dbar), the state by line style: zero shot dotted, fine-tuned with D = 1000 solid, both in the "
+            "pretraining's colour. Lower panel: "
             f"N_pred/N_true per bin, on {rax}. Events: 2000 MadEvent unweighted events of each process in 13 TeV p p "
             f"collisions. The pretraining (one per figure): {ARMN[a]}. Read, the median of the per-bin N_pred/N_true in the "
             "lowest / middle / highest third of the bins with true events: " + rd + ".")

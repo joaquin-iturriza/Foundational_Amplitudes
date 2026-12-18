@@ -98,9 +98,16 @@ def thirds(d, rng):
     ci = None
     if "pred_w2" in d:
         se = np.sqrt(np.maximum(np.asarray(d["pred_w2"], float)[ok] / t - q ** 2, 0) / t)
-        Q = rng.normal(q, se, (NRES, n))
-        ci = [[float(v) for v in np.percentile(np.median(Q[:, s], axis=1), [16, 84])] for s in sl]
-    return {"median": [float(np.median(q[s])) for s in sl], "ci68": ci, "total": float(p.sum() / t.sum())}
+        # log-normal (a ratio stays positive: the normal gave negative draws where se > r, cold read 2026-12-18)
+        Q = q * np.exp(rng.normal(0, se / np.maximum(q, 1e-300), (NRES, n)))
+        med = [float(np.median(q[s])) for s in sl]
+        # widened to hold the drawn median: a resampled median can sit to one side of it where a third's bins are
+        # few and far apart (cold read: 0.844 against [0.845, 0.865]); wider only makes 'recovered' stricter
+        ci = [[min(float(lo), m), max(float(hi), m)] for (lo, hi), m in
+              zip((np.percentile(np.median(Q[:, s], axis=1), [16, 84]) for s in sl), med)]
+    else:
+        med = [float(np.median(q[s])) for s in sl]
+    return {"median": med, "ci68": ci, "total": float(p.sum() / t.sum())}
 
 
 def analyse(tab, rng=None):
@@ -131,19 +138,20 @@ def draw(tab):
     from tools.plot import draw as pdraw
     figs = os.path.join(HERE, "figs")
     st6 = {a: dict(A.ARMS[a]) for a in S.ARMS6}
-    seq = {"zs": {"label": "zero shot", "color": "grey", "line": "--"},
-           "d10": {"label": "fine-tuned, $D=10$", "color": "sky"}, "d100": {"label": "fine-tuned, $D=100$", "color": "blue"},
-           "d1000": {"label": "fine-tuned, $D=1000$", "color": "purple"}}   # not black: the truth is black
+    # the state by line style, the pretraining by its colour in every figure (cold read 2026-12-18: blue meant D = 100
+    # here and all quantum numbers at D = 10)
+    seq = {"zs": {"label": "zero shot", "line": ":"}, "d100": {"label": "fine-tuned, $D=100$", "line": "--"},
+           "d1000": {"label": "fine-tuned, $D=1000$", "line": "-"}}
     # at most three arms per figure (Joaquin 2026-12-14: "the plots are unreadable"; storyline4b.ARM_SPLIT's rule):
     # the zero shot against D = 100, 1000 of all quantum numbers; at D = 10 the three key fine-tunes; at D = 10 the
     # all-quantum-number fine-tune against both from-scratch arms
-    sets = {"qn": {"qn_zs": seq["zs"], "qn_d100": seq["d100"], "qn_d1000": seq["d1000"]},
+    sets = {"qn": {f"qn_{k}": {**v, "color": st6["qn"]["color"]} for k, v in seq.items()},
             "d10": {"qn_d10": {**st6["qn"], "label": "all quantum numbers"},   # fine-tuned; the legend title gives D = 10
                     "no_BL_spin_d10": {**st6["no_BL_spin"], "label": "without $B$, $L$, spin"},
                     "pid_d10": {**st6["pid"], "label": "PDG id, token"}},
             "scr": {"qn_d10": {**st6["qn"], "label": "fine-tuned, all quantum numbers"},
                     "scr_qn_d10": {"label": "from scratch, quantum numbers", "color": "grey", "line": "--"},
-                    "scr_pid_d10": {"label": "from scratch, PDG id", "color": "grey", "line": ":"}}}
+                    "scr_pid_d10": {"label": "from scratch, PDG id", "color": "vermillion", "line": ":"}}}   # not two greys (cold read)
     assert all(len(v) <= 3 for v in sets.values())
     tp = {"kind": "truepred", "ylabel": S.NEV, "ratio_label": r"$N_{\rm pred}/N_{\rm true}$", "log_ratio": True, "pow_ticks": True,
           "fit_top": True, "fit_pad": 0.03, "legend": "upper right", "legend_locs": ["upper right", "upper left", "lower left", "lower right"],
@@ -171,12 +179,12 @@ def draw(tab):
     for x in ("shat", "pt_h"):
         for a in S.KEY_ARMS:
             arms, recs = {}, []
-            for p, lw in zip(S.NAMED, (2.4, 0.9)):
-                mr = merged(tab[p]["obs"][x])
-                for s, sv in ((s, seq[s]) for s in ("zs", "d1000")):
+            for s in ("zs", "d1000"):   # the legend grouped by state (cold read 2026-12-18)
+                for p, lw in zip(S.NAMED, (2.4, 0.9)):
                     k = f"{a}_{s}_{p}"
-                    arms[k] = {**sv, "lw": lw, "label": f"{sv['label']}, {lab[p]}", "truth_label": f"truth, {lab[p]}"}
-                    recs.append(dict(S.shape_density(mr[f"{a}_{s}"]), arm=k))
+                    arms[k] = {**seq[s], "color": st6[a]["color"], "lw": lw, "label": f"{seq[s]['label']}, {lab[p]}",
+                               "truth_label": f"truth, {lab[p]}"}
+                    recs.append(dict(S.shape_density(merged(tab[p]["obs"][x])[f"{a}_{s}"]), arm=k))
             base = f"{figs}/s4bft_ds_overlay_tth_{x}_{a}"
             pdraw({**tp, "arms": arms, "ylabel": S.DENS_LABEL, **S.ratio_axis(recs), "xscale": "log",
                    "out": base, "records": recs, "xlabel": r"$\sqrt{\hat s}$ [GeV]" if x == "shat" else S.XLAB[x]})
@@ -193,6 +201,8 @@ def selftest():
     t = thirds(dict(d, pred_w2=[400] * 3 + [900] * 3 + [100] * 4), rng)   # third 0: mean w^2 = 4, var(w) = 3, se 0.17 per bin
     assert t["ci68"][0][0] < 1 < t["ci68"][0][1] and t["ci68"][0][1] - t["ci68"][0][0] > 0.05, t
     assert thirds({k: v for k, v in d.items() if k != "pred_w2"}, rng)["ci68"] is None
+    t = thirds({"truth": [2] * 6, "pred": [0.02, 0.5, 0.01, 3, 0.1, 0.2], "pred_w2": [0.5, 4, 0.2, 30, 1, 1]}, rng)   # se > r
+    assert all(lo > 0 and lo <= m <= hi for (lo, hi), m in zip(t["ci68"], t["median"])), t
     print("selftest ok")
 
 
