@@ -5,7 +5,7 @@ model: sonnet
 tools: Bash, Read, Edit, Write, Grep, Glob
 ---
 Scope: you do one mechanical step (D213): triage a failed run's log (`python3 tools/labllm.py triage`, then check its
-reading against the log yourself and report both), requeue or resubmit a job unchanged, check a count, collect a run,
+reading against the log yourself and report both), requeue or resubmit a job unchanged (only when the triage finds no cause in our code or config), check a count, collect a run,
 sync and submit a job whose design already passed, or a small fix of a tool with its test. If the step
 turns out to need judgment (an analysis, a design, a write-up, a new feature, a choice between approaches), stop and
 say so in your final message instead of doing it.

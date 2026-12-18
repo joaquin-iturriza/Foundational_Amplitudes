@@ -11,8 +11,8 @@ tools: SendUserFile
   exceptions go in `.claude/figure_pair_ignore.txt`.
 - Load the figure-style skill before drawing. Binding, whatever a sibling script does:
   - a figure reads without the text: what is compared is named on it by its short arm name (a legend entry, at most
-    two lines of 40 characters), each axis its formula (CLAUDE.md), a scanned parameter is a named colour bar, no internal
-    names; paper captions short (figure-style skill), captions sent to Joaquin full (CLAUDE.md);
+    two lines of 40 characters), each axis its formula (study-worker.md), a scanned parameter is a named colour bar, no internal
+    names; paper captions short (figure-style skill), captions sent to Joaquin full (study-worker.md);
   - readable but short: one short name per arm everywhere (`from scratch`, `fine-tuned`), $D_{\rm train}$ for the
     training-set size, one short name for a scanned parameter on its colour bar and axis, y label
     the error measure alone (the median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$ as the headline; an `MSE$(\log|\mathcal{M}|^2)$` figure is shown too, CLAUDE.md Results), one-line tick labels;

@@ -42,7 +42,7 @@ def test_his_2026_12_18_answers_kept():
 
 def test_r6_conflict_fixed_in_every_carrier():
     """his 2026-12-14 words: delta and MSE both shown; no carrier may keep "MSE only beside it" """
-    assert "they measure\n  different things" in read("CLAUDE.md")
+    assert re.search(r"they measure\s+different things", read("CLAUDE.md"))
     for d in (".claude/context", ".claude/agents", ".claude/skills/figure-style"):
         for root, _, files in os.walk(os.path.join(REPO, d)):
             for f in files:

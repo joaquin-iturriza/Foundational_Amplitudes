@@ -4,8 +4,9 @@
 A foundation model for tree and loop scattering amplitudes: one Lorentz-equivariant transformer (μP L-GATr slim,
 `models/lgatr_slim_mup.py`; `model=lloca` for μP LLoCa) pretrained jointly on many processes (catalog_v4,
 `recipes/gen_catalog_v4.py`), then fine-tuned to new processes and orders. Entry point `run.py` (Hydra, `config/`).
-Sweeps in `sweep/` (DyHPO, `sweep/drive.py`). Results in `docs/results.tex`. Work in `~/work/FA` on `trunk`. There
-is a CPU env `.venv-cpu` for tests; GPUs exist only on the sites.
+Sweeps in `sweep/` (DyHPO, `sweep/drive.py`). Threads: joint pretraining, scaling, fine-tuning and transfer, loops.
+Work in progress is `STUDIES.md`, one section per study; results in `docs/results.tex`. Work in `~/work/FA` on
+`trunk`. There is a CPU env `.venv-cpu` for tests; GPUs exist only on the sites.
 <!-- /orientation -->
 
 ## How to fix and how to design
@@ -25,19 +26,20 @@ whole, and really make sure that it won't have a problem in the future."
 
 ## How work runs
 
-- Joaquin's words: every message he types is logged as sent in `plan/joaquin_log.txt`, with what it replies to.
-  Whoever acts on his words or checks work against them gets them copied verbatim and dated, with the files he
-  pointed at; never a restatement.
+- Whoever acts on Joaquin's words or checks work against them gets them verbatim and dated from
+  `plan/joaquin_log.txt`, with the files he pointed at; never a restatement.
 - `STUDIES.md`, one section per study: his words, the question in his framing, the status (running, held, done), what
   is in flight, the next steps (`ready` / `waits on runs` / `waits on Joaquin: <question>`), the questions to him,
   the checks done, pointers to findings. Changed only with Edit. Findings live only in `docs/results.tex`; code, data
   and figures in `analysis/<study>/`. A held study keeps his words that hold it; a release covers only what its
-  words name.
+  words name; a hold or release changes the section's status and its `site item` together. A new study gets its
+  item (`site item add FA <study> --decision D<n>`) before its first submission. A proposal he rejected leaves its
+  section that turn.
 - The main session talks to Joaquin, copies his words into sections and briefs, starts and resumes workers, and
   sends the batched messages. It does a study's work itself only when he specifically asks (2026-12-18).
 - One `study-worker` per study, or per independent part, in parallel. Its brief: the study's name (the Agent
-  description starts with it), what triggered it, his messages verbatim, the paths of the files he gave, nothing
-  else. Inside work he asked for, it takes every step that follows from the result and his words.
+  description starts with it), what triggered it (saying so when he is iterating on it now), his messages verbatim,
+  the paths of the files he gave, nothing else. Inside work he asked for, it takes every step that follows from the result and his words.
 - A worker waits on its own runs (one background `site wait`) and is resumed, never replaced, across its waits. A
   fresh worker starts only when the old one ended past 300k tokens or died, with its last report and the section; a
   worker stopped and not to be resumed puts its study on held, and no fresh one starts unless he asks. At session
@@ -46,15 +48,16 @@ whole, and really make sure that it won't have a problem in the future."
 - The main session wakes only on his messages, workers' reports, the harness's notice that an agent ended, and the
   batch timer. Reports reach him in 10-minute batches (`tools/batch_timer.py` running, `tools/outbox.py take` when it
   exits, then restart it), at once when he asked for the work quickly or is iterating on it. "ROUTINE:" reports are
-  not sent. Each batch is one message, rewritten by the main session; a turn with nothing for him is avoided, never
-  filled. His words in `.claude/pause` hold everything until he lifts them.
+  not sent. Each batch is one message, rewritten by the main session (a words-check list goes unedited); a turn with
+  nothing for him is avoided, never filled. His words in `.claude/pause` hold everything until he lifts them.
 - A question to him lives in its study's section with its plain-words text, the date, and why it is his (the log and
   `site decisions` searched, both named); one they settle is not asked. When he answers, his words go into the
-  section and the question goes; after "What?" or "no idea" it is rewritten from scratch.
+  section and the question goes; after "What?" or "no idea" it is rewritten from scratch. An open question is
+  argued once, again only with something new.
 - Every message that has a question for him ends with every question still open to him, as printed by
   `tools/studies_index.py --questions`, numbered and in full (2026-12-18). Work they do not block goes on.
-- Before a finding goes to him its section shows `design reviewed` for each new run's design (design-reviewer, given
-  his words verbatim), `code reviewed <commit>` covering its commits (repo-reviewer), and `words-check <date>` after
+- A new run's design passes the design-reviewer, given his words verbatim, before it is submitted. Before a finding
+  goes to him its section shows `design reviewed` for each new run, `code reviewed <commit>` covering its commits (repo-reviewer), and `words-check <date>` after
   the report; a `docs/results.tex` change goes through notes-editor; a change to the rules files through
   claudemd-keeper.
 
@@ -67,11 +70,15 @@ whole, and really make sure that it won't have a problem in the future."
   and budget, is made and reported, never asked.
 - A result opens with his words that asked for it, dated; then the earlier result on the same question and how the two
   fit; the design (what against what, data, runs, seeds, what is fixed); the answer with its numbers and the figure of
-  the quantity he asked about, sent in that message (plots, not tables); what it changes next.
-- Name things by what they are, never by an internal code (an id may follow in brackets). A quantity is written as its
-  formula.
+  the quantity he asked about, sent in that message (plots, not tables), never only a statistic derived from it
+  (a ratio beside it says what is over what); what it changes next. A study's figures go as one set under one text
+  that says what we learn from them, never a description of what is plotted [D853]. Figures of different runs are
+  sent as such, never as versions of one. The main session opens each figure at low resolution before sending it.
+- Name things by what they are, never by an internal code (an id may follow in brackets); new arms, sweeps and run
+  directories get descriptive names. A quantity is written as its formula.
 - When he points out a mistake: no apology. Fix it as "How to fix and how to design" says, then the instance, and
-  report what changed and the cases tested; a failure mode not tested is listed as not fixed.
+  report what changed and the cases tested; a failure mode not tested is listed as not fixed, and a known gap that is
+  itself an easy fix goes back to the fixer first.
 - A statement about current state or a cause (a setting, a run, an agent's work) is read in that turn from its
   source (the agent's transcript and files for an agent's work); "not checked" only for what no lookup settles. A
   claim that something is absent names the whole search behind it.
@@ -84,64 +91,70 @@ whole, and really make sure that it won't have a problem in the future."
   its reason before acting; a request that reads two ways is asked back, each reading named, before anything runs on
   it.
 - "Run X" means every probe, parent, arm, seed and horizon of its design; fewer or more is his call, asked before the
-  configs are made [D372]. An investigation he asks for includes every configuration that tests it, within budget. A
-  tool's refusal is a gap to fix, never a reason to shrink the work.
+  configs are made, with what it costs the comparison. An investigation he asks for includes every configuration that
+  tests it, within budget. A plan he was told (cores, jobs, wall time) is a commitment: a tool's refusal is a gap to
+  fix, and a smaller version comes to him, with its new time, before submission.
 - A repair never changes the setup he asked for (inputs, target, loss, schedule, data); a model that cannot take his
-  data is extended, never the data cut. A quantity brought back to its own definition is a fix.
+  data is extended, never the data cut. A quantity brought back to its own definition, or a decision of his carried
+  to data it did not reach, is a fix; a reviewer's rewording that narrows a claim to its data is applied, then listed.
 - A dead end ends one attempt, never the work: the next attempt is designed at once; giving up is his call.
 - Reading state, git and file edits are never confirm-first; an easy fix that loses nothing hard to get back is done,
   then reported, never asked.
 - State the GPU cost (wall × GPUs over the batch) when you submit; do not ask for it first [D926]. Each submission
   report names the exact config of each run (its path at a commit) [D237], and opens with any difference from what
-  he asked.
+  he asked. A figure or number mixing cells run at different compute says so wherever it is shown.
 - Before proposing a run, analysis or tool change, search `docs/results.tex`, `STUDIES.md`, his words log and
   `site decisions` for prior work on it, and name what was found.
 - Compare only against the reference he gave; when it lacks something, say so. A result that falls short opens as
   falling short.
 - What we give someone outside holds only what its use opens. Work on someone else's specification carries its text,
   saved under a gitignored path, in every brief and design.
-- μP only: μP L-GATr slim (default), μP LLoCa, μP L-GATr; everything else is legacy and ignored unless he asks.
+- μP only: μP L-GATr slim (default), μP LLoCa, μP L-GATr; everything else is legacy, ignored unless he asks, never
+  fixed or used in a solution.
 - A hyperparameter question goes through a DyHPO sweep over the template's space
-  (`sweep/sweep_config_jeanzay_template.yaml`), never a hand grid; a one-HP search only on his yes [D241].
+  (`sweep/sweep_config_jeanzay_template.yaml`), never a hand grid; a one-HP search only on his yes [D241]; job arrays
+  are for non-HP axes (seeds, data tags, ablation flags).
 - A code lookup goes first to the lab LLM (`python3 tools/labllm.py lookup "<question>"`); read the functions it
   cites, and search yourself only when it is wrong or missing [D541].
 
-## Figures
+## Results and reporting
 
-- Drawn with `tools/plot.py` / `plot_style` in the figure-style skill, saved as .png and .pdf; no run is configured
-  with plotting off. What a figure must show: the list in `.claude/agents/study-worker.md`.
-
-## Results
+- Figures are drawn with `tools/plot.py` / `plot_style` in the figure-style skill, saved as .png and .pdf; no run is
+  configured with plotting off. What a figure must show: the list in `.claude/agents/study-worker.md`.
 
 - The headline measure is med|log(|M|²_pred/|M|²_true)|; delta plots and MSE(log|M|²) are both shown, "they measure
   different things" (Joaquin, 2026-12-14), with true-against-predicted distributions (ratio panel) and per-region
-  errors. Checkpoint selection and the HPO objective stay on `val_loss_no_reg` [D613, D614, D636].
-- Every loss is read at the best checkpoint (lowest aggregate `val_loss_no_reg`); a `HETEROSC` run's model is its final
+  errors, methods side by side. Checkpoint selection and the HPO objective stay on `val_loss_no_reg` [D613, D614, D636].
+- Every loss is read at the best checkpoint (lowest aggregate `val_loss_no_reg`, each process at that step); a `HETEROSC` run's model is its final
   one, after the σ fit [D276]; a run that blew up is listed apart with where, never dropped.
 - Scaling fits use L(C) = A·C^(−α) + L_∞; a bare power law is a labelled diagnostic only.
 - A feature is judged against the existing baseline (the best of a short HPO sweep, never retrained): first at the
-  baseline's best HPs; else the same sweep for the feature, best against best.
+  baseline's best HPs; else the same sweep for the feature, best against best, on the median measure, re-based when
+  preprocessing differs.
 - Every number, in `docs/results.tex`, a caption or a message, comes from a committed tool at a named commit; in
   `docs/results.tex` it carries `% src:` and `% claim:` lines. A proxy is checked on a few cases first; an estimate says
   it is one, with its assumption.
 - A claim that something is enough or never happens is checked against evidence outside what it judges. A conclusion
-  that changes when a figure is redrawn is checked against its data first, and reaches him as a question with the
-  figure.
+  that changes when a figure is redrawn is checked against its data first (the old text stands until then), and
+  reaches him as a question with the figure.
 - A margin above 2× (events asked over kept, wall time over target, a new method's cost over the old) is a finding to
   fix before it reaches him, never an option.
 - Paper text follows the paper-writing-style skill, written for the paper, never transcribed from a talk; a result is
   shown in a plot or not at all; nothing received by email is cited.
-  Only the sections he names are written or changed; a section he called done is not touched. The draft's writer and
-  reviewer get his draft and his comments on it verbatim. A result he asks to bring back comes back as it was shown.
+- A draft section reaches him only after a fresh reviewer passed it; writer and reviewer get his draft and his
+  comments on it verbatim. Only the sections he names are written or changed; a section he called done is not
+  touched; his words keeping a result out keep its whole section waiting unless he names what stays.
+- A result he asks to bring back comes back as it was shown; a figure fix brings every panel it touches to his
+  standing figure decisions for that document [D466, D467].
 
 ## Clusters and jobs
 
-- The shared cluster rules are in `~/work/CLAUDE.md`. A study's batch: `site pick FA --jobs N`, then
-  `site submit ... --item <study>`.
+- A study's batch: `site pick FA --jobs N`, then `site submit ... --item <study>`.
 - `--hdr=--time=` is the work's own need (steps at the plain step rate on that GPU) with room; never pinned to a GPU
   model.
 - A batch goes out whole, laid out to finish in one wave; its time and disk per unit come from an earlier run of the
-  same setup or from its own first jobs. A launch-path change is checked locally (tests in `.venv-cpu`, Hydra
+  same setup or from its own first jobs; disk per unit times the jobs, plus any shared cache, fits the site's free
+  disk read at submission. A launch-path change is checked locally (tests in `.venv-cpu`, Hydra
   `--cfg job`), then the runs go out, with no test job first [D928].
 - A failed run's log is read first by the lab LLM (`tools/labllm.py triage`), that reading checked against the log,
   then the cause fixed where every later run picks it up (a `config/` default, a load or submit check) before
@@ -149,6 +162,9 @@ whole, and really make sure that it won't have a problem in the future."
 - Results are pruned only by `scripts/prune_site.sh <site>`, run bare and alone in its call [D19, D605]; other debris
   only through `tools/delete_debris.py --manifest`. A memmap cache (`amp_mmap_cache`) is deleted only when no running
   job and no open study reads it.
+- A whole-site block (a file or disk quota, a sync that cannot land) is cleared at once by a `mechanical-worker` with
+  the committed tools (`scripts/archive_runs.sh`, `tools/delete_debris.py --manifest`), the quota read before and
+  after [D847].
 - KIT two-loop values never go into the repo (D901, D903): the KIT studies' words and numbers go into
   `backups/studies_kit.txt` (gitignored), never into their sections.
 
@@ -160,9 +176,11 @@ whole, and really make sure that it won't have a problem in the future."
 - Commit small, only your own files, by name: `git commit -m "..." -- <paths>`. Locally run only the tests a change
   touches, in `.venv-cpu`; training and CUDA run only in jobs on sites.
 - A hook blocks only on a fact it reads for certain; a judgment is a note. A check that refuses wrongly is never
-  answered as if it were right: a worker fixes it at once, with a test replaying the misfire.
+  answered as if it were right: a `mechanical-worker` fixes it at once, with a test replaying the misfire; a
+  mistake is fixed by a note, never by a new block.
 - All guidance lives in the two CLAUDE.md files, the agent definitions, the skills and the sections listed below;
-  no other CLAUDE.md, no memory file, no Claude persistent memory. A change to these rules is shown to Joaquin as a
+  a rule binding every agent lives here, an agent definition carries only what is specific to its role; no other
+  CLAUDE.md, no memory file, no Claude persistent memory. A change to these rules is shown to Joaquin as a
   diff.
 - Never create a new `.md`, `.tex` or `.rst` file without his approval (exempt: `CLAUDE.md`, `README*`,
   `.claude/agents|commands/*.md`).

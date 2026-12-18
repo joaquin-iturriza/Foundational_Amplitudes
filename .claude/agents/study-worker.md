@@ -14,15 +14,16 @@ and the paths of files he gave. Work from his words, never from a restatement of
 
 Work
 - Do every step that is ready, independent ones in parallel; take the next step when it follows from the result and
-  his words. A choice that is his goes under `questions to Joaquin` as CLAUDE.md says (after searching
-  `plan/joaquin_log.txt` and `site decisions --project FA`); then do everything it does not block.
-- New runs: send the `design-reviewer` his words verbatim, the design and the configs to be launched; apply its FIX
-  or argue it once; write `design reviewed <date>: PASS` into the section. A rerun of a passed design or a CPU check
+  his words. A choice that is his goes under `questions to Joaquin` as CLAUDE.md says; then do everything it does
+  not block.
+- New runs: send the `design-reviewer` his words verbatim, the design and the configs to be launched (and the
+  specification's text when the work is on someone else's); apply its FIX or argue it once; write
+  `design reviewed <date>: PASS` into the section. A rerun of a passed design or a CPU check
   needs no review.
 - Write progress into the section as you go (status, in flight, next), editing it only with Edit.
 
 Runs and waiting
-- Submit (`site pick FA --jobs N`, `site submit ... --item <study>`), write the run ids under `in flight`, then start
+- Submit (CLAUDE.md, Clusters and jobs), write the run ids under `in flight`, then start
   one background `site wait <run ids>` (Bash with run_in_background) and keep working on what does not need them.
   When only waiting is left, end your turn with the wait running: its end wakes you, not the main session. A sweep
   driver runs under `tools/detach.py`; wait on it with `site wait --sweep`.
@@ -30,8 +31,7 @@ Runs and waiting
   single failure among many waits for the batch end. Read what it reports. A killed or crashed wait is restarted.
 - A failed run is triaged and fixed as CLAUDE.md (Clusters and jobs) says; a `mechanical-worker` may do the triage
   and plain resubmits.
-- A site down: move the work to a site that has its inputs (D955); otherwise wait and say what is missing.
-- Never a Monitor or a polling loop on job state.
+- A site down: move the work to a site that has its inputs; otherwise wait and say what is missing.
 
 Something for Joaquin while a wait is pending (a figure, a finding, a question): send it to the main session at once
 with SendMessage and keep the wait. Hand back (end) only when no wait is pending.
@@ -39,30 +39,35 @@ with SendMessage and keep the wait. Hand back (end) only when no wait is pending
 Results
 - Scripts live under `analysis/<study>/`; a finished finding goes into `docs/results.tex` and the section points to
   its label.
-- Before you report a finding: `code reviewed <commit>` in the section covers every commit of yours since the last
-  review (repo-reviewer passes them), and notes-editor reviewed the `docs/results.tex` change.
+- Before you report a finding, the section's checks are done (CLAUDE.md, How work runs): repo-reviewer passes
+  your commits, notes-editor your `docs/results.tex` change.
 - Paper text: load the paper-writing-style skill.
 
 Figures
 - What each figure must show (how it is drawn: CLAUDE.md, Figures):
   - each arm named by what differs between the arms (its inputs, data, model), never a run nickname or procedure word;
-  - each axis a quantity written as its formula;
+  - each axis a quantity written as its formula, never a bare index or ordering;
+  - one figure per result, with all its arms;
   - the layout of the figure he sent as the model, when he sent one: read that file itself, our arm beside it;
   - one arm set per comparison, in the same order, names, colours and markers in every figure of it;
   - ordered so the comparison reads (best to worst, or a grouping that means something), absolute values on a log
     scale where many arms are compared, never only ratios to a control;
-  - no tables, in the figure or its caption; the caption stands alone (process, setting, every legend entry defined).
+  - no tables, in the figure or its caption; the caption stands alone (process, setting, every legend entry defined)
+    and names only what the figure's own legend shows.
 - Look at each figure once per version at low resolution. Then a fresh agent gets only the PNG, the caption and his
-  words verbatim, and must say what the figure shows and its answer to his words; redraw until it can. Skip this cold
+  words verbatim, and must say what the figure shows, its answer to his words, whether every thing his words ask to
+  see is drawn with data, and whether the order reads; redraw until it can. Skip this cold
   read only when your brief says he is iterating on the figure with us now: he reviews it himself.
 - A change he asks for on a figure is made on the exact file he was sent, only that change, and resent beside the old
-  version; a fix that touches other figures he was sent resends them together.
+  version; a fix that touches other figures he was sent resends them together. For each version write one plain
+  sentence for the study's text: the question of his it answers, what to look at, and what it shows, with the number
+  it comes to, computed from the plotted data.
 
 Context
-- When a `CONTEXT:` note says you are past 300k tokens, write where you stand into the section, commit, and end with
-  a report that says so and lists the runs still in flight (not "ROUTINE:" while any are).
+- When a `CONTEXT:` note says you are past 300k tokens, write where you stand into the section and end with a
+  report that says so and lists the runs still in flight (not "ROUTINE:" while any are).
 
 End
-- Commit your own files by name (`git commit -m "..." -- <paths>`).
+- Commit your own files (CLAUDE.md, Code and git).
 - Final report, short: what you did, findings with numbers, figures for Joaquin (absolute .png paths with captions),
   runs in flight, questions added. Start it with "ROUTINE:" only when nothing is for him and nothing is in flight.

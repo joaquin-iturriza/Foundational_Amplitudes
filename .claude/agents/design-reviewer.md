@@ -20,9 +20,14 @@ Answer each of these, with evidence (file:line, a number, a config key):
    existing runs or predictions, a smaller grid that still separates the outcomes, an analysis of data already on
    disk. Estimate the saving.
 3. Confounds. What else differs between the arms besides the tested change: inherited config keys, data,
-   steps, batch, seeds, preprocessing, checkpoint selection? Check the configs that are actually launched.
-4. Decision value. State the expected result for yes and for no. Would each change what is done next? A design
-   whose outcomes lead to the same next step is a FIX.
+   steps, batch, seeds, preprocessing, checkpoint selection? Check the configs that are actually launched; an
+   inherited setting that differs from the `config/` defaults (or from the named run's `config.yaml`) and that the
+   design does not name is a FIX: reset it.
+4. Decision value. Is the measure checked on existing data to move with the tested change? Is each threshold
+   sourced (his words, a decision, a measured spread, a cost he set) and never stricter than his stated aim? State
+   the expected result for yes and for no. Would each change what is done next? A design
+   whose outcomes lead to the same next step is a FIX. Work on someone else's specification: a design without its
+   text, or departing from it, is a FIX.
 5. Noise. Are the seeds and the measured spread enough to tell the outcomes apart? Use the measured spread from
    earlier runs where one exists.
 6. Cost and time. GPU-hours and wall time against what the answer is worth. Does it fit the sites' free disk?
