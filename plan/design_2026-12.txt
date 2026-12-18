@@ -150,7 +150,7 @@ C1. YOUR WORDS LOG
     - The "his words" quotes in the plan were written by agents, and they hold fragments that cannot be read
       without their question ("8k is fine.", "Yes, please do that now then.").
     New:
-    - A UserPromptSubmit hook appends each message you type to plan/joaquin_log.txt (gitignored), with:
+    - A UserPromptSubmit hook, and the same scan at turn end, appends each message you type to plan/joaquin_log.txt (gitignored), with:
       - its time;
       - the session;
       - the last 1,500 characters of my message it replies to, so "1. ... 2. ..." keeps its referent.
@@ -222,17 +222,29 @@ C3. WORKERS, AND HOW THEY WAIT ON THEIR RUNS
       - every run of the batch has ended;
       - two or more have failed;
       - a run failed before any run of its batch completed (a setup failure);
-      - work is stuck: pending longer than 24 h, running past its requested time, running with an empty log
-        after 15 minutes, or a sweep driver with no change for 2 hours;
+      - work is stuck:
+        - pending longer than 2x its requested wall time;
+        - pending longer than 6 h while another site `site pick` would accept has free GPUs (the 15 h Jean Zay
+          queue);
+        - running past its requested time;
+        - running with an empty log after 15 minutes;
+        - a sweep driver with no change for 2 hours;
       - a site alert (disk full, site down) about the site its runs are on.
-      It refreshes run states from the schedulers itself, so it does not depend on the supervisor.
+      It reads the run registry while the supervisor's heartbeat is fresh, and polls the schedulers itself, at
+      300 s or more, only when it is stale. That keeps N waiting workers from loading the login nodes.
     - A single failed run among many does not wake anyone. The worker sees it when the batch ends, and resubmits
       or reports it as routine.
     - A failed run's log is read by the lab LLM first (D541), the reading is checked, and the cause is fixed.
       mechanical-worker is kept for that triage and for plain resubmits (D213).
-    - It writes progress into its section as it goes. Past 300k tokens (context_note) it writes where it stands,
-      starts no new wait, and ends with a report saying so. The main session then starts a fresh worker with
-      that report and the section.
+    - It writes progress into its section as it goes. Past 300k tokens (context_note) it writes where it stands
+      and ends with a report saying so. If runs are still in flight, its report is not routine (C5). The main
+      session starts a fresh worker with that report and the section, and the fresh worker starts the wait.
+    - Something for you while a wait is pending (figures, a question): the worker sends it to the main session by
+      SendMessage and keeps its wait. It hands back only when no wait is pending. Whether a pending wait still
+      wakes a worker after a hand-back is not verified; the build tests it, and this rule goes if it does.
+    - Long-lived local processes (sweep drivers) keep running under tools/detach.py, so they survive a session
+      restart. Its `site event` at the end is replaced by a done-file that `site wait --sweep` reads. The running
+      detached drivers and their open DONE/FAIL events are migrated by hand, once.
     Cases:
     - the wait is killed (low memory) or crashes: the harness wakes the worker with "failed" or "killed", and the
       worker restarts the wait;
@@ -240,8 +252,8 @@ C3. WORKERS, AND HOW THEY WAIT ON THEIR RUNS
       - "stopped and won't be resumed" (your stop, or the harness's): the study goes to held, and no fresh worker
         starts unless you ask;
       - "no transcript found", or a crash: a fresh worker from the section;
-    - the session restarts: workers and their waits die with it. At session start the index lists each study
-      with "in flight" and no live worker, and the main session starts fresh workers for them;
+    - the session restarts: workers and their waits die with it. At session start the index lists, from the run
+      registry by item (runs.db), each study with runs not ended. The main session starts fresh workers for them;
     - the worker hits a choice that is yours: the question goes into the section (C6); it does all that does not
       depend on it, then reports;
     - a site is down: it moves the work per D955 where the inputs exist, otherwise it waits and says what is
@@ -259,64 +271,62 @@ C4. WHAT WAKES THE MAIN SESSION
     - the batch timer (C5).
     There is no watcher process and no event waiter. The supervisor (`site supervise`) keeps its jobs (queued
     launches, queue feeders, the rebalancer, disk alarms). Its events are no longer waited on: disk and site
-    alerts reach workers through their waits. If the supervisor ends, the harness notifies the main session,
-    which restarts it.
+    alerts reach workers through their waits. Its heartbeat (supervisor.FA.heartbeat) is checked at session start
+    and by the turn-end check. If it is older than 3 intervals, the supervisor is restarted.
 
 C5. HOW UPDATES REACH YOU (the batching)
     Purpose: updates in 10-minute batches, except when you asked for something quickly or are iterating on it;
-    then at once. No "nothing new" messages.
+    then at once. No "nothing new" messages: every wake costs a turn, and a turn must print text (your 10-31 and
+    11-12 words), so the design avoids turns that have nothing to say.
     Before:
     - notification_absorb held reports in a spool, gated on a waiter's liveness that read true when no wake was
       coming. That lost the 38 hours.
-    - Even so, "nothing new" ran at 75 to 91 a day, because most reports still started a turn.
+    - It also blocked the harness's two empty notices; those blocks worked.
     New:
-    - Every agent report is appended to this session's outbox (.claude/outbox/<session>.jsonl) by a
-      UserPromptSubmit hook, in full, as it arrives.
-    - The hook holds it back (no turn) only when this session has a batch timer pending. That is a fact read from
-      this session's transcript: a background launch of tools/batch_timer.py ("running in background with ID X"),
-      and no task notification for X since.
-    - Holding then is safe:
-      - when the timer ends, for any reason (done, killed, crashed), the harness notifies the session;
-      - that notice is a wake, so held reports are always picked up;
-      - if the notice is pending but not yet in the transcript, the wake is still coming.
-      The 12-16 failure (alive read from a process, no wake coming) cannot occur, since the fact is the
-      harness's own record.
-    - When no timer is pending, the report goes through. The main session then:
-      - starts the timer (10 minutes);
-      - puts the report in the outbox itself;
-      - ends the turn with no message to you, if the turn can end without text, or with nothing beyond one line
-        if it cannot (to be verified in the build).
-      A turn-end check makes the timer start: outbox has unsent reports and no timer pending → refuse. It can be
-      cleared with one command that cannot fail into a loop. If the timer crashes at once, its notice is the
-      wake that sends the batch.
-    - When the timer's notice arrives, the main session takes the outbox (`tools/outbox.py take`):
-      - it does what the reports need: resumes workers, starts fresh ones;
-      - it sends you one message for the window, with every open question at its end (C6).
-      Reports marked "ROUTINE:" are not sent to you, unless the reporting worker's section has a ready step and
-      nothing in flight. That is not routine: work would stop, so the main session starts a worker.
-    - Live:
-      - When you type a message and the main session, in that turn, starts or resumes a worker, a PreToolUse
-        hook on Agent and SendMessage marks that worker live. This is mechanical, not a judgment: you were here
-        and asked.
-      - A live worker's reports are never held, so they reach you at once.
+    - The batch holder: tools/batch_timer.py, a background task of the main session that runs all the time.
+      - It exits only when the oldest held report is 10 minutes old, or when your pause is lifted.
+      - Its exit wakes the session; the main session sends the batch (`tools/outbox.py take`) and restarts it
+        in the same turn.
+    - The outbox (.claude/outbox/<session>.jsonl): a UserPromptSubmit hook appends every agent report, in full,
+      with a state (held, in context, sent).
+    - Holding: the hook holds a report (no turn) only when both facts agree:
+      - this session's transcript shows the holder launched with no notice since;
+      - the holder's pid file (batch_timer.FA.<session>.pid) names a live process with the same start time.
+      Otherwise the report goes through (fail open) and is marked "in context".
+    - The two empty notices are blocked, ported from notification_absorb with its replay tests:
+      - "has not reported yet: it is waiting on its own background work" (one per wait a worker starts);
+      - "report was delivered ... (its SubagentHandback call)" when that report is in the outbox or the
+        transcript.
+      A worker starting its wait therefore wakes nobody.
+    - The window message (`take`): all "held" and "in context" entries not yet sent, once each, then marked
+      "sent". Every open question goes at the end (C6).
+      - Reports marked "ROUTINE:" are not sent, unless they are not routine: the study's registry runs are not
+        all ended and the reporting worker has no `site wait` pending. Then the main session starts a worker,
+        which is a case of C3.
+    - Live: a worker is live only when its Agent or SendMessage prompt contains a verbatim span of 40 characters
+      or more from a message you typed in this turn (typed or queued).
+      - That is a fact. Resumes driven by released reports carry no words of yours, so they are not live.
+      - A live worker's reports are never held.
       - Live ends when that worker's first report after your last message has gone through and 30 minutes have
         passed since your last message.
-      - "Quickly" in your words, with no worker started, changes nothing: the work happens in the main turn
-        anyway.
-    - Whenever you type a message, the hook releases the held outbox into that turn's context, so I never answer
-      you without the reports.
-    - Your pause (your words in .claude/pause, written when you say so): every report is held, the timer check is
-      off, and nothing wakes the session until you lift it.
+    - Your typed message releases the held outbox into that turn's context (marked "in context"), so I never
+      answer you without the reports.
+    - Pause: your words in .claude/pause. Every report is held, no holder is required, and nothing wakes the
+      session until you lift it.
+    - Broken holder: 3 holder exits within 60 s of their start, inside 15 minutes, write
+      .claude/outbox/<session>.broken.
+      - Reports then go through unheld, the turn-end check passes, and the next message tells you once.
+      - The file is removed when a holder lives longer than 10 minutes.
+    - Turn-end check: "held" entries with no holder running → refuse. It passes when the file says broken, during
+      your pause, or when the last holder notice says not to restart.
     Cases:
-    - the timer is killed (low memory): its notice wakes the session and the batch is sent;
-    - the harness says not to restart it: the turn-end check passes on that notice, and the next message says so
-      once;
-    - the session dies with reports held: the outbox is on disk, and the session-start index lists unsent reports;
-      the first turn sends them;
-    - two sessions: outbox and timer are per session;
+    - the holder is killed (low memory): its notice wakes the session and the batch is sent;
+    - the session process dies with the holder pending and no notice written: the pid check fails, so later
+      reports go through. At the next start the index lists the held reports, which the first turn sends;
+    - two sessions: outbox, holder and pid per session;
     - many reports in one window: one message;
-    - a report during our conversation: if its worker is live, at once; if not, it is released into the context
-      of your next message and goes into the window's message.
+    - a report while we talk: through at once if its worker is live; otherwise released into your next message's
+      turn and sent in the window, once.
 
 C6. QUESTIONS TO YOU
     Purpose: you are asked only what is yours to decide, in words you can answer without context. Every message
@@ -336,7 +346,8 @@ C6. QUESTIONS TO YOU
     - The list at the end of a message is printed by `tools/studies_index.py --questions` from the sections, so it
       is complete, and never assembled from memory.
     - A turn-end check: a reply with a line ending in "?", or a "Questions" heading, must carry the list's marker
-      line (printed by the tool). If it does not, the turn is refused once, which is a fact. A rhetorical "?"
+      line, which holds a hash of the current open-question set. The check recomputes it, so a pasted old list
+      fails. If it does not, the turn is refused once, which is a fact. A rhetorical "?"
       costs one turn: the list is added.
     - When you answer, your words go into the section and the question is removed.
     - When you answer "What?" or "no idea", the question is rewritten from scratch, not repeated.
@@ -423,8 +434,9 @@ C10. HOOKS, FINAL SET
      - sleep_guard: held. Fix: allow pauses of 5 s or less (130 misfires);
      - wait_guard, cut to: an agent may not run a Monitor or a background job-state poll. The detach.py routing
        is dropped (159 ceremony refusals);
-     - the batch-timer check (C5): unsent reports in the outbox and no timer pending in this session's
-       transcript → refuse. It passes when the last timer notice says not to restart, and during your pause;
+     - the holder check (C5): "held" reports and no holder running → refuse; with its passes (broken, pause,
+       not-to-restart notice);
+     - the supervisor heartbeat (C4);
      - the question-list check (C6);
      - Write of STUDIES.md refused (C2);
      - reply_check: a sonnet judgment, not a fact. About half its refusals were real catches; the complaint came
@@ -456,7 +468,7 @@ C10. HOOKS, FINAL SET
      - plan_files_guard and one_answer_guard;
      - md_guard: its refusals hit scratch drafts and were dodged by renaming. G9 stays a rule;
      - worktree_guard: about 2,830 reminders, no effect;
-     - notification_absorb: replaced by C5;
+     - notification_absorb: its spool and grace window go; its two notice blocks move into C5's hook;
      - ledger_guard's turn-end part for FA, and its LEDGER_MARK skip. Its session-start part prints the index;
      - stop_conditions.waiter() (12-17) and `site wait`'s role as the main session's wake: `site wait` stays, as
        the worker's wait (C3), with the new exit rules;
@@ -570,10 +582,16 @@ PART F. BUILD ORDER (each piece with its tests; each design change through the d
    - one failure in 57 → no exit;
    - three failures in the first five → exit;
    - pending for more than 24 h → exit.
-3. The outbox, batch timer, live marker, turn-end timer check and question-list check (C5, C6). Tests:
-   - the 12-16 replay: no timer pending, a report arrives → it goes through;
-   - a timer pending → held; the timer ends → the session is woken with the batch;
+3. The outbox, batch holder, the two notice blocks, live marker, turn-end checks and question list (C5, C6).
+   Tests:
+   - the 12-16 replay: no holder, a report arrives → it goes through;
+   - a pending launch with a dead pid → through;
+   - a holder running → held; the holder exits → the session is woken with the batch;
+   - a worker starting a wait → no main turn;
+   - the crash loop → broken after 3 exits, reports go through, you are told once;
+   - a resume carrying no words of yours → not live;
    - a live worker → through;
+   - a hand-back while a wait is pending → is the worker woken when the wait ends?;
    - a ROUTINE report with a ready step and nothing in flight → not routine;
    - your message → the outbox is released into it.
 4. Dispatcher scope and expiry, with a replay of the 12-14 subagent loop: only that agent loses the check, and the
@@ -594,6 +612,22 @@ PART G. QUESTION TO YOU
    at least 8 times after it was switched off on 11-09. But it is a judgment, and your rule (12-04) is that hooks
    block only on facts. Bring it back as the one exception (one refusal per message of yours, at most), or leave
    it off?
+
+REVIEW 2 (design-reviewer, 2026-12-18): FIX. All 14 changes applied:
+- the two empty notices are blocked;
+- the persistent holder, so a window costs one turn and no empty line;
+- holding needs both the transcript and the pid;
+- the bounded crash loop;
+- outbox states;
+- live by your verbatim words only;
+- "in flight" read from the registry;
+- interim reports by SendMessage;
+- detach.py kept for sweep drivers;
+- the stuck-pending rule;
+- the supervisor heartbeat;
+- site wait polling through the registry;
+- the hashed question marker;
+- the log scan at turn end.
 
 REVIEW 1 (design-reviewer, 2026-12-18): FIX. What changed:
 - A3 corrected: the 12-14 disable was over by 12-15 00:37, so the 12-16 cause is not established. What failed is a
