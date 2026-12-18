@@ -3803,7 +3803,6 @@ class AmplitudeExperiment(BaseExperiment):
         return t0, os.path.getmtime(ck)
 
     @staticmethod
-    @staticmethod
     def _reshift_wanted(pool, entries, parent_span):
         """True when a parent trained over parent_span must get pool's stored D111 shift back to be scored on the target
         it trained on (the pool was corrected after the training ended); False when the pool still stores the shift or
