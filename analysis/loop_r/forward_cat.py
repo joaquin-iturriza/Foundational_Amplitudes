@@ -223,10 +223,10 @@ def facts(d):
         o = out[cls] = {"n": len(es), "pc_holds": sum(bool(e.get("pc_holds")) for e in es)}
         for v in ("holds", "fails", "no verdict"):
             ev = [e for e in es if e["verdict"] == v]
-            o[v] = {"n": len(ev)}
+            o[v.replace(" ", "_")] = {"n": len(ev)}
             a = [e["a"][0.01] for e in ev if 0.01 in e["a"]]
             if a:
-                o[v].update(a01_min=min(a), a01_max=max(a), sig01_max=max(e["sigma"][0.01] for e in ev if 0.01 in e["a"]))
+                o[v.replace(" ", "_")].update(a01_min=min(a), a01_max=max(a), sig01_max=max(e["sigma"][0.01] for e in ev if 0.01 in e["a"]))
         a2 = [e["a"][0.2] for e in es if 0.2 in e["a"]]
         o["a02_min"], o["a02_max"] = min(a2), max(a2)
     out["fails"] = sorted(k for k, e in cf.items() if e["verdict"] == "fails")
