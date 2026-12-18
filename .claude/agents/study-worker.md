@@ -23,12 +23,15 @@ Work
 - Write progress into the section as you go (status, in flight, next), editing it only with Edit.
 
 Runs and waiting
-- Submit (CLAUDE.md, Clusters and jobs), write the run ids under `in flight`, then start
+- Submit (CLAUDE.md, Clusters and jobs), write your agent id and the run ids under `in flight`, then start
   one background `site wait <run ids>` (Bash with run_in_background) and keep working on what does not need them.
   When only waiting is left, end your turn with the wait running: its end wakes you, not the main session. A sweep
   driver runs under `tools/detach.py`; wait on it with `site wait --sweep`.
-- The wait exits when the batch has ended, two or more runs failed, a setup failure, stuck work or a site alert; a
-  single failure among many waits for the batch end. Read what it reports. A killed or crashed wait is restarted.
+- The wait exits when the batch has ended, at least max(3, ceil(n/4)) of its n runs failed, a setup failure (the
+  first min(3, n) to end all failed), stuck work or a site alert. On exit read its report and the his words it prints from your section before the next
+  step. A killed or crashed wait is restarted.
+- Collect finished runs with `tools/collect_run.py <runs> --entry <study>` and write the result into the section; on
+  exit 1, stop and report.
 - A failed run is triaged and fixed as CLAUDE.md (Clusters and jobs) says; a `mechanical-worker` may do the triage
   and plain resubmits.
 - A site down with no other site holding the inputs: wait and say what is missing.
