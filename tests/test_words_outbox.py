@@ -729,9 +729,68 @@ def test_h2_live_and_fresh_passes_stale_started_here_refused_with_pid():
     assert stop(w)[0] == 0                                                # live, fresh beat
     w.supervisor(os.getpid(), beat_age=w.ob.SUP_STALE_S + 120)
     w.bash_bg("toolu_sup", "site supervise --project FA", "bsup")         # its launch is in this transcript
+    sup_out(w, "bsup", os.getpid())                                       # and its output names the lock's process
     w.typed("next")
     rc, _, err = stop(w)
     assert rc == 2 and ("supervisor pid %d" % os.getpid()) in err and "kill pid %d" % os.getpid() in err
+    w.close()
+
+
+def sup_out(w, task, pid, start=None):
+    """the launch's output file as `site supervise` writes it: its identity line first"""
+    open(os.path.join(w.d, task + ".output"), "w").write("supervise pid %d start %s\n=== 12-18 10:00 supervise\n"
+                                                         % (pid, start or w.ob.proc_ticks(pid)))
+
+
+def test_h2_orphan_beside_an_unended_launch_of_another_process_is_told_not_killed():
+    """an unended launch of this session whose process is not the lock's (a second launch that found it running, a
+    lost notice): the stale lock holder is an orphan, told once with its marker, never killed from here"""
+    w = World()
+    w.holder()
+    w.supervisor(os.getpid(), beat_age=w.ob.SUP_STALE_S + 120)
+    w.bash_bg("toolu_sup2", "site supervise --project FA", "bsup2")
+    open(os.path.join(w.d, "bsup2.output"), "w").write("supervise pid 999999 start 42\nalready running (pid %d)\n"
+                                                        % os.getpid())
+    w.typed("hello")
+    rc, _, err = stop(w)
+    assert rc == 2 and "tell Joaquin: supervisor pid %d was not started by this session" % os.getpid() in err
+    assert "kill pid" not in err
+    told = w.ob.read_json(os.path.join(w.ob.DIR, "supervisor.FA.orphan_told"))
+    assert told == {"pid": os.getpid(), "start": w.ob.proc_ticks(os.getpid())}
+    w.typed("later turn")
+    assert stop(w)[0] == 0                                                # told once
+    w.close()
+
+
+def test_h2_unreadable_launch_output_or_a_reused_pid_is_not_started_here():
+    """the safe direction: no proof that this session's launch is the lock's process means tell, never kill"""
+    for case in ("missing", "unreadable", "reused"):
+        w = World()
+        w.holder()
+        w.supervisor(os.getpid(), beat_age=w.ob.SUP_STALE_S + 120)
+        w.bash_bg("toolu_s", "site supervise --project FA", "bs")
+        of = os.path.join(w.d, "bs.output")
+        if case == "unreadable":
+            os.mkdir(of)                                                  # open() fails on it, as on a lost file
+        elif case == "reused":
+            sup_out(w, "bs", os.getpid(), start="1")                      # same pid, an earlier process's start
+        w.typed("hello")
+        rc, _, err = stop(w)
+        assert rc == 2 and "was not started by this session" in err and "kill pid" not in err, case
+        w.close()
+
+
+def test_h2_launch_output_file_read_from_the_harness_launch_text():
+    """the running launch's output path comes from the harness's real result text (a trailing period follows it)"""
+    w = World()
+    of = "/tmp/claude-1000/-home-x/abc/tasks/bq1.output"
+    w.add({"type": "assistant", "uuid": w.uid(), "message": {"content": [{"type": "tool_use", "id": "toolu_q",
+           "name": "Bash", "input": {"command": "site supervise --project FA", "run_in_background": True}}]}},
+          {"type": "user", "uuid": w.uid(), "message": {"content": [{"type": "tool_result", "tool_use_id": "toolu_q",
+           "content": "Command running in background with ID: bq1. Output is being written to: %s. You will be "
+                      "notified when it completes.\nSession cwd remains /x" % of}]}})
+    (l,) = w.ob.background_launches(w.tr, "site supervise")
+    assert l["output_file"] == of and not l["ended"]
     w.close()
 
 

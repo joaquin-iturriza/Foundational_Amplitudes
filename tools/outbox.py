@@ -232,6 +232,8 @@ def background_launches(transcript, needle):
                 m = re.search(rb"Command running in background with ID: (\w+)", l2)
                 if m and b'"tool_result"' in l2:
                     rec["task"] = m.group(1).decode()
+                    o = re.search(rb"Output is being written to: (\S+?)\.?(?=\s|\\n|\"|$)", l2)
+                    rec["output_file"] = o.group(1).decode() if o else None   # running ones too; the notice's wins
                     break
             if not rec["task"]:
                 continue                      # refused or failed: never launched
@@ -664,6 +666,16 @@ def supervisor_broken_check(transcript, t=None):
     return b
 
 
+def launch_is(launch, pid, start):
+    """the launch's process is the lock's: its output (`site supervise`'s first line, reprinted on each reload) names
+    the same pid and start ticks. An unreadable or missing output is not, so an unproven one is told, never killed."""
+    try:
+        lines = open(launch["output_file"], errors="replace").read().splitlines()
+        return ("supervise pid %d start %s" % (pid, start)) in (l.strip() for l in lines)
+    except (OSError, TypeError):
+        return False
+
+
 def supervisor_fact(session, transcript, t=None):
     """the supervisor's turn-end fact, or None. It passes during his pause, under his supervisor_off words, and while
     the broken file exists; the broken file goes once a supervisor has lived 10 minutes."""
@@ -690,7 +702,7 @@ def supervisor_fact(session, transcript, t=None):
     if age is not None and age <= SUP_STALE_S:
         return None
     ago = "no heartbeat" if age is None else "last pass %.0f min ago" % (age / 60)
-    if any(not l["ended"] for l in background_launches(transcript, "site supervise")):
+    if any(not l["ended"] and launch_is(l, pid, start) for l in background_launches(transcript, "site supervise")):
         return "supervisor pid %d, %s: read its output, kill pid %d, restart it." % (pid, ago, pid)
     told = os.path.join(DIR, "supervisor.FA.orphan_told")
     if read_json(told) == {"pid": pid, "start": start}:
