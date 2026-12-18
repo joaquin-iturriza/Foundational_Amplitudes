@@ -1674,7 +1674,7 @@ def readers_index():
 def step_prompt(e, reason, key=None):
     """The step agent's prompt for the entry's step `key` (default its first): {next} is that step, {others} the
     entry's other next steps, which other step agents take in parallel."""
-    tpl = open(os.path.join(HERE, "plan", "step_prompt_legacy.txt")).read()
+    tpl = open(os.path.join(HERE, "plan", "retired", "step_prompt_legacy.txt")).read()
     key = step_of(e, key)
     others = "\n".join("  %d: %s" % (k, x) for k, x in nexts(e) if k != key) or "  none"
     q = entry_quotes(e)
@@ -2202,7 +2202,7 @@ def lab_route(e, evs):
 def owner_brief(e, add=None):
     """The owner's brief: plan/step_prompt.txt filled with the entry; the main session's addition goes in the
     narrowing slot, before the rules block, which it never overrides (brief_guard.py)."""
-    tpl = open(os.path.join(HERE, "plan", "step_prompt.txt")).read()
+    tpl = open(os.path.join(HERE, "plan", "retired", "step_prompt.txt")).read()
     dl = e.get("dead_ends") or []
     de = "\n".join("  %s: %s" % (x["tried"], x["why"]) for x in dl[-PROMPT_TAIL:]) or "  none"
     if len(dl) > PROMPT_TAIL:
@@ -2676,7 +2676,7 @@ def cmd_setup(a):
     print(setup_text(e) or "plan: %s has no setup record (plan setup %s --line ... --src path:line)" % (a.id, a.id))
 
 
-MECH_TEMPLATE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plan", "mechanical_prompt.txt")
+MECH_TEMPLATE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plan", "retired", "mechanical_prompt.txt")
 
 
 def render_parts(parts, after, reads):
