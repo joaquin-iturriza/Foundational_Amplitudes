@@ -311,3 +311,19 @@ if __name__ == "__main__":
         if k.startswith("test_"):
             f(); n += 1; print("ok", k, flush=True)
     print("%d passed" % n)
+
+
+def test_repo_hygiene_long_wait_named_in_flight_is_silent():
+    """repo-reviewer W2 finding 1: a worker named in flight whose `site wait --sweep` has been pending 3 days (a sweep
+    can run for days) is neither folded nor listed"""
+    t, r = world()
+    tdir = os.path.join(t, "transcripts")
+    aid = "a" + "e" * 16
+    feature(r, ".claude/worktrees/agent-%s" % aid, "worktree-agent-%s" % aid, merge=True)
+    iso = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(time.time() - 3 * 86400))
+    waiting_transcript(tdir, aid, notified=False, launched=iso)
+    open(os.path.join(r, "STUDIES.md"), "w").write("# Studies\n\n## s1: open\n\n- status: running\n- in flight: "
+                                                    "worker %s, its site wait --sweep\n" % aid)
+    rc, out = hygiene(r, dict(os.environ, HYGIENE_TRANSCRIPTS=tdir), "--fold-agents")
+    assert os.path.isdir(os.path.join(r, ".claude/worktrees/agent-" + aid)), out
+    assert aid not in out, out

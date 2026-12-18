@@ -186,7 +186,7 @@ def sections_text(text):
     hs = list(HEADING.finditer(text))
     for h, nxt in zip(hs, hs[1:] + [None]):
         chunk = text[h.start() + 3:nxt.start() - 1] if nxt else text[h.start() + 3:]   # less the newline before nxt
-        st = re.search(r"^- status:\s*(.*)$", chunk, re.M)
+        st = re.search(r"^- status:[ \t]*(.*)$", chunk, re.M)
         runs = re.search(r"^- runs:\s*(.*)$", chunk, re.M)
         out[h.group(1)] = {"done": bool(st) and st.group(1).strip().lower().startswith("done"),
                            "runs": [g.strip(" `") for g in runs.group(1).split(",") if g.strip(" `")] if runs else [],

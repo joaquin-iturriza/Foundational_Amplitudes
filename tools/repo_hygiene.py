@@ -18,8 +18,8 @@ The check (always): what live work does not explain, each listed with why:
   worktree_merged     a worktree (not the main checkout) whose HEAD is in trunk and that is not an agent's running one
   agent_unknown       an agent worktree whose agent has no transcript under HYGIENE_TRANSCRIPTS (never folded)
   agent_waiting_stale an ended agent with a background launch pending over 2 days (never folded)
-  agent_flight_stale  an ended agent a not-done section's "in flight" names, quiet over 2 days with no launch pending,
-                      or with one pending over 2 days: a stale id (never folded)
+  agent_flight_stale  an ended agent a not-done section's "in flight" names, quiet over 2 days with no launch pending:
+                      a stale id (never folded)
   agent_unmerged      an ended agent's worktree with commits trunk lacks (folding it would lose them: a person decides)
   trial_done          a model-trial arm whose run is recorded (remove it with scripts/remove_worktree.sh <wt> --discard)
   branch_merged       a local branch other than trunk/main, checked out in no worktree, already in trunk
@@ -102,7 +102,7 @@ def in_flight_ids():
     out = {}
     # the split and the done test of tools/studies_index.py and sweep/prune.py (tests/test_studies_index.py checks all three)
     for sec in (x for x in re.split(r"(?m)^(?=## [A-Za-z0-9_.-]+:)", text) if x.startswith("## ")):
-        st = re.search(r"^- status:\s*(.*)$", sec, re.M)
+        st = re.search(r"^- status:[ \t]*(.*)$", sec, re.M)
         if st and st.group(1).strip().lower().startswith("done"):
             continue
         study = sec.splitlines()[0][3:].split(":")[0].strip()
@@ -167,16 +167,13 @@ def main():
             aid = os.path.basename(p)[len("agent-"):]
             st = agent_state(aid)
             since = pending_launch(aid) if st == "ended" else None
-            if st == "ended" and aid in flight and (time.time() - since > STALE_LAUNCH_S if since is not None
-                                                    else time.time() - quiet_since(aid) > STALE_LAUNCH_S):
-                # named in flight with nothing pending and quiet over 2 days (or a launch pending that long): a stale
-                # id; inside that window it is a worker whose wait just ended, not yet resumed, kept silently
+            if st == "ended" and aid in flight and since is None and time.time() - quiet_since(aid) > STALE_LAUNCH_S:
+                # named in flight with nothing pending and quiet over 2 days: a stale id. Inside that window it is a
+                # worker whose wait just ended, not yet resumed; with a launch pending it waits (a sweep can run for
+                # days): both kept silently
                 found.append(("agent_flight_stale", rel, "agent %s ended with %s, but %s's \"in flight\" names it: "
                               "resume it, or clear its id from the field (HEAD %s)" % (
-                                  aid, "no background launch pending and quiet over 2 days" if since is None else
-                                  "a launch pending since %s (over 2 days)" % time.strftime("%Y-%m-%d %H:%M",
-                                                                                          time.localtime(since)),
-                                  flight[aid], "in trunk" if merged else "has commits trunk lacks")))
+                                  aid, "no background launch pending and quiet over 2 days", flight[aid], "in trunk" if merged else "has commits trunk lacks")))
                 if br:
                     live_branches.add(br)
                 continue

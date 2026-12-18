@@ -41,7 +41,7 @@ def sections(text):
 
 
 def status(sec):
-    st = re.search(r"^- status: (.*)$", sec, re.M)
+    st = re.search(r"^- status:[ \t]*(.*)$", sec, re.M)
     return st.group(1).strip() if st else "?"
 
 
@@ -255,7 +255,7 @@ def hold_mismatches(text):
         return ["  the item ledger could not be read: %s" % e]
     out = []
     for study, sec in sections(text):
-        st = re.search(r"^- status: (.*)$", sec, re.M)
+        st = re.search(r"^- status:[ \t]*(.*)$", sec, re.M)
         st = st.group(1).strip() if st else "?"
         it = items.get(study)
         if it is None:

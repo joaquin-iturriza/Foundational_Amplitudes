@@ -261,7 +261,7 @@ W_DOC = """# Studies
 
 ## d: item without --match
 
-- status: running
+- status:running
 
 ## e: Done in capitals, no item
 
@@ -301,7 +301,10 @@ def test_w2_field_gaps_and_told_in_done():
 
 def test_w2_three_section_parsers_agree():
     sys.path.insert(0, os.path.join(ROOT, "sweep"))
-    import prune
+    try:
+        import prune
+    finally:
+        sys.path.pop(0)
     path = os.path.join(tempfile.mkdtemp(), "S.md")
     open(path, "w").write(W_DOC)
     os.environ["HYGIENE_STUDIES"] = path
