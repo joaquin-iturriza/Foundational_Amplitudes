@@ -91,7 +91,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 - folder: analysis/extrap_explain/
 - runs: xexpl_*
-- in flight: study-worker restarted 2026-12-18 ~19:00 (the third on this section): FA-jeanzay-fca9d4d2 (CPU read of the 659 Jean Zay cells' best_step and test-row sets, storyline4b.py ft_remote @f080d1257)
+- in flight: study-worker restarted 2026-12-18 ~19:00 (the third on this section): step 10 (c) dsigma reads, scripts/job_zero_shot_parent.sh with the groups of storyline4b.py ft_dsigma_jobs (commands at 099d192d9..07ab7fbe8d, ~5.2 GPU-h estimated): Jean Zay FA-jeanzay-0e93f9fc (dc_ssx_zhh), e64c37e3 (v4_ddx_hhwpwm), b7edf77a (v4_ddx_httx), eeacd3d2 (v4_epem_hhvevex), 652728fb (v4_gg_httx); CC interactive FA-ccin2p3-42cde7f1 7186bd90 9eccaccf a06b6bee b73ac03d (the 8 CC cells and the control); then CPU reads ft_dsigma_remote per site; repo-reviewer rerun on the post-FIX commits
 - status: running
 - question: When the network predicts a process it never trained on, what does it do with the kinematic distributions (D632): does it copy a close trained process (e.g. q q~ -> t t~ H trained, g g -> t t~ H predicted, or the reverse: their threshold behaviours differ, s-wave vs p-wave-like, so a copy gets the threshold wrong), does extra conditioning (quantum numbers, diagrams) change that, can it be fixed, what happens with extra legs (Z+ng, W+ng, the multi-Higgs and t t~ H families: storyline 4b), and which trained process does the network treat as closest (an established representation-similarity measure: CKA or nearest neighbours of the per-process mean embedding, attribution), and in general how it organises processes, classes and particles (explainable AI)?
 - his words:
