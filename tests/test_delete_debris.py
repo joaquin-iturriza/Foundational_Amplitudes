@@ -31,10 +31,23 @@ def _tree(t):
     return s, p, b
 
 
-def _run(s, p, b, *args):
-    env = dict(os.environ, SCRATCH=s, PROJECT_DIR=p, PATH=b + os.pathsep + os.environ["PATH"], USER="x")
-    return subprocess.run([sys.executable, TOOL, "--manifest", os.path.join(s, "..", "m.tsv"), *args], env=env,
-                          capture_output=True, text=True, check=True).stdout
+def holds_env(studies, blob=None, age_h=0.0, holds=()):
+    """CCORCH_HOLDS as `site` passes it (design H11), its blob that of `studies` unless given"""
+    import hashlib, json
+    b = open(studies, "rb").read()
+    return json.dumps({"ts": time.time() - age_h * 3600, "holds": [list(h) for h in holds],
+                       "studies_blob": blob or hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest()})
+
+
+def _run(s, p, b, *args, blob=None, check=True):
+    st = os.path.join(s, "..", "STUDIES.md")       # a section-less STUDIES.md unless the test wrote one
+    if not os.path.exists(st):
+        open(st, "w").write("# Studies\n")
+    env = dict(os.environ, SCRATCH=s, PROJECT_DIR=p, PATH=b + os.pathsep + os.environ["PATH"], USER="x",
+               CCORCH_HOLDS=holds_env(st, blob))
+    r = subprocess.run([sys.executable, TOOL, "--manifest", os.path.join(s, "..", "m.tsv"), "--studies", st, *args],
+                       env=env, capture_output=True, text=True, check=check)
+    return r.stdout if check else r
 
 
 def test_deletes_only_debris():
@@ -123,7 +136,7 @@ def test_preds_old_unnamed_only():
         for kept in ("zz_v4_short_armnamed", "zz_v4_short_armnamed_seed2", "zz_v4_short_armhandoff", "zz_v4_long_best_livejob", "zz_v4_short_armnew", "zz_v4_signext",
                      "zz_catft", "zeroshot_old1"):
             assert kept in left, (kept, out)
-        assert "KEPT preds zz_v4_short_armnamed: named by an open entry's open work" in out
+        assert "KEPT preds zz_v4_short_armnamed: named by an open study's open work" in out
         assert "KEPT preds zz_v4_long_best_livejob: named by a live job" in out
         assert "deleted preds: 3 entries" in out
         assert len(open(os.path.join(s, "..", "m.tsv")).read().splitlines()) == 3

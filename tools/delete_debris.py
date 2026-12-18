@@ -12,8 +12,8 @@ CPU job (scripts/job_delete_debris.sh), never on a login node. Classes, each re-
            inventory listed them ($SCRATCH/zz_unshift/inventory.json "caches"): no recipe resolves to them once the
            corrected pools carry their new recipe_id (plan ladder_data_check), kept if a live slurm job names the key
   preds    the per-event zero-shot prediction dirs scripts/job_catalog_v3_short.sh writes ($SCRATCH/zz_v4_short_*,
-           zz_v4_long_*, with their .prev_* copies) with no file newer than --pred-days, kept when an open plan entry (not done
-           or withdrawn; any field but findings, history, evidence, dead_ends: D606) or a live slurm job of the user (scontrol record or stdout) names the
+           zz_v4_long_*, with their .prev_* copies) with no file newer than --pred-days, kept when a not-done study's section, or
+           its frozen plan entry (any field but findings, history, evidence, dead_ends: D606), or a live slurm job of the user (scontrol record or stdout) names the
            dir or its arm (D605, 2026-11-28: "Then of course delete them, why would they even be there in the first
            place?"); run after every prune pass by scripts/prune_site.sh so they never pile up again
   listed   the run dirs (runs/kit/<run>) or their per-event prediction subdirs (runs/kit/<run>/preds) named one per line
@@ -44,6 +44,8 @@ CPU job (scripts/job_delete_debris.sh), never on a login node. Classes, each re-
            _torch_load reads <run>/models without it); only with --classes link_listed
 Scheduler logs (*.out in the checkout root) are never deleted here: committed analyses parse them (ws_objective_check.py,
 cited as % src: in docs/results.tex; size_figs.py), so they are evidence, not debris (design review 2026-11-25).
+preds and run_preds read the study words of this checkout's STUDIES.md: when it is not the laptop's committed one
+(CCORCH_HOLDS' studies_blob, passed by `site`), they delete nothing and print SKIPPED.
 A class whose listed total exceeds 2x its expected size (--expect-gib) is skipped and reported. Writes the manifest (class, apparent bytes, path) to --manifest before deleting anything, then deletes and prints the
 apparent GiB per class. --dry-run lists only.
     python tools/delete_debris.py --manifest $SCRATCH/zz_cc_disk/deleted.tsv [--dry-run]
@@ -183,13 +185,10 @@ def live_text():
 
 def pred_dirs(scratch, pred_days, plan):
     """(path, None) for each prediction dir to delete, (path, why) for each kept one"""
-    import fnmatch, yaml
-    # D606 (2026-11-28): an entry reads a prediction dir only through work still to do, so a not-done entry counts
-    # whole but for its past-only fields (arms whose runs it used, not a read to come)
-    past = ("findings", "history", "evidence", "dead_ends")
-    texts = [yaml.safe_dump({k: v for k, v in e.items() if k not in past}) for e in yaml.safe_load(open(plan))["entries"]
-             if e.get("status") not in ("done", "withdrawn")]
-    words = set(re.findall(r"[A-Za-z0-9_.*-]+", "\n".join(texts)))
+    import fnmatch
+    # D606 (2026-11-28): a study reads a prediction dir only through work still to do: not-done sections whole, and a
+    # frozen plan entry (whose section is not done) but for its past-only fields (sweep/prune.py open_words)
+    words = set().union(*open_entry_words(plan).values())
     # a glob naming the whole class (zz_v4_*, zz_v4_short_*, written by this entry's own record) names no reader
     globs = [w for w in words if "*" in w and len(w.replace("*", "")) >= 6
              and not (w.split("*")[0] and any(x.startswith(w.split("*")[0]) for x in PRED_PREFIXES))]
@@ -206,7 +205,7 @@ def pred_dirs(scratch, pred_days, plan):
             elif e.name in live or arm in live:
                 yield e.path, "named by a live job"
             elif {e.name, arm, base} & words or any(fnmatch.fnmatch(n, g) for n in (e.name, arm) for g in globs):
-                yield e.path, "named by an open entry's open work"
+                yield e.path, "named by an open study's open work"
             elif now - newest(e.path) <= pred_days * 86400:
                 yield e.path, "written within %g days" % pred_days
             else:
@@ -214,12 +213,22 @@ def pred_dirs(scratch, pred_days, plan):
 
 
 def open_entry_words(plan, skip=()):
-    """{entry id: the words of its open work}: not-done entries, every field but the past-only ones (D606)"""
-    import yaml
-    past = ("findings", "history", "evidence", "dead_ends")
-    return {e["id"]: set(re.findall(r"[A-Za-z0-9_.*-]+", yaml.safe_dump({k: v for k, v in e.items() if k not in past})))
-            for e in yaml.safe_load(open(plan))["entries"]
-            if e.get("status") not in ("done", "withdrawn") and e.get("id") not in skip}
+    """{study id: the words of its open work}: sweep/prune.py open_words() over this checkout's STUDIES.md and the
+    frozen plan (design H11)"""
+    sys.path.insert(0, os.path.join(ROOT, "sweep"))
+    import prune
+    return prune.open_words(STUDIES_MD, plan_file=plan, skip=skip)
+
+
+def words_skip():
+    """why the classes that read study words (preds, run_preds) delete nothing now, else None: this site's STUDIES.md
+    differs from the laptop's committed one (or CCORCH_HOLDS is missing or stale, which raises)"""
+    sys.path.insert(0, os.path.join(ROOT, "sweep"))
+    import prune
+    return prune.words_current(STUDIES_MD)
+
+
+STUDIES_MD = None     # --studies: this checkout's STUDIES.md unless a test names another
 
 
 def reader_patterns(words):
@@ -439,7 +448,10 @@ def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None, list
                     yield "link_listed", p
                 else:
                     print("ABSENT link %s" % k)
-    if "run_preds" in classes:
+    skip = words_skip() if {"run_preds", "preds"} & set(classes) else None
+    for c in sorted({"run_preds", "preds"} & set(classes)) if skip else ():
+        print("SKIPPED %s: %s; nothing of it is deleted" % (c, skip))
+    if "run_preds" in classes and not skip:
         kept = {}
         for p, why in run_pred_files(roots, plan):
             if why:
@@ -452,7 +464,7 @@ def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None, list
                 yield "run_preds", p
         for why, (n, b) in sorted(kept.items()):
             print("KEPT run_preds: %d files, %.2f GiB: %s" % (n, b / 2 ** 30, why))
-    if "preds" in classes:
+    if "preds" in classes and not skip:
         for p, why in pred_dirs(scratch, pred_days, plan):
             if why:
                 print("KEPT preds %s: %s" % (os.path.basename(p), why))
@@ -466,7 +478,8 @@ def main():
     ap.add_argument("--scratch-days", type=float, default=3.0)
     ap.add_argument("--classes", default="smoke,mmap,scratch,smoke_models")
     ap.add_argument("--pred-days", type=float, default=7.0, help="preds: kept while any file is newer")
-    ap.add_argument("--plan", default=os.path.join(ROOT, "plan", "plan.yaml"))
+    ap.add_argument("--plan", default=os.path.join(ROOT, "plan", "plan.yaml"), help="the frozen plan (design H11)")
+    ap.add_argument("--studies", default=None, help="STUDIES.md (default: this checkout's)")
     ap.add_argument("--list", default=None, help="listed: a committed file of run dirs / run preds dirs, one per line")
     ap.add_argument("--expect-gib", default="smoke=1.4,mmap=4.8,catft=17.0,lxplus_copy=27.0,scratch=2.2,smoke_models=7.0,preds=27.6,mmap_shifted=16.8,run_preds=30.0,mg_listed=0.1,stale_alphas=1.0,link_listed=0.001",
                     help="the inventory's apparent GiB per class (FA-ccin2p3-b949c4ee); a class listing over 2x is skipped")
@@ -474,6 +487,8 @@ def main():
                     "$PROJECT_DIR/runs_from_lxplus, $RESULTS_DIR, $SWEEP_DIR)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
+    global STUDIES_MD
+    STUDIES_MD = a.studies
     scratch = os.environ["SCRATCH"]
     import fcntl              # one pass at a time: the prune pass and a manual job raced on 2026-11-28 (ccj_a88b95e2bac7)
     os.makedirs(os.path.join(scratch, "zz_cc_disk"), exist_ok=True)

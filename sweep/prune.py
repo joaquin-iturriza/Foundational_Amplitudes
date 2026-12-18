@@ -10,7 +10,9 @@ Run on a site (through `site run`); without --apply it prints what it would dele
      (lowest val_loss at the top fidelity among this site's results) loses all its models
   4. ... and its plots (*.png, *.pdf) and prediction arrays (preds_*.npz)
 A trial named as a fine-tune parent (fine_tune.pretrained_path) by any sweep config in the checkout or on this site is
-never touched. config.yaml, logs, metrics, data_stats.json and the tokenizer are always kept, so a run can be
+never touched, nor is any trial of a sweep an open study holds (open_holds(): the active and held site items'
+globs, which `site` passes as CCORCH_HOLDS, and the not-done sections' `- runs:` globs; without fresh holds nothing
+is pruned). config.yaml, logs, metrics, data_stats.json and the tokenizer are always kept, so a run can be
 re-scored or rerun from its config. The manifest comes before any deletion: per sweep, one PRUNE JSON line (every
 trial's hp, fidelity, val_loss, per-process losses, run dir, what is deleted and its size) is printed to stdout and
 flushed first (scripts/prune_site.sh appends it to the laptop's prune/<site>.jsonl), then runs/<sweep>/PRUNED.json is
@@ -169,15 +171,89 @@ RECENT_H = 6       # a trial dir written to this recently may belong to a live r
 
 
 OPEN_STATUS = ("running", "waiting_user", "held")
+HOLDS_MAX_AGE_H = 6   # the prune's own --every 6: CC's prune is a queued CPU job, run with holds read one interval earlier
 
 
-def open_globs(plan_file=None):
-    """Sweep-name globs (`match`) of the plan entries still open: what they ran is still read (llm_compare's untuned
-    control lost its model on 2026-11-24 to rule 2 while the entry was open). An unreadable plan raises: no blind prune."""
-    import fnmatch, yaml
-    d = yaml.safe_load(open(plan_file or os.path.join(REPO, "plan", "plan.yaml")))
-    return [(e["id"], g.strip()) for e in d["entries"] if e.get("status") in OPEN_STATUS
-            for g in (e.get("match") or "").split(",") if g.strip()]
+def sections(path=None):
+    """{study id: {"done", "runs", "text"}} of STUDIES.md's sections (`## <id>: <title>`): done when its `- status:`
+    line starts with done; runs, the globs of its `- runs: <globs>` line (comma-separated, as the item's --match).
+    An unreadable STUDIES.md raises: no blind prune."""
+    out = {}
+    for chunk in open(path or os.path.join(REPO, "STUDIES.md")).read().split("\n## ")[1:]:
+        sid = chunk.split("\n", 1)[0].split(":", 1)[0].strip()
+        st = re.search(r"^- status:\s*(.*)$", chunk, re.M)
+        runs = re.search(r"^- runs:\s*(.*)$", chunk, re.M)
+        out[sid] = {"done": bool(st) and st.group(1).strip().lower().startswith("done"),
+                    "runs": [g.strip(" `") for g in runs.group(1).split(",") if g.strip(" `")] if runs else [],
+                    "text": chunk}
+    return out
+
+
+def _frozen_plan(plan_file=None):
+    """plan/plan.yaml's entries: frozen since 2026-12-17 (91020ccbc), kept as the record design H11 reads"""
+    import yaml
+    return yaml.safe_load(open(plan_file or os.path.join(REPO, "plan", "plan.yaml")))["entries"]
+
+
+def ccorch_holds(now=None):
+    """CCORCH_HOLDS as `site` exported it: {"ts", "holds": [[item, glob]], "studies_blob"}, read from the run registry on
+    the laptop at each command. Raises when missing (a command started by hand or by an old `site`) or older than
+    HOLDS_MAX_AGE_H (a queued job that waited too long): nothing is deleted blind."""
+    raw = os.environ.get("CCORCH_HOLDS")
+    if not raw:
+        raise RuntimeError("CCORCH_HOLDS not set: holds come from the run registry through `site`; nothing is deleted")
+    h = json.loads(raw)
+    age = ((now or time.time()) - float(h["ts"])) / 3600
+    if age > HOLDS_MAX_AGE_H:
+        raise RuntimeError("CCORCH_HOLDS read %.1f h ago (over %d h): nothing is deleted; the next pass reads fresh ones"
+                           % (age, HOLDS_MAX_AGE_H))
+    return h
+
+
+def open_holds(studies=None, plan_file=None, now=None):
+    """[(study or item id, sweep glob)] whose runs are never pruned (design H11): every active and held site item's
+    --match (CCORCH_HOLDS), plus the `- runs:` globs of STUDIES.md's not-done sections, plus a frozen plan entry's
+    `match` while no section of its id exists or that section is not done (a study done in its section is prunable
+    again, D19). llm_compare's untuned control lost its model on 2026-11-24 while its entry was open."""
+    holds = [(i, g) for i, g in ccorch_holds(now)["holds"]]
+    secs = sections(studies)
+    holds += [(sid, g) for sid, s in secs.items() if not s["done"] for g in s["runs"]]
+    holds += [(e["id"], g.strip()) for e in _frozen_plan(plan_file) if e.get("status") in OPEN_STATUS
+              and not secs.get(e["id"], {}).get("done") for g in (e.get("match") or "").split(",") if g.strip()]
+    return holds
+
+
+def git_blob(path):
+    """`git hash-object <path>`, without git"""
+    import hashlib
+    b = open(path, "rb").read()
+    return hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest()
+
+
+def words_current(studies=None, now=None):
+    """None when this checkout's STUDIES.md is the laptop's committed one (CCORCH_HOLDS' studies_blob, the laptop's
+    `git rev-parse HEAD:STUDIES.md`), else why not: a site's copy can lag without limit, and the word holds read it"""
+    want = ccorch_holds(now).get("studies_blob")
+    have = git_blob(studies or os.path.join(REPO, "STUDIES.md"))
+    if not want:
+        return "the laptop's STUDIES.md blob was not passed"
+    return None if want == have else "STUDIES.md here (%s) is not the laptop's (%s)" % (have[:10], want[:10])
+
+
+def open_words(studies=None, plan_file=None, skip=(), past=("findings", "history", "evidence", "dead_ends")):
+    """{study id: the words of its open work}: every not-done section's text, plus the frozen plan words (every field
+    but the past-only ones, D606; past=() for the whole record) of a not-done entry whose section is absent or not done. Callers check
+    words_current() first: these come from this checkout's STUDIES.md."""
+    secs = sections(studies)
+    w = {sid: set(re.findall(r"[A-Za-z0-9_.*-]+", s["text"])) for sid, s in secs.items()
+         if not s["done"] and sid not in skip}
+    import yaml
+    for e in _frozen_plan(plan_file):
+        if e.get("status") in ("done", "withdrawn") or e.get("id") in skip or secs.get(e.get("id"), {}).get("done"):
+            continue
+        w.setdefault(e["id"], set()).update(re.findall(r"[A-Za-z0-9_.*-]+", yaml.safe_dump(
+            {k: v for k, v in e.items() if k not in past})))
+    return w
 
 
 def plan_sweep(sweep, q, protect, apply, dags=frozenset(), exclude=(), holds=()):
@@ -188,7 +264,7 @@ def plan_sweep(sweep, q, protect, apply, dags=frozenset(), exclude=(), holds=())
     if hold:
         for root in RUN_ROOTS:
             for td in sorted(glob.glob(os.path.join(siteconf.PROJECT_DIR, root, sweep, "trial_*"))):
-                print("PROTECTED %s (open plan entry %s)" % (os.path.relpath(td, siteconf.PROJECT_DIR), hold[0]))
+                print("PROTECTED %s (open study %s)" % (os.path.relpath(td, siteconf.PROJECT_DIR), hold[0]))
         return None
     tf = top_fidelity(sweep)
     res = results(sweep)
@@ -378,7 +454,7 @@ def main():
     q = _queue()                     # raises on a failed scheduler query: nothing is pruned blind
     dags = live_dags()
     protect = parents() | delta_runs()
-    holds = open_globs()
+    holds = open_holds()            # raises without fresh registry holds: no blind prune
     names = set()
     for root in RUN_ROOTS:
         for d in glob.glob(os.path.join(siteconf.PROJECT_DIR, root, "*")):

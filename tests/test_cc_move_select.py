@@ -1,4 +1,4 @@
-"""cc_move_select keeps the runs of open plan entries (2026-12-04: the CC move took the open ft_edge entry's ftedge_s3_*
+"""cc_move_select keeps the runs of open studies (2026-12-04: the CC move took the open ft_edge entry's ftedge_s3_*
 trials off CC), and ft_edge's readout.collect keeps a run's earlier read when it is missing now."""
 import json, os, sys
 
@@ -9,11 +9,13 @@ sys.path.insert(0, os.path.join(ROOT, "tools")); sys.path.insert(0, os.path.join
 sys.path.insert(0, os.path.join(ROOT, "analysis", "ft_edge"))
 
 
-def test_open_entry_runs_are_held(tmp_path):
-    import cc_move_select, prune
+def test_open_entry_runs_are_held(tmp_path, monkeypatch):
+    import cc_move_select, prune, time
     plan = tmp_path / "plan.yaml"
     plan.write_text("entries:\n- {id: ft_edge, status: running, match: 'ftedge_*'}\n- {id: old, status: done, match: 'dsave_*'}\n")
-    holds = prune.open_globs(str(plan))
+    (tmp_path / "STUDIES.md").write_text("# Studies\n")
+    monkeypatch.setenv("CCORCH_HOLDS", json.dumps({"ts": time.time(), "holds": [], "studies_blob": None}))
+    holds = prune.open_holds(str(tmp_path / "STUDIES.md"), str(plan))
     assert cc_move_select.held("ftedge_s3_ft_ee_ttbar_nlo_002/trial_1641", holds) == "ft_edge"
     assert cc_move_select.held("dsave_s2_ft_bbx_zz/trial_0001", holds) is None
     assert cc_move_select.held("xftedge_a/trial_1", holds) is None

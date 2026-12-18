@@ -22,9 +22,10 @@ find "$SCRATCH/zz_catft" "$SCRATCH/zz_catft_lowloss2" "$SCRATCH/zz_catft_lowloss
 awk -F'\t' '{s+=$1;n++} END {printf "CATFT listed %d model files, %.2f GiB\n", n, s/2^30}' "$M"
 cut -f2 "$M" | tr '\n' '\0' | xargs -0 -r rm -f --
 echo "DF catft $(df -B1M "$SCRATCH" | tail -1)"
-# in use: the recipes of the last 14 days' run and sweep configs, plus every recipe the not-done plan entries name
-# (their full plan/plan.yaml records, held ones included, read here at run time)
-python analysis/storage/cache_readers.py --days 14 --plan plan/plan.yaml > "$O/cache_readers.txt"; cat "$O/cache_readers.txt"
+# in use: the recipes of the last 14 days' run and sweep configs, plus every recipe an open study names (STUDIES.md's
+# not-done sections, held ones included, and the frozen plan/plan.yaml; sweep/prune.py open_words, read here at run
+# time); no census when they cannot be read (this checkout's STUDIES.md is not the laptop's, design H11)
+python analysis/storage/cache_readers.py --days 14 --plan plan/plan.yaml > "$O/cache_readers.txt" || { cat "$O/cache_readers.txt"; echo READERS_FAILED; exit 1; }; cat "$O/cache_readers.txt"
 INUSE="$(grep '^INUSE' "$O/cache_readers.txt" | cut -f2)"
 set -f                     # the in-use globs go to cache_census as written
 python analysis/storage/cache_census.py --in-use $INUSE --days 14 --workers 4 > "$O/census_d556.tsv" 2> "$O/census_d556.err"

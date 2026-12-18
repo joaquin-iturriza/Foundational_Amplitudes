@@ -6,7 +6,9 @@ read from the trials' own logs instead: per trial, the lowest val_loss_no_reg it
 (training.iterations). A copy is never resumed, so its sweep is finished: as prune.py does for a finished sweep, every
 other trial loses its models (a lower-fidelity trial of a multi-fidelity sweep, a trial that crashed). Kept whole: the best trial, every
 trial named anywhere in the repo's job scripts, sweep configs, Delta lists or analysis files (runs/<sweep>/trial_N),
-every fine-tune parent sweep/prune.py protects (its parents(), this site's sweep configs included), and every trial written to in the last 6 h. Without --apply it prints the plan; with it, the manifest (per trial what is
+every fine-tune parent sweep/prune.py protects (its parents(), this site's sweep configs included), every trial of a sweep
+an open study holds (sweep/prune.py open_holds(): the site items' globs `site` passes as CCORCH_HOLDS; without fresh
+holds nothing is pruned), and every trial written to in the last 6 h. Without --apply it prints the plan; with it, the manifest (per trial what is
 deleted and its size) is printed to stdout as one PRUNE_COPIES JSON line before anything is deleted, then written to
 <root>/PRUNED_COPIES_<time>.json through a temporary file renamed into place; on ENOSPC the deletion proceeds on the
 stdout copy and the file write is retried after it, any other failure to write it deletes nothing.
@@ -83,12 +85,15 @@ def main():
     ap.add_argument("--apply", action="store_true")
     a = ap.parse_args()
     refs, now = referenced(), time.time()
+    import fnmatch, prune                                     # sweep/ is on sys.path via referenced()
+    holds = prune.open_holds()                                # raises without fresh registry holds: no blind prune
     plan, freed, kept_bytes = [], 0, 0
     for sd in sorted(glob.glob(os.path.join(a.root, "*"))):
         tds = sorted(glob.glob(os.path.join(sd, "trial_*")))
         if len(tds) < 2 or not any(model_files(t) for t in tds):
             continue
         sweep = os.path.basename(sd)
+        hold = next((i for i, g in holds if fnmatch.fnmatchcase(sweep, g)), None)
         info = {td: (iterations(td),) + best_val(td) for td in tds}
         top = max((it for it, _, _ in info.values() if it is not None), default=None)
         done = {td: v for td, (it, v, _) in info.items() if it == top and v is not None}
@@ -111,7 +116,9 @@ def main():
             sz = sum(os.path.getsize(f) for f in mf)
             tail = "%s/%s" % (sweep, os.path.basename(td))
             newest = __import__("prune").newest_mtime(td)  # sweep/ is on sys.path via referenced()
-            if td == best:
+            if hold:
+                why = "held by open study %s" % hold
+            elif td == best:
                 why = "the sweep's best (val %.4g)" % done[td]
             elif tail in refs:
                 why = "referenced in the repo"

@@ -15,15 +15,27 @@ PLAN = """entries:
 """
 
 
-def _run(t, rid):
+def holds_env(studies, blob=None):
+    import hashlib, json, time
+    b = open(studies, "rb").read()
+    return json.dumps({"ts": time.time(), "holds": [],
+                       "studies_blob": blob or hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest()})
+
+
+def _run(t, rid, blob=None, check=True):
     os.makedirs(os.path.join(t, "amp_mmap_cache", "k1", "d1"))
     open(os.path.join(t, "amp_mmap_cache", "k1", "key_doc.json"), "w").write(
         '{"names": ["x"], "pools": {"train": [["%s", 1, "h"]]}}' % rid)
     open(os.path.join(t, "amp_mmap_cache", "k1", "d1", "last_used"), "w").close()
     open(os.path.join(t, "plan.yaml"), "w").write(PLAN)
-    env = dict(os.environ, SCRATCH=t, SWEEP_DIR="", PATH="/nonexistent:" + os.environ["PATH"])
-    return subprocess.run([sys.executable, TOOL, "--days", "1", "--plan", os.path.join(t, "plan.yaml")], env=env,
-                          capture_output=True, text=True, check=True, cwd=ROOT).stdout
+    st = os.path.join(t, "STUDIES.md")
+    if not os.path.exists(st):
+        open(st, "w").write("# Studies\n")
+    env = dict(os.environ, SCRATCH=t, SWEEP_DIR="", PATH="/nonexistent:" + os.environ["PATH"],
+               CCORCH_HOLDS=holds_env(st, blob))
+    r = subprocess.run([sys.executable, TOOL, "--days", "1", "--plan", os.path.join(t, "plan.yaml"), "--studies", st],
+                       env=env, capture_output=True, text=True, check=check, cwd=ROOT)
+    return r.stdout if check else r
 
 
 def test_plan_recipes_and_key_link():
@@ -41,6 +53,20 @@ def test_plan_recipes_and_key_link():
         assert "1 train pools, 0 of in-use recipes -" in next(l for l in _run(t, "madeuprid").splitlines()
                                                              if l.startswith("MMAP"))
 
+
+def test_section_recipes_and_blob(tmp_path):
+    """design H11: a recipe only a not-done section names is in use; a STUDIES.md that is not the laptop's gives no
+    in-use list (SKIPPED, exit 3), so no census runs on a short one"""
+    md = ("# Studies\n\n## s1: x\n\n- status: held\n- next: read ref_solo_ee_uu pools\n"
+          "\n## s2: y\n\n- status: done\n- next: vob_ee_uu_nlo\n")
+    for t in (tmp_path / "a", tmp_path / "b"):
+        t.mkdir()
+        (t / "STUDIES.md").write_text(md)
+    out = _run(str(tmp_path / "a"), "madeuprid")
+    inuse = set(next(l for l in out.splitlines() if l.startswith("INUSE")).split("\t")[1].split())
+    assert "ref_solo_ee_uu.yaml" in inuse, inuse
+    r = _run(str(tmp_path / "b"), "madeuprid", blob="0" * 40, check=False)
+    assert r.returncode == 3 and "SKIPPED in-use list" in r.stdout and "INUSE" not in r.stdout, r.stdout
 
 if __name__ == "__main__":
     test_plan_recipes_and_key_link(); print("ok")

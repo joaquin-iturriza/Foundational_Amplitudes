@@ -1,0 +1,283 @@
+"""Prune holds after the plan (design H11, plan/design_2026-12.txt): glob holds come from the run registry through
+CCORCH_HOLDS (`site run` / `site submit` export it, read on the laptop at each command), word holds from the not-done
+sections, with the word classes skipped when the site's STUDIES.md is not the laptop's. No test reaches a site.
+
+  P1  a sweep started by `site run --item X` in a checkout whose STUDIES.md lacks X's section is held
+  P2  CCORCH_HOLDS missing -> raises; 7 h old -> raises (prune.py main, prune_copies, cc_move_select all go through it)
+  P3  prune_copies.py holds a matching model
+  P4  a prediction dir named only in a not-done section's text is kept
+  P5  a STUDIES.md blob that differs from the laptop's -> the word classes are skipped
+  P6  a study done in its section but open in the frozen plan -> prunable; not done -> held; a `- runs:` line holds
+  P7  the other projects' `site run` and `site submit` unchanged (against the pre-H11 site)
+Run:  .venv-cpu/bin/python -m pytest tests/test_prune_holds.py
+"""
+import _tmpdir  # noqa: F401
+import argparse, contextlib, io, json, os, subprocess, sys, time
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, "sweep")); sys.path.insert(0, os.path.join(ROOT, "tools"))
+import prune                                       # noqa: E402
+from test_run_done_waiter import load_site         # noqa: E402
+from test_delete_debris import _tree, holds_env as dd_holds, TOOL as DD   # noqa: E402
+
+BIN = os.path.expanduser("~/.local/bin")
+OLD_SITE = os.path.join(BIN, "site.bak-20261218-H11")
+
+
+def repo(tmp, monkeypatch, plan="entries: []\n", studies="# Studies\n", holds=(), age_h=0.0, blob=None):
+    """a checkout with STUDIES.md and the frozen plan, and the CCORCH_HOLDS `site` would pass"""
+    os.makedirs(os.path.join(tmp, "plan"), exist_ok=True)
+    open(os.path.join(tmp, "plan", "plan.yaml"), "w").write(plan)
+    open(os.path.join(tmp, "STUDIES.md"), "w").write(studies)
+    monkeypatch.setattr(prune, "REPO", str(tmp))
+    env = json.dumps({"ts": time.time() - age_h * 3600, "holds": [list(h) for h in holds],
+                      "studies_blob": blob or prune.git_blob(os.path.join(tmp, "STUDIES.md"))})
+    monkeypatch.setenv("CCORCH_HOLDS", env)
+    return env
+
+
+def no_site(*a, **k):
+    raise AssertionError("a test reached for a site")
+
+
+@pytest.fixture
+def site(tmp_path, monkeypatch):
+    """the current site on a scratch registry, with a local FA checkout whose committed STUDIES.md lacks X"""
+    m = load_site(str(tmp_path / "reg"))
+    os.makedirs(m.HOME, exist_ok=True)
+    m.run_ssh = m.rank_sites = m.ensure_gate = m.check_not_stale = no_site
+    wc = tmp_path / "wc"
+    wc.mkdir()
+    (wc / "STUDIES.md").write_text("# Studies\n\n## other: o\n\n- status: running\n")
+    subprocess.run("git init -q && git add STUDIES.md && git -c user.name=t -c user.email=t@t commit -qm x",
+                   shell=True, cwd=wc, check=True)
+    cfg = m.cfg_projects()
+    cfg = {k: dict(v) for k, v in cfg.items()}
+    cfg["FA"]["local"] = str(wc)
+    monkeypatch.setattr(m, "cfg_projects", lambda: cfg)
+    c = m.ldb()
+    for iid, st, match in (("X", "active", "newsw_*"), ("H", "held", "heldsw_*,h2_*"), ("D", "done", "donesw_*")):
+        c.execute("INSERT INTO items (project,id,title,decision,match,status,created,updated) VALUES (?,?,?,?,?,?,?,?)",
+                  ("FA", iid, iid, "D1", match, st, 1, 1))
+    c.commit()
+    m.ensure_gate = lambda sc: None
+    return m, wc
+
+
+def run_check(m, project, *, item=None, site_name="jeanzay", cmd=("ls", "runs")):
+    a = argparse.Namespace(site=site_name, project=project, cmd=["--"] + list(cmd), quote=False, check=True,
+                           item=item, allow_stale=False, job=False, recurring=False, timeout=120)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        m.cmd_run(a)
+    return buf.getvalue()
+
+
+def holds_of(inner):
+    import shlex
+    tok = next(t for t in shlex.split(inner.split(" && ")[1]) if t.startswith("CCORCH_HOLDS="))
+    return json.loads(tok.split("=", 1)[1])
+
+
+def test_P1_new_study_held_through_registry(site, tmp_path, monkeypatch):
+    m, wc = site
+    h = holds_of(run_check(m, "FA", item=["X"]))
+    assert sorted(map(tuple, h["holds"])) == [("H", "h2_*"), ("H", "heldsw_*"), ("X", "newsw_*")]
+    assert abs(h["ts"] - time.time()) < 60
+    assert h["studies_blob"] == prune.git_blob(str(wc / "STUDIES.md"))
+    # the site checkout's STUDIES.md has no section X and the frozen plan no entry X: still held
+    co = tmp_path / "co"
+    co.mkdir()
+    repo(str(co), monkeypatch, studies="# Studies\n")
+    monkeypatch.setenv("CCORCH_HOLDS", json.dumps(h))
+    holds = prune.open_holds()
+    monkeypatch.setattr(prune.siteconf, "PROJECT_DIR", str(co))
+    (co / "runs" / "newsw_a" / "trial_0001").mkdir(parents=True)
+    assert prune.plan_sweep("newsw_a", {}, set(), False, holds=holds) is None
+
+
+def test_P2_missing_or_stale_holds_raise(tmp_path, monkeypatch):
+    repo(str(tmp_path), monkeypatch)
+    prune.open_holds()
+    monkeypatch.delenv("CCORCH_HOLDS")
+    with pytest.raises(RuntimeError, match="not set"):
+        prune.open_holds()
+    repo(str(tmp_path), monkeypatch, age_h=7)
+    with pytest.raises(RuntimeError, match="7.0 h ago"):
+        prune.open_holds()
+    with pytest.raises(RuntimeError):
+        prune.words_current()
+    # prune.py itself: no holds, nothing deleted (it raises before walking any sweep)
+    monkeypatch.delenv("CCORCH_HOLDS")
+    monkeypatch.setattr(sys, "argv", ["prune.py", "--apply"])
+    sys.modules["rebalance"] = type(sys)("rebalance")
+    sys.modules["rebalance"]._queue = lambda: {}
+    monkeypatch.setattr(prune, "live_dags", lambda: frozenset())
+    monkeypatch.setattr(prune, "parents", lambda: set())
+    monkeypatch.setattr(prune, "delta_runs", lambda: set())
+    monkeypatch.setattr(prune, "plan_sweep", no_site)
+    try:
+        with pytest.raises(RuntimeError, match="not set"):
+            prune.main()
+    finally:
+        del sys.modules["rebalance"]
+
+
+def _copies(root, sweep):
+    for n, v in ((1, 1.0), (2, 2.0)):
+        td = root / sweep / ("trial_%d" % n)
+        (td / "models").mkdir(parents=True)
+        (td / "models" / "model_run1.pt").write_text("x")
+        (td / "config.yaml").write_text("training: {iterations: 5}\n")
+        (td / "out_1.log").write_text("val_loss_no_reg: %s\n" % v)
+        old = time.time() - 86400
+        for f in (td / "models" / "model_run1.pt", td / "config.yaml", td / "out_1.log"):
+            os.utime(f, (old, old))
+
+
+def test_P3_prune_copies_holds_matching_model(tmp_path, monkeypatch, capsys):
+    import prune_copies
+    root = tmp_path / "runs_from_lxplus"
+    _copies(root, "heldsw_a"); _copies(root, "free_a")
+    repo(str(tmp_path), monkeypatch, holds=[("H", "heldsw_*")])
+    monkeypatch.setattr(prune_copies, "referenced", lambda: set())
+    monkeypatch.setattr(sys, "argv", ["prune_copies", str(root), "--apply"])
+    prune_copies.main()
+    assert (root / "heldsw_a" / "trial_2" / "models" / "model_run1.pt").exists()      # not the best, but held
+    assert not (root / "free_a" / "trial_2" / "models" / "model_run1.pt").exists()
+    assert "held by open study" in capsys.readouterr().out
+    monkeypatch.delenv("CCORCH_HOLDS")
+    with pytest.raises(RuntimeError):
+        prune_copies.main()
+
+
+def _pred_dirs(s):
+    old = time.time() - 10 * 86400
+    for n in ("zz_v4_short_armsection", "zz_v4_short_armfree"):
+        d = os.path.join(s, n)
+        os.makedirs(d)
+        open(os.path.join(d, "p.npz"), "wb").write(b"\0" * 100)
+        for x in (os.path.join(d, "p.npz"), d):
+            os.utime(x, (old, old))
+
+
+def _dd(t, s, p, b, studies, blob=None):
+    st = os.path.join(t, "STUDIES.md")
+    open(st, "w").write(studies)
+    plan = os.path.join(t, "plan.yaml")
+    open(plan, "w").write("entries: []\n")
+    env = dict(os.environ, SCRATCH=s, PROJECT_DIR=p, PATH=b + os.pathsep + os.environ["PATH"], USER="x",
+               CCORCH_HOLDS=dd_holds(st, blob))
+    return subprocess.run([sys.executable, DD, "--manifest", os.path.join(t, "m.tsv"), "--studies", st, "--plan", plan,
+                           "--classes", "preds"], env=env, capture_output=True, text=True, check=True).stdout
+
+
+SECTION = "# Studies\n\n## s1: t\n\n- status: held\n- next steps:\n  - [1] read zz_v4_short_armsection's preds\n"
+
+
+def test_P4_pred_dir_named_by_section_kept(tmp_path):
+    t = str(tmp_path)
+    s, p, b = _tree(t)
+    _pred_dirs(s)
+    out = _dd(t, s, p, b, SECTION)
+    assert os.path.isdir(os.path.join(s, "zz_v4_short_armsection")), out
+    assert not os.path.isdir(os.path.join(s, "zz_v4_short_armfree")), out
+    assert "KEPT preds zz_v4_short_armsection: named by an open study's open work" in out
+
+
+def test_P5_blob_differs_word_classes_skipped(tmp_path):
+    t = str(tmp_path)
+    s, p, b = _tree(t)
+    _pred_dirs(s)
+    out = _dd(t, s, p, b, SECTION, blob="0" * 40)
+    assert "SKIPPED preds: STUDIES.md here" in out, out
+    assert os.path.isdir(os.path.join(s, "zz_v4_short_armfree")), out       # nothing of the class deleted
+    assert "deleted preds" not in out
+
+
+def test_P6_done_in_section_is_prunable(tmp_path, monkeypatch):
+    plan = ("entries:\n- {id: fin, status: running, match: 'fin_*'}\n- {id: still, status: held, match: 'still_*'}\n"
+            "- {id: gone, status: running, match: 'gone_*'}\n")
+    studies = ("# Studies\n\n## fin: f\n\n- status: done (2026-12-18)\n- runs: fin_extra_*\n\n"
+               "## still: s\n\n- status: running\n- runs: `still2_*`, still3_*\n")
+    repo(str(tmp_path), monkeypatch, plan=plan, studies=studies)
+    holds = prune.open_holds()
+    ids = {g: i for i, g in holds}
+    assert "fin_*" not in ids and "fin_extra_*" not in ids              # done in its section: D19 applies again
+    assert ids["still_*"] == "still" and ids["still2_*"] == "still" and ids["still3_*"] == "still"
+    assert ids["gone_*"] == "gone"                                      # no section of its id: the frozen entry holds
+    w = prune.open_words()
+    assert "fin" not in w and "still" in w and "gone" in w
+
+
+def test_P7_other_projects_unchanged(site, monkeypatch):
+    m, _ = site
+    old = load_site(m.HOME)
+    old_loader = __import__("importlib.machinery").machinery.SourceFileLoader("site_old", OLD_SITE)
+    import importlib.util
+    om = importlib.util.module_from_spec(importlib.util.spec_from_loader("site_old", old_loader))
+    old_loader.exec_module(om)
+    om.HOME, om.DB = m.HOME, m.DB
+    om.run_ssh = om.rank_sites = om.check_not_stale = no_site
+    om.ensure_gate = lambda sc: None
+    monkeypatch.setattr(om, "cfg_projects", m.cfg_projects)
+    for proj, st in (("finml", "ccin2p3"), ("likelihoods", "lxplus")):
+        assert run_check(m, proj, site_name=st) == run_check(om, proj, site_name=st)
+    assert "CCORCH_HOLDS" not in run_check(m, "finml", site_name="ccin2p3")
+    assert m.holds_env("finml").startswith('{"ts":') and json.loads(m.holds_env("finml"))["holds"] == []
+    # site submit: the FA gate line gains CCORCH_HOLDS, the other projects' inner command is built as before
+    src = open(os.path.join(BIN, "site")).read()
+    assert "CCORCH_WORK=%s CCORCH_HOLDS=%s; %s%s; %s%s%s" in src
+    del old
+
+
+def submit_inner(m, project, site_name, item):
+    """`site submit --no-sync`, the command it would send to the site captured (the stub answers with a job id);
+    the header read and the deployed commit stubbed; nothing reaches a site"""
+    hdr = "#!/bin/bash\n#SBATCH --time=01:00:00\n#SBATCH --cpus-per-task=1\n"
+    sent = []
+    def ssh(sc, cmd, timeout=None, **k):
+        if cmd.startswith("sed -n '1,60p'"):
+            return 0, hdr
+        sent.append(cmd)
+        return 0, "12345\n"
+    m.run_ssh = ssh
+    m.deployed_sha = lambda *a, **k: "abc1234567"
+    m.disk_check = lambda *a, **k: None
+    m.check_not_stale = lambda *a, **k: None
+    m.record_gate = lambda project, site, out: out
+    argv = ["site", "submit", "--no-sync", "--allow-unfit", site_name, project, "scripts/job_probe.sh",
+            "--yes"] + (["--item", item] if item else [])
+    old = sys.argv
+    sys.argv = argv
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            m.main()
+    finally:
+        sys.argv = old
+    assert len(sent) == 1, sent
+    return sent[0]
+
+
+def test_P7_submit(site, monkeypatch):
+    import importlib.util, re, shlex
+    m, _ = site
+    ld = __import__("importlib.machinery").machinery.SourceFileLoader("site_old", OLD_SITE)
+    om = importlib.util.module_from_spec(importlib.util.spec_from_loader("site_old", ld))
+    ld.exec_module(om)
+    om.HOME, om.DB = m.HOME, m.DB
+    om.rank_sites = no_site
+    om.ensure_gate = lambda sc: None
+    monkeypatch.setattr(om, "cfg_projects", m.cfg_projects)
+    new = submit_inner(m, "FA", "jeanzay", "X")
+    tok = next(t for t in shlex.split(new.split(";", 1)[0]) if t.startswith("CCORCH_HOLDS="))
+    h = json.loads(tok.split("=", 1)[1])
+    assert ("X", "newsw_*") in map(tuple, h["holds"]) and ("H", "heldsw_*") in map(tuple, h["holds"])
+    assert not any(i == "D" for i, _ in h["holds"])
+    strip = lambda s: re.sub(r"FA-jeanzay-[0-9a-f]{8}|finml-ccin2p3-[0-9a-f]{8}", "RID", s)
+    assert strip(new.replace(" CCORCH_HOLDS=" + shlex.quote(tok.split("=", 1)[1]), "")) == \
+        strip(submit_inner(om, "FA", "jeanzay", "X"))
+    assert strip(submit_inner(m, "finml", "ccin2p3", None)) == strip(submit_inner(om, "finml", "ccin2p3", None))
+    assert "CCORCH_HOLDS" not in submit_inner(m, "finml", "ccin2p3", None)

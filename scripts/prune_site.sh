@@ -1,6 +1,8 @@
 #!/bin/bash
 # The supervisor's storage upkeep for one site (projects.toml `maintain`): sweep/prune.py there, at most every 6 h,
 # its per-sweep manifests appended on the laptop (~/.local/share/ccorch/artifacts/FA/prune/<site>.jsonl).
+# What open studies hold reaches the site as CCORCH_HOLDS, which `site run` reads from the run registry here at each
+# call, with the laptop's STUDIES.md blob (design H11); each tool raises without it, and deletes nothing.
 set -o pipefail
 site=$1
 out=~/.local/share/ccorch/artifacts/FA/prune; mkdir -p "$out"
@@ -11,7 +13,7 @@ prune="python sweep/prune.py --apply --submit-logs --caches --every 6 --exclude 
 # don't win in a sweep?")
 copies='python tools/prune_copies.py runs_from_lxplus --apply | grep -E "^PRUNED_COPIES|^manifest" | sed "s/^/SUMMARY copies: /"'
 # per-event zero-shot prediction dirs nothing reads any more (tools/delete_debris.py preds: no file newer than 7 days, no
-# open plan entry or live job naming them; D605, 2026-11-28: "Then of course delete them, why would they even be there
+# open study or live job naming them; skipped when the site's STUDIES.md is not the laptop's; D605, 2026-11-28: "Then of course delete them, why would they even be there
 # in the first place?")
 preds='mkdir -p $SCRATCH/zz_cc_disk && python tools/delete_debris.py --classes preds --manifest $SCRATCH/zz_cc_disk/preds_$(date +%Y%m%d_%H%M).tsv | grep -E "^deleted|^SKIPPED" | sed "s/^/SUMMARY preds: /"'
 if [ "$site" = ccin2p3 ]; then

@@ -7,8 +7,10 @@
                 and its training pools: how many, how many are train pools of an in-use recipe (recipe_id match through
                 cache_census.pools_of, as datagen names them), and those recipes
   INUSE line:   the recipe basenames for cache_census.py --in-use: the recent configs' plus every recipe under recipes/
-                whose name (with or without .yaml) is a whole word in the full plan/plan.yaml record of any entry not done
-                or withdrawn (held entries included)
+                whose name (with or without .yaml) is a whole word of an open study (sweep/prune.py open_words: every
+                not-done section of STUDIES.md, held ones included, and the frozen plan/plan.yaml entries whose
+                section is not done). When this checkout's STUDIES.md is not the laptop's committed one (CCORCH_HOLDS'
+                studies_blob), no in-use list can be read: it prints SKIPPED and exits 3, so no census runs on it.
     python analysis/storage/cache_readers.py --days 14 --plan plan/plan.yaml
 """
 import argparse, collections, fnmatch, glob, json, os, re, sys, time
@@ -26,7 +28,8 @@ def recent(paths, cut):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=float, default=14.0)
-    ap.add_argument("--plan", help="plan/plan.yaml: the recipes its not-done entries name are in use")
+    ap.add_argument("--plan", help="the frozen plan/plan.yaml: the recipes open studies name are in use (design H11)")
+    ap.add_argument("--studies", default=None, help="STUDIES.md (default: this checkout's)")
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
     cut = time.time() - a.days * 86400
@@ -45,16 +48,20 @@ def main():
     allrec = sorted(glob.glob(os.path.join(ROOT, "recipes", "**", "*.yaml"), recursive=True))
     inuse = set(rec)
     if a.plan:
-        import yaml
-        texts = [yaml.safe_dump(e) for e in yaml.safe_load(open(a.plan))["entries"]
-                 if e.get("status") not in ("done", "withdrawn")]
-        words = set(re.findall(r"[A-Za-z0-9_.*-]+", "\n".join(texts)))
+        sys.path.insert(0, os.path.join(ROOT, "sweep"))
+        import prune
+        skip = prune.words_current(a.studies)
+        if skip:
+            print("SKIPPED in-use list: %s" % skip)
+            sys.exit(3)
+        texts = prune.open_words(a.studies, plan_file=a.plan, past=())   # a plan entry's whole record, as before
+        words = set().union(*texts.values())
         globs = [w for w in words if "*" in w and len(w.replace("*", "")) >= 6]     # a family named as a glob
         for r in allrec:
             b = os.path.basename(r)
             if b in words or b[:-5] in words or any(fnmatch.fnmatch(b[:-5], g.removesuffix(".yaml")) for g in globs):
                 inuse.add(b)
-        print("PLAN\t%d entries not done\t%d of %d recipes named" % (len(texts), len(inuse - set(rec)), len(allrec)))
+        print("PLAN\t%d studies not done\t%d of %d recipes named" % (len(texts), len(inuse - set(rec)), len(allrec)))
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from cache_census import pools_of
     files = [r for r in allrec if any(fnmatch.fnmatch(os.path.basename(r), g) for g in inuse)]
