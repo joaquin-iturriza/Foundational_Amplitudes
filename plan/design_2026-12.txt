@@ -50,12 +50,15 @@ A2. Hand-offs lost work.
 A3. Watching jobs failed 12 times, more than 100 hours in all.
     - Every case was in the machinery: events, a waiter re-armed each turn, batching that held reports, owners
       not relaunched.
-    - A turn-end check cannot start a turn. And the loop breaker switches checks off silently, for good:
-      - On 12-14 at 18:34 a subagent's loop switched off the main session's turn-end check, through the same
-        key, and it never came back.
-      - That is most likely why nothing noticed the waiter returning on 12-16 (no refusal from it from 12-15
-        on). Proven only that far.
-      - On 11-12 the same thing switched off the whole turn-end gate.
+    - A turn-end check cannot start a turn. The loop breaker switched checks off: the whole turn-end gate on
+      11-12, and plan_check on 12-14 from 18:34 to 12-15 00:37 (after a subagent's loop, through the shared key).
+    - 12-16: the waiter returned at 03:23:54 UTC. The absorb hook then read it as alive (at 03:29, 03:33 and
+      03:37) and held three reports for a batch that no wake would deliver. Why the turn-end waiter check did
+      not stop the 03:24 turn is not established (plan_check was on by then). What is established: a liveness
+      check read "alive" when nothing could wake the session.
+    - Your words: 10-30, "why do you keep waking up from jobs finishing? isn't this what's not supposed to
+      happen?"; 11-24, "I don't care about individual jobs failing, and that each run that diverges shouldn't
+      wake you and it's owning agent up."
 
 A4. Bookkeeping checks made agents spend their turns on form, and they routed around them:
     - placement: 722 to 1,374 refusals, answered 52 times with `site pick --only <same site>`; your complaint
@@ -120,7 +123,10 @@ B2. Few hand-offs (A2). One worker stays on a piece of work across its waits: it
     fresh worker starts only when the old one is past 300k tokens or dead, and it gets the old one's last report
     and the section.
 
-B3. One watcher, whose being alive is a fact, and that nothing switches off silently (A3, A10).
+B3. Job ends never wake the main session (your 10-30 and 11-24 words). A worker waits on its own runs with one
+    blocking wait, which wakes it once. The main session is woken only by your messages and by workers' reports.
+    A report is held back only when a wake is certain to follow, read from the harness's own record in this
+    session's transcript (A3, A10). No check stays switched off without your being told.
 
 B4. Block only on a fact read for certain, at the moment of the act, where compliance is the obvious next step.
     No check of form or bookkeeping (A4, A5).
@@ -137,144 +143,180 @@ PART C. THE COMPONENTS
 Each: purpose; how it was served before and how that failed; the new form; the cases it handles.
 
 C1. YOUR WORDS LOG
-    Purpose: your words are never lost and always available verbatim.
+    Purpose: your words are never lost, always available verbatim, and readable with what they answer.
     Before:
     - context_guard held compactions until your messages had plan records. It produced thousands of reminders,
       and the loss after compaction kept coming back.
-    - "his words" quotes on the plan were written by agents.
-    New: a UserPromptSubmit hook appends every message you type to plan/joaquin_log.txt (timestamp, text),
-    before anything else runs. It skips notifications, agent reports and pasted-only text. It is mechanical:
-    nothing to remember, nothing to refuse.
+    - The "his words" quotes in the plan were written by agents, and they hold fragments that cannot be read
+      without their question ("8k is fine.", "Yes, please do that now then.").
+    New:
+    - A UserPromptSubmit hook appends each message you type to plan/joaquin_log.txt (gitignored), with:
+      - its time;
+      - the session;
+      - the last 1,500 characters of my message it replies to, so "1. ... 2. ..." keeps its referent.
+    - It logs only prompts with no agent_id. It skips notifications, agent reports and system frames, using the
+      same prefixes the reply check already skips.
+    - A message you type while a turn runs reaches the session as a queued command, and it is not verified that
+      UserPromptSubmit fires for those. So the same hook also scans the transcript tail for queued commands of
+      human origin since its last run, and logs any it has not seen.
+    - Tests: a typed message; a queued one; an agent report (not logged); a subagent's prompt (not logged).
+    Who reads it:
+    - The main session copies the messages a piece of work rests on into the worker's brief and into the study's
+      section, verbatim and dated.
+    - For the KIT studies, they go into the gitignored KIT detail file.
+    - words-check and the design reviewer get them from the log directly.
     Cases:
-    - a compaction: the log is on disk;
-    - a crash: the same;
-    - two sessions at once: appends with a lock;
-    - a message that only pastes someone else's text: logged as yours, marked as a paste;
-    - KIT values in your message: the log is gitignored, so it never reaches the repo.
-    Who reads it: the main session copies the messages a study's work rests on into the worker's brief and into
-    the study's section ("his words", verbatim, dated). words-check gets them from the log directly.
+    - a compaction or a crash: the log is on disk;
+    - two sessions at once: appends take a lock;
+    - a KIT value in your message: the log is gitignored, and kit_value_guard checks STUDIES.md at commit.
 
 C2. STUDIES.md
-    Purpose: one place per study for its state. What is asked, what is in flight, what is next, what waits on you.
+    Purpose: one place per study for its state: what is asked, what runs, what is next, what waits on you.
     Before: plan.yaml through tools/plan.py (58 subcommands, 14,551 bookkeeping commits in 30 days), plus the
     results.tex hand-off sections.
     New:
     - One section per study:
       - status (running, held, done);
-      - his words (verbatim, dated, copied from the log);
-      - question (in his framing);
-      - in flight (run ids or sweep dirs, the worker on it);
-      - next (each "ready", "waits on <runs>" or "waits on Joaquin: <question n>");
-      - questions to Joaquin;
-      - pointers to findings in results.tex.
-    - Edited directly; committed by name.
-    - The results.tex hand-off sections (bigrun, div, prior, catalog, ladder) move in as sections.
+      - his words (verbatim, dated);
+      - question (in your framing);
+      - in flight (the worker's name, and its `site wait`);
+      - next (each "ready", "waits on runs", or "waits on Joaquin: <question>");
+      - questions to Joaquin (C6);
+      - checks ("design reviewed <date>", "code reviewed <commit>", "words-check <date>");
+      - pointers to its findings in results.tex.
+    - The results.tex hand-off sections (bigrun, div, prior, catalog, ladder) move in.
+    - Workers change it only with Edit, never Write. A hook refuses Write of STUDIES.md (a fact): a Write
+      replaces the whole file and would wipe other workers' sections.
+    - Each Edit is a whole replacement of one string, so the file is consistent after every edit. A commit by
+      one worker may carry another worker's finished edit, which is harmless.
     Cases:
-    - two workers editing the same file at once: each edits only its own section and commits by path; a commit
-      conflict is retried (git refuses an overlapping write, nothing is lost);
-    - a section that drifts from your words: words-check reads it against the log when work is reported done;
-    - a held study: status "held" plus your words that hold it; a release covers only what its words name (W19).
+    - two workers edit at once: Edit refuses a stale read, so the second rereads and edits again;
+    - a section drifts from your words: words-check reads it against the log when the work is reported done;
+    - a held study: status "held" with your words that hold it; a release covers only what its words name.
 
-C3. WORKERS
-    Purpose: do a study's work: design, code, submit, analyse, draw, write.
+C3. WORKERS, AND HOW THEY WAIT ON THEIR RUNS
+    Purpose:
+    - Do a study's work: design, code, submit, analyse, draw, write.
+    - Keep its state in one agent for as long as possible, since hand-offs were the loss (A2).
+    - Job ends never wake the main session (B3).
     Before:
-    - owners, resumed on events and closed near 300k with hand-offs: 55 owners on one entry, and 16 losses;
-    - briefs from step_prompt.txt;
-    - mechanical-workers for log triage.
+    - Owners were stopped while their jobs ran, woken by events through the main session, and closed near 300k
+      with hand-offs.
+    - The result: 55 owners on one study, 16 losses, and a main-session turn for every job end.
     New:
     - A study-worker per study, or per independent part, in parallel. Its brief has:
       - the study's name;
       - what triggered it;
       - your messages verbatim;
-      - the paths of reference files you gave;
+      - the paths of the files you gave;
       - nothing else of the main session's.
-    - It reads its section and folder and does every ready step.
-    - It submits, writes the run ids into "in flight", and ends its turn. It is not closed.
-    - When those runs end, the main session resumes the same worker (SendMessage) with their states.
-    - A fresh worker starts only when context_note says the old one is past 300k, or it died. It gets the old
-      worker's last report and the section.
-    - The worker writes its progress into the section as it goes, so a death loses at most the last step.
-    - Failed runs: it has the lab LLM read the log first (D541), checks that reading, and fixes the cause.
+      The Agent call's description starts with the study's name. That is how hooks and tools map an agent to its
+      study, as a fact.
+    - It does every ready step. When it submits runs it starts one background `site wait` on them and keeps
+      working on whatever does not need them. When nothing is left but waiting, it ends its turn with the wait
+      running.
+    - The harness wakes the worker itself when the wait ends. It has done so in this session: the
+      quantum-number worker "waiting on its own background work".
+    - The main session is not involved. A job end costs a turn of the worker's smaller context, not of mine.
+    - `site wait` exits only on what matters (your 11-24 words):
+      - every run of the batch has ended;
+      - two or more have failed;
+      - a run failed before any run of its batch completed (a setup failure);
+      - work is stuck: pending longer than 24 h, running past its requested time, running with an empty log
+        after 15 minutes, or a sweep driver with no change for 2 hours;
+      - a site alert (disk full, site down) about the site its runs are on.
+      It refreshes run states from the schedulers itself, so it does not depend on the supervisor.
+    - A single failed run among many does not wake anyone. The worker sees it when the batch ends, and resubmits
+      or reports it as routine.
+    - A failed run's log is read by the lab LLM first (D541), the reading is checked, and the cause is fixed.
       mechanical-worker is kept for that triage and for plain resubmits (D213).
+    - It writes progress into its section as it goes. Past 300k tokens (context_note) it writes where it stands,
+      starts no new wait, and ends with a report saying so. The main session then starts a fresh worker with
+      that report and the section.
     Cases:
-    - the worker dies: the section has its progress, and a fresh worker starts;
-    - two parts of one study: two workers, each owning named steps in the section;
-    - it hits a choice that is yours: it writes the question into the section (C6) and does everything that does
-      not depend on it;
-    - it waits on a site that is down: it moves the work per D955 where the inputs exist, else waits and says what
-      is missing;
-    - it leaves no background process running when it ends (wait_guard, C10).
+    - the wait is killed (low memory) or crashes: the harness wakes the worker with "failed" or "killed", and the
+      worker restarts the wait;
+    - the worker is killed while waiting: the main session gets the harness's notification;
+      - "stopped and won't be resumed" (your stop, or the harness's): the study goes to held, and no fresh worker
+        starts unless you ask;
+      - "no transcript found", or a crash: a fresh worker from the section;
+    - the session restarts: workers and their waits die with it. At session start the index lists each study
+      with "in flight" and no live worker, and the main session starts fresh workers for them;
+    - the worker hits a choice that is yours: the question goes into the section (C6); it does all that does not
+      depend on it, then reports;
+    - a site is down: it moves the work per D955 where the inputs exist, otherwise it waits and says what is
+      missing;
+    - its context fills while waiting: the wake costs one turn at that context, and the 300k mark ends it.
+    This reverses the old rule "nobody waits on jobs". That rule came from an agent that polled and woke
+    repeatedly (10-30). A single blocking wait wakes once, and it is what keeps job ends away from the main
+    session, as you asked the same day.
 
-C4. THE WATCHER
-    Purpose: the main session is woken when something needs it, and only then.
-    Before:
-    - one event waiter re-armed every turn, a supervisor's events, notification batching, Stop gates;
-    - 12 stalls, over 100 hours;
-    - the gate switched off silently on 11-12 and 12-14.
-    New: tools/watch.py, one background task of the main session.
-    - Every 5 minutes it reads:
-      - the in-flight runs and sweep dirs in STUDIES.md (from the run registry and the sweep states);
-      - the outbox (C5);
-      - the supervisor's new alerts for FA (disk, site down).
-    - It exits when:
-      (a) all of one study's in-flight runs have ended, or one has failed;
-      (b) a batch of reports is due;
-      (c) a new alert;
-      (d) a sweep's trials have all ended.
-    - Before exiting, it writes what it delivered to its state file. A restart therefore never fires again on the
-      same thing, and so it cannot loop.
-    - It writes a heartbeat every pass.
-    - Nobody registers waits: a run in STUDIES.md is watched because it is there. A forgotten wait is not
-      possible.
-    Cases:
-    - the watcher crashes: the harness notifies the main session that a background task failed, which wakes it,
-      and it restarts the watcher;
-    - the watcher is not running at the end of a turn: a turn-end check refuses (a fact: no live process with a
-      fresh heartbeat). Clearing it is one command, which cannot fire at once on old items;
-    - the session restarts: background tasks die with it. The session-start index says "watcher not running", and
-      the turn-end check holds the first turn until it runs;
-    - the machine sleeps: the watcher resumes and catches up on the next pass;
-    - several things at once: one exit reports them all;
-    - a site is down: the registry does not change, and the supervisor's site-down alert is (c);
-    - the watcher's own bug makes it exit at once every time: the turn-end check refuses again. The dispatcher's
-      loop breaker disables the check for 30 minutes only, then puts it back on and tells you in one line (C10).
-      Nothing stays off silently.
+C4. WHAT WAKES THE MAIN SESSION
+    Only:
+    - your messages;
+    - workers' reports;
+    - the harness's notice that a worker or the supervisor ended;
+    - the batch timer (C5).
+    There is no watcher process and no event waiter. The supervisor (`site supervise`) keeps its jobs (queued
+    launches, queue feeders, the rebalancer, disk alarms). Its events are no longer waited on: disk and site
+    alerts reach workers through their waits. If the supervisor ends, the harness notifies the main session,
+    which restarts it.
 
 C5. HOW UPDATES REACH YOU (the batching)
-    Purpose: you get updates in 10-minute batches, except when you asked for something quickly or are iterating on
-    it; then they reach you at once.
+    Purpose: updates in 10-minute batches, except when you asked for something quickly or are iterating on it;
+    then at once. No "nothing new" messages.
     Before:
-    - notification_absorb held reports in a spool for a waiter that was gone, and that lost 38 hours;
-    - the "nothing new" wakes still ran at 75 to 91 a day, because every report started a turn.
+    - notification_absorb held reports in a spool, gated on a waiter's liveness that read true when no wake was
+      coming. That lost the 38 hours.
+    - Even so, "nothing new" ran at 75 to 91 a day, because most reports still started a turn.
     New:
-    - An outbox file (.claude/outbox.jsonl). A UserPromptSubmit hook writes every agent report into it as the
-      report arrives: mechanical, with the full text.
-    - The hook holds the report back from the main session (no turn, no "nothing new") only when:
-      - the watcher is alive (live process and fresh heartbeat); and
-      - the report's study is not live; and
-      - the report is not about a run failure that blocks you.
-      Otherwise it lets it through.
-    - The first held, non-routine report opens a window. The watcher exits 10 minutes later (C4 b). The main
-      session reads the outbox (`tools/outbox.py take`), does what the reports need (resumes workers, starts
-      fresh ones), and sends you one message for the window. Every open question goes at its end (C6).
-    - Reports marked "ROUTINE:" never open a window and never reach you; they are in the sections.
-    - Live: when your message asks for something quickly, or you are iterating with me on it, the main session
-      marks that study live (`tools/outbox.py live <study>`).
-      - A live study's reports go straight through, and you get them at once.
-      - Live ends by itself 30 minutes after your last message.
-    - The harness's second, empty wake after an agent's report (task-notification "delivered as a message") is
-      held under the same conditions.
+    - Every agent report is appended to this session's outbox (.claude/outbox/<session>.jsonl) by a
+      UserPromptSubmit hook, in full, as it arrives.
+    - The hook holds it back (no turn) only when this session has a batch timer pending. That is a fact read from
+      this session's transcript: a background launch of tools/batch_timer.py ("running in background with ID X"),
+      and no task notification for X since.
+    - Holding then is safe:
+      - when the timer ends, for any reason (done, killed, crashed), the harness notifies the session;
+      - that notice is a wake, so held reports are always picked up;
+      - if the notice is pending but not yet in the transcript, the wake is still coming.
+      The 12-16 failure (alive read from a process, no wake coming) cannot occur, since the fact is the
+      harness's own record.
+    - When no timer is pending, the report goes through. The main session then:
+      - starts the timer (10 minutes);
+      - puts the report in the outbox itself;
+      - ends the turn with no message to you, if the turn can end without text, or with nothing beyond one line
+        if it cannot (to be verified in the build).
+      A turn-end check makes the timer start: outbox has unsent reports and no timer pending → refuse. It can be
+      cleared with one command that cannot fail into a loop. If the timer crashes at once, its notice is the
+      wake that sends the batch.
+    - When the timer's notice arrives, the main session takes the outbox (`tools/outbox.py take`):
+      - it does what the reports need: resumes workers, starts fresh ones;
+      - it sends you one message for the window, with every open question at its end (C6).
+      Reports marked "ROUTINE:" are not sent to you, unless the reporting worker's section has a ready step and
+      nothing in flight. That is not routine: work would stop, so the main session starts a worker.
+    - Live:
+      - When you type a message and the main session, in that turn, starts or resumes a worker, a PreToolUse
+        hook on Agent and SendMessage marks that worker live. This is mechanical, not a judgment: you were here
+        and asked.
+      - A live worker's reports are never held, so they reach you at once.
+      - Live ends when that worker's first report after your last message has gone through and 30 minutes have
+        passed since your last message.
+      - "Quickly" in your words, with no worker started, changes nothing: the work happens in the main turn
+        anyway.
+    - Whenever you type a message, the hook releases the held outbox into that turn's context, so I never answer
+      you without the reports.
+    - Your pause (your words in .claude/pause, written when you say so): every report is held, the timer check is
+      off, and nothing wakes the session until you lift it.
     Cases:
-    - the watcher dies with reports held: the harness's task-failed wake starts a turn, the watcher restarts, sees
-      the window due and fires. The reports are on disk, so nothing is lost;
-    - a report arrives mid-conversation with you: if the study is live it goes through; if not, it waits for the
-      window, even while we talk about something else;
-    - a held report needs a worker restarted at once (a crashed worker): that is delayed by at most 10 minutes;
-    - the session restarts with reports held: the session-start index lists the outbox's unsent reports, and the
-      turn-end check makes the watcher start, which fires on them;
-    - you are away for a day: windows fire and messages queue in the chat. When you come back, the status
-      overview comes on request or with the first message;
-    - everything held is routine: no window and no message.
+    - the timer is killed (low memory): its notice wakes the session and the batch is sent;
+    - the harness says not to restart it: the turn-end check passes on that notice, and the next message says so
+      once;
+    - the session dies with reports held: the outbox is on disk, and the session-start index lists unsent reports;
+      the first turn sends them;
+    - two sessions: outbox and timer are per session;
+    - many reports in one window: one message;
+    - a report during our conversation: if its worker is live, at once; if not, it is released into the context
+      of your next message and goes into the window's message.
 
 C6. QUESTIONS TO YOU
     Purpose: you are asked only what is yours to decide, in words you can answer without context. Every message
@@ -293,6 +335,9 @@ C6. QUESTIONS TO YOU
       settle it, it is not asked.
     - The list at the end of a message is printed by `tools/studies_index.py --questions` from the sections, so it
       is complete, and never assembled from memory.
+    - A turn-end check: a reply with a line ending in "?", or a "Questions" heading, must carry the list's marker
+      line (printed by the tool). If it does not, the turn is refused once, which is a fact. A rhetorical "?"
+      costs one turn: the list is added.
     - When you answer, your words go into the section and the question is removed.
     - When you answer "What?" or "no idea", the question is rewritten from scratch, not repeated.
     Cases:
@@ -353,6 +398,13 @@ C9. RESULTS, WRITE-UPS, CODE
       sections you name are changed.
     - Code: repo-reviewer passes a study's code commits before the finding built on them is reported (88 real
       bugs). No backlogs, watermarks or locks.
+    - What makes these happen without memory: `tools/outbox.py take` lists, for each study whose worker reports a
+      finding:
+      - whether its section has "code reviewed <commit>" covering its commits since the last review (read from
+        git log);
+      - "words-check <date>" after the report;
+      - "design reviewed" for each run in it.
+      A missing one is done before the finding goes to you.
     - Rules: claudemd-keeper reviews every change to the rules files and must list every rule removed and every
       conflict (it checked wording before; 45 dropped rules went unseen).
 
@@ -371,10 +423,12 @@ C10. HOOKS, FINAL SET
      - sleep_guard: held. Fix: allow pauses of 5 s or less (130 misfires);
      - wait_guard, cut to: an agent may not run a Monitor or a background job-state poll. The detach.py routing
        is dropped (159 ceremony refusals);
-     - the watcher check (new, C4): at turn end, no live watcher → refuse;
-     - reply_check: about half its refusals were real catches, and the complaint came back 8 times after it was
-       switched off. Restored, reading every reply since your message (its 11-09 defect), blocking once per
-       message of yours;
+     - the batch-timer check (C5): unsent reports in the outbox and no timer pending in this session's
+       transcript → refuse. It passes when the last timer notice says not to restart, and during your pause;
+     - the question-list check (C6);
+     - Write of STUDIES.md refused (C2);
+     - reply_check: a sonnet judgment, not a fact. About half its refusals were real catches; the complaint came
+       back 8 times after it was switched off. Your rule G6 says hooks block only on facts. Your call (question 1);
      - worktree_fold_guard: 5 refusals, all misfires, no catch; but what it guards is unrecoverable results.
        Kept, matching only `git worktree remove` and `rm` of a worktrees/ path;
      - part_hold_guard and no_blocking_question: 0 fires, no cost. Kept.
@@ -384,9 +438,11 @@ C10. HOOKS, FINAL SET
      Mechanics:
      - your-words log (C1);
      - outbox (C5);
-     - dispatcher, whose loop breaker disables a check for 30 minutes only, then re-enables it and says so in
-       one line. A subagent's loop disables a check for that subagent only, never for the main session (the
-       12-14 cause);
+     - the live marker (C5): PreToolUse on Agent and SendMessage in a turn started by your typed message;
+     - dispatcher changes. Today disabled.json is keyed by hook name only, so a subagent's loop switched off the
+       main session's check (12-14). The new keys are hook, scope (main session or one agent id) and expiry.
+       The loop breaker disables for 30 minutes in the scope that looped, then the dispatcher drops the key and
+       puts one line into the next message to you;
      - auto_push, pushing every committed trunk commit: the git hooks already check the claims, and its gate went
        stale on 12-17.
      Dropped:
@@ -401,15 +457,19 @@ C10. HOOKS, FINAL SET
      - md_guard: its refusals hit scratch drafts and were dodged by renaming. G9 stays a rule;
      - worktree_guard: about 2,830 reminders, no effect;
      - notification_absorb: replaced by C5;
-     - ledger_guard's turn-end part for FA (the watcher replaces it). Its session-start part prints the index.
+     - ledger_guard's turn-end part for FA, and its LEDGER_MARK skip. Its session-start part prints the index;
+     - stop_conditions.waiter() (12-17) and `site wait`'s role as the main session's wake: `site wait` stays, as
+       the worker's wait (C3), with the new exit rules;
+     - wait_guard's Monitor rule must let `site wait` and tools/batch_timer.py through. There is a test for each
+       exact command, with sleep_guard as well.
 
 C11. CONTEXT AND COMPACTION
      - Workers: context_note at 300k (C3).
      - The main session (136 compactions in its old session):
-       - everything it needs is on disk: the log, STUDIES.md, the outbox, the watcher's state;
+       - everything it needs is on disk: the log, STUDIES.md, the outbox;
        - a note at 440k;
-       - after a compaction it starts from the session-start index: studies, open questions, unsent outbox,
-         watcher state;
+       - after a compaction it starts from the session-start index: studies, open questions, unsent reports,
+         studies in flight with no live worker;
        - it never relies on the compaction summary for your words.
 
 C12. THE MAIN SESSION
@@ -451,44 +511,42 @@ PART D. THE WHOLE SYSTEM, WALKED THROUGH
 ----------------------------------------
 1. You ask for a study's work.
    - Your message is logged (C1).
-   - The main session writes it into the section and starts a worker with it verbatim, and marks the study live
-     if you asked for it quickly.
-   - The worker designs; the reviewer checks the design against your words; the worker submits and writes the
-     runs into the section.
-   - The watcher picks the runs up from the section. The worker ends its turn.
+   - The main session copies it into the section and starts a worker with it verbatim. The worker is live,
+     because you typed in that turn.
+   - The worker designs; the reviewer checks the design against your words; the worker submits, starts its
+     `site wait`, does the rest, and ends its turn waiting.
 2. The runs end.
-   - The watcher exits (a). The main session resumes the same worker with the states.
-   - The worker analyses, draws, writes results.tex, has its code reviewed, and reports.
-   - The report goes to the outbox, and the window opens.
-   - Ten minutes later you get one message for the window, or at once if the study is live.
-   - Before "done", words-check reads the work against your words.
-3. A run fails.
-   - The watcher exits (a). The worker is resumed; the lab LLM reads the log; the worker fixes the cause and
-     resubmits.
-   - Its report is routine unless the fix changes what you asked for.
-4. You are away for a day.
-   - Workers and the watcher chain the work.
-   - Figures get cold reads. Reports batch into windows.
-   - Questions collect in the sections, and every message ends with the full list.
-5. You iterate with me on a figure: the study is live; there are no cold reads; updates come at once; live ends 30
-   minutes after your last message.
-6. The session crashes or compacts:
-   - the log, sections, outbox and watcher state are on disk;
-   - the index at start shows them;
-   - the turn-end check starts the watcher;
-   - the held reports fire.
-7. A check misfires in a loop: the dispatcher disables it for 30 minutes, for the subagent alone if it was a
-   subagent's loop, re-enables it and tells you in one line.
-8. A site goes down:
-   - the supervisor's alert wakes the main session;
-   - workers waiting on it move the work where the inputs exist (D955);
-   - the site is reported once, with the hop that fails.
-9. Two studies finish at once: one watcher exit and one window, so one message.
-10. A worker hits your call: the question goes into its section with its reason; it does everything else; the next
-    message to you ends with the full list.
-11. A study is held by your words: status "held" with those words; workers are not started on it; a release covers
-    what its words name.
-
+   - The wait ends and the harness wakes the worker. The main session is not involved.
+   - The worker analyses, draws, writes results.tex and has its code reviewed. Then it reports.
+   - Live: the report reaches you at once. Not live: it goes into the window, one message 10 minutes after the
+     first report.
+3. One run of many fails: nothing wakes. The worker sees it when the batch ends, resubmits, and its report says so
+   as routine.
+4. A setup failure (the first runs all fail):
+   - the wait exits and the worker is woken;
+   - the lab LLM reads the log, the worker fixes the cause and resubmits;
+   - the report is routine unless the fix changes what you asked for.
+5. You are away for a day:
+   - workers chain their own waits;
+   - figures get cold reads;
+   - reports batch into windows, one message each;
+   - every message with a question ends with the full list.
+6. You iterate with me on a figure: the worker is live, so there is no cold read and no batching. Live ends 30
+   minutes after your last message, once its next report has gone through.
+7. The session crashes or compacts:
+   - the log, sections and outbox are on disk;
+   - the index at start shows unsent reports and the studies in flight with no live worker;
+   - fresh workers start for those, and the first turn sends the reports.
+8. A check loops: the dispatcher disables it for 30 minutes, in the scope that looped, then re-enables it and
+   tells you in one line.
+9. A site goes down: the waits on it exit on the alert, and the workers move the work (D955) or wait. The site is
+   reported once, with the hop that fails.
+10. A worker hits your call:
+    - the question goes into its section, with why it is yours;
+    - it does everything else and reports;
+    - your next message, or the window's, ends with the full list.
+11. You say pause: reports are held, no wake, until you lift it.
+12. Two studies report in the same 10 minutes: one message.
 
 PART E. TOKEN COST
 ------------------
@@ -496,30 +554,60 @@ Removed, against the old system:
 - the plan bookkeeping (14,551 commits in 30 days);
 - the stop refusals (2,599 in transcripts), each a turn re-read at full context;
 - the reference-push blocks (1,515);
-- empty wakes (75 to 91 a day), now held by C5.
+- the main-session turn per job end, since run ends now cost a worker's turn at its smaller context;
+- most empty wakes: reports are held while a timer runs, so a window costs one turn to start the timer and one to
+  send.
 Added:
-- a watcher pass every 5 minutes: local file reads, no model;
 - words-check, once per finished piece of work;
-- resumed workers, which keep their context instead of re-reading everything.
-Not measured yet: the net figure. The old one is in the evidence; the new one can be read after a week of use.
+- resumed workers that keep their context.
+Not measured yet: the net figure. It can be read after a week of use from the same transcript counts.
 
+PART F. BUILD ORDER (each piece with its tests; each design change through the design reviewer)
+-----------------------------------------------------------------------------------------------
+1. The words-log hook (C1), with its tests.
+2. `site wait` exit rules (C3): all ended; two or more failed; setup failure; stuck work; a site alert.
+   Tests:
+   - one failure in 57 → no exit;
+   - three failures in the first five → exit;
+   - pending for more than 24 h → exit.
+3. The outbox, batch timer, live marker, turn-end timer check and question-list check (C5, C6). Tests:
+   - the 12-16 replay: no timer pending, a report arrives → it goes through;
+   - a timer pending → held; the timer ends → the session is woken with the batch;
+   - a live worker → through;
+   - a ROUTINE report with a ready step and nothing in flight → not routine;
+   - your message → the outbox is released into it.
+4. Dispatcher scope and expiry, with a replay of the 12-14 subagent loop: only that agent loses the check, and the
+   check is back after 30 minutes.
+5. The hook set of C10, the guards' self-test, and the tests for the exact commands of `site wait` and
+   batch_timer through wait_guard and sleep_guard.
+6. STUDIES.md: the hand-off sections moved in; the questions and checks fields; studies_index --questions; the
+   refusal of Write.
+7. The agent definitions (study-worker per C3/C8/C9, design-reviewer per C7, words-check) and the rules file per
+   C13. claudemd-keeper reviews the rules file, listing every rule removed and every conflict.
+8. words-check over the whole.
+9. Restart the studies under it.
 
-PART F. BUILD ORDER
--------------------
-1. The log hook (C1) and the outbox hook (C5), with tests that replay:
-   - the 12-16 case (watcher gone, report arrives → it goes through);
-   - a live study;
-   - a routine report.
-2. tools/watch.py with its state file, heartbeat and tests:
-   - a restart does not re-fire;
-   - one failed run of 57 → (a);
-   - a sweep dir → (d);
-   - a new alert → (c).
-3. The dispatcher change (30-minute disable, per-agent scope) and the turn-end watcher check, with a test of the
-   12-14 subagent-loop case.
-4. The hook set of C10 (re-enable, fix, drop), the guards' self-test.
-5. STUDIES.md: the hand-off sections moved in; the questions field per C6; tools/studies_index.py --questions.
-6. The agent definitions (study-worker per C3/C8/C9, design-reviewer per C7, words-check), and the rules file per
-   C13. claudemd-keeper reviews it, listing every rule removed and every conflict.
-7. words-check over the whole.
-8. Restart the studies under it.
+PART G. QUESTION TO YOU
+-----------------------
+1. reply_check: a hook that has a sonnet call judge whether my reply answered each of your questions, and refuses
+   the turn once if not. About half its refusals were real catches. You said "you are not answering my question"
+   at least 8 times after it was switched off on 11-09. But it is a judgment, and your rule (12-04) is that hooks
+   block only on facts. Bring it back as the one exception (one refusal per message of yours, at most), or leave
+   it off?
+
+REVIEW 1 (design-reviewer, 2026-12-18): FIX. What changed:
+- A3 corrected: the 12-14 disable was over by 12-15 00:37, so the 12-16 cause is not established. What failed is a
+  liveness check that read alive.
+- The watcher process is removed. Workers wait on their own runs (no main-session wake per job end; your 10-30 and
+  11-24 words). The main session holds reports only on the harness's own record of a pending timer.
+- One failed run no longer wakes anyone; stuck work does.
+- Live is marked mechanically. Your typed message releases the held reports into its turn.
+- ROUTINE with ready work and nothing in flight is not routine.
+- The words log carries what each message answers, and catches queued messages.
+- Write of STUDIES.md is refused. "git refuses overlapping writes" is removed (false).
+- Stopped or cancelled workers: the study goes to held, with no auto-restart.
+- reply_check is no longer counted as a fact block. Its fate is your question.
+- The dispatcher's scope and expiry are described. The retirements are listed, and the command-level tests named.
+- Pause added.
+Not taken: committing one section's hunk through a tool. Edit already makes each change whole, and a commit
+carrying another worker's finished edit loses nothing.
