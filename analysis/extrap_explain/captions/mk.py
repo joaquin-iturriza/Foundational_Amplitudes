@@ -1,4 +1,4 @@
-"""Captions and study sentences of the storyline 4b figure set (extrap_explain step 2), non-e+e- figures (the e+e- per-energy ones are captioned separately). Run: python analysis/extrap_explain/captions/mk.py (writes caps.json, sentences.json beside it; checks each caption with tools/check_caption.py)"""
+"""Captions and study sentences of the storyline 4b figure set (extrap_explain step 2), e+e- ones one per collider energy. Run: python analysis/extrap_explain/captions/mk.py (writes caps.json, sentences.json beside it; checks each caption with tools/check_caption.py)"""
 import os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 import json, re, subprocess, sys, io, contextlib
@@ -62,6 +62,19 @@ for p, r in H.items():
             f"Lower panel: $N_{{\\rm pred}}/N_{{\\rm true}}$ against the same x, that arm's prediction over the truth in the same bin, on {rax}. Events: {POOL[p]}. "
             + (Y if k.startswith("y") else "") + " " + arms_of(g) + " " + read(f"{k}_{p}", g)
             + (EE if p == "v4_epem_hhvevex" else ""))
+# e-e+ -> nu nu~ H H: its test events span four collider energies, one figure per energy (dsigma is at one sqrt(s))
+HE = {r["probe"] + f"_{r['sqrts']:.0f}GeV": r for r in S.hists(o) if "epem" in r["probe"] and "sqrts" in r}
+for pk, r in HE.items():
+    E = int(round(r["sqrts"]))
+    for k in S.dists(r):
+      for tag, g in S.ARM_SPLIT.items():
+        key, xk = f"{k}_{pk}", (k if k != "msys" else "msys_mh")
+        rax = LIN if S.ratio_axis([d for d in r[k] if d["arm"] in g]) else LOG
+        caps[key + tag] = (f"$e^-e^+\\to\\nu_e\\bar\\nu_e HH$ (the legend's heading) at collider energy $\\sqrt{{s}}$ = {E} GeV, one of the four energies its test events span (365, 500, 1000, 3000 GeV), held out of training, read zero shot. Upper panel: $N_{{\\rm ev}}$ against {X[xk]}, the number of events per bin: "
+            f"for the truth (\"truth\", black) the unweighted MadEvent events, so the histogram is dsigma up to a constant; for each arm the sum over the same events of |M|^2_pred/|M|^2_true, its predicted dsigma; {binning(r, k)}. "
+            f"Lower panel: $N_{{\\rm pred}}/N_{{\\rm true}}$ against the same x, that arm's prediction over the truth in the same bin, on {rax}. Events: {int(sum(r[k][0]['truth']))} MadEvent unweighted events of e^-e^+ -> nu_e nubar_e H H at sqrt(s) = {E} GeV, no ISR. "
+            + (Y if k.startswith("y") else "") + " " + arms_of(g) + " " + read(key, g)
+            + " The predicted totals at this energy (the sum of |M|^2_pred/|M|^2_true over the events over their number, sigma_pred/sigma_true): " + ", ".join(f"{ARMN[a]} {R[key][a]['total']:.2g}" for a in g) + ".")
 for obs, oa in ((o_, a_) for o_ in ("shat", "pt_h") for a_ in S.KEY_ARMS):
     gg, dd = R[f"{obs}_v4_gg_httx"], R[f"{obs}_v4_ddx_httx"]
     ng, nd = len(H["v4_gg_httx"][obs][0]["edges"]) - 1, len(H["v4_ddx_httx"][obs][0]["edges"]) - 1
@@ -139,5 +152,15 @@ for n in ("box", "thirds"):
         med = {a: {f: float(np.median([v[0] for v in o["families"][f][a].values()])) for f in ("tth", "multih")} for a in g if a in o["families"]["tth"]}
         sent[n + tag] = (f"How well each particle description predicts held-out t tbar H + X and H H + X processes zero shot: compare the boxes per family (left is better); "
             "the family medians of med|log(pred/true)| are " + "; ".join(f"{ARMN[a]} t tbar H {m['tth']:.2g}, H H {m['multih']:.2g}" for a, m in med.items()) + ".")
+OBS = {"msys": "the Higgs-pair mass m_HH", "pt_hh": "the Higgs pair's p_T", "y_hh": "the Higgs pair's rapidity"}
+for pk, r in HE.items():
+    E = int(round(r["sqrts"]))
+    for k in S.dists(r):
+        for tag, g in S.ARM_SPLIT.items():
+            key = f"{k}_{pk}"
+            th = {x: v["thirds_median"] for x, v in R[key].items() if x in g}
+            shape = lambda t: "flat" if max(t) / min(t) < 1.5 else ("rising" if t[2] > t[0] else "falling") + f" from {t[0]:.2g} to {t[2]:.2g}"
+            sent[key + tag] = (f"Does the zero-shot prediction reproduce {OBS[k]} of e-e+ -> nu nu~ H H at sqrt(s) = {E} GeV? Read each arm's ratio panel against 1 (closer is better): "
+                + "; ".join(f"{ARMN[x]} sits at {min(t):.2g}-{max(t):.2g} of the truth across the thirds of the bins ({shape(t)}), total {R[key][x]['total']:.2g}" for x, t in th.items()) + ".")
 assert set(sent) == set(caps), set(caps) ^ set(sent)
 json.dump(sent, open("sentences.json", "w"), indent=1)
