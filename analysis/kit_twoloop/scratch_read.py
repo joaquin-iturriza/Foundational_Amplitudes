@@ -808,6 +808,7 @@ def _draw(spec, base, caption=None):
     json.dump(spec, open(base + ".spec.json", "w"))
     if caption:   # written from the facts read off the plotted data, never typed (tests/test_kit_twoloop_captions.py)
         write_caption(base, caption)
+    sys.stdout.flush()   # our buffered lines out before plot.py writes to the same stdout (a CELL line was lost in between)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), base + ".spec.json"], check=True)
 
 

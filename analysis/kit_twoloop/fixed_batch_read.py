@@ -120,6 +120,7 @@ def figure(study, key, arm, rows):
     path = spec["out"] + ".spec.json"
     json.dump(spec, open(path, "w"), indent=0)
     import subprocess
+    sys.stdout.flush()   # our lines out before plot.py writes to the same stdout
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), path], check=True)
     return spec["out"] + ".png"
 
@@ -223,6 +224,7 @@ def seedbars(key):
     path = spec["out"] + ".spec.json"
     json.dump(spec, open(path, "w"), indent=0)
     import subprocess
+    sys.stdout.flush()   # our lines out before plot.py writes to the same stdout
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), path], check=True)
     for f in facts:
         print("SEEDBAR " + json.dumps({"key": key, **f}))
