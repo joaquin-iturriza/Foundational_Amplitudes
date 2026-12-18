@@ -49,3 +49,20 @@ def test_add_event_acked_note(tmp_path):
     assert s.add_event(c, "FA", None, "HANDBACK", "k1", "m", "routine hand-back, auto-acked")
     assert s.add_event(c, "FA", None, "HANDBACK", "k2", "m")
     assert c.execute("SELECT key, acked IS NULL FROM events ORDER BY id").fetchall() == [("k1", 0), ("k2", 1)]
+
+
+def test_stale_checkout_blocks_new_job_not_the_read(tmp_path):
+    """The misfire: `site run --job` refused to read a finished job's result because the checkout lagged trunk."""
+    import pytest
+    m = _site(str(tmp_path))
+    sc = {"scheduler": "slurm", "root": "/w"}
+    a = types.SimpleNamespace(project="FA", site="ccin2p3", timeout=60, recurring=False, item=["x"])
+    seen = []
+    m.run_ssh = lambda sc_, cmd, timeout=None: (seen.append(cmd), (0, "CCJ_SHA 9e4856f9df\nCCJ_RESULT 0 2026-12-18 10:00:00\nout\n"))[1]
+    assert m.run_as_job(a, sc, {}, "x", "y", stale="the checkout is stale") == 0       # finished job: result returned
+    assert "[ 1 = 0 ]" in seen[0]                                                      # and submission is off
+    m.run_ssh = lambda sc_, cmd, timeout=None: (0, "")
+    with pytest.raises(SystemExit):                                                    # nothing to read: would submit
+        m.run_as_job(a, sc, {}, "x", "y", stale="the checkout is stale")
+    m.run_ssh = lambda sc_, cmd, timeout=None: (0, "CCJ_SUBMITTED 7\n")
+    assert m.run_as_job(a, sc, {}, "x", "y") == m.JOB_NONE                             # fresh checkout: submits
