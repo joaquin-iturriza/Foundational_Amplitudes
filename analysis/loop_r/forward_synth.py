@@ -26,6 +26,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(HERE, "data", "forward_synth.json")
+OUT_ALL = os.path.join(HERE, "data", "forward_synth_all.json")   # v2: every side of every 2 -> 2 pool (sides_all)
 SQRTS = (1e3, 1e4, 1e5)
 V = 10.0 ** -np.arange(1, 6.0001, 0.2)          # |t_side|/s, 5 per decade
 V_MASSIVE = 10.0 ** -np.arange(1, 10.0001, 0.2)  # a massive final at 100 TeV: |t| down to 1 GeV^2 << M_V^2 << s
@@ -34,6 +35,13 @@ SIDES = [  # the 16 no-exchange sides (forward_cat facts none_sides @b4ad6c969) 
     "v4_ddx_bbx_qcdborn_nlo:u", "v4_ddx_ccx_qcdborn_nlo:u", "v4_ddx_ddx_nlo:u", "v4_ddx_wpwm_nlo:t", "v4_dg_ad_nlo:u",
     "v4_dg_dz_nlo:t", "v4_dg_uwm_nlo:t", "v4_ds_ds_nlo:u", "v4_dsx_cxu_nlo:t", "v4_us_cd_nlo:t", "v4_uux_wpwm_nlo:u",
     "v4_bbx_bbx_nlo:t", "v4_bg_bg_nlo:t", "v4_bbx_aa_nlo:t"]
+
+
+def sides_all():
+    """v2 (the corrected-U design's input): both sides of every 2 -> 2 one-loop pool forward_cat reads (catalog_v4 and
+    the hand pair), the exchange sides included"""
+    from analysis.loop_r.forward_cat import pools
+    return [f"{n}:{s}" for n, _ in pools() for s in "tu"]
 
 
 def events(sqrts, side, m2, m3, V=V):
@@ -91,7 +99,9 @@ def read_side(key):
     from loop_factor import loop_factor
     import datagen
     name, side = key.split(":")
-    f = find_pool(name, None, role="test", data_dir=datagen.frozen_dir(), any_window=True)
+    f = (find_pool(name, None, role="test", data_dir=datagen.frozen_dir(), any_window=True)   # any role: masses, cc check
+         or find_pool(name, None, role="val", data_dir=datagen.frozen_dir(), any_window=True)
+         or find_pool(name, None, role="train", data_dir=datagen.train_cache_dir(), any_window=True))
     a = np.asarray(np.load(f, mmap_mode="r")[:200], np.float64)
     pdg = [int(x) for x in a[0, 16:20]]
     pp = a[:, :16].reshape(-1, 4, 4)
@@ -127,6 +137,8 @@ def read_side(key):
             for k, x in parts.items():
                 Us[f"{tag}.{k}"] = bc(x)
         r = {"v": v.tolist(), "c0": c0.tolist(), "n_bad": int((~ok).sum()), **{k: u.tolist() for k, u in Us.items()}}
+        if cc is not None:   # <T_I.T_J>/B per point over cc_legs, so a U built later is evaluated on these points
+            r["cc"], r["cc_legs"] = cc.tolist(), [int(x) for x in legs]
         if name == "v4_bbx_aa_nlo":
             from analysis.loop_r import qqv_closed as Q
             proc, s, t, u, mu2 = Q.agt_invariants(p, pdg)
@@ -195,10 +207,10 @@ def summary(d):
 
 
 SITE = r'''
-import json, traceback
-from analysis.loop_r.forward_synth import SIDES, read_side
+import json, sys, traceback
+from analysis.loop_r.forward_synth import SIDES, read_side, sides_all
 out = {}
-for key in SIDES:
+for key in (sides_all() if sys.argv[1:] == ["v2"] else SIDES):
     try:
         out[key] = read_side(key)
     except Exception:
@@ -254,6 +266,12 @@ if __name__ == "__main__":
         d = site_python(SITE, ["v1"], "FWDSYNTH", job=True, timeout=600, job_timeout=21600)
         json.dump(d, open(OUT, "w"), indent=1)
         print(json.dumps(summary(d)))
+    elif cmd == "collect_all":   # v2: every side (sides_all), the same read per side
+        sys.path.insert(0, ROOT)
+        from analysis.common.readers import site_python
+        d = site_python(SITE, ["v2"], "FWDSYNTH", job=True, timeout=600, job_timeout=21600)
+        json.dump(d, open(OUT_ALL, "w"), indent=1)
+        print(json.dumps(summary(d)["controls"]))
     elif cmd == "plot":
         S = summary(json.load(open(OUT)))
         for rs in ("1000", "10000", "100000"):   # one figure per sqrt s, the same layout
