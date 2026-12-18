@@ -38,8 +38,8 @@ Results
 
 Context
 - Write progress into the section as you go (status line, runs, next steps), not only at the end.
-- Past about 150k tokens of context, write where you stand into the section and end. The next agent continues
-  from there.
+- When a `CONTEXT:` note says you are past 300k tokens, write where you stand into the section, commit it and
+  end. The next agent continues from there.
 
 End
 - Commit your own files by name (`git commit -m "..." -- <paths>`).
