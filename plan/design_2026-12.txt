@@ -179,7 +179,7 @@ C2. STUDIES.md
       - status (running, held, done);
       - his words (verbatim, dated);
       - question (in your framing);
-      - in flight (the worker's name, and its `site wait`);
+      - in flight (the worker's agent id, and its `site wait`; H12);
       - next (each "ready", "waits on runs", or "waits on Joaquin: <question>");
       - questions to Joaquin (C6);
       - checks ("design reviewed <date>", "code reviewed <commit>", "words-check <date>");
@@ -220,8 +220,8 @@ C3. WORKERS, AND HOW THEY WAIT ON THEIR RUNS
     - The main session is not involved. A job end costs a turn of the worker's smaller context, not of mine.
     - `site wait` exits only on what matters (your 11-24 words):
       - every run of the batch has ended;
-      - two or more have failed;
-      - a run failed before any run of its batch completed (a setup failure);
+      - at least max(3, ceil(n/4)) of its n runs have failed (H9);
+      - the first min(3, n) runs to end all failed (a setup failure);
       - work is stuck:
         - pending longer than 2x its requested wall time;
         - pending longer than 6 h while another site `site pick` would accept has free GPUs (the 15 h Jean Zay
@@ -577,11 +577,12 @@ Not measured yet: the net figure. It can be read after a week of use from the sa
 PART F. BUILD ORDER (each piece with its tests; each design change through the design reviewer)
 -----------------------------------------------------------------------------------------------
 1. The words-log hook (C1), with its tests.
-2. `site wait` exit rules (C3): all ended; two or more failed; setup failure; stuck work; a site alert.
+2. `site wait` exit rules (C3): all ended; max(3, ceil(n/4)) failed; setup failure; stuck work; a site alert.
    Tests:
-   - one failure in 57 → no exit;
-   - three failures in the first five → exit;
-   - pending for more than 24 h → exit.
+   - one failure in 57, and two in 57 → no exit; the 15th failure of 57 (max(3, ceil(57/4))) → exit 4 (W1, W2);
+   - the first three runs to end all fail → setup failure, exit 3 (W2c); a batch of two, both fail → exit 3 (W2d);
+   - pending over 6 h while another site has free GPUs → exit 5 (W3); running past its time, an empty log after
+     15 minutes, pending over 2x its wall time → exit 5 (W5).
 3. The outbox, batch holder, the two notice blocks, live marker, turn-end checks and question list (C5, C6).
    Tests:
    - the 12-16 replay: no holder, a report arrives → it goes through;
@@ -646,3 +647,728 @@ REVIEW 1 (design-reviewer, 2026-12-18): FIX. What changed:
 - Pause added.
 Not taken: committing one section's hunk through a tool. Edit already makes each change whole, and a commit
 carrying another worker's finished edit loses nothing.
+
+
+PART H. THE REMAINING GAPS (2026-12-18)
+---------------------------------------
+From plan/words_check_system_2026-12-18.txt, each gap verified first in the code or files named under "Verified".
+Item 5/24 (the per-tool pass over tools/ and scripts/) is plan/tools_fate_2026-12.txt; H11-H13 fold in its MODIFY
+and RETIRE lines and what it found outside those folders. Each entry: his
+words, purpose, what was verified, the new form with the pieces it touches, the cases, what it replaces, the tests.
+
+H1. THE SUPERVISOR OFF THE FROZEN PLAN (items 18, 23, 31)
+    His words: 2026-12-18 09:21 "I'm not sure what you mean by that last part." (the supervisor opening events nothing
+    waits on); 11:08 "Build it correctly ... look at it as a whole".
+    Purpose: the supervisor does the mechanical jobs no agent does (CC queue feeder, rebalancer, disk watch, prunes
+    under D19, D213's mechanical-worker count, D334's worktree fold, the guards' self-test, the registry poll and
+    heartbeat that `site wait` reads) and nothing about FA's work, whose state is STUDIES.md and whose waits are the
+    workers' (C3, C4).
+    Verified:
+    - ~/.config/ccorch/projects.toml [projects.FA]: `plan_check = true` (l.18) for the retired plan_check.py;
+      run_ends `targets_cmd`/`collections_cmd` = tools/plan.py (l.66-67); known_causes and quota_ack ack RUN events
+      "for the entry's owner" (l.33, 63-65).
+    - ~/.local/bin/site l.5090-5096: plan_check projects get gate_off_pass and idle_pass (`plan next`, STALLED).
+      Removing plan_check alone switches on l.5084's items-STALLED pass instead.
+    - Seven call sites of tools/plan.py: site_runends.py target_pass (l.607, targets_cmd), _collections (l.391,
+      collections_cmd), stalled_pass (l.668, status_cmd, unset), read_owners (l.754, owners_cmd, unset),
+      sweep_done_events (`plan.py sweepends`, l.839, 868, no key); site _plan_targets (l.4867, no key) and
+      cmd_digest (`plan.py status`, l.5353, no key). A key that is unset or empty falls back to tools/plan.py (`or`).
+    - The RUN record is also the supervisor's "seen" marker: the pass walks runs that are not terminal or whose
+      `id:state` has no RUN event (site l.5197-5200). 27,742 runs of active or held FA items exist, 27,736 of them
+      terminal. Removing RUN records would make every pass re-walk them and hit PASS_LIMIT (review 1 of H).
+    - No site-down ALERT exists for FA: a site that does not answer the poll is only logged (l.5212); a failing
+      disk_watch becomes a MAINTAIN; only active items' check_cmds raise site-named ALERTs, and no active FA item has
+      one. With a fresh heartbeat `site wait` never polls, so it never sees a site down.
+    - runs.db, FA, last 3 days: 14 STALLED (7 open, e.g. "ft_edge is STALLED ... resume its owner or launch one"),
+      32 RUN_DONE, 5,798 RUN, 22 ALERT (21 open: 20 hook-incident:*, 1 gate-off:plan_check.py). `plan.py targets
+      --json` returns October batches of v3_prep_explore.
+    - tools/repo_hygiene.py reads plan.yaml owners to protect their worktrees and raises on an unreadable plan:
+      once plan.yaml goes, every maintain pass would fail. Its change is in H12.
+    - login_scripts lists scripts/submit_interactive.sh, removed 2026-11-27 (a0367ad38).
+    New:
+    - projects.toml [projects.FA]: `plan_check` removed; `work_events = false` added. Removed from run_ends:
+      targets_cmd, collections_cmd, known_causes, quota_ack, and from maintain `tools/ack_quota_class.py` (they only
+      made or acked events that no longer open), and scripts/submit_interactive.sh from login_scripts (the file is
+      gone). Kept: maintain, selftest, post_sync_job, ledger, and not_code, which becomes ["plan", "STUDIES.md"]
+      (sections are committed all the time now, and an edit must not make a site checkout look stale; H12's
+      same_code.sh change matches it), queue_pass (`site queue` resubmits within its limits: a worker's tool), the registry
+      poll and the heartbeat.
+    - What work_events = false means, as an allow-list: the only events that open for FA are GUARD, MAINTAIN, DISK
+      ALERTs, the new site-down ALERT, every ALERT opened through `site event` (D213's mechanical_revert from
+      tools/agent_tasks.py l.212 among them), the supervisor's own "* pass failed" / "* check failed" ALERTs (site
+      l.5080-5098, 5262-5266; site_runends.py l.699), and queue:* and launch:* ALERTs. Every other record the pass writes (RUN, RUN_DONE, OVERRUN, DEADCHAIN,
+      summary:, launch, check_cmd READY/GAP/CHECK, REFUSED, sweep ends) is written already acked, as the cancelled
+      branch does today (l.5216-5222), so the "seen" query stays bounded; idle_pass, gate_off_pass, stalled_pass,
+      target_pass, _collections, sweep_done_events, _plan_targets, read_owners and digest's plan status do not run.
+    - run_end's log sort stays: a COMPLETED run with a Traceback or an error pattern is written acked with its class
+      ("broke") in ack_note, and wait_verdict counts a COMPLETED run whose record says broke as failed. That closes
+      the gap where `site wait` counted such a run as completed.
+    - Site down: a site in the pass's timed-out set on two passes in a row opens `ALERT site-down:<site>`, acked by
+      the pass when the site answers again. `site wait` exits on it as on any site-named ALERT (exit 6).
+    - site and site_runends.py: every test of `plan_check` becomes a test of `work_events` (default true, so the
+      other projects run as today); a run_ends command that is not configured means that pass is off, never a
+      fallback to tools/plan.py (FA was the only project with a plan).
+    - Once: the open FA events of retired machinery (hook-incident:*, gate-off:*, STALLED, RUN_DONE, RUN) are acked
+      with the note "retired machinery, design H1". They are local records; no cluster is touched.
+    Cases:
+    - a normal pass: maintain, poll, heartbeat; workers learn of run ends through their `site wait`.
+    - a run COMPLETED by the scheduler with a Traceback in its log: its record says broke; `site wait` counts it
+      toward the failure threshold.
+    - a pass after the change: every terminal run already has its acked record; the second pass walks none again.
+    - the log read fails (the site does not answer it, l.5231): the run is COMPLETED with no class yet. If it is the
+      batch's last run, the wait exits "all ended" and counts it as completed. A known limit: the worker reads the
+      logs when the batch ends, so nothing is lost.
+    - D213's mechanical-worker count and a failed supervisor pass: their ALERTs open, and the index and take show
+      them (H2).
+    - disk full: a DISK ALERT as now; a site down: the site-down ALERT after two missed passes. The waits on that
+      site exit (C3); with no wait running, the index and the next take show it (H2).
+    - the other projects: unchanged (keys in [projects.FA] only; the new flag defaults to today's behaviour).
+    - the running supervisor: the code reloads itself when site changes (cmd_supervise compares mtimes); the config
+      is read every pass (cfg_projects()). The builder restarts the supervisor once anyway, under H2's lock.
+    Replaces: the plan_check flag and the tools/plan.py commands in the supervisor. Their consumers (plan_check.py,
+    the event waiter) are retired.
+    Tests:
+    - a pass over a copy of runs.db with the new FA config opens no event outside the allow-list, and a disk_watch
+      ALERT still opens; a pass for a project without the flag is unchanged (site_runends tests);
+    - two passes over the copy: the second walks no terminal run again;
+    - a COMPLETED run with a Traceback counts toward max(3, ceil(n/4));
+    - a fresh heartbeat, a site timing out on two passes, a wait on it → exit 6;
+    - each allow-listed ALERT kind opens (a `site event` ALERT, a "launch pass failed", a queue:* one).
+
+H2. THE SUPERVISOR KEPT RUNNING, AND WHAT IT RAISES SEEN (item 23, C4 not built)
+    Purpose: one supervisor per project whenever the session runs. A dead or hung one is restarted without him. What
+    it raises for the main session is seen while he is away, not only at the next session start.
+    Verified: tools/studies_index.py heartbeat() only prints a line (l.126-135); tools/outbox.py stop() has no
+    heartbeat check; the running supervisor (pid 3533801, since 12-15 20:15) is a background task of session
+    7a0b7e1d (the same shell snapshot as the batch holder); cmd_supervise (site l.5466-5504) has no single-instance
+    lock, so two `site supervise --project FA` would both feed CC and prune; PASS_LIMIT 2,400 s bounds one pass; an
+    all-projects loop writes supervisor.all.heartbeat (l.3259-3261), while outbox, studies_index and `site wait`
+    read supervisor.FA.heartbeat; GUARD events are opened with project NULL.
+    New:
+    - Single instance: the supervise loop holds an flock on ~/.local/share/ccorch/supervisor.<project>.lock for each
+      project it serves, and writes its pid and process start time into it. A project whose lock another loop holds
+      is skipped, with one line in the output. A second `site supervise --project FA` prints "already running
+      (pid N)" and exits 0. os.execv on a code reload drops the lock (Python fds are not inheritable): the
+      re-executed loop takes it again, and exits if another loop got it first.
+    - The heartbeat: each pass writes the heartbeat of every project it serves (supervisor.FA.heartbeat from an
+      all-projects loop too).
+    - It runs as a background Bash task of the main session (as now). Its exit is the harness notice that wakes the
+      session (C4), and the session restarts it in that turn.
+    - The turn-end facts, read by outbox.stop for the main session only. The check never takes the flock; it reads
+      the lock file's pid and start time and checks that process (as pid_ok does for the holder), so it cannot race a
+      starting supervisor.
+      - no live process named by the lock → "start `site supervise --project FA` with run_in_background";
+      - live, heartbeat older than 3 intervals plus PASS_LIMIT, and started by this session (its launch is in this
+        transcript, outbox.background_launches) → "supervisor pid N, last pass M min ago: read its output, kill
+        pid N, restart";
+      - the same but not started by this session (an orphan of an earlier session) → "tell Joaquin: supervisor pid N
+        was not started by this session, last pass M min ago". A marker with that pid and start time is written, and
+        later turns pass until the process named by the lock changes.
+      They pass during his pause, when `.claude/supervisor_off` exists, and while the broken file exists (below).
+    - One refusal per turn for all the main session's Stop facts (the holder, the supervisor, the question list):
+      Claude Code runs separate Stop hooks in parallel, so a shared marker between two hooks would let one pass the
+      other unjudged. question_check's fact moves into outbox.stop as one function; the question_check.py
+      registration leaves settings.json (C10's hook list says so). The facts are judged together on a turn's first
+      Stop and refused in one message naming each, with one once-per-turn marker.
+    - Crashing on start: a supervisor that fails at import (a syntax error in `site`, a bad projects.toml) writes
+      nothing of its own, so the count is read from this session's transcript: outbox.background_launches(transcript,
+      "site supervise") giving 3 launches whose ended notice came within 60 s, inside 15 minutes, writes
+      .claude/outbox/supervisor.FA.broken (C5's broken rule). The check passes and the next message tells him once.
+      The file goes when a supervisor has lived 10 minutes.
+    - `.claude/supervisor_off` is written only by `tools/outbox.py supervisor-off "<his words>"` (beside its pause
+      command), with H3's check of his words. outbox.stop honours the file only while its recorded span is still
+      found in plan/joaquin_log.txt (has_span), so a file written by hand is not trusted.
+    - The pause: projects.toml gains `maintain_acts = [...]`, the maintain commands that submit, delete or write git
+      (feed_capped, rebalance, prune_site, repo_hygiene --fold-agents). While the FA checkout's `.claude/pause`
+      exists, the pass skips launch_pass, queue_pass and the maintain_acts commands. The existing CCORCH_NO_MAINTAIN
+      line (l.5103) becomes "skip the commands in `maintain_acts` when CCORCH_NO_MAINTAIN is set or the project's
+      pause file exists"; a project with no maintain_acts keeps today's meaning (skip all). The reads go on
+      (disk_watch, poll, selftest). His words
+      "hold everything" (CLAUDE.md, How work runs).
+    - What it raises, seen:
+      - the session-start index prints every open GUARD and MAINTAIN event, every open ALERT counted by site (one
+        group "no site" for queue, launch and mechanical alerts) with the newest 3, and every disabled.json entry
+        (H3);
+      - `tools/outbox.py take` prints the GUARD, MAINTAIN and ALERT events opened since its last take, so a window
+        message carries them while he is away;
+      - both read `project='FA' OR project IS NULL`, because GUARD events have no project.
+      For a GUARD or MAINTAIN, the main session fixes it (a mechanical-worker, as for a misfiring check) or acks it
+      with what was done.
+    Cases:
+    - a crash mid-session, or killed by low memory while the session is idle: the notice wakes the session, which
+      restarts it.
+    - the session restarts and the supervisor dies with it: the first turn's end refuses until it runs again.
+    - the session restarts and an orphaned supervisor survives: its lock is held and its beat fresh, so nothing
+      happens. If it dies later, no notice comes, and the next turn end finds no live process.
+      - Until that turn, `site wait` polls the schedulers itself (stale heartbeat, C3), so the waits keep working;
+        feeders and prunes lapse.
+      - The bound is the next wake (his message, a report, a holder window). This is accepted and said here.
+    - an orphan that hangs: told to him once, never killed by a session that did not start it.
+    - two sessions: one lock, one supervisor; both checks see its process alive.
+    - a hung pass: the PASS_LIMIT watchdog skips it. Past that, the refusal for a hung supervisor.
+    - a supervisor that cannot start (a broken `site`, a bad projects.toml): broken after 3 quick exits, told once.
+    - an all-projects loop: it holds FA's lock and writes FA's heartbeat, so the check passes.
+    - he is away: the notice, the window messages (take) and the turn ends of report and window turns cover it.
+    - he wants it off: `.claude/supervisor_off` with his words; the index says so at every start.
+    Replaces: C4's "If it is older than 3 intervals, the supervisor is restarted", which named no one to do it.
+    Tests:
+    - no live process → refused once, and the second Stop of that turn passes;
+    - live and fresh → pass; live, stale and started here → refused with the pid; started elsewhere → told once,
+      later turns pass;
+    - no holder, no supervisor and a reply missing the question list → one refusal naming all three, the second
+      Stop passes;
+    - 3 quick exits → broken, the check passes;
+    - pause → pass, and a pass under pause runs no launch, queue or maintain_acts command: disk_watch runs and
+      prune_site does not;
+    - a `site` that exits 1 at once, launched 3 times → broken, the check passes;
+    - a supervisor_off file whose span is not in the log → not honoured;
+    - a second supervise exits 0; an all-projects loop holding FA's lock gives a fresh FA heartbeat;
+    - take prints a GUARD event with project NULL opened since the last take.
+
+H3. OLD HOOK FILES, AND DISABLES NO ONE IS TOLD OF (item 31)
+    Purpose: .claude/hooks/ holds only what runs. A check that is switched off is visible until it is back (B3).
+    Verified:
+    - settings.json registers 16 hooks through dispatch.py.
+    - Present but registered nowhere: notification_absorb.py, design_guard.py, figure_pair_guard.sh, hpo_guard.sh,
+      placement_guard.sh. (cmdparse.py and plot_script_guard.py are libraries that registered hooks call;
+      test_guards.py is the self-test.)
+    - design_guard, hpo_guard and placement_guard were merged into submit_guard on 2026-10-30 (a22bcd214,
+      plan/evidence/hooks_submit.txt l.18). figure_pair_guard's job is send_check's twin check (C8).
+    - Still referring to them:
+      - test_guards.py tests hpo_guard.sh (3 checks), and the supervisor's selftest runs test_guards.py;
+      - tests/test_handback_batch.py, test_liveness.py and test_routine_handback.py import notification_absorb;
+      - tools/switch_settings.py, scripts/hand_place.sh and tools/token_share.py name them (the tools inventory).
+    - disabled.json holds "notification_absorb.py" with session null, no scope and no expiry.
+    - tools/hook_incident.py --why writes such keys, and both it and the loop breaker (dispatch.disable(),
+      l.173-176) open an ALERT "for a mechanical-worker the main session launches". No one reads events now (C4), so
+      a disable made today is told to no one; those ALERTs are the 20 open hook-incident:* ones.
+    - History: this purpose was served before by gate_off_pass (site l.5029-5058, 2026-11-12), an ALERT every pass
+      while plan_check.py stayed off. It failed: the 12-14 disable lasted 18:34 to 00:37, and its ALERT
+      (gate-off:plan_check.py) is still open and unread. It needed a reader of events; the listing below needs
+      none, because the index is printed into every session start.
+    New:
+    - The builder first checks each case of the three notification_absorb tests. It is either in
+      tests/test_words_outbox.py (the two notice blocks, C5) or a test of retired machinery (spool, waiter liveness,
+      HANDBACK events). A case in neither is ported first.
+    - Then the five files and those three tests move to .claude/hooks/retired/ (tests to retired/tests/).
+      test_guards.py loses its hpo_guard checks. D241 stays a rule; as a note the check had 0 refusals.
+      hook_syntax_guard does not bring them back: it restores only files that still exist (l.75-76).
+    - The notification_absorb key leaves disabled.json with the file. It disables nothing registered.
+    - The class (a disable no one is told of):
+      - `hook_incident.py --why` requires either --minutes N (N at most 30, LOOP_MINUTES; scope main, expiring
+        like the loop breaker's keys) or --words "<his words>". The CLI has no transcript, so it reads plan/joaquin_log.txt: a
+        span of 40 characters or more must come from an entry whose header time is within the last 30 minutes; a
+        short message counts only when it is the newest entry and under 30 minutes old. The entry's key (the log's
+        `key` field) and the span are recorded in disabled.json. A "Yes" from days ago cannot switch a guard off.
+        At read time the index treats a key with no expiry as his only while its span is still found in the log
+        (has_span); a key written by hand is listed as "not his words";
+      - neither hook_incident nor dispatch.disable() opens an ALERT; the expiry notice and the index listing
+        replace it;
+      - the index prints every disabled.json entry with its why and its expiry (H2).
+    Cases:
+    - the loop breaker: scoped, 30 minutes, an expiry notice (unchanged).
+    - his "switch X off": unscoped, with his words, listed at every session start until --resolve.
+    - an agent disabling a guard on its own: refused without his recent words; --minutes expires within 30.
+    - two sessions: disabled.json.lock (exists). A crash: the file is on disk.
+    - a retired file needed again: git mv back, plus its registration, through the design reviewer.
+    Tests:
+    - --why with neither flag is refused; --minutes 120 is refused; a span of a message of the last 30 minutes is
+      accepted, an old "Yes" is refused;
+    - a loop-breaker disable opens no event;
+    - the index prints the entry;
+    - test_guards.py passes after the move;
+    - the supervisor's selftest is green.
+
+H4. AT ONCE WHEN HE ASKED QUICKLY (item 32)
+    His words, 2026-12-18 10:21: "Updates should be batched, unless I ask for something to be done quickly or I'm
+    actively iterating on it, then the updates should reach me immediately."
+    Verified:
+    - tools/outbox.py is_live (l.364-384): live is only an agent marked by live_pre, meaning a span of his typed
+      words in its Agent or SendMessage prompt (40 characters, or a whole short message).
+    - Live ends once a report after his last message has gone through and 30 minutes have passed. "His last message"
+      is any message (words_log.last_human_time).
+    - Nothing reads "quickly". So in work asked for quickly that submits, waits 3 h and returns, the "submitted"
+      report goes through at once and the result is held for the window.
+    New, one fact for each half of his sentence:
+    (a) Iterating on it: the existing marker, with one change. The 30 minutes run from his newest words passed to
+        that worker (its newest mark), not from his last message about anything. Talking about another study no
+        longer keeps this one live, and his next words to it renew it. Live lasts while no report since those
+        words has gone through, then 30 minutes.
+        He may iterate with the main session alone, which answers from the section without a SendMessage. So a
+        worker also counts as live when its study's section (outbox.section(study_of(agent))) holds a span of a
+        message he typed in the last 30 minutes (has_span with spans of 40 characters only, short=(), so a "Yes"
+        or "Off" copied into many sections makes none of them live). The main session copies his words into the
+        section (CLAUDE.md), so this is a fact it already writes. This kind of live ends 30 minutes after that
+        message, whatever reports have gone through.
+    (b) Asked quickly: deciding this means reading his words, so it is done by the main session, which already copies
+        them into the section.
+        - When his words ask for the result fast ("quickly", "I need the figures quickly", "as soon as you
+          have it", "before the meeting"), it adds to the section: `- at once: "<those words>" (<date>)`. A
+          "now" that means start now ("Yes, please do that now then.") is not such a request.
+        - The outbox hook (prompt) reads that line, a fact, for the report's study (study_of, from the Agent
+          description), and a report of that study goes through at once.
+        - The main session removes the line in the turn it sends him the result those words asked for, or when he
+          says so.
+    Cases:
+    - quick work with long runs: every report of the study goes at once until the result is sent, then batched.
+    - asked quickly, then he leaves: reports still go at once, as he asked. Each costs a turn.
+    - the line forgotten after the result: reports keep going at once (more turns, nothing lost). The index lists
+      every at-once line with its date.
+    - "quickly" misread (e.g. "a quick point"): the words are in the line; words-check reads the section against
+      the log. The worst case is one study unbatched.
+    - a report from an agent whose description names no study: normal rules.
+    - his pause: it holds everything, at-once lines included (his pause words).
+    - ROUTINE reports: still not sent.
+    - two studies: one line per section. A crash or compaction: the line is in STUDIES.md.
+    - work started from words he typed this turn but not asked quickly: its reports go at once until one has gone
+      through, as (a). They answer the message he just sent, which is the exchange he is in. After that they are
+      batched. This keeps C5's reading of "iterating", stated here for review.
+    Pieces: outbox.is_live (newest mark), outbox_hook prompt (the at-once lookup through outbox.section()),
+    studies_index (the at-once lines), and one clause in CLAUDE.md "How work runs". Workers never write the line.
+    Replaces: C5's "Live ends ..." bullet and Part D 6.
+    Tests:
+    - a quick study: the first report goes through, and the result 3 h later goes through;
+    - the line removed → the next report is held;
+    - at-once under pause → held;
+    - iterating on A, then a message about B: A's report 31 minutes later, one already through → held;
+    - new words to A → live again;
+    - his message about A copied into A's section, no SendMessage, A's report 20 minutes later → through;
+    - a worker started from his words, its first report 3 h later with nothing through yet → through (C5's
+      reading).
+
+H5. THE MAIN SESSION'S OWN COMMITMENTS (item 28)
+    His words, 2026-12-18 10:15, to "6. My own 'I'll do X' commitments: drop tracking them, or write each into the
+    study's next steps when I make it?": "6. Why would you drop it exactly?"
+    Purpose: what the main session tells him it will do gets done, or he is told it was not, across compactions,
+    crashes and workers.
+    Verified:
+    - context_guard (retired) held a compaction until his questions, decisions "and my commitments" were recorded
+      (inventory row 19). Its record (plan/evidence/hooks_stop.txt): 232 Stop refusals, mostly ceremony, a model's
+      judgment at compaction time, written into records he never read.
+    - Nothing replaced it: there is no commitment rule in CLAUDE.md, the agent files, rules_fate or context_note
+      (grep "commitment" finds only W7).
+    New:
+    - Recorded when made, where the work lives. In the same turn the main session adds a next step to the study's
+      section: `- [n] <what> (ready | waits on ...) told Joaquin <date>: "<the sentence as sent>"`. A commitment
+      about the work system goes into agent_redesign, the system's own section. A worker it starts sees the line
+      like any next step.
+    - Done: the line leaves in the Edit of the turn that reports it done to him. A commitment dropped (moot,
+      superseded) leaves with one line to him saying so, in the next message.
+    - Seen after a compaction or a crash: the index prints every open "told Joaquin" line, oldest first. `outbox.py
+      take` prints each study's open lines beside its reports, so the report that makes one due is read with it.
+    - Caught when not recorded, as a note, not a block. Measured on this session's transcript (7a0b7e1d,
+      2026-12-18): 31 of 206 replies to him that start "Joaquin" have a line with "I'll", "I will", "I'm going to"
+      or "next I". The reviewer's sample of the last 8 found at least 3 to be quotes or talk about the rule itself.
+      Commitments in the present tense ("What I do next: 1. Build ...", "I start with the hooks") do not match. A
+      block would refuse about 1 reply in 6, about half wrongly, and miss many real ones: the bookkeeping refusal
+      that B4 and context_guard's record (232 refusals, mostly ceremony) rule out. So:
+      - words_log.py at Stop (main session only) stores the reply's lines that match and have no span of 40
+        characters (or the whole line) in STUDIES.md;
+      - the note "said, not in a section: <lines>" goes into notices.pending, which pop_notices() (tools/outbox.py
+        l.432) empties only on a report that goes through, a typed message or take; a held report's prompt does not
+        take it. The main session writes the real ones into their sections and ignores the rest;
+      - nothing is refused.
+    Cases:
+    - "I'll" in a sentence that is not a commitment ("I'll wait for your answer"): one line in the next note,
+      ignored.
+    - a commitment in the present tense: not matched; the rule (record it when made) carries it, and words-check
+      reads the sections against his words when the work is reported done.
+    - done within the turn: the final reply has no "I'll".
+    - several in one reply: one note lists every unrecorded line.
+    - a held study: written, and it waits on his release.
+    - a worker's own plans are its section's next steps (C3), not this.
+    - two sessions: Edit's stale-read refusal (C2).
+    - he is away: the lines wait in the sections and come up with the reports that make them due.
+    Replaces: the commitments part of context_guard, which had no replacement.
+    Tests:
+    - a reply "I'll send you the curves" with no line → the next prompt and take carry the note; no refusal;
+    - the same reply with the line in STUDIES.md → no note;
+    - a held report, then a typed message: the note arrives with the typed message;
+    - the index prints the line, and take prints it with its study's report.
+
+H6. THE FOLDER STRUCTURE (items 14, 15)
+    His words: 2026-12-17 22:21 "I've heard a lot of people talking about "folder structure" being much better than
+    any agentic workflow design, do you know what they mean by this and how would this fit here?"; 22:35 "let's
+    build a nice folder structure that makes the work flow smoothly."
+    What it means, the answer to his question: the work's state and instructions sit in a fixed layout of files.
+    Any agent reads them first and writes back to them, so the next agent continues from the files, not from
+    messages, hooks or hand-offs. Here that is STUDIES.md (the state, one file by his choice) plus one folder per
+    study (its files), with no machinery between them. What was missing: a fixed layout inside the folder, a link
+    from the section to its folder, and a home for the files he gives.
+    Verified:
+    - CLAUDE.md says "code, data and figures in `analysis/<study>/`", a line already in the pre-rebuild page
+      (c8353055d l.28).
+    - analysis/ has 44 entries, and 24 of them match no section or plan entry (catalog_v2, divergences, transfer,
+      zng_uq, data_saving, kit_twoloop, ...).
+    - 32 of the 43 sections have no folder of their name, and no section names a folder.
+    - The files he gives reach briefs as upload paths only.
+    The layout:
+    - STUDIES.md: one section per study, with a new field `- folder: analysis/<name>/` (or "none yet").
+    - analysis/<name>/:
+      - the study's scripts at the top;
+      - data/: the small outputs its numbers and figures come from, committed (big arrays gitignored, as now);
+      - figs/: png and pdf, committed;
+      - given/: gitignored (one .gitignore line, `analysis/*/given/`). It holds copies of the files he gives for
+        the study, under his file name, with the date.
+    - docs/results.tex: the findings, whose % src: lines point into analysis/<name>/.
+    - plan/: the work system (his words log, this design, the evidence). plan/retired/ holds what is superseded
+      (H8).
+    - The code (models/, run.py, config/, sweep/, tools/, scripts/) does not move.
+    Who does what:
+    - The main session sets the folder line when it writes a section. In the turn he gives a file, it copies the
+      file into given/, and the brief names that path (C3's "paths of the files you gave").
+    - The worker creates the folder with its first file and writes its study's files only there. Shared code it
+      changes is reviewed, as now.
+    - Existing folders keep their names, because scripts and % src: lines use them. The builder fills the folder
+      line of the 43 sections and of H7's sections from one of:
+      - the folder of the same name;
+      - the plan entry's notes_ref and links;
+      - the paths the section already names;
+      otherwise "none yet".
+    - studies_index prints the sections with no folder line (a note, no block). The pre-rebuild line rested on a
+      rule alone, and 32 of 43 sections ignored it.
+    Cases:
+    - two studies on one data set (qn_embedding and catalog_case share the interpolation split): it stays in the
+      owning study's folder, and the other's line points there.
+    - independent parts of one study in parallel: one folder, each part in its own files.
+    - a file he gives holding KIT values: given/ is gitignored, and kit_value_guard still checks commits.
+    - the harness clears an upload: the copy in given/ stays.
+    - a done study: its folder stays, and the section says done.
+    - the 24 folders with no section: listed in H7's earlier-work section.
+    Replaces: nothing; the one CLAUDE.md line becomes this layout (that line gains "data/, figs/, given/ (his
+    files, gitignored); the section's folder line"; through claudemd-keeper).
+    Not done: moving the root-level code. It would break imports, Hydra paths and the site checkouts, and would not
+    change how work flows.
+
+H7. EVERYTHING SURVIVES (item 10)
+    His words, 2026-12-17 22:21: "3. Everything should survive, I'm not even sure this is the full list..."
+    Verified:
+    - 89a51067d:plan/plan.yaml (identical at HEAD) has 64 entries: 28 held, 10 running, 26 done.
+    - STUDIES.md has 43 sections: the 38 held and running entries (tools/migrate_studies.py skips done, l.82) and
+      the five hand-off sections.
+    - Other lists:
+      - runs.db has 136 FA items, 72 of them in neither the plan nor STUDIES.md (71 done, plus jz_archive_store,
+        active, carried as steps 31 and 44 of agent_redesign);
+      - 24 analysis/ folders match nothing (H6);
+      - hp_defaults is done in the plan, but its figures are being changed now (uncommitted
+        analysis/hp_defaults/figs), and agent_redesign step 38 holds them to be sent.
+    New:
+    - The 26 done entries become sections with status done, appended once by tools/migrate_studies.py --done (the
+      same section() code: title, question, his words, decisions, notes_ref, KIT handling). Each also gets its
+      folder line (H6) and its results.tex labels.
+    - Each open ask recorded in a done entry is checked against the log and `site decisions`, as 0a89e06d8 did.
+      Settled or moot: listed as closed, with the reason. Still open: the study is not done; its status becomes
+      running with `next: waits on Joaquin: <question>`, the question under C6, and its site item reopened with
+      its own decision (H11 needs an active or held item to hold its runs; a hold is his words only, CLAUDE.md). If
+      that decision is not in force, the item stays done and the index flags the section.
+    - A done entry with work in flight (hp_defaults: git status, the outbox, agent_redesign's steps) gets status
+      running and that next step.
+    - One section, "earlier: work recorded only as site items or folders", has one line per item of the 72 (id,
+      title, status, decision) and per unmatched folder (24), each with the results.tex labels whose % src: lines
+      cite it. Its status is done. Every list we have then maps to a section.
+    - studies_index prints done sections as one count line, not one line each (STUDIES.md is already 210 KB and the
+      index exists to stay short).
+    - studies_index flags an active or held site item that no section names, by id or in a step. A new orphan then
+      shows at session start.
+    Cases:
+    - a done study he reopens: its status changes and his words are added.
+    - a KIT entry: none of the 26 (checked); the code handles one anyway.
+    - two lists disagree (item done, plan running): the section says what each one says.
+    - a section written while a worker edits STUDIES.md: Edit only (C2).
+    Tests: the migration's output for one done entry; the index flag on an item no section names.
+
+H8. REBUILD DOCUMENTS THAT DISAGREE (item 13)
+    Source: words-check item 13. His "6. Why couldn't they be sections of a single file? I want to avoid documents
+    that drift apart." (2026-12-17 22:21) was his answer about per-task files, and the main session told him at
+    10:21 that the wider reading "came from the checker, not from you. You meant the study notes". So this entry is
+    not his request; it is an easy cleanup that loses nothing (CLAUDE.md, What you may do).
+    Verified:
+    - plan/inventory_2026-12.txt (the per-piece analysis he asked for, written before the design) says md_guard
+      RESTORE, reply_check MODIFY and RESTORE, context_push RESTORE and detach.py DROP. Design C10, C3 and his "Off"
+      decide each the other way.
+    - plan/CLAUDE_new.txt is the draft CLAUDE.md, now replaced.
+    - plan/rebuild_2026-12.txt holds the rebuild's notes kept across compaction.
+    - plan/inventory_words_check_1.txt is an earlier finding list.
+    - None of these is read by CLAUDE.md, an agent, a tool or a hook (grep: only plan files, the outbox and the
+      incident records name them).
+    - ~/.claude/context/ledger.txt still says `site events --wait` is the waiter that wakes the main session. That
+      is true for other projects and false for FA.
+    New:
+    - The system is stated in one place: this design (its components), rules_fate_2026-12.txt (its rules), and the
+      tools inventory for tools/ and scripts/.
+    - The four files git mv to plan/retired/, each with a first line: "superseded by plan/design_2026-12.txt and
+      plan/rules_fate_2026-12.txt; history, not acted on".
+    - If the tools inventory is being written into plan/inventory_2026-12.txt, that file's move waits until the
+      inventory is done and out of it.
+    - ledger.txt gains one line under its event lines, through claudemd-keeper: "FA: no event waiter and no work
+      events (FA design C4, H1)".
+    - plan/words_check_system_2026-12-18.txt moves to plan/retired/ when the words-check of this Part's build
+      replaces it.
+    Cases:
+    - someone reads a retired file: its first line says it is not to be acted on.
+    - a later design change: an addendum in this file, never a new document.
+    - git history keeps every version.
+
+H9. `site wait`'s FAILURE THRESHOLD ("Not asked for": design said two, the code says max(3, ceil(n/4)))
+    His words, D533 (2026-11-24): "I believe I already told you multiple times that I don't care about individual
+    jobs failing, and that each run that diverges shouldn't wake you and it's owning agent up."
+    Verified:
+    - site wait_verdict (l.1310-1322): a setup failure is the first min(3, n) runs to end all failing; many failures
+      are at least max(3, ceil(n/4)).
+    - tests/test_site_wait_exits.py W2: 2 failures in 57, no exit; the 15th of 57, exit.
+    - ~/.claude/context/site-tool.txt l.42 agrees with the code. Design C3 and .claude/agents/study-worker.md l.30
+      said "two or more".
+    Choice: the code.
+    - Two failures in 57 are individual jobs, which his words exclude.
+    - A broken setup still exits early, through the setup rule.
+    - A quarter of a batch failing is no longer individual jobs.
+    - "Two" came from the design text, with no case behind it (a grep of plan/evidence/*.txt, the inventory and
+      the rebuild notes for "two or more", "two failures", "2 failures" and "setup failure" finds none).
+    Done in this commit: C3's bullet and Part F 2's tests. study-worker.md l.30 is changed by the builder, through
+    claudemd-keeper.
+    Cases: n=1: the setup rule and "all ended" coincide; n=2..4: 3 failures, or all ended. A run stopped on a
+    divergence is not a failure (D533); a run killed by the site counts as one.
+
+H10. SMALLER FINDINGS OF THE LIST, CHECKED
+    - Item 1 (no wakes): superseded by his 09:21 "3. yes" (restart the studies). No gap.
+    - Items 4 and 21.3 (never run end to end; the net token cost is not measured): Part F 9 and Part E. These are
+      build steps, not design gaps. F9 comes after this Part's build.
+    - Item 17 (drift short of the context limit): each new run's design is checked against his words verbatim (C7),
+      which acts during the work. Added, as a tool change (B5) rather than a rule: `site wait` prints on exit the
+      "his words" field of the section of its runs' item (outbox.section), so the worker gets his words in the wake
+      itself. Test: a wait on runs of a study exits with that section's words in its output.
+    - Item 27 (after one refusal the turn ends without the list): the bound is kept, because a refusal loop is
+      worse. The next message that asks him something carries the list again.
+    - "Not asked for", the batch rewrite: CLAUDE.md already sends a words-check list unedited. Rewriting the
+      agents' reports stays (C12's evidence, 12-04). No change.
+    - "How to fix", three commits made after review 2, put before this review:
+      - 239ab1221, the live marker's span rule: H4 revises it;
+      - 5d44f48a0, a held ROUTINE report never makes the window and is marked sent unprinted unless not_routine:
+        C5 already sends no ROUTINE report, and the holder stops waiting on them;
+      - 563d5eebb, the index flags a study whose STUDIES.md hold and site item hold disagree (CLAUDE.md "a hold or
+        release changes the section's status and its `site item` together").
+
+H11. PRUNE HOLDS AFTER THE PLAN (tools inventory, plan/tools_fate_2026-12.txt; data safety, built first)
+    Rule: CLAUDE.md "Results are pruned only by `scripts/prune_site.sh <site>`" and "Never delete on a cluster what
+    is costly to get back"; the prune exists under D19 (the disk was at 98%).
+    Purpose: a run, prediction dir or cache an open study still reads is never pruned, whatever study opened it and
+    when. A done study's runs become prunable again under D19.
+    Verified:
+    - sweep/prune.py open_globs() (l.171-180) takes the `match` globs of plan.yaml entries with an open status as
+      prune holds. Its docstring: "llm_compare's untuned control lost its model on 2026-11-24 ... while the entry
+      was open". It is called by prune.py (l.381) and cc_move_select.py (l.40).
+    - tools/prune_copies.py takes only prune.parents() and the 6-hour rule (l.27-31). It has no hold, so the models
+      under runs_from_lxplus/ are pruned today whatever study is open.
+    - tools/delete_debris.py (pred_dirs, open_entry_words, reader_patterns; l.184-256) keeps a prediction dir, or
+      a run a reader script names, when any word of a not-done plan entry's open fields names it.
+      analysis/storage/cache_readers.py (l.47-53) counts a recipe as in use when a not-done entry's text names it.
+      These hold by words, not by globs.
+    - plan.yaml is frozen since 2026-12-17 20:45 (91020ccbc). Today every open entry has a section, so nothing is
+      unprotected yet; a study opened from now on would be.
+    - The site's STUDIES.md can lag the laptop's without limit. Sweeps start through `site run --item <id>`, which
+      does not sync; check_not_stale counts only code commits (site l.908-933), and STUDIES.md is a doc (and in
+      H1's not_code). prune_site.sh runs with `--item '*'`, which only warns when stale. So no hold may depend
+      on the site's copy of STUDIES.md alone.
+    - Every sweep name must match an item's globs (siteconf.work_gate, l.282-305), and an item exists before any
+      submission. The items and their globs live in runs.db, on the laptop.
+    New:
+    - The glob holds come from the run registry, read on the laptop each time a command runs. `site` exports
+      CCORCH_HOLDS, a JSON list of [item id, glob] for every active and held item of the project, in `site run`'s
+      inner command (l.3174) and in `site submit`'s (l.1141). CCORCH_WORK is not reused: from `site submit` it
+      carries only the named item's globs.
+    - One glob reader, open_holds() in sweep/prune.py, is used by prune.py, prune_copies.py (a new protection) and
+      cc_move_select.py. It returns CCORCH_HOLDS, and raises when it is missing (no blind prune), plus, as extras:
+      - the `- runs: <globs>` lines of the site checkout's not-done sections (a new section field, the same globs
+        as the item's --match);
+      - a frozen plan entry's globs, only while no section with its id exists or that section is not done. A study
+        marked done in its section stops holding, so D19 applies again.
+    - One word reader, open_words(), is used by delete_debris.py and cache_readers.py. It returns the words of
+      every not-done section's text, plus the frozen plan words of entries whose section is not done. Section text
+      can lag on the site, so:
+      - prune_site.sh, job_delete_debris.sh, job_ccdisk_d556.sh and job_cc_cache_census.sh pass the laptop's
+        `git rev-parse HEAD:STUDIES.md`;
+      - the tool compares it with `git hash-object STUDIES.md` in the site checkout;
+      - when they differ, it deletes nothing in the classes that read words (preds, and the cache readers'
+        in-use list) and prints SKIPPED. Its glob classes run as usual.
+    - A study that reads an older study's runs: `site item set FA <reader> --match <its globs plus the older
+      globs>` (the verb exists, site l.5575-5581). No sync is needed.
+    - studies_index flags, as notes:
+      - a section that is not done and has no active or held item;
+      - a not-done section with an item but no `runs:` line.
+    - H7: a reopened done entry's item is reopened with `site item set FA <id> --decision <the item's own
+      decision>` (site l.3783-3794), which needs that decision in force. If it is not, the item stays done, the
+      index flags the section, and reopening is his call.
+    - CCORCH_HOLDS carries the time it was read. open_holds() raises (deletes nothing) when it is more than 6 h
+      old, the prune's own `--every 6`: CC's prune is a recurring CPU job queued by the pass before, so it runs
+      with holds read up to one interval plus CC's CPU queue time earlier.
+    Cases:
+    - a new study's sweep started by `site run --item X` while the site's STUDIES.md lacks X's section: held
+      through CCORCH_HOLDS (X's item exists before the submission).
+    - a study that reads older runs: held through its item's --match, for every job queued after the --match was
+      set. The study sets it before relying on those runs.
+    - CC's prune job waits in the queue past 6 h: it raises and deletes nothing; the next pass queues a fresh one.
+    - a study marked done in its section while its frozen plan entry says running: prunable (D19).
+    - a held study: its item is held, so its runs are held.
+    - the site's STUDIES.md behind the laptop's: glob holds still come from runs.db; word classes are skipped and
+      say so.
+    - a command started without CCORCH_HOLDS (by hand, or by an old `site`): it raises and deletes nothing.
+    - two sessions: runs.db is read at each command; sections are Edit only (C2).
+    - other projects: they have no ledger, so `site` exports an empty list for them and their tools do not read it.
+    Replaces: plan.yaml as the source of the holds (kept only as an extra for entries whose section is not done).
+    Tests:
+    - a sweep started by `site run --item X` in a checkout whose STUDIES.md lacks X's section is held;
+    - CCORCH_HOLDS missing → the tool raises; CCORCH_HOLDS 7 h old → the tool raises;
+    - prune_copies.py holds a matching model;
+    - a prediction dir named only in a not-done section's text is kept;
+    - a STUDIES.md blob that differs from the laptop's → the word classes are skipped;
+    - a study done in its section but open in the frozen plan → prunable;
+    - the other projects' `site run` and `site submit` unchanged.
+
+H12. THE TOOLS AND SCRIPTS THE INVENTORY MARKS MODIFY OR RETIRE (plan/tools_fate_2026-12.txt, commit e9a1f3161)
+    His words, 2026-12-17 21:48: "what you plan to keep, what you plan to remove or replace completely, what can be
+    modified to fit into the new design." Each line's evidence and callers are in the inventory. The groups here
+    say what does the job now and what the change must not break.
+    How each of the 18 RETIREs is done:
+    1. Grep its callers (the inventory lists them) in the repo, ~/.claude, ~/.local/bin/site and projects.toml,
+       and in the supervisor's queued launches and item check_cmds in runs.db.
+    2. Move each caller off it first.
+    3. git mv the file to tools/retired/ (scripts too), and its own tests to tools/retired/tests/.
+    4. Run the tests it touched in .venv-cpu.
+    A caller found late gets the file back by git mv. A job script running on a site keeps its own checkout copy
+    until that site's next sync. That none of the 18 is named by a queued launch is checked at build time.
+    Groups:
+    (a) The plan and its owners (C2, C3):
+        - RETIRE tools/plan.py after its live callers move: site (H1), projects.toml (H1), launch_kit_aft.sh (below),
+          sweep/prune.py and the delete and cache tools (H11). The tests that import it (test_redesign_d.py,
+          test_setup_scenarios.py, test_hooks_real.py's plan cases, ...) move with it. plan/plan.yaml stays as the
+          frozen record that H7 and H11 read.
+        - RETIRE tools/plan_migrate.py and tools/agent_context.py (the context_note hook does its job).
+        - RETIRE tools/migrate_studies.py after H7's one run with --done.
+        - MODIFY tools/collect_run.py: keep the log read, the copy and the count; drop the `site ack` and the plan
+          record. The worker writes the result into its section.
+        - MODIFY scripts/launch_kit_aft.sh: drop the `tools/plan.py run` line; `site submit --item` records the run.
+        - MODIFY tools/repo_hygiene.py: plan.yaml's owners were the only protection of an agent waiting on jobs
+          ("a stopped owner waiting on jobs looks ended", its docstring). Under C3 a waiting worker has ended its
+          turn. An agent is live, and its worktree never folded, if either:
+          - its own transcript has a background Bash launch with no task-notification since
+            (outbox.background_launches on the subagent transcript, from every transcript under
+            HYGIENE_TRANSCRIPTS: the supervisor has no session); or
+          - a not-done section's "in flight" line names its agent id. C2's "in flight" field becomes "the worker's
+            agent id and its `site wait`".
+          An agent with neither and no transcript is listed, as today. An unreadable source raises, as now.
+          Known case: a worker that ended while waiting on Joaquin (no launch pending, no id in flight) is folded
+          after 15 minutes of quiet. The fold keeps its results; if it is needed again, the main session starts a
+          fresh worker from the section (C3).
+        - MODIFY scripts/same_code.sh: STUDIES.md is not job code (matching H1's not_code).
+        - MODIFY tools/delete_debris.py, scripts/job_ccdisk_d556.sh and job_cc_cache_census.sh (and
+          analysis/storage/cache_readers.py): H11's open_words() and its STUDIES.md blob check.
+    (b) Events and waiting (C3, C4):
+        - RETIRE:
+          - scripts/wait_runs.sh and scripts/wait_for_slurm.sh (`site wait` does their job);
+          - tools/waiter_replay.py, tools/wake_replay.py and tools/lab_wake_trial.py (the wakes they replay no
+            longer exist);
+          - scripts/hand_place.sh (`site pick` places work);
+          - tools/ack_quota_class.py (with H1's maintain line and quota_ack).
+        - RETIRE tools/item_checks.py. First clear the check_cmd of the items that name it, so the supervisor's pass
+          does not call a missing file: cut_test, dimless_general, het_hp58_ext, het_mumse22, het_stage2 and
+          nogain_probes (done), and dimless_kt (held). A held study's progress is its section's next steps.
+        - MODIFY tools/agent_tasks.py: its D213 ALERT opens under H1's allow-list (`site event`) and reaches the
+          main session through the index and take (H2). Its kind classifier learns study-worker briefs.
+        - MODIFY tools/hook_fixtures.py: drop plan_before/plan_head, with test_hooks_real's plan and review_backlog
+          cases; keep the ledger and queue parts.
+        - MODIFY tools/labllm.py: `triage` names no event or owner. Its next step reads "the worker or
+          mechanical-worker reads the log and fixes the cause" (D541).
+    (c) Measurement (Part E's count after a week):
+        - MODIFY tools/main_turns.py: the new triggers (holder exit, outbox release, worker report).
+        - MODIFY tools/wake_batching.py: study-worker resumes, by the study name in the description.
+        - MODIFY tools/token_share.py: the study-worker role.
+        - MODIFY tools/usage_report.py: the 2026-12-18 rebuild as a period.
+    (d) Hooks, settings and reviews (C9, C10):
+        - MODIFY tools/hook_incident.py: H3.
+        - RETIRE tools/switch_over.sh, tools/switch_settings.py and tools/push_replay.py. A settings change is
+          shown to him as `git diff .claude/settings.json`.
+        - RETIRE tools/review_state.py, review_weight.py and review_overlap.py (C9's "code reviewed <commit>"
+          checks, listed by take). git_verify_guard.py's unreviewed_merge() calls review_state.py and now always
+          passes; it goes in the same commit, with its test.
+        - MODIFY tools/check_caption.py: keep the check, drop the .captioned_figs record.
+    Cases:
+    - a RETIRE with a caller left: the grep comes first; a test fails if one is missed; git mv brings it back.
+    - a MODIFY that breaks a kept use (a caller shared with kept code): its tests run before commit.
+    - the supervisor's maintain or check commands naming a retired file: projects.toml and runs.db's check_cmds
+      are read before the move (item_checks above, ack_quota_class in H1).
+    - a worktree on an older commit: it keeps its own copies; nothing in it is touched.
+    - two builders at once: one commit per group, by name.
+    Tests: per group, the tests of the files touched; the supervisor's selftest; a worker ended with a pending
+    `site wait` is not folded by repo_hygiene; one `site supervise --once --project FA` pass with a test config whose
+    maintain is empty shows no missing-file error and submits nothing.
+
+H13. FIXES OUTSIDE tools/ AND scripts/ THAT THE INVENTORY FOUND
+    - ~/.claude/hooks/sleep_guard.sh (user-level, shared with likelihoods) tells agents to wait with
+      tools/wait_runs.py and tools/sweep_waves.py. Those exist in ~/work/likelihoods, not in FA.
+      - Its refusal text names the project's own wait: `site wait` when $CLAUDE_PROJECT_DIR has no
+        tools/wait_runs.py, the likelihoods tools otherwise.
+      - The auto-mode rule in ~/.claude/settings.json that names tools/sweep_waves.py gives it as an example of a
+        tool an agent started, which is true for likelihoods: no change.
+      - Cases: an FA agent's sleep is told `site wait`; a likelihoods agent's is told as today. Test: both
+        refusal texts.
+    - projects.toml login_scripts: scripts/submit_interactive.sh removed (H1).
+    - git_verify_guard.py unreviewed_merge(): goes with review_state.py (H12 d).
+    - ~/.claude/context/ledger.txt l.47 (collect_run's "anything off is an event for the owner") and
+      .claude/context/fa-hooks.txt l.36 (switch_settings' diff) name retired things. They are rewritten with H12's
+      changes, through claudemd-keeper, together with H8's ledger.txt line.
+    - site l.4990 (idle_pass), l.5353 (digest's plan status), l.5057 (the gate-off ALERT), and projects.toml's
+      targets_cmd, collections_cmd and plan_check: H1.
+
+H BUILD ORDER (each with its tests, then words-check over Part H)
+    0. H11 (the prune holds) before anything else: it is data safety. It touches `site` (CCORCH_HOLDS), tested with
+       the other projects unchanged.
+    1. H1 and H2: site, site_runends.py and projects.toml; then the supervisor restarted under its lock.
+    2. H3.  3. H4.  4. H5.  5. H6 and H7: STUDIES.md, the migration, .gitignore.  6. H8.  6b. H12 by group, (a) to (d), then H13.
+    7. The CLAUDE.md, study-worker.md, ledger.txt and fa-hooks.txt lines named in H4, H6, H8, H9, H11 (the `runs:`
+       field) and H13, through claudemd-keeper.
+    8. words-check over Part H, then Part F 9.
+
+REVIEW OF PART H, round 1 (design-reviewer, 2026-12-18): FIX. All changes applied:
+- H1: the seven plan.py call sites listed; work_events as an allow-list; every other record written acked, so the
+  pass's "seen" query stays bounded; run_end's class kept and read by `site wait` (a COMPLETED run that broke counts
+  as failed); a site-down ALERT after two missed passes (none existed for FA); ack_quota_class removed.
+- H2: the heartbeat written per project an all-projects loop serves; the lock read, never taken, by the check; an
+  orphan told to him once, never killed; the broken rule for a supervisor that cannot start; supervisor_off written
+  only with his words; maintain_acts plus launch_pass and queue_pass under the pause, through CCORCH_NO_MAINTAIN;
+  events seen in every take, project NULL included; all main-session Stop facts refused together, once per turn.
+- H3: his words must be of the last 30 minutes, --minutes capped at 30; the loop breaker opens no ALERT either;
+  gate_off_pass's history added.
+- H4: "now" and "today" dropped as triggers; a section holding his recent words keeps its worker live; two tests.
+- H5: the block measured (31 of 206 replies match, about half wrongly, present tense missed) and made a note.
+- H6: the index lists sections with no folder line.
+- H7: an open ask makes a done study running with "waits on Joaquin", never held; the earlier section is done; done
+  sections counted in one index line.
+- H8: its source is the words-check item, not his sentence.
+- H10: drift answered by `site wait` printing his words on exit, not a rule line.
+- Part F 2: its tests now match tests/test_site_wait_exits.py (W1, W2, W2c, W2d, W3, W5).
+
+REVIEW OF PART H, round 2 (design-reviewer, 2026-12-18): FIX. All changes applied, the optional one included:
+- H1: the allow-list adds `site event` ALERTs (D213's check), the supervisor's own pass-failure ALERTs and queue:*
+  and launch:* ALERTs; a late class after a failed log read is listed as a known limit.
+- H2: question_check's fact moves into outbox.stop (parallel Stop hooks cannot share a marker); the pause skips only
+  maintain_acts through the CCORCH_NO_MAINTAIN line, so disk_watch still runs; the start-crash count is read from the
+  transcript; supervisor-off lives in outbox.py and is honoured only while its words are in the log.
+- H3: --words read from plan/joaquin_log.txt (the CLI has no transcript), the entry key recorded, rechecked at read.
+- H4: the section-span rule uses 40-character spans only and ends 30 minutes after his message.
+- H5: the note goes through notices.pending, so a held report does not swallow it.
+Two rounds done: the design stands as amended; the builder starts from it.
+
+REVIEW OF PART H, round 3 (design-reviewer, 2026-12-18, on H11-H13 and the H1 edits): FIX. All changes applied:
+- H11: glob holds from runs.db through CCORCH_HOLDS, read on the laptop at each command, never from the site's
+  lagging STUDIES.md alone; word holds kept for delete_debris and cache_readers through open_words(), with the
+  word classes skipped when the site's STUDIES.md differs from the laptop's; frozen plan entries hold only while
+  their section is not done (D19 applies again); prune_copies.py gains a hold; index notes for sections with no
+  item or no runs line; H7 reopens set the item active.
+- H12: repo_hygiene protects a worker waiting on its `site wait` (a pending background launch, or its agent id in a
+  section's in flight, which C2 now records); the closing pass test uses an empty maintain.
+- H13: passed.
+
+REVIEW OF PART H, round 4 (design-reviewer, 2026-12-18, H11 re-check): FIX, two small changes, both applied: a
+done item reopens only with its own decision in force (no `--status`, which would go around the ledger); holds
+older than 6 h make the prune raise (CC's queued prune job). The optional known case of a folded waiting worker is
+listed in H12. With these the reviewer found H11's data-safety claim true against the code.
