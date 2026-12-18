@@ -17,6 +17,7 @@ C_F(3 ln(s/m^2)+5) for pools made before D111 that stored it), mu^2 = s
 
     python3 analysis/loop_r/limits.py collect   # a CPU job on CC (site_python) -> data/limits.json
     python3 analysis/loop_r/limits.py summary   # the fitted coefficients against their closed forms (last line JSON)
+    python3 analysis/loop_r/limits.py forward   # the forward (Regge) read's L^2 coefficients, noise and pulls (JSON)
     python3 analysis/loop_r/limits.py plot      # tools/plot.py specs -> figs/
 """
 import glob
@@ -493,6 +494,28 @@ def summary(d):
     return out
 
 
+def forward_summary(d):
+    """the forward read's L^2 coefficients a (y = a L^2 + b L + c, |t|/s or |u|/s < FWD_Y) per pool, side and window, with
+    the design's noise sigma = sqrt(boot std^2 + (a_all - a_hi)^2) (plan loop_r step 4) and the distance to the closed form
+    in sigma: C_F on Z Z's c0, 7/6 on d d~'s t-side r_dl; the e+e- -> u u~ control's largest |a|"""
+    out = {}
+    for k, y, want in (("uubar_ZZ_nlo", "c0", CF), ("uubar_ddbar_qcdborn_nlo", "r_dl", 7.0 / 6.0),
+                       ("uubar_ddbar_qcdborn_nlo", "c0", None), ("ee_uu_nlo", "c0", 0.0)):
+        f = d[k]["forward"]
+        for side in "tu":
+            lo, hi = f["fit_" + side], f["fit_hi_" + side]
+            a, e, ah = lo["coef_" + y][0], lo["err_" + y][0], hi["coef_" + y][0]
+            sig = float(np.hypot(e, a - ah))
+            e2 = {"a": a, "a_err": e, "a_hi": ah, "a_hi_err": hi["err_" + y][0], "sigma": sig, "n": lo["n"], "n_hi": hi["n"]}
+            if want is not None and k != "ee_uu_nlo" and (k, side) != ("uubar_ddbar_qcdborn_nlo", "u"):   # d d~ u side: measured only
+                e2["want"], e2["pull"] = want, (a - want) / sig
+            out.setdefault(k, {}).setdefault(y, {})[side] = e2
+    out["ee_uu_nlo"]["max_abs_a"] = max(abs(f[w + s]["coef_c0"][0]) for f in [d["ee_uu_nlo"]["forward"]]
+                                        for w in ("fit_", "fit_hi_") for s in "tu")
+    out["CF"] = CF
+    return out
+
+
 PROC = {"ee_uu_nlo": r"$e^+e^-\to u\bar u$", "v4_epem_ccxg_nlo": r"$e^+e^-\to c\bar cg$", "uubar_Zg_nlo": r"$u\bar u\to Zg$",
         "uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$", "uubar_ZZ_nlo": r"$u\bar u\to ZZ$",
         "uubar_ddbarg_qcdborn_nlo_smix": r"$u\bar u\to d\bar dg$"}
@@ -671,6 +694,8 @@ if __name__ == "__main__":
         collect()
     elif cmd == "summary":
         print(json.dumps(summary(json.load(open(OUT)))))
+    elif cmd == "forward":
+        print(json.dumps(forward_summary(json.load(open(OUT)))))
     elif cmd == "plot":
         plot()
     elif cmd == "collect_fig":
