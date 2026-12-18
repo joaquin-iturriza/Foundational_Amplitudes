@@ -305,13 +305,6 @@ def test_repo_hygiene_open_trial_arm_not_listed():
     assert rc == 1 and "trial_done" in out and "zz_trial_poolrow_sonnet --discard" in out, out
 
 
-if __name__ == "__main__":
-    n = 0
-    for k, f in list(globals().items()):
-        if k.startswith("test_"):
-            f(); n += 1; print("ok", k, flush=True)
-    print("%d passed" % n)
-
 
 def test_repo_hygiene_long_wait_named_in_flight_is_silent():
     """repo-reviewer W2 finding 1: a worker named in flight whose `site wait --sweep` has been pending 3 days (a sweep
@@ -327,3 +320,11 @@ def test_repo_hygiene_long_wait_named_in_flight_is_silent():
     rc, out = hygiene(r, dict(os.environ, HYGIENE_TRANSCRIPTS=tdir), "--fold-agents")
     assert os.path.isdir(os.path.join(r, ".claude/worktrees/agent-" + aid)), out
     assert aid not in out, out
+
+
+if __name__ == "__main__":
+    n = 0
+    for k, f in list(globals().items()):
+        if k.startswith("test_"):
+            f(); n += 1; print("ok", k, flush=True)
+    print("%d passed" % n)

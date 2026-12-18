@@ -263,9 +263,9 @@ W_DOC = """# Studies
 
 - status:running
 
-## e: Done in capitals, no item
+## e: Done in capitals, no space, no item
 
-- status: Done (2026-12-18)
+- status:Done (2026-12-18)
 - next steps:
   - [1] y (ready) told Joaquin 2026-12-16: "I'll do y"
 
