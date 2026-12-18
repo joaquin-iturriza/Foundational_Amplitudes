@@ -22212,8 +22212,8 @@ all quantum numbers (charge, spin, colour, baryon number $B$, lepton number $L$)
 $B,L$ and spin, the PDG id as a learned token, and the PDG id (with or without the mass) through a linear property
 encoder. Each pretraining is read zero shot and fine-tuned on each held-out process with $D=10$, $100$ and $1000$ of
 its events (an 8-trial learning-rate search, the best trial by validation loss, its model after the uncertainty fit);
-the same search trains each process from scratch. The distributions are read on MadEvent unweighted events generated
-apart from every training event: per bin, $N_{\rm true}$ counts the events and $N_{\rm pred}$ sums
+the same search trains each process from scratch. The distributions are read, for five of the targets, on MadEvent
+unweighted events generated apart from every training event: per bin, $N_{\rm true}$ counts the events and $N_{\rm pred}$ sums
 $|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true}$ over them, so $N_{\rm pred}/N_{\rm true}$ is the predicted
 over the true $d\sigma$ in that bin, rate included.
 % allow: 19 10 100 1000 8 2 because they are the family size, the design's D, the search's trials and the square of |M|
@@ -22230,7 +22230,8 @@ truths have nearly the same shape, so this pair cannot tell a copy of one onto t
 % claim: tot.ddx_tth_qn_zs=4.29
 % claim: tot.gg_tth_qn_zs=8.98
 
-Fine-tuning repairs $t\bar tH$ with few events. We call a third of the bins off at zero shot when its median
+Fine-tuning repairs $t\bar tH$ with few events. We split each observable's bins into three consecutive thirds and call
+a third off at zero shot when its median
 $N_{\rm pred}/N_{\rm true}$ is beyond a factor 2, and recovered when the fine-tune's 68\% interval from resampling
 each bin's events lies within the factor $1.44$ by which one fine-tune's error differs between two seeds. For
 $d\bar d\to t\bar tH$ all $17$ off thirds of its six observables are recovered at $D=10$; for $gg\to t\bar tH$, $15$ of
@@ -22238,12 +22239,13 @@ $18$ at $D=10$ and all at $D=100$ (Fig.~\ref{fig:s4b_ds_ddx_tth}). The process t
 $e^-e^+\to\nu_e\bar\nu_eHH$, read at four collider energies from $365$ to $3000$\,GeV: of its $20$ off thirds the
 fine-tune recovers none at $D=10$, $1$ at $D=100$ and $7$ at $D=1000$. At $\sqrt s=3000$\,GeV the ratio of totals
 is $0.18$ zero shot, $0.13$ at $D=10$ and $0.50$ at $D=1000$ (Fig.~\ref{fig:s4b_ds_ee}), so ten events lower the
-rate below the zero shot.
+rate below the zero-shot one.
 % src: python3 analysis/extrap_explain/s4b_claims.py @ac00b7cc0
 % claim: rec.ddx_tth_n=17
 % claim: rec.ddx_tth_10=17
 % claim: rec.gg_tth_n=18
 % claim: rec.gg_tth_10=15
+% claim: rec.gg_tth_100=18
 % claim: rec.ee_n=20
 % claim: rec.ee_10=0
 % claim: rec.ee_100=1
@@ -22258,8 +22260,8 @@ pairs of pretrainings by the ratio of their fine-tuned errors, averaged geometri
 the median over the $19$ processes of a family. The 95\% interval of every pair reaches inside the factor $1.23$ by
 which two pretrainings differing only in their seed differ, except for three pairs. For $HH{+}X$, dropping spin from
 the description without $B,L$ leaves an error $1.37$ times larger. For $t\bar tH{+}X$, the PDG id through the linear
-encoder is $2.31$ times worse than the PDG id as a token, and $2.18$ times with the mass added: every target has a top quark at $172.5$\,GeV, a mass the catalogue never trained, and a
-linear map of the PDG id reads it on an untrained input. Against training from scratch the fine-tune saves data on
+encoder leaves an error $2.31$ times that of the PDG id as a token, and $2.18$ times with the mass added: every target has a top quark at $172.5$\,GeV, a mass the catalogue never trained, and a
+linear map of the PDG id reads it on an untrained input. Against training from scratch the fine-tune with all quantum numbers saves data on
 every drawn target at $D=10$: from $6.4$ times the events for $d\bar d\to t\bar tH$ to more than $100$ times for
 the three multi-Higgs processes (Fig.~\ref{fig:s4b_saving}).
 % src: python3 analysis/extrap_explain/s4b_claims.py @ac00b7cc0
@@ -22270,6 +22272,8 @@ the three multi-Higgs processes (Fig.~\ref{fig:s4b_saving}).
 % claim: cmp.species_mass_tth=2.18
 % claim: save10.v4_ddx_httx=6.4
 % claim: save10.dc_ssx_zhh=100
+% claim: save10.v4_ddx_hhwpwm=100
+% claim: save10.v4_epem_hhvevex=100
 % allow: 172.5 10 95 because it is the top quark's mass, the design's D and the interval's coverage
 
 These figures do not answer whether the fine-tuned network copies a close trained process: the closest-process
