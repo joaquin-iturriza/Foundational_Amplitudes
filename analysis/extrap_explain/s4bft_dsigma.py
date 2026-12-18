@@ -133,39 +133,47 @@ def draw(tab):
     st6 = {a: dict(A.ARMS[a]) for a in S.ARMS6}
     seq = {"zs": {"label": "zero shot", "color": "grey", "line": "--"},
            "d10": {"label": "fine-tuned, $D=10$", "color": "sky"}, "d100": {"label": "fine-tuned, $D=100$", "color": "blue"},
-           "d1000": {"label": "fine-tuned, $D=1000$", "color": "k"}}
-    meth = {"qn_d10": {**st6["qn"], "label": "fine-tuned, all quantum numbers"},
-            "no_BL_spin_d10": {**st6["no_BL_spin"], "label": "fine-tuned, without $B$, $L$, spin"},
-            "pid_d10": {**st6["pid"], "label": "fine-tuned, PDG id, token"},
-            "scr_qn_d10": {"label": "from scratch, quantum-number inputs", "color": "k", "line": "--"},
-            "scr_pid_d10": {"label": "from scratch, PDG-id inputs", "color": "k", "line": ":"}}
+           "d1000": {"label": "fine-tuned, $D=1000$", "color": "purple"}}   # not black: the truth is black
+    # at most three arms per figure (Joaquin 2026-12-14: "the plots are unreadable"; storyline4b.ARM_SPLIT's rule):
+    # the zero shot against D = 100, 1000 of all quantum numbers; at D = 10 the three key fine-tunes; at D = 10 the
+    # all-quantum-number fine-tune against both from-scratch arms
+    sets = {"qn": {"qn_zs": seq["zs"], "qn_d100": seq["d100"], "qn_d1000": seq["d1000"]},
+            "d10": {"qn_d10": {**st6["qn"], "label": "all quantum numbers"},   # fine-tuned; the legend title gives D = 10
+                    "no_BL_spin_d10": {**st6["no_BL_spin"], "label": "without $B$, $L$, spin"},
+                    "pid_d10": {**st6["pid"], "label": "PDG id, token"}},
+            "scr": {"qn_d10": {**st6["qn"], "label": "fine-tuned, all quantum numbers"},
+                    "scr_qn_d10": {"label": "from scratch, quantum numbers", "color": "grey", "line": "--"},
+                    "scr_pid_d10": {"label": "from scratch, PDG id", "color": "grey", "line": ":"}}}
+    assert all(len(v) <= 3 for v in sets.values())
     tp = {"kind": "truepred", "ylabel": S.NEV, "ratio_label": r"$N_{\rm pred}/N_{\rm true}$", "log_ratio": True, "pow_ticks": True,
           "fit_top": True, "fit_pad": 0.03, "legend": "upper right", "legend_locs": ["upper right", "upper left", "lower left", "lower right"],
-          "ratio_h": 0.5, "h_mult": 1.6}
+          "ratio_h": 0.5, "h_mult": 1.6}   # step 2's box
     from catcase_dist import tex
     o = json.load(open(os.path.join(DATA, "storyline4b.json")))
     pdg = {r["probe"]: r["pdg"] for r in o["hists"]}
     out = []
     for dk, g in tab.items():
         fin = sorted(pdg[g["probe"]][2:], key=lambda i: abs(i) == 25)
-        proc = tex(pdg[g["probe"]][:2] + fin)
+        proc = tex(pdg[g["probe"]][:2] + fin)   # the collider energy goes in the caption (figure-style rule, as step 2)
         for x, recs in g["obs"].items():
             mr = merged(recs)
             xl = {"shat": r"$\sqrt{\hat s}$ [GeV]", "msys": r"$m_{t\bar t}$ [GeV]" if g["family"] == "tth" else r"$m_{HH}$ [GeV]"}.get(x) or S.XLAB[x]
-            for tag, arms in (("qn", {f"qn_{s}": v for s, v in seq.items()}), ("d10", meth)):
+            for tag, arms in sets.items():
                 rk = [dict(mr[a], arm=a) for a in arms]
                 base = f"{figs}/s4bft_ds_{x}_{dk}_{tag}"
                 pdraw({**tp, "arms": arms, **S.ratio_axis(rk), **({"xscale": "log"} if x in S.LOGX else {}),
-                       "out": base, "records": rk, "legend_title": proc, "xlabel": xl})
+                       "out": base, "records": rk, "xlabel": xl,
+                       "legend_title": proc + ("" if tag == "qn" else r", $D=10$")})
                 out.append(os.path.basename(base))
-    # the threshold example (notes l.64): g g against d dbar -> t tbar H, per key arm, zero shot and the three D
+    # the threshold example (notes l.64): g g against d dbar -> t tbar H, per key arm, zero shot and D = 1000 (two
+    # states per process: the three-arm rule counted per process)
     lab = {"v4_gg_httx": r"$gg$", "v4_ddx_httx": r"$d\bar d$"}
     for x in ("shat", "pt_h"):
         for a in S.KEY_ARMS:
             arms, recs = {}, []
             for p, lw in zip(S.NAMED, (2.4, 0.9)):
                 mr = merged(tab[p]["obs"][x])
-                for s, sv in seq.items():
+                for s, sv in ((s, seq[s]) for s in ("zs", "d1000")):
                     k = f"{a}_{s}_{p}"
                     arms[k] = {**sv, "lw": lw, "label": f"{sv['label']}, {lab[p]}", "truth_label": f"truth, {lab[p]}"}
                     recs.append(dict(S.shape_density(mr[f"{a}_{s}"]), arm=k))
