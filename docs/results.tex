@@ -22264,7 +22264,9 @@ How the particle is described matters little once the network is fine-tuned. Fig
 pairs of pretrainings by the ratio of their fine-tuned errors, averaged geometrically over the three $D$ and taken as
 the median over the $19$ processes of a family. The 95\% interval of every pair reaches inside the factor $1.23$ by
 which two pretrainings differing only in their seed differ zero shot, except for three pairs. For $HH{+}X$, dropping
-spin from the description without $B,L$ leaves an error $1.37$ times larger ($[1.26, 2.06]$). For $t\bar tH{+}X$,
+spin from the description without $B,L$ leaves an error $1.37$ times larger ($[1.26, 2.06]$), an interval that
+reaches inside the factor $1.44$ by which one fine-tune differs between seeds; the band of $1.23$ is the one the
+design fixed for these comparisons. For $t\bar tH{+}X$,
 the PDG id through the linear encoder leaves an error $2.31$ times that of the PDG id as a token ($[1.66, 2.65]$),
 and $2.18$ times with the mass added ($[1.68, 2.86]$). Every such target has a top quark at $172.5$\,GeV, a mass the
 catalogue never trained, so a linear map of the PDG id reads it on an untrained input; the design names this
