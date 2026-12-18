@@ -485,10 +485,34 @@ at $|t|/\hat s<10^{-7}$. Switching the soft-gluon term off removes the $0.58\,L^
 $qg\to q'W$, where at $1$\,TeV $V/B$ then reads $0.164\pm0.003$ and $U$ $0.17$; at $10$\,TeV these fits do not settle
 ($\pm0.15$). The per-side forward term removes the $1.33\,L^2$ that $U$ subtracts on the $q\bar q\to W^+W^-$ side
 without quark exchange, where the $V/B$ fit itself does not settle at any energy ($\pm0.4$ to $\pm1.5$), so it is
-consistent with no double log but does not show it. The evaluator fails on at most seven of the $26$ points of a side
-at $100$\,TeV, which are left out. At $1$\,TeV the controls hold: on their gluon-exchange side $V/B-U_\text{dl}$ reaches $C_A$,
-$2.999\pm0.002$ on $b\bar b\to b\bar b$ and $3.000\pm0.002$ on $bg\to bg$ at $1$\,TeV, and $b\bar b\to\gamma\gamma$
-agrees with the closed form; at $10$ and $100$\,TeV the gluon-exchange controls do not settle.
+consistent with no double log but does not show it. At $100$\,TeV the five sides with a massive final carry $46$
+points, down to $|t|/\hat s=10^{-10}$, and the evaluator returns no value at the smallest of them, which are left out of
+the fits: $5$ points at $|t|/\hat s\le4\times10^{-8}$ on $bg\to bZ$ and $dg\to dZ$, $4$ at
+$\le1.6\times10^{-9}$ on $dg\to uW^-$, $5$ at $\le4\times10^{-9}$ on $d\bar d\to W^+W^-$ and $7$ at
+$\le6.3\times10^{-9}$ on $u\bar u\to W^+W^-$; no point fails at $1$ or $10$\,TeV. The controls hold where their fit
+settles: on its gluon-exchange side $V/B-U_\text{dl}$ reaches $C_A$ on $bg\to bg$, $3.000\pm0.002$ at all three
+energies, and on $b\bar b\to b\bar b$, $2.999\pm0.002$ at $1$\,TeV, where at $10$ and $100$\,TeV its fit does not
+settle ($2.94\pm0.09$, $3.25\pm0.19$, within $3\sigma$ of $C_A$); $b\bar b\to\gamma\gamma$ agrees with the closed form
+at all three.
+% src: python3 analysis/loop_r/forward_synth.py summary @4506186a7
+% claim: sides.v4_bg_bz_nlo:t.100000.n=46
+% claim: sides.v4_bg_bz_nlo:t.100000.n_bad=5
+% claim: sides.v4_bg_bz_nlo:t.100000.bad_vmax=4e-8
+% claim: sides.v4_dg_dz_nlo:t.100000.n_bad=5
+% claim: sides.v4_dg_dz_nlo:t.100000.bad_vmax=4e-8
+% claim: sides.v4_dg_uwm_nlo:t.100000.n_bad=4
+% claim: sides.v4_dg_uwm_nlo:t.100000.bad_vmax=1.6e-9
+% claim: sides.v4_ddx_wpwm_nlo:t.100000.n_bad=5
+% claim: sides.v4_ddx_wpwm_nlo:t.100000.bad_vmax=4e-9
+% claim: sides.v4_uux_wpwm_nlo:u.100000.n_bad=7
+% claim: sides.v4_uux_wpwm_nlo:u.100000.bad_vmax=6.3e-9
+% claim: sides.v4_bg_bg_nlo:t.10000.c0-Urun.dl.a_inf=3.000
+% claim: sides.v4_bg_bg_nlo:t.100000.c0-Urun.dl.a_inf=3.000
+% claim: sides.v4_bg_bg_nlo:t.100000.c0-Urun.dl.d=0.002
+% claim: sides.v4_bbx_bbx_nlo:t.10000.c0-Urun.dl.a_inf=2.94
+% claim: sides.v4_bbx_bbx_nlo:t.10000.c0-Urun.dl.d=0.09
+% claim: sides.v4_bbx_bbx_nlo:t.100000.c0-Urun.dl.a_inf=3.25
+% claim: sides.v4_bbx_bbx_nlo:t.100000.c0-Urun.dl.d=0.19
 % src: python3 analysis/loop_r/forward_synth.py summary @1161eeda6
 % claim: sides.v4_db_bd_nlo:t.1000.Urun.a_inf=-2.47
 % claim: sides.v4_db_bd_nlo:t.1000.c0.a_inf=-1.193
@@ -526,7 +550,7 @@ agrees with the closed form; at $10$ and $100$\,TeV the gluon-exchange controls 
     on the side without exchange (seven sides, at two values of $a_\infty(U)$); $us\to cd$ and $d\bar s\to\bar cu$ (one
     side each); $qg\to qZ$ and
     $qg\to q'W$ (three sides); $qg\to\gamma q$ on the $u$ side (two sides); $q\bar q\to W^+W^-$ on the side without
-    quark exchange (two sides). Fits that do not settle: $W^+W^-$ at every energy, $qg\to qZ$ and $qg\to q'W$ at $10$\,TeV, and the gluon-exchange controls (not drawn) at $10$ and $100$\,TeV.}
+    quark exchange (two sides). Fits that do not settle: $W^+W^-$ at every energy, $qg\to qZ$ and $qg\to q'W$ at $10$\,TeV, and the $b\bar b\to b\bar b$ control (not drawn) at $10$ and $100$\,TeV.}
   \label{fig:loopr_forward_synth}
 \end{figure}
 
@@ -22176,6 +22200,118 @@ is resolved when both halves name it.}\label{fig:extrap_mimic_stageb_resolved}
 held-out processes whose truth's closest pretraining process is resolved with the new events: per group the share whose
 prediction's closest pretraining process $P_{\rm pred}$ is the truth's $P_{\rm true}$, with up to ten times the
 events, at the stored events, and against the other processes' truths of the group (chance).}\label{fig:extrap_mimic_stageb_copy}
+\end{figure}
+
+\subsection{Extra legs: $t\bar tH$ and multi-Higgs processes, zero shot and fine-tuned (D918)}\label{sec:extrap-legs-s4b}
+
+The question is what the network does with the kinematic distributions of a held-out process with more final-state
+particles than most of its training catalogue, and whether a small fine-tune repairs what it gets wrong. We hold out
+two families of 19 processes each, $t\bar tH{+}X$ and $HH{+}X$ (two or more Higgs bosons), and compare six
+pretrainings on the same catalogue of tree and one-loop processes that differ only in how each particle is described:
+all quantum numbers (charge, spin, colour, baryon number $B$, lepton number $L$), the same without $B,L$, without
+$B,L$ and spin, the PDG id as a learned token, and the PDG id (with or without the mass) through a linear property
+encoder. Each pretraining is read zero shot and fine-tuned on each held-out process with $D=10$, $100$ and $1000$ of
+its events (an 8-trial learning-rate search, the best trial by validation loss, its model after the uncertainty fit);
+the same search trains each process from scratch. The distributions are read on MadEvent unweighted events generated
+apart from every training event: per bin, $N_{\rm true}$ counts the events and $N_{\rm pred}$ sums
+$|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true}$ over them, so $N_{\rm pred}/N_{\rm true}$ is the predicted
+over the true $d\sigma$ in that bin, rate included.
+% allow: 19 10 100 1000 8 2 because they are the family size, the design's D, the search's trials and the square of |M|
+
+For the multi-Higgs processes the zero-shot network follows the true shapes, off mainly in rate: with all quantum
+numbers the ratio of totals is $1.04$ for $s\bar s\to ZHH$ and $0.94$ for $d\bar d\to W^+W^-HH$. For $t\bar tH$ it
+does not: the same pretraining predicts $4.29$ times the true rate for $d\bar d\to t\bar tH$ and $8.98$ times for
+$gg\to t\bar tH$, and for $d\bar d$ the ratio rises with $\sqrt{\hat s}$
+(Fig.~\ref{fig:s4b_ds_ddx_tth}, dotted). The threshold pair in Fig.~\ref{fig:s4b_overlay_tth} shows that the two
+truths have nearly the same shape, so this pair cannot tell a copy of one onto the other from a shared error.
+% src: python3 analysis/extrap_explain/s4b_claims.py @ac00b7cc0
+% claim: tot.zhh_qn_zs=1.04
+% claim: tot.wwhh_qn_zs=0.94
+% claim: tot.ddx_tth_qn_zs=4.29
+% claim: tot.gg_tth_qn_zs=8.98
+
+Fine-tuning repairs $t\bar tH$ with few events. We call a third of the bins off at zero shot when its median
+$N_{\rm pred}/N_{\rm true}$ is beyond a factor 2, and recovered when the fine-tune's 68\% interval from resampling
+each bin's events lies within the factor $1.44$ by which one fine-tune's error differs between two seeds. For
+$d\bar d\to t\bar tH$ all $17$ off thirds of its six observables are recovered at $D=10$; for $gg\to t\bar tH$, $15$ of
+$18$ at $D=10$ and all at $D=100$ (Fig.~\ref{fig:s4b_ds_ddx_tth}). The process the fine-tune does not repair is
+$e^-e^+\to\nu_e\bar\nu_eHH$, read at four collider energies from $365$ to $3000$\,GeV: of its $20$ off thirds the
+fine-tune recovers none at $D=10$, $1$ at $D=100$ and $7$ at $D=1000$. At $\sqrt s=3000$\,GeV the ratio of totals
+is $0.18$ zero shot, $0.13$ at $D=10$ and $0.50$ at $D=1000$ (Fig.~\ref{fig:s4b_ds_ee}), so ten events lower the
+rate below the zero shot.
+% src: python3 analysis/extrap_explain/s4b_claims.py @ac00b7cc0
+% claim: rec.ddx_tth_n=17
+% claim: rec.ddx_tth_10=17
+% claim: rec.gg_tth_n=18
+% claim: rec.gg_tth_10=15
+% claim: rec.ee_n=20
+% claim: rec.ee_10=0
+% claim: rec.ee_100=1
+% claim: rec.ee_1000=7
+% claim: tot.ee3000_qn_zs=0.18
+% claim: tot.ee3000_qn_d10=0.13
+% claim: tot.ee3000_qn_d1000=0.5
+% allow: 1.44 2 68 365 3000 6 10 100 1000 because the D of the design and they are the seed factor of one fine-tune (sec:extrap, par:uuddg-split), the offset threshold of the design, the interval's coverage, the collider energies and the number of observables
+
+How the particle is described matters little once the network is fine-tuned. Fig.~\ref{fig:s4b_compare} compares
+pairs of pretrainings by the ratio of their fine-tuned errors, averaged geometrically over the three $D$ and taken as
+the median over the $19$ processes of a family. The 95\% interval of every pair reaches inside the factor $1.23$ by
+which two pretrainings differing only in their seed differ, except for three pairs. For $HH{+}X$, dropping spin from
+the description without $B,L$ leaves an error $1.37$ times larger. For $t\bar tH{+}X$, the PDG id through the linear
+encoder is $2.31$ times worse than the PDG id as a token, and $2.18$ times with the mass added: every target has a top quark at $172.5$\,GeV, a mass the catalogue never trained, and a
+linear map of the PDG id reads it on an untrained input. Against training from scratch the fine-tune saves data on
+every drawn target at $D=10$: from $6.4$ times the events for $d\bar d\to t\bar tH$ to more than $100$ times for
+the three multi-Higgs processes (Fig.~\ref{fig:s4b_saving}).
+% src: python3 analysis/extrap_explain/s4b_claims.py @ac00b7cc0
+% claim: n_targets.qn=19
+% claim: band=1.23
+% claim: cmp.spin_mh=1.37
+% claim: cmp.species_tth=2.31
+% claim: cmp.species_mass_tth=2.18
+% claim: save10.v4_ddx_httx=6.4
+% claim: save10.dc_ssx_zhh=100
+% allow: 172.5 10 95 because it is the top quark's mass, the design's D and the interval's coverage
+
+These figures do not answer whether the fine-tuned network copies a close trained process: the closest-process
+measure of Fig.~\ref{fig:extrap_mimic_stageb_copy} is read zero shot only.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.45\textwidth]{../analysis/extrap_explain/figs/s4bft_ds_shat_v4_ddx_httx_qn.pdf}
+\caption{$d\bar d\to t\bar tH$ held out of the pretraining with all quantum numbers. Upper panel: events per bin
+against $\sqrt{\hat s}$, for the truth the 2000 MadEvent unweighted events, for each arm the sum of
+$|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true}$ over the same events; lower panel: $N_{\rm pred}/N_{\rm true}$
+per bin. Zero shot (dotted), fine-tuned with $D=100$ (dashed) and $D=1000$ (solid) events of the process.}\label{fig:s4b_ds_ddx_tth}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics{../analysis/extrap_explain/figs/s4bft_ds_y_hh_v4_epem_hhvevex_3000GeV_qn.pdf}
+\caption{$e^-e^+\to\nu_e\bar\nu_eHH$ at $\sqrt s=3000$\,GeV, held out of the pretraining with all quantum numbers.
+Upper panel: events per bin against the Higgs pair's rapidity $y_{HH}$, for the truth the MadEvent unweighted events
+at that energy, for each arm the sum of $|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true}$ over the same events;
+lower panel: $N_{\rm pred}/N_{\rm true}$ per bin. Zero shot (dotted), fine-tuned with $D=100$ (dashed) and $D=1000$
+(solid) events of the process, whose training events span collider energies of 250 to 6000\,GeV.}\label{fig:s4b_ds_ee}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.45\textwidth]{../analysis/extrap_explain/figs/s4bft_ds_overlay_tth_shat_qn.pdf}
+\caption{$gg\to t\bar tH$ (thick) against $d\bar d\to t\bar tH$ (thin), both held out of the pretraining with all
+quantum numbers. Upper panel: events per bin over the process's true total and over the bin's width in
+$\ln\sqrt{\hat s}$, truth black, zero shot dotted, fine-tuned with $D=1000$ events solid; each prediction keeps its
+rate offset. Lower panel: $N_{\rm pred}/N_{\rm true}$ per bin.}\label{fig:s4b_overlay_tth}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.6\textwidth]{../analysis/extrap_explain/figs/s4bft_compare.pdf}
+\caption{Fine-tuned error ratio $m_a/m_b$ of two pretrainings $a$, $b$ (row label), with
+$m=\mathrm{med}\,|\log(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ on each held-out process's test events,
+averaged geometrically over $D=10,100,1000$; the point is the median over the family's 19 processes, the bar its
+95\% bootstrap interval over processes. Open circles: $t\bar tH{+}X$ rows with a PDG-id linear pretraining, which
+reads the 172.5\,GeV top on an untrained input. Grey band: the seed-to-seed spread of two pretrainings.}\label{fig:s4b_compare}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s4bft_saving_key.pdf}
+\caption{$m=\mathrm{med}\,|\log(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ against the number $D$ of the
+target's training events, one panel per held-out target, for three pretrainings fine-tuned (all quantum numbers,
+without $B,L$, spin, PDG id as a token) and the target trained from scratch on the quantum-number inputs (filled
+hexagons) and on the PDG-id token inputs (open hexagons).}\label{fig:s4b_saving}
+% allow: 2 100 1000 3000 250 6000 2000 19 95 172.5 10 because they are the square of |M|, the design's D, collider energies, event counts, the family size, the interval's coverage and the top mass
 \end{figure}
 
 \section{CC-IN2P3 upkeep as CPU jobs, off the login node}\label{sec:cc_login_jobs}
