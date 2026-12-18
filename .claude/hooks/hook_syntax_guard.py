@@ -72,8 +72,8 @@ def post():
     bad = []
     for p in scripts():
         r = parses(p)
-        if r.returncode == 0:
-            continue
+        if r.returncode == 0 or not os.path.exists(p):
+            continue        # gone since the listing: deleted on purpose, never brought back (12-03 relay_check.py)
         b = os.path.join(BACKUP, os.path.basename(p))
         if os.path.exists(b) and parses(b).returncode == 0:
             shutil.copy2(b, p); how = "the last good copy"

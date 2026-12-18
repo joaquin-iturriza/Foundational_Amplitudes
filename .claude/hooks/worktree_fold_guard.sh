@@ -27,30 +27,53 @@ EXTS=$(sed -n 's/^RESULT_EXTS="\(.*\)"$/\1/p' "$FOLDER" 2>/dev/null)
 # `-name *.json` tokens get pathname-expanded by the shell before find ever sees them.
 
 input=$(cat)
-cmd=$(printf '%s' "$input" | python3 -c 'import sys,json
+# Only a command that destroys a worktree (design 2026-12 C10; every recorded refusal was text naming a worktree path):
+# a `git worktree remove <path>` command, or an `rm` with a recursive flag of a path under worktrees/<name>, read as
+# command words by cmdparse.py (prose, quoted strings, heredoc data and readers never match). A path through a variable
+# set in the same command (W=worktrees/x; rm -rf $W) or relative to the cwd is resolved. Prints the worktree names.
+# shortcut: a command cmdparse cannot parse falls back to the old raw match (rm word, recursive flag, worktrees/ text).
+names=$(printf '%s' "$input" | REPO="$REPO" HOOKDIR="$(dirname "${BASH_SOURCE[0]}")" python3 -c '
+import json, os, re, sys
+sys.path.insert(0, os.environ["HOOKDIR"])
+import cmdparse
 try:
-    print(json.load(sys.stdin).get("tool_input",{}).get("command",""))
+    inp = json.load(sys.stdin)
 except Exception:
-    print("")' 2>/dev/null)
-[ -z "$cmd" ] && exit 0
-
-# Only look at commands that destroy a worktree.
-# rm only as a command word (start, or after ; & | ( ` or a newline), so prose that merely contains "rm ", a dash, an
-# r and a worktree path (a plan hand-off naming worktrees/...) is not a deletion. The word may carry a path or a
-# backslash (/bin/rm, \rm) and wrappers before it (sudo, command, env, nohup, exec, time, xargs, with their options
-# and VAR=value words); the recursive flag is any option word holding r/R, or --recursive, before or after the path.
-PRE='((sudo|command|env|nohup|exec|time|xargs)([[:space:]]+(-[^[:space:]]*|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*))*[[:space:]]+)*'
-RMW='(\\|[^[:space:];&|()`]*/)?rm'
-RFLAG='[[:space:]](-[A-Za-z]*[rR][A-Za-z]*|--recursive)([[:space:]]|$)'
-B='(^|[;&|(`])[[:space:]]*'"$PRE$RMW"
-case "$cmd" in
-  *"worktree remove"*|*"worktree  remove"*) ;;
-  *)
-    printf '%s\n' "$cmd" | grep -qE "$B([[:space:]][^;&|]*)?$RFLAG[^;&|]*worktrees/|$B[[:space:]][^;&|]*worktrees/[^;&|]*$RFLAG" || exit 0 ;;
-esac
-
-# Which worktree(s)? Pull every worktrees/<name> token out of the command.
-names=$(printf '%s' "$cmd" | grep -oE 'worktrees/[A-Za-z0-9._-]+' | sed 's#worktrees/##' | sort -u)
+    sys.exit(0)
+cmd = (inp.get("tool_input") or {}).get("command") or ""
+cwd = inp.get("cwd") or os.getcwd()
+wroot = os.path.realpath(os.path.join(os.environ["REPO"], "worktrees"))
+cmds = cmdparse.commands(cmd)
+if cmds is None:
+    B = r"(^|[;&|(`])\s*(\S*/)?rm\s"
+    if re.search(B + r"[^;&|]*(\s-[A-Za-z]*[rR]|--recursive)[^;&|]*worktrees/", cmd) or \
+       re.search(r"\bgit\b[^;&|\n]*\bworktree\s+remove\b", cmd):
+        print("\n".join(sorted(set(re.findall(r"worktrees/([A-Za-z0-9._-]+)", cmd)))))
+    sys.exit(0)
+env = dict(re.findall(r"(?:^|[\s;&|(])([A-Za-z_]\w*)=([^\s;&|()]+)", cmd))
+def expand(w):
+    return re.sub(r"\$\{?([A-Za-z_]\w*)\}?", lambda m: env.get(m.group(1), m.group(0)).strip("\x27\""), w)
+def name(path):
+    p = os.path.realpath(os.path.join(cwd, os.path.expanduser(expand(path))))
+    if p.startswith(wroot + os.sep):
+        return p[len(wroot) + 1:].split(os.sep)[0]
+    m = re.search(r"(?:^|/)worktrees/([A-Za-z0-9._-]+)", expand(path))
+    return m.group(1) if m else None
+out = set()
+for ws in cmds:
+    p = cmdparse.prog(ws)
+    args = []
+    if p == "git":
+        i = 1
+        while i < len(ws) and ws[i].startswith("-"):
+            i += 2 if ws[i] in ("-C", "-c") else 1
+        if ws[i:i + 2] == ["worktree", "remove"]:
+            args = [w for w in ws[i + 2:] if not w.startswith("-")]
+    elif p == "rm" and any(w == "--recursive" or re.match(r"^-[A-Za-z]*[rR]", w) for w in ws[1:]):
+        args = [w for w in ws[1:] if not w.startswith("-")]
+    out |= {n for n in map(name, args) if n}
+print("\n".join(sorted(out)))
+' 2>/dev/null)
 [ -z "$names" ] && exit 0
 
 for n in $names; do

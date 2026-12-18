@@ -25,6 +25,9 @@ BLOCKED = [
     "cd /x && rm worktrees/wt-x -rf",
     "env FOO=1 rm -Rf worktrees/wt-x",
     "git worktree remove worktrees/wt-x",
+    "git -C /home/joaquin/work/FA worktree remove --force worktrees/wt-x",
+    "W=worktrees/wt-x; rm -rf $W",
+    "rm -rf ${W:-x} worktrees/wt-x/sweeps",
 ]
 PASSED = [
     "python3 tools/plan.py handoff e --state 'removed: rm -rf worktrees/wt-x after the fold'",
@@ -32,6 +35,12 @@ PASSED = [
     "echo rm -rf worktrees/wt-x",
     "rm -rf worktrees/wt-other",          # no such worktree
     "ls worktrees/wt-x",
+    # design 2026-12 C10: the recorded misfires, all text naming a worktree with nothing it protects deleted
+    "W=worktrees/wt-x; rm -f $W/tools/plan.py.tmp",                                    # 10-29 06:35
+    "python3 tools/plan.py set-next e 'copy figs from worktrees/wt-x, then git worktree remove worktrees/wt-x'",
+    "git log --grep 'worktree remove worktrees/wt-x'",
+    "grep -rn 'rm -rf worktrees/wt-x' plan/",
+    "cat <<'E' > /tmp/x\nrm -rf worktrees/wt-x\nE",
 ]
 
 
@@ -62,6 +71,19 @@ def test_others_pass():
     try:
         bad = [c for c in PASSED if run(d, c) != 0]
         assert not bad, bad
+    finally:
+        shutil.rmtree(d)
+
+
+def test_rm_relative_to_cwd_inside_worktree_blocked():
+    d = make_repo()
+    try:
+        wt = os.path.join(d, "worktrees", "wt-x")
+        env = dict(os.environ, CLAUDE_PROJECT_DIR=d)
+        for cmd, want in (("rm -rf sweeps", 2), ("rm -rf .", 2), ("rm -f sweeps/result.json", 0)):
+            r = subprocess.run(["bash", HOOK], input=json.dumps({"tool_input": {"command": cmd}, "cwd": wt}),
+                               capture_output=True, text=True, env=env).returncode
+            assert r == want, cmd
     finally:
         shutil.rmtree(d)
 

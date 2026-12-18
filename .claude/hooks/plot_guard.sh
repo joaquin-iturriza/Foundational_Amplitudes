@@ -16,7 +16,7 @@
 #   - Bash invoking run.py with such an override
 #   - Bash `sbatch <script>` where <script> carries such an override
 #   - Write of a .sh/.yaml/.yml whose content carries such an override
-# Deliberately does NOT fire on grep/sed/rg/cat/git — searching for or REMOVING the flag
+# Deliberately does NOT fire on grep/sed/rg/cat/git/echo or a quoted or heredoc text — searching for or REMOVING the flag
 # (i.e. cleaning it up) must stay possible. Also never polices .claude/hooks/ (its own source).
 #
 # Escape hatch: .claude/plot_disable_allowlist.txt (one substring/path per line).
@@ -91,19 +91,12 @@ except Exception: print("")' 2>/dev/null)
 allowlisted "$cmd" && exit 0
 
 # Command words only (cmdparse.py, shared by the Bash guards): a command that runs run.py (readers of it excluded), and
-# the .sh arguments of an sbatch / site submit command. A grep, cat, ls, head or sed -n over scripts/*.sh reads them,
-# it submits none. A command cmdparse cannot parse falls back to the raw reading below.
+# the .sh arguments of an sbatch / site submit command. A grep, cat, ls, head, sed -n, git show or echo over scripts/*.sh
+# reads them, it submits none (design 2026-12 C10: half the fires were text inside read-only or quoting commands). A
+# command cmdparse cannot parse is passed: a hook blocks only on what it reads for certain.
 CP="$(dirname "${BASH_SOURCE[0]}")/cmdparse.py"
-if runpy=$(printf '%s' "$cmd" | python3 "$CP" runpy 2>/dev/null) \
-   && scripts=$(printf '%s' "$cmd" | python3 "$CP" submitted-scripts 2>/dev/null); then
-  :
-else
-  runpy=$(printf '%s' "$cmd" | grep "run\.py" || true)
-  scripts=""
-  if printf '%s' "$cmd" | grep -qE '(^|[;&|(]|\$\()[[:space:]]*(sbatch|site +submit)([^[:alnum:]_]|$)'; then
-    scripts=$(printf '%s' "$cmd" | tr ' \t\n' '\n\n\n' | grep -E '\.sh$' || true)
-  fi
-fi
+runpy=$(printf '%s' "$cmd" | python3 "$CP" runpy 2>/dev/null) || exit 0
+scripts=$(printf '%s' "$cmd" | python3 "$CP" submitted-scripts 2>/dev/null) || exit 0
 
 if [ -n "$runpy" ]; then
   hit=$(printf '%s' "$runpy" | grep -oE "$OFF_RE" | head -3 || true)

@@ -85,6 +85,20 @@ def test_auto_push_trunk_only():
     assert sh("git rev-parse trunk", r) == sh("git rev-parse trunk", os.path.join(t, "origin.git")), out
 
 
+def test_auto_push_ignores_stale_claims_gate():
+    """design 2026-12 C10: every committed trunk commit goes out, even when `plan claims --verified` names an older
+    commit (the gate went stale on 12-17 and held every push); the git hooks check the claims."""
+    t, r = world()
+    old = sh("git rev-parse HEAD", r)
+    os.makedirs(os.path.join(r, "plan"), exist_ok=True)
+    open(os.path.join(r, "plan", "plan.yaml"), "w").write("entries: []\n")
+    os.makedirs(os.path.join(r, "tools"), exist_ok=True)
+    open(os.path.join(r, "tools", "plan.py"), "w").write("print(%r)\n" % old)
+    sh("git add -A && git commit -qm t2", r)
+    out = sh("bash .claude/hooks/auto_push.sh", r, env=dict(os.environ, CLAUDE_PROJECT_DIR=r))
+    assert sh("git rev-parse trunk", r) == sh("git rev-parse trunk", os.path.join(t, "origin.git")), out
+
+
 def transcript(tdir, aid, ended, age):
     d = os.path.join(tdir, "sess", "subagents")
     os.makedirs(d, exist_ok=True)

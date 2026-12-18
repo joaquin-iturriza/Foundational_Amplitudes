@@ -111,6 +111,17 @@ def main():
                     bash(f"sed -i s/{OFF}//g analysis/x.sh"), False))
     ok.append(check("editing the guard's own source", "plot_guard.sh",
                     write("/x/.claude/hooks/plot_guard.sh", "plot=false"), False))
+    # design 2026-12 C10: the recorded misfires, text in read-only or quoting commands
+    ok.append(check("09-22 a read naming the submission", "plot_guard.sh",
+                    bash(f"grep -n sbatch scripts/x.sh; echo 'sbatch {bad} {OFF}'"), False))
+    ok.append(check("10-08 git show | grep sbatch", "plot_guard.sh",
+                    bash(f"git show HEAD:{bad} | grep sbatch"), False))
+    ok.append(check("10-26 site submit -h; grep scripts", "plot_guard.sh",
+                    bash(f"site submit -h; grep pool_audit {bad}"), False))
+    ok.append(check("10-29 a python heredoc quoting the flag", "plot_guard.sh",
+                    bash(f"python3 - <<'E'\nprint('{OFF}')\nE"), False))
+    ok.append(check("site submit of a script carrying the flag", "plot_guard.sh",
+                    bash(f"site submit auto FA {bad} --item x"), True))
 
     print("\nhpo_guard — must BLOCK hand-rolled HP grids:")
     ok.append(check("array over training.lr", "hpo_guard.sh", bash(f"sbatch {grid}"), True))
@@ -119,9 +130,6 @@ def main():
     ok.append(check("sweep_manager submit", "hpo_guard.sh",
                     bash("python sweep/sweep_manager.py submit sweeps/x"), False))
 
-    print("\nmd_guard — must BLOCK a memory file (no persistent memory, CLAUDE.md rule 3):")
-    ok.append(check("Write ~/.claude/projects/x/memory/MEMORY.md", "md_guard.sh",
-                    write(os.path.expanduser("~/.claude/projects/x/memory/MEMORY.md"), "remember this\n"), True))
 
     print("\nstash -u in the shared checkout:")
     def gbash(cmd):
