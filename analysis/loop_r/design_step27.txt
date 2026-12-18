@@ -1,89 +1,100 @@
-loop_r step 27 design (rev 1, 2026-12-18): a corrected U, the forward limit of every 2 -> 2 side taken from the amplitude
+loop_r step 27 design (rev 2, 2026-12-18, after the design-reviewer's FIX on rev 1): a corrected U
 
 His words (verbatim):
 - D805 (2026-12-04): "Okay, because we have shown with R that dividing out is better than enforcing the asymptotic
   behaviour by the coefficients, so we don't want the maitre extention to loops that we had, we want something a la R
-  that handles loops."
-- D828 (2026-12-05): "Yes, that's perfect, move on with that then" (covers: the target (V/B)/K with process-switched
-  terms and region-switched soft term, colour-correlated Borns for 4+ coloured legs, internal-threshold inputs, matched
-  test, catalogue extension, the one-loop transfer study redone on the new target)
+  that handles loops." (covers: an R-like factor that divides out the universal loop structure, not a Maitre-style
+  asymptotic-coefficient extension)
+- D828 (2026-12-05): "Yes, that's perfect, move on with that then" (covers: the target with process-switched terms and
+  a region-switched soft term, colour-correlated Borns for 4+ coloured legs, internal-threshold inputs, matched test,
+  catalogue extension, the one-loop transfer study redone on the new target)
 - 2026-12-05T00:04: "do they claim to be every possible universal structure at one loop? Why exactly wouldn't there be
   another one?" and "I just made you look a bit harder and you found another universal term after two times assuring
   me that those were all"
 - D946 (2026-12-14): "4. the preprocessing is V/B-U now, not V/B"
-- 2026-12-18 (plan/joaquin_log.txt:145): "3. yes" (restart the studies)
+(2026-12-18 "3. yes" restarted the studies; it authorises nothing in this design.)
 
-What U is for (loop_factor.py docstring, D805): U is subtracted from V/B (T = V/B - U), so the target keeps no
-universal one-loop structure that grows in a limit; every coefficient closed form, nothing learned from training data.
-It worked where its terms are right: the catalogue pair (par:loopr_catalog) wins on the hard pools (24 of 63 better
-beyond the noise band) and loses on 5, every one a pool where U carries a forward term the amplitude does not have or
-lacks one it has. Where U is wrong (docs/results.tex par:loopr_forward_cx, par:loopr_qqv_closed,
-par:loopr_forward_synth; data/forward_synth.json, forward_cat.json):
- (a) U_dl, the I-operator double logs at mu^2 = s_hat, carries about twice the amplitude's forward L^2 on the seven
-     four-quark sides without exchange (a_inf(V/B) -0.338 / -0.333 / -1.193 against U_dl -0.685 / -0.667 / -2.468);
- (b) on q g -> gamma q (forward quark) U_dl adds +1/6 L^2 that the amplitude lacks (closed form: c0 - U_dl -> -1/6);
- (c) the soft-gluon term acts on 2 -> 2 pools, where x_g = 1 and the gluon cannot be soft (+0.58 L^2 on q g -> q V);
- (d) forward=True puts C_F(L^2 - 3L) on the q q~ -> W+W- side that exchanges nothing (over-subtracts 4/3);
- (e) the 7/6 term sits only on u u~ -> d d~ (b b~ -> c c~ among the 5 worse pools lacks it);
- (f) massive finals: U's L = ln(s/|t|) keeps growing where |t| < M_V^2 (u u~ -> Z Z: the pools' w = 0.01 window holds
-     only |t| < 1.2 M_Z^2, and a(w) falls 1.29 -> 0.87 -> -0.06 there).
-None of these is a wrong I-operator: (a), (b) are the amplitude's forward behaviour on a side with no exchange, which
-no universal (IR) term predicts; the literature read (step 26 c) found no source that lists it in general.
+What U is for (loop_factor.py, D805): T = V/B - U keeps no universal one-loop structure that grows in a limit; every
+coefficient closed form, nothing learned. Where U is wrong (par:loopr_forward_cx, par:loopr_qqv_closed,
+par:loopr_forward_synth):
+ (a) four-quark sides without exchange: U_dl's forward L^2 about twice the amplitude's (V/B carries 0.493, 0.499,
+     0.483 of U_dl's -0.685, -0.667, -2.468 on the three groups: structured, not one number per process);
+ (b) q g -> gamma q, outgoing quark forward: U_dl's +1/6 L^2 absent from the amplitude (closed form -1/6);
+ (c) the soft-gluon term acts where the gluon is incoming (x_g = 2 p_g.P/s = 1 identically, any multiplicity) and on
+     massless 2 -> 2 finals (x_g = 1); +0.58 L^2 on q g -> q V;
+ (d) forward=True puts C_F(L^2 - 3L) on the q q~ -> W+W- side without quark exchange (over-subtracts 4/3);
+ (e) the 7/6 term only on u u~ -> d d~ (not on b b~ -> c c~);
+ (f) massive finals: L = ln(s/|t|) keeps growing where |t| < M_V^2 (u u~ -> Z Z, w = 0.01 holds |t| < 1.20 M_Z^2;
+     a(w) 1.29 -> 0.87 -> -0.06).
+The five pools where the step-10 V/B - U pretraining lost: U_amp changes U on b b~ -> c c~ (e, a) and d d~ -> W+W-
+(d) only; on b b~ -> gamma gamma, b b~ -> gamma Z, u d~ -> W+ Z it leaves U as it is (their C_F is right, apart from
+L_M on the massive ones). What made those three lose is not a wrong forward term; it is read in (C) below.
 
-Design. A new value data.target_loop_factor_forward = "amplitude" (default unchanged; forward=True and 'channel' stay
-for the finished runs). For a 2 -> 2 pool with no top pair:
-  U_amp = U_dl + sum over its two sides of a_side * L_side^2 on the side with the smaller |s_X| (as 'channel'),
-  L_side = ln(s_hat / |s_X|), a_side = the forward coefficient of V/B - U_dl on that side, from:
-   1. the closed form where one exists: C_A on gluon exchange, C_F on quark exchange (exchange_casimir; confirmed:
-      gluon controls 3.000 +- 0.002, q q~ -> gamma gamma 4/3 through the published form), -1/6 on q g -> gamma q's
-      forward-quark side (crossed published form), 0 on colourless exchange (u s -> c d: 0.000 +- 0.0005);
-   2. otherwise the coefficient read on placed points by the catalogue's own evaluator (forward_synth.py v2, every side
-      of every 2 -> 2 pool, FA-ccin2p3-fc5a8286), kept only where it settles (d < 0.01) and agrees at 1, 10 and 100 TeV
-      within 3 d (massless sides must; a scale that does not cancel is a mass); stored in one table in loop_factor.py
-      (process key = the pool's PDG tuple and side, its source and d beside it), never fitted to training data.
-  The single log -3 C_F L on quark-exchange q q~ -> V V sides stays as today ('channel'); no other single log is added
-  (the forward single logs are not one number per side where a final is massive; not read).
-  Soft term: off on every 2 -> 2 pool (x_g = 1: the gluon is never soft there, incoming or final), unchanged on 2 -> 3
-  and beyond (q q~ g final-gluon Borns, where it was built and read, par:loopr soft read of step 3).
-  Massive finals (f): per side, from the v2 read at 100 TeV, |t|/s down to 1e-10: a(k) per decade below and above
-  |t| = M^2. Outcome A (a(k) the same across M^2 within 3 d): L as above. Outcome B (it changes): the term uses
-  L_M = ln(s_hat/(|s_X| + M^2)), M the largest final mass on that side, with the coefficient of the |t| >> M^2 regime
-  (the massless one), so it stops growing where the mass cuts the log; checked by the same a(k) read of V/B - U_amp
-  on both sides of M^2.
+Part A (built behind a flag, closed forms only; fixes of U's own definition). data.target_loop_factor_forward =
+"amplitude" (loop_forward in experiment.py extended to accept it; default unchanged; True and 'channel' untouched):
+  A1. Forward term per side as 'channel': C_x L^2 on the side with the smaller |s_X| where the Born exchanges a gluon
+      (C_A) or a quark (C_F); 0 on colourless or no exchange; -3 C_F L on quark-exchange q q~ -> V V sides as today.
+  A2. Every closed form the literature gives for a no-exchange side (step 1 below), on the sides it reproduces within
+      3 d on placed points: today -1/6 on q g -> gamma q's forward-quark side (hep-ph/0201274 crossed); the 7/6 on
+      every q q~ -> q' q~' quark-line side only if a published form gives it (else part B).
+  A3. Soft term (loop_factor's q q~ g cross term): skipped when the gluon is an incoming leg (index < 2), at any
+      multiplicity, in every forward mode (a fix of the term's own definition: a soft final gluon); kept for a final
+      gluon (2 -> 3 finals; q q~ -> g V near threshold, x_g = 1 - M_V^2/s -> 0). Named in code as that index test, read
+      on the eight incoming-gluon 2 -> 3 pools (v4_bg_abz, bg_bhz, bg_btaptam, bg_bwpwm, dg_huwm, dg_uwmz, ug_epemu,
+      ug_taptamu) as (c) was. Whether it applies under forward=True too (it changes D946's target) is in the question.
+  A4. Massive finals: from the placed points at 100 TeV (|t|/s to 1e-10), a(k) per decade of both the L^2 and the L
+      coefficient below and above |t| = M^2. Outcome A (both the same across M^2 within 3 d): L as above. Outcome B:
+      the term, L^2 and the -3 C_F L alike, uses L_M = ln(s_hat/(|s_X| + M^2)), M the largest final mass of the side,
+      with the |t| >> M^2 coefficients; checked by the same a(k) of V/B - U_amp on both sides of M^2.
+Part B (NOT built; goes to Joaquin first): for no-exchange sides with no closed form (the four-quark ones unless step
+  1 finds one), U would carry one number per process and side read from the one-loop evaluator on placed points. That
+  is outside D805's covers (closed form, universal) and D828's (process-switched terms, not per-process coefficients),
+  and a new process could not train before that read. Asked in plain words in the section's question.
 
-Case list (what handles it, what it touches):
- 1. Normal use, a 2 -> 2 pool in the table: U_amp as above; experiment._one_loop_target, data_mmap (U is computed at
-    load from the flag: a new flag value changes the frozen stats check experiment.py:335, which refuses a stats file
-    fitted under another forward value: new stats per new value, as for 'channel').
- 2. A 2 -> 2 pool not in the table (a new process): refused under "amplitude" with the message to run forward_synth.py
-    on it (a fact read for certain, never a silent fallback to C_x or 0).
- 3. Beam order and crossing: keyed by the PDG tuple in row order and the side (t: leg 1 with leg 3), so d g -> d Z and
-    g d -> d Z are different keys, both read; the table refuses a key whose reverse beam order is present but itself
-    is not (case 2).
- 4. 2 -> 3 and beyond, top pairs (Coulomb, Sudakov): unchanged ('amplitude' acts only on 2 -> 2 without a top pair).
- 5. Switched mode (data.target_loop_factor_switch with 'fwd'): the new term takes the same weight w(|s_X|/s, 0.2).
- 6. The bulk: a_side L^2 at 90 degrees is a_side ln^2 2 <= 0.48 a_side; read as the change of U over the pools' events
-    (median and largest |U_amp - U_run| per pool) and the spread of the target (IQR of V/B - U per pool, U_run against
-    U_amp), so a term that is right in the limit and harmful in the bulk is seen before anything trains on it.
- 7. Finished runs and the configured step-24 search: forward=True; untouched. The step-10 pair stays the comparison it
-    is.
- 8. A crash or restart, two runs at once: U is a pure function of momenta, PDG and the table; no state.
- 9. Joaquin away: the flag stays off; whether U_amp becomes the training target is his (question 4 of the section,
-    rewritten with this read); nothing trains on it before his answer.
-10. The pools' own truth differs from the placed points' (another evaluator setting or Born convention): the pools'
-    read (11) catches it, side by side.
-11. Test, before it goes to him: (i) placed points (v2, every side, three energies): a_inf(V/B - U_amp) within 3 d of
-    0 on every settled side (by construction for the table's sides at the energy read; the test is the other two
-    energies and the massive sides' a(k) on both sides of M^2); (ii) the pools' truth (forward_cat.py v4, CC CPU job:
-    every 2 -> 2 pool, every role): a(w) of V/B - U_amp in the windows 0.2, 0.05, 0.01 against V/B - U_run and V/B -
-    U_channel, per side, with the windows' own drift said (par:loopr_qqv_closed); (iii) case 6's bulk read on the same
-    job. Outcome stated now: U_amp is proposed when (i) holds on every settled side, (ii) leaves no side with |a(0.01)|
-    above the U_run value's, and (iii) shows no pool whose target spread grows by more than 2x; otherwise the failing
-    sides are named and the next attempt designed (a dead end ends one attempt).
+Step 1 (before any code; running 2026-12-18): the literature against the measured a_inf on every side
+  (forward_synth v2) and qqv_closed's -1/6: Kirschner-Lipatov flavour-exchange double logs via 2610.40823 and
+  Bhattacharya-Manohar-Schwartz's q g (C_F - C_A) L^2 (2110.02978), each converted to V/B at mu^2 = s_hat minus U_dl;
+  Ellis-Sexton / KST four-quark finite parts taken to the limit if readable. Every side a published form reproduces
+  within 3 d moves to A2; the answer to "Why exactly wouldn't there be another one?" is written from it (what was
+  read, what matched, what has no source).
 
-Open to the reviewer: is a table of per-side coefficients read from the evaluator (2.) the "enforcing the asymptotic
-behaviour by the coefficients" D805 rejects? Our reading: no, it is subtracted from the target as the I-operator is,
-the network sees no constraint; but it is a number per process, not a universal term, and that goes to him with the
-question either way.
+Tests and the outcome, stated now:
+ (i) placed points (FA-ccin2p3-fc5a8286, every side, 1/10/100 TeV): a_inf(V/B - U_amp) within 3 d of 0 on every
+     settled side of part A's reach; the closed-form sides are not read off these points, so the test is not circular
+     there; massive sides judged on both sides of M^2. Expected: 0 on every exchange side and on q g -> gamma q; the
+     four-quark sides keep V/B - U_dl's +0.333 / +0.347 / +1.275 unless step 1 closes them.
+ (ii) the pools' truth, by arithmetic on forward_cat.json (a least-squares coefficient is linear in the target): a(w)
+     of V/B - U_amp = a(w) of V/B - U_dl minus the closed-form a_side, every window; a refit (CC job) only for L_M
+     sides. Rule: on sides with a verdict (3 sigma(0.01) < 7/12), |a_amp(0.01)| below |a_run(0.01)| by more than 2
+     combined sigma, or within 2 sigma of 0; no-verdict sides listed apart. Expected per side: the arithmetic values,
+     written with the read.
+ (C) what made the three unchanged pools lose (FA-ccin2p3-7b8bd112, CC CPU, cat_loop_ready.py on the training recipe,
+     2000 rows per pool: IQR(V/B), IQR(V/B - U) under U_run, 'channel' with and without soft, median |U|): per U pool,
+     IQR(V/B - U_run)/IQR(V/B) and median|U_run|/IQR(V/B), each against x of the step-10 pair (Spearman, 63 pools). If
+     one tracks x, its measured relation sets test (iii)'s bar and predicts U_amp's effect on the five; if neither
+     does, (iii) is descriptive only.
+ (iii) the bulk: |U_amp - U_run| per pool (median, largest) and the spread ratio of (C) under U_amp.
+ U_amp (part A) goes to him as the proposed U when (i) holds on part A's sides and (ii) holds on every side with a
+ verdict; a failing side is named and the next attempt designed.
 
-Cost: two CC CPU jobs (v2 placed points, ~1 h; the pools' read, ~1 h), 0 GPU.
+Case list:
+ 1. Normal use, a 2 -> 2 pool: U_amp in experiment._one_loop_target and data_mmap (U computed at load).
+ 2. A pool with no closed-form side term: part A gives it C_x (or 0) and nothing else; nothing refuses (part B is not
+    built).
+ 3. Beam order and crossing: sides keyed by row order (t: leg 1 with leg 3); exchange_casimir and the closed forms
+    take the PDG tuple in row order, both beam orders read on placed points.
+ 4. 2 -> 3 and beyond: only A3 (incoming gluon) acts; their no-exchange forward limits under U_dl are unread, a known
+    gap, not fixed. Top pairs: unchanged.
+ 5. Switched mode: the side terms take w(|s_X|/s, 0.2) as today's 'fwd'.
+ 6. Finished runs, the step-10 pair, the configured step-24 search: forward=True, untouched. The step-24 lr search
+    (67 GPU-h, on U_run) and this U are one choice for him: the search waits for U_amp, or runs on U_run, or on both
+    (cost each) - the section's questions 3 and 4 are merged into one.
+ 7. Versioned state: U_amp's identity (a hash of loop_factor's side terms and closed-form constants, and the probe
+    values of U on fixed synthetic events, as u2_version/u2_same do for U2) stored in the frozen stats under
+    target_loop_factor_forward and refused on mismatch by check_frozen_target_over_born (experiment.py:335), so a
+    parent and a fine-tune under "amplitude" with different terms never pass.
+ 8. A crash or restart, two runs at once: pure function of momenta, PDG and the versioned constants.
+ 9. Joaquin away: the flag stays off; nothing trains on U_amp before his answer (question 4).
+10. The pools' truth against the placed points: (ii) on the same sides catches a mismatch.
+
+Cost: three CC CPU jobs (placed points ~1 h, the spread read ~1 h, the step-10 re-binning ~10 min), 0 GPU.
