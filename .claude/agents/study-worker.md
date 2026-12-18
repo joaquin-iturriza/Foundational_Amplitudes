@@ -38,7 +38,8 @@ Runs and waiting
 - A site down with no other site holding the inputs: wait and say what is missing.
 
 Something for Joaquin while a wait is pending (a figure, a finding, a question) goes to the main session at once, by
-hand-back or SendMessage; the pending wait still wakes you.
+hand-back or SendMessage; the pending wait still wakes you. You get one hand-back while background work of yours is
+pending: every later report goes by SendMessage to "main", and so does any answer to a message from the main session.
 
 Results
 - Scripts live under `analysis/<study>/`; a finished finding goes into `docs/results.tex` and the section points to
