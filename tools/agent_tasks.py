@@ -7,7 +7,8 @@
 Unit: one agent (an Agent launch and its resumes: one subagents/agent-<id>.jsonl under ~/.claude/projects), with its
 model (the model of its API calls), type, size and cost (tools/usage_windows.py prices, calls from its cache:
 run `python3 tools/usage_windows.py extract` first).
-Type: review (repo-reviewer, notes-editor, claudemd-keeper, design-reviewer); owner (brief opens "You own one entry");
+Type: review (repo-reviewer, notes-editor, claudemd-keeper, design-reviewer); owner (a study-worker since the 2026-12
+rebuild, design C3/H12; before it, a brief opening "You own one entry");
 tool fix (it edited files, all under tools/, .claude/, scripts/, tests/, sites/ or ~/.local/bin); analysis (the rest,
 read-only work included).
 Size band: terciles of the brief's length within each type (known before the task runs; calls and cost are not used,
@@ -272,7 +273,8 @@ def main():
             g = next((x for x in log if x["h"] == h[:8]), None)
             if g:
                 files |= set(g["files"])
-        kind = ("review" if typ in REVIEWERS else "owner" if (s["brief"] or "").lstrip().startswith("You own one entry")
+        kind = ("review" if typ in REVIEWERS else "owner" if typ == "study-worker" or
+                (s["brief"] or "").lstrip().startswith("You own one entry")
                 else "tool fix" if files and all(TOOLPATH.match(f) for f in files) else "analysis")
         n = len(cs)
         usd = sum(uw.cost(c) or 0 for c in cs)
