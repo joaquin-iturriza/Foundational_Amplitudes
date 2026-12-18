@@ -323,13 +323,12 @@ def step34fig(proc, key="med_abs_ln"):
     recs = []
     for arm in arms_here:
         for D in sorted({c[2] for c in C["K"] if c[:2] == (proc, arm)}):
-            for tag, v in (("K", C["K"].get((proc, arm, D), {})), ("B2", C["F"].get((proc, arm, D), {}))):
-                if tag == "B2" and not v:   # no F: the search kept B2 itself, so B* = B2 and only the filled point is drawn
-                    continue
+            own = (proc, arm, D) in C["F"]   # no F: the search kept B2 itself, B* = B2
+            for tag, v in (("K", C["K"].get((proc, arm, D), {})), ("B2", at_b2(C, proc, arm, D))):
                 assert sorted(v) == [42, 43, 44], (proc, arm, D, tag, sorted(v))   # a short cell is never dropped silently
                 y = np.array(list(v.values()))
                 m = float(np.median(y))
-                recs.append({"panel": 0, "arm": f"{tag}_{arm}", "x": D / 1.08 if tag == "K" else D * 1.08, "y": m,   # dodge (reviewed factor): B* and B2 apart
+                recs.append({"panel": 0, "arm": f"{tag}_{arm}", "x": D * 1.08 if tag == "B2" and own else D / 1.08, "y": m,   # dodge (reviewed factor): B* and B2 apart, one point where equal
                              "yerr": [m - float(y.min()), float(y.max()) - m]})
     arms = {}
     for a in arms_here:
@@ -349,7 +348,7 @@ def step34fig(proc, key="med_abs_ln"):
              "together; batch B_2 = the second-smallest batch offered to those trials, trained at the learning rate "
              "found with B*. Where B* = B_2 (" + (", ".join(f"{arms['K_' + a]['label']} at D_train = {D}" for (p, a, D) in
              sorted(C["K"]) if p == proc and a in arms_here and (p, a, D) not in C["F"]).replace("$", "").replace(chr(92) + "leq ", "<= ")
-             or "none") + ") only the filled point is drawn.")
+             or "none") + ") the open point sits under the filled one and the dotted line runs through it.")
     if proc == "ggtt":
         what = ("g g -> t t~, every arm trained on V_2/B - U_2 and scored with U_2 added back to its prediction, "
                 f"at D_train = {Ds}. \"from scratch\" = trained on the target's two-loop events only; \"fine-tuned, "
