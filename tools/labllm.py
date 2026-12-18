@@ -3,7 +3,7 @@
 deepseek-v4-flash through opencode in the lab_llm_trial sandbox, each result checked against its source by the agent
 that routed it (a Sonnet mechanical-worker for logs and fixes, the asker for a lookup) before it is used.
 
-    python3 tools/labllm.py triage RUN [--event E<n>] [--end CLASS]   DeepSeek reads the run's log (site logs)
+    python3 tools/labllm.py triage RUN [--end CLASS]   DeepSeek reads the run's log (site logs)
     python3 tools/labllm.py fix BRIEF_FILE [--test "CMD"] [--timeout S]  DeepSeek makes the fix on a copy of HEAD; a diff
     python3 tools/labllm.py lookup "QUESTION"                        DeepSeek answers a code lookup on a copy of HEAD
     python3 tools/labllm.py check ID --agree|--disagree --note "..."  the checker's verdict on a routed result
@@ -75,8 +75,8 @@ def triage(run, event, end):
         ex = lt.excerpt(text, str(needle).strip()) if needle else ""
         print("== log around the %s:\n%s" % (what, ex or "(not in the log)"))
     print("check it (D545: from these lines only, agree unless something in them is visibly wrong), then python3 "
-          "tools/labllm.py check %s --agree|--disagree --note \"...\"; then the owner reads the log (with no live owner, you do) before any ack "
-          "or resubmit" % i)
+          "tools/labllm.py check %s --agree|--disagree --note \"...\"; then the worker or mechanical-worker reads the log and "
+          "fixes the cause where every later run picks it up before any resubmit (D541)" % i)
 
 
 def fix(brief, test, timeout=FIX_TIMEOUT):
