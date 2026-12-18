@@ -113,3 +113,7 @@ Cost: CPU only. GPU 0.
 7. Blow-ups: first read whether the best trials' result.json hold train and val curves at the same evaluations; cells
    with 'no train curve' listed apart, counted.
    Parents checked 2026-12-18: every arm's sweep configs (sweep/sweep_config_s4bft_<arm>_*.yaml) name runs/<A.RUNS[arm]>, the networks step 2 read zero shot (catcase_v4_{qn,pid}_large_s42, qnabl_v4_{no_BL,no_BL_spin,species,species_mass}_large_s42).
+8. (second review) c is undefined for a target when D_true_P <= its noise + resolution (compute's fields): the truth is
+   as near P as to itself, c a ratio of noise terms. Those targets are counted per family and arm and shown apart; the
+   family median and its bootstrap over the defined targets only; the caption gives the count. Case added: 'c
+   undefined (P within the truth's noise)'.
