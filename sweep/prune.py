@@ -220,7 +220,19 @@ def open_holds(studies=None, plan_file=None, now=None):
     holds += [(sid, g) for sid, s in secs.items() if not s["done"] for g in s["runs"]]
     holds += [(e["id"], g.strip()) for e in _frozen_plan(plan_file) if e.get("status") in OPEN_STATUS
               and not secs.get(e["id"], {}).get("done") for g in (e.get("match") or "").split(",") if g.strip()]
-    return holds
+    return [(i, family_glob(g)) for i, g in holds]
+
+
+def family_glob(g):
+    """a hold as the glob of a top-level name under runs/: an item's --match may be a path (`runs/tp*_rerun`,
+    `runs/catalog_norm/*`), and holds are matched against sweep / family names, so the run root is stripped and the
+    first component kept (over-holding a whole family is the safe direction)"""
+    g = g.strip().strip("/")
+    for r in RUN_ROOTS:
+        if g.startswith(r + "/"):
+            g = g[len(r) + 1:]
+            break
+    return g.split("/")[0] or g
 
 
 def git_blob(path):

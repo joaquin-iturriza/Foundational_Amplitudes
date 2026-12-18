@@ -281,3 +281,15 @@ def test_P7_submit(site, monkeypatch):
         strip(submit_inner(om, "FA", "jeanzay", "X"))
     assert strip(submit_inner(m, "finml", "ccin2p3", None)) == strip(submit_inner(om, "finml", "ccin2p3", None))
     assert "CCORCH_HOLDS" not in submit_inner(m, "finml", "ccin2p3", None)
+
+
+def test_P8_path_globs_hold_their_family(tmp_path, monkeypatch):
+    """repo-reviewer finding 1: item globs written as paths (draft_rewrite `runs/tp*_rerun`, catalog_norm
+    `runs/catalog_norm/*`) hold the family they name"""
+    repo(str(tmp_path), monkeypatch, holds=[("d", "runs/tp*_rerun"), ("c", "runs/catalog_norm/*"),
+                                            ("v", "catalog_v3_short/baseline_*"), ("x", "plain_*")])
+    import fnmatch
+    holds = prune.open_holds()
+    held = lambda n: [i for i, g in holds if fnmatch.fnmatchcase(n, g)]
+    assert held("tp3_rerun") == ["d"] and held("catalog_norm") == ["c"] and held("catalog_v3_short") == ["v"]
+    assert held("plain_a") == ["x"] and held("catalog_norm_short") == []
