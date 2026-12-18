@@ -1,24 +1,17 @@
 ---
-description: Run the pillar reviewers over everything unreviewed since their last watermark
+description: Run the reviewers on a study's unreviewed work (its commits since the section's last code reviewed)
 allowed-tools: Bash, Task
 ---
 
-Show the current backlogs:
+`$ARGUMENTS` names the studies (their `STUDIES.md` section names). For each, read its section's `checks` line
+and run, **in parallel** (one message, several Task calls):
 
-!`bash .claude/hooks/review_backlog.sh status`
+- `repo-reviewer` on its code commits since its last `code reviewed <commit>` (the range and the study named in
+  the brief);
+- `notes-editor` on its `docs/results.tex` change, when its finding changed the notes;
+- `claudemd-keeper` on any change to the rules files since its last review.
 
-Now run the reviewer subagents for the pillars listed above, **in parallel** (one message,
-several Task calls). Include a pillar if `$ARGUMENTS` names it; if `$ARGUMENTS` is empty,
-include every pillar whose backlog is non-zero — not only those marked `DUE`, since this is a
-deliberate manual review.
+Each reviewer ends with `PASS at <sha>` or `FIX at <sha>`; on a pass the study's worker writes
+`code reviewed <sha>` into the section.
 
-- `claudemd-keeper` — backlog: `git diff <watermark> -- CLAUDE.md`
-- `notes-editor` — backlog: `git diff <watermark> -- 'docs/*.tex'`
-- `repo-reviewer` — backlog: `git diff <watermark> -- <the code pathspec in review_backlog.sh>`
-
-Take each watermark SHA from the state files in `.claude/.review_state/` (first field). Tell
-each subagent it is reviewing an accumulated backlog, not a single change, and that on a pass
-it clears its own watermark via `review_backlog.sh advance <name>`.
-
-Then report back: one line per reviewer with its verdict, followed by only the items that
-need my decision.
+Then report back: one line per reviewer with its verdict, followed by only the items that need my decision.
