@@ -491,7 +491,7 @@ def ft_remote(site):
         rj = sorted(glob.glob(os.path.join(siteconf.PROJECT_DIR, "sweeps", k, "results", f"hp{c['hp_idx']:04d}_t*.json")))
         rs = [json.load(open(f)) for f in rj]
         rs = [r for r in rs if "best_step" in r]
-        bs = {"best_step": rs[-1]["best_step"], "last_val_step": (rs[-1].get("val_steps") or [None])[-1],
+        bs = {"best_step": rs[-1]["best_step"], "result_run_dir_is_cell": rs[-1].get("run_dir") in (None, c["run_dir"]), "last_val_step": (rs[-1].get("val_steps") or [None])[-1],
               "n_result_json": len(rs)} if rs else {"best_step": None, "n_result_json": len(rj)}
         f = next((os.path.join(c["run_dir"], s, "preds_test.npz") for s in ("sigma_stage", "")
                   if os.path.exists(os.path.join(c["run_dir"], s, "preds_test.npz"))), None)
@@ -621,7 +621,9 @@ def ft_dsigma_remote(site):
             ok, chk = per_event_check(own, np.load(os.path.join(cells[k]["run_dir"], "sigma_stage", "preds_test.npz")))
             win = yaml.safe_load(open(os.path.join(ROOT, f"recipes/catalog_v4_datasaving_{t}.yaml")))["processes"][0]["sqrts"]
             r = {"m_own": float(np.median(np.abs(own["q"] - own["t"]))), "n_own": int(len(own["t"])), "check": chk,
-                 "window": [float(x) for x in win], "hists": _dsigma_hists(t, z[DSIGMA.get(t, t)], rec, win)}
+                 "window": [float(x) for x in win] if t in DSIGMA else None,
+                 # dc_ssx_zhh: its recipe's sqrts is the collider energy and its dsigma pool is its own test pool
+                 "hists": _dsigma_hists(t, z[DSIGMA.get(t, t)], rec, win if t in DSIGMA else None)}
             if not ok:
                 r["error"] = f"per-event check failed: {chk}"
         except (OSError, KeyError, ValueError) as e:   # listed by name, never dropped
@@ -632,11 +634,15 @@ def ft_dsigma_remote(site):
         for t, n in DSIGMA.items():
             try:
                 a_ = dict(np.load(os.path.join(siteconf.SCRATCH, FT_DSIGMA, A.RUNS["qn"], n + ".npz")))
-                f = glob.glob(os.path.join(siteconf.SCRATCH, "zz_s4b_dsigma_" + A.RUNS["qn"], "**", n + ".npz"), recursive=True)
+                f = [x for x in glob.glob(os.path.join(siteconf.SCRATCH, "zz_s4b_dsigma_" + A.RUNS["qn"], "**", n + ".npz"),
+                                          recursive=True) if ".prev_" not in x]
+                if len(f) != 1:
+                    raise IndexError(f"{len(f)} step 2 reads of {n}")
                 b_ = dict(np.load(f[0]))
-                same = np.array_equal(a_["pool_row"], b_["pool_row"])
-                ctl[n] = {"same_rows": bool(same), "max_dq": float(np.max(np.abs(a_["q"] - b_["q"]))) if same else None,
-                          "max_dt": float(np.max(np.abs(a_["t"] - b_["t"]))) if same else None, "n": int(len(a_["t"]))}
+                # step 2 read the same sigma_stage (its log, FA-ccin2p3-fb3a0415: parent .../catcase_v4_qn_large_s42/sigma_stage)
+                ok, chk = per_event_check(a_, {"pool_row": b_["pool_row"], "raw_pred": np.exp(np.asarray(b_["q"], float)),
+                                               "raw_truth": np.exp(np.asarray(b_["t"], float))})
+                ctl[n] = dict(chk, ok=ok)
             except (OSError, KeyError, IndexError) as e:
                 ctl[n] = {"error": f"{type(e).__name__}: {e}"}
         out["control"] = ctl
