@@ -115,7 +115,7 @@ def regions(A, B, pools):
 
 
 def _absedges(*rs, n=40):
-    """log-spaced edges over every nonzero |Delta| of the arms (D42: |Delta| on a log axis)"""
+    """log-spaced edges over every nonzero finite |Delta| of the arms (D42: |Delta| on a log axis)"""
     v = np.abs(np.concatenate(rs))
     v = v[(v > 0) & np.isfinite(v)]
     return np.logspace(np.log10(v.min()) - 1e-6, np.log10(v.max()) + 1e-6, n + 1)   # padded: rounding drops no end event
@@ -123,29 +123,33 @@ def _absedges(*rs, n=40):
 
 def _tp(ta, tb, pa, pb, n=40):
     """true-against-predicted counts of the raw target, each arm's prediction against its own truth rows, on one linear
-    grid over arm A's truth 0.5-99.5% range, values beyond it counted in the edge bins (the share clipped beside)"""
-    lo, hi = np.quantile(ta, [0.005, 0.995])
-    e = np.linspace(lo, hi, n + 1)
-    c = lambda x: np.histogram(np.clip(x, lo, hi), e)[0].tolist()
-    clip = lambda x: float(np.mean((x < lo) | (x > hi)))
-    return {"edges": e.tolist(), "truth_a": c(ta), "truth_b": c(tb), "pred_a": c(pa), "pred_b": c(pb),
-            "clipped": {"truth_a": clip(ta), "a": clip(pa), "b": clip(pb)}}
+    grid over every value of the four (Joaquin 2026-11-16: the range the largest of the two; nothing clipped)"""
+    allv = np.concatenate([ta, tb, pa, pb])
+    allv = allv[np.isfinite(allv)]
+    e = np.linspace(allv.min(), allv.max(), n + 1)
+    c = lambda x: np.histogram(x[np.isfinite(x)], e)[0].tolist()
+    return {"edges": e.tolist(), "truth_a": c(ta), "truth_b": c(tb), "pred_a": c(pa), "pred_b": c(pb)}
 
 
 def hists(A, B, pools):
     """the pair's |Delta| = |ln(|V_pred|/|V_true|)| histograms and true-against-predicted counts of the raw target
-    (V/B on the U pools, both arms: arm B's U is added back by save_predictions), pooled over `pools` and per pool"""
+    (V/B on the U pools, both arms: arm B's U is added back by save_predictions), pooled over `pools` and per pool;
+    a |Delta| of 0 or not finite is counted apart, never dropped"""
     def one(ns):
-        ta = np.concatenate([A[n][0] for n in ns])
+        ta, tb = (np.concatenate([X[n][0] for n in ns]) for X in (A, B))
         ra, rb = np.concatenate([lnr(A[n]) for n in ns]), np.concatenate([lnr(B[n]) for n in ns])
-        tb = np.concatenate([B[n][0] for n in ns])
         pa, pb = np.concatenate([A[n][1] for n in ns]), np.concatenate([B[n][1] for n in ns])
         e = _absedges(ra, rb)
-        assert all(np.histogram(np.abs(r), e)[0].sum() == r.size for r in (ra, rb)), "a |Delta| of 0 or NaN fell off the log edges"
-        return {"n": int(ta.size), "abs_edges": e.tolist(), "abs_a": np.histogram(np.abs(ra), e)[0].tolist(),
-                "abs_b": np.histogram(np.abs(rb), e)[0].tolist(), "tp": _tp(ta, tb, pa, pb),
-                # the same test rows in both arms: their truths agree to float rounding (arm B's U added back)
-                "truth_max_rel_diff": float(np.max(np.abs(tb - ta) / np.maximum(np.abs(ta), 1e-300)))}
+        o = {"n": int(ta.size), "abs_edges": e.tolist()}
+        for k, r in (("a", ra), ("b", rb)):
+            ok = np.isfinite(r) & (r != 0)
+            o["abs_" + k] = np.histogram(np.abs(r[ok]), e)[0].tolist()
+            o[f"n_zero_{k}"], o[f"n_nonfinite_{k}"] = int((r == 0).sum()), int((~np.isfinite(r)).sum())
+            assert sum(o["abs_" + k]) + o[f"n_zero_{k}"] + o[f"n_nonfinite_{k}"] == r.size, "a row fell off the edges"
+        o["tp"] = _tp(ta, tb, pa, pb)
+        # the same test rows in both arms: their truths agree to float rounding (arm B's U added back)
+        o["truth_max_rel_diff"] = float(np.max(np.abs(tb - ta) / np.maximum(np.abs(ta), 1e-300)))
+        return o
     return {"pooled": one(pools), "per_pool": {n: one([n]) for n in pools}}
 
 
@@ -153,7 +157,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--a", required=True); ap.add_argument("--b"); ap.add_argument("--ref")
     ap.add_argument("--ready", required=True); ap.add_argument("--out", required=True)
-    ap.add_argument("--hists", help="with --b: write only the pair's |Delta| and true-against-predicted histograms "
+    ap.add_argument("--hists", help="with --b: also write the pair's |Delta| and true-against-predicted histograms "
                     "of the U pools to this JSON and print it on one CAT_HISTS line")
     a = ap.parse_args(argv)
     A = load(a.a)

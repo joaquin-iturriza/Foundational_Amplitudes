@@ -37,3 +37,10 @@ c = lambda k: np.array(P[k]) @ np.sqrt(np.array(P["abs_edges"][:-1]) * np.array(
 assert 2 < c("abs_a") / c("abs_b") < 4.5, (c("abs_a"), c("abs_b"))
 assert sum(P["tp"]["truth_a"]) == sum(P["tp"]["pred_a"]) == 150 and set(h["per_pool"]) == {"u1", "u2", "u3"}
 print("HISTS OK")
+# an exact-match row is counted apart, the run goes on; nothing clipped from the true-against-predicted grid
+z = dict(np.load(d + "/b.npz")); z["raw_pred"] = z["raw_pred"].copy(); i = np.flatnonzero(z["process_id"] == 2)[0]
+z["raw_pred"][i] = z["raw_truth"][i]; np.savez(d + "/bz.npz", **z)
+C.main(["--a", d + "/a.npz", "--b", d + "/bz.npz", "--ready", d + "/r.json", "--out", d + "/o5.json", "--hists", d + "/h2.json"])
+P = json.load(open(d + "/h2.json"))["pooled"]
+assert P["n_zero_b"] == 1 and sum(P["abs_b"]) == 149 and sum(P["tp"]["pred_b"]) == sum(P["tp"]["truth_a"]) == 150, P["n_zero_b"]
+print("HISTS_EDGE OK")
