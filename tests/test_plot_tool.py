@@ -522,3 +522,28 @@ def test_panels_fixed_y_keeps_ylim(tmp_path):
     finally:
         ps.save = orig
     assert all(abs(ax.get_ylim()[0] - 5e-3) < 1e-9 for ax in seen["fy"].axes), [ax.get_ylim() for ax in seen["fy"].axes]
+
+
+def test_panels_key_only_arm_keeps_legend_order(tmp_path):
+    """fixed_batch_read transfer_b2 (2026-12-18): an arm drawn only in another panel, keyed in the legend panel among
+    arms drawn with bars, came first in the legend (matplotlib lists bare lines before errorbar containers)."""
+    import tools.plot as tp
+    import plot_style as ps
+    seen = {}
+    orig = ps.save
+
+    def grab(fig, base, *a, **k):
+        seen[os.path.basename(base)] = fig
+        return orig(fig, base, *a, **k)
+    ps.save = grab
+    recs = [{"panel": 0, "arm": a, "x": x, "y": y * x ** -0.5, "yerr": [0.1 * y, 0.1 * y]}
+            for a, y in (("a", 1.0), ("b", 2.0)) for x in (10.0, 100.0, 1000.0)]
+    recs += [{"panel": 1, "arm": "c", "x": x, "y": 0.5} for x in (10.0, 1000.0)]
+    arms = {"a": {"label": "first", "key": True}, "b": {"label": "second", "key": True},
+            "c": {"label": "third", "line": ":", "marker": "", "key": True}}
+    try:
+        tp.draw({"kind": "panels", "arms": arms, "records": recs, "xscale": "log", "yscale": "log", "xlabel": "$x$",
+                 "ylabel": "$y$", "panels": [{"label": "p"}, {"label": "q"}], "sharey": False}, str(tmp_path / "k"))
+    finally:
+        ps.save = orig
+    assert [t.get_text() for t in seen["k"].axes[0].get_legend().get_texts()] == ["first", "second", "third"]

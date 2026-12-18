@@ -376,8 +376,9 @@ def panels(ps, spec, recs):
                     ax.step([d["x"] for d in r], [d["y"] for d in r], where="post", **dict(kw, marker=None))
                 else:
                     ax.plot([d["x"] for d in r], [d["y"] for d in r], **kw)
-            elif i == lp and a.get("key") and spare is None:
-                ax.plot([], [], **_style(ps, a))
+            elif i == lp and a.get("key") and spare is None:   # a key alone: a container when the panel's arms are
+                # errorbar containers, as matplotlib lists bare lines before containers (the legend left arms order)
+                (ax.errorbar if any("yerr" in d for d in recs if d.get("panel") == i) else ax.plot)([], [], **_style(ps, a))
         _axes(ax, dict(spec, ylabel=spec.get("ylabel") if i == 0 else None, **{k: pn[k] for k in ("xlabel",) if k in pn}),
               "x", recs)
         if not share:
