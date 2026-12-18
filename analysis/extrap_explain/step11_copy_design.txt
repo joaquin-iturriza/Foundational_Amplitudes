@@ -1,0 +1,115 @@
+extrap_explain step 11 design (2026-12-18): the copy question for the fine-tunes, and the write-up's gaps
+
+His words (verbatim): "We want to see what the model does when extrapolating, in particular look at what it does with the
+kinematic distributions, is it just mimicking a close example?" (2026-11-28T19:09, D632; its cover: extrap_explain (qq vs
+gg -> ttH thresholds, extra legs, closest process, explainability)).
+Coordinator's brief (not his words): the copy test for the fine-tuned models (the closest trained process's distribution
+drawn beside each target, a closest-process measure applied to the fine-tunes as step 8 did zero shot; bring
+par:extrap_copy's g g -> t tbar H against u ubar -> t tbar H in and say how they fit), plus fine-tuned delta plots and
+MSE(log|M|^2) figures, a fine-tuned per-region figure, the blow-up check over the 714 sweeps, the subsection opening
+with his words.
+
+What exists
+- 714 fine-tune sweeps (step 10): 6 pretrainings (all QN; no B,L; no B,L,spin; PDG id token; PDG id linear; PDG id +
+  mass linear) x 38 held-out targets (19 t tbar H+X, 19 HH+X) x D = 10/100/1000, plus 2 scratch arms x 5 drawn targets x 3
+  D. 8 trials each, all 5712 observed with a finite objective (local driver_state). Best trial = lowest val_loss; its
+  model after the sigma stage; sigma_stage/preds_test.npz = raw_truth, raw_pred, pool_row on the target's 10000-event
+  catalogue test pool (mixture sampler, smix). 659 cells on Jean Zay, 55 on CC (data/s4bft_cells.json).
+- Step 2 (zero shot): the six parents read on the same test pools (CC $SCRATCH/zz_catcase_read_runs_<run>/**/<probe>.npz).
+  The all-QN and PDG-id-token parents are runs/catcase_v4_{qn,pid}_large_s42, the networks step 8 read.
+- Step 8 (zero shot, mimic_measure.py): D2 between profiles of f = ln(|M|^2 s^(n-2)) along x = (sum m_f/sqrt s, ln y_min,
+  ln t_min), 20 equal-population bins, against every catalog_v4 pretraining process's validation pool (1153 entries,
+  'base' variants out), reweighted measure; P_true = argmin D2(truth, P), P_pred = argmin D2(pred, P); replicate R1/R2;
+  outcome() 'pretraining' / 'truth' / 'undecided'. Stage B grew events per probe to resolve P_true. Three of the five
+  drawn targets are step 8 probes (v4_ddx_hhwpwm legs, factor 4.3, P_true v4_uux_hhwpwm; dc_ssx_zhh dan_new, factor 2.7,
+  P_true v4_udx_hhwp; v4_epem_hhvevex newcomb, factor 1.0 i.e. its 10000 test events, P_true v4_uux_vevexzz). The t tbar H
+  targets are in no step 8 group.
+- par:extrap_copy (2026-11-29): a pairwise copy index C = var(q - t_H)/var(q - t_{N@H}) with N a trained neighbour of
+  the same external masses (N's exact |M|^2 at H's momenta, standalone ME), on Daniel-split and catalog_v4 zero-shot
+  models: g g -> t tbar H with diagrams no copy of u ubar -> t tbar H (C_med 0.83 [0.77, 0.88]).
+  In catalog_v4 every t tbar H process at m_t = 172.5 GeV is held out (trained t t~ H-like entries only at m_t = 50 /
+  300 / 600 GeV, e.g. v4_gg_hhttx__mt300), so no same-mass trained neighbour exists for the 19 t tbar H targets: C cannot
+  be carried to these fine-tunes as defined. Said in the write-up; the D2 measure (any candidate, any multiplicity) is
+  what carries.
+
+Part A, the closest-process measure on the fine-tunes (CPU only, no GPU)
+- Cells: all 714 best trials + the zero shot of the six parents on the same 38 targets (step 2's reads) = arm x D in
+  {zs, 10, 100, 1000}. Scratch arms (5 drawn targets) are the negative control: they never saw a pretraining process, so
+  any 'pretraining' outcome there is the measure's false-copy rate.
+- Probe events: each target's 10000 test events (the cells' own test rows; their sorted set equals step 2's, checked
+  at step 10). Truth t = ln|M|^2 of the pool row (the read path's t), prediction q = t + ln(raw_pred/raw_truth) from
+  preds_test.npz aligned on pool_row (this cancels the per-event factor F, as per_event_check showed).
+- Measure: mimic_measure.compute as is (reweighted, NBIN 20, NMIN 10, same candidates, same SEED split: 1000
+  evaluation events, R1 | R2 halves), with a --probe-list for the 38 s4b targets (a new group 's4b') and one --reads
+  arm per (pretraining, D). Built npz per cell: t, q, pool, pool_row under $SCRATCH/zz_s4bft_copy/<arm>_d<D>/s4b/<target>.npz.
+- Truth side at 10000 events: P_true and its resolution per target from the same compute (stage A level). Where step 8
+  grew events for a target its stage-B P_true is listed beside; a target whose P_true is unresolved at 10000 events
+  is reported as unresolved, its copy outcome 'undecided' by outcome()'s rule, never dropped.
+- Read out per (arm, D): the share of the 38 targets (per family) with outcome 'pretraining' / 'truth' / 'undecided', and
+  P_pred = P_true share. Expected: zero shot as step 8 (copies on some), fine-tunes moving to 'truth' as D grows; the
+  question answered: does a fine-tune with few events still copy its closest trained process.
+- Positive control: step 8's (the second-closest candidate's other half of events as a pseudo-prediction must be found).
+- Site: CC (step 8's compute and the candidate validation pools are there). Jean Zay's 659 preds_test.npz files
+  (~10000 x 3 floats each, ~0.2 MB, ~150 MB in all) come to CC by `site copy`; CC's 55 are local. One CPU job per
+  (arm, D) group or per part; time per job from step 8's compute logs (the candidate profiles dominate, built once per
+  job); CC free disk read at submission.
+
+Part B, the closest trained process drawn beside each target (figure)
+- For the five drawn targets: f profiles along each x_j (step 8's examples path, ex_profiles): the target's truth, its
+  closest trained process P_true's truth, the all-QN zero shot and the all-QN fine-tune at D = 1000 (three arms + truth:
+  his 2026-12-14 "the plots are unreadable" rule, at most three arms); a second figure per target with D = 10. If the
+  zero shot sits on P_true and the fine-tune on the truth, the copy is visible and its repair.
+
+Part C, the write-up's other gaps (same CPU pass over the 714 best trials, on the site of each cell)
+- Delta plots: per cell, the histogram of delta = ln(|M|^2_pred/|M|^2_true) on fixed edges (step 2's delta figures'
+  edges); figures per drawn target: zero shot, D = 100, D = 1000 (all QN), and at D = 10 the three key arms, as the
+  distribution figures.
+- MSE(log|M|^2): per cell (already in data/s4bft_m_*.json); figure: MSE against D per drawn target, as s4bft_saving.
+- Per region: m and MSE per third of sqrt(s_hat) (step 2's third_edges in data/storyline4b.json, the zero-shot
+  thirds figures' regions) on the test pool; figure: per family, the median over targets of m per third against D, arms
+  as in s4bft_thirds; on the dsigma read the thirds already exist (counts only so far): also drawn.
+- Blow-ups: per best trial, its run dir's result.json val and train curves through tools/kit_curves.blowup (the KIT rule:
+  val and train both above 2x their running minimum and not recovered); a blown-up cell listed apart with where, never
+  dropped; non-best trials: all 5712 observed with finite objectives (checked locally).
+- Write-up: the subsection opens with his words dated; the particle-description comparison and the data-saving read are
+  said to be ours (storyline 4b, under D632's 'extra legs').
+
+Cases
+- A cell missing preds_test.npz, other rows, nonpositive |M|^2: listed by name with its error, never dropped.
+- A target with no candidate covering its bins: D2 = inf for all, listed 'no covering candidate'.
+- A job killed or the site down: per-(arm, D) outputs on $SCRATCH, rerun only the missing ones.
+- Jean Zay copy partial: the build step checks each cell's file against its pool_row count before compute.
+Cost: CPU only. GPU 0.
+
+=== Revision 2026-12-18 on design-reviewer FIX (agent a6f46b19e672bb2e9), every point applied ===
+1. The copy test on fine-tunes is OUR extension under D632 (his question is zero-shot extrapolation); said in the design
+   and the subsection. Part B draws all 38 targets: one grid per family (f profile along each x_j: truth, P_true's truth,
+   the zero shot's P_pred's truth when it differs, all-QN zero shot, all-QN fine-tune D = 1000; a D = 10 grid beside).
+   The three-arm rule's source: storyline4b.py l.455 (selftest: 'Joaquin 2026-12-14: "the plots are unreadable"'),
+   from a session before plan/joaquin_log.txt starts; cited as such, not as his words in the log.
+2. One compute call with all 24 arms (6 pretrainings x {zs, 10, 100, 1000}) as --reads, sharded by --probes over the 38
+   targets; the scratch arms (2 x 3 D on 5 targets) and the matched fine-tune cells in a second call over those 5.
+3. Build step (CC CPU job, after site copy of Jean Zay's 659 preds_test.npz): per cell, the zero-shot read of its parent
+   on the target (step 2) gives t, logF, pool, pool_row; the fine-tune's raw_pred/raw_truth are reordered to that
+   pool_row order (asserted same set, then same order); q_ft = t_zs + ln(raw_pred/raw_truth); t, logF written unchanged.
+   Every cell built before compute; a missing cell listed by name and its target computed without it in a separate
+   listed call, never silently dropped. outcome() quoted as coded: 'truth' when D_pred_Ppred_rep_bins >=
+   D_pred_truth_rep (no spread), 'pretraining' when P_pred is resolved (the prediction's, not the truth's) and the gap
+   exceeds the resolution, else 'undecided'. The 's4b' group draws its own split; step 8's P_true listed beside is
+   from other events and splits, said so. Scratch control matched on m (data/s4bft_m_*.json: e.g. scratch D = 1000
+   against fine-tune D = 10 at equal m), not on D; null_copy (the truth's R2 half as the prediction) on all 38.
+   The parents of all six fine-tune arms read from their sweep configs and named, checked to be the zero-shot reads'.
+4. Primary measure: the continuous copy fraction per target and arm, c = (D_pred_truth + D_true_P - D_pred_P) /
+   (2 D_true_P), the projection of the profile error (q - t) onto (P - t), for P = P_true and P = the zero shot's P_pred;
+   from fields compute writes; the shared-bins identity asserted on one target first. Figure: c against D (zs, 10,
+   100, 1000), paired within target, family median with a bootstrap over targets, per-target R1/R2 replicate as its
+   error. Outcome counts and the chance baseline secondary.
+   Expected before computing: zero shot c small but positive (step 8: pred lands near P_true's shape, rarely nearer
+   it than its truth). Next step per outcome: c at or above the zero-shot level at D = 10, falling by D = 1000: the
+   low-D fine-tune inherits its parent's closest-process error; the data-saving read is qualified by it and the D = 10
+   profile grids are the figure sent. c ~ 0 at every D: no copy to repair; the copy question closes for the fine-tunes
+   in sec:extrap-legs-s4b. Either way it is written up; no further runs follow from it.
+5. Noise: the paired c with its R1/R2 spread replaces outcome shares as the read.
+7. Blow-ups: first read whether the best trials' result.json hold train and val curves at the same evaluations; cells
+   with 'no train curve' listed apart, counted.
+   Parents checked 2026-12-18: every arm's sweep configs (sweep/sweep_config_s4bft_<arm>_*.yaml) name runs/<A.RUNS[arm]>, the networks step 2 read zero shot (catcase_v4_{qn,pid}_large_s42, qnabl_v4_{no_BL,no_BL_spin,species,species_mass}_large_s42).
