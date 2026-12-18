@@ -131,6 +131,7 @@ def test_c1_unreadable_site_is_retried():
             self.rc, self.out = rc, out
         def run_ssh(self, sc, inner, timeout=120):
             return self.rc, self.out
+        id_find = staticmethod(lambda sched_id: "-name '*%s*'" % sched_id)   # read_log builds its find with the site's
     sc = {"scheduler": "slurm"}
     rd = lambda m: S.read_log(m, sc, "FA", "/p", "123", RULES)
     assert rd(M(255, "client_loop: send disconnect: Broken pipe\n")) is None
@@ -152,6 +153,7 @@ def scratch_site(d):
     """The site tool with its registry in d, a decision D1 approving item gen (active), and no real ssh."""
     m = load_site()
     m.HOME, m.DB, m.READS = d, os.path.join(d, "runs.db"), os.path.join(d, "reads.log")
+    m.work_events_on = lambda p: True     # the machinery under the flag's default (FA's is off, design H1)
     c = m.ldb()
     c.execute("INSERT INTO decisions (id,project,kind,quote,covers,recorded,in_force) VALUES "
               "('D1','FA','approve','go','gen',0,1)")
@@ -248,7 +250,9 @@ def test_c3_collection():
         saved, S.read_log = S.read_log, (lambda *a: e["log"])
         m._run_local = lambda cmd, cwd, t: ((0, json.dumps([{"entry": "gen", "job": coll["job"], "args": ""}]))
                                             if "collections" in cmd else (0, "12 probes read, 0 off"))
-        assert S.run_end(m, c, "FA", {"local": ROOT, "run_ends": RULES}, e["run"], {}, "COMPLETED", "gen",
+        # a configured collections_cmd (unset, the pass is off: design H1)
+        assert S.run_end(m, c, "FA", {"local": ROOT, "run_ends": dict(RULES, collections_cmd="collections --json")},
+                         e["run"], {}, "COMPLETED", "gen",
                          lambda *x: None, {}) == 0
         r = c.execute("SELECT acked, ack_note, tell FROM events WHERE key=?", (e["run"] + ":COMPLETED",)).fetchone()
         assert r[0] and e["run"] in r[1] and "collected" in r[1] and r[2] == "routine", r

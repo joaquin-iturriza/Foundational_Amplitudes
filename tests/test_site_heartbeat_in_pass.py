@@ -13,7 +13,7 @@ def test_heartbeat_written_during_pass():
         c = m.ldb()
         item = {"id": "it", "check_cmd": None}
         beats = []
-        m._beat = lambda p: beats.append(1)
+        m._beat = lambda p, served=None: beats.append(1)
         for n in range(50):
             c.execute("INSERT INTO runs (id,project,site,sched_id,state,item) VALUES (?,?,?,?,?,?)",
                       ("r%d" % n, "P", "s", str(n), "RUNNING", "it"))

@@ -15,6 +15,7 @@ def _site(tmp):
     m.ledger_on = lambda p: True
     m.site_flags = lambda *x: []
     m.merge_site = lambda *x: {}
+    m.work_events_on = lambda p: True     # the machinery under the flag's default (FA's is off, design H1)
     return m
 
 

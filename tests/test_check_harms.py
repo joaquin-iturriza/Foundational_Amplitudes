@@ -202,39 +202,3 @@ def _stall_gate(tmp_path, owner_mode):
 # to the model's items only, which since 660f7fad6 never hold a compaction) ---------------------------------------
 
 
-# --- the supervisor's idle wake, site idle_pass (2026-11-05: warm_start listed RESUME with nothing of it running and
-# nothing woke anyone for 19 h; Joaquin 2026-11-05T03:58 "I don't understand why nothing was running, there are a ton
-# of things to do") --------------------------------------------------------------------------------------------------
-
-def _idle_world():
-    import sqlite3, test_plan_status as TPS
-    c = sqlite3.connect(":memory:")
-    c.executescript(TPS.RUNS_SCHEMA)
-    return c
-
-
-def _idle(s, c, live_items, now):
-    for i, it in enumerate(live_items):
-        c.execute("insert into runs (id, project, site, state, item, submitted) values (?, 'FA', 'ccin2p3', "
-                  "'RUNNING', ?, ?)", ("FA-ccin2p3-live%d" % i, it, now - 3600))
-    out = "RESUME warm_start a0stopped: ready step 3 of warm_start has no one working on it\n"
-    s.idle_pass(c, "FA", ROOT, next_out=out, now=now - 31 * 60)        # first seen
-    s.idle_pass(c, "FA", ROOT, next_out=out, now=now)                  # 31 min later
-    return [m for m, in c.execute("select msg from events where kind='STALLED'")]
-
-
-def test_idle_wake_per_entry():
-    """The harm: an entry `plan next` lists for RESUME, nothing of it running, and no event for 30 min. idle_pass
-    counted every job of the project, so any other entry's live job kept it silent: it never fired (`site events
-    --all` holds no idle: key). Per entry, another entry's job no longer hides it; the entry's own live job still
-    does (its end wakes its owner)."""
-    import time
-    s = _site()
-    now = int(time.time())
-    assert any("warm_start" in m for m in _idle(s, _idle_world(), [], now))                # the 11-05 state itself
-    assert not _idle(s, _idle_world(), ["warm_start"], now)                                 # its own job live
-    assert any("warm_start" in m for m in _idle(s, _idle_world(), ["catalog_case"], now))  # another entry's job live
-    c = _idle_world()
-    c.execute("insert into events (ts, project, item, kind, key, msg) values (?, 'FA', 'warm_start', 'STALLED', "
-              "'stalled:warm_start', 'warm_start is STALLED')", (now,))
-    assert _idle(s, c, [], now) == ["warm_start is STALLED"]                                # stalled_pass's event: no second

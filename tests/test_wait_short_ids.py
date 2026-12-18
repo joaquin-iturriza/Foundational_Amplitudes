@@ -76,7 +76,7 @@ def open_done(c):
 
 def test_replay_step18():
     with tempfile.TemporaryDirectory() as tmp:
-        m = load_site(tmp)
+        m = load_site(tmp, work_events=True)
         rx, c = m._rx(), m.ldb()
         for r in PROBES:
             put(c, r, "COMPLETED", "scripts/job_lhe_probe.sh")
@@ -110,7 +110,7 @@ def test_replay_step18():
 
 def test_single_run():
     with tempfile.TemporaryDirectory() as tmp:
-        m = load_site(tmp)
+        m = load_site(tmp, work_events=True)
         rx, c = m._rx(), m.ldb()
         r = "FA-ccin2p3-0badc0de"
         put(c, r, "COMPLETED", "scripts/job_lhe_probe.sh")
@@ -124,7 +124,7 @@ def test_single_run():
 
 def test_ambiguous_suffix():
     with tempfile.TemporaryDirectory() as tmp:
-        m = load_site(tmp)
+        m = load_site(tmp, work_events=True)
         c = m.ldb()
         put(c, "FA-ccin2p3-aaaa0001", "COMPLETED", "j")
         put(c, "FA-jeanzay-aaaa0001", "COMPLETED", "j")

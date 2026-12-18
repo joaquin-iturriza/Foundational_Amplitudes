@@ -1,4 +1,4 @@
-"""site: a disabled Stop gate opens an ALERT every pass after 15 min; ack of its HOOK INCIDENT refuses while disabled."""
+"""site: ack of a HOOK INCIDENT refuses while its hook is disabled. (The gate-off ALERT pass went with plan_check, design H1.)"""
 import _tmpdir  # noqa: F401
 import importlib.machinery, importlib.util, json, os, sqlite3, time, types
 import pytest
@@ -22,19 +22,6 @@ def _db():
     c = sqlite3.connect(":memory:")
     c.execute("CREATE TABLE events (id INTEGER PRIMARY KEY, ts, project, item, kind, key, msg, acked, mute_until, ack_note, tell)")
     return c
-
-
-def test_alert_after_15_min_only(tmp_path):
-    now = time.time()
-    c = _db()
-    (tmp_path / "none").mkdir()
-    assert S.gate_off_pass(c, "FA", {"local": str(tmp_path / "none")}, now) == 0          # absent
-    assert S.gate_off_pass(c, "FA", _proj(tmp_path / "new", now - 600), now) == 0         # 10 min
-    assert S.gate_off_pass(c, "FA", _proj(tmp_path / "old", now - 1200), now) == 1        # 20 min
-    assert c.execute("SELECT kind FROM events").fetchall() == [("ALERT",)]
-    assert S.gate_off_pass(c, "FA", _proj(tmp_path / "old2", now - 1200), now) == 0       # still open
-    c.execute("UPDATE events SET acked=1, mute_until=?", (now - 1,))
-    assert S.gate_off_pass(c, "FA", _proj(tmp_path / "old3", now - 1200), now) == 1       # re-open after the mute
 
 
 def test_ack_refused_until_resolved(tmp_path, monkeypatch):

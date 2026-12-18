@@ -26,12 +26,16 @@ BIN = os.path.expanduser("~/.local/bin")
 sys.path.insert(0, BIN)
 
 
-def load_site(tmp):
+def load_site(tmp, work_events=None):
+    """the site tool on a scratch registry; work_events=True: every project opens its work events (the default of
+    projects.toml `work_events`), for the tests of that machinery since FA's is off (design H1)"""
     loader = importlib.machinery.SourceFileLoader("site_tool", os.path.join(BIN, "site"))
     m = importlib.util.module_from_spec(importlib.util.spec_from_loader("site_tool", loader))
     sys.modules["site_tool"] = m
     loader.exec_module(m)
     m.HOME, m.DB = tmp, os.path.join(tmp, "runs.db")
+    if work_events is not None:
+        m.work_events_on = lambda p: work_events
     return m
 
 
@@ -47,7 +51,7 @@ def world(owner_state):
 
 def test_run_done_one_event_per_entry():
     with tempfile.TemporaryDirectory() as tmp:
-        m = load_site(tmp)
+        m = load_site(tmp, work_events=True)
         rx = m._rx()
         c = m.ldb()
         runs, owners = world("stopped")
@@ -92,7 +96,7 @@ def run_waiter(m, out, debounce=0):
 def test_quiet_waiter():
     os.environ["SITE_WAIT_POLL_S"] = "1"   # restored by the module fixture below
     with tempfile.TemporaryDirectory() as tmp:
-        m = load_site(tmp)
+        m = load_site(tmp, work_events=True)
         rx = m._rx()
         state = {"owners": world("working")[1]}
         rx.read_owners = lambda mm, pr, rules=None: state["owners"]
@@ -110,7 +114,7 @@ def test_quiet_waiter():
         assert not t.is_alive() and "RUN_DONE" in out[0], out
         print("W2 ok: owner stopped, the waiter returns:", out[0].strip()[:100])
     with tempfile.TemporaryDirectory() as tmp:
-        m = load_site(tmp)
+        m = load_site(tmp, work_events=True)
         rx = m._rx()
         rx.read_owners = lambda mm, pr, rules=None: world("working")[1]
         c = m.ldb()
@@ -129,7 +133,7 @@ def test_batch_window():
     """D324: a routine event (RUN_DONE, HANDBACK) is held for the debounce window, then returned with what came in."""
     os.environ["SITE_WAIT_POLL_S"] = "1"
     with tempfile.TemporaryDirectory() as tmp:
-        m = load_site(tmp)
+        m = load_site(tmp, work_events=True)
         m._rx().read_owners = lambda mm, pr, rules=None: world("stopped")[1]
         c = m.ldb()
         m.add_event(c, "FA", "catalog_coverage", "RUN_DONE", "runs:y", "3 run(s) recorded on catalog_coverage finished")
@@ -149,7 +153,7 @@ def test_batch_holds_non_urgent():
     os.environ["SITE_WAIT_POLL_S"] = "1"
     for late, held in (("STALLED", True), ("RUN", True), ("OVERRUN", True), ("ALERT", False)):
         with tempfile.TemporaryDirectory() as tmp:
-            m = load_site(tmp)
+            m = load_site(tmp, work_events=True)
             m._rx().read_owners = lambda mm, pr, rules=None: world("stopped")[1]
             c = m.ldb()
             m.add_event(c, "FA", None, "HANDBACK", "hb:1", "hand-back of a0 | report: /nonexistent")
@@ -173,7 +177,7 @@ def test_empty_window_keeps_waiting():
     wake the main session for nothing; it now keeps waiting."""
     os.environ["SITE_WAIT_POLL_S"] = "1"
     with tempfile.TemporaryDirectory() as tmp:
-        m = load_site(tmp)
+        m = load_site(tmp, work_events=True)
         m._rx().read_owners = lambda mm, pr, rules=None: world("stopped")[1]
         c = m.ldb()
         m.add_event(c, "FA", "catalog_coverage", "RUN_DONE", "runs:z", "3 run(s) finished")
@@ -199,7 +203,7 @@ def test_empty_window_keeps_waiting():
 def test_supervisor_reloads():
     """2026-11-12: the supervise loop re-executes itself when ~/.local/bin/site (or site_runends.py) changes."""
     with tempfile.TemporaryDirectory() as tmp:
-        m = load_site(tmp)
+        m = load_site(tmp, work_events=True)
         fake = os.path.join(tmp, "site")
         open(fake, "w").close()
         m.__file__ = fake
