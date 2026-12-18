@@ -3803,17 +3803,16 @@ class AmplitudeExperiment(BaseExperiment):
         return t0, os.path.getmtime(ck)
 
     @staticmethod
-    def _reshift_mass_scheme(pool, data_raw, amplitudes, entries, parent_span):
-        """data.reshift_mass_scheme: score a parent on the target it was trained on. A one-loop pool corrected by
-        tools/unshift_pools.py (recipe mass_shift none, provenance.unshifted.date) gets its stored shift
-        delta x Born x f back when the parent's training (parent_span) ended before the correction's day, stays as it is
-        when the training started after that day, and is refused otherwise (2026-11-29, ladder_data_check: c0 x Born
-        alone is <= 0 on some events, which a parent trained on the shifted pools and its frozen log cannot take)."""
+    @staticmethod
+    def _reshift_wanted(pool, entries, parent_span):
+        """True when a parent trained over parent_span must get pool's stored D111 shift back to be scored on the target
+        it trained on (the pool was corrected after the training ended); False when the pool still stores the shift or
+        was corrected before the training started; refused when the training overlaps the correction day."""
         import datetime
         side = pool + ".recipe.json"
         r = json.load(open(side)) if os.path.exists(side) else {}
         if r.get("mass_shift") != "none" or r.get("process") not in entries:
-            return amplitudes
+            return False
         # the day the pool became c0 x Born: its correction, else its creation by the fixed generator (a pool
         # regenerated after the fix, e.g. by ladder_data_check: the parent trained on its shifted predecessor)
         day = (((r.get("provenance") or {}).get("unshifted") or {}).get("date")
@@ -3822,9 +3821,21 @@ class AmplitudeExperiment(BaseExperiment):
         d0 = datetime.datetime.strptime(day, "%Y-%m-%d").timestamp()      # local midnight: the day is a local date
         t0, t1 = parent_span
         if t0 >= d0 + 86400:
-            return amplitudes                                                # trained on the corrected pool
+            return False                                                     # trained on the corrected pool
         assert t1 < d0, (f"data.reshift_mass_scheme: the parent's training ({datetime.datetime.fromtimestamp(t0)} to "
                          f"{datetime.datetime.fromtimestamp(t1)}) overlaps the correction day {day} of {pool}")
+        return True
+
+    @staticmethod
+    def _reshift_mass_scheme(pool, data_raw, amplitudes, entries, parent_span):
+        """data.reshift_mass_scheme: score a parent on the target it was trained on. A one-loop pool corrected by
+        tools/unshift_pools.py (recipe mass_shift none, provenance.unshifted.date) gets its stored shift
+        delta x Born x f back when the parent's training (parent_span) ended before the correction's day, stays as it is
+        when the training started after that day, and is refused otherwise (2026-11-29, ladder_data_check: c0 x Born
+        alone is <= 0 on some events, which a parent trained on the shifted pools and its frozen log cannot take)."""
+        if not AmplitudeExperiment._reshift_wanted(pool, entries, parent_span):
+            return amplitudes
+        r = json.load(open(pool + ".recipe.json"))
         from tools.unshift_pools import shift_term
         n = amplitudes.shape[0]
         born = AmplitudeExperiment._born_of_pool(pool, n).reshape(-1)

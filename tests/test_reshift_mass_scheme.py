@@ -35,6 +35,11 @@ def test_reshift_inverts_unshift():
         assert np.allclose(f((d0 - 9 * 86400, d0 - 8 * 86400))[:, 0], rows[:, -1], rtol=1e-12, atol=0)
         # a parent trained after it: the corrected pool as stored
         assert np.array_equal(f((d0 + 2 * 86400, d0 + 3 * 86400)), fixed[:, [-1]])
+        # what eval_delta's memmap path asks (FA-ccin2p3-db8db028 refused a run trained weeks after the correction):
+        # no reshift for a run trained after it, one for a run trained before, none for a pool still storing the shift
+        w = lambda span: AmplitudeExperiment._reshift_wanted(pool, {"proc": ("vb", m)}, span)
+        assert not w((d0 + 19 * 86400, d0 + 20 * 86400)) and w((d0 - 9 * 86400, d0 - 8 * 86400))
+        assert not AmplitudeExperiment._reshift_wanted(pool, {"other": ("vb", m)}, (d0 - 9 * 86400, d0 - 8 * 86400))
         # a training that overlaps the correction day cannot be told: refused
         with pytest.raises(AssertionError, match="overlaps"):
             f((d0 - 86400, d0 + 3600))

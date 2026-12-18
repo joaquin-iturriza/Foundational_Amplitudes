@@ -171,11 +171,15 @@ def build(run_dir, out_dir, seed=None, tf32=None, kit_hard=False, whole_test=Fal
     datagen.ensure_split_set = orig
     exp._train_stand_in = stand_in
     if cfg.data.get("memmap", False):
-        # the reshift is built on the in-memory path only: a memmap run on a D111-shifted pool would be scored on the
-        # corrected target, not the one it trained on (repo-reviewer 2026-11-30)
+        # the reshift is built on the in-memory path only: a memmap run is refused only where a pool it reads was
+        # D111-corrected after its training ended (it would be scored on the corrected target, not the one it trained
+        # on; repo-reviewer 2026-11-30); one trained after the correction reads the target it trained on
         from tools.unshift_pools import _shifted_entries
-        hit = {n for r in exp._recipe_specs for n in (r["name"], r.get("base"))} & set(_shifted_entries())
-        assert not hit, f"{run_dir}: memmap run on shifted pools {sorted(hit)}: no reshift on that path"
+        entries = _shifted_entries()
+        span = AmplitudeExperiment._parent_span(os.path.join(run_dir, "models", "model_run0_best.pt"))
+        hit = sorted(p for role in exp._pool_paths.values() for p in role.values()
+                     if AmplitudeExperiment._reshift_wanted(p, entries, span))
+        assert not hit, f"{run_dir}: memmap run on pools corrected after its training {hit}: no reshift on that path"
     exp._init_dataloader(); exp.init_model()
     assert np.isclose(float(exp.mom_div), saved["mom_div"], rtol=1e-6), (float(exp.mom_div), saved["mom_div"])
     for k in ("prepd_mean", "prepd_std"):
