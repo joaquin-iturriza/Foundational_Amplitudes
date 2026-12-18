@@ -11,18 +11,40 @@ Replays on a scratch registry with a fake clock; the code under test is ~/.local
       with no free GPUs elsewhere it waits the 15 h out and exits 0 when they end
   W4  a stale supervisor heartbeat: the wait polls the schedulers itself, never more often than every 300 s; with a
       fresh heartbeat it never polls
-  W5  stuck: running past its requested time; running 15 min with an empty log; pending over 2x its wall time
+  W5  stuck: running past its requested time; running 15 min with an empty log; pending over 2x its queue_s (the
+      site's queue estimate from the pick before submission plus its wall time); with none recorded: 72 h on slurm
   W6  a site alert naming the batch's site (opened during the wait) exits 6; one about another site does not
   W7  --sweep: a driver with no change for 2 h exits 5; its done-file rc=0 exits 0, rc=1 exits 7; three new failed trials
       exit 4; failures already there when the wait began do not count
   W8  on exit the wait prints the "his words" field of its runs' item's STUDIES.md section (design H10 item 17);
       an item with no section prints none; a --sweep with no run in flight prints the words of the active or held
       item whose globs name the sweep (finding 7, H review), never of a `*` item
-
+  W9  the 2026-12-18 finetune_mechanism replay: 18 CC runs of 0.5-4 h wall, pending on Priority, CC's planned queue
+      ~136 h: no exit at 1 h (the old 2x-wall rule's exit) nor through 90 h; they run and end, exit 0; past 2x the
+      plan (~272 h) the verdict is overdue
+  W10 a later wave: queued behind the batch's own runs on the site, its overdue clock restarts at their last start
+      or end: no exit
+  W11 blocked by the scheduler, the same line read again over 30 min: held (JobHeld*, "launch failed requeued held",
+      "user env retrieval failed requeued held"), PartitionTimeLimit, per-job QOS limits, QOSNotAllowed, QOSMin*,
+      a used-up allocation (AssocGrpGRESMinutes), BadConstraints, DependencyNeverSatisfied, a parent that FAILED:
+      exit 5 at 30 min; condor HELD at once; a blocked line read once and then never again (site silent): no exit
+  W12 ordinary queuing never blocks: Priority, Resources, Dependency on a live parent, per-user and group caps,
+      *RunMinutes, ReqNodeNotAvail (drained nodes or maintenance); a flapping reason never reaches 30 min; the CC
+      feeder's ordinary words are ordinary here too
+  W13 told: a nonzero exit is not given again for the same run and reason within 24 h (overdue, overtime, a site alert, an idle
+      sweep, exits 3 and 4 under one key); a new reason or a new alert is; after 24 h it is again (a dead worker's
+      orphan wait took it), or at once with --fresh; rows past 24 h are pruned, the failures key of an ended run
+      held its 24 h (exit 4, exit 5, restart: no exit 4)
+  W14 the reasons' source: the supervisor's squeue read records pend_reason/pend_since/pend_read; an ssh error is
+      no reason; with a stale heartbeat the wait reads the reason of its PENDING slurm runs itself
+  W15 planned_queue: max(the site's wait_now rows, its plan wait0) + wall from a fresh placement file of the project
+      (never another batch's finish_h); stale or missing: None. The 2026-12-18 Jean Zay file (free GPUs, plan wait0
+      0, slurm 33.2 h): 5 h pending on Priority is no exit
+  W16 no estimate recorded: condor IDLE 1 h, slurm 72 h
 Run:  .venv-cpu/bin/python -m pytest tests/test_site_wait_exits.py
 """
 import _tmpdir  # noqa: F401
-import argparse, json, os, sys, tempfile
+import argparse, json, os, re, sys, tempfile
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -39,6 +61,7 @@ class World:
         tmp = tempfile.mkdtemp(dir=tmp)         # one registry per world
         self.m = m = load_site(tmp)
         self.tmp, self.t, self.fresh, self.timeline, self.polls = tmp, float(T0), fresh, [], []
+        self.reads = True       # the supervisor re-reads each pending run's reason every pass (pend_read)
         m._now = lambda: self.t
         m._sleep = self.sleep
         m._log_empty = lambda rid: False            # a test replaces it; nothing here reaches a site
@@ -54,10 +77,13 @@ class World:
         with open(self.m.heartbeat_file("FA"), "w") as f:
             f.write(str(int(self.t if self.fresh else T0 - 10 * H)))
 
-    def add(self, rid, site="ccin2p3", state="PENDING", wall_h=2.0, sub=0, seen=None):
-        self.c.execute("INSERT INTO runs (id,project,site,state,submitted,wall_s,running_seen,sched_id) "
-                       "VALUES (?,?,?,?,?,?,?,?)", (rid, "FA", site, state, int(T0 + sub),
-                                                    int(wall_h * H) if wall_h else None, seen, "1"))
+    def add(self, rid, site="ccin2p3", state="PENDING", wall_h=2.0, sub=0, seen=None, queue_h=None, reason=None,
+            since=0, sched="1"):
+        self.c.execute("INSERT INTO runs (id,project,site,state,submitted,wall_s,running_seen,sched_id,queue_s,"
+                       "pend_reason,pend_since,pend_read) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                       (rid, "FA", site, state, int(T0 + sub), int(wall_h * H) if wall_h else None, seen, sched,
+                        int(queue_h * H) if queue_h else None, reason, int(T0 + since) if reason else None,
+                        int(T0 + since) if reason else None))
         self.c.commit()
 
     def at(self, off, rid, state):
@@ -72,6 +98,9 @@ class World:
                 self.c.execute("UPDATE runs SET state=?, finished=COALESCE(?,finished), "
                                "running_seen=COALESCE(running_seen,?) WHERE id=?", (st, fin, seen, rid))
         self.timeline = [x for x in self.timeline if x[0] > self.t]
+        if self.reads:
+            self.c.execute("UPDATE runs SET pend_read=? WHERE pend_reason IS NOT NULL AND state='PENDING'",
+                           (int(self.t),))
         self.c.commit()
         self.beat()
         if self.t > T0 + 100 * H:
@@ -222,9 +251,13 @@ def test_w5_stuck(world, monkeypatch):
     code, h = w.wait(["FA-ccin2p3-bbbbbbbb"])
     assert code == 5 and 0.25 <= h < 0.3
     w = world()
-    w.add("FA-ccin2p3-cccccccc", state="PENDING", wall_h=1)
+    w.add("FA-ccin2p3-cccccccc", state="PENDING", wall_h=1, queue_h=3)
     code, h = w.wait(["FA-ccin2p3-cccccccc"])
-    assert code == 5 and 2 <= h < 2.05
+    assert code == 5 and 6 <= h < 6.05, h                      # 2x the planned 3 h, not 2x the 1 h wall
+    w = world()
+    w.add("FA-ccin2p3-cccccccd", state="PENDING", wall_h=1)
+    code, h = w.wait(["FA-ccin2p3-cccccccd"])
+    assert code == 5 and 72 <= h < 72.05, h                    # no planned queue time: the backstop
 
 
 def test_w6_site_alert(world, monkeypatch):
@@ -346,3 +379,308 @@ def test_w8_sweep_prints_its_items_words(world, monkeypatch, capsys, tmp_path):
     out = capsys.readouterr().out
     assert code == 5 and "his words (STUDIES.md, sw_study)" in out and "drive that sweep" in out, out
     assert "every run" not in out and "done item" not in out, out
+
+
+def test_w9_finetune_mechanism_cc_queue(world):
+    # 2026-12-18 ~19:00: 18 runs on ccin2p3 (wall 0.5, 1.5, 2.25, 4 h), `site pick` planned CC's queue at ~136 h;
+    # the old rule exited 1 h after submission (pending > 2x the 0.5 h wall)
+    w = world()
+    walls = [0.5] * 3 + [1.5] * 3 + [4] * 6 + [2.25] * 6
+    rs = ids(18)
+    for r, wh in zip(rs, walls):
+        w.add(r, state="PENDING", wall_h=wh, queue_h=136, reason="Priority|(null)", since=60)
+        w.at(90 * H, r, "RUNNING")
+        w.at(90 * H + wh * H, r, "COMPLETED")
+    code, h = w.wait(rs, every=300)
+    assert code == 0 and h >= 94, (code, h)
+    runs = [{"id": r, "site": "ccin2p3", "state": "PENDING", "submitted": T0, "finished": None, "wall_s": int(wh * H),
+             "queue_s": 136 * H, "pend_reason": "Priority|(null)", "pend_since": T0} for r, wh in zip(rs, walls)]
+    assert w.m.wait_verdict(runs, T0 + 1 * H) is None
+    assert w.m.wait_verdict(runs, T0 + 271 * H) is None
+    code, why, keys = w.m.wait_verdict(runs, T0 + 273 * H)
+    assert code == 5 and "2x the 136.0 h queue" in why and keys == [(rs[0], "overdue")], why
+
+
+def test_w10_later_wave(world):
+    # 18 jobs, 4 at a time, 4 h each, the site's estimate 0.5 h (queue_s 4.5 h): the last wave starts at ~16 h, past
+    # 2x 4.5 h from submission, but the batch moved on the site every 4 h
+    w = world()
+    rs = ids(18)
+    for i, r in enumerate(rs):
+        w.add(r, state="PENDING", wall_h=4, queue_h=4.5)
+        start = 4 * H * (i // 4)
+        w.at(start, r, "RUNNING")
+        w.at(start + 4 * H - 600, r, "COMPLETED")
+    code, h = w.wait(rs, every=300)
+    assert code == 0 and h >= 19.8, (code, h)
+
+
+@pytest.mark.parametrize("line", ["JobHeldAdmin|", "JobHeldUser|", "launch failed requeued held|",
+                                  "PartitionTimeLimit|", "QOSMaxWallDurationPerJobLimit|", "BadConstraints|",
+                                  "DependencyNeverSatisfied|afterok:7", "AssocGrpGRESMinutes|", "QOSNotAllowed|",
+                                  "QOSMinGRES|", "user env retrieval failed requeued held|"])
+def test_w11_blocked_reason(world, line):
+    w = world()
+    w.add("FA-ccin2p3-0000000b", state="PENDING", wall_h=2, queue_h=136, reason=line, since=600)
+    code, h = w.wait(["FA-ccin2p3-0000000b"])
+    assert code == 5 and 2400 / H <= h < 2460 / H, (line, code, h)   # 30 min after the line was first read (10 min)
+
+
+def test_w11_dead_parent_and_condor_held(world, capsys):
+    w = world()
+    w.add("FA-ccin2p3-000000a0", state="FAILED", sched="7")
+    w.add("FA-ccin2p3-000000a1", state="PENDING", wall_h=2, queue_h=136, reason="Dependency|afterok:7(failed)",
+          sched="8")
+    code, h = w.wait(["FA-ccin2p3-000000a1"])
+    assert code == 5 and h < 0.55 and "ended FAILED" in capsys.readouterr().out, (code, h)
+    w = world()
+    w.add("FA-lxplus-000000b0", site="lxplus", state="HELD", wall_h=2, queue_h=10)
+    code, h = w.wait(["FA-lxplus-000000b0"])
+    assert code == 5 and h < 0.05, (code, h)
+
+
+@pytest.mark.parametrize("line", ["Priority|(null)", "Resources|", "Dependency|afterok:7", "QOSMaxJobsPerUserLimit|",
+                                  "AssocGrpGRES|", "AssocMaxJobsLimit|", "ReqNodeNotAvail, Reserved for maintenance|",
+                                  "ReqNodeNotAvail, UnavailableNodes:jzxh[1-3]|", "AssocGrpGRESRunMinutes|"])
+def test_w12_ordinary_queuing(world, line):
+    w = world()
+    w.add("FA-ccin2p3-000000c0", state="RUNNING", sched="7", seen=T0, wall_h=50)     # the parent, alive
+    w.add("FA-ccin2p3-000000c1", state="PENDING", wall_h=2, queue_h=40, reason=line, sched="8")
+    w.at(30 * H, "FA-ccin2p3-000000c0", "COMPLETED")
+    w.at(30 * H, "FA-ccin2p3-000000c1", "RUNNING")
+    w.at(31 * H, "FA-ccin2p3-000000c1", "COMPLETED")
+    code, h = w.wait(["FA-ccin2p3-000000c1"], every=300)
+    assert code == 0 and h >= 31, (line, code, h)
+
+
+def test_w12_flapping_reason(world):
+    w = world()
+    rid = "FA-ccin2p3-000000d0"
+    w.add(rid, state="PENDING", wall_h=2, queue_h=40, reason="Priority|", since=0)
+    orig = w.sleep
+
+    def sleep(s):          # the supervisor reads a blocked line at 10 and 40 min, Priority in between
+        orig(s)
+        line = "BadConstraints|" if (w.t - T0) // (20 * 60) % 2 else "Priority|"
+        w.c.execute("UPDATE runs SET pend_since=CASE WHEN pend_reason IS ? THEN pend_since ELSE ? END, pend_reason=? "
+                    "WHERE id=?", (line, int(w.t), line, rid))
+        w.c.commit()
+        if w.t - T0 > 5 * H:
+            w.c.execute("UPDATE runs SET state='COMPLETED', finished=? WHERE id=?", (int(w.t), rid))
+            w.c.commit()
+    w.m._sleep = sleep
+    code, h = w.wait([rid])
+    assert code == 0, (code, h)        # 20-min stretches of BadConstraints never reach 30 min
+
+
+def test_w13_told_once(world, monkeypatch, tmp_path):
+    w = world()
+    w.add("FA-ccin2p3-000000e0", state="PENDING", wall_h=1, queue_h=2)
+    code, h = w.wait(["FA-ccin2p3-000000e0"])
+    assert code == 5 and 4 <= h < 4.05
+    # the worker reads it and waits on: the restart does not exit on "overdue" again; a blocked reason later does
+    w.c.execute("UPDATE runs SET pend_reason='JobHeldAdmin|', pend_since=? WHERE id='FA-ccin2p3-000000e0'",
+                (int(w.t + 3 * H),))
+    w.c.commit()
+    code, h2 = w.wait(["FA-ccin2p3-000000e0"])
+    assert code == 5 and 7.5 <= h2 < 7.55, h2
+    # running past its time, once
+    w = world()
+    monkeypatch.setattr(w.m, "_log_empty", lambda rid: False)
+    w.add("FA-ccin2p3-000000e1", state="RUNNING", wall_h=1, seen=T0)
+    w.at(3 * H, "FA-ccin2p3-000000e1", "COMPLETED")
+    assert w.wait(["FA-ccin2p3-000000e1"])[0] == 5
+    code, h = w.wait(["FA-ccin2p3-000000e1"])
+    assert code == 0 and h >= 3, (code, h)
+    # a site-down alert: once per run and alert; a new alert wakes it again
+    w = world()
+    w.add("FA-jeanzay-000000e2", site="jeanzay", state="RUNNING", wall_h=20, seen=T0)
+    w.at(10 * H, "FA-jeanzay-000000e2", "COMPLETED")
+    w.c.execute("INSERT INTO events (ts,project,kind,key,msg) VALUES (?,?,?,?,?)",
+                (T0 - 60, "FA", "ALERT", "site-down:jeanzay", "jeanzay did not answer"))
+    w.c.commit()
+    assert w.wait(["FA-jeanzay-000000e2"])[0] == 6
+    orig = w.sleep
+
+    def sleep(s):
+        orig(s)
+        if w.t >= T0 + 2 * H and not getattr(w, "_again", False):
+            w._again = True
+            w.c.execute("INSERT INTO events (ts,project,kind,key,msg) VALUES (?,?,?,?,?)",
+                        (int(w.t), "FA", "ALERT", "site-down:jeanzay", "jeanzay did not answer (again)"))
+            w.c.commit()
+    w.m._sleep = sleep
+    code, h = w.wait(["FA-jeanzay-000000e2"])
+    assert code == 6 and 2 <= h < 2.05, (code, h)
+    # an idle sweep driver: once per driver_state mtime
+    w = world()
+    d = sweep_dir(w.tmp, {"0": {"rid": "r0", "status": "observed"}})
+    os.utime(os.path.join(d, "driver_state.json"), (T0, T0))
+    assert w.wait(sweep=[d])[0] == 5
+    t_idle = w.t
+    orig = w.sleep
+
+    def sleep2(s):
+        orig(s)
+        if w.t >= t_idle + H and not getattr(w, "_moved", False):
+            w._moved = True
+            os.utime(os.path.join(d, "driver_state.json"), (w.t, w.t))
+    w.m._sleep = sleep2
+    code, h = w.wait(sweep=[d])
+    assert code == 5 and (t_idle + 3 * H - T0) / H <= h < (t_idle + 3.05 * H - T0) / H, (code, h)
+
+
+def test_w14_reason_source(world, monkeypatch):
+    w = world()
+    w.add("FA-ccin2p3-000000f0", state="PENDING", wall_h=2, queue_h=50, sched="9")
+    sc = w.m.site_of("ccin2p3")
+    monkeypatch.setattr(w.m, "run_ssh", lambda sc, cmd, timeout=60: (0, "Priority|(null)\n"))
+    assert w.m._dead_chain(w.c, sc, "ccin2p3", "9", "FA-ccin2p3-000000f0") is None
+    r1 = w.c.execute("SELECT pend_reason, pend_since FROM runs WHERE id='FA-ccin2p3-000000f0'").fetchone()
+    assert r1[0] == "Priority|(null)" and r1[1]
+    w.c.execute("UPDATE runs SET pend_since=5 WHERE id='FA-ccin2p3-000000f0'")
+    w.m._dead_chain(w.c, sc, "ccin2p3", "9", "FA-ccin2p3-000000f0")
+    assert w.c.execute("SELECT pend_since FROM runs WHERE id='FA-ccin2p3-000000f0'").fetchone()[0] == 5
+    monkeypatch.setattr(w.m, "run_ssh", lambda sc, cmd, timeout=60: (0, "JobHeldAdmin|\n"))
+    w.m._dead_chain(w.c, sc, "ccin2p3", "9", "FA-ccin2p3-000000f0")
+    assert w.c.execute("SELECT pend_reason, pend_since > 5 FROM runs WHERE id='FA-ccin2p3-000000f0'").fetchone() == \
+        ("JobHeldAdmin|", 1)
+    # supervisor down: the wait reads the reason itself (squeue only, and only for its PENDING slurm runs)
+    w = world(fresh=False)
+    w.add("FA-ccin2p3-000000f1", state="PENDING", wall_h=2, queue_h=50, sched="9")
+    cmds = []
+    monkeypatch.setattr(w.m, "_sched_state", lambda sc, sid: "PENDING")
+    monkeypatch.setattr(w.m, "run_ssh", lambda sc, cmd, timeout=60: (cmds.append(cmd) or (0, "JobHeldUser|\n")))
+    code, h = w.wait(["FA-ccin2p3-000000f1"], every=300)
+    assert code == 5 and 0.5 <= h < 0.6 and all(c.startswith("squeue -h -j 9 ") for c in cmds), (code, h, cmds)
+
+
+def test_w15_planned_queue(world):
+    w = world()
+    m, f = w.m, os.path.join(w.m.HOME, "placement", "FA.json")
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    assert m.planned_queue("FA", "ccin2p3", 3600, now=T0) is None
+    # the live file of 2026-12-18 19:33: a 10-job Jean Zay batch (finish_h 2.0, wait0 0) while slurm said 33.2 h
+    json.dump({"project": "FA", "ts": T0 - 1800, "detail": {"jeanzay": {"finish_h": 2.0, "wait0_s": 0}},
+               "rows": [{"site": "ccin2p3", "wait_now": 532560}, {"site": "jeanzay", "wait_now": 119460},
+                        {"site": "jeanzay", "wait_now": 365040}, {"site": "lxplus", "wait_now": 1800}]}, open(f, "w"))
+    assert m.planned_queue("FA", "jeanzay", 7200, now=T0) == 365040 + 7200      # never the 2 h finish_h
+    assert m.planned_queue("FA", "ccin2p3", 3600, now=T0) == 532560 + 3600
+    assert m.planned_queue("FA", "lxplus", 3600, now=T0) == 1800 + 3600
+    assert m.planned_queue("FA", "nowhere", 3600, now=T0) is None
+    assert m.planned_queue("FA", "ccin2p3", 3600, now=T0 + 2 * H) is None       # stale: older than 60 min
+    assert m.planned_queue("likelihoods", "ccin2p3", 3600, now=T0) is None      # no file of that project
+
+
+def test_w15_jean_zay_free_gpus_slurm_says_33h(world):
+    # reviewer A1: with GPUs free the plan's wait0 is 0; the run's queue_s is the site's 33.2 h estimate + 2 h wall
+    w = world()
+    w.add("FA-jeanzay-00000010", site="jeanzay", state="PENDING", wall_h=2, queue_h=119460 / H + 2,
+          reason="Priority|(null)")
+    w.at(5 * H, "FA-jeanzay-00000010", "RUNNING")
+    w.at(7 * H, "FA-jeanzay-00000010", "COMPLETED")
+    code, h = w.wait(["FA-jeanzay-00000010"], every=300)
+    assert code == 0 and h >= 7, (code, h)
+
+
+def test_w16_no_estimate_backstops(world):
+    w = world()
+    w.add("FA-lxplus-00000020", site="lxplus", state="IDLE", wall_h=2)
+    code, h = w.wait(["FA-lxplus-00000020"])
+    assert code == 5 and 1 <= h < 1.05, (code, h)               # condor IDLE, no reason to read: 1 h
+    w = world()
+    w.add("FA-ccin2p3-00000021", state="PENDING", wall_h=2)
+    code, h = w.wait(["FA-ccin2p3-00000021"], every=600)
+    assert code == 5 and 72 <= h < 72.2, (code, h)               # slurm: 72 h
+
+
+def test_w12_feeder_reasons_are_ordinary(world):
+    m = world().m
+    src = open(os.path.expanduser("~/.local/bin/site")).read()
+    feeder = re.search(r"\$0 !~ /([A-Za-z|]+)/", src).group(1).split("|")
+    assert feeder == ["Priority", "Resources", "Dependency", "Reserv", "Maint"], feeder
+    for word in feeder:
+        assert m._pend_blocked(word + "ation|" if word == "Reserv" else word + "|", lambda j: "") is None, word
+
+
+def test_w11_one_read_then_silence(world):
+    # reviewer B3: a blocked line read once, then the site stops answering: no exit on stale data
+    w = world()
+    w.reads = False
+    w.add("FA-ccin2p3-00000030", state="PENDING", wall_h=2, queue_h=10, reason="JobHeldAdmin|", since=0)
+    w.at(3 * H, "FA-ccin2p3-00000030", "RUNNING")
+    w.at(4 * H, "FA-ccin2p3-00000030", "COMPLETED")
+    code, h = w.wait(["FA-ccin2p3-00000030"], every=300)
+    assert code == 0 and h >= 4, (code, h)
+
+
+def test_w13_expiry_orphan_and_failures(world):
+    # reviewer B1: a told key may fire again after 24 h (an orphan wait got it, its worker died)
+    w = world()
+    w.reads = True
+    w.add("FA-ccin2p3-00000040", state="PENDING", wall_h=2, queue_h=200, reason="JobHeldAdmin|", since=0)
+    assert w.wait(["FA-ccin2p3-00000040"])[0] == 5                    # the orphan's wait
+    t1 = w.t
+    code, h = w.wait(["FA-ccin2p3-00000040"], every=600)              # the fresh worker's wait
+    assert code == 5 and (t1 - T0) / H + 24 <= h < (t1 - T0) / H + 24.2, (code, h)
+    # reviewer B2: after exit 4 a restart on the same runs does not exit 4 again at once; it ends with 0
+    w = world()
+    rs = ids(8)
+    for i, r in enumerate(rs):
+        w.add(r, state="RUNNING", seen=T0, wall_h=10)
+        w.at(600 * (i + 1), r, "COMPLETED" if i in (0, 2, 4) else "FAILED")
+    code, h = w.wait(rs)
+    assert code == 4, code
+    code, h = w.wait(rs)
+    assert code == 0 and h >= 8 * 600 / H, (code, h)
+    # exit 3, the same
+    w = world()
+    rs = ids(5)
+    for i, r in enumerate(rs):
+        w.add(r, state="RUNNING", seen=T0, wall_h=10)
+        w.at(600 * (i + 1), r, "FAILED" if i < 3 else "COMPLETED")
+    assert w.wait(rs)[0] == 3
+    code, h = w.wait(rs)
+    assert code == 0 and h >= 3000 / H, (code, h)
+    # reviewer B5: told rows past 24 h are pruned when a wait records its own; an ended run's (the failures key) stays
+    w = world()
+    w.add("FA-ccin2p3-00000041", state="COMPLETED")
+    w.add("FA-ccin2p3-00000042", state="PENDING", wall_h=1, queue_h=1)
+    w.c.executemany("INSERT INTO wait_told VALUES (?,?,?)", [("FA-ccin2p3-00000041", "failures", T0),
+                                                            ("FA-ccin2p3-00000042", "old", T0 - 30 * H)])
+    w.c.commit()
+    assert w.wait(["FA-ccin2p3-00000042"])[0] == 5
+    assert sorted(w.c.execute("SELECT run, key FROM wait_told").fetchall()) == [
+        ("FA-ccin2p3-00000041", "failures"), ("FA-ccin2p3-00000042", "overdue")]
+
+
+def test_w13_failures_then_stuck_then_restart(world):
+    # claudemd-keeper: exit 4, then exit 5 on another run, then a restart: no exit 4 again within 24 h
+    w = world()
+    rs = ids(8)
+    for i, r in enumerate(rs[:7]):
+        w.add(r, state="RUNNING", seen=T0, wall_h=10)
+        w.at(600 * (i + 1), r, "COMPLETED" if i in (0, 2, 4) else "FAILED")
+    w.add(rs[7], state="PENDING", wall_h=1, queue_h=1)
+    assert w.wait(rs)[0] == 4
+    code, h = w.wait(rs)
+    assert code == 5 and "pending" in w.c.execute("SELECT key FROM wait_told WHERE key='overdue'").fetchone()[0] \
+        .replace("overdue", "pending"), (code, h)
+    w.at(int(w.t - T0) + 600, rs[7], "COMPLETED")
+    code, h = w.wait(rs)
+    assert code == 0, (code, h)
+    # --fresh: a fresh worker's first wait is given what the dead one's waits were
+    w2 = world()
+    w2.add("FA-ccin2p3-00000060", state="PENDING", wall_h=1, queue_h=1)
+    assert w2.wait(["FA-ccin2p3-00000060"])[0] == 5
+    with pytest.raises(SystemExit) as e:
+        w2.m.cmd_wait(argparse.Namespace(runs=["FA-ccin2p3-00000060"], sweep=[], every=60, fresh=True))
+    assert e.value.code == 5 and w2.t - T0 < 4.1 * H
+
+
+def test_w14_ssh_error_is_no_reason(world, monkeypatch):
+    w = world()
+    w.add("FA-ccin2p3-00000050", state="PENDING", wall_h=2, queue_h=50, sched="9")
+    monkeypatch.setattr(w.m, "run_ssh", lambda sc, cmd, timeout=60: (255, "client_loop: send disconnect: Broken pipe"))
+    w.m._dead_chain(w.c, w.m.site_of("ccin2p3"), "ccin2p3", "9", "FA-ccin2p3-00000050")
+    assert w.c.execute("SELECT pend_reason FROM runs WHERE id='FA-ccin2p3-00000050'").fetchone()[0] is None

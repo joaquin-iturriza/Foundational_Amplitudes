@@ -153,7 +153,7 @@ def test_S3_traceback_counts_as_failed(tmp_path):
     assert m._wait_broke(c, ids) == set(ids[-3:])
     runs = [{"id": r, "site": "ccin2p3", "state": "COMPLETED", "submitted": 1, "finished": 100 + i, "wall_s": 3600,
              "started": 50, "broke": r in ids[-3:]} for i, r in enumerate(ids)]
-    code, why = m.wait_verdict(runs, 1000)
+    code, why, _ = m.wait_verdict(runs, 1000)
     assert code == m.WAIT_EXIT["failed"] and "3 runs failed" in why, why
     for r in runs:                      # the same batch before H1: every COMPLETED counted as completed
         r["broke"] = False

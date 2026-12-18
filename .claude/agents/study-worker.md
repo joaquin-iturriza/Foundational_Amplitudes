@@ -32,7 +32,8 @@ Runs and waiting
   driver runs under `tools/detach.py`; wait on it with `site wait --sweep`.
 - The wait exits when the batch has ended, at least max(3, ceil(n/4)) of its n runs failed, a setup failure (the
   first min(3, n) to end all failed), stuck work or a site alert. On exit read its report and his words it prints from your section before the next
-  step. A killed or crashed wait is restarted.
+  step. A killed or crashed wait is restarted. A fresh worker's first `site wait` on runs already in flight (its
+  predecessor died or reached 300k) passes `--fresh`.
 - Collect finished runs with `tools/collect_run.py <runs> --entry <study>` and write the result into the section; on
   exit 1, stop and report.
 - A failed run is triaged and fixed as CLAUDE.md (Clusters and jobs) says; a `mechanical-worker` may do the triage

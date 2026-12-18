@@ -223,13 +223,22 @@ C3. WORKERS, AND HOW THEY WAIT ON THEIR RUNS
       - at least max(3, ceil(n/4)) of its n runs have failed (H9);
       - the first min(3, n) runs to end all failed (a setup failure);
       - work is stuck:
-        - pending longer than 2x its requested wall time;
+        - pending for a scheduler reason that is not queuing (held, a per-job or partition limit, a used-up
+          allocation, a dead dependency), read again unchanged over 30 minutes, or HELD;
+        - pending longer than 2x (the queue estimate of a `site pick` within 60 min before submission + its wall
+          time), at least 1 h, counted from the batch's last start or end on that site (none recorded: 72 h on
+          slurm, about 10x CC's measured median wait; 1 h on condor, whose idle jobs carry no reason to read). Replaces "2x its requested wall time", which fired on ordinary queuing (2026-12-18: 18 CC runs
+          of 0.5-4 h, queue ~136 h, woken after 1 h);
         - pending longer than 6 h while another site `site pick` would accept has free GPUs (the 15 h Jean Zay
           queue);
         - running past its requested time;
         - running with an empty log after 15 minutes;
         - a sweep driver with no change for 2 hours;
       - a site alert (disk full, site down) about the site its runs are on.
+      An exit other than 0 is not given again for the same run and reason within 24 h (runs.db wait_told), so a
+      worker that reads it and waits on is not woken at once by its restarted wait. A fresh worker (its
+      predecessor died, perhaps before it acted on an exit) starts its first wait with `--fresh`, which gives
+      every reason again.
       It reads the run registry while the supervisor's heartbeat is fresh, and polls the schedulers itself, at
       300 s or more, only when it is stale. That keeps N waiting workers from loading the login nodes.
     - A single failed run among many does not wake anyone. The worker sees it when the batch ends, and resubmits
@@ -238,7 +247,7 @@ C3. WORKERS, AND HOW THEY WAIT ON THEIR RUNS
       mechanical-worker is kept for that triage and for plain resubmits (D213).
     - It writes progress into its section as it goes. Past 300k tokens (context_note) it writes where it stands
       and ends with a report saying so. If runs are still in flight, its report is not routine (C5). The main
-      session starts a fresh worker with that report and the section, and the fresh worker starts the wait.
+      session starts a fresh worker with that report and the section, and the fresh worker starts the wait with `--fresh`.
     - Something for you while a wait is pending (figures, a question): the worker hands it back, or sends it by
       SendMessage, as it likes. A live probe (2026-12-18) showed that a worker that hands back with a wait pending
       is woken when the wait ends, so the old rule "hand back only when no wait is pending" is dropped.
