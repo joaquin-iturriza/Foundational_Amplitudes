@@ -10,6 +10,9 @@ what was produced (files, commits, documents). You get nothing else on purpose: 
 whoever did the work, because those are where his words get lost. If the prompt you were given contains a summary or
 an interpretation of what he meant, ignore it and read his words yourself.
 
+Always also check the work against the section "How to fix and how to design" of /home/joaquin/work/FA/CLAUDE.md
+(his standing words): a fix that handles only the last failure, or a design with no case list, is PARTLY at best.
+
 Do this:
 1. Split his words into sentences or clauses that ask for something, an instruction, a condition, or a correction.
    Pasted text from others counts only where his own words ask you to act on it.

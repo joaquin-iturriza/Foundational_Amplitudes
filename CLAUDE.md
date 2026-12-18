@@ -6,6 +6,21 @@ A foundation model for tree and loop scattering amplitudes: one Lorentz-equivari
 Sweeps in `sweep/` (DyHPO, `sweep/drive.py`). Results in `docs/results.tex`. Work in `~/work/FA` on `trunk`. There
 is a CPU env `.venv-cpu` for tests; GPUs exist only on the sites.
 
+## How to fix and how to design
+
+Joaquin, 2026-12-18: "Build it correctly, not only in the sense that the last mistake is patched, but look at it as a
+whole, and really make sure that it won't have a problem in the future."
+
+- A fix or a design (code, a tool, a hook, a rule, a study's setup) starts from the purpose of the whole piece, not
+  the last failure. Write down every case it must handle (normal use, each way it can fail, a restart or crash,
+  two things at once, Joaquin present or away). For each case, say what handles it and which existing pieces it
+  touches. Fix the cause that produced the mistake, so the whole class goes, never only the instance.
+- Before replacing or removing a piece, say what it was for, whether it worked (with evidence) and how it failed;
+  its purpose is kept unless Joaquin drops it.
+- A design of a tool, hook, agent or rule goes through the design-reviewer with that case list before it is built.
+  Finished work goes through words-check (Joaquin's words and this section, nothing of ours) before it is reported
+  as done, and its list goes to him unedited.
+
 ## How work runs
 
 - `STUDIES.md` holds one section per study: Joaquin's words, the question, the status, the runs in flight, the next
