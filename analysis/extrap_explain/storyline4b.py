@@ -462,6 +462,7 @@ def selftest():
     assert per_event_check(own, dict(z, raw_pred=z["raw_pred"] / 7, raw_truth=z["raw_truth"] / 7))[0]   # a common factor F
     assert not per_event_check(own, dict(z, pool_row=pr[ii] + 1))[0]
     assert not per_event_check(own, dict(z, raw_pred=z["raw_pred"] / 7, raw_truth=z["raw_truth"] / 7), same_scale=True)[0]
+    assert np.histogram(edge_snap([1.0, 0.5 - 1e-15, 2 + 1e-14], [0.5, 2.0]), [0.5, 2.0])[0].tolist() == [3]
     sd = shape_density({"edges": [1, np.e, np.e ** 3], "truth": [2, 2], "pred": [1, 4]})
     assert np.allclose(sd["truth"], [0.5, 0.25]) and np.allclose(np.array(sd["pred"]) / sd["truth"], [0.5, 2])
     print("selftest ok")
@@ -586,12 +587,23 @@ def _dsigma_hists(t, zd, rec, window=None):
             h["share_above_window"] = float(np.mean(sh[sel] > window[1]))
         for x, v in obs.items():
             e = np.asarray(s2[x][0]["edges"])
+            v = edge_snap(v, e)
             tr = np.histogram(v, e)[0]
             h[x] = {"pred": np.histogram(v, e, weights=w[sel])[0].tolist(),
                     "pred_w2": np.histogram(v, e, weights=w[sel] ** 2)[0].tolist(), "truth": tr.tolist(),
                     "same_truth_as_step2": bool(np.array_equal(tr, s2[x][0]["truth"]))}
         hs.append(h)
     return hs
+
+
+def edge_snap(v, e, rtol=1e-9):
+    """step 2's outer edges are its extreme events (x.min(), x.max()): this read's value of the same event can differ
+    in the last bits (the first read, 2026-12-18: d dbar -> t tbar H's largest y_H, y_t fell outside on 23 of 24
+    cells), so a value within rtol of an outer edge is put on it"""
+    v = np.asarray(v, float).copy()
+    for b in (e[0], e[-1]):
+        v[np.abs(v - b) <= rtol * max(abs(b), 1.0)] = b
+    return v
 
 
 def per_event_check(own, z, tol=1e-3, same_scale=False):
