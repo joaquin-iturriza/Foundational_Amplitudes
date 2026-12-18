@@ -242,7 +242,8 @@ def test_S6_one_supervisor_per_project(tmp_path):
     try:
         assert holder.stdout.readline().strip() == "ok"
         out = supervise(m, "FA")
-        assert out.strip() == "already running (pid %d)" % holder.pid, out
+        assert out.strip().splitlines() == ["supervise pid %d start %s" % (os.getpid(), m._proc_start(os.getpid())),
+                                            "already running (pid %d)" % holder.pid], out   # its own identity first
         out = supervise(m, None)                         # an all-projects loop: FA skipped, P served
         assert "FA: supervised by pid %d, skipped" % holder.pid in out and "=== " in out, out
         assert m.supervisor_lock("P") and not m.supervisor_lock("FA")
