@@ -14,6 +14,7 @@ exchange) the single log -3 C_F L in U is confirmed when |b_r| <= 3 sigma_b on b
     python3 analysis/loop_r/forward_cat.py collect   # a CPU job on CC (site_python) -> data/forward_cat.json
     python3 analysis/loop_r/forward_cat.py summary   # per pool and side: a, b of c0 and r, sigma, verdict (JSON)
     python3 analysis/loop_r/forward_cat.py closed_form   # v3: step 21, the L^2 of c0 - U_dl against C_x per side
+    python3 analysis/loop_r/forward_cat.py plot   # figs/forward_cx.{png,pdf}: a(w) per side against C_x, by class
 """
 import json
 import os
@@ -152,22 +153,29 @@ def summary(d):
                 e[side] = {"n": o.get("n_all", 0), "n_hi": o.get("n_hi", 0), "verdict": "too few events"}
                 continue
             f = {"n": o["n_all"], "n_hi": o["n_hi"]}
-            for y in ("c0", "r"):
+            for y in ("c0", "r") + (("rch",) if "rch_all" in o and "rch_hi" in o else ()):
                 for i, c in ((0, "a"), (1, "b")):
                     f[f"{c}_{y}"] = o[f"{y}_all"][i]
                     f[f"{c}_{y}_hi"] = o[f"{y}_hi"][i]
                     f[f"sig_{c}_{y}"] = float(np.hypot(o[f"{y}_all_err"][i], o[f"{y}_all"][i] - o[f"{y}_hi"][i]))
             three = 3 * f["sig_a_r"]
             f["verdict"] = ("no verdict" if three >= BAR else "double log left" if abs(f["a_r"]) > three else "none left")
+            if "a_rch" in f:   # v3: the same rule on r under loop_factor forward="channel" (step 22)
+                th = 3 * f["sig_a_rch"]
+                f["verdict_channel"] = ("no verdict" if th >= BAR else "double log left" if abs(f["a_rch"]) > th
+                                        else "none left")
             e[side] = f
         out[k] = e
     left = sorted(f"{k}:{s}" for k, e in out.items() for s in "tu" if e.get(s, {}).get("verdict") == "double log left")
     nov = sorted(f"{k}:{s}" for k, e in out.items() for s in "tu" if e.get(s, {}).get("verdict") == "no verdict")
     none = sorted(f"{k}:{s}" for k, e in out.items() for s in "tu" if e.get(s, {}).get("verdict") == "none left")
+    channel = {v: sorted(f"{k}:{s}" for k, e in out.items() for s in "tu" if e.get(s, {}).get("verdict_channel") == v)
+               for v in ("double log left", "none left", "no verdict")}
     aa = out.get("v4_bbx_aa_nlo", {})
     single = {s: (abs(aa[s]["b_r"]) <= 3 * aa[s]["sig_b_r"]) for s in "tu" if "b_r" in aa.get(s, {})}
     return {"pools": out, "left": left, "no_verdict": nov, "none_left": none, "n_left": len(left),
-            "n_none": len(none), "n_no_verdict": len(nov), "aa_single_log_confirmed": single,
+            "n_none": len(none), "n_no_verdict": len(nov),
+            "channel": channel, "n_channel": {v: len(x) for v, x in channel.items()}, "aa_single_log_confirmed": single,
             "skipped": {k: v.get("skip") or "error" for k, v in d.items() if "t" not in v}}
 
 
@@ -204,6 +212,39 @@ def closed_form(d):
     return out
 
 
+def plot(cf):
+    """step 21's figure through tools/plot.py: a(w), the L^2 coefficient of c0 - U_dl fitted where |t_side|/s < w,
+    against w, one line per pool side coloured by its verdict; panels: the gluon-exchange sides (C_x = C_A = 3), the
+    quark-exchange sides with a verdict, those without one (C_x = C_F = 4/3, apart so their noise does not hide the
+    others' scale); the power-corrected fit at w = 0.2 beside (open, offset right), the closed form C_x dashed"""
+    import subprocess
+    col = {"holds": "blue", "no verdict": "grey", "fails": "red"}   # fails drawn last, on top
+    arms = {f"v_{v}": {"label": f"pool side, {v}", "color": c, "marker": "o", "key": True} for v, c in col.items()}
+    arms["pc"] = {"label": r"power-corrected fit, $w=0.2$", "color": "black", "marker": "s", "open": True, "line": ""}
+    arms["cx"] = {"label": r"closed form $C_x$", "color": "black", "marker": None, "line": "--"}
+    groups = [lambda e: e["C_x"] > 2, lambda e: e["C_x"] < 2 and e["verdict"] != "no verdict",
+              lambda e: e["C_x"] < 2 and e["verdict"] == "no verdict"]
+    recs = []
+    for i, sel in enumerate(groups):
+        es = sorted(((k, e) for k, e in cf.items() if sel(e)), key=lambda ke: list(col).index(ke[1]["verdict"]))
+        for k, e in es:
+            arms[k] = {"label": None, "color": col[e["verdict"]], "marker": "o", "err_light": True}
+            recs += [{"panel": i, "arm": k, "x": float(w), "y": a, "yerr": e["sigma"][w]} for w, a in e["a"].items()]
+            if "a_pc" in e:
+                recs.append({"panel": i, "arm": "pc", "x": 0.2 * 1.25, "y": e["a_pc"], "yerr": e["sig_pc"]})
+        recs += [{"panel": i, "arm": "cx", "x": x, "y": es[0][1]["C_x"]} for x in (0.008, 0.26)]
+    spec = {"kind": "panels", "out": "analysis/loop_r/figs/forward_cx", "records": recs, "arms": arms, "ncols": 2,
+            "legend_spare": True, "sharey": False, "xscale": "log",
+            "panels": [{"label": r"gluon exchange, $C_x=C_A$"}, {"label": r"quark exchange, $C_x=C_F$, with a verdict"},
+                       {"label": r"quark exchange, $C_x=C_F$, no verdict"}],
+            "xlabel": r"$w$, fit window $|t_{\rm side}|/\hat s<w$",
+            "ylabel": r"$a$: $L^2$ coefficient of $V/B-U_{\rm dl}$", "panel_loc": "lower left"}
+    f = os.path.join(HERE, "data", "curve_specs", "forward_cx.json")
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    json.dump(spec, open(f, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "collect":
@@ -219,5 +260,7 @@ if __name__ == "__main__":
         print(json.dumps(summary(json.load(open(OUT)))))
     elif cmd == "closed_form":
         print(json.dumps(closed_form(json.load(open(OUT)))))
+    elif cmd == "plot":
+        plot(closed_form(json.load(open(OUT))))
     else:
         sys.exit(__doc__)
