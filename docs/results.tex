@@ -22207,8 +22207,10 @@ events, at the stored events, and against the other processes' truths of the gro
 
 \subsection{Extra legs: $t\bar tH$ and multi-Higgs processes, zero shot and fine-tuned (D632)}\label{sec:extrap-legs-s4b}
 
-The question is what the network does with the kinematic distributions of a held-out process with more final-state
-particles than most of its training catalogue, and whether a small fine-tune repairs what it gets wrong. We hold out
+The question (Joaquin, 2026-11-28): ``We want to see what the model does when extrapolating, in particular look at
+what it does with the kinematic distributions, is it just mimicking a close example?'' Here it is asked of held-out
+processes with more final-state particles than most of the training catalogue, zero shot and after a small fine-tune;
+the comparison of particle descriptions and the data saving against training from scratch are our additions to it. We hold out
 two families of 19 processes each, $t\bar tH{+}X$ and $HH{+}X$ (two or more Higgs bosons), and compare six
 pretrainings on the same catalogue of tree and one-loop processes that differ only in how each particle is described:
 all quantum numbers (charge, spin, colour, baryon number $B$, lepton number $L$), the same without $B,L$, without
