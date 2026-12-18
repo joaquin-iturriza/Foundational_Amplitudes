@@ -426,6 +426,40 @@ other $7$ keep a double logarithm that no closed form here describes.
   \label{fig:loopr_forward_cx}
 \end{figure}
 
+\paragraph{The failing quark sides against the published finite parts (2026-12-18).}\label{par:loopr_qqv_closed}
+The six quark sides that fail the rule of par.~\ref{par:loopr_forward_cx} lie within three percent of $C_F$ on
+noise-free truth, so the question is whether the truth or the window is off. We evaluate the published one-loop
+finite parts of massless $q\bar q\to\gamma\gamma$ and $q\bar q\to g\gamma$ (hep-ph/0201274, the tree-loop
+interference in its one-loop master integrals, expanded in $\epsilon$ at each event) on the momenta of the four
+$q\bar q$ pools and, crossed, of the two $qg\to q\gamma$ pools. With the $D$-dimensional Born they reproduce $V/B$ at
+every event, to $2.2\times10^{-10}$ of its spread over the pool, and the fit $aL^2+bL+c$ on the same events gives
+the truth's $a(w)$ to $2.3\times10^{-11}$. On events spread evenly in $|t_\text{side}|/\hat s$ the closed form's own
+$a(w)$ is $1.355$ ($q\bar q\to\gamma\gamma$) and $1.322$ ($q\bar q\to g\gamma$) at $w=10^{-2}$, and reaches
+$C_F$ only near $w=10^{-4}$, $1.3345$ and $1.3330$ (Fig.~\ref{fig:loopr_qqv_closed}). The truth is right and the forward
+coefficient is $C_F$: the windows we can fill hold subleading terms of a few percent, which the rule's noise-only
+$\sigma$ does not cover on noise-free sides.
+% src: python3 analysis/loop_r/qqv_closed.py facts @39bef919d
+% claim: res_rel_max=2.2e-10
+% claim: fit_diff_max=2.3e-11
+% claim: synth.aa.1e-02=1.355
+% claim: synth.ag.1e-02=1.322
+% claim: synth.aa.1e-04=1.3345
+% claim: synth.ag.1e-04=1.3330
+% allow: 0201274 10^{-2} 10^{-4} 6 4 2 0.2 0.05 0.01 because they are the fit windows (forward_cat.WINDOWS), the arXiv number, the windows of the figure's axis and the threshold read off it, and the counts of sides and pools (forward_cat.py facts: quark.fails.n = 6)
+\begin{figure}[t]
+  \centering
+  \includegraphics{../analysis/loop_r/figs/qqv_closed.pdf}
+  % src: python3 analysis/loop_r/qqv_closed.py plot @39bef919d
+  \caption{The $L^2$ coefficient $a$ of the least-squares fit $aL^2+bL+c$ to the one-loop finite part over the Born less
+    the double logarithms of Catani's $I$ operator, $V/B-U_\text{dl}$ at $\mu^2=\hat s$, over the events of one side with
+    $|t_\text{side}|/\hat s<w$, $L=\ln(\hat s/|t_\text{side}|)$, against the window $w$, for massless $q\bar q\to\gamma\gamma$
+    (blue) and $q\bar q\to g\gamma$ (red). Lines: the published one-loop finite parts (hep-ph/0201274) on events spread
+    evenly in $|t_\text{side}|/\hat s$ below $w$. Markers: the truth of our catalog\_v4 pools ($b\bar b$ and $d\bar d$, both
+    sides each) on their own events at $w=0.2$, $0.05$, $0.01$, where the published form on the same events reproduces the
+    truth at every event. Dotted: $C_F=\tfrac43$, the one-loop quark Regge coefficient.}
+  \label{fig:loopr_qqv_closed}
+\end{figure}
+
 \paragraph{$V/B-U$ against $V/B$ across the catalogue pretraining (2026-12-18).}\label{par:loopr_catalog} Across the
 catalogue $V/B-U$ falls short of a clear gain over plain $V/B$: level on the median error, better on the pools $V/B$
 learns worst, worse on the easiest. The question comes from ``we want something a la R that handles loops''
