@@ -72,7 +72,8 @@ Tests and the outcome, stated now:
      part a(r_all) - a(rdl) (forward=True adds no forward term on g + V finals). Rule, only on sides where U_amp !=
      U_run: on sides with a verdict (3 sigma(0.01) < 7/12), |a_amp(0.01)| below |a_run(0.01)| by more than 2 combined
      sigma, or within 2 sigma of 0; no-verdict sides listed apart; the sides U_amp leaves as they are (b b~ -> gamma
-     gamma, gamma Z, u d~ -> W+ Z, u u~ -> Z Z, ...) listed apart with their a(0.01), never judged. Expected per side: the arithmetic values,
+     gamma; under A4 outcome A also gamma Z, u d~ -> W+ Z, u u~ -> Z Z and the other massive q q~ -> V V sides, which
+     under outcome B are judged on the L_M refit) listed apart with their a(0.01), never judged. Expected per side: the arithmetic values,
      written with the read.
  (C) what made the three unchanged pools lose (FA-ccin2p3-7b8bd112, CC CPU, cat_loop_ready.py on the training recipe,
      2000 rows per pool: IQR(V/B), IQR(V/B - U) under U_run, 'channel' with and without soft, median |U|): per U pool,
