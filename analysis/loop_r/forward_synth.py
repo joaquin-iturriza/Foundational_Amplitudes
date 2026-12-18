@@ -216,7 +216,7 @@ CLASS = {  # the 16 sides by what the Born carries on that side (forward_cat fac
     "v4_ddx_wpwm_nlo:t": "ww", "v4_uux_wpwm_nlo:u": "ww"}
 
 
-def plot(S, rs="1000"):
+def plot(S, rs="1000", tag=""):
     """figs/forward_synth: a_inf(c0) against a_inf(U) per side at sqrt s = 1 TeV, one panel per U (the runs', per-side
     with the soft term on, per-side with it off); on the diagonal U takes out the amplitude's forward double log"""
     import subprocess
@@ -225,22 +225,23 @@ def plot(S, rs="1000"):
     for i, U in enumerate(("Urun", "Uch", "Uch_nosoft")):
         for side, cl in CLASS.items():
             o = S["sides"][side][rs]
-            recs.append({"panel": i, "arm": cl, "x": o[U]["a_inf"], "y": o["c0"]["a_inf"], "yerr": o["c0"]["d"]})
+            recs.append({"panel": i, "arm": cl, "x": o[U]["a_inf"], "y": o["c0"]["a_inf"], "yerr": o["c0"]["d"],
+                         "xerr": o[U]["d"]})
     lo, hi = min(min(r["x"], r["y"]) for r in recs) - 0.2, max(max(r["x"], r["y"]) for r in recs) + 0.2
     recs += [{"panel": i, "arm": "diag", "x": v, "y": v} for i in range(3) for v in (lo, hi)]
     mk = lambda lab, c, m: {"label": lab, "color": c, "marker": m, "line": ""}
-    spec = {"kind": "panels", "out": "analysis/loop_r/figs/forward_synth", "records": recs,
+    spec = {"kind": "panels", "out": "analysis/loop_r/figs/forward_synth" + tag, "records": recs,
             "panels": [{"label": "as trained", "xlabel": r"$a_\infty(U)$"},
                        {"label": "per side, soft on", "xlabel": r"$a_\infty(U)$"},
                        {"label": "per side, soft off", "xlabel": r"$a_\infty(U)$"}],
-            "ylabel": r"$a_\infty(V/B)$", "xscale": "linear", "yscale": "linear",
+            "ylabel": rf"$a_\infty(V/B)$, $\sqrt{{\hat s}}={int(rs) // 1000}$ TeV", "xscale": "linear", "yscale": "linear",
             "arms": {"diag": {"label": r"$a_\infty(V/B)=a_\infty(U)$", "color": "grey", "marker": None, "line": "--"},
                      "qq": mk(r"$qq'\to qq'$, side without exchange", "blue", "D"),
                      "fc": mk(r"$us\to cd$, $d\bar s\to\bar c u$", "grey", "^"),
                      "qgv": mk(r"$qg\to qZ$, $qg\to q'W$", "red", "o"),
                      "qga": mk(r"$qg\to\gamma q$, $u$ side", "orange", "s"),
                      "ww": mk(r"$q\bar q\to W^+W^-$, side without exchange", "green", "v")}}
-    f = os.path.join(HERE, "data", "curve_specs", "forward_synth.json")
+    f = os.path.join(HERE, "data", "curve_specs", f"forward_synth{tag}.json")
     json.dump(spec, open(f, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
@@ -254,7 +255,9 @@ if __name__ == "__main__":
         json.dump(d, open(OUT, "w"), indent=1)
         print(json.dumps(summary(d)))
     elif cmd == "plot":
-        plot(summary(json.load(open(OUT))))
+        S = summary(json.load(open(OUT)))
+        for rs in ("1000", "10000", "100000"):   # one figure per sqrt s, the same layout
+            plot(S, rs, f"_{int(rs) // 1000}TeV")
     elif cmd == "summary":
         print(json.dumps(summary(json.load(open(OUT)))))
     elif cmd == "selftest":

@@ -173,8 +173,6 @@ def site_python(script, args, marker, site="ccin2p3", timeout=900, job=None, job
         job += ["--timeout", str(job_timeout)]
     if job and os.environ.get("SITE_PYTHON_ITEM"):   # registers the job as a run of the item: its end opens an event
         job += ["--item", os.environ["SITE_PYTHON_ITEM"]]
-        if os.environ.get("SITE_PYTHON_ALLOW_STALE"):   # read a finished job's result although the checkout lags trunk
-            job += ["--allow-stale"]
     r = subprocess.run(["site", "--timeout", str(timeout), "run", *job, site, "FA", "--", cmd], capture_output=True,
                        text=True, timeout=timeout + 100)
     if job and r.returncode == 75 and "CCJ_NO_RESULT" in r.stdout:
