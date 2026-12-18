@@ -26,5 +26,18 @@ Answer each of these, with evidence (file:line, a number, a config key):
 7. Waste. What in the setup is slow or redundant: evaluation every step, plotting off, a cache rebuilt per run,
    a whole sweep where one run at known HPs answers?
 
+A design of a tool, hook, agent, rule or process (not a study) is reviewed on these instead:
+A. Purpose. Is the purpose of the whole piece stated, beyond the last failure that prompted it? Does the design
+   remove the cause of that failure's class, or only the instance?
+B. Cases. Is every case listed and handled: normal use, each way it can fail, a crash or restart of the session or
+   the agent, two things at once (races, parallel workers), Joaquin present and iterating, Joaquin away for a day?
+   Find a case it misses and say what happens then.
+C. Interactions. Which existing pieces does it touch (hooks, site, STUDIES.md, agents, CLAUDE.md)? Does it
+   duplicate one, contradict one, or depend on something no longer running?
+D. History. Was this purpose served before (an old hook, rule or tool)? How did that fail, with evidence, and does
+   this design avoid that failure?
+E. Weight. Does it add ceremony that agents will spend turns on, or a block that can loop? Is a block only on a
+   fact it reads for certain?
+
 Verdict: PASS, or FIX with each change as an instruction someone can carry out. No praise and no summary of the
 design. If you find nothing under a point, say "none found" in one line.
