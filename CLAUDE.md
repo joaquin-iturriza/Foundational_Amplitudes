@@ -11,8 +11,9 @@ is a CPU env `.venv-cpu` for tests; GPUs exist only on the sites.
 - `STUDIES.md` holds one section per study: Joaquin's words, the question, the status, the runs in flight, the next
   steps (`ready` / `waits on <runs>` / `waits on Joaquin`) and the questions to him. Code, data and figures live
   in `analysis/<study>/`. Findings go only in `docs/results.tex`; the section points to them. No other tracking file.
-- The main session talks to Joaquin, keeps STUDIES.md current, and does short work itself. For longer work it
-  starts a fresh `study-worker` agent per study, or per independent part, in parallel. A worker reads the section and
+- The main session talks to Joaquin, keeps STUDIES.md current and directs agents; it never does a study's work itself
+  (code edits, analyses, tests, submissions), except clearing a block of a whole site [D847]. It starts a fresh
+  `study-worker` agent per study, or per independent part, in parallel. A worker reads the section and
   folder, does what is ready, writes back, and ends.
 - The main session wakes on two things only: a worker ending (its report) and a batch's `site wait` ending. No
   heartbeat, no event watcher.

@@ -35,6 +35,24 @@ figures, write-ups, reporting) together with the plan machinery. You approved th
 mind. Part 2 lists each one. The machinery should go; your rules should not.
 
 
+PART 0b. WHY THE PATCHES KEPT PILING UP
+---------------------------------------
+1. Every mistake produced a new rule and a new hook, and nothing was ever taken out: 35 hook files and 9,388 lines,
+   4,797 words of CLAUDE.md, 11,442 words of pushed sections, 18,609 commits in 30 days of which 14,551 were plan
+   bookkeeping. Each patch fixed one instance; none asked what produced the class of mistake.
+2. The model was used as an always-on scheduler (events, waiters, heartbeats, stop gates that force the next step).
+   The waking machinery broke in new ways (the 38 hours), and each break got another patch on the machinery.
+3. The checks were mostly run by the same agent that made the mistake, against its own record (the plan, its notes).
+   A drift from your words passes such a check. This is how the rebuild itself went wrong today.
+4. The bookkeeping (plan entries, owners, hand-offs, asks, events) became most of the work: agents spent their turns
+   satisfying guards rather than doing the study. 2,461 stop refusals and 6,766 hook errors in agent transcripts.
+5. Rules were long compound sentences; a rule with six clauses is half-followed, and the missed half gets a new
+   patch.
+What the new design changes for each: (1) a hook only for a fact, and a rule removed when it is superseded, with
+claudemd-keeper listing every removal; (2) nothing wakes me but a worker ending or a batch ending; (3) words-check,
+a reader without my notes; (4) state in one file per study, no ceremony; (5) one short rule per line.
+
+
 PART 1. HOOKS (.claude/hooks, ~/.claude/hooks)
 -----------------------------------------------
 Safety and fact checks
@@ -108,10 +126,13 @@ Process hooks
    any spool: rule in part 5, row 1. (a) RESTORE only the part that drops a notification whose report already arrived
    (it holds nothing back, so it cannot lose work), after a test that replays the 38-hour case.
 24. reply_check.py (Stop): a sonnet call checked that my reply answered each question in your new message; blocked once.
-   RESTORE: it catches unanswered questions in a reply. It never checked the work itself; words-check (part 4) does.
+   Off since 2026-11-09 (incident I-edf7c73a): it read only the current turn's text, so it refused "Huh? Why would
+   you send these last two messages?" as unanswered when an earlier turn had answered it. MODIFY (read every reply
+   since your message) and RESTORE. It never checked the work itself; words-check (part 4) does.
 25. wait_guard.py: refused Monitor and polling loops, so nobody sat waiting on jobs. MODIFY and RESTORE: refuse them
    for agents (today the quantum-number worker held background work open); allow the main session's `site wait`.
-26. worktree_guard.sh: a note on the first edit of trunk code, to use a worktree. KEEP (note only, cheap).
+26. worktree_guard.sh: a note on the first edit of trunk code, to use a worktree. Off since 2026-12-17. RESTORE
+   (note only, cheap).
 27. design_guard.py, placement_guard.sh, hpo_guard.sh, figure_pair_guard.sh: unregistered files, merged earlier
    into submit_guard and plan_check. DROP the files; their checks are rows 11 and 15.
 
@@ -131,10 +152,11 @@ T1  Start every message with "Joaquin". KEEP (in new).
 T2  Answer your question first; look it up first; no placeholder text ("not checked yet", "let me check"); then send
     out the work it unblocks. New keeps "answer first". RESTORE the no-placeholder clause.
 T3  Never stop a turn for your answer; no AskUserQuestion; only "stop" or "wait" stop work. New keeps the gist.
-    KEEP (+ hook row 9).
+    The "only your words stop or wait stop work" clause is missing from new: RESTORE (+ hook row 9).
 T4  Ask only a call no rule or decision settles; a choice with one correct answer is made; how to make work you asked
-    for succeed is tried, not asked. KEEP (in new, shortened).
-T5  Name a thing by what it is; descriptive names for arms, sweeps, run dirs; a quantity as its formula. KEEP.
+    for succeed is tried, not asked. New keeps the first part; RESTORE the "tried, not asked" clause.
+T5  Name a thing by what it is; descriptive names for arms, sweeps, run dirs; a quantity as its formula. New keeps
+    the first and last parts; RESTORE descriptive names.
 T6  A result is self-contained: your words with date; the question and decision it feeds; the earlier result and how
     they fit; the design; the answer with numbers and the figure of the quantity you asked about, never only a
     derived statistic, never a table ("I don't want tables I need plots"), the figure itself, never a pointer to an
@@ -195,7 +217,8 @@ W9  Any difference between what you asked and what was submitted opens the repor
 W10 GPU budget stated, not asked [D926]. KEEP (in new).
 W11 Reading state, git and file edits are never confirm-first. RESTORE (one line).
 W12 An easy fix that loses nothing hard to get back is done at once, then reported. RESTORE.
-W13 A defect is fixed where every later run picks it up (config default, canonical setup, a check). KEEP (in new).
+W13 A defect is fixed where every later run picks it up (config default, canonical setup, a check). Not in new
+    (only the mistake rule is close). RESTORE.
 W14 A repair never changes the setup you asked for (inputs, target, loss, schedule, data, propagators); a generator
     bug fix or a decision carried to data it did not reach is a fix; a model is extended to take the data, never the
     data cut; a reviewer's narrowing of a claim is applied and listed. RESTORE.
@@ -245,14 +268,14 @@ C8  A margin above 2x (events asked over kept, wall over target, new method's co
 
 Code and git
 G1  Edit on trunk; new work in a worktree; removed only with scripts/remove_worktree.sh. KEEP.
-G2  Commit small, own files, by name; pushing needs no asking. KEEP.
-G3  Never touch main or the retired branches. KEEP.
+G2  Commit small, own files, by name; pushing needs no asking. New lacks "pushing needs no asking": RESTORE it.
+G3  Never touch main or the retired branches. New lacks the retired ccin2p3/jeanzay branches: RESTORE them.
 G4  A merge into trunk or the close of a piece of work waits for its reviewer's pass. RESTORE in simple form (part 4).
 G5  Local tests only for what a change touches; training and CUDA only on sites. KEEP.
-G6  A hook blocks only on a fact; a judgment is a note. KEEP as the design principle (it governs part 1).
-G7  A misfiring check is fixed at once or disabled with tools/hook_incident.py. KEEP.
-G8  All guidance lives in the two CLAUDE.md files and what they index; no memory files. KEEP.
-G9  No new .md/.tex/.rst without your approval. KEEP (+ hook row 8).
+G6  A hook blocks only on a fact; a judgment is a note. Not in new. RESTORE (it governs part 1).
+G7  A misfiring check is fixed at once or disabled with tools/hook_incident.py. Not in new. RESTORE.
+G8  All guidance lives in the two CLAUDE.md files and what they index; no memory files. Not in new. RESTORE.
+G9  No new .md/.tex/.rst without your approval. Not in new. RESTORE (+ hook row 8).
 
 Results and reporting
 R1  Paper text follows the paper-writing-style skill; a result is shown in a plot or not at all. RESTORE.
@@ -263,8 +286,9 @@ R3  A result you ask to bring back comes back as it was shown, redrawn on curren
     [D466, D467]. RESTORE.
 R4  A draft section is written for the paper, never transcribed from a talk; alternatives stay in results.tex;
     nothing received by email is cited. RESTORE.
-R5  Findings in results.tex; its hand-off parts hold only open work. REPLACE: open work lives in STUDIES.md; the
-    results.tex hand-off sections (sec:bigrun-open, div-open, prior-open, catalog-open, ladder-open) move there.
+R5  Findings in results.tex; its hand-off parts hold only open work. REPLACE: open work lives in STUDIES.md. NOT
+    DONE: the results.tex hand-off sections sec:bigrun-open, div-open, prior-open and catalog-open have no
+    STUDIES.md section yet (ladder-open is partly there). They move in the build step, so no open work is lost.
 R6  Judged on med|log(|M|²_pred/|M|²_true)| with delta plots, distributions with ratio panels, per-region errors;
     MSE only beside; selection on val_loss_no_reg [D613, D614, D636]. KEEP (in new).
 R7  Every number from a committed tool at a commit; % src: and % claim: lines. KEEP (in new).
@@ -275,13 +299,15 @@ R10 A claim that something is enough, or never happens, is checked against outsi
 R11 Losses at the best checkpoint; a HETEROSC run at its final model [D276]; a run that blows up listed apart, never
     dropped. KEEP the first part (in new); RESTORE [D276] and the blow-up clause.
 R12 A claim that runs are well trained rests on their own curves. RESTORE.
-R13 Scaling fits use L(C) = A·C^(−α) + L_∞; the bare power law only as a labelled diagnostic. KEEP.
+R13 Scaling fits use L(C) = A·C^(−α) + L_∞; the bare power law only as a labelled diagnostic. New lacks the
+    diagnostic clause: RESTORE it.
 R14 A feature is judged against the existing baseline (best of a short sweep, never retrained): first at the
     baseline's HPs, else the same sweep for the feature, best against best. RESTORE.
 R15 A figure you sent as the model is redrawn in its layout, our arm beside it. RESTORE.
 R16 The figures of one comparison or deck carry one arm set, same order, names, colours, markers. RESTORE.
 R17 Every figure as .png and .pdf; no run configured with plotting off. KEEP (in new; + hook row 7).
-R18 Many arms ordered so the comparison reads; absolute values on a log scale, not only ratios. KEEP (in new).
+R18 Many arms ordered so the comparison reads; absolute values on a log scale, not only ratios. New keeps the log
+    scale; RESTORE the ordering.
 
 How the restored rules fit: CLAUDE.md goes from 1,071 to about 2,500 words, all of it your rules in short form, none
 of the plan, owner, event or hand-off machinery (that was about 40% of the old file). The project description, the
@@ -294,11 +320,13 @@ PART 2b. RULES IN THE OLD ~/work/CLAUDE.md (906 words)
   what was asked, what is stuck and why, what needs you; jobs finishing are not news. DROPPED today. RESTORE.
 - After a long absence, start from `site digest`. REPLACE by the status overview of T18, read from STUDIES.md.
 - A hold or release names the items it covers. REPLACE: the section's status line.
-- Decisions recorded in your exact words. KEEP.
+- Decisions recorded in your exact words; their covers name only what your words name, never an option of ours you
+  did not pick. New lacks the covers clause: RESTORE it.
 - No work without an active item; --item on submissions. KEEP (--item <study>).
 - Every site that is up, Jean Zay included; never pinned to one site. KEEP.
 - Never delete costly cluster data; debris with a manifest; pruning only by the project's tool. KEEP.
-- No attribution to Claude/Anthropic/AI. KEEP.
+- No attribution to Claude/Anthropic/AI; a mention found is removed, rewriting history if needed, never touching
+  real co-authors. New lacks the removal clause: RESTORE it (history rewrites stay held by D952).
 - Never touch a cluster by hand. KEEP.
 - Placement is site pick's; data on one site only is a setup gap to fix. KEEP; RESTORE the setup-gap clause.
 - Test infrastructure with scripts/job_probe.sh, never a real training job. RESTORE.
@@ -400,8 +428,35 @@ PART 7. TOOLS
 - tools/detach.py (agent background work that woke its owner through an event): DROP; workers leave nothing running.
 - tools/labllm.py: KEEP [D541]. tools/verify_claims.py + .githooks: KEEP. tools/hook_incident.py: KEEP.
 - tools/delete_debris.py, scripts/prune_site.sh, scripts/archive_runs.sh: KEEP. tools/plot.py: KEEP.
-- tools/agent_tasks.py (counted mechanical-worker tasks for D213's trial): DROP if the trial is over. Not checked.
+- tools/agent_tasks.py: measures agent tasks (how many stood, cost per task, by brief length and model); it was
+  D213's trial of the mechanical-worker (first 30 tasks, revert at 5 failures), long finished. DROP from the loop;
+  keep the file as a measuring tool.
 - plan/step_prompt.txt, step_prompt_legacy.txt, mechanical_prompt.txt: DROP (the agent definitions carry it).
+
+
+PART 7b. PIECES THE FIRST VERSION DID NOT LIST (found by the words-check)
+-----------------------------------------------------------------------
+- Skills: figure-style and paper-writing-style (.claude/skills), weekly-deck (~/.claude/skills). KEEP; CLAUDE.md
+  names when each is used (figures, paper text, a deck).
+- .claude/commands/review-now.md: runs the review backlog of row 18. REPLACE by the review rule of part 4 row 4.
+- Hook data files (.claude/md_allowlist, hpo_grid_allowlist, plot_disable_allowlist, site_bound_allowlist,
+  figure_pair_ignore, forbidden_figs .txt): KEEP with the hooks that read them. plan_map.json, continuous.json:
+  DROP with the plan. claudemd_baseline.json (claudemd-keeper's saved share of rules): MODIFY to count rules,
+  so a drop shows.
+- settings.json: env CLAUDE_CODE_AUTO_COMPACT_WINDOW=500000 (your setting) KEEP; plugins (ponytail on, pyright off)
+  KEEP; permissions KEEP. settings.local.json: one-off allows from old sessions (hand_place.sh, jean-zay ssh test):
+  prune the dead ones, ASK nothing (they only allow). The user-level auto-mode rules (no ssh, GPU-h confirm, Jean Zay
+  opt-in, no cluster deletes, no worktree removal before fold): KEEP, they are yours.
+- .githooks/commit-msg (no attribution trailer) and pre-push (no KIT value leaves the machine, D808): KEEP.
+- ~/.claude/hooks/dispatch.py (user-level dispatcher for ledger_guard and sleep_guard): KEEP.
+- plan/CLAUDE_new.txt (draft, now installed): DROP. plan/rebuild_2026-12.txt: KEEP as the rebuild record.
+  plan/pretrain_seed_decisions.txt, plan/debris_lists: KEEP (data the seeds study and delete_debris read). Not
+  checked line by line.
+- The supervisor's FA config (~/.config/ccorch/projects.toml, FA entry: plan_check flag, maintain commands): MODIFY
+  as part 6 row 13 says.
+- One reading of your answer 6 ("sections of a single file ... documents that drift apart") the checker raised:
+  if it means all guidance, not only the study notes, the 14 reference files should fold into fewer. I read it as the
+  study notes. ASK (question 7).
 
 
 PART 8. HOW THIS INVENTORY WAS MADE, AND WHAT IT DOES NOT COVER
@@ -416,7 +471,8 @@ other projects' setups; the reference sections' full text line by line.
 PART 9. QUESTIONS TO YOU
 ------------------------
 1. Your rule W21 says the main session never does a study's work itself (only talks to you and directs agents). The
-   new CLAUDE.md lets it do short work itself; I changed that without asking. Keep your rule, or allow short work?
+   new CLAUDE.md let it do short work itself; I changed that without asking. Your rule is back in CLAUDE.md as of
+   today until you say otherwise. Keep it, or allow short work?
 2. Open questions: in every message that asks anything (the old T7), or only when new plus in the round report and
    status overviews (your D297 "you don't have to bring it up on every message")?
 3. Batching: a round's reports in one message when its last worker ends, a result you wait on going out at once
@@ -426,3 +482,4 @@ PART 9. QUESTIONS TO YOU
    reply check; agents-only wait guard; the new in-flight-without-wait Stop check)?
 6. My own commitments ("I'll do X") were checked before compaction by context_guard. Drop that, or have them written
    into the section's next steps when I make them (no hook)?
+7. Your answer 6 (sections of a single file): only the study notes, or also the reference documents (14 files)?
