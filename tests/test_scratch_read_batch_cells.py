@@ -27,5 +27,26 @@ def test_batch_cells_drops_p43():
                  ("M", "uugg", "ftTb", 3162): {44: 0.25}}
 
 
+
+def test_batch_cells_d920_one_trial():
+    """The same D920 run read in two collect files is one value; a second trial of the search is refused."""
+    import pytest
+    for rows, ok in (((("ho2_ftTU2srch_ggtt_n100__trial_0125_reruns44", 7.0),) * 2, True),
+                     ((("ho2_ftTU2srch_ggtt_n100__trial_0125", 6.0), ("ho2_ftTU2srch_ggtt_n100__trial_0126", 5.0)), False)):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "a.jsonl"), "w") as f:
+                for name, v in rows:
+                    f.write("X " + json.dumps({"dir": name, "med_abs_ln": v, "truth_kind": "exact"}) + "\n")
+            old, scratch_read.OUT = scratch_read.OUT, d
+            try:
+                if ok:
+                    assert scratch_read.batch_cells() == {("K", "ggtt", "ftTU2srch", 100): {44: 7.0}}
+                else:
+                    with pytest.raises(AssertionError):
+                        scratch_read.batch_cells()
+            finally:
+                scratch_read.OUT = old
+
+
 if __name__ == "__main__":
     test_batch_cells_drops_p43(); print("ok")
