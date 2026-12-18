@@ -450,6 +450,7 @@ def selftest():
     own, ii = {"pool_row": pr, "t": t.astype(np.float32), "q": (t + 0.1).astype(np.float32)}, np.array([3, 0, 2, 1])
     z = {"pool_row": pr[ii], "raw_truth": np.exp(t[ii]), "raw_pred": np.exp(t[ii] + 0.1)}
     assert per_event_check(own, z)[0] and not per_event_check(own, dict(z, raw_pred=np.exp(t[ii] + 0.11)))[0]
+    assert per_event_check(own, dict(z, raw_pred=z["raw_pred"] / 7, raw_truth=z["raw_truth"] / 7))[0]   # a common factor F
     assert not per_event_check(own, dict(z, pool_row=pr[ii] + 1))[0]
     print("selftest ok")
 
@@ -589,10 +590,14 @@ def per_event_check(own, z, tol=1e-3):
     if len(pa) != len(pb) or not np.array_equal(np.sort(pa), np.sort(pb)):
         return False, {"error": "other test rows than preds_test.npz"}
     ia, ib = np.argsort(pa), np.argsort(pb)
-    dq = np.abs(np.asarray(own["q"], float)[ia] - np.log(np.asarray(z["raw_pred"], float).ravel()[ib]))
-    dt = np.abs(np.asarray(own["t"], float)[ia] - np.log(np.asarray(z["raw_truth"], float).ravel()[ib]))
-    r = {"max_dq": float(np.nanmax(dq)), "max_dt": float(np.nanmax(dt)), "n": int(len(pa))}
-    return bool(r["max_dq"] <= tol and r["max_dt"] <= tol), r
+    # the read's t, q carry the per-event physics factor ln F that preds_test.npz's raw values do not (the first read,
+    # 2026-12-18: q - ln raw_pred = t - ln raw_truth to 1e-7, 20-47 per event): the ratio q - t is compared, and the
+    # offset t - ln raw_truth is listed
+    lq, lt = np.log(np.asarray(z["raw_pred"], float).ravel()[ib]), np.log(np.asarray(z["raw_truth"], float).ravel()[ib])
+    q, t = np.asarray(own["q"], float)[ia], np.asarray(own["t"], float)[ia]
+    dd = np.abs((q - t) - (lq - lt))
+    r = {"max_d_ratio": float(np.nanmax(dd)), "offset_range": [float(np.min(t - lt)), float(np.max(t - lt))], "n": int(len(pa))}
+    return bool(r["max_d_ratio"] <= tol), r
 
 
 def ft_dsigma_remote(site):
