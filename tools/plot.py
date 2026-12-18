@@ -318,7 +318,7 @@ def _truepred_body(ps, spec, recs, fig, ax):
                     keep.append(v)
             for a in (ax, r):
                 a.xaxis.set_major_locator(mt.FixedLocator(sorted(keep)))
-                a.xaxis.set_major_formatter(mt.FuncFormatter(lambda v, _: f"{v:g}".replace("-", "\u2212")))
+                a.xaxis.set_major_formatter(mt.FuncFormatter(lambda v, _: f"${v:g}$"))
                 a.xaxis.set_minor_locator(mt.NullLocator())
         ax.tick_params(axis="x", which="both", labelbottom=False)   # the scale change re-labels the main panel
     if spec.get("xlabel"):   # the shared x label sits on the ratio axis: the main axes carries it hidden, so the legend file names it
