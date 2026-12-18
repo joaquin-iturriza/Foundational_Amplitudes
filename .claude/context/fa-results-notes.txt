@@ -1,12 +1,12 @@
 on: write
 paths: docs/*.tex, tools/verify_claims.py, analysis/common/**
-cmds: \bverify_claims\.py\b, tools/plan\.py\s+done\b
+cmds: \bverify_claims\.py\b
 ---
 - Every number added to `docs/results.tex` carries `% src: python3 <script> <args> @<commit>` and `% claim: key=value`;
   `tools/verify_claims.py` reruns the script, a commit or merge whose numbers it does not reproduce is refused
-  (`.githooks`), and trunk is pushed only up to its last verified commit.
-- A finished finding goes in its results section, its entry is closed with `plan done <entry> --writeup <commit>` and
-  its hand-off item is deleted; the hand-off holds only open work. A write-up says which branch of the design's
+  (`.githooks`).
+- A finished finding goes in its results section and the study's STUDIES.md section points to it; open work lives
+  only in the section. A write-up says which branch of the design's
   outcomes the result took.
 - Before writing a loader, picker or statistic, use `analysis/common` (`python3 tools/readers_index.py`); each figure's
   `% src` line names its spec and `tools/plot.py`; a near copy of an existing

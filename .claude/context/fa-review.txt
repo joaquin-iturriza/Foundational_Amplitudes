@@ -1,22 +1,21 @@
-paths: .claude/agents/**, .claude/.review_state/**
-cmds: review_backlog\.sh, /review-now, \bgit\s+merge\b
+paths: .claude/agents/**
+cmds: /review-now, \bgit\s+merge\b
 ---
-- Pillars: `CLAUDE.md`, `~/work/CLAUDE.md`, `.claude/context/**`, `plan/*prompt*.txt` and `.claude/agents/**` → claudemd-keeper (which also reads the hooks' refusal texts); `docs/*.tex` → notes-editor;
-  source → repo-reviewer (`*.py`, `*.sh`, `config`, `recipes` code, `models`, `sweep`, `tools`, `tests`, `scripts`,
-  `.claude/hooks/**`, `.claude/settings.json`). Not counted in any backlog: plan bookkeeping (`plan/**` but its prompt templates) and data
-  files (`*.json`, `*.log`, `*.out`, `*.err`, `analysis/**/data/**`, `tests/*_output.txt`, generated recipe lists
-  `recipes/catalog_v*_*.yaml` and `recipes/catalog_v*/**`), `runs/`, `sweeps/`.
-- A backlog is everything since its pillar's watermark. Thresholds: any change for the CLAUDE.md pillar; 200 changed
-  lines or 20 commits for `.tex`; for code 520 lines weighted by area and kind (`tools/review_weight.py`, about two
-  blocking errors waiting [D171]). Past its threshold, edits to the pillar's files and commits carrying its
-  uncommitted changes are refused until its reviewer runs.
-- Whatever the threshold, a merge into `trunk` and `plan done` need the commits merged or closed to sit inside a
-  passed backlog.
-- One reviewer per backlog: a launch while that pillar's reviewer holds its lock is refused and names the agent to
-  continue with SendMessage. A blocking review keeps its lock so its fixes can be applied; the re-check continues the
-  same reviewer, naming the fix commits. A lock expires after 180 min.
-- `review_backlog.sh status` lists backlogs; `/review-now` runs reviewers on demand; `begin <name>` and
-  `advance <name>` are the reviewer's own (the user's override is a `!` command). Watermarks: `.claude/.review_state/`.
-- All four reviewers (claudemd-keeper, notes-editor, repo-reviewer, design-reviewer) inherit the main session's model.
+- Reviewers: repo-reviewer for code (`*.py`, `*.sh`, `config`, `models`, `sweep`, `tools`, `tests`, `scripts`,
+  `.claude/hooks/**`, `.claude/settings.json`); notes-editor for `docs/*.tex`; claudemd-keeper for the rules files
+  (`CLAUDE.md`, `~/work/CLAUDE.md`, `.claude/context/**`, `~/.claude/context/**`, `.claude/agents/**`, the hooks'
+  refusal texts); design-reviewer for a new run's design and for tool, hook and rule designs. Plan bookkeeping and
+  data files are reviewed by none.
+- When: before a study's finding goes to Joaquin, its section's checks line shows `code reviewed <commit>` covering
+  its commits since the last review, `design reviewed <date>` for each new run, and `words-check <date>` after the
+  report; a `docs/results.tex` change goes through notes-editor; `tools/outbox.py take` lists what is missing, which
+  is done before the finding is sent. A rules-file change goes through claudemd-keeper, which lists every rule removed
+  and every conflict.
+- How: the worker briefs the reviewer with the study and the range (`git log <last reviewed>..HEAD -- <its paths>`);
+  the reviewer ends with `PASS at <sha>` or `FIX at <sha>` and does not edit (notes-editor applies mechanical prose
+  fixes). On a pass the worker writes the check into the section; on a fix it applies the findings, and the re-check
+  continues the same reviewer, naming the fix commits. No backlogs, watermarks or locks. `/review-now <studies>` runs
+  them on demand.
+- All reviewers inherit the main session's model.
 - The code reviewer reviews cost: a change to generation or to how a batch is laid out is checked for yield and wall
   time (time per unit and its source, the margin, run size against its limit, the number of waves).

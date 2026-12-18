@@ -12,7 +12,7 @@ Before a full queue
    exceeds 2× is listed by `lhe_parts plan` (cuts matched, its sampling changed).
 4. Run size from the probe's time per event, so a run fits its wall limit with room; the wall time is the slowest single process's: one job per process (or a few light ones); workers = the width
    `site pick FA --jobs N --cpus C --hours H` offers, so the whole queue finishes in one wave; the wall-time target is
-   recorded (`plan target`) before submission.
+   recorded in the study's STUDIES.md section before submission.
 5. MadEvent working directories on node-local disk (`$TMPDIR`), copied back as parts; a saved run's directory is
    deleted, a failed or short one trimmed to its logs [D180, D183].
 

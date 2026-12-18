@@ -45,7 +45,7 @@ cmds: \bprocesses_file\b
     **Caveat:** the same `1/MSE` weighting starves a process stuck far above the bulk
     (a resonance needle); the arithmetic mean recovers it at a cost elsewhere, and the
     τ-floor `loss_aggregation_tau` is an HP for the wave's DyHPO, not a fix with a natural
-    value (`docs/results.tex` `tab:agg_ab` and the catalog hand-off). `loss_aggregation`
+    value (`docs/results.tex` `tab:agg_ab` and the catalog section of STUDIES.md). `loss_aggregation`
     and `loss_aggregation_tau` shape the **gradient only**; the validation aggregate
     (`val_loss_no_reg`, checkpoint selection, HPO objective) is fixed by
     `training.val_aggregation` (geometric mean) and never follows a training-side knob.

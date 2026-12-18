@@ -2,35 +2,35 @@ on: write
 paths: .claude/hooks/**, .claude/settings*.json, ~/.claude/hooks/**, ~/.claude/settings.json
 cmds: \bhook_incident\.py\b, \bswitch_settings\.py\b
 ---
-- A hook refuses the end of a turn only for an omission the turn itself can clear; what waits on an agent, a job, a
-  cluster or the user is a note in its output.
+- A hook blocks only on a fact read for certain at the moment of the act; a judgment is a note in its output. Python
+  hooks exit 0 on their own errors; every hook (shell and Python) is parsed before a write and restored from the last
+  good copy after one, never when it was deleted on purpose (`hook_syntax_guard.py`).
 - Every registered hook runs through `.claude/hooks/dispatch.py <hook>`: it skips a hook listed in
-  `.claude/hooks/disabled.json`; it detects a loop (the same refusal fingerprint twice with nothing changed in between:
-  no tool call, the same HEAD, plan and open events), then disables that hook, opens an incident and lets the call
-  through.
-- Incidents: `tools/hook_incident.py <hook> --why` (or the dispatcher's loop detector) disables the hook, appends
-  to `.claude/hooks/incidents.jsonl` and opens an ALERT; a fix is tested on the recorded refusal (`--replay <id>`;
-  `--show <id>` prints it) before `--resolve <hook>` re-enables it; a call that is Joaquin's goes as `site ack E<n>
-  --needs-user "<what>"`.
-- The set. Stop and SubagentStop: `plan_check.py`, the single gate (plan and owners, events, supervisor and waiter, questions sent,
-  claims, figure pairs, context flush), and `auto_push.sh` (pushes, never
-  refuses). PreToolUse: `submit_guard.py` (placement, design, HP grids, plotting off in a submitted script, a backtick inside double quotes, GPU budget,
-  wall-time target), `git_verify_guard.py` (claims check bypasses, attribution in a commit message), `kit_value_guard.py` (refuses `git commit`/`git push` adding a line with a confidential KIT value, D808; names file and line only), `review_guard.py`
-  (reviewer locks, one reviewer per backlog), `brief_guard.py` (briefs), `plan_files_guard.py`, `md_guard.sh`,
-  `plot_guard.sh` (config writes; via `plot_script_guard.py`, a new figure script under analysis/ or tools/), `worktree_guard.sh` (advisory), `worktree_fold_guard.sh`, `review_backlog.sh
-  gate|bashpre`, `hook_syntax_guard.py`, `no_blocking_question.sh`, `send_check.py` (refuses an unchanged resend without a caption line Asked again: "<his words>" he typed, D857), `wait_guard.py` (no waiting on jobs), and the user-level
-  `sleep_guard.sh`. PostToolUse: `review_guard.py` (records reviewer ids), `owner_context.py` (context after a
-  hand-back), `delegation_note.py` (a note, never a refusal, when the main session edits code, runs an analysis or
-  tests, or submits; counted in `site digest`), `context_push.py`, `context_guard.py`, `hook_syntax_guard.py`, `owner_handoff.py` (an owner's context at the close
-  threshold). UserPromptSubmit: `notification_absorb.py` (the second wake of an agent end). PostToolUseFailure:
-  `submit_guard.py refund`. SessionStart: `context_guard.py`, `context_push.py`, the user-level `ledger_guard.sh session-start`; PreCompact:
-  `context_guard.py`. `.githooks/commit-msg` refuses
-  attribution lines in every commit.
-- The Stop gate refuses only what the turn can clear: a running entry with something to do and no owner; an open event handed to no agent (its owner resumed or launched, or a mechanical-worker whose brief names it); a running entry with no approval in force or a held one with no hold; trunk numbers failing the claims check; a figure without its pair; a context flush wanted; findings answering the user neither sent nor deferred (`unsent_findings`); figures a hand-back named neither sent nor deferred (`figures_handed_back`); a sent LaTeX draft whose `\includegraphics` pdfs were not sent in the turn (`latex_pdfs_sent`); a first message to the user after a compaction without `site digest`, `plan next` and `site decisions` run since it (`post_compact_reads`); the supervisor down or no armed waiter. Notes, never refusals: a table of measured results sent to the user (`result_table`), a log event (RUN, GAP, OVERRUN) acked without an agent (`bare_acks`), a `waiting_user` question in no message to the user, a reply that leaves the question unanswered or does not open with "Joaquin" (no check at Stop), a job running, an agent working, a cluster's state and the user's answer.
-- Python hooks exit 1 on a crash (non-blocking); every hook (shell and Python) is parsed before a write and restored
-  from the last good copy after one.
-- Tests: `tests/test_setup_scenarios.py` and `tests/test_hooks_real.py` over the recorded states in
-  `tests/fixtures/hooks_20261029/`. A registration change goes in with the fix it completes when Joaquin asked for that fix [D280], shown to him as the
-  diff `tools/switch_settings.py` prints; any other registration change goes to him as that diff first.
-- A new doc Joaquin approved goes in `.claude/md_allowlist.txt`; a single-format figure he accepts goes in
-  `.claude/figure_pair_ignore.txt`.
+  `.claude/hooks/disabled.json`; a Stop refusal repeated with nothing changed is a loop, which disables that hook as
+  `<hook>@<scope>` (the main session or the agent that looped) for 30 minutes, opens an incident and lets the turn end;
+  when the key expires, one line goes into Joaquin's next message (`notices.pending`, through the outbox hook).
+- Incidents: `tools/hook_incident.py <hook> --why` disables a hook, appends to `.claude/hooks/incidents.jsonl` and
+  opens an ALERT; a fix is tested on the recorded refusal (`--replay <id>`; `--show <id>` prints it) before
+  `--resolve <hook>` re-enables it.
+- The set (`.claude/settings.json`). Blocks: `git_verify_guard.py` (attribution in a commit message, claims-check
+  bypasses, `git stash -u`), `.githooks/commit-msg` (attribution), `kit_value_guard.py` (a confidential KIT value in a
+  commit or push, D808), `hook_syntax_guard.py`, `plot_guard.sh` (plotting off in a run config; through
+  `plot_script_guard.py`, a new figure script under analysis/ or tools/), `submit_guard.py` (data, rundir, wall,
+  epoch, cache, interactive, backtick, by-hand deletion; the GPU budget is a note, D926), `wait_guard.py` (an agent's
+  Monitor or background job-poll loop; `site wait` and `tools/batch_timer.py` pass), the user-level `sleep_guard.sh`
+  (foreground waits over 5 s), `worktree_fold_guard.sh` (`git worktree remove` or `rm -r` of a worktrees/ path before
+  its fold), `part_hold_guard.py` (a held part of an item), `no_blocking_question.sh` (AskUserQuestion),
+  `send_check.py` (a png without its pdf twin, an identical resend; run ids and internal codes are notes),
+  `studies_write_guard.py` (a Write of an existing STUDIES.md), `question_check.py` (Stop: a reply asking Joaquin
+  something without the current open-question marker line, once per turn), `outbox_hook.py stop` (held reports and
+  no batch holder running, passing when broken, paused or told not to restart). Mechanics: `words_log.py`
+  (UserPromptSubmit and Stop: his words into `plan/joaquin_log.txt`), `outbox_hook.py prompt|live` (the outbox, the
+  two empty notices, the live marker), `auto_push.sh` (Stop: pushes every committed trunk commit). Note:
+  `context_note.py` (PostToolUse: a worker at 300k, the main session before auto-compaction). User level:
+  `ledger_guard.sh session-start` prints the index, `ledger_guard.sh stop` (not FA's turn end).
+- Retired hooks and their tests are in `.claude/hooks/retired/`; files left unregistered in `.claude/hooks/`
+  (`design_guard.py`, `figure_pair_guard.sh`, `hpo_guard.sh`, `placement_guard.sh`, `notification_absorb.py`) run on
+  no event.
+- Tests: `.claude/hooks/test_guards.py` (each guard's self-test), `tests/test_hooks_real.py` and the per-hook tests in
+  `tests/`. A registration change goes in with the fix it completes when Joaquin asked for that fix [D280]; any other
+  goes to him first as the diff `tools/switch_settings.py` prints.
