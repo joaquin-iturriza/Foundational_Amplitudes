@@ -79,7 +79,7 @@ def summary():
                      for k in ("U", "U0")},
            "R_x": {k: dict(zip(("mean", "se"), mean_se([D["x"][p] for p in g[k] if p not in D["not_finite"]])),
                            n=len(g[k])) for k in ("loop", "const_vb")}, "min_m_vb_U0": min(D["a"][p]["m"] for p in g["U0"])}
-    print(json.dumps(out, indent=1))
+    print(json.dumps(out))   # one line: tools/verify_claims.py reads the last {...} line
 
 
 if __name__ == "__main__":
