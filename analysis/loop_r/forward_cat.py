@@ -24,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(HERE, "data", "forward_cat.json")
 BAR = 7.0 / 12.0
+READ_VERSION = 2   # 1: the training share only (ad88a495a); 2: every 2 -> 2 one-loop virtual, roles recorded
 LOOPS = "recipes/catalog_v4_loops.yaml"
 HAND = {"uubar_ZZ_nlo": (192, 1000), "uubar_ddbar_qcdborn_nlo": (25, 1000)}   # limits.POOLS' windows
 
@@ -146,7 +147,9 @@ if __name__ == "__main__":
     if cmd == "collect":
         sys.path.insert(0, ROOT)
         from analysis.common.readers import site_python
-        d = site_python(SITE, [], "FWDCAT", job=True, timeout=600, job_timeout=7200)
+        # the read's version as an argument: site_python keys a CPU job's result by its command, so a changed read is a
+        # new job, never the result of an earlier version's
+        d = site_python(SITE, [f"v{READ_VERSION}"], "FWDCAT", job=True, timeout=600, job_timeout=7200)
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
         json.dump(d, open(OUT, "w"), indent=1)
         print(json.dumps(summary(d)))
