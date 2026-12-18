@@ -212,3 +212,8 @@ analysis/hp_defaults/data/batch_choice_epochs_spec.json
 analysis/hp_defaults/figs/batch_choice_epochs.layout.json
 # tools/check_site_data.py: its cached check plan
 /.check_site_data_cache.json*
+# design C1/C5: Joaquin's words log, the outbox, the pause, the dispatcher's notices
+/plan/joaquin_log.txt*
+/.claude/outbox/
+/.claude/pause
+/.claude/hooks/notices.pending*

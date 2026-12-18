@@ -14,7 +14,9 @@ stderr and exit code through unchanged, except:
   - a loop: the same Stop (or SubagentStop) refusal (hook, sha1 of its message) twice in a row in one session or
     subagent, with no tool call in between and the same state (git HEAD, sha1 of plan/plan.yaml, the project's open
     event ids): the turn cannot end. The hook is disabled through the incident record (disabled.json, incidents.jsonl,
-    an ALERT event) with why = the repeated message, and the turn ends (exit 0);
+    an ALERT event) with why = the repeated message, and the turn ends (exit 0). That key is "<hook>@<scope>" (scope:
+    "main" or the agent id that looped) and expires after 30 minutes: then it is dropped and one line goes to
+    notices.pending, which the outbox hook puts into the main session's next turn for Joaquin;
   - a tool-call guard (PreToolUse, PostToolUse...) refusing the identical call twice in a row the same way is the guard
     doing its job, not a loop (the agent can do something else; letting it through would make every guard
     bypassable by asking twice): the first repeat is recorded as an incident with one ALERT, the guard stays on and
@@ -167,18 +169,85 @@ def _record(hook, why, hooks_dir, session, last_refusal, project_dir, inp, count
     return rec
 
 
-def disable(hook, why, hooks_dir=HERE, session=None, last_refusal=None, project_dir=None, inp=None, count=None):
+def disable(hook, why, hooks_dir=HERE, session=None, last_refusal=None, project_dir=None, inp=None, count=None,
+            scope=None, minutes=None):
     """hook into disabled.json, one line into incidents.jsonl, one ALERT event for the main session. A hook already
-    disabled: nothing new (no second event), returns False."""
+    disabled: nothing new (no second event), returns False. With scope ("main" or an agent id) the key is
+    "<hook>@<scope>" and it holds only there; with minutes it expires (expire() drops it and leaves a notice)."""
     path = os.path.join(hooks_dir, "disabled.json")
+    key = "%s@%s" % (hook, scope) if scope else hook
     with _Lock(path):
         d = disabled(hooks_dir)
-        if hook in d:
+        if key in d:
             return False
         rec = _record(hook, why, hooks_dir, session, last_refusal, project_dir, inp, count, True)
-        d[hook] = {"why": why, "time": rec["time"], "session": session, "incident": rec["id"]}
+        d[key] = {"why": why, "time": rec["time"], "session": session, "incident": rec["id"]}
+        if scope:
+            d[key].update(hook=hook, scope=scope)
+        if minutes:
+            d[key]["expires"] = (dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+                                 + dt.timedelta(minutes=minutes)).isoformat()
         _save(path, d)
         return rec
+
+
+LOOP_MINUTES = 30
+NOTICES = "notices.pending"          # lines for Joaquin's next message, read by the outbox hook (UserPromptSubmit)
+
+
+def scope_of(inp):
+    return (inp.get("agent_id") if isinstance(inp, dict) else None) or "main"
+
+
+def is_off(off, spec, name, scope, now=None):
+    """the entry that switches this hook off here, or None: a plain key (by name, or name with arguments) everywhere,
+    a "<key>@<scope>" key only in that scope and only before its expiry."""
+    now = now or _now()
+    for k in (spec, name):
+        if k in off and not off[k].get("expires"):
+            return off[k]
+        e = off.get("%s@%s" % (k, scope))
+        if e and (not e.get("expires") or e["expires"] > now):
+            return e
+    return None
+
+
+def expire(hooks_dir=HERE, now=None):
+    """drop every expired key, append its resolution to incidents.jsonl and one line for Joaquin to notices.pending;
+    returns the keys dropped."""
+    now = now or _now()
+    path = os.path.join(hooks_dir, "disabled.json")
+    if not any(v.get("expires") and v["expires"] <= now for v in disabled(hooks_dir).values()):
+        return []
+    with _Lock(path):
+        d = disabled(hooks_dir)
+        gone = sorted(k for k, v in d.items() if v.get("expires") and v["expires"] <= now)
+        for k in gone:
+            v = d.pop(k)
+            with open(os.path.join(hooks_dir, "incidents.jsonl"), "a") as f:
+                f.write(json.dumps({"hook": k, "resolved": now, "note": "expired"}, sort_keys=True) + "\n")
+            with open(os.path.join(hooks_dir, NOTICES), "a") as f:
+                f.write("the check %s was switched off for %d minutes in %s from %s after it refused the same thing "
+                        "twice with nothing done between (%s); it is back on. Incident %s.\n" % (
+                            v.get("hook", k), LOOP_MINUTES, "the main session" if v.get("scope") == "main" else
+                            "agent %s" % v.get("scope"), v.get("time"), _one_line(v.get("why"), 160),
+                            v.get("incident")))
+        _save(path, d)
+    # the loop record of each re-enabled key starts again, so its first refusal stands (it is not a repeat of the
+    # one before the 30 minutes)
+    state = os.environ.get("DISPATCH_STATE") or os.path.join(hooks_dir, ".dispatch_state.json")
+    ends = []
+    for k in gone:
+        if "@" in k:
+            hook, scope = k.rsplit("@", 1)
+            ends.append("|%s|%s" % ("" if scope == "main" else scope, hook))
+    if ends:
+        with _Lock(state):
+            st = _load(state, {})
+            for k in [k for k in st if any(k.endswith(e) for e in ends)]:
+                st.pop(k)
+            _save(state, st)
+    return gone
 
 
 def report(hook, why, hooks_dir=HERE, session=None, last_refusal=None, project_dir=None, inp=None, count=None):
@@ -203,9 +272,11 @@ def resolve(hook, hooks_dir=HERE, note=None):
     path = os.path.join(hooks_dir, "disabled.json")
     with _Lock(path):
         d = disabled(hooks_dir)
-        if hook not in d:
+        keys = [k for k in d if k == hook or k.rsplit("@", 1)[0] == hook]      # its scoped keys too
+        if not keys:
             return False
-        d.pop(hook)
+        for k in keys:
+            d.pop(k)
         _save(path, d)
         with open(os.path.join(hooks_dir, "incidents.jsonl"), "a") as f:
             f.write(json.dumps({"hook": hook, "resolved": _now(), "note": note}, sort_keys=True) + "\n")
@@ -362,9 +433,14 @@ def main(argv):
     name, args = argv[0], argv[1:]
     spec = " ".join([name] + args)
     raw = sys.stdin.buffer.read()
-    off = disabled(HERE)
-    if spec in off or name in off:
-        sys.stderr.write("dispatch: %s is disabled (%s); not run\n" % (spec, (off.get(spec) or off.get(name))["why"][:120]))
+    try:
+        expire(HERE)
+        scope = scope_of(json.loads(raw or b"{}"))
+    except Exception:                                  # bookkeeping never stops the hook from running
+        scope = "main"
+    hit = is_off(disabled(HERE), spec, name, scope)
+    if hit:
+        sys.stderr.write("dispatch: %s is disabled (%s); not run\n" % (spec, str(hit.get("why"))[:120]))
         return 0
     path = os.path.join(HERE, name)
     if not os.path.isfile(path):
@@ -421,13 +497,16 @@ def loop_through(spec, raw, r):
                 report(spec, why, HERE, **kw)
             return False
         for c in sorted(free):
-            disable("%s:%s" % (spec, c), why, HERE, **kw)
-        sys.stderr.write("dispatch: %s refused twice; only its condition(s) %s are disabled, an incident is open\n" % (
-            spec, ", ".join(sorted(free))))
+            disable("%s:%s" % (spec, c), why, HERE, scope=scope_of(inp), minutes=LOOP_MINUTES, **kw)
+        sys.stderr.write("dispatch: %s refused twice; only its condition(s) %s are disabled for %d minutes in %s, an "
+                         "incident is open\n" % (spec, ", ".join(sorted(free)), LOOP_MINUTES, scope_of(inp)))
         return True
-    disable(spec, why, HERE, **kw)
-    sys.stderr.write("dispatch: %s refused the same thing twice with nothing done between; it is disabled and an "
-                     "incident is open for a mechanical-worker to fix (python3 tools/hook_incident.py --list)\n" % spec)
+    # only in the scope that looped, and only for 30 minutes (2026-12-14: a subagent's loop switched plan_check off
+    # for the main session too, through a key by hook name alone, from 18:34 to 00:37)
+    disable(spec, why, HERE, scope=scope_of(inp), minutes=LOOP_MINUTES, **kw)
+    sys.stderr.write("dispatch: %s refused the same thing twice with nothing done between; it is disabled for %d "
+                     "minutes in %s and an incident is open (python3 tools/hook_incident.py --list)\n" % (
+                         spec, LOOP_MINUTES, scope_of(inp)))
     return True
 
 if __name__ == "__main__":

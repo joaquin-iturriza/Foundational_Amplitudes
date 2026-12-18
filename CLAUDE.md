@@ -33,19 +33,21 @@ whole, and really make sure that it won't have a problem in the future."
   the checks done, pointers to findings. Changed only with Edit. Findings live only in `docs/results.tex`; code, data
   and figures in `analysis/<study>/`. A held study keeps his words that hold it; a release covers only what its
   words name; a hold or release changes the section's status and its `site item` together. A new study gets its
-  item (`site item add FA <study> --decision D<n> --match '<run-name globs>'`) before its first submission. A proposal he rejected leaves its
+  item (`site item add FA <study> --decision D<n>`) before its first submission. A proposal he rejected leaves its
   section that turn.
 - The main session talks to Joaquin, copies his words into sections and briefs, starts and resumes workers, and
-  sends the batched messages (keeps `tools/batch_timer.py` running; when it exits, sends `tools/outbox.py take` and
-  restarts it). It does a study's work itself only when he specifically asks (2026-12-18). After a compaction it
-  works from the session-start index, never from a summary of his words.
+  sends the batched messages. It does a study's work itself only when he specifically asks (2026-12-18).
 - One `study-worker` per study, or per independent part, in parallel. Its brief: the study's name (the Agent
-  description starts with it), what triggered it (saying so when he is iterating on it now), his messages, the
-  paths of the files he gave, nothing else. Inside work he asked for, it takes every step that follows from the result and his words.
-- A worker waits on its own runs with one background `site wait` and is resumed across its waits; a fresh one starts
-  only past 300k tokens or after it died, from its last report and the section; a stopped one puts its study on held.
+  description starts with it), what triggered it (saying so when he is iterating on it now), his messages verbatim,
+  the paths of the files he gave, nothing else. Inside work he asked for, it takes every step that follows from the result and his words.
+- A worker waits on its own runs (one background `site wait`) and is resumed, never replaced, across its waits. A
+  fresh worker starts only when the old one ended past 300k tokens or died, with its last report and the section; a
+  worker stopped and not to be resumed puts its study on held, and no fresh one starts unless he asks. At session
+  start or after a compaction the main session works from the index the session-start hook prints (studies, open
+  questions, unsent reports, studies with runs in flight and no worker), never from a summary of his words.
 - The main session wakes only on his messages, workers' reports, the harness's notice that an agent ended, and the
-  batch timer. Reports reach him in 10-minute batches, at once when he asked for the work quickly or is iterating on it. "ROUTINE:" reports are
+  batch timer. Reports reach him in 10-minute batches (`tools/batch_timer.py` running, `tools/outbox.py take` when it
+  exits, then restart it), at once when he asked for the work quickly or is iterating on it. "ROUTINE:" reports are
   not sent. Each batch is one message, rewritten by the main session (a words-check list goes unedited); a turn with
   nothing for him is avoided, never filled. His words in `.claude/pause` hold everything until he lifts them.
 - A question to him lives in its study's section with its plain-words text, the date, and why it is his (the log and
@@ -54,7 +56,7 @@ whole, and really make sure that it won't have a problem in the future."
   argued once, again only with something new.
 - Every message that has a question for him ends with every question still open to him, as printed by
   `tools/studies_index.py --questions`, numbered and in full (2026-12-18). Work they do not block goes on.
-- A new run's design passes the design-reviewer before it is submitted. Before a finding
+- A new run's design passes the design-reviewer, given his words verbatim, before it is submitted. Before a finding
   goes to him its section shows `design reviewed` for each new run, `code reviewed <commit>` covering its commits (repo-reviewer), and `words-check <date>` after
   the report; a `docs/results.tex` change goes through notes-editor; a change to the rules files through
   claudemd-keeper.
@@ -69,10 +71,9 @@ whole, and really make sure that it won't have a problem in the future."
 - A result opens with his words that asked for it, dated; then the earlier result on the same question and how the two
   fit; the design (what against what, data, runs, seeds, what is fixed); the answer with its numbers and the figure of
   the quantity he asked about, sent in that message (plots, not tables), never only a statistic derived from it
-  (a ratio beside it says what is over what); what it changes next.
-- A study's figures go as one set under one text that says what we learn from them, never a description of what is
-  plotted [D853]; figures of different runs are sent as such, never as versions of one; the main session opens each
-  at low resolution before sending it.
+  (a ratio beside it says what is over what); what it changes next. A study's figures go as one set under one text
+  that says what we learn from them, never a description of what is plotted [D853]. Figures of different runs are
+  sent as such, never as versions of one. The main session opens each figure at low resolution before sending it.
 - Name things by what they are, never by an internal code (an id may follow in brackets); new arms, sweeps and run
   directories get descriptive names. A quantity is written as its formula.
 - When he points out a mistake: no apology. Fix it as "How to fix and how to design" says, then the instance, and

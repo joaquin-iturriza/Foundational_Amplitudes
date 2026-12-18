@@ -31,7 +31,7 @@ Answer each of these, with evidence (file:line, a number, a config key):
 5. Noise. Are the seeds and the measured spread enough to tell the outcomes apart? Use the measured spread from
    earlier runs where one exists.
 6. Cost and time. GPU-hours and wall time against what the answer is worth. Does it fit the sites' free disk?
-   A margin above 2x (CLAUDE.md, Results and reporting) is a FIX.
+   A margin above 2x (CLAUDE.md, Results) is a FIX.
 7. Waste. What in the setup is slow or redundant: evaluation every step, plotting off, a cache rebuilt per run,
    a whole sweep where one run at known HPs answers?
 

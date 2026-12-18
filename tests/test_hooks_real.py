@@ -298,7 +298,7 @@ def dispatcher():
         inc = b.incidents()
         scenario("A3: the acked-runs demand (%s, %s): plan_check disabled at the second identical refusal, an incident "
                  "and one ALERT opened, plan_check's refusal let through (exit 0)" % (t1[11:19], t2[11:19]),
-                 rc1 == 2 and rc2 == 0 and "plan_check.py" in b.disabled() and len(inc) == 1
+                 rc1 == 2 and rc2 == 0 and "plan_check.py@main" in b.disabled() and len(inc) == 1
                  and inc[0]["session"] == "s1" and inc[0]["last_refusal"].startswith(msg[:200])
                  and len(b.site_calls()) == 1, (rc1, rc2, out2, inc))
         rc3, out3 = b.run()
@@ -417,7 +417,7 @@ def dispatcher():
     rc1, out1 = b.run("json_block.sh", args=("check",))
     rc2, _ = b.run("json_block.sh", args=("check",))
     scenario("A3: a JSON block (review_backlog.sh check's form) passes through, and repeated is a loop keyed with its "
-             "arguments", rc1 == 0 and '"decision":"block"' in out1 and rc2 == 0 and "json_block.sh check" in b.disabled(),
+             "arguments", rc1 == 0 and '"decision":"block"' in out1 and rc2 == 0 and "json_block.sh check@main" in b.disabled(),
              (out1, b.disabled()))
 
 

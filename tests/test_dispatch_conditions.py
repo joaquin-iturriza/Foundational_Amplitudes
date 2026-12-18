@@ -73,7 +73,7 @@ def box():
 def test_loop_on_figures_disables_only_that_condition():
     run, dis = box()
     assert run(FIG, "s") == 2 and run(FIG, "s") == 0
-    assert list(dis()) == ["plan_check.py:figures_handed_back"], dis()
+    assert list(dis()) == ["plan_check.py:figures_handed_back@main"], dis()
     assert run(WAITER, "s2") == 2          # the gate is still on: a turn without an armed waiter is refused
 
 
