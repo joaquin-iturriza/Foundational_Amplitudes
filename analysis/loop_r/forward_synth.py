@@ -171,7 +171,10 @@ def summary(d):
         for rs in [k for k in e if k.isdigit()]:
             r = e[rs]
             v, c0 = np.array(r["v"]), np.array(r["c0"], float)
-            row = {"n_bad": r["n_bad"]}
+            row = {"n_bad": r["n_bad"], "n": len(v)}
+            if r["n_bad"]:   # the points the evaluator returned no value for, left out of every fit, listed apart
+                row["bad_v"] = v[~np.isfinite(c0)].tolist()
+                row["bad_vmax"] = float(v[~np.isfinite(c0)].max())
             Uk = [k for k in r if k.startswith("U")]
             for tag, y in [("c0", c0)] + [(k, np.array(r[k])) for k in Uk] + \
                           [("c0-" + k, c0 - np.array(r[k])) for k in ("Urun", "Uch", "Uch_nosoft", "Urun.dl") if k in r]:
