@@ -175,7 +175,7 @@ def captions(res):
         rd = []
         for t, r in res["b"].items():
             rd.append(TEXP[t] + ": " + "; ".join(f"{ARMN[a]} " + " / ".join(
-                ("same" if v["saving"] is None else {"=": "", ">": "above ", "<": "below "}[v["saving"][0]] + f"{v['saving'][1]:.2g}") for v in r[a].values())
+                ("same" if v["saving"] is None else {"=": "", ">": "above ", "<": "below "}[v["saving"][0]] + (f"{v['saving'][1]:.0f}" if v['saving'][1] >= 10 else f"{v['saving'][1]:.2g}")) for v in r[a].values())
                 for a in g))
         caps["s4bft_saving" + tag] = (
             r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$ against $D$, the number of training events of the target, "
