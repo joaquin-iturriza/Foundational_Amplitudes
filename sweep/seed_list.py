@@ -1,4 +1,4 @@
-"""Seed repeats of the transfer study's fine-tune cells (docs/results.tex sec:ladder-open, plan step 5): each cell's
+"""Seed repeats of the transfer study's fine-tune cells (STUDIES.md, ladder_open, step 5): each cell's
 best trial re-run at its full HPs with extra seeds, so the final curves are a seed mean with a band, not a search
 minimum. A trial's record holds its candidate index only; the HPs are rebuilt from the sweep config's own candidate
 pool (dyhpo_sampler._sample_candidates with the config's n_candidates and seed: the same draw every site made). A

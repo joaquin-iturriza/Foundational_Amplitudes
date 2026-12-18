@@ -422,7 +422,7 @@ def main():
             if a.equal_data:
                 # tp3_eqd_r<n>: the rung at rung 1's total training data (3 processes x 1e5), split evenly over its
                 # processes through the per-process cap; same recipe, pool, seed and candidate pool as the ladder
-                # (docs/results.tex sec:ladder-open, structure or data)
+                # (STUDIES.md, ladder_open: structure or data)
                 n_proc = sum(1 for l in open(os.path.join(ROOT, "recipes", f"transfer_ladder_r{r}.yaml"))
                              if l.strip().startswith("- {name:"))
                 out.append(write(f"tp3_eqd_r{r}", f"transfer_ladder_r{r}.yaml", T_LADDER,
