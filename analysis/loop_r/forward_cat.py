@@ -237,6 +237,10 @@ def facts(d):
     out["hand"] = {k: {"a01": e["a"].get(0.01), "sig01": e["sigma"].get(0.01), "a02": e["a"].get(0.2), "verdict": e["verdict"]}
                    for k, e in cf.items() if k.startswith("uubar_ZZ_nlo")}
     out["n_exchange_sides"] = len(cf)
+    left = sm["channel"]["double log left"]
+    cx = {f"{k}:{s}": d[k]["C_x"][s] for k in d if "C_x" in d[k] for s in "tu"}
+    out["left_channel_by_cx"] = {"gluon": sum(cx.get(k, 0) > 2 for k in left),
+                                 "quark": sum(0 < cx.get(k, 0) < 2 for k in left), "none": sum(cx.get(k, 0) == 0 for k in left)}
     out["fails"] = sorted(k for k, e in cf.items() if e["verdict"] == "fails")
     out["left_true"], out["left_channel"] = sm["n_left"], sm["n_channel"]["double log left"]
     return out
