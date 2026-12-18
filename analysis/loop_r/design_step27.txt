@@ -1,4 +1,4 @@
-loop_r step 27 design (rev 2, 2026-12-18, after the design-reviewer's FIX on rev 1): a corrected U
+loop_r step 27 design (rev 3, 2026-12-18, after the design-reviewer's FIX on rev 1 and rev 2): a corrected U
 
 His words (verbatim):
 - D805 (2026-12-04): "Okay, because we have shown with R that dividing out is better than enforcing the asymptotic
@@ -37,11 +37,14 @@ Part A (built behind a flag, closed forms only; fixes of U's own definition). da
   A2. Every closed form the literature gives for a no-exchange side (step 1 below), on the sides it reproduces within
       3 d on placed points: today -1/6 on q g -> gamma q's forward-quark side (hep-ph/0201274 crossed); the 7/6 on
       every q q~ -> q' q~' quark-line side only if a published form gives it (else part B).
-  A3. Soft term (loop_factor's q q~ g cross term): skipped when the gluon is an incoming leg (index < 2), at any
-      multiplicity, in every forward mode (a fix of the term's own definition: a soft final gluon); kept for a final
-      gluon (2 -> 3 finals; q q~ -> g V near threshold, x_g = 1 - M_V^2/s -> 0). Named in code as that index test, read
-      on the eight incoming-gluon 2 -> 3 pools (v4_bg_abz, bg_bhz, bg_btaptam, bg_bwpwm, dg_huwm, dg_uwmz, ug_epemu,
-      ug_taptamu) as (c) was. Whether it applies under forward=True too (it changes D946's target) is in the question.
+  A3. Soft term (loop_factor's q q~ g cross term), under forward="amplitude" only: skipped where x_g = 1 by
+      kinematics on every event, i.e. the gluon is an incoming leg (index < 2, any multiplicity) or a final of a 2 -> 2
+      whose other final is massless (q q~ -> g gamma: v4_bbx_ag, v4_ddx_ag); kept for q q~ -> g V with a massive V
+      (x_g = 1 - M_V^2/s -> 0 at threshold) and for 2 -> 3 finals. Read on the eight incoming-gluon 2 -> 3 pools
+      (v4_bg_abz, bg_bhz, bg_btaptam, bg_bwpwm, dg_huwm, dg_uwmz, ug_epemu, ug_taptamu) as (c) was. forward=True and
+      'channel' keep today's term bit for bit (every finished V/B - U run, its re-evaluation and a fine-tune under its
+      frozen stats rebuild that U at load); a test asserts loop_factor(..., forward=True, soft_x0=0.7) unchanged on an
+      incoming-gluon pool. If Joaquin wants the skip under the U in force, it is a new value, never a change to True.
   A4. Massive finals: from the placed points at 100 TeV (|t|/s to 1e-10), a(k) per decade of both the L^2 and the L
       coefficient below and above |t| = M^2. Outcome A (both the same across M^2 within 3 d): L as above. Outcome B:
       the term, L^2 and the -3 C_F L alike, uses L_M = ln(s_hat/(|s_X| + M^2)), M the largest final mass of the side,
@@ -65,8 +68,11 @@ Tests and the outcome, stated now:
      four-quark sides keep V/B - U_dl's +0.333 / +0.347 / +1.275 unless step 1 closes them.
  (ii) the pools' truth, by arithmetic on forward_cat.json (a least-squares coefficient is linear in the target): a(w)
      of V/B - U_amp = a(w) of V/B - U_dl minus the closed-form a_side, every window; a refit (CC job) only for L_M
-     sides. Rule: on sides with a verdict (3 sigma(0.01) < 7/12), |a_amp(0.01)| below |a_run(0.01)| by more than 2
-     combined sigma, or within 2 sigma of 0; no-verdict sides listed apart. Expected per side: the arithmetic values,
+     sides; on a pool whose soft term stays (final gluon, massive V or 2 -> 3), a_amp = a(rdl) - a_side + the soft
+     part a(r_all) - a(rdl) (forward=True adds no forward term on g + V finals). Rule, only on sides where U_amp !=
+     U_run: on sides with a verdict (3 sigma(0.01) < 7/12), |a_amp(0.01)| below |a_run(0.01)| by more than 2 combined
+     sigma, or within 2 sigma of 0; no-verdict sides listed apart; the sides U_amp leaves as they are (b b~ -> gamma
+     gamma, gamma Z, u d~ -> W+ Z, u u~ -> Z Z, ...) listed apart with their a(0.01), never judged. Expected per side: the arithmetic values,
      written with the read.
  (C) what made the three unchanged pools lose (FA-ccin2p3-7b8bd112, CC CPU, cat_loop_ready.py on the training recipe,
      2000 rows per pool: IQR(V/B), IQR(V/B - U) under U_run, 'channel' with and without soft, median |U|): per U pool,
