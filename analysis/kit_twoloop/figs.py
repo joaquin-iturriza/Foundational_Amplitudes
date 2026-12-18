@@ -31,6 +31,7 @@ def draw(name, spec):
     spec["out"] = os.path.join(FIGS, name)
     f = os.path.join(FIGS, name + ".spec.json")
     json.dump(spec, open(f, "w"))
+    sys.stdout.flush()   # our lines out before plot.py writes to the same stdout
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
 

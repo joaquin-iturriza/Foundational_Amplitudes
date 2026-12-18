@@ -364,10 +364,10 @@ def step34fig(proc, key="med_abs_ln"):
                 "tree parent, batch <= B_2\" = the same fine-tune with its 8 trials offered only the two smallest "
                 "batches.")
     S = {x["sweep"]: x for x in json.load(open(os.path.join(ROOT, "analysis", "hp_defaults", "data", "batch_choice.json")))["searches"]}
-    srch = lambda a, D: S.get(f"ho2_{a}_{proc}_n{D}") or S[f"ho2_{a}_{proc}_n{D}_perm"]
+    srch = lambda a, D: S[f"ho2_{a}_{proc}_n{D}"]   # these arms have no _perm search; a missing one raises
     bt = "; ".join(f"{arms['K_' + a]['label']}: " + ", ".join(f"{D}: {srch(a, D)['best_batch']} ({srch(a, D)['choices'][1]})"
                    for D in sorted({c[2] for c in C["K"] if c[:2] == (proc, a)})) for a in arms_here).replace("$", "").replace(chr(92) + "leq ", "<= ")
-    defs = (f" Batch B* (B_2) per arm and D_train: {bt}; two runs at one batch differ in learning rate."
+    defs = (f" Batch B* (B_2) per arm and D_train: {bt}."
             " B is the Born |M|^2, V_2 the two-loop finite remainder KIT (the providers of the two-loop data) quote, "
             "V_2/B their ratio" + (", U_2 the closed-form two-loop threshold logarithms of the t t~ remainder" if proc == "ggtt" else "")
             + "; bulk test events "

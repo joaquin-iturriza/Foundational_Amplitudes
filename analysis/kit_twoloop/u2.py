@@ -115,6 +115,7 @@ def fig():
                      "u2": {"label": arms["u2"], "color": "green", "marker": "^"}}}
     sp = os.path.join(out, "u2_uugg_strata.spec.json")
     json.dump(spec, open(sp, "w"), indent=1)
+    sys.stdout.flush()   # our lines out before plot.py writes to the same stdout
     subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "..", "..", "tools", "plot.py"), sp], check=True)
     g3 = lambda d: ", ".join(f"{arms[a]} {d[a]:.3g}" for a in arms)
     cap = ("Median $|R|$ against the stratum's depth, for KIT's leading-colour $e^+e^-\\to u\\bar u gg$ two-loop hard "
