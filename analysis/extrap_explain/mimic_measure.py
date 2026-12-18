@@ -53,7 +53,8 @@ N_EVAL, NBIN, NMIN = 1000, 20, 10
 SEED = 0
 ARMS = {"v4_qn": ("quantum numbers", "blue", "o"), "v4_pid": ("PDG ids", "orange", "s")}
 GROUP_LABEL = {"interp": "flavour swaps", "dan_new": "new final states", "legs": "more legs",
-               "loop": "one loop", "hard": "hard regions", "newcomb": "new combinations"}
+               "loop": "one loop", "hard": "hard regions", "newcomb": "new combinations",
+               "s4b": "t tbar H and multi-H (step 11)"}
 
 
 def kin(mom):
@@ -146,6 +147,9 @@ def ranked(d, names):
 
 
 def group_probes(group):
+    if group == "s4b":   # step 11: storyline 4b's 38 held-out targets (19 t tbar H+X, 19 HH+X)
+        fam = json.load(open(os.path.join(ROOT, "analysis/extrap_explain/data/storyline4b.json")))["families"]
+        return sorted({p for f in fam.values() for p in f["qn"]})
     return sorted(json.load(open(os.path.join(ROOT, "analysis/catalog_case/data/interp_read.json")))
                   ["per_probe"].get(group, {}).get("v4_qn", []))
 
