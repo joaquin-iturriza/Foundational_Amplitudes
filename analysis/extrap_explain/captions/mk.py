@@ -1,7 +1,7 @@
 """Captions and study sentences of the storyline 4b figure set (extrap_explain step 2), non-e+e- figures (the e+e- per-energy ones are captioned separately). Run: python analysis/extrap_explain/captions/mk.py (writes caps.json, sentences.json beside it; checks each caption with tools/check_caption.py)"""
 import os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-import json, subprocess, sys, io, contextlib
+import json, re, subprocess, sys, io, contextlib
 import numpy as np
 FA = os.path.dirname(os.path.dirname(os.path.dirname(os.getcwd())))
 sys.path[:0] = [FA, os.path.join(FA, "analysis", "extrap_explain")]
@@ -18,15 +18,15 @@ ADEF = {"qn": '"all quantum numbers" (charge, spin, colour, baryon number B, lep
         "pid": '"PDG id, token" (the particle\'s PDG id as a learned token; dashed)', "species": '"PDG id, linear" (the PDG id through the linear property encoder; dash-dotted)',
         "species_mass": '"PDG id + mass, linear" (the PDG id and the mass columns through the linear property encoder; dotted)'}
 def arms_of(g):
-    other = "the other three are in the companion figure" if len(g) == 3 else ""
-    return (f"Arms (legend, {len(g)} of six pretrainings on the same training catalogue of tree and one-loop processes, one run each, same model, data and seed, differing only in how each particle is described to the network; {other}): "
+    other = ""
+    return (f"Arms (legend, {len(g)} of the six pretrainings on the same training catalogue of tree and one-loop processes, one run each, same model, data and seed, differing only in how each particle is described to the network): "
             + ", ".join(ADEF[a] for a in g) + ". Every arm is read zero shot (the process never trained on) at its final model.")
 arms = ('Arms (legend): six pretrainings on the same training catalogue of tree and one-loop processes (one run each, same model, data and seed) that differ only in how each particle is described to the network: "all quantum numbers" (charge, spin, colour, baryon number B, lepton number L, ...), "without $B$, $L$" (all quantum numbers but B and L; dashed), "without $B$, $L$, spin" (B, L and spin dropped), "PDG id, token" (the particle\'s PDG id as a learned token), "PDG id, linear" (the PDG id through the linear property encoder), "PDG id + mass, linear" (the same plus the mass columns). Every arm is read zero shot (the process never trained on) at its final model.')
 POOL = {"v4_gg_httx": "2000 MadEvent unweighted events of g g -> t tbar H in 13 TeV p p collisions",
         "v4_ddx_httx": "2000 MadEvent unweighted events of d dbar -> t tbar H in 13 TeV p p collisions",
         "v4_ddx_hhwpwm": "2000 MadEvent unweighted events of d dbar -> W+ W- H H in 13 TeV p p collisions",
         "v4_epem_hhvevex": "501 MadEvent unweighted events of e^-e^+ -> nu_e nubar_e H H at sqrt(s) = 3 TeV, no ISR (a dsigma is at one collider energy, the highest of the four the process's test events span, so there is no sqrt(s_hat) figure for it)",
-        "dc_ssx_zhh": "the 10000 MadEvent unweighted test events of s sbar -> Z H H in 13 TeV p p collisions, the same events that score it in the box figure"}
+        "dc_ssx_zhh": "the 10000 MadEvent unweighted test events of s sbar -> Z H H in 13 TeV p p collisions"}
 ACC = ("The box figures score this process on its own 1e4 test events, drawn by our catalogue's sampler; that sampler records no per-event sampling density, so its events give no dsigma, and the distributions use MadEvent events instead. ")
 X = {"shat": r"$\sqrt{\hat s}$ [GeV], the partonic energy", "msys_tth": r"$m_{t\bar t}$ [GeV], the invariant mass of the t tbar pair",
      "msys_mh": r"$m_{HH}$ [GeV], the invariant mass of the two Higgs bosons", "pt_h": r"$p_{T,H}$ [GeV], the Higgs boson's transverse momentum",
@@ -46,7 +46,7 @@ def read(key, g=None):
     a = {x: v for x, v in R[key].items() if g is None or x in g}
     return "Read, the median of the per-bin N_pred/N_true in the lowest / middle / highest third of the bins: " + "; ".join(
         f"{ARMN[x]} {v['thirds_median'][0]:.2g} / {v['thirds_median'][1]:.2g} / {v['thirds_median'][2]:.2g}" for x, v in a.items()) + "."
-LIN = "a linear axis fitted to the bins' ratios (they span under a factor 10)"
+LIN = "an asinh axis centred on 1 (linear near 1, logarithmic beyond; its ratios span under a factor 10), its range set by this figure's own bins"
 LOG = "a log axis set by this figure's own bins, out to the next power of ten on each side its ratios pass a factor 3.2 from 1"
 caps = {}
 for p, r in H.items():
@@ -60,19 +60,26 @@ for p, r in H.items():
         caps[f"{k}_{p}{tag}"] = (f"{PROC[p]} (the legend's heading), held out of training, read zero shot. Upper panel: $N_{{\\rm ev}}$ against {X[xk]}, the number of events per bin: "
             f"for the truth (\"truth\", black) the unweighted MadEvent events, so the histogram is dsigma up to a constant; for each arm the sum over the same events of |M|^2_pred/|M|^2_true, its predicted dsigma; {binning(r, k)}. "
             f"Lower panel: $N_{{\\rm pred}}/N_{{\\rm true}}$ against the same x, that arm's prediction over the truth in the same bin, on {rax}. Events: {POOL[p]}. "
-            + ("" if p == "dc_ssx_zhh" else ACC) + (Y if k.startswith("y") else "") + " " + arms_of(g) + " " + read(f"{k}_{p}", g)
+            + (Y if k.startswith("y") else "") + " " + arms_of(g) + " " + read(f"{k}_{p}", g)
             + (EE if p == "v4_epem_hhvevex" else ""))
 for obs, oa in ((o_, a_) for o_ in ("shat", "pt_h") for a_ in S.KEY_ARMS):
     gg, dd = R[f"{obs}_v4_gg_httx"], R[f"{obs}_v4_ddx_httx"]
     ng, nd = len(H["v4_gg_httx"][obs][0]["edges"]) - 1, len(H["v4_ddx_httx"][obs][0]["edges"]) - 1
+    ov = [{"pred": d["pred"], "truth": d["truth"]} for p_ in S.NAMED for d in H[p_][obs] if d["arm"] == oa]
     rd = "; ".join(f"{ARMN[a]}: g g {gg[a]['thirds_median'][0]:.2g} / {gg[a]['thirds_median'][1]:.2g} / {gg[a]['thirds_median'][2]:.2g}, d dbar {dd[a]['thirds_median'][0]:.2g} / {dd[a]['thirds_median'][1]:.2g} / {dd[a]['thirds_median'][2]:.2g}" for a in (oa,))
-    caps[f"overlay_tth_{obs}_{oa}"] = (f"g g -> t tbar H against d dbar -> t tbar H, the same final state from a gluon pair and from a quark pair (their threshold behaviour differs), both held out of training and read zero shot. Upper panel: $N_{{\\rm ev}}/N_{{\\rm true}}^{{\\rm tot}}$ against {X[obs]}, the events per bin divided by the process's total number of true events, so the two processes' shapes compare: \"truth, $gg$\" and \"truth, $d\\bar d$\" (black) the unweighted MadEvent events (dsigma), the arm's prediction the sum over the same events of |M|^2_pred/|M|^2_true over the same total. The process is told by line width: thick lines $gg$ (legend entries ending \", $gg$\"), thin lines $d\\bar d$ (ending \", $d\\bar d$\"); colour and line style are the arm's, as in the per-process figures. Each process is binned on its own true events, log-spaced on a log x axis: g g -> t tbar H in {ng} bins, d dbar -> t tbar H in {nd} bins"
+    caps[f"overlay_tth_{obs}_{oa}"] = (f"g g -> t tbar H against d dbar -> t tbar H, the same final state from a gluon pair and from a quark pair (their threshold behaviour differs), both held out of training and read zero shot. Upper panel: $N_{{\\rm ev}}/N_{{\\rm true}}^{{\\rm tot}}$ against {X[obs]}, the events per bin divided by the process's total number of true events, so the two processes' shapes compare: \"truth, $gg$\" and \"truth, $d\\bar d$\" (black) the unweighted MadEvent events, the arm's prediction the sum over the same events of |M|^2_pred/|M|^2_true over the same total. The process is told by line width: thick lines $gg$ (legend entries ending \", $gg$\"), thin lines $d\\bar d$ (ending \", $d\\bar d$\"); colour and line style mark the arm. Each process is binned on its own true events, log-spaced on a log x axis: g g -> t tbar H in {ng} bins, d dbar -> t tbar H in {nd} bins"
         + (" (40 asked; adjacent bins summed in pairs where a bin inside the range would hold no true event)" if min(ng, nd) < 40 else "")
-        + f". Lower panel: $N_{{\\rm pred}}/N_{{\\rm true}}$ against the same x, prediction over truth per bin, on a log axis. Events: 2000 MadEvent unweighted events of each process in 13 TeV p p collisions. "
+        + f". Lower panel: $N_{{\\rm pred}}/N_{{\\rm true}}$ against the same x, prediction over truth per bin, on {LIN if S.ratio_axis(ov) else LOG}. Events: 2000 MadEvent unweighted events of each process in 13 TeV p p collisions. "
         "Arm (legend; one arm per figure, the three key arms in three figures): " + ADEF[oa] + ", a pretraining on the same training catalogue of tree and one-loop processes (one run, same model, data and seed as the others). Read (median N_pred/N_true per third of the bins): " + rd + ".")
+def thirds_read(g):   # per family and third, each arm's median over the family's processes (o["thirds"]: probe -> arm -> 3 x [m, ...])
+    th, out = o["thirds"], []
+    for f, nm in (("multih", "multi-Higgs"), ("tth", "t tbar H")):
+        ps = sorted(set.intersection(*(set(v) for v in o["families"][f].values())) & set(th))   # the plotted processes (draw: common to every arm)
+        out.append(nm + " " + "; ".join(f"{ARMN[a]} " + " / ".join("%.2g" % np.median([th[p][a][j][0] for p in ps if a in th[p]]) for j in range(3)) for a in g))
+    return "the medians over the family's processes per third (lowest / middle / highest): " + "; ".join(out)
 for n in ("box", "thirds"):
     for tag, g in S.ARM_SPLIT.items():   # boxes are filled or open by arm, never dashed
-        caps[n + tag] = open(n + tag + ".txt").read().strip().replace("ARMS", arms_of(g).replace("; dashed)", ")"))
+        caps[n + tag] = open(n + tag + ".txt").read().strip().replace("ARMS", re.sub(r"; (dashed|dash-dotted|dotted)\)", ")", arms_of(g))).replace("THIRDSREAD", thirds_read(g))
 for p, r in H.items():   # Delta
     if "epem" in p:
         continue
@@ -85,7 +92,7 @@ for p, r in H.items():   # Delta
             q = [float(np.interp(f, c, ed[1:])) for f in (0.16, 0.5, 0.84)]
             qs.append(f"{ARMN[d['arm']]} {q[1]:+.2f} ({q[0]:+.2f} to {q[2]:+.2f})")
         caps[f"delta_{p}{tag}"] = (f"{PROC[p]} (the process label), held out of training, read zero shot: events per bin against $\\Delta=\\ln(|\\mathcal{{M}}|^2_{{\\rm pred}}/|\\mathcal{{M}}|^2_{{\\rm true}})$, the log of predicted over true |M|^2 per event (0: exact; above 0: overpredicted), on a log y axis. "
-            f"Events: the process's {r['n']} test events, the ones that score it in the box figure; {len(e) - 1} equal bins from {e[0]:.1f} to {e[-1]:.1f}, one range over all six descriptions (so the two companion figures share it). "
+            f"Events: the process's {r['n']} test events; {len(e) - 1} equal bins from {e[0]:.1f} to {e[-1]:.1f}. "
             + arms_of(g) + " Read, the median of Delta and its 16% to 84% quantiles: " + "; ".join(qs) + ".")
 bad_words = ["meeting", "catalog_v4", "large-width", "seed 42", "Daniel", "pp13", "ee4_", "smix"]
 for n, c in caps.items():

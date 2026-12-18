@@ -750,6 +750,8 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
     2026-12-14 of storyline4b).
     Returns the ratio axes."""
     te, tc = truth if truth is not None else (models[0]["edges"], models[0]["truth"])
+    # the upper panel is log: an empty bin and the outer edges would drop to the frame floor (cold read 2026-12-18)
+    _pos = lambda v: np.where(np.asarray(v, float) > 0, np.asarray(v, float), np.nan)
     te, tc = np.asarray(te, float), np.asarray(tc, float)
     filled = np.flatnonzero(tc)
     lo, hi = te[filled[0]], te[filled[-1] + 1]
@@ -766,10 +768,10 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
             e, t = np.asarray(m["edges"], float), np.asarray(m["truth"], float)
             f = np.flatnonzero(t)
             lo, hi = min(lo, e[f[0]]), max(hi, e[f[-1] + 1])
-            ax.stairs(t, e, color="k", label=lab, zorder=5,   # solid: a process is told by line width (storyline4b)
+            ax.stairs(_pos(t), e, color="k", label=lab, zorder=5, baseline=None,   # solid: a process is told by line width (storyline4b)
                       **({"lw": m["style"]["lw"]} if "lw" in m.get("style", {}) else {}))   # a process told by line width
     else:
-        ax.stairs(tc, te, color="k", label="truth", zorder=5)   # first in the legend, on top of the predictions
+        ax.stairs(_pos(tc), te, color="k", label="truth", zorder=5, baseline=None)   # first in the legend, on top of the predictions
     rats = []
     for m in models:
         e, q, t = np.asarray(m["edges"], float), np.asarray(m["pred"], float), np.asarray(m["truth"], float)
@@ -811,7 +813,7 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
     any_lone, thin = False, []
     for m, rat in zip(models, rats):
         st = m.get("style", {})
-        ax.stairs(np.asarray(m["pred"], float), np.asarray(m["edges"], float), label=m["label"], **st)
+        ax.stairs(_pos(m["pred"]), np.asarray(m["edges"], float), label=m["label"], baseline=None, **st)
         # beyond explicit limits: drawn at the edge ("edge"), or left out ("hide": the caller names those bins)
         rr = np.where(rat > 0, rat, np.nan) if zero else rat if auto else np.clip(rat, *ratio) if beyond == "edge" else np.where((rat < ratio[0]) | (rat > ratio[1]), np.nan, rat)
         r.stairs(rr, np.asarray(m["edges"], float), baseline=None, **st)

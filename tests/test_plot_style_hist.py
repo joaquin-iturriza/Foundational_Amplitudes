@@ -362,3 +362,16 @@ def test_ratio_tick_labels_do_not_touch():
     ys = sorted(r.transData.transform([(0, v) for v in r.get_yticks() if lo <= v <= hi])[:, 1])
     fs_px = mpl.font_manager.FontProperties(size=mpl.rcParams["ytick.labelsize"]).get_size_in_points() * fig.dpi / 72
     assert len(ys) >= 2 and all(b - a >= fs_px for a, b in zip(ys, ys[1:])), (r.get_yticks(), ys, fs_px)
+
+
+def test_no_drop_to_floor():
+    """empty bins and the outer edges draw no line to the log floor (cold read 2026-12-18 of storyline4b: the truth
+    and predictions fell to 1e-3 at the x edges, stretching the y range over no data)"""
+    e = np.arange(11.0)
+    t = np.array([0, 0, 5, 10, 20, 10, 5, 0, 0, 0])
+    m = dict(label="m", edges=e, truth=t, pred=np.array([0, 1, 5, 10, 40, 10, 1, 0, 0, 2]))
+    fig, ax = ps.figure()
+    ps.true_pred_hist(ax, [m])
+    for p in ax.patches:
+        v = p.get_data().values
+        assert p.get_data().baseline is None and np.all(np.isnan(v) | (v > 0))
