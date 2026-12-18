@@ -217,7 +217,7 @@ def facts(d):
     """per exchange class: verdict counts, a(0.01) range and largest sigma(0.01) per verdict, the power-corrected fit's
     agreement count; per U: the sides keeping a double log under forward=True and under forward='channel'"""
     cf, sm = closed_form(d), summary(d)
-    out = {"n_pools": len(d), "n_sides": sum(1 for e in sm["pools"].values() for s in "tu" if s in e)}
+    out = {"n_pools": len(d), "n_catalog": sum(1 for k in d if k.startswith("v4_")), "n_sides": sum(1 for e in sm["pools"].values() for s in "tu" if s in e)}
     for cls, sel in (("gluon", lambda e: e["C_x"] > 2), ("quark", lambda e: e["C_x"] < 2)):
         es = [e for e in cf.values() if sel(e)]
         o = out[cls] = {"n": len(es), "pc_holds": sum(bool(e.get("pc_holds")) for e in es)}
@@ -227,8 +227,13 @@ def facts(d):
             a = [e["a"][0.01] for e in ev if 0.01 in e["a"]]
             if a:
                 o[v.replace(" ", "_")].update(a01_min=min(a), a01_max=max(a), sig01_max=max(e["sigma"][0.01] for e in ev if 0.01 in e["a"]))
-        a2 = [e["a"][0.2] for e in es if 0.2 in e["a"]]
-        o["a02_min"], o["a02_max"] = min(a2), max(a2)
+            a2 = [e["a"][0.2] for e in ev if 0.2 in e["a"]]
+            if a2:
+                o[v.replace(" ", "_")].update(a02_min=min(a2), a02_max=max(a2))
+        nv = [e for e in es if e["verdict"] == "no verdict"]
+        # why a side has no verdict: its 0.01 window too thin for both fits, else 3 sigma(0.01) over the bar
+        o["no_verdict"]["n_floor"] = sum(1 for e in nv if 0.01 not in e["a"])
+        o["no_verdict"]["n_noise"] = sum(1 for e in nv if 0.01 in e["a"])
     out["fails"] = sorted(k for k, e in cf.items() if e["verdict"] == "fails")
     out["left_true"], out["left_channel"] = sm["n_left"], sm["n_channel"]["double log left"]
     return out
