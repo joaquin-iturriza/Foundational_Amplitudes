@@ -1,6 +1,6 @@
 """Replay of context_guard.compacted_agent on every recorded SessionStart:compact event since 2026-10-29 (transcripts read in place): which session compacted, the main one or a subagent, against what the hook would say.
 
-    python3 tools/compaction_replay.py <hooks dir, e.g. .claude/hooks> [--until ISO]
+    python3 tools/retired/compaction_replay.py <hooks dir, e.g. .claude/hooks/retired> [--until ISO]
 
 --until: only events before it (a closed window reproduces). The last line printed is one JSON object: events, right,
 main and agent events, the distinct agents, and the agent events before the fix (4550ed8c, 2026-11-04T19:23:34Z),
