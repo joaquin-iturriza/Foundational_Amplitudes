@@ -1156,9 +1156,10 @@ def budget_gate():
 
 
 # the stop_*, submit_replay, submit_scenarios and review_* groups went with plan_check, stop_conditions, the placement
-# and design checks and review_backlog (design 2026-12 C10)
+# and design checks and review_backlog (design 2026-12 C10); scenarios_via_dispatch with them: the only hook the retired setup
+# suite ran through the dispatcher was plan_check
 GROUPS = {"fixtures": fixtures, "incident_tool": incident_tool, "dispatcher": dispatcher,
-          "switch_a": switch_a, "scenarios_via_dispatch": scenarios_via_dispatch,
+          "switch_a": switch_a,
           "stop_acked_runs": stop_acked_runs, "submit_budget": submit_budget,
           "attribution": attribution, "guards_selftest": guards_selftest, "run_end_markers": run_end_markers,
           "budget_gate_reading": budget_gate_reading, "budget_gate": budget_gate}
