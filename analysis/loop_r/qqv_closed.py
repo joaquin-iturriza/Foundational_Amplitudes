@@ -288,7 +288,7 @@ print("QQVCLOSED " + json.dumps(out))
 '''
 
 
-WS = 10.0 ** -np.arange(0.7, 6.01, 0.25)   # windows of the synthetic read, w = 0.2 down to 1e-6
+WS = 10.0 ** -np.arange(0.7, 6.01, 0.05)   # windows of the synthetic read, w = 0.2 down to 1e-6
 
 
 def synth_a(proc, w, n=4000):
@@ -313,6 +313,9 @@ def facts():
             "fit_diff_max": max(abs(d[k][s][f"truth_w{w}"][0] - d[k][s][f"closed_w{w}"][0]) for k, s, w in sides),
             "aa_a01": [min(d[k][s]["truth_w0.01"][0] for k in d for s in "tu" if d[k]["proc"] == "aa"),
                        max(d[k][s]["truth_w0.01"][0] for k in d for s in "tu" if d[k]["proc"] == "aa")],
+            # events below 0.01 over those below 0.05 on each q q~ side (0.2 for events spread evenly in |t|/s)
+            "n01_over_n05": [f(d[k][s]["n_w0.01"] / d[k][s]["n_w0.05"] for k in d if k.startswith(("v4_bbx", "v4_ddx"))
+                               and d[k]["proc"] in ("aa", "ag") for s in "tu") for f in (min, max)],
             "synth": {p: {f"{w:.0e}": synth_a(p, w) for w in (1e-2, 1e-4, 1e-6)} for p in ("aa", "ag")}}
 
 
@@ -329,14 +332,19 @@ def plot():
             for w in (0.2, 0.05, 0.01):
                 if f"truth_w{w}" in v[s]:
                     recs.append({"arm": "tr_" + v["proc"], "x": w, "y": v[s][f"truth_w{w}"][0]})
+                    recs.append({"arm": "pe_" + v["proc"], "x": w, "y": v[s][f"closed_w{w}"][0]})
     spec = {"kind": "metric", "out": "analysis/loop_r/figs/qqv_closed", "records": recs, "xscale": "log",
-            "xlabel": r"$w$, the window $|t_{\rm side}|/\hat s<w$", "legend": "upper right",
+            "xlabel": r"$w$, the window $|t_{\rm side}|/\hat s<w$", "legend_cell": True,
             "ylabel": r"$a$ in $V/B-U_{\rm dl}=aL^2+bL+c$, $L=\ln(\hat s/|t_{\rm side}|)$",
             "hline": {"y": CF, "label": r"$C_F=4/3$"},
-            "arms": {"cl_aa": {"label": r"published, $q\bar q\to\gamma\gamma$", "color": "blue", "marker": None},
-                     "cl_ag": {"label": r"published, $q\bar q\to g\gamma$", "color": "red", "marker": None},
-                     "tr_aa": {"label": r"our pools, $q\bar q\to\gamma\gamma$", "color": "blue", "marker": "o", "line": ""},
-                     "tr_ag": {"label": r"our pools, $q\bar q\to g\gamma$", "color": "red", "marker": "s", "line": ""}}}
+            "arms": {"cl_aa": {"label": r"published, even in $|t|/\hat s$, $q\bar q\to\gamma\gamma$", "color": "blue", "marker": None},
+                     "cl_ag": {"label": r"published, even in $|t|/\hat s$, $q\bar q\to g\gamma$", "color": "red", "marker": None},
+                     "tr_aa": {"label": r"our pools' truth, $q\bar q\to\gamma\gamma$", "color": "blue", "marker": "o", "line": "", "ms": 4},
+                     "tr_ag": {"label": r"our pools' truth, $q\bar q\to g\gamma$", "color": "red", "marker": "s", "line": "", "ms": 4},
+                     "pe_aa": {"label": r"published, our pools' events, $q\bar q\to\gamma\gamma$", "color": "blue", "marker": "o",
+                               "line": "", "open": True, "ms": 9},
+                     "pe_ag": {"label": r"published, our pools' events, $q\bar q\to g\gamma$", "color": "red", "marker": "s",
+                               "line": "", "open": True, "ms": 9}}}
     os.makedirs(os.path.join(HERE, "data", "curve_specs"), exist_ok=True)
     f = os.path.join(HERE, "data", "curve_specs", "qqv_closed.json")
     json.dump(spec, open(f, "w"), indent=1)

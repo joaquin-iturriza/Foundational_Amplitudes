@@ -198,7 +198,7 @@ def _legend_box(spare, ax):
             hh = hh[0]
         if isinstance(hh, Line2D):
             spare.plot([], [], label=lab, color=hh.get_color(), marker=hh.get_marker(), ls=hh.get_linestyle(),
-                       lw=hh.get_linewidth(), ms=hh.get_markersize())
+                       lw=hh.get_linewidth(), ms=hh.get_markersize(), mfc=hh.get_markerfacecolor())   # an open marker stays open
         elif isinstance(hh, StepPatch) and not hh.get_fill():   # an unfilled histogram: its line
             spare.plot([], [], label=lab, color=hh.get_edgecolor(), ls=hh.get_linestyle(), lw=hh.get_linewidth())
         else:
