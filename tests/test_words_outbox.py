@@ -340,7 +340,28 @@ def test_c5_routine_ready_step_nothing_in_flight_is_not_routine():
     w.ob.add(S, B, w.report(B, "acked one run event", routine=True)[34:-17], "in context")
     msg = w.ob.take([S], w.tr)
     assert "ROUTINE, but ft_edge has a ready step" in msg and "acked two run events" in msg
-    assert "acked one run event" not in msg and "1 routine one(s) not sent" in msg
+    assert "acked one run event" not in msg and "routine" not in msg.split("\n")[0]
+    assert all(e["state"] == "sent" for e in w.entries())                 # the routine one too, unprinted
+
+
+def test_c5_only_routine_reports_held_no_exit_after_10_minutes():
+    w = World()
+    p = w.holder()
+    assert w.prompt(w.report(A, "acked a run event", routine=True))["decision"] == "block"
+    es = w.entries()
+    es[0]["time"] -= w.ob.WINDOW_S + 60
+    w.ob.save(S, es)
+    time.sleep(1.0)
+    assert p.poll() is None                                               # no exit: nothing would be sent
+    assert w.hook("outbox_hook.py", "stop", {"hook_event_name": "Stop"})[0] == 0     # and no refusal for it
+    assert w.prompt(w.report(B, "a finding")) ["decision"] == "block"
+    es = w.entries()
+    es[1]["time"] -= w.ob.WINDOW_S + 1
+    w.ob.save(S, es)
+    stdout, _ = p.communicate(timeout=10)
+    assert "HOLDER: window" in stdout                                     # a real report makes the window
+    msg = w.ob.take([S], w.tr)
+    assert "a finding" in msg and "acked a run event" not in msg and all(e["state"] == "sent" for e in w.entries())
 
 
 def test_c5_routine_with_a_pending_wait_stays_routine():

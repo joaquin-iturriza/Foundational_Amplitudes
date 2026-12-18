@@ -4,7 +4,8 @@
     python3 tools/batch_timer.py [--session S]        run it with Bash run_in_background; restart it after each `take`
 
 It writes its pid file (.claude/outbox/batch_timer.FA.<session>.pid: pid and start ticks) and exits only when the
-oldest held report is 10 minutes old, or when Joaquin's pause is lifted with reports held. Its exit is the harness's
+oldest held report that is not routine is 10 minutes old, or when Joaquin's pause is lifted with such a report held.
+Held ROUTINE reports never make it exit; `take` marks them sent with no message. Its exit is the harness's
 notice that wakes the session; the last line it prints says what to do. While a holder runs and its launch has no
 notice in the transcript, the outbox hook holds reports instead of starting a turn for each.
 
@@ -65,15 +66,34 @@ def quick_exits(session, t):
     return n
 
 
-def oldest_held(session):
-    held = [e["time"] for e in outbox.load(session) if e["state"] == "held"]
+_routine_seen = {}          # report id -> (time checked, why it is not routine or None)
+
+
+def oldest_held(session, transcript):
+    """the time of the oldest held report that is not routine, or None. A ROUTINE report never makes the window
+    (nothing would be sent, and a turn must print text), unless outbox.not_routine() says it is not routine; that
+    reading is redone at most once a minute."""
+    held = []
+    for e in outbox.load(session):
+        if e["state"] != "held":
+            continue
+        if e["routine"]:
+            t, why = _routine_seen.get(e["id"], (0, None))
+            if time.time() - t > 60:
+                why = outbox.not_routine(e, transcript)
+                _routine_seen[e["id"]] = (time.time(), why)
+            if not why:
+                continue
+        held.append(e["time"])
     return min(held) if held else None
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--session", default=os.environ.get("CLAUDE_CODE_SESSION_ID") or "?")
-    s = ap.parse_args(argv).session
+    ap.add_argument("--transcript", help="the session's transcript (default: found from the session id)")
+    a = ap.parse_args(argv)
+    s, tr = a.session, a.transcript or outbox.transcript_of(a.session)
     os.makedirs(outbox.DIR, exist_ok=True)
     pid, t0 = os.getpid(), time.time()
     ticks = outbox.proc_ticks(pid)
@@ -102,7 +122,7 @@ def main(argv=None):
             open(beat_path(s, pid), "w").close()
             if t - t0 > HEAL_S and outbox.broken(s):
                 os.unlink(outbox.path(s, "broken"))
-            old = oldest_held(s)
+            old = oldest_held(s, tr)
             if outbox.paused():
                 was_paused = True
             elif was_paused and old is not None:

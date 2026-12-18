@@ -520,7 +520,8 @@ def stop(inp):
     session, transcript = inp.get("session_id") or "?", inp.get("transcript_path")
     if transcript:
         scan_queued(session, transcript)
-    held = [e for e in load(session) if e["state"] == "held"]
+    # held ROUTINE reports need no wake: the holder never exits for them and take marks them sent unprinted
+    held = [e for e in load(session) if e["state"] == "held" and (not e["routine"] or not_routine(e, transcript))]
     if not held or paused() or broken(session) or holder_alive(session, transcript):
         return 0, ""
     if "DO NOT RESTART" in last_holder_notice(transcript):
@@ -617,7 +618,6 @@ def questions():
 
 def take(sessions, transcript):
     out, ids = [], {}
-    routine_n = 0
     for s in sessions:
         for e in load(s):
             if e["state"] == "sent":
@@ -626,8 +626,7 @@ def take(sessions, transcript):
             if e["routine"]:
                 why = not_routine(e, transcript)
                 if not why:
-                    routine_n += 1
-                    continue
+                    continue                      # marked sent below, never printed
                 out.append("--- [%s] from %s at %s: ROUTINE, but %s: start a worker for it (design C3)\n%s" % (
                     e["id"], e["agent"], iso(e["time"]), why, body_text(e["body"])))
             elif e["state"] == "in context":
@@ -637,11 +636,14 @@ def take(sessions, transcript):
                 out.append("--- [%s] from %s at %s\n%s" % (e["id"], e["agent"], iso(e["time"]), body_text(e["body"])))
     for s, i in ids.items():
         set_state(s, set(i), "sent")
-    head = "OUTBOX: %d report(s) for Joaquin in one message%s." % (
-        len(out), (", %d routine one(s) not sent" % routine_n) if routine_n else "")
+    head = "OUTBOX: %d report(s) for Joaquin in one message." % len(out)
     tail = [] if paused() else ["Restart the holder now: Bash with run_in_background, `python3 tools/batch_timer.py`."]
     return "\n".join([head] + out + ["", "Open questions (end the message with this list, marker line included):",
                                      questions(), ""] + tail)
+
+
+def transcript_of(session):
+    return next(iter(glob.glob(os.path.expanduser("~/.claude/projects/*/%s.jsonl" % session))), None)
 
 
 def main(argv=None):
@@ -653,7 +655,7 @@ def main(argv=None):
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--lift", action="store_true")
     a = ap.parse_args(argv)
-    tr = a.transcript or next(iter(glob.glob(os.path.expanduser("~/.claude/projects/*/%s.jsonl" % a.session))), None)
+    tr = a.transcript or transcript_of(a.session)
     allsess = sorted(os.path.basename(p)[:-6] for p in glob.glob(os.path.join(DIR, "*.jsonl")))
     if a.cmd == "take":
         print(take(allsess if a.all else [a.session], tr))
