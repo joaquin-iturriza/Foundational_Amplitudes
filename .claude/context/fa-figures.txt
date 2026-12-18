@@ -7,8 +7,8 @@ tools: SendUserFile
   it, and a separate figure script only carries `# plot.py cannot: <why>`.
 - Save through `ps.save(fig, base)`, one file per figure, its panels and the legend inside one axes
   (`ps.legend`; `ps.legend_cell` and `ps.shared_legend` are refused on save): it writes `.png` and `.pdf` with the same
-  basename and `<base>.legend.txt`; never `fig.savefig`. Figures are gitignored (on disk, not committed). Single-format
-  exceptions go in `.claude/figure_pair_ignore.txt`.
+  basename and `<base>.legend.txt`; never `fig.savefig`. Figures are gitignored (on disk, not committed). A png
+  without its .pdf twin is refused at send.
 - Load the figure-style skill before drawing. Binding, whatever a sibling script does:
   - a figure reads without the text: what is compared is named on it by its short arm name (a legend entry, at most
     two lines of 40 characters), each axis its formula (study-worker.md), a scanned parameter is a named colour bar, no internal
@@ -23,10 +23,10 @@ tools: SendUserFile
   - data is never clipped, masked or dropped for appearance.
   - a label's notation stays as the series has it ($\sqrt{\hat s}$, never $\hat s^{1/2}$); a collision is fixed by layout
     (spacing, figure height), never by rewriting a symbol.
-- `ps.save` prints `!!` for each breach it sees; `send_check` refuses a figure with one, one without its legend file
-  or drawn by uncommitted code, a panel file or legend strip, and a caption that leaves a symbol entry undefined; a figure of the paper draft goes as made by `tools/draft_figure.py <label>`.
+- `ps.save` prints `!!` for each breach it sees; `send_check` refuses a png without its .pdf twin, an unchanged resend [D857], a
+  figure in `.claude/forbidden_figs.txt` and TF32 in a caption or legend file [D885]; its other findings are notes; a figure of the paper draft goes as made by `tools/draft_figure.py <label>`.
 - The send record is `.claude/.sent_figs` (sha1 plus basename, written by `record_sent` in `.claude/hooks/send_check.py`); an entry is matched by sha1.
   Each send also stores a copy of the figure's `<base>.data.json` (plotted points by legend label) as
-  `.claude/.sent_data/<png sha1>.json`. A resend of a figure of a sent family needs a caption line `Changed points:`;
-  when that figure's own sent version has stored data, the line names every series whose points moved
-  (`python3 .claude/hooks/send_check.py --changes <png>` lists them) [D778].
+  `.claude/.sent_data/<png sha1>.json`. A resend of a figure of a sent family carries a caption line `Changed points:`; when that figure's own
+  sent version has stored data, the line names every series whose points moved
+  (`python3 .claude/hooks/send_check.py --changes <png>` lists them; a missing one is noted) [D778].

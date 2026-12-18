@@ -18,12 +18,13 @@ Before a full queue
 
 While it runs
 - The supervisor resubmits workers of an approved queue within its limits, and only while its layout is current; it
-  acks a worker that hit its planned limit; a failed task goes to the owner, never back in the queue on its own.
+  acks a worker that hit its planned limit; a failed task is recorded broke and counts in the study worker's `site wait`; never back in
+  the queue on its own.
 - Never replan under live workers: `lhe_parts park Q` first (unclaimed tasks moved aside, workers end with the runs
   they hold), then plan the new queue with `--skip-claimed Q`. A worker started under an older layout returns its task
   (StaleLayout) instead of building a run of the old layout under the new name; `lhe_parts requeue` moves such tasks
   back, nothing deleted.
-- Past 2× the target the supervisor raises an ALERT: read where the time goes (yields, run time, queue wait) from
+- Past 2× the wall-time target in the study's section, read where the time goes (yields, run time, queue wait) from
   `lhe_parts yields --queue Q` and the run records before changing anything.
 
 After

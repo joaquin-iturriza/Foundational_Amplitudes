@@ -31,8 +31,8 @@ change); this skill holds how the text reads.
    tense only in the outlook or conclusions.
 8. **No internal names and no history.** No run, sweep, arm or recipe names, no "Version 1", no compile or trial
    counts, no account of how a result was obtained or what was tried first. A thing is named by what it is (a
-   process by its reaction, a pretraining by what it trained on). The same rule for figures is enforced by
-   `.claude/hooks/send_check.py`, with accepted terms in `docs/glossary.txt`.
+   process by its reaction, a pretraining by what it trained on). For figures, `.claude/hooks/send_check.py`
+   notes such names, with accepted terms in `docs/glossary.txt`.
 9. **A result is shown in a plot or not at all.** A value read off a plotted figure counts as shown and is stated
    where it makes a point: a gain read from two plotted curves (fine-tune against scratch), a count of plotted
    points, a position on an axis, with the figure cited. What no figure shows (a number from a run, an aggregate

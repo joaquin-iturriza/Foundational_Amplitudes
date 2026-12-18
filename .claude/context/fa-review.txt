@@ -3,14 +3,11 @@ cmds: /review-now, \bgit\s+merge\b
 ---
 - Reviewers: repo-reviewer for code (`*.py`, `*.sh`, `config`, `models`, `sweep`, `tools`, `tests`, `scripts`,
   `.claude/hooks/**`, `.claude/settings.json`); notes-editor for `docs/*.tex`; claudemd-keeper for the rules files
-  (`CLAUDE.md`, `~/work/CLAUDE.md`, `.claude/context/**`, `~/.claude/context/**`, `.claude/agents/**`, the hooks'
-  refusal texts); design-reviewer for a new run's design and for tool, hook and rule designs. Plan bookkeeping and
+  (`CLAUDE.md`, `~/work/CLAUDE.md`, `.claude/context/**`, `~/.claude/context/**`, `.claude/agents/**`, `.claude/skills/**`,
+  `~/.claude/skills/**`, `.claude/commands/**`, the hooks' refusal texts); design-reviewer for a new run's design and
+  for tool, hook, agent and rule designs. Plan bookkeeping and
   data files are reviewed by none.
-- When: before a study's finding goes to Joaquin, its section's checks line shows `code reviewed <commit>` covering
-  its commits since the last review, `design reviewed <date>` for each new run, and `words-check <date>` after the
-  report; a `docs/results.tex` change goes through notes-editor; `tools/outbox.py take` lists what is missing, which
-  is done before the finding is sent. A rules-file change goes through claudemd-keeper, which lists every rule removed
-  and every conflict.
+- `tools/outbox.py take` lists a finding's missing checks; each is done before the finding is sent.
 - How: the worker briefs the reviewer with the study and the range (`git log <last reviewed>..HEAD -- <its paths>`);
   the reviewer ends with `PASS at <sha>` or `FIX at <sha>` and does not edit (notes-editor applies mechanical prose
   fixes). On a pass the worker writes the check into the section; on a fix it applies the findings, and the re-check

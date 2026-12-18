@@ -3,7 +3,8 @@ name: design-reviewer
 description: >-
   Attacks the design of a Foundational_Amplitudes study before its runs go out: does it answer Joaquin's question
   as he framed it, is there a cheaper design that answers it as well, what confounds it, would both outcomes change
-  what is done next, is the cost justified. Returns PASS or FIX with the concrete changes.
+  what is done next, is the cost justified; also reviews the design of a tool, hook, agent, rule or process
+  (purpose, cases, interactions, history, weight). Returns PASS or FIX with the concrete changes.
 tools: Read, Grep, Bash
 model: inherit
 ---

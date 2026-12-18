@@ -38,10 +38,9 @@ without the text and with at most a glance at a short caption.
 - **One legend names every curve in full** where a figure's curves cross two attributes (arm and $D_{\rm train}$),
   placed where it covers no data; never legend titles split across panels.
 - **One file per figure** (the group's no-subfigure rule): all panels and the legend in one `ps.save`; never
-  `ps.save_panels`, never `ps.legend_strip` (both now leave a warning that `send_check` refuses). To change a layout,
+  `ps.save_panels`, never `ps.legend_strip` (both now leave a warning that `send_check` notes). To change a layout,
   redraw the figure.
-- **The legend is inside the figure**: in a panel corner (`ps.legend`), or in the spare cell of a 2x2 holding three
-  panels (`ps.legend_cell`). Its font may drop to `LEGEND_MIN_PT` (7.5pt) for now.
+- **The legend is inside the figure**: in a panel corner (`ps.legend`). Its font may drop to `LEGEND_MIN_PT` (7.5pt) for now.
 - **Captions are short**: what the figure shows and the setting (process, data size); no seed counts in a
   paper caption (Joaquin 2026-11-17); nothing the figure already says, no list of definitions.
 - **Readable, but short** (Joaquin 2026-11-17, "before we swing completely in the other direction"):
@@ -50,7 +49,7 @@ without the text and with at most a glance at a short caption.
   - the training-set size is $D_{\rm train}$ (axis `training events $D_{\rm train}$`, legend `$D_{\rm train}=10^2$`),
     never a bare $D$;
   - a scanned parameter has one short name, the same on its colour bar and on any axis that carries it;
-  - the y label of an error is `MSE$(\log|\mathcal{M}|^2)$` alone, never "in the bin / decade / window";
+  - the y label of an error is the measure alone (the median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$ as the headline, `MSE$(\log|\mathcal{M}|^2)$` beside it), never "in the bin / decade / window";
   - a number drawn in a panel sits on the mark it belongs to (a factor on its arrow), never under the process label;
   - a tick label is one line.
 
@@ -101,17 +100,16 @@ cannot hold standard plot boxes at that column count. Fix it structurally:
 
 | symptom | fix |
 |---|---|
-| 3 panels | one `ps.figure(2, 2)`, the legend in the fourth cell (`ps.legend_cell`), or one column |
+| 3 panels | one column (3x1) |
 | a row between 6.5 and 8.2 in | nothing — wrap it in `\widerow` and let it overhang the margins |
 | a row over 8.2 in | shorten the longest tick or legend label; only then fewer columns |
 | 3 or more columns | 2 columns and more rows (never 3 across) |
-| legend outside the axes | put it inside; use `ps.make_room` to open space, or the spare cell |
+| legend outside the axes | put it inside; use `ps.make_room` to open space |
 | a panel spanning two cells | split the figure; every panel is one cell (the ratio inset `ps.hist_ratio` puts under its histogram is part of that cell, never a cell of its own) |
 
 ## Grids: one file per figure
 
-**`ps.figure` is for 1x1, 1x2, 2x2 and, for three panels, 2x2 with the legend in the fourth cell
-(`ps.legend_cell(axs[1][1], axs[0][0])`) or 3x1.** Never 3 across, never 4 across, never a panel spanning two
+**`ps.figure` is for 1x1, 1x2, 2x2 and, for three panels, 3x1.** Never 3 across, never 4 across, never a panel spanning two
 cells, never a hole: `ps.save` warns on an empty cell that holds no legend. Panels as files of their own
 (`ps.panels`, `ps.save_panels`) and a legend strip (`ps.legend_strip`) are retired (Joaquin 2026-11-17).
 
@@ -160,11 +158,9 @@ ps.save(fig, "analysis/divergences/figs/my_figure")   # writes .png AND .pdf
   them. Two figures once shipped with `lw=2.8, ms=9` and visibly heavier lines than the rest of
   the document. The only legitimate exception is when line weight *encodes* something (a thick
   translucent "truth" band under a thin dashed "model"), and then it needs a comment saying so.
-- `ps.save(fig, base)` — lays out, checks the invariant, writes **both** `.png` and `.pdf`. A
-  `Stop` hook blocks the turn if one is missing. It also writes `<base>.legend.txt` (the drawing script and its git
-  blob, the style warnings, the legend entries): `send_check` sends only a figure with one, drawn by a committed
-  script, without warnings, whose caption defines every entry. A figure saved any other way (`fig.savefig`, a
-  montage) cannot be sent.
+- `ps.save(fig, base)` — lays out, checks the invariant, writes **both** `.png` and `.pdf`. `send_check`
+  refuses a png whose .pdf is missing. It also writes `<base>.legend.txt` (the drawing script and its git blob, the
+  style warnings, the legend entries); a warning, an uncommitted script or an undefined entry is a note.
 
 ## Standard placements — do not vary these per figure
 
@@ -176,8 +172,8 @@ precisely what the reader notices.
 |---|---|
 | legend | **`ps.legend(ax, "upper left")` — inside the axes, in a CORNER.** `ps.legend` rejects anything else. `ps.make_room` then grows the y-range until it is clear of the data. |
 | legend entry | **plain words naming the curve, at most two lines of 40 characters** (`from scratch`, `AdamW optimizer`, `pretrained on processes\nsampled from PDFs`). A symbol entry is allowed only where the axis or another entry defines it. `ps.save` warns `!!` on a longer entry and `send_check` refuses the figure. |
-| legend that will not fit | let `ps.legend` drop the font (it goes to `LEGEND_MIN_PT`, 7.5pt), then shorten the words, then the spare cell. |
-| legend, which panel | **one legend per figure**, in whichever panel has room or in the spare cell; a panel whose curves differ from the others' carries its own. |
+| legend that will not fit | let `ps.legend` drop the font (it goes to `LEGEND_MIN_PT`, 7.5pt), then shorten the words. |
+| legend, which panel | **one legend per figure**, in whichever panel has room; a panel whose curves differ from the others' carries its own. |
 | process label | `ps.process_label(ax, ...)`, default **upper right**. Do not pick a corner per figure. It **names the process only**: a stratum, cut, energy, event count or model goes in the caption. |
 | colourbar | **`ps.colorbar(ax, mappable, label)` — vertical, immediately right of its own panel.** Always, and one per panel that needs a scale. Not below, not on top, not in an inset. |
 | headroom | `ps.headroom` gives every plot the same clear band above and below the data. Do not hand-tune `ylim` for appearance. |
@@ -215,8 +211,7 @@ reach for factorising only when the two factors are genuinely independent and th
 already thinks in them.
 
 An outside legend is not allowed (Joaquin 2026-11-17): `ps.shared_legend` and any `fig.legend` record a `!!` warning
-and `send_check` refuses the figure. Put the legend inside a panel (`ps.legend_free`) or in a spare grid cell
-(`ps.legend_cell`).
+and `ps.save` refuses the figure. Put the legend inside a panel (`ps.legend_free`).
 
 ## True against predicted distributions: the one layout
 
@@ -233,7 +228,7 @@ The reference is the paper's Fig. 8, `analysis/data_saving/example_reruns.py` (f
 | ratio limits | fixed per figure (default 0.5 to 1.5, `log_ratio` for spreads of a decade); values beyond are drawn at the edge. A ratio is drawn in every bin with true events: no minimum-count mask. |
 | truth | black line, first in the legend, on top. |
 | in-panel text | **the process label only.** A stratum, cut, energy or event count goes in the caption, never in the panel. |
-| several panels | one `ps.figure`, the legend in a panel or the spare cell; right-hand panels drop the ratio y label. |
+| several panels | one `ps.figure`, the legend in a panel; right-hand panels drop the ratio y label. |
 
 ## Include at natural size in LaTeX
 

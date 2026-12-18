@@ -1,10 +1,10 @@
 ---
 description: Run the reviewers on a study's unreviewed work (its commits since the section's last code reviewed)
-allowed-tools: Bash, Task
+allowed-tools: Bash, Agent
 ---
 
 `$ARGUMENTS` names the studies (their `STUDIES.md` section names). For each, read its section's `checks` line
-and run, **in parallel** (one message, several Task calls):
+and run, **in parallel** (one message, several Agent calls):
 
 - `repo-reviewer` on its code commits since its last `code reviewed <commit>` (the range and the study named in
   the brief);

@@ -20,7 +20,8 @@ cmds: \bhook_incident\.py\b
   Monitor or background job-poll loop; `site wait` and `tools/batch_timer.py` pass), the user-level `sleep_guard.sh`
   (foreground waits over 5 s), `worktree_fold_guard.sh` (`git worktree remove` or `rm -r` of a worktrees/ path before
   its fold), `part_hold_guard.py` (a held part of an item), `no_blocking_question.sh` (AskUserQuestion),
-  `send_check.py` (a png without its pdf twin, an identical resend; run ids and internal codes are notes),
+  `send_check.py` (a png without its pdf twin, an identical resend [D857], a figure in
+  `.claude/forbidden_figs.txt`, TF32 in a caption or legend file [D885]; run ids and internal codes are notes),
   `studies_write_guard.py` (a Write of an existing STUDIES.md), `outbox_hook.py stop` (the one turn-end check,
   refused once per turn: no batch holder running, no live or a hung supervisor, a question to Joaquin without the
   open-question list's marker line; passing when broken, paused or told not to restart). Mechanics: `words_log.py`

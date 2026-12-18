@@ -12,8 +12,9 @@ cmds: \bsite\s+(submit|run|env|sync|copy)\b.*\bFA\b, \bscontrol\b
 | Env activation | `sites/activate.sh` — resolves the site (`CCORCH_SITE`, exported by `site submit`, else sniffed from its own path), activates that site's env, exports `PROJECT_DIR`, `WORK`, `SCRATCH`, `DATA_DIR`, `SUBMIT_DIR` |
 | Tier-0 mirror | `~/.local/share/ccorch/artifacts/FA/<run>/` (`site fetch`) |
 
-- Jean Zay: A100 through `itg@a100`/`gpu_p5` (`-C a100`, QOS `qos_gpu_a100-t3`); `itg@v100` is in over-consumption. A
-  pending job moved by `scontrol` needs Account, Partition, Features and QOS, else it sits on `InvalidQOS`.
+- Jean Zay: two placements (`variants` in `sites/sites.yaml`: `itg@v100` on gpu_p2,gpu_p13; `itg@a100` on gpu_p5,
+  `-C a100`); `site submit` sends a job to the one that starts sooner, an A100 only above 16 GB of GPU memory; no
+  `--qos`, no `--mem`. A pending job moved by `scontrol` needs Account, Partition, Features and QOS, else it sits on `InvalidQOS`.
 - lxplus: HTCondor, code on EOS, submission from AFS; its ssh master needs a 2FA code only Joaquin can enter.
 - CC-IN2P3 (`sites/sites.yaml`): `account: lpnhe`, `partition: gpu_v100,gpu_h100` (whichever starts first), `qos: gpu`,
   one GPU through `--gpus=1`, template `mem: 32G`; CPU jobs go to `htc` with `--mem-per-cpu`. `gpu_h100` (3 nodes of 4

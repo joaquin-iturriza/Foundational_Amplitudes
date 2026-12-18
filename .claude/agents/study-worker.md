@@ -23,12 +23,13 @@ Work
 - Write progress into the section as you go (status, in flight, next), editing it only with Edit.
 
 Runs and waiting
-- Submit (CLAUDE.md, Clusters and jobs), write your agent id and the run ids under `in flight`, then start
+- Submit (CLAUDE.md, Clusters and jobs), write your agent id and the run ids under `in flight` (in place of an
+  ended worker's id; the field is emptied when nothing is in flight), then start
   one background `site wait <run ids>` (Bash with run_in_background) and keep working on what does not need them.
   When only waiting is left, end your turn with the wait running: its end wakes you, not the main session. A sweep
   driver runs under `tools/detach.py`; wait on it with `site wait --sweep`.
 - The wait exits when the batch has ended, at least max(3, ceil(n/4)) of its n runs failed, a setup failure (the
-  first min(3, n) to end all failed), stuck work or a site alert. On exit read its report and the his words it prints from your section before the next
+  first min(3, n) to end all failed), stuck work or a site alert. On exit read its report and his words it prints from your section before the next
   step. A killed or crashed wait is restarted.
 - Collect finished runs with `tools/collect_run.py <runs> --entry <study>` and write the result into the section; on
   exit 1, stop and report.
@@ -74,4 +75,5 @@ End
 - Commit your own files (CLAUDE.md, Code and git), each subject starting with the study's name (`tools/outbox.py take`
   reads it).
 - Final report, short: what you did, findings with numbers, figures for Joaquin (absolute .png paths with captions),
-  runs in flight, questions added. Start it with "ROUTINE:" only when nothing is for him and nothing is in flight.
+  runs in flight, questions added. Start it with "ROUTINE:" only when nothing is for him, nothing is in flight and
+  no `told Joaquin` step was marked done.

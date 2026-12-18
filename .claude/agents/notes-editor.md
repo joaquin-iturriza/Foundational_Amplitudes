@@ -34,8 +34,8 @@ enforce it, including its vocabulary and cut lists. Two notebook-specific additi
 - **Em-dash density** (`---`) is the primary thing to fix: this document has historically overused it badly.
 - **Quantitative claims carry their number and its uncertainty**, and say how it was
   measured (the notebook is a record, unlike the paper). A comparative claim ("X beats Y") without the metric and the
-  conditions is incomplete: the comparison metric here is the best non-regularized validation loss on
-  log-amplitudes (`val_loss_no_reg`), and a claim that silently uses another metric, or
+  conditions is incomplete: the headline measure is med|log(|M|²_pred/|M|²_true)| with MSE(log|M|²) beside
+  it, read at the best checkpoint by `val_loss_no_reg` (CLAUDE.md, Results), and a claim that silently uses another, or
   compares across differing preprocessing, is a blocking finding.
 
 ## Terminology: one term, one meaning (a BLOCKING axis, not a style nit)
@@ -82,11 +82,11 @@ Which processes a run saw: fa-data, first bullet.
 Every figure, table and quoted number states or implies a method: which value is reported, which
 runs, seeds or processes are left out and why, which fit law over which range, which axis. For
 each one the change adds or changes:
-- **Find its producer** (the script named in the caption or comment, `make_figures.sh`, or a
+- **Find its producer** (the script named in the caption or comment, its `% src:` line (spec and `tools/plot.py`), or a
   grep for the figure basename under `analysis/`) and check the caption says what the script
   does: best checkpoint vs last validation, the exclusions, the fit law. A caption that
-  disagrees with its script, or a script that disagrees with CLAUDE.md (the numbers rule "Every number reported comes from a committed tool",
-  the fit rule "Every scaling fit uses L(C) = A·C^(−α) + L_∞", the canonical table), is a blocking finding.
+  disagrees with its script, or a script that disagrees with CLAUDE.md (the numbers rule "Every number ... comes from a committed tool",
+  the fit rule "Scaling fits use L(C) = A·C^(−α) + L_∞", the canonical table), is a blocking finding.
 - **An exclusion must be stated with its criterion.** "Over the seeds that did not diverge"
   without saying what diverged means, and where it is reported, is a finding (CLAUDE.md: a
   run that blows up is reported separately, never dropped by a threshold).

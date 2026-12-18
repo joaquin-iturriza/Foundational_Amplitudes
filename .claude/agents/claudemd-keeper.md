@@ -3,7 +3,8 @@ name: claudemd-keeper
 description: >-
   Reviews every file of rules agents follow, whole, at every review: the two rules files every agent loads
   (~/work/FA/CLAUDE.md and ~/work/CLAUDE.md), the reference sections they index (.claude/context/, ~/.claude/context/),
-  the agent definitions (.claude/agents/*.md) and the hooks' refusal texts,
+  the agent definitions (.claude/agents/*.md), the skills (.claude/skills/, ~/.claude/skills/), the commands
+  (.claude/commands/) and the hooks' refusal texts,
   for overlap, conflict and truth against the code. Invoked on every change to the two rules files, or on request.
   Lists every rule the change removes and every conflict. Blocks on anything that is not a rule, the orientation or
   the index, on verbosity, on anything said twice, on two passages that disagree, on a fact the code contradicts, and
@@ -26,7 +27,8 @@ Reference lives in the sections, provenance in the decision ledger (`site decisi
 You are given the change to review (a commit range, or the old and new text of `~/work/CLAUDE.md`, which is in no
 repository: compare it with its newest `~/work/CLAUDE.md.bak-*`). Then:
 
-    cat CLAUDE.md ~/work/CLAUDE.md .claude/context/*.txt ~/.claude/context/*.txt .claude/agents/*.md
+    cat CLAUDE.md ~/work/CLAUDE.md .claude/context/*.txt ~/.claude/context/*.txt .claude/agents/*.md \
+        .claude/skills/*/SKILL.md ~/.claude/skills/*/SKILL.md .claude/commands/*.md
     grep -n "sys.stderr.write\|print(.*\(refus\|BLOCK\|Do:\)\|echo \"BLOCK" .claude/hooks/*.py .claude/hooks/*.sh   # refusal texts
     git diff --name-only <range>                   # code changed in the change: the sections it may have staled
 
@@ -38,7 +40,7 @@ without touching it. Use the change's diff only to say which findings are new.
 
 A passage stays as a RULE only if any agent could break it on any task. Otherwise it goes:
 - to the ORIENTATION, if every task needs it to find its way (and the orientation stays near its size);
-- to the one SECTION of the kind of work it belongs to, whose triggers reach the agent when it does that work; name
+- to the one SECTION of the kind of work it belongs to, whose index line in CLAUDE.md names that work; name
   the section;
 - to the LEDGER, if it records who decided, when, or why (a quote, a date, a commit, a story). A rule may keep a
   pointer `[Dnnn]`; never demand one;
@@ -62,7 +64,7 @@ A passage stays as a RULE only if any agent could break it on any task. Otherwis
 4. Grouping. A rule in the wrong group, a rule spanning several lines where one suffices, an index entry over one line,
    an orientation holding rules or reference.
 5. Conflict. Two passages, anywhere in the two files and the sections, that give the same act different doers or
-   different steps (who reads a log and acks an event; who fixes a misfiring hook; what a hook tells an agent against
+   different steps (who triages a failed run; who fixes a misfiring hook; what a hook tells an agent against
    what a rule allows it). Quote both and say which one holds; each hook message that tells an agent to act is a
    passage too (`grep -n "Do:\|Send\|record" .claude/hooks/*.py`): it names who acts, as the rules do.
 

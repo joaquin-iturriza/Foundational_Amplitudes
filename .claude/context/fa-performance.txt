@@ -1,4 +1,4 @@
-paths: models/transformer_lloca_mup.py, models/attention_lloca_mup.py, experiment.py, wrappers.py, base_experiment.py, config/local/**, bench_*.sh, optim/**
+paths: models/transformer_lloca_mup.py, models/attention_lloca_mup.py, experiment.py, wrappers.py, base_experiment.py, config/local/**, scripts/bench_*.sh, optim/**
 cmds: \bLLOCA_[A-Z_]+=, \bbench_workers_ab\.sh\b
 ---
 - **Per-step LLoCa hot-path vectorizations** — `LLOCA_*` env toggles (default =
@@ -19,8 +19,8 @@ cmds: \bLLOCA_[A-Z_]+=, \bbench_workers_ab\.sh\b
 - **Dataloading is the per-step bottleneck — keep `num_workers: 2`.** It is the
   default in `config/local/none.yaml`; `nw=4` is no better and `nw=6` oversubscribes
   (`cpus-per-task=8`) and hangs. Profile with `LLOCA_PROFILE_STEP=1` (data-vs-compute
-  split at the end of `train()`); bench with `bench_workers_ab.sh` (needs a GPU via
-  sbatch). Numbers: `docs/results.tex` § throughput.
+  split at the end of `train()`); bench with `scripts/bench_workers_ab.sh` (a GPU job
+  through `site submit`). Numbers: `docs/results.tex` § throughput.
 - Compute knobs (A/B via config): `training.allow_tf32` (false, D829; why: `docs/results.tex` sec:tf32-eval) sets `matmul/cudnn.allow_tf32` in
   `_init_backend`. `training.fused_optimizer` (default true, CUDA only) passes `fused=True` to
   Adam/AdamW, through `MuAdam/MuAdamW`.

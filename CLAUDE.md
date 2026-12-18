@@ -41,6 +41,10 @@ whole, and really make sure that it won't have a problem in the future."
   sends the batched messages (keeps `tools/batch_timer.py` running; when it exits, sends `tools/outbox.py take` and
   restarts it). It does a study's work itself only when he specifically asks (2026-12-18). After a compaction it
   works from the session-start index, never from a summary of his words.
+- Each "I'll do X" the main session tells him becomes, in that turn, a next step `- [n] <what> (ready | waits on ...)
+  told Joaquin <date>: "<the sentence as sent>"` in its study's section (the work system's in agent_redesign; a new
+  study gets its section then). A worker marks it `(done <commit>)`; the main session removes it when it reports
+  it done, or tells him in one line why it was dropped.
 - One `study-worker` per study, or per independent part, in parallel. Its brief: the study's name (the Agent
   description starts with it), what triggered it (saying so when he is iterating on it now), his messages, the
   paths of the files he gave, nothing else. Inside work he asked for, it takes every step that follows from the result and his words.
@@ -200,5 +204,6 @@ whole, and really make sure that it won't have a problem in the future."
 - `sites/**`, `siteconf`, job headers: `fa-sites-and-paths.txt`;
 - a figure or plotting script: `fa-figures.txt` and the figure-style skill;
 - `docs/results.tex`: `fa-results-notes.txt`; tests: `fa-testing.txt`;
-- worktrees, `main`, pushing, a draft's Overleaf zip: `fa-git-and-release.txt`; `.claude/hooks/**`: `fa-hooks.txt`.
+- worktrees, `main`, pushing, a draft's Overleaf zip: `fa-git-and-release.txt`; `.claude/hooks/**`: `fa-hooks.txt`;
+- who reviews what, the review record, `/review-now`: `fa-review.txt`.
 <!-- /index -->
