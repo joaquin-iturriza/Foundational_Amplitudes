@@ -1,7 +1,8 @@
-"""What the V/B - U target still holds in the high-energy forward limit, on every 2 -> 2 one-loop pool of catalog_v4 and
+"""What the V/B - U target still holds in the high-energy forward limit, on every 2 -> 2 one-loop pool of catalog_v4 (training and held-out) and
 the two hand-written pools of the forward read (plan loop_r step 19; docs/results.tex par:loopr_forward). Truth only.
 
-Per pool: c0 = V/B (the stored target over its Born sidecar, train + val + test rows), U = the offset the V/B - U runs
+Per pool: c0 = V/B (the stored target over its Born sidecar, the train, val and test rows found; the roles read
+are recorded), U = the offset the V/B - U runs
 subtract (loop_factor.loop_factor with forward on, soft_x0 0.7, the pool's colour-correlated Borns where it has them:
 experiment._one_loop_target's call), r = c0 - U. Each side apart (t side |t| < |u|, u side |u| <= |t|,
 t = (p1-p3)^2, u = (p1-p4)^2), y = a L^2 + b L + c fitted by least squares where |t|/s < 0.2 (L = ln(s/|t|) > ln 5),
@@ -23,17 +24,26 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(HERE, "data", "forward_cat.json")
 BAR = 7.0 / 12.0
-RECIPE = "recipes/catalog_v4_train.yaml"
+LOOPS = "recipes/catalog_v4_loops.yaml"
 HAND = {"uubar_ZZ_nlo": (192, 1000), "uubar_ddbar_qcdborn_nlo": (25, 1000)}   # limits.POOLS' windows
 
 
 def pools():
-    """(name, (lo, hi)): every one-loop entry of the catalogue recipe with two incoming and two outgoing legs (the
-    finals read from the pool itself), and the hand-written pair"""
+    """(name, (lo, hi)): every one-loop virtual of catalog_v4 with two finals (recipes/catalog_v4_loops.yaml: n_loops 1,
+    nfinal 2, kind virt; training and held-out roles alike), its window from the first generated catalog_v4 recipe that
+    lists it (None: no recipe, the pool is looked up in any window), and the hand-written pair"""
+    import glob
     import yaml
-    d = yaml.safe_load(open(os.path.join(ROOT, RECIPE)))
-    out = [(e["name"], tuple(e["sqrts"])) for e in d["processes"] if e["name"].endswith("_nlo")]
-    return out + list(HAND.items())
+    cat = yaml.safe_load(open(os.path.join(ROOT, LOOPS)))["processes"]
+    names = sorted(k for k, e in cat.items() if e.get("n_loops") == 1 and e.get("nfinal") == 2 and e.get("kind") == "virt"
+                   and "_loop" not in k)   # loop-induced: no Born, no U (experiment._one_loop_target)
+    win = {}
+    for f in sorted(glob.glob(os.path.join(ROOT, "recipes", "catalog_v4*.yaml"))):
+        d = yaml.safe_load(open(f))
+        for e in (d.get("processes") if isinstance(d, dict) else None) or []:
+            if isinstance(e, dict) and "sqrts" in e:
+                win.setdefault(e["name"], tuple(e["sqrts"]))
+    return [(n, win.get(n)) for n in names] + list(HAND.items())
 
 
 def read_one(name, win):
@@ -43,11 +53,12 @@ def read_one(name, win):
     from analysis.loop_r.limits import _dot, _fit, FWD_Y
     from experiment import AmplitudeExperiment as E
     from loop_factor import loop_factor
-    c0s, Us, ps = [], [], []
+    c0s, Us, ps, roles = [], [], [], []
     for role, d in (("train", datagen.train_cache_dir()), ("val", datagen.frozen_dir()), ("test", datagen.frozen_dir())):
-        f = find_pool(name, win, role=role, data_dir=d)
+        f = find_pool(name, win, role=role, data_dir=d, any_window=True)
         if f is None:
             continue
+        roles.append(role)
         a = np.load(f, mmap_mode="r")
         n = (a.shape[1] - 1) // 5
         if n != 4:
@@ -72,7 +83,7 @@ def read_one(name, win):
     rs = np.sqrt(s)
     t = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
     u = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
-    out = {"pdg": pdg, "n": int(len(c0)), "mass_shift": mshift, "U_terms": sorted(parts),
+    out = {"pdg": pdg, "n": int(len(c0)), "roles": roles, "mass_shift": mshift, "U_terms": sorted(parts),
            "U_const": bool(np.ptp(U) < 1e-9 * max(1.0, np.abs(U).max())), "sqrts": [float(rs.min()), float(rs.max())]}
     for side, v, m0 in (("t", t, t < u), ("u", u, u <= t)):
         L = np.log(s / v)
@@ -104,7 +115,7 @@ def summary(d):
     for k, v in d.items():
         if "t" not in v:
             continue
-        e = {"pdg": v["pdg"], "U_terms": v["U_terms"]}
+        e = {"pdg": v["pdg"], "U_terms": v["U_terms"], "roles": v.get("roles"), "n": v["n"]}
         for side in "tu":
             o = v[side]
             if "r_all" not in o or "r_hi" not in o:
