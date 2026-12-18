@@ -303,3 +303,40 @@ def test_S8_once_empty_maintain(tmp_path):
     assert "No such file" not in out and "can't open file" not in out and "pass failed" not in out, out
     assert not logs and not any("submit" in x or "sbatch" in x for x in local), (logs, local)
     assert open_events(c, t0) == []
+
+
+def test_S9_review_fixes(tmp_path):
+    """repo-reviewer on cff4a5fa5: a fast ssh failure (rc 255, no timeout) is a miss; a site that only the project's
+    runs name (lxplus, not in `sites`) is watched; a wait started after the site-down ALERT opened still exits 6; a
+    `.claude/pause` in a project without maintain_acts changes nothing; a CPU job that exited nonzero is broke"""
+    tmp = str(tmp_path)
+    m = load_site(tmp)
+    cfg = fa_cfg(tmp, maintain=[])
+    cfg["FA"]["sites"] = ["ccin2p3"]
+    cfg["Q"] = {"local": os.path.join(tmp, "q"), "maintain": []}
+    stub(m, tmp, cfg)
+    m.launch_pass = lambda *a, **k: 0
+    c = m.ldb()
+    c.execute("INSERT INTO items (project,id,title,decision,match,status,created,updated) VALUES "
+              "('FA','it','it','D1','x_*','active',1,1)")
+    c.execute("INSERT INTO runs (id,project,site,sched_id,state,item,submitted) VALUES "
+              "('FA-lxplus-00000001','FA','lxplus','1','RUNNING','it',?)", (int(time.time()),))
+    c.commit()
+    def refused(sc, sid):
+        raise RuntimeError("unreadable sacct output: ssh: connect to host: Connection refused")
+    m._sched_state = refused
+    for _ in range(2):
+        m.supervise_pass("FA", log=lambda s: None, beat=False)
+    assert c.execute("SELECT 1 FROM events WHERE key='site-down:lxplus' AND acked IS NULL").fetchone()
+    later = time.time() + 60                     # a wait that began after the ALERT opened
+    al = m.wait_alerts(c, ["lxplus"], later)
+    assert al and m.wait_verdict([{"id": "r", "site": "lxplus", "state": "RUNNING", "submitted": int(later),
+                                   "finished": None, "wall_s": 7200, "started": int(later)}], later, alerts=al)[0] == 6
+    os.makedirs(os.path.join(tmp, "q", ".claude"))
+    open(os.path.join(tmp, "q", ".claude", "pause"), "w").write("x")
+    calls = []
+    m.launch_pass = lambda *a, **k: calls.append(1) or 0
+    m.supervise_pass("Q", log=lambda s: None, beat=False)
+    assert calls == [1]
+    src = open(os.path.join(BIN, "site_runends.py")).read()
+    assert "ended %s, broke, exit %s: its output" in src
