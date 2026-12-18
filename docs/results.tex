@@ -1533,7 +1533,7 @@ $39384\to70281$, $5016\to8689$ diagrams, $1.76$ times as many overall; $865$ str
 (the $b$ Yukawa). The $34$ that vanish are all a Higgs on a $b$ line with nothing else to couple to it
 ($b\bar b\to h$, $h+\gamma/g$, $hh$, $bg\to bh$, $gg\to b\bar bh$, ...): MadGraph finds no diagram once the $b$ is
 massless, so these classes leave the catalog unless the $b$ keeps a Yukawa; the user had them dropped (2026-10-25, ``Drop the b to higgs events.'';
-Sec.~\ref{sec:ladder-open}, the regeneration item).
+the hand-off \code{ladder\_open} in \code{STUDIES.md}, the regeneration item).
 
 \begin{figure}[t]
   \centering
@@ -9112,7 +9112,7 @@ Prin.~\ref{prin:gradcomp} seen directly: a laggard's gradient is divided by its 
 loss, so in the joint run it never gets the steps the resonance needs, and no amount of sampling
 can hand them back. The wave-0 census (Sec.~\ref{sec:catv2-census}), where the $s$-channel and $M_Z$ pools sit at $0.04$--$0.6$ while the bulk is at $10^{-2}$ and below,
 is the same mechanism at $478$ processes. What to aggregate with at that scale is a decision
-for the re-measure wave (Sec.~\ref{sec:catalog-open}); the geometric mean's rationale (a
+for the re-measure wave (the hand-off \code{catalog\_open} in \code{STUDIES.md}); the geometric mean's rationale (a
 $2\to4$ process at $10^{-2}$ must not swamp a $2\to2$ at $10^{-6}$) still holds, but a
 $2\to2$ needle at $0.5$ is above every $2\to4$ plateau, so on this catalog the arithmetic
 mean's emphasis lands on the failures.
@@ -9129,7 +9129,7 @@ who gets the steps. The floor acts only once $\tau$ reaches the laggard's own sc
 it is the arithmetic mean for every process below $\tau$. So $\tau$ is not a repair with a
 natural value but the threshold that decides which processes count as done, with a useful
 range of $10^{-3}$ to $1$ on this catalog; it is a hyperparameter of the wave (hand-off,
-Sec.~\ref{sec:catalog-open}).
+the hand-off \code{catalog\_open} in \code{STUDIES.md}).
 
 \begin{table}[H]
 \centering
@@ -12214,35 +12214,6 @@ without taxing the bulk. Code and arms retained: \code{model.use\_pair\_bias} (d
 \code{compare\_models/\_bigrun\_arm\_pairbias*}.
 
 % ==========================================================================
-\subsection{Hand-off: open items}\label{sec:bigrun-open}
-Two structural problems cap what any feature set can do about the $\sim\!50$ stuck processes of
-Table~\ref{tab:bigrun_census}; both are actionable and neither has been tested \emph{on the
-big run}:
-\begin{itemize}
-  \item \textbf{Resonance-aware generation} (data-side fix for Principle~\ref{prin:needle}).
-  Uniform-$\sqrt s$/flat-phase-space sampling starves the pole regions. The sampling question
-  itself was taken up, on single processes, by the divergence line of Sec.~\ref{sec:divergences}:
-  the antenna and ``democratic'' base samplers, the coverage-versus-emphasis result, and the
-  $\sigma$-steered on-the-fly generation of Sec.~\ref{sec:div-sampling} are that thread's
-  follow-up, and the $ee\to u\bar u$ $Z$-resonance study there is the same needle as
-  Principle~\ref{prin:needle} cured by generation rather than resampling. What remains open is
-  carrying it into the $448$-set recipe, in increasing invasiveness: drop or window the redundant
-  plain wide-range $2\!\to\!2$ sets (their physics is covered by the scan variants);
-  importance-sample $\sqrt s$ around poles at generation time; for the internal-invariant-mass
-  needles ($4\ell$, $WWb\bar b$, $\mu\mu\tau\tau$), resonance-aware phase-space sampling
-  (\`a la MadGraph channel mapping), the only real cure.
-  \item \textbf{Taming the $1/\mathrm{MSE}$ gradient weight} (optimizer-side fix for
-  Principle~\ref{prin:gradcomp}). The crudest form, the plain arithmetic mean, is tested at
-  twelve processes and recovers the stuck one (Table~\ref{tab:agg_ab}). The floored variant
-  $\frac1P\sum_p\log(\mathrm{MSE}_p+\tau)$, which caps a converged process's weight at
-  $1/\tau$ and keeps the geometric mean above $\tau$, is implemented
-  (\code{training.loss\_aggregation\_tau}, training loss only); at twelve processes and
-  $\tau=10^{-4}$ it does nothing (Sec.~\ref{sec:catalog}, Table~\ref{tab:agg_ab}), and the
-  catalog sweep now searches $\tau\in[10^{-3},1]$ (Sec.~\ref{sec:catalog-open}). The
-  decisive check at the $448$ scale, whether $ee\,\gamma\gamma$'s late-training collapse
-  disappears at otherwise-identical HPs, is still open.
-\end{itemize}
-
 \section{Behaviour near amplitude divergences}\label{sec:divergences}
 % ==========================================================================
 
@@ -12694,7 +12665,7 @@ rule for how much to generate. Tooling under \code{analysis/divergences/};
 the heteroscedastic code is on \code{trunk} (\code{models/lloca.py}, \code{experiment.py}), and the July scripts and
 sweep configs of branches \code{heterosc} and \code{l2-gen} were ported there (\code{analysis/divergences/},
 \code{sweep/sweep\_config\_heterosc\_*.yaml}). Remaining/future
-work is collected in the hand-off, Sec.~\ref{sec:div-open}.}
+work is collected in the hand-off \code{div\_open} in \code{STUDIES.md}.}
 % src: python3 analysis/divergences/steering_numbers.py @40b69989
 % claim: sat.budget_factor=8
 
@@ -14579,7 +14550,7 @@ with $N$ is exactly what that confound predicts. So the defensible claim is ``\t
 optimizer budget, $8\times$ more unique data buys no reduction in residual uncertainty}'', i.e.\ the
 binding constraint in this configuration is capacity/optimisation rather than coverage, and \emph{not}
 that ${\sim}75$k events is all this region could ever absorb. Separating the two needs a fixed-\emph{epoch}
-design (steps scaled with data) or a capacity sweep; that is left open (Sec.~\ref{sec:div-open}). A second,
+design (steps scaled with data) or a capacity sweep; that is left open (the hand-off \code{div\_open} in \code{STUDIES.md}). A second,
 related caveat: within a run $\sigma$ falls both because the pool grows \emph{and} because the model
 trains longer, and the probe cannot separate those: it is the \emph{cross-budget} comparison at
 end-of-training that carries the weight, not the within-run decay.
@@ -15284,233 +15255,6 @@ gone, with the served $\log_{10}|\hat{\mathcal M}|^2$ equal to
 the repository's predictor on the bulk test events.
 % allow: 10^5 10 2 because they are the training pool's size, the log base and the square of |M|
 
-\subsection{Hand-off: open items}\label{sec:div-open}
-Genuinely-unfinished / future work for this line (the completed findings are the subsection above):
-\begin{itemize}
-  \item \textbf{Disentangle data from compute in the saturation result.} The $\sigma$-tail floor is flat
-    in the data budget, but every run held the step count fixed at $4000$, so more data meant less
-    optimisation per event and the two axes are confounded (see the saturation paragraph). Two clean
-    follow-ups: (i) a \emph{fixed-epoch} sweep (scale \code{total\_steps} with $N$ so every event gets the
-    same number of passes): if the floor then falls with $N$, the constraint was compute, not data;
-    (ii) a \emph{capacity} axis at fixed data (vary \code{num\_heads}): if the floor falls with width,
-    that confirms ``grow the model'' as the right response to a floored tail, which is currently an
-    inference rather than a measurement. Cheap: the runs are ${\sim}13$--$45$ min each.
-  \item \textbf{The $\mu$P-LLoCa $\sigma$-head subset is now on \code{jeanzay}} (cherry-picked, not a
-    full \code{heterosc} merge): the $2$-channel (mean, softplus $\sigma$) HETEROSC output head with
-    \code{detach\_sigma\_backbone}/\code{sigma\_after\_pool}, used by the steering loop above. Cosmetic
-    left-over from the wider \code{heterosc} branch, if ever merged: the HETEROSC validation
-    ``combined'' display still prints $0$ via the geometric mean, which is harmless since training and
-    checkpoint selection use the arithmetic mean.
-  \item \textbf{Seed-replicate the massive final state, and find a process carrying all three
-    limits at once.} The $b\bar b g$ result above (Fig.~\ref{fig:l2_bbbarg}) is single-seed; a
-    $3$-seed repeat would firm the magnitudes, though the sign and the region-ordering are what the
-    claim rests on. Still missing is a single process carrying soft, collinear, and resonant
-    structure simultaneously, which is the sharpest available test of whether one $\sigma^\gamma$
-    knob can budget across three competing extremes rather than two.
-  \item \textbf{The \emph{cheap} epistemic approximations, and a seed-replicated confirmation}
-    (full-network Bayes-by-backprop lost; see the ``ranking'' principle above).
-    Two loose ends. (i) The Bayesian network was the most expensive way to get an epistemic $\sigma$; the cheap
-    approximations were never tried: \textbf{MC-dropout} and a \textbf{Laplace/last-layer} posterior are
-    $\approx$free (no $2\times$ parameters, no training under weight noise, so they should \emph{not} pay
-    the Bayesian network's point-accuracy penalty), and a \textbf{deep ensemble} ($k\times$ training) is the quality ceiling.
-    Since the diagnosis was ``the Bayesian network's accuracy loss, not its ranking, is what sinks it'', an epistemic
-    $\sigma$ that costs \emph{no} accuracy is the obvious next probe: does it keep the
-    $\rho\!\approx\!0.2$ ranking without the penalty? (ii) The Bayesian-network verdict rests on single-seed trials with
-    $5$--$8\%$ gaps, comparable to seed scatter; $3$ seeds at the swept optimum would firm ``loses to the
-    het head'' from suggestive to settled. Also untested: the claimed \emph{annealing} property, that epistemic
-    $\sigma$ should \emph{shrink} as coverage improves, giving a natural stopping signal the point head lacks.
-\end{itemize}
-
-% ==========================================================================
-\section{Hand-off: priors and representations (planned, not started)}\label{sec:prior-open}
-Planned next directions, collected while the Jean Zay results were unreachable (CC-IN2P3
-migration, September 2026). They come from two external lines of work read against what this
-project has already tested: LLM-conditioned event generation (arXiv:2606.23791, Bahl, Plehn,
-Schiller, Sivagnanalingam) and the synthetic-prior tabular foundation models TabICL/TabICLv2
-(arXiv:2502.05564, arXiv:2602.11139, Qu, Holzm\"uller, Varoquaux, Le Morvan). Already taken
-from the first and therefore \emph{not} listed again: the graph-transformer diagram encoder
-(Sec.~\ref{sec:levers}, dropped in-distribution at $448$ datasets), the descriptive
-particle encoding (Principle~\ref{prin:zeroshot}), continuous mass conditioning, and the
-fine-tune data-efficiency protocol (Sec.~\ref{sec:transfer}).
-
-The organising question is \textbf{which kind of prior helps amplitude regression}: none,
-physics (our pretraining), language (a pretrained LLM), or a synthetic function class (a
-PFN-style prior). Every arm below is evaluated the same way, on one held-out process, as a
-curve of $\vlnr$ against fine-tune events, with the seed bands of Sec.~\ref{sec:transfer}.
-\begin{enumerate}
-  \item \textbf{Pretrained LLM backbone, three arms.} (a) Qwen2.5-0.5B partially fine-tuned
-    as in arXiv:2606.23791 (frozen copy of the weights for the text tokens, trainable copy for
-    the momentum tokens and the event token, KV cache of the frozen prefix; their CFM head
-    replaced by our regression head on standardised $\log|\mathcal{M}|^2$); (b) the \emph{same}
-    architecture from random initialisation, the control that isolates the language prior from
-    the size of the transformer; (c) $\mu$P-LLoCa physics-pretrained, i.e.\ the existing
-    transfer arm. Practicalities: no bf16 on V100 (fp32 or fp16 with loss scaling; the trainable
-    0.5B copy with Adam state is ${\sim}8$\,GB in fp32), $\mu$P does not apply so $\eta$ goes
-    through DyHPO, Lorentz equivariance is given up on purpose, and the final LayerNorm of the
-    LLM is reset to unity as they do. This is the expensive item and deserves its own worktree.
-  \item \textbf{Frozen LLM as a process-text encoder for LLoCa (cheap first step).} Embed the
-    \code{in-interm-out} string (\code{e+ e- > [z, a] > u u~ g}) once per process with a frozen
-    Qwen, cache the vector, and feed it through the \code{d\_diag} slot in place of the diagram
-    encoder's $E(\text{process})$. Zero cost in the training loop; tests the paper's headline
-    modality (their text $\approx$ edge-list on hold-outs) without touching the backbone.
-  \item \textbf{Re-judge the diagram channel on the question it was built for.} The paper's
-    diagram gain is not in-distribution (${\sim}0.01$ AUC, matching our ``static conditioning
-    buys nothing'') but hold-out zero-shot and ${\sim}500\times$ fine-tune data efficiency.
-    Our drop decision (Sec.~\ref{sec:bigrun}) used the converged in-distribution bulk only. One
-    A/B: zero-shot and fine-tune-size curves with \code{use\_diagrams} on/off on a held-out
-    process. The code exists.
-  \item \textbf{Structured hold-out taxonomy.} Our zero-shot evidence is two processes. With the
-    $448$-process catalog, hold out by the symmetry probed (their Table~1): flavour and isospin
-    degeneracy, $e/\mu$ universality, Higgs self-coupling, quartic gauge topologies, $\tau$
-    Yukawa. Gives a map of which structure transfers instead of one number. Recipe design is
-    CPU-only and can be done now; evaluation needs a pretrained model. Sharpest sub-case: their
-    embeddings transferred PDF-driven shape but not the matrix-element-driven threshold; for us
-    the matrix element \emph{is} the target, so novel-vertex hold-outs are the decisive test.
-  \item \textbf{TabICLv2 as a zero-training baseline.} An amplitude dataset is a table
-    ($4n$ momentum components, property vectors, \code{amp\_orders} $\to$ $\log|\mathcal{M}|^2$;
-    ${\le}100$ features, $10^4$--$10^6$ rows, inside its $10^6\times500$ envelope). Inference
-    weights are public, prediction is one forward pass with the training table in context, no
-    gradient step. Expected to lose badly on precision (a generic SCM prior knows nothing of
-    poles or Lorentz structure, and outputs 999 quantiles tuned for RMSE-level noise) but it is
-    the natural competitor in the few-hundred-event regime where the transfer curves live.
-    Also a curious zero-shot test if several processes are concatenated into one table with
-    the property vectors as features.
-  \item \textbf{Synthetic-amplitude prior (the novel one).} The PFN idea transferred to
-    physics: pretrain $\mu$P-LLoCa on unlimited \emph{fake matrix elements}, random rational
-    functions of Mandelstam invariants with random pole positions and widths, random polynomial
-    numerators in the spin-sum style, random masses and multiplicities, Lorentz-invariant by
-    construction and with the right singularity structure but no real process behind them; then
-    fine-tune on real processes. Tests whether what transfers from the $25$/$448$-process
-    pretraining is physics or merely ``smooth function of invariants with poles'', and removes
-    MadGraph from the pretraining loop entirely. The generator is a CPU script and can be
-    written and validated before any GPU budget is allocated.
-  \item \textbf{Smaller items.} Their long-pretraining schedule (grow the per-process pool
-    mid-run, resample per epoch, cosine tail) captured a resonance the short schedule never did
-    and bears on the data-versus-compute item of Sec.~\ref{sec:div-open}. Their frozen-plus-
-    trainable-copy fine-tune is a PEFT variant absent from the \code{fine\_tune} block (LoRA,
-    EWC, freezing, layer decay). Separate per-diagram prefix tokens instead of the pooled
-    readout ranked last: they found pooled marginally better.
-\end{enumerate}
-Suggested order given the compute situation: 2, 3, 4 need only the small recipes we can
-generate here plus a modest pretraining; 5 needs no training at all; 6 starts as a CPU
-generator; 1 waits for a compute plan.
-
-\section{Hand-off: generating the catalog}\label{sec:catalog-open}
-\code{catalog\_v2} (Sec.~\ref{sec:catalog}) is generated (train, scan, hold-outs); the first
-pretraining wave (Sec.~\ref{sec:catv2-census}) leaves these decisions before the next one:
-\begin{itemize}
-  \item \textbf{The 3\,TeV block of \code{ee4\_epem\_cgsxwm} (2026-10-30, open).} Its runs stop short at
-    $3$\,TeV whatever the gridpack, and no smaller run size passed the run-size probe (Par.~\ref{par:v4_short_runs}); the
-    complete-run reference is itself selected. How the block is made, keeping every energy, is Joaquin's call; the
-    mixture check over the rebuilt pools waits on it.
-% allow: 3 because it is the beam energy in TeV
-  \item \textbf{The 13\,TeV pp pools at catalog\_v4's physics (2026-10-29, in progress).} The regeneration
-% allow: 13 because it is the beam energy in TeV, a setting
-% allow: 8 124 4600 because they are the job design's part count, part size and estimated core-hours, settings
-% allow: 433 because it is the count of reused pools fixed by the passed design, a setting
-    (8 part recipes \code{recipes/catalog\_v4\_pp\_part<k>.yaml}, 124 processes each, prefix \code{pp13v4\_},
-    about $4600$ core-hours, CPU only) goes to lxplus while CC-IN2P3 is not used. lxplus's Python environment now
-    runs (python and torch import there, checked by \code{site env}); \code{sites/setup.sh --verify} still refuses the
-    site because the catalog\_v3 training pools are not on it, a check that does not concern a pp generation job.
-    Nothing is submitted yet. Next: make the verify pass (or the pick accept a generation-only site), then
-    \code{site pick FA --only lxplus --jobs 8 --cpus 48 --hours 12}, the probe, the 8 parts with
-    \code{--item catalog\_coverage}; afterwards the validation with \code{pp\_physics\_check.py} taught the
-    \code{pp13v4\_} names and without its $b$ reshelling. The 433 reused pp13 pools stay on CC-IN2P3, so the
-    comparison will need them and the new pools on one site.
-  \item \textbf{Re-measure with the generation feature at the full horizon.} The
-    $1000$-step A/B (Sec.~\ref{sec:catv2-census}) resolves $ud\to ud$ and makes $ds\to ds$
-    at one loop representable but not held; whether $8601$ steps hold both is open. At
-    $1000$ steps the three fixes together are measured (Tables~\ref{tab:catv2_short} and
-    \ref{tab:catv2_short_smix}, the latter on the shaped measure every run uses from now on); what
-    only the full horizon can tell is whether the signed one-loop $2\to3$ class learns with
-    more steps, and where $\tau$ lands the trade between the bulk and the best-learned tail. Three
-    trials at the full horizon are $\sim9$ GPU-hours. It is a fresh sweep, not an extension: wave 0's DyHPO state holds
-    observations under the old target and without the $\tau$ dimension.
-  \item \textbf{Hold-outs.} $ds\to ds$ and $cs\to cs$ test nothing as ``relabels of $us\to
-    us$''; the one-loop entries of hold-out trees must leave the train recipe (or the trees
-    must enter it), whichever the order-axis test wants.
-  \item \textbf{Which aggregation for the wave.} The needle was a missing input
-    (Table~\ref{tab:catv2_offshell}; the wave needs the diagram sidecars present, masks
-    $478/478$ in the log); what the aggregation decides is the starvation and the
-    $2\to4$ class, and the wave should not run with the geometric mean unchanged. The arithmetic mean works at twelve at a factor $2$--$4$ on the
-    best-learned processes; at $478$ the $2\to4$ plateaus at $10^{-2}$ will take most of the
-    gradient once the needles are down, which is what the floor
-    $\frac1P\sum_p\log(\mathrm{MSE}_p+\tau)$ (\code{training.loss\_aggregation\_tau}) is
-    for, but at the bulk's scale it does nothing (Table~\ref{tab:agg_ab}) and its useful
-    range, $\tau\in[10^{-3},1]$, is the threshold between ``done'' and ``still counts''.
-    That is a hyperparameter, and the wave is a DyHPO sweep already, so $\tau$ is in its
-    search space (\code{sweep/sweep\_config\_ccin2p3\_catalog\_v2.yaml}, log-uniform over
-    that range; $\tau\to\infty$ is the arithmetic mean) rather than chosen by hand or swept
-    at twelve processes, where there is no $2\to4$ bulk to protect. The reference-weighted
-    aggregation is out: corrected, it is worse than the arithmetic mean at $1000$ steps at both
-    learning rates (worst of the three at $5.8\times10^{-3}$ and with the off-shellness input,
-    between the two means at $9.7\times10^{-3}$) and loses again at the quick working point
-    (Table~\ref{tab:catv2_excess} and the quick-working-point paragraph). The aggregation choice and \code{training.lr} are swept
-    together (their optimum is joint), and the wave needs the diagram sidecars present
-    (masks $478/478$). Training-side knobs shape the gradient and must not move the
-    metric: the validation aggregate is fixed separately
-    (\code{training.val\_aggregation}, geometric mean) so \code{val\_loss\_no\_reg} stays
-    comparable across arms, with the census (median and $90$th percentile by class) as the other read-out.
-    The first two arms of Table~\ref{tab:agg_ab} predate this split, so their checkpoints
-    were selected on their own training aggregate; the per-process numbers stand.
-  \item \textbf{Open after the off-shellness arms.} (a) The range of the target drives the
-    spread of final losses in every arm (Fig.~\ref{fig:loss_vs_range}); a fix at the level
-    of the target's scale is the lead to try before more aggregation work. (b) The $W$ arm is
-    read (the paragraph above); the sweep configs still carry \code{[23,6,25]}, and the
-    run-to-run spread at $1000$ steps, needed to call its $13\%$ a cost, is unmeasured. (c) The reference weighting is
-    settled at this working point (it loses to the arithmetic mean once its validation is
-    recorded correctly; the quick-working-point paragraph), and the geometric and arithmetic
-    means tie on the combined number there while differing in shape. The propagator subtraction on the
-    target is in and adopted: the massive $s$-channel poles for every process and the
-    massless $t$-channel exchange for the $2\to2$ processes (three seeds each, outside the
-    band where it matters); the sign head is in, for a modest gain on the signed class.
-    Open: whether to keep the $2\to2$-only $t$-channel rule, which was adopted on two of its three
-    seeds (the third blew up; at its best checkpoint the arm is $0.091\pm0.12$ against $0.022$);
-    the divergence at peak learning rate with the $t$-channel factor (two of nine
-    runs; the arithmetic mean's exposure, to be settled with lr and aggregation swept
-    jointly at this working point, and the geometric mean re-checked with the new targets);
-    the signed class is still the worst by five, now a magnitude problem. The aggregation
-    question of the joint-training gap is answered (Table~\ref{tab:steps_agg}): the aggregation
-    sets the $2\to2$ and positive one-loop slopes and not the $2\to4$ one, so the
-    exponent-deficit loss weight is not pursued. Open: on the full pools with every horizon
-    tuned (Fig.~\ref{fig:steps_tuned}) the resonant $2\to2$ pools scale with $\alpha=0.39$
-    (arithmetic) and $0.21$ (geometric) against $1.34$--$1.69$ alone, with validation equal to
-    train, so the stall is optimisation or representation, not data; what the residual profile
-    of these pools looks like at $4000$ steps is the first look. The solo references' HPO is
-    thin (six trials, the same three start-up configurations in every sweep); their exponents
-    carry that noise. The $\tau$ floor diverged once in three at $4000$ steps. Sharing across multiplicities costs $20$--$45\%$ at
-    $1000$ steps on top; the structural options for the $2\to2$ classes (capacity or routing by
-    class, a per-class fine-tune) are next now that the aggregation question is settled.
-    Every 1000-step arm since the overhead fix is three seeds on the $5$k pools at the
-    sweep's best HPs; \code{analysis/catalog\_v2/seed\_arms.py} is the read-out.
-    Three $2\to4$ pools with neutrino pairs ($ee\to u\bar u\nu\bar\nu$, $ee\to d\bar d\nu\bar\nu$,
-    $ee\to\nu\bar\nu\nu\bar\nu$) have numerically unstable outputs early in training
-    (Sec.~\ref{sec:throughput}); worth a look as a struggler pattern. (d) The arithmetic mean diverged once on the
-    small pools (non-finite gradient); one seed, undiagnosed. (e) Any comparison between arms finer than about $25\%$ needs
-    repeats: the best arithmetic-mean trial rerun at its own HPs and seed ended at $0.068$
-    against the trial's $0.054$ (GPU nondeterminism at $500$ steps), so three repeats per
-    arm before the next A/B.
-  \item The chunk cost model puts a one-loop $2\to3$ at $48$ LO-$2\to2$ units; the measured
-    ratio is $100$--$200$, so those pools come out as single $5\times10^4$-event chunks and
-    make the prebuild tail. The chunk policy is part of the recipe identity, so a recalibration
-    regenerates every pool; do it together with the next recipe change, not alone.
-  \item \textbf{The diagram encoder, once the pretraining is understood.} It is off
-    (\code{model.use\_diagrams: false}): on the $448$-process big run removing it lowers the
-    geometric mean by a third and the median by $4\%$ but raises the $90$th percentile from
-    $0.085$ to $0.10$, one seed each (Table~\ref{tab:bigrun_arms}), and every catalog run so far
-    trained without it. Once the joint-training gap of the catalog pretraining is explained,
-    try it again on the catalog, three seeds, read on the same three statistics.
-  \item \textbf{Seed-averaged references for the other classes.} The $2\to2$ references were
-    rerun with three more seeds at their best HPs (Fig.~\ref{fig:solo16k_seeds}); the other seven
-    references are still best-of-trials single runs, biased toward steep exponents and uncertain by
-    $0.1$--$0.4$. The same three seeds per cell ($\sim20$ GPU-hours) turn the multiplicity comparison
-    of Fig.~\ref{fig:alpha_mult_16k} into one with error bars.
-  \item \textbf{The $ee\to\gamma\gamma$ floor.} Under the catalog setup $ee\to\gamma\gamma$ levels
-    off at $1.5\times10^{-5}$ on either pool, where the from-scratch set reached $2.2\times10^{-7}$
-    (Fig.~\ref{fig:solo_old_new}). One setup change at a time switched off on that process alone
-    (the $t$-channel factors, the sign head, the added inputs, $4$ heads) says which one sets it.
-\end{itemize}
-
 \section{catalog\_v2, first pretraining: the census and what it exposes}\label{sec:catv2-census}
 % ==========================================================================
 
@@ -15633,7 +15377,7 @@ The projection from the property vector is the only layer whose input width chan
 $\mu$P shapes and the transformer are untouched; earlier checkpoints cannot warm-start,
 which costs nothing since the catalog run restarts. The catalog's colliding entries become
 distinguishable inputs, so the dedup rule can stay; whether they should also be pruned, and
-the hold-out fixes, remain open (Sec.~\ref{sec:catalog-open}).
+the hold-out fixes, remain open (the hand-off \code{catalog\_open} in \code{STUDIES.md}).
 
 \paragraph{Test of the fix at the catalog's scale.} Two runs of the wave-0 setup on the full
 recipe, $1000$ steps, lr $9.7\times10^{-3}$: the generation one-hot against the encoding the
@@ -19110,206 +18854,6 @@ protocol, and the protocol test's two arms. Bottom: median $|\Delta|$ on the $10
 % allow: 4g 0 1 6 2 because they are the process, the normal's parameters and the pull edge
 \end{figure}\clearpage
 
-\subsection{Hand-off: open items}\label{sec:ladder-open}
-\begin{itemize}
-  \item \textbf{The new catalog, catalog\_v3 (D98; the user, 2026-10-23: ``design a new similarly sized catalog with true
-    diversity, no repetitions or relabelings, being very intentional on what is left out as heldout'').} Design as approved:
-    the unit is an equality class (par.\ catalog\_v3, the census: $1103$ SM tree classes plus $12$ BSM); one sampler (the
-    mixture), one cut set, $\alpha_s$ stored per event at generation, every pool the same size; layers: every tree class,
-    one-loop QCD virtuals, the certified loop-induced, $\alpha_s$ far points, a heavy-quark layer with the top's quantum
-    numbers at $m_Q\in\{50,300,600\}$\,GeV, and the $Z'$ and 2HDM processes. Held-out axes in the approved order, each
-    probe with its whole class: H1 new combinations, H2 multiplicity ($2\to4$ of families with no $2\to4$ in training,
-    and $2\to5$), H3 particle content (the physical top, bracketed by the heavy-quark layer; one particle never seen, in a
-    removal twin), H4 a vertex class (the quartic gauge family, in the same twin), H5 order, H6 parameter interpolation, H7
-    $100$\,TeV and $p_T\geq30$\,GeV. The regimes are D93's (H2, H7, H3, H5); H1, H4 and H6 are proposed on top.
-    \emph{Storage precision} (D101, \code{analysis/catalog\_v3/pool\_precision.py}, run FA-ccin2p3-cb09b906): over
-    the $2667$ existing val pools ($2.6\times10^7$ events) no $|\mathcal M|^2$ lies outside float32's normal range
-    ($\log_{10}|\mathcal M|^2\in[-25.7, 9.6]$, twelve decades above the floor), $53$ pools hold negative values, every PDG id
-    survives the cast, and casting $|\mathcal M|^2$ moves $\log|\mathcal M|^2$ by at most $6\times10^{-8}$. Casting the
-    momenta (200 pools at every multiplicity) moves the load-time factors of the target: $\log\hat s$ by at most
-    $1.2\times10^{-3}$ ($99.9\%$ quantile $3\times10^{-4}$), the eikonal factor by at most $0.022$ (quantile
-    $3\times10^{-3}$), the smallest $\log s_{ij}$ by at most $0.011$, and a massless leg's $m^2$ by up to $81$\,GeV$^2$, the
-    worst all at $13$ and $100$\,TeV. Below the catalog losses ($\gtrsim10^{-2}$) but not below single-process ones
-    ($10^{-11}$ at best); the network's float32 cache already rounds its inputs the same way. Pools stay float64 ($52$\,GB).
-    \emph{The selection} (\code{recipes/select\_catalog\_v3.py}, seed $0$; \code{catalog\_v3\_roles.json}) on the extended
-    census (D100: $+Z$, $+H$ on every $2\to3$ class, quark and lepton pairs on every $2\to2$): $1586$ distinct tree classes
-    ($65$, $321$, $1200$ at $2\to2$, $2\to3$, $2\to4$). $1127$ train; H3 $237$ (every class with an external top); H2
-    $168$ ($54$ of $361$ families, a class held out when any of its members' parents is); H1 $54$ (no H2 parent among
-    them). One-loop layer $150$: every coloured $2\to2$ class and $2\to3$ ones drawn per beam (a $2\to3$ MadLoop pool
-    costs $100$--$200$ LO units); $121$ train, $29$ held out (H5). Heavy-quark layer $105$ pools: every $2\to2$ top
-    class, $5$ at $2\to3$ and $23$ at $2\to4$, each at $50$, $300$, $600$ GeV. The removal twin drops the $\tau$, $\nu_\tau$
-    and the quartic gauge family, in every layer: $151$ training pools ($136$ with a $\tau$ or $\nu_\tau$, H3p; $15$ on a quartic-gauge class, H4), $1246$ left (\code{recipes/make\_catalog\_v3\_recipes.py}). The held-out loop-induced class, drawn with the selection's seed among the $17$: $gg\to ZH$. Generation estimate from catalog\_v2's $6$ CPU-h for $478$
-    entries: $100$ to $150$ core-hours, $3$ to $4$ h of wall on one $48$-core node, no GPU; approved (D102) and generated.
-  \item \textbf{catalog\_v4: the new coverage (open).} The user's design decision of 2026-10-25 (``Okay, yes to 1 to 3,
-    % allow: 1 3 because they are in the user's words, no results
-    % allow: 10 5 0.4 0.99 6 because they are the approved design's cuts and window top, no results
-    yes to electroweak production and the smaller fixes, no to the decayed final states'') on the coverage check (par.\
-    The catalog's coverage, a check): hadronic classes at $p_T>10$\,GeV, $|\eta|<5$, $\Delta R>0.4$, no pair-mass cut,
-    $e^+e^-$ at $|\cos\theta|<0.99$; $b$ and $\tau$ cut like jets and leptons; $\sqrt{\hat s}$ log uniform from
-    threshold to $6$\,TeV; a forward component in the mixture; electroweak production and the smaller fixes (one top
-    mass, massless $b$); no decayed final states. Built and validated (par.~\ref{par:v4_validation}). Open: the regeneration of the pools, the short pretrainings again (GPU estimate to the user with the run); the
-    forward component's two shares are still the check's choices.
-  \item \textbf{catalog\_v4's regeneration (open).} The implementation passed its CPU validation (par.~\ref{par:v4_validation}); what is left is the regeneration of the pools at the approved sizes.
-    % src: python3 analysis/catalog_v4/read_validation.py @1244c7e
-    % claim: disk.events_mb=51
-    % claim: disk.standalone_mb=2.3
-    % claim: disk.tree_backends=1621
-    % claim: disk.backends_gb=87
-    % claim: disk.backends_sa_gb=3.7
-    % claim: disk.pool_entries=1968
-    % claim: disk.pool_gb=53
-    % claim: disk.total_gb=140
-    % claim: disk.total_sa_gb=57
-    % claim: disk.free_gb=27.4
-    % claim: disk.v3_events_dirs=1790
-    % claim: disk.v3_events_gb=92
-    % claim: disk.build_core_h=9
-    % allow: 5 1 because they are a column count's terms (5k+1), no results
-    \emph{The regeneration's disk and CPU.} A built tree backend is $51$\,MB of MadGraph events directory (made by every
-    build, used only for LHE) plus $2.3$\,MB of standalone. The $1968$ pool entries (after the $b$-Higgs drop, with the energy hold-out) at the approved sizes, float64,
-    $5k+1$ columns, are $53$\,GB; their $1621$ tree backends $87$\,GB ($3.7$\,GB without the events directories): $140$\,GB in
-    all, $57$\,GB without the events directories, against $27.4$\,GB free on CC. catalog\_v3's $1790$ events
-    directories hold about $92$\,GB there. The builds cost about $9$ core-hours.
-    % src: python3 analysis/catalog_v4/read_validation.py @0490f0a
-    % claim: regen.ms_per_event_by_nfinal.2=0.18
-    % claim: regen.ms_per_event_by_nfinal.3=0.23
-    % claim: regen.ms_per_event_by_nfinal.4=0.77
-    % claim: regen.ms_per_event_by_nfinal.5=1.39
-    % claim: pools.ms_per_event_min=0.15
-    % claim: pools.ms_per_event_max=2.32
-    % allow: 2 3 4 5 16 2000 because they are final-state multiplicities and the validation's worker and chunk sizes, settings
-    The measured generation cost per kept event (candidates and their labels included, $2000$-event chunks, $16$
-    entries at once on one node, so a chunk's start is in it) is $0.15$ to $2.32$\,ms, a mean of $0.18$, $0.23$,
-    $0.77$ and $1.39$\,ms at $2$, $3$, $4$ and $5$ finals; the one-loop entries' cost is not measured.
-    % src: python3 analysis/catalog_v4/read_validation.py @1244c7e
-    % claim: drop.trees=34
-    % claim: drop.trees_left_in_v4=0
-    % claim: drop.loop_entries=8
-    % claim: drop.recipe_entries=127
-    % claim: drop.by_recipe.train=35
-    % claim: drop.by_recipe.gen_stage1=33
-    % claim: drop.energy.v3_entries=40
-    % claim: drop.energy.entries=38
-    % claim: drop.energy.lo_tev=6
-    % claim: drop.energy.hi_tev=20
-    % claim: regen.tree_entries=1826
-    % claim: regen.loop_entries=142
-    % claim: regen.tree_events_m=218
-    % claim: regen.tree_cpu_h=39
-    % claim: regen.pool_gb=53
-    % claim: regen.total_gb=66
-    \emph{The $b$-Higgs classes dropped} (the user, 2026-10-25: ``Drop the b to higgs events.''): the $34$ trees with no
-    diagram are out of catalog\_v4's entries ($0$ left), with the $8$ one-loop entries on them as Born and every recipe
-    entry, in any role, named after or based on them: $127$ entries ($33$ in the first generation stage, $35$ in the
-    training recipe). \emph{The energy hold-out} moves above the training window (the user, 2026-10-26: ``Yes, okay,
-    that's fine, go ahead.''): catalog\_v3's $40$ energy probes become \code{v4\_<name>\_\_E20} on $\sqrt{\hat s}\in[6,20]$\,TeV,
-    log-uniform like the window, in the fourth generation stage and the held-out recipe
-    \code{catalog\_v4\_heldout\_H7E.yaml}; $38$ of them, since two sit on dropped $b$-Higgs trees ($b\bar b\to ggh$,
-    $b\bar b\to gggh$). The regeneration is now $1826$ tree entries ($218$M events, about $39$ core-hours) and $142$
-    one-loop entries, about $53$\,GB of pools and $66$\,GB with the backends. Next: the regeneration on CC; then
-    classes and roles on v4; then the $b$ mass in \code{particle\_ids.py}.
-  \item \textbf{State (2026-10-29, 07:40).} The plan lives in \code{plan/plan.yaml} (\code{tools/plan.py show},
-    \code{plan next}); this item only summarises it. Released by the user (2026-10-29): the catalog coverage and the
-    preprocessing entries. catalog\_v3's pools on CC are deleted (the user ran it; all manifest files gone, $152$\,GB
-    free). The main session does not operate on CC-IN2P3 while its login notice forbids generative AI tools (the
-    user's own call is to ignore it); the supervisor is stopped because it polls CC. Waiting on the user: an exception
-    from CC, or a copy of the project's data from CC to lxplus, which the pp regeneration (designed, passed review,
-    $8$ CPU jobs, \code{recipes/gen\_catalog\_v4\_pp.py}) and the preprocessing entry's sign extension on catalog\_v4
-    (built, design passed until 2026-10-30 05:39) both need. In progress: lxplus being deployed for the pp
-    regeneration. The preprocessing
-    exploration is continuous (\code{plan continuous}, the user's ``Keep iterating.''); it closes only on their word.
-    % allow: 2026 10 29 07 40 152 8 30 05 39 because they are dates, clock times, a disk size and a job count, not results
-  \item \textbf{The top classes under the default share (open).} Whether catalog\_v4's default share costs the
-    held-out top classes (H3) is not settled on two seeds (par.~\ref{par:v4_mixture}).
-  \item \textbf{The level.} Open on Daniel's catalog (held): what the $43$ new pay for. Proposed and held by the user
-    (2026-10-21) until the preprocessing design settles: the full-length catalog pretraining with the adopted target, the
-    eikonal factor (par.\ The eikonal factor in training).
-  \item \textbf{Open (2026-10-22, 13:30).} For the user: D78 holds the catalog preprocessing until their design (the
-    $\hat s$+coupling target with IDEN, colour and the diagram sum, and the shared target's blow-up at the per-process
-    pretraining's HPs, are inputs to it); the D66 designs (decomp, loops, nonsm, threephase: bring them back to the user
-    as the concrete designs of 2026-10-15 when they ask; D48, D44, D49, D46). The zero-shot fix is dropped until the
-    preprocessing is settled (D86). The preprocessing exploration on catalog\_v3 is closed (par.~\ref{par:v3_prep_signed},
-    its last paragraph); its carry-over to catalog\_v4 is the user's call. Held (D78): \code{dancat\_ext},
-    \code{catalog\_global}. Left on CC from my tests, not deleted: \code{zz\_memprof}, \code{zz\_memmap\_*},
-    \code{zz\_ema\_ckpt\_*}, \code{zz\_step\_profile\_*}, \code{zz\_catalog\_norm\_smoke\_*}, \code{zeroshot\_*}.
-  \item \textbf{Standing since 2026-10-15.} The work lives in \code{site}'s registers (\code{site items -v},
-    \code{site decisions}, \code{site digest --project FA}); this summarises them. \emph{The user's plan of 2026-10-14
-    16:48 (D42 to D49).} Done: (1) the catalog of arXiv:2606.23791 (par.\ Generating it; par.\ Pretraining on it), (2) the
-    heteroscedastic loss (Sec.~\ref{sec:divergences}, Fig.~\ref{fig:het_sweep}), (3) the $\Delta$ plots
-    (par.\ The $\Delta$ plots, par.~\ref{sec:tf32-eval}, par.~\ref{sec:ema-ckpt}). Held under D66 (designs sent, waiting for the user's
-    iteration): (4) \textbf{Decomposed targets} (D48): per-diagram or per-pairing parts of the amplitude, as in real
-    calculations; design for loops. (5) \textbf{Synthetic one-loop amplitudes} (D44), small. (6) \textbf{Non-SM
-    Lagrangians} (D49). (7) \textbf{Three-phase training} (D46, lowest): synthetic until the fine-tune benefit stops,
-    then real data. The synthetic direction is paused (D43, Sec.~\ref{sec:syn-versions}). Also held: D67 (het\_delta:
-    calibration first).
-    \emph{Approved, not started.} Weight interpolation between the finale and the \code{tp3\_waddm\_naive*} models
-    (D31 item 1), evaluated on their own run dirs (their off-shell scale is the finale's).
-    \emph{Not to be proposed again:} a ratio target (user, 2026-10-15: ``We already tried learning the ratio and it
-    didn't go well'').
-    \emph{On hold until the user says.} (a) The horizon item (\code{horizon32k}, since 2026-10-06 22:45): the $32$k grid of
-    scratch and every pretraining (rungs $0$ to $9$) on the twelve probes at $D=10^{3.5}$, $10^4$, $ud\to ud$ also at
-    $10^{2.5}$, $10^3$ ($420$ trials at the chosen points, Sec.~\ref{sec:ladder}); the same at $D=10^{4.5}$, $10^5$ ($242$
-    sweeps, the one-loop probes stopping at $10^{4.5}$); the $32$k HP landscape at $D=10^{3.5}$ (\code{tp3\_hpx32k\_*}).
-    The finale's $32$k cells, the lever arms' $D=10^4$ cells and the synthetic $32$k grid were released on 2026-10-08 and
-    are written up. When resumed: collect \code{tp3\_} from every site, set \code{cells.USE\_32K}, redraw
-    \code{rung\_focus}, \code{rung\_grid}, \code{gain\_heatmap} (on the $8$k grid until then); open with the user: how to
-    score the cells where $32$k is worse than $8$k. (b) The equal-total-data rungs (\code{eqd}, 2026-10-07): rungs
-    $2$ to $9$ at $3\times10^5$ training events in total, split evenly over the rung's processes, $64$k steps at hp73, and
-    their fine-tune grid against the ladder (each rung adds $10^5$ events per new process, so the later rungs see more
-    data as well as more structure; the paper draft names it the main open objection). Every cell had been set up as a
-    $5$-trial search ($3360$ trials), not one run at the ladder cell's best point as the user expected, and all eight
-    rungs went out without a pilot; the $147$ cells in say one run would do (Sec.~\ref{sec:ladder}). Held on lxplus
-    ($442$ DAGs) and Jean Zay (no \code{HELD} marker; \code{rebalance.py --exclude tp3\_eqd\_r} keeps them in place).
-    (c) Seeds (\code{seeds}, low priority): two extra seeds at every fine-tune cell's best point ($1468$ runs in $38$
-    chunks, \code{analysis/transfer/seed\_chunks/}; $13$ done, $468$ runs; \code{A\_004} to \code{A\_028}, $1000$ runs, failed
-    on Jean Zay's inode quota and were not resubmitted); for the final curves also the fine-tune arm and the five probes
-    the target factors touch (scratch done for seven probes): the seed mean at each cell's chosen HPs with a band, not the
-    search minimum. (d) Synthetic v6 and the labeller optimisation before it (D40, D41; user, 10-14: ``for now you'll
-    put it on hold''); v6t is not part of D40 and is not run; prepared, not submitted:
-    \code{sweep/sweep\_config\_tp3\_finale\_synhm\_v6.yaml} (v5r2's protocol, hp73). Mechanics of (a) to (c): the queued
-    jobs are held in the schedulers (at the hold lxplus $1104$, CC $98$, Jean Zay $579$) and every held sweep dir carries
-    a \code{HELD} marker, which the rebalancer, the CC feeder and the watchdog skip; to resume, release the jobs
-    (\code{condor\_release}, \code{scontrol release}) and delete the markers. $19$ jobs of ours on Jean Zay are
-    \code{JobHeldUser} since 10-07 (held items): left alone.
-    \emph{Decisions in force.} HP protocol (D25 to D28): pretrainings at hp73; scratch cells $8$-trial searches; fine-tune
-    cells at the two fixed points (lr $1.3$, $2.2\times10^{-3}$, $\lambda\approx3\times10^{-10}$) through
-    \code{sweep/fixed\_points.py}, never a search, except where the user asked for one (the add-$W$ step, D26; the
-    accumulation and diagram arms, D27); high multiplicity is $Z+4g$, $Z+5g$ only (D28). D32: cancel my own jobs that are
-    outside the decided scope or wasted, without asking, and report afterwards. Results go only in this file; the paper
-    draft (\code{\textasciitilde/drafts/fm\_amplitudes/}, never in \code{/tmp}; \code{fm\_amplitudes\_check.pdf} last sent) is
-    not updated unless the user asks (2026-10-07). Throughout: placement and rebalancing across sites without asking;
-    fresh collection from all sites before any figure; the study's figures sent to the user unprompted after every
-    collection; never narrow the scope (CLAUDE.md 0b).
-    \emph{Sites and infrastructure.} Background: \code{site supervise --project FA} and \code{site events --wait
-    --project FA}. Jean Zay: its checkout is at \code{8fb002e} (a git push from the laptop times out: uploads over
-    $\sim1.4$\,KB from \code{lpnclaude03} are silently dropped, a path-MTU black hole; the user's fix:
-    \code{tcp\_mtu\_probing=1} or a route MTU of $1400$), so check the commit of anything run there; bulk transfers to it
-    are blocked (the $29$\,GB archive);
-    \code{\textasciitilde/.ssh/config} gives \code{jean-zay} no shared master; WORK at $467\,006$ of $500\,000$ files after the
-    archive (\code{lfs quota -p}); old runs are in \code{\$STORE/FA\_runs\_archive}, one tar per study or family
-    (\code{scripts/archive\_runs.sh}, restore with \code{tar -xf}). Still to do there: \code{site sync jeanzay},
-    \code{prune\_site.sh jeanzay} back in \code{projects.toml}, \code{--no-dest jeanzay} dropped from the rebalancer. CC is
-    reached directly (\code{lpnclaude03} refuses ssh; the hop removed from \code{\textasciitilde/.ssh/config}, backup
-    \code{config.bak-2026-10-13}). lxplus: $Z+5g$ at batch $16384$ runs out of memory on the $12$\,GB MIG slices, so its
-    sweeps carry a GPU-memory floor (\code{sweep/set\_gpu\_mem.py}); the rebalancer does not set that floor on what it
-    moves; \code{sweep/refill.py} counts such an OOM and a pool-building race as infrastructure, and is out of the
-    supervisor's maintain list (it cannot see other sites' results). Fixed-point fine-tunes:
-    \code{run\_generate(extend=True, fixed\_hp=E[n])}, \code{submit=True} on HTCondor, \code{submit=False} then
-    \code{sweep\_manager submit} on SLURM; check for existing sweep dirs on every site before generating. Before a fine-tune
-    grid from an hp73 parent goes out, resolve the run dir that wrote the hp73 result (a rerun trains in
-    \code{trial\_0073\_r<k>}). Context guard (\code{.claude/hooks/context\_guard.py}): auto-compaction waits until the notes
-    are flushed (\code{touch .claude/.notes\_flushed}). \code{site} matches a launch's runs by item and time, and simultaneous launches collide on
-    the git push.
-  \item \textbf{Synthetic prior: alternatives not built} (the user's list of 2026-10-08 and 09; paused with the direction,
-    D43). Built as versions $2$ to $6$ (Sec.~\ref{sec:syn-versions}): quark-generation conservation, $K$ growing with
-    multiplicity, vertex legality, the effective $ggH$ vertex, the collinear limit through $\langle ij\rangle$, $[ij]$
-    factors, spinor-helicity numerators with selection rules. Not built: initial states beyond the catalog's; quartic
-    vertices; soft emission as an eikonal factor times a lower-multiplicity amplitude; one-loop amplitudes from scalar
-    integrals (Sec.~\ref{sec:syn-loops}, plan item (5)); multiplicities well past $2\to4$, where MadGraph struggles and the
-    generator does not (Sec.~\ref{sec:syn-cost}), with a cheaper symmetrisation than the permutation average. How close to
-    real amplitudes the prior should be is still to be settled with others.
-\end{itemize}
-
 \section{Non-SM Lagrangians as training data}\label{sec:nonsm}
 The user's call of 2026-10-14 (D49, ``Use non SM lagrangians (less important)''): amplitudes from Lagrangians other than
 the SM's, as data. This section records the design, the pools and a first transfer test.
@@ -19364,7 +18908,7 @@ and waits for the user's choice of cells (CLAUDE.md rule 0b).
 \section{The synthetic-amplitude prior}\label{sec:synthetic}
 The transfer study's step $6$ pretrains on amplitudes that no process produced (\code{tools/synthetic\_amplitudes.py},
 \code{SYN\_VERSION}$=1$; \code{recipes/transfer\_synthetic.yaml}), the prior-fitted-network idea of the hand-off
-(Sec.~\ref{sec:prior-open}, item $6$) carried to matrix elements. The question it answers: is what transfers from the
+(the hand-off \code{prior\_open} in \code{STUDIES.md}, item $6$) carried to matrix elements. The question it answers: is what transfers from the
 ladder physics, or only ``a smooth Lorentz-invariant function of the invariants with poles at the right places''? A
 second motive is cost: a prior that needs no MadGraph has no per-process generation, compile or certification step, and
 can supply as many distinct processes as one asks for, where the real catalog stops at the processes MadGraph was run on.
@@ -21014,7 +20558,7 @@ paragraphs). The promising, process-agnostic route; not yet run at catalog scale
 % allow: 2 because it is the exponent of a squared quantity, a constant
 $T_\Lambda=\ln|\mathcal M|^2-(4-N)\ln\Lambda^2$ with one shared standardization is as good as another within one
 multiplicity and differs across them: with $\Lambda$ a fixed unit, the extrapolation to a new multiplicity depends on the
-unit (the units-of-the-target paragraph, Sec.~\ref{sec:catalog-open}'s Daniel's-catalog round). The options tried:
+unit (the units-of-the-target paragraph, the hand-off \code{catalog\_open} in \code{STUDIES.md}'s Daniel's-catalog round). The options tried:
 $\Lambda^2=\hat s$ (unit-free, blind to a soft or collinear particle), the geometric mean of the event's $s_{ij}$
 (shrinks with one), a fitted constant $s_0$ (tied to one set of cuts), the hybrid of $\hat s$'s shape and the eikonal
 factor's per-process level and its blends (par.~\ref{par:v3_prep_sampling}'s neighbours), and the eikonal factor. The

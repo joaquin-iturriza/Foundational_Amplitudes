@@ -2,7 +2,7 @@
 
 One section per study. A fresh agent continues a study from its section and its folder (`analysis/<study>/`, or
 the paths the section names). Keep each section current: status, runs in flight, next steps (each `ready`,
-`waits on <run ids>` or `waits on Joaquin`), questions to Joaquin. Findings go to `docs/results.tex`; a section
+`waits on <run ids>` or `waits on Joaquin`), questions to Joaquin, checks. Findings go to `docs/results.tex`; a section
 only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yaml`.
 
 ## agent_redesign: the redesign of how agents work on this project
@@ -38,9 +38,10 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
   - [40] Weekly: rerun the failure-history extraction on Joaquin's messages (commit the scratchpad extract.py/build.py as a tool first) and send him the per-class failure counts per week against the earlier weeks (waits on 2026-12-21 weekly rerun of the failure-history extraction)
   - [44] Jean Zay: move the archive tars from SCRATCH /lustre/fsn1/projects/rech/itg/ulm49ia/runs_archive_staging_20261215 to STORE runs_archive (one CPU job on the archive partition, item jz_archive_store: cp each tar, cmp against the SCRATCH copy, only then remove the SCRATCH copy) by 2026-12-29, before SCRATCH's 30-day purge; staged by the dev-QOS archive jobs of 2026-12-15 (waits on 2026-12-18 Jean Zay reachable again: read the STORE move rerun's store_move_1984184.out in the JZ checkout (3 pretrain25 tars as <name>.20261215.tar) and that SCRATCH runs_archive_staging_20261215 is empty; SCRATCH purge deadline 2026-12-29)
   - [45] Jean Zay WORK wave 2: read the 8 family-sharded plot-packing jobs (tools/pack_plots_tree.py @f5242d6a0), lfs quota after, rerun any shard with PACK_FAIL or SKIP_RECENT units once they are older than 1 h; tell extrap_explain's owner (a934e274493a8ea4a) the free count for --allow-jeanzay (waits on 2026-12-18 Jean Zay reachable again (unreachable since 2026-12-17 ~10:10): read the 8 family-sharded packing jobs' logs in SCRATCH zz_archive_20261215/pack_<jobid>.out (slurm 1984033-1984134, runs in the entry's evidence) and lfs quota -p 20305284 /lustre/fswork)
-- open questions to Joaquin:
+- questions to Joaquin:
   - (2026-12-15) Your hold: apply a one-line change to CLAUDE.md so the fa-git-and-release index line also names a draft's Overleaf zip and loads on zip and overleaf_pack.py commands: '- fa-git-and-release: trunk, worktrees, the public main, a draft's Overleaf zip; pushed on git worktree|merge|push, zip, overleaf_pack.py.'
   - (2026-12-16) Scope: if per-trial plot packing does not keep Jean Zay WORK under its 500k file limit, should the non-FA directories there, the MadGraph install mg5amcnlo (100,541 files) or the conda environments (79,621), be cleaned up or moved?
+- checks: design reviewed 2026-12-15: PASS (the last passed design below)
 - last hand-off (2026-12-15): Task 1, the dan_on_v4 PP4 read: FA-ccin2p3-098f576b exited 1 with AssertionError (0, probes differ) at analysis/catalog_case/dan_on_v4.py:168, because Daniel's reads SCRATCH/zz_v4_short_dan_c_best are gone on CC (`site run ccin2p3 FA -- ls`). Rerunning it needs both models' PP4 reads regenerated first (scripts/job_catalog_v3_short.sh:580 dan_c_best and :572 v4_het_long_best LONG_BEST=cov_v4_long_hpo8_cc_68224/trial_1262, mode eval, V3_AXES=PP4), then --pp4-read and --pp4-draw (analysis/catalog_case/dan_on_v4.py:40). That design got FIX twice from reviewer a6dff673f9c5b1f09: both parents need --lap-pe (experiment.py:1585), and trial_1262's sigma_stage lacks config.yaml, data_stats.json and particle_tokenizer.json on CC (on lxplus; models already copied by site copy). Task 2, step 41(a): WORK read 497952/500000 files before (`lfs quota -p 20305284 /lustre/fswork`). Archive list: plan/debris_lists/jz_arch_fams_20261215.txt (28 families) plus plan/debris_lists/jz_arch_s4bft16_20261215.txt (16 s4bft, --keep plan/debris_lists/jz_s4bft_keep_20261215.txt), commit a66544e35, built by scratchpad 791708034371/jz_select.py. Re-check zz_smoke: it was kept only because D96 names it (plan/plan.yaml:3464), and D96 approves deleting it. The JZ checkout c8b4dcfd7 lacks the keep file (`site run jeanzay FA -- git log -1`): site copy it to SCRATCH /lustre/fsn1/projects/rech/itg/ulm49ia. Submit archive_runs.sh under item jz_archive_store with --allow-jeanzay, slurm output on SCRATCH via --hdr=--output and --hdr=--error, dest @STORE@/runs_archive (as FA-jeanzay-938d7733). The per-top-level-dir file count of WORK outside the checkout is not built (not checked), and the quota after is to be read with `lfs quota -p 20305284 /lustre/fswork`. Steps 41(b) and 41(c) are done: commits cac825a8c, 37e737dc9, b94c5ddd7.
   - running: none
   - files: plan/debris_lists/jz_*_20261215.txt, analysis/catalog_case/dan_on_v4.py, scripts/job_catalog_v3_short.sh, sweep/drive.py, sweep/drive_mark.py, sweep/run_trial.py, scratchpad 791708034371/jz_select.py
@@ -66,8 +67,9 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D365, D445, D458, D462, D464, D471, D717, D731, D938, D941, D948, D882, D881
 - next steps:
   - [3] Het loss vs MSE (Fig. 9, removed from the draft by Joaquin 2026-11-13): come back to it. The het network leaves ~1-11% of 2->2 test events unfitted with large sigma (median |Delta| better 118/146, MSE worse on most 2->2); evaluation checked, no bug; training precision not checked (waits on 2027-01-05: deferred by the 2026-11-17 decision 'mark it as something to maybe do later, not now'; kept in every status overview)
-- open questions to Joaquin:
+- questions to Joaquin:
   - (2026-11-26) Permission classifier refusal: checking the lab relay lpnclaude03's ssh port directly (a TCP probe) was refused, and the relay's sshd is a lab machine we cannot reach or fix. Jean Zay is reached only through lpnclaude03, which refuses ssh on port 22 since 2026-11-20. Can you find out whether the lab closed ssh on lpnclaude03 on purpose, and whether there is another registered address we should go through to Jean Zay?
+- checks: design reviewed 2026-11-17: PASS (the last passed design below)
 - last hand-off (2026-12-14): 2026-12-14: D938 applied in draft ~/drafts/fm_amplitudes_2026-12-08 (commits 246eabf, eaeb66f, 1ec22f3, ecac76a; 98 pages, only the 2 pre-existing errors from paper.tex:19): fig:genmix on page 22 and fig:steer on page 24 carry the MSE row above the median row with one arm set (FA cac65f621, 02032a83e), captions say what each row measures, the f=1 pole claim scoped to the MSE row (ecac76a). The six median draft figures fixed after two cold reads (FA 34bfaa507, 5baae6556; replay tests in tests/test_plot_style_hist.py). Pairs and captions for the figures still asked (draft Figs 18, 20, 21, 22) are in scratchpad medpairs/ with `python3 tools/check_caption.py` OK at 5baae6556; text medpairs/text_for_joaquin.txt, whose question still lists 14 and 16 (D938 settled them, not checked against his newer words). Fig 23 stays MSE: 161 cells missing in its median version and overall() at analysis/transfer/rung_focus.py ranks only complete curves (commit 34bfaa507 hand-back). Not done: KIT fixed ratio ranges (tools/kit_paper_figs.py:264, tools/kit_vs_mlp.py:326); page-fit flags on fig:target_zgggg, target, inputs, rung_focus, finale_synth, not checked; tests/test_figure_setup.py::test_vbeta_caption_refused failing, not checked; muon cold-read points left out by the narrowing (ratio labels taller than panels, outer truth bins at the spines, split scatter legend, y label at the image edge), not checked.
   - running: none
   - files: plot_style.py; analysis/catalog_v4/paper_sec3_figs.py; analysis/catalog_v4/kshot_level.py; analysis/divergences/plot_steering.py; analysis/divergences/plot_genmix_sweep.py; ~/drafts/fm_amplitudes_2026-12-08/paper.tex; scratchpad medpairs/ and d938/
@@ -85,6 +87,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - next steps:
   - [2] Storyline 4b: the extrapolations of qn_embedding's 4a setups (each conditioning) to t t~ H and multi-H, with kinematic distributions, zero-shot and fine-tuned; the 'two camps' read on each: bulk accuracy and data saving (cross-section users) and the limits and low-data regime (pheno/KIT). (waits on 2026-12-18 the main session's cold read and send of the 58 storyline-4b figures (captions analysis/extrap_explain/captions/caps.json, check_caption OK 58/58 on 2026-12-17); the write-up's fine-tuned half waits on step 10)
   - [10] redesign step 9 with more of step 2's probes per family (19 + 19 in data/storyline4b.json families) so the resolution counted by targets is below 0.23 / 0.527; extra targets at D <= 100 with fewer trials (results.tex l.17151: median trial 1.2-1.3x best, below the 1.44 band); parts (b), (c) on the 5 drawn targets; Jean Zay free disk and inodes read and the ~58 GB in flight split by site; design review (waits on 2026-12-19 Jean Zay login reopened (IDRIS closed it for unpatched security flaws, no return date): 659 of 714 s4bft best trials' preds_test.npz are only there; CC's 55 already read into data/s4bft_m_ccin2p3.json)
+- questions to Joaquin: none
+- checks: design reviewed 2026-12-17: PASS (the last passed design below)
 - last hand-off (2026-12-16): Owner a934e274493a8ea4a closed near the context limit (2026-12-16 01:30). - Step 8 stage B: B2 FA-ccin2p3-a80b32bd read nothing, 208/208 reads errored (finding 2026-12-16T00:10 on this entry: mimicB pools never audited; dc_ lhe reads resolved to the catalog's 1e5 train_lhe pool). Fixed: scripts/job_mimic_stageb_read.sh fails on any errored read (commit 1d9268cdf); mg5_pipeline_final.py lhe_pp_recipe keeps store_tag (commit 8703843bd, tests/test_store_tag.py). - In flight: 8 CC CPU audit shards of recipes/mimic_stageb_probes.yaml:train, FA-ccin2p3-05a66bb2 3f5cce7b 86179590 4018bec8 eec387f1 ec6db6db 22826f39 7cf29edf (step 8 waits on them). - Next for step 8: apply /tmp/claude-1000/s/791708034371/scratchpad/subset_pool_noborn.diff to tools/subset_pool.py (Born sidecar optional) with a born-less test; then one CC CPU job: `python tools/subset_pool.py --src recipes/mimic_stageb_dcsrc.yaml --dst recipes/mimic_stageb_dcprobes.yaml --name <dc_> --select random --seed 0` for the 8 dc_ probes (commit 0833bde3a) and `python tools/audit_pools.py recipes/mimic_stageb_dcprobes.yaml:train`; then `site submit ccin2p3 FA scripts/job_mimic_stageb_read.sh --interactive --item extrap_explain --est-gpu-hours 2 --disk-gb 1 --hdr=--time=02:00:00`; then B3 compute with --grow-factors and --grow-reads. - Step 10: detach s4bft_drive14_cc94, 14 drivers with DRIVE_SITE_MAX=ccin2p3=94 (commit c16dd2d7b, tests/test_drive_site_max.py) and --allow-jeanzay; Jean Zay quota-failed trials sit at retry in sweeps_local/s4bft_*/driver_state.json. - Step 2: unwaited 2026-12-16 (`python3 tools/plan.py show extrap_explain`: step_waits has no 2); to do per the previous hand-off (written 2026-12-15T01:31): rebuild the captions of the non-e+e- storyline4b figures with /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/cap/s4b7/mk.py (its e+e- text is the old 3 TeV one; the 24 per-energy figures have /tmp/claude-1000/s/791708034371/scratchpad/cap/caps_ee.json), list changes against /tmp/claude-1000/s/791708034371/scratchpad/prev_figs/, one sentence per figure, check_caption OK, hand back; then the docs/results.tex sec:extrap-copy write-up.
   - running: the 8 audit shards above; detach s4bft_drive14_cc94
   - files: scripts/job_mimic_stageb_read.sh; mg5_pipeline_final.py; tests/test_store_tag.py; sweep/drive.py; tests/test_drive_site_max.py; recipes/mimic_stageb_dcsrc.yaml; recipes/mimic_stageb_dcprobes.yaml; scratchpad subset_pool_noborn.diff, s4bft_*.sh
@@ -104,6 +108,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D910, D912, D919, D944, D947
 - next steps:
   - [2] Finish the 4 Daniel-pool searches: all 14 failed fgft_full_danqn_dc_* trials ran on lxplus with Daniel's parent runs/catcase_dan_qn_large_s42/sigma_stage (copied CC->lxplus 2026-12-15 by mechanical-worker a48342030d05b418a, sigma_stage only); read their logs (E34131 FA-lxplus-3f0240e5, E34386, E34388, E34409; lxplus unreachable at handoff), fix (likely the incomplete parent copy), rerun with sweep/drive.py --retry-failed 'fgft_full_danqn_dc' (same 4 configs, --sites ccin2p3 lxplus); then rerun the 4 picks at seeds 42-44 (analysis/fg_preproc/ft_rerun.py), read them (ft_read.py fetch, collect, analyse) and hand back fgft_catalogue_daniel_pools_m (waits on 2026-12-18 lxplus reachable again (site run lxplus FA -- hostname; connection closed 2026-12-17 18:15))
+- questions to Joaquin: none
+- checks: design reviewed 2026-12-14: PASS (the last passed design below)
 - last hand-off (2026-12-15): Preliminary one-seed fine-tune figures fixed and handed back (figs/fgft_{target,catalogue_our_pools}_best_{m,val}, ft_read.py @3317e6194, curves data/ft_curves_best.json from FA-ccin2p3-67fd5897); in all 14 best trials val mu-MSE flattens (rises <=14% after its min) while only the Gaussian NLL rises; checkpoint is on mu-MSE (heterosc_select mu_mse), so the NLL blow-up flags are a sigma rise (step 8). 3-seed floors read (FA-jeanzay-2e94b357, data/ft_read.json @d0d80b830): G_0 1.79 our pools (v4_udx_dxhu), 1.16 Daniel pools (dc_udx_wpvevex), both level vs 2.38. Main 3-seed read FA-jeanzay-3e0743e1 and FA-jeanzay-5acc1d67 PENDING (step 8 waits): then `python analysis/fg_preproc/ft_read.py collect ~/.local/share/ccorch/ccj_results/<run>.out`, apply blew_up to the reruns val_mse_curve (extend CURVES_SITE to rerun trials trial_904x), `analyse`, hand back the 3-seed figures at once. Step 4 done: loopflag read (finding 2026-12-15 step 4 read, figs/loopflag_levels @525c23ce4). Step 9 READY: correct results.tex hd_gg_zh_loop claims (l.292-294 m_g 12.1->6.36, m_R 4.19->0.35; l.484 low_g 12.06) from the fixed-order re-read, under step 4 passed design (a generator-bug fix: plan ask refused it as a question), % src: loopflag.py analyse @001575836; old values were the runs own end-of-run probe reads (pair_read.py fetch REMOTE), new are zero_shot_parent on the same parents, 2000 test events. Step 7: CC digest resubmitted FA-ccin2p3-c48e8a82 after site sync (E30196); then resume mechanical-worker a4b46d23356d2aaaf for the JZ copy, restamp, gate and the 4 dc4 searches.
   - running: FA-jeanzay-3e0743e1, FA-jeanzay-5acc1d67, FA-ccin2p3-c48e8a82
   - files: analysis/fg_preproc/ft_read.py; analysis/fg_preproc/loopflag.py; analysis/fg_preproc/data/ft_curves_best.json; analysis/fg_preproc/data/ft_read.json; analysis/fg_preproc/data/loopflag.json; tools/plot.py; docs/results.tex
@@ -119,6 +125,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D631, D636
 - next steps:
   - [2] Step 14 design: the width dose of the parent's target standardization on e+e- -> t t~ one loop (V/B) under D746, each width searched (step 13 design outcome (b); step 13 rerun SP/S 6.18 beyond 2.80 at SP's own best HPs, 3 seeds, data/step13r_read.json): widths between own (0.144) and the parent's (5.47), a step-13 search per width, control S trial 1915; design, review, submit (waits on until 2026-12-18T12:00 Jean Zay login works again (refused with Permission denied (publickey,...) since 2026-12-16 22:09; reported by the main session): then FTEDGE_STEP=14 python3 analysis/ft_edge/readout.py collect s14 jeanzay, collect s14 (CC's scratch trials), search_read.py --figs; readers at 264ab6b33)
+- questions to Joaquin: none
+- checks: design reviewed 2026-12-15: PASS (the last passed design below)
 - last hand-off (2026-12-15): Step-2 group set (main session's narrowing): 16 figures analysis/ft_edge/figs/ft_edge_s2_{edge,path,weights,hps}_{arms,traj}_{bbx_zz,ee_ttbar_nlo}.png; fixes committed today in analysis/ft_edge/step2_read.py: blow-up row of >3 seeds inside its slot and points kept below it @e27afe92b/f4eff7bfa range, k_warm of an arm drawn @9e8e29d3c, distance axis relabelled to the quadrature sum it plots @19be471e8, CKA panel 0-1.18 @7db73ab14, top-right label below legend @a16404f40, k_warm short of the label @f4eff7bfa, points above a lower-right label @de6a84c0e. Final redraw at de6a84c0e was in flight (detach ftedge_s2figs7); when it ends run `bash /tmp/claude-1000/s/791708034371/scratchpad/checkcaps.sh` (captions in /tmp/claude-1000/s/791708034371/scratchpad/cap2/<group>_<kind>_<target>.txt, all 16 printed OK at f4eff7bfa; the arms ones must be re-checked on the new pngs), look at each at low resolution, then hand the set to the main session. Step 3: step 9 repeat read (finding 2026-12-15); FTEDGE_STEP=6 step2_read.py --figs (detach ftedge_s2figs5_s6read3) was in flight to list FA-jeanzay-529b15ea apart; then commit data/step6_read.json and redraw s9osh figures. Step 5: cells set s13r @e27afe92b/7c98909c6 (data/step13r_runs.json = step 11's S + step 13's SP); reread CPU job FA-ccin2p3-eefa2692 (plan wait step 5) and traj CPU job 7372 (`FTEDGE_STEP=13r python3 analysis/ft_edge/readout.py traj` reads it); when both end: `FTEDGE_STEP=13r python3 analysis/ft_edge/readout.py collect s13r`, then `FTEDGE_STEP=13r python3 analysis/ft_edge/step2_read.py --figs` (pairs SP/S, path group figure s13r_path).
   - running: detach ftedge_s2figs7, detach ftedge_s2figs5_s6read3, FA-ccin2p3-eefa2692, CC CPU job 7372 (traj s13r)
   - files: analysis/ft_edge/step2_read.py, analysis/ft_edge/cells.py, analysis/ft_edge/data/step13r_runs.json, analysis/ft_edge/data/cells.json, analysis/ft_edge/data/step6_read.json (uncommitted), tests/test_ft_edge_step2_read.py, /tmp/claude-1000/s/791708034371/scratchpad/cap2/, /tmp/claude-1000/s/791708034371/scratchpad/checkcaps.sh
@@ -145,13 +153,14 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - next steps:
   - [25] Insert the drafted write-up of steps 26-33 (backups/kit_writeup_final/sec_kit_final.draft.txt, gitignored; notes-editor FIX applied 2026-12-07) into docs/results.tex after sec:kit-package as sec:kit-final, once Joaquin says KIT-benchmark-derived numbers may be committed to the public repo; before insertion: commit the rerun_final data/figures it cites, replace @<commit>, settle the 4 TODO claims (the 1.22/4.24 bar keys not in kit_zoom spread's output; soft_x R_range indexing; the 1.19 ratio; the y_cut numbers, which need tools/kit_mc_madgraph.py summary keyed by run), run verify_claims, then add sec:kit-final to done_when and close. Status 2026-12-18: the TODO claims, figures and data are done (all src @f600c3233, verify_claims NO PROBLEMS 2026-12-15; no scoring tool changed since); D889 released the public-repo condition; only the 44.7 TeV clause and the branch sentence after it (draft line ~196, marked PENDING) remain, and they read the answer. (waits on Joaquin: the 2026-12-15 bar question below)
   - [30] Two-loop leak part 2: dry run of git filter-repo in a scratch clone removing the offending text and every scan hit, commit map, inventory and mapping tool (with test) for every reference to a rewritten SHA (runs.db, plan.yaml, results.tex src lines, analysis json commit fields, sweep configs, recipes, worktrees, retired branches, main, site checkouts), verify tree, test suite, references; plan incl. running-job safety; GitHub Support purge request draft; no push; part 3 waits on Joaquin's confirm (waits on D952 hold in force (2026-12-14T17:34, "2. not for now", covers kit_twoloop_data:git_history_rewrite): part 2 (dry run, verify, purge draft) done; part 3, the real rewrite, held until D952 is released)
-- open questions to Joaquin:
+- questions to Joaquin:
   - (2026-12-15) Scope: you asked on 2026-12-04 "We can investigate that, but first we need to rerun the kit tests with our final setup instead of maitre, to make sure we are still doing good there". On the one-loop e+e- -> t t~ virtual with the hard training points added, L-GATr slim on V/B - U has a median |ln(|V|_pred/|V|_true)| of 1.59e-3 at sqrt s = 44.7 TeV against 4.45e-4 for the earlier LLoCa network with the Maitre asymptotic factor, a factor 3.56 worse, while at threshold (beta = 1.3e-4) it is 5.9e-7 against 2.3e-4, about 400 times better. We call two networks level when their ratio stays inside the spread of three repeated seeds of the u u~ g networks. That spread was re-measured after a fix to how repeated seeds are read (their median, not the first run): the widest deepest-bin spread is now a factor 3.35, not 4.24. Under 4.24 the 44.7 TeV point read as level with the earlier network; under 3.35 it is just outside, i.e. worse. Should the write-up say that with hard points V/B - U is worse than the earlier network at the highest energy (factor 3.56 against a seed spread of 3.35) and better at threshold, rather than level?
+- checks: none recorded
 - notes: hand-off, design and findings with their numbers: backups/studies_kit.txt (gitignored, KIT values)
 
 ## kit_twoloop_data: KIT two-loop datasets: sanity checks and how they look
 
-- status: running
+- status: running (2026-12-18: the 57 step-34 reruns COMPLETED on CC; collect CPU job FA-ccin2p3-eb464452 reads them into backups/.../fixed_batch_10.jsonl; reader extended: scratch_read.batch_cells takes ftTb/ftTU2srch/ftTLLU2srch and the D920 arm K, fixed_batch_read.py step34)
 - his words:
   - "Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?" (2026-12-04T11:59, D783)
   - "We can investigate that, but first we need to rerun the kit tests with our final setup instead of maitre, to make sure we are still doing good there" (2026-12-04T13:27, D796)
@@ -169,10 +178,11 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
   - [31] Archive the step-23 fixed-batch run dirs that sit on Jean Zay SCRATCH (FA_RUNS_ON_SCRATCH, symlinks in runs/) to STORE with scripts/archive_runs.sh under item jz_archive_store (main session), once scratch_read/transfer_read have collected them, and no later than 2026-12-30 (SCRATCH purges files unused for 30 days) (waits on 2026-12-28: archive the fixed-batch SCRATCH run dirs (collected 2026-12-13))
   - [34] Fixed-batch K/F/M reruns of the 10 searches never rerun (8 D920 U2srch, 2 ftTb): restore their archived families from Jean Zay STORE (CPU job FA-jeanzay-e6d91e13), then submit_fixed_batch.py --only, design review, site pick, submit (waits on FA-ccin2p3-9a66fdd8 FA-ccin2p3-b21eef6e FA-ccin2p3-f5fd4838 FA-ccin2p3-b2bab154 FA-ccin2p3-61945e65 FA-ccin2p3-333fbb34 FA-ccin2p3-c11239ce FA-ccin2p3-43f1367f FA-ccin2p3-fc072369 FA-ccin2p3-5bb53c20 FA-ccin2p3-8da8d869 FA-ccin2p3-3837d61b FA-ccin2p3-484098c9 FA-ccin2p3-e44d0d48 FA-ccin2p3-9cafb5c4 FA-ccin2p3-f6e2f4dc FA-ccin2p3-55017467 FA-ccin2p3-564d5aa9 FA-ccin2p3-3774192a FA-ccin2p3-686df6b8 FA-ccin2p3-801b9e7f FA-ccin2p3-0670916b FA-ccin2p3-6ffd7c12 FA-ccin2p3-a259d11e FA-ccin2p3-ac851ac2 FA-ccin2p3-4f604139 FA-ccin2p3-5bd6b13f FA-ccin2p3-6d2cef1f FA-ccin2p3-6c98367a FA-ccin2p3-fcd4b6cf FA-ccin2p3-a042de47 FA-ccin2p3-e2c9c0db FA-ccin2p3-8af9b160 FA-ccin2p3-a566cf01 FA-ccin2p3-c8a7db5f FA-ccin2p3-8df79b05 FA-ccin2p3-76d26115 FA-ccin2p3-fdd33e9c FA-ccin2p3-b4003d3b FA-ccin2p3-686a5f29 FA-ccin2p3-d5d33702 FA-ccin2p3-84407ffa)
   - [35] ftTb read (design 2026-12-15T00:53 read 2): the 15 fixed-batch runs of ho2_ftTb_uugg_n3162/n10000 on CC; at D_train 10000 ftTb K and F against ho2_ftT_uugg and ho2_scr_uugg by the seed-range rule, at 3162 numbers only (waits on FA-ccin2p3-0c18d0c4 FA-ccin2p3-7dcaca5b FA-ccin2p3-8cbaefc7 FA-ccin2p3-0ef43d8f FA-ccin2p3-2a3270b6 FA-ccin2p3-adcfa7cc FA-ccin2p3-4c3fff82 FA-ccin2p3-8164ca2c FA-ccin2p3-ff0d628d FA-ccin2p3-bea81733 FA-ccin2p3-1cd33a81 FA-ccin2p3-45a3a140 FA-ccin2p3-2219335b FA-ccin2p3-1d3b02f0 FA-ccin2p3-54d74152)
-- open questions to Joaquin:
+- questions to Joaquin:
   - (2026-12-15) Scope: which batch the two-loop results and transfer figures show. After the fixed-batch reruns we (not Joaquin) called the fixed batch 'not adopted' (worse beyond seed spread in 20 of 61 two-loop cells, chance 6; 63 of 186 one-loop, chance 14). Move results and figures to the fixed batch anyway, as D904 says, or keep the searched batch? No GPU needed.
   - (2026-12-15) Permission classifier refusal: submitting a batch above ~10 GPU-h to Jean Zay needs his explicit go. Go for the 57 fixed-batch reruns of the 10 searches that never got them (about 20 GPU-h, design passed 2026-12-15T00:53)?
   - (2026-12-15) Scope: should the two-loop results and figures move to the fixed batch (D904) although it reads worse beyond the seed spread in 20 of 61 two-loop and 63 of 186 one-loop cells, or stay on each search's own batch?
+- checks: none recorded
 - notes: hand-off, design and findings with their numbers: backups/studies_kit.txt (gitignored, KIT values)
 
 ## loop_r: An R-like target for one-loop amplitudes
@@ -186,6 +196,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - next steps:
   - [10] Catalog extension (D828) on the target that worked: T = V/B - U (U = double logs; Coulomb + Sudakov with heavy finals; soft x0 0.7, forward) on the catalog's one-loop pools where U is non-zero, against plain V/B at the catalog's HPs, read on med|ln(V_pred/V_true)| per process and region; released by D946 (Joaquin 2026-12-14T17:53: "4. the preprocessing is V/B-U now, not V/B") (waits on FA-ccin2p3-db8db028 FA-ccin2p3-7abf3178)
   - [15] Rebuild the memmap V/B path in a worktree with the exact val/test truth made bitwise the in-memory one (compare data_mmap's exact = a/(1/K) + O against experiment's all_amp_exact for V/B, V/(BK), V/B - U on the parity recipe, locally where pools allow, then the CC parity job m10_parity.sh); repo-reviewer, merge, parity; step 10's catalogue pair (memmap only: 131.9M events) waits on it (waits on FA-ccin2p3-db8db028 FA-ccin2p3-7abf3178)
+- questions to Joaquin: none
+- checks: design reviewed 2026-12-17: PASS (the last passed design below)
 - last hand-off (2026-12-16): Owner a93136a81679ff3ba closed at ~300k, 2026-12-16. Step 9 DONE, dropped: matched_step9.json @4f8eaf362, fine-tuned V/B-U vs V/B x -0.580 SE 0.098, scratch -0.484 SE 0.056, gain unchanged -0.095 SE 0.116; figures analysis/loop_r/figs/m9_*; no docs/results.tex write-up yet (not done). Step 15: loopr_mmap_vb2 merged 4465dbffa, loopr_catread merged 6eff3ab80 (repo-reviewer a6b05a7be34fb9e89 PASS); parity FA-ccin2p3-7dc3b8e8 @e792b330e: V/B-U and V/(BK) identical memmap vs memory, fails only in tests/test_memmap_data.py _stubbed_train_pools where datagen.ensure_dataset require_cache (datagen.py:605-609) raises for a moved train pool before the stub is read; event E34074 open. Step 10: data ready (FA-ccin2p3-43d95156), cat_read.py on trial_1333 passed (FA-ccin2p3-da8e07a1); next: record design rev 2 from worktrees/loopr_catread/analysis/loop_r/data_design_step10_rev2/ and review it; the pair does not wait on the parity (D928).
   - running: none; E34074 open
   - files: analysis/loop_r/matched.py, analysis/loop_r/cat_read.py, analysis/loop_r/chunks_check/m10_parity.sh, tests/test_memmap_data.py, datagen.py, data_mmap.py, analysis/loop_r/data/matched_step9.json, worktrees/loopr_catread/analysis/loop_r/data_design_step10_rev2/
@@ -214,6 +226,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D628, D736, D761, D781, D791, D799, D818, D820, D837, D840, D841, D844, D886, D921
 - next steps:
   - [34] Step 35 (D844 'We need to understand why nothing is transfering here in this example'): ft_edge's decomposition of the fine-tune path on one-loop u u~ -> d d~ g, parent ltu_pre_vb_L22, D_train 10^2 and 10^3, six arms (S, F, SP, N@S, F@S, S@F) x seeds 42-44, each with the per-checkpoint trajectory read (analysis/loop_transfer_uudd/submit_edge.py @718f5dcd3); read which part of the path or the parent's weights decides that nothing transfers (waits on 2026-12-18 Jean Zay reachable again (down since 2026-12-17 10:10, its connection closes after the login banner): then the collect and trajectory read of the D_train 10^3 F@S seed-44 rerun (edge_runs.json, trial_0242), read, figs)
+- questions to Joaquin: none
+- checks: design reviewed 2026-12-16: PASS (the last passed design below)
 - last hand-off (2026-12-17): Written 2026-12-17 (owner a78f70cd772e3b0f8). Step 35 (D844, ft_edge's six-arm decomposition on one-loop u u~ -> d d~ g, parent ltu_pre_vb_L22, D_train 10^2/10^3, seeds 42-44): all 36 cells have a finished run (data/edge_runs.json, last record per (k, arm, seed)); 35 collected and read, the 36th (d6 FatS s44 = FA-jeanzay-704d585f, runs/ltumk_edge_ft_uubar_ddbarg_qcdborn_nlo_d6/trial_0242, COMPLETED 12-17 02:12, E35628 acked) not collected: Jean Zay unreachable since 12-17 10:10 (connection closes after the banner; CC via the same relay works). Reader analysis/loop_transfer_uudd/edge_read.py (commit 74f0e1be7): collect <site> (sigma_stage/preds_test.npz via transfer_read.REMOTE, into data/transfer_read_edge.npz, local, gitignored), traj <site> (trajectory.json -> data/edge_traj.json), read (-> data/edge_read.json: cells, pairs with the design's band rule, branch), figs (figs_uuddg/edge_path_val, edge_path_test via tools/plot.py; specs data/uuddg_specs/edge_path_*.json). Results so far (`edge_read.py read` at commit 4a8118492, data/edge_read.json; finding 2026-12-16): test med|ln(|V_pred|/|V_true|)| 3-seed medians 10^2 S 0.485 F 0.647 SP 0.608 N@S 0.609 F@S 0.538 S@F 0.490; 10^3 S 0.0742 F 0.0797 SP 0.0767 N@S 0.0845 S@F 0.0689. 10^2 pairs all within (W=F@S/N@S 0.883 band 1.345; P=N@S/S 1.257 band 1.485; H=F/F@S 1.203 band 1.307; F/S 1.336 band 1.485), in every region (collinear F/S 1.97 > 1.76 the one beyond) -> design branch (4) (data/edge_read.json pairs/branch, commit 4a8118492). Trajectory (data/edge_traj.json, commit 4a8118492): step-0 ridge refit val median parent trunk 0.743 vs random trunk 0.719 (10^3: 0.641 vs 0.650), constant 0.605 -> 'never in the parent'; F zero-shot 1.38, meets S at step ~103-143 (10^2) / ~130-275 (10^3) at the constant level with CKA vs parent b0-b5 0.87-1.00, b7 0.47-0.73, weights moved 2-9%; caveat: fresh weights (N@S step 0) already give CKA 0.92-0.98 in b0-b5 (0.47 b7). 10^3: P 1.139 (1.33) within; W and H wait on the s44 rerun (data/edge_read.json, commit 4a8118492; missing d6_FatS_s44). NEXT when Jean Zay answers (site list; site run jeanzay FA -- hostname): (a) site logs FA-jeanzay-704d585f -n 100000 (TRAJECTORY_DONE, preds_test saved, no Traceback); (b) .venv-cpu/bin/python analysis/loop_transfer_uudd/edge_read.py collect jeanzay, then traj jeanzay, read, figs (collect/traj re-read all JZ runs, about 6 login calls each); (c) apply the outcome at 10^3 (W, H, branch), plan finding; (d) look at both figures at low resolution (clean on 35 runs; the 10^3 F@S row and curve fill in), write captions, python3 tools/check_caption.py <png> '<caption>', hand them back with the result for Joaquin; legend entries: from scratch / fine-tuned / from scratch, parent's mu,sigma / fresh weights, parent's inputs and mu,sigma, scratch's lr / fine-tuned, scratch's lr, no layer decay / from scratch, fine-tune's lr; test figure: one seed / median of 3 seeds; (e) per branch (4): design the next step on the parent's data or inputs (what the 2->2 pools lack for the 2->3 one-loop target); (f) step-35 paragraph in docs/results.tex with % src / % claim lines.
   - running: none: FA-jeanzay-704d585f finished, not yet collected
   - files: analysis/loop_transfer_uudd/edge_read.py, analysis/loop_transfer_uudd/submit_edge.py, analysis/loop_transfer_uudd/data/edge_runs.json, analysis/loop_transfer_uudd/data/edge_read.json, analysis/loop_transfer_uudd/data/edge_traj.json, analysis/loop_transfer_uudd/data/transfer_read_edge.npz (local), analysis/loop_transfer_uudd/figs_uuddg/edge_path_val.png, analysis/loop_transfer_uudd/figs_uuddg/edge_path_test.png
@@ -236,9 +250,10 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
   - [6] One-entry-out read, the colour representation removed (run FA-ccin2p3-77c46f67, qnabl_v4_no_BL_no_colour_large_s42): its zero-shot catcase_read (scripts/job_catalog_v3_short.sh, REREAD=FA-ccin2p3-77c46f67, design 2026-12-14 settings), then ablation_read.py read --set entries once every arm's read exists; verdict per group against the canonical-table arm (waits on Joaquin's answer to the 2026-12-16 pick-rule question: on 2026-12-18 CC's submit cap is free (0 running + 0 queued, 100 left), but site pick FA --jobs 5 --mem 40G --hours 21 still does not allot CC ('0 GPUs fit 40G/4cpu' now; SLURM wait estimate 110.4 h); Jean Zay unreachable (closed by IDRIS); lxplus not verified (2FA))
   - [7] One-entry-out read, the generation removed (run FA-ccin2p3-8d06f6d2, qnabl_v4_no_BL_no_gen_large_s42): its zero-shot catcase_read (scripts/job_catalog_v3_short.sh, REREAD=FA-ccin2p3-8d06f6d2, design 2026-12-14 settings), then ablation_read.py read --set entries once every arm's read exists; verdict per group against the canonical-table arm (waits on Joaquin's answer to the 2026-12-16 pick-rule question: on 2026-12-18 CC's submit cap is free (0 running + 0 queued, 100 left), but site pick FA --jobs 5 --mem 40G --hours 21 still does not allot CC ('0 GPUs fit 40G/4cpu' now; SLURM wait estimate 110.4 h); Jean Zay unreachable (closed by IDRIS); lxplus not verified (2FA))
   - [8] One-entry-out read, the mass columns (log10 mass, massless flag) removed (run FA-ccin2p3-34410182, qnabl_v4_no_BL_no_mass_large_s42): its zero-shot catcase_read (scripts/job_catalog_v3_short.sh, REREAD=FA-ccin2p3-34410182, design 2026-12-14 settings), then ablation_read.py read --set entries once every arm's read exists; verdict per group against the canonical-table arm (waits on Joaquin's answer to the 2026-12-16 pick-rule question: on 2026-12-18 CC's submit cap is free (0 running + 0 queued, 100 left), but site pick FA --jobs 5 --mem 40G --hours 21 still does not allot CC ('0 GPUs fit 40G/4cpu' now; SLURM wait estimate 110.4 h); Jean Zay unreachable (closed by IDRIS); lxplus not verified (2FA))
-- open questions to Joaquin:
+- questions to Joaquin:
   - (2026-12-15) Scope: whether the meeting's interpolation comparison gets a new 'any kind of magic' conditioning arm after your 2026-12-14 words on this entry. The 2026-11-27 notes ask to 'compare (i) PIDs through MLP, (ii) external-particle vectors, (iii) Feynman diagrams through same MLP, (iv) any kind of magic. Maybe compare to some kind of LLM result?'. Done: pIDs against quantum numbers (level within the seed spread on every group); the diagrams stay off by your 2026-12-01 decision (D709: 'We shouldn't use the diagram encoder anyway for this'); the LLM reference is the finished LLoCa-against-LLM comparison on Daniel's 1501-process catalogue. Left: a fourth conditioning of our own invention, at searched HPs with 3 seeds (about 21 GPU-h per pretraining at the large catalog_v4 cell, so of order 100-200 GPU-h with its short HP search). You wrote on 2026-12-14 'the comparison is mostly settled, I don't understand what exactly requires to keep working on this', and the meeting-plan item is on hold since 2026-12-04. Do you want such a fourth conditioning designed and run, or is the comparison closed at pIDs against quantum numbers?
   - (2026-12-16) Permission classifier refusal: site pick will not allot the five 40G one-entry-out pretrainings to CC (not_allotted_reason in ~/.local/bin/site refuses a site with 0 GPUs free right now when the request exceeds its default 32G, even with a finite SLURM queue estimate), and the auto-mode check refused both a fix to that rule and submitting against the pick. May I (a) fix the rule so a SLURM site whose GPUs can ever hold 40G and that has a queue estimate is allotted, or (b) submit the five to CC against the pick? Cost 105 GPU-h.
+- checks: design reviewed 2026-12-16: PASS (the last passed design below)
 - last hand-off (2026-12-14): Figures done: fourth cold-read fixes @73748cebb, captions scratchpad cap_1..cap_6.txt. Part 3 done @57d785933. Part 2: one-entry-out design PASSED (`python3 tools/plan.py show qn_embedding`, configs @ced852eb9), not submitted (no run on the entry since FA-ccin2p3-991a3ef8). Next: site pick FA --jobs 5 --mem 40G --hours 21, then for arm in no_Q no_T3 no_colour no_gen no_mass: `site submit ccin2p3 FA scripts/job_seed_batch.sh --item qn_embedding --est-gpu-hours 21 --hdr=--time=40:00:00 --hdr=--mem=40G --note 'qn_embedding one-entry-out arm qnabl_v4_no_BL_<arm>_large, seed 42 (design passed 2026-12-14)' -- analysis/qn_embedding/chunks_qnabl_v4_no_BL_<arm>_large.txt`; free disk on CC sps not checked; plan run and plan wait; then catcase_read of each (REREAD=<run>); then `python analysis/qn_embedding/ablation_read.py read --set entries` (@62c6e48a3). Setup lines 5-8 flagged changed: re-read particle_ids.py:544-561, experiment.py:1009, scripts/job_catalog_v3_short.sh:585.
   - running: none
   - files: sweep/sweep_config_qnabl_v4_no_BL_no_*_large.yaml, analysis/qn_embedding/chunks_qnabl_v4_no_BL_no_*_large.txt, analysis/qn_embedding/ablation_read.py, plot_style.py, tools/plot.py, tests/test_plot_style_hist.py, experiment.py, particle_ids.py, tests/test_prop_ablation.py
@@ -287,6 +302,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
   - [82] (t4) r6 passed the step-82 design on every non-straddling bin (finding 2026-11-07 step 83: bgtxwp 0.973/0.974, outside 0, summed cost 1.621x). Regenerate the 1301 hadronic classes with R6 (tools/regen_recipes.R6, pools _smixw), read by regen_read.py with the same bars, then step 68. Waits on Joaquin: the straddling-bin scope answer (under r6 it reduces to bgtxwp [-0.96,-0.714], 0 filled, 8.7% reachable) and the summed-vs-per-class 2x cost bar (19 of 38 class-seeds over 2x under r6). Before submit: design (batch sized from the r6 jobs' per-class seconds), site pick, plan target. (ready)
   - [83] (l4) Step 81's FAULT (MSE(4-block)/MSE(1-block) on HD5 1.259 [1.011,1.400]). Log read done 2026-11-09 (finding): no main-block step-0 validation is logged; the first validation (step 85) already differs (0.0944 vs 0.0688); the trunks start bit-equal (test_b_init_k: RNG after construction and every trunk parameter equal; branch forward draws no random numbers), so the divergence arises in the first 85 steps, not from a random-number shift at init. Left, held by D322 and Joaquin's question (2): a same-config repeat of the 1-block arm (v4_het_signhead_branch seed 42, ~2.5 GPU-h) under a reviewed design to measure the same-config magnitude spread. (ready)
   - [84] D326: continue training from the scaling grid's largest run (width 32, 16x, FA-ccin2p3-a77e20b8, once it ends) with the warm-start recipe. The grid runs are cosine; the warm-start study found a cosine parent restarts badly (MSE ratio over scratch 1.33 pp / 1.51 e+e-) and a WSD parent well (0.80 / 0.94). Design (owner, design-reviewer): how to continue from a cosine-final model (re-warm then WSD over the new steps, against the alternatives the study supports), what the continuation trains on (more steps on catalog_v4, or the 1301-class regeneration once its edge-bin call is answered), measure best val_loss_no_reg and the pooled held-out read against the width-32 grid curve at matched total compute; GPU-h estimate to Joaquin if above 30. (ready)
+- questions to Joaquin: none
+- checks: design reviewed 2026-11-07: PASS (the last passed design below)
 - last hand-off (2026-11-09): 2026-11-09. Step 70 scaling grid: 9 of 10 cells read (scaling_grid.py @be930dd2 -> data/scaling_grid.json; figs/scaling_grid_compute, _loss, _hours, _reads); repo-reviewer PASS (watermark 9b577ea9). w32 16x FA-ccin2p3-a77e20b8 still running; step 70 waits on it (plan wait 70), then: site logs -n 3000000 > <dir>/a77e20b8.log, mixture_ab.py extract (12 axes) + val, scaling_grid.py pull, SG_LOGS=<dir> scaling_grid.py read, fig, the design's verdict from the joint 12-cell and shared-exponent fits (interim over 11: L_inf -> 0, chi2_red 7.1/8.1, NO branch so far), write-up in results.tex. Step 83: log read done (trunks start bit-equal per test_b_init_k; divergence within the first 85 steps); same-config repeat waits on Joaquin's question (2). Step 84 (D326, continue the largest run): design recorded 2026-11-09 (re-warm + WSD, 68224 more steps from a77e20b8's final model, against the w32 grid curve extrapolated to 32x; ~65 GPU-h, one V100 job), design-reviewer launched; needs a LONG_CONT job-script switch (repo-reviewed) and Joaquin's go on ~65 GPU-h; submit only after a77e20b8 ends. Steps 82/68 wait on Joaquin's straddling-bin answer (D325 settled the cost bar: per class, a guide).
   - running: FA-ccin2p3-a77e20b8 (grid w32 16x, step 70 waits on it)
   - files: analysis/catalog_v4/scaling_grid.py, analysis/catalog_v4/data/scaling_grid.json, analysis/catalog_v4/mixture_ab.py (extract/val/_held_default), scripts/job_catalog_v3_short.sh (LONG_HP path; LONG_CONT to add), tests/test_sign_branch.py
@@ -303,6 +320,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D77
 - next steps:
   - [1] 1 GPU job on CC: hp58's config retrained 32k steps (~5 h on a V100) with one pooled normalization and the mean linear in particle count, then the 139 held-out processes scored on their own (~0.5 h); ~6 GPU-h (ready)
+- questions to Joaquin: none
+- checks: none recorded
 
 ## catalog_norm: catalog_norm
 
@@ -315,6 +334,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D83
 - next steps:
   - [1] Adapted to catalog_v4 (D166), waits for the user's release of D114. What it was: shared standardization (B) against the s_hat+coupling factor (A) at hp58's config with AdamW on Daniel's catalog, read on its 139 held-out; that ran (par. The shared and the s_hat+coupling pretrainings: B blew up at step 8734) and its successor on catalog_v3 is the short-arm series (baseline = B, dimensionless_shat = A with dimensionless inputs, hybrid, blends; the hybrid best inside the range). The design as written no longer holds: hp58 and AdamW are replaced by the Muon search best (D155, trial_1860 HPs: lr 4.997e-3, muon wd 0.0217), and Daniel's 139 held-out by catalog_v4's own axes (H1..H7E, plus XV3 and PP cross reads). On catalog_v4 the emission-scale arm already exists (v4_dimensionless_muon, seeds 42 and 43). What would run: two new arms in scripts/job_catalog_v3_short.sh on recipes/catalog_v4_train.yaml (1153 pools), 4264 steps, same HPs (A/B step 3): v4_baseline_muon (one shared standardization of log|M|^2, B) and v4_shat_muon (s_hat alone with the coupling orders and dimensionless inputs, A; the 388 mixed-order pools divided by their highest power as in the emission-scale arm), seeds 42 and 43: 4 runs, about 1.2 GPU-h each with the reads, about 5 GPU-h on CC. Option for the user: the hybrid on catalog_v4 too (2 runs, +2.5 GPU-h). Design reviewer before submission. (ready)
+- questions to Joaquin: none
+- checks: none recorded
 
 ## dancat_ext: catalog sweep: wider lr window, 4 more trials
 
@@ -326,6 +347,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D76
 - next steps:
   - [1] 4 more trials of dancat_het_pre (32k steps, ~5 h each on one V100, ~20 GPU-h on CC), lr window widened from [1e-3, 9e-3] to [1e-3, 2.7e-2], two waves of 2 (ready)
+- questions to Joaquin: none
+- checks: none recorded
 
 ## decomp: decomp
 
@@ -337,6 +360,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D48
 - next steps:
   - [1] decomposed targets: per-diagram / per-pairing parts of |M|^2 as training targets; design (incl. loops), CPU validation, then small single-process test runs (<10 GPU-h) (ready)
+- questions to Joaquin: none
+- checks: none recorded
 
 ## dimless_kt: dimless_kt
 
@@ -349,6 +374,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D99
 - next steps:
   - [1] superseded (the user, 2026-10-26, approving the proposal to close it): the emission-scale arm and its no-top twin were run on catalog_v3 as one of its six arms; nothing left to run on Daniel's catalog (ready)
+- questions to Joaquin: none
+- checks: none recorded
 
 ## eqd: Equal-total-data rungs and their fine-tunes (step 3)
 
@@ -360,6 +387,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D1
 - next steps:
   - [1] pretrainings done; fine-tune grids (8k and 32k) of rungs 2-9 (ready)
+- questions to Joaquin: none
+- checks: none recorded
 
 ## f24: design (ii): the 2->4 probes factorised onto their 2->3 parents (CPU)
 
@@ -372,6 +401,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D83
 - next steps:
   - [1] Adapted to catalog_v4 (D166), waits for the user's release of D114. Already done twice: on Daniel's 40 probes and on catalog_v3's 880 classes built as a 2->3 class plus g, a, Z or H (par. The factorised 2->4 head's data check on catalog_v3). The design holds; on catalog_v4 it reads 796 classes (280 g, 255 a, 150 Z, 111 H; 348 held out; 2 skipped, parent outside the catalog) and the 38 2->5 probes (36 g, 2 a). Changes needed: a --v4 mode in tools/factorised_2to4.py (classes from recipes/catalog_v4_roles.json and catalog_v4_processes.yaml, whose why fields carry the v4 parents); the b is massless in catalog_v4 but keeps PDG 5, so the b-beam rule (abs(id)==5 -> beam_recoil_map) must go by mass and every beam takes the Catani-Seymour map; parents are the v4 standalones with full coupling orders, so 388 mixed-order pools enter (the correction gets the probe's and parent's order vectors as features); the forward component and the 6 TeV window put more emissions where the map is exact. What would run: one CPU job on CC, 4 CPUs, about 10 h (catalog_v3's took the same for 880 classes), plus analysis/catalog_v4/factorised_2to4.py; no GPU. (ready)
+- questions to Joaquin: none
+- checks: none recorded
 
 ## f24net: design (ii) with the network's 2->3 prediction (GPU)
 
@@ -384,6 +415,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D99
 - next steps:
   - [1] Adapted to catalog_v4 (D166), waits for the user's release of D114 and needs f24's catalog_v4 mapped events first. Already done on Daniel's catalog (context run, 40 probes) and on catalog_v3 (--v3-nfinal 5, 40 2->5 probes, each short run: the gain is gone for the dimensionless runs, 1.01 against 1.02, because the network's own 2->4 error at the mapped events, 0.51, is as large as what the factorisation removes). The design holds; at the same 4264 steps catalog_v3's answer predicts no gain, so it informs only whether catalog_v4's network knows its 2->4 parents better (its forward and wide-energy pools). What would run: a --v4-nfinal 5 mode in tools/factorised_2to4_net.py (parents from recipes/catalog_v4_train.yaml), one GPU job per catalog_v4 short run (v4_dimensionless_muon seeds 42 and 43) on the 38 2->5 probes, under 1 GPU-h each, about 2 GPU-h on CC. (ready)
+- questions to Joaquin: none
+- checks: none recorded
 
 ## horizon32k: Horizon item: rest of the 32k grid, D=10^4.5/10^5, 32k HP landscape (step 1-2)
 
@@ -395,6 +428,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D1
 - next steps:
   - [1] the ladder's 32k fine-tunes (rungs 1-9, scratch, ee->uu 64k) at their chosen points, D up to 10^5 (ready)
+- questions to Joaquin: none
+- checks: none recorded
 
 ## kit_reply_deck: KIT reply deck: one coherent figure style
 
@@ -405,6 +440,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D582
 - next steps:
   - [2] close the entry: plan done needs the repo-reviewer pass over tools/kit_figures.py, kit_vs_mlp.py, kit_bakar_figs.py (fe50d1b28..b9f39e9f2) and a docs/results.tex line; the deck's further slides come from kit_benchmark's owner (waits on repo-reviewer pass over fe50d1b28..b9f39e9f2)
+- questions to Joaquin: none
+- checks: none recorded
 
 ## lab_llm_trial: Lab LLMs in place of some subagents
 
@@ -419,6 +456,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
   - [6] Read the design-review replay (159 rounds, two arms, Qwen and DeepSeek; detach review_replay): lab_wake_trial.py reviews-report, agreement split by full design read and slice, every FIX missed read by hand; proposal or no route (waits on detach review_replay6)
   - [7] Commit the 429/500 retry of tools/lab_wake_trial.py on branch labwake (worktrees/wt-labwake, where the replays run), merge into trunk and remove the worktree with scripts/remove_worktree.sh once repo-reviewer a81bfbcbf3da8af32 passes the backlog (waits on the next repo-reviewer pass on trunk (a301e680efb448582 passed labwake 089b53ffb on its branch, but the merge guard needs it inside trunk's passed backlog, watermark 5d7d59aa19))
   - [8] Write par:labllm4 in docs/results.tex for both D551 replays (wake dispatch: NO, numbers in the 2026-11-27T17:30 finding, src tools/lab_wake_trial.py report @54affd9eb; design review: from reviews-report once review_replay4 ends) with one figure (correct count of each model against the trivial baselines with Wilson bars, per task), % src/% claim lines; then the notes-editor (waits on detach review_replay6 (the review half's numbers, step 6))
+- questions to Joaquin: none
+- checks: design reviewed 2026-11-25: PASS (the last passed design below)
 - last hand-off (2026-11-30): D551 trial (design passed 940251cb8). Wake-dispatch half DONE: tools/lab_wake_trial.py report @549e1b8c8 on all 100 wakes: correct on all five fields DeepSeek 2/100 (Wilson 0.006-0.07), Qwen 0/100, against do-nothing 71/100 (upper 0.79): NO, no lab dispatcher; without the prompt-primed plan field 37 and 21 against 72, still NO; misses/extras by field in the 2026-11-27T17:30 finding; figure analysis/lab_llm_trial/figs/wake_dispatch.png (report --fig @549e1b8c8, caption checked OK, sent via main session). Design-review half: 630/636 answers (Qwen 157/158, DeepSeek 157/158 of 159 per arm: design only / reviewer's material); last 6 by detach review_replay6 (target 1 h). Next owner: when it ends, step 6: python3 tools/lab_wake_trial.py reviews-report (on trunk; reads ~/.local/share/fa_labllm/wake_trial), agreement per model and arm against always-FIX 89/159 (Wilson upper 0.635), split full design read vs sed/grep slice, every FIX missed (lab PASS on an Opus FIX) read by hand; then add a review panel/figure in the same style (report --fig is the pattern: wake_fig in tools/lab_wake_trial.py) and a one-line JSON summary in reviews_report for % claim lines; step 8: par:labllm4 in docs/results.tex after fig:labllm3 for both halves with % src/% claim, then notes-editor; step 3: plan done. Step 7: labwake 089b53ffb (429/500 retry, Retry-After capped 600 s) passed by repo-reviewer a301e680efb448582 on its branch, but the git verify guard refuses the merge until a trunk backlog covers it (watermark b86547067f): ask the next repo-reviewer to include 'git log -p trunk..labwake', then merge and remove worktrees/wt-labwake with scripts/remove_worktree.sh after review_replay6 ends (the replays run from it).
   - running: detach review_replay6 (lab_wake_trial.py reviews-run --models qwen,deepseek from worktrees/wt-labwake, the last 6 review answers, target 1 h)
   - files: tools/lab_wake_trial.py (trunk @549e1b8c8; labwake 089b53ffb adds the retry), worktrees/wt-labwake, ~/.local/share/fa_labllm/wake_trial/{wakes,reviews,wake_answers,review_answers}.jsonl, analysis/lab_llm_trial/figs/wake_dispatch.{png,pdf,legend.txt}, docs/results.tex par:labllm1-3
@@ -436,6 +475,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D44
 - next steps:
   - [1] synthetic one-loop amplitudes, a small investigation: design, CPU validation, a few small runs (<10 GPU-h) (ready)
+- questions to Joaquin: none
+- checks: none recorded
 
 ## meeting_plan: Plan of the 2026-11-27 meeting notes
 
@@ -447,6 +488,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D622, D644
 - next steps:
   - [2] Weekly-style deck (weekly-deck skill) of the existing plots answering each point of the 2026-11-27 meeting notes; kept current: each new result added, a superseding plot replaces the old (waits on 2026-12-09 (next weekly meeting; deck kept current with new sent figures until then))
+- questions to Joaquin: none
+- checks: none recorded
 - last hand-off (2026-11-30): Deck talks/progress_dec2026/main.tex (last commit 2b39521fd, 34 slides, builds 0 errors/0 Overfull) is the NOTES-figure version that Joaquin rejected 2026-11-30 ('I honestly have no idea how you think you can give me something like this'). Coordinator's order, NOT started: rebuild for a talk: one plot per slide (1-2 panels, drawn for the slide via plot_style at default panel size so text is >=1/30 slide height), <=4 plain-word legend entries, slide title = plain claim, Suprio slide as per-family medians, 2x2 kinematic slides as one panel each, every page checked at full slide size; hand back PDF path + per slide title and one-line content. Planned design (mine, re-justify): one committed script talks/progress_dec2026/talk_figs.py reading the producers' saved data, writing figs/<name>_talk.pdf: (1) text slide Critical Batchsize kept; (2) 'Pretraining helps e+e- -> d dbar at tree level and one loop': relmeasure_cells.json cells 'transfer <p> scratch|fine-tune <k>' med_abs_ln, D=10^(k/2), p=ee_ddbar, ee_dd_nlo (NOT ee_bb_nlo: trained on the old target with delta); (3) per-probe geometric-mean gain dot plot from relmeasure_cells.json probes '<p> fine-tune' geomean_gain/verdict (gain: ee_ddbar 2.27, ee_dd_nlo 2.60; others 0.93-1.94 inconclusive); (4) star arms 2 panels ee_ddbarg soft (2.2x over step1) and udbar_enu wpole (4.1x over step1), cells 'star <p> scratch|step1|<arm> <k>', step1 = pretrained on e+e- -> u ubar, mu mu, nu nu (rung 1); (5) ft_edge readout.json dsave cells 'dsave|<tg>|<D>|ft|scr|s42' ['all']['med_r'] for ee_uu and bbx_zz; (6) step2_read.json arms gmean all: bbx_zz S 8.35e-5, F 1.32e-2, FatS 2.98e-5 (S/FatS 2.8x), ee_ttbar_nlo S 5.36e-5, F 4.12e-5, FatS 1.45e-4 (no edge at scratch settings there): title must say b bbar->ZZ only; (7) copy_test.json pairs med_shape_own vs med_shape_nb, model DlessIn (with diagrams): ttH .40/.48, ttZ .62/.28 (copies, verdict YES), tta .71/.84, ttg .34/.51; v4_trial1262 uu->WW .028/3.3; (8)(9) one kinematic panel each from copy_test.py figures() logic (copy_reads.npz, kin()): ttH sqrt(s)-sum m with ratio, WW sqrt(s); (10) dan_on_v4.json axes summary median_dan/median_v4 per AXES with NAMES from dan_on_v4.py (ours better on 11 of 12, H5 one loop 2.02 vs 1.64 worse, HD5 ~equal); (11) qn audit bars from out/encoding_audit.json; (12) pidqn one scatter panel via pidqn_lnmed.per_class; (13) Suprio per-family medians from llm_compare/heldout_per_process.py data (data/split/<tag>_heldout.json median_abs_delta, suprio.llm('medabs'), families via classes_default.json test_group, GROUPS short names), arms c_best, c_level_retrain, LLM. Drop: ladder_data_check, zng4g, relm_new.
   - running: none
   - files: talks/progress_dec2026/main.tex; analysis/transfer/relmeasure_cells.json; analysis/ft_edge/data/readout.json; analysis/ft_edge/data/step2_read.json (regenerated locally by my runs, uncommitted); analysis/extrap_explain/data/copy_test.json, copy_reads.npz; analysis/catalog_case/data/dan_on_v4.json; analysis/qn_embedding/out/encoding_audit.json, pidqn_lnmed.json; analysis/llm_compare/heldout_per_process.py; known defect: analysis/ft_edge/step2_read.py 2x2 arms figure fails ps layout (legend not inside), pre-existing at HEAD
@@ -462,6 +505,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D49
 - next steps:
   - [1] non-SM Lagrangians as training data (less important): which models, generation, a first small pretraining test (ready)
+- questions to Joaquin: none
+- checks: none recorded
 
 ## optimizations_recap: the optimizations section: pID against quantum numbers rerun, Muon to 1e-4, and the write-up of every choice
 
@@ -475,6 +520,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D364, D451, D453, D455
 - next steps:
   - [2] muon_1e4: the AdamW-parent arm of the pretrain_data_saving grid (same held-out targets, D grid, per-D horizons to MSE 1e-4, fine-tune protocol): an AdamW pretraining of the data-saving parent's setup at AdamW's own searched HPs, fine-tuned on every cell; its curves beside the Muon parent's and scratch; design once pretrain_data_saving has its design, GPU-h then (waits on the pretrain_data_saving entry's grid design, which its step 2 needs first)
+- questions to Joaquin: none
+- checks: design reviewed 2026-11-12: PASS (the last passed design below)
 - last hand-off (2026-11-13): Sec. 3 of ~/drafts/fm_amplitudes_2026-11/paper.tex rewritten as 'Pretraining data, representation and training' (numbered subsections 3.1-3.7, reference-pretrainings paragraph). Cold-read reviewer a6bbd8868ba6b4f85 returned PASS at draft df0b55a after 4 rounds. b15c997 then dropped the FloatBarrier before 3.6 and shortened the fine-tune legend; the reviewer has not re-read b15c997. Joaquin: 'this is much much better'. Figure (b) paper_pp_bound (same optimizer: pp-only wins on its trained classes, catalog wins on classes neither trains; worded without numbers) replaced the old paper_pp figure and figure (a) in the draft (D455, draft 7455731 onward). Open for Joaquin: (1) a figure for the conditionings tested on their own setups (scalar log M, c_p, propagator division, D_j/P, affine) or the formula list as is; (2) the number of training classes (not stated; could not reconcile from recipes/catalog_v4_base_train.yaml, 1153 entries incl. 92 one-loop and copies). Unverified: the 1.8M-parameter network size (width-8 N_PARAMS of analysis/catalog_v4/size_figs.py) is confirmed for the long Muon/AdamW pair and the pidqn cells; for the pp bound/control runs (mixture_ab.BOUND) it rests on the LLoCa default of 8 heads, their config.yaml not read. Steering legend keeps 'parity' (caption defines it); its per-event npz (analysis/divergences/heldout_eval_*_s*.npz) is on no site (CC, Jean Zay, lxplus searched), so it cannot be redrawn without new runs. Draft pages: scratchpad draft_sec3_v2_pages.pdf; build with the Windows TeX Live (/mnt/c/texlive/2025/bin/windows/pdflatex.exe -jobname=own_opt3; the local pdflatex lacks dsfont and deletes paper.pdf on failure). Commit only Sec. 3: stage HEAD with Sec. 3 swapped from the working tree (git hash-object + update-index), since other owners leave uncommitted edits in Sec. 2.
   - running: none
   - files: Producing tools: analysis/catalog_v4/paper_sec3_figs.py (FA 64e57309 and the ft legend commit after it), with subcommands pidqn -> paper_pidqn, unseen -> paper_unseen, muon -> paper_muon, examples -> paper_muon_examples_{a,b,c}, ft -> paper_muon_ft, pp_bound -> paper_pp_bound (Fig. 5, in the draft), pp_direct -> paper_pp_direct (not in the draft), pp -> paper_pp (old, removed from the draft), target -> paper_target, inputs -> paper_inputs; analysis/divergences/plot_genmix_sweep.py -> eeuu_genmix_fraction_sweep; analysis/divergences/plot_l2_uugg.py -> l2_uugg_perdecade and analysis/divergences/plot_l2_uugg_gamma.py -> l2_uugg_gamma (both need the missing npz); analysis/transfer/het_delta_summary.py -> het_delta_summary. Figures are copied into ~/drafts/fm_amplitudes_2026-11/figs/pretrain/. Draft commits c378859, 7455731, aaa1081, df0b55a (PASS), b15c997. Reviewer transcript: subagents/agent-a6bbd8868ba6b4f85.jsonl. Joaquin's comments: scratchpad joaquin_draft_comments_0613.txt.
@@ -510,8 +557,9 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
   - [35] Arm B redesigned: all 10 in-band (5.3e-3..1.14e-2) Jean Zay/CC V100 HETEROSC lrs or the 8 with a stated rule; SPLIT = an adjacent gap >10x between sorted val_loss, NO-SPLIT = no adjacent gap >3.7x and max/min within 4.8x, diverged runs apart; cost 8-10 x 6.4 h = 52-64 GPU-h confirmed by Joaquin first (waits on the design reviewer (arm B revised design, config @30be04837))
   - [36] Joaquin 2026-12-08 'can't we understand what's going on without running new trainings?': read the eval-only re-read FA-ccin2p3-8544794c (tools/eval_delta.py on the best checkpoints of the six in-band Z+1g slim trials 2268/2403/2300/2256/2319/2192, out $SCRATCH/zz_split_anatomy: per-event mu and trained sigma on val/test/train): where the high group's val mu error sits (by y_min, against sigma), then draw the split figure with zng_split_anatomy.py and hand it back (waits on FA-ccin2p3-8544794c)
   - [37] Send Joaquin the three Z+ng learning-rate figures redrawn 2x2 as sent back on 2026-12-04 (set-aside item 27, told to him 2026-12-15 as still owed); held by D902 until its release (ready)
-- open questions to Joaquin:
+- questions to Joaquin:
   - (2026-12-04) Scope: Suprio's timing figure setup: the heads of his slim, his GPU, float32 or float64, and whether his hours are whole-run wall time?
+- checks: design reviewed 2026-12-07: PASS (the last passed design below)
 - last hand-off (2026-12-04): 2026-12-04 ~02:30. D771 Z+1g..3g lr-only searches (configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml @c1dc42933, design PASS; windows [c/3,3c], c = 2e-3 / 4e-3 / 6e-3 at n=1/2/3, same for both networks, reasons in each config header) running under driver detach zng123_lr_search3 (log ~/.local/share/ccorch/detached/20261204-011353_zng123_lr_search3.log), all 18 wave-1 trials on Jean Zay (FA-jeanzay-b1347d99 -34056bee -37d8aace LLoCa n=1; -0240e70c -bec70180 -938f236b slim n=1; -3b086971 -98b002ec -cebf3f27 LLoCa n=2; -b608c86d -27170472 -9ee38019 slim n=2; -fd651488 -f84358d3 -0f7423f8 LLoCa n=3; -80ef55e1 -ed304ece -40c39a91 slim n=3); step 25 reads them when the driver ends. Step 24 answered (finding 2026-12-04 ~01:00, profile FA-ccin2p3-513453b4): slim/LLoCa 1.65 (Z+1g), 1.80 (Z+4g); no single setting of Suprio's side reaches his 0.95-1.01 (best 1.53); excess in slim's elementwise ops, 2-head attention on xformers' k65536 kernel, Muon. Step 26 follow-up (zng_slim_speed2: slim 4 heads; slim 40/80+Adam vs LLoCa 7 heads+Adam +/- diagrams; CC V100 and Jean Zay) design PASS @64ff49ed9, script now @3690ca557 (8-head arm dropped: does not build under muP; CPU-check knobs STEP_PROFILE_ITERS/TAIL); waits on CPU launch check FA-ccin2p3-e0b611fe (earlier: 75bdfe68 OOM at batch 1024, 74118623 found the 8-head failure, baa372e1 hit 1 h on a slow htc node, every variant it reached passed), then: site pick; site submit ccin2p3 FA scripts/job_step_profile.sh --interactive --item preproc_settle --env STEP_PROFILE_SET=zng_slim_speed2 --hdr=--mem=32G --hdr=--time=01:15:00 --est-gpu-hours 0.3, and the same on jeanzay with --allow-jeanzay; read against the design's predictions (heads: ratio >= 1.57; combined additive ~1.58 / ~1.35); a CC vs Jean Zay shift is a machine effect (GPU + software stack).
   - running: driver zng123_lr_search3 (local) with 18 Jean Zay wave-1 trials; CPU launch check FA-ccin2p3-e0b611fe; Z+4g retry trials of zng4_lr_defaults_retry on Jean Zay (keep/cancel is Joaquin's open question)
   - files: sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml; sweeps_local/zng{1,2,3}_{lloca,slim}_lr_search/; scripts/job_step_profile.sh (zng_slim_speed2); scratchpad prof513.log (first profile log); analysis/preproc_settle/zng_collab_metrics.py for the step-25 redraw
@@ -532,6 +580,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D360, D377, D407, D420, D441, D494
 - next steps:
   - [2] True step-0 zero shot for the step-6 readout (its first value is the validation one interval in, ~2% of the run; 37dd99de renamed it first_val; no step-0 mu-MSE is stored). Read the parent's mu-MSE on each target before any fine-tune step via tools/zero_shot_parent.py; grep the other readers that take val[0] as a zero shot. (ready)
+- questions to Joaquin: none
+- checks: design reviewed 2026-11-13: PASS (the last passed design below)
 - last hand-off (2026-11-13): 2026-11-13 ~13:30. Step 6 READ, branch (d): neither the WSD parent nor the WSD fine-tune keeps the b b~ ZZ tree head start (lost-at fraction R 0.16/0.10/0.08, C 0.33/0.14/0.82, W 0.16/0.14/0.18 at D=100/316/3162); W/C best val pooled 6.0 (HIGHER, WSD parent worse), C/R 0.54 (within); C below scratch at D=316/3162 (0.59x, 0.51x). Unexplained: W at D=3162 val >> test (9.8e-6 vs 9.2e-8), other arms agree; check val worst-event share before quoting test. Divergences: W 7/24 (all lr_scale >= 1.6), C 1/24, R 2/24. Readout step6_readout.py @this commit, data @5c1b33e2, figs step6_{curves,ratio}_{a,b,c}, step6_best. Next step 6 (new): design the fine-tune warmup test (ready, not started). Step 5 template test: driver pid 807670 still running (wsd_ft d5, wideft d5, wsd_scr d5 short of 16); read lr_centre_readout.py --test tmpl2 (now reads lxplus trials too) when it ends.
   - running: detach dsave_step6_and_ttx16: driver 2 (template test, pid 807670); driver 1 (step 6) ended.
   - files: analysis/data_saving/step6_readout.py; analysis/data_saving/trial_overfit.py (driven_rows: both sites); analysis/data_saving/lr_centre_readout.py; analysis/data_saving/stage2_readout.py; data/step6_readout.json, step6_rows.json; figs/step6_curves_*, step6_ratio_*, step6_best
@@ -549,6 +599,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D99
 - next steps:
   - [1] Adapted to catalog_v4 (D166), waits for the user's release of D114. What it was: DlessInOrdQs (the emission scales with the soft minimum, tau 0.3) short run on Daniel's catalog plus its 2->4 scoring and CPU pool stats; that ran (par. Where the cost on the new processes comes from: no gain on the GPU, 43 new 0.88 against 0.75); on catalog_v3 only the shape proxy carried the soft minimum (between s_hat and the hard minimum). The design holds with three changes: Muon at the search best (D155) in place of AdamW; catalog_v4's axes in place of Daniel's probes (the 2->4 and 2->5 scoring is part of the job's own reads, H2 and H2p5, no separate job); and the reason is sharper on catalog_v4, whose forward component and massless b put more events near the hard minimum's kinks. What would run: arm v4_dimensionless_soft_muon in scripts/job_catalog_v3_short.sh (the v4_dimensionless_muon arm with data.target_physics_dim_ref=qperp_soft), seeds 42 and 43, against the existing v4_dimensionless_muon pair: 2 runs, about 2.5 GPU-h on CC; CPU: analysis/catalog_v3/prep_shape.py ported to catalog_v4 (its training recipe and axes are hardcoded to catalog_v3), one 32-CPU job of about 3 h. Design reviewer before submission. (ready)
+- questions to Joaquin: none
+- checks: none recorded
 
 ## seeds: Two extra seeds at every fine-tune cell's best point (step 5)
 
@@ -560,6 +612,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D1
 - next steps:
   - [1] seed batches (scripts/job_seed_batch.sh) over the 8k cells (ready)
+- questions to Joaquin: none
+- checks: none recorded
 
 ## setup_guide: repo setup guide and real config defaults for collaborators
 
@@ -570,6 +624,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D741
 - next steps:
   - [1] Compare the coordinator's size job ccj_74d387343ce4 (Slurm 65704879) with scratchpad suprio/point1.txt (sizes and the trained recipe's prebuilt line); hand back only what differs, else ROUTINE: sizes confirmed (waits on detach v4sizes74d)
+- questions to Joaquin: none
+- checks: none recorded
 - last hand-off (2026-12-03): Suprio reply (backups/suprio_requests/2026-12-03_catalog_v4.txt): points 2 and 3 and point 1 are with Joaquin (point 1 text /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/point1.txt; full draft /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/reply_draft.txt). The coordinator confirmed point 1 against job 65704879 from the held-out group on. ONE line left to confirm: the trained group (recipes/catalog_v4_train.yaml) at 46.3 GB, 27,172 files (train 38.414, val 3.849, test 3.850, diagrams 0.143 GB, read from my job 65704782), plus whether its status line says 'pools prebuilt'. The armed one-shot read 'detach v4sizes74d' (fires about 20:53 CET) writes job 65704879's output to /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/sizes_74d.txt. On its event: compare that group's lines with point1.txt and hand back only what differs, else 'ROUTINE: sizes confirmed'. If it FAILs (job still running), re-arm one delayed read; a plain 'site run --job' read consumes the result and resubmits. Pushed: 75b900e86 (check_site_data --paths lists alphas files and per-part bytes, test added) and b0ebd7ff3 (README catalogue case: dimensionless inputs and target_physics_s0 1.0), both to report to Joaquin under D740. Gap found, not investigated: held-out e+e- test pool ee4_epem_cgsxwm/test does not match trunk's recipe ('not prebuilt').
   - running: detach v4sizes74d (one read of Slurm 65704879 / ccj_74d387343ce4)
   - files: /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/point1.txt, /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/reply_draft.txt, /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/diff_catalog_v4_lloca.txt, /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/diff_llmcat_lloca.txt, /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/ref_*.yaml, /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/cfgdiff.py, /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/sizes_cmd.txt, /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/read_74d.sh, tools/check_site_data.py, README.md
@@ -584,6 +640,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D96
 - next steps:
   - [1] delete 12 test and smoke dirs (5.0 GB); archive 50 pre-September lxplus-era dirs (30.6 GB) to Jean Zay STORE as tars, verify, then remove from CC (ready)
+- questions to Joaquin: none
+- checks: none recorded
 
 ## synthetic_prior_alternatives_not_built: Synthetic prior: alternatives not built
 
@@ -596,6 +654,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - next steps:
   - [1] resumes when the user releases it (ready)
   - [2] When the item comes back (design first, held under D125): does the sign-extension gain (par:v4_signext: 18/21 pools, 6.69%->2.91%) come from more one-loop pools or from targets that cross zero? Arms: synthetic sign-changing data, (a) in the spirit of the synthetic prior, (b) a plain sign-changing function with no loop structure, against the real sign-extension pools and the control. Joaquin, 2026-10-31. (ready)
+- questions to Joaquin: none
+- checks: none recorded
 
 ## threephase: threephase
 
@@ -607,6 +667,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D46
 - next steps:
   - [1] three-phase training test (lowest priority): synthetic, then real data, a few processes where real data helped most (ready)
+- questions to Joaquin: none
+- checks: none recorded
 
 ## two_loop: Two-loop amplitude datasets: what it takes
 
@@ -616,6 +678,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D266, D299
 - next steps:
   - [1] Joaquin reads the two-loop explainer and calls go/tier and the label scheme (ready)
+- questions to Joaquin: none
+- checks: none recorded
 - notes: hand-off, design and findings with their numbers: backups/studies_kit.txt (gitignored, KIT values)
 
 ## v3_prep_explore: the preprocessing exploration on catalog_v3 (continuous; moved from Daniel's catalog by D114, 'Keep iterating' 10-24)
@@ -640,6 +704,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D83, D129, D135, D165, D170, D175, D182, D195, D199, D216, D222, D267, D271, D333
 - next steps:
   - [10] (b) more 6-particle training pools in the held-out multiplicity cells (D216), on catalog_v4. Done: MadGraph existence (125 of 147), held-out-family children dropped (97), v4 strings 97/97 and class check FA-ccin2p3-11fbcd25 (analysis/catalog_v4/data/multext_classcheck.json @cb7de89a): 3 dropped as members of a held-out class (v4_ddx_mupmumvmvmx with H2 v4_ddx_epemvevex; v4_epem_ssxvmvmx with H1 v4_epem_bbxvmvmx; v4_us_sssxu with H1 v4_ub_bbbxu), 94 kept (6qq 42, 6bq 20, 6ee 13, 6qg 8, 6bb 6, 6gg 3, 6bg 2), recipes regenerated @f6c378ec (14 classes of two candidates each, both members kept as the catalog keeps a class). Waits on catalog_coverage's step 49 (the envelope redesign of catalog sampling, to Joaquin): then the recipes re-written at that sampling, generation probe, generation, sidecars, alphas; one arm in the catalog_v4 het setup at share 0.25 (1e4 per process, 4264 steps) against the het share-0.25 arm (FA-ccin2p3-f0156d88/df858d33) rerun at the arm's commit as matched control, the het control pair FA-ccin2p3-87ea24d0/321a3de2 beside, seeds 42-45, read on H2 absolute zero-shot MSE (D274) with multext_compare's r beside; design, review, GPU-h before submission. (waits on catalog_coverage step 57 (the multichannel candidate draw, D288) settling the catalog sampling the 94 pools are generated at)
+- questions to Joaquin: none
+- checks: design reviewed 2026-11-04: PASS (the last passed design below)
 - last hand-off (2026-10-31): Held for the weekend by D220. Option (c) closed: par:v4_kshot_spread written and committed (a0e0dfa9, 6c43e0ef, clarification bf4582db; verify_claims 0 problems). Option (b): MadGraph existence check FA-ccin2p3-52345dd6 done (E3223 acked): 125 of 147 candidates exist (22 gg->colourless(+h) have no tree); checked.json fetched to analysis/catalog_v4/data/multext_checked.json; 28 dropped as children of held-out families (v4_bbx_ccx, v4_ddx_wpwm, v4_bbx_gg), 97 kept (6qq 44, 6bq 20, 6ee 14, 6qg 8, 6bb 6, 6gg 3, 6bg 2), fewer than the design's 147 and gg only +3: to report to Joaquin as a difference from the design. Entries, recipe and class-check recipe written and committed at 07f2e008 (repo-reviewer passed). NOT submitted: the v4 string and class check job scripts/job_catalog_v4_multext_check.sh (CPU 16 cores, 12 h; target multext_check recorded 12 h x 1). On release: site sync ccin2p3 FA --allow-dirty (dirty files are other agents'; shape_gap.json and tree_levels_mult_cand.json differ only by float noise), site pick FA --jobs 1 --gpus 0 --cpus 16 (offered lxplus; CC has MG5 3.7.0 used by the existence check, so check MG5 on lxplus or route to ccin2p3 htc), submit with --item v3_prep_explore, plan run, plan wait step 8. Then the reader rejecting any class with an H1/H2/H3 member, generation probe (job_catalog_v4_regen.sh V4REGEN_RECIPES=recipes/catalog_v4_multext.yaml), build, sidecars, alphas, arm v4_dimensionless_muon_multext + matched controls, seeds 42-45 (step 8 text still says 42/43), 28 GPU-h.
   - running: nothing
   - files: recipes/gen_catalog_v4_multext.py, recipes/catalog_v4_multext_processes.yaml, recipes/catalog_v4_multext.yaml, recipes/catalog_v4_multext_classcheck.yaml, scripts/job_catalog_v4_multext_check.sh, analysis/catalog_v4/data/multext_checked.json, mg5_pipeline_final.py, recipes/gen_catalog_v3.py
@@ -660,6 +726,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - next steps:
   - [9] Joaquin's answer to lifting D307 (asked 2026-11-07T06:09); write-up of step 15 is committed (7bd323c3, par:v4_warm_start_wsd_match) (ready)
   - [10] Notes-editor finding (review 11-09): par:v4_warm_start_wsd_match takes the restart as the recipe against its own pre-read 5% band rule, which picks the branch on share 0.50 (restart/branch PP4 0.949 [0.929,0.969], EE4 0.907 [0.839,0.980]). Fix the text to the pre-set rule: the recipe sentence names the branch; the restart's better read is reported as a post-hoc observation. Waits on the D322 hold's release. (ready)
+- questions to Joaquin: none
+- checks: design reviewed 2026-11-07: PASS (the last passed design below)
 - last hand-off (2026-11-07): Step 15 read (finding 2026-11-07): under a matched WSD schedule the warm start MATCHES the change from scratch at 1/8 of a pretraining: WSD final model, default restart, share 0.50, 533 steps: R(warm/B_wsd) PP4 0.802 [0.744,0.860], EE4 0.940 [0.827,1.058]; the branch on share 0.50 0.845/1.022 MATCH; restart over branch 0.949/0.907 (restart better, chosen; outside the 5% band in its favour, stated). WSD from scratch is no better than cosine on the reads (0.973/0.975). Steps 13 and 14 written up (par:v4_warm_start_optstate, par:v4_warm_start_fixes @3abe9aa7, notes-editor PASS). NEXT: write step 15 up after par:v4_warm_start_fixes with src/claim lines (warm_wsd and plot_ws_fixes.py --s15 at 1d49c55c, keys arms.wsdfinal_default50.PP4.R etc.; the last {...} line of each), notes-editor review, then the recipe to Joaquin with the D307 lift request.
   - running: none
   - files: analysis/catalog_v4/mixture_ab.py (S14, S15, warm_single, warm_wsd); analysis/catalog_v4/plot_ws_fixes.py (default and --s15); analysis/catalog_v4/data/warm_start_S14.json, warm_start_S15.json; figs/ws_fixes, figs/ws_wsd_match; scripts/job_catalog_v3_short.sh arms v4_het_control_wsd, v4_het_wsx_*, v4_het_default25_wsd; read script <scratchpad>/read7.sh
@@ -682,11 +750,542 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - decisions: D477, D478, D480, D481, D485, D492, D508, D538
 - next steps:
   - [4] Stage 2 per D483 only ('And add the ladder + star up to 5x10^5'): ladder+star fine-tunes from the new W parent FA-ccin2p3-47e14eae up to D=5e5, read against the existing from-scratch results; size it and bring the cost before submission (the 9 D x 4 n scratch-search design is withdrawn) (ready)
-- open questions to Joaquin:
+- questions to Joaquin:
   - (2026-11-17) GPU budget: 33 to 61 GPU-h above 30 with no decision covering it. Joaquin, our 8 Z+ng runs are not well trained: 7 of 8 fail the curve test (the mu-MSE sits on a ~1e-3 plateau at lr 6.55e-3 for 10k steps, then training drops 10-300x below validation in the WSD cooldown), and on Z+4g they are 4-6x worse in MSE of ln|M|^2 (2.4e-3 scratch, 1.5e-3 fine-tuned, at 5e5 events) than our earlier searched u u~ > Z+4g scratch run at 1e5 events (3.9e-4; older setup, MSE loss, lr 1.5e-3). The HP source (kit_hpo_uug_T, ee->uug at 1e5 events and 1,831 steps) does not carry to Z+ng. A DyHPO search for this setup (template coupled space, 12,500 steps, 5e5 events, 8 trials) is the fix; which one: (a) one search per multiplicity, then the fine-tunes at each choice, ~61 GPU-h, ~8 h wall; (b) one search on Z+4g only and its HPs for all 8 runs again, ~33 GPU-h, ~10 h wall; (c) neither, report the current runs flagged.
   - (2026-11-19) Scope: a one-HP change (the peak learning rate) of the W retrain, which D241 keeps for your yes. The retrained ladder+star parent (with the W boson added to its propagator list, a change you did not ask for) trains unstably at peak lr 3.8e-3: its training het. loss climbs from about -5 to above 0 between steps 25000 and 55000, its median grad norm reaches about 1e6 against the first parent's 1e2-1e3, with 24 skipped non-finite steps (zng_parent_stab); it ends 27x above the old finale on the 28-process geometric-mean val MSE, against the first parent's 6.6x. Proposal: rerun it once with the peak lr halved to 1.9e-3, everything else equal (~8 GPU-h on lxplus), read against the first parent and the old finale on the same pools. Yes, or would you rather drop the W (back to the first parent, u d~ -> e+ nu g unlearned), or run a DyHPO sweep of the parent setup with the W?
+- checks: design reviewed 2026-11-24: PASS (the last passed design below)
 - last hand-off (2026-11-24): 2026-11-24 ~05:30 UTC. Step 3 (D514 extension) read except one score: all four searches ended. Choices: Muon b128 hp0078 replaces trial_0950 (three seeds 0.00888/0.01048/0.00887, mean 0.00941 vs 0.0197, 2.09x; window [2.7e-4,3.3e-2] bracketed, log position 0.735, trials above worse 3.6-9.8x); Adam b2048 hp0775 1.07x (choice stands); Muon b2048, Adam b128 unchanged. v2 ratios (three-seed means): Muon batch 6.69 [5.53,7.54] (v1 3.20), Adam batch 1.28, opt b128 0.17 (v1 0.35), G 1.12 (unresolved). Reference sent to finetune_mechanism as a finding (with a correction). NEXT when FA-ccin2p3-5431deeb ends: benchmark.py d507collect --v2 then d507fig --v2 (@1de9d796; refuses until hp0078 is scored) -> zng_d507 v2 beside v1 (@0d2064b7) with changes listed (Muon b128 cell trial_0950 -> hp0078), look at it once, check_caption, write-up in docs/results.tex with % src/% claim. Step 4 held on Joaquin's GPU-budget question (asked 2026-11-20).
   - running: FA-ccin2p3-5431deeb: test scoring of hp0078 (job_kit.sh KIT_SCORE_ONLY=1 KIT_SCORE_DIR=runs/tp_zng_d1e4_muon_b128_zgggg/trial_0078, args kit_uq_zgggg__me2 500000 12500 A, code @18ffa0ce, 1 h limit).
   - files: analysis/zng_uq/benchmark.py (d507collect/d507fig --v2 @1de9d796), analysis/zng_uq/data/{d507_v2.json,d507_search_v2.json}, analysis/zng_uq/seed_chunks/d514_muon_b128_hp0078_s{43,44}.txt @2feab608, sweep/sweep_config_tp_zng_d1e4_*_zgggg.yaml (muon_b128 @df7c957a), sweep/dyhpo/hpo_method.py + sweep/dyhpo_sampler.py (fold start-up fix @ab6215d5), tools/plan.py (sweepends site key @170183dd)
 - last passed design (2026-11-24): D514 (Joaquin 2026-11-20: 'maybe extending a bit the HPO would be smart'), the passed 2026-11-20 design continued, revised after the 2026-11-24 FIX: do the D507 ratios (G, batch per optimiser, optimiser per batch) hold when each search has 8 guided trials beyond its first 8, is the Muon b128 optimum bracketed by a window whose top is raised again, and is that cell's new best (hp0078) a seed-robust replacement of trial_0950? Owed: (a) 3 guided trials each in the Muon b128 and Adam b2048 searches, repairing the 3 trials of each that re-ran the CC random start-up points (sampler defect fixed @ab6 ...
 - latest finding (2026-11-24): 2026-11-24 step 3 done (D514). hp0078 scored on CC (FA-ccin2p3-5431deeb, job_kit.sh KIT_SCORE_ONLY=1 KIT_SCORE_DIR=runs/tp_zng_d1e4_muon_b128_zgggg/trial_0078 @18ffa0ce): test median |Delta| 0.047 (trial_0950 was 0.072). zng_d507 v2 (benchmark.py d507collect/d507fig --v2 @ef6ecbed, data/d507_v2.json, d507_read_v2.json; d507fig now prints its JSON on one line so verify_claims can read it). Three-seed best val MSE(ln|M|^2) ratios [range over seed pairings]: Muon batch 2048/128 6.69 [5.53,7.54] (v1 3.20), Adam 1.28 [0.79,2.17], Muon/Adam b128 0.17 [0.13,0.27] (v1 0.35), b2048 0.88 [0.68,1.24], G 1.12 [0.85,1.70] unresolved. Test median |Delta| seed 42: Muon128 0.047, Adam128 0.114, Adam2048 0.136, Muon2048 0.141; test Muon/Adam b128 0.41. Design outcome: protocols unresolved at 1e4; batch doe ...
+
+## bigrun_open: the 448-process big run: open items
+
+- status: not started (moved verbatim from docs/results.tex sec:bigrun-open at a598c21ad, 2026-12-18; no worker)
+- his words:
+  - none recorded with this hand-off (any quoted inside it are kept there)
+- question: the open items of the hand-off below, as written there
+- hand-off (LaTeX as it stood in docs/results.tex):
+
+```latex
+\subsection{Hand-off: open items}\label{sec:bigrun-open}
+Two structural problems cap what any feature set can do about the $\sim\!50$ stuck processes of
+Table~\ref{tab:bigrun_census}; both are actionable and neither has been tested \emph{on the
+big run}:
+\begin{itemize}
+  \item \textbf{Resonance-aware generation} (data-side fix for Principle~\ref{prin:needle}).
+  Uniform-$\sqrt s$/flat-phase-space sampling starves the pole regions. The sampling question
+  itself was taken up, on single processes, by the divergence line of Sec.~\ref{sec:divergences}:
+  the antenna and ``democratic'' base samplers, the coverage-versus-emphasis result, and the
+  $\sigma$-steered on-the-fly generation of Sec.~\ref{sec:div-sampling} are that thread's
+  follow-up, and the $ee\to u\bar u$ $Z$-resonance study there is the same needle as
+  Principle~\ref{prin:needle} cured by generation rather than resampling. What remains open is
+  carrying it into the $448$-set recipe, in increasing invasiveness: drop or window the redundant
+  plain wide-range $2\!\to\!2$ sets (their physics is covered by the scan variants);
+  importance-sample $\sqrt s$ around poles at generation time; for the internal-invariant-mass
+  needles ($4\ell$, $WWb\bar b$, $\mu\mu\tau\tau$), resonance-aware phase-space sampling
+  (\`a la MadGraph channel mapping), the only real cure.
+  \item \textbf{Taming the $1/\mathrm{MSE}$ gradient weight} (optimizer-side fix for
+  Principle~\ref{prin:gradcomp}). The crudest form, the plain arithmetic mean, is tested at
+  twelve processes and recovers the stuck one (Table~\ref{tab:agg_ab}). The floored variant
+  $\frac1P\sum_p\log(\mathrm{MSE}_p+\tau)$, which caps a converged process's weight at
+  $1/\tau$ and keeps the geometric mean above $\tau$, is implemented
+  (\code{training.loss\_aggregation\_tau}, training loss only); at twelve processes and
+  $\tau=10^{-4}$ it does nothing (Sec.~\ref{sec:catalog}, Table~\ref{tab:agg_ab}), and the
+  catalog sweep now searches $\tau\in[10^{-3},1]$ (Sec.~\ref{sec:catalog-open}). The
+  decisive check at the $448$ scale, whether $ee\,\gamma\gamma$'s late-training collapse
+  disappears at otherwise-identical HPs, is still open.
+\end{itemize}
+```
+
+- next steps:
+  - [1] each item of the hand-off above (not started; no request of Joaquin's names one yet)
+- questions to Joaquin: none
+- checks: none recorded
+
+## div_open: behaviour near amplitude divergences: open items
+
+- status: not started (moved verbatim from docs/results.tex sec:div-open at a598c21ad, 2026-12-18; no worker)
+- his words:
+  - none recorded with this hand-off (any quoted inside it are kept there)
+- question: the open items of the hand-off below, as written there
+- hand-off (LaTeX as it stood in docs/results.tex):
+
+```latex
+\subsection{Hand-off: open items}\label{sec:div-open}
+Genuinely-unfinished / future work for this line (the completed findings are the subsection above):
+\begin{itemize}
+  \item \textbf{Disentangle data from compute in the saturation result.} The $\sigma$-tail floor is flat
+    in the data budget, but every run held the step count fixed at $4000$, so more data meant less
+    optimisation per event and the two axes are confounded (see the saturation paragraph). Two clean
+    follow-ups: (i) a \emph{fixed-epoch} sweep (scale \code{total\_steps} with $N$ so every event gets the
+    same number of passes): if the floor then falls with $N$, the constraint was compute, not data;
+    (ii) a \emph{capacity} axis at fixed data (vary \code{num\_heads}): if the floor falls with width,
+    that confirms ``grow the model'' as the right response to a floored tail, which is currently an
+    inference rather than a measurement. Cheap: the runs are ${\sim}13$--$45$ min each.
+  \item \textbf{The $\mu$P-LLoCa $\sigma$-head subset is now on \code{jeanzay}} (cherry-picked, not a
+    full \code{heterosc} merge): the $2$-channel (mean, softplus $\sigma$) HETEROSC output head with
+    \code{detach\_sigma\_backbone}/\code{sigma\_after\_pool}, used by the steering loop above. Cosmetic
+    left-over from the wider \code{heterosc} branch, if ever merged: the HETEROSC validation
+    ``combined'' display still prints $0$ via the geometric mean, which is harmless since training and
+    checkpoint selection use the arithmetic mean.
+  \item \textbf{Seed-replicate the massive final state, and find a process carrying all three
+    limits at once.} The $b\bar b g$ result above (Fig.~\ref{fig:l2_bbbarg}) is single-seed; a
+    $3$-seed repeat would firm the magnitudes, though the sign and the region-ordering are what the
+    claim rests on. Still missing is a single process carrying soft, collinear, and resonant
+    structure simultaneously, which is the sharpest available test of whether one $\sigma^\gamma$
+    knob can budget across three competing extremes rather than two.
+  \item \textbf{The \emph{cheap} epistemic approximations, and a seed-replicated confirmation}
+    (full-network Bayes-by-backprop lost; see the ``ranking'' principle above).
+    Two loose ends. (i) The Bayesian network was the most expensive way to get an epistemic $\sigma$; the cheap
+    approximations were never tried: \textbf{MC-dropout} and a \textbf{Laplace/last-layer} posterior are
+    $\approx$free (no $2\times$ parameters, no training under weight noise, so they should \emph{not} pay
+    the Bayesian network's point-accuracy penalty), and a \textbf{deep ensemble} ($k\times$ training) is the quality ceiling.
+    Since the diagnosis was ``the Bayesian network's accuracy loss, not its ranking, is what sinks it'', an epistemic
+    $\sigma$ that costs \emph{no} accuracy is the obvious next probe: does it keep the
+    $\rho\!\approx\!0.2$ ranking without the penalty? (ii) The Bayesian-network verdict rests on single-seed trials with
+    $5$--$8\%$ gaps, comparable to seed scatter; $3$ seeds at the swept optimum would firm ``loses to the
+    het head'' from suggestive to settled. Also untested: the claimed \emph{annealing} property, that epistemic
+    $\sigma$ should \emph{shrink} as coverage improves, giving a natural stopping signal the point head lacks.
+\end{itemize}
+```
+
+- next steps:
+  - [1] each item of the hand-off above (not started; no request of Joaquin's names one yet)
+- questions to Joaquin: none
+- checks: none recorded
+
+## prior_open: priors and representations (planned, not started)
+
+- status: not started (moved verbatim from docs/results.tex sec:prior-open at a598c21ad, 2026-12-18; no worker)
+- his words:
+  - none recorded with this hand-off (any quoted inside it are kept there)
+- question: the open items of the hand-off below, as written there
+- hand-off (LaTeX as it stood in docs/results.tex):
+
+```latex
+\section{Hand-off: priors and representations (planned, not started)}\label{sec:prior-open}
+Planned next directions, collected while the Jean Zay results were unreachable (CC-IN2P3
+migration, September 2026). They come from two external lines of work read against what this
+project has already tested: LLM-conditioned event generation (arXiv:2606.23791, Bahl, Plehn,
+Schiller, Sivagnanalingam) and the synthetic-prior tabular foundation models TabICL/TabICLv2
+(arXiv:2502.05564, arXiv:2602.11139, Qu, Holzm\"uller, Varoquaux, Le Morvan). Already taken
+from the first and therefore \emph{not} listed again: the graph-transformer diagram encoder
+(Sec.~\ref{sec:levers}, dropped in-distribution at $448$ datasets), the descriptive
+particle encoding (Principle~\ref{prin:zeroshot}), continuous mass conditioning, and the
+fine-tune data-efficiency protocol (Sec.~\ref{sec:transfer}).
+
+The organising question is \textbf{which kind of prior helps amplitude regression}: none,
+physics (our pretraining), language (a pretrained LLM), or a synthetic function class (a
+PFN-style prior). Every arm below is evaluated the same way, on one held-out process, as a
+curve of $\vlnr$ against fine-tune events, with the seed bands of Sec.~\ref{sec:transfer}.
+\begin{enumerate}
+  \item \textbf{Pretrained LLM backbone, three arms.} (a) Qwen2.5-0.5B partially fine-tuned
+    as in arXiv:2606.23791 (frozen copy of the weights for the text tokens, trainable copy for
+    the momentum tokens and the event token, KV cache of the frozen prefix; their CFM head
+    replaced by our regression head on standardised $\log|\mathcal{M}|^2$); (b) the \emph{same}
+    architecture from random initialisation, the control that isolates the language prior from
+    the size of the transformer; (c) $\mu$P-LLoCa physics-pretrained, i.e.\ the existing
+    transfer arm. Practicalities: no bf16 on V100 (fp32 or fp16 with loss scaling; the trainable
+    0.5B copy with Adam state is ${\sim}8$\,GB in fp32), $\mu$P does not apply so $\eta$ goes
+    through DyHPO, Lorentz equivariance is given up on purpose, and the final LayerNorm of the
+    LLM is reset to unity as they do. This is the expensive item and deserves its own worktree.
+  \item \textbf{Frozen LLM as a process-text encoder for LLoCa (cheap first step).} Embed the
+    \code{in-interm-out} string (\code{e+ e- > [z, a] > u u~ g}) once per process with a frozen
+    Qwen, cache the vector, and feed it through the \code{d\_diag} slot in place of the diagram
+    encoder's $E(\text{process})$. Zero cost in the training loop; tests the paper's headline
+    modality (their text $\approx$ edge-list on hold-outs) without touching the backbone.
+  \item \textbf{Re-judge the diagram channel on the question it was built for.} The paper's
+    diagram gain is not in-distribution (${\sim}0.01$ AUC, matching our ``static conditioning
+    buys nothing'') but hold-out zero-shot and ${\sim}500\times$ fine-tune data efficiency.
+    Our drop decision (Sec.~\ref{sec:bigrun}) used the converged in-distribution bulk only. One
+    A/B: zero-shot and fine-tune-size curves with \code{use\_diagrams} on/off on a held-out
+    process. The code exists.
+  \item \textbf{Structured hold-out taxonomy.} Our zero-shot evidence is two processes. With the
+    $448$-process catalog, hold out by the symmetry probed (their Table~1): flavour and isospin
+    degeneracy, $e/\mu$ universality, Higgs self-coupling, quartic gauge topologies, $\tau$
+    Yukawa. Gives a map of which structure transfers instead of one number. Recipe design is
+    CPU-only and can be done now; evaluation needs a pretrained model. Sharpest sub-case: their
+    embeddings transferred PDF-driven shape but not the matrix-element-driven threshold; for us
+    the matrix element \emph{is} the target, so novel-vertex hold-outs are the decisive test.
+  \item \textbf{TabICLv2 as a zero-training baseline.} An amplitude dataset is a table
+    ($4n$ momentum components, property vectors, \code{amp\_orders} $\to$ $\log|\mathcal{M}|^2$;
+    ${\le}100$ features, $10^4$--$10^6$ rows, inside its $10^6\times500$ envelope). Inference
+    weights are public, prediction is one forward pass with the training table in context, no
+    gradient step. Expected to lose badly on precision (a generic SCM prior knows nothing of
+    poles or Lorentz structure, and outputs 999 quantiles tuned for RMSE-level noise) but it is
+    the natural competitor in the few-hundred-event regime where the transfer curves live.
+    Also a curious zero-shot test if several processes are concatenated into one table with
+    the property vectors as features.
+  \item \textbf{Synthetic-amplitude prior (the novel one).} The PFN idea transferred to
+    physics: pretrain $\mu$P-LLoCa on unlimited \emph{fake matrix elements}, random rational
+    functions of Mandelstam invariants with random pole positions and widths, random polynomial
+    numerators in the spin-sum style, random masses and multiplicities, Lorentz-invariant by
+    construction and with the right singularity structure but no real process behind them; then
+    fine-tune on real processes. Tests whether what transfers from the $25$/$448$-process
+    pretraining is physics or merely ``smooth function of invariants with poles'', and removes
+    MadGraph from the pretraining loop entirely. The generator is a CPU script and can be
+    written and validated before any GPU budget is allocated.
+  \item \textbf{Smaller items.} Their long-pretraining schedule (grow the per-process pool
+    mid-run, resample per epoch, cosine tail) captured a resonance the short schedule never did
+    and bears on the data-versus-compute item of Sec.~\ref{sec:div-open}. Their frozen-plus-
+    trainable-copy fine-tune is a PEFT variant absent from the \code{fine\_tune} block (LoRA,
+    EWC, freezing, layer decay). Separate per-diagram prefix tokens instead of the pooled
+    readout ranked last: they found pooled marginally better.
+\end{enumerate}
+Suggested order given the compute situation: 2, 3, 4 need only the small recipes we can
+generate here plus a modest pretraining; 5 needs no training at all; 6 starts as a CPU
+generator; 1 waits for a compute plan.
+```
+
+- next steps:
+  - [1] each item of the hand-off above (not started; no request of Joaquin's names one yet)
+- questions to Joaquin: none
+- checks: none recorded
+
+## catalog_open: generating the catalog: open items
+
+- status: not started (moved verbatim from docs/results.tex sec:catalog-open at a598c21ad, 2026-12-18; no worker)
+- his words:
+  - none recorded with this hand-off (any quoted inside it are kept there)
+- question: the open items of the hand-off below, as written there
+- hand-off (LaTeX as it stood in docs/results.tex):
+
+```latex
+\section{Hand-off: generating the catalog}\label{sec:catalog-open}
+\code{catalog\_v2} (Sec.~\ref{sec:catalog}) is generated (train, scan, hold-outs); the first
+pretraining wave (Sec.~\ref{sec:catv2-census}) leaves these decisions before the next one:
+\begin{itemize}
+  \item \textbf{The 3\,TeV block of \code{ee4\_epem\_cgsxwm} (2026-10-30, open).} Its runs stop short at
+    $3$\,TeV whatever the gridpack, and no smaller run size passed the run-size probe (Par.~\ref{par:v4_short_runs}); the
+    complete-run reference is itself selected. How the block is made, keeping every energy, is Joaquin's call; the
+    mixture check over the rebuilt pools waits on it.
+% allow: 3 because it is the beam energy in TeV
+  \item \textbf{The 13\,TeV pp pools at catalog\_v4's physics (2026-10-29, in progress).} The regeneration
+% allow: 13 because it is the beam energy in TeV, a setting
+% allow: 8 124 4600 because they are the job design's part count, part size and estimated core-hours, settings
+% allow: 433 because it is the count of reused pools fixed by the passed design, a setting
+    (8 part recipes \code{recipes/catalog\_v4\_pp\_part<k>.yaml}, 124 processes each, prefix \code{pp13v4\_},
+    about $4600$ core-hours, CPU only) goes to lxplus while CC-IN2P3 is not used. lxplus's Python environment now
+    runs (python and torch import there, checked by \code{site env}); \code{sites/setup.sh --verify} still refuses the
+    site because the catalog\_v3 training pools are not on it, a check that does not concern a pp generation job.
+    Nothing is submitted yet. Next: make the verify pass (or the pick accept a generation-only site), then
+    \code{site pick FA --only lxplus --jobs 8 --cpus 48 --hours 12}, the probe, the 8 parts with
+    \code{--item catalog\_coverage}; afterwards the validation with \code{pp\_physics\_check.py} taught the
+    \code{pp13v4\_} names and without its $b$ reshelling. The 433 reused pp13 pools stay on CC-IN2P3, so the
+    comparison will need them and the new pools on one site.
+  \item \textbf{Re-measure with the generation feature at the full horizon.} The
+    $1000$-step A/B (Sec.~\ref{sec:catv2-census}) resolves $ud\to ud$ and makes $ds\to ds$
+    at one loop representable but not held; whether $8601$ steps hold both is open. At
+    $1000$ steps the three fixes together are measured (Tables~\ref{tab:catv2_short} and
+    \ref{tab:catv2_short_smix}, the latter on the shaped measure every run uses from now on); what
+    only the full horizon can tell is whether the signed one-loop $2\to3$ class learns with
+    more steps, and where $\tau$ lands the trade between the bulk and the best-learned tail. Three
+    trials at the full horizon are $\sim9$ GPU-hours. It is a fresh sweep, not an extension: wave 0's DyHPO state holds
+    observations under the old target and without the $\tau$ dimension.
+  \item \textbf{Hold-outs.} $ds\to ds$ and $cs\to cs$ test nothing as ``relabels of $us\to
+    us$''; the one-loop entries of hold-out trees must leave the train recipe (or the trees
+    must enter it), whichever the order-axis test wants.
+  \item \textbf{Which aggregation for the wave.} The needle was a missing input
+    (Table~\ref{tab:catv2_offshell}; the wave needs the diagram sidecars present, masks
+    $478/478$ in the log); what the aggregation decides is the starvation and the
+    $2\to4$ class, and the wave should not run with the geometric mean unchanged. The arithmetic mean works at twelve at a factor $2$--$4$ on the
+    best-learned processes; at $478$ the $2\to4$ plateaus at $10^{-2}$ will take most of the
+    gradient once the needles are down, which is what the floor
+    $\frac1P\sum_p\log(\mathrm{MSE}_p+\tau)$ (\code{training.loss\_aggregation\_tau}) is
+    for, but at the bulk's scale it does nothing (Table~\ref{tab:agg_ab}) and its useful
+    range, $\tau\in[10^{-3},1]$, is the threshold between ``done'' and ``still counts''.
+    That is a hyperparameter, and the wave is a DyHPO sweep already, so $\tau$ is in its
+    search space (\code{sweep/sweep\_config\_ccin2p3\_catalog\_v2.yaml}, log-uniform over
+    that range; $\tau\to\infty$ is the arithmetic mean) rather than chosen by hand or swept
+    at twelve processes, where there is no $2\to4$ bulk to protect. The reference-weighted
+    aggregation is out: corrected, it is worse than the arithmetic mean at $1000$ steps at both
+    learning rates (worst of the three at $5.8\times10^{-3}$ and with the off-shellness input,
+    between the two means at $9.7\times10^{-3}$) and loses again at the quick working point
+    (Table~\ref{tab:catv2_excess} and the quick-working-point paragraph). The aggregation choice and \code{training.lr} are swept
+    together (their optimum is joint), and the wave needs the diagram sidecars present
+    (masks $478/478$). Training-side knobs shape the gradient and must not move the
+    metric: the validation aggregate is fixed separately
+    (\code{training.val\_aggregation}, geometric mean) so \code{val\_loss\_no\_reg} stays
+    comparable across arms, with the census (median and $90$th percentile by class) as the other read-out.
+    The first two arms of Table~\ref{tab:agg_ab} predate this split, so their checkpoints
+    were selected on their own training aggregate; the per-process numbers stand.
+  \item \textbf{Open after the off-shellness arms.} (a) The range of the target drives the
+    spread of final losses in every arm (Fig.~\ref{fig:loss_vs_range}); a fix at the level
+    of the target's scale is the lead to try before more aggregation work. (b) The $W$ arm is
+    read (the paragraph above); the sweep configs still carry \code{[23,6,25]}, and the
+    run-to-run spread at $1000$ steps, needed to call its $13\%$ a cost, is unmeasured. (c) The reference weighting is
+    settled at this working point (it loses to the arithmetic mean once its validation is
+    recorded correctly; the quick-working-point paragraph), and the geometric and arithmetic
+    means tie on the combined number there while differing in shape. The propagator subtraction on the
+    target is in and adopted: the massive $s$-channel poles for every process and the
+    massless $t$-channel exchange for the $2\to2$ processes (three seeds each, outside the
+    band where it matters); the sign head is in, for a modest gain on the signed class.
+    Open: whether to keep the $2\to2$-only $t$-channel rule, which was adopted on two of its three
+    seeds (the third blew up; at its best checkpoint the arm is $0.091\pm0.12$ against $0.022$);
+    the divergence at peak learning rate with the $t$-channel factor (two of nine
+    runs; the arithmetic mean's exposure, to be settled with lr and aggregation swept
+    jointly at this working point, and the geometric mean re-checked with the new targets);
+    the signed class is still the worst by five, now a magnitude problem. The aggregation
+    question of the joint-training gap is answered (Table~\ref{tab:steps_agg}): the aggregation
+    sets the $2\to2$ and positive one-loop slopes and not the $2\to4$ one, so the
+    exponent-deficit loss weight is not pursued. Open: on the full pools with every horizon
+    tuned (Fig.~\ref{fig:steps_tuned}) the resonant $2\to2$ pools scale with $\alpha=0.39$
+    (arithmetic) and $0.21$ (geometric) against $1.34$--$1.69$ alone, with validation equal to
+    train, so the stall is optimisation or representation, not data; what the residual profile
+    of these pools looks like at $4000$ steps is the first look. The solo references' HPO is
+    thin (six trials, the same three start-up configurations in every sweep); their exponents
+    carry that noise. The $\tau$ floor diverged once in three at $4000$ steps. Sharing across multiplicities costs $20$--$45\%$ at
+    $1000$ steps on top; the structural options for the $2\to2$ classes (capacity or routing by
+    class, a per-class fine-tune) are next now that the aggregation question is settled.
+    Every 1000-step arm since the overhead fix is three seeds on the $5$k pools at the
+    sweep's best HPs; \code{analysis/catalog\_v2/seed\_arms.py} is the read-out.
+    Three $2\to4$ pools with neutrino pairs ($ee\to u\bar u\nu\bar\nu$, $ee\to d\bar d\nu\bar\nu$,
+    $ee\to\nu\bar\nu\nu\bar\nu$) have numerically unstable outputs early in training
+    (Sec.~\ref{sec:throughput}); worth a look as a struggler pattern. (d) The arithmetic mean diverged once on the
+    small pools (non-finite gradient); one seed, undiagnosed. (e) Any comparison between arms finer than about $25\%$ needs
+    repeats: the best arithmetic-mean trial rerun at its own HPs and seed ended at $0.068$
+    against the trial's $0.054$ (GPU nondeterminism at $500$ steps), so three repeats per
+    arm before the next A/B.
+  \item The chunk cost model puts a one-loop $2\to3$ at $48$ LO-$2\to2$ units; the measured
+    ratio is $100$--$200$, so those pools come out as single $5\times10^4$-event chunks and
+    make the prebuild tail. The chunk policy is part of the recipe identity, so a recalibration
+    regenerates every pool; do it together with the next recipe change, not alone.
+  \item \textbf{The diagram encoder, once the pretraining is understood.} It is off
+    (\code{model.use\_diagrams: false}): on the $448$-process big run removing it lowers the
+    geometric mean by a third and the median by $4\%$ but raises the $90$th percentile from
+    $0.085$ to $0.10$, one seed each (Table~\ref{tab:bigrun_arms}), and every catalog run so far
+    trained without it. Once the joint-training gap of the catalog pretraining is explained,
+    try it again on the catalog, three seeds, read on the same three statistics.
+  \item \textbf{Seed-averaged references for the other classes.} The $2\to2$ references were
+    rerun with three more seeds at their best HPs (Fig.~\ref{fig:solo16k_seeds}); the other seven
+    references are still best-of-trials single runs, biased toward steep exponents and uncertain by
+    $0.1$--$0.4$. The same three seeds per cell ($\sim20$ GPU-hours) turn the multiplicity comparison
+    of Fig.~\ref{fig:alpha_mult_16k} into one with error bars.
+  \item \textbf{The $ee\to\gamma\gamma$ floor.} Under the catalog setup $ee\to\gamma\gamma$ levels
+    off at $1.5\times10^{-5}$ on either pool, where the from-scratch set reached $2.2\times10^{-7}$
+    (Fig.~\ref{fig:solo_old_new}). One setup change at a time switched off on that process alone
+    (the $t$-channel factors, the sign head, the added inputs, $4$ heads) says which one sets it.
+\end{itemize}
+```
+
+- next steps:
+  - [1] each item of the hand-off above (not started; no request of Joaquin's names one yet)
+- questions to Joaquin: none
+- checks: none recorded
+
+## ladder_open: structure transfer and the ladder: open items
+
+- status: not started (moved verbatim from docs/results.tex sec:ladder-open at a598c21ad, 2026-12-18; no worker)
+- his words:
+  - "Finish the transfer study's "Plan to finish" in docs/results.tex (sec:ladder-open), in order, without stopping to ask; every compute item is approved" (2026-10-06T00:17, D1)
+- question: the open items of the hand-off below, as written there
+- hand-off (LaTeX as it stood in docs/results.tex):
+
+```latex
+\subsection{Hand-off: open items}\label{sec:ladder-open}
+\begin{itemize}
+  \item \textbf{The new catalog, catalog\_v3 (D98; the user, 2026-10-23: ``design a new similarly sized catalog with true
+    diversity, no repetitions or relabelings, being very intentional on what is left out as heldout'').} Design as approved:
+    the unit is an equality class (par.\ catalog\_v3, the census: $1103$ SM tree classes plus $12$ BSM); one sampler (the
+    mixture), one cut set, $\alpha_s$ stored per event at generation, every pool the same size; layers: every tree class,
+    one-loop QCD virtuals, the certified loop-induced, $\alpha_s$ far points, a heavy-quark layer with the top's quantum
+    numbers at $m_Q\in\{50,300,600\}$\,GeV, and the $Z'$ and 2HDM processes. Held-out axes in the approved order, each
+    probe with its whole class: H1 new combinations, H2 multiplicity ($2\to4$ of families with no $2\to4$ in training,
+    and $2\to5$), H3 particle content (the physical top, bracketed by the heavy-quark layer; one particle never seen, in a
+    removal twin), H4 a vertex class (the quartic gauge family, in the same twin), H5 order, H6 parameter interpolation, H7
+    $100$\,TeV and $p_T\geq30$\,GeV. The regimes are D93's (H2, H7, H3, H5); H1, H4 and H6 are proposed on top.
+    \emph{Storage precision} (D101, \code{analysis/catalog\_v3/pool\_precision.py}, run FA-ccin2p3-cb09b906): over
+    the $2667$ existing val pools ($2.6\times10^7$ events) no $|\mathcal M|^2$ lies outside float32's normal range
+    ($\log_{10}|\mathcal M|^2\in[-25.7, 9.6]$, twelve decades above the floor), $53$ pools hold negative values, every PDG id
+    survives the cast, and casting $|\mathcal M|^2$ moves $\log|\mathcal M|^2$ by at most $6\times10^{-8}$. Casting the
+    momenta (200 pools at every multiplicity) moves the load-time factors of the target: $\log\hat s$ by at most
+    $1.2\times10^{-3}$ ($99.9\%$ quantile $3\times10^{-4}$), the eikonal factor by at most $0.022$ (quantile
+    $3\times10^{-3}$), the smallest $\log s_{ij}$ by at most $0.011$, and a massless leg's $m^2$ by up to $81$\,GeV$^2$, the
+    worst all at $13$ and $100$\,TeV. Below the catalog losses ($\gtrsim10^{-2}$) but not below single-process ones
+    ($10^{-11}$ at best); the network's float32 cache already rounds its inputs the same way. Pools stay float64 ($52$\,GB).
+    \emph{The selection} (\code{recipes/select\_catalog\_v3.py}, seed $0$; \code{catalog\_v3\_roles.json}) on the extended
+    census (D100: $+Z$, $+H$ on every $2\to3$ class, quark and lepton pairs on every $2\to2$): $1586$ distinct tree classes
+    ($65$, $321$, $1200$ at $2\to2$, $2\to3$, $2\to4$). $1127$ train; H3 $237$ (every class with an external top); H2
+    $168$ ($54$ of $361$ families, a class held out when any of its members' parents is); H1 $54$ (no H2 parent among
+    them). One-loop layer $150$: every coloured $2\to2$ class and $2\to3$ ones drawn per beam (a $2\to3$ MadLoop pool
+    costs $100$--$200$ LO units); $121$ train, $29$ held out (H5). Heavy-quark layer $105$ pools: every $2\to2$ top
+    class, $5$ at $2\to3$ and $23$ at $2\to4$, each at $50$, $300$, $600$ GeV. The removal twin drops the $\tau$, $\nu_\tau$
+    and the quartic gauge family, in every layer: $151$ training pools ($136$ with a $\tau$ or $\nu_\tau$, H3p; $15$ on a quartic-gauge class, H4), $1246$ left (\code{recipes/make\_catalog\_v3\_recipes.py}). The held-out loop-induced class, drawn with the selection's seed among the $17$: $gg\to ZH$. Generation estimate from catalog\_v2's $6$ CPU-h for $478$
+    entries: $100$ to $150$ core-hours, $3$ to $4$ h of wall on one $48$-core node, no GPU; approved (D102) and generated.
+  \item \textbf{catalog\_v4: the new coverage (open).} The user's design decision of 2026-10-25 (``Okay, yes to 1 to 3,
+    % allow: 1 3 because they are in the user's words, no results
+    % allow: 10 5 0.4 0.99 6 because they are the approved design's cuts and window top, no results
+    yes to electroweak production and the smaller fixes, no to the decayed final states'') on the coverage check (par.\
+    The catalog's coverage, a check): hadronic classes at $p_T>10$\,GeV, $|\eta|<5$, $\Delta R>0.4$, no pair-mass cut,
+    $e^+e^-$ at $|\cos\theta|<0.99$; $b$ and $\tau$ cut like jets and leptons; $\sqrt{\hat s}$ log uniform from
+    threshold to $6$\,TeV; a forward component in the mixture; electroweak production and the smaller fixes (one top
+    mass, massless $b$); no decayed final states. Built and validated (par.~\ref{par:v4_validation}). Open: the regeneration of the pools, the short pretrainings again (GPU estimate to the user with the run); the
+    forward component's two shares are still the check's choices.
+  \item \textbf{catalog\_v4's regeneration (open).} The implementation passed its CPU validation (par.~\ref{par:v4_validation}); what is left is the regeneration of the pools at the approved sizes.
+    % src: python3 analysis/catalog_v4/read_validation.py @1244c7e
+    % claim: disk.events_mb=51
+    % claim: disk.standalone_mb=2.3
+    % claim: disk.tree_backends=1621
+    % claim: disk.backends_gb=87
+    % claim: disk.backends_sa_gb=3.7
+    % claim: disk.pool_entries=1968
+    % claim: disk.pool_gb=53
+    % claim: disk.total_gb=140
+    % claim: disk.total_sa_gb=57
+    % claim: disk.free_gb=27.4
+    % claim: disk.v3_events_dirs=1790
+    % claim: disk.v3_events_gb=92
+    % claim: disk.build_core_h=9
+    % allow: 5 1 because they are a column count's terms (5k+1), no results
+    \emph{The regeneration's disk and CPU.} A built tree backend is $51$\,MB of MadGraph events directory (made by every
+    build, used only for LHE) plus $2.3$\,MB of standalone. The $1968$ pool entries (after the $b$-Higgs drop, with the energy hold-out) at the approved sizes, float64,
+    $5k+1$ columns, are $53$\,GB; their $1621$ tree backends $87$\,GB ($3.7$\,GB without the events directories): $140$\,GB in
+    all, $57$\,GB without the events directories, against $27.4$\,GB free on CC. catalog\_v3's $1790$ events
+    directories hold about $92$\,GB there. The builds cost about $9$ core-hours.
+    % src: python3 analysis/catalog_v4/read_validation.py @0490f0a
+    % claim: regen.ms_per_event_by_nfinal.2=0.18
+    % claim: regen.ms_per_event_by_nfinal.3=0.23
+    % claim: regen.ms_per_event_by_nfinal.4=0.77
+    % claim: regen.ms_per_event_by_nfinal.5=1.39
+    % claim: pools.ms_per_event_min=0.15
+    % claim: pools.ms_per_event_max=2.32
+    % allow: 2 3 4 5 16 2000 because they are final-state multiplicities and the validation's worker and chunk sizes, settings
+    The measured generation cost per kept event (candidates and their labels included, $2000$-event chunks, $16$
+    entries at once on one node, so a chunk's start is in it) is $0.15$ to $2.32$\,ms, a mean of $0.18$, $0.23$,
+    $0.77$ and $1.39$\,ms at $2$, $3$, $4$ and $5$ finals; the one-loop entries' cost is not measured.
+    % src: python3 analysis/catalog_v4/read_validation.py @1244c7e
+    % claim: drop.trees=34
+    % claim: drop.trees_left_in_v4=0
+    % claim: drop.loop_entries=8
+    % claim: drop.recipe_entries=127
+    % claim: drop.by_recipe.train=35
+    % claim: drop.by_recipe.gen_stage1=33
+    % claim: drop.energy.v3_entries=40
+    % claim: drop.energy.entries=38
+    % claim: drop.energy.lo_tev=6
+    % claim: drop.energy.hi_tev=20
+    % claim: regen.tree_entries=1826
+    % claim: regen.loop_entries=142
+    % claim: regen.tree_events_m=218
+    % claim: regen.tree_cpu_h=39
+    % claim: regen.pool_gb=53
+    % claim: regen.total_gb=66
+    \emph{The $b$-Higgs classes dropped} (the user, 2026-10-25: ``Drop the b to higgs events.''): the $34$ trees with no
+    diagram are out of catalog\_v4's entries ($0$ left), with the $8$ one-loop entries on them as Born and every recipe
+    entry, in any role, named after or based on them: $127$ entries ($33$ in the first generation stage, $35$ in the
+    training recipe). \emph{The energy hold-out} moves above the training window (the user, 2026-10-26: ``Yes, okay,
+    that's fine, go ahead.''): catalog\_v3's $40$ energy probes become \code{v4\_<name>\_\_E20} on $\sqrt{\hat s}\in[6,20]$\,TeV,
+    log-uniform like the window, in the fourth generation stage and the held-out recipe
+    \code{catalog\_v4\_heldout\_H7E.yaml}; $38$ of them, since two sit on dropped $b$-Higgs trees ($b\bar b\to ggh$,
+    $b\bar b\to gggh$). The regeneration is now $1826$ tree entries ($218$M events, about $39$ core-hours) and $142$
+    one-loop entries, about $53$\,GB of pools and $66$\,GB with the backends. Next: the regeneration on CC; then
+    classes and roles on v4; then the $b$ mass in \code{particle\_ids.py}.
+  \item \textbf{State (2026-10-29, 07:40).} The plan lives in \code{plan/plan.yaml} (\code{tools/plan.py show},
+    \code{plan next}); this item only summarises it. Released by the user (2026-10-29): the catalog coverage and the
+    preprocessing entries. catalog\_v3's pools on CC are deleted (the user ran it; all manifest files gone, $152$\,GB
+    free). The main session does not operate on CC-IN2P3 while its login notice forbids generative AI tools (the
+    user's own call is to ignore it); the supervisor is stopped because it polls CC. Waiting on the user: an exception
+    from CC, or a copy of the project's data from CC to lxplus, which the pp regeneration (designed, passed review,
+    $8$ CPU jobs, \code{recipes/gen\_catalog\_v4\_pp.py}) and the preprocessing entry's sign extension on catalog\_v4
+    (built, design passed until 2026-10-30 05:39) both need. In progress: lxplus being deployed for the pp
+    regeneration. The preprocessing
+    exploration is continuous (\code{plan continuous}, the user's ``Keep iterating.''); it closes only on their word.
+    % allow: 2026 10 29 07 40 152 8 30 05 39 because they are dates, clock times, a disk size and a job count, not results
+  \item \textbf{The top classes under the default share (open).} Whether catalog\_v4's default share costs the
+    held-out top classes (H3) is not settled on two seeds (par.~\ref{par:v4_mixture}).
+  \item \textbf{The level.} Open on Daniel's catalog (held): what the $43$ new pay for. Proposed and held by the user
+    (2026-10-21) until the preprocessing design settles: the full-length catalog pretraining with the adopted target, the
+    eikonal factor (par.\ The eikonal factor in training).
+  \item \textbf{Open (2026-10-22, 13:30).} For the user: D78 holds the catalog preprocessing until their design (the
+    $\hat s$+coupling target with IDEN, colour and the diagram sum, and the shared target's blow-up at the per-process
+    pretraining's HPs, are inputs to it); the D66 designs (decomp, loops, nonsm, threephase: bring them back to the user
+    as the concrete designs of 2026-10-15 when they ask; D48, D44, D49, D46). The zero-shot fix is dropped until the
+    preprocessing is settled (D86). The preprocessing exploration on catalog\_v3 is closed (par.~\ref{par:v3_prep_signed},
+    its last paragraph); its carry-over to catalog\_v4 is the user's call. Held (D78): \code{dancat\_ext},
+    \code{catalog\_global}. Left on CC from my tests, not deleted: \code{zz\_memprof}, \code{zz\_memmap\_*},
+    \code{zz\_ema\_ckpt\_*}, \code{zz\_step\_profile\_*}, \code{zz\_catalog\_norm\_smoke\_*}, \code{zeroshot\_*}.
+  \item \textbf{Standing since 2026-10-15.} The work lives in \code{site}'s registers (\code{site items -v},
+    \code{site decisions}, \code{site digest --project FA}); this summarises them. \emph{The user's plan of 2026-10-14
+    16:48 (D42 to D49).} Done: (1) the catalog of arXiv:2606.23791 (par.\ Generating it; par.\ Pretraining on it), (2) the
+    heteroscedastic loss (Sec.~\ref{sec:divergences}, Fig.~\ref{fig:het_sweep}), (3) the $\Delta$ plots
+    (par.\ The $\Delta$ plots, par.~\ref{sec:tf32-eval}, par.~\ref{sec:ema-ckpt}). Held under D66 (designs sent, waiting for the user's
+    iteration): (4) \textbf{Decomposed targets} (D48): per-diagram or per-pairing parts of the amplitude, as in real
+    calculations; design for loops. (5) \textbf{Synthetic one-loop amplitudes} (D44), small. (6) \textbf{Non-SM
+    Lagrangians} (D49). (7) \textbf{Three-phase training} (D46, lowest): synthetic until the fine-tune benefit stops,
+    then real data. The synthetic direction is paused (D43, Sec.~\ref{sec:syn-versions}). Also held: D67 (het\_delta:
+    calibration first).
+    \emph{Approved, not started.} Weight interpolation between the finale and the \code{tp3\_waddm\_naive*} models
+    (D31 item 1), evaluated on their own run dirs (their off-shell scale is the finale's).
+    \emph{Not to be proposed again:} a ratio target (user, 2026-10-15: ``We already tried learning the ratio and it
+    didn't go well'').
+    \emph{On hold until the user says.} (a) The horizon item (\code{horizon32k}, since 2026-10-06 22:45): the $32$k grid of
+    scratch and every pretraining (rungs $0$ to $9$) on the twelve probes at $D=10^{3.5}$, $10^4$, $ud\to ud$ also at
+    $10^{2.5}$, $10^3$ ($420$ trials at the chosen points, Sec.~\ref{sec:ladder}); the same at $D=10^{4.5}$, $10^5$ ($242$
+    sweeps, the one-loop probes stopping at $10^{4.5}$); the $32$k HP landscape at $D=10^{3.5}$ (\code{tp3\_hpx32k\_*}).
+    The finale's $32$k cells, the lever arms' $D=10^4$ cells and the synthetic $32$k grid were released on 2026-10-08 and
+    are written up. When resumed: collect \code{tp3\_} from every site, set \code{cells.USE\_32K}, redraw
+    \code{rung\_focus}, \code{rung\_grid}, \code{gain\_heatmap} (on the $8$k grid until then); open with the user: how to
+    score the cells where $32$k is worse than $8$k. (b) The equal-total-data rungs (\code{eqd}, 2026-10-07): rungs
+    $2$ to $9$ at $3\times10^5$ training events in total, split evenly over the rung's processes, $64$k steps at hp73, and
+    their fine-tune grid against the ladder (each rung adds $10^5$ events per new process, so the later rungs see more
+    data as well as more structure; the paper draft names it the main open objection). Every cell had been set up as a
+    $5$-trial search ($3360$ trials), not one run at the ladder cell's best point as the user expected, and all eight
+    rungs went out without a pilot; the $147$ cells in say one run would do (Sec.~\ref{sec:ladder}). Held on lxplus
+    ($442$ DAGs) and Jean Zay (no \code{HELD} marker; \code{rebalance.py --exclude tp3\_eqd\_r} keeps them in place).
+    (c) Seeds (\code{seeds}, low priority): two extra seeds at every fine-tune cell's best point ($1468$ runs in $38$
+    chunks, \code{analysis/transfer/seed\_chunks/}; $13$ done, $468$ runs; \code{A\_004} to \code{A\_028}, $1000$ runs, failed
+    on Jean Zay's inode quota and were not resubmitted); for the final curves also the fine-tune arm and the five probes
+    the target factors touch (scratch done for seven probes): the seed mean at each cell's chosen HPs with a band, not the
+    search minimum. (d) Synthetic v6 and the labeller optimisation before it (D40, D41; user, 10-14: ``for now you'll
+    put it on hold''); v6t is not part of D40 and is not run; prepared, not submitted:
+    \code{sweep/sweep\_config\_tp3\_finale\_synhm\_v6.yaml} (v5r2's protocol, hp73). Mechanics of (a) to (c): the queued
+    jobs are held in the schedulers (at the hold lxplus $1104$, CC $98$, Jean Zay $579$) and every held sweep dir carries
+    a \code{HELD} marker, which the rebalancer, the CC feeder and the watchdog skip; to resume, release the jobs
+    (\code{condor\_release}, \code{scontrol release}) and delete the markers. $19$ jobs of ours on Jean Zay are
+    \code{JobHeldUser} since 10-07 (held items): left alone.
+    \emph{Decisions in force.} HP protocol (D25 to D28): pretrainings at hp73; scratch cells $8$-trial searches; fine-tune
+    cells at the two fixed points (lr $1.3$, $2.2\times10^{-3}$, $\lambda\approx3\times10^{-10}$) through
+    \code{sweep/fixed\_points.py}, never a search, except where the user asked for one (the add-$W$ step, D26; the
+    accumulation and diagram arms, D27); high multiplicity is $Z+4g$, $Z+5g$ only (D28). D32: cancel my own jobs that are
+    outside the decided scope or wasted, without asking, and report afterwards. Results go only in this file; the paper
+    draft (\code{\textasciitilde/drafts/fm\_amplitudes/}, never in \code{/tmp}; \code{fm\_amplitudes\_check.pdf} last sent) is
+    not updated unless the user asks (2026-10-07). Throughout: placement and rebalancing across sites without asking;
+    fresh collection from all sites before any figure; the study's figures sent to the user unprompted after every
+    collection; never narrow the scope (CLAUDE.md 0b).
+    \emph{Sites and infrastructure.} Background: \code{site supervise --project FA} and \code{site events --wait
+    --project FA}. Jean Zay: its checkout is at \code{8fb002e} (a git push from the laptop times out: uploads over
+    $\sim1.4$\,KB from \code{lpnclaude03} are silently dropped, a path-MTU black hole; the user's fix:
+    \code{tcp\_mtu\_probing=1} or a route MTU of $1400$), so check the commit of anything run there; bulk transfers to it
+    are blocked (the $29$\,GB archive);
+    \code{\textasciitilde/.ssh/config} gives \code{jean-zay} no shared master; WORK at $467\,006$ of $500\,000$ files after the
+    archive (\code{lfs quota -p}); old runs are in \code{\$STORE/FA\_runs\_archive}, one tar per study or family
+    (\code{scripts/archive\_runs.sh}, restore with \code{tar -xf}). Still to do there: \code{site sync jeanzay},
+    \code{prune\_site.sh jeanzay} back in \code{projects.toml}, \code{--no-dest jeanzay} dropped from the rebalancer. CC is
+    reached directly (\code{lpnclaude03} refuses ssh; the hop removed from \code{\textasciitilde/.ssh/config}, backup
+    \code{config.bak-2026-10-13}). lxplus: $Z+5g$ at batch $16384$ runs out of memory on the $12$\,GB MIG slices, so its
+    sweeps carry a GPU-memory floor (\code{sweep/set\_gpu\_mem.py}); the rebalancer does not set that floor on what it
+    moves; \code{sweep/refill.py} counts such an OOM and a pool-building race as infrastructure, and is out of the
+    supervisor's maintain list (it cannot see other sites' results). Fixed-point fine-tunes:
+    \code{run\_generate(extend=True, fixed\_hp=E[n])}, \code{submit=True} on HTCondor, \code{submit=False} then
+    \code{sweep\_manager submit} on SLURM; check for existing sweep dirs on every site before generating. Before a fine-tune
+    grid from an hp73 parent goes out, resolve the run dir that wrote the hp73 result (a rerun trains in
+    \code{trial\_0073\_r<k>}). Context guard (\code{.claude/hooks/context\_guard.py}): auto-compaction waits until the notes
+    are flushed (\code{touch .claude/.notes\_flushed}). \code{site} matches a launch's runs by item and time, and simultaneous launches collide on
+    the git push.
+  \item \textbf{Synthetic prior: alternatives not built} (the user's list of 2026-10-08 and 09; paused with the direction,
+    D43). Built as versions $2$ to $6$ (Sec.~\ref{sec:syn-versions}): quark-generation conservation, $K$ growing with
+    multiplicity, vertex legality, the effective $ggH$ vertex, the collinear limit through $\langle ij\rangle$, $[ij]$
+    factors, spinor-helicity numerators with selection rules. Not built: initial states beyond the catalog's; quartic
+    vertices; soft emission as an eikonal factor times a lower-multiplicity amplitude; one-loop amplitudes from scalar
+    integrals (Sec.~\ref{sec:syn-loops}, plan item (5)); multiplicities well past $2\to4$, where MadGraph struggles and the
+    generator does not (Sec.~\ref{sec:syn-cost}), with a cheaper symmetrisation than the permutation average. How close to
+    real amplitudes the prior should be is still to be settled with others.
+\end{itemize}
+```
+
+- next steps:
+  - [1] each item of the hand-off above (not started; no request of Joaquin's names one yet)
+- questions to Joaquin: none
+- checks: none recorded
