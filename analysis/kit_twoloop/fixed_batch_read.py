@@ -321,8 +321,8 @@ def step34fig(proc, key="med_abs_ln"):
     recs = []
     for arm in arms_here:
         for D in sorted({c[2] for c in C["K"] if c[:2] == (proc, arm)}):
-            for tag, v in (("K", C["K"].get((proc, arm, D), {})), ("B2", at_b2(C, proc, arm, D))):
-                if len(v) < 3:
+            for tag, v in (("K", C["K"].get((proc, arm, D), {})), ("B2", C["F"].get((proc, arm, D), {}))):
+                if len(v) < 3:   # no F: the search kept B2 itself, so B* = B2 and only the filled point is drawn
                     continue
                 y = np.array(list(v.values()))
                 m = float(np.median(y))
@@ -343,8 +343,10 @@ def step34fig(proc, key="med_abs_ln"):
     meas = "Median of |ln(|M|^2_pred/|M|^2_true)|" if key == "med_abs_ln" else "MSE(ln|M|^2)"
     Ds = ", ".join(map(str, sorted({D for (p, a, D) in C["K"] if p == proc and a in arms_here})))
     batch = ("Batch B* = the batch of the best of the arm's 8 trials, where learning rate and batch were chosen "
-             "together; batch B_2 = the second-smallest batch offered to those trials, the arm's learning rate kept "
-             "(where B* = B_2 the two coincide).")
+             "together; batch B_2 = the second-smallest batch offered to those trials, trained at the learning rate "
+             "found with B*. Where B* = B_2 (" + (", ".join(f"{STEP34[a]['label'] or a} at D_train = {D}" for (p, a, D) in
+             sorted(C["K"]) if p == proc and a in arms_here and (p, a, D) not in C["F"]).replace("$", "").replace(chr(92) + "leq ", "<= ")
+             or "none") + ") only the filled point is drawn.")
     if proc == "ggtt":
         what = ("g g -> t t~, every arm trained on V_2/B - U_2 and scored with U_2 added back to its prediction, "
                 f"at D_train = {Ds}. \"from scratch\" = trained on the target's two-loop events only; \"fine-tuned, "
@@ -357,10 +359,14 @@ def step34fig(proc, key="med_abs_ln"):
                 "from a model pretrained on 22 tree-level datasets, its batch chosen among all offered; \"fine-tuned, "
                 "tree parent, batch <= B_2\" = the same fine-tune with its 8 trials offered only the two smallest "
                 "batches.")
+    defs = (" B is the Born |M|^2, V_2 the two-loop finite remainder KIT (the providers of the two-loop data) quote, "
+            "V_2/B their ratio, U_2 the closed-form two-loop threshold logarithms of the t t~ remainder; bulk test events "
+            "= KIT's held-out test events away from the phase-space edges; the sigma fit = a last stage fitting only the "
+            "per-event uncertainty head, which leaves the prediction unchanged.")
     s._draw(spec, base, (
         f"{meas} on KIT's two-loop bulk test events against the number of two-loop training events D_train, " + what
         + " " + batch + " Marker = median over seeds 42, 43, 44 (each its own training draw), bar = smallest to "
-        "largest seed; the B* and B_2 points of one D_train are drawn slightly left and right of it; each run scored at its lowest-val_loss_no_reg checkpoint after the sigma fit."))
+        "largest seed; the B* and B_2 points of one D_train are drawn slightly left and right of it; each run scored at its lowest-val_loss_no_reg checkpoint after the sigma fit." + defs))
     return base + ".png"
 
 
@@ -407,15 +413,19 @@ def transfer_b2(key="med_abs_ln"):
     s._draw(spec, base, (
         f"{q} on KIT's bulk test events against D_train, the number of two-loop training events, for the four KIT "
         f"two-loop targets: {tg}. |M|^2 is the trained two-loop target V, KIT's ratio times its Born. Every run is "
-        f"trained at batch B_2, the second-smallest batch its {trials}-trial search offered, with the learning rate of "
-        "the search's best trial. Each point is the median over seeds 42, 43, 44 (each its own draw of training "
+        f"trained at batch B_2, the second-smallest batch its own {trials}-trial search (one per arm, target and D_train, "
+        "learning rate and batch chosen together) offered, at the learning rate of that search's best trial. Each point is the median over seeds 42, 43, 44 (each its own draw of training "
         "events), its bar the smallest to the largest seed; each arm's points joined by a line; each panel has its own "
         f"y range. Training steps per D_train ({st}), so compute differs between D_train values. {s.legend_text()} "
         f"\"{STEP34['ftTb']['label'].replace('$', '').replace(chr(92) + 'leq ', '<= ')}\" (e+e- -> u u~ g g, D_train = "
-        f"{tb}) = the tree-parent fine-tune searched again with its trials offered only the two smallest batches. "
+        f"{tb}) = the tree-parent fine-tune searched again with its trials offered only the two smallest batches, trained "
+        "at B_2 at the learning rate of that search's best trial, so at B_2 it differs from the tree-parent arm in its "
+        "learning rate only. "
         f"Dotted line \"{arms['floor']['label']}\" (g g -> H H): {fln}, epsilon_i the relative MC error KIT quotes for "
         "test point i and z_i a standard normal draw, the error a perfect model would show against KIT's noisy values. "
-        "Each run scored at its lowest-val_loss_no_reg checkpoint after the sigma fit."))
+        "Each run scored at its lowest-val_loss_no_reg checkpoint after the sigma fit (a last stage fitting only the "
+        "per-event uncertainty head, which leaves the prediction unchanged); bulk test events = KIT's held-out test "
+        "events away from the phase-space edges. KIT = the providers of the two-loop data."))
     return base + ".png"
 
 
