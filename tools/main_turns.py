@@ -13,10 +13,14 @@ the next trigger. A trigger is a user record that is not a tool result and carri
 feedback that keeps the turn going); skill text, image captions and local-command caveats are part of the turn.
 Messages that arrive mid-turn (queued_command attachments: notifications, hand-backs, typed messages) and the harness's
 silent_turn_reminder do not start a segment: the model goes on with its turn; they are counted per class as
-absorbed_mid_turn, by the trigger class they would have had. Classified as
+absorbed_mid_turn, by the trigger class they would have had. An outbox release (the held reports the outbox hook puts
+into his typed turn, "OUTBOX: ... released into this turn") is counted the same way, as outbox_release. Classified as
   user           origin kind human, or a text with no machine marker (typed messages, /commands, interrupts)
   handback       an agent's message ("[Subagent hand-back]" or any <agent-message>/peer message)
-  agent_done     <task-notification> whose task id is an agent id (a + 16 hex): a background subagent finished
+  worker_report  <task-notification> of a study-worker (its subagent meta's agentType; design C3): a worker's report
+                 that the outbox let through (at once, live, or no holder running)
+  agent_done     <task-notification> whose task id is an agent id (a + 16 hex) of any other agent
+  holder         <task-notification> of the batch holder, `tools/batch_timer.py` (design C5): the batch window closed
   waiter         <task-notification> of a background Bash whose command was `site events ... --wait` (the event waiter),
                  or a Monitor event
   supervisor     <task-notification> of `site supervise`
@@ -35,7 +39,7 @@ What the segment did (the first that applies, over its tool calls):
 A "nothing to say" wake: a segment not started by the user whose class is none or orchestration and whose visible text
 is at most 60 characters (e.g. "Working."); reported with its count and cost, and the subset whose text starts "Working".
 """
-import argparse, glob, json, os, re, statistics, sys
+import argparse, functools, glob, json, os, re, statistics, sys
 from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -92,7 +96,18 @@ def bash_kind(cmd):
     return "read"
 
 
-def trigger_of(txt, origin, bg_cmd):
+@functools.lru_cache(maxsize=None)
+def agent_type(aid, folder=None):
+    """the agentType of a subagent from its meta file (any session), '' when none is found."""
+    for f in glob.glob(os.path.join(folder or FOLDER, "*", "subagents", "agent-%s.meta.json" % aid)):
+        try:
+            return json.load(open(f)).get("agentType") or ""
+        except (OSError, ValueError):
+            continue
+    return ""
+
+
+def trigger_of(txt, origin, bg_cmd, kind_of_agent=agent_type):
     o = (origin or {}).get("kind")
     s = txt.lstrip()
     if s.startswith("Stop hook feedback"):
@@ -108,10 +123,13 @@ def trigger_of(txt, origin, bg_cmd):
             return "nudge"
         if "Monitor event" in s[:600]:
             return "waiter"
-        if AGENT_ID.search(s[:200]):
-            return "agent_done"
+        a = AGENT_ID.search(s[:200])
+        if a:
+            return "worker_report" if kind_of_agent(a.group(1)) == "study-worker" else "agent_done"
         m = TOOL_USE_ID.search(s[:400])
         cmd = bg_cmd.get(m.group(1), "") if m else ""
+        if re.search(r"\bbatch_timer\.py\b", cmd):
+            return "holder"
         if re.search(r"\bsite events\b.*--wait", cmd):
             return "waiter"
         if re.search(r"\bsite supervise\b", cmd):
@@ -160,6 +178,9 @@ def scan(paths):
                         cur["absorbed"][trigger_of(pr or "", a.get("origin"), bg_cmd)] += 1
                     elif cur is not None and a.get("type") == "silent_turn_reminder":
                         cur["absorbed"]["silent_turn_reminder"] += 1
+                    elif cur is not None and a.get("type") == "hook_additional_context" and \
+                            "released into this turn" in json.dumps(a.get("content")):
+                        cur["absorbed"]["outbox_release"] += 1
                 if trig and t:
                     cur = {"trigger": trig[0], "text": trig[1], "t": t, "period": period_of(ts(t)), "msgs": 0,
                            "tokens": 0.0, "usd": 0.0, "ctx0": None, "tools": [], "said": "", "file": os.path.basename(p),

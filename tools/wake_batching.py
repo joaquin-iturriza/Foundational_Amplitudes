@@ -22,6 +22,9 @@ SubagentHandback). The launch prompt is not a resume. Causes: user (a main-sessi
 "Joaquin", "The user ..."), site_event (a main-session message naming an event E<n> or ended jobs or runs),
 main_message (any other main-session message), handback (another agent's message, e.g. a reviewer's verdict),
 task_notification (a background command of the agent's own ended). Each agent is its own stream.
+Study workers (design C3, the 2026-12-18 rebuild): a subagent whose meta file says agentType study-worker is counted
+apart from the owners, as "workers", with the same resume causes. Its stream is its study (the first word of its
+Agent description), so a fresh worker that replaces one continues the same stream.
 
 Replay of a window w (minutes), per stream: the first non-user wake opens a batch that closes w minutes later; every
 non-user wake up to the close joins it; a user wake inside the window takes the batch into its own turn (the batch
@@ -161,6 +164,18 @@ def scan_agent(path):
     return wakes
 
 
+def worker_study(meta_path):
+    """the study of a study-worker (the first word of its Agent description, design C3), None for any other agent."""
+    try:
+        m = json.load(open(meta_path))
+    except (OSError, ValueError):
+        return None
+    if m.get("agentType") != "study-worker":
+        return None
+    d = str(m.get("description") or "").strip()
+    return re.split(r"[\s:]", d, 1)[0] or None
+
+
 def replay(stream, win_min):
     """Batches of one stream at a window; returns (n_wakes, raw_lo, raw_hi, wt_lo, wt_hi, delays, n_cold)."""
     win = win_min * 60.0
@@ -260,32 +275,37 @@ def main():
     hi = ts(a.until) if a.until else float("inf")
     keep = lambda ws: [w for w in ws if lo <= w["t"] < hi]
     main_w = keep(scan_main(os.path.join(FOLDER, a.session + ".jsonl")))
-    agents = {}
+    agents, workers = {}, {}
     for p in sorted(glob.glob(os.path.join(FOLDER, a.session, "subagents", "agent-*.jsonl"))):
         ws = keep(scan_agent(p))
-        if ws:
+        if not ws:
+            continue
+        study = worker_study(p[:-len(".jsonl")] + ".meta.json")
+        if study:
+            workers[study] = sorted(workers.get(study, []) + ws, key=lambda w: w["t"])
+        else:
             agents[os.path.basename(p)[6:-6]] = ws
     wins = [int(w) if w == int(w) else w for w in a.windows]
-    tspan = [w["t"] for w in main_w] + [w["t"] for ws in agents.values() for w in ws]
+    tspan = [w["t"] for w in main_w] + [w["t"] for ws in list(agents.values()) + list(workers.values()) for w in ws]
     days = (max(tspan) - min(tspan)) / 86400 if tspan else 0
     rep = {"session": a.session, "since": a.since, "until": a.until,
            "first": min(tspan) if tspan else None, "last": max(tspan) if tspan else None, "days": round(days, 2),
            "tokens": "raw = input + cache read + cache write + output; wt = usage_report W",
            "main": summary([main_w], wins), "owners": summary(list(agents.values()), wins),
-           "owners_resumed": len(agents)}
+           "owners_resumed": len(agents), "workers": summary(list(workers.values()), wins), "worker_studies": len(workers)}
     out = os.path.join(ROOT, a.out)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     json.dump(rep, open(out, "w"), indent=1)
     if a.list:
         rows = [dict(stream="main", **{k: w[k] for k in ("iso", "cause", "raw", "wt", "calls", "text")}) for w in main_w]
         rows += [dict(stream=ag, **{k: w[k] for k in ("iso", "cause", "raw", "wt", "calls", "text")})
-                 for ag, ws in agents.items() for w in ws]
+                 for ag, ws in list(agents.items()) + list(workers.items()) for w in ws]
         json.dump(sorted(rows, key=lambda r: r["iso"]), open(a.list, "w"), indent=0)
     figure(rep, wins, os.path.join(ROOT, a.fig))
     if a.baseline:
         per_day(json.load(open(os.path.join(ROOT, a.baseline))), rep, os.path.join(ROOT, a.fig + "_per_day"),
                 [l.replace("\\n", "\n") for l in a.labels])
-    for who in ("main", "owners"):
+    for who in ("main", "owners", "workers"):
         r = rep[who]
         print(f"{who}: {r['wakes']} wakes, {r['raw'] / 1e6:.1f}M tokens, by cause " +
               ", ".join(f"{c} {v['wakes']} / {v['raw'] / 1e6:.1f}M" for c, v in sorted(r["by_cause"].items())))
@@ -293,10 +313,10 @@ def main():
             print(f"  {win:>4} min: {v['wakes']} wakes, {v['raw_first_call_saved'] / 1e6:.1f}M (first call saved) "
                   f"{v['raw_max_member'] / 1e6:.1f}M (max member), delay mean {v['delay_mean_min']} max "
                   f"{v['delay_max_min']} min, cold {v['n_cold']}")
-    print(json.dumps({k: rep[k] for k in ("days", "owners_resumed")} |
+    print(json.dumps({k: rep[k] for k in ("days", "owners_resumed", "worker_studies")} |
                      {who: {w: [rep[who]["windows"][w]["wakes"], round(rep[who]["windows"][w]["raw_first_call_saved"] / 1e6, 2),
                                 round(rep[who]["windows"][w]["raw_max_member"] / 1e6, 2)] for w in rep[who]["windows"]}
-                      for who in ("main", "owners")}))
+                      for who in ("main", "owners", "workers")}))
 
 
 def figure(rep, wins, base):

@@ -32,6 +32,25 @@ def test_triggers():
                         {"toolu_1": "site events --wait --project FA"}) == "waiter"
     assert m.trigger_of("Another Claude session sent a message: <agent-message from=\"a1\">", {"kind": "peer"}, {}) == "handback"
     assert m.trigger_of("Yes, go ahead", {"kind": "human"}, {}) == "user"
+    # design H12: the rebuild's triggers (a study-worker's report, the batch holder's exit, an outbox release)
+    worker = lambda aid: "study-worker" if aid == "a0123456789abcdef" else "mechanical-worker"
+    assert m.trigger_of("<task-notification>\n<task-id>a0123456789abcdef</task-id>", None, {}, worker) == "worker_report"
+    assert m.trigger_of("<task-notification>\n<task-id>a1111111111111111</task-id>", None, {}, worker) == "agent_done"
+    assert m.trigger_of("<task-notification>\n<task-id>bx</task-id>\n<tool-use-id>toolu_2</tool-use-id>", None,
+                        {"toolu_2": "python3 tools/batch_timer.py"}) == "holder"
+
+
+def test_outbox_release_counted(tmp_path):
+    import json
+    p = tmp_path / "main.jsonl"
+    recs = [{"type": "user", "timestamp": "2026-12-18T10:00:00Z", "origin": {"kind": "human"},
+             "message": {"content": "how is it going?"}},
+            {"type": "attachment", "timestamp": "2026-12-18T10:00:00Z", "attachment": {
+                "type": "hook_additional_context", "content": ["OUTBOX: 2 agent report(s) held for the batch are released "
+                                                               "into this turn; relay what is new"]}}]
+    p.write_text("".join(json.dumps(r) + "\n" for r in recs))
+    segs = m.scan([str(p)])
+    assert len(segs) == 1 and segs[0]["trigger"] == "user" and segs[0]["absorbed"]["outbox_release"] == 1, segs
 
 
 if __name__ == "__main__":

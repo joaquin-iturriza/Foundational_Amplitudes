@@ -12,7 +12,7 @@ files (the unit of tools/lab_llm_report.transcript, so the trial's per-task numb
 (tools/usage_windows.cost) beside it. A message counts in the window by its timestamp.
 
 Roles (per transcript): main (top-level session file); owner (brief opens "You own one entry", or "owner" in the
-launch description); event worker (mechanical-worker whose description opens "E<n>" or whose brief names a RUN event
+launch description; before the 2026-12-18 rebuild); study worker (agentType study-worker, its successor); event worker (mechanical-worker whose description opens "E<n>" or whose brief names a RUN event
 and its log); fix worker (mechanical-worker that edited files, all under tools/, .claude/, scripts/, tests/, sites/,
 ~/.local/bin: tools/agent_tasks.py's tool-fix rule); other mechanical; Explore (production) and Explore (trial:
 descriptions "lookup trial|lsp|graph", "recall trial", the lookup and recall trials' own agents); reviewers; other.
@@ -110,6 +110,8 @@ def role(f, brief, meta, ev):
     t, desc = meta.get("agentType", "?"), meta.get("description", "")
     if brief.startswith("You own one entry") or re.search(r"\bowner\b", desc, re.I):
         return "owner"
+    if t == "study-worker":
+        return "study worker"
     if t == "mechanical-worker":
         # workers edit through Bash as often as through Edit: the paths they commit (`git commit ... -- <paths>`)
         edited = {json.loads(c).get("file_path", "") for e in ev if e[0] == "msg" for n, c, _ in e[5]
@@ -355,7 +357,7 @@ def main():
     d555 = save["log_owner_trusts"]["share_mid"] + save["fixes"]["share"] + save["lookups"]["share"]
     last = json.dumps({
         "total_M": round(total / 1e6), "usd": round(total_usd),
-        "roles_pct": {k.replace(" ", "_"): round(100 * R[k]["share"], 1) for k in ("owner", "main", "other agent", "reviewer")},
+        "roles_pct": {k.replace(" ", "_"): round(100 * R[k]["share"], 1) for k in ("owner", "study worker", "main", "other agent", "reviewer") if k in R},
         "reviewer_usd_pct": round(100 * R["reviewer"]["share_usd"], 1),
         "fix_workers": R["fix worker"]["agents"], "fix_worker_M": round(R["fix worker"]["tokens"] / 1e6, 1),
         "log_reads": k1["reads"], "log_read_phase_M": round(k1["read_phase"] / 1e6),
@@ -364,7 +366,7 @@ def main():
                        "logs_d555": round(100 * save["log_owner_trusts"]["share_mid"], 2), "total_d555": round(100 * d555, 2)},
         "kinds_pct": {r: {slug(k): round(100 * v["share_of_total"], 1) for k, v in R[r]["kinds"].items()}
                       for r in ("owner", "main")}})
-    for r in ("owner", "main", "other agent", "reviewer"):
+    for r in [r for r in ("owner", "study worker", "main", "other agent", "reviewer") if r in rep["roles"]]:
         print("kinds of %s:" % r)
         for k, v in rep["roles"][r]["kinds"].items():
             print("    %-30s %7.1fM  %5.1f%% of all  $%6.0f  msgs %6d  %.0fk/msg" % (
@@ -422,7 +424,7 @@ def figure(rep, base):
 HOOK_ERR = re.compile(r"^(PreToolUse|PostToolUse):\w+ hook error: \[[^\]]*\]: ?", re.S)
 CLASSIFIER = re.compile(r"denied by the Claude Code auto mode classifier|denied by a built-in Claude Code safety")
 TOOL_REFUSAL = re.compile(r"^(plan|site gate|site)(:| \S+ refused)", re.M)
-ROLE5 = {"main": "main session", "owner": "owners", "reviewer": "reviewers", "event worker": "mechanical workers",
+ROLE5 = {"main": "main session", "owner": "owners", "study worker": "study workers", "reviewer": "reviewers", "event worker": "mechanical workers",
          "fix worker": "mechanical workers", "other mechanical": "mechanical workers"}
 
 
@@ -679,11 +681,8 @@ def refusal_verdicts(since, until):
     """The counts behind the right/misfire reading of four checks (D558): the refused Bash calls of sleep_guard (a loop,
     a sleep over 5 s, one short sleep, no sleep outside quotes) and of review_backlog's commit block (the named paths
     against the blocking pillar); the main session's context-guard bounces and compactions before and after CTX_FIX;
-    every 'question open' bounce replayed through today's plan.ask_matches_set (the recorded ask, the texts sent in
-    the 3 h before)."""
-    import datetime as dt, yaml
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import plan
+    every 'question open' bounce counted (its replay through plan.ask_matches_set went with tools/plan.py, retired in
+    design H12; the replayed counts are in analysis/agent_calls/refusal_verdicts.json)."""
     sleep, commit = defaultdict(int), defaultdict(int)
     files = sorted(glob.glob(PROJ + "/*.jsonl")) + sorted(glob.glob(PROJ + "/*/subagents/agent-*.jsonl"))
     for f in files:
@@ -717,11 +716,8 @@ def refusal_verdicts(since, until):
                           if not x.startswith((">", "2>"))]
                     commit["unknown" if not ps or any("$" in x for x in ps) else
                            "names_pillar_file" if any(PILLAR_FILE[g.group(1)](x) for x in ps) else "names_none"] += 1
-    # the main session: context-guard bounces and compactions around the fix; question bounces replayed
-    d = yaml.safe_load(open(ROOT + "plan/plan.yaml"))
-    asks = [(e, x.get("ask") or "") for e in d["entries"] for x in e.get("asks") or []] + \
-           [(e, e.get("ask") or "") for e in d["entries"] if e.get("ask")]
-    ctx, texts, ask = defaultdict(int), [], defaultdict(int)
+    # the main session: context-guard bounces and compactions around the fix; question bounces counted
+    ctx, ask = defaultdict(int), defaultdict(int)
     main = [f for f in files if "/subagents/" not in f and os.path.getsize(f) > 1e8]  # the one long main session
     for line in open(main[0], errors="replace") if main else []:
         try:
@@ -730,10 +726,6 @@ def refusal_verdicts(since, until):
             continue
         ts = (m.get("timestamp") or "")[:19]
         c = (m.get("message") or {}).get("content") if isinstance(m.get("message"), dict) else None
-        if m.get("type") == "assistant" and isinstance(c, list):
-            t = " ".join(b.get("text", "") for b in c if isinstance(b, dict) and b.get("type") == "text")
-            if t.strip():
-                texts.append((ts, t))
         if not since <= ts < until:
             continue
         half = "before" if ts < CTX_FIX else "after"
@@ -743,17 +735,7 @@ def refusal_verdicts(since, until):
             continue
         if "CONTEXT GUARD" in c:
             ctx["bounces_" + half] += 1
-        for g in re.finditer(r"  (\S+) has a question open for the user, but no message sent to them asks: (.*?)(?=\n  |\n?$)",
-                             c, re.S):
-            a = g.group(2).strip()
-            full = next((x for e, x in asks if e["id"] == g.group(1) and x[:100] == a[:100]), None)
-            if not full:
-                ask["ask_not_found"] += 1
-                continue
-            t0 = (dt.datetime.fromisoformat(ts) - dt.timedelta(hours=3)).isoformat()
-            e = dict(next(e for e in d["entries"] if e["id"] == g.group(1)), ask=full)
-            ask["passes_today" if plan.ask_matches_set(e, [t for tt, t in texts if t0 <= tt <= ts])
-                else "refused_today"] += 1
+        ask["bounces"] += len(re.findall(r"  \S+ has a question open for the user, but no message sent to them asks: ", c))
     return {"sleep_guard": dict(sleep), "commit_block": dict(commit), "context_guard": dict(ctx),
             "question_replay": dict(ask)}
 
@@ -782,7 +764,7 @@ def figure_refusals(rep, base, top=10):
     rows = [c for c in rep["checks"] if not c["hook"].startswith("auto-mode")][:top]
     name = lambda c: next((w for h, k, w in PLAIN if c["hook"] == h and c["check"].startswith(k)),
                           c["hook"] + ": " + c["check"][:20])
-    roles = [("main session", ps.C.vermillion), ("owners", ps.C.blue), ("other agents", ps.C.green),
+    roles = [("main session", ps.C.vermillion), ("owners", ps.C.blue), ("study workers", ps.C.sky), ("other agents", ps.C.green),
              ("mechanical workers", ps.C.orange), ("reviewers", ps.C.purple)]
     roles = [(r, col) for r, col in roles if any(c["roles"].get(r, {}).get("hi") for c in rows)]
     fig, ax = ps.figure(1, 1)
