@@ -79,12 +79,14 @@ def rows_check(cells):
     assert not miss, f"cells without a rows read: {miss[:5]} ({len(miss)})"
     bad = [k for k in cells if r[k]["pool_row_set_sha"] != s2[NAME.match(k).group(2)]]
     assert not bad, f"cells scored on other test events than step 2's zero-shot read: {bad[:5]} ({len(bad)})"
-    one = [k for k in cells if r[k].get("n_result_json") != 1 or r[k].get("best_step") is None]
-    assert not one, f"cells without exactly one result json with best_step: {one[:5]} ({len(one)})"
+    one = [k for k in cells if not r[k].get("n_result_json") or r[k].get("best_step") is None]
+    assert not one, f"cells without a result json with best_step: {one[:5]} ({len(one)})"
     out = {}
     for k in cells:
         T = int(re.search(r"_t(\d+)$", k).group(1))
-        out[k] = {"best_step": r[k]["best_step"], "T": T, "short": r[k]["best_step"] > 0.9 * T}
+        # n_result_json 2: the best trial was run twice (a resubmission); best_step is the one ft_remote read last
+        out[k] = {"best_step": r[k]["best_step"], "T": T, "short": r[k]["best_step"] > 0.9 * T,
+                  "n_result_json": r[k]["n_result_json"]}
     return out
 
 
@@ -135,6 +137,7 @@ def analyse(m, mse, fam_of, bands, steps=None, rng=None):
     if steps:
         res["best_step_over_T"] = {k: v["best_step"] / v["T"] for k, v in sorted(steps.items())}
         res["T_short"] = sorted(k for k, v in steps.items() if v["short"])
+        res["two_result_jsons"] = sorted(k for k, v in steps.items() if v.get("n_result_json", 1) > 1)
     return res
 
 
