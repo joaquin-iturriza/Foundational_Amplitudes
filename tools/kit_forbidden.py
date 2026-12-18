@@ -123,7 +123,15 @@ TWOLOOP_PATH = re.compile(r"^(?:analysis/kit_twoloop/|tests/test_kit_twoloop|too
                           r"sweep/gen_ho2\.py$|scripts/job_u2)")
 TWOLOOP_WORD = re.compile(r"two[- _]?loops?|(?<![A-Za-z0-9])2[- _]?loop|kit_twoloop|\bKIT\s*/\s*BCF|\bBCF\s*/\s*KIT|\bBCF\b|\bU2\b|"
                           r"\bho_(?:gg_tt|uu_tt|ee_uugg|gg_hh)|ee_uugg_lc|(?<!v4_)gg_hh_|gg_tt_2|uu_tt_2|foundational\.zip", re.I)
-DEC = re.compile(r"(?<![\w.])(?!(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?!\w))[-+]?(?:\d*\.\d+|\d+\.?\d*[eE][-+]?\d+)(?![\w.])")
+DEC = re.compile(r"(?<![\w.])[-+]?(?:\d*\.\d+|\d+\.?\d*[eE][-+]?\d+)(?![\w.])")
+# A commit hash such as 74359e419 has the shape of a decimal. It is no value when its exponent overflows a double
+# (> 308): decided on that fact, never on the shape; any other such token stays refused (fail-closed).
+# shortcut: a hash like 12345e6 is still refused; upgrade with `git cat-file -e <tok>^{commit}` if that bites.
+OVERFLOW = re.compile(r"(?<![\w.])\d+[eE]\+?(\d+)(?![\w.])")
+
+
+def _no_overflow(line):
+    return OVERFLOW.sub(lambda m: "" if int(m.group(1)) > 308 else m.group(0), line)
 CONSTANTS = "twoloop_constants.py"
 REVIEWED = "tools/kit_constants.reviewed"
 
@@ -156,7 +164,7 @@ def unsourced(fn, line):
     published-constants file is checked by constants_unreviewed instead). The name is kept for the callers."""
     if fn == CONSTANTS:
         return False
-    line = re.sub(r"arXiv:\s*\d{4}\.\d{4,5}(?:v\d+)?", "", line)   # an arXiv id is a source, not a value
+    line = _no_overflow(re.sub(r"arXiv:\s*\d{4}\.\d{4,5}(?:v\d+)?", "", line))   # an arXiv id is a source, not a value
     ok = generic_ok()
     if ok:   # a reviewed generic tolerance (rtol, floor, alpha) is no KIT value: dropped before the decimal test
         line = DEC.sub(lambda m: "" if m.group(0).lstrip("+-") in ok else m.group(0), line)
@@ -309,7 +317,7 @@ def _rounded(cand, lo=3, hi=7):
 def classify(fn, line, rx, leaked, leaked_r, rnd):
     """The rule names a history line trips ('' when none); never the value."""
     toks = [m.group(0).lstrip("+-") for m in NUM.finditer(line)]
-    ctx = unsourced(fn, line) or (bool(DEC.search(line)) and _names(line))
+    ctx = unsourced(fn, line) or (bool(DEC.search(_no_overflow(line))) and _names(line))
     out = []
     if any(t in rx for t in toks):
         out.append("listed")
@@ -344,7 +352,7 @@ def history(revs=("--all",), repo=None):
         named = any(_names(t) for _, t in block)
         for k, t in block:
             r = classify(fn, t, rx, leaked, leaked_r, rnd)
-            if not r and named and DEC.search(re.sub(r"arXiv:\s*\d{4}\.\d{4,5}", "", t)):
+            if not r and named and DEC.search(_no_overflow(re.sub(r"arXiv:\s*\d{4}\.\d{4,5}", "", t))):
                 r = "block"
             if r:
                 yield r, c, "%s:%d" % (fn, k), t
