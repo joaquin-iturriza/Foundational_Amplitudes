@@ -304,6 +304,22 @@ def _truepred_body(ps, spec, recs, fig, ax):
                 a.xaxis.set_major_locator(loc)
                 a.xaxis.set_major_formatter(mt.FuncFormatter(lambda v, _: f"{v:g}"))
                 a.xaxis.set_minor_formatter(mt.NullFormatter())
+        if spec["xscale"] == "asinh":   # AsinhLocator crowds 0, +-10^e of the linear width into one spot ("-10^-1 0 10^-1")
+            import matplotlib.ticker as mt
+            c = spec.get("xscale_kw", {}).get("linear_width", 1.0)
+            lo, hi = ax.get_xlim()
+            T = lambda v: np.arcsinh(v / c)
+            gap = (T(hi) - T(lo)) / 8   # labels at least an eighth of the axis apart
+            cand = [sg * 10.0 ** e for e in range(int(np.floor(np.log10(c))) - 1, int(np.ceil(np.log10(max(abs(lo), abs(hi), c)))) + 1)
+                    for sg in (1, -1) if lo <= sg * 10.0 ** e <= hi]
+            keep = [0.0] if lo <= 0 <= hi else []
+            for v in sorted(cand, key=abs, reverse=True):   # the outer decades first: they carry the range
+                if all(abs(T(v) - T(k)) >= gap for k in keep):
+                    keep.append(v)
+            for a in (ax, r):
+                a.xaxis.set_major_locator(mt.FixedLocator(sorted(keep)))
+                a.xaxis.set_major_formatter(mt.FuncFormatter(lambda v, _: f"{v:g}".replace("-", "\u2212")))
+                a.xaxis.set_minor_locator(mt.NullLocator())
         ax.tick_params(axis="x", which="both", labelbottom=False)   # the scale change re-labels the main panel
     if spec.get("xlabel"):   # the shared x label sits on the ratio axis: the main axes carries it hidden, so the legend file names it
         ax.set_xlabel(spec["xlabel"])

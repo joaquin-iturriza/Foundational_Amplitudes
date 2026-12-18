@@ -335,6 +335,24 @@ def test_truepred_xscale_log():
     assert labs and all(l.lstrip("0.").rstrip("0")[:1] in "125" for l in labs), labs
 
 
+def test_truepred_xscale_asinh_ticks_apart():
+    """Replays m10_tp_v4_bg_bz_nlo (2026-12-18): on an asinh axis (linear width 0.03, range -25 to 8) the default
+    locator put -10^-1, 0 and 10^-1 on one spot; every labelled tick must now sit an eighth of the axis from the next."""
+    import plot_style as ps
+    from tools.plot import truepred
+    c = 0.03
+    e = (c * np.sinh(np.linspace(np.arcsinh(-25 / c), np.arcsinh(8 / c), 11))).tolist()
+    spec = {"kind": "truepred", "xscale": "asinh", "xscale_kw": {"linear_width": c}, "ratio": "data", "ylabel": "$S$",
+            "xlabel": "$x$", "arms": {"a": {"label": "LLoCa"}}}
+    fig, ax, _ = truepred(ps, spec, [{"arm": "a", "edges": e, "pred": [1.0] * 10, "truth": [1.1] * 10}])
+    fig.canvas.draw()
+    r = ax.child_axes[0]
+    ts = [t for t in r.xaxis.get_major_ticks() if t.label1.get_visible() and t.label1.get_text()]
+    T = sorted(np.arcsinh(t.get_loc() / c) for t in ts)
+    lo, hi = (np.arcsinh(x / c) for x in r.get_xlim())
+    assert len(T) >= 3 and min(np.diff(T)) >= (hi - lo) / 8 - 1e-9, T
+
+
 def test_legend_none_draws_no_legend(tmp_path):
     import matplotlib
     matplotlib.use("Agg")
