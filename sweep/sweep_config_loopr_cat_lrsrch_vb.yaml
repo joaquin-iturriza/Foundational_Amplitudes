@@ -1,12 +1,13 @@
 # loop_r step 24 (step 10's Level branch, passed design rev 3 2026-12-17): the catcase_v4_qn sibling's
 # 6-trial single-fidelity lr search at the catalogue horizon, with the one-loop target of arm V/B
 # (flags as runs/catcase_v4_qn_fullT/trial_1333_rerun_m10vb/config.yaml)
+# cluster.time 08:00:00: the pair ran 5.85 h (V/B) and 5.33 h (V/B - U) at these steps on a V100 (step 16), with room
 cluster:
   scheduler: slurm
   auto_submit: false
   request_gpus: 1
   cpus_per_task: 5
-  time: '13:00:00'
+  time: '08:00:00'
   mem: 64G
 paths: null
 sweep_name: loopr_cat_lrsrch_vb
