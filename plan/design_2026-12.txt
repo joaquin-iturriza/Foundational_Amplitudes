@@ -1179,6 +1179,11 @@ H11. PRUNE HOLDS AFTER THE PLAN (tools inventory, plan/tools_fate_2026-12.txt; d
       CCORCH_HOLDS, a JSON list of [item id, glob] for every active and held item of the project, in `site run`'s
       inner command (l.3174) and in `site submit`'s (l.1141). CCORCH_WORK is not reused: from `site submit` it
       carries only the named item's globs.
+      Review fix (2026-12-18): it also carries, for every section not done in the laptop's STUDIES.md (HEAD or
+      working copy; sweep/prune.py section-holds), its `- runs:` globs and its item's --match whatever the item's
+      status (finetune_mechanism and hp_defaults were open with their items done). A glob matching every name gives
+      way to the study's `- runs:` globs, else holds every run and prune_site.sh exits 1. Sections unread: the tools
+      refuse (holds_incomplete).
     - One glob reader, open_holds() in sweep/prune.py, is used by prune.py, prune_copies.py (a new protection) and
       cc_move_select.py. It returns CCORCH_HOLDS, and raises when it is missing (no blind prune), plus, as extras:
       - the `- runs: <globs>` lines of the site checkout's not-done sections (a new section field, the same globs

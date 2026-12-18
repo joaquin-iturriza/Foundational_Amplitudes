@@ -1518,6 +1518,7 @@ pretraining wave (Sec.~\ref{sec:catv2-census}) leaves these decisions before the
 ## finetune_mechanism: Why fine-tuning loses its head start
 
 - folder: analysis/finetune_mechanism/
+- runs: dsave_ftmech_*, ftmech_*, dsave_s7cosrerun_*, dsave_s7optstate_*, dsave_s7wsdrerun_*, dsave_s7wsdbranch_*, dsave_s7cosstep_*, dsave_s7wsdstep_*, dsave_s7wsd_scr_*, dsave_parent_heldoutbbzz_cosrerun*, dsave_parent_heldoutbbzz_wsdrerun*, dsparent*
 - status: running (2026-12-18, design H7: one step left; its site item stays done, its decision D510 is not in force)
 - next steps:
   - [1] apply the reviewer's rewording of par:ftm_d539's last sentence ('showed at batch 2048 and in part at batch 128'), through notes-editor, then list it to Joaquin (ready)
@@ -1754,6 +1755,7 @@ pretraining wave (Sec.~\ref{sec:catv2-census}) leaves these decisions before the
 ## hp_defaults: Settle the default hyperparameters from every run we have
 
 - folder: analysis/hp_defaults/
+- runs: hp_scan_*, hpd_*
 - status: running (2026-12-18, design H7: its figures are being changed now, uncommitted analysis/hp_defaults/figs, and agent_redesign step 38 holds them to be sent)
 - next steps:
   - [2] write the agreed defaults into docs/results.tex (the plan's step 2, below), after the figures in flight are sent (waits on agent_redesign step 38)

@@ -174,19 +174,29 @@ OPEN_STATUS = ("running", "waiting_user", "held")
 HOLDS_MAX_AGE_H = 6   # the prune's own --every 6: CC's prune is a queued CPU job, run with holds read one interval earlier
 
 
-def sections(path=None):
-    """{study id: {"done", "runs", "text"}} of STUDIES.md's sections (`## <id>: <title>`): done when its `- status:`
-    line starts with done; runs, the globs of its `- runs: <globs>` line (comma-separated, as the item's --match).
-    An unreadable STUDIES.md raises: no blind prune."""
+HEADING = re.compile(r"^## ([A-Za-z0-9_.-]+):", re.M)   # a section's heading; another `## ` line stays in its section
+
+
+def sections_text(text):
+    """{study id: {"done", "runs", "text"}} of a STUDIES.md text's sections (`## <id>: <title>`): done when its
+    `- status:` line starts with done; runs, the globs of its `- runs: <globs>` line (comma-separated, as the item's
+    --match). Only a line of the heading's shape starts a section (tools/studies_index.py sections() splits the same
+    way)."""
     out = {}
-    for chunk in open(path or os.path.join(REPO, "STUDIES.md")).read().split("\n## ")[1:]:
-        sid = chunk.split("\n", 1)[0].split(":", 1)[0].strip()
+    hs = list(HEADING.finditer(text))
+    for h, nxt in zip(hs, hs[1:] + [None]):
+        chunk = text[h.start() + 3:nxt.start() - 1] if nxt else text[h.start() + 3:]   # less the newline before nxt
         st = re.search(r"^- status:\s*(.*)$", chunk, re.M)
         runs = re.search(r"^- runs:\s*(.*)$", chunk, re.M)
-        out[sid] = {"done": bool(st) and st.group(1).strip().lower().startswith("done"),
-                    "runs": [g.strip(" `") for g in runs.group(1).split(",") if g.strip(" `")] if runs else [],
-                    "text": chunk}
+        out[h.group(1)] = {"done": bool(st) and st.group(1).strip().lower().startswith("done"),
+                           "runs": [g.strip(" `") for g in runs.group(1).split(",") if g.strip(" `")] if runs else [],
+                           "text": chunk}
     return out
+
+
+def sections(path=None):
+    """sections_text() of the STUDIES.md file here; an unreadable STUDIES.md raises: no blind prune."""
+    return sections_text(open(path or os.path.join(REPO, "STUDIES.md")).read())
 
 
 def _frozen_plan(plan_file=None):
@@ -203,6 +213,8 @@ def ccorch_holds(now=None):
     if not raw:
         raise RuntimeError("CCORCH_HOLDS not set: holds come from the run registry through `site`; nothing is deleted")
     h = json.loads(raw)
+    if h.get("holds_incomplete"):
+        raise RuntimeError("CCORCH_HOLDS incomplete: %s; nothing is deleted" % h["holds_incomplete"])
     age = ((now or time.time()) - float(h["ts"])) / 3600
     if age > HOLDS_MAX_AGE_H:
         raise RuntimeError("CCORCH_HOLDS read %.1f h ago (over %d h): nothing is deleted; the next pass reads fresh ones"
@@ -212,7 +224,8 @@ def ccorch_holds(now=None):
 
 def open_holds(studies=None, plan_file=None, now=None):
     """[(study or item id, sweep glob)] whose runs are never pruned (design H11): every active and held site item's
-    --match (CCORCH_HOLDS), plus the `- runs:` globs of STUDIES.md's not-done sections, plus a frozen plan entry's
+    --match and, from the laptop's STUDIES.md, every not-done section's `- runs:` globs and its item's --match whatever
+    the item's status (CCORCH_HOLDS), plus the `- runs:` globs of STUDIES.md's not-done sections, plus a frozen plan entry's
     `match` while no section of its id exists or that section is not done (a study done in its section is prunable
     again, D19). llm_compare's untuned control lost its model on 2026-11-24 while its entry was open."""
     holds = [(i, g) for i, g in ccorch_holds(now)["holds"]]
@@ -220,7 +233,16 @@ def open_holds(studies=None, plan_file=None, now=None):
     holds += [(sid, g) for sid, s in secs.items() if not s["done"] for g in s["runs"]]
     holds += [(e["id"], g.strip()) for e in _frozen_plan(plan_file) if e.get("status") in OPEN_STATUS
               and not secs.get(e["id"], {}).get("done") for g in (e.get("match") or "").split(",") if g.strip()]
-    return [(i, family_glob(g)) for i, g in holds]
+    holds = [(i, family_glob(g)) for i, g in holds]
+    # a glob that matches every name (hp_defaults' item --match `*`: a scan reads every sweep) would hold all runs and
+    # stop D19's prune of done work: dropped where the study also names its runs (its section's `- runs:` line, which
+    # `site` passes from the laptop); kept otherwise, the safe direction, and said (scripts/prune_site.sh exits 1 on it)
+    every = lambda g: set(g) <= set("*?")
+    named = {i for i, g in holds if not every(g)}
+    for i in sorted({i for i, g in holds if every(g) and i not in named}):
+        print("SUMMARY holds: %s holds every run (a --match or runs: glob matching every name): nothing is pruned "
+              "until its section's `- runs:` line names its runs" % i, flush=True)
+    return [(i, g) for i, g in holds if not (every(g) and i in named)]
 
 
 def family_glob(g):
@@ -273,11 +295,7 @@ def words_delta(head_text, base_text, plan_file=None):
     union of both is open_words(head) for every study: run on the laptop, for a site whose checkout holds base).
     Only changed sections are read; the frozen plan is loaded only when a plan entry counts in head but not in base
     (its section done in base, absent or not done in head)."""
-    def secs(text):
-        f = os.path.join(_tmp_dir(), "S.md")
-        open(f, "w").write(text)
-        return sections(f)
-    hs, bs = secs(head_text), secs(base_text)
+    hs, bs = sections_text(head_text), sections_text(base_text)
     tok = lambda t: set(re.findall(r"[A-Za-z0-9_.*-]+", t))
     out = {}
     for sid, s in hs.items():
@@ -298,9 +316,22 @@ def words_delta(head_text, base_text, plan_file=None):
     return {k: sorted(v) for k, v in out.items()}
 
 
-def _tmp_dir():
-    import tempfile
-    return tempfile.mkdtemp(prefix="words_delta_")
+def section_holds_main(argv):
+    """`prune.py section-holds`: run by `site` on the laptop (projects.toml holds_sections_cmd) at each command: one JSON
+    line {study id: its `- runs:` globs} for every section not done in the committed STUDIES.md or the working one
+    (a section edit not yet committed holds too; a site's checkout lags both). `site` adds each one's item --match,
+    whatever the item's status, to CCORCH_HOLDS: a study whose item is done is held while its section is open."""
+    ap = argparse.ArgumentParser(prog="prune.py section-holds")
+    ap.add_argument("--repo", default=REPO)
+    repo = ap.parse_args(argv).repo
+    git = __import__("subprocess").run(["git", "-C", repo, "show", "HEAD:STUDIES.md"], capture_output=True, text=True,
+                                       check=True).stdout
+    out = {}
+    for text in (git, open(os.path.join(repo, "STUDIES.md")).read()):
+        for sid, sec in sections_text(text).items():
+            if not sec["done"]:
+                out.setdefault(sid, set()).update(sec["runs"])
+    print(json.dumps({k: sorted(v) for k, v in out.items()}, separators=(",", ":")))
 
 
 def words_delta_main(argv):
@@ -563,5 +594,7 @@ def main():
 if __name__ == "__main__":
     if sys.argv[1:2] == ["words-delta"]:
         words_delta_main(sys.argv[2:])
+    elif sys.argv[1:2] == ["section-holds"]:
+        section_holds_main(sys.argv[2:])
     else:
         main()

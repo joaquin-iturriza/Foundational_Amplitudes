@@ -34,8 +34,9 @@ QFIELD = re.compile(r"^- (?:open )?questions to Joaquin:(.*)$")
 
 
 def sections(text):
-    """[(study id, section text)] in file order."""
-    return [(s.splitlines()[0][3:].split(":")[0].strip(), s) for s in re.split(r"(?m)^(?=## )", text)
+    """[(study id, section text)] in file order; only a `## <id>:` heading starts one (sweep/prune.py's HEADING), so a
+    `## ` line inside a section stays in it."""
+    return [(s.splitlines()[0][3:].split(":")[0].strip(), s) for s in re.split(r"(?m)^(?=## [A-Za-z0-9_.-]+:)", text)
             if s.startswith("## ")]
 
 

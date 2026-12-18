@@ -14,6 +14,11 @@ sections, with the word classes skipped when the site's STUDIES.md is not the la
       delete_debris on a checkout at that base keeps a pred dir only the laptop's section names; a copy at neither
       blob still skips; `site run --item '*'` passes base_blob and extra (over WORDS_EXTRA_MAX left out), a work
       run asks no site; prune_site.sh exits 1 on a skipped preds class (one MAINTAIN event)
+  P10 repo-reviewer finding 1 (H review): a not-done section on the laptop holds its done item's --match and its
+      `- runs:` globs on a site whose checkout lags; a `*` hold gives way to the study's runs: line, else holds every
+      run and prune_site.sh exits 1; the laptop's sections unread -> the tools refuse
+  P11 finding 2: `site submit` of a word-reading job script passes the words the site lacks (finding 3: a command that
+      reads no words asks no site, in P9)
 Run:  .venv-cpu/bin/python -m pytest tests/test_prune_holds.py
 """
 import _tmpdir  # noqa: F401
@@ -61,6 +66,8 @@ def site(tmp_path, monkeypatch):
     cfg = m.cfg_projects()
     cfg = {k: dict(v) for k, v in cfg.items()}
     cfg["FA"]["local"] = str(wc)
+    cfg["FA"]["holds_sections_cmd"] = "%s %s section-holds --repo ." % (sys.executable, os.path.join(ROOT, "sweep",
+                                                                                                    "prune.py"))
     monkeypatch.setattr(m, "cfg_projects", lambda: cfg)
     c = m.ldb()
     for iid, st, match in (("X", "active", "newsw_*"), ("H", "held", "heldsw_*,h2_*"), ("D", "done", "donesw_*")):
@@ -238,7 +245,7 @@ def test_P7_other_projects_unchanged(site, monkeypatch):
     del old
 
 
-def submit_inner(m, project, site_name, item):
+def submit_inner(m, project, site_name, item, job="scripts/job_probe.sh"):
     """`site submit --no-sync`, the command it would send to the site captured (the stub answers with a job id);
     the header read and the deployed commit stubbed; nothing reaches a site"""
     hdr = "#!/bin/bash\n#SBATCH --time=01:00:00\n#SBATCH --cpus-per-task=1\n"
@@ -253,7 +260,7 @@ def submit_inner(m, project, site_name, item):
     m.disk_check = lambda *a, **k: None
     m.check_not_stale = lambda *a, **k: None
     m.record_gate = lambda project, site, out: out
-    argv = ["site", "submit", "--no-sync", "--allow-unfit", site_name, project, "scripts/job_probe.sh",
+    argv = ["site", "submit", "--no-sync", "--allow-unfit", site_name, project, job,
             "--yes"] + (["--item", item] if item else [])
     old = sys.argv
     sys.argv = argv
@@ -342,14 +349,19 @@ def test_P9_site_run_passes_the_words_the_site_lacks(site, monkeypatch):
     asked = []
     monkeypatch.setattr(m, "deployed_sha", lambda *a: asked.append(a) or "abc1234567")
     got = {"base_blob": "b" * 40, "extra": {"new": ["zz_v4_short_armnew"]}}
+    real = m._run_local
     monkeypatch.setattr(m, "_run_local", lambda cmd, cwd, t: (0, "x\n" + json.dumps(got)) if cmd == "words --base abc1234567"
-                        else (1, "no"))
-    h = holds_of(run_check(m, "FA", item=["*"]))
+                        else real(cmd, cwd, t) if "section-holds" in cmd else (1, "no"))
+    dd = ("python", "tools/delete_debris.py", "--classes", "preds")
+    h = holds_of(run_check(m, "FA", item=["*"], cmd=dd))
     assert h["base_blob"] == "b" * 40 and h["extra"] == got["extra"] and len(asked) == 1
-    h = holds_of(run_check(m, "FA", item=["X"]))                        # work: no site asked, no words
+    h = holds_of(run_check(m, "FA", item=["X"]))                        # work that reads no words: no site asked
+    assert "extra" not in h and len(asked) == 1
+    # finding 3 (H review): upkeep that reads no words (disk_watch, feed_capped) asks no site either
+    h = holds_of(run_check(m, "FA", item=["*"], cmd=("python", "scripts/disk_watch.py")))
     assert "extra" not in h and len(asked) == 1
     got["extra"] = {"new": ["w%06d" % i for i in range(m.WORDS_EXTRA_MAX // 8)]}
-    h = holds_of(run_check(m, "FA", item=["*"]))                        # too big for one ssh argument: left out
+    h = holds_of(run_check(m, "FA", item=["*"], cmd=dd))                # too big for one ssh argument: left out
     assert "extra" not in h and "base_blob" not in h
 
 
@@ -367,3 +379,95 @@ def test_P9_prune_site_skipped_preds_exits_1(tmp_path):
     r = subprocess.run(["bash", os.path.join(ROOT, "scripts", "prune_site.sh"), "ccin2p3"], cwd=ROOT, env=env,
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stdout
+
+
+def test_P10_open_section_holds_a_done_item(site, tmp_path, monkeypatch, capsys):
+    """repo-reviewer finding 1 (H review): a study whose section is open on the laptop but whose item is done
+    (finetune_mechanism, hp_defaults) is held, on a site whose checkout lags (section absent there, or done there); its
+    item's --match and its `- runs:` line both hold; a done section releases it (D19); an item --match `*` holds every
+    run and says so unless the section names its runs; the laptop's sections unread -> the tools refuse"""
+    m, wc = site
+    c = m.ldb()
+    for iid, match in (("D2", "d2sw_*"), ("ALL", "*"), ("ALL2", "*")):
+        c.execute("INSERT INTO items (project,id,title,decision,match,status,created,updated) VALUES (?,?,?,?,?,?,?,?)",
+                  ("FA", iid, iid, "D1", match, "done", 1, 1))
+    c.commit()
+    (wc / "STUDIES.md").write_text("# Studies\n\n## D2: d\n\n- runs: d2read_*\n- status: running\n- x:\n## not a heading\n"
+                                   "\n## D: done one\n\n- status: done (2026-12-18)\n\n## ALL: a\n\n- status: running\n"
+                                   "\n## ALL2: b\n\n- runs: hpd_*\n- status: running\n")
+    subprocess.run("git add STUDIES.md && git -c user.name=t -c user.email=t@t commit -qm y", shell=True, cwd=wc,
+                   check=True)
+    h = holds_of(run_check(m, "FA", item=["X"]))
+    got = set(map(tuple, h["holds"]))
+    assert {("D2", "d2sw_*"), ("D2", "d2read_*"), ("ALL", "*"), ("ALL2", "*"), ("ALL2", "hpd_*")} <= got, got
+    assert not any(i == "D" for i, _ in got) and "holds_incomplete" not in h        # done section, done item: D19
+    co = tmp_path / "co"
+    co.mkdir()
+    for lag in ("# Studies\n", "# Studies\n\n## D2: d\n\n- status: done\n"):    # absent there, or done there
+        repo(str(co), monkeypatch, studies=lag)
+        monkeypatch.setenv("CCORCH_HOLDS", json.dumps(h))
+        holds = prune.open_holds()
+        ids = {}
+        for i, g in holds:
+            ids.setdefault(g, set()).add(i)
+        assert ids["d2sw_*"] == {"D2"} and ids["d2read_*"] == {"D2"}
+        assert ids["*"] == {"ALL"} and ids["hpd_*"] == {"ALL2"}                    # ALL2's `*` gave way to its runs
+        assert "SUMMARY holds: ALL holds every run" in capsys.readouterr().out
+        monkeypatch.setattr(prune.siteconf, "PROJECT_DIR", str(co))
+        (co / "runs" / "d2sw_a" / "trial_0001").mkdir(parents=True, exist_ok=True)
+        assert prune.plan_sweep("d2sw_a", {}, set(), False, holds=holds) is None
+    # the laptop's sections not read: the tools refuse, never a prune with fewer holds
+    cfg = m.cfg_projects()
+    cfg["FA"]["holds_sections_cmd"] = "false"
+    h = holds_of(run_check(m, "FA", item=["X"]))
+    assert "holds_incomplete" in h
+    monkeypatch.setenv("CCORCH_HOLDS", json.dumps(h))
+    with pytest.raises(RuntimeError, match="incomplete"):
+        prune.open_holds()
+
+
+def test_P10_prune_site_hold_of_every_run_exits_1(tmp_path):
+    b = tmp_path / "bin"
+    b.mkdir()
+    (b / "site").write_text("#!/bin/bash\necho 'SUMMARY holds: hp_defaults holds every run (a --match or runs: glob "
+                            "matching every name): nothing is pruned'\necho 'SUMMARY jeanzay applied: 0 sweeps'\nexit 0\n")
+    os.chmod(b / "site", 0o755)
+    env = dict(os.environ, PATH=str(b) + os.pathsep + os.environ["PATH"], HOME=str(tmp_path))
+    r = subprocess.run(["bash", os.path.join(ROOT, "scripts", "prune_site.sh"), "jeanzay"], cwd=ROOT, env=env,
+                       capture_output=True, text=True)
+    assert r.returncode == 1 and "a study holds every run" in r.stdout, (r.returncode, r.stdout, r.stderr)
+
+
+def test_P11_submit_of_a_word_reader_passes_the_words(site, monkeypatch):
+    """repo-reviewer finding 2 (H review): `site submit` of a job script that runs a word-reading tool (job_delete_debris.sh,
+    job_ccdisk_d556.sh, job_cc_cache_census.sh; submitted under a study's item, as `site submit` refuses '*') passes the
+    words the site lacks, as `site run` does; another job script asks no site for them"""
+    import shlex
+    m, wc = site
+    cfg = m.cfg_projects()
+    cfg["FA"]["holds_words_cmd"] = "words"
+    got = {"base_blob": "b" * 40, "extra": {"new": ["zz_v4_short_armnew"]}}
+    real = m._run_local
+    monkeypatch.setattr(m, "_run_local", lambda cmd, cwd, t: (0, json.dumps(got)) if cmd == "words --base abc1234567"
+                        else real(cmd, cwd, t))
+    (wc / "scripts").mkdir()
+    (wc / "scripts" / "job_probe.sh").write_text("#!/bin/bash\necho probe\n")
+    (wc / "scripts" / "job_delete_debris.sh").write_text("#!/bin/bash\npython tools/delete_debris.py --manifest m\n")
+    for name, reads in (("job_delete_debris.sh", True), ("job_probe.sh", False)):
+        sent = submit_inner(m, "FA", "jeanzay", "X", job="scripts/" + name)
+        tok = next(t for t in shlex.split(sent.split(";", 1)[0]) if t.startswith("CCORCH_HOLDS="))
+        h = json.loads(tok.split("=", 1)[1])
+        assert (h.get("extra") == got["extra"]) is reads, (name, h)
+
+
+
+def test_P12_a_hash_line_inside_a_section_does_not_cut_it():
+    """repo-reviewer finding 9 (H review): only a `## <id>:` heading starts a section; a `## ` line inside one (a quoted
+    heading, a note) leaves its later fields in it; the sections round-trip as before for real headings"""
+    text = ("# Studies\n\n## a: t\n\n- folder: x\n## quoted markdown heading\n- status: running\n- runs: a_*\n"
+            "\n## b.c-2: u\n\n- status: done\n")
+    s = prune.sections_text(text)
+    assert sorted(s) == ["a", "b.c-2"] and s["a"]["runs"] == ["a_*"] and not s["a"]["done"] and s["b.c-2"]["done"]
+    assert s["a"]["text"] == "a: t\n\n- folder: x\n## quoted markdown heading\n- status: running\n- runs: a_*\n"
+    import studies_index
+    assert [i for i, _ in studies_index.sections(text)] == ["a", "b.c-2"]

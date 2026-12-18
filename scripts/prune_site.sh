@@ -36,6 +36,12 @@ if [ $rc -eq 0 ] && grep -q '^SUMMARY preds: SKIPPED' "$tmp"; then
     echo "prune_site: the preds class was skipped on $site (its word holds could not be read as the laptop's); site sync $site FA clears it"
     rc=1
 fi
+# a study held every run (an item --match like `*` with no `- runs:` line in its section): nothing was pruned; exit 1
+# so it is one MAINTAIN event, not a silent stop of D19's prune (sweep/prune.py open_holds)
+if [ $rc -eq 0 ] && grep -q '^SUMMARY holds: .* holds every run' "$tmp"; then
+    echo "prune_site: nothing was pruned on $site: a study holds every run; give its section a '- runs:' line naming its runs"
+    rc=1
+fi
 [ $rc -eq 0 ] || tail -5 "$tmp"
 rm -f "$tmp"
 exit $rc
