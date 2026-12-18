@@ -217,3 +217,5 @@ analysis/hp_defaults/figs/batch_choice_epochs.layout.json
 /.claude/outbox/
 /.claude/pause
 /.claude/hooks/notices.pending*
+analysis/*/given/
+/.claude/supervisor_off

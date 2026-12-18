@@ -7,6 +7,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## agent_redesign: the redesign of how agents work on this project
 
+- folder: analysis/agent_redesign/
 - status: running
 - question: Does the implemented redesign (hooks, review, supervisor, owners and hand-offs, rules-only CLAUDE.md with pushed sections) hold on tonight's real states and in live use?
 - his words:
@@ -51,6 +52,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## draft_rewrite: rewrite of the paper draft around the new story
 
+- folder: analysis/catalog_v4/
 - status: running
 - question: Rewrite the draft (the 2026-11-10 zip) into the story of D365/D354: pretraining works (data saved at 1e-4), the optimizations behind it, the ladder and star arms as they are (figs 10/11 redrawn, text: any pretraining, even unrelated, helps), the KIT NLO and hard-region benchmarks replacing the divergence section; the rest cut.
 - his words:
@@ -80,6 +82,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## extrap_explain: what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra legs, closest process, explainability
 
+- folder: analysis/extrap_explain/
 - status: running
 - question: When the network predicts a process it never trained on, what does it do with the kinematic distributions (D632): does it copy a close trained process (e.g. q q~ -> t t~ H trained, g g -> t t~ H predicted, or the reverse: their threshold behaviours differ, s-wave vs p-wave-like, so a copy gets the threshold wrong), does extra conditioning (quantum numbers, diagrams) change that, can it be fixed, what happens with extra legs (Z+ng, W+ng, the multi-Higgs and t t~ H families: storyline 4b), and which trained process does the network treat as closest (an established representation-similarity measure: CKA or nearest neighbours of the per-process mean embedding, attribution), and in general how it organises processes, classes and particles (explainable AI)?
 - his words:
@@ -99,6 +102,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## fg_preproc: Suprio's F_g target preprocessing: why some held-out processes (d d~ -> ZZZ) do poorly
 
+- folder: analysis/fg_preproc/
 - status: running
 - question: Suprio's F_g divides |M|^2 by a sum over unitary-gauge tree diagrams of couplings^2 x propagator denominators (tools/target_fg.py in supriodubey/FM_Amp_branch_c); it does well on most processes but poorly on some held-out ones such as d d~ -> ZZZ in Daniel's held-out set. Why? In particular, is the supervisor's reading right that the residual target ln(|M|^2/F_g) is mostly the interference between diagrams, which is harder for some processes?
 - his words:
@@ -120,6 +124,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## ft_edge: why fine-tuning loses the pretraining's edge: the relative measure first, then the training trajectory and the weights
 
+- folder: analysis/ft_edge/
 - status: running
 - question: Zero-shot matters as the fine-tune's starting point; why does a good pretraining not keep its edge through fine-tuning (D631)? First: is the loss of the edge an artefact of reading MSE(log|M|^2) (re-read the existing fine-tune-against-scratch cells in median |Delta|, per region, delta plots)? If the edge is really lost: what happens along the trajectory (validation and per-region error every few steps from step 0, the distance of the weights from the parent per layer, the update sizes, the loss landscape between parent and fine-tuned weights, the representations' drift (CKA per layer against the parent), the head's re-fit, the optimizer state, the learning-rate and warmup at the restart), with every explanation we can think of tested, not a few lr variations; and every result of this plan must hold for fine-tuning too.
 - his words:
@@ -137,6 +142,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## kit_benchmark: the KIT hard phase-space benchmark and the fair NLO protocol (Bakar, Gudrun)
 
+- folder: analysis/kit_benchmark/
 - status: running
 - his words:
   - "Basically all the extrapolation and divergencies study, which is the most incomprehensible section in the draft, gets superceded by what they are asking, with a clear procedure to follow and clear benchmarks." (2026-11-10T02:08, D363)
@@ -163,6 +169,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## kit_twoloop_data: KIT two-loop datasets: sanity checks and how they look
 
+- folder: analysis/kit_twoloop/
 - status: running (2026-12-18: the 57 step-34 reruns COMPLETED on CC; collect CPU job FA-ccin2p3-eb464452 reads them into backups/.../fixed_batch_10.jsonl; reader extended: scratch_read.batch_cells takes ftTb/ftTU2srch/ftTLLU2srch and the D920 arm K, fixed_batch_read.py step34)
 - his words:
   - "Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?" (2026-12-04T11:59, D783)
@@ -192,6 +199,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## loop_r: An R-like target for one-loop amplitudes
 
+- folder: analysis/loop_r/
 - status: running
 - question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov logs), and does dividing it out of V/B, a la R, beat plain V/B on the bulk and in the limits?
 - his words:
@@ -211,6 +219,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## loop_transfer_uudd: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the corrected tree -> one-loop figure
 
+- folder: analysis/loop_transfer_uudd/
 - status: running
 - question: Does pretraining on cheaper one-loop processes with a vertex correction on each side (e+e- -> d d~, e+e- -> Z Z) and on tree level lower the data needed for the expensive one-loop u u~ -> d d~, which has a box (D628), against scratch and against tree-only pretraining, read in median |Delta|, delta plots and kinematic distributions (D613), at several D_train, HPs around the existing fine-tune working point, several seeds (D633)? Includes the storyline's 2a (the corrected Fig. 23: for fixed legs, 2->2 tree pretraining fine-tuned to one loop on e+e- -> d d~ and u u~ -> d d~) and 2b (tree + one-loop combined pretraining, fine-tuned on the more expensive one-loop process: 'Check, please!'), whose expected outcome is that targeted pretraining solves the actual problems.
 - his words:
@@ -241,6 +250,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## qn_embedding: the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs
 
+- folder: analysis/qn_embedding/
 - status: waiting on Joaquin (pick-rule question blocks the five one-entry-out reruns; checked 2026-12-18)
 - question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation] (sec:optrecap par. Particle encoding, Def. def:enc, Tab. tab:enc), which particles does it tell apart that no other entry does, given the preprocessing (does dividing by the coupling constants make the charge redundant? does the dimensionless mass column carry the top's three catalog masses?), and does removing it change the error (ablation, D630)? With the redundant entries removed, does the quantum-number embedding beat one-hot pIDs inside the Standard Model, where every particle is seen (training classes, held-out classes, interpolation on Daniel's split, extrapolation to more legs and loops, fine-tuning), at searched HPs with several seeds (D633)? Unseen particles only as BSM (SUSY-like), never by holding out an SM particle (D634).
 - his words:
@@ -268,6 +278,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## catalog_coverage: the catalog's coverage: analysis-level acceptance with the hard regions oversampled
 
+- folder: analysis/catalog_v4/
 - status: held
 - question: The catalog's fiducial cuts (|cos theta|<0.9, i.e. |eta|<1.47) were an unsourced regulator and leave out about 40% of 13 TeV pp events; replace them by analysis-level acceptance and oversample the forward and collinear regions
 - his words:
@@ -318,6 +329,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## catalog_global: catalog pretraining with global preprocessing
 
+- folder: none yet
 - status: held
 - question: 1 GPU job on CC: hp58's config retrained 32k steps (~5 h on a V100) with one pooled normalization and the mean linear in particle count, then the 139 held-out processes scored on their own (~0.5 h); ~6 GPU-h
 - his words:
@@ -331,6 +343,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## catalog_norm: catalog_norm
 
+- folder: none yet
 - status: held
 - question: catalog pretraining at hp58's config and HPs under normalization A and B (2 runs, ~5.5 GPU-h each, CC V100) + the 139 held-out zero-shot; a smoke test first
 - his words:
@@ -345,6 +358,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## dancat_ext: catalog sweep: wider lr window, 4 more trials
 
+- folder: none yet
 - status: held
 - question: 4 more trials of dancat_het_pre (32k steps, ~5 h each on one V100, ~20 GPU-h on CC), lr window widened from [1e-3, 9e-3] to [1e-3, 2.7e-2], two waves of 2
 - his words:
@@ -358,6 +372,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## decomp: decomp
 
+- folder: none yet
 - status: held
 - question: decomposed targets: per-diagram / per-pairing parts of |M|^2 as training targets; design (incl. loops), CPU validation, then small single-process test runs (<10 GPU-h)
 - his words:
@@ -371,6 +386,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## dimless_kt: dimless_kt
 
+- folder: none yet
 - status: held
 - question: short catalog design runs with the first candidate through the CPU proxy, DlessInOrdQ (DlessInOrd with the Lorentz-invariant emission scales of physics_scales.qperp_logs in place of s_hat) and its no-top twin (~1 GPU-h each), read on every set DlessInOrd was read on (139 held-out, 2to4, 2to4c30, 2to4E100, 2to4E100p, top, loop, loopsigned) and the twin on top; up to 10 GPU-h in all
 - his words:
@@ -385,6 +401,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## eqd: Equal-total-data rungs and their fine-tunes (step 3)
 
+- folder: none yet
 - status: held
 - question: pretrainings done; fine-tune grids (8k and 32k) of rungs 2-9
 - his words:
@@ -398,6 +415,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## f24: design (ii): the 2->4 probes factorised onto their 2->3 parents (CPU)
 
+- folder: analysis/catalog_v4/
 - status: held
 - question: one CPU job on CC, tools/factorised_2to4.py on the 40 2->4 probes, 2000 val events each, parent |M|^2 at CS initial-initial mapped events; ~1 h, 2 CPUs, no GPU
 - his words:
@@ -412,6 +430,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## f24net: design (ii) with the network's 2->3 prediction (GPU)
 
+- folder: none yet
 - status: held
 - question: one GPU job on CC, tools/factorised_2to4_net.py: DlessInOrdQc's prediction of each 2->4 probe's parent on its 2000 mapped events, 40 probes; under 1 GPU-h
 - his words:
@@ -426,6 +445,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## horizon32k: Horizon item: rest of the 32k grid, D=10^4.5/10^5, 32k HP landscape (step 1-2)
 
+- folder: none yet
 - status: held
 - question: the ladder's 32k fine-tunes (rungs 1-9, scratch, ee->uu 64k) at their chosen points, D up to 10^5
 - his words:
@@ -439,6 +459,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## kit_reply_deck: KIT reply deck: one coherent figure style
 
+- folder: none yet
 - status: held
 - question: Every figure of talks/kit_reply_nov2026 drawn in one style
 - his words:
@@ -451,6 +472,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## lab_llm_trial: Lab LLMs in place of some subagents
 
+- folder: analysis/lab_llm_trial/
 - status: held
 - question: Can the lab's LLMs (deepseek-v4-flash, qwen3.8-27b via lpnllm) do some of our subagent work (mechanical steps, log reading, simple fixes) correctly, alone or as executors of a plan written by a stronger model, and how many tokens of ours does that save?
 - his words:
@@ -473,6 +495,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## loops: loops
 
+- folder: analysis/loops/
 - status: held
 - question: synthetic one-loop amplitudes, a small investigation: design, CPU validation, a few small runs (<10 GPU-h)
 - his words:
@@ -486,6 +509,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## meeting_plan: Plan of the 2026-11-27 meeting notes
 
+- folder: analysis/ft_edge/
 - status: held
 - question: How is every item of Joaquin's 2026-11-27 meeting notes (backups/meeting_2026-11-27/joaquin_meeting_notes.txt) mapped onto plan entries, in which order and which in parallel, so that none gets lost?
 - his words:
@@ -503,6 +527,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## nonsm: nonsm
 
+- folder: none yet
 - status: held
 - question: non-SM Lagrangians as training data (less important): which models, generation, a first small pretraining test
 - his words:
@@ -516,6 +541,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## optimizations_recap: the optimizations section: pID against quantum numbers rerun, Muon to 1e-4, and the write-up of every choice
 
+- folder: analysis/divergences/
 - status: held
 - question: Do pIDs and quantum numbers still behave the same on the latest setup, does the Muon advantage hold down to MSE 1e-4 and transfer better, and how is every adopted and rejected choice (catalog, held-out classes, smart sampling, sigma sampling, emission scales + coupling orders preprocessing, adimensionalisation options, input conditionings, off-shellness, the meaning of zero-shot error as the fine-tune's starting point) written up with clear formulas (D364)?
 - his words:
@@ -536,6 +562,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## preproc_settle: settle the preprocessing once: emission scales, Suprio's extension, the Maitre-style asymptotic factor (dipoles + Sudakov + beta), combinations, and a dumber target
 
+- folder: analysis/preproc_settle/
 - status: held
 - question: Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625): accuracy in the training region (bulk, data savings at the high-precision end: the cross-section users), extrapolation in phase space into the singular limits (KIT benchmark strata), to more legs (Z+ng n<=3 -> 4, catalog multiplicity held out) and to higher loops (tree -> one-loop fine-tune), each read in median |Delta|, delta plots, kinematic distributions and per-region errors (D613/D614), zero-shot as a fine-tune start and after fine-tuning (D631's 'all results hold for fine-tuning'), at HPs searched around the existing working points with several seeds (D633)? Candidates: plain log|M|^2; emission scales + coupling orders (the adopted target, sec:optrecap); Suprio's extension of the eikonal factors (tried only on Z+ng); the asymptotic factor of the draft's Sec. 7 (Catani-Seymour dipoles a la Maitre-Truong 2107.06625, plus the new Sudakov and 1/beta terms); dipoles combined with the better of the other two; and the 'dumbest target' proposals of D626 (every factor known from physics removed: couplings, symmetry and colour factors, propagator poles / Breit-Wigner, flux, thresholds, Born for loops), each either general (never hurts) or compartmentalised (switchable per structure).
 - his words:
@@ -575,6 +602,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## pretrain_data_saving: pretraining saves target data: dataset-size scaling, fine-tuned against scratch, on the current catalog setup
 
+- folder: analysis/data_saving/
 - status: held
 - question: On the current setup (big catalog, every accumulated optimization, the fixed single-fidelity DyHPO), how much target data does pretraining save at a fixed precision MSE(ln|M|^2)=1e-4: the horizontal distance between the fine-tune and the scratch L(D) curves where they cross 1e-4, for held-out tree-level targets and for one-loop targets with the tree levels in the pretraining (D360, D355, D356)?
 - his words:
@@ -597,6 +625,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## qperp_soft: qperp_soft
 
+- folder: analysis/catalog_v3/
 - status: held
 - question: GPU: DlessInOrdQs short run (~1 GPU-h) and its 2to4 scoring (~0.3 GPU-h) on CC; CPU: the pool stats with Lqt
 - his words:
@@ -611,6 +640,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## seeds: Two extra seeds at every fine-tune cell's best point (step 5)
 
+- folder: none yet
 - status: held
 - question: seed batches (scripts/job_seed_batch.sh) over the 8k cells
 - his words:
@@ -624,6 +654,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## setup_guide: repo setup guide and real config defaults for collaborators
 
+- folder: none yet
 - status: held
 - question: What does a run of each kind (from scratch, catalogue pretraining, fine-tune) use, and how are data generated and runs sent, written once in the repo with every default being the actual config default, so collaborators run under our conditions?
 - his words:
@@ -639,6 +670,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## storage: storage
 
+- folder: analysis/storage/
 - status: held
 - question: delete 12 test and smoke dirs (5.0 GB); archive 50 pre-September lxplus-era dirs (30.6 GB) to Jean Zay STORE as tars, verify, then remove from CC
 - his words:
@@ -652,6 +684,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## synthetic_prior_alternatives_not_built: Synthetic prior: alternatives not built
 
+- folder: none yet
 - status: held
 - question: (the user's list of 2026-10-08 and 09; paused with the direction, D43). Built as versions 2 to 6 (Sec. ): quark-generation conservation, K growing with multiplicity, vertex legality, the effective ggH vertex, the collinear limit through \langle ij\rangle, [ij] factors, spinor-helicity numerators with selection rules. Not built: initial states beyond the catalog's; quartic vertices; soft emission as an eikonal factor times a lower-multiplicity amplitude; one-loop amplitudes from scalar integrals (Sec. , plan item (5)); multiplicities well past 2\to4, where MadGraph struggles and the generator does not (Sec. ), with a cheaper symmetrisation than the permutation average. How close to real amplitudes the prior should be is still to be settled with others.
 - his words:
@@ -666,6 +699,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## threephase: threephase
 
+- folder: none yet
 - status: held
 - question: three-phase training test (lowest priority): synthetic, then real data, a few processes where real data helped most
 - his words:
@@ -679,6 +713,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## two_loop: Two-loop amplitude datasets: what it takes
 
+- folder: none yet
 - status: held
 - his words:
   - "I didn't have time to read what you sent about it, so not yet, I'll bring it back when I do. No need to keep asking. You can periodically remind me it's there in case I forget, but you don't have to bring it up on every message" (2026-11-06T04:43, D299)
@@ -691,6 +726,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## v3_prep_explore: the preprocessing exploration on catalog_v3 (continuous; moved from Daniel's catalog by D114, 'Keep iterating' 10-24)
 
+- folder: analysis/catalog_v4/
 - status: held
 - question: The level. Open on Daniel's catalog (held): what the 43 new pay for. Proposed and held by the user (2026-10-21) until the preprocessing design settles: the full-length catalog pretraining with the adopted target, the emission scales (par.\ The emission scales in training). Open (2026-10-22, 13:30). For the user: D78 holds the catalog preprocessing until their design (the \hat s+coupling target with IDEN, colour and the diagram sum, and the shared target's blow-up at the per-process pretraining's HPs, are inputs to it); the D66 designs (decomp, loops, nonsm, threephase: bring them back to the user as the concrete designs of 2026-10-15 when they ask; D48, D44, D49, D46). The zero-shot fix is dropped until the preprocessing is settled (D86). Running: the preprocessing exploration as a continuous CPU task, on catalog_v3 since D114 moved it there (D83; item v3_prep_explore; done on catalog_v3: the few-shot calibration, par.\ The context vector's K-shot fits on catalog_v3, and the shape proxy per target, par.\ The shape proxy on catalog_v3; queue: the signed-data check, sampling sensitivity, then new ideas). Held (D78): dancat_ext, catalog_global. Left on CC from my tests, not deleted: zz_memprof, zz_memmap_*, zz_ema_ckpt_*, zz_step_profile_*, zz_catalog_norm_smoke_*, zeroshot_*.
 - his words:
@@ -722,6 +758,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## warm_start: Warm start from a pretrained model against pretraining from scratch, for a new change
 
+- folder: analysis/catalog_v4/
 - status: held
 - question: When a change to the setup is good and allows it, does warm-starting from an existing pretrained model with a short retraining under the change match pretraining from scratch with the change, and at what fraction of the compute? (short runs, D282)
 - his words:
@@ -743,6 +780,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## zng_uq_benchmark: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
 
+- folder: analysis/zng_uq/
 - status: held
 - question: How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining, compare with the networks of lloca-experiments-uq (branch uq) on q qbar -> Z + 1..4 g: median |Delta| against multiplicity, the |Delta| distribution on Z+4g, and the pulls?
 - his words:
@@ -773,6 +811,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 ## bigrun_open: the 448-process big run: open items
 
+- folder: none yet
 - status: not started (moved verbatim from docs/results.tex sec:bigrun-open at a598c21ad, 2026-12-18; no worker)
 - his words:
   - none recorded with this hand-off (any quoted inside it are kept there)
@@ -817,6 +856,7 @@ big run}:
 
 ## div_open: behaviour near amplitude divergences: open items
 
+- folder: none yet
 - status: not started (moved verbatim from docs/results.tex sec:div-open at a598c21ad, 2026-12-18; no worker)
 - his words:
   - none recorded with this hand-off (any quoted inside it are kept there)
@@ -869,6 +909,7 @@ Genuinely-unfinished / future work for this line (the completed findings are the
 
 ## prior_open: priors and representations (planned, not started)
 
+- folder: none yet
 - status: not started (moved verbatim from docs/results.tex sec:prior-open at a598c21ad, 2026-12-18; no worker)
 - his words:
   - none recorded with this hand-off (any quoted inside it are kept there)
@@ -957,6 +998,7 @@ generator; 1 waits for a compute plan.
 
 ## catalog_open: generating the catalog: open items
 
+- folder: none yet
 - status: not started (moved verbatim from docs/results.tex sec:catalog-open at a598c21ad, 2026-12-18; no worker)
 - his words:
   - none recorded with this hand-off (any quoted inside it are kept there)
@@ -1088,6 +1130,7 @@ pretraining wave (Sec.~\ref{sec:catv2-census}) leaves these decisions before the
 
 ## ladder_open: structure transfer and the ladder: open items
 
+- folder: analysis/catalog_v4/
 - status: not started (moved verbatim from docs/results.tex sec:ladder-open at a598c21ad, 2026-12-18; no worker)
 - his words:
   - "Finish the transfer study's "Plan to finish" in docs/results.tex (sec:ladder-open), in order, without stopping to ask; every compute item is approved" (2026-10-06T00:17, D1)
