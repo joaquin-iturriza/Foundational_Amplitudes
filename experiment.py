@@ -303,7 +303,10 @@ def loop_forward(v):
     rule, plan loop_r step 22); the strings 'true'/'false' of a sweep yaml as bools, anything else refused"""
     if isinstance(v, str) and v.lower() in ("true", "false"):
         return v.lower() == "true"
-    assert v in (None, False, True, "channel"), f"data.target_loop_factor_forward={v!r}: False, True or 'channel'"
+    if isinstance(v, str) and v.split("@")[0] == "amplitude":   # plan loop_r step 27: versioned, as stored in the stats
+        from loop_factor import amp_version
+        return v if "@" in v else "amplitude@" + amp_version()
+    assert v in (None, False, True, "channel"), f"data.target_loop_factor_forward={v!r}: False, True, 'channel' or 'amplitude'"
     return v if v == "channel" else bool(v)
 
 

@@ -309,3 +309,54 @@ def test_forward_mode_through_experiment():
     with pytest.raises(AssertionError, match="target_loop_factor_forward"):
         check_frozen_target_over_born({"target_over_born": True, "target_loop_factor_forward": True}, cfg, None, False)
     check_frozen_target_over_born({"target_over_born": True, "target_loop_factor_forward": "channel"}, cfg, None, False)
+
+
+def _two_to_two(E, c, m3=0.0, m4=0.0):
+    """2 -> 2 rows at sqrt s = 2E, final 3 at cos(theta) = c (masses m3, m4: equal-mass finals only when massive)"""
+    k = np.sqrt(E ** 2 - m3 ** 2)
+    sn = np.sqrt(1 - c ** 2)
+    return np.array([[E, 0, 0, E, E, 0, 0, -E, E, k * a, 0, k * b, E, -k * a, 0, -k * b] for a, b in zip(sn, c)])
+
+
+def test_forward_amplitude():
+    """plan loop_r step 27 (design rev 3, part A): forward='amplitude' adds C_F - <T_t^2>/2 = -<T_1.T_X>/B L^2 on a
+    side whose t channel carries a quark pair (u u~ -> d d~: 7/6 on the quark-line side, 1/3 on the other; q g -> gamma q
+    -1/6 with the quark forward), the Regge C_x on an exchange side (as 'channel' on Z Z), and skips the soft term where
+    x_g = 1 by kinematics (incoming gluon; q q~ -> g gamma), keeping it on q q~ -> g Z; forward=True keeps it"""
+    import loop_factor as lf
+    E, c = 250.0, np.array([0.99, -0.99])
+    s = (2 * E) ** 2
+    Q = _two_to_two(E, c)
+    q = Q.reshape(-1, 4, 4)
+    L = np.log(s / np.minimum(np.abs(lf._dot(q[:, 0] - q[:, 2], q[:, 0] - q[:, 2])),
+                              np.abs(lf._dot(q[:, 0] - q[:, 3], q[:, 0] - q[:, 3]))))
+    U = lambda pdg, **kw: (lambda parts: (loop_factor(Q, np.tile(pdg, (2, 1)), parts=parts, **kw), parts)[1])({})
+    d = U([2, -2, 1, -1], forward="amplitude")["fwd"]
+    np.testing.assert_allclose(d, np.array([7 / 6, 1 / 3]) * L ** 2)   # t side (u with d), u side (u with d~)
+    a = U([2, 21, 22, 2], forward="amplitude", soft_x0=0.7)
+    np.testing.assert_allclose(a["fwd"], np.array([4 / 3, -1 / 6]) * L ** 2)   # t side quark exchange C_F; u side: the quark forward
+    assert "soft" not in a and "soft" in U([2, 21, 22, 2], forward=True, soft_x0=0.7)
+    assert "soft" not in U([2, -2, 21, 22], forward="amplitude", soft_x0=0.7)
+    Z = _two_to_two(E, c, 91.19)
+    zz = {}
+    loop_factor(Z, np.tile([2, -2, 21, 23], (2, 1)), forward="amplitude", soft_x0=0.7, parts=zz)
+    assert "soft" in zz
+    pa, pc = {}, {}
+    loop_factor(_two_to_two(E, c, 91.19, 91.19), np.tile([2, -2, 23, 23], (2, 1)), forward="amplitude", parts=pa)
+    loop_factor(_two_to_two(E, c, 91.19, 91.19), np.tile([2, -2, 23, 23], (2, 1)), forward="channel", parts=pc)
+    np.testing.assert_allclose(pa["fwd"], pc["fwd"])
+
+
+def test_forward_amplitude_versioned():
+    """the stats carry 'amplitude@<id>'; another id is refused by the frozen-stats check and by loop_factor"""
+    from experiment import check_frozen_target_over_born, loop_forward
+    import loop_factor as lf
+    v = loop_forward("amplitude")
+    assert v == "amplitude@" + lf.amp_version() and loop_forward(v) == v
+    cfg = {"target_over_born": True, "target_loop_factor_forward": "amplitude"}
+    check_frozen_target_over_born({"target_over_born": True, "target_loop_factor_forward": v}, cfg, None, False)
+    with pytest.raises(AssertionError, match="target_loop_factor_forward"):
+        check_frozen_target_over_born({"target_over_born": True, "target_loop_factor_forward": "amplitude@0"}, cfg, None,
+                                      False)
+    with pytest.raises(AssertionError, match="another U_amp"):
+        loop_factor(_two_to_two(250.0, np.array([0.5])), np.array([[2, -2, 1, -1]]), forward="amplitude@0")

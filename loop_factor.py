@@ -136,6 +136,62 @@ def cc_matrix(pdg, cc, cc_legs):
     return col, M
 
 
+def _soft_never(pdg, g, p):
+    """forward='amplitude' (plan loop_r step 27, A3): the q q~ g soft term is skipped where x_g = 2 p_g.P/s = 1 on every
+    event by kinematics: the gluon incoming (any multiplicity), or a 2 -> 2 whose other final is massless"""
+    if g < 2:
+        return True
+    if len(pdg) == 4:
+        o = p[:, 5 - g]
+        return bool(np.all(np.abs(_dot(o, o)) < 1e-6 * np.abs(_dot(p[:, 0] + p[:, 1], p[:, 0] + p[:, 1]))))
+    return False
+
+
+def _Lside(p, s):
+    """L = ln(s_hat / min(|t|, |u|)), t = (p1 - p3)^2, u = (p1 - p4)^2: the forward log of the side with the smaller one"""
+    t_ = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
+    u_ = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
+    return np.log(s / np.minimum(t_, u_))
+
+
+def _fwd_amplitude(p, pdg, s, col, M):
+    """forward='amplitude' (plan loop_r step 27, design rev 3, part A): on the side with the smaller |s_X| of a 2 -> 2
+    (X = leg 3 on the t side, leg 4 on the u side), a_side L^2 with the amplitude's own forward coefficient of
+    V/B - U_dl, closed forms only:
+      a single particle exchanged (exchange_casimir C_x > 0): C_x, the one-loop Regge trajectory (C_A gluon, C_F quark),
+        and -3 C_F L on q q~ -> two colourless vectors' quark-exchange side, as 'channel';
+      nothing exchanged and legs 1 and X both massless quarks (the t channel carries a quark pair): C_F - <T_t^2>/2 =
+        -<T_1.T_X>/B, T_t = T_1 + T_X (Kirschner-Lipatov's b_R = C_F - C_R/2 per t-channel representation, the one-loop
+        remainder of the four-quark amplitudes in its operator form, arXiv:2610.40823 eqs. 10 and 62, at mu^2 = s_hat;
+        on q q~ -> q' q~' it gives 7/6 and 1/3, on q g -> gamma q -1/6 as hep-ph/0201274 crossed), per event from the
+        colour matrix or the pool's colour-correlated Borns;
+      otherwise 0."""
+    t_ = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
+    u_ = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
+    Lf = _Lside(p, s)
+    out = np.zeros(len(p))
+    vec = [_massless_type(x) for x in pdg[:2]] == ["q", "q"] and {abs(int(x)) for x in pdg[2:]} <= _VECTORS
+    for X, on in ((2, t_ < u_), (3, ~(t_ < u_))):
+        C = exchange_casimir(pdg, X)
+        if C > 0:
+            a = C * Lf ** 2 - (3 * CF * Lf if (vec and C == CF) else 0.0)
+        elif _massless_type(pdg[0]) == "q" and _massless_type(pdg[X]) == "q" and 0 in col and X in col:
+            a = -M[:, col.index(0), col.index(X)] * Lf ** 2
+        else:
+            continue
+        out = out + np.where(on, a, 0.0)
+    return out
+
+
+def amp_version():
+    """The identity of forward='amplitude''s terms (stored in the frozen stats as 'amplitude@<id>', refused on mismatch by
+    experiment.check_frozen_target_over_born, as u2_version does for U2): a hash of the functions that make them"""
+    import hashlib
+    import inspect
+    src = "".join(inspect.getsource(f) for f in (_fwd_amplitude, _soft_never, _Lside, exchange_casimir))
+    return hashlib.sha1(src.encode()).hexdigest()[:12]
+
+
 def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_legs=None, switched=False, parts=None,
                 single_logs=False):
     """K = sqrt(1 + U^2) per event; particles (N, 4n) flat four-momenta, incoming legs first; pdg_ids (N, n), one
@@ -158,6 +214,9 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_leg
     cc, cc_legs (plan loop_r step 8): the pool's colour-correlated Borns, row-aligned (experiment._cc_born_of_pool):
     U_dl takes <T_I.T_J>/B per event from them (cc_matrix), which a Born with several colour structures needs; where
     the closed form exists the two must agree.
+    forward='amplitude' (plan loop_r step 27, part A; 'amplitude@<id>' as stored in frozen stats): the forward term of
+    each side from the amplitude's own closed-form limit (_fwd_amplitude), and the soft term skipped where the gluon
+    cannot be soft (_soft_never); True and 'channel' unchanged.
     switched (data.target_loop_factor_switch): the double-log, forward, Coulomb and Sudakov terms each weighted by _w
     of their own limit variable (SW_Y, SW_BETA, SW_SUD above); True switches all four, a collection of names from
     SW_TERMS only those (the per-term mix, plan loop_r step 14).
@@ -193,14 +252,20 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_leg
                     t = _massless_type(pdg[I])
                     U += _part(parts, "sl", M[:, a, b] * GAM[t] / CAS[t] * L(I, J) * W(np.exp(-L(I, J)), SW_Y, "dl"))
     ty = [_massless_type(pdg[i]) for i in col]
-    if soft_x0 is not None and sorted(ty) == ["g", "q", "q"]:
+    amp = isinstance(forward, str) and forward.split("@")[0] == "amplitude"
+    if amp and "@" in forward:
+        assert forward == "amplitude@" + amp_version(), (
+            f"loop_factor: forward={forward!r} was fitted under another U_amp than this code's {amp_version()}")
+    if soft_x0 is not None and sorted(ty) == ["g", "q", "q"] and not (amp and _soft_never(pdg, col[ty.index("g")], p)):
         g = col[ty.index("g")]
         i, j = [k for k in col if k != g]
         li, lj, lij = L(i, g), L(j, g), L(i, j)
         xg = 2 * _dot(p[:, g], p[:, 0] + p[:, 1]) / s
         U += _part(parts, "soft", -CA * (li * lj - li * lij - lj * lij + lij ** 2) / (1 + (xg / soft_x0) ** 4))
-    assert forward in (False, True, "channel"), f"loop_factor: forward={forward!r} (False, True or 'channel')"
-    if forward == "channel" and len(pdg) == 4 and not top:
+    assert forward in (False, True, "channel") or amp, f"loop_factor: forward={forward!r} (False, True, 'channel', 'amplitude')"
+    if amp and len(pdg) == 4 and not top:
+        U += _part(parts, "fwd", _fwd_amplitude(p, pdg, s, col, M) * W(np.exp(-_Lside(p, s)), SW_Y, "fwd"))
+    elif forward == "channel" and len(pdg) == 4 and not top:
         t_ = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
         u_ = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
         Ct, Cu = exchange_casimir(pdg, 2), exchange_casimir(pdg, 3)
