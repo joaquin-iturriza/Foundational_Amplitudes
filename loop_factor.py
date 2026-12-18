@@ -218,9 +218,13 @@ def amp_version():
              (21, 2, 21, 2): [[CA, -1, -1, -1], [-1, CF, -1, 2 / 3], [-1, -1, CA, -1], [-1, 2 / 3, -1, CF]]}.get(tuple(pdg))
         if M is not None:
             cc, legs = np.broadcast_to(np.array(M), (len(c), 4, 4)), [0, 1, 2, 3]
-        vals += list(loop_factor(p, np.tile(pdg, (len(c), 1)), soft_x0=0.7, forward="amplitude", cc=cc, cc_legs=legs))
+        parts = {}   # each signed term of U (what the targets subtract or fit), never only K = sqrt(1 + U^2)
+        loop_factor(p, np.tile(pdg, (len(c), 1)), soft_x0=0.7, forward="amplitude", cc=cc, cc_legs=legs, parts=parts)
+        for k in sorted(parts):
+            vals.append(k)
+            vals += [f"{v:.8g}" for v in np.broadcast_to(np.asarray(parts[k], np.float64), (len(c),))]
     # shortcut: 8 significant digits absorb CPU float noise; a value sitting on a rounding edge would flip the id
-    return hashlib.sha1(" ".join(f"{v:.8g}" for v in vals).encode()).hexdigest()[:12]
+    return hashlib.sha1(" ".join(vals).encode()).hexdigest()[:12]
 
 
 def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_legs=None, switched=False, parts=None,

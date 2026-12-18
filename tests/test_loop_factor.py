@@ -366,7 +366,12 @@ def test_amp_version_follows_the_values(monkeypatch):
     import loop_factor as lf
     v = lf.amp_version()
     assert lf.amp_version() == v
-    monkeypatch.setattr(lf, "_charge", lambda x: 0.0)
+    with monkeypatch.context() as m:
+        m.setattr(lf, "_charge", lambda x: 0.0)
+        assert lf.amp_version() != v
+    # a sign flip of the forward term (K = sqrt(1 + U^2) would not see it on a row where it is all of U)
+    f = lf._fwd_amplitude
+    monkeypatch.setattr(lf, "_fwd_amplitude", lambda *a: -f(*a))
     assert lf.amp_version() != v
 
 
