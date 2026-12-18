@@ -9,7 +9,8 @@ event count equals step 2's; the own-pool read reproduces the cell's m (data/s4b
 (step 2's all-QN parent read again by this path) matches step 2 per event.
 Measure, per (target, observable[, collider energy]) and arm and D: after step 2's pair merge, the per-bin N_pred/N_true,
 the median per third of the bins (storyline4b.ratio_summary's split), its 68% interval from a parametric resampling of
-each bin (prediction normal with its summed squared weights, truth Poisson), the ratio of totals. A zero-shot third
+each bin (the truth fixed, N_pred/N_true normal with its event-resample error from the summed squared weights), the
+ratio of totals. A zero-shot third
 off by more than 2x is called recovered at D when the fine-tune's 68% interval lies inside 1/1.44 to 1.44.
 
     python analysis/extrap_explain/s4bft_dsigma.py          # -> data/s4bft_dsigma.json, figs/s4bft_ds_*
@@ -39,7 +40,7 @@ def load():
         r.update(json.load(open(os.path.join(DATA, f"s4bft_dsigma_{site}.json"))))
         m.update(json.load(open(os.path.join(DATA, f"s4bft_m_{site}.json"))))
     ctl = r.pop("control")
-    assert all(v.get("ok") for v in ctl.values()), f"control against step 2: {ctl}"
+    assert all(v.get("ok") and max(map(abs, v["offset_range"])) <= 1e-3 for v in ctl.values()), f"control against step 2: {ctl}"
     miss = sorted(set(cells) - set(r))
     err = {k: r[k]["error"] for k in cells if k in r and "error" in r[k]}
     assert not miss and not err, f"missing {miss}; refused {err}"
@@ -84,20 +85,22 @@ def merged(recs):
 
 
 def thirds(d, rng):
-    """median per third of N_pred/N_true over the bins with true events, and a 68% interval (parametric resampling)"""
+    """median per third of N_pred/N_true over the bins with true events, and a 68% interval: per bin r = N_pred/N_true
+    is the mean of w = |M|^2_pred/|M|^2_true over the bin's N_true events (the truth fixed), resampled as
+    N(r, sqrt((sum w^2/N_true - r^2)/N_true)) (the delta method of an event resample); no interval without sum w^2
+    (step 2's zero-shot reads kept none)"""
     p, t = np.asarray(d["pred"], float), np.asarray(d["truth"], float)
     ok = t > 0
     p, t = p[ok], t[ok]
-    w2 = np.asarray(d["pred_w2"], float)[ok] if "pred_w2" in d else p   # step 2's zero shot: no w2 kept, Poisson-like
     n = len(t)
     sl = (slice(0, n // 3), slice(n // 3, 2 * n // 3), slice(2 * n // 3, None))
     q = p / t
-    P = np.maximum(rng.normal(p, np.sqrt(w2), (NRES, n)), 0)
-    T = np.maximum(rng.poisson(t, (NRES, n)), 0.5)   # an empty resampled bin: half an event, not a division by 0
-    Q = P / T
-    return {"median": [float(np.median(q[s])) for s in sl],
-            "ci68": [[float(v) for v in np.percentile(np.median(Q[:, s], axis=1), [16, 84])] for s in sl],
-            "total": float(p.sum() / t.sum())}
+    ci = None
+    if "pred_w2" in d:
+        se = np.sqrt(np.maximum(np.asarray(d["pred_w2"], float)[ok] / t - q ** 2, 0) / t)
+        Q = rng.normal(q, se, (NRES, n))
+        ci = [[float(v) for v in np.percentile(np.median(Q[:, s], axis=1), [16, 84])] for s in sl]
+    return {"median": [float(np.median(q[s])) for s in sl], "ci68": ci, "total": float(p.sum() / t.sum())}
 
 
 def analyse(tab, rng=None):
@@ -113,7 +116,8 @@ def analyse(tab, rng=None):
                 if not z:
                     continue
                 for j in range(3):
-                    if max(z["median"][j], 1 / z["median"][j]) > OFF:   # a zero-shot offset above 2x
+                    zm = z["median"][j]
+                    if zm <= 0 or max(zm, 1 / zm) > OFF:   # a zero-shot offset above 2x (an empty-pred third counts)
                         calls[f"{arm}/third{j}"] = {
                             "zero_shot": z["median"][j],
                             **{str(D): ("recovered" if 1 / BAND <= th[f"{arm}_d{D}"]["ci68"][j][0]
@@ -176,10 +180,13 @@ def draw(tab):
 
 def selftest():
     rng = np.random.default_rng(0)
-    d = {"edges": list(range(11)), "truth": [100] * 10, "pred": [100] * 3 + [300] * 3 + [100] * 4, "pred_w2": [100] * 10}
-    t = thirds(d, rng)
-    assert t["median"] == [1.0, 3.0, 1.0] and t["ci68"][0][0] < 1 < t["ci68"][0][1] and t["ci68"][1][0] > 2, t
+    d = {"edges": list(range(11)), "truth": [100] * 10, "pred": [100] * 3 + [300] * 3 + [100] * 4, "pred_w2": [100] * 3 + [900] * 3 + [100] * 4}
+    t = thirds(d, rng)   # every w equal within a bin: no event noise
+    assert t["median"] == [1.0, 3.0, 1.0] and all(abs(a - b) < 1e-9 for c, m in zip(t["ci68"], t["median"]) for a, b in [(c[0], m), (c[1], m)]), t
     assert abs(t["total"] - 1.6) < 1e-12
+    t = thirds(dict(d, pred_w2=[400] * 3 + [900] * 3 + [100] * 4), rng)   # third 0: mean w^2 = 4, var(w) = 3, se 0.17 per bin
+    assert t["ci68"][0][0] < 1 < t["ci68"][0][1] and t["ci68"][0][1] - t["ci68"][0][0] > 0.05, t
+    assert thirds({k: v for k, v in d.items() if k != "pred_w2"}, rng)["ci68"] is None
     print("selftest ok")
 
 

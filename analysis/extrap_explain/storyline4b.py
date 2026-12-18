@@ -452,6 +452,7 @@ def selftest():
     assert per_event_check(own, z)[0] and not per_event_check(own, dict(z, raw_pred=np.exp(t[ii] + 0.11)))[0]
     assert per_event_check(own, dict(z, raw_pred=z["raw_pred"] / 7, raw_truth=z["raw_truth"] / 7))[0]   # a common factor F
     assert not per_event_check(own, dict(z, pool_row=pr[ii] + 1))[0]
+    assert not per_event_check(own, dict(z, raw_pred=z["raw_pred"] / 7, raw_truth=z["raw_truth"] / 7), same_scale=True)[0]
     print("selftest ok")
 
 
@@ -582,10 +583,12 @@ def _dsigma_hists(t, zd, rec, window=None):
     return hs
 
 
-def per_event_check(own, z, tol=1e-3):
+def per_event_check(own, z, tol=1e-3, same_scale=False):
     """own: a zero_shot_parent read (t, q in ln|M|^2, pool_row); z: the cell's preds_test.npz (raw_truth, raw_pred in
-    |M|^2, pool_row). The same test rows as a set, and per event |q - ln raw_pred|, |t - ln raw_truth| <= tol after
-    aligning on pool_row (float32 at ln|M|^2 ~ 40 resolves ~4e-6). -> (ok, {max_dq, max_dt, n})"""
+    |M|^2, pool_row). The same test rows as a set, and per event |(q - t) - (ln raw_pred - ln raw_truth)| <= tol after
+    aligning on pool_row (float32 at ln|M|^2 ~ 40 resolves ~4e-6); with same_scale (both sides from this read path, the
+    control) also |t - ln raw_truth| <= tol, so a common per-event offset (other pool, other rows) fails.
+    -> (ok, {max_d_ratio, offset_range, n})"""
     pa, pb = np.asarray(own["pool_row"]), np.asarray(z["pool_row"]).ravel()
     if len(pa) != len(pb) or not np.array_equal(np.sort(pa), np.sort(pb)):
         return False, {"error": "other test rows than preds_test.npz"}
@@ -597,7 +600,8 @@ def per_event_check(own, z, tol=1e-3):
     q, t = np.asarray(own["q"], float)[ia], np.asarray(own["t"], float)[ia]
     dd = np.abs((q - t) - (lq - lt))
     r = {"max_d_ratio": float(np.nanmax(dd)), "offset_range": [float(np.min(t - lt)), float(np.max(t - lt))], "n": int(len(pa))}
-    return bool(r["max_d_ratio"] <= tol), r
+    ok = r["max_d_ratio"] <= tol and (not same_scale or max(abs(x) for x in r["offset_range"]) <= tol)
+    return bool(ok), r
 
 
 def ft_dsigma_remote(site):
@@ -646,7 +650,7 @@ def ft_dsigma_remote(site):
                 b_ = dict(np.load(f[0]))
                 # step 2 read the same sigma_stage (its log, FA-ccin2p3-fb3a0415: parent .../catcase_v4_qn_large_s42/sigma_stage)
                 ok, chk = per_event_check(a_, {"pool_row": b_["pool_row"], "raw_pred": np.exp(np.asarray(b_["q"], float)),
-                                               "raw_truth": np.exp(np.asarray(b_["t"], float))})
+                                               "raw_truth": np.exp(np.asarray(b_["t"], float))}, same_scale=True)
                 ctl[n] = dict(chk, ok=ok)
             except (OSError, KeyError, IndexError) as e:
                 ctl[n] = {"error": f"{type(e).__name__}: {e}"}
