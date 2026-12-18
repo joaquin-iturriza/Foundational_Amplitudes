@@ -449,15 +449,85 @@ $\sigma$ does not cover on noise-free sides.
 \begin{figure}[t]
   \centering
   \includegraphics{../analysis/loop_r/figs/qqv_closed.pdf}
-  % src: python3 analysis/loop_r/qqv_closed.py plot @39bef919d
-  \caption{The $L^2$ coefficient $a$ of the least-squares fit $aL^2+bL+c$ to the one-loop finite part over the Born less
-    the double logarithms of Catani's $I$ operator, $V/B-U_\text{dl}$ at $\mu^2=\hat s$, over the events of one side with
-    $|t_\text{side}|/\hat s<w$, $L=\ln(\hat s/|t_\text{side}|)$, against the window $w$, for massless $q\bar q\to\gamma\gamma$
-    (blue) and $q\bar q\to g\gamma$ (red). Lines: the published one-loop finite parts (hep-ph/0201274) on events spread
-    evenly in $|t_\text{side}|/\hat s$ below $w$. Markers: the truth of our catalog\_v4 pools ($b\bar b$ and $d\bar d$, both
-    sides each) on their own events at $w=0.2$, $0.05$, $0.01$, where the published form on the same events reproduces the
-    truth at every event. Dotted: $C_F=\tfrac43$, the one-loop quark Regge coefficient.}
+  % src: python3 analysis/loop_r/qqv_closed.py plot @98bf5fff0
+  % src: python3 analysis/loop_r/qqv_closed.py facts @98bf5fff0
+  % claim: n01_over_n05.0=0.16
+  % claim: n01_over_n05.1=0.18
+  % claim: fit_diff_max=2.3e-11
+  \caption{The coefficient $a$ of $L^2$ in the least-squares fit $aL^2+bL+c$, $L=\ln(\hat s/|t_\text{side}|)$, to the
+    one-loop finite part over the Born less the double logarithms of Catani's $I$ operator, $V/B-U_\text{dl}$ at
+    $\mu^2=\hat s$ (the part of $U$ without its forward term, so $a$ is the coefficient the forward term is built to
+    take out), over the events of one side with $|t_\text{side}|/\hat s<w$, against the window $w$, for massless
+    $q\bar q\to\gamma\gamma$ (blue) and $q\bar q\to g\gamma$ (red). Lines: the published one-loop finite parts
+    (hep-ph/0201274) on events spread evenly in $|t_\text{side}|/\hat s$ below $w$. Small filled markers: the truth of
+    our catalog\_v4 pools, $b\bar b$ (circles) and $d\bar d$ (diamonds), the $b$ massless in these pools as in the
+    published form, at $w=0.2$, $0.05$, $0.01$, the $t$ side drawn left of $w$ and the $u$ side right of it. Large open
+    markers: the published form on the same events; its $a$ differs from the truth's by at most $2.3\times10^{-11}$.
+    The markers sit off the lines because the pools' events are not spread evenly below $w$: $0.16$ to $0.18$ of those
+    below $0.05$ lie below $0.01$, against $0.2$ for an even spread. Dotted: $C_F=\tfrac43$, the one-loop quark Regge
+    coefficient.}
   \label{fig:loopr_qqv_closed}
+\end{figure}
+
+\paragraph{The sides that exchange nothing, on points placed down to $|t|/\hat s=10^{-6}$ (2026-12-18).}\label{par:loopr_forward_synth}
+On the sixteen sides where the Born exchanges nothing (par.~\ref{par:loopr_forward_cx}), the question from
+``Why exactly wouldn't there be another one?'' (2026-12-05) is whether the amplitude keeps a forward double log that
+$U$ lacks. The pools hold too few events at small $|t|/\hat s$, so we place $2\to2$ points at
+$|t_\text{side}|/\hat s=10^{-1}$ to $10^{-6}$, five per decade at $\sqrt{\hat s}=1$, $10$ and $100$\,TeV, label them with the
+catalogue's one-loop evaluator and fit $aL^2+bL+c$ over the last two decades, for $V/B$ and for three versions of $U$:
+as trained, with the forward term per side, and per side with the soft-gluon term off. On every side whose fit
+settles ($a_\infty$ moving by less than $0.01$ from the fit one decade higher in $|t|/\hat s$), $V/B$ carries no double log that $U$ lacks
+(Fig.~\ref{fig:loopr_forward_synth}); where $V/B-U$ keeps one, $U$ adds it. On the seven four-quark sides the
+$I$-operator double logs are twice the amplitude's, at $1$\,TeV $-2.47$ against $-1.193\pm0.0001$ on $db\to bd$, and no
+version of $U$ changes them. On $qg\to\gamma q$ they add $\tfrac16L^2$ that the amplitude lacks; the closed form of
+par.~\ref{par:loopr_qqv_closed} crossed to this channel gives an $L^2$ coefficient of $V/B-U_\text{dl}$ of $-0.1667$
+at $|t|/\hat s<10^{-7}$. Switching the soft-gluon term off removes the $0.58\,L^2$ it adds on $qg\to qZ$ and
+$qg\to q'W$, where at $1$\,TeV $V/B$ then reads $0.164\pm0.003$ and $U$ $0.17$; at $10$\,TeV these fits do not settle
+($\pm0.15$). The per-side forward term removes the $1.33\,L^2$ that $U$ subtracts on the $q\bar q\to W^+W^-$ side
+without quark exchange, where the $V/B$ fit itself does not settle at any energy ($\pm0.4$ to $\pm1.5$), so it is
+consistent with no double log but does not show it. The evaluator fails on at most seven of the $26$ points of a side
+at $100$\,TeV, which are left out. The controls hold: on their gluon-exchange side $V/B-U_\text{dl}$ reaches $C_A$,
+$2.999\pm0.002$ on $b\bar b\to b\bar b$ and $3.000\pm0.002$ on $bg\to bg$ at $1$\,TeV, and $b\bar b\to\gamma\gamma$
+agrees with the closed form.
+% src: python3 analysis/loop_r/forward_synth.py summary @1161eeda6
+% claim: sides.v4_db_bd_nlo:t.1000.Urun.a_inf=-2.47
+% claim: sides.v4_db_bd_nlo:t.1000.c0.a_inf=-1.193
+% claim: sides.v4_db_bd_nlo:t.1000.c0.d=0.0001
+% claim: sides.v4_bg_bz_nlo:t.1000.c0.a_inf=0.164
+% claim: sides.v4_bg_bz_nlo:t.1000.c0.d=0.003
+% claim: sides.v4_bg_bz_nlo:t.10000.c0.d=0.15
+% claim: sides.v4_bg_bz_nlo:t.1000.Uch_nosoft.a_inf=0.17
+% claim: sides.v4_ddx_wpwm_nlo:t.1000.Urun.a_inf=1.33
+% claim: sides.v4_ddx_wpwm_nlo:t.100000.c0.d=0.4
+% claim: sides.v4_ddx_wpwm_nlo:t.10000.c0.d=1.5
+% claim: sides.v4_uux_wpwm_nlo:u.100000.n_bad=7
+% claim: sides.v4_bbx_bbx_nlo:t.1000.c0-Urun.dl.a_inf=2.999
+% claim: sides.v4_bbx_bbx_nlo:t.1000.c0-Urun.dl.d=0.002
+% claim: sides.v4_bg_bg_nlo:t.1000.c0-Urun.dl.a_inf=3.000
+% claim: sides.v4_bg_bg_nlo:t.1000.c0-Urun.dl.d=0.002
+% src: python3 analysis/loop_r/qqv_closed.py facts @98bf5fff0
+% claim: cross_u.1e-07=-0.1667
+% allow: 1 2 3 4 6 7 10 16 5 26 100 0.01 0.58 because they are the placed grid (10^-1 to 10^-6, five per decade, 26 points, sqrt s = 1, 10, 100 TeV, the last two decades), the settling bar 0.01 (the marker size), the counts of sides and versions, the Casimirs C_A = 3 and C_F = 4/3, the exponent of L^2, and 0.58 = C_A x 0.194 of par:loopr_forward_cx's soft-term reading
+\begin{figure}[t]
+  \centering
+  \includegraphics{../analysis/loop_r/figs/forward_synth_1TeV.pdf}\\
+  \includegraphics{../analysis/loop_r/figs/forward_synth_10TeV.pdf}\\
+  \includegraphics{../analysis/loop_r/figs/forward_synth_100TeV.pdf}
+  % src: python3 analysis/loop_r/forward_synth.py plot @1161eeda6
+  \caption{The asymptotic coefficient $a_\infty$ of $L^2$, $L=\ln(\hat s/|t_\text{side}|)$, in the one-loop finite part
+    over the Born, $V/B$, against the same coefficient of $U$, the universal one-loop logarithms subtracted in training,
+    on the sides of $2\to2$ one-loop processes where the Born exchanges nothing. Points placed at
+    $|t_\text{side}|/\hat s=10^{-1}$ to $10^{-6}$, five per decade, at $\sqrt{\hat s}=1$, $10$ and $100$\,TeV (top to bottom), labelled by the catalogue's
+    one-loop evaluator; $a_\infty$ is the $L^2$ coefficient of a quadratic fit in $L$ over the last two decades, its
+    error bars the change from the same fit one decade higher in $|t_\text{side}|/\hat s$, for $V/B$ and for $U$ (hidden where smaller than the marker). Dashed: $V/B-U$ keeps no
+    double log. Left: $U$ as in training, its forward term on every pool and its soft-gluon term on; middle: the
+    forward term only on the side where the Born exchanges something; right: the same with the soft-gluon term off. On
+    the four-quark sides $U$ is its $I$-operator double logs alone, which no panel changes. Markers: four-quark processes
+    on the side without exchange (seven sides, at two values of $a_\infty(U)$); $us\to cd$ and $d\bar s\to\bar cu$ (one
+    side each); $qg\to qZ$ and
+    $qg\to q'W$ (three sides); $qg\to\gamma q$ on the $u$ side (two sides); $q\bar q\to W^+W^-$ on the side without
+    quark exchange (two sides). Fits that do not settle: $W^+W^-$ at every energy, $qg\to qZ$ and $qg\to q'W$ at $10$\,TeV, and the gluon-exchange controls (not drawn) at $10$ and $100$\,TeV.}
+  \label{fig:loopr_forward_synth}
 \end{figure}
 
 \paragraph{$V/B-U$ against $V/B$ across the catalogue pretraining (2026-12-18).}\label{par:loopr_catalog} Across the
