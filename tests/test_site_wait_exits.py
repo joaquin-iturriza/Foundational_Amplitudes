@@ -3,7 +3,9 @@ Replays on a scratch registry with a fake clock; the code under test is ~/.local
 
   W1  one failure among 57 runs (after the first completions): no exit until all 57 have ended (exit 0)
   W2  three failures among the first five ended: exit 4 at the second failure
-  W2b the first run to end failed, none completed: setup failure, exit 3 at once
+  W2b the first run to end fails, the rest complete: no exit until all end (a single failure wakes no one)
+  W2c the first three to end fail: setup failure, exit 3 at the third
+  W2d a batch of two, both fail: setup failure, exit 3 (min(3, n) = 2)
   W3  the 2026-12-04 Jean Zay queue (13 trials pending ~15 h at 64 GB while CC had GPUs): exit 5 just after 6 h;
       with no free GPUs elsewhere it waits the 15 h out and exits 0 when they end
   W4  a stale supervisor heartbeat: the wait polls the schedulers itself, never more often than every 300 s; with a
@@ -108,14 +110,34 @@ def test_w2_three_failures_in_first_five(world):
     assert code == 4 and 2400 / H <= h < 3000 / H, (code, h)
 
 
-def test_w2b_setup_failure(world):
+def test_w2b_first_failure_alone_no_exit(world):
     w = world()
     rs = ids(5)
-    for r in rs:
+    for i, r in enumerate(rs):
         w.add(r, state="RUNNING", seen=T0)
-    w.at(600, rs[0], "FAILED")
+        w.at(600 * (i + 1), r, "FAILED" if i == 0 else "COMPLETED")
     code, h = w.wait(rs)
-    assert code == 3 and h < 700 / H
+    assert code == 0 and h >= 3000 / H, (code, h)
+
+
+def test_w2c_setup_failure_first_three(world):
+    w = world()
+    rs = ids(5)
+    for i, r in enumerate(rs):
+        w.add(r, state="RUNNING", seen=T0)
+        w.at(600 * (i + 1), r, "FAILED" if i < 3 else "COMPLETED")
+    code, h = w.wait(rs)
+    assert code == 3 and 1800 / H <= h < 1900 / H, (code, h)   # at the third failure, not the second
+
+
+def test_w2d_batch_of_two_both_fail(world):
+    w = world()
+    rs = ids(2)
+    for i, r in enumerate(rs):
+        w.add(r, state="RUNNING", seen=T0)
+        w.at(600 * (i + 1), r, "FAILED")
+    code, h = w.wait(rs)
+    assert code == 3 and 1200 / H <= h < 1300 / H, (code, h)
 
 
 def test_w3_jean_zay_queue_15h(world, monkeypatch):
