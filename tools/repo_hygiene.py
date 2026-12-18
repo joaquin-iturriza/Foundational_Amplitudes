@@ -108,14 +108,18 @@ def in_flight_ids():
     return out
 
 
+STALE_LAUNCH_S = 2 * 86400   # a launch pending this long: its notification will not come (session killed, reboot)
+
+
 def pending_launch(aid):
-    """True when the agent's own transcript has a background Bash launch with no task-notification since."""
+    """The launch time (epoch) of the agent's oldest background Bash launch with no task-notification since, read from
+    its own transcript (a launch without a timestamp: the transcript's last write); None when there is none."""
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import outbox
+    times = []
     for f in glob.glob(os.path.join(TRANSCRIPTS, "*", "subagents", "agent-%s.jsonl" % aid)):
-        if any(not x["ended"] for x in outbox.background_launches(f, "")):
-            return True
-    return False
+        times += [x["launched_at"] or os.path.getmtime(f) for x in outbox.background_launches(f, "") if not x["ended"]]
+    return min(times) if times else None
 
 
 def trial_recorded(name):
@@ -152,7 +156,17 @@ def main():
         if os.path.realpath(p).startswith(os.path.realpath(agent_dir) + os.sep):
             aid = os.path.basename(p)[len("agent-"):]
             st = agent_state(aid)
-            if aid in flight or (st == "ended" and pending_launch(aid)):
+            since = pending_launch(aid) if st == "ended" else None
+            if aid not in flight and since is not None and time.time() - since > STALE_LAUNCH_S:
+                # never folded (its wait may yet be resumed), but listed: a notification this late will not come
+                found.append(("agent_waiting_stale", rel, "agent %s ended with a background launch pending since %s "
+                              "(over 2 days, no notification): resume or stop it (HEAD %s)" % (
+                                  aid, time.strftime("%Y-%m-%d %H:%M", time.localtime(since)),
+                                  "in trunk" if merged else "has commits trunk lacks")))
+                if br:
+                    live_branches.add(br)
+                continue
+            if aid in flight or since is not None:
                 if br:
                     live_branches.add(br)
                 continue              # a live worker waiting on its runs: its work explains it

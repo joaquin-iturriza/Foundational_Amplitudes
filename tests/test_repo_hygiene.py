@@ -10,7 +10,8 @@ git world (a bare origin and a clone holding copies of the scripts under test); 
                        a clean world exits 0; an agent with no transcript is listed, never folded; a live worker is
                        never folded nor listed (a background launch pending in its transcript, or its id in a
                        not-done section's "in flight"); one named only by a done section is folded; an unreadable
-                       STUDIES.md folds nothing (design H12); an open model-trial arm is not listed, a recorded one is
+                       STUDIES.md folds nothing (design H12); an open model-trial arm is not listed, a recorded one is;
+                       a launch pending over 2 days is listed as agent_waiting_stale, never folded (finding 5)
   model_trial.py       setup makes a detached worktree (no zz_trial_* branch)
 
     .venv-cpu/bin/python tests/test_repo_hygiene.py
@@ -186,14 +187,15 @@ def hygiene(r, env, *args):
     return p.returncode, p.stdout + p.stderr
 
 
-def waiting_transcript(tdir, aid, notified):
-    """a worker that launched `site wait` in the background and ended its turn; `notified`: the task-notification came"""
+def waiting_transcript(tdir, aid, notified, launched=None):
+    """a worker that launched `site wait` in the background and ended its turn; `notified`: the task-notification came;
+    `launched`: the launch record's timestamp (ISO), none by default"""
     d = os.path.join(tdir, "sess", "subagents")
     os.makedirs(d, exist_ok=True)
     f = os.path.join(d, "agent-%s.jsonl" % aid)
     tu = "toolu_w" + aid
     recs = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": tu, "name": "Bash", "input": {
-                "command": "site wait FA --item x", "run_in_background": True}}]}},
+                "command": "site wait FA --item x", "run_in_background": True}}]}, "timestamp": launched},
             {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": tu,
                                                       "content": "Command running in background with ID: b%s" % aid[:6]}]}},
             {"type": "assistant", "message": {"stop_reason": "end_turn", "content": [{"type": "text", "text": "waiting"}]}}]
@@ -233,6 +235,24 @@ def test_repo_hygiene_never_folds_unknown_agent_or_live_worker():
         assert not os.path.isdir(os.path.join(r, ".claude/worktrees/agent-" + aid)), out
     assert rc == 1 and "agent_unknown" in out and unknown in out, out
     assert waiting not in out and flight not in out, out
+
+
+def test_repo_hygiene_lists_a_stale_waiting_agent():
+    """repo-reviewer finding 5 (H review): a worker whose background launch got no notification for over 2 days (its
+    session killed, a reboot) is listed as agent_waiting_stale, never folded; one pending for a day stays silent"""
+    t, r = world()
+    tdir = os.path.join(t, "transcripts")
+    stale, fresh = "a" + "9" * 16, "a" + "b" * 16
+    for aid in (stale, fresh):
+        feature(r, ".claude/worktrees/agent-%s" % aid, "worktree-agent-%s" % aid, merge=True)
+    iso = lambda age: time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(time.time() - age))
+    waiting_transcript(tdir, stale, notified=False, launched=iso(3 * 86400))
+    waiting_transcript(tdir, fresh, notified=False, launched=iso(86400))
+    rc, out = hygiene(r, dict(os.environ, HYGIENE_TRANSCRIPTS=tdir), "--fold-agents")
+    for aid in (stale, fresh):
+        assert os.path.isdir(os.path.join(r, ".claude/worktrees/agent-" + aid)), out
+    assert rc == 1 and "agent_waiting_stale" in out and stale in out and fresh not in out, out
+    assert "branch_merged    worktree-agent-%s" % stale not in out, out
 
 
 def test_repo_hygiene_open_trial_arm_not_listed():
