@@ -198,7 +198,7 @@
  "panels": [
   {
    "label": null,
-   "xlabel": "$y_{\\min}=\\min_{i<j}2|p_i\\cdot p_j|/\\hat s$",
+   "xlabel": "$y_{\\min}=\\min_{i<j}|(p_i+p_j)^2|/\\hat s$",
    "xscale": "log"
   },
   {
@@ -212,12 +212,12 @@
  "xscale": "log",
  "arms": {
   "vb": {
-   "label": "trained on $V/B$",
+   "label": "pretrained on $V/B$",
    "color": "red",
    "marker": "o"
   },
   "vbu": {
-   "label": "trained on $V/B-U$",
+   "label": "pretrained on $V/B-U$",
    "color": "blue",
    "marker": "s"
   }
