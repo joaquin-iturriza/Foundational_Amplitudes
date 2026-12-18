@@ -10,6 +10,10 @@ sections with a marker line holding a hash of the set, as its last line.
   I2  unsent outbox reports are listed; a stale heartbeat says STALE
   H1  a study held in its section but active in the item ledger, or the reverse, is flagged; agreeing ones, done
       items and sections with no item are not
+  W2  (design H11, H5 review) a not-done section with no item, and one whose item has a --match but no `- runs:` line,
+      are listed; done sections and an item with no --match are not; a told line in a done section says so; a runs
+      line with no worker named in its in flight field says so; the three section parsers (this one,
+      sweep/prune.py sections_text, tools/repo_hygiene.py in_flight_ids) agree on headings and on "Done"
 """
 import _tmpdir  # noqa: F401
 import json, os, sqlite3, subprocess, sys, tempfile, time
@@ -93,7 +97,12 @@ def test_i1_i2_index():
                STUDIES_OUTBOX_CMD="echo '12345678 [abc] held from a0000000000000001 at 2026-12-18T10:00:00Z: report'")
     out = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "studies_index.py"), md], env=env,
                          capture_output=True, text=True, check=True).stdout
-    assert "  a: 2 run(s) not ended (PENDING 1, RUNNING 1)" in out, out
+    assert "  a (its section's in flight names no worker): 2 run(s) not ended (PENDING 1, RUNNING 1)" in out, out
+    open(md, "w").write(DOC.replace("## a: study a\n\n", "## a: study a\n\n- in flight: worker a0123456789abcdef, "
+                                                       "its site wait\n"))
+    out = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "studies_index.py"), md], env=env,
+                         capture_output=True, text=True, check=True).stdout
+    assert "  a: 2 run(s) not ended (PENDING 1, RUNNING 1)" in out, out     # a worker named: no note
     assert "zz_item (no section): 1 run(s)" in out and "  b:" not in out.split("runs not ended")[1], out
     assert "[abc] held from a0000000000000001" in out, out
     assert "supervisor: STALE" in out, out
@@ -230,3 +239,78 @@ def test_h7_reopened_section_with_done_item_flagged_and_waits_from_next_steps_on
         importlib.reload(si)
     assert len(lines) == 1 and "site item 'done'" in lines[0]
     assert idx == ["r: running (H7) | waits on Joaquin: q"], idx
+
+
+# ------------------------------------------------------------------ W2: field gaps, told lines in done sections, parsers
+W_DOC = """# Studies
+
+## a: has item, no runs line
+
+- status: running
+- next steps:
+  - [1] x (ready) told Joaquin 2026-12-17: "I'll do x"
+
+## b: has item and runs line
+
+- status: held
+- runs: b_*
+
+## c: no item
+
+- status: not started
+
+## d: item without --match
+
+- status: running
+
+## e: Done in capitals, no item
+
+- status: Done (2026-12-18)
+- next steps:
+  - [1] y (ready) told Joaquin 2026-12-16: "I'll do y"
+
+## f: an inner heading
+
+## notes inside f
+- status: held
+- in flight: worker a0123456789abcdef
+"""
+
+
+def test_w2_field_gaps_and_told_in_done():
+    d = tempfile.mkdtemp()
+    db = os.path.join(d, "runs.db")
+    c = sqlite3.connect(db)
+    c.execute("CREATE TABLE items (project TEXT, id TEXT, status TEXT, match TEXT)")
+    c.executemany("INSERT INTO items VALUES ('FA',?,?,?)", [("a", "active", "a_*"), ("b", "held", "b_*"),
+                                                            ("d", "active", ""), ("f", "held", "f_*")])
+    c.commit()
+    os.environ["STUDIES_RUNS_DB"] = db
+    try:
+        import importlib
+        m = importlib.reload(si)
+        no_item, no_runs = m.field_gaps(W_DOC)
+        told = m.told_lines(W_DOC)
+    finally:
+        del os.environ["STUDIES_RUNS_DB"]
+        importlib.reload(si)
+    assert no_item == ["c"], no_item                      # e is done ("Done" folded), d has an item
+    assert no_runs == ["a", "f"], no_runs                 # d's item has no --match; b has its line
+    assert "e (section done)" in told[0] and "a: " in told[1], told
+
+
+def test_w2_three_section_parsers_agree():
+    sys.path.insert(0, os.path.join(ROOT, "sweep"))
+    import prune
+    path = os.path.join(tempfile.mkdtemp(), "S.md")
+    open(path, "w").write(W_DOC)
+    os.environ["HYGIENE_STUDIES"] = path
+    try:
+        import importlib, repo_hygiene
+        flight = importlib.reload(repo_hygiene).in_flight_ids()
+    finally:
+        del os.environ["HYGIENE_STUDIES"]
+    ours = {h: si.is_done(sec) for h, sec in si.sections(W_DOC)}
+    theirs = {h: v["done"] for h, v in prune.sections_text(W_DOC).items()}
+    assert ours == theirs == {"a": False, "b": False, "c": False, "d": False, "e": True, "f": False}, (ours, theirs)
+    assert flight == {"a0123456789abcdef": "f"}, flight

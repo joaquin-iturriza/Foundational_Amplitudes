@@ -46,7 +46,16 @@ def status(sec):
 
 
 def is_done(sec):
-    return status(sec).startswith("done")
+    return status(sec).lower().startswith("done")      # as sweep/prune.py sections_text and tools/repo_hygiene.py
+
+
+FLIGHT = re.compile(r"(?m)^- in flight:.*(?:\n[ \t]+.*)*")
+AGENT_ID = re.compile(r"\b[0-9a-f]{16,17}\b")        # tools/repo_hygiene.py in_flight_ids reads the same
+
+
+def flight_ids(sec):
+    """the agent ids the section's `- in flight:` field names (inline or on its indented lines)"""
+    return [a for f in FLIGHT.finditer(sec) for a in AGENT_ID.findall(f.group(0))]
 
 
 def index(text):
@@ -79,11 +88,26 @@ def told_lines(text):
     """design H5: every open `told Joaquin <date>` line, oldest first."""
     found = []
     for h, sec in sections(text):
+        tag = " (section done)" if is_done(sec) else ""     # a line left in a closed section: remove it or reopen
         for l in sec.splitlines():
             m = re.search(r"told Joaquin (\d{4}-\d{2}-\d{2})", l)
             if m:
-                found.append((m.group(1), h, " ".join(l.split())))
+                found.append((m.group(1), h + tag, " ".join(l.split())))
     return ["  %s: %s" % (h, l[:300]) for _, h, l in sorted(found, key=lambda x: x[0])]
+
+
+def field_gaps(text):
+    """design H11, as notes: a not-done section with no item at all (one whose item is done is a hold_mismatches line,
+    not said twice), and one whose item has a --match but whose section has no `- runs:` line."""
+    try:
+        c = sqlite3.connect("file:%s?mode=ro" % RUNS_DB, uri=True, timeout=30)
+        items = {i: m for i, m in c.execute("SELECT id, COALESCE(match,'') FROM items WHERE project='FA'")}
+    except sqlite3.Error as e:
+        return ["  the item ledger could not be read: %s" % e], []
+    secs = [(h, sec) for h, sec in sections(text) if not is_done(sec)]
+    no_item = [h for h, _ in secs if h not in items]
+    no_runs = [h for h, sec in secs if items.get(h, "").strip() and not re.search(r"^- runs:", sec, re.M)]
+    return no_item, no_runs
 
 
 def orphan_items(text):
@@ -213,8 +237,10 @@ def in_flight(studies):
     out = []
     for item, d in sorted(by.items()):
         age = (time.time() - d["old"]) / 86400 if d["old"] else None
+        note = " (no section)" if item not in studies else "" if flight_ids(studies[item]) else \
+            " (its section's in flight names no worker)"
         out.append("  %s%s: %d run(s) not ended (%s), oldest submitted %s" % (
-            item, "" if item in studies else " (no section)", d["n"],
+            item, note, d["n"],
             ", ".join("%s %d" % kv for kv in sorted(d["st"].items())), "%.1f days ago" % age if age is not None else "?"))
     return out or ["  none"]
 
@@ -235,7 +261,7 @@ def hold_mismatches(text):
         if it is None:
             continue
         if it == "done":
-            if not st.startswith("done"):
+            if not st.lower().startswith("done"):
                 out.append("  %s: STUDIES.md status '%s' but site item 'done' (reopening it needs its own decision in "
                            "force: `site item set FA %s --decision D<n>`, else his call)" % (study, st[:60], study))
             continue
@@ -278,7 +304,7 @@ def main(argv):
     print("STUDIES.md (resume from these sections; read a section whole before acting on it):")
     print("\n".join("  " + l[:300] for l in lines))  # full detail is in the section
     print("Studies with runs not ended (run registry, by item; start a worker for one with no live worker):")
-    print("\n".join(in_flight({s for s, _ in sections(text)})))
+    print("\n".join(in_flight(dict(sections(text)))))
     print("Holds that disagree between STUDIES.md and the item ledger (siteconf.work_gate submits by the item):")
     print("\n".join(hold_mismatches(text)))
     print("Reports not yet sent to Joaquin (outbox; the first turn sends them with `tools/outbox.py take --all`):")
@@ -299,6 +325,16 @@ def main(argv):
         if lines:
             print(title)
             print("\n".join(lines))
+    gaps = field_gaps(text)
+    if gaps[0] and gaps[0][0].startswith("  the item ledger"):
+        print(gaps[0][0])
+    else:
+        for title, ids in (("Sections not done with no site item (add one before its first submission: `site item add "
+                            "FA <study> --decision D<n> --match '<globs>'`)", gaps[0]),
+                           ("Sections not done whose item has a --match but no `- runs:` line (copy the --match into "
+                            "it)", gaps[1])):
+            if ids:
+                print("%s (%d): %s" % (title, len(ids), ", ".join(ids)))
     nf = no_folder(text)
     if nf:
         print("Sections with no `- folder:` line (%d; set it when you next edit the section): %s" % (

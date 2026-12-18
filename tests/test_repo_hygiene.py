@@ -234,7 +234,42 @@ def test_repo_hygiene_never_folds_unknown_agent_or_live_worker():
     for aid in (woke, done_only):
         assert not os.path.isdir(os.path.join(r, ".claude/worktrees/agent-" + aid)), out
     assert rc == 1 and "agent_unknown" in out and unknown in out, out
-    assert waiting not in out and flight not in out, out
+    assert waiting not in out, out
+    assert flight not in out, out     # named in flight, its wait just ended, not yet resumed: kept silently
+    transcript(tdir, flight, True, 3 * 86400)                      # the same, quiet for 3 days: a stale id
+    rc, out = hygiene(r, env, "--fold-agents")
+    assert os.path.isdir(os.path.join(r, ".claude/worktrees/agent-" + flight)), out
+    assert "agent_flight_stale" in out and flight in out and "s1's" in out, out
+
+
+def test_repo_hygiene_in_flight_field_shapes():
+    """W2 (design review of item 4): two workers on one study (inline and on an indented line) are both live; a
+    section whose status is "Done" holds nothing; a `## ` line inside a section does not cut it from its status;
+    an empty field yields nothing and does not absorb the next field"""
+    t, r = world()
+    tdir = os.path.join(t, "transcripts")
+    a1, a2, done_cap, inner = ("a" + c * 16 for c in "cdef")
+    for aid in (a1, a2, done_cap, inner):
+        feature(r, ".claude/worktrees/agent-%s" % aid, "worktree-agent-%s" % aid, merge=True)
+        waiting_transcript(tdir, aid, notified=False)
+    open(os.path.join(r, "STUDIES.md"), "w").write(
+        "# Studies\n\n## s1: open\n\n- status: running\n- in flight: worker %s, site wait on FA-ccin2p3-0000000a\n"
+        "  - worker %s (part b), site wait on FA-ccin2p3-0000000b\n- next steps:\n\n"
+        "## s2: closed\n\n- status: Done (2026-12-18)\n- in flight: worker %s\n\n"
+        "## s3: open with an inner heading\n\n## notes\n- status: held\n- in flight: worker %s\n\n"
+        "## s4: empty\n\n- status: running\n- in flight:\n- next steps:\n  - [1] x %s (ready)\n"
+        % (a1, a2, done_cap, inner, "a" + "0" * 16))
+    sys.path.insert(0, os.path.join(r, "tools"))
+    import importlib
+    os.environ["HYGIENE_STUDIES"] = os.path.join(r, "STUDIES.md")
+    try:
+        import repo_hygiene
+        importlib.reload(repo_hygiene)
+        got = repo_hygiene.in_flight_ids()
+    finally:
+        del os.environ["HYGIENE_STUDIES"]
+        sys.path.pop(0)
+    assert got == {a1: "s1", a2: "s1", inner: "s3"}, got
 
 
 def test_repo_hygiene_lists_a_stale_waiting_agent():
