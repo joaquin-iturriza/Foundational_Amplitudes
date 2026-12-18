@@ -9,7 +9,7 @@ on the fine-tunes (ours under D632) and the write-up's per-cell reads.
            reads linked as <arm>_zs/s4b/<target>.npz, the reads mimic_measure.compute --group s4b takes. Per cell also
            the part C numbers: m, MSE of ln ratio, its quantiles and histogram, m and MSE per third of sqrt(s_hat)
            (step 2's third_edges). Prints one S4B_BUILD line; a cell that fails is listed with its error.
-  curves --site S   on S: each of its cells' best trial result.json val/train curves through tools/kit_curves.blowup;
+  curves --site S   on S: each of its cells' best trial's sweep result json (sweeps/<sweep>/results/) val/train curves through tools/kit_curves.blowup;
            prints one S4B_CURVES line.
 """
 import argparse, glob, json, os, re, sys
@@ -108,13 +108,18 @@ def curves(site):
     for k, c in sorted(json.load(open(S.FT_CELLS)).items()):
         if c["site"] != site:
             continue
-        f = os.path.join(c["run_dir"], "result.json")
+        import siteconf
+        # the sweep's result json of the best trial (ft_remote reads best_step there); the run dir's files listed
+        fs = sorted(glob.glob(os.path.join(siteconf.PROJECT_DIR, "sweeps", k, "results", f"hp{c['hp_idx']:04d}_t*.json")))
         try:
-            r = json.load(open(f))
+            if not fs:
+                raise FileNotFoundError(f"no sweep result json; run dir holds {sorted(os.listdir(c['run_dir']))[:20]}")
+            r = json.load(open(fs[-1]))
             keys = {x: len(v) for x, v in r.items() if isinstance(v, list)}
             val = next((r[x] for x in ("val", "val_losses", "val_curve") if isinstance(r.get(x), list)), None)
             tr = next((r[x] for x in ("train", "train_losses", "train_curve") if isinstance(r.get(x), list)), None)
-            out[k] = dict(blowup(val, tr), list_keys=keys) if val else {"verdict": "no val curve", "list_keys": keys}
+            out[k] = dict(blowup(val, tr), list_keys=keys) if val else {"verdict": "no val curve", "list_keys": keys,
+                                                                         "run_dir_files": sorted(os.listdir(c["run_dir"]))[:30]}
         except (OSError, ValueError) as e:
             out[k] = {"error": f"{type(e).__name__}: {e}"}
     print("S4B_CURVES " + json.dumps(out))
