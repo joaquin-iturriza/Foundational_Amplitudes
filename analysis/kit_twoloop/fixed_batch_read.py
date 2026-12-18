@@ -364,6 +364,61 @@ def step34fig(proc, key="med_abs_ln"):
     return base + ".png"
 
 
+TRANSFER_ARMS = dict({a: st for a, st in s.ARMS.items() if a not in s.HIDDEN},
+                     ftTb={"label": STEP34["ftTb"]["label"], "color": "vermillion", "marker": "D"})
+
+
+def transfer_b2(key="med_abs_ln"):
+    """Plan step 36 (D904): the two-loop transfer figure (scratch_read.transfer) with every run at the fixed batch B2:
+    per target and arm, its 3-seed median against D_train, bar [min, max] over seeds 42-44, every search included (the
+    u u~ g g tree-parent search over the two smallest batches as its own arm); g g -> H H with its MC noise floor.
+    Prints each cell (stdout only: KIT values)."""
+    C = two_loop(key)
+    fl = s.noise_floor(key=key)
+    recs, cellsD = [], {}
+    for i, (proc, _) in enumerate(s.PROC):
+        for arm in TRANSFER_ARMS:
+            for D in sorted({c[2] for c in C["K"] if c[:2] == (proc, arm)}):
+                v = at_b2(C, proc, arm, D)
+                assert sorted(v) == [42, 43, 44], (proc, arm, D, sorted(v))
+                y = np.array(list(v.values()))
+                m = float(np.median(y))
+                cellsD[proc, arm, D] = v
+                print("B2CELL " + json.dumps({"process": proc, "arm": arm, "D": D, "values": v}))
+                recs.append({"panel": i, "arm": arm, "x": D, "y": m, "yerr": [m - float(y.min()), float(y.max()) - m]})
+    recs += [{"panel": 3, "arm": "floor", "x": D, "y": fl} for D in sorted({D for (p, _, D) in cellsD if p == "gghh"})]
+    med = key == "med_abs_ln"
+    arms = {a: dict(st, key=True) for a, st in TRANSFER_ARMS.items()}
+    arms["floor"] = {"label": "MC error of the true values" if med else s.FLOOR_LABEL, "color": "grey", "marker": "",
+                     "line": ":", "key": True}
+    base = os.path.join(FIG, f"transfer_B2_{key}")
+    spec = {"kind": "panels", "room": True, "out": base, "records": recs, "xscale": "log", "yscale": "log",
+            "xlabel": r"$D_{\rm train}$", "arms": arms, "ncols": 2, "sharey": False, "legend_panel": 2,
+            "legend": "upper right", "panel_loc": "lower left",
+            "panels": [{"label": lab, "ylabel": s.YLAB[key]} for _, lab in s.PROC]}
+    steps, trials = s.steps_by_D(cellsD)
+    st = "; ".join(f"{D}: {'/'.join(map(str, v))}" for D, v in steps.items())
+    tg = "; ".join(f"{s.PLAIN[p]} at D_train = {', '.join(map(str, sorted({D for (q, a, D) in cellsD if q == p and a != 'ftTb'})))}"
+                   for p, _ in s.PROC)
+    tb = ", ".join(map(str, sorted(D for (q, a, D) in cellsD if a == "ftTb")))
+    q = "Median of |ln(|M|^2_pred/|M|^2_true)|" if med else "MSE(ln|M|^2) = mean_i ln^2(|M|^2_pred,i/|M|^2_true,i)"
+    fln = ("med_i|ln|1+epsilon_i z_i||" if med else "E_i[ln^2|1+epsilon_i z_i|]")
+    os.makedirs(FIG, exist_ok=True)
+    s._draw(spec, base, (
+        f"{q} on KIT's bulk test events against D_train, the number of two-loop training events, for the four KIT "
+        f"two-loop targets: {tg}. |M|^2 is the trained two-loop target V, KIT's ratio times its Born. Every run is "
+        f"trained at batch B_2, the second-smallest batch its {trials}-trial search offered, with the learning rate of "
+        "the search's best trial. Each point is the median over seeds 42, 43, 44 (each its own draw of training "
+        "events), its bar the smallest to the largest seed; each arm's points joined by a line; each panel has its own "
+        f"y range. Training steps per D_train ({st}), so compute differs between D_train values. {s.legend_text()} "
+        f"\"{STEP34['ftTb']['label'].replace('$', '').replace(chr(92) + 'leq ', '<= ')}\" (e+e- -> u u~ g g, D_train = "
+        f"{tb}) = the tree-parent fine-tune searched again with its trials offered only the two smallest batches. "
+        f"Dotted line \"{arms['floor']['label']}\" (g g -> H H): {fln}, epsilon_i the relative MC error KIT quotes for "
+        "test point i and z_i a standard normal draw, the error a perfect model would show against KIT's noisy values. "
+        "Each run scored at its lowest-val_loss_no_reg checkpoint after the sigma fit."))
+    return base + ".png"
+
+
 CURVES = os.path.join(ROOT, "analysis", "loop_transfer_uudd", "data", "fixed_batch_curves.json")   # one-loop: ours
 CURVE_READ = r'''
 import glob, json, re, sys
@@ -644,6 +699,9 @@ def main():
                 print("FIG", figure(study, key, arm, rows))
     for key in ("med_abs_ln", "mse_ln") if "two_loop" in want else ():
         print("FIG", seedbars(key))
+    if "transfer_b2" in want:   # plan step 36: the transfer figure at the fixed batch (D904)
+        for key in ("med_abs_ln", "mse_ln"):
+            print("FIG", transfer_b2(key))
     if "step34" in want:   # the ten searches of plan step 34: D920 and ftTb at the fixed batch
         for key in ("med_abs_ln", "mse_ln"):
             d920(key), fttb(key)
