@@ -258,6 +258,76 @@ exactly. Every such pool was relabelled at $\Gamma_t=1.4915$\,GeV by \code{tools
 beside it (Sec.~\ref{sec:extrap-copy}); runs trained before the relabel saw the zero-width labels on those processes. The network sees $\log|V|$, or its signed log on a pool that
 changes sign (Eq.~\eqref{eq:trafo}): the log is the encoding only.
 
+\paragraph{The forward double logarithm of $V/B$ (2026-12-05).}\label{par:loopr_forward} We want a one-loop target with
+its universal logarithms divided out, as $R$ divides out the trees' singular structure, so we ask which universal term
+grows in $V/B=c_0$ of Eq.~\eqref{eq:loop_target} beyond those the target $V/B-U$ already takes out: $U$ holds the double
+logarithms $U_\text{dl}$ of Catani's $I$ operator at $\mu^2=\hat s$, the Coulomb $1/\beta$ and the Sudakov logarithms of a heavy pair
+(\code{loop\_factor.py}). In the high-energy forward limit, $|t|\ll\hat s$ with $t=(p_1-p_3)^2$ (and $u=(p_1-p_4)^2$ on the other
+side), the published one-loop finite parts predict $c_0\to C_F(L^2-3L)$, $L=\ln(\hat s/|t|)$, for quark exchange
+between two colourless vector bosons (massless $q\bar q\to\gamma\gamma$ expanded at $t\to0$, hep-ph/0201274; the $L^2$
+term is the one-loop quark Regge trajectory, hep-ph/0201240), and $c_0-U_\text{dl}\to\tfrac76L^2$ on the $t$ side of
+$u\bar u\to d\bar d$ through one $s$-channel gluon (hep-ph/0010212). We read this on our own pools, truth only (Fig.~\ref{fig:loopr_forward}):
+$u\bar u\to ZZ$ ($\sqrt{\hat s}$ from $192$\,GeV to $1$\,TeV), $u\bar u\to d\bar d$ and the control $e^+e^-\to u\bar u$
+(both $25$\,GeV to $1$\,TeV), each side apart, with $y=aL^2+bL+c$ fitted by least squares where $|t|/\hat s<0.2$, once
+over all $\sqrt{\hat s}$ and once above $500$\,GeV. The noise of $a$ is
+$\sigma=\big(\sigma_\text{boot}^2+(a_\text{all}-a_{>500})^2\big)^{1/2}$, the $200$-resample bootstrap spread plus the
+change between the two windows, which on $u\bar u\to ZZ$ the power corrections in $M_Z^2/\hat s$ drive. The design's
+rule: a term is present when $a$ lies within $3\sigma$ of its closed form on both sides, with $3\sigma$ below half the
+closed form, so that $a$ cannot sit within $3\sigma$ of both the closed form and $0$. For $u\bar u\to ZZ$, $a$ is $1.29$ ($1.40$
+above $500$\,GeV, $\sigma=0.12$) on the $t$ side and $1.27$ ($1.37$, $\sigma=0.11$) on the $u$ side, pulls $(a-C_F)/\sigma$ of $-0.40$ and
+$-0.62$, $3\sigma$ at most $0.35$ against $C_F/2$: the design's yes, a fourth universal term. Its single logarithm is
+taken from the closed form, not confirmed: the fitted $b$ is $-2.67$ to $-3.35$ on the $t$ side and $-2.59$ to $-3.17$
+on the $u$ side against $-3C_F$. For $u\bar u\to d\bar d$, $c_0-U_\text{dl}$ keeps
+$a=1.12$ ($1.25$, $\sigma=0.17$) on the $t$ side, a pull $(a-\tfrac76)/\sigma$ of $-0.26$, $3\sigma=0.50$ against $\tfrac7{12}$: $U_\text{dl}$ misses the forward double
+logarithm by the published amount. Its $u$ side keeps $a=0.51$ ($0.32$ above $500$\,GeV), for which we read no closed
+form. The control's $c_0=C_F(\pi^2-8)$ is constant and its fitted $|a|$ is at most $1.1\times10^{-13}$. What it changes: $U$ gains these terms
+(\code{data.target\_loop\_factor\_forward}, \code{loop\_factor.py}), $C_F(L^2-3L)$ with
+$L=\ln(\hat s/\min(|t|,|u|))$ on two massless incoming quarks into two of $\gamma$, $Z$, $W$, and $\tfrac76\ln^2(\hat s/|t|)$ on
+$u\bar u\to d\bar d$, the $u$ side left out, behind a flag off by default that every $V/B-U$ run since turns on.
+% src: python3 analysis/loop_r/limits.py forward @a5896b28f
+% claim: uubar_ZZ_nlo.c0.t.a=1.29
+% claim: uubar_ZZ_nlo.c0.t.a_hi=1.40
+% claim: uubar_ZZ_nlo.c0.t.sigma=0.12
+% claim: uubar_ZZ_nlo.c0.u.a=1.27
+% claim: uubar_ZZ_nlo.c0.u.a_hi=1.37
+% claim: uubar_ZZ_nlo.c0.u.sigma=0.11
+% claim: uubar_ZZ_nlo.c0.t.pull=-0.40
+% claim: uubar_ZZ_nlo.c0.u.pull=-0.62
+% claim: uubar_ddbar_qcdborn_nlo.r_dl.t.a=1.12
+% claim: uubar_ddbar_qcdborn_nlo.r_dl.t.a_hi=1.25
+% claim: uubar_ddbar_qcdborn_nlo.r_dl.t.sigma=0.17
+% claim: uubar_ddbar_qcdborn_nlo.r_dl.t.pull=-0.26
+% claim: uubar_ddbar_qcdborn_nlo.r_dl.u.a=0.51
+% claim: uubar_ddbar_qcdborn_nlo.r_dl.u.a_hi=0.32
+% claim: ee_uu_nlo.max_abs_a=1.1e-13
+% claim: uubar_ZZ_nlo.c0.t.b=-2.67
+% claim: uubar_ZZ_nlo.c0.t.three_sigma=0.35
+% claim: uubar_ddbar_qcdborn_nlo.r_dl.t.three_sigma=0.50
+% claim: uubar_ZZ_nlo.c0.t.b_hi=-3.35
+% claim: uubar_ZZ_nlo.c0.u.b=-2.59
+% claim: uubar_ZZ_nlo.c0.u.b_hi=-3.17
+% allow: 0.2 192 25 500 200 8 1 2 3 4 3L 12 7 0010212 0201240 0201274 because they are the design's fixed windows, the pools' energy ranges, the resample count, the bin count, arXiv numbers, exponents and the constants of the closed forms (C_F = 4/3, 7/6, pi^2-8, -3L)
+\begin{figure}[t]
+  \centering
+  \includegraphics{../analysis/loop_r/figs/forward.pdf}
+  % src: python3 analysis/loop_r/limits.py plot_forward @a5896b28f
+  \caption{The one-loop finite part over the Born, $V/B$ at $\mu^2=\hat s$, less the candidate universal terms named in
+    the legend (the y axis, $V/B-U$, with $U$ the term each entry subtracts, none for $V/B$), against
+    $L=\ln(\hat s/|t|)$ for events with $|t|<|u|$ (left, middle) and against $L=\ln(\hat s/|u|)$ for events with
+    $|u|\le|t|$ (right), $t=(p_1-p_3)^2$, $u=(p_1-p_4)^2$; truth only, no network. Left: $u\bar u\to ZZ$,
+    $\sqrt{\hat s}$ from $192$\,GeV to $1$\,TeV, where the $I$ operator's double logarithms do not depend on $L$; drawn
+    are $V/B$, $V/B-C_F(L^2-3L)$ (the published forward limit of quark exchange, hep-ph/0201274, $C_F=4/3$; its remaining slope is
+    the single logarithm the data do not confirm) and $V/B-C_FL^2$ (its double
+    logarithm alone). Middle: $u\bar u\to d\bar d$ through one $s$-channel gluon, $25$\,GeV to $1$\,TeV; drawn are
+    $V/B$, $V/B-U_\text{dl}$ ($U_\text{dl}$ the double logarithms of Catani's $I$ operator at $\mu^2=\hat s$) and
+    $V/B-U_\text{dl}-\tfrac76L^2$ (less the published forward double logarithm this process keeps beyond
+    $U_\text{dl}$, hep-ph/0010212). Right: the same process on the other side, $V/B$ and $V/B-U_\text{dl}$, for which no closed form is
+    read. Points: the mean in each of $12$ equal-count bins of $L$ with its standard error, mostly inside the
+    markers. Dashed, $bL+c$: the least-squares straight line through the panel's last legend entry over the
+    fit window $|t|/\hat s<0.2$ ($L>\ln5$), where it is drawn; points on it mean no $L^2$ term is left.}
+  \label{fig:loopr_forward}
+\end{figure}
+
 \subsection{Suprio's diagram factor $F_g$ against $F_R$ in a catalog\_v4 pretraining (2026-12-10)}\label{sec:fg-pair}
 Suprio's target $T_g=\ln(|\mathcal M|^2/F_g)$ replaces $F_R$'s coupling powers and antenna by an incoherent sum over
 the process's unitary-gauge tree diagrams of couplings squared times propagator denominators; extended by us to every
