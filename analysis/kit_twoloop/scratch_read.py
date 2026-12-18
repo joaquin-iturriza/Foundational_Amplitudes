@@ -205,10 +205,16 @@ def batch_cells(key="med_abs_ln", files="*.jsonl"):   # dup-ok: other run names 
     {seed: value}}, kept apart from cells(), whose runs used the first train rows (D908). Runs from the seed-43 tree
     parent (p43) are dropped: D922 'we pretrain once and that's it'."""
     B, kinds = {}, []
-    for f in sorted(glob.glob(os.path.join(OUT, files))):
+    for f in sorted(sum((glob.glob(os.path.join(OUT, p)) for p in ([files] if isinstance(files, str) else files)), [])):
         for ln in open(f):
             d = json.loads(ln.split(" ", 1)[1])
-            m = re.match(r"ho2_(scr|scrU2|ftT|ftTL|ftTLL)_(\w+?)_n(\d+)(_perm)?__trial_\d+(?:_r\d+)?_rerun(kb|fb|km)(p43)?s(4[234])(?:_r1)?$", d["dir"])
+            m = re.match(r"ho2_(scr|scrU2|ftT|ftTL|ftTLL|ftTb|ftTU2srch|ftTLLU2srch)_(\w+?)_n(\d+)(_perm)?__trial_\d+(?:_r\d+)?_rerun(kb|fb|km)(p43)?s(4[234])(?:_r1)?$", d["dir"])
+            # step 34: the D920 searches' arm K is their kept trial (seed 42) and its step-33 _reruns43/44, not a _rerunkb
+            m33 = re.match(r"ho2_(ftTU2srch|ftTLLU2srch)_(\w+?)_n(\d+)__trial_\d+(?:_reruns(4[34]))?$", d["dir"])
+            if m33 and key in d:
+                kinds.append(d.get("truth_kind"))
+                B.setdefault(("K", m33[2], m33[1], int(m33[3])), {})[int(m33[4] or 42)] = d[key]
+                continue
             if not m or key not in d or m[6]:   # m[6]: from the seed-43 tree parent (D922)
                 continue
             arm, proc, n, perm, tag, p43, seed = m.groups()

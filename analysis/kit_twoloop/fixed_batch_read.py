@@ -16,7 +16,7 @@ HIGHER by chance. Per study (read apart): F adopted when its HIGHER count is at 
 Bin(cells, 1/20); M adopted when LOWER minus HIGHER exceeds that same quantile. Two-loop values are KIT's (D808/D809):
 stdout and the gitignored OUT only.
 """
-import json, os, sys
+import glob, json, os, sys
 from math import comb
 
 import numpy as np
@@ -51,8 +51,11 @@ def verdict(a, k):
     return "SAME"
 
 
+TWO_FILES = ("fixed_batch*.jsonl", "u2/srch/bulk.jsonl")   # step 29's collect, step 34's (fixed_batch_10), the D920 arm K
+
+
 def two_loop(key):
-    B = s.batch_cells(key, "fixed_batch.jsonl")
+    B = s.batch_cells(key, TWO_FILES)
     return {arm: {c[1:]: v for c, v in B.items() if c[0] == arm} for arm in ("K", "F", "M")}
 
 
@@ -123,7 +126,10 @@ def figure(study, key, arm, rows):
 
 ARM2 = {"scr": "from scratch", "scrU2": "from scratch on V2/B - U2 (U2 added back for scoring)",
         "ftT": "fine-tuned from the tree parent", "ftTL": "fine-tuned from the tree + 1-loop parent",
-        "ftTLL": "fine-tuned from the tree + 1- + 2-loop parent"}
+        "ftTLL": "fine-tuned from the tree + 1- + 2-loop parent",
+        "ftTb": "fine-tuned from the tree parent, its batch searched over the two smallest offered",
+        "ftTU2srch": "fine-tuned from the tree parent on V2/B - U2, batch searched with the learning rate",
+        "ftTLLU2srch": "fine-tuned from the tree + 1- + 2-loop parent on V2/B - U2, batch searched with the learning rate"}
 PLAIN2 = {"uugg": "e+e- -> u u~ g g (leading colour)", "ggtt": "g g -> t t~", "qqtt": "q q~ -> t t~", "gghh": "g g -> H H"}
 
 
@@ -228,6 +234,134 @@ def seedbars(key):
                                         "old_span_median": float(np.median([f["old_span"] for f in g])),
                                         "K_wider": sum(f["K_span"] > f["old_span"] for f in g)}))
     return spec["out"] + ".png"
+
+
+def at_b2(C, proc, arm, D):
+    """{seed: value} of a cell at the fixed batch B2 (D904): its arm F where the search kept another batch, else K."""
+    return C["F"].get((proc, arm, D)) or C["K"].get((proc, arm, D)) or {}
+
+
+def records():
+    """{run dir: its read line} over TWO_FILES, a line with per-event truth (U2READ) preferred."""
+    R = {}
+    for f in sorted(sum((glob.glob(os.path.join(s.OUT, p)) for p in TWO_FILES), [])):
+        for ln in open(f):
+            d = json.loads(ln.split(" ", 1)[1])
+            if "truth_z" in d or d["dir"] not in R:
+                R[d["dir"]] = d
+    return R
+
+
+def d920(key="med_abs_ln"):
+    """Step 34 read (1): the D920 searched fine-tunes on V2/B - U2 (g g -> t t~) against scratch on it, both at the
+    batch each search kept (K, the earlier read) and both at B2: paired x = ln(arm / scratch) per (D, seed), verdict
+    (u2_read) over seeds 42-44 and over 43-44. Each pair is checked to score the same events and truth; a run read
+    without per-event truth (scratch's F at D 2000) is checked through its K at that seed, which scored the same bulk."""
+    import u2_read as u2
+    C, R = two_loop("dir"), records()
+    pick = {"K": lambda p, a, D: C["K"].get((p, a, D), {}), "B2": lambda p, a, D: at_b2(C, p, a, D)}
+    out = {}
+    for tag, get in pick.items():
+        for arm in ("ftTU2srch", "ftTLLU2srch"):
+            xs = []
+            for D in sorted({c[2] for c in C["K"] if c[:2] == ("ggtt", arm)}):
+                a, c = get("ggtt", arm, D), get("ggtt", "scrU2", D)
+                for seed in sorted(set(a) & set(c)):
+                    ra, rc = R[a[seed]], R[c[seed]]
+                    ref = rc if "truth_z" in rc else R[C["K"][("ggtt", "scrU2", D)][seed]]
+                    assert ra["n"] == rc["n"] == ref["n"], (arm, D, seed)
+                    u2.truth_match(ra, ref, f"{arm} D={D} seed={seed}")
+                    xs.append((D, seed, float(np.log(ra[key] / rc[key]))))
+            m, se, v = u2.verdict([x for *_, x in xs])
+            mb, seb, vb = u2.verdict([x for _, sd, x in xs if sd != 42])
+            out[tag, arm] = {"batch": tag, "key": key, "n_pairs": len(xs), "mean_x": m, "se": se, "verdict": v,
+                             "seeds4344": {"n_pairs": sum(sd != 42 for _, sd, _ in xs), "mean_x": mb, "se": seb,
+                                           "verdict": vb}, "x": xs}
+            print("D920" + tag + " " + json.dumps({"arm": arm, **out[tag, arm]}))
+    return out
+
+
+def fttb(key="med_abs_ln"):
+    """Step 34 read (2): u u~ g g, the tree parent's small-batch re-search (ftTb) against the old tree search (ftT)
+    and scratch, arm K (each search's kept batch) and at B2. Verdict at D 10000 only (design): YES when ftTb's 3-seed
+    range lies below ftT's and overlaps or lies below scratch's, PARTIAL when below ftT's but above scratch's, NO
+    otherwise; D 3162 numbers only."""
+    C = two_loop(key)
+    out = {}
+    for D in (3162, 10000):
+        K = {a: sorted(C["K"].get(("uugg", a, D), {}).values()) for a in ("ftTb", "ftT", "scr")}
+        B2 = {a: sorted(at_b2(C, "uugg", a, D).values()) for a in ("ftTb", "ftT", "scr")}
+        row = {"D": D, "key": key, "K": K, "B2": B2}
+        if D == 10000:
+            t, o, sc = K["ftTb"], K["ftT"], K["scr"]
+            below = max(t) < min(o)
+            row["verdict"] = "YES" if below and min(t) <= max(sc) else "PARTIAL" if below else "NO"
+        out[D] = row
+        print("FTTB " + json.dumps(row))
+    return out
+
+
+STEP34 = {"scrU2": {"label": "from scratch", "color": "grey", "marker": "o", "key": True},
+          "ftTU2srch": {"label": "fine-tuned, tree parent", "color": "blue", "marker": "s", "key": True},
+          "ftTLLU2srch": {"label": "fine-tuned, tree + 1- + 2-loop parent", "color": "green", "marker": "^", "key": True},
+          "scr": {"label": None, "color": "grey", "marker": "o"},
+          "ftT": {"label": None, "color": "blue", "marker": "s"},
+          "ftTb": {"label": r"fine-tuned, tree parent, batch $\leq B_2$", "color": "vermillion", "marker": "D", "key": True}}
+
+
+STEP34_PANELS = {"ggtt": ((r"$gg\to t\bar t$, trained on $V_2/B-U_2$", ("scrU2", "ftTU2srch", "ftTLLU2srch"))),
+                 "uugg": (dict(s.PROC)["uugg"], ("scr", "ftT", "ftTb"))}
+
+
+def step34fig(proc, key="med_abs_ln"):
+    """Step 34's figure of one process (one result each: D920 on g g -> t t~, ftTb on u u~ g g): each arm's 3-seed
+    median against D_train (bars [min, max]) at the batch B* its search kept (filled, solid) and at B2 (open, dotted)."""
+    C = two_loop(key)
+    label, arms_here = STEP34_PANELS[proc]
+    recs = []
+    for arm in arms_here:
+        for D in sorted({c[2] for c in C["K"] if c[:2] == (proc, arm)}):
+            for tag, v in (("K", C["K"].get((proc, arm, D), {})), ("B2", at_b2(C, proc, arm, D))):
+                if len(v) < 3:
+                    continue
+                y = np.array(list(v.values()))
+                m = float(np.median(y))
+                recs.append({"panel": 0, "arm": f"{tag}_{arm}", "x": D / 1.08 if tag == "K" else D * 1.08, "y": m,   # dodge (reviewed factor): B* and B2 apart
+                             "yerr": [m - float(y.min()), float(y.max()) - m]})
+    arms = {}
+    for a in arms_here:
+        st = dict(STEP34[a], label=STEP34[a]["label"] or STEP34[{"scr": "scrU2", "ftT": "ftTU2srch"}[a]]["label"])
+        arms[f"K_{a}"] = st
+        arms[f"B2_{a}"] = dict(st, label=None, open=True, line=":")
+    arms["kkey"] = {"label": r"filled, solid: batch $B^*$", "color": "black", "marker": "o", "line": "-", "key": True}
+    arms["bkey"] = {"label": r"open, dotted: batch $B_2$", "color": "black", "marker": "o", "open": True, "line": ":", "key": True}
+    base = os.path.join(FIG, f"step34_{proc}_{key}")
+    spec = {"kind": "panels", "room": True, "out": base, "records": recs, "xscale": "log", "yscale": "log",
+            "xlabel": r"$D_{\rm train}$", "arms": arms, "ncols": 2, "sharey": False, "legend_pt": "min",
+            "panels": [{"label": label, "ylabel": s.YLAB[key]}], "legend_spare": True, "panel_loc": "lower left"}
+    os.makedirs(FIG, exist_ok=True)
+    meas = "Median of |ln(|M|^2_pred/|M|^2_true)|" if key == "med_abs_ln" else "MSE(ln|M|^2)"
+    Ds = ", ".join(map(str, sorted({D for (p, a, D) in C["K"] if p == proc and a in arms_here})))
+    batch = ("Batch B* = the batch of the best of the arm's 8 trials, where learning rate and batch were chosen "
+             "together; batch B_2 = the second-smallest batch offered to those trials, the arm's learning rate kept "
+             "(where B* = B_2 the two coincide).")
+    if proc == "ggtt":
+        what = ("g g -> t t~, every arm trained on V_2/B - U_2 and scored with U_2 added back to its prediction, "
+                f"at D_train = {Ds}. \"from scratch\" = trained on the target's two-loop events only; \"fine-tuned, "
+                "tree parent\" = fine-tuned from a model pretrained on 22 tree-level datasets; \"fine-tuned, tree + "
+                "1- + 2-loop parent\" = from a model pretrained on those, 7 one-loop datasets and the other three KIT "
+                "two-loop sets, the target's own set held out.")
+    else:
+        what = ("e+e- -> u u~ g g at leading colour, every arm trained on V_2/B, at D_train = " + Ds + ". \"from "
+                "scratch\" = trained on the target's two-loop events only; \"fine-tuned, tree parent\" = fine-tuned "
+                "from a model pretrained on 22 tree-level datasets, its batch chosen among all offered; \"fine-tuned, "
+                "tree parent, batch <= B_2\" = the same fine-tune with its 8 trials offered only the two smallest "
+                "batches.")
+    s._draw(spec, base, (
+        f"{meas} on KIT's two-loop bulk test events against the number of two-loop training events D_train, " + what
+        + " " + batch + " Marker = median over seeds 42, 43, 44 (each its own training draw), bar = smallest to "
+        "largest seed; the B* and B_2 points of one D_train are drawn slightly left and right of it; each run scored at its lowest-val_loss_no_reg checkpoint after the sigma fit."))
+    return base + ".png"
 
 
 CURVES = os.path.join(ROOT, "analysis", "loop_transfer_uudd", "data", "fixed_batch_curves.json")   # one-loop: ours
@@ -510,6 +644,11 @@ def main():
                 print("FIG", figure(study, key, arm, rows))
     for key in ("med_abs_ln", "mse_ln") if "two_loop" in want else ():
         print("FIG", seedbars(key))
+    if "step34" in want:   # the ten searches of plan step 34: D920 and ftTb at the fixed batch
+        for key in ("med_abs_ln", "mse_ln"):
+            d920(key), fttb(key)
+            for proc in STEP34_PANELS:
+                print("FIG", step34fig(proc, key))
 
 
 if __name__ == "__main__":
