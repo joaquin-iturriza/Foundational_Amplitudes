@@ -132,9 +132,10 @@ _BC = os.path.join(ROOT, "analysis", "hp_defaults", "data", "batch_choice.json")
 _B2 = {}
 
 
-def _at_b2(fam, pre="lr_kfac_", k16=True):
+def _at_b2(fam, pre="lr_kfac_", k16=True, bstar=False):
     """tags function of search family <pre><fam>[16k]_<proc>_d<k> (16k at d7, d8 when k16): its run at B2 and seed s; a
-    cell with no search in batch_choice.json or no B2 run gives a tag no read holds, so it is listed missing."""
+    cell with no search in batch_choice.json or no B2 run gives a tag no read holds, so it is listed missing. bstar: its
+    run at the search's own batch B* instead (arm K, the same rerun path and seed draw as the B2 run)."""
     def t(p, k, s):
         if not _B2:
             _B2["choice"] = {x["sweep"]: x for x in json.load(open(_BC))["searches"]}
@@ -145,8 +146,9 @@ def _at_b2(fam, pre="lr_kfac_", k16=True):
         c = _B2["choice"].get(sw)
         if c is None:
             return f"{sw}__no_batch_choice_s{s}"
-        arm = "K" if c["best_batch"] == c["choices"][1] else "F"
-        return _B2.get((sw, s), {}).get(arm, f"{sw}__no_B2_run_s{s}")
+        arm = "K" if bstar or c["best_batch"] == c["choices"][1] else "F"
+        return _B2.get((sw, s), {}).get(arm, f"{sw}__no_{arm}_run_s{s}")
+    t.args = (fam, pre, k16)
     return t
 
 
@@ -166,6 +168,9 @@ for _st, _arm, _fam in (("2m", "vbkmix", "scrvbk"), ("13", "vbthr", "scrvbthr"),
 STEPS["20B2"] = {"procs": STEPS["20"]["procs"], "arms": ("vb", "vbsuo", "vbslo"), "pairs": STEPS["20"]["pairs"],
                  "ks": STEPS["20"]["ks"], "tags": {"vb": _LB2, "vbsuo": _at_b2("scrvbsu", "ltumk_shstd_"),
                                                    "vbslo": _at_b2("scrvbsl", "ltumk_shstd_")}}
+# each B2 step's same comparison at B*, every arm its search's K rerun (step [20]'s left panels: same path as B2)
+for _st in [x for x in STEPS if x.endswith("B2")]:
+    STEPS[_st[:-2] + "Bs"] = dict(STEPS[_st], tags={a: _at_b2(*f.args, bstar=True) for a, f in STEPS[_st]["tags"].items()})
 W, N = (335.0, 355.0), ((295.0, 335.0), (355.0, 395.0))          # step 12: 2 m_t window and its neighbours (GeV)
 WC, NC = (585.0, 605.0), ((545.0, 585.0), (605.0, 645.0))        # its control, no internal threshold
 
