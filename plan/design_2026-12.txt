@@ -1380,3 +1380,17 @@ REVIEW OF PART H, round 4 (design-reviewer, 2026-12-18, H11 re-check): FIX, two 
 done item reopens only with its own decision in force (no `--status`, which would go around the ledger); holds
 older than 6 h make the prune raise (CC's queued prune job). The optional known case of a folded waiting worker is
 listed in H12. With these the reviewer found H11's data-safety claim true against the code.
+
+W2. GAPS OF THE SECOND WORDS-CHECK (plan/words_check_system_2026-12-18b.txt items 5/29, 23, 36, 38), 2026-12-18
+    Case lists: scratchpad cases_w2.txt, design-reviewer FIX twice, then accepted. What the review changed:
+    - H5: a worker never removes a `told Joaquin` step, it marks it `(done <commit>)` and its report is not ROUTINE;
+      the main session removes it when it reports it done. A new study gets its section in the turn the commitment is
+      made. The index tags a told line in a done section "(section done)". The format lives in words_log.COMMIT_FORMAT,
+      and a test checks that CLAUDE.md states it. The backfill read the transcript from its start (2026-12-15) and the
+      frozen plan's "promised" records of not-done sections.
+    - H11: the notes are "no site item" (an item done is hold_mismatches') and "item with a --match but no `- runs:`
+      line"; the "runs lacks its item's globs" and "no in flight field" notes were dropped (no fact behind them: site's
+      holds_env adds every open section's item --match). The runs-not-ended list says when the section's in flight names
+      no worker. The reviewer judged the `- runs:` copy redundant for holds; it is kept because CLAUDE.md requires it.
+    - H12: repo_hygiene lists agent_flight_stale (ended, named in flight, quiet over 2 days or a launch pending over 2
+      days), never folds it; the three section parsers split on `## <id>:` and fold "Done", tested to agree.
