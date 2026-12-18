@@ -14,6 +14,7 @@ exchange) the single log -3 C_F L in U is confirmed when |b_r| <= 3 sigma_b on b
     python3 analysis/loop_r/forward_cat.py collect   # a CPU job on CC (site_python) -> data/forward_cat.json
     python3 analysis/loop_r/forward_cat.py summary   # per pool and side: a, b of c0 and r, sigma, verdict (JSON)
     python3 analysis/loop_r/forward_cat.py closed_form   # v3: step 21, the L^2 of c0 - U_dl against C_x per side
+    python3 analysis/loop_r/forward_cat.py facts  # the counts and ranges the write-up quotes (one JSON line)
     python3 analysis/loop_r/forward_cat.py plot   # figs/forward_cx.{png,pdf}: a(w) per side against C_x, by class
 """
 import json
@@ -212,6 +213,27 @@ def closed_form(d):
     return out
 
 
+def facts(d):
+    """per exchange class: verdict counts, a(0.01) range and largest sigma(0.01) per verdict, the power-corrected fit's
+    agreement count; per U: the sides keeping a double log under forward=True and under forward='channel'"""
+    cf, sm = closed_form(d), summary(d)
+    out = {"n_pools": len(d), "n_sides": sum(1 for e in sm["pools"].values() for s in "tu" if s in e)}
+    for cls, sel in (("gluon", lambda e: e["C_x"] > 2), ("quark", lambda e: e["C_x"] < 2)):
+        es = [e for e in cf.values() if sel(e)]
+        o = out[cls] = {"n": len(es), "pc_holds": sum(bool(e.get("pc_holds")) for e in es)}
+        for v in ("holds", "fails", "no verdict"):
+            ev = [e for e in es if e["verdict"] == v]
+            o[v] = {"n": len(ev)}
+            a = [e["a"][0.01] for e in ev if 0.01 in e["a"]]
+            if a:
+                o[v].update(a01_min=min(a), a01_max=max(a), sig01_max=max(e["sigma"][0.01] for e in ev if 0.01 in e["a"]))
+        a2 = [e["a"][0.2] for e in es if 0.2 in e["a"]]
+        o["a02_min"], o["a02_max"] = min(a2), max(a2)
+    out["fails"] = sorted(k for k, e in cf.items() if e["verdict"] == "fails")
+    out["left_true"], out["left_channel"] = sm["n_left"], sm["n_channel"]["double log left"]
+    return out
+
+
 def plot(cf):
     """step 21's figure through tools/plot.py: a(w), the L^2 coefficient of c0 - U_dl fitted where |t_side|/s < w,
     against w, one line per pool side coloured by its verdict; panels: the gluon-exchange sides (C_x = C_A = 3), the
@@ -220,7 +242,8 @@ def plot(cf):
     import subprocess
     col = {"holds": "blue", "no verdict": "grey", "fails": "red"}   # fails drawn last, on top
     arms = {f"v_{v}": {"label": f"pool side, {v}", "color": c, "marker": "o", "key": True} for v, c in col.items()}
-    arms["pc"] = {"label": r"power-corrected fit, $w=0.2$", "color": "black", "marker": "s", "open": True, "line": ""}
+    arms["pc"] = {"label": r"power-corrected fit, $w=0.2$", "color": "black", "marker": "s", "open": True, "line": "",
+                  "key": True}
     arms["cx"] = {"label": r"closed form $C_x$", "color": "black", "marker": None, "line": "--"}
     groups = [lambda e: e["C_x"] > 2, lambda e: e["C_x"] < 2 and e["verdict"] != "no verdict",
               lambda e: e["C_x"] < 2 and e["verdict"] == "no verdict"]
@@ -230,13 +253,13 @@ def plot(cf):
         for k, e in es:
             arms[k] = {"label": None, "color": col[e["verdict"]], "marker": "o", "err_light": True}
             recs += [{"panel": i, "arm": k, "x": float(w), "y": a, "yerr": e["sigma"][w]} for w, a in e["a"].items()]
-            if "a_pc" in e:
-                recs.append({"panel": i, "arm": "pc", "x": 0.2 * 1.25, "y": e["a_pc"], "yerr": e["sig_pc"]})
+            if "a_pc" in e:   # its side's colour, open
+                arms[k + ":pc"] = {"label": None, "color": col[e["verdict"]], "marker": "s", "open": True, "line": ""}
+                recs.append({"panel": i, "arm": k + ":pc", "x": 0.2 * 1.25, "y": e["a_pc"], "yerr": e["sig_pc"]})
         recs += [{"panel": i, "arm": "cx", "x": x, "y": es[0][1]["C_x"]} for x in (0.008, 0.26)]
     spec = {"kind": "panels", "out": "analysis/loop_r/figs/forward_cx", "records": recs, "arms": arms, "ncols": 2,
             "legend_spare": True, "sharey": False, "xscale": "log",
-            "panels": [{"label": r"gluon exchange, $C_x=C_A$"}, {"label": r"quark exchange, $C_x=C_F$, with a verdict"},
-                       {"label": r"quark exchange, $C_x=C_F$, no verdict"}],
+            "panels": [{"label": r"gluon, $C_A$"}, {"label": r"quark, $C_F$"}, {"label": r"quark, $C_F$, no verdict"}],
             "xlabel": r"$w$, fit window $|t_{\rm side}|/\hat s<w$",
             "ylabel": r"$a$: $L^2$ coefficient of $V/B-U_{\rm dl}$", "panel_loc": "lower left"}
     f = os.path.join(HERE, "data", "curve_specs", "forward_cx.json")
@@ -260,6 +283,8 @@ if __name__ == "__main__":
         print(json.dumps(summary(json.load(open(OUT)))))
     elif cmd == "closed_form":
         print(json.dumps(closed_form(json.load(open(OUT)))))
+    elif cmd == "facts":
+        print(json.dumps(facts(json.load(open(OUT)))))
     elif cmd == "plot":
         plot(closed_form(json.load(open(OUT))))
     else:
