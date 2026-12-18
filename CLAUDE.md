@@ -11,8 +11,8 @@ is a CPU env `.venv-cpu` for tests; GPUs exist only on the sites.
 - `STUDIES.md` holds one section per study: Joaquin's words, the question, the status, the runs in flight, the next
   steps (`ready` / `waits on <runs>` / `waits on Joaquin`) and the questions to him. Code, data and figures live
   in `analysis/<study>/`. Findings go only in `docs/results.tex`; the section points to them. No other tracking file.
-- The main session talks to Joaquin, keeps STUDIES.md current and directs agents; it never does a study's work itself
-  (code edits, analyses, tests, submissions), except clearing a block of a whole site [D847]. It starts a fresh
+- The main session talks to Joaquin, keeps STUDIES.md current and directs agents; it does a study's work itself
+  (code edits, analyses, tests, submissions) only when Joaquin specifically asks it to (2026-12-18). It starts a fresh
   `study-worker` agent per study, or per independent part, in parallel. A worker reads the section and
   folder, does what is ready, writes back, and ends.
 - The main session wakes on two things only: a worker ending (its report) and a batch's `site wait` ending. No
@@ -38,7 +38,7 @@ is a CPU env `.venv-cpu` for tests; GPUs exist only on the sites.
   - what it changes next.
 - Name things by what they are, never by an internal code. A quantity is written as its formula.
 - Ask only what no rule and no decision of his settles. A request that reads two ways is asked back before anything
-  runs. Questions go in the message, numbered and in full. Work they do not block goes on.
+  runs. Every message that has a question for him ends with every question still open to him, numbered and in full (2026-12-18). Work they do not block goes on.
 - A disagreement is said openly, with its reason, before acting. His explicit instructions are done as said, never
   narrowed. A run he asks for means every arm, seed and setting of its design.
 - When he points out a mistake: no apology. Find the cause, fix it where it would recur, then fix the instance, and

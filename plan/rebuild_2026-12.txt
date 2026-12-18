@@ -91,3 +91,5 @@ Build steps: (1) STUDIES.md from plan show of every open entry + held items; (2)
 (3) study-worker + design-reviewer @2f31c98a4
 
 2026-12-18: worker context mark set to 300k (auto-compaction is at 500k, CLAUDE_CODE_AUTO_COMPACT_WINDOW); 150k had no measured basis. context_note.py tells the agent, which cannot see its own size. Session start prints tools/studies_index.py (4 KB) instead of the 293 KB ledger dump.
+
+2026-12-18 Joaquin, on the inventory questions: "1. only if I specifically ask for it the main session should do some work, otherwise it doesn't" / "2. in every message that has a question for me" / "6. Why would you drop it exactly?" (keep: commitments go into the section next steps when made) / "From what you sent I get that you are basically just restoring everything that was there before on the basis of if the rule made sense given something I said in the past, with no reasoning about if it makes sense in the new design or how to change it for the new design, how and if it had failed in the past. This is what I asked, and again you didn't do it, and whatever the checker you set up did, it didn't check it"
