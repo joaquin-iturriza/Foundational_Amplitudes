@@ -261,6 +261,8 @@ COMMIT = re.compile(r"\b(?:I'll|I will|I'm going to|[Nn]ext I)\b")
 STUDIES = os.environ.get("OUTBOX_STUDIES") or os.path.join(ROOT, "STUDIES.md")
 NOTICES = os.environ.get("OUTBOX_NOTICES", "").split(":")[0] or os.path.join(ROOT, ".claude", "hooks", "notices.pending")
 NOTE_HEAD = "said, not in a section: "
+# the next step a commitment becomes (CLAUDE.md, How work runs, holds this text; tests/test_words_outbox.py checks it)
+COMMIT_FORMAT = '- [n] <what> (ready | waits on ...) told Joaquin <date>: "<the sentence as sent>"'
 
 
 def unrecorded_commitments(reply, studies_text):

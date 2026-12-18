@@ -496,8 +496,9 @@ def pop_notices(session):
     for l in lines:
         if l.startswith(words_log.NOTE_HEAD):       # design H5: a note for the main session, not a line for him
             out.append("For you, not for Joaquin (design H5): you wrote what you will do, and STUDIES.md does not "
-                       "hold it; write each real commitment into its study's next steps as `told Joaquin <date>`, "
-                       "ignore the rest: " + l[len(words_log.NOTE_HEAD):])
+                       "hold it; write each real commitment as a next step `%s` in its study's section (one about the "
+                       "work system in agent_redesign; a new study gets its section now), ignore the rest: "
+                       % words_log.COMMIT_FORMAT + l[len(words_log.NOTE_HEAD):])
         else:
             out.append("Tell Joaquin in one line in your next message: " + l)
     return out

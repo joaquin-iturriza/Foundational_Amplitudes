@@ -1035,6 +1035,7 @@ def test_h5_unrecorded_commitment_is_a_note_never_a_refusal():
     out = w.prompt("ok")
     ctx = out["hookSpecificOutput"]["additionalContext"]
     assert "not in a section" not in ctx and "For you, not for Joaquin" in ctx and "send you the curves" in ctx
+    assert w.wl.COMMIT_FORMAT in ctx and "agent_redesign" in ctx                  # the line to write, and where
     assert w.prompt("again") is None                                      # popped once
     w.close()
 
@@ -1141,3 +1142,10 @@ def test_h2_second_stop_of_a_turn_spends_no_told_once_marker():
     w.typed("next turn")
     rc, _, err = stop(w)
     assert rc == 2 and "tell Joaquin: supervisor pid" in err
+
+
+def test_h5_commit_format_is_the_rules_text():
+    """the format the note asks for is the one CLAUDE.md's rule states (one text, two places: checked here)"""
+    sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
+    import words_log
+    assert words_log.COMMIT_FORMAT in " ".join(open(os.path.join(ROOT, "CLAUDE.md")).read().split())
