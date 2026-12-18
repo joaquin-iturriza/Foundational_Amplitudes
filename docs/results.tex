@@ -336,12 +336,83 @@ runs' override files, the catalogue pretraining's \code{config.yaml}).
   \label{fig:loopr_forward}
 \end{figure}
 
+\paragraph{The forward double logarithm on every $2\to2$ one-loop pool (2026-12-18).}\label{par:loopr_forward_cx}
+The question asked of $V/B-U$, ``Why exactly wouldn't there be another one?'' (2026-12-05), has a general answer on the catalogue:
+each side of a $2\to2$ pool keeps $aL^2$ with $a=C_x$, the Casimir of the particle its Born exchanges there ($C_A=3$
+for a gluon, $C_F=\tfrac43$ for a quark, $0$ for none), the one-loop Regge trajectory of par.~\ref{par:loopr_forward}
+carried from quark to gluon exchange. We read $V/B-U_\text{dl}$, truth only, on the $48$ $2\to2$ one-loop virtuals of
+catalog\_v4 (training and held-out) and the two pools of par.~\ref{par:loopr_forward}, each side apart, fitting
+$aL^2+bL+c$ over $|t_\text{side}|/\hat s<w$ for $w=0.2$, $0.05$, $0.01$, with $\sigma$ as in par.~\ref{par:loopr_forward}
+(Fig.~\ref{fig:loopr_forward_cx}). The rule, stated before the read: $a=C_x$ holds when
+$|a(0.01)-C_x|\le|a(0.2)-C_x|/2+3\sigma(0.01)$, no verdict when $3\sigma(0.01)\ge\tfrac7{12}$ or a window holds $50$
+events or fewer. The rule is read on the $50$ sides with an exchange; the other $50$ enter only the count at the end.
+For gluon exchange it holds on every side with a verdict, $8$ of the $12$ (the other $4$ below the event floor at
+$w=0.01$): on those $8$, $a$ rises from $2.51$--$2.85$ at $w=0.2$ to $2.91$--$3.03$ at $w=0.01$, and the fit with
+$O(|t|/\hat s)$ corrections on every coefficient reaches $C_A$ within $3\sigma$ on $11$ of the $12$. For quark exchange
+it holds on $10$ of $38$ sides and fails on $6$, all on $q\bar q\to\gamma\gamma$ and $q\bar q\to\gamma g$, where the
+truth carries almost no noise ($\sigma(0.01)\le0.003$) and $a(0.01)$ is $1.31$--$1.37$, within three percent of $C_F$.
+The other $22$ quark sides give no verdict, $5$ below the event floor and $17$ on the noise bar. Among them is
+$u\bar u\to ZZ$, whose $a=1.29$ and $1.27$ at $w=0.2$ par.~\ref{par:loopr_forward} read as $C_F$: at $w=0.01$ it is
+$-0.06\pm0.36$ and $-0.13\pm0.38$, so the narrower windows do not confirm $C_F$ there, and the earlier reading holds only for
+the $w=0.2$ window. With the term subtracted per channel (\code{loop\_factor} \code{forward='channel'}), $36$ of the
+$100$ sides still keep a double logarithm by the rule of par.~\ref{par:loopr_forward} (read at $w=0.2$), against $53$
+with the forward terms of the target in use.
+% src: python3 analysis/loop_r/forward_cat.py facts @780680d52
+% claim: n_exchange_sides=50
+% claim: n_catalog=48
+% claim: n_pools=50
+% claim: gluon.n=12
+% claim: gluon.holds.n=8
+% claim: gluon.no_verdict.n=4
+% claim: gluon.holds.a02_min=2.51
+% claim: gluon.holds.a02_max=2.85
+% claim: gluon.holds.a01_min=2.91
+% claim: gluon.holds.a01_max=3.03
+% claim: gluon.pc_holds=11
+% claim: quark.n=38
+% claim: quark.holds.n=10
+% claim: quark.fails.n=6
+% claim: quark.fails.sig01_max=0.003
+% claim: quark.fails.a01_min=1.31
+% claim: quark.fails.a01_max=1.37
+% claim: quark.no_verdict.n=22
+% claim: quark.no_verdict.n_floor=5
+% claim: quark.no_verdict.n_noise=17
+% claim: hand.uubar_ZZ_nlo:t.a02=1.29
+% claim: hand.uubar_ZZ_nlo:u.a02=1.27
+% claim: hand.uubar_ZZ_nlo:t.a01=-0.06
+% claim: hand.uubar_ZZ_nlo:t.sig01=0.36
+% claim: hand.uubar_ZZ_nlo:u.a01=-0.13
+% claim: hand.uubar_ZZ_nlo:u.sig01=0.38
+% claim: n_sides=100
+% claim: left_channel=36
+% claim: left_true=53
+% allow: 3 0 0.2 0.05 0.01 7 12 2 1 4 500 because they are the fit's high-energy window in GeV, the Casimirs C_A = 3 and C_F = 4/3, the design's windows and its bar 7/12, and the exponent of L^2
+\begin{figure}[t]
+  \centering
+  \includegraphics{../analysis/loop_r/figs/forward_cx.pdf}
+  % src: python3 analysis/loop_r/forward_cat.py plot @780680d52
+  \caption{The one-loop finite part over the Born at $\mu^2=\hat s$ less the double logarithms of Catani's $I$
+    operator, $V/B-U_\text{dl}$, on the sides of the $2\to2$ one-loop catalog\_v4 pools and of $u\bar u\to ZZ$ and
+    $u\bar u\to d\bar d$ where the Born exchanges a gluon (upper left) or a quark (upper right: sides with a verdict;
+    lower left: sides without one); truth only, no network. A side is $|t|<|u|$ or $|u|\le|t|$, $t=(p_1-p_3)^2$,
+    $u=(p_1-p_4)^2$, $L=\ln(\hat s/|t_\text{side}|)$. Each line is one side: $a$, the $L^2$ coefficient of the
+    least-squares fit $aL^2+bL+c$ over its events with $|t_\text{side}|/\hat s<w$, against the window $w$, with its noise
+    $\sigma$ (bootstrap spread and the change when only $\sqrt{\hat s}>500$\,GeV is fitted, in quadrature). Colour: the
+    verdict of the rule stated before the read, holds when $|a(0.01)-C_x|\le|a(0.2)-C_x|/2+3\sigma(0.01)$, fails
+    otherwise, no verdict when $3\sigma(0.01)\ge\tfrac7{12}$ (half the smallest forward coefficient read before) or a window
+    holds $50$ events or fewer. Open squares, right of $w=0.2$: the fit with $O(|t|/\hat s)$ corrections on every
+    coefficient over $w=0.2$, in its side's colour. Dashed: the closed form $a=C_x$, the Casimir of the exchanged particle,
+    $C_A=3$ or $C_F=\tfrac43$; each panel has its own $y$ range.}
+  \label{fig:loopr_forward_cx}
+\end{figure}
+
 \paragraph{$V/B-U$ against $V/B$ across the catalogue pretraining (2026-12-18).}\label{par:loopr_catalog} Across the
 catalogue $V/B-U$ falls short of a clear gain over plain $V/B$: level on the median error, better on the pools $V/B$
 learns worst, worse on the easiest. The question comes from ``we want something a la R that handles loops''
 (2026-12-04, D805), carried to the whole catalogue by ``Yes, that's perfect, move on with that then'' (2026-12-05,
 D828, his yes to the plan's catalogue extension), with ``the preprocessing is V/B-U now, not V/B'' (2026-12-14, D946).
-The question is whether a catalog\_v4 pretraining learns its one-loop pools better on
+It asks whether a catalog\_v4 pretraining learns its one-loop pools better on
 $V/B-U$ than on plain $V/B$, per pool and per region. We train two pretrainings that differ only in that target:
 $\mu$P L-GATr slim on catalog\_v4's training recipe ($1153$ pools, the trees on $R$ in both), at the catalogue search's
 best hyperparameters (learning rate $8.38\times10^{-3}$, batch $8192$, $134156$ steps, heteroscedastic loss, seed $42$),
@@ -369,8 +440,7 @@ bins of $y_\text{min}=\min_{i<j}|(p_i+p_j)^2|/\hat s$ below $0.15$; it is about 
 ($0.0304$ against $0.0307$) and worse above $0.27$, $0.0082$ against $0.0037$; these are per-bin medians of one seed, with no noise
 estimate. At one seed and the catalogue's own
 hyperparameters, $V/B-U$ therefore helps the one-loop pools $V/B$ learns worst and costs accuracy on the easiest ones, the
-$q\bar q\to VV'$ pools, where the $U=0$ pools give no noise scale ($m_{V/B}\geq0.027$ on all of them). The design's next comparison for a level outcome is each target at its own best learning rate,
-a search per arm at the same horizon.
+$q\bar q\to VV'$ pools, where the $U=0$ pools give no noise scale ($m_{V/B}\geq0.027$ on all of them).
 % src: python3 analysis/loop_r/cat_fig.py summary @078104b72
 % claim: primary.band=0.383
 % claim: mse_x.U.mean=-0.76
