@@ -10,7 +10,10 @@ Periods (UTC; boundaries from git, see PERIODS):
                entries and the step prompt, one step agent per entry)
   step_agents  the previous owner set-up: step agents per plan entry, until 84a15232 (2026-10-30 11:35:10 UTC,
                "settings: register the hooks of the agent redesign's switch-overs A, B and D")
-  redesign     switch-overs A to D live (owners per entry, single Stop gate, guards, supervisor run-end sorting)
+  redesign     switch-overs A to D live (owners per entry, single Stop gate, guards, supervisor run-end sorting), until
+               b02937a0d (2026-12-18 09:23:59 UTC, "CLAUDE.md: one-page rules for the rebuilt work system")
+  rebuild      the 2026-12 rebuild (STUDIES.md, one study-worker per study waiting on its own `site wait`, batched
+               reports; plan/design_2026-12.txt), design Part E's after-a-week comparison
 
 What is counted (a "call" is one tool_use block; a "turn" starts at a user record carrying text, not a tool result):
   tokens       per API message (deduplicated on message id over all transcripts read), weighted
@@ -54,11 +57,14 @@ def ts(s):
 
 PERIODS = [("main_alone", None, ts("2026-10-25T17:02:21Z")),
            ("step_agents", ts("2026-10-25T17:02:21Z"), ts("2026-10-30T11:35:10Z")),
-           ("redesign", ts("2026-10-30T11:35:10Z"), None)]
+           ("redesign", ts("2026-10-30T11:35:10Z"), ts("2026-12-18T09:23:59Z")),
+           ("rebuild", ts("2026-12-18T09:23:59Z"), None)]
 PERIOD_EVIDENCE = {"main_alone|step_agents": "653aed00 2026-10-25T18:02:21+01:00 setup redesign (D121): the plan file "
                    "and its CLI, ... the switch-over",
                    "step_agents|redesign": "84a15232 2026-10-30T12:35:10+01:00 settings: register the hooks of the agent "
-                   "redesign's switch-overs A, B and D"}
+                   "redesign's switch-overs A, B and D",
+                   "redesign|rebuild": "b02937a0d 2026-12-18T10:23:59+01:00 CLAUDE.md: one-page rules for the rebuilt "
+                   "work system (Joaquin approved 2026-12-18)"}
 
 
 def period_of(t):
