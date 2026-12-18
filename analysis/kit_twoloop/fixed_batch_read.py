@@ -291,11 +291,13 @@ def fttb(key="med_abs_ln"):
     for D in (3162, 10000):
         K = {a: sorted(C["K"].get(("uugg", a, D), {}).values()) for a in ("ftTb", "ftT", "scr")}
         B2 = {a: sorted(at_b2(C, "uugg", a, D).values()) for a in ("ftTb", "ftT", "scr")}
+        assert all(len(v) == 3 for G in (K, B2) for v in G.values()), (D, K, B2)   # the 3-seed range rule needs 3 seeds
         row = {"D": D, "key": key, "K": K, "B2": B2}
-        if D == 10000:
-            t, o, sc = K["ftTb"], K["ftT"], K["scr"]
-            below = max(t) < min(o)
-            row["verdict"] = "YES" if below and min(t) <= max(sc) else "PARTIAL" if below else "NO"
+        if D == 10000:   # design: ftTb K and F; reported at each search's batch (K) and at B2 (D904)
+            for name, G in (("verdict", K), ("verdict_B2", B2)):
+                t, o, sc = G["ftTb"], G["ftT"], G["scr"]
+                below = max(t) < min(o)
+                row[name] = "YES" if below and min(t) <= max(sc) else "PARTIAL" if below else "NO"
         out[D] = row
         print("FTTB " + json.dumps(row))
     return out
@@ -322,8 +324,9 @@ def step34fig(proc, key="med_abs_ln"):
     for arm in arms_here:
         for D in sorted({c[2] for c in C["K"] if c[:2] == (proc, arm)}):
             for tag, v in (("K", C["K"].get((proc, arm, D), {})), ("B2", C["F"].get((proc, arm, D), {}))):
-                if len(v) < 3:   # no F: the search kept B2 itself, so B* = B2 and only the filled point is drawn
+                if tag == "B2" and not v:   # no F: the search kept B2 itself, so B* = B2 and only the filled point is drawn
                     continue
+                assert sorted(v) == [42, 43, 44], (proc, arm, D, tag, sorted(v))   # a short cell is never dropped silently
                 y = np.array(list(v.values()))
                 m = float(np.median(y))
                 recs.append({"panel": 0, "arm": f"{tag}_{arm}", "x": D / 1.08 if tag == "K" else D * 1.08, "y": m,   # dodge (reviewed factor): B* and B2 apart
@@ -344,7 +347,7 @@ def step34fig(proc, key="med_abs_ln"):
     Ds = ", ".join(map(str, sorted({D for (p, a, D) in C["K"] if p == proc and a in arms_here})))
     batch = ("Batch B* = the batch of the best of the arm's 8 trials, where learning rate and batch were chosen "
              "together; batch B_2 = the second-smallest batch offered to those trials, trained at the learning rate "
-             "found with B*. Where B* = B_2 (" + (", ".join(f"{STEP34[a]['label'] or a} at D_train = {D}" for (p, a, D) in
+             "found with B*. Where B* = B_2 (" + (", ".join(f"{arms['K_' + a]['label']} at D_train = {D}" for (p, a, D) in
              sorted(C["K"]) if p == proc and a in arms_here and (p, a, D) not in C["F"]).replace("$", "").replace(chr(92) + "leq ", "<= ")
              or "none") + ") only the filled point is drawn.")
     if proc == "ggtt":

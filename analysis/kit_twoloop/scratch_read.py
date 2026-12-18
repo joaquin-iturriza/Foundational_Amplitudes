@@ -213,7 +213,9 @@ def batch_cells(key="med_abs_ln", files="*.jsonl"):   # dup-ok: other run names 
             m33 = re.match(r"ho2_(ftTU2srch|ftTLLU2srch)_(\w+?)_n(\d+)__trial_\d+(?:_reruns(4[34]))?$", d["dir"])
             if m33 and key in d:
                 kinds.append(d.get("truth_kind"))
-                B.setdefault(("K", m33[2], m33[1], int(m33[3])), {})[int(m33[4] or 42)] = d[key]
+                cell = B.setdefault(("K", m33[2], m33[1], int(m33[3])), {})
+                assert int(m33[4] or 42) not in cell, ("two runs for one D920 seed", d["dir"])   # only the kept trial is read
+                cell[int(m33[4] or 42)] = d[key]
                 continue
             if not m or key not in d or m[6]:   # m[6]: from the seed-43 tree parent (D922)
                 continue
