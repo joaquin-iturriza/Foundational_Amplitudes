@@ -114,10 +114,47 @@ def regions(A, B, pools):
     return out
 
 
+def _absedges(*rs, n=40):
+    """log-spaced edges over every nonzero |Delta| of the arms (D42: |Delta| on a log axis)"""
+    v = np.abs(np.concatenate(rs))
+    v = v[(v > 0) & np.isfinite(v)]
+    return np.logspace(np.log10(v.min()) - 1e-6, np.log10(v.max()) + 1e-6, n + 1)   # padded: rounding drops no end event
+
+
+def _tp(ta, tb, pa, pb, n=40):
+    """true-against-predicted counts of the raw target, each arm's prediction against its own truth rows, on one linear
+    grid over arm A's truth 0.5-99.5% range, values beyond it counted in the edge bins (the share clipped beside)"""
+    lo, hi = np.quantile(ta, [0.005, 0.995])
+    e = np.linspace(lo, hi, n + 1)
+    c = lambda x: np.histogram(np.clip(x, lo, hi), e)[0].tolist()
+    clip = lambda x: float(np.mean((x < lo) | (x > hi)))
+    return {"edges": e.tolist(), "truth_a": c(ta), "truth_b": c(tb), "pred_a": c(pa), "pred_b": c(pb),
+            "clipped": {"truth_a": clip(ta), "a": clip(pa), "b": clip(pb)}}
+
+
+def hists(A, B, pools):
+    """the pair's |Delta| = |ln(|V_pred|/|V_true|)| histograms and true-against-predicted counts of the raw target
+    (V/B on the U pools, both arms: arm B's U is added back by save_predictions), pooled over `pools` and per pool"""
+    def one(ns):
+        ta = np.concatenate([A[n][0] for n in ns])
+        ra, rb = np.concatenate([lnr(A[n]) for n in ns]), np.concatenate([lnr(B[n]) for n in ns])
+        tb = np.concatenate([B[n][0] for n in ns])
+        pa, pb = np.concatenate([A[n][1] for n in ns]), np.concatenate([B[n][1] for n in ns])
+        e = _absedges(ra, rb)
+        assert all(np.histogram(np.abs(r), e)[0].sum() == r.size for r in (ra, rb)), "a |Delta| of 0 or NaN fell off the log edges"
+        return {"n": int(ta.size), "abs_edges": e.tolist(), "abs_a": np.histogram(np.abs(ra), e)[0].tolist(),
+                "abs_b": np.histogram(np.abs(rb), e)[0].tolist(), "tp": _tp(ta, tb, pa, pb),
+                # the same test rows in both arms: their truths agree to float rounding (arm B's U added back)
+                "truth_max_rel_diff": float(np.max(np.abs(tb - ta) / np.maximum(np.abs(ta), 1e-300)))}
+    return {"pooled": one(pools), "per_pool": {n: one([n]) for n in pools}}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--a", required=True); ap.add_argument("--b"); ap.add_argument("--ref")
     ap.add_argument("--ready", required=True); ap.add_argument("--out", required=True)
+    ap.add_argument("--hists", help="with --b: write only the pair's |Delta| and true-against-predicted histograms "
+                    "of the U pools to this JSON and print it on one CAT_HISTS line")
     a = ap.parse_args(argv)
     A = load(a.a)
     g = groups(json.load(open(a.ready)), set(A))
@@ -139,6 +176,10 @@ def main(argv=None):
         res["primary"] = verdict([x[n] for n in g["U"]], band) if band is not None and len(g["U"]) > 1 else None
         res["trees"] = dict(zip(("mean_x", "se"), mean_se([x[n] for n in g["tree"]])), n=len(g["tree"]))
         res["regions"] = regions(A, B, g["U"])
+        if a.hists:
+            h = {"src": res["src"], "pools": g["U"], **hists(A, B, g["U"])}
+            json.dump(h, open(a.hists, "w"))
+            print("CAT_HISTS " + json.dumps(h))
     if a.ref:
         R = load(a.ref)
         res["ref"] = {n: measures(R[n]) for n in R}

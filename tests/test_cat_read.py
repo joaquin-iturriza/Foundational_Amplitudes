@@ -28,3 +28,12 @@ try:
 except AssertionError as e:
     assert "not complete" in str(e), e
 print("NAN_AND_READY OK")
+# --hists: arm B's |Delta| sits ~3x lower on the U pools; counts cover every event; the truth grid is the arms' common one
+ready["u3"]["status"] = "U"; json.dump(ready, open(d + "/r.json", "w"))
+C.main(["--a", d + "/a.npz", "--b", d + "/b.npz", "--ready", d + "/r.json", "--out", d + "/o4.json", "--hists", d + "/h.json"])
+h = json.load(open(d + "/h.json")); P = h["pooled"]
+assert h["pools"] == ["u1", "u2", "u3"] and P["n"] == 150 and sum(P["abs_a"]) == sum(P["abs_b"]) == 150, P["n"]
+c = lambda k: np.array(P[k]) @ np.sqrt(np.array(P["abs_edges"][:-1]) * np.array(P["abs_edges"][1:])) / 150
+assert 2 < c("abs_a") / c("abs_b") < 4.5, (c("abs_a"), c("abs_b"))
+assert sum(P["tp"]["truth_a"]) == sum(P["tp"]["pred_a"]) == 150 and set(h["per_pool"]) == {"u1", "u2", "u3"}
+print("HISTS OK")
