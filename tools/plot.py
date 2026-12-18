@@ -321,7 +321,8 @@ def _truepred_body(ps, spec, recs, fig, ax):
                 a.xaxis.set_major_formatter(mt.FuncFormatter(lambda v, _: f"${v:g}$"))
                 # unlabelled minors at m x 10^e (cold read 2026-12-19: values between decades could not be read)
                 a.xaxis.set_minor_locator(mt.FixedLocator([sg * m * 10.0 ** e for e in range(int(np.floor(np.log10(c))) - 1, 12)
-                                                           for m in range(1, 10) for sg in (1, -1) if lo <= sg * m * 10.0 ** e <= hi]))
+                                                           for m in range(1, 10) for sg in (1, -1)
+                                                           if lo <= sg * m * 10.0 ** e <= hi and m * 10.0 ** e >= c]))   # none inside the linear width: they pile up on 0
         ax.tick_params(axis="x", which="both", labelbottom=False)   # the scale change re-labels the main panel
     if spec.get("xlabel"):   # the shared x label sits on the ratio axis: the main axes carries it hidden, so the legend file names it
         ax.set_xlabel(spec["xlabel"])
